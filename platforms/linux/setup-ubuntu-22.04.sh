@@ -28,6 +28,18 @@ $sudo apt-get install -y --no-install-recommends g++-13 clang-18 lld-18
 $sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-18 100
 $sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-18 100
 $sudo update-alternatives --install /usr/bin/ld.lld ld.lld /usr/bin/ld.lld-18 100
+# --install alone leaves a system that already lists another clang at a higher priority on
+# it: GitHub's ubuntu-22.04 runner kept clang 14, which can't compile GCC 13's <chrono>
+# (2026-12-10). Select 18 by hand, and stop if something else still answers to clang.
+$sudo update-alternatives --set clang /usr/bin/clang-18
+$sudo update-alternatives --set clang++ /usr/bin/clang++-18
+$sudo update-alternatives --set ld.lld /usr/bin/ld.lld-18
+for tool in clang clang++; do
+  if ! "$tool" --version | head -1 | grep -q " version 18\."; then
+    echo "error: $(command -v "$tool") is $("$tool" --version | head -1), not clang 18" >&2
+    exit 1
+  fi
+done
 
 # SDL builds from source against these headers and opens the libraries at run time.
 $sudo apt-get install -y --no-install-recommends \
