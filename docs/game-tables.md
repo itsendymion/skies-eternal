@@ -1,0 +1,145 @@
+# The game's data tables in Lua
+
+The port can write the game's data tables from the player's own disc as Lua files, check
+that those files give back every byte, and play with the tables as edited files say
+([decision 0025](decisions/0025-game-tables-in-lua.md)). Every field of every table is
+listed, with its type, its meaning and the code that reads it, in
+[modding/tables.md](modding/tables.md), generated from `config/game_tables.json`.
+
+The tables: weapons, armor, accessories, items, key items, ship cannons, ship
+accessories, ship items, weapon effects, spells and S-moves (menus and learning), spells
+and enemy moves in battle, the six characters' starting records, Vyse's titles, a
+per-level pair table, crew, shops, discoveries, the party's ships, enemy ships, and from
+`battle/first.lmt` the experience curve, magic grades, which grade teaches which spell,
+and which Moonberry total teaches which S-move.
+
+**Results on the disc** (2026-11-18, the codec of e2ce5fa built on its own against the
+extracted disc's `main.dol` and `battle/first.lmt`): all 25 tables written (958 generated
+names; 87 item names and 76 move names that records share got their number), and all 25
+came back byte for byte. A patch file changed exactly the bytes it named, and a misspelt
+item name was refused with the closest names. In the game (macOS release build of ebab42e):
+`--extract-tables` and `--verify-tables` exit 0; their `spells` and `moves` names match
+`--extract-scripts`'s; the `opening` replay with `--tables` over the unedited files compares
+PASS against a plain recording (12 captures pixel-identical); with a patch file Vyse shows
+777/777 HP in the first battle, the growth patch is applied each time `first.lmt` loads, and
+a misspelt name stops the game at start with the file, line and closest names.
+
+## Using it
+
+    # Write the tables on your disc as Lua (once; again after the schema changes)
+    skies-eternal --disc <disc> --font <font> --extract-tables ~/skies-mods
+
+    # Check files already there against the disc, without writing anything
+    skies-eternal --disc <disc> --font <font> --verify-tables ~/skies-mods
+
+    # Play with the tables as the files say
+    skies-eternal --disc <disc> --font <font> --tables ~/skies-mods --save-anywhere
+
+`--extract-tables` and `--verify-tables` read the disc, write or check, log a summary and
+exit: 0 when every table came back byte for byte, 1 otherwise. They do not start the game.
+They share the folder with `--extract-scripts`: both write under `<dir>/retail`, and each
+loader skips the other's files.
+
+## What extraction writes
+
+    <dir>/retail/names/items.lua      the constant tables, from the names on your disc:
+    <dir>/retail/names/spells.lua     items, spells, moves, super_moves, crew, shops,
+    ...                               discoveries, enemy_ships
+    <dir>/retail/tables/weapons.lua   one file per table
+    <dir>/retail/tables/shops.lua
+    ...
+
+A table file looks like this (the values here are made up):
+
+```lua
+return {
+weapons = {
+  [items.cutlass] = {
+    name = "Cutlass",
+    member = member.vyse,
+    sell_percent = 50,
+    sort_by_kind = 1,
+    sort_by_name = 12,
+    effect = -1,
+    price = 300,
+    attack = 40,
+    hit = 90,
+    bonuses = {},
+  },
+  ...
+```
+
+Records are keyed by a constant (`items.cutlass`, `member.aika`, `moves.rock_toss`) or,
+for tables whose records have no name, by number from 0. Values are numbers, texts, or
+constants: an enum (`element.red`), a set of flags joined with `|`
+(`who = who.vyse | who.aika`), or a reference to another record (`items.sacri_crystal`).
+A value with no name is written as a number, and a name that does not exist is an error
+when the file loads, with the file, the line and the closest names. Texts are Lua
+strings; a byte that is not plain ASCII is written `\xNN`, and the developers' Japanese
+labels in the weapon effects come out that way. Pointers (a shop's title, a discovery's
+names) are kept as the addresses the disc has.
+
+## Editing
+
+A file is a patch over the disc: a record or field it leaves out keeps the disc's value.
+So editing the extracted files works, and so does a file of your own beside them in
+`tables/` (files load in name order, later ones over earlier ones):
+
+```lua
+-- tables/zz_my_changes.lua (made-up example)
+return {
+  weapons = { [items.cutlass] = { attack = 99 } },
+  shops = { [shops.some_shop] = { stock = { items.sacri_crystal, items.sacrum_crystal } } },
+  experience = { [member.vyse] = { levels = { [10] = 1000 } } },
+}
+```
+
+- A list that has a "trailing ... left out" note in the reference (equipment bonuses, a
+  shop's stock, an enemy ship's weapons and drops) is written whole: the entries you give,
+  then empty ones. So `bonuses = {}` removes every bonus.
+- Any other list can be given whole or by position: `levels = { [10] = 1000 }` changes
+  level 10 only.
+- A struct (a bonus `{ stat = stat.attack, value = 3 }`) can leave fields out; they keep
+  what was there.
+- A number must fit its field (an `s16` holds -32768 to 32767) and a text its bytes; the
+  file is refused, with the field named, when it does not.
+
+What a change does in the game depends on the field. Fields called `value_XX` (the offset
+in hex) or described as not worked out still round-trip exactly, but nobody has traced
+what they do yet.
+
+## How it is checked
+
+- `tools/tables/tables.py check` (in `tools/checks.sh`): every byte of every record of
+  every table belongs to exactly one field, and each table lies inside its symbol in the
+  decomp's `symbols.txt`.
+- `tests/tables` (in `tools/checks.sh`): every table filled with random made-up bytes
+  (texts with quotes and bytes past their end, NaN and subnormal floats), extracted,
+  verified, loaded unchanged, then patched and checked byte by byte, plus the errors.
+- `--verify-tables` on the disc: every byte the files carry is flipped, the files
+  applied, and the disc's bytes must come back.
+
+## How it reaches the game
+
+`--tables` loads the files before the retail data loader runs (`src/formats/retail_data.c`).
+The executable's changed tables are written into the loader's copy of the DOL, so the
+loader converts them like the disc's own; the growth tables are written into
+`growth_tables_load`'s copy of `first.lmt` before it converts it. Code: `src/features/tables/`
+(the codec in `tables.c` needs nothing from the game; `tables_game.c` reads the disc).
+
+## For other loaders: one record at a time
+
+Records the port finds elsewhere (the enemy records in the battle files) can use the same
+codec. Give their layout a table entry with `"source": "records"` (no address or count, and a
+`found` note saying where they are); extraction, verification and `--tables` leave it out,
+and `skies_tables_layout` finds it. `tables.h` then offers, for any layout:
+`skies_tables_record_to_lua` (a record's fields as `field = value,` lines),
+`skies_tables_record_apply` (a Lua table over a record, as strictly as `--tables`),
+`skies_tables_record_scramble` (for the byte-for-byte check), `skies_tables_install_constants`
+and the generated names (`skies_tables_names_from_source` or `_from_folder`). The enemy
+scripts' `stats = { ... }` is the first: the `enemy` layout ([enemy-scripts.md](enemy-scripts.md)).
+
+Where unused space holds another byte than zero (the enemy records fill it with 0xFF), a
+field takes `"fill"`: a padding field with `"fill": 255` is written out only when it is not
+all 0xFF, and a text field with it is written up to its NUL when every byte after the NUL
+is 0xFF, and read back as the text, a NUL and 0xFF to the end.

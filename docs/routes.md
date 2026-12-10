@@ -1,0 +1,138 @@
+# Routes and the pilot
+
+A play session replayed from its pad (`--replay-pad`) puts every input at the frame it
+was pressed, so anything that moves timing by a frame (an option that changes pace, a
+start from a save, a fix, random battles) leaves the replay off the session's path. A
+**route** keeps what the player decided instead (where they walked, what they used,
+which exit they took, which answer they gave) and the **pilot** (`--route`,
+`src/devtools/pilot.c`) carries it out by reading the game's state every frame. It is a
+regression-testing tool: a route survives timing changes a pad does not, and a pilot run
+under `--fast` repeats exactly, so `--record-pad` on it gives a fresh pad for that build.
+
+The replay suite's exact check stays on pads: a pilot adapts, so it would hide the
+one-frame change that suite is there to catch. The design and its later phases (ship
+battles, saves, menus, the whole playthrough) are in the design document "Waypoint-driven
+playthroughs" (2026-12-07).
+
+## Recording what happened: --trace-events
+
+`--trace-events <file>` (`src/devtools/events.c`) writes a line for each thing that
+happened in the game, with its frame. `tools/run/play.sh` records it with every session
+as `eventsN.txt`. For a session recorded before that, replay it once with the flag (on a
+build that still follows the recording):
+
+```bash
+build/macos-release/skies-eternal --disc <disc> --fast --replay-pad pad35.txt --cheat cheat35.txt \
+    $(cat args35.txt) --card-dir <a copy of card35> --trace-events events35.txt \
+    --trace-pos replay-pos35.txt --frames 30000
+```
+
+| Line | When |
+| --- | --- |
+| `mode N` | The main mode changed (`lbl_803475CC`: 3 title, 6 field, 7 battle, 9 credits). |
+| `map N R L` | The route changed: its number, the word at +4 (0x63 the world map, 500 and up a ship battle) and its letter (`lbl_80311AC0`). |
+| `digest HEX` | With each `map`: the story state's digest (the event flags without the noisy words, and without flags 0x401, the random-battles-off bit `--no-encounters` sets, 0x716, which some battles leave set until the next area, and 0x742, a pulse of a few frames as the game hands control back; `digest_left_out` in `events.c` lists them with their evidence). |
+| `control free\|held\|frozen X Y Z H` | The player gained or lost free control (`lbl_803473EC`; frozen: the scheduler's limit `lbl_803477F4`), and where they stood. |
+| `entry N X Y Z H` | The player started the area script's entry `M<N>`: an object's A press, an exit volume or a route marker (`script_entry_select_number`). |
+| `ask HASH TEXT`, `answer N` | A choice was posted (its text's hash and first line), and answered with option N (0 the first). |
+| `message open\|page\|choice N\|close` | The dialog window opened, waits on a page for the confirm button, offers N options, or closed. |
+| `battle A B C D`, `phase N` | A script asked for a battle; in a battle, the phase changed (8 is the game over). |
+| `wait press` | The game began waiting for the confirm button outside the dialog window (the discovery card, `script_cmd_hakken`). |
+| `save menu L`, `save done N` | The card menu opened to save; it finished (1 saved, 2 cancelled). |
+| `player ship\|foot` | The player became the ship (flown, on the world map or in a sky dungeon such as the Dark Rift, route 122) or went on foot (`player_ship_task` publishes the ship's actor). |
+| `act ground\|ladder\|rope\|bars X Y Z H` | The player's action state changed class (+0x170: 5 to 9 a ladder, 10 to 14 a rope, 15 to 20 bars). |
+| `jump X Y Z` | The player moved more than 50 units in a frame with the route unchanged (a warp inside one route). |
+| `flag +N`, `flag -N` | Event flag N (the bit array `lbl_80310B3C`) was set or cleared. More than 64 at once (a load) is one `flags loaded DIGEST` line; a word that changes 200 times is a counter, logged once as `flagword OFFSET noisy` and left out after. |
+
+The game calls in four places, each marked `skies: --trace-events`:
+`script_entry_select_number`, `script_cmd_message_payload` (the choice and its answer),
+`script_cmd_request_battle` and `card_menu_open_to_save`; and two keep a pointer the
+frame boundary cannot see otherwise: `message_window_task_step` the dialog window's block
+(the draw clears `lbl_80346E60` every frame) and `player_ship_task` the ship's actor. The
+rest is read at each frame boundary.
+
+## Turning a session into a route: extract.py
+
+```bash
+tools/routes/extract.py --events events35.txt --pad pad35.txt --pos pos35.txt \
+    [--replay-pos replay-pos35.txt] [--saves skip|clip] > s35.route
+```
+
+It splits the session by the game's state (title, free control on foot or in the sky,
+held, battle, ship battle) and writes:
+
+- `walk X Z` at the corners the player turned while walking (RDP line simplification, 3
+  units, a point at least every 40), and `sail X Z Y` while flying the ship (30 units):
+  on the world map and in a sky dungeon (the `player` lines; an older events file knows
+  only the world map);
+- at the end of each stretch of free control, why it ended: an A press and an entry is
+  `interact` (`land` when flying), an entry with no press is `exit`, control taken
+  with the stick pushed and no entry is `reach`, a Start press is a menu (left out);
+- `climb SX SY H` where the action state left the ground, with the stick the session
+  held most while climbing;
+- `exit ID X Z H` where the player warped inside one map (a `jump`: a passage to
+  another part of it, the Dark Rift's tunnels), at the last place before it, with the
+  entry the far side started or 0;
+- `choose N` for each answer;
+- `map N L` wherever the route changed, which the pilot waits on;
+- `clip A B` for the title screen and the load (the session's own keys up to the first
+  frame in the field), and for each save menu with `--saves clip`; by default
+  (`--saves skip`) a save point is left out;
+- `stop shipbattle` at the first ship battle, which the pilot has no driver for yet.
+
+With `--replay-pos`, the events came from a replay: the route stops at the first frame
+where the replay's position parts from the recording's, since the events after it are
+not the session's.
+
+## Following a route: --route
+
+```bash
+build/macos-release/skies-eternal --disc <disc> --fast --easy-battles --no-encounters \
+    --cheat cheat35.txt --card-dir <a copy of card35> --route s35.route --route-log s35-log.txt
+```
+
+The pilot drives controller 1 (as `--autopilot` does, through the pad read). Each frame:
+
+- **Reflexes**, with no route line: in a battle, A every 20 frames (run with
+  `--easy-battles`; a game over, phase 8, fails the run); a choice on screen takes the next
+  `choose`; a page waiting for the confirm button, or the game waiting for it outside the dialog (the
+  discovery card), gets A; after a battle, until control
+  comes back, A every 20 frames for the results; any other time without free control (a
+  scene, a fade, a load), nothing.
+- **Goals**, one at a time and only with free control (main mode 6, no-control flag
+  clear, the scheduler not frozen, no dialog window, a player actor in place).
+
+| Goal | Does | Done when |
+| --- | --- | --- |
+| `pad FILE` | The session's pad, for `clip`. | (read at start) |
+| `clip A B` | Plays the pad's frames A to B from now, with the reflexes off. | B - A frames later |
+| `map N L` | Waits, reflexes on. | The route is number N, letter L (`-` none) |
+| `walk X Z [R]` | Steers there (the autopilot's camera learning). Rejoins at a later walk point already within reach (after a battle, or where the game carried the player). | Within R (8) |
+| `interact ID X Z H` | Walks to the spot (3 units), faces heading H, presses A while walking in, four times. | Entry ID starts |
+| `exit ID X Z H` | Walks (or, as the ship, flies) to the spot, then on the way H faces for 120 frames. | Entry ID starts, the map changes, or the player warps inside the map (a `jump`) |
+| `reach X Z H` | As `exit`, for a trigger with no entry. | The game takes control near the spot; or 60 frames there with nothing (a warning) |
+| `climb SX SY H` | Unless already climbing, faces H and presses A while walking in; then holds the stick at SX, SY. | Back on the ground |
+| `choose N` | Read by the choice reflex: DOWN until the cursor rests on N, then A. Waits 60 free frames for its choice (an entry's script can leave a frame of free control before its dialog); one no choice took is logged `unused`. | |
+| `sail X Z [Y]` | Flies the ship (the autopilot's `sailto`). 8 units or more off Y, there in X and Z or blocked short of it, it flies a tight circle with R or L held to the altitude first (the Dark Rift's ship changes altitude only while it flies). | Within 40, at altitude Y (or there, the altitude stuck for 30 frames, logged) |
+| `land ID X Z Y H` | Flies to the spot at altitude Y (20 units), turns to H, A every 20 frames; when nothing starts, comes again within 10 and 5, creeping on the way H faces on alternate tries (some "landings" are volumes flown into). | Entry ID starts, or the map changes |
+| `stop [shipbattle]` | The route is done; with `shipbattle`, once the route word reaches 500. The game ends with status 0. | |
+
+A goal that gets no closer for 90 frames of free control climbs a fixed ladder: a walk
+plans its way on the game's collision (`navigate.c`, as `walkto`); an `interact`, `exit`
+or `reach` that started nothing backs off 12 units and comes again, twice. A walk point
+still out of reach is skipped when the next goal is a walk too (at most two in a row,
+logged `skipped`); anything else fails. A failure logs the frame, line, goal, position
+and map (`FAILED at line ...`), captures the next frame into `--capture-dir` (default
+`captures/`), and ends the game with status 3. No goal is skipped without a log line.
+
+`--route-log <file>` (default `route-log.txt`) gets a line per goal: `frame index line
+kind result x z digest`, the result being `done`, `passed` (rejoined past it), `skipped`,
+`unused` or `FAILED`, and the digest the story state's. The frame and position are where
+the goal ended; the digest is taken once control has been free for 45 frames in a row
+since then (the count starts again whenever control is taken), or as the player starts the
+next script entry (before it runs), or as the run ends. The game sets an entry's flags a
+frame after the entry starts and toggles 0x43f, 0x740 and 0x742 for about 38 frames after
+a battle hands control back, and the next entry's flags are the next goal's business.
+The pilot does not wait for it. Two runs of a route compare goal by
+goal: the same digest at every goal, some frames apart, is a pass that a frame-by-frame
+check cannot give.

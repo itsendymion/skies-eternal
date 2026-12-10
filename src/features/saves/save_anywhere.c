@@ -1,0 +1,137 @@
+/*
+ * Save anywhere (--save-anywhere, decision 0017, docs/saves.md): L + R + Z on
+ * controller 1 opens the game's own save menu wherever the player has free control in
+ * the field or on the world map, as a save point's script or the world map's menu
+ * does. Off by default, so the game saves where retail does.
+ *
+ * The request is the one the game makes: a save point's script command (0x8A,
+ * script_cmd_route_transition_wait -> route_transition_request -> ship_route_transition_request_stored) and the world map's ship menu
+ * (worldmap_ship_menu_task -> ship_route_transition_request_fixed) set save_requested, and the scene's save task
+ * ship_field_to_battle_transition_task (created at every scene load by field_mode_setup -> ship_route_transition_task_create) fades out,
+ * opens the save menu card_menu_open_to_save with the location to record and fades back. Where the
+ * request comes from decides that location, so the port asks as the world map does
+ * on route 99 (save_at_world_map = 1, location 0x3C) and as a save point does elsewhere
+ * (save_at_world_map = 0, the scene's location byte script_byte_variables[0x2C]).
+ *
+ * It asks only when the game itself would open its field menu (field_menu_opener_task state 1)
+ * and nothing else has the screen: the field mode (main_mode 6), the player task's
+ * free-control flag clear (player_control_locked, obj_player_act_task and field_ship_route_update clear it each
+ * frame the player can move), no menu block from the event flags (event_flag_bits +0x84
+ * bit 31), no camera mode 0x0C (camera_kind_current), no fade (screen_fading), menus enabled
+ * (field_menu_allowed), no encounter starting (encounter_gate), no task holding the scheduler
+ * (task_index_limit, which the field menu, the ship menu and the save task limit), no
+ * card operation or reset pending (card_write_in_progress, reset_in_progress), and the save task idle
+ * in state 1 with no request. The poll runs at the VI frame boundary, after a frame's
+ * tasks have run, and reads the buttons that frame saw.
+ */
+
+#include "platform.h"
+
+#include <stdint.h>
+
+#define MODULE "skies::save"
+
+#define BUTTON_Z 0x0010u
+#define BUTTON_R 0x0020u
+#define BUTTON_L 0x0040u
+#define COMBO (BUTTON_L | BUTTON_R | BUTTON_Z)
+
+#define MODE_FIELD 6
+#define WORLD_MAP_ROUTE 99
+#define CAMERA_MODE_BLOCKING 0x0C
+#define NO_SCHEDULER_LIMIT 0x7FFFFFFF
+
+/* The game's pad records (host table of six pointers, config/retail_data.json): held
+ * buttons at +0x00, pressed this frame at +0x08. */
+typedef struct PadRecord {
+    uint32_t held_00;
+    uint32_t pad_04;
+    uint32_t pressed_08;
+} PadRecord;
+extern PadRecord *pad_record_table[6];
+
+/* The scene's save task (ship_route_transition_task_create; host layout {task, word}); state at +0x19. */
+extern uint8_t *lbl_80346EC0;
+
+extern int32_t main_mode; /* main mode: 6 field, 7 battle */
+extern int32_t save_requested; /* save requested */
+extern int32_t save_at_world_map; /* 1: the world map's request (location 0x3C) */
+extern int32_t player_control_locked; /* 1 while the player has no free control */
+extern int32_t field_menu_allowed; /* 1 while the field menu may open */
+extern int32_t screen_fading; /* 1 while a fade runs */
+extern int32_t encounter_gate; /* the random-encounter gate: 0 when none is starting */
+extern int32_t task_index_limit; /* the scheduler's task index limit */
+extern int32_t card_write_in_progress; /* a card write is in progress */
+extern int32_t reset_in_progress; /* a reset is in progress */
+extern uint8_t event_flag_bits[]; /* the event flag words */
+extern uint8_t party_route[]; /* +0x04: the route */
+extern int32_t camera_kind_current(void);
+
+
+static int enabled;
+static int combo_was_held;
+static const char *last_refusal;
+
+void skies_save_anywhere_enable(void) { enabled = 1; }
+
+/* Why a save cannot be asked for now, or NULL when it can. */
+static const char *refusal(void) {
+    if (main_mode != MODE_FIELD) {
+        return "not in the field or on the world map";
+    }
+    if (lbl_80346EC0 == NULL || lbl_80346EC0[0x19] != 1 || save_requested != 0) {
+        return "the scene's save task is busy";
+    }
+    if (reset_in_progress != 0 || card_write_in_progress != 0) {
+        return "a reset or a card operation is pending";
+    }
+    if (task_index_limit != NO_SCHEDULER_LIMIT) {
+        return "a menu or event holds the game";
+    }
+    if (player_control_locked == 1 || encounter_gate != 0) {
+        return "the player has no free control";
+    }
+    if (*(uint32_t *)(event_flag_bits + 0x84) & 0x80000000u) {
+        return "the current event forbids menus";
+    }
+    if ((int8_t)camera_kind_current() == CAMERA_MODE_BLOCKING) {
+        return "the camera mode forbids menus";
+    }
+    if (screen_fading == 1) {
+        return "the screen is fading";
+    }
+    if (field_menu_allowed != 1) {
+        return "menus are not enabled yet";
+    }
+    return NULL;
+}
+
+void skies_save_anywhere_poll(unsigned int frame) {
+    const PadRecord *pad;
+    int held;
+    const char *why;
+
+    if (!enabled || pad_record_table[0] == NULL) {
+        return;
+    }
+    pad = pad_record_table[0];
+    held = (pad->held_00 & COMBO) == COMBO;
+    if (!held || combo_was_held) {
+        combo_was_held = held;
+        return;
+    }
+    combo_was_held = 1;
+    why = refusal();
+    if (why != NULL) {
+        if (why != last_refusal) {
+            skies_log(SKIES_LOG_INFO, MODULE, "frame %u: L+R+Z ignored: %s", frame, why);
+        }
+        last_refusal = why;
+        return;
+    }
+    last_refusal = NULL;
+    save_at_world_map = *(int32_t *)(party_route + 4) == WORLD_MAP_ROUTE ? 1 : 0;
+    save_requested = 1;
+    skies_log(SKIES_LOG_INFO, MODULE, "frame %u: L+R+Z: opening the save menu on route %d", frame,
+              *(int32_t *)(party_route + 4));
+}

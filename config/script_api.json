@@ -1,0 +1,889 @@
+{
+  "_comment": [
+    "The Lua API of the enemy scripts (docs/design/enemy-scripts.md, decision 0023): each Lua call and the retail",
+    "table entry it stands for. tools/scripting/script_api.py generates src/features/scripting/script_api_generated.h",
+    "(the converter, the runtime binding and the checker all read it) and docs/modding/enemy-api.md from this file;",
+    "`check` (tools/checks.sh) fails when they are stale. Edit this file, then run `generate`.",
+    "tests: lbl_802DFB10, called by battle_ai_assign_enemy_command (0x8008A424) with the slot and its member. The table",
+    "holds the functions from 0x8008A738 to 0x8008B9C8 (skipping 0x8008A424 itself) in reverse address order; the",
+    "decomp's notes (the decompiled source, porting rules fn_8008B5E0) name 37 of the indices, and --extract-scripts",
+    "compares every entry with the loaded table before it converts anything. `same_as` marks an entry whose function",
+    "does what another entry's does (a copy of its body, or a call to it): the Lua name stands for the other entry.",
+    "`always` (test 30) has no Lua call: the converter drops it into its jump.",
+    "pickers: lbl_802DFC28, the 25 functions from 0x80088CE8 to 0x8008A150 in reverse address order; -1 (0xFF) is no",
+    "picker, the acting enemy itself. A picker runs after the decision, as retail runs it.",
+    "actions: the command numbers battle_ai_assign_enemy_command maps (550 attack, 551 guard, 552 run, 500 + n spell n,",
+    "anything below 500 an enemy move)."
+  ],
+  "tests": [
+    {
+      "index": 0,
+      "lua": "self.hp_full()",
+      "function": "battle_ai_hp_is_full",
+      "address": "0x8008B9C8",
+      "what": "HP equals the maximum"
+    },
+    {
+      "index": 1,
+      "lua": "self.hp_at_most(1/2)",
+      "function": "battle_ai_hp_at_most_half",
+      "address": "0x8008B9A0",
+      "what": "HP at most half of the maximum"
+    },
+    {
+      "index": 2,
+      "lua": "self.hp_at_most(1/4)",
+      "function": "battle_ai_hp_at_most_quarter",
+      "address": "0x8008B97C",
+      "what": "HP at most a quarter of the maximum"
+    },
+    {
+      "index": 3,
+      "lua": "self.hp_at_most(1/10)",
+      "function": "battle_ai_hp_at_most_tenth",
+      "address": "0x8008B948",
+      "what": "HP at most a tenth of the maximum"
+    },
+    {
+      "index": 4,
+      "lua": "self.hurt_this_round()",
+      "aliases": [
+        "self.flag(0)"
+      ],
+      "function": "battle_ai_pending_bit0",
+      "address": "0x8008B92C",
+      "what": "Lost HP this round (bit 0x1 of its +0x10 word: set where the battle takes HP, battle_effect_damage_member; seen in a run)"
+    },
+    {
+      "index": 5,
+      "lua": "self.hit_by_magic_this_round()",
+      "aliases": [
+        "self.flag(1)"
+      ],
+      "function": "battle_ai_pending_bit1",
+      "address": "0x8008B910",
+      "what": "Lost HP to a spell this round, the party's or an enemy's (bit 0x2: set beside 0x1 when the acting slot's command is Magic; seen in a run)"
+    },
+    {
+      "index": 6,
+      "lua": "party.all_farther_than(30)",
+      "function": "battle_ai_all_party_beyond_30",
+      "address": "0x8008B84C",
+      "what": "Every party member is more than 30 away"
+    },
+    {
+      "index": 7,
+      "lua": "party.all_farther_than(45)",
+      "function": "battle_ai_all_party_beyond_45",
+      "address": "0x8008B788",
+      "what": "Every party member is more than 45 away"
+    },
+    {
+      "index": 8,
+      "lua": "party.any_at_least_away(30)",
+      "function": "battle_ai_any_party_30_away",
+      "address": "0x8008B6C4",
+      "what": "Some party member is at least 30 away"
+    },
+    {
+      "index": 9,
+      "lua": "party.any_at_least_away(45)",
+      "function": "battle_ai_any_party_45_away",
+      "address": "0x8008B600",
+      "what": "Some party member is at least 45 away"
+    },
+    {
+      "index": 10,
+      "lua": "party.all_farther_than(45)",
+      "function": "battle_ai_all_party_beyond_45_entry",
+      "address": "0x8008B5E0",
+      "same_as": 7,
+      "what": "Every party member is more than 45 away"
+    },
+    {
+      "index": 11,
+      "lua": "battle.round_is(1)",
+      "function": "battle_ai_round_is_1",
+      "address": "0x8008B5C8",
+      "what": "The round counter equals 1"
+    },
+    {
+      "index": 12,
+      "lua": "battle.round_is(2)",
+      "function": "battle_ai_round_is_2",
+      "address": "0x8008B5B0",
+      "what": "The round counter equals 2"
+    },
+    {
+      "index": 13,
+      "lua": "battle.round_is(3)",
+      "function": "battle_ai_round_is_3",
+      "address": "0x8008B598",
+      "what": "The round counter equals 3"
+    },
+    {
+      "index": 14,
+      "lua": "battle.round_is(4)",
+      "function": "battle_ai_round_is_4",
+      "address": "0x8008B580",
+      "what": "The round counter equals 4"
+    },
+    {
+      "index": 15,
+      "lua": "battle.round_is(8)",
+      "function": "battle_ai_round_is_8",
+      "address": "0x8008B568",
+      "what": "The round counter equals 8"
+    },
+    {
+      "index": 16,
+      "lua": "self.has_status(0x200)",
+      "function": "battle_ai_actor_status_200",
+      "address": "0x8008B55C",
+      "what": "The actor has status bit 0x200"
+    },
+    {
+      "index": 17,
+      "lua": "self.is_last_enemy()",
+      "function": "battle_ai_is_last_enemy",
+      "address": "0x8008B4F8",
+      "what": "The actor is the only enemy left"
+    },
+    {
+      "index": 18,
+      "lua": "battle.spirit_full()",
+      "function": "battle_ai_spirit_is_full",
+      "address": "0x8008B4D0",
+      "what": "The party's Spirit is equal to its limit"
+    },
+    {
+      "index": 19,
+      "lua": "battle.spirit_at_most(1/2)",
+      "function": "battle_ai_spirit_at_most_half",
+      "address": "0x8008B4A0",
+      "what": "The party's Spirit is at or below half of its limit"
+    },
+    {
+      "index": 20,
+      "lua": "battle.spirit_at_most(1/4)",
+      "function": "battle_ai_spirit_at_most_quarter",
+      "address": "0x8008B470",
+      "what": "The party's Spirit is at or below a quarter of its limit"
+    },
+    {
+      "index": 21,
+      "lua": "chance(11)",
+      "function": "battle_ai_chance_11",
+      "address": "0x8008B41C",
+      "what": "An 11 in 100 chance"
+    },
+    {
+      "index": 22,
+      "lua": "chance(21)",
+      "function": "battle_ai_chance_21",
+      "address": "0x8008B3C8",
+      "what": "A 21 in 100 chance"
+    },
+    {
+      "index": 23,
+      "lua": "chance(31)",
+      "function": "battle_ai_chance_31",
+      "address": "0x8008B374",
+      "what": "A 31 in 100 chance"
+    },
+    {
+      "index": 24,
+      "lua": "chance(41)",
+      "function": "battle_ai_chance_41",
+      "address": "0x8008B320",
+      "what": "A 41 in 100 chance"
+    },
+    {
+      "index": 25,
+      "lua": "chance(51)",
+      "function": "battle_ai_chance_51",
+      "address": "0x8008B2CC",
+      "what": "A 51 in 100 chance"
+    },
+    {
+      "index": 26,
+      "lua": "chance(61)",
+      "function": "battle_ai_chance_61",
+      "address": "0x8008B278",
+      "what": "A 61 in 100 chance"
+    },
+    {
+      "index": 27,
+      "lua": "chance(71)",
+      "function": "battle_ai_chance_71",
+      "address": "0x8008B224",
+      "what": "A 71 in 100 chance"
+    },
+    {
+      "index": 28,
+      "lua": "chance(81)",
+      "function": "battle_ai_chance_81",
+      "address": "0x8008B1D0",
+      "what": "A 81 in 100 chance"
+    },
+    {
+      "index": 29,
+      "lua": "chance(91)",
+      "function": "battle_ai_chance_91",
+      "address": "0x8008B17C",
+      "what": "A 91 in 100 chance"
+    },
+    {
+      "index": 30,
+      "lua": "always()",
+      "function": "battle_ai_always",
+      "address": "0x8008B174",
+      "always": true,
+      "what": "Always true"
+    },
+    {
+      "index": 31,
+      "lua": "self.cast_healing_magic(1)",
+      "aliases": [
+        "self.flag(2)"
+      ],
+      "function": "battle_ai_pending_bit2",
+      "address": "0x8008B158",
+      "what": "Has cast a healing spell (Sacri, Sacres, Sacrum, Sacrulen: effect 0x1F or 0x20) at least once, for the rest of the battle (the round reset, battle_round_begin, keeps it) (bit 0x4)"
+    },
+    {
+      "index": 32,
+      "lua": "self.cast_healing_magic(2)",
+      "aliases": [
+        "self.flag(3)"
+      ],
+      "function": "battle_ai_pending_bit3",
+      "address": "0x8008B13C",
+      "what": "Has cast a healing spell at least twice, for the rest of the battle (the round reset, battle_round_begin, keeps it) (bit 0x8)"
+    },
+    {
+      "index": 33,
+      "lua": "self.cast_attack_magic(1)",
+      "aliases": [
+        "self.flag(4)"
+      ],
+      "function": "battle_ai_pending_bit4",
+      "address": "0x8008B120",
+      "what": "Has cast an attack spell (the damage spells, Noxi and Noxus; Destruction and Neglora count too: effect 0, 4 or 0x11) at least once, for the rest of the battle (the round reset, battle_round_begin, keeps it) (bit 0x10; seen in a run)"
+    },
+    {
+      "index": 34,
+      "lua": "self.cast_attack_magic(2)",
+      "aliases": [
+        "self.flag(5)"
+      ],
+      "function": "battle_ai_pending_bit5",
+      "address": "0x8008B104",
+      "what": "Has cast an attack spell at least twice, for the rest of the battle (the round reset, battle_round_begin, keeps it) (bit 0x20)"
+    },
+    {
+      "index": 35,
+      "lua": "self.cast_other_magic(1)",
+      "aliases": [
+        "self.flag(6)"
+      ],
+      "function": "battle_ai_pending_bit6",
+      "address": "0x8008B0E8",
+      "what": "Has cast a spell that neither attacks nor heals (Eterni, Eternum, Slipara, Panika, Sylenis, Quika, Increm, Incremus, Driln, Drilnos) at least once, for the rest of the battle (the round reset, battle_round_begin, keeps it) (bit 0x40; seen in a run)"
+    },
+    {
+      "index": 36,
+      "lua": "self.cast_other_magic(2)",
+      "aliases": [
+        "self.flag(7)"
+      ],
+      "function": "battle_ai_pending_bit7",
+      "address": "0x8008B0CC",
+      "what": "Has cast such a spell at least twice, for the rest of the battle (the round reset, battle_round_begin, keeps it) (bit 0x80)"
+    },
+    {
+      "index": 37,
+      "lua": "battle.round_at_least(5)",
+      "function": "battle_ai_round_at_least_5",
+      "address": "0x8008B0AC",
+      "what": "The round counter is 5 or more"
+    },
+    {
+      "index": 38,
+      "lua": "enemies.any_hp_at_most(1/2)",
+      "function": "battle_ai_any_enemy_hp_at_most_half",
+      "address": "0x8008B02C",
+      "what": "Some enemy has half of its HP or less"
+    },
+    {
+      "index": 39,
+      "lua": "enemies.any_hp_at_most(1/4)",
+      "function": "battle_ai_any_enemy_hp_at_most_quarter",
+      "address": "0x8008AFAC",
+      "what": "Some enemy has a quarter of its HP or less"
+    },
+    {
+      "index": 40,
+      "lua": "self.take_charged()",
+      "function": "battle_ai_take_pending_100_cond40",
+      "address": "0x8008AF78",
+      "same_as": 67,
+      "what": "Has used a charging move this round (Charge, Gather Strength, Focus, Tremble, Digest, Legendary Charge: moves 13, 20, 37, 47, 63, 286 (a copy)"
+    },
+    {
+      "index": 41,
+      "lua": "self.take_charged()",
+      "function": "battle_ai_take_pending_100_cond41",
+      "address": "0x8008AF44",
+      "same_as": 67,
+      "what": "Has used a charging move this round (Charge, Gather Strength, Focus, Tremble, Digest, Legendary Charge: moves 13, 20, 37, 47, 63, 286 (a copy)"
+    },
+    {
+      "index": 42,
+      "lua": "self.used_healing_move(1)",
+      "aliases": [
+        "self.flag(9)"
+      ],
+      "function": "battle_ai_pending_bit9",
+      "address": "0x8008AF28",
+      "what": "Has used a healing move (the enemies' Sacri, Sacres, Sacrum and Sacrulen Crystal: a move with effect 0x1F) at least once, for the rest of the battle (the round reset, battle_round_begin, keeps it) (bit 0x200)"
+    },
+    {
+      "index": 43,
+      "lua": "self.used_healing_move(2)",
+      "aliases": [
+        "self.flag(10)"
+      ],
+      "function": "battle_ai_pending_bit10",
+      "address": "0x8008AF0C",
+      "what": "Has used a healing move at least twice, for the rest of the battle (the round reset, battle_round_begin, keeps it) (bit 0x400)"
+    },
+    {
+      "index": 44,
+      "lua": "party.vyse_level_ahead_by(4)",
+      "function": "battle_ai_vyse_level_leads_by_4",
+      "address": "0x8008AEDC",
+      "what": "Vyse's level is at least 4 above the actor's"
+    },
+    {
+      "index": 45,
+      "lua": "party.vyse_level_ahead_by(8)",
+      "function": "battle_ai_vyse_level_leads_by_8",
+      "address": "0x8008AEAC",
+      "what": "Vyse's level is at least 8 above the actor's"
+    },
+    {
+      "index": 46,
+      "lua": "self.used_absorb_move(1)",
+      "aliases": [
+        "self.flag(11)"
+      ],
+      "function": "battle_ai_pending_bit11",
+      "address": "0x8008AE90",
+      "what": "Has used HP Absorb (a move with effect 0x2C) at least once, for the rest of the battle (the round reset, battle_round_begin, keeps it) (bit 0x800)"
+    },
+    {
+      "index": 47,
+      "lua": "self.used_absorb_move(2)",
+      "aliases": [
+        "self.flag(12)"
+      ],
+      "function": "battle_ai_pending_bit12",
+      "address": "0x8008AE74",
+      "what": "Has used HP Absorb at least twice, for the rest of the battle (the round reset, battle_round_begin, keeps it) (bit 0x1000)"
+    },
+    {
+      "index": 48,
+      "lua": "self.take_aimed()",
+      "function": "battle_ai_take_pending_2000_cond48",
+      "address": "0x8008AE40",
+      "same_as": 53,
+      "what": "Has used Target Search (move 9) or Engage (move 55) this round, or was dismissed by a summon (bit 0x2000) (a copy)"
+    },
+    {
+      "index": 49,
+      "lua": "self.cast_magic_this_round()",
+      "aliases": [
+        "self.flag(14)"
+      ],
+      "function": "battle_ai_pending_bit14",
+      "address": "0x8008AE24",
+      "what": "Has cast a spell this round (bit 0x4000; seen in a run)"
+    },
+    {
+      "index": 50,
+      "lua": "self.used_move_this_round()",
+      "aliases": [
+        "self.flag(15)"
+      ],
+      "function": "battle_ai_pending_bit15",
+      "address": "0x8008AE08",
+      "what": "Has used an enemy move this round (bit 0x8000; seen in a run)"
+    },
+    {
+      "index": 51,
+      "lua": "self.take_charged()",
+      "function": "battle_ai_take_pending_100_cond51",
+      "address": "0x8008ADD4",
+      "same_as": 67,
+      "what": "Has used a charging move this round (Charge, Gather Strength, Focus, Tremble, Digest, Legendary Charge: moves 13, 20, 37, 47, 63, 286 (a copy)"
+    },
+    {
+      "index": 52,
+      "lua": "self.take_charged()",
+      "function": "battle_ai_take_pending_100_cond52",
+      "address": "0x8008ADA0",
+      "same_as": 67,
+      "what": "Has used a charging move this round (Charge, Gather Strength, Focus, Tremble, Digest, Legendary Charge: moves 13, 20, 37, 47, 63, 286 (a copy)"
+    },
+    {
+      "index": 53,
+      "lua": "self.take_aimed()",
+      "aliases": [
+        "self.take_flag(13)"
+      ],
+      "function": "battle_ai_take_pending_2000",
+      "address": "0x8008AD6C",
+      "what": "Has used Target Search (move 9) or Engage (move 55) this round, or was dismissed by a summon (bit 0x2000); answers it once, clearing it"
+    },
+    {
+      "index": 54,
+      "lua": "enemies.count_at_most(3)",
+      "function": "battle_ai_at_most_three_enemies",
+      "address": "0x8008AD04",
+      "what": "At most three enemies are present"
+    },
+    {
+      "index": 55,
+      "lua": "self.take_charged()",
+      "function": "battle_ai_take_pending_100_cond55",
+      "address": "0x8008ACD0",
+      "same_as": 67,
+      "what": "Has used a charging move this round (Charge, Gather Strength, Focus, Tremble, Digest, Legendary Charge: moves 13, 20, 37, 47, 63, 286 (a copy)"
+    },
+    {
+      "index": 56,
+      "lua": "party.all_have_status(0x80000)",
+      "function": "battle_ai_all_party_status_80000",
+      "address": "0x8008AC5C",
+      "what": "Every party member has status bit 0x80000"
+    },
+    {
+      "index": 57,
+      "lua": "party.any_has_status(0x100000)",
+      "function": "battle_ai_any_party_status_100000",
+      "address": "0x8008ABE8",
+      "what": "Some party member has status bit 0x100000"
+    },
+    {
+      "index": 58,
+      "lua": "party.any_has_status(0x200000)",
+      "function": "battle_ai_any_party_status_200000",
+      "address": "0x8008AB74",
+      "what": "Some party member has status bit 0x200000"
+    },
+    {
+      "index": 59,
+      "lua": "party.any_word0_positive()",
+      "function": "battle_ai_any_party_word0_positive",
+      "address": "0x8008AB00",
+      "what": "Some party member's first halfword is positive"
+    },
+    {
+      "index": 60,
+      "lua": "self.used_destruction_lately()",
+      "aliases": [
+        "self.word24_or_26_is_one()"
+      ],
+      "function": "battle_ai_actor_word24_or_26_is_one",
+      "address": "0x8008AAD8",
+      "what": "Used Destruction or Neglora (moves 46, 65, 86) this round or the round before (its +0x24 halfword this round, +0x26 last round, swapped by the round reset)"
+    },
+    {
+      "index": 61,
+      "lua": "self.word0_is_zero()",
+      "function": "battle_ai_actor_word0_is_zero",
+      "address": "0x8008AAC8",
+      "what": "The actor's first halfword is zero"
+    },
+    {
+      "index": 62,
+      "lua": "party.count_is(1)",
+      "function": "battle_ai_party_numbers_one",
+      "address": "0x8008AA68",
+      "what": "Exactly one party member is present"
+    },
+    {
+      "index": 63,
+      "lua": "party.count_is(2)",
+      "function": "battle_ai_party_numbers_two",
+      "address": "0x8008AA08",
+      "what": "Exactly two party members are present"
+    },
+    {
+      "index": 64,
+      "lua": "party.count_is(3)",
+      "function": "battle_ai_party_numbers_three",
+      "address": "0x8008A9A8",
+      "what": "Exactly three party members are present"
+    },
+    {
+      "index": 65,
+      "lua": "party.count_is(4)",
+      "function": "battle_ai_party_numbers_four",
+      "address": "0x8008A948",
+      "what": "All four party members are present"
+    },
+    {
+      "index": 66,
+      "lua": "enemies.count_is(3)",
+      "function": "battle_ai_enemies_number_three",
+      "address": "0x8008A8E8",
+      "what": "Exactly three enemies are present"
+    },
+    {
+      "index": 67,
+      "lua": "self.take_charged()",
+      "aliases": [
+        "self.take_flag(8)"
+      ],
+      "function": "battle_ai_take_pending_100",
+      "address": "0x8008A8B4",
+      "what": "Has used a charging move this round (Charge, Gather Strength, Focus, Tremble, Digest, Legendary Charge: moves 13, 20, 37, 47, 63, 286; bit 0x100), for a boss that acts again in the round; answers it once, clearing it"
+    },
+    {
+      "index": 68,
+      "lua": "self.take_target_searched()",
+      "aliases": [
+        "self.take_flag(17)"
+      ],
+      "function": "battle_ai_take_pending_20000",
+      "address": "0x8008A880",
+      "what": "Has used Target Search, move 301 (Gunnerm's), this round (bit 0x20000); answers it once, clearing it"
+    },
+    {
+      "index": 69,
+      "lua": "battle.room_to_summon()",
+      "function": "battle_enemy_slot_free_for_summon",
+      "address": "0x8008A738",
+      "what": "An enemy slot is free for a summon (the summed cost stays within 3000)"
+    }
+  ],
+  "pickers": [
+    {
+      "index": -1,
+      "lua": "target.self()",
+      "what": "No picker: the acting enemy itself"
+    },
+    {
+      "index": 0,
+      "lua": "target.default()",
+      "function": "battle_ai_target_selector",
+      "address": "0x8008A150",
+      "what": "The default: the last candidate on the party side"
+    },
+    {
+      "index": 1,
+      "lua": "target.first_on_party_side()",
+      "function": "battle_ai_pick_target_party_side",
+      "address": "0x8008A12C",
+      "what": "The first candidate on the party side"
+    },
+    {
+      "index": 2,
+      "lua": "target.random_party()",
+      "function": "battle_ai_pick_party_random",
+      "address": "0x8008A08C",
+      "what": "A random party member"
+    },
+    {
+      "index": 3,
+      "lua": "target.party_most_hp()",
+      "function": "battle_ai_pick_party_highest_hp",
+      "address": "0x8008A004",
+      "what": "The party member with the most HP"
+    },
+    {
+      "index": 4,
+      "lua": "target.party_least_hp()",
+      "function": "battle_ai_pick_party_lowest_hp",
+      "address": "0x80089F78",
+      "what": "The party member with the least HP"
+    },
+    {
+      "index": 5,
+      "lua": "target.random_enemy()",
+      "function": "battle_ai_pick_enemy_random",
+      "address": "0x80089EC8",
+      "what": "A random enemy"
+    },
+    {
+      "index": 6,
+      "lua": "target.enemy_most_hp()",
+      "function": "battle_ai_pick_enemy_highest_hp",
+      "address": "0x80089E3C",
+      "what": "The enemy with the most HP"
+    },
+    {
+      "index": 7,
+      "lua": "target.enemy_least_hp()",
+      "function": "battle_ai_pick_enemy_lowest_hp",
+      "address": "0x80089DAC",
+      "what": "The enemy with the least HP"
+    },
+    {
+      "index": 8,
+      "lua": "target.enemy_best_magic()",
+      "function": "battle_ai_pick_enemy_highest_magic",
+      "address": "0x80089CA8",
+      "what": "The enemy with the highest magic"
+    },
+    {
+      "index": 9,
+      "lua": "target.enemy_best_magic_defence()",
+      "function": "battle_ai_pick_enemy_highest_magic_defence",
+      "address": "0x80089BA4",
+      "what": "The enemy with the highest magic defence"
+    },
+    {
+      "index": 10,
+      "lua": "target.enemy_best_quick()",
+      "function": "battle_ai_pick_enemy_highest_quick",
+      "address": "0x80089AA0",
+      "what": "The enemy with the highest Quick"
+    },
+    {
+      "index": 11,
+      "lua": "target.random_enemy_unflagged()",
+      "function": "battle_ai_pick_enemy_without_flags",
+      "address": "0x800899C0",
+      "what": "A random enemy without flag bits 3 and 4"
+    },
+    {
+      "index": 12,
+      "lua": "target.first_on_either_side()",
+      "function": "battle_ai_pick_target_either_side",
+      "address": "0x8008999C",
+      "what": "The first candidate on either side"
+    },
+    {
+      "index": 13,
+      "lua": "target.random_party_without_status(0x4000)",
+      "function": "battle_ai_pick_party_without_status_4000",
+      "address": "0x80089874",
+      "what": "A random party member without status bit 0x4000"
+    },
+    {
+      "index": 14,
+      "lua": "target.random_party_without_status(0x800)",
+      "function": "battle_ai_pick_party_without_status_800",
+      "address": "0x8008974C",
+      "what": "A random party member without status bit 0x800"
+    },
+    {
+      "index": 15,
+      "lua": "target.random_party_without_status(0x200)",
+      "function": "battle_ai_pick_party_without_status_200",
+      "address": "0x80089624",
+      "what": "A random party member without status bit 0x200"
+    },
+    {
+      "index": 16,
+      "lua": "target.random_party_without_status(0x400)",
+      "function": "battle_ai_pick_party_without_status_400",
+      "address": "0x800894FC",
+      "what": "A random party member without status bit 0x400"
+    },
+    {
+      "index": 17,
+      "lua": "target.random_party_without_status(0x80000)",
+      "function": "battle_ai_pick_party_without_status_80000",
+      "address": "0x800893D4",
+      "what": "A random party member without status bit 0x80000"
+    },
+    {
+      "index": 18,
+      "lua": "target.random_party_without_status(0x1000)",
+      "function": "battle_ai_pick_party_without_status_1000",
+      "address": "0x800892AC",
+      "what": "A random party member without status bit 0x1000"
+    },
+    {
+      "index": 19,
+      "lua": "target.random_party_without_status(0x80)",
+      "function": "battle_ai_pick_party_without_status_80",
+      "address": "0x80089184",
+      "what": "A random party member without status bit 0x80"
+    },
+    {
+      "index": 20,
+      "lua": "target.party_best_attack()",
+      "function": "battle_ai_pick_party_highest_attack",
+      "address": "0x80089074",
+      "what": "The party member with the highest attack"
+    },
+    {
+      "index": 21,
+      "lua": "target.party_best_magic()",
+      "function": "battle_ai_pick_party_highest_magic",
+      "address": "0x80088F64",
+      "what": "The party member with the highest magic"
+    },
+    {
+      "index": 22,
+      "lua": "target.self()",
+      "function": "battle_ai_pick_self_stub",
+      "address": "0x80088F60",
+      "same_as": -1,
+      "what": "An empty function, so the acting enemy itself"
+    },
+    {
+      "index": 23,
+      "lua": "target.aika_first()",
+      "function": "battle_ai_target_selector23",
+      "address": "0x80088E4C",
+      "what": "Aika when she can act; if she cannot, a random party member, and the command becomes an attack"
+    },
+    {
+      "index": 24,
+      "lua": "target.forced_or_random_party()",
+      "function": "battle_ai_pick_party_forced_or_random",
+      "address": "0x80088CE8",
+      "what": "The forced target, or a random party member without status 0x4000"
+    }
+  ],
+  "actions": [
+    {
+      "lua": "attack(target)",
+      "command": 550
+    },
+    {
+      "lua": "guard(target)",
+      "command": 551
+    },
+    {
+      "lua": "run(target)",
+      "command": 552
+    },
+    {
+      "lua": "magic(spell, target)",
+      "command": "500 + spell"
+    },
+    {
+      "lua": "move(move, target)",
+      "command": "move"
+    }
+  ],
+  "_ship_comment": [
+    "ship_tests: the tests of a ship-battle rule (field/r%03d%c.tec), which ship_ai_evaluate_rule (0x80145844) switches on;",
+    "a rule is {test, value, pass play, fail play}. `value` stands for the rule's value; `kind` for a value that names a",
+    "play kind (0 cannon, 1 magic, 2 focus, 3 guard: plays.cannon ...); a call with no argument ignores the value.",
+    "Test -1 (always) has no call: the converter writes its play bare. ship_plays: the plays {kind, weapon unit, skill,",
+    "rounds ahead} that ship_enemy_fill_play_record (0x80143734) turns into the enemy's card, with the field each",
+    "constructor takes first and the defaults the converter leaves out."
+  ],
+  "ship_tests": [
+    {
+      "test": 0,
+      "lua": "party.hull_at_most(value)",
+      "what": "The party ship's hull (the battle table's first side, +0x20) is at most `value` per cent of its maximum"
+    },
+    {
+      "test": 1,
+      "lua": "self.hull_at_most(value)",
+      "what": "The enemy ship's hull (the battle table's second side, +0x24) is at most `value` per cent of its maximum"
+    },
+    {
+      "test": 2,
+      "lua": "party.level_at_most(value)",
+      "what": "The party's level (ship_party_record +0x08) is at most `value`"
+    },
+    {
+      "test": 3,
+      "lua": "roll_at_most(value)",
+      "what": "A random number from 0 to 99 (game_rand() % 100) is at most `value`, a `value` + 1 in 100 chance"
+    },
+    {
+      "test": 4,
+      "lua": "battle.previous_round_26_is(kind)",
+      "what": "The previous round's card row has play kind `kind` at +0x26 (never true in the first round; not traced yet)"
+    },
+    {
+      "test": 5,
+      "lua": "battle.round_0e_is(kind)",
+      "what": "This round's card row has play kind `kind` at +0x0E (not traced yet)"
+    },
+    {
+      "test": 6,
+      "lua": "battle.any_card_id_68()",
+      "what": "Some round's card row carries id 0x68 at +0x22 (not traced yet)"
+    },
+    {
+      "test": 7,
+      "lua": "battle.any_card_state_3()",
+      "what": "Some round's card row is in state 3 (+0x13; not traced yet)"
+    },
+    {
+      "test": 8,
+      "lua": "battle.three_cannon_hits()",
+      "what": "At least three cannon cards (id 0x6B) land on this round, counting each card's timing"
+    },
+    {
+      "test": 9,
+      "lua": "battle.state_3_or_two_cannon_hits()",
+      "what": "This round's card row is in state 3, or at least two cannon cards land on this round"
+    }
+  ],
+  "ship_plays": [
+    {
+      "kind": 0,
+      "lua": "cannon(unit)",
+      "what": "Fire the enemy ship's weapon unit `unit` (its +0x74 byte gives the timing)",
+      "defaults": {
+        "unit": null,
+        "skill": -1,
+        "lands_in": 0
+      }
+    },
+    {
+      "kind": 1,
+      "lua": "magic(spell)",
+      "what": "Cast `spell` (spells.<name>, the record of lbl_802C4BF0)",
+      "defaults": {
+        "unit": -1,
+        "skill": null,
+        "lands_in": 0
+      }
+    },
+    {
+      "kind": 2,
+      "lua": "focus()",
+      "what": "Focus",
+      "defaults": {
+        "unit": -1,
+        "skill": -1,
+        "lands_in": 0
+      }
+    },
+    {
+      "kind": 3,
+      "lua": "guard()",
+      "what": "Guard",
+      "defaults": {
+        "unit": -1,
+        "skill": -1,
+        "lands_in": 0
+      }
+    },
+    {
+      "kind": -1,
+      "lua": "nothing()",
+      "what": "No card this round (any other kind; `kind` says which)",
+      "defaults": {
+        "unit": -1,
+        "skill": -1,
+        "lands_in": 0
+      }
+    }
+  ]
+}

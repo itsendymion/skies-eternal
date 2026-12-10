@@ -1,0 +1,72 @@
+# Replacing disc files
+
+A mod can put whole files in place of the disc's: a model file written by
+[`tools/models`](models.md), or any other file the game opens by its path. The game
+reads the replacement wherever it would have read the disc's file
+([decision 0029](../decisions/0029-mod-files.md)).
+
+## Where the files go
+
+Lay the files out as the disc is, under a folder named `files`:
+
+    <scripts folder>/mods/
+      load_order.txt              optional, as for the enemy scripts' mods
+      pink_village/
+        files/
+          field/a002a.mld         plays in place of the disc's /field/a002a.mld
+
+The scripts folder is the port's own (`~/Library/Application Support/Skies
+Eternal/scripts` on the Mac), or the one `--scripts <dir>` names; its mods load in the
+order [enemy-scripts.md](enemy-scripts.md#load-order) describes, so a mod can bring Lua
+and files together. `--no-scripts` turns the mods' files off with the rest of the mod.
+
+For trying a file out, `--files <dir>` reads one folder laid out the same way, without
+making a mod:
+
+    skies-eternal --disc <disc> --font <font> --files build/mods --save-anywhere
+
+**A later folder wins:** mods in load order, then `--files`. Names match the disc's
+whatever their case. Files and folders starting with `.` (`.DS_Store`) are left out.
+
+The log names each file as it is put in place, and ends with a count:
+
+    skies::files: mod pink_village: field/a002a.mld in place of the disc's
+    skies::files: 1 disc files replaced and 0 added by mods
+
+A path the disc does not have is added as a new file; the game opens it only where
+something names it. A file that cannot be read is reported and skipped; under `--files`
+the game then does not start.
+
+## What to know
+
+- **The file replaces the whole disc file.** A model file written by `models.py import`
+  is uncompressed, which the game's loader takes as it takes the disc's compressed
+  files. It needs as much memory once loaded as the disc's would after decompressing,
+  plus whatever the edit added. Textures are the tight part: the game's texture memory
+  is the retail size, so `import` keeps each texture's format and size; when a file's
+  textures do not fit, the log says `skies::textures: texture ... did not fit in the
+  texture memory` and the field crashes soon after.
+- **Reads are timed as the disc's, so loads take longer.** The port times disc reads as
+  a GameCube drive would (decision 0015); a replaced file's reads are timed at the disc
+  file's place, with the new file's length. An uncompressed model file is a few times
+  the disc's compressed one, so its field loads a little later, and a pad recording
+  made without the mod can drift from where it was recorded (the 2026-11-18 test's
+  autopilot walk stopped at another spot with the mod).
+- **A replaced file is retail data** when it started from your disc (as every
+  `models.py import` output does): share the edit (the glTF you changed, or how to make
+  it), not the file.
+- **Map object lists and model files.** `--map-objects` names the file it edits by a
+  fingerprint of its object section ([map-objects.md](../map-objects.md)). A model edit
+  that changes a motion, or a model reference inside that section, changes the
+  fingerprint, so a map object edit of the same file stops applying (the log shows no
+  `loaded` line for it). For now, don't combine the two on one file.
+- The converters (`--extract-scripts`, `--extract-maps`, `--extract-tables`) read the
+  disc's own files: the mods' files are put in place only after they have run.
+
+## Checking it worked
+
+The `skies::files` lines at start-up are the record: the game opens most files by
+entry number, which `SKIES_DVD_TRACE=1` does not log. The test of 2026-11-18 tinted every texture of Pirate Isle's village
+(`field/a002a.mld`) magenta and stretched one model, through `--files` and through a
+mod folder (the log line names `mod <name>`, and the frames were identical to the
+`--files` run's); the result is in [models.md](models.md#playing-an-edited-model).

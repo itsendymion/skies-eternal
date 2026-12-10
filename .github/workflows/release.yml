@@ -1,0 +1,287 @@
+name: Release
+
+# The downloads players get. Pushing a version tag (v1.0.0) builds all
+# five, Android, macOS, Windows, the Steam Deck and Linux tarball and its Flatpak, and
+# attaches them to a draft GitHub Release for the owner to read over and publish. Nothing
+# is published by itself. Run by hand (Actions > Release > Run workflow) it builds the same
+# downloads as workflow artifacts and makes no release, to rehearse one.
+#
+# On the public repositories (decision 0038) Actions minutes are free and the decomp and
+# aurora are public, so no secret but the Android release key is needed. The key is four
+# repository secrets: ANDROID_KEYSTORE_BASE64 (the keystore file, base64), and
+# ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD. A tag build
+# without them stops; a rehearsal without them makes an APK signed with a throwaway
+# debug key, named -testkey, which can't update a real install.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version the rehearsal's downloads are named for
+        type: string
+        default: rehearsal
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DECOMP_REPOSITORY: itsendymion/skies-decompiled
+  AURORA_REPOSITORY: itsendymion/aurora
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Version
+    # A tag pushed to the private repository builds nothing: its Actions minutes are
+    # budgeted, and releases come from the public one.
+    if: github.repository_owner == 'itsendymion' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.v.outputs.name }}
+      code: ${{ steps.v.outputs.code }}
+    steps:
+      # v1.2.3 -> 1.2.3, and Android's versionCode 10203 (each part below 100); a version
+      # that isn't three numbers gets the run number as its code.
+      - id: v
+        shell: bash
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then name="${GITHUB_REF_NAME#v}"; else name="${{ inputs.version }}"; fi
+          if [[ "$name" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            code=$(( BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3] ))
+          else
+            code=$GITHUB_RUN_NUMBER
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Version $name, Android versionCode $code"
+
+  android:
+    name: Android
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/sources
+        with:
+          token: ${{ secrets.DECOMP_TOKEN || github.token }}
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+          rustup target add aarch64-linux-android
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          # As in build.yml: NDK 30's headers reject the unversioned target triple cc-rs
+          # passes when it builds nod's C dependencies.
+          bin="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          echo "CC_aarch64_linux_android=$bin/aarch64-linux-android28-clang" >> "$GITHUB_ENV"
+          echo "CXX_aarch64_linux_android=$bin/aarch64-linux-android28-clang++" >> "$GITHUB_ENV"
+          echo "AR_aarch64_linux_android=$bin/llvm-ar" >> "$GITHUB_ENV"
+          echo "CFLAGS_aarch64_linux_android=--target=aarch64-linux-android28" >> "$GITHUB_ENV"
+          echo "CXXFLAGS_aarch64_linux_android=--target=aarch64-linux-android28" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      # Before configuring: setup-gradle validates every gradle-wrapper.jar in the
+      # workspace, and the configure step fetches SDL's sources, which carry one.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.12"
+      - name: Configure
+        run: cmake --preset android-arm64-release
+      - name: Build
+        run: cmake --build --preset android-arm64-release
+      - name: The release key
+        id: key
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            keystore="$RUNNER_TEMP/release.keystore"
+            echo "$KEYSTORE_BASE64" | base64 -d > "$keystore"
+            {
+              echo "SKIES_KEYSTORE=$keystore"
+              echo "SKIES_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+              echo "SKIES_KEY_ALIAS=$KEY_ALIAS"
+              echo "SKIES_KEY_PASSWORD=$KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            echo "kind=release" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+            echo "::error::No Android release key: set the ANDROID_KEYSTORE_* and ANDROID_KEY_* secrets"
+            exit 1
+          else
+            echo "::warning::No Android release key; the rehearsal's APK is signed with a throwaway debug key"
+            echo "kind=testkey" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Package the APK
+        shell: bash
+        run: |
+          task=assembleRelease
+          [ "${{ steps.key.outputs.kind }}" = release ] || task=assembleDebug
+          gradle -p platforms/android "$task" \
+            -PskiesNativeBuildDir="$GITHUB_WORKSPACE/build/android-arm64-release" \
+            -PskiesVersionName="$VERSION" -PskiesVersionCode="${{ needs.version.outputs.code }}"
+          mkdir -p dist
+          suffix=""
+          if [ "${{ steps.key.outputs.kind }}" = release ]; then
+            apk=platforms/android/app/build/outputs/apk/release/app-release.apk
+          else
+            apk=platforms/android/app/build/outputs/apk/debug/app-debug.apk
+            suffix=-testkey
+          fi
+          cp "$apk" "dist/skies-eternal-$VERSION-android-arm64$suffix.apk"
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$apksigner" verify --print-certs dist/*.apk | head -5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: dist/*.apk
+
+  macos:
+    name: macOS
+    needs: version
+    runs-on: macos-latest
+    env:
+      VERSION: ${{ needs.version.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/sources
+        with:
+          token: ${{ secrets.DECOMP_TOKEN || github.token }}
+      - name: Install dependencies
+        run: brew install ninja
+      # The self-contained preset: SDL3 and the rest built in, macOS 13 on (decision 0036).
+      - name: Configure
+        run: cmake --preset macos-app
+      - name: Build
+        run: cmake --build --preset macos-app
+      - name: Package
+        run: platforms/macos/package.sh build/macos-app dist "$VERSION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: |
+            dist/*.dmg
+            dist/*.dSYM.zip
+
+  windows:
+    name: Windows
+    needs: version
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.version.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/sources
+        with:
+          token: ${{ secrets.DECOMP_TOKEN || github.token }}
+      - uses: ilammy/msvc-dev-cmd@v1
+      # Visual Studio's own clang-cl, which matches its C++ library (as in build.yml).
+      - name: Use Visual Studio's clang-cl
+        shell: pwsh
+        run: |
+          $llvm = Join-Path $env:VCINSTALLDIR "Tools\Llvm\x64\bin"
+          if (-not (Test-Path "$llvm\clang-cl.exe")) { throw "no clang-cl in $llvm" }
+          Add-Content $env:GITHUB_PATH $llvm
+      - name: Configure
+        run: cmake --preset windows-x64-release
+      - name: Build
+        run: cmake --build --preset windows-x64-release
+      - name: Package
+        shell: bash
+        run: python platforms/windows/package.py build/windows-x64-release dist "$VERSION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*.zip
+
+  # Built on Ubuntu 22.04 so it runs on SteamOS 3 and every current desktop Linux
+  # (decision 0034).
+  linux:
+    name: Steam Deck and Linux
+    needs: version
+    runs-on: ubuntu-22.04
+    env:
+      VERSION: ${{ needs.version.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/sources
+        with:
+          token: ${{ secrets.DECOMP_TOKEN || github.token }}
+      - name: Install the toolchain and SDL's dependencies
+        run: platforms/linux/setup-ubuntu-22.04.sh
+      - name: Configure
+        run: /usr/local/bin/cmake --preset linux-x64-steamdeck
+      - name: Build
+        run: /usr/local/bin/cmake --build --preset linux-x64-steamdeck
+      - name: Package
+        run: platforms/linux/package.sh build/linux-x64-steamdeck dist "$VERSION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            dist/*.tar.gz
+            dist/*.debug
+
+  # The Flatpak repacks the tarball (docs/flatpak.md).
+  flatpak:
+    name: Flatpak
+    needs: [version, linux]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux
+          path: dist
+      - name: Install flatpak-builder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder appstream desktop-file-utils
+          # bubblewrap needs unprivileged user namespaces, which 24.04's AppArmor holds back.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Build the Flatpak
+        run: platforms/linux/flatpak/build.sh dist/skies-eternal-*-linux-x86_64.tar.gz dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatpak
+          path: dist/*.flatpak
+
+  # A tag's downloads go on a draft release, with their SHA-256 sums. The owner writes
+  # the notes and publishes it.
+  draft:
+    name: Draft release
+    needs: [version, android, macos, windows, linux, flatpak]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Sums
+        working-directory: dist
+        run: |
+          ls -l
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Make the draft
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --draft \
+            --title "Skies of Arcadia Eternal $VERSION" \
+            --notes "Downloads for $VERSION. Bring your own disc and the GameCube's system font: see the README. SHA256SUMS.txt lists each file's checksum; the .dSYM, .debug and -pdb files are debug information for crash reports."

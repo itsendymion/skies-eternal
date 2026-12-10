@@ -1,0 +1,33 @@
+name: Check out the pinned sources
+description: >
+  Lua, aurora and the decomp at the commits the port pins. The repositories come from
+  the workflow's AURORA_REPOSITORY and DECOMP_REPOSITORY. A private copy needs a token
+  that can read them; public ones are read with the job's own token.
+inputs:
+  token:
+    description: A token that can read aurora and the decomp (DECOMP_TOKEN, or the job's own)
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Check out Lua
+      shell: bash
+      run: git submodule update --init --depth 1 extern/lua
+    - id: pins
+      name: Read the aurora and decomp pins
+      shell: bash
+      run: |
+        echo "aurora=$(git rev-parse HEAD:extern/aurora)" >> "$GITHUB_OUTPUT"
+        echo "decomp=$(git rev-parse HEAD:extern/skiesrebuilt-direct)" >> "$GITHUB_OUTPUT"
+    - uses: actions/checkout@v4
+      with:
+        repository: ${{ env.AURORA_REPOSITORY }}
+        ref: ${{ steps.pins.outputs.aurora }}
+        token: ${{ inputs.token }}
+        path: extern/aurora
+    - uses: actions/checkout@v4
+      with:
+        repository: ${{ env.DECOMP_REPOSITORY }}
+        ref: ${{ steps.pins.outputs.decomp }}
+        token: ${{ inputs.token }}
+        path: extern/skiesrebuilt-direct

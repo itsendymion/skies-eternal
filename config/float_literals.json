@@ -1,0 +1,4 @@
+{
+  "_comment": ".sdata2 float and double labels that tools/port/floatlits.py leaves as labels on purpose (decision 0040), each with the reason. The tool skips others on its own (written, address taken, declared another way, inside an array); `floatlits.py plan --list` lists every label left.",
+  "keep": {}
+}

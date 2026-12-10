@@ -1,0 +1,1822 @@
+/*
+ * title_front: the title front end, main mode 3.
+ *
+ * title_front_run_frame runs the state main_mode_states[3] through the table lbl_802F91AC:
+ * reset (0, title_state0_reset_subsystems), the boot screens (2 to 8), the title screen (9 to 13:
+ * set-up title_screen_setup, the movie-screen states title_movie_state_advance_or_leave to title_movie_state_restart_music, the
+ * sky's day cycle title_day_night_cycle, the scene title_draw_cycle_scene, teardown title_screen_teardown), a
+ * new game (14, title_front_state14_clear_for_new_game, then the storage screen in 15), and the start-up
+ * task (16 and 17). title_menu.c holds the tasks these states make.
+ */
+
+#include "guest.h"
+#include "widescreen_pin.h" /* skies: --widescreen edge pins */
+#include "main_mode.h"
+#include "pad_record.h"
+
+typedef signed int s32;
+
+typedef unsigned char u8;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef float f32;
+typedef unsigned short u16;
+typedef signed short s16;
+
+typedef struct Fn80228C50Slot {
+    u32 flags_00;
+    u8 pad_04[0x30];
+    f32 value_34;
+    u8 pad_38[0x18];
+} Fn80228C50Slot;
+
+typedef struct Fn80228C50Holder {
+    u8 pad_00[0x20];
+    GuestPtr resource_20;
+} Fn80228C50Holder;
+
+typedef struct Fn80228C50Owner {
+    u8 pad_00[4];
+    GuestPtr holder_04;
+} Fn80228C50Owner;
+
+typedef struct Fn80228C50MainState {
+    u8 pad_000[0x18];
+    s8 kind_18;
+    u8 pad_019[0x10F];
+    Fn80228C50Slot slots_128[5];
+    u8 pad_2B8[0xA4];
+    Fn80228C50Owner *owner_35C;
+} Fn80228C50MainState;
+
+typedef struct Fn80228E00Resource {
+    u8 pad_00[0x20];
+    GuestPtr field_20;
+} Fn80228E00Resource;
+
+typedef struct Fn80228E00Holder {
+    u8 pad_00[4];
+    GuestPtr resource;
+} Fn80228E00Holder;
+
+typedef struct Fn80228E00Slot {
+    u8 pad_00[0x34];
+    f32 value_34;
+    u8 pad_38[0x18];
+} Fn80228E00Slot;
+
+typedef struct Fn80228E00Root {
+    u8 pad_00[0x18];
+    s8 result_18;
+    u8 pad_19[0xF3];
+    u32 field_10C;
+    u8 pad_110[0x18];
+    Fn80228E00Slot slots_128[5];
+    u8 pad_2B8[0xA4];
+    Fn80228E00Holder *holder;
+} Fn80228E00Root;
+
+typedef struct Fn80229124Holder {
+    u8 pad_00[4];
+    GuestPtr resource_04;
+} Fn80229124Holder;
+
+typedef struct Fn80229124Root {
+    u8 pad_000[0x18];
+    u8 state_18;
+    u8 pad_019[0x10F];
+    Fn80228C50Slot slots_128[5];
+    u8 pad_2B8[0xA4];
+    Fn80229124Holder *holder_35C;
+} Fn80229124Root;
+
+typedef struct Fn80229124List {
+    u8 pad_00[0x1C];
+} Fn80229124List;
+
+typedef struct Fn80229124Screen {
+    u8 pad_000[0x138];
+    Fn80229124List list_138;
+    u8 pad_154[0xD4];
+    Fn80229124List list_228;
+    u8 pad_244[0x2B4];
+    Fn80229124List list_4F8;
+} Fn80229124Screen;
+
+typedef struct Fn802293E0Root {
+    u8 pad_000[0x18];
+    u8 pad_018[0x110];
+    Fn80228C50Slot slots_128[5];
+    u8 pad_2B8[0xA4];
+    Fn80229124Holder *holder_35C;
+} Fn802293E0Root;
+
+typedef struct Fn802295D0Root {
+    u8 pad_000[0x128];
+    Fn80228C50Slot slots_128[5];
+    u8 pad_2B8[0xA4];
+    Fn80229124Holder *holder_35C;
+} Fn802295D0Root;
+
+typedef struct Fn802295D0List {
+    u8 pad_00[0x14];
+    f32 limit_14;
+} Fn802295D0List;
+
+typedef struct Fn8022975CResource {
+    char pad_00[0x20];
+    GuestPtr field_20;
+} Fn8022975CResource;
+
+typedef struct Fn8022975CHolder {
+    char pad_00[0x4];
+    GuestPtr resource;
+} Fn8022975CHolder;
+
+typedef struct Fn8022975CRoot {
+    char pad_00[0x35c];
+    Fn8022975CHolder *holder;
+} Fn8022975CRoot;
+
+typedef struct Fn802297C4Vec3 {
+    f32 x;
+    f32 y;
+    f32 z;
+} Fn802297C4Vec3;
+
+typedef struct Fn802297C4Color {
+    f32 r;
+    f32 g;
+    f32 b;
+    f32 a;
+} Fn802297C4Color;
+
+typedef struct Fn802297C4Camera {
+    Fn802297C4Vec3 origin_00;
+    Fn802297C4Vec3 offset_0C;
+    s16 angle_18;
+    s16 sound_1A;
+    u32 mode_1C;
+} Fn802297C4Camera;
+
+typedef struct Fn802297C4VectorTween {
+    u32 active;
+    f32 start[4];
+    f32 end[4];
+    f32 step[4];
+    f32 current[4];
+    u32 duration;
+    u32 elapsed;
+    s32 delay;
+} Fn802297C4VectorTween;
+
+typedef struct Fn802297C4ScalarTween {
+    u32 active;
+    f32 start;
+    u8 pad_08[0xC];
+    f32 end;
+    u8 pad_18[0xC];
+    f32 step;
+    u8 pad_28[0xC];
+    f32 current;
+    u8 pad_38[0xC];
+    u32 duration;
+    u32 elapsed;
+    s32 delay;
+} Fn802297C4ScalarTween;
+
+typedef struct Fn802297C4TweenPair {
+    Fn802297C4VectorTween vector;
+    Fn802297C4ScalarTween scalar;
+} Fn802297C4TweenPair;
+
+typedef struct Fn802297C4Mesh {
+    u8 pad_00[8];
+    u8 data_08[1];
+} Fn802297C4Mesh;
+
+typedef struct Fn802297C4Model {
+    GuestPtr mesh_00;
+    u8 pad_04[4];
+    u8 texture_08[1];
+} Fn802297C4Model;
+
+typedef struct Fn802297C4ModelHolder {
+    u8 pad_00[4];
+    GuestPtr model_04;
+} Fn802297C4ModelHolder;
+
+typedef struct Fn802297C4Entry {
+    u8 pad_00[0x14];
+    GuestPtr holder_14;
+    u8 pad_18[0x2C];
+    Fn802297C4Vec3 position_44;
+    u8 pad_50[0x18];
+} Fn802297C4Entry;
+
+typedef struct Fn802297C4EntryTable {
+    u8 pad_00[4];
+    GuestPtr entries_04;
+} Fn802297C4EntryTable;
+
+typedef struct Fn802297C4Placement {
+    Fn802297C4Vec3 rotation_00;
+    Fn802297C4Vec3 position_0C;
+    u8 pad_18[4];
+} Fn802297C4Placement;
+
+typedef struct Fn802297C4Root {
+    u8 pad_000[0x40];
+    Fn802297C4Placement placements_040[3];
+    u8 pad_094[0x34];
+    Fn802297C4Vec3 eye_0C8;
+    f32 zoom_0D4;
+    f32 lift_0D8;
+    Fn802297C4Vec3 target_0DC;
+    u8 pad_0E8[0xE];
+    u16 selected_0F6;
+    u8 kinds_0F8[8];
+    f32 fade_100;
+    u8 pad_104[0x1B4];
+    Fn802297C4TweenPair tweens_2B8;
+    Fn802297C4EntryTable *table_358;
+} Fn802297C4Root;
+
+typedef struct ScalarTween {
+    u32 active;
+    f32 start;
+    u8 pad_08[0xC];
+    f32 end;
+    u8 pad_18[0xC];
+    f32 step;
+    f32 field_28;
+    f32 field_2C;
+    f32 field_30;
+    f32 current;
+    u8 pad_38[0xC];
+    u32 duration;
+    u32 elapsed;
+    s32 delay;
+} ScalarTween;
+
+typedef struct TweenPair {
+    Fn802297C4VectorTween vector;
+    ScalarTween scalar;
+} TweenPair;
+
+typedef struct CycleState {
+    u8 pad_00[0xF4];
+    u16 mode;
+    u8 pad_F6[2];
+    u8 current;
+    u8 next;
+    s16 timer;
+    u8 pad_FC[4];
+    f32 progress;
+    u8 pad_104[0x1B4];
+    TweenPair tweens;
+} CycleState;
+
+typedef struct Fn80229D74ModelOwner {
+    u8 pad_00[0x20];
+    GuestPtr model_20;
+} Fn80229D74ModelOwner;
+
+typedef struct Fn80229D74Resource {
+    u8 pad_00[0x04];
+    GuestPtr field_04;
+} Fn80229D74Resource;
+
+typedef struct Fn80229D74ArrayEntry {
+    u8 pad_00[0x14];
+    GuestPtr resource_14;
+    u8 pad_18[0x50];
+} Fn80229D74ArrayEntry;
+
+typedef struct Fn80229D74MainState {
+    u8 pad_00[0x358];
+    Fn80229D74Resource *list_358;
+    Fn80229D74Resource *single_35c;
+} Fn80229D74MainState;
+
+typedef struct TextureOwner {
+    u8 pad_00[0x20];
+    GuestPtr textures_20;
+} TextureOwner;
+
+typedef struct SingleResource {
+    u8 pad_00[4];
+    GuestPtr owner_04;
+} SingleResource;
+
+typedef struct Model {
+    GuestPtr mesh_00;
+    u8 pad_04[4];
+    u8 textures_08[1];
+} Model;
+
+typedef struct Entry {
+    u8 pad_00[0x14];
+    GuestPtr holder_14;
+    u8 pad_18[0x50];
+} Entry;
+
+typedef struct TitleScene {
+    u8 pad_00[4];
+    Fn802297C4Placement placements_04[3];
+    u8 pad_58[0x34];
+} TitleScene;
+
+typedef struct TitleCycle {
+    u16 mode_00;
+    u16 selected_02;
+    u8 current_04;
+    u8 next_05;
+    s16 timer_06;
+    u8 pad_08[4];
+    f32 progress_0C;
+    u8 pad_10[4];
+    u32 field_14;
+    u32 field_18;
+    u8 flags_1C;
+    u8 pad_1D[0x17];
+} TitleCycle;
+
+typedef struct TitleAnimation {
+    Fn802297C4ScalarTween slots[5];
+    Fn802297C4TweenPair tweens;
+} TitleAnimation;
+
+typedef struct TitleState {
+    u8 pad_00[2];
+    u8 field_02;
+    u8 pad_03[5];
+    f32 field_08;
+    s32 field_0C;
+    f32 field_10;
+    s32 field_14;
+    s8 kind_18;
+    u8 pad_19[0x1B];
+    f32 field_34;
+    s8 page_38;
+    u8 pad_39[3];
+    TitleScene scene_3C;
+    Fn802297C4Vec3 eye_C8;
+    f32 zoom_D4;
+    f32 lift_D8;
+    Fn802297C4Vec3 target_DC;
+    Fn802297C4Vec3 scale_E8;
+    TitleCycle cycle_F4;
+    TitleAnimation animation_128;
+    Fn802297C4EntryTable *table_358;
+    SingleResource *single_35C;
+} TitleState;
+
+typedef struct Inner8022A2E4 {
+    char pad_00[0x20];
+    GuestPtr value_20;
+} Inner8022A2E4;
+
+typedef struct Object8022A2E4 {
+    char pad_00[4];
+    GuestPtr inner_04;
+} Object8022A2E4;
+
+typedef struct Fn8022A38CResource {
+    u8 pad_00[0x04];
+    GuestPtr owner_04;
+} Fn8022A38CResource;
+
+typedef struct Fn8022A38CTransform {
+    u8 pad_00[0x14];
+    f32 field_14;
+} Fn8022A38CTransform;
+
+_Static_assert(sizeof(Fn80228C50Holder) == 0x24, "the model record's texture list word is at +0x20");
+_Static_assert(sizeof(Fn80228C50Owner) == 8, "the model file's record word is at +0x4");
+_Static_assert(sizeof(Fn80228E00Resource) == 0x24, "the model record's texture list word is at +0x20");
+_Static_assert(sizeof(Fn80228E00Holder) == 8, "the model file's record word is at +0x4");
+_Static_assert(sizeof(Fn80229124Holder) == 8, "the model file's record word is at +0x4");
+_Static_assert(sizeof(Fn8022975CResource) == 0x24, "the model record's texture list word is at +0x20");
+_Static_assert(sizeof(Fn8022975CHolder) == 8, "the model file's record word is at +0x4");
+_Static_assert(sizeof(Fn802297C4Entry) == 0x68, "model records are 0x68 bytes");
+_Static_assert(sizeof(Fn80229D74ModelOwner) == 0x24, "the model record's texture list word is at +0x20");
+_Static_assert(sizeof(Fn80229D74Resource) == 8, "the record word and the first list item are at +0x4");
+_Static_assert(sizeof(Fn80229D74ArrayEntry) == 0x68, "model records are 0x68 bytes");
+_Static_assert(sizeof(TextureOwner) == 0x24, "the model record's texture list word is at +0x20");
+_Static_assert(sizeof(Entry) == 0x68, "model records are 0x68 bytes");
+_Static_assert(sizeof(Inner8022A2E4) == 0x24, "the model record's texture list word is at +0x20");
+_Static_assert(sizeof(Object8022A2E4) == 8, "the model file's record word is at +0x4");
+_Static_assert(sizeof(Fn8022A38CResource) == 8, "the model file's record word is at +0x4");
+
+extern u8 lbl_802D96CC[];
+extern const char lbl_802D96D8[];
+extern char lbl_802D9724[];
+extern char lbl_802D9730[];
+extern char lbl_802D973C[];
+extern char lbl_802D9750[];
+extern u8 title_sprite_data[];
+extern Fn802295D0List lbl_802F8C50;
+extern Fn8022A38CTransform lbl_802F8FE8;
+extern Fn8022A38CTransform lbl_802F9038;
+extern char boot_screen_quad[];
+extern f32 lbl_802F915C[][5];
+extern void (*lbl_802F91AC[])(void);
+extern u8 field_persistent_state[];
+extern u32 event_flag_bits[];
+extern Fn802297C4Camera camera_view;
+extern char lbl_803165A0[];
+extern float fog_near;
+extern float fog_far;
+extern s32 field_leave_to_title;
+extern s32 screen_fading;
+extern s32 field_stage_requested;
+extern s32 lbl_80347818;
+extern s32 lbl_8034781C;
+extern s32 lbl_80347820;
+extern u32 lbl_80347824;
+extern s32 lbl_80347828;
+extern s32 lbl_8034782C;
+extern s32 lbl_80347830;
+extern u32 title_stream_handle;
+extern u32 lbl_80347838;
+extern s32 lbl_8034783C;
+extern u32 lbl_80347840;
+extern u32 title_stream_start_tick;
+extern s32 lbl_80347848;
+extern Fn80228C50MainState *lbl_8034784C;
+extern Object8022A2E4 *lbl_80347850;
+extern Fn8022A38CResource* lbl_80347854;
+extern s32 lbl_80347858;
+extern float lbl_8034C6A0;
+
+extern u32 OSGetTick(void);
+extern void warp_request_stage(void *arg0);
+extern void memory_card_service_channel(void);
+extern void memory_card_unmount_both(void);
+extern void memory_card_clear_channel_flags(void);
+extern void draw_context_pop(char* arg0);
+extern void draw_context_push(char* arg0);
+extern void draw_context_fill_defaults(s32 arg0, char* arg1);
+extern void flags_clear_all(void);
+extern void fade_start_from_black(f32 value);
+extern void fade_start_to_black(f32 value);
+extern void fade_clear_now(void);
+extern void fade_set_black_now(void);
+extern void fade_request_step_flag(void);
+extern void fade_restart_with_idle_dimmer(void);
+extern void render_flags_clear_extra(void);
+extern void render_flags_set_extra(int value);
+extern void disc_error_clear_latch(void);
+extern s32 disc_error_read_latch(void);
+extern void sprite_group_emit_to_ring_logo(void *text, f32 value0, f32 value1, f32 value2, f32 value3, s32 arg1, u32 arg2, f32 value4, f32 value5, void *resource);
+extern void controller_store_flag_word(s32 value);
+extern void stepped_values_advance_four(Fn80228C50Slot *slot);
+extern void stepped_values_start_four(Fn802297C4VectorTween *, u32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
+extern void stepped_values_start_one(Fn80228C50Slot *record, u32 duration, s32 delay, f32 first, f32 second);
+extern void startup_task_make(void);
+extern s32 startup_sequence_result(void);
+extern void title_menu_request_end(void);
+extern void title_menu_make_task(void);
+extern s32 title_menu_choice(void);
+extern void scene_light_set_defaults(void);
+extern Fn802297C4EntryTable *model_file_load_and_relocate(const char *name);
+extern SingleResource *model_load_with_textures(const char *name);
+extern void boot_store_three_words(u32 red, u32 green, u32 blue);
+extern void main_mode_enter(s32 arg0);
+extern void* words_clear_block(void *dst, s32 size);
+extern void arena_free_list0_clone(void *resource);
+extern void *arena_allocate_tracked(u32 size);
+extern void arena_free_all_list0_clone(void);
+extern s32 font_is_loaded(void);
+extern void text_reset_display_state(void);
+extern s32 font_loader_step(void);
+extern void growth_tables_load(void);
+extern void script_set_variable15(s32 value);
+extern u32 audio_stream_request_mode1(u32 mode, u32 rate, u32 channels, u32 arg3, u32 arg4, u32 arg5, const char *path, u32 size);
+extern void audio_stream_start_by_handle(u32 object);
+extern s32 sound_handle_is_playing(u32 object);
+extern void sound_handle_stop_fading(u32 object, s32 mode);
+extern void sound_request_stop_by_id(u32 id);
+extern s32 sound_effect_play(s32 first, s32 second, s32 third);
+extern void sound_bank_load_and_wait(const char *name);
+extern void task_reset_with_layer_task(void);
+extern void task_run_scheduler_pass(void);
+extern void texture_cache_release_list(void *model, int value);
+extern s32 texture_cache_register_list(void *table);
+extern void texture_cache_reset(s32 arg0);
+extern void play_time_reset(void);
+extern s32 aram_cache_fill_step(s32* arg0);
+extern s32 storage_screen_run_frame(void);
+extern void storage_screen_clear_record(void);
+extern void camera_reset_view_from_eye(void *camera);
+extern void camera_set_default_projection(void);
+extern void camera_reset_module(void);
+extern void light_bank1_to_view_space(void);
+extern void chunk_cpu_draw_tree_effect(void *mesh);
+extern void chunk_cpu_set_four_values(Fn802297C4Color *color);
+extern void chunk_cpu_set_forced_strip_flags(s32 first, s32 second);
+extern void chunk_cpu_set_control_flags(s32 value);
+extern void light_bank2_to_view_space(void);
+extern void render_camera_clear_view_slot(void);
+extern void render_camera_set_defaults(char* arg0);
+extern void primitive_coloured_strip_2d(char* arg0, s32 arg1, s32 arg2);
+extern void render_matrix_rotate_zyx(void *matrix, s32 x, s32 y, s32 z);
+extern void render_matrix_scale(s32 matrix, f32 x, f32 y, f32 z);
+extern void render_matrix_translate(void *matrix, f32 x, f32 y, f32 z);
+extern void render_matrix_pop(void);
+extern void render_matrix_push(void);
+extern void render_set_blend_side(s32 index, s32 value);
+extern void render_set_texture_filter(s32 arg0);
+extern void render_set_depth_test(s32 arg0, s32 arg1, s32 arg2);
+extern void render_texture_select_list(void *texture);
+extern void view_set_near_far(float arg0, float arg1);
+extern void simple_light2_set_colour(f32 x, f32 y, f32 z);
+extern void simple_light2_set_gains(f32 zoom, f32 lift);
+extern void simple_light2_set_direction(f32 x, f32 y, f32 z);
+extern void *memset(void *destination, int value, u32 size);
+
+void title_front_run_frame(void);
+void title_front_reset_state_words(void);
+void title_front_state18_empty(void);
+void title_front_state17_wait_startup(void);
+void title_front_state16_make_startup(void);
+void title_front_state15_storage_screen(void);
+void title_front_state14_clear_for_new_game(void);
+void title_movie_state_advance_or_leave(void);
+void title_movie_state_run_menu(void);
+void title_movie_state_fade_list(void);
+void title_movie_state_restart_music(void);
+s32 title_start_fade_list(void);
+f32 title_submit_sprite(void *list, f32 first, f32 second, f32 third, f32 fourth, u32 flags, u32 mode);
+void title_draw_cycle_scene(void);
+void title_day_night_cycle(CycleState *state);
+void title_screen_teardown(void);
+void title_screen_setup(void);
+void title_leave_with_script_9724(void);
+void title_leave_with_script_9730(void);
+void title_release_boot_models(void);
+void title_enter_state6(void);
+void title_boot_screen_wait_load(void);
+void title_boot_screen_wait_timer(void);
+void title_state2_load_boot_models(void);
+void title_state1_choose_screens(void);
+void title_state0_reset_subsystems(void);
+s32 title_front_fade_screen(s32* state, u32* counter, u32 limit);
+
+/* --- 0x80228A20: run a frame of the title front end --- */
+
+void title_front_run_frame(void) {
+    s32 state = main_mode_states[MAIN_MODE_TITLE];
+
+    if ((state >= 9) && (state <= 13)) {
+        memory_card_service_channel();
+    }
+
+    if (lbl_80347858 != main_mode_states[MAIN_MODE_TITLE]) {
+        lbl_80347818 = 0;
+    }
+
+    state = main_mode_states[MAIN_MODE_TITLE];
+    lbl_80347858 = state;
+    lbl_802F91AC[state]();
+}
+
+/* --- 0x80228A98: reset the front end's state words --- */
+
+void title_front_reset_state_words(void) {
+    lbl_80347858 = -1;
+    lbl_80347818 = 0;
+    lbl_8034781C = 0;
+    lbl_8034782C = 0;
+    render_flags_clear_extra();
+}
+
+/* --- 0x80228AD0: empty state (18) --- */
+
+/* Empty handler for route-warp state 18 (last entry of lbl_802F91AC). */
+void title_front_state18_empty(void) {
+}
+
+/* --- 0x80228AD4: state 17: wait for the start-up task's result --- */
+
+/* Mode-3 (title front end) state 17: waits for the bootstrap task's result
+ * (-1 = pending). Result 1 goes to the title screen (state 9); any other
+ * result switches to main mode 6 via state 18. */
+void title_front_state17_wait_startup(void) {
+    s32 result = startup_sequence_result();
+    lbl_80347848 = result;
+
+    if (result != -1) {
+        if (result == 1) {
+            main_mode_states[MAIN_MODE_TITLE] = 9; /* title screen setup, title_screen_setup */
+        } else {
+            main_mode_states[MAIN_MODE_TITLE] = 0x12; /* idle state title_front_state18_empty */
+            main_mode_enter(6); /* select main mode 6 */
+        }
+
+        task_run_scheduler_pass();
+        task_run_scheduler_pass();
+    }
+
+    task_run_scheduler_pass();
+}
+
+/* --- 0x80228B40: state 16: make the start-up task --- */
+
+/* Mode-3 state 16: create the bootstrap task, run one task-list pass and
+ * move to state 17 (title_front_state17_wait_startup), which waits for its result. */
+void title_front_state16_make_startup(void) {
+    startup_task_make();
+    task_run_scheduler_pass();
+    main_mode_states[MAIN_MODE_TITLE] = 0x11;
+}
+
+/* --- 0x80228B74: state 15: run the storage screen and act on its result --- */
+
+void title_front_state15_storage_screen(void)
+{
+    switch (storage_screen_run_frame()) {
+    case 0:
+        play_time_reset();
+        warp_request_stage(lbl_802D96CC);
+        main_mode_enter(6);
+        break;
+    case 1:
+        fade_restart_with_idle_dimmer();
+        main_mode_states[MAIN_MODE_TITLE] = 2;
+        break;
+    case 2:
+        break;
+    }
+
+    task_run_scheduler_pass();
+}
+
+/* --- 0x80228BE4: state 14: clear the game for a new game --- */
+
+/* Mode-3 state 14: clear the script flag tables and progress data, set the
+ * new-game flags, reset the storage-menu block and enter state 15 (the
+ * memory-card screen, title_front_state15_storage_screen -> storage_screen_run_frame). */
+void title_front_state14_clear_for_new_game(void) {
+    u32 *event_flags;
+
+    flags_clear_all();
+    growth_tables_load();
+    words_clear_block(field_persistent_state, 0xCC0);
+    script_set_variable15(0);
+
+    event_flags = event_flag_bits;
+    field_stage_requested = 1;
+    event_flags[0x22] |= 0x20; /* byte offset +0x88 of the flag table */
+
+    storage_screen_clear_record();
+    main_mode_states[MAIN_MODE_TITLE] = 0xF;
+}
+
+/* --- 0x80228C50: title movie-screen state: draw the panels, then advance or leave the title --- */
+
+/*
+ * Departure from the decomp: the model file keeps its retail layout,
+ * as the model relocation (model_load_relocate_mld) leaves it, so the header's record word at
+ * +0x4 and the first record's texture list word at +0x20 hold guest addresses
+ * (guest.h) and are read through HOST().
+ * Port rule: preserve retail ABI and data assumptions (see
+ * docs/override-changes.md); Decision 0008.
+ *
+ * Draws the scene and the title panels; when the fade (title_front_fade_screen) ends,
+ * stops the music (sound_request_stop_by_id), tears the title down (title_screen_teardown) and enters mode
+ * 2, 0xE or 0x10 by the menu result.
+ */
+
+static inline void update_items(void)
+{
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        stepped_values_advance_four(&lbl_8034784C->slots_128[i]);
+    }
+}
+
+static inline void draw_panels(void)
+{
+    u8 *table = title_sprite_data;
+    Fn80228C50Slot *slots;
+    int skies_pin;
+
+    title_draw_cycle_scene();
+    slots = lbl_8034784C->slots_128;
+    update_items();
+    sprite_group_emit_to_ring_logo(table + 0x138, 1.0f, 1.0f, 99.99f, 0.0f, 0, 0,
+                1.0f, slots[0].value_34, HOST(((Fn80228C50Holder *)HOST(lbl_8034784C->owner_35C->holder_04))->resource_20));
+    /* skies: --widescreen, the copyright line goes to the wide frame's bottom right. Retail
+     * then draws a third list, +0x4F8 ("Licensed by Nintendo"); the port leaves it out
+     * (docs/title-logo.md). */
+    skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT);
+    sprite_group_emit_to_ring_logo(table + 0x228, 1.0f, 1.0f, 100.04f, 0.0f, 0, 0,
+                1.0f, slots[4].value_34, HOST(((Fn80228C50Holder *)HOST(lbl_8034784C->owner_35C->holder_04))->resource_20));
+    skies_widescreen_pin(skies_pin);
+}
+
+/*
+ * title_movie_state_advance_or_leave: a title movie-screen state.
+ *
+ * Game: draws the title scene and its panels (logo, copyright line) until the fade ends, then leaves the title by the menu's choice.
+ * In: none (the title root lbl_8034784C and its fade slots).
+ * Out: nothing.
+ * Side effects: draws; at the fade's end stops the music, tears the title down and sets the main mode. With --widescreen the copyright line (the second
+ *   panel) is drawn at the wide frame's bottom right; the logo stays centred
+ *   (skies_widescreen_pin; port only, off by default). Host: retail's third panel, "Licensed
+ *   by Nintendo" (title_sprite_data +0x4F8), is not drawn (docs/title-logo.md).
+ * Confirmed: read from the code and the decompiled source; the copyright's place from captures
+ *   of the title (opening 1160-1440) at 4:3, 16:9, 21:9 and 32:9 (2026-11-24,
+ *   docs/widescreen.md); the third panel's text from captures of frame 4620 from boot
+ *   with and without it (2026-12-10).
+ */
+void title_movie_state_advance_or_leave(void)
+{
+
+    draw_panels();
+    if (title_front_fade_screen(&lbl_80347820, &lbl_80347824, 0) != 0) {
+        sound_request_stop_by_id(title_stream_handle);
+        title_screen_teardown();
+        switch (lbl_8034784C->kind_18) {
+        case 'w':
+            main_mode_states[MAIN_MODE_TITLE] = 2;
+            break;
+        case 0:
+        default:
+            controller_store_flag_word(1);
+            main_mode_states[MAIN_MODE_TITLE] = 0xE;
+            break;
+        case 1:
+            controller_store_flag_word(1);
+            main_mode_states[MAIN_MODE_TITLE] = 0x10;
+            break;
+        }
+    }
+}
+
+/* --- 0x80228E00: title movie-screen state: draw the panels and run the title menu --- */
+
+/*
+ * Departure from the decomp: the model file keeps its retail layout, as the
+ * model relocation (model_load_relocate_mld) leaves it, so the header's record word at +0x4 and
+ * the first record's texture list word at +0x20 hold guest addresses (guest.h) and
+ * are read through HOST().
+ * Port rule: preserve retail ABI and data assumptions (see
+ * docs/override-changes.md); Decision 0008.
+ *
+ * The music stream handle title_stream_handle is the 4-byte u32 the other title units
+ * (title_screen_setup, title_movie_state_fade_list, title_movie_state_restart_music) declare, and the stream path reaches
+ * audio_stream_request_mode1 as a pointer, as title_screen_setup passes it; the decomp unit declared the
+ * handle `void *` and cast both to u32. Built from the busclock-transformed source.
+ *
+ * Draws the scene and the title panels. When the music has run out it fades
+ * out to title state 0xD; otherwise it restarts the stream ("/sound/m02s.p16")
+ * after a second of silence, runs the title menu (title_menu_choice) and on a choice
+ * fades out to state 0xD.
+ */
+
+static inline void draw_panels_80228E00(void) {
+    u8 *base;
+    Fn80228E00Slot *slots;
+    int skies_pin;
+
+    base = title_sprite_data;
+    title_draw_cycle_scene();
+    slots = (*(Fn80228E00Root * *)&lbl_8034784C)->slots_128;
+    update_items();
+
+    sprite_group_emit_to_ring_logo(base + 0x138, 1.0f, 1.0f, 99.99f, 0.0f,
+                0, 0, 1.0f, slots[0].value_34,
+                HOST(((Fn80228E00Resource *)HOST((*(Fn80228E00Root * *)&lbl_8034784C)->holder->resource))->field_20));
+    /* skies: --widescreen, the copyright line goes to the wide frame's bottom right. Retail
+     * then draws a third list, +0x4F8 ("Licensed by Nintendo"); the port leaves it out
+     * (docs/title-logo.md). */
+    skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT);
+    sprite_group_emit_to_ring_logo(base + 0x228, 1.0f, 1.0f, 100.04f, 0.0f,
+                0, 0, 1.0f, slots[4].value_34,
+                HOST(((Fn80228E00Resource *)HOST((*(Fn80228E00Root * *)&lbl_8034784C)->holder->resource))->field_20));
+    skies_widescreen_pin(skies_pin);
+
+}
+
+/*
+ * title_movie_state_run_menu: a title movie-screen state.
+ *
+ * Game: draws the title scene and its panels and runs the title menu (New Game, Continue); restarts the music after a second of silence.
+ * In: none (the title root lbl_8034784C and its fade slots).
+ * Out: nothing.
+ * Side effects: draws; on a choice starts the fade to state 0xD. With --widescreen the copyright line (the second
+ *   panel) is drawn at the wide frame's bottom right; the logo stays centred
+ *   (skies_widescreen_pin; port only, off by default). Host: retail's third panel, "Licensed
+ *   by Nintendo" (title_sprite_data +0x4F8), is not drawn (docs/title-logo.md).
+ * Confirmed: read from the code and the decompiled source; the copyright's place from captures
+ *   of the title (opening 1160-1440) at 4:3, 16:9, 21:9 and 32:9 (2026-11-24,
+ *   docs/widescreen.md); the third panel's text from captures of frame 4620 from boot
+ *   with and without it (2026-12-10).
+ */
+void title_movie_state_run_menu(void) {
+    s32 ready;
+    u32 now;
+    u32 bus_clock;
+    s8 result;
+
+    draw_panels_80228E00();
+    task_run_scheduler_pass();
+    ready = (lbl_80347840 > 0x1686B) ? sound_handle_is_playing(title_stream_handle) : 1;
+    if (ready == 0) {
+        main_mode_states[MAIN_MODE_TITLE] = 0xD;
+        fade_clear_now();
+        fade_start_to_black(15.0f);
+        lbl_80347820 = 3;
+        lbl_80347824 = 0;
+        task_run_scheduler_pass();
+
+        ready = (lbl_80347840 > 0x1686B) ? sound_handle_is_playing(title_stream_handle) : 1;
+        if (ready != 0) {
+            sound_handle_stop_fading(title_stream_handle, 0x1A);
+        }
+        title_menu_request_end();
+        task_run_scheduler_pass();
+        task_run_scheduler_pass();
+        task_run_scheduler_pass();
+        (*(Fn80228E00Root * *)&lbl_8034784C)->result_18 = 0x77;
+        return;
+    }
+
+    now = OSGetTick();
+    bus_clock = (SKIES_BUS_CLOCK >> 2) / 1000;
+    lbl_80347840 = (now - title_stream_start_tick) / bus_clock;
+    if (lbl_80347840 < 0x1686B && lbl_80347840 > 1000) {
+        if (sound_handle_is_playing(title_stream_handle) == 0) {
+            title_stream_start_tick = OSGetTick();
+            lbl_80347840 = 0;
+            title_stream_handle = audio_stream_request_mode1(1, 0xAC44, 2, 0, 0, 0,
+                                       lbl_802D96D8, 0x3C000);
+            if (title_stream_handle != 0) {
+                audio_stream_start_by_handle(title_stream_handle);
+            } else {
+                lbl_8034783C = -1;
+            }
+        }
+    }
+
+    result = (s8)title_menu_choice();
+    (*(Fn80228E00Root * *)&lbl_8034784C)->result_18 = result;
+    if (result >= 0) {
+        main_mode_states[MAIN_MODE_TITLE] = 0xD;
+        fade_clear_now();
+        fade_start_to_black(15.0f);
+        lbl_80347820 = 3;
+        lbl_80347824 = 0;
+        task_run_scheduler_pass();
+
+        ready = (lbl_80347840 > 0x1686B) ? sound_handle_is_playing(title_stream_handle) : 1;
+        if (ready != 0) {
+            sound_handle_stop_fading(title_stream_handle, 0x1A);
+        }
+    } else if ((*(Fn80228E00Root * *)&lbl_8034784C)->result_18 == -2) {
+        (*(Fn80228E00Root * *)&lbl_8034784C)->field_10C = 0;
+    }
+}
+
+/* --- 0x80229124: title movie-screen state: draw the panels and the fade list --- */
+
+#define OS_TIMER_CLOCK (SKIES_BUS_CLOCK / 4)
+
+/*
+ * Departure from the decomp: the model file keeps its retail layout, as the model
+ * relocation (model_load_relocate_mld) leaves it, so the header's record word at +0x4 and the
+ * first record's texture list word at +0x20 hold guest addresses (guest.h) and are
+ * read through HOST().
+ * Port rule: preserve retail ABI and data assumptions (see
+ * docs/override-changes.md); Decision 0008.
+ *
+ * Built from the busclock-transformed source (decision 0004).
+ *
+ * Draws the scene, the title panels and the fade list (title_start_fade_list). When the
+ * music has run out it fades out to title state 0xD; on controller flag 0x1000 it
+ * opens state 0xC. It restarts the music stream after a second of silence.
+ */
+
+/* skies: __OSBusClock is SKIES_BUS_CLOCK */
+
+static inline s32 fn_80229124_stream_active(void)
+{
+    if (lbl_80347840 > 0x1686B) {
+        return sound_handle_is_playing(title_stream_handle);
+    }
+    return 1;
+}
+
+static inline void draw_panels_80229124(void)
+{
+    Fn80229124Screen *screen = &(*(Fn80229124Screen *)&title_sprite_data);
+    Fn80228C50Slot *slots;
+    int skies_pin;
+
+    title_draw_cycle_scene();
+    slots = (*(Fn80229124Root * *)&lbl_8034784C)->slots_128;
+    update_items();
+    sprite_group_emit_to_ring_logo(&screen->list_138, 1.0f, 1.0f, 99.99f, 0.0f, 0, 0,
+                1.0f, slots[0].value_34,
+                HOST(((Fn80228E00Resource *)HOST((*(Fn80229124Root * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
+    /* skies: --widescreen, the copyright line goes to the wide frame's bottom right. Retail
+     * then draws a third list, +0x4F8 ("Licensed by Nintendo"); the port leaves it out
+     * (docs/title-logo.md). */
+    skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT);
+    sprite_group_emit_to_ring_logo(&screen->list_228, 1.0f, 1.0f, 100.04f, 0.0f, 0, 0,
+                1.0f, slots[4].value_34,
+                HOST(((Fn80228E00Resource *)HOST((*(Fn80229124Root * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
+    skies_widescreen_pin(skies_pin);
+}
+
+/*
+ * title_movie_state_fade_list: a title movie-screen state.
+ *
+ * Game: draws the title scene, its panels and the fade list (PRESS START); START opens the title menu.
+ * In: none (the title root lbl_8034784C and its fade slots).
+ * Out: nothing.
+ * Side effects: draws; sets title states 0xC or 0xD; restarts the music. With --widescreen the copyright line (the second
+ *   panel) is drawn at the wide frame's bottom right; the logo stays centred
+ *   (skies_widescreen_pin; port only, off by default). Host: retail's third panel, "Licensed
+ *   by Nintendo" (title_sprite_data +0x4F8), is not drawn (docs/title-logo.md).
+ * Confirmed: read from the code and the decompiled source; the copyright's place from captures
+ *   of the title (opening 1160-1440) at 4:3, 16:9, 21:9 and 32:9 (2026-11-24,
+ *   docs/widescreen.md); the third panel's text from captures of frame 4620 from boot
+ *   with and without it (2026-12-10).
+ */
+void title_movie_state_fade_list(void)
+{
+    u32 elapsed;
+    u32 handle;
+
+    draw_panels_80229124();
+    title_start_fade_list();
+
+    if (fn_80229124_stream_active() == 0) {
+        main_mode_states[MAIN_MODE_TITLE] = 0xD;
+        fade_clear_now();
+        fade_start_to_black(15.0f);
+        lbl_80347820 = 3;
+        (*(s32 *)&lbl_80347824) = 0;
+        task_run_scheduler_pass();
+        if (fn_80229124_stream_active() != 0) {
+            sound_handle_stop_fading(title_stream_handle, 0x1A);
+        }
+        (*(Fn80229124Root * *)&lbl_8034784C)->state_18 = 0x77;
+    } else if (pad_record_table[0]->pressed & 0x1000) {
+        main_mode_states[MAIN_MODE_TITLE] = 0xC;
+        title_menu_make_task();
+        (*(s32 *)&lbl_80347838) = sound_effect_play(0xE, 5, 1);
+    }
+
+    elapsed = (OSGetTick() - title_stream_start_tick) / (OS_TIMER_CLOCK / 1000);
+    lbl_80347840 = elapsed;
+    if (elapsed < 0x1686B && elapsed > 1000 && sound_handle_is_playing(title_stream_handle) == 0) {
+        title_stream_start_tick = OSGetTick();
+        lbl_80347840 = 0;
+        handle = audio_stream_request_mode1(1, 0xAC44, 2, 0, 0, 0, lbl_802D96D8, 0x3C000);
+        title_stream_handle = handle;
+        if (handle != 0) {
+            audio_stream_start_by_handle(handle);
+        } else {
+            lbl_8034783C = -1;
+        }
+    }
+    task_run_scheduler_pass();
+
+}
+
+/* --- 0x802293E0: title movie-screen state: draw the panels and restart the title music --- */
+
+/*
+ * Departure from the decomp: the model file keeps its retail layout, as
+ * the model relocation (model_load_relocate_mld) leaves it, so the header's record word at +0x4
+ * and the first record's texture list word at +0x20 hold guest addresses (guest.h)
+ * and are read through HOST().
+ * Port rule: preserve retail ABI and data assumptions (see
+ * docs/override-changes.md); Decision 0008.
+ *
+ * Built from the busclock-transformed source (decision 0004).
+ *
+ * Draws the scene and the title panels; when the fade list has no active slot
+ * left (title_start_fade_list) it enters title state 0xB. It restarts the music stream after
+ * a second of silence.
+ */
+
+/* skies: __OSBusClock is SKIES_BUS_CLOCK */
+
+static inline void draw_panels_802293E0(void)
+{
+    Fn80229124Screen *screen = &(*(Fn80229124Screen *)&title_sprite_data);
+    Fn80228C50Slot *slots;
+    int skies_pin;
+
+    title_draw_cycle_scene();
+    slots = (*(Fn802293E0Root * *)&lbl_8034784C)->slots_128;
+    update_items();
+    sprite_group_emit_to_ring_logo(&screen->list_138, 1.0f, 1.0f, 99.99f, 0.0f, 0, 0,
+                1.0f, slots[0].value_34,
+                HOST(((Fn80228E00Resource *)HOST((*(Fn802293E0Root * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
+    /* skies: --widescreen, the copyright line goes to the wide frame's bottom right. Retail
+     * then draws a third list, +0x4F8 ("Licensed by Nintendo"); the port leaves it out
+     * (docs/title-logo.md). */
+    skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT);
+    sprite_group_emit_to_ring_logo(&screen->list_228, 1.0f, 1.0f, 100.04f, 0.0f, 0, 0,
+                1.0f, slots[4].value_34,
+                HOST(((Fn80228E00Resource *)HOST((*(Fn802293E0Root * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
+    skies_widescreen_pin(skies_pin);
+}
+
+/*
+ * title_movie_state_restart_music: a title movie-screen state.
+ *
+ * Game: draws the title scene and its panels while the fade list runs, then enters state 0xB.
+ * In: none (the title root lbl_8034784C and its fade slots).
+ * Out: nothing.
+ * Side effects: draws; sets title state 0xB; restarts the music. With --widescreen the copyright line (the second
+ *   panel) is drawn at the wide frame's bottom right; the logo stays centred
+ *   (skies_widescreen_pin; port only, off by default). Host: retail's third panel, "Licensed
+ *   by Nintendo" (title_sprite_data +0x4F8), is not drawn (docs/title-logo.md).
+ * Confirmed: read from the code and the decompiled source; the copyright's place from captures
+ *   of the title (opening 1160-1440) at 4:3, 16:9, 21:9 and 32:9 (2026-11-24,
+ *   docs/widescreen.md); the third panel's text from captures of frame 4620 from boot
+ *   with and without it (2026-12-10).
+ */
+void title_movie_state_restart_music(void)
+{
+    u32 elapsed;
+    u32 handle;
+
+    draw_panels_802293E0();
+    if (title_start_fade_list() != 0) {
+        main_mode_states[MAIN_MODE_TITLE] = 0xB;
+    }
+
+    elapsed = (OSGetTick() - title_stream_start_tick) / (OS_TIMER_CLOCK / 1000);
+    lbl_80347840 = elapsed;
+    if (elapsed < 0x1686B && elapsed > 1000 && sound_handle_is_playing(title_stream_handle) == 0) {
+        title_stream_start_tick = OSGetTick();
+        lbl_80347840 = 0;
+        handle = audio_stream_request_mode1(1, 0xAC44, 2, 0, 0, 0, lbl_802D96D8, 0x3C000);
+        title_stream_handle = handle;
+        if (handle != 0) {
+            audio_stream_start_by_handle(handle);
+        } else {
+            lbl_8034783C = -1;
+        }
+    }
+    task_run_scheduler_pass();
+}
+
+/* --- 0x802295D0: start the title fade list and count the active title slots --- */
+
+/*
+ * Departure from the decomp: the model file keeps its retail layout, as the model
+ * relocation (model_load_relocate_mld) leaves it, so the header's record word at +0x4 and the
+ * first record's texture list word at +0x20 hold guest addresses (guest.h) and are
+ * read through HOST().
+ * Port rule: preserve retail ABI and data assumptions (see
+ * docs/override-changes.md); Decision 0008.
+ *
+ * Starts the fade list lbl_802F8C50 (sprite_group_emit_to_ring_logo) with the title texture list,
+ * marks the active slots when the first controller has flag 0x1000, and when no
+ * slot is active starts slot 2's interpolation; returns whether it did.
+ */
+
+s32 title_start_fade_list(void)
+{
+    s32 started = 0;
+    Fn802295D0Root *root;
+    s32 count;
+    s32 i;
+
+    lbl_802F8C50.limit_14 = 172.0f;
+    sprite_group_emit_to_ring_logo(&lbl_802F8C50, 1.0f, 1.0f, 99.99f, 0.0f, 0, 0,
+                1.0f, (*(Fn802295D0Root * *)&lbl_8034784C)->slots_128[2].value_34,
+                HOST(((Fn80228E00Resource *)HOST((*(Fn802295D0Root * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
+
+    if ((pad_record_table[0]->pressed & 0x1000) != 0) {
+        for (i = 0; i < 5; i++) {
+            if (((*(Fn802295D0Root * *)&lbl_8034784C)->slots_128[i].flags_00 & 1) != 0) {
+                (*(Fn802295D0Root * *)&lbl_8034784C)->slots_128[i].flags_00 |= 0x80;
+            }
+        }
+    }
+
+    root = (*(Fn802295D0Root * *)&lbl_8034784C);
+    count = 0;
+    for (i = 0; i < 5; i++) {
+        if ((root->slots_128[i].flags_00 & 1) != 0) {
+            count++;
+        }
+    }
+
+    if (count == 0) {
+        stepped_values_start_one(&root->slots_128[2], 30, 20, 1.0f, 0.0f);
+        started = 1;
+        (*(Fn802295D0Root * *)&lbl_8034784C)->slots_128[2].flags_00 |= 6;
+    }
+
+    return started;
+}
+
+/* --- 0x8022975C: submit one title sprite with the title texture list --- */
+
+/*
+ * Departure from the decomp: the model file keeps its retail layout, as the model relocation
+ * (model_load_relocate_mld) leaves it, so the header's record word at +0x4 and the first
+ * record's texture list word at +0x20 hold guest addresses (guest.h) and are read
+ * through HOST().
+ * Port rule: preserve retail ABI and data assumptions (see
+ * docs/override-changes.md); Decision 0008.
+ *
+ * Submits the sprite list through sprite_group_emit_to_ring_logo with the title texture list and
+ * returns `first` plus lbl_8034C65C.
+ */
+
+f32 title_submit_sprite(void *list, f32 first, f32 second, f32 third, f32 fourth,
+                 u32 flags, u32 mode) {
+    sprite_group_emit_to_ring_logo(list, 1.0f, 1.0f, first, second, flags, mode,
+                third, fourth,
+                HOST(((Fn8022975CResource *)HOST((*(Fn8022975CRoot * *)&lbl_8034784C)->holder->resource))->field_20));
+    return 0.05f + first;
+}
+
+/* --- 0x802297C4: draw the title-cycle scene --- */
+
+/*
+ * Departure from the decomp: the model
+ * file keeps its retail layout, as the model relocation (model_load_relocate_mld) leaves it, so
+ * the header's record word (+0x4), a record's model list word (+0x14), the list's
+ * first item and the model's mesh word (its Ninja chunk) hold guest addresses
+ * (guest.h) and are read through HOST(). The title state stays a host-layout heap
+ * record.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * decision 0008.
+ *
+ * Advances the cycle state (title_day_night_cycle), sets the first camera and draws the two
+ * selectable ship models (records kinds_0F8[1], kinds_0F8[0]: the selected one with
+ * the fade colour and alternate blend and tex-coord modes) at their record
+ * positions, each with its model's texture list (render_texture_select_list) and object tree
+ * (chunk_cpu_draw_tree_effect). It then lifts the three placements, applies the tween pair to the
+ * camera, sets the second camera and draws record 0's model at the three placements
+ * (retail does not advance the entry).
+ */
+
+/* The first model of a record's model list (+0x14). */
+static inline Fn802297C4Model *model_of(Fn802297C4Entry *entry)
+{
+    return HOST(((Fn802297C4ModelHolder *)HOST(entry->holder_14))->model_04);
+}
+
+void title_draw_cycle_scene(void)
+{
+    Fn802297C4Color base = { 0.0f, 0.0f, 0.0f, 0.0f };
+    Fn802297C4Color dim = { 0.0f, 0.0f, 0.0f, 0.0f };
+    Fn802297C4Color lit = { 0.0f, 0.0f, 0.0f, 0.0f };
+    u8 *texture;
+    u8 *mesh_data;
+    Fn802297C4Entry *entries;
+    Fn802297C4Entry *entry;
+    u8 *data;
+    Fn802297C4TweenPair *tweens;
+    s32 i;
+    s32 offset;
+
+    title_day_night_cycle((*(Fn802297C4Root * *)&lbl_8034784C));
+    chunk_cpu_set_control_flags(0xB28);
+    camera_view.origin_00.x = 0.0f;
+    camera_view.origin_00.y = -15.63f;
+    camera_view.origin_00.z = 584.51f;
+    camera_view.offset_0C.x = 0.0f;
+    camera_view.offset_0C.y = -6.0f;
+    camera_view.offset_0C.z = 1.0f;
+    camera_reset_view_from_eye(&camera_view);
+
+    for (i = 1; i >= 0; i--) {
+        render_matrix_push();
+        light_bank1_to_view_space();
+        light_bank2_to_view_space();
+        entry = &((Fn802297C4Entry *)HOST((*(Fn802297C4Root * *)&lbl_8034784C)->table_358->entries_04))[(*(Fn802297C4Root * *)&lbl_8034784C)->kinds_0F8[i]];
+        texture = model_of(entry)->texture_08;
+        mesh_data = ((Fn802297C4Mesh *)HOST(model_of(entry)->mesh_00))->data_08;
+        render_camera_clear_view_slot();
+        render_matrix_translate(0, entry->position_44.x, entry->position_44.y, entry->position_44.z + 1.0f);
+        render_texture_select_list(texture);
+        if (i == (*(Fn802297C4Root * *)&lbl_8034784C)->selected_0F6) {
+            chunk_cpu_set_forced_strip_flags(-1, 0x900);
+            render_set_blend_side(0, 10);
+            render_set_blend_side(1, 10);
+            lit.r = (*(Fn802297C4Root * *)&lbl_8034784C)->fade_100;
+            chunk_cpu_set_four_values(&lit);
+        } else {
+            chunk_cpu_set_forced_strip_flags(-0x801, 0x100);
+            render_set_blend_side(0, 8);
+            render_set_blend_side(1, 6);
+            chunk_cpu_set_four_values(&dim);
+        }
+        chunk_cpu_draw_tree_effect(mesh_data);
+        render_matrix_pop();
+    }
+
+    chunk_cpu_set_forced_strip_flags(-0x101, 0x800);
+    chunk_cpu_set_four_values(&base);
+    render_set_blend_side(0, 8);
+    render_set_blend_side(1, 6);
+    (*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[0].position_0C.z += 1.0f;
+    (*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[1].position_0C.z += 1.0f;
+    (*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[2].position_0C.z += 1.0f;
+    if (disc_error_read_latch() != 0) {
+        (*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[0].position_0C.z = -700.0f;
+        (*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[1].position_0C.z = -3100.0f;
+        (*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[2].position_0C.z = -5500.0f;
+        disc_error_clear_latch();
+    }
+    tweens = &(*(Fn802297C4Root * *)&lbl_8034784C)->tweens_2B8;
+    stepped_values_advance_four(&tweens->vector);
+    (*(Fn802297C4Root * *)&lbl_8034784C)->lift_0D8 = tweens->vector.current[0];
+    (*(Fn802297C4Root * *)&lbl_8034784C)->target_0DC.x = tweens->vector.current[1];
+    (*(Fn802297C4Root * *)&lbl_8034784C)->target_0DC.y = tweens->vector.current[2];
+    (*(Fn802297C4Root * *)&lbl_8034784C)->target_0DC.z = tweens->vector.current[3];
+    stepped_values_advance_four(&tweens->scalar);
+    (*(Fn802297C4Root * *)&lbl_8034784C)->zoom_0D4 = tweens->scalar.current;
+    simple_light2_set_direction((*(Fn802297C4Root * *)&lbl_8034784C)->eye_0C8.x, (*(Fn802297C4Root * *)&lbl_8034784C)->eye_0C8.y, (*(Fn802297C4Root * *)&lbl_8034784C)->eye_0C8.z);
+    simple_light2_set_gains((*(Fn802297C4Root * *)&lbl_8034784C)->zoom_0D4, (*(Fn802297C4Root * *)&lbl_8034784C)->lift_0D8);
+    simple_light2_set_colour((*(Fn802297C4Root * *)&lbl_8034784C)->target_0DC.x, (*(Fn802297C4Root * *)&lbl_8034784C)->target_0DC.y, (*(Fn802297C4Root * *)&lbl_8034784C)->target_0DC.z);
+    camera_view.origin_00.x = 0.0f;
+    camera_view.origin_00.y = -113.63f;
+    camera_view.origin_00.z = 376.51f;
+    camera_view.offset_0C.x = 0.0f;
+    camera_view.offset_0C.y = 29.03f;
+    camera_view.offset_0C.z = -574.0f;
+    camera_view.sound_1A = 0x2AAA;
+    camera_view.mode_1C = 2;
+    camera_reset_view_from_eye(&camera_view);
+    render_set_depth_test(1, 7, 0);
+    render_matrix_push();
+    light_bank1_to_view_space();
+    light_bank2_to_view_space();
+    entries = (Fn802297C4Entry *)HOST((*(Fn802297C4Root * *)&lbl_8034784C)->table_358->entries_04);
+    for (i = 0; i < 3; i++) {
+        render_camera_clear_view_slot();
+        render_matrix_translate(0, (*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[i].position_0C.x, (*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[i].position_0C.y,
+                    (*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[i].position_0C.z);
+        render_matrix_rotate_zyx(0, (s32)(*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[i].rotation_00.x, (s32)(*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[i].rotation_00.y,
+                    (s32)(*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[i].rotation_00.z);
+        render_matrix_scale(0, 1.0f, 1.0f, 1.0f);
+        data = ((Fn802297C4Mesh *)HOST(model_of(entries)->mesh_00))->data_08;
+        render_texture_select_list(model_of(entries)->texture_08);
+        chunk_cpu_draw_tree_effect(data);
+    }
+    render_matrix_pop();
+    render_set_depth_test(1, 3, 1);
+}
+
+/* --- 0x80229BEC: title screen day, sunset, night and dawn cycle --- */
+
+void title_day_night_cycle(CycleState *state)
+{
+    u32 limits[5] = {0, 780, 240, 780, 270};
+
+    switch (state->mode) {
+    case 0:
+        if (state->timer < limits[state->next]) {
+            state->timer++;
+        } else {
+            u32 index;
+            TweenPair *pair;
+
+            state->progress = 0.0f;
+            state->current = state->next;
+            if (state->next < 4) {
+                state->next++;
+            } else {
+                state->next = 1;
+            }
+            state->timer = 0;
+            state->mode = 1;
+            pair = &state->tweens;
+            index = (u8)(state->next - 1);
+            stepped_values_start_four(&pair->vector, 200, 10,
+                       pair->vector.current[0], pair->vector.current[1],
+                       pair->vector.current[2], pair->vector.current[3],
+                       lbl_802F915C[index][0], lbl_802F915C[index][1],
+                       lbl_802F915C[index][2], lbl_802F915C[index][3]);
+            stepped_values_start_one(&pair->scalar, 260, 30,
+                       pair->scalar.current, lbl_802F915C[index][4]);
+        }
+        break;
+    case 1:
+        if (state->progress > -1.0f) {
+            state->progress -= 0.005f;
+        } else {
+            state->mode = 0;
+        }
+        break;
+    default:
+        state->mode = 0;
+        break;
+    }
+}
+
+/* --- 0x80229D74: tear the title screen down --- */
+
+/*
+ * Departure from the decomp: the model
+ * files keep their retail layout, as the model relocation (model_load_relocate_mld) leaves them,
+ * so the header's record word (+0x4), a record's model list word (+0x14) and the
+ * list's first item (also at +0x4) and the record's texture list word (+0x20) hold
+ * guest addresses (guest.h) and are read through HOST(). The title state stays a
+ * host-layout heap record.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * decision 0008.
+ *
+ * Flushes three frames (task_run_scheduler_pass). When ts900000.mld is loaded, releases its
+ * first record's textures (texture_cache_release_list), frees it (arena_free_list0_clone) and clears the slot.
+ * Releases the texture list (+8 of the model wrapper) of each of title0.mld's five
+ * records' first model, frees title0.mld and clears its slot, then retires the fade
+ * task (fade_request_step_flag) and flushes six more frames.
+ */
+
+void title_screen_teardown(void) {
+    u16 i;
+
+    task_run_scheduler_pass();
+    task_run_scheduler_pass();
+    task_run_scheduler_pass();
+
+    if ((*(Fn80229D74MainState * *)&lbl_8034784C)->single_35c != 0) {
+        texture_cache_release_list(
+            HOST(((Fn80229D74ModelOwner *)HOST((*(Fn80229D74MainState * *)&lbl_8034784C)->single_35c->field_04))->model_20),
+            1);
+        arena_free_list0_clone((*(Fn80229D74MainState * *)&lbl_8034784C)->single_35c);
+        (*(Fn80229D74MainState * *)&lbl_8034784C)->single_35c = 0;
+    }
+
+    for (i = 0; i < 5; i++) {
+        texture_cache_release_list(
+            (u8 *)HOST(((Fn80229D74Resource *)HOST(
+                ((Fn80229D74ArrayEntry *)HOST((*(Fn80229D74MainState * *)&lbl_8034784C)->list_358->field_04))[i]
+                    .resource_14))->field_04) + 8,
+            1);
+    }
+
+    arena_free_list0_clone((*(Fn80229D74MainState * *)&lbl_8034784C)->list_358);
+    (*(Fn80229D74MainState * *)&lbl_8034784C)->list_358 = 0;
+
+    fade_request_step_flag();
+    task_run_scheduler_pass();
+    task_run_scheduler_pass();
+    task_run_scheduler_pass();
+    task_run_scheduler_pass();
+    task_run_scheduler_pass();
+    task_run_scheduler_pass();
+}
+
+/* --- 0x80229E54: title-screen setup --- */
+
+/*
+ * Departure from the decomp: the model files keep
+ * their retail layout, as the model relocation (model_load_relocate_mld) leaves them, so the
+ * header's record word (+0x4), a record's model list word (+0x14), the list's items
+ * and the first record's texture list word (+0x20) hold guest addresses (guest.h) and
+ * are read through HOST(). The title state stays a host-layout heap record.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * decision 0008.
+ *
+ * Resets the frame state and fade, allocates the title state lbl_8034784C, loads
+ * "/title/title0.mld" (model_file_load_and_relocate) and registers the texture list of each of its
+ * five records' first model (texture_cache_register_list), clears and seeds the scene, cycle and
+ * tweens, loads "/title/ts900000.mld" (model_load_with_textures) and registers its first record's
+ * texture list, loads the title sound bank and starts the "/sound/m02s.p16" stream,
+ * and enters mode 10.
+ */
+
+/* Title presets (writable .data): four targets plus a zoom per cycle step. */
+
+/*
+ * title_screen_setup: sets up the title screen.
+ *
+ * Game: the title screen after the attract sequence: its models, the title music bank and
+ *   the m02 title stream.
+ * In: none.
+ * Out: nothing.
+ * Side effects: resets the frame state and fade; allocates the title state lbl_8034784C;
+ *   loads /title/title0.mld and /title/ts900000.mld and registers their texture lists
+ *   (texture_cache_register_list); seeds the scene, cycle and tweens; loads the title sound bank, starts the
+ *   /sound/m02s.p16 stream; enters mode 10.
+ * Confirmed: the boot sequence plays to the title screen as in Dolphin, compared frame by
+ *   frame (docs/milestone-2-closeout.md; the title stream loads, PRs #17 and #34); the title
+ *   stream agreed with Dolphin's to 3 LSB index for index (docs/lessons-learned.md, "Compare
+ *   audio with Dolphin sample for sample").
+ */
+void title_screen_setup(void)
+{
+    Fn802297C4TweenPair *tweens;
+    u32 handle;
+    s32 i;
+
+    controller_store_flag_word(0);
+    lbl_80347840 = 0;
+    title_stream_start_tick = OSGetTick();
+    fade_restart_with_idle_dimmer();
+    fade_clear_now();
+    fade_set_black_now();
+    fade_start_from_black(15.0f);
+    task_run_scheduler_pass();
+
+    (*(TitleState * *)&lbl_8034784C) = arena_allocate_tracked(sizeof(TitleState));
+    (*(TitleState * *)&lbl_8034784C)->field_02 = 0;
+    memset(&(*(TitleState * *)&lbl_8034784C)->cycle_F4, 0, sizeof(TitleCycle));
+    (*(TitleState * *)&lbl_8034784C)->table_358 = model_file_load_and_relocate("/title/title0.mld");
+    for (i = 0; i < 5; i++) {
+        texture_cache_register_list(((Model *)HOST(((Fn802297C4ModelHolder *)HOST(
+            ((Entry *)HOST((*(TitleState * *)&lbl_8034784C)->table_358->entries_04))[i].holder_14))->model_04))->textures_08);
+    }
+
+    memset(&(*(TitleState * *)&lbl_8034784C)->scene_3C, 0, sizeof(TitleScene));
+    memset(&(*(TitleState * *)&lbl_8034784C)->cycle_F4, 0, sizeof(TitleCycle));
+    memset(&(*(TitleState * *)&lbl_8034784C)->animation_128, 0, sizeof(TitleAnimation));
+
+    (*(TitleState * *)&lbl_8034784C)->scene_3C.placements_04[0].position_0C.z = -700.0f;
+    (*(TitleState * *)&lbl_8034784C)->scene_3C.placements_04[1].position_0C.z = -3100.0f;
+    (*(TitleState * *)&lbl_8034784C)->scene_3C.placements_04[2].position_0C.z = -5500.0f;
+    (*(TitleState * *)&lbl_8034784C)->page_38 = 1;
+    if ((*(TitleState * *)&lbl_8034784C)->page_38 < 0 || (*(TitleState * *)&lbl_8034784C)->page_38 > 4) {
+        (*(TitleState * *)&lbl_8034784C)->page_38 = 1;
+    }
+
+    (*(TitleState * *)&lbl_8034784C)->cycle_F4.selected_02 = 0;
+    (*(TitleState * *)&lbl_8034784C)->cycle_F4.current_04 = 4;
+    (*(TitleState * *)&lbl_8034784C)->cycle_F4.next_05 = 1;
+    (*(TitleState * *)&lbl_8034784C)->cycle_F4.progress_0C = -1.0f;
+    (*(TitleState * *)&lbl_8034784C)->cycle_F4.field_14 = 0;
+    (*(TitleState * *)&lbl_8034784C)->cycle_F4.field_18 = 0;
+
+    tweens = &(*(TitleState * *)&lbl_8034784C)->animation_128.tweens;
+    stepped_values_start_four(&tweens->vector, 1, 0, 1.0f, 0.0f, 0.0f, 0.0f,
+                lbl_802F915C[0][0], lbl_802F915C[0][1],
+                lbl_802F915C[0][2], lbl_802F915C[0][3]);
+    stepped_values_advance_four(&tweens->vector);
+    (*(TitleState * *)&lbl_8034784C)->lift_D8 = tweens->vector.current[0];
+    (*(TitleState * *)&lbl_8034784C)->target_DC.x = tweens->vector.current[1];
+    (*(TitleState * *)&lbl_8034784C)->target_DC.y = tweens->vector.current[2];
+    (*(TitleState * *)&lbl_8034784C)->target_DC.z = tweens->vector.current[3];
+    (*(TitleState * *)&lbl_8034784C)->scale_E8.x = 1.0f;
+    (*(TitleState * *)&lbl_8034784C)->scale_E8.y = 1.0f;
+    (*(TitleState * *)&lbl_8034784C)->scale_E8.z = 1.0f;
+    stepped_values_start_one(&tweens->scalar, 1, 0, 1.0f, lbl_802F915C[0][4]);
+    stepped_values_advance_four(&tweens->scalar);
+    (*(TitleState * *)&lbl_8034784C)->zoom_D4 = tweens->scalar.current;
+
+    (*(TitleState * *)&lbl_8034784C)->eye_C8.x = 0.0f;
+    (*(TitleState * *)&lbl_8034784C)->eye_C8.y = 0.0f;
+    (*(TitleState * *)&lbl_8034784C)->eye_C8.z = 1.0f;
+    (*(TitleState * *)&lbl_8034784C)->field_08 = 1.0f;
+    (*(TitleState * *)&lbl_8034784C)->field_0C = 1;
+    (*(TitleState * *)&lbl_8034784C)->field_10 = 1.0f;
+    (*(TitleState * *)&lbl_8034784C)->field_14 = 0;
+    (*(TitleState * *)&lbl_8034784C)->field_34 = 0.0f;
+    (*(TitleState * *)&lbl_8034784C)->kind_18 = -1;
+    (*(TitleState * *)&lbl_8034784C)->cycle_F4.flags_1C = 0xFF;
+    (*(TitleState * *)&lbl_8034784C)->cycle_F4.flags_1C &= ~2;
+    (*(TitleState * *)&lbl_8034784C)->cycle_F4.timer_06 = 0;
+    (*(TitleState * *)&lbl_8034784C)->cycle_F4.mode_00 = 0;
+
+    stepped_values_start_one(&(*(TitleState * *)&lbl_8034784C)->animation_128.slots[0], 60, 180, 0.0f, 1.0f);
+    stepped_values_start_one(&(*(TitleState * *)&lbl_8034784C)->animation_128.slots[1], 60, 300, 0.0f, 1.0f);
+    stepped_values_start_one(&(*(TitleState * *)&lbl_8034784C)->animation_128.slots[2], 60, 360, 0.0f, 1.0f);
+    stepped_values_start_one(&(*(TitleState * *)&lbl_8034784C)->animation_128.slots[3], 60, 300, 0.0f, 1.0f);
+    stepped_values_start_one(&(*(TitleState * *)&lbl_8034784C)->animation_128.slots[4], 60, 300, 0.0f, 1.0f);
+
+    camera_set_default_projection();
+    (*(TitleState * *)&lbl_8034784C)->single_35C = model_load_with_textures("/title/ts900000.mld");
+    texture_cache_register_list(HOST(((TextureOwner *)HOST((*(TitleState * *)&lbl_8034784C)->single_35C->owner_04))->textures_20));
+    sound_bank_load_and_wait("/sound/m5000000.mlt");
+    handle = audio_stream_request_mode1(1, 0xAC44, 2, 0, 0, 0, "/sound/m02s.p16", 0x3C000);
+    title_stream_handle = handle;
+    if (handle != 0) {
+        audio_stream_start_by_handle(handle);
+    } else {
+        lbl_8034783C = -1;
+    }
+    memory_card_clear_channel_flags();
+    main_mode_states[MAIN_MODE_TITLE] = 10;
+}
+
+/* --- 0x8022A25C: leave for main mode 6 with the script lbl_802D9724 --- */
+
+void title_leave_with_script_9724(void) {
+    lbl_8034782C = 1;
+    warp_request_stage(lbl_802D9724);
+    main_mode_enter(6);
+    arena_free_all_list0_clone();
+    disc_error_clear_latch();
+}
+
+/* --- 0x8022A29C: leave for main mode 6 with the script lbl_802D9730 --- */
+
+void title_leave_with_script_9730(void) {
+    lbl_8034782C = 1;
+    warp_request_stage(lbl_802D9730);
+    main_mode_enter(6);
+    render_flags_set_extra(0x5000);
+    arena_free_all_list0_clone();
+    disc_error_clear_latch();
+}
+
+/* --- 0x8022A2E4: release the two boot-screen models and advance the title state --- */
+
+/*
+ * Departure from the decomp: the model file keeps its retail layout, as the model
+ * relocation (model_load_relocate_mld) leaves it, so the header's record word at +0x4 and the
+ * first record's texture list word at +0x20 hold guest addresses (guest.h) and are
+ * read through HOST().
+ * Port rule: preserve retail ABI and data assumptions (see
+ * docs/override-changes.md); Decision 0008.
+ *
+ * For lbl_80347854 and lbl_80347850 (ts900026.mld, warning.mld): releases the first
+ * record's textures (texture_cache_release_list), frees the file (arena_free_list0_clone) and clears the
+ * global; then runs memory_card_unmount_both and enters title state 7 or 8 by the parity of
+ * lbl_8034781C.
+ */
+
+void title_release_boot_models(void) {
+    u32 count;
+    u32 next;
+    u32 state;
+
+    texture_cache_release_list(HOST(((Inner8022A2E4 *)HOST((*(Object8022A2E4 * *)&lbl_80347854)->inner_04))->value_20), 1);
+    arena_free_list0_clone((*(Object8022A2E4 * *)&lbl_80347854));
+    (*(Object8022A2E4 * *)&lbl_80347854) = 0;
+
+    texture_cache_release_list(HOST(((Inner8022A2E4 *)HOST(lbl_80347850->inner_04))->value_20), 1);
+    arena_free_list0_clone(lbl_80347850);
+    lbl_80347850 = 0;
+
+    memory_card_unmount_both();
+    count = (*(u32 *)&lbl_8034781C);
+    next = count + 1;
+    state = (count & 1) + 7;
+    (*(u32 *)&lbl_8034781C) = next;
+    main_mode_states[MAIN_MODE_TITLE] = state;
+}
+
+/* --- 0x8022A36C: enter state 6 with its timers cleared --- */
+
+void title_enter_state6(void) {
+    main_mode_states[MAIN_MODE_TITLE] = 6;
+    lbl_80347820 = 0;
+    (*(int *)&lbl_80347824) = 0;
+}
+
+/* --- 0x8022A38C: draw the boot screen and wait for the load to finish --- */
+
+/*
+ * Departure from the decomp: the model file keeps its retail layout, as the model relocation
+ * (model_load_relocate_mld) leaves it, so the header's record word at +0x4 and the first
+ * record's texture list word at +0x20 hold guest addresses (guest.h) and are read
+ * through HOST().
+ * Port rule: preserve retail ABI and data assumptions (see
+ * docs/override-changes.md); Decision 0008.
+ *
+ * Sets up the render state, draws the boot screen sprite from ts900026.mld's first
+ * record's texture list (sprite_group_emit_to_ring_logo), and enters title state 5 once the timer
+ * (title_front_fade_screen) and the pending load (aram_cache_fill_step) are both done.
+ */
+
+void title_boot_screen_wait_load(void) {
+    Fn8022A38CTransform* transform;
+    s32 ready;
+    s32 zero;
+    f32 value;
+
+    primitive_coloured_strip_2d(boot_screen_quad, 4, 0);
+    draw_context_push(lbl_803165A0);
+    render_set_texture_filter(0x2000);
+
+    transform = &lbl_802F9038;
+    value = 1.0f;
+    transform->field_14 = 37.0f;
+    ((void (*)(Fn8022A38CTransform *, s32, s32, void *, f32, f32, f32, f32, f32, f32))sprite_group_emit_to_ring_logo)(transform, 0, 0, HOST(((Fn80229D74ModelOwner *)HOST(lbl_80347854->owner_04))->model_20),
+                1.1f, value, -1000.0f, 0.0f, value,
+                value);
+
+    draw_context_pop(lbl_803165A0);
+    ready = aram_cache_fill_step(&lbl_80347828);
+
+    if ((title_front_fade_screen(&lbl_80347820, &lbl_80347824, 0x96) != 0) &&
+        (ready != 0)) {
+        zero = 0;
+        main_mode_states[MAIN_MODE_TITLE] = 5;
+        lbl_80347820 = zero;
+        lbl_80347824 = zero;
+    }
+}
+
+/* --- 0x8022A46C: draw the boot screen and wait for its timer --- */
+
+/*
+ * Departure from the decomp: the model file keeps its retail layout, as the model relocation
+ * (model_load_relocate_mld) leaves it, so the header's record word at +0x4 and the first
+ * record's texture list word at +0x20 hold guest addresses (guest.h) and are read
+ * through HOST().
+ * Port rule: preserve retail ABI and data assumptions (see
+ * docs/override-changes.md); Decision 0008.
+ *
+ * Sets up the render state, draws the boot screen sprite from ts900026.mld's first
+ * record's texture list (sprite_group_emit_to_ring_logo), and enters title state 4 once the timer
+ * (title_front_fade_screen) and font_loader_step are both done.
+ */
+
+void title_boot_screen_wait_timer(void) {
+    Fn8022A38CTransform* transform;
+    s32 ready;
+    s32 zero;
+    f32 value;
+
+    primitive_coloured_strip_2d(boot_screen_quad, 4, 0);
+    draw_context_push(lbl_803165A0);
+    render_set_texture_filter(0x2000);
+
+    transform = &lbl_802F8FE8;
+    value = 1.0f;
+    transform->field_14 = 140.0f;
+    ((void (*)(Fn8022A38CTransform *, s32, s32, void *, f32, f32, f32, f32, f32, f32))sprite_group_emit_to_ring_logo)(transform, 0, 0, HOST(((Fn80229D74ModelOwner *)HOST(lbl_80347854->owner_04))->model_20),
+                1.1f, value, -1000.0f, 0.0f, value, value);
+
+    draw_context_pop(lbl_803165A0);
+    ready = font_loader_step();
+
+    if ((title_front_fade_screen(&lbl_80347820, &lbl_80347824, 0x96) != 0) &&
+        (ready != 0)) {
+        zero = 0;
+        main_mode_states[MAIN_MODE_TITLE] = 4;
+        lbl_80347820 = zero;
+        lbl_80347824 = zero;
+    }
+}
+
+/* --- 0x8022A548: title state 2: load the boot-screen models and register their textures --- */
+
+/*
+ * Departure from the decomp: the model file keeps its retail layout, as the model
+ * relocation (model_load_relocate_mld) leaves it, so the header's record word at +0x4 and the
+ * first record's texture list word at +0x20 hold guest addresses (guest.h).
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * decision 0008.
+ *
+ * Loads "/title/ts900026.mld" and "/title/warning.mld" (model_load_with_textures), keeps them in
+ * lbl_80347854 and lbl_80347850 and registers each first record's texture list
+ * (texture_cache_register_list); sets the fade colour to black (boot_store_three_words), resets the fade
+ * (fade_restart_with_idle_dimmer, fade_clear_now) and enters title state 3 with the title_front_fade_screen phase
+ * and counter cleared.
+ */
+
+/* Mode-3 state 2: load the two boot-screen models ("/title/ts900026.mld",
+ * "/title/warning.mld"), register their textures, reset the fade and enter
+ * state 3 with the title_front_fade_screen phase/counter cleared. */
+void title_state2_load_boot_models(void) {
+    Fn8022A38CResource* resource;
+    s32 zero;
+
+    resource = model_load_with_textures(lbl_802D973C);
+    lbl_80347854 = resource;
+    texture_cache_register_list(HOST(((Fn80229D74ModelOwner*)HOST(resource->owner_04))->model_20));
+
+    resource = model_load_with_textures(lbl_802D9750);
+    (*(Fn8022A38CResource* *)&lbl_80347850) = resource;
+    texture_cache_register_list(HOST(((Fn80229D74ModelOwner*)HOST(resource->owner_04))->model_20));
+
+    boot_store_three_words(0xFF000000, 0xFF000000, 0xFF000000);
+    fade_restart_with_idle_dimmer();
+    fade_clear_now();
+
+    zero = 0;
+    main_mode_states[MAIN_MODE_TITLE] = 3; /* state 3: title_boot_screen_wait_timer */
+    lbl_80347820 = zero;
+    (*(s32 *)&lbl_80347824) = zero;
+}
+
+/* --- 0x8022A5D0: state 1: choose the boot screens or the title screen --- */
+
+/* Mode-3 state 1: after an ending go to the boot screens (2); if not ready
+ * go to 2; after a script launched by state 7/8 go to the title screen (9);
+ * otherwise alternate between the script states 7 and 8. */
+void title_state1_choose_screens(void) {
+    s32 zero;
+    s32 value;
+
+    render_flags_clear_extra();
+
+    if (lbl_80347830 != 0) { /* set by the ending task ending_task_step */
+        zero = 0;
+        lbl_80347830 = zero;
+        main_mode_states[MAIN_MODE_TITLE] = 2;
+        lbl_8034781C = zero;
+        return;
+    }
+
+    if (font_is_loaded() == 0) { /* font_loader_state < 3 */
+        main_mode_states[MAIN_MODE_TITLE] = 2;
+        return;
+    }
+
+    if (lbl_8034782C != 0) { /* a state-7/8 script has run */
+        zero = 0;
+        lbl_8034782C = zero;
+        main_mode_states[MAIN_MODE_TITLE] = 9;
+        render_flags_clear_extra();
+        return;
+    }
+
+    memory_card_unmount_both();
+    value = lbl_8034781C;
+    main_mode_states[MAIN_MODE_TITLE] = (value & 1) + 7; /* 7: ME299A.SCT, 8: ME297A.SCT */
+    lbl_8034781C = value + 1;
+}
+
+/* --- 0x8022A68C: state 0: reset the subsystems for the front end --- */
+
+/* Mode-3 state 0: reset the task, resource, camera, motion and display
+ * subsystems for the front end, set the near/far planes (-1, -65535) and
+ * enter state 1 (title_state1_choose_screens). */
+void title_state0_reset_subsystems(void) {
+
+    arena_free_all_list0_clone();
+    task_reset_with_layer_task();
+    texture_cache_reset(0x400);
+    camera_reset_module();
+    scene_light_set_defaults();
+    boot_store_three_words(0xFF000000, 0xFF000000, 0xFF000000);
+    render_camera_set_defaults(((char *)&camera_view));
+
+    {
+        float temp_f1 = -1.0f;
+        float temp_f2 = lbl_8034C6A0;
+        fog_near = temp_f1;
+        fog_far = temp_f2;
+        view_set_near_far(temp_f1, temp_f2);
+    }
+
+    draw_context_fill_defaults(1, lbl_803165A0);
+    text_reset_display_state();
+
+    if (field_leave_to_title == 1) {
+        field_leave_to_title = 0;
+    }
+
+    main_mode_states[MAIN_MODE_TITLE] = 1;
+}
+
+/* --- 0x8022A728: fade in, hold and fade out a front-end screen --- */
+
+/* Per-frame fade helper for the front-end screens: fade in from black,
+ * hold until *counter exceeds limit, fade out; returns 1 once the fade-out
+ * has finished (and on every later call), else 0. */
+s32 title_front_fade_screen(s32* state, u32* counter, u32 limit) {
+    s32 result;
+    s32 current;
+
+    result = 0;
+    current = *state;
+
+    switch (current) {
+    case 0: /* start: full black, then fade in (15.0) */
+        *state = current + 1;
+        fade_set_black_now();
+        fade_start_from_black(15.0f);
+        break;
+    case 1: /* wait for the fade-in to finish */
+        if (screen_fading != 1) {
+            *state = current + 1;
+        }
+        break;
+    case 2: /* hold for limit frames, then fade out */
+        *counter = *counter + 1;
+        if (*counter > limit) {
+            {
+                s32 next;
+                f32 value;
+
+                next = *state;
+                value = 15.0f;
+                *state = next + 1;
+                fade_start_to_black(value);
+            }
+        }
+        break;
+    case 3: /* done once the fade-out has finished */
+        if (screen_fading != 1) {
+            result = 1;
+        }
+        break;
+    }
+
+    task_run_scheduler_pass();
+    return result;
+}

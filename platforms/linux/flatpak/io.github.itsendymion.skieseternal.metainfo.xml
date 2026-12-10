@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Flatpak's AppStream metadata (docs/flatpak.md). build.sh fills in the release.
+     project_license is left out until the project's licence is chosen (release/README.md). -->
+<component type="desktop-application">
+  <id>io.github.itsendymion.skieseternal</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <name>Skies Eternal</name>
+  <summary>A native port of Skies of Arcadia Legends; bring your own disc</summary>
+  <developer id="io.github.itsendymion">
+    <name>Endymion</name>
+  </developer>
+  <description>
+    <p>
+      A native port of Skies of Arcadia Legends (GameCube), built from a matching
+      decompilation of the original game. It runs the game's own logic as a native program
+      rather than emulating a GameCube.
+    </p>
+    <p>
+      This port contains nothing from the game. You need your own disc image of Skies of
+      Arcadia Legends (USA) and the GameCube's Western system font, font_western.bin. Copy
+      them into ~/.local/share/Skies Eternal, or pick them in the launcher the first time.
+      The launcher also finds a disc in EmuDeck's Emulation folder and the font in
+      Dolphin's GC folder.
+    </p>
+    <p>
+      An unofficial fan project, not affiliated with or endorsed by SEGA or Nintendo.
+      Skies of Arcadia is a trademark of SEGA.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.itsendymion.skieseternal.desktop</launchable>
+  <url type="homepage">https://www.skieseternal.com</url>
+  <categories>
+    <category>Game</category>
+    <category>RolePlaying</category>
+  </categories>
+  <provides>
+    <binary>skies-eternal</binary>
+  </provides>
+  <recommends>
+    <control>gamepad</control>
+  </recommends>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">720</display_length>
+  </requires>
+  <content_rating type="oars-1.1">
+    <content_attribute id="violence-cartoon">moderate</content_attribute>
+    <content_attribute id="violence-fantasy">moderate</content_attribute>
+    <content_attribute id="drugs-alcohol">mild</content_attribute>
+    <content_attribute id="language-profanity">mild</content_attribute>
+  </content_rating>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>

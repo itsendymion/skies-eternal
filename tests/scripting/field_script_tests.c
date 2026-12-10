@@ -1,0 +1,481 @@
+/*
+ * Tests of the field-script decoder, decompiler, compiler and normal form (decision 0024,
+ * docs/modding/field-scripts.md), on made-up scripts and a made-up opcode table only.
+ * tools/checks.sh builds and runs them under the units-only preset:
+ *
+ *     cmake --build --preset units-only --target field_script_tests
+ *     build/units-only/field_script_tests [-v]
+ *
+ * -v prints the Lua the decompiler writes for each script.
+ */
+
+#include "field_files.h"
+#include "field_script.h"
+#include "scripting.h"
+
+#include "lauxlib.h"
+#include "lua.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int failures;
+static int verbose;
+
+#define CHECK(condition, ...)                                                                                          \
+    do {                                                                                                               \
+        if (!(condition)) {                                                                                            \
+            failures++;                                                                                                \
+            printf("FAIL %s:%d: ", __FILE__, __LINE__);                                                                \
+            printf(__VA_ARGS__);                                                                                       \
+            printf("\n");                                                                                              \
+        }                                                                                                              \
+    } while (0)
+
+/* A made-up opcode table: some opcodes as the game numbers them, the rest invented. */
+static FsTable table;
+
+static void define(int opcode, const char *name, const char *layout, const char *types, int special) {
+    table.op[opcode].name = name;
+    table.op[opcode].layout = layout;
+    table.op[opcode].types = types;
+    table.op[opcode].special = special;
+}
+
+static void make_table(void) {
+    memset(&table, 0, sizeof(table));
+    define(0x00, "if", "XJ", "n.", FS_SPECIAL_IF);
+    define(0x01, "stub", "!", ".", FS_SPECIAL_NONE);
+    define(0x03, "switch", "XN(WJ)", "n.....", FS_SPECIAL_SWITCH);
+    define(0x05, "set_byte", "X", "n", FS_SPECIAL_SET_BYTE);
+    define(0x06, "set_var", "X", "n", FS_SPECIAL_SET_VAR);
+    define(0x07, "set_table", "X", "n", FS_SPECIAL_SET_TABLE);
+    define(0x09, "available", "#9", "..", FS_SPECIAL_FRAME);
+    define(0x0A, "goto", "J", ".", FS_SPECIAL_GOTO);
+    define(0x0B, "call", "J", ".", FS_SPECIAL_CALL);
+    define(0x0C, "return", "", "", FS_SPECIAL_RETURN);
+    define(0x10, "wait", "X", "n", FS_SPECIAL_NONE);
+    define(0x11, "set", "X", "f", FS_SPECIAL_NONE);
+    define(0x12, "clear", "X", "f", FS_SPECIAL_NONE);
+    define(0x17, "load_file", "S", ".", FS_SPECIAL_NONE);
+    define(0x18, "print_text", "T", ".", FS_SPECIAL_NONE);
+    define(0x1E, "face", "XX", "on", FS_SPECIAL_NONE);
+    define(0x20, "walk", "XXXX", "onnn", FS_SPECIAL_NONE);
+    define(0x50, "track", "CXP(XXX)", "..n.nnn.", FS_SPECIAL_NONE);
+    define(0x77, "create_objects", "#A", "nn", FS_SPECIAL_NONE);
+    define(0x81, "later", "#B", "..", FS_SPECIAL_LATER);
+    define(0x90, "say", "RX", ".i", FS_SPECIAL_NONE);
+    define(0x91, "ask", "XRX", "n.i", FS_SPECIAL_NONE);
+    define(0x99, "pairs_table", "N(XXX)", "..nnn.", FS_SPECIAL_NONE);
+    define(0x9A, "queue", "XN(X)", "n..o.", FS_SPECIAL_NONE);
+    define(0xA2, "camera_effect", "@XX", ".nn", FS_SPECIAL_NONE);
+}
+
+static void add_text(FsMessages *m, const char *key, const char *text) {
+    fs_messages_add(m, key, key, (const uint8_t *)text, strlen(text), fs_default_frame, 2);
+}
+
+static void add_inline(FsMessages *m, const char *key, const char *text) {
+    FsMessage *item = fs_messages_add(m, key, NULL, (const uint8_t *)text, strlen(text), NULL, 0);
+    item->inline_text = 1;
+}
+
+static lua_State *state;
+
+/* Compiles `lua` with its text; 1 on success (the bytes in `out`). */
+static int compile(const char *lua, const FsMessages *texts, const FsStrings *strings, FsBuffer *out, char *error) {
+    return fs_compile(&table, strings, texts, lua, strlen(lua), "test.lua", out, error, 400);
+}
+
+/*
+ * The round trip at the heart of the extraction: bytes -> decode -> decompile (Lua and
+ * text table, written and read back through Lua) -> compile -> decode, and the two normal
+ * forms must be equal. The Lua must also be Lua (luaL_loadbuffer: syntax, labels).
+ */
+static void round_trip(const char *what, const uint8_t *bytes, size_t length, const FsStrings *known) {
+    FsScript first;
+    CHECK(fs_decode(&first, &table, bytes, (uint32_t)length), "%s: does not decode: %s", what, first.problem);
+    FsStrings strings = {0};
+    for (size_t i = 0; known != NULL && i < known->count; i++) {
+        fs_strings_add(&strings, known->ident[i], known->value[i]);
+    }
+    FsDecompiled lua;
+    char error[400];
+    if (!fs_decompile(&first, "test", &strings, &lua, error, sizeof(error))) {
+        CHECK(0, "%s: does not decompile: %s", what, error);
+        if (verbose) {
+            FsBuffer nf = {0};
+            fs_normal_form(&first, &nf);
+            printf("%s", nf.data);
+            fs_buffer_free(&nf);
+        }
+        fs_free(&first);
+        fs_strings_free(&strings);
+        return;
+    }
+    if (verbose) {
+        printf("---- %s\n%s", what, lua.lua.data);
+    }
+    CHECK(luaL_loadbuffer(state, lua.lua.data, lua.lua.length, "=decompiled") == LUA_OK, "%s: not Lua: %s", what,
+          lua_tostring(state, -1));
+    lua_settop(state, 0);
+
+    FsBuffer text = {0};
+    fs_messages_write(&lua.messages, "test", &text);
+    if (verbose) {
+        printf("%s", text.data);
+    }
+    FsMessages loaded = {0};
+    CHECK(skies_field_texts_load(state, text.data, text.length, "text/test.lua", &loaded, error, sizeof(error)),
+          "%s: the text table does not load: %s", what, error);
+    FsBuffer names = {0};
+    skies_field_strings_write(&strings, &names);
+    FsStrings strings_loaded = {0};
+    CHECK(skies_field_strings_load(state, names.data, names.length, "names/files.lua", &strings_loaded, error,
+                                   sizeof(error)),
+          "%s: names/files.lua does not load: %s", what, error);
+
+    FsBuffer again = {0};
+    if (!fs_compile(&table, &strings_loaded, &loaded, lua.lua.data, lua.lua.length, "decompiled.lua", &again, error,
+                    sizeof(error))) {
+        CHECK(0, "%s: the decompiled Lua does not compile: %s", what, error);
+    } else {
+        FsScript second;
+        CHECK(fs_decode(&second, &table, (const uint8_t *)again.data, (uint32_t)again.length), "%s: no decode", what);
+        char difference[700];
+        CHECK(fs_compare(&first, &second, difference, sizeof(difference)), "%s: normal forms differ: %s", what,
+              difference);
+        fs_free(&second);
+    }
+    fs_buffer_free(&again);
+    fs_buffer_free(&names);
+    fs_buffer_free(&text);
+    fs_messages_free(&loaded);
+    fs_strings_free(&strings_loaded);
+    fs_decompiled_free(&lua);
+    fs_strings_free(&strings);
+    fs_free(&first);
+}
+
+/* Compiles Lua, then round-trips the result. */
+static void lua_round_trip(const char *what, const char *source, const FsMessages *texts, const FsStrings *strings) {
+    FsBuffer bytes = {0};
+    char error[400];
+    if (!compile(source, texts, strings, &bytes, error)) {
+        CHECK(0, "%s: does not compile: %s", what, error);
+        return;
+    }
+    round_trip(what, (const uint8_t *)bytes.data, bytes.length, strings);
+    fs_buffer_free(&bytes);
+}
+
+static void expect_error(const char *what, const char *source, const char *wanted) {
+    FsBuffer bytes = {0};
+    FsMessages texts = {0};
+    add_text(&texts, "Ms001", "Hello.\\e");
+    char error[400];
+    int ok = compile(source, &texts, NULL, &bytes, error);
+    CHECK(!ok, "%s: compiled, but should not", what);
+    CHECK(ok || strstr(error, wanted) != NULL, "%s: error %s does not say %s", what, error, wanted);
+    fs_buffer_free(&bytes);
+    fs_messages_free(&texts);
+}
+
+/* --------------------------------------------------------------------------- */
+
+static void test_control_flow(void) {
+    FsMessages texts = {0};
+    add_text(&texts, "Ms001", "\\h(\x81\x73Gordo\x81\x74)Hmm.\\e");
+    add_text(&texts, "Ms002", "\\h(\x81\x73Old\x7FMan\x81\x74)Hi.\\nThere.\\e");
+    add_text(&texts, "Ms003", "Plain ]] text.\\e");
+    add_text(&texts, "MsJp", "\x82\xa0\x82\xa2\\e");
+    add_inline(&texts, "inline_1", "q18 \x94\xad\\c");
+    FsStrings strings = {0};
+    fs_strings_add(&strings, "a013a01_mld", "a013a01.mld");
+    const char *source =
+        "local text = require \"text/test\"\n"
+        "date(2002, 6, 14, 3)\n"
+        "function init()\n"
+        "  set(flags.f043F)\n"
+        "  if flag(flags.f0509) == 0 then\n"
+        "    set(flags.f0509)\n"
+        "  elseif var.v14 > 2 and var.v14 < 10 then\n"
+        "    var.v55 = var.v14\n"
+        "  else\n"
+        "    byte.b30 = byte.b30 + 1\n"
+        "    byte.b31 = (byte.b31 + 1)\n"
+        "  end\n"
+        "  while var.answer ~= 3 do\n"
+        "    if var.gold < 100 then break end\n"
+        "    var.gold = var.gold - 100 * 2\n"
+        "    tbl.t64 = (var.v1 + 2) * 3 % 7\n"
+        "  end\n"
+        "  sound_setup()\n"
+        "  go.call(sound_setup)\n"
+        "  load_file(files.a013a01_mld)\n"
+        "  print_text(text.inline_1)\n"
+        "  return\n"
+        "end\n"
+        "\n"
+        "-- Object 3026's talk script.\n"
+        "function M03026()\n"
+        "  available(flag(flags.f0400) == 1)\n"
+        "  face(obj.o3026, 2)\n"
+        "  say(text.Ms001, none)\n"
+        "  go.later(70, function() face(party.vyse, 1) end)\n"
+        "  later(none, function() var.v3 = 4 end)\n"
+        "  go.walk(obj.o3026, 120, 0, -40.5)\n"
+        "  say(text.Ms002, 1)\n"
+        "  ask(0, text.Ms003, -2)\n"
+        "  switch(var.answer, 0, L1, 1, L2, default, L3)\n"
+        "  ::L1::\n"
+        "  wait(30)\n"
+        "  ::L2::\n"
+        "  if not (var.answer == 1) then goto L3 end\n"
+        "  goto L1\n"
+        "  ::L3::\n"
+        "  create_objects(5, all)\n"
+        "end\n"
+        "\n"
+        "function sound_setup()\n"
+        "  available()\n"
+        "  pairs_table({{1, 2, 3}, {4, 5, 6}})\n"
+        "  go.pairs_table({})\n"
+        "  track(9, {{7, 8, 9}, {10, 11, 12}})\n"
+        "  queue(2, {obj.o3, party.vyse})\n"
+        "  camera_effect(1 + 2, ground)\n"
+        "  create_objects(5, 1, 2, var.v9)\n"
+        "  wait(imm(5, 128))\n"
+        "  wait(rpn{0x5000000A, 0x04000000, 0x44826000})\n"
+        "  wait(assign(var.v1, 2))\n"
+        "  say(text.MsJp, num(1))\n"
+        "  if var.v1 == 1 then return end\n"
+        "  fall_into(tail)\n"
+        "end\n"
+        "\n"
+        "local function tail()\n"
+        "  clear(flags.f0001)\n"
+        "  stub()\n"
+        "end\n";
+    lua_round_trip("control flow", source, &texts, &strings);
+    fs_messages_free(&texts);
+    fs_strings_free(&strings);
+}
+
+/* A tiny assembler for scripts the compiler would not write. */
+typedef struct Asm {
+    uint32_t words[1024];
+    int count;
+    int label[64];
+    struct {
+        int at, label, masked;
+    } refs[64];
+    int ref_count;
+    char names[32][17];
+    int entry_label[32];
+    int entries;
+} Asm;
+
+static void w(Asm *a, uint32_t word) {
+    a->words[a->count++] = word;
+}
+
+static void here(Asm *a, int label) {
+    a->label[label] = a->count;
+}
+
+static void ref(Asm *a, int label) {
+    a->refs[a->ref_count].at = a->count;
+    a->refs[a->ref_count].label = label;
+    a->refs[a->ref_count].masked = 1;
+    a->ref_count++;
+    w(a, 0);
+}
+
+static void entry(Asm *a, const char *name, int label) {
+    snprintf(a->names[a->entries], 17, "%s", name);
+    a->entry_label[a->entries++] = label;
+}
+
+static void text_words(Asm *a, const char *text) {
+    size_t n = strlen(text) + 1;
+    uint8_t bytes[256] = {0};
+    memcpy(bytes, text, n);
+    for (size_t i = 0; i < (n + 3) / 4; i++) {
+        w(a, (uint32_t)bytes[4 * i] << 24 | (uint32_t)bytes[4 * i + 1] << 16 | (uint32_t)bytes[4 * i + 2] << 8 |
+                 bytes[4 * i + 3]);
+    }
+}
+
+static void put32(uint8_t *p, uint32_t v) {
+    p[0] = (uint8_t)(v >> 24);
+    p[1] = (uint8_t)(v >> 16);
+    p[2] = (uint8_t)(v >> 8);
+    p[3] = (uint8_t)v;
+}
+
+static size_t assemble(Asm *a, uint8_t *out) {
+    for (int i = 0; i < a->ref_count; i++) {
+        a->words[a->refs[i].at] = (uint32_t)(4 * (a->label[a->refs[i].label] - a->refs[i].at));
+    }
+    memset(out, 0, 12);
+    put32(out + 8, (uint32_t)a->entries);
+    size_t at = 12;
+    for (int i = 0; i < a->entries; i++) {
+        memset(out + at, 0, 20);
+        put32(out + at, (uint32_t)(4 * a->label[a->entry_label[i]]));
+        memcpy(out + at + 4, a->names[i], strlen(a->names[i]));
+        at += 20;
+    }
+    for (int i = 0; i < a->count; i++) {
+        put32(out + at, a->words[i]);
+        at += 4;
+    }
+    return at;
+}
+
+static void frame(Asm *a) {
+    w(a, 9);
+    w(a, 0x04000000u);
+    w(a, 0x3F800000u);
+    w(a, 0x1D);
+}
+
+/* Shapes from the disc the compiler does not write itself: little-endian words, dead code,
+ * jumps into another entry, a fall into the next entry and into a message, an expression
+ * that leaves two values, a goto the game mangles, an @ layout and a padded payload. */
+static void test_odd_shapes(void) {
+    Asm a;
+    memset(&a, 0, sizeof(a));
+    enum { E_A, E_B, MSG, MID, LOOP, DEAD, OUT, MSG2, E_C };
+    entry(&a, "first", E_A);
+    entry(&a, "second", E_B);
+    entry(&a, "Msg", MSG);
+    entry(&a, "a11cut2.5", E_C);
+    entry(&a, "Msg2", MSG2);
+
+    here(&a, E_A);
+    frame(&a);
+    w(&a, 0x10); /* wait 30, with an expression that leaves two values */
+    w(&a, 0x5000000A);
+    w(&a, 0x04000000);
+    w(&a, 0x41F00000);
+    w(&a, 0x1D);
+    w(&a, 0xD); /* chained */
+    w(&a, 0x90); /* say Msg, value: an immediate 1 */
+    ref(&a, MSG);
+    w(&a, 0x08000100);
+    w(&a, 0x1D);
+    w(&a, 0x0B000000); /* call, little-endian opcode word */
+    ref(&a, MID);
+    w(&a, 0x00); /* if not (flag) -> into the middle of the second entry */
+    w(&a, 0x20000005);
+    w(&a, 0x1D);
+    ref(&a, MID);
+    w(&a, 0x0C000000); /* return, little-endian */
+    here(&a, DEAD);
+    w(&a, 0x10); /* dead code: nothing reaches it */
+    w(&a, 0x7F7FFFFF);
+    w(&a, 0x0C);
+
+    here(&a, MSG);
+    w(&a, 9);
+    w(&a, 0x04000000u);
+    w(&a, 0x3F800000u);
+    w(&a, 0x1D);
+    text_words(&a, "\\h(\x81\x73Vyse\x81\x74)Hi.\\e");
+
+    here(&a, E_B);
+    frame(&a);
+    w(&a, 0xA2); /* camera_effect, @ layout: its opcode word is the first token */
+    w(&a, 0x04000000);
+    w(&a, 0x40000000);
+    w(&a, 0x1D);
+    w(&a, 0x7F7FFFFF);
+    here(&a, MID);
+    here(&a, LOOP);
+    w(&a, 0x81); /* later 5, padded payload: { wait 1 } and a spare word */
+    w(&a, 0x08000500);
+    w(&a, 0x1D);
+    w(&a, 20);
+    w(&a, 0x10);
+    w(&a, 0x04000000);
+    w(&a, 0x3F800000);
+    w(&a, 0x1D);
+    w(&a, 0xDEADBEEF);
+    w(&a, 0x00); /* if var.v1 then (loop back: a while the compiler would not write) */
+    w(&a, 0x50000001);
+    w(&a, 0x1D);
+    ref(&a, OUT);
+    w(&a, 0x0A); /* goto LOOP */
+    ref(&a, LOOP);
+    here(&a, OUT);
+    w(&a, 0x0A); /* goto, mangled by the game: kept as its word */
+    w(&a, 0x00F0FFFF);
+    w(&a, 0x10); /* never reached: the goto above leaves */
+    here(&a, E_C);
+    frame(&a);
+    w(&a, 0x12);
+    w(&a, 0x04000000);
+    w(&a, 0x40000000);
+    w(&a, 0x1D);
+    /* falls into a message */
+    here(&a, MSG2);
+    w(&a, 9);
+    w(&a, 0x04000000u);
+    w(&a, 0x3F800000u);
+    w(&a, 0x1D);
+    text_words(&a, "End.\\c");
+    uint8_t bytes[8192];
+    size_t length = assemble(&a, bytes);
+    round_trip("odd shapes", bytes, length, NULL);
+}
+
+static void test_errors(void) {
+    expect_error("unknown command", "function a() frobnicate(1) return end", "frobnicate is not a command");
+    expect_error("runs off", "function a() wait(1) end", "runs off its end");
+    expect_error("unknown label", "function a() goto nowhere end", "nowhere is neither");
+    expect_error("not", "function a() if not var.v1 == 1 then wait(1) end return end", "'(' expected");
+    expect_error("command name", "function wait() return end", "has the name of a command");
+    expect_error("arguments", "function a() face(1) return end", "takes more arguments");
+    expect_error("text", "function a() say(text.Nope, none) return end", "text.Nope is not in");
+    expect_error("fall_into", "function a() fall_into(c) end function b() return end", "next function must be c");
+    expect_error("return", "function a() return wait(1) end", "return must end its block");
+    expect_error("none inside", "function a() wait(none + 1) return end", "none cannot be used");
+    expect_error("break", "function a() break end", "break outside a loop");
+    expect_error("files", "function a() load_file(files.x) return end", "files.x is not a known name");
+    expect_error("group", "function a() pairs_table(1, 2, 3) return end", "takes 0 arguments, then a table of rows");
+    expect_error("row", "function a() pairs_table({{1, 2}}) return end", "each row of pairs_table's table holds 3");
+}
+
+static void test_speakers(void) {
+    char name[64];
+    const char *with = "\\h(\x81\x73Old\x7FMan\x81\x74)Hi.";
+    size_t rest = fs_speaker_split((const uint8_t *)with, strlen(with), name, sizeof(name));
+    CHECK(rest != 0 && strcmp(name, "Old Man") == 0 && strcmp(with + rest, "Hi.") == 0, "speaker split: %s", name);
+    FsBuffer joined = {0};
+    fs_speaker_join(name, (const uint8_t *)with + rest, strlen(with + rest), &joined);
+    CHECK(joined.length == strlen(with) && memcmp(joined.data, with, joined.length) == 0, "speaker join");
+    fs_buffer_free(&joined);
+    const char *spaced = "\\h(\x81\x73Old Man\x81\x74)Hi.";
+    CHECK(fs_speaker_split((const uint8_t *)spaced, strlen(spaced), name, sizeof(name)) == 0,
+          "a real space would not come back");
+}
+
+int main(int argc, char **argv) {
+    verbose = argc > 1 && strcmp(argv[1], "-v") == 0;
+    make_table();
+    state = skies_script_open(NULL);
+    test_speakers();
+    test_control_flow();
+    test_odd_shapes();
+    test_errors();
+    skies_script_close(state);
+    if (failures != 0) {
+        printf("%d field script test%s failed\n", failures, failures == 1 ? "" : "s");
+        return 1;
+    }
+    printf("field script tests passed\n");
+    return 0;
+}

@@ -1,0 +1,65 @@
+# The Flatpak of the Linux download (docs/flatpak.md). It repacks the tarball
+# platforms/linux/package.sh makes, so the Flatpak runs the same tested binary as the
+# Steam Deck download: build.sh copies the tarball beside this file as
+# skies-eternal-linux-x86_64.tar.gz and runs flatpak-builder on it.
+#
+#   platforms/linux/flatpak/build.sh dist/skies-eternal-<version>-linux-x86_64.tar.gz dist
+#
+# Nothing from a disc goes in: the player brings the disc and the font.
+id: io.github.itsendymion.skieseternal
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+command: skies-eternal
+finish-args:
+  # The window: X11 and Wayland both, so SDL picks as it does outside the sandbox
+  # (Game Mode's gamescope offers X11).
+  - --share=ipc
+  - --socket=x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  # The GPU (Vulkan) and every controller: SDL reads pads through /dev/input and,
+  # for its own drivers (DualSense, Switch, Steam controllers), /dev/hidraw.
+  - --device=all
+  # The game's own folder, shared with the tarball download (src/host/user_folder.c):
+  # launcher.ini, the memory card, the scripts, and the disc and font a player copies in.
+  - --filesystem=xdg-data/Skies Eternal:create
+  # Where the launcher looks for a disc and the font by itself, read only: EmuDeck's
+  # Emulation folder (GameCube and Dreamcast discs; spelt emulation on some Decks), on the
+  # Deck or a microSD card, and
+  # Dolphin's GC folder (its dumped font), native or Flatpak. Discs anywhere else come
+  # through the file picker, which is a desktop portal.
+  - --filesystem=~/Emulation:ro
+  - --filesystem=~/emulation:ro
+  - --filesystem=/run/media:ro
+  - --filesystem=xdg-data/dolphin-emu/GC:ro
+  - --filesystem=~/.dolphin-emu/GC:ro
+  - --filesystem=~/.var/app/org.DolphinEmu.dolphin-emu/data/dolphin-emu/GC:ro
+modules:
+  - name: skies-eternal
+    buildsystem: simple
+    build-options:
+      # Shipped as package.sh left it: stripped, its debug information beside the
+      # tarball for crash reports.
+      no-debuginfo: true
+      strip: false
+    sources:
+      - type: archive
+        path: skies-eternal-linux-x86_64.tar.gz
+      - type: file
+        path: io.github.itsendymion.skieseternal.desktop
+      - type: file
+        path: io.github.itsendymion.skieseternal.metainfo.xml
+    build-commands:
+      # The game and dcaudio, the Dreamcast music importer the launcher runs, which it
+      # looks for beside the game.
+      - install -Dm755 skies-eternal /app/bin/skies-eternal
+      - install -Dm755 dcaudio /app/bin/dcaudio
+      # The licences, and dcaudio's source (it is GPLv3).
+      - install -d /app/share/licenses/io.github.itsendymion.skieseternal
+      - cp licenses/*.txt /app/share/licenses/io.github.itsendymion.skieseternal/
+      - install -Dm644 dcaudio-source.tar.gz /app/share/skies-eternal/dcaudio-source.tar.gz
+      - install -Dm644 README.txt /app/share/doc/skies-eternal/README.txt
+      - install -Dm644 io.github.itsendymion.skieseternal.desktop /app/share/applications/io.github.itsendymion.skieseternal.desktop
+      - install -Dm644 io.github.itsendymion.skieseternal.metainfo.xml /app/share/metainfo/io.github.itsendymion.skieseternal.metainfo.xml
+      - for size in 64 128 256 512; do install -Dm644 icons/skies-eternal-$size.png /app/share/icons/hicolor/${size}x${size}/apps/io.github.itsendymion.skieseternal.png; done

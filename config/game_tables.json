@@ -1,0 +1,2501 @@
+{
+  "_comment": "The game's data tables that --extract-tables turns into Lua and --tables reads back (decision 0025, docs/modding/tables.md). Each table names every byte of its records: a field's offset, type and meaning, with the evidence (the function that reads it, or what the disc's values show). tools/tables/tables.py checks that the fields cover each record exactly and generates src/features/tables/tables_generated.h and docs/modding/tables.md from this file. Field names: what a reader does with the field; value_XX (the record offset in hex) when nothing says yet. No retail values here: only layouts.",
+  "enums": {
+    "member": {
+      "doc": "The six party members, in the order of the character table (lbl_802C4860) and the party record.",
+      "evidence": "equipment_check_usable (0x801F3FD0) compares a weapon's member with the member index; the character table's names",
+      "values": {
+        "vyse": 0,
+        "aika": 1,
+        "fina": 2,
+        "drachma": 3,
+        "enrique": 4,
+        "gilder": 5
+      }
+    },
+    "user": {
+      "doc": "Who may use a spell or S-move: one member, or 6 for anyone (every spell).",
+      "evidence": "the magic table's +0x17 holds 6 for the 36 spells and a member for each S-move (the disc's values)",
+      "values": {
+        "vyse": 0,
+        "aika": 1,
+        "fina": 2,
+        "drachma": 3,
+        "enrique": 4,
+        "gilder": 5,
+        "anyone": 6
+      }
+    },
+    "element": {
+      "doc": "The six elements (Moon Stone colours), and 6 for none.",
+      "evidence": "the magic table's +0x11 (Pyri 1, Crystali 2, Wevli 3, Electri 4, Sacri 0, Curia 5, S-moves 6); the cannon element of Pyril, Crystil, Wevl and Electril cannons",
+      "values": {
+        "green": 0,
+        "red": 1,
+        "purple": 2,
+        "blue": 3,
+        "yellow": 4,
+        "silver": 5,
+        "none": 6
+      }
+    },
+    "status": {
+      "doc": "Status effects, by the number a spell or item inflicts. Names come from the spells that inflict them; numbers without a name are not worked out.",
+      "evidence": "the magic table's +0x1F: Noxi 0, Eterni 1, Stone Breath 2, Slipara 3, Panika 4, Sylenis 5, Risan 7, Driln 8 (the disc's values)",
+      "values": {
+        "poison": 0,
+        "death": 1,
+        "stone": 2,
+        "sleep": 3,
+        "confusion": 4,
+        "silence": 5,
+        "unconscious": 7,
+        "weak": 8
+      }
+    },
+    "stat": {
+      "doc": "What an equipment bonus adds to. The five member stats, the derived numbers, an element's rating (10 is normal), a status's rating, and switches whose effect is not worked out yet (flag_XX, value_XX).",
+      "evidence": "party_member_derive_numbers (0x801EE5A4) and party_member_fill_stats (0x801EF054) sum each key over the worn equipment; the shop's comparison page shows keys 0x10, 0x11, 0x01, 0x12, 0x13, 0x14 and 0x04 (shop_fill_equipment_stats, 0x801C2E48). The five stats' names follow the status screen's order; Fina's highest is the second (Will), Drachma's the first and third",
+      "values": {
+        "power": 0,
+        "will": 1,
+        "vigor": 2,
+        "agile": 3,
+        "quick": 4,
+        "attack": 16,
+        "defense": 17,
+        "magic_defense": 18,
+        "hit": 19,
+        "dodge": 20,
+        "green": 32,
+        "red": 33,
+        "purple": 34,
+        "blue": 35,
+        "yellow": 36,
+        "silver": 37,
+        "poison": 48,
+        "death": 49,
+        "stone": 50,
+        "sleep": 51,
+        "confusion": 52,
+        "silence": 53,
+        "status_6": 54,
+        "unconscious": 55,
+        "weak": 56,
+        "status_9": 57,
+        "status_10": 58,
+        "status_11": 59,
+        "status_12": 60,
+        "status_13": 61,
+        "status_14": 62,
+        "status_15": 63,
+        "flag_40": 64,
+        "flag_41": 65,
+        "flag_42": 66,
+        "flag_44": 68,
+        "value_48": 72,
+        "counter": 73,
+        "mp": 74,
+        "max_mp": 75,
+        "max_hp": 76,
+        "value_4d": 77,
+        "value_4e": 78,
+        "every_status": 79,
+        "party_50": 80,
+        "party_51": 81,
+        "party_52": 82,
+        "party_53": 83,
+        "party_54": 84,
+        "none": -1
+      }
+    },
+    "ship_slot": {
+      "doc": "Which of the ship's weapon slots a cannon fits.",
+      "evidence": "equipment_check_usable (0x801F3FD0): kind 3 goes only in the fifth slot; the part names (cannons 0, guns 1, torpedoes 2, harpoon and Moon Stone cannon 3)",
+      "values": {
+        "main_cannon": 0,
+        "secondary_cannon": 1,
+        "torpedo": 2,
+        "special": 3
+      }
+    }
+  },
+  "flags": {
+    "who": {
+      "doc": "Which members may wear a piece of armor or an accessory: one bit per member, Vyse the highest.",
+      "evidence": "equipment_check_usable (0x801F3FD0) tests 1 << (5 - member)",
+      "values": {
+        "vyse": 32,
+        "aika": 16,
+        "fina": 8,
+        "drachma": 4,
+        "enrique": 2,
+        "gilder": 1
+      }
+    },
+    "usable": {
+      "doc": "Where an item or spell can be used.",
+      "evidence": "the field menu lists a spell only when bit 4 is set (inventory_query_spells, party_data.c); the boxes and battle-only items have 2 without 4, the seeds 4 without 2 (the disc's values)",
+      "values": {
+        "bit_0": 1,
+        "battle": 2,
+        "field": 4
+      }
+    },
+    "ship": {
+      "doc": "Which ships may fit a ship part, one bit per entry of the ship table (lbl_802D6740), the first ship the highest.",
+      "evidence": "equipment_check_usable (0x801F3FD0) tests 1 << (5 - ship); the ship table holds the Little Jack twice and the Delphinus three times",
+      "values": {
+        "little_jack": 32,
+        "little_jack_2": 16,
+        "delphinus": 8,
+        "delphinus_2": 4,
+        "delphinus_3": 2
+      }
+    }
+  },
+  "structs": {
+    "bonus": {
+      "doc": "One equipment bonus: what it adds to and how much.",
+      "size": 4,
+      "empty": "ff000000",
+      "fields": [
+        {
+          "name": "stat",
+          "offset": 0,
+          "type": "s8",
+          "enum": "stat",
+          "doc": "what the bonus adds to"
+        },
+        {
+          "name": "_pad_1",
+          "offset": 1,
+          "type": "u8",
+          "pad": true
+        },
+        {
+          "name": "value",
+          "offset": 2,
+          "type": "s16",
+          "doc": "how much"
+        }
+      ]
+    },
+    "ship_bonus": {
+      "doc": "One ship part or crew bonus: a ship stat number and how much. The ship stats are not named yet.",
+      "size": 4,
+      "empty": "ff000000",
+      "fields": [
+        {
+          "name": "stat",
+          "offset": 0,
+          "type": "s8",
+          "doc": "which ship stat (not worked out)"
+        },
+        {
+          "name": "_pad_1",
+          "offset": 1,
+          "type": "u8",
+          "pad": true
+        },
+        {
+          "name": "value",
+          "offset": 2,
+          "type": "s16",
+          "doc": "how much"
+        }
+      ]
+    },
+    "ship_weapon": {
+      "doc": "One of an enemy ship's weapons.",
+      "size": 10,
+      "empty": "ffffffffffffffffffff",
+      "fields": [
+        {
+          "name": "kind",
+          "offset": 0,
+          "type": "s16",
+          "doc": "0 cannon, 1 gun, 2 torpedo, 3 special (the disc's values; not traced)"
+        },
+        {
+          "name": "attack",
+          "offset": 2,
+          "type": "s16"
+        },
+        {
+          "name": "value_4",
+          "offset": 4,
+          "type": "s16",
+          "doc": "0 to 3; the rounds before it lands, by its likeness to the cannons' +0x18 (not traced)"
+        },
+        {
+          "name": "hit",
+          "offset": 6,
+          "type": "s16"
+        },
+        {
+          "name": "value_8",
+          "offset": 8,
+          "type": "s16"
+        }
+      ]
+    },
+    "drop": {
+      "doc": "One thing an enemy ship can leave.",
+      "size": 4,
+      "empty": "ffffffff",
+      "fields": [
+        {
+          "name": "rate",
+          "offset": 0,
+          "type": "s16",
+          "doc": "a chance code (0 to 7; not worked out)"
+        },
+        {
+          "name": "item",
+          "offset": 2,
+          "type": "s16",
+          "ref": "items"
+        }
+      ]
+    },
+    "pair": {
+      "doc": "Two bytes.",
+      "size": 2,
+      "positional": true,
+      "fields": [
+        {
+          "name": "first",
+          "offset": 0,
+          "type": "s8"
+        },
+        {
+          "name": "second",
+          "offset": 1,
+          "type": "s8"
+        }
+      ]
+    },
+    "enemy_drop": {
+      "doc": "One row of an enemy's drop table: the battle takes the first row whose chance comes up and gives the battle results its item and count.",
+      "size": 6,
+      "fields": [
+        {
+          "name": "chance",
+          "offset": 0,
+          "type": "s16",
+          "doc": "read by its low byte: 255 (or -1) no drop; up to 100 a chance in 100; 101 to 104 a special roll (102 one in ten, 103 one in five, 104 never, 101 not worked out; the disc uses none of them)",
+          "evidence": "battle_enemy_roll_drop_row (0x8002BA8C); lbl_802DBC4C's predicates (0x8002BBAC and after)"
+        },
+        {
+          "name": "count",
+          "offset": 2,
+          "type": "s16",
+          "doc": "how many of the item it leaves (1 on almost every row)",
+          "evidence": "battle_enemy_roll_drop_row (0x8002BA8C) copies it to the battle results' halfword index * 2 - 1; the disc's values are 1 to 30, beside an item id"
+        },
+        {
+          "name": "item",
+          "offset": 4,
+          "type": "s16",
+          "ref": "items",
+          "doc": "the item it leaves",
+          "evidence": "battle_enemy_roll_drop_row copies it to the battle results' halfword index * 2; every value on the disc is an item id (Moonberry the most common)"
+        }
+      ]
+    },
+    "board_start": {
+      "doc": "Where one battle slot starts on the board, in an event battle's row.",
+      "size": 3,
+      "fields": [
+        {
+          "name": "kind",
+          "offset": 0,
+          "type": "u8",
+          "doc": "slots 4 to 10: the enemy kind (an id in epevent.evp's table); slots 0 to 3, the party's: 255 leaves the slot unplaced; 255 is an empty enemy slot",
+          "evidence": "battle_setup_members_and_formation (0x80077428) copies the row's entries into the formation buffer lbl_80347384; battle_board_place_all_pieces (used_00)"
+        },
+        {
+          "name": "x",
+          "offset": 1,
+          "type": "s8",
+          "doc": "the starting column, or -1 for a random free one",
+          "evidence": "battle_board_place_all_pieces (x_01)"
+        },
+        {
+          "name": "y",
+          "offset": 2,
+          "type": "s8",
+          "doc": "the starting row (with x)",
+          "evidence": "battle_board_place_all_pieces"
+        }
+      ]
+    },
+    "encounter_choice": {
+      "doc": "One formation a route's random encounter can be, and its weight.",
+      "size": 4,
+      "empty": "00000000",
+      "empty_index": "formation",
+      "fields": [
+        {
+          "name": "formation",
+          "offset": 0,
+          "type": "u16",
+          "doc": "the formation, by its number in the map's .enp (formations[n])",
+          "evidence": "encounter_scheduler_step (0x800C1C24) stores it as lbl_803097F0[1], which battle_setup_members_and_formation reads as the formation index"
+        },
+        {
+          "name": "weight",
+          "offset": 2,
+          "type": "u16",
+          "doc": "its chance in per cent: the choices are tried in order, each taken when a roll of the per cent still left comes under its weight",
+          "evidence": "encounter_scheduler_step"
+        }
+      ]
+    }
+  },
+  "layouts": {
+    "magic": [
+      {
+        "name": "name",
+        "offset": 0,
+        "type": "text",
+        "size": 16
+      },
+      {
+        "name": "value_10",
+        "offset": 16,
+        "type": "u8",
+        "doc": "0 on every record"
+      },
+      {
+        "name": "element",
+        "offset": 17,
+        "type": "s8",
+        "enum": "element",
+        "doc": "its colour (none for S-moves)",
+        "evidence": "fn_8006AFD0 (command_actions.c, element_11); inventory_query_spells lists by it"
+      },
+      {
+        "name": "value_12",
+        "offset": 18,
+        "type": "s16",
+        "doc": "a number per spell, consecutive within a colour (Pyri 0 to Pyrulen 3); the menus copy it into each row (not worked out)",
+        "evidence": "inventory_query_spells (party_data.c, value_12)"
+      },
+      {
+        "name": "usable",
+        "offset": 20,
+        "type": "u8",
+        "flags": "usable",
+        "evidence": "inventory_query_spells: bit 4 lists it in the field menu"
+      },
+      {
+        "name": "effect",
+        "offset": 21,
+        "type": "u8",
+        "doc": "what it does: the effect code items share",
+        "evidence": "the item-use screen and party_use_from_menu switch on it"
+      },
+      {
+        "name": "target",
+        "offset": 22,
+        "type": "u8",
+        "doc": "who it targets: the code items share",
+        "evidence": "inventory_query_spells copies it into the menu row"
+      },
+      {
+        "name": "user",
+        "offset": 23,
+        "type": "s8",
+        "enum": "user",
+        "doc": "who may use it: anyone for spells, one member for an S-move",
+        "evidence": "fn_801F2518 (party_data.c, member_17)"
+      },
+      {
+        "name": "kind",
+        "offset": 24,
+        "type": "s8",
+        "doc": "0 a spell, 1 an attacking S-move, 2 another S-move (the disc's values)",
+        "evidence": "fn_800696A8 (magical_18)"
+      },
+      {
+        "name": "sp",
+        "offset": 25,
+        "type": "s8",
+        "doc": "the Spirit it costs (Cutlass Fury 7, Rain of Swords 14)",
+        "evidence": "the battle command menu and fn_80068640 read it"
+      },
+      {
+        "name": "value_1a",
+        "offset": 26,
+        "type": "s16",
+        "doc": "0 on every record"
+      },
+      {
+        "name": "power",
+        "offset": 28,
+        "type": "s16",
+        "doc": "the menu's healing or damage figure",
+        "evidence": "fn_8006922C, fn_8006AFD0 (power_1C)"
+      },
+      {
+        "name": "value_1e",
+        "offset": 30,
+        "type": "s8",
+        "doc": "not worked out"
+      },
+      {
+        "name": "status",
+        "offset": 31,
+        "type": "s8",
+        "enum": "status",
+        "doc": "the status it inflicts or cures",
+        "evidence": "fn_800696A8 (resistance_1F)"
+      },
+      {
+        "name": "status_chance",
+        "offset": 32,
+        "type": "s8",
+        "evidence": "fn_800696A8 (threshold_20)"
+      },
+      {
+        "name": "_pad_21",
+        "offset": 33,
+        "type": "u8",
+        "count": 3,
+        "pad": true
+      },
+      {
+        "name": "ship_usable",
+        "offset": 36,
+        "type": "s8",
+        "doc": "1 or 0 when it can be cast in a ship battle, -1 when not (the disc's values)",
+        "evidence": "fn_80143928 (ship_turns.c, flag_24)"
+      },
+      {
+        "name": "_pad_25",
+        "offset": 37,
+        "type": "u8",
+        "pad": true
+      },
+      {
+        "name": "ship_effect",
+        "offset": 38,
+        "type": "s16",
+        "doc": "its ship battle effect code (0x6B damage, 0x64 repair)",
+        "evidence": "fn_80143928 (kind_26)"
+      },
+      {
+        "name": "ship_sp",
+        "offset": 40,
+        "type": "s8",
+        "doc": "its Spirit cost in a ship battle",
+        "evidence": "fn_80143928, SkillDef (cost_28)"
+      },
+      {
+        "name": "ship_rounds",
+        "offset": 41,
+        "type": "s8",
+        "doc": "-1, or a small number for the spells that last (Increm 2, Incremus 4); not traced"
+      },
+      {
+        "name": "ship_power",
+        "offset": 42,
+        "type": "s16",
+        "evidence": "fn_80146828 (power_2A)"
+      },
+      {
+        "name": "ship_value_2c",
+        "offset": 44,
+        "type": "s8",
+        "doc": "an element number in another order (Pyri 1, Crystali 2, Electri 3, Wevli 4); not worked out"
+      },
+      {
+        "name": "_pad_2d",
+        "offset": 45,
+        "type": "u8",
+        "count": 3,
+        "pad": true
+      }
+    ],
+    "actions": [
+      {
+        "name": "name",
+        "offset": 0,
+        "type": "text",
+        "size": 20,
+        "doc": "the name the battle shows",
+        "evidence": "the enemy scripts' constant names (extract_scripts.c)"
+      },
+      {
+        "name": "value_14",
+        "offset": 20,
+        "type": "u8",
+        "doc": "0 on the spells (not worked out)"
+      },
+      {
+        "name": "value_15",
+        "offset": 21,
+        "type": "s8",
+        "doc": "1 for the spells, 0 for enemy moves; read as an enable switch by the enemy AI",
+        "evidence": "board_ai.c (enabled_15); status_window.c (type)"
+      },
+      {
+        "name": "effect",
+        "offset": 22,
+        "type": "u8",
+        "doc": "what it does: the effect code (Sacri 0x1F, as in the magic table)",
+        "evidence": "board_ai.c (opcode_16); fn_80078478"
+      },
+      {
+        "name": "targeting",
+        "offset": 23,
+        "type": "u8",
+        "doc": "how a target is chosen",
+        "evidence": "battle_move_targeting_code (0x80078478, field_17)"
+      },
+      {
+        "name": "value_18",
+        "offset": 24,
+        "type": "s16",
+        "doc": "the amount healed for the healing spells; for others a count or a summoned enemy",
+        "evidence": "fn_80069E4C, fn_8006AE20 (power_18), fn_800692D8 (spawn_18)"
+      },
+      {
+        "name": "power",
+        "offset": 26,
+        "type": "s16",
+        "evidence": "fn_8006AFD0 (power_1A)"
+      },
+      {
+        "name": "value_1c",
+        "offset": 28,
+        "type": "s8",
+        "doc": "read as an element by the damage code",
+        "evidence": "fn_8006AFD0 (element_1C), fn_80069B58 (mode)"
+      },
+      {
+        "name": "value_1d",
+        "offset": 29,
+        "type": "s8",
+        "doc": "read as a physical or magical switch",
+        "evidence": "fn_8006AFD0 (physical_1D)"
+      },
+      {
+        "name": "value_1e",
+        "offset": 30,
+        "type": "s8",
+        "doc": "which stat of the user the effect uses",
+        "evidence": "fn_800696A8 (source_stat_1E), fn_8006A3E4 (attack_index_1E)"
+      },
+      {
+        "name": "value_1f",
+        "offset": 31,
+        "type": "s8",
+        "doc": "which stat of the target resists it",
+        "evidence": "fn_800696A8 (target_stat_1F), fn_8006A3E4 (defense_index_1F)"
+      },
+      {
+        "name": "status",
+        "offset": 32,
+        "type": "s8",
+        "enum": "status",
+        "evidence": "fn_800696A8 (resistance_20)"
+      },
+      {
+        "name": "status_chance",
+        "offset": 33,
+        "type": "s8",
+        "evidence": "fn_800696A8 (threshold_21)"
+      },
+      {
+        "name": "_pad_22",
+        "offset": 34,
+        "type": "u16",
+        "pad": true
+      }
+    ]
+  },
+  "tables": [
+    {
+      "name": "weapons",
+      "title": "Weapons",
+      "doc": "Every weapon: item ids 0x000 to 0x04F. Ids 0x04A to 0x04F are unused records.",
+      "source": "dol",
+      "address": "0x802C5790",
+      "symbol": "lbl_802C5790",
+      "record_size": 32,
+      "count": 80,
+      "key": "items",
+      "first_id": 0,
+      "names": {
+        "constants": "items",
+        "field": "name"
+      },
+      "fields": [
+        {
+          "name": "name",
+          "offset": 0,
+          "type": "text",
+          "size": 17,
+          "doc": "the name the menus show",
+          "evidence": "item_data_row (0x801F4AE4) is the name callers print"
+        },
+        {
+          "name": "member",
+          "offset": 17,
+          "type": "s8",
+          "enum": "member",
+          "doc": "who wields it",
+          "evidence": "equipment_check_usable (0x801F3FD0)"
+        },
+        {
+          "name": "sell_percent",
+          "offset": 18,
+          "type": "u8",
+          "doc": "the percent of its price it sells for (0 cannot be sold)",
+          "evidence": "item_price_scale (0x801F464C)"
+        },
+        {
+          "name": "sort_by_kind",
+          "offset": 19,
+          "type": "u8",
+          "doc": "its place in the field menu's second sort order",
+          "evidence": "inventory_compare_second_key (0x801F5100)"
+        },
+        {
+          "name": "sort_by_name",
+          "offset": 20,
+          "type": "u8",
+          "doc": "its place in the default sort order, which is alphabetical",
+          "evidence": "inventory_compare_first_key (0x801F4F54)"
+        },
+        {
+          "name": "effect",
+          "offset": 21,
+          "type": "s8",
+          "doc": "the weapon_effects record it can inflict on a hit, or -1",
+          "evidence": "battle_roll_cross_side_status (0x80010584)"
+        },
+        {
+          "name": "price",
+          "offset": 22,
+          "type": "u16",
+          "evidence": "item_base_price (0x801F477C); shop_build_buy_list"
+        },
+        {
+          "name": "attack",
+          "offset": 24,
+          "type": "s16",
+          "evidence": "inventory_item_value_by_kind (0x801EE344) adds it for stat.attack"
+        },
+        {
+          "name": "hit",
+          "offset": 26,
+          "type": "s16",
+          "doc": "hit percent",
+          "evidence": "inventory_item_value_by_kind adds it for stat.hit"
+        },
+        {
+          "name": "bonuses",
+          "offset": 28,
+          "type": "struct",
+          "struct": "bonus",
+          "count": 1,
+          "trim": true,
+          "doc": "one more bonus",
+          "evidence": "inventory_item_value_by_kind reads one entry for weapons"
+        }
+      ]
+    },
+    {
+      "name": "armor",
+      "title": "Armor",
+      "doc": "Every piece of armor: item ids 0x050 to 0x09F. Ids 0x08B to 0x09F are unused records.",
+      "source": "dol",
+      "address": "0x802C6190",
+      "symbol": "lbl_802C6190",
+      "record_size": 40,
+      "count": 80,
+      "key": "items",
+      "first_id": 80,
+      "names": {
+        "constants": "items",
+        "field": "name"
+      },
+      "fields": [
+        {
+          "name": "name",
+          "offset": 0,
+          "type": "text",
+          "size": 17,
+          "doc": "the name the menus show"
+        },
+        {
+          "name": "who",
+          "offset": 17,
+          "type": "u8",
+          "flags": "who",
+          "doc": "who may wear it",
+          "evidence": "equipment_check_usable (0x801F3FD0)"
+        },
+        {
+          "name": "sell_percent",
+          "offset": 18,
+          "type": "u8",
+          "evidence": "item_price_scale (0x801F464C)"
+        },
+        {
+          "name": "sort_by_kind",
+          "offset": 19,
+          "type": "u8",
+          "evidence": "inventory_compare_second_key (0x801F5100)"
+        },
+        {
+          "name": "sort_by_name",
+          "offset": 20,
+          "type": "u8",
+          "evidence": "inventory_compare_first_key (0x801F4F54)"
+        },
+        {
+          "name": "_pad_15",
+          "offset": 21,
+          "type": "u8",
+          "pad": true
+        },
+        {
+          "name": "price",
+          "offset": 22,
+          "type": "u16",
+          "evidence": "item_base_price (0x801F477C)"
+        },
+        {
+          "name": "bonuses",
+          "offset": 24,
+          "type": "struct",
+          "struct": "bonus",
+          "count": 4,
+          "trim": true,
+          "doc": "up to four bonuses (defense, magic defense, ...)",
+          "evidence": "inventory_item_value_by_kind (0x801EE344) sums all four"
+        }
+      ]
+    },
+    {
+      "name": "accessories",
+      "title": "Accessories",
+      "doc": "Every accessory: item ids 0x0A0 to 0x0EF. Ids 0x0DF to 0x0EF are unused records.",
+      "source": "dol",
+      "address": "0x802C6E10",
+      "symbol": "lbl_802C6E10",
+      "record_size": 40,
+      "count": 80,
+      "key": "items",
+      "first_id": 160,
+      "names": {
+        "constants": "items",
+        "field": "name"
+      },
+      "fields": [
+        {
+          "name": "name",
+          "offset": 0,
+          "type": "text",
+          "size": 17,
+          "doc": "the name the menus show"
+        },
+        {
+          "name": "who",
+          "offset": 17,
+          "type": "u8",
+          "flags": "who",
+          "doc": "who may wear it",
+          "evidence": "equipment_check_usable (0x801F3FD0)"
+        },
+        {
+          "name": "sell_percent",
+          "offset": 18,
+          "type": "u8",
+          "evidence": "item_price_scale (0x801F464C)"
+        },
+        {
+          "name": "sort_by_kind",
+          "offset": 19,
+          "type": "u8",
+          "evidence": "inventory_compare_second_key (0x801F5100)"
+        },
+        {
+          "name": "sort_by_name",
+          "offset": 20,
+          "type": "u8",
+          "evidence": "inventory_compare_first_key (0x801F4F54)"
+        },
+        {
+          "name": "_pad_15",
+          "offset": 21,
+          "type": "u8",
+          "pad": true
+        },
+        {
+          "name": "price",
+          "offset": 22,
+          "type": "u16",
+          "evidence": "item_base_price (0x801F477C)"
+        },
+        {
+          "name": "bonuses",
+          "offset": 24,
+          "type": "struct",
+          "struct": "bonus",
+          "count": 4,
+          "trim": true,
+          "doc": "up to four bonuses",
+          "evidence": "inventory_item_value_by_kind (0x801EE344); party_member_derive_numbers reads stat.party_50 to party_54 and flag_44 from accessories"
+        }
+      ]
+    },
+    {
+      "name": "items",
+      "title": "Items",
+      "doc": "Every usable item: item ids 0x0F0 to 0x13F (crystals, boxes, seeds, fish, treasures to sell). Ids 0x12E to 0x130 are unused records.",
+      "source": "dol",
+      "address": "0x802C7C34",
+      "symbol": "lbl_802C7C34",
+      "record_size": 36,
+      "count": 80,
+      "key": "items",
+      "first_id": 240,
+      "names": {
+        "constants": "items",
+        "field": "name"
+      },
+      "fields": [
+        {
+          "name": "name",
+          "offset": 0,
+          "type": "text",
+          "size": 17,
+          "doc": "the name the menus show"
+        },
+        {
+          "name": "usable",
+          "offset": 17,
+          "type": "u8",
+          "flags": "usable",
+          "doc": "where it can be used",
+          "evidence": "the battle item list (fn_80078EFC family, slot_state.c) and the field item screen read it; the values match the magic table's +0x14"
+        },
+        {
+          "name": "effect",
+          "offset": 18,
+          "type": "u8",
+          "doc": "what using it does: an effect code shared with the magic table's effect (Sacri Crystal and Sacri both 0x1F)",
+          "evidence": "party_use_from_menu (0x801F0284) and the item-use screen switch on it"
+        },
+        {
+          "name": "target",
+          "offset": 19,
+          "type": "u8",
+          "doc": "who it targets: a code shared with the magic table's target (one ally 1, all allies 2; the boxes copy their spell's)",
+          "evidence": "the disc's values; the battle item menu reads it (not traced)"
+        },
+        {
+          "name": "value_14",
+          "offset": 20,
+          "type": "u8",
+          "doc": "100 for most items, the box's own number for boxes; read as a chance by the enemy AI's item use (board_ai.c) and as a usable switch by the battle menu",
+          "evidence": "fn_80084A08 (board_ai.c), fn_80078EFC (slot_state.c); not worked out"
+        },
+        {
+          "name": "sell_percent",
+          "offset": 21,
+          "type": "u8",
+          "evidence": "item_price_scale (0x801F464C)"
+        },
+        {
+          "name": "sort_by_kind",
+          "offset": 22,
+          "type": "u8",
+          "evidence": "inventory_compare_second_key (0x801F5100)"
+        },
+        {
+          "name": "sort_by_name",
+          "offset": 23,
+          "type": "u8",
+          "evidence": "inventory_compare_first_key (0x801F4F54)"
+        },
+        {
+          "name": "price",
+          "offset": 24,
+          "type": "u16",
+          "evidence": "item_base_price (0x801F477C)"
+        },
+        {
+          "name": "value_1a",
+          "offset": 26,
+          "type": "s16",
+          "doc": "0 on every item (not worked out)"
+        },
+        {
+          "name": "power",
+          "offset": 28,
+          "type": "s16",
+          "doc": "how much it heals or hurts",
+          "evidence": "the battle's item actions read it as the amount (command_actions.c, power_1C)"
+        },
+        {
+          "name": "value_1e",
+          "offset": 30,
+          "type": "s8",
+          "doc": "read as an element or category by the battle's damage code (command_actions.c); 0, 5 or -1 on the disc",
+          "evidence": "fn_8006AFD0 (element_1E); not worked out"
+        },
+        {
+          "name": "value_1f",
+          "offset": 31,
+          "type": "s8",
+          "doc": "read as a physical or magical switch by the damage code; 0, 1 or -1 on the disc",
+          "evidence": "fn_8006AFD0 (physical_1F); not worked out"
+        },
+        {
+          "name": "status",
+          "offset": 32,
+          "type": "s16",
+          "enum": "status",
+          "doc": "the status it inflicts or cures",
+          "evidence": "fn_800696A8 (command_actions.c); the boxes carry their spell's status (Sylenis Box 5)"
+        },
+        {
+          "name": "status_chance",
+          "offset": 34,
+          "type": "s16",
+          "doc": "the percent chance of the status",
+          "evidence": "fn_800696A8 (threshold_22)"
+        }
+      ]
+    },
+    {
+      "name": "key_items",
+      "title": "Key items",
+      "doc": "Every key item: item ids 0x140 to 0x18F (Moon Crystals, Moon Stones, maps, keys, the Black Spots). Ids 0x16D to 0x18F are unused records.",
+      "source": "dol",
+      "address": "0x802C8774",
+      "symbol": "lbl_802C8774",
+      "record_size": 22,
+      "count": 80,
+      "key": "items",
+      "first_id": 320,
+      "names": {
+        "constants": "items",
+        "field": "name"
+      },
+      "fields": [
+        {
+          "name": "name",
+          "offset": 0,
+          "type": "text",
+          "size": 17,
+          "doc": "the name the menus show"
+        },
+        {
+          "name": "sell_percent",
+          "offset": 17,
+          "type": "u8",
+          "evidence": "item_price_scale (0x801F464C)"
+        },
+        {
+          "name": "sort_by_kind",
+          "offset": 18,
+          "type": "u8",
+          "evidence": "inventory_compare_second_key (0x801F5100)"
+        },
+        {
+          "name": "sort_by_name",
+          "offset": 19,
+          "type": "u8",
+          "evidence": "inventory_compare_first_key (0x801F4F54)"
+        },
+        {
+          "name": "price",
+          "offset": 20,
+          "type": "u16",
+          "evidence": "item_base_price (0x801F477C)"
+        }
+      ]
+    },
+    {
+      "name": "ship_cannons",
+      "title": "Ship cannons",
+      "doc": "Every ship weapon: item ids 0x190 to 0x1B7.",
+      "source": "dol",
+      "address": "0x802D7E4C",
+      "symbol": "lbl_802D7E4C",
+      "record_size": 36,
+      "count": 40,
+      "key": "items",
+      "first_id": 400,
+      "names": {
+        "constants": "items",
+        "field": "name"
+      },
+      "fields": [
+        {
+          "name": "name",
+          "offset": 0,
+          "type": "text",
+          "size": 17
+        },
+        {
+          "name": "ships",
+          "offset": 17,
+          "type": "u8",
+          "flags": "ship",
+          "doc": "which ships may fit it",
+          "evidence": "equipment_check_usable (0x801F3FD0)"
+        },
+        {
+          "name": "slot",
+          "offset": 18,
+          "type": "u8",
+          "enum": "ship_slot",
+          "doc": "which slot it fits",
+          "evidence": "equipment_check_usable; shop_cannon_slot_kind (0x801C16D0)"
+        },
+        {
+          "name": "element",
+          "offset": 19,
+          "type": "s8",
+          "enum": "element",
+          "doc": "its element (Pyril Cannon red, Wevl Cannon blue; none for most)",
+          "evidence": "the disc's values; ship_turns.c reads it (rank_13 there; not traced)"
+        },
+        {
+          "name": "attack",
+          "offset": 20,
+          "type": "s16",
+          "evidence": "inventory_item_value_by_kind (0x801EE344) adds it for stat.attack"
+        },
+        {
+          "name": "hit",
+          "offset": 22,
+          "type": "s16",
+          "evidence": "inventory_item_value_by_kind adds it for stat.hit"
+        },
+        {
+          "name": "range",
+          "offset": 24,
+          "type": "s8",
+          "doc": "0 to 3: torpedoes 2 and 3, cannons mostly 0 (the rounds before it lands; not traced)",
+          "evidence": "fn_80134D1C (ship_turns.c, range_18)"
+        },
+        {
+          "name": "sp",
+          "offset": 25,
+          "type": "s8",
+          "doc": "the Spirit it costs to fire",
+          "evidence": "fn_80134D1C (cost_19); the values rise with the cannon"
+        },
+        {
+          "name": "bonuses",
+          "offset": 26,
+          "type": "struct",
+          "struct": "ship_bonus",
+          "count": 1,
+          "trim": true,
+          "evidence": "inventory_item_value_by_kind reads one entry for cannons"
+        },
+        {
+          "name": "price",
+          "offset": 30,
+          "type": "u16",
+          "evidence": "item_base_price (0x801F477C)"
+        },
+        {
+          "name": "sell_percent",
+          "offset": 32,
+          "type": "u8",
+          "evidence": "item_price_scale (0x801F464C)"
+        },
+        {
+          "name": "sort_by_kind",
+          "offset": 33,
+          "type": "u8",
+          "evidence": "inventory_compare_second_key (0x801F5100)"
+        },
+        {
+          "name": "sort_by_name",
+          "offset": 34,
+          "type": "u8",
+          "evidence": "inventory_compare_first_key (0x801F4F54)"
+        },
+        {
+          "name": "_pad_23",
+          "offset": 35,
+          "type": "u8",
+          "pad": true
+        }
+      ]
+    },
+    {
+      "name": "ship_accessories",
+      "title": "Ship accessories",
+      "doc": "Every ship accessory (figureheads, engines, decks, rooms): item ids 0x1B8 to 0x1DF.",
+      "source": "dol",
+      "address": "0x802D83EC",
+      "symbol": "lbl_802D83EC",
+      "record_size": 40,
+      "count": 40,
+      "key": "items",
+      "first_id": 440,
+      "names": {
+        "constants": "items",
+        "field": "name"
+      },
+      "fields": [
+        {
+          "name": "name",
+          "offset": 0,
+          "type": "text",
+          "size": 17
+        },
+        {
+          "name": "ships",
+          "offset": 17,
+          "type": "u8",
+          "flags": "ship",
+          "evidence": "equipment_check_usable (0x801F3FD0)"
+        },
+        {
+          "name": "bonuses",
+          "offset": 18,
+          "type": "struct",
+          "struct": "ship_bonus",
+          "count": 4,
+          "trim": true,
+          "evidence": "inventory_item_value_by_kind (0x801EE344) sums all four; ship_stats.c"
+        },
+        {
+          "name": "price",
+          "offset": 34,
+          "type": "u16",
+          "evidence": "item_base_price (0x801F477C)"
+        },
+        {
+          "name": "sell_percent",
+          "offset": 36,
+          "type": "u8",
+          "evidence": "item_price_scale (0x801F464C)"
+        },
+        {
+          "name": "sort_by_kind",
+          "offset": 37,
+          "type": "u8",
+          "evidence": "inventory_compare_second_key (0x801F5100)"
+        },
+        {
+          "name": "sort_by_name",
+          "offset": 38,
+          "type": "u8",
+          "evidence": "inventory_compare_first_key (0x801F4F54)"
+        },
+        {
+          "name": "_pad_27",
+          "offset": 39,
+          "type": "u8",
+          "pad": true
+        }
+      ]
+    },
+    {
+      "name": "ship_items",
+      "title": "Ship items",
+      "doc": "Every ship battle item (bombs, repair kits, waxes) and the three treasures sold from the ship's hold: item ids 0x1E0 to 0x1FD.",
+      "source": "dol",
+      "address": "0x802D8A2C",
+      "symbol": "lbl_802D8A2C",
+      "record_size": 36,
+      "count": 30,
+      "key": "items",
+      "first_id": 480,
+      "names": {
+        "constants": "items",
+        "field": "name"
+      },
+      "fields": [
+        {
+          "name": "name",
+          "offset": 0,
+          "type": "text",
+          "size": 17
+        },
+        {
+          "name": "usable",
+          "offset": 17,
+          "type": "u8",
+          "doc": "1 for battle items, 5 for the repair kits, 4 for the Captain's Stripe, 0 for the treasures (not worked out)",
+          "evidence": "the ship battle's descriptor reads it (ship_turns.c, flags)"
+        },
+        {
+          "name": "effect",
+          "offset": 18,
+          "type": "u8",
+          "doc": "the ship battle effect code (0x6B is damage)",
+          "evidence": "fn_80143928, fn_80144400 (ship_turns.c, kind_12)"
+        },
+        {
+          "name": "value_13",
+          "offset": 19,
+          "type": "s8",
+          "doc": "not worked out (the waxes' rounds?)",
+          "evidence": "fn_80147054 (ship_turns.c, level_13)"
+        },
+        {
+          "name": "chance",
+          "offset": 20,
+          "type": "u8",
+          "evidence": "fn_80143928 (ship_turns.c, chance_14)"
+        },
+        {
+          "name": "value_15",
+          "offset": 21,
+          "type": "u8",
+          "doc": "0 on every item"
+        },
+        {
+          "name": "price",
+          "offset": 22,
+          "type": "u16",
+          "evidence": "item_base_price (0x801F477C)"
+        },
+        {
+          "name": "sell_percent",
+          "offset": 24,
+          "type": "u8",
+          "evidence": "item_price_scale (0x801F464C)"
+        },
+        {
+          "name": "sort_by_kind",
+          "offset": 25,
+          "type": "u8",
+          "evidence": "inventory_compare_second_key (0x801F5100)"
+        },
+        {
+          "name": "sort_by_name",
+          "offset": 26,
+          "type": "u8",
+          "evidence": "inventory_compare_first_key (0x801F4F54)"
+        },
+        {
+          "name": "_pad_1b",
+          "offset": 27,
+          "type": "u8",
+          "pad": true
+        },
+        {
+          "name": "power",
+          "offset": 28,
+          "type": "s16",
+          "doc": "the damage or repair",
+          "evidence": "fn_80146828 (ship_turns.c, power_1C)"
+        },
+        {
+          "name": "element",
+          "offset": 30,
+          "type": "s8",
+          "enum": "element",
+          "doc": "Pyro Bomb red, Frost Bomb purple, Thunder Bomb yellow, Wave Bomb blue, the rest none",
+          "evidence": "fn_80146828 (category_1E); the disc's values"
+        },
+        {
+          "name": "magic",
+          "offset": 31,
+          "type": "s8",
+          "doc": "1 for the elemental bombs",
+          "evidence": "fn_80146828 (magic_1F)"
+        },
+        {
+          "name": "status",
+          "offset": 32,
+          "type": "s16",
+          "doc": "a status code (not worked out)"
+        },
+        {
+          "name": "status_chance",
+          "offset": 34,
+          "type": "s16"
+        }
+      ]
+    },
+    {
+      "name": "weapon_effects",
+      "title": "Weapon effects",
+      "doc": "What a weapon's effect does: a status the hit may inflict and how hard it is to resist. The labels are the developers' Japanese notes in Shift-JIS (shown escaped).",
+      "source": "dol",
+      "address": "0x802C7A90",
+      "symbol": "lbl_802C7A90",
+      "record_size": 20,
+      "count": 21,
+      "first_id": 0,
+      "fields": [
+        {
+          "name": "label",
+          "offset": 0,
+          "type": "text",
+          "size": 17,
+          "doc": "a developer's label, never shown"
+        },
+        {
+          "name": "result",
+          "offset": 17,
+          "type": "s8",
+          "doc": "the status the hit leaves",
+          "evidence": "battle_roll_cross_side_status (0x80010584)"
+        },
+        {
+          "name": "resistance",
+          "offset": 18,
+          "type": "s8",
+          "doc": "which of the target's status ratings (its +0x40 array) the roll uses",
+          "evidence": "battle_roll_cross_side_status"
+        },
+        {
+          "name": "threshold",
+          "offset": 19,
+          "type": "s8",
+          "doc": "the score the roll must reach",
+          "evidence": "battle_roll_cross_side_status"
+        }
+      ]
+    },
+    {
+      "name": "spells",
+      "title": "Spells",
+      "doc": "Every spell, as the menus, learning and ship battles see it (the magic table's records 0 to 35). In battle a spell does what spell_actions says.",
+      "source": "dol",
+      "address": "0x802C4BF0",
+      "symbol": "lbl_802C4BF0",
+      "record_size": 48,
+      "count": 36,
+      "key": "spells",
+      "first_id": 0,
+      "layout": "magic"
+    },
+    {
+      "name": "super_moves",
+      "title": "S-moves",
+      "doc": "Every S-move (the magic table's records 36 to 61).",
+      "source": "dol",
+      "address": "0x802C52B0",
+      "symbol": "lbl_802C4BF0+0x6C0",
+      "record_size": 48,
+      "count": 26,
+      "key": "super_moves",
+      "first_id": 0,
+      "names": {
+        "constants": "super_moves",
+        "field": "name"
+      },
+      "layout": "magic"
+    },
+    {
+      "name": "spell_actions",
+      "title": "Spells in battle",
+      "doc": "What each spell does in battle (the action table's records 0 to 35; the names are spells.x, as in the enemy scripts).",
+      "source": "dol",
+      "address": "0x802AD440",
+      "symbol": "lbl_802AD440",
+      "record_size": 36,
+      "count": 36,
+      "key": "spells",
+      "first_id": 0,
+      "names": {
+        "constants": "spells",
+        "field": "name"
+      },
+      "layout": "actions"
+    },
+    {
+      "name": "moves",
+      "title": "Enemy moves",
+      "doc": "What each enemy special does (the action table's records 36 to 344; the names are moves.x, the numbers enemy programs use). The four bytes after the last record are not part of the table.",
+      "source": "dol",
+      "address": "0x802AD950",
+      "symbol": "lbl_802AD440+0x510",
+      "record_size": 36,
+      "count": 309,
+      "key": "moves",
+      "first_id": 0,
+      "names": {
+        "constants": "moves",
+        "field": "name"
+      },
+      "layout": "actions"
+    },
+    {
+      "name": "characters",
+      "title": "Characters",
+      "doc": "Each party member's starting record: name, equipment, HP, stats and ratings. A new game copies it into the party record.",
+      "source": "dol",
+      "address": "0x802C4860",
+      "symbol": "lbl_802C4860",
+      "record_size": 152,
+      "count": 6,
+      "key": "member",
+      "first_id": 0,
+      "fields": [
+        {
+          "name": "name",
+          "offset": 0,
+          "type": "text",
+          "size": 11,
+          "evidence": "party_member_reset_from_growth (0x801EF9A8) copies it"
+        },
+        {
+          "name": "value_0b",
+          "offset": 11,
+          "type": "u8"
+        },
+        {
+          "name": "value_0c",
+          "offset": 12,
+          "type": "u8"
+        },
+        {
+          "name": "value_0d",
+          "offset": 13,
+          "type": "u8"
+        },
+        {
+          "name": "value_0e",
+          "offset": 14,
+          "type": "u8"
+        },
+        {
+          "name": "weapon_element",
+          "offset": 15,
+          "type": "s8",
+          "enum": "element",
+          "doc": "copied to the member's +0x0D, +0x0E and (as a float) +0x28; none for Fina, whose Cupil takes no Moon Stone, so read as the weapon's starting colour (not traced)",
+          "evidence": "party_member_reset_from_growth"
+        },
+        {
+          "name": "value_10",
+          "offset": 16,
+          "type": "u8",
+          "doc": "copied to the member's +0x0F; a different number 0 to 5 for each member",
+          "evidence": "party_member_reset_from_growth"
+        },
+        {
+          "name": "value_11",
+          "offset": 17,
+          "type": "u8"
+        },
+        {
+          "name": "weapon",
+          "offset": 18,
+          "type": "s16",
+          "ref": "items",
+          "doc": "starting weapon (the disc's values: Cutlass, Boomerang, Cupil, ...; not traced)"
+        },
+        {
+          "name": "armor",
+          "offset": 20,
+          "type": "s16",
+          "ref": "items",
+          "doc": "starting armor"
+        },
+        {
+          "name": "accessory",
+          "offset": 22,
+          "type": "s16",
+          "ref": "items",
+          "doc": "starting accessory"
+        },
+        {
+          "name": "value_18",
+          "offset": 24,
+          "type": "s16",
+          "doc": "not worked out"
+        },
+        {
+          "name": "hp",
+          "offset": 26,
+          "type": "s16",
+          "doc": "starting HP (to the member's +0x18)",
+          "evidence": "party_member_reset_from_growth"
+        },
+        {
+          "name": "max_hp",
+          "offset": 28,
+          "type": "s16",
+          "doc": "starting maximum HP (to +0x1A)",
+          "evidence": "party_member_reset_from_growth"
+        },
+        {
+          "name": "value_1e",
+          "offset": 30,
+          "type": "s16"
+        },
+        {
+          "name": "value_20",
+          "offset": 32,
+          "type": "s16"
+        },
+        {
+          "name": "value_22",
+          "offset": 34,
+          "type": "s16"
+        },
+        {
+          "name": "counter",
+          "offset": 36,
+          "type": "s16",
+          "doc": "the base the counterattack bonus (stat.counter) adds to",
+          "evidence": "party_member_derive_numbers (0x801EE5A4)"
+        },
+        {
+          "name": "value_26",
+          "offset": 38,
+          "type": "s16"
+        },
+        {
+          "name": "experience",
+          "offset": 40,
+          "type": "s32",
+          "doc": "starting experience",
+          "evidence": "party_member_reset_from_growth"
+        },
+        {
+          "name": "value_2c",
+          "offset": 44,
+          "type": "f32"
+        },
+        {
+          "name": "value_30",
+          "offset": 48,
+          "type": "f32"
+        },
+        {
+          "name": "elements",
+          "offset": 52,
+          "type": "s16",
+          "count": 6,
+          "doc": "the six element ratings (10 normal), green first",
+          "evidence": "party_member_derive_numbers adds stat.green..silver to them"
+        },
+        {
+          "name": "statuses",
+          "offset": 64,
+          "type": "s16",
+          "count": 16,
+          "doc": "the sixteen status ratings, by status number",
+          "evidence": "party_member_derive_numbers adds stat.poison.. to them"
+        },
+        {
+          "name": "stats",
+          "offset": 96,
+          "type": "s16",
+          "count": 5,
+          "doc": "power, will, vigor, agile, quick",
+          "evidence": "party_member_reset_from_growth copies them to the member's stats"
+        },
+        {
+          "name": "value_6a",
+          "offset": 106,
+          "type": "s16"
+        },
+        {
+          "name": "rates",
+          "offset": 108,
+          "type": "f32",
+          "count": 5,
+          "doc": "five floats beside the stats, one 0 (growth per level?; not traced)"
+        },
+        {
+          "name": "magic_experience",
+          "offset": 128,
+          "type": "s32",
+          "count": 6,
+          "doc": "starting magic experience per element",
+          "evidence": "party_member_reset_from_growth"
+        }
+      ]
+    },
+    {
+      "name": "titles",
+      "title": "Vyse's titles",
+      "doc": "The titles the Swashbuckler rating gives Vyse.",
+      "source": "dol",
+      "address": "0x802C8E54",
+      "symbol": "lbl_802C8E54",
+      "record_size": 34,
+      "count": 24,
+      "first_id": 0,
+      "fields": [
+        {
+          "name": "name",
+          "offset": 0,
+          "type": "text",
+          "size": 25
+        },
+        {
+          "name": "threshold",
+          "offset": 25,
+          "type": "u8",
+          "doc": "the rating this title needs",
+          "evidence": "party_work_out_vyse_title (0x801EF300)"
+        },
+        {
+          "name": "value_1a",
+          "offset": 26,
+          "type": "s16",
+          "evidence": "fn_80010A40 (status_rolls.c, bonus_1A)"
+        },
+        {
+          "name": "value_1c",
+          "offset": 28,
+          "type": "s16"
+        },
+        {
+          "name": "value_1e",
+          "offset": 30,
+          "type": "s16"
+        },
+        {
+          "name": "value_20",
+          "offset": 32,
+          "type": "s16"
+        }
+      ]
+    },
+    {
+      "name": "levels",
+      "title": "Per-level pairs",
+      "doc": "Two bytes per member and level (99 levels). A new game copies level 1's pair to the member's +0x1C and +0x1E; +0x1E is the maximum MP that party_member_derive_numbers reads.",
+      "source": "dol",
+      "address": "0x802C9184",
+      "symbol": "lbl_802C9184",
+      "record_size": 198,
+      "count": 6,
+      "key": "member",
+      "first_id": 0,
+      "fields": [
+        {
+          "name": "levels",
+          "offset": 0,
+          "type": "struct",
+          "struct": "pair",
+          "count": 99,
+          "doc": "levels 1 to 99: { first, second }",
+          "evidence": "party_member_reset_from_growth (0x801EF9A8)"
+        }
+      ]
+    },
+    {
+      "name": "crew",
+      "title": "Crew",
+      "doc": "The crew Vyse recruits, with what each adds to the ship and their ship battle special.",
+      "source": "dol",
+      "address": "0x802D8E64",
+      "symbol": "lbl_802D8E64",
+      "record_size": 36,
+      "count": 22,
+      "key": "crew",
+      "first_id": 0,
+      "names": {
+        "constants": "crew",
+        "field": "name"
+      },
+      "fields": [
+        {
+          "name": "name",
+          "offset": 0,
+          "type": "text",
+          "size": 17
+        },
+        {
+          "name": "value_11",
+          "offset": 17,
+          "type": "u8",
+          "doc": "0 to 10, two crew each (not worked out)",
+          "evidence": "field_menu.c (field_11)"
+        },
+        {
+          "name": "bonuses",
+          "offset": 18,
+          "type": "struct",
+          "struct": "ship_bonus",
+          "count": 1,
+          "trim": true,
+          "doc": "what they add to the ship",
+          "evidence": "fn_8021A11C (ship_stats.c)"
+        },
+        {
+          "name": "ship_effect",
+          "offset": 22,
+          "type": "u8",
+          "doc": "their ship battle special's effect code, or 0xFF",
+          "evidence": "fn_80144400 (ship_turns.c)"
+        },
+        {
+          "name": "ship_sp",
+          "offset": 23,
+          "type": "s8",
+          "doc": "its Spirit cost",
+          "evidence": "fn_80143928, fn_801377C0 (cost_17)"
+        },
+        {
+          "name": "value_18",
+          "offset": 24,
+          "type": "s8"
+        },
+        {
+          "name": "_pad_19",
+          "offset": 25,
+          "type": "u8",
+          "count": 3,
+          "pad": true
+        },
+        {
+          "name": "power",
+          "offset": 28,
+          "type": "s16",
+          "evidence": "fn_80146828 (power_1C)"
+        },
+        {
+          "name": "value_1e",
+          "offset": 30,
+          "type": "s8",
+          "evidence": "fn_80144400 (kind_1E)"
+        },
+        {
+          "name": "value_1f",
+          "offset": 31,
+          "type": "s8"
+        },
+        {
+          "name": "value_20",
+          "offset": 32,
+          "type": "s16"
+        },
+        {
+          "name": "value_22",
+          "offset": 34,
+          "type": "s16"
+        }
+      ]
+    },
+    {
+      "name": "shops",
+      "title": "Shops",
+      "doc": "What each shop sells. The field script that opens a shop names its record; a shop that grows over the story has a record per stage (Roscoe's Weapons has four).",
+      "source": "dol",
+      "address": "0x802EC0A0",
+      "symbol": "lbl_802EC0A0",
+      "record_size": 104,
+      "count": 43,
+      "key": "shops",
+      "first_id": 0,
+      "names": {
+        "constants": "shops",
+        "field": "title"
+      },
+      "fields": [
+        {
+          "name": "number",
+          "offset": 0,
+          "type": "s16",
+          "doc": "the record's own number"
+        },
+        {
+          "name": "value_02",
+          "offset": 2,
+          "type": "s16"
+        },
+        {
+          "name": "title",
+          "offset": 4,
+          "type": "ptr",
+          "doc": "the shop's name (a pointer into the executable's text; kept as on the disc)",
+          "evidence": "shop_panels.c (field_04)"
+        },
+        {
+          "name": "stock",
+          "offset": 8,
+          "type": "s16",
+          "count": 48,
+          "ref": "items",
+          "trim": -1,
+          "doc": "up to 48 items, in the order the Buy list shows them",
+          "evidence": "shop_build_buy_list (0x801AB580)"
+        }
+      ]
+    },
+    {
+      "name": "discoveries",
+      "title": "Discoveries",
+      "doc": "The 89 discoveries the Sailors' Guild buys.",
+      "source": "dol",
+      "address": "0x802ED258",
+      "symbol": "lbl_802ED258",
+      "record_size": 40,
+      "count": 89,
+      "key": "discoveries",
+      "first_id": 0,
+      "names": {
+        "constants": "discoveries",
+        "field": "name"
+      },
+      "fields": [
+        {
+          "name": "banner",
+          "offset": 0,
+          "type": "ptr",
+          "doc": "the name centred for the discovery banner (kept as on the disc)"
+        },
+        {
+          "name": "name",
+          "offset": 4,
+          "type": "ptr",
+          "doc": "the name (kept as on the disc)"
+        },
+        {
+          "name": "title",
+          "offset": 8,
+          "type": "ptr",
+          "doc": "the Guild's title for it (kept as on the disc)"
+        },
+        {
+          "name": "value_0c",
+          "offset": 12,
+          "type": "u16",
+          "evidence": "fn_801BE468 (shop_screen.c, required_0C)"
+        },
+        {
+          "name": "rank_high",
+          "offset": 14,
+          "type": "u8",
+          "doc": "the level from which the Guild ranks it 2",
+          "evidence": "shop_screen.c fn_801BE608"
+        },
+        {
+          "name": "rank_low",
+          "offset": 15,
+          "type": "u8",
+          "doc": "the level from which the Guild ranks it 1",
+          "evidence": "shop_screen.c fn_801BE608"
+        },
+        {
+          "name": "value_10",
+          "offset": 16,
+          "type": "s32",
+          "evidence": "fn_801BE2F0 (cost_10)"
+        },
+        {
+          "name": "value_14",
+          "offset": 20,
+          "type": "s32",
+          "evidence": "fn_801BE2F0 (cost_14)"
+        },
+        {
+          "name": "value_18",
+          "offset": 24,
+          "type": "s32"
+        },
+        {
+          "name": "value_1c",
+          "offset": 28,
+          "type": "s32"
+        },
+        {
+          "name": "value_20",
+          "offset": 32,
+          "type": "s32"
+        },
+        {
+          "name": "order",
+          "offset": 36,
+          "type": "s32",
+          "evidence": "fn_801BD748 (order_24)"
+        }
+      ]
+    },
+    {
+      "name": "ships",
+      "title": "The party's ships",
+      "doc": "The Little Jack (twice) and the Delphinus (three times): the ship the party sails at each stage.",
+      "source": "dol",
+      "address": "0x802D6740",
+      "symbol": "lbl_802D6740",
+      "record_size": 100,
+      "count": 5,
+      "first_id": 0,
+      "fields": [
+        {
+          "name": "name",
+          "offset": 0,
+          "type": "text",
+          "size": 20
+        },
+        {
+          "name": "hp",
+          "offset": 20,
+          "type": "s32",
+          "evidence": "fn_8021ADA0 (ship_stats.c, base_14)"
+        },
+        {
+          "name": "stats",
+          "offset": 24,
+          "type": "s16",
+          "count": 6,
+          "doc": "six stats (not named yet)"
+        },
+        {
+          "name": "elements",
+          "offset": 36,
+          "type": "s16",
+          "count": 6,
+          "doc": "the six element ratings (10 normal)"
+        },
+        {
+          "name": "parts",
+          "offset": 48,
+          "type": "s16",
+          "count": 5,
+          "ref": "items",
+          "doc": "the cannons fitted, the fifth the special slot"
+        },
+        {
+          "name": "accessories",
+          "offset": 58,
+          "type": "s16",
+          "count": 3,
+          "ref": "items"
+        },
+        {
+          "name": "value_40",
+          "offset": 64,
+          "type": "s32"
+        },
+        {
+          "name": "value_44",
+          "offset": 68,
+          "type": "s32"
+        },
+        {
+          "name": "value_48",
+          "offset": 72,
+          "type": "s32",
+          "evidence": "fn_8021ADA0 (rate_48)"
+        },
+        {
+          "name": "value_4c",
+          "offset": 76,
+          "type": "s32"
+        },
+        {
+          "name": "values_50",
+          "offset": 80,
+          "type": "s16",
+          "count": 10
+        }
+      ]
+    },
+    {
+      "name": "enemy_ships",
+      "title": "Enemy ships",
+      "doc": "Every ship the party fights, from Valuan warships to the Gigas.",
+      "source": "dol",
+      "address": "0x802D6934",
+      "symbol": "lbl_802D6934",
+      "record_size": 120,
+      "count": 45,
+      "key": "enemy_ships",
+      "first_id": 0,
+      "names": {
+        "constants": "enemy_ships",
+        "field": "name"
+      },
+      "fields": [
+        {
+          "name": "name",
+          "offset": 0,
+          "type": "text",
+          "size": 20
+        },
+        {
+          "name": "hp",
+          "offset": 20,
+          "type": "s32",
+          "evidence": "fn_80134A3C (ship_turns.c, hp_14)"
+        },
+        {
+          "name": "stats",
+          "offset": 24,
+          "type": "s16",
+          "count": 6,
+          "doc": "six stats (the port's reader calls them luck, mp, attack, defense, will, speed; not confirmed)",
+          "evidence": "fn_80134A3C"
+        },
+        {
+          "name": "elements",
+          "offset": 36,
+          "type": "s16",
+          "count": 6,
+          "doc": "the six element ratings (10 normal)",
+          "evidence": "fn_80134A3C"
+        },
+        {
+          "name": "weapons",
+          "offset": 48,
+          "type": "struct",
+          "struct": "ship_weapon",
+          "count": 4,
+          "trim": true,
+          "evidence": "fn_80134A3C (parts_30)"
+        },
+        {
+          "name": "values_58",
+          "offset": 88,
+          "type": "s16",
+          "count": 6
+        },
+        {
+          "name": "experience",
+          "offset": 100,
+          "type": "s32",
+          "doc": "read as experience by the battle results (not traced)",
+          "evidence": "fn_8014419C (value_64)"
+        },
+        {
+          "name": "gold",
+          "offset": 104,
+          "type": "s32",
+          "doc": "read as gold by the battle results (not traced)",
+          "evidence": "fn_8014419C (value_68)"
+        },
+        {
+          "name": "drops",
+          "offset": 108,
+          "type": "struct",
+          "struct": "drop",
+          "count": 3,
+          "trim": true,
+          "evidence": "fn_8014419C (bonuses_6C)"
+        }
+      ]
+    },
+    {
+      "name": "experience",
+      "title": "Experience curve",
+      "doc": "The experience each member needs for each level.",
+      "source": "file",
+      "file": "battle/first.lmt",
+      "address": "0x0",
+      "file_size": 2932,
+      "record_size": 396,
+      "count": 6,
+      "key": "member",
+      "first_id": 0,
+      "fields": [
+        {
+          "name": "levels",
+          "offset": 0,
+          "type": "s32",
+          "count": 99,
+          "doc": "the experience to reach each level, from level 1",
+          "evidence": "party_member_derive_numbers (0x801EE5A4); growth_tables_load (0x801F01E4)"
+        }
+      ]
+    },
+    {
+      "name": "magic_grades",
+      "title": "Magic experience grades",
+      "doc": "The magic experience each member needs for each grade of each colour. Reaching a grade teaches the spell magic_learning names.",
+      "source": "file",
+      "file": "battle/first.lmt",
+      "address": "0x948",
+      "file_size": 2932,
+      "record_size": 72,
+      "count": 6,
+      "key": "member",
+      "first_id": 0,
+      "fields": [
+        {
+          "name": "green",
+          "offset": 0,
+          "type": "s16",
+          "count": 6
+        },
+        {
+          "name": "red",
+          "offset": 12,
+          "type": "s16",
+          "count": 6
+        },
+        {
+          "name": "purple",
+          "offset": 24,
+          "type": "s16",
+          "count": 6
+        },
+        {
+          "name": "blue",
+          "offset": 36,
+          "type": "s16",
+          "count": 6
+        },
+        {
+          "name": "yellow",
+          "offset": 48,
+          "type": "s16",
+          "count": 6
+        },
+        {
+          "name": "silver",
+          "offset": 60,
+          "type": "s16",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "name": "magic_learning",
+      "title": "When magic is learned",
+      "doc": "For each spell, the colour and grade of magic experience that teach it.",
+      "source": "file",
+      "file": "battle/first.lmt",
+      "address": "0xAF8",
+      "file_size": 2932,
+      "record_size": 2,
+      "count": 36,
+      "key": "spells",
+      "first_id": 0,
+      "fields": [
+        {
+          "name": "element",
+          "offset": 0,
+          "type": "s8",
+          "enum": "element",
+          "evidence": "party_member_set_magic_experience (0x801F2ED4)"
+        },
+        {
+          "name": "grade",
+          "offset": 1,
+          "type": "s8",
+          "evidence": "party_member_set_magic_experience"
+        }
+      ]
+    },
+    {
+      "name": "super_move_learning",
+      "title": "S-moves bought with Moonberries",
+      "doc": "Who learns each S-move and the Moonberry total that teaches it: a member knows every S-move whose total they have fed. party_member_learn_super_moves (0x801F2E44) reads the first 24 records; the last two are not read there.",
+      "source": "file",
+      "file": "battle/first.lmt",
+      "address": "0xB40",
+      "file_size": 2932,
+      "record_size": 2,
+      "count": 26,
+      "key": "super_moves",
+      "first_id": 0,
+      "fields": [
+        {
+          "name": "member",
+          "offset": 0,
+          "type": "s8",
+          "enum": "member",
+          "evidence": "party_member_learn_super_moves compares it with the member"
+        },
+        {
+          "name": "moonberries",
+          "offset": 1,
+          "type": "s8",
+          "doc": "the Moonberry total (the member's +0x16) that teaches it",
+          "evidence": "party_member_learn_super_moves"
+        }
+      ]
+    },
+    {
+      "name": "enemy",
+      "title": "Enemy stats",
+      "doc": "The first 0x8A bytes of an enemy's 0x20C-byte record (battle/ecinit*.dat, ebinit*.dat, epevent.evp and the maps' .enp files): what an enemy is, before its AI program at +0x8A. The enemy scripts write it as the stats = { ... } of each enemy (docs/enemy-scripts.md).",
+      "source": "records",
+      "found": "the enemy scripts find them (src/features/scripting/extract_scripts.c)",
+      "record_size": 138,
+      "fields": [
+        {
+          "name": "name",
+          "offset": 0,
+          "type": "text",
+          "size": 21,
+          "fill": 255,
+          "doc": "the developers' Japanese label (Shift-JIS); the US game shows its enemy names from elsewhere (not plain text on the disc), so changing this shows nothing in battle",
+          "evidence": "src/formats/battle_data.c (no reader in the battle)"
+        },
+        {
+          "name": "width",
+          "offset": 21,
+          "type": "u8",
+          "doc": "grid cells across",
+          "evidence": "battle_member_init_enemy (0x800770B8, member +0xAC); battle_board_place_all_pieces"
+        },
+        {
+          "name": "height",
+          "offset": 22,
+          "type": "u8",
+          "doc": "grid cells deep",
+          "evidence": "battle_member_init_enemy (member +0xAD); battle_board_place_all_pieces"
+        },
+        {
+          "name": "element",
+          "offset": 23,
+          "type": "s8",
+          "enum": "element",
+          "doc": "the element its attacks fall back to, and the colour of its panel",
+          "evidence": "battle_action_damage, battle_attack_power_and_hit, battle_draw_slot_panels"
+        },
+        {
+          "name": "_pad_18",
+          "offset": 24,
+          "type": "u16",
+          "pad": true,
+          "fill": 255
+        },
+        {
+          "name": "flags",
+          "offset": 26,
+          "type": "s16",
+          "doc": "copied to the member's +0xAE, which the enemy AI and the board test as flags (not worked out)",
+          "evidence": "battle_member_init_enemy; battle_ai_assign_enemy_command, battle_board_place_all_pieces"
+        },
+        {
+          "name": "rank",
+          "offset": 28,
+          "type": "s16",
+          "doc": "copied to the member's rank (+0x08 and +0xBA)",
+          "evidence": "battle_member_init_enemy"
+        },
+        {
+          "name": "exp",
+          "offset": 30,
+          "type": "u16",
+          "doc": "the experience it gives when it falls",
+          "evidence": "battle_member_retire_defeated (added to the battle results' +0x30)"
+        },
+        {
+          "name": "gold",
+          "offset": 32,
+          "type": "u16",
+          "doc": "the gold it gives when it falls",
+          "evidence": "battle_member_retire_defeated (added to the battle results' +0x34)"
+        },
+        {
+          "name": "_pad_22",
+          "offset": 34,
+          "type": "u16",
+          "pad": true,
+          "fill": 255
+        },
+        {
+          "name": "hp",
+          "offset": 36,
+          "type": "s32",
+          "doc": "its HP and maximum HP",
+          "evidence": "battle_member_init_enemy (member +0x14, +0x18); battle_music_mood_task"
+        },
+        {
+          "name": "scale",
+          "offset": 40,
+          "type": "f32",
+          "doc": "the size its model is drawn at",
+          "evidence": "battle_member_init_enemy (member +0xB0)"
+        },
+        {
+          "name": "elements",
+          "offset": 44,
+          "type": "s16",
+          "count": 6,
+          "doc": "the six element ratings (10 normal), green first",
+          "evidence": "battle_member_init_enemy (member +0x28, which battle_roll_scaled_amount scales damage by, mode 0 to 5; the party's come from stat keys 0x20 to 0x25)"
+        },
+        {
+          "name": "statuses",
+          "offset": 56,
+          "type": "s16",
+          "count": 16,
+          "doc": "the sixteen status ratings, by status number; the last (+0x56) is also the cost a summoner pays to call it",
+          "evidence": "battle_member_init_enemy (member +0x40, which battle_action_damage indexes by status); battle_summon_enemy, battle_enemy_slot_free_for_summon"
+        },
+        {
+          "name": "effect_status",
+          "offset": 88,
+          "type": "s8",
+          "doc": "the status its hits may leave, or -1",
+          "evidence": "battle_roll_cross_side_status (0x80010584), as a weapon_effects record's result"
+        },
+        {
+          "name": "effect_resistance",
+          "offset": 89,
+          "type": "s8",
+          "doc": "which of the target's status ratings the roll uses",
+          "evidence": "battle_roll_cross_side_status"
+        },
+        {
+          "name": "effect_threshold",
+          "offset": 90,
+          "type": "s8",
+          "doc": "the score the roll must reach",
+          "evidence": "battle_roll_cross_side_status"
+        },
+        {
+          "name": "_pad_5b",
+          "offset": 91,
+          "type": "u8",
+          "pad": true,
+          "fill": 255
+        },
+        {
+          "name": "stats",
+          "offset": 92,
+          "type": "s16",
+          "count": 5,
+          "doc": "power, will, vigor, agile, quick; the third (+0x60) is also the cost battle_phase_upkeep takes each round",
+          "evidence": "battle_member_init_enemy (member +0x80, the party's stat keys 0 to 4); battle_phase_upkeep"
+        },
+        {
+          "name": "derived",
+          "offset": 102,
+          "type": "s16",
+          "count": 6,
+          "doc": "attack, defense, magic defense, hit, dodge, and a sixth not worked out",
+          "evidence": "battle_member_init_enemy (member +0x94); the party's are stat keys 0x10 to 0x14 (party_member_fill_stats)"
+        },
+        {
+          "name": "drops",
+          "offset": 114,
+          "type": "struct",
+          "struct": "enemy_drop",
+          "count": 4,
+          "doc": "its drop table, tried in order",
+          "evidence": "battle_enemy_roll_drop_row (0x8002BA8C)"
+        }
+      ]
+    },
+    {
+      "name": "formation",
+      "title": "Encounter formations",
+      "doc": "A random encounter's formation, in a field map's .enp file at +0x2A0 (one per 10 bytes up to the first enemy record): which enemies of the file's table fill slots 4 to 11. The enemy scripts write a file's formations as its formations { ... } call (docs/enemy-scripts.md).",
+      "source": "records",
+      "found": "the enemy scripts find them (src/features/scripting/enemy_tables.c)",
+      "record_size": 10,
+      "fields": [
+        {
+          "name": "id",
+          "offset": 0,
+          "type": "u8",
+          "doc": "copied to the battle set-up's +0x00 (the formation number), unless the save's +0x2D6 is set (not worked out)",
+          "evidence": "battle_setup_members_and_formation (0x80077428, id_00)"
+        },
+        {
+          "name": "group",
+          "offset": 1,
+          "type": "u8",
+          "doc": "copied to the battle set-up's +0x01 (not worked out)",
+          "evidence": "battle_setup_members_and_formation (group_01)"
+        },
+        {
+          "name": "enemies",
+          "offset": 2,
+          "type": "u8",
+          "count": 8,
+          "trim": 255,
+          "doc": "the enemy kinds of slots 4 to 11, by id in this file's enemy table; 255 an empty slot",
+          "evidence": "battle_setup_members_and_formation (enemies_02), battle_enemy_config_lookup"
+        }
+      ]
+    },
+    {
+      "name": "encounter_route",
+      "title": "Encounter rates",
+      "doc": "One of a field map's eight encounter routes, in its .ect file: how often random encounters come and which formations they can be. The enemy scripts write a file's routes as its encounter_rates { ... } call (docs/enemy-scripts.md).",
+      "source": "records",
+      "found": "the enemy scripts find them (src/features/scripting/enemy_tables.c)",
+      "record_size": 132,
+      "fields": [
+        {
+          "name": "stage",
+          "offset": 0,
+          "type": "u16",
+          "doc": "the battle stage the encounter is fought on (battle_shared_state_init_for_index); 0 no random encounters on this route",
+          "evidence": "encounter_scheduler_step (0x800C1C24, count)"
+        },
+        {
+          "name": "rate",
+          "offset": 2,
+          "type": "u16",
+          "doc": "how fast encounters come: each step's threshold grows by rate / 14400 per step after the 30th since the last battle",
+          "evidence": "encounter_scheduler_step (threshold)"
+        },
+        {
+          "name": "choices",
+          "offset": 4,
+          "type": "struct",
+          "struct": "encounter_choice",
+          "count": 32,
+          "trim": true,
+          "doc": "the formations it can be, tried in order",
+          "evidence": "encounter_scheduler_step"
+        }
+      ]
+    },
+    {
+      "name": "event_battle",
+      "title": "Event battles",
+      "doc": "One story battle's row in battle/epevent.evp at +0x640, by the battle's stage number: where each slot starts and which enemies fill it. The enemy scripts write the rows as the event_battles { ... } call (docs/enemy-scripts.md).",
+      "source": "records",
+      "found": "the enemy scripts find them (src/features/scripting/enemy_tables.c)",
+      "record_size": 37,
+      "fields": [
+        {
+          "name": "group",
+          "offset": 0,
+          "type": "u8",
+          "doc": "copied to the battle set-up's +0x01, as a formation's group",
+          "evidence": "battle_setup_members_and_formation (0x80077428, group_00)"
+        },
+        {
+          "name": "slots",
+          "offset": 1,
+          "type": "struct",
+          "struct": "board_start",
+          "count": 11,
+          "doc": "slots 0 to 10: the party's four, then the enemies'",
+          "evidence": "battle_setup_members_and_formation"
+        },
+        {
+          "name": "formation",
+          "offset": 34,
+          "type": "u8",
+          "doc": "the battle set-up's +0x00 (the formation number); the game clears this entry before it copies the row, so slot 11 is always empty",
+          "evidence": "battle_setup_members_and_formation (entries_01[11].kind_00)"
+        },
+        {
+          "name": "event_04",
+          "offset": 35,
+          "type": "s8",
+          "doc": "the battle set-up's +0x04 (not worked out)",
+          "evidence": "battle_setup_members_and_formation (entries_01[11].value_01)"
+        },
+        {
+          "name": "event_05",
+          "offset": 36,
+          "type": "s8",
+          "doc": "the battle set-up's +0x05 (not worked out)",
+          "evidence": "battle_setup_members_and_formation (entries_01[11].value_02)"
+        }
+      ]
+    }
+  ]
+}

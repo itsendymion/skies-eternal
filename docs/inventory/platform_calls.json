@@ -1,0 +1,4958 @@
+{
+ "meta": {
+  "decomp_commit": "fa7dac7e60578ee95af045e0b73ffd3398c98d72",
+  "aurora_commit": "f883a52c1f28ea734da122ce7ba4ac40ecbe477b",
+  "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "target": "x86_64-pc-linux-gnu"
+ },
+ "calls": [
+  {
+   "symbol": "__abs",
+   "address": null,
+   "region": "host-named",
+   "sdk_name": "__abs",
+   "evidence": "referenced by name; not in symbols.txt",
+   "callers": [
+    "src/matching/fn_80080710.c",
+    "src/matching/fn_80081648.c",
+    "src/matching/fn_80082D8C.c",
+    "src/matching/fn_80083878.c",
+    "src/matching/fn_80166D40.c"
+   ],
+   "aurora": "cw intrinsic"
+  },
+  {
+   "symbol": "__builtin_va_info",
+   "address": null,
+   "region": "host-named",
+   "sdk_name": "__builtin_va_info",
+   "evidence": "referenced by name; not in symbols.txt",
+   "callers": [
+    "src/matching/fn_801DBA70.c",
+    "src/matching/fn_801E3010.c",
+    "src/matching/fn_8020F3D4.c",
+    "src/matching/fn_802182F4.c"
+   ],
+   "aurora": "cw intrinsic"
+  },
+  {
+   "symbol": "__cntlzw",
+   "address": null,
+   "region": "host-named",
+   "sdk_name": "__cntlzw",
+   "evidence": "referenced by name; not in symbols.txt",
+   "callers": [
+    "src/matching/fn_800153A0.c",
+    "src/matching/fn_8006DB94.c",
+    "src/matching/fn_8008B470.c",
+    "src/matching/fn_8008B4A0.c",
+    "src/matching/fn_8008B4D0.c",
+    "src/matching/fn_800A37E8.c",
+    "src/matching/fn_800A38E4.c",
+    "src/matching/fn_80143200.c",
+    "src/matching/fn_80149870.c",
+    "src/matching/fn_80216CA4.c",
+    "src/matching/fn_80219998.c"
+   ],
+   "aurora": "cw intrinsic"
+  },
+  {
+   "symbol": "__fabs",
+   "address": null,
+   "region": "host-named",
+   "sdk_name": "__fabs",
+   "evidence": "referenced by name; not in symbols.txt",
+   "callers": [
+    "src/matching/fn_8000B320.c",
+    "src/matching/fn_80029168.c",
+    "src/matching/fn_80029980.c",
+    "src/matching/fn_8002B200.c",
+    "src/matching/fn_80061450.c",
+    "src/matching/fn_800631B0.c",
+    "src/matching/fn_800662BC.c",
+    "src/matching/fn_8007E690.c",
+    "src/matching/fn_80090BE4.c",
+    "src/matching/fn_800953E4.c",
+    "src/matching/fn_800991AC.c",
+    "src/matching/fn_800A13D8.c",
+    "src/matching/fn_800A1690.c",
+    "src/matching/fn_800A432C.c",
+    "src/matching/fn_800A816C.c",
+    "src/matching/fn_800AB280.c",
+    "src/matching/fn_800AB934.c",
+    "src/matching/fn_800ABFD4.c",
+    "src/matching/fn_800ACBC8.c",
+    "src/matching/fn_800ADED0.c",
+    "src/matching/fn_800ADF98.c",
+    "src/matching/fn_800B676C.c",
+    "src/matching/fn_800B8CB8.c",
+    "src/matching/fn_800B96D8.c",
+    "src/matching/fn_800BA04C.c",
+    "src/matching/fn_800BB574.c",
+    "src/matching/fn_800BC0B8.c",
+    "src/matching/fn_800BC960.c",
+    "src/matching/fn_800BE6EC.c",
+    "src/matching/fn_800BF9A0.c",
+    "src/matching/fn_800C8C54.c",
+    "src/matching/fn_800CFAB8.c",
+    "src/matching/fn_800D1028.c",
+    "src/matching/fn_800D1174.c",
+    "src/matching/fn_800E1894.c",
+    "src/matching/fn_800F1780.c",
+    "src/matching/fn_800F4BE8.c",
+    "src/matching/fn_800F4E08.c",
+    "src/matching/fn_801021EC.c",
+    "src/matching/fn_8010250C.c",
+    "src/matching/fn_8010FA70.c",
+    "src/matching/fn_80114950.c",
+    "src/matching/fn_80115A4C.c",
+    "src/matching/fn_80115BBC.c",
+    "src/matching/fn_80116B84.c",
+    "src/matching/fn_80117088.c",
+    "src/matching/fn_80118AA4.c",
+    "src/matching/fn_8011E048.c",
+    "src/matching/fn_801222A8.c",
+    "src/matching/fn_801231F8.c",
+    "src/matching/fn_801237EC.c",
+    "src/matching/fn_8014996C.c",
+    "src/matching/fn_8014A7EC.c",
+    "src/matching/fn_8015432C.c",
+    "src/matching/fn_801580A4.c",
+    "src/matching/fn_801583D8.c",
+    "src/matching/fn_801621D4.c",
+    "src/matching/fn_80162F24.c",
+    "src/matching/fn_80163680.c",
+    "src/matching/fn_80163D8C.c",
+    "src/matching/fn_801684E8.c",
+    "src/matching/fn_8016AEBC.c",
+    "src/matching/fn_8016B9C8.c",
+    "src/matching/fn_801C7D0C.c",
+    "src/matching/fn_801D3574.c",
+    "src/matching/fn_801EDF24.c",
+    "src/matching/fn_801EE140.c",
+    "src/matching/fn_8022BDD0.c",
+    "src/matching/fn_8022FDA0.c",
+    "src/matching/fn_8028CF20.c",
+    "src/matching/fn_8028DD5C.c",
+    "src/matching/fn_8028ED64.c",
+    "src/matching/fn_8028F9B0.c",
+    "src/matching/fn_802900C0.c",
+    "src/matching/fn_8029076C.c",
+    "src/matching/fn_802907D0.c",
+    "src/matching/fn_80290918.c",
+    "src/matching/fn_80291888.c",
+    "src/matching/fn_802918DC.c"
+   ],
+   "aurora": "cw intrinsic"
+  },
+  {
+   "symbol": "__frsqrte",
+   "address": null,
+   "region": "host-named",
+   "sdk_name": "__frsqrte",
+   "evidence": "referenced by name; not in symbols.txt",
+   "callers": [
+    "src/matching/fn_800B304C.c",
+    "src/matching/fn_800D2140.c",
+    "src/matching/fn_8011A8B0.c",
+    "src/matching/fn_8011E048.c",
+    "src/matching/fn_801231F8.c",
+    "src/matching/fn_801237EC.c",
+    "src/matching/fn_8015E600.c",
+    "src/matching/fn_8028BE90.c",
+    "src/matching/fn_8028CF20.c",
+    "src/matching/fn_8028DD5C.c",
+    "src/matching/fn_8028ED64.c",
+    "src/matching/fn_8028F9B0.c",
+    "src/matching/fn_8028FEA4.c",
+    "src/matching/fn_80290008.c",
+    "src/matching/fn_802907D0.c",
+    "src/matching/fn_80290918.c",
+    "src/matching/fn_80291978.c",
+    "src/matching/fn_80291A5C.c"
+   ],
+   "aurora": "cw intrinsic"
+  },
+  {
+   "symbol": "__memcpy",
+   "address": null,
+   "region": "host-named",
+   "sdk_name": "__memcpy",
+   "evidence": "referenced by name; not in symbols.txt",
+   "callers": [
+    "src/matching/fn_800BC0B8.c"
+   ],
+   "aurora": "cw intrinsic"
+  },
+  {
+   "symbol": "__rlwimi",
+   "address": null,
+   "region": "host-named",
+   "sdk_name": "__rlwimi",
+   "evidence": "referenced by name; not in symbols.txt",
+   "callers": [
+    "src/matching/fn_80290E98.c"
+   ],
+   "aurora": "cw intrinsic"
+  },
+  {
+   "symbol": "__rlwinm",
+   "address": null,
+   "region": "host-named",
+   "sdk_name": "__rlwinm",
+   "evidence": "referenced by name; not in symbols.txt",
+   "callers": [
+    "src/matching/fn_80081168.c",
+    "src/matching/fn_8008BE94.c",
+    "src/matching/fn_8008CAB4.c",
+    "src/matching/fn_802913D4.c",
+    "src/matching/fn_802913E8.c",
+    "src/matching/fn_8029D010.c",
+    "src/matching/fn_8029D698.c"
+   ],
+   "aurora": "cw intrinsic"
+  },
+  {
+   "symbol": "__stwbrx",
+   "address": null,
+   "region": "host-named",
+   "sdk_name": "__stwbrx",
+   "evidence": "referenced by name; not in symbols.txt",
+   "callers": [
+    "src/matching/fn_801F5CCC.c"
+   ],
+   "aurora": "cw intrinsic"
+  },
+  {
+   "symbol": "fabs",
+   "address": null,
+   "region": "host-named",
+   "sdk_name": "fabs",
+   "evidence": "referenced by name; not in symbols.txt",
+   "callers": [
+    "src/matching/fn_80099078.c",
+    "src/matching/fn_800A4924.c",
+    "src/matching/fn_800A619C.c",
+    "src/matching/fn_801680B4.c",
+    "src/matching/fn_80168E54.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fdlibm_sqrt",
+   "address": null,
+   "region": "host-named",
+   "sdk_name": "fdlibm_sqrt",
+   "evidence": "referenced by name; not in symbols.txt",
+   "callers": [
+    "src/matching/fn_80212C04.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8025A1A4",
+   "address": "0x8025A1A4",
+   "region": "msl",
+   "sdk_name": "__cvt_fp2unsigned",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: symbols.txt already has a __cvt_fp2unsigned label at 0x8025A1A4. Retail asm loads 3 doubles from lbl_802DA0D0 and returns 0 for f1<0 and 0xFFFFFFFF for f1>=2^32. Otherwise it does fctiwz of x (or x-2^31, then addis 0x8000). This is the MW runtime double->unsigned helper, sitting between __destroy_global_chain and __save_fpr.",
+   "callers": [
+    "src/matching/fn_80006DA0.c",
+    "src/matching/fn_80006F1C.c",
+    "src/matching/fn_80007080.c",
+    "src/matching/fn_800AFCC0.c",
+    "src/matching/fn_800B09C0.c",
+    "src/matching/fn_800D5348.c",
+    "src/matching/fn_800E29CC.c",
+    "src/matching/fn_800EF734.c",
+    "src/matching/fn_800F2464.c",
+    "src/matching/fn_800F374C.c",
+    "src/matching/fn_800F4BE8.c",
+    "src/matching/fn_800F4E08.c",
+    "src/matching/fn_800F5064.c",
+    "src/matching/fn_800F5704.c",
+    "src/matching/fn_800F5C6C.c",
+    "src/matching/fn_800F642C.c",
+    "src/matching/fn_800F78C0.c",
+    "src/matching/fn_8010A834.c",
+    "src/matching/fn_8010C404.c",
+    "src/matching/fn_8010C5BC.c",
+    "src/matching/fn_8011B820.c",
+    "src/matching/fn_8011BD5C.c",
+    "src/matching/fn_8011F8A8.c",
+    "src/matching/fn_8011FFF0.c",
+    "src/matching/fn_801621D4.c",
+    "src/matching/fn_80169608.c",
+    "src/matching/fn_8016A914.c",
+    "src/matching/fn_801E3BB4.c",
+    "src/matching/fn_801E3D20.c",
+    "src/matching/fn_801EDF24.c",
+    "src/matching/fn_801EE140.c",
+    "src/matching/fn_801EF300.c",
+    "src/matching/fn_801F5F50.c",
+    "src/matching/fn_8020AF8C.c",
+    "src/matching/fn_80293F20.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8025C6C4",
+   "address": "0x8025C6C4",
+   "region": "msl",
+   "sdk_name": "memcmp",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Source is the MSL mem.c memcmp body: pre-decrement unsigned-char pointers, count++ while(--count), returns -1/1 on the first mismatch and 0 otherwise. It sits next to __memrchr/memchr.",
+   "callers": [
+    "src/matching/fn_8009014C.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_8025C768",
+   "address": "0x8025C768",
+   "region": "msl",
+   "sdk_name": "memmove",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (dst,src,n): sets the reverse flag from dst>src. For n>=0x20 it picks one of the four __copy_longs_{rev_,}{aligned,unaligned} helpers using (dst^src)&3, otherwise it runs a forward or backward byte loop. Returns dst. This is MSL memmove.",
+   "callers": [
+    "src/matching/fn_802AC6EC.c",
+    "src/matching/fn_802AC710.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_8025CB24",
+   "address": "0x8025CB24",
+   "region": "msl",
+   "sdk_name": "sprintf",
+   "evidence": "inferred from 5 note mention(s)",
+   "callers": [
+    "src/matching/fn_80009750.c",
+    "src/matching/fn_80009874.c",
+    "src/matching/fn_8000ABCC.c",
+    "src/matching/fn_8000C8AC.c",
+    "src/matching/fn_8000C9F8.c",
+    "src/matching/fn_8000CB44.c",
+    "src/matching/fn_8000F8F8.c",
+    "src/matching/fn_8000FC14.c",
+    "src/matching/fn_8001C6CC.c",
+    "src/matching/fn_80021934.c",
+    "src/matching/fn_80021AE0.c",
+    "src/matching/fn_8002A574.c",
+    "src/matching/fn_8002F80C.c",
+    "src/matching/fn_8002FA00.c",
+    "src/matching/fn_8002FD58.c",
+    "src/matching/fn_8002FE10.c",
+    "src/matching/fn_80030280.c",
+    "src/matching/fn_800308FC.c",
+    "src/matching/fn_8003D2E4.c",
+    "src/matching/fn_8003DBAC.c",
+    "src/matching/fn_8003DEE0.c",
+    "src/matching/fn_8003E0F4.c",
+    "src/matching/fn_8003E2B4.c",
+    "src/matching/fn_8003E464.c",
+    "src/matching/fn_8003ECF4.c",
+    "src/matching/fn_8003FF94.c",
+    "src/matching/fn_800594CC.c",
+    "src/matching/fn_80059788.c",
+    "src/matching/fn_8006721C.c",
+    "src/matching/fn_80067E8C.c",
+    "src/matching/fn_8006801C.c",
+    "src/matching/fn_80068190.c",
+    "src/matching/fn_80068348.c",
+    "src/matching/fn_8006BEFC.c",
+    "src/matching/fn_8006C124.c",
+    "src/matching/fn_8006C5B4.c",
+    "src/matching/fn_8006C8DC.c",
+    "src/matching/fn_8006DDBC.c",
+    "src/matching/fn_8006E00C.c",
+    "src/matching/fn_8006EB88.c",
+    "src/matching/fn_80072DD4.c",
+    "src/matching/fn_80072E8C.c",
+    "src/matching/fn_80073024.c",
+    "src/matching/fn_80073164.c",
+    "src/matching/fn_80077428.c",
+    "src/matching/fn_80077B88.c",
+    "src/matching/fn_8008F9B8.c",
+    "src/matching/fn_8008FC50.c",
+    "src/matching/fn_80097A1C.c",
+    "src/matching/fn_800C24CC.c",
+    "src/matching/fn_800C7F64.c",
+    "src/matching/fn_800C81F0.c",
+    "src/matching/fn_800C8998.c",
+    "src/matching/fn_800DE9BC.c",
+    "src/matching/fn_800FFB24.c",
+    "src/matching/fn_80101264.c",
+    "src/matching/fn_801015AC.c",
+    "src/matching/fn_80109F90.c",
+    "src/matching/fn_80128F80.c",
+    "src/matching/fn_80147E2C.c",
+    "src/matching/fn_80157530.c",
+    "src/matching/fn_8015757C.c",
+    "src/matching/fn_80158DB4.c",
+    "src/matching/fn_8015C644.c",
+    "src/matching/fn_8016ADD4.c",
+    "src/matching/fn_80185C00.c",
+    "src/matching/fn_801944D4.c",
+    "src/matching/fn_80194548.c",
+    "src/matching/fn_801A2424.c",
+    "src/matching/fn_801A2D60.c",
+    "src/matching/fn_801A37D8.c",
+    "src/matching/fn_801A39B4.c",
+    "src/matching/fn_801A4070.c",
+    "src/matching/fn_801BC490.c",
+    "src/matching/fn_801BCFD0.c",
+    "src/matching/fn_801DBA70.c",
+    "src/matching/fn_8020AF8C.c",
+    "src/matching/fn_8020BEE8.c",
+    "src/matching/fn_8020C390.c",
+    "src/matching/fn_8020CBA4.c",
+    "src/matching/fn_8020DD1C.c",
+    "src/matching/fn_80210550.c",
+    "src/matching/fn_8021067C.c",
+    "src/matching/fn_802193BC.c",
+    "src/matching/fn_8021C62C.c",
+    "src/matching/fn_8021E75C.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_8025CC04",
+   "address": "0x8025CC04",
+   "region": "msl",
+   "sdk_name": "vsprintf",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: 3-arg (s,fmt,va_list). Builds __OutStrCtrl{s,0xFFFFFFFF,0} and calls __pformatter with the string writer fn_8025CDC4, then sets s[end<n?end:n-1]=0. That is MSL vsprintf = vsnprintf(s,ULONG_MAX,...) inlined. It lies between sprintf and vprintf.",
+   "callers": [
+    "src/matching/fn_8011B128.c",
+    "src/matching/fn_801DBA70.c",
+    "src/matching/fn_801E3010.c",
+    "src/matching/fn_80290A60.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_8025CCF8",
+   "address": "0x8025CCF8",
+   "region": "msl",
+   "sdk_name": "printf",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_80155B78.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_8025EB4C",
+   "address": "0x8025EB4C",
+   "region": "msl",
+   "sdk_name": "qsort",
+   "evidence": "inferred from 2 note mention(s)",
+   "callers": [
+    "src/matching/fn_80070C18.c",
+    "src/matching/fn_8007B010.c",
+    "src/matching/fn_8007BC6C.c",
+    "src/matching/fn_800839D8.c",
+    "src/matching/fn_80138930.c",
+    "src/matching/fn_801F224C.c",
+    "src/matching/fn_801F2518.c",
+    "src/matching/fn_801F4EA0.c"
+   ],
+   "aurora": "decomp source",
+   "policy_evidence": "porting rules retail bugs (fn_80138920): MSL's unstable heapsort; the port must use the same sort, not host qsort, to keep the retail order of equal-cost skills."
+  },
+  {
+   "symbol": "fn_8025ECBC",
+   "address": "0x8025ECBC",
+   "region": "msl",
+   "sdk_name": "srand",
+   "evidence": "curated: srand seeds the same 32-bit LCG state as fn_8025ECC4 (rand), which porting rules requires from decomp source; mixing host srand with decomp rand would leave the seed unapplied.",
+   "callers": [
+    "src/matching/fn_8000A118.c",
+    "src/matching/fn_80101264.c"
+   ],
+   "aurora": "decomp source",
+   "policy_evidence": "srand seeds the same 32-bit LCG state as fn_8025ECC4 (rand), which porting rules requires from decomp source; mixing host srand with decomp rand would leave the seed unapplied."
+  },
+  {
+   "symbol": "fn_8025ECC4",
+   "address": "0x8025ECC4",
+   "region": "msl",
+   "sdk_name": "rand",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_80010340.c",
+    "src/matching/fn_80010584.c",
+    "src/matching/fn_800108EC.c",
+    "src/matching/fn_80010B64.c",
+    "src/matching/fn_80010CF4.c",
+    "src/matching/fn_80010E68.c",
+    "src/matching/fn_80010F9C.c",
+    "src/matching/fn_80011694.c",
+    "src/matching/fn_80013FD0.c",
+    "src/matching/fn_80017324.c",
+    "src/matching/fn_8001977C.c",
+    "src/matching/fn_8002BA8C.c",
+    "src/matching/fn_8002BBB4.c",
+    "src/matching/fn_8002BBFC.c",
+    "src/matching/fn_8002EB4C.c",
+    "src/matching/fn_8003A370.c",
+    "src/matching/fn_8003E464.c",
+    "src/matching/fn_8003F484.c",
+    "src/matching/fn_8003FF94.c",
+    "src/matching/fn_80040DC4.c",
+    "src/matching/fn_80041E64.c",
+    "src/matching/fn_800422D0.c",
+    "src/matching/fn_80042B10.c",
+    "src/matching/fn_80043C24.c",
+    "src/matching/fn_80044178.c",
+    "src/matching/fn_800445D4.c",
+    "src/matching/fn_80047CF0.c",
+    "src/matching/fn_8004CF14.c",
+    "src/matching/fn_8004E7F0.c",
+    "src/matching/fn_80051264.c",
+    "src/matching/fn_800519F4.c",
+    "src/matching/fn_80052B24.c",
+    "src/matching/fn_800534B0.c",
+    "src/matching/fn_80055A38.c",
+    "src/matching/fn_80055F0C.c",
+    "src/matching/fn_80057038.c",
+    "src/matching/fn_800581B8.c",
+    "src/matching/fn_800586F4.c",
+    "src/matching/fn_80058E20.c",
+    "src/matching/fn_8005A7B8.c",
+    "src/matching/fn_8005C328.c",
+    "src/matching/fn_8005D108.c",
+    "src/matching/fn_8005D47C.c",
+    "src/matching/fn_800608C8.c",
+    "src/matching/fn_8006FD6C.c",
+    "src/matching/fn_80070C18.c",
+    "src/matching/fn_800819D0.c",
+    "src/matching/fn_80083D3C.c",
+    "src/matching/fn_80084570.c",
+    "src/matching/fn_80084A08.c",
+    "src/matching/fn_80085414.c",
+    "src/matching/fn_80088CE8.c",
+    "src/matching/fn_80088E4C.c",
+    "src/matching/fn_80088F64.c",
+    "src/matching/fn_80089074.c",
+    "src/matching/fn_80089184.c",
+    "src/matching/fn_800892AC.c",
+    "src/matching/fn_800893D4.c",
+    "src/matching/fn_800894FC.c",
+    "src/matching/fn_80089624.c",
+    "src/matching/fn_8008974C.c",
+    "src/matching/fn_80089874.c",
+    "src/matching/fn_800899C0.c",
+    "src/matching/fn_80089AA0.c",
+    "src/matching/fn_80089BA4.c",
+    "src/matching/fn_80089CA8.c",
+    "src/matching/fn_80089EC8.c",
+    "src/matching/fn_8008A08C.c",
+    "src/matching/fn_8008A424.c",
+    "src/matching/fn_8008B17C.c",
+    "src/matching/fn_8008B1D0.c",
+    "src/matching/fn_8008B224.c",
+    "src/matching/fn_8008B278.c",
+    "src/matching/fn_8008B2CC.c",
+    "src/matching/fn_8008B320.c",
+    "src/matching/fn_8008B374.c",
+    "src/matching/fn_8008B3C8.c",
+    "src/matching/fn_8008B41C.c",
+    "src/matching/fn_8008B9E0.c",
+    "src/matching/fn_8008E6F4.c",
+    "src/matching/fn_80097CEC.c",
+    "src/matching/fn_80098084.c",
+    "src/matching/fn_80098A68.c",
+    "src/matching/fn_80098C58.c",
+    "src/matching/fn_800A4924.c",
+    "src/matching/fn_800A619C.c",
+    "src/matching/fn_800AC728.c",
+    "src/matching/fn_800ACBC8.c",
+    "src/matching/fn_800AD330.c",
+    "src/matching/fn_800AD588.c",
+    "src/matching/fn_800AD6D8.c",
+    "src/matching/fn_800ADA60.c",
+    "src/matching/fn_800B3D78.c",
+    "src/matching/fn_800B4184.c",
+    "src/matching/fn_800B6F00.c",
+    "src/matching/fn_800B7900.c",
+    "src/matching/fn_800B8CB8.c",
+    "src/matching/fn_800B96D8.c",
+    "src/matching/fn_800BE6EC.c",
+    "src/matching/fn_800BF0CC.c",
+    "src/matching/fn_800BF800.c",
+    "src/matching/fn_800BF9A0.c",
+    "src/matching/fn_800C1C24.c",
+    "src/matching/fn_800C926C.c",
+    "src/matching/fn_800C9E40.c",
+    "src/matching/fn_800CA3C0.c",
+    "src/matching/fn_800CB338.c",
+    "src/matching/fn_800CB6D0.c",
+    "src/matching/fn_800CB90C.c",
+    "src/matching/fn_800CBBBC.c",
+    "src/matching/fn_800CBE98.c",
+    "src/matching/fn_800CC114.c",
+    "src/matching/fn_800CC3D4.c",
+    "src/matching/fn_800CC4F0.c",
+    "src/matching/fn_800CC770.c",
+    "src/matching/fn_800CD270.c",
+    "src/matching/fn_800CD72C.c",
+    "src/matching/fn_800CDA38.c",
+    "src/matching/fn_800CE2B4.c",
+    "src/matching/fn_800D2E60.c",
+    "src/matching/fn_800D4984.c",
+    "src/matching/fn_800DBB4C.c",
+    "src/matching/fn_800EAE2C.c",
+    "src/matching/fn_800F0D5C.c",
+    "src/matching/fn_800F1780.c",
+    "src/matching/fn_800F2464.c",
+    "src/matching/fn_800F34B0.c",
+    "src/matching/fn_800F374C.c",
+    "src/matching/fn_800F4BE8.c",
+    "src/matching/fn_800F4E08.c",
+    "src/matching/fn_800F5064.c",
+    "src/matching/fn_800F5704.c",
+    "src/matching/fn_800F5C6C.c",
+    "src/matching/fn_800F642C.c",
+    "src/matching/fn_800F7438.c",
+    "src/matching/fn_800F78C0.c",
+    "src/matching/fn_80103140.c",
+    "src/matching/fn_80104D64.c",
+    "src/matching/fn_80105800.c",
+    "src/matching/fn_80105DD0.c",
+    "src/matching/fn_80106428.c",
+    "src/matching/fn_8010699C.c",
+    "src/matching/fn_80106EE0.c",
+    "src/matching/fn_8011A2D4.c",
+    "src/matching/fn_8011F560.c",
+    "src/matching/fn_8011FC10.c",
+    "src/matching/fn_8012061C.c",
+    "src/matching/fn_80120C64.c",
+    "src/matching/fn_801213F0.c",
+    "src/matching/fn_80121B24.c",
+    "src/matching/fn_80143274.c",
+    "src/matching/fn_8014329C.c",
+    "src/matching/fn_801432E4.c",
+    "src/matching/fn_8014332C.c",
+    "src/matching/fn_80143928.c",
+    "src/matching/fn_80145844.c",
+    "src/matching/fn_80145D84.c",
+    "src/matching/fn_80145E0C.c",
+    "src/matching/fn_80145F50.c",
+    "src/matching/fn_80146000.c",
+    "src/matching/fn_80146BF4.c",
+    "src/matching/fn_80147CC8.c",
+    "src/matching/fn_8014996C.c",
+    "src/matching/fn_8014A7EC.c",
+    "src/matching/fn_8014B6F8.c",
+    "src/matching/fn_8014BD90.c",
+    "src/matching/fn_80150EF8.c",
+    "src/matching/fn_801684E8.c",
+    "src/matching/fn_8019C424.c",
+    "src/matching/fn_8019CCB8.c",
+    "src/matching/fn_8019D330.c",
+    "src/matching/fn_801E9EA8.c",
+    "src/matching/fn_801ECA2C.c",
+    "src/matching/fn_801ED074.c",
+    "src/matching/fn_801ED69C.c",
+    "src/matching/fn_801EDAC0.c",
+    "src/matching/fn_801EDF24.c",
+    "src/matching/fn_801EE140.c",
+    "src/matching/fn_801F039C.c",
+    "src/matching/fn_801F0588.c",
+    "src/matching/fn_801F2A34.c",
+    "src/matching/fn_801FE21C.c",
+    "src/matching/fn_80211504.c"
+   ],
+   "aurora": "decomp source",
+   "policy_evidence": "porting rules 'Additional numeric and dispatch contracts': its 32-bit LCG state and 15-bit output are game-observable through modulo callers; do not substitute a host RNG."
+  },
+  {
+   "symbol": "fn_8025ED74",
+   "address": "0x8025ED74",
+   "region": "msl",
+   "sdk_name": "strstr",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Matches MSL strstr: returns str if pat is NULL or empty, scans for the first char with pre-increment pointers, compares the rest, and returns the match or NULL. Its position fits the reversed string.c order (strstr, strtok, strchr, strncmp, strcmp, ...).",
+   "callers": [
+    "src/matching/fn_801A388C.c",
+    "src/matching/fn_801CC434.c",
+    "src/matching/fn_80227810.c",
+    "src/matching/fn_8022ABEC.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_8025EDDC",
+   "address": "0x8025EDDC",
+   "region": "msl",
+   "sdk_name": "strtok",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: MSL strtok: 32-byte delimiter bitmap, static save pointer lbl_803469B4 that is reset to the empty-string pointer lbl_803469B0, skips leading delimiters, NUL-terminates the token and saves the next position.",
+   "callers": [
+    "src/matching/fn_8011B128.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_8025EF48",
+   "address": "0x8025EF48",
+   "region": "msl",
+   "sdk_name": "strncmp",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (a,b,n): unsigned byte compare returning the byte difference, stops on NUL or when n is used up. This is the MSL strncmp loop and sits next to strcmp.",
+   "callers": [
+    "src/matching/fn_8006CF54.c",
+    "src/matching/fn_80072B3C.c",
+    "src/matching/fn_800C7F64.c",
+    "src/matching/fn_800C8998.c",
+    "src/matching/fn_8010A278.c",
+    "src/matching/fn_80123F30.c",
+    "src/matching/fn_80129814.c",
+    "src/matching/fn_8016748C.c",
+    "src/matching/fn_801C8A0C.c",
+    "src/matching/fn_80227810.c",
+    "src/matching/fn_80227AF0.c",
+    "src/matching/fn_8022E8F8.c",
+    "src/matching/fn_8022F050.c",
+    "src/matching/fn_8022F64C.c",
+    "src/matching/fn_8023080C.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_8025EF88",
+   "address": "0x8025EF88",
+   "region": "msl",
+   "sdk_name": "strcmp",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: MSL word-at-a-time strcmp: compares the first byte, aligns when (a&3)==(b&3), uses the 0x01010101/0x80808080 zero-byte test, returns +-1 on a word mismatch, then falls back to a byte loop.",
+   "callers": [
+    "src/matching/fn_8000C8AC.c",
+    "src/matching/fn_80020E10.c",
+    "src/matching/fn_8006782C.c",
+    "src/matching/fn_80068128.c",
+    "src/matching/fn_8006C5B4.c",
+    "src/matching/fn_8006C710.c",
+    "src/matching/fn_8006D308.c",
+    "src/matching/fn_8006D524.c",
+    "src/matching/fn_8006DAF8.c",
+    "src/matching/fn_8006E244.c",
+    "src/matching/fn_8006E75C.c",
+    "src/matching/fn_8006E810.c",
+    "src/matching/fn_8006E898.c",
+    "src/matching/fn_8006E924.c",
+    "src/matching/fn_8006EB88.c",
+    "src/matching/fn_8009FDA0.c",
+    "src/matching/fn_800A0028.c",
+    "src/matching/fn_80100424.c",
+    "src/matching/fn_8010092C.c",
+    "src/matching/fn_80100E68.c",
+    "src/matching/fn_801015AC.c",
+    "src/matching/fn_801096FC.c",
+    "src/matching/fn_80109A94.c",
+    "src/matching/fn_80129CA8.c",
+    "src/matching/fn_80148228.c",
+    "src/matching/fn_801493EC.c",
+    "src/matching/fn_8014B6F8.c",
+    "src/matching/fn_8014BD90.c",
+    "src/matching/fn_8014D398.c",
+    "src/matching/fn_8014D658.c",
+    "src/matching/fn_8014D9FC.c",
+    "src/matching/fn_8014DDF4.c",
+    "src/matching/fn_8015ADCC.c",
+    "src/matching/fn_8015ED90.c",
+    "src/matching/fn_801A2D60.c",
+    "src/matching/fn_801C8A0C.c",
+    "src/matching/fn_80210450.c",
+    "src/matching/fn_80210550.c",
+    "src/matching/fn_8021067C.c",
+    "src/matching/fn_80212130.c",
+    "src/matching/fn_802126C8.c",
+    "src/matching/fn_8021C62C.c",
+    "src/matching/fn_80298034.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_8025F0B0",
+   "address": "0x8025F0B0",
+   "region": "msl",
+   "sdk_name": "strcat",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_800079AC.c",
+    "src/matching/fn_80009750.c",
+    "src/matching/fn_80021934.c",
+    "src/matching/fn_80021AE0.c",
+    "src/matching/fn_8003F890.c",
+    "src/matching/fn_80067E8C.c",
+    "src/matching/fn_8006C860.c",
+    "src/matching/fn_8006EB88.c",
+    "src/matching/fn_800E88FC.c",
+    "src/matching/fn_80100424.c",
+    "src/matching/fn_80185C00.c",
+    "src/matching/fn_801A2D60.c",
+    "src/matching/fn_801A37D8.c",
+    "src/matching/fn_801A39B4.c",
+    "src/matching/fn_801A4070.c",
+    "src/matching/fn_801BC490.c",
+    "src/matching/fn_801BCFD0.c",
+    "src/matching/fn_801F7B14.c",
+    "src/matching/fn_801F7C18.c",
+    "src/matching/fn_801FA1D0.c",
+    "src/matching/fn_801FA4C0.c",
+    "src/matching/fn_802159E0.c",
+    "src/matching/fn_80216E38.c",
+    "src/matching/fn_80298034.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_8025F0DC",
+   "address": "0x8025F0DC",
+   "region": "msl",
+   "sdk_name": "strncpy",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (dst,src,n): copies up to n bytes, zero-pads the rest after the NUL, returns dst. This is MSL strncpy, between strcat and strcpy.",
+   "callers": [
+    "src/matching/fn_80134C24.c",
+    "src/matching/fn_801CC434.c",
+    "src/matching/fn_801E1138.c",
+    "src/matching/fn_801E15FC.c",
+    "src/matching/fn_801E184C.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_8025F120",
+   "address": "0x8025F120",
+   "region": "msl",
+   "sdk_name": "strcpy",
+   "evidence": "inferred from 5 note mention(s)",
+   "callers": [
+    "src/matching/fn_800079AC.c",
+    "src/matching/fn_80009750.c",
+    "src/matching/fn_8000C8AC.c",
+    "src/matching/fn_8001C6CC.c",
+    "src/matching/fn_80021934.c",
+    "src/matching/fn_80021AE0.c",
+    "src/matching/fn_8002F80C.c",
+    "src/matching/fn_8002FA00.c",
+    "src/matching/fn_8003E084.c",
+    "src/matching/fn_8003E1BC.c",
+    "src/matching/fn_8003E2B4.c",
+    "src/matching/fn_8003ECF4.c",
+    "src/matching/fn_8003F890.c",
+    "src/matching/fn_800593AC.c",
+    "src/matching/fn_800594CC.c",
+    "src/matching/fn_80059788.c",
+    "src/matching/fn_80067E8C.c",
+    "src/matching/fn_8006801C.c",
+    "src/matching/fn_8006C124.c",
+    "src/matching/fn_8006C5B4.c",
+    "src/matching/fn_8006C710.c",
+    "src/matching/fn_8006DDBC.c",
+    "src/matching/fn_8006E00C.c",
+    "src/matching/fn_8006E244.c",
+    "src/matching/fn_8006E75C.c",
+    "src/matching/fn_8006E924.c",
+    "src/matching/fn_8006EB88.c",
+    "src/matching/fn_800A40B0.c",
+    "src/matching/fn_800C8FCC.c",
+    "src/matching/fn_800E88FC.c",
+    "src/matching/fn_800FFA18.c",
+    "src/matching/fn_80100178.c",
+    "src/matching/fn_80100270.c",
+    "src/matching/fn_801002D0.c",
+    "src/matching/fn_80100424.c",
+    "src/matching/fn_80109F90.c",
+    "src/matching/fn_80129CA8.c",
+    "src/matching/fn_8014E0E4.c",
+    "src/matching/fn_80153518.c",
+    "src/matching/fn_80155E60.c",
+    "src/matching/fn_801A2D60.c",
+    "src/matching/fn_801A37D8.c",
+    "src/matching/fn_801A39B4.c",
+    "src/matching/fn_801A3B30.c",
+    "src/matching/fn_801A4070.c",
+    "src/matching/fn_801A41EC.c",
+    "src/matching/fn_801A4354.c",
+    "src/matching/fn_801B6E5C.c",
+    "src/matching/fn_801B7274.c",
+    "src/matching/fn_801B737C.c",
+    "src/matching/fn_801CC1B4.c",
+    "src/matching/fn_801CC2A0.c",
+    "src/matching/fn_801CC434.c",
+    "src/matching/fn_801DB818.c",
+    "src/matching/fn_801F7B14.c",
+    "src/matching/fn_801F7C18.c",
+    "src/matching/fn_801FA1D0.c",
+    "src/matching/fn_801FA4C0.c",
+    "src/matching/fn_8021026C.c",
+    "src/matching/fn_80216E38.c",
+    "src/matching/fn_802193BC.c",
+    "src/matching/fn_80227810.c",
+    "src/matching/fn_80298034.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "strlen",
+   "address": "0x8025F1D8",
+   "region": "msl",
+   "sdk_name": "strlen",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_80015C30.c",
+    "src/matching/fn_800C8FCC.c",
+    "src/matching/fn_8016748C.c",
+    "src/matching/fn_801A2424.c",
+    "src/matching/fn_801CC1B4.c",
+    "src/matching/fn_801CC2A0.c",
+    "src/matching/fn_801DB818.c",
+    "src/matching/fn_801E2944.c",
+    "src/matching/fn_801E323C.c",
+    "src/matching/fn_8020A338.c",
+    "src/matching/fn_8020A734.c",
+    "src/matching/fn_8020AAA8.c",
+    "src/matching/fn_80210450.c",
+    "src/matching/fn_802126C8.c",
+    "src/matching/fn_8021C62C.c",
+    "src/matching/fn_8021EE1C.c",
+    "src/matching/fn_80298034.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_8025F1F4",
+   "address": "0x8025F1F4",
+   "region": "msl",
+   "sdk_name": "atoi",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow (medium confidence), confirmed by an adversarial verifier: (str) equals strtol(str,NULL,10) inlined: __strtoul(10,0x7FFFFFFF,...), clamps to LONG_MAX/LONG_MIN and sets errno=ERANGE(0x22). The code also matches MSL atol exactly, because atoi just calls atol and int==long. Only one copy is linked. Callers use it as int to parse digit strings, so atoi is the likelier name, but atol cannot be ruled out from the code.",
+   "callers": [
+    "src/matching/fn_8001FE44.c",
+    "src/matching/fn_8021C62C.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_8025F2B4",
+   "address": "0x8025F2B4",
+   "region": "msl",
+   "sdk_name": "strtol",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (str,endptr,base): __strtoul(base,0x7FFFFFFF,...), sets *endptr=str+chars scanned, and on overflow sets errno=0x22 and clamps to LONG_MAX/MIN. It negates the result when the sign is negative. This is MSL strtol and directly precedes __strtoul fn_8025F3A4.",
+   "callers": [
+    "src/matching/fn_801004C4.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_8026216C",
+   "address": "0x8026216C",
+   "region": "msl",
+   "sdk_name": "ceil",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: fdlibm s_ceil.c: tiny negative gives -0.0 (0x80000000), tiny nonzero positive gives 1.0 (0x3FF00000). It adds 0x100000>>j0 only when high>0 (rounding toward +inf), and returns x+x for inf/NaN. In the alphabetical s_ file order it comes after s_atan (0x80261F6C).",
+   "callers": [
+    "src/matching/fn_800662BC.c",
+    "src/matching/fn_800AB280.c",
+    "src/matching/fn_800AB934.c",
+    "src/matching/fn_800AC728.c",
+    "src/matching/fn_800BF194.c",
+    "src/matching/fn_801052A8.c",
+    "src/matching/fn_8014A1FC.c",
+    "src/matching/fn_801FA290.c",
+    "src/matching/fn_802918DC.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_802622D8",
+   "address": "0x802622D8",
+   "region": "msl",
+   "sdk_name": "cos",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: fdlibm s_cos.c: for |x|<=0x3FE921FB it returns __kernel_cos(x,0). Inf/NaN return x-x. Otherwise it calls __ieee754_rem_pio2 and switches on n&3: kcos, -ksin(...,1), -kcos, ksin(...,1).",
+   "callers": [
+    "src/matching/fn_801237EC.c",
+    "src/matching/fn_801E9EA8.c",
+    "src/matching/fn_801EA2DC.c",
+    "src/matching/fn_80212A78.c",
+    "src/matching/fn_802916B8.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_802623AC",
+   "address": "0x802623AC",
+   "region": "msl",
+   "sdk_name": "floor",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: fdlibm s_floor.c: tiny positive gives 0, tiny nonzero negative gives -1.0 (0xBFF00000), and it adds 0x100000>>j0 only when high<0 (rounding toward -inf).",
+   "callers": [
+    "src/matching/fn_8000B77C.c",
+    "src/matching/fn_80029980.c",
+    "src/matching/fn_80029B70.c",
+    "src/matching/fn_8002A574.c",
+    "src/matching/fn_80158BE8.c",
+    "src/matching/fn_801621D4.c",
+    "src/matching/fn_8021C62C.c",
+    "src/matching/fn_8021DC68.c",
+    "src/matching/fn_80291888.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_80262744",
+   "address": "0x80262744",
+   "region": "msl",
+   "sdk_name": "modf",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: fdlibm s_modf.c: (x, double *iptr) writes the integer part via high/low word masks and returns the fractional part. Integral or huge inputs return a sign-preserved zero.",
+   "callers": [
+    "src/matching/fn_802917A0.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_80262840",
+   "address": "0x80262840",
+   "region": "msl",
+   "sdk_name": "sin",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: fdlibm s_sin.c: for small |x| it returns __kernel_sin(x,0,0). Otherwise it calls rem_pio2 and switches on n&3: ksin(...,1), kcos, -ksin, -kcos.",
+   "callers": [
+    "src/matching/fn_801237EC.c",
+    "src/matching/fn_801E9EA8.c",
+    "src/matching/fn_801EA2DC.c",
+    "src/matching/fn_801EAA08.c",
+    "src/matching/fn_801EBC5C.c",
+    "src/matching/fn_80212A78.c",
+    "src/matching/fn_80291930.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_80262918",
+   "address": "0x80262918",
+   "region": "msl",
+   "sdk_name": "tan",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: fdlibm s_tan.c: __kernel_tan(x,0,1) for small x, otherwise __kernel_tan(y0,y1,1-((n&1)<<1)) after rem_pio2.",
+   "callers": [
+    "src/matching/fn_80291B3C.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_80262990",
+   "address": "0x80262990",
+   "region": "msl",
+   "sdk_name": "acos",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Wrapper around fn_8025F868. Its source is fdlibm e_acos: pS0..pS5/qS1..qS4 constants, and for |x|==1 it returns 0.0 or pi+2*pio2_lo (asin would return x*pio2_hi). The w_ wrappers acos/atan2(e_atan2)/fmod(e_fmod)/pow(e_pow) appear in alphabetical order.",
+   "callers": [
+    "src/matching/fn_80029B70.c",
+    "src/matching/fn_800631B0.c",
+    "src/matching/fn_800FE354.c",
+    "src/matching/fn_800FE688.c",
+    "src/matching/fn_800FEAF4.c",
+    "src/matching/fn_80110AA0.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_802629B0",
+   "address": "0x802629B0",
+   "region": "msl",
+   "sdk_name": "atan2",
+   "evidence": "inferred from 2 note mention(s)",
+   "callers": [
+    "src/matching/fn_800601C0.c",
+    "src/matching/fn_80071C34.c",
+    "src/matching/fn_80071C74.c",
+    "src/matching/fn_8007201C.c",
+    "src/matching/fn_80091CBC.c",
+    "src/matching/fn_80092878.c",
+    "src/matching/fn_80094B20.c",
+    "src/matching/fn_8009884C.c",
+    "src/matching/fn_800991AC.c",
+    "src/matching/fn_800A13D8.c",
+    "src/matching/fn_800A1690.c",
+    "src/matching/fn_800C926C.c",
+    "src/matching/fn_800CA3C0.c",
+    "src/matching/fn_800D4984.c",
+    "src/matching/fn_800DA010.c",
+    "src/matching/fn_800F8A50.c",
+    "src/matching/fn_800FB6F4.c",
+    "src/matching/fn_800FE354.c",
+    "src/matching/fn_800FE688.c",
+    "src/matching/fn_800FEAF4.c",
+    "src/matching/fn_8010E270.c",
+    "src/matching/fn_8011660C.c",
+    "src/matching/fn_8011E72C.c",
+    "src/matching/fn_801264C4.c",
+    "src/matching/fn_8014E0E4.c",
+    "src/matching/fn_801580A4.c",
+    "src/matching/fn_8015F7A8.c",
+    "src/matching/fn_80167C34.c",
+    "src/matching/fn_80168BD4.c",
+    "src/matching/fn_801D732C.c",
+    "src/matching/fn_801D73F0.c",
+    "src/matching/fn_801D9634.c",
+    "src/matching/fn_801DCFA0.c",
+    "src/matching/fn_801DD078.c",
+    "src/matching/fn_801DD14C.c",
+    "src/matching/fn_801DD22C.c",
+    "src/matching/fn_801DD4C4.c",
+    "src/matching/fn_801DD544.c",
+    "src/matching/fn_801DD5E8.c",
+    "src/matching/fn_80213478.c",
+    "src/matching/fn_802135B4.c",
+    "src/matching/fn_8022BC64.c",
+    "src/matching/fn_8022BD30.c",
+    "src/matching/fn_8022BD80.c",
+    "src/matching/fn_8022C56C.c",
+    "src/matching/fn_8022C9D4.c",
+    "src/matching/fn_8022CE28.c",
+    "src/matching/fn_8022D384.c",
+    "src/matching/fn_8022DCC4.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_802629F0",
+   "address": "0x802629F0",
+   "region": "msl",
+   "sdk_name": "pow",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Wrapper (x,y) around fn_80260144, which is the fdlibm __ieee754_pow body (0x88C). It is the fourth w_ wrapper, after acos, atan2 (fn_802629B0, wraps e_atan2) and fmod (fn_802629D0, wraps e_fmod).",
+   "callers": [
+    "src/matching/fn_800A0ADC.c",
+    "src/matching/fn_800A4924.c",
+    "src/matching/fn_800B676C.c",
+    "src/matching/fn_800B6F00.c",
+    "src/matching/fn_800BF194.c",
+    "src/matching/fn_8014A1FC.c",
+    "src/matching/fn_801621D4.c",
+    "src/matching/fn_80167EF0.c",
+    "src/matching/fn_80168BD4.c",
+    "src/matching/fn_80291458.c"
+   ],
+   "aurora": "host libc"
+  },
+  {
+   "symbol": "fn_8026DB6C",
+   "address": "0x8026DB6C",
+   "region": "musyx",
+   "sdk_name": "sndSeqGetValid",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Body is return seqGetPrivateId(id) != -1 (fn_80266878). This is the exact MusyX sndSeqGetValid body (bool return), placed in the sndSeq* API block before sndSeqVolume.",
+   "callers": [
+    "src/matching/fn_80216F48.c",
+    "src/matching/fn_80218678.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8026DB9C",
+   "address": "0x8026DB9C",
+   "region": "musyx",
+   "sdk_name": "sndSeqPause",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: hwDisableIrq; fn_80267408(id); hwEnableIrq. fn_80267408 is documented as seqPause (it moves an active seq to the paused list and kills its voices).",
+   "callers": [
+    "src/matching/fn_80217608.c",
+    "src/matching/fn_80217790.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8026DBD4",
+   "address": "0x8026DBD4",
+   "region": "musyx",
+   "sdk_name": "sndSeqStop",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: hwDisableIrq; fn_80267684(id); hwEnableIrq. fn_80267684 is seqStop (it unlinks the instance, kills its notes and returns it to the free list).",
+   "callers": [
+    "src/matching/fn_80217554.c",
+    "src/matching/fn_8021768C.c",
+    "src/matching/fn_80217B98.c",
+    "src/matching/fn_80217C24.c",
+    "src/matching/fn_80217CB0.c",
+    "src/matching/fn_80217FF4.c",
+    "src/matching/fn_802182F4.c",
+    "src/matching/fn_80218570.c",
+    "src/matching/fn_80218678.c",
+    "src/matching/fn_80218DDC.c",
+    "src/matching/fn_802193BC.c",
+    "src/matching/fn_80219834.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8026DC54",
+   "address": "0x8026DC54",
+   "region": "musyx",
+   "sdk_name": "sndSeqContinue",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: hwDisableIrq; fn_80267B04(id); hwEnableIrq. fn_80267B04 is seqContinue (it moves a paused instance back to the active list).",
+   "callers": [
+    "src/matching/fn_80217554.c",
+    "src/matching/fn_8021768C.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8026DCE4",
+   "address": "0x8026DCE4",
+   "region": "musyx",
+   "sdk_name": "sndSeqVolume",
+   "evidence": "decompiled source heading (8026.md)",
+   "callers": [
+    "src/matching/fn_80217134.c",
+    "src/matching/fn_802171F0.c",
+    "src/matching/fn_802173F4.c",
+    "src/matching/fn_80217554.c",
+    "src/matching/fn_80217608.c",
+    "src/matching/fn_8021768C.c",
+    "src/matching/fn_80217830.c",
+    "src/matching/fn_80217FF4.c",
+    "src/matching/fn_802182F4.c",
+    "src/matching/fn_80218570.c",
+    "src/matching/fn_80218678.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8026DD4C",
+   "address": "0x8026DD4C",
+   "region": "musyx",
+   "sdk_name": "sndSeqSetMidiCtrl14",
+   "evidence": "decompiled source heading (8026.md)",
+   "callers": [
+    "src/matching/fn_8009CBBC.c",
+    "src/matching/fn_8009CDB8.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8026DE24",
+   "address": "0x8026DE24",
+   "region": "musyx",
+   "sdk_name": "sndSilence",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: hwDisableIrq; seqKillAll; s3dKillAllEmitter; synthKillAllVoices(0); hwEnableIrq. This is exactly the MusyX sndSilence body.",
+   "callers": [
+    "src/matching/fn_80217CB0.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8026DE58",
+   "address": "0x8026DE58",
+   "region": "musyx",
+   "sdk_name": "sndVolume",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (vol,time,volGroup): hwDisableIrq; synthVolume(vol,time,group,0,-1); hwEnableIrq. That is MusyX sndVolume. The game calls it as (0x7F,0,0xFF) right after setting the aux callbacks.",
+   "callers": [
+    "src/matching/fn_80219D78.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8026DEB8",
+   "address": "0x8026DEB8",
+   "region": "musyx",
+   "sdk_name": "sndOutputMode",
+   "evidence": "decompiled source heading (8026.md)",
+   "callers": [
+    "src/matching/fn_80194268.c",
+    "src/matching/fn_801DC288.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8026DFA4",
+   "address": "0x8026DFA4",
+   "region": "musyx",
+   "sdk_name": "sndSetAuxProcessingCallbacks",
+   "evidence": "decompiled source heading (8026.md)",
+   "callers": [
+    "src/matching/fn_80219C84.c",
+    "src/matching/fn_80219D78.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8026EEB0",
+   "address": "0x8026EEB0",
+   "region": "musyx",
+   "sdk_name": "sndStreamARAMUpdate",
+   "evidence": "decompiled source heading (8026.md)",
+   "callers": [
+    "src/matching/fn_80216030.c",
+    "src/matching/fn_80216744.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8026F33C",
+   "address": "0x8026F33C",
+   "region": "musyx",
+   "sdk_name": "sndStreamAllocEx",
+   "evidence": "decompiled source heading (8026.md)",
+   "callers": [
+    "src/matching/fn_80219D78.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8026F7D8",
+   "address": "0x8026F7D8",
+   "region": "musyx",
+   "sdk_name": "sndStreamADPCMParameter",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Under hwDisableIrq it calls GetPrivateIndex, copies 8 coefTab pairs from the info pointer, sets numCoef=8 and recurses on nextStreamHandle (inlined three levels deep). This matches reference stream.c sndStreamADPCMParameter, and it follows AllocEx/AllocLength.",
+   "callers": [
+    "src/matching/fn_80216030.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8026FED4",
+   "address": "0x8026FED4",
+   "region": "musyx",
+   "sdk_name": "sndStreamMixParameterEx",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: 6 args (stid,vol,pan,span,auxa,auxb). Calls SetupVolumeAndPan with CheckOutputMode, and SetHWMix (hwSetVolume with vol/auxa/auxb scaled) when state==2. It recurses with both auxa and auxb passed through. sndStreamMixParameter would pass (fxvol,0) and recurse with 5 args. Callers pass 6 args.",
+   "callers": [
+    "src/matching/fn_802159E0.c",
+    "src/matching/fn_80216030.c",
+    "src/matching/fn_802163FC.c",
+    "src/matching/fn_80216A9C.c",
+    "src/matching/fn_80217830.c",
+    "src/matching/fn_80217CB0.c",
+    "src/matching/fn_80218678.c",
+    "src/matching/fn_80218DDC.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80270430",
+   "address": "0x80270430",
+   "region": "musyx",
+   "sdk_name": "sndStreamFrq",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (stid,frq): stores frq, and when state==2 computes pitch=(4096.f*frq)/synthInfo.mixFrq and calls hwSetPitch. It recurses on nextStreamHandle. This matches reference sndStreamFrq.",
+   "callers": [
+    "src/matching/fn_80216030.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80270A98",
+   "address": "0x80270A98",
+   "region": "musyx",
+   "sdk_name": "sndStreamFree",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: The matching unit compiles the reference stream.c with #define sndStreamFree fn_80270A98. Order Free/Activate/Deactivate matches stream.c. The body is Deactivate + hwExitStream + recursion + state=0.",
+   "callers": [
+    "src/matching/fn_80219C84.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8027116C",
+   "address": "0x8027116C",
+   "region": "musyx",
+   "sdk_name": "sndStreamActivate",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: The matching unit compiles the reference stream.c with #define sndStreamActivate fn_8027116C. It sits between Free and Deactivate, matching the reference file order.",
+   "callers": [
+    "src/matching/fn_80216030.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_802717C4",
+   "address": "0x802717C4",
+   "region": "musyx",
+   "sdk_name": "sndStreamDeactivate",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: If state==1||2 it calls voiceUnblock(voice) (fn_80279AA8) and sets state=3, then recurses on the next handle. This is identical to reference sndStreamDeactivate, and the Free/Activate unit defines fn_802717C4 as sndStreamDeactivate.",
+   "callers": [
+    "src/matching/fn_802159E0.c",
+    "src/matching/fn_80216030.c",
+    "src/matching/fn_802163FC.c",
+    "src/matching/fn_80216744.c",
+    "src/matching/fn_80217830.c",
+    "src/matching/fn_80217CB0.c",
+    "src/matching/fn_80218678.c",
+    "src/matching/fn_80218DDC.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8027B758",
+   "address": "0x8027B758",
+   "region": "musyx",
+   "sdk_name": "sndPushGroup",
+   "evidence": "decompiled source heading (8027.md)",
+   "callers": [
+    "src/matching/fn_80219B7C.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8027BA84",
+   "address": "0x8027BA84",
+   "region": "musyx",
+   "sdk_name": "sndPopGroup",
+   "evidence": "decompiled source heading (8027.md)",
+   "callers": [
+    "src/matching/fn_80219834.c",
+    "src/matching/fn_80219C84.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8027BF0C",
+   "address": "0x8027BF0C",
+   "region": "musyx",
+   "sdk_name": "sndSeqPlayEx",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: 5 args (sgid,sid,arrfile,para,studio). Walks the group stack gs[sp] and the song group's MIDISETUP list. It calls seqStartPlay under an unconditional hwDisableIrq/hwEnableIrq, else returns 0xFFFFFFFF. This is reference s_data.c sndSeqPlayEx = seqPlaySong(...,irq_call=0,...) inlined. A standalone seqPlaySong would take the extra irq_call arg.",
+   "callers": [
+    "src/matching/fn_80217FF4.c",
+    "src/matching/fn_80218678.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8028134C",
+   "address": "0x8028134C",
+   "region": "musyx",
+   "sdk_name": "sndInit",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (voices,music,sfx,studios,flags,aramSize): clamps voices<=64 and studios<=8 into synthInfo and calls hwInit(&frq=32000,...). On success it runs dataInitStack, dataInit(0,aramSize), seqInit, synthInit(32000,voices), streamInit, vsInit, s3dInit(flags) and sets sndActive=1. The game calls it once after sndSetHooks.",
+   "callers": [
+    "src/matching/fn_80219D78.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80281464",
+   "address": "0x80281464",
+   "region": "musyx",
+   "sdk_name": "sndQuit",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: hwExit; dataExit; s3dExit; synthExit; sndActive(lbl_80347C80, the flag sndInit sets)=0. This is the MusyX sndQuit sequence.",
+   "callers": [
+    "src/matching/fn_801D150C.c",
+    "src/matching/fn_80219C84.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_802843E8",
+   "address": "0x802843E8",
+   "region": "musyx",
+   "sdk_name": "sndSetHooks",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Copies an 8-byte struct into lbl_80347DBC/DC0. salMalloc (fn_802855BC) calls hook[0] and salFree (fn_802855E4) calls hook[1], so this is salHooks=*hooks. The game calls it right before sndInit.",
+   "callers": [
+    "src/matching/fn_80219D78.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80285610",
+   "address": "0x80285610",
+   "region": "musyx",
+   "sdk_name": "sndAuxCallbackReverbHI",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (reason,info,user): on reason 0, if !tempDisableFX at 0x1C4 it calls fn_802864E4(left,right,surround,user). 0x1C4 equals the computed sizeof(_SND_REVHI_WORK) (STD would be 0x13C). It is installed as the aux A callback.",
+   "callers": [
+    "src/matching/fn_80219D78.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8028566C",
+   "address": "0x8028566C",
+   "region": "musyx",
+   "sdk_name": "sndAuxCallbackUpdateSettingsReverbHI",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Sets tempDisableFX=1, calls ReverbHIModify(rv, coloration, time, mix, damping, preDelay, crosstalk) with six floats at 0x1C8..0x1DC (crosstalk exists only in REVERBHI), clears the flag and returns TRUE.",
+   "callers": [
+    "src/matching/fn_80217FF4.c",
+    "src/matching/fn_80218678.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_802856C4",
+   "address": "0x802856C4",
+   "region": "musyx",
+   "sdk_name": "sndAuxCallbackPrepareReverbHI",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Clears tempDisableFX, then tail-calls ReverbHICreate (fn_80285728) with the same six REVERBHI floats, so the bool return passes through. The game calls it on the reverb struct before installing the callback.",
+   "callers": [
+    "src/matching/fn_80219D78.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80285704",
+   "address": "0x80285704",
+   "region": "musyx",
+   "sdk_name": "sndAuxCallbackShutdownReverbHI",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Calls ReverbHIFree(rev) (fn_802865C4) and returns 1. It follows Prepare in the reverb_hi block, and the game calls it at sound shutdown.",
+   "callers": [
+    "src/matching/fn_80219C84.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80286A04",
+   "address": "0x80286A04",
+   "region": "musyx",
+   "sdk_name": "sndAuxCallbackChorus",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (reason,info,user): on reason 0 it copies 160 samples per channel into lastLeft/Right/Sur[(currentLast+1)%3]. It updates pitchHi/pitchLo from pitchOffset and flips the sign when the period count expires. It runs the src helpers per channel depending on pitchHi. This matches the SND_AUX_CHORUS layout, and it is installed as the aux B callback.",
+   "callers": [
+    "src/matching/fn_80219D78.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80286CC0",
+   "address": "0x80286CC0",
+   "region": "musyx",
+   "sdk_name": "sndAuxCallbackPrepareChorus",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: salMalloc(0x1680) for the 3x3 block buffers, zero-fills them, currentLast=1, src.trigger=0x1E0. Then the inlined UpdateSettings: posHi=0x140-((baseDelay-5)<<5), period=((period/5)+1)&~1, pitchOffset=(variation<<16)/(period*5). Returns TRUE, or 0 if the allocation fails.",
+   "callers": [
+    "src/matching/fn_80219D78.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80286EC0",
+   "address": "0x80286EC0",
+   "region": "musyx",
+   "sdk_name": "sndAuxCallbackShutdownChorus",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: salFree(ch->work.lastLeft[0]) (fn_802855E4 calls hook[1]) and returns 1. It directly follows PrepareChorus, and the game calls it at shutdown on the chorus struct.",
+   "callers": [
+    "src/matching/fn_80219C84.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80286EE8",
+   "address": "0x80286EE8",
+   "region": "musyx",
+   "sdk_name": null,
+   "evidence": null,
+   "callers": [
+    "src/matching/fn_8000A3FC.c",
+    "src/matching/fn_8000B5F4.c",
+    "src/matching/fn_8000B6F0.c",
+    "src/matching/fn_80014808.c",
+    "src/matching/fn_80017CB8.c",
+    "src/matching/fn_80018CBC.c",
+    "src/matching/fn_80021CBC.c",
+    "src/matching/fn_800331CC.c",
+    "src/matching/fn_80033A18.c",
+    "src/matching/fn_80033CF8.c",
+    "src/matching/fn_800342BC.c",
+    "src/matching/fn_8003440C.c",
+    "src/matching/fn_8003484C.c",
+    "src/matching/fn_80034AF0.c",
+    "src/matching/fn_80034E6C.c",
+    "src/matching/fn_80046DE4.c",
+    "src/matching/fn_80047A68.c",
+    "src/matching/fn_800481F4.c",
+    "src/matching/fn_800482E0.c",
+    "src/matching/fn_8005D8F8.c",
+    "src/matching/fn_80060DFC.c",
+    "src/matching/fn_80061518.c",
+    "src/matching/fn_800615B4.c",
+    "src/matching/fn_80061654.c",
+    "src/matching/fn_800617A8.c",
+    "src/matching/fn_800618FC.c",
+    "src/matching/fn_80061ABC.c",
+    "src/matching/fn_80061C80.c",
+    "src/matching/fn_80061E34.c",
+    "src/matching/fn_80065AB0.c",
+    "src/matching/fn_80071D0C.c",
+    "src/matching/fn_8008E3BC.c",
+    "src/matching/fn_80090664.c",
+    "src/matching/fn_800906E8.c",
+    "src/matching/fn_8009076C.c",
+    "src/matching/fn_80097B0C.c",
+    "src/matching/fn_8009884C.c",
+    "src/matching/fn_80098DA4.c",
+    "src/matching/fn_8009BED8.c",
+    "src/matching/fn_8009D994.c",
+    "src/matching/fn_8009E9D8.c",
+    "src/matching/fn_8009ED04.c",
+    "src/matching/fn_8009F22C.c",
+    "src/matching/fn_800A0028.c",
+    "src/matching/fn_800A0BA0.c",
+    "src/matching/fn_800A0E1C.c",
+    "src/matching/fn_800A1998.c",
+    "src/matching/fn_800A1EB0.c",
+    "src/matching/fn_800A25E0.c",
+    "src/matching/fn_800A2830.c",
+    "src/matching/fn_800A322C.c",
+    "src/matching/fn_800A432C.c",
+    "src/matching/fn_800B1108.c",
+    "src/matching/fn_800B304C.c",
+    "src/matching/fn_800B45D4.c",
+    "src/matching/fn_800B8CB8.c",
+    "src/matching/fn_800BA564.c",
+    "src/matching/fn_800BA820.c",
+    "src/matching/fn_800BAC88.c",
+    "src/matching/fn_800BC0B8.c",
+    "src/matching/fn_800BC960.c",
+    "src/matching/fn_800BDF14.c",
+    "src/matching/fn_800CA3C0.c",
+    "src/matching/fn_800CB1D0.c",
+    "src/matching/fn_800D3668.c",
+    "src/matching/fn_800D3824.c",
+    "src/matching/fn_800E178C.c",
+    "src/matching/fn_800FE354.c",
+    "src/matching/fn_800FE688.c",
+    "src/matching/fn_800FEAF4.c",
+    "src/matching/fn_8010AC00.c",
+    "src/matching/fn_8011D548.c",
+    "src/matching/fn_8014B09C.c",
+    "src/matching/fn_8015184C.c",
+    "src/matching/fn_80156B04.c",
+    "src/matching/fn_80156DA0.c",
+    "src/matching/fn_80156E54.c",
+    "src/matching/fn_8015F3B0.c",
+    "src/matching/fn_801649BC.c",
+    "src/matching/fn_801C7D0C.c",
+    "src/matching/fn_801CF248.c",
+    "src/matching/fn_801D0F80.c",
+    "src/matching/fn_801D184C.c",
+    "src/matching/fn_801D24D0.c",
+    "src/matching/fn_801D25DC.c",
+    "src/matching/fn_801D2A64.c",
+    "src/matching/fn_801D30DC.c",
+    "src/matching/fn_801D3360.c",
+    "src/matching/fn_801D3574.c",
+    "src/matching/fn_801D38D4.c",
+    "src/matching/fn_801D3BC8.c",
+    "src/matching/fn_801E04E8.c",
+    "src/matching/fn_801E06E0.c",
+    "src/matching/fn_801E0AC0.c",
+    "src/matching/fn_801E0CB8.c",
+    "src/matching/fn_801E3874.c",
+    "src/matching/fn_801E39B4.c",
+    "src/matching/fn_801E5148.c",
+    "src/matching/fn_801E583C.c",
+    "src/matching/fn_801E6148.c",
+    "src/matching/fn_801E6438.c",
+    "src/matching/fn_801E676C.c",
+    "src/matching/fn_801E6B5C.c",
+    "src/matching/fn_801E6C3C.c",
+    "src/matching/fn_802233EC.c",
+    "src/matching/fn_802234D4.c",
+    "src/matching/fn_8022377C.c",
+    "src/matching/fn_80224768.c",
+    "src/matching/fn_80224F28.c",
+    "src/matching/fn_802297C4.c",
+    "src/matching/fn_8023114C.c"
+   ],
+   "aurora": "name unresolved"
+  },
+  {
+   "symbol": "OSReport",
+   "address": "0x802AC75C",
+   "region": "os_report",
+   "sdk_name": "OSReport",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_80005600.c",
+    "src/matching/fn_801D1C04.c",
+    "src/matching/fn_801D1D2C.c",
+    "src/matching/fn_801D1DE0.c",
+    "src/matching/fn_801D20D8.c",
+    "src/matching/fn_801D22CC.c",
+    "src/matching/fn_801DBF94.c",
+    "src/matching/fn_801DC214.c",
+    "src/matching/fn_801DC3AC.c",
+    "src/matching/fn_801DC504.c",
+    "src/matching/main.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80231A18",
+   "address": "0x80231A18",
+   "region": "sdk",
+   "sdk_name": "PPCSync",
+   "evidence": "inferred from 3 note mention(s)",
+   "callers": [
+    "src/matching/fn_801E7E14.c",
+    "src/matching/fn_801E85BC.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "OSCreateAlarm",
+   "address": "0x80232464",
+   "region": "sdk",
+   "sdk_name": "OSCreateAlarm",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_802289AC.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8023272C",
+   "address": "0x8023272C",
+   "region": "sdk",
+   "sdk_name": "OSSetPeriodicAlarm",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: The source stores period at +0x20 and start = __OSTimeToSystemTime(start) at +0x28, then calls InsertAlarm(alarm, 0, handler), all inside OSDisableInterrupts/OSRestoreInterrupts. That is the exact OSAlarm.c body, and it sits right after OSSetAlarm.",
+   "callers": [
+    "src/matching/fn_802289AC.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_802327A8",
+   "address": "0x802327A8",
+   "region": "sdk",
+   "sdk_name": "OSCancelAlarm",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns early when handler==0. Otherwise it unlinks the alarm from AlarmQueue (0x80347910) and, when the head is removed, re-arms the next alarm through an inlined SetTimer (PPCMtdec with 0, the delta, or a 0x7FFFFFFF clamp). It then clears handler. This is the canonical OSCancelAlarm.",
+   "callers": [
+    "src/matching/fn_80228984.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "DCInvalidateRange",
+   "address": "0x80232E38",
+   "region": "sdk",
+   "sdk_name": "DCInvalidateRange",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_80226D14.c",
+    "src/matching/fn_8022ACA8.c",
+    "src/matching/fn_802A8E50.c"
+   ],
+   "aurora": "stub",
+   "aurora_library": "aurora_os"
+  },
+  {
+   "symbol": "DCFlushRange",
+   "address": "0x80232E64",
+   "region": "sdk",
+   "sdk_name": "DCFlushRange",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_80007BFC.c",
+    "src/matching/fn_8022A854.c",
+    "src/matching/fn_80296424.c",
+    "src/matching/fn_802990BC.c",
+    "src/matching/fn_802994B8.c",
+    "src/matching/fn_8029954C.c",
+    "src/matching/fn_802995CC.c",
+    "src/matching/fn_802A8BA4.c"
+   ],
+   "aurora": "stub",
+   "aurora_library": "aurora_os"
+  },
+  {
+   "symbol": "fn_80232E94",
+   "address": "0x80232E94",
+   "region": "sdk",
+   "sdk_name": "DCStoreRange",
+   "evidence": "inferred from 2 note mention(s)",
+   "callers": [
+    "src/matching/fn_8000DB88.c",
+    "src/matching/fn_80098084.c",
+    "src/matching/fn_8009877C.c",
+    "src/matching/fn_801E203C.c",
+    "src/matching/fn_801E85BC.c",
+    "src/matching/fn_80230920.c"
+   ],
+   "aurora": "stub",
+   "aurora_library": "aurora_os"
+  },
+  {
+   "symbol": "fn_80232EF0",
+   "address": "0x80232EF0",
+   "region": "sdk",
+   "sdk_name": "DCStoreRangeNoSync",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: A dcbst loop over 32-byte blocks that ends in a plain blr, so it has no sc/sync. fn_80232E94 (the one used before card writes and by game DCStoreRange calls) is the synced DCStoreRange. The OSCache.c order DCFlushRange, DCStoreRange, DCFlushRangeNoSync, DCStoreRangeNoSync matches the addresses.",
+   "callers": [
+    "src/matching/fn_801E89D0.c"
+   ],
+   "aurora": "stub",
+   "aurora_library": "aurora_os"
+  },
+  {
+   "symbol": "fn_8023369C",
+   "address": "0x8023369C",
+   "region": "sdk",
+   "sdk_name": "OSGetStackPointer",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: An 8-byte nofralloc 'mr r3,r1; blr'. It lies in OSContext.c between OSLoadContext and the OSSwitchFiber-like fn_802336A4 / OSClearContext, which is the SDK order (OSLoadContext, OSGetStackPointer, OSSwitchStack/Fiber, OSClearContext).",
+   "callers": [
+    "src/matching/fn_801DBA70.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80234444",
+   "address": "0x80234444",
+   "region": "sdk",
+   "sdk_name": "OSFatal",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Steps in order: disable interrupts and the scheduler, clear and set FatalParam.context, __OSStopAudioSystem, set the VI pre/post retrace callbacks to NULL, VISetBlack/VIFlush. Then it waits for a retrace, loops __OSCallShutdownFunctions(FALSE) and calls it again with TRUE, and sets exception handler 8 to OSDefaultExceptionHandler. Next come GXAbortFrame, OSSetArenaLo(0x81200000) and OSSetArenaHi(bootinfo FSTLocation at 0x38). Finally it stores fg/bg/msg and calls OSSwitchFiber(Halt, OSGetArenaHi()). This is the OSFatal.c body exactly.",
+   "callers": [
+    "src/matching/fn_801DBA70.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80234E58",
+   "address": "0x80234E58",
+   "region": "sdk",
+   "sdk_name": "OSGetFontEncode",
+   "evidence": "decompiled source heading (8023.md)",
+   "callers": [
+    "src/matching/fn_801E3718.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80234F3C",
+   "address": "0x80234F3C",
+   "region": "sdk",
+   "sdk_name": "OSLoadFont",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: The asm calls OSGetFontEncode (fn_80234E58) and then ReadROM (fn_80234EB0). For SJIS it reads 0x4D000 bytes at 0x1AFF00; for ANSI it reads 0x3000 at 0x1FCF00 (lis 0x20). It checks for the 'Yay0' header, calls Decode (fn_80234CE4) and expands with GetFontCode (fn_80234B48). The caller passes (fontData, tmp) after allocating buffers sized by encode, which fits u32 OSLoadFont(OSFontHeader*, void*).",
+   "callers": [
+    "src/matching/fn_801E3718.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80235270",
+   "address": "0x80235270",
+   "region": "sdk",
+   "sdk_name": "OSGetFontTexel",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: ScreenReport is matched from authentic OSFatal.c source, and its only external relocation binds OSGetFontTexel to fn_80235270. The asm has SJIS lead-byte range checks (0x81-0x9F, 0xE0-0xFC) and an inlined encode check, calls GetFontCode, and packs 4-bit nibble texels. The game calls it as (string, image, 0, 6, &width), which fits the prototype.",
+   "callers": [
+    "src/matching/fn_801E203C.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "OSDisableInterrupts",
+   "address": "0x80235574",
+   "region": "sdk",
+   "sdk_name": "OSDisableInterrupts",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_802163FC.c",
+    "src/matching/fn_802168CC.c",
+    "src/matching/fn_80216F48.c",
+    "src/matching/fn_80217CB0.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "OSRestoreInterrupts",
+   "address": "0x8023559C",
+   "region": "sdk",
+   "sdk_name": "OSRestoreInterrupts",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_802163FC.c",
+    "src/matching/fn_802168CC.c",
+    "src/matching/fn_80216F48.c",
+    "src/matching/fn_80217CB0.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80235DF8",
+   "address": "0x80235DF8",
+   "region": "sdk",
+   "sdk_name": "OSGetPhysicalMemSize",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_801DC62C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_os"
+  },
+  {
+   "symbol": "fn_80235E04",
+   "address": "0x80235E04",
+   "region": "sdk",
+   "sdk_name": "OSGetConsoleSimulatedMemSize",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_801DC62C.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "OSResetSystem",
+   "address": "0x8023650C",
+   "region": "sdk",
+   "sdk_name": "OSResetSystem",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_801D150C.c",
+    "src/matching/fn_801DBF94.c",
+    "src/matching/main.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_802368A8",
+   "address": "0x802368A8",
+   "region": "sdk",
+   "sdk_name": "OSGetResetButtonState",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Reads the PI register at 0xCC003000 for bit 0x10000 (RESET switch). It debounces with __OSGetSystemTime using thresholds of 100us and 40ms derived from __OSBusClock. It also has the 0x800030E3 GameChoice auto-reset logic, measured from __OSStartTime, that toggles every 2 seconds. This is canonical OSResetSW.c, and it comes right after __OSResetSWInterruptHandler.",
+   "callers": [
+    "src/matching/fn_801DC214.c",
+    "src/matching/fn_801DC3AC.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80237328",
+   "address": "0x80237328",
+   "region": "sdk",
+   "sdk_name": "OSGetSoundMode",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Takes the SRAM lock with an inlined __OSLockSram, returns (sram->flags & 4) ? 1 : 0 (stereo bit), then calls UnlockSram(FALSE, 0). This matches OSRtc.c OSGetSoundMode, placed after __OSSyncSram/__OSCheckSram.",
+   "callers": [
+    "src/matching/fn_80194334.c",
+    "src/matching/fn_801DC288.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_802373A8",
+   "address": "0x802373A8",
+   "region": "sdk",
+   "sdk_name": "OSSetSoundMode",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Computes mode = (mode<<2)&4 and locks SRAM. If the bit is unchanged it unlocks without commit; otherwise it clears flag bit 4, ORs in mode and unlocks with commit. This is the exact OSSetSoundMode, and it directly follows OSGetSoundMode.",
+   "callers": [
+    "src/matching/fn_80194268.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "OSGetTime",
+   "address": "0x80238504",
+   "region": "sdk",
+   "sdk_name": "OSGetTime",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_800073C0.c",
+    "src/matching/fn_801D20D8.c",
+    "src/matching/fn_802289AC.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_os"
+  },
+  {
+   "symbol": "OSGetTick",
+   "address": "0x8023851C",
+   "region": "sdk",
+   "sdk_name": "OSGetTick",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_8000A118.c",
+    "src/matching/fn_801D6CBC.c",
+    "src/matching/fn_801DBE88.c",
+    "src/matching/fn_801DBF94.c",
+    "src/matching/fn_801DC420.c",
+    "src/matching/fn_80228E00.c",
+    "src/matching/fn_80229E54.c",
+    "src/matching/fn_80296F48.c",
+    "src/matching/fn_80296F6C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_os"
+  },
+  {
+   "symbol": "fn_8023877C",
+   "address": "0x8023877C",
+   "region": "sdk",
+   "sdk_name": "OSTicksToCalendarTime",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_800073C0.c",
+    "src/matching/fn_801D20D8.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_os"
+  },
+  {
+   "symbol": "fn_80238B00",
+   "address": "0x80238B00",
+   "region": "sdk",
+   "sdk_name": "PSMTXIdentity",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_8029259C.c",
+    "src/matching/fn_802970A0.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx",
+   "aurora_symbol": "C_MTXIdentity"
+  },
+  {
+   "symbol": "fn_80238B2C",
+   "address": "0x80238B2C",
+   "region": "sdk",
+   "sdk_name": "PSMTXCopy",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_80291C90.c",
+    "src/matching/fn_80291F10.c",
+    "src/matching/fn_80292478.c",
+    "src/matching/fn_8029295C.c",
+    "src/matching/fn_8029C9B0.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx",
+   "aurora_symbol": "C_MTXCopy"
+  },
+  {
+   "symbol": "fn_80238B60",
+   "address": "0x80238B60",
+   "region": "sdk",
+   "sdk_name": "PSMTXConcat",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_8028BA48.c",
+    "src/matching/fn_80291DAC.c",
+    "src/matching/fn_80291F84.c",
+    "src/matching/fn_80292000.c",
+    "src/matching/fn_80292080.c",
+    "src/matching/fn_802921B0.c",
+    "src/matching/fn_80292230.c",
+    "src/matching/fn_802922B0.c",
+    "src/matching/fn_802923E0.c",
+    "src/matching/fn_802924E0.c",
+    "src/matching/fn_80292538.c",
+    "src/matching/fn_802929C0.c",
+    "src/matching/fn_80292A00.c",
+    "src/matching/fn_80292A60.c",
+    "src/matching/fn_802970A0.c",
+    "src/matching/fn_8029C9B0.c",
+    "src/matching/fn_8029CA58.c",
+    "src/matching/fn_8029CEC0.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx",
+   "aurora_symbol": "C_MTXConcat"
+  },
+  {
+   "symbol": "fn_80238C2C",
+   "address": "0x80238C2C",
+   "region": "sdk",
+   "sdk_name": "PSMTXTranspose",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_8029CA58.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx",
+   "aurora_symbol": "C_MTXTranspose"
+  },
+  {
+   "symbol": "fn_80238C7C",
+   "address": "0x80238C7C",
+   "region": "sdk",
+   "sdk_name": "PSMTXInverse",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_80291D18.c",
+    "src/matching/fn_8029CA58.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx",
+   "aurora_symbol": "C_MTXInverse"
+  },
+  {
+   "symbol": "fn_80238D74",
+   "address": "0x80238D74",
+   "region": "sdk",
+   "sdk_name": "PSMTXRotRad",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (m, axis, rad): sine = fn_80262A10(rad), where fn_80262A10 wraps fn_80262840, the fdlibm sin (its kernel switch is sin/cos/-sin/-cos). cosine = fn_80262A34(rad). It then calls fn_80238DE4, the paired-single PSMTXRotTrig that does ori axis|0x20 and compares with 'x'/'y'/'z'. This is the exact mtx.c body.",
+   "callers": [
+    "src/matching/fn_8028BA48.c",
+    "src/matching/fn_80292000.c",
+    "src/matching/fn_80292080.c",
+    "src/matching/fn_802921B0.c",
+    "src/matching/fn_80292230.c",
+    "src/matching/fn_802922B0.c",
+    "src/matching/fn_80292A60.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx",
+   "aurora_symbol": "C_MTXRotRad"
+  },
+  {
+   "symbol": "fn_80238F44",
+   "address": "0x80238F44",
+   "region": "sdk",
+   "sdk_name": "PSMTXRotAxisRad",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (m, const Vec *axis, rad) takes sinf/cosf, then calls fn_80238E94. fn_80238E94 normalizes the axis with frsqrte and builds the 1-cos rotation, i.e. __PSMTXRotAxisRadInternal. It sits right before PSMTXTrans (fn_80238FB4), which is the SDK mtx.c order.",
+   "callers": [
+    "src/matching/fn_80291F84.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx",
+   "aurora_symbol": "C_MTXRotAxisRad"
+  },
+  {
+   "symbol": "fn_80238FB4",
+   "address": "0x80238FB4",
+   "region": "sdk",
+   "sdk_name": "PSMTXTrans",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_802924E0.c",
+    "src/matching/fn_80292538.c",
+    "src/matching/fn_80292A60.c",
+    "src/matching/fn_802970A0.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx",
+   "aurora_symbol": "C_MTXTrans"
+  },
+  {
+   "symbol": "fn_80238FE8",
+   "address": "0x80238FE8",
+   "region": "sdk",
+   "sdk_name": "PSMTXScale",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_802923E0.c",
+    "src/matching/fn_80292A60.c",
+    "src/matching/fn_802970A0.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx",
+   "aurora_symbol": "C_MTXScale"
+  },
+  {
+   "symbol": "fn_80239010",
+   "address": "0x80239010",
+   "region": "sdk",
+   "sdk_name": "PSMTXQuat",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_802929C0.c",
+    "src/matching/fn_80292A00.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx",
+   "aurora_symbol": "C_MTXQuat"
+  },
+  {
+   "symbol": "fn_802390B4",
+   "address": "0x802390B4",
+   "region": "sdk",
+   "sdk_name": "PSMTXMultVec",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: The paired-single sequence is identical to SDK PSMTXMultVec. It loads src xy, then z with W=1 so translation is included, applies ps_mul/ps_madd/ps_sum0 to rows 0x0/0x8, 0x10/0x18 and 0x20/0x28, and stores 3 floats. It is the first function after PSMTXQuat (fn_80239010).",
+   "callers": [
+    "src/matching/fn_8028B498.c",
+    "src/matching/fn_80291B84.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx",
+   "aurora_symbol": "C_MTXMultVec"
+  },
+  {
+   "symbol": "fn_80239108",
+   "address": "0x80239108",
+   "region": "sdk",
+   "sdk_name": "PSMTXMultVecArray",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (m, src, dst, count): subi count,1; mtctr; ps_merge00/11 of the rows; ps_madds0 against the translation pair (f3); psq_lu/psq_stu loop. This is the SDK PSMTXMultVecArray pipeline.",
+   "callers": [
+    "src/matching/fn_80291BB4.c",
+    "src/matching/fn_802A5EF8.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx",
+   "aurora_symbol": "C_MTXMultVecArray"
+  },
+  {
+   "symbol": "fn_80239194",
+   "address": "0x80239194",
+   "region": "sdk",
+   "sdk_name": "PSMTXMultVecSR",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It does ps_mul and ps_sum0 on the row xy, then ps_madd with the row's [2..3] pair against (z,1) from a W=1 load. This is the exact SDK PSMTXMultVecSR instruction order. There is no loop, and it follows MultVecArray.",
+   "callers": [
+    "src/matching/fn_80291BE4.c",
+    "src/matching/fn_802928F4.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx",
+   "aurora_symbol": "C_MTXMultVecSR"
+  },
+  {
+   "symbol": "fn_802391E8",
+   "address": "0x802391E8",
+   "region": "sdk",
+   "sdk_name": "PSMTXMultVecArraySR",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It loads m[r][2] with psq_l W=1 (offsets 0x8, 0x18, 0x28) and uses ps_muls0 instead of ps_madds0 against translation, with a count loop. This matches SDK PSMTXMultVecArraySR exactly.",
+   "callers": [
+    "src/matching/fn_80291C14.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx",
+   "aurora_symbol": "C_MTXMultVecArraySR"
+  },
+  {
+   "symbol": "fn_80239270",
+   "address": "0x80239270",
+   "region": "sdk",
+   "sdk_name": "C_MTXFrustum",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (Mtx44, t, b, l, r, n, f): tmp = 1/(r-l); m00 = 2n*tmp; m02 = (r+l)*tmp; m11 = 2n/(t-b); m12 = (t+b)/(t-b); m22 = -n/(f-n); m23 = -(f*n)/(f-n); m32 = -1. This is the SDK mtx44.c body with the same argument order.",
+   "callers": [
+    "src/matching/fn_802970A0.c",
+    "src/matching/fn_80299188.c",
+    "src/matching/fn_80299238.c",
+    "src/matching/fn_802992F8.c",
+    "src/matching/fn_802993C8.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx"
+  },
+  {
+   "symbol": "fn_8023930C",
+   "address": "0x8023930C",
+   "region": "sdk",
+   "sdk_name": "C_MTXOrtho",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Same argument order. m00 = 2/(r-l); m03 = -(r+l)/(r-l); m11 = 2/(t-b); m13 = -(t+b)/(t-b); m22 = -1/(f-n); m23 = -f/(f-n); m33 = 1. This is exactly SDK C_MTXOrtho.",
+   "callers": [
+    "src/matching/fn_802970A0.c",
+    "src/matching/fn_8029C9B0.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx"
+  },
+  {
+   "symbol": "fn_802393A4",
+   "address": "0x802393A4",
+   "region": "sdk",
+   "sdk_name": "PSVECSubtract",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: psq_l xy of a and b, ps_sub, store xy; then z with W=1, ps_sub, store. This is the SDK PSVECSubtract sequence (0x24 bytes).",
+   "callers": [
+    "src/matching/fn_802924BC.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx",
+   "aurora_symbol": "C_VECSubtract"
+  },
+  {
+   "symbol": "fn_802393C8",
+   "address": "0x802393C8",
+   "region": "sdk",
+   "sdk_name": "PSVECNormalize",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It loads 0.5 and 3.0, sums the squares with ps_mul/ps_madd/ps_sum0, then frsqrte plus one NR step (fmuls, fmuls by half, fnmsubs with three, fmuls), then ps_muls0 on xy and z and stores them. This is the exact SDK PSVECNormalize.",
+   "callers": [
+    "src/matching/fn_80292648.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx"
+  },
+  {
+   "symbol": "fn_8023940C",
+   "address": "0x8023940C",
+   "region": "sdk",
+   "sdk_name": "PSVECSquareMag",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: psq_l xy, ps_mul, lfs z, ps_madd, ps_sum0, returning f1. This is the SDK PSVECSquareMag (0x18 bytes).",
+   "callers": [
+    "src/matching/fn_80292458.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx"
+  },
+  {
+   "symbol": "fn_80239424",
+   "address": "0x80239424",
+   "region": "sdk",
+   "sdk_name": "PSVECMag",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It computes the square magnitude, builds zero as half-half, and branches out with fcmpu/beq when it is zero. Otherwise it does frsqrte plus NR and returns sqmag*rsqrt. This is the SDK PSVECMag sequence.",
+   "callers": [
+    "src/matching/fn_80291DE4.c",
+    "src/matching/fn_80292438.c",
+    "src/matching/fn_80292648.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx"
+  },
+  {
+   "symbol": "fn_80239468",
+   "address": "0x80239468",
+   "region": "sdk",
+   "sdk_name": "PSVECDotProduct",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It loads yz at +4 of both inputs and does ps_mul, loads xy at +0 and does ps_madd, then ps_sum0 into f1. This is the SDK PSVECDotProduct instruction sequence.",
+   "callers": [
+    "src/matching/fn_80291CD8.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx",
+   "aurora_symbol": "C_VECDotProduct"
+  },
+  {
+   "symbol": "fn_80239488",
+   "address": "0x80239488",
+   "region": "sdk",
+   "sdk_name": "PSVECCrossProduct",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Its ps_merge10/ps_mul/ps_muls0/ps_msub x2/ps_merge11/ps_merge01/ps_neg sequence stores x at +0 and yz at +4. This is the SDK PSVECCrossProduct.",
+   "callers": [
+    "src/matching/fn_80291DE4.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx",
+   "aurora_symbol": "C_VECCrossProduct"
+  },
+  {
+   "symbol": "fn_802394C4",
+   "address": "0x802394C4",
+   "region": "sdk",
+   "sdk_name": "C_QUATSlerp",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It takes a 4D dot product, negates and flips tq when it is below 0, and tests cos <= 1-QUAT_EPSILON (0.99999). On that path it does acosf (fn_80262A58 wraps acos) and sinf ratios; otherwise it lerps with tp = 1-t and tq *= t. This is the exact SDK quat.c C_QUATSlerp.",
+   "callers": [
+    "src/matching/fn_80291CF8.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_mtx"
+  },
+  {
+   "symbol": "fn_8023A4B0",
+   "address": "0x8023A4B0",
+   "region": "sdk",
+   "sdk_name": "DVDConvertPathToEntrynum",
+   "evidence": "inferred from 3 note mention(s)",
+   "callers": [
+    "src/matching/fn_801C63EC.c",
+    "src/matching/fn_801C64DC.c",
+    "src/matching/fn_801CC62C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_dvd"
+  },
+  {
+   "symbol": "fn_8023A7A4",
+   "address": "0x8023A7A4",
+   "region": "sdk",
+   "sdk_name": "DVDFastOpen",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_801C63EC.c",
+    "src/matching/fn_801C64DC.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_dvd"
+  },
+  {
+   "symbol": "fn_8023A818",
+   "address": "0x8023A818",
+   "region": "sdk",
+   "sdk_name": "DVDOpen",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_80008194.c",
+    "src/matching/fn_80097720.c",
+    "src/matching/fn_80097A1C.c",
+    "src/matching/fn_801E36A0.c",
+    "src/matching/fn_802159E0.c",
+    "src/matching/fn_802168CC.c",
+    "src/matching/fn_802193BC.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_dvd"
+  },
+  {
+   "symbol": "fn_8023A8E0",
+   "address": "0x8023A8E0",
+   "region": "sdk",
+   "sdk_name": "DVDClose",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Body is DVDCancel(&fi->cb); return TRUE. fn_8023D088 is DVDCancel: it calls DVDCancelAsync (fn_8023CE18) with cbForCancelSync (fn_8023D134), then loops OSSleepThread on block->state/command. It follows DVDOpen (fn_8023A818, which carries the 'file not found' OSReport), matching dvdfs.c.",
+   "callers": [
+    "src/matching/fn_80008170.c",
+    "src/matching/fn_80097720.c",
+    "src/matching/fn_801C6384.c",
+    "src/matching/fn_801E3648.c",
+    "src/matching/fn_802159E0.c",
+    "src/matching/fn_80216030.c",
+    "src/matching/fn_802163FC.c",
+    "src/matching/fn_80216744.c",
+    "src/matching/fn_80217830.c",
+    "src/matching/fn_80217CB0.c",
+    "src/matching/fn_80218678.c",
+    "src/matching/fn_80218DDC.c",
+    "src/matching/fn_80219ACC.c",
+    "src/matching/fn_80219B24.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_dvd"
+  },
+  {
+   "symbol": "fn_8023AB28",
+   "address": "0x8023AB28",
+   "region": "sdk",
+   "sdk_name": "DVDChangeDir",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_801C62E4.c",
+    "src/matching/fn_801CC578.c",
+    "src/matching/fn_801CC598.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_dvd"
+  },
+  {
+   "symbol": "fn_8023AB88",
+   "address": "0x8023AB88",
+   "region": "sdk",
+   "sdk_name": "DVDReadAsyncPrio",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_80007BFC.c",
+    "src/matching/fn_80008000.c",
+    "src/matching/fn_80097720.c",
+    "src/matching/fn_80097A1C.c",
+    "src/matching/fn_801C64DC.c",
+    "src/matching/fn_801C6714.c",
+    "src/matching/fn_801C6C7C.c",
+    "src/matching/fn_801C6E14.c",
+    "src/matching/fn_801E36A0.c",
+    "src/matching/fn_802159E0.c",
+    "src/matching/fn_80216744.c",
+    "src/matching/fn_802168CC.c",
+    "src/matching/fn_802193BC.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_dvd"
+  },
+  {
+   "symbol": "fn_8023AC78",
+   "address": "0x8023AC78",
+   "region": "sdk",
+   "sdk_name": "DVDGetTransferredSize",
+   "evidence": "decompiled source heading (8023.md)",
+   "callers": [
+    "src/matching/fn_80007EC0.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_dvd"
+  },
+  {
+   "symbol": "fn_8023CD10",
+   "address": "0x8023CD10",
+   "region": "sdk",
+   "sdk_name": "DVDGetCommandBlockStatus",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Under OSDisableInterrupts it reads block->state (+0xC); if that is 3 (COVER_CLOSED) it returns 1 (BUSY), else the state. This is the exact SDK body.",
+   "callers": [
+    "src/matching/fn_80007EC0.c",
+    "src/matching/fn_80097720.c",
+    "src/matching/fn_801C64DC.c",
+    "src/matching/fn_801C6714.c",
+    "src/matching/fn_801C6C7C.c",
+    "src/matching/fn_801C6E14.c",
+    "src/matching/fn_802159E0.c",
+    "src/matching/fn_80216030.c",
+    "src/matching/fn_802163FC.c",
+    "src/matching/fn_80216744.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_dvd"
+  },
+  {
+   "symbol": "DVDGetDriveStatus",
+   "address": "0x8023CD5C",
+   "region": "sdk",
+   "sdk_name": "DVDGetDriveStatus",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_801C6224.c",
+    "src/matching/fn_801D168C.c",
+    "src/matching/fn_802168CC.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_dvd"
+  },
+  {
+   "symbol": "fn_8023CE18",
+   "address": "0x8023CE18",
+   "region": "sdk",
+   "sdk_name": "DVDCancelAsync",
+   "evidence": "decompiled source heading (8023.md)",
+   "callers": [
+    "src/matching/fn_801C6714.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_dvd"
+  },
+  {
+   "symbol": "fn_8023D088",
+   "address": "0x8023D088",
+   "region": "sdk",
+   "sdk_name": "DVDCancel",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_802193BC.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_dvd"
+  },
+  {
+   "symbol": "fn_8023D160",
+   "address": "0x8023D160",
+   "region": "sdk",
+   "sdk_name": "DVDCheckDisk",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It derives the state from FatalErrorFlag, PausingFlag, executing and DummyCommandBlock. States 1/2/9/10 give TRUE; -1/3-7/11 give FALSE; 0/8 read __DIRegs[1] (0xCC006004) and test bits 2 and 0. This is the exact SDK dvd.c DVDCheckDisk switch.",
+   "callers": [
+    "src/matching/fn_801DBF94.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_dvd"
+  },
+  {
+   "symbol": "fn_8023DC88",
+   "address": "0x8023DC88",
+   "region": "sdk",
+   "sdk_name": "VISetPreRetraceCallback",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It swaps lbl_80347A74 under interrupt disable and returns the old value. The retrace handler fn_8023DA58 calls lbl_80347A74 via blrl at 0x8023DB24 with retraceCount, right after retraceCount++ and before VISetRegs work, so this is PreCB.",
+   "callers": [
+    "src/matching/fn_801D2414.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8023DCCC",
+   "address": "0x8023DCCC",
+   "region": "sdk",
+   "sdk_name": "VISetPostRetraceCallback",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It swaps lbl_80347A78, which the retrace handler calls at 0x8023DC4C at the end, after the register flush. That makes it PostCB.",
+   "callers": [
+    "src/matching/fn_801DC62C.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8023DFB0",
+   "address": "0x8023DFB0",
+   "region": "sdk",
+   "sdk_name": "VIInit",
+   "evidence": "decompiled source heading (8023.md)",
+   "callers": [
+    "src/matching/fn_801DC62C.c"
+   ],
+   "aurora": "stub",
+   "aurora_library": "aurora_vi"
+  },
+  {
+   "symbol": "fn_8023E460",
+   "address": "0x8023E460",
+   "region": "sdk",
+   "sdk_name": "VIWaitForRetrace",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_801D1AE8.c",
+    "src/matching/fn_801D1ED4.c",
+    "src/matching/fn_801DC420.c",
+    "src/matching/fn_801DC504.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8023E928",
+   "address": "0x8023E928",
+   "region": "sdk",
+   "sdk_name": "VIConfigure",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: From the asm: OSDisableInterrupts, then a block of 7 OSReports where the first and last are the same string (+0x260), which is the DEBUG_PAL caution banner. It switches on tv/nonInter, passes the forbidden-mode message to fn_801DBA70 with tvInBootrom, calls getTiming (fn_8023DD10), and makes many updates to the shadow change mask lbl_80347A88/8C. It sits between setVerticalRegs and VIConfigurePan.",
+   "callers": [
+    "src/matching/fn_801D1C04.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_vi"
+  },
+  {
+   "symbol": "fn_8023F4E4",
+   "address": "0x8023F4E4",
+   "region": "sdk",
+   "sdk_name": "VIFlush",
+   "evidence": "decompiled source heading (8023.md)",
+   "callers": [
+    "src/matching/fn_801D1AE8.c",
+    "src/matching/fn_801D1ED4.c",
+    "src/matching/fn_801DC420.c",
+    "src/matching/fn_801DC504.c"
+   ],
+   "aurora": "stub",
+   "aurora_library": "aurora_vi"
+  },
+  {
+   "symbol": "fn_8023F614",
+   "address": "0x8023F614",
+   "region": "sdk",
+   "sdk_name": "VISetNextFrameBuffer",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Under interrupt disable it sets HorVer.bufAddr = fb and FBSet = 1, then calls setFbbRegs(&HorVer, &tfbb, &bfbb, &rtfbb, &rbfbb). The offsets fit the SDK HorVer layout with HorVer at lbl_803181C8+0xF0: bufAddr +0x30, tfbb +0x34, bfbb +0x38, rtfbb +0x4C, rbfbb +0x50.",
+   "callers": [
+    "src/matching/fn_801D1AE8.c",
+    "src/matching/fn_801D1ED4.c",
+    "src/matching/fn_801DC420.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8023F680",
+   "address": "0x8023F680",
+   "region": "sdk",
+   "sdk_name": "VIGetCurrentFrameBuffer",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns lbl_80347AAC. The retrace handler stores NextBufAddr (lbl_80347AA8) into it at 0x8023DC18, so it is CurrBufAddr. VIGetNextFrameBuffer would read HorVer.bufAddr instead.",
+   "callers": [
+    "src/matching/fn_801D1D2C.c",
+    "src/matching/fn_801D1ED4.c",
+    "src/matching/fn_801D22CC.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8023F688",
+   "address": "0x8023F688",
+   "region": "sdk",
+   "sdk_name": "VISetBlack",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It sets HorVer.black (+0x40, i.e. 0x130) = arg, then calls setVerticalRegs(AdjustedDispPosY, DispSizeY, tm->equ, acv, prbOdd, prbEven, psbOdd, psbEven, black). This is the exact SDK VISetBlack.",
+   "callers": [
+    "src/matching/fn_801DC420.c",
+    "src/matching/fn_801DC504.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8023F704",
+   "address": "0x8023F704",
+   "region": "sdk",
+   "sdk_name": "VIGetRetraceCount",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns lbl_80347A64, which the retrace handler increments and passes to the Pre/Post callbacks (retraceCount). It is followed by getCurrentFieldEvenOdd (fn_8023F70C, which reads VI regs 0xCC00202C/2E) and then VIGetNextField, as in vi.c.",
+   "callers": [
+    "src/matching/fn_801DC420.c",
+    "src/matching/fn_802970A0.c",
+    "src/matching/main.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8023F774",
+   "address": "0x8023F774",
+   "region": "sdk",
+   "sdk_name": "VIGetNextField",
+   "evidence": "decompiled source heading (8023.md)",
+   "callers": [
+    "src/matching/main.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "VIGetTvFormat",
+   "address": "0x8023F8B4",
+   "region": "sdk",
+   "sdk_name": "VIGetTvFormat",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_801D1C04.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_vi"
+  },
+  {
+   "symbol": "fn_8023FAC4",
+   "address": "0x8023FAC4",
+   "region": "sdk",
+   "sdk_name": "PADClamp",
+   "evidence": "inferred from 2 note mention(s)",
+   "callers": [
+    "src/matching/fn_801D6E58.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_pad"
+  },
+  {
+   "symbol": "fn_80240430",
+   "address": "0x80240430",
+   "region": "sdk",
+   "sdk_name": "PADReset",
+   "evidence": "decompiled source heading (8024.md)",
+   "callers": [
+    "src/matching/fn_801D6E58.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_pad"
+  },
+  {
+   "symbol": "fn_80240530",
+   "address": "0x80240530",
+   "region": "sdk",
+   "sdk_name": "PADRecalibrate",
+   "evidence": "decompiled source heading (8024.md)",
+   "callers": [
+    "src/matching/fn_801D71C4.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_pad"
+  },
+  {
+   "symbol": "fn_80240634",
+   "address": "0x80240634",
+   "region": "sdk",
+   "sdk_name": "PADInit",
+   "evidence": "decompiled source heading (8024.md)",
+   "callers": [
+    "src/matching/fn_801D722C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_pad"
+  },
+  {
+   "symbol": "fn_8024084C",
+   "address": "0x8024084C",
+   "region": "sdk",
+   "sdk_name": "PADRead",
+   "evidence": "inferred from 2 note mention(s)",
+   "callers": [
+    "src/matching/fn_801D6E58.c",
+    "src/matching/fn_801D71C4.c",
+    "src/matching/fn_801D722C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_pad"
+  },
+  {
+   "symbol": "fn_80240BF8",
+   "address": "0x80240BF8",
+   "region": "sdk",
+   "sdk_name": "PADControlMotor",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_801D6C3C.c",
+    "src/matching/fn_801D6CBC.c",
+    "src/matching/fn_801D6E58.c",
+    "src/matching/fn_801D71C4.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_pad"
+  },
+  {
+   "symbol": "fn_80241AB4",
+   "address": "0x80241AB4",
+   "region": "sdk",
+   "sdk_name": "AIInit",
+   "evidence": "decompiled source heading (8024.md)",
+   "callers": [
+    "src/matching/fn_80219D78.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80241FC8",
+   "address": "0x80241FC8",
+   "region": "sdk",
+   "sdk_name": "ARGetDMAStatus",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Under OSDisableInterrupts it returns *(u16*)0xCC00500A (__DSPRegs[5]) & 0x200. This is the exact SDK ar.c body, placed after ARRegisterDMACallback (fn_80241F84).",
+   "callers": [
+    "src/matching/fn_8022A854.c",
+    "src/matching/fn_8022ACA8.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_802420F4",
+   "address": "0x802420F4",
+   "region": "sdk",
+   "sdk_name": "ARInit",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_80219D78.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_os"
+  },
+  {
+   "symbol": "fn_802421B8",
+   "address": "0x802421B8",
+   "region": "sdk",
+   "sdk_name": "ARGetBaseAddress",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns the constant 0x4000, the SDK ARGetBaseAddress. It sits right after ARInit (fn_802420F4) and is followed by the 8-byte fn_802421C0, which returns a global (ARGetSize).",
+   "callers": [
+    "src/matching/fn_8022A854.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80243C04",
+   "address": "0x80243C04",
+   "region": "sdk",
+   "sdk_name": "ARQInit",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Guarded by an init flag (lbl_80347B64). It calls OSRegisterVersion, clears the Hi/Lo queue heads, sets chunk size 0x1000 and registers the ISR fn_80243B38 through ARRegisterDMACallback. It then clears the pending and callback pointers and sets the flag, which is exactly ARQ.c ARQInit.",
+   "callers": [
+    "src/matching/fn_80219D78.c"
+   ],
+   "aurora": "stub",
+   "aurora_library": "aurora_os"
+  },
+  {
+   "symbol": "fn_80243C74",
+   "address": "0x80243C74",
+   "region": "sdk",
+   "sdk_name": "ARQPostRequest",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Takes (request, owner, type, priority, source, dest, length, callback), fills the request and defaults the callback to __ARQCallbackHack. With interrupts disabled it enqueues to the Lo (0) or Hi (1) queue. If nothing is pending it pops the Hi task: ARStartDMA with src/dst swapped by type, then sets the pending request and callback. Otherwise it services the Lo queue. Matches ARQPostRequest.",
+   "callers": [
+    "src/matching/fn_8022A854.c",
+    "src/matching/fn_8022ACA8.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_os"
+  },
+  {
+   "symbol": "fn_80243DD0",
+   "address": "0x80243DD0",
+   "region": "sdk",
+   "sdk_name": "ARQSetChunkSize",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Writes __ARQChunkSize (lbl_80347B60, the global ARQInit sets to 0x1000) rounded up to a multiple of 32. This is the exact ARQSetChunkSize.",
+   "callers": [
+    "src/matching/fn_8022A854.c",
+    "src/matching/fn_8022ACA8.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80243DF0",
+   "address": "0x80243DF0",
+   "region": "sdk",
+   "sdk_name": "ARQGetChunkSize",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: An 8-byte getter that returns lbl_80347B60 (the ARQ chunk size). It directly follows ARQSetChunkSize.",
+   "callers": [
+    "src/matching/fn_8022A854.c",
+    "src/matching/fn_8022ACA8.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80245758",
+   "address": "0x80245758",
+   "region": "sdk",
+   "sdk_name": "CARDInit",
+   "evidence": "decompiled source heading (8024.md)",
+   "callers": [
+    "src/matching/fn_801DC62C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "fn_80245960",
+   "address": "0x80245960",
+   "region": "sdk",
+   "sdk_name": "CARDGetResultCode",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns -128 when chan is outside [0,2), otherwise __CARDBlock[chan].result (offset +4 in the 0x110-byte control blocks at 0x80318360). This is the exact CARDBios.c CARDGetResultCode.",
+   "callers": [
+    "src/matching/fn_801A2500.c",
+    "src/matching/fn_801A2670.c",
+    "src/matching/fn_801A28F4.c",
+    "src/matching/fn_801A3510.c",
+    "src/matching/fn_801A3A10.c",
+    "src/matching/fn_801A3B30.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "fn_80245990",
+   "address": "0x80245990",
+   "region": "sdk",
+   "sdk_name": "CARDFreeBlocks",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Calls __CARDGetControlBlock, then gets the FAT and dir blocks; if either is null it returns BROKEN (-6) through an inlined __CARDPutControlBlock. It computes byteNotUsed = sectorSize*fat[3] and counts the 127 dir entries whose fileName[0] (+8) is 0xFF. Matches CARDFreeBlocks.",
+   "callers": [
+    "src/matching/fn_801A28F4.c",
+    "src/matching/fn_801A2D60.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "fn_802470A8",
+   "address": "0x802470A8",
+   "region": "sdk",
+   "sdk_name": "CARDGetXferredBytes",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns __CARDBlock[chan].xferred. It follows the CARDRdwr.c sequence BlockReadCallback, __CARDRead (0x64), BlockWriteCallback, __CARDWrite (0x64), and comes just before __CARDGetFatBlock (CARDBlock.c).",
+   "callers": [
+    "src/matching/fn_801A3A10.c",
+    "src/matching/fn_801A3B30.c",
+    "src/matching/fn_801A4070.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "fn_802480AC",
+   "address": "0x802480AC",
+   "region": "sdk",
+   "sdk_name": "CARDCheckExAsync",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_801A2500.c",
+    "src/matching/fn_801A28F4.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "fn_80248708",
+   "address": "0x80248708",
+   "region": "sdk",
+   "sdk_name": "CARDProbeEx",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_801A28AC.c",
+    "src/matching/fn_801A28F4.c",
+    "src/matching/fn_801A3510.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "fn_80248DCC",
+   "address": "0x80248DCC",
+   "region": "sdk",
+   "sdk_name": "CARDMountAsync",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_801A2500.c",
+    "src/matching/fn_801A2670.c",
+    "src/matching/fn_801A28F4.c",
+    "src/matching/fn_801A3510.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "fn_80249008",
+   "address": "0x80249008",
+   "region": "sdk",
+   "sdk_name": "CARDUnmount",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_801A2500.c",
+    "src/matching/fn_801A2670.c",
+    "src/matching/fn_801A28F4.c",
+    "src/matching/fn_801A2C58.c",
+    "src/matching/fn_801A2CC4.c",
+    "src/matching/fn_801A2D60.c",
+    "src/matching/fn_801A3510.c",
+    "src/matching/fn_801A372C.c",
+    "src/matching/fn_801A3A10.c",
+    "src/matching/fn_801A3B30.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "fn_80249850",
+   "address": "0x80249850",
+   "region": "sdk",
+   "sdk_name": "CARDFormatAsync",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: A (chan, callback) wrapper that returns __CARDFormatRegionAsync(chan, encodeGetter(), callback) with no sync. This is CARDFormat.c CARDFormatAsync. The game passes a real callback.",
+   "callers": [
+    "src/matching/fn_801A2670.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "fn_80249B18",
+   "address": "0x80249B18",
+   "region": "sdk",
+   "sdk_name": "CARDOpen",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_801A2D60.c",
+    "src/matching/fn_801A4070.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "fn_80249C90",
+   "address": "0x80249C90",
+   "region": "sdk",
+   "sdk_name": "CARDClose",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_801A2D60.c",
+    "src/matching/fn_801A3A10.c",
+    "src/matching/fn_801A3B30.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "fn_80249E1C",
+   "address": "0x80249E1C",
+   "region": "sdk",
+   "sdk_name": "CARDCreateAsync",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns NAMETOOLONG (-12) when strlen(name) > 32 and -128 when the size is zero or not sector-aligned. It scans 127 dir entries for a free slot and for a duplicate (gameName, company, fileName), returning EXIST (-7), NOENT (-8) or INSSPACE (-9). It then fills the entry and fileInfo and calls __CARDAllocBlock with CreateCallbackFat. Matches CARDCreateAsync.",
+   "callers": [
+    "src/matching/fn_801A3B30.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "fn_8024A324",
+   "address": "0x8024A324",
+   "region": "sdk",
+   "sdk_name": "CARDReadAsync",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Checks 512-byte alignment, then calls __CARDSeek and __CARDAccess (falling back to __CARDIsPublic on NOPERM). It does DCInvalidateRange and sets the default api callback. Its first __CARDRead is clamped to the sector boundary and uses ReadCallback. This is the exact CARDRead.c CARDReadAsync.",
+   "callers": [
+    "src/matching/fn_801A4070.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "fn_8024A46C",
+   "address": "0x8024A46C",
+   "region": "sdk",
+   "sdk_name": "CARDRead",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Calls fn_8024A324 (CARDReadAsync) with __CARDSyncCallback; on success it returns __CARDSync(fileInfo->chan). This is the synchronous CARDRead.",
+   "callers": [
+    "src/matching/fn_801A2D60.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "fn_8024A6D4",
+   "address": "0x8024A6D4",
+   "region": "sdk",
+   "sdk_name": "CARDWriteAsync",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Calls __CARDSeek, rejects a non-sector-aligned offset or length with -128 and calls __CARDAccess. It then does DCStoreRange(buf), stores card->buffer and calls __CARDEraseSector with EraseCallback. This is the exact CARDWrite.c CARDWriteAsync.",
+   "callers": [
+    "src/matching/fn_801A3B30.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "fn_8024A88C",
+   "address": "0x8024A88C",
+   "region": "sdk",
+   "sdk_name": "CARDDeleteAsync",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Takes (chan, fileName, callback): __CARDGetFileNo, then BUSY if __CARDIsOpened. It saves startBlock, memsets the dir entry to 0xFF and calls __CARDUpdateDir with DeleteCallback, which frees the blocks. Because it takes a name, not a fileNo, it is CARDDeleteAsync and not CARDFastDeleteAsync.",
+   "callers": [
+    "src/matching/fn_801A3B30.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "fn_8024AB94",
+   "address": "0x8024AB94",
+   "region": "sdk",
+   "sdk_name": "CARDGetStatus",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Requires fileNo in 0..126 and runs the access/public check. It copies gameName, company, length*sectorSize, fileName, time, bannerFormat, iconAddr, iconFormat, iconSpeed and commentAddr, then calls UpdateIconOffsets and __CARDPutControlBlock. Matches CARDStat.c CARDGetStatus.",
+   "callers": [
+    "src/matching/fn_801A388C.c",
+    "src/matching/fn_801A3B30.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "fn_8024AE34",
+   "address": "0x8024AE34",
+   "region": "sdk",
+   "sdk_name": "CARDSetStatus",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Wraps fn_8024ACC0 with __CARDSyncCallback and then calls __CARDSync(chan). fn_8024ACC0 is clearly CARDSetStatusAsync: it validates iconAddr < 512 and commentAddr, writes the banner/icon/comment fields, sets time from OSGetTime and calls __CARDUpdateDir. So this is CARDSetStatus.",
+   "callers": [
+    "src/matching/fn_801A3A10.c",
+    "src/matching/fn_801A3B30.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "fn_8024B18C",
+   "address": "0x8024B18C",
+   "region": "sdk",
+   "sdk_name": "CARDSetAttributes",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow (medium confidence), confirmed by an adversarial verifier: Takes (chan, fileNo, u8 attr): __CARDGetStatusEx (fn_8024AE7C) into a stack CARDDir, sets permission = attr, calls __CARDSetStatusExAsync (fn_8024AF38) with __CARDSyncCallback, then __CARDSync. That is CARDSetAttributes with the stripped CARDSetAttributesAsync inlined. No other CARD API takes (chan, fileNo, u8). It is the last CARD function, after the CARDStatEx helpers and before GX. The game passes attr 4 (CARD_ATTR_PUBLIC).",
+   "callers": [
+    "src/matching/fn_801A3B30.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_card"
+  },
+  {
+   "symbol": "GXInitFifoBase",
+   "address": "0x8024C514",
+   "region": "sdk",
+   "sdk_name": "GXInitFifoBase",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_801D1D2C.c",
+    "src/matching/fn_801D22CC.c"
+   ],
+   "aurora": "stub",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024C5F0",
+   "address": "0x8024C5F0",
+   "region": "sdk",
+   "sdk_name": "GXInitFifoLimits",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Source stores args to fifo[3]/fifo[4] (GXFifoObj hiWatermark +0xC, loWatermark +0x10); 0xC bytes; between GXInitFifoPtrs (8024C580) and GXSetCPUFifo per GXFifo.c order; caller passes (fifo, hi, lo).",
+   "callers": [
+    "src/matching/fn_801D1D2C.c",
+    "src/matching/fn_801D22CC.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "GXSetCPUFifo",
+   "address": "0x8024C5FC",
+   "region": "sdk",
+   "sdk_name": "GXSetCPUFifo",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_801D1D2C.c",
+    "src/matching/fn_801D22CC.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "GXSetGPFifo",
+   "address": "0x8024C70C",
+   "region": "sdk",
+   "sdk_name": "GXSetGPFifo",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_801D1D2C.c",
+    "src/matching/fn_801D22CC.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024C980",
+   "address": "0x8024C980",
+   "region": "sdk",
+   "sdk_name": "GXGetGPStatus",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: gx->cpStatus(+0xC) = __cpReg[0]; five GXBool* outs get bits 0..4 (overhi, underlow, readIdle, cmdIdle, brkpt) exactly as SDK GXGetGPStatus.",
+   "callers": [
+    "src/matching/fn_801D1DE0.c",
+    "src/matching/fn_801D20D8.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024C9D0",
+   "address": "0x8024C9D0",
+   "region": "sdk",
+   "sdk_name": "GXGetFifoBase",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns fifo[0] (GXFifoObj base); sits right before GXGetFifoSize and __GXFifoInit (8024C9E0) in GXFifo.c.",
+   "callers": [
+    "src/matching/fn_801D1ED4.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8024C9D8",
+   "address": "0x8024C9D8",
+   "region": "sdk",
+   "sdk_name": "GXGetFifoSize",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns fifo[2] (GXFifoObj size at +8); follows GXGetFifoBase, precedes __GXFifoInit.",
+   "callers": [
+    "src/matching/fn_801D1ED4.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8024CC24",
+   "address": "0x8024CC24",
+   "region": "sdk",
+   "sdk_name": "GXGetCPUFifo",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_801D1D2C.c",
+    "src/matching/fn_801D1ED4.c",
+    "src/matching/fn_801D22CC.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024CC34",
+   "address": "0x8024CC34",
+   "region": "sdk",
+   "sdk_name": "GXGetOverflowCount",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns lbl_80347BB8, which the CP interrupt handler increments at 8024C460-C470 when cpEnable overflow and cpStatus overhi are set (then calls __GXWriteFifoIntEnable/Reset) = __GXOverflowCount; follows GXGetCPUFifo/GXGetGPFifo (CC24/CC2C); read-only so not GXResetOverflowCount.",
+   "callers": [
+    "src/matching/fn_801D1DE0.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8024CD94",
+   "address": "0x8024CD94",
+   "region": "sdk",
+   "sdk_name": "GXSetVtxDesc",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: switch(attr) edits vcdLo(+0x14)/vcdHi(+0x18) fields per GXAttr, NRM(10)/NBT(25) via hasNormals/hasBinormals/normalType then vcdLo bits 11-12, dirtyState |= 8: SDK GXSetVtxDesc.",
+   "callers": [
+    "src/matching/fn_801E1F3C.c",
+    "src/matching/fn_80231360.c",
+    "src/matching/fn_8029AF68.c",
+    "src/matching/fn_8029AFA0.c",
+    "src/matching/fn_8029AFF0.c",
+    "src/matching/fn_8029B058.c",
+    "src/matching/fn_8029B0A8.c",
+    "src/matching/fn_8029B110.c",
+    "src/matching/fn_8029B160.c",
+    "src/matching/fn_8029B1E0.c",
+    "src/matching/fn_8029B248.c",
+    "src/matching/fn_8029DEDC.c",
+    "src/matching/fn_8029E5CC.c",
+    "src/matching/fn_8029F0F8.c",
+    "src/matching/fn_8029F680.c",
+    "src/matching/fn_8029FE0C.c",
+    "src/matching/fn_802A02E8.c",
+    "src/matching/fn_802A07C0.c",
+    "src/matching/fn_802A0DE8.c",
+    "src/matching/fn_802A2770.c",
+    "src/matching/fn_802A2A8C.c",
+    "src/matching/fn_802A33EC.c",
+    "src/matching/fn_802A3790.c",
+    "src/matching/fn_802A404C.c",
+    "src/matching/fn_802A44F0.c",
+    "src/matching/fn_802A4FC8.c",
+    "src/matching/fn_802A5530.c",
+    "src/matching/fn_802AB608.c",
+    "src/matching/fn_802AB8FC.c",
+    "src/matching/fn_802ABB9C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024D25C",
+   "address": "0x8024D25C",
+   "region": "sdk",
+   "sdk_name": "GXClearVtxDesc",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_801E1F3C.c",
+    "src/matching/fn_80231360.c",
+    "src/matching/fn_8029AF68.c",
+    "src/matching/fn_8029AFA0.c",
+    "src/matching/fn_8029AFF0.c",
+    "src/matching/fn_8029B058.c",
+    "src/matching/fn_8029B0A8.c",
+    "src/matching/fn_8029B110.c",
+    "src/matching/fn_8029B160.c",
+    "src/matching/fn_8029B1E0.c",
+    "src/matching/fn_8029B248.c",
+    "src/matching/fn_8029DEDC.c",
+    "src/matching/fn_8029E5CC.c",
+    "src/matching/fn_8029F0F8.c",
+    "src/matching/fn_8029F680.c",
+    "src/matching/fn_8029FE0C.c",
+    "src/matching/fn_802A02E8.c",
+    "src/matching/fn_802A07C0.c",
+    "src/matching/fn_802A0DE8.c",
+    "src/matching/fn_802A2770.c",
+    "src/matching/fn_802A2A8C.c",
+    "src/matching/fn_802A33EC.c",
+    "src/matching/fn_802A3790.c",
+    "src/matching/fn_802A404C.c",
+    "src/matching/fn_802A44F0.c",
+    "src/matching/fn_802A4FC8.c",
+    "src/matching/fn_802A5530.c",
+    "src/matching/fn_802AB608.c",
+    "src/matching/fn_802AB8FC.c",
+    "src/matching/fn_802ABB9C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024D294",
+   "address": "0x8024D294",
+   "region": "sdk",
+   "sdk_name": "GXSetVtxAttrFmt",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (vtxfmt, attr, cnt, type, frac) edits vatA/B/C[vtxfmt] at +0x1C/+0x3C/+0x5C with the standard VAT bit layout incl. NRM index3 bit31, sets dirtyState|=0x10 and dirtyVAT |= 1<<vtxfmt.",
+   "callers": [
+    "src/matching/fn_801E1F3C.c",
+    "src/matching/fn_80231360.c",
+    "src/matching/fn_8029B248.c",
+    "src/matching/fn_8029CBD0.c",
+    "src/matching/fn_8029DCD0.c",
+    "src/matching/fn_8029DEDC.c",
+    "src/matching/fn_8029E1B4.c",
+    "src/matching/fn_8029E40C.c",
+    "src/matching/fn_8029E5CC.c",
+    "src/matching/fn_8029E850.c",
+    "src/matching/fn_8029EA5C.c",
+    "src/matching/fn_8029EC1C.c",
+    "src/matching/fn_8029EE78.c",
+    "src/matching/fn_8029EFD0.c",
+    "src/matching/fn_8029F0F8.c",
+    "src/matching/fn_8029F2A8.c",
+    "src/matching/fn_8029F400.c",
+    "src/matching/fn_8029F528.c",
+    "src/matching/fn_8029F680.c",
+    "src/matching/fn_8029F86C.c",
+    "src/matching/fn_8029F9F8.c",
+    "src/matching/fn_8029FB54.c",
+    "src/matching/fn_8029FCB0.c",
+    "src/matching/fn_8029FE0C.c",
+    "src/matching/fn_8029FFFC.c",
+    "src/matching/fn_802A018C.c",
+    "src/matching/fn_802A02E8.c",
+    "src/matching/fn_802A04D8.c",
+    "src/matching/fn_802A0668.c",
+    "src/matching/fn_802A07C0.c",
+    "src/matching/fn_802A09AC.c",
+    "src/matching/fn_802A0B38.c",
+    "src/matching/fn_802A0C90.c",
+    "src/matching/fn_802A0DE8.c",
+    "src/matching/fn_802A0FD4.c",
+    "src/matching/fn_802A2394.c",
+    "src/matching/fn_802A24CC.c",
+    "src/matching/fn_802A2604.c",
+    "src/matching/fn_802A2770.c",
+    "src/matching/fn_802A292C.c",
+    "src/matching/fn_802A2A8C.c",
+    "src/matching/fn_802A2C84.c",
+    "src/matching/fn_802A2E18.c",
+    "src/matching/fn_802A2F84.c",
+    "src/matching/fn_802A30FC.c",
+    "src/matching/fn_802A3274.c",
+    "src/matching/fn_802A33EC.c",
+    "src/matching/fn_802A35F0.c",
+    "src/matching/fn_802A3790.c",
+    "src/matching/fn_802A3994.c",
+    "src/matching/fn_802A3B34.c",
+    "src/matching/fn_802A3D08.c",
+    "src/matching/fn_802A3EDC.c",
+    "src/matching/fn_802A404C.c",
+    "src/matching/fn_802A44F0.c",
+    "src/matching/fn_802A46EC.c",
+    "src/matching/fn_802A4884.c",
+    "src/matching/fn_802A49F4.c",
+    "src/matching/fn_802A4C20.c",
+    "src/matching/fn_802A4E4C.c",
+    "src/matching/fn_802A4FC8.c",
+    "src/matching/fn_802A5530.c",
+    "src/matching/fn_802A5738.c",
+    "src/matching/fn_802A58DC.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024DA00",
+   "address": "0x8024DA00",
+   "region": "sdk",
+   "sdk_name": "GXSetArray",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: NBT->NRM, cpAttr=attr-9, CP writes 0x08 / 0xA0|cpAttr phys addr (&0x3FFFFFFF) and 0xB0|cpAttr stride, caching indexBase/indexStride for cpAttr-12 in 0..3.",
+   "callers": [
+    "src/matching/fn_80231360.c",
+    "src/matching/fn_8029DCD0.c",
+    "src/matching/fn_8029DEDC.c",
+    "src/matching/fn_8029E1B4.c",
+    "src/matching/fn_8029E40C.c",
+    "src/matching/fn_8029E5CC.c",
+    "src/matching/fn_8029E850.c",
+    "src/matching/fn_8029EA5C.c",
+    "src/matching/fn_8029EC1C.c",
+    "src/matching/fn_8029EE78.c",
+    "src/matching/fn_8029EFD0.c",
+    "src/matching/fn_8029F0F8.c",
+    "src/matching/fn_8029F2A8.c",
+    "src/matching/fn_8029F400.c",
+    "src/matching/fn_8029F528.c",
+    "src/matching/fn_8029F680.c",
+    "src/matching/fn_8029F86C.c",
+    "src/matching/fn_8029F9F8.c",
+    "src/matching/fn_8029FB54.c",
+    "src/matching/fn_8029FCB0.c",
+    "src/matching/fn_8029FE0C.c",
+    "src/matching/fn_8029FFFC.c",
+    "src/matching/fn_802A018C.c",
+    "src/matching/fn_802A02E8.c",
+    "src/matching/fn_802A04D8.c",
+    "src/matching/fn_802A0668.c",
+    "src/matching/fn_802A07C0.c",
+    "src/matching/fn_802A09AC.c",
+    "src/matching/fn_802A0B38.c",
+    "src/matching/fn_802A0C90.c",
+    "src/matching/fn_802A0DE8.c",
+    "src/matching/fn_802A0FD4.c",
+    "src/matching/fn_802A3B34.c",
+    "src/matching/fn_802A3D08.c",
+    "src/matching/fn_802A404C.c",
+    "src/matching/fn_802A49F4.c",
+    "src/matching/fn_802A4C20.c",
+    "src/matching/fn_802A4FC8.c",
+    "src/matching/fn_802AC5E8.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024DA8C",
+   "address": "0x8024DA8C",
+   "region": "sdk",
+   "sdk_name": "GXInvalidateVtxCache",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Only writes u8 0x48 (CP invalidate vertex cache command) to the WG pipe 0xCC008000.",
+   "callers": [
+    "src/matching/fn_8000DB88.c",
+    "src/matching/fn_8009B9B0.c",
+    "src/matching/fn_800D57E8.c",
+    "src/matching/fn_801D23E0.c",
+    "src/matching/fn_801DE504.c",
+    "src/matching/fn_801DE5F8.c",
+    "src/matching/fn_801E7E14.c",
+    "src/matching/fn_8022FDA0.c",
+    "src/matching/fn_80230920.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024DA9C",
+   "address": "0x8024DA9C",
+   "region": "sdk",
+   "sdk_name": "GXSetTexCoordGen2",
+   "evidence": "decompiled source heading (8024.md)",
+   "callers": [
+    "src/matching/fn_801E203C.c",
+    "src/matching/fn_80231688.c",
+    "src/matching/fn_80287610.c",
+    "src/matching/fn_80287F00.c",
+    "src/matching/fn_80289390.c",
+    "src/matching/fn_8028AD9C.c",
+    "src/matching/fn_80299FC8.c",
+    "src/matching/fn_8029A298.c",
+    "src/matching/fn_8029A698.c",
+    "src/matching/fn_8029AB44.c",
+    "src/matching/fn_8029B248.c",
+    "src/matching/fn_802A1374.c",
+    "src/matching/fn_802A6398.c",
+    "src/matching/fn_802A7894.c",
+    "src/matching/fn_802A81B4.c",
+    "src/matching/fn_802AB8FC.c",
+    "src/matching/fn_802ABB9C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024DD6C",
+   "address": "0x8024DD6C",
+   "region": "sdk",
+   "sdk_name": "GXSetNumTexGens",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: genMode(+0x204) bits 0-3 = n, XF write 0x10/0x103F/n, dirtyState(+0x4F4) |= 4; exactly SDK GXSetNumTexGens.",
+   "callers": [
+    "src/matching/fn_801E203C.c",
+    "src/matching/fn_80231688.c",
+    "src/matching/fn_80287610.c",
+    "src/matching/fn_80287F00.c",
+    "src/matching/fn_80289390.c",
+    "src/matching/fn_8028AD9C.c",
+    "src/matching/fn_80299FC8.c",
+    "src/matching/fn_8029A298.c",
+    "src/matching/fn_8029A698.c",
+    "src/matching/fn_8029AB44.c",
+    "src/matching/fn_8029B248.c",
+    "src/matching/fn_802A1374.c",
+    "src/matching/fn_802A6398.c",
+    "src/matching/fn_802A7894.c",
+    "src/matching/fn_802A81B4.c",
+    "src/matching/fn_802AB608.c",
+    "src/matching/fn_802AB8FC.c",
+    "src/matching/fn_802ABB9C.c",
+    "src/matching/fn_802AC31C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "GXSetMisc",
+   "address": "0x8024DDAC",
+   "region": "sdk",
+   "sdk_name": "GXSetMisc",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_802970A0.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8024DE18",
+   "address": "0x8024DE18",
+   "region": "sdk",
+   "sdk_name": "GXFlush",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_801CC6BC.c",
+    "src/matching/fn_801CCD90.c",
+    "src/matching/fn_801CD118.c",
+    "src/matching/fn_801CD73C.c",
+    "src/matching/fn_801CDC68.c",
+    "src/matching/fn_801CE1A4.c",
+    "src/matching/fn_801CE6D0.c",
+    "src/matching/fn_801CF248.c",
+    "src/matching/fn_801D0DCC.c",
+    "src/matching/fn_801D0ED4.c",
+    "src/matching/fn_801D0F80.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024DE74",
+   "address": "0x8024DE74",
+   "region": "sdk",
+   "sdk_name": "GXResetWriteGatherPipe",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: while (fn_80231A8C() & 1); fn_80231A8C is sync; mfspr WPAR (PPCMfwpar); then PPCMtwpar(0x0C008000); between GXFlush (8024DE18) and GXAbortFrame (8024DEA8).",
+   "callers": [
+    "src/matching/fn_801CC6BC.c",
+    "src/matching/fn_801CCD90.c",
+    "src/matching/fn_801CD118.c",
+    "src/matching/fn_801CD73C.c",
+    "src/matching/fn_801CDC68.c",
+    "src/matching/fn_801CE1A4.c",
+    "src/matching/fn_801CE6D0.c",
+    "src/matching/fn_801CF248.c",
+    "src/matching/fn_801D0DCC.c",
+    "src/matching/fn_801D0ED4.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8024DEA8",
+   "address": "0x8024DEA8",
+   "region": "sdk",
+   "sdk_name": "GXAbortFrame",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_801D1ED4.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8024DF5C",
+   "address": "0x8024DF5C",
+   "region": "sdk",
+   "sdk_name": "GXSetDrawSync",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (u16 token) with interrupts off writes BP 0x48000000|token then 0x47<<24|token, GXFlush, restore, bpSent=0: SDK GXSetDrawSync.",
+   "callers": [
+    "src/matching/fn_801D22CC.c",
+    "src/matching/fn_801D23E0.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8024E014",
+   "address": "0x8024E014",
+   "region": "sdk",
+   "sdk_name": "GXReadDrawSync",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns __peReg[7] (PE token register, offset 0xE); follows GXSetDrawSync.",
+   "callers": [
+    "src/matching/fn_801D22CC.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8024E020",
+   "address": "0x8024E020",
+   "region": "sdk",
+   "sdk_name": "GXDrawDone",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Inlined GXSetDrawDone (BP 0x45000002, GXFlush, DrawDone=0) + GXWaitDrawDone (while !DrawDone OSSleepThread(&FinishQueue)); void/no args.",
+   "callers": [
+    "src/matching/fn_800AF8F8.c",
+    "src/matching/fn_8011D2D8.c",
+    "src/matching/fn_801D150C.c",
+    "src/matching/fn_801D1D2C.c",
+    "src/matching/fn_801D22CC.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024E0A0",
+   "address": "0x8024E0A0",
+   "region": "sdk",
+   "sdk_name": "GXPixModeSync",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: GX_WRITE_RAS_REG(gx->peCtrl) (field after zmode in GXData) then bpSent=0: SDK GXPixModeSync.",
+   "callers": [
+    "src/matching/fn_80226D14.c",
+    "src/matching/fn_802AB460.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024E0C4",
+   "address": "0x8024E0C4",
+   "region": "sdk",
+   "sdk_name": "GXTexModeSync",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Writes BP 0x63000000 and bpSent=0: SDK GXTexModeSync; directly follows GXPixModeSync.",
+   "callers": [
+    "src/matching/fn_802AB460.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024E228",
+   "address": "0x8024E228",
+   "region": "sdk",
+   "sdk_name": "GXPeekARGB",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (u16 x, u16 y, u32*): EFB address 0xC8000000 | x<<2 | y<<12 with bits 22-23 cleared (ARGB, not Z), *out = *addr; caller passes (x,y,&pixel).",
+   "callers": [
+    "src/matching/fn_8011D02C.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8024E478",
+   "address": "0x8024E478",
+   "region": "sdk",
+   "sdk_name": "GXBegin",
+   "evidence": "inferred from 14 note mention(s)",
+   "callers": [
+    "src/matching/fn_801E203C.c",
+    "src/matching/fn_80231360.c",
+    "src/matching/fn_80289B70.c",
+    "src/matching/fn_80289EC8.c",
+    "src/matching/fn_8028A0F4.c",
+    "src/matching/fn_8028A2A8.c",
+    "src/matching/fn_8028A418.c",
+    "src/matching/fn_8028A56C.c",
+    "src/matching/fn_8028A6F8.c",
+    "src/matching/fn_8028A8C0.c",
+    "src/matching/fn_80290A60.c",
+    "src/matching/fn_80290ED4.c",
+    "src/matching/fn_80291064.c",
+    "src/matching/fn_802911CC.c",
+    "src/matching/fn_8029681C.c",
+    "src/matching/fn_80296918.c",
+    "src/matching/fn_8029DCD0.c",
+    "src/matching/fn_8029DEDC.c",
+    "src/matching/fn_8029E1B4.c",
+    "src/matching/fn_8029E40C.c",
+    "src/matching/fn_8029E5CC.c",
+    "src/matching/fn_8029E850.c",
+    "src/matching/fn_8029EA5C.c",
+    "src/matching/fn_8029EC1C.c",
+    "src/matching/fn_8029EE78.c",
+    "src/matching/fn_8029EFD0.c",
+    "src/matching/fn_8029F0F8.c",
+    "src/matching/fn_8029F2A8.c",
+    "src/matching/fn_8029F400.c",
+    "src/matching/fn_8029F528.c",
+    "src/matching/fn_8029F680.c",
+    "src/matching/fn_8029F86C.c",
+    "src/matching/fn_8029F9F8.c",
+    "src/matching/fn_8029FB54.c",
+    "src/matching/fn_8029FCB0.c",
+    "src/matching/fn_8029FE0C.c",
+    "src/matching/fn_8029FFFC.c",
+    "src/matching/fn_802A018C.c",
+    "src/matching/fn_802A02E8.c",
+    "src/matching/fn_802A04D8.c",
+    "src/matching/fn_802A0668.c",
+    "src/matching/fn_802A07C0.c",
+    "src/matching/fn_802A09AC.c",
+    "src/matching/fn_802A0B38.c",
+    "src/matching/fn_802A0C90.c",
+    "src/matching/fn_802A0DE8.c",
+    "src/matching/fn_802A0FD4.c",
+    "src/matching/fn_802A2394.c",
+    "src/matching/fn_802A24CC.c",
+    "src/matching/fn_802A2604.c",
+    "src/matching/fn_802A2770.c",
+    "src/matching/fn_802A292C.c",
+    "src/matching/fn_802A2A8C.c",
+    "src/matching/fn_802A2C84.c",
+    "src/matching/fn_802A2E18.c",
+    "src/matching/fn_802A2F84.c",
+    "src/matching/fn_802A30FC.c",
+    "src/matching/fn_802A3274.c",
+    "src/matching/fn_802A33EC.c",
+    "src/matching/fn_802A35F0.c",
+    "src/matching/fn_802A3790.c",
+    "src/matching/fn_802A3994.c",
+    "src/matching/fn_802A3B34.c",
+    "src/matching/fn_802A3D08.c",
+    "src/matching/fn_802A3EDC.c",
+    "src/matching/fn_802A404C.c",
+    "src/matching/fn_802A44F0.c",
+    "src/matching/fn_802A46EC.c",
+    "src/matching/fn_802A4884.c",
+    "src/matching/fn_802A49F4.c",
+    "src/matching/fn_802A4C20.c",
+    "src/matching/fn_802A4E4C.c",
+    "src/matching/fn_802A4FC8.c",
+    "src/matching/fn_802A5530.c",
+    "src/matching/fn_802A5738.c",
+    "src/matching/fn_802A58DC.c",
+    "src/matching/fn_802AA2F0.c",
+    "src/matching/fn_802AAE5C.c",
+    "src/matching/fn_802AB608.c",
+    "src/matching/fn_802AB8FC.c",
+    "src/matching/fn_802ABB9C.c",
+    "src/matching/fn_802AC5E8.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024E5F0",
+   "address": "0x8024E5F0",
+   "region": "sdk",
+   "sdk_name": "GXSetLineWidth",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_8028A058.c",
+    "src/matching/fn_802AA2F0.c",
+    "src/matching/fn_802AAE5C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024E638",
+   "address": "0x8024E638",
+   "region": "sdk",
+   "sdk_name": "GXSetPointSize",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: lpSize(+0x7C) bits 8-15 = pointSize, bits 19-21 = texOffsets, BP write, bpSent=0; follows GXSetLineWidth (bits 0-7/16-18).",
+   "callers": [
+    "src/matching/fn_8029681C.c",
+    "src/matching/fn_80296918.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024E680",
+   "address": "0x8024E680",
+   "region": "sdk",
+   "sdk_name": "GXEnableTexOffsets",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: asm: suTs0[coord] (gx+0xB8+coord*4) bit 18 = line_enable, bit 19 = point_enable, BP 0x61 write of that reg, bpSent=0.",
+   "callers": [
+    "src/matching/fn_80296B34.c",
+    "src/matching/fn_80296B60.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024E6DC",
+   "address": "0x8024E6DC",
+   "region": "sdk",
+   "sdk_name": "GXSetCullMode",
+   "evidence": "inferred from 26 note mention(s)",
+   "callers": [
+    "src/matching/fn_80231360.c",
+    "src/matching/fn_8029C93C.c",
+    "src/matching/fn_8029CB1C.c",
+    "src/matching/fn_8029CB74.c",
+    "src/matching/fn_8029DCD0.c",
+    "src/matching/fn_8029DEDC.c",
+    "src/matching/fn_8029E1B4.c",
+    "src/matching/fn_8029E40C.c",
+    "src/matching/fn_8029E5CC.c",
+    "src/matching/fn_8029E850.c",
+    "src/matching/fn_8029EA5C.c",
+    "src/matching/fn_8029EC1C.c",
+    "src/matching/fn_8029EE78.c",
+    "src/matching/fn_8029EFD0.c",
+    "src/matching/fn_8029F0F8.c",
+    "src/matching/fn_8029F2A8.c",
+    "src/matching/fn_8029F400.c",
+    "src/matching/fn_8029F528.c",
+    "src/matching/fn_8029F680.c",
+    "src/matching/fn_8029F86C.c",
+    "src/matching/fn_8029F9F8.c",
+    "src/matching/fn_8029FB54.c",
+    "src/matching/fn_8029FCB0.c",
+    "src/matching/fn_8029FE0C.c",
+    "src/matching/fn_8029FFFC.c",
+    "src/matching/fn_802A018C.c",
+    "src/matching/fn_802A02E8.c",
+    "src/matching/fn_802A04D8.c",
+    "src/matching/fn_802A0668.c",
+    "src/matching/fn_802A07C0.c",
+    "src/matching/fn_802A09AC.c",
+    "src/matching/fn_802A0B38.c",
+    "src/matching/fn_802A0C90.c",
+    "src/matching/fn_802A0DE8.c",
+    "src/matching/fn_802A0FD4.c",
+    "src/matching/fn_802A2394.c",
+    "src/matching/fn_802A24CC.c",
+    "src/matching/fn_802A2604.c",
+    "src/matching/fn_802A2770.c",
+    "src/matching/fn_802A292C.c",
+    "src/matching/fn_802A2A8C.c",
+    "src/matching/fn_802A2C84.c",
+    "src/matching/fn_802A2E18.c",
+    "src/matching/fn_802A2F84.c",
+    "src/matching/fn_802A30FC.c",
+    "src/matching/fn_802A3274.c",
+    "src/matching/fn_802A33EC.c",
+    "src/matching/fn_802A35F0.c",
+    "src/matching/fn_802A3790.c",
+    "src/matching/fn_802A3994.c",
+    "src/matching/fn_802A3B34.c",
+    "src/matching/fn_802A3D08.c",
+    "src/matching/fn_802A3EDC.c",
+    "src/matching/fn_802A404C.c",
+    "src/matching/fn_802A44F0.c",
+    "src/matching/fn_802A46EC.c",
+    "src/matching/fn_802A4884.c",
+    "src/matching/fn_802A49F4.c",
+    "src/matching/fn_802A4C20.c",
+    "src/matching/fn_802A4E4C.c",
+    "src/matching/fn_802A4FC8.c",
+    "src/matching/fn_802A5530.c",
+    "src/matching/fn_802A5738.c",
+    "src/matching/fn_802A58DC.c",
+    "src/matching/fn_802AB608.c",
+    "src/matching/fn_802ABB9C.c",
+    "src/matching/fn_802AC31C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024E788",
+   "address": "0x8024E788",
+   "region": "sdk",
+   "sdk_name": "GXAdjustForOverscan",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: 0x3C-byte GXRenderModeObj copy, fbWidth-=2h, efbHeight-=(2v*efbH)/xfbH, xfbHeight -= v or 2v depending on xFBmode==SF && (viTVmode&2)!=2, viWidth/viHeight -= 2h/2v, viX/YOrigin += h/v.",
+   "callers": [
+    "src/matching/fn_801D1C04.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024E8A8",
+   "address": "0x8024E8A8",
+   "region": "sdk",
+   "sdk_name": "GXSetDispCopySrc",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: BP 0x49 (left,top) and 0x4A (w-1,h-1) into gx+0x1E0/0x1E4 (cpDispSrc/cpDispSize).",
+   "callers": [
+    "src/matching/fn_801D1B28.c",
+    "src/matching/fn_801D1ED4.c"
+   ],
+   "aurora": "stub",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024E938",
+   "address": "0x8024E938",
+   "region": "sdk",
+   "sdk_name": "GXSetTexCopySrc",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Same 0x49/0x4A encoding into gx+0x1F0/0x1F4 (cpTexSrc/cpTexSize).",
+   "callers": [
+    "src/matching/fn_800AF8F8.c",
+    "src/matching/fn_80226D14.c",
+    "src/matching/fn_802AB460.c",
+    "src/matching/fn_802AB608.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024E9C8",
+   "address": "0x8024E9C8",
+   "region": "sdk",
+   "sdk_name": "GXSetDispCopyDst",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (wd, ht): cpDispStride(+0x1E8) = ((wd*2)>>5) | 0x4D<<24.",
+   "callers": [
+    "src/matching/fn_801D1B28.c",
+    "src/matching/fn_801D1ED4.c"
+   ],
+   "aurora": "stub",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024EA04",
+   "address": "0x8024EA04",
+   "region": "sdk",
+   "sdk_name": "GXSetTexCopyDst",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: asm: cpTexZ(+0x200); fmt 0x13 -> peFmt 0xB; fmt 0..3 or 0x26 set cpTex bits 15-16=3 else 2; cpTexZ=(fmt&0x10)!=0; calls __GetImageTileCount (8024FD08); cpTexStride(+0x1F8) = rows*cmp | 0x4D<<24; mipmap bit 9, fmt bits 4-6 and 3.",
+   "callers": [
+    "src/matching/fn_800AF8F8.c",
+    "src/matching/fn_80226D14.c",
+    "src/matching/fn_802AB460.c",
+    "src/matching/fn_802AB608.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024EBE8",
+   "address": "0x8024EBE8",
+   "region": "sdk",
+   "sdk_name": "GXGetYScaleFactor",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (u16 efbHeight, u16 xfbHeight) -> f32 iterating scale=(256/yScale)&0x1FF with inline GetNumXfbLines until line count matches: SDK GXGetYScaleFactor algorithm.",
+   "callers": [
+    "src/matching/fn_801D1B28.c",
+    "src/matching/fn_801D1ED4.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_8024EE20",
+   "address": "0x8024EE20",
+   "region": "sdk",
+   "sdk_name": "GXSetDispCopyYScale",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (f32 vscale): BP 0x4E000000 | scale, bpSent=0, cpDisp(+0x1EC) bit10 = scale!=0x100, returns GetNumXfbLines(cpDispSize height+1, scale).",
+   "callers": [
+    "src/matching/fn_801D1B28.c",
+    "src/matching/fn_801D1ED4.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024EEE8",
+   "address": "0x8024EEE8",
+   "region": "sdk",
+   "sdk_name": "GXSetCopyClear",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_801DC62C.c",
+    "src/matching/fn_80296C00.c",
+    "src/matching/fn_802AB460.c",
+    "src/matching/fn_802AB608.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024EF50",
+   "address": "0x8024EF50",
+   "region": "sdk",
+   "sdk_name": "GXSetCopyFilter",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_801D1B28.c",
+    "src/matching/fn_801D1ED4.c"
+   ],
+   "aurora": "stub",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024F178",
+   "address": "0x8024F178",
+   "region": "sdk",
+   "sdk_name": "GXSetDispCopyGamma",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: SET_REG_FIELD(cpDisp(+0x1EC), 2, 7, gamma); between GXSetCopyFilter and GXCopyDisp.",
+   "callers": [
+    "src/matching/fn_801DC62C.c"
+   ],
+   "aurora": "stub",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024F194",
+   "address": "0x8024F194",
+   "region": "sdk",
+   "sdk_name": "GXCopyDisp",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_801DC420.c",
+    "src/matching/fn_801DC62C.c"
+   ],
+   "aurora": "stub",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024F2F0",
+   "address": "0x8024F2F0",
+   "region": "sdk",
+   "sdk_name": "GXCopyTex",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_800AF8F8.c",
+    "src/matching/fn_80226D14.c",
+    "src/matching/fn_802AB460.c",
+    "src/matching/fn_802AB608.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024F4A4",
+   "address": "0x8024F4A4",
+   "region": "sdk",
+   "sdk_name": "GXInitLightAttn",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (lt, a0,a1,a2,k0,k1,k2) stores six floats at +0x10..+0x24 (a[3], k[3]) of GXLightObj.",
+   "callers": [
+    "src/matching/fn_802A1B54.c",
+    "src/matching/fn_802A70B0.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024F4C0",
+   "address": "0x8024F4C0",
+   "region": "sdk",
+   "sdk_name": "GXInitLightAttnK",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Stores 3 floats at +0x1C..+0x24 (k0..k2), not +0x10 (A), +0x28 (pos) or +0x34 (dir).",
+   "callers": [
+    "src/matching/fn_8023182C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024F4D0",
+   "address": "0x8024F4D0",
+   "region": "sdk",
+   "sdk_name": "GXGetLightAttnK",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Reads +0x1C..+0x24 into three f32* outs; caller fn_8023182C calls (light,&x,&y,&z); real GXGet.h function.",
+   "callers": [
+    "src/matching/fn_8023182C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024F4EC",
+   "address": "0x8024F4EC",
+   "region": "sdk",
+   "sdk_name": "GXInitLightSpot",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: cutoff outside (0,90] -> GX_SP_OFF, cosf(pi*c/180), switch FLAT/COS/COS2/SHARP/RING1/RING2 with SDK coefficients, stores a0..a2 at +0x10.",
+   "callers": [
+    "src/matching/fn_8023182C.c",
+    "src/matching/fn_802A7D74.c",
+    "src/matching/fn_802A88C0.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024F67C",
+   "address": "0x8024F67C",
+   "region": "sdk",
+   "sdk_name": "GXInitLightDistAttn",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Validates ref_dist>=0, 0<brightness<1; GX_DA_GENTLE/MEDIUM/STEEP formulas; stores k0..k2 at +0x1C.",
+   "callers": [
+    "src/matching/fn_8023182C.c",
+    "src/matching/fn_802A7D74.c",
+    "src/matching/fn_802A88C0.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024F74C",
+   "address": "0x8024F74C",
+   "region": "sdk",
+   "sdk_name": "GXInitLightPos",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Stores x,y,z at GXLightObj +0x28..+0x30 (lpos).",
+   "callers": [
+    "src/matching/fn_8023182C.c",
+    "src/matching/fn_802A210C.c",
+    "src/matching/fn_802A75C8.c",
+    "src/matching/fn_802A7D74.c",
+    "src/matching/fn_802A88C0.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024F75C",
+   "address": "0x8024F75C",
+   "region": "sdk",
+   "sdk_name": "GXInitSpecularDir",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Half-angle normalize(-nx,-ny,1-nz) into ldir (+0x34) and lpos = -1e18*n (+0x28): SDK GXInitSpecularDir.",
+   "callers": [
+    "src/matching/fn_802A210C.c",
+    "src/matching/fn_802A75C8.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024F82C",
+   "address": "0x8024F82C",
+   "region": "sdk",
+   "sdk_name": "GXInitLightColor",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Copies GXColor (by-value struct passed as pointer) into GXLightObj +0xC.",
+   "callers": [
+    "src/matching/fn_8023182C.c",
+    "src/matching/fn_802A1B54.c",
+    "src/matching/fn_802A70B0.c",
+    "src/matching/fn_802A7D74.c",
+    "src/matching/fn_802A88C0.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024F838",
+   "address": "0x8024F838",
+   "region": "sdk",
+   "sdk_name": "GXLoadLightObjImm",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: asm: id=31-cntlzw(light), XF cmd 0x10 with (0x600+id*16)|0xF0000, three zero words, color (+0xC), six psq_st of +0x10..+0x3C, bpSent=1.",
+   "callers": [
+    "src/matching/fn_8023182C.c",
+    "src/matching/fn_802A1B54.c",
+    "src/matching/fn_802A70B0.c",
+    "src/matching/fn_802A7D74.c",
+    "src/matching/fn_802A88C0.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024F8B4",
+   "address": "0x8024F8B4",
+   "region": "sdk",
+   "sdk_name": "GXSetChanAmbColor",
+   "evidence": "inferred from 2 note mention(s)",
+   "callers": [
+    "src/matching/fn_8023152C.c",
+    "src/matching/fn_802A1B54.c",
+    "src/matching/fn_802A70B0.c",
+    "src/matching/fn_802A7D74.c",
+    "src/matching/fn_802A88C0.c",
+    "src/matching/fn_802AB608.c",
+    "src/matching/fn_802ABB9C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024F9A8",
+   "address": "0x8024F9A8",
+   "region": "sdk",
+   "sdk_name": "GXSetChanMatColor",
+   "evidence": "inferred from 3 note mention(s)",
+   "callers": [
+    "src/matching/fn_8023152C.c",
+    "src/matching/fn_8028A058.c",
+    "src/matching/fn_802968BC.c",
+    "src/matching/fn_80296B60.c",
+    "src/matching/fn_802A1B54.c",
+    "src/matching/fn_802A70B0.c",
+    "src/matching/fn_802A7D74.c",
+    "src/matching/fn_802A88C0.c",
+    "src/matching/fn_802AB608.c",
+    "src/matching/fn_802ABB9C.c",
+    "src/matching/fn_802AC31C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024FA9C",
+   "address": "0x8024FA9C",
+   "region": "sdk",
+   "sdk_name": "GXSetNumChans",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: genMode(+0x204) bits 4-6 = n, XF write 0x1009, dirtyState |= 4.",
+   "callers": [
+    "src/matching/fn_801E203C.c",
+    "src/matching/fn_8023114C.c",
+    "src/matching/fn_8029B248.c",
+    "src/matching/fn_8029D8B0.c",
+    "src/matching/fn_8029DA24.c",
+    "src/matching/fn_802AB608.c",
+    "src/matching/fn_802AB8FC.c",
+    "src/matching/fn_802ABB9C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024FAE0",
+   "address": "0x8024FAE0",
+   "region": "sdk",
+   "sdk_name": "GXSetChanCtrl",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: 7 args build XF color control (mat src bit0, enable bit1, light mask bits 2-5/11-14, amb src bit6, diff fn 7-8, attn bits 9-10), writes XF 0x100E+(chan&3), plus 0x1010/0x1011 for chan 4/5, bpSent=1.",
+   "callers": [
+    "src/matching/fn_801E203C.c",
+    "src/matching/fn_8023114C.c",
+    "src/matching/fn_8029B248.c",
+    "src/matching/fn_8029D8B0.c",
+    "src/matching/fn_8029DA24.c",
+    "src/matching/fn_802AB608.c",
+    "src/matching/fn_802AB8FC.c",
+    "src/matching/fn_802ABB9C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024FBAC",
+   "address": "0x8024FBAC",
+   "region": "sdk",
+   "sdk_name": "GXGetTexBufferSize",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (w,h,fmt,mipmap,max_lod) per-format tile shifts, 64-byte tiles for RGBA8/Z24X8 else 32, sums mip levels; returns u32.",
+   "callers": [
+    "src/matching/fn_802976F8.c",
+    "src/matching/fn_802995CC.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8024FDD0",
+   "address": "0x8024FDD0",
+   "region": "sdk",
+   "sdk_name": "GXInitTexObj",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (obj, image, w, h, fmt, wrapS, wrapT, mipmap): memset 0x20, mode0 wrap/filter, maxLOD 16*log2(max dim), image0 w-1/h-1/fmt, image3 = ptr>>5, loadFmt/loadCnt by format, flags.",
+   "callers": [
+    "src/matching/fn_801E203C.c",
+    "src/matching/fn_8029976C.c",
+    "src/matching/fn_8029D0F4.c",
+    "src/matching/fn_802AC160.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80250044",
+   "address": "0x80250044",
+   "region": "sdk",
+   "sdk_name": "GXInitTexObjCI",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Calls fn_8024FDD0 (GXInitTexObj: mipmap flag bit0, sets flags|=2) with the first 8 args, then clears flags bit 1 at +0x1F and stores tlut_name at +0x18. This matches the SDK body exactly. Caller fn_8029976C pairs it with GXInitTlutObj/GXLoadTlut.",
+   "callers": [
+    "src/matching/fn_8029976C.c",
+    "src/matching/fn_8029D0F4.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8025008C",
+   "address": "0x8025008C",
+   "region": "sdk",
+   "sdk_name": "GXInitTexObjLOD",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Same as the SDK field by field: lod_bias clamped to -4/3.99 and stored *32 at mode0 bits 9-16, mag at bit 4, GX2HWFiltConv[min] at bits 5-7, !edge_lod at bit 8, bits 17/18 cleared, aniso at bits 19-20, bias_clamp at bit 21, min/max lod clamped to 0..10 and stored *16 in mode1 bytes 0/1.",
+   "callers": [
+    "src/matching/fn_8029976C.c",
+    "src/matching/fn_8029D0F4.c",
+    "src/matching/fn_802AC160.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80250228",
+   "address": "0x80250228",
+   "region": "sdk",
+   "sdk_name": "GXGetTexObjLODAll",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Exact inverse of GXInitTexObjLOD with 8 out-pointers; the prototype matches the GXGet.h declaration. The preceding 8-byte fn_80250220 fits GXGetTexObjUserData, consistent with GXTexture.c order.",
+   "callers": [
+    "src/matching/fn_802AC160.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_802504A4",
+   "address": "0x802504A4",
+   "region": "sdk",
+   "sdk_name": "GXLoadTexObj",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: region = gx->texRegionCallback(obj,id) at gx+0x410, then fn_8025030C(obj, region, id), i.e. GXLoadTexObjPreLoaded. This is the SDK body.",
+   "callers": [
+    "src/matching/fn_801E203C.c",
+    "src/matching/fn_8029976C.c",
+    "src/matching/fn_8029D0F4.c",
+    "src/matching/fn_802AB460.c",
+    "src/matching/fn_802AB8FC.c",
+    "src/matching/fn_802ABB9C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_802504F8",
+   "address": "0x802504F8",
+   "region": "sdk",
+   "sdk_name": "GXInitTlutObj",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: tlut=0, fmt at bits 10-11, loadTlut0 = (lut&0x3FFFFFFF)>>5 with BP id 0x64, numEntries stored as u16. Matches the SDK exactly.",
+   "callers": [
+    "src/matching/fn_8029976C.c",
+    "src/matching/fn_8029D0F4.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80250540",
+   "address": "0x80250540",
+   "region": "sdk",
+   "sdk_name": "GXLoadTlut",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Calls tlutRegionCallback (gx+0x414), then __GXFlushTextureState, writes obj->loadTlut0 and r->loadTlut1 as BP regs, flushes again, puts loadTlut1&0x3FF into tlut bits 0-9 and copies the obj into r->tlutObj. Same as the SDK.",
+   "callers": [
+    "src/matching/fn_8029976C.c",
+    "src/matching/fn_8029D0F4.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "GXInitTlutRegion",
+   "address": "0x802506FC",
+   "region": "sdk",
+   "sdk_name": "GXInitTlutRegion",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_802970A0.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80250744",
+   "address": "0x80250744",
+   "region": "sdk",
+   "sdk_name": "GXInvalidateTexRegion",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_80298ED0.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80250850",
+   "address": "0x80250850",
+   "region": "sdk",
+   "sdk_name": "GXInvalidateTexAll",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Writes BP 0x66001000 and 0x66001100 between two __GXFlushTextureState calls. GXInit's asm calls it right before setting nextTexRgn/nextTexRgnCI (gx+0x2C8/0x2CC) and the region callbacks, as in the SDK.",
+   "callers": [
+    "src/matching/fn_80100424.c",
+    "src/matching/fn_801D23E0.c",
+    "src/matching/fn_801DB124.c",
+    "src/matching/fn_801DB1A4.c",
+    "src/matching/fn_801DB244.c",
+    "src/matching/fn_80226D14.c",
+    "src/matching/fn_802AB460.c"
+   ],
+   "aurora": "stub",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_802508AC",
+   "address": "0x802508AC",
+   "region": "sdk",
+   "sdk_name": "GXSetTlutRegionCallback",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Swaps the pointer at gx+0x414, which computes as tlutRegionCallback (texRegionCallback is at 0x410, after the 20 TlutRegions ending at 0x410), and returns the old value. GXInit calls it with fn_8024B28C right after fn_80250898(fn_8024B210).",
+   "callers": [
+    "src/matching/fn_802970A0.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80250F74",
+   "address": "0x80250F74",
+   "region": "sdk",
+   "sdk_name": "GXSetTevDirect",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Calls fn_80250D34(stage, 0 x9). fn_80250D34 is clearly GXSetTevIndirect: it packs ind_stage/format/bias/alpha/mtx/wrap_s/wrap_t/utclod/add_prev and writes BP id stage+0x10. Its placement in GXBump.c before __GXFlushTextureState also fits.",
+   "callers": [
+    "src/matching/fn_801E203C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80251138",
+   "address": "0x80251138",
+   "region": "sdk",
+   "sdk_name": "GXSetTevColorIn",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: gx->tevc[stage] at gx+0x130 gets a,b,c,d as 4-bit fields at bits 12/8/4/0, then the BP write and bpSentNot=0. It sits after GXSetTevOp (0x802510AC) in GXTev.c order.",
+   "callers": [
+    "src/matching/fn_801E203C.c",
+    "src/matching/fn_80231688.c",
+    "src/matching/fn_80299BD8.c",
+    "src/matching/fn_80299FC8.c",
+    "src/matching/fn_8029A1C8.c",
+    "src/matching/fn_8029A298.c",
+    "src/matching/fn_8029A41C.c",
+    "src/matching/fn_8029A4EC.c",
+    "src/matching/fn_8029A698.c",
+    "src/matching/fn_8029AA14.c",
+    "src/matching/fn_8029AB44.c",
+    "src/matching/fn_8029AE38.c",
+    "src/matching/fn_8029B248.c",
+    "src/matching/fn_802AB608.c",
+    "src/matching/fn_802AB8FC.c",
+    "src/matching/fn_802ABB9C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8025117C",
+   "address": "0x8025117C",
+   "region": "sdk",
+   "sdk_name": "GXSetTevAlphaIn",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: gx->teva[stage] at gx+0x170 gets a,b,c,d as 3-bit fields at bits 13/10/7/4, then the BP write and bpSentNot=0. This is the SDK alpha-in layout.",
+   "callers": [
+    "src/matching/fn_801E203C.c",
+    "src/matching/fn_80231688.c",
+    "src/matching/fn_80299BD8.c",
+    "src/matching/fn_80299FC8.c",
+    "src/matching/fn_8029A1C8.c",
+    "src/matching/fn_8029A298.c",
+    "src/matching/fn_8029A41C.c",
+    "src/matching/fn_8029A4EC.c",
+    "src/matching/fn_8029A698.c",
+    "src/matching/fn_8029AA14.c",
+    "src/matching/fn_8029AB44.c",
+    "src/matching/fn_8029AE38.c",
+    "src/matching/fn_8029B248.c",
+    "src/matching/fn_802AB608.c",
+    "src/matching/fn_802ABB9C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_802511C0",
+   "address": "0x802511C0",
+   "region": "sdk",
+   "sdk_name": "GXSetTevColorOp",
+   "evidence": "decompiled source heading (8025.md)",
+   "callers": [
+    "src/matching/fn_801E203C.c",
+    "src/matching/fn_80231688.c",
+    "src/matching/fn_80299BD8.c",
+    "src/matching/fn_80299FC8.c",
+    "src/matching/fn_8029A1C8.c",
+    "src/matching/fn_8029A298.c",
+    "src/matching/fn_8029A41C.c",
+    "src/matching/fn_8029A4EC.c",
+    "src/matching/fn_8029A698.c",
+    "src/matching/fn_8029AA14.c",
+    "src/matching/fn_8029AB44.c",
+    "src/matching/fn_8029AE38.c",
+    "src/matching/fn_8029B248.c",
+    "src/matching/fn_802AB608.c",
+    "src/matching/fn_802AB8FC.c",
+    "src/matching/fn_802ABB9C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80251228",
+   "address": "0x80251228",
+   "region": "sdk",
+   "sdk_name": "GXSetTevAlphaOp",
+   "evidence": "decompiled source heading (8025.md)",
+   "callers": [
+    "src/matching/fn_801E203C.c",
+    "src/matching/fn_80231688.c",
+    "src/matching/fn_80299BD8.c",
+    "src/matching/fn_80299FC8.c",
+    "src/matching/fn_8029A1C8.c",
+    "src/matching/fn_8029A298.c",
+    "src/matching/fn_8029A41C.c",
+    "src/matching/fn_8029A4EC.c",
+    "src/matching/fn_8029A698.c",
+    "src/matching/fn_8029AA14.c",
+    "src/matching/fn_8029AB44.c",
+    "src/matching/fn_8029AE38.c",
+    "src/matching/fn_8029B248.c",
+    "src/matching/fn_802AB608.c",
+    "src/matching/fn_802ABB9C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80251290",
+   "address": "0x80251290",
+   "region": "sdk",
+   "sdk_name": "GXSetTevColor",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: u8 GXColor in 11-bit fields with BP ids 0xE0+2id and 0xE1+2id and the konst bit clear. Writes RA once and BG three times, then bpSentNot=0. This is the SDK GXSetTevColor, not S10 or KColor.",
+   "callers": [
+    "src/matching/fn_801E203C.c",
+    "src/matching/fn_802AB8FC.c",
+    "src/matching/fn_802ABB9C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80251304",
+   "address": "0x80251304",
+   "region": "sdk",
+   "sdk_name": "GXSetTevKColorSel",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Uses tevKsel[stage>>1] and sets a 5-bit field at bit 14 (odd stage) or bit 4 (even stage), the kcsel fields; KAlphaSel would use bits 19/9. The next function fn_80251370 has the same size 0x6C and fits GXSetTevKAlphaSel.",
+   "callers": [
+    "src/matching/fn_80231688.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_802513DC",
+   "address": "0x802513DC",
+   "region": "sdk",
+   "sdk_name": "GXSetTevSwapMode",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: teva[stage] bits 0-1 = ras_sel and bits 2-3 = tex_sel, then the BP write and bpSentNot=0. This is the SDK body, and GXSetTevSwapModeTable (0x98) follows.",
+   "callers": [
+    "src/matching/fn_801E203C.c",
+    "src/matching/fn_80299FC8.c",
+    "src/matching/fn_8029A298.c",
+    "src/matching/fn_8029A698.c",
+    "src/matching/fn_8029AB44.c",
+    "src/matching/fn_802ABB9C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80251430",
+   "address": "0x80251430",
+   "region": "sdk",
+   "sdk_name": "GXSetTevSwapModeTable",
+   "evidence": "decompiled source heading (8025.md)",
+   "callers": [
+    "src/matching/fn_80299FC8.c",
+    "src/matching/fn_8029A298.c",
+    "src/matching/fn_8029A698.c",
+    "src/matching/fn_8029AB44.c",
+    "src/matching/fn_802ABB9C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_802514C8",
+   "address": "0x802514C8",
+   "region": "sdk",
+   "sdk_name": "GXSetAlphaCompare",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: BP 0xF3 with ref0 at bits 0-7, ref1 at 8-15, comp0 at 16, comp1 at 19 and op at 22. Exact SDK layout.",
+   "callers": [
+    "src/matching/fn_80231688.c",
+    "src/matching/fn_80299BD8.c",
+    "src/matching/fn_8029A4EC.c",
+    "src/matching/fn_8029A698.c",
+    "src/matching/fn_8029AA14.c",
+    "src/matching/fn_8029AB44.c",
+    "src/matching/fn_8029AE38.c",
+    "src/matching/fn_8029B248.c",
+    "src/matching/fn_802AB608.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_802515A0",
+   "address": "0x802515A0",
+   "region": "sdk",
+   "sdk_name": "GXSetTevOrder",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: tref[stage/2], texmapId[stage] and the tex-coord valid mask are updated. Packs map/coord/c2r[chan]/enable at 0/3/7/6 or 12/15/19/18 and sets dirtyState|=1. Retail GXInit asm calls it with (i,i,i,4) for stages 0-7 and (i,0xFF,0xFF,0xFF) after that.",
+   "callers": [
+    "src/matching/fn_801E203C.c",
+    "src/matching/fn_80231688.c",
+    "src/matching/fn_80299BD8.c",
+    "src/matching/fn_80299FC8.c",
+    "src/matching/fn_8029A1C8.c",
+    "src/matching/fn_8029A298.c",
+    "src/matching/fn_8029A41C.c",
+    "src/matching/fn_8029A4EC.c",
+    "src/matching/fn_8029A698.c",
+    "src/matching/fn_8029AA14.c",
+    "src/matching/fn_8029AB44.c",
+    "src/matching/fn_8029AE38.c",
+    "src/matching/fn_8029B248.c",
+    "src/matching/fn_802AB608.c",
+    "src/matching/fn_802AB8FC.c",
+    "src/matching/fn_802ABB9C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80251778",
+   "address": "0x80251778",
+   "region": "sdk",
+   "sdk_name": "GXSetNumTevStages",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: genMode (gx+0x204) bits 10-13 = n-1 and dirtyState (gx+0x4F4) |= 4. This is the SDK body.",
+   "callers": [
+    "src/matching/fn_801E203C.c",
+    "src/matching/fn_80231688.c",
+    "src/matching/fn_80299BD8.c",
+    "src/matching/fn_80299FC8.c",
+    "src/matching/fn_8029A1C8.c",
+    "src/matching/fn_8029A298.c",
+    "src/matching/fn_8029A41C.c",
+    "src/matching/fn_8029A4EC.c",
+    "src/matching/fn_8029A698.c",
+    "src/matching/fn_8029AA14.c",
+    "src/matching/fn_8029AB44.c",
+    "src/matching/fn_8029AE38.c",
+    "src/matching/fn_8029B248.c",
+    "src/matching/fn_802AB608.c",
+    "src/matching/fn_802AB8FC.c",
+    "src/matching/fn_802ABB9C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_802517A8",
+   "address": "0x802517A8",
+   "region": "sdk",
+   "sdk_name": "GXSetFog",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Computes the A/B/C fog coefficients, normalises the B mantissa/exponent (8388638 scale) and writes BP 0xEE/0xEF/0xF0/0xF1 (type at bit 21) and 0xF2 (fog color). Exact SDK algorithm, and GXPixel.c starts here.",
+   "callers": [
+    "src/matching/fn_800D2048.c",
+    "src/matching/fn_800D208C.c",
+    "src/matching/fn_800D20FC.c",
+    "src/matching/fn_800D2140.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80251A58",
+   "address": "0x80251A58",
+   "region": "sdk",
+   "sdk_name": "GXSetBlendMode",
+   "evidence": "inferred from 1 note mention(s)",
+   "callers": [
+    "src/matching/fn_801DC62C.c",
+    "src/matching/fn_80296C58.c",
+    "src/matching/fn_80296CAC.c",
+    "src/matching/fn_8029D010.c",
+    "src/matching/fn_8029D698.c",
+    "src/matching/fn_802AB460.c",
+    "src/matching/fn_802AB608.c",
+    "src/matching/fn_802ABB9C.c",
+    "src/matching/fn_802AC31C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80251AAC",
+   "address": "0x80251AAC",
+   "region": "sdk",
+   "sdk_name": "GXSetColorUpdate",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: cmode0 bit 3 = enable, then the BP write and bpSentNot=0. It follows GXSetBlendMode (fn_80251A58), and the game init calls fn_80251AAC(1) after the blend/zmode setup.",
+   "callers": [
+    "src/matching/fn_801DBCD4.c",
+    "src/matching/fn_801DC62C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80251AD8",
+   "address": "0x80251AD8",
+   "region": "sdk",
+   "sdk_name": "GXSetAlphaUpdate",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: cmode0 bit 4 = enable, then the BP write and bpSentNot=0. Matches the SDK.",
+   "callers": [
+    "src/matching/fn_801DBCD4.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80251B04",
+   "address": "0x80251B04",
+   "region": "sdk",
+   "sdk_name": "GXSetZMode",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: zmode bit 0 = compare_enable, bits 1-3 = func, bit 4 = update_enable, then the BP write. The game init calls it as (1,3,1), i.e. GX_TRUE, GX_LEQUAL, GX_TRUE.",
+   "callers": [
+    "src/matching/fn_801DBCD4.c",
+    "src/matching/fn_801DC62C.c",
+    "src/matching/fn_80296EEC.c",
+    "src/matching/fn_802AB460.c",
+    "src/matching/fn_802AB608.c",
+    "src/matching/fn_802ABB9C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80251B38",
+   "address": "0x80251B38",
+   "region": "sdk",
+   "sdk_name": "GXSetZCompLoc",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: peCtrl (gx+0x1DC) bit 6 = before_tex, then the BP write and bpSentNot=0. Exact SDK body and position.",
+   "callers": [
+    "src/matching/fn_80231688.c",
+    "src/matching/fn_80299BD8.c",
+    "src/matching/fn_8029A4EC.c",
+    "src/matching/fn_8029A698.c",
+    "src/matching/fn_8029AA14.c",
+    "src/matching/fn_8029AB44.c",
+    "src/matching/fn_8029AE38.c",
+    "src/matching/fn_8029B248.c",
+    "src/matching/fn_802AB608.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80251B70",
+   "address": "0x80251B70",
+   "region": "sdk",
+   "sdk_name": "GXSetPixelFmt",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Same as the SDK: peCtrl bits 0-2 = p2f[fmt] and bits 3-5 = zfmt, written only if changed. genMode bit 9 is set for RGB565_Z16 with dirtyState|=4. When p2f==4 it writes cmode1 bits 9-10 with BP 0x42.",
+   "callers": [
+    "src/matching/fn_801DC62C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80251D00",
+   "address": "0x80251D00",
+   "region": "sdk",
+   "sdk_name": "GXSetFieldMode",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: lpSize bit 22 = half_aspect_ratio and is written, then between __GXFlushTextureState calls it writes BP 0x68000000|field_mode. This is the SDK body.",
+   "callers": [
+    "src/matching/fn_801DC62C.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80251D80",
+   "address": "0x80251D80",
+   "region": "sdk",
+   "sdk_name": "GXBeginDisplayList",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Gets the CPU fifo, flushes dirty state, optionally saves the gx context, sets up the static DL fifo (base, top=list+size-4, size, rd/wr pointers), sets inDispList=1, saves the old CPU fifo and calls GXSetCPUFifo. This is the SDK body.",
+   "callers": [
+    "src/matching/fn_802A8D64.c",
+    "src/matching/fn_802A8E50.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80251E48",
+   "address": "0x80251E48",
+   "region": "sdk",
+   "sdk_name": "GXEndDisplayList",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Reads the overflow flag from __piReg[5] bit 26, gets the DL fifo pointers, restores the saved CPU fifo and the context (keeping cpEnable, with interrupts disabled), clears inDispList and returns count, or 0 on overflow. This is the SDK body.",
+   "callers": [
+    "src/matching/fn_802A8BA4.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80251F1C",
+   "address": "0x80251F1C",
+   "region": "sdk",
+   "sdk_name": "GXCallDisplayList",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: If dirtyState is set it calls __GXSetDirtyState. If the u32 at gx+0 (vNumNot/bpSentNot) is 0 it calls fn_8024E568 (__GXSendFlushPrim). Then it writes opcode 0x40 plus list and nbytes. The flush checks mean it is not GXFastCallDisplayList.",
+   "callers": [
+    "src/matching/fn_802A8AE4.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80251F8C",
+   "address": "0x80251F8C",
+   "region": "sdk",
+   "sdk_name": "GXSetProjection",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Stores projType and projMtx[0,2,4,5] plus the ortho/perspective-dependent [1],[3], then writes XF 0x00061020 with 6 floats and the type and sets bpSentNot=1. Exact SDK.",
+   "callers": [
+    "src/matching/fn_8029C8A0.c",
+    "src/matching/fn_8029C93C.c",
+    "src/matching/fn_8029CA58.c",
+    "src/matching/fn_8029CB1C.c",
+    "src/matching/fn_8029CB74.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80252100",
+   "address": "0x80252100",
+   "region": "sdk",
+   "sdk_name": "GXLoadPosMtxImm",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Asm: FIFO 0x10, header (id<<2)|0xB0000 (12 words), then 6 paired-single copies of the 3x4 matrix. GXInit calls it with the identity matrix and id 0, then fn_80252150 and fn_802521A0(0).",
+   "callers": [
+    "src/matching/fn_8029C8A0.c",
+    "src/matching/fn_8029C93C.c",
+    "src/matching/fn_8029CA58.c",
+    "src/matching/fn_8029CB1C.c",
+    "src/matching/fn_8029CB74.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80252150",
+   "address": "0x80252150",
+   "region": "sdk",
+   "sdk_name": "GXLoadNrmMtxImm",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Asm: header (0x400+id*3)|0x80000 (9 words), reading the 3x4 matrix with psq at 0/0x10/0x20 and lfs at 8/0x18/0x28, i.e. the upper 3x3 of an Mtx. A 3x3 variant would use 0xC strides. Called in GXInit right after GXLoadPosMtxImm.",
+   "callers": [
+    "src/matching/fn_8029C8A0.c",
+    "src/matching/fn_8029CA58.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_802521A0",
+   "address": "0x802521A0",
+   "region": "sdk",
+   "sdk_name": "GXSetCurrentMtx",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: matIdxA (gx+0x80) low 6 bits = id, then fn_802524AC(0), which is __GXSetMatrixIndex(GX_VA_PNMTXIDX). Called with 0 in GXInit after the identity matrix loads.",
+   "callers": [
+    "src/matching/fn_8029C8A0.c",
+    "src/matching/fn_8029C93C.c",
+    "src/matching/fn_8029CA58.c",
+    "src/matching/fn_8029CB1C.c",
+    "src/matching/fn_8029CB74.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_802521D8",
+   "address": "0x802521D8",
+   "region": "sdk",
+   "sdk_name": "GXLoadTexMtxImm",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Asm: address = id>=0x40 ? 0x500+(id-0x40)*4 : id*4, and count = type==1 (GX_MTX2x4) ? 8 : 12. Writes the XF header and streams the matrix. GXInit calls it with ids 0x3C (GX_IDENTITY) and 0x7D (GX_PTIDENTITY), type 0.",
+   "callers": [
+    "src/matching/fn_8029C8A0.c",
+    "src/matching/fn_8029C9B0.c",
+    "src/matching/fn_8029CA58.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_8025228C",
+   "address": "0x8025228C",
+   "region": "sdk",
+   "sdk_name": "GXSetViewportJitter",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: If field==0 it does top -= 0.5. Computes sx/sy/sz/ox/oy/oz with the +342 offset and the 16777215 scale and stores the vp fields. When fgRange is set it calls __GXSetRange (fn_80251D7C). Writes XF 0x5101A with 6 floats and sets bpSentNot=1. The int field arg goes in r3, which is ABI-compatible with the SDK's trailing u32.",
+   "callers": [
+    "src/matching/main.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80252390",
+   "address": "0x80252390",
+   "region": "sdk",
+   "sdk_name": "GXSetViewport",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Tail-calls fn_8025228C with field=1, which is the SDK GXSetViewport body. GXInit asm calls it with (0,0,fbWidth,xfbHeight,0,1).",
+   "callers": [
+    "src/matching/fn_801D1B28.c",
+    "src/matching/fn_801D1ED4.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_802523B4",
+   "address": "0x802523B4",
+   "region": "sdk",
+   "sdk_name": "GXSetScissor",
+   "evidence": "decompiled source heading (8025.md)",
+   "callers": [
+    "src/matching/fn_801D1B28.c",
+    "src/matching/fn_801D1ED4.c"
+   ],
+   "aurora": "implemented",
+   "aurora_library": "aurora_gx"
+  },
+  {
+   "symbol": "fn_80252530",
+   "address": "0x80252530",
+   "region": "sdk",
+   "sdk_name": "GXSetGPMetric",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Size 0x848. Switches over the old gx perf0 counters (GX_PERF0_* cases, BP 0x23000000 resets, XF reg writes) and then programs the new perf0/perf1. This is the GXPerf.c GXSetGPMetric structure.",
+   "callers": [
+    "src/matching/fn_801D1ED4.c",
+    "src/matching/fn_801D2414.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80252D78",
+   "address": "0x80252D78",
+   "region": "sdk",
+   "sdk_name": "GXClearGPMetric",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Body is __cpReg[2] = 4, which is exactly the SDK GXClearGPMetric. The other Clear*Metric functions write different registers.",
+   "callers": [
+    "src/matching/fn_801D23E0.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80252D88",
+   "address": "0x80252D88",
+   "region": "sdk",
+   "sdk_name": "GXReadXfRasMetric",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Reads stable CP counter pairs 32/33 into ras_busy, 34/35 into clocks, 36/37 into xf_wait_in and 38/39 into xf_wait_out. This is the SDK order, and the prototype matches GXPerf.h.",
+   "callers": [
+    "src/matching/fn_801D20D8.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80252E4C",
+   "address": "0x80252E4C",
+   "region": "sdk",
+   "sdk_name": "TEXGet",
+   "evidence": "curated: aurora has no TEX helpers; the save writer fn_801A3B30 takes the banner and icon images through it (src/engine/platform/fn_80252E4C.c)",
+   "callers": [
+    "src/matching/fn_801A3B30.c"
+   ],
+   "aurora": "decomp source",
+   "policy_evidence": "aurora has no TEX helpers; the save writer fn_801A3B30 takes the banner and icon images through it (src/engine/platform/fn_80252E4C.c)"
+  },
+  {
+   "symbol": "fn_80252E5C",
+   "address": "0x80252E5C",
+   "region": "sdk",
+   "sdk_name": "TEXReleasePalette",
+   "evidence": "curated: aurora has no TEX helpers; the save menu's teardown fn_801A473C releases the banner and icon files through it (src/engine/platform/fn_80252E5C.c)",
+   "callers": [
+    "src/matching/fn_801A473C.c"
+   ],
+   "aurora": "decomp source",
+   "policy_evidence": "aurora has no TEX helpers; the save menu's teardown fn_801A473C releases the banner and icon files through it (src/engine/platform/fn_80252E5C.c)"
+  },
+  {
+   "symbol": "fn_80252EB8",
+   "address": "0x80252EB8",
+   "region": "sdk",
+   "sdk_name": "DSAddCacheNode",
+   "evidence": "curated: Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (cache, name, data, freeFunc): gets a free node or returns 0, then strcpy's the name, stores data and the free fn, sets refcount=0 and inserts into cache+4 via the 3-arg (list, cursor=0, obj) DSInsertListObject shape. The caller fn_801A47D8 repeats the TEXGetPalette sequence: DSGetCacheObj, then on a miss load, DSAddCacheNode, DSGetCacheObj.",
+   "callers": [
+    "src/matching/fn_801A47D8.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "fn_80252FF0",
+   "address": "0x80252FF0",
+   "region": "sdk",
+   "sdk_name": "DSGetCacheObj",
+   "evidence": "decompiled source heading (8025.md)",
+   "callers": [
+    "src/matching/fn_801A47D8.c"
+   ],
+   "aurora": "missing"
+  },
+  {
+   "symbol": "__va_arg",
+   "address": "0x8025A094",
+   "region": "trk",
+   "sdk_name": "__va_arg",
+   "evidence": "single-function SDK unit file name",
+   "callers": [
+    "src/matching/fn_8020F3D4.c",
+    "src/matching/fn_802182F4.c"
+   ],
+   "aurora": "missing"
+  }
+ ]
+}

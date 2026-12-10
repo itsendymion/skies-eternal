@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Skies Eternal
+GenericName=Skies of Arcadia Legends
+Comment=A PC port of Skies of Arcadia Legends; bring your own disc
+Exec=skies-eternal
+Icon=skies-eternal
+Terminal=false
+Categories=Game;RolePlaying;
+Keywords=Skies;Arcadia;GameCube;RPG;
+StartupWMClass=skies-eternal

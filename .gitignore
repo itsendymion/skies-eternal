@@ -1,0 +1,25 @@
+.DS_Store
+__pycache__/
+*.pyc
+
+# Build trees. Anything generated from the user's disc lives here too.
+/build/
+
+# Retail inputs are supplied by the user and never committed.
+*.iso
+*.gcm
+*.rvz
+*.nkit
+*.ciso
+*.wbfs
+*.wia
+*.dol
+*.rel
+
+# The console's IPL ROM and the system fonts dumped from it, also user-supplied.
+font_western.bin
+font_japanese.bin
+font_ansi.bin
+font_sjis.bin
+IPL.bin
+ipl.bin

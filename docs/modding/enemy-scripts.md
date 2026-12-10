@@ -1,0 +1,160 @@
+# Modding enemies
+
+A mod changes how enemies fight, what they are made of and where they turn up, with Lua
+files in a folder of its own. It never touches the files converted from your disc, so
+turning a mod off is removing its folder (or its line in `load_order.txt`).
+
+How the scripts are made from the disc and proven to play as the disc does is in
+[../enemy-scripts.md](../enemy-scripts.md). What a script can ask and do is in
+[enemy-api.md](enemy-api.md) (on foot) and [ship-api.md](ship-api.md) (ship battles), and
+every stats field is in [tables.md](tables.md) under `enemy`.
+
+## The folder
+
+    <dir>/
+      retail/                 what --extract-scripts wrote from your disc (never share it)
+        battle/epevent.lua
+        field/a000a_ep.lua
+        names/items.lua ...
+      mods/
+        load_order.txt        optional: which mods load, in order
+        drill_sergeant/       one folder per mod
+          patches.lua
+        harder_bosses/
+          battle/ebinit013.lua
+        pink_village/
+          files/field/a002a.mld   a whole disc file in its place (files.md)
+
+`<dir>` is the port's own scripts folder (`~/Library/Application Support/Skies
+Eternal/scripts` on the Mac; [../enemy-scripts.md](../enemy-scripts.md) has the others),
+which the game fills from your disc on its first run and reads by default, so a mod in its
+`mods/` folder plays with no flag. `--scripts <dir>` uses another folder:
+
+    skies-eternal --disc <disc> --font <font> --scripts ~/skies-scripts --save-anywhere
+
+The log names each mod as it loads (`mod 1 of 2: drill_sergeant`) and ends with a count:
+`... and its mods: 183 enemy programs, 346 enemy stats, ...; 2 mods, 1 patches`.
+
+## Load order
+
+`mods/load_order.txt` lists mod folders, one a line; blank lines and lines starting with
+`#` are skipped, and a name with no folder is reported and skipped. Without the file,
+every folder in `mods/` loads in name order, except names starting with `.` or `_` (so
+renaming a mod `_drill_sergeant` turns it off).
+
+**A later mod wins.** When two mods change the same thing, the one further down the list
+is what you get.
+
+## Three ways to change an enemy
+
+### 1. Replace a file
+
+A mod file at the same path as a retail file (`battle/ebinit013.lua`) is loaded in its
+place; the retail file is not loaded at all. When several mods have that path, only the
+last one's loads. Start from a copy of the retail file and edit it. This suits a mod that
+rewrites a whole boss fight.
+
+Because the copy started from your disc, a replaced file is retail data too: share the
+changes, not the file.
+
+### 2. Define again
+
+Any other `.lua` file in a mod loads after all the retail files, and what it defines
+replaces what the retail files defined for the same `source`: an `enemy { ... }` with the
+same `source.program` replaces that program's `ai`, one with the same `source.record`
+replaces that record's `stats`, and a `formations { ... }` (or `encounter_rates`,
+`event_battles`) with the same `source.block` replaces that list. Mod files with the
+same name in different mods all load (each mod's own `patches.lua`).
+
+Those `source` fingerprints come from your disc, so this way is for your own files; a
+mod you share uses patches.
+
+### 3. Patch
+
+A patch changes the fields it names and nothing else, and names its target by file and
+number instead of by fingerprint, so a patch file carries no retail data and two mods can
+change different enemies of one file without colliding:
+
+```lua
+-- (made up)
+patch.enemy(files.battle.ebinit013, 0, {
+  stats = { hp = 4000, drops = { { chance = 100, count = 1, item = items.moonberry } } },
+  ai = function(self, battle, party, enemies)
+    if self.hp_at_most(1/2) then return attack(target.party_least_hp()) end
+    return attack(target.random_party())
+  end,
+})
+
+patch.formations(files.field.a000a_ep, { [3] = { enemies = { 0, 0, 1 } } })
+patch.encounter_rates(files.field.a000a_rates, { [1] = { rate = 0 } })
+patch.event_battles(files.battle.epevent, { [5] = { formation = 2 } })
+```
+
+- **`files.<folder>.<name>`** names a retail file (`files.battle.ebinit013` is
+  `battle/ebinit013.lua`). It is a constant like `moves.x`: a misspelt one is an error when
+  the file loads, naming the closest files. There are no quoted file names.
+- **`patch.enemy(file, id, { stats = ..., ai = ... })`**: `id` is the enemy's `source.id`
+  in that file. Either key may be left out.
+  - `stats` is written after the enemy's own stats, so a field it leaves out keeps the
+    value before it. Lists work by position: `drops = { [2] = { chance = 0 } }` changes the
+    second drop row only. The names are those of the `enemy` layout in
+    [tables.md](tables.md), and a value that does not fit its field is refused with the
+    field named.
+  - `ai` replaces the ai of the enemy's **program**. Records share programs (every copy
+    of a soldier usually has the same one), so every enemy with that program plays the
+    new ai, in every file. `stats` reach only the enemy's own records.
+- **`patch.formations`, `patch.encounter_rates`, `patch.event_battles`**: the file and a
+  list by number, as the retail file writes it (`[0]` onwards for formations and event
+  rows, routes `[1]` to `[8]`). An entry's fields left out keep their values; the lists
+  whose unused end is left out on the disc (a formation's `enemies`, a route's
+  `choices`) are written whole, so give every entry you want.
+- Patches apply after every file has loaded, in load order (a later mod's patch is
+  written after an earlier one's), so a patch also applies over a file a mod replaced.
+- A patch whose file or enemy does not exist is reported with its line and skipped; the
+  rest of the mod still loads.
+
+## Ship battles
+
+A ship-battle rule file in `ships/` can be replaced (a mod's `ships/r530a.lua`) or
+defined again (a mod's `ship_ai { source = { program = ... } }` with the retail file's
+fingerprint); there are no ship patches yet.
+
+## When something is wrong
+
+A file that does not load (a syntax error, a misspelt name or field) is reported with its
+path and line, and what it would have defined is left as the disc has it. An `ai` that
+fails while the game runs is reported once, and that enemy plays its disc program for the
+rest of the battle. A mod can break itself, not the game.
+
+`--check-scripts` compares every decision and every loaded record with the disc's, so with
+a mod that changes something it reports the change as a difference; use it on the retail
+scripts alone.
+
+## The example mod
+
+[example-mod/](example-mod/) holds `drill_sergeant/patches.lua` and a `load_order.txt`.
+It is made up from start to finish: it turns the soldier of the first battle (enemy 0 of
+`battle/epevent`) into a small boss with 300 HP, 200 gold, a sure drop of two Moonberries
+and a pattern of its own (guards in round 1, picks on the healthiest at half HP, finishes
+off the weakest at a quarter, and targets the hardest hitter after round 5). Copy
+`drill_sergeant/` into `<dir>/mods/` and start a new game. Both soldiers of that battle
+are the same record, so both become drill sergeants: on the Mac (2026-11-18) they had
+300 HP each, neither acted in round 1, and the results gave 400 gold and four
+Moonberries.
+
+A stats `name` changes nothing you can see: it is the developers' Japanese label, and
+the US game draws its enemy names from elsewhere (the battle still said "Soldier"). The unit tests load it over a made-up retail folder,
+so it stays in step with the API.
+
+## For developers
+
+Loading is `skies_enemy_scripts_load_with_mods` (`src/features/scripting/enemy_api.c`)
+and `skies_ship_scripts_load_with_mods` (`ship_api.c`); the load order is
+`skies_script_mods` and the file constants `skies_script_add_file_constant`
+(`scripting.c`). A patch is recorded as its file loads and resolved after the last one,
+through an index of `"<path>#<id>"` and `"<path>@<kind>"` built as the files define
+things. The stats and table patches are kept with the entry they reach and written, after
+the base table, by `skies_enemy_stats_write` and `skies_enemy_block_write`
+(`enemy_tables.c`), which the load hooks (`enemy_hook.c`) call. Tests:
+`test_mods` and `test_example_mod` in `tests/scripting/scripting_tests.c`, over the
+made-up folders in `tests/scripting/data/modded` and `unordered`.

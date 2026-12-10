@@ -1,0 +1,41 @@
+{
+  "_comment": "Curated input for tools/port/bridge.py. 'adapted_types' are SDK structs the game embeds at GameCube size while aurora's host version is a different size, so any call that takes one needs a hand-written adapter in src/sdk/ (sizes: GameCube from the decomp's third_party/dolsdk2004 headers with clang --target=powerpc-unknown-eabi; host from aurora's headers on x86-64 and arm64). 'adapters' lists further SDK functions whose aurora signature or behaviour differs from the SDK the game was built against, each with its evidence. 'excluded' lists SDK functions the bridge must not forward.",
+  "adapted_types": {
+    "GXTexObj": "0x20 on GameCube, 0x40 in aurora",
+    "GXTlutObj": "0x0C on GameCube, 0x28 in aurora",
+    "DVDFileInfo": "0x3C on GameCube, 0x58 in aurora; aurora also takes cb.userData for itself (lib/dolphin/dvd/dvd.cpp)",
+    "DVDCommandBlock": "0x30 on GameCube, 0x48 in aurora",
+    "OSAlarm": "0x28 on GameCube, 0x38 in aurora",
+    "PADStatus": "0x0C on GameCube, 0x10 in aurora",
+    "ARQRequest": "0x20 on GameCube, 0x28 in aurora"
+  },
+  "adapters": {
+    "GXSetArray": "aurora's PC form takes (attr, data, size, stride, le) (include/dolphin/gx/GXGeometry.h); the SDK form has no size",
+    "CARDInit": "aurora's PC form takes (game, maker) (include/dolphin/card.h)",
+    "CARDProbeEx": "aurora writes the memory and sector sizes without checking for NULL; the SDK allows NULL and the game passes it (fn_801A3510)",
+    "CARDRead": "puts the save image a read brings in host byte order, as the units keep it (src/formats/save_data.c)",
+    "CARDReadAsync": "puts the save image a read brings in host byte order, as the units keep it (src/formats/save_data.c)",
+    "CARDWriteAsync": "writes the save image in retail byte order, from a copy (src/formats/save_data.c)",
+    "GXBeginDisplayList": "GameCube-sized buffers; aurora's lists are larger and drop data on overflow (lib/gx/fifo.hpp)",
+    "GXEndDisplayList": "pairs with GXBeginDisplayList's adapter",
+    "GXCallDisplayList": "ends the open primitive first, as GXBegin's adapter does",
+    "GXBegin": "the SDK's GXEnd is an empty inline the game never calls (include/dolphin/gx/GXVert.h), while aurora's GXBegin requires a GXEnd first (lib/dolphin/gx/GXVert.cpp)",
+    "GXSetBlendMode": "aurora implements the clear, copy and no-op logic ops only (lib/gx/gx.cpp); the game also uses OR and AND",
+    "vsprintf": "the game passes CodeWarrior's va_list; only the varargs overrides call it, with a host va_list",
+    "GXCopyTex": "aurora keeps a copy in a GPU texture keyed by its destination and never writes RAM; the adapter marks the destination so a later reuse of that memory drops the copy (src/sdk/gx_objects.c). Aurora also scales the source, cut at the EFB's edge, over the whole destination, where the console writes it one to one from the first texel; the adapter places a copy that does not fill its destination as the console does (src/sdk/gx_copy.cpp)",
+    "GXSetTexCopySrc": "records the source rectangle for GXCopyTex's adapter (src/sdk/gx_copy.cpp)",
+    "GXSetTexCopyDst": "records the destination's size, format and mipmap flag for GXCopyTex's adapter (src/sdk/gx_copy.cpp)",
+    "GXSetProjection": "with --cel-shade, inks the 3D scene at the frame's first switch from a perspective to an orthographic projection; with --widescreen, keeps the 2D projection at 4:3 in the wide frame (src/features/graphics/cel_shade.cpp, src/features/graphics/widescreen.c)",
+    "GXCopyDisp": "with --cel-shade, inks a frame that drew 3D and never switched to 2D before it is shown (src/features/graphics/cel_shade.cpp)",
+    "GXLoadPosMtxImm": "with --widescreen, remembers the position matrix so 2D primitives can be placed in the 640x480 space (src/sdk/gx_draw.c, src/features/graphics/widescreen.c)",
+    "GXSetCurrentMtx": "with --widescreen, remembers the current position matrix (src/sdk/gx_draw.c)",
+    "GXSetScissor": "with --widescreen, has the next draw set the scissor again, since 2D outside the screen-wide fills is cut to the centred 4:3 area (src/sdk/gx_draw.c, src/features/graphics/widescreen.c)",
+    "GXLoadLightObjImm": "with --god-rays or --real-clouds, records light 0's view-space position and colour as the sun's (src/features/graphics/god_rays.cpp)",
+    "GXSetViewport": "with --real-clouds, draws the sky at the far plane, so the clouds can tell it from scenery, by narrowing the game's viewport's depth range (src/features/graphics/real_clouds.cpp)",
+    "GXSetViewportJitter": "as GXSetViewport's adapter (src/features/graphics/real_clouds.cpp)",
+    "GXSetCopyClear": "with --real-clouds, remembers the clear depth, where the sky is drawn (src/features/graphics/real_clouds.cpp)",
+    "GXSetZMode": "with --real-clouds, holds depth writes off for blended 3D draws where an area's tunables ask (the Dark Rift's fog sprites), so the clouds show behind them (src/features/graphics/real_clouds.cpp)",
+    "GXSetFog": "with --real-clouds, tallies the frame's fog colours, so scenery in the fog fades into the clouds behind it instead of the game's fog colour (src/features/graphics/real_clouds.cpp)"
+  },
+  "excluded": {}
+}

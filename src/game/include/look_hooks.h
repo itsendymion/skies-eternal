@@ -1,0 +1,24 @@
+/*
+ * Colours a host feature can set for what retail draws in a fixed colour. Each holds
+ * retail's value (white) unless a feature sets it, so with no feature on every frame is
+ * the retail one. Set by --day-night on the world map (src/features/worldmap/day_night.c,
+ * docs/design/day-night-cycle.md, "Step 2 results"; Endymion, 2026-11-15). RGB, 0xRRGGBB.
+ */
+#ifndef SKIES_LOOK_HOOKS_H
+#define SKIES_LOOK_HOOKS_H
+
+/* chunk_draw_send_strips (engine/graphics/chunk_draw.c): multiplies the vertex colour of the
+ * translucent lit models drawn through chunk_draw_model_two_sided, the world map's storm walls among
+ * them. Retail: white, no change. */
+extern unsigned int skies_lit_model_tint;
+
+/* fld_sfilter_task (game/field/sound_emitters.c): the colour of the kind 101 mist strip, the
+ * lower one on the world map. Retail: white, 0xFFFFFF. */
+extern unsigned int skies_lower_mist_colour;
+
+/* fld_aster_wall_task (game/field/storm.c, fldAsterWall: the rock fields' pebbles): a multiplier
+ * on the ambient light it draws them with, which retail fixes at 1.0 a channel instead
+ * of the scene's tint. Retail: white, 1.0. */
+extern unsigned int skies_aster_wall_ambient;
+
+#endif

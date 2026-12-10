@@ -1,0 +1,414 @@
+name: Build
+
+# Actions minutes are budgeted, and the port is built and run on the owner's Mac.
+# Nothing runs on its own: pull requests run no checks, and main requires none;
+# tools/checks.sh runs the configuration checks below locally. The workflow runs
+# only by hand (Actions > Build > Run workflow, on any branch; the results show on
+# that branch's pull request): the configuration checks, then the platform builds.
+# macOS, whose runners bill at ten times Linux's rate, builds only when asked for, and so
+# does the Steam Deck download.
+on:
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: Also build macOS (billed at ten times Linux's rate)
+        type: boolean
+        default: false
+      steamdeck:
+        description: Also build the Steam Deck and Linux download and its Flatpak (docs/steam-deck.md, docs/flatpak.md)
+        type: boolean
+        default: false
+      windows:
+        description: Also build the Windows download (docs/windows.md)
+        type: boolean
+        default: false
+
+# A newer push cancels the run it supersedes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# The decomp and aurora submodules: where they are private, the job's own token can't
+# read them, and DECOMP_TOKEN is a fine-grained token with read access to the contents of
+# both. Where they are public (the public release, decision 0038), the job's own token
+# does, and no secret is needed.
+env:
+  DECOMP_REPOSITORY: itsendymion/skies-decompiled
+  AURORA_REPOSITORY: itsendymion/aurora
+
+jobs:
+  checks:
+    name: Configuration checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: pin
+        name: Read the decomp pin
+        shell: bash
+        run: echo "sha=$(git rev-parse HEAD:extern/skiesrebuilt-direct)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.DECOMP_REPOSITORY }}
+          ref: ${{ steps.pin.outputs.sha }}
+          token: ${{ secrets.DECOMP_TOKEN || github.token }}
+          path: extern/skiesrebuilt-direct
+      - id: aurora
+        name: Read the aurora pin
+        shell: bash
+        run: echo "sha=$(git rev-parse HEAD:extern/aurora)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.AURORA_REPOSITORY }}
+          ref: ${{ steps.aurora.outputs.sha }}
+          token: ${{ secrets.DECOMP_TOKEN || github.token }}
+          path: extern/aurora
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: The module map is current (decision 0021)
+        run: python3 tools/port/modules.py check
+      # Before the tool tests, so the libclang ones run too.
+      - name: Install libclang
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build clang
+          pip install libclang==18.1.1 numpy Pillow
+      - name: Tool tests
+        run: |
+          python3 -m unittest discover -s tools/port -p "test_*.py"
+          python3 -m unittest discover -s tools/models -p "test_*.py"
+      - name: The generated SDK bridge is current
+        run: |
+          git submodule update --init --depth 1 extern/lua
+          python3 tools/port/bridge.py check
+      - name: The retail data layouts are current
+        run: |
+          cmake --preset units-only
+          python3 tools/port/datalayout.py check
+      - name: The function names table and the tree agree
+        run: python3 tools/port/names.py check
+      - name: Declarations agree with definitions on float and double
+        run: python3 tools/port/prototypes.py check
+      - name: No call through a cast is converted in place by the optimiser
+        run: python3 tools/port/callcheck.py check
+      - name: No extern retail array x86-64 may take as 16-byte aligned (decision 0034)
+        run: python3 tools/port/aligncheck.py check
+      # Static, from the units-only build: no disc.
+      - name: Retail tables and shared globals agree with the units that read them
+        run: python3 tools/port/layoutcheck.py check
+
+  build:
+    name: ${{ matrix.preset }}
+    needs: checks
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - preset: linux-x64-debug
+            os: ubuntu-latest
+          - preset: windows-x64-debug
+            os: windows-latest
+          - preset: android-arm64-debug
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    steps: &build-steps
+      - uses: actions/checkout@v4
+      - name: Check out Lua
+        run: git submodule update --init --depth 1 extern/lua
+      - id: aurora
+        name: Read the aurora pin
+        shell: bash
+        run: echo "sha=$(git rev-parse HEAD:extern/aurora)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.AURORA_REPOSITORY }}
+          ref: ${{ steps.aurora.outputs.sha }}
+          token: ${{ secrets.DECOMP_TOKEN || github.token }}
+          path: extern/aurora
+      - id: pin
+        name: Read the decomp pin
+        shell: bash
+        run: echo "sha=$(git rev-parse HEAD:extern/skiesrebuilt-direct)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.DECOMP_REPOSITORY }}
+          ref: ${{ steps.pin.outputs.sha }}
+          token: ${{ secrets.DECOMP_TOKEN || github.token }}
+          path: extern/skiesrebuilt-direct
+
+      - name: Install dependencies (Linux)
+        if: matrix.preset == 'linux-x64-debug'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build clang lld \
+            libasound2-dev libpulse-dev libaudio-dev libfribidi-dev libjack-dev libsndio-dev \
+            libx11-dev libxext-dev libx11-xcb-dev libxrandr-dev libxcursor-dev libxfixes-dev \
+            libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libdrm-dev libgbm-dev \
+            libgl1-mesa-dev libgles2-mesa-dev libegl1-mesa-dev libdbus-1-dev libibus-1.0-dev \
+            libudev-dev libthai-dev libpipewire-0.3-dev libwayland-dev libdecor-0-dev liburing-dev
+
+      - name: Install dependencies (Android)
+        if: matrix.preset == 'android-arm64-debug'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+          rustup target add aarch64-linux-android
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          # NDK 30's headers reject an unversioned target triple, which cc-rs passes
+          # when it builds nod's C dependencies (zstd-sys). Point it at the NDK's
+          # API-versioned clang for the preset's ANDROID_PLATFORM (android-28).
+          bin="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          echo "CC_aarch64_linux_android=$bin/aarch64-linux-android28-clang" >> "$GITHUB_ENV"
+          echo "CXX_aarch64_linux_android=$bin/aarch64-linux-android28-clang++" >> "$GITHUB_ENV"
+          echo "AR_aarch64_linux_android=$bin/llvm-ar" >> "$GITHUB_ENV"
+          # The CMake build hands cargo CC_aarch64-linux-android (the hyphenated name,
+          # which cc-rs prefers) set to the NDK's plain clang, so bzip2-sys still got the
+          # unversioned triple. cc-rs adds CFLAGS after its own --target, and the last
+          # --target wins.
+          echo "CFLAGS_aarch64_linux_android=--target=aarch64-linux-android28" >> "$GITHUB_ENV"
+          echo "CXXFLAGS_aarch64_linux_android=--target=aarch64-linux-android28" >> "$GITHUB_ENV"
+
+      - name: Install dependencies (macOS)
+        if: matrix.preset == 'macos-debug'
+        run: brew install ninja
+
+      - name: Set up MSVC (Windows)
+        if: matrix.preset == 'windows-x64-debug'
+        uses: ilammy/msvc-dev-cmd@v1
+      # Visual Studio's own clang-cl, which matches its C++ library: the runner's
+      # C:\Program Files\LLVM comes first on the path and can be older than the library
+      # accepts (windows-latest's VS 2026 STL refuses Clang 20: STL1000).
+      - name: Use Visual Studio's clang-cl (Windows)
+        if: matrix.preset == 'windows-x64-debug'
+        shell: pwsh
+        run: |
+          $llvm = Join-Path $env:VCINSTALLDIR "Tools\Llvm\x64\bin"
+          if (-not (Test-Path "$llvm\clang-cl.exe")) { throw "no clang-cl in $llvm" }
+          & "$llvm\clang-cl.exe" --version
+          Add-Content $env:GITHUB_PATH $llvm
+
+      - name: Set up Java (Android)
+        if: matrix.preset == 'android-arm64-debug'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Before configuring: setup-gradle validates every gradle-wrapper.jar in the
+      # workspace, and the configure step fetches SDL's sources, which carry one.
+      - name: Set up Gradle (Android)
+        if: matrix.preset == 'android-arm64-debug'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.12"
+
+      # The Linux runners compile most slowly; ccache keeps the units a push did not
+      # change, across the runs of a pull request.
+      - name: Compiler cache (Linux and Android)
+        if: runner.os == 'Linux'
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: ${{ matrix.preset }}
+          max-size: 1G
+
+      - name: Configure
+        shell: bash
+        run: |
+          launcher=()
+          if [ "$RUNNER_OS" = Linux ]; then
+            launcher=(-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache)
+          fi
+          cmake --preset ${{ matrix.preset }} "${launcher[@]}"
+
+      - name: Build
+        id: build
+        run: cmake --build --preset ${{ matrix.preset }}
+
+      - name: Boot inventory matches docs/inventory/BOOT.md
+        if: matrix.preset == 'linux-x64-debug'
+        shell: bash
+        run: |
+          cmake --build --preset ${{ matrix.preset }} --target boot_report
+          cat docs/inventory/BOOT.md
+          test -z "$(git status --porcelain docs/inventory/BOOT.md)" || { echo "::error::docs/inventory/BOOT.md is out of date; run the boot_report target"; exit 1; }
+
+      # Runs even when the BOOT.md check fails, so one run shows both diffs.
+      - name: The inventory matches docs/inventory
+        # The public port has no generator (it reads the private decomp's notes).
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && matrix.preset == 'linux-x64-debug' && hashFiles('tools/inventory/inventory.py') != '' }}
+        shell: bash
+        run: |
+          cmake --build --preset ${{ matrix.preset }} --target inventory
+          git diff --stat docs/inventory
+          git diff docs/inventory
+          test -z "$(git status --porcelain docs/inventory)" || { echo "::error::docs/inventory is out of date; run the inventory target"; exit 1; }
+
+      - name: Package the APK (Android)
+        if: matrix.preset == 'android-arm64-debug'
+        run: gradle -p platforms/android assembleDebug -PskiesNativeBuildDir=$GITHUB_WORKSPACE/build/android-arm64-debug
+
+      - name: Upload the APK (Android)
+        if: matrix.preset == 'android-arm64-debug'
+        uses: actions/upload-artifact@v4
+        with:
+          name: skies-eternal-android-debug
+          path: platforms/android/app/build/outputs/apk/debug/app-debug.apk
+
+  macos:
+    name: macos-debug
+    needs: checks
+    if: github.event_name == 'workflow_dispatch' && inputs.macos
+    strategy:
+      matrix:
+        include:
+          - preset: macos-debug
+            os: macos-latest
+    runs-on: ${{ matrix.os }}
+    steps: *build-steps
+
+  # The download players unpack on a Steam Deck or a Linux PC: built on Ubuntu 22.04 so it
+  # runs on any system with a C library at least as new (SteamOS 3 and every current
+  # desktop Linux), for x86-64-v3, then packed by platforms/linux/package.sh.
+  steamdeck:
+    name: linux-x64-steamdeck
+    needs: checks
+    if: github.event_name == 'workflow_dispatch' && inputs.steamdeck
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check out Lua
+        run: git submodule update --init --depth 1 extern/lua
+      - id: aurora
+        name: Read the aurora pin
+        shell: bash
+        run: echo "sha=$(git rev-parse HEAD:extern/aurora)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.AURORA_REPOSITORY }}
+          ref: ${{ steps.aurora.outputs.sha }}
+          token: ${{ secrets.DECOMP_TOKEN || github.token }}
+          path: extern/aurora
+      - id: pin
+        name: Read the decomp pin
+        shell: bash
+        run: echo "sha=$(git rev-parse HEAD:extern/skiesrebuilt-direct)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.DECOMP_REPOSITORY }}
+          ref: ${{ steps.pin.outputs.sha }}
+          token: ${{ secrets.DECOMP_TOKEN || github.token }}
+          path: extern/skiesrebuilt-direct
+      - name: Install the toolchain and SDL's dependencies
+        run: platforms/linux/setup-ubuntu-22.04.sh
+      - name: Compiler cache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: linux-x64-steamdeck
+          max-size: 1G
+      - name: Configure
+        run: /usr/local/bin/cmake --preset linux-x64-steamdeck -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+      - name: Build
+        run: /usr/local/bin/cmake --build --preset linux-x64-steamdeck
+      - name: Package
+        run: platforms/linux/package.sh build/linux-x64-steamdeck dist
+      - name: Upload the download
+        uses: actions/upload-artifact@v4
+        with:
+          name: skies-eternal-linux-x86_64
+          path: dist/*.tar.gz
+      - name: Upload its debug information
+        uses: actions/upload-artifact@v4
+        with:
+          name: skies-eternal-linux-x86_64-debug
+          path: dist/*.debug
+
+  # The Flatpak repacks the tarball the steamdeck job made (docs/flatpak.md).
+  flatpak:
+    name: Flatpak
+    needs: steamdeck
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: skies-eternal-linux-x86_64
+          path: dist
+      - name: Install flatpak-builder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder appstream desktop-file-utils
+          # bubblewrap needs unprivileged user namespaces, which 24.04's AppArmor holds back.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Build the Flatpak
+        run: platforms/linux/flatpak/build.sh dist/skies-eternal-*-linux-x86_64.tar.gz dist
+      - name: Upload the Flatpak
+        uses: actions/upload-artifact@v4
+        with:
+          name: skies-eternal-linux-x86_64-flatpak
+          path: dist/*.flatpak
+
+  # The Windows download: a release build with clang-cl, packed by
+  # platforms/windows/package.py into a zip with the DLLs, the Visual C++ runtime, the
+  # licences and the README (docs/windows.md).
+  windows:
+    name: windows-x64-release
+    needs: checks
+    if: github.event_name == 'workflow_dispatch' && inputs.windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check out Lua
+        run: git submodule update --init --depth 1 extern/lua
+      - id: aurora
+        name: Read the aurora pin
+        shell: bash
+        run: echo "sha=$(git rev-parse HEAD:extern/aurora)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.AURORA_REPOSITORY }}
+          ref: ${{ steps.aurora.outputs.sha }}
+          token: ${{ secrets.DECOMP_TOKEN || github.token }}
+          path: extern/aurora
+      - id: pin
+        name: Read the decomp pin
+        shell: bash
+        run: echo "sha=$(git rev-parse HEAD:extern/skiesrebuilt-direct)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.DECOMP_REPOSITORY }}
+          ref: ${{ steps.pin.outputs.sha }}
+          token: ${{ secrets.DECOMP_TOKEN || github.token }}
+          path: extern/skiesrebuilt-direct
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+      # Visual Studio's own clang-cl, which matches its C++ library: the runner's
+      # C:\Program Files\LLVM comes first on the path and can be older than the library
+      # accepts (windows-latest's VS 2026 STL refuses Clang 20: STL1000).
+      - name: Use Visual Studio's clang-cl
+        shell: pwsh
+        run: |
+          $llvm = Join-Path $env:VCINSTALLDIR "Tools\Llvm\x64\bin"
+          if (-not (Test-Path "$llvm\clang-cl.exe")) { throw "no clang-cl in $llvm" }
+          & "$llvm\clang-cl.exe" --version
+          Add-Content $env:GITHUB_PATH $llvm
+      - name: Configure
+        run: cmake --preset windows-x64-release
+      - name: Build
+        run: cmake --build --preset windows-x64-release
+      - name: Package
+        run: python platforms/windows/package.py build/windows-x64-release dist
+      - name: Upload the download
+        uses: actions/upload-artifact@v4
+        with:
+          name: skies-eternal-windows-x64
+          path: dist/*-windows-x64.zip
+      - name: Upload its debug information
+        uses: actions/upload-artifact@v4
+        with:
+          name: skies-eternal-windows-x64-pdb
+          path: dist/*-pdb.zip

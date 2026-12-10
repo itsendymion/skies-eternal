@@ -1,0 +1,69 @@
+#define _DOLPHIN_OS_H_
+#define OSCachedToUncached(address) ((void*)((u8*)(address) + 0x40000000))
+
+#define sndStreamFree fn_80270A98
+#define sndStreamActivate fn_8027116C
+#define streamInfo lbl_8032C730
+#define GetPrivateIndex fn_8026ED50
+#define sndStreamDeactivate fn_802717C4
+#define hwExitStream fn_802841C4
+#define hwDisableIrq fn_80285544
+#define hwEnableIrq fn_8028550C
+#define voiceBlock fn_802799AC
+
+/* skies: function selection keeps only fn_80270A98 (tools/port/transforms.py) */
+#undef sndStreamADPCMParameter
+#define sndStreamADPCMParameter skies_fn_80270A98_sndStreamADPCMParameter
+#undef sndStreamARAMUpdate
+#define sndStreamARAMUpdate skies_fn_80270A98_sndStreamARAMUpdate
+#undef sndStreamActivate
+#define sndStreamActivate skies_fn_80270A98_sndStreamActivate
+#undef sndStreamAllocEx
+#define sndStreamAllocEx skies_fn_80270A98_sndStreamAllocEx
+#undef sndStreamAllocLength
+#define sndStreamAllocLength skies_fn_80270A98_sndStreamAllocLength
+#undef sndStreamAllocStereo
+#define sndStreamAllocStereo skies_fn_80270A98_sndStreamAllocStereo
+#undef sndStreamCallbackFrq
+#define sndStreamCallbackFrq skies_fn_80270A98_sndStreamCallbackFrq
+#undef sndStreamDeactivate
+#define sndStreamDeactivate skies_fn_80270A98_sndStreamDeactivate
+#undef sndStreamFrq
+#define sndStreamFrq skies_fn_80270A98_sndStreamFrq
+#undef sndStreamGetARAMAddress
+#define sndStreamGetARAMAddress skies_fn_80270A98_sndStreamGetARAMAddress
+#undef sndStreamLPFDefaultParameter
+#define sndStreamLPFDefaultParameter skies_fn_80270A98_sndStreamLPFDefaultParameter
+#undef sndStreamLPFParameter
+#define sndStreamLPFParameter skies_fn_80270A98_sndStreamLPFParameter
+#undef sndStreamMixParameter
+#define sndStreamMixParameter skies_fn_80270A98_sndStreamMixParameter
+#undef sndStreamMixParameterEx
+#define sndStreamMixParameterEx skies_fn_80270A98_sndStreamMixParameterEx
+#undef sndStreamMixParameterVolume
+#define sndStreamMixParameterVolume skies_fn_80270A98_sndStreamMixParameterVolume
+#undef streamCorrectLoops
+#define streamCorrectLoops skies_fn_80270A98_streamCorrectLoops
+#undef streamHandle
+#define streamHandle skies_fn_80270A98_streamHandle
+#undef streamInit
+#define streamInit skies_fn_80270A98_streamInit
+#undef streamKill
+#define streamKill skies_fn_80270A98_streamKill
+#undef streamOutputModeChanged
+#define streamOutputModeChanged skies_fn_80270A98_streamOutputModeChanged
+#define hwFlushStream fn_80284114
+#define hwGetPos fn_80284070
+#define hwGetStreamPlayBuffer fn_802841E4
+#define hwInitSamplePlayback fn_80283704
+#define hwInitStream fn_802841A4
+#define hwSetPitch fn_80283B88
+#define hwSetStreamLoopPS fn_80283B10
+#define hwSetVolume fn_80283CB4
+#define hwStart fn_80283B24
+#define sndActive lbl_80347C80
+#define synthFlags lbl_80347CAC
+#define synthInfo lbl_8032B388
+#define synthVoice lbl_80347CB0
+#define voiceUnblock fn_80279AA8
+#include "stream.c"

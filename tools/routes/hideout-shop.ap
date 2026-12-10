@@ -1,0 +1,88 @@
+# Erinn's shop in Pirate Isle's hideout: buy a Sacri Crystal, then sell one (2026-10-09).
+# Load save #2 of a card whose second file is in the hideout ("P. Isle Underground"),
+# with --press "$(cat tools/routes/load-save-2.txt)". Replays in Dolphin from its --record-pad.
+at 2250
+goto 16.8 -7.2 6   # frame 9249
+goto 21.2 -46.2 6   # frame 9277
+goto 25.6 -85.1 6   # frame 9304
+goto 30.0 -124.1 6   # frame 9332
+goto 34.3 -163.1 6   # frame 9360
+goto 38.7 -202.0 6   # frame 9387
+goto 43.1 -241.0 6   # frame 9415
+goto 64.5 -255.1 6   # frame 9432
+goto 85.3 -258.1 6   # frame 9444
+goto 106.1 -261.2 6   # frame 9457
+goto 120.9 -257.6 6   # frame 9466
+goto 125.9 -249.4 6   # frame 9472
+goto 128.3 -229.4 6   # frame 9484
+goto 123.4 -211.6 6   # frame 9495
+goto 112.4 -196.8 6   # frame 9506
+goto 93.8 -185.0 6   # frame 9521
+goto 98.1 -169.9 6   # frame 9531
+goto 111.7 -158.2 6   # frame 9542
+goto 121.7 -132.9 6   # frame 9558
+goto 131.6 -107.6 6   # frame 9574
+goto 141.6 -82.3 6   # frame 9590
+goto 143.3 -63.2 6   # frame 9602
+goto 151.5 -53.7 6   # frame 9610
+goto 162.8 -25.1 6   # frame 9629
+goto 174.0 3.6 6   # frame 9648
+goto 170.2 14.7 6   # frame 9658
+goto 176.1 37.3 6   # frame 9680
+goto 172.1 46.8 6   # frame 9689
+goto 175.4 68.4 6   # frame 9710
+goto 178.8 90.0 6   # frame 9731
+goto 210.8 104.8 6   # frame 9753
+goto 223.1 96.4 6   # frame 9762
+goto 234.2 79.5 6   # frame 9774
+goto 235.4 46.1 6   # frame 9794
+goto 213.3 13.4 6   # frame 9825
+goto 224.4 -14.6 6   # frame 9843
+goto 235.4 -42.6 6   # frame 9861
+goto 250.1 -58.8 6   # frame 9875
+goto 252 -63.8 3
+face 16384
+press A
+wait 90
+goto 268 -63.8 2
+wait 150
+hold - 127 0 20
+hold - 0 -127 90
+wait 20
+hold - 0 127 12
+press A 4 walk
+wait 60
+press A
+wait 80
+press A
+wait 80
+press A
+wait 80
+press A
+wait 80
+press A
+wait 80
+press A
+wait 80
+press B
+wait 60
+press DOWN
+wait 40
+press A
+wait 80
+press A
+wait 80
+press A
+wait 80
+press A
+wait 80
+press A
+wait 80
+press B
+wait 60
+press B
+wait 60
+press B
+wait 80
+press A
+wait 200

@@ -1,0 +1,9 @@
+{
+  "name": "skies-model-render",
+  "private": true,
+  "description": "Renders exported .glb files to PNG headlessly (tools/models/render/render.js)",
+  "dependencies": {
+    "playwright": "1.48.2",
+    "three": "0.160.0"
+  }
+}

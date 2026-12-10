@@ -1,0 +1,365 @@
+{
+ "_comment": "Curated for tools/port/modules.py (decision 0021): the module each address range of the retail image belongs to. A range runs to the next one's start and cites its evidence; 'weak' marks a range to settle before its module is consolidated. First cut, 2026-11-14.",
+ "ranges": [
+  {
+   "from": "0x80005600",
+   "module": "engine/memory",
+   "evidence": "docs/functions: the game heap functions 80005968-80005B9C"
+  },
+  {
+   "from": "0x80005D98",
+   "module": "engine/draw2d",
+   "evidence": "docs/functions: sprite-ring quad fn_80005D98 and 2D polygon fn_8000610C, one constants file"
+  },
+  {
+   "from": "0x80006618",
+   "module": "engine/graphics",
+   "evidence": "80006618-80007398: the motion sampler (key interpolators, node step, scale, rotation and position channels, fn_800071D8 selects the motion; docs/override-changes.md) and the eight renderer command helpers the dispatcher fn_801D075C (draw_command.c) calls"
+  },
+  {
+   "from": "0x800073C0",
+   "module": "game/system",
+   "evidence": "800073C0-8000743C: make a date stamp from the OS time and compare two; called from the save menus fn_801A038C and fn_801A1DB4"
+  },
+  {
+   "from": "0x80007514",
+   "module": "engine/resource",
+   "evidence": "80007514-80008258: loading the entries of a texture list (by key, descriptor, memory image or .gvr file) through the sector-cached DVD stream reader (docs/functions, docs/override-changes.md)"
+  },
+  {
+   "from": "0x80008274",
+   "module": "game/battle",
+   "evidence": "80008274-8000832C: map an action id to its group and dispatch battle match entries; called from game/battle sources only (fn_80008530, fn_800086BC, fn_8001A4F0 and others)"
+  },
+  {
+   "from": "0x80008530",
+   "module": "game/battle",
+   "evidence": "docs/functions: 29 battle functions from 80008530 to 8008C7B0; docs/override-changes.md battle notes through 0x8007xxxx"
+  },
+  {
+   "from": "0x8009009C",
+   "module": "game/field",
+   "evidence": "weak: docs/functions has field, world map and graphics functions interleaved from 8009009C to 80120000 (the world map is a field map); docs/override-changes.md field and task notes"
+  },
+  {
+   "from": "0x8010B258",
+   "module": "engine/text",
+   "evidence": "docs/functions: four text functions in the constants file 8010B258-8010D4F4"
+  },
+  {
+   "from": "0x8010D8C0",
+   "module": "game/field",
+   "evidence": "fn_8010D8C0 is an actor task that circles the player's ship (lbl_80347450) on the 16800-unit wrapping world map, and fn_8010DDBC and fn_8010DE84 are actor tasks of the same kind; the field's actor table in fn_80100E68 is their one user. The text functions end at 8010D4F4"
+  },
+  {
+   "from": "0x8010DEE8",
+   "module": "game/field",
+   "evidence": "docs/functions: eight field functions in the constants file 8010DEE8-80113E28, field and world map after it"
+  },
+  {
+   "from": "0x80120C64",
+   "module": "game/shipbattle",
+   "evidence": "docs/functions: 45 ship battle functions from 801213F0 to 8015C4D8"
+  },
+  {
+   "from": "0x8015C95C",
+   "module": "game/field",
+   "evidence": "weak: docs/functions has one task and one field function here; docs/override-changes.md field and task notes"
+  },
+  {
+   "from": "0x8016B4F0",
+   "module": "game/worldmap",
+   "evidence": "docs/functions: four world map functions 8016B4F0-8016E1D8"
+  },
+  {
+   "from": "0x8016E220",
+   "module": "game/menus",
+   "evidence": "docs/functions: 49 menu and save functions from 8017E260 to 801C5398; decomp porting rules fn_80195EA4 (menu query) and fn_80195F9C (field-menu clock)"
+  },
+  {
+   "from": "0x8019BED8",
+   "module": "game/field",
+   "evidence": "8019BED8-8019DF70: field actors: a ground trigger actor set up from its record (fn_8019BED8), the spray task and its particles (fn_8019C424, fn_8019CB80), the wake sprites behind the player (fn_8019CCB8) and the event-flag motion object task (fn_8019DF70); docs/functions lists the last two under Field"
+  },
+  {
+   "from": "0x8019E248",
+   "module": "game/menus",
+   "evidence": "8019E248-801C5670: the card (save) menu task fn_8019E248 and its handlers (card_menu.h), the memory-card module, the shop, discovery and wanted-list screens and the menu panel and sprite helpers; docs/functions: menu and save functions 801A0FD8-801C5398"
+  },
+  {
+   "from": "0x801C5758",
+   "module": "game/field",
+   "evidence": "callers: the 28 route-motion functions 801C5758-801C6180 (two constants files) are called from 205 field sources, 34 graphics sources and one text source; fn_801C6180 spawns a route actor task (docs/functions)"
+  },
+  {
+   "from": "0x801C621C",
+   "module": "engine/resource",
+   "evidence": "source: 801C621C-801C63EC cache the DVD drive status and step, cancel, release and open the stepped file loaders (loader.h), the records fn_801C6714 in the next range advances"
+  },
+  {
+   "from": "0x801C64DC",
+   "module": "engine/resource",
+   "evidence": "docs/functions: loading functions 801C64DC-801C74D0 (synchronous open and load, the stepped file loader, AKLZ decoding)"
+  },
+  {
+   "from": "0x801C78B4",
+   "module": "engine/platform",
+   "evidence": "801C78B4-801C7904: the four controller rows lbl_8030A6D4 (reset, and the per-frame update from lbl_80311A60 that main.c and the disc error loop call)"
+  },
+  {
+   "from": "0x801C7A2C",
+   "module": "game/field",
+   "evidence": "801C7A2C-801C82C8: build a collision volume list from a Ninja object tree (docs/functions fn_801C7D0C; fn_801C7A2C sorts its eight corner records), height on a triangle and point-in-face tests; the volumes are game/field's (802205E0)"
+  },
+  {
+   "from": "0x801C83B4",
+   "module": "engine/graphics",
+   "evidence": "801C83B4-801C86D8: the registry of eight frame callback sets lbl_80308428 (add, remove, run each slot), hooked into the renderer by fn_802938C0"
+  },
+  {
+   "from": "0x801C87C8",
+   "module": "engine/resource",
+   "evidence": "801C87C8-801C8B18: model file chunks: a chunk kind's payload offset, the POF0 relocation stream (docs/functions fn_801C8828), stepping a model handle over its chunk header (fn_801C8994); weak for the name table lookup fn_801C8A0C and the reset fn_801C8B18"
+  },
+  {
+   "from": "0x801C8BC0",
+   "module": "game/menus",
+   "evidence": "801C8BC0-801CA66C: the ending sequence: its textured quads, task step fn_801C8DF0 and credits fn_801C9198 (docs/functions), which calls fn_801CA66C"
+  },
+  {
+   "from": "0x801CA8D8",
+   "module": "engine/graphics",
+   "evidence": "801CA8D8-801CADAC: the near and far plane stack (lbl_80308650) and the draw context stack (lbl_80308778, draw_context.h: fn_801CABE4, fn_801CAC1C, fn_801CAC7C), used by the 2D layer and the model drawers alike"
+  },
+  {
+   "from": "0x801CAE84",
+   "module": "game/system",
+   "evidence": "801CAE84-801CAF30: empty hooks called from start-up and teardown, and the clears of the game flag bitmap lbl_80310B3C"
+  },
+  {
+   "from": "0x801CB0A4",
+   "module": "engine/graphics",
+   "evidence": "801CB0A4-801CB6A0: walking Ninja vertex and chunk streams: a record kind's stride, find a chunk by kind, count, gather and copy a vertex list's positions (docs/functions)"
+  },
+  {
+   "from": "0x801CB738",
+   "module": "engine/draw2d",
+   "evidence": "801CB738-801CBC90: the idle dimmer and the fade overlay (fade quads flush fn_801CB8E0, the fade task fn_801CBA98, fade in and out; docs/functions)"
+  },
+  {
+   "from": "0x801CBD48",
+   "module": "engine/resource",
+   "evidence": "801CBD48-801CC69C: the file request queue (queue a read, pump, take the result, cancel; docs/functions) and whole-file loads"
+  },
+  {
+   "from": "0x801CC6BC",
+   "module": "engine/graphics",
+   "evidence": "docs/functions: graphics functions 801CC6BC-801D65B4; to be split between draw2d and effects when consolidated"
+  },
+  {
+   "from": "0x801D14F8",
+   "module": "engine/platform",
+   "evidence": "the disc-error screen, 801D14F8-801D168C: the latch lbl_80347268 and its accessors, the modal loop fn_801D150C that shows the drive's message until it recovers or resets the console, and fn_801D168C, which maps DVDGetDriveStatus to a message"
+  },
+  {
+   "from": "0x801D1714",
+   "module": "engine/graphics",
+   "evidence": "801D1714 draws and 801D184C records the per-model display lists kept in lbl_80308CF0 from the deferred arena (fn_801D0BA8, fn_801D0B50); video set-up follows from 801D1A40"
+  },
+  {
+   "from": "0x801D4954",
+   "module": "engine/draw2d",
+   "evidence": "sprite groups, 801D4954-801D6B58: the group drawers (fn_801D4A2C, fn_801D4C9C, fn_801D4F54 and their wrappers for the menu, party window and battle menu textures), the emitters into the sprite ring that fn_80005D98 draws (fn_801D538C to fn_801D5DD8), the frame table builders, the ring and the sprite models, and the sprite file indexers (sprite.h, sprite_quads.h, sprite_files.h)"
+  },
+  {
+   "from": "0x801D6C3C",
+   "module": "engine/platform",
+   "evidence": "the pad-0 rumble motor, 801D6C3C-801D6E38 (state lbl_80311C30): stop, start from a rumble packet, timed stop, availability"
+  },
+  {
+   "from": "0x801D6E58",
+   "module": "engine/platform",
+   "evidence": "801D6E58-801D7810: the controller: the per-frame pad read and rumble update fn_801D6E58, stick magnitude and direction (fn_801D72A0, fn_801D732C, fn_801D73F0), the post-processing fn_801D74FC, the choice of the active pad fn_801D77B8 and the reset fn_801D7810 (state lbl_8034763C, lbl_8034757C); the decompiled source"
+  },
+  {
+   "from": "0x801D7868",
+   "module": "engine/draw2d",
+   "evidence": "801D7868-801D8818: builders of the flat triangle and quad records and their drawer fn_801D78EC, the textured sprite quad fn_801D7C44, and the sprite-group drawers through a marker, the sprite ring (fn_801D81C0) and a texture list (fn_801D843C), which call the sprite_group.c drawers; the stepped value records 801D8840-801D8AB4 are in the same original file (shared constants)"
+  },
+  {
+   "from": "0x801D8B2C",
+   "module": "game/menus",
+   "evidence": "801D8B2C-801D9508: two tasks made with fn_802268E8, the start-up sequence fn_801D8B94 (state lbl_80347654) and the title menu fn_801D8DBC (state lbl_8034765C), with the title menu's set-up, input (fn_801D91F4, docs/functions) and drawing"
+  },
+  {
+   "from": "0x801D9634",
+   "module": "engine/graphics",
+   "evidence": "801D9634-801DA1C0: the scene's twelve light records at lbl_8030E830 (0x28 bytes each), their setters, the stack of eight saved sets lbl_80311E00 (fn_801D9BFC pushes, fn_801D9B34 pops) and fn_801D9D2C, which gives a record to the renderer"
+  },
+  {
+   "from": "0x801DA484",
+   "module": "engine/resource",
+   "evidence": "801DA484-801DAE58: a model file's chunks: resolve one by tag (fn_801DA51C) and turn its tables, block tree, linked tree and texture list into addresses (docs/functions: relocate a model chunk's ...)"
+  },
+  {
+   "from": "0x801DAEB8",
+   "module": "engine/resource",
+   "evidence": "801DAEB8-801DBA0C: model files: relocate one in place (fn_801DAEB8), load one and register its textures (fn_801DB124, fn_801DB1A4, fn_801DB244), and the background load tasks and their table lbl_80312D00 (fn_801DB2C8 to fn_801DBA0C)"
+  },
+  {
+   "from": "0x801DBA58",
+   "module": "game/system",
+   "evidence": "801DBA58-801DC62C: game boot fn_801DC62C, the system reset fn_801DBE88, the main-mode dispatcher fn_801DC288 (lbl_803475CC), the frame end fn_801DC420, shutdown fn_801DC504 and the debug print and assert stubs; docs/functions: system functions 801DBA70-801DC62C"
+  },
+  {
+   "from": "0x801DCDC0",
+   "module": "engine/graphics",
+   "evidence": "801DCDC0-801DD7CC: vector and angle helpers on the renderer's matrices (rotate a vector by three angles, a direction's yaw and pitch through atan2 fn_802629B0) and the 0x40-byte matrix stack lbl_8030EA1C (fn_801DD76C pushes, fn_801DD71C pops); used by camera.c and the field"
+  },
+  {
+   "from": "0x801DD7D8",
+   "module": "engine/graphics",
+   "evidence": "docs/functions: graphics functions 801DD9AC-801E0CB8"
+  },
+  {
+   "from": "0x801E0D0C",
+   "module": "engine/resource",
+   "evidence": "801E0D0C-801E1584: lower-case a string, compare, copy, swap and clear blocks of words, and resize a tracked arena allocation (fn_801E1138, fn_801E13B0, docs/functions), beside the arena allocator at 801E15FC"
+  },
+  {
+   "from": "0x801E15FC",
+   "module": "engine/resource",
+   "evidence": "docs/functions: memory and loading functions 801E15FC, 801E1C7C"
+  },
+  {
+   "from": "0x801E1F3C",
+   "module": "engine/text",
+   "evidence": "docs/functions: five text functions in the constants file 801E1F3C-801E3718"
+  },
+  {
+   "from": "0x801E3874",
+   "module": "engine/graphics",
+   "evidence": "docs/functions: graphics functions 801E3874-801EA974"
+  },
+  {
+   "from": "0x801E48A8",
+   "module": "engine/resource",
+   "evidence": "801E48A8-801E49D8: the .mll archive: total size, a member's size and address, load one whole (docs/functions)"
+  },
+  {
+   "from": "0x801E49F8",
+   "module": "game/system",
+   "evidence": "801E49F8-801E4BF4: set, clear and test game flags 0x40F + id and 0x425 + id in the flag bitmap lbl_80310B3C"
+  },
+  {
+   "from": "0x801E4C2C",
+   "module": "engine/graphics",
+   "evidence": "docs/functions: graphics functions 801E4CB0-801E89D0 (model and route object drawing, motion sampling, texture coordinate tables)"
+  },
+  {
+   "from": "0x801E8CA4",
+   "module": "game/field",
+   "evidence": "801E8CA4-801EE140: the field puzzle tasks (docs/functions: field puzzle controller, marker, pointer tasks, proximity sounds) and the route records they drive"
+  },
+  {
+   "from": "0x801EE324",
+   "module": "game/system",
+   "evidence": "801EE324-801EFFFC: item and equipment table lookups (lbl_802C5790, lbl_802C6E10) and the inventory lists in lbl_8030B7F4"
+  },
+  {
+   "from": "0x801F0000",
+   "module": "game/system",
+   "evidence": "801F0020-801F53A4: the party's data, which the decomp's sources include battle/boot/entry_init.h for: both party records in lbl_8030B7F4 (fn_801F0020), the growth tables load (fn_801F01E4, docs/functions), the equipment, inventory, arts and special-arts query row builders (fn_801F1590, fn_801F1F80, fn_801F224C, fn_801F2518), and an id's description text (fn_801F48AC); it follows the item tables and inventory lists at 801EE324-801EFFFC and reads the same record"
+  },
+  {
+   "from": "0x801F5468",
+   "module": "game/field",
+   "evidence": "docs/functions: field functions 801F5468-80212130 (world map 8020DA2C-8020DD1C among them); docs/override-changes.md task-handler notes; holds the 147-function constants file 801FCFF0-8020A734"
+  },
+  {
+   "from": "0x802159E0",
+   "module": "engine/sound",
+   "evidence": "docs/functions: ten sound manager functions 802159E0-80219D78"
+  },
+  {
+   "from": "0x8021A000",
+   "module": "engine/sound",
+   "evidence": "fn_8021A044 and fn_8021A06C are the audio free and allocate hooks the sound manager's start-up fn_80219D78 installs (its only callers)"
+  },
+  {
+   "from": "0x8021A094",
+   "module": "game/shipbattle",
+   "evidence": "the player's ship, 8021A094-8021BED0: id checks, equipment cost and range, the stats a ship has with its equipment and active crew (docs/functions: fn_8021ADA0 ship maximum HP, fn_8021BAEC ship preset load); called from game/shipbattle, the menus and the save converter"
+  },
+  {
+   "from": "0x8021BF80",
+   "module": "engine/draw2d",
+   "evidence": "the status window, 8021BF80-802205C8: fn_8021C62C lays out and draws it (decomp porting rules window frame interface), with its gauge, digit sprites and icon effect tasks (window_effect.h, lbl_802F89A8); drawn for the battle and the ship battle (fn_8002969C, fn_8015887C)"
+  },
+  {
+   "from": "0x802205E0",
+   "module": "game/field",
+   "evidence": "collision volumes, 802205E0-80222B30: sphere, box and capsule pushes, the volume list allocators (fn_80222010, fn_80222128, fn_80222224), the sorted list of them and the touch test fn_80222B30; called from game/field (57 callers of fn_80222838)"
+  },
+  {
+   "from": "0x80222C80",
+   "module": "game/field",
+   "evidence": "docs/functions: field functions 80222C80-802256A0"
+  },
+  {
+   "from": "0x80226060",
+   "module": "engine/task",
+   "evidence": "docs/functions: seven task and actor functions 80226060-802268E8"
+  },
+  {
+   "from": "0x80226BD0",
+   "module": "engine/graphics",
+   "evidence": "80226BD0-802287F4: the frame capture texture (fn_80226D14 fills it, fn_80226BD0 draws it), the texture lists registered with the texture cache (docs/functions: fn_80227810, fn_80227D5C) and the interpolation sets (docs/functions: fn_8022839C to fn_802287F4)"
+  },
+  {
+   "from": "0x80228914",
+   "module": "game/system",
+   "evidence": "80228914-802289AC: the play-time seconds counter (reset, set, read, pause, resume) and its one-second OS alarm fn_80228948, started by fn_802289AC"
+  },
+  {
+   "from": "0x80228A20",
+   "module": "game/menus",
+   "evidence": "80228A20-8022A728: the title front end, main mode 3: fn_80228A20 runs the state lbl_80311AD4+0xC through the table lbl_802F91AC (boot screens, title screen and its day cycle, movie-screen states; docs/functions title functions)"
+  },
+  {
+   "from": "0x8022A7F4",
+   "module": "engine/resource",
+   "evidence": "8022A7F4-8022AE88: the resource cache in ARAM: fn_8022A854 fills it, fn_8022ACA8 reads a file back, fn_8022ABEC finds a path among its sixteen names, directory lbl_803165C8 with its checksum (docs/functions)"
+  },
+  {
+   "from": "0x8022AE94",
+   "module": "game/menus",
+   "evidence": "8022AE94-8022B8BC: the storage (memory card) screen: fn_8022AE94 runs a frame, states 1 to 7 and the fade phases lbl_802F92BC (docs/functions); fn_8022B8BC uses lbl_802F92D8 beside that table"
+  },
+  {
+   "from": "0x8022B960",
+   "module": "engine/graphics",
+   "evidence": "8022B960-8023182C: the camera (view set-up, billboard rotations, orbit and ship-relative placement, the mode dispatcher fn_8022D384; docs/functions), editing a Ninja object's material, texture and vertex chunks, and model drawing through the render buffer"
+  },
+  {
+   "from": "0x80231900",
+   "module": "engine/platform",
+   "evidence": "decomp tools/scoped_inventory.py regions sdk, msl and exi_si: the SDK and C library functions the port still compiles"
+  },
+  {
+   "from": "0x80266878",
+   "module": "musyx",
+   "evidence": "fn_80266878 is MusyX's seqGetPrivateId (seq.c): it looks a public sequence id up in the active and the paused sequence lists (lbl_80347C7C, lbl_80347C78) and keeps the id's top bit"
+  },
+  {
+   "from": "0x802668E0",
+   "module": "musyx",
+   "evidence": "decomp tools/scoped_inventory.py region musyx"
+  },
+  {
+   "from": "0x80286EE8",
+   "module": "engine/render",
+   "evidence": "decomp tools/scoped_inventory.py region engine, which starts at 0x80286FEC; fn_80286EE8 (asm-owned, no decomp source) belongs with it: it updates the light bank lbl_80344DE0 from the matrix stack's top, the same body fn_8028B498 has for the second bank lbl_80345350"
+  }
+ ]
+}

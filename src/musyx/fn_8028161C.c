@@ -1,0 +1,86 @@
+#define SND_FILTER int
+
+#define inpSetMidiCtrl fn_8028161C
+
+/* skies: function selection keeps only fn_8028161C (tools/port/transforms.py) */
+#undef inpAddCtrl
+#define inpAddCtrl skies_fn_8028161C_inpAddCtrl
+#undef inpFXCopyCtrl
+#define inpFXCopyCtrl skies_fn_8028161C_inpFXCopyCtrl
+#undef inpGetAuxA
+#define inpGetAuxA skies_fn_8028161C_inpGetAuxA
+#undef inpGetAuxB
+#define inpGetAuxB skies_fn_8028161C_inpGetAuxB
+#undef inpGetChannelDefaults
+#define inpGetChannelDefaults skies_fn_8028161C_inpGetChannelDefaults
+#undef inpGetDoppler
+#define inpGetDoppler skies_fn_8028161C_inpGetDoppler
+#undef inpGetExCtrl
+#define inpGetExCtrl skies_fn_8028161C_inpGetExCtrl
+#undef inpGetFilterParameter
+#define inpGetFilterParameter skies_fn_8028161C_inpGetFilterParameter
+#undef inpGetFilterSwitch
+#define inpGetFilterSwitch skies_fn_8028161C_inpGetFilterSwitch
+#undef inpGetMidiCtrl
+#define inpGetMidiCtrl skies_fn_8028161C_inpGetMidiCtrl
+#undef inpGetMidiLastNote
+#define inpGetMidiLastNote skies_fn_8028161C_inpGetMidiLastNote
+#undef inpGetModulation
+#define inpGetModulation skies_fn_8028161C_inpGetModulation
+#undef inpGetPanning
+#define inpGetPanning skies_fn_8028161C_inpGetPanning
+#undef inpGetPedal
+#define inpGetPedal skies_fn_8028161C_inpGetPedal
+#undef inpGetPitchBend
+#define inpGetPitchBend skies_fn_8028161C_inpGetPitchBend
+#undef inpGetPostAuxB
+#define inpGetPostAuxB skies_fn_8028161C_inpGetPostAuxB
+#undef inpGetPreAuxA
+#define inpGetPreAuxA skies_fn_8028161C_inpGetPreAuxA
+#undef inpGetPreAuxB
+#define inpGetPreAuxB skies_fn_8028161C_inpGetPreAuxB
+#undef inpGetReverb
+#define inpGetReverb skies_fn_8028161C_inpGetReverb
+#undef inpGetSurPanning
+#define inpGetSurPanning skies_fn_8028161C_inpGetSurPanning
+#undef inpGetTremolo
+#define inpGetTremolo skies_fn_8028161C_inpGetTremolo
+#undef inpGetVolume
+#define inpGetVolume skies_fn_8028161C_inpGetVolume
+#undef inpInit
+#define inpInit skies_fn_8028161C_inpInit
+#undef inpResetChannelDefaults
+#define inpResetChannelDefaults skies_fn_8028161C_inpResetChannelDefaults
+#undef inpResetMidiCtrl
+#define inpResetMidiCtrl skies_fn_8028161C_inpResetMidiCtrl
+#undef inpSetExCtrl
+#define inpSetExCtrl skies_fn_8028161C_inpSetExCtrl
+#undef inpSetGlobalMIDIDirtyFlag
+#define inpSetGlobalMIDIDirtyFlag skies_fn_8028161C_inpSetGlobalMIDIDirtyFlag
+#undef inpSetLPFDefaultRange
+#define inpSetLPFDefaultRange skies_fn_8028161C_inpSetLPFDefaultRange
+#undef inpSetMidiCtrl14
+#define inpSetMidiCtrl14 skies_fn_8028161C_inpSetMidiCtrl14
+#undef inpSetMidiLastNote
+#define inpSetMidiLastNote skies_fn_8028161C_inpSetMidiLastNote
+#undef inpSetRPNDec
+#define inpSetRPNDec skies_fn_8028161C_inpSetRPNDec
+#undef inpSetRPNHi
+#define inpSetRPNHi skies_fn_8028161C_inpSetRPNHi
+#undef inpSetRPNInc
+#define inpSetRPNInc skies_fn_8028161C_inpSetRPNInc
+#undef inpSetRPNLo
+#define inpSetRPNLo skies_fn_8028161C_inpSetRPNLo
+#undef inpTranslateExCtrl
+#define inpTranslateExCtrl skies_fn_8028161C_inpTranslateExCtrl
+#define changed lbl_80347A88
+#define fx_ctrl lbl_8033FFF8
+#define inpChannelDefaults lbl_8033FF78
+#define inpGlobalMIDIDirtyFlags lbl_8033BA78
+#define midi_ctrl lbl_8033BC78
+#define synthInfo lbl_8032B388
+#define synthKeyStateUpdate fn_8026C684
+#define synthRealTime lbl_80347CC0
+#define synthVoice lbl_80347CB0
+#define varGet fn_802766FC
+#include "snd_midictrl.c"

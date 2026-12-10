@@ -1,0 +1,54 @@
+{
+  "about": "The replay suite's sessions (docs/regress.md). Paths may use {repo} (this checkout) and {play} (Endymion's play folder: SKIES_PLAY, default ~/projects/skies-play). Files under {play} are Endymion's own recordings and stay out of git; a session whose files are missing is skipped.",
+  "sessions": [
+    {
+      "name": "opening",
+      "about": "Boot, title, New Game on an empty card, the opening's two scripted battles, a random battle, Antonio (cheat: 20 HP), the crystal vision, the Little Jack and the world map",
+      "card": null,
+      "press": "{repo}/tools/routes/opening-pirate-isle.txt",
+      "cheat": ["{repo}/tools/routes/opening-antonio-battle.cheat"],
+      "frames": 35000,
+      "captures": [1500, 3000, 8950, 9300, 17200, 21500, 22500, 28600, 28900, 30500, 33500, 34600]
+    },
+    {
+      "name": "shop",
+      "about": "Continue from a card's second save (P. Isle Underground), the walk to Erinn's shop, buy a Sacri Crystal (202 to 182 gold), sell one (to 192)",
+      "card": "{play}/card-start4",
+      "press": "{repo}/tools/routes/load-save-2.txt",
+      "autopilot": "{repo}/tools/routes/hideout-shop.ap",
+      "frames": 4700,
+      "captures": [2220, 3000, 3900, 4300, 4500]
+    },
+    {
+      "name": "s35",
+      "about": "Endymion's session 35 replayed whole, from pad35-r1.txt (pad35.txt re-timed at three battle ends after e30bf5dd's enemy AI fix; pad35-r1.md beside it): a load from the card, menus, the deck boss battle (12114), two ship battles (routes 524 at 29644 and 525 at 40356), a battle at 51827, and saves at about 2225, 16020, 28944 and 36496",
+      "card": "{play}/card35",
+      "replay_pad": "{play}/pad35-r1.txt",
+      "cheat": ["{play}/cheat35.txt"],
+      "args": ["--save-anywhere", "--easy-battles", "--no-encounters"],
+      "frames": 70141,
+      "captures": [900, 2300, 12200, 12600, 16100, 29700, 31000, 40468, 41675, 51875, 52675, 59441, 70041]
+    },
+    {
+      "name": "s35-sail",
+      "about": "Session 35 to 13500, then the autopilot sails with random battles on and the party held (guard): a random battle with spells (Noxus at 15600)",
+      "card": "{play}/card35",
+      "replay_pad": "{play}/pad35.txt",
+      "cheat": ["{play}/cheat35.txt"],
+      "autopilot_text": "at 13500\npress B 4\nwait 30\npress B 4\nwait 30\npress B 4\nwait 30\nsail 5000 guard\n",
+      "args": ["--save-anywhere", "--no-encounters", "--encounters-from", "13500", "--invincible-from", "13500"],
+      "frames": 18700,
+      "captures": [900, 1700, 12200, 13500, 15100, 15600, 16500, 18000]
+    },
+    {
+      "name": "s37",
+      "about": "Endymion's session 37 replayed whole, from pad37-r1.txt (pad37.txt re-timed +495 after Bluheim for e30bf5dd's enemy AI fix; pad37-r1.md beside it): Yafutoma's three Tenkou fights, the world map, the Valuan ship's deck soldiers, Red Guards and Muraji, two ship battles (routes 530, the Draco, at 42078 and 531, Bluheim, at 50779), and the world map again at 69592",
+      "card": "{play}/card37",
+      "replay_pad": "{play}/pad37-r1.txt",
+      "cheat": ["{play}/cheat37.txt"],
+      "args": ["--save-anywhere", "--easy-battles", "--no-encounters"],
+      "frames": 70200,
+      "captures": [1550, 21500, 33800, 39300, 42400, 42600, 43300, 44600, 51100, 52300, 52800, 60000, 69800]
+    }
+  ]
+}

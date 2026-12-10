@@ -1,0 +1,320 @@
+/*
+ * The enemy files' formations, encounter rates and event battles as Lua (enemy_tables.h).
+ */
+
+#include "enemy_tables.h"
+
+#include "enemy_program.h"
+#include "scripting.h"
+
+#include "lauxlib.h"
+#include "lua.h"
+
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define FORMATION_OFFSET 0x2A0u
+#define ENCOUNTER_ENTRIES 0x54u
+#define ENEMY_RECORD_SIZE 0x20Cu
+#define ROUTE_COUNT 8
+#define EVENT_ENTRIES 0xC8u
+#define EVENT_OFFSET 0x640u
+#define EVENT_ROWS 72
+
+static uint32_t be32(const unsigned char *p) {
+    return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3];
+}
+
+static uint64_t fnv(const unsigned char *p, size_t length) {
+    uint64_t hash = 0xCBF29CE484222325ull;
+    for (size_t i = 0; i < length; i++) {
+        hash = (hash ^ p[i]) * 0x100000001B3ull;
+    }
+    return hash;
+}
+
+/* The offset of an .enp block's first enemy record, or 0 when it has none. */
+static size_t first_record(const unsigned char *block, size_t length) {
+    size_t first = 0;
+    for (unsigned i = 0; i < ENCOUNTER_ENTRIES; i++) {
+        int32_t id = (int32_t)be32(block + i * 8);
+        uint32_t offset = be32(block + i * 8 + 4);
+        if (id == -1 || offset < FORMATION_OFFSET || offset > length || length - offset < ENEMY_RECORD_SIZE) {
+            continue;
+        }
+        if (first == 0 || offset < first) {
+            first = offset;
+        }
+    }
+    return first;
+}
+
+/* An entry the Lua leaves out: unused space (all 0xFF), or a route without encounters as
+ * the disc writes one (stage 0, rate 0, and choice n being formation n with weight 0).
+ * The Lua is applied over the disc's own block (its fingerprint says so), so an entry
+ * left out keeps exactly those bytes; the round trip leaves it out of the scramble too. */
+static int entry_blank(const SkiesEnemyBlock *table, const unsigned char *p) {
+    unsigned size = table->layout->record_size, i = 0;
+    while (i < size && p[i] == 0xFF) {
+        i++;
+    }
+    if (i == size) {
+        return 1;
+    }
+    if (table->kind != SKIES_ENEMY_RATES || ((p[0] | p[1] | p[2] | p[3]) != 0)) {
+        return 0;
+    }
+    for (i = 4; i + 4 <= size; i += 4) {
+        unsigned n = (i - 4) / 4;
+        if (p[i] != (n >> 8) || p[i + 1] != (n & 0xFF) || p[i + 2] != 0 || p[i + 3] != 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+int skies_enemy_block_find(int kind, const unsigned char *block, size_t length, SkiesEnemyBlock *out) {
+    static const char *const layouts[SKIES_ENEMY_BLOCK_KINDS] = {"formation", "encounter_route", "event_battle"};
+    size_t first;
+
+    memset(out, 0, sizeof(*out));
+    if (kind < 0 || kind >= SKIES_ENEMY_BLOCK_KINDS || block == NULL) {
+        return 0;
+    }
+    out->kind = kind;
+    out->layout = skies_tables_layout(layouts[kind]);
+    if (out->layout == NULL) {
+        return 0;
+    }
+    switch (kind) {
+    case SKIES_ENEMY_FORMATIONS:
+        if (length < FORMATION_OFFSET) {
+            return 0;
+        }
+        first = first_record(block, length);
+        if (first < FORMATION_OFFSET + out->layout->record_size) {
+            return 0;
+        }
+        out->offset = FORMATION_OFFSET;
+        out->count = (int)((first - FORMATION_OFFSET) / out->layout->record_size);
+        out->first = 0;
+        out->extent = first;
+        break;
+    case SKIES_ENEMY_RATES:
+        out->extent = (size_t)ROUTE_COUNT * out->layout->record_size;
+        if (length < out->extent || (block[0] == 'D' && block[1] == 'M')) {
+            return 0;
+        }
+        out->offset = 0;
+        out->count = ROUTE_COUNT;
+        out->first = 1;
+        break;
+    default:
+        out->extent = EVENT_OFFSET + (size_t)EVENT_ROWS * out->layout->record_size;
+        if (length < out->extent) {
+            return 0;
+        }
+        out->offset = EVENT_OFFSET;
+        out->count = EVENT_ROWS;
+        out->first = 0;
+        break;
+    }
+    out->fingerprint = fnv(block, out->extent);
+    out->written = out->count;
+    while (out->written > 0 && entry_blank(out, block + out->offset +
+                                                    (size_t)(out->written - 1) * out->layout->record_size)) {
+        out->written--;
+    }
+    return 1;
+}
+
+static unsigned char *entry_at(const SkiesEnemyBlock *table, unsigned char *block, int number) {
+    return block + table->offset + (size_t)(number - table->first) * table->layout->record_size;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Writing */
+
+typedef struct Text {
+    char *data;
+    size_t length, capacity;
+} Text;
+
+static void put(Text *text, const char *format, ...) {
+    va_list args;
+    for (;;) {
+        size_t room = text->capacity - text->length;
+        int needed;
+        va_start(args, format);
+        needed = vsnprintf(text->data + text->length, room, format, args);
+        va_end(args);
+        if (needed < 0) {
+            return;
+        }
+        if ((size_t)needed < room) {
+            text->length += (size_t)needed;
+            return;
+        }
+        text->capacity = text->capacity * 2 + (size_t)needed + 64;
+        text->data = realloc(text->data, text->capacity);
+    }
+}
+
+char *skies_enemy_block_to_lua(const SkiesEnemyBlock *table, const unsigned char *block) {
+    Text text = {NULL, 0, 0};
+    text.capacity = 16384;
+    text.data = malloc(text.capacity);
+    text.data[0] = 0;
+    put(&text, "%s {\n  source = { block = 0x%016llX },\n  %s = {\n", skies_enemy_block_call(table->kind),
+        (unsigned long long)table->fingerprint, skies_enemy_block_list(table->kind));
+    for (int n = table->first; n < table->first + table->written; n++) {
+        char *fields;
+        if (entry_blank(table, entry_at(table, (unsigned char *)block, n))) {
+            continue;
+        }
+        fields = skies_tables_record_to_lua(table->layout, entry_at(table, (unsigned char *)block, n), NULL, 6);
+        if (fields == NULL) {
+            free(text.data);
+            return NULL;
+        }
+        put(&text, "    [%d] = {\n%s    },\n", n, fields);
+        free(fields);
+    }
+    put(&text, "  },\n}\n");
+    return text.data;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Reading back */
+
+int skies_enemy_block_apply(lua_State *L, int index, const SkiesEnemyBlock *table, unsigned char *block, char *error,
+                            size_t size) {
+    int ok = 1;
+    index = lua_absindex(L, index);
+    if (!lua_istable(L, index)) {
+        snprintf(error, size, "%s: %s is a table", skies_enemy_block_call(table->kind),
+                 skies_enemy_block_list(table->kind));
+        return 0;
+    }
+    lua_pushnil(L);
+    while (ok && lua_next(L, index) != 0) {
+        int is_integer;
+        lua_Integer n = lua_tointegerx(L, -2, &is_integer);
+        if (lua_type(L, -2) != LUA_TNUMBER || !is_integer || n < table->first ||
+            n >= table->first + table->count) {
+            snprintf(error, size, "%s: %s has entries [%d] to [%d], not [%s]", skies_enemy_block_call(table->kind),
+                     skies_enemy_block_list(table->kind), table->first, table->first + table->count - 1,
+                     lua_type(L, -2) == LUA_TNUMBER || lua_type(L, -2) == LUA_TSTRING ? lua_tostring(L, -2) : "?");
+            ok = 0;
+        } else {
+            char inner[512];
+            if (!skies_tables_record_apply(L, -1, table->layout, entry_at(table, block, (int)n), inner, sizeof(inner))) {
+                snprintf(error, size, "%s [%lld]: %s", skies_enemy_block_list(table->kind), (long long)n, inner);
+                ok = 0;
+            }
+        }
+        lua_pop(L, 1);
+    }
+    if (!ok) {
+        lua_pop(L, 1); /* the key */
+    }
+    return ok;
+}
+
+int skies_enemy_block_round_trip(lua_State *L, int index, const SkiesEnemyBlock *table, const unsigned char *block,
+                                 char *error, size_t size) {
+    unsigned char *copy = malloc(table->extent);
+    size_t at;
+    int ok;
+
+    if (copy == NULL) {
+        snprintf(error, size, "out of memory");
+        return 0;
+    }
+    memcpy(copy, block, table->extent);
+    for (int n = table->first; n < table->first + table->written; n++) {
+        if (!entry_blank(table, entry_at(table, copy, n))) {
+            skies_tables_record_scramble(table->layout, entry_at(table, copy, n));
+        }
+    }
+    ok = skies_enemy_block_apply(L, index, table, copy, error, size);
+    if (ok) {
+        for (at = 0; at < table->extent && copy[at] == block[at]; at++) {
+        }
+        if (at < table->extent) {
+            snprintf(error, size, "read back, byte +0x%zX is 0x%02X; the disc has 0x%02X", at, copy[at], block[at]);
+            ok = 0;
+        }
+    }
+    free(copy);
+    return ok;
+}
+
+/* --------------------------------------------------------------------------- */
+/* As the game loads */
+
+/* Writes each patch on top of the stack's list (popped) with `write`. */
+static int write_patches(lua_State *L, int count, const char *what, int (*write)(lua_State *, int, const void *,
+                                                                                unsigned char *, char *, size_t),
+                         const void *layout, unsigned char *bytes, char *error, size_t size) {
+    char inner[512];
+    for (int i = 1; i <= count; i++) {
+        lua_rawgeti(L, -1, i);
+        if (!write(L, -1, layout, bytes, inner, sizeof(inner))) {
+            snprintf(error, size, "patch %d of its %s: %s", i, what, inner);
+            lua_pop(L, 2);
+            return 0;
+        }
+        lua_pop(L, 1);
+    }
+    lua_pop(L, 1);
+    return 1;
+}
+
+static int write_record(lua_State *L, int index, const void *layout, unsigned char *bytes, char *error, size_t size) {
+    return skies_tables_record_apply(L, index, layout, bytes, error, size);
+}
+
+static int write_block(lua_State *L, int index, const void *table, unsigned char *bytes, char *error, size_t size) {
+    return skies_enemy_block_apply(L, index, table, bytes, error, size);
+}
+
+int skies_enemy_stats_write(lua_State *L, const SkiesTableDef *layout, unsigned char *record, const char **where,
+                            char *error, size_t size) {
+    uint64_t fingerprint = skies_enemy_record_fingerprint(record);
+    int ok, count;
+    if (!skies_enemy_stats_push(L, fingerprint, where)) {
+        return 0;
+    }
+    ok = skies_tables_record_apply(L, -1, layout, record, error, size);
+    lua_pop(L, 1);
+    if (!ok) {
+        return -1;
+    }
+    count = skies_enemy_stats_patches_push(L, fingerprint);
+    if (count > 0 && !write_patches(L, count, "stats", write_record, layout, record, error, size)) {
+        return -1;
+    }
+    return 1;
+}
+
+int skies_enemy_block_write(lua_State *L, const SkiesEnemyBlock *table, unsigned char *block, const char **where,
+                            char *error, size_t size) {
+    int ok, count;
+    if (!skies_enemy_block_push(L, table->fingerprint, table->kind, where)) {
+        return 0;
+    }
+    ok = skies_enemy_block_apply(L, -1, table, block, error, size);
+    lua_pop(L, 1);
+    if (!ok) {
+        return -1;
+    }
+    count = skies_enemy_block_patches_push(L, table->fingerprint);
+    if (count > 0 &&
+        !write_patches(L, count, skies_enemy_block_list(table->kind), write_block, table, block, error, size)) {
+        return -1;
+    }
+    return 1;
+}

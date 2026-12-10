@@ -1,0 +1,1781 @@
+/*
+ * command_wheel: the command wheel and the battle list's flags..
+ */
+
+#include "task.h"
+#include "sprite.h"
+#include "guest.h"
+#include "widescreen_pin.h" /* skies: --widescreen edge pins */
+
+typedef unsigned char u8;
+typedef signed char s8;
+typedef float f32;
+typedef signed int s32;
+typedef double f64;
+
+typedef struct MaskedFloatState {
+    char pad0[0x30];
+    float values[8];
+    char pad50[0xE];
+    s8 mask;
+} MaskedFloatState;
+
+typedef struct Fn8012C670Inner {
+    u8 field_00;
+    u8 field_01;
+    u8 pad_02[4];
+    s8 field_06;
+    u8 pad_07[0x49];
+    int field_50;
+    f32 field_54;
+    f32 field_58;
+    u8 field_5c;
+    u8 field_5d;
+} Fn8012C670Inner;
+
+typedef struct Fn8012C744State {
+    u8 pad_00[0x18];
+    u8 flags_18;
+    u8 state_19;
+} Fn8012C744State;
+
+typedef struct Fn8012C7E8Inner {
+    s8 field_00;
+    s8 field_01;
+    u8 field_02;
+    u8 field_03;
+    u8 field_04;
+    u8 field_05;
+    u8 field_06;
+    u8 pad_07[0x49];
+    int field_50;
+    f32 field_54;
+    f32 field_58;
+    u8 field_5c;
+    u8 field_5d;
+} Fn8012C7E8Inner;
+
+typedef struct Fn8012C7E8Root {
+    u8 pad_00[0x24];
+    Fn8012C7E8Inner *inner;
+    void **resources;
+} Fn8012C7E8Root;
+
+typedef struct Fn8012CA4CArg {
+    void *list;
+    f32 field_04;
+    f32 field_08;
+    u32 flags;
+    u32 mode;
+    f32 field_14;
+    f32 field_18;
+} Fn8012CA4CArg;
+
+typedef struct Fn8012CA4CInner {
+    u8 pad_00[2];
+    u8 field_02;
+    u8 field_03;
+    u8 field_04;
+    u8 field_05;
+    u8 pad_06[2];
+    f32 field_08;
+    u8 pad_0C[4];
+    f32 values_10[8];
+    f32 values_30[8];
+    s32 field_50;
+    f32 values_54[2];
+    s8 field_5c[2];
+    s8 field_5e;
+    u8 pad_5f[8];
+    u8 field_67;
+    s8 field_68;
+} Fn8012CA4CInner;
+
+typedef struct Fn8012CA4CRoot {
+    u8 pad_00[0x24];
+    Fn8012CA4CInner *inner;
+    SpriteGroup **resources;
+} Fn8012CA4CRoot;
+
+typedef struct Fn8012CE60Inner {
+    u8 pad_00[4];
+    s8 field_04;
+    u8 field_05;
+    u8 pad_06[0x59];
+    s8 field_5f[8];
+} Fn8012CE60Inner;
+
+typedef struct Fn8012CE60Root {
+    u8 pad_00[0x24];
+    Fn8012CE60Inner *inner;
+    void **resources;
+} Fn8012CE60Root;
+
+typedef struct Fn8012CFC8Inner {
+    u8 field_00;
+    u8 field_01;
+    u8 pad_02[3];
+    u8 field_05;
+    s8 field_06;
+    u8 pad_07[0x49];
+    int field_50;
+    float field_54;
+    float field_58;
+    u8 field_5c;
+    u8 field_5d;
+    u8 pad_5e;
+    s8 field_5f[8];
+} Fn8012CFC8Inner;
+
+typedef struct Fn8012CFC8Root {
+    u8 pad_00[0x24];
+    Fn8012CFC8Inner *inner;
+    void **resources;
+} Fn8012CFC8Root;
+
+typedef struct Fn8012D0F4Inner {
+    u8 pad_00[4];
+    s8 field_04;
+    u8 field_05;
+    u8 pad_06[0x4A];
+    int field_50;
+} Fn8012D0F4Inner;
+
+typedef struct Fn8012D0F4Root {
+    u8 pad_00[0x24];
+    Fn8012D0F4Inner *inner;
+    void **resources;
+} Fn8012D0F4Root;
+
+typedef struct Fn8012D508Inner {
+    u8 field_00;
+    u8 field_01;
+    u8 pad_02[2];
+    s8 field_04;
+    u8 field_05;
+    s8 field_06;
+    u8 pad_07[0x49];
+    int field_50;
+    float field_54;
+    float field_58;
+    u8 field_5c;
+    u8 field_5d;
+    u8 pad_5e;
+    s8 field_5f[8];
+} Fn8012D508Inner;
+
+typedef struct Fn8012D508Root {
+    u8 pad_00[0x24];
+    Fn8012D508Inner *inner;
+    void **resources;
+} Fn8012D508Root;
+
+typedef struct Fn8012D760Vector {
+    f32 x;
+    f32 y;
+    f32 z;
+} Fn8012D760Vector;
+
+typedef f32 Fn8012D760Matrix[4][4];
+
+typedef struct Fn8012D760Record {
+    u8 pad_00[0x14];
+    f32 x;
+    f32 y;
+} Fn8012D760Record;
+
+typedef struct Fn8012D760Inner {
+    u8 pad_00[0x08];
+    f32 base;
+    f32 angle;
+    f32 quantized[8];
+} Fn8012D760Inner;
+
+typedef struct Fn8012D760Root {
+    u8 pad_00[0x24];
+    Fn8012D760Inner *inner;
+    Fn8012D760Record **records;
+} Fn8012D760Root;
+
+typedef struct Fn8012DB18Entity {
+    u8 pad_00[0x14];
+    f32 x_14;
+    f32 y_18;
+} Fn8012DB18Entity;
+
+typedef struct Fn8012DB18Record {
+    u8 pad_00[0x10];
+    f32 angles_10[8];
+} Fn8012DB18Record;
+
+typedef struct Fn8012DB18Owner {
+    u8 pad_00[0x24];
+    Fn8012DB18Record *record_24;
+    Fn8012DB18Entity **entities_28;
+} Fn8012DB18Owner;
+
+typedef struct Fn8012DFE0Inner {
+    u8 field_00;
+    u8 field_01;
+    u8 field_02;
+    u8 field_03;
+    s8 field_04;
+    u8 field_05;
+    u8 pad_06[6];
+    float field_0c;
+    float field_10;
+    float field_14;
+    float field_18;
+    float field_1c;
+    float field_20;
+    float field_24;
+    float field_28;
+    float field_2c;
+    float values[8];
+    u8 pad_50[0x0e];
+    s8 field_5e;
+    u8 field_5f[8];
+} Fn8012DFE0Inner;
+
+typedef struct Fn8012DFE0Resources {
+    void *field_00;
+    void *field_04;
+    void *field_08;
+    void *field_0c;
+    void *field_10;
+    void *field_14;
+    void *field_18;
+    void *field_1c;
+    void *field_20;
+    void *field_24;
+    void *field_28;
+    void *field_2c;
+    void *field_30;
+    void *field_34;
+    void *field_38;
+    void *field_3c;
+    void *field_40;
+    void *field_44;
+} Fn8012DFE0Resources;
+
+typedef struct Fn8012DFE0Root {
+    u8 pad_00[0x24];
+    Fn8012DFE0Inner *inner;
+    Fn8012DFE0Resources *resources;
+} Fn8012DFE0Root;
+
+typedef struct Fn8012DFE0LoopCursor {
+    s8 index;
+    int offset;
+} Fn8012DFE0LoopCursor;
+
+_Static_assert(__builtin_offsetof(Fn8012CA4CRoot, inner) == 0x28, "the payload is task slot 0, host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(Fn8012CA4CRoot, resources) == 0x30, "the resource table is task slot 1, host +0x30 (task.h)");
+_Static_assert(__builtin_offsetof(SpriteGroup, entries_04) == 0x04, "a sprite group's entries word is retail +0x04 (sprite.h)");
+_Static_assert(__builtin_offsetof(SpriteEntry, color_14) == 0x14, "an entry's colour is retail +0x14 (sprite.h)");
+_Static_assert(__builtin_offsetof(Fn8012CA4CInner, field_68) == 0x68, "the wheel payload is at retail offsets (ship_command_wheel_load_resources)");
+_Static_assert(sizeof(Fn8012DFE0Resources) == 0x90, "18 host pointers");
+
+extern void *ship_hud_sprites2;
+extern u8 *ship_command_wheel;
+extern unsigned char *ship_battle_list;
+extern void *task_layer4;
+extern const f32 lbl_8034A450;
+
+extern void ship_draw_sprite_group_context_f0(Fn8012CA4CArg *arg);
+extern void ship_list_cursor_pair_draw(void);
+extern void ship_battle_list_draw_rows(void);
+extern void ship_battle_list_draw_commands(void);
+extern void ship_battle_list_load_resources(void);
+extern void sprite_arena_release(void *allocation);
+extern void *sprite_copy_draw_context_head(const void *source);
+extern void *sprite_file_find_group(void *arg0, int arg1);
+extern Fn8012C670Inner *arena_allocate_tracked(int);
+extern SkiesTask *task_set_task(void *, void (*)(void *));
+extern void render_matrix_transform_point(Fn8012D760Matrix matrix, Fn8012D760Vector *input, Fn8012D760Vector *output);
+extern void render_matrix_rotate_about_axis(Fn8012D760Matrix matrix, Fn8012D760Vector *axis, int angle);
+extern void render_matrix_set_identity(Fn8012D760Matrix matrix);
+
+void ship_command_wheel_set_mode(int value_wide);
+int ship_command_wheel_get_entry6_variant(void);
+void ship_command_wheel_set_entry6_variant(int arg0);
+void ship_command_wheel_set_entry6_enable(int arg0);
+void ship_command_wheel_set_entry7_enable(int arg0);
+void ship_command_wheel_set_mask(int mask_wide);
+void ship_command_wheel_reset(void);
+int ship_command_wheel_is_in_mode(void);
+void ship_command_wheel_set_rotation_step(int arg0);
+void ship_command_wheel_set_mode_second(int arg0);
+void ship_command_wheel_set_hidden(int arg0);
+void ship_command_wheel_request_shutdown(void);
+void ship_command_wheel_create_task(void);
+void ship_command_wheel_task(Fn8012C744State *state);
+int ship_command_wheel_resource_step(void *unused);
+void ship_command_wheel_draw(void);
+void ship_command_wheel_replace_resources(void);
+void ship_command_wheel_highlight_step(void);
+void ship_command_wheel_init_resources(void);
+void ship_command_wheel_select_pair(int arg0);
+void ship_command_wheel_rotate(int arg0_wide);
+void ship_command_wheel_layout(void);
+void ship_command_wheel_load_resources(void);
+void ship_battle_list_set_flag_31(int arg0);
+void ship_battle_list_set_header_cursor(int arg0);
+void ship_battle_list_set_row_mask(int arg0);
+void ship_battle_list_copy_row_icons(unsigned char *arg0);
+void ship_battle_list_copy_row_values(unsigned char *arg0);
+void ship_battle_list_copy_row_entries(void **arg0);
+void ship_battle_list_set_highlighted_row(int arg0);
+void ship_battle_list_set_byte_08(int arg0);
+void ship_battle_list_set_flag_07(int arg0);
+void ship_battle_list_set_selected_tab(int arg0);
+void ship_battle_list_set_sprite_mask(int arg0);
+void ship_battle_list_set_kind(int arg0);
+void ship_battle_list_set_hidden(int arg0);
+void ship_battle_list_request_shutdown(void);
+void ship_battle_list_create_task(void);
+void ship_battle_list_task(unsigned char *arg0);
+
+/* --- 0x8012C390: set the command wheel's mode --- */
+
+/*
+ * Departure from the decomp: the wheel
+ * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
+ * where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * Unless the wheel is already in mode 1, resets its +0x54/+0x58 floats; then stores
+ * the mode (payload +0x67) and clears +0x68.
+ *
+ * Its 8- and 16-bit parameters are taken as int and narrowed on entry, as the PowerPC
+ * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
+ */
+
+void ship_command_wheel_set_mode(int value_wide) {
+    u8 value = (u8)value_wide; /* skies: narrowed on entry, as on PowerPC */
+    s8 *inner = ((s8 *)((SkiesTask *)ship_command_wheel)->slots[0]);
+
+    if (inner[0x67] != 1) {
+        *(f32 *)(inner + 0x54) = 1.0f;
+        *(f32 *)(((s8 *)((SkiesTask *)ship_command_wheel)->slots[0]) + 0x58) = 0.0f;
+    }
+
+    (((u8 *)((SkiesTask *)ship_command_wheel)->slots[0]))[0x67] = value;
+    (((u8 *)((SkiesTask *)ship_command_wheel)->slots[0]))[0x68] = 0;
+}
+
+/* --- 0x8012C3DC: read the wheel's entry-6 variant --- */
+
+/*
+ * Departure from the decomp: the
+ * wheel task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
+ * it, where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * See the comment above the function.
+ */
+
+/* Returns the wheel's entry-6 variant byte (inner +4 of ship_command_wheel);
+ * 0 selects resource 0x8C, non-zero 0x8D. */
+int ship_command_wheel_get_entry6_variant(void) {
+    unsigned char *inner = ((unsigned char *)((SkiesTask *)ship_command_wheel)->slots[0]);
+    return (signed char)inner[4];
+}
+
+/* --- 0x8012C3F0: set the wheel's entry-6 variant --- */
+
+/*
+ * Departure from the decomp: the
+ * wheel task's slot 0 (its payload) is at host +0x28 and slot 1 (its resource table,
+ * retail +0x28) at host +0x30, as the host header (task.h) has them. The resource
+ * table holds host pointers, as ship_command_wheel_load_resources, ship_command_wheel_init_resources and ship_command_wheel_highlight_step fill it and
+ * ship_command_wheel_resource_step reads it (`resources[i]`), so retail byte +0x18 is entry 6.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * See the comment above the function.
+ */
+
+/* Sets the wheel's entry-6 variant byte and points resource slot 6 at
+ * resource 0x8C (byte 0) or 0x8D. */
+void ship_command_wheel_set_entry6_variant(int arg0) {
+    unsigned char *inner = (unsigned char *)((SkiesTask *)ship_command_wheel)->slots[0];
+    void *resource;
+
+    inner[4] = arg0;
+    if ((signed char)((unsigned char *)((SkiesTask *)ship_command_wheel)->slots[0])[4] == 0) {
+        resource = sprite_file_find_group(ship_hud_sprites2, 0x8c);
+    } else {
+        resource = sprite_file_find_group(ship_hud_sprites2, 0x8d);
+    }
+    /* resources[6]; the previous pointer is not released. */
+    ((void **)((SkiesTask *)ship_command_wheel)->slots[1])[0x18 / 4] = resource;
+}
+
+/* --- 0x8012C454: set the wheel's entry-6 enable --- */
+
+/*
+ * Departure from the decomp: the wheel
+ * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
+ * where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * See the comment above the function.
+ */
+
+/* Sets the wheel's entry-6 enable byte (inner +3); ship_command_wheel_draw draws
+ * entry 6 at 1.0 only when it is 1. */
+void ship_command_wheel_set_entry6_enable(int arg0) {
+    unsigned char *inner = ((unsigned char *)((SkiesTask *)ship_command_wheel)->slots[0]);
+    inner[3] = arg0;
+}
+
+/* --- 0x8012C464: set the wheel's entry-7 enable --- */
+
+/*
+ * Departure from the decomp: the wheel
+ * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
+ * where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * See the comment above the function.
+ */
+
+/* Sets the wheel's entry-7 enable byte (inner +2); ship_command_wheel_draw draws
+ * entry 7 at 1.0 only when it is 1. */
+void ship_command_wheel_set_entry7_enable(int arg0) {
+    unsigned char *inner = ((unsigned char *)((SkiesTask *)ship_command_wheel)->slots[0]);
+    inner[2] = arg0;
+}
+
+/* --- 0x8012C474: publish the wheel's eight-bit mask --- */
+
+/*
+ * ship_command_wheel_set_mask: publish the wheel's eight-bit mask.
+ *
+ * Game: stores the mask at +0x5E and expands it into eight per-entry floats.
+ * In: the mask.
+ * Out: none.
+ * Side effects: writes the wheel state.
+ * Confirmed: read from the decompiled source; not traced in a run
+ */
+void ship_command_wheel_set_mask(int mask_wide)
+{ s8 mask = (s8)mask_wide; /* skies: narrowed on entry, as on PowerPC */
+    s8 index;
+
+    ((MaskedFloatState *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->mask = mask;
+    for (index = 0; index < 8; index++) {
+        if (mask & (1 << index)) {
+            ((MaskedFloatState *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->values[index] = 1.0f;
+        } else {
+            ((MaskedFloatState *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->values[index] = 0.5f;
+        }
+    }
+}
+
+/* --- 0x8012C4E8: reset the command wheel --- */
+
+#define WHEEL_INNER(root) ((u8 *)((SkiesTask *)(root))->slots[0])
+
+#define WHEEL_RESOURCES(root) ((void **)((SkiesTask *)(root))->slots[1])
+
+/*
+ * Departure from the decomp: the wheel task's
+ * slot 0 (its payload) and slot 1 (its resource table) are at host +0x28 and +0x30,
+ * as the host header (task.h) has them, where the decomp reads retail +0x24/+0x28. The
+ * resource table (ship_command_wheel_load_resources, arena_allocate_tracked(0x48)) is the array of host pointers that
+ * ship_command_wheel_resource_step and ship_command_wheel_select_pair index as `resources[offset / 4]`; the decomp's raw
+ * `*(void **)(table + 0x30)` stores at retail byte offsets, which on the host overlap
+ * one another, so they are written as that array's elements 0x30 / 4 .. 0x3C / 4.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * Resets the wheel (ship_command_wheel_layout), clears entry 6's variant (-1), restores the payload's
+ * scales (+0x54/+0x58/+0x0C), counts (+0x5C/+0x5D = 3) and +0x50, and points resource
+ * slots 12..15 at resources 0x14, 0x14, 0x2D and 0x2D (sprite_file_find_group).
+ */
+
+void ship_command_wheel_reset(void) {
+    u8 *root;
+    void *resource;
+
+    ship_command_wheel_layout();
+
+    root = ship_command_wheel;
+    if (root != 0) {
+        ((s8 *)WHEEL_INNER(root))[6] = -1;
+    }
+
+    {
+        u8 *inner;
+        float value54;
+
+        inner = WHEEL_INNER(ship_command_wheel);
+        value54 = 1.0f;
+        *(float *)(inner + 0x54) = value54;
+        *(float *)(WHEEL_INNER(ship_command_wheel) + 0x58) = 0.0f;
+    }
+    WHEEL_INNER(ship_command_wheel)[0x5c] = 3;
+    WHEEL_INNER(ship_command_wheel)[0x5d] = 3;
+    *(int *)(WHEEL_INNER(ship_command_wheel) + 0x50) = 0;
+
+    WHEEL_RESOURCES(ship_command_wheel)[0x30 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x14);
+    WHEEL_RESOURCES(ship_command_wheel)[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x14);
+    WHEEL_RESOURCES(ship_command_wheel)[0x38 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x2d);
+    {
+        u8 *resource_root;
+        float value0c;
+
+        resource = sprite_file_find_group(ship_hud_sprites2, 0x2d);
+        resource_root = ship_command_wheel;
+        value0c = 0.0f;
+        WHEEL_RESOURCES(resource_root)[0x3c / 4] = resource;
+        *(float *)(WHEEL_INNER(ship_command_wheel) + 0xc) = value0c;
+    }
+}
+
+/* --- 0x8012C5DC: is the command wheel in a mode --- */
+
+/*
+ * Departure from the decomp: the wheel
+ * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
+ * where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * Returns whether the wheel's mode byte (payload +1) is non-zero.
+ */
+
+int ship_command_wheel_is_in_mode(void) {
+    return (s8)((u8 *)((SkiesTask *)ship_command_wheel)->slots[0])[1] != 0;
+}
+
+/* --- 0x8012C5FC: set the wheel's rotation step --- */
+
+/*
+ * Departure from the decomp: the wheel
+ * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
+ * where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * See the comment above the function.
+ */
+
+/* Sets the wheel's signed rotation step (inner +6), used by the mode-3/4
+ * rotation in ship_command_wheel_resource_step. */
+void ship_command_wheel_set_rotation_step(int arg0) {
+    if (ship_command_wheel == 0) {
+        return;
+    }
+    (((unsigned char *)((SkiesTask *)ship_command_wheel)->slots[0]))[6] = arg0;
+}
+
+/* --- 0x8012C614: set the command wheel mode --- */
+
+#define ROOT_INNER(root) ((unsigned char *)((SkiesTask *)(root))->slots[0])
+
+/*
+ * Departure from the decomp: the wheel
+ * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
+ * where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * Sets the wheel mode (inner +1) dispatched by ship_command_wheel_resource_step. Mode 9 (restore) is
+ * accepted only while the wheel is in mode 8.
+ */
+
+void ship_command_wheel_set_mode_second(int arg0) {
+    unsigned char *root = ship_command_wheel;
+
+    if (root == 0) {
+        return;
+    }
+    /* Mode 9 ends the mode-8 highlight cycle. */
+    if ((signed char)arg0 == 9) {
+        if ((int)ROOT_INNER(root)[1] != 8) {
+            return;
+        }
+    }
+    ROOT_INNER(root)[1] = arg0;
+}
+
+/* --- 0x8012C648: set the command wheel's hidden flag --- */
+
+/*
+ * Departure from the decomp: the
+ * wheel task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
+ * it, where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * Sets the wheel's hidden flag (inner +0); ship_command_wheel_resource_step draws the wheel only while it
+ * is 0.
+ */
+
+void ship_command_wheel_set_hidden(int arg0) {
+    if (ship_command_wheel == 0) {
+        return;
+    }
+    ((unsigned char *)((SkiesTask *)ship_command_wheel)->slots[0])[0] = arg0;
+}
+
+/* --- 0x8012C660: requests shutdown of the ship_command_wheel wheel task (state 2) --- */
+
+/* Requests shutdown of the ship_command_wheel wheel task (state 2). */
+void ship_command_wheel_request_shutdown(void) {
+    ship_command_wheel[0x19] = 2;
+}
+
+/* --- 0x8012C670: create the wheel task and its inner state --- */
+
+/*
+ * ship_command_wheel_create_task: create the wheel task and its inner state.
+ *
+ * Game: registers the ship_command_wheel_task task and allocates the state.
+ * In: none.
+ * Out: none.
+ * Side effects: creates a task.
+ * Confirmed: read from the decompiled source; not traced in a run
+ */
+void ship_command_wheel_create_task(void) {
+    (*(SkiesTask * *)&ship_command_wheel) = task_set_task(task_layer4, ship_command_wheel_task);
+    TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel) = arena_allocate_tracked(0x6c);
+
+    if ((*(SkiesTask * *)&ship_command_wheel) != 0) {
+        ((Fn8012C670Inner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_00 = 1;
+    }
+    if ((*(SkiesTask * *)&ship_command_wheel) != 0) {
+        ((Fn8012C670Inner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_01 = 0;
+    }
+    if ((*(SkiesTask * *)&ship_command_wheel) != 0) {
+        ((Fn8012C670Inner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_06 = -1;
+    }
+
+    ((Fn8012C670Inner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_54 = 1.0f;
+    ((Fn8012C670Inner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_58 = 0.0f;
+    ((Fn8012C670Inner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_5c = 3;
+    ((Fn8012C670Inner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_5d = 3;
+    ((Fn8012C670Inner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_50 = 0;
+}
+
+/* --- 0x8012C744: task: the wheel's five-state lifecycle --- */
+
+/*
+ * ship_command_wheel_task: task: the wheel's five-state lifecycle.
+ *
+ * Game: initialises, waits for readiness, runs and finishes.
+ * In: the task.
+ * Out: none.
+ * Side effects: writes the task.
+ * Confirmed: read from the decompiled source; not traced in a run
+ */
+void ship_command_wheel_task(Fn8012C744State *state) {
+    switch (state->state_19) {
+    case 0:
+    case 0xFE:
+        ship_command_wheel_load_resources();
+        ship_command_wheel_layout();
+        state->state_19 = 1;
+        break;
+    case 1:
+        if (ship_command_wheel_resource_step(state) == 0) {
+            state->state_19 = 2;
+        }
+        break;
+    case 2:
+        state->state_19 = 0xFF;
+        break;
+    case 0xFF:
+        state->flags_18 |= 0x40;
+        break;
+    }
+}
+
+/* --- 0x8012C7E8: advance the wheel's resource state machine --- */
+
+#define ROOT (*(Fn8012C7E8Root * *)&ship_command_wheel)
+
+/*
+ * ship_command_wheel_resource_step: advance the wheel's resource state machine.
+ *
+ * Game: steps through modes 0, 3/4, 5/6, 7/8 and 9, updates the progress and floats, rotates the
+ *   resources after three ticks and calls the completion updater.
+ * In: as the decompiled source.
+ * Out: none.
+ * Side effects: writes the wheel state.
+ * Confirmed: read from the decompiled source; not traced in a run
+ */
+int ship_command_wheel_resource_step(void *unused) {
+    s8 state = ROOT->inner->field_01;
+    Fn8012C7E8Inner *inner = ROOT->inner;
+
+    (void)unused;
+    switch (state) {
+    case 0:
+        inner->field_50 = 0;
+        break;
+    case 3:
+        ship_command_wheel_select_pair(inner->field_06);
+        if ((*(Fn8012C7E8Root * *)&ship_command_wheel) != 0) {
+            ROOT->inner->field_01 = 4;
+        }
+        /* fall through */
+    case 4:
+        inner = ROOT->inner;
+        inner->field_50++;
+        ship_command_wheel_rotate(ROOT->inner->field_06);
+        inner = ROOT->inner;
+        inner->field_54 -= 0.33333334f;
+        inner = ROOT->inner;
+        inner->field_58 += 0.33333334f;
+        if (ROOT->inner->field_50 >= 3) {
+            ROOT->resources[0x30 / 4] = ROOT->resources[0x34 / 4];
+            ROOT->resources[0x38 / 4] = ROOT->resources[0x3c / 4];
+            inner = ROOT->inner;
+            inner->field_54 = 1.0f;
+            inner = ROOT->inner;
+            inner->field_58 = 0.0f;
+            inner = ROOT->inner;
+            inner->field_5c = inner->field_5d;
+            if ((*(Fn8012C7E8Root * *)&ship_command_wheel) != 0) {
+                ROOT->inner->field_01 = 0;
+            }
+            ROOT->inner->field_50 = 0;
+        }
+        break;
+    case 5:
+        if ((*(Fn8012C7E8Root * *)&ship_command_wheel) != 0) {
+            inner->field_01 = 6;
+        }
+        break;
+    case 6:
+        ship_command_wheel_init_resources();
+        inner = ROOT->inner;
+        inner->field_50++;
+        if (ROOT->inner->field_50 >= 3) {
+            if ((*(Fn8012C7E8Root * *)&ship_command_wheel) != 0) {
+                ROOT->inner->field_01 = 0;
+            }
+            ROOT->inner->field_50 = 0;
+        }
+        break;
+    case 7:
+        if ((*(Fn8012C7E8Root * *)&ship_command_wheel) != 0) {
+            inner->field_01 = 8;
+        }
+        break;
+    case 8:
+        ship_command_wheel_highlight_step();
+        inner = ROOT->inner;
+        inner->field_50++;
+        if (ROOT->inner->field_50 >= 3) {
+            if ((*(Fn8012C7E8Root * *)&ship_command_wheel) != 0) {
+                ROOT->inner->field_01 = 0;
+            }
+            ROOT->inner->field_50 = 0;
+        }
+        break;
+    case 9:
+        ship_command_wheel_replace_resources();
+        if ((*(Fn8012C7E8Root * *)&ship_command_wheel) != 0) {
+            ROOT->inner->field_01 = 0;
+        }
+        ROOT->inner->field_50 = 0;
+        break;
+    }
+
+    if (ROOT->inner->field_00 == 0) {
+        ship_command_wheel_draw();
+    }
+    return 1;
+}
+
+/* --- 0x8012CA4C: draw the command wheel --- */
+
+#define GROUP_ENTRIES(group) ((SpriteEntry *)HOST((group)->entries_04))
+
+/*
+ * Departure from the decomp: the wheel's
+ * resources (task slot 1 of ship_command_wheel) are sprite groups ship_command_wheel_load_resources takes from
+ * sprite_file_find_group, game data in retail layout (src/game/include/sprite.h), so a group's entries
+ * word (+0x04) is a guest address, read through HOST(), and the first entry's colour is
+ * the u32 at +0x14 of it; the decomp read the word as an 8-byte pointer at host +0x08
+ * (the group's count and padding) and wrote the colour through it. ship_status_gauge_draw fixed
+ * the same view.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * decision 0008.
+ *
+ * Draws the wheel's eighteen groups through ship_draw_sprite_group_context_f0: the eight entries with the
+ * payload's values (+0x10, +0x30), groups 8 .. 11 (8 with the payload's +0x08), the two
+ * side groups when +0x05 is 1, groups 14 and 15, whose first entry's colour steps
+ * through the flash (+0x68) while +0x67 is set and is 0xFFC8C8C8 otherwise, and the
+ * last two.
+ */
+
+#pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
+
+/* A wheel resource is a sprite group (sprite.h); its entries word is a guest address. */
+
+/*
+ * ship_command_wheel_draw: draw the ship battle's command wheel.
+ * Game: the command wheel at the bottom left of a ship battle (Attack, Focus, ...).
+ * In: none (the wheel task ship_command_wheel).
+ * Out: nothing.
+ * Side effects: draws the wheel as described above. With --widescreen it is drawn at
+ *   the wide frame's left side (skies_widescreen_pin; port only, off by default).
+ * Confirmed: the s35 replay's first ship battle (frame 30665) at 4:3, 16:9 and 21:9;
+ *   docs/widescreen.md "Edge pinning".
+ */
+void ship_command_wheel_draw(void) {
+    const int skies_pin = skies_widescreen_pin(SKIES_PIN_LEFT); /* skies: --widescreen edge pin */
+    Fn8012CA4CArg arg;
+    s32 i;
+
+    for (i = 0; i < 0x12; i++) {
+        if (i >= 0 && i < 8) {
+            arg.list = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->resources[i];
+            arg.field_04 = 0.0001f * (f32)i + (-1.3f);
+            arg.field_08 = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->values_10[i];
+            arg.flags = 0;
+            arg.mode = 0;
+            arg.field_14 = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->values_30[i];
+            arg.field_18 = 1.0f;
+            if (i == 6 && (s32)(*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->field_03 != 1) {
+                arg.field_18 = 0.0f;
+            }
+            if (i == 7 && (s32)(*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->field_02 != 1) {
+                arg.field_18 = 0.0f;
+            }
+        }
+
+        else if (i >= 8 && i < 0xc) {
+            arg.list = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->resources[i];
+            arg.field_04 = 0.0001f * (f32)i + (-1.3f);
+            if (i == 8) {
+                arg.field_08 = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->field_08;
+            } else {
+                arg.field_08 = 0.0f;
+            }
+            arg.flags = 0;
+            arg.mode = 0;
+            arg.field_14 = 1.0f;
+            arg.field_18 = 1.0f;
+        }
+
+        else if (i >= 0xc && i < 0xe) {
+            Fn8012CA4CInner *inner = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner;
+            s32 side;
+
+            if ((s32)inner->field_05 == 1) {
+                arg.list = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->resources[i];
+                arg.field_04 = 0.0001f * (f32)i + (-1.2989999f);
+                arg.field_08 = 1.0f;
+                arg.flags = 0;
+                arg.mode = 0;
+                side = i != 0xc;
+                arg.field_18 = inner->values_54[side];
+                if (((inner->field_5e &
+                    (1 << inner->field_5c[side])) != 0) & 1U) {
+                    arg.field_14 = 1.0f;
+                } else {
+                    arg.field_14 = 0.5f;
+                }
+                ship_draw_sprite_group_context_f0(&arg);
+            }
+        }
+
+        else if (i >= 0xe && i < 0x10) {
+            SpriteGroup *resource;
+            s8 state;
+
+            arg.list = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->resources[i];
+            arg.field_04 = 0.0001f * (f32)i + (-1.2989999f);
+            arg.field_08 = 0.0f;
+            arg.flags = 0;
+            arg.mode = 0;
+            arg.field_18 = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->values_54[i != 0xe];
+            arg.field_14 = 1.0f;
+
+            if ((s32)(*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->field_67 == 1) {
+                state = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->field_68;
+                if (state >= 0 && state < 3) {
+                    u8 level = (3 - (u8)state) * 0x15 + 0xc0;
+                    u8 red = level, green = level, blue = 0xC0, alpha = 0xFF;
+
+                    resource = (SpriteGroup *)arg.list;
+                    GROUP_ENTRIES(resource)->color_14 = ((u32)alpha << 24) + ((u32)red << 16) + ((u32)green << 8) + blue;
+                } else {
+                    resource = (SpriteGroup *)arg.list;
+                    GROUP_ENTRIES(resource)->color_14 = 0xffc8c8c8;
+                    (*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->field_68 = 4;
+                    (*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->field_67 = 0;
+                }
+                (*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->field_68++;
+            } else {
+                GROUP_ENTRIES((SpriteGroup *)arg.list)->color_14 = 0xffc8c8c8;
+            }
+        }
+
+        else {
+            arg.list = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->resources[i];
+            arg.field_04 = 0.0001f * (f32)i + (-1.2989999f);
+            arg.field_08 = 0.0f;
+            arg.flags = 0;
+            arg.mode = 0;
+            arg.field_14 = 1.0f;
+            arg.field_18 = 1.0f;
+        }
+
+        if (i < 0xc || i >= 0xe) {
+            ship_draw_sprite_group_context_f0(&arg);
+        }
+    }
+    skies_widescreen_pin(skies_pin);
+}
+#pragma STDC FP_CONTRACT DEFAULT /* skies: reset */
+
+/* --- 0x8012CE60: replace the eight slot resources --- */
+
+/*
+ * ship_command_wheel_replace_resources: replace the eight slot resources.
+ *
+ * Game: releases each and installs its table entry (0x8C or 0x8D for slot six), then relays out.
+ * In: as the decompiled source.
+ * Out: none.
+ * Side effects: writes the wheel state.
+ * Confirmed: read from the decompiled source; not traced in a run
+ */
+void ship_command_wheel_replace_resources(void) {
+    int i;
+    void *resource;
+
+    for (i = 0; i < 8; i++) {
+        if ((*(Fn8012CE60Root * *)&ship_command_wheel)->inner->field_5f[i] == 1) {
+            sprite_arena_release((*(Fn8012CE60Root * *)&ship_command_wheel)->resources[i]);
+            switch (i) {
+            case 0:
+                resource = sprite_file_find_group(ship_hud_sprites2, 16);
+                break;
+            case 1:
+                resource = sprite_file_find_group(ship_hud_sprites2, 14);
+                break;
+            case 2:
+                resource = sprite_file_find_group(ship_hud_sprites2, 12);
+                break;
+            case 3:
+                resource = sprite_file_find_group(ship_hud_sprites2, 11);
+                break;
+            case 4:
+                resource = sprite_file_find_group(ship_hud_sprites2, 15);
+                break;
+            case 5:
+                resource = sprite_file_find_group(ship_hud_sprites2, 13);
+                break;
+            case 6:
+                if ((*(Fn8012CE60Root * *)&ship_command_wheel)->inner->field_04 == 0) {
+                    resource = sprite_file_find_group(ship_hud_sprites2, 0x8C);
+                } else {
+                    resource = sprite_file_find_group(ship_hud_sprites2, 0x8D);
+                }
+                break;
+            case 7:
+                resource = sprite_file_find_group(ship_hud_sprites2, 17);
+                break;
+            default:
+                resource = sprite_file_find_group(ship_hud_sprites2, 17);
+                break;
+            }
+            (*(Fn8012CE60Root * *)&ship_command_wheel)->resources[i] = resource;
+            ship_command_wheel_layout();
+        }
+    }
+
+    (*(Fn8012CE60Root * *)&ship_command_wheel)->inner->field_05 = 1;
+}
+
+/* --- 0x8012CFC8: mode-8 highlight step of the ship_command_wheel wheel --- */
+
+/* Mode-8 highlight step of the ship_command_wheel wheel: for each flagged entry,
+ * cycles its resource through clones of 18, 19 and 8 on ticks 0..2 and
+ * re-lays out the wheel; the caller advances the tick. */
+void ship_command_wheel_highlight_step(void) {
+    int i;
+
+    for (i = 0; i < 8; i++) {
+        if ((*(Fn8012CFC8Root * *)&ship_command_wheel)->inner->field_5f[i] == 1) {
+            switch ((*(Fn8012CFC8Root * *)&ship_command_wheel)->inner->field_50) {
+            /* Tick 0: the previous (tick-2) clone is not released (retail leak). */
+            case 0:
+                (*(Fn8012CFC8Root * *)&ship_command_wheel)->inner->field_05 = 0;
+                (*(Fn8012CFC8Root * *)&ship_command_wheel)->resources[i] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 18));
+                ship_command_wheel_layout();
+                break;
+            case 1:
+                sprite_arena_release((*(Fn8012CFC8Root * *)&ship_command_wheel)->resources[i]);
+                (*(Fn8012CFC8Root * *)&ship_command_wheel)->resources[i] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 19));
+                ship_command_wheel_layout();
+                break;
+            case 2:
+                sprite_arena_release((*(Fn8012CFC8Root * *)&ship_command_wheel)->resources[i]);
+                (*(Fn8012CFC8Root * *)&ship_command_wheel)->resources[i] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
+                ship_command_wheel_layout();
+                break;
+            }
+        }
+    }
+
+    if ((*(Fn8012CFC8Root * *)&ship_command_wheel)->inner->field_50 == 2) {
+        /* The caller's increment restarts the cycle at tick 0. */
+        (*(Fn8012CFC8Root * *)&ship_command_wheel)->inner->field_50 = -1;
+    }
+}
+
+/* --- 0x8012D0F4: initialise or replace the eight slot resources by mode --- */
+
+/*
+ * ship_command_wheel_init_resources: initialise or replace the eight slot resources by mode.
+ *
+ * Game: for modes 0, 1 and 2, then lays the wheel out and marks it ready.
+ * In: as the decompiled source.
+ * Out: none.
+ * Side effects: writes the wheel state.
+ * Confirmed: read from the decompiled source; not traced in a run
+ */
+void ship_command_wheel_init_resources(void) {
+    int state = (*(Fn8012D0F4Root * *)&ship_command_wheel)->inner->field_50;
+    void *resource;
+
+    switch (state) {
+    case 0:
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->inner->field_05 = 0;
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[0] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[1] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[2] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[3] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[4] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[5] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[6] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[7] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
+        ship_command_wheel_layout();
+        break;
+    case 1:
+        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[0]);
+        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[1]);
+        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[2]);
+        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[3]);
+        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[4]);
+        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[5]);
+        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[6]);
+        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[7]);
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[0] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[1] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[2] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[3] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[4] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[5] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[6] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[7] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
+        ship_command_wheel_layout();
+        break;
+    case 2:
+        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[0]);
+        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[1]);
+        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[2]);
+        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[3]);
+        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[4]);
+        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[5]);
+        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[6]);
+        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[7]);
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[0] = sprite_file_find_group(ship_hud_sprites2, 0x10);
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[1] = sprite_file_find_group(ship_hud_sprites2, 0x0E);
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[2] = sprite_file_find_group(ship_hud_sprites2, 0x0C);
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[3] = sprite_file_find_group(ship_hud_sprites2, 0x0B);
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[4] = sprite_file_find_group(ship_hud_sprites2, 0x0F);
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[5] = sprite_file_find_group(ship_hud_sprites2, 0x0D);
+        if ((*(Fn8012D0F4Root * *)&ship_command_wheel)->inner->field_04 == 0) {
+            resource = sprite_file_find_group(ship_hud_sprites2, 0x8C);
+        } else {
+            resource = sprite_file_find_group(ship_hud_sprites2, 0x8D);
+        }
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[6] = resource;
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[7] = sprite_file_find_group(ship_hud_sprites2, 0x11);
+        ship_command_wheel_layout();
+        (*(Fn8012D0F4Root * *)&ship_command_wheel)->inner->field_05 = 1;
+        break;
+    }
+}
+
+/* --- 0x8012D508: select the wheel's paired resources --- */
+
+/*
+ * ship_command_wheel_select_pair: select the wheel's paired resources.
+ *
+ * Game: picks the pair at +0x34 and +0x3C from the difference of the inner byte +0x5C and the
+ *   argument, and resets two floats.
+ * In: as the decompiled source.
+ * Out: none.
+ * Side effects: writes the wheel state.
+ * Confirmed: read from the decompiled source; not traced in a run
+ */
+void ship_command_wheel_select_pair(int arg0) {
+    Fn8012D508Root *root = (*(Fn8012D508Root * *)&ship_command_wheel);
+    s8 state = root->inner->field_5c - arg0;
+
+    root->inner->field_5d = state;
+    switch (state) {
+    case 0:
+        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x19);
+        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x32);
+        break;
+    case 1:
+        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x17);
+        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x30);
+        break;
+    case 2:
+        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x15);
+        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x2e);
+        break;
+    case 3:
+        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x14);
+        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x2d);
+        break;
+    case 4:
+        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x18);
+        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x31);
+        break;
+    case 5:
+        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x16);
+        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x2f);
+        break;
+    case 6:
+        if ((*(Fn8012D508Root * *)&ship_command_wheel)->inner->field_04 == 0) {
+            (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x8e);
+            (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x90);
+        } else {
+            (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x8f);
+            (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x90);
+        }
+        break;
+    case 7:
+        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x1a);
+        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x33);
+        break;
+    }
+
+    (*(Fn8012D508Root * *)&ship_command_wheel)->inner->field_54 = 1.0f;
+    (*(Fn8012D508Root * *)&ship_command_wheel)->inner->field_58 = 0.0f;
+}
+
+/* --- 0x8012D760: rotate the eight wheel records by a stick delta --- */
+
+#pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
+
+/*
+ * ship_command_wheel_rotate: rotate the eight wheel records by a stick delta.
+ *
+ * Game: turns the input into an angle delta and rotates each record about the pivot.
+ * In: the input (8-bit).
+ * Out: none.
+ * Side effects: writes the wheel.
+ * Confirmed: the decompiled source, which titles it so; not traced in a run
+ */
+void ship_command_wheel_rotate(int arg0_wide) { s8 arg0 = (s8)arg0_wide; /* skies: narrowed on entry, as on PowerPC */
+    Fn8012D760Vector input;
+    Fn8012D760Vector output;
+    Fn8012D760Vector axis;
+    Fn8012D760Matrix matrix;
+    unsigned int angle;
+    int i;
+    f32 delta;
+    Fn8012D760Inner *inner;
+    f32 zero;
+    f32 one;
+    f32 pivot_y;
+    f32 offset_x;
+    f32 pivot_x;
+    f32 value;
+
+    delta = 30.0f * (f32)arg0 / 3.0f;
+    (*(Fn8012D760Root * *)&ship_command_wheel)->inner->angle += delta;
+    angle = (int)(182.04445f * delta);
+    zero = 0.0f;
+    one = 1.0f;
+    pivot_x = 19.0f;
+    offset_x = 102.0f;
+    pivot_y = 381.0f;
+    axis.x = zero;
+    axis.y = zero;
+    axis.z = one;
+
+    for (i = 0; i < 8; i++) {
+        Fn8012D760Record *record = (*(Fn8012D760Root * *)&ship_command_wheel)->records[i];
+
+        input.x = pivot_x + record->x - offset_x;
+        input.y = pivot_x + record->y - pivot_y;
+        input.z = zero;
+        render_matrix_set_identity(matrix);
+        render_matrix_rotate_about_axis(matrix, &axis, angle);
+        render_matrix_transform_point(matrix, &input, &output);
+        record->x = offset_x + (output.x - pivot_x);
+        record->y = pivot_y + (output.y - pivot_x);
+    }
+
+    inner = (*(Fn8012D760Root * *)&ship_command_wheel)->inner;
+    value = (f32)(int)((-6.0f * inner->angle + 180.0f) * 182.04445f);
+    inner->quantized[0] = value;
+    inner = (*(Fn8012D760Root * *)&ship_command_wheel)->inner;
+    value = (f32)(int)((-6.0f * inner->angle + 360.0f) * 182.04445f);
+    inner->quantized[1] = value;
+    inner = (*(Fn8012D760Root * *)&ship_command_wheel)->inner;
+    value = (f32)(int)((-6.0f * inner->angle + 540.0f) * 182.04445f);
+    inner->quantized[2] = value;
+    inner = (*(Fn8012D760Root * *)&ship_command_wheel)->inner;
+    value = (f32)(int)((-6.0f * inner->angle + 720.0f) * 182.04445f);
+    inner->quantized[3] = value;
+    inner = (*(Fn8012D760Root * *)&ship_command_wheel)->inner;
+    value = (f32)(int)((-6.0f * inner->angle + 900.0f) * 182.04445f);
+    inner->quantized[4] = value;
+    inner = (*(Fn8012D760Root * *)&ship_command_wheel)->inner;
+    value = (f32)(int)((-6.0f * inner->angle + 1080.0f) * 182.04445f);
+    inner->quantized[5] = value;
+    inner = (*(Fn8012D760Root * *)&ship_command_wheel)->inner;
+    value = (f32)(int)((-6.0f * inner->angle + 1260.0f) * 182.04445f);
+    inner->quantized[6] = value;
+    inner = (*(Fn8012D760Root * *)&ship_command_wheel)->inner;
+    value = (f32)(int)((-6.0f * inner->angle + 1440.0f) * 182.04445f);
+    inner->quantized[7] = value;
+    inner = (*(Fn8012D760Root * *)&ship_command_wheel)->inner;
+    value = (f32)(int)(182.04445f * (-1.0f * (inner->angle / 3.0f)));
+    inner->base = value;
+}
+#pragma STDC FP_CONTRACT OFF
+
+/* --- 0x8012DB18: lay out the eight-entry wheel --- */
+
+#define ANGLE(degrees) (182.04445f * (degrees))
+
+#define STORE_ANGLE(index, degrees) \
+    angle = ANGLE(degrees); \
+    value = (f32)(s32)angle; \
+    (*(Fn8012DB18Owner * *)&ship_command_wheel)->record_24->angles_10[index] = value
+
+#define STORE_WIDE_ANGLE(index, degrees) \
+    angle = ANGLE(degrees); \
+    (*(Fn8012DB18Owner * *)&ship_command_wheel)->record_24->angles_10[index] = (f32)(s32)(f64)angle
+
+/*
+ * ship_command_wheel_layout: lay out the eight-entry wheel.
+ *
+ * Game: places the eight entities of ship_command_wheel at 30-degree steps around (151, 316).
+ * In: none.
+ * Out: none.
+ * Side effects: writes the wheel.
+ * Confirmed: the decompiled source, which titles it so; not traced in a run
+ */
+void ship_command_wheel_layout(void)
+{
+    Fn8012D760Matrix matrix;
+    Fn8012D760Vector source;
+    Fn8012D760Vector result;
+    Fn8012D760Vector axis;
+    s32 i;
+    Fn8012DB18Entity *entity;
+    s32 step;
+    s32 k;
+    f32 turn;
+    f32 angle;
+    f32 value;
+
+    axis.x = 0.0f;
+    axis.y = 0.0f;
+    axis.z = 1.0f;
+    for (i = 0; i < 8; i++) {
+        entity = (*(Fn8012DB18Owner * *)&ship_command_wheel)->entities_28[i];
+        source.x = 69.0f;
+        source.y = -45.0f;
+        source.z = 0.0f;
+        render_matrix_set_identity(matrix);
+        render_matrix_rotate_about_axis(matrix, &axis, (s32)ANGLE(30.0f * (f32)i));
+        render_matrix_transform_point(matrix, &source, &result);
+        entity->x_14 = 151.0f + (result.x - source.x);
+        entity->y_18 = 316.0f + (result.y - source.y);
+    }
+
+    STORE_ANGLE(0, 0.0f);
+    STORE_ANGLE(1, -180.0f);
+    STORE_ANGLE(2, -360.0f);
+    STORE_ANGLE(3, -540.0f);
+    STORE_ANGLE(4, -720.0f);
+    STORE_ANGLE(5, -900.0f);
+    STORE_ANGLE(6, -1080.0f);
+    STORE_ANGLE(7, -1260.0f);
+
+    turn = ANGLE(30.0f);
+    step = -(s32)turn;
+    for (k = 0; k < 3; k++) {
+        axis.x = 0.0f;
+        axis.y = 0.0f;
+        axis.z = 1.0f;
+        for (i = 0; i < 8; i++) {
+            entity = (*(Fn8012DB18Owner * *)&ship_command_wheel)->entities_28[i];
+            source.x = (19.0f + entity->x_14) - 102.0f;
+            source.y = (19.0f + entity->y_18) - 381.0f;
+            source.z = 0.0f;
+            render_matrix_set_identity(matrix);
+            render_matrix_rotate_about_axis(matrix, &axis, step);
+            render_matrix_transform_point(matrix, &source, &result);
+            entity->x_14 = 102.0f + (result.x - 19.0f);
+            entity->y_18 = 381.0f + (result.y - 19.0f);
+        }
+        STORE_ANGLE(0, -180.0f);
+        STORE_ANGLE(1, -360.0f);
+        STORE_ANGLE(2, -540.0f);
+        STORE_ANGLE(3, -720.0f);
+        STORE_ANGLE(4, -900.0f);
+        STORE_ANGLE(5, -1080.0f);
+        STORE_ANGLE(6, -1260.0f);
+        STORE_WIDE_ANGLE(7, -1440.0f);
+    }
+}
+
+/* --- 0x8012DFE0: load the command wheel's resources --- */
+
+/*
+ * Departure from the decomp: the
+ * resource table (task slot 1 of ship_command_wheel) is the array of 18 host pointers that
+ * its readers ship_command_wheel_reset, ship_command_wheel_resource_step and ship_command_wheel_select_pair index, 0x90 host bytes, so it
+ * is allocated at sizeof instead of retail's 0x48, which the host stores overran.
+ * Port rule: preserve retail ABI and data assumptions (see
+ * docs/override-changes.md); Decision 0009 (task header).
+ *
+ * Fills the table with eighteen sprite groups of ship_hud_sprites2 (entry 6 by the wheel's
+ * variant: 0x8C or 0x8D) and resets the wheel's eight entry scales and values.
+ */
+
+void ship_command_wheel_load_resources(void) {
+    Fn8012DFE0LoopCursor cursor;
+    void *resource;
+
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources = arena_allocate_tracked(sizeof(Fn8012DFE0Resources));
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_00 = sprite_file_find_group(ship_hud_sprites2, 0x10);
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_04 = sprite_file_find_group(ship_hud_sprites2, 0x0e);
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_08 = sprite_file_find_group(ship_hud_sprites2, 0x0c);
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_0c = sprite_file_find_group(ship_hud_sprites2, 0x0b);
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_10 = sprite_file_find_group(ship_hud_sprites2, 0x0f);
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_14 = sprite_file_find_group(ship_hud_sprites2, 0x0d);
+    if ((*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_04 == 0) {
+        resource = sprite_file_find_group(ship_hud_sprites2, 0x8c);
+    } else {
+        resource = sprite_file_find_group(ship_hud_sprites2, 0x8d);
+    }
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_18 = resource;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_1c = sprite_file_find_group(ship_hud_sprites2, 0x11);
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_20 = sprite_file_find_group(ship_hud_sprites2, 0x09);
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_24 = sprite_file_find_group(ship_hud_sprites2, 0x0a);
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_28 = sprite_file_find_group(ship_hud_sprites2, 0x1b);
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_2c = sprite_file_find_group(ship_hud_sprites2, 0x1c);
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_30 = sprite_file_find_group(ship_hud_sprites2, 0x14);
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_34 = sprite_file_find_group(ship_hud_sprites2, 0x14);
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_38 = sprite_file_find_group(ship_hud_sprites2, 0x2d);
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_3c = sprite_file_find_group(ship_hud_sprites2, 0x2d);
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_40 = sprite_file_find_group(ship_hud_sprites2, 0x1d);
+    resource = sprite_file_find_group(ship_hud_sprites2, 0x1e);
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_44 = resource;
+
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_10 = 0.0f;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->values[0] = 1.0f;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_14 = 0.0f;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->values[1] = 1.0f;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_18 = 0.0f;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->values[2] = 1.0f;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_1c = 0.0f;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->values[3] = 1.0f;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_20 = 0.0f;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->values[4] = 1.0f;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_24 = 0.0f;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->values[5] = 1.0f;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_28 = 0.0f;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->values[6] = 1.0f;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_2c = 0.0f;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->values[7] = 1.0f;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_0c = 0.0f;
+    cursor.index = 0;
+    cursor.offset = cursor.index;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5e = 0x0f;
+
+    for (; cursor.index < 8; cursor.offset += 4, cursor.index++) {
+        if (0x0f & (1 << cursor.index)) {
+            *(float *)((u8 *)(*(Fn8012DFE0Root * *)&ship_command_wheel)->inner + 0x30 + cursor.offset) = 1.0f;
+        } else {
+            *(float *)((u8 *)(*(Fn8012DFE0Root * *)&ship_command_wheel)->inner + 0x30 + cursor.offset) = 0.5f;
+        }
+    }
+
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_03 = 0;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_04 = 0;
+    if ((*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_04 == 0) {
+        resource = sprite_file_find_group(ship_hud_sprites2, 0x8c);
+    } else {
+        resource = sprite_file_find_group(ship_hud_sprites2, 0x8d);
+    }
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_18 = resource;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_02 = 0;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5f[0] = 0;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5f[1] = 0;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5f[2] = 0;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5f[3] = 0;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5f[4] = 0;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5f[5] = 0;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5f[6] = 0;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5f[7] = 0;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5f[0] = 1;
+    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_05 = 1;
+}
+
+/* --- 0x8012E404: set the battle list's flag_31 --- */
+
+/*
+ * Departure from the decomp: the list
+ * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
+ * where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * See the comment above the function.
+ */
+
+/* Sets the battle list's flag_31 (payload +0x31); ship_battle_list_draw_commands draws
+ * sprites 12-14 when it is 1. */
+void ship_battle_list_set_flag_31(int arg0) {
+    unsigned char *inner = ((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]);
+    inner[0x31] = arg0;
+}
+
+/* --- 0x8012E414: set the battle list's header-cursor flag --- */
+
+/*
+ * Departure from the decomp: the list task's slot 0 (its payload) is at host +0x28, as the host header (task.h)
+ * has it, where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * See the comment above the function.
+ */
+
+/* Sets the battle list's header-cursor flag (payload +0x32); ship_list_cursor_pair_draw
+ * draws its cursor pair when it is 1. */
+void ship_battle_list_set_header_cursor(int arg0) {
+    unsigned char *inner = ((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]);
+    inner[0x32] = arg0;
+}
+
+/* --- 0x8012E424: set the battle list's row-enable mask --- */
+
+/*
+ * Departure from the decomp: the
+ * list task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
+ * it, where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * See the comment above the function.
+ */
+
+/* Sets the battle list's row-enable bitmask (payload +0x30); ship_battle_list_draw_rows
+ * tints enabled rows bright. */
+void ship_battle_list_set_row_mask(int arg0) {
+    unsigned char *inner = ((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]);
+    inner[0x30] = arg0;
+}
+
+/* --- 0x8012E434: copy the battle list's row icon ids --- */
+
+/*
+ * Departure from the decomp: the
+ * list task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
+ * it, where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * See the comment above the function.
+ */
+
+/* Copies the six row icon ids to payload +0x2A..+0x2F of ship_battle_list. */
+void ship_battle_list_copy_row_icons(unsigned char *arg0) {
+    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x2A] = arg0[0];
+    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x2B] = arg0[1];
+    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x2C] = arg0[2];
+    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x2D] = arg0[3];
+    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x2E] = arg0[4];
+    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x2F] = arg0[5];
+}
+
+/* --- 0x8012E498: copy the battle list's row values --- */
+
+/*
+ * Departure from the decomp: the
+ * list task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
+ * it, where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * See the comment above the function.
+ */
+
+/* Copies the six row values to payload +0x24..+0x29 of ship_battle_list
+ * (-2 prints a placeholder string, otherwise a number). */
+void ship_battle_list_copy_row_values(unsigned char *arg0) {
+    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x24] = arg0[0];
+    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x25] = arg0[1];
+    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x26] = arg0[2];
+    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x27] = arg0[3];
+    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x28] = arg0[4];
+    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x29] = arg0[5];
+}
+
+/* --- 0x8012E4FC: copy the battle list's row entries --- */
+
+/*
+ * Departure from the decomp: the
+ * list task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
+ * it, where the decomp reads retail +0x24. The payload is a 0x38-byte block
+ * (ship_battle_list_create_task) that the list's setters write at retail offsets, so it keeps retail
+ * layout and its six row entries (+0x0C..+0x20) are guest addresses (guest.h). The
+ * callers (ship_option_page_publish, ship_skill_menu_build_rows) pass an array of six host entry pointers (into
+ * retail tables), which the decomp read as int words; it is read as pointers here.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0008 and Decision 0009 (task header).
+ *
+ * See the comment above the function.
+ */
+
+/* Copies the six row entry words to payload +0x0C..+0x20 of ship_battle_list;
+ * null entries are not drawn. */
+void ship_battle_list_copy_row_entries(void **arg0) {
+    ((GuestPtr *)((SkiesTask *)ship_battle_list)->slots[0])[3] = GUEST(arg0[0]);
+    ((GuestPtr *)((SkiesTask *)ship_battle_list)->slots[0])[4] = GUEST(arg0[1]);
+    ((GuestPtr *)((SkiesTask *)ship_battle_list)->slots[0])[5] = GUEST(arg0[2]);
+    ((GuestPtr *)((SkiesTask *)ship_battle_list)->slots[0])[6] = GUEST(arg0[3]);
+    ((GuestPtr *)((SkiesTask *)ship_battle_list)->slots[0])[7] = GUEST(arg0[4]);
+    ((GuestPtr *)((SkiesTask *)ship_battle_list)->slots[0])[8] = GUEST(arg0[5]);
+}
+
+/* --- 0x8012E560: set the battle list's highlighted row --- */
+
+/*
+ * Departure from the decomp: the
+ * list task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
+ * it, where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * See the comment above the function.
+ */
+
+/* Sets the battle list's highlighted row (payload +0x09, -1 = none). */
+void ship_battle_list_set_highlighted_row(int arg0) {
+    unsigned char *inner = ((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]);
+    inner[9] = arg0;
+}
+
+/* --- 0x8012E570: set the battle list's payload byte +8 --- */
+
+/*
+ * Departure from the decomp: the
+ * list task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
+ * it, where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * See the comment above the function.
+ */
+
+/* Sets battle list payload byte +0x08 (no accepted reader found). */
+/*
+ * ship_battle_list_set_byte_08: set the battle list's payload byte +8.
+ *
+ * Game: stores the low byte in the ship_battle_list payload.
+ * In: the value.
+ * Out: none.
+ * Side effects: writes the payload.
+ * Confirmed: read from the decompiled source; not traced in a run
+ */
+void ship_battle_list_set_byte_08(int arg0) {
+    unsigned char *inner = ((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]);
+    inner[8] = arg0;
+}
+
+/* --- 0x8012E580: set the battle list's flag_07 --- */
+
+/*
+ * Departure from the decomp: the list
+ * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
+ * where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * See the comment above the function.
+ */
+
+/* Sets the battle list's flag_07 (payload +0x07); 1 suppresses sprites 12-14. */
+void ship_battle_list_set_flag_07(int arg0) {
+    unsigned char *inner = ((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]);
+    inner[7] = arg0;
+}
+
+/* --- 0x8012E590: set the battle list's selected tab --- */
+
+/*
+ * Departure from the decomp: the
+ * list task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
+ * it, where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * See the comment above the function.
+ */
+
+/* Sets the battle list's selected tab (payload +0x06), which positions the
+ * header cursor. */
+void ship_battle_list_set_selected_tab(int arg0) {
+    unsigned char *inner = ((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]);
+    inner[6] = arg0;
+}
+
+/* --- 0x8012E5A0: set the battle list's sprite mask --- */
+
+/*
+ * Departure from the decomp: the
+ * list task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
+ * it, where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * See the comment above the function.
+ */
+
+/* Sets the battle list's sprite bitmask (payload halfword +0x04). */
+void ship_battle_list_set_sprite_mask(int arg0) {
+    unsigned short *inner = ((unsigned short *)((SkiesTask *)ship_battle_list)->slots[0]);
+    inner[2] = arg0;
+}
+
+/* --- 0x8012E5B0: set the battle list's kind --- */
+
+/*
+ * Departure from the decomp: the list
+ * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
+ * where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * See the comment above the function.
+ */
+
+/* Sets the battle list's kind (payload +0x02). */
+void ship_battle_list_set_kind(int arg0) {
+    unsigned char *inner = ((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]);
+    inner[2] = arg0;
+}
+
+/* --- 0x8012E5C0: set the battle list's hidden flag --- */
+
+/*
+ * Departure from the decomp: the
+ * list task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
+ * it, where the decomp reads retail +0x24.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * Sets the battle list's hidden flag (payload +0x00) when the task exists.
+ */
+
+void ship_battle_list_set_hidden(int arg0) {
+    unsigned char *outer = ship_battle_list;
+    if (outer != 0) {
+        unsigned char *inner = (unsigned char *)((SkiesTask *)outer)->slots[0];
+        inner[0] = arg0;
+    }
+}
+
+/* --- 0x8012E5D8: requests shutdown of the ship_battle_list battle list task (state 2) --- */
+
+/* Requests shutdown of the ship_battle_list battle list task (state 2). */
+void ship_battle_list_request_shutdown(void) {
+    ship_battle_list[0x19] = 2;
+}
+
+/* --- 0x8012E5E8: creates the battle list task (callback ship_battle_list_task) with its 0x38-byte payload and starts it hidden --- */
+
+/* Creates the battle list task (callback ship_battle_list_task) with its 0x38-byte
+ * payload and starts it hidden. */
+void ship_battle_list_create_task(void) {
+    (*(SkiesTask * *)&ship_battle_list) = task_set_task(task_layer4, ship_battle_list_task);
+    TASK_SLOT0(*(SkiesTask * *)&ship_battle_list) = arena_allocate_tracked(0x38);
+
+    if ((*(SkiesTask * *)&ship_battle_list) != 0) {
+        /* Hidden; ship_battle_list_reset_payload installs the other defaults. */
+        ((unsigned char *)TASK_SLOT0(*(SkiesTask * *)&ship_battle_list))[0] = 1;
+    }
+}
+
+/* --- 0x8012E640: battle list task callback --- */
+
+/*
+ * Departure from the decomp: the list task's
+ * slot 0 (its payload) is at host +0x28, as the host header (task.h) has it, where the
+ * decomp reads retail +0x24; the state (+0x19) and flags (+0x18) stay at their retail
+ * offsets.
+ * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Decision 0009 (task header).
+ *
+ * See the comment above the function.
+ */
+
+/* Battle list task callback: init loads resources and payload defaults
+ * (ship_battle_list_load_resources); state 1 draws the sprites, rows and header cursor while
+ * the list is not hidden; state 2 -> 0xFF -> finished flag 0x40.
+ *
+ * ship_battle_list_task: the ship battle's command list task.
+ * Game: the list of weapons or commands that opens at the right of a ship battle: its
+ *   frame and cursor (ship_battle_list_draw_commands), its rows' names, values and icons (ship_battle_list_draw_rows)
+ *   and the header cursor (ship_list_cursor_pair_draw).
+ * In: arg0, the task (state +0x19, flags +0x18; the payload ship_battle_list).
+ * Out: nothing.
+ * Side effects: as above. With --widescreen the list is drawn at the wide frame's
+ *   right side, text included (skies_widescreen_pin; port only, off by default).
+ * Confirmed: the s35 replay's first ship battle (frames 31291-31439) at 4:3, 16:9 and
+ *   21:9; docs/widescreen.md "Edge pinning". */
+void ship_battle_list_task(unsigned char *arg0) {
+    int state = arg0[0x19];
+
+    switch (state) {
+    case 0:
+    case 0xfe:
+        ship_battle_list_load_resources();
+        arg0[0x19] = 1;
+        break;
+    case 1:
+        /* Payload byte 0: hidden flag. */
+        if (*(signed char *)((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]) == 0) {
+            const int skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT); /* skies: --widescreen edge pin */
+            ship_battle_list_draw_commands();
+            ship_battle_list_draw_rows();
+            ship_list_cursor_pair_draw();
+            skies_widescreen_pin(skies_pin);
+        }
+        break;
+    case 2:
+        arg0[0x19] = 0xff;
+        break;
+    case 0xff:
+        arg0[0x18] |= 0x40;
+        break;
+    }
+}

@@ -1,0 +1,168 @@
+# The launcher
+
+Started without `--disc` (double-clicking the app, or on Android, which has no command
+line), the game opens a launcher in its own window: a sky with clouds rolling by, floating
+islands, a little ship crossing it, the Eternal logo, six sections of options and a **Set
+Sail!** button. Setting sail starts the game with the command line the choices stand for,
+exactly as if it had been typed (decision [0030](decisions/0030-launcher.md)).
+
+    skies-eternal                      # the launcher
+    skies-eternal --launcher [flags]   # the launcher, with these flags locked in
+    skies-eternal --disc <disc> ...    # no launcher, as before
+    tools/run/play.sh --launcher       # Endymion's play session, with the launcher on top
+
+## The sections
+
+Each section is under one of the Moons' colours. Every option is one or more command-line
+flags; with every option at its first value, the game plays as the console did.
+
+| Deck | Option | Flags |
+| --- | --- | --- |
+| Disc & Setup (silver) | Disc image | `--disc` |
+| | System font | `--font` (found by itself in the start folder, beside the game or in Dolphin's `GC` folder) |
+| | Open this launcher every time | none: off sails straight on with the saved settings |
+| Graphics (blue) | Widescreen | `--widescreen` |
+| | Gauges and panels reach: 21:9, 16:9, the whole screen (with Widescreen) | `--hud-aspect <w:h>` (`--hud-aspect full` for the whole screen) |
+| | Smooth motion: 30, 60, 90, 120, 144 | `--fps <n>` |
+| | Run ahead of the tick | `--fps-lead <n>` in place of `--fps` |
+| | Bloom: Off, Subtle, Glowing, Dreamy | `--bloom[=subtle\|dreamy]` |
+| | Cel shading: Off, Storybook, Ink only, Bands only | `--cel-shade[=lines\|bands]` |
+| | Relief: Off, Subtle, Carved, Deep, Polished | `--bump-map[=subtle\|strong\|strong,shiny]` |
+| | Texture pack | `--textures <dir>` |
+| | Title logo: Eternal, Legends | `--legacy-title-logo` |
+| Gameplay (red) | Save anywhere | `--save-anywhere` |
+| | Load where you saved | `--load-where-saved` |
+| | Save files (starts on) | `--save-files` |
+| | Bring saves from Dolphin | `--import-card <file>` |
+| | Random battles: On, Off at the start | `--no-encounters` |
+| | Battles: As written, Unsinkable, Breezy | `--invincible`, `--easy-battles` |
+| | How often battles find you: 1/4x, 1/2x, As written, 2x, 3x, 4x | `--encounter-rate <r>` |
+| | Hold B to avoid battles | `--hold-b-skips-battles` |
+| | Experience, Magic experience, Gold: None, 1/2x, As written, 2x, 3x, 4x | `--exp-rate`, `--magic-exp-rate`, `--gold-rate <r>` |
+| | Quick ladders | `--quick-ladders` |
+| | Quick doors (only under play.sh's `--fast --pace`) | `--quick-doors` |
+| | Quick diving | `--quick-diving` |
+| | Fast-forward while held (L1/LB or Tab): Off, 2x, 3x, 4x | `--fast-forward <n>` |
+| | Battle speed: As written, 2x, 3x, 4x | `--battle-speed <n>` |
+| | Camera control: Off, On, Inverted tilt | `--camera-control[=inverted]` |
+| Sound (green) | Dreamcast soundtrack (and its import, below) | `--dreamcast-music <dir>` |
+| | Mute | `--mute` |
+| Prototypes (purple) | Live battles | `--live-battles` |
+| | Day and night: Off, 12, 24, 48-minute day | `--day-night[=<minutes>]` |
+| | Real clouds | `--real-clouds` |
+| | Sun shafts: Off, Sunlit, Stormy | `--god-rays[=storm]` |
+| | Lip sync | `--lip-sync <dir>` |
+| Mods (yellow) | Enemy scripts in Lua: On, Off | `--no-scripts` |
+| | Installed mods: each mod on or off, and its place in the order | `mods/load_order.txt` in the scripts folder |
+| | Another scripts folder | `--scripts <dir>` |
+| | Loose files, Data tables, Map objects | `--files`, `--tables`, `--map-objects <dir>` |
+
+A folder or file option has a switch beside it, so turning it off keeps the path for next
+time. Disc & Setup ends with **Course plotted**, the whole command line the settings make,
+to copy into a test or a bug report. The sections have plain names (Endymion, 2026-11-20:
+finding an option shouldn't mean reading a subtitle).
+
+The scripted-run, trace and capture flags (`--fast`, `--press`, `--trace-*` and the rest
+in [flags.md](flags.md)) are not in the launcher; give them on the command line with
+`--launcher` and they pass through. So do the three that must be known before the window
+opens: `--card-dir`, `--dump-textures` and `--background` (which never shows the
+launcher).
+
+Under the panel, **Stay ashore** quits and **Join us on Discord** opens the players'
+Discord server (https://discord.gg/zcEmHNqPjn, a permanent invite, `kDiscordUrl` in `launcher_ui.h`) in the
+system's browser, or on Android the Discord app when it is installed. On a small screen
+the button says just **Discord**.
+
+## What it remembers
+
+The choices are saved when the ship sets sail, in `launcher.ini` in the port's own folder
+(`~/Library/Application Support/Skies Eternal/` on the Mac, beside `scripts/`), one
+`id = value` line each; `id.use = off` turns a path off without forgetting it. Changing
+the mods writes the scripts folder's `mods/load_order.txt`, listing the mods that are on
+in order (docs/modding/enemy-scripts.md, "Load order"); a mod left off stays in the folder.
+
+With **Open this launcher every time** off, the game sails straight on with the saved
+settings, as long as the disc still opens. Hold Shift or a controller's Select (the Steam
+Deck's View button) as it starts, or start it with `--launcher`, to come back.
+
+On a handheld (Android, a Steam Deck: `skies_handheld()`, [steam-deck.md](steam-deck.md))
+widescreen starts on, the launcher is laid out bigger and its scrollbar is wider. Besides
+the port's own folder, the launcher looks for the disc beside the game and, on Linux, in
+EmuDeck's `Emulation/roms/gc` (a file named with "arcadia").
+
+## The Dreamcast soundtrack's import
+
+Under the Dreamcast soundtrack row, the launcher makes the soundtrack from the player's
+own Skies of Arcadia Dreamcast discs (decision [0018](decisions/0018-dreamcast-music.md),
+`src/features/launcher/dc_import.cpp`). It looks for disc images (`.chd`, or a `.gdi`
+with its tracks) in the port's own folder (any image there), beside the game, in the
+GameCube disc's folder and in EmuDeck's `Emulation/roms/dreamcast` (images named with
+"arcadia", in the folder or a folder inside it), every few seconds while it is open.
+With discs found, **Import the Dreamcast music** starts at once; **Import from my
+Dreamcast discs...** (or **Other discs...**) opens a file dialog that takes one or both
+discs, and a lone "Disc 1" brings the "Disc 2" beside it. Android has no dialog that
+works yet, so the row says where to copy the discs.
+
+The import runs `dcaudio` ([tools/dcaudio](../tools/dcaudio/README.md)), a separate
+program beside the game (`libdcaudio.so` in the app's native library folder on Android),
+with its output and errors on a pipe: a progress bar counts its renders (each song, and
+each stem of the world-map songs), with the time left from the pace so far and a Cancel
+button. Set Sail waits while it runs. It writes to `dcmusic.importing` in the port's own
+folder; when it succeeds that folder replaces `dcmusic` and the row points at it, switched
+on. A failure shows dcaudio's own message, and a cancelled or failed import leaves the
+old `dcmusic` as it was. dcaudio is GPLv3 (it links Highly Theoretical), so the game only
+starts it and reads what it writes.
+
+## With flags
+
+`--launcher` with other flags: those flags stay as given and their options show locked
+("set on the command line"); the launcher adds the rest. `--launcher-record <file>` adds
+the flags the launcher chose to the end of the file's first line: `play.sh --launcher`
+passes its session's `argsN.txt`, so `--replay-pad padN.txt $(cat argsN.txt)` replays the
+session with the same options. `--no-launcher` without `--disc` prints the usage, as
+before the launcher.
+
+A soft reset (a game over's return to the title) restarts the process with the
+launcher's command line, so the launcher shows once a session.
+
+## How it is built
+
+| File | What it holds |
+| --- | --- |
+| `src/features/launcher/launcher_model.cpp` | the options table (each option's flags, choices and the flags that lock it), `launcher.ini`, the command line, the mod list |
+| `src/features/launcher/launcher_ui.cpp` | the screen: the sky, ship and islands drawn with ImGui's draw lists, the decks, the toggles and Set Sail; draws only |
+| `src/features/launcher/launcher.cpp` | aurora's frame loop, SDL's file and folder dialogs, finding the font, checking the disc opens, handing argv back to `main` |
+| `src/features/launcher/dc_import.cpp` | the Dreamcast music import: finding dcaudio and the discs, running it and reading its progress, putting its folder in place |
+| `assets/launcher/` | Fredoka and IM FELL English SC (SIL Open Font License), compiled in |
+
+To add a flag to the launcher, add its row to `make_options()` in `launcher_model.cpp`
+and its line to the table above.
+
+The screen runs at about 60 frames a second while aurora compiles its shader pipelines
+behind it; the line at the bottom counts them down ("The crew is caulking the hull").
+A controller or the keyboard drives it as well as the mouse (ImGui's navigation: the
+D-pad or arrows move, A or Return presses).
+
+## Previews
+
+`tools/launcher/preview.py` draws the launcher to PNGs without a window or a GPU: it
+builds the screen with ImGui as the game does and fills ImGui's triangles in software.
+It needs a C++20 compiler, Pillow and imgui 1.91 sources (aurora fetches them to
+`build/<preset>/_deps/imgui-src`; any copy will do), so a session with no Mac can see a
+change to the screen:
+
+    python3 tools/launcher/preview.py --imgui build/macos-debug/_deps/imgui-src \
+        "papers:deck=0,settings=none" "mods:deck=5,mods=drill_sergeant/_pink_village"
+
+Each shot is a name and its keys: `deck` (0 to 5), `time` (seconds, which moves the ship
+and clouds), `base` (command-line flags, `+` for spaces), `settings` (a launcher.ini, or
+`none`), `mods`, `shaders` (a count), `sail` (seconds since Set Sail) and `import` (the
+Dreamcast music import: `none`, `found`, `37+112` running, `done`, `failed`, `missing`).
+
+## Not yet
+
+- Android: SDL's file picker gives a `content://` address, which the disc reader can't
+  open yet, so the disc can't be picked there. The launcher finds a disc and the font
+  copied into the app's folder instead ([android.md](android.md)).
+- Options that must be known before the window opens (the memory card folder) stay on
+  the command line.

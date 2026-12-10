@@ -1,0 +1,22 @@
+{
+  "_comment": "Functions tools/port/floatcast.py lets convert a float to an unsigned 32-bit integer directly, each with why the value is never negative (or out of range) there.",
+  "allowed": {
+    "ppc_fp2unsigned": "src/game/include/float_convert.h: the conversion itself, after the range checks",
+    "u8sat": "capture.c, game_over.c, stage_effects.c, lens_fx.c, storm.c: returns 0 unless the value is above 0, and 255 from 255 up, before the cast",
+    "SetTickDelta": "MusyX seq.c: fmodf of a positive tick delta times 65536, so 0 to 65535",
+    "fn_80274B50": "MusyX synthmacros.c: 1023 times a sustain scale of 0 to 1, an index into dspScale2IndexTab",
+    "fn_8027A478": "MusyX: 4096 times a frequency over the mix frequency; frequencies are positive",
+    "fn_8027A55C": "MusyX: a positive constant times pow() of a positive base, so positive",
+    "fn_8027A848": "MusyX: 3.238342e-4 times an ADSR table index and a release time, both unsigned",
+    "adsr_start_release": "MusyX: 3.238342e-4 times an ADSR table index and a release time, both unsigned",
+    "CalcBus": "MusyX hw_volconv.c: a volume of 0 to 1 times 127, an index into the volume table",
+    "CalcBusDPL2": "MusyX hw_volconv.c: a volume of 0 to 1 times 127, an index into the volume table",
+    "fn_8027F374": "MusyX hw_volconv.c: pan and surround pan of 0 to 2 (from unsigned pan words), and 2 minus them",
+    "SetFXParameters": "MusyX snd3d.c: a Doppler pitch ratio, which is positive, times 8192",
+    "skies_fn_8027FA64_sndGet3DParameters": "MusyX snd3d.c: a Doppler pitch ratio, which is positive, times 8192",
+    "skies_fn_8027FF18_sndGet3DParameters": "MusyX snd3d.c: a Doppler pitch ratio, which is positive, times 8192",
+    "skies_fn_802805E8_sndGet3DParameters": "MusyX snd3d.c: a Doppler pitch ratio, which is positive, times 8192",
+    "skies_fn_80280734_sndGet3DParameters": "MusyX snd3d.c: a Doppler pitch ratio, which is positive, times 8192",
+    "skies_fn_80280AE4_sndGet3DParameters": "MusyX snd3d.c: a Doppler pitch ratio, which is positive, times 8192"
+  }
+}

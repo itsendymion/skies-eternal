@@ -1,0 +1,763 @@
+/*
+ * Cel-shading outlines (--cel-shade, docs/cel-shading.md). Off by default; a port
+ * enhancement with no console counterpart.
+ *
+ * Ink lines are drawn over the 3D scene from two of aurora's buffers: the depth buffer,
+ * for silhouettes (an object in front of something farther away), and the view-space
+ * normal buffer (aurora::gfx::ResolveDesc::normal; written by every depth-writing draw
+ * with normals), for creases inside an object. Both are snapshotted with
+ * aurora::gfx::resolve_pass, and a full-screen custom draw darkens the scene colour
+ * where an edge is found.
+ *
+ * Outlines are half of --cel-shade; the other half, light in bands, is aurora's
+ * (aurora::gfx::set_toon_lighting).
+ *
+ * The pass must run after the 3D scene and before the 2D overlay (menus, the battle
+ * HUD, text), which writes no depth and would otherwise be inked over the scene's
+ * edges. The game switches between the two through GXSetProjection: the Ninja
+ * library's 3D presets (view_load_projection_lit_no_model, view_load_projection_no_model, view_load_projection_lit, view_load_projection) load the
+ * perspective matrix model_projection, its 2D preset view_load_screen_projection the orthographic
+ * projection_2d. So the pass runs at the first switch to an orthographic projection in
+ * a frame that has used a perspective one, or, for a frame with no 2D at all, at
+ * GXCopyDisp.
+ *
+ * Bloom (--bloom, src/features/graphics/bloom.cpp) is drawn at the same switch, before the ink,
+ * except in the field: there the first 2D load belongs to the field's display-list pass
+ * (deferred_replay_field_lists), which copies the frame, draws in 2D and puts the copy's red back, and
+ * effects such as the save points' crystals are drawn in 3D after it. So once that pass
+ * has copied the frame, the bloom waits for the first 2D load after the pass ends
+ * (deferred_field_list_count, its count of recorded lists, back to 0): the menus and the HUD.
+ *
+ * The real clouds (--real-clouds, src/features/graphics/real_clouds.cpp) and the god rays
+ * (--god-rays, src/features/graphics/god_rays.cpp) are drawn at the same points, in the
+ * order clouds, the night's stars (--day-night), rays, bloom, ink: the clouds paint over
+ * open sky, so the stars go over them, and the rays, bloom and ink work on the sky as it
+ * ends up. The clouds and rays wait for the frame's first draw under a perspective
+ * projection rather than its first load of one: a frame that ends in perspective starts
+ * the next one in it, and the Dark Rift's frames (route 122) start with the 2D quad of
+ * primitive_coloured_strip_2d before any 3D and never switch to 2D after, so at that first
+ * switch they would draw before the scene (skies_cel_shade_draw). Like the ink, they run
+ * before the field's display-list pass copies the frame.
+ *
+ * With --fps, each pass marks its place in the tick's GX stream (aurora_replay_mark), and
+ * every picture replayed between ticks draws it again there over its own scene
+ * (docs/design/high-frame-rate.md, "Bloom and outlines").
+ */
+
+#include <aurora/gfx.h>
+#include <aurora/gfx.hpp>
+#include <dolphin/gx/GXAurora.h>
+#include <dolphin/gx/GXFrameBuffer.h>
+#include <dolphin/gx/GXTransform.h>
+
+#include <algorithm>
+#include <cstdlib>
+// The debug traces' backtraces: bionic has backtrace only from API 33 (the app targets 28),
+// and Windows has neither backtrace nor dladdr.
+#if !defined(__ANDROID__) && !defined(_WIN32)
+#define SKIES_HAVE_BACKTRACE 1
+#include <dlfcn.h>
+#include <execinfo.h>
+#endif
+#include <cstring>
+#include <mutex>
+#include <string>
+#include <vector>
+
+extern "C" {
+#include "platform.h"
+void skies_gx_end(void); /* src/sdk/gx_draw.c */
+extern int deferred_field_list_count; /* the field's recorded display lists; 0 once deferred_replay_field_lists has drawn them */
+}
+
+#define MODULE "skies::cel"
+
+namespace {
+
+bool enabled;
+
+/* Game thread. */
+bool perspective;     /* the projection loaded last is a perspective one */
+bool scene_3d;        /* a perspective projection was in effect during this frame */
+bool inked;           /* the pass already ran this frame */
+bool bloomed;         /* the bloom already ran this frame */
+bool starred;         /* the stars (--day-night, src/features/worldmap/stars.cpp) ran this frame */
+bool drew_3d;         /* the frame drew something under a perspective projection */
+bool clouded;         /* the real clouds ran this frame */
+bool rayed;           /* the god rays ran this frame */
+float persp_loaded[16]; /* the last perspective projection as aurora got it (for the stars) */
+unsigned big_copies;  /* colour copies of the whole frame made before the bloom ran */
+float persp_m22 = 0.0f, persp_m23 = 0.0f; /* the last perspective projection's depth row */
+/* This frame's projection switches, logged (debug) whenever they differ from the last
+ * frame's, to check the ink pass's switch point in a run. SKIES_CEL_TRACE_FRAME=<n>
+ * logs each switch in frame n with its callers. */
+unsigned to_persp, to_ortho, last_to_persp = ~0u, last_to_ortho = ~0u;
+
+/* The draw's payload: the snapshot's slot and its uniforms. */
+struct Ink {
+    uint32_t slot;
+    aurora::gfx::Range uniforms;
+    float width, height;
+};
+
+/* Snapshots waiting for their draw: a frame takes one, and with --fps a tick makes several
+ * frames (aurora's replays), some before the render worker has drawn the one before. */
+constexpr uint32_t Slots = 16;
+std::mutex slot_mutex;
+struct Views {
+    wgpu::TextureView depth, normal;
+};
+Views slot_views[Slots];
+uint32_t next_slot;
+
+struct Pipeline {
+    aurora::gfx::RenderTargetLayout layout;
+    wgpu::RenderPipeline pipeline;
+};
+
+/* Render worker only. */
+std::vector<Pipeline> pipelines;
+wgpu::BindGroupLayout bind_layout;
+wgpu::ShaderModule module;
+wgpu::TextureView no_normals; /* 1x1, alpha 0, unfogged: before aurora's normal buffer exists */
+aurora::gfx::DrawTypeId draw_type;
+
+/*
+ * Depth: aurora stores GX's depth (reversed when uses_reversed_z), which for a
+ * perspective projection is d = 1 - m22 - m23 / z. Its inverse distance 1 / -z is
+ * affine in d, and d is affine across a flat triangle on screen, so the inverse
+ * distance has no second derivative on a plane: a pixel nearer than the mean of its two
+ * neighbours (relative to its own inverse distance) is on a silhouette or a convex fold.
+ * Only the nearer side is inked, which keeps silhouettes one line wide.
+ *
+ * Normals: view-space normals, alpha 1 where a draw wrote one. A pixel whose normal
+ * turns away from its right or lower neighbour's by more than about 50 degrees is on a
+ * crease.
+ *
+ * Fog: aurora scales the vector it writes by how much of the pixel the draw's fog left
+ * showing (1 - fog; aurora::gfx::ResolvedTargets), so its length fades the ink as the
+ * fog fades the scene. Without it, an island deep in the world map's fog (fog ends at
+ * a view distance of 1280, the ink's own fade starts at 9000) was a fog-coloured shape
+ * with near-black outlines, and its few-pixel silhouette came and went as the ship
+ * turned (docs/lessons/ink-in-fog.md).
+ *
+ * Cutouts: with aurora's cutout hints on, alpha-tested draws (leaf cards, grass, fences)
+ * write normal alpha 1/3. Their texture edges are not geometry, and inking every leaf
+ * against the leaf behind it turned the Ixa'taka village's trees into black scribbles
+ * (docs/cel-shading.md), so between two cutout pixels there is no depth edge: a canopy
+ * is inked along its outline against the rest of the scene.
+ *
+ * Backdrops: the sky and cloud layers the game draws round the camera (a model whose
+ * bounding sphere holds the camera, skies_real_clouds_backdrop) write depth, and a
+ * layer that covers only part of the view, or an alpha-tested cloud card on it, had
+ * its edge inked against the clear depth: Crescent Isle's sky showed a big near-black
+ * box and cloud shapes along the horizon where nothing visible is drawn. Their draws
+ * are marked (GXSetBackdropHint, the itsendymion/aurora fork; normal alpha 2/3) and get
+ * no ink; scenery in front of them keeps its silhouette.
+ */
+const char *const Shader = R"(
+struct Params {
+    proj: vec4f,  // m22, m23, reversed (0 or 1), fade into fog (0 or 1)
+    look: vec4f,  // step in pixels, strength, fade start, fade end (view distance)
+    size: vec4f,  // target width, height
+};
+@group(0) @binding(0) var depth_tex: texture_2d<f32>;
+@group(0) @binding(1) var normal_tex: texture_2d<f32>;
+@group(0) @binding(2) var<uniform> p: Params;
+
+@vertex
+fn vs(@builtin(vertex_index) index: u32) -> @builtin(position) vec4f {
+    var corners = array<vec2f, 3>(vec2f(-1.0, -1.0), vec2f(3.0, -1.0), vec2f(-1.0, 3.0));
+    return vec4f(corners[index], 0.0, 1.0);
+}
+
+fn clamp_px(c: vec2i) -> vec2i {
+    return clamp(c, vec2i(0), vec2i(p.size.xy) - vec2i(1));
+}
+
+// GX's depth (0 near, 1 far) at a pixel.
+fn gx_depth(c: vec2i) -> f32 {
+    let d = textureLoad(depth_tex, clamp_px(c), 0).r;
+    return select(d, 1.0 - d, p.proj.z > 0.5);
+}
+
+// 1 / view distance; 0 where nothing was drawn.
+fn inv_dist(c: vec2i) -> f32 {
+    let g = gx_depth(c);
+    if (g >= 1.0) {
+        return 0.0;
+    }
+    return max(-(1.0 - p.proj.x - g) / p.proj.y, 0.0);
+}
+
+fn normal_at(c: vec2i) -> vec4f {
+    let n = textureLoad(normal_tex, clamp_px(c), 0);
+    return vec4f(n.xyz * 2.0 - 1.0, n.w);
+}
+
+// How much of the pixel its draw's fog left showing: the length aurora wrote.
+fn fog_clear(n: vec4f) -> f32 {
+    return min(length(n.xyz), 1.0);
+}
+
+fn unit(n: vec3f) -> vec3f {
+    return n / max(length(n), 1e-4);
+}
+
+// Aurora's cutout hint: alpha-tested draws write normal alpha 1/3 (set_cutout_hints).
+fn is_cutout(w: f32) -> bool {
+    return w > 0.15 && w < 0.5;
+}
+
+// GXSetBackdropHint: the scene's backdrop (sky and cloud layers) writes normal alpha 2/3.
+fn is_backdrop(w: f32) -> bool {
+    return w > 0.5 && w < 0.85;
+}
+
+// A draw that wrote a normal (alpha 1).
+fn has_normal(w: f32) -> bool {
+    return w > 0.85;
+}
+
+// A neighbour's inverse distance; on a cutout, a cutout neighbour reads as level.
+fn neighbour(c: vec2i, level: f32, cut: bool) -> f32 {
+    if (cut && is_cutout(textureLoad(normal_tex, clamp_px(c), 0).w)) {
+        return level;
+    }
+    return inv_dist(c);
+}
+
+@fragment
+fn fs(@builtin(position) pos: vec4f) -> @location(0) vec4f {
+    let c = vec2i(pos.xy);
+    let s = i32(p.look.x);
+    let ic = inv_dist(c);
+    if (ic <= 0.0) {
+        discard;
+    }
+    // On a cutout (an alpha-tested leaf card, grass, a fence), a neighbour on another
+    // cutout counts as level with the pixel: leaves are inked against the rest of the
+    // scene and the sky, not each against the leaf behind it.
+    let nc = normal_at(c);
+    if (is_backdrop(nc.w)) {
+        discard;
+    }
+    let cut = is_cutout(nc.w);
+    let il = neighbour(c + vec2i(-s, 0), ic, cut);
+    let ir = neighbour(c + vec2i(s, 0), ic, cut);
+    let iu = neighbour(c + vec2i(0, -s), ic, cut);
+    let id = neighbour(c + vec2i(0, s), ic, cut);
+    let fold = max(2.0 * ic - il - ir, 2.0 * ic - iu - id) / ic;
+    var edge = smoothstep(0.04, 0.12, fold);
+
+    if (has_normal(nc.w)) {
+        let nr = normal_at(c + vec2i(s, 0));
+        let nd = normal_at(c + vec2i(0, s));
+        let un = unit(nc.xyz);
+        var turn = 0.0;
+        if (has_normal(nr.w)) {
+            turn = max(turn, 1.0 - dot(un, unit(nr.xyz)));
+        }
+        if (has_normal(nd.w)) {
+            turn = max(turn, 1.0 - dot(un, unit(nd.xyz)));
+        }
+        edge = max(edge, smoothstep(0.30, 0.45, turn));
+    }
+
+    let fade = (1.0 - smoothstep(p.look.z, p.look.w, 1.0 / ic)) * select(1.0, fog_clear(nc), p.proj.w > 0.5);
+    let ink = edge * fade * p.look.y;
+    if (ink <= 0.001) {
+        discard;
+    }
+    return vec4f(0.06, 0.05, 0.09, ink);
+}
+)";
+
+bool same_layout(const aurora::gfx::RenderTargetLayout &a, const aurora::gfx::RenderTargetLayout &b) {
+    if (a.colorAttachmentCount != b.colorAttachmentCount || a.depthStencilFormat != b.depthStencilFormat ||
+        a.sampleCount != b.sampleCount) {
+        return false;
+    }
+    for (uint32_t i = 0; i < a.colorAttachmentCount; i++) {
+        if (a.colorAttachments[i].format != b.colorAttachments[i].format) {
+            return false;
+        }
+    }
+    return true;
+}
+
+const wgpu::RenderPipeline &pipeline_for(const wgpu::Device &device, const aurora::gfx::RenderTargetLayout &layout) {
+    for (const auto &entry : pipelines) {
+        if (same_layout(entry.layout, layout)) {
+            return entry.pipeline;
+        }
+    }
+    if (!module) {
+        wgpu::ShaderSourceWGSL source;
+        source.code = Shader;
+        const wgpu::ShaderModuleDescriptor descriptor{.nextInChain = &source, .label = "skies cel ink"};
+        module = device.CreateShaderModule(&descriptor);
+
+        const wgpu::BindGroupLayoutEntry entries[] = {
+            {.binding = 0, .visibility = wgpu::ShaderStage::Fragment,
+             .texture = {.sampleType = wgpu::TextureSampleType::UnfilterableFloat,
+                         .viewDimension = wgpu::TextureViewDimension::e2D}},
+            {.binding = 1, .visibility = wgpu::ShaderStage::Fragment,
+             .texture = {.sampleType = wgpu::TextureSampleType::UnfilterableFloat,
+                         .viewDimension = wgpu::TextureViewDimension::e2D}},
+            {.binding = 2, .visibility = wgpu::ShaderStage::Fragment,
+             .buffer = {.type = wgpu::BufferBindingType::Uniform, .minBindingSize = 48}},
+        };
+        const wgpu::BindGroupLayoutDescriptor layout_descriptor{
+            .label = "skies cel ink", .entryCount = 3, .entries = entries};
+        bind_layout = device.CreateBindGroupLayout(&layout_descriptor);
+
+        const wgpu::TextureDescriptor texture_descriptor{
+            .label = "skies cel no normals",
+            .usage = wgpu::TextureUsage::TextureBinding | wgpu::TextureUsage::CopyDst,
+            .size = {1, 1, 1},
+            .format = wgpu::TextureFormat::RGBA8Unorm,
+        };
+        const wgpu::Texture texture = device.CreateTexture(&texture_descriptor);
+        /* No normal, nothing fogged: (1, 0, 0) with alpha 0, as aurora writes for a draw
+         * without a normal and without fog. */
+        const uint8_t texel[4] = {255, 128, 128, 0};
+        const wgpu::TexelCopyTextureInfo destination{.texture = texture};
+        const wgpu::TexelCopyBufferLayout data_layout{.bytesPerRow = 4, .rowsPerImage = 1};
+        const wgpu::Extent3D extent{1, 1, 1};
+        device.GetQueue().WriteTexture(&destination, texel, sizeof(texel), &data_layout, &extent);
+        no_normals = texture.CreateView();
+    }
+
+    const wgpu::PipelineLayoutDescriptor pipeline_layout_descriptor{
+        .label = "skies cel ink", .bindGroupLayoutCount = 1, .bindGroupLayouts = &bind_layout};
+    const wgpu::PipelineLayout pipeline_layout = device.CreatePipelineLayout(&pipeline_layout_descriptor);
+
+    /* Ink over the scene colour, keeping its alpha; other attachments untouched. */
+    static const wgpu::BlendState ink_blend{
+        .color = {.operation = wgpu::BlendOperation::Add,
+                  .srcFactor = wgpu::BlendFactor::SrcAlpha,
+                  .dstFactor = wgpu::BlendFactor::OneMinusSrcAlpha},
+        .alpha = {.operation = wgpu::BlendOperation::Add,
+                  .srcFactor = wgpu::BlendFactor::Zero,
+                  .dstFactor = wgpu::BlendFactor::One},
+    };
+    wgpu::ColorTargetState targets[aurora::gfx::MaxColorAttachments];
+    for (uint32_t i = 0; i < layout.colorAttachmentCount; i++) {
+        targets[i].format = layout.colorAttachments[i].format;
+        if (i == aurora::gfx::SceneColorAttachmentIndex) {
+            targets[i].blend = &ink_blend;
+            targets[i].writeMask = wgpu::ColorWriteMask::All;
+        } else {
+            targets[i].writeMask = wgpu::ColorWriteMask::None;
+        }
+    }
+    const wgpu::FragmentState fragment{
+        .module = module, .entryPoint = "fs", .targetCount = layout.colorAttachmentCount, .targets = targets};
+    wgpu::DepthStencilState depth{
+        .format = layout.depthStencilFormat,
+        .depthWriteEnabled = wgpu::OptionalBool::False,
+        .depthCompare = wgpu::CompareFunction::Always,
+    };
+    const wgpu::RenderPipelineDescriptor descriptor{
+        .label = "skies cel ink",
+        .layout = pipeline_layout,
+        .vertex = {.module = module, .entryPoint = "vs"},
+        .primitive = {.topology = wgpu::PrimitiveTopology::TriangleList},
+        .depthStencil = layout.depthStencilFormat != wgpu::TextureFormat::Undefined ? &depth : nullptr,
+        .multisample = {.count = layout.sampleCount},
+        .fragment = &fragment,
+    };
+    pipelines.push_back({layout, device.CreateRenderPipeline(&descriptor)});
+    return pipelines.back().pipeline;
+}
+
+void draw(const aurora::gfx::DrawContext &ctx, const wgpu::RenderPassEncoder &pass, const void *payload, size_t,
+          void *) {
+    Ink ink;
+    memcpy(&ink, payload, sizeof(ink));
+    Views views;
+    {
+        std::lock_guard lock(slot_mutex);
+        views = std::move(slot_views[ink.slot]);
+        slot_views[ink.slot] = {};
+    }
+    if (!views.depth) {
+        return;
+    }
+    const wgpu::RenderPipeline &pipeline = pipeline_for(ctx.device, ctx.layout);
+    const wgpu::BindGroupEntry entries[] = {
+        {.binding = 0, .textureView = views.depth},
+        {.binding = 1, .textureView = views.normal ? views.normal : no_normals},
+        {.binding = 2, .buffer = ctx.uniformBuffer, .offset = ink.uniforms.offset, .size = 48},
+    };
+    const wgpu::BindGroupDescriptor descriptor{
+        .label = "skies cel ink", .layout = bind_layout, .entryCount = 3, .entries = entries};
+    const wgpu::BindGroup group = ctx.device.CreateBindGroup(&descriptor);
+    pass.SetPipeline(pipeline);
+    pass.SetBindGroup(0, group);
+    pass.SetViewport(0.0f, 0.0f, ink.width, ink.height, 0.0f, 1.0f);
+    pass.SetScissorRect(0, 0, uint32_t(ink.width), uint32_t(ink.height));
+    pass.Draw(3);
+}
+
+/* Whether the post pass runs: for the ink, the bloom, the stars, the clouds or the rays. */
+bool post_pass(void) {
+    return enabled || skies_bloom_enabled() || skies_day_night_enabled() || skies_real_clouds_enabled() ||
+           skies_god_rays_enabled();
+}
+
+/* Lays the real clouds over the 3D scene drawn so far (--real-clouds). Game thread. */
+void cloud_scene(void) {
+    clouded = true;
+    if (persp_m23 == 0.0f || aurora::gfx::is_offscreen()) {
+        return;
+    }
+    skies_gx_end();
+    skies_real_clouds_scene(persp_loaded);
+}
+
+/* Draws the god rays over the 3D scene drawn so far (--god-rays). Game thread. */
+void ray_scene(void) {
+    rayed = true;
+    if (persp_m23 == 0.0f || aurora::gfx::is_offscreen()) {
+        return;
+    }
+    skies_gx_end();
+    skies_god_rays_scene(persp_loaded);
+}
+
+/* Lays the night's stars over the 3D scene drawn so far (--day-night). Game thread. */
+void star_scene(void) {
+    starred = true;
+    if (persp_m23 == 0.0f || aurora::gfx::is_offscreen() || skies_day_night_stars() <= 0.0f) {
+        return;
+    }
+    skies_gx_end();
+    skies_stars_draw(persp_loaded, persp_m22, persp_m23);
+}
+
+/*
+ * bloom_again, ink_again (port; aurora_replay_mark callbacks, src/features/graphics/frame_rate.c).
+ * Game: none; the bloom and the ink of a picture replayed between ticks under --fps.
+ * In: the tick's perspective depth row (m22, m23), copied when bloom_scene or ink_scene
+ *   marked the stream.
+ * Out: none.
+ * Side effects: run inside aurora_replay_draw (game thread) where the tick's pass ran:
+ *   the same pass over the replay's own scene, skipped in an offscreen pass.
+ * Confirmed: Mac runs 2026-11-15 at --fps 120 on the world map, Noxus's battle and the
+ *   hideout (docs/design/high-frame-rate.md "Bloom and outlines"): blend 0 identical to
+ *   the tick with --cel-shade, stray pixels as without the options but for swinging limbs.
+ */
+void bloom_again(const void *data, size_t) {
+    float row[2];
+    memcpy(row, data, sizeof(row));
+    if (!aurora::gfx::is_offscreen()) {
+        skies_bloom_scene(row[0], row[1]);
+    }
+}
+
+void ink(float m22, float m23);
+
+void ink_again(const void *data, size_t) {
+    float row[2];
+    memcpy(row, data, sizeof(row));
+    if (!aurora::gfx::is_offscreen()) {
+        ink(row[0], row[1]);
+    }
+}
+
+/* Blooms the 3D scene drawn so far. Game thread. */
+void bloom_scene(void) {
+    bloomed = true;
+    if (persp_m23 == 0.0f || aurora::gfx::is_offscreen()) {
+        return;
+    }
+    skies_gx_end();
+    const float row[2] = {persp_m22, persp_m23};
+    aurora_replay_mark(bloom_again, row, sizeof(row));
+    skies_bloom_scene(persp_m22, persp_m23);
+}
+
+/* Whether the bloom waits: the field's display-list pass has copied the frame and not ended. */
+bool in_list_pass(void) {
+    return big_copies > 0 && deferred_field_list_count != 0;
+}
+
+/* Inks the 3D scene drawn so far. Game thread. */
+void ink_scene(void) {
+    inked = true;
+    if (persp_m23 == 0.0f || aurora::gfx::is_offscreen()) {
+        return;
+    }
+    skies_gx_end();
+    const float row[2] = {persp_m22, persp_m23};
+    aurora_replay_mark(ink_again, row, sizeof(row));
+    ink(persp_m22, persp_m23);
+}
+
+/*
+ * ink (port).
+ * Game: none; the outline pass of --cel-shade, from ink_scene and ink_again.
+ * In: the perspective projection's depth row (m22, m23).
+ * Out: none.
+ * Side effects: snapshots aurora's depth and normal targets and queues a full-screen
+ *   draw that blends ink over the scene's edges. The lines are a pixel at 480 lines,
+ *   fade over 15% to 50% of the far plane, and fade with each pixel's fog (the normal's
+ *   length, aurora::gfx::ResolvedTargets; SKIES_CEL_INK_FOG=0 turns that off).
+ * Confirmed: Mac 2026-11-24, Yafutoma Airspace and the stormy world map at 1920x1080,
+ *   --fps 30 and 120: islands in the fog lose their lines with the islands, near ones
+ *   keep them; the village and the rift byte-identical (docs/lessons/ink-in-fog.md).
+ */
+void ink(float m22, float m23) {
+    aurora::gfx::ResolvedTargets snapshot;
+    if (!aurora::gfx::resolve_pass({.color = false, .depth = true, .normal = true}, snapshot) || !snapshot.depth) {
+        return;
+    }
+    if (draw_type == aurora::gfx::InvalidDrawType) {
+        draw_type = aurora::gfx::register_draw_type({.label = "skies cel ink", .draw = draw});
+    }
+    /* Lines one pixel wide at the console's 480 lines, scaled with the render size. */
+    const float step = std::max(1.0f, float(snapshot.height) / 480.0f + 0.25f);
+    /* GX's far plane is m23 / m22; lines fade out over the far part of the view. */
+    const float far = m22 != 0.0f ? m23 / m22 : 10000.0f;
+    /* SKIES_CEL_INK_FOG=0 inks as before the fog fade, for comparing. */
+    static const bool fog_fade = [] {
+        const char *value = getenv("SKIES_CEL_INK_FOG");
+        return value == nullptr || strcmp(value, "0") != 0;
+    }();
+    const float params[12] = {
+        m22, m23, aurora::gfx::uses_reversed_z() ? 1.0f : 0.0f, fog_fade ? 1.0f : 0.0f,
+        float(int(step)), 0.85f, far * 0.15f, far * 0.5f,
+        float(snapshot.width), float(snapshot.height), 0.0f, 0.0f,
+    };
+    Ink ink{
+        .uniforms = aurora::gfx::push_uniform(reinterpret_cast<const uint8_t *>(params), sizeof(params)),
+        .width = float(snapshot.width),
+        .height = float(snapshot.height),
+    };
+    {
+        std::lock_guard lock(slot_mutex);
+        ink.slot = next_slot++ % Slots;
+        slot_views[ink.slot] = {snapshot.depth, snapshot.normal};
+    }
+    aurora::gfx::push_custom_draw(draw_type, &ink, sizeof(ink));
+}
+
+} // namespace
+
+extern "C" int skies_cel_shade_configure(const char *mode) {
+    const bool lines = mode == nullptr || strcmp(mode, "lines") == 0;
+    const bool bands = mode == nullptr || strcmp(mode, "bands") == 0;
+    if (!lines && !bands) {
+        skies_log(SKIES_LOG_ERROR, MODULE, "--cel-shade=%s: expected lines or bands", mode);
+        return 0;
+    }
+    enabled = lines;
+    /* Toon bands are aurora's (lib/gx/shader.cpp, the itsendymion/aurora fork): lit
+     * channels lit per pixel, each light's diffuse term in three bands. */
+    aurora::gfx::set_toon_lighting(bands);
+    aurora::gfx::set_cutout_hints(lines);
+    skies_log(SKIES_LOG_INFO, MODULE, "cel shading: outlines %s, light bands %s", lines ? "on" : "off",
+              bands ? "on" : "off");
+    return 1;
+}
+
+/*
+ * GXSetProjection (bridge adapter, config/bridge.json).
+ * Game: every 3D/2D switch of the Ninja library's render presets (view_load_projection_lit_no_model and its
+ *   siblings, perspective model_projection; view_load_screen_projection, orthographic projection_2d).
+ * In: the 4x4 projection, row-major as the SDK's Mtx44; the projection type.
+ * Out: none.
+ * Side effects: loads the projection into aurora (with --widescreen, the 2D one keeps
+ *   its 4:3 shape in the wide frame: src/features/graphics/widescreen.c). With
+ *   --cel-shade, remembers the perspective depth row and inks the scene at the frame's
+ *   first switch from perspective to orthographic.
+ * Confirmed: read from the decomp's preset functions; the
+ *   switch point is checked in a run with --cel-shade (docs/cel-shading.md).
+ */
+extern "C" void fn_80251F8C(const void *mtx, GXProjectionType type) {
+    skies_gx_end();
+#if defined(SKIES_HAVE_BACKTRACE)
+    static const char *trace = getenv("SKIES_CEL_TRACE_FRAME");
+    if (trace != nullptr && skies_vi_frames() == unsigned(atoi(trace))) {
+        void *frames[8];
+        const int depth = backtrace(frames, 8);
+        std::string chain;
+        for (int i = 1; i < depth; i++) {
+            Dl_info info{};
+            dladdr(frames[i], &info);
+            chain += " < ";
+            chain += info.dli_sname ? info.dli_sname : "?";
+        }
+        skies_log(SKIES_LOG_INFO, MODULE, "trace: %s%s", type == GX_PERSPECTIVE ? "perspective" : "ortho",
+                  chain.c_str());
+    }
+#endif
+    if (skies_real_clouds_enabled()) {
+        skies_real_clouds_projection(static_cast<const float *>(mtx), type == GX_PERSPECTIVE);
+    }
+    if (post_pass()) {
+        const float *m = static_cast<const float *>(mtx);
+        if (type == GX_PERSPECTIVE) {
+            to_persp += !perspective;
+            persp_m22 = m[10];
+            persp_m23 = m[11];
+            memcpy(persp_loaded, m, sizeof(persp_loaded));
+            perspective = true;
+            scene_3d = true;
+        } else {
+            to_ortho += perspective;
+            perspective = false;
+            if (skies_real_clouds_enabled() && drew_3d && !clouded) {
+                cloud_scene();
+            }
+            if (skies_day_night_enabled() && scene_3d && !starred) {
+                star_scene();
+            }
+            if (skies_god_rays_enabled() && drew_3d && !rayed) {
+                ray_scene();
+            }
+            if (skies_bloom_enabled() && scene_3d && !bloomed && !in_list_pass()) {
+                bloom_scene();
+            }
+            if (enabled && scene_3d && !inked) {
+                ink_scene();
+            }
+        }
+    }
+    GXSetProjection(skies_widescreen_projection(mtx, type), type);
+}
+
+/*
+ * skies_cel_shade_draw (port; called by GXBegin's and GXCallDisplayList's adapters,
+ *   src/sdk/gx_draw.c).
+ * Game: none; a draw is about to start.
+ * In: none.
+ * Out: none.
+ * Side effects: notes that the frame drew 3D when a perspective projection is loaded,
+ *   which the real clouds and the god rays wait for (the Dark Rift's frames start with a
+ *   2D quad before any 3D; see the top of this file). With the outlines on, tells aurora
+ *   whether the draw is a backdrop (GXSetBackdropHint), which the ink leaves alone
+ *   (SKIES_CEL_BACKDROP=0 leaves the hint off, for comparing).
+ * Confirmed: SKIES_CEL_TRACE_FRAME=2790 on the Dark Rift save: the frame's only switch to
+ *   2D came from primitive_coloured_strip_2d ahead of every 3D draw, and --real-clouds
+ *   drew nothing there until this ran (branch claude/project-thread-mknp2g, 2026-11-12).
+ *   Backdrop hint: Crescent Isle's walk to the cliff, 2026-12-07 (docs/cel-shading.md).
+ */
+extern "C" void skies_cel_shade_draw(void) {
+    drew_3d = drew_3d || perspective;
+    /* SKIES_CEL_BACKDROP=0 inks backdrops as before the hint, for comparing. */
+    static const bool backdrops = [] {
+        const char *value = getenv("SKIES_CEL_BACKDROP");
+        return value == nullptr || strcmp(value, "0") != 0;
+    }();
+    if (enabled && backdrops) {
+        /* Every draw says whether it is a backdrop: the field records its draws into
+         * display lists and replays them sorted, so the hint must travel with each. */
+        GXSetBackdropHint(perspective && skies_real_clouds_backdrop() ? 1 : 0);
+    }
+}
+
+/*
+ * skies_cel_shade_outlines (port; called by chunk_cpu_draw_model_plain, src/engine/render/chunk_cpu.c).
+ * Game: none.
+ * In: none.
+ * Out: 1 when --cel-shade's outlines are on, else 0.
+ * Side effects: none; with it on, chunk_cpu_draw_model_plain tracks which models are
+ *   backdrops (skies_real_clouds_sky_model) for skies_cel_shade_draw's hint.
+ * Confirmed: Crescent Isle walk to the cliff (2026-12-07, docs/cel-shading.md).
+ */
+extern "C" int skies_cel_shade_outlines(void) {
+    return enabled;
+}
+
+/*
+ * skies_cel_shade_before_copy (port; called by GXCopyTex's adapter, src/sdk/gx_copy.cpp).
+ * Game: the field's post pass deferred_replay_field_lists copies the frame's red channel (GX_CTF_R8, in
+ *   screen_filter_clear_and_copy) before it loads the 2D projection, and screen_filter_apply composites the copy
+ *   back over the frame.
+ * In: none; called before a colour copy of 90% of the EFB or more.
+ * Out: none.
+ * Side effects: with --real-clouds, --god-rays and --cel-shade, draws the clouds and
+ *   rays and inks a frame that drew 3D and has not had them yet, so the copy carries
+ *   them. With --bloom, counts the copy, so the bloom waits out the field's display-list
+ *   pass.
+ * Confirmed: in the Lower City Inn the outlines kept the red channel exactly (off
+ *   (79, 90, 88), lines (79, 24, 33)) until this ran; SKIES_CEL_TRACE_FRAME's backtraces
+ *   put the frame's first 2D load in screen_filter_clear_and_copy (docs/lessons-learned.md).
+ */
+extern "C" void skies_cel_shade_before_copy(void) {
+    if (skies_real_clouds_enabled() && drew_3d && !clouded) {
+        cloud_scene();
+    }
+    if (skies_god_rays_enabled() && drew_3d && !rayed) {
+        ray_scene();
+    }
+    if (enabled && scene_3d && !inked) {
+        ink_scene();
+    }
+    if (skies_bloom_enabled() && scene_3d && !bloomed) {
+        big_copies++;
+    }
+}
+
+/* Whether the projection loaded last is a perspective one (tracked while the post pass
+ * is on), for SKIES_BLOOM_SURVEY. */
+extern "C" int skies_cel_shade_perspective(void) {
+    return perspective;
+}
+
+/*
+ * GXCopyDisp (bridge adapter, config/bridge.json).
+ * Game: the end of every frame (frame_pacing_wait), and the boot-time clears.
+ * In: the external frame buffer; whether to clear the EFB.
+ * Out: none.
+ * Side effects: copies the EFB for display. With the post pass's options (--cel-shade,
+ *   --bloom, --day-night, --real-clouds, --god-rays), first runs the passes a frame that
+ *   drew 3D has not had (it never switched to 2D after it), then starts the next frame's
+ *   bookkeeping; with --real-clouds, tells the clouds a frame starts.
+ * Confirmed: as GXSetProjection's adapter.
+ */
+extern "C" void fn_8024F194(void *dest, int clear) {
+    skies_gx_end();
+    skies_frame_rate_note_copy_disp();
+    if (post_pass()) {
+        if (skies_real_clouds_enabled() && drew_3d && !clouded) {
+            cloud_scene();
+        }
+        if (skies_day_night_enabled() && scene_3d && !starred) {
+            star_scene();
+        }
+        if (skies_god_rays_enabled() && drew_3d && !rayed) {
+            ray_scene();
+        }
+        if (skies_bloom_enabled() && scene_3d && !bloomed) {
+            bloom_scene();
+        }
+        if (enabled && scene_3d && !inked) {
+            ink_scene();
+        }
+        /* The presets load a projection only when it changes, so a frame starts in
+         * the projection the last one ended with. */
+        if (to_persp != last_to_persp || to_ortho != last_to_ortho) {
+            skies_log(SKIES_LOG_DEBUG, MODULE, "frame %u: %u switches to perspective, %u to ortho%s",
+                      skies_vi_frames(), to_persp, to_ortho, scene_3d ? "" : " (no 3D)");
+            last_to_persp = to_persp;
+            last_to_ortho = to_ortho;
+        }
+        to_persp = to_ortho = 0;
+        scene_3d = perspective;
+        inked = false;
+        bloomed = false;
+        starred = false;
+        drew_3d = false;
+        clouded = false;
+        rayed = false;
+        big_copies = 0;
+    }
+    if (skies_real_clouds_enabled()) {
+        skies_real_clouds_frame_end();
+    }
+    GXCopyDisp(dest, GXBool(clear));
+}

@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#556}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+// Query: f=<glb url> [w h fov yaw pitch zoom eye=x,y,z at=x,y,z anim=<name|index> t=<seconds>
+//        hide=<record names, comma separated> only=<record names> gcam=<camera index>]
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const p = new URLSearchParams(location.search);
+const W = +(p.get('w')||1024), H = +(p.get('h')||768);
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setSize(W,H); document.body.appendChild(renderer.domElement);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(p.get('bg')||0x667788);
+scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+const dl = new THREE.DirectionalLight(0xffffff, 1.5); dl.position.set(1,2,3); scene.add(dl);
+const camera = new THREE.PerspectiveCamera(+(p.get('fov')||40), W/H, 0.5, 200000);
+const names = k => p.get(k) ? new Set(p.get(k).split(',')) : null;
+const hide = names('hide'), only = names('only');
+new GLTFLoader().load(p.get('f'), (g) => {
+  const records = g.scene.children.slice();
+  // three.js names repeated nodes wall_1, wall_2...: match the record's own name too.
+  const matches = (set, name) => set.has(name) || set.has(name.replace(/_\d+$/, ''));
+  for (const r of records) {
+    if ((hide && matches(hide, r.name)) || (only && !matches(only, r.name))) r.visible = false;
+  }
+  scene.add(g.scene);
+  const info = {records: records.map(r => r.name), animations: g.animations.map(a=>a.name), cameras: g.cameras.length};
+  const anim = p.get('anim');
+  if (anim !== null && g.animations.length) {
+    const mixer = new THREE.AnimationMixer(g.scene);
+    const clip = isNaN(+anim) ? g.animations.find(a=>a.name===anim) : g.animations[+anim];
+    mixer.clipAction(clip).play(); mixer.setTime(+(p.get('t')||0));
+    info.clip = clip.name; info.duration = clip.duration;
+  }
+  g.scene.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  g.scene.traverseVisible(o => { if (o.isMesh) box.expandByObject(o); });
+  const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+  info.box = [box.min.toArray(), box.max.toArray()];
+  const r = Math.max(s.x,s.y,s.z) * +(p.get('zoom')||1);
+  const yaw = +(p.get('yaw')||30)*Math.PI/180, pitch = +(p.get('pitch')||20)*Math.PI/180;
+  if (p.get('eye')) { camera.position.fromArray(p.get('eye').split(',').map(Number)); camera.lookAt(...p.get('at').split(',').map(Number)); }
+  else { camera.position.set(c.x + r*Math.sin(yaw)*Math.cos(pitch), c.y + r*Math.sin(pitch), c.z + r*Math.cos(yaw)*Math.cos(pitch)); camera.lookAt(c); }
+  if (p.get('gcam') !== null && g.cameras.length) {
+    const cam = g.cameras[+p.get('gcam')]; cam.aspect = W/H; cam.updateProjectionMatrix();
+    renderer.render(scene, cam);
+  } else renderer.render(scene, camera);
+  window.INFO = info; window.DONE = true;
+}, undefined, (e) => { window.INFO = {error: String(e)}; window.DONE = true; });
+</script></body></html>

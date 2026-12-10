@@ -1,0 +1,47 @@
+# 0019: Carry the port's aurora changes on the itsendymion/aurora fork
+
+Status: accepted (2026-10-22)
+
+Until now the port pinned aurora upstream (encounter/aurora) and changed nothing in it:
+everything the game needed differently went in adapters (src/bridge) or used aurora's
+public extension points (custom draws, encoder tasks, `resolve_pass`).
+
+Cel shading needs one change those points cannot reach. Its light bands are lighting
+math, and lighting lives in aurora's WGSL shader generator (`lib/gx/shader.cpp`), which
+lights per vertex as the console does. Banding per vertex smears the bands across each
+triangle, so the change also has to light per pixel. Neither can be done from outside.
+
+**Decision (Endymion, 2026-10-22):** the submodule points at the fork
+[itsendymion/aurora](https://github.com/itsendymion/aurora), on the branch named in
+`.gitmodules` (`skies/toon-lighting` to start). The fork carries the port's changes as
+ordinary commits on top of the upstream commit the port last pinned.
+
+The options weighed:
+
+- **Fork** (taken): changes are reviewable commits, an aurora bump is a rebase, and other
+  enhancements on the wishlist (widescreen, 120 fps) are likely to need aurora changes too.
+- **Patch files applied at configure time:** no new repository, but the patches have to
+  be rebased by hand on every bump, and the source a build compiles is not the source in
+  the tree.
+- **Outlines only:** no aurora change, and no light bands.
+
+## Rules
+
+- Every fork change is off by default: with it off, aurora behaves exactly as upstream.
+  For toon lighting this was checked by generating shaders for 16 lit configurations from
+  the fork and from upstream and comparing them byte for byte.
+- A change that is generic (useful to any aurora game) is offered upstream as a pull
+  request. Toon lighting's runtime per-pixel switch is the candidate.
+- Bumping aurora means rebasing the fork's branch on the new upstream commit, pushing it,
+  and pinning the result, in its own commit with the regenerated `docs/inventory/`
+  (CLAUDE.md, "Bump a submodule pin in its own commit").
+
+## The fork's changes
+
+| Change | Port option | Where |
+| --- | --- | --- |
+| `aurora::gfx::set_toon_lighting`: per-pixel lighting with the diffuse term in three bands (0, 0.5, 0.8) and hard-edged specular highlights | `--cel-shade` | `lib/gx/shader.cpp`, `lib/gx/gx.hpp`, `include/aurora/gfx.hpp` |
+| `aurora::gfx::set_cutout_hints`: alpha-tested draws write normal alpha 1/3, so a post pass can tell cut-out texture edges from geometry | `--cel-shade` (outlines) | `lib/gx/shader.cpp`, `lib/gx/gx.hpp`, `include/aurora/gfx.hpp` |
+| `GXSetBackdropHint(u8)` (`GX_AURORA_SET_BACKDROP_HINT`, a FIFO command, so display lists keep it): the draws after it write normal alpha 2/3 until it is cleared, marking the scene's backdrop (sky and cloud layers) for a post pass. Pipeline state; nothing changes until a game calls it | `--cel-shade` (outlines) | `include/dolphin/gx/GXAurora.h`, `lib/dolphin/gx/GXAurora.cpp`, `lib/gx/command_processor.cpp`, `lib/gx/dl.cpp`, `lib/gx/gx.cpp`, `lib/gx/gx.hpp`, `lib/gx/shader.cpp` |
+| `aurora::gfx::set_bump_mapping`: opaque, depth-writing perspective draws get relief from their base texture's luminance, shaded per pixel against a fixed view-space light (the projection type is pipeline state while it is on) | `--bump-map` | `lib/gx/shader.cpp`, `lib/gx/gx.cpp`, `lib/gx/gx.hpp`, `lib/gx/regs.cpp`, `include/aurora/gfx.hpp` |
+| `texture::end_frame` sweeps the texture object caches every 64 frames (not every frame) and shrinks a map under a quarter full; no option, since what is drawn does not change (RNG trace and captures identical). A generic fix, an upstream candidate | none | `lib/gx/texture.cpp`, `lib/gx/texture.hpp` |

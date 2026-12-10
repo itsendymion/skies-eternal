@@ -1,0 +1,123 @@
+/*
+ * The launcher's screen (docs/launcher.md): an animated sky with a ship crossing it, the
+ * Eternal logo, the six sections of options and the Set Sail button, drawn with Dear ImGui.
+ * It draws only; launcher.cpp runs it in aurora's window, and tools/launcher/preview.cpp
+ * draws it headless to PNGs.
+ */
+#pragma once
+
+#include "launcher_model.h"
+
+#include <imgui.h>
+
+#include <cstddef>
+#include <string>
+#include <vector>
+
+namespace skies::launcher {
+
+struct Fonts {
+  ImFont *body = nullptr;    /* Fredoka Medium 17 */
+  ImFont *bold = nullptr;    /* Fredoka SemiBold 19 */
+  ImFont *small = nullptr;   /* Fredoka Medium 14 */
+  ImFont *heading = nullptr; /* IM Fell English SC 25 */
+  ImFont *title = nullptr;   /* IM Fell English SC 34 */
+};
+
+/* The launcher's two typefaces, as TTF bytes (assets/launcher; the caller keeps them). */
+struct FontFiles {
+  const void *medium;
+  size_t medium_size; /* Fredoka Medium */
+  const void *semibold;
+  size_t semibold_size; /* Fredoka SemiBold */
+  const void *fell;
+  size_t fell_size; /* IM FELL English SC */
+};
+
+/* How big the launcher draws: 1 is its size in a 1280x720 window. Set it before
+ * add_fonts and apply_style, which take it into the fonts' and the style's sizes. */
+void set_ui_scale(float scale);
+float ui_scale();
+
+/* The size for a window of width x height (in ImGui's units) on a screen whose system asks
+ * for content_scale (SDL's display scale over its pixel density: 1 on a desktop monitor,
+ * 2.31 on the Odin 2's 7-inch 1080p screen): grown to fill a big window and up to a third
+ * past that (where draw goes compact), never past what the system asks, never below 1. */
+float ui_scale_for(float width, float height, float content_scale);
+
+/* Adds the launcher's fonts to the atlas, rasterized at `scale` pixels a point (the
+ * window's backing scale) and drawn at 1/scale so they stay sharp on a Retina screen. */
+Fonts add_fonts(ImFontAtlas *atlas, const FontFiles &files, float scale);
+
+/* The Dreamcast music import as the screen shows it (dc_import.h). */
+struct MusicImport {
+  enum class Phase { Idle, Running, Done, Failed };
+  Phase phase = Phase::Idle;
+  int done = 0, total = 0;        /* renders finished, and all of them (songs and stems) */
+  std::string song;               /* the last one finished, "m0231_0" */
+  double seconds = 0.0;           /* since it started */
+  std::string message;            /* Done: what came aboard; Failed: why */
+  bool available = false;         /* dcaudio is beside the game */
+  bool can_choose = true;         /* a file dialog can give the discs (not on Android) */
+  std::string hint;               /* where to put the discs, when no dialog can */
+  std::vector<std::string> discs; /* Dreamcast discs found where the game looks */
+};
+
+/* What the screen asks of the program running it. */
+class Host {
+public:
+  virtual ~Host() = default;
+  /* Opens a file or folder dialog for a path option; the answer is set in the settings
+   * when the player picks (State::picked). */
+  virtual void pick(const Option &option) = 0;
+  /* Opens a folder in the system's file browser. */
+  virtual void open_folder(const std::string &path) = 0;
+  /* Opens a web page in the system's browser (the Discord button). */
+  virtual void open_url(const std::string &url) = 0;
+  /* A line on whether a path option's file will do ("" when it has nothing to say), and
+   * whether that is good news. */
+  virtual std::string status(const Option &option, const Settings &settings, bool *good) = 0;
+  /* Shader pipelines still compiling (shown as the crew caulking the hull). */
+  virtual unsigned shaders_queued() = 0;
+  /* The Dreamcast music import: its state, starting it (from the discs found, or with
+   * `choose` from discs the player picks in a file dialog), and stopping it. */
+  virtual MusicImport music_import() = 0;
+  virtual void import_music(bool choose) = 0;
+  virtual void cancel_import() = 0;
+};
+
+/* The players' Discord server, on the button beside Stay ashore. A permanent invite
+ * (Endymion, 2026-12-10). */
+inline constexpr const char *kDiscordUrl = "https://discord.gg/zcEmHNqPjn";
+
+enum class Result { Stay, Sail, Quit };
+
+struct State {
+  Settings settings;
+  BaseArgs base;
+  int deck = kSetup;
+  std::string scripts_folder; /* the folder whose mods/ the Mods section lists */
+  std::vector<Mod> mods;
+  bool mods_changed = false;
+
+  ImTextureID logo = 0;
+  float logo_width = 0.0f, logo_height = 0.0f;
+
+  double time = 0.0;       /* seconds since the launcher opened */
+  double sail_time = -1.0; /* when Set Sail was pressed */
+  int lookout = 0;         /* the first lookout line */
+  bool focus_sail = true;  /* put keyboard and controller focus on Set Sail at the start */
+  Result result = Result::Stay;
+};
+
+/* The style the launcher draws with (rounded, gold on deep blue). */
+void apply_style(ImGuiStyle &style);
+
+/* Draws one frame of the launcher between ImGui::NewFrame and ImGui::Render. Sets
+ * state.result to Sail once the departure has played, or Quit. */
+void draw(State &state, Host &host, const Fonts &fonts);
+
+/* Whether the settings can sail (a disc is chosen, no import running), and if not, why. */
+bool can_sail(const State &state, Host &host, std::string *why);
+
+} // namespace skies::launcher

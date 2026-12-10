@@ -1,0 +1,6 @@
+# No random encounters, for playing to a scene by hand (--cheat). fn_800C1C24, the
+# encounter scheduler, returns at once while bit 2 of lbl_80310B3C's word at +0x80 is
+# set; nothing else reads that bit, and fn_801F72F8 clears it, so it is set every frame.
+# A save made with it on keeps the bit, so the encounters stay off after loading it until
+# the game clears it (fn_801F72F8).
+0+ 32 0x80310BBC |2

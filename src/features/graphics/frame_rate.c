@@ -1,0 +1,875 @@
+/*
+ * High frame rate (--fps and --fps-lead, docs/design/high-frame-rate.md, docs/fps.md). Off
+ * by default; a port enhancement with no console counterpart.
+ *
+ * The game ticks 29.97 times a second (one frame per two fields). With --fps=<n>, each
+ * tick is drawn as usual but not shown; while the game waits for its next tick, aurora
+ * decodes the tick's GX stream again n/30 times (the itsendymion/aurora fork's
+ * aurora_replay_*), each time with every draw's matrices blended between the tick before
+ * and this one, and those pictures are shown. The game itself runs exactly as without
+ * the option. src/host/vi.c drives the pictures; this file holds the option, the
+ * tunables and the counts.
+ *
+ * --fps shows the pictures behind the tick: from the tick before up to this one, so each
+ * tick is seen in full a tick after it was drawn. --fps-lead shows them ahead
+ * (docs/design/true-high-fps.md, option B): the tick itself as soon as it is drawn, then
+ * the camera, models and scrolling textures carried on at the rate they moved between the
+ * last two ticks (aurora_replay_draw_at), while colours and fades keep --fps's timing (a fade
+ * is never guessed ahead).
+ *
+ * SKIES_FPS="name=value,..." sets the tunables: aurora's maxturn, jumprel, jumpabs,
+ * cutmin, cutfraction, nearestmax, blend (0 shows the replays unblended, which must
+ * look exactly like --fps off at 30), vertices (0 blends only matrices, not the
+ * positions of CPU-transformed draws), rotation (0 blends matrices element by element,
+ * so a turning thing shrinks halfway), rigid (how far from a rigid turn a position draw
+ * may be and still turn along its arc; 0 never), rigidmin (degrees), colors (0 leaves
+ * colours, fog and texture matrices unblended), colormax (a colour change bigger than
+ * this, 1 being full intensity, is a switch and is not blended), texjump (a texture
+ * matrix or stream texture coordinate that moves further than this, in texture widths,
+ * jumped), uvs (0 leaves texture coordinates in the stream unblended), crossfade (1 draws
+ * an additive flipbook's previous cell fading out under its new one; off by default),
+ * paircamera (0 weighs pairs on screen only, not also as if the previous draw had stood still
+ * while the camera moved), pairorder (1 pairs what the alignment leaves in draw order, not
+ * nearest pairs first), resync (0 ends a run of paired draws at the first inserted draw; with
+ * paircamera=0 and pairorder=1, the pairing before 2026-12-07), stillworld, stillworldtol,
+ * samematerial, screenpairs, screenjump, worldjump, worldjumpradius, snapturn, snapjoin,
+ * texswap, runmotion, runfromstill, farcamera, seams, camerascrew, cutturn, cutturnratio and
+ * cutturnmax (stillworld, samematerial, screenpairs, worldjump, snapturn, snapjoin, texswap,
+ * runmotion, runfromstill, farcamera, seams, camerascrew and cutturn at 0 turn their rule off;
+ * docs/design/high-frame-rate.md, "Pairs that agree on how they look", and "Camera cuts")
+ * and debug (1 logs a summary,
+ * 2 or more also each record and its partner every debug-1 ticks, 3 or more each position
+ * draw and its partner every tick; the port's debugfrom=<tick> and debugto=<tick> keep it to
+ * those ticks),
+ * and the port's own:
+ *   frees=check|skip|replay
+ *                      a game heap block freed while the tick can still be replayed
+ *                      (during its GX stream, or while its pictures are shown) is copied;
+ *                      a picture is made only while every such block that the tick's
+ *                      stream read (aurora_replay_reads: arrays, textures, TLUTs) still
+ *                      holds the bytes it held when freed, so the replay reads what the
+ *                      tick's own decode read (check, the default). skip shows any tick that freed
+ *                      memory as it is; replay never looks (a replay may read reused memory)
+ *   govern=0           keeps the asked pictures a tick even when they slow the game
+ *                      (govern_tick, on by default: drops pictures a GPU can't make in time)
+ *   stats=<ticks>      log the counts every this many ticks (default 600, 0 never)
+ *   fixed=1            every picture is made, at blend k/n, whatever the time: for
+ *                      --capture runs, whose captures make ticks late
+ *   lead=<0..1>        --fps-lead only: how far ahead of the tick, in ticks (default 1:
+ *                      the tick is shown as soon as it is drawn; 0 is --fps's timing)
+ *   viewtest=<degrees> draws every picture's 3D scene from the tick's camera turned this
+ *                      far about its up axis (0: the tick's own camera, which must leave the
+ *                      pictures exactly as they are): a check of aurora_replay_set_camera
+ *   hidetask=<callback> leaves out of every picture the draws of the tasks with this
+ *                      callback, by name (motscpt_route_task) or host address (0x..., as tasks=
+ *                      logs it; good for one run only): a check of the task marks
+ *   tasks=<ticks>      every this many ticks, logs the last tick's tasks that drew: callback
+ *                      address (and name, where the platform can say), draws
+ *
+ * Views and tasks (docs/design/true-high-fps.md, step 2) are marked in each tick's stream
+ * whenever the option is on: the camera where render_camera_look_through loads it, and the task whose
+ * callback is running (task_run_scheduler_pass, task_run_deferred_queue), or whose display list is called
+ * (translucent lists, recorded by a task and called after the task pass). Nothing uses
+ * them by default; aurora's camera=1 (the camera blended on its own, the scene in world
+ * space) and the tunables above do.
+ */
+
+/* dladdr (tasks=) needs it on glibc; before any system header. */
+#if !defined(_WIN32) && !defined(_GNU_SOURCE)
+#define _GNU_SOURCE
+#endif
+
+#include "../../host/platform.h"
+
+#include <stdbool.h>
+
+#include <aurora/aurora.h>
+#include <aurora/gfx.h>
+
+#include <SDL3/SDL_timer.h>
+#include <SDL3/SDL_video.h>
+
+#include <math.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+
+#if !defined(_WIN32)
+#include <dlfcn.h>
+#endif
+
+#define MODULE "skies::fps"
+
+static int pictures; /* pictures a tick; 0 when the option is off */
+enum { FREES_CHECK, FREES_SKIP, FREES_REPLAY };
+static int frees_policy = FREES_CHECK;
+static unsigned int stats_every = 600;
+static int fixed; /* every picture at blend k/n, whatever the time (for captures) */
+static int ahead;  /* --fps-lead */
+static float lead = 1.0f; /* SKIES_FPS=lead: how far ahead, in ticks, under --fps-lead */
+
+/* The governor (skies_frame_rate_tick_begin): the pictures a tick asked for, and how the
+ * ticks have kept time at the current count. */
+static int asked;          /* the option's pictures a tick; `pictures` is what is made now */
+static int govern = 1;     /* SKIES_FPS=govern=0 keeps the asked count however slow */
+#define TICK_NS 33366700ull /* a tick: two fields, 1/29.97 s */
+#define GOVERN_WINDOW 30   /* ticks a verdict looks back over */
+static unsigned long long govern_last_open;
+static unsigned char govern_late[GOVERN_WINDOW];
+static unsigned long long govern_ns[GOVERN_WINDOW];
+static unsigned int govern_ticks;    /* ticks at the current count */
+static unsigned int govern_wait = 300; /* ticks to wait before trying one more picture */
+static int govern_raised;            /* the last change was a raise */
+
+/* Views and tasks. */
+static float last_view[12]; /* the tick's last camera marked */
+static int have_view;
+static int view_test;       /* SKIES_FPS=viewtest given */
+static float view_test_degrees;
+static unsigned long long hide_callback; /* SKIES_FPS=hidetask */
+static unsigned int tasks_every;         /* SKIES_FPS=tasks */
+static float debug_level;                /* SKIES_FPS=debug, for debugfrom/debugto */
+static unsigned int debug_from, debug_to; /* SKIES_FPS=debugfrom/debugto: the ticks debug logs */
+static void *current_task;
+#define TASKS_MAX 1024
+static struct {
+    void *task;
+    void *callback;
+} tasks_seen[TASKS_MAX]; /* the tick's tasks, in the order first run */
+static int tasks_seen_count;
+/* Display lists recorded in the tick, by the task that recorded them. */
+#define LISTS_MAX 1024
+static struct {
+    const void *list;
+    void *task;
+} lists[LISTS_MAX];
+static int lists_count;
+static SkiesStepClock step_clock;
+
+/* Counts since the last log. */
+static unsigned int ticks;
+static unsigned int ticks_replayed;
+static unsigned int ticks_freed;
+static unsigned int ticks_cut;
+static unsigned int ticks_freed_unchanged; /* freed blocks, all unchanged: replayed */
+static unsigned int pictures_reused;      /* pictures dropped: a freed block was reused */
+static unsigned int freed_total;          /* blocks freed during ticks' streams */
+static unsigned int freed_read;           /* of those, ones the stream read */
+static unsigned int pictures_shown;
+static unsigned int pictures_failed;
+static unsigned long long picture_ns_total; /* host time making the shown pictures */
+static unsigned long long picture_ns_max;
+
+/* The tick being drawn. */
+static int copied;
+static int tick_live; /* from the tick's frame opening until its last picture */
+static int tick_open; /* from the tick's frame opening until its stream is closed */
+
+/* Blocks freed while tick_live, with a copy of their bytes as freed. A tick that frees
+ * more than this many blocks or bytes is shown as it is (a scene change). */
+#define FREED_MAX 512
+#define FREED_BYTES_MAX (16u << 20)
+static struct {
+    const unsigned char *block;
+    unsigned int size;
+    size_t offset;
+    int read; /* the tick's GX stream read it (aurora_replay_reads), once the tick closes */
+} freed[FREED_MAX];
+static int freed_count;
+static int freed_overflow;
+static unsigned char *freed_bytes;
+static size_t freed_used;
+static size_t freed_capacity;
+
+#if defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define UNSANITIZED __attribute__((no_sanitize("address"), no_builtin))
+#endif
+#endif
+#ifndef UNSANITIZED
+#define UNSANITIZED
+#endif
+
+/* Byte copies and compares of freed blocks, which AddressSanitizer builds poison
+ * (src/game/include/heap.h); no library calls, whose interceptors would report them. */
+UNSANITIZED static void copy_bytes(unsigned char *to, const unsigned char *from, size_t size) {
+    for (size_t i = 0; i < size; i++) {
+        to[i] = from[i];
+    }
+}
+
+UNSANITIZED static int same_bytes(const unsigned char *a, const unsigned char *b, size_t size) {
+    size_t i = 0;
+    for (; i + 8 <= size; i += 8) {
+        unsigned long long x, y;
+        __builtin_memcpy(&x, a + i, 8);
+        __builtin_memcpy(&y, b + i, 8);
+        if (x != y) {
+            return 0;
+        }
+    }
+    for (; i < size; i++) {
+        if (a[i] != b[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static int set_tunable(const char *name, const char *value) {
+    if (strcmp(name, "frees") == 0) {
+        if (strcmp(value, "check") == 0) {
+            frees_policy = FREES_CHECK;
+        } else if (strcmp(value, "skip") == 0) {
+            frees_policy = FREES_SKIP;
+        } else if (strcmp(value, "replay") == 0) {
+            frees_policy = FREES_REPLAY;
+        } else {
+            return 0;
+        }
+        return 1;
+    }
+    if (strcmp(name, "fixed") == 0) {
+        fixed = atoi(value) != 0;
+        return 1;
+    }
+    if (strcmp(name, "govern") == 0) {
+        govern = atoi(value) != 0;
+        return 1;
+    }
+    if (strcmp(name, "stats") == 0) {
+        stats_every = (unsigned int)strtoul(value, NULL, 10);
+        return 1;
+    }
+    if (strcmp(name, "lead") == 0) {
+        lead = (float)atof(value);
+        lead = lead < 0.0f ? 0.0f : lead > 1.0f ? 1.0f : lead;
+        return 1;
+    }
+    if (strcmp(name, "viewtest") == 0) {
+        view_test = 1;
+        view_test_degrees = (float)atof(value);
+        return 1;
+    }
+    if (strcmp(name, "hidetask") == 0) {
+        /* By name (motscpt_route_task) or by 0x address; an address holds only within one run
+         * (macOS moves the program each launch). */
+        if (value[0] == '0' && (value[1] == 'x' || value[1] == 'X')) {
+            hide_callback = strtoull(value, NULL, 16);
+            return 1;
+        }
+#if !defined(_WIN32)
+        hide_callback = (unsigned long long)(uintptr_t)dlsym(RTLD_DEFAULT, value);
+#endif
+        if (hide_callback == 0) {
+            skies_log(SKIES_LOG_ERROR, MODULE, "hidetask=%s: no such function (give a name or 0x<address>)", value);
+        }
+        return 1;
+    }
+    if (strcmp(name, "tasks") == 0) {
+        tasks_every = (unsigned int)strtoul(value, NULL, 10);
+        return 1;
+    }
+    if (strcmp(name, "debugfrom") == 0 || strcmp(name, "debugto") == 0) {
+        *(name[5] == 'f' ? &debug_from : &debug_to) = (unsigned int)strtoul(value, NULL, 10);
+        return 1;
+    }
+    if (strcmp(name, "debug") == 0) {
+        debug_level = (float)atof(value);
+    }
+    return aurora_replay_set_tunable(name, (float)atof(value));
+}
+
+static void read_tunables(void) {
+    const char *env = getenv("SKIES_FPS");
+    char item[128];
+    const char *start = env;
+    if (env == NULL) {
+        return;
+    }
+    while (*start != '\0') {
+        const char *end = strchr(start, ',');
+        size_t length = end != NULL ? (size_t)(end - start) : strlen(start);
+        char *equals;
+        if (length >= sizeof(item)) {
+            length = sizeof(item) - 1;
+        }
+        memcpy(item, start, length);
+        item[length] = '\0';
+        equals = strchr(item, '=');
+        if (equals == NULL || (*equals = '\0', !set_tunable(item, equals + 1))) {
+            skies_log(SKIES_LOG_WARNING, MODULE, "SKIES_FPS: ignored %s", item);
+        }
+        if (end == NULL) {
+            break;
+        }
+        start = end + 1;
+    }
+}
+
+/*
+ * skies_frame_rate_configure (port; --fps and --fps-lead, src/app/main.c).
+ * Game: none.
+ * In: the pictures per second asked for, as text ("120"); whether the run is --fast
+ *   without --pace or --pace-after-replay; whether the option is --fps-lead (pictures
+ *   ahead of the tick) rather than --fps (behind it).
+ * Out: 1, or 0 having logged why the value is not a rate.
+ * Side effects: turns aurora's replay on with a whole number of pictures a tick (the
+ *   rate over 29.97, rounded, at least 2), or leaves it off, logged, where it cannot
+ *   work: under --fast without --pace (no real time to fill) unless SKIES_FPS has
+ *   fixed=1 (every picture made at blend k/n, so a full-speed scan replays every tick).
+ *   --cel-shade's outlines and --bloom, drawn outside the GX stream, mark their place in
+ *   it (aurora_replay_mark), so each replay draws them again over its own picture.
+ *   Reads SKIES_FPS first. --capture still
+ *   saves each tick's own frame, and with --fps each of its pictures too
+ *   (frame_<n>_<k>.png).
+ * Confirmed: Mac runs 2026-11-15 (docs/design/high-frame-rate.md, prototype results;
+ *   fixed=1 under --fast: the texture-coordinate scans of the opening and s35).
+ */
+int skies_frame_rate_configure(const char *value, int fast, int lead_option) {
+    const char *option = lead_option ? "--fps-lead" : "--fps";
+    char *end;
+    double rate = strtod(value, &end);
+    if (end == value || *end != '\0' || rate < 30.0 || rate > 480.0) {
+        skies_log(SKIES_LOG_ERROR, MODULE, "%s=%s: expected pictures per second, 30 to 480", option, value);
+        return 0;
+    }
+    pictures = (int)(rate / 29.97 + 0.5);
+    if (pictures < 2) {
+        skies_log(SKIES_LOG_INFO, MODULE, "%s=%s is the game's own rate; nothing to add", option, value);
+        pictures = 0;
+        return 1;
+    }
+    ahead = lead_option;
+    asked = pictures;
+    read_tunables();
+    /* SKIES_FPS=fixed=1 makes every picture whatever the time, so it can run at full speed
+     * (a scan of a route's replays). */
+    if (fast && !fixed) {
+        skies_log(SKIES_LOG_WARNING, MODULE, "%s is off under --fast without --pace, which runs as fast as it can",
+                  option);
+        pictures = 0;
+        return 1;
+    }
+    aurora_replay_enable(true);
+    if (ahead) {
+        skies_log(SKIES_LOG_INFO, MODULE, "--fps-lead: pictures %.2f of a tick ahead of where --fps shows them", lead);
+    }
+    skies_log(SKIES_LOG_INFO, MODULE, "%d pictures a game tick (%.0f a second); ticks that free memory are %s",
+              pictures, pictures * 29.97,
+              frees_policy == FREES_REPLAY ? "replayed"
+              : frees_policy == FREES_SKIP ? "shown as they are"
+                                           : "replayed while the freed blocks are unchanged");
+    return 1;
+}
+
+#ifdef __ANDROID__
+/* Android shows an app at the rate it picks for it (often 60 on a 120 Hz panel, such as the
+ * Odin 2 Portal's) unless the app's surface asks for one: ANativeWindow_setFrameRate (API
+ * 30, looked up since the app runs from API 28). Returns whether the request was made. */
+static int ask_android_rate(SDL_Window *window, float rate) {
+    typedef int32_t (*SetFrameRate)(void *window, float rate, int8_t compatibility);
+    void *native = SDL_GetPointerProperty(SDL_GetWindowProperties(window), SDL_PROP_WINDOW_ANDROID_WINDOW_POINTER, NULL);
+    /* libandroid.so is not in the default lookup scope of an app's library (the Odin, Android
+     * 13, found no symbol through RTLD_DEFAULT), so open it by name. */
+    void *android = dlopen("libandroid.so", RTLD_NOW);
+    SetFrameRate set = (SetFrameRate)dlsym(android != NULL ? android : RTLD_DEFAULT, "ANativeWindow_setFrameRate");
+    int32_t result;
+    if (native == NULL || set == NULL) {
+        skies_log(SKIES_LOG_WARNING, MODULE, "could not ask Android for %.0f pictures a second (%s)", rate,
+                  native == NULL ? "no surface" : "needs Android 11");
+        return 0;
+    }
+    result = set(native, rate, 0 /* ANATIVEWINDOW_FRAME_RATE_COMPATIBILITY_DEFAULT */);
+    skies_log(result == 0 ? SKIES_LOG_INFO : SKIES_LOG_WARNING, MODULE, "asked Android for %.0f pictures a second%s",
+              rate, result == 0 ? "" : ": refused");
+    return result == 0;
+}
+#endif
+
+/*
+ * skies_frame_rate_fit_display (port; --fps and --fps-lead).
+ * Game: none.
+ * In: none. Reads the display the game's window is on (SDL's current mode).
+ * Out: nothing.
+ * Side effects: on Android, asks the system to show the window at the option's rate
+ *   (ask_android_rate). Elsewhere, lowers the pictures a tick to what the display can show,
+ *   when the asked rate is more than about 5% above its refresh, and logs it: every
+ *   picture's present waits for the display, so on a 60 Hz screen --fps 120's four
+ *   pictures a tick take four refreshes, 67 ms for a 33 ms tick, and the game runs at about
+ *   half speed. (On Android SDL's refresh is the rate the system picked before the request,
+ *   so it is not a limit there.) Nothing under SKIES_FPS=fixed=1 (captures make every
+ *   picture whatever the time), when the option is off, or when the display does not say
+ *   its refresh.
+ * Confirmed: Odin 2 Portal, Android 13, 2026-11-23: logs "asked Android for 120 pictures a
+ *   second". Before libandroid.so was opened by name the lookup through RTLD_DEFAULT found
+ *   nothing and the game logged "needs Android 11"; the panel stayed at 120 Hz only because
+ *   the system had it there already.
+ */
+void skies_frame_rate_fit_display(void) {
+    SDL_Window *window;
+    const SDL_DisplayMode *mode;
+    float refresh;
+    int fit;
+    if (pictures == 0 || fixed) {
+        return;
+    }
+    window = aurora_get_window();
+    if (window == NULL) {
+        return;
+    }
+#ifdef __ANDROID__
+    ask_android_rate(window, (float)pictures * 30.0f);
+    return;
+#endif
+    mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window));
+    refresh = mode != NULL ? mode->refresh_rate : 0.0f;
+    if (refresh <= 0.0f || pictures * 29.97f <= refresh * 1.05f) {
+        return;
+    }
+    fit = (int)(refresh * 1.05f / 29.97f);
+    skies_log(SKIES_LOG_WARNING, MODULE,
+              "the display refreshes %.0f times a second, so %.0f pictures a second would slow the game (each "
+              "waits for a refresh): %s",
+              refresh, pictures * 29.97, fit >= 2 ? "showing fewer" : "smooth motion is off");
+    pictures = fit >= 2 ? fit : 0;
+    asked = pictures;
+    if (pictures == 0) {
+        aurora_replay_enable(false);
+    } else {
+        skies_log(SKIES_LOG_INFO, MODULE, "%d pictures a game tick (%.0f a second)", pictures, pictures * 29.97);
+    }
+}
+
+int skies_frame_rate_pictures(void) { return pictures; }
+
+/* Fast-forward (docs/fast-forward.md) is running the game faster than real time. */
+static int fast_forward;
+
+/*
+ * skies_frame_rate_fast_forward (port; --fps with fast-forward).
+ * Game: none.
+ * In: on, whether the game now runs faster than real time (skies_game_speed).
+ * Out: none.
+ * Side effects: while on, every tick is shown as it is (skies_frame_rate_tick_close returns
+ *   0): a tick lasts less than the pictures between ticks would, and vi.c shows a tick only
+ *   when a picture is due at the option's rate. The governor neither counts those ticks nor
+ *   the first after, so their short intervals never raise the pictures.
+ * Confirmed: Mac runs, 2026-11-26 (docs/fast-forward.md).
+ */
+void skies_frame_rate_fast_forward(int on) {
+    fast_forward = on;
+    govern_last_open = 0;
+}
+
+int skies_frame_rate_fixed(void) { return fixed; }
+
+float skies_frame_rate_lead(void) { return ahead ? lead : -1.0f; }
+
+/*
+ * skies_frame_rate_note_free (port; --fps).
+ * Game: called by the game heap's free (heap_free, src/engine/memory/heap.c) for every
+ *   block, after its GX drain and before the block is poisoned or unlinked.
+ * In: the block and its size in bytes (the cell's, less its 0x20-byte header).
+ * Out: nothing.
+ * Side effects: while a tick can still be replayed, keeps a copy of the block's bytes
+ *   (or, past FREED_MAX blocks or FREED_BYTES_MAX bytes, marks the tick as not
+ *   replayable), for skies_frame_rate_frees_unchanged. Nothing when --fps is off.
+ * Confirmed: Mac runs 2026-11-15 (world map, battles: docs/design/high-frame-rate.md).
+ */
+void skies_frame_rate_note_free(const void *block, unsigned int size) {
+    if (pictures == 0 || !tick_live || freed_overflow) {
+        return;
+    }
+    if (frees_policy != FREES_CHECK || freed_count == FREED_MAX || size > FREED_BYTES_MAX - freed_used) {
+        freed_overflow = 1;
+        return;
+    }
+    if (freed_used + size > freed_capacity) {
+        size_t capacity = freed_capacity != 0 ? freed_capacity : 64 * 1024;
+        unsigned char *grown;
+        while (capacity < freed_used + size) {
+            capacity *= 2;
+        }
+        grown = realloc(freed_bytes, capacity);
+        if (grown == NULL) {
+            freed_overflow = 1;
+            return;
+        }
+        freed_bytes = grown;
+        freed_capacity = capacity;
+    }
+    freed[freed_count].block = block;
+    freed[freed_count].size = size;
+    freed[freed_count].offset = freed_used;
+    /* A block freed after the tick's stream closed is checked against what it read;
+     * one freed before, once it closes (skies_frame_rate_tick_close). */
+    freed[freed_count].read = tick_open ? 0 : aurora_replay_reads(block, size);
+    copy_bytes(freed_bytes + freed_used, block, size);
+    freed_used += size;
+    freed_count++;
+}
+
+/* Whether a picture of the tick may be made: every block freed since its frame opened
+ * still holds the bytes it held when freed (frees=check), or none was freed (skip), or
+ * always (replay). */
+int skies_frame_rate_frees_unchanged(void) {
+    if (frees_policy == FREES_REPLAY) {
+        return 1;
+    }
+    if (freed_overflow) {
+        return 0;
+    }
+    for (int i = 0; i < freed_count; i++) {
+        if (!freed[i].read) {
+            continue;
+        }
+        if (!same_bytes(freed[i].block, freed_bytes + freed[i].offset, freed[i].size)) {
+            pictures_reused++;
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* GXCopyDisp (src/features/graphics/cel_shade.cpp): the tick has drawn its picture. */
+void skies_frame_rate_note_copy_disp(void) { copied = 1; }
+
+int skies_frame_rate_copied(void) { return pictures != 0 && copied; }
+
+/* A tick's frame opened: starts keeping its stream. */
+/*
+ * govern_tick (port; --fps and --fps-lead).
+ * Game: none.
+ * In: the host time the tick's frame opened.
+ * Out: nothing.
+ * Side effects: keeps the game at its own speed when the pictures cost more than the time a
+ *   tick has. A tick's pictures are made while the game waits for its next tick, and each
+ *   waits for the GPU, so a GPU that can't make them in a thirtieth of a second holds the
+ *   game back, and its sound with it (made in step with the game, it runs dry and stutters).
+ *   When 20 of the last 30 ticks came more than 6% late, makes one picture a tick fewer (at
+ *   one, the ticks are shown as they are, as without the option). After govern_wait ticks
+ *   that kept time, tries one more; a raise that fails within 150 ticks doubles the wait (to
+ *   at most 2 minutes). Logs each change with the game's speed. Off with SKIES_FPS=govern=0
+ *   and under SKIES_FPS=fixed=1.
+ * Confirmed: Odin 2 Portal, 2026-11-23 (tools/android/bench.py). Without it, --fps 120 with
+ *   cel shading, bump maps and the pack ran the village at 53% speed (17.7 ms of GPU a
+ *   picture) and the sound ran dry while AudioFlinger never underran. With it: the village
+ *   settles at 1 picture a tick at full speed; Soltis with cel shading at 3 a tick (79% speed
+ *   at 4), 2 a tick with the pack; --fps 60 in Soltis keeps 2 a tick at full speed.
+ */
+static void govern_tick(unsigned long long now) {
+    unsigned long long interval;
+    unsigned int slot;
+    int late = 0;
+    unsigned long long total = 0;
+    if (!govern || fixed || asked < 2 || fast_forward) {
+        return;
+    }
+    if (govern_last_open == 0) {
+        govern_last_open = now;
+        return;
+    }
+    interval = now - govern_last_open;
+    govern_last_open = now;
+    slot = govern_ticks % GOVERN_WINDOW;
+    govern_late[slot] = interval > TICK_NS * 106 / 100;
+    govern_ns[slot] = interval;
+    govern_ticks++;
+    if (govern_ticks < GOVERN_WINDOW) {
+        return;
+    }
+    for (int i = 0; i < GOVERN_WINDOW; i++) {
+        late += govern_late[i];
+        total += govern_ns[i];
+    }
+    if (late >= 20 && pictures > 1) {
+        if (govern_raised && govern_ticks < 150) {
+            govern_wait = govern_wait * 2 > 3600 ? 3600 : govern_wait * 2;
+        }
+        pictures--;
+        govern_raised = 0;
+        skies_log(SKIES_LOG_WARNING, MODULE,
+                  "the game was running at %.0f%% speed (the pictures cost more than a tick has): %d a tick now%s",
+                  100.0 * (double)TICK_NS * GOVERN_WINDOW / (double)total, pictures,
+                  pictures == 1 ? ", the ticks shown as they are" : "");
+    } else if (pictures < asked && govern_ticks >= govern_wait && late <= 3) {
+        pictures++;
+        govern_raised = 1;
+        skies_log(SKIES_LOG_INFO, MODULE, "ticks kept time for %u: trying %d pictures a tick", govern_ticks, pictures);
+    } else {
+        return;
+    }
+    govern_ticks = 0;
+    memset(govern_late, 0, sizeof(govern_late));
+}
+
+void skies_frame_rate_tick_begin(void) {
+    govern_tick(SDL_GetTicksNS());
+    have_view = 0;
+    tasks_seen_count = 0;
+    lists_count = 0;
+    copied = 0;
+    tick_live = 1;
+    tick_open = 1;
+    freed_count = 0;
+    freed_overflow = 0;
+    freed_used = 0;
+    if (debug_from != 0 || debug_to != 0) {
+        /* debugfrom/debugto: aurora's debug log only for the ticks between (a debug=3 log of
+         * every tick from boot runs to gigabytes). The tick about to be drawn is the next
+         * frame presented, as --capture counts it. */
+        unsigned int tick = skies_vi_frames() + 1;
+        int on = tick >= debug_from && (debug_to == 0 || tick <= debug_to);
+        aurora_replay_set_tunable("debug", on ? debug_level : 0.0f);
+    }
+    aurora_replay_begin_tick();
+}
+
+/* The tick's last GX command is written: stops keeping it. Returns whether to replay
+ * it (else it is shown as it is). */
+int skies_frame_rate_tick_close(void) {
+    int replay;
+    aurora_replay_close_tick(); /* decodes the rest of the stream, so its reads are known */
+    tick_open = 0;
+    for (int i = 0; i < freed_count; i++) {
+        freed[i].read = aurora_replay_reads(freed[i].block, freed[i].size);
+        freed_read += freed[i].read;
+    }
+    freed_total += (unsigned int)freed_count;
+    replay = skies_frame_rate_frees_unchanged();
+    ticks++;
+    if (!replay) {
+        ticks_freed++;
+    } else if (freed_count != 0) {
+        ticks_freed_unchanged++;
+    }
+    if (pictures < 2 || fast_forward) {
+        replay = 0; /* govern_tick is down to one picture, or fast-forward: the tick as it is */
+    }
+    if (!replay) {
+        tick_live = 0;
+    }
+    return replay;
+}
+
+void skies_frame_rate_picture(int shown, unsigned long long ns) {
+    if (shown) {
+        pictures_shown++;
+        picture_ns_total += ns;
+        if (ns > picture_ns_max) {
+            picture_ns_max = ns;
+        }
+    } else {
+        pictures_failed++;
+    }
+}
+
+/* tasks=<ticks>: the last tick's tasks that drew, by callback. */
+static void log_tasks(void) {
+    static unsigned int ticks_since;
+    int logged = 0;
+    if (tasks_every == 0 || ++ticks_since < tasks_every) {
+        return;
+    }
+    ticks_since = 0;
+    for (int i = 0; i < tasks_seen_count; i++) {
+        unsigned int draws = aurora_replay_task_draws((uint64_t)(uintptr_t)tasks_seen[i].task);
+        const char *name = "";
+        if (draws == 0) {
+            continue;
+        }
+#if !defined(_WIN32)
+        {
+            Dl_info info;
+            if (dladdr(tasks_seen[i].callback, &info) != 0 && info.dli_sname != NULL) {
+                name = info.dli_sname;
+            }
+        }
+#endif
+        skies_log(SKIES_LOG_INFO, MODULE, "task %p callback %p %s: %u draws", tasks_seen[i].task,
+                  tasks_seen[i].callback, name, draws);
+        logged++;
+    }
+    skies_log(SKIES_LOG_INFO, MODULE, "last tick: %d tasks ran, %d drew; %u views, %u draws in a task, %u under a view",
+              tasks_seen_count, logged, aurora_replay_stats()->views, aurora_replay_stats()->drawsInTask,
+              aurora_replay_stats()->drawsUnderView);
+}
+
+/* The tick's pictures are done. Logs the counts every stats_every ticks. */
+void skies_frame_rate_tick_end(int replayed) {
+    const AuroraReplayStats *stats = aurora_replay_stats();
+    tick_live = 0;
+    log_tasks();
+    if (replayed) {
+        ticks_replayed++;
+        if (stats->cut) {
+            ticks_cut++;
+        }
+    }
+    if (stats_every == 0 || ticks < stats_every) {
+        return;
+    }
+    skies_log(SKIES_LOG_INFO, MODULE,
+              "%u ticks: %u replayed (%u camera cuts, %u after frees left unchanged), %u shown as they are after "
+              "a free; %u pictures, %u failed (%u ticks so far drew outside the stream), %u dropped for a reused "
+              "block; last tick: %u matrix sets, %u matched, %u too far, %u KB of stream; %u draws blended, "
+              "%u unknown; %u blocks freed, %u of them read; "
+              "last tick: %u draws with positions, %u matched, %u too far, %u turned rigidly; %u position draws "
+              "blended, %u with their colours; %u colour states blended; last tick: %u draws' coordinates "
+              "moved, %u stepped a cell, %u swapped texture (%u of those additive), %u unpaired; %u "
+              "coordinate sets blended, %u coordinate arrays blended, %u flipbook draws cross-faded, %u "
+              "bloom or ink passes redrawn; last tick: %u views, %u tasks drew, %u draws in a task, %u under a "
+              "view; %u uniform builds placed; "
+              "a picture took %.2f ms on average, %.2f at most (before its present)",
+              ticks, ticks_replayed, ticks_cut, ticks_freed_unchanged, ticks_freed, pictures_shown, pictures_failed,
+              stats->ticksSkipped, pictures_reused, stats->records, stats->matched, stats->rejected,
+              stats->bytes / 1024, stats->blended, stats->unknown, freed_total, freed_read, stats->draws,
+              stats->drawsMatched, stats->drawsRejected, stats->drawsRigid, stats->drawsBlended,
+              stats->colorsBlended, stats->looksBlended, stats->drawsUvMoved, stats->drawsUvStepped,
+              stats->drawsTexSwapped, stats->drawsStepAdditive, stats->drawsUvUnpaired, stats->uvsBlended,
+              stats->uvArraysBlended, stats->crossfaded, stats->marksReplayed, stats->views, stats->tasks,
+              stats->drawsInTask, stats->drawsUnderView, stats->drawsPlaced,
+              pictures_shown != 0 ? (double)picture_ns_total / pictures_shown / 1e6 : 0.0,
+              (double)picture_ns_max / 1e6);
+    picture_ns_total = picture_ns_max = 0;
+    ticks = ticks_replayed = ticks_freed = ticks_cut = pictures_shown = pictures_failed = 0;
+    ticks_freed_unchanged = pictures_reused = freed_total = freed_read = 0;
+}
+
+/*
+ * skies_frame_rate_view (port; --fps and --fps-lead).
+ * Game: called by render_camera_look_through (src/engine/render/camera.c) each time the game looks through
+ *   a camera, with the view it built (world to view, 3x4 row major: the matrix every model
+ *   of the 3D scene is multiplied by on the matrix stack).
+ * In: the view.
+ * Out: nothing.
+ * Side effects: marks it in the tick's GX stream (aurora_replay_view) and keeps it as the
+ *   tick's last camera, for SKIES_FPS=viewtest. Nothing when the option is off or no tick is
+ *   being kept.
+ * Confirmed: read from code (render_camera_build_view_matrix builds the view and stores it as the current
+ *   matrix, render_camera_roll_view rolls it there); the Mac runs are in docs/design/true-high-fps.md.
+ */
+void skies_frame_rate_view(const float *view) {
+    if (pictures == 0 || !tick_open) {
+        return;
+    }
+    memcpy(last_view, view, sizeof(last_view));
+    have_view = 1;
+    aurora_replay_view(view);
+}
+
+/*
+ * skies_frame_rate_task (port; --fps and --fps-lead).
+ * Game: called around each task callback the scheduler runs (task_run_scheduler_pass's pass and
+ *   task_run_deferred_queue's queue, src/engine/task/task.c): the task before the call, and what this
+ *   returned after it.
+ * In: the task (a SkiesTask), or what an earlier call returned.
+ * Out: the task it replaces (NULL when none, or when the option is off).
+ * Side effects: marks the task in the tick's GX stream (aurora_replay_task, the task's
+ *   address as its id); notes it for tasks= and hides its draws for hidetask= when its
+ *   callback is the one named.
+ * Confirmed: read from code; the Mac runs are in docs/design/true-high-fps.md.
+ */
+void *skies_frame_rate_task(void *task) {
+    void *previous = current_task;
+    if (pictures == 0) {
+        return NULL;
+    }
+    current_task = task;
+    if (!tick_open) {
+        return previous;
+    }
+    aurora_replay_task((uint64_t)(uintptr_t)task);
+    if (task != NULL && task != previous) {
+        void *callback = *(void *const *)task; /* SkiesTask's first word, callback (src/game/include/task.h) */
+        int seen = 0;
+        for (int i = tasks_seen_count - 1; i >= 0 && !seen; i--) {
+            seen = tasks_seen[i].task == task;
+        }
+        if (!seen && tasks_seen_count < TASKS_MAX) {
+            tasks_seen[tasks_seen_count].task = task;
+            tasks_seen[tasks_seen_count].callback = callback;
+            tasks_seen_count++;
+            if (hide_callback != 0 && (unsigned long long)(uintptr_t)callback == hide_callback) {
+                aurora_replay_hide_task((uint64_t)(uintptr_t)task, true);
+            }
+        }
+    }
+    return previous;
+}
+
+/* GXBeginDisplayList (src/sdk/gx_draw.c): a list recorded inside a task is that task's. */
+void skies_frame_rate_list_begin(const void *list) {
+    if (pictures == 0 || !tick_open || current_task == NULL) {
+        return;
+    }
+    for (int i = 0; i < lists_count; i++) {
+        if (lists[i].list == list) {
+            lists[i].task = current_task;
+            return;
+        }
+    }
+    if (lists_count < LISTS_MAX) {
+        lists[lists_count].list = list;
+        lists[lists_count].task = current_task;
+        lists_count++;
+    }
+}
+
+/* GXCallDisplayList (src/sdk/gx_draw.c): a list a task recorded this tick draws as that task
+ * (the translucent lists are called after the task pass, in depth order). Returns the task to
+ * put back after the call (skies_frame_rate_task). */
+void *skies_frame_rate_list_call(const void *list) {
+    if (pictures == 0 || !tick_open) {
+        return current_task;
+    }
+    for (int i = lists_count - 1; i >= 0; i--) {
+        if (lists[i].list == list) {
+            return skies_frame_rate_task(lists[i].task);
+        }
+    }
+    return current_task;
+}
+
+const SkiesStepClock *skies_frame_rate_step_clock(void) { return &step_clock; }
+
+/*
+ * skies_frame_rate_before_picture (port; --fps and --fps-lead).
+ * Game: none; called by src/host/vi.c before each picture made between ticks.
+ * In: the picture's step (from 0) of the tick's steps; where it shows the game (motion).
+ * Out: nothing.
+ * Side effects: sets the step clock. With SKIES_FPS=viewtest=<degrees>, supplies the
+ *   picture's camera (aurora_replay_set_camera): the tick's last view turned that far about
+ *   its own up axis, so the 3D scene turns and the HUD does not; at 0 the view itself, which
+ *   must leave every picture as it was.
+ * Confirmed: Mac runs, docs/design/true-high-fps.md.
+ */
+void skies_frame_rate_before_picture(int step, int steps, float motion) {
+    step_clock.step = step;
+    step_clock.steps = steps;
+    step_clock.motion = motion;
+    if (!view_test) {
+        return;
+    }
+    if (!have_view) {
+        aurora_replay_set_camera(NULL);
+        return;
+    }
+    {
+        /* The view turned about view space's y axis: R_y(angle) x view. */
+        float camera[12];
+        float c = cosf(view_test_degrees * 3.14159265f / 180.0f);
+        float s = sinf(view_test_degrees * 3.14159265f / 180.0f);
+        if (view_test_degrees == 0.0f) {
+            memcpy(camera, last_view, sizeof(camera));
+        } else {
+            for (int column = 0; column < 4; column++) {
+                camera[0 * 4 + column] = c * last_view[0 * 4 + column] + s * last_view[2 * 4 + column];
+                camera[1 * 4 + column] = last_view[1 * 4 + column];
+                camera[2 * 4 + column] = -s * last_view[0 * 4 + column] + c * last_view[2 * 4 + column];
+            }
+        }
+        aurora_replay_set_camera(camera);
+    }
+}

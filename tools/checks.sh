@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# The configuration checks, run locally before pushing a pull request. CI no longer
+# runs them on pull requests (Actions minutes are budgeted); the Build workflow's
+# "Configuration checks" job runs the same steps when it is started by hand.
+#
+# Needs the submodules (git submodule update --init), cmake, ninja, clang and
+# `pip install libclang==18.1.1`.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+step() { printf '\n== %s\n' "$1"; }
+
+step "The decomp regions copy is current (decision 0038)"
+python3 tools/port/decomp.py regions
+step "The module map is current (decision 0021)"
+python3 tools/port/modules.py check
+step "Tool tests"
+python3 -m unittest discover -s tools/port -p "test_*.py"
+python3 -m unittest discover -s tools/coverage -p "test_*.py"
+python3 -m unittest discover -s tools/models -p "test_*.py"
+python3 -m unittest discover -s tools/scripting -p "test_*.py"
+python3 -m unittest discover -s tools/textures -p "test_*.py"
+step "The generated SDK bridge is current"
+python3 tools/port/bridge.py check
+step "The retail data layouts are current"
+cmake --preset units-only >/dev/null
+python3 tools/port/datalayout.py check
+step "The function names table and the tree agree"
+python3 tools/port/names.py check
+step "Declarations agree with definitions on float and double"
+python3 tools/port/prototypes.py check
+step "No call through a cast is converted in place by the optimiser"
+python3 tools/port/callcheck.py check
+step "No call uses the result of a function defined void"
+python3 tools/port/voidresult.py check
+step "No statement draws from the random chain twice in an order C leaves open"
+python3 tools/port/randorder.py check
+step "No float converts to an unsigned integer where x86-64 and the Gekko disagree"
+python3 tools/port/floatcast.py check
+step "No extern retail array x86-64 may take as 16-byte aligned at an address that is not (decision 0034)"
+python3 tools/port/aligncheck.py check
+step "Retail tables and shared globals agree with the units that read them"
+python3 tools/port/layoutcheck.py check
+step "The enemy scripts' API table and what is generated from it agree (decision 0023)"
+python3 tools/scripting/script_api.py check
+step "The field scripts' API table and what is generated from it agree (decision 0024)"
+python3 tools/scripting/field_api.py check
+step "The effect-command schema agrees with the converter's layout table"
+python3 tools/effects/effects.py check
+python3 -m unittest discover -s tools/effects -p "test_*.py"
+step "Effect files: every made-up command, record and stage type to Lua and back, and the errors (decision 0028)"
+cmake --build --preset units-only --target effects_tests >/dev/null
+build/units-only/effects_tests
+step "Lua scripting: sandbox, converter, and the converted Lua matches its program on every path"
+cmake --build --preset units-only --target scripting_tests >/dev/null
+build/units-only/scripting_tests
+step "Field scripts: decompile, compile back and compare, on made-up scripts (decision 0024)"
+cmake --build --preset units-only --target field_script_tests >/dev/null
+build/units-only/field_script_tests
+step "The game tables' schema names every byte, and what is generated from it is current (decision 0025)"
+python3 tools/tables/tables.py check
+step "Game tables: extract, verify byte for byte, patch and errors, on made-up records"
+cmake --build --preset units-only --target tables_tests >/dev/null
+build/units-only/tables_tests
+step "Map objects: the kind table and what is generated from it agree, and the lists round-trip (decision 0026)"
+python3 tools/scripting/map_objects.py check
+cmake --build --preset units-only --target map_objects_tests >/dev/null
+build/units-only/map_objects_tests
+
+printf '\nAll configuration checks passed.\n'

@@ -1,0 +1,91 @@
+import java.io.File
+
+plugins {
+    id("com.android.application")
+}
+
+// The CMake build (preset android-arm64-debug or -release) produces libmain.so and
+// fetches the SDL sources whose Java activity must match the SDL it linked. Point
+// skiesNativeBuildDir at that build directory.
+val nativeBuildDir: File = rootProject.file(
+    providers.gradleProperty("skiesNativeBuildDir").getOrElse("../../build/android-arm64-debug"))
+
+fun cmakeCacheValue(name: String): String {
+    val cache = File(nativeBuildDir, "CMakeCache.txt")
+    if (!cache.exists()) {
+        throw GradleException("No CMake build at $nativeBuildDir; build the android-arm64-debug preset first")
+    }
+    return cache.readLines().firstOrNull { it.startsWith("$name:") }?.substringAfter("=")
+        ?: throw GradleException("$name is not set in $cache")
+}
+
+android {
+    namespace = "io.github.itsendymion.skieseternal"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "io.github.itsendymion.skieseternal"
+        minSdk = 28
+        targetSdk = 35
+        // A release build (.github/workflows/release.yml) passes its tag's version.
+        versionCode = providers.gradleProperty("skiesVersionCode").map { it.toInt() }.getOrElse(1)
+        versionName = providers.gradleProperty("skiesVersionName").getOrElse("0.1")
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
+    }
+
+    // The release key, from the environment so it never sits in the tree: SKIES_KEYSTORE
+    // (the keystore file), SKIES_KEYSTORE_PASSWORD, SKIES_KEY_ALIAS and SKIES_KEY_PASSWORD.
+    // The release workflow writes them from the repository's secrets.
+    // Without them assembleRelease makes an unsigned APK, which Android won't install.
+    val releaseKeystore: String? = System.getenv("SKIES_KEYSTORE")
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = File(releaseKeystore)
+                storePassword = System.getenv("SKIES_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("SKIES_KEY_ALIAS")
+                keyPassword = System.getenv("SKIES_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            isMinifyEnabled = false
+            if (releaseKeystore != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
+    }
+
+    sourceSets["main"].apply {
+        java.srcDirs(
+            "src/main/java",
+            cmakeCacheValue("AURORA_SDL3_JAVA_SOURCE_DIR"),
+            cmakeCacheValue("AURORA_ANDROID_JAVA_SOURCE_DIR"))
+        jniLibs.srcDirs(File(nativeBuildDir, "android/jniLibs"))
+        // dcaudio's licence and source archive (tools/dcaudio/CMakeLists.txt), shipped
+        // with the program as GPLv3 asks.
+        assets.srcDirs(File(nativeBuildDir, "android/assets"))
+    }
+
+    // The launcher runs dcaudio, the Dreamcast music importer, as a program of its own
+    // from the native library folder (libdcaudio.so). Android unpacks that folder only
+    // for the legacy packaging; a library left inside the APK can't be run.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError = false
+    }
+}

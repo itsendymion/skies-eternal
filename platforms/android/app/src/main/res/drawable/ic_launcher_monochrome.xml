@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App icon for themed icons. Variant "moonlit" (Moonlit). Written by tools/android/app_icon.py; edit that, not this. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M51.3,61.94 L33.34,71.13 L40.74,71.68 L62.42,63.22 Z"
+        android:fillColor="#8C000000" />
+    <path
+        android:pathData="M54.75,57.16 L53.64,35.11"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.38"
+        android:strokeLineCap="butt" />
+    <path
+        android:pathData="M41.88,57.8 L41.24,44.94"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.15"
+        android:strokeLineCap="butt" />
+    <path
+        android:pathData="M55.07,35.96 L68.51,37.59 L70.78,46.22 L68.87,54.15 L56.06,55.71 Z"
+        android:fillColor="#FF000000" />
+    <path
+        android:pathData="M42.18,45.35 L50.91,54.13 L42.71,55.92 Z"
+        android:fillColor="#FF000000" />
+    <path
+        android:pathData="M53.64,35.11 L61.9,36.35 L53.78,37.86 Z"
+        android:fillColor="#FF000000" />
+    <path
+        android:pathData="M32.42,52.75 L40.69,52.33 L40.96,57.85 L32.7,58.26 Z M35.54,55.3 A1.15,1.15 0 1,0 37.84,55.3 A1.15,1.15 0 1,0 35.54,55.3 Z"
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd" />
+    <path
+        android:pathData="M30.94,60.1 L30.86,58.35 L74.96,56.15 L82.2,53.48 L79.07,57.69 Z"
+        android:fillColor="#FF000000" />
+    <path
+        android:pathData="M31,61.2 L78.22,58.84 L76.16,61.61 L60.72,66.07 L41.36,65.66 L31.04,62.03 Z M46.61,62.12 A1.01,1.01 0 1,0 48.64,62.12 A1.01,1.01 0 1,0 46.61,62.12 Z M53.97,61.75 A1.01,1.01 0 1,0 55.99,61.75 A1.01,1.01 0 1,0 53.97,61.75 Z M61.32,61.38 A1.01,1.01 0 1,0 63.34,61.38 A1.01,1.01 0 1,0 61.32,61.38 Z"
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd" />
+    <path
+        android:pathData="M28.95,57.07 L29.36,65.34"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.38"
+        android:strokeLineCap="butt" />
+    <path
+        android:pathData="M28.01,61.2 A1.15,1.15 0 1,0 30.31,61.2 A1.15,1.15 0 1,0 28.01,61.2 Z"
+        android:fillColor="#FF000000" />
+</vector>

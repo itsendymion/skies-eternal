@@ -1,0 +1,9 @@
+[submodule "extern/aurora"]
+	path = extern/aurora
+	url = https://github.com/itsendymion/aurora.git
+[submodule "extern/skiesrebuilt-direct"]
+	path = extern/skiesrebuilt-direct
+	url = https://github.com/itsendymion/skies-decompiled.git
+[submodule "extern/lua"]
+	path = extern/lua
+	url = https://github.com/lua/lua.git

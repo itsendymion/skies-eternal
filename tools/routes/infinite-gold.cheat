@@ -1,0 +1,6 @@
+# The party's gold held at 9,999,999 (cheat values are hex: 0x98967F), for playing past
+# shops by hand; tools/run/play.sh always adds it.
+# The gold is the u32 at lbl_8030B7F4 + 0x34C: fn_801A6BDC subtracts a purchase from it
+# and fn_801AB580 compares prices against it. Erinn's shop shows 9999999 with it
+# (hideout-shop.ap, 2026-10-09).
+0+ 32 0x8030BB40 0x98967F

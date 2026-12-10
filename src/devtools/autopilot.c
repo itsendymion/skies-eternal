@@ -1,0 +1,1069 @@
+/*
+ * --autopilot <file>: walks the player along waypoints and presses buttons, so stretches
+ * of the game between hand-played sessions can be covered unattended (docs/autopilot.md).
+ *
+ * One command per line ('#' starts a comment):
+ *
+ *   at FRAME            leave the controller (or --replay-pad) in charge until this
+ *                       presented frame
+ *   goto X Z [RADIUS]   walk until within RADIUS (default 8) of X, Z on the ground plane
+ *   face HEADING        turn the player to this heading (65536 to a turn, as --trace-pos
+ *                       writes it), for a door or a person that A only reaches head-on
+ *   press BUTTONS [N] [walk]
+ *                       hold BUTTONS (A, B+X, START...) for N frames (default 4), then
+ *                       release them for as long; with walk, push the stick the way the
+ *                       player faces while they are held (a ladder takes A only so)
+ *   mash BUTTONS N      press BUTTONS every 20 frames for N frames (dialogue)
+ *   wait N              release everything for N frames
+ *   roam N              for N frames, wander with free control (the stick turns an
+ *                       eighth every 90 frames, no buttons); without it, press A every
+ *                       40 frames; in battle (main mode 7), press A every 20, so the
+ *                       party attacks. A soak test for random encounters
+ *   walkto X Z [RADIUS] walk to X, Z by a path planned on the game's collision
+ *                       (navigate.c), for ground no session walked; it replans when it
+ *                       stops getting closer
+ *   navmap FILE [REACH] write every point the player can walk to within REACH (default
+ *                       400) of where it stands, as "x z y" lines (tools/routes/navmap.py
+ *                       draws them)
+ *   skyto X Z [RADIUS [Y]]
+ *                       as sailto, by a path planned on the ship's own sky test
+ *                       (skynav.c), around islands and the barrier walls the ship's
+ *                       class can't pass; it replans when it stops getting closer
+ *   skymap FILE [REACH [SPACING [Y]]]
+ *                       on the world map, write the ship's own sky test (skynav.c) over
+ *                       a square of points REACH (default 1500) to each side, SPACING
+ *                       (default 20) apart, at altitude Y (default the ship's), as
+ *                       "x z ok surface surface_y flags" lines
+ *   sailto X Z [RADIUS [Y]]
+ *                       fly the ship on the world map until within RADIUS (default 40) of
+ *                       X, Z, climbing (R) or descending (L) to altitude Y when given (an
+ *                       island takes A only at its own height): the stick's x turns the
+ *                       ship in place and its y flies it forward, so the step turns to
+ *                       the target, then flies
+ *   sail N              roam on the world map: with free control, the stick turns the
+ *                       ship and flies it, and R or L keeps it at the altitude it had
+ *                       when the step began. Holding R instead climbed into the upper
+ *                       sky, where the world map's zone grid has no encounters
+ *                       (session 40, 2026-11-18: 20,000 frames, no battle)
+ *   roam N guard, sail N guard
+ *                       in battle, choose Guard each turn instead of attacking, so
+ *                       (with --invincible) the enemies show everything they do
+ *   turn KEY...         in battle, wait for the next party member's command ring to open
+ *                       (the ring task command_ring_task at its input state, 3, after any
+ *                       other state: a submenu is 4 or 5, the next member's ring 1, 2),
+ *                       then press each KEY (a button name, or B+X) for 4 frames, 24
+ *                       frames apart; a number waits that many frames
+ *                       instead. One line a turn: Magic is RIGHT RIGHT A, an S-move
+ *                       RIGHT A, then DOWN to the entry, A, and A on the target
+ *                       (docs/spell-tests.md). Logs the frame and member of each turn.
+ *                       When the next member's ring comes up before the keys run out (a
+ *                       move with no target), the turn ends there, unpressed keys dropped.
+ *   queue SLOT KEY...   add a turn to party slot SLOT's queue (0 to 3, the battle order),
+ *                       for cast; not a step itself
+ *   cast N              for N frames in battle, play each member's queued turns as turn
+ *                       does, the next of that member's queue each time its ring comes
+ *                       up, and Guard once it is empty (LEFT once the ring's cursor
+ *                       rests, then A, each pressed again if dropped). A member who is knocked
+ *                       out, asleep or stunned loses a turn but not its queued casts
+ *   attack-until F      for cast: before frame F, a member with an empty queue attacks
+ *                       (A on the ring once its cursor rests, then A on the target menu
+ *                       until it closes) instead of guarding, as oracle.py replay
+ *                       --cast reads the same line, so a boss loses HP through its
+ *                       phases in both games; not a step itself
+ *   hold BUTTONS|- X Y N  hold BUTTONS (or none) and the main stick at X, Y (-127 to
+ *                       127, as --record-pad writes it) for N frames: a session's own
+ *                       input where the game, not the walk, moves the player (a ladder)
+ *
+ * The player actor's position is read from player_actor, as --trace-pos reads it. The
+ * stick moves the player relative to the camera, which turns as the player walks
+ * (a session in Pirate Isle's hideout saw stick-up move the player anywhere from 0 to
+ * 270 degrees off, scene to scene and step to step). So the autopilot doesn't need the
+ * camera: it learns the angle between the stick's direction and the direction the
+ * player actually moves while it walks, and steers through it. The stick's frame is
+ * mirrored against the ground plane's x/z (stick angles run clockwise in world angles),
+ * so the world direction is that angle minus the stick's. A goto that gets no closer for
+ * 90 frames is skipped; three in a row stop the autopilot, and it logs where, so a person
+ * or a new waypoint can take over from there.
+ */
+
+#include "bridge.h"
+#include "platform.h"
+
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MODULE "skies::autopilot"
+#define STUCK_FRAMES 90
+#define STUCK_LIMIT 3 /* waypoints in a row given up on before the autopilot stops */
+#define MASH_EVERY 20
+#define FACE_FRAMES 30
+#define LOOKAHEAD 8
+#define PI_F 3.14159265f /* M_PI needs _USE_MATH_DEFINES under MSVC */
+
+typedef enum { STEP_AT, STEP_GOTO, STEP_FACE, STEP_PRESS, STEP_MASH, STEP_WAIT, STEP_HOLD, STEP_ROAM, STEP_SAILTO, STEP_WALKTO, STEP_NAVMAP, STEP_NAVPROBE, STEP_SKYMAP, STEP_SKYTO, STEP_TURN, STEP_CAST } StepKind;
+
+typedef struct {
+    StepKind kind;
+    unsigned int line;
+    unsigned int frames; /* at: the frame; press: hold; mash, wait: duration */
+    u16 buttons;
+    int walk;           /* press: push the stick the way the player faces meanwhile;
+                           roam: sail (hold R) */
+    s8 stick_x, stick_y; /* hold */
+    int guard;           /* roam, sail: in battle, Guard rather than attack */
+    float x, z, radius; /* face: x is the world angle */
+    float y;            /* sailto: the altitude to hold, or NAN; walkto, navmap: the
+                           lattice spacing */
+    char *path;         /* navmap: the file; turn: the keys */
+} Step;
+
+extern unsigned char *player_actor; /* the player actor (a host pointer to its payload) */
+extern int main_mode;            /* main mode: 6 field, 7 battle */
+extern int player_control_locked;            /* 1 while the player has no free control */
+extern unsigned char *command_ring_task; /* the battle command ring's task (battle_command_menu_task), state at +0x19 */
+extern int battle_turn_slot;            /* the party slot whose turn it is */
+
+/* The ring task's view (slot_state.c's Task_8007CAB0 and Menu, host layout): the menu's
+ * cursor is -1 while the ring turns, and the entry it rests on after. */
+typedef struct {
+    s8 *availability;
+    u8 count;
+    s8 selected;
+} RingMenu;
+typedef struct {
+    u8 unknown_00[0x18];
+    u8 flags, state;
+    u8 unknown_1A[0xA];
+    RingMenu *menu;
+} RingTask;
+
+#define TURN_SPACING 24
+static int ring_reset = 1;          /* the ring has been (re)made since the last turn began */
+static int turn_started;            /* turn: the ring opened and the keys are playing */
+static int turn_left_ring;          /* turn: the ring has left its input state since */
+static unsigned int turn_start;     /* turn: the frame its keys began */
+typedef struct {
+    char *keys;
+    unsigned int line;
+} QueuedTurn;
+static QueuedTurn queues[4][64];    /* queue: each party slot's turns, for cast */
+static int queue_count[4], queue_next[4];
+/* cast: an empty queue's Guard, pressed by the ring's state and cursor (guard_buttons) */
+static int guard_stage, guard_first;
+static unsigned int guard_next_try, guard_press_end;
+static u16 guard_held;
+static int cast_slot = -1, cast_queued; /* cast: the turn's member, and whether it is a queued turn */
+static unsigned int attack_until;   /* attack-until: before this frame an empty queue attacks */
+static int cast_attack;             /* cast: this empty-queue turn attacks rather than guards */
+
+static Step *steps;
+static size_t step_count, step_next;
+static int active;
+static unsigned int step_start;    /* frame the current step began */
+static float best_distance;        /* goto: closest so far, and when */
+static unsigned int best_frame;
+static unsigned int stuck_count;   /* waypoints given up on in a row */
+static float turn = NAN;           /* turn - stick angle = world angle the player moves */
+static float last_stick = NAN;     /* the stick angle sent last frame, and the one before */
+static float last_last_stick = NAN;
+static float last_heading = NAN;
+
+#define NAV_SPACING 2.0f /* lattice spacing of a planned walk, by default */
+#define NAV_AHEAD 5.0f   /* how far ahead on the path the walk steers */
+#define NAV_REPLANS 3    /* replans in a row that get nowhere before giving up */
+#define NAV_MAX 8192
+static float route[2 * NAV_MAX]; /* walkto: the planned path, a point every spacing, and
+                                    how far along it the player is */
+static int route_count = -1, route_at;
+static unsigned int replans;
+int skies_nav_plan(float tx, float tz, float radius, float spacing, float *points, int max_points);
+int skies_nav_dump(const char *path, float reach, float spacing);
+void skies_nav_probe(float x, float z, float y);
+void skies_nav_line(float x, float z);
+int skies_sky_dump(const char *path, float reach, float spacing, float y); /* skynav.c */
+int skies_sky_plan(float tx, float tz, float radius, float y, float spacing, float *points, int max_points);
+#define SKY_SPACING 20.0f /* lattice spacing of a planned flight */
+#define SKY_CORNER 25.0f  /* how close the ship flies to a corner before turning to the next */
+
+static const struct {
+    const char *name;
+    u16 bit;
+} button_names[] = {
+    {"A", PAD_BUTTON_A},         {"B", PAD_BUTTON_B},       {"X", PAD_BUTTON_X},
+    {"Y", PAD_BUTTON_Y},         {"Z", PAD_TRIGGER_Z},      {"L", PAD_TRIGGER_L},
+    {"R", PAD_TRIGGER_R},        {"START", PAD_BUTTON_START}, {"UP", PAD_BUTTON_UP},
+    {"DOWN", PAD_BUTTON_DOWN},   {"LEFT", PAD_BUTTON_LEFT}, {"RIGHT", PAD_BUTTON_RIGHT},
+};
+
+static int parse_buttons(const char *text, u16 *out) {
+    const char *cursor = text;
+    *out = 0;
+    while (*cursor != '\0') {
+        size_t length = strcspn(cursor, "+"), i;
+        for (i = 0; i < sizeof(button_names) / sizeof(button_names[0]); i++) {
+            if (strlen(button_names[i].name) == length && strncmp(cursor, button_names[i].name, length) == 0) {
+                *out |= button_names[i].bit;
+                break;
+            }
+        }
+        if (i == sizeof(button_names) / sizeof(button_names[0])) {
+            return 0;
+        }
+        cursor += length + (cursor[length] == '+');
+    }
+    return *out != 0;
+}
+
+int skies_autopilot_open(const char *path) {
+    FILE *file = fopen(path, "r");
+    char line[512];
+    unsigned int number = 0;
+    size_t capacity = 0;
+    if (file == NULL) {
+        skies_log(SKIES_LOG_ERROR, MODULE, "--autopilot: cannot read %s", path);
+        return 0;
+    }
+    while (fgets(line, sizeof(line), file) != NULL) {
+        char command[16], first[256];
+        float a, b, c, d;
+        unsigned int n;
+        int fields;
+        Step step;
+        char *hash = strchr(line, '#');
+        number++;
+        if (hash != NULL) {
+            *hash = '\0';
+        }
+        if (sscanf(line, "%15s", command) != 1) {
+            continue;
+        }
+        memset(&step, 0, sizeof(step));
+        step.line = number;
+        if (strcmp(command, "at") == 0 && sscanf(line, "%*s %u", &n) == 1) {
+            step.kind = STEP_AT;
+            step.frames = n;
+        } else if (strcmp(command, "sailto") == 0 && (fields = sscanf(line, "%*s %f %f %f %f", &a, &b, &c, &d)) >= 2) {
+            step.kind = STEP_SAILTO;
+            step.x = a;
+            step.z = b;
+            step.radius = fields >= 3 ? c : 40.0f;
+            step.y = fields == 4 ? d : NAN;
+        } else if (strcmp(command, "walkto") == 0 && (fields = sscanf(line, "%*s %f %f %f %f", &a, &b, &c, &d)) >= 2) {
+            step.kind = STEP_WALKTO;
+            step.x = a;
+            step.z = b;
+            step.radius = fields >= 3 ? c : 8.0f;
+            step.y = fields == 4 ? d : NAV_SPACING;
+        } else if (strcmp(command, "navprobe") == 0 && sscanf(line, "%*s %f %f %f", &a, &b, &c) == 3) {
+            step.kind = STEP_NAVPROBE;
+            step.x = a;
+            step.z = b;
+            step.y = c;
+        } else if (strcmp(command, "navmap") == 0 && (fields = sscanf(line, "%*s %255s %f %f", first, &a, &b)) >= 1) {
+            step.kind = STEP_NAVMAP;
+            step.path = malloc(strlen(first) + 1);
+            if (step.path != NULL) {
+                memcpy(step.path, first, strlen(first) + 1);
+            }
+            step.radius = fields >= 2 ? a : 400.0f;
+            step.y = fields == 3 ? b : NAV_SPACING;
+        } else if (strcmp(command, "skyto") == 0 && (fields = sscanf(line, "%*s %f %f %f %f", &a, &b, &c, &d)) >= 2) {
+            step.kind = STEP_SKYTO;
+            step.x = a;
+            step.z = b;
+            step.radius = fields >= 3 ? c : 40.0f;
+            step.y = fields == 4 ? d : NAN;
+        } else if (strcmp(command, "skymap") == 0 &&
+                   (fields = sscanf(line, "%*s %255s %f %f %f", first, &a, &b, &c)) >= 1) {
+            step.kind = STEP_SKYMAP;
+            step.path = malloc(strlen(first) + 1);
+            if (step.path != NULL) {
+                memcpy(step.path, first, strlen(first) + 1);
+            }
+            step.radius = fields >= 2 ? a : 1500.0f;
+            step.x = fields >= 3 ? b : 20.0f;
+            step.y = fields >= 4 ? c : NAN;
+        } else if (strcmp(command, "goto") == 0 && (fields = sscanf(line, "%*s %f %f %f", &a, &b, &c)) >= 2) {
+            step.kind = STEP_GOTO;
+            step.x = a;
+            step.z = b;
+            step.radius = fields == 3 ? c : 8.0f;
+        } else if (strcmp(command, "face") == 0 && sscanf(line, "%*s %u", &n) == 1) {
+            step.kind = STEP_FACE;
+            step.x = PI_F / 2.0f - (float)(n & 0xFFFF) * (2.0f * PI_F / 65536.0f);
+        } else if (strcmp(command, "press") == 0 && (fields = sscanf(line, "%*s %63s %u", first, &n)) >= 1 &&
+                   parse_buttons(first, &step.buttons)) {
+            step.kind = STEP_PRESS;
+            step.frames = fields == 2 ? n : 4;
+            step.walk = strstr(line, " walk") != NULL;
+        } else if (strcmp(command, "mash") == 0 && sscanf(line, "%*s %63s %u", first, &n) == 2 &&
+                   parse_buttons(first, &step.buttons)) {
+            step.kind = STEP_MASH;
+            step.frames = n;
+        } else if (strcmp(command, "hold") == 0 && sscanf(line, "%*s %63s %f %f %u", first, &a, &b, &n) == 4 &&
+                   (strcmp(first, "-") == 0 || parse_buttons(first, &step.buttons))) {
+            step.kind = STEP_HOLD;
+            step.stick_x = (s8)a;
+            step.stick_y = (s8)b;
+            step.frames = n;
+        } else if ((strcmp(command, "roam") == 0 || strcmp(command, "sail") == 0) &&
+                   sscanf(line, "%*s %u", &n) == 1) {
+            step.kind = STEP_ROAM;
+            step.frames = n;
+            step.walk = command[0] == 's';
+            step.guard = strstr(line, " guard") != NULL;
+            step.y = NAN; /* sail: the altitude to keep, taken when control first comes */
+        } else if (strcmp(command, "turn") == 0 && sscanf(line, "%*s %255[^\n]", first) == 1) {
+            step.kind = STEP_TURN;
+            step.path = malloc(strlen(first) + 1);
+            if (step.path != NULL) {
+                memcpy(step.path, first, strlen(first) + 1);
+            }
+        } else if (strcmp(command, "queue") == 0 && sscanf(line, "%*s %u %255[^\n]", &n, first) == 2 && n < 4 &&
+                   queue_count[n] < 64) {
+            QueuedTurn *queued = &queues[n][queue_count[n]++];
+            queued->keys = malloc(strlen(first) + 1);
+            if (queued->keys != NULL) {
+                memcpy(queued->keys, first, strlen(first) + 1);
+            }
+            queued->line = number;
+            continue; /* not a step: cast plays it */
+        } else if (strcmp(command, "attack-until") == 0 && sscanf(line, "%*s %u", &n) == 1) {
+            attack_until = n;
+            continue; /* not a step: cast reads it */
+        } else if (strcmp(command, "cast") == 0 && sscanf(line, "%*s %u", &n) == 1) {
+            step.kind = STEP_CAST;
+            step.frames = n;
+        } else if (strcmp(command, "wait") == 0 && sscanf(line, "%*s %u", &n) == 1) {
+            step.kind = STEP_WAIT;
+            step.frames = n;
+        } else {
+            skies_log(SKIES_LOG_ERROR, MODULE, "--autopilot: %s line %u: cannot read \"%s\"", path, number, command);
+            fclose(file);
+            return 0;
+        }
+        if (step_count == capacity) {
+            capacity = capacity ? capacity * 2 : 64;
+            steps = realloc(steps, capacity * sizeof(*steps));
+        }
+        steps[step_count++] = step;
+    }
+    fclose(file);
+    active = step_count != 0;
+    skies_log(SKIES_LOG_INFO, MODULE, "--autopilot: %zu steps from %s", step_count, path);
+    return 1;
+}
+
+static int player_position(float *x, float *z) {
+    float position[3];
+    if (player_actor == NULL) {
+        return 0;
+    }
+    memcpy(position, player_actor + 0x38, sizeof(position));
+    *x = position[0];
+    *z = position[2];
+    return 1;
+}
+
+static float wrap(float angle) {
+    while (angle > PI_F) {
+        angle -= 2.0f * PI_F;
+    }
+    while (angle < -PI_F) {
+        angle += 2.0f * PI_F;
+    }
+    return angle;
+}
+
+static void next_step(unsigned int frame) {
+    step_next++;
+    step_start = frame;
+    best_distance = INFINITY;
+    best_frame = frame;
+    last_stick = last_last_stick = last_heading = NAN;
+    route_count = -1;
+    replans = 0;
+    if (step_next == step_count) {
+        float x = 0, z = 0;
+        player_position(&x, &z);
+        skies_log(SKIES_LOG_INFO, MODULE, "frame %u: done at %.1f %.1f", frame, x, z);
+        active = 0;
+    }
+}
+
+/* The way the player faces, as a world angle on the x/z plane: heading 0 faces +z,
+ * and the heading grows clockwise (65536 to a turn; --trace-pos, Pirate Isle). */
+static float player_facing(void) {
+    int heading;
+    memcpy(&heading, player_actor + 0x48, sizeof(heading));
+    return wrap(PI_F / 2.0f - (float)(heading & 0xFFFF) * (2.0f * PI_F / 65536.0f));
+}
+
+/* Learns the stick-to-world turn from the way the player faces under a steady stick
+ * (the facing answers the stick within a few frames, and the position lags it), then
+ * returns the stick angle that faces the player towards the target. */
+static float steer(float target) {
+    float facing = player_facing();
+    if (!isnan(last_stick) && !isnan(last_last_stick) && !isnan(last_heading) &&
+        fabsf(wrap(last_stick - last_last_stick)) < 0.2f && fabsf(wrap(facing - last_heading)) < 0.03f) {
+        float observed = wrap(facing + last_stick);
+        turn = isnan(turn) ? observed : wrap(turn + 0.5f * wrap(observed - turn));
+    }
+    last_heading = facing;
+    /* Until the turn is known, push the stick up and watch where the player faces. */
+    return isnan(turn) ? PI_F / 2.0f : wrap(turn - target);
+}
+
+static void send_stick(PADStatus *pad, float stick) {
+    last_last_stick = last_stick;
+    last_stick = stick;
+    pad->stickX = (s8)lrintf(127.0f * cosf(stick));
+    pad->stickY = (s8)lrintf(127.0f * sinf(stick));
+}
+
+/* sailto's flying, towards tx, tz (and altitude y unless NAN): R or L to the altitude,
+ * the stick's x to turn the ship in place, its y to fly once it points at the target.
+ * Returns 1 when within radius at the altitude, -1 when it got no closer in 1800
+ * frames, else 0. */
+static int fly_toward(PADStatus *pad, unsigned int frame, float tx, float tz, float radius, float y) {
+    float x, z, dx, dz, distance, error, position[3];
+    int altitude_ok;
+    if (!player_position(&x, &z)) {
+        return 0;
+    }
+    dx = tx - x;
+    dz = tz - z;
+    distance = sqrtf(dx * dx + dz * dz);
+    memcpy(position, player_actor + 0x38, sizeof(position));
+    altitude_ok = isnan(y) || fabsf(position[1] - y) < 4.0f;
+    if (!altitude_ok) {
+        if (position[1] < y) {
+            pad->button |= PAD_TRIGGER_R;
+            pad->triggerRight = 0xFF;
+        } else {
+            pad->button |= PAD_TRIGGER_L;
+            pad->triggerLeft = 0xFF;
+        }
+    }
+    if (distance <= radius && altitude_ok) {
+        return 1;
+    }
+    if (player_control_locked != 0) { /* a message or scene: let it play */
+        return 0;
+    }
+    error = wrap(atan2f(dz, dx) - player_facing());
+    {
+        /* Stick right turns the ship in place, its world angle growing (heading
+         * falling) about 1.8 degrees a frame (Pirate Isle, 2026-10-09); forward
+         * only once it points at the target. */
+        float amount = fminf(1.0f, fabsf(error) / 0.5f);
+        pad->stickX = (s8)lrintf(127.0f * amount * (error > 0 ? 1.0f : -1.0f));
+        pad->stickY = fabsf(error) < 0.3f && distance > radius ? 127 : 0;
+    }
+    if (frame - best_frame > 1800 && distance > best_distance - 2.0f) {
+        return -1;
+    }
+    if (distance < best_distance - 2.0f) {
+        best_distance = distance;
+        best_frame = frame;
+    }
+    return 0;
+}
+
+/* turn: the button the keys hold `elapsed` frames into the turn, or 0; sets *done past
+ * the last key. */
+static u16 turn_buttons(const char *keys, unsigned int elapsed, int *done) {
+    char token[64];
+    unsigned int at = 0;
+    int used;
+    *done = 0;
+    while (sscanf(keys, "%63s%n", token, &used) == 1) {
+        u16 buttons;
+        keys += used;
+        if (token[0] >= '0' && token[0] <= '9') {
+            at += (unsigned int)strtoul(token, NULL, 10);
+            continue;
+        }
+        if (!parse_buttons(token, &buttons)) {
+            continue;
+        }
+        if (elapsed >= at && elapsed < at + 4) {
+            return buttons;
+        }
+        at += TURN_SPACING;
+    }
+    *done = elapsed >= at;
+    return 0;
+}
+
+/* A party member's command ring has come up for input since the last turn began. */
+static int turn_ready(void) {
+    return main_mode == 7 && ring_reset && command_ring_task != NULL && command_ring_task[0x19] == 3;
+}
+
+static void begin_turn(unsigned int frame) {
+    turn_started = 1;
+    turn_left_ring = 0;
+    ring_reset = 0;
+    turn_start = frame;
+}
+
+/* Plays a turn's keys: 0 while they play, 1 once they ran out, 2 when the next
+ * member's ring came up first (an S-move or spell that takes no target needs no last
+ * A, and that A would choose Attack for the next member). */
+static int play_turn(unsigned int frame, const char *keys, PADStatus *pad) {
+    int done;
+    int ring_state = command_ring_task != NULL ? command_ring_task[0x19] : -1;
+    if (ring_state != 3) {
+        turn_left_ring = 1;
+    } else if (turn_left_ring) {
+        skies_log(SKIES_LOG_INFO, MODULE, "frame %u: turn ended %u frames in: the next ring is up", frame,
+                  frame - turn_start);
+        turn_started = 0;
+        ring_reset = 1;
+        return 2;
+    }
+    pad->button = turn_buttons(keys, frame - turn_start, &done);
+    if (done) {
+        turn_started = 0;
+        return 1;
+    }
+    return 0;
+}
+
+/* The ring's cursor while it rests at its input state, or -1 (turning, or no ring). */
+static int ring_cursor(void) {
+    const RingTask *ring = (const RingTask *)command_ring_task;
+    if (ring == NULL || ring->state != 3 || ring->menu == NULL) {
+        return -1;
+    }
+    return ring->menu->selected;
+}
+
+static u16 guard_press(unsigned int frame, u16 button, unsigned int retry) {
+    guard_held = button;
+    guard_press_end = frame + 4;
+    guard_next_try = frame + retry;
+    return button;
+}
+
+/* An empty queue's Guard: LEFT once the ring's cursor rests (the ring opens on Attack),
+ * then A once the cursor has moved off where it started; a dropped press is pressed
+ * again. Fixed frames lost the press: in the Mt. Kazai boss battle (session 36, frame
+ * 52949) Vyse's ring was still swinging in when LEFT and A came, both were dropped, the
+ * ring never left its input state, and cast waited on it for 10,000 frames. The Dolphin
+ * caster (tools/oracle/oracle.py, Caster.auto_buttons) presses the same way. */
+static u16 guard_buttons(unsigned int frame) {
+    int cursor = ring_cursor();
+    if (frame < guard_press_end) {
+        return guard_held;
+    }
+    if (frame < guard_next_try || cursor < 0) {
+        return 0;
+    }
+    if (guard_stage == 0) {
+        guard_first = cursor;
+        guard_stage = 1;
+        return guard_press(frame, PAD_BUTTON_LEFT, 20);
+    }
+    if (guard_stage == 1 && cursor == guard_first) {
+        guard_stage = 0; /* the LEFT was dropped */
+        return 0;
+    }
+    guard_stage = 2; /* on Guard: A, again if it was dropped */
+    return guard_press(frame, PAD_BUTTON_A, 30);
+}
+
+/* An empty queue's Attack (attack-until): A once the ring's cursor rests (it opens on
+ * Attack), then A on each target menu (ring state 4) until it closes; a dropped press is
+ * pressed again. The Dolphin caster's attack (oracle.py, Caster.auto_buttons) presses
+ * the same way, so the two games' turns go alike. */
+static u16 attack_buttons(unsigned int frame) {
+    int ring_state = command_ring_task != NULL ? command_ring_task[0x19] : -1;
+    if (frame < guard_press_end) {
+        return guard_held;
+    }
+    if (frame < guard_next_try) {
+        return 0;
+    }
+    if (guard_stage == 0 && (ring_state == 4 || ring_state == 5)) {
+        guard_stage = 1;
+    }
+    if (guard_stage == 0 && ring_cursor() >= 0) {
+        return guard_press(frame, PAD_BUTTON_A, 20);
+    }
+    if (guard_stage == 1 && ring_state == 4) {
+        return guard_press(frame, PAD_BUTTON_A, 20);
+    }
+    return 0;
+}
+
+int skies_autopilot_pad(PADStatus *pad) {
+    unsigned int frame = skies_vi_frames();
+    {
+        int ring_state = command_ring_task != NULL ? command_ring_task[0x19] : -1;
+        if (main_mode != 7 || ring_state != 3) { /* the next member's ring passes 1, 2 */
+            ring_reset = 1;
+        }
+    }
+    for (;;) {
+        Step *step;
+        unsigned int elapsed;
+        if (!active) {
+            return 0;
+        }
+        step = &steps[step_next];
+        elapsed = frame - step_start;
+        if (step->kind != STEP_AT) {
+            memset(pad, 0, sizeof(*pad));
+            pad->err = PAD_ERR_NONE;
+        }
+        switch (step->kind) {
+        case STEP_AT: /* until then, the controller (or --replay-pad) plays */
+            if (frame >= step->frames) {
+                next_step(frame);
+                continue;
+            }
+            return 0;
+        case STEP_WAIT:
+            if (elapsed >= step->frames) {
+                next_step(frame);
+                continue;
+            }
+            return 1;
+        case STEP_PRESS:
+            if (elapsed >= 2 * step->frames) {
+                next_step(frame);
+                continue;
+            }
+            if (elapsed < step->frames) {
+                pad->button = step->buttons;
+                if (step->walk && player_actor != NULL && !isnan(turn)) {
+                    float stick = wrap(turn - player_facing());
+                    pad->stickX = (s8)lrintf(127.0f * cosf(stick));
+                    pad->stickY = (s8)lrintf(127.0f * sinf(stick));
+                }
+            }
+            return 1;
+        case STEP_TURN: {
+            const char *keys = step->path != NULL ? step->path : "";
+            int result;
+            if (!turn_started) {
+                if (turn_ready()) {
+                    begin_turn(frame);
+                    skies_log(SKIES_LOG_INFO, MODULE, "frame %u: turn (line %u) for slot %d: %s", frame, step->line,
+                              battle_turn_slot, keys);
+                }
+                return 1;
+            }
+            result = play_turn(frame, keys, pad);
+            if (result != 0) {
+                next_step(frame);
+                continue;
+            }
+            return 1;
+        }
+        case STEP_CAST: {
+            static const char *keys;
+            if (!turn_started) {
+                if (elapsed >= step->frames) {
+                    next_step(frame);
+                    continue;
+                }
+                if (turn_ready()) {
+                    int slot = battle_turn_slot;
+                    begin_turn(frame);
+                    cast_slot = slot;
+                    cast_queued = slot >= 0 && slot < 4 && queue_next[slot] < queue_count[slot];
+                    if (cast_queued) {
+                        keys = queues[slot][queue_next[slot]].keys;
+                        skies_log(SKIES_LOG_INFO, MODULE, "frame %u: cast (line %u) for slot %d: %s", frame,
+                                  queues[slot][queue_next[slot]].line, slot, keys);
+                        queue_next[slot]++;
+                    } else {
+                        keys = NULL;
+                        guard_stage = 0;
+                        guard_next_try = guard_press_end = frame;
+                        cast_attack = frame < attack_until;
+                        skies_log(SKIES_LOG_INFO, MODULE, "frame %u: cast: slot %d's queue is empty: %s", frame, slot,
+                                  cast_attack ? "attack" : "guard");
+                    }
+                }
+                return 1;
+            }
+            if (keys == NULL) { /* Guard (or Attack), until the next ring is up */
+                int ring_state = command_ring_task != NULL ? command_ring_task[0x19] : -1;
+                if (ring_state != 3) {
+                    turn_left_ring = 1;
+                } else if (turn_left_ring) {
+                    skies_log(SKIES_LOG_INFO, MODULE, "frame %u: turn ended %u frames in: the next ring is up",
+                              frame, frame - turn_start);
+                    turn_started = 0;
+                    ring_reset = 1;
+                    return 1;
+                }
+                pad->button = cast_attack ? attack_buttons(frame) : guard_buttons(frame);
+                return 1;
+            }
+            if (play_turn(frame, keys, pad) == 1 && !turn_left_ring && command_ring_task != NULL &&
+                command_ring_task[0x19] == 3) {
+                /* Every key ran out with the ring still at input: they were all dropped
+                 * (the ring was still turning). Play the same turn again. */
+                skies_log(SKIES_LOG_INFO, MODULE, "frame %u: cast: slot %d's keys were dropped; again", frame,
+                          cast_slot);
+                if (cast_queued && cast_slot >= 0 && cast_slot < 4) {
+                    queue_next[cast_slot]--;
+                }
+                ring_reset = 1;
+            }
+            return 1;
+        }
+        case STEP_ROAM:
+            if (elapsed >= step->frames) {
+                next_step(frame);
+                continue;
+            }
+            if (main_mode == 7 && step->guard) {
+                /* The command ring opens on Attack; one step left is Guard (Shrine Island's
+                 * boss, 2026-10-09). LEFT, then A, 20 frames apart: a LEFT with no ring up
+                 * does nothing, and an A that lands first just attacks. */
+                if (elapsed % 40 < 4) {
+                    pad->button = PAD_BUTTON_LEFT;
+                } else if (elapsed % 40 >= 20 && elapsed % 40 < 24) {
+                    pad->button = PAD_BUTTON_A;
+                }
+            } else if (main_mode == 7) {
+                if (elapsed % 20 < 4) {
+                    pad->button = PAD_BUTTON_A;
+                }
+            } else if (player_control_locked != 0) {
+                /* no free control: a scene or a message; A moves it on */
+                if (elapsed % 40 < 4) {
+                    pad->button = PAD_BUTTON_A;
+                }
+            } else {
+                /* free control: walk, without A, so no save point or person is used */
+                float angle = (float)((elapsed / 90) % 8) * (PI_F / 4.0f);
+                pad->stickX = (s8)lrintf(127.0f * cosf(angle));
+                pad->stickY = (s8)lrintf(127.0f * sinf(angle));
+                if (step->walk && player_actor != NULL) {
+                    float position[3];
+                    memcpy(position, player_actor + 0x38, sizeof(position));
+                    if (isnan(step->y)) {
+                        step->y = position[1];
+                    }
+                    if (position[1] < step->y - 4.0f) {
+                        pad->button = PAD_TRIGGER_R;
+                        pad->triggerRight = 0xFF;
+                    } else if (position[1] > step->y + 4.0f) {
+                        pad->button = PAD_TRIGGER_L;
+                        pad->triggerLeft = 0xFF;
+                    }
+                }
+            }
+            return 1;
+        case STEP_HOLD:
+            if (elapsed >= step->frames) {
+                next_step(frame);
+                continue;
+            }
+            pad->button = step->buttons;
+            pad->stickX = step->stick_x;
+            pad->stickY = step->stick_y;
+            return 1;
+        case STEP_MASH:
+            if (elapsed >= step->frames) {
+                next_step(frame);
+                continue;
+            }
+            if (elapsed % MASH_EVERY < 4) {
+                pad->button = step->buttons;
+            }
+            return 1;
+        case STEP_NAVPROBE:
+            if (player_actor == NULL) {
+                return 1;
+            }
+            skies_nav_probe(step->x, step->z, step->y);
+            next_step(frame);
+            continue;
+        case STEP_SKYMAP:
+            if (player_actor == NULL) {
+                return 1;
+            }
+            skies_sky_dump(step->path, step->radius, step->x, step->y);
+            next_step(frame);
+            continue;
+        case STEP_NAVMAP:
+            if (player_actor == NULL) {
+                return 1;
+            }
+            skies_nav_dump(step->path, step->radius, step->y);
+            next_step(frame);
+            continue;
+        case STEP_WALKTO: {
+            float x, z, dx, dz, distance, tx, tz;
+            if (!player_position(&x, &z)) {
+                return 1;
+            }
+            dx = step->x - x;
+            dz = step->z - z;
+            distance = sqrtf(dx * dx + dz * dz);
+            if (distance <= step->radius) {
+                skies_log(SKIES_LOG_INFO, MODULE, "frame %u: line %u reached %.1f %.1f", frame, step->line, x, z);
+                next_step(frame);
+                continue;
+            }
+            if (player_control_locked != 0) { /* a message or scene: let it play */
+                return 1;
+            }
+            if (route_count < 0) {
+                route_count = skies_nav_plan(step->x, step->z, step->radius, step->y, route, NAV_MAX);
+                route_at = 0;
+                best_distance = INFINITY;
+                best_frame = frame;
+                if (route_count <= 0) {
+                    skies_log(SKIES_LOG_WARNING, MODULE, "frame %u: line %u has no path from %.1f %.1f; autopilot off",
+                              frame, step->line, x, z);
+                    active = 0;
+                    return 0;
+                }
+            }
+            /* Progress is the nearest path point a little way on from the last; steer
+             * at the first point NAV_AHEAD further on, so the walk follows the path's
+             * middle without stopping at each point. */
+            {
+                int k, nearest = route_at;
+                float best = INFINITY;
+                for (k = route_at; k < route_count && k < route_at + 12; k++) {
+                    float px = route[2 * k] - x, pz = route[2 * k + 1] - z, d = px * px + pz * pz;
+                    if (d < best) {
+                        best = d;
+                        nearest = k;
+                    }
+                }
+                if (nearest > route_at) {
+                    route_at = nearest;
+                    best_frame = frame;
+                    if (route_at > 10) {
+                        replans = 0; /* the replans that count are those in a row */
+                    }
+                }
+                for (k = route_at; k < route_count - 1; k++) {
+                    float px = route[2 * k] - x, pz = route[2 * k + 1] - z;
+                    if (px * px + pz * pz >= NAV_AHEAD * NAV_AHEAD) {
+                        break;
+                    }
+                }
+                tx = k == route_count - 1 ? step->x : route[2 * k];
+                tz = k == route_count - 1 ? step->z : route[2 * k + 1];
+            }
+            dx = tx - x;
+            dz = tz - z;
+            if (frame - best_frame > STUCK_FRAMES) {
+                /* something the tests don't see, or the player slid off the path: plan
+                 * again from here */
+                if (++replans > NAV_REPLANS) {
+                    skies_log(SKIES_LOG_WARNING, MODULE, "frame %u: line %u stuck at %.1f %.1f; autopilot off", frame,
+                              step->line, x, z);
+                    active = 0;
+                    return 0;
+                }
+                skies_log(SKIES_LOG_INFO, MODULE, "frame %u: line %u stuck at %.1f %.1f; planning again", frame,
+                          step->line, x, z);
+                skies_nav_line(tx, tz);
+                route_count = -1;
+                return 1;
+            }
+            send_stick(pad, steer(atan2f(dz, dx)));
+            return 1;
+        }
+        case STEP_SAILTO:
+            switch (fly_toward(pad, frame, step->x, step->z, step->radius, step->y)) {
+            case 1: {
+                float x = 0, z = 0;
+                player_position(&x, &z);
+                skies_log(SKIES_LOG_INFO, MODULE, "frame %u: line %u reached %.1f %.1f", frame, step->line, x, z);
+                next_step(frame);
+                continue;
+            }
+            case -1:
+                skies_log(SKIES_LOG_WARNING, MODULE, "frame %u: line %u no closer in 1800 frames; autopilot off", frame,
+                          step->line);
+                active = 0;
+                return 0;
+            default:
+                return 1;
+            }
+        case STEP_SKYTO: {
+            int last;
+            if (player_actor == NULL) {
+                return 1;
+            }
+            if (route_count < 0) {
+                if (player_control_locked != 0) {
+                    return 1;
+                }
+                route_count = skies_sky_plan(step->x, step->z, step->radius, step->y, SKY_SPACING, route, NAV_MAX);
+                route_at = 0;
+                best_distance = INFINITY;
+                best_frame = frame;
+                if (route_count <= 0) {
+                    skies_log(SKIES_LOG_WARNING, MODULE, "frame %u: line %u has no sky path; autopilot off", frame,
+                              step->line);
+                    active = 0;
+                    return 0;
+                }
+            }
+            last = route_at == route_count - 1;
+            switch (fly_toward(pad, frame, route[2 * route_at], route[2 * route_at + 1],
+                               last ? step->radius : SKY_CORNER, step->y)) {
+            case 1:
+                if (last) {
+                    float x = 0, z = 0;
+                    player_position(&x, &z);
+                    skies_log(SKIES_LOG_INFO, MODULE, "frame %u: line %u reached %.1f %.1f", frame, step->line, x, z);
+                    next_step(frame);
+                    continue;
+                }
+                route_at++;
+                best_distance = INFINITY;
+                best_frame = frame;
+                return 1;
+            case -1:
+                /* blocked by something the plan didn't see: plan again from here */
+                if (++replans > NAV_REPLANS) {
+                    skies_log(SKIES_LOG_WARNING, MODULE, "frame %u: line %u stuck; autopilot off", frame, step->line);
+                    active = 0;
+                    return 0;
+                }
+                route_count = -1;
+                return 1;
+            default:
+                return 1;
+            }
+        }
+        case STEP_FACE:
+            if (player_actor == NULL) {
+                return 1;
+            }
+            if (elapsed >= FACE_FRAMES || fabsf(wrap(player_facing() - step->x)) < 0.15f) {
+                if (elapsed >= FACE_FRAMES) {
+                    skies_log(SKIES_LOG_WARNING, MODULE, "frame %u: line %u faces %.0f degrees off", frame,
+                              step->line, wrap(player_facing() - step->x) * 180.0f / PI_F);
+                }
+                next_step(frame);
+                continue;
+            }
+            /* One-frame taps: the facing follows the stick at once, and a held stick
+             * would walk the player off the spot the press needs. */
+            if (elapsed % 3 == 2 && !isnan(last_stick)) {
+                /* the tap two frames ago has turned the player: learn from it */
+                float observed = wrap(player_facing() + last_stick);
+                turn = isnan(turn) ? observed : wrap(turn + 0.5f * wrap(observed - turn));
+            }
+            if (elapsed % 3 == 0) {
+                float stick = isnan(turn) ? PI_F / 2.0f : wrap(turn - step->x);
+                pad->stickX = (s8)lrintf(127.0f * cosf(stick));
+                pad->stickY = (s8)lrintf(127.0f * sinf(stick));
+                last_stick = stick;
+            }
+            return 1;
+        case STEP_GOTO: {
+            float x, z, dx, dz, distance, stick;
+            if (!player_position(&x, &z)) {
+                return 1;
+            }
+            dx = step->x - x;
+            dz = step->z - z;
+            distance = sqrtf(dx * dx + dz * dz);
+            if (distance <= step->radius) {
+                skies_log(SKIES_LOG_INFO, MODULE, "frame %u: line %u reached %.1f %.1f", frame, step->line, x, z);
+                stuck_count = 0;
+                next_step(frame);
+                continue;
+            }
+            /* The game may have carried the player past this waypoint (a door's walk-in
+             * and walk-out, recorded as the player's own steps): skip to a later
+             * waypoint of the same run that is already reached. */
+            {
+                size_t ahead;
+                for (ahead = step_next + 1; ahead < step_count && ahead <= step_next + LOOKAHEAD &&
+                                            steps[ahead].kind == STEP_GOTO;
+                     ahead++) {
+                    float ax = steps[ahead].x - x, az = steps[ahead].z - z;
+                    if (sqrtf(ax * ax + az * az) <= steps[ahead].radius) {
+                        skies_log(SKIES_LOG_INFO, MODULE, "frame %u: line %u already passed, at line %u", frame,
+                                  step->line, steps[ahead].line);
+                        step_next = ahead - 1;
+                        next_step(frame);
+                        break;
+                    }
+                }
+                if (step_next != (size_t)(step - steps)) {
+                    continue;
+                }
+            }
+            if (distance < best_distance - 2.0f) {
+                best_distance = distance;
+                best_frame = frame;
+            } else if (frame - best_frame > STUCK_FRAMES) {
+                /* The game may have moved the player somewhere the session's own steps
+                 * no longer lead (a door's walk-out ends elsewhere): try the next one. */
+                if (++stuck_count >= STUCK_LIMIT) {
+                    skies_log(SKIES_LOG_WARNING, MODULE,
+                              "frame %u: line %u stuck at %.1f %.1f, %.1f from %.1f %.1f; autopilot off", frame,
+                              step->line, x, z, distance, step->x, step->z);
+                    active = 0;
+                    return 0;
+                }
+                skies_log(SKIES_LOG_WARNING, MODULE, "frame %u: line %u stuck at %.1f %.1f, %.1f from %.1f %.1f; skipped",
+                          frame, step->line, x, z, distance, step->x, step->z);
+                next_step(frame);
+                continue;
+            }
+            stick = steer(atan2f(dz, dx));
+            send_stick(pad, stick);
+            return 1;
+        }
+        }
+        return 0;
+    }
+}
+
+/* --- The pilot's view (pilot.c): the autopilot's steering, shared so both learn the
+ * camera the same way. Only one of them drives in a run. --- */
+
+/* The stick angle that walks the player towards the world angle `target`. */
+float skies_autopilot_steer(float target) {
+    return steer(target);
+}
+
+void skies_autopilot_stick(PADStatus *pad, float stick) {
+    send_stick(pad, stick);
+}
+
+/* The way the player faces, as a world angle. */
+float skies_autopilot_facing(void) {
+    return player_facing();
+}
+
+/* The learned stick-to-world turn (NAN until the player has walked under a steady stick). */
+float skies_autopilot_turn(void) {
+    return turn;
+}
+
+/* sailto's flying (fly_toward): 1 within radius at altitude y (NAN: any), -1 no closer in
+ * 1800 frames, else 0. */
+int skies_autopilot_fly(PADStatus *pad, unsigned int frame, float tx, float tz, float radius, float y) {
+    return fly_toward(pad, frame, tx, tz, radius, y);
+}
+
+/* Starts a new leg: forgets the progress fly_toward measures and the stick history. */
+void skies_autopilot_leg(unsigned int frame) {
+    best_distance = INFINITY;
+    best_frame = frame;
+    last_stick = last_last_stick = last_heading = NAN;
+}

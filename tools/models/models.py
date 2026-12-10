@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+"""Export the game's models, animations and cameras to glTF 2.0, and write edited glTF
+back into the game's files (docs/modding/models.md).
+
+  export <disc file or folder> ... -o <out dir> [--root <extracted dir>]
+      Write one .glb per model file: a .mld gives <name>.glb, each member of a .mlk or
+      .sml archive <name>/<key>.glb. A folder exports every model file under it.
+  import <disc file> <.glb, or folder of <key>.glb for an archive> -o <out file> [--rebuild]
+         [--exact-textures]
+      Write the disc file with the glTF's changes in it (uncompressed). Model references,
+      motions and textures the glTF leaves as exported keep their bytes; --rebuild
+      writes every one of them anew.
+  roundtrip <disc file or folder> ... [--root <extracted dir>]
+      Check, writing nothing, that every model file exports and imports back unchanged
+      to the same bytes, and rebuilt to a file the game draws the same (roundtrip.py).
+
+Everything this reads and writes comes from the user's disc and stays on the user's
+machine (build/ is the place for it); nothing it writes may be committed.
+"""
+
+import argparse
+import multiprocessing
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gltf_export  # noqa: E402
+import gltf_import  # noqa: E402
+import ninja  # noqa: E402
+import ninja_write  # noqa: E402
+import roundtrip  # noqa: E402
+
+EXTENSIONS = (".mld", ".mlk", ".sml", ".mll")
+
+
+def export_file(job):
+    path, rel, out_dir, without, skip_existing = job
+    results = []
+    stem = os.path.splitext(rel)[0]
+    if skip_existing and (os.path.exists(os.path.join(out_dir, stem + ".glb")) or os.path.isdir(os.path.join(out_dir, stem))):
+        return [(rel, "", "existing", None)]
+    with open(path, "rb") as f:
+        raw = f.read()
+    try:
+        members = ninja.model_files(path, raw)
+    except ninja.Malformed as e:
+        return [(rel, "", f"skipped: {e}", None)]
+    for label, data in members:
+        stem = os.path.splitext(rel)[0]
+        target = os.path.join(out_dir, stem, label + ".glb") if label else os.path.join(out_dir, stem + ".glb")
+        try:
+            mf = ninja.ModelFile(data, f"{rel}:{label}")
+            glb, stats = gltf_export.export(mf, f"{rel}:{label}" if label else rel, without=without)
+        except Exception as e:  # report and go on with the other files
+            results.append((rel, label, f"failed: {type(e).__name__}: {e}", None))
+            continue
+        if stats["triangles"] == 0 and stats["cameras"] == 0:
+            results.append((rel, label, "no geometry", stats))
+            continue
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with open(target + ".tmp", "wb") as f:
+            f.write(glb)
+        os.replace(target + ".tmp", target)
+        results.append((rel, label, "ok", stats))
+    return results
+
+
+def disc_files(paths, root):
+    out = []
+    for item in paths:
+        if os.path.isdir(item):
+            for dirpath, _, files in os.walk(item):
+                for name in sorted(files):
+                    if name.lower().endswith(EXTENSIONS):
+                        path = os.path.join(dirpath, name)
+                        out.append((path, os.path.relpath(path, root or item)))
+        else:
+            out.append((item, os.path.relpath(item, root) if root else os.path.basename(item)))
+    return out
+
+
+def written(report):
+    line = (f"{report['models']} models, {report['motions']} motions, {report['cameras']} cameras,"
+            f" {report['shapes']} shape motions,"
+            f" {report['textures']} textures written")
+    for skipped in report.get("skipped", []):
+        line += f"\n  not written: {skipped}"
+    return line
+
+
+def warn_texture_growth(label, report):
+    """The game keeps a model file's textures in a heap of the retail size; when it is full,
+    the rest of the file's textures are not cached and the field crashes on the first one
+    it draws (docs/modding/models.md)."""
+    old, new = report["texture_bytes"]
+    if new > old * 1.05 + 4096:
+        print(f"warning: {label}: textures grow from {old} to {new} bytes; the game's texture memory is the "
+              f"retail size, so a field holding this file may run out of it (keep each texture's size; "
+              f"--exact-textures stores RGBA8, which is larger still)", file=sys.stderr)
+
+
+def command_import(args):
+    with open(args.original, "rb") as f:
+        raw = ninja.aklz(f.read())
+    lower = args.original.lower()
+    name = os.path.basename(args.original)
+    if lower.endswith(".mll"):
+        sys.exit("import: .mll archives are not written yet")
+    if lower.endswith((".mlk", ".sml")):
+        if not os.path.isdir(args.glb):
+            sys.exit(f"import: {name} is an archive; give the folder its members were exported to")
+        members = []
+        for key, data in ninja.archive_members(raw):
+            path = os.path.join(args.glb, f"{key:08X}.glb")
+            if os.path.exists(path):
+                with open(path, "rb") as f:
+                    data, report = gltf_import.import_glb(data, f.read(), f"{name}:{key:08X}", args.rebuild,
+                                                          exact_textures=args.exact_textures)
+                warn_texture_growth(f"{key:08X}", report)
+                print(f"{key:08X}: {written(report)}")
+            members.append((key, data))
+        out = ninja_write.archive(members, raw[:8])
+    else:
+        with open(args.glb, "rb") as f:
+            out, report = gltf_import.import_glb(raw, f.read(), name, args.rebuild,
+                                                 exact_textures=args.exact_textures)
+        warn_texture_growth(name, report)
+        print(written(report))
+    with open(args.output, "wb") as f:
+        f.write(out)
+
+
+def roundtrip_file(job):
+    path, rel = job
+    with open(path, "rb") as f:
+        raw = f.read()
+    try:
+        members = ninja.model_files(path, raw)
+    except ninja.Malformed as e:
+        return [(rel, "", "skipped", str(e))]
+    results = []
+    for label, data in members:
+        where = f"{rel}:{label}" if label else rel
+        try:
+            mf = ninja.ModelFile(data, where)
+            glb, stats = gltf_export.export(mf, where)
+            same, _ = gltf_import.import_glb(data, glb, where)
+            if same != data:
+                results.append((rel, label, "changed", "an unchanged glTF did not give back the same bytes"))
+                continue
+            rebuilt, _ = gltf_import.import_glb(data, glb, where, rebuild=True)
+            diffs = roundtrip.compare(data, rebuilt, where)
+            results.append((rel, label, "differs", "; ".join(diffs[:3])) if diffs else (rel, label, "ok", ""))
+        except Exception as e:  # report and go on
+            results.append((rel, label, "failed", f"{type(e).__name__}: {e}"))
+    return results
+
+
+def command_roundtrip(args):
+    jobs = disc_files(args.paths, args.root)
+    start = time.time()
+    counts = {}
+    log = None
+    if args.log:
+        # Resumable: disc files already in the log are counted from it, not run again.
+        done = set()
+        if os.path.exists(args.log):
+            with open(args.log) as f:
+                for line in f:
+                    rel, label, status = line.rstrip("\n").split("\t")[:3]
+                    done.add(rel)
+                    counts[status] = counts.get(status, 0) + 1
+        jobs = [j for j in jobs if j[1] not in done]
+        log = open(args.log, "a")
+    with multiprocessing.Pool(args.jobs or None) as pool:
+        for results in pool.imap_unordered(roundtrip_file, jobs, chunksize=1):
+            for rel, label, status, detail in results:
+                counts[status] = counts.get(status, 0) + 1
+                if status != "ok":
+                    print(f"{rel}{':' + label if label else ''}: {status}: {detail}"[:400], flush=True)
+                if log:
+                    log.write(f"{rel}\t{label}\t{status}\t{detail}\n")
+            if log:
+                log.flush()
+    print(f"{sum(counts.values())} model files in {time.time() - start:.0f} s: "
+          + ", ".join(f"{v} {k}" for k, v in sorted(counts.items())))
+
+
+def command_export(args):
+    jobs = []
+    without = tuple(n for n in (args.without or "").split(",") if n)
+    for item in args.paths:
+        if os.path.isdir(item):
+            for dirpath, _, files in os.walk(item):
+                for name in sorted(files):
+                    if name.lower().endswith(EXTENSIONS):
+                        path = os.path.join(dirpath, name)
+                        jobs.append((path, os.path.relpath(path, args.root or item), args.output, without, args.skip_existing))
+        else:
+            jobs.append((item, os.path.relpath(item, args.root) if args.root else os.path.basename(item),
+                         args.output, without, args.skip_existing))
+    start = time.time()
+    counts = {}
+    with multiprocessing.Pool(args.jobs or None) as pool:
+        for results in pool.imap_unordered(export_file, jobs, chunksize=1):
+            for rel, label, status, stats in results:
+                key = status.split(":")[0]
+                counts[key] = counts.get(key, 0) + 1
+                if status != "ok" and status != "no geometry" or args.verbose:
+                    detail = ""
+                    if stats:
+                        detail = (f" {stats['triangles']} triangles, {stats['meshes']} meshes, {stats['skins']} skins,"
+                                  f" {stats['animations']} animations, {stats['cameras']} cameras")
+                        if stats["missing_textures"]:
+                            detail += f", missing textures {sorted(stats['missing_textures'])[:5]}"
+                    print(f"{rel}{':' + label if label else ''}: {status}{detail}")
+    print(f"{sum(counts.values())} model files in {time.time() - start:.0f} s: "
+          + ", ".join(f"{v} {k}" for k, v in sorted(counts.items())))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="command", required=True)
+    e = sub.add_parser("export")
+    e.add_argument("paths", nargs="+")
+    e.add_argument("-o", "--output", required=True)
+    e.add_argument("--root", help="folder the output paths are relative to (default: each folder given)")
+    e.add_argument("-j", "--jobs", type=int)
+    e.add_argument("--without", help="comma-separated record names to leave out (e.g. goscript,wall)")
+    e.add_argument("--skip-existing", action="store_true", help="leave out disc files already exported")
+    e.add_argument("-v", "--verbose", action="store_true")
+    e.set_defaults(func=command_export)
+    i = sub.add_parser("import")
+    i.add_argument("original", help="the disc file the glTF was exported from")
+    i.add_argument("glb", help="the edited .glb (for an archive, the folder of <key>.glb)")
+    i.add_argument("-o", "--output", required=True)
+    i.add_argument("--rebuild", action="store_true", help="write every model and motion anew")
+    i.add_argument("--exact-textures", action="store_true",
+                   help="store changed textures as RGBA8 (exact, up to 8x larger) instead of in their disc format")
+    i.set_defaults(func=command_import)
+    r = sub.add_parser("roundtrip")
+    r.add_argument("paths", nargs="+")
+    r.add_argument("--root")
+    r.add_argument("-j", "--jobs", type=int)
+    r.add_argument("--log", help="record each file's result here, and skip files already in it")
+    r.set_defaults(func=command_roundtrip)
+    args = p.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

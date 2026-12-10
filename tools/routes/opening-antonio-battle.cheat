@@ -1,0 +1,6 @@
+# Antonio's HP for opening-antonio-battle.txt (docs/cheats.md). Battle member 4
+# (lbl_80309DE4[4]) is Antonio in this battle: its config names him and its s32 HP at
+# +0x14 reads 565 of 565 at frame 28501 in Dolphin. One write, after both runs have
+# created the members (the battle seed is at 28429 in both) and before the first turn.
+# Dolphin side, paused at 28500: oracle.py write '[80309DF4]+14' 00000014
+28500 32 [0x80309DF4]+0x14 0x14

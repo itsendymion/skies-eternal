@@ -1,0 +1,513 @@
+/*
+ * --scripts <dir> and --check-scripts: on-foot enemies decide through their Lua scripts
+ * (docs/enemy-scripts.md, decision 0023).
+ *
+ * battle_ai_assign_enemy_command (src/game/battle/board_ai.c) asks
+ * skies_enemy_script_decide before it walks the enemy's disc program. With --scripts,
+ * the hook looks up the Lua by the fingerprint of the record's program
+ * (enemy_program.h) and runs it, its questions answered by the retail test table
+ * ai_tests called with the slot and the member, exactly as the step loop calls it.
+ * It returns the command and the picker; the rest of the function (running the picker,
+ * mapping the command to an action) is the game's. Without a script for the program,
+ * or without --scripts, it returns 0 and the disc's program runs.
+ *
+ * When a script fails (an error, a result that is not an action, the instruction limit,
+ * or stuck(), the disc's error loop), the hook puts back the random-number state and
+ * the member's +0x10 word as they were before the script ran, reports the failure once,
+ * and lets the disc program decide, for that program, for the rest of the session. A
+ * mod can break itself, not the game.
+ *
+ * --check-scripts runs the Lua in the shadow of the disc program: the hook saves the
+ * random-number state (game_rand_state) and the +0x10 word (the tests that take a bit
+ * clear it), runs the Lua with each question logged, puts both back and lets the step
+ * loop run. When the loop chooses, skies_enemy_script_disc_chose compares the command,
+ * the picker, the random-number state and the +0x10 word with the Lua's, and a
+ * difference stops the run (FATAL, which tools/run/run.py catches) with the Lua's
+ * questions. The first matching decision and every tenth are logged, so a run shows
+ * the check ran. The game plays the disc's choice either way.
+ *
+ * An enemy's stats (stats = { ... }, enemy_api.h) are written when its record is loaded:
+ * config_to_host (src/formats/battle_data.c) calls skies_enemy_record_loaded with each
+ * record as the disc holds it, before putting it into host order. With --scripts the hook
+ * finds the stats by the record's fingerprint and writes them over the record's first
+ * 0x8A bytes (the tables codec, src/features/tables, does the writing: a field the
+ * script leaves out keeps the disc's value). Stats that fail are reported once and the
+ * disc's stand. With --check-scripts the stats are written to a copy, and a copy that
+ * differs from the disc's record stops the run (FATAL); the game keeps the disc's.
+ *
+ * A field map's formations and encounter rates and the event battles' rows
+ * (enemy_tables.h) are written the same way, when battle_data.c converts their block:
+ * found by the block's fingerprint, written over a copy, and the copy put in place
+ * (--scripts) or compared with the disc's block (--check-scripts).
+ */
+
+#include "platform.h"
+#include "../../game/include/battle_data.h"
+#include "../../formats/enemy_program.h"
+#include "enemy_api.h"
+#include "script_api_generated.h"
+#include "enemy_tables.h"
+#include "scripting.h"
+#include "tables.h"
+
+#include "lua.h"
+
+
+#include <stdint.h>
+#include <time.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MODULE "skies::scripts"
+
+/* The retail test table (board_ai.c declares it with the member's own type). */
+extern int (*ai_tests[])(int slot, void *member);
+/* game_rand's state (src/engine/platform/stdlib.c). */
+extern int game_rand_state;
+
+/* ship_hook.c */
+int skies_ship_scripts_open(const char *dir, int check);
+
+static char folder[1024];
+static int enabled;
+static int checking;
+static lua_State *state;
+
+/* Programs whose script failed this session: the disc program decides for them. */
+#define FAILED_SLOTS 64
+static uint64_t failed[FAILED_SLOTS];
+static int failed_count;
+
+static unsigned long decisions;
+static unsigned long checked;
+
+/* The stats layout (config/game_tables.json's "enemy"), and the records' stats checked. */
+static const SkiesTableDef *stats_layout;
+static unsigned long stats_checked;
+static unsigned long tables_checked;
+
+void skies_scripts_configure(const char *directory) {
+    snprintf(folder, sizeof(folder), "%s", directory);
+    enabled = 1;
+}
+
+/* The scripts folder (--scripts, or the port's own by default), or NULL under --no-scripts.
+ * Its mods' files/ folders give disc files (src/features/modfiles/mod_files.c). */
+const char *skies_scripts_folder(void) { return folder[0] != 0 ? folder : NULL; }
+
+/* Scripts by default (design step 6): the folder is the port's own, and the field scripts
+ * stay behind an explicit --scripts until they have passed their own soaks. */
+static int by_default;
+
+void skies_scripts_configure_default(void) {
+    const char *own = skies_user_folder();
+    if (own == NULL) {
+        skies_log(SKIES_LOG_WARNING, MODULE, "no folder of the port's own: the disc's enemy programs play");
+        return;
+    }
+    snprintf(folder, sizeof(folder), "%sscripts", own);
+    enabled = 1;
+    by_default = 1;
+}
+
+/* Whether <dir>/retail was written by this converter (its extraction.txt says so). */
+static int extraction_current(const char *dir) {
+    char path[1200], line[128];
+    int version = -1;
+    FILE *file;
+    snprintf(path, sizeof(path), "%s/retail/extraction.txt", dir);
+    file = fopen(path, "rb");
+    if (file == NULL) {
+        return 0;
+    }
+    while (fgets(line, sizeof(line), file) != NULL) {
+        if (sscanf(line, "converter %d", &version) == 1) {
+            break;
+        }
+    }
+    fclose(file);
+    return version == SKIES_ENEMY_CONVERTER_VERSION;
+}
+
+/* Converts the disc's scripts into <dir>/retail as --extract-scripts would, through a
+ * folder of this process's own and a rename, so two copies of the game starting at once
+ * (the replay suite) never read a half-written folder. A mods/ folder beside it is left
+ * alone. Returns 0 when the extraction failed or could not be put in place. */
+static int extract_default(const char *dir) {
+    char temp[1200], fresh[1300], retail[1200], old[1200];
+    unsigned long tag = (unsigned long)time(NULL) ^ ((unsigned long)(uintptr_t)&tag >> 4);
+    int ok;
+
+    skies_log(SKIES_LOG_INFO, MODULE,
+              "converting your disc's enemy scripts into %s/retail (once; again after an update that changes "
+              "them). --no-scripts skips this.", dir);
+    snprintf(temp, sizeof(temp), "%s/.extract-%lx", dir, tag);
+    snprintf(fresh, sizeof(fresh), "%s/retail", temp);
+    snprintf(retail, sizeof(retail), "%s/retail", dir);
+    snprintf(old, sizeof(old), "%s/.old-%lx", dir, tag);
+    skies_script_remove_tree(temp);
+    ok = skies_extract_scripts(temp);
+    if (ok && !extraction_current(dir)) {
+        skies_script_rename(retail, old); /* fails harmlessly when there is none */
+        ok = skies_script_rename(fresh, retail) || extraction_current(dir);
+        skies_script_remove_tree(old);
+    }
+    skies_script_remove_tree(temp);
+    return ok && extraction_current(dir);
+}
+
+void skies_scripts_check_enable(void) { checking = 1; }
+
+static void report(int level, const char *message) {
+    SkiesLogLevel levels[] = {SKIES_LOG_INFO, SKIES_LOG_WARNING, SKIES_LOG_ERROR};
+    skies_log(levels[level < 0 || level > 2 ? 2 : level], MODULE, "%s", message);
+}
+
+/* Loads <dir>/retail (what --extract-scripts wrote). Returns 0 when --scripts names a
+ * folder with nothing to load. */
+int skies_scripts_load(void) {
+    char retail[1100];
+
+    skies_script_set_reporter(report);
+    if (!enabled) {
+        if (checking) {
+            skies_log(SKIES_LOG_ERROR, MODULE, "--check-scripts needs the scripts (it cannot go with --no-scripts)");
+            return 0;
+        }
+        return 1;
+    }
+    if (by_default && !extraction_current(folder) && !extract_default(folder)) {
+        skies_log(SKIES_LOG_WARNING, MODULE,
+                  "the enemy scripts could not be converted into %s: the disc's enemy programs play", folder);
+        enabled = 0;
+        if (checking) {
+            skies_log(SKIES_LOG_ERROR, MODULE, "--check-scripts needs the scripts");
+            return 0;
+        }
+        skies_script_set_reporter(report);
+        return 1;
+    }
+    skies_script_set_reporter(report);
+    state = skies_script_open(folder);
+    if (state == NULL) {
+        skies_log(SKIES_LOG_ERROR, MODULE, "Lua could not start");
+        return 0;
+    }
+    skies_enemy_api_install(state);
+    /* The schema's constant sets (element.red, ...) and the generated ones the folder has
+     * (names/items.lua, which the drops name; the scripts' own moves and spells). */
+    snprintf(retail, sizeof(retail), "%s/retail", folder);
+    skies_tables_install_constants(state, retail);
+    stats_layout = skies_tables_layout("enemy");
+    if (skies_enemy_scripts_load_with_mods(state, folder) == 0) {
+        skies_log(SKIES_LOG_ERROR, MODULE,
+                  "no enemy scripts in %s: run the game once with --extract-scripts %s to convert them from your disc",
+                  retail, folder);
+        return 0;
+    }
+    /* The ship battles' scripts, in a state of their own (ship_hook.c). */
+    if (!skies_ship_scripts_open(folder, checking)) {
+        skies_log(SKIES_LOG_ERROR, MODULE, "Lua could not start for the ship battles");
+        return 0;
+    }
+    /* The field scripts, compiled as field_script_load loads them (field_hook.c); only
+     * with --scripts (by_default above). */
+    if (!by_default && !skies_field_scripts_open(retail)) {
+        skies_log(SKIES_LOG_ERROR, MODULE, "Lua could not start for the field scripts");
+        return 0;
+    }
+    if (checking) {
+        skies_log(SKIES_LOG_INFO, MODULE,
+                  "--check-scripts: each enemy decision and enemy ship play runs the disc's program beside the Lua");
+    }
+    return 1;
+}
+
+static int has_failed(uint64_t fingerprint) {
+    for (int i = 0; i < failed_count; i++) {
+        if (failed[i] == fingerprint) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* --------------------------------------------------------------------------- */
+/* The game's answers */
+
+typedef struct Asking {
+    int slot;
+    void *member;
+    int count;
+    short index[64];
+    unsigned char answer[64];
+} Asking;
+
+static int ask_game(void *context, int index) {
+    Asking *asking = context;
+    int answer = ai_tests[index](asking->slot, asking->member) != 0;
+    if (asking->count < 64) {
+        asking->index[asking->count] = (short)index;
+        asking->answer[asking->count] = (unsigned char)answer;
+    }
+    asking->count++;
+    return answer;
+}
+
+static void write_questions(const Asking *asking, char *out, size_t size) {
+    size_t n = 0;
+    out[0] = 0;
+    for (int i = 0; i < asking->count && i < 64 && n + 48 < size; i++) {
+        n += (size_t)snprintf(out + n, size - n, "%s%s=%s", i ? ", " : "", skies_api_tests[asking->index[i]].lua,
+                              asking->answer[i] ? "yes" : "no");
+    }
+    if (asking->count == 0) {
+        snprintf(out, size, "no questions");
+    }
+}
+
+/* The shadow run's result, waiting for the disc program's choice. */
+static struct {
+    int pending;
+    int slot;
+    int result;
+    int command;
+    int picker;
+    int random_after;
+    unsigned int word_after;
+    uint64_t fingerprint;
+    Asking asking;
+    char error[512];
+} shadow;
+
+/* --------------------------------------------------------------------------- */
+/* The hooks */
+
+/*
+ * Called by battle_ai_assign_enemy_command for an enemy without status 0x800, before its
+ * step loop. Returns 1 with the command and the picker (-1 the enemy itself) when the
+ * Lua decided; 0 lets the disc program run.
+ */
+int skies_enemy_script_decide(int slot, void *member, short *command, short *picker) {
+    SkiesBattleMember *record = member;
+    const SkiesEnemyConfig *config;
+    uint64_t fingerprint;
+    int random_before = game_rand_state;
+    unsigned int word_before;
+    int result, chosen_command = 0, chosen_picker = -1;
+    char error[512];
+    Asking asking;
+    SkiesEnemyAiBackend backend = {ask_game, &asking};
+
+    shadow.pending = 0;
+    if (state == NULL) {
+        return 0;
+    }
+    config = HOST(record->config);
+    fingerprint = skies_enemy_program_fingerprint(&config->steps_8A[0][0]);
+    if (has_failed(fingerprint) || !skies_enemy_ai_has(state, fingerprint)) {
+        return 0;
+    }
+    word_before = record->field_10;
+    memset(&asking, 0, sizeof(asking));
+    asking.slot = slot;
+    asking.member = member;
+    error[0] = 0;
+    result = skies_enemy_ai_decide(state, fingerprint, &backend, &chosen_command, &chosen_picker, error, sizeof(error));
+    decisions++;
+
+    if (checking) {
+        shadow.pending = 1;
+        shadow.slot = slot;
+        shadow.result = result;
+        shadow.command = chosen_command;
+        shadow.picker = chosen_picker;
+        shadow.random_after = game_rand_state;
+        shadow.word_after = record->field_10;
+        shadow.fingerprint = fingerprint;
+        shadow.asking = asking;
+        snprintf(shadow.error, sizeof(shadow.error), "%s", error);
+        game_rand_state = random_before;
+        record->field_10 = word_before;
+        return 0;
+    }
+    if (result == SKIES_AI_DECIDED) {
+        *command = (short)chosen_command;
+        *picker = (short)chosen_picker;
+        return 1;
+    }
+    /* The disc program decides, from the state the script found. */
+    game_rand_state = random_before;
+    record->field_10 = word_before;
+    if (failed_count < FAILED_SLOTS) {
+        failed[failed_count++] = fingerprint;
+    }
+    if (result == SKIES_AI_STUCK) {
+        skies_log(SKIES_LOG_WARNING, MODULE,
+                  "program %016llx: the script reached stuck() (the disc program's error loop); the disc program "
+                  "decides for it from now on",
+                  (unsigned long long)fingerprint);
+    } else {
+        skies_log(SKIES_LOG_ERROR, MODULE, "%s; the disc program decides for it from now on", error);
+    }
+    return 0;
+}
+
+/*
+ * Called by config_to_host (src/formats/battle_data.c) with each enemy record it is about
+ * to put into host order, in the disc's byte order. Writes the record's scripted stats
+ * over its first 0x8A bytes (--scripts) or compares them with the disc's (--check-scripts).
+ */
+void skies_enemy_record_loaded(unsigned char *record) {
+    unsigned char copy[SKIES_ENEMY_RECORD_SIZE];
+    const char *where = "?";
+    char error[512];
+    uint64_t fingerprint;
+    int at, written;
+
+    if (state == NULL || stats_layout == NULL) {
+        return;
+    }
+    fingerprint = skies_enemy_record_fingerprint(record);
+    if (has_failed(fingerprint)) {
+        return;
+    }
+    memcpy(copy, record, sizeof(copy));
+    written = skies_enemy_stats_write(state, stats_layout, copy, &where, error, sizeof(error));
+    if (written == 0) {
+        return;
+    }
+    if (written < 0) {
+        if (failed_count < FAILED_SLOTS) {
+            failed[failed_count++] = fingerprint;
+        }
+        skies_log(SKIES_LOG_ERROR, MODULE, "%s: its stats: %s; the disc's stats stand", where, error);
+        return;
+    }
+    for (at = 0; at < SKIES_ENEMY_STATS_SIZE && copy[at] == record[at]; at++) {
+    }
+    if (checking) {
+        if (at < SKIES_ENEMY_STATS_SIZE) {
+            skies_log(SKIES_LOG_FATAL, MODULE,
+                      "--check-scripts: %s: its stats give byte +0x%02X as 0x%02X, the disc's record has 0x%02X", where,
+                      at, copy[at], record[at]);
+            skies_exit(1);
+        }
+        stats_checked++;
+        if (stats_checked == 1 || stats_checked % 10 == 0) {
+            skies_log(SKIES_LOG_INFO, MODULE, "--check-scripts: %lu enemy records' stats, all as the disc's",
+                      stats_checked);
+        }
+        return;
+    }
+    if (at < SKIES_ENEMY_STATS_SIZE) {
+        memcpy(record, copy, SKIES_ENEMY_STATS_SIZE);
+        skies_log(SKIES_LOG_INFO, MODULE, "%s: stats from its script", where);
+    }
+}
+
+/* A formations, rates or events block about to be put into host order (enemy_tables.h). */
+static void block_loaded(int kind, unsigned char *block, unsigned int length) {
+    SkiesEnemyBlock table;
+    unsigned char *copy;
+    const char *where = "?";
+    char error[512];
+    size_t at;
+    int written;
+
+    if (state == NULL || !skies_enemy_block_find(kind, block, length, &table) || has_failed(table.fingerprint)) {
+        return;
+    }
+    copy = malloc(table.extent);
+    if (copy == NULL) {
+        return;
+    }
+    memcpy(copy, block, table.extent);
+    written = skies_enemy_block_write(state, &table, copy, &where, error, sizeof(error));
+    if (written == 0) {
+        if (checking) {
+            skies_log(SKIES_LOG_WARNING, MODULE, "--check-scripts: no %s call for this block (%016llx); the disc's play",
+                      skies_enemy_block_call(kind), (unsigned long long)table.fingerprint);
+        }
+        free(copy);
+        return;
+    }
+    if (written < 0) {
+        if (failed_count < FAILED_SLOTS) {
+            failed[failed_count++] = table.fingerprint;
+        }
+        skies_log(SKIES_LOG_ERROR, MODULE, "%s: %s; the disc's stand", where, error);
+        free(copy);
+        return;
+    }
+    for (at = 0; at < table.extent && copy[at] == block[at]; at++) {
+    }
+    if (checking) {
+        if (at < table.extent) {
+            skies_log(SKIES_LOG_FATAL, MODULE,
+                      "--check-scripts: %s gives byte +0x%zX of its block as 0x%02X; the disc has 0x%02X", where, at,
+                      copy[at], block[at]);
+            skies_exit(1);
+        }
+        tables_checked++;
+        if (tables_checked == 1 || tables_checked % 10 == 0) {
+            skies_log(SKIES_LOG_INFO, MODULE, "--check-scripts: %lu formation, rate and event tables, all as the disc's",
+                      tables_checked);
+        }
+    } else if (at < table.extent) {
+        memcpy(block, copy, table.extent);
+        skies_log(SKIES_LOG_INFO, MODULE, "%s: from its script", where);
+    }
+    free(copy);
+}
+
+void skies_enemy_formations_loaded(unsigned char *block, unsigned int length) {
+    block_loaded(SKIES_ENEMY_FORMATIONS, block, length);
+}
+
+void skies_enemy_rates_loaded(unsigned char *block, unsigned int length) {
+    block_loaded(SKIES_ENEMY_RATES, block, length);
+}
+
+void skies_enemy_events_loaded(unsigned char *block, unsigned int length) {
+    block_loaded(SKIES_ENEMY_EVENTS, block, length);
+}
+
+/*
+ * Called by battle_ai_assign_enemy_command when its step loop reaches a choice step,
+ * with the command and the step's `next` (the picker byte). With --check-scripts,
+ * compares the shadow run's result with it.
+ */
+void skies_enemy_script_disc_chose(int slot, void *member, int command, int next) {
+    SkiesBattleMember *record = member;
+    int picker = (unsigned char)next;
+    char questions[2048];
+
+    if (!shadow.pending || shadow.slot != slot) {
+        return;
+    }
+    shadow.pending = 0;
+    picker = picker == 0xFF ? -1 : skies_api_pickers[picker + 1].canonical;
+    if (shadow.picker >= 0) {
+        shadow.picker = skies_api_pickers[shadow.picker + 1].canonical;
+    }
+    checked++;
+    if (shadow.result == SKIES_AI_DECIDED && shadow.command == command && shadow.picker == picker &&
+        shadow.random_after == game_rand_state && shadow.word_after == record->field_10) {
+        if (checked == 1 || checked % 10 == 0) {
+            skies_log(SKIES_LOG_INFO, MODULE, "--check-scripts: %lu enemy decisions, all as the disc's", checked);
+        }
+        return;
+    }
+    write_questions(&shadow.asking, questions, sizeof(questions));
+    skies_log(SKIES_LOG_FATAL, MODULE,
+              "--check-scripts: slot %d, program %016llx: the disc program chose command %d with picker %d "
+              "(random state %08x, +0x10 word %08x); the Lua %s command %d with picker %d (random state %08x, "
+              "+0x10 word %08x) after asking %s%s%s",
+              slot, (unsigned long long)shadow.fingerprint, command, picker, (unsigned int)game_rand_state,
+              record->field_10, shadow.result == SKIES_AI_DECIDED ? "chose" : "failed; it had", shadow.command,
+              shadow.picker, (unsigned int)shadow.random_after, shadow.word_after, questions,
+              shadow.error[0] ? ": " : "", shadow.error);
+    skies_exit(1);
+}

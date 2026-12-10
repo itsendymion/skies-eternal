@@ -1,0 +1,730 @@
+{
+  "_comment": "Curated facts about platform functions the game calls, read by tools/inventory/inventory.py. Keys are decomp symbols. 'name' sets the SDK name when the decomp records none; 'policy' overrides the aurora/libc classification. Every entry cites its evidence in the decomp. 'name_evidence' records how a name was established when 'evidence' explains the policy.",
+  "fn_8023272C": {
+    "name": "OSSetPeriodicAlarm",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: The source stores period at +0x20 and start = __OSTimeToSystemTime(start) at +0x28, then calls InsertAlarm(alarm, 0, handler), all inside OSDisableInterrupts/OSRestoreInterrupts. That is the exact OSAlarm.c body, and it sits right after OSSetAlarm."
+  },
+  "fn_802327A8": {
+    "name": "OSCancelAlarm",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns early when handler==0. Otherwise it unlinks the alarm from AlarmQueue (0x80347910) and, when the head is removed, re-arms the next alarm through an inlined SetTimer (PPCMtdec with 0, the delta, or a 0x7FFFFFFF clamp). It then clears handler. This is the canonical OSCancelAlarm."
+  },
+  "fn_80232EF0": {
+    "name": "DCStoreRangeNoSync",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: A dcbst loop over 32-byte blocks that ends in a plain blr, so it has no sc/sync. fn_80232E94 (the one used before card writes and by game DCStoreRange calls) is the synced DCStoreRange. The OSCache.c order DCFlushRange, DCStoreRange, DCFlushRangeNoSync, DCStoreRangeNoSync matches the addresses."
+  },
+  "fn_8023369C": {
+    "name": "OSGetStackPointer",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: An 8-byte nofralloc 'mr r3,r1; blr'. It lies in OSContext.c between OSLoadContext and the OSSwitchFiber-like fn_802336A4 / OSClearContext, which is the SDK order (OSLoadContext, OSGetStackPointer, OSSwitchStack/Fiber, OSClearContext)."
+  },
+  "fn_80234444": {
+    "name": "OSFatal",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Steps in order: disable interrupts and the scheduler, clear and set FatalParam.context, __OSStopAudioSystem, set the VI pre/post retrace callbacks to NULL, VISetBlack/VIFlush. Then it waits for a retrace, loops __OSCallShutdownFunctions(FALSE) and calls it again with TRUE, and sets exception handler 8 to OSDefaultExceptionHandler. Next come GXAbortFrame, OSSetArenaLo(0x81200000) and OSSetArenaHi(bootinfo FSTLocation at 0x38). Finally it stores fg/bg/msg and calls OSSwitchFiber(Halt, OSGetArenaHi()). This is the OSFatal.c body exactly."
+  },
+  "fn_80234F3C": {
+    "name": "OSLoadFont",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: The asm calls OSGetFontEncode (fn_80234E58) and then ReadROM (fn_80234EB0). For SJIS it reads 0x4D000 bytes at 0x1AFF00; for ANSI it reads 0x3000 at 0x1FCF00 (lis 0x20). It checks for the 'Yay0' header, calls Decode (fn_80234CE4) and expands with GetFontCode (fn_80234B48). The caller passes (fontData, tmp) after allocating buffers sized by encode, which fits u32 OSLoadFont(OSFontHeader*, void*)."
+  },
+  "fn_80235270": {
+    "name": "OSGetFontTexel",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: ScreenReport is matched from authentic OSFatal.c source, and its only external relocation binds OSGetFontTexel to fn_80235270. The asm has SJIS lead-byte range checks (0x81-0x9F, 0xE0-0xFC) and an inlined encode check, calls GetFontCode, and packs 4-bit nibble texels. The game calls it as (string, image, 0, 6, &width), which fits the prototype."
+  },
+  "fn_802368A8": {
+    "name": "OSGetResetButtonState",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Reads the PI register at 0xCC003000 for bit 0x10000 (RESET switch). It debounces with __OSGetSystemTime using thresholds of 100us and 40ms derived from __OSBusClock. It also has the 0x800030E3 GameChoice auto-reset logic, measured from __OSStartTime, that toggles every 2 seconds. This is canonical OSResetSW.c, and it comes right after __OSResetSWInterruptHandler."
+  },
+  "fn_80237328": {
+    "name": "OSGetSoundMode",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Takes the SRAM lock with an inlined __OSLockSram, returns (sram->flags & 4) ? 1 : 0 (stereo bit), then calls UnlockSram(FALSE, 0). This matches OSRtc.c OSGetSoundMode, placed after __OSSyncSram/__OSCheckSram."
+  },
+  "fn_802373A8": {
+    "name": "OSSetSoundMode",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Computes mode = (mode<<2)&4 and locks SRAM. If the bit is unchanged it unlocks without commit; otherwise it clears flag bit 4, ORs in mode and unlocks with commit. This is the exact OSSetSoundMode, and it directly follows OSGetSoundMode."
+  },
+  "fn_80238D74": {
+    "name": "PSMTXRotRad",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (m, axis, rad): sine = fn_80262A10(rad), where fn_80262A10 wraps fn_80262840, the fdlibm sin (its kernel switch is sin/cos/-sin/-cos). cosine = fn_80262A34(rad). It then calls fn_80238DE4, the paired-single PSMTXRotTrig that does ori axis|0x20 and compares with 'x'/'y'/'z'. This is the exact mtx.c body."
+  },
+  "fn_80238F44": {
+    "name": "PSMTXRotAxisRad",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (m, const Vec *axis, rad) takes sinf/cosf, then calls fn_80238E94. fn_80238E94 normalizes the axis with frsqrte and builds the 1-cos rotation, i.e. __PSMTXRotAxisRadInternal. It sits right before PSMTXTrans (fn_80238FB4), which is the SDK mtx.c order."
+  },
+  "fn_802390B4": {
+    "name": "PSMTXMultVec",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: The paired-single sequence is identical to SDK PSMTXMultVec. It loads src xy, then z with W=1 so translation is included, applies ps_mul/ps_madd/ps_sum0 to rows 0x0/0x8, 0x10/0x18 and 0x20/0x28, and stores 3 floats. It is the first function after PSMTXQuat (fn_80239010)."
+  },
+  "fn_80239108": {
+    "name": "PSMTXMultVecArray",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (m, src, dst, count): subi count,1; mtctr; ps_merge00/11 of the rows; ps_madds0 against the translation pair (f3); psq_lu/psq_stu loop. This is the SDK PSMTXMultVecArray pipeline."
+  },
+  "fn_80239194": {
+    "name": "PSMTXMultVecSR",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It does ps_mul and ps_sum0 on the row xy, then ps_madd with the row's [2..3] pair against (z,1) from a W=1 load. This is the exact SDK PSMTXMultVecSR instruction order. There is no loop, and it follows MultVecArray."
+  },
+  "fn_802391E8": {
+    "name": "PSMTXMultVecArraySR",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It loads m[r][2] with psq_l W=1 (offsets 0x8, 0x18, 0x28) and uses ps_muls0 instead of ps_madds0 against translation, with a count loop. This matches SDK PSMTXMultVecArraySR exactly."
+  },
+  "fn_80239270": {
+    "name": "C_MTXFrustum",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (Mtx44, t, b, l, r, n, f): tmp = 1/(r-l); m00 = 2n*tmp; m02 = (r+l)*tmp; m11 = 2n/(t-b); m12 = (t+b)/(t-b); m22 = -n/(f-n); m23 = -(f*n)/(f-n); m32 = -1. This is the SDK mtx44.c body with the same argument order."
+  },
+  "fn_8023930C": {
+    "name": "C_MTXOrtho",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Same argument order. m00 = 2/(r-l); m03 = -(r+l)/(r-l); m11 = 2/(t-b); m13 = -(t+b)/(t-b); m22 = -1/(f-n); m23 = -f/(f-n); m33 = 1. This is exactly SDK C_MTXOrtho."
+  },
+  "fn_802393A4": {
+    "name": "PSVECSubtract",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: psq_l xy of a and b, ps_sub, store xy; then z with W=1, ps_sub, store. This is the SDK PSVECSubtract sequence (0x24 bytes)."
+  },
+  "fn_802393C8": {
+    "name": "PSVECNormalize",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It loads 0.5 and 3.0, sums the squares with ps_mul/ps_madd/ps_sum0, then frsqrte plus one NR step (fmuls, fmuls by half, fnmsubs with three, fmuls), then ps_muls0 on xy and z and stores them. This is the exact SDK PSVECNormalize."
+  },
+  "fn_8023940C": {
+    "name": "PSVECSquareMag",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: psq_l xy, ps_mul, lfs z, ps_madd, ps_sum0, returning f1. This is the SDK PSVECSquareMag (0x18 bytes)."
+  },
+  "fn_80239424": {
+    "name": "PSVECMag",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It computes the square magnitude, builds zero as half-half, and branches out with fcmpu/beq when it is zero. Otherwise it does frsqrte plus NR and returns sqmag*rsqrt. This is the SDK PSVECMag sequence."
+  },
+  "fn_80239468": {
+    "name": "PSVECDotProduct",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It loads yz at +4 of both inputs and does ps_mul, loads xy at +0 and does ps_madd, then ps_sum0 into f1. This is the SDK PSVECDotProduct instruction sequence."
+  },
+  "fn_80239488": {
+    "name": "PSVECCrossProduct",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Its ps_merge10/ps_mul/ps_muls0/ps_msub x2/ps_merge11/ps_merge01/ps_neg sequence stores x at +0 and yz at +4. This is the SDK PSVECCrossProduct."
+  },
+  "fn_802394C4": {
+    "name": "C_QUATSlerp",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It takes a 4D dot product, negates and flips tq when it is below 0, and tests cos <= 1-QUAT_EPSILON (0.99999). On that path it does acosf (fn_80262A58 wraps acos) and sinf ratios; otherwise it lerps with tp = 1-t and tq *= t. This is the exact SDK quat.c C_QUATSlerp."
+  },
+  "fn_8023A8E0": {
+    "name": "DVDClose",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Body is DVDCancel(&fi->cb); return TRUE. fn_8023D088 is DVDCancel: it calls DVDCancelAsync (fn_8023CE18) with cbForCancelSync (fn_8023D134), then loops OSSleepThread on block->state/command. It follows DVDOpen (fn_8023A818, which carries the 'file not found' OSReport), matching dvdfs.c."
+  },
+  "fn_8023CD10": {
+    "name": "DVDGetCommandBlockStatus",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Under OSDisableInterrupts it reads block->state (+0xC); if that is 3 (COVER_CLOSED) it returns 1 (BUSY), else the state. This is the exact SDK body."
+  },
+  "fn_8023D160": {
+    "name": "DVDCheckDisk",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It derives the state from FatalErrorFlag, PausingFlag, executing and DummyCommandBlock. States 1/2/9/10 give TRUE; -1/3-7/11 give FALSE; 0/8 read __DIRegs[1] (0xCC006004) and test bits 2 and 0. This is the exact SDK dvd.c DVDCheckDisk switch."
+  },
+  "fn_8023DC88": {
+    "name": "VISetPreRetraceCallback",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It swaps lbl_80347A74 under interrupt disable and returns the old value. The retrace handler fn_8023DA58 calls lbl_80347A74 via blrl at 0x8023DB24 with retraceCount, right after retraceCount++ and before VISetRegs work, so this is PreCB."
+  },
+  "fn_8023DCCC": {
+    "name": "VISetPostRetraceCallback",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It swaps lbl_80347A78, which the retrace handler calls at 0x8023DC4C at the end, after the register flush. That makes it PostCB."
+  },
+  "fn_8023E928": {
+    "name": "VIConfigure",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: From the asm: OSDisableInterrupts, then a block of 7 OSReports where the first and last are the same string (+0x260), which is the DEBUG_PAL caution banner. It switches on tv/nonInter, passes the forbidden-mode message to fn_801DBA70 with tvInBootrom, calls getTiming (fn_8023DD10), and makes many updates to the shadow change mask lbl_80347A88/8C. It sits between setVerticalRegs and VIConfigurePan."
+  },
+  "fn_8023F614": {
+    "name": "VISetNextFrameBuffer",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Under interrupt disable it sets HorVer.bufAddr = fb and FBSet = 1, then calls setFbbRegs(&HorVer, &tfbb, &bfbb, &rtfbb, &rbfbb). The offsets fit the SDK HorVer layout with HorVer at lbl_803181C8+0xF0: bufAddr +0x30, tfbb +0x34, bfbb +0x38, rtfbb +0x4C, rbfbb +0x50."
+  },
+  "fn_8023F680": {
+    "name": "VIGetCurrentFrameBuffer",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns lbl_80347AAC. The retrace handler stores NextBufAddr (lbl_80347AA8) into it at 0x8023DC18, so it is CurrBufAddr. VIGetNextFrameBuffer would read HorVer.bufAddr instead."
+  },
+  "fn_8023F688": {
+    "name": "VISetBlack",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: It sets HorVer.black (+0x40, i.e. 0x130) = arg, then calls setVerticalRegs(AdjustedDispPosY, DispSizeY, tm->equ, acv, prbOdd, prbEven, psbOdd, psbEven, black). This is the exact SDK VISetBlack."
+  },
+  "fn_8023F704": {
+    "name": "VIGetRetraceCount",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns lbl_80347A64, which the retrace handler increments and passes to the Pre/Post callbacks (retraceCount). It is followed by getCurrentFieldEvenOdd (fn_8023F70C, which reads VI regs 0xCC00202C/2E) and then VIGetNextField, as in vi.c."
+  },
+  "fn_80241FC8": {
+    "name": "ARGetDMAStatus",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Under OSDisableInterrupts it returns *(u16*)0xCC00500A (__DSPRegs[5]) & 0x200. This is the exact SDK ar.c body, placed after ARRegisterDMACallback (fn_80241F84)."
+  },
+  "fn_802421B8": {
+    "name": "ARGetBaseAddress",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns the constant 0x4000, the SDK ARGetBaseAddress. It sits right after ARInit (fn_802420F4) and is followed by the 8-byte fn_802421C0, which returns a global (ARGetSize)."
+  },
+  "fn_80243C04": {
+    "name": "ARQInit",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Guarded by an init flag (lbl_80347B64). It calls OSRegisterVersion, clears the Hi/Lo queue heads, sets chunk size 0x1000 and registers the ISR fn_80243B38 through ARRegisterDMACallback. It then clears the pending and callback pointers and sets the flag, which is exactly ARQ.c ARQInit."
+  },
+  "fn_80243C74": {
+    "name": "ARQPostRequest",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Takes (request, owner, type, priority, source, dest, length, callback), fills the request and defaults the callback to __ARQCallbackHack. With interrupts disabled it enqueues to the Lo (0) or Hi (1) queue. If nothing is pending it pops the Hi task: ARStartDMA with src/dst swapped by type, then sets the pending request and callback. Otherwise it services the Lo queue. Matches ARQPostRequest."
+  },
+  "fn_80243DD0": {
+    "name": "ARQSetChunkSize",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Writes __ARQChunkSize (lbl_80347B60, the global ARQInit sets to 0x1000) rounded up to a multiple of 32. This is the exact ARQSetChunkSize."
+  },
+  "fn_80243DF0": {
+    "name": "ARQGetChunkSize",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: An 8-byte getter that returns lbl_80347B60 (the ARQ chunk size). It directly follows ARQSetChunkSize."
+  },
+  "fn_80245960": {
+    "name": "CARDGetResultCode",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns -128 when chan is outside [0,2), otherwise __CARDBlock[chan].result (offset +4 in the 0x110-byte control blocks at 0x80318360). This is the exact CARDBios.c CARDGetResultCode."
+  },
+  "fn_80245990": {
+    "name": "CARDFreeBlocks",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Calls __CARDGetControlBlock, then gets the FAT and dir blocks; if either is null it returns BROKEN (-6) through an inlined __CARDPutControlBlock. It computes byteNotUsed = sectorSize*fat[3] and counts the 127 dir entries whose fileName[0] (+8) is 0xFF. Matches CARDFreeBlocks."
+  },
+  "fn_802470A8": {
+    "name": "CARDGetXferredBytes",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns __CARDBlock[chan].xferred. It follows the CARDRdwr.c sequence BlockReadCallback, __CARDRead (0x64), BlockWriteCallback, __CARDWrite (0x64), and comes just before __CARDGetFatBlock (CARDBlock.c)."
+  },
+  "fn_80249850": {
+    "name": "CARDFormatAsync",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: A (chan, callback) wrapper that returns __CARDFormatRegionAsync(chan, encodeGetter(), callback) with no sync. This is CARDFormat.c CARDFormatAsync. The game passes a real callback."
+  },
+  "fn_80249E1C": {
+    "name": "CARDCreateAsync",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns NAMETOOLONG (-12) when strlen(name) > 32 and -128 when the size is zero or not sector-aligned. It scans 127 dir entries for a free slot and for a duplicate (gameName, company, fileName), returning EXIST (-7), NOENT (-8) or INSSPACE (-9). It then fills the entry and fileInfo and calls __CARDAllocBlock with CreateCallbackFat. Matches CARDCreateAsync."
+  },
+  "fn_8024A324": {
+    "name": "CARDReadAsync",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Checks 512-byte alignment, then calls __CARDSeek and __CARDAccess (falling back to __CARDIsPublic on NOPERM). It does DCInvalidateRange and sets the default api callback. Its first __CARDRead is clamped to the sector boundary and uses ReadCallback. This is the exact CARDRead.c CARDReadAsync."
+  },
+  "fn_8024A46C": {
+    "name": "CARDRead",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Calls fn_8024A324 (CARDReadAsync) with __CARDSyncCallback; on success it returns __CARDSync(fileInfo->chan). This is the synchronous CARDRead."
+  },
+  "fn_8024A6D4": {
+    "name": "CARDWriteAsync",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Calls __CARDSeek, rejects a non-sector-aligned offset or length with -128 and calls __CARDAccess. It then does DCStoreRange(buf), stores card->buffer and calls __CARDEraseSector with EraseCallback. This is the exact CARDWrite.c CARDWriteAsync."
+  },
+  "fn_8024A88C": {
+    "name": "CARDDeleteAsync",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Takes (chan, fileName, callback): __CARDGetFileNo, then BUSY if __CARDIsOpened. It saves startBlock, memsets the dir entry to 0xFF and calls __CARDUpdateDir with DeleteCallback, which frees the blocks. Because it takes a name, not a fileNo, it is CARDDeleteAsync and not CARDFastDeleteAsync."
+  },
+  "fn_8024AB94": {
+    "name": "CARDGetStatus",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Requires fileNo in 0..126 and runs the access/public check. It copies gameName, company, length*sectorSize, fileName, time, bannerFormat, iconAddr, iconFormat, iconSpeed and commentAddr, then calls UpdateIconOffsets and __CARDPutControlBlock. Matches CARDStat.c CARDGetStatus."
+  },
+  "fn_8024AE34": {
+    "name": "CARDSetStatus",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Wraps fn_8024ACC0 with __CARDSyncCallback and then calls __CARDSync(chan). fn_8024ACC0 is clearly CARDSetStatusAsync: it validates iconAddr < 512 and commentAddr, writes the banner/icon/comment fields, sets time from OSGetTime and calls __CARDUpdateDir. So this is CARDSetStatus."
+  },
+  "fn_8024B18C": {
+    "name": "CARDSetAttributes",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow (medium confidence), confirmed by an adversarial verifier: Takes (chan, fileNo, u8 attr): __CARDGetStatusEx (fn_8024AE7C) into a stack CARDDir, sets permission = attr, calls __CARDSetStatusExAsync (fn_8024AF38) with __CARDSyncCallback, then __CARDSync. That is CARDSetAttributes with the stripped CARDSetAttributesAsync inlined. No other CARD API takes (chan, fileNo, u8). It is the last CARD function, after the CARDStatEx helpers and before GX. The game passes attr 4 (CARD_ATTR_PUBLIC)."
+  },
+  "fn_8024C5F0": {
+    "name": "GXInitFifoLimits",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Source stores args to fifo[3]/fifo[4] (GXFifoObj hiWatermark +0xC, loWatermark +0x10); 0xC bytes; between GXInitFifoPtrs (8024C580) and GXSetCPUFifo per GXFifo.c order; caller passes (fifo, hi, lo)."
+  },
+  "fn_8024C980": {
+    "name": "GXGetGPStatus",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: gx->cpStatus(+0xC) = __cpReg[0]; five GXBool* outs get bits 0..4 (overhi, underlow, readIdle, cmdIdle, brkpt) exactly as SDK GXGetGPStatus."
+  },
+  "fn_8024C9D0": {
+    "name": "GXGetFifoBase",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns fifo[0] (GXFifoObj base); sits right before GXGetFifoSize and __GXFifoInit (8024C9E0) in GXFifo.c."
+  },
+  "fn_8024C9D8": {
+    "name": "GXGetFifoSize",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns fifo[2] (GXFifoObj size at +8); follows GXGetFifoBase, precedes __GXFifoInit."
+  },
+  "fn_8024CC34": {
+    "name": "GXGetOverflowCount",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns lbl_80347BB8, which the CP interrupt handler increments at 8024C460-C470 when cpEnable overflow and cpStatus overhi are set (then calls __GXWriteFifoIntEnable/Reset) = __GXOverflowCount; follows GXGetCPUFifo/GXGetGPFifo (CC24/CC2C); read-only so not GXResetOverflowCount."
+  },
+  "fn_8024CD94": {
+    "name": "GXSetVtxDesc",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: switch(attr) edits vcdLo(+0x14)/vcdHi(+0x18) fields per GXAttr, NRM(10)/NBT(25) via hasNormals/hasBinormals/normalType then vcdLo bits 11-12, dirtyState |= 8: SDK GXSetVtxDesc."
+  },
+  "fn_8024D294": {
+    "name": "GXSetVtxAttrFmt",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (vtxfmt, attr, cnt, type, frac) edits vatA/B/C[vtxfmt] at +0x1C/+0x3C/+0x5C with the standard VAT bit layout incl. NRM index3 bit31, sets dirtyState|=0x10 and dirtyVAT |= 1<<vtxfmt."
+  },
+  "fn_8024DA00": {
+    "name": "GXSetArray",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: NBT->NRM, cpAttr=attr-9, CP writes 0x08 / 0xA0|cpAttr phys addr (&0x3FFFFFFF) and 0xB0|cpAttr stride, caching indexBase/indexStride for cpAttr-12 in 0..3."
+  },
+  "fn_8024DA8C": {
+    "name": "GXInvalidateVtxCache",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Only writes u8 0x48 (CP invalidate vertex cache command) to the WG pipe 0xCC008000."
+  },
+  "fn_8024DD6C": {
+    "name": "GXSetNumTexGens",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: genMode(+0x204) bits 0-3 = n, XF write 0x10/0x103F/n, dirtyState(+0x4F4) |= 4; exactly SDK GXSetNumTexGens."
+  },
+  "fn_8024DE74": {
+    "name": "GXResetWriteGatherPipe",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: while (fn_80231A8C() & 1); fn_80231A8C is sync; mfspr WPAR (PPCMfwpar); then PPCMtwpar(0x0C008000); between GXFlush (8024DE18) and GXAbortFrame (8024DEA8)."
+  },
+  "fn_8024DF5C": {
+    "name": "GXSetDrawSync",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (u16 token) with interrupts off writes BP 0x48000000|token then 0x47<<24|token, GXFlush, restore, bpSent=0: SDK GXSetDrawSync."
+  },
+  "fn_8024E014": {
+    "name": "GXReadDrawSync",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Returns __peReg[7] (PE token register, offset 0xE); follows GXSetDrawSync."
+  },
+  "fn_8024E020": {
+    "name": "GXDrawDone",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Inlined GXSetDrawDone (BP 0x45000002, GXFlush, DrawDone=0) + GXWaitDrawDone (while !DrawDone OSSleepThread(&FinishQueue)); void/no args."
+  },
+  "fn_8024E0A0": {
+    "name": "GXPixModeSync",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: GX_WRITE_RAS_REG(gx->peCtrl) (field after zmode in GXData) then bpSent=0: SDK GXPixModeSync."
+  },
+  "fn_8024E0C4": {
+    "name": "GXTexModeSync",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Writes BP 0x63000000 and bpSent=0: SDK GXTexModeSync; directly follows GXPixModeSync."
+  },
+  "fn_8024E228": {
+    "name": "GXPeekARGB",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (u16 x, u16 y, u32*): EFB address 0xC8000000 | x<<2 | y<<12 with bits 22-23 cleared (ARGB, not Z), *out = *addr; caller passes (x,y,&pixel)."
+  },
+  "fn_8024E638": {
+    "name": "GXSetPointSize",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: lpSize(+0x7C) bits 8-15 = pointSize, bits 19-21 = texOffsets, BP write, bpSent=0; follows GXSetLineWidth (bits 0-7/16-18)."
+  },
+  "fn_8024E680": {
+    "name": "GXEnableTexOffsets",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: asm: suTs0[coord] (gx+0xB8+coord*4) bit 18 = line_enable, bit 19 = point_enable, BP 0x61 write of that reg, bpSent=0."
+  },
+  "fn_8024E788": {
+    "name": "GXAdjustForOverscan",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: 0x3C-byte GXRenderModeObj copy, fbWidth-=2h, efbHeight-=(2v*efbH)/xfbH, xfbHeight -= v or 2v depending on xFBmode==SF && (viTVmode&2)!=2, viWidth/viHeight -= 2h/2v, viX/YOrigin += h/v."
+  },
+  "fn_8024E8A8": {
+    "name": "GXSetDispCopySrc",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: BP 0x49 (left,top) and 0x4A (w-1,h-1) into gx+0x1E0/0x1E4 (cpDispSrc/cpDispSize)."
+  },
+  "fn_8024E938": {
+    "name": "GXSetTexCopySrc",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Same 0x49/0x4A encoding into gx+0x1F0/0x1F4 (cpTexSrc/cpTexSize)."
+  },
+  "fn_8024E9C8": {
+    "name": "GXSetDispCopyDst",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (wd, ht): cpDispStride(+0x1E8) = ((wd*2)>>5) | 0x4D<<24."
+  },
+  "fn_8024EA04": {
+    "name": "GXSetTexCopyDst",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: asm: cpTexZ(+0x200); fmt 0x13 -> peFmt 0xB; fmt 0..3 or 0x26 set cpTex bits 15-16=3 else 2; cpTexZ=(fmt&0x10)!=0; calls __GetImageTileCount (8024FD08); cpTexStride(+0x1F8) = rows*cmp | 0x4D<<24; mipmap bit 9, fmt bits 4-6 and 3."
+  },
+  "fn_8024EBE8": {
+    "name": "GXGetYScaleFactor",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (u16 efbHeight, u16 xfbHeight) -> f32 iterating scale=(256/yScale)&0x1FF with inline GetNumXfbLines until line count matches: SDK GXGetYScaleFactor algorithm."
+  },
+  "fn_8024EE20": {
+    "name": "GXSetDispCopyYScale",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (f32 vscale): BP 0x4E000000 | scale, bpSent=0, cpDisp(+0x1EC) bit10 = scale!=0x100, returns GetNumXfbLines(cpDispSize height+1, scale)."
+  },
+  "fn_8024F178": {
+    "name": "GXSetDispCopyGamma",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: SET_REG_FIELD(cpDisp(+0x1EC), 2, 7, gamma); between GXSetCopyFilter and GXCopyDisp."
+  },
+  "fn_8024F4A4": {
+    "name": "GXInitLightAttn",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (lt, a0,a1,a2,k0,k1,k2) stores six floats at +0x10..+0x24 (a[3], k[3]) of GXLightObj."
+  },
+  "fn_8024F4C0": {
+    "name": "GXInitLightAttnK",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Stores 3 floats at +0x1C..+0x24 (k0..k2), not +0x10 (A), +0x28 (pos) or +0x34 (dir)."
+  },
+  "fn_8024F4D0": {
+    "name": "GXGetLightAttnK",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Reads +0x1C..+0x24 into three f32* outs; caller fn_8023182C calls (light,&x,&y,&z); real GXGet.h function."
+  },
+  "fn_8024F4EC": {
+    "name": "GXInitLightSpot",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: cutoff outside (0,90] -> GX_SP_OFF, cosf(pi*c/180), switch FLAT/COS/COS2/SHARP/RING1/RING2 with SDK coefficients, stores a0..a2 at +0x10."
+  },
+  "fn_8024F67C": {
+    "name": "GXInitLightDistAttn",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Validates ref_dist>=0, 0<brightness<1; GX_DA_GENTLE/MEDIUM/STEEP formulas; stores k0..k2 at +0x1C."
+  },
+  "fn_8024F74C": {
+    "name": "GXInitLightPos",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Stores x,y,z at GXLightObj +0x28..+0x30 (lpos)."
+  },
+  "fn_8024F75C": {
+    "name": "GXInitSpecularDir",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Half-angle normalize(-nx,-ny,1-nz) into ldir (+0x34) and lpos = -1e18*n (+0x28): SDK GXInitSpecularDir."
+  },
+  "fn_8024F82C": {
+    "name": "GXInitLightColor",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Copies GXColor (by-value struct passed as pointer) into GXLightObj +0xC."
+  },
+  "fn_8024F838": {
+    "name": "GXLoadLightObjImm",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: asm: id=31-cntlzw(light), XF cmd 0x10 with (0x600+id*16)|0xF0000, three zero words, color (+0xC), six psq_st of +0x10..+0x3C, bpSent=1."
+  },
+  "fn_8024FA9C": {
+    "name": "GXSetNumChans",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: genMode(+0x204) bits 4-6 = n, XF write 0x1009, dirtyState |= 4."
+  },
+  "fn_8024FAE0": {
+    "name": "GXSetChanCtrl",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: 7 args build XF color control (mat src bit0, enable bit1, light mask bits 2-5/11-14, amb src bit6, diff fn 7-8, attn bits 9-10), writes XF 0x100E+(chan&3), plus 0x1010/0x1011 for chan 4/5, bpSent=1."
+  },
+  "fn_8024FBAC": {
+    "name": "GXGetTexBufferSize",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (w,h,fmt,mipmap,max_lod) per-format tile shifts, 64-byte tiles for RGBA8/Z24X8 else 32, sums mip levels; returns u32."
+  },
+  "fn_8024FDD0": {
+    "name": "GXInitTexObj",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (obj, image, w, h, fmt, wrapS, wrapT, mipmap): memset 0x20, mode0 wrap/filter, maxLOD 16*log2(max dim), image0 w-1/h-1/fmt, image3 = ptr>>5, loadFmt/loadCnt by format, flags."
+  },
+  "fn_80250044": {
+    "name": "GXInitTexObjCI",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Calls fn_8024FDD0 (GXInitTexObj: mipmap flag bit0, sets flags|=2) with the first 8 args, then clears flags bit 1 at +0x1F and stores tlut_name at +0x18. This matches the SDK body exactly. Caller fn_8029976C pairs it with GXInitTlutObj/GXLoadTlut."
+  },
+  "fn_8025008C": {
+    "name": "GXInitTexObjLOD",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Same as the SDK field by field: lod_bias clamped to -4/3.99 and stored *32 at mode0 bits 9-16, mag at bit 4, GX2HWFiltConv[min] at bits 5-7, !edge_lod at bit 8, bits 17/18 cleared, aniso at bits 19-20, bias_clamp at bit 21, min/max lod clamped to 0..10 and stored *16 in mode1 bytes 0/1."
+  },
+  "fn_80250228": {
+    "name": "GXGetTexObjLODAll",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Exact inverse of GXInitTexObjLOD with 8 out-pointers; the prototype matches the GXGet.h declaration. The preceding 8-byte fn_80250220 fits GXGetTexObjUserData, consistent with GXTexture.c order."
+  },
+  "fn_802504A4": {
+    "name": "GXLoadTexObj",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: region = gx->texRegionCallback(obj,id) at gx+0x410, then fn_8025030C(obj, region, id), i.e. GXLoadTexObjPreLoaded. This is the SDK body."
+  },
+  "fn_802504F8": {
+    "name": "GXInitTlutObj",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: tlut=0, fmt at bits 10-11, loadTlut0 = (lut&0x3FFFFFFF)>>5 with BP id 0x64, numEntries stored as u16. Matches the SDK exactly."
+  },
+  "fn_80250540": {
+    "name": "GXLoadTlut",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Calls tlutRegionCallback (gx+0x414), then __GXFlushTextureState, writes obj->loadTlut0 and r->loadTlut1 as BP regs, flushes again, puts loadTlut1&0x3FF into tlut bits 0-9 and copies the obj into r->tlutObj. Same as the SDK."
+  },
+  "fn_80250850": {
+    "name": "GXInvalidateTexAll",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Writes BP 0x66001000 and 0x66001100 between two __GXFlushTextureState calls. GXInit's asm calls it right before setting nextTexRgn/nextTexRgnCI (gx+0x2C8/0x2CC) and the region callbacks, as in the SDK."
+  },
+  "fn_802508AC": {
+    "name": "GXSetTlutRegionCallback",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Swaps the pointer at gx+0x414, which computes as tlutRegionCallback (texRegionCallback is at 0x410, after the 20 TlutRegions ending at 0x410), and returns the old value. GXInit calls it with fn_8024B28C right after fn_80250898(fn_8024B210)."
+  },
+  "fn_80250F74": {
+    "name": "GXSetTevDirect",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Calls fn_80250D34(stage, 0 x9). fn_80250D34 is clearly GXSetTevIndirect: it packs ind_stage/format/bias/alpha/mtx/wrap_s/wrap_t/utclod/add_prev and writes BP id stage+0x10. Its placement in GXBump.c before __GXFlushTextureState also fits."
+  },
+  "fn_80251138": {
+    "name": "GXSetTevColorIn",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: gx->tevc[stage] at gx+0x130 gets a,b,c,d as 4-bit fields at bits 12/8/4/0, then the BP write and bpSentNot=0. It sits after GXSetTevOp (0x802510AC) in GXTev.c order."
+  },
+  "fn_8025117C": {
+    "name": "GXSetTevAlphaIn",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: gx->teva[stage] at gx+0x170 gets a,b,c,d as 3-bit fields at bits 13/10/7/4, then the BP write and bpSentNot=0. This is the SDK alpha-in layout."
+  },
+  "fn_80251290": {
+    "name": "GXSetTevColor",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: u8 GXColor in 11-bit fields with BP ids 0xE0+2id and 0xE1+2id and the konst bit clear. Writes RA once and BG three times, then bpSentNot=0. This is the SDK GXSetTevColor, not S10 or KColor."
+  },
+  "fn_80251304": {
+    "name": "GXSetTevKColorSel",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Uses tevKsel[stage>>1] and sets a 5-bit field at bit 14 (odd stage) or bit 4 (even stage), the kcsel fields; KAlphaSel would use bits 19/9. The next function fn_80251370 has the same size 0x6C and fits GXSetTevKAlphaSel."
+  },
+  "fn_802513DC": {
+    "name": "GXSetTevSwapMode",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: teva[stage] bits 0-1 = ras_sel and bits 2-3 = tex_sel, then the BP write and bpSentNot=0. This is the SDK body, and GXSetTevSwapModeTable (0x98) follows."
+  },
+  "fn_802514C8": {
+    "name": "GXSetAlphaCompare",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: BP 0xF3 with ref0 at bits 0-7, ref1 at 8-15, comp0 at 16, comp1 at 19 and op at 22. Exact SDK layout."
+  },
+  "fn_802515A0": {
+    "name": "GXSetTevOrder",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: tref[stage/2], texmapId[stage] and the tex-coord valid mask are updated. Packs map/coord/c2r[chan]/enable at 0/3/7/6 or 12/15/19/18 and sets dirtyState|=1. Retail GXInit asm calls it with (i,i,i,4) for stages 0-7 and (i,0xFF,0xFF,0xFF) after that."
+  },
+  "fn_80251778": {
+    "name": "GXSetNumTevStages",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: genMode (gx+0x204) bits 10-13 = n-1 and dirtyState (gx+0x4F4) |= 4. This is the SDK body."
+  },
+  "fn_802517A8": {
+    "name": "GXSetFog",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Computes the A/B/C fog coefficients, normalises the B mantissa/exponent (8388638 scale) and writes BP 0xEE/0xEF/0xF0/0xF1 (type at bit 21) and 0xF2 (fog color). Exact SDK algorithm, and GXPixel.c starts here."
+  },
+  "fn_80251AAC": {
+    "name": "GXSetColorUpdate",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: cmode0 bit 3 = enable, then the BP write and bpSentNot=0. It follows GXSetBlendMode (fn_80251A58), and the game init calls fn_80251AAC(1) after the blend/zmode setup."
+  },
+  "fn_80251AD8": {
+    "name": "GXSetAlphaUpdate",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: cmode0 bit 4 = enable, then the BP write and bpSentNot=0. Matches the SDK."
+  },
+  "fn_80251B04": {
+    "name": "GXSetZMode",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: zmode bit 0 = compare_enable, bits 1-3 = func, bit 4 = update_enable, then the BP write. The game init calls it as (1,3,1), i.e. GX_TRUE, GX_LEQUAL, GX_TRUE."
+  },
+  "fn_80251B38": {
+    "name": "GXSetZCompLoc",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: peCtrl (gx+0x1DC) bit 6 = before_tex, then the BP write and bpSentNot=0. Exact SDK body and position."
+  },
+  "fn_80251B70": {
+    "name": "GXSetPixelFmt",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Same as the SDK: peCtrl bits 0-2 = p2f[fmt] and bits 3-5 = zfmt, written only if changed. genMode bit 9 is set for RGB565_Z16 with dirtyState|=4. When p2f==4 it writes cmode1 bits 9-10 with BP 0x42."
+  },
+  "fn_80251D00": {
+    "name": "GXSetFieldMode",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: lpSize bit 22 = half_aspect_ratio and is written, then between __GXFlushTextureState calls it writes BP 0x68000000|field_mode. This is the SDK body."
+  },
+  "fn_80251D80": {
+    "name": "GXBeginDisplayList",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Gets the CPU fifo, flushes dirty state, optionally saves the gx context, sets up the static DL fifo (base, top=list+size-4, size, rd/wr pointers), sets inDispList=1, saves the old CPU fifo and calls GXSetCPUFifo. This is the SDK body."
+  },
+  "fn_80251E48": {
+    "name": "GXEndDisplayList",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Reads the overflow flag from __piReg[5] bit 26, gets the DL fifo pointers, restores the saved CPU fifo and the context (keeping cpEnable, with interrupts disabled), clears inDispList and returns count, or 0 on overflow. This is the SDK body."
+  },
+  "fn_80251F1C": {
+    "name": "GXCallDisplayList",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: If dirtyState is set it calls __GXSetDirtyState. If the u32 at gx+0 (vNumNot/bpSentNot) is 0 it calls fn_8024E568 (__GXSendFlushPrim). Then it writes opcode 0x40 plus list and nbytes. The flush checks mean it is not GXFastCallDisplayList."
+  },
+  "fn_80251F8C": {
+    "name": "GXSetProjection",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Stores projType and projMtx[0,2,4,5] plus the ortho/perspective-dependent [1],[3], then writes XF 0x00061020 with 6 floats and the type and sets bpSentNot=1. Exact SDK."
+  },
+  "fn_80252100": {
+    "name": "GXLoadPosMtxImm",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Asm: FIFO 0x10, header (id<<2)|0xB0000 (12 words), then 6 paired-single copies of the 3x4 matrix. GXInit calls it with the identity matrix and id 0, then fn_80252150 and fn_802521A0(0)."
+  },
+  "fn_80252150": {
+    "name": "GXLoadNrmMtxImm",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Asm: header (0x400+id*3)|0x80000 (9 words), reading the 3x4 matrix with psq at 0/0x10/0x20 and lfs at 8/0x18/0x28, i.e. the upper 3x3 of an Mtx. A 3x3 variant would use 0xC strides. Called in GXInit right after GXLoadPosMtxImm."
+  },
+  "fn_802521A0": {
+    "name": "GXSetCurrentMtx",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: matIdxA (gx+0x80) low 6 bits = id, then fn_802524AC(0), which is __GXSetMatrixIndex(GX_VA_PNMTXIDX). Called with 0 in GXInit after the identity matrix loads."
+  },
+  "fn_802521D8": {
+    "name": "GXLoadTexMtxImm",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Asm: address = id>=0x40 ? 0x500+(id-0x40)*4 : id*4, and count = type==1 (GX_MTX2x4) ? 8 : 12. Writes the XF header and streams the matrix. GXInit calls it with ids 0x3C (GX_IDENTITY) and 0x7D (GX_PTIDENTITY), type 0."
+  },
+  "fn_8025228C": {
+    "name": "GXSetViewportJitter",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: If field==0 it does top -= 0.5. Computes sx/sy/sz/ox/oy/oz with the +342 offset and the 16777215 scale and stores the vp fields. When fgRange is set it calls __GXSetRange (fn_80251D7C). Writes XF 0x5101A with 6 floats and sets bpSentNot=1. The int field arg goes in r3, which is ABI-compatible with the SDK's trailing u32."
+  },
+  "fn_80252390": {
+    "name": "GXSetViewport",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Tail-calls fn_8025228C with field=1, which is the SDK GXSetViewport body. GXInit asm calls it with (0,0,fbWidth,xfbHeight,0,1)."
+  },
+  "fn_80252530": {
+    "name": "GXSetGPMetric",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Size 0x848. Switches over the old gx perf0 counters (GX_PERF0_* cases, BP 0x23000000 resets, XF reg writes) and then programs the new perf0/perf1. This is the GXPerf.c GXSetGPMetric structure."
+  },
+  "fn_80252D78": {
+    "name": "GXClearGPMetric",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Body is __cpReg[2] = 4, which is exactly the SDK GXClearGPMetric. The other Clear*Metric functions write different registers."
+  },
+  "fn_80252D88": {
+    "name": "GXReadXfRasMetric",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Reads stable CP counter pairs 32/33 into ras_busy, 34/35 into clocks, 36/37 into xf_wait_in and 38/39 into xf_wait_out. This is the SDK order, and the prototype matches GXPerf.h."
+  },
+  "fn_80252E4C": {
+    "name": "TEXGet",
+    "policy": "decomp source",
+    "evidence": "aurora has no TEX helpers; the save writer fn_801A3B30 takes the banner and icon images through it (src/engine/platform/fn_80252E4C.c)",
+    "name_evidence": "Named by the 2026-10-02 SDK naming workflow (medium confidence), confirmed by an adversarial verifier: Returns &pal->descriptorArray[id] (ptr at +8, stride 8). The caller fn_801A3B30 calls it with (palette, 0) on palettes loaded by the TEXGetPalette-style loader, then copies desc->textureHeader->data (+8) and desc->CLUTHeader->data (+8), which matches the TEXHeader/CLUTHeader layouts. It sits just before TEXReleasePalette."
+  },
+  "fn_80252E5C": {
+    "name": "TEXReleasePalette",
+    "policy": "decomp source",
+    "evidence": "aurora has no TEX helpers; the save menu's teardown fn_801A473C releases the banner and icon files through it (src/engine/platform/fn_80252E5C.c)",
+    "name_evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: If DOCacheInitialized (lbl_80347BE0) it calls DSReleaseCacheObj(&DODisplayCache lbl_80319038, *pal). Otherwise it calls fn_80005AD8 (OSFreeToHeap, see the decompiled source) on lbl_80346720 (__OSCurrHeap, written by the OSSetCurrentHeap-shaped fn_80005A44) and sets *pal=0. That is OSFree(*pal); *pal=0, the exact SDK texPalette.c body."
+  },
+  "fn_80252EB8": {
+    "name": "DSAddCacheNode",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (cache, name, data, freeFunc): gets a free node or returns 0, then strcpy's the name, stores data and the free fn, sets refcount=0 and inserts into cache+4 via the 3-arg (list, cursor=0, obj) DSInsertListObject shape. The caller fn_801A47D8 repeats the TEXGetPalette sequence: DSGetCacheObj, then on a miss load, DSAddCacheNode, DSGetCacheObj."
+  },
+  "fn_8025A1A4": {
+    "name": "__cvt_fp2unsigned",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: symbols.txt already has a __cvt_fp2unsigned label at 0x8025A1A4. Retail asm loads 3 doubles from lbl_802DA0D0 and returns 0 for f1<0 and 0xFFFFFFFF for f1>=2^32. Otherwise it does fctiwz of x (or x-2^31, then addis 0x8000). This is the MW runtime double->unsigned helper, sitting between __destroy_global_chain and __save_fpr."
+  },
+  "fn_8025C6C4": {
+    "name": "memcmp",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Source is the MSL mem.c memcmp body: pre-decrement unsigned-char pointers, count++ while(--count), returns -1/1 on the first mismatch and 0 otherwise. It sits next to __memrchr/memchr."
+  },
+  "fn_8025C768": {
+    "name": "memmove",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (dst,src,n): sets the reverse flag from dst>src. For n>=0x20 it picks one of the four __copy_longs_{rev_,}{aligned,unaligned} helpers using (dst^src)&3, otherwise it runs a forward or backward byte loop. Returns dst. This is MSL memmove."
+  },
+  "fn_8025CC04": {
+    "name": "vsprintf",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: 3-arg (s,fmt,va_list). Builds __OutStrCtrl{s,0xFFFFFFFF,0} and calls __pformatter with the string writer fn_8025CDC4, then sets s[end<n?end:n-1]=0. That is MSL vsprintf = vsnprintf(s,ULONG_MAX,...) inlined. It lies between sprintf and vprintf."
+  },
+  "fn_8025EB4C": {
+    "policy": "decomp source",
+    "evidence": "porting rules retail bugs (fn_80138920): MSL's unstable heapsort; the port must use the same sort, not host qsort, to keep the retail order of equal-cost skills."
+  },
+  "fn_8025ECBC": {
+    "name": "srand",
+    "policy": "decomp source",
+    "evidence": "srand seeds the same 32-bit LCG state as fn_8025ECC4 (rand), which porting rules requires from decomp source; mixing host srand with decomp rand would leave the seed unapplied.",
+    "name_evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Stores its argument to lbl_803469A8, which is the seed that the adjacent fn_8025ECC4 updates with the MSL LCG (seed*0x41C64E6D+0x3039, returns (seed>>16)&0x7FFF), so that function is rand. The game seeds it with OSGetTick()."
+  },
+  "fn_8025ECC4": {
+    "policy": "decomp source",
+    "evidence": "porting rules 'Additional numeric and dispatch contracts': its 32-bit LCG state and 15-bit output are game-observable through modulo callers; do not substitute a host RNG."
+  },
+  "fn_8025ED74": {
+    "name": "strstr",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Matches MSL strstr: returns str if pat is NULL or empty, scans for the first char with pre-increment pointers, compares the rest, and returns the match or NULL. Its position fits the reversed string.c order (strstr, strtok, strchr, strncmp, strcmp, ...)."
+  },
+  "fn_8025EDDC": {
+    "name": "strtok",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: MSL strtok: 32-byte delimiter bitmap, static save pointer lbl_803469B4 that is reset to the empty-string pointer lbl_803469B0, skips leading delimiters, NUL-terminates the token and saves the next position."
+  },
+  "fn_8025EF48": {
+    "name": "strncmp",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (a,b,n): unsigned byte compare returning the byte difference, stops on NUL or when n is used up. This is the MSL strncmp loop and sits next to strcmp."
+  },
+  "fn_8025EF88": {
+    "name": "strcmp",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: MSL word-at-a-time strcmp: compares the first byte, aligns when (a&3)==(b&3), uses the 0x01010101/0x80808080 zero-byte test, returns +-1 on a word mismatch, then falls back to a byte loop."
+  },
+  "fn_8025F0DC": {
+    "name": "strncpy",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (dst,src,n): copies up to n bytes, zero-pads the rest after the NUL, returns dst. This is MSL strncpy, between strcat and strcpy."
+  },
+  "fn_8025F1F4": {
+    "name": "atoi",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow (medium confidence), confirmed by an adversarial verifier: (str) equals strtol(str,NULL,10) inlined: __strtoul(10,0x7FFFFFFF,...), clamps to LONG_MAX/LONG_MIN and sets errno=ERANGE(0x22). The code also matches MSL atol exactly, because atoi just calls atol and int==long. Only one copy is linked. Callers use it as int to parse digit strings, so atoi is the likelier name, but atol cannot be ruled out from the code."
+  },
+  "fn_8025F2B4": {
+    "name": "strtol",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (str,endptr,base): __strtoul(base,0x7FFFFFFF,...), sets *endptr=str+chars scanned, and on overflow sets errno=0x22 and clamps to LONG_MAX/MIN. It negates the result when the sign is negative. This is MSL strtol and directly precedes __strtoul fn_8025F3A4."
+  },
+  "fn_8026216C": {
+    "name": "ceil",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: fdlibm s_ceil.c: tiny negative gives -0.0 (0x80000000), tiny nonzero positive gives 1.0 (0x3FF00000). It adds 0x100000>>j0 only when high>0 (rounding toward +inf), and returns x+x for inf/NaN. In the alphabetical s_ file order it comes after s_atan (0x80261F6C)."
+  },
+  "fn_802622D8": {
+    "name": "cos",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: fdlibm s_cos.c: for |x|<=0x3FE921FB it returns __kernel_cos(x,0). Inf/NaN return x-x. Otherwise it calls __ieee754_rem_pio2 and switches on n&3: kcos, -ksin(...,1), -kcos, ksin(...,1)."
+  },
+  "fn_802623AC": {
+    "name": "floor",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: fdlibm s_floor.c: tiny positive gives 0, tiny nonzero negative gives -1.0 (0xBFF00000), and it adds 0x100000>>j0 only when high<0 (rounding toward -inf)."
+  },
+  "fn_80262744": {
+    "name": "modf",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: fdlibm s_modf.c: (x, double *iptr) writes the integer part via high/low word masks and returns the fractional part. Integral or huge inputs return a sign-preserved zero."
+  },
+  "fn_80262840": {
+    "name": "sin",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: fdlibm s_sin.c: for small |x| it returns __kernel_sin(x,0,0). Otherwise it calls rem_pio2 and switches on n&3: ksin(...,1), kcos, -ksin, -kcos."
+  },
+  "fn_80262918": {
+    "name": "tan",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: fdlibm s_tan.c: __kernel_tan(x,0,1) for small x, otherwise __kernel_tan(y0,y1,1-((n&1)<<1)) after rem_pio2."
+  },
+  "fn_80262990": {
+    "name": "acos",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Wrapper around fn_8025F868. Its source is fdlibm e_acos: pS0..pS5/qS1..qS4 constants, and for |x|==1 it returns 0.0 or pi+2*pio2_lo (asin would return x*pio2_hi). The w_ wrappers acos/atan2(e_atan2)/fmod(e_fmod)/pow(e_pow) appear in alphabetical order."
+  },
+  "fn_802629D0": {
+    "name": "fmod",
+    "evidence": "src/matching/fn_802629D0.c is a two-double wrapper that returns fn_8025FE08(value, divisor), and fn_8025FE08 (0x33C) is the fdlibm __ieee754_fmod body. It is the third w_ wrapper in alphabetical order, after acos (fn_80262990) and atan2 (fn_802629B0) and before pow (fn_802629F0), as the pow entry records."
+  },
+  "fn_802629F0": {
+    "name": "pow",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Wrapper (x,y) around fn_80260144, which is the fdlibm __ieee754_pow body (0x88C). It is the fourth w_ wrapper, after acos, atan2 (fn_802629B0, wraps e_atan2) and fmod (fn_802629D0, wraps e_fmod)."
+  },
+  "fn_80266878": {
+    "name": "seqGetPrivateId",
+    "policy": "decomp source",
+    "evidence": "MusyX game code, not EXI/SI: src/matching/fn_80266878.c searches lbl_80347C7C then lbl_80347C78 for a node whose key matches the id without bit 31 and returns its index with that bit restored, else -1. That is seqGetPrivateId in third_party/musyx-154/src/seq.c, and fn_802668E0.c binds seqActiveRoot to lbl_80347C7C. Its callers (fn_8026DB6C, fn_8026DD4C, fn_8026DFA4) are MusyX sequence functions the port compiles, so it is compiled from decomp source too."
+  },
+  "fn_8026DB6C": {
+    "name": "sndSeqGetValid",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Body is return seqGetPrivateId(id) != -1 (fn_80266878). This is the exact MusyX sndSeqGetValid body (bool return), placed in the sndSeq* API block before sndSeqVolume."
+  },
+  "fn_8026DB9C": {
+    "name": "sndSeqPause",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: hwDisableIrq; fn_80267408(id); hwEnableIrq. fn_80267408 is documented as seqPause (it moves an active seq to the paused list and kills its voices)."
+  },
+  "fn_8026DBD4": {
+    "name": "sndSeqStop",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: hwDisableIrq; fn_80267684(id); hwEnableIrq. fn_80267684 is seqStop (it unlinks the instance, kills its notes and returns it to the free list)."
+  },
+  "fn_8026DC54": {
+    "name": "sndSeqContinue",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: hwDisableIrq; fn_80267B04(id); hwEnableIrq. fn_80267B04 is seqContinue (it moves a paused instance back to the active list)."
+  },
+  "fn_8026DE24": {
+    "name": "sndSilence",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: hwDisableIrq; seqKillAll; s3dKillAllEmitter; synthKillAllVoices(0); hwEnableIrq. This is exactly the MusyX sndSilence body."
+  },
+  "fn_8026DE58": {
+    "name": "sndVolume",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (vol,time,volGroup): hwDisableIrq; synthVolume(vol,time,group,0,-1); hwEnableIrq. That is MusyX sndVolume. The game calls it as (0x7F,0,0xFF) right after setting the aux callbacks."
+  },
+  "fn_8026F7D8": {
+    "name": "sndStreamADPCMParameter",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Under hwDisableIrq it calls GetPrivateIndex, copies 8 coefTab pairs from the info pointer, sets numCoef=8 and recurses on nextStreamHandle (inlined three levels deep). This matches reference stream.c sndStreamADPCMParameter, and it follows AllocEx/AllocLength."
+  },
+  "fn_8026FED4": {
+    "name": "sndStreamMixParameterEx",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: 6 args (stid,vol,pan,span,auxa,auxb). Calls SetupVolumeAndPan with CheckOutputMode, and SetHWMix (hwSetVolume with vol/auxa/auxb scaled) when state==2. It recurses with both auxa and auxb passed through. sndStreamMixParameter would pass (fxvol,0) and recurse with 5 args. Callers pass 6 args."
+  },
+  "fn_80270430": {
+    "name": "sndStreamFrq",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (stid,frq): stores frq, and when state==2 computes pitch=(4096.f*frq)/synthInfo.mixFrq and calls hwSetPitch. It recurses on nextStreamHandle. This matches reference sndStreamFrq."
+  },
+  "fn_80270A98": {
+    "name": "sndStreamFree",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: The matching unit compiles the reference stream.c with #define sndStreamFree fn_80270A98. Order Free/Activate/Deactivate matches stream.c. The body is Deactivate + hwExitStream + recursion + state=0."
+  },
+  "fn_8027116C": {
+    "name": "sndStreamActivate",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: The matching unit compiles the reference stream.c with #define sndStreamActivate fn_8027116C. It sits between Free and Deactivate, matching the reference file order."
+  },
+  "fn_802717C4": {
+    "name": "sndStreamDeactivate",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: If state==1||2 it calls voiceUnblock(voice) (fn_80279AA8) and sets state=3, then recurses on the next handle. This is identical to reference sndStreamDeactivate, and the Free/Activate unit defines fn_802717C4 as sndStreamDeactivate."
+  },
+  "fn_8027BF0C": {
+    "name": "sndSeqPlayEx",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: 5 args (sgid,sid,arrfile,para,studio). Walks the group stack gs[sp] and the song group's MIDISETUP list. It calls seqStartPlay under an unconditional hwDisableIrq/hwEnableIrq, else returns 0xFFFFFFFF. This is reference s_data.c sndSeqPlayEx = seqPlaySong(...,irq_call=0,...) inlined. A standalone seqPlaySong would take the extra irq_call arg."
+  },
+  "fn_8028134C": {
+    "name": "sndInit",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (voices,music,sfx,studios,flags,aramSize): clamps voices<=64 and studios<=8 into synthInfo and calls hwInit(&frq=32000,...). On success it runs dataInitStack, dataInit(0,aramSize), seqInit, synthInit(32000,voices), streamInit, vsInit, s3dInit(flags) and sets sndActive=1. The game calls it once after sndSetHooks."
+  },
+  "fn_80281464": {
+    "name": "sndQuit",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: hwExit; dataExit; s3dExit; synthExit; sndActive(lbl_80347C80, the flag sndInit sets)=0. This is the MusyX sndQuit sequence."
+  },
+  "fn_802843E8": {
+    "name": "sndSetHooks",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Copies an 8-byte struct into lbl_80347DBC/DC0. salMalloc (fn_802855BC) calls hook[0] and salFree (fn_802855E4) calls hook[1], so this is salHooks=*hooks. The game calls it right before sndInit."
+  },
+  "fn_80285610": {
+    "name": "sndAuxCallbackReverbHI",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (reason,info,user): on reason 0, if !tempDisableFX at 0x1C4 it calls fn_802864E4(left,right,surround,user). 0x1C4 equals the computed sizeof(_SND_REVHI_WORK) (STD would be 0x13C). It is installed as the aux A callback."
+  },
+  "fn_8028566C": {
+    "name": "sndAuxCallbackUpdateSettingsReverbHI",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Sets tempDisableFX=1, calls ReverbHIModify(rv, coloration, time, mix, damping, preDelay, crosstalk) with six floats at 0x1C8..0x1DC (crosstalk exists only in REVERBHI), clears the flag and returns TRUE."
+  },
+  "fn_802856C4": {
+    "name": "sndAuxCallbackPrepareReverbHI",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Clears tempDisableFX, then tail-calls ReverbHICreate (fn_80285728) with the same six REVERBHI floats, so the bool return passes through. The game calls it on the reverb struct before installing the callback."
+  },
+  "fn_80285704": {
+    "name": "sndAuxCallbackShutdownReverbHI",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: Calls ReverbHIFree(rev) (fn_802865C4) and returns 1. It follows Prepare in the reverb_hi block, and the game calls it at sound shutdown."
+  },
+  "fn_80286A04": {
+    "name": "sndAuxCallbackChorus",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: (reason,info,user): on reason 0 it copies 160 samples per channel into lastLeft/Right/Sur[(currentLast+1)%3]. It updates pitchHi/pitchLo from pitchOffset and flips the sign when the period count expires. It runs the src helpers per channel depending on pitchHi. This matches the SND_AUX_CHORUS layout, and it is installed as the aux B callback."
+  },
+  "fn_80286CC0": {
+    "name": "sndAuxCallbackPrepareChorus",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: salMalloc(0x1680) for the 3x3 block buffers, zero-fills them, currentLast=1, src.trigger=0x1E0. Then the inlined UpdateSettings: posHi=0x140-((baseDelay-5)<<5), period=((period/5)+1)&~1, pitchOffset=(variation<<16)/(period*5). Returns TRUE, or 0 if the allocation fails."
+  },
+  "fn_80286EC0": {
+    "name": "sndAuxCallbackShutdownChorus",
+    "evidence": "Named by the 2026-10-02 SDK naming workflow, confirmed by an adversarial verifier: salFree(ch->work.lastLeft[0]) (fn_802855E4 calls hook[1]) and returns 1. It directly follows PrepareChorus, and the game calls it at shutdown on the chorus struct."
+  }
+}

@@ -1,0 +1,7 @@
+# The words `oracle.py replay --sync` lines a recording up at: add these lines to the
+# port run's --cheat file (or pass this file alone), and give its log to --sync.
+0+ 32 0x803475CC ?    # main mode: 6 in the field, 7 in battle
+0+ 32 0x80311AC4 ?    # route; 99 is the world map
+0+ 32 0x80305BE8 ?    # fog layer record (a byte record: the port logs it host-order)
+0+ 32 0x80305BF8 ?    # fog colour, the record's +0x10
+0+ 32 0x803475D0 ?    # card work in progress (set by fn_801A2D60, cleared by fn_8019EFF8, fn_8019F44C): Dolphin's card is slower

@@ -1,0 +1,52 @@
+/*
+ * Importing the Dreamcast soundtrack from the player's own discs (docs/launcher.md,
+ * "Dreamcast soundtrack"): the launcher runs dcaudio (tools/dcaudio), a separate program
+ * shipped beside the game, on the discs, shows its progress, and points the Sound
+ * section's Dreamcast soundtrack row at what it wrote. dcaudio is GPLv3 because it links
+ * Highly Theoretical; the game only starts it and reads its output, and links none of it
+ * (decision 0018).
+ */
+#pragma once
+
+#include "launcher_ui.h"
+
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace skies::launcher {
+
+/* Where dcaudio is: beside the game (dcaudio, dcaudio.exe), or on Android in the app's
+ * native library folder as libdcaudio.so. Empty when it isn't there. */
+std::string dcaudio_path();
+
+/* Dreamcast disc images (.chd, or .gdi with its tracks) for Skies of Arcadia in these
+ * folders and their subfolders, by path: in a folder `any` is true for, every image;
+ * elsewhere only those whose path says "arcadia". */
+std::vector<std::string> find_dreamcast_discs(const std::vector<std::pair<std::string, bool>> &folders);
+
+/* The discs to import when the player picked these: the picks, and for a lone "Disc 1"
+ * the "Disc 2" beside it. */
+std::vector<std::string> with_other_disc(const std::vector<std::string> &picked);
+
+class DreamcastImport {
+public:
+  DreamcastImport();
+  ~DreamcastImport(); /* stops a running import */
+
+  /* Runs dcaudio on the discs into <folder>.importing, and on success puts it in place of
+   * <folder>. Does nothing while one runs. */
+  void start(const std::vector<std::string> &discs, const std::string &folder);
+  void cancel();
+  /* The phase, the count, the last song and the message (MusicImport's other fields are
+   * the host's). */
+  MusicImport state() const;
+  /* The folder once, the first time it is asked after an import finished. */
+  bool take_finished(std::string *folder);
+
+private:
+  struct Run;
+  std::unique_ptr<Run> run_;
+};
+
+} // namespace skies::launcher

@@ -1,0 +1,1040 @@
+/*
+ * The on-foot enemy scripts' Lua API and registry (enemy_api.h).
+ */
+
+#include "enemy_api.h"
+
+#include "script_api_generated.h"
+#include "scripting.h"
+
+#include "lauxlib.h"
+#include "lua.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#define REGISTRY_ENEMIES "skies.enemies"
+#define REGISTRY_STATS "skies.enemy_stats"
+#define REGISTRY_BLOCKS "skies.enemy_blocks"
+#define REGISTRY_FILE "skies.current_file"
+#define REGISTRY_PATH "skies.current_path"   /* the running file's disc path, "battle/ecinit013" */
+#define REGISTRY_OVERRIDE "skies.override"   /* true while a mod's files load: they replace */
+#define REGISTRY_INDEX "skies.enemy_index"   /* "path#id" and "path@kind" -> fingerprints */
+#define REGISTRY_PATCHES "skies.patches"     /* patch.* calls, resolved after loading */
+#define REGISTRY_OBJECTS "skies.api_objects"
+#define TARGET_TYPE "skies.target"
+#define ACTION_TYPE "skies.action"
+
+static const char *const object_names[] = {"", "self", "battle", "party", "enemies", "target"};
+
+/* The backend answering the running script's questions; NULL outside a decision. */
+static const SkiesEnemyAiBackend *current;
+
+/* Error values that are not messages: the script reached stuck(), or the backend stopped it. */
+static char stuck_marker;
+static char stopped_marker;
+
+/* --------------------------------------------------------------------------- */
+/* Arguments */
+
+static int argument_matches(lua_State *L, const SkiesApiEntry *entry) {
+    switch (entry->arg_kind) {
+    case SKIES_API_ARG_NONE:
+        return lua_gettop(L) == 0;
+    case SKIES_API_ARG_INT:
+        if (lua_gettop(L) != 1 || !lua_isnumber(L, 1)) {
+            return 0;
+        }
+        if (lua_isinteger(L, 1)) {
+            return lua_tointeger(L, 1) == entry->arg;
+        }
+        return lua_tonumber(L, 1) == (lua_Number)entry->arg;
+    case SKIES_API_ARG_FRACTION:
+        return lua_gettop(L) == 1 && lua_isnumber(L, 1) &&
+               lua_tonumber(L, 1) == (lua_Number)entry->arg / (lua_Number)entry->denominator;
+    default:
+        return 0;
+    }
+}
+
+/* "takes 1/2, 1/4 or 1/10" for the error of a call with another argument. */
+static void accepted(const SkiesApiEntry *table, int count, unsigned char object, const char *method, char *out,
+                     size_t size) {
+    size_t n = 0;
+    int listed = 0;
+    out[0] = 0;
+    for (int i = 0; i < count && n + 32 < size; i++) {
+        const SkiesApiEntry *entry = &table[i];
+        if (entry->object != object || strcmp(entry->method, method) != 0 || entry->index != entry->canonical) {
+            continue;
+        }
+        const char *open = strchr(entry->lua, '(');
+        n += (size_t)snprintf(out + n, size - n, "%s%.*s", listed ? ", " : "",
+                              (int)(strlen(open) - 2), open + 1);
+        listed++;
+    }
+    if (listed == 1 && out[0] == 0) {
+        snprintf(out, size, "no argument");
+    }
+}
+
+/* --------------------------------------------------------------------------- */
+/* Questions */
+
+static int ask(lua_State *L) {
+    unsigned char object = (unsigned char)lua_tointeger(L, lua_upvalueindex(1));
+    const char *method = lua_tostring(L, lua_upvalueindex(2));
+    int answer;
+
+    for (int i = 0; i < SKIES_API_TEST_COUNT; i++) {
+        const SkiesApiEntry *entry = &skies_api_tests[i];
+        if (entry->index != entry->canonical || entry->object != object || strcmp(entry->method, method) != 0 ||
+            !argument_matches(L, entry)) {
+            continue;
+        }
+        if (current == NULL) {
+            return luaL_error(L, "%s can only be asked while an enemy decides (inside ai)", entry->lua);
+        }
+        answer = current->test(current->context, entry->index);
+        if (answer < 0) {
+            lua_pushlightuserdata(L, &stopped_marker);
+            return lua_error(L);
+        }
+        lua_pushboolean(L, answer);
+        return 1;
+    }
+    /* An old name of a renamed question asks the same test. */
+    for (int i = 0; i < SKIES_API_TEST_ALIAS_COUNT; i++) {
+        const SkiesApiEntry *entry = &skies_api_test_aliases[i];
+        if (entry->object != object || strcmp(entry->method, method) != 0 || !argument_matches(L, entry)) {
+            continue;
+        }
+        if (current == NULL) {
+            return luaL_error(L, "%s can only be asked while an enemy decides (inside ai)", entry->lua);
+        }
+        answer = current->test(current->context, entry->index);
+        if (answer < 0) {
+            lua_pushlightuserdata(L, &stopped_marker);
+            return lua_error(L);
+        }
+        lua_pushboolean(L, answer);
+        return 1;
+    }
+    {
+        char list[256];
+        accepted(skies_api_tests, SKIES_API_TEST_COUNT, object, method, list, sizeof(list));
+        return luaL_error(L, "%s%s%s takes %s", object_names[object], object ? "." : "", method, list);
+    }
+}
+
+void skies_enemy_ai_stop(lua_State *L) {
+    lua_pushlightuserdata(L, &stopped_marker);
+    lua_error(L);
+}
+
+/* always(): test 30, which asks nothing and is always true. */
+static int always(lua_State *L) {
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
+/* stuck(): the disc program's error loop (a step that is neither a test nor a choice). */
+static int stuck(lua_State *L) {
+    lua_pushlightuserdata(L, &stuck_marker);
+    return lua_error(L);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Targets and actions */
+
+static void push_target(lua_State *L, int picker) {
+    lua_getfield(L, LUA_REGISTRYINDEX, TARGET_TYPE ".cache");
+    if (lua_rawgeti(L, -1, picker + 2) == LUA_TNIL) {
+        lua_pop(L, 1);
+        lua_createtable(L, 0, 1);
+        lua_pushinteger(L, picker);
+        lua_setfield(L, -2, "picker");
+        luaL_setmetatable(L, TARGET_TYPE);
+        lua_pushvalue(L, -1);
+        lua_rawseti(L, -3, picker + 2);
+    }
+    lua_remove(L, -2);
+}
+
+static int pick(lua_State *L) {
+    const char *method = lua_tostring(L, lua_upvalueindex(1));
+    for (int i = 0; i <= SKIES_API_PICKER_COUNT; i++) {
+        const SkiesApiEntry *entry = &skies_api_pickers[i];
+        if (entry->index == entry->canonical && strcmp(entry->method, method) == 0 && argument_matches(L, entry)) {
+            push_target(L, entry->index);
+            return 1;
+        }
+    }
+    {
+        char list[256];
+        accepted(skies_api_pickers, SKIES_API_PICKER_COUNT + 1, SKIES_API_TARGET, method, list, sizeof(list));
+        return luaL_error(L, "target.%s takes %s", method, list);
+    }
+}
+
+static int target_tostring(lua_State *L) {
+    int picker;
+    lua_getfield(L, 1, "picker");
+    picker = (int)lua_tointeger(L, -1);
+    lua_pushstring(L, picker >= -1 && picker < SKIES_API_PICKER_COUNT ? skies_api_pickers[picker + 1].lua : "target?");
+    return 1;
+}
+
+/* Whether the value at `index` is a table with the metatable registered as `type`. */
+static int has_type(lua_State *L, int index, const char *type) {
+    int same;
+    if (!lua_istable(L, index) || !lua_getmetatable(L, index)) {
+        return 0;
+    }
+    luaL_getmetatable(L, type);
+    same = lua_rawequal(L, -1, -2);
+    lua_pop(L, 2);
+    return same;
+}
+
+/* The picker of the target at `index`; nil or nothing is the enemy itself. */
+static int target_picker(lua_State *L, int index, const char *action) {
+    int picker;
+    if (lua_isnoneornil(L, index)) {
+        return -1;
+    }
+    if (!has_type(L, index, TARGET_TYPE)) {
+        luaL_error(L, "%s: the target is a picker such as target.random_party()", action);
+    }
+    lua_getfield(L, index, "picker");
+    picker = (int)lua_tointeger(L, -1);
+    lua_pop(L, 1);
+    return picker;
+}
+
+static int push_action(lua_State *L, int command, int picker) {
+    lua_createtable(L, 0, 2);
+    lua_pushinteger(L, command);
+    lua_setfield(L, -2, "command");
+    lua_pushinteger(L, picker);
+    lua_setfield(L, -2, "picker");
+    luaL_setmetatable(L, ACTION_TYPE);
+    return 1;
+}
+
+static int action_attack(lua_State *L) {
+    if (lua_isnoneornil(L, 1)) {
+        return luaL_error(L, "attack(target): say whom, such as attack(target.random_party())");
+    }
+    return push_action(L, 550, target_picker(L, 1, "attack"));
+}
+
+static int action_guard(lua_State *L) { return push_action(L, 551, target_picker(L, 1, "guard")); }
+
+static int action_run(lua_State *L) { return push_action(L, 552, target_picker(L, 1, "run")); }
+
+static int action_magic(lua_State *L) {
+    lua_Integer spell = luaL_checkinteger(L, 1);
+    if (spell < 0 || spell > 0x7FFF - 500 || (spell >= 50 && spell <= 52)) {
+        return luaL_error(L, "magic: %d is not a spell number (use spells.<name>)", (int)spell);
+    }
+    return push_action(L, 500 + (int)spell, target_picker(L, 2, "magic"));
+}
+
+static int action_move(lua_State *L) {
+    lua_Integer move = luaL_checkinteger(L, 1);
+    if (move < -0x8000 || move >= 500) {
+        return luaL_error(L, "move: %d is not an enemy move (use moves.<name>)", (int)move);
+    }
+    return push_action(L, (int)move, target_picker(L, 2, "move"));
+}
+
+static int action_tostring(lua_State *L) {
+    lua_getfield(L, 1, "command");
+    lua_getfield(L, 1, "picker");
+    lua_pushfstring(L, "action(command %d, picker %d)", (int)lua_tointeger(L, -2), (int)lua_tointeger(L, -1));
+    return 1;
+}
+
+/* --------------------------------------------------------------------------- */
+/* enemy { ... } */
+
+/* Pushes the `patches` list of a registry entry and returns its length; nothing and 0
+ * when there is none. */
+static int push_patches(lua_State *L, const char *registry, uint64_t key) {
+    int top = lua_gettop(L), count;
+    lua_getfield(L, LUA_REGISTRYINDEX, registry);
+    if (lua_rawgeti(L, -1, (lua_Integer)key) != LUA_TTABLE || lua_getfield(L, -1, "patches") != LUA_TTABLE) {
+        lua_settop(L, top);
+        return 0;
+    }
+    count = (int)lua_rawlen(L, -1);
+    lua_replace(L, top + 1);
+    lua_settop(L, top + 1);
+    return count;
+}
+
+static int overriding(lua_State *L) {
+    int on = lua_getfield(L, LUA_REGISTRYINDEX, REGISTRY_OVERRIDE) == LUA_TBOOLEAN && lua_toboolean(L, -1);
+    lua_pop(L, 1);
+    return on;
+}
+
+/* Adds `fingerprint` to the list `list` of the index entry for the running file's path
+ * and `suffix` ("#12", "@0"), for patch.* (resolve_patches). */
+static void index_add(lua_State *L, const char *suffix, const char *list, lua_Integer fingerprint) {
+    const char *path;
+    if (lua_getfield(L, LUA_REGISTRYINDEX, REGISTRY_PATH) != LUA_TSTRING) {
+        lua_pop(L, 1);
+        return;
+    }
+    path = lua_tostring(L, -1);
+    lua_getfield(L, LUA_REGISTRYINDEX, REGISTRY_INDEX);
+    lua_pushfstring(L, "%s%s", path, suffix);
+    if (lua_rawget(L, -2) != LUA_TTABLE) {
+        lua_pop(L, 1);
+        lua_newtable(L);
+        lua_pushfstring(L, "%s%s", path, suffix);
+        lua_pushvalue(L, -2);
+        lua_rawset(L, -4);
+    }
+    if (lua_getfield(L, -1, list) != LUA_TTABLE) {
+        lua_pop(L, 1);
+        lua_newtable(L);
+        lua_pushvalue(L, -1);
+        lua_setfield(L, -3, list);
+    }
+    lua_pushinteger(L, fingerprint);
+    lua_rawseti(L, -2, (lua_Integer)lua_rawlen(L, -2) + 1);
+    lua_pop(L, 4);
+}
+
+/* Registers the value at `value` under `key` in the registry table `registry`, as
+ * {<field> = value, name = "<file>, enemy <id>"}; a key registered first stands. */
+static void register_entry(lua_State *L, const char *registry, lua_Integer key, int value, const char *field,
+                           lua_Integer id) {
+    const char *file;
+    value = lua_absindex(L, value);
+    lua_getfield(L, LUA_REGISTRYINDEX, registry);
+    if (lua_rawgeti(L, -1, key) != LUA_TNIL && !overriding(L)) {
+        /* Another record with the same key registered first; the scripts agree when
+         * they were converted, and the first one stands. A mod's replaces it. */
+        lua_pop(L, 2);
+        return;
+    }
+    lua_pop(L, 1);
+    lua_getfield(L, LUA_REGISTRYINDEX, REGISTRY_FILE);
+    file = lua_tostring(L, -1);
+    lua_createtable(L, 0, 2);
+    lua_pushvalue(L, value);
+    lua_setfield(L, -2, field);
+    lua_pushfstring(L, "%s, enemy %d", file != NULL ? file : "?", (int)id);
+    lua_setfield(L, -2, "name");
+    lua_remove(L, -2);
+    lua_rawseti(L, -2, key);
+    lua_pop(L, 1);
+}
+
+static int define_enemy(lua_State *L) {
+    lua_Integer id, program, record = 0;
+    int has_record, ai, stats;
+
+    luaL_checktype(L, 1, LUA_TTABLE);
+    lua_pushnil(L);
+    while (lua_next(L, 1) != 0) {
+        const char *key = lua_type(L, -2) == LUA_TSTRING ? lua_tostring(L, -2) : NULL;
+        if (key == NULL || (strcmp(key, "source") != 0 && strcmp(key, "stats") != 0 && strcmp(key, "ai") != 0)) {
+            return luaL_error(L, "enemy: takes source, stats and ai, not '%s'", key != NULL ? key : "?");
+        }
+        lua_pop(L, 1);
+    }
+    if (lua_getfield(L, 1, "source") != LUA_TTABLE) {
+        return luaL_error(L, "enemy: needs source = { id = <number>, program = <fingerprint> }");
+    }
+    lua_getfield(L, -1, "id");
+    lua_getfield(L, -2, "program");
+    lua_getfield(L, -3, "record");
+    if (!lua_isinteger(L, -3) || !lua_isinteger(L, -2)) {
+        return luaL_error(L, "enemy: source.id and source.program are integers");
+    }
+    has_record = !lua_isnil(L, -1);
+    if (has_record && !lua_isinteger(L, -1)) {
+        return luaL_error(L, "enemy: source.record is an integer (the record's fingerprint)");
+    }
+    id = lua_tointeger(L, -3);
+    program = lua_tointeger(L, -2);
+    record = has_record ? lua_tointeger(L, -1) : 0;
+    lua_pop(L, 4);
+
+    ai = lua_getfield(L, 1, "ai");
+    stats = lua_getfield(L, 1, "stats");
+    if (ai != LUA_TNIL && ai != LUA_TFUNCTION) {
+        return luaL_error(L, "enemy %d: ai is a function(self, battle, party, enemies) ... end", (int)id);
+    }
+    if (stats != LUA_TNIL && stats != LUA_TTABLE) {
+        return luaL_error(L, "enemy %d: stats is a table { name = ..., hp = ..., ... }", (int)id);
+    }
+    if (ai == LUA_TNIL && stats == LUA_TNIL) {
+        return luaL_error(L, "enemy %d: needs ai = function(self, battle, party, enemies) ... end, stats = { ... }, "
+                             "or both", (int)id);
+    }
+    if (stats != LUA_TNIL && !has_record) {
+        return luaL_error(L, "enemy %d: stats needs source.record, the fingerprint of the record they replace",
+                          (int)id);
+    }
+    if (ai != LUA_TNIL) {
+        register_entry(L, REGISTRY_ENEMIES, program, -2, "ai", id);
+    }
+    if (stats != LUA_TNIL) {
+        register_entry(L, REGISTRY_STATS, record, -1, "stats", id);
+    }
+    lua_pop(L, 2);
+    {
+        char suffix[32];
+        snprintf(suffix, sizeof(suffix), "#%lld", (long long)id);
+        index_add(L, suffix, "programs", program);
+        if (has_record) {
+            index_add(L, suffix, "records", record);
+        }
+    }
+    return 0;
+}
+
+/* --------------------------------------------------------------------------- */
+/* formations { ... }, encounter_rates { ... }, event_battles { ... } */
+
+static const char *const block_calls[SKIES_ENEMY_BLOCK_KINDS] = {"formations", "encounter_rates", "event_battles"};
+static const char *const block_lists[SKIES_ENEMY_BLOCK_KINDS] = {"formations", "routes", "rows"};
+
+const char *skies_enemy_block_call(int kind) {
+    return kind >= 0 && kind < SKIES_ENEMY_BLOCK_KINDS ? block_calls[kind] : "?";
+}
+
+const char *skies_enemy_block_list(int kind) {
+    return kind >= 0 && kind < SKIES_ENEMY_BLOCK_KINDS ? block_lists[kind] : "?";
+}
+
+static int define_block(lua_State *L) {
+    int kind = (int)lua_tointeger(L, lua_upvalueindex(1));
+    const char *call = block_calls[kind], *list = block_lists[kind], *file;
+    lua_Integer block;
+
+    luaL_checktype(L, 1, LUA_TTABLE);
+    lua_pushnil(L);
+    while (lua_next(L, 1) != 0) {
+        const char *key = lua_type(L, -2) == LUA_TSTRING ? lua_tostring(L, -2) : NULL;
+        if (key == NULL || (strcmp(key, "source") != 0 && strcmp(key, list) != 0)) {
+            return luaL_error(L, "%s: takes source and %s, not '%s'", call, list, key != NULL ? key : "?");
+        }
+        lua_pop(L, 1);
+    }
+    if (lua_getfield(L, 1, "source") != LUA_TTABLE || lua_getfield(L, -1, "block") != LUA_TNUMBER ||
+        !lua_isinteger(L, -1)) {
+        return luaL_error(L, "%s: needs source = { block = <fingerprint> }", call);
+    }
+    block = lua_tointeger(L, -1);
+    lua_pop(L, 2);
+    if (lua_getfield(L, 1, list) != LUA_TTABLE) {
+        return luaL_error(L, "%s: needs %s = { ... }", call, list);
+    }
+    {
+        char suffix[16];
+        snprintf(suffix, sizeof(suffix), "@%d", kind);
+        index_add(L, suffix, "blocks", block);
+    }
+    lua_getfield(L, LUA_REGISTRYINDEX, REGISTRY_BLOCKS);
+    if (lua_rawgeti(L, -1, block) != LUA_TNIL && !overriding(L)) {
+        lua_pop(L, 3); /* registered first by another file: it stands (a mod's replaces it) */
+        return 0;
+    }
+    lua_pop(L, 1);
+    lua_getfield(L, LUA_REGISTRYINDEX, REGISTRY_FILE);
+    file = lua_tostring(L, -1);
+    lua_createtable(L, 0, 3);
+    lua_pushvalue(L, -4);
+    lua_setfield(L, -2, "list");
+    lua_pushinteger(L, kind);
+    lua_setfield(L, -2, "kind");
+    lua_pushfstring(L, "%s, %s", file != NULL ? file : "?", call);
+    lua_setfield(L, -2, "name");
+    lua_remove(L, -2);
+    lua_rawseti(L, -2, block);
+    lua_pop(L, 2);
+    return 0;
+}
+
+int skies_enemy_block_push(lua_State *L, uint64_t block, int kind, const char **where) {
+    lua_getfield(L, LUA_REGISTRYINDEX, REGISTRY_BLOCKS);
+    if (lua_rawgeti(L, -1, (lua_Integer)block) == LUA_TNIL) {
+        lua_pop(L, 2);
+        return 0;
+    }
+    lua_getfield(L, -1, "kind");
+    if (lua_tointeger(L, -1) != kind) {
+        lua_pop(L, 3);
+        return 0;
+    }
+    lua_pop(L, 1);
+    lua_getfield(L, -1, "name");
+    if (where != NULL) {
+        *where = lua_tostring(L, -1); /* kept alive by the registry */
+    }
+    lua_pop(L, 1);
+    lua_getfield(L, -1, "list");
+    lua_replace(L, -3);
+    lua_pop(L, 1);
+    return 1;
+}
+
+/* --------------------------------------------------------------------------- */
+/* patch.enemy(file, id, { stats = ..., ai = ... }), patch.formations(file, { ... }), ... */
+
+/* Records a patch, resolved when every file has loaded (resolve_patches). */
+static void add_patch(lua_State *L, int kind, int path, lua_Integer id, int value) {
+    lua_Debug where;
+    char name[600];
+    const char *file;
+
+    lua_getfield(L, LUA_REGISTRYINDEX, REGISTRY_FILE);
+    file = lua_tostring(L, -1);
+    if (lua_getstack(L, 1, &where) && lua_getinfo(L, "l", &where) && where.currentline > 0) {
+        snprintf(name, sizeof(name), "%s:%d", file != NULL ? file : "?", where.currentline);
+    } else {
+        snprintf(name, sizeof(name), "%s", file != NULL ? file : "?");
+    }
+    lua_pop(L, 1);
+    lua_getfield(L, LUA_REGISTRYINDEX, REGISTRY_PATCHES);
+    lua_createtable(L, 0, 5);
+    lua_pushinteger(L, kind);
+    lua_setfield(L, -2, "kind");
+    lua_pushvalue(L, path);
+    lua_setfield(L, -2, "path");
+    lua_pushinteger(L, id);
+    lua_setfield(L, -2, "id");
+    lua_pushvalue(L, value);
+    lua_setfield(L, -2, "value");
+    lua_pushstring(L, name);
+    lua_setfield(L, -2, "name");
+    lua_rawseti(L, -2, (lua_Integer)lua_rawlen(L, -2) + 1);
+    lua_pop(L, 1);
+}
+
+#define PATCH_ENEMY (-1)
+
+static int patch_enemy(lua_State *L) {
+    luaL_checktype(L, 1, LUA_TSTRING);
+    luaL_checkinteger(L, 2);
+    luaL_checktype(L, 3, LUA_TTABLE);
+    lua_pushnil(L);
+    while (lua_next(L, 3) != 0) {
+        const char *key = lua_type(L, -2) == LUA_TSTRING ? lua_tostring(L, -2) : NULL;
+        if (key == NULL || (strcmp(key, "stats") != 0 && strcmp(key, "ai") != 0)) {
+            return luaL_error(L, "patch.enemy: takes { stats = { ... }, ai = function ... end }, not '%s'",
+                              key != NULL ? key : "?");
+        }
+        if ((strcmp(key, "stats") == 0 && !lua_istable(L, -1)) || (strcmp(key, "ai") == 0 && !lua_isfunction(L, -1))) {
+            return luaL_error(L, "patch.enemy: stats is a table and ai a function");
+        }
+        lua_pop(L, 1);
+    }
+    add_patch(L, PATCH_ENEMY, 1, lua_tointeger(L, 2), 3);
+    return 0;
+}
+
+static int patch_block(lua_State *L) {
+    int kind = (int)lua_tointeger(L, lua_upvalueindex(1));
+    luaL_checktype(L, 1, LUA_TSTRING);
+    luaL_checktype(L, 2, LUA_TTABLE);
+    add_patch(L, kind, 1, 0, 2);
+    return 0;
+}
+
+/* Appends the table at `value` to the `patches` list of the registry entry for `key`,
+ * making the entry (with an empty base `field`) when there is none. */
+static void append_patch(lua_State *L, const char *registry, lua_Integer key, const char *field, int kind,
+                         int value, const char *name) {
+    value = lua_absindex(L, value);
+    lua_getfield(L, LUA_REGISTRYINDEX, registry);
+    if (lua_rawgeti(L, -1, key) != LUA_TTABLE) {
+        lua_pop(L, 1);
+        lua_createtable(L, 0, 4);
+        lua_newtable(L);
+        lua_setfield(L, -2, field);
+        lua_pushinteger(L, kind);
+        lua_setfield(L, -2, "kind");
+        lua_pushstring(L, name);
+        lua_setfield(L, -2, "name");
+        lua_pushvalue(L, -1);
+        lua_rawseti(L, -3, key);
+    }
+    if (lua_getfield(L, -1, "patches") != LUA_TTABLE) {
+        lua_pop(L, 1);
+        lua_newtable(L);
+        lua_pushvalue(L, -1);
+        lua_setfield(L, -3, "patches");
+    }
+    lua_pushvalue(L, value);
+    lua_rawseti(L, -2, (lua_Integer)lua_rawlen(L, -2) + 1);
+    lua_pop(L, 3);
+}
+
+/* Applies the recorded patches to the registries, in the order they were made. Returns
+ * the number applied; a patch naming nothing is reported. */
+static int resolve_patches(lua_State *L) {
+    int applied = 0;
+    lua_Integer count;
+
+    lua_getfield(L, LUA_REGISTRYINDEX, REGISTRY_PATCHES);
+    count = (lua_Integer)lua_rawlen(L, -1);
+    for (lua_Integer i = 1; i <= count; i++) {
+        int kind, top;
+        lua_Integer id;
+        const char *path, *name;
+        char key[600];
+
+        lua_rawgeti(L, -1, i);
+        top = lua_gettop(L);
+        lua_getfield(L, top, "kind");
+        lua_getfield(L, top, "path");
+        lua_getfield(L, top, "id");
+        lua_getfield(L, top, "name");
+        lua_getfield(L, top, "value");
+        kind = (int)lua_tointeger(L, top + 1);
+        path = lua_tostring(L, top + 2);
+        id = lua_tointeger(L, top + 3);
+        name = lua_tostring(L, top + 4);
+        if (kind == PATCH_ENEMY) {
+            snprintf(key, sizeof(key), "%s#%lld", path, (long long)id);
+        } else {
+            snprintf(key, sizeof(key), "%s@%d", path, kind);
+        }
+        lua_getfield(L, LUA_REGISTRYINDEX, REGISTRY_INDEX);
+        if (lua_getfield(L, -1, key) != LUA_TTABLE) {
+            if (kind == PATCH_ENEMY) {
+                skies_script_report(SKIES_SCRIPT_ERROR, "%s: patch.enemy: no enemy %lld in %s; the patch is skipped",
+                                    name, (long long)id, path);
+            } else {
+                skies_script_report(SKIES_SCRIPT_ERROR, "%s: patch.%s: %s has no %s; the patch is skipped", name,
+                                    skies_enemy_block_call(kind), path, skies_enemy_block_list(kind));
+            }
+            lua_settop(L, top - 1);
+            continue;
+        }
+        if (kind == PATCH_ENEMY) {
+            if (lua_getfield(L, top + 5, "stats") == LUA_TTABLE && lua_getfield(L, -2, "records") == LUA_TTABLE) {
+                for (lua_Integer k = 1; k <= (lua_Integer)lua_rawlen(L, -1); k++) {
+                    lua_rawgeti(L, -1, k);
+                    append_patch(L, REGISTRY_STATS, lua_tointeger(L, -1), "stats", 0, -3, name);
+                    lua_pop(L, 1);
+                }
+            }
+            lua_settop(L, top + 7);
+            if (lua_getfield(L, top + 5, "ai") == LUA_TFUNCTION && lua_getfield(L, top + 7, "programs") == LUA_TTABLE) {
+                lua_getfield(L, LUA_REGISTRYINDEX, REGISTRY_ENEMIES);
+                for (lua_Integer k = 1; k <= (lua_Integer)lua_rawlen(L, -2); k++) {
+                    lua_rawgeti(L, -2, k);
+                    lua_createtable(L, 0, 2);
+                    lua_pushvalue(L, top + 8);
+                    lua_setfield(L, -2, "ai");
+                    lua_pushfstring(L, "%s, patch of %s enemy %d", name, path, (int)id);
+                    lua_setfield(L, -2, "name");
+                    lua_rawset(L, -3);
+                }
+            }
+        } else if (lua_getfield(L, -1, "blocks") == LUA_TTABLE) {
+            for (lua_Integer k = 1; k <= (lua_Integer)lua_rawlen(L, -1); k++) {
+                lua_rawgeti(L, -1, k);
+                append_patch(L, REGISTRY_BLOCKS, lua_tointeger(L, -1), "list", kind, top + 5, name);
+                lua_pop(L, 1);
+            }
+        }
+        applied++;
+        lua_settop(L, top - 1);
+    }
+    lua_pop(L, 1);
+    return applied;
+}
+
+int skies_enemy_stats_patches_push(lua_State *L, uint64_t record) {
+    return push_patches(L, REGISTRY_STATS, record);
+}
+
+int skies_enemy_block_patches_push(lua_State *L, uint64_t block) {
+    return push_patches(L, REGISTRY_BLOCKS, block);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Installing */
+
+static void method_table(lua_State *L, int object) {
+    lua_getfield(L, LUA_REGISTRYINDEX, REGISTRY_OBJECTS);
+    if (lua_rawgeti(L, -1, object) == LUA_TNIL) {
+        lua_pop(L, 1);
+        lua_newtable(L);
+        lua_pushvalue(L, -1);
+        lua_rawseti(L, -3, object);
+    }
+    lua_remove(L, -2);
+}
+
+void skies_enemy_api_install(lua_State *L) {
+    static const luaL_Reg actions[] = {{"attack", action_attack}, {"guard", action_guard}, {"run", action_run},
+                                       {"magic", action_magic},   {"move", action_move},   {"stuck", stuck},
+                                       {"always", always},        {"enemy", define_enemy}, {NULL, NULL}};
+
+    lua_newtable(L);
+    lua_setfield(L, LUA_REGISTRYINDEX, REGISTRY_ENEMIES);
+    lua_newtable(L);
+    lua_setfield(L, LUA_REGISTRYINDEX, REGISTRY_STATS);
+    lua_newtable(L);
+    lua_setfield(L, LUA_REGISTRYINDEX, REGISTRY_BLOCKS);
+    lua_newtable(L);
+    lua_setfield(L, LUA_REGISTRYINDEX, REGISTRY_INDEX);
+    lua_newtable(L);
+    lua_setfield(L, LUA_REGISTRYINDEX, REGISTRY_PATCHES);
+    lua_createtable(L, 0, 4);
+    lua_pushcfunction(L, patch_enemy);
+    lua_setfield(L, -2, "enemy");
+    for (int kind = 0; kind < SKIES_ENEMY_BLOCK_KINDS; kind++) {
+        lua_pushinteger(L, kind);
+        lua_pushcclosure(L, patch_block, 1);
+        lua_setfield(L, -2, block_calls[kind]);
+    }
+    lua_setglobal(L, "patch");
+    for (int kind = 0; kind < SKIES_ENEMY_BLOCK_KINDS; kind++) {
+        lua_pushinteger(L, kind);
+        lua_pushcclosure(L, define_block, 1);
+        lua_setglobal(L, block_calls[kind]);
+    }
+    lua_newtable(L);
+    lua_setfield(L, LUA_REGISTRYINDEX, REGISTRY_OBJECTS);
+    lua_newtable(L);
+    lua_setfield(L, LUA_REGISTRYINDEX, TARGET_TYPE ".cache");
+    luaL_newmetatable(L, TARGET_TYPE);
+    lua_pushcfunction(L, target_tostring);
+    lua_setfield(L, -2, "__tostring");
+    lua_pop(L, 1);
+    luaL_newmetatable(L, ACTION_TYPE);
+    lua_pushcfunction(L, action_tostring);
+    lua_setfield(L, -2, "__tostring");
+    lua_pop(L, 1);
+
+    for (int i = 0; i < SKIES_API_TEST_COUNT; i++) {
+        const SkiesApiEntry *entry = &skies_api_tests[i];
+        if (entry->index != entry->canonical || i == SKIES_API_TEST_ALWAYS) {
+            continue;
+        }
+        if (entry->object == SKIES_API_GLOBAL) {
+            lua_pushglobaltable(L);
+        } else {
+            method_table(L, entry->object);
+        }
+        lua_pushinteger(L, entry->object);
+        lua_pushstring(L, entry->method);
+        lua_pushcclosure(L, ask, 2);
+        lua_setfield(L, -2, entry->method);
+        lua_pop(L, 1);
+    }
+    for (int i = 0; i < SKIES_API_TEST_ALIAS_COUNT; i++) {
+        const SkiesApiEntry *entry = &skies_api_test_aliases[i];
+        if (entry->object == SKIES_API_GLOBAL) {
+            lua_pushglobaltable(L);
+        } else {
+            method_table(L, entry->object);
+        }
+        lua_pushinteger(L, entry->object);
+        lua_pushstring(L, entry->method);
+        lua_pushcclosure(L, ask, 2);
+        lua_setfield(L, -2, entry->method);
+        lua_pop(L, 1);
+    }
+    method_table(L, SKIES_API_TARGET);
+    for (int i = 0; i <= SKIES_API_PICKER_COUNT; i++) {
+        const SkiesApiEntry *entry = &skies_api_pickers[i];
+        if (entry->index == entry->canonical) {
+            lua_pushstring(L, entry->method);
+            lua_pushcclosure(L, pick, 1);
+            lua_setfield(L, -2, entry->method);
+        }
+    }
+    lua_setglobal(L, "target");
+    for (const luaL_Reg *r = actions; r->name != NULL; r++) {
+        lua_pushcfunction(L, r->func);
+        lua_setglobal(L, r->name);
+    }
+}
+
+/* --------------------------------------------------------------------------- */
+/* Loading a folder */
+
+typedef struct LoadContext {
+    lua_State *L;
+    int files;
+    int providers;      /* stack index of { relative path = mod number } (with mods), or 0 */
+    int mod;            /* the mod being loaded (from 1), or 0 for retail */
+    const char *prefix; /* "mods/<name>/" for messages, or "" */
+} LoadContext;
+
+/* Whether a scripts file is for this loader. */
+static int is_enemy_script(const char *relative) {
+    /* The constant tables, the ship battles' scripts (ship_api.c), the data tables, the
+     * map object lists (map_files.c), the field scripts with their text (field_hook.c)
+     * and the battle effect files (effect_extract.c) have loaders of their own. */
+    return strncmp(relative, "names/", 6) != 0 && strncmp(relative, "ships/", 6) != 0 &&
+           strncmp(relative, "tables/", 7) != 0 && strncmp(relative, "maps/", 5) != 0 &&
+           strncmp(relative, "events/", 7) != 0 && strncmp(relative, "text/", 5) != 0 &&
+           strncmp(relative, "effects/", 8) != 0;
+}
+
+static void load_one(void *context, const char *path, const char *relative) {
+    LoadContext *load = context;
+    size_t length = strlen(relative);
+    char name[1200];
+
+    if (!is_enemy_script(relative)) {
+        return;
+    }
+    if (load->providers != 0) {
+        /* A retail file that mods also have: the last mod's copy loads, and only it. A
+         * mod's file no retail file shares a path with always loads. */
+        lua_getfield(load->L, load->providers, relative);
+        int provider = lua_isinteger(load->L, -1) ? (int)lua_tointeger(load->L, -1) : -1;
+        lua_pop(load->L, 1);
+        if (provider >= 0 && provider != load->mod) {
+            return;
+        }
+    }
+    snprintf(name, sizeof(name), "%s%s", load->prefix, relative);
+    lua_pushstring(load->L, name);
+    lua_setfield(load->L, LUA_REGISTRYINDEX, REGISTRY_FILE);
+    lua_pushlstring(load->L, relative, length > 4 && strcmp(relative + length - 4, ".lua") == 0 ? length - 4 : length);
+    lua_setfield(load->L, LUA_REGISTRYINDEX, REGISTRY_PATH);
+    lua_pushboolean(load->L, load->mod != 0);
+    lua_setfield(load->L, LUA_REGISTRYINDEX, REGISTRY_OVERRIDE);
+    if (skies_script_run_file(load->L, path, name)) {
+        load->files++;
+    }
+    lua_pushnil(load->L);
+    lua_setfield(load->L, LUA_REGISTRYINDEX, REGISTRY_PATH);
+}
+
+static int registry_count(lua_State *L, const char *registry) {
+    int count = 0;
+    lua_getfield(L, LUA_REGISTRYINDEX, registry);
+    lua_pushnil(L);
+    while (lua_next(L, -2) != 0) {
+        lua_pop(L, 1);
+        count++;
+    }
+    lua_pop(L, 1);
+    return count;
+}
+
+static void load_names(lua_State *L, const char *folder) {
+    static const char *const names[] = {"moves", "spells", NULL};
+    char path[1200], name[64];
+    for (int i = 0; names[i] != NULL; i++) {
+        snprintf(path, sizeof(path), "%s/names/%s.lua", folder, names[i]);
+        snprintf(name, sizeof(name), "names/%s.lua", names[i]);
+        FILE *probe = fopen(path, "rb");
+        if (probe != NULL) {
+            fclose(probe);
+            skies_script_load_constants(L, names[i], path, name);
+        }
+    }
+}
+
+static int report_loaded(lua_State *L, int files, const char *folder, int mods, int patches) {
+    int enemies = registry_count(L, REGISTRY_ENEMIES);
+    int stats = registry_count(L, REGISTRY_STATS);
+    int blocks = registry_count(L, REGISTRY_BLOCKS);
+    skies_script_report(SKIES_SCRIPT_INFO,
+                        "%d script files from %s%s: %d enemy programs, %d enemy stats, %d formation, rate and event "
+                        "tables; %d mods, %d patches",
+                        files, folder, mods ? " and its mods" : "", enemies, stats, blocks, mods, patches);
+    return enemies + stats + blocks;
+}
+
+int skies_enemy_scripts_load(lua_State *L, const char *folder) {
+    LoadContext load = {L, 0, 0, 0, ""};
+    load_names(L, folder);
+    if (!skies_script_list_files(folder, ".lua", load_one, &load)) {
+        skies_script_report(SKIES_SCRIPT_ERROR, "no scripts folder at %s", folder);
+        return 0;
+    }
+    return report_loaded(L, load.files, folder, 0, resolve_patches(L));
+}
+
+/* The `files` constants: every enemy script's path in the retail folder. */
+static void add_file_constant(void *context, const char *path, const char *relative) {
+    char name[600];
+    size_t length = strlen(relative);
+    (void)path;
+    if (!is_enemy_script(relative) || length <= 4 || length - 4 >= sizeof(name)) {
+        return;
+    }
+    snprintf(name, sizeof(name), "%.*s", (int)(length - 4), relative);
+    skies_script_add_file_constant((lua_State *)context, name);
+}
+
+typedef struct ProviderContext {
+    lua_State *L;
+    int providers;
+    int mod;
+} ProviderContext;
+
+static void note_provider(void *context, const char *path, const char *relative) {
+    ProviderContext *note = context;
+    (void)path;
+    /* Only paths a retail file has (seeded 0 by seed_retail): two mods' own files of one
+     * name (each mod's patches.lua) both load. */
+    if (!is_enemy_script(relative)) {
+        return;
+    }
+    if (lua_getfield(note->L, note->providers, relative) == LUA_TNUMBER) {
+        lua_pushinteger(note->L, note->mod);
+        lua_setfield(note->L, note->providers, relative);
+    }
+    lua_pop(note->L, 1);
+}
+
+static void seed_retail(void *context, const char *path, const char *relative) {
+    ProviderContext *note = context;
+    (void)path;
+    lua_pushinteger(note->L, 0);
+    lua_setfield(note->L, note->providers, relative);
+}
+
+int skies_enemy_scripts_load_with_mods(lua_State *L, const char *dir) {
+    static char mods[SKIES_SCRIPT_MODS_MAX][64];
+    char retail[1100], folder[1200], prefix[96];
+    int count = skies_script_mods(dir, mods, SKIES_SCRIPT_MODS_MAX);
+    LoadContext load = {L, 0, 0, 0, ""};
+    int base = lua_gettop(L), result;
+
+    snprintf(retail, sizeof(retail), "%s/retail", dir);
+    load_names(L, retail);
+    if (!skies_script_list_files(retail, ".lua", add_file_constant, L)) {
+        skies_script_report(SKIES_SCRIPT_ERROR, "no scripts folder at %s", retail);
+        return 0;
+    }
+    lua_newtable(L);
+    load.providers = lua_gettop(L);
+    {
+        ProviderContext seed = {L, load.providers, 0};
+        skies_script_list_files(retail, ".lua", seed_retail, &seed);
+    }
+    for (int m = 0; m < count; m++) {
+        ProviderContext note = {L, load.providers, m + 1};
+        snprintf(folder, sizeof(folder), "%s/mods/%s", dir, mods[m]);
+        skies_script_list_files(folder, ".lua", note_provider, &note);
+    }
+    skies_script_list_files(retail, ".lua", load_one, &load);
+    for (int m = 0; m < count; m++) {
+        snprintf(folder, sizeof(folder), "%s/mods/%s", dir, mods[m]);
+        snprintf(prefix, sizeof(prefix), "mods/%s/", mods[m]);
+        load.mod = m + 1;
+        load.prefix = prefix;
+        skies_script_report(SKIES_SCRIPT_INFO, "mod %d of %d: %s", m + 1, count, mods[m]);
+        skies_script_list_files(folder, ".lua", load_one, &load);
+    }
+    lua_pushboolean(L, 0);
+    lua_setfield(L, LUA_REGISTRYINDEX, REGISTRY_OVERRIDE);
+    lua_settop(L, base);
+    result = report_loaded(L, load.files, retail, count, resolve_patches(L));
+    return result;
+}
+
+/* --------------------------------------------------------------------------- */
+/* Deciding */
+
+int skies_enemy_ai_has(lua_State *L, uint64_t fingerprint) {
+    int found;
+    lua_getfield(L, LUA_REGISTRYINDEX, REGISTRY_ENEMIES);
+    found = lua_rawgeti(L, -1, (lua_Integer)fingerprint) != LUA_TNIL;
+    lua_pop(L, 2);
+    return found;
+}
+
+int skies_enemy_stats_push(lua_State *L, uint64_t record, const char **where) {
+    lua_getfield(L, LUA_REGISTRYINDEX, REGISTRY_STATS);
+    if (lua_rawgeti(L, -1, (lua_Integer)record) == LUA_TNIL) {
+        lua_pop(L, 2);
+        return 0;
+    }
+    lua_getfield(L, -1, "name");
+    if (where != NULL) {
+        *where = lua_tostring(L, -1); /* kept alive by the registry */
+    }
+    lua_pop(L, 1);
+    lua_getfield(L, -1, "stats");
+    lua_replace(L, -3);
+    lua_pop(L, 1);
+    return 1;
+}
+
+int skies_enemy_ai_push(lua_State *L, uint64_t fingerprint) {
+    lua_getfield(L, LUA_REGISTRYINDEX, REGISTRY_ENEMIES);
+    if (lua_rawgeti(L, -1, (lua_Integer)fingerprint) == LUA_TNIL) {
+        lua_pop(L, 2);
+        return 0;
+    }
+    lua_getfield(L, -1, "ai");
+    lua_replace(L, -3);
+    lua_pop(L, 1);
+    return 1;
+}
+
+int skies_enemy_ai_decide(lua_State *L, uint64_t fingerprint, const SkiesEnemyAiBackend *backend, int *command,
+                          int *picker, char *error, size_t error_size) {
+    int top = lua_gettop(L);
+    const char *name = "the script";
+    int result;
+
+    if (fingerprint != 0) {
+        lua_getfield(L, LUA_REGISTRYINDEX, REGISTRY_ENEMIES);
+        if (lua_rawgeti(L, -1, (lua_Integer)fingerprint) == LUA_TNIL) {
+            lua_settop(L, top);
+            return SKIES_AI_NONE;
+        }
+        lua_getfield(L, -1, "name");
+        name = lua_tostring(L, -1); /* kept alive by the registry */
+        lua_pop(L, 1);
+        lua_getfield(L, -1, "ai");
+        lua_remove(L, -2);
+        lua_remove(L, -2);
+    } else {
+        top--;
+    }
+    for (int object = SKIES_API_SELF; object <= SKIES_API_ENEMIES; object++) {
+        method_table(L, object);
+    }
+    current = backend;
+    if (!skies_script_call(L, 4, 1)) {
+        current = NULL;
+        if (lua_touserdata(L, -1) == &stuck_marker) {
+            result = SKIES_AI_STUCK;
+        } else if (lua_touserdata(L, -1) == &stopped_marker) {
+            result = SKIES_AI_STOPPED;
+        } else {
+            snprintf(error, error_size, "%s: %s", name, lua_tostring(L, -1) ? lua_tostring(L, -1) : "an error");
+            result = SKIES_AI_FAILED;
+        }
+        lua_settop(L, top);
+        return result;
+    }
+    current = NULL;
+    if (!has_type(L, -1, ACTION_TYPE)) {
+        snprintf(error, error_size, "%s: ai returned %s, not an action (attack, guard, run, magic or move)", name,
+                 luaL_typename(L, top + 1));
+        lua_settop(L, top);
+        return SKIES_AI_FAILED;
+    }
+    lua_settop(L, top + 1);
+    lua_getfield(L, -1, "command");
+    lua_getfield(L, -2, "picker");
+    *command = (int)lua_tointeger(L, -2);
+    *picker = (int)lua_tointeger(L, -1);
+    lua_settop(L, top);
+    return SKIES_AI_DECIDED;
+}

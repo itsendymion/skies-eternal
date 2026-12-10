@@ -1,0 +1,199 @@
+# Field scripts in Lua
+
+The field scripts (`field/*.sct` on the disc: cutscenes, conversations, the talk scripts of
+every townsperson, ship-battle turns) can be read and edited as Lua. The port converts your
+own disc's scripts to Lua once; with `--scripts`, the game compiles each script's Lua back
+to the game's own instruction words when it loads the script, and the game's interpreter
+runs them exactly as it runs the disc's (decision
+[0024](../decisions/0024-field-scripts-compile-to-bytecode.md), design in
+[docs/design/field-scripts.md](../design/field-scripts.md)). The commands are listed in
+[field-api.md](field-api.md); the format underneath is in
+[docs/field-scripts.md](../field-scripts.md).
+
+**Every example on this page is made up.** The converted files are your disc's data: never
+commit them or share them.
+
+## Getting the scripts, and playing them
+
+    skies-eternal --disc <disc> --font <font> --extract-scripts ~/skies-scripts
+    skies-eternal --disc <disc> --font <font> --verify-scripts ~/skies-scripts
+    skies-eternal --disc <disc> --font <font> --scripts ~/skies-scripts
+
+`--extract-scripts` writes, next to the enemy and ship scripts, under `<dir>/retail`:
+
+| File | What it holds |
+| --- | --- |
+| `events/<script>.lua` | One per `field/<script>.sct`: its entries as Lua functions |
+| `text/<script>.lua` | That script's messages, by name, with the speaker apart from the line |
+| `names/files.lua` | The file and resource names the scripts pass to commands (`files.<name>`) |
+
+Each script is decompiled, compiled back and compared with the disc's in a normal form:
+every instruction in address order with its operands, expression tokens and jump targets,
+and messages by their text. Equal normal forms mean the interpreter does the same thing on
+every path, so the check is a proof for the whole file, not for the paths a run happens to
+take. All 258 scripts on the USA disc pass. `--verify-scripts` repeats the check from the
+files on disk, after any edit or a new build.
+
+With `--scripts`, `field_script_load` compiles `events/<script>.lua` (with its text table)
+each time the game loads that script. The compiled script has the same instructions, but
+not always the same bytes: the compiler lays out the text and the strings again, after the
+code. A script whose Lua does not compile is reported with its file and line, and the
+disc's script loads instead. A script with no Lua file loads from the disc.
+
+Saves hold flags, variables and the party, not positions in a script, so a save works with
+or without `--scripts`, and with an edited script.
+
+## A script file
+
+```lua
+-- events/me900a.lua: converted from field/me900a.sct by --extract-scripts.
+local text = require "text/me900a"
+
+date(2002, 6, 14, 0)
+entry_names {
+  CUT1_5 = "CUT1.5",
+}
+
+function init()
+  set(flags.f043F)
+  if flag(flags.f0509) == 0 then
+    set(flags.f0509)
+  end
+  sound_setup()
+  return
+end
+
+-- A townsperson's talk script.
+function M03026()
+  available(flag(flags.f0400) == 1)
+  face(obj.o3026, 2)
+  say(text.M03026_1, none)
+  go.later(70, function() face(party.vyse, 1) end)
+  go.route_command_kind1(0, 120, 0, -40.5, 0)
+  say(text.M03026_2, 1)
+  return
+end
+
+function sound_setup()
+  sound_effect_priority(1, 6, 0, 1)
+  return
+end
+```
+
+- **`function NAME()` is an entry**, under the name the game looks it up by (`init`,
+  `loop`, the talk scripts `M03000` to `M06999`, the cuts' entries). A name Lua cannot
+  spell is given a Lua name and listed in `entry_names { lua_name = "DISC.NAME" }`.
+- **`local function L01234()`** is a piece of code no entry starts at but something jumps
+  or calls into; the number is where it was in the disc's file.
+- **`date(...)`** is the four header words the original compiler wrote; the game ignores
+  them.
+- **`local text = require "text/me900a"`** names the text table. The compiler reads it from
+  `text/<script>.lua` whatever the line says.
+- Every entry function ends in a way that does not run off its end: `return`, a `goto`,
+  `jump(F)`, or `fall_into(F)` (below).
+
+## Statements
+
+| Lua | What the game does |
+| --- | --- |
+| `wait(30)`, `face(obj.o12, 2)` | A command (every one is in [field-api.md](field-api.md)) |
+| `go.route_command_kind1(...)` | A chained command: the next command starts on the same tick. Without `go.`, a command that finishes at once ends the tick's parsing (unless its descriptor chains it, which the game decides, not the file) |
+| `sound_setup()`, `go.call(sound_setup)` | Calls a function of this file and comes back (`call`); `go.call` is the chained call |
+| `available(E)` | The entry's condition frame: the entry runs only while `E` holds. `available()` is a frame with no condition. An entry function that does not start with `available` gets the default frame |
+| `if E then ... elseif E then ... else ... end` | `if` and `goto` instructions, in the shapes the original compiler made |
+| `while E do ... end`, `break` | A loop: the test, the body and a jump back |
+| `goto L` with `::L::` | A jump inside the function |
+| `if not (E) then goto L end` | A conditional jump the decompiler could not turn into `if`/`while`; also `if not (E) then jump(F) end` and `jump_word(...)` |
+| `jump(F)` | A jump to the start of another function of the file (no return) |
+| `jump_word(0x12345)` | A jump with a raw offset word, kept as the disc has it (a few retail jumps the game swaps or that land outside the file) |
+| `switch(E, 0, L1, 1, L2, default, L3)` | Jumps to the label whose tag equals `E` |
+| `later(70, function() face(party.vyse, 1) end)` | Runs one command or assignment that many ticks later (`register_payload`); `go.later` is chained |
+| `fall_into(F)` | Runs on into the next function of the file, which must be `F`; `fall_into(text.K)` runs on into a message frame |
+| `return`, `do return end` | Ends the script (or returns from a call). `do return end` is a `return` with more code after it |
+| `var.v55 = E` | Sets a variable (`set_var`); `byte.b30 = E` and `tbl.t64 = E` set the byte and float tables |
+| `var.gold = var.gold - 100` | The game's compound assignment (`-=` and the like). `var.gold = (var.gold - 100)` is the same value through `=`, which the disc also uses |
+| `set_byte(byte.b35 - 3)` | A setter whose expression is not an assignment: the game stores the value into the first value the expression names |
+
+## Values
+
+Every value is a 32-bit float to the game, as on the disc.
+
+| Lua | Meaning |
+| --- | --- |
+| `flag(flags.f0509)` | A story flag's value, 0 or 1. `flags.f0509` alone is the flag's number, which `set`, `clear` and the like take |
+| `var.v14`, `var.gold`, `var.title_points`, `var.hp_vyse` ... `var.hp_gilder`, `var.answer` | The script variables; the named ones are variables 0 to 7 and 9 |
+| `byte.b30`, `tbl.t64` | The byte table and the float table |
+| `obj.o3026` | An object's number; `party.vyse`, `party.aika`, `party.fina`, `party.drachma`, `party.enrique`, `party.gilder` are 30000 to 30005 |
+| `files.a017a00_mld` | A file or resource name from `names/files.lua` |
+| `text.M03026_1` | A message of the text table |
+| `120`, `-40.5` | A number (a float token). Where a command takes an immediate (the `i` type in [field-api.md](field-api.md)), a whole number is written as the game's immediate token instead |
+| `imm(5, 128)` | An immediate token: a whole part and a fraction byte (5 + 128/255) |
+| `num(1)` | A float token where a whole number would become an immediate |
+| `float_bits(0x44826000)` | A float token by its bits, for a value Lua would not print back exactly |
+| `none`, `ground`, `unset`, `unset2` | The four single-word values the game reads alone (`FLT_MAX`, `FLT_MIN`, `0x7FFFFFFF`, `0x7FFFFFFE`) |
+
+Operators: `==`, `~=`, `<`, `>`, `<=`, `>=`, `and`, `or`, `+`, `-`, `*`, `/`, `%`, `&`, `|`,
+with Lua's precedence. `&`, `|` and `%` work on whole numbers, as the game converts to
+integers for them. `not` exists only in `if not (E) then ... end`.
+
+A few expressions on the disc have no shape in Lua, and the decompiler writes them with
+helpers: `assign(a, b)` (an `=` used as a value), `op_add(a, b)` and the other `op_` names
+(the compound operators used as values), and `rpn{words}`, the raw tokens of an expression
+that leaves more than one value (rare: the USA disc has 115).
+
+## Commands with lists
+
+A command that takes a repeated group takes it as one table: a list of values when the
+group is one value, otherwise one row per group.
+
+```lua
+queue_type9_tag1({obj.o3, obj.o4, party.vyse})
+go.load_route_path(1800, {
+  {-208, 94.5, -366, 0, 0, 0, 3},
+  {-208, 95, -366, 0, 0, 0, 3},
+})
+```
+
+The count the game reads is the table's length. Commands that send to every object take
+`all` in place of the list (`create_objects_tag0f(5, all)`); they take their list as
+plain arguments (`create_objects_tag0f(5, obj.o3, obj.o4)`).
+
+## Text tables
+
+```lua
+-- text/me900a.lua: the text of field/me900a.sct, by message.
+return {
+  M03026_1 = { [[Hmm.\e]], speaker = "Gordo" },
+  M03026_2 = { [[Hi.\nThere.\e]], speaker = "Old Man" },
+  inline_1 = { "q18 ...", inline = true },
+}
+```
+
+- The key is the message's name in the script (`text.M03026_1`); a message whose name is
+  not a Lua name keeps it in `name = "..."`.
+- `speaker` is the name from the line's `\h(《...》)` header, taken out so a translation or
+  a name tag can use it; the compiler puts it back.
+- The line keeps the box's codes as the game reads them (`\n` a new line, `\e` the end, the
+  others in [docs/field-scripts.md](../field-scripts.md)). Text that is not plain ASCII is
+  written with byte escapes, as Shift-JIS.
+- `frame = {...}` appears only on a message whose condition frame is not the default.
+- `inline = true` marks text a command takes in place (`print_text`), not a message.
+
+Edited text changes only the text table: the compiler lays every message out again, so a
+longer line needs no other change.
+
+## What the compiler refuses
+
+The compiler stops at the first error, with `<script>:<line>`: an unknown command or name,
+a wrong number of arguments, a function that runs off its end, a `goto` to a label that
+does not exist, a label or a function named like a command, `files.x` or `text.x` that the
+tables do not hold, `none` inside an expression, and a jump the game would mangle (an
+offset the interpreter byte-swaps). Every name is a constant, never a quoted string: the
+text tables are the one place strings belong.
+
+## Checking a change without the game
+
+`tests/scripting/field_disc_check.c` (the `field_disc_check` target of the `units-only`
+preset) runs the same round trip over `.sct` files outside the game, with the opcode table
+`python3 tools/scripting/fieldscript.py table --disc <extracted disc>` writes. Its `-o`
+writes the Lua too. Like everything converted from a disc, its output stays under `build/`.

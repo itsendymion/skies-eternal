@@ -1,0 +1,373 @@
+--- a/Source/Core/Core/HW/CPU.cpp
++++ b/Source/Core/Core/HW/CPU.cpp
+@@ -120,6 +120,17 @@
+   while (m_state != State::PowerDown)
+   {
+     m_state_cpu_cvar.wait(state_lock, [this] { return !m_state_paused_and_locked; });
++    if (m_state_stop_unreported)
++    {
++      // The run loop stopped while a PauseAndLock held it (see m_state_stop_unreported). If the
++      // CPU is still stopped, that was a real stop (a breakpoint or pause request, not only the
++      // lock), and nothing has told the automation server: tell it now, or a client sees
++      // "paused" with the previous stop's details and resumes past this one.
++      m_state_stop_unreported = false;
++      if (m_state == State::Stepping)
++        Core::Automation::NotifyPausedFromCPUThread(m_system);
++      m_state_cpu_idle_cvar.notify_all();
++    }
+     ExecutePendingJobs(state_lock);
+     CPUThreadConfigCallback::CheckForConfigChanges();
+ 
+@@ -127,34 +138,57 @@
+     switch (m_state)
+     {
+     case State::Running:
++    {
+       m_state_cpu_thread_active = true;
+-      state_lock.unlock();
+ 
+       // Adjust PC when debugging
+       // SingleStep so that the "continue", "step over" and "step out" debugger functions
+       // work when the PC is at a breakpoint at the beginning of the block
+       // Don't use PowerPCManager::CheckBreakPoints, otherwise you get double logging
+       // If watchpoints are enabled, any instruction could be a breakpoint.
++      bool stop_requested = false;
+       if (power_pc.GetBreakPoints().IsAddressBreakPoint(power_pc.GetPPCState().pc) ||
+           power_pc.GetMemChecks().HasAny())
+       {
++        // The step's Stepping state is set and cleared under the state lock, and cleared only
++        // if nothing asked for a stop meanwhile. Writing Running back unconditionally (as
++        // upstream does, outside the lock) overwrote a PauseAndLock's or a pause request's
++        // Stepping made during the step: the CPU then ran on and the PauseAndLock waited for
++        // it forever (skies-eternal docs/lessons/dolphin-unseen-stops.md).
++        // (m_state directly, not SetStateLocked: that would clear the temporary breakpoints a
++        // "step over" or "step out" has just set.)
+         m_state = State::Stepping;
++        const std::uint64_t stepping_change = m_state_change_count;
++        state_lock.unlock();
+         PowerPC::CoreMode old_mode = power_pc.GetMode();
+         power_pc.SetMode(PowerPC::CoreMode::Interpreter);
+         power_pc.SingleStep();
+         power_pc.SetMode(old_mode);
+-        m_state = State::Running;
++        state_lock.lock();
++        if (m_state_change_count == stepping_change && m_state == State::Stepping)
++          m_state = State::Running;
++        else
++          stop_requested = true;
+       }
++      state_lock.unlock();
+ 
+       // Enter a fast runloop
+-      power_pc.RunLoop();
++      if (!stop_requested)
++      {
++        m_state_cpu_in_run_loop = true;
++        power_pc.RunLoop();
++        m_state_cpu_in_run_loop = false;
++      }
+ 
+       state_lock.lock();
+       m_state_cpu_thread_active = false;
+-      m_state_cpu_idle_cvar.notify_all();
+       if (m_state == State::Stepping && !m_state_paused_and_locked)
+         Core::Automation::NotifyPausedFromCPUThread(m_system);
++      else if (m_state == State::Stepping)
++        m_state_stop_unreported = true;  // reported (or dropped) once the lock is released
++      m_state_cpu_idle_cvar.notify_all();
+       break;
++    }
+ 
+     case State::Stepping:
+       // Wait for step command.
+@@ -256,6 +290,19 @@
+   return m_state == State::Stepping;
+ }
+ 
++bool CPUManager::IsSingleStepping() const
++{
++  return m_state == State::Stepping && !m_state_cpu_in_run_loop;
++}
++
++bool CPUManager::WaitForStopReported(std::chrono::milliseconds timeout)
++{
++  std::unique_lock state_lock(m_state_change_lock);
++  return m_state_cpu_idle_cvar.wait_for(state_lock, timeout, [this] {
++    return m_state != State::Stepping || (!m_state_cpu_thread_active && !m_state_stop_unreported);
++  });
++}
++
+ State CPUManager::GetState() const
+ {
+   return m_state;
+@@ -298,6 +345,7 @@
+   if (s == State::Stepping)
+     m_system.GetPowerPC().GetBreakPoints().ClearTemporary();
+   m_state = s;
++  ++m_state_change_count;
+   return true;
+ }
+ 
+--- a/Source/Core/Core/HW/CPU.h
++++ b/Source/Core/Core/HW/CPU.h
+@@ -3,7 +3,9 @@
+ 
+ #pragma once
+ 
++#include <chrono>
+ #include <condition_variable>
++#include <cstdint>
+ #include <mutex>
+ #include <queue>
+ 
+@@ -79,6 +81,20 @@
+   // WARNING: State::PowerDown will return false, not just State::Running.
+   bool IsStepping() const;
+ 
++  // True while the CPU thread executes a debugger single step (State::Stepping outside the run
++  // loop). Unlike IsStepping, false during the moments the run loop is still finishing its slice
++  // after a pause request or a PauseAndLock: a JIT block compiled then is an ordinary block, so
++  // it must keep its breakpoint checks (skies-eternal docs/lessons/dolphin-unseen-stops.md).
++  // CPU thread only.
++  bool IsSingleStepping() const;
++
++  // Waits until the CPU thread has reported a stop it is making (a breakpoint, memcheck or frame
++  // step stops the CPU at once, but the automation pause event is sent only once the run loop
++  // has exited and any PauseAndLock holding it has let go). Returns at once while the CPU runs
++  // or sits stopped with nothing left to report. Must not be called on the CPU thread or while
++  // holding PauseAndLock. Returns false on timeout.
++  bool WaitForStopReported(std::chrono::milliseconds timeout);
++
+   // Get current CPU Thread State
+   State GetState() const;
+ 
+@@ -137,6 +153,15 @@
+   bool m_state_cpu_thread_active = false;
+   bool m_state_paused_and_locked = false;
+   bool m_state_system_request_stepping = false;
++  // The run loop exited into State::Stepping while a PauseAndLock was held, so it could not
++  // report the stop (a breakpoint hit inside the lock's window, or one just before it). The CPU
++  // thread reports it once the lock is gone, if the CPU is still stopped.
++  bool m_state_stop_unreported = false;
++  // CPU thread only: inside PowerPCManager::RunLoop.
++  bool m_state_cpu_in_run_loop = false;
++  // Counts SetStateLocked calls (under m_state_change_lock): the CPU thread's step off a
++  // breakpoint restores Running only if no other state change came during the step.
++  std::uint64_t m_state_change_count = 0;
+   bool m_state_cpu_step_instruction = false;
+   Common::Event* m_state_cpu_step_instruction_sync = nullptr;
+   std::queue<Common::MoveOnlyFunction<void()>> m_pending_jobs;
+--- a/Source/Core/Core/Automation/AutomationServer.cpp
++++ b/Source/Core/Core/Automation/AutomationServer.cpp
+@@ -1970,6 +1970,7 @@
+   picojson::value HandleSetGcPadScript(const picojson::object& params);
+ 
+   void EnsurePaused() const;
++  void SettlePause();
+   PauseEvent WaitForPauseGeneration(u64 baseline_generation, std::chrono::milliseconds timeout);
+   void WaitForFrameAtLeast(u64 target_frame, std::chrono::milliseconds timeout);
+   PauseEvent CurrentPauseEvent();
+@@ -2135,6 +2136,17 @@
+     return;
+ 
+   std::lock_guard lock(m_pending_pause_mutex);
++  // Core::SetState(Paused) labels every pause it makes an explicit pause. When a breakpoint,
++  // memcheck or frame step has just stopped the CPU and its event is still waiting to be
++  // reported, that label must not replace the stop's own: a client then sees an explicit pause
++  // at the breakpoint's address, handles it as one and resumes past the breakpoint.
++  if (event.reason == PauseReason::ExplicitPause && m_pending_pause_event &&
++      (m_pending_pause_event->reason == PauseReason::Breakpoint ||
++       m_pending_pause_event->reason == PauseReason::Memcheck ||
++       m_pending_pause_event->reason == PauseReason::FrameStep))
++  {
++    return;
++  }
+   m_pending_pause_event = std::move(event);
+ }
+ 
+@@ -2604,6 +2616,7 @@
+ 
+ picojson::value AutomationServer::HandleGetStatus(const picojson::object&)
+ {
++  SettlePause();
+   picojson::object result;
+   result.emplace("protocol_version", picojson::value(std::string(AUTOMATION_PROTOCOL_VERSION)));
+   result.emplace("state", picojson::value(CoreStateToString(Core::GetState(m_system))));
+@@ -2624,6 +2637,7 @@
+     std::lock_guard lock(m_pause_mutex);
+     if (m_has_pause_event)
+       result.emplace("last_pause", ToJsonValue(m_last_pause_event));
++    result.emplace("pause_generation", picojson::value(static_cast<double>(m_pause_generation)));
+   }
+   return picojson::value(result);
+ }
+@@ -2634,6 +2648,20 @@
+     throw RequestError("not_paused", "command requires emulation to be paused");
+ }
+ 
++// A breakpoint, memcheck or frame step stops the CPU at once, so the state reads "paused" at
++// once, but its pause event is published only when the CPU thread has left its run loop (and
++// any PauseAndLock that held it has let go). Status, pause and resume wait for that here:
++// otherwise a client sees "paused" with the previous stop's details, takes it for the stop it
++// already handled, and resumes past the new one, which is then never seen
++// (skies-eternal docs/lessons/dolphin-unseen-stops.md).
++void AutomationServer::SettlePause()
++{
++  if (Core::GetState(m_system) != Core::State::Paused)
++    return;
++  if (!m_system.GetCPU().WaitForStopReported(std::chrono::seconds(2)))
++    WARN_LOG_FMT(CORE, "Automation: the CPU did not report its stop within 2 seconds");
++}
++
+ PauseEvent AutomationServer::WaitForPauseGeneration(u64 baseline_generation,
+                                                     std::chrono::milliseconds timeout)
+ {
+@@ -3091,6 +3119,7 @@
+ {
+   const auto timeout = GetTimeout(
+       params, std::chrono::duration_cast<std::chrono::milliseconds>(DEFAULT_COMMAND_TIMEOUT));
++  SettlePause();
+   if (Core::GetState(m_system) == Core::State::Paused)
+     return ToJsonValue(CurrentPauseEvent());
+ 
+@@ -3104,11 +3133,34 @@
+   return ToJsonValue(WaitForPauseGeneration(baseline_generation, timeout));
+ }
+ 
+-picojson::value AutomationServer::HandleResume(const picojson::object&)
++picojson::value AutomationServer::HandleResume(const picojson::object& params)
+ {
++  SettlePause();
++  // pause_generation: resume only from the stop the client has seen (get_status's
++  // pause_generation). A newer stop is left paused and returned, so it is never resumed unseen.
++  if (const auto seen = GetOptionalUnsigned(params, "pause_generation"))
++  {
++    PauseEvent pause_event;
++    u64 generation = 0;
++    {
++      std::lock_guard lock(m_pause_mutex);
++      generation = m_pause_generation;
++      pause_event = m_last_pause_event;
++    }
++    if (generation != *seen && Core::GetState(m_system) == Core::State::Paused)
++    {
++      picojson::object result;
++      result.emplace("state", picojson::value(CoreStateToString(Core::GetState(m_system))));
++      result.emplace("resumed", picojson::value(false));
++      result.emplace("pause_generation", picojson::value(static_cast<double>(generation)));
++      result.emplace("pause", ToJsonValue(pause_event));
++      return picojson::value(result);
++    }
++  }
+   Core::SetState(m_system, Core::State::Running);
+   picojson::object result;
+   result.emplace("state", picojson::value(CoreStateToString(Core::GetState(m_system))));
++  result.emplace("resumed", picojson::value(true));
+   return picojson::value(result);
+ }
+ 
+@@ -4656,6 +4708,7 @@
+ picojson::value AutomationServer::HandleWaitForPauseOrBreak(const picojson::object& params)
+ {
+   const auto timeout = GetTimeout(params, std::chrono::milliseconds::zero());
++  SettlePause();
+   if (Core::GetState(m_system) == Core::State::Paused)
+     return ToJsonValue(CurrentPauseEvent());
+ 
+--- a/Source/Core/Core/Automation/AutomationProtocol.cpp
++++ b/Source/Core/Core/Automation/AutomationProtocol.cpp
+@@ -282,6 +282,17 @@
+   return MakeObjectSchema(std::move(properties), {"method"});
+ }
+ 
++picojson::object BuildResumeSchema()
++{
++  picojson::object properties;
++  properties.emplace("pause_generation",
++                     picojson::value(MakeIntegerSchema(
++                         "Resume only if the latest stop is this one (get_status's "
++                         "pause_generation); a newer stop stays paused and is returned.",
++                         0.0)));
++  return MakeObjectSchema(std::move(properties));
++}
++
+ picojson::object BuildPauseSchema()
+ {
+   picojson::object properties;
+@@ -1414,6 +1425,9 @@
+   properties.emplace("emulation_frame_count",
+                      picojson::value(MakeIntegerSchema("Current CPU/movie frame count.", 0.0)));
+   properties.emplace("last_pause", picojson::value(BuildPauseResultSchema()));
++  properties.emplace("pause_generation",
++                     picojson::value(MakeIntegerSchema(
++                         "Count of reported stops; changes with every new stop.", 0.0)));
+   return MakeObjectSchema(std::move(properties),
+                           {"protocol_version", "state", "game_id", "game_title", "pc",
+                            "frame_count", "emulation_frame_count"},
+@@ -1706,7 +1720,8 @@
+      &BuildGetStatusResultSchema},
+     {"pause", "Pause emulation and wait until the CPU is stopped.", &BuildPauseSchema,
+      &BuildPauseResultSchema},
+-    {"resume", "Resume emulation.", &BuildEmptyParamsSchema},
++    {"resume", "Resume emulation (only from the given pause_generation, when one is given).",
++     &BuildResumeSchema},
+     {"step_instruction", "Execute one PowerPC instruction while paused.", &BuildEmptyParamsSchema},
+     {"step_over", "Step over the current PowerPC instruction while paused.", &BuildPauseSchema,
+      &BuildStepOverResultSchema},
+--- a/Source/Core/Core/PowerPC/JitArm64/Jit.cpp
++++ b/Source/Core/Core/PowerPC/JitArm64/Jit.cpp
+@@ -1000,7 +1000,10 @@
+ 
+     if (!IsProfilingEnabled())
+     {
+-      if (cpu.IsStepping())
++      // IsSingleStepping, not IsStepping: a block compiled while the run loop finishes its slice
++      // after a pause request or PauseAndLock is an ordinary block and must keep its breakpoint
++      // checks (it stays cached after the pause).
++      if (cpu.IsSingleStepping())
+       {
+         block_size = 1;
+ 
+@@ -1307,7 +1310,7 @@
+     }
+     else
+     {
+-      if (IsDebuggingEnabled() && !cpu.IsStepping() &&
++      if (IsDebuggingEnabled() && !cpu.IsSingleStepping() &&
+           m_system.GetPowerPC().GetBreakPoints().IsAddressBreakPoint(op.address))
+       {
+         FlushCarry();
+--- a/Source/Core/Core/PowerPC/Jit64/Jit.cpp
++++ b/Source/Core/Core/PowerPC/Jit64/Jit.cpp
+@@ -806,7 +806,10 @@
+ 
+     if (!IsProfilingEnabled())
+     {
+-      if (m_system.GetCPU().IsStepping())
++      // IsSingleStepping, not IsStepping: a block compiled while the run loop finishes its slice
++      // after a pause request or PauseAndLock is an ordinary block and must keep its breakpoint
++      // checks (it stays cached after the pause).
++      if (m_system.GetCPU().IsSingleStepping())
+       {
+         block_size = 1;
+ 
+@@ -1080,7 +1083,7 @@
+       auto& cpu = m_system.GetCPU();
+       auto& power_pc = m_system.GetPowerPC();
+       if (IsDebuggingEnabled() && power_pc.GetBreakPoints().IsAddressBreakPoint(op.address) &&
+-          !cpu.IsStepping())
++          !cpu.IsSingleStepping())
+       {
+         gpr.Flush();
+         fpr.Flush();
+--- a/Source/Core/Core/PowerPC/JitCommon/JitBase.cpp
++++ b/Source/Core/Core/PowerPC/JitCommon/JitBase.cpp
+@@ -279,7 +279,7 @@
+ 
+ bool JitBase::CanMergeNextInstructions(int count) const
+ {
+-  if (m_system.GetCPU().IsStepping() || js.instructionsLeft < count)
++  if (m_system.GetCPU().IsSingleStepping() || js.instructionsLeft < count)
+     return false;
+   // Be careful: a breakpoint kills flags in between instructions
+   for (int i = 1; i <= count; i++)

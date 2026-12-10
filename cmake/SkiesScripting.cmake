@@ -1,0 +1,99 @@
+# The embedded Lua 5.4 and the enemy scripts' runtime, converters and checkers (decision
+# 0023, docs/enemy-scripts.md). None of it needs aurora or the game, so the units-only
+# preset builds it too, with its tests (tests/scripting, run by tools/checks.sh).
+
+include_guard(GLOBAL)
+
+set(SKIES_LUA_DIR "${PROJECT_SOURCE_DIR}/extern/lua")
+if (NOT EXISTS "${SKIES_LUA_DIR}/lua.h")
+  message(FATAL_ERROR "extern/lua is empty: run `git submodule update --init`.")
+endif ()
+
+# The core and the libraries a script may use (base, string, table, math, utf8); not
+# io, os, debug, package or coroutine, nor the interpreters (lua.c, luac.c) and the
+# test harness (ltests.c, onelua.c).
+set(_skies_lua_sources
+  lapi.c lcode.c lctype.c ldebug.c ldo.c ldump.c lfunc.c lgc.c llex.c lmem.c lobject.c
+  lopcodes.c lparser.c lstate.c lstring.c ltable.c ltm.c lundump.c lvm.c lzio.c
+  lauxlib.c lbaselib.c lmathlib.c lstrlib.c ltablib.c lutf8lib.c)
+list(TRANSFORM _skies_lua_sources PREPEND "${SKIES_LUA_DIR}/")
+add_library(skies_lua STATIC ${_skies_lua_sources})
+target_include_directories(skies_lua SYSTEM PUBLIC "${SKIES_LUA_DIR}")
+set_target_properties(skies_lua PROPERTIES C_STANDARD 99 POSITION_INDEPENDENT_CODE ON)
+if (MSVC)
+  target_compile_definitions(skies_lua PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif ()
+
+add_library(skies_scripting STATIC
+  src/features/scripting/scripting.c
+  src/features/scripting/script_files.cpp
+  src/features/scripting/enemy_api.c
+  src/features/scripting/program_check.c
+  src/features/scripting/ship_api.c
+  src/features/scripting/field_files.c
+  src/formats/enemy_program.c
+  src/formats/field_script.c
+  src/formats/field_compile.c
+  src/formats/field_decompile.c
+  src/formats/ship_rules.c
+  src/formats/map_objects.c
+  src/features/mapobjects/map_lua.c
+  src/features/mapobjects/map_files.c)
+target_include_directories(skies_scripting PUBLIC src/features/scripting src/features/mapobjects src/formats)
+target_link_libraries(skies_scripting PUBLIC skies_lua)
+set_target_properties(skies_scripting PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+# The field scripts as Lua (decision 0024, docs/modding/field-scripts.md): made-up scripts only.
+add_executable(field_script_tests tests/scripting/field_script_tests.c)
+target_link_libraries(field_script_tests PRIVATE skies_scripting)
+# The round trip of the player's own field scripts (run by hand, never by checks.sh: it
+# needs the disc; see the comment at the top of the source).
+add_executable(field_disc_check tests/scripting/field_disc_check.c)
+target_link_libraries(field_disc_check PRIVATE skies_scripting)
+
+# The game's data tables as Lua (decision 0025, docs/game-tables.md): the codec, from the
+# layouts tools/tables/tables.py generates, and its tests on made-up records.
+# enemy_tables.c is the enemy scripts' formations, rates and event battles, which go
+# through the codec (decision 0023).
+add_library(skies_tables STATIC src/features/tables/tables.c src/features/scripting/enemy_tables.c)
+target_include_directories(skies_tables PUBLIC src/features/tables)
+target_link_libraries(skies_tables PUBLIC skies_scripting)
+set_target_properties(skies_tables PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+add_executable(tables_tests tests/tables/tables_tests.c)
+target_link_libraries(tables_tests PRIVATE skies_tables)
+target_compile_definitions(tables_tests PRIVATE
+  SKIES_TABLES_TEST_OUT="${CMAKE_CURRENT_BINARY_DIR}/tables_tests_out")
+
+# The map object lists (decision 0026, docs/map-objects.md): made-up lists only.
+add_executable(map_objects_tests tests/mapobjects/map_objects_tests.c)
+target_link_libraries(map_objects_tests PRIVATE skies_scripting)
+target_compile_definitions(map_objects_tests PRIVATE
+  SKIES_MAP_TEST_FOLDER="${CMAKE_CURRENT_BINARY_DIR}/map_objects_test_folder")
+
+# Made-up programs, scripts and records only: nothing from a disc. (After skies_tables:
+# the enemies' stats go through the tables codec.)
+add_executable(scripting_tests tests/scripting/scripting_tests.c)
+target_link_libraries(scripting_tests PRIVATE skies_scripting skies_tables)
+target_compile_definitions(scripting_tests PRIVATE
+  SKIES_SCRIPTING_TEST_DATA="${PROJECT_SOURCE_DIR}/tests/scripting/data"
+  SKIES_SCRIPTING_EXAMPLE_MOD="${PROJECT_SOURCE_DIR}/docs/modding/example-mod"
+  SKIES_SCRIPTING_TEST_OUT="${CMAKE_CURRENT_BINARY_DIR}/scripting_tests_out")
+
+# The battle effect files as Lua tables (decision 0028, docs/design/effect-scripts.md): the
+# reader and builder of the retail bytes, the writer and compiler of the Lua, and their
+# tests on made-up tables.
+add_library(skies_effects STATIC src/formats/effect_script.c src/features/effects/effect_lua.c
+  src/features/effects/effect_files.c)
+target_include_directories(skies_effects PUBLIC src/features/effects src/formats)
+target_link_libraries(skies_effects PUBLIC skies_scripting)
+set_target_properties(skies_effects PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+add_executable(effects_tests tests/effects/effects_tests.c)
+target_link_libraries(effects_tests PRIVATE skies_effects)
+target_compile_definitions(effects_tests PRIVATE
+  SKIES_EFFECTS_TEST_OUT="${CMAKE_CURRENT_BINARY_DIR}/effects_tests_out")
+# The round trip of the player's own effect files (run by hand, never by checks.sh: it
+# needs the disc; see the comment at the top of the source).
+add_executable(effect_disc_check tests/effects/effect_disc_check.c)
+target_link_libraries(effect_disc_check PRIVATE skies_effects)

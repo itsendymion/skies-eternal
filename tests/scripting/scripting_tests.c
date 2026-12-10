@@ -1,0 +1,1207 @@
+/*
+ * Tests of the embedded Lua, the on-foot converter and the path-enumeration checker,
+ * the ship-battle rule converter and its round trip, and the enemies' stats through the
+ * tables codec (decision 0023, docs/enemy-scripts.md), on made-up programs, rules,
+ * records and scripts only.
+ * tools/checks.sh builds and runs them under the units-only preset:
+ *
+ *     cmake --build --preset units-only --target scripting_tests
+ *     build/units-only/scripting_tests [-v]
+ *
+ * -v prints the Lua the converter writes for each made-up program.
+ */
+
+#include "enemy_api.h"
+#include "enemy_program.h"
+#include "enemy_tables.h"
+#include "program_check.h"
+#include "script_api_generated.h"
+#include "scripting.h"
+#include "ship_api.h"
+#include "ship_rules.h"
+#include "tables.h"
+
+#include "lauxlib.h"
+#include "lua.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int failures;
+static int verbose;
+static char last_report[4096];
+static char reports[16384]; /* every message since the last clear_reports() */
+
+#define CHECK(condition, ...)                                                                                          \
+    do {                                                                                                               \
+        if (!(condition)) {                                                                                            \
+            failures++;                                                                                                \
+            printf("FAIL %s:%d: ", __FILE__, __LINE__);                                                                \
+            printf(__VA_ARGS__);                                                                                       \
+            printf("\n");                                                                                              \
+        }                                                                                                              \
+    } while (0)
+
+static void capture(int level, const char *message) {
+    (void)level;
+    snprintf(last_report, sizeof(last_report), "%s", message);
+    if (strlen(reports) + strlen(message) + 2 < sizeof(reports)) {
+        strcat(reports, message);
+        strcat(reports, "\n");
+    }
+    if (verbose) {
+        printf("  [report] %s\n", message);
+    }
+}
+
+static lua_State *open_state(void) {
+    lua_State *L = skies_script_open(SKIES_SCRIPTING_TEST_DATA "/scripts");
+    skies_enemy_api_install(L);
+    return L;
+}
+
+/* Runs `source`; returns whether it compiled and ran, leaving one result (or the error). */
+static int run(lua_State *L, const char *source, const char *name) {
+    last_report[0] = 0;
+    if (!skies_script_compile(L, source, strlen(source), name)) {
+        lua_pushstring(L, last_report);
+        return 0;
+    }
+    return skies_script_call(L, 0, 1);
+}
+
+/* --------------------------------------------------------------------------- */
+
+static void test_sandbox(void) {
+    lua_State *L = open_state();
+    static const char *const absent[] = {"io",  "os",    "debug", "package", "load", "loadfile",
+                                         "dofile", "collectgarbage", "coroutine", NULL};
+    for (int i = 0; absent[i] != NULL; i++) {
+        char source[128];
+        snprintf(source, sizeof(source), "return %s == nil", absent[i]);
+        CHECK(run(L, source, "sandbox.lua") && lua_toboolean(L, -1), "%s is reachable", absent[i]);
+        lua_pop(L, 1);
+    }
+    CHECK(run(L, "return math.random == nil and math.randomseed == nil and string.dump == nil", "sandbox.lua") &&
+              lua_toboolean(L, -1),
+          "math.random, math.randomseed or string.dump is reachable");
+    lua_pop(L, 1);
+    CHECK(run(L, "return math.floor(7 / 2) + #string.rep('a', 3) + #table.concat({'x', 'y'})", "sandbox.lua") &&
+              lua_tointeger(L, -1) == 8,
+          "string, table and math work");
+    lua_pop(L, 1);
+    /* A file's globals stay in its own environment. */
+    CHECK(run(L, "leak = 1 return leak", "a.lua") && lua_tointeger(L, -1) == 1, "a global in a file");
+    lua_pop(L, 1);
+    CHECK(run(L, "return leak == nil", "b.lua") && lua_toboolean(L, -1), "a file's global reached another file");
+    lua_pop(L, 1);
+    skies_script_close(L);
+}
+
+static void test_errors(void) {
+    lua_State *L = open_state();
+    CHECK(!run(L, "local a = 1\nlocal b = 2\nlocal c = = 3\n", "bad.lua"), "a syntax error compiled");
+    CHECK(strstr(lua_tostring(L, -1), "bad.lua:3:") != NULL, "the syntax error does not name line 3: %s",
+          lua_tostring(L, -1));
+    lua_pop(L, 1);
+    CHECK(!run(L, "\x1bLua\x54\x00", "compiled.lua"), "a precompiled chunk was accepted");
+    lua_pop(L, 1);
+    CHECK(!run(L, "while true do end", "spin.lua"), "an endless loop returned");
+    CHECK(strstr(lua_tostring(L, -1), "instructions") != NULL, "the endless loop's error: %s", lua_tostring(L, -1));
+    lua_pop(L, 1);
+    CHECK(!run(L, "local t = {} for i = 1, 1e9 do t[i] = string.rep('x', 4096) .. i end", "hog.lua"),
+          "an allocation past the memory limit succeeded");
+    CHECK(strstr(lua_tostring(L, -1), "memory") != NULL || strstr(lua_tostring(L, -1), "instructions") != NULL,
+          "the memory hog's error: %s", lua_tostring(L, -1));
+    lua_pop(L, 1);
+    CHECK(!run(L, "\nlocal x = 1\nerror('boom')", "raise.lua"), "error() returned");
+    CHECK(strstr(lua_tostring(L, -1), "raise.lua:3: boom") != NULL, "the runtime error: %s", lua_tostring(L, -1));
+    lua_pop(L, 1);
+    skies_script_close(L);
+}
+
+static void test_constants(void) {
+    static const SkiesScriptConstant moves[] = {{"rock_toss", 12}, {"dust_cloud", 40}};
+    lua_State *L = open_state();
+    char name[64];
+
+    skies_script_set_constants(L, "moves", moves, 2);
+    CHECK(run(L, "return moves.rock_toss", "ok.lua") && lua_tointeger(L, -1) == 12, "moves.rock_toss");
+    lua_pop(L, 1);
+    CHECK(!run(L, "local x = 1\n\nreturn moves.rok_toss", "typo.lua"), "a misspelt constant compiled");
+    CHECK(strstr(lua_tostring(L, -1), "typo.lua:3:") != NULL && strstr(lua_tostring(L, -1), "rock_toss") != NULL,
+          "the misspelling's error names the line and the closest name: %s", lua_tostring(L, -1));
+    lua_pop(L, 1);
+    /* Strings and comments mentioning a missing name are not references. */
+    CHECK(run(L, "-- moves.nothing\nlocal s = 'moves.nothing' return #s", "text.lua"), "a name in a string");
+    lua_pop(L, 1);
+    /* An alias escapes the load-time check; the read fails when it runs. */
+    CHECK(!run(L, "local m = moves return m.nothing", "alias.lua"), "a missing name read through an alias");
+    CHECK(strstr(lua_tostring(L, -1), "no move named 'nothing'") != NULL, "the alias's error: %s",
+          lua_tostring(L, -1));
+    lua_pop(L, 1);
+    CHECK(!run(L, "moves.new_one = 3", "write.lua"), "a write to moves");
+    lua_pop(L, 1);
+
+    skies_script_constant_name("Thunder of Fury", name, sizeof(name));
+    CHECK(strcmp(name, "thunder_of_fury") == 0, "constant name %s", name);
+    skies_script_constant_name("Dragon's Breath!", name, sizeof(name));
+    CHECK(strcmp(name, "dragons_breath") == 0, "constant name %s", name);
+    skies_script_constant_name("  Rock-Toss  ", name, sizeof(name));
+    CHECK(strcmp(name, "rock_toss") == 0, "constant name %s", name);
+    skies_script_constant_name("1000 Arrows", name, sizeof(name));
+    CHECK(strcmp(name, "_1000_arrows") == 0, "constant name %s", name);
+    skies_script_close(L);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Made-up programs */
+
+typedef struct Step {
+    short kind, index, next;
+} Step;
+
+static void program_of(const Step *steps, int count, short program[SKIES_PROGRAM_VALUES]) {
+    for (int i = 0; i < SKIES_PROGRAM_STEPS; i++) {
+        program[i * 3] = i < count ? steps[i].kind : -1;
+        program[i * 3 + 1] = i < count ? steps[i].index : -1;
+        program[i * 3 + 2] = i < count ? steps[i].next : -1;
+    }
+    program[SKIES_PROGRAM_VALUES - 1] = -1;
+}
+
+static int test_names(void *context, int is_spell, int number, char *out, size_t size) {
+    (void)context;
+    if (!is_spell && number == 12) {
+        snprintf(out, size, "moves.rock_toss");
+        return 1;
+    }
+    if (is_spell && number == 1) {
+        snprintf(out, size, "spells.sacri");
+        return 1;
+    }
+    return 0;
+}
+
+/* Converts, compiles and checks a program; returns the converted text (freed by the
+ * caller) or NULL when the converter refused it. */
+static char *convert_and_check(lua_State *L, const char *what, const Step *steps, int count, int expect_complete) {
+    short program[SKIES_PROGRAM_VALUES];
+    char reason[256], *lua, *chunk;
+    SkiesProgramCheck check;
+    size_t length;
+
+    program_of(steps, count, program);
+    lua = skies_enemy_program_to_lua(program, test_names, NULL, 0, reason, sizeof(reason));
+    if (lua == NULL) {
+        return NULL;
+    }
+    if (verbose) {
+        printf("-- %s\nreturn %s\n\n", what, lua);
+    }
+    length = strlen(lua) + 16;
+    chunk = malloc(length);
+    snprintf(chunk, length, "return %s", lua);
+    CHECK(run(L, chunk, what), "%s: the converted Lua does not compile: %s\n%s", what, lua_tostring(L, -1), lua);
+    free(chunk);
+    if (lua_isfunction(L, -1)) {
+        CHECK(skies_enemy_program_check(L, program, &check), "%s: %s\n%s", what, check.message, lua);
+        CHECK(check.complete == expect_complete, "%s: complete %d after %d paths", what, check.complete, check.paths);
+        if (verbose) {
+            printf("   %s: %d paths%s%s\n", what, check.paths, check.complete ? "" : ", not finished",
+                   check.deep ? ", some to the depth limit" : "");
+        }
+    } else {
+        lua_pop(L, 1);
+    }
+    return lua;
+}
+
+static void test_converter(void) {
+    static const SkiesScriptConstant moves[] = {{"rock_toss", 12}};
+    static const SkiesScriptConstant spells[] = {{"sacri", 1}};
+    lua_State *L = open_state();
+    char *lua;
+
+    skies_script_set_constants(L, "moves", moves, 1);
+    skies_script_set_constants(L, "spells", spells, 1);
+
+    /* The design's made-up example. */
+    {
+        static const Step steps[] = {{0, 11, 4}, {0, 2, 6}, {0, 30, 4}, {0, 25, 7},
+                                     {1, 12, 2}, {1, 551, -1}, {1, 550, 4}};
+        lua = convert_and_check(L, "example.lua", steps, 7, 1);
+        CHECK(lua != NULL && strstr(lua, "local step4") != NULL && strstr(lua, "battle.round_is(1)") != NULL &&
+                  strstr(lua, "move(moves.rock_toss, target.random_party())") != NULL &&
+                  strstr(lua, "return guard()") != NULL && strstr(lua, "always") == NULL,
+              "example: %s", lua ? lua : "(refused)");
+        free(lua);
+    }
+    /* A loop: ask until a roll passes. */
+    {
+        static const Step steps[] = {{0, 25, 3}, {0, 30, 1}, {1, 550, 2}};
+        lua = convert_and_check(L, "loop.lua", steps, 3, 1);
+        CHECK(lua != NULL && strstr(lua, "return step1()") != NULL, "loop: %s", lua ? lua : "(refused)");
+        free(lua);
+    }
+    /* A loop with two questions in it, both of which go round again: 2^n paths of n
+     * questions, which the walk covers by the pairs of steps it meets. */
+    {
+        static const Step steps[] = {{0, 25, 4}, {0, 22, 1}, {0, 30, 1}, {1, 551, -1}};
+        lua = convert_and_check(L, "two_question_loop.lua", steps, 4, 1);
+        free(lua);
+    }
+    /* Shared steps, copies of one test, test 10, picker 22, spells, run and the error loop. */
+    {
+        static const Step steps[] = {
+            {0, 41, 5},   /* take bit 8 (a copy of test 67) */
+            {0, 10, 6},   /* test 10 does what test 7 does */
+            {0, 67, 5},   /* take bit 8 again */
+            {0, 30, 9},   /* always: to step 9 */
+            {0, 26, 8},   /* step 5: reached from steps 1 and 3 */
+            {1, 501, 22}, /* step 6: magic sacri on itself (picker 22) */
+            {1, 600, 4},  /* unused */
+            {1, 552, -1}, /* step 8: run */
+            {7, 7, 7},    /* step 9: the error loop */
+        };
+        lua = convert_and_check(L, "shared.lua", steps, 9, 1);
+        CHECK(lua != NULL && strstr(lua, "local step5") != NULL && strstr(lua, "self.take_charged()") != NULL &&
+                  strstr(lua, "party.all_farther_than(45)") != NULL &&
+                  strstr(lua, "magic(spells.sacri, target.self())") != NULL && strstr(lua, "return run()") != NULL &&
+                  strstr(lua, "return stuck()") != NULL,
+              "shared: %s", lua ? lua : "(refused)");
+        free(lua);
+    }
+    /* A fall-through into the end marker (position 64) is the error loop. */
+    {
+        Step steps[64];
+        for (int i = 0; i < 64; i++) {
+            steps[i] = (Step){0, 21, 1}; /* chance(11), back to step 1 */
+        }
+        steps[0] = (Step){0, 23, 64};    /* chance(31): to step 64, else on */
+        steps[63] = (Step){0, 22, 2};    /* step 64: chance(21) to step 2, else past the end */
+        lua = convert_and_check(L, "end_marker.lua", steps, 64, 1);
+        CHECK(lua != NULL, "end_marker refused");
+        free(lua);
+    }
+    /* Raw numbers where the names have none. */
+    {
+        static const Step steps[] = {{1, 77, 2}};
+        lua = convert_and_check(L, "raw.lua", steps, 1, 1);
+        CHECK(lua != NULL && strstr(lua, "move(77, target.random_party())") != NULL, "raw: %s", lua ? lua : "-");
+        free(lua);
+    }
+    /* Refusals: a test the table lacks, a picker it lacks, a jump outside, an always-loop. */
+    {
+        static const Step bad_test[] = {{0, 70, 2}, {1, 550, 2}};
+        static const Step bad_picker[] = {{1, 550, 25}};
+        static const Step outside[] = {{0, 25, 80}, {1, 550, 2}};
+        static const Step spin[] = {{0, 30, 2}, {0, 30, 1}};
+        CHECK(convert_and_check(L, "bad_test.lua", bad_test, 2, 1) == NULL, "a missing test was converted");
+        CHECK(convert_and_check(L, "bad_picker.lua", bad_picker, 1, 1) == NULL, "a missing picker was converted");
+        CHECK(convert_and_check(L, "outside.lua", outside, 2, 1) == NULL, "a jump outside was converted");
+        CHECK(convert_and_check(L, "spin.lua", spin, 2, 1) == NULL, "an always-loop was converted");
+    }
+    skies_script_close(L);
+}
+
+/* The checker finds a script that differs from its program. */
+static void test_checker_catches(void) {
+    static const Step steps[] = {{0, 11, 3}, {1, 551, -1}, {0, 25, 5}, {1, 550, 2}, {1, 550, 4}};
+    static const char *const wrong[] = {
+        /* the questions in another order */
+        "return function(self, battle, party, enemies)\n"
+        "  if chance(51) then return attack(target.party_least_hp()) end\n"
+        "  if battle.round_is(1) then return attack(target.random_party()) end\n"
+        "  return guard()\nend",
+        /* another target */
+        "return function(self, battle, party, enemies)\n"
+        "  if not battle.round_is(1) then return guard() end\n"
+        "  if chance(51) then return attack(target.party_least_hp()) end\n"
+        "  return attack(target.party_most_hp())\nend",
+        /* one question too many */
+        "return function(self, battle, party, enemies)\n"
+        "  if not battle.round_is(1) then return guard() end\n"
+        "  if chance(51) or chance(51) then return attack(target.party_least_hp()) end\n"
+        "  return attack(target.random_party())\nend",
+        NULL};
+    static const char *const right =
+        "return function(self, battle, party, enemies)\n"
+        "  if not battle.round_is(1) then return guard() end\n"
+        "  if chance(51) then return attack(target.party_least_hp()) end\n"
+        "  return attack(target.random_party())\nend";
+    /* A loop whose Lua goes round to the wrong place the second time a roll fails. */
+    static const Step loop[] = {{0, 25, 4}, {0, 22, 1}, {0, 30, 1}, {1, 551, -1}};
+    static const char *const wrong_loop =
+        "return function(self, battle, party, enemies)\n"
+        "  local step1, step2\n"
+        "  step1 = function()\n"
+        "    if chance(51) then return guard() end\n"
+        "    if chance(21) then return step2() end\n"
+        "    return step1()\n"
+        "  end\n"
+        "  step2 = function()\n"
+        "    if chance(51) then return guard() end\n"
+        "    if chance(21) then return step1() end\n"
+        "    return guard()\n"
+        "  end\n"
+        "  return step1()\nend";
+    short program[SKIES_PROGRAM_VALUES];
+    SkiesProgramCheck check;
+    lua_State *L = open_state();
+
+    program_of(loop, 4, program);
+    CHECK(run(L, wrong_loop, "wrong_loop.lua"), "wrong_loop.lua: %s", lua_tostring(L, -1));
+    CHECK(!skies_enemy_program_check(L, program, &check), "a loop that goes wrong on its second round passed");
+    if (verbose) {
+        printf("   wrong loop: %s\n", check.message);
+    }
+    program_of(steps, 5, program);
+    CHECK(run(L, right, "right.lua"), "right.lua: %s", lua_tostring(L, -1));
+    CHECK(skies_enemy_program_check(L, program, &check) && check.complete, "a hand-written equal script: %s",
+          check.message);
+    for (int i = 0; wrong[i] != NULL; i++) {
+        CHECK(run(L, wrong[i], "wrong.lua"), "wrong.lua %d: %s", i, lua_tostring(L, -1));
+        CHECK(!skies_enemy_program_check(L, program, &check), "wrong script %d passed", i);
+        if (verbose) {
+            printf("   wrong %d: %s\n", i, check.message);
+        }
+    }
+    skies_script_close(L);
+}
+
+/* --------------------------------------------------------------------------- */
+/* A folder of scripts, and deciding */
+
+typedef struct Fixed {
+    int answers[SKIES_API_TEST_COUNT];
+    int asked[16];
+    int count;
+} Fixed;
+
+static int fixed_test(void *context, int index) {
+    Fixed *fixed = context;
+    if (fixed->count < 16) {
+        fixed->asked[fixed->count++] = index;
+    }
+    return fixed->answers[index];
+}
+
+static void test_folder(void) {
+    lua_State *L = open_state();
+    Fixed fixed;
+    SkiesEnemyAiBackend backend = {fixed_test, &fixed};
+    int command, picker, enemies;
+    char error[1024];
+
+    enemies = skies_enemy_scripts_load(L, SKIES_SCRIPTING_TEST_DATA "/scripts");
+    CHECK(enemies == 4, "the folder registered %d enemies, not 4 (broken.lua must fail to load)", enemies);
+    CHECK(skies_enemy_ai_has(L, 0x1111) && !skies_enemy_ai_has(L, 0x5555), "registry");
+
+    memset(&fixed, 0, sizeof(fixed));
+    fixed.answers[11] = 1; /* round 1 */
+    CHECK(skies_enemy_ai_decide(L, 0x1111, &backend, &command, &picker, error, sizeof(error)) == SKIES_AI_DECIDED &&
+              command == 12 && picker == 2 && fixed.count == 1 && fixed.asked[0] == 11,
+          "round 1: command %d picker %d after %d questions", command, picker, fixed.count);
+
+    memset(&fixed, 0, sizeof(fixed));
+    fixed.answers[1] = 1; /* hp at most half, through the required module */
+    CHECK(skies_enemy_ai_decide(L, 0x1111, &backend, &command, &picker, error, sizeof(error)) == SKIES_AI_DECIDED &&
+              command == 501 && picker == 7 && fixed.count == 2,
+          "angry: command %d picker %d", command, picker);
+
+    memset(&fixed, 0, sizeof(fixed));
+    CHECK(skies_enemy_ai_decide(L, 0x1111, &backend, &command, &picker, error, sizeof(error)) == SKIES_AI_DECIDED &&
+              command == 551 && picker == -1 && fixed.count == 3 && fixed.asked[2] == 25,
+          "calm: command %d picker %d", command, picker);
+
+    CHECK(skies_enemy_ai_decide(L, 0x2222, &backend, &command, &picker, error, sizeof(error)) == SKIES_AI_FAILED &&
+              strstr(error, "not an action") != NULL && strstr(error, "madeup.lua, enemy 2") != NULL,
+          "a number is not an action: %s", error);
+    CHECK(skies_enemy_ai_decide(L, 0x3333, &backend, &command, &picker, error, sizeof(error)) == SKIES_AI_STUCK,
+          "stuck()");
+    CHECK(skies_enemy_ai_decide(L, 0x4444, &backend, &command, &picker, error, sizeof(error)) == SKIES_AI_FAILED &&
+              strstr(error, "takes 1/2, 1/4, 1/10") != NULL,
+          "an argument no test takes: %s", error);
+    CHECK(skies_enemy_ai_decide(L, 0x9999, &backend, &command, &picker, error, sizeof(error)) == SKIES_AI_NONE,
+          "an unknown program");
+    /* A renamed question's old name still asks the same test (decision 0022). */
+    CHECK(run(L, "enemy { source = { id = 5, program = 0x5A5A }, ai = function(self, battle, party, enemies)\n"
+                 "  if self.flag(0) then return guard() end\n"
+                 "  if self.hurt_this_round() then return run() end\n"
+                 "  return attack(target.random_party())\nend }\nreturn 1",
+              "renamed.lua"),
+          "an old name: %s", lua_tostring(L, -1));
+    lua_settop(L, 0);
+    memset(&fixed, 0, sizeof(fixed));
+    CHECK(skies_enemy_ai_decide(L, 0x5A5A, &backend, &command, &picker, error, sizeof(error)) == SKIES_AI_DECIDED &&
+              command == 550 && fixed.count == 2 && fixed.asked[0] == 4 && fixed.asked[1] == 4,
+          "self.flag(0) and self.hurt_this_round() ask test 4: %d questions, %d then %d (%s)", fixed.count,
+          fixed.asked[0], fixed.asked[1], error);
+    /* Outside a decision, a question is an error. */
+    CHECK(!run(L, "return self == nil and battle == nil and chance(51)", "outside.lua"), "a question at load time");
+    lua_pop(L, 1);
+    skies_script_close(L);
+}
+
+
+/* --------------------------------------------------------------------------- */
+/* Ship-battle rules */
+
+static lua_State *open_ship_state(void) {
+    lua_State *L = skies_script_open(SKIES_SCRIPTING_TEST_DATA "/scripts");
+    skies_ship_api_install(L);
+    skies_script_load_constants(L, "spells", SKIES_SCRIPTING_TEST_DATA "/scripts/names/spells.lua",
+                                "names/spells.lua");
+    return L;
+}
+
+typedef struct ShipAnswers {
+    int answer[16]; /* by question asked, in order */
+    int test[16], value[16];
+    int count;
+} ShipAnswers;
+
+static int ship_answer(void *context, int test, int value) {
+    ShipAnswers *answers = context;
+    int n = answers->count++;
+    if (n >= 16) {
+        return -1;
+    }
+    answers->test[n] = test;
+    answers->value[n] = value;
+    return answers->answer[n];
+}
+
+#define RULE(test, value, p0, p1, p2, p3, f0, f1, f2, f3) {test, value, {p0, p1, p2, p3}, {f0, f1, f2, f3}}
+
+/* Converts the rules, loads the Lua as a ship file, and converts it back; returns the Lua. */
+static char *ship_round_trip(lua_State *L, const char *what, const SkiesShipRule *rules, int count) {
+    SkiesShipRule back[64];
+    char reason[256], error[512];
+    char *lua = skies_ship_rules_to_lua(rules, count, test_names, NULL, 2, reason, sizeof(reason));
+    uint64_t fingerprint = skies_ship_rules_fingerprint(rules, count);
+    char *chunk;
+    size_t size;
+    int n;
+
+    if (lua == NULL) {
+        return NULL;
+    }
+    if (verbose) {
+        printf("--- %s\n%s\n", what, lua);
+    }
+    size = strlen(lua) + 128;
+    chunk = malloc(size);
+    snprintf(chunk, size, "ship_ai { source = { program = 0x%016llX }, turns = %s }", (unsigned long long)fingerprint,
+             lua);
+    CHECK(run(L, chunk, what), "%s: the converted Lua does not load: %s\n%s", what, lua_tostring(L, -1), lua);
+    lua_settop(L, 0);
+    free(chunk);
+    n = skies_ship_rules_from_lua(L, fingerprint, back, 64, error, sizeof(error));
+    CHECK(n == count, "%s: converts back to %d rules, not %d: %s", what, n, count, n < 0 ? error : "");
+    for (int i = 0; i < count && i < n; i++) {
+        CHECK(memcmp(&back[i], &rules[i], sizeof(SkiesShipRule)) == 0,
+              "%s: rule %d converts back as {%d, %d, {%d %d %d %d}, {%d %d %d %d}}", what, i, back[i].test,
+              back[i].value, back[i].pass[0], back[i].pass[1], back[i].pass[2], back[i].pass[3], back[i].fail[0],
+              back[i].fail[1], back[i].fail[2], back[i].fail[3]);
+    }
+    return lua;
+}
+
+static void test_ship_converter(void) {
+    lua_State *L = open_ship_state();
+    /* Two turns and a half: every test, the defaults left out and written out, a test
+     * whose ignored value is not 0, the test-30 rule, kinds the API has no name for, and an
+     * always rule whose unused fail play differs from its pass play. */
+    static const SkiesShipRule rules[] = {
+        RULE(-1, 0, 0, 1, -1, 0, 0, 1, -1, 0),       /* cannon(1) */
+        RULE(3, 50, 0, 2, -1, 2, 2, -1, -1, 0),      /* roll: cannon 2 landing two on, else focus */
+        RULE(1, 30, 1, -1, 1, 0, 3, -1, -1, 0),      /* own hull: magic(spells.sacri), else guard */
+        RULE(0, 75, 0, 0, -1, 0, 3, 2, -1, 0),       /* party hull: cannon 0, else guard with unit 2 */
+        RULE(2, 20, 2, -1, -1, 1, 4, -1, -1, 0),     /* party level: focus landing on, else kind 4 */
+        RULE(4, 1, 3, -1, -1, 0, 2, -1, -1, 0),      /* previous round's kind: plays.magic */
+        RULE(5, 9, 3, -1, -1, 0, -1, -1, -1, 0),     /* this round's kind: 9, a number */
+        RULE(6, 0, 0, 3, 5, 0, 1, 0, 33, 1),         /* id 0x68; cannon with a skill, magic with a unit */
+        RULE(7, 4, 3, -1, -1, 0, 2, -1, -1, 0),      /* state 3 with a value it ignores: rule() */
+        RULE(30, 0, 3, -1, -1, 0, 7, 1, 2, 3),       /* a test no case handles: rule() */
+        RULE(-1, 5, 0, 4, -1, 0, 3, -1, -1, 0),      /* always, unused fields not the defaults: rule() */
+        RULE(8, 0, 3, -1, -1, 0, 0, 4, -1, 0),
+        RULE(9, 0, 3, -1, -1, 0, 0, 4, -1, 0),
+        RULE(-1, 0, 99, 0, 0, 0, 99, 0, 0, 0),       /* nothing({ kind = 99, unit = 0, skill = 0 }) */
+    };
+    int count = (int)(sizeof(rules) / sizeof(rules[0]));
+    char *lua = ship_round_trip(L, "ship_rules.lua", rules, count);
+
+    CHECK(lua != NULL, "the made-up rules were refused");
+    if (lua != NULL) {
+        static const char *const expected[] = {
+            "cannon(1),",
+            "if roll_at_most(50) then return cannon(2, { lands_in = 2 }) end return focus() end",
+            "if self.hull_at_most(30) then return magic(spells.sacri) end return guard() end",
+            "guard({ unit = 2 })",
+            "focus({ lands_in = 1 })",
+            "nothing({ kind = 4 })",
+            "battle.previous_round_26_is(plays.magic)",
+            "battle.round_0e_is(9)",
+            "battle.any_card_id_68()",
+            "cannon(3, { skill = 5 })",
+            "magic(33, { unit = 0, lands_in = 1 })",
+            "rule(7, 4, guard(), focus())",
+            "rule(30, 0, guard(), nothing({ kind = 7, unit = 1, skill = 2, lands_in = 3 }))",
+            "rule(-1, 5, cannon(4), guard())",
+            "nothing({ kind = 99, unit = 0, skill = 0 }),",
+            "-- turn 4",
+        };
+        for (size_t i = 0; i < sizeof(expected) / sizeof(expected[0]); i++) {
+            CHECK(strstr(lua, expected[i]) != NULL, "the converted rules lack %s:\n%s", expected[i], lua);
+        }
+        CHECK(strstr(lua, "\"") == NULL, "the converted rules hold a string:\n%s", lua);
+        free(lua);
+    }
+    {
+        static const SkiesShipRule marker[] = {RULE(-1, 0, 0, 1, -1, 0, 0, 1, -1, 0), RULE(-2, -2, 0, 0, 0, 0, 0, 0, 0, 0),
+                                               RULE(-1, 0, 0, 1, -1, 0, 0, 1, -1, 0)};
+        char reason[128];
+        CHECK(skies_ship_rules_to_lua(marker, 3, NULL, NULL, 0, reason, sizeof(reason)) == NULL,
+              "a marker before the end was converted");
+        CHECK(skies_ship_rules_to_lua(marker, 0, NULL, NULL, 0, reason, sizeof(reason)) == NULL,
+              "an empty rule file was converted");
+    }
+    {
+        /* The count and the fingerprint of rules in host order with their marker. */
+        short host[3 * SKIES_SHIP_RULE_VALUES] = {-1, 0, 0, 1, -1, 0, 0, 1, -1, 0, 3, 50, 0, 2, -1, 2, 2, -1, -1, 0, -2, -2};
+        CHECK(skies_ship_rules_count(host, 8) == 2, "count %d", skies_ship_rules_count(host, 8));
+        CHECK(skies_ship_rules_count(host, 1) == -1, "a list without its marker was counted");
+        CHECK(skies_ship_rules_fingerprint((const SkiesShipRule *)host, 2) == skies_ship_rules_fingerprint(rules, 2),
+              "the fingerprint of the same rules differs");
+        CHECK(skies_ship_rules_fingerprint(rules, 2) != skies_ship_rules_fingerprint(rules, 3), "fingerprints collide");
+    }
+    skies_script_close(L);
+}
+
+/* Hand-written ship scripts: deciding, and the round trip catching what is not a rule. */
+static void test_ship_scripts(void) {
+    lua_State *L = open_ship_state();
+    ShipAnswers answers;
+    SkiesShipBackend backend = {ship_answer, &answers};
+    SkiesShipRule back[16];
+    short play[4];
+    char error[512];
+    int files;
+
+    files = skies_ship_scripts_load(L, SKIES_SCRIPTING_TEST_DATA "/scripts");
+    CHECK(files == 1, "the folder registered %d ship rule files, not 1 (r998a.lua must fail to load)", files);
+    CHECK(skies_ship_ai_has(L, 0x5151) && !skies_ship_ai_has(L, 0x5252), "ship registry");
+
+    memset(&answers, 0, sizeof(answers));
+    CHECK(skies_ship_ai_decide(L, 0x5151, 0, 0, &backend, play, error, sizeof(error)) == SKIES_SHIP_DECIDED &&
+              play[0] == 0 && play[1] == 1 && play[2] == -1 && play[3] == 0 && answers.count == 0,
+          "turn 1 round 1: {%d %d %d %d} after %d questions", play[0], play[1], play[2], play[3], answers.count);
+    memset(&answers, 0, sizeof(answers));
+    answers.answer[0] = 1;
+    CHECK(skies_ship_ai_decide(L, 0x5151, 0, 1, &backend, play, error, sizeof(error)) == SKIES_SHIP_DECIDED &&
+              play[0] == 0 && play[1] == 2 && play[3] == 2 && answers.count == 1 && answers.test[0] == 3 &&
+              answers.value[0] == 50,
+          "turn 1 round 2: {%d %d %d %d}", play[0], play[1], play[2], play[3]);
+    memset(&answers, 0, sizeof(answers));
+    CHECK(skies_ship_ai_decide(L, 0x5151, 0, 2, &backend, play, error, sizeof(error)) == SKIES_SHIP_DECIDED &&
+              play[0] == 3 && answers.test[0] == 1 && answers.value[0] == 30,
+          "turn 1 round 3: {%d %d %d %d}", play[0], play[1], play[2], play[3]);
+    memset(&answers, 0, sizeof(answers));
+    CHECK(skies_ship_ai_decide(L, 0x5151, 1, 0, &backend, play, error, sizeof(error)) == SKIES_SHIP_DECIDED &&
+              play[0] == 4 && answers.count == 1 && answers.test[0] == 30 && answers.value[0] == 4,
+          "a rule() asks its test: {%d %d %d %d}", play[0], play[1], play[2], play[3]);
+    CHECK(skies_ship_ai_decide(L, 0x5151, 1, 1, &backend, play, error, sizeof(error)) == SKIES_SHIP_FAILED &&
+              strstr(error, "not a play") != NULL && strstr(error, "ships/r999a.lua") != NULL,
+          "a number is not a play: %s", error);
+    memset(&answers, 0, sizeof(answers));
+    answers.answer[0] = 1;
+    answers.answer[1] = 1;
+    CHECK(skies_ship_ai_decide(L, 0x5151, 1, 2, &backend, play, error, sizeof(error)) == SKIES_SHIP_DECIDED &&
+              play[0] == 3 && answers.count == 2,
+          "a hand-written round with two questions plays");
+    CHECK(skies_ship_ai_decide(L, 0x5151, 2, 0, &backend, play, error, sizeof(error)) == SKIES_SHIP_NONE,
+          "a turn the script leaves out is the disc's");
+    CHECK(skies_ship_ai_decide(L, 0x9999, 0, 0, &backend, play, error, sizeof(error)) == SKIES_SHIP_NONE,
+          "unknown rules are the disc's");
+
+    /* The round trip refuses what is not one rule: here the round that returns a number. */
+    CHECK(skies_ship_rules_from_lua(L, 0x5151, back, 16, error, sizeof(error)) < 0 && strstr(error, "round 2") != NULL,
+          "the round trip passed a function that returns a number: %s", error);
+    CHECK(run(L, "ship_ai { source = { program = 0x6161 }, turns = { { function(self, party, battle) "
+                 "if roll_at_most(10) and roll_at_most(20) then return guard() end return focus() end } } }",
+              "two.lua"),
+          "two.lua: %s", lua_tostring(L, -1));
+    lua_settop(L, 0);
+    CHECK(skies_ship_rules_from_lua(L, 0x6161, back, 16, error, sizeof(error)) < 0 && strstr(error, "2 questions") != NULL,
+          "a round asking two questions passed: %s", error);
+    CHECK(run(L, "ship_ai { source = { program = 0x7171 }, turns = { { function(self, party, battle) "
+                 "if roll_at_most(10) then return guard() end if party.level_at_most(5) then return guard() end "
+                 "return focus() end } } }",
+              "other.lua"),
+          "other.lua: %s", lua_tostring(L, -1));
+    lua_settop(L, 0);
+    CHECK(skies_ship_rules_from_lua(L, 0x7171, back, 16, error, sizeof(error)) < 0,
+          "a round asking another question when the first fails passed");
+    CHECK(run(L, "ship_ai { source = { program = 0x8181 }, turns = { { function(self, party, battle) "
+                 "if party.level_at_most(5) then return guard() end return focus() end } } }",
+              "one.lua"),
+          "one.lua: %s", lua_tostring(L, -1));
+    lua_settop(L, 0);
+    CHECK(skies_ship_rules_from_lua(L, 0x8181, back, 16, error, sizeof(error)) == 1 && back[0].test == 2 &&
+              back[0].value == 5 && back[0].pass[0] == 3 && back[0].fail[0] == 2,
+          "a hand-written one-question round: %s", error);
+
+    /* Plays refuse what the rule file cannot hold, or names it has. */
+    CHECK(!run(L, "return cannon(70000)", "big.lua"), "a unit too large for a halfword");
+    lua_pop(L, 1);
+    CHECK(!run(L, "return cannon(1, { spin = 2 })", "field.lua"), "a field plays do not have");
+    lua_pop(L, 1);
+    CHECK(!run(L, "return nothing({ kind = 3 })", "named.lua"), "nothing() of a kind the API names");
+    lua_pop(L, 1);
+    CHECK(!run(L, "return guard == nil or attack ~= nil", "onfoot.lua") || !lua_toboolean(L, -1),
+          "the ship state has the on-foot actions");
+    lua_settop(L, 0);
+    skies_script_close(L);
+}
+
+/* The generated table agrees with itself. */
+static void test_api_table(void) {
+    for (int i = 0; i < SKIES_API_TEST_COUNT; i++) {
+        const SkiesApiEntry *entry = &skies_api_tests[i];
+        CHECK(entry->index == i, "test %d is listed at %d", entry->index, i);
+        CHECK(strcmp(skies_api_tests[entry->canonical].lua, entry->lua) == 0, "test %d and its canonical differ", i);
+    }
+    CHECK(skies_api_pickers[0].index == -1 && skies_api_pickers[22 + 1].canonical == -1, "pickers -1 and 22");
+}
+
+/* --------------------------------------------------------------------------- */
+/* Enemy stats (the "enemy" layout, through the tables codec) */
+
+static void put16(unsigned char *p, int value) {
+    p[0] = (unsigned char)(value >> 8);
+    p[1] = (unsigned char)value;
+}
+
+/* A made-up enemy record, in the disc's byte order. */
+static void made_up_record(unsigned char *record) {
+    memset(record, 0, SKIES_ENEMY_RECORD_SIZE);
+    memcpy(record, "Testbat", 7);
+    memset(record + 8, 0xFF, 0x15 - 8); /* NUL, then 0xFF to the end of the name */
+    record[0x15] = 1;
+    record[0x16] = 2;
+    record[0x17] = 1; /* element.red */
+    record[0x18] = record[0x19] = 0xFF;
+    put16(record + 0x1A, 4);
+    put16(record + 0x1C, 3);
+    put16(record + 0x1E, 0x123);
+    put16(record + 0x20, 0x45);
+    put16(record + 0x22, 0xFFFF);
+    put16(record + 0x24, 0);
+    put16(record + 0x26, 1234);
+    put16(record + 0x28, 0x3FC0); /* 1.5f */
+    for (int i = 0; i < 6; i++) {
+        put16(record + 0x2C + 2 * i, 10 + i);
+    }
+    for (int i = 0; i < 16; i++) {
+        put16(record + 0x38 + 2 * i, 100 - i);
+    }
+    record[0x58] = 3;
+    record[0x59] = 3;
+    record[0x5A] = 40;
+    record[0x5B] = 0xFF;
+    for (int i = 0; i < 11; i++) {
+        put16(record + 0x5C + 2 * i, 20 + i);
+    }
+    for (int i = 0; i < 4; i++) {
+        put16(record + 0x72 + 6 * i, i == 0 ? 50 : 0xFF);
+        put16(record + 0x74 + 6 * i, i == 0 ? 7 : -1);
+        put16(record + 0x76 + 6 * i, i == 0 ? 1 : -1);
+    }
+    for (int i = 0x8A; i < SKIES_ENEMY_RECORD_SIZE; i++) {
+        record[i] = (unsigned char)(i * 7);
+    }
+}
+
+/* Applies the Lua table `source` (a chunk returning it) to `record`. */
+static int apply_stats(lua_State *L, const SkiesTableDef *layout, const char *source, unsigned char *record,
+                       char *error, size_t size) {
+    int ok;
+    if (!run(L, source, "stats.lua")) {
+        snprintf(error, size, "%s", lua_tostring(L, -1));
+        lua_pop(L, 1);
+        return 0;
+    }
+    ok = skies_tables_record_apply(L, -1, layout, record, error, size);
+    lua_pop(L, 1);
+    return ok;
+}
+
+static void test_enemy_stats(void) {
+    const SkiesTableDef *layout = skies_tables_layout("enemy");
+    unsigned char record[SKIES_ENEMY_RECORD_SIZE], copy[SKIES_ENEMY_RECORD_SIZE];
+    char error[1024], *lua, chunk[8192];
+    lua_State *L = open_state();
+    const char *where = NULL;
+    int differ = 0;
+
+    CHECK(layout != NULL && layout->record_size == SKIES_ENEMY_STATS_SIZE, "the enemy layout");
+    if (layout == NULL) {
+        skies_script_close(L);
+        return;
+    }
+    skies_tables_install_constants(L, NULL);
+    made_up_record(record);
+    lua = skies_tables_record_to_lua(layout, record, NULL, 2);
+    if (verbose) {
+        printf("enemy stats:\n%s", lua);
+    }
+    CHECK(lua != NULL && strstr(lua, "name = \"Testbat\",") != NULL && strstr(lua, "element = element.red") != NULL &&
+              strstr(lua, "hp = 1234,") != NULL && strstr(lua, "scale = 1.5,") != NULL &&
+              strstr(lua, "_pad_") == NULL,
+          "the stats: %s", lua ? lua : "(none)");
+
+    /* Every byte comes back: scramble what the Lua says, write it back, compare. */
+    snprintf(chunk, sizeof(chunk), "return {\n%s}", lua ? lua : "");
+    memcpy(copy, record, sizeof(copy));
+    skies_tables_record_scramble(layout, copy);
+    CHECK(memcmp(copy, record, SKIES_ENEMY_STATS_SIZE) != 0 && memcmp(copy + 0x8A, record + 0x8A, 0x20C - 0x8A) == 0,
+          "scrambling changes the stats and nothing else");
+    CHECK(apply_stats(L, layout, chunk, copy, error, sizeof(error)) && memcmp(copy, record, sizeof(copy)) == 0,
+          "the stats do not round-trip: %s", error);
+    free(lua);
+
+    /* Padding that is not all 0xFF is written out. */
+    memcpy(copy, record, sizeof(copy));
+    copy[0x19] = 0x12;
+    lua = skies_tables_record_to_lua(layout, copy, NULL, 2);
+    CHECK(lua != NULL && strstr(lua, "_pad_18 = 65298") != NULL, "unusual padding: %s", lua ? lua : "-");
+    free(lua);
+
+    /* A patch changes what it names and nothing else; a shorter name ends at a NUL. */
+    memcpy(copy, record, sizeof(copy));
+    CHECK(apply_stats(L, layout, "return { hp = 2468, name = \"Bat\", elements = { 9, 9 } }", copy, error,
+                      sizeof(error)),
+          "a patch: %s", error);
+    for (int i = 0; i < SKIES_ENEMY_RECORD_SIZE; i++) {
+        int expected = record[i];
+        if (i >= 0x24 && i < 0x28) {
+            expected = (0x09A4 >> (8 * (0x27 - i))) & 0xFF; /* 2468 */
+        } else if (i < 0x15) {
+            expected = i < 3 ? "Bat"[i] : i == 3 ? 0 : 0xFF;
+        } else if (i >= 0x2C && i < 0x30) {
+            /* entries [1] and [2]; a list's other entries keep theirs */
+            expected = i % 2 ? 9 : 0;
+        }
+        differ += copy[i] != expected;
+    }
+    CHECK(differ == 0, "the patch changed %d bytes it should not have", differ);
+
+    CHECK(!apply_stats(L, layout, "return { name = string.rep('x', 22) }", copy, error, sizeof(error)) &&
+              strstr(error, "do not fit") != NULL,
+          "a name too long: %s", error);
+    CHECK(!apply_stats(L, layout, "return { hq = 1 }", copy, error, sizeof(error)) && strstr(error, "hp") != NULL,
+          "a misspelt field: %s", error);
+    CHECK(!apply_stats(L, layout, "return { element = element.redd }", copy, error, sizeof(error)),
+          "a misspelt element was accepted");
+
+    /* enemy { ... } with stats */
+    CHECK(run(L, "enemy { source = { id = 9, program = 0x7001, record = 0x7002 }, stats = { hp = 5 } } return 1",
+              "stats_only.lua"),
+          "stats without ai: %s", lua_tostring(L, -1));
+    lua_settop(L, 0);
+    CHECK(skies_enemy_stats_push(L, 0x7002, &where) && lua_istable(L, -1) && where != NULL &&
+              strstr(where, "enemy 9") != NULL && !skies_enemy_ai_has(L, 0x7001),
+          "the stats are registered by the record, and no ai by the program");
+    lua_settop(L, 0);
+    CHECK(!skies_enemy_stats_push(L, 0x7003, NULL) && lua_gettop(L) == 0, "an unknown record");
+    CHECK(!run(L, "enemy { source = { id = 9, program = 1 }, stats = { hp = 5 } }", "no_record.lua") &&
+              strstr(lua_tostring(L, -1), "source.record") != NULL,
+          "stats without a record: %s", lua_tostring(L, -1));
+    lua_settop(L, 0);
+    CHECK(!run(L, "enemy { source = { id = 9, program = 1, record = 2 }, stat = { hp = 5 } }", "typo.lua") &&
+              strstr(lua_tostring(L, -1), "not 'stat'") != NULL,
+          "a misspelt key: %s", lua_tostring(L, -1));
+    lua_settop(L, 0);
+    CHECK(!run(L, "enemy { source = { id = 9, program = 1 } }", "empty.lua") &&
+              strstr(lua_tostring(L, -1), "or both") != NULL,
+          "neither ai nor stats: %s", lua_tostring(L, -1));
+    skies_script_close(L);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Formations, encounter rates and event battles (enemy_tables.h) */
+
+static void put32(unsigned char *p, unsigned int value) {
+    put16(p, (int)(value >> 16));
+    put16(p + 2, (int)(value & 0xFFFF));
+}
+
+/* Runs a block's call, then its round trip. Returns the Lua (to free). */
+static char *block_check(lua_State *L, const char *what, const SkiesEnemyBlock *table, const unsigned char *block) {
+    char error[512] = "";
+    char *lua = skies_enemy_block_to_lua(table, block);
+    int ok = 0;
+    if (verbose && lua != NULL) {
+        printf("%s:\n%s", what, lua);
+    }
+    CHECK(lua != NULL && run(L, lua, what), "%s: the call does not run: %s", what, lua_tostring(L, -1));
+    lua_settop(L, 0);
+    if (skies_enemy_block_push(L, table->fingerprint, table->kind, NULL)) {
+        ok = skies_enemy_block_round_trip(L, -1, table, block, error, sizeof(error));
+        lua_pop(L, 1);
+    }
+    CHECK(ok, "%s: no round trip: %s", what, error);
+    return lua;
+}
+
+static void test_enemy_tables(void) {
+    static unsigned char enp[0x2A0 + 40 + 0x20C], ect[0x420], evp[0x640 + 72 * 0x25 + 0x20C];
+    lua_State *L = open_state();
+    SkiesEnemyBlock table;
+    char error[512], *lua;
+
+    skies_tables_install_constants(L, NULL);
+
+    /* An .enp: one enemy at +0x2C8 (after four formation slots), two formations used. */
+    memset(enp, 0xFF, sizeof(enp));
+    put32(enp, 0);
+    put32(enp + 4, 0x2C8);
+    unsigned char formations[2][10] = {{1, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}, {2, 1, 0, 0xFF, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}};
+    memcpy(enp + 0x2A0, formations, sizeof(formations));
+    memset(enp + 0x2C8, 0, 0x20C);
+    CHECK(skies_enemy_block_find(SKIES_ENEMY_FORMATIONS, enp, sizeof(enp), &table) && table.count == 4 &&
+              table.written == 2 && table.extent == 0x2C8,
+          "the formations: count %d, written %d, extent 0x%zX", table.count, table.written, table.extent);
+    lua = block_check(L, "formations.lua", &table, enp);
+    CHECK(lua != NULL && strstr(lua, "[0] = {\n      id = 1,") != NULL && strstr(lua, "enemies = { 0, 0 },") != NULL &&
+              strstr(lua, "enemies = { 0, 255, 0 },") != NULL && strstr(lua, "[2]") == NULL,
+          "the formations' Lua: %s", lua ? lua : "-");
+    free(lua);
+
+    /* A patch: formation [3] (unused space) gets enemies; nothing else changes. */
+    {
+        unsigned char copy[sizeof(enp)];
+        memcpy(copy, enp, sizeof(copy));
+        CHECK(run(L, "return { [3] = { id = 7, group = 0, enemies = { 0, 0 } } }", "patch.lua") &&
+                  skies_enemy_block_apply(L, -1, &table, copy, error, sizeof(error)),
+              "a formations patch: %s", error);
+        lua_settop(L, 0);
+        CHECK(copy[0x2A0 + 30] == 7 && copy[0x2A0 + 32] == 0 && copy[0x2A0 + 34] == 0xFF &&
+                  memcmp(copy, enp, 0x2A0 + 30) == 0 && memcmp(copy + 0x2C8, enp + 0x2C8, 0x20C) == 0,
+              "the patch wrote other bytes");
+        CHECK(run(L, "return { [4] = { id = 1 } }", "outside.lua") &&
+                  !skies_enemy_block_apply(L, -1, &table, copy, error, sizeof(error)) &&
+                  strstr(error, "[0] to [3]") != NULL,
+              "a formation past the end: %s", error);
+        lua_settop(L, 0);
+    }
+
+    /* An .ect: route 1 with two choices, route 3 with one, the rest without encounters as
+     * the disc writes them (choice n is formation n with weight 0). */
+    memset(ect, 0, sizeof(ect));
+    for (int route = 0; route < 8; route++) {
+        for (int n = 0; n < 32; n++) {
+            put16(ect + route * 0x84 + 4 + 4 * n, n);
+        }
+    }
+    put16(ect + 2 * 0x84 + 2, 10);
+    put16(ect + 2 * 0x84 + 6, 100);
+    put16(ect, 5);
+    put16(ect + 2, 300);
+    put16(ect + 4, 0);
+    put16(ect + 6, 60);
+    put16(ect + 8, 1);
+    put16(ect + 10, 40);
+    CHECK(skies_enemy_block_find(SKIES_ENEMY_RATES, ect, sizeof(ect), &table) && table.first == 1 && table.count == 8,
+          "the routes");
+    lua = block_check(L, "rates.lua", &table, ect);
+    CHECK(lua != NULL && strstr(lua, "[1] = {\n      stage = 5,\n      rate = 300,") != NULL &&
+              strstr(lua, "{ formation = 1, weight = 40 },\n      },") != NULL && strstr(lua, "[2]") == NULL &&
+              strstr(lua, "[3] = {\n      stage = 0,\n      rate = 10,\n      choices = {\n        { formation = 0, weight = 100 },\n      },") != NULL &&
+              strstr(lua, "[4]") == NULL && strstr(lua, "[8]") == NULL,
+          "the routes' Lua: %s", lua ? lua : "-");
+    CHECK(table.written == 3, "the routes written: %d", table.written);
+    /* A shorter choices list fills the rest as the disc does. */
+    {
+        unsigned char copy[sizeof(ect)];
+        memcpy(copy, ect, sizeof(copy));
+        CHECK(run(L, "return { [1] = { choices = { { formation = 4, weight = 1 } } } }", "patch.lua") &&
+                  skies_enemy_block_apply(L, -1, &table, copy, error, sizeof(error)),
+              "a routes patch: %s", error);
+        lua_settop(L, 0);
+        CHECK(copy[5] == 4 && copy[7] == 1 && copy[9] == 1 && copy[11] == 0 && copy[4 + 4 * 31 + 1] == 31 &&
+                  memcmp(copy + 0x84, ect + 0x84, sizeof(ect) - 0x84) == 0,
+              "the choices patch");
+    }
+    free(lua);
+    memcpy(ect, "DM", 2);
+    CHECK(!skies_enemy_block_find(SKIES_ENEMY_RATES, ect, sizeof(ect), &table), "a DM body has routes");
+
+    /* epevent: row 3 used, the others 0xFF. */
+    memset(evp, 0xFF, sizeof(evp));
+    put32(evp, 0);
+    put32(evp + 4, 0x640 + 72 * 0x25);
+    for (int i = 0; i < 0x25; i++) {
+        evp[0x640 + 3 * 0x25 + i] = (unsigned char)(i == 0 ? 2 : i % 3 == 1 ? 0 : 0xFF);
+    }
+    CHECK(skies_enemy_block_find(SKIES_ENEMY_EVENTS, evp, sizeof(evp), &table) && table.written == 4,
+          "the event rows: written %d", table.written);
+    lua = block_check(L, "events.lua", &table, evp);
+    CHECK(lua != NULL && strstr(lua, "[3] = {\n      group = 2,") != NULL && strstr(lua, "{ kind = 0, x = -1, y = -1 },") != NULL,
+          "the rows' Lua: %s", lua ? lua : "-");
+    free(lua);
+
+    CHECK(!run(L, "formations { source = { block = 1 }, routes = {} }", "wrong.lua") &&
+              strstr(lua_tostring(L, -1), "not 'routes'") != NULL,
+          "a list under another call's name: %s", lua_tostring(L, -1));
+    lua_settop(L, 0);
+    CHECK(!skies_enemy_block_push(L, table.fingerprint, SKIES_ENEMY_RATES, NULL) && lua_gettop(L) == 0,
+          "a block found under another kind");
+    skies_script_close(L);
+}
+
+/* --------------------------------------------------------------------------- */
+/* Mods: load order, replaced files, overrides, patches and the files constants */
+
+static int string_field(lua_State *L, const char *source, const char *expect) {
+    int ok = run(L, source, "probe.lua") && lua_type(L, -1) == LUA_TSTRING && strcmp(lua_tostring(L, -1), expect) == 0;
+    lua_settop(L, 0);
+    return ok;
+}
+
+static int integer_at(lua_State *L, int index, const char *field) {
+    int value;
+    lua_getfield(L, index, field);
+    value = lua_isinteger(L, -1) ? (int)lua_tointeger(L, -1) : -999;
+    lua_pop(L, 1);
+    return value;
+}
+
+static void test_mods(void) {
+    const char *dir = SKIES_SCRIPTING_TEST_DATA "/modded";
+    char names[SKIES_SCRIPT_MODS_MAX][64], error[1024];
+    Fixed fixed;
+    SkiesEnemyAiBackend backend = {fixed_test, &fixed};
+    int count, command, picker, loaded;
+    lua_State *L;
+
+    /* load_order.txt: listed names in order, a missing one reported and skipped. */
+    reports[0] = 0;
+    count = skies_script_mods(dir, names, SKIES_SCRIPT_MODS_MAX);
+    CHECK(count == 2 && strcmp(names[0], "second") == 0 && strcmp(names[1], "first") == 0,
+          "load_order.txt: %d mods, first %s", count, count > 0 ? names[0] : "-");
+    CHECK(strstr(reports, "missing") != NULL, "a missing mod is not reported: %s", reports);
+    /* Without it: every folder in name order, without .hidden and _off. */
+    count = skies_script_mods(SKIES_SCRIPTING_TEST_DATA "/unordered", names, SKIES_SCRIPT_MODS_MAX);
+    CHECK(count == 2 && strcmp(names[0], "alpha") == 0 && strcmp(names[1], "beta") == 0,
+          "the folders: %d mods, first %s", count, count > 0 ? names[0] : "-");
+
+    L = open_state();
+    skies_tables_install_constants(L, NULL);
+    reports[0] = 0;
+    loaded = skies_enemy_scripts_load_with_mods(L, dir);
+    /* Programs 0x6001 and 0x6002, records 0x6101 and 0x6102, block 0x6201. */
+    CHECK(loaded == 5, "with the mods, %d things registered, not 5: %s", loaded, reports);
+    CHECK(strstr(reports, "no enemy 7 in battle/ecinit001") != NULL, "an unknown patch target: %s", reports);
+    CHECK(strstr(reports, "2 mods, 3 patches") != NULL, "the summary: %s", reports);
+
+    /* first's ecinit002.lua replaced the retail one and second's: hp 70, and it runs. */
+    CHECK(skies_enemy_stats_push(L, 0x6102, NULL) && integer_at(L, -1, "hp") == 70, "the replaced file's stats");
+    lua_settop(L, 0);
+    memset(&fixed, 0, sizeof(fixed));
+    CHECK(skies_enemy_ai_decide(L, 0x6002, &backend, &command, &picker, error, sizeof(error)) == SKIES_AI_DECIDED &&
+              command == 552,
+          "the replaced file's ai: command %d (%s)", command, error);
+    CHECK(skies_enemy_stats_patches_push(L, 0x6102) == 0 && lua_gettop(L) == 0, "patches on an unpatched record");
+
+    /* ecinit001 enemy 0: the retail stats, then second's patch, then first's. */
+    CHECK(skies_enemy_stats_push(L, 0x6101, NULL) && integer_at(L, -1, "hp") == 50, "the retail stats stay");
+    lua_settop(L, 0);
+    CHECK(skies_enemy_stats_patches_push(L, 0x6101) == 2 && lua_istable(L, -1), "two stats patches");
+    if (lua_istable(L, -1)) {
+        lua_rawgeti(L, -1, 1);
+        lua_rawgeti(L, -2, 2);
+        CHECK(integer_at(L, -2, "gold") == 5 && integer_at(L, -1, "hp") == 99, "the patches' order");
+    }
+    lua_settop(L, 0);
+    /* second's ai patch replaced the program's ai. */
+    memset(&fixed, 0, sizeof(fixed));
+    CHECK(skies_enemy_ai_decide(L, 0x6001, &backend, &command, &picker, error, sizeof(error)) == SKIES_AI_DECIDED &&
+              command == 550,
+          "the patched ai: command %d (%s)", command, error);
+
+    CHECK(skies_enemy_block_patches_push(L, 0x6201) == 1 && lua_istable(L, -1), "the formations patch");
+    if (lua_istable(L, -1)) {
+        lua_rawgeti(L, -1, 1);
+        lua_rawgeti(L, -1, 2);
+        CHECK(lua_istable(L, -1) && integer_at(L, -1, "id") == 9, "the formations patch's entry");
+    }
+    lua_settop(L, 0);
+
+    /* files.<folder>.<name>: the path, and a misspelt one is an error with the names. */
+    CHECK(string_field(L, "return files.battle.ecinit001", "battle/ecinit001"), "files.battle.ecinit001");
+    CHECK(string_field(L, "return files.field.a001a_ep", "field/a001a_ep"), "files.field.a001a_ep");
+    CHECK(!run(L, "return files.battle.ecinit009", "typo.lua") && strstr(lua_tostring(L, -1), "ecinit001") != NULL,
+          "a misspelt file: %s", lua_tostring(L, -1));
+    lua_settop(L, 0);
+    CHECK(!run(L, "return files.battel", "typo.lua") && strstr(lua_tostring(L, -1), "battle") != NULL,
+          "a misspelt folder: %s", lua_tostring(L, -1));
+    lua_settop(L, 0);
+    /* A patch needs a file constant's path and a table. */
+    CHECK(!run(L, "patch.enemy(files.battle.ecinit001, 0, 5)", "bad.lua"), "a patch that is not a table");
+    lua_settop(L, 0);
+    skies_script_close(L);
+
+    /* Without mods, the same retail files: no patches, the retail ai. */
+    L = open_state();
+    skies_tables_install_constants(L, NULL);
+    loaded = skies_enemy_scripts_load(L, SKIES_SCRIPTING_TEST_DATA "/modded/retail");
+    CHECK(loaded == 5, "retail alone: %d", loaded);
+    CHECK(skies_enemy_stats_push(L, 0x6102, NULL) && integer_at(L, -1, "hp") == 60, "retail alone: the stats");
+    lua_settop(L, 0);
+    memset(&fixed, 0, sizeof(fixed));
+    CHECK(skies_enemy_ai_decide(L, 0x6001, &backend, &command, &picker, error, sizeof(error)) == SKIES_AI_DECIDED &&
+              command == 551,
+          "retail alone: command %d", command);
+    skies_script_close(L);
+
+    /* Ships: a mod's file that defines the same rule file replaces it. */
+    {
+        ShipAnswers answers;
+        SkiesShipBackend ship_backend = {ship_answer, &answers};
+        short play[4];
+        L = open_ship_state();
+        CHECK(skies_ship_scripts_load_with_mods(L, dir) == 1, "the ship rule files");
+        memset(&answers, 0, sizeof(answers));
+        CHECK(skies_ship_ai_decide(L, 0x6301, 0, 0, &ship_backend, play, error, sizeof(error)) == SKIES_SHIP_DECIDED &&
+                  play[1] == 2,
+              "the mod's ship rules: {%d %d %d %d} %s", play[0], play[1], play[2], play[3], error);
+        skies_script_close(L);
+    }
+}
+
+/* The example mod in docs/modding/example-mod, over a made-up retail folder that has the
+ * file and enemy it patches and an items name for its drop. */
+static int write_text(const char *path, const char *text) {
+    FILE *file = fopen(path, "wb");
+    if (file == NULL) {
+        return 0;
+    }
+    fputs(text, file);
+    fclose(file);
+    return 1;
+}
+
+static char *read_text(const char *path) {
+    FILE *file = fopen(path, "rb");
+    char *text;
+    long length;
+    if (file == NULL) {
+        return NULL;
+    }
+    fseek(file, 0, SEEK_END);
+    length = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    text = calloc(1, (size_t)length + 1);
+    if (text != NULL && fread(text, 1, (size_t)length, file) != (size_t)length) {
+        free(text);
+        text = NULL;
+    }
+    fclose(file);
+    return text;
+}
+
+static void test_example_mod(void) {
+    const char *out = SKIES_SCRIPTING_TEST_OUT "/example";
+    char path[1024], error[1024];
+    char *patches = read_text(SKIES_SCRIPTING_EXAMPLE_MOD "/drill_sergeant/patches.lua");
+    char *order = read_text(SKIES_SCRIPTING_EXAMPLE_MOD "/load_order.txt");
+    Fixed fixed;
+    SkiesEnemyAiBackend backend = {fixed_test, &fixed};
+    int command, picker, ok = 1;
+    lua_State *L;
+
+    CHECK(patches != NULL && order != NULL, "the example mod's files");
+    snprintf(path, sizeof(path), "%s/retail/battle", out);
+    ok &= skies_script_make_folders(path);
+    snprintf(path, sizeof(path), "%s/retail/names", out);
+    ok &= skies_script_make_folders(path);
+    snprintf(path, sizeof(path), "%s/mods/drill_sergeant", out);
+    ok &= skies_script_make_folders(path);
+    snprintf(path, sizeof(path), "%s/retail/battle/epevent.lua", out);
+    ok &= write_text(path, "-- Made up.\n"
+                           "enemy {\n"
+                           "  source = { id = 0, program = 0x6501, record = 0x6502 },\n"
+                           "  stats = { hp = 58 },\n"
+                           "  ai = function(self, battle, party, enemies) return attack(target.default()) end,\n"
+                           "}\n");
+    snprintf(path, sizeof(path), "%s/retail/names/items.lua", out);
+    ok &= write_text(path, "-- Made up.\nreturn {\n  moonberry = 7,\n}\n");
+    snprintf(path, sizeof(path), "%s/mods/drill_sergeant/patches.lua", out);
+    ok &= patches != NULL && write_text(path, patches);
+    snprintf(path, sizeof(path), "%s/mods/load_order.txt", out);
+    ok &= order != NULL && write_text(path, order);
+    CHECK(ok, "cannot write the example's folder under %s", out);
+    free(patches);
+    free(order);
+
+    L = open_state();
+    snprintf(path, sizeof(path), "%s/retail", out);
+    skies_tables_install_constants(L, path);
+    reports[0] = 0;
+    CHECK(skies_enemy_scripts_load_with_mods(L, out) == 2 && strstr(reports, "1 mods, 1 patches") != NULL,
+          "the example mod does not load cleanly: %s", reports);
+    CHECK(skies_enemy_stats_patches_push(L, 0x6502) == 1 && lua_istable(L, -1), "the example's stats patch");
+    if (lua_istable(L, -1)) {
+        lua_rawgeti(L, -1, 1);
+        CHECK(integer_at(L, -1, "hp") == 300, "the example's HP");
+        /* Written over a made-up record: the drop row names item 7. */
+        {
+            const SkiesTableDef *layout = skies_tables_layout("enemy");
+            unsigned char record[SKIES_ENEMY_RECORD_SIZE];
+            made_up_record(record);
+            CHECK(layout != NULL && skies_tables_record_apply(L, -1, layout, record, error, sizeof(error)) &&
+                      record[0x72 + 5] == 7 && record[0x72 + 3] == 2 && record[0x72 + 1] == 100,
+                  "the example's stats over a record: %s", error);
+        }
+    }
+    lua_settop(L, 0);
+    memset(&fixed, 0, sizeof(fixed));
+    fixed.answers[11] = 1; /* round 1: guard */
+    CHECK(skies_enemy_ai_decide(L, 0x6501, &backend, &command, &picker, error, sizeof(error)) == SKIES_AI_DECIDED &&
+              command == 551,
+          "the example's round 1: command %d (%s)", command, error);
+    memset(&fixed, 0, sizeof(fixed));
+    fixed.answers[2] = 1; /* a quarter of its HP */
+    CHECK(skies_enemy_ai_decide(L, 0x6501, &backend, &command, &picker, error, sizeof(error)) == SKIES_AI_DECIDED &&
+              command == 550 && picker == 4,
+          "the example at a quarter: command %d picker %d (%s)", command, picker, error);
+    skies_script_close(L);
+}
+
+int main(int argc, char **argv) {
+    verbose = argc > 1 && strcmp(argv[1], "-v") == 0;
+    skies_script_set_reporter(capture);
+    test_api_table();
+    test_sandbox();
+    test_errors();
+    test_constants();
+    test_converter();
+    test_checker_catches();
+    test_folder();
+    test_ship_converter();
+    test_ship_scripts();
+    test_enemy_stats();
+    test_enemy_tables();
+    test_mods();
+    test_example_mod();
+    if (failures != 0) {
+        printf("%d check(s) failed\n", failures);
+        return 1;
+    }
+    printf("scripting tests passed\n");
+    return 0;
+}

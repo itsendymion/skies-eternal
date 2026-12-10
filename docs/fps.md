@@ -1,0 +1,191 @@
+# High frame rate (`--fps`)
+
+`--fps <n>` shows up to n pictures a second where the game draws 30: 60 or 120 on most
+displays, 90 on a Steam Deck OLED. The game itself still runs exactly as on the console,
+29.97 ticks a second.
+Between two ticks the port redraws the latest tick several times, moving the camera,
+models, colours and scrolling textures part of the way from the tick before. How it
+works, and the measurements behind this page, are in
+[design/high-frame-rate.md](design/high-frame-rate.md).
+
+```sh
+skies-eternal --disc <disc> --fps 120
+```
+
+`--fps-lead <n>` is the same feature with the extra pictures ahead of the game instead of
+behind it ([below](#--fps-lead-pictures-ahead-of-the-tick)). Use one or the other.
+
+## Caveats
+
+These are the things a player could notice, and the reason for each.
+
+### It is smoother, not faster
+
+- **The game still thinks 30 times a second.** Controls are read, characters decide and
+  the game's state moves on 30 times a second, as on the console. The extra pictures
+  only show the moments in between, so the game looks smoother but does not respond any
+  faster. Making the game itself run at 60 or 120 is a separate, much larger project
+  ([design/true-high-fps.md](design/true-high-fps.md)).
+- **About 33 ms of extra delay.** An in-between picture needs the tick it leads to, so
+  everything is shown one tick (a thirtieth of a second) later than without `--fps`.
+  Most players won't feel it; anyone sensitive to input lag can use `--fps-lead`
+  instead, which shows the pictures ahead of the tick (below), or leave both off.
+
+### Some things still move at 30
+
+- **Flipbook animation:** fire, smoke, some effects and some water (Crescent Isle's
+  shore) are a series of drawn frames, many of which the game changes only every 2 to 4
+  ticks, as on the console. There is no in-between frame to show. An experiment cross-fades glowing (additive) flipbooks such as sparkles from one
+  frame to the next: `SKIES_FPS=crossfade=1`. It is off by default, because where many
+  identical particles are drawn together it can fade one particle's frame into its
+  neighbour's.
+- **Text typing out:** one letter a tick is the game's typing speed, not a stutter.
+- **Sudden changes** such as a flash, a switch of colour or a texture jumping to another
+  frame are shown as they are, not blended, since a blend would smear them.
+
+### Some ticks are shown at 30
+
+The port shows a tick as it is, with no pictures in between, whenever blending could
+show something wrong:
+
+- **Camera cuts.** Blending across a cut would smear the old scene into the new one, so
+  the tick of a cut is shown once. That is the right picture; nobody sees a cut move.
+- **When the game frees memory the tick drew from** (about 1 to 2% of ticks while sailing
+  and fighting).
+- **The frame of a battle start's swirl**, which copies the screen in a way the redraw
+  cannot repeat.
+- **When the game itself slows down.** A tick that takes longer than a thirtieth of a
+  second holds its last picture until the next tick, as it would without `--fps`.
+
+### Rare odd pixels
+
+Each draw in a tick is paired with the same draw in the tick before. Where the game
+draws many identical pieces close together, a pairing can occasionally be wrong for one
+in-between picture: a few dozen stray pixels, usually at the screen's edges in fast
+motion. Measured at 12 to 64 pixels a picture in towns, battles and the world map, out
+of millions.
+
+### Displays and machines
+
+- **Pick the rate your display refreshes at.** The rate is rounded to a whole number of
+  pictures a tick (2 for 60, 3 for 90, 4 for 120, 5 for 144 or 150). On a display whose refresh
+  isn't a multiple of 30, pictures can't line up evenly with the refresh, and motion
+  judders a little.
+- **It costs more.** Each tick is drawn once more than the pictures shown (5 times for
+  4 pictures). On an M5 Pro a picture costs 1 to 3.5 ms on average of the 8.3 ms a
+  120 Hz refresh allows, more in busy battles. Slower graphics or a laptop on battery may not keep up, and power use rises.
+- **It never slows the game.** Each picture waits for the GPU, and they are made while
+  the game waits for its next tick, so a GPU that can't make them in time would hold the
+  game back, and its sound with it (made in step with the game, it runs dry and
+  crackles). When 20 of the last 30 ticks come more than 6% late, the port makes one
+  picture a tick fewer, down to none extra (the ticks shown as they are), and logs the
+  game's speed; after 10 seconds of ticks on time it tries one more, waiting twice as
+  long each time that fails (at most 2 minutes). `SKIES_FPS=govern=0` turns this off.
+  On the Odin 2 Portal with cel shading, bump maps and the HD pack, a picture took
+  17.7 ms of GPU at 1080p, and `--fps 120` ran the game at 53% speed before this
+  (2026-11-23).
+- **Pictures beyond the display's refresh are dropped.** Every picture's present waits
+  for a refresh, so asking for more than the display shows slows the game too: on a
+  desktop the port lowers the rate to the display's refresh at startup. On Android it
+  asks the system for the chosen rate instead (Android may otherwise show an app at 60
+  on a 120 Hz panel), and the governor above covers a request that isn't granted.
+- If the window is minimized or paused, no pictures are made.
+- **`--merge-draws` (Graphics: Fewer draws) is what makes 120 reachable on a handheld.**
+  The game sends a busy village as about 3,000 draws of ten vertices, because it
+  invalidates the vertex cache before every primitive and points each one at a texture
+  coordinate array of its own; on a tile-based GPU every draw is paid for in the binning
+  pass and again in every bin. With the option, aurora carries those small arrays in the
+  vertex stream and merges the draws that then share state: about 440 draws. On the Odin
+  2 Portal (governor off, 680 MHz) the village with cel shading went from 13.7 to 5.6 ms of
+  GPU a picture, and `--fps 120` holds 111 to 113 pictures a second with cel shading,
+  alone or with bump maps and the HD pack (2026-11-23). It is off by default
+  because the pictures are not byte-identical: where a merged triangle meets an earlier
+  one, the GPU can shade fragments of both in one 2x2 quad, so the texture's level of
+  detail along that edge comes out slightly different (aurora's
+  `aurora_gx_merge_small_draws`; `AURORA_MERGE_SMALL_DRAWS=1` does the same).
+
+### Other options
+
+- **`--fast` without `--pace`** (scripted runs) turns it off: there is no real time to
+  put pictures in.
+- `--bloom` and `--cel-shade` (outlines and light bands) work with it: the glow and the
+  lines are drawn again over every in-between picture.
+- **Captures (`--capture`)** save each tick's own frame as before, and the in-between
+  pictures beside it (`frame_<tick>_<k>.png`). A capture makes its tick late, so capture
+  runs set `SKIES_FPS=fixed=1` to make every picture anyway.
+  `SKIES_CAPTURE=pictures` saves only the in-between pictures: the tick's own frame is
+  never shown (the last picture, at blend 1, is), so aurora skips drawing it unless
+  something reads it back, and capturing it would draw it again.
+
+## `--fps-lead`: pictures ahead of the tick
+
+```sh
+skies-eternal --disc <disc> --fps-lead 120
+```
+
+`--fps` makes its in-between pictures from the last two ticks, so it can only show where
+things were: every tick appears about a tick (33 ms) after the game computed it.
+`--fps-lead` shows each tick as soon as it is drawn and makes the pictures after it by
+carrying the camera, models and scrolling textures on in the direction they were moving
+(extrapolating). Nothing waits for the next tick, so the delay `--fps` adds is gone. The
+game itself is untouched, as with `--fps`: it still reads the controls 30 times a second.
+
+What is different from `--fps`:
+
+- **A guess can overshoot for one tick.** When something stops, starts or turns sharply,
+  the pictures after the tick still carry it on the way it was going, by up to three
+  quarters of a tick's movement at 120 fps, and the next tick puts it back. Vyse stopping
+  short, the camera ending a swing, a battle character landing a jump.
+- **Colours and fades keep `--fps`'s timing.** A fade that guessed ahead could flash
+  past its end, so colours, fog and fades are blended between the last two ticks as
+  `--fps` does, a tick behind the motion. Nobody sees a fade 33 ms late.
+- **Everything in "Some things still move at 30" and "Some ticks are shown at 30" above
+  applies as it is.** Cuts, flips of colour, flipbooks and text are shown as the tick has
+  them.
+
+`SKIES_FPS=lead=<0..1>` sets how far ahead: 1 (the default) shows each tick the moment it
+is drawn; 0.5 shows pictures half a tick ahead of `--fps`'s, halving both the delay and the
+overshoot; 0 is `--fps`'s timing. The other tunables below work with either option.
+
+### What it costs and buys, measured
+
+On the Mac (120 Hz display, 2026-11-15, on the s35 sail replay while the machine was busy
+with other builds). Delay is from the tick that read the controls to the first picture
+showing its result, averaged over 300 ticks (`SKIES_LATENCY`, below):
+
+| | first picture showing the tick | whole tick shown |
+|---|---|---|
+| no option (30 fps) | 34.6 ms | 34.6 ms |
+| `--fps 120` | 13.2 ms (a blend of it) | 34.1 ms |
+| `--fps-lead 120` | 12.4 ms | 12.4 ms (17 ms at worst) |
+
+Overshoot, as stray pixels a picture (a pixel is stray when a channel lies more than 64
+levels outside the range between the two ticks around the picture, at 2560×1920; mean over
+49 ticks with `fixed=1`). This counts about 50 times what the method in
+[design/high-frame-rate.md](design/high-frame-rate.md) counts, so compare columns only:
+
+| stretch | `--fps` | `--fps-lead` (lead=1) | lead=0.5 |
+|---|---|---|---|
+| hideout, standing | 5,292 | 5,342 | |
+| hideout, walking | 17,199 | 18,412 | |
+| world map, sailing | 1,487 | 1,838 | 1,536 |
+| battle | 2,625 | 9,130 | 3,568 |
+
+Walking and sailing barely change: their motion is steady, so a guess lands where the
+next tick does. Battles are where the guess pays: camera sweeps that slow to a stop, and
+effects that turn, carry on past where the next tick puts them (the worst is a battle
+spell's scrolling smoke, carried on past the tick where it slows). lead=0.5 takes most of
+that back for half the gain in delay. Both options showed 99% of their pictures on time
+over the same sail.
+
+`SKIES_LATENCY=<ticks>` logs, every this many ticks, the delay from the tick that read the
+controls to the first picture showing it and to the picture showing all of it, average
+and worst.
+
+## Tunables
+
+`SKIES_FPS="name=value,..."` adjusts the blending for testing; the defaults are meant
+for play. `blend=0` turns blending off (every picture is the tick itself, exactly as
+without `--fps`), which is how a suspected `--fps` glitch can be checked. The full list
+is in [design/high-frame-rate.md](design/high-frame-rate.md) and
+`src/features/graphics/frame_rate.c`.

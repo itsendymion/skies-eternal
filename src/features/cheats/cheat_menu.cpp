@@ -1,0 +1,254 @@
+/*
+ * The cheats menu (decision 0020; docs/cheats.md, "The cheats menu"): L + R + Start
+ * on controller 1 opens a small overlay over the game; the D-pad or the stick moves
+ * between its lines, A changes one, and B or L + R + Start again closes it. While it
+ * is open the game sees controller 1 released, so nothing pressed in it reaches the
+ * game, and after it closes the game gets the controller back once everything is let
+ * go.
+ *
+ * The menu reads controller 1 as the game would have (after --replay-pad, --press and
+ * the autopilot, and after --record-pad has written it), so a recorded session replays
+ * its menu use exactly, toggles included, as long as the replay starts the menu in the
+ * same state (--no-encounters, which tools/run/play.sh saves in argsN.txt).
+ *
+ * X turns to a second page, the rates (rates.c, docs/cheats.md "Rates"): random battles on
+ * foot and on the world map, EXP, gold and magic EXP, each stepped through its presets with
+ * Left and Right (A steps up and wraps round). The first page keeps its two lines and its
+ * Up/Down wrapping as they were, so a session recorded before the second page existed
+ * replays the same; nothing on the first page ever read X, Left or Right.
+ *
+ * Random battles: encounter_scheduler_step, the encounter scheduler, returns at once while bit 2 of
+ * the event flag word event_flag_bits + 0x80 is set; nothing else reads that bit and
+ * field_script_scene_teardown clears it (tools/routes/no-encounters.cheat). Once either toggle has been
+ * turned off, the menu owns the bit: at each VI frame boundary it sets it where
+ * encounters are off for the current route (99 is the world map, every other route is
+ * on foot) and clears it where they are on. Until then the bit is left alone, so a run
+ * that never uses the menu plays as retail does, and a --cheat file's write still works.
+ */
+
+#include <aurora/imgui.h>
+#include <dolphin/pad.h>
+
+#include <cstdint>
+
+#define MODULE "skies::menu"
+
+extern "C" {
+#include "platform.h"
+extern uint8_t event_flag_bits[]; /* the event flag words */
+extern uint8_t party_route[]; /* +0x04: the route */
+}
+
+namespace {
+
+constexpr uint16_t kCombo = PAD_TRIGGER_L | PAD_TRIGGER_R | PAD_BUTTON_START;
+constexpr uint32_t kNoEncounterBit = 2;
+constexpr int32_t kWorldMapRoute = 99;
+constexpr int8_t kStickStep = 48; /* stick past this counts as a D-pad press */
+
+enum Line { kOnFoot, kWorldMap, kLineCount };
+enum Page { kBattles, kRates };
+constexpr int kRateLines = SKIES_RATE_COUNT;
+
+bool open;
+bool draining; /* closed, but the buttons that closed it are still held */
+bool combo_was_held;
+uint16_t previous;   /* the buttons last frame, D-pad included from the stick */
+unsigned int last_frame = ~0u;
+int selected;
+int page;
+int rate_selected;
+bool encounters[kLineCount] = {true, true};
+bool owns_bit;
+
+uint16_t with_stick(const PADStatus *pad) {
+    uint16_t buttons = pad->button;
+    if (pad->stickY > kStickStep) {
+        buttons |= PAD_BUTTON_UP;
+    } else if (pad->stickY < -kStickStep) {
+        buttons |= PAD_BUTTON_DOWN;
+    }
+    if (pad->stickX > kStickStep) {
+        buttons |= PAD_BUTTON_RIGHT;
+    } else if (pad->stickX < -kStickStep) {
+        buttons |= PAD_BUTTON_LEFT;
+    }
+    return buttons;
+}
+
+const char *line_name(int line) { return line == kOnFoot ? "random battles on foot" : "random battles on the world map"; }
+
+void toggle(int line, unsigned int frame) {
+    encounters[line] = !encounters[line];
+    owns_bit = true;
+    skies_log(SKIES_LOG_INFO, MODULE, "frame %u: %s %s", frame, line_name(line), encounters[line] ? "on" : "off");
+}
+
+const char *rate_label(int line) {
+    switch (line) {
+    case SKIES_RATE_ENCOUNTERS:
+        return "Battles on foot";
+    case SKIES_RATE_WORLD_MAP:
+        return "Battles on the world map";
+    case SKIES_RATE_EXP:
+        return "EXP";
+    case SKIES_RATE_GOLD:
+        return "Gold";
+    default:
+        return "Magic EXP";
+    }
+}
+
+/* A press on the rates page. */
+void rates_press(uint16_t pressed, unsigned int frame) {
+    int line = rate_selected; /* Up and Down move off it, which changes no rate */
+    int before = skies_rate_get(line);
+
+    if (pressed & PAD_BUTTON_UP) {
+        rate_selected = (rate_selected + kRateLines - 1) % kRateLines;
+    } else if (pressed & PAD_BUTTON_DOWN) {
+        rate_selected = (rate_selected + 1) % kRateLines;
+    } else if (pressed & PAD_BUTTON_RIGHT) {
+        skies_rate_step(rate_selected, 1);
+    } else if (pressed & PAD_BUTTON_LEFT) {
+        skies_rate_step(rate_selected, -1);
+    } else if (pressed & PAD_BUTTON_A) {
+        skies_rate_step(rate_selected, 1);
+        if (skies_rate_get(rate_selected) == before) { /* at the top: round to the bottom */
+            skies_rate_set(rate_selected, 0);
+        }
+    }
+    if (skies_rate_get(line) != before) {
+        skies_log(SKIES_LOG_INFO, MODULE, "frame %u: %s %s", frame, skies_rate_name(line),
+                  skies_rate_label(skies_rate_get(line)));
+    }
+}
+
+} // namespace
+
+/* --encounters-from <frame>: both toggles turn on at that frame, as if the menu had
+ * been used there, so a replay recorded with random battles off can soak them from a
+ * point in the session (docs/soak-tests.md). */
+static unsigned int encounters_from = ~0u;
+
+extern "C" void skies_cheat_menu_encounters_from(unsigned int frame) {
+    encounters_from = frame;
+}
+
+extern "C" void skies_cheat_menu_no_encounters(void) {
+    encounters[kOnFoot] = false;
+    encounters[kWorldMap] = false;
+    owns_bit = true;
+}
+
+/* Called from PADRead with controller 1 as the game would see it. Returns 1 when the
+ * menu has the controller, and the caller then releases it for the game. */
+extern "C" int skies_cheat_menu_pad(const struct PADStatus *pad) {
+    unsigned int frame = skies_vi_frames();
+    bool held;
+    uint16_t buttons;
+    uint16_t pressed;
+
+    if (frame == last_frame) {
+        return open; /* one step a frame, however often the game reads the pad */
+    }
+    last_frame = frame;
+    buttons = with_stick(pad);
+    pressed = buttons & ~previous;
+    previous = buttons;
+    held = (pad->button & kCombo) == kCombo;
+    if (held && !combo_was_held) {
+        combo_was_held = true;
+        open = !open;
+        draining = !open;
+        skies_log(SKIES_LOG_INFO, MODULE, "frame %u: the cheats menu %s", frame, open ? "opens" : "closes");
+        return 1; /* the combo itself never reaches the game */
+    }
+    combo_was_held = held;
+    /* --hold-b-skips-battles reads B as the game gets it: released while the menu has it. */
+    skies_rates_pad(open || draining ? 0u : pad->button);
+    if (!open) {
+        /* After closing, the game gets the controller back once everything is let go,
+         * so the button that closed the menu never reads as a fresh press. */
+        if (draining && buttons == 0) {
+            draining = false;
+        }
+        return draining;
+    }
+    if (pressed & PAD_BUTTON_B) {
+        open = false;
+        draining = true;
+        skies_log(SKIES_LOG_INFO, MODULE, "frame %u: the cheats menu closes", frame);
+    } else if (pressed & PAD_BUTTON_X) {
+        page = page == kBattles ? kRates : kBattles;
+    } else if (page == kRates) {
+        rates_press(pressed, frame);
+    } else if (pressed & PAD_BUTTON_UP) {
+        selected = (selected + kLineCount - 1) % kLineCount;
+    } else if (pressed & PAD_BUTTON_DOWN) {
+        selected = (selected + 1) % kLineCount;
+    } else if (pressed & PAD_BUTTON_A) {
+        toggle(selected, frame);
+    }
+    return 1;
+}
+
+/* At the VI frame boundary, after the --cheat writes: the encounter bit for this route. */
+extern "C" void skies_cheat_menu_frame(void) {
+    uint32_t *flags;
+    int32_t route;
+
+    if (encounters_from != ~0u && skies_vi_frames() >= encounters_from) {
+        encounters_from = ~0u;
+        encounters[kOnFoot] = true;
+        encounters[kWorldMap] = true;
+        owns_bit = true;
+        skies_log(SKIES_LOG_INFO, MODULE, "frame %u: random battles on (--encounters-from)", skies_vi_frames());
+    }
+    if (!owns_bit) {
+        return;
+    }
+    flags = reinterpret_cast<uint32_t *>(event_flag_bits + 0x80);
+    route = *reinterpret_cast<int32_t *>(party_route + 4);
+    if (encounters[route == kWorldMapRoute ? kWorldMap : kOnFoot]) {
+        *flags &= ~kNoEncounterBit;
+    } else {
+        *flags |= kNoEncounterBit;
+    }
+}
+
+/* Before aurora_end_frame: the overlay, while the menu is open. */
+extern "C" void skies_cheat_menu_draw(void) {
+    if (!open) {
+        return;
+    }
+    ImGuiIO &io = ImGui::GetIO();
+    ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.35f), ImGuiCond_Always,
+                            ImVec2(0.5f, 0.5f));
+    ImGui::SetNextWindowBgAlpha(0.85f);
+    ImGui::Begin("Cheats", nullptr,
+                 ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_AlwaysAutoResize |
+                     ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing |
+                     ImGuiWindowFlags_NoCollapse);
+    ImGui::SetWindowFontScale(1.6f);
+    const ImVec4 chosen(1.0f, 0.85f, 0.3f, 1.0f);
+    const ImVec4 plain(0.9f, 0.9f, 0.9f, 1.0f);
+    if (page == kBattles) {
+        for (int line = 0; line < kLineCount; line++) {
+            const char *label = line == kOnFoot ? "Random battles on foot" : "Random battles on the world map";
+            ImGui::TextColored(line == selected ? chosen : plain, "%s %-32s %s", line == selected ? ">" : " ", label,
+                               encounters[line] ? "On" : "Off");
+        }
+        ImGui::Separator();
+        ImGui::TextDisabled("Up/Down choose   A change   X rates   B close");
+    } else {
+        ImGui::TextDisabled("Rates");
+        for (int line = 0; line < kRateLines; line++) {
+            ImGui::TextColored(line == rate_selected ? chosen : plain, "%s %-32s < %s >", line == rate_selected ? ">" : " ",
+                               rate_label(line), skies_rate_label(skies_rate_get(line)));
+        }
+        ImGui::Separator();
+        ImGui::TextDisabled("Up/Down choose   Left/Right change   X battles   B close");
+    }
+    ImGui::End();
+}

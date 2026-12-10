@@ -1,0 +1,479 @@
+# Audio
+
+The game's sound is MusyX, compiled from the decomp (decision 0006). Under it the port
+replaces the console's audio hardware: the AI DMA clock and ARAM in
+`src/host/audio.c`, the DSP in `src/host/dsp.c`, and the output in
+`src/host/audio_output.c`.
+
+## The host DSP
+
+MusyX's microcode is the first GameCube AX microcode (the one Dolphin's AX HLE knows
+by CRC 0x4E8A8B21). Each sound frame, salBuildCommandList (fn_8027CDF4) writes an AX
+command list and salCtrlDsp (fn_8028541C) mails it. The host DSP runs the list as the
+microcode would, after the semantics of Dolphin's HLE:
+
+- per voice and 32-sample sub-frame: the voice's patches, then the ARAM accelerator
+  (DSP-ADPCM with its frame headers and loop predictor/scale, PCM16, PCM8), sample-rate
+  conversion (polyphase with the same 4-tap filter tables Dolphin uses, linear, or
+  none), the volume envelope, and the mix into main, aux A and aux B at each bus's
+  volume, ramped when the mixer control asks;
+- per studio: the depop start values (SETUP), other studios' mixes (DL_AND_VOL_MIX),
+  the aux buses handed to MusyX's effects and mixed back two frames later
+  (MIX_AUXA/MIX_AUXB), and the studio's mix (UPLOAD_LRS);
+- then the master studios' sum and the output (OUTPUT): 160 stereo samples, clamped to
+  16 bits.
+
+The list's addresses are the low 32 bits of host pointers. Everything a list names is
+salMalloc'd in the port's MEM1 (64 MB), so the host DSP places each one there.
+
+## Output
+
+Each frame goes to SDL's default playback device at 32 kHz. The AI clock sets the
+rate (one frame per 5 ms of host time, or of the virtual clock under `--fast`); the
+device runs on its own clock, and the stream's playback ratio leans on the queue (at
+most 0.2%) to keep about 60 ms queued. Nothing plays under `--background`, with `--mute`,
+or under `--fast` unless `--pace` holds its clock to real time (the play sessions'
+command, which was silent until 2026-10-09).
+
+### Paced sessions
+
+Under `--fast --pace` the AI buffers are made on the virtual clock and played at real
+time, so the sound only flows while the two clocks stay within the queue of each other:
+a virtual clock more than about 190 ms ahead fills the queue's 250 ms and the rest is
+dropped, and one behind by more than the queue starves the card. `--pace` sleeps at each
+frame's end until real time catches up, and, since 2026-11-17, also inside a frame:
+before a disc wait or a poll of the retrace count moves the virtual clock on, it sleeps
+once the clock is two fields ahead (`pace_hold`, `src/host/vi.c`). Without that, a load
+that waits on the disc inside one frame ran the clock 0.6 to 0.8 s ahead (a battle's
+start; field scene loads less), and the music stopped for a third of a second and came
+back further into the song (docs/lessons/paced-load-music-gap.md). The virtual clock is
+unchanged by where the host sleeps, so recordings replay the same. `SKIES_PACE_TRACE`
+(below) logs any lead or lag big enough to be heard.
+
+## Sound test and dumps
+
+    skies-eternal --disc <image> --sound-test m0231 --dump-audio m0231.wav --dump-seconds 120 [--fast]
+
+`--sound-test NAME[:VARIANT]` plays a song from the disc's `/sound` folder through the
+game's own sound manager once the title screen has started its music
+(src/devtools/sound_test.c): a MusyX bank (`mXXXX`, loaded into its track and queued
+as background music, as scene scripts do; VARIANT picks a battle bank's segment) or a
+stream (`mNN`, started as the title starts `m02`). It fades the title's stream out
+first and holds the title screen, which otherwise leaves for the opening demo after
+the title stream's 92 seconds.
+
+`--dump-audio FILE` writes the output as a 16-bit stereo 32 kHz WAV: from the song's
+start with `--sound-test`, else from the first sound frame. `--dump-seconds N` closes
+the file after N seconds and ends the run. Under `--fast` a two-minute song dumps in a
+few seconds.
+
+Beside the dump, `FILE.ticks.txt` gives each presented tick's place in it: `<tick>
+<sample>`, the dump's length at the retrace that starts showing the tick's picture
+(`skies_audio_dump_tick`, to the 5 ms AI buffer). Under `--fast` the dump runs on the
+virtual clock, so a tick lasts as many fields as the game waited, two for most and more
+for a load or a disc wait; pictures captured from the run (`--capture`) go on the
+dump's timeline by these samples, not at a fixed rate, or the sound drifts off them
+(docs/lessons-learned.md, "Put captured pictures on the audio dump's timeline").
+
+`tools/audio/dump_songs.py --disc <image>` dumps every song bank and stream on the disc
+this way (battle banks variant by variant), by default to
+`~/projects/skies-dreamcast/compare/gc/`. Dumps come from the disc: never commit them.
+
+The test stops the title's stream before the song starts and keeps it stopped. Until
+2026-10-07 it did not under `--fast`: the test set the title's tick lbl_80347844 from
+aurora's OSGetTick (the host clock) while the title screen reads the game's virtual
+clock, so the title computed a meaningless elapsed time and restarted its stream
+under the song whenever that came out between 1 and 92 s. Every GameCube dump before
+then carries the title (FFT cross-correlation with `m02`, 10 s windows: 0.15 to 0.48;
+after the fix 0.05 at most, as for an unrelated recording). Code on the host side that
+writes a time the game reads must take it from `skies_os_get_tick`.
+
+`tools/audio/song_maps.py --field <extracted disc>/field` lists the maps whose field
+scripts name each song bank (the scripts are AKLZ-compressed and name songs as strings
+such as `M0231`).
+
+## How the game plays music
+
+All of this is game code, so it applies to any replacement for the music (decision
+0018), not just MusyX.
+
+- **Requests.** fn_80218570(owner, kind, variant) and its list form
+  fn_802182F4(owner, count, kind, variant, ...) queue the background music. `kind` is
+  the loaded track (4 is the battle bank) and `variant` the song within the bank, so a
+  bank's segments are songs `song_0C + variant` (src/engine/sound/fn_80218678.c). A request
+  equal to the pending one is dropped. Otherwise the current sequence is faded out over
+  500 ms (one entry) or stopped at once (a list), and the sound manager starts the
+  first entry. When a sequence ends (sndSeqGetValid false) it starts the next entry. A
+  single entry starts again from the top; a list goes back to its second entry, so a
+  list's first entry (a battle's transition segment) plays once and the rest loop.
+- **Songs end; the game repeats them.** The sequences themselves need not loop. Four
+  that end are m0367, m0371, m0377 and m0380: the Dreamcast renders (one start of the
+  sequence each) sound for 10.7, 63, 16 and 18 s and then fall to digital silence, and
+  the GameCube sound-test dumps repeat the same piece back to back every 10.5, 65.5,
+  12.3 and 16.9 s (envelope self-correlation 0.73 to 1.0 at those lags). The Dreamcast
+  length is the period plus the release tail. So a replacement for MusyX must restart a
+  finished song as the sound manager does, from each recording's real end.
+- **MusyX calls.** The game's only sequence calls are sndSeqPlayEx, Stop, Pause,
+  Continue, Volume (the whole sequence), GetValid and sndSeqSetMidiCtrl14
+  (docs/inventory/SDK_COVERAGE.md). No mute, tempo or cross-fade. So the music changes
+  only by starting and stopping whole segments, except for the world-map layers below.
+- **Battle banks.** A battle loads `/sound/m04%02d` with the id fn_801010CC picks,
+  0x3A to 0x3E: m0458 (ordinary battles; the opening's battles load it), m0459 (the
+  warp-menu route), m0460 and m0462 (both set lbl_803474A8), m0461 (lbl_803473CC
+  0xA7 to 0xB5). m0458 plays one song the whole battle: with Vyse or the enemy set to
+  3 HP mid-battle (`--cheat`), the music handle changed only for the victory fanfare.
+- **Battle mood.** fn_8007D42C (the decompiled source call it a "party recovery
+  advisor") is the music task for the m0460/m0462 battles. Each frame it compares the
+  party's HP (members 0 to 3, `+0x14` of `+0x18`) and the enemies' (members 4 to 11,
+  against their configs' `+0x24`) and keeps a mood:
+  - even (state 2): the normal loop;
+  - danger (state 3): a member under 25% or the party under 40%; back to even once no
+    member is under 25% and the party is at 75% or more;
+  - winning (state 4): the enemies under 50% of their total.
+
+  Each change queues a list: a transition segment once, then the mood's loop. With
+  lbl_803472E8 clear (m0460's layout) the loops are segments 0 to 3 (even), 4 and 5
+  (danger) and 6 and 7 (winning), with transitions 8 to 13. With it set (m0462's 15
+  segments) they are 0 to 7 (even, and danger) and 8 to 11 (winning), with
+  transitions 12 to 14. The game-over retry (fn_80009874) queues the same lists. The
+  transitions are short stingers: rendered for two minutes, most of each is silence.
+  No route reaches one of these battles yet, so this is from the decomp (fn_8007D42C
+  matches retail) rather than from a run.
+- **World-map layers.** fn_8009C518, the field ambience task, sets tracks 10 to 17 of
+  the background music with sndSeqSetMidiCtrl14(handle, track, 7, level), from the
+  player's distance to three points (fn_8009CDB8: tracks 12 to 14, and 17 with the third)
+  or six (fn_8009CBBC: tracks 10 to 15) on the world map's
+  16800 x 14400 wrap. The handle is fn_80218DC4's: the background music (lbl_803477E0)
+  while the current track is 2, the m02xx field songs. The world map plays M0231 (the
+  port loads it on reaching the world map, frame 34315 of opening-pirate-isle.txt), and
+  its script me099 also names M0232 and M0233. It is the one place the game changes
+  part of a playing sequence.
+
+## Dreamcast music
+
+    skies-eternal --disc <image> --dreamcast-music <dir> [--sound-test m0460:9 --dump-audio m0460_9.wav]
+
+With `--dreamcast-music DIR` (decision 0018, `src/features/music/dc_music.c`), a song with a
+recording in DIR plays from that recording instead of its MusyX sequence. The
+recordings come from the user's own Dreamcast discs (`tools/dcaudio`): one 16-bit
+stereo 44.1 kHz FLAC file per bank song, `DIR/<bank>_<segment>.flac` (`m0231_0.flac`,
+`m0460_9.flac`; a folder from before 2026-11-24 has WAVs, `<bank>_<segment>.wav`, which
+play as well), and `DIR/manifest.json` with each one's length, where its music ends
+before the release tail (`end_frames`), whether it repeats by itself (`loops`, from
+`loop_start_frames`), and whether its end was cut at a long rest (`held`). Without the
+option, or for a song DIR doesn't have, the GameCube music plays as before.
+
+The game keeps its own music logic. Its seven sequence calls (sndSeqPlayEx, GetValid,
+Stop, Pause, Continue, Volume, SetMidiCtrl14) go through the player: the prelude
+renames them in every unit outside MusyX's own (`tools/port/xform.py` defines
+`SKIES_MUSYX_UNIT` for the `musyx` region). The player:
+
+- finds a request's bank and segment in the sound manager's track table
+  (lbl_80315120, the track whose group matches and whose first song is at or below
+  the request, as fn_80218678 computes the variant), and returns a handle of its own
+  (0x7E000000 and up; MusyX's ids count up from 0) for a song it has;
+- plays a looping song's intro and loop, jumping back to `loop_start_frames` at the
+  end with a 20 ms cross-fade: the Dreamcast's passes repeat the notes but not the
+  waveform, as the AICA's LFOs run free, so a bare jump would click;
+- reports the sequence finished (GetValid) once the recording reaches `end_frames`,
+  so the sound manager starts the next piece of the list then, as it would when the
+  MusyX sequence ends. The tail after that point plays on under the next piece;
+- ramps the gain linearly to volume/127 over Volume's time, as MusyX's master fader
+  does, then stops or pauses for those modes; stops a recording still in its music
+  with a 10 ms fade, and lets one in its tail finish;
+- plays a world-map song as stems (manifest `layers`): the song without its layer
+  tracks and each layer alone at volume `layer_level` (127), read in lockstep and
+  looped together. The world map sets tracks 10 to 17 with SetMidiCtrl14(controller
+  7, 0 to 127) by the ship's position (fn_8009C518); the value sets that stem's gain
+  to (value / 127)^2, ramped over 10 ms, under the song's own volume. A track without
+  a stem gets nothing (M0231 and M0232 have layers on 12 to 15, M0233 on 10 to 15;
+  16 and 17 change nothing on the GameCube either). Until 2026-10-11 the tool cut
+  stems only for 12 to 15, so M0233's tracks 10 and 11 stayed silent in the Dreamcast
+  music. The layers start silent, as their sequences start them at volume 0 or 1;
+- hands a song to MusyX the first time the game changes one of its tracks in any
+  other way, or changes a song that has no stems: the handle then follows a MusyX
+  sequence of the same song started at that moment, and the song stays on MusyX for
+  the session.
+
+The player decodes the FLAC files with dr_flac (one header, public domain or MIT No
+Attribution, fetched by `cmake/SkiesLink.cmake` and compiled into `dc_music.c` alone).
+A stream reads on from where it is; a jump back to the loop start goes through the file's
+seek table, and a silent stem skips ahead by decoding when it is raised again.
+
+The recordings play on their own SDL stream bound to the output's device, at their
+own rate: each AI buffer (5 ms) advances them by 220.5 frames, dropped with the MusyX
+frame when the queue is full and following its playback ratio. So they keep the
+game's time under `--fast` too. `--dump-audio FILE.wav` also writes them to
+`FILE.dreamcast.wav` (44.1 kHz), beside the MusyX dump, which then holds the sound
+effects and any music still on MusyX.
+
+The layer gain law was measured, not assumed. A layer's amplitude against its level,
+relative to level 127, is 0.27, 0.61 and 1.0 at 64, 96 and 127 on the GameCube (the
+sound test raising M0231's tracks through sndSeqSetMidiCtrl14) and 0.27, 0.52 and
+0.75 at 64, 96 and 112 from the Dreamcast driver (its CC7 patched in the sequence):
+both follow (level/127)^2 above about 30. The GameCube call sends the level as a
+14-bit value (CC7 0, CC39 the level) and still answers like a 7-bit volume, while 127
+x 128 changes nothing. Balance: at 127 the Dreamcast layers sit 1.4 to 2.4 dB under
+the rest of M0231 (track 14 13 dB), the GameCube's 7.9 to 12.4 dB. The stems keep the
+Dreamcast's balance. Checked in the game: with the ship held on M0231's first point
+(`--cheat` on lbl_80347450 +0x38/+0x40) the Dreamcast dump is the base at the song's
+0.79 plus track 12 at 0.79 (least-squares over 4 s windows), then track 13 at the
+second point, then neither away from both.
+
+Open: per-song levels (the gain is the game's volume alone; the recordings are as
+loud as the Dreamcast made them), and a Dreamcast transition's length (its phrase is
+shorter than the GameCube segment).
+
+## Sound effects
+
+This is research only, done on 2026-10-09; nothing in the port changed.
+`tools/dcaudio/sfx_compare.py` repeats every measurement here from the user's discs
+(both versions, every effect bank and stream) in about 20 s.
+
+### Where they live
+
+| | Dreamcast | GameCube |
+|---|---|---|
+| Effect banks | `/SOUND/<NAME>.MLT`, 460 names shared with the GameCube | `/sound/<name>.info` + `.samp`, 511 banks |
+| Resident effects | `/ARESNEW.MLT` `SMPB`/`SMSB` 1 | `s1000000` |
+| Resident instruments | `/ARESNEW.MLT` `SMPB` 0 | `tone` |
+| Voice and field streams | `/SOUND/<NAME>S.P04`, 280 | `<name>_L.dsp` + `_R.dsp`, 310 |
+
+**Families.** The bank families keep their names on both machines:
+
+- `e6aNNN` to `e6lNNN` (enemies)
+- `stvNN`, `crNNN`, `fNNNNNNN` and `kNNNNNNN`
+- `mNNNNNNN` (36 effect sequences each)
+- `b7000000`
+
+The GameCube adds `e6m001` to `e6u001`, `stv34` to `stv73`, `s1000000` and `tone`. Only
+the Dreamcast has `KSE103A0` and `KSE103E0`.
+
+**Bank slots.** On the Dreamcast each bank loads into a fixed slot of sound memory
+(the MLT unit list; see `tools/dcaudio/README.md`). The digit in the name gives the
+slot:
+
+| Slot | Banks |
+|---|---|
+| 1 | the resident effects |
+| 3 | `f3`, `cr`, `stv` |
+| 5 | `m5` |
+| 6 | `e6` |
+| 7 | `b7`, `f7` |
+| 8 | `k8` |
+
+**An effect is a sequence on both machines.** No effect is a single sample: the game
+starts sequence k of a loaded bank.
+
+- On the Dreamcast that is the bank's `SMSB` sequence k.
+- On the GameCube it is fn_80217FF4(priority, track, k). The track table entry (0 to
+  10) holds the loaded bank. The call plays MusyX song `first + k` through
+  sndSeqPlayEx, on one of six slots. The GameCube never calls a sndFX function
+  (docs/inventory/SDK_COVERAGE.md).
+
+The numbering survived the conversion. In 423 of the 460 banks both versions have the
+same number of sequences. In the other 37 the GameCube drops only trailing ones (e6f007's
+3, m5010000's 32 to 35), so nothing shifts. **A Dreamcast sound maps to a GameCube sound
+by (bank name, sequence number).**
+
+### Formats
+
+**Dreamcast samples.** A `SMPB` split is 0x30 bytes:
+
+- the AICA channel registers 0x00 to 0x0C (PCMS and SA, LSA, LEA). SA counts from
+  the unit's start.
+- envelope registers, then register 0x28 (Q, LPOFF) and FLV0 to FLV4 (the filter).
+- the key range (+0x24), the base note (+0x26) and the fine tune in 1/128 semitone
+  (+0x27).
+
+A sample plays at its stored rate on its base note, and note 60 plays at 44.1 kHz. So
+base 84 means 11,025 Hz, and base 78 with fine tune 100 means 16,311 Hz.
+
+**GameCube samples.** A `.info` file starts with three u16 word offsets: pool, project
+and sample directory (fn_80219B7C hands them to sndPushGroup). The per-sequence offsets
+that fn_80217FF4 reads follow at +6. A sample directory entry is 0x20 bytes: id,
+offset, base note, rate, sample count (format in the top byte), loop start, loop
+length, and the offset of its DSP-ADPCM coefficients. Every GameCube sample is
+DSP-ADPCM.
+
+**Streams.**
+
+- A Dreamcast `.P04` has no header. It is AICA ADPCM at 22,050 Hz, with left and right
+  in alternating 8 KB blocks. Each side's decoder carries on across blocks, and the
+  file is padded to a multiple of 16 KB.
+- A GameCube `.dsp` pair is two standard DSPADPCM files at 22,050 Hz, cut where the
+  sound ends. They run a median 0.39 s shorter; the Dreamcast's padding sits at -47 dBFS.
+- 55 streams are mono on both machines, stored twice.
+
+### What the conversion did
+
+**Most effects are the Dreamcast samples, re-encoded.** Of 2,242 distinct GameCube
+samples, 1,776 match a Dreamcast sample:
+
+- they have the same length (±1) and rate, start at the same offset, and correlate
+  above 0.9;
+- all but one have the same loop;
+- on the Dreamcast, 1,723 of them are 4-bit AICA ADPCM and 53 are 16-bit PCM (none
+  are 8-bit).
+
+A GameCube bank also carries its own copy of every sample it uses that the Dreamcast
+kept in another bank. So one GameCube enemy bank often holds samples from several
+Dreamcast `E6` banks and from `ARESNEW`.
+
+The two decodes differ by a median SNR of 31 dB (24 to 42 from the 10th to the 90th
+percentile). That difference is the GameCube encoder's noise alone:
+
+- Each codec's quantisation noise follows from its step sizes: AICA levels sit step/4
+  apart, DSP-ADPCM levels 2^scale apart.
+- Over 1,700 pairs, the measured |GC − DC|² is 0.81 of the GameCube codec's predicted
+  noise, but only 0.21 of both codecs' noise together.
+- So the GameCube encoded the Dreamcast's *decoded* ADPCM, not a clean master.
+
+The new noise is about a third of the noise the AICA ADPCM already carried (it carried
+2.8 times as much), so the total noise rises by about 1.3 dB. The 53 Dreamcast PCM
+samples had no codec noise before; on the GameCube their signal sits a median 39 dB
+above the new noise.
+
+**The `cr` banks were halved.** Their slot-3 samples are at 44.1, 41.6, 39.3 kHz and
+other rates on the Dreamcast. The GameCube stores each one at half the rate and half
+the length, so the duration is the same. That is 48 distinct samples, used 1,248 times:
+`cr000`'s 31,488 samples at 44.1 kHz become 15,744 at 22,050 Hz.
+
+- They lose everything between half their old rate and 16 kHz. They had little up
+  there: a median -30 dB of their energy is above 11 kHz.
+- Their slot-6 samples kept their rate.
+- `tone` also caps two instruments at 48 kHz (74,167 and 52,444 Hz on the Dreamcast,
+  8 entries).
+
+**Voice and field streams were encoded again from the masters.** All 269 matching
+streams are 22,050 Hz on both machines. They line up to the sample (a few are offset by
+up to 63 samples), with a median SNR of 22 dB (18 to 28).
+
+- Here the measured difference is 1.4 times *both* codecs' predicted noise together,
+  so each version was encoded separately.
+- The AICA ADPCM's noise is 2.9 times the GameCube's, so the GameCube voices are
+  probably the cleaner of the two.
+- Nine streams hold different takes or edits: 461, 661, b7020700, b7024802, b7025501,
+  b7025529, b7025701, ko0004 and ko0046.
+- `m01` and `m03` are music in a different layout.
+
+**New and missing sounds.**
+
+- 332 distinct GameCube samples (509 s) have no Dreamcast source at any rate. They come
+  from:
+  - the new banks;
+  - 10 `b7000000` samples at 44.1 kHz;
+  - `s1000000` (22 of 130) and `tone` (43 of 199);
+  - the `m5` banks (109 uses) and `stv` banks (390 uses).
+- 30 streams are GameCube-only: `b7021005`, `b7021007` and `b7026000` to `b7026801`
+  (211 s).
+- About 18 Dreamcast samples outside the `cr` banks have no GameCube copy. Some were
+  edited rather than dropped: `k8120000`'s 36,002 samples at 9,822 Hz became 35,998.
+
+### Playback
+
+The following differences come from playback, not from the files, so swapping files
+can't fix them:
+
+- **The mix rate.** The GameCube mixes at 32 kHz, so nothing above 16 kHz survives.
+  - 2,023 Dreamcast effect samples play above 32 kHz.
+  - Their energy above 16 kHz is a median -30 dB, and 23% have more than -20 dB up
+    there. That is the "air" of crashes, swishes and breaking glass.
+  - The AICA mixes at 44.1 kHz with linear interpolation. MusyX's 4-tap polyphase
+    filter is the better resampler, but its output stops at 16 kHz.
+- **The voice filter.** Each AICA voice has a resonant low-pass filter with its own
+  envelope.
+  - In 1,238 of the 6,184 Dreamcast samples, the first split closes it.
+  - Most of those only trim the top (lowest FLV around 0x1D3E). 65 splits sweep it
+    below 0x1000.
+  - The GameCube's AX voices have no filter, so these sounds come out brighter or lose
+    their sweep.
+- **Reverb.**
+  - The Dreamcast runs a DSP program (`SFPB`) and an output mix (`SFOB`) from
+    `ARESNEW`. 19 enemy banks (`E6F`, `E6G`, `E6H`, `E6J`, `E6K`, `E6L`) load their
+    own program while they are in memory.
+  - The GameCube sets one ReverbHI (time 3.5 s) on aux A and one chorus on aux B, once,
+    when sound starts up (fn_80219D78). fn_80217FF4 re-applies the same settings with
+    every request.
+
+### Verdict
+
+Swapping in the Dreamcast effects isn't worth it as a general option:
+
+- For 1,776 of the 2,242 samples, the only gain is removing a re-encode that adds about
+  1.3 dB to noise the original already has.
+- For the voices, the GameCube copies are probably the better ones.
+- What sounds different (no air above 16 kHz, no filter sweeps, one reverb for
+  everything) happens in the mixer, not in the files.
+
+**Decided 2026-10-09: the port keeps the GameCube effects.** Endymion chose not to
+pursue any of the changes below; this section stays as a record of how the two
+versions differ. If anyone revisits it, these were the two candidates:
+
+1. **The `cr` banks' full-rate samples (48 distinct).** Swap them sample by sample:
+   - give the sample directory entry the Dreamcast's PCM, its rate and its length,
+     with the loop points scaled to match;
+   - point the bank at the new data when `.info` and `.samp` load (fn_80219B7C,
+     before sndPushGroup). The host DSP already plays PCM16.
+
+   The same hook could swap any other sample, matched by (bank, sample id) through
+   `sfx_compare.py --json`.
+2. **The 53 PCM samples.** The same swap would make them clean again.
+
+Both would still play at 32 kHz. The gains you can hear (sound above 16 kHz, and the
+filter) need the host DSP to mix at a higher rate and to add an AICA-style voice
+filter. Each of those is a port change of its own, and nothing here is reason enough
+to start one.
+
+Rendering whole effects on the emulated AICA, the way the music is rendered, doesn't
+fit either: the game sets an effect's volume, pan and pitch for each instance while it
+plays.
+
+## Comparing with Dolphin
+
+Dolphin writes what its DSP outputs when `Main.DSP.DumpAudio` is on (with
+`Main.DSP.DumpAudioSilent` so that silence keeps its place), to
+`<user dir>/Dump/Audio/*_dspdump.wav`:
+
+    tools/oracle/oracle.py launch --disc <image> --user <dir> --no-debugger \
+        -C Main.DSP.DumpAudio=True -C Main.DSP.DumpAudioSilent=True \
+        -C Main.DSP.Volume=0 -C Main.Core.EmulationSpeed=0
+    tools/oracle/oracle.py press tools/routes/<route>.txt --until <frame>
+    tools/oracle/oracle.py stop --user <dir>
+
+`tools/audio/compare.py PORT.wav DOLPHIN.wav` aligns the two and reports loudness,
+peaks, sample correlation and octave-band levels per window. Dolphin's file says
+32028 Hz (the console's AI rate) and the port's 32000 Hz; both hold the same samples,
+160 per sound frame, and are compared sample for sample.
+
+## Known differences from Dolphin
+
+- The console's AI runs at about 32028 Hz; the port's AI clock gives 160 samples every
+  5 ms, 32000 Hz, so music plays 0.09% slow in real time (1.5 cents). The samples are
+  the same.
+- Game events can land a sound frame or two (5-10 ms) apart from Dolphin's, as the
+  game's frames and the AI interrupts interleave differently.
+- Dolphin patches 23 words of its resampling filter tables for its GBA microcode; the
+  port's tables leave them out. The title stream differs from Dolphin's by up to
+  15 LSB through them.
+- Under `--fast`, the port reaches the title screen at the same presented frame as
+  Dolphin (about 4190) but 13 s later in emulated time: the intro presents its frames
+  more slowly. That is the frame pacing, not the audio; the title stream itself starts
+  three frames after it opens.
+
+## Debug traces
+
+Environment variables, for runs that need them:
+
+- `SKIES_DSP_TRACE`: every 1000 command lists, how many voices they linked and ran
+  and the largest decoded sample, envelope and mix volume; each new combination of a
+  voice's sample-rate converter, filter table, format and mixer control; and the
+  largest delay salCtrlDsp passed salBuildCommandList.
+- `SKIES_AUDIO_TRACE`: the frames where the output turns audible or silent.
+- `SKIES_SOUND_TRACE`: the main mode and the background music's handle as they change.
+- `SKIES_PACE_TRACE`: under `--fast --pace`, each time the virtual clock is more than
+  100 ms ahead of real time (the game spun it on while it waited) or 50 ms behind (the
+  host stalled), with the frame and where (`frame end`, or the mid-frame wait that
+  found it). Either is a gap in what the sound card plays: see "Paced sessions" above.
+- `SKIES_DVD_TRACE`: every file the game opens, with the frame and the game's time.
+- `SKIES_SOUND_TEST_KEEP_TITLE`: the sound test leaves the title's stream playing.

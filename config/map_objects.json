@@ -1,0 +1,1814 @@
+{
+ "_comment": [
+  "The kinds of map object and their parameters (docs/map-objects.md, decision 0026). A record's name is its kind:",
+  "field_record_spawn_object (0x80100E68) looks it up in the route object table lbl_802E2888 (185 entries of a",
+  "16-byte name and a handler; eff_man is listed twice) and runs that handler as the object's task. --extract-maps",
+  "compares every entry of the loaded table with `name` and `handler` here before it writes anything.",
+  "tools/scripting/map_objects.py generates src/features/mapobjects/map_kinds_generated.h and",
+  "docs/modding/map-objects.md from this file; `check` (tools/checks.sh) fails when they are stale.",
+  "kinds[].constant is the Lua name (kinds.<constant>); value is the table index. others: names on the disc that",
+  "have no entry in the table, numbered from 1000. header: parameters every kind has unless it names the index",
+  "itself (spawned_task_init_object reads words 5 to 7 of every object). params[].index counts from 0 (p0 is the",
+  "list's first word, at +0x04). type: int (decimal), hex, float. A parameter without a name is written p<index>.",
+  "commands: the kind reads a command stream from word 8 ({s16 length; s16 key; words}, to a zero key).",
+  "Names come from reading the handlers (the port's copies and the decomp's notes) unless the doc says otherwise;",
+  "most kinds' own parameters are not named yet."
+ ],
+ "header": [
+  {
+   "index": 0,
+   "name": "parent",
+   "type": "int",
+   "doc": "The key of the record this object belongs to, -1 for none. An object with its own ground spawns under that record's task, so it rides with it; people also stand on that record's floor (field_data_spawn_objects, npc_walker_task)."
+  },
+  {
+   "index": 5,
+   "name": "draw",
+   "type": "hex",
+   "doc": "Copied to the object's draw flags (+0x176) when it spawns: the low byte is the draw mode (0 to 3 pick how motions are drawn; 9 and up also hides the object, +0x04 = 0, and takes 9 off), and the high bits are draw flags (0x1000, 0x4000, 0x8000) (spawned_task_init_object, model_draw_with_motions)."
+  },
+  {
+   "index": 6,
+   "name": "p6",
+   "type": "int",
+   "doc": "Not 0: clears the object's +0x2C when it spawns (spawned_task_init_object)."
+  },
+  {
+   "index": 7,
+   "name": "p7",
+   "type": "int",
+   "doc": "Copied to the object's +0x16E when it spawns (spawned_task_init_object)."
+  }
+ ],
+ "kinds": [
+  {
+   "index": 0,
+   "name": "plaDefaultAct",
+   "constant": "pla_default_act",
+   "handler": "pla_default_act_handler",
+   "group": "system",
+   "summary": "Does nothing (the table's first entry)."
+  },
+  {
+   "index": 1,
+   "name": "objPlayerAct",
+   "constant": "obj_player_act",
+   "handler": "obj_player_act_task",
+   "group": "people",
+   "summary": "The player character on foot."
+  },
+  {
+   "index": 2,
+   "name": "objPeopleAct",
+   "constant": "obj_people_act",
+   "handler": "player_stand_in_child_start_task",
+   "group": "people",
+   "summary": "A stand-in for the player: from its first frame it runs as the player stand-in (records with a key of 10000 or more and no kind of their own run the same task)."
+  },
+  {
+   "index": 3,
+   "name": "stage0099",
+   "constant": "stage0099",
+   "handler": "map_cell_grid_task",
+   "group": "world map",
+   "summary": "The world map's cell grid: names every cell, starts a loader for each and fades in when none is loading."
+  },
+  {
+   "index": 4,
+   "name": "fldShip",
+   "constant": "fld_ship",
+   "handler": "player_ship_task",
+   "group": "world map",
+   "summary": "The player's ship on the world map."
+  },
+  {
+   "index": 5,
+   "name": "fldIsland",
+   "constant": "fld_island",
+   "handler": "map_cell_follower_delayed",
+   "group": "world map",
+   "summary": "An island or other scenery kept in its world-map cell as the cells shift around the ship (follows a frame late)."
+  },
+  {
+   "index": 6,
+   "name": "fldGoscript",
+   "constant": "fld_goscript",
+   "handler": "map_cell_relative_object_task",
+   "group": "world map",
+   "summary": "Scenery kept at its saved offset within its world-map cell as the cells shift around the player."
+  },
+  {
+   "index": 7,
+   "name": "fldbaseIsland",
+   "constant": "fldbase_island",
+   "handler": "map_cell_follower_delayed_b",
+   "group": "world map",
+   "summary": "As fldIsland (another table entry for the same task)."
+  },
+  {
+   "index": 8,
+   "name": "fldSky",
+   "constant": "fld_sky",
+   "handler": "player_centred_object_task",
+   "group": "world map",
+   "summary": "Kept at the player's position and drawn in the scene's ambient colour: a sky dome."
+  },
+  {
+   "index": 9,
+   "name": "fldCloud",
+   "constant": "fld_cloud",
+   "handler": "scrolling_floor_follower_task",
+   "group": "world map",
+   "summary": "A flat layer that stays at the player's x and z and scrolls its texture by how far the player moved, so it seems to stay put."
+  },
+  {
+   "index": 10,
+   "name": "fldCloudScroll",
+   "constant": "fld_cloud_scroll",
+   "handler": "scrolling_floor_follower_task_b",
+   "group": "world map",
+   "summary": "As fldCloud (another table entry for the same task)."
+  },
+  {
+   "index": 11,
+   "name": "fldCloudScroll2",
+   "constant": "fld_cloud_scroll2",
+   "handler": "scrolling_floor_follower_task_a",
+   "group": "world map",
+   "summary": "As fldCloud (another table entry for the same task)."
+  },
+  {
+   "index": 12,
+   "name": "NoPutfldIsland",
+   "constant": "no_putfld_island",
+   "handler": "route_task_release_forward",
+   "group": "world map",
+   "summary": "Releases itself at once: a placed island that is not shown."
+  },
+  {
+   "index": 13,
+   "name": "fldWall",
+   "constant": "fld_wall",
+   "handler": "map_cell_follower_delayed_a",
+   "group": "world map",
+   "summary": "As fldIsland (another table entry for the same task)."
+  },
+  {
+   "index": 14,
+   "name": "stage5555",
+   "constant": "stage5555",
+   "handler": "toggle_button_task",
+   "group": "system",
+   "summary": "A debug switch: controller 1's button 0x100 toggles the flag vnn and vn8 objects read."
+  },
+  {
+   "index": 15,
+   "name": "vnn",
+   "constant": "vnn",
+   "handler": "toggle_object_task_when_on",
+   "group": "system",
+   "summary": "Drawn while the stage5555 switch is on."
+  },
+  {
+   "index": 16,
+   "name": "vn8",
+   "constant": "vn8",
+   "handler": "toggle_object_task_when_off",
+   "group": "system",
+   "summary": "Drawn while the stage5555 switch is off."
+  },
+  {
+   "index": 17,
+   "name": "hasigo1",
+   "constant": "hasigo1",
+   "handler": "hasigo1_handler_task",
+   "group": "moving around",
+   "summary": "A ladder (its task only tears down; the player's climbing code reads it)."
+  },
+  {
+   "index": 18,
+   "name": "hasigo2",
+   "constant": "hasigo2",
+   "handler": "hasigo2_handler_task",
+   "group": "moving around",
+   "summary": "A ladder, second kind (its task only tears down)."
+  },
+  {
+   "index": 19,
+   "name": "hasigo3",
+   "constant": "hasigo3",
+   "handler": "hasigo3_handler_task",
+   "group": "moving around",
+   "summary": "A ladder, third kind (its task only tears down)."
+  },
+  {
+   "index": 20,
+   "name": "fldKaminari",
+   "constant": "fld_kaminari",
+   "handler": "field_object_spawn_flashes",
+   "group": "world map",
+   "summary": "Spawns lightning flashes."
+  },
+  {
+   "index": 21,
+   "name": "fldStorm2",
+   "constant": "fld_storm2",
+   "handler": "map_cell_scenery_task",
+   "group": "world map",
+   "summary": "World-map scenery kept in its cell."
+  },
+  {
+   "index": 22,
+   "name": "fldMoon",
+   "constant": "fld_moon",
+   "handler": "sphere_riding_object_task",
+   "group": "world map",
+   "summary": "Drawn with flat light at a height that follows a sphere around the player: a moon."
+  },
+  {
+   "index": 23,
+   "name": "stage0122",
+   "constant": "stage0122",
+   "handler": "player_present_flag_task",
+   "group": "system",
+   "summary": "Sets a flag once the player object exists."
+  },
+  {
+   "index": 24,
+   "name": "salenter",
+   "constant": "salenter",
+   "handler": "map_exit_route_task",
+   "group": "doors and exits",
+   "summary": "An entrance zone: when the player touches it they move to its exit record (parameter exit) and the map changes area.",
+   "params": [
+    {
+     "index": 8,
+     "name": "exit",
+     "type": "int",
+     "doc": "The key of the record the player comes out at (a salexit in the same file)."
+    }
+   ]
+  },
+  {
+   "index": 25,
+   "name": "salexit",
+   "constant": "salexit",
+   "handler": "salexit_handler_task",
+   "group": "doors and exits",
+   "summary": "Where a salenter zone sends the player; its parameters name the area entered.",
+   "params": [
+    {
+     "index": 8,
+     "name": "area",
+     "type": "int",
+     "doc": "The first word of the warp entry pair set on arrival (warp_entry_ids_set), which also becomes the fade layer's target: the area entered."
+    },
+    {
+     "index": 9,
+     "name": "area2",
+     "type": "int",
+     "doc": "The second word of the warp entry pair."
+    }
+   ]
+  },
+  {
+   "index": 26,
+   "name": "salout",
+   "constant": "salout",
+   "handler": "salout_handler_task",
+   "group": "doors and exits",
+   "summary": "Watches the player leave its floor and then selects its own route."
+  },
+  {
+   "index": 27,
+   "name": "kyoriA",
+   "constant": "kyori_a",
+   "handler": "route_following_task_forward",
+   "group": "scenery",
+   "summary": "Follows a route (as pchangemot)."
+  },
+  {
+   "index": 28,
+   "name": "housi",
+   "constant": "housi",
+   "handler": "housi_handler_empty",
+   "group": "system",
+   "summary": "Does nothing."
+  },
+  {
+   "index": 29,
+   "name": "hikaritubu",
+   "constant": "hikaritubu",
+   "handler": "hikaritubu_handler_empty",
+   "group": "system",
+   "summary": "Does nothing."
+  },
+  {
+   "index": 30,
+   "name": "walluv",
+   "constant": "walluv",
+   "handler": "scripted_scrolling_object_task",
+   "group": "scenery",
+   "summary": "A scripted object whose texture scrolls by parameters scroll_u and scroll_v each frame.",
+   "params": [
+    {
+     "index": 8,
+     "name": "scroll_u",
+     "type": "int",
+     "doc": "How far its texture scrolls across each frame."
+    },
+    {
+     "index": 9,
+     "name": "scroll_v",
+     "type": "int",
+     "doc": "How far its texture scrolls down each frame."
+    }
+   ]
+  },
+  {
+   "index": 31,
+   "name": "wallmot",
+   "constant": "wallmot",
+   "handler": "textured_route_object_task",
+   "group": "scenery",
+   "summary": "Reads two model words and two parameters at the start, then only draws."
+  },
+  {
+   "index": 32,
+   "name": "fldAster",
+   "constant": "fld_aster",
+   "handler": "map_cell_follower_task",
+   "group": "world map",
+   "summary": "World-map scenery kept in its cell."
+  },
+  {
+   "index": 33,
+   "name": "rope1",
+   "constant": "rope1",
+   "handler": "rope1_handler_task",
+   "group": "moving around",
+   "summary": "A rope (its task only tears down)."
+  },
+  {
+   "index": 34,
+   "name": "rope2",
+   "constant": "rope2",
+   "handler": "rope2_handler_task",
+   "group": "moving around",
+   "summary": "A rope, second kind (its task only tears down)."
+  },
+  {
+   "index": 35,
+   "name": "untei",
+   "constant": "untei",
+   "handler": "untei_handler_task",
+   "group": "moving around",
+   "summary": "Its task only tears down (read by other code)."
+  },
+  {
+   "index": 36,
+   "name": "append",
+   "constant": "append",
+   "handler": "battle_ship_link_route_object",
+   "group": "ship battles",
+   "summary": "Links itself into the chain of another record and registers its textures."
+  },
+  {
+   "index": 37,
+   "name": "mapDrawMod",
+   "constant": "map_draw_mod",
+   "handler": "map_draw_mod_handler",
+   "group": "scenery",
+   "summary": "Drawn with deferred fog."
+  },
+  {
+   "index": 38,
+   "name": "noritama",
+   "constant": "noritama",
+   "handler": "scripted_route_collision_task",
+   "group": "moving around",
+   "summary": "A scripted object with collision you can ride."
+  },
+  {
+   "index": 39,
+   "name": "tamaue",
+   "constant": "tamaue",
+   "handler": "carried_object_route_task",
+   "group": "moving around",
+   "summary": "An object carried on the ship."
+  },
+  {
+   "index": 40,
+   "name": "kisiue",
+   "constant": "kisiue",
+   "handler": "scripted_collision_object_task",
+   "group": "moving around",
+   "summary": "A scripted object with collision, re-seated when its script is ready."
+  },
+  {
+   "index": 41,
+   "name": "playersub",
+   "constant": "playersub",
+   "handler": "scripted_stand_in_task",
+   "group": "people",
+   "summary": "A scripted stand-in for the player; the player comes back when it ends."
+  },
+  {
+   "index": 42,
+   "name": "mod2p",
+   "constant": "mod2p",
+   "handler": "plain_route_object_task",
+   "group": "scenery",
+   "summary": "A plain object: drawn, no behaviour of its own."
+  },
+  {
+   "index": 43,
+   "name": "kmap",
+   "constant": "kmap",
+   "handler": "minimap_task",
+   "group": "system",
+   "summary": "The field map screen (minimap)."
+  },
+  {
+   "index": 44,
+   "name": "nametag",
+   "constant": "nametag",
+   "handler": "ship_party_register_record_value",
+   "group": "ship battles",
+   "summary": "Registers a value for the ship battle's party records."
+  },
+  {
+   "index": 45,
+   "name": "kmodel",
+   "constant": "kmodel",
+   "handler": "map_trail_task",
+   "group": "system",
+   "summary": "The trail drawn on the field map screen."
+  },
+  {
+   "index": 46,
+   "name": "stage0107",
+   "constant": "stage0107",
+   "handler": "stage0107_route_script",
+   "group": "scenery",
+   "summary": "Runs a phased path driver (stage 107)."
+  },
+  {
+   "index": 47,
+   "name": "stage0209",
+   "constant": "stage0209",
+   "handler": "stage0209_route_script",
+   "group": "scenery",
+   "summary": "Runs a phased path driver (stage 209)."
+  },
+  {
+   "index": 48,
+   "name": "treasure",
+   "constant": "treasure",
+   "handler": "event_flag_motion_task",
+   "group": "chests and switches",
+   "summary": "A treasure chest: shows open when its chest flag is set, and plays its motion when the flag changes. What it holds is not in this list.",
+   "params": [
+    {
+     "index": 8,
+     "name": "chest",
+     "type": "int",
+     "doc": "The chest's number: it shows open while game flag 0x800 + chest is set (read when the list has at least 9 words and chest is below 0x180)."
+    }
+   ]
+  },
+  {
+   "index": 49,
+   "name": "kdoor1",
+   "constant": "kdoor1",
+   "handler": "route_callback_task",
+   "group": "doors and exits",
+   "summary": "A door that runs a callback when touched."
+  },
+  {
+   "index": 50,
+   "name": "door2",
+   "constant": "door2",
+   "handler": "sliding_object_task",
+   "group": "doors and exits",
+   "summary": "A sliding door or panel."
+  },
+  {
+   "index": 51,
+   "name": "fstone",
+   "constant": "fstone",
+   "handler": "door_actor_task",
+   "group": "doors and exits",
+   "summary": "A door actor."
+  },
+  {
+   "index": 52,
+   "name": "lockfstn",
+   "constant": "lockfstn",
+   "handler": "trigger_object_step",
+   "group": "chests and switches",
+   "summary": "A trigger object that steps when the player touches it."
+  },
+  {
+   "index": 53,
+   "name": "linePut",
+   "constant": "line_put",
+   "handler": "route_path_task",
+   "group": "moving around",
+   "summary": "An object on a path: runs set-up commands (the command stream from parameter 8), then follows its path.",
+   "commands": true
+  },
+  {
+   "index": 54,
+   "name": "deformv",
+   "constant": "deformv",
+   "handler": "light_effect_task",
+   "group": "effects",
+   "summary": "A light effect driven by a command stream.",
+   "commands": true
+  },
+  {
+   "index": 55,
+   "name": "drop",
+   "constant": "drop",
+   "handler": "particle_spawner_task",
+   "group": "effects",
+   "summary": "Spawns particles from a command stream.",
+   "commands": true
+  },
+  {
+   "index": 56,
+   "name": "fscranim",
+   "constant": "fscranim",
+   "handler": "overlay_actor_task",
+   "group": "effects",
+   "summary": "A screen overlay actor driven by a command stream.",
+   "commands": true
+  },
+  {
+   "index": 57,
+   "name": "train",
+   "constant": "train",
+   "handler": "path_follower_bobbing_task",
+   "group": "moving around",
+   "summary": "Follows a path with a bobbing rider."
+  },
+  {
+   "index": 58,
+   "name": "trainPic",
+   "constant": "train_pic",
+   "handler": "path_follower_task",
+   "group": "moving around",
+   "summary": "Follows its lead object along a path (moves only in stages 107d and 209a)."
+  },
+  {
+   "index": 59,
+   "name": "Mtrain",
+   "constant": "mtrain",
+   "handler": "bobbing_follower_lead_task",
+   "group": "moving around",
+   "summary": "The lead of a bobbing path follower."
+  },
+  {
+   "index": 60,
+   "name": "pchangeuv",
+   "constant": "pchangeuv",
+   "handler": "animated_texture_actor_task",
+   "group": "scenery",
+   "summary": "An animated texture."
+  },
+  {
+   "index": 61,
+   "name": "promi",
+   "constant": "promi",
+   "handler": "lobber_task",
+   "group": "effects",
+   "summary": "Lobs projectiles on a timer."
+  },
+  {
+   "index": 62,
+   "name": "chgptnmat",
+   "constant": "chgptnmat",
+   "handler": "modlight_object_task",
+   "group": "scenery",
+   "summary": "An animated texture on a map object."
+  },
+  {
+   "index": 63,
+   "name": "modlight",
+   "constant": "modlight",
+   "handler": "path_looping_object_task",
+   "group": "scenery",
+   "summary": "Moves along its path, wrapping at the end, at a rate in percent.",
+   "params": [
+    {
+     "index": 8,
+     "name": "rate",
+     "type": "int",
+     "doc": "How fast it moves along its path, in percent (100 when the list is shorter)."
+    }
+   ]
+  },
+  {
+   "index": 64,
+   "name": "eventhook",
+   "constant": "eventhook",
+   "handler": "floor_flag_trigger_task",
+   "group": "triggers",
+   "summary": "Sets a game flag when the player stands on its floor, and re-arms when they step off.",
+   "params": [
+    {
+     "index": 8,
+     "name": "flag",
+     "type": "hex",
+     "doc": "The game flag (0x600 to 0x77F) set when the player stands on this object's floor. The list must have exactly 9 words."
+    }
+   ]
+  },
+  {
+   "index": 65,
+   "name": "onemotion",
+   "constant": "onemotion",
+   "handler": "one_motion_actor_task",
+   "group": "chests and switches",
+   "summary": "Plays its motion once when its sync record asks, then sets a game flag.",
+   "params": [
+    {
+     "index": 8,
+     "name": "flag",
+     "type": "hex",
+     "doc": "The game flag set when the motion has played (-1 none, else 0x600 to 0x77F)."
+    },
+    {
+     "index": 9,
+     "name": "rate",
+     "type": "int",
+     "doc": "The motion's rate in percent (100 when the list is shorter)."
+    }
+   ]
+  },
+  {
+   "index": 66,
+   "name": "motloop",
+   "constant": "motloop",
+   "handler": "motion_sequence_task",
+   "group": "scenery",
+   "summary": "Plays a table of motions in turn while scrolling its texture."
+  },
+  {
+   "index": 67,
+   "name": "stormgrd",
+   "constant": "stormgrd",
+   "handler": "ground_trigger_task",
+   "group": "triggers",
+   "summary": "A ground trigger."
+  },
+  {
+   "index": 68,
+   "name": "ground",
+   "constant": "ground",
+   "handler": "platform_actor_task",
+   "group": "moving around",
+   "summary": "A platform that carries what stands on it."
+  },
+  {
+   "index": 69,
+   "name": "house",
+   "constant": "house",
+   "handler": "gate_threshold_task",
+   "group": "doors and exits",
+   "summary": "A building front that fades in or out by its gate record."
+  },
+  {
+   "index": 70,
+   "name": "housein1",
+   "constant": "housein1",
+   "handler": "housein1_handler_task",
+   "group": "doors and exits",
+   "summary": "A doorway into a building (gate task, first set of callbacks)."
+  },
+  {
+   "index": 71,
+   "name": "housein2",
+   "constant": "housein2",
+   "handler": "housein2_handler_task",
+   "group": "doors and exits",
+   "summary": "A doorway into a building (gate task, second set of callbacks)."
+  },
+  {
+   "index": 72,
+   "name": "hload",
+   "constant": "hload",
+   "handler": "route_loader_task",
+   "group": "doors and exits",
+   "summary": "Loads the rooms behind a door when needed."
+  },
+  {
+   "index": 73,
+   "name": "onepic",
+   "constant": "onepic",
+   "handler": "onepic_task",
+   "group": "scenery",
+   "summary": "A scripted object that runs its script and is drawn."
+  },
+  {
+   "index": 74,
+   "name": "roll1",
+   "constant": "roll1",
+   "handler": "scripted_spinner_task",
+   "group": "scenery",
+   "summary": "Runs its script and spins about one axis.",
+   "params": [
+    {
+     "index": 8,
+     "name": "axis",
+     "type": "int",
+     "doc": "Which angle turns (1 to 3), its sign the direction."
+    },
+    {
+     "index": 9,
+     "name": "speed",
+     "type": "int",
+     "doc": "How much the angle turns each frame, in the game's angle units."
+    }
+   ]
+  },
+  {
+   "index": 75,
+   "name": "rollax",
+   "constant": "rollax",
+   "handler": "scripted_offset_spinner_plain_task",
+   "group": "scenery",
+   "summary": "Spins its offset rotation without a motion."
+  },
+  {
+   "index": 76,
+   "name": "rollmot",
+   "constant": "rollmot",
+   "handler": "scripted_offset_spinner_task",
+   "group": "scenery",
+   "summary": "Runs its script and motion and spins its offset rotation."
+  },
+  {
+   "index": 77,
+   "name": "smoke1",
+   "constant": "smoke1",
+   "handler": "rising_particle_spawner_task",
+   "group": "effects",
+   "summary": "Spawns rising particles every few frames.",
+   "params": [
+    {
+     "index": 8,
+     "name": "delay",
+     "type": "int",
+     "doc": "Frames between particles."
+    }
+   ]
+  },
+  {
+   "index": 78,
+   "name": "wall",
+   "constant": "wall",
+   "handler": "route_parameter_get",
+   "group": "scenery",
+   "summary": "A static piece of the map: drawn, optionally additive, optionally for a limited time.",
+   "params": [
+    {
+     "index": 3,
+     "name": "lifetime",
+     "type": "int",
+     "doc": "A frame count: when above 0 the object sets its task timer from it."
+    },
+    {
+     "index": 4,
+     "name": "blend",
+     "type": "hex",
+     "doc": "Bit 4 draws it additively."
+    }
+   ]
+  },
+  {
+   "index": 79,
+   "name": "man",
+   "constant": "man",
+   "handler": "npc_walker_task",
+   "group": "people",
+   "summary": "A townsperson who walks about their home spot and talks.",
+   "params": [
+    {
+     "index": 9,
+     "name": "walk",
+     "type": "int",
+     "doc": "How it moves: 0 stands, 1 to 4 walk about (with waits of 20 or 30 frames), 5 and 7, 6 and 8 two other patterns (route_pick_next_state)."
+    },
+    {
+     "index": 11,
+     "name": "pace",
+     "type": "int",
+     "doc": "Scales its walking (the state's rate, value_164)."
+    },
+    {
+     "index": 12,
+     "name": "motion_speed",
+     "type": "int",
+     "doc": "Its motion speed in percent."
+    }
+   ]
+  },
+  {
+   "index": 80,
+   "name": "pchangemot",
+   "constant": "pchangemot",
+   "handler": "route_following_task",
+   "group": "people",
+   "summary": "A person or object following a route."
+  },
+  {
+   "index": 81,
+   "name": "motrand",
+   "constant": "motrand",
+   "handler": "route_idle_wander_task_short",
+   "group": "people",
+   "summary": "Idles and wanders (short)."
+  },
+  {
+   "index": 82,
+   "name": "motrandse",
+   "constant": "motrandse",
+   "handler": "route_idle_wander_task_twin",
+   "group": "people",
+   "summary": "Idles and wanders (twin of motrand)."
+  },
+  {
+   "index": 83,
+   "name": "pcharand",
+   "constant": "pcharand",
+   "handler": "route_idle_wander_task",
+   "group": "people",
+   "summary": "Idles and wanders about its spot."
+  },
+  {
+   "index": 84,
+   "name": "pcharandever",
+   "constant": "pcharandever",
+   "handler": "route_wander_resumable_task",
+   "group": "people",
+   "summary": "Wanders, and picks up where it stopped."
+  },
+  {
+   "index": 85,
+   "name": "timingPmot",
+   "constant": "timing_pmot",
+   "handler": "route_patrol_task",
+   "group": "people",
+   "summary": "Patrols on a timer."
+  },
+  {
+   "index": 86,
+   "name": "kagi",
+   "constant": "kagi",
+   "handler": "vertical_loop_mover_task",
+   "group": "moving around",
+   "summary": "Moves toward a height offset at a steady speed and jumps back to its start.",
+   "params": [
+    {
+     "index": 11,
+     "name": "height",
+     "type": "int",
+     "doc": "The height offset it moves toward from its start."
+    },
+    {
+     "index": 12,
+     "name": "speed",
+     "type": "int",
+     "doc": "How far it moves each frame."
+    }
+   ]
+  },
+  {
+   "index": 87,
+   "name": "hasi",
+   "constant": "hasi",
+   "handler": "player_scrubbed_motion_task",
+   "group": "moving around",
+   "summary": "A bridge or lever whose motion follows the player along a line."
+  },
+  {
+   "index": 88,
+   "name": "yuki",
+   "constant": "yuki",
+   "handler": "route_spawner_task",
+   "group": "effects",
+   "summary": "Spawns route objects (snow)."
+  },
+  {
+   "index": 89,
+   "name": "tamaoti",
+   "constant": "tamaoti",
+   "handler": "falling_object_task",
+   "group": "effects",
+   "summary": "A falling object that lands with a shake, a sound and a rumble."
+  },
+  {
+   "index": 90,
+   "name": "motmv",
+   "constant": "motmv",
+   "handler": "motion_step_mover_task",
+   "group": "moving around",
+   "summary": "Plays its motion and steps its position and rotation each time it completes."
+  },
+  {
+   "index": 91,
+   "name": "motscpt",
+   "constant": "motscpt",
+   "handler": "motscpt_route_task",
+   "group": "scenery",
+   "summary": "A scripted object (the most common kind after effects)."
+  },
+  {
+   "index": 92,
+   "name": "motscptCol",
+   "constant": "motscpt_col",
+   "handler": "attached_model_route_task",
+   "group": "scenery",
+   "summary": "A scripted object with an attached model."
+  },
+  {
+   "index": 93,
+   "name": "eff_man2",
+   "constant": "eff_man2",
+   "handler": "sync_sequence_task",
+   "group": "effects",
+   "summary": "An effect sequence driven by sync messages."
+  },
+  {
+   "index": 94,
+   "name": "eff_man",
+   "constant": "eff_man",
+   "handler": "sync_sequence_task_twin",
+   "group": "effects",
+   "summary": "An effect sequence driven by sync messages (the table lists this name twice).",
+   "also_index": 181
+  },
+  {
+   "index": 95,
+   "name": "eff_camera",
+   "constant": "eff_camera",
+   "handler": "sound_fade_effect_task",
+   "group": "effects",
+   "summary": "Fades a sound with the camera."
+  },
+  {
+   "index": 96,
+   "name": "doorwall",
+   "constant": "doorwall",
+   "handler": "doorwall_handler_task",
+   "group": "doors and exits",
+   "summary": "A scripted door or wall (the motscpt task)."
+  },
+  {
+   "index": 97,
+   "name": "modifi",
+   "constant": "modifi",
+   "handler": "modifi_handler_task",
+   "group": "scenery",
+   "summary": "A script-driven object (modifi2 without the motion step)."
+  },
+  {
+   "index": 98,
+   "name": "modifi2",
+   "constant": "modifi2",
+   "handler": "modifi2_handler_task",
+   "group": "scenery",
+   "summary": "A script-driven object that advances its motion every frame."
+  },
+  {
+   "index": 99,
+   "name": "hakkenTexture",
+   "constant": "hakken_texture",
+   "handler": "screen_picture_actor_task",
+   "group": "system",
+   "summary": "A picture drawn on screen (the discovery screen)."
+  },
+  {
+   "index": 100,
+   "name": "eff_ropeact",
+   "constant": "eff_ropeact",
+   "handler": "ship_route_resource_task",
+   "group": "ship battles",
+   "summary": "A ship battle rope effect."
+  },
+  {
+   "index": 101,
+   "name": "eff_smoke",
+   "constant": "eff_smoke",
+   "handler": "particle_burst_emitter_task",
+   "group": "effects",
+   "summary": "A burst of particles."
+  },
+  {
+   "index": 102,
+   "name": "eff_smoke2",
+   "constant": "eff_smoke2",
+   "handler": "smoke_emitter_task",
+   "group": "effects",
+   "summary": "A smoke emitter."
+  },
+  {
+   "index": 103,
+   "name": "eff_smoke3",
+   "constant": "eff_smoke3",
+   "handler": "burst_emitter_task",
+   "group": "effects",
+   "summary": "A burst emitter."
+  },
+  {
+   "index": 104,
+   "name": "eff_smoke3clip",
+   "constant": "eff_smoke3clip",
+   "handler": "countdown_child_emitter_task",
+   "group": "effects",
+   "summary": "A burst emitter with a countdown."
+  },
+  {
+   "index": 105,
+   "name": "eff_putmodel",
+   "constant": "eff_putmodel",
+   "handler": "geometry_particle_emitter_task",
+   "group": "effects",
+   "summary": "Particles made of geometry."
+  },
+  {
+   "index": 106,
+   "name": "eff_putmodel2",
+   "constant": "eff_putmodel2",
+   "handler": "model_particle_emitter_task",
+   "group": "effects",
+   "summary": "Particles made of models."
+  },
+  {
+   "index": 107,
+   "name": "eff_putmodel3",
+   "constant": "eff_putmodel3",
+   "handler": "snapshot_effect_task",
+   "group": "effects",
+   "summary": "A model snapshot effect (the most common kind on the disc)."
+  },
+  {
+   "index": 108,
+   "name": "eff_putmodelEx",
+   "constant": "eff_putmodel_ex",
+   "handler": "putmodel_ex_task",
+   "group": "effects",
+   "summary": "A model effect with its own set-up."
+  },
+  {
+   "index": 109,
+   "name": "eff_sparcLine",
+   "constant": "eff_sparc_line",
+   "handler": "spark_trail_emitter_task",
+   "group": "effects",
+   "summary": "A trail of sparks."
+  },
+  {
+   "index": 110,
+   "name": "eff_sparcAnim",
+   "constant": "eff_sparc_anim",
+   "handler": "trail_burst_emitter_task",
+   "group": "effects",
+   "summary": "A burst of trails."
+  },
+  {
+   "index": 111,
+   "name": "eff_Sprite2D",
+   "constant": "eff_sprite2d",
+   "handler": "fullscreen_quad_effect_task",
+   "group": "effects",
+   "summary": "A 2D overlay that fades over the screen with an animated, scrolling texture."
+  },
+  {
+   "index": 112,
+   "name": "eff_Sprite3D",
+   "constant": "eff_sprite3d",
+   "handler": "quad_effect_clock_task",
+   "group": "effects",
+   "summary": "A textured quad effect."
+  },
+  {
+   "index": 113,
+   "name": "eff_motLight",
+   "constant": "eff_mot_light",
+   "handler": "light_track_effect_task",
+   "group": "effects",
+   "summary": "Plays a light track in the scene's lighting."
+  },
+  {
+   "index": 114,
+   "name": "eff_polyBoard",
+   "constant": "eff_poly_board",
+   "handler": "ribbon_trail_task",
+   "group": "effects",
+   "summary": "A ribbon trail."
+  },
+  {
+   "index": 115,
+   "name": "eff_polyBoard2",
+   "constant": "eff_poly_board2",
+   "handler": "trail_effect_task",
+   "group": "effects",
+   "summary": "A trail."
+  },
+  {
+   "index": 116,
+   "name": "eff_Grum",
+   "constant": "eff_grum",
+   "handler": "arc_effect_task",
+   "group": "effects",
+   "summary": "An arc."
+  },
+  {
+   "index": 117,
+   "name": "effSilverShild",
+   "constant": "eff_silver_shild",
+   "handler": "radial_mesh_task_twin",
+   "group": "effects",
+   "summary": "A radial mesh (twin of mapSilverShild)."
+  },
+  {
+   "index": 118,
+   "name": "mapSilverShild",
+   "constant": "map_silver_shild",
+   "handler": "radial_mesh_task",
+   "group": "effects",
+   "summary": "A radial mesh."
+  },
+  {
+   "index": 119,
+   "name": "eff_SS_Control",
+   "constant": "eff_ss_control",
+   "handler": "timeline_effect_task",
+   "group": "effects",
+   "summary": "Steps a timeline of effects."
+  },
+  {
+   "index": 120,
+   "name": "eff_SS_Cntrl2",
+   "constant": "eff_ss_cntrl2",
+   "handler": "radial_ring_tint_task",
+   "group": "effects",
+   "summary": "Tints the radial ring."
+  },
+  {
+   "index": 121,
+   "name": "Eff_LightLocus",
+   "constant": "eff_light_locus",
+   "handler": "light_locus_task",
+   "group": "effects",
+   "summary": "A light trail."
+  },
+  {
+   "index": 122,
+   "name": "Eff_ScreenFX1",
+   "constant": "eff_screen_fx1",
+   "handler": "screen_fx1_handler",
+   "group": "effects",
+   "summary": "A full-screen effect."
+  },
+  {
+   "index": 123,
+   "name": "Eff_ShamLensFx",
+   "constant": "eff_sham_lens_fx",
+   "handler": "lens_fx_task",
+   "group": "effects",
+   "summary": "A lens effect."
+  },
+  {
+   "index": 124,
+   "name": "Eff_FadeWipe",
+   "constant": "eff_fade_wipe",
+   "handler": "fade_wipe_task",
+   "group": "effects",
+   "summary": "A fade or wipe of the screen."
+  },
+  {
+   "index": 125,
+   "name": "PadVibration",
+   "constant": "pad_vibration",
+   "handler": "ship_pad_vibration_script_task",
+   "group": "ship battles",
+   "summary": "Rumbles the controller from a script."
+  },
+  {
+   "index": 126,
+   "name": "sb_tama00",
+   "constant": "sb_tama00",
+   "handler": "sb_tama00_route_task",
+   "group": "ship battles",
+   "summary": "A ship battle shot."
+  },
+  {
+   "index": 127,
+   "name": "sb_tama01",
+   "constant": "sb_tama01",
+   "handler": "ship_shot_tama01_route_task",
+   "group": "ship battles",
+   "summary": "A ship battle shot (second kind)."
+  },
+  {
+   "index": 128,
+   "name": "fldColorsky",
+   "constant": "fld_colorsky",
+   "handler": "fld_colorsky_dome",
+   "group": "lighting and sky",
+   "summary": "Recolours the sky dome every frame and sets the fog colour."
+  },
+  {
+   "index": 129,
+   "name": "fldColorsky2",
+   "constant": "fld_colorsky2",
+   "handler": "fld_colorsky2_dome",
+   "group": "lighting and sky",
+   "summary": "Lights a model from seven sampled colours mixed by camera height."
+  },
+  {
+   "index": 130,
+   "name": "fldMultiple",
+   "constant": "fld_multiple",
+   "handler": "ship_orbiting_follower_task",
+   "group": "world map",
+   "summary": "Circles after the ship."
+  },
+  {
+   "index": 131,
+   "name": "fldManshipA",
+   "constant": "fld_manship_a",
+   "handler": "six_state_ship_route_task",
+   "group": "world map",
+   "summary": "A ship on a route (six states)."
+  },
+  {
+   "index": 132,
+   "name": "fldManshipB",
+   "constant": "fld_manship_b",
+   "handler": "restarting_ship_route_task",
+   "group": "world map",
+   "summary": "A ship on a route that restarts."
+  },
+  {
+   "index": 133,
+   "name": "fldManshipC",
+   "constant": "fld_manship_c",
+   "handler": "pursuer_ship_task",
+   "group": "world map",
+   "summary": "A ship that pursues the player."
+  },
+  {
+   "index": 134,
+   "name": "fldManshipD",
+   "constant": "fld_manship_d",
+   "handler": "signed_cursor_ship_route_task",
+   "group": "world map",
+   "summary": "A ship on a route walked by a signed cursor."
+  },
+  {
+   "index": 135,
+   "name": "fldSfilter",
+   "constant": "fld_sfilter",
+   "handler": "fld_sfilter_task",
+   "group": "lighting and sky",
+   "summary": "A gradient strip along a screen edge that turns with the camera."
+  },
+  {
+   "index": 136,
+   "name": "fldFogch",
+   "constant": "fld_fogch",
+   "handler": "fld_fogch_task",
+   "group": "lighting and sky",
+   "summary": "Blends a fog colour and range by region."
+  },
+  {
+   "index": 137,
+   "name": "fldLightch",
+   "constant": "fld_lightch",
+   "handler": "fld_lightch_task",
+   "group": "lighting and sky",
+   "summary": "Blends the ambient tint and the main light by region."
+  },
+  {
+   "index": 138,
+   "name": "fldCloud2",
+   "constant": "fld_cloud2",
+   "handler": "fld_cloud2_layer",
+   "group": "lighting and sky",
+   "summary": "A flat cloud layer that follows the ship."
+  },
+  {
+   "index": 139,
+   "name": "fldTouch",
+   "constant": "fld_touch",
+   "handler": "field_spray_task",
+   "group": "effects",
+   "summary": "Spray where the ship touches a surface.",
+   "params": [
+    {
+     "index": 0,
+     "name": null,
+     "type": "float",
+     "doc": ""
+    },
+    {
+     "index": 1,
+     "name": null,
+     "type": "float",
+     "doc": ""
+    },
+    {
+     "index": 2,
+     "name": null,
+     "type": "float",
+     "doc": ""
+    },
+    {
+     "index": 3,
+     "name": null,
+     "type": "float",
+     "doc": ""
+    },
+    {
+     "index": 4,
+     "name": null,
+     "type": "float",
+     "doc": ""
+    },
+    {
+     "index": 5,
+     "name": null,
+     "type": "float",
+     "doc": ""
+    },
+    {
+     "index": 6,
+     "name": null,
+     "type": "float",
+     "doc": ""
+    },
+    {
+     "index": 7,
+     "name": null,
+     "type": "float",
+     "doc": ""
+    },
+    {
+     "index": 10,
+     "name": null,
+     "type": "float",
+     "doc": ""
+    },
+    {
+     "index": 11,
+     "name": null,
+     "type": "float",
+     "doc": ""
+    },
+    {
+     "index": 12,
+     "name": null,
+     "type": "float",
+     "doc": ""
+    },
+    {
+     "index": 13,
+     "name": null,
+     "type": "float",
+     "doc": ""
+    },
+    {
+     "index": 14,
+     "name": null,
+     "type": "float",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "index": 140,
+   "name": "fldTouch2",
+   "constant": "fld_touch2",
+   "handler": "ship_wake_trail_task",
+   "group": "effects",
+   "summary": "The ship's wake trail."
+  },
+  {
+   "index": 141,
+   "name": "fldFlycloud",
+   "constant": "fld_flycloud",
+   "handler": "surface_trail_spawner_task",
+   "group": "world map",
+   "summary": "Trail particles spawned as the ship moves."
+  },
+  {
+   "index": 142,
+   "name": "fldHakken2",
+   "constant": "fld_hakken2",
+   "handler": "fld_hakken2_box_task",
+   "group": "world map",
+   "summary": "A discovery box sized by its parameters."
+  },
+  {
+   "index": 143,
+   "name": "fldEfcontrol",
+   "constant": "fld_efcontrol",
+   "handler": "field_ambience_task",
+   "group": "world map",
+   "summary": "The world map's ambience: fades music tracks by how close the ship is to points on the map."
+  },
+  {
+   "index": 144,
+   "name": "fldMoon2",
+   "constant": "fld_moon2",
+   "handler": "fld_moon2_task",
+   "group": "lighting and sky",
+   "summary": "A moon that rises and fades in as the ship nears its point."
+  },
+  {
+   "index": 145,
+   "name": "fldRain",
+   "constant": "fld_rain",
+   "handler": "fld_rain_task",
+   "group": "lighting and sky",
+   "summary": "A rain zone that darkens the screen and flashes lightning."
+  },
+  {
+   "index": 146,
+   "name": "GeneralAlpha",
+   "constant": "general_alpha",
+   "handler": "proximity_event_object_task",
+   "group": "scenery",
+   "summary": "An object that does something when the player comes near."
+  },
+  {
+   "index": 147,
+   "name": "fldRipple",
+   "constant": "fld_ripple",
+   "handler": "field_ripple_task",
+   "group": "effects",
+   "summary": "Ripples on a surface."
+  },
+  {
+   "index": 148,
+   "name": "fldWave",
+   "constant": "fld_wave",
+   "handler": "player_wake_sprites",
+   "group": "effects",
+   "summary": "Swinging sprites left behind the player on a surface."
+  },
+  {
+   "index": 149,
+   "name": "kyoriB",
+   "constant": "kyori_b",
+   "handler": "wrapped_distance_fade_task",
+   "group": "world map",
+   "summary": "Fades by its distance across the map's wrap."
+  },
+  {
+   "index": 150,
+   "name": "fldHakken",
+   "constant": "fld_hakken",
+   "handler": "discovery_box_grid_task",
+   "group": "world map",
+   "summary": "A discovery: the box on the world map that finds it."
+  },
+  {
+   "index": 151,
+   "name": "fldStorm1",
+   "constant": "fld_storm1",
+   "handler": "fld_storm1_wall_task",
+   "group": "world map",
+   "summary": "The pale walls that edge the open sky."
+  },
+  {
+   "index": 152,
+   "name": "fldAsterWall",
+   "constant": "fld_aster_wall",
+   "handler": "fld_aster_wall_task",
+   "group": "world map",
+   "summary": "The rock fields' small pebbles."
+  },
+  {
+   "index": 153,
+   "name": "fldGansyo",
+   "constant": "fld_gansyo",
+   "handler": "shimmer_mesh_actor_task",
+   "group": "world map",
+   "summary": "A shimmering mesh."
+  },
+  {
+   "index": 154,
+   "name": "fldFish1",
+   "constant": "fld_fish1",
+   "handler": "sky_fish_shoal_task",
+   "group": "world map",
+   "summary": "A shoal of sky fish whose fish wander on their own."
+  },
+  {
+   "index": 155,
+   "name": "fldFish2",
+   "constant": "fld_fish2",
+   "handler": "sky_fish_school_task",
+   "group": "world map",
+   "summary": "A school of sky fish."
+  },
+  {
+   "index": 156,
+   "name": "fldGeneral",
+   "constant": "fld_general",
+   "handler": "cued_scripted_actor_task",
+   "group": "scenery",
+   "summary": "A scripted actor started by a cue."
+  },
+  {
+   "index": 157,
+   "name": "fldGeneralAlpha",
+   "constant": "fld_general_alpha",
+   "handler": "faded_sorted_scripted_actor_task",
+   "group": "scenery",
+   "summary": "A scripted actor, faded and depth sorted."
+  },
+  {
+   "index": 158,
+   "name": "fldGeneralAR",
+   "constant": "fld_general_ar",
+   "handler": "faded_scripted_actor_task",
+   "group": "scenery",
+   "summary": "A scripted actor, faded."
+  },
+  {
+   "index": 159,
+   "name": "fldSilverShild",
+   "constant": "fld_silver_shild",
+   "handler": "world_cell_dome_task",
+   "group": "world map",
+   "summary": "A dome kept in its world cell."
+  },
+  {
+   "index": 160,
+   "name": "fldName",
+   "constant": "fld_name",
+   "handler": "world_cell_marker_task",
+   "group": "world map",
+   "summary": "A place name kept in its world cell, shown across the map's wrap."
+  },
+  {
+   "index": 161,
+   "name": "fldManshipE",
+   "constant": "fld_manship_e",
+   "handler": "guarded_ship_route_task",
+   "group": "world map",
+   "summary": "A ship on a route that guards."
+  },
+  {
+   "index": 162,
+   "name": "fldManshipF",
+   "constant": "fld_manship_f",
+   "handler": "field_ship_route_saved_task",
+   "group": "world map",
+   "summary": "A ship on a route that saves where it is."
+  },
+  {
+   "index": 163,
+   "name": "sb_ship00",
+   "constant": "sb_ship00",
+   "handler": "ship_shp_task",
+   "group": "ship battles",
+   "summary": "A ship in a ship battle: follows its route, banking and pitching."
+  },
+  {
+   "index": 164,
+   "name": "sb_fun",
+   "constant": "sb_fun",
+   "handler": "ship_actor_follow_slot_rotated_task",
+   "group": "ship battles",
+   "summary": "A ship part that follows a slot, rotated."
+  },
+  {
+   "index": 165,
+   "name": "sb_rudder",
+   "constant": "sb_rudder",
+   "handler": "ship_actor_follow_slot_animated_task",
+   "group": "ship battles",
+   "summary": "A ship part that follows a slot, animated."
+  },
+  {
+   "index": 166,
+   "name": "sb_window",
+   "constant": "sb_window",
+   "handler": "ship_actor_follow_leader_swing_task",
+   "group": "ship battles",
+   "summary": "A ship part that follows its leader and swings."
+  },
+  {
+   "index": 167,
+   "name": "sb_wing",
+   "constant": "sb_wing",
+   "handler": "ship_actor_follow_leader_animated_task",
+   "group": "ship battles",
+   "summary": "A ship part that follows its leader, animated."
+  },
+  {
+   "index": 168,
+   "name": "sb_other",
+   "constant": "sb_other",
+   "handler": "ship_actor_follow_leader_task",
+   "group": "ship battles",
+   "summary": "A ship part that follows its leader."
+  },
+  {
+   "index": 169,
+   "name": "sb_gun",
+   "constant": "sb_gun",
+   "handler": "ship_gun_turret_task",
+   "group": "ship battles",
+   "summary": "A gun turret."
+  },
+  {
+   "index": 170,
+   "name": "sb_lgun",
+   "constant": "sb_lgun",
+   "handler": "ship_two_cannon_attack_task",
+   "group": "ship battles",
+   "summary": "A pair of cannons."
+  },
+  {
+   "index": 171,
+   "name": "sb_point",
+   "constant": "sb_point",
+   "handler": "ship_follow_side_transform",
+   "group": "ship battles",
+   "summary": "A point that follows its side's position."
+  },
+  {
+   "index": 172,
+   "name": "sb_tama",
+   "constant": "sb_tama",
+   "handler": "ship_object_lifecycle_step",
+   "group": "ship battles",
+   "summary": "A ship battle object's lifecycle."
+  },
+  {
+   "index": 173,
+   "name": "sb_root",
+   "constant": "sb_root",
+   "handler": "ship_object_lifecycle_step_twin",
+   "group": "ship battles",
+   "summary": "A ship battle object's lifecycle (twin of sb_tama)."
+  },
+  {
+   "index": 174,
+   "name": "sb_croot",
+   "constant": "sb_croot",
+   "handler": "ship_route_state_task",
+   "group": "ship battles",
+   "summary": "A route state."
+  },
+  {
+   "index": 175,
+   "name": "sb_enemy02",
+   "constant": "sb_enemy02",
+   "handler": "ship_route_slot_task",
+   "group": "ship battles",
+   "summary": "An enemy ship's slot."
+  },
+  {
+   "index": 176,
+   "name": "sb_arm",
+   "constant": "sb_arm",
+   "handler": "ship_selector_follower_task",
+   "group": "ship battles",
+   "summary": "Follows a selector."
+  },
+  {
+   "index": 177,
+   "name": "sb_enemyxx",
+   "constant": "sb_enemyxx",
+   "handler": "ship_actor_task_work_block",
+   "group": "ship battles",
+   "summary": "An enemy ship actor."
+  },
+  {
+   "index": 178,
+   "name": "sb_ene_partsxx",
+   "constant": "sb_ene_partsxx",
+   "handler": "ship_escort_task",
+   "group": "ship battles",
+   "summary": "An escort."
+  },
+  {
+   "index": 179,
+   "name": "sb_geff_smoke3",
+   "constant": "sb_geff_smoke3",
+   "handler": "ship_smoke_emitter",
+   "group": "ship battles",
+   "summary": "Smoke that keeps emitting particles."
+  },
+  {
+   "index": 180,
+   "name": "sb_geff_man",
+   "constant": "sb_geff_man",
+   "handler": "ship_sequence_task",
+   "group": "ship battles",
+   "summary": "A ship battle sequence."
+  },
+  {
+   "index": 182,
+   "name": "esahaiti",
+   "constant": "esahaiti",
+   "handler": "esahaiti_task",
+   "group": "chests and switches",
+   "summary": "The Moonfish feeding spot: reacts to the player coming near."
+  },
+  {
+   "index": 183,
+   "name": "advertise_exit",
+   "constant": "advertise_exit",
+   "handler": "scripted_scene_exit_task",
+   "group": "system",
+   "summary": "Runs its script, then on A or START fades out and leaves the scene."
+  },
+  {
+   "index": 184,
+   "name": "moonfish",
+   "constant": "moonfish",
+   "handler": "field_puzzle_controller_task",
+   "group": "chests and switches",
+   "summary": "A field puzzle controller."
+  }
+ ],
+ "others": [
+  {
+   "value": 1000,
+   "name": "goscript",
+   "constant": "goscript",
+   "summary": "No entry in the table: runs the default field object task (field_route_default_handler) for keys below 10000, the player stand-in from 10000. The objects the field scripts move about, townspeople among them."
+  },
+  {
+   "value": 1001,
+   "name": "",
+   "constant": "none",
+   "summary": "No name: runs as goscript does."
+  },
+  {
+   "value": 1002,
+   "name": "commonilink",
+   "constant": "commonilink",
+   "summary": "A name starting \"comm\": spawns nothing (field_record_spawn_object). Data for other objects (link points)."
+  },
+  {
+   "value": 1003,
+   "name": "commonC",
+   "constant": "common_c",
+   "summary": "A name starting \"comm\": spawns nothing."
+  },
+  {
+   "value": 1004,
+   "name": "common",
+   "constant": "common",
+   "summary": "A name starting \"comm\": spawns nothing."
+  },
+  {
+   "value": 1005,
+   "name": "motscptuv",
+   "constant": "motscptuv",
+   "summary": "No entry in the table (motscpt with uv in its name): runs as goscript does."
+  },
+  {
+   "value": 1006,
+   "name": "ts900115",
+   "constant": "ts900115",
+   "summary": "A title screen object (no entry in the table): runs as goscript does."
+  },
+  {
+   "value": 1007,
+   "name": "ts900116",
+   "constant": "ts900116",
+   "summary": "A title screen object (no entry in the table): runs as goscript does."
+  },
+  {
+   "value": 1008,
+   "name": "ts900117",
+   "constant": "ts900117",
+   "summary": "A title screen object (no entry in the table): runs as goscript does."
+  },
+  {
+   "value": 1009,
+   "name": "ts900119",
+   "constant": "ts900119",
+   "summary": "A title screen object (no entry in the table): runs as goscript does."
+  },
+  {
+   "value": 1010,
+   "name": "ts900121",
+   "constant": "ts900121",
+   "summary": "A title screen object (no entry in the table): runs as goscript does."
+  }
+ ]
+}

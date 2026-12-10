@@ -1,0 +1,100 @@
+#define SND_FILTER int
+#define StartContinousEmitters fn_80280734
+
+/* skies: function selection keeps only fn_80280734 (tools/port/transforms.py) */
+#undef AddRunningEmitter
+#define AddRunningEmitter skies_fn_80280734_AddRunningEmitter
+#undef AddStartingEmitter
+#define AddStartingEmitter skies_fn_80280734_AddStartingEmitter
+#undef ClearStartList
+#define ClearStartList skies_fn_80280734_ClearStartList
+#undef s3dExit
+#define s3dExit skies_fn_80280734_s3dExit
+#undef s3dHandle
+#define s3dHandle skies_fn_80280734_s3dHandle
+#undef s3dInit
+#define s3dInit skies_fn_80280734_s3dInit
+#undef s3dKillAllEmitter
+#define s3dKillAllEmitter skies_fn_80280734_s3dKillAllEmitter
+#undef s3dKillEmitterByFXID
+#define s3dKillEmitterByFXID skies_fn_80280734_s3dKillEmitterByFXID
+#undef sndAddDoor
+#define sndAddDoor skies_fn_80280734_sndAddDoor
+#undef sndAddEmitter
+#define sndAddEmitter skies_fn_80280734_sndAddEmitter
+#undef sndAddEmitter2Studio
+#define sndAddEmitter2Studio skies_fn_80280734_sndAddEmitter2Studio
+#undef sndAddEmitter2StudioEx
+#define sndAddEmitter2StudioEx skies_fn_80280734_sndAddEmitter2StudioEx
+#undef sndAddEmitter2StudioPara
+#define sndAddEmitter2StudioPara skies_fn_80280734_sndAddEmitter2StudioPara
+#undef sndAddEmitter2StudioParaEx
+#define sndAddEmitter2StudioParaEx skies_fn_80280734_sndAddEmitter2StudioParaEx
+#undef sndAddEmitterEx
+#define sndAddEmitterEx skies_fn_80280734_sndAddEmitterEx
+#undef sndAddEmitterPara
+#define sndAddEmitterPara skies_fn_80280734_sndAddEmitterPara
+#undef sndAddEmitterParaEx
+#define sndAddEmitterParaEx skies_fn_80280734_sndAddEmitterParaEx
+#undef sndAddListener
+#define sndAddListener skies_fn_80280734_sndAddListener
+#undef sndAddListenerEx
+#define sndAddListenerEx skies_fn_80280734_sndAddListenerEx
+#undef sndAddRoom
+#define sndAddRoom skies_fn_80280734_sndAddRoom
+#undef sndCheckEmitter
+#define sndCheckEmitter skies_fn_80280734_sndCheckEmitter
+#undef sndEmitterVoiceID
+#define sndEmitterVoiceID skies_fn_80280734_sndEmitterVoiceID
+#undef sndGet3DParameters
+#define sndGet3DParameters skies_fn_80280734_sndGet3DParameters
+#undef sndRemoveDoor
+#define sndRemoveDoor skies_fn_80280734_sndRemoveDoor
+#undef sndRemoveEmitter
+#define sndRemoveEmitter skies_fn_80280734_sndRemoveEmitter
+#undef sndRemoveListener
+#define sndRemoveListener skies_fn_80280734_sndRemoveListener
+#undef sndRemoveRoom
+#define sndRemoveRoom skies_fn_80280734_sndRemoveRoom
+#undef sndSetup3DStudios
+#define sndSetup3DStudios skies_fn_80280734_sndSetup3DStudios
+#undef sndUpdateEmitter
+#define sndUpdateEmitter skies_fn_80280734_sndUpdateEmitter
+#undef sndUpdateListener
+#define sndUpdateListener skies_fn_80280734_sndUpdateListener
+#undef sndUpdateRoom
+#define sndUpdateRoom skies_fn_80280734_sndUpdateRoom
+#define CalcEmitter fn_8027FF18
+#define CheckRoomStatus fn_8027FA64
+#define hwDisableIrq fn_80285544
+#define hwEnableIrq fn_8028550C
+#define next lbl_80346930
+#define runList lbl_8033B078
+#define runListNum lbl_80347D98
+#define s3dCallCnt lbl_80347DB4
+#define s3dDoorRoot lbl_80347DA4
+#define s3dEmitterRoot lbl_80347DB0
+#define s3dListenerRoot lbl_80347DAC
+#define s3dRoomRoot lbl_80347DA8
+#define s3dUseMaxVoices lbl_80347D9B
+#define salApplyMatrix fn_80281498
+#define salNormalizeVector fn_80281544
+#define sndActive lbl_80347C80
+#define sndFXCheck fn_8026DDE4
+#define snd_base_studio lbl_80347D9D
+#define snd_max_studios lbl_80347D9C
+#define snd_used_studios lbl_80347DA0
+#define startGroup lbl_8033AC78
+#define startGroupNum lbl_80347D9A
+#define startListNum lbl_8033B378
+#define startListNumnum lbl_80347D99
+#define synthActivateStudio fn_8026E0FC
+#define synthAddStudioInput fn_8026E294
+#define synthDeactivateStudio fn_8026E1A4
+#define synthFXSetCtrl fn_8026CC84
+#define synthFXSetCtrl14 fn_8026CD68
+#define synthFXStart fn_8026CBBC
+#define synthRemoveStudioInput fn_8026E2B4
+#define synthSendKeyOff fn_8026CED0
+#define vidGetInternalId fn_80278E4C
+#include "snd3d.c"

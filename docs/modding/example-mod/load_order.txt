@@ -1,0 +1,4 @@
+# <dir>/mods/load_order.txt: one mod folder a line, the later ones winning.
+# Without this file every folder in mods/ loads, in name order, except names that
+# start with '.' or '_'.
+drill_sergeant
