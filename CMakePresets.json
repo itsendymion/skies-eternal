@@ -133,7 +133,15 @@
       "displayName": "Linux x64 Release for the Steam Deck and its download (x86-64-v3, static C++ runtime)",
       "cacheVariables": {
         "SKIES_CPU": "x86-64-v3",
-        "SKIES_STATIC_CXX_RUNTIME": "ON"
+        "SKIES_STATIC_CXX_RUNTIME": "ON",
+        "CMAKE_DISABLE_FIND_PACKAGE_absl": "ON",
+        "CMAKE_DISABLE_FIND_PACKAGE_PNG": "ON",
+        "CMAKE_DISABLE_FIND_PACKAGE_Freetype": "ON",
+        "CMAKE_DISABLE_FIND_PACKAGE_zstd": "ON",
+        "CMAKE_DISABLE_FIND_PACKAGE_fmt": "ON",
+        "CMAKE_DISABLE_FIND_PACKAGE_xxHash": "ON",
+        "CMAKE_DISABLE_FIND_PACKAGE_Tracy": "ON",
+        "CMAKE_DISABLE_FIND_PACKAGE_SQLite3": "ON"
       }
     },
     {
