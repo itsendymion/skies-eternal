@@ -626,7 +626,7 @@ void option_row(const Option &option, State &state, Host &host, const Fonts &fon
       ImGui::PopStyleColor();
     } else {
       ImGui::PushStyleColor(ImGuiCol_Text, kCream);
-      ImGui::TextUnformatted(shorten(path, std::max(U(80.0f), left - U(8.0f))).c_str());
+      ImGui::TextUnformatted(shorten(host.shown_path(path), std::max(U(80.0f), left - U(8.0f))).c_str());
       ImGui::PopStyleColor();
     }
     ImGui::PopFont();

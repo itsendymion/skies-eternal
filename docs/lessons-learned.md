@@ -2633,6 +2633,22 @@ port's copy, or an entry in [docs/functions/](functions/README.md).
   one at every cut but for a frame or two of timing. Also: the Odin 3's logcat ring is 256 KB
   and permissive SELinux floods it with avc lines, so the port's info lines are gone within
   seconds; `adb logcat -G 16M` before a run.
+- **What one layout leaves unused in a launch isn't stale: aurora's cache prune had the launcher
+  delete the game's compiled shaders.** With cel shading on, the Odin 3 Portal compiled its
+  4,580 pipelines again after every Set Sail (Endymion, 2026-12-10), though Dawn's compiled
+  blobs are kept in `dawn_cache.db` and a warm launcher loaded its own in 4 s. Cause: the
+  launcher and the game are one process with two render target layouts. Cel shading asks for
+  the normal buffer, a second colour attachment, so aurora rebuilds every pipeline for it once
+  the game draws; but `cache_prune` ran when the queue first emptied, in the launcher, and
+  deleted every blob the launch hadn't used yet, the game's. Found from the file alone, copied
+  off the device with `adb exec-out run-as <app> cat files/dawn_cache.db`: 40.2 MB after the
+  launcher, 70.5 MB with the game running, and the same 4,256 rows as before at the next
+  launch, with row ids up to 15,901. Not seen on the Mac, where Metal keeps a shader cache of
+  its own. Fix (aurora `gpu_cache.cpp`): each entry's last launch is recorded every time the
+  queue empties, and an entry goes after 30 launches without a use; `gpu_cache_tests` plays
+  the launcher-then-game launch. On the device the count after Set Sail went from about
+  75 s to about 4 s, with the same 9,368 rows before and after, across an `install -r` too. An `adb install -r` was blamed at first; check a second
+  launch of the same install before blaming the update.
 - **The 2D frame's eye space is centred with y up: turn a screen point through the
   projection before using it in eye space.** On 2026-12-07 the live battle's status boxes
   were to shrink to half size towards their top-left corner, measured from a capture as

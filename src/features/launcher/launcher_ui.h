@@ -77,6 +77,9 @@ public:
   /* A line on whether a path option's file will do ("" when it has nothing to say), and
    * whether that is good news. */
   virtual std::string status(const Option &option, const Settings &settings, bool *good) = 0;
+  /* How a path option's value is shown: a file the Android picker gave by its name, not
+   * its content:// address. */
+  virtual std::string shown_path(const std::string &path) { return path; }
   /* Shader pipelines still compiling (shown as the crew caulking the hull). */
   virtual unsigned shaders_queued() = 0;
   /* The Dreamcast music import: its state, starting it (from the discs found, or with

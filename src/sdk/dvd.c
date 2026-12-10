@@ -37,12 +37,14 @@
 #include "platform.h"
 
 #include <SDL3/SDL_atomic.h>
+#include <SDL3/SDL_iostream.h>
 #include <SDL3/SDL_timer.h>
 
 #include <nod.h>
 
 #include <math.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #define MAX_FILES 64
 
@@ -209,6 +211,40 @@ static s32 file_count;
 
 static u32 get_be32(const u8 *p) { return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3]; }
 
+/* The disc is read through SDL, as aurora reads it (aurora_dvd_open), so a disc the
+ * Android file picker gave as a content:// address opens here too (docs/android.md). */
+static int64_t layout_read_at(void *io, uint64_t offset, void *out, size_t length) {
+    size_t total = 0;
+    if (offset > (uint64_t)INT64_MAX || SDL_SeekIO(io, (Sint64)offset, SDL_IO_SEEK_SET) < 0) {
+        return -1;
+    }
+    while (total < length) {
+        const size_t got = SDL_ReadIO(io, (u8 *)out + total, length - total);
+        if (got == 0) {
+            break;
+        }
+        total += got;
+    }
+    return (int64_t)total;
+}
+
+static int64_t layout_length(void *io) { return (int64_t)SDL_GetIOSize(io); }
+
+static void layout_close(void *io) { SDL_CloseIO(io); }
+
+static NodResult open_disc(const char *disc, struct NodHandle **handle) {
+    SDL_IOStream *io = SDL_IOFromFile(disc, "rb");
+    NodDiscStream stream;
+    if (io == NULL) {
+        return NOD_RESULT_ERR_IO;
+    }
+    stream.user_data = io;
+    stream.read_at = layout_read_at;
+    stream.stream_len = layout_length;
+    stream.close = layout_close; /* nod closes it, whether or not the disc opens */
+    return nod_disc_open_stream(&stream, NULL, handle);
+}
+
 void skies_dvd_load_layout(const char *disc) {
     struct NodHandle *handle = NULL;
     struct NodHandle *partition = NULL;
@@ -216,7 +252,7 @@ void skies_dvd_load_layout(const char *disc) {
     const u8 *fst;
     s32 count, i;
 
-    if (nod_disc_open(disc, NULL, &handle) != NOD_RESULT_OK ||
+    if (open_disc(disc, &handle) != NOD_RESULT_OK ||
         nod_disc_open_partition_kind(handle, NOD_PARTITION_KIND_DATA, NULL, &partition) != NOD_RESULT_OK ||
         nod_partition_meta(partition, &meta) != NOD_RESULT_OK || meta.raw_fst.data == NULL ||
         meta.raw_fst.size < 12) {

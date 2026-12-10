@@ -24,16 +24,95 @@ platforms/android/README.md has the toolchain details (NDK, Rust's
 
 ## The disc and the font
 
-Android has no command line, so the game always opens the launcher. SDL's file picker
-answers with `content://` addresses, which the disc reader can't open yet, so the
-disc and font go in the app's own folder on shared storage instead:
+Android has no command line, so the game always opens the launcher. There are two ways to
+give it the disc and the font.
+
+### Choosing the disc
+
+Under Disc & Setup, **Choose file...** opens Android's own file picker (the Storage Access
+Framework's ACTION_OPEN_DOCUMENT, through SDL's `SDL_ShowOpenFileDialog`). Pick the disc
+image wherever it is: Downloads, a folder on the device, a microSD card. The launcher shows
+it by the name the picker gave it, checks that it opens as a GameCube disc ("Aboard: the
+disc opens."), and remembers it in `launcher.ini`. The font is chosen the same way.
+
+Nothing is copied. The picker answers with a `content://` address, not a path, and the game
+reads the file through it: SDL's `SDL_IOFromFile` asks Android's ContentResolver for a file
+descriptor and reads it like any file, and the disc reader (aurora's `aurora_dvd_open`, the
+port's own disc-timing pass `skies_dvd_load_layout` in src/sdk/dvd.c, and the font loader)
+all open files through SDL. For a file on the device or a microSD card that descriptor is
+the real file, so it reads as fast as one copied into the app's folder.
+
+Android lets an app read a picked file only while it runs, unless the app keeps the grant.
+`SkiesActivity.onActivityResult` takes each picked file's read grant as a persisted one
+(`takePersistableUriPermission`) before SDL passes the answer on, so the disc still opens
+after the game is closed and after a reboot. It keeps the newest 100 grants and lets older
+ones go (Android allows 128, or 512 from Android 11). The addresses are written to
+`launcher.ini` as they are: `content://com.android.externalstorage.documents/document/...`
+for a file picked from the device's or a card's folders, and
+`content://com.android.providers.downloads.documents/document/raw%3A...` for one picked
+under Downloads (the Odin 3, 2026-12-10). Both read the same way.
+
+On the Odin 3 (2026-12-10) a disc picked from Downloads played to the title, was still
+chosen after the app was force-stopped (Android kept the grant: `persisted=0x1`), and the
+launcher fell back to the app folder's copy once the picked file was moved away. From the
+launcher's fade to the SEGA logo took 3.08 to 3.12 s from the picked disc and 3.06 to
+3.07 s from the app folder: reading through the picker costs nothing measurable. The
+picker sorts Downloads by date, so a disc image dated by its dump tool (1996, say) sits
+at the bottom of the list.
+
+If the file goes away (deleted, moved, the card taken out, or its access removed in the
+system settings), the launcher says it doesn't open, and falls back to a disc in the app's
+folder if there is one. A file kept by a cloud app (Google Drive and the like) may not open:
+the disc reader needs to jump around the file, which a download stream can't do. Copy it to
+the device first.
+
+### Folders, saves and Dreamcast discs
+
+Everything else is read by path, as on the desktop: a texture pack or lip-sync folder is
+thousands of files the game opens by name, Bring saves from Dolphin reads a card by its
+extension, and the Dreamcast music import runs dcaudio, a program of its own that is given
+paths (and finds a .gdi's track files beside it). Reading those through Android's document
+addresses would mean a binder call for every file, so the app asks for **All files access**
+instead (`MANAGE_EXTERNAL_STORAGE`; the storage permission on Android 9 and 10), which lets
+it read any file on the device and its microSD card by path. The APK isn't on the Play
+Store, whose rules would refuse that permission (Endymion, 2026-12-10: not shipping there).
+
+The first time a player presses **Choose folder...** (or **Choose file...** on Bring saves
+from Dolphin, or **Import from my Dreamcast discs...**) without it, the launcher opens
+Android's settings page for the app, where they turn on "Allow access to manage all files",
+and says so on the row. When they come back with it on, the picker opens by itself.
+
+The folder picker is ACTION_OPEN_DOCUMENT_TREE (SDL's folder dialog is not implemented on
+Android), started by `SkiesActivity.pickFolder` and read back each frame
+(`takePickedFolder`). Its answer, and the file picker's for the files read by path, is
+turned back into a path by `SkiesActivity.documentPath`: the storage provider's ids are a
+volume and a path (`primary:Textures/Skies` is `/storage/emulated/0/Textures/Skies`,
+`1234-ABCD:Skies` is `/storage/1234-ABCD/Skies` on a microSD card), and the Downloads
+root's are `raw:` and a path or `msf:` and a media id, looked up in the media store. A
+folder in a cloud app has no path; the row says to choose one on the device.
+
+The disc and the font don't need the permission and keep their `content://` addresses.
+
+On the Odin 3 (2026-12-10) the 15,844-file texture pack picked at `/storage/emulated/0/SkiesTextures`
+loaded all its replacements, as from the app folder, but the launcher's fade to the SEGA
+logo took 4.45 s against about 3.07 s from the app folder: listing that many files goes
+through Android's shared-storage layer, where the app's own `Android/data` folder doesn't.
+Moving a pack out of `Android/data` is a real copy (12 minutes for 8.2 GB), not a rename.
+Turning All files access off again while the app was installed left the pack readable
+in that test, so the row's "needs All files access" line is not yet seen working.
+
+### Copying them into the app's folder
+
+The older way still works, and needs no picking: put the disc and the font in the app's
+own folder on shared storage:
 
     /storage/emulated/0/Android/data/io.github.itsendymion.skieseternal/files/
 
-(`/sdcard/Android/data/...` is the same place.) The launcher finds the first disc
-image there (.iso, .gcm, .rvz, .ciso and so on, by name) and `font_western.bin`. Copy
-them in with adb, or with a computer's USB file transfer; the device's own file
-manager can't reach `Android/data` on Android 11 and later.
+(`/sdcard/Android/data/...` is the same place.) When no disc has been chosen, or the chosen
+one no longer opens, the launcher takes the first disc image there (.iso, .gcm, .rvz,
+.ciso and so on, by name) and `font_western.bin`. Copy them in with adb, or with a
+computer's USB file transfer; the device's own file manager can't reach `Android/data` on
+Android 11 and later.
 
 ```sh
 adb shell mkdir -p /sdcard/Android/data/io.github.itsendymion.skieseternal/files
@@ -112,6 +191,11 @@ packages it. The configs are pipeline state, not compiled shaders, so one cache 
 GPU. On the Odin 3 the launcher's footer counts the 4,460 down ("The crew is caulking the
 hull") in about a minute, and a fresh install's intro then draws everything on time.
 The configs come from running the game, so the file stays under `build/`; CI's APK has none.
+
+What the device compiles is kept in the app's private files (`dawn_cache.db`), so this happens
+once per install, and once more for each graphics option that changes what the scene is drawn
+into (cel shading adds a normal buffer). An entry stays until 30 launches have gone by without
+using it. Dawn or the GPU driver changing empties it.
 
 ## Defaults
 

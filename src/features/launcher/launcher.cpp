@@ -26,6 +26,10 @@
 
 #include <SDL3/SDL.h>
 
+#ifdef __ANDROID__
+#include <jni.h>
+#endif
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -37,6 +41,7 @@
 #include <map>
 #include <mutex>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #define MODULE "skies::launcher"
@@ -78,6 +83,86 @@ bool is_file(const std::string &path) {
   std::error_code error;
   return !path.empty() && fs::is_regular_file(to_path(path), error);
 }
+
+/* A file the Android file picker gave: a content:// address, which SDL opens (and so
+ * aurora's disc reader and the font loader, which read through SDL) but the filesystem
+ * calls don't (docs/android.md). */
+bool is_document(const std::string &path) { return path.rfind("content://", 0) == 0; }
+
+/* Whether a file option's file is there to read: a picked document that still opens (the
+ * player may have deleted it, or taken the grant away), or a file on disk. */
+bool readable(const std::string &path) {
+  if (!is_document(path)) {
+    return is_file(path);
+  }
+  SDL_IOStream *io = SDL_IOFromFile(path.c_str(), "rb");
+  if (io == nullptr) {
+    return false;
+  }
+  SDL_CloseIO(io);
+  return true;
+}
+
+#ifdef __ANDROID__
+/* SkiesActivity's static methods (platforms/android), called from the game's thread. One
+ * taking a string or nothing and answering a string, a boolean or nothing. */
+template <typename Answer> Answer call_activity(const char *method, const char *signature, const char *argument) {
+  auto *env = static_cast<JNIEnv *>(SDL_GetAndroidJNIEnv());
+  auto activity = static_cast<jobject>(SDL_GetAndroidActivity());
+  Answer answer{};
+  if (env == nullptr || activity == nullptr) {
+    return answer;
+  }
+  jclass type = env->GetObjectClass(activity);
+  jstring text = argument != nullptr ? env->NewStringUTF(argument) : nullptr;
+  jmethodID id = env->GetStaticMethodID(type, method, signature);
+  if (id != nullptr) {
+    if constexpr (std::is_same_v<Answer, std::string>) {
+      auto result = static_cast<jstring>(argument != nullptr ? env->CallStaticObjectMethod(type, id, text)
+                                                             : env->CallStaticObjectMethod(type, id));
+      if (result != nullptr && !env->ExceptionCheck()) {
+        if (const char *chars = env->GetStringUTFChars(result, nullptr)) {
+          answer = chars;
+          env->ReleaseStringUTFChars(result, chars);
+        }
+      }
+      if (result != nullptr) {
+        env->DeleteLocalRef(result);
+      }
+    } else if constexpr (std::is_same_v<Answer, bool>) {
+      answer = env->CallStaticBooleanMethod(type, id) != JNI_FALSE;
+    } else {
+      env->CallStaticVoidMethod(type, id);
+    }
+  }
+  if (env->ExceptionCheck()) {
+    env->ExceptionClear();
+    skies_log(SKIES_LOG_WARNING, MODULE, "SkiesActivity.%s threw", method);
+  }
+  if (text != nullptr) {
+    env->DeleteLocalRef(text);
+  }
+  env->DeleteLocalRef(type);
+  env->DeleteLocalRef(activity);
+  return answer;
+}
+
+struct Nothing {};
+
+/* A picked document's name as the system's picker shows it, or "" when its provider won't say. */
+std::string document_name(const std::string &address) {
+  return call_activity<std::string>("documentName", "(Ljava/lang/String;)Ljava/lang/String;", address.c_str());
+}
+
+/* The path on the device of a picked document, or "" when it has none (a cloud app's). */
+std::string document_path(const std::string &address) {
+  return call_activity<std::string>("documentPath", "(Ljava/lang/String;)Ljava/lang/String;", address.c_str());
+}
+
+/* Whether the game may read any file by path: Android's All files access. Folders, a
+ * Dolphin card and the Dreamcast discs are read by path, so picking them needs it. */
+bool all_files_access() { return call_activity<bool>("allFilesAccess", "()Z", nullptr); }
+#endif
 
 /* Where the GameCube font may already be: beside the game, in the folder it started
  * from, or in Dolphin's GC folder, where Dolphin keeps the copy it dumps. */
@@ -180,8 +265,8 @@ std::vector<std::string> emulation_folders(const char *system) {
 #endif
 
 /* A disc image the player has put where the game can find it: the first by name in the
- * port's own folder (on Android, where the file picker's content:// answers can't be opened
- * yet, the way to give the game its disc) or beside the game (an unpacked download), else
+ * port's own folder (on Android, the way to give the game its disc without the file
+ * picker) or beside the game (an unpacked download), else
  * one named for Skies of Arcadia in a Steam Deck emulation setup's GameCube folder
  * (EmuDeck's ~/Emulation/roms/gc, on the Deck or on its microSD card, which SteamOS mounts
  * under /run/media: emulation_folders). The same choice every time. */
@@ -214,7 +299,7 @@ std::vector<std::pair<std::string, bool>> dreamcast_folders(const std::string &g
   if (const char *base = SDL_GetBasePath()) {
     folders.push_back({base, false});
   }
-  if (!gamecube_disc.empty()) {
+  if (!gamecube_disc.empty() && !is_document(gamecube_disc)) {
     folders.push_back({from_path(to_path(gamecube_disc).parent_path()), false});
   }
 #if defined(__linux__) && !defined(__ANDROID__)
@@ -243,6 +328,13 @@ public:
   std::vector<std::string> dreamcast_discs; /* found, as of dreamcast_scanned */
   Uint64 dreamcast_scanned = 0;
   std::map<std::string, bool> disc_checked; /* path -> whether aurora opened it */
+  std::map<std::string, std::string> document_names; /* content:// address -> its name */
+  std::map<std::string, std::string> notes; /* option id -> what its row says until the next pick */
+#ifdef __ANDROID__
+  std::string folder_pending;  /* the folder option the system's folder picker is open for */
+  std::string access_for;      /* the option waiting on All files access, picked once it is on */
+  bool access_for_music = false; /* the Dreamcast discs' picker waits on it */
+#endif
   std::string found_font, found_font_where;
   bool dvd_open = false;
 
@@ -268,6 +360,29 @@ public:
   }
 
   void pick(const Option &option) override {
+    notes.erase(option.id);
+#ifdef __ANDROID__
+    /* The disc and the font are read through their content:// addresses; the rest by path
+     * (docs/android.md, "Folders, saves and Dreamcast discs"), which needs All files access
+     * first. Android's settings page for it opens; the picker follows when the player is back
+     * with it on (take_picks). */
+    const std::string id = option.id;
+    if (id != "disc" && id != "font") {
+      if (!all_files_access()) {
+        access_for = id;
+        notes[id] = "Turn on All files access for Skies Eternal, then come back: the picker opens.";
+        call_activity<Nothing>("askAllFilesAccess", "()V", nullptr);
+        return;
+      }
+      if (option.kind == Kind::Folder) {
+        folder_pending = id;
+        if (!call_activity<bool>("pickFolder", "()Z", nullptr)) {
+          folder_pending.clear();
+        }
+        return;
+      }
+    }
+#endif
     auto *request = new Request{this, option.id};
     SDL_Window *window = aurora_get_window();
     if (option.kind == Kind::Folder) {
@@ -310,13 +425,17 @@ public:
   std::string status(const Option &option, const Settings &settings, bool *good) override {
     std::string id = option.id;
     std::string path = settings.get(option);
+    if (auto note = notes.find(id); note != notes.end()) {
+      *good = false;
+      return note->second;
+    }
     if (path.empty()) {
       *good = false;
 #ifdef __ANDROID__
-      /* The picker's content:// answers can't be opened yet: say where the file goes. */
+      /* The picker works; copying the file into the app's folder does too. */
       if (id == "disc" || id == "font") {
-        return "Copy it into " + pref_folder() + " (adb push, or a computer's USB file transfer), then "
-               "open the game again.";
+        return "Choose it on this device, or copy it into " + pref_folder() + " (adb push, or a computer's "
+               "USB file transfer) and open the game again.";
       }
 #else
       /* On a Steam Deck the picker may not show in Game Mode: say where the game looks. */
@@ -333,7 +452,7 @@ public:
       auto it = disc_checked.find(path);
       if (it == disc_checked.end()) {
         /* Opening it is the check main makes too; close it again so main opens it fresh. */
-        bool opened = is_file(path) && aurora_dvd_open(path.c_str());
+        bool opened = readable(path) && aurora_dvd_open(path.c_str());
         if (opened) {
           aurora_dvd_close();
         }
@@ -343,7 +462,13 @@ public:
       return it->second ? "Aboard: the disc opens." : "This doesn't open as a GameCube disc image.";
     }
     if (option.kind == Kind::File) {
-      *good = is_file(path);
+      /* Only the disc and the font are read through SDL; the rest want a path, which a
+       * file in a cloud app doesn't have. */
+      if (is_document(path) && id != "font") {
+        *good = false;
+        return "This file has no path the game can read: choose one on this device or its microSD card.";
+      }
+      *good = readable(path);
       if (!*good) {
         return "There's no file here any more.";
       }
@@ -352,10 +477,31 @@ public:
     std::error_code error;
     if (!fs::is_directory(to_path(path), error)) {
       *good = false;
+#ifdef __ANDROID__
+      if (path.rfind(pref_folder(), 0) != 0 && !all_files_access()) {
+        return "Skies Eternal needs All files access to read this folder: press Choose folder... to allow it.";
+      }
+#endif
       return "This folder isn't there any more.";
     }
     *good = true;
     return "";
+  }
+
+  std::string shown_path(const std::string &path) override {
+#ifdef __ANDROID__
+    /* A picked document by its name, not its content:// address. */
+    if (is_document(path)) {
+      auto it = document_names.find(path);
+      if (it == document_names.end()) {
+        it = document_names.emplace(path, document_name(path)).first;
+      }
+      if (!it->second.empty()) {
+        return it->second;
+      }
+    }
+#endif
+    return path;
   }
 
   unsigned shaders_queued() override { return aurora_get_stats()->queuedPipelines; }
@@ -365,10 +511,13 @@ public:
     MusicImport state = dc_import.state();
     state.available = !dcaudio_path_found.empty();
 #ifdef __ANDROID__
-    state.can_choose = false; /* the picker's content:// answers can't be opened yet */
-    state.hint = "Copy your Skies of Arcadia Dreamcast discs (.chd files, or each .gdi with its tracks in a "
-                 "folder) into " + pref_folder() + " (adb push, or a computer's USB file transfer), and they "
-                 "show up here.";
+    /* dcaudio reads the discs by path (and a .gdi's tracks beside it), so picking them needs
+     * All files access, which the button asks for first. */
+    state.hint = "Choose your Skies of Arcadia Dreamcast discs (.chd files, or a .gdi with its tracks beside "
+                 "it), or copy them into " + pref_folder() + " and they show up here.";
+    if (access_for_music) {
+      state.hint = "Turn on All files access for Skies Eternal, then come back: the picker opens.";
+    }
 #endif
     /* Looked for again every few seconds, so discs copied in while the launcher is open
      * show up. */
@@ -386,6 +535,14 @@ public:
       dc_import.start(dreamcast_discs, dreamcast_music_folder());
       return;
     }
+#ifdef __ANDROID__
+    if (!all_files_access()) {
+      access_for_music = true;
+      call_activity<Nothing>("askAllFilesAccess", "()V", nullptr);
+      return;
+    }
+    access_for_music = false;
+#endif
     static const SDL_DialogFileFilter filters[] = {{"Dreamcast disc images (.chd, .gdi)", "chd;gdi"},
                                                    {"All files", "*"}};
     SDL_ShowOpenFileDialog(picked, new Request{this, kDreamcastDiscs}, aurora_get_window(), filters, 2, nullptr,
@@ -406,6 +563,9 @@ public:
       std::lock_guard<std::mutex> guard(lock);
       taken.swap(picks);
     }
+#ifdef __ANDROID__
+    android_picks(settings, taken);
+#endif
     for (const Pick &pick : taken) {
       if (pick.id == kDreamcastDiscs) {
         std::vector<std::string> discs = {pick.path};
@@ -423,7 +583,65 @@ public:
     }
     const Option *disc = find("disc");
     gamecube_disc = disc != nullptr ? settings.get(*disc) : std::string();
+#ifdef __ANDROID__
+    /* A picked disc's folder, for the Dreamcast discs beside it, when it has a path. */
+    if (is_document(gamecube_disc)) {
+      gamecube_disc = gamecube_disc == disc_path_of.first ? disc_path_of.second : document_path(gamecube_disc);
+      disc_path_of = {settings.get(*disc), gamecube_disc};
+    }
+#endif
   }
+
+#ifdef __ANDROID__
+  std::pair<std::string, std::string> disc_path_of; /* a picked disc's address and its path */
+
+  /* Android's side of the picks: the folder picker's answer, the picker opened once All
+   * files access is on, and the content:// answers of the files read by path (a Dolphin
+   * card, the Dreamcast discs) turned into their paths. */
+  void android_picks(Settings &settings, std::vector<Pick> &taken) {
+    if (!folder_pending.empty()) {
+      std::string folder = call_activity<std::string>("takePickedFolder", "()Ljava/lang/String;", nullptr);
+      /* null (still open) and "" (cancelled) both come back empty; a cancel leaves it open
+       * until the next pick, which does no harm. */
+      if (!folder.empty()) {
+        if (folder[0] == '?') {
+          notes[folder_pending] = "That folder has no path the game can read (a cloud app's?): choose one on "
+                                  "this device or its microSD card.";
+        } else {
+          taken.push_back({folder_pending, folder, {}});
+        }
+        folder_pending.clear();
+      }
+    }
+    if ((!access_for.empty() || access_for_music) && all_files_access()) {
+      std::string id = access_for;
+      access_for.clear();
+      notes.erase(id);
+      if (access_for_music) {
+        import_music(true);
+      } else if (const Option *option = find(id.c_str())) {
+        pick(*option);
+      }
+    }
+    for (Pick &pick : taken) {
+      if (pick.id == "disc" || pick.id == "font") {
+        continue;
+      }
+      auto to_path_of = [](std::string &file) {
+        if (is_document(file)) {
+          std::string path = document_path(file);
+          if (!path.empty()) {
+            file = path;
+          }
+        }
+      };
+      to_path_of(pick.path);
+      for (std::string &more : pick.more) {
+        to_path_of(more);
+      }
+    }
+  }
+#endif
 
   std::string dcaudio_path_found = dcaudio_path();
 };
@@ -847,7 +1065,7 @@ extern "C" int skies_launcher_run(int argc, char *argv[], int *out_argc, char **
 
   /* The font, found for the player where it can be. */
   const Option *font = find("font");
-  if (font != nullptr && !locked(*font, state.base) && !is_file(state.settings.get(*font))) {
+  if (font != nullptr && !locked(*font, state.base) && !readable(state.settings.get(*font))) {
     for (const auto &[path, where] : font_candidates()) {
       if (is_file(path)) {
         std::error_code error;
@@ -868,7 +1086,7 @@ extern "C" int skies_launcher_run(int argc, char *argv[], int *out_argc, char **
   /* The disc, if the player put one where found_disc looks (their own folder, beside the
    * game, a Deck emulation setup's GameCube folder). */
   const Option *disc = find("disc");
-  if (disc != nullptr && !locked(*disc, state.base) && !is_file(state.settings.get(*disc))) {
+  if (disc != nullptr && !locked(*disc, state.base) && !readable(state.settings.get(*disc))) {
     const std::string found = found_disc();
     if (!found.empty()) {
       state.settings.set("disc", found);
@@ -876,8 +1094,8 @@ extern "C" int skies_launcher_run(int argc, char *argv[], int *out_argc, char **
     }
   }
 
-  /* Folders copied into the port's own folder under these names (on Android, where the
-   * folder picker's content:// answers can't be used yet, the way to give them). */
+  /* Folders copied into the port's own folder under these names (on Android, the way to
+   * give them without All files access and the folder picker). */
   static const std::pair<const char *, const char *> own_folders[] = {
       {"textures", "textures"}, {"lip_sync", "lipsync"}, {"dreamcast_music", "dcmusic"}};
   for (const auto &[id, name] : own_folders) {

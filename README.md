@@ -39,7 +39,7 @@ Download the build for your system from [Releases](../../releases).
 | macOS (Apple silicon, macOS 13+) | Played start to finish | The app is not notarized: the first time, macOS stops it. On macOS 15 and later, allow it under System Settings > Privacy & Security > Open Anyway; on 13 and 14, Control-click it and choose Open. The download's `README.txt` walks through it. |
 | Steam Deck and Linux | Built and packaged | Add it to Steam as a non-Steam game. The download's `README.txt` walks through it. |
 | Steam Deck and Linux (Flatpak) | Built and packaged | The same game as a Flatpak: `flatpak install --user skies-eternal-<version>-linux-x86_64.flatpak` (or open it in Discover). It keeps its disc, font and saves in `~/.local/share/Skies Eternal/`, as the tarball does, and finds a disc in EmuDeck's folders and the font in Dolphin's. |
-| Android (arm64) | Plays on handhelds (tested on an AYN Odin 2 Portal) | Copy the disc and font into the app's folder under `Android/data` over USB; picking them with the system file picker isn't supported yet. |
+| Android (arm64) | Plays on handhelds (tested on AYN's Odin 2 and Odin 3 Portals) | Press **Choose file...** in the launcher and pick the disc and font wherever they are (Downloads, a microSD card); the game reads them in place and remembers them. Texture packs and the other folders are picked the same way once you allow All files access, which the launcher asks for. Copying everything into the app's folder under `Android/data` over USB works too. |
 | Windows (64-bit, 10 and 11) | Built and packaged; needs testers | Unzip and run `skies-eternal.exe`; it is unsigned, so SmartScreen asks once (More info > Run anyway). If you can test it, please open an issue with what you find and the log the README points to. |
 
 The first time, a launcher opens. Point it at your disc and font, choose your options and
@@ -136,7 +136,6 @@ dates; this is rough order.
   animations, repeat last turn's orders.
 - **Roaming enemies** you can see, dodge or sneak up on for a first strike, instead of
   random encounters. A prototype already works in one dungeon.
-- **Picking the disc on Android** with the system file picker.
 - **A dialogue log** with who said each line.
 - **More looks:** sun shafts and real clouds that follow day and night's clock, and
   shafts that break through the real clouds.

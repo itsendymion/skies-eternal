@@ -100,8 +100,9 @@ GameCube disc's folder and in EmuDeck's `Emulation/roms/dreamcast` (images named
 "arcadia", in the folder or a folder inside it), every few seconds while it is open.
 With discs found, **Import the Dreamcast music** starts at once; **Import from my
 Dreamcast discs...** (or **Other discs...**) opens a file dialog that takes one or both
-discs, and a lone "Disc 1" brings the "Disc 2" beside it. Android has no dialog that
-works yet, so the row says where to copy the discs.
+discs, and a lone "Disc 1" brings the "Disc 2" beside it. On Android it asks for All files
+access first ([android.md](android.md), "Folders, saves and Dreamcast discs"), since dcaudio
+reads the discs by path.
 
 The import runs `dcaudio` ([tools/dcaudio](../tools/dcaudio/README.md)), a separate
 program beside the game (`libdcaudio.so` in the app's native library folder on Android),
@@ -161,8 +162,5 @@ Dreamcast music import: `none`, `found`, `37+112` running, `done`, `failed`, `mi
 
 ## Not yet
 
-- Android: SDL's file picker gives a `content://` address, which the disc reader can't
-  open yet, so the disc can't be picked there. The launcher finds a disc and the font
-  copied into the app's folder instead ([android.md](android.md)).
 - Options that must be known before the window opens (the memory card folder) stay on
   the command line.
