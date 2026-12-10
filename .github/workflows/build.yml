@@ -275,7 +275,18 @@ jobs:
     needs: checks
     if: github.event_name == 'workflow_dispatch' && inputs.steamdeck
     runs-on: ubuntu-22.04
+    # A clean 22.04, like a Steam Deck's distrobox. On the runner itself, its image's own
+    # packages leaked in (2026-12-10 rehearsals): clang 14 ahead of 18, then SQLite 3.37,
+    # libpng, Freetype and zstd ahead of aurora's copies. The container has no git, so it
+    # gets that first, for the checkout and the submodule pins.
+    container: ubuntu:22.04
     steps:
+      - name: Git, for the checkout
+        # Steps run as root in the container, on a workspace the runner's user owns; without
+        # this, the plain git calls (submodule update, rev-parse of the pins) refuse it.
+        run: |
+          apt-get update && apt-get install -y --no-install-recommends git ca-certificates
+          git config --global --add safe.directory '*'
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0

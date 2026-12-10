@@ -42,16 +42,10 @@ for tool in clang clang++; do
 done
 
 # The download links aurora's libraries statically from its own copies; package.sh allows
-# only the C library and zlib from the system. A system that already has these headers
-# (GitHub's runner image does; a clean 22.04 doesn't) makes aurora take them instead, at
-# their older versions (SQLite 3.37 lacks sqlite3_filename) and as shared libraries. The
-# linux-x64-steamdeck preset stops find_package from looking; this removes the headers
-# pkg-config would still find, before SDL's packages go in (2026-12-10).
-for dev in libsqlite3-dev libpng-dev libfreetype-dev libfreetype6-dev libzstd-dev; do
-  if dpkg -s "$dev" >/dev/null 2>&1; then
-    $sudo dpkg --remove --force-depends "$dev"
-  fi
-done
+# only the C library and zlib from the system. These headers on the system would make
+# aurora take the older system copies (SQLite 3.37 lacks sqlite3_filename) as shared
+# libraries: the linux-x64-steamdeck preset stops find_package looking, and a clean 22.04
+# (a distrobox, or the release workflow's container) doesn't have them for pkg-config.
 
 # SDL builds from source against these headers and opens the libraries at run time.
 $sudo apt-get install -y --no-install-recommends \
@@ -66,7 +60,7 @@ $sudo apt-get install -y --no-install-recommends \
 $sudo python3 -m pip install --upgrade "cmake>=3.25,<4"
 for dev in libsqlite3-dev libpng-dev libfreetype-dev libfreetype6-dev libzstd-dev; do
   if dpkg -s "$dev" >/dev/null 2>&1; then
-    echo "warning: $dev came back with SDL's packages; aurora may link the system's copy" >&2
+    echo "warning: $dev is installed; aurora may link the system's copy (use a clean 22.04)" >&2
   fi
 done
 echo "Ready: $(clang --version | head -1); $(/usr/local/bin/cmake --version | head -1)"

@@ -211,9 +211,20 @@ jobs:
     name: Steam Deck and Linux
     needs: version
     runs-on: ubuntu-22.04
+    # A clean 22.04, like a Steam Deck's distrobox. On the runner itself, its image's own
+    # packages leaked in (2026-12-10 rehearsals): clang 14 ahead of 18, then SQLite 3.37,
+    # libpng, Freetype and zstd ahead of aurora's copies. The container has no git, so it
+    # gets that first, for the checkout and the submodule pins.
+    container: ubuntu:22.04
     env:
       VERSION: ${{ needs.version.outputs.name }}
     steps:
+      - name: Git, for the checkout
+        # Steps run as root in the container, on a workspace the runner's user owns; without
+        # this, the plain git calls (submodule update, rev-parse of the pins) refuse it.
+        run: |
+          apt-get update && apt-get install -y --no-install-recommends git ca-certificates
+          git config --global --add safe.directory '*'
       - uses: actions/checkout@v4
       - uses: ./.github/actions/sources
         with:
@@ -262,7 +273,14 @@ jobs:
   draft:
     name: Draft release
     needs: [version, android, macos, windows, linux, flatpak]
-    if: github.ref_type == 'tag'
+    # GitHub's hosted Macs can be scarce: a macOS job cancelled for want of a runner
+    # (2026-12-10, three times in an hour) mustn't hold the other downloads back. The draft
+    # goes up without the DMG, and "Re-run failed jobs" later runs macOS and this job again,
+    # which adds the DMG and the new sums to the same draft.
+    if: >-
+      ${{ always() && github.ref_type == 'tag' && needs.version.result == 'success'
+      && needs.android.result == 'success' && needs.windows.result == 'success'
+      && needs.linux.result == 'success' && needs.flatpak.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -280,8 +298,24 @@ jobs:
           ls -l
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
-      - name: Make the draft
+      - name: Make or update the draft
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --draft \
-            --title "Skies of Arcadia Eternal $VERSION" \
-            --notes "Downloads for $VERSION. Bring your own disc and the GameCube's system font: see the README. SHA256SUMS.txt lists each file's checksum; the .dSYM, .debug and -pdb files are debug information for crash reports."
+          notes="Downloads for $VERSION. Bring your own disc and the GameCube's system font: see the README. SHA256SUMS.txt lists each file's checksum; the .dSYM, .debug and -pdb files are debug information for crash reports."
+          if ! ls dist/*.dmg >/dev/null 2>&1; then
+            notes="$notes The macOS download is still to come."
+          fi
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # A re-run adds the files; the notes, which may be hand-written by now, change only
+            # to drop the placeholder sentence, and only while the release is a draft.
+            gh release upload "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+            draft=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)
+            body=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
+            if [ "$draft" = true ] && ls dist/*.dmg >/dev/null 2>&1 \
+                && printf '%s' "$body" | grep -qF " The macOS download is still to come."; then
+              body=${body/ The macOS download is still to come./}
+              gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --notes "$body"
+            fi
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --draft \
+              --title "Skies of Arcadia Eternal $VERSION" --notes "$notes"
+          fi
