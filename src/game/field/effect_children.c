@@ -6974,7 +6974,7 @@ static inline void bind_loader_entries(void) {
  *   step and the threshold, and a held B (--hold-b-skips-battles) makes both 0
  *   (src/features/cheats/rates.c); at 1x they are the console's 1 and 1.0.
  * Confirmed: the field mode's state machine (field_mode_machine) sees its result > 0 and captures
- *   the frame for the battle's shatter (PR #93; docs/lessons/first-ship-battle.md). It returns
+ *   the frame for the battle's shatter (PR #93; the development notes). It returns
  *   at once while bit 2 of event_flag_bits's word +0x80 is set, which the cheats menu and
  *   tools/routes/no-encounters.cheat use to turn random battles off (PR #71). The zone reading
  *   is from docs/game/field-collision.md ("appear to be the encounter zone"). The rate hooks:
@@ -7316,7 +7316,7 @@ static void *load(const char *path, int (*to_host)(void *file, unsigned int leng
  *   (encounter_meter) and runtime flag 0x80 at event_flag_bits +0x88.
  * Confirmed: the world map crashed at port frame 34520 in encounter_pick_entry until the route was
  *   passed explicitly; in Dolphin a breakpoint on fn_8025CB24 from 0x800C2564 showed r6 = 0x63
- *   and a099a.ect loaded at frame 34541 (docs/lessons/retail-format-missing-argument.md).
+ *   and a099a.ect loaded at frame 34541.
  */
 void encounter_files_load(void) {
     char first[0x40];

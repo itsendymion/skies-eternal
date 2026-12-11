@@ -4,7 +4,7 @@ A prototype: raymarched volumetric clouds in place of the game's painted sky, on
 world map and in the fields. Off by default; with the flag off the port is unchanged.
 The code is [src/features/graphics/real_clouds.cpp](../src/features/graphics/real_clouds.cpp);
 how the game draws its sky is in [docs/game/skies.md](game/skies.md). Built on branch
-`claude/project-thread-mknp2g` (2026-11-06 to 11-12) and brought to main on 2026-11-24,
+a development branch (2026-11-06 to 11-12) and brought to main on 2026-11-24,
 when it also went into the launcher's Prototypes section as **Real clouds**.
 
 ```
@@ -27,7 +27,7 @@ With `--day-night` the clouds' sun is day and night's: light 0's heading, which 
 turns, so by day the sun and its shafts stand where the clock puts them. The sunlight on
 the clouds fades with the sun (`skies_day_night_daylight`) to a moonlit 0.3 at night. The clock's sun direction and colour,
 and stars that show between real clouds (the stars' mask takes the clouds' sky gradient for
-cloud), are step 3 of [day-night-cycle.md](design/day-night-cycle.md#prototype-scope).
+cloud), are step 3 of the development notes.
 
 ## How it works
 
@@ -105,14 +105,14 @@ estimate; a GPU timestamp query is the next step if the march grows.
 - Indoors (the Nasr inn, the Lower City, the Delphinus's bridge): unchanged; no backdrop
   draws there. Before 2026-12-07 the bridge's walls and floor (pieces of radius 46 to 256
   that hold the camera) were taken for sky: clouds showed where they stood and Vyse ran
-  on the sea of cloud (session 31, ticks 42100 to 44850; [lessons-learned.md](lessons-learned.md#host-runtime-and-aurora)).
+  on the sea of cloud (session 31, ticks 42100 to 44850; the development notes).
   Its windows still show the clouds and the shafts outside.
 - The Dark Rift: a dark purple sea of cloud under the ship, below the game's own sky.
 - World map, far scenery: fades into the clouds (the fog fill). Before it, with
   `--day-night` at dusk, Yafutoma's wall gate came in as a flat terracotta cut-out
   against the clouds whose pieces blinked as the far plane culled them, and the god rays
   shone over it (2026-12-07, Endymion's landing clip; see
-  [lessons-learned.md](lessons-learned.md#host-runtime-and-aurora)). The march past fogged
+  the development notes). The march past fogged
   scenery and the normal target cost about 1.25 ms a picture there (6.2 to 7.4 ms
   average, Mac, world-map ticks 2400 to 3000 of that clip).
 - World map, known: at frame 2300 of the "Mid Ocean" save (camera swung left) a flat

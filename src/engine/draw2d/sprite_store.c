@@ -118,7 +118,7 @@ void menu_sprite_model_release(void) {
  *   record's texture list (texture_cache_register_list).
  * Confirmed: in a port run the field menu crashed on a null model: the path was declared as
  *   five words, so the data loader swapped it ("eif/S/dl...") and the load failed (by PR #44,
- *   where the history starts; docs/lessons-learned.md "The converse: a string the decomp
+ *   where the history starts; the development notes "The converse: a string the decomp
  *   declares as words is swapped as words").
  */
 void menu_sprite_model_load(void) {

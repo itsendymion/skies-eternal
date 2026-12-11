@@ -9,7 +9,7 @@
  * Confirmed: retail tail-calls fn_802421B8, so its r3 is the result; MusyX's hardware.h
  *   declares `u32 aramGetZeroBuffer(void)`. The copy was declared void and returned it only
  *   while the host compiler made the same tail call; it returns it outright since the function
- *   trace build (docs/lessons-learned.md, "Host runtime and aurora"; 2026-11-16).
+ *   trace build (the development notes, "Host runtime and aurora"; 2026-11-16).
  */
 typedef unsigned int u32;
 

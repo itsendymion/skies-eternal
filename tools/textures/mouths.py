@@ -435,7 +435,7 @@ class Run:
                 elif record["attempts"][-1]["fails"] == ["filtered"]:
                     # The image tool's safety filter refused Mao's face while his twin Jao's,
                     # nearly the same picture, passed: the name was the trigger. Retry
-                    # without it (docs/lessons-learned.md).
+                    # without it.
                     text = prompt("this character")
                 else:
                     text = prompt(who(face)) + RETRY_NOTE.format(

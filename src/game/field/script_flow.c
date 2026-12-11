@@ -402,7 +402,7 @@ int script_cmd_release_transition(u32 flags, ParserState *state);
  * Confirmed: the discovery effect's family crashed in discovery_particles_spawn on the first discovery
  *   (the Pirate's Grave) in Endymion's world-map session; after the effect state went to
  *   retail layout the event plays frame-aligned with Dolphin from the same save (PR #71;
- *   docs/lessons-learned.md "Play the game to find crashes no route reaches").
+ *   the development notes "Play the game to find crashes no route reaches").
  */
 s32 script_cmd_particle_request(u32 flags, ScriptCmdParticleRequestState *state) {
     u32 local_flags;

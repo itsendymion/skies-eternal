@@ -39,7 +39,7 @@
 +        // if nothing asked for a stop meanwhile. Writing Running back unconditionally (as
 +        // upstream does, outside the lock) overwrote a PauseAndLock's or a pause request's
 +        // Stepping made during the step: the CPU then ran on and the PauseAndLock waited for
-+        // it forever (skies-eternal docs/lessons/dolphin-unseen-stops.md).
++        // it forever (Skies Eternal's development notes).
 +        // (m_state directly, not SetStateLocked: that would clear the temporary breakpoints a
 +        // "step over" or "step out" has just set.)
          m_state = State::Stepping;
@@ -127,7 +127,7 @@
 +  // True while the CPU thread executes a debugger single step (State::Stepping outside the run
 +  // loop). Unlike IsStepping, false during the moments the run loop is still finishing its slice
 +  // after a pause request or a PauseAndLock: a JIT block compiled then is an ordinary block, so
-+  // it must keep its breakpoint checks (skies-eternal docs/lessons/dolphin-unseen-stops.md).
++  // it must keep its breakpoint checks (Skies Eternal's development notes).
 +  // CPU thread only.
 +  bool IsSingleStepping() const;
 +
@@ -210,7 +210,7 @@
 +// any PauseAndLock that held it has let go). Status, pause and resume wait for that here:
 +// otherwise a client sees "paused" with the previous stop's details, takes it for the stop it
 +// already handled, and resumes past the new one, which is then never seen
-+// (skies-eternal docs/lessons/dolphin-unseen-stops.md).
++// (Skies Eternal's development notes).
 +void AutomationServer::SettlePause()
 +{
 +  if (Core::GetState(m_system) != Core::State::Paused)

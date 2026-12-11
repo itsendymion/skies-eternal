@@ -1825,7 +1825,7 @@ static inline void draw_blended_object(FldCloud2LayerObject *object) {
  *   draws it, writes blended vertex colours into the model and scrolls its texture
  *   (texcoord_translate_tree); state 255 releases the list, destroys the object and retires the task.
  * Confirmed: read from code. It read slot 0 at retail +0x24 like fld_colorsky2_dome, which crashed at
- *   ~31000; fixed with the family in PR #46 (docs/lessons/task-slot-offsets.md).
+ *   ~31000; fixed with the family in PR #46.
  */
 void fld_cloud2_layer(SkiesTask *task) {
     FldCloud2LayerObject *object = (FldCloud2LayerObject *)task->slots[0];
@@ -2008,7 +2008,7 @@ void fld_cloud2_layer(SkiesTask *task) {
  *   (state 0); suspends while actor_poll_sync_record is 2; state 255 releases the texture list and retires.
  * Confirmed: crashed in the cabin at ~31000 reading slot 0 at retail +0x24 (eight bytes: the
  *   unused word plus half the slot); fixed in PR #46; the route reaches 35000 in release and
- *   ASan clean (docs/lessons/task-slot-offsets.md).
+ *   ASan clean.
  */
 void fld_colorsky2_dome(SkiesTask *task) {
     FldColorsky2DomeObject *object = (FldColorsky2DomeObject *)task->slots[0];
@@ -2204,7 +2204,7 @@ void fld_colorsky2_dome(SkiesTask *task) {
  * Side effects: sets the object's scale to 6.0 and the record's flag 1, follows the player,
  *   writes vertex colours, suspends while actor_poll_sync_record is 2; state 255 releases and retires.
  * Confirmed: read from code. Same slot-0 read at retail +0x24 as fld_colorsky2_dome; fixed with the
- *   family in PR #46 (docs/lessons/task-slot-offsets.md).
+ *   family in PR #46.
  */
 void fld_colorsky_dome(SkiesTask *task) {
     FldColorskyDomeObject *object = (FldColorskyDomeObject *)task->slots[0];

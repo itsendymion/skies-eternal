@@ -6,7 +6,7 @@ tail-calling another one leaves that one's result in r3 (or f1), and its callers
 A copy of such a function declared `void` returns the value only while the host compiler
 happens to leave the result register alone, as a tail call does. The function trace
 build's wrappers (docs/coverage.md) do not, and MusyX's hwTransAddr crashed every
---trace-fn run that way (docs/lessons-learned.md, "Host runtime and aurora").
+--trace-fn run that way (the development notes, "Host runtime and aurora").
 
 `check` compiles every game source of a configured build to unoptimised IR, finds each
 call whose result is used, and fails when the function it calls is defined `void` (in

@@ -95,7 +95,7 @@ Cannon. Until e30bf5dd (2026-11-17) the port read every ship battle's enemy AI r
 (`field/r%03d%c.tec`) in the wrong byte order, so no rule matched and the enemy ships
 fired the wrong moves; what follows is from runs on that fix, driven with the ring
 held on Attack and the party invincible
-([ship-battle-driving.md](../ship-battle-driving.md)).
+(the development notes).
 
 - **The Draco (Vigoro).** Vigoro taunts before the first round and again between
   phases. The Draco fires the **Draco Cannon**, the **Piercing Torpedo** and its
@@ -126,7 +126,7 @@ and ship battles cannot be requested the way the on-foot ones can.
 - `roam N guard` cannot drive a ship battle: it presses A on the cannon list, and A on
   a greyed cannon does nothing, so the battle stalls on the first turn that offers
   the Yamato Spirit. Hold the ring on Attack and cycle A, Down × k, A so each crew
-  member picks a different cannon ([ship-battle-driving.md](../ship-battle-driving.md)).
+  member picks a different cannon.
 - A soak started inside a cutscene stretch moves the story on: `roam` presses A when it
   has no control, which turns the scene's pages. Session 37's soak started at frame
   21,200 on the world map sailed into Yafutoma and onto the ship's deck.

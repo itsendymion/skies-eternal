@@ -24,7 +24,7 @@
  * skips a draw whose pipeline is still compiling and a capture would then depend on
  * the host's speed.
  *
- * With --fps (src/features/graphics/frame_rate.c, docs/design/high-frame-rate.md) a
+ * With --fps (src/features/graphics/frame_rate.c, docs/fps.md) a
  * tick's frame is drawn but not shown: it ends at the first retrace poll after the
  * game's GXCopyDisp (or at VIWaitForRetrace), and the pictures shown are replays of
  * its GX stream with matrices blended from the tick before, made while the game polls
@@ -277,7 +277,7 @@ static void advance_field(void) {
  *   run at the next VI call.
  * Confirmed: every --fast run; under --pace, the battle start of Endymion's session 37
  *   (frame 1436: 35 holds, 500.8 ms, pos/seeds/DVD traces byte-identical to the build
- *   without the hold; docs/lessons/paced-load-music-gap.md).
+ *   without the hold; the development notes).
  */
 void skies_fast_idle(long long until) {
     unsigned long long now;
@@ -324,7 +324,7 @@ void skies_fast_idle(long long until) {
  *   so the first frame waited for all of them. With Metal's shader cache warm that is
  *   1.1 s; cold (a macOS update, session 32) it was a black window for over a minute:
  *   400 frames took 93.6 s against 21.8 s with this wait, frames identical
- *   (docs/lessons-learned.md, "Under --fast, wait only for the pipelines a frame
+ *   (the development notes, "Under --fast, wait only for the pipelines a frame
  *   draws with"). */
 static void settle_pipelines(void) {
     Uint64 start;
@@ -553,7 +553,7 @@ static void pace_frame(void) {
  *   without the hold SKIES_PACE_TRACE logged 590.9 ms ahead at the frame's end, and the
  *   output dropped 355 ms and starved 334 ms; with it, no lead over 66 ms after boot, no
  *   drop or starvation in the whole run, and pos, seeds and DVD traces byte-identical
- *   (docs/lessons/paced-load-music-gap.md).
+ *   (the development notes).
  */
 static void pace_hold(const char *where) {
     Uint64 until = pace_until_at(where);
@@ -620,7 +620,7 @@ static void trace_frame_time(unsigned int frame) {
  *   it, or, under --fps, closes the tick's GX stream and ends the frame hidden for its
  *   replays. Under --fast the frame is hidden only while --pace holds the run to real
  *   time or fixed=1 makes every picture anyway.
- * Confirmed: Mac runs 2026-11-15 (docs/design/high-frame-rate.md; the fixed=1 scans of
+ * Confirmed: Mac runs 2026-11-15 (docs/fps.md; the fixed=1 scans of
  *   the opening and s35 replayed every tick).
  */
 static void end_tick_frame(void) {
@@ -825,12 +825,12 @@ static void frame_rate_poll(void) {
  *   or under --fast --pace the wait --pace makes) the tick's GX stream is replayed as
  *   extra pictures blended from the previous tick, then the tick itself is shown.
  * Confirmed: every port run; it is the once-a-frame breakpoint the lldb sessions use, with
- *   `breakpoint modify -i N` to reach a frame natively (docs/lessons-learned.md "Skip early
- *   hits natively"; docs/lessons/world-map-ship-nan.md;
- *   docs/lessons/texture-scroll-slot-after-free.md). The --fps part: runs of the opening,
+ *   `breakpoint modify -i N` to reach a frame natively (the development notes "Skip early
+ *   hits natively"; the development notes;
+ *   the development notes). The --fps part: runs of the opening,
  *   the hideout shop and the s35 sail and battles at --fps 120 (blend=0 pictures identical
  *   to the tick; RNG traces identical to the replay suite; 4 pictures a tick at real
- *   time; an ASan run clean), docs/design/high-frame-rate.md "Prototype results".
+ *   time; an ASan run clean), the development notes "Prototype results".
  */
 void fn_8023E460(void) {
     u32 target;

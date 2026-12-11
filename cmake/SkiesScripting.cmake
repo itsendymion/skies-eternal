@@ -81,7 +81,7 @@ target_compile_definitions(scripting_tests PRIVATE
   SKIES_SCRIPTING_EXAMPLE_MOD="${PROJECT_SOURCE_DIR}/docs/modding/example-mod"
   SKIES_SCRIPTING_TEST_OUT="${CMAKE_CURRENT_BINARY_DIR}/scripting_tests_out")
 
-# The battle effect files as Lua tables (decision 0028, docs/design/effect-scripts.md): the
+# The battle effect files as Lua tables (decision 0028, docs/effect-scripts.md): the
 # reader and builder of the retail bytes, the writer and compiler of the Lua, and their
 # tests on made-up tables.
 add_library(skies_effects STATIC src/formats/effect_script.c src/features/effects/effect_lua.c

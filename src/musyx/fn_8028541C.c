@@ -41,7 +41,7 @@ extern void fn_80243E30(u32 arg0);
  *   (src/host/dsp.c) runs the list.
  * Confirmed: breakpoint counts in Dolphin and the port: in Dolphin it ran for every AI DMA
  *   interrupt (2003 of 2003), in the port for 61% until interrupts were delivered one at a
- *   time (docs/lessons-learned.md; docs/decisions/0006-musyx-over-host-dsp.md); docs/audio.md,
+ *   time (the development notes; docs/decisions/0006-musyx-over-host-dsp.md); docs/audio.md,
  *   "The host DSP".
  */
 void fn_8028541C(void *arg0) {

@@ -3218,7 +3218,7 @@ static inline void release(void *pointer)
  *   each frame moves them and draws the packet as lines (effect_submit_line_packet, then line_mesh_draw) with
  *   packed ARGB colours; releases the parent's slots and frees everything at the end.
  * Confirmed: read from code; found by the caller sweep of the line emitter line_mesh_draw in the
- *   fourth round of the colour hunt; docs/lessons/argb-colour-producers.md.
+ *   fourth round of the colour hunt; the development notes.
  */
 void spark_trail_child_task(Task *task)
 {
@@ -4030,7 +4030,7 @@ void geometry_effect_place_particle(GeometryEffectPlaceParticleObject *object, S
  *   play/rewind state (+0x21D), mirroring the frame into the source's script target; state 2
  *   releases the source's slot; 0xFF frees the work and the task.
  * Confirmed: compared with Dolphin: the effect tasks' per-frame state here agreed exactly once
- *   the port's frame N was matched to Dolphin's N+1 (docs/lessons/align-by-content.md).
+ *   the port's frame N was matched to Dolphin's N+1.
  */
 void particle_effect_task(ParticleEffectTaskTask *task)
 {
@@ -4955,7 +4955,7 @@ static inline void fn_800A9D24_restart(FullscreenQuadEffectTaskOwner *owner)
  *   writes the four corners' UVs and colours and draws them (effect_quad_draw_fullscreen); on states 3/0xFF
  *   releases the texture list and draw data and frees the task.
  * Confirmed: a run of the opening against Dolphin (wrong-coloured bars and logo flash until
- *   the corner colours were written by significance), PR #12; docs/lessons-learned.md, "A
+ *   the corner colours were written by significance), PR #12; the development notes, "A
  *   colour built as bytes".
  */
 void fullscreen_quad_effect_task(FullscreenQuadEffectTaskTask *task)

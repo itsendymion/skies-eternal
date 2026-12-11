@@ -2468,7 +2468,7 @@ static void *load_config(char *path)
  * Out: a pointer to the record, or null when no table entry matches.
  * Side effects: may load a config file and convert it to host byte order.
  * Confirmed: entering the first battle faulted at 0x85859704 when it returned the
- *   address as an int; returning a pointer fixed it (decision 0010; docs/lessons-learned.md
+ *   address as an int; returning a pointer fixed it (decision 0010; the development notes
  *   "Integer types truncate host addresses").
  */
 void *battle_enemy_config_lookup(int index_wide)

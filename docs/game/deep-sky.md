@@ -87,7 +87,7 @@ the port's four plays exactly. The chains part at the battle's opening. Its data
 from the disc in ten 128 KiB reads, which Dolphin finishes three frames sooner; the two
 ships' guns then start drawing from the chain 2 game loops earlier there (14 draws a
 loop), so at the first decision Dolphin's AI drew from a state 28 draws further on
-(docs/lessons-learned.md, "Trace disc reads in both to time loads"). 541's first turn
+(the development notes, "Trace disc reads in both to time loads"). 541's first turn
 differed the same way (Dolphin: cannon u2, cannon u0, cannon u1, cannon u0), its first
 round being the random rule above. Frames of the intros and first turns (45 pairs for
 each part) differ by a mean of 3.4 of 255, at most 7.2.
@@ -154,7 +154,7 @@ command menu a few frames apart.
 
 ## Notes for testing here
 
-- A Dolphin follow of this session needs three things (docs/lessons-learned.md). The
+- A Dolphin follow of this session needs three things. The
   random chain written each frame (`replay --follow-rng`, from the port's `--trace-rng`):
   without it Dolphin's Moonfish at the lookout (about 2,330) is caught later and a
   second time, and the follow never leaves the lookout. Vyse placed and turned every
@@ -173,6 +173,6 @@ command menu a few frames apart.
   The battles here load their data in a stream of 128 KiB reads that the port finishes a
   few frames after Dolphin, and the guns draw from the chain every loop from the moment
   they exist, so the two chains start the first turn 28 draws apart
-  (docs/lessons-learned.md, "Trace disc reads in both to time loads").
-- The world map's zone is `lbl_80346CD4`, not the probe's byte (docs/soak-tests.md):
+  (the development notes, "Trace disc reads in both to time loads").
+- The world map's zone is `lbl_80346CD4`, not the probe's byte:
   Endymion flew most of this session's world map in the upper sky, where it is 0.

@@ -93,7 +93,7 @@ void motion_first_node_difference(Vec3f *out, f32 first_frame, void *anim, f32 s
  * Confirmed: Blackbeard replay vs Dolphin: an unconverted NCAM chunk gave a frame count of
  *   0xF4010000 instead of 500, every sample landed on the last key and the camera sat
  *   inside a hull; after the converter fix the camera matched Dolphin (PR #93;
- *   docs/lessons/first-ship-battle.md "A camera motion left in the disc's byte order").
+ *   the development notes "A camera motion left in the disc's byte order").
  */
 u16 motion_sample_camera(CameraMotion *anim, f32 frame, void *arg2, Vec3f *arg3, s32 *arg4, s32 *arg5) {
     const u32 *track_ptrs = 0;
@@ -197,7 +197,7 @@ u16 motion_sample_camera(CameraMotion *anim, f32 frame, void *arg2, Vec3f *arg3,
  * Out: the channels sampled (a mask); 0 for an unknown kind or a missing track.
  * Side effects: publishes the motion (motion_sampler_select).
  * Confirmed: with the decomp's u32 * node data no kind matched and Fina lay turned against the
- *   pod's wall; found by comparing return values with Dolphin (docs/lessons-learned.md, "A
+ *   pod's wall; found by comparing return values with Dolphin (the development notes, "A
  *   decomp unit that only passes a record on can still read it at host offsets").
  */
 u32 motion_sample_first_node(Animation *anim, void *position, void *rotation, void *scale, f32 frame)

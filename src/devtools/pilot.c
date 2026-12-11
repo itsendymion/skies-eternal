@@ -60,7 +60,7 @@
  * starts and toggles 0x43f, 0x740 and 0x742 for about 38 frames after a battle hands
  * control back: taken at once, or after free frames a battle interrupted, or after the
  * next entry had begun, the same goal's digest differed between runs with and without
- * random battles (docs/lessons/waypoint-pilot-s35.md). The pilot does not wait for it.
+ * random battles. The pilot does not wait for it.
  */
 
 #include "bridge.h"

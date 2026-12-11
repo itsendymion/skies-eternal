@@ -9,7 +9,7 @@ Endymion asked whether deep features (widescreen, 120 fps, lip sync) should land
 shape. They should not: each cuts through game code and would be redone afterwards.
 
 **Decision:** carry out [decision 0007](0007-own-the-game-code-after-boot.md) as laid
-out in [docs/architecture-plan.md](../architecture-plan.md):
+out in the development notes:
 
 1. Groundwork that moves no game code: a generated module map (`config/modules.json`),
    a same-code check over the whole tree, a replay suite on the Mac, the host code split

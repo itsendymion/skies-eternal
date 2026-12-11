@@ -82,6 +82,6 @@ show what the room's designers left out), kind 11, and the world map's ship came
 ## Smooth motion
 
 The hook sits inside the follow camera's tick, so `--fps` blends it as it blends the
-console's camera, and step 4 of [true-high-fps](design/true-high-fps.md) (the field
+console's camera, and step 4 of true-high-fps (the field
 camera at the display's rate) takes it along when it converts `camera_follow_step`:
 the input read moves with the step.

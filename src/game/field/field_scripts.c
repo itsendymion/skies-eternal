@@ -2336,7 +2336,7 @@ static inline void play_distance_effect(Actor *source, f32 scale, f32 limit)
  * Side effects: runs states 0, 1, 3, 4 and 5, moving the actor along the route and setting its
  *   sound.
  * Confirmed: read from code; it read the collision volume list's guest words as host pointers,
- *   found by the layoutcheck heap sweep and fixed in PR #41 (docs/lessons/actor-slot-width.md).
+ *   found by the layoutcheck heap sweep and fixed in PR #41.
  */
 void ship_route_follower(Actor *self)
 {
@@ -3159,7 +3159,7 @@ void player_ground_stand_step(PlayerGroundStandStepState *state) {
  *   then the idle motion, and once the ground under the ship matches the dock's parameter word 9
  *   (ground_floor_named_mesh) returns to state 1/0.
  * Confirmed: crashed at address 0x10 as Vyse steps off at the dock (it read the volume list's id
- *   as its owner); fixed in PR #41 (docs/lessons/actor-slot-width.md "The dock crash").
+ *   as its owner); fixed in PR #41 (the development notes "The dock crash").
  */
 void player_ship_dock_motion(PlayerShipDockMotionState *state) {
     PlayerShipDockMotionOutput output;
@@ -3585,7 +3585,7 @@ void player_climb_motion_step(PlayerClimbMotionStepState *state) {
  * Out: 1 when the end pose finds no ground, else 0.
  * Side effects: none lasting; plays the motion to its last frame and restores the pose.
  * Confirmed: read from code; it read the volume list's guest words as host pointers, found by the
- *   layoutcheck heap sweep and fixed in PR #41 (docs/lessons/actor-slot-width.md).
+ *   layoutcheck heap sweep and fixed in PR #41.
  */
 s32 ship_motion_ground_test(ShipMotionGroundTestState *state, ShipMotionGroundTestAnimation *animation) {
     PlayerShipDockMotionOutput position_snapshot;
@@ -3675,7 +3675,7 @@ s32 ship_motion_ground_test(ShipMotionGroundTestState *state, ShipMotionGroundTe
  *   would end on solid ground (ship_motion_ground_test), plays it, then the idle motion, and docks
  *   (player_motion_offsets_clear) once the ground matches the dock's parameter word 9.
  * Confirmed: read from code; it read the volume list's guest words as host pointers, found by the
- *   layoutcheck heap sweep and fixed in PR #41 (docs/lessons/actor-slot-width.md).
+ *   layoutcheck heap sweep and fixed in PR #41.
  */
 void player_ship_turn_onto_dock(PlayerShipTurnOntoDockState *state) {
     PlayerShipDockMotionOutput output;
@@ -4348,7 +4348,7 @@ void player_ladder_wait_step(void *state) {
  *   --quick-ladders, sub-states 0 and 0x10 play every other frame of their motion
  *   (skies_quick_ladder_skip).
  * Confirmed: crashed at address 0x10 as Vyse steps off a ladder (it read the list's id as its
- *   owner at host +0x08); fixed in PR #41 (docs/lessons/actor-slot-width.md "The dock crash").
+ *   owner at host +0x08); fixed in PR #41 (the development notes "The dock crash").
  *   State 6 from --trace-action on the opening route: on Alfonso's ship (frame 25199) and the
  *   Little Jack (33839) it follows the last rung and leaves Vyse at the ladder's end, at the same
  *   pose with --quick-ladders (docs/quick-move.md).
@@ -4479,7 +4479,7 @@ void player_ship_take_off(void *state) {
  *   With --quick-ladders, plays every other frame of the rung's motion, never past its last
  *   sampled frame (skies_quick_ladder_skip), so each rung moves as far as retail's.
  * Confirmed: the twin of player_ladder_hold's ladder crash (Alfonso's ship, ~frame 24895), fixed with it
- *   in PR #41 (docs/lessons/actor-slot-width.md). Action state 7 (player_action_handlers from the disc);
+ *   in PR #41. Action state 7 (player_action_handlers from the disc);
  *   --trace-action on the opening route: Alfonso's ship's rungs end 8 units apart, 23 frames
  *   each (12 with --quick-ladders, at the same heights), as do the Little Jack's.
  */
@@ -4563,7 +4563,7 @@ void player_ladder_climb(void *state) {
  *   with sound 0x1B, the other (past 0x40) leaves the ladder (motion state 8).
  *   With --quick-ladders, state 0x10 plays every other frame of its motion (skies_quick_ladder_skip).
  * Confirmed: crashed at ~24895 of opening-antonio.txt reading +0xE8 as an 8-byte pointer; fixed
- *   in PR #41, ASan run clean to 28400 (docs/lessons/actor-slot-width.md). Action state 9, right
+ *   in PR #41, ASan run clean to 28400. Action state 9, right
  *   after getting on (player_action_handlers from the disc; --trace-action, frame 24896 of the opening).
  */
 void player_ladder_hold(void *state) {

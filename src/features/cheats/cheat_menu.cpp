@@ -128,7 +128,7 @@ void rates_press(uint16_t pressed, unsigned int frame) {
 
 /* --encounters-from <frame>: both toggles turn on at that frame, as if the menu had
  * been used there, so a replay recorded with random battles off can soak them from a
- * point in the session (docs/soak-tests.md). */
+ * point in the session. */
 static unsigned int encounters_from = ~0u;
 
 extern "C" void skies_cheat_menu_encounters_from(unsigned int frame) {

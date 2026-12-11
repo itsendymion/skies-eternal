@@ -19,7 +19,7 @@ s16 / 255) and submits them through fn_801CE6D0, or 16-byte {x, y, z, colour} po
 fn_801CE1A4 untextured. Each colour is read as one u32 0xAARRGGBB word, so its producers must
 store packed words, not bytes in memory order.
 Confirmed: the pod launch's flak trail drew yellow until its producers stored packed ARGB words
-(the third round of the colour hunt); docs/lessons/argb-colour-producers.md. Mechanics from the
+(the third round of the colour hunt); the development notes. Mechanics from the
 decompiled source (the decompiled source, "fn_80035518 / fn_80035708").
 
 ## fn_8009076C: draw fn_8009090C's effect quad
@@ -48,7 +48,7 @@ Out: nothing.
 Side effects: the camera's basis, position and angles.
 Confirmed: read from code. The never-run audit found that it passes a 0x28-byte input to
 fn_8022DAE8, which copies 0x40 bytes from it; still open (docs/coverage.md;
-docs/milestone-3-closeout.md).
+the development notes).
 
 ## fn_800C6310: the modlight task (map object animated texture)
 
@@ -61,7 +61,7 @@ Out: nothing.
 Side effects: states 0 and 0xFE set up the animated texture (fn_800C5EE8) and go to 1; state 1
 runs fn_800C5D78 when fn_800D2924 reports; any other state releases the object (fn_800C3428).
 Confirmed: read from code. Its object held the four `heap` known bugs left after the ladder sweep
-(docs/lessons/actor-slot-width.md; docs/milestone-3-plan.md: no route reaches it); they were
+(the development notes: no route reaches it); they were
 fixed in the overrides of fn_800C5EE8 and fn_800C5D78 (PR #85), and `known_bugs` is empty.
 
 ## fn_801CAD14: default render-state record (mode 0)
@@ -76,7 +76,7 @@ Side effects: fills the record through fn_801CAD3C(0, record) (flags 0x32C).
 Confirmed: read from code; part of the ASan stack-overflow fix and the caller sweep: a
 libclang pass printed the record size at all 121 calls of fn_801CAD14/fn_801CAD3C, and two
 more 0x24-byte stack records were found (fn_8012092C, fn_80046DE4) (PR #46, PR #70;
-docs/lessons-learned.md "Scan every caller when a record turns out short").
+the development notes "Scan every caller when a record turns out short").
 
 ## fn_801CAD3C: fill a render-state record with defaults
 
@@ -92,7 +92,7 @@ declares the record 0x24 bytes overflows its stack by that last word; retail's f
 absorbed it.
 Confirmed: ASan stack-buffer-overflow at fn_801CAD3C.c:31 when the save menu opened (frame
 ~25775 on opening-antonio-save.txt), caller fn_801C5398 (PR #46); every caller's record size
-checked by a libclang pass, two more fixed (PR #70; docs/lessons-learned.md "A stack record a
+checked by a libclang pass, two more fixed (PR #70; the development notes "A stack record a
 callee fills can be larger than the caller's declaration", "Scan every caller when a record
 turns out short"). The fields' render meanings are not known.
 
@@ -107,7 +107,7 @@ Side effects: averages the packet's +0x08 field unless the direct-value flag is 
 through the line emitter under the render state the mode bits pick. The colours pass through
 untouched, so they must already be packed 0xAARRGGBB words.
 Confirmed: read from code; the colour hunt's fourth round followed the line emitter's callers
-through it to fn_800A619C (docs/lessons/argb-colour-producers.md).
+through it to fn_800A619C.
 
 ## fn_801D0B48: set the render-flag word
 
@@ -140,7 +140,7 @@ Confirmed: SKIES_CEL_TRACE_FRAME backtraces of a field frame (Lower City Inn, Na
 fn_802ABB9C's, and the field's effect lists (fn_801D0F80's, e.g. the save crystal) are
 drawn in perspective after it returns, then the HUD's 2D (fn_80291428). So a port pass
 over "the 3D scene" must wait until lbl_80347274 is back to 0 (docs/bloom.md "When it
-runs"; docs/lessons-learned.md).
+runs"; the development notes).
 
 ## fn_801DD9AC: release a texture-scroll slot
 
@@ -154,7 +154,7 @@ Side effects: decrements the count; at zero marks the slot free (-1), resets and
 (fn_801E8580) and frees its two buffers, each only when set; decrements the active count.
 Confirmed: read from code. Its null checks are what let the fix for the
 freed-model teardown work: fn_80109B8C detaches a slot (handle_04 = 0) whose table points into a
-file it frees, and this function then skips it (docs/lessons/texture-scroll-slot-after-free.md,
+file it frees, and this function then skips it (the development notes,
 PR #46).
 
 ## fn_801DDAB0: acquire a texture-scroll slot
@@ -168,7 +168,7 @@ Out: the handle (&slot->handle_04), or null when no slot is free.
 Side effects: bumps a matching slot's count, or initialises a free one: the coordinate table from
 fn_801E84C0 and a sample grid from fn_801DDF48.
 Confirmed: read from code; its role in the field teardown is from
-docs/lessons/texture-scroll-slot-after-free.md (PR #46).
+the development notes (PR #46).
 
 ## fn_801DDCA8: destroy the texture-scroll slot manager
 
@@ -183,7 +183,7 @@ buffers, skipping null ones; frees the slot array and zeroes the manager.
 Confirmed: ASan run of opening-pirate-isle.txt: at the teardown after the crystal vision (~30954)
 it reset a slot whose table pointed into a028ea07.mld, freed at 30937; retail writes into the freed
 file harmlessly. Fixed upstream in fn_80109B8C (PR #46,
-docs/lessons/texture-scroll-slot-after-free.md).
+the development notes).
 
 ## fn_801E39B4: walk a model's node tree
 
@@ -197,7 +197,7 @@ Out: nothing (the transform at traversal index 0x17 in the output).
 Side effects: applies each node's transforms, children before siblings.
 Confirmed: read from code. Compiled as it stands it read the child and next
 links as 8-byte pointers; the guest-address views fixed it (PR #59,
-docs/lessons/layout-transforms-guest-addresses.md). lldb counted no hits to frame 34,600 of
+the development notes). lldb counted no hits to frame 34,600 of
 opening-pirate-isle.txt at that time.
 
 ## fn_801E8580: reset and free a texture coordinate table
@@ -210,7 +210,7 @@ Out: nothing.
 Side effects: writes the original texture units back (fn_801E85BC(handle, 0, 0)) and frees the
 table (fn_801E17E0).
 Confirmed: on the ASan stack at the teardown after the crystal vision (fn_801E85BC <- fn_801E8580 <-
-fn_801DDCA8 <- fn_80101158), frame ~30954 (docs/lessons/texture-scroll-slot-after-free.md, PR #46).
+fn_801DDCA8 <- fn_80101158), frame ~30954 (the development notes, PR #46).
 
 ## fn_80229BEC: the title screen's day, sunset, night and dawn cycle
 
@@ -228,7 +228,7 @@ ambient gain and light colour (fn_801D89D4) and a 260-frame tween of the diffuse
 Confirmed: read from code; the presets read from the disc's
 `main.dol` (2026-11-15: sunset 0.9, 0.5, 0.3; night 0.7, 0.6, 1.0 at 0.57 diffuse and 0.6
 ambient; dawn 1.0, 0.8, 0.7 at 0.8). The cycle itself is seen in every title-screen run
-(docs/title-logo.md). See docs/design/day-night-cycle.md.
+(docs/title-logo.md).
 
 ## fn_80230F6C: draw a model twice, back faces then front faces
 
@@ -259,7 +259,7 @@ Out: nothing.
 Side effects: GX state only (TEV stages 0 and 1, their orders, inputs and operations, alpha
 compare, Z-compare location).
 Confirmed: found by forcing the cloud walls' TEV alpha inputs and states one at a time against
-Dolphin until only the lit channel's attenuation remained (PR #68; docs/lessons-learned.md "A
+Dolphin until only the lit channel's attenuation remained (PR #68; the development notes "A
 host stand-in that reads an SDK object must read the layout of whoever filled it";
 docs/game/world-map.md "How a wall fades"). Stage meanings read from the GX arguments.
 
@@ -279,7 +279,7 @@ and loads them as GX lights 0x80 and 0x40.
 Confirmed: the world map's cloud walls were missing in the port because the port's
 fn_8024F4D0 read k from the SDK's words where aurora's light object keeps the position, so k
 became (0, 0, 0.33) and the walls faded to nothing; Dolphin's light objects gave k0 = 0.0033
-(PR #68; docs/lessons-learned.md "A host stand-in that reads an SDK object must read the
+(PR #68; the development notes "A host stand-in that reads an SDK object must read the
 layout of whoever filled it"; docs/game/world-map.md "How a wall fades").
 
 ## fn_80288C68: view-frustum cull test for a model's bounding sphere
@@ -309,7 +309,7 @@ Side effects: selects render preset 0 and writes one GX triangle strip to the FI
 read as a 0xAARRGGBB word and rotated to RGBA.
 Confirmed: read from code. The colour hunt walked this emitter's callers:
 producers that wrote alpha, red, green, blue as bytes put the alpha in blue on the host
-(docs/lessons/argb-colour-producers.md).
+(the development notes).
 
 ## fn_80290ED4: depth-mapped coloured triangle strip emitter
 
@@ -322,7 +322,7 @@ Out: nothing.
 Side effects: selects preset 4 and writes one GX triangle strip, z mapped through the current
 depth transform, each colour read as a 0xAARRGGBB word.
 Confirmed: read from code; its colour producers were fixed in the colour
-hunt (docs/lessons/argb-colour-producers.md; fn_800A1BA4, PR #12).
+hunt (the development notes; fn_800A1BA4, PR #12).
 
 ## fn_80291064: depth-mapped textured coloured triangle strip emitter
 
@@ -336,7 +336,7 @@ Side effects: selects preset 0 and writes one GX triangle strip, z mapped throug
 depth transform, each colour read as a 0xAARRGGBB word.
 Confirmed: read from code; the opening's bars over the text and logo
 flash came from a producer that faded this word by byte address (fn_800A1BA4, PR #12;
-docs/lessons/argb-colour-producers.md).
+the development notes).
 
 ## fn_80292000: X-axis rotation helper
 
@@ -350,7 +350,7 @@ Side effects: concatenates the rotation into the matrix (a null matrix sets the 
 Confirmed: the source's 0.017453292f (degrees to radians) is 2π/65536 in retail's .sdata2, read in
 Dolphin; with the source value every joint rotated about 180 times too far (characters twisted,
 banners torn). The retail-literal transform reads the retail constant (PR #12; decision 0011;
-docs/lessons-learned.md).
+the development notes).
 
 ## fn_80292A60: Euler rotation into the current matrix
 
@@ -363,7 +363,7 @@ Out: nothing.
 Side effects: updates the matrix state (lbl_80347EB4, fn_80238B60); sets lbl_80347F70 to 5.
 Confirmed: same literal as fn_80292000: 2π/65536 in retail, not the source's degree factor; the
 retail-literal transform fixed the twisted characters (PR #12; decision 0011;
-docs/lessons-learned.md).
+the development notes).
 
 ## fn_80292D88: draw a model with a motion (plain sky fish)
 
@@ -396,7 +396,7 @@ model callback fn_802A7680 (flag 0x4000) or fn_802873BC; with flag 0x8000 only i
 Confirmed: the sky fish crash south of Pirate Isle (frame 2,432): every model drawn with an input
 stream through this path stepped the stream cursor over the render dispatch's callback; Endymion's
 hand-caught fish were the plain kind (inferred from the crash needing the stream) (PR #88;
-docs/lessons-learned.md "A curated host layout only takes effect where linkgen gives the object
+the development notes "A curated host layout only takes effect where linkgen gives the object
 its own storage"; docs/game/world-map.md "Sky fish").
 
 ## fn_80295738: walk and draw a Ninja object tree
@@ -425,7 +425,7 @@ Side effects: sets up dispatch record 0 from the motion (fn_802956F0); stores th
 render dispatch lbl_80346A18 (host +0x10: three words then an 8-byte pointer, curated in
 config/data_layouts.json); walks the tree (fn_80295738).
 Confirmed: read from code; part of the sky fish path (PR #88; docs/game/world-map.md "Sky
-fish"; docs/lessons-learned.md "A curated host layout only takes effect where linkgen gives the
+fish"; the development notes "A curated host layout only takes effect where linkgen gives the
 object its own storage").
 
 ## fn_802AA2F0: line mesh emitter
@@ -441,7 +441,7 @@ Out: nothing.
 Side effects: sets line width 7 and preset 0 (textured) or 4, and writes the lines to the FIFO,
 each colour read as a 0xAARRGGBB word rotated to RGBA.
 Confirmed: read from code; the fourth round of the colour hunt fixed its
-three producers (docs/lessons/argb-colour-producers.md).
+three producers.
 
 ## fn_802AAE5C: alternating strip or closed line loop emitter
 
@@ -455,7 +455,7 @@ Out: nothing.
 Side effects: sets line width 7 and preset 0 or 4, and writes the strip (order 0, n-1, 1, n-2, ..)
 or the loop to the FIFO, each colour read as a 0xAARRGGBB word rotated to RGBA.
 Confirmed: read from code; its producers drew fading quads yellow until
-they stored packed words (docs/lessons/argb-colour-producers.md).
+they stored packed words.
 
 ## fn_802AB460: display frame setup
 
@@ -468,7 +468,7 @@ Out: nothing.
 Side effects: lbl_80347FDC (tint), GX copy and blend state.
 Confirmed: seen in the lldb GX-call trace of the Blackbeard shatter's black frame, where the frame
 had been drawn and copied for display (fn_802AB608, fn_802AB460) before fn_80101828's capture
-(PR #93; docs/lessons/first-ship-battle.md "A black frame before the shatter").
+(PR #93; the development notes "A black frame before the shatter").
 
 ## fn_802AB608: post-copy display pass
 
@@ -481,7 +481,7 @@ Out: nothing.
 Side effects: GX state, a quad written to the FIFO, the display copy (fn_8024F2F0).
 Confirmed: seen in the lldb GX-call trace of the Blackbeard shatter's black frame: it copied the
 drawn frame to the XFB address that the shatter's GXCopyDisp later copied the cleared EFB to
-(PR #93; docs/lessons/first-ship-battle.md "A black frame before the shatter").
+(PR #93; the development notes "A black frame before the shatter").
 In the field (lbl_80347FE0 == 1) the copy is the scene's red channel (GX_CTF_R8, copy
 format 0x28), made before the 2D projection is loaded, and fn_802AB460 composites it back:
 a pass that draws over the scene after the copy loses its red (the --cel-shade outlines came

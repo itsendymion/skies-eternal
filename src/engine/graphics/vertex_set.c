@@ -183,16 +183,16 @@ void vertex_set_run_projection(ProjectionSet *state);
  * vertex_set_fill_from_tree: fills a vertex set's records from a Ninja object tree.
  *
  * Game: builds the movable copy of a model's vertices that a wave and a projection effect move
- *   (arriving at Shrine Island builds one; docs/lessons-learned.md).
+ *   (arriving at Shrine Island builds one; the development notes).
  * In: node, the object tree (retail layout); cursor, the next record; destination, the next
  *   free vertex entry.
  * Out: the next free entry.
  * Side effects: for each object with a vertex list, sets a 0xC-byte record (list's first chunk,
  *   destination), copies positions (vertex_set_copy_positions), clears the record's count.
  * Confirmed: the decomp wrote 24-byte records at a 0xC stride; Shrine Island's arrival now
- *   matches Dolphin from the same save (PR #75, docs/lessons-learned.md, "A unit family that
+ *   matches Dolphin from the same save (PR #75, the development notes, "A unit family that
  *   never ran on the host can hide behind one fault";
- *   docs/lessons/layout-transforms-guest-addresses.md).
+ *   the development notes).
  */
 void *vertex_set_fill_from_tree(VertexSetNode *node, VertexSetRecord **cursor, void *destination) {
     if ((node->flags_00 & 8) == 0 && node->model_04 != 0) {
@@ -242,7 +242,7 @@ void *vertex_set_fill_from_tree(VertexSetNode *node, VertexSetRecord **cursor, v
  * Side effects: none beyond the totals.
  * Confirmed: faulted in ninja_count_vertices reading a model's first two words as one 8-byte pointer
  *   when approaching Shrine Island (A beside the island, from Endymion's save); after the fix
- *   the arrival matches Dolphin from the same save (PR #75, docs/lessons-learned.md).
+ *   the arrival matches Dolphin from the same save (PR #75, the development notes).
  */
 void vertex_set_count(VertexSetNode *node, s32 *index, s32 *count) {
     s32 value;
@@ -324,7 +324,7 @@ static const f32 wave_zero = 0.0f;
  * Confirmed: Endymion's session crashed beside Shrine Island; reproduced from his save, then
  *   the header found grown to 0x58 bytes on the host, its records overwriting the records
  *   slot; with the vertex-set family's twelve overrides the arrival matches Dolphin from the
- *   same save (PR #75; docs/lessons-learned.md "A unit family that never ran on the host can
+ *   same save (PR #75; the development notes "A unit family that never ran on the host can
  *   hide behind one fault").
  */
 void *vertex_set_build(VertexSetNode *tree) {
@@ -1077,7 +1077,7 @@ VertexSetRecord *vertex_set_projection_walk(Plane *plane, VertexSetNode *node, V
  *   count reached in each record (+0x08).
  * Confirmed: part of the Shrine Island vertex-set fix: it passed the header's 32-bit slots to a
  *   walk that takes pointers; after the fix the arrival matches Dolphin from Endymion's save
- *   (PR #75; docs/lessons-learned.md "A unit family that never ran on the host can hide behind
+ *   (PR #75; the development notes "A unit family that never ran on the host can hide behind
  *   one fault"). What the projection looks like in the game is not recorded.
  */
 void vertex_set_run_projection(ProjectionSet *state)

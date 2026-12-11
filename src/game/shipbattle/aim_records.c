@@ -507,7 +507,7 @@ void ship_aim_relative_angles(s32 target, s32 index, s32 *yaw_out, s32 *pitch_ou
  * Confirmed: retail's last act is the call to vector_length, whose f1 is left as the result,
  *   and the caller stores it as a distance. The copy was declared void (with vector_length
  *   declared void) and returned it only while the host compiler left s0 alone; it returns it
- *   outright since the function trace build (docs/lessons-learned.md, "Host runtime and
+ *   outright since the function trace build (the development notes, "Host runtime and
  *   aurora"; 2026-11-16). Read from code; not traced in a run.
  */
 float ship_direction_negated_submit(void *first, void *second, float first_angle,
@@ -746,7 +746,7 @@ void ship_actor_sample_animation_into(void *object, void *transform)
  *   model (model_draw_with_staged_command) when it has a model, is in range (+0x1C) and mode 0.
  * Confirmed: read from code; it read the model slot as an 8-byte pointer, so an actor with only an
  *   animation was drawn; found once layoutcheck took operators from the AST, fixed in PR #43
- *   (docs/lessons/actor-slot-width.md "The macro blind spot").
+ *   (the development notes "The macro blind spot").
  */
 void ship_actor_draw_static(FieldActor *context, void *nested)
 {
@@ -1049,7 +1049,7 @@ void ship_camera_forward_pose_history(void* destination, void* source, void* con
  *   buffer ship_diagnostic_buffer and formats into it; later calls do nothing until ship_route_owners_init clears
  *   ship_first_diagnostic.
  * Confirmed: read from code; the variadic-argument mismatch on Apple arm64 is in the header
- *   and docs/lessons/variadic-arguments-arm64.md.
+ *   and the development notes.
  */
 void ship_diagnostic_record(char *format, int first, int second) {
     if (ship_first_diagnostic == 0) {
@@ -1420,7 +1420,7 @@ void ship_table_record_copy_to_live(int table_index, int record_index) {
  * Side effects: none beyond *out.
  * Confirmed: a temporary log here in the Blackbeard replay showed the route samples were
  *   right (150, 25, then z stepping by 2.3), which moved the search for Little Jack's lane
- *   bug to ship_lane_samples_for_route (PR #93; docs/lessons/first-ship-battle.md).
+ *   bug to ship_lane_samples_for_route (PR #93; the development notes).
  */
 s32 ship_route_animation_sample(ShipLaneTableSampleOutput *out, ShipRouteAnimationSampleState *state, f64 frame) {
     Matrix34 matrix;

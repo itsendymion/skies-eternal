@@ -17,4 +17,4 @@ Side effects: changes the DVD directory to "/", opens "FontData.US" and starts a
 retried next step.
 Confirmed: read from code; the plan names it as the font file's loader and
 needs its callback to come later, not inside the call ("Deferred file completion",
-docs/milestone-2-plan.md 5.3). Inferred to run at every boot.
+the development notes 5.3). Inferred to run at every boot.

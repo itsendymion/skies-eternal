@@ -674,7 +674,7 @@ void door_actor_motion_start(DoorActorMotionStartState *state)
  *   negative speed), sets the speed (+0x24C) and channel 0's phase, and computes the motion
  *   direction (+0x5C) and reference point (+0x158).
  * Confirmed: read from code. With no animation and a negative speed it reads the length through
- *   address 4; docs/milestone-2-plan.md 5.4 names that null-page read, which this override keeps
+ *   address 4; the development notes 5.4 names that null-page read, which this override keeps
  *   as retail does.
  */
 void door_motion_start(DoorActorMotionStartState *state)

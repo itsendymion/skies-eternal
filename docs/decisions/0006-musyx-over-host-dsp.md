@@ -56,4 +56,4 @@ the SRC type and polyphase filter selection tables read byte-swapped (fn_80283C0
 fn_80283C2C), and MusyX state that the selection units kept apart from the retail labels the other units use
 (synthJobTable, synthMasterFader, the aux callbacks and eleven more,
 config/musyx_bindings.json), which left every synth voice unstarted or silent
-(docs/lessons-learned.md, "Audio").
+(the development notes, "Audio").

@@ -41,7 +41,7 @@
  *
  * With --fps, each pass marks its place in the tick's GX stream (aurora_replay_mark), and
  * every picture replayed between ticks draws it again there over its own scene
- * (docs/design/high-frame-rate.md, "Bloom and outlines").
+ * (the development notes, "Bloom and outlines").
  */
 
 #include <aurora/gfx.h>
@@ -139,7 +139,7 @@ aurora::gfx::DrawTypeId draw_type;
  * fog fades the scene. Without it, an island deep in the world map's fog (fog ends at
  * a view distance of 1280, the ink's own fade starts at 9000) was a fog-coloured shape
  * with near-black outlines, and its few-pixel silhouette came and went as the ship
- * turned (docs/lessons/ink-in-fog.md).
+ * turned.
  *
  * Cutouts: with aurora's cutout hints on, alpha-tested draws (leaf cards, grass, fences)
  * write normal alpha 1/3. Their texture edges are not geometry, and inking every leaf
@@ -446,7 +446,7 @@ void star_scene(void) {
  * Side effects: run inside aurora_replay_draw (game thread) where the tick's pass ran:
  *   the same pass over the replay's own scene, skipped in an offscreen pass.
  * Confirmed: Mac runs 2026-11-15 at --fps 120 on the world map, Noxus's battle and the
- *   hideout (docs/design/high-frame-rate.md "Bloom and outlines"): blend 0 identical to
+ *   hideout (the development notes "Bloom and outlines"): blend 0 identical to
  *   the tick with --cel-shade, stray pixels as without the options but for swinging limbs.
  */
 void bloom_again(const void *data, size_t) {
@@ -509,7 +509,7 @@ void ink_scene(void) {
  *   length, aurora::gfx::ResolvedTargets; SKIES_CEL_INK_FOG=0 turns that off).
  * Confirmed: Mac 2026-11-24, Yafutoma Airspace and the stormy world map at 1920x1080,
  *   --fps 30 and 120: islands in the fog lose their lines with the islands, near ones
- *   keep them; the village and the rift byte-identical (docs/lessons/ink-in-fog.md).
+ *   keep them; the village and the rift byte-identical.
  */
 void ink(float m22, float m23) {
     aurora::gfx::ResolvedTargets snapshot;
@@ -644,7 +644,7 @@ extern "C" void fn_80251F8C(const void *mtx, GXProjectionType type) {
  *   (SKIES_CEL_BACKDROP=0 leaves the hint off, for comparing).
  * Confirmed: SKIES_CEL_TRACE_FRAME=2790 on the Dark Rift save: the frame's only switch to
  *   2D came from primitive_coloured_strip_2d ahead of every 3D draw, and --real-clouds
- *   drew nothing there until this ran (branch claude/project-thread-mknp2g, 2026-11-12).
+ *   drew nothing there until this ran (a development branch, 2026-11-12).
  *   Backdrop hint: Crescent Isle's walk to the cliff, 2026-12-07 (docs/cel-shading.md).
  */
 extern "C" void skies_cel_shade_draw(void) {
@@ -687,7 +687,7 @@ extern "C" int skies_cel_shade_outlines(void) {
  *   pass.
  * Confirmed: in the Lower City Inn the outlines kept the red channel exactly (off
  *   (79, 90, 88), lines (79, 24, 33)) until this ran; SKIES_CEL_TRACE_FRAME's backtraces
- *   put the frame's first 2D load in screen_filter_clear_and_copy (docs/lessons-learned.md).
+ *   put the frame's first 2D load in screen_filter_clear_and_copy.
  */
 extern "C" void skies_cel_shade_before_copy(void) {
     if (skies_real_clouds_enabled() && drew_3d && !clouded) {

@@ -147,7 +147,7 @@ void sprite_group_draw_quads_default(SpriteGroup *list, void *unused4, void *unu
  * Out: nothing.
  * Side effects: binds the texture and draws each entry at depth screen_depth_map_range(z + 0.05 * i).
  * Confirmed: in a run, the battle's screen-capture sprites crashed here while it walked the
- *   group and its texture-list chain as host pointers (PR #17; docs/lessons-learned.md "A
+ *   group and its texture-list chain as host pointers (PR #17; the development notes "A
  *   chain inside retail-layout data holds guest addresses at every link").
  */
 void sprite_group_draw_quads(SpriteGroup *list, void *unused4, void *unused5, SpriteQuadList *resource, u32 flags,
@@ -203,7 +203,7 @@ void sprite_group_draw_quads_state_default(SpriteGroup *list, u32 state_flags, u
  * Side effects: pushes the render state (draw_context_init_default), draws each entry at
  *   screen_depth_map_range(z + lbl_8034BDD0 * i), pops it (draw_context_pop, draw_context_reapply_full).
  * Confirmed: in a run, the battle's screen-capture sprites crashed here while it walked the
- *   texture-list chain as host pointers (PR #17; docs/lessons-learned.md "A chain inside
+ *   texture-list chain as host pointers (PR #17; the development notes "A chain inside
  *   retail-layout data holds guest addresses at every link").
  */
 void sprite_group_draw_quads_state(SpriteGroup *list, u32 state_flags, u32 mode, SpriteQuadList *resource, u32 flags,
@@ -273,7 +273,7 @@ void sprite_group_draw_quads_state2_default(void *list, u32 state_flags, u32 mod
  *   (sprite_quads_draw), then pops the state (draw_context_pop) and reapplies the base state
  *   (draw_context_reapply_full).
  * Confirmed: the battle's screen-capture sprites crashed while it walked the chain as host
- *   pointers (PR #17; docs/lessons-learned.md "A chain inside retail-layout data holds guest
+ *   pointers (PR #17; the development notes "A chain inside retail-layout data holds guest
  *   addresses"); the world map's Z panel crashed at 0x15 in sprite_quads_draw until the
  *   panel's groups were read from the retail image (PR #67; "An override that copies a unit's
  *   pointer-bearing .data into host statics").
@@ -503,7 +503,7 @@ static s32 to_s32_toward_zero(f32 value)
  *   count of the 2000 ring slots; sets the material colour (chunk_cpu_set_four_values) and draws each entry
  *   (sprite_draw_record, mode 0x23).
  * Confirmed: written from the decomp's C reference and the asm; the
- *   title path it was written for plays as in Dolphin (docs/milestone-2-closeout.md).
+ *   title path it was written for plays as in Dolphin.
  */
 void sprite_group_emit_to_ring(void *group, u32 state_flags, u32 state_mode, f32 scale_x, f32 scale_y, f32 depth, f32 angle,
                  f32 rgb, f32 alpha, void *draw_arg)
@@ -618,7 +618,7 @@ void sprite_group_emit_to_ring(void *group, u32 state_flags, u32 state_mode, f32
  *   preset (draw_context_reapply_full); builds and frees a frame table; fills ring slots, sets the material
  *   colour and draws each entry (sprite_draw_record, mode 0x23).
  * Confirmed: written from the decomp's C reference and the asm; the
- *   title path it was written for plays as in Dolphin (docs/milestone-2-closeout.md).
+ *   title path it was written for plays as in Dolphin.
  */
 void sprite_group_emit_to_ring_state(void *group, u32 state_flags, u32 state_mode, f32 scale_x, f32 scale_y, f32 depth, f32 angle,
                  f32 rgb, f32 alpha, void *draw_arg)
@@ -741,7 +741,7 @@ void sprite_group_emit_to_ring_state(void *group, u32 state_flags, u32 state_mod
  *   preset (draw_context_reapply_full); builds and frees a frame table; fills ring slots, sets the material
  *   colour and draws each entry (sprite_draw_record, mode 0x23).
  * Confirmed: written from the decomp's C reference and the asm; the
- *   title path it was written for plays as in Dolphin (docs/milestone-2-closeout.md).
+ *   title path it was written for plays as in Dolphin.
  */
 void sprite_group_emit_to_ring_state2(void *group, u32 state_flags, u32 state_mode, f32 scale_x, f32 scale_y, f32 depth, f32 angle,
                  f32 rgb, f32 alpha, void *draw_arg)
@@ -870,7 +870,7 @@ int skies_sprite_title_logo;
  *   (sprite_draw_record). Host: flags the title logo sprite (title_sprite_data +0x138, entry 0) so
  *   sprite_draw_record draws the Eternal logo (docs/title-logo.md).
  * Confirmed: written from the decomp's C reference and the asm; the
- *   title path it was written for plays as in Dolphin (docs/milestone-2-closeout.md).
+ *   title path it was written for plays as in Dolphin.
  */
 void sprite_group_emit_to_ring_logo(void *group, u32 state_flags, u32 state_mode, f32 scale_x, f32 scale_y, f32 depth, f32 angle,
                  f32 rgb, f32 alpha, void *draw_arg)
@@ -981,7 +981,7 @@ void sprite_group_emit_to_ring_logo(void *group, u32 state_flags, u32 state_mode
  * Side effects: none.
  * Confirmed: opening the Map from Shrine Island's menu crashed in sprite_group_draw_with_texture_list; this and the
  *   other plain-decomp sprite-group units read the group through a host-pointer view and had
- *   never run; after the fix the Map draws as in Dolphin (PR #76; docs/lessons-learned.md
+ *   never run; after the fix the Map draws as in Dolphin (PR #76; the development notes
  *   "Open every screen a new scene offers before calling it done").
  */
 u32 sprite_group_can_draw(SpriteGroup *group)
@@ -1047,7 +1047,7 @@ static s16 to_s16(f32 value)
  *   null, as retail).
  * Side effects: writes each record's size, half size, UVs (256 * uv, saturated) and key.
  * Confirmed: written from the decomp's C reference; the title path it
- *   was written for plays as in Dolphin (docs/milestone-2-closeout.md).
+ *   was written for plays as in Dolphin.
  */
 void *sprite_frame_table_build_small(SpriteGroup *source)
 {

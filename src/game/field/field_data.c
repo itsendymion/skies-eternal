@@ -1154,7 +1154,7 @@ void player_present_flag_task(void *object)
  * them later into the freed file, whose memory the port may have handed out again.
  * Port rule: preserve retail ABI and data assumptions and "Retail bugs the port
  * must handle" (see docs/override-changes.md and src/game/include/field_lookup.h); Decision 0008;
- * docs/lessons-learned.md.
+ * the development notes.
  *
  * Unlinks and frees the first node holding `target` or with id `id` (without
  * counting it down in field_data_registry_count). Then, when the index exists, clears it and
@@ -1180,7 +1180,7 @@ void player_present_flag_task(void *object)
  *   and at 79533 texture_slot_manager_destroy reset it through texcoord_table_apply into reused memory, a walk
  *   of garbage strips (block count 9999, step 0x80000001) that wrote over the header of
  *   the route file then registered there and over heap cells. Found with lldb
- *   watchpoints on the registered file's header (docs/lessons-learned.md). With the
+ *   watchpoints on the registered file's header. With the
  *   slots detached here the replay runs on into the next area.
  */
 
@@ -1933,7 +1933,7 @@ static inline void remove_node_80109B8C(FieldDataRegistryDrainLookupBlock *block
  *   of an edited object list (skies_map_objects_release; decision 0026).
  * Confirmed: retail freed the file before the scroll slots' last user, so the field teardown
  *   wrote into freed memory; found under ASan with a free log and lldb, fixed in PR #46
- *   (docs/lessons/texture-scroll-slot-after-free.md).
+ *   (the development notes).
  */
 void field_data_teardown(FieldDataRegistryDrainLookupBlock *block) {
     LookupNode *node;

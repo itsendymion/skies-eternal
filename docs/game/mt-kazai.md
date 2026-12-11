@@ -63,5 +63,5 @@ frames have the same value.
   the same seeds made the same choices of move, in the same order, but after the first
   round showed them from different sides, with different damage rolls (415/416/517
   against 520/421/416 for the same Wevlen): the battle's random numbers part even when
-  its decisions don't ([lessons](../lessons-learned.md), "Random battles need the port's
+  its decisions don't (lessons, "Random battles need the port's
   seeds").

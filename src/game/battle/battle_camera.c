@@ -1519,7 +1519,7 @@ static void fn_800125A8_reset_actors(void)
  *   draws one random orbit yaw (battle_random_camera_angle, the battle RNG) when orbit mode is on.
  * Confirmed: read from code and the C reference; in a run of the
  *   Antonio battle the port's intro ran 3 frames late and this camera missed the A held at
- *   28588 and did not snap (docs/lessons/boss-intro-load-lag.md, PR #46).
+ *   28588 and did not snap (the development notes, PR #46).
  */
 void battle_camera_target_mode(void *object)
 {
@@ -2570,7 +2570,7 @@ void battle_camera_setup_sequence_step(SkiesTask *object) {
  *   and clears +0x164 on each actor.
  * Confirmed: Dolphin vs port RNG logs on Alfonso's ship: the port's extra height roll here
  *   (call #163) was the first difference, caused upstream by battle_reaction_mode_pick
- *   (docs/lessons/battle-rng-divergence.md).
+ *   (the development notes).
  */
 void battle_camera_overview(BattleCameraOverviewModeObject *object) {
     BattleCameraOverviewModeInner *inner = object->inner_24;

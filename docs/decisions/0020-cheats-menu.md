@@ -5,7 +5,7 @@ Status: accepted (2026-10-23)
 Endymion plays with random battles off (a `--cheat` file that set the encounter
 scheduler's off bit every frame). The story then reached a place where enemies drop
 items needed to go on, so random battles had to come back on in the middle of a
-session. The after-parity list (docs/milestone-3-plan.md, section 5) already asked for a
+session. The after-parity list (the development notes, section 5) already asked for a
 cheats menu built into the game, with separate encounter toggles for the world map and
 on foot.
 

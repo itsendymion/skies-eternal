@@ -1174,7 +1174,7 @@ void route_object_set_animation_direction(FieldActor* route, int step_wide) { s1
  * Side effects: draws the actor (route_object_draw_scroll_slot_motion, or route_object_draw_scroll_slot still); advances and wraps the
  *   motion frame and the animation index and timer, setting the wrapped flags.
  * Confirmed: crashed after Antonio's battle on 8-byte slot reads hidden in raw-offset macros;
- *   fixed in PR #43 (docs/lessons/actor-slot-width.md; docs/lessons/byte-order-sweep.md); an
+ *   fixed in PR #43; an
  *   ASan run of opening-antonio.txt to frame 28400 then had no report.
  */
 void actor_step_motion_and_texture(void* route, int update_anim, int update_float) {

@@ -267,7 +267,7 @@ static int append(int length, const char *format, ...)
  * Side effects: formats into fatal_error_text (0x800 bytes) and calls OSFatal (fn_80234444); the
  *   port prints no stack frames (retail lists 16 PPC frames).
  * Confirmed: read from code; one of the six vsprintf wrappers needing <stdarg.h>
- *   (docs/milestone-2-plan.md, Prelude). Override since the milestone 2 import (PR #44).
+ *   (the development notes, Prelude). Override since the milestone 2 import (PR #44).
  */
 void boot_report_fatal_error(const char *file, int line, const char *format, ...)
 {
@@ -797,10 +797,10 @@ static s32 carve_heap(u32 size)
  *   (render_matrix_stack_buffer..vertex_stream_buffer); sets up GX and the renderer, then the game's subsystems in
  *   retail order; clears main_mode and main_mode_states[11]. On the host the heaps are larger
  *   (see header) and a second call restarts the process (skies_restart).
- * Confirmed: every port run boots through it (docs/milestone-2-plan.md "Boot"); the second
+ * Confirmed: every port run boots through it (the development notes "Boot"); the second
  *   call: an autopilot soak from beside Shrine Island ended in a game over against a Pyri
  *   group and stopped on the trap here; with the restart the game returns to the boot logos
- *   and the title, and the new session ran 20,000 frames (PR #78; docs/lessons-learned.md "A
+ *   and the title, and the new session ran 20,000 frames (PR #78; the development notes "A
  *   soft reset is main calling boot again, not OSResetSystem").
  */
 int game_boot(void)

@@ -65,7 +65,7 @@ extern void skies_god_rays_light_transformed(const void *matrix, const void *wor
  *   and +0x00 to 1. Port: hands light 0's matrix and positions to --god-rays and
  *   --real-clouds (skies_god_rays_light_transformed, src/features/graphics/god_rays.cpp),
  *   which take the view's rotation from them; nothing the game does changes.
- * Confirmed: written from the retail instructions (no decomp source; docs/milestone-2-plan.md
+ * Confirmed: written from the retail instructions (no decomp source; the development notes
  *   section 5.1 called it the render-state step).
  */
 void light_bank1_to_view_space(void)

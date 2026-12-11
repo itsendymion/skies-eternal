@@ -1,6 +1,6 @@
 /*
  * effect_disc_check: the round trip of the player's own battle effect files through Lua,
- * without the game (decision 0028, docs/design/effect-scripts.md). For every .std and .sst
+ * without the game (decision 0028, docs/effect-scripts.md). For every .std and .sst
  * under an extracted disc's bchara/, field/ and battle/ folders: read, build back and
  * compare with what the game reads, write the Lua, run it and build again, and compare
  * (effect_files.h). Nothing it reads or writes may be committed.

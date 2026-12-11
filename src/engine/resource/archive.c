@@ -85,7 +85,7 @@ static inline s32 archive_entry_size(Archive *archive, s32 index)
  * Side effects: none.
  * Confirmed: read from code. Its record layout (name[0x14]) is the authority for the .mll
  *   directory converter: names of 16 to 19 characters run into the word a `name[0x10]; u32`
- *   reading would have swapped (PR #46; docs/lessons-learned.md "A zero word in the files you
+ *   reading would have swapped (PR #46; the development notes "A zero word in the files you
  *   looked at can be the tail of a string").
  */
 s32 archive_total_size(Archive *archive)

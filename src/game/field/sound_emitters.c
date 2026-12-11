@@ -1623,7 +1623,7 @@ unsigned int skies_lower_mist_colour = 0xFFFFFF;
  *   the player's height within the band (panel_value_fade_by_time), and its colour: kind 100 takes
  *   upper_mist_colour, the +150 cloud layer's blended colour (fld_cloud2_layer), and kind 101 is
  *   white in retail. The list's alpha is read every frame, so writing it fades the strip.
- *   Departure from retail (--day-night, docs/design/day-night-cycle.md, "Step 2
+ *   Departure from retail (--day-night, the development notes, "Step 2
  *   results"): kind 101 takes skies_lower_mist_colour, white unless the feature sets it.
  * Confirmed: in Dolphin (2026-11-15) retiring the kind-101 task removed the white band at
  *   the -150 limit at night ("Step 0 results"); in the port (2026-11-15) scaling the list's

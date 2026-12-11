@@ -99,7 +99,7 @@ int skies_fast(void) { return fast; }
 /* --retail-disc-polls (src/sdk/dvd.c, wait_busy): a poll of a busy read moves the --fast
  * clock only when it is a spin, as a question costs nothing on the console. Off by
  * default, because it moves loads by a frame or two and so every recording made without
- * it would replay differently (docs/lessons/stream-refill-judder.md). */
+ * it would replay differently. */
 static BOOL retail_disc_polls;
 
 void skies_retail_disc_polls_enable(void) { retail_disc_polls = TRUE; }

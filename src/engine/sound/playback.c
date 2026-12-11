@@ -483,7 +483,7 @@ static inline void stop_stream(AudioStream *stream)
  *   stop the channel's stream and partners under the pool's interrupt lock and reset its key
  *   and record; from 0x100 fades sequence id - 0x100 out (unless it is the current one) and
  *   frees its playback slot.
- * Confirmed: read from code (the port's port/nonmatching source; docs/milestone-2-plan.md);
+ * Confirmed: read from code (the port's port/nonmatching source; the development notes);
  *   not traced in a run.
  */
 void sound_request_stop_by_id(u32 id)
@@ -897,7 +897,7 @@ static inline s32 submit_request(MusicRequest *request)
  *   500 ms (one entry) and copies the request into music_request_pending for sound_manager_update to start.
  * Confirmed: the crash after Antonio's scene (PR #41): the named first pair read a kind of
  *   0x20 from x2 and sound_manager_update dereferenced a null table
- *   (docs/lessons/variadic-arguments-arm64.md); the request rules from the decomp and the
+ *   (the development notes); the request rules from the decomp and the
  *   music handle trace (docs/audio.md, "How the game plays music", PR #56).
  */
 s32 music_queue_request_list(s32 owner, s32 count, ...)
@@ -1095,7 +1095,7 @@ static inline void wait_for_loader(void)
  *   slots; steps the channel fade, stopping the stream and partners at zero.
  * Confirmed: from the decomp and runs with the music handle trace (docs/audio.md, "How the
  *   game plays music", PR #56); it crashed on a null track table after Antonio's scene when
- *   music_queue_request_list misread its arguments (PR #41, docs/lessons/variadic-arguments-arm64.md).
+ *   music_queue_request_list misread its arguments (PR #41, the development notes).
  */
 void sound_manager_update(void)
 {

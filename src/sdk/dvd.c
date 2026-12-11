@@ -477,7 +477,7 @@ static BOOL poll_repeats(void *site) {
  *   in two fields.
  * Confirmed: the title screen's stream (refills of two 0x3140-byte reads every 30
  *   frames), port frames 500 to 6,000 against Dolphin frames 2,914 to 3,446, and the
- *   staff roll of session 44 replayed (docs/lessons/stream-refill-judder.md).
+ *   staff roll of session 44 replayed.
  */
 static void wait_busy(OSTime due, void *site) {
     if (skies_retail_disc_polls() && skies_interrupt_delivering()) {
@@ -508,7 +508,7 @@ static void wait_busy(OSTime due, void *site) {
  * Confirmed: traced frame-exact in the port (lldb on this function and deliver_read) and in
  *   Dolphin (break_on_hit at 0x8023AB88 and cbForReadAsync 0x8023AC48) for the Antonio
  *   intro: latencies agree within a frame, the turnaround differs
- *   (docs/lessons/boss-intro-load-lag.md, PR #46 and PR #65; docs/lessons-learned.md "Trace
+ *   (the development notes, PR #46 and PR #65; the development notes "Trace
  *   disc reads in both to time loads").
  */
 BOOL fn_8023AB88(void *game, void *address, s32 length, s32 offset, GameCallback callback, s32 priority) {

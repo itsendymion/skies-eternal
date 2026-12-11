@@ -12,7 +12,7 @@
  * out-of-range signed conversion at either end and wraps a negative unsigned one
  * (0xFFFFFFFF for -1.0). Code that relies on retail's result converts through these,
  * so the Steam Deck plays as the Mac and the console do
- * (docs/lessons-learned.md, "x86-64 converts out-of-range floats differently";
+ * (the development notes, "x86-64 converts out-of-range floats differently";
  * tools/port/floatcast.py).
  */
 

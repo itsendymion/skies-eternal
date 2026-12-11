@@ -2033,7 +2033,7 @@ u8 battle_parse_save_command_name(s8 *name, s32 *output)
  *   animated model (battle_model_dispatch_animation or battle_model_dispatch_op2_scalar_alt) and restores the object's state.
  * Confirmed: read from code. Its stack render-state record was 0x24 bytes where draw_context_fill_defaults
  *   fills 0x28: found by a libclang pass over all 121 calls of draw_context_init_default/draw_context_fill_defaults, fixed
- *   in PR #70 (docs/lessons-learned.md "Scan every caller when a record turns out short").
+ *   in PR #70 (the development notes "Scan every caller when a record turns out short").
  */
 void battle_character_draw_with_effect_colour(SkiesTask *context, void *resource, u8 *source,
                  Vec3f *scale, u8 *color, Vec3f *position,
@@ -2436,7 +2436,7 @@ void battle_draw_wavy_line(BattleDrawWavyLineState *state)
  *   and frees a temporary vertex buffer (arena_allocate_tracked, arena_free_list0_clone); draws each non-empty
  *   fragment textured (effect_draw_textured_strip) or flat (effect_draw_coloured_strip).
  * Confirmed: read from code; found by the caller sweep from the quad emitters in the third
- *   round of the colour hunt; docs/lessons/argb-colour-producers.md.
+ *   round of the colour hunt; the development notes.
  */
 void battle_fragments_draw(f32 alpha, BattleFragmentsDrawContainer *container)
 {

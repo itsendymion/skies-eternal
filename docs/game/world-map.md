@@ -36,7 +36,7 @@ run.)
   the event flags (`fn_8016DBAC`).
 
 What it would take to make this feel vast again is in
-[docs/design/world-map-scale.md](../design/world-map-scale.md).
+the development notes.
 
 ## What stops the ship
 
@@ -223,7 +223,7 @@ The six moons are objects too (`fldMoon2`, six of them, each at its own point), 
 story repaints the sky by loading another version of the whole map: there are 16 on the
 disc (`a099a` to `a099q`), and the last three turn the Mid Ocean's sky from blue to
 grey. A day-night option built on these tables is proposed in
-[docs/design/day-night-cycle.md](../design/day-night-cycle.md).
+the development notes.
 
 ## The Z menu shares a texture with a screen capture
 

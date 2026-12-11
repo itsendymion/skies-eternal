@@ -89,7 +89,7 @@ void GXGetLightAttnK(const GXLightObj *light, float *k0, float *k1, float *k2);
  * Side effects: none.
  * Confirmed: a run of the world map against Dolphin: reading the SDK's words 7-9 gave the
  *   light's position, k became (0, 0, 0.33) and the cloud walls faded to nothing; Dolphin's
- *   light objects gave k0 = 0.0033. PR #68; docs/lessons-learned.md, "A host stand-in that
+ *   light objects gave k0 = 0.0033. PR #68; the development notes, "A host stand-in that
  *   reads an SDK object".
  */
 void fn_8024F4D0(const GXLightObj *light, float *k0, float *k1, float *k2) {

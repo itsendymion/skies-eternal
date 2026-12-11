@@ -120,8 +120,8 @@ void game_qsort(void *table_base, skies_size_t num_members, skies_size_t member_
  *   --trace-seeds, writes the seed and frame to the trace.
  * Confirmed: Dolphin vs port: the seeds differ between the two clocks (28ca6f66 against
  *   5869b958 at frame 370); giving Dolphin the port's seeds (oracle.py replay --seeds)
- *   makes battles comparable (PR #78; docs/lessons-learned.md "Random battles need the
- *   port's seeds"; docs/lessons/battle-rng-divergence.md).
+ *   makes battles comparable (PR #78; the development notes "Random battles need the
+ *   port's seeds"; the development notes).
  */
 void game_srand(int value) {
     game_rand_state = value;

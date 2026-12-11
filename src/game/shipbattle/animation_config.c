@@ -1256,7 +1256,7 @@ void ship_party_register_record_value(RouteTask *task) {
  * and the mode word stays at +0x08, where ship_battle_scene_reset, ship_scene_controller_clear_flag and ship_scene_controller_set_flag_and_request
  * write it. The decomp's 8-byte pointers put the actor at host +0x08, over the mode
  * word, so setting the mode to 1 made the actor 1 and the first ship battle crashed
- * reading it (docs/lessons-learned.md).
+ * reading it.
  * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
@@ -1281,7 +1281,7 @@ void ship_party_register_record_value(RouteTask *task) {
  * Confirmed: replays of the Blackbeard battle: it faulted reading actor 1 until the record
  *   kept retail layout (PR #91); the camera sat inside a hull until the NCAM chunk was
  *   converted, then matched Dolphin from the same card, frames 8,500 to 9,600, mean pixel
- *   difference 1.9 to 2.2 (PR #93; docs/lessons/first-ship-battle.md,
+ *   difference 1.9 to 2.2 (PR #93; the development notes,
  *   docs/game/ship-battles.md).
  */
 void ship_scripted_camera(ShipScriptedCameraTask *self)

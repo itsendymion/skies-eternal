@@ -22,7 +22,7 @@ fn_80156250; at a round's end calls the empty fn_80144E5C and increments lbl_803
 turn's end sets lbl_803472DC to lbl_8034A380 and increments lbl_803472D8; clears lbl_80347290
 when lbl_80347294 is 1.
 Confirmed: read from code and the decomp's notes, for the ship combat
-concepts (docs/design/ship-combat-concepts.md), 2026-11-15; not traced in a run. That
+concepts, 2026-11-15; not traced in a run. That
 lbl_8034A380 is 0.0 is inferred from fn_80129BD4 storing it to the clock at the wrap and from
 fn_80129DD0 testing the rate against 0.0.
 
@@ -39,7 +39,7 @@ Side effects: wraps lbl_803472E0 to 0 (and lbl_80346EE4 to -1.0) at the total; s
 in lbl_803472B4, the entry in lbl_803472A4 and its id (+0x20) in lbl_803472AC.
 Confirmed: read from code and the decompiled source; its +0x04 read is part of the evidence that
 the route entries are 0x58-byte records of words, which fixed Little Jack's lane (PR #93;
-docs/lessons/first-ship-battle.md "Little Jack at twice its place").
+the development notes "Little Jack at twice its place").
 
 ## fn_80129D40: crew entry lookup by id
 
@@ -54,7 +54,7 @@ Out: the last matching entry, or null (reported through fn_801DBE1C).
 Side effects: none beyond the report.
 Confirmed: the Blackbeard replay's first turn faulted here at 0x92742508 after fn_8015A780 tore an
 entry's task pointer; the fault address minus the field offset gave the torn pointer (PR #91;
-docs/lessons/first-ship-battle.md "The first turn").
+the development notes "The first turn").
 
 ## fn_80129DD0: route timeline per frame
 
@@ -71,7 +71,7 @@ Side effects: writes lbl_803473EC/lbl_803473E8, the selected entry (lbl_803472B4
 lbl_803472AC), lbl_80346EDC, lbl_803473AC, the phase bytes; calls fn_80148640, fn_80156588
 and, on a fresh timeline, fn_801447A0.
 Confirmed: read from code and the decompiled source; its +0x04/+0x08 reads are the evidence
-for the route entry layout used to fix fn_8015635C (PR #93; docs/lessons/first-ship-battle.md
+for the route entry layout used to fix fn_8015635C (PR #93; the development notes
 "Little Jack at twice its place"). Turn and phase meanings are inferred from the field names.
 
 ## fn_8012A39C: crew entries take the ships' real HP
@@ -89,7 +89,7 @@ writes lbl_80305F80 and the entries' index and values, calls fn_80135474, fn_801
 fn_80158708 per entry.
 Confirmed: read from code and the decompiled source; the crew entry value as the HP that sinks a
 ship was found with an lldb watchpoint and per-250-frame logs in the Blackbeard replay (PR #91;
-docs/game/ship-battles.md "A turn", docs/lessons/first-ship-battle.md "The HP that counts").
+docs/game/ship-battles.md "A turn", the development notes "The HP that counts").
 
 ## fn_80138E80: ship-battle command menu (skill list)
 
@@ -105,7 +105,7 @@ Side effects: shows and hides the list and info panel, applies the chosen comman
 cost.
 Confirmed: in the Blackbeard replay the command handlers (this one and fn_8013AD9C) read
 lbl_80306738 at retail offsets while it had a host layout, so the menu saw 0 spirit and greyed
-every cannon; the record now keeps its retail layout (PR #91; docs/lessons/first-ship-battle.md
+every cannon; the record now keeps its retail layout (PR #91; the development notes
 "No weapons, then greyed-out cannons"). Which crew command this handler serves is not traced.
 
 ## fn_8013AD9C: ship-battle command menu (special moves and rounds)
@@ -122,7 +122,7 @@ Out: 1 when the menu is cancelled, else 0.
 Side effects: marks grid rows, shows help strings, sends the command.
 Confirmed: in the Blackbeard replay it read the menu record at retail offsets while the record had
 a host layout, so the weapon menu saw 0 spirit and greyed every cannon; fixed by giving the record
-its retail layout (PR #91; docs/lessons/first-ship-battle.md "No weapons, then greyed-out
+its retail layout (PR #91; the development notes "No weapons, then greyed-out
 cannons"). That it is the weapon (Attack) list is inferred from that case, not traced.
 
 ## fn_80142F18: battle menu record reset
@@ -138,7 +138,7 @@ Side effects: zeroes bytes 0x00..0x0B and 0x10..0x15 and the halfwords 0x16..0x1
 lbl_80306738 (0x0C..0x0F kept), lbl_80346F61 and lbl_80346F60.
 Confirmed: read from code; it had a host-layout override that was deleted when lbl_80306738 went
 back to retail layout, since the decomp's byte view is right again (PR #91;
-docs/lessons/first-ship-battle.md "No weapons, then greyed-out cannons").
+the development notes "No weapons, then greyed-out cannons").
 
 ## fn_8014359C: the enemy's cannon shot against the round's bars
 
@@ -211,7 +211,7 @@ Out: nothing.
 Side effects: reallocates the entries (fn_801E1584), warns (fn_801DBE1C) on an index other than
 the pending one and on each entry whose first word is -1, resets lbl_803472C4 to -1.
 Confirmed: read from code; its 0x58-byte words are the evidence that the route entries are word
-records, which fixed fn_8015635C (PR #93; docs/lessons-learned.md "A `void *` member in a record
+records, which fixed fn_8015635C (PR #93; the development notes "A `void *` member in a record
 the game allocates as words").
 
 ## fn_801532F0: smode effect spawn
@@ -226,7 +226,7 @@ Side effects: those of fn_80153790.
 Confirmed: in a longer Blackbeard battle under --invincible the effect number reached
 fn_80153790 byte-swapped (0x5C2B0000 for 11100) through this read, because nothing swapped the 73
 records only pointer tables reach; they are now curated in config/data_layouts.json (PR #93;
-docs/lessons/first-ship-battle.md "An effect number read in the disc's byte order").
+the development notes "An effect number read in the disc's byte order").
 
 ## fn_801575C8: lane sample with facing
 
@@ -252,7 +252,7 @@ Out: nothing.
 Side effects: writes out; zeros when the table or its active word (+0x42348) is absent.
 Confirmed: an lldb watchpoint on Little Jack's x in the Blackbeard replay caught this function
 copying 300 from the lane table, which led to fn_80157948 and fn_8015635C (PR #93;
-docs/lessons/first-ship-battle.md "Little Jack at twice its place").
+the development notes "Little Jack at twice its place").
 
 ## fn_80157948: lane samples for a route
 
@@ -268,7 +268,7 @@ Side effects: writes the lane's samples, count (+0x8458) and the 120-sample marg
 Confirmed: an lldb watchpoint on the table's first sample caught it writing 150 and then 300 in
 one call with a count of 0: the lead-in extrapolates from entry 120 toward an unwritten 121, and
 the lead-out copies entry 119 over 120. The count came from fn_8015635C, now fixed (PR #93;
-docs/lessons/first-ship-battle.md "Little Jack at twice its place").
+the development notes "Little Jack at twice its place").
 
 ## fn_80159F28: subtract a hit from a ship's crew entry HP
 
@@ -283,7 +283,7 @@ Side effects: lowers the crew entry value (clamped at 0), zeroes the side record
 when it reaches 0, updates status flags 0x80/0x20 and starts the hit effect.
 Confirmed: a watchpoint on the party hull stopped here; logging the crew entries showed
 Little Jack's falling 10000, 8280, 7320, 3480, 600, 0 while the hull stayed full. The easy
-ship-battle cheat now holds the crew entries (PR #91; docs/lessons/first-ship-battle.md,
+ship-battle cheat now holds the crew entries (PR #91; the development notes,
 "The HP that counts"; docs/game/ship-battles.md; docs/cheats.md).
 
 ## fn_8021ADA0: ship maximum HP
@@ -297,7 +297,7 @@ Out: the maximum HP, or 0 for invalid input.
 Side effects: none.
 Confirmed: read from code and its decompiled source; it was the one unit that declared the ship
 presets lbl_802D6740 with their real types, the evidence for curating them in
-config/data_layouts.json (PR #91; docs/lessons/first-ship-battle.md "No weapons, then
+config/data_layouts.json (PR #91; the development notes "No weapons, then
 greyed-out cannons", docs/game/ship-battles.md "The ship").
 
 ## fn_8021BAEC: ship preset load
@@ -314,5 +314,5 @@ Side effects: writes the ship state at lbl_8030B7F4 + 0x1568, announces each id
 (fn_801EFF0C), rebuilds the selector list and the stats view (fn_8021B3B4, fn_8021AF94).
 Confirmed: the Blackbeard replay: with the presets swapped as bytes the ids read 0x9001, this
 function rejected them and Little Jack had no weapons; fixed by curating the presets (PR #91;
-docs/lessons/first-ship-battle.md "No weapons, then greyed-out cannons"). The decomp's note
+the development notes "No weapons, then greyed-out cannons"). The decomp's note
 calls the ids party and reserve member ids; the port's docs read them as weapons.

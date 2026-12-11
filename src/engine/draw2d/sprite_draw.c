@@ -417,7 +417,7 @@ void sprite_fill_box(SpriteLineRecord *record, int value, float first,
  * Confirmed: after the Map screen stopped crashing it drew two brown triangles Dolphin
  *   doesn't; skipping draw calls one at a time found this record's +0x08 word declared a
  *   pointer, so colour and coordinates were read 4 bytes late (PR #76;
- *   docs/lessons-learned.md "Open every screen a new scene offers before calling it done").
+ *   the development notes "Open every screen a new scene offers before calling it done").
  */
 f32 sprite_draw_flat_shape(SpriteLineRecord *record) {
     static const int order[2][4] = {{0, 1, 2, 0}, {0, 3, 1, 2}};
@@ -691,7 +691,7 @@ void sprite_draw_textured_quad(QuadTextureList *resource, TexturedQuad *sprite)
  *   sprite_rect_draw); swaps the entry's colour for the scaled one during the draw and restores
  *   it.
  * Confirmed: the Map screen from Shrine Island's menu draws as Dolphin does after the
- *   sprite-group units were fixed (PR #76; docs/lessons-learned.md "Open every screen a new
+ *   sprite-group units were fixed (PR #76; the development notes "Open every screen a new
  *   scene offers before calling it done").
  */
 void sprite_group_draw_marker(SpriteGroup *group, f32 z, f32 scale_rgb, f32 scale_alpha) {
@@ -851,7 +851,7 @@ void sprite_group_draw_temporary(void *arg0, int field_04_wide, int field_06_wid
  *   state; takes a sprite-ring slot per entry (sprite_ring_next_record) and submits it (sprite_draw_record) at
  *   depth screen_depth_map_range(depth + step * i); resets the render mode after.
  * Confirmed: read from code; fixed with the sprite-group units when the Map screen from
- *   Shrine Island's menu crashed (PR #76; docs/lessons-learned.md "Open every screen a new
+ *   Shrine Island's menu crashed (PR #76; the development notes "Open every screen a new
  *   scene offers before calling it done"). Which screens draw through it is not recorded.
  */
 void sprite_group_draw_through_ring(SpriteGroup *table, RingInput *input, u32 flags, u32 stretch,
@@ -943,7 +943,7 @@ void sprite_group_draw_through_ring(SpriteGroup *table, RingInput *input, u32 fl
  *   restored after.
  * Confirmed: opening the Map from Shrine Island's menu crashed here on 0x43e0000000000006, the
  *   group's two words read as one 8-byte pointer; with it and three sibling units fixed the
- *   Map draws as Dolphin does (PR #76; docs/lessons-learned.md "Open every screen a new scene
+ *   Map draws as Dolphin does (PR #76; the development notes "Open every screen a new scene
  *   offers before calling it done").
  */
 void sprite_group_draw_with_texture_list(SpriteGroup *table, u32 flags, s32 mode, s32 draw_flags,

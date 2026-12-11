@@ -140,7 +140,7 @@ Menu button is Start. The Steam and Quick Access buttons stay Steam's.
 The first run on a Deck crashed in the field: x86-64 takes an `extern` array of 16 bytes
 or more as 16-byte aligned, and copied a retail label that isn't with an aligned vector
 move. `tools/port/aligncheck.py` (in tools/checks.sh) keeps every such declaration
-without its first bound (docs/lessons-learned.md, "Retail data and layouts"). Windows x64
+without its first bound (the development notes, "Retail data and layouts"). Windows x64
 had the same hazard.
 
 ## Still to check on a Deck

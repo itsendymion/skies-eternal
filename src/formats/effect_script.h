@@ -1,5 +1,5 @@
 /*
- * The battle effect files as data (docs/effect-scripts.md, docs/design/effect-scripts.md):
+ * The battle effect files as data (docs/effect-scripts.md):
  * the command tables ("%s0.STD", common.std, damage.std), the characters' action record
  * tables ("%s.STD") and the stage archives (battle/sNNN.sst), read from their retail
  * big-endian bytes into a list of typed payloads, and built back.

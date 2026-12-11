@@ -777,7 +777,7 @@ u32 item_sell_price(int value)
  * Side effects: writes the category; when it changed, resets the page, the row and the pager's
  *   +0x0C (slot 5).
  * Confirmed: read from code; its slot 3 read at host +0x40 is the reference shop_has_items and
- *   shop_item_count_by_category were wrong against (PR #54, docs/lessons/layout-transforms-task-views.md).
+ *   shop_item_count_by_category were wrong against (PR #54, the development notes).
  *   Called from shop_item_transaction_menu.
  */
 void shop_step_item_category(u8 *object, u32 arg)

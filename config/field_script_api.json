@@ -1,6 +1,6 @@
 {
  "_comment": [
-  "The Lua API of the field scripts (docs/design/field-scripts.md, decision 0024): the Lua name of every handler of the",
+  "The Lua API of the field scripts (docs/field-scripts.md, decision 0024): the Lua name of every handler of the",
   "field-script interpreter, in the order of the handler_layouts table in src/formats/script_data.c (which holds each",
   "handler's operand layout). tools/scripting/field_api.py generates src/features/scripting/field_api_generated.h (the",
   "decompiler and the compiler read it) and docs/modding/field-api.md; `check` (tools/checks.sh) fails when they are",

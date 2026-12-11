@@ -1630,7 +1630,7 @@ void camera_kind2_setup(u8 *object, u8 *config)
  * Side effects: none.
  * Confirmed: a Blackbeard replay's Down presses left the port's view below the ship, and
  *   Up twice restored it (PR #93; docs/game/world-map.md, "Camera views";
- *   docs/lessons-learned.md, "A replay that runs past the scene it was written for").
+ *   the development notes, "A replay that runs past the scene it was written for").
  */
 s32 worldmap_camera_view_by_dpad(s32 index, s32 flags)
 {

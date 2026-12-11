@@ -6,7 +6,7 @@ displays, 90 on a Steam Deck OLED. The game itself still runs exactly as on the 
 Between two ticks the port redraws the latest tick several times, moving the camera,
 models, colours and scrolling textures part of the way from the tick before. How it
 works, and the measurements behind this page, are in
-[design/high-frame-rate.md](design/high-frame-rate.md).
+the development notes.
 
 ```sh
 skies-eternal --disc <disc> --fps 120
@@ -25,7 +25,7 @@ These are the things a player could notice, and the reason for each.
   the game's state moves on 30 times a second, as on the console. The extra pictures
   only show the moments in between, so the game looks smoother but does not respond any
   faster. Making the game itself run at 60 or 120 is a separate, much larger project
-  ([design/true-high-fps.md](design/true-high-fps.md)).
+  (the development notes).
 - **About 33 ms of extra delay.** An in-between picture needs the tick it leads to, so
   everything is shown one tick (a thirtieth of a second) later than without `--fps`.
   Most players won't feel it; anyone sensitive to input lag can use `--fps-lead`
@@ -162,7 +162,7 @@ showing its result, averaged over 300 ticks (`SKIES_LATENCY`, below):
 Overshoot, as stray pixels a picture (a pixel is stray when a channel lies more than 64
 levels outside the range between the two ticks around the picture, at 2560×1920; mean over
 49 ticks with `fixed=1`). This counts about 50 times what the method in
-[design/high-frame-rate.md](design/high-frame-rate.md) counts, so compare columns only:
+the development notes count, so compare columns only:
 
 | stretch | `--fps` | `--fps-lead` (lead=1) | lead=0.5 |
 |---|---|---|---|
@@ -187,5 +187,5 @@ and worst.
 `SKIES_FPS="name=value,..."` adjusts the blending for testing; the defaults are meant
 for play. `blend=0` turns blending off (every picture is the tick itself, exactly as
 without `--fps`), which is how a suspected `--fps` glitch can be checked. The full list
-is in [design/high-frame-rate.md](design/high-frame-rate.md) and
+is in the development notes and
 `src/features/graphics/frame_rate.c`.

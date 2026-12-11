@@ -201,7 +201,7 @@ HEAP_UNSANITIZED void heap_destroy(s32 pool_index)
  * Side effects: fills the first free descriptor (size >= 0 marks it used) with one free cell
  *   spanning the range and an empty allocated list; poisons the range in debug builds (heap.h).
  * Confirmed: read from code; the heap's host contract (indices, zeroed allocation, 32-byte
- *   alignment, volatile current index) is docs/milestone-2-plan.md 5.4 "Game heap".
+ *   alignment, volatile current index) is the development notes 5.4 "Game heap".
  */
 HEAP_UNSANITIZED s32 heap_create(void *start, void *end)
 {
@@ -239,7 +239,7 @@ HEAP_UNSANITIZED s32 heap_create(void *start, void *end)
  *   descriptor unused (size -1), sets the current heap index heap_current_index to -1 (volatile,
  *   porting rules "Volatile current heap index"), and records the arena bounds in
  *   skies_heap_arena_lo/hi (retail's u32s heap_arena_start_retail/heap_arena_end_retail).
- * Confirmed: read from code; docs/milestone-2-plan.md 5.4 "Game heap".
+ * Confirmed: read from code; the development notes 5.4 "Game heap".
  */
 HEAP_UNSANITIZED void *heap_init_descriptors(void *arenaStart, void *arenaEnd, s32 heapCount)
 {
@@ -325,11 +325,11 @@ HEAP_UNSANITIZED static inline HeapCell *ExtractCell(HeapCell *list, HeapCell *c
  *   again after the free; unlinks the cell from the allocated list
  *   and merges it into the free list (heap_insert_free_cell); poisons the cell in debug builds.
  * Confirmed: the GX drain came from ASan runs where draws read freed game memory (commit
- *   8b9aef8, docs/lessons-learned.md "Host runtime and aurora"); a temporary print of every
+ *   8b9aef8, the development notes "Host runtime and aurora"); a temporary print of every
  *   free here (address, size, caller) found the texture-scroll use-after-free at frame ~30954
- *   (PR #46; docs/lessons/texture-scroll-slot-after-free.md). The --fps copy: --fps 120 runs
+ *   (PR #46; the development notes). The --fps copy: --fps 120 runs
  *   counting the blocks freed each tick and how many the tick's stream read (about 0 to 10
- *   of hundreds), docs/design/high-frame-rate.md "Prototype results".
+ *   of hundreds), the development notes "Prototype results".
  */
 HEAP_UNSANITIZED void heap_free(s32 heapIndex, void *allocation)
 {
@@ -382,7 +382,7 @@ HEAP_UNSANITIZED static inline HeapCell *AddCellToFront(HeapCell *list, HeapCell
  * Side effects: rounds the size up to 32 bytes plus the header; splits the cell when 0x60 bytes
  *   or more remain, else takes it whole; puts the cell at the front of the allocated list;
  *   unpoisons the caller's size in debug builds.
- * Confirmed: read from code; docs/milestone-2-plan.md 5.4 "Game heap" (the cell struct here
+ * Confirmed: read from code; the development notes 5.4 "Game heap" (the cell struct here
  *   has real pointers where heap_create's retail code wrote s32 words, section 3).
  */
 HEAP_UNSANITIZED void *heap_allocate(s32 heapIndex, u32 size)

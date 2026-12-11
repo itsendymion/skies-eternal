@@ -35,7 +35,7 @@ narrow one.
    loaded one: a multiply-add of two constants that a fused source (decision 0013) no
    longer fuses, and a float-to-integer conversion the optimiser folds to `poison`
    because its value is out of range. Then the replay suite against main on the Mac
-   ([docs/regress.md](../regress.md)). Commits that substitute literals change nothing
+   (the development notes). Commits that substitute literals change nothing
    else, and are separate from renames.
 4. **Landed by module, re-run rather than merged.** Threads naming functions and globals
    edit the same sources, so each batch is the tool run on current main for one module

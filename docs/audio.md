@@ -46,7 +46,7 @@ before a disc wait or a poll of the retrace count moves the virtual clock on, it
 once the clock is two fields ahead (`pace_hold`, `src/host/vi.c`). Without that, a load
 that waits on the disc inside one frame ran the clock 0.6 to 0.8 s ahead (a battle's
 start; field scene loads less), and the music stopped for a third of a second and came
-back further into the song (docs/lessons/paced-load-music-gap.md). The virtual clock is
+back further into the song. The virtual clock is
 unchanged by where the host sleeps, so recordings replay the same. `SKIES_PACE_TRACE`
 (below) logs any lead or lag big enough to be heard.
 
@@ -73,7 +73,7 @@ Beside the dump, `FILE.ticks.txt` gives each presented tick's place in it: `<tic
 virtual clock, so a tick lasts as many fields as the game waited, two for most and more
 for a load or a disc wait; pictures captured from the run (`--capture`) go on the
 dump's timeline by these samples, not at a fixed rate, or the sound drifts off them
-(docs/lessons-learned.md, "Put captured pictures on the audio dump's timeline").
+(the development notes, "Put captured pictures on the audio dump's timeline").
 
 `tools/audio/dump_songs.py --disc <image>` dumps every song bank and stream on the disc
 this way (battle banks variant by variant), by default to

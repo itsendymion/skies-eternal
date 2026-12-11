@@ -1796,7 +1796,7 @@ void ship_side_apply_amount_and_status(int mode)
  * Side effects: writes the crew entry's flags (ship_crew_entry_find's entry).
  * Confirmed: the Blackbeard replay's first turn: the retail halfword store at +0x04 tore
  *   the entry's host task pointer and the next lookup faulted at 0x92742508 (PR #91;
- *   docs/lessons/first-ship-battle.md "The first turn").
+ *   the development notes "The first turn").
  */
 void ship_crew_status_flags(int selector)
 {
@@ -2753,7 +2753,7 @@ int ship_match_row_byte_3a_or_52(int arg0, int arg1) {
  * Out: nothing.
  * Side effects: writes ship_battle_table +0x30..+0x5E per slot.
  * Confirmed: read from code; the Blackbeard replay's first turn led to its fix (it read the
- *   maximum instead of the command index) (PR #91; docs/lessons/first-ship-battle.md
+ *   maximum instead of the command index) (PR #91; the development notes
  *   "The first turn").
  */
 void ship_side_entries_to_table(void)
@@ -2826,7 +2826,7 @@ void ship_route_file_free(void) {
  * as it loads (skies_ship_rules_to_host, src/formats/battle_data.c), as every disc file the
  * game reads by width is. Until then ship_ai_evaluate_rule read every rule byte-swapped.
  * Port rule: preserve retail ABI and data assumptions ("Endianness and serialized
- * data"); docs/milestone-2-plan.md section 5.3, "Byte order of disc data".
+ * data"); the development notes section 5.3, "Byte order of disc data".
  *
  * Departure from the decomp: the buffer is allocated with room after the file, which is
  * given the bytes retail's arena had there (skies_ship_rules_retail_tail,

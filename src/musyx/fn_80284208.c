@@ -12,7 +12,7 @@
  *   The decomp's copy was `void fn_80284208(void)`, which worked only while the host
  *   compiler left the argument register alone: the function trace build's wrapper
  *   (docs/coverage.md) did not, and a bank loaded at 0x8, crashing the next sample copy
- *   (Mac run of the shop session with --knock-out, 2026-11-16; docs/lessons-learned.md).
+ *   (Mac run of the shop session with --knock-out, 2026-11-16; the development notes).
  */
 void *fn_80284208(void *samples) {
     return samples;

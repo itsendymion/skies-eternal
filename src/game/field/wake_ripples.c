@@ -380,7 +380,7 @@ void event_flag_motion_task(EventFlagMotionTaskTask *task);
  *   the player's heading, their records in the child's payload; starts and stops the sound;
  *   state 0xFF releases the list and the sound.
  * Confirmed: read from code; it wrote the sprites' records inside the 0x80-byte host task header,
- *   found by the layoutcheck heap sweep and fixed in PR #41 (docs/lessons/actor-slot-width.md).
+ *   found by the layoutcheck heap sweep and fixed in PR #41.
  */
 void player_wake_sprites(PlayerWakeSpritesTask *task)
 {
@@ -1002,7 +1002,7 @@ static inline void start_approach(EventFlagMotionTaskTask *task, FieldActor *obj
  * Confirmed: dumping every actor in the port and Dolphin found the chest actors at motion frame
  *   18 and speed 1.0 in the port, 0 and 0 in Dolphin; a Dolphin write memcheck on +0x190 named
  *   this function's start state, which the decomp's 8-byte pointers made store at +0x194 (PR
- *   #46; docs/lessons-learned.md "Find a field object's difference by dumping every actor in
+ *   #46; the development notes "Find a field object's difference by dumping every actor in
  *   both").
  */
 void event_flag_motion_task(EventFlagMotionTaskTask *task)

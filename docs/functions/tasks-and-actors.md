@@ -16,7 +16,7 @@ Out: the task (the fn_80226704 result is not null-checked).
 Side effects: creates a task with a 0x270-byte actor payload (fn_80226704), sets flag bit 1, points
 slot 0 at the payload and fills its defaults (fn_801C610C).
 Confirmed: read from code; docs/game/tasks-and-actors.md; the object solve
-treats its calls as making actor tasks (PR #59, docs/lessons/layout-transforms-guest-addresses.md).
+treats its calls as making actor tasks (PR #59, the development notes).
 
 ## fn_80226060: release a task
 
@@ -31,5 +31,5 @@ Side effects: writes state 0xFF at +0x19 and calls the task's function; otherwis
 0x40; always sets flag 0x10.
 Confirmed: read from code; docs/game/tasks-and-actors.md; its local-copy call
 `callback = task->callback; callback(task)` was what the object solve first failed to recognise
-(PR #59, docs/lessons/layout-transforms-guest-addresses.md); on the stack of the a028ea07.mld unload
-(docs/lessons/texture-scroll-slot-after-free.md).
+(PR #59, the development notes); on the stack of the a028ea07.mld unload
+(the development notes).

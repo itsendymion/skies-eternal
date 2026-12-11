@@ -3161,7 +3161,7 @@ s32 script_cmd_wait_file(u32 flags, RouteParserState *state) {
  * Side effects: steps the cursor past the offset word; releases the entry (field_data_unload_base_name), which
  *   frees the file and kills its tasks (field_data_release_path -> field_data_teardown -> task_release).
  * Confirmed: a release run under lldb caught it unloading a028ea07.mld at frame 30937
- *   (docs/lessons/texture-scroll-slot-after-free.md, PR #46).
+ *   (the development notes, PR #46).
  */
 int script_cmd_release_file(u32 flags, ScriptCmdLoadPairTableParserState *stream) {
     if (flags & 1) {

@@ -848,7 +848,7 @@ void route_path_install_default(void *owner) {
  *   path (route_path_sample, route_object_draw_plain_wrapped), decrements the owner's count at the end and destroys
  *   its task.
  * Confirmed: hashing MEM1 per frame found its lifetimes following ASLR: it took the path's
- *   keyframe count from the high half of a host pointer (docs/lessons-learned.md, "Find a
+ *   keyframe count from the high half of a host pointer (the development notes, "Find a
  *   nondeterminism by bisecting state").
  */
 void route_path_particle(RouteTask *task) {

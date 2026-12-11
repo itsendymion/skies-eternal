@@ -1,6 +1,6 @@
 /*
  * The battle effect files of the player's disc as Lua, in --extract-scripts and
- * --verify-scripts (decision 0028, docs/design/effect-scripts.md).
+ * --verify-scripts (decision 0028, docs/effect-scripts.md).
  *
  * Nothing converted from a disc is ever committed: the repository holds this converter,
  * and each player runs it on their own disc. <dir>/retail gains:

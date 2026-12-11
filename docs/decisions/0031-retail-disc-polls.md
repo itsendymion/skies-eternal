@@ -10,7 +10,7 @@ MusyX's stream callback inside the AI interrupt. While a streamed song's refill 
 flight, those questions ran the clock past the field the frame had reached, so the tick
 took 3 to 13 fields instead of 2. `--pace` showed each as a hitch, once a second, and
 Endymion saw it as an uneven staff roll in session 44. Dolphin plays those ticks in two
-fields (docs/lessons/stream-refill-judder.md).
+fields.
 
 **Decision:**
 

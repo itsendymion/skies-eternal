@@ -179,7 +179,7 @@ compiled, so the first time each scene plays things appear late: on the Odin 3's
 of the intro (2026-12-09) Endymion saw "a lot of stuff pop into existence". Recorded with the
 cache emptied and again with it filled, the filled runs match frame for frame, and the
 empty one draws the fortress's searchlights about half a second late
-([lessons-learned.md](lessons-learned.md), "A new install has no shader pipelines").
+(the development notes, "A new install has no shader pipelines").
 
 Aurora merges `initial_pipeline_cache.db` into its cache at startup and compiles every
 config in it in the background, the earliest used first. It opens the file through SDL by

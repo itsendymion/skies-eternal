@@ -912,7 +912,7 @@ void ship_choice_grid_set_cell_value(int row_wide, int column_wide, int value_wi
  * Out: nothing.
  * Side effects: writes slots[row][column][0] of the record's 8x4x4 grid at +0x09.
  * Confirmed: the first ship battle's replay crashed here clearing the empty columns while
- *   it read slot 0 at raw +0x24 (PR #91; docs/lessons/first-ship-battle.md).
+ *   it read slot 0 at raw +0x24 (PR #91; the development notes).
  */
 void ship_choice_grid_set_slot(int row_wide, int column_wide, int value_wide) {
     signed char row = (signed char)row_wide;
@@ -969,7 +969,7 @@ void ship_choice_grid_set_slot_and_row(ShipChoiceGridSetSlotAndRowCommand *comma
  * Out: nothing.
  * Side effects: writes byte 0 of ship_choice_grid's record (slot 0).
  * Confirmed: read from code; read slot 0 at raw +0x24 until the first ship battle's
- *   replay reached it (PR #91; docs/lessons/first-ship-battle.md).
+ *   replay reached it (PR #91; the development notes).
  */
 void ship_choice_grid_show_or_hide(int arg0) {
     if ((*(void * *)&ship_choice_grid) != 0) {

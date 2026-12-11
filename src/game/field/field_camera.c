@@ -3225,7 +3225,7 @@ static inline float dot_xz_80094410(float a, float b, float c, float d)
  * Side effects: the probes write the owner's collision results.
  * Confirmed: read from code. Retail tail-calls camera_find_clear_heading and both follow
  *   camera steps read the result; the copy was declared void until tools/port/voidresult.py
- *   flagged it (docs/lessons-learned.md, "Host runtime and aurora"; 2026-11-16).
+ *   flagged it (the development notes, "Host runtime and aurora"; 2026-11-16).
  */
 int camera_probe_path_sides(int selector, int angle, Vec3f *destination, Owner *owner)
 {
@@ -6083,7 +6083,7 @@ static void fn_80097B0C_template_to_host(void)
  *   background with flat white, black and green blocks for one frame before the shatter
  *   (session 35, frame 29,589, the boss on the world map). Without the draw the frame shows
  *   as drawn, and the shatter (screen_transition_grid_draw) draws the same capture correctly from the next
- *   frame. Why the same-frame sample is stale is not settled (docs/lessons-learned.md).
+ *   frame. Why the same-frame sample is stale is not settled.
  * Confirmed: session 35 replayed to frame 29,589 with every frame captured: the frame
  *   matches 29,588's scene and 29,590's shatter is unchanged; the template's texture
  *   coordinates (0 to 160 by 5, 230 to 240, at 8 fractional bits) and vertices (-320..320,

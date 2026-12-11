@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Soak tests with random battles (docs/soak-tests.md).
+"""Soak tests with random battles.
 
     soak.py zones  --session 30 [--build BIN] [--frames N]
         Replays the session with the zone and mode words watched and lists the

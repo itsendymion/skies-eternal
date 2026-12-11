@@ -2,7 +2,7 @@
 
 The port can play the enemies' decisions, on foot and in ship battles, through Lua
 scripts converted from the player's own disc ([decision 0023](decisions/0023-scripting-language.md); the survey of
-the formats and the reasons are in [design/enemy-scripts.md](design/enemy-scripts.md)).
+the formats and the reasons are in the development notes).
 The questions, pickers and actions a script can use are listed in
 [modding/enemy-api.md](modding/enemy-api.md) (on foot) and
 [modding/ship-api.md](modding/ship-api.md) (ship battles), generated from
@@ -227,7 +227,7 @@ With `--scripts` the game writes them over the block as it loads it, before the 
 
 A ship-battle route's rule file holds one rule per round, four rounds to a turn: a test,
 a value, and the play for when the test passes and when it fails (the format is in
-[design/enemy-scripts.md](design/enemy-scripts.md)). Each file becomes one `ship_ai`
+the development notes). Each file becomes one `ship_ai`
 call:
 
 ```lua

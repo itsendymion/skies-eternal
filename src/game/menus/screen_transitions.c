@@ -133,7 +133,7 @@ void transition_screen_show_state0_records(void)
  * Side effects: steps state word 0xC1 through 0, 2, 3, 0x0C, 0x12, 0x18 and 0x13, clearing state
  *   words and publishing the next screen.
  * Confirmed: read from code. It was one of the 4 overrides that already compiled to the decomp's
- *   IR (retired in PR #54, docs/lessons/layout-transforms-task-views.md), then came back to read
+ *   IR (retired in PR #54, the development notes), then came back to read
  *   slot 0 at host +0x28 in the never-run audit (PR #85).
  */
 int transition_screen_run(void)

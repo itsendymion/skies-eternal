@@ -368,7 +368,7 @@ void *texture_slot_acquire(ScrollSlotsFields *manager, void *key, ScrollTextureL
  * Side effects: none.
  * Confirmed: the scene load after Antonio's battle crashed in this family; this unit
  *   declared the links as pointers and was fixed with texture_slot_sample_grid (PR #45;
- *   docs/lessons-learned.md "A Ninja texture list keeps retail layout wherever it goes").
+ *   the development notes "A Ninja texture list keeps retail layout wherever it goes").
  */
 s32 texture_slot_compare_lists(TextureList *arg0, TextureList *arg1) {
     u32 count;
@@ -557,7 +557,7 @@ void texture_slot_init_buffers(ScrollSlotBuffers *slot, void *key, void *resourc
  *   entry index), or null when there are none or the allocation fails.
  * Side effects: allocates the points (arena_allocate_tracked).
  * Confirmed: in a run, the scene load after Antonio's battle crashed here on the list's
- *   links read as pointers (PR #45; docs/lessons-learned.md "A Ninja texture list keeps
+ *   links read as pointers (PR #45; the development notes "A Ninja texture list keeps
  *   retail layout wherever it goes").
  */
 Point *texture_slot_sample_grid(u16 *count, Resource *resource, int step_x_wide, int step_y_wide)
@@ -766,7 +766,7 @@ void texture_slot_draw_model_with_motion(s32 kind, ScrollHandle *object, f32 amo
  *   (render_texture_select_list) and draws the model (model_draw_with_staged_command). The port draws nothing for a slot
  *   detached from its freed file (no model; src/game/include/uv_slots.h).
  * Confirmed: session 25 crashed at frame 67356 drawing a detached slot's frame 1 from a
- *   one-texture list; with the skip the replay runs on (docs/lessons-learned.md, "A port fix
+ *   one-texture list; with the skip the replay runs on (the development notes, "A port fix
  *   that detaches ...").
  */
 void texture_slot_draw_model(s32 kind, ScrollHandleFields *slot, int index_wide)

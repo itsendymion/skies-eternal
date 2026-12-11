@@ -51,7 +51,7 @@ The field records most of its draws into display lists and replays them later, s
 the order in which the game's code issues draws is not the order the GPU sees them, and
 any GX state set between two recorded draws lands inside a list. The port's
 `--real-clouds` loads the depth range on every draw for this reason
-([lessons-learned.md](../lessons-learned.md)).
+(the development notes).
 
 ## The world map's altitudes
 

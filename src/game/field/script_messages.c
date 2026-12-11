@@ -2907,7 +2907,7 @@ static inline void banner_set(DiscoveryBannerDrawBanner *banner, f32 x, int y_wi
  * Side effects: prints two text nodes in 0xFF201008 and draws the actor's picture (screen_rectangle_draw_textured).
  * Confirmed: the text was all but transparent (colour bytes written in memory order, alpha
  *   0x08); with the packed word, the card matches Dolphin pixel for pixel from Endymion's save
- *   (PR #71, docs/lessons-learned.md, "Play the game to find crashes no route reaches").
+ *   (PR #71, the development notes, "Play the game to find crashes no route reaches").
  */
 void discovery_banner_draw(f32 y, f32 timer, s32 index) {
     DiscoveryBannerDrawOwner *owner;
@@ -2971,7 +2971,7 @@ void discovery_banner_draw(f32 y, f32 timer, s32 index) {
  * Confirmed: Endymion's world-map session crashed at the first discovery (Pirate's Grave): the
  *   stack record's host view moved its fields, so the record kept type 0 (`if`) and a null
  *   cursor, and the effect state was read at three host layouts; after the fixes the event
- *   plays frame-aligned with Dolphin from the same save (PR #71; docs/lessons-learned.md "Play
+ *   plays frame-aligned with Dolphin from the same save (PR #71; the development notes "Play
  *   the game to find crashes no route reaches"; docs/game/world-map.md "Discoveries").
  */
 void discovery_card_start_particles(u32 identifier)
@@ -3160,7 +3160,7 @@ static inline s32 input_pressed(void)
  *   (script_message_show_text); starts the fanfare and keeps its handle at field_script_state +0x157C.
  * Confirmed: Endymion's hand-sailed session crashed at the Pirate's Grave; three layout bugs
  *   fixed along this event, after which it plays frame-aligned with Dolphin and the card
- *   matches pixel for pixel (PR #71; docs/lessons-learned.md "Play the game to find crashes
+ *   matches pixel for pixel (PR #71; the development notes "Play the game to find crashes
  *   no route reaches"; docs/game/world-map.md "Discoveries").
  */
 s32 script_cmd_hakken(int flags_wide, ScriptTask *task)
@@ -3745,7 +3745,7 @@ static inline s32 queue_request(u32 identifier, u32 tag, u32 kind)
  *   0x34-byte record of type 99 (tag 2) or 98 (tag 1) with script_task_record_insert.
  * Confirmed: with the decomp's host view the record kept type 0 (`if`) and a null cursor, and
  *   field_script_runtime_tick faulted at address 4 when the Pirate's Grave was found; found from Endymion's
- *   save with an lldb watchpoint (PR #71, docs/lessons-learned.md).
+ *   save with an lldb watchpoint (PR #71, the development notes).
  */
 s32 script_request_queue(u32 identifier)
 {

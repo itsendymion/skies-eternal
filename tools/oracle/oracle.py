@@ -28,7 +28,7 @@ Commands:
   calls       break on a retail function and log its r3, the 4 bytes at a pointer
               register and the caller, once per distinct combination
   breakcheck  break on a function and count the stops Dolphin lets go by unseen, from
-              its own hit counter (docs/lessons/dolphin-unseen-stops.md)
+              its own hit counter
   press       replay a --press route (tools/routes) on controller 1, at Dolphin's
               presented frames, then wait to a given frame
   replay      play a --record-pad file on controller 1 at its presented frames, with
@@ -317,7 +317,7 @@ def cmd_breakcheck(args) -> int:
     poll status until Dolphin has left it; status polls and memory reads while the game runs),
     and compares each seen stop's hit count (Dolphin's own counter, last_pause.match.num_hits)
     with the last one: a step of more than one is a stop that never reached the harness
-    (docs/lessons/dolphin-unseen-stops.md)."""
+    (the development notes)."""
     dolphin = Dolphin(args.socket)
     address = int(args.address, 16)
 
@@ -1836,7 +1836,7 @@ def main() -> int:
     p.add_argument("--cast", type=Path, metavar="FILE",
                    help="(--follow) the port's --autopilot file: from its `at` frame, play its queue lines "
                         "as its cast step does, each member's next turn when its command ring opens, instead of "
-                        "the recording's presses (docs/spell-tests.md)")
+                        "the recording's presses")
     p.add_argument("--sparring-from", type=int, metavar="FRAME",
                    help="as the port's --sparring-from: --easy-battles until this (port) frame, then the party "
                         "and the enemies held at full HP (implies --easy-battles)")
@@ -1865,7 +1865,7 @@ def main() -> int:
     p.add_argument("--follow-gap", type=float, default=FOLLOW_PLACE_GAP, metavar="UNITS",
                    help="units off the port's path at which the follower places the player "
                         f"(default {FOLLOW_PLACE_GAP:g}); 0 places him, and his heading, every frame, "
-                        "which session 41's cabinet door needed (docs/lessons-learned.md)")
+                        "which session 41's cabinet door needed")
     p.add_argument("--follow-rng", type=Path, metavar="RNG_FILE",
                    help="--follow: the port run's --trace-rng file; before each port frame, write the "
                         "random state the port had after the frame before (game_rand's lbl_803469A8). "
@@ -1895,7 +1895,7 @@ def main() -> int:
                         "write STATE as rand's state before the call goes on: the port's state at that same "
                         "call, from a trace in the port. A frame-start write can't reach a draw in a frame "
                         "that draws throughout: Zelos computes each round's rolls in the frame its "
-                        "7-a-frame effect ends (docs/lessons-learned.md). Repeat it for more functions")
+                        "7-a-frame effect ends. Repeat it for more functions")
     p.add_argument("--follow-rng-log", type=Path, metavar="FILE",
                    help="--follow: write Dolphin's random state (lbl_803469A8) at each followed frame, "
                         "before --follow-rng writes it, as 'port frame, Dolphin frame, state'")

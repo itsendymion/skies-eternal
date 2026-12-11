@@ -61,7 +61,7 @@ strength by that length at the pixel it inks and normalises the normals it compa
 fog has to come from the draw: the game sets it per draw, with far planes that change its
 curve. Without it, islands deep in the world map's fog (420 to 1280, against a far plane
 of 60000) kept near-black outlines that came and went as the ship turned
-([lessons/ink-in-fog.md](lessons/ink-in-fog.md)). `SKIES_CEL_INK_FOG=0` inks without the
+(the development notes). `SKIES_CEL_INK_FOG=0` inks without the
 fog fade, for comparing.
 
 ### When the pass runs
@@ -82,7 +82,7 @@ city starts a frame with a 2D quad before any 3D (the projection left over from 
 frame is perspective, so the frame "had 3D" from its first switch): the ink ran on the
 empty frame at that switch, the scene was drawn over it, and those frames (5200 and 5480
 of the session 30 replay) had no outlines at all. Found by the painterly prototype's
-captures (branch claude/project-thread-tybruk), which missed the same frames and the
+captures, which missed the same frames and the
 Dark Rift's; a trace of frame 5200 showed the pass running before the scene.
 
 A post pass that copies the frame and draws it back runs before its first switch to 2D,

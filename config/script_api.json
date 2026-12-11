@@ -1,6 +1,6 @@
 {
   "_comment": [
-    "The Lua API of the enemy scripts (docs/design/enemy-scripts.md, decision 0023): each Lua call and the retail",
+    "The Lua API of the enemy scripts (docs/enemy-scripts.md, decision 0023): each Lua call and the retail",
     "table entry it stands for. tools/scripting/script_api.py generates src/features/scripting/script_api_generated.h",
     "(the converter, the runtime binding and the checker all read it) and docs/modding/enemy-api.md from this file;",
     "`check` (tools/checks.sh) fails when they are stale. Edit this file, then run `generate`.",

@@ -4,11 +4,11 @@
  * state is the C library rand()'s seed game_rand_state (game_rand steps it), which the
  * battles and the field reseed from the OS tick; under --fast two runs of the same
  * route draw the same stream unless the code differs. A stream that diverges names
- * the first frame whose random draws changed (docs/lessons-learned.md).
+ * the first frame whose random draws changed.
  *
  * --trace-dvd <file>: every disc read's request and completion with the presented
  * frame, "frame req|done offset length", for comparing load timing with Dolphin
- * (docs/lessons/boss-intro-load-lag.md).
+ * (the development notes).
  *
  * --trace-pos <file>: the player actor's position and heading at every presented frame
  * when it changes, "frame x y z heading" (heading in the game's 65536-per-turn units),

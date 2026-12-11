@@ -381,7 +381,7 @@ static void set_array(GXAttr attr, const void *base, u8 stride, bool little_endi
  *   the memory it lies in (the retail image, read in host order, or the game heap, read
  *   big-endian); logs once for an array outside both.
  * Confirmed: read from code; the size the SDK form lacks is the contract in
- *   docs/milestone-2-plan.md (section 4, "GXSetArray needs a size").
+ *   the development notes (section 4, "GXSetArray needs a size").
  */
 void fn_8024DA00(GXAttr attr, const void *base, int stride_wide) {
     set_array(attr, base, (u8)stride_wide, false); /* skies: narrowed on entry, as on PowerPC (decision 0013) */

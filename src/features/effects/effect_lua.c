@@ -1,6 +1,6 @@
 /*
  * The battle effect files as Lua tables: the constructors, the writer and the compiler
- * (effect_lua.h; docs/design/effect-scripts.md).
+ * (effect_lua.h; docs/effect-scripts.md).
  */
 
 #include "effect_lua.h"

@@ -1082,7 +1082,7 @@ static inline void finish_segment(BattleStagePathHandlerTaskObject *task, Battle
  *   state 4.
  * Confirmed: read from code. Its step and fade arithmetic contracts to fused multiply-adds
  *   as retail's fp_contract pragma asks (0 before the 2026-10-08 rewrite, 2 after; PR #70,
- *   decision 0013, docs/lessons-learned.md "#pragma fp_contract on").
+ *   decision 0013, the development notes "#pragma fp_contract on").
  */
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
 void battle_stage_path_handler(BattleStagePathHandlerTaskObject *task)

@@ -1604,10 +1604,10 @@ unsigned int skies_aster_wall_ambient = 0xFFFFFF;
  *   draws through the first bank's lit walker (chunk_cpu_walk_strips_lit_bank1) and restores the set
  *   (scene_light_restore_set). So the pebbles take the light's direction and colour but never the
  *   tint. skies_aster_wall_ambient scales that ambient (look_hooks.h): retail's 1.0
- *   unless --day-night sets it (docs/design/day-night-cycle.md, "Step 3 results").
+ *   unless --day-night sets it (the development notes, "Step 3 results").
  * Confirmed: Dolphin task-state tests (PR #68; docs/game/world-map.md, "The cloud walls are
  *   storms on a grid"); patching it in Dolphin needs a state reload (PR #67;
- *   docs/lessons-learned.md, "Dolphin's JIT keeps running a function you patched over").
+ *   the development notes, "Dolphin's JIT keeps running a function you patched over").
  *   The ambient: a trace of the port at the rock field (1745, 40, 1746) on 2026-11-15,
  *   where skipping chunk_cpu_walk_strips_lit_bank1 removed the pebbles and every strip it drew under the
  *   0x808080 ambient was one of theirs.
@@ -1767,7 +1767,7 @@ done:
  *   is the two-pass back/front draw that fades the wall); ends when its gate is set.
  * Confirmed: killing the 20 fldStorm1 tasks in Dolphin removes the walls; in the port they
  *   draw since PR #68 (docs/game/world-map.md, "The cloud walls are storms on a grid";
- *   docs/lessons-learned.md, "A host stand-in that reads an SDK object").
+ *   the development notes, "A host stand-in that reads an SDK object").
  */
 void fld_storm1_wall_task(FldAsterWallTaskTask *task) {
     FldStorm1WallTaskRoute *route = (FldStorm1WallTaskRoute *)task->route_24;

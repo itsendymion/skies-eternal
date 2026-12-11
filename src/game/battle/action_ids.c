@@ -464,7 +464,7 @@ accept_done:
  * Confirmed: read from code. The table must stay a pointer: the decomp passes it as an int,
  *   which compiles to the same arm64 code but not the same IR, and x64 does not keep an int's
  *   upper half, so this override did not retire (PR #54;
- *   docs/lessons/layout-transforms-task-views.md "Same instructions, not the same code").
+ *   the development notes "Same instructions, not the same code").
  */
 s16 battle_match_dispatch_resource_tables(void *object, int first, int second, void *third, Node *list) {
     Node *node = list;

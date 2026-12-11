@@ -1,6 +1,6 @@
 /*
  * Field scripts (.sct) as Lua: the decoder, the decompiler, the compiler and the normal-form
- * checker (decision 0024, docs/design/field-scripts.md, docs/modding/field-scripts.md).
+ * checker (decision 0024, docs/field-scripts.md, docs/modding/field-scripts.md).
  *
  * A converted script is a Lua file in a subset this module compiles back to the bytecode
  * the game's interpreter runs, so the game keeps its interpreter and its timing. The

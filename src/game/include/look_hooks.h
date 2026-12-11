@@ -2,7 +2,7 @@
  * Colours a host feature can set for what retail draws in a fixed colour. Each holds
  * retail's value (white) unless a feature sets it, so with no feature on every frame is
  * the retail one. Set by --day-night on the world map (src/features/worldmap/day_night.c,
- * docs/design/day-night-cycle.md, "Step 2 results"; Endymion, 2026-11-15). RGB, 0xRRGGBB.
+ * the development notes, "Step 2 results"; Endymion, 2026-11-15). RGB, 0xRRGGBB.
  */
 #ifndef SKIES_LOOK_HOOKS_H
 #define SKIES_LOOK_HOOKS_H

@@ -1,5 +1,5 @@
 /*
- * High frame rate (--fps and --fps-lead, docs/design/high-frame-rate.md, docs/fps.md). Off
+ * High frame rate (--fps and --fps-lead, docs/fps.md). Off
  * by default; a port enhancement with no console counterpart.
  *
  * The game ticks 29.97 times a second (one frame per two fields). With --fps=<n>, each
@@ -12,7 +12,7 @@
  *
  * --fps shows the pictures behind the tick: from the tick before up to this one, so each
  * tick is seen in full a tick after it was drawn. --fps-lead shows them ahead
- * (docs/design/true-high-fps.md, option B): the tick itself as soon as it is drawn, then
+ * (docs/fps.md, option B): the tick itself as soon as it is drawn, then
  * the camera, models and scrolling textures carried on at the rate they moved between the
  * last two ticks (aurora_replay_draw_at), while colours and fades keep --fps's timing (a fade
  * is never guessed ahead).
@@ -36,7 +36,7 @@
  * texswap, runmotion, runfromstill, farcamera, seams, camerascrew, cutturn, cutturnratio and
  * cutturnmax (stillworld, samematerial, screenpairs, worldjump, snapturn, snapjoin, texswap,
  * runmotion, runfromstill, farcamera, seams, camerascrew and cutturn at 0 turn their rule off;
- * docs/design/high-frame-rate.md, "Pairs that agree on how they look", and "Camera cuts")
+ * the development notes, "Pairs that agree on how they look", and "Camera cuts")
  * and debug (1 logs a summary,
  * 2 or more also each record and its partner every debug-1 ticks, 3 or more each position
  * draw and its partner every tick; the port's debugfrom=<tick> and debugto=<tick> keep it to
@@ -66,7 +66,7 @@
  *   tasks=<ticks>      every this many ticks, logs the last tick's tasks that drew: callback
  *                      address (and name, where the platform can say), draws
  *
- * Views and tasks (docs/design/true-high-fps.md, step 2) are marked in each tick's stream
+ * Views and tasks (docs/fps.md, step 2) are marked in each tick's stream
  * whenever the option is on: the camera where render_camera_look_through loads it, and the task whose
  * callback is running (task_run_scheduler_pass, task_run_deferred_queue), or whose display list is called
  * (translucent lists, recorded by a task and called after the task pass). Nothing uses
@@ -323,7 +323,7 @@ static void read_tunables(void) {
  *   Reads SKIES_FPS first. --capture still
  *   saves each tick's own frame, and with --fps each of its pictures too
  *   (frame_<n>_<k>.png).
- * Confirmed: Mac runs 2026-11-15 (docs/design/high-frame-rate.md, prototype results;
+ * Confirmed: Mac runs 2026-11-15 (docs/fps.md, prototype results;
  *   fixed=1 under --fast: the texture-coordinate scans of the opening and s35).
  */
 int skies_frame_rate_configure(const char *value, int fast, int lead_option) {
@@ -475,7 +475,7 @@ float skies_frame_rate_lead(void) { return ahead ? lead : -1.0f; }
  * Side effects: while a tick can still be replayed, keeps a copy of the block's bytes
  *   (or, past FREED_MAX blocks or FREED_BYTES_MAX bytes, marks the tick as not
  *   replayable), for skies_frame_rate_frees_unchanged. Nothing when --fps is off.
- * Confirmed: Mac runs 2026-11-15 (world map, battles: docs/design/high-frame-rate.md).
+ * Confirmed: Mac runs 2026-11-15 (world map, battles: docs/fps.md).
  */
 void skies_frame_rate_note_free(const void *block, unsigned int size) {
     if (pictures == 0 || !tick_live || freed_overflow) {
@@ -748,7 +748,7 @@ void skies_frame_rate_tick_end(int replayed) {
  *   tick's last camera, for SKIES_FPS=viewtest. Nothing when the option is off or no tick is
  *   being kept.
  * Confirmed: read from code (render_camera_build_view_matrix builds the view and stores it as the current
- *   matrix, render_camera_roll_view rolls it there); the Mac runs are in docs/design/true-high-fps.md.
+ *   matrix, render_camera_roll_view rolls it there); the Mac runs are in docs/fps.md.
  */
 void skies_frame_rate_view(const float *view) {
     if (pictures == 0 || !tick_open) {
@@ -769,7 +769,7 @@ void skies_frame_rate_view(const float *view) {
  * Side effects: marks the task in the tick's GX stream (aurora_replay_task, the task's
  *   address as its id); notes it for tasks= and hides its draws for hidetask= when its
  *   callback is the one named.
- * Confirmed: read from code; the Mac runs are in docs/design/true-high-fps.md.
+ * Confirmed: read from code; the Mac runs are in docs/fps.md.
  */
 void *skies_frame_rate_task(void *task) {
     void *previous = current_task;
@@ -843,7 +843,7 @@ const SkiesStepClock *skies_frame_rate_step_clock(void) { return &step_clock; }
  *   picture's camera (aurora_replay_set_camera): the tick's last view turned that far about
  *   its own up axis, so the 3D scene turns and the HUD does not; at 0 the view itself, which
  *   must leave every picture as it was.
- * Confirmed: Mac runs, docs/design/true-high-fps.md.
+ * Confirmed: Mac runs, docs/fps.md.
  */
 void skies_frame_rate_before_picture(int step, int steps, float motion) {
     step_clock.step = step;

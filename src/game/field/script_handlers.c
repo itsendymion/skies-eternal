@@ -761,7 +761,7 @@ void attached_model_place(Owner *owner)
  * (collision_list_update_world reads it), so the +0x24/+0x28 words that point it at the actor's
  * vectors are guest addresses, stored with GUEST() as field_route_default_handler stores them; host
  * pointers there overwrote +0x28..+0x2F and crashed collision_list_update_world in Upper Valua
- * (docs/lessons-learned.md). The task's slot 0 is at host +0x28 (task.h);
+ * (the development notes). The task's slot 0 is at host +0x28 (task.h);
  * attached_model_copy_route_state, installed as script callback 13, is a retail function.
  * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
  * Decision 0008 and Decision 0009 (task header and actor layout).

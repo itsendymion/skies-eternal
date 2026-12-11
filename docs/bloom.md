@@ -69,7 +69,7 @@ effects drawn in perspective (the save crystals, sparkles), and the HUD last. Bl
 the save crystals entirely. So with bloom on, the hook counts whole-frame colour copies
 (`skies_cel_shade_before_copy`), and while one has been made and the pass still has
 lists to draw (`lbl_80347274`, its count, which it zeroes when done) a 2D load
-doesn't bloom; the HUD's 2D load after the effects does (docs/lessons-learned.md).
+doesn't bloom; the HUD's 2D load after the effects does.
 
 ## Presets and tunables
 

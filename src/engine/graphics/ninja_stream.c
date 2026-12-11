@@ -186,7 +186,7 @@ nonnull:
  * Confirmed: Endymion's session crashed beside Shrine Island, reproduced from his save: the
  *   fault was here, on 0x918a439c918a4818, the model's first two words taken as one 8-byte
  *   pointer by the caller's view; after the vertex-set family's overrides the arrival matches
- *   Dolphin from the same save (PR #75; docs/lessons-learned.md "A unit family that never ran
+ *   Dolphin from the same save (PR #75; the development notes "A unit family that never ran
  *   on the host can hide behind one fault").
  */
 int ninja_count_vertices(u16 *node)

@@ -134,7 +134,7 @@ replayed exactly as on main with no rate flag. On session 40's dungeon from fram
 630 at 1/4x, 1x, 2x and 4x, within 3% of 1/k at 1x to 4x once the frames each battle's
 aftermath takes are set aside, and the world-map sail from 31,100 went the same way. With
 the rates set on the menu at the stretch's start (a flag would also scale the battles the
-replay passes on the way, docs/lessons-learned.md), the first battle gave 3x the gold,
+replay passes on the way, the development notes), the first battle gave 3x the gold,
 2x Vyse's experience and 4x the magic experience, as the results screen showed; Anguila
 (s35, a ship battle) gave 3x the gold and 2x the experience. With B held, 19,500 frames
 of walking at 4x met no battle; on the world map B does nothing else to the ship.
@@ -296,7 +296,7 @@ game's properties (Action Replay tab) or under `[ActionReplay]` in `GEAE8P.ini`,
 port. An AR code writes from boot, so it matches `0+` rather than a later FRAME.
 
 The port's frame numbers aren't exactly Dolphin's. Around a scene change, the port's
-frame N can be Dolphin's N + 1 (docs/lessons-learned.md, "Align a pose difference by
+frame N can be Dolphin's N + 1 (the development notes, "Align a pose difference by
 content"). To mirror a one-off write at a battle's start, make it on a frame after
 both runs have created the battle's members, during the battle's opening camera. On
 the opening route (`tools/routes/opening-second-battle.txt`, `--fast`), the first

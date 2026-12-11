@@ -854,7 +854,7 @@ s32 collision_push_scan_core(Vec3f *out, Vec3f *start, Vec3f *end, CollisionPush
  * Confirmed: retail tail-calls collision_push_scan_core, so its r3 is the result, and the
  *   ship's callers test it. The copy was declared void and returned it only while the host
  *   compiler made the same tail call; it returns it outright since the function trace build
- *   (docs/lessons-learned.md, "Host runtime and aurora"; 2026-11-16).
+ *   (the development notes, "Host runtime and aurora"; 2026-11-16).
  */
 s32 collision_push_scan(void* first, void* second, void* third, void* fourth) {
     return ((s32 (*)(void *, void *, void *, void *, Callback, Callback))collision_push_scan_core)(first, second, third, fourth, collision_push_floor_open, collision_push_floor_blocked);
@@ -1147,7 +1147,7 @@ s32 landing_spot_find(Vec3f *position, Vec3f *current, Vec3f *direction,
  * Side effects: raises the position to the nearer surface, writes its flags and the hit's
  *   query state.
  * Confirmed: ASan stopped the world map at ~34500 on ground_floor_named_mesh's 0x34-byte copy into a
- *   0x32-byte local (PR #46; docs/lessons-learned.md, "A callee that copies a whole record";
+ *   0x32-byte local (PR #46; the development notes, "A callee that copies a whole record";
  *   docs/game/world-map.md, "What stops the ship").
  */
 s32 sky_surface_probe(Vec3f *position, u16 *surface_flags,

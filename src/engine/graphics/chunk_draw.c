@@ -406,11 +406,11 @@ static u32 tinted(u32 color, u32 tint)
  *   texture index), the cull mode per strip, and sends each strip; adds the vertex count
  *   to frame_vertex_count. The colour is the vertex's (0xFFFFFF00 at a wall's edge, 0xFFFFFFFF
  *   inside), which chunk_draw_setup_translucent_tev's second TEV stage multiplies with the texture.
- *   Departure from retail (--day-night, docs/design/day-night-cycle.md, "Step 2
+ *   Departure from retail (--day-night, the development notes, "Step 2
  *   results"): with skies_lit_model_tint other than white, the colour's RGB is
  *   multiplied by it; alpha is kept.
  * Confirmed: the cloud walls draw and match Dolphin's vertices and UVs in traces (PR #68;
- *   docs/lessons-learned.md, "A host stand-in that reads an SDK object must read the
+ *   the development notes, "A host stand-in that reads an SDK object must read the
  *   layout of whoever filled it"); in Dolphin (2026-11-15) the walls' vertex colours are
  *   0xFFFFFF00 and 0xFFFFFFFF (docs/game/world-map.md, "How a wall fades"); in the port
  *   (2026-11-15) a tint set by --day-night darkened the walls at night ("Step 2 results").

@@ -424,7 +424,7 @@ void sb_tama00_route_task(SbTama00RouteTaskTask *task);
  *   discovery_particles_move_fade, colour discovery_particles_segments, rotate discovery_particles_rotate), draws the vertex list; when
  *   finished moves the owner to mode 2.
  * Confirmed: seen in the port and Dolphin from the same save; the Pirate's Grave crashed in
- *   the family until PR #71 (docs/game/world-map.md, "Discoveries"; docs/lessons-learned.md,
+ *   the family until PR #71 (docs/game/world-map.md, "Discoveries"; the development notes,
  *   the discovery effect's 0x88-byte state).
  */
 s32 discovery_particle_task(DiscoveryParticleTaskTask *task, DiscoveryParticleTaskWork *work)
@@ -881,9 +881,9 @@ static const f32 lbl_8034A038_8011FC10 = 0.0f;
  *   0x80..0xFE); sets the quad corners from a random spread (+0x50); three random words into
  *   +0x2C; clears +0x0C..+0x18; then discovery_particles_rotate. Draws from rand, so it moves the RNG.
  * Confirmed: the particles drew bluish and sometimes invisible until the colour was packed by
- *   significance (byte-order sweep, docs/lessons/byte-order-sweep.md, bug 4); the Pirate's
+ *   significance (byte-order sweep, the development notes, bug 4); the Pirate's
  *   Grave discovery played through in the port and in Dolphin after the state's layout fix
- *   (PR #71; docs/lessons-learned.md).
+ *   (PR #71; the development notes).
  */
 void discovery_particles_seed(DiscoveryParticlesSeedState *state)
 {
@@ -997,7 +997,7 @@ void discovery_particles_seed(DiscoveryParticlesSeedState *state)
  * Out: nothing.
  * Side effects: rewrites each particle's quad vertices rotated about its centre.
  * Confirmed: faulted at the retail address 0x802B322C after the Pirate's Grave discovery
- *   until PR #71 (docs/lessons-learned.md; docs/game/world-map.md, "Discoveries").
+ *   until PR #71 (the development notes; docs/game/world-map.md, "Discoveries").
  */
 void discovery_particles_rotate(DiscoveryParticlesRotateMesh *mesh)
 {
@@ -1354,7 +1354,7 @@ void discovery_particles_segments(DiscoveryParticlesSegmentsState *state)
  * Out: nothing.
  * Side effects: places every particle at the owner's position with a random velocity.
  * Confirmed: the Pirate's Grave discovery crashed here (owner read at a host offset) until
- *   PR #71 (docs/lessons-learned.md; docs/game/world-map.md, "Discoveries").
+ *   PR #71 (the development notes; docs/game/world-map.md, "Discoveries").
  */
 void discovery_particles_spawn(DiscoveryParticlesSpawnState *state)
 {
@@ -1460,7 +1460,7 @@ void discovery_particles_spawn(DiscoveryParticlesSpawnState *state)
  *   record, processes each +0x40 entry and advances the frame counter (at 15 sets the completion
  *   bit).
  * Confirmed: its stack render-state record was 0x24 bytes where draw_context_fill_defaults fills 0x28 (PR #70,
- *   docs/lessons-learned.md "Scan every caller"); the effect state's layout was fixed when the
+ *   the development notes "Scan every caller"); the effect state's layout was fixed when the
  *   Pirate's Grave discovery crashed in this family (PR #71, "Play the game to find crashes").
  */
 void discovery_effect_pass(DiscoveryEffectPassState *state)

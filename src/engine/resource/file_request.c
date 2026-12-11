@@ -156,7 +156,7 @@ s32 file_request_step(Request *request) {
  * Side effects: opens and closes files, runs callbacks, frees finished requests and what
  *   they own, unlinks them from the queue.
  * Confirmed: an ASan run (heap red zones) caught retail reading a finished request's next
- *   link after freeing it; the port reads the link first (docs/lessons-learned.md "Retail
+ *   link after freeing it; the port reads the link first (the development notes "Retail
  *   reads freed or unterminated memory").
  */
 s32 file_request_pump_queue(void) {
@@ -358,7 +358,7 @@ int file_request_is_complete(void *handle)
  *   0x34-byte request node (host-sized here), appended to the queue file_request_queue. Allocation
  *   failures are only reported (debug_print_compiled_out), not handled.
  * Confirmed: read from code. The handle is already a guest address, so callers store and pass
- *   it unchanged, never through GUEST() (docs/lessons-learned.md, "A 32-bit value that is
+ *   it unchanged, never through GUEST() (the development notes, "A 32-bit value that is
  *   already a guest address"). Override since the milestone 2 import (PR #44).
  */
 void *file_request_queue_read(const char *path) {
@@ -503,7 +503,7 @@ void file_request_pump_once(void) {
  * Side effects: opens a loader (loader_open_sync), allocates the load length, loads (loader_load_sync),
  *   releases the loader; unlike retail, also releases it when the allocation fails.
  * Confirmed: read from code; one of the byte-order swap points of disc data in
- *   docs/milestone-2-plan.md 5.3. Override since the milestone 2 import (PR #44).
+ *   the development notes 5.3. Override since the milestone 2 import (PR #44).
  */
 void *file_load_whole(const char *path)
 {

@@ -3007,7 +3007,7 @@ void follower_sample_offset(FollowerSampleOffsetOutput *output,
  *   state (ground_probe_state_new), resets shared movement globals. With --quick-diving, doubles the diving
  *   suit's (skies_quick_diving_variant).
  * Confirmed: setting player_resume_x to put the player at his saved pose was overridden by the
- *   scene script (PR #48; docs/lessons/save-load-placement.md, "Wrong turns"). The variant table
+ *   scene script (PR #48; the development notes, "Wrong turns"). The variant table
  *   read from the disc (docs/game/moving-around.md).
  */
 void player_route_object_setup(PlayerRouteObjectSetupObject *arg0) {
@@ -3470,7 +3470,7 @@ static inline void draw(ColouredVertex *vertices, Context *context, FldRainTaskR
  * Confirmed: in the port (2026-11-15) at a099a's zone with the ship placed by a debug
  *   cheat: the screen darkens on entry and flashes on the same frames with or without
  *   --day-night, which reads the zone and the quad's alpha to ease its night look there
- *   (docs/design/day-night-cycle.md, "Step 1 results").
+ *   (the development notes, "Step 1 results").
  */
 void fld_rain_task(Task *task) {
     Params *params;

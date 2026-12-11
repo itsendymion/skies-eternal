@@ -1157,7 +1157,7 @@ void cued_scripted_actor_task(CuedScriptedActorTaskTask *task) {
  *   rotation, follows the secondary resource, flags the attached one when the actor moves, draws
  *   the actor while active; on exit unbinds the resource and releases the task.
  * Confirmed: it stored host pointers into ground-pool nodes that pool_resource_set_matrices reads as guest
- *   words, fixed in commit fe36d57 (docs/lessons-learned.md "Decide per object whether it is
+ *   words, fixed in commit fe36d57 (the development notes "Decide per object whether it is
  *   retail-layout or host-layout").
  */
 void platform_actor_task(PlatformActorTaskTask *task) {

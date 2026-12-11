@@ -310,9 +310,9 @@ static inline void return_to_title(void)
  * Side effects: sets the kill flag (0x40) of every task from battle_task to the list's end,
  *   shuts down HUD tasks and subsystems, queues music (music_queue_request_list), runs a script.
  * Confirmed: read from code. The kill walk followed the parent link and set 0x40 in the
- *   priority until PR #40 (docs/lessons/task-header-views.md). Its music lists are from
+ *   priority until PR #40. Its music lists are from
  *   docs/audio.md "Battle mood"; its variadic music call is
- *   docs/lessons/variadic-arguments-arm64.md.
+ *   the development notes.
  */
 void battle_game_over_prompt(void)
 {
@@ -575,7 +575,7 @@ void battle_task_list_anchor_callback(BattleTaskListAnchorCallbackRecord* record
  * Confirmed: the battle's tasks were never killed here (the walk followed the parent pointer
  *   and set 0x40 in the priority); found by a libclang two-layout pass, fixed in PR #40; an ASan
  *   run of opening-second-battle.txt went through both battles to frame 24000 clean
- *   (docs/lessons/task-header-views.md).
+ *   (the development notes).
  */
 void battle_teardown(void) {
     Fn80009874Task* node;
@@ -668,9 +668,9 @@ void battle_teardown(void) {
  *   every task; advances battle_mode_state.
  * Confirmed: read from code; the state-1 seed is why real-time runs take different battle
  *   paths and the battle seed has to be matched for Dolphin comparisons (seen in runs,
- *   docs/lessons/battle-rng-divergence.md, docs/lessons-learned.md "Battles vary between
+ *   the development notes "Battles vary between
  *   runs"); the state-8 teardown's task walk (battle_teardown) had its own host-layout bug,
- *   found by the task-header pass (PR #40, docs/lessons/task-header-views.md).
+ *   found by the task-header pass (PR #40, the development notes).
  */
 void battle_mode_state_machine(void) {
     s32 temp;
@@ -950,7 +950,7 @@ static inline void fn_8000A3FC_draw_previous(BattlePortraitTaskTask *task, int m
  *   portrait_task.
  * Confirmed: read from code. Retail's state 3 also frees a handle read from the freed
  *   entry, a no-op the port skips (see header); found by ASan, PR #17
- *   (docs/lessons-learned.md "Retail reads freed or unterminated memory").
+ *   (the development notes "Retail reads freed or unterminated memory").
  */
 void battle_portrait_task(BattlePortraitTaskTask *task) {
     Vec3f point;

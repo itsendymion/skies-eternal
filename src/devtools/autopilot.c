@@ -55,7 +55,7 @@
  *                       frames apart; a number waits that many frames
  *                       instead. One line a turn: Magic is RIGHT RIGHT A, an S-move
  *                       RIGHT A, then DOWN to the entry, A, and A on the target
- *                       (docs/spell-tests.md). Logs the frame and member of each turn.
+ *                       (the development notes). Logs the frame and member of each turn.
  *                       When the next member's ring comes up before the keys run out (a
  *                       move with no target), the turn ends there, unpressed keys dropped.
  *   queue SLOT KEY...   add a turn to party slot SLOT's queue (0 to 3, the battle order),

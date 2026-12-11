@@ -313,10 +313,10 @@ static inline TextColor rgba(u32 value) {
  * Side effects: renders the 24x24 I4 glyph (text_find_glyph, expanded by text_expand_glyph when
  *   run-length coded) into the next of the 512 slots of glyph_ring; binds it as texture map 7;
  *   sets the two TEV colours and writes a textured quad to the FIFO.
- * Confirmed: read from code (docs/milestone-2-plan.md, the font plan); the boot screens and
+ * Confirmed: read from code (the development notes, the font plan); the boot screens and
  *   title it draws for play as in Dolphin, compared frame by frame
- *   (docs/milestone-2-closeout.md). Control bytes such as 0x01 get no glyph
- *   (docs/lessons-learned.md, "A text control byte gets no glyph").
+ *   (the development notes). Control bytes such as 0x01 get no glyph
+ *   (the development notes, "A text control byte gets no glyph").
  */
 void text_draw_queued_character(s32 code, const TextPen *input, f32 *arg2, f32 *arg3) {
     f32 z;
@@ -1086,7 +1086,7 @@ TextRecord *text_queue_at_position(s32 x, s32 y, const char *text) {
  * Side effects: allocates a node (text_allocate_record_for_string), stamps it with text_style at (x, y) and
  *   appends it to the list text_queue_head (tail text_queue_tail, count text_queue_count).
  * Confirmed: read from code; one of the six vsprintf wrappers needing <stdarg.h>
- *   (docs/milestone-2-plan.md, Prelude). Override since the milestone 2 import (PR #44).
+ *   (the development notes, Prelude). Override since the milestone 2 import (PR #44).
  */
 TextRecord *text_add_debug_line(int x_wide, int y_wide, const char *format, ...)
 {
@@ -1143,7 +1143,7 @@ TextRecord *text_add_debug_line(int x_wide, int y_wide, const char *format, ...)
  * Out: the advanced destination, past the last byte written.
  * Side effects: writes destination.
  * Confirmed: with the decomp's void the dialog lost the speaker's name in New Game's message
- *   windows; fixed in PR #12 (docs/lessons-learned.md, "A caller can use a return value the
+ *   windows; fixed in PR #12 (the development notes, "A caller can use a return value the
  *   callee's decomp source hides").
  */
 u8 *text_copy_shift_jis(u8 *destination, u8 *source, int count_wide)
@@ -1517,7 +1517,7 @@ void font_read_callback(void) {
  * Side effects: allocates the FontData.US buffer (0x13020 bytes) and the glyph buffer; loads
  *   the IPL font (OSLoadFont) through a scratch buffer sized by the font encoding, then frees
  *   the scratch buffer; resets the text display state (the list head and tail text_queue_tail).
- * Confirmed: read from code (docs/milestone-2-plan.md, "The console font is not on the disc");
+ * Confirmed: read from code (the development notes, "The console font is not on the disc");
  *   boot runs through it on every launch of the port (README.md, --font).
  */
 void text_setup_console_font(void) {

@@ -23,7 +23,7 @@ commit: a comment on the port's copy, or an entry here, and a row in this table.
 Never edit the decomp for this; it is read-only.
 
 The first pass (2026-10-11) went back over the fixes merged up to then, using
-[lessons learned](../lessons-learned.md), [docs/lessons/](../lessons/README.md) and
+lessons learned, the development notes and
 [docs/game/](../game/README.md).
 
 | Function | Area | What it does | Documented in |

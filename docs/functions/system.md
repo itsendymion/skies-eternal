@@ -19,7 +19,7 @@ CodeWarrior's images of local u8 arrays.
 Confirmed: the byte-order sweep: the labels were swapped as words, so every row kind came out
 reversed; curating the labels as bytes fixed all 14 copiers (fn_8012813C .. fn_80128E7C) at
 once. This unit was a miss of the first `endian` pass (a word stored into a local byte buffer
-then indexed), now a rule of the check. docs/lessons/byte-order-sweep.md, bug 5.
+then indexed), now a rule of the check. The development notes, bug 5.
 
 ## fn_80128E7C: selector initialiser (last of 14)
 
@@ -31,7 +31,7 @@ Out: 2 (the record type).
 Side effects: writes the record's byte fields and its shared float tail.
 Confirmed: the byte-order sweep: its .sdata2 labels, images of local u8 arrays, were swapped as
 words and reversed every row kind until they were curated as bytes;
-docs/lessons/byte-order-sweep.md, bug 5.
+the development notes, bug 5.
 
 ## fn_801D74FC: pad directions, repeats and pad table
 
@@ -45,7 +45,7 @@ Out: nothing.
 Side effects: rebuilds lbl_80311A60 (table[0..3] the pads, [5] a copy of the active pad), updates
 lbl_80311A14's repeat counters and lbl_80347630.
 Confirmed: read from code; the plan expected its pad aliasing to work
-unchanged once fn_801D6E58 was overridden (docs/milestone-2-plan.md 5.2), and it compiles from the
+unchanged once fn_801D6E58 was overridden (the development notes 5.2), and it compiles from the
 decomp as it stands.
 
 ## fn_801DBBF0: clear the static data band for a soft reset
@@ -60,7 +60,7 @@ Side effects: zeroes 0x80302A00..0x8031693C, 0x80346A80..0x80347888 and 0x8034D4
 byte by byte, through the cursor and count globals lbl_8034767C and lbl_80347678.
 Confirmed: read from code (retail's boot calls it on its second pass, between fn_8022A824 and
 fn_8022A7F4). It does not run in the port: the fn_801DC62C override restarts the process
-instead, because host state lives where this clear can't reach (PR #78; docs/lessons-learned.md
+instead, because host state lives where this clear can't reach (PR #78; the development notes
 "A soft reset is main calling boot again, not OSResetSystem"; src/host/log.c).
 
 ## fn_801DC420: frame pacing
@@ -75,7 +75,7 @@ Side effects: frame history (lbl_803475B8..lbl_803475C8), loader pump (fn_801C62
 VI calls (fn_8023F614, fn_8023F4E4), swaps lbl_803476AC.
 Confirmed: read from code; the port makes VIWaitForRetrace its frame boundary (milestone 2 plan
 5.1); a log-only breakpoint here marks frames in Dolphin's RNG logs
-(docs/lessons/battle-rng-divergence.md).
+(the development notes).
 
 ## fn_80228948: one-second play-time alarm
 
@@ -87,7 +87,7 @@ In: none (alarm arguments ignored; lbl_803475CC, lbl_80347808).
 Out: nothing.
 Side effects: increments lbl_803474A4, and lbl_803474A0 when counting play time.
 Confirmed: read from code; the game's only alarm, run off the platform's
-pending-interrupt queue (docs/milestone-2-plan.md, Alarms).
+pending-interrupt queue (the development notes, Alarms).
 
 ## fn_8025CB24: sprintf
 
@@ -101,10 +101,10 @@ Out: the formatter's result (characters written).
 Side effects: writes the destination.
 Confirmed: the host defines it as `(char *destination, const char *format, ...)` over vsprintf.
 Two contracts were learned from crashes: a caller that names the format among the variadic
-arguments breaks on Apple arm64 (fn_80157530; docs/lessons/variadic-arguments-arm64.md), and a
+arguments breaks on Apple arm64 (fn_80157530; the development notes), and a
 retail call that leaves out an argument read a register on the console (fn_800C24CC's world-map
 path, r6 = 0x63 at the call from 0x800C2564 in Dolphin;
-docs/lessons/retail-format-missing-argument.md).
+the development notes).
 
 ## fn_8025ECC4: rand
 
@@ -117,4 +117,4 @@ Out: (state >> 16) & 0x7FFF of the new state.
 Side effects: steps lbl_803469A8 = state * 0x41C64E6D + 0x3039.
 Confirmed: logged in both: Dolphin with a log_on_hit breakpoint on its blr (0x8025ECE0) with JIT
 branch following off, the port with lldb on its ret; each logged state steps to the next, and the
-streams were diffed to find fn_8002EB4C's bug (docs/lessons/battle-rng-divergence.md).
+streams were diffed to find fn_8002EB4C's bug.

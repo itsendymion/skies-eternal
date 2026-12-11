@@ -996,7 +996,7 @@ void ship_combination_queue_add(s32 value, s32 timer) {
  * Out: nothing.
  * Side effects: starts it (ship_combination_start_input_queue) when the queue is idle, otherwise continues it
  *   (ship_timed_queue_merge_track) and counts the repeats.
- * Confirmed: read from code; ported from a trap unit in PR #88 (docs/lessons-learned.md,
+ * Confirmed: read from code; ported from a trap unit in PR #88 (the development notes,
  *   "Check config/units.json for trap units before a new area"). Not recorded as run.
  */
 void ship_combination_start(s32 index)
@@ -1190,7 +1190,7 @@ void ship_timed_queue_merge_track(Triplet *triplets, Pair *pairs)
  * Side effects: registers the entries (rumble_default_channel) and builds the rumble payload
  *   (ship_timed_queue_task_create).
  * Confirmed: read from code; the decomp took the buffers as s32, found when porting
- *   ship_combination_start (PR #88; docs/lessons-learned.md, "Check config/units.json for trap units").
+ *   ship_combination_start (PR #88; the development notes, "Check config/units.json for trap units").
  */
 void ship_combination_start_input_queue(const void *first, const void *second)
 {
@@ -1932,7 +1932,7 @@ void ship_effect_slot_stop_sound(unsigned int handle) {
  * Confirmed: retail tail-calls sound_effect_play, so its r3 is the result, and ship_actors.c
  *   passes it to positional_emitter_start. The copy was declared void and returned it only
  *   while the host compiler made the same tail call; it returns it outright since the function
- *   trace build (docs/lessons-learned.md, "Host runtime and aurora"; 2026-11-16). Read from
+ *   trace build (the development notes, "Host runtime and aurora"; 2026-11-16). Read from
  *   code; not traced in a run.
  */
 u8 *ship_sound_event_post(int arg0_wide, int arg1_wide, int arg2) { s8 arg0 = (s8)arg0_wide; s8 arg1 = (s8)arg1_wide; /* skies: narrowed on entry, as on PowerPC */
@@ -2014,7 +2014,7 @@ void ship_route_segment_release(void)
  *   ship_first_diagnostic and the shared state.
  * Confirmed: read from code; one block had 27 host layouts across its users (the mean position
  *   written at +0x614 and read at +0x5F4), now src/game/include/route_owner.h
- *   (docs/lessons/task-header-views.md).
+ *   (the development notes).
  */
 void ship_route_owners_init(void) {
     SkiesRouteOwner **owner;
@@ -2144,7 +2144,7 @@ void ship_owners_reset_work_blocks(void) {
  * are the entry's duration and start frame (ship_clock_route_entry, ship_route_timeline_frame); the decomp's
  * `void *` view read them 4 bytes late at a 0x68-byte stride, so every lane was built
  * with a frame count of 0 and the ships sat at twice their start position
- * (docs/lessons/first-ship-battle.md).
+ * (the development notes).
  * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
  * Decision 0010 (private payloads).
  *
@@ -2254,7 +2254,7 @@ static inline void apply_pending_sources(void)
  * Confirmed: port vs Dolphin from the same card, then lldb watchpoints: reading the entries
  *   through `void *` built every lane with a count of 0 and Little Jack sat at (300, 50);
  *   after the fix the menu matches Dolphin (mean pixel difference 1.9 to 2.0 over 12
- *   frames) (PR #93; docs/lessons/first-ship-battle.md "Little Jack at twice its place").
+ *   frames) (PR #93; the development notes "Little Jack at twice its place").
  */
 void ship_lane_building(void)
 {

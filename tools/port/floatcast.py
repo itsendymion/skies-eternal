@@ -6,7 +6,7 @@ __cvt_fp2unsigned, which gives 0 for a negative value. C leaves that conversion
 undefined, and the hosts differ: arm64 happens to give 0 as retail does, while x86-64
 converts through a 64-bit signed integer and keeps its low half, so -1.0 becomes
 0xFFFFFFFF. The Mac and Android then play as the console and the Steam Deck does not
-(docs/lessons-learned.md, "x86-64 converts out-of-range floats differently").
+(the development notes, "x86-64 converts out-of-range floats differently").
 
 `check` compiles every game source of a configured build (src/game, src/engine,
 src/musyx) to IR and fails on each conversion of a float or double to an unsigned

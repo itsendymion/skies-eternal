@@ -782,7 +782,7 @@ static inline s32 fn_801BA9CC_selected_id(ShopBuyMenuTaskRoot *root, ShopBuyMenu
  * Confirmed: a buy at Erinn's shop in Pirate Isle's hideout matches Dolphin frame for frame
  *   (PR #88, tools/routes/hideout-shop.ap; inferred to run there). Its reading of three text
  *   pointers per record showed a real conflict over panel_labels/item_texts's layout (PR #15,
- *   docs/lessons-learned.md, "Generate config/retail_data.json only from a freshly configured
+ *   the development notes, "Generate config/retail_data.json only from a freshly configured
  *   units-only build").
  */
 void shop_buy_menu_task(ShopBuyMenuTaskRoot *root)

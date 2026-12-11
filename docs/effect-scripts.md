@@ -2,7 +2,7 @@
 
 How every spell, S-move, enemy special, hit reaction and battlefield is put together on
 the disc, and the tool that reads them. The moddable form is designed in
-[design/effect-scripts.md](design/effect-scripts.md); nothing converts them yet.
+the development notes; nothing converts them yet.
 
 Where the facts come from: the byte layouts are the port's converter
 (`src/formats/battle_files.c`, which every field below cites); the matching and dispatch
@@ -51,7 +51,7 @@ record. The tests (`tools/effects/test_effects.py`) run on made-up tables.
 
 The Lua form of the three kinds of file, the C reader and builder (`src/formats/effect_script.c`)
 and the writer and compiler (`src/features/effects/`) are decision 0028's; the design is
-[design/effect-scripts.md](design/effect-scripts.md). `--extract-scripts` writes the
+the development notes. `--extract-scripts` writes the
 player's files to `<scripts dir>/retail/effects/`.
 
 ## Three kinds of file

@@ -8,7 +8,7 @@
  * Confirmed: retail tail-calls fn_80284F94, so its r3 is the result; MusyX's hardware.h
  *   declares `void *hwGetStreamPlayBuffer(u32)` and both callers store it. The copy was
  *   declared void and returned it only while the host compiler made the same tail call; it
- *   returns it outright since the function trace build (docs/lessons-learned.md, "Host
+ *   returns it outright since the function trace build (the development notes, "Host
  *   runtime and aurora"; 2026-11-16).
  */
 typedef unsigned int u32;

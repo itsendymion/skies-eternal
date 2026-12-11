@@ -65,7 +65,7 @@
 #define NOISY_CHANGES 200      /* a word that changes this often is a counter, not story */
 #define LOAD_BITS 64           /* more bits than this in one frame is a load */
 /* Flags the story digest leaves out, because they say how a run went rather than where the
- * story is (docs/lessons/waypoint-pilot-s35.md):
+ * story is:
  * - 0x401 (bit 1 of the word at +0x80) turns random battles off; --no-encounters and the
  *   cheats menu set it again each frame after a map load clears it (cheat_menu.cpp), so it
  *   says which option a run had.

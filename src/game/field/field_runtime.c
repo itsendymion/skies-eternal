@@ -2350,7 +2350,7 @@ s32 field_pick_battle_bank(void) {
  *   (field_data_teardown), the other field data files (field_data_registry_drain) and frees the two work blocks from
  *   field_mode_init.
  * Confirmed: ASan stopped in this teardown at ~30954 on a texture-scroll slot into a freed file
- *   (PR #46; docs/lessons/texture-scroll-slot-after-free.md).
+ *   (PR #46; the development notes).
  */
 void field_mode_teardown(void) {
     sfx_tasks_stop_all();
@@ -2428,8 +2428,8 @@ void field_mode_teardown(void) {
  *   field_leave_to_title; writes the path into field_stage_path and the route letter.
  * Confirmed: Dolphin vs port seed traces: it reseeds at frames 367 and 1419 of the
  *   opening and 10948, 11267, 12797 and 18854 on the route, and the port's seeds are
- *   written into Dolphin to compare (PR #78, --trace-seeds; docs/lessons-learned.md
- *   "Match every RNG seed"; docs/lessons/battle-rng-divergence.md).
+ *   written into Dolphin to compare (PR #78, --trace-seeds; the development notes
+ *   "Match every RNG seed"; the development notes).
  */
 void field_mode_setup(void) {
     collision_pool_table_reset();
@@ -2710,9 +2710,9 @@ s32 stage_handler_find(void)
  * Confirmed: per-frame captures in the port and Dolphin of the Blackbeard battle's start
  *   (frame 6,571): retail's capture with a clear flashed a black frame in the port only;
  *   the battle starts now capture without it (PR #93,
- *   docs/lessons/first-ship-battle.md "A black frame before the shatter"). A sample of a
+ *   the development notes "A black frame before the shatter"). A sample of a
  *   hung save screen showed it at the root of the save screen's card scan (PR #91,
- *   docs/lessons-learned.md "The game thread must never write to the console").
+ *   the development notes "The game thread must never write to the console").
  */
 void field_mode_machine(void) {
     QueryParams primary_query;

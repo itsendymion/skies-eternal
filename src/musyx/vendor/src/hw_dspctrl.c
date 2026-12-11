@@ -22,7 +22,7 @@
  * sums subtract two such halves of one block. So the narrowing casts in this file are
  * meant, and their warnings are off here; the one that kept a host pointer narrowed
  * (salInitDspCtrl's ITD buffer) is the port's fn_8027C028, and this file's copy of it
- * is not used. Listed in docs/lessons/pointer-narrowing-triage.md. */
+ * is not used. Listed in the development notes. */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wpointer-to-int-cast"
 #pragma clang diagnostic ignored "-Wvoid-pointer-to-int-cast"

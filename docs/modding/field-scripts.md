@@ -6,7 +6,7 @@ own disc's scripts to Lua once; with `--scripts`, the game compiles each script'
 to the game's own instruction words when it loads the script, and the game's interpreter
 runs them exactly as it runs the disc's (decision
 [0024](../decisions/0024-field-scripts-compile-to-bytecode.md), design in
-[docs/design/field-scripts.md](../design/field-scripts.md)). The commands are listed in
+the development notes). The commands are listed in
 [field-api.md](field-api.md); the format underneath is in
 [docs/field-scripts.md](../field-scripts.md).
 

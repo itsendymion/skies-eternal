@@ -25,4 +25,4 @@ loads.
 
 Exit: milestone 2's Phase 2 ends with a count of the overrides the title path needed.
 If the projection passes roughly a fifth of the game's units, revisit guest memory
-before Phase 3. See `docs/milestone-2-plan.md` section 3.
+before Phase 3. See the development notes section 3.

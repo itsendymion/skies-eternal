@@ -271,7 +271,7 @@ __declspec(section ".sdata2") extern const char lbl_8034BC14[];
  *   pumps the frame-level loaders while the header reads.
  * Confirmed: read from code; its first read offset (+0x10) is where the --check-converters
  *   AKLZ decoder has to start (from +0x20, /ending/sr.mll decodes to zeros)
- *   (docs/lessons-learned.md "Check a converter change over the whole disc").
+ *   (the development notes "Check a converter change over the whole disc").
  */
 SkiesLoader *loader_open_sync(char *path)
 {
@@ -365,7 +365,7 @@ static inline void clear_window(SkiesLoader *loader)
  * Side effects: reads the 0x20-byte header, then the whole file or 0x20000-byte chunks decoded
  *   by aklz_decode_slice; allocates the output buffer when the caller gave none, stores it in
  *   *result.
- * Confirmed: chosen as one of the byte-order swap points of disc data (docs/milestone-2-plan.md
+ * Confirmed: chosen as one of the byte-order swap points of disc data (the development notes
  *   5.3); the AKLZ header is read big-endian here. Every route loads through it (inferred).
  */
 s32 loader_step_aklz(SkiesLoader *loader)

@@ -48,7 +48,7 @@ unassigned (retail reads the uninitialised value).
 Confirmed: the port crashed here at frame 34520 as the world map opened because the .ect never
 loaded (`lbl_80346D24` null): retail's "%sa%03da.ect" format has no argument for `%03d` and
 takes r6 = 0x63; the fn_800C24CC override passes it (Dolphin breakpoint, a099a.ect at frame
-34541; PR #46; docs/lessons/retail-format-missing-argument.md). Its own override was retired on
+34541; PR #46; the development notes). Its own override was retired on
 identical IR (PR #54).
 
 ## fn_800CF6A8: ship climb rate eased near the altitude limits
@@ -64,7 +64,7 @@ Side effects: scales value +0x04 toward zero past the thresholds; skips the inne
 the class has 0x10 (climbing) or 0x20 (diving).
 Confirmed: read from code; called from fn_800CFDF0 in scene 99. Reads the ship records at
 their retail 0x20-byte stride, one of the readers that settled their layout (PR #46;
-docs/lessons/world-map-ship-nan.md, "Evidence").
+the development notes, "Evidence").
 
 ## fn_800D1028: ship actor message 0: motion init and sway
 
@@ -79,7 +79,7 @@ Side effects: initialises the motion state and saved position, writes the sway h
 record's first float.
 Confirmed: a NaN in +0xB8 hid the ship in the port until its divisor was read at retail
 layout; afterwards it sways in step with Dolphin from 34520 to 35200 (PR #46;
-docs/lessons/world-map-ship-nan.md).
+the development notes).
 
 ## fn_800D1174: ship motion step and sway
 
@@ -92,7 +92,7 @@ Side effects: saves the heading and adds +0x6C, runs fn_800D0E78 and fn_800D0CC8
 +0xB8 = (1 - |+0x164| / data->+0x08) * 0.3 * sin(+0xC0) and advances +0xC0 by 256, then
 restores the heading.
 Confirmed: called from the route update fn_800D1630; the same sway as fn_800D1028, matched
-against Dolphin's actor bytes (PR #46; docs/lessons/world-map-ship-nan.md).
+against Dolphin's actor bytes (PR #46; the development notes).
 
 ## fn_800D1324: ship actor entry table (sway divisor)
 
@@ -107,7 +107,7 @@ mode, and sets the header's field_08 to the first float of ship record `mode`
 (`*(float *)(lbl_802E1154 + (mode << 5))`; 3.0 or 4.0 in Dolphin).
 Confirmed: it read 0 there while the records had a 40-byte host layout, and 0/0 made the
 sway NaN and the ship invisible (port ~34520). Curated at retail layout the ship draws (PR #46;
-docs/lessons/world-map-ship-nan.md; docs/lessons-learned.md, "A missing model can be a NaN
+the development notes, "A missing model can be a NaN
 in its actor").
 
 ## fn_800D1630: ship route update per frame
@@ -124,7 +124,7 @@ fn_80115EAC, fn_80117290 and fn_80114950; restores the position on a refusal; pu
 the position into lbl_8030A794 +0x54..+0x68; eases lbl_802E1118 by 0.9.
 Confirmed: runs whenever the ship flies in the port's routes (PR #88;
 docs/game/world-map.md, "What stops the ship"). Its &position passed to fn_8016E1D8 as a u32
-was the ASan SEGV as the world map opened (PR #46; docs/lessons-learned.md, "A pointer the
+was the ASan SEGV as the world map opened (PR #46; the development notes, "A pointer the
 decomp passes as u32").
 
 ## fn_800D5348: fldFogch, fog colour and range by region
@@ -172,7 +172,7 @@ fn_801D78EC) and the text (fn_801E2EE4).
 Confirmed: the port drew two brown triangles Dolphin doesn't; skipping draws one at a time
 pointed at this label's triangle, whose record's 32-bit enabled word (+0x08) had been
 declared a pointer. Retail draws it at alpha 0 until a label fades in (PR #76;
-docs/lessons-learned.md, the Map screen's sprite groups).
+the development notes, the Map screen's sprite groups).
 
 ## fn_800F0A18: fldLightch, ambient tint and main light by region
 
@@ -190,7 +190,7 @@ record 7), and record 3, light 0's direction and colour (fn_801D9864, copied to 
 State 0xFF retires the task.
 Confirmed: in Dolphin (2026-11-15, Mid Ocean): writing other tints, colours and
 directions into the loaded list relit the islands, the ship, rocks and sky fish on the
-next frame, and the game never wrote the list back (docs/design/day-night-cycle.md, "Step
+next frame, and the game never wrote the list back (the development notes, "Step
 0 results"). The seven records were read from the disc's `a099a.mld`. See
 docs/game/world-map.md, "The sky is seven skies blended".
 
@@ -277,7 +277,7 @@ retail stride) as the extent scale.
 Out: whether a correction was applied.
 Side effects: moves the position to the hit extent on a near-axis hit.
 Confirmed: read from code (PR #88; docs/game/world-map.md, "What stops the ship";
-docs/lessons/world-map-ship-nan.md lists it among the retail-stride readers).
+the development notes list it among the retail-stride readers).
 
 ## fn_80115BBC: ship position retry and slope check
 
@@ -290,7 +290,7 @@ retail stride) in the vertical threshold.
 Out: signed success.
 Side effects: updates the position and the surface flags.
 Confirmed: read from code; one of the readers of the ship records at their retail stride (PR
-#46; docs/lessons/world-map-ship-nan.md).
+#46; the development notes).
 
 ## fn_8016DBAC: mark world-map cells explored
 
@@ -305,4 +305,4 @@ Side effects: sets explored bits 0x520 + y * 14 + x in the event flags lbl_80310
 grid); writes the 8-byte cell.
 Confirmed: an ASan SEGV at 0x4585EB78 as the world map opened (~34500): it read the position
 from a pointer's low half, and wrote its 8-byte cell over a caller's 4-byte local (PR #46;
-docs/lessons-learned.md, "A pointer the decomp passes as u32").
+the development notes, "A pointer the decomp passes as u32").

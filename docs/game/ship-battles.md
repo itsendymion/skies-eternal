@@ -50,7 +50,7 @@ column.
 ## Under the grid: cards, rounds and bars
 
 Read from the code and the decomp's notes on 2026-11-15, for the
-[ship combat concepts](../design/ship-combat-concepts.md). None of it has been watched
+ship combat concepts. None of it has been watched
 in a run yet, and the game-facing names are inferred from which table each thing reads.
 
 **A turn is authored by the battle's script.** The script publishes turn templates
@@ -71,9 +71,9 @@ for fail: {kind (0 cannon, 1 magic, 2 focus, 3 guard), the enemy ship's weapon u
 skill, rounds ahead}. fn_80145844 picks the play and fn_80143734 turns it into the enemy's
 card, taking the cannon's timing from the weapon unit's +0x74 byte. Draco's first turn:
 round 1 a cannon from unit 3 (Draco Cannon), round 2 unit 2, round 3 guard, round 4 unit
-1. The port read this file byte-swapped until 2026-11-17 (docs/lessons-learned.md, "Disc
+1. The port read this file byte-swapped until 2026-11-17 (the development notes, "Disc
 data"). Each test
-is tabled in the [enemy scripts design](../design/enemy-scripts.md), which proposes
+is tabled in the enemy scripts design, which proposes
 converting the rule files to Lua.
 
 **One card per side per round.** A command becomes a card in its round's row, and
@@ -144,7 +144,7 @@ and the drops.
 Each battle Endymion played to session 37, replayed on the fix that puts the rule files in
 host order (e30bf5dd): the session as played up to the battle, then the party held and
 the enemy at full HP (`--invincible-from`), the ring held on Attack and A, Down × k, A
-groups for the menu ([ship-battle-driving.md](../ship-battle-driving.md)). Dolphin
+groups for the menu. Dolphin
 replays the port's recorded pad through `oracle.py replay --follow` with the port's seeds
 (2026-11-17). Each row is the enemy's card in rounds 1 to 4 of a turn, read from the
 ship-battle table (`[0x8034727C] + 0x52 + round × 0x3E`: kind; +6 the weapon unit).
@@ -410,4 +410,4 @@ the world map.
 ship battle (docs/cheats.md).
 
 Driving one from a replay (the ring, the weapon list, the frames of the first battle):
-[ship-battle-driving.md](../ship-battle-driving.md).
+the development notes.

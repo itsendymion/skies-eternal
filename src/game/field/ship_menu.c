@@ -233,8 +233,8 @@ static inline void draw_list(SpriteGroup *list, u32 state_flags, f32 depth, cons
  *   ship_menu_textures .. ship_menu_save_button in the retail image, drawn by sprite_group_draw_quads_state2), faded by the
  *   alpha; saves and restores the text colour, scale and depth.
  * Confirmed: seen in the port and Dolphin; crashed as it opened until PR #67, and the
- *   caption did not fade until PR #24 (docs/lessons-learned.md, "An override that copies a
- *   unit's pointer-bearing .data"; docs/lessons/argb-colour-producers.md;
+ *   caption did not fade until PR #24 (the development notes, "An override that copies a
+ *   unit's pointer-bearing .data"; the development notes;
  *   docs/game/world-map.md, "The Z menu shares a texture with a screen capture").
  */
 void worldmap_ship_menu_draw(State *state)

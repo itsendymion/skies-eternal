@@ -1,5 +1,5 @@
 {
-  "about": "The replay suite's sessions (docs/regress.md). Paths may use {repo} (this checkout) and {play} (Endymion's play folder: SKIES_PLAY, default ~/projects/skies-play). Files under {play} are Endymion's own recordings and stay out of git; a session whose files are missing is skipped.",
+  "about": "The replay suite's sessions. Paths may use {repo} (this checkout) and {play} (Endymion's play folder: SKIES_PLAY, default ~/projects/skies-play). Files under {play} are Endymion's own recordings and stay out of git; a session whose files are missing is skipped.",
   "sessions": [
     {
       "name": "opening",

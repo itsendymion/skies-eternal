@@ -4211,7 +4211,7 @@ void battle_drifting_animated_sprite_task(BattleDriftingAnimatedSpriteTaskTask *
  * swing's effect without control flag 0x8000 plays until then and fades out, one with it
  * waits for it to start, and either holds its MLD file meanwhile, which
  * battle_resources_ready waits for: a blow that starts no reaction leaves it for good
- * (the live battles' light hits end such effects: docs/lessons/live-battle-stalls.md).
+ * (the live battles' light hits end such effects: the development notes).
  */
 
 void battle_attached_effect_model_task(BattleAttachedEffectModelTaskTask *task)

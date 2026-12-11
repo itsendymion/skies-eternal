@@ -1637,7 +1637,7 @@ void battle_menu_draw_rows(BattleMenuDrawRowsTask *task)
  * Out: nothing.
  * Side effects: writes the colour at +0x14 of the group's first entry.
  * Confirmed: an --autopilot soak of five random battles crashed here on the item menu
- *   until the entries word was read as a guest address (PR #78; docs/lessons-learned.md
+ *   until the entries word was read as a guest address (PR #78; the development notes
  *   "A soak test finds what a route doesn't").
  */
 void battle_element_icon_colour(SpriteGroup *owner)
@@ -2156,7 +2156,7 @@ void battle_wheel_menu_task(Screen *screen)
  * Side effects: stores text handles sprite_file_find_group(lbl_80347628, id) into the slots (help ids
  *   0x15..0x1C, captions 0x32..0x39).
  * Confirmed: read from code. Read at retail offsets the selection came out 0 and the mode 7,
- *   and battle_wheel_menu_task copied a null sprite group (docs/lessons-learned.md, "A host-layout
+ *   and battle_wheel_menu_task copied a null sprite group (the development notes, "A host-layout
  *   record read through one raw-offset view reads plausible values").
  */
 void battle_wheel_menu_help_texts(SkiesTask *state, void **out0, void **out2,

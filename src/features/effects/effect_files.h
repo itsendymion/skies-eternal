@@ -1,6 +1,6 @@
 /*
  * One battle effect file from the disc to Lua and back, checked (decision 0028,
- * docs/design/effect-scripts.md): what --extract-scripts and --verify-scripts do with each
+ * docs/effect-scripts.md): what --extract-scripts and --verify-scripts do with each
  * .std and .sst, and what tests/effects/effect_disc_check runs without the game.
  *
  * A disc file bchara/MA0010.STD is the scripts file effects/bchara/ma0010_std.lua, named

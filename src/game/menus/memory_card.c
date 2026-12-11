@@ -1129,7 +1129,7 @@ static void scan_step(Task *task) {
  * Confirmed: card saves and loads in port runs, read from code (PR #46,
  *   docs/decisions/0016-memory-card-saves.md); the one-frame scan below (PR #77,
  *   docs/saves.md "Faster card screens"); seen under task_run_scheduler_pass in the save screen's
- *   console-write hang (PR #91, docs/lessons-learned.md "Running and verifying").
+ *   console-write hang (PR #91, the development notes "Running and verifying").
  *
  * Retail runs one step of the scan a frame: three for a slot with a file (open and
  * read, check), one for an empty slot, while a card's latency kept each step busy for
@@ -1385,7 +1385,7 @@ int memory_card_has_skies_save(void *arg0) {
  *   icon or comment address is 0xFFFFFFFF (the scan then marks the slot damaged).
  * Side effects: overwrites lbl_803080F8; polls reset_button_track while the card is busy.
  * Confirmed: in port runs: before the fix Continue stayed greyed out with a valid save on
- *   the card, after it Continue comes up preselected (PR #46; docs/lessons-learned.md
+ *   the card, after it Continue comes up preselected (PR #46; the development notes
  *   "A greyed-out choice that ignores the pad"; docs/decisions/0016-memory-card-saves.md).
  *   Its 127 status calls were the stack of the save screen's console hang (PR #91).
  */
@@ -1976,7 +1976,7 @@ void *save_buffer_prepare_write(void *data, int channel, const char *path) {
  *   --load-where-saved (decision 0033), arms the placement from the image
  *   (src/features/saves/load_where_saved.c).
  * Confirmed: port runs and Dolphin loading the same save (PR #46,
- *   docs/lessons/save-load-placement.md, decisions 0017 and 0033); called by the load step
+ *   the development notes, decisions 0017 and 0033); called by the load step
  *   card_menu_wait_read_and_restore after the checksum passes (read from code).
  */
 void save_restore_game_from_image(u8 *state) {
@@ -2047,7 +2047,7 @@ void save_restore_game_from_image(u8 *state) {
  *   the ground under the player at +0x1700 and the camera and the scene's colour at +0x1720
  *   (src/features/saves/load_where_saved.c).
  * Confirmed: a port save on Alfonso's ship (frame 25771) compared byte for byte with Dolphin's
- *   memory at the same state (PR #46, docs/lessons/save-image-byte-order.md): the image is
+ *   memory at the same state (PR #46, the development notes): the image is
  *   written in host order and src/formats/save_data.c's width map converts it to retail order
  *   at the card. +0x1700..+0x236F zero in every port and Dolphin save read (2026-11-20).
  */

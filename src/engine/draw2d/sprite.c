@@ -135,7 +135,7 @@ static f32 texcoord(int value_wide)
  *   sits over "Press Start" (docs/title-logo.md).
  * Confirmed: written from the decomp's C reference and the asm; the
  *   title path it was written for plays as in Dolphin, compared frame by frame
- *   (docs/milestone-2-closeout.md).
+ *   (the development notes).
  */
 void sprite_draw_record(void *sprite, s32 frame, s32 mode, f32 depth)
 {

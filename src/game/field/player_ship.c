@@ -791,7 +791,7 @@ static f32 lbl_802E1130_800CE2B4[9] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f
  *   (+0x1774..+0x1780), starts script 0..3 (warp_request_stage) and the fade (script_set_variable15,
  *   selection_screen_dispatch).
  * Confirmed: read from code; became an override when bridge_ship_records went to retail layout
- *   (PR #46; docs/lessons/world-map-ship-nan.md). Not recorded as seen in a run.
+ *   (PR #46; the development notes). Not recorded as seen in a run.
  */
 void field_ship_bridge_script_start(void)
 {
@@ -868,7 +868,7 @@ void field_ship_bridge_script_start(void)
  *   "NoBridge").
  * Side effects: none.
  * Confirmed: read from code; its `void *` view of this record is what gave bridge_ship_records a
- *   40-byte host layout and hid Little Jack (PR #46; docs/lessons/world-map-ship-nan.md).
+ *   40-byte host layout and hid Little Jack (PR #46; the development notes).
  */
 int field_ship_has_bridge_script(void) {
     signed char index = ((unsigned char *)&script_byte_variables)[6];
@@ -2203,7 +2203,7 @@ static inline f32 length3(f32 x, f32 y, f32 z) { return math_signed_sqrt(x * x +
  * Side effects: advances the element's animation frame, fades its volume, starts, polls or
  *   stops the voice (sound_effect_play, sound_handle_is_playing, sound_request_stop_by_id) and stores the handle at +0x248.
  * Confirmed: read from code; Dolphin's records hold sound/variant -1/-1, 5/5 or 5/10 (PR
- *   #46; docs/lessons/world-map-ship-nan.md, "Evidence"). Not recorded as heard in a run.
+ *   #46; the development notes, "Evidence"). Not recorded as heard in a run.
  */
 void field_ship_wind_sound(FieldShipWindSoundState *state, FieldShipWindSoundSound *sound)
 {
@@ -2533,7 +2533,7 @@ void actor_entry_table_update(ActorEntryTableUpdateObj *obj) {
  * Out: the task.
  * Side effects: the task's actor's +0xC0 word.
  * Confirmed: crashed at ~34500 reading the actor at raw +0x24; fixed in PR #46
- *   (docs/lessons/task-slot-offsets.md).
+ *   (the development notes).
  */
 void *route_callback_copy_heading(SkiesTask *task, RouteCallbackCopyHeadingActor *source) {
     RouteCallbackCopyHeadingActor *target = (RouteCallbackCopyHeadingActor *)task->slots[0];
@@ -3113,7 +3113,7 @@ static f32 ship_initial_floor_samples[9] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
  *   table (actor_entry_table_build), allocates the selection holder and script state, and installs
  *   field_ship_motion_init for message 0 and route_callback_copy_heading for message 0xD.
  * Confirmed: the ship draws and sways as in Dolphin, frame for frame from 34520 to 35200,
- *   once bridge_ship_records was read at retail layout (PR #46; docs/lessons/world-map-ship-nan.md).
+ *   once bridge_ship_records was read at retail layout (PR #46; the development notes).
  */
 s32 field_ship_actor_setup(FieldShipActorSetupTask *task) {
     FieldShipActorSetupRoute *route = task->route_24;

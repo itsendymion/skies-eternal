@@ -7959,7 +7959,7 @@ s32 ship_item_list_mode_find_usable(s32 value, s32 arg1) {
  * Side effects: none.
  * Confirmed: read from code. Retail tail-calls ship_item_list_mode_find_usable and its caller
  *   reads the result from r3; the copy was declared void until the function trace build showed
- *   such functions (docs/lessons-learned.md, "Host runtime and aurora"; 2026-11-16).
+ *   such functions (the development notes, "Host runtime and aurora"; 2026-11-16).
  */
 s32 ship_item_list_mode_step(s32 value) {
     ShipCommandMenuSpecialMoveInput *inputs;
@@ -12080,7 +12080,7 @@ static inline void apply_ship(const EnemyShip *ship)
  * Side effects: writes both hulls and the party's +0x08, clamps them, sets the row status
  *   and the phase.
  * Confirmed: the first easy ship battles held these hulls and Little Jack's HP still fell
- *   (PR #91; docs/lessons/first-ship-battle.md, "The HP that counts"; docs/game/ship-
+ *   (PR #91; the development notes, "The HP that counts"; docs/game/ship-
  *   battles.md, "A turn"; docs/cheats.md).
  */
 s32 ship_apply_slot_score(s32 slot, s32 side)
@@ -14574,7 +14574,7 @@ void ship_script_command_empty_b(void) {
  * Side effects: writes field_script_state +0x15D8..+0x1610.
  * Confirmed: the Blackbeard replay's first turn: it read the flags halfwords for the
  *   value until crew_entry.h named the host entry (PR #91;
- *   docs/lessons/first-ship-battle.md "The first turn").
+ *   the development notes "The first turn").
  */
 void ship_view_figures(s32 arg0) {
     s32 slot;
@@ -14898,7 +14898,7 @@ void ship_scene_bind_camera_path_ships(unsigned int ship_id_a, unsigned int ship
  * twice, as (char *format, u16 value, ...) for the first two diagnostics and as
  * (char *format, ...) for the third. On PowerPC both put the value in r4; on Apple
  * arm64 a variadic argument goes on the stack, so one prototype would read a register
- * nobody set (docs/lessons/variadic-arguments-arm64.md). Here every call uses the
+ * nobody set. Here every call uses the
  * definition's (char *format, ...) prototype, which the other overrides share, and
  * passes retail's values: the id narrowed to u16 (promoted to int) for the first two,
  * the raw second id for the third.

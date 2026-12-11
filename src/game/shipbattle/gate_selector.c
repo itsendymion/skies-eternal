@@ -1202,7 +1202,7 @@ void ship_selector_event_bob_step(ShipSelectorEventBobStepState *state, ShipSele
  * Side effects: draws the actor with the event's buffer (ship_actor_draw_animated with an animation, else
  *   ship_actor_draw_static), or plainly (route_object_draw_blended or route_object_draw_with_textures).
  * Confirmed: read from code; it read the animation slot as an 8-byte pointer, found once
- *   layoutcheck took operators from the AST and fixed in PR #43 (docs/lessons/actor-slot-width.md
+ *   layoutcheck took operators from the AST and fixed in PR #43 (the development notes
  *   "The macro blind spot").
  */
 void ship_selector_draw_actor(FieldActor *context, ShipSelectorDrawActorObject **object_ref) {
@@ -2981,7 +2981,7 @@ void ship_selector_follower_task(ShipSelectorFollowerTaskTask *task) {
  * Side effects: copies the 0x24-byte transform at +0x38 from the script state's actor.
  * Confirmed: Endymion's pad20 (2026-10-18) crashed here reading the state's +0x08 through
  *   the guest address at +0x1D8 taken as a host pointer (KERN_INVALID_ADDRESS at
- *   0x91cf70e8, from ship_route_slot_task); docs/lessons-learned.md.
+ *   0x91cf70e8, from ship_route_slot_task); the development notes.
  */
 void ship_route_slot_route_callback(void *object) {
     unsigned char *bytes = object;

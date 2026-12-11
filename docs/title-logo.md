@@ -149,7 +149,7 @@ frame, and recognises a model by the texture its polygon list binds first.
   the same models in the same order each frame.)
 - **With `--fps`.** The pictures between ticks pair each draw with the previous tick's
   by its shape (vertex format, primitive, vertex count) and blend the pair
-  ([design/high-frame-rate.md](design/high-frame-rate.md)). Every card was a 4-vertex
+  (the development notes). Every card was a 4-vertex
   quad, so a card that appears (a new banner model every 2 ticks, a wipe slice, the
   banner moving to after the glyph S at about 1084) paired with another card's quad and
   was drawn half way between them: "Eternal" doubled ("EternalEtern") and the wing

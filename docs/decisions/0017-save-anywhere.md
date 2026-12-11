@@ -95,4 +95,4 @@ Amended 2026-11-20: decision 0033 (`--load-where-saved`, off by default) puts th
 back on the saved spot. The attempt above failed not because the pose was wrong but
 because it moved only the pose: the ground probe stayed on the save room's mesh, which
 picks the light area, and the camera, colour, lights and ship map are set by script
-entries along the path, not by the spot (docs/lessons/save-load-placement.md).
+entries along the path, not by the spot.

@@ -409,7 +409,7 @@ void route_nodes_order_by_distance(RouteNodesOrderByDistanceNode *first, RouteNo
  *   (render_texture_bind_by_key) and takes the depth from the frame table's entry; sets the colour mask and
  *   draws the quad's four corners in the packed ARGB colour.
  * Confirmed: read from code; found by the caller sweep from the quad emitters in the third
- *   round of the colour hunt; docs/lessons/argb-colour-producers.md.
+ *   round of the colour hunt; the development notes.
  */
 void overlay_actor_draw_quad(OverlayActorDrawQuadState *state) {
     OverlayActorDrawQuadAllocation *allocation;

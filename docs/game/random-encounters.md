@@ -174,6 +174,6 @@ becomes 2 on a loss.
   `fn_8008DEEC`, `fn_80010340`, `fn_8006FD6C`.
 - The field's side: `fn_80101828`, `fn_80119850`, `fn_80009FD8`.
 - Seen in runs: the off switch (PR #71), the world map's tables loading (PR #46), the
-  zone byte during soak tests ([soak tests](../soak-tests.md)); the phases, both start
+  zone byte during soak tests (soak tests); the phases, both start
   modes and the request on demand
-  ([roaming enemies, step 0 results](../design/roaming-enemies.md#step-0-results)).
+  (roaming enemies, step 0 results).

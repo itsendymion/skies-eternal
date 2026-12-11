@@ -158,7 +158,7 @@ void render_camera_clear_view_slot(void) {
  *   rolled by render_camera_roll_view) and the projection (view_set_field_of_view). Port: under --fps or --fps-lead
  *   the view is marked in the tick's GX stream (skies_frame_rate_view), which changes
  *   nothing the game does.
- * Confirmed: read from code; the view marks in the Mac runs of docs/design/true-high-fps.md.
+ * Confirmed: read from code; the view marks in the Mac runs of docs/fps.md.
  *
  * The camera record never overlaps the stack position: the __restrict contract lets the
  * compiler read all three components before the first stack store (retail shape).

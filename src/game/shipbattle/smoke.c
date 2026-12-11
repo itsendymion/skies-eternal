@@ -729,7 +729,7 @@ static inline ShipSmokeEmitterTask *spawn_child(ShipSmokeEmitterTask *task, Fiel
  *   record, and in state 2 respawns or reuses a child particle task (task_create_payload_after_parent with
  *   ship_smoke_particle_task) for every slot whose timer ran out; state 3/0xFF tears the emitter down.
  * Confirmed: read from code; docs/game/tasks-and-actors.md "Actors" and
- *   docs/lessons/layout-transforms-guest-addresses.md (PR #59).
+ *   the development notes (PR #59).
  */
 void ship_smoke_emitter(ShipSmokeEmitterTask *task)
 {
@@ -1597,7 +1597,7 @@ done:
  * Out: nothing.
  * Side effects: binds the texture and draws a quad in the colour's packed ARGB word.
  * Confirmed: read from code; made an override in PR #23, the first round of the colour hunt
- *   (docs/lessons/argb-colour-producers.md).
+ *   (the development notes).
  */
 void ship_smoke_billboard(ShipSmokeBillboardInput *input) {
     f32 x;

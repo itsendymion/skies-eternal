@@ -29,7 +29,7 @@ A function defined `void` whose callers use its result (retail returns whatever 
 holds) works in a normal build only while the compiler leaves the result register alone;
 the wrapper doesn't, so the trace build is where such a function shows. MusyX's
 `hwTransAddr` crashed every `--trace-fn` run until it got its real signature
-(docs/lessons-learned.md, "Host runtime and aurora"); the replay suite matched a normal
+(the development notes, "Host runtime and aurora"); the replay suite matched a normal
 build's exactly once it had.
 
 The records cost a few instructions per game call, which a `--fast` replay barely
@@ -54,7 +54,7 @@ every 3,000 frames and at exit, a soft reset or a fatal error, so a run that is 
 keeps most of it; a soft reset keeps the run before it (the restarted process drops the
 trace flags).
 
-The replay suite keeps one per session (`docs/regress.md`):
+The replay suite keeps one per session:
 
 ```bash
 tools/regress/regress.py record --build macos-trace --label trace-<commit> --coverage

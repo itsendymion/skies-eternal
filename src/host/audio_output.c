@@ -342,7 +342,7 @@ static void dump_frame(const short *samples, unsigned int frames) {
  *   for most but more for a load (16 to 34 at the title's), and without
  *   --retail-disc-polls 3 to 9 at each refill of a streamed song. Under --fast the
  *   virtual clock, and so the dump, runs through those fields, so the dump's samples per
- *   tick vary and no fixed rate of pictures follows it (docs/lessons-learned.md, "Put
+ *   tick vary and no fixed rate of pictures follows it (the development notes, "Put
  *   captured pictures on the audio dump's timeline").
  * In: tick, the frame just presented (skies_vi_frames), called once its retrace is reached
  *   and the AI buffers that ended by then have been delivered.

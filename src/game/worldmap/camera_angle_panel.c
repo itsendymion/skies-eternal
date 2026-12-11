@@ -242,7 +242,7 @@ void camera_angle_panel_task(u8 *self) {
  * Side effects: allocates the five-pointer group array into slot 1 and fills it with that
  *   variant's groups from the sky HUD data.
  * Confirmed: crashed with altitude_panel_sprite_groups as the world map opened (~34300, the same slot fault);
- *   fixed in PR #46 (docs/lessons/task-slot-offsets.md).
+ *   fixed in PR #46.
  */
 void camera_angle_panel_sprite_groups(void) {
     ((SkiesTask *)camera_angle_panel_node)->slots[1] = arena_allocate_tracked(5 * sizeof(void *));

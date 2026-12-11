@@ -1,6 +1,6 @@
 /*
  * --live-battles: the prototype of live battles, the real-time battle mode
- * (docs/design/realtime-combat.md, "The prototype"; docs/live-battles.md says how to
+ * (the development notes, "The prototype"; docs/live-battles.md says how to
  * play it and what it found).
  *
  * The classic battle plays a round as: everyone chooses (phase 1), the order is built
@@ -287,7 +287,7 @@ typedef struct Walker {
 
 static Walker walk[BATTLE_SLOTS];
 
-/* A light hit (docs/design/realtime-combat.md, "Light hits"): one swing played outside
+/* A light hit (the development notes, "Light hits"): one swing played outside
  * the classic phases, rolled when its hit event reaches the target. */
 typedef struct Light {
     int phase;       /* 0 free, 1 swinging (until strike_recovery after its hit), 2 free while the
@@ -1332,7 +1332,7 @@ static void start_fall(int slot) {
     }
 }
 
-/* What a landing blow does to its target besides the damage (docs/design/realtime-combat.md,
+/* What a landing blow does to its target besides the damage (the development notes,
  * "What the light hits test found, and what it settles"). A whole blow (an enemy's plain
  * attack, or any counter) that hits staggers the target whatever it is doing, and cuts a
  * swing of the target's that has not landed yet. A light blow (a share: the leader's and the

@@ -3101,7 +3101,7 @@ static inline s32 child_busy(Child *child)
  * Side effects: moves the target along the arc (`|elapsed - duration|^2.4`), faces it to the
  *   destination, starts its motion segments.
  * Confirmed: the rope slide drew at a NaN position while the payload's flag words were read
- *   as pointers (docs/lessons-learned.md, "A script command's parser and its handler must
+ *   as pointers (the development notes, "A script command's parser and its handler must
  *   agree on the payload's widths").
  */
 s32 script_cmd_jump_arc(ScriptCmdMoveTimedPathRoot *root, Event *event)

@@ -6,7 +6,7 @@
  * --sparring-from <frame> is --easy-battles until that frame, then keeps the party at
  * 9999 HP (current and maximum, so no single hit knocks a member out) and the enemies
  * at full HP, so a battle never ends and the party can cast every spell and
- * S-move on the same enemies (docs/spell-tests.md). --sturdy-from <frame> holds the party
+ * S-move on the same enemies. --sturdy-from <frame> holds the party
  * at 9999 HP the same way but leaves the enemies alone, so a boss loses HP through its
  * phases while nobody in the party is ever knocked out: the knock-out hooks below then
  * never fire, and Dolphin's matching hold (oracle.py --sturdy-from), which can only

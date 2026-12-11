@@ -1250,7 +1250,7 @@ int ship_shot_tama00_callback_true(void) {
  *   low model (ship_shot_tama00_place), may draw from the battle RNG.
  * Confirmed: the Blackbeard replay's first cannon fire faulted at 0x1C8 (a null node) when
  *   it read the partner and the first record's word as one pointer (PR #91;
- *   docs/lessons/first-ship-battle.md "The first turn"); behaviour from
+ *   the development notes "The first turn"); behaviour from
  *   the decompiled source.
  */
 void ship_cannon_effect_route_setup(ShipCannonEffectRouteSetupState *state, ShipCannonEffectRouteSetupOwner *owner) {
@@ -1922,7 +1922,7 @@ void ship_object_screen_extent(ShipObjectScreenExtentOutput *output, ShipObjectS
  * Side effects: places the effect (ship_object_screen_extent), binds the low model (ship_shot_tama01_place), sets
  *   flag 0x40000000.
  * Confirmed: fixed with ship_cannon_effect_route_setup when the Blackbeard replay's first cannon fire crashed
- *   (it read the anchor at +0x6C) (PR #91; docs/lessons/first-ship-battle.md "The first
+ *   (it read the anchor at +0x6C) (PR #91; the development notes "The first
  *   turn").
  */
 void ship_cannon_effect_anchor_setup(ShipCannonEffectAnchorSetupObject *object, ShipCannonEffectAnchorSetupOwner *owner)

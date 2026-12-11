@@ -1339,7 +1339,7 @@ void *chunk_edit_first_drawable_chunk(u8 *target, u8 *payload, u8 *result) {
  * carry ran from the unit's high byte into its low byte: Electrum's green swirl
  * (battle_attached_effect_tweaked_task's pair_07C) left every vertex whose low byte didn't carry one texture
  * width (0x100 at 8 fractional bits) off, and the ground's tiles overlapped
- * (docs/lessons-learned.md).
+ * (the development notes).
  */
 
 /* A texture unit of a strip (and a strip count of 0x43 and up) is big-endian. */

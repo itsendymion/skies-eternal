@@ -1,5 +1,5 @@
 /*
- * The battle effect files as Lua tables (docs/design/effect-scripts.md, decision 0028).
+ * The battle effect files as Lua tables (docs/effect-scripts.md, decision 0028).
  *
  * --extract-scripts writes each disc file (effect_script.h: a command table, an action
  * record table or a stage archive) as a Lua file that returns one table built with the

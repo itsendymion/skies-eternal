@@ -1,5 +1,5 @@
 /*
- * The path-enumeration check (docs/design/enemy-scripts.md, "Proving the scripts play as
+ * The path-enumeration check (the development notes, "Proving the scripts play as
  * the disc does"; docs/enemy-scripts.md).
  *
  * A disc program and its Lua are both decision procedures over the answers to their

@@ -341,7 +341,7 @@ Decided not to do for now (Endymion, 2026-11-15); come back to these.
 
 The first pass of runs on the Mac, against main and Dolphin:
 
-- **Off by default, unchanged.** The replay suite (docs/regress.md) on main and on
+- **Off by default, unchanged.** The replay suite on main and on
   this branch without `--widescreen` gives the same sessions (opening, s35, s35-sail,
   shop; GPU noise only). With `--widescreen` the RNG traces, the cards and the battles
   are the same as without: only the pictures change.

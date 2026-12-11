@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Counts where the game's code steps state that lasts from one tick to the next.
 
-For docs/design/true-high-fps.md. The game has no time step: a thing moves by adding
+For docs/fps.md. The game has no time step: a thing moves by adding
 to a field or a global once a tick, and a timer is a field counted up or down. This
 reads every consolidated source under src/game and src/engine, splits it at the
 `/* --- 0x80xxxxxx` lines, and counts in each function the statements that add to,

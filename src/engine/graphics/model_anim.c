@@ -175,7 +175,7 @@ void model_anim_spline_f32_keys(FloatKey *keys, u32 index, u32 count, f32 *out);
  * Side effects: publishes the descriptor's kind and display list (anim_node_cursor_kind/58,
  *   anim_kind4_node_cursor..6C), prepares it (model_anim_begin_descriptor), sets up the matrix and walks the model's
  *   root through model_walk_node_tree.
- * Confirmed: read from code; named in docs/lessons/layout-transforms-guest-addresses.md as the
+ * Confirmed: read from code; named in the development notes as the
  *   way into model_walk_node_tree (PR #59). Override since the milestone 2 import (PR #44).
  */
 void actor_model_draw(AnimatedActor *state, Vec3f *out, s32 flag) {

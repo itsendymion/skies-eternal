@@ -414,7 +414,7 @@ __declspec(section ".sdata2") extern const char lbl_8034BF78[];
  *   unlinks the 32-byte header, subtracts the size (u32 at header +0x04) from the arena total,
  *   poisons the state marker and frees the block.
  * Confirmed: an ASan run's free log and a release run under lldb named it as the free of
- *   a028ea07.mld at frame 30937 (docs/lessons/texture-scroll-slot-after-free.md, PR #46).
+ *   a028ea07.mld at frame 30937 (the development notes, PR #46).
  */
 void arena_free_tracked(GuestPtr *head, void *value) {
     ArenaFreeTrackedArenaNode *node;

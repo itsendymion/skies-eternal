@@ -1226,7 +1226,7 @@ void *memset(void *dest, s32 value, u32 count);
  * Confirmed: in a run, its clear of the new 0x80 host bytes, before retail_data.json was
  *   regenerated (the registry still laid out at 0x60), zeroed controller 1's pad pointer
  *   and the battle stage load crashed reading input; an lldb hardware watchpoint found
- *   this writer (PR #13; docs/lessons-learned.md "Regenerate after every curated layout
+ *   this writer (PR #13; the development notes "Regenerate after every curated layout
  *   change").
  */
 void battle_light_registry_reset(void) {
@@ -1711,7 +1711,7 @@ static inline void relocate_block(BattleCharacterLoaderTaskBlock *block)
  * Side effects: takes the claim slot at +0x68 when free; converts each archive to host byte
  *   order once it is read (state 2), relocating item payloads to guest addresses; at the end
  *   clears bit 31 of the battle flags, releases the claim and ends the task.
- * Confirmed: read from code; docs/milestone-2-plan.md 5.3 names it as one of the four byte-order
+ * Confirmed: read from code; the development notes 5.3 names it as one of the four byte-order
  *   swap points at the load boundary (with file_load_whole, loader_step_aklz and model_load_relocate_mld).
  */
 void battle_character_loader_task(BattleCharacterLoaderTaskTask *task)
@@ -1971,7 +1971,7 @@ void battle_queue_model_archives(int mode_wide, int arg_wide)
  * Confirmed: retail's last act is the call to file_exists_on_disc, whose r3 is left as the
  *   result, and battle_character_action_archive_exists passes it on to a caller that tests it.
  *   The copy was declared void and returned it only while the host compiler left x0 alone; it
- *   returns it outright since the function trace build (docs/lessons-learned.md, "Host runtime
+ *   returns it outright since the function trace build (the development notes, "Host runtime
  *   and aurora"; 2026-11-16).
  */
 int battle_path_join_and_validate(const char *lhs, const char *rhs) {
@@ -4057,7 +4057,7 @@ s32 battle_command_goes_first_class(s32 index) {
  * Out: nothing.
  * Side effects: party_spirit current (+0x08) and displayed (+0x0A).
  * Confirmed: read from code (2026-11-16); the gauge's addresses were confirmed with
- *   cheat watches (docs/spell-tests.md).
+ *   cheat watches.
  */
 
 void battle_spirit_recover_end_of_round(void)
@@ -4289,7 +4289,7 @@ static inline s32 fn_8006F4B0_all_special(BattleFormation *formation)
  * Confirmed: read from code. The gold word is the one the infinite-gold cheat writes
  *   (docs/cheats.md, format example). Its element-experience array, indexed by element
  *   inside a record indexed by character, was missed by the first save width map and showed
- *   as reversed words against Dolphin's memory (docs/lessons/save-image-byte-order.md). The
+ *   as reversed words against Dolphin's memory. The
  *   rate hooks: a run on the Mac (docs/cheats.md, "Rates").
  */
 void battle_phase_victory_results(void)

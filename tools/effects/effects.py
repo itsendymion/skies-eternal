@@ -3,7 +3,7 @@
 
 The formats are described in src/formats/battle_files.c (the byte-order converter the
 port runs on them) and docs/effect-scripts.md; the design for a moddable form is
-docs/design/effect-scripts.md. Field names come from config/effect_commands.json, whose
+docs/effect-scripts.md. Field names come from config/effect_commands.json, whose
 widths `check` keeps equal to the converter's layout table.
 
 Nothing this tool prints from a disc may be committed: a dump is retail data. Run it on

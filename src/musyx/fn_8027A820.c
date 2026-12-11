@@ -20,7 +20,7 @@ extern u32 fn_8027A5B4(Record* record);
  * Confirmed: retail tail-calls fn_8027A5B4, so its r3 is the result; MusyX's synth.h declares
  *   `u32 adsrSetup(ADSR_VARS *)` and hw_dspctrl.c tests it. The copy was declared void and
  *   returned it only while the host compiler made the same tail call; it returns it outright
- *   since the function trace build (docs/lessons-learned.md, "Host runtime and aurora";
+ *   since the function trace build (the development notes, "Host runtime and aurora";
  *   2026-11-16).
  */
 u32 fn_8027A820(Record* record) {

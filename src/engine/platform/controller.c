@@ -167,7 +167,7 @@ static void stop_rumble(RumbleState *rumble)
  *   R at +0x10, L at +0x12); zeroes the record of a pad with no controller; runs pad 0's rumble
  *   duty cycle. controller_update_directions then derives directions and repeats from these records.
  * Confirmed: written from the C reference as the game's pad boundary
- *   (docs/milestone-2-plan.md 5.2); every route and recorded session drives the game through it
+ *   (the development notes 5.2); every route and recorded session drives the game through it
  *   (inferred: it is the only PADRead caller named in the plan).
  */
 void controller_read_pads(void)

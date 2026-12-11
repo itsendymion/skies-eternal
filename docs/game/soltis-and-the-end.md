@@ -264,7 +264,7 @@ character a few frames apart, and the last battle's turns, which run on their ow
 ## Ship battles
 
 Each ship battle was driven by its own guard run: the enemy at full HP, the Delphinus
-choosing plays each turn (docs/ship-battle-driving.md).
+choosing plays each turn.
 - **The armada's three battles (543, 544, 545)** run straight on, one into the next. In 545
   the Hydra fires the **Hydra Ray**, **Hydra Launcher** and **Evasive Action**; the
   Delphinus has the Yamato Spirit (from the Armada), Serpent Torpedo and 5" Cannon.
@@ -314,7 +314,7 @@ Every enemy ship play in the four runs was the one the disc's program chose.
     breakpoint hits per turn against the port's trace: two harness faults (a frame's states
     sorted by value, and stops resumed unseen) looked like the games parting. Dolphin also
     let some stops go by unseen, a different set each run: races in the Dolphin AI build,
-    found and fixed on 2026-11-21 ([lessons/dolphin-unseen-stops.md](../lessons/dolphin-unseen-stops.md));
+    found and fixed on 2026-11-21;
     the replay of the last battle from frame 20,000 lost three states on the old build and
     none on the fixed one. The replay still pairs past a missed stop by state and says so
     in its log ("a call not seen").

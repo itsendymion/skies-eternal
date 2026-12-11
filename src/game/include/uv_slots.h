@@ -3,7 +3,7 @@
  * freed (detach_uv_slots), shared by the units that free field and route files:
  * field_data_teardown (a field data file) and route_file_drop_node (a route file, just before
  * route_loader_machine and route_loader_task free it).
- * porting rules: "Retail bugs the port must handle"; docs/lessons/texture-scroll-slot-after-free.md.
+ * porting rules: "Retail bugs the port must handle"; the development notes.
  */
 
 #ifndef SKIES_UV_SLOTS_H
@@ -71,7 +71,7 @@ extern u8 uv_manager[]; /* a UvManager; declared as bytes, as lobbed_fragment_se
  * crashed binding an unbound name (material_bind_list_texture). So the detach also clears the model:
  * the draws (texture_slot_draw_model, texture_slot_draw_model_with_motion) skip a slot without one, and texture_slot_acquire no
  * longer matches the slot against a new key and reads its freed list
- * (docs/lessons-learned.md, "A port fix that detaches an object from retail's freed memory").
+ * (the development notes, "A port fix that detaches an object from retail's freed memory").
  */
 static inline void detach_uv_slots(void *block) {
     /* The file is a tracked-arena block (arena_allocate_tracked): its size is the u32 at +0x04 of

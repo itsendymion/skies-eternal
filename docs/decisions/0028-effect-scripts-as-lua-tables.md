@@ -7,7 +7,7 @@ do all of them"). This one covers the battle's effect files: the command tables
 (`bchara/%s0.STD`, `common.std`, `damage.std`) that stage every spell, S-move, enemy
 special, hit reaction and system effect, the characters' action record tables
 (`bchara/%s.STD`, `field/mb*.std`) and the battlefield stage archives (`battle/sNNN.sst`).
-The design is [docs/design/effect-scripts.md](../design/effect-scripts.md), the format
+The design is in the development notes, the format
 reference [docs/effect-scripts.md](../effect-scripts.md). It follows decision 0023's
 conventions: Lua 5.4 in the same sandbox, named constants instead of quoted strings, data
 extracted from the player's own disc, no retail bytes in git.

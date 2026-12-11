@@ -1,6 +1,6 @@
 /*
- * The battle module's game-state interface (docs/architecture-plan.md, "Add-ons move
- * behind three small seams"; docs/design/realtime-combat.md, "The game-state
+ * The battle module's game-state interface (the development notes, "Add-ons move
+ * behind three small seams"; the development notes, "The game-state
  * interface"): typed calls over the battle's slots, board, commands, phases, command
  * ring and Spirit, for add-ons that must not name retail addresses. The first user is
  * the live battles prototype (src/features/live_battle). Each call is a thin wrapper
@@ -128,7 +128,7 @@ long battle_slot_owner_task(int slot);  /* for traces: state +0x1DC, -1 without 
 const char *battle_task_callback_name(void *callback); /* for traces */
 void battle_waits(int *slots_waiting, int *wait_76, int *wait_78, int *acting_flags); /* for traces */
 
-/* Light hits (docs/design/realtime-combat.md, "How a light hit lands"): a weapon swing
+/* Light hits (the development notes, "How a light hit lands"): a weapon swing
  * played outside the classic phases, rolled and landed when its hit event comes. */
 void battle_light_swing(int attacker, int target, int second); /* motion 5 (6) at the target */
 void battle_light_flinch(int target);       /* its next motion is the hit reaction */

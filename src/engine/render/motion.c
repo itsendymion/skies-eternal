@@ -2018,7 +2018,7 @@ void vertex_stream_start(InputRecord *input, float value) {
  * Confirmed: flying south from Pirate Isle the port crashed at frame 2,432 as a sky fish school
  *   came into view: the render dispatch render_dispatch had no storage of its own and sat 0x10
  *   bytes before the stream state, so each step here moved the dispatch's callback by 8; a
- *   temporary check after each call showed it (PR #88; docs/lessons-learned.md "A curated host
+ *   temporary check after each call showed it (PR #88; the development notes "A curated host
  *   layout only takes effect where linkgen gives the object its own storage").
  */
 void vertex_stream_step(void) {
@@ -2074,7 +2074,7 @@ void vertex_stream_step(void) {
  *   steps (vertex_stream_step); with flag 0x80 the model is only drawn; recurses into children.
  * Confirmed: the sky fish crash at frame 2,432 south of Pirate Isle (SIGSEGV at pc
  *   0x91a8be44) was this function calling a dispatch callback the stream steps had
- *   overwritten (PR #88; docs/lessons-learned.md "A curated host layout only takes effect
+ *   overwritten (PR #88; the development notes "A curated host layout only takes effect
  *   where linkgen gives the object its own storage"; docs/game/world-map.md "Sky fish").
  */
 void vertex_stream_draw_tree(NjObject *node) {
@@ -2177,7 +2177,7 @@ void vertex_stream_draw_tree(NjObject *node) {
  *   (motion_setup_first_record); stores the callback in the render dispatch node_render_dispatch; with input,
  *   selects stream state 0 (vertex_stream_select_state) and loads it (vertex_stream_start).
  * Confirmed: the sky fish crash south of Pirate Isle: every model drawn with an input stream
- *   stepped the stream cursor over the dispatch's callback (PR #88; docs/lessons-learned.md "A
+ *   stepped the stream cursor over the dispatch's callback (PR #88; the development notes "A
  *   curated host layout only takes effect where linkgen gives the object its own storage";
  *   docs/game/world-map.md "Sky fish").
  */

@@ -2168,7 +2168,7 @@ int script_cmd_set_flag80_value(struct ScriptCmdClearFlag80Struct *self, struct 
  *   object == target (0x91977BE0). Retail's order read from the decomp (fn_8015DC8C.c,
  *   fn_8020DD1C.c, fn_8015F180.c). With +0x1D4 stored first the ASan run reaches
  *   13500 cleanly, its RNG trace identical to 9246
- *   (docs/lessons/morph-target-write-after-free.md).
+ *   (the development notes).
  */
 
 s32 actor_morph_step(ActorMorphStepObject *object)
@@ -2328,7 +2328,7 @@ s32 actor_morph_step(ActorMorphStepObject *object)
         /* Retail clears +0x1D4 after it frees the target, which is the object itself
            when the caller passed the target (actor_script_target): cleared first, so the freed
            block ends with the same bytes (porting rules: "Retail bugs the port must
-           handle"; docs/lessons/morph-target-write-after-free.md). */
+           handle"; the development notes). */
         object->field_1D4 = 0;
         if (morph->target_08 != 0) {
             arena_free_list0(HOST(morph->target_08));
@@ -2739,7 +2739,7 @@ static inline u32 fn_8015E600_install(ScriptActorStepState *state, FieldActor *a
  *   handler, finishes completed messages and their tasks (script_task_destruct_detach), runs the finish callback
  *   for kind 2, then clears the slots and runs actor_target_resolve_placement/actor_fade_step.
  * Confirmed: read from code; the heap check now treats a value passed to its actor parameter as
- *   the actor, which is how fld_colorsky2_dome was traced (PR #46, docs/lessons/task-slot-offsets.md).
+ *   the actor, which is how fld_colorsky2_dome was traced (PR #46, the development notes).
  */
 s32 script_actor_step(FieldActor *object)
 {

@@ -94,7 +94,7 @@ static inline s32 fn_801C6F1C_read(SkiesLoader *loader, u8 *out)
  * Confirmed: Dolphin vs port frame traces of the Antonio intro: in Dolphin a frame that
  *   decodes an AKLZ chunk stretches to three fields, where the port gives the decoding no
  *   time, which is the remaining 2-frame difference at the intro
- *   (docs/lessons/boss-intro-load-lag.md "Milestone 3").
+ *   (the development notes "Milestone 3").
  */
 void aklz_decode_slice(SkiesLoader *loader)
 {

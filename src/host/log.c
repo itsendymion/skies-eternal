@@ -42,7 +42,7 @@ static const char *const level_names[] = {"DEBUG", "INFO", "WARNING", "ERROR", "
  * The console. A write to a terminal blocks while the terminal isn't reading (Terminal
  * busy drawing, a selection, a paused scrollback), and the game thread once waited 30
  * seconds in one on the save screen, which logs an error for every empty card slot
- * (docs/lessons-learned.md). So the game thread only queues lines, and a writer thread
+ * (the development notes). So the game thread only queues lines, and a writer thread
  * writes them. When the queue is full, lines are dropped and counted rather than
  * waited for. A fatal line, and the end of the session, wait for the queue to drain.
  * Only a terminal gets the queue; a file or a pipe is written on the game thread.

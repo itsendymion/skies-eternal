@@ -1083,7 +1083,7 @@ void battle_draw_quad_record(BattleDrawQuadRecordInput *input) {
  *   colours (only the first two slots of the range are written, as retail).
  * Confirmed: read from code; one of the five producers the caller sweep from every quad
  *   emitter found in the third round of the colour hunt (the ribbon drew yellow);
- *   docs/lessons/argb-colour-producers.md.
+ *   the development notes.
  */
 void battle_ribbon_submit_segment(BattleRibbonSubmitSegmentObj *obj) {
     void *range[4];
@@ -1923,7 +1923,7 @@ void battle_draw_fullscreen_fade(BattleDrawFullscreenFadeObject *object)
  *   one, draws the 640x480 quad (battle_draw_textured_packet_at_depth) grown by the block's x and y.
  * Confirmed: read from code; found by the caller sweep from the quad emitters in the third
  *   round of the colour hunt (the quad drew opaque yellow);
- *   docs/lessons/argb-colour-producers.md.
+ *   the development notes.
  */
 void battle_command_screen_effect(Input *object)
 {
@@ -4329,7 +4329,7 @@ int battle_command_init_dir_fp_start(Resource *resource, SkiesTask *context) {
  *   context's guest address and four halfwords copied from the params (+0x00, +0x10, +0x12,
  *   +0x14).
  * Confirmed: read from code. The payload keeps retail layout because battle_cut_publish_mode_task reads it so,
- *   which is why this override stays (PR #60; docs/lessons/layout-transforms-guest-addresses.md
+ *   which is why this override stays (PR #60; the development notes
  *   "The next families: few retire").
  */
 int battle_command_mot_play_fp_start(Resource *resource, SkiesTask *context) {

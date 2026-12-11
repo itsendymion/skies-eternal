@@ -99,7 +99,7 @@ void settings_screen_place_records(void);
  *   *(u8 **)slot_24[0], one load more than retail's *(*(owner + 0x24)), so they took the
  *   record's first 8 bytes (0x11) as a pointer and faulted at +4. They now read slot_24[0]
  *   like the function's first line; the replay of pad38 then opens Options and moves its
- *   cursor (docs/lessons-learned.md, "A hand-written copy of a raw-offset read keeps
+ *   cursor (the development notes, "A hand-written copy of a raw-offset read keeps
  *   retail's number of loads").
  */
 

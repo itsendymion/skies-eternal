@@ -2000,7 +2000,7 @@ void fld_fogch_task(FldFogchTaskObject *object) {
  *   at +0x260.
  * Confirmed: the animated textures never moved until the frame table's halfwords were read at
  *   offset ^ 2 (the mode had been read as the count), found in the byte-order sweep;
- *   docs/lessons/byte-order-sweep.md, bug 1. Still open (docs/coverage.md): the command-key
+ *   the development notes, bug 1. Still open (docs/coverage.md): the command-key
  *   lookups in headers the loader converted by words may miss for keys 2 and 3.
  */
 void animated_texture_actor_setup(AnimatedTextureActorSetupState *state) {
@@ -2136,7 +2136,7 @@ void animated_texture_actor_setup(AnimatedTextureActorSetupState *state) {
  *   table (looping or holding the last entry); on exit releases the resource, its model, the
  *   animation state and the task.
  * Confirmed: the animated textures never moved until the frame table's count, mode and
- *   entries were read at offset ^ 2 (byte-order sweep; docs/lessons/byte-order-sweep.md,
+ *   entries were read at offset ^ 2 (byte-order sweep; the development notes,
  *   bug 1).
  */
 void animated_texture_actor_task(AnimatedTextureActorTaskTask* task) {

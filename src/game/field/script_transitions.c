@@ -624,7 +624,7 @@ s32 script_cmd_post_param_block(u32 flags, ScriptCmdPostParamBlockState *state) 
  * Side effects: allocates the 0x44-byte object and its 0x30-byte entries; projects them onto
  *   the target and builds the path (spline_path_build); posts it (script_command_post_object, type 6, tag 0x26);
  *   releases the path and entries when done.
- * Confirmed: read from code; named in docs/lessons/layout-transforms-guest-addresses.md as an
+ * Confirmed: read from code; named in the development notes as an
  *   override the layout transform could not retire (it retypes its post words; PR #60).
  */
 s32 script_cmd_mv3_route(u32 flags, ScriptCmdMv3RouteState *state) {
@@ -2414,7 +2414,7 @@ s16 script_cmd_dispatch_bpms_bsms(u32 flags, ScriptCmdTransitionFadeParserState 
  *   retail offsets while the handler script_cmd_jump_arc read the flag words at +0x2C and +0x5C as
  *   pointers, so the height and destination came 4 to 8 bytes late and the arc's pow() gave
  *   NaN; found by diffing the payloads (by PR #44, where the history starts;
- *   docs/lessons-learned.md "A script command's parser and its handler must agree on the
+ *   the development notes "A script command's parser and its handler must agree on the
  *   payload's widths").
  */
 s32 script_cmd_jump_to_actor(u32 flags, ScriptCmdMv3RouteState *state) {

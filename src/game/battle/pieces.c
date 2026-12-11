@@ -2676,7 +2676,7 @@ s32 battle_piece_try_move_footprint(BattlePiece *piece, int x_wide, int y_wide, 
  *   +0x0C and member +0xB4.
  * Confirmed: read from code (2026-11-16) for the live battles prototype, whose timed guard
  *   forces the counter through skies_live_battle_counter (src/features/live_battle;
- *   docs/design/realtime-combat.md, "Timed guard and the counter stat"); with
+ *   the development notes, "Timed guard and the counter stat"); with
  *   --live-battles off that call returns 0 and draws nothing.
  */
 int battle_slot_try_status_on_target(int source_wide, int target)
@@ -2759,7 +2759,7 @@ static inline void link_targets(int index_wide, int linked_wide, int target_wide
  *   (+0x08) and links (+0x0A, +0x0B), its piece's result halfwords (+0x3C..+0x4A);
  *   draws from the battle RNG.
  * Confirmed: read from code (2026-11-16) for the live battles prototype; counters seen in
- *   runs (docs/lessons/battle-rng-divergence.md). The two skies_live_battle_ calls are
+ *   runs. The two skies_live_battle_ calls are
  *   --live-battles' guard and strike scaling and change nothing without it.
  *
  * Retail keeps r3 out of every scratch web after battle_attack_power_and_hit (lis r4, li r4, 5,
@@ -2896,7 +2896,7 @@ s16 battle_action_begin_on_target(int target_wide, int source_wide)
  * Side effects: clears the piece's pending byte; through battle_effect_apply_to_slot the
  *   target's HP and statuses, and everything a knock-out counts.
  * Confirmed: read from code (2026-11-16) for the live battles design
- *   (docs/design/realtime-combat.md, "Light hits"); not traced in a run.
+ *   (the development notes, "Light hits"); not traced in a run.
  */
 void battle_slot_apply_pending_effect(int index_wide, int arg1_wide) { s16 index = (s16)index_wide; s16 arg1 = (s16)arg1_wide; /* skies: narrowed on entry, as on PowerPC */
     s8 result;
@@ -2979,7 +2979,7 @@ s32 battle_slot_command_resource_byte(int index_wide) { s16 index = (s16)index_w
  * (the callee has no side effects), so every caller read whatever was left in w0: a called
  * enemy's new slot never reached the caller's slot record, CALL CHARA attached the new
  * enemy's character to slot 0, and the battle waited forever on the called enemy's first
- * action (docs/lessons-learned.md, "A void function's r3").
+ * action (the development notes, "A void function's r3").
  * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
  *
  * battle_current_slot_command_resource_byte_discard: the acting slot's command resource byte.

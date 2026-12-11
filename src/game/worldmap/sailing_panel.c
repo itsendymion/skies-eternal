@@ -853,7 +853,7 @@ void world_map_mark_cells_explored(WorldMapMarkCellsExploredCell *cell, Vec3f *p
  * Out: 1 when the flag is set and the cells were marked, else 0.
  * Side effects: marks the cells under the position explored (world_map_mark_cells_explored).
  * Confirmed: an ASan SEGV at 0x4585EB78 as the world map opened (~34500) came from the
- *   position passed on as a u32 (PR #46; docs/lessons-learned.md, "A pointer the decomp
+ *   position passed on as a u32 (PR #46; the development notes, "A pointer the decomp
  *   passes as u32 loses its high half on the host").
  */
 int world_map_reveal_cells_under_ship(void *position) {

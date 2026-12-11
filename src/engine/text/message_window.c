@@ -862,7 +862,7 @@ void message_window_parse_message(MessageWindow *state, u8 *text)
  * Side effects: copies the name's length and text into the window state at host +0x5C/+0x5E,
  *   where message_window_draw draws it.
  * Confirmed: New Game's dialog boxes cut off the speaker's first four characters until the
- *   name moved to the host offsets (PR #12; docs/lessons-learned.md "Reconcile every view of a
+ *   name moved to the host offsets (PR #12; the development notes "Reconcile every view of a
  *   shared object").
  */
 void message_window_apply_control_node(MessageWindow *state, MessageNode *node) {
@@ -1114,7 +1114,7 @@ static inline void apply_style(TextRecord *draw, MessageNode *node, f32 alpha)
  * Side effects: queues the glyph draws with the node's colour faded by alpha.
  * Confirmed: with the node's pointer declared u32 it read the text 4 bytes early (names lost
  *   their first characters) and the length as the skip flag (body text vanished); fixed in PR #12
- *   (docs/lessons-learned.md "Reconcile every view of a shared object").
+ *   (the development notes "Reconcile every view of a shared object").
  */
 void message_window_draw_text(f32 alpha, s32 x, s32 y, MessageNode *text, int limit_wide)
 {
@@ -1320,7 +1320,7 @@ void message_window_draw_continue_marker(MessageWindow *marker, f32 fade)
  *   message_window_draw_filled_rect) or a rectangle and a strip under it (message_window_draw_filled_rect, message_window_draw_fading_rect).
  * Confirmed: read from code; found by the caller sweep from the quad emitters in the third
  *   round of the colour hunt (on the host the fade had scaled blue);
- *   docs/lessons/argb-colour-producers.md.
+ *   the development notes.
  */
 void message_window_draw_backdrop(MessageWindow *state, f32 alpha) {
     u32 color;
@@ -1376,7 +1376,7 @@ void message_window_draw_backdrop(MessageWindow *state, f32 alpha) {
  * Side effects: draws the box, text and name; the name's fade alpha goes into the top byte of its
  *   packed 0xAARRGGBB colour.
  * Confirmed: read the name 4 bytes early, cutting it off (PR #12), and wrote the alpha into blue
- *   on a little-endian host (the same fault as the journal card's text, docs/lessons-learned.md
+ *   on a little-endian host (the same fault as the journal card's text, the development notes
  *   "Reconcile every view of a shared object").
  */
 s32 message_window_draw(void) {

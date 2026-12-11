@@ -4,7 +4,7 @@ Status: accepted (2026-11-18)
 
 Endymion asked on 2026-11-17 to see how enemies are scripted and to convert "all of that
 stuff to Lua or some other friendly format", the first piece of the moddable platform the
-port is to become. [docs/design/enemy-scripts.md](../design/enemy-scripts.md) surveys
+port is to become. The development notes survey
 the formats and weighs the languages. On 2026-11-17 he chose Lua 5.4, and asked that
 scripts never name things by quoted strings (`"Thunder of Fury"`).
 

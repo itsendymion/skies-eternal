@@ -1,6 +1,6 @@
 /*
  * Tests of the battle effect files and their Lua form (decision 0028,
- * docs/design/effect-scripts.md), on made-up tables only. tools/checks.sh builds and
+ * docs/effect-scripts.md), on made-up tables only. tools/checks.sh builds and
  * runs them under the units-only preset:
  *
  *     cmake --build --preset units-only --target effects_tests

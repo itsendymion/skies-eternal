@@ -1069,7 +1069,7 @@ extern "C" void skies_god_rays_scene(const float *m) {
     float u = 0.5f, v = 0.0f;
     float dir[3] = {0.0f, 0.0f, 0.0f};
     /* With --day-night the shafts go with the sun: none at night. The clock's sun height
-     * and colour are still to come (docs/design/day-night-cycle.md, step 3). */
+     * and colour are still to come (the development notes, step 3). */
     const float target = (virtual_sun ? place_virtual_sun(m, u, v, dir, t.elevation, t.azimuth) : place_light(m, u, v)) *
                          skies_day_night_daylight();
     /* Eased: the strength moves toward the sun's by at most 1/EaseFrames a frame, so the

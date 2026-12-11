@@ -1,5 +1,5 @@
 /*
- * Stars over the world map at night (--day-night, docs/design/day-night-cycle.md, "Step 3
+ * Stars over the world map at night (--day-night, the development notes, "Step 3
  * results"). Off with the feature off; a port enhancement with no console counterpart and
  * no retail art: the field is made here from a fixed seed.
  *

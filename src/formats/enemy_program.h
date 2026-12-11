@@ -1,5 +1,5 @@
 /*
- * The on-foot enemy AI program as Lua (docs/design/enemy-scripts.md, decision 0023).
+ * The on-foot enemy AI program as Lua (docs/enemy-scripts.md, decision 0023).
  *
  * An enemy config record (SkiesEnemyConfig, battle_data.h) ends in 64 steps of
  * {kind, index, next} at +0x8A and an end marker at +0x20A, which

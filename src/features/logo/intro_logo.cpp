@@ -959,7 +959,7 @@ void draw_banner() {
  *   a banner model has drawn the whole banner, draws the banner card too (draw_banner,
  *   once a frame), so it lasts as long as the letters do.
  * Confirmed: intro trail captures before and after, per-channel tint measurements
- *   (docs/lessons-learned.md, 2026-11-14); ARCADIA over the cloud sea before and after
+ *   (the development notes, 2026-11-14); ARCADIA over the cloud sea before and after
  *   the depth walk, frames 1040-1160, 4:3 and --widescreen (docs/title-logo.md, 2026-12-07);
  *   the banner to the flat logo, every frame 1092-1103, --widescreen (2026-12-07).
  */

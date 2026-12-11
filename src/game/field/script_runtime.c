@@ -417,7 +417,7 @@ static inline void TickPending(void)
  *   each active task's message 2 and releases those answering 0; runs rumble modes; copies two
  *   packed words into script_byte_variables + 0x4E; ticks tracks (script_light_tracks_step); feeds camera_submit_request.
  * Confirmed: ran the script `if` on script_request_queue's malformed record and faulted reading address 4
- *   at the first discovery (PR #71, docs/lessons-learned.md). Inferred to run on every field
+ *   at the first discovery (PR #71, the development notes). Inferred to run on every field
  *   route.
  */
 void field_script_runtime_tick(void)

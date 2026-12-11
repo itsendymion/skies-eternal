@@ -6,7 +6,7 @@ per area. This page is the format as the port reads it, the read-only tool that 
 player's own scripts into text, what a static check of all of them found, and how the
 dialogue maps onto the characters on screen. They can be edited as Lua: the language is
 in [modding/field-scripts.md](modding/field-scripts.md), the design in
-[design/field-scripts.md](design/field-scripts.md).
+the development notes.
 
 Where the facts come from: the format from the port's decoder
 (`src/formats/script_data.c`) and the interpreter's handlers (`src/game/field/script_*.c`),

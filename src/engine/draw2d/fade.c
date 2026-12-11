@@ -217,7 +217,7 @@ static u8 to_u8(f32 value)
  *   else 255 * opacity saturated), empties the queue.
  * Confirmed: C reference (an asm-owned unit; milestone 2 plan
  *   5.1); seen in the Blackbeard shatter trace under lldb (PR #93;
- *   docs/lessons/first-ship-battle.md "A black frame before the shatter").
+ *   the development notes "A black frame before the shatter").
  */
 void fade_flush_quads(void)
 {

@@ -168,7 +168,7 @@ void primitive_end_points(void) {
  * Side effects: selects render preset 5; GXSetChanMatColor(GX_COLOR0A0) with the colour's
  *   bytes passed by value.
  * Confirmed: read from code; the colour had come from a pointer's low bits on the host
- *   (docs/lessons-learned.md, "GXColor goes to the SDK by pointer").
+ *   (the development notes, "GXColor goes to the SDK by pointer").
  */
 void primitive_begin_points_or_lines(u32 argb) {
     GXColor color;
@@ -256,7 +256,7 @@ void primitive_end_textured_points(void) {
  *   selects preset 2; GXSetChanMatColor(GX_COLOR0A0) with the stored bytes by value (reread
  *   after primitive_apply_pipeline_preset, as retail); fn_8024E680(0, 0, 1); selects the texture.
  * Confirmed: read from code; the colour had come from a pointer's low bits on the host
- *   (docs/lessons-learned.md, "GXColor goes to the SDK by pointer").
+ *   (the development notes, "GXColor goes to the SDK by pointer").
  */
 void primitive_begin_textured_points(s32 target_index, u32 packed_color, s32 state_value) {
     material_colour.color.a = (u8)(packed_color >> 24);

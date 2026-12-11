@@ -250,7 +250,7 @@ void fog_turn_off(void) {
  * Side effects: GXSetFog(GX_FOG_LIN) from lbl_803493CC * scale to the negated planes, in the
  *   opaque colour; then render_forget_loaded_state.
  * Confirmed: read from code; the fog took its colour from a pointer's low bits until it passed
- *   the colour by value (docs/lessons-learned.md, "GXColor goes to the SDK by pointer").
+ *   the colour by value (the development notes, "GXColor goes to the SDK by pointer").
  */
 void fog_set_linear(u32 packed_color, f32 scale) {
     GXColor color;

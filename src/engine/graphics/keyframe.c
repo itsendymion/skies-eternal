@@ -75,7 +75,7 @@ void keyframe_animation_start(KeyframeStart *state, const KeyframeEntry *entries
  *   value and delay and sets the change word; a negative delay is an endpoint: -2 stops
  *   (backing up one entry), any other jumps to the far end.
  * Confirmed: keyframe animations stalled until the entries were read at offset ^ 2 (the delay
- *   had been read as the value); byte-order sweep, docs/lessons/byte-order-sweep.md, bug 2.
+ *   had been read as the value); byte-order sweep, the development notes, bug 2.
  */
 void keyframe_animation_advance(AnimState *state)
 {
@@ -162,7 +162,7 @@ void keyframe_animation_advance(AnimState *state)
  *   direction) value and duration; otherwise clears the value.
  * Confirmed: keyframe animations stalled: the duration was read as the value, and the step
  *   stored at the raw retail +0x12 landed in the change word, so it stayed 0; byte-order sweep,
- *   docs/lessons/byte-order-sweep.md, bug 2.
+ *   the development notes, bug 2.
  */
 void keyframe_animation_start(KeyframeStart *state, const KeyframeEntry *entries, s32 count, s32 direction)
 {

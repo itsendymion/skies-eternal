@@ -3,7 +3,7 @@
  *
  * Typed calls over the battle's slots, board, commands, phases, command ring and
  * Spirit, written for the live battles prototype (src/features/live_battle,
- * docs/design/realtime-combat.md) and shaped as the architecture plan's game-state
+ * the development notes) and shaped as the architecture plan's game-state
  * interface, so a feature reaches the battle without naming retail addresses. None of
  * them is a retail function and nothing in the classic game calls them: with no add-on
  * using them the battle runs exactly as before. Each says which retail code it wraps;
@@ -1007,7 +1007,7 @@ int battle_piece_running_attack(int slot) {
 
 /* --- the command ring --- */
 
-/* --- light hits (docs/design/realtime-combat.md, "How a light hit lands") --- */
+/* --- light hits (the development notes, "How a light hit lands") --- */
 
 /* The piece's "result pending" byte, which battle_slot_apply_command_to_target sets and
  * battle_slot_apply_pending_effect clears as it lands the result. */

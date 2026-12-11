@@ -4,7 +4,7 @@ Status: accepted (2026-11-18)
 
 The field scripts (`.sct`: cutscenes, conversations, ship-battle turns) are to be
 converted to Lua like the enemy scripts (decision [0023](0023-scripting-language.md)).
-[docs/design/field-scripts.md](../design/field-scripts.md) weighs two ways to run them:
+the development notes weigh two ways to run them:
 compiling the Lua to the game's own instruction words at load, or running the Lua live as
 coroutines that drive the retail command handlers. Endymion chose the first on
 2026-11-18.

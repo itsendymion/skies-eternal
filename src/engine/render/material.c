@@ -298,7 +298,7 @@ static inline void initialize_texture(TextureSlot *texture,GXTexObj *object,u32 
  *   key); may upload an embedded palette (fn_80250044) or use an external one; initialises the
  *   GX texture object, sets LOD and filters (fn_8025008C) and loads it into map 0.
  * Confirmed: read from code; every textured model in every port run binds through it. The
- *   texture path is the one docs/milestone-2-plan.md ("Bridge") chose for aurora; ported by
+ *   texture path is the one the development notes ("Bridge") chose for aurora; ported by
  *   PR #44, where the history starts.
  */
 void material_bind_list_texture(u32 flags,u32 index)

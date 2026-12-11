@@ -385,7 +385,7 @@ void ship_owner_apply_transform_and_action(void *object, SkiesTask *state)
  *   ship_crew_entry_count; reports (debug_print_compiled_out) when eight are already registered.
  * Confirmed: read from code; the crew entry value as the ship's HP was found by an lldb
  *   watchpoint and per-250-frame logs in a Blackbeard replay (PR #91;
- *   docs/lessons/first-ship-battle.md "The HP that counts", docs/game/ship-battles.md).
+ *   the development notes "The HP that counts", docs/game/ship-battles.md).
  */
 void ship_crew_entry_register(CrewTask *object)
 {
@@ -1016,7 +1016,7 @@ static inline s32 route_active_8012A634(s32 route_id)
  *   word at +0x08 set to 1), runs the reset helpers (ship_battle_allocate_state calls ship_battle_create_table, which
  *   allocates the ship-battle table ship_battle_table) and loads ship_route_entries_file (field_data_load_sync).
  * Confirmed: read from code and replays of the Blackbeard battle (PR #91, PR #93;
- *   docs/game/ship-battles.md "Starting one", docs/lessons/first-ship-battle.md).
+ *   docs/game/ship-battles.md "Starting one", the development notes).
  */
 void ship_battle_scene_reset(void)
 {

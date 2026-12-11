@@ -2920,7 +2920,7 @@ void battle_actor_arrival_departure_phases(BattleActorArrivalDeparturePhasesObje
  * states 2, 8 and 11 hold the pose until battle_input_selected_object_ready: until the
  * character named at the state's +0x48, the striker, has its +0x134 set, which its
  * action's end sets; then it sets its own +0x134 (state 6 or 5). Two reactions waiting
- * for each other never end (docs/lessons/live-battle-stalls.md).
+ * for each other never end.
  */
 
 void battle_party_character_task(BattlePartyCharacterTaskObject *object)
@@ -4462,7 +4462,7 @@ void battle_character_action_archive_name(BattleCharacterActionArchiveNameObject
  * Confirmed: retail leaves file_exists_on_disc's result in r3 through both functions, and
  *   battle_action_collect_candidates reads it as this function's return value. The copy was
  *   declared void and returned it only while the host compiler left x0 alone; it returns it
- *   outright since the function trace build (docs/lessons-learned.md, "Host runtime and
+ *   outright since the function trace build (the development notes, "Host runtime and
  *   aurora"; 2026-11-16).
  */
 int battle_character_action_archive_exists(void* first, void* second, void* third) {

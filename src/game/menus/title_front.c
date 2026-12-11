@@ -1394,8 +1394,8 @@ void title_screen_teardown(void) {
  *   (texture_cache_register_list); seeds the scene, cycle and tweens; loads the title sound bank, starts the
  *   /sound/m02s.p16 stream; enters mode 10.
  * Confirmed: the boot sequence plays to the title screen as in Dolphin, compared frame by
- *   frame (docs/milestone-2-closeout.md; the title stream loads, PRs #17 and #34); the title
- *   stream agreed with Dolphin's to 3 LSB index for index (docs/lessons-learned.md, "Compare
+ *   frame (the development notes; the title stream loads, PRs #17 and #34); the title
+ *   stream agreed with Dolphin's to 3 LSB index for index (the development notes, "Compare
  *   audio with Dolphin sample for sample").
  */
 void title_screen_setup(void)

@@ -464,7 +464,7 @@ void menu_sprites_draw_placed_glyph(void **owners, MenuSpritesDrawPlacedListEntr
  * Out: the total number of entries drawn.
  * Side effects: pushes and pops the render state; draws through menu_sprites_draw_models_at.
  * Confirmed: read from code; the layout pass's follow-ups found its callers passing arguments in
- *   another order than its definition (docs/lessons/task-header-views.md). Override since the
+ *   another order than its definition. Override since the
  *   milestone 2 import (PR #44).
  */
 s32 menu_sprites_draw_run(void **entries, MenuSpritesDrawRunItem *items, s32 count, MenuSpritesDrawPlacedListVec2f *origin, f32 z, f32 scale_x, f32 scale_y)
@@ -1087,7 +1087,7 @@ void menu_restore_field_view(void) {
  *   (draw_context_init_default -> draw_context_fill_defaults) and pushes it (draw_context_push).
  * Confirmed: ASan run of the save route (opening-antonio-save.txt, frame ~25775): the record
  *   was declared 0x24 bytes and draw_context_fill_defaults's last store overflowed it (PR #46;
- *   docs/lessons-learned.md "A stack record a callee fills can be larger"); the sweep of
+ *   the development notes "A stack record a callee fills can be larger"); the sweep of
  *   every draw_context_init_default/draw_context_fill_defaults caller followed (PR #70).
  */
 void menu_save_field_view(void) {

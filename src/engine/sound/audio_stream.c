@@ -9,7 +9,7 @@
  * the buffer that has just played. audio_stream_request_by_name, audio_stream_start_request and audio_stream_stop_request are
  * the game's front end: request /sound/<name>, start it, stop it (the current
  * request's handle is audio_stream_current_handle). The slot and pool records are still declared
- * by each function that uses them (see docs/architecture-plan.md).
+ * by each function that uses them.
  */
 
 #include "guest.h"
@@ -286,7 +286,7 @@ static inline u32 load_streams(s32 index)
  *   fills the channel record (name, length, rate, coefficients, size 0x60), converts each
  *   header to host order.
  * Confirmed: in runs, the sound manager passing the stream's path through a 32-bit integer
- *   crashed here (docs/lessons-learned.md "Integer types truncate host addresses"), and
+ *   crashed here (the development notes "Integer types truncate host addresses"), and
  *   headers read natively gave rate 0, so the stream never advanced (header comment).
  */
 u32 audio_stream_request(u32 mode, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6,

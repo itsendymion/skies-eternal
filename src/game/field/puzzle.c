@@ -1547,7 +1547,7 @@ void field_puzzle_marker_task(ActorTask *task) {
  * Side effects: draws a two-vertex packet through line_mesh_draw mode 0x40, both vertices in
  *   0xFF80FFFF (retail's second vertex read an uninitialised stack word; see header).
  * Confirmed: read from code; found by the caller sweep of the line emitter line_mesh_draw in the
- *   fourth round of the colour hunt; docs/lessons/argb-colour-producers.md.
+ *   fourth round of the colour hunt; the development notes.
  */
 void draw_fixed_colour_line(const Vec3f *first, const Vec3f *second) {
     Vec3f positions[2];

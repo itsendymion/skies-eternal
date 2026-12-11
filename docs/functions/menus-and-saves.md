@@ -18,7 +18,7 @@ Out: nothing.
 Side effects: writes the player's position (+0x38), rotation (+0x44) and collision state
 mesh selector (+0x1B8's +0x2A, others -1).
 Confirmed: calling it once the player had control was a wrong turn: it left the camera in the
-save room's wall (PR #48; docs/lessons/save-load-placement.md; decision 0017).
+save room's wall (PR #48; the development notes; decision 0017).
 
 ## fn_801A3510: memory-card channel service and "is there a save" check
 
@@ -35,7 +35,7 @@ pointers), allocates a 0xA000-byte work area and starts a mount (fn_80248DCC) fo
 inserted card, and once mounted looks for SA_LEGENDS.000-.006 (fn_801A37D8), then unmounts
 (fn_80249008) and frees the work area.
 Confirmed: in port runs of the title screen: Continue stayed disabled until fn_801A388C's
-"GEAE"/"8P" compare was fixed, then came up preselected (PR #46; docs/lessons-learned.md "A
+"GEAE"/"8P" compare was fixed, then came up preselected (PR #46; the development notes "A
 greyed-out choice that ignores the pad is the game's decision"). The NULL size pointers needed
 a CARDProbeEx adapter (src/sdk/card.c, PR #46). Flag meanings read from code.
 
@@ -49,7 +49,7 @@ In: the card channel.
 Out: 1 when any of SA_LEGENDS.000 to SA_LEGENDS.006 exists (fn_801A388C returns 0); 0 when none
 does or on a card error other than -4.
 Side effects: none beyond fn_801A388C's directory reads (lbl_803080F8).
-Confirmed: in port runs, through the Continue fix (PR #46; docs/lessons-learned.md "A
+Confirmed: in port runs, through the Continue fix (PR #46; the development notes "A
 greyed-out choice that ignores the pad is the game's decision"); file names read from code.
 
 ## fn_801A47D8: load the save menu's resident files
@@ -65,7 +65,7 @@ from the current heap with fn_80005B50 and added to the cache); clears the slot 
 `lbl_8034718C` and `lbl_80347184`.
 Confirmed: read from code. It busy-waits on the read; it makes progress on the host because the
 loader call polls the DVD status, where the platform runs pending callbacks
-(docs/milestone-2-plan.md 5.3).
+(the development notes 5.3).
 
 ## fn_801A4F30: create a save menu display task
 
@@ -78,7 +78,7 @@ Side effects: makes the task with its teardown callback, a 0x58-byte block in sl
 +0x24, host +0x28) and the 0x6C-byte panel record in slot 1 (retail +0x28, host +0x30), clears
 their modes (the record's +0x54 frame mode among them) and seeds the record's values.
 Confirmed: read from code; the slot assignment is the evidence that caught the card menu
-overrides reading slot 0 for the panel record (PR #46; docs/lessons/task-slot-offsets.md "Slot 1
+overrides reading slot 0 for the panel record (PR #46; the development notes "Slot 1
 taken for slot 0").
 
 ## fn_801A51A8: create a save menu display task (sibling)
@@ -90,7 +90,7 @@ In: the owner.
 Out: the display task.
 Side effects: as fn_801A4F30 with its own teardown callback and constants: a 0x58-byte block in
 slot 0 and the 0x6C-byte panel record in slot 1, modes and trailing pointer cleared.
-Confirmed: read from code; docs/lessons/task-slot-offsets.md "Slot 1 taken for slot 0" (PR #46).
+Confirmed: read from code; the development notes "Slot 1 taken for slot 0" (PR #46).
 
 ## fn_801A5BE8: create the save menu display task run by fn_801A5D08
 
@@ -102,7 +102,7 @@ Out: the display task.
 Side effects: installs fn_801A5D08, a 0x58-byte block in slot 0 and the 0x6C-byte panel record
 in slot 1 (marked active, its +0x34 scalar seeded, finalised by fn_801C382C), with the
 selector's constants and strings.
-Confirmed: read from code; docs/lessons/task-slot-offsets.md "Slot 1 taken for slot 0" (PR #46).
+Confirmed: read from code; the development notes "Slot 1 taken for slot 0" (PR #46).
 
 ## fn_801A5EB4: create the save menu display task run by fn_801A5FD8
 
@@ -113,7 +113,7 @@ In: the owner, a 16-bit selector (widened).
 Out: the display task.
 Side effects: installs fn_801A5FD8, a 0x58-byte block in slot 0 and the 0x6C-byte panel record
 in slot 1 (selector at +0x54, +0x34 seeded, finalised by fn_801C382C).
-Confirmed: read from code; docs/lessons/task-slot-offsets.md "Slot 1 taken for slot 0" (PR #46).
+Confirmed: read from code; the development notes "Slot 1 taken for slot 0" (PR #46).
 
 ## fn_801A6244: create the save menu display task run by fn_801A6344
 
@@ -125,7 +125,7 @@ In: the owner, a 16-bit selector (widened).
 Out: the display task.
 Side effects: installs fn_801A6344, a 0x58-byte block in slot 0 and the 0x6C-byte panel record
 in slot 1 (selector at +0x54).
-Confirmed: read from code; docs/lessons/task-slot-offsets.md "Slot 1 taken for slot 0" (PR #46).
+Confirmed: read from code; the development notes "Slot 1 taken for slot 0" (PR #46).
 
 ## fn_801AC678: discovery list window task
 
@@ -140,7 +140,7 @@ Side effects: in states 0 and 0xFE draws, bracketed by the retail render-state s
 state 0xFF calls fn_801C3A8C and sets kill flag 0x40.
 Confirmed: read from code. Compiled as it stands, the decomp read slot 2 at
 host +0x2C where fn_801AC87C's override reads the root's slot 2 at +0x38; the task header views
-fixed it (PR #54, docs/lessons/layout-transforms-task-views.md, "No route reaches them yet").
+fixed it (PR #54, the development notes, "No route reaches them yet").
 
 ## fn_801B58E0: paged item-list window task
 
@@ -155,7 +155,7 @@ Side effects: draws the frame (fn_801C4308), the cursor (fn_801C4228; scale 1 + 
 +0x800 a frame), the anchor (fn_801B5D68) and the rows (icon at (16, 12 + 24 * i)); state 0xFF sets
 flag 0x40.
 Confirmed: read from code. Compiled as it stands, it read slot 2 at host
-+0x2C; fixed by the task header views (PR #54, docs/lessons/layout-transforms-task-views.md). The
++0x2C; fixed by the task header views (PR #54, the development notes). The
 slot assignment matches fn_801B5C4C's override.
 
 ## fn_801B5D68: animate and draw a menu panel's anchor marker
@@ -171,7 +171,7 @@ Side effects: state 0 clears the anchor's animation record; states 1 and 2 reset
 the angle (masked 0x7F00) and draw the table's resource through fn_801C4308.
 Confirmed: read from code. Compiled as it stands it read slots 1, 3 and 5
 at the wrong host offsets; fixed by the task header views (PR #54,
-docs/lessons/layout-transforms-task-views.md).
+the development notes).
 
 ## fn_801B737C: draw the eight-entry menu column
 
@@ -186,7 +186,7 @@ Side effects: draws the rows 24 pixels apart (locked ones in 0x40201008); sets a
 seen byte at lbl_80310A1C + 0x64.
 Confirmed: read from code. Compiled as it stands it read its task slot at
 the wrong host offset; fixed by the task header views (PR #54,
-docs/lessons/layout-transforms-task-views.md). fn_801B6E5C's override reads the same table.
+the development notes). fn_801B6E5C's override reads the same table.
 
 ## fn_801B94F0: does the shop screen have any items
 
@@ -200,7 +200,7 @@ Out: 1 when the counts' sum is nonzero, else 0.
 Side effects: none.
 Confirmed: read from code. Compiled as it stands it read the lists at host
 +0x30 where fn_801B914C's override reads them at +0x40; fixed by the task header views (PR #54,
-docs/lessons/layout-transforms-task-views.md). Layout of the lists: src/game/include/shop_state.h.
+the development notes). Layout of the lists: src/game/include/shop_state.h.
 
 ## fn_801B952C: shop item list count by category
 
@@ -213,7 +213,7 @@ Out: the list's count (low 16 bits); 0 for another selector.
 Side effects: none.
 Confirmed: read from code. Compiled as it stands it read lbl_803471B8's
 slot 3 at host +0x30 instead of +0x40; fixed by the task header views (PR #54,
-docs/lessons/layout-transforms-task-views.md).
+the development notes).
 
 ## fn_801BD748: build the sorted discovery list
 
@@ -228,7 +228,7 @@ Out: start plus the number of entries added.
 Side effects: fills the owner's slot 2 buffer from +0x08 with {stage, index, order} items.
 Confirmed: read from code. Compiled as it stands it read the owner's slot 2
 at host +0x2C instead of +0x38; fixed by the task header views (PR #54,
-docs/lessons/layout-transforms-task-views.md).
+the development notes).
 
 ## fn_801BDAC8: build the sorted discovery list (stage mode)
 
@@ -242,7 +242,7 @@ Side effects: allocates and frees a 90-entry scratch list; fills the buffer's it
 fn_801BE2F0), a -1 terminator, the count and the row count total / 6 rounded up.
 Confirmed: read from code. Compiled as it stands it read slot 2 at host
 +0x2C instead of +0x38; fixed by the task header views (PR #54,
-docs/lessons/layout-transforms-task-views.md).
+the development notes).
 
 ## fn_801BEB10: create the shop screen task
 
@@ -269,7 +269,7 @@ display tasks and the shop's item-detail window, fn_801B5644).
 In: record, the 0x6C-byte panel record; state; timer.
 Out: nothing.
 Side effects: writes the state at +0x46 and the timer at +0x44.
-Confirmed: read from code. Contract from docs/lessons/task-slot-offsets.md:
+Confirmed: read from code. Contract from the development notes:
 the record lives in task slot 1 (retail +0x28, host +0x30); passing slot 0 (the first card_menu.h
 macro) animated the wrong block.
 
@@ -278,13 +278,13 @@ macro) animated the wrong block.
 Unit: `src/matching/fn_801C36FC.c` (decomp+transform: widen)
 
 Game: moves a menu panel toward a new target (the save menu's panels, for one;
-docs/lessons/task-slot-offsets.md).
+the development notes).
 In: interpolator, the 0x6C-byte panel record; duration; target id; target.
 Out: 1 when a transition starts, 0 for a null record or an unchanged target.
 Side effects: holds Y (target = current, step 0), sets target id +0x48, target X +0x0C, step X
 (target - current) / duration +0x14, duration +0x42.
 Confirmed: read from code; the record's slot (task slot 1, host +0x30) is
-from docs/lessons/task-slot-offsets.md (card menu, decision 0016).
+from the development notes (card menu, decision 0016).
 
 ## fn_801C377C: start a panel transition
 
@@ -297,7 +297,7 @@ Out: nothing.
 Side effects: as fn_801C36FC, unconditionally: holds Y, sets target id, target X, step X and
 duration (+0x40..+0x48).
 Confirmed: read from code; slot contract from
-docs/lessons/task-slot-offsets.md.
+the development notes.
 
 ## fn_801D91F4: title screen menu input
 
@@ -314,5 +314,5 @@ Side effects: writes the controls (enabled[1], selector, field_03), the second c
 record and lbl_80311DF0[1]; plays the cursor/confirm sound (fn_80217FF4, handle in
 lbl_80347658).
 Confirmed: in port runs: DOWN never reached Continue at frames 1360-1460 because it was
-disabled, until fn_801A388C was fixed (PR #46; docs/lessons-learned.md "A greyed-out choice
+disabled, until fn_801A388C was fixed (PR #46; the development notes "A greyed-out choice
 that ignores the pad is the game's decision"). Input bits and brightness read from code.

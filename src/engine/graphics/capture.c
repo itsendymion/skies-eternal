@@ -212,10 +212,10 @@ static void capture(s32 clear)
  *   from the first texel (GXSetTexCopySrc/Dst, GXCopyTex) with the copy's clear, and syncs.
  *   skies_capture_frame_kept, below, is the same copy without the clear.
  * Confirmed: port runs compared with Dolphin: the swirl showed a magnified corner until aurora's
- *   copy stopped scaling to the destination (by PR #44, docs/lessons/aurora-texture-copy.md);
- *   the world-map panel's black boxes (PR #67, docs/lessons-learned.md "A frame copied into
+ *   copy stopped scaling to the destination (by PR #44, the development notes);
+ *   the world-map panel's black boxes (PR #67, the development notes "A frame copied into
  *   part of a texture leaves the rest of that texture live"); the black frame before the
- *   shatter (PR #93, docs/lessons/first-ship-battle.md "A black frame before the shatter").
+ *   shatter (PR #93, the development notes "A black frame before the shatter").
  */
 void capture_copy_frame(void)
 {
@@ -229,7 +229,7 @@ void capture_copy_frame(void)
  * port presents the frame as it stands at the end, where the clear (and aurora's
  * offscreen pass for the 1024 x 512 copy, src/sdk/gx_copy.cpp) left a black frame
  * with a white block, for one frame before every battle's shatter
- * (docs/lessons/first-ship-battle.md, "A black frame before the shatter"). The
+ * (the development notes, "A black frame before the shatter"). The
  * shatter draws its own background from the next frame, so nothing needs the clear.
  */
 void skies_capture_frame_kept(void)

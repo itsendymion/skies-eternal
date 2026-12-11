@@ -959,7 +959,7 @@ static inline void ambient_fade(AmbientState *state, s32 slot, s32 active, int s
  *   ambient map byte to worldmap_encounter_zone/worldmap_encounter_area; allocates and frees its 0x48-byte state.
  * Confirmed: read from code (music_field_song_handle's body settled the handle); the port plays the
  *   world-map song as stems whose gains follow these levels (PR #56, #57, #79, #81;
- *   docs/audio.md, "World-map layers"; docs/lessons-learned.md, "Read what a handle is").
+ *   docs/audio.md, "World-map layers"; the development notes, "Read what a handle is").
  */
 void field_ambience_task(AmbientTask *task)
 {

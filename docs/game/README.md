@@ -7,7 +7,7 @@ This is the "how does it do that?" companion to two other records:
 
 - the decomp's per-function decompiled source (`md` and
   skiesrebuilt-direct), which describe functions one at a time;
-- [lessons-learned.md](../lessons-learned.md), which records what went wrong on our
+- the development notes, which records what went wrong on our
   side and how we found it.
 
 These pages describe the game itself, and should be a good read for anyone curious

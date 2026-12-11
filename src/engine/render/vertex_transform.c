@@ -120,7 +120,7 @@ void vertex_transform_position_normal_pairs(u32 count, f32 *dst, const f32 *src)
  * Side effects: writes each destination record (in place works); nothing for count 0, where
  *   retail would loop 2^32 times.
  * Confirmed: written from the decomp's C reference and the paired-
- *   single arithmetic of the asm (docs/milestone-2-plan.md, the asm-owned render boundaries).
+ *   single arithmetic of the asm (the development notes, the asm-owned render boundaries).
  */
 void vertex_transform_points(u32 count, f32 *dst, const f32 *src)
 {
@@ -325,7 +325,7 @@ void vertex_transform_packed_points(u32 count, void *output, const void *input)
  *   normal with (1 + w) * normal, retail's slip, kept because fixing it would change the
  *   lighting of multi-weight vertices.
  * Confirmed: written from the decomp's C reference and the asm; the
- *   kept quirk is named in docs/milestone-2-plan.md section 5.1.
+ *   kept quirk is named in the development notes section 5.1.
  */
 void vertex_transform_weighted(u32 count, f32 *dst, const f32 *src, u32 mode)
 {

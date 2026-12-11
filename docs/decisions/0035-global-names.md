@@ -86,7 +86,7 @@ fields"). Three kinds of name are involved, and each is its own pass:
    view back to where the record lives: the character list (`battle_character_tasks`,
    `battle_character_find_by_id`), the task's slot 0, the object's +0x50. A view with a
    use that was not traced was read before merging; one was a grid piece
-   (docs/lessons-learned.md, "Working at scale"). `taskviews.py --only` rewrites the
+   (the development notes, "Working at scale"). `taskviews.py --only` rewrites the
    task views so shown and leaves the other two-member views alone.
 8. **A global's record gets its type from the views cast onto it (2026-12-10).**
    `globalviews.py` traces every view a source casts onto a global, onto what it points
@@ -110,7 +110,7 @@ fields"). Three kinds of name are involved, and each is its own pass:
    that code uses the size. A header's existing member names are reserved before any
    new member is named: a new member once took an old one's name and three functions
    read the wrong offset, which only the same-code check showed
-   (docs/lessons-learned.md).
+   (the development notes).
 10. **A view only one function uses is named for the function (2026-12-11).** The
    decomp named it for the function's address (`Fn80011400Object`); `viewrename.py`
    puts the function's name there (`BattleCharacterUnfadeObject`), for every address

@@ -28,7 +28,7 @@ the round ends. Watched in runs on 2026-11-15: +0x2D5 = 0x64 gave mode 2 and +0x
 first round as described (mode 0: the phase goes from 0 to 2, no command menu); a rolled mode 0
 was seen too, and the mode went back to 1 at the round's end. The game sets both debug bytes
 back to -1 at the end of each battle (docs/game/random-encounters.md, "First strikes and
-ambushes"; docs/design/roaming-enemies.md, "Step 0 results").
+ambushes"; the development notes, "Step 0 results").
 
 ## fn_80015580: camera mode 11 request
 
@@ -45,7 +45,7 @@ up (fn_80061F58, 0x10), sets flag 0x10000000 in the camera globals' flags word
 (lbl_80309EC8 +0x48).
 Confirmed: Dolphin vs port RNG logs of the random battle on Alfonso's ship: in Dolphin enemy 3's
 counter (flag 8) led here and mode 11 ran; in the port it did not, and the overview camera made
-an extra random roll (docs/lessons/battle-rng-divergence.md). Read from code for the details.
+an extra random roll. Read from code for the details.
 
 ## fn_800608C8: random camera angle
 
@@ -58,7 +58,7 @@ In: value, the float to fill.
 Out: nothing (writes *value).
 Side effects: one call of the battle RNG (fn_8025ECC4), so each call moves every later roll.
 Confirmed: Dolphin vs port RNG logs on Alfonso's ship: the first differing call (#163) was this
-roll from fn_80014474, which Dolphin skipped (docs/lessons/battle-rng-divergence.md); the
+roll from fn_80014474, which Dolphin skipped; the
 arithmetic from the decompiled source.
 
 ## fn_80078478: battle slot presentation-code lookup
@@ -73,7 +73,7 @@ and 12 read the code from their record tables).
 Side effects: none.
 Confirmed: read from code. Eight callers declared its `u8` result as `s32`, which x86-64 leaves
 unextended (Apple arm64 extends it, so the Mac never showed it); found by a libclang pass over
-result types and fixed at the declarations (PR #70; docs/lessons-learned.md "A narrow result is
+result types and fixed at the declarations (PR #70; the development notes "A narrow result is
 extended by the PowerPC callee and by nobody on x86-64").
 
 ## fn_8007BC6C: battle S-move list
@@ -92,7 +92,7 @@ with no bound and no check of the move's owner (`lbl_802C4BF0` +0x17). Retail ne
 lets a member learn more than five, so it never overflows; a cheat that sets all 24
 S-move bits makes it write 24 entries into the 0x88-byte record and corrupts the game
 heap (the next allocation, fn_80005B9C, faults on a freed cell's link).
-Confirmed: port runs, 2026-11-14 (docs/spell-tests.md): all 24 bits on every member
+Confirmed: port runs, 2026-11-14: all 24 bits on every member
 crashed at the first S-move list; spells only ran clean; each member's own bits ran
 clean; the owners come from `lbl_802C4BF0` +0x17, read with cheat watches.
 
@@ -124,4 +124,4 @@ Side effects: applies the parameters and advances the data step, or sets the pie
 callback to fn_8008BFDC with state 0.
 Confirmed: read from code; docs/game/tasks-and-actors.md. Its override only moved the state byte
 back to +0x19 after the 8-byte callback (`pad_04[0x15]` to `pad_08[0x11]`); the generated task
-views do that now, and it was retired in PR #54 (docs/lessons/layout-transforms-task-views.md).
+views do that now, and it was retired in PR #54.

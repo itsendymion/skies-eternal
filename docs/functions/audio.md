@@ -24,7 +24,7 @@ Confirmed: from the decomp (the unit matches retail byte for byte); not seen in 
 route reaches these battles. Found by listing every caller of fn_80218570/fn_802182F4 after the
 music handle trace (`SKIES_SOUND_TRACE`) showed no change in ordinary battles at low HP. The
 decomp's note calls it a "party recovery advisor"; its "items" are the enemy members and its
-"prices" their max HP. docs/audio.md ("Battle mood"), docs/game/audio.md, docs/lessons-learned.md
+"prices" their max HP. docs/audio.md ("Battle mood"), docs/game/audio.md, the development notes
 ("A decompiled source's name is a guess"); PRs #56 and #57.
 
 ## fn_80097720: battle sound loader and music start
@@ -42,7 +42,7 @@ Side effects: reads two files asynchronously into game-heap buffers (fn_801E1C7C
 them with the sound records (fn_80218D84), queues music (fn_802182F4).
 Confirmed: read from code; docs/audio.md "Battle banks" and "Battle mood". Its callers'
 variadic declaration of fn_802182F4 is why that override reads every pair with va_arg (PR #41;
-docs/lessons/variadic-arguments-arm64.md).
+the development notes).
 
 ## fn_8009CBBC: ambient levels from six positional sound sources
 
@@ -105,7 +105,7 @@ are the number's two low digits); stops and clears any earlier handle in the rin
 prints a message when no handle is free.
 Confirmed: the byte-order sweep: the path template was swapped as words, so the request asked for
 a scrambled file name and the stream never played; curated as bytes.
-docs/lessons/byte-order-sweep.md, bug 6; the decompiled source.
+the development notes, bug 6; the decompiled source.
 
 ## fn_80218570: queue one background-music request
 
@@ -136,7 +136,7 @@ Out: lbl_803477E0 when the current track is 2 (the m02xx field songs), else -1.
 Side effects: none.
 Confirmed: read from code: one line of its body showed the handle is the background music, not a
 separate ambience sound as the decompiled source's "protected stream handle" suggested;
-docs/lessons-learned.md ("Read what a handle is before naming what it controls"), docs/audio.md;
+the development notes ("Read what a handle is before naming what it controls"), docs/audio.md;
 the Dreamcast stems follow it (src/features/music/dc_music.c, PRs #79, #81).
 
 ## fn_80219378: load a sound bank and wait for it
@@ -152,7 +152,7 @@ Side effects: starts the load (fn_802193BC(path, 0)), then pumps the loader (fn_
 fn_801D150C) until fn_80219B7C reports nothing pending.
 Confirmed: read from code and the callers; the port's sound test calls
 it as the game does (src/devtools/sound_test.c); milestone 2's silent DSP kept these loads moving
-(docs/milestone-2-plan.md, section 5).
+(the development notes, section 5).
 
 ## fn_8026C48C: MusyX synthAddJob
 
@@ -166,7 +166,7 @@ lbl_8032BBDC.
 Confirmed: after New Game the port started no synth voices because the selection units kept their
 own synthJobTable while this function queued into lbl_8032BBDC; found by watching voice 35's job
 with lldb. Fixed by binding the MusyX names to the retail labels (config/musyx_bindings.json; PR #51,
-docs/lessons-learned.md, "A silent subsystem hides its upstream bugs").
+the development notes, "A silent subsystem hides its upstream bugs").
 
 ## fn_8026CF58: MusyX SetMasterVolume (master faders)
 
@@ -178,7 +178,7 @@ In: volume; time, the fade time; volumeGroup; sequenceMode, the action; sequence
 Out: nothing.
 Side effects: sets the master faders in lbl_8032B59C and marks the groups active.
 Confirmed: its faders went unread (ZeroOffsetHandler's own copy read 0) until synthMasterFader was
-bound to lbl_8032B59C (config/musyx_bindings.json; PR #51, docs/lessons-learned.md).
+bound to lbl_8032B59C (config/musyx_bindings.json; PR #51, the development notes).
 
 ## fn_8026E41C: MusyX streamHandle
 
@@ -192,7 +192,7 @@ Side effects: requests and flushes buffer ranges, starts voices, refreshes the A
 predictor.
 Confirmed: read from code and its decompiled source; it read an ADPCM header's first byte through the
 uncached mirror as a big-endian word, which the uncached-byte transform rewrites
-(docs/lessons-learned.md "Integer types truncate host addresses").
+(the development notes "Integer types truncate host addresses").
 
 ## fn_8026EEB0: MusyX sndStreamARAMUpdate
 
@@ -205,7 +205,7 @@ Out: as MusyX's sndStreamARAMUpdate.
 Side effects: submits the ranges, refreshes the ADPCM predictor byte, updates a live voice under
 interrupt exclusion.
 Confirmed: read from code and its decompiled source; same uncached-mirror byte read as fn_8026E41C,
-rewritten by the uncached-byte transform (docs/lessons-learned.md "Integer types truncate host
+rewritten by the uncached-byte transform (the development notes "Integer types truncate host
 addresses").
 
 ## fn_80276E70: MusyX macHandleActive
@@ -220,7 +220,7 @@ Side effects: macro command effects on the voice (key, pitch, priority, scheduli
 voices.
 Confirmed: selecting the static macHandleActive as fn_80276E70 gave it internal linkage and left
 callers trapping; the static copy got a private name and an external forwarder (commit ec3fe90;
-docs/lessons-learned.md, "Selecting a static function as a retail symbol").
+the development notes, "Selecting a static function as a retail symbol").
 
 ## fn_80278464: MusyX macStart
 
@@ -232,7 +232,7 @@ Out: the new voice id (on failure the voice is stopped and freed).
 Side effects: allocates and initialises a voice, links it for immediate or timed playback.
 Confirmed: callers declaring u8 parameters passed its stack arguments at the wrong offsets on arm64
 once the widen transform made the definition take int, and no name-keyed rule saw it under its
-retail name; tools/port/prototypes.py now checks stack-passed parameters (docs/lessons-learned.md,
+retail name; tools/port/prototypes.py now checks stack-passed parameters (the development notes,
 "Changing a callee's parameter types moves arguments that go on the stack").
 
 ## fn_8027CDF4: MusyX salBuildCommandList

@@ -642,7 +642,7 @@ void texcoord_count_ninja_tree(TexcoordNode *object, s32 *recordCount, s32 *offs
  * Side effects: allocates the table from the tracked arena (arena_allocate_tracked), host-sized; records
  *   the runs (texcoord_record_ninja_tree).
  * Confirmed: read from code; its role in the texture-scroll slots is from
- *   docs/lessons/texture-scroll-slot-after-free.md (PR #46).
+ *   the development notes (PR #46).
  */
 void *texcoord_table_build(void *arg0) {
     s32 count;
@@ -714,7 +714,7 @@ void texcoord_table_free(void* handle) {
  *   them (fn_80232E94, fn_80231A18).
  * Confirmed: ASan stopped here (use-after-poison) at the teardown after the crystal vision,
  *   frame ~30954 of opening-pirate-isle.txt: the table's polygon list was in a model file
- *   already freed (docs/lessons/texture-scroll-slot-after-free.md, PR #46). Retail writes
+ *   already freed (the development notes, PR #46). Retail writes
  *   into the freed file harmlessly.
  *   Leaving Pirate Isle after Valua (Endymion's pad16, 2026-10-11, teardown at frame
  *   ~45215), a strip's opcode read as an end marker, so ninja_chunk_length_words gave 0x80000000. The

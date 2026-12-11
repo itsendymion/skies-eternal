@@ -2465,7 +2465,7 @@ void discovery_list_window_task(DiscoveryListWindowTaskTask *self) {
  *   lbl_802EC04C[12] when the list is empty.
  * Confirmed: read from code. Its slot 2 read at host +0x38 is the reference the decomp units
  *   discovery_list_window_task, shop_paged_item_list_task, discovery_list_build_sorted and discovery_list_build_sorted_stage were wrong against until the task
- *   header views (PR #54, docs/lessons/layout-transforms-task-views.md).
+ *   header views (PR #54, the development notes).
  */
 void discovery_list_draw_page(DiscoveryListDrawPageTask *self)
 {
@@ -4067,7 +4067,7 @@ static inline void draw_value(StateA *state, s32 i, f32 bx, f32 by)
  *   (name and count) at the right (skies_widescreen_pin; port only, off by default).
  * Confirmed: Sell in Erinn's shop on Pirate Isle stopped on this unit's trap until it was
  *   ported; then Buy and Sell matched Dolphin to a mean pixel difference of 1.3 to 2.8 over
- *   14 captures (PR #88; docs/lessons-learned.md "Check config/units.json for trap units";
+ *   14 captures (PR #88; the development notes "Check config/units.json for trap units";
  *   docs/game/shops.md). Display-mode meanings read from code.;
  *   the right pin from captures of Erinn's shop (Buy and Sell; shop replay 3540-4690) at
  *   4:3, 16:9, 21:9 and 32:9 (2026-11-24, docs/widescreen.md).
@@ -4449,7 +4449,7 @@ void shop_draw_five_row_panel(ShopDrawFiveRowPanelTask *self) {
  *   per-file scheduling option only reproduces retail instruction order.
  * Confirmed: read from code; the 8-byte record pointers were found by the never-run audit and
  *   fixed in PR #85 (docs/coverage.md, "Auditing what hasn't run"); earlier, PR #54's task
- *   header views fixed the decomp unit's slot reads (docs/lessons/layout-transforms-task-views.md).
+ *   header views fixed the decomp unit's slot reads.
  */
 void shop_draw_item_list_page(ShopDrawItemListPageTask *task)
 {
@@ -4580,7 +4580,7 @@ void shop_draw_item_list_page(ShopDrawItemListPageTask *task)
  *   blocks into slots 0, 1, 3 and 5, clears the selection state and lays out the window
  *   (panel_record_reset_to_lower).
  * Confirmed: the two-width layout pass found the decomp writing these slots over the
- *   scheduler's words (docs/lessons/task-header-views.md); override since the milestone 2
+ *   scheduler's words; override since the milestone 2
  *   import (PR #44). Read from code.
  */
 ShopCreateItemListPanelTask *shop_create_item_list_panel(ShopCreateItemListPanelTask *parent) {
@@ -5003,7 +5003,7 @@ static inline void draw_armor_stats(Stats *stats, int x_wide, int y_wide)
  *   (shop_preview_member_equipment); saves and restores the text scale and colour mode.
  * Confirmed: the first shop's Buy list (Erinn's, Pirate Isle) stopped on this unit's trap;
  *   once ported, Buy and Sell matched Dolphin over 14 captures (PR #88; docs/game/shops.md;
- *   docs/coverage.md "Trap units"; docs/lessons-learned.md "Check config/units.json for trap
+ *   docs/coverage.md "Trap units"; the development notes "Check config/units.json for trap
  *   units"). The red/green and next-level modes are read from code, not all seen in a run.
  */
 void shop_stat_comparison_page(MenuTask *task)
@@ -5602,7 +5602,7 @@ ShopStatComparisonCreateTask *shop_stat_comparison_create(ShopStatComparisonCrea
  * Side effects: starts the window's two transitions (panel_record_start_transition, panel_record_set_animation_state), resets its
  *   scale, stores the item's category (from item_category's class) at +0x52 and the item at +0x56.
  * Confirmed: the decomp read the window from slot 0 (the mode block); found by the byte-order
- *   sweep, fixed in PR #43 (docs/lessons/byte-order-sweep.md). Read from code.
+ *   sweep, fixed in PR #43. Read from code.
  */
 void shop_point_detail_window_at_item(SkiesTask *self, int value_wide) {
     u16 value = (u16)value_wide; /* skies: narrowed on entry, as on PowerPC (decision 0013) */
@@ -5878,7 +5878,7 @@ void shop_paged_item_list_task(ShopPagedItemListTaskTask *self)
  *   blocks into slots 0, 1, 3 and 5, clears the selection state and lays out the window
  *   (panel_record_reset_to_lower).
  * Confirmed: the two-width layout pass found the decomp writing these slots over the
- *   scheduler's words (docs/lessons/task-header-views.md); override since the milestone 2
+ *   scheduler's words; override since the milestone 2
  *   import (PR #44). Read from code.
  */
 ShopCreateItemListPanelTask *shop_create_selection_panel(ShopCreateItemListPanelTask *parent) {
@@ -6834,7 +6834,7 @@ void shop_panel_draw_indexed_variant(int x_wide, int y_wide, int index_wide)
  * bytes here, as in its siblings shop_draw_equipment_detail_text and menu_draw_eight_entry_column, which copy the same
  * names. What is drawn is unchanged: text_queue_at_position copies the whole string either way.
  * porting rules: "Retail bugs the port must handle" (see docs/override-changes.md);
- * docs/lessons-learned.md.
+ * the development notes.
  */
 
 /*

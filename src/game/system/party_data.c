@@ -510,7 +510,7 @@ static void fn_801F01E4_to_host(u8 *table) {
  *   game_progress +0x328 and +0xC48), ship_stats_entry_state_reset, party_refresh_summary.
  * Confirmed: in a run, the second battle's results showed "Next" as 67108859 for Vyse and
  *   83886075 for Aika and nobody levelled up until the copy was converted (PR #25;
- *   docs/lessons-learned.md "A huge number that is a small one times 2^24").
+ *   the development notes "A huge number that is a small one times 2^24").
  */
 void growth_tables_load(void) {
     void *allocation;

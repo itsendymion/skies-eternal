@@ -314,7 +314,7 @@ void skies_easy_battles_ship_set_up(void);
 void skies_easy_battles_frame(void);
 int skies_easy_battles_holds(int slot); /* the battle code's knock-out hooks */
 int skies_easy_battles_spare(int slot);
-/* Live battles (--live-battles, src/features/live_battle, docs/design/realtime-combat.md):
+/* Live battles (--live-battles, src/features/live_battle, the development notes):
  * the prototype of the real-time battle mode. skies_live_battle_pad takes controller 1 as
  * the game would read it and returns 1 while the mode reads it itself (the game then sees
  * it released); skies_live_battle_draw draws its debug overlay before the frame is
@@ -628,7 +628,7 @@ void skies_bloom_scene(float m22, float m23);
 void skies_bloom_note_blend(int mode, int source, int destination, int perspective);
 
 /* Day and night on the world map (--day-night, src/features/worldmap/day_night.c,
- * docs/design/day-night-cycle.md): the sky, fog, clouds and light follow a clock run from
+ * the development notes): the sky, fog, clouds and light follow a clock run from
  * play time. Off by default. minutes is the day's length (NULL for 24); SKIES_DAY_NIGHT
  * holds the tunables. Returns 0, having logged why, for a bad value. The frame call runs
  * at the VI frame boundary and does nothing while the feature is off. */
@@ -692,7 +692,7 @@ int skies_widescreen_picture_sides(const void *texture, int count, const float *
 int skies_bump_map_configure(const char *mode);
 
 /* High frame rate (--fps and --fps-lead, src/features/graphics/frame_rate.c,
- * docs/design/high-frame-rate.md): each game tick is shown as several pictures, the GX
+ * docs/fps.md): each game tick is shown as several pictures, the GX
  * stream replayed with matrices blended between ticks (--fps) or carried on ahead of the
  * tick (--fps-lead, ahead set). Off by default. Configure after --cel-shade and --bloom,
  * before aurora starts; returns 0, having logged why, for a value that is not a rate. The
@@ -712,7 +712,7 @@ void skies_frame_rate_tick_begin(void);
 int skies_frame_rate_tick_close(void);
 void skies_frame_rate_picture(int shown, unsigned long long ns);
 void skies_frame_rate_tick_end(int replayed);
-/* Views and tasks (docs/design/true-high-fps.md, step 2): the game's camera, marked where it
+/* Views and tasks (docs/fps.md, step 2): the game's camera, marked where it
  * is loaded (render_camera_look_through), and the task whose draws follow, marked around each task callback
  * (task_run_scheduler_pass, task_run_deferred_queue) and each display list a task recorded and something else calls
  * (the GX adapters). skies_frame_rate_task returns the task it replaces, to put back. */

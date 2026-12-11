@@ -6,7 +6,7 @@ Endymion asked on 2026-11-18 to open up all of the game's data formats for moddi
 ("let's do all of them"). This one covers the models, animations and cameras: the
 disc's model files (`.mld`) and the archives of them (`.mlk`, `.sml`). They are also
 the start of the model pipeline the world map work needs for better replicas
-([design/world-map-scale.md](../design/world-map-scale.md)), and of smoothing low-poly
+(the development notes), and of smoothing low-poly
 geometry.
 
 **Decision:**

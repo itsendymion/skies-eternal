@@ -2043,7 +2043,7 @@ void ship_route_owner_register_motion(s32 index, s32 mode, s32 slot, void *conte
  *   timing.
  * Confirmed: the Blackbeard replay faulted here on 0x91B4256091B424F0, two guest addresses
  *   read as one pointer from the leader's ship block (PR #91;
- *   docs/lessons/first-ship-battle.md "Into the battle"); behaviour from
+ *   the development notes "Into the battle"); behaviour from
  *   the decompiled source.
  */
 void ship_two_cannon_attack_task(ShipTwoCannonAttackTaskSelf *self) {
@@ -2305,8 +2305,8 @@ void ship_two_cannon_attack_task(ShipTwoCannonAttackTaskSelf *self) {
  *   ship_diagnostic_record.
  * Confirmed: read from code and the decompiled source; ported from a trap unit (its
  *   0x184-byte size check) in PR #88; its aux-block reads are the evidence for the block's
- *   retail words used to fix ship_cannon_effect_route_setup and ship_cannon_effect_anchor_setup (docs/lessons/first-ship-battle.md,
- *   docs/lessons/variadic-arguments-arm64.md).
+ *   retail words used to fix ship_cannon_effect_route_setup and ship_cannon_effect_anchor_setup (the development notes,
+ *   the development notes).
  */
 void ship_gun_turret_task(Self *self)
 {
@@ -3344,7 +3344,7 @@ void ship_actor_follow_slot_rotated_task(ShipActorFollowSlotRotatedTaskSelf *sel
  * Out: nothing.
  * Side effects: copies the 0x24-byte transform at +0x38 from the script state's actor.
  * Confirmed: read from code; fixed with the first ship battle's replay (PR #91;
- *   docs/lessons/first-ship-battle.md "Into the battle").
+ *   the development notes "Into the battle").
  */
 void ship_route_callback(void *object) {
     unsigned char *bytes = object;
@@ -3401,7 +3401,7 @@ static inline s32 wrap_angle(s32 angle) {
  * Side effects: allocates the work block at host sizeof (0xC20, retail 0xC14; ship_work.h),
  *   installs the route callbacks ship_route_callback and ship_route_reset_callback, moves the actor.
  * Confirmed: Blackbeard replays (PR #91, PR #93): an lldb breakpoint here on the id 0 actor
- *   set the watchpoints that found Little Jack's lane bug (docs/lessons/first-ship-battle.md
+ *   set the watchpoints that found Little Jack's lane bug (the development notes
  *   "Little Jack at twice its place", docs/game/ship-battles.md).
  */
 void ship_shp_task(ShipShpTaskSelf *self) {
@@ -3687,7 +3687,7 @@ void ship_shp_task(ShipShpTaskSelf *self) {
  * Side effects: clears the work block's started flag (retail +0x7C) and resets its ship
  *   block (+0x214, ship_record_reset).
  * Confirmed: read from code; fixed with the first ship battle's replay (PR #91;
- *   docs/lessons/first-ship-battle.md "Into the battle").
+ *   the development notes "Into the battle").
  */
 void ship_route_reset_callback(void *object) {
     unsigned char *state = HOST(*(GuestPtr *)((unsigned char *)object + 0x23C));
@@ -4649,7 +4649,7 @@ static inline void fn_8014FDFC_body(void)
  *   the body at +0x1C8 of pool entry i) and ship_camera_block (0x1616).
  * Confirmed: read from code and the decompiled source; its host pointer at +0x00 of
  *   ship_auto_camera_table is what ship_auto_camera_command_value misread in the first turn of the Blackbeard battle
- *   (PR #91; docs/lessons/first-ship-battle.md "The first turn").
+ *   (PR #91; the development notes "The first turn").
  */
 void ship_camera_blocks_allocate(void)
 {
@@ -5256,7 +5256,7 @@ void ship_level_lookup_table_build(void)
  *   (0x1A0C) and value (0x1A10); draws from the battle RNG in mode 3; reports errors
  *   through ship_diagnostic_format.
  * Confirmed: the Blackbeard replay's first turn faulted at 0xffffffffd47bfd54 when it read
- *   the pool pointer as an s32 (PR #91; docs/lessons/first-ship-battle.md "The first
+ *   the pool pointer as an s32 (PR #91; the development notes "The first
  *   turn"); behaviour from the decompiled source.
  */
 s32 ship_auto_camera_command_value(s32 *state, s32 command, ShipAutoCameraCommandValueInput *input)
@@ -6127,7 +6127,7 @@ s32 ship_effect_slot_enable(EffectSlot *slot, s32 enable, s32 kind, s32 position
  * Out: nothing.
  * Side effects: clears the slot and stores the index, mode and owner task.
  * Confirmed: read from code; with the decomp's view it cleared 0x38 bytes and ran past the owner;
- *   fixed with the route owner header (PR #40 follow-ups, docs/lessons/task-header-views.md).
+ *   fixed with the route owner header (PR #40 follow-ups, the development notes).
  */
 void ship_route_owner_effect_slot(SkiesRouteEffect *state, s32 index, u32 value, void *resource) {
     memset(state, 0, sizeof(SkiesRouteEffect));
@@ -7007,7 +7007,7 @@ static inline s32 mark_activity(s32 index)
  *   ship_multi_se_start or ship_pcm_stream_take_and_start, places it (positional_emitter_start), plays the sound (ship_combination_queue_add).
  * Confirmed: a longer Blackbeard battle under --invincible faulted here at 0x9 on the
  *   number 0x5C2B0000 (11100 in the disc's byte order); the records are now curated and a
- *   null entry returns 0 before retail's early read (PR #93; docs/lessons/first-ship-battle.md
+ *   null entry returns 0 before retail's early read (PR #93; the development notes
  *   "An effect number read in the disc's byte order").
  */
 void *ship_numbered_effect_spawn(s32 number, void *context, int quiet_wide)
@@ -7307,7 +7307,7 @@ void ship_hit_cells_set_selector(int arg0, int arg1) {
  * Side effects: allocates its work record at host size (0x38) and moves the actor by the owner's
  *   matrices (ship_route_owner_register_motion, ship_context_build_matrix).
  * Confirmed: read from code; its work record is allocated at full size since the route owner fix
- *   (docs/lessons/task-header-views.md).
+ *   (the development notes).
  */
 void ship_follow_side_transform(ShipFollowSideTransformSelf *self) {
     ShipFollowSideTransformContext *context = self->context;

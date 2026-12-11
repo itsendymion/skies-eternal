@@ -1905,8 +1905,8 @@ void shop_reset_party_select_children(ShopResetPartySelectChildrenObject *self) 
  *   entries from +0x08 {flag, class, item} (flag 1 when the price is 0 or above the gold, or 99
  *   are held; the flag's on-screen use is inferred), item count at +0x06, page count at +0x04.
  * Confirmed: the wrong slot (slot 1) and the half-swapped table were found by the byte-order
- *   sweep and fixed in PR #43 (docs/lessons/byte-order-sweep.md; decision 0012's shop addendum;
- *   docs/lessons-learned.md, "A record walked as halfwords"). A buy at Erinn's shop matches
+ *   sweep and fixed in PR #43 (the development notes; decision 0012's shop addendum;
+ *   the development notes, "A record walked as halfwords"). A buy at Erinn's shop matches
  *   Dolphin frame for frame (PR #88, tools/routes/hideout-shop.ap); inferred to run there.
  */
 void shop_build_buy_list(SkiesTask *self) {

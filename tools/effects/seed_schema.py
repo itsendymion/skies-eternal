@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Seed config/effect_commands.json from the layout table in src/formats/battle_files.c.
 
-Used once, on 2026-11-18, to start the effect-command schema (docs/design/effect-scripts.md);
+Used once, on 2026-11-18, to start the effect-command schema (docs/effect-scripts.md);
 the JSON has been curated by hand since, so running this again discards that work.
 The C table is the authority for widths: every row's layout string ("4h3w...") becomes
 the field list, and the field comments above each row (`+0x14 s16 start frame ...`) give

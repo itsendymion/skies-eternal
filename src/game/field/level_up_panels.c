@@ -1893,7 +1893,7 @@ static inline void move(Movement *m,float x,float y,float tx,float ty,int length
  * Confirmed: in a run, the second battle's results screen crashed here once level-ups
  *   worked (it had drawn tinted red before), reading the group's entries word as a host
  *   pointer; the survey that followed fixed 27 more sprite-group readers (PR #27;
- *   docs/lessons-learned.md "Fixing data opens code paths").
+ *   the development notes "Fixing data opens code paths").
  */
 void results_gauge_phases(int arg)
 {

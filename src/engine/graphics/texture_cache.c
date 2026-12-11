@@ -530,7 +530,7 @@ static inline s32 fn_80227810_load_entry(TextureName *entry, TextureFile *owner,
  *   the file, skips a GCIX header, registers the image in host byte order (texture_cache_register_gvr) and
  *   pushes a 0x38-byte node; takes serials from texture_serial.
  * Confirmed: read from code; planned as phase 3's texture registration
- *   (docs/milestone-2-plan.md). Override since the milestone 2 import (PR #44).
+ *   (the development notes). Override since the milestone 2 import (PR #44).
  */
 s32 texture_cache_register_list(TextureList *table)
 {

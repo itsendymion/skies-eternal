@@ -6,7 +6,7 @@ trusts that for an `extern` declaration too: it may copy such an array with an a
 vector move (`movaps`, `vmovaps`). Retail data keeps its retail address (the retail image
 lays the DOL's data out at its own offsets, decision 0005), so `extern f32
 lbl_80303438[6]` (24 bytes, at an address 8 past a multiple of 16) faulted on the Steam
-Deck the first time the field ran an effect (docs/lessons-learned.md, "x86-64 alignment").
+Deck the first time the field ran an effect (the development notes, "x86-64 alignment").
 arm64 has no aligned move that faults, so the Mac and Android never showed it; Windows
 x64 has the same rule.
 

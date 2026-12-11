@@ -2463,7 +2463,7 @@ static inline ScreenTransitionSlot *image_of(ScreenTransitionList *list)
  *   transition (screen_transition_release) at its limit.
  * Confirmed: a run against Dolphin at port frame 8853: the swirl showed a magnified corner
  *   (the deck floor and rail) until the port's texture copy wrote one to one; mean pixel
- *   difference 21-26 before, 2-3 after (docs/lessons/aurora-texture-copy.md). The function's
+ *   difference 21-26 before, 2-3 after. The function's
  *   guest-address views are in the header.
  */
 void screen_transition_swirl(void) {
@@ -3269,7 +3269,7 @@ static void pack_color(QuadEffectStepColor *color) {
  *   (primitive_textured_strip_3d) or plain (primitive_coloured_strip_3d); at the end sets the owner's done byte and task state
  *   1.
  * Confirmed: read from code; fixed in PR #23, the first round of the colour hunt
- *   (docs/lessons/argb-colour-producers.md).
+ *   (the development notes).
  */
 void quad_effect_step(QuadEffectStepTask *task, QuadEffectStepObject *object)
 {
@@ -3811,7 +3811,7 @@ done:
  *   stores the packed 0xFFRRGGBB clock colour at the actor's +0x268 object's +0x78 with flag
  *   0x200, spawns a 0xB0-byte radial_mesh_spread_task child, sets +0x1FB and returns to state 1.
  * Confirmed: read from code in the byte-order sweep's triage (the ring drew red and green
- *   swapped and the alpha as blue); docs/lessons/byte-order-sweep.md, bug 3.
+ *   swapped and the alpha as blue); the development notes, bug 3.
  */
 void radial_ring_tint_task(RadialRingTintTaskTask *task) {
     RadialRingTintTaskClock *clock;
@@ -4422,7 +4422,7 @@ int radial_mesh_node_reset(RadialMeshNodeStartChangeActor *actor, int index, int
  * Side effects: none.
  * Confirmed: read from code in the byte-order sweep's triage (retail read both words through
  *   their bytes, so every reader changed with the producers);
- *   docs/lessons/byte-order-sweep.md, bug 3.
+ *   the development notes, bug 3.
  */
 u32 radial_ring_blend_colour(RadialRingBlendColourState *state, f32 amount, u32 color, int preserve_alpha)
 {
@@ -5044,7 +5044,7 @@ void radial_mesh_reset_nodes(RadialMeshResetNodesRecord *record, RadialMeshReset
  *   output and sets its flags; allocates and links the nodes (arena_allocate_counted_list0, 0x90 host bytes
  *   each) and stores their vertex colours as packed 0xAARRGGBB words.
  * Confirmed: read from code in the byte-order sweep's triage: the ring drew red and green
- *   swapped and the alpha as blue; docs/lessons/byte-order-sweep.md, bug 3.
+ *   swapped and the alpha as blue; the development notes, bug 3.
  */
 void radial_ring_mesh_build(Owner *owner, RadialRingMeshBuildOutput *output) {
     Vec3f source;
@@ -5844,7 +5844,7 @@ static inline s32 trail_age(s32 lifetime, int delay_wide)
  *   targets), sequence values and texture frame.
  * Confirmed: read from code; fixed in PR #24, the second round of the colour hunt: the
  *   `word & 0xffffff` test and fill took in the alpha on the host
- *   (docs/lessons/argb-colour-producers.md).
+ *   (the development notes).
  */
 void trail_push_node(TrailPushNodeTrailOwner *owner)
 {

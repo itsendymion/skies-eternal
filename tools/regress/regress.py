@@ -23,7 +23,7 @@
         files only and lists the captures that differ.
 
 A restructuring commit that should change nothing (decision 0021) records the suite on
-its build and on main's and compares the two. docs/regress.md has the details.
+its build and on main's and compares the two. The development notes have the details.
 """
 
 from __future__ import annotations

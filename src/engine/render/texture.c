@@ -329,7 +329,7 @@ s32 render_texture_copy_image_out(s32 index, void *arg)
  * Side effects: releases each cache record (render_texture_release_record), clears its flag and record word.
  * Confirmed: read from code; named as one of the three texture-list callees whose list
  *   must be retail layout, after the crashes in texture_slot_sample_grid and texture_slot_compare_lists (PR #45;
- *   docs/lessons-learned.md "A Ninja texture list keeps retail layout wherever it goes").
+ *   the development notes "A Ninja texture list keeps retail layout wherever it goes").
  */
 s32 render_texture_release_list(TextureList *table) {
     u32 i;
@@ -647,7 +647,7 @@ void render_texture_fill_descriptor(TextureDescriptor *arg0, void *arg1, s32 arg
  *   palette mode at +0x4C, and loads the slot's texture into texture map 0 (render_texture_init_gx_object).
  * Confirmed: read from code; a temporary print of the bound texture's header here gave the
  *   key, size and format of the world-map panel's atlas to find in Dolphin's texture dump
- *   (docs/lessons-learned.md, "A frame copied into part of a texture").
+ *   (the development notes, "A frame copied into part of a texture").
  */
 s32 render_texture_bind_by_key(u32 arg0) {
     s32 index = render_texture_find_record_by_key(arg0);
@@ -1489,7 +1489,7 @@ u32 render_texture_memory_figures(u32 arg0) {
  * Side effects: invalidates all eight texture cache regions (fn_80250744), clears the
  *   render state's bound key and palette (render_state_current +0x48, +0x4C).
  * Confirmed: read from code; one of the three texture-list callees whose list must be
- *   retail layout (docs/lessons-learned.md "A Ninja texture list keeps retail layout
+ *   retail layout (the development notes "A Ninja texture list keeps retail layout
  *   wherever it goes").
  */
 s32 render_texture_invalidate_entry(u32 index)
@@ -1577,7 +1577,7 @@ s32 render_texture_bind_current_list(s32 index)
  * Side effects: sets skies_texture_list (the host stand-in for render_state_current + 0x44).
  * Confirmed: read from code; the "Eff_ScreenFX1" render record stored its list as {host
  *   pointer, count} and the cache read the pointer's high word as the count; callers of
- *   this function are where to check (docs/lessons-learned.md "A Ninja texture list keeps
+ *   this function are where to check (the development notes "A Ninja texture list keeps
  *   retail layout wherever it goes").
  */
 s32 render_texture_select_list(void *resource) {

@@ -295,7 +295,7 @@ static inline void bind_chunks(OffsetList *list)
  *   chunks' POF0 streams (model_chunk_apply_pof0) and replaces those items by the chunk bodies at +8;
  *   relocates the texture list (model_file_relocate_texture_list).
  * Confirmed: read from code; the port's byte-order swap point for model files
- *   (docs/milestone-2-plan.md section 5.3), moved onto the layout-table engine in PR #63
+ *   (the development notes section 5.3), moved onto the layout-table engine in PR #63
  *   (decision 0014). Every route that shows a model runs it.
  *
  * The port's addition (decision 0026, docs/map-objects.md): with --map-objects, it first

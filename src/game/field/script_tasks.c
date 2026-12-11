@@ -1018,7 +1018,7 @@ void script_tasks_destroy_kind(u32 identifier, s32 kind)
  * Side effects: copies the record into the first inactive slot, stores the slot index at
  *   +0x14 and in the linked object's +0x04, counts the record.
  * Confirmed: it copied a record with type 0 and a null cursor built by script_request_queue's old view
- *   (the Pirate's Grave crash, PR #71, docs/lessons-learned.md). Read from code.
+ *   (the Pirate's Grave crash, PR #71, the development notes). Read from code.
  */
 int script_task_record_insert(ScriptTaskRecordInsertRecord *source)
 {

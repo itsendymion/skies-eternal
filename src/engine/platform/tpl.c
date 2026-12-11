@@ -58,7 +58,7 @@ void tpl_release_palette(void **palette);
  * Side effects: none.
  * Confirmed: the first save-menu runs stopped on its trap (the SDK's TEXGet, which nothing
  *   provided) with SIGABRT; the TEX helpers are now compiled from decomp source and the TPL
- *   offsets kept as guest addresses (PR #46; docs/lessons-learned.md "A run that dies without
+ *   offsets kept as guest addresses (PR #46; the development notes "A run that dies without
  *   a log line left a crash report"; docs/decisions/0016-memory-card-saves.md).
  */
 EightByteEntry *tpl_get_image(EntryTable *table, u32 index) {

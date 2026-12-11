@@ -96,7 +96,7 @@ s32 camera_angle_panel_step(void);
  * Side effects: allocates the three-pointer group array into slot 1 and fills it with that
  *   variant's groups from the sky HUD data after lbl_802E7160.
  * Confirmed: crashed as the world map opened (frame 34300) storing the array over slot 0 and
- *   reading slot 0 at +0x24; fixed in PR #46 (docs/lessons/task-slot-offsets.md).
+ *   reading slot 0 at +0x24; fixed in PR #46.
  */
 void altitude_panel_sprite_groups(void) {
     unsigned char *base = lbl_802E7160;

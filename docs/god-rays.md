@@ -3,7 +3,7 @@
 A prototype: light shafts the console never had, from a low sun behind the clouds. Off by
 default; with the flag off the port is unchanged. The code is
 [src/features/graphics/god_rays.cpp](../src/features/graphics/god_rays.cpp). Built on
-branch `claude/project-thread-kt34sc` (2026-11-05 to 11-06) and brought to main on
+a development branch (2026-11-05 to 11-06) and brought to main on
 2026-11-24, when it also went into the launcher's Prototypes section as **Sun shafts**
 (Off, Sunlit, Stormy).
 
@@ -64,11 +64,11 @@ loads of light 0 with their callers.
 
 - World map: shafts through the cloud layer round a sun that stays put as the camera
   turns (checked by tracking the sky round the sun, not by phase correlation; see
-  [lessons/god-rays-and-real-clouds.md](lessons/god-rays-and-real-clouds.md)).
+  the development notes).
 - Fields with open sky (Crescent Isle, the telescope cutscene): the same sun; a canyon or
   a room without sky gets no shafts.
 - With `--day-night` the shafts fade with the sun (`skies_day_night_daylight`): none at
   night. By day the sun keeps its fixed height; the clock's sun height and colour are
-  step 3 of [day-night-cycle.md](design/day-night-cycle.md#prototype-scope).
+  step 3 of the development notes.
 - Not yet: the rays breaking through `--real-clouds`' clouds rather than their own cloud
   layer.

@@ -208,7 +208,7 @@ def bleed(image):
 # the right half's left edge (mean difference 1.3 levels, about the texture's own column to
 # column change) and not into its own left edge (23.8). Upscaled from wrapped copies, each
 # half's edge was pulled toward its own far side, the two 4x edges differed by 8.7 levels,
-# and the sky showed a thin light line down the middle of the screen (docs/lessons-learned.md,
+# and the sky showed a thin light line down the middle of the screen (the development notes,
 # "A texture that is half of a picture"). So each edge is padded with what continues it.
 
 SIDES = ("left", "right", "top", "bottom")

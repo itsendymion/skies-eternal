@@ -1,5 +1,5 @@
 /*
- * Day and night on the world map (--day-night, docs/design/day-night-cycle.md, step 1).
+ * Day and night on the world map (--day-night, the development notes, step 1).
  * Off by default; with it off nothing here runs and every frame is the retail one.
  *
  * The world map's sky, fog, cloud layers and scene light are blended every frame from
@@ -53,7 +53,7 @@
  * and on to day; across dusk from day to the dusk look and on to night.
  *
  * Tunables: --day-night=<minutes> for the day's length, and SKIES_DAY_NIGHT, a comma-
- * separated list of name=value (docs/design/day-night-cycle.md, "Step 1 results"):
+ * separated list of name=value (the development notes, "Step 1 results"):
  *   hold=dawn|day|dusk|night   hold that look (the middle of its phase)
  *   time=<minutes>             hold that time of day (0 is the start of dawn)
  *   length=<minutes>           the day's length (the flag's value wins)
@@ -206,7 +206,7 @@ typedef struct Look {
     double mist;          /* multiplier on the lower mist strip's alpha */
 } Look;
 
-/* The four looks (docs/design/day-night-cycle.md, "The four looks"), tuned by eye in
+/* The four looks (the development notes, "The four looks"), tuned by eye in
  * step 1: dawn and dusk push red above 1, since a multiplier on a blue sky can't reach
  * pink or orange otherwise; night is brighter than the design's first guess, and its
  * clouds lighter than its sky, so they don't vanish into it (step 0). The light

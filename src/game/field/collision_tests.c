@@ -649,7 +649,7 @@ static inline void set_node_flags(CollisionListBuildAttachNode *n, u32 clear, u3
  * Confirmed: positions traced each frame against Dolphin: with the value stored as one host
  *   word the mask read back as the id, and Vyse walked through the closed cabin door into the
  *   next scene; after the fix the positions agreed for all 588 frames through both doors (by
- *   PR #44, where the history starts; docs/lessons-learned.md "A word retail stores whole and
+ *   PR #44, where the history starts; the development notes "A word retail stores whole and
  *   others read as halves must be stored as halves"; docs/game/field-collision.md "Object
  *   volumes").
  */
@@ -769,7 +769,7 @@ static inline void *GetNext(void *node)
  *   0x4000. A callback can start a scene (a trigger).
  * Confirmed: read from code for the world map's stopping rules (PR #88;
  *   docs/game/world-map.md "What stops the ship"); the mask it tests depends on collision_list_build_attach
- *   storing the mask halfword at +0x10 (docs/lessons-learned.md "A word retail stores whole
+ *   storing the mask halfword at +0x10 (the development notes "A word retail stores whole
  *   and others read as halves").
  */
 void *collision_list_find_touching(int mask_wide, void *source)
@@ -1044,7 +1044,7 @@ void path_object_apply_frame(PathObjectApplyFrameObject *object)
 /*
  * pool_resource_set_matrices: sets a pooled resource's node matrices and caches its transforms.
  *
- * Game: positions a model from the ground pool platform_actor_task fills (docs/lessons-learned.md);
+ * Game: positions a model from the ground pool platform_actor_task fills;
  *   inferred field scenery.
  * In: object, the 0x90-byte pool resource (retail layout; entry and transform words as guest
  *   addresses).
@@ -1052,7 +1052,7 @@ void path_object_apply_frame(PathObjectApplyFrameObject *object)
  * Side effects: stores each node mesh's matrix (model_probe_store_matrices); caches the five transform
  *   components (resource_cache_transforms).
  * Confirmed: platform_actor_task once stored host pointers that this function read as guest words
- *   (commit fe36d57; docs/lessons-learned.md, "Decide per object whether it is retail-layout or
+ *   (commit fe36d57; the development notes, "Decide per object whether it is retail-layout or
  *   host-layout"). Read from code.
  */
 void pool_resource_set_matrices(PoolResourceSetMatricesObject *object)
@@ -1962,7 +1962,7 @@ s32 ground_heights_above_below(u32 selector, GroundHeightsAboveBelowResult *resu
  *   (+0x0C), valid = 1 (+0x10), the triangle's selector (+0x12), the pool selector (+0x14) and
  *   the mesh's key (+0x16): every result is 0x18 bytes, which the caller's buffers must be.
  * Confirmed: read from code; the port's result blocks were once 4 bytes smaller than what this
- *   writes (PR #49; docs/lessons-learned.md "A callee that copies a whole record overruns a
+ *   writes (PR #49; the development notes "A callee that copies a whole record overruns a
  *   caller's shorter local").
  */
 void ground_floor_in_pool(GroundPoolScanHeightsRecord *record, GroundFloorInPoolResult *result,
@@ -2653,7 +2653,7 @@ s32 ground_probe_nearest(GroundProbePoolSegmentCollisionPoolEntry *entry, Vec3f 
  *   record +0x6C, count +0x8C).
  * Confirmed: the autopilot's pathfinding on Pirate Isle asked every mesh at once and got the
  *   ground 55 units under the bridge; navprobe listed each mesh's floor (PR #87;
- *   docs/lessons/pathfinding-collision.md; docs/game/field-collision.md "Meshes and their
+ *   the development notes; docs/game/field-collision.md "Meshes and their
  *   neighbours").
  */
 s32 ground_floor_pool_position(GroundProbePoolStatePoolEntry *entry, void *position,
@@ -2762,7 +2762,7 @@ s32 ground_floor_pool_position(GroundProbePoolStatePoolEntry *entry, void *posit
  *   height. With "any" pool it returns the first pool and mesh with a floor, not the nearest.
  * Confirmed: the pathfinding work on Pirate Isle (2026-10-09): asked about every pool and mesh
  *   it answered with the ground under the bridge; carrying the player's selectors fixed it
- *   (PR #87; docs/lessons/pathfinding-collision.md; docs/game/field-collision.md).
+ *   (PR #87; the development notes; docs/game/field-collision.md).
  */
 int ground_floor_position(void *position, GroundProbeLinkedCollisionState *state)
 {
@@ -2878,7 +2878,7 @@ static inline s16 find_resource_index(GroundProbePoolStatePoolEntry *entry,
  *   must be the full 0x34 bytes.
  * Confirmed: an ASan run stopped on the world map (~34500) with a 52-byte memcpy into
  *   sky_surface_probe's 0x32-byte local (and field_ship_may_hold's); the locals now have the full size (PR
- *   #46; docs/lessons-learned.md "A callee that copies a whole record overruns a caller's
+ *   #46; the development notes "A callee that copies a whole record overruns a caller's
  *   shorter local"; docs/game/world-map.md "What stops the ship").
  */
 s32 ground_floor_named_mesh(void *position, GroundProbeLinkedCollisionState *state,

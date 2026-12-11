@@ -23,7 +23,7 @@ Confirmed: a host call at port frame 1150 on route 116, with random battles off,
 formations 0, 6 and 9 (three different groups) on the next frame with the usual transition, and
 the player came back to the same position and heading; writing the five words did the same in
 the port and in Dolphin (2026-11-15; docs/game/random-encounters.md, "A battle on demand";
-docs/design/roaming-enemies.md, "Step 0 results").
+the development notes, "Step 0 results").
 
 ## fn_800CD0B8: post a message to the field message queue
 
@@ -38,7 +38,7 @@ Side effects: appends a 0x10-byte record to `lbl_80305B08`'s array and updates i
 end indices (+0x0A, +0x0E).
 Confirmed: read from code; the queue's retail record layout is in src/game/field/fn_8015E600.c.
 fn_801F8158's override declares it as its definition does (four u32 words), one reason that
-override does not retire (PR #60; docs/lessons/layout-transforms-guest-addresses.md "The next
+override does not retire (PR #60; the development notes "The next
 families").
 
 ## fn_800D6580: order two route nodes by distance from the player
@@ -52,7 +52,7 @@ Out: nothing.
 Side effects: the nodes' ranks and the +0x04 link.
 Confirmed: read from code. It read its links as 8-byte host pointers where the records hold
 guest addresses; the layout transform fixed it (PR #59). Not reached on the route: lldb counted
-no hits to frame 34,600 (docs/lessons/layout-transforms-guest-addresses.md).
+no hits to frame 34,600.
 
 ## fn_80111318: field player movement tick
 
@@ -108,7 +108,7 @@ Out: whether the collision was handled.
 Side effects: probes fn_80116B84 in mode 3, falls back to fn_80117088/fn_801169D4, restores
 +0x38 from +0x104 when nothing handles it.
 Confirmed: the port's planner first copied the slot's bytes as the state, not what it
-names, and found 1 point (PR #87; docs/lessons/pathfinding-collision.md, "Then the map was
+names, and found 1 point (PR #87; the development notes, "Then the map was
 one point"; docs/game/field-collision.md).
 
 ## fn_801C81DC: face point-in-triangle test
@@ -124,4 +124,4 @@ Out: non-zero inside, 0 when an edge test fails (tolerance lbl_8034BC28).
 Side effects: none.
 Confirmed: read from code and its decompiled source; the box face tables lbl_802F89E0 and lbl_802F8A00
 are u8[8] records to their users but s16 corner indices here, so they had to be declared at
-this function's types to be swapped (docs/lessons-learned.md "Survey the unswapped tables").
+this function's types to be swapped (the development notes "Survey the unswapped tables").

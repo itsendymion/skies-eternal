@@ -480,7 +480,7 @@ static void detach_children(SkiesTask *dead)
  *   (see header). Port: under --fps or --fps-lead each callback is marked in the tick's GX
  *   stream as the task drawing (skies_frame_rate_task), which changes nothing the game does.
  * Confirmed: every port run; it is the frame under the save screen's console hang (PR #91) and
- *   under the first save-menu crash in save_menu_state0 (PR #46) (docs/lessons-learned.md "The game
+ *   under the first save-menu crash in save_menu_state0 (PR #46) (the development notes "The game
  *   thread must never write to the console itself", "A run that dies without a log line left a
  *   crash report"). The children detach is read from code (porting rules "Recovered 2026-09-27
  *   (batch 11)").
@@ -802,7 +802,7 @@ SkiesTask *task_create_payload_after_current(SkiesTask *parent, void *callback, 
  * Side effects: allocates a host SkiesTask; links it after the current task and makes it
  *   current.
  * Confirmed: named from its error message (docs/game/tasks-and-actors.md); its returns were the
- *   starting point of the slot-offset survey (docs/lessons/task-slot-offsets.md) and of the task
+ *   starting point of the slot-offset survey and of the task
  *   view solve (PR #54).
  */
 SkiesTask *task_set_task(SkiesTask *parent, void *callback) {

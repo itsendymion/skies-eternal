@@ -8,7 +8,7 @@ from and how enemies decide what to do. Ship battles have
 
 Most of this is **read from code** (the port's `src/game/battle` and the decomp's
 decompiled source), in November 2026, while designing
-[live battles](../design/realtime-combat.md). Where something has been seen running,
+live battles. Where something has been seen running,
 the section says so; [who is inside an area](#who-is-inside-an-area) was traced in
 runs of the port. Functions are called
 by address here, as in the decomp; `python3 tools/port/names.py find fn_80086308`
@@ -57,7 +57,7 @@ the right-hand end:
 | 4 | Guard | Sets the guard bit and ends the turn | `fn_80085C88` |
 | 5 | Items | Uses the item; some items have a chance to be used up | `fn_80084A08` |
 | 6 | Run | Rolls the escape | `fn_800858B8` |
-| 8 | Vyse's special commands | Blue Rogues and Prophecy, which take Run's place on the ring when they are available ([spell-tests.md](../spell-tests.md)) | `fn_80084C78`, `fn_80084E38` |
+| 8 | Vyse's special commands | Blue Rogues and Prophecy, which take Run's place on the ring when they are available | `fn_80084C78`, `fn_80084E38` |
 | 11 | Can't act | The slot's turn is skipped | |
 | 12 | An enemy's action | Enemy moves come from their own table (`lbl_802AD440`) | |
 
@@ -190,7 +190,7 @@ One chain resolves a weapon hit (`fn_80081B94`, `fn_80010B64`, `fn_80010A40`,
 
 After a hit the target picks a reaction (`fn_8002EB4C`). A counterattack is one of
 them; this one has been seen in runs, in the port and in Dolphin
-([the lesson](../lessons/battle-rng-divergence.md)).
+(the lesson).
 
 ## When the damage lands
 
@@ -374,7 +374,7 @@ falls to the following step when it fails, and an assignment's `index` is the co
 550 a weapon attack, 551 guard, 552 run, 500 and up a spell, anything lower an enemy
 special (move `index + 36` of the enemy move table `lbl_802AD440`, whose first 36 entries
 are the spells). The tests (`lbl_802DFB10`, 70 of them) and the target pickers
-(`lbl_802DFC28`, 25) are listed in the [enemy scripts design](../design/enemy-scripts.md),
+(`lbl_802DFC28`, 25) are listed in the enemy scripts design,
 which proposes converting these programs to Lua.
 
 The target pickers are numbered the same way. One of them picks Aika if she can be

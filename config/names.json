@@ -5995,7 +5995,7 @@
   "802AD440": {
    "name": "enemy_moves",
    "what": "The enemy move table, 0x24-byte records: the 36 spells, then the enemy specials",
-   "evidence": "docs/game/battles.md and docs/design/enemy-scripts.md (the enemy move table)"
+   "evidence": "docs/game/battles.md and docs/enemy-scripts.md (the enemy move table)"
   },
   "802B04C8": {
    "name": "battle_cut_texture_prefixes",
@@ -6615,12 +6615,12 @@
   "802DFB10": {
    "name": "ai_tests",
    "what": "The enemy AI programs' 70 tests, called as test(slot, member)",
-   "evidence": "docs/design/enemy-scripts.md and docs/game/battles.md (the tests)"
+   "evidence": "docs/enemy-scripts.md and docs/game/battles.md (the tests)"
   },
   "802DFC28": {
    "name": "ai_target_pickers",
    "what": "The enemy AI programs' 25 target pickers, called as picker(slot)",
-   "evidence": "docs/design/enemy-scripts.md and docs/game/battles.md (the target pickers)"
+   "evidence": "docs/enemy-scripts.md and docs/game/battles.md (the target pickers)"
   },
   "802DFEF0": {
    "name": "field_draw_context_template",
@@ -7990,12 +7990,12 @@
   "80309700": {
    "name": "battle_piece_tasks",
    "what": "The twelve battle slots' piece tasks",
-   "evidence": "battle_piece.h's head comment (\"the slot's piece task (lbl_80309700[index])\"); docs/functions/battle.md and docs/realtime-combat.md"
+   "evidence": "battle_piece.h's head comment (\"the slot's piece task (lbl_80309700[index])\"); docs/functions/battle.md and the development notes"
   },
   "80309730": {
    "name": "battle_slots",
    "what": "The battle slot table",
-   "evidence": "docs/functions/battle.md (\"the slot table lbl_80309730[index]\"), docs/live-battles.md and docs/lessons-learned.md"
+   "evidence": "docs/functions/battle.md (\"the slot table lbl_80309730[index]\"), docs/live-battles.md and the development notes"
   },
   "803097F0": {
    "name": "battle_setup",
@@ -8015,7 +8015,7 @@
   "80309DE4": {
    "name": "battle_members",
    "what": "The twelve battle members (0x114-byte records; HP the s32 at +0x14)",
-   "evidence": "docs/cheats.md (\"the battle members (lbl_80309DE4[0..11])\") and docs/spell-tests.md"
+   "evidence": "docs/cheats.md (\"the battle members (lbl_80309DE4[0..11])\") and the development notes"
   },
   "80309E14": {
    "name": "motion_matrix_list",
@@ -8115,7 +8115,7 @@
   "8030B7F4": {
    "name": "game_progress",
    "what": "The party, inventory and progress (0x16A0 bytes): the members' records, the party's order at +0x328, the ship, the items; the save image's main block",
-   "evidence": "docs/lessons/save-image-byte-order.md (\"the party, inventory and progress\"), the declaration comment (\"the party record; +0x328 + slot: the party's order\") and shop_state.h"
+   "evidence": "the development notes (\"the party, inventory and progress\"), the declaration comment (\"the party record; +0x328 + slot: the party's order\") and shop_state.h"
   },
   "8030CE94": {
    "name": "script_fade_wave",
@@ -8160,12 +8160,12 @@
   "80310A1C": {
    "name": "script_byte_variables",
    "what": "The field scripts' byte variables (0x120 bytes, saved)",
-   "evidence": "docs/field-scripts.md (operand 0x10xxxxxx, `byte[n]`) and docs/lessons/save-image-byte-order.md"
+   "evidence": "docs/field-scripts.md (operand 0x10xxxxxx, `byte[n]`) and the development notes"
   },
   "80310B3C": {
    "name": "event_flag_bits",
    "what": "The event flags, a bit array of words (0xD58 bytes, saved)",
-   "evidence": "the declaration comments (\"the event flags, a bit array\", \"the event flag words\"); docs/field-scripts.md (operand 0x20xxxxxx) and docs/lessons/save-image-byte-order.md"
+   "evidence": "the declaration comments (\"the event flags, a bit array\", \"the event flag words\"); docs/field-scripts.md (operand 0x20xxxxxx) and the development notes"
   },
   "80311894": {
    "name": "capture_texture",
@@ -8995,7 +8995,7 @@
   "80346A98": {
    "name": "battle_task",
    "what": "The battle task; the teardown kills every task from it to the end of the scheduler's list",
-   "evidence": "battle_teardown's comment (game_over.c) and docs/lessons/task-header-views.md"
+   "evidence": "battle_teardown's comment (game_over.c) and the development notes"
   },
   "80346AA0": {
    "name": "portrait_model_file",
@@ -10340,7 +10340,7 @@
   "80346FB0": {
    "name": "ship_auto_camera_table",
    "what": "The ship-battle auto-camera table (a pointer; its pool pointer at +0x00)",
-   "evidence": "the comments of ship_camera_blocks_allocate (ship_actors.c) and docs/lessons/first-ship-battle.md"
+   "evidence": "the comments of ship_camera_blocks_allocate (ship_actors.c) and the development notes"
   },
   "80346FB4": {
    "name": "ship_camera_slots",
@@ -10420,7 +10420,7 @@
   "80347008": {
    "name": "ship_first_diagnostic",
    "what": "The first ship-battle diagnostic record (0x100 bytes), or null until one is recorded",
-   "evidence": "the comments in aim_records.c and docs/lessons/variadic-arguments-arm64.md"
+   "evidence": "the comments in aim_records.c and the development notes"
   },
   "80347010": {
    "name": "ship_route_sources_applied",
@@ -10820,7 +10820,7 @@
   "803472A0": {
    "name": "ship_scene_camera",
    "what": "The ship battle's scene camera task (ship_scripted_camera), its 0x70-byte record in slot 0",
-   "evidence": "the scene reset that creates it (party_members.c) and docs/lessons/first-ship-battle.md"
+   "evidence": "the scene reset that creates it (party_members.c) and the development notes"
   },
   "803472A4": {
    "name": "ship_route_entry",
@@ -11000,7 +11000,7 @@
   "80347344": {
    "name": "battle_initiative",
    "what": "The battle start mode: 2 the party strikes first, 0 an ambush, 1 neither",
-   "evidence": "battle_roll_start_mode (status_rolls.c), battle_access.h's start modes and docs/design/roaming-enemies.md"
+   "evidence": "battle_roll_start_mode (status_rolls.c), battle_access.h's start modes and the development notes"
   },
   "8034734C": {
    "name": "battle_board_cell_read",
@@ -11065,7 +11065,7 @@
   "80347378": {
    "name": "battle_slot_wait_bits",
    "what": "A bit per slot the battle's phases wait on: set while a character's counter is pending (phase 5), and for the party while the opening runs",
-   "evidence": "docs/lessons/live-battle-stalls.md, battle_waits (battle_access.c) and battle_opening_status_task's comment"
+   "evidence": "the development notes, battle_waits (battle_access.c) and battle_opening_status_task's comment"
   },
   "8034737C": {
    "name": "battle_mode_state",
@@ -11085,7 +11085,7 @@
   "80347390": {
    "name": "party_spirit",
    "what": "The party's Spirit record: limit +0x06, current +0x08, the gauge's value +0x0A",
-   "evidence": "docs/game/battles.md (confirmed with cheat watches in the spell tests) and docs/realtime-combat.md"
+   "evidence": "docs/game/battles.md (confirmed with cheat watches in the spell tests) and the development notes"
   },
   "80347398": {
    "name": "battle_resource_registry",

@@ -2474,7 +2474,7 @@ void card_menu_probe_then_scan(CardMenuProbeThenScanObject *object) {
  *   state 0x0B; otherwise animates display 1's panel (and display 4's for channel 1) and goes to
  *   state 6.
  * Confirmed: read from code; its panel record is slot 1 (host +0x30), a mistake three of four
- *   override batches made and the fourth caught (PR #46; docs/lessons/task-slot-offsets.md
+ *   override batches made and the fourth caught (PR #46; the development notes
  *   "Slot 1 taken for slot 0").
  */
 void save_menu_card_probe(SaveMenuCardProbeObject *object) {
@@ -2860,8 +2860,8 @@ void card_menu_state_load_resources(CardMenuStateLoadResourcesObject *object) {
  * Out: nothing.
  * Side effects: fade_start_to_black fade or menu_save_field_view pause with payload +0x02 = 0xFF; state 1.
  * Confirmed: the save menu crashed as it opened (SIGSEGV here reading the payload at retail
- *   +0x24), found from the macOS crash report; fixed in PR #46 (docs/lessons/task-slot-offsets.md;
- *   docs/lessons-learned.md "A run that dies without a log line").
+ *   +0x24), found from the macOS crash report; fixed in PR #46 (the development notes;
+ *   the development notes "A run that dies without a log line").
  */
 void save_menu_state0(void *object) {
     CardMenu *menu = CARD_MENU(object);

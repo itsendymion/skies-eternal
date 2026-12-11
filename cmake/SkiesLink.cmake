@@ -7,7 +7,7 @@ include_guard(GLOBAL)
 # The port's own host code, compiled against aurora's headers and without the
 # prelude: src/host (the console runtime), src/sdk (SDK calls forwarded to aurora),
 # src/formats (disc formats read into host layout), src/features (the port's
-# additions) and src/devtools (autopilot, captures, traces). docs/architecture-plan.md.
+# additions) and src/devtools (autopilot, captures, traces). The development notes.
 add_library(skies_runtime OBJECT
   src/sdk/bridge_generated.c
   src/sdk/card.c

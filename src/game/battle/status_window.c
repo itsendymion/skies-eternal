@@ -4969,8 +4969,8 @@ int battle_actor_run_action_step(SkiesTask *object) {
  *   or 0x35 at +0x20.
  * Confirmed: Dolphin vs port RNG logs of the random battle on Alfonso's ship: the port
  *   read the pair in host order and chose 0x0C where retail countered; after the fix all
- *   1,138 RNG calls match (docs/lessons/battle-rng-divergence.md,
- *   docs/lessons/byte-order-sweep.md).
+ *   1,138 RNG calls match (the development notes,
+ *   the development notes).
  */
 void battle_reaction_mode_pick(int index_wide, int action_wide)
 {
@@ -6359,7 +6359,7 @@ s32 battle_resources_count_pending(s32 *keys, s32 create_missing)
  *   battle_queue_crew_archive), clears the task slot at +0x68, sets the battle state.
  * Confirmed: Dolphin vs port comparison of the battle on Alfonso's ship: route A presses
  *   that land earlier in the port cut state 17 short and ran the battle 3 frames ahead
- *   (docs/lessons/battle-rng-divergence.md, docs/lessons-learned.md).
+ *   (the development notes).
  */
 void battle_intro_task(BattleIntroTaskTask *task) {
     s32 *payload;
@@ -8150,7 +8150,7 @@ static u32 color_word(const BattleDrawColouredLineColor *color) {
  * Side effects: copies the positions and colours into a two-vertex packet on the stack and
  *   draws it as one line (line_mesh_draw mode 0x40).
  * Confirmed: read from code in the caller sweep of the line emitter line_mesh_draw, the fourth
- *   round of the colour hunt (docs/lessons/argb-colour-producers.md). The black line drew as a
+ *   round of the colour hunt. The black line drew as a
  *   transparent blue one before the fix; see header.
  */
 void battle_draw_coloured_line(const Vec3f *first_position, const Vec3f *second_position,

@@ -1335,7 +1335,7 @@ void effect_motion_start(Fn8009D6C0Owner *owner, s32 index, f32 value) {
  *   payload from the context and the owner's payload. The task is dereferenced before its null
  *   test (retail).
  * Confirmed: read from code; docs/game/tasks-and-actors.md "Actors" and
- *   docs/lessons/layout-transforms-guest-addresses.md (its calls seed the actor solve, PR #59).
+ *   the development notes (its calls seed the actor solve, PR #59).
  */
 fn_8009D760_task *effect_child_spawn(fn_8009D760_task *owner, void *kind, int arg2_wide, EffectChildSpawnContext *context) {
     u16 arg2 = (u16)arg2_wide; /* skies: narrowed on entry, as on PowerPC */
@@ -3180,7 +3180,7 @@ static inline s32 GetStatus(FieldActor *root, AttachedActorPoseChild *child)
  * Confirmed: Dolphin vs port: Fina faced the pod's wall because motion_sample_first_node handed this
  *   function an empty root-node sample; after Antonio's battle ASan reported its cache
  *   reading a freed resource's flags, which the port skips while the cache has no users
- *   (PR #45; docs/lessons-learned.md). Its once-a-frame call per actor is the hook used
+ *   (PR #45; the development notes). Its once-a-frame call per actor is the hook used
  *   to dump every actor in both emulators.
  */
 void attached_actor_pose(FieldActor *root)
@@ -4141,7 +4141,7 @@ void* object_texture_list(FieldActor* owner) {
  *   (64, 128) still stretch. Port only, off by default.
  * Confirmed: a run of the opening against Dolphin: with the fade applied by byte address it
  *   drew coloured bars over the opening text and a flat cream logo flash; fixed with
- *   fullscreen_quad_effect_task in PR #12 (docs/lessons-learned.md, "A colour built as bytes").
+ *   fullscreen_quad_effect_task in PR #12 (the development notes, "A colour built as bytes").
  *   The pictures it draws over a whole screen, from --trace-2d-stretched runs of the boot,
  *   the attract, the four replay sessions, the credits and a Game Over (2026-11-23).
  */
@@ -4262,7 +4262,7 @@ void effect_quad_draw_fullscreen(f32 depth, EffectQuadDrawFullscreenState *self,
  * Side effects: projects the points (viewport_unproject_point), binds the texture frame and submits the
  *   quad through effect_draw_strip_or_loop with packed ARGB corner colours.
  * Confirmed: read from code; a plain decomp unit that kept the colour bug after PR #23, found
- *   in the third round of the colour hunt; docs/lessons/argb-colour-producers.md.
+ *   in the third round of the colour hunt; the development notes.
  */
 void effect_quad_draw_projected(f32 depth, EffectQuadDrawProjectedState *self, f32 *positions, s32 flags)
 {
@@ -4406,7 +4406,7 @@ void effect_quad_draw_projected(f32 depth, EffectQuadDrawProjectedState *self, f
  *   ARGB corner colours.
  * Confirmed: a run of the opening: the pod launch's flak trail drew yellow, and faded
  *   segments opaque yellow, until this unit stored packed words (third round of the colour
- *   hunt; docs/lessons/argb-colour-producers.md).
+ *   hunt; the development notes).
  */
 void effect_quad_draw_world(EffectQuadDrawProjectedState *self, void *positions, u32 draw, s32 arg3) {
     EffectQuadDrawFullscreenInput input;
@@ -4541,7 +4541,7 @@ void effect_quad_draw_world(EffectQuadDrawProjectedState *self, void *positions,
  * Side effects: binds the texture and draws the quad through effect_draw_textured_strip in the colour's
  *   packed ARGB word.
  * Confirmed: read from code; fixed in PR #23, the first round of the colour hunt
- *   (docs/lessons/argb-colour-producers.md), with the opening's clouds drawing yellow as the
+ *   (the development notes), with the opening's clouds drawing yellow as the
  *   symptom of that round.
  */
 void effect_quad_draw_input(EffectQuadDrawInputInput *input, void *arg1, void *arg2, void *arg3) {
@@ -4649,7 +4649,7 @@ void effect_quad_draw_input(EffectQuadDrawInputInput *input, void *arg1, void *a
  * Side effects: binds the texture and draws through the quad emitter primitive_textured_strip_3d or
  *   primitive_coloured_strip_3d in the colour's packed ARGB word.
  * Confirmed: read from code; fixed in PR #23, the first round of the colour hunt;
- *   docs/lessons/argb-colour-producers.md.
+ *   the development notes.
  */
 void effect_quad_draw_offset(EffectQuadDrawOffsetInput *input, void *arg1, void *arg2)
 {
@@ -4914,7 +4914,7 @@ static inline void fn_800A2D2C_rotate(EffectQuadDrawFullscreenInput *descriptor,
  *   the draw state's colour, or white, optionally scaled by the alpha) stored as packed ARGB
  *   words.
  * Confirmed: read from code; fixed in PR #23, the first round of the colour hunt;
- *   docs/lessons/argb-colour-producers.md.
+ *   the development notes.
  */
 void effect_quad_draw_scrolling(DrawInput *self, f32 *position, u32 *angles, void *arg3, void *arg4, u32 arg5, s32 arg6) {
     EffectQuadDrawFullscreenInput input;
@@ -5096,7 +5096,7 @@ void effect_quad_draw_scrolling(DrawInput *self, f32 *position, u32 *angles, voi
  * Side effects: binds the texture frame, places the sprite at the position (render_matrix_translate)
  *   and draws through battle_effect_quad_build with packed ARGB corner colours.
  * Confirmed: read from code; a plain decomp unit that kept the colour bug after PR #23, found
- *   in the third round of the colour hunt; docs/lessons/argb-colour-producers.md.
+ *   in the third round of the colour hunt; the development notes.
  */
 void effect_sprite_draw_facing(RenderParams *self, f32 *position, void *arg2, void *arg3, u32 arg4, s32 arg5) {
     EffectQuadDrawFullscreenInput input;
@@ -5847,7 +5847,7 @@ int sync_sequence_destroy(unsigned int id) {
  *   in 16-bit units, scale, id, parameters 7 and 8, model and texture list (field_record_model_textures) and the
  *   first two motions; stores the task in the record's +0x38 slot.
  * Confirmed: read from code; docs/game/tasks-and-actors.md "Actors" and
- *   docs/lessons/layout-transforms-guest-addresses.md (PR #59).
+ *   the development notes (PR #59).
  */
 EffectActorTaskCreateTask *effect_actor_task_create(void *allocator, void *kind, int arg2_wide, EffectActorTaskCreateInput *input) {
     u16 arg2 = (u16)arg2_wide; /* skies: narrowed on entry, as on PowerPC */
@@ -6001,7 +6001,7 @@ static inline s32 task_offset(int source_wide, int target_wide)
  *   target - source, spawns the manager (sync_sequence_task) and a child per record (effect_actor_task_create),
  *   registers the block (field_data_register_mode0, id 0x7FFF) and stores it at the new object's +0x1CC.
  * Confirmed: read from code; it is where the actor solve first joined every family's payload
- *   (docs/lessons/layout-transforms-guest-addresses.md, PR #59); its pointer views were fixed in
+ *   (the development notes, PR #59); its pointer views were fixed in
  *   the never-run audit (PR #85, docs/coverage.md).
  */
 EffectManagerCopyTask *effect_manager_copy(int source_wide, int target_wide)

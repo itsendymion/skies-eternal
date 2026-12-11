@@ -1,7 +1,7 @@
 # Live battles (prototype)
 
 `--live-battles` turns every battle into a live one: the first playable cut of the
-real-time battle mode in [design/realtime-combat.md](design/realtime-combat.md)
+real-time battle mode in the development notes
 ("The prototype"). It is a prototype: it keeps the classic battle's own code for every
 action and changes only when actions happen and who moves the leader. Without the flag
 nothing in it runs (every hook returns at once), so the classic battle plays as retail.
@@ -105,7 +105,7 @@ leader, the allies and the enemies can all be mid-swing at once.
   hit reaction clears and a walk after it never sets again.
 - **What the classic game waits for is let go.** Three waits assume the classic order of
   play, where a striker's action ends before anyone strikes back
-  ([lessons/live-battle-stalls.md](lessons/live-battle-stalls.md)):
+  (the development notes):
   - a hit reaction waits for its striker's action to end (the character at its state's
     +0x48). When the striker is itself waiting in a reaction for this one, or is gone,
     or has not ended its action in `hold_cap` frames, the reaction stops waiting
@@ -253,7 +253,7 @@ Confirmed on the Mac (2026-12-07):
 
 ## The test battle
 
-The deck encounter at frame 12114 of the card35 session ([spell-tests.md](spell-tests.md)),
+The deck encounter at frame 12114 of the card35 session,
 Vyse, Aika, Fina and Enrique against Zivilyn Bane: replay `pad35.txt` cut at the battle
 so the controller (or `autoplay`) takes over there. Keep only the lines up to frame 12100
 and end with an all-released line (`12100 0000 0 0 0 0 0 0 0 0`). Pass the session's own
@@ -296,7 +296,7 @@ Runs on the Mac (2026-11-16): the deck battle (`SKIES_LIVE=log=2,autoplay=1,roun
 | Victory with no hang | Yes. The random battle ran to its end in 76.3 s of battle time and 9 bells: five enemies (two brought by Call Allies) knocked out and retired, the last one ran away, and the battle closed (frame 21201). The deck battle played 7 Bursts, each done in about 290 frames, and 11 bells in 17,500 frames, with no stall. |
 | Bell spacing | Random battle: 11.5, 17.0, 24.0, 35.2, 41.4, 51.6, 63.5, 69.2, 76.2 s (gaps 5.5 to 12.1 s, 8.1 on average). Deck: 11.4, 18.9, 24.8, 35.9, 43.9, 51.6, 57.5, 65.9, 73.4, 81.9, 89.6 s (gaps 5.9 to 11.1 s, 7.8 on average). The round stays 8 s; a bell waits for scenes and the swings in the air. |
 
-Stalls fixed on the way ([lessons/live-battle-stalls.md](lessons/live-battle-stalls.md)):
+Stalls fixed on the way:
 two reactions waiting on each other (the deck's second Burst never ended), a dropped
 swing's effect holding its MLD files (the random battle stopped after a kill), a walk
 after a reaction that took no swing, phase 5 waiting 240 frames a slot for an idle
