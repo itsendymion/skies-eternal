@@ -4,6 +4,12 @@
 
 #include "guest.h"
 #include "pad_record.h"
+#include "field_actor.h"
+#include "worldmap_screen_state.h"
+#include "worldmap_screen_model.h"
+#include "sprite.h"
+#include "sprite_line_record.h"
+#include "route_curve_key.h"
 
 typedef signed char s8;
 typedef signed int s32;
@@ -14,34 +20,11 @@ typedef signed short s16;
 typedef unsigned int skies_size_t;
 typedef unsigned short u16;
 
-typedef struct Fn800ED8C4Owner {
-    u8 pad_00[0x38];
-    f32 x_38;
-    u8 pad_3C[4];
-    f32 z_40;
-} Fn800ED8C4Owner;
-
 typedef struct CameraOwner {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
 } CameraOwner;
-
-typedef struct CameraState {
-    u8 pad_00[0x48];
-    GuestPtr resource_48;
-    u8 pad_4C[0xC10];
-    u32 fade_0C5C;
-    u8 pad_0C60[0x4C];
-    u32 fade4_0CAC;
-    u8 pad_0CB0[0x4C];
-    u32 fade8_0CFC;
-    u8 pad_0D00[0xEC];
-    GuestPtr archive_0DEC;
-    GuestPtr fade_data_0DF0;
-    GuestPtr fade_data_0DF4;
-    GuestPtr fade_data_0DF8;
-} CameraState;
 
 typedef struct ResourceHolder {
     u8 pad_00[0x20];
@@ -53,26 +36,26 @@ typedef struct ResourceOwner {
     GuestPtr holder_04; /* ResourceHolder[] */
 } ResourceOwner;
 
-typedef struct CameraOwner_800EDF38 {
+typedef struct WorldmapScreenStateCreateCameraOwner {
     unsigned char pad_00[0x19];
     unsigned char active_19;
     unsigned char pad_1a[0x0A];
     void *state_24;
-} CameraOwner_800EDF38;
+} WorldmapScreenStateCreateCameraOwner;
 
-typedef struct Fn800EDFA8Tween {
+typedef struct WorldmapScreenDrawTween {
     u8 pad_00[0x34];
-} Fn800EDFA8Tween;
+} WorldmapScreenDrawTween;
 
-typedef struct Fn800EDFA8Fade {
-    Fn800EDFA8Tween tween_00;
+typedef struct WorldmapScreenDrawFade {
+    WorldmapScreenDrawTween tween_00;
     f32 alpha_34;
     u8 pad_38[0xC];
     s32 count_44;
     u8 pad_48[8];
-} Fn800EDFA8Fade;
+} WorldmapScreenDrawFade;
 
-typedef struct Fn800EDFA8Map {
+typedef struct WorldmapScreenDrawMap {
     s32 route_00;
     u8 pad_004[8];
     s32 x_0C;
@@ -84,23 +67,12 @@ typedef struct Fn800EDFA8Map {
     u8 pad_02E[2];
     s32 selected_30;
     u8 pad_034[0xC28];
-    Fn800EDFA8Fade fades_C5C[5];
+    WorldmapScreenDrawFade fades_C5C[5];
     u8 pad_DEC[4];
     GuestPtr tile_data_DF0;
     GuestPtr icon_data_DF4;
     GuestPtr fade_data_DF8;
-} Fn800EDFA8Map;
-
-typedef struct CameraState_800EE450 {
-    char pad_00[0x0C];
-    s32 offset_x_0C;
-    s32 offset_y_10;
-} CameraState_800EE450;
-
-typedef struct Vec2 {
-    f32 x;
-    f32 y;
-} Vec2;
+} WorldmapScreenDrawMap;
 
 typedef struct StageRecord {
     u16 map_00;
@@ -114,7 +86,7 @@ typedef struct StageSlot {
     GuestPtr model_path_04;
 } StageSlot;
 
-typedef struct CameraState_800EE51C {
+typedef struct WorldmapScreenInitCameraState {
     s32 mode_00;
     u8 pad_04[8];
     s32 current_x_0C;
@@ -139,31 +111,16 @@ typedef struct CameraState_800EE51C {
     u8 pad_74[0x2A0];
     u8 active_314[29];
     u8 pad_331[3];
-    Vec2 points_334[29];
+    RouteCurveKey points_334[29];
     u8 pad_41C[0x60];
     u8 map_47C[0x7E0];
-} CameraState_800EE51C;
-
-typedef struct Entity {
-    u8 pad_00[0x38];
-    f32 x_38;
-    f32 y_3C;
-    f32 z_40;
-} Entity;
+} WorldmapScreenInitCameraState;
 
 typedef struct RoutePoint {
     char pad0[0x14];
     float x;
     float y;
 } RoutePoint;
-
-typedef struct CameraState_800EECA8 {
-    char pad0[0x4c];
-    float x0;
-    char pad50[0x10];
-    float y0;
-    char pad64[0xc];
-} CameraState_800EECA8;
 
 typedef struct Map {
     u8 pad_00[0x38];
@@ -172,58 +129,41 @@ typedef struct Map {
     u8 cells[][24][28];
 } Map;
 
-typedef struct Fn800EEEECCamera {
+typedef struct WorldmapHotspotHitTestCamera {
     char pad_00[0x2C];
     s16 mode_2C;
     s16 hover_2E;
     char pad_30[0x2E4];
     u8 flags_314[0x20];
-    Vec2 points_334[0x1D];
-} Fn800EEEECCamera;
+    RouteCurveKey points_334[0x1D];
+} WorldmapHotspotHitTestCamera;
 
-typedef struct Fn800EEFB0Camera {
-    s32 page_00;
-    char pad_04[0x34];
-    s16 count_38;
-    char pad_3A[0x314 - 0x3A];
-    u8 flags_314[0x20];
-} Fn800EEFB0Camera;
-
-typedef struct Fn800EF0D8Map {
-    u8 pad_00[0x74];
-    u8 edges_74[12][14][4];
-} Fn800EF0D8Map;
-
-typedef struct Fn800EF734Label {
+typedef struct MapScreenLocationLabelLabel {
     s16 cells;
     const char *text;
-} Fn800EF734Label;
+} MapScreenLocationLabelLabel;
 
-typedef struct Fn800EF734Quad {
-    u8 bytes[0x30];
-} Fn800EF734Quad;
-
-typedef struct Fn800EF734Map {
+typedef struct MapScreenLocationLabelMap {
     u8 pad_000[0x334];
-    Vec2 points_334[29];
-    Fn800EF734Quad box_41C;
-    Fn800EF734Quad line_44C;
+    RouteCurveKey points_334[29];
+    SpriteLineRecord box_41C;
+    SpriteLineRecord line_44C;
     u8 pad_47C[0x8B4];
     f32 box_alpha_D30;
     u8 pad_D34[0x4C];
     f32 text_alpha_D80;
-} Fn800EF734Map;
+} MapScreenLocationLabelMap;
 
-typedef struct Fn800EFAF4Object {
+typedef struct RouteMarkerDrawCoordinatorObject {
     u8 pad_00[8];
     u32 count_08;
     f32 width_0C;
     f32 height_10;
     f32 x_14;
     f32 y_18;
-} Fn800EFAF4Object;
+} RouteMarkerDrawCoordinatorObject;
 
-typedef struct Fn800EFAF4State {
+typedef struct RouteMarkerDrawCoordinatorState {
     s32 route_00;
     u8 pad_04[0x10];
     s32 count_14;
@@ -238,38 +178,33 @@ typedef struct Fn800EFAF4State {
     u8 pad_44[0x2D0];
     s8 active_314[29];
     u8 pad_331[3];
-    Vec2 marks_334[29];
+    RouteCurveKey marks_334[29];
     u8 pad_41C[0x8C4];
     f32 scale_CE0;
     u8 pad_CE4[4];
     f32 offset_CE8;
     u8 pad_CEC[0x10C];
     GuestPtr table_DF8;
-} Fn800EFAF4State;
+} RouteMarkerDrawCoordinatorState;
 
-typedef struct Fn800EFAF4Clock {
-    u8 pad_00[0x48];
-    u32 angle_48;
-} Fn800EFAF4Clock;
-
-typedef struct Fn800F0200Table {
+typedef struct MapScreenIconColumnDrawTable {
     s16 entries[17];
-} Fn800F0200Table;
+} MapScreenIconColumnDrawTable;
 
-typedef struct Fn800F0200State {
+typedef struct MapScreenIconColumnDrawState {
     u8 pad_000[0x1C];
     s32 index_01C;
     u8 pad_020[0x14];
     s16 current_034;
     s16 previous_036;
     u8 pad_038[0xD64];
-    Fn800EDFA8Tween tween_D9C;
+    WorldmapScreenDrawTween tween_D9C;
     f32 height_DD0;
     u8 pad_DD4[0x0C];
     s32 count_DE0;
     u8 pad_DE4[0x14];
     GuestPtr fade_data_DF8;
-} Fn800F0200State;
+} MapScreenIconColumnDrawState;
 
 typedef struct MarkerTable21 {
     s16 values[21];
@@ -279,48 +214,35 @@ typedef struct MarkerSlot {
     u8 index[4];
 } MarkerSlot;
 
-typedef struct CameraState_800F04C8 {
+typedef struct RouteCameraMarkerGridDrawCameraState {
     u8 pad_000[0x74];
     MarkerSlot slots[12][14];
     u8 pad_314[0xAE4];
     GuestPtr resource_table;
-} CameraState_800F04C8;
+} RouteCameraMarkerGridDrawCameraState;
 
 typedef struct CameraManagerLevel1 {
     u8 pad_00[0x20];
     GuestPtr resource;
 } CameraManagerLevel1;
 
-typedef struct CameraManager {
-    u8 pad_00[4];
-    GuestPtr level1; /* CameraManagerLevel1[] */
-} CameraManager;
-
-typedef struct MarkerObject {
-    u8 pad_00[8];
-    u32 height;
-    u8 pad_0C[8];
-    f32 x;
-    f32 y;
-} MarkerObject;
-
 typedef struct RenderContext {
     u32 words[10];
 } RenderContext;
 
-typedef struct Fn800F0860Child {
+typedef struct TextObjectDrawChild {
     u8 pad_00[0x14];
     u32 mode_14;
-} Fn800F0860Child;
+} TextObjectDrawChild;
 
-typedef struct Fn800F0860Object {
+typedef struct TextObjectDrawObject {
     u8 pad_00[4];
-    GuestPtr child_04; /* Fn800F0860Child[] */
+    GuestPtr child_04; /* TextObjectDrawChild[] */
     u32 count_08;
     u8 pad_0C[8];
     f32 x_14;
     f32 y_18;
-} Fn800F0860Object;
+} TextObjectDrawObject;
 
 typedef struct RouteRecord {
     f32 input_x;
@@ -350,41 +272,30 @@ typedef struct RouteTask {
     RouteObject *route_24;
 } RouteTask;
 
-typedef struct RouteGlobals {
-    u8 pad_00[0x38];
-    f32 input_x_38;
-    f32 input_y_3C;
-    f32 input_z_40;
-} RouteGlobals;
-
-typedef struct Fn800F0C68List {
+typedef struct RoutePointsMorphStepList {
     s32 count_00;
-    Vec2 points_04[1];
-} Fn800F0C68List;
+    RouteCurveKey points_04[1];
+} RoutePointsMorphStepList;
 
-typedef struct Fn800F0C68Object {
+typedef struct RoutePointsMorphStepObject {
     char pad_00[0x20C];
     s32 remaining_20C;
     char pad_210[0x4C];
     unsigned int shape_25C /* guest address: void * */;
-    unsigned int current_260 /* guest address: Fn800F0C68List * */;
-    unsigned int target_264 /* guest address: Fn800F0C68List * */;
-} Fn800F0C68Object;
+    unsigned int current_260 /* guest address: RoutePointsMorphStepList * */;
+    unsigned int target_264 /* guest address: RoutePointsMorphStepList * */;
+} RoutePointsMorphStepObject;
 
-_Static_assert(__builtin_offsetof(CameraState, resource_48) == 0x48, "stage model path at retail +0x48");
-_Static_assert(__builtin_offsetof(CameraState, archive_0DEC) == 0xDEC, "archive at retail +0xDEC");
-_Static_assert(sizeof(CameraState) == 0xDFC, "the world map block is 0xDFC retail bytes");
 _Static_assert(__builtin_offsetof(ResourceOwner, holder_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
 _Static_assert(__builtin_offsetof(ResourceHolder, resource_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn800EDFA8Map, tile_data_DF0) == 0xDF0, "sprite resources at retail +0xDF0");
-_Static_assert(sizeof(Fn800EDFA8Map) == 0xDFC, "the world map block is 0xDFC retail bytes");
-_Static_assert(__builtin_offsetof(CameraState_800EE51C, selected_44.model_path_04) == 0x48, "stage model path at retail +0x48");
-_Static_assert(__builtin_offsetof(CameraState_800EE51C, map_47C) == 0x47C, "map tiles at retail +0x47C");
-_Static_assert(__builtin_offsetof(CameraManager, level1) == 0x04, "the model file's records word is +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(WorldmapScreenDrawMap, tile_data_DF0) == 0xDF0, "sprite resources at retail +0xDF0");
+_Static_assert(sizeof(WorldmapScreenDrawMap) == 0xDFC, "the world map block is 0xDFC retail bytes");
+_Static_assert(__builtin_offsetof(WorldmapScreenInitCameraState, selected_44.model_path_04) == 0x48, "stage model path at retail +0x48");
+_Static_assert(__builtin_offsetof(WorldmapScreenInitCameraState, map_47C) == 0x47C, "map tiles at retail +0x47C");
 _Static_assert(__builtin_offsetof(CameraManagerLevel1, resource) == 0x20, "a record's texture list is +0x20 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn800F0860Object, child_04) == 0x04, "a group's entry list is +0x04 (sprite.h)");
-_Static_assert(__builtin_offsetof(Fn800F0860Object, count_08) == 0x08, "a group's entry count is +0x08 (sprite.h)");
-_Static_assert(__builtin_offsetof(Fn800F0860Object, x_14) == 0x14, "a group's origin is +0x14 (sprite.h)");
+_Static_assert(__builtin_offsetof(TextObjectDrawObject, child_04) == 0x04, "a group's entry list is +0x04 (sprite.h)");
+_Static_assert(__builtin_offsetof(TextObjectDrawObject, count_08) == 0x08, "a group's entry count is +0x08 (sprite.h)");
+_Static_assert(__builtin_offsetof(TextObjectDrawObject, x_14) == 0x14, "a group's origin is +0x14 (sprite.h)");
 
 extern const char lbl_802B1CD8[];
 extern const char lbl_802B1CEC[];
@@ -404,14 +315,14 @@ extern const char lbl_802B1DF0[];
 extern const char lbl_802B1E04[];
 extern const char lbl_802B1E18[];
 extern const MarkerTable21 lbl_802B1E2C;
-extern const Fn800F0200Table lbl_802B1E58;
-extern const Fn800F0200Table lbl_802B1E7C;
+extern const MapScreenIconColumnDrawTable lbl_802B1E58;
+extern const MapScreenIconColumnDrawTable lbl_802B1E7C;
 extern const u8 lbl_802B2164[];
 extern const char lbl_802B2188[];
 extern const char lbl_802B219C[];
 extern StageRecord worldmap_screen_stage_records[];
-extern Vec2 worldmap_screen_hotspot_points[3][29];
-extern Vec2 worldmap_screen_marker_positions[][29];
+extern RouteCurveKey worldmap_screen_hotspot_points[3][29];
+extern RouteCurveKey worldmap_screen_marker_positions[][29];
 extern u8 worldmap_screen_cells_open[12][14];
 extern RoutePoint lbl_802E725C;
 extern RoutePoint lbl_802E72AC;
@@ -425,14 +336,14 @@ extern s32 worldmap_screen_open;
 extern void *worldmap_screen_map_file;
 extern void *worldmap_screen_slot_model;
 extern void *worldmap_screen_model;
-extern CameraState *worldmap_screen_state;
+extern WorldmapScreenState *worldmap_screen_state;
 extern CameraOwner *worldmap_screen_node;
 extern void *resource_slot0;
 extern void *resource_slot1;
 extern void *resource_slot2;
 extern void *resource_slot3;
 extern s32 player_ship_placed;
-extern Fn800ED8C4Owner *player_actor;
+extern FieldActor *player_actor;
 extern s32 screen_fading;
 extern void *task_layer0;
 extern s32 reset_in_progress;
@@ -448,28 +359,28 @@ extern void fade_start_from_black(f32 value);
 extern void fade_start_to_black(f32 value);
 extern void fade_set_black_now(void);
 extern void *file_load_whole(const char *path);
-extern void sprite_group_draw_quads_state2_default(Fn800F0860Object *object, s32 arg1, u32 arg2, u32 flags, f32 value0, f32 value1, f32 value2, f32 value3);
-extern void sprite_group_emit_menu_fourth(Fn800F0860Object *object, s32 arg1, u32 arg2, f32 value0, f32 value1, f32 value2, f32 value3);
-extern void sprite_group_emit_to_ring_logo(Fn800F0860Object *object, f32 value0, f32 value1, f32 value2, f32 value3, s32 arg1, u32 arg2, f32 value4, f32 value5, void *resource);
+extern void sprite_group_draw_quads_state2_default(TextObjectDrawObject *object, s32 arg1, u32 arg2, u32 flags, f32 value0, f32 value1, f32 value2, f32 value3);
+extern void sprite_group_emit_menu_fourth(TextObjectDrawObject *object, s32 depth, u32 arg2, f32 value0, f32 value1, f32 value2, f32 value3);
+extern void sprite_group_emit_to_ring_logo(TextObjectDrawObject *object, f32 value0, f32 value1, f32 value2, f32 value3, s32 arg1, u32 mode, f32 value4, f32 value5, void *resource);
 extern void menu_sprite_model_release(void);
 extern void menu_sprite_model_load(void);
 extern void *sprite_file_find_group(void *table, s32 index);
 extern void sprite_file_index(void *object, void *entry);
-extern void sprite_fill_line(Fn800EF734Quad *quad, u32 colour, f32 depth, f32 x0, f32 y0, f32 x1, f32 y1, f32 x2, f32 y2);
-extern void sprite_fill_box(Fn800EF734Quad *quad, u32 colour, f32 depth, f32 x, f32 y, f32 width, f32 height);
-extern void sprite_draw_flat_shape(Fn800EF734Quad *quad);
-extern void sprite_group_draw_marker(MarkerObject *object, f32 depth, f32 scale, f32 alpha);
+extern void sprite_fill_line(SpriteLineRecord *quad, u32 colour, f32 depth, f32 x0, f32 y0, f32 x1, f32 y1, f32 x2, f32 y2);
+extern void sprite_fill_box(SpriteLineRecord *quad, u32 colour, f32 depth, f32 x, f32 y, f32 width, f32 height);
+extern void sprite_draw_flat_shape(SpriteLineRecord *quad);
+extern void sprite_group_draw_marker(SpriteGroup *object, f32 depth, f32 scale, f32 alpha);
 extern void sprite_forward_to_80291424(void);
 extern int sprite_select_loaded_texture_list(void *resource, int mode);
 extern void sprite_group_draw_temporary(f32 value_1, f32 value_2, f32 value_3, void *arg0, s16 field_04, s16 field_06, f32 value_4, s32 arg3, s32 arg4, void *arg5);
-extern void sprite_group_forward_marker_draw(Fn800F0860Object *object, s32 arg1, u32 arg2, u32 arg3, void *resource, f32 value0, f32 value1, f32 value2, f32 value3);
+extern void sprite_group_forward_marker_draw(TextObjectDrawObject *object, s32 arg1, u32 arg2, u32 arg3, void *resource, f32 value0, f32 value1, f32 value2, f32 value3);
 extern void stepped_values_advance_four(void *descriptor);
 extern void stepped_values_start_four(void *record, u32 duration, s32 delay, f32 start_x, f32 start_y, f32 start_z, f32 start_w, f32 end_x, f32 end_y, f32 end_z, f32 end_w);
 extern void stepped_values_start_one(void *record, u32 duration, s32 delay, f32 start, f32 end);
 extern void scene_light_set_directional(s32 selector, f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz);
 extern void scene_light_set_colour(s32 selector, f32 x, f32 y, f32 z);
 extern void *model_load_with_textures(void *value);
-extern void route_path_fill_scales(void *shape, Vec2 *points, s32 count);
+extern void route_path_fill_scales(void *shape, RouteCurveKey *points, s32 count);
 extern void arena_free_list0_clone(void *value);
 extern void *arena_allocate_tracked(u32 size);
 extern void text_queue_at_position(s16 x, s16 y, const char *text);
@@ -480,7 +391,7 @@ extern void text_colour_stack_pop(s32 amount);
 extern void text_colour_stack_push(void);
 extern void *archive_member_data(void *archive, s32 index);
 extern void *archive_load_whole(const char *path);
-extern CameraOwner_800EDF38 *task_create_after_parent(void *manager, void (*callback)(void));
+extern WorldmapScreenStateCreateCameraOwner *task_create_after_parent(void *manager, void (*callback)(void));
 extern void texture_cache_release_list(void *value, s32 mode);
 extern void *texture_cache_register_list(void *value);
 extern u32 fn_8025A1A4(f32 value);
@@ -503,9 +414,9 @@ void map_screen_location_label(s32 index);
 void route_marker_draw_coordinator(void);
 s32 map_screen_icon_column_draw(void);
 s32 route_camera_marker_grid_draw(void);
-f32 text_object_draw(f32 x, f32 y, f32 left, f32 width, f32 height, int flags_wide, Fn800F0860Object *object, u32 style, u32 mode);
+f32 text_object_draw(f32 x, f32 y, f32 left, f32 width, f32 height, int flags_wide, TextObjectDrawObject *object, u32 style, u32 mode);
 void fld_lightch_task(RouteTask *task);
-s32 route_points_morph_step(Fn800F0C68Object *object);
+s32 route_points_morph_step(RoutePointsMorphStepObject *object);
 
 /* --- 0x800ED8C4: region code of the map cell the player is in --- */
 
@@ -554,8 +465,8 @@ s32 worldmap_region_code_at_player(u8 *table)
         return -1;
     }
 
-    z = player_actor->z_40;
-    x = player_actor->x_38;
+    z = player_actor->position.z;
+    x = player_actor->position.x;
     adjusted = z;
     if (mode == 2 && z < -4800.0f && z > -7200.0f) {
         adjusted = 7200.0f + (7200.0f + z);
@@ -685,37 +596,37 @@ void worldmap_screen_task(void)
     case 0:
     case 0xFE:
         worldmap_screen_init();
-        stepped_values_start_one(&worldmap_screen_state->fade_0C5C, 0x2D, 0,
+        stepped_values_start_one(&worldmap_screen_state->fade, 0x2D, 0,
                     1.0f, 0.5f);
-        worldmap_screen_state->fade_0C5C |= 2;
-        worldmap_screen_state->fade_0C5C |= 4;
+        worldmap_screen_state->fade |= 2;
+        worldmap_screen_state->fade |= 4;
         value_20 = -2.0f;
         value_28 = 2.0f;
-        stepped_values_start_four(&worldmap_screen_state->fade4_0CAC, 0x1E, 0,
+        stepped_values_start_four(&worldmap_screen_state->fade4_CAC, 0x1E, 0,
                     1.0f, value_20,
                     value_20, value_20,
                     0.75f, value_28,
                     value_28, value_28);
-        worldmap_screen_state->fade4_0CAC |= 2;
-        worldmap_screen_state->fade4_0CAC |= 4;
-        stepped_values_start_one(&worldmap_screen_state->fade8_0CFC, 1, 0,
+        worldmap_screen_state->fade4_CAC |= 2;
+        worldmap_screen_state->fade4_CAC |= 4;
+        stepped_values_start_one(&worldmap_screen_state->fade8_CFC, 1, 0,
                     0.0f, 0.0f);
         stepped_values_start_one((u8 *)worldmap_screen_state + 0xD4C, 1, 0,
                     0.0f, 0.0f);
         stepped_values_start_one((u8 *)worldmap_screen_state + 0xD9C, 1, 0,
                     0.0f, 0.0f);
-        worldmap_screen_model = model_load_with_textures(HOST(worldmap_screen_state->resource_48));
+        worldmap_screen_model = model_load_with_textures(HOST(worldmap_screen_state->resource));
         texture_cache_register_list(MODEL_TEXTURES_800EDB70(worldmap_screen_model));
-        worldmap_screen_state->archive_0DEC = GUEST(archive_load_whole(lbl_802B2188));
-        worldmap_screen_state->fade_data_0DF0 = GUEST(arena_allocate_tracked(0x14));
-        sprite_file_index(HOST(worldmap_screen_state->fade_data_0DF0),
-                    archive_member_data(HOST(worldmap_screen_state->archive_0DEC), 0));
-        worldmap_screen_state->fade_data_0DF4 = GUEST(arena_allocate_tracked(0x14));
-        sprite_file_index(HOST(worldmap_screen_state->fade_data_0DF4),
-                    archive_member_data(HOST(worldmap_screen_state->archive_0DEC), 1));
-        worldmap_screen_state->fade_data_0DF8 = GUEST(arena_allocate_tracked(0x14));
-        sprite_file_index(HOST(worldmap_screen_state->fade_data_0DF8),
-                    archive_member_data(HOST(worldmap_screen_state->archive_0DEC), 2));
+        worldmap_screen_state->archive = GUEST(archive_load_whole(lbl_802B2188));
+        worldmap_screen_state->fade_data_DF0 = GUEST(arena_allocate_tracked(0x14));
+        sprite_file_index(HOST(worldmap_screen_state->fade_data_DF0),
+                    archive_member_data(HOST(worldmap_screen_state->archive), 0));
+        worldmap_screen_state->fade_data_DF4 = GUEST(arena_allocate_tracked(0x14));
+        sprite_file_index(HOST(worldmap_screen_state->fade_data_DF4),
+                    archive_member_data(HOST(worldmap_screen_state->archive), 1));
+        worldmap_screen_state->fade_data = GUEST(arena_allocate_tracked(0x14));
+        sprite_file_index(HOST(worldmap_screen_state->fade_data),
+                    archive_member_data(HOST(worldmap_screen_state->archive), 2));
         menu_sprite_model_load();
         fade_set_black_now();
         fade_start_from_black(20.0f);
@@ -750,21 +661,21 @@ void worldmap_screen_task(void)
         break;
     case 5:
     case 0xFF:
-        if (worldmap_screen_state->fade_data_0DF0 != 0) {
-            arena_free_list0_clone(HOST(worldmap_screen_state->fade_data_0DF0));
-            worldmap_screen_state->fade_data_0DF0 = 0;
+        if (worldmap_screen_state->fade_data_DF0 != 0) {
+            arena_free_list0_clone(HOST(worldmap_screen_state->fade_data_DF0));
+            worldmap_screen_state->fade_data_DF0 = 0;
         }
-        if (worldmap_screen_state->fade_data_0DF4 != 0) {
-            arena_free_list0_clone(HOST(worldmap_screen_state->fade_data_0DF4));
-            worldmap_screen_state->fade_data_0DF4 = 0;
+        if (worldmap_screen_state->fade_data_DF4 != 0) {
+            arena_free_list0_clone(HOST(worldmap_screen_state->fade_data_DF4));
+            worldmap_screen_state->fade_data_DF4 = 0;
         }
-        if (worldmap_screen_state->fade_data_0DF8 != 0) {
-            arena_free_list0_clone(HOST(worldmap_screen_state->fade_data_0DF8));
-            worldmap_screen_state->fade_data_0DF8 = 0;
+        if (worldmap_screen_state->fade_data != 0) {
+            arena_free_list0_clone(HOST(worldmap_screen_state->fade_data));
+            worldmap_screen_state->fade_data = 0;
         }
-        if (worldmap_screen_state->archive_0DEC != 0) {
-            arena_free_list0_clone(HOST(worldmap_screen_state->archive_0DEC));
-            worldmap_screen_state->archive_0DEC = 0;
+        if (worldmap_screen_state->archive != 0) {
+            arena_free_list0_clone(HOST(worldmap_screen_state->archive));
+            worldmap_screen_state->archive = 0;
         }
         if (worldmap_screen_model != 0) {
             texture_cache_release_list(MODEL_TEXTURES_800EDB70(worldmap_screen_model), 1);
@@ -813,11 +724,11 @@ void worldmap_screen_task(void)
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 void worldmap_screen_state_create(void) {
-    (*(CameraOwner_800EDF38 * *)&worldmap_screen_node) = task_create_after_parent(task_layer0, worldmap_screen_task);
-    (*(CameraOwner_800EDF38 * *)&worldmap_screen_node)->state_24 = ((void * (*)(skies_size_t))arena_allocate_tracked)(0xDFC);
-    memset((*(CameraOwner_800EDF38 * *)&worldmap_screen_node)->state_24, 0, 0xDFC);
-    (*(CameraOwner_800EDF38 * *)&worldmap_screen_node)->active_19 = 0;
-    (*(void * *)&worldmap_screen_state) = (*(CameraOwner_800EDF38 * *)&worldmap_screen_node)->state_24;
+    (*(WorldmapScreenStateCreateCameraOwner * *)&worldmap_screen_node) = task_create_after_parent(task_layer0, worldmap_screen_task);
+    (*(WorldmapScreenStateCreateCameraOwner * *)&worldmap_screen_node)->state_24 = ((void * (*)(skies_size_t))arena_allocate_tracked)(0xDFC);
+    memset((*(WorldmapScreenStateCreateCameraOwner * *)&worldmap_screen_node)->state_24, 0, 0xDFC);
+    (*(WorldmapScreenStateCreateCameraOwner * *)&worldmap_screen_node)->active_19 = 0;
+    (*(void * *)&worldmap_screen_state) = (*(WorldmapScreenStateCreateCameraOwner * *)&worldmap_screen_node)->state_24;
     worldmap_screen_model = 0;
 }
 
@@ -847,7 +758,7 @@ static inline f32 fn_800EDFA8_draw_tiles(f32 depth)
 
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 10; j++) {
-            object = sprite_file_find_group(HOST((*(Fn800EDFA8Map * *)&worldmap_screen_state)->tile_data_DF0), 0);
+            object = sprite_file_find_group(HOST((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->tile_data_DF0), 0);
             depth = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0xA000, object, 0, -1, (f32)(j * 64), (f32)(i * 64), depth, 1.0f, 1.0f);
         }
     }
@@ -867,52 +778,52 @@ void worldmap_screen_draw(void)
     f32 box_alpha;
     f32 text_alpha;
 
-    (*(Fn800EDFA8Map * *)&worldmap_screen_state)->index_1C = worldmap_cell_state_masked_at((*(Fn800EDFA8Map * *)&worldmap_screen_state)->route_00, (f32)(*(Fn800EDFA8Map * *)&worldmap_screen_state)->x_0C, (f32)(*(Fn800EDFA8Map * *)&worldmap_screen_state)->y_10);
+    (*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->index_1C = worldmap_cell_state_masked_at((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->route_00, (f32)(*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->x_0C, (f32)(*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->y_10);
     for (i = 0; i < 5; i++) {
-        stepped_values_advance_four(&(*(Fn800EDFA8Map * *)&worldmap_screen_state)->fades_C5C[i]);
+        stepped_values_advance_four(&(*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fades_C5C[i]);
     }
     depth = fn_800EDFA8_draw_tiles(-10000.0f);
-    object = sprite_file_find_group(HOST((*(Fn800EDFA8Map * *)&worldmap_screen_state)->fade_data_DF8), 0);
+    object = sprite_file_find_group(HOST((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fade_data_DF8), 0);
     ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x2003, object, 0, -1, 0.0f, 0.0f, -8000.0f, 1.0f, 1.0f);
     if (route_camera_marker_grid_draw() != 0) {
-        object = sprite_file_find_group(HOST((*(Fn800EDFA8Map * *)&worldmap_screen_state)->icon_data_DF4), 0);
+        object = sprite_file_find_group(HOST((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->icon_data_DF4), 0);
         depth = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(1, object, 0, -1, 0.0f, 0.0f, -4000.0f, 1.0f, 1.0f);
-        object = sprite_file_find_group(HOST((*(Fn800EDFA8Map * *)&worldmap_screen_state)->fade_data_DF8), 1);
+        object = sprite_file_find_group(HOST((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fade_data_DF8), 1);
         ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(2, object, 0, -1, 0.0f, 0.0f, depth, 1.0f, 1.0f);
         map_screen_icon_column_draw();
-        object = sprite_file_find_group(HOST((*(Fn800EDFA8Map * *)&worldmap_screen_state)->fade_data_DF8), 0x22);
+        object = sprite_file_find_group(HOST((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fade_data_DF8), 0x22);
         depth = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(3, object, 2, -1, 0.0f, 0.0f, -2000.0f, 1.0f, 1.0f);
-        object = sprite_file_find_group(HOST((*(Fn800EDFA8Map * *)&worldmap_screen_state)->icon_data_DF4), 1);
+        object = sprite_file_find_group(HOST((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->icon_data_DF4), 1);
         ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(1, object, 0, -1, 0.0f, 0.0f, depth, 1.0f, 1.0f);
         route_marker_draw_coordinator();
-        selected = worldmap_hotspot_hit_test((f32)(*(Fn800EDFA8Map * *)&worldmap_screen_state)->x_0C, (f32)(*(Fn800EDFA8Map * *)&worldmap_screen_state)->y_10);
+        selected = worldmap_hotspot_hit_test((f32)(*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->x_0C, (f32)(*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->y_10);
         if (selected != -1) {
             map_screen_location_label(selected);
-            (*(Fn800EDFA8Map * *)&worldmap_screen_state)->selected_30 = selected;
-        } else if ((*(Fn800EDFA8Map * *)&worldmap_screen_state)->fades_C5C[2].count_44 > 0) {
-            map_screen_location_label((*(Fn800EDFA8Map * *)&worldmap_screen_state)->selected_30);
+            (*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->selected_30 = selected;
+        } else if ((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fades_C5C[2].count_44 > 0) {
+            map_screen_location_label((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->selected_30);
         }
-        x = (f32)((*(Fn800EDFA8Map * *)&worldmap_screen_state)->x_0C - 0x23);
-        y = (f32)((*(Fn800EDFA8Map * *)&worldmap_screen_state)->y_10 - 0x1D);
-        object = sprite_file_find_group(HOST((*(Fn800EDFA8Map * *)&worldmap_screen_state)->fade_data_DF8), 0x26);
+        x = (f32)((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->x_0C - 0x23);
+        y = (f32)((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->y_10 - 0x1D);
+        object = sprite_file_find_group(HOST((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fade_data_DF8), 0x26);
         cursor_depth = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x8002, object, 0, -1, x, y, -100.0f, 1.0f, 1.0f);
         x += 15.0f;
         y += 9.0f;
-        alpha = (*(Fn800EDFA8Map * *)&worldmap_screen_state)->fades_C5C[0].alpha_34;
-        object = sprite_file_find_group(HOST((*(Fn800EDFA8Map * *)&worldmap_screen_state)->fade_data_DF8), 0x25);
+        alpha = (*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fades_C5C[0].alpha_34;
+        object = sprite_file_find_group(HOST((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fade_data_DF8), 0x25);
         ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x8002, object, 0, -1, x, y, cursor_depth, 1.0f, alpha);
-        box_alpha = (*(Fn800EDFA8Map * *)&worldmap_screen_state)->fades_C5C[2].alpha_34;
-        text_alpha = (*(Fn800EDFA8Map * *)&worldmap_screen_state)->fades_C5C[3].alpha_34;
-        switch ((*(Fn800EDFA8Map * *)&worldmap_screen_state)->mode_2C) {
+        box_alpha = (*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fades_C5C[2].alpha_34;
+        text_alpha = (*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fades_C5C[3].alpha_34;
+        switch ((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->mode_2C) {
         case 1:
-            stepped_values_start_one(&(*(Fn800EDFA8Map * *)&worldmap_screen_state)->fades_C5C[2].tween_00, 6, 0, box_alpha, 0.7f);
-            stepped_values_start_one(&(*(Fn800EDFA8Map * *)&worldmap_screen_state)->fades_C5C[3].tween_00, 6, 0, text_alpha, 1.0f);
-            (*(Fn800EDFA8Map * *)&worldmap_screen_state)->mode_2C = 0;
+            stepped_values_start_one(&(*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fades_C5C[2].tween_00, 6, 0, box_alpha, 0.7f);
+            stepped_values_start_one(&(*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fades_C5C[3].tween_00, 6, 0, text_alpha, 1.0f);
+            (*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->mode_2C = 0;
             break;
         case 2:
-            stepped_values_start_one(&(*(Fn800EDFA8Map * *)&worldmap_screen_state)->fades_C5C[2].tween_00, 6, 0, box_alpha, 0.0f);
-            stepped_values_start_one(&(*(Fn800EDFA8Map * *)&worldmap_screen_state)->fades_C5C[3].tween_00, 6, 0, text_alpha, 0.0f);
-            (*(Fn800EDFA8Map * *)&worldmap_screen_state)->mode_2C = 0;
+            stepped_values_start_one(&(*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fades_C5C[2].tween_00, 6, 0, box_alpha, 0.0f);
+            stepped_values_start_one(&(*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fades_C5C[3].tween_00, 6, 0, text_alpha, 0.0f);
+            (*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->mode_2C = 0;
             break;
         }
     }
@@ -937,19 +848,19 @@ s32 worldmap_cursor_move_by_stick(void) {
         return 0;
     }
 
-    (*(CameraState_800EE450 * *)&worldmap_screen_state)->offset_x_0C += pad_record_table[0]->stick_x / 0x10;
-    (*(CameraState_800EE450 * *)&worldmap_screen_state)->offset_y_10 += pad_record_table[0]->stick_y / 0x10;
+    (*(WorldmapScreenState * *)&worldmap_screen_state)->offset_x_0C += pad_record_table[0]->stick_x / 0x10;
+    (*(WorldmapScreenState * *)&worldmap_screen_state)->offset_y_10 += pad_record_table[0]->stick_y / 0x10;
 
-    if ((*(CameraState_800EE450 * *)&worldmap_screen_state)->offset_y_10 < 0x34) {
-        (*(CameraState_800EE450 * *)&worldmap_screen_state)->offset_y_10 = 0x34;
-    } else if ((*(CameraState_800EE450 * *)&worldmap_screen_state)->offset_y_10 > 0x1B4) {
-        (*(CameraState_800EE450 * *)&worldmap_screen_state)->offset_y_10 = 0x1B4;
+    if ((*(WorldmapScreenState * *)&worldmap_screen_state)->offset_y_10 < 0x34) {
+        (*(WorldmapScreenState * *)&worldmap_screen_state)->offset_y_10 = 0x34;
+    } else if ((*(WorldmapScreenState * *)&worldmap_screen_state)->offset_y_10 > 0x1B4) {
+        (*(WorldmapScreenState * *)&worldmap_screen_state)->offset_y_10 = 0x1B4;
     }
 
-    if ((*(CameraState_800EE450 * *)&worldmap_screen_state)->offset_x_0C < 0x24) {
-        (*(CameraState_800EE450 * *)&worldmap_screen_state)->offset_x_0C = 0x24;
-    } else if ((*(CameraState_800EE450 * *)&worldmap_screen_state)->offset_x_0C > 0x1E4) {
-        (*(CameraState_800EE450 * *)&worldmap_screen_state)->offset_x_0C = 0x1E4;
+    if ((*(WorldmapScreenState * *)&worldmap_screen_state)->offset_x_0C < 0x24) {
+        (*(WorldmapScreenState * *)&worldmap_screen_state)->offset_x_0C = 0x24;
+    } else if ((*(WorldmapScreenState * *)&worldmap_screen_state)->offset_x_0C > 0x1E4) {
+        (*(WorldmapScreenState * *)&worldmap_screen_state)->offset_x_0C = 0x1E4;
     }
 
     return -1;
@@ -995,28 +906,28 @@ void worldmap_screen_init(void)
     f32 map_y;
     f32 map_x;
 
-    (*(CameraState_800EE51C * *)&worldmap_screen_state)->stage_38 = script_byte_variables[6];
-    (*(CameraState_800EE51C * *)&worldmap_screen_state)->selected_44.map_00 = worldmap_screen_stage_records[(*(CameraState_800EE51C * *)&worldmap_screen_state)->stage_38].map_00;
-    (*(CameraState_800EE51C * *)&worldmap_screen_state)->selected_44.pad_02 = worldmap_screen_stage_records[(*(CameraState_800EE51C * *)&worldmap_screen_state)->stage_38].pad_02;
-    (*(CameraState_800EE51C * *)&worldmap_screen_state)->selected_44.model_path_04 = GUEST(worldmap_screen_stage_records[(*(CameraState_800EE51C * *)&worldmap_screen_state)->stage_38].model_path_04);
-    (*(CameraState_800EE51C * *)&worldmap_screen_state)->category_3A = categories[(*(CameraState_800EE51C * *)&worldmap_screen_state)->stage_38];
-    (*(CameraState_800EE51C * *)&worldmap_screen_state)->zero_18 = 0;
+    (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->stage_38 = script_byte_variables[6];
+    (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->selected_44.map_00 = worldmap_screen_stage_records[(*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->stage_38].map_00;
+    (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->selected_44.pad_02 = worldmap_screen_stage_records[(*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->stage_38].pad_02;
+    (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->selected_44.model_path_04 = GUEST(worldmap_screen_stage_records[(*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->stage_38].model_path_04);
+    (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->category_3A = categories[(*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->stage_38];
+    (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->zero_18 = 0;
 
     switch (script_byte_variables[0x30]) {
     case 1:
-        (*(CameraState_800EE51C * *)&worldmap_screen_state)->mode_00 = 2;
+        (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->mode_00 = 2;
         break;
     case 2:
-        (*(CameraState_800EE51C * *)&worldmap_screen_state)->mode_00 = 3;
+        (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->mode_00 = 3;
         break;
     case 0:
     default:
-        (*(CameraState_800EE51C * *)&worldmap_screen_state)->mode_00 = 1;
+        (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->mode_00 = 1;
         break;
     }
 
     worldmap_screen_map_file = file_load_whole(lbl_802B219C);
-    memcpy((*(CameraState_800EE51C * *)&worldmap_screen_state)->map_47C, worldmap_screen_map_file, 0x7E0);
+    memcpy((*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->map_47C, worldmap_screen_map_file, 0x7E0);
     arena_free_list0_clone(worldmap_screen_map_file);
 
     bit = 0;
@@ -1031,10 +942,10 @@ void worldmap_screen_init(void)
         }
     }
 
-    ((void (*)(u16))worldmap_grid_edges_build)((u16)(*(CameraState_800EE51C * *)&worldmap_screen_state)->mode_00);
+    ((void (*)(u16))worldmap_grid_edges_build)((u16)(*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->mode_00);
 
     worldmap_screen_slot_model = 0;
-    if ((*(CameraState_800EE51C * *)&worldmap_screen_state)->category_3A == 0) {
+    if ((*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->category_3A == 0) {
         if (resource_slot0 != 0) {
             worldmap_screen_slot_model = resource_slot0;
         } else if (resource_slot1 != 0) {
@@ -1062,7 +973,7 @@ void worldmap_screen_init(void)
         }
     }
 
-    mode = (*(CameraState_800EE51C * *)&worldmap_screen_state)->mode_00;
+    mode = (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->mode_00;
     switch (mode) {
     case 1:
         scale = 18.0f;
@@ -1086,84 +997,84 @@ void worldmap_screen_init(void)
 
         route = mode <= 0 ? 0 : (s16)(mode - 1);
         for (i = 0; i < 29; i++) {
-            (*(CameraState_800EE51C * *)&worldmap_screen_state)->points_334[i].x =
-                worldmap_screen_hotspot_points[route][i].x + 36.0f;
-            (*(CameraState_800EE51C * *)&worldmap_screen_state)->points_334[i].y =
-                worldmap_screen_hotspot_points[route][i].y + 52.0f;
+            (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->points_334[i].frame =
+                worldmap_screen_hotspot_points[route][i].frame + 36.0f;
+            (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->points_334[i].value_04 =
+                worldmap_screen_hotspot_points[route][i].value_04 + 52.0f;
         }
     }
 
     worldmap_hotspots_refresh();
 
-    original_y = (*(Entity * *)&player_actor)->z_40;
+    original_y = (*(FieldActor * *)&player_actor)->position.z;
     map_y = original_y;
-    map_x = (*(Entity * *)&player_actor)->x_38;
-    if ((*(CameraState_800EE51C * *)&worldmap_screen_state)->mode_00 == 3 &&
+    map_x = (*(FieldActor * *)&player_actor)->position.x;
+    if ((*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->mode_00 == 3 &&
         original_y < -4800.0f && original_y > -7200.0f) {
         map_y = 7200.0f + (7200.0f + original_y);
     }
 
-    (*(CameraState_800EE51C * *)&worldmap_screen_state)->raw_x_3C =
+    (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->raw_x_3C =
         (s32)(anchor_x - (map_x / scale - 16.0f) - 8.0f);
-    (*(CameraState_800EE51C * *)&worldmap_screen_state)->raw_y_40 =
+    (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->raw_y_40 =
         (s32)(anchor_y - (map_y / scale - 16.0f) - 16.0f);
 
-    if ((*(CameraState_800EE51C * *)&worldmap_screen_state)->mode_00 == 3) {
-        if ((*(CameraState_800EE51C * *)&worldmap_screen_state)->raw_x_3C < 36) {
-            (*(CameraState_800EE51C * *)&worldmap_screen_state)->raw_x_3C = 36;
-        } else if ((*(CameraState_800EE51C * *)&worldmap_screen_state)->raw_x_3C > 484) {
-            (*(CameraState_800EE51C * *)&worldmap_screen_state)->raw_x_3C = 484;
+    if ((*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->mode_00 == 3) {
+        if ((*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->raw_x_3C < 36) {
+            (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->raw_x_3C = 36;
+        } else if ((*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->raw_x_3C > 484) {
+            (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->raw_x_3C = 484;
         }
-        if ((*(CameraState_800EE51C * *)&worldmap_screen_state)->raw_y_40 < 52) {
-            (*(CameraState_800EE51C * *)&worldmap_screen_state)->raw_y_40 = 52;
-        } else if ((*(CameraState_800EE51C * *)&worldmap_screen_state)->raw_y_40 > 436) {
-            (*(CameraState_800EE51C * *)&worldmap_screen_state)->raw_y_40 = 436;
+        if ((*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->raw_y_40 < 52) {
+            (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->raw_y_40 = 52;
+        } else if ((*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->raw_y_40 > 436) {
+            (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->raw_y_40 = 436;
         }
     }
 
-    (*(CameraState_800EE51C * *)&worldmap_screen_state)->edge_flags_20 = 0;
-    (*(CameraState_800EE51C * *)&worldmap_screen_state)->adjusted_x_24 = (*(CameraState_800EE51C * *)&worldmap_screen_state)->raw_x_3C;
-    (*(CameraState_800EE51C * *)&worldmap_screen_state)->adjusted_y_28 = (*(CameraState_800EE51C * *)&worldmap_screen_state)->raw_y_40;
+    (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->edge_flags_20 = 0;
+    (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->adjusted_x_24 = (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->raw_x_3C;
+    (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->adjusted_y_28 = (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->raw_y_40;
 
-    if ((*(CameraState_800EE51C * *)&worldmap_screen_state)->raw_x_3C < 36) {
-        (*(CameraState_800EE51C * *)&worldmap_screen_state)->adjusted_x_24 = 28;
-        (*(CameraState_800EE51C * *)&worldmap_screen_state)->edge_flags_20 |= 1;
-    } else if ((*(CameraState_800EE51C * *)&worldmap_screen_state)->raw_x_3C > 484) {
-        (*(CameraState_800EE51C * *)&worldmap_screen_state)->adjusted_x_24 = 476;
-        (*(CameraState_800EE51C * *)&worldmap_screen_state)->edge_flags_20 |= 2;
+    if ((*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->raw_x_3C < 36) {
+        (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->adjusted_x_24 = 28;
+        (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->edge_flags_20 |= 1;
+    } else if ((*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->raw_x_3C > 484) {
+        (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->adjusted_x_24 = 476;
+        (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->edge_flags_20 |= 2;
     }
-    if ((*(CameraState_800EE51C * *)&worldmap_screen_state)->raw_y_40 < 52) {
-        (*(CameraState_800EE51C * *)&worldmap_screen_state)->adjusted_y_28 = 44;
-        (*(CameraState_800EE51C * *)&worldmap_screen_state)->edge_flags_20 |= 4;
-    } else if ((*(CameraState_800EE51C * *)&worldmap_screen_state)->raw_y_40 > 436) {
-        (*(CameraState_800EE51C * *)&worldmap_screen_state)->adjusted_y_28 = 428;
-        (*(CameraState_800EE51C * *)&worldmap_screen_state)->edge_flags_20 |= 8;
+    if ((*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->raw_y_40 < 52) {
+        (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->adjusted_y_28 = 44;
+        (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->edge_flags_20 |= 4;
+    } else if ((*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->raw_y_40 > 436) {
+        (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->adjusted_y_28 = 428;
+        (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->edge_flags_20 |= 8;
     }
 
-    (*(CameraState_800EE51C * *)&worldmap_screen_state)->row_14 = (s32)(
+    (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->row_14 = (s32)(
         1.0f +
-        ((150.0f + (*(Entity * *)&player_actor)->y_3C) - 0.1f) /
+        ((150.0f + (*(FieldActor * *)&player_actor)->position.y) - 0.1f) /
             30.0f);
-    if ((*(CameraState_800EE51C * *)&worldmap_screen_state)->row_14 >= 10) {
-        (*(CameraState_800EE51C * *)&worldmap_screen_state)->row_14 = 10;
+    if ((*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->row_14 >= 10) {
+        (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->row_14 = 10;
     }
 
-    if ((*(CameraState_800EE51C * *)&worldmap_screen_state)->edge_flags_20 == 0) {
-        (*(CameraState_800EE51C * *)&worldmap_screen_state)->current_x_0C = (*(CameraState_800EE51C * *)&worldmap_screen_state)->raw_x_3C;
-        (*(CameraState_800EE51C * *)&worldmap_screen_state)->current_y_10 = (*(CameraState_800EE51C * *)&worldmap_screen_state)->raw_y_40;
+    if ((*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->edge_flags_20 == 0) {
+        (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->current_x_0C = (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->raw_x_3C;
+        (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->current_y_10 = (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->raw_y_40;
     } else {
-        (*(CameraState_800EE51C * *)&worldmap_screen_state)->current_x_0C = 272;
-        (*(CameraState_800EE51C * *)&worldmap_screen_state)->current_y_10 = 228;
+        (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->current_x_0C = 272;
+        (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->current_y_10 = 228;
     }
 
     ((void (*)(s16))worldmap_points_copy)(0);
-    (*(CameraState_800EE51C * *)&worldmap_screen_state)->status_2C = 0;
-    (*(CameraState_800EE51C * *)&worldmap_screen_state)->status_2E = 0;
-    (*(CameraState_800EE51C * *)&worldmap_screen_state)->cell_1C = worldmap_cell_state_masked_at(
-        (*(CameraState_800EE51C * *)&worldmap_screen_state)->mode_00,
-        (f32)(*(CameraState_800EE51C * *)&worldmap_screen_state)->current_x_0C,
-        (f32)(*(CameraState_800EE51C * *)&worldmap_screen_state)->current_y_10);
-    (*(CameraState_800EE51C * *)&worldmap_screen_state)->cell_36 = (*(CameraState_800EE51C * *)&worldmap_screen_state)->cell_1C;
+    (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->status_2C = 0;
+    (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->status_2E = 0;
+    (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->cell_1C = worldmap_cell_state_masked_at(
+        (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->mode_00,
+        (f32)(*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->current_x_0C,
+        (f32)(*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->current_y_10);
+    (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->cell_36 = (*(WorldmapScreenInitCameraState * *)&worldmap_screen_state)->cell_1C;
     worldmap_sprite_rotation = 0.0f;
 }
 
@@ -1189,16 +1100,16 @@ void worldmap_points_copy(int mode_wide) { short mode = (short)mode_wide; /* ski
         RoutePoint *p3 = &lbl_802E734C;
         RoutePoint *p4 = &lbl_802E739C;
 
-        (*(CameraState_800EECA8 * *)&worldmap_screen_state)->x0 = p0->x;
-        (*(CameraState_800EECA8 * *)&worldmap_screen_state)->y0 = p0->y;
-        *(float *)((char *)(*(CameraState_800EECA8 * *)&worldmap_screen_state) + 0x50) = p1->x;
-        *(float *)((char *)(*(CameraState_800EECA8 * *)&worldmap_screen_state) + 0x64) = p1->y;
-        *(float *)((char *)(*(CameraState_800EECA8 * *)&worldmap_screen_state) + 0x54) = p2->x;
-        *(float *)((char *)(*(CameraState_800EECA8 * *)&worldmap_screen_state) + 0x68) = p2->y;
-        *(float *)((char *)(*(CameraState_800EECA8 * *)&worldmap_screen_state) + 0x58) = p3->x;
-        *(float *)((char *)(*(CameraState_800EECA8 * *)&worldmap_screen_state) + 0x6c) = p3->y;
-        *(float *)((char *)(*(CameraState_800EECA8 * *)&worldmap_screen_state) + 0x5c) = p4->x;
-        *(float *)((char *)(*(CameraState_800EECA8 * *)&worldmap_screen_state) + 0x70) = p4->y;
+        (*(WorldmapScreenState * *)&worldmap_screen_state)->route_x[0] = p0->x;
+        (*(WorldmapScreenState * *)&worldmap_screen_state)->route_y[0] = p0->y;
+        *(float *)((char *)(*(WorldmapScreenState * *)&worldmap_screen_state) + 0x50) = p1->x;
+        *(float *)((char *)(*(WorldmapScreenState * *)&worldmap_screen_state) + 0x64) = p1->y;
+        *(float *)((char *)(*(WorldmapScreenState * *)&worldmap_screen_state) + 0x54) = p2->x;
+        *(float *)((char *)(*(WorldmapScreenState * *)&worldmap_screen_state) + 0x68) = p2->y;
+        *(float *)((char *)(*(WorldmapScreenState * *)&worldmap_screen_state) + 0x58) = p3->x;
+        *(float *)((char *)(*(WorldmapScreenState * *)&worldmap_screen_state) + 0x6c) = p3->y;
+        *(float *)((char *)(*(WorldmapScreenState * *)&worldmap_screen_state) + 0x5c) = p4->x;
+        *(float *)((char *)(*(WorldmapScreenState * *)&worldmap_screen_state) + 0x70) = p4->y;
     } else {
         RoutePoint *p0 = &lbl_802E725C;
         RoutePoint *p1 = &lbl_802E72AC;
@@ -1206,16 +1117,16 @@ void worldmap_points_copy(int mode_wide) { short mode = (short)mode_wide; /* ski
         RoutePoint *p3 = &lbl_802E734C;
         RoutePoint *p4 = &lbl_802E739C;
 
-        p0->x = (*(CameraState_800EECA8 * *)&worldmap_screen_state)->x0;
-        p0->y = (*(CameraState_800EECA8 * *)&worldmap_screen_state)->y0;
-        p1->x = *(float *)((char *)(*(CameraState_800EECA8 * *)&worldmap_screen_state) + 0x50);
-        p1->y = *(float *)((char *)(*(CameraState_800EECA8 * *)&worldmap_screen_state) + 0x64);
-        p2->x = *(float *)((char *)(*(CameraState_800EECA8 * *)&worldmap_screen_state) + 0x54);
-        p2->y = *(float *)((char *)(*(CameraState_800EECA8 * *)&worldmap_screen_state) + 0x68);
-        p3->x = *(float *)((char *)(*(CameraState_800EECA8 * *)&worldmap_screen_state) + 0x58);
-        p3->y = *(float *)((char *)(*(CameraState_800EECA8 * *)&worldmap_screen_state) + 0x6c);
-        p4->x = *(float *)((char *)(*(CameraState_800EECA8 * *)&worldmap_screen_state) + 0x5c);
-        p4->y = *(float *)((char *)(*(CameraState_800EECA8 * *)&worldmap_screen_state) + 0x70);
+        p0->x = (*(WorldmapScreenState * *)&worldmap_screen_state)->route_x[0];
+        p0->y = (*(WorldmapScreenState * *)&worldmap_screen_state)->route_y[0];
+        p1->x = *(float *)((char *)(*(WorldmapScreenState * *)&worldmap_screen_state) + 0x50);
+        p1->y = *(float *)((char *)(*(WorldmapScreenState * *)&worldmap_screen_state) + 0x64);
+        p2->x = *(float *)((char *)(*(WorldmapScreenState * *)&worldmap_screen_state) + 0x54);
+        p2->y = *(float *)((char *)(*(WorldmapScreenState * *)&worldmap_screen_state) + 0x68);
+        p3->x = *(float *)((char *)(*(WorldmapScreenState * *)&worldmap_screen_state) + 0x58);
+        p3->y = *(float *)((char *)(*(WorldmapScreenState * *)&worldmap_screen_state) + 0x6c);
+        p4->x = *(float *)((char *)(*(WorldmapScreenState * *)&worldmap_screen_state) + 0x5c);
+        p4->y = *(float *)((char *)(*(WorldmapScreenState * *)&worldmap_screen_state) + 0x70);
     }
 }
 
@@ -1304,24 +1215,24 @@ s32 worldmap_hotspot_hit_test(f32 x, f32 y)
     bottom = 32.0f + top;
     offset = 8.0f;
     for (i = 0; i < 0x1D; i++) {
-        px = (*(Fn800EEEECCamera * *)&worldmap_screen_state)->points_334[i].x;
-        py = (*(Fn800EEEECCamera * *)&worldmap_screen_state)->points_334[i].y;
+        px = (*(WorldmapHotspotHitTestCamera * *)&worldmap_screen_state)->points_334[i].frame;
+        py = (*(WorldmapHotspotHitTestCamera * *)&worldmap_screen_state)->points_334[i].value_04;
         py -= offset;
         if (px > left && px < right && py > top && py < bottom) {
-            state = (*(Fn800EEEECCamera * *)&worldmap_screen_state)->flags_314[i];
+            state = (*(WorldmapHotspotHitTestCamera * *)&worldmap_screen_state)->flags_314[i];
             if (state == 1) {
-                if ((*(Fn800EEEECCamera * *)&worldmap_screen_state)->hover_2E != 0) {
+                if ((*(WorldmapHotspotHitTestCamera * *)&worldmap_screen_state)->hover_2E != 0) {
                     return i;
                 }
-                (*(Fn800EEEECCamera * *)&worldmap_screen_state)->hover_2E = 1;
-                (*(Fn800EEEECCamera * *)&worldmap_screen_state)->mode_2C = 1;
+                (*(WorldmapHotspotHitTestCamera * *)&worldmap_screen_state)->hover_2E = 1;
+                (*(WorldmapHotspotHitTestCamera * *)&worldmap_screen_state)->mode_2C = 1;
                 return i;
             }
         }
     }
-    if ((*(Fn800EEEECCamera * *)&worldmap_screen_state)->hover_2E == 1) {
-        (*(Fn800EEEECCamera * *)&worldmap_screen_state)->hover_2E = 0;
-        (*(Fn800EEEECCamera * *)&worldmap_screen_state)->mode_2C = 2;
+    if ((*(WorldmapHotspotHitTestCamera * *)&worldmap_screen_state)->hover_2E == 1) {
+        (*(WorldmapHotspotHitTestCamera * *)&worldmap_screen_state)->hover_2E = 0;
+        (*(WorldmapHotspotHitTestCamera * *)&worldmap_screen_state)->mode_2C = 2;
     }
     return -1;
 }
@@ -1340,7 +1251,7 @@ s32 worldmap_hotspot_hit_test(f32 x, f32 y)
  */
 void worldmap_hotspots_refresh(void)
 {
-    s32 page = (*(Fn800EEFB0Camera * *)&worldmap_screen_state)->page_00;
+    s32 page = (*(WorldmapScreenState * *)&worldmap_screen_state)->route;
     f32 (*pair)[2];
     s16 row;
     s32 i;
@@ -1350,25 +1261,25 @@ void worldmap_hotspots_refresh(void)
     row = page <= 0 ? 0 : (s16)(page - 1);
     pair = ((f32 (*)[0x1D][2])&worldmap_screen_hotspot_points)[row];
     for (i = 0; i < 0x1D; pair++, i++) {
-        (*(Fn800EEFB0Camera * *)&worldmap_screen_state)->flags_314[i] = 0;
+        (*(WorldmapScreenState * *)&worldmap_screen_state)->flags_314[i] = 0;
         id = i + 0x500;
         enabled = event_flag_bits[id >> 5] & (1 << (id & 0x1F));
         enabled = enabled != 0;
         if (enabled) {
             if ((*pair)[0] >= 0.0f && (*pair)[1] >= 0.0f) {
-                (*(Fn800EEFB0Camera * *)&worldmap_screen_state)->flags_314[i] = 1;
-                if ((*(Fn800EEFB0Camera * *)&worldmap_screen_state)->count_38 >= 0xF) {
+                (*(WorldmapScreenState * *)&worldmap_screen_state)->flags_314[i] = 1;
+                if ((*(WorldmapScreenState * *)&worldmap_screen_state)->stage_38 >= 0xF) {
                     if (i == 4) {
-                        (*(Fn800EEFB0Camera * *)&worldmap_screen_state)->flags_314[i] = 0;
+                        (*(WorldmapScreenState * *)&worldmap_screen_state)->flags_314[i] = 0;
                     }
                     if (i == 3) {
-                        (*(Fn800EEFB0Camera * *)&worldmap_screen_state)->flags_314[i] = 0;
+                        (*(WorldmapScreenState * *)&worldmap_screen_state)->flags_314[i] = 0;
                     }
                 } else if (i == 0x1A) {
-                    (*(Fn800EEFB0Camera * *)&worldmap_screen_state)->flags_314[i] = 0;
+                    (*(WorldmapScreenState * *)&worldmap_screen_state)->flags_314[i] = 0;
                 }
                 if (i == 5 && (event_flag_bits[0xC] & 0x08000000)) {
-                    (*(Fn800EEFB0Camera * *)&worldmap_screen_state)->flags_314[i] = 0;
+                    (*(WorldmapScreenState * *)&worldmap_screen_state)->flags_314[i] = 0;
                 }
             }
         }
@@ -1385,7 +1296,7 @@ static inline void decode_cell_edges(s32 row, s32 col)
     u8 second;
     u8 first;
 
-    switch ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][0]) {
+    switch ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][0]) {
     case 1:
         first = 3;
         break;
@@ -1393,16 +1304,16 @@ static inline void decode_cell_edges(s32 row, s32 col)
         first = 4;
         break;
     case 0x11:
-        if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][1] == 1 && (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][2] == 0x10) {
+        if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][1] == 1 && (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][2] == 0x10) {
             first = 2;
-        } else if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][1] == 1) {
-            if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][2] == 0x12) {
+        } else if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][1] == 1) {
+            if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][2] == 0x12) {
                 first = 2;
             } else {
                 first = 3;
             }
-        } else if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][2] == 0x10) {
-            if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][1] == 0x21) {
+        } else if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][2] == 0x10) {
+            if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][1] == 0x21) {
                 first = 2;
             } else {
                 first = 4;
@@ -1419,7 +1330,7 @@ static inline void decode_cell_edges(s32 row, s32 col)
         break;
     }
 
-    switch ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][1]) {
+    switch ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][1]) {
     case 1:
         second = 8;
         break;
@@ -1427,16 +1338,16 @@ static inline void decode_cell_edges(s32 row, s32 col)
         second = 9;
         break;
     case 0x21:
-        if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][0] == 1 && (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][3] == 0x20) {
+        if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][0] == 1 && (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][3] == 0x20) {
             second = 7;
-        } else if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][0] == 1) {
-            if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][3] == 0x22) {
+        } else if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][0] == 1) {
+            if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][3] == 0x22) {
                 second = 7;
             } else {
                 second = 8;
             }
-        } else if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][3] == 0x20) {
-            if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][0] == 0x11) {
+        } else if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][3] == 0x20) {
+            if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][0] == 0x11) {
                 second = 7;
             } else {
                 second = 9;
@@ -1453,7 +1364,7 @@ static inline void decode_cell_edges(s32 row, s32 col)
         break;
     }
 
-    switch ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][2]) {
+    switch ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][2]) {
     case 2:
         third = 13;
         break;
@@ -1461,16 +1372,16 @@ static inline void decode_cell_edges(s32 row, s32 col)
         third = 14;
         break;
     case 0x12:
-        if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][0] == 0x10 && (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][3] == 2) {
+        if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][0] == 0x10 && (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][3] == 2) {
             third = 12;
-        } else if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][3] == 2) {
-            if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][0] == 0x11) {
+        } else if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][3] == 2) {
+            if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][0] == 0x11) {
                 third = 12;
             } else {
                 third = 13;
             }
-        } else if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][0] == 0x10) {
-            if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][3] == 0x22) {
+        } else if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][0] == 0x10) {
+            if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][3] == 0x22) {
                 third = 12;
             } else {
                 third = 14;
@@ -1487,7 +1398,7 @@ static inline void decode_cell_edges(s32 row, s32 col)
         break;
     }
 
-    switch ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][3]) {
+    switch ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][3]) {
     case 2:
         fourth = 18;
         break;
@@ -1495,16 +1406,16 @@ static inline void decode_cell_edges(s32 row, s32 col)
         fourth = 19;
         break;
     case 0x22:
-        if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][2] == 2 && (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][1] == 0x20) {
+        if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][2] == 2 && (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][1] == 0x20) {
             fourth = 17;
-        } else if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][2] == 2) {
-            if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][1] == 0x21) {
+        } else if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][2] == 2) {
+            if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][1] == 0x21) {
                 fourth = 17;
             } else {
                 fourth = 18;
             }
-        } else if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][1] == 0x20) {
-            if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][2] == 0x12) {
+        } else if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][1] == 0x20) {
+            if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][2] == 0x12) {
                 fourth = 17;
             } else {
                 fourth = 19;
@@ -1521,17 +1432,17 @@ static inline void decode_cell_edges(s32 row, s32 col)
         break;
     }
 
-    if ((*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][0] == 0x11 && (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][1] == 0x21 &&
-        (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][2] == 0x12 && (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][3] == 0x22) {
+    if ((*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][0] == 0x11 && (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][1] == 0x21 &&
+        (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][2] == 0x12 && (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][3] == 0x22) {
         first = 2;
         second = 7;
         third = 12;
         fourth = 17;
     }
-    (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][0] = first;
-    (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][1] = second;
-    (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][2] = third;
-    (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][3] = fourth;
+    (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][0] = first;
+    (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][1] = second;
+    (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][2] = third;
+    (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][3] = fourth;
 }
 
 /*
@@ -1552,57 +1463,57 @@ void worldmap_grid_edges_build(void)
     for (row = 0; row < 12; row++) {
         for (col = 0; col < 14; col++) {
             if (worldmap_screen_cells_open[row][col] != 0) {
-                (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][0] = 0xFF;
-                (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][1] = 0xFF;
-                (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][2] = 0xFF;
-                (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col][3] = 0xFF;
+                (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][0] = 0xFF;
+                (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][1] = 0xFF;
+                (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][2] = 0xFF;
+                (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col][3] = 0xFF;
                 if (col > 0) {
-                    (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col - 1][1] |= 0x20;
-                    (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col - 1][3] |= 0x20;
+                    (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col - 1][1] |= 0x20;
+                    (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col - 1][3] |= 0x20;
                     if (worldmap_screen_cells_open[row][col - 1] == 0) {
                         if (row > 0) {
                             if (worldmap_screen_cells_open[row - 1][col] != 0) {
-                                (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row - 1][col - 1][3] |= 0x20;
+                                (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row - 1][col - 1][3] |= 0x20;
                             } else {
-                                (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row - 1][col - 1][3] |= 0x22;
+                                (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row - 1][col - 1][3] |= 0x22;
                             }
                         }
                         if (row < 11) {
                             if (worldmap_screen_cells_open[row + 1][col] != 0) {
-                                (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row + 1][col - 1][1] |= 0x20;
+                                (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row + 1][col - 1][1] |= 0x20;
                             } else {
-                                (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row + 1][col - 1][1] |= 0x21;
+                                (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row + 1][col - 1][1] |= 0x21;
                             }
                         }
                     }
                 }
                 if (col < 13) {
-                    (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col + 1][0] |= 0x10;
-                    (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row][col + 1][2] |= 0x10;
+                    (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col + 1][0] |= 0x10;
+                    (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row][col + 1][2] |= 0x10;
                     if (worldmap_screen_cells_open[row][col + 1] == 0) {
                         if (row > 0) {
                             if (worldmap_screen_cells_open[row - 1][col] != 0) {
-                                (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row - 1][col + 1][2] |= 0x10;
+                                (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row - 1][col + 1][2] |= 0x10;
                             } else {
-                                (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row - 1][col + 1][2] |= 0x12;
+                                (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row - 1][col + 1][2] |= 0x12;
                             }
                         }
                         if (row < 11) {
                             if (worldmap_screen_cells_open[row + 1][col] != 0) {
-                                (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row + 1][col + 1][0] |= 0x10;
+                                (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row + 1][col + 1][0] |= 0x10;
                             } else {
-                                (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row + 1][col + 1][0] |= 0x11;
+                                (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row + 1][col + 1][0] |= 0x11;
                             }
                         }
                     }
                 }
                 if (row > 0) {
-                    (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row - 1][col][2] |= 2;
-                    (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row - 1][col][3] |= 2;
+                    (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row - 1][col][2] |= 2;
+                    (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row - 1][col][3] |= 2;
                 }
                 if (row < 11) {
-                    (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row + 1][col][0] |= 1;
-                    (*(Fn800EF0D8Map * *)&worldmap_screen_state)->edges_74[row + 1][col][1] |= 1;
+                    (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row + 1][col][0] |= 1;
+                    (*(WorldmapScreenState * *)&worldmap_screen_state)->edges[row + 1][col][1] |= 1;
                 }
             }
         }
@@ -1619,7 +1530,7 @@ void worldmap_grid_edges_build(void)
 
 void map_screen_location_label(s32 index)
 {
-    Fn800EF734Label labels[29] = {
+    MapScreenLocationLabelLabel labels[29] = {
         { 6, "Pirate Isle" },
         { 7, "Shrine Island" },
         { 8, "Sailors' Island" },
@@ -1650,7 +1561,7 @@ void map_screen_location_label(s32 index)
         { 5, "The Vortex" },
         { 8, "Hamachou Island" },
     };
-    Fn800EF734Map *map;
+    MapScreenLocationLabelMap *map;
     s16 text_x;
     s16 text_y;
     s16 left;
@@ -1663,20 +1574,20 @@ void map_screen_location_label(s32 index)
     f32 saved_depth;
 
     if (index < 29) {
-        map = (*(Fn800EF734Map * *)&worldmap_screen_state);
+        map = (*(MapScreenLocationLabelMap * *)&worldmap_screen_state);
         depth = -500.0f;
         colour = (fn_8025A1A4(255.0f * map->box_alpha_D30) << 24) | 0xFFFFFF;
         right = 0;
-        if (map->points_334[index].x > 256.0f) {
+        if (map->points_334[index].frame > 256.0f) {
             right = 1;
-            x = (s16)((map->points_334[index].x - 128.0f) - 48.0f);
+            x = (s16)((map->points_334[index].frame - 128.0f) - 48.0f);
         } else {
-            x = (s16)(48.0f + map->points_334[index].x);
+            x = (s16)(48.0f + map->points_334[index].frame);
         }
-        if (map->points_334[index].y > 128.0f) {
-            y = (s16)((map->points_334[index].y - 28.0f) - 32.0f);
+        if (map->points_334[index].value_04 > 128.0f) {
+            y = (s16)((map->points_334[index].value_04 - 28.0f) - 32.0f);
         } else {
-            y = (s16)(32.0f + map->points_334[index].y);
+            y = (s16)(32.0f + map->points_334[index].value_04);
         }
         if (labels[index].cells > 5) {
             if (right == 1) {
@@ -1695,14 +1606,14 @@ void map_screen_location_label(s32 index)
         sprite_fill_box(&map->box_41C, colour, depth, (f32)left, (f32)y, (f32)width, 28.0f);
         depth += 0.5f;
         if (right) {
-            sprite_fill_line(&(*(Fn800EF734Map * *)&worldmap_screen_state)->line_44C, colour, depth, 4.0f + (*(Fn800EF734Map * *)&worldmap_screen_state)->points_334[index].x, (*(Fn800EF734Map * *)&worldmap_screen_state)->points_334[index].y, (f32)(left + width), (f32)y, (f32)(left + width), (f32)(y + 28));
+            sprite_fill_line(&(*(MapScreenLocationLabelMap * *)&worldmap_screen_state)->line_44C, colour, depth, 4.0f + (*(MapScreenLocationLabelMap * *)&worldmap_screen_state)->points_334[index].frame, (*(MapScreenLocationLabelMap * *)&worldmap_screen_state)->points_334[index].value_04, (f32)(left + width), (f32)y, (f32)(left + width), (f32)(y + 28));
         } else {
-            sprite_fill_line(&(*(Fn800EF734Map * *)&worldmap_screen_state)->line_44C, colour, depth, 4.0f + (*(Fn800EF734Map * *)&worldmap_screen_state)->points_334[index].x, (*(Fn800EF734Map * *)&worldmap_screen_state)->points_334[index].y, (f32)left, (f32)y, (f32)left, (f32)(y + 28));
+            sprite_fill_line(&(*(MapScreenLocationLabelMap * *)&worldmap_screen_state)->line_44C, colour, depth, 4.0f + (*(MapScreenLocationLabelMap * *)&worldmap_screen_state)->points_334[index].frame, (*(MapScreenLocationLabelMap * *)&worldmap_screen_state)->points_334[index].value_04, (f32)left, (f32)y, (f32)left, (f32)(y + 28));
         }
         depth += 10.0f;
-        sprite_draw_flat_shape(&(*(Fn800EF734Map * *)&worldmap_screen_state)->box_41C);
-        sprite_draw_flat_shape(&(*(Fn800EF734Map * *)&worldmap_screen_state)->line_44C);
-        colour = (fn_8025A1A4(255.0f * (*(Fn800EF734Map * *)&worldmap_screen_state)->text_alpha_D80) << 24) | 0x100800;
+        sprite_draw_flat_shape(&(*(MapScreenLocationLabelMap * *)&worldmap_screen_state)->box_41C);
+        sprite_draw_flat_shape(&(*(MapScreenLocationLabelMap * *)&worldmap_screen_state)->line_44C);
+        colour = (fn_8025A1A4(255.0f * (*(MapScreenLocationLabelMap * *)&worldmap_screen_state)->text_alpha_D80) << 24) | 0x100800;
         saved_depth = text_style_get_depth();
         text_colour_stack_push();
         text_style_set_depth(depth);
@@ -1766,23 +1677,23 @@ void route_marker_draw_coordinator(void)
     u8 *marker;
     f32 cx;
     f32 cy;
-    Fn800EFAF4State *state;
-    Fn800EFAF4Object *object;
+    RouteMarkerDrawCoordinatorState *state;
+    RouteMarkerDrawCoordinatorObject *object;
     s32 draw;
     s32 i;
 
     route_depth = -1000.0f;
     depth = -900.0f;
     for (i = 0; i < 29; i++) {
-        state = (*(Fn800EFAF4State * *)&worldmap_screen_state);
+        state = (*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state);
         if (state->active_314[i] == 1) {
-            x = worldmap_screen_marker_positions[state->route_00 - 1][i].x;
-            y = worldmap_screen_marker_positions[state->route_00 - 1][i].y;
+            x = worldmap_screen_marker_positions[state->route_00 - 1][i].frame;
+            y = worldmap_screen_marker_positions[state->route_00 - 1][i].value_04;
             route_depth = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x8002, sprite_file_find_group(HOST(state->table_DF8), marker_ids[i]), 0, -1,
                                       x, y, route_depth, 1.0f, 1.0f);
-            x = (*(Fn800EFAF4State * *)&worldmap_screen_state)->marks_334[i].x;
-            y = (*(Fn800EFAF4State * *)&worldmap_screen_state)->marks_334[i].y - 16.0f;
-            depth = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x8002, sprite_file_find_group(HOST((*(Fn800EFAF4State * *)&worldmap_screen_state)->table_DF8), 0x27), 0, -1, x, y,
+            x = (*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->marks_334[i].frame;
+            y = (*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->marks_334[i].value_04 - 16.0f;
+            depth = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x8002, sprite_file_find_group(HOST((*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->table_DF8), 0x27), 0, -1, x, y,
                                 depth, 1.0f, 1.0f);
         }
     }
@@ -1790,33 +1701,33 @@ void route_marker_draw_coordinator(void)
     total = depth;
     /* x and y keep the last active marker's position; with no active marker
        they are unassigned. */
-    for (i = 0; i < (*(Fn800EFAF4State * *)&worldmap_screen_state)->count_14; i++) {
-        total = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(2, sprite_file_find_group(HOST((*(Fn800EFAF4State * *)&worldmap_screen_state)->table_DF8), extra_ids[i]), 0, -1, x, y,
+    for (i = 0; i < (*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->count_14; i++) {
+        total = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(2, sprite_file_find_group(HOST((*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->table_DF8), extra_ids[i]), 0, -1, x, y,
                             total, 1.0f, 1.0f);
     }
 
-    state = (*(Fn800EFAF4State * *)&worldmap_screen_state);
+    state = (*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state);
     px = (f32)(state->x_3C - 16);
     py = (f32)(state->y_40 - 16) + state->offset_CE8;
     if (state->mode_20 == 0) {
         object = sprite_file_find_group(HOST(state->table_DF8), 0x34);
-        worldmap_sprite_rotation = (f32)(0xFFFF - (*(Fn800EFAF4Clock * *)&player_actor)->angle_48 % 0xFFFF);
+        worldmap_sprite_rotation = (f32)(0xFFFF - (*(FieldActor * *)&player_actor)->angle_u32 % 0xFFFF);
         object->x_14 = px - 12.0f;
         object->y_18 = py - 32.0f;
         sprite_group_draw_temporary(total, worldmap_sprite_rotation, 1.0f, object, (s16)(object->width_0C / 2),
-                    (s16)object->height_10, (*(Fn800EFAF4State * *)&worldmap_screen_state)->scale_CE0, 0, 0,
+                    (s16)object->height_10, (*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->scale_CE0, 0, 0,
                     MODEL_TEXTURES_800EFAF4((*(ResourceOwner * *)&worldmap_screen_model)));
         total += 0.05f * (f32)object->count_08;
-        z = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x8002, sprite_file_find_group(HOST((*(Fn800EFAF4State * *)&worldmap_screen_state)->table_DF8), 0x43), 0, -1, px, py, total,
+        z = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x8002, sprite_file_find_group(HOST((*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->table_DF8), 0x43), 0, -1, px, py, total,
                         1.0f, 1.0f);
     } else {
         total = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x8002, sprite_file_find_group(HOST(state->table_DF8), 0x43), 0, -1, 513.0f, 287.0f,
                             total, 1.0f, 1.0f);
-        z = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(2, sprite_file_find_group(HOST((*(Fn800EFAF4State * *)&worldmap_screen_state)->table_DF8), 0x28), 0, -1, px, py, total, 1.0f,
+        z = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(2, sprite_file_find_group(HOST((*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->table_DF8), 0x28), 0, -1, px, py, total, 1.0f,
                         1.0f);
     }
 
-    state = (*(Fn800EFAF4State * *)&worldmap_screen_state);
+    state = (*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state);
     draw = 1;
     switch (state->mode_20) {
     case 1:
@@ -1855,7 +1766,7 @@ void route_marker_draw_coordinator(void)
     marker = ((u8 *)&lbl_802E725C);
     cx = 500.0f;
     cy = 332.0f;
-    if ((*(Fn800EFAF4State * *)&worldmap_screen_state)->shifted_3A != 0) {
+    if ((*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->shifted_3A != 0) {
         cx += 8.0f;
         cy += 8.0f;
     }
@@ -1863,16 +1774,16 @@ void route_marker_draw_coordinator(void)
     marker = ((u8 *)&lbl_802E72AC);
     cx = 492.0f;
     cy = 324.0f;
-    if ((*(Fn800EFAF4State * *)&worldmap_screen_state)->shifted_3A != 0) {
+    if ((*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->shifted_3A != 0) {
         cx += 8.0f;
         cy += 8.0f;
     }
     z = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x8004, marker, 0, -1, cx, cy, z, 1.0f, 1.0f);
-    worldmap_sprite_rotation = (f32)(0xFFFF - (s32)(*(Fn800EFAF4Clock * *)&player_actor)->angle_48 % 0xFFFF);
+    worldmap_sprite_rotation = (f32)(0xFFFF - (s32)(*(FieldActor * *)&player_actor)->angle_u32 % 0xFFFF);
     marker = ((u8 *)&lbl_802E72FC);
     cx = 548.0f;
     cy = 346.0f;
-    if ((*(Fn800EFAF4State * *)&worldmap_screen_state)->shifted_3A != 0) {
+    if ((*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->shifted_3A != 0) {
         cx += 8.0f;
         cy += 8.0f;
     }
@@ -1880,7 +1791,7 @@ void route_marker_draw_coordinator(void)
     marker = ((u8 *)&lbl_802E734C);
     cx = 543.0f;
     cy = 340.0f;
-    if ((*(Fn800EFAF4State * *)&worldmap_screen_state)->shifted_3A != 0) {
+    if ((*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->shifted_3A != 0) {
         cx += 8.0f;
         cy += 8.0f;
     }
@@ -1888,7 +1799,7 @@ void route_marker_draw_coordinator(void)
     marker = ((u8 *)&lbl_802E739C);
     cx = 547.0f;
     cy = 379.0f;
-    if ((*(Fn800EFAF4State * *)&worldmap_screen_state)->shifted_3A != 0) {
+    if ((*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->shifted_3A != 0) {
         cx += 8.0f;
         cy += 8.0f;
     }
@@ -1915,34 +1826,34 @@ void route_marker_draw_coordinator(void)
 
 s32 map_screen_icon_column_draw(void)
 {
-    Fn800F0200Table rows;
-    Fn800F0200Table columns;
+    MapScreenIconColumnDrawTable rows;
+    MapScreenIconColumnDrawTable columns;
     void *object;
     f32 left;
 
     rows = lbl_802B1E58;
     columns = lbl_802B1E7C;
-    object = sprite_file_find_group(HOST((*(Fn800F0200State * *)&worldmap_screen_state)->fade_data_DF8), 2);
+    object = sprite_file_find_group(HOST((*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->fade_data_DF8), 2);
     left = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(0.0f, 0.0f, -3000.0f, 1.0f, 1.0f, 2, object, 0, -1);
-    object = sprite_file_find_group(HOST((*(Fn800F0200State * *)&worldmap_screen_state)->fade_data_DF8), 0x10);
+    object = sprite_file_find_group(HOST((*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->fade_data_DF8), 0x10);
     left = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(0.0f, 0.0f, left, 1.0f, 1.0f, 2, object, 0, -1);
-    object = sprite_file_find_group(HOST((*(Fn800F0200State * *)&worldmap_screen_state)->fade_data_DF8), 0x11);
+    object = sprite_file_find_group(HOST((*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->fade_data_DF8), 0x11);
     left = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(0.0f, 0.0f, left, 1.0f, 1.0f, 2, object, 0, -1);
-    if ((*(Fn800F0200State * *)&worldmap_screen_state)->index_01C < 0x10) {
-        object = sprite_file_find_group(HOST((*(Fn800F0200State * *)&worldmap_screen_state)->fade_data_DF8), rows.entries[(*(Fn800F0200State * *)&worldmap_screen_state)->index_01C]);
+    if ((*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->index_01C < 0x10) {
+        object = sprite_file_find_group(HOST((*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->fade_data_DF8), rows.entries[(*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->index_01C]);
         left = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(0.0f, 0.0f, left, 1.0f, 1.0f, 2, object, 0, -1);
-        if ((*(Fn800F0200State * *)&worldmap_screen_state)->index_01C != (*(Fn800F0200State * *)&worldmap_screen_state)->previous_036) {
-            (*(Fn800F0200State * *)&worldmap_screen_state)->current_034 = (*(Fn800F0200State * *)&worldmap_screen_state)->previous_036;
-            (*(Fn800F0200State * *)&worldmap_screen_state)->previous_036 = (*(Fn800F0200State * *)&worldmap_screen_state)->index_01C;
-            stepped_values_start_one(&(*(Fn800F0200State * *)&worldmap_screen_state)->tween_D9C, 10, 0, 1.0f, 0.0f);
+        if ((*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->index_01C != (*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->previous_036) {
+            (*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->current_034 = (*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->previous_036;
+            (*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->previous_036 = (*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->index_01C;
+            stepped_values_start_one(&(*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->tween_D9C, 10, 0, 1.0f, 0.0f);
         }
-        if ((*(Fn800F0200State * *)&worldmap_screen_state)->count_DE0 > 0) {
-            object = sprite_file_find_group(HOST((*(Fn800F0200State * *)&worldmap_screen_state)->fade_data_DF8), rows.entries[(*(Fn800F0200State * *)&worldmap_screen_state)->current_034]);
-            left = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(0.0f, 0.0f, left, 1.0f, (*(Fn800F0200State * *)&worldmap_screen_state)->height_DD0, 2, object, 0, -1);
+        if ((*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->count_DE0 > 0) {
+            object = sprite_file_find_group(HOST((*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->fade_data_DF8), rows.entries[(*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->current_034]);
+            left = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(0.0f, 0.0f, left, 1.0f, (*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->height_DD0, 2, object, 0, -1);
         }
     }
-    if ((*(Fn800F0200State * *)&worldmap_screen_state)->index_01C < 0x10 && (*(Fn800F0200State * *)&worldmap_screen_state)->index_01C != 0xF) {
-        object = sprite_file_find_group(HOST((*(Fn800F0200State * *)&worldmap_screen_state)->fade_data_DF8), columns.entries[(*(Fn800F0200State * *)&worldmap_screen_state)->index_01C]);
+    if ((*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->index_01C < 0x10 && (*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->index_01C != 0xF) {
+        object = sprite_file_find_group(HOST((*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->fade_data_DF8), columns.entries[(*(MapScreenIconColumnDrawState * *)&worldmap_screen_state)->index_01C]);
         ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(0.0f, 0.0f, left, 1.0f, 1.0f, 2, object, 0, -1);
     }
     return -1;
@@ -1979,47 +1890,47 @@ s32 route_camera_marker_grid_draw(void) {
     s32 last;
     f32 depth = -6000.0f;
     int row;
-    MarkerObject *marker;
+    SpriteGroup *marker;
 
     draw_context_init_default(&context);
     draw_context_push(&context);
-    last = sprite_select_loaded_texture_list(HOST(((CameraManagerLevel1 *)HOST((*(CameraManager * *)&worldmap_screen_model)->level1))->resource), 1);
+    last = sprite_select_loaded_texture_list(HOST(((CameraManagerLevel1 *)HOST((*(WorldmapScreenModel * *)&worldmap_screen_model)->level1_04))->resource), 1);
     if (last != 0) {
         for (row = 0; row < 12; row++) {
             int column;
 
             for (column = 0; column < 14; column++) {
-                if ((*(CameraState_800F04C8 * *)&worldmap_screen_state)->slots[row][column].index[0] != 0) {
-                    s16 index = marker_indices.values[(*(CameraState_800F04C8 * *)&worldmap_screen_state)->slots[row][column].index[0]];
-                    marker = sprite_file_find_group(HOST((*(CameraState_800F04C8 * *)&worldmap_screen_state)->resource_table), index);
-                    marker->x = (f32)(0x24 + (column * 0x20));
-                    marker->y = (f32)(0x35 + (row * 0x20));
+                if ((*(RouteCameraMarkerGridDrawCameraState * *)&worldmap_screen_state)->slots[row][column].index[0] != 0) {
+                    s16 index = marker_indices.values[(*(RouteCameraMarkerGridDrawCameraState * *)&worldmap_screen_state)->slots[row][column].index[0]];
+                    marker = sprite_file_find_group(HOST((*(RouteCameraMarkerGridDrawCameraState * *)&worldmap_screen_state)->resource_table), index);
+                    marker->origin_x_14 = (f32)(0x24 + (column * 0x20));
+                    marker->origin_y_18 = (f32)(0x35 + (row * 0x20));
                     sprite_group_draw_marker(marker, depth, 1.0f, 1.0f);
-                    depth += 0.05f * marker->height;
+                    depth += 0.05f * marker->count_08;
                 }
-                if ((*(CameraState_800F04C8 * *)&worldmap_screen_state)->slots[row][column].index[1] != 0) {
-                    s16 index = marker_indices.values[(*(CameraState_800F04C8 * *)&worldmap_screen_state)->slots[row][column].index[1]];
-                    marker = sprite_file_find_group(HOST((*(CameraState_800F04C8 * *)&worldmap_screen_state)->resource_table), index);
-                    marker->x = (f32)(0x34 + (column * 0x20));
-                    marker->y = (f32)(0x35 + (row * 0x20));
+                if ((*(RouteCameraMarkerGridDrawCameraState * *)&worldmap_screen_state)->slots[row][column].index[1] != 0) {
+                    s16 index = marker_indices.values[(*(RouteCameraMarkerGridDrawCameraState * *)&worldmap_screen_state)->slots[row][column].index[1]];
+                    marker = sprite_file_find_group(HOST((*(RouteCameraMarkerGridDrawCameraState * *)&worldmap_screen_state)->resource_table), index);
+                    marker->origin_x_14 = (f32)(0x34 + (column * 0x20));
+                    marker->origin_y_18 = (f32)(0x35 + (row * 0x20));
                     sprite_group_draw_marker(marker, depth, 1.0f, 1.0f);
-                    depth += 0.05f * marker->height;
+                    depth += 0.05f * marker->count_08;
                 }
-                if ((*(CameraState_800F04C8 * *)&worldmap_screen_state)->slots[row][column].index[2] != 0) {
-                    s16 index = marker_indices.values[(*(CameraState_800F04C8 * *)&worldmap_screen_state)->slots[row][column].index[2]];
-                    marker = sprite_file_find_group(HOST((*(CameraState_800F04C8 * *)&worldmap_screen_state)->resource_table), index);
-                    marker->x = (f32)(0x24 + (column * 0x20));
-                    marker->y = (f32)(0x45 + (row * 0x20));
+                if ((*(RouteCameraMarkerGridDrawCameraState * *)&worldmap_screen_state)->slots[row][column].index[2] != 0) {
+                    s16 index = marker_indices.values[(*(RouteCameraMarkerGridDrawCameraState * *)&worldmap_screen_state)->slots[row][column].index[2]];
+                    marker = sprite_file_find_group(HOST((*(RouteCameraMarkerGridDrawCameraState * *)&worldmap_screen_state)->resource_table), index);
+                    marker->origin_x_14 = (f32)(0x24 + (column * 0x20));
+                    marker->origin_y_18 = (f32)(0x45 + (row * 0x20));
                     sprite_group_draw_marker(marker, depth, 1.0f, 1.0f);
-                    depth += 0.05f * marker->height;
+                    depth += 0.05f * marker->count_08;
                 }
-                if ((*(CameraState_800F04C8 * *)&worldmap_screen_state)->slots[row][column].index[3] != 0) {
-                    s16 index = marker_indices.values[(*(CameraState_800F04C8 * *)&worldmap_screen_state)->slots[row][column].index[3]];
-                    marker = sprite_file_find_group(HOST((*(CameraState_800F04C8 * *)&worldmap_screen_state)->resource_table), index);
-                    marker->x = (f32)(0x34 + (column * 0x20));
-                    marker->y = (f32)(0x45 + (row * 0x20));
+                if ((*(RouteCameraMarkerGridDrawCameraState * *)&worldmap_screen_state)->slots[row][column].index[3] != 0) {
+                    s16 index = marker_indices.values[(*(RouteCameraMarkerGridDrawCameraState * *)&worldmap_screen_state)->slots[row][column].index[3]];
+                    marker = sprite_file_find_group(HOST((*(RouteCameraMarkerGridDrawCameraState * *)&worldmap_screen_state)->resource_table), index);
+                    marker->origin_x_14 = (f32)(0x34 + (column * 0x20));
+                    marker->origin_y_18 = (f32)(0x45 + (row * 0x20));
                     sprite_group_draw_marker(marker, depth, 1.0f, 1.0f);
-                    depth += 0.05f * marker->height;
+                    depth += 0.05f * marker->count_08;
                 }
             }
         }
@@ -2034,7 +1945,7 @@ s32 route_camera_marker_grid_draw(void) {
 
 #define MODEL_TEXTURES_800F0860(model) HOST(((ResourceHolder *)HOST((model)->holder_04))->resource_20)
 
-#define FIRST_ENTRY(object) ((Fn800F0860Child *)HOST((object)->child_04))
+#define FIRST_ENTRY(object) ((TextObjectDrawChild *)HOST((object)->child_04))
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 /*
@@ -2070,7 +1981,7 @@ s32 route_camera_marker_grid_draw(void) {
 /* The group's first entry. */
 
 f32 text_object_draw(f32 x, f32 y, f32 left, f32 width, f32 height, int flags_wide,
-                Fn800F0860Object *object, u32 style, u32 mode)
+                TextObjectDrawObject *object, u32 style, u32 mode)
 {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u32 saved;
@@ -2126,7 +2037,7 @@ void fld_lightch_task(RouteTask *task) {
     RouteRecord *record;
     RouteData *data;
     RouteObject *route;
-    RouteGlobals *globals = (*(RouteGlobals * *)&player_actor);
+    FieldActor *globals = (*(FieldActor * *)&player_actor);
     RouteRecord work;
     f32 total;
     f32 weight;
@@ -2152,8 +2063,8 @@ void fld_lightch_task(RouteTask *task) {
         break;
     case 0:
         total = 0.0f;
-        input_x = globals->input_x_38;
-        input_y = globals->input_z_40;
+        input_x = globals->position.x;
+        input_y = globals->position.z;
         bytes_clear(&work, sizeof(work));
 
         for (i = 0; i < 7; i++) {
@@ -2196,20 +2107,20 @@ void fld_lightch_task(RouteTask *task) {
  * Side effects: writes the object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 route_points_morph_step(Fn800F0C68Object *object)
+s32 route_points_morph_step(RoutePointsMorphStepObject *object)
 {
     s32 moved = 0;
-    Fn800F0C68List *current;
+    RoutePointsMorphStepList *current;
     s32 remaining = object->remaining_20C;
-    Vec2 *point;
-    Vec2 *goal;
+    RouteCurveKey *point;
+    RouteCurveKey *goal;
     f32 divisor;
     s32 n;
 
     if (remaining > 0) {
         divisor = (f32)remaining;
-        current = ((Fn800F0C68List *)skies_host_address(object->current_260));
-        goal = ((Fn800F0C68List *)skies_host_address(object->target_264))->points_04;
+        current = ((RoutePointsMorphStepList *)skies_host_address(object->current_260));
+        goal = ((RoutePointsMorphStepList *)skies_host_address(object->target_264))->points_04;
         point = current->points_04;
         object->remaining_20C = remaining - 1;
         if (remaining - 1 > 0) {
@@ -2217,8 +2128,8 @@ s32 route_points_morph_step(Fn800F0C68Object *object)
             moved = 1;
             do {
                 n--;
-                point->x = point->x + (goal->x - point->x) / divisor;
-                point->y = point->y + (goal->y - point->y) / divisor;
+                point->frame = point->frame + (goal->frame - point->frame) / divisor;
+                point->value_04 = point->value_04 + (goal->value_04 - point->value_04) / divisor;
                 goal++;
                 point++;
             } while (n > 0);
@@ -2226,8 +2137,8 @@ s32 route_points_morph_step(Fn800F0C68Object *object)
             n = current->count_00;
             do {
                 n--;
-                point->x = goal->x;
-                point->y = goal->y;
+                point->frame = goal->frame;
+                point->value_04 = goal->value_04;
                 goal++;
                 point++;
             } while (n > 0);
@@ -2257,7 +2168,7 @@ StageRecord worldmap_screen_stage_records[17] = {
     { 3, 0, lbl_802B1E18 },
 };
 
-Vec2 worldmap_screen_hotspot_points[3][29] = {
+RouteCurveKey worldmap_screen_hotspot_points[3][29] = {
     {
         { 106.0f, 362.0f },
         { 77.0f, 267.0f },
@@ -2353,7 +2264,7 @@ Vec2 worldmap_screen_hotspot_points[3][29] = {
     },
 };
 
-Vec2 worldmap_screen_marker_positions[3][29] = {
+RouteCurveKey worldmap_screen_marker_positions[3][29] = {
     {
         { 155.0f, 384.0f },
         { 89.0f, 289.0f },

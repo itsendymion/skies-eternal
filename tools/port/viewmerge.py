@@ -33,6 +33,7 @@ It works on sources the build compiles, through libclang. Prove the result with
 from __future__ import annotations
 
 import argparse
+import ctypes
 import re
 import sys
 from pathlib import Path
@@ -49,12 +50,19 @@ for _a, _b in (("char", "unsigned char"), ("signed char", "unsigned char"), ("sh
 
 def layout(ci, struct_type, base=0, prefix="") -> list[tuple[int, str, str, bool]]:
     """[(byte offset, canonical type, member path, is a record)] of a struct type, nested
-    records included both whole and member by member."""
+    records included both whole and member by member, and the members of an anonymous union
+    as the struct's own."""
     out = []
     decl = struct_type.get_canonical().get_declaration()
-    for field in decl.get_children():
-        if field.kind != ci.CursorKind.FIELD_DECL:
-            continue
+    fields = []
+    for child in decl.get_children():
+        if child.kind == ci.CursorKind.FIELD_DECL:
+            fields.append(child)
+        elif child.kind in (ci.CursorKind.UNION_DECL, ci.CursorKind.STRUCT_DECL) and child.is_anonymous():
+            # An anonymous union's members are the struct's own: the shared type keeps two
+            # readings of one member there (`signed char slot` and `unsigned char slot_unsigned`).
+            fields.extend(inner for inner in child.get_children() if inner.kind == ci.CursorKind.FIELD_DECL)
+    for field in fields:
         offset = base + struct_type.get_canonical().get_offset(field.spelling) // 8
         canonical = field.type.get_canonical()
         path = prefix + field.spelling
@@ -201,6 +209,10 @@ def merge(source: Path, target: str, view_tags: list[str], build: Path, include:
             continue
         view["uses"].append((at, name))
 
+    ci.conf.lib.clang_getCursorBinaryOperatorKind.argtypes = [ci.Cursor]
+    ci.conf.lib.clang_getCursorBinaryOperatorKind.restype = ctypes.c_int
+    ci.conf.lib.clang_getCursorUnaryOperatorKind.argtypes = [ci.Cursor]
+    ci.conf.lib.clang_getCursorUnaryOperatorKind.restype = ctypes.c_int
     merged, left = [], []
     for tag, view in views.items():
         if view["struct"] is None:
@@ -218,8 +230,47 @@ def merge(source: Path, target: str, view_tags: list[str], build: Path, include:
                 while kind.kind == ci.TypeKind.CONSTANTARRAY:
                     kind = kind.element_type.get_canonical()
                 if kind.kind == ci.TypeKind.RECORD and kind.get_declaration().hash == view["struct"].hash \
-                        and size != target_size:
+                        and size != target_size and not (
+                            # An `extern VIEW symbol;` only names the symbol's storage: its members
+                            # are offsets from the symbol whatever the view's size (a copy of the
+                            # whole symbol would show in the same-code check).
+                            cursor.kind == ci.CursorKind.VAR_DECL
+                            and cursor.storage_class == ci.StorageClass.EXTERN):
                     view["problems"].append(f"line {cursor.location.line}: {cursor.spelling} holds one by value")
+        if size != target_size:
+            # Stepping or indexing a pointer to the view, or copying one, uses its size.
+            def is_view(t):
+                t = t.get_canonical()
+                return t.kind == ci.TypeKind.RECORD and t.get_declaration().hash == view["struct"].hash
+
+            def points_at_view(t):
+                t = t.get_canonical()
+                if t.kind in (ci.TypeKind.CONSTANTARRAY, ci.TypeKind.INCOMPLETEARRAY):
+                    return is_view(t.element_type)
+                return t.kind == ci.TypeKind.POINTER and is_view(t.get_pointee())
+
+            lib = ci.conf.lib
+            for cursor in tu.cursor.walk_preorder():
+                if cursor.location.file is None or Path(cursor.location.file.name).resolve() != source.resolve():
+                    continue
+                kids = list(cursor.get_children())
+                why = None
+                if cursor.kind == ci.CursorKind.ARRAY_SUBSCRIPT_EXPR and kids and \
+                        (points_at_view(kids[0].type) or (len(kids) > 1 and points_at_view(kids[1].type))):
+                    why = "is indexed"
+                elif cursor.kind == ci.CursorKind.UNARY_OPERATOR and points_at_view(cursor.type) and \
+                        lib.clang_getCursorUnaryOperatorKind(cursor) in (1, 2, 3, 4):
+                    why = "is stepped"
+                elif cursor.kind in (ci.CursorKind.BINARY_OPERATOR, ci.CursorKind.COMPOUND_ASSIGNMENT_OPERATOR) and \
+                        len(kids) == 2:
+                    operator = lib.clang_getCursorBinaryOperatorKind(cursor)
+                    if operator in (6, 7, 26, 27) and (points_at_view(kids[0].type) or points_at_view(kids[1].type)):
+                        why = "has pointer arithmetic"
+                    elif operator == 22 and is_view(cursor.type):
+                        why = "is copied"
+                if why:
+                    view["problems"].append(f"line {cursor.location.line}: a pointer to it {why} and its size (0x{size:X}) differs")
+                    break
         if view["problems"]:
             left.append(f"{source.relative_to(ROOT)}: {tag} left as it is: " + "; ".join(view["problems"][:4]))
         else:

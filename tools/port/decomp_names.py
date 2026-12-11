@@ -18,7 +18,10 @@ What it rewrites:
   splits the same bytes under the new name);
 - C sources and headers under src/, include/ and port/: code and comments, never the
   inside of a string or character literal, whose bytes are retail data;
-- the per-unit configs config/GEAE8P/*.json: the symbol names in their values.
+- the per-unit configs config/GEAE8P/*.json: the symbol names in their values;
+- the view types a source declares for a function's address (`Fn80011400Object`): named
+  for the function instead (`BattleCharacterUnfadeObject`), as viewrename.py names them in
+  the port. Types are not symbols, so nothing in the link sees them.
 
 What it leaves:
 - file names. A unit keeps its path (src/matching/fn_800E88FC.c), so splits.txt, the
@@ -45,7 +48,8 @@ release's extern/skiesrebuilt-direct), they read it through `addressed(decomp)`:
 under build/decomp-addressed with every applied name turned back into its address name
 (symbols.txt by the address on each line, the sources and configs by the same token
 rules as `apply`), refreshed when the decomp or the table changes. For a decomp that
-still has its address names `addressed` returns the checkout itself.
+still has its address names `addressed` returns the checkout itself. View types stay renamed in
+that copy: no tool of the port reads the decomp's type names.
 
     python3 tools/port/decomp_names.py addressed DECOMP_DIR    print the path the tools read
 """
@@ -161,6 +165,36 @@ def rename_c(text: str, rows: dict[str, str]) -> tuple[str, int]:
     return "".join(out), total
 
 
+VIEW_TYPE_RE = re.compile(r"\}\s*(\w+)\s*;|\b(?:struct|union)\s+(\w+)\s*\{")
+
+
+def rename_views(text: str) -> tuple[str, int]:
+    """Names the view types a source declares for a function's address
+    (`Fn80011400Object`) for the function instead, by the port's rule (viewrename.py,
+    decision 0035 point 10). A name already an identifier in the source is left."""
+    import viewrename
+    pieces = split_c(text)
+    code = "".join(piece for kind, piece in pieces if kind == "code")
+    declared = {a or b for a, b in VIEW_TYPE_RE.findall(code)}
+    taken = set(IDENTIFIER_RE.findall(code))
+    rows: dict[str, str] = {}
+    for old in sorted(declared):
+        new = viewrename.new_name(old)
+        if new and new not in taken and new not in rows.values():
+            rows[old] = new
+    if not rows:
+        return text, 0
+    pattern = re.compile(r"(?<![\w$])(" + "|".join(map(re.escape, sorted(rows, key=len, reverse=True))) + r")(?![\w$])")
+    count = 0
+
+    def replace(match: re.Match) -> str:
+        nonlocal count
+        count += 1
+        return rows[match.group(1)]
+    out = [piece if kind == "literal" else pattern.sub(replace, piece) for kind, piece in pieces]
+    return "".join(out), len(rows)
+
+
 def sources(root: Path) -> list[Path]:
     return sorted(path for directory in SOURCE_DIRS if (root / directory).is_dir()
                   for path in (root / directory).rglob("*")
@@ -207,11 +241,14 @@ def run(root: Path, write: bool) -> int:
         return 2
     rows, refused, pending = plan(root)
     files = [root / SYMBOLS] + sources(root) + sorted(root.glob(CONFIG_GLOB))
-    changed = uses = 0
+    changed = uses = views = 0
     for path in files:
         text = path.read_text(encoding="utf-8", errors="replace")
         if path.suffix in SOURCE_SUFFIXES:
             new, count = rename_c(text, rows)
+            new, renamed = rename_views(new)
+            views += renamed
+            count += renamed
         else:
             new, count = rename_tokens(text, rows)
         if path.suffix == ".json" and count:
@@ -226,7 +263,8 @@ def run(root: Path, write: bool) -> int:
     functions = sum(1 for old in rows if old.startswith("fn_"))
     verb = "renamed" if write else "would rename"
     print(f"decomp_names: {verb} {functions} function(s) and {len(rows) - functions} global(s) "
-          f"({uses} uses in {changed} file(s)); {len(refused)} of {len(pending)} pending row(s) refused")
+          f"({uses} uses in {changed} file(s)) and {views} view type(s); "
+          f"{len(refused)} of {len(pending)} pending row(s) refused")
     return 0
 
 

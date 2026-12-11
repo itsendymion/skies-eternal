@@ -21,7 +21,7 @@ typedef unsigned char u8;
 typedef signed int s32;
 typedef unsigned short u16;
 
-typedef struct ArenaNode801E1138 {
+typedef struct ArenaResizeTrackedArenaNode {
     GuestPtr value_00;
     u32 size_04;
     char pad_08[8];
@@ -31,17 +31,17 @@ typedef struct ArenaNode801E1138 {
     char pad_1C;
     s8 state_1D[2];
     unsigned char allocator_1F;
-} ArenaNode801E1138;
+} ArenaResizeTrackedArenaNode;
 
-typedef struct ArenaNode801E13B0 {
+typedef struct ArenaResizeAnyListArenaNode {
     GuestPtr value_00;
     u32 size_04;
     char pad_08[0x10];
     GuestPtr next_18;
     char pad_1C[4];
-} ArenaNode801E13B0;
+} ArenaResizeAnyListArenaNode;
 
-typedef struct ArenaNode801E15FC {
+typedef struct ArenaFreeTrackedArenaNode {
     char pad_00[4];
     u32 size_04;
     char pad_08[0x0C];
@@ -51,9 +51,9 @@ typedef struct ArenaNode801E15FC {
     s8 state_1D;
     char marker_1E[1];
     s8 allocator_1F;
-} ArenaNode801E15FC;
+} ArenaFreeTrackedArenaNode;
 
-typedef struct ArenaNode801E184C {
+typedef struct ArenaAllocateNodeArenaNode {
     GuestPtr value_00;
     u32 size_04;
     char pad_08[4];
@@ -64,9 +64,9 @@ typedef struct ArenaNode801E184C {
     char pad_1C;
     s8 state_1D[2];
     s8 allocator_1F;
-} ArenaNode801E184C;
+} ArenaAllocateNodeArenaNode;
 
-typedef struct Fn801E1AC8Node {
+typedef struct ArenaFindOrAllocateStageBlockNode {
     GuestPtr data_00;
     u32 size_04;
     char pad_08[0x04];
@@ -74,31 +74,31 @@ typedef struct Fn801E1AC8Node {
     char pad_10[0x08];
     GuestPtr next_18;
     char pad_1C[4];
-} Fn801E1AC8Node;
+} ArenaFindOrAllocateStageBlockNode;
 
-typedef struct Node801E1CCC {
+typedef struct ArenaFreeAllList1Node {
     GuestPtr value_00;
     char pad_04[0x14];
     GuestPtr next_18;
     char pad_1C[4];
-} Node801E1CCC;
+} ArenaFreeAllList1Node;
 
-typedef struct Fn801E1DF8Node {
+typedef struct ArenaMoveToListNode {
     GuestPtr item_00;
     char pad_04[0x0C];
     u32 list_10;
     GuestPtr previous_14;
     GuestPtr next_18;
     char pad_1C[4];
-} Fn801E1DF8Node;
+} ArenaMoveToListNode;
 
-_Static_assert(sizeof(ArenaNode801E1138) == 0x20, "arena node header is 0x20 bytes");
-_Static_assert(sizeof(ArenaNode801E13B0) == 0x20, "arena node header is 0x20 bytes");
-_Static_assert(sizeof(ArenaNode801E15FC) == 0x20, "arena node header is 0x20 bytes");
-_Static_assert(sizeof(ArenaNode801E184C) == 0x20, "arena node header is 0x20 bytes");
-_Static_assert(sizeof(Fn801E1AC8Node) == 0x20, "arena node header is 0x20 bytes");
-_Static_assert(sizeof(Node801E1CCC) == 0x20, "arena node header is 0x20 bytes");
-_Static_assert(sizeof(Fn801E1DF8Node) == 0x20, "arena node header is 0x20 bytes");
+_Static_assert(sizeof(ArenaResizeTrackedArenaNode) == 0x20, "arena node header is 0x20 bytes");
+_Static_assert(sizeof(ArenaResizeAnyListArenaNode) == 0x20, "arena node header is 0x20 bytes");
+_Static_assert(sizeof(ArenaFreeTrackedArenaNode) == 0x20, "arena node header is 0x20 bytes");
+_Static_assert(sizeof(ArenaAllocateNodeArenaNode) == 0x20, "arena node header is 0x20 bytes");
+_Static_assert(sizeof(ArenaFindOrAllocateStageBlockNode) == 0x20, "arena node header is 0x20 bytes");
+_Static_assert(sizeof(ArenaFreeAllList1Node) == 0x20, "arena node header is 0x20 bytes");
+_Static_assert(sizeof(ArenaMoveToListNode) == 0x20, "arena node header is 0x20 bytes");
 
 extern char lbl_802C46C0[];
 extern char lbl_802C46DC[];
@@ -184,10 +184,10 @@ void *arena_resize_tracked(GuestPtr *head, void *value, u32 size, int mode) {
     int fresh_allocator;
     int saved_allocator;
     int retry_allocator;
-    ArenaNode801E1138 *allocation;
+    ArenaResizeTrackedArenaNode *allocation;
     u32 allocation_size;
-    ArenaNode801E1138 *node;
-    ArenaNode801E1138 *old;
+    ArenaResizeTrackedArenaNode *node;
+    ArenaResizeTrackedArenaNode *old;
     int moved;
     u32 aligned;
     u32 copy_size;
@@ -195,7 +195,7 @@ void *arena_resize_tracked(GuestPtr *head, void *value, u32 size, int mode) {
     if (value == 0) {
         return 0;
     }
-    old = (ArenaNode801E1138 *)((char *)value - 0x20);
+    old = (ArenaResizeTrackedArenaNode *)((char *)value - 0x20);
     aligned = (size + 0x1F) & ~0x1FU;
     if (aligned == old->size_04) {
         return value;
@@ -256,12 +256,12 @@ void *arena_resize_tracked(GuestPtr *head, void *value, u32 size, int mode) {
     }
 
     if (old->previous_14 != 0) {
-        ((ArenaNode801E1138 *)HOST(old->previous_14))->next_18 = GUEST(node);
+        ((ArenaResizeTrackedArenaNode *)HOST(old->previous_14))->next_18 = GUEST(node);
     } else {
         *head = GUEST(node);
     }
     if (old->next_18 != 0) {
-        ((ArenaNode801E1138 *)HOST(old->next_18))->previous_14 = GUEST(node);
+        ((ArenaResizeTrackedArenaNode *)HOST(old->next_18))->previous_14 = GUEST(node);
     }
     node->previous_14 = old->previous_14;
     node->next_18 = old->next_18;
@@ -301,8 +301,8 @@ void *arena_resize_tracked(GuestPtr *head, void *value, u32 size, int mode) {
  * the payload through arena_resize_tracked on the owning list's head with mode one.
  */
 
-static inline ArenaNode801E13B0 *find_node(GuestPtr head, void *value) {
-    ArenaNode801E13B0 *node = HOST(head);
+static inline ArenaResizeAnyListArenaNode *find_node(GuestPtr head, void *value) {
+    ArenaResizeAnyListArenaNode *node = HOST(head);
 
     while (node != 0) {
         if (HOST(node->value_00) == value) {
@@ -314,7 +314,7 @@ static inline ArenaNode801E13B0 *find_node(GuestPtr head, void *value) {
 }
 
 void *arena_resize_any_list(void *value, u32 size) {
-    ArenaNode801E13B0 *node;
+    ArenaResizeAnyListArenaNode *node;
     u32 node_size;
     int arena_index;
 
@@ -417,7 +417,7 @@ __declspec(section ".sdata2") extern const char lbl_8034BF78[];
  *   a028ea07.mld at frame 30937 (docs/lessons/texture-scroll-slot-after-free.md, PR #46).
  */
 void arena_free_tracked(GuestPtr *head, void *value) {
-    ArenaNode801E15FC *node;
+    ArenaFreeTrackedArenaNode *node;
     int saved_allocator;
 
     arena_last_freed_payload = value;
@@ -426,7 +426,7 @@ void arena_free_tracked(GuestPtr *head, void *value) {
         return;
     }
 
-    node = (ArenaNode801E15FC *)((char *)value - 0x20);
+    node = (ArenaFreeTrackedArenaNode *)((char *)value - 0x20);
     if (words_blocks_equal(node->marker_1E, lbl_8034BF70, 1) != 1) {
         debug_print_compiled_out(lbl_802C46DC);
     }
@@ -438,13 +438,13 @@ void arena_free_tracked(GuestPtr *head, void *value) {
     if (node->previous_14 == 0) {
         *head = node->next_18;
         if (node->next_18 != 0) {
-            ((ArenaNode801E15FC *)HOST(node->next_18))->previous_14 = 0;
+            ((ArenaFreeTrackedArenaNode *)HOST(node->next_18))->previous_14 = 0;
         }
     } else {
-        ((ArenaNode801E15FC *)HOST(node->previous_14))->next_18 = node->next_18;
+        ((ArenaFreeTrackedArenaNode *)HOST(node->previous_14))->next_18 = node->next_18;
     }
     if (node->next_18 != 0) {
-        ((ArenaNode801E15FC *)HOST(node->next_18))->previous_14 = node->previous_14;
+        ((ArenaFreeTrackedArenaNode *)HOST(node->next_18))->previous_14 = node->previous_14;
     }
 
     arena_byte_total -= node->size_04;
@@ -522,10 +522,10 @@ int arena_stage_block_was_allocated(void) {
 __declspec(section ".sdata2") extern const char lbl_8034BF60[];
 
 void *arena_allocate_node(GuestPtr *head, int tag, u32 count, u32 size) {
-    ArenaNode801E184C *node;
+    ArenaAllocateNodeArenaNode *node;
     int retry_allocator;
     u32 allocation_size;
-    ArenaNode801E184C *allocation;
+    ArenaAllocateNodeArenaNode *allocation;
     int saved_allocator;
 
     arena_tracked_live_count++;
@@ -585,7 +585,7 @@ void *arena_allocate_node(GuestPtr *head, int tag, u32 count, u32 size) {
     }
 
     if (*head != 0) {
-        ((ArenaNode801E184C *)HOST(*head))->previous_14 = GUEST(node);
+        ((ArenaAllocateNodeArenaNode *)HOST(*head))->previous_14 = GUEST(node);
     }
     node->previous_14 = 0;
     node->next_18 = *head;
@@ -655,9 +655,9 @@ void *arena_allocate_counted_flagged_list0(int value, u32 size) {
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline Fn801E1AC8Node *find_stage_block(GuestPtr head, u32 key)
+static inline ArenaFindOrAllocateStageBlockNode *find_stage_block(GuestPtr head, u32 key)
 {
-    Fn801E1AC8Node *node = HOST(head);
+    ArenaFindOrAllocateStageBlockNode *node = HOST(head);
 
     if (key + 0x10000 == 0xFFFF) {
         debug_print_compiled_out(lbl_802C4754);
@@ -680,7 +680,7 @@ void *arena_find_or_allocate_stage_block(int kind_wide, int letter_wide, int ind
     s8 letter = (s8)letter_wide;
     u16 index = (u16)index_wide;
     GuestPtr *slot;
-    Fn801E1AC8Node *node;
+    ArenaFindOrAllocateStageBlockNode *node;
     u32 key;
     void *data;
 
@@ -765,9 +765,9 @@ void *arena_allocate_tracked(u32 size) {
  */
 
 void arena_free_all_list1(void) {
-    Node801E1CCC *next;
+    ArenaFreeAllList1Node *next;
     GuestPtr *head = &arena_list_heads[1];
-    Node801E1CCC *node = HOST(*head);
+    ArenaFreeAllList1Node *node = HOST(*head);
 
     while (node != 0) {
         next = HOST(node->next_18);
@@ -792,10 +792,10 @@ void arena_free_all_list1(void) {
  */
 
 void arena_free_all_list0(void) {
-    Node801E1CCC *node = HOST(arena_list_heads[0]);
+    ArenaFreeAllList1Node *node = HOST(arena_list_heads[0]);
 
     while (node != 0) {
-        Node801E1CCC *next = HOST(node->next_18);
+        ArenaFreeAllList1Node *next = HOST(node->next_18);
         arena_free_tracked(&arena_list_heads[0], HOST(node->value_00));
         node = next;
     }
@@ -817,10 +817,10 @@ void arena_free_all_list0(void) {
  */
 
 void arena_free_all_list0_clone(void) {
-    Node801E1CCC *node = HOST(arena_list_heads[0]);
+    ArenaFreeAllList1Node *node = HOST(arena_list_heads[0]);
 
     while (node != 0) {
-        Node801E1CCC *next = HOST(node->next_18);
+        ArenaFreeAllList1Node *next = HOST(node->next_18);
         arena_free_tracked(&arena_list_heads[0], HOST(node->value_00));
         node = next;
     }
@@ -845,7 +845,7 @@ void arena_free_all_list0_clone(void) {
 void arena_move_to_list(u32 list, void *item)
 {
     u32 i;
-    Fn801E1DF8Node *node;
+    ArenaMoveToListNode *node;
     GuestPtr *head;
 
     for (i = 0; i < 3; i++) {
@@ -861,17 +861,17 @@ void arena_move_to_list(u32 list, void *item)
                 if (node->previous_14 == 0) {
                     *head = node->next_18;
                     if (node->next_18 != 0) {
-                        ((Fn801E1DF8Node *)HOST(node->next_18))->previous_14 = 0;
+                        ((ArenaMoveToListNode *)HOST(node->next_18))->previous_14 = 0;
                     }
                 } else {
-                    ((Fn801E1DF8Node *)HOST(node->previous_14))->next_18 = node->next_18;
+                    ((ArenaMoveToListNode *)HOST(node->previous_14))->next_18 = node->next_18;
                 }
                 if (node->next_18 != 0) {
-                    ((Fn801E1DF8Node *)HOST(node->next_18))->previous_14 = node->previous_14;
+                    ((ArenaMoveToListNode *)HOST(node->next_18))->previous_14 = node->previous_14;
                 }
                 node->list_10 = list;
                 if (arena_list_heads[list] != 0) {
-                    ((Fn801E1DF8Node *)HOST(arena_list_heads[list]))->previous_14 = GUEST(node);
+                    ((ArenaMoveToListNode *)HOST(arena_list_heads[list]))->previous_14 = GUEST(node);
                 }
                 node->previous_14 = 0;
                 node->next_18 = arena_list_heads[list];

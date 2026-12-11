@@ -10,6 +10,8 @@
 #include "guest.h"
 #include "render_state.h"
 #include "pad_record.h"
+#include "sprite.h"
+#include "source_entry.h"
 
 typedef unsigned char u8;
 
@@ -58,50 +60,50 @@ typedef struct Resource {
   GuestPtr inner_04;
 } Resource;
 
-typedef struct Fn8022B014Descriptor {
+typedef struct StorageFadePhase4WaitOutDescriptor {
     u8 pad0[0x1C];
     s32 state;
-} Fn8022B014Descriptor;
+} StorageFadePhase4WaitOutDescriptor;
 
-typedef struct Fn8022B0B8Descriptor {
+typedef struct StorageState7ReleaseAndApplyDescriptor {
     u8 pad_00[0x04];
     s32 field_04;
     s32 field_08;
-} Fn8022B0B8Descriptor;
+} StorageState7ReleaseAndApplyDescriptor;
 
-typedef struct Fn8022B0B8ModelOwner {
+typedef struct StorageState7ReleaseAndApplyModelOwner {
     u8 pad_00[0x20];
     GuestPtr model_20;
-} Fn8022B0B8ModelOwner;
+} StorageState7ReleaseAndApplyModelOwner;
 
-typedef struct Fn8022B0B8Resource {
+typedef struct StorageState7ReleaseAndApplyResource {
     u8 pad_00[0x04];
     GuestPtr owner_04;
-} Fn8022B0B8Resource;
+} StorageState7ReleaseAndApplyResource;
 
-typedef struct Fn8022B128Descriptor {
+typedef struct StorageState6FormatFailedDescriptor {
     s32 state_00;
     u8 pad_04[0x08];
     s32 input_state_0C;
     u8 pad_10[0x0C];
     s32 field_1C;
-} Fn8022B128Descriptor;
+} StorageState6FormatFailedDescriptor;
 
-typedef struct Fn8022B1E4Descriptor {
+typedef struct StorageState5FormatCompletedDescriptor {
     u8 pad_00[0x08];
     s32 field_08;
     u8 pad_0C[0x10];
     s32 field_1C;
-} Fn8022B1E4Descriptor;
+} StorageState5FormatCompletedDescriptor;
 
-typedef struct Fn8022B258Descriptor {
+typedef struct StorageState4FormattingDescriptor {
     s32 state_00;
     u8 pad_04[0x08];
     s32 field_0C;
     s32 field_10;
-} Fn8022B258Descriptor;
+} StorageState4FormattingDescriptor;
 
-typedef struct Fn8022B318Descriptor {
+typedef struct StorageState3FormatPromptDescriptor {
     s32 state_00;
     u8 pad_04[0x04];
     s32 field_08;
@@ -110,13 +112,13 @@ typedef struct Fn8022B318Descriptor {
     s32 field_14;
     u8 pad_18[0x04];
     s32 field_1C;
-} Fn8022B318Descriptor;
+} StorageState3FormatPromptDescriptor;
 
-typedef enum Fn8022B4D8Text {
+typedef enum StorageState2CardErrorText {
     FN8022B4D8_TEXT_INPUT_1 = 0x10,
     FN8022B4D8_TEXT_DEFAULT = 0x11,
     FN8022B4D8_TEXT_INVALID = 0x7FFFFFFF
-} Fn8022B4D8Text;
+} StorageState2CardErrorText;
 
 typedef struct StorageState {
   s32 state_00;
@@ -128,17 +130,12 @@ typedef struct StorageState {
   s32 flag_1C;
 } StorageState;
 
-typedef struct Fn8022B808Inner {
+typedef struct StorageScreenSetupInner {
     u8 pad_00[0x20];
     GuestPtr value_20;
-} Fn8022B808Inner;
+} StorageScreenSetupInner;
 
-typedef struct Fn8022B808Resource {
-    u8 pad_00[0x04];
-    GuestPtr inner_04;
-} Fn8022B808Resource;
-
-typedef struct Fn8022B808State {
+typedef struct StorageScreenSetupState {
     s32 state_00;
     u8 pad_04[0x04];
     s32 mode_08;
@@ -147,26 +144,20 @@ typedef struct Fn8022B808State {
     s32 flag_14;
     s32 flag_18;
     s32 flag_1C;
-} Fn8022B808State;
-
-typedef struct Fn8022B8BCDispatch {
-    u8 pad_00[0x08];
-    s32 payload_08;
-} Fn8022B8BCDispatch;
+} StorageScreenSetupState;
 
 _Static_assert(sizeof(Inner) == 0x24, "the model record's texture list word is at +0x20");
 _Static_assert(sizeof(Resource) == 8, "the model file's record word is at +0x4");
-_Static_assert(sizeof(Fn8022B0B8ModelOwner) == 0x24, "the model record's texture list word is at +0x20");
-_Static_assert(sizeof(Fn8022B0B8Resource) == 8, "the model file's record word is at +0x4");
-_Static_assert(sizeof(Fn8022B808Inner) == 0x24, "the model record's texture list word is at +0x20");
-_Static_assert(sizeof(Fn8022B808Resource) == 8, "the model file's record word is at +0x4");
+_Static_assert(sizeof(StorageState7ReleaseAndApplyModelOwner) == 0x24, "the model record's texture list word is at +0x20");
+_Static_assert(sizeof(StorageState7ReleaseAndApplyResource) == 8, "the model file's record word is at +0x4");
+_Static_assert(sizeof(StorageScreenSetupInner) == 0x24, "the model record's texture list word is at +0x20");
 
 extern const char lbl_802D98B8[];
 extern char lbl_802D9F9C[];
 extern void* lbl_802F9238[];
 extern void (*lbl_802F929C[])(MenuState *state);
 extern void (*lbl_802F92BC[])(MenuState *state);
-extern Fn8022B8BCDispatch lbl_802F92D8;
+extern SourceEntry lbl_802F92D8;
 extern u8 event_flag_bits[];
 
 extern MenuState lbl_803167F0;
@@ -175,7 +166,7 @@ extern s32 card_write_in_progress;
 extern Resource *lbl_80347854;
 extern const s8 lbl_8034C6C4[3];
 
-extern void *ship_handle_sequence_task_create(s32 handle, Fn8022B8BCDispatch *source);
+extern void *ship_handle_sequence_task_create(s32 handle, SourceEntry *source);
 extern s32 memory_card_format_step(s32 arg0, s32* arg1);
 extern void memory_card_reset_format_state(void);
 extern s32 memory_card_poll_both_slots(void* arg0);
@@ -188,7 +179,7 @@ extern void fade_request_step_flag(void);
 extern void fade_restart_with_idle_dimmer(void);
 extern void plain_sprite_set_placement(FloatRecord *, f32, f32, f32, f32, f32, f32, f32);
 extern void sprite_draw_textured_quad(void *, FloatRecord *);
-extern Fn8022B808Resource* model_load_with_textures(char* name);
+extern SpriteModel* model_load_with_textures(char* name);
 extern void arena_free_list0_clone(void* resource);
 extern void text_queue_at_position(s32 arg0, s32 arg1, void* arg2);
 extern void *text_add_debug_line(int x, int y, const char *format, ...);
@@ -204,19 +195,19 @@ extern void *memset(void *dest, int value, unsigned int count);
 s32 storage_screen_run_frame(void);
 void storage_screen_clear_record(void);
 void storage_fade_phase5_done(void);
-void storage_fade_phase4_wait_out(Fn8022B014Descriptor* descriptor);
-void storage_fade_phase3_start_out(Fn8022B014Descriptor* descriptor);
-void storage_fade_phase2_wait_in(Fn8022B014Descriptor* descriptor);
-void storage_fade_phase1_start_in(Fn8022B014Descriptor* descriptor);
+void storage_fade_phase4_wait_out(StorageFadePhase4WaitOutDescriptor* descriptor);
+void storage_fade_phase3_start_out(StorageFadePhase4WaitOutDescriptor* descriptor);
+void storage_fade_phase2_wait_in(StorageFadePhase4WaitOutDescriptor* descriptor);
+void storage_fade_phase1_start_in(StorageFadePhase4WaitOutDescriptor* descriptor);
 void storage_fade_phase0_idle(void);
-void storage_state7_release_and_apply(Fn8022B0B8Descriptor* descriptor);
-void storage_state6_format_failed(Fn8022B128Descriptor* descriptor);
-void storage_state5_format_completed(Fn8022B1E4Descriptor* descriptor);
-void storage_state4_formatting(Fn8022B258Descriptor* descriptor);
-void storage_state3_format_prompt(Fn8022B318Descriptor* descriptor);
-void storage_state2_card_error(Fn8022B318Descriptor *descriptor);
+void storage_state7_release_and_apply(StorageState7ReleaseAndApplyDescriptor* descriptor);
+void storage_state6_format_failed(StorageState6FormatFailedDescriptor* descriptor);
+void storage_state5_format_completed(StorageState5FormatCompletedDescriptor* descriptor);
+void storage_state4_formatting(StorageState4FormattingDescriptor* descriptor);
+void storage_state3_format_prompt(StorageState3FormatPromptDescriptor* descriptor);
+void storage_state2_card_error(StorageState3FormatPromptDescriptor *descriptor);
 void storage_state1_no_space_or_card(StorageState *state);
-void storage_screen_setup(Fn8022B808State* state);
+void storage_screen_setup(StorageScreenSetupState* state);
 void storage_screen_send_script_payload(s32 mode, s32 payload);
 
 /* --- 0x8022AE94: run one frame of the storage screen --- */
@@ -280,7 +271,7 @@ void storage_fade_phase5_done(void) {
 /* --- 0x8022B014: fade phase 4: wait for the fade out --- */
 
 /* Storage fade phase 4: once no fade is running, enter phase 5 (done). */
-void storage_fade_phase4_wait_out(Fn8022B014Descriptor* descriptor) {
+void storage_fade_phase4_wait_out(StorageFadePhase4WaitOutDescriptor* descriptor) {
     if (screen_fading == 0) { /* fade in progress flag */
         descriptor->state = 5;
     }
@@ -288,7 +279,7 @@ void storage_fade_phase4_wait_out(Fn8022B014Descriptor* descriptor) {
 
 /* --- 0x8022B02C: fade phase 3: start the fade out --- */
 
-void storage_fade_phase3_start_out(Fn8022B014Descriptor* descriptor) {
+void storage_fade_phase3_start_out(StorageFadePhase4WaitOutDescriptor* descriptor) {
     fade_start_to_black(20.0f);
     descriptor->state = 4;
 }
@@ -297,7 +288,7 @@ void storage_fade_phase3_start_out(Fn8022B014Descriptor* descriptor) {
 
 /* Storage fade phase 2: once the fade-in has finished, return to phase 0
  * (idle, input accepted). */
-void storage_fade_phase2_wait_in(Fn8022B014Descriptor* descriptor) {
+void storage_fade_phase2_wait_in(StorageFadePhase4WaitOutDescriptor* descriptor) {
     if (screen_fading == 0) { /* fade in progress flag */
         descriptor->state = 0;
     }
@@ -305,7 +296,7 @@ void storage_fade_phase2_wait_in(Fn8022B014Descriptor* descriptor) {
 
 /* --- 0x8022B07C: fade phase 1: start the fade in --- */
 
-void storage_fade_phase1_start_in(Fn8022B014Descriptor* descriptor) {
+void storage_fade_phase1_start_in(StorageFadePhase4WaitOutDescriptor* descriptor) {
     fade_start_from_black(15.0f);
     descriptor->state = 2;
 }
@@ -332,13 +323,13 @@ void storage_fade_phase0_idle(void) {
 
 /* Storage state 7 (card fine on the first poll): release the storage
  * model, retire the fade task, and apply the result override (+0x04). */
-void storage_state7_release_and_apply(Fn8022B0B8Descriptor* descriptor) {
-    Fn8022B0B8Resource* resource = (*(Fn8022B0B8Resource* *)&lbl_80347854);
+void storage_state7_release_and_apply(StorageState7ReleaseAndApplyDescriptor* descriptor) {
+    StorageState7ReleaseAndApplyResource* resource = (*(StorageState7ReleaseAndApplyResource* *)&lbl_80347854);
 
     if (resource != 0) {
-        texture_cache_release_list(HOST(((Fn8022B0B8ModelOwner *)HOST(resource->owner_04))->model_20), 1);
-        arena_free_list0_clone((*(Fn8022B0B8Resource* *)&lbl_80347854));
-        (*(Fn8022B0B8Resource* *)&lbl_80347854) = 0;
+        texture_cache_release_list(HOST(((StorageState7ReleaseAndApplyModelOwner *)HOST(resource->owner_04))->model_20), 1);
+        arena_free_list0_clone((*(StorageState7ReleaseAndApplyResource* *)&lbl_80347854));
+        (*(StorageState7ReleaseAndApplyResource* *)&lbl_80347854) = 0;
     }
 
     fade_request_step_flag();
@@ -354,7 +345,7 @@ void storage_state7_release_and_apply(Fn8022B0B8Descriptor* descriptor) {
 
 /* Storage state 6: "Formatting failed"; on A, re-poll the cards and go to
  * state 1 (ok), 3 (format prompt) or 2 (error). */
-void storage_state6_format_failed(Fn8022B128Descriptor* descriptor) {
+void storage_state6_format_failed(StorageState6FormatFailedDescriptor* descriptor) {
     text_queue_at_position(0x18, 0xF8, lbl_802F9238[0x18]); /* "Formatting failed..." */
 
     if (descriptor->field_1C == 0) { /* fade phase idle */
@@ -381,7 +372,7 @@ void storage_state6_format_failed(Fn8022B128Descriptor* descriptor) {
 /* --- 0x8022B1E4: state 5: formatting completed --- */
 
 /* Storage state 5: "Formatting completed"; on A, fade out with result 0. */
-void storage_state5_format_completed(Fn8022B1E4Descriptor* descriptor) {
+void storage_state5_format_completed(StorageState5FormatCompletedDescriptor* descriptor) {
     text_queue_at_position(0x18, 0xF8, lbl_802F9238[0x17]);
 
     if (descriptor->field_1C == 0) {
@@ -396,7 +387,7 @@ void storage_state5_format_completed(Fn8022B1E4Descriptor* descriptor) {
 
 /* Storage state 4: show "Now formatting..." and step the format state
  * machine; success goes to state 5, failure to state 6. */
-void storage_state4_formatting(Fn8022B258Descriptor* descriptor) {
+void storage_state4_formatting(StorageState4FormattingDescriptor* descriptor) {
     s32 status;
 
     text_queue_at_position(0x18, 0xF8, lbl_802F9238[0x14 + descriptor->field_10]);
@@ -422,7 +413,7 @@ void storage_state4_formatting(Fn8022B258Descriptor* descriptor) {
 
 /* Storage state 3: format prompt with a Yes/No cursor (+0x14: 0 = Yes,
  * 1 = No). Yes starts formatting (state 4); No fades out with result 0. */
-void storage_state3_format_prompt(Fn8022B318Descriptor* descriptor) {
+void storage_state3_format_prompt(StorageState3FormatPromptDescriptor* descriptor) {
     s32 input;
     s32 color;
     u32 flags;
@@ -483,7 +474,7 @@ void storage_state3_format_prompt(Fn8022B318Descriptor* descriptor) {
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 
-void storage_state2_card_error(Fn8022B318Descriptor *descriptor) {
+void storage_state2_card_error(StorageState3FormatPromptDescriptor *descriptor) {
     s32 *state;
     s32 y;
 
@@ -585,7 +576,7 @@ void storage_state1_no_space_or_card(StorageState *state) {
  * the fade and picks state 2 or 3; otherwise state 7.
  */
 
-void storage_screen_setup(Fn8022B808State* state) {
+void storage_screen_setup(StorageScreenSetupState* state) {
     memory_card_reset_poll_state();
     state->input_state_0C = memory_card_poll_both_slots(state->field_10);
 
@@ -594,8 +585,8 @@ void storage_screen_setup(Fn8022B808State* state) {
         state->state_00 = 7;
     } else {
         state->mode_08 = 2;
-        (*(Fn8022B808Resource* *)&lbl_80347854) = model_load_with_textures(lbl_802D9F9C);
-        texture_cache_register_list(HOST(((Fn8022B808Inner *)HOST((*(Fn8022B808Resource* *)&lbl_80347854)->inner_04))->value_20));
+        (*(SpriteModel* *)&lbl_80347854) = model_load_with_textures(lbl_802D9F9C);
+        texture_cache_register_list(HOST(((StorageScreenSetupInner *)HOST((*(SpriteModel* *)&lbl_80347854)->records_04))->value_20));
         fade_restart_with_idle_dimmer();
         fade_set_black_now();
         state->flag_18 = 1;
@@ -620,15 +611,15 @@ void storage_screen_send_script_payload(s32 mode, s32 payload) {
 
         switch (mode) {
             case 0:
-                lbl_802F92D8.payload_08 = payload;
+                lbl_802F92D8.duration_08_s32 = payload;
                 ship_handle_sequence_task_create(handle, &lbl_802F92D8);
                 break;
             case 1:
-                lbl_802F92D8.payload_08 = payload;
+                lbl_802F92D8.duration_08_s32 = payload;
                 ship_handle_sequence_task_create(handle, &lbl_802F92D8);
                 break;
             default:
-                lbl_802F92D8.payload_08 = payload;
+                lbl_802F92D8.duration_08_s32 = payload;
                 ship_handle_sequence_task_create(handle, &lbl_802F92D8);
                 break;
         }

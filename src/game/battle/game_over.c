@@ -6,6 +6,9 @@
 #include "battle_stage_files.h"
 #include "guest.h"
 #include "battle_data.h"
+#include "vec3f.h"
+#include "portrait_model_file.h"
+#include "sprite.h"
 
 typedef signed char s8;
 typedef signed short s16;
@@ -15,130 +18,114 @@ typedef unsigned int u32;
 typedef float f32;
 typedef unsigned short u16;
 
-typedef struct Fn80009874Pad {
+typedef struct BattleGameOverPromptPad {
     u8 pad_00[0x8];
     u32 held_08;
     u32 pressed_0C;
     u8 pad_10[0x14];
-} Fn80009874Pad;
+} BattleGameOverPromptPad;
 
 typedef SkiesTask Fn80009874Task;
 
-typedef struct Fn80009E5CVertex {
+typedef struct BattleDrawSelectionBarVertex {
     f32 x;
     f32 y;
     f32 z;
     u32 color;
-} Fn80009E5CVertex;
+} BattleDrawSelectionBarVertex;
 
-typedef struct Fn80009FBCRecord {
+typedef struct BattleTaskListAnchorCallbackRecord {
     u8 pad0[0x18];
     u8 flags;
     u8 marker;
-} Fn80009FBCRecord;
+} BattleTaskListAnchorCallbackRecord;
 
-typedef struct Fn80009FD8State {
+typedef struct BattleTeardownState {
     u8 pad0[0x18];
     u8 flag;
-} Fn80009FD8State;
+} BattleTeardownState;
 
-typedef struct Fn8000A38CState {
+typedef struct BattlePortraitRequestShutdownState {
     u8 pad0[0x19];
     u8 state;
-} Fn8000A38CState;
+} BattlePortraitRequestShutdownState;
 
-typedef struct Fn8000A3A4Slot {
+typedef struct BattlePortraitCreateTaskSlot {
     void* owner;
     void* entry;
     float time;
-} Fn8000A3A4Slot;
+} BattlePortraitCreateTaskSlot;
 
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-
-typedef struct Fn8000A3FCAnimation {
+typedef struct BattlePortraitTaskAnimation {
     u8 pad_00[0x4];
     u32 length_04;
-} Fn8000A3FCAnimation;
+} BattlePortraitTaskAnimation;
 
-typedef struct Fn8000A3FCEntry {
+typedef struct BattlePortraitTaskEntry {
     void *model_00;
-    Fn8000A3FCAnimation *animation_04;
+    BattlePortraitTaskAnimation *animation_04;
     void *handle_08;
     Vec3f position_0C;
     Vec3f rotation_18;
     Vec3f scale_24;
     u32 flag_30;
-} Fn8000A3FCEntry;
+} BattlePortraitTaskEntry;
 
-typedef struct Fn8000A3FCSlot {
+typedef struct BattlePortraitTaskSlot {
     u8 pad_00[0x4];
     GuestPtr data_04;
-} Fn8000A3FCSlot;
+} BattlePortraitTaskSlot;
 
-typedef struct Fn8000A3FCNode {
+typedef struct BattlePortraitTaskNode {
     u8 pad_00[0x14];
     GuestPtr model_14;
     u8 pad_18[0x4];
     GuestPtr animation_1C;
     GuestPtr extra_20;
-} Fn8000A3FCNode;
+} BattlePortraitTaskNode;
 
-typedef struct Fn8000A3FCRoot {
+typedef struct BattlePortraitTaskRoot {
     u8 pad_00[0x4];
     GuestPtr node_04;
-} Fn8000A3FCRoot;
+} BattlePortraitTaskRoot;
 
-typedef struct Fn8000A3FCOwner {
-    Fn8000A3FCRoot *root_00;
-    Fn8000A3FCEntry *entry_04;
+typedef struct BattlePortraitTaskOwner {
+    BattlePortraitTaskRoot *root_00;
+    BattlePortraitTaskEntry *entry_04;
     f32 time_08;
-} Fn8000A3FCOwner;
+} BattlePortraitTaskOwner;
 
-typedef struct Fn8000A3FCTask {
+typedef struct BattlePortraitTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn8000A3FCOwner *owner_24;
-} Fn8000A3FCTask;
+    BattlePortraitTaskOwner *owner_24;
+} BattlePortraitTaskTask;
 
-typedef struct Fn8000AA08Resource {
+typedef struct BattlePortraitReleaseModelResource {
     char pad_0[0x20];
     GuestPtr model_20;
-} Fn8000AA08Resource;
+} BattlePortraitReleaseModelResource;
 
-typedef struct Fn8000AA08Handle {
-    char pad_0[4];
-    GuestPtr resource_4;
-} Fn8000AA08Handle;
-
-typedef struct ResourceOwner8000AA58 {
+typedef struct BattlePortraitLoadModelResourceOwner {
     char pad_00[0x20];
     GuestPtr model_20;
-} ResourceOwner8000AA58;
+} BattlePortraitLoadModelResourceOwner;
 
-typedef struct ResourceHandle8000AA58 {
-    char pad_00[4];
-    GuestPtr owner_04;
-} ResourceHandle8000AA58;
-
-_Static_assert(sizeof(Fn8000A3A4Slot) == 0x18, "battle_portrait_task's owner block {root, entry, time} is 0x18 host bytes");
-_Static_assert(__builtin_offsetof(Fn8000A3FCNode, model_14) == 0x14, "model list at record +0x14 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn8000A3FCNode, animation_1C) == 0x1C, "chunk list at record +0x1C");
-_Static_assert(__builtin_offsetof(Fn8000A3FCNode, extra_20) == 0x20, "texture list at record +0x20");
-_Static_assert(__builtin_offsetof(Fn8000AA08Resource, model_20) == 0x20, "texture list at record +0x20 (model_data.h)");
-_Static_assert(__builtin_offsetof(ResourceOwner8000AA58, model_20) == 0x20, "texture list at record +0x20 (model_data.h)");
+_Static_assert(sizeof(BattlePortraitCreateTaskSlot) == 0x18, "battle_portrait_task's owner block {root, entry, time} is 0x18 host bytes");
+_Static_assert(__builtin_offsetof(BattlePortraitTaskNode, model_14) == 0x14, "model list at record +0x14 (model_data.h)");
+_Static_assert(__builtin_offsetof(BattlePortraitTaskNode, animation_1C) == 0x1C, "chunk list at record +0x1C");
+_Static_assert(__builtin_offsetof(BattlePortraitTaskNode, extra_20) == 0x20, "texture list at record +0x20");
+_Static_assert(__builtin_offsetof(BattlePortraitReleaseModelResource, model_20) == 0x20, "texture list at record +0x20 (model_data.h)");
+_Static_assert(__builtin_offsetof(BattlePortraitLoadModelResourceOwner, model_20) == 0x20, "texture list at record +0x20 (model_data.h)");
 
 extern char battle_teardown_stage_name[];
 extern void (*battle_phase_handlers[])(void);
 extern BattleStageFiles battle_stage_files;
 extern SkiesBattleMember *battle_members[];
-extern Fn80009874Pad lbl_8030A6D4[];
-extern Fn80009FD8State script_byte_variables;
+extern BattleGameOverPromptPad lbl_8030A6D4[];
+extern BattleTeardownState script_byte_variables;
 extern s32 lbl_80346A80;
 extern f32 battle_game_over_pulse_step;
 extern f32 battle_game_over_pulse;
@@ -146,7 +133,7 @@ extern s32 battle_game_over_timer;
 extern s32 game_over_prompt_state;
 extern s32 lbl_80346A94;
 extern Fn80009874Task *battle_task;
-extern Fn8000A3FCRoot *portrait_model_file;
+extern BattlePortraitTaskRoot *portrait_model_file;
 extern void *portrait_task;
 extern s32 boss_music_m0462_layout;
 extern void *party_gauge_hud_task;
@@ -206,7 +193,7 @@ extern void fade_restart_with_idle_dimmer(void);
 extern void disc_change_directory(char*);
 extern void battle_sprites_release(void);
 extern void battle_sprites_load(void);
-extern ResourceHandle8000AA58 *model_load_from_aram_cache(int kind);
+extern SpriteModel *model_load_from_aram_cache(int kind);
 extern void boot_store_three_words(s32, s32, s32);
 extern f32 screen_depth_map_range(f32 depth);
 extern void main_mode_enter(int value);
@@ -239,7 +226,7 @@ extern int fn_8025CB24(char *destination, const char *format, ...);
 extern void game_srand(u32);
 extern void light_bank1_to_view_space(void);
 extern void light_bank2_to_view_space(void);
-extern void primitive_coloured_strip_2d(const Fn80009E5CVertex *vertices, s32 count, s32 enabled);
+extern void primitive_coloured_strip_2d(const BattleDrawSelectionBarVertex *vertices, s32 count, s32 enabled);
 extern f32 math_signed_sqrt(double value);
 extern void render_matrix_rotate_zyx(s32 matrix, s32 x, s32 y, s32 z);
 extern void render_matrix_scale(s32 matrix, f32 x, f32 y, f32 z);
@@ -253,12 +240,12 @@ extern int skies_live_battle_phase(void);
 
 void battle_game_over_prompt(void);
 void battle_draw_selection_bar(f32 opacity, f32 depth);
-void battle_task_list_anchor_callback(Fn80009FBCRecord* record);
+void battle_task_list_anchor_callback(BattleTaskListAnchorCallbackRecord* record);
 void battle_teardown(void);
 void battle_mode_state_machine(void);
 void battle_portrait_request_shutdown(void);
 void battle_portrait_create_task(void* arg0);
-void battle_portrait_task(Fn8000A3FCTask *task);
+void battle_portrait_task(BattlePortraitTaskTask *task);
 void battle_portrait_release_model(void);
 void battle_portrait_load_model(void);
 void battle_shared_state_release_entries(void);
@@ -499,7 +486,7 @@ static u32 u8sat(f32 value)
 
 void battle_draw_selection_bar(f32 opacity, f32 depth)
 {
-    Fn80009E5CVertex vertices[4];
+    BattleDrawSelectionBarVertex vertices[4];
     u32 color;
     u32 grey;
     f32 z;
@@ -545,7 +532,7 @@ void battle_draw_selection_bar(f32 opacity, f32 depth)
 
 /* Callback of the battle task-list anchor: on its release call (state
    0xFF) it marks itself with task flag 0x40. */
-void battle_task_list_anchor_callback(Fn80009FBCRecord* record) {
+void battle_task_list_anchor_callback(BattleTaskListAnchorCallbackRecord* record) {
     if (record->marker != 0xFF) {
         return;
     }
@@ -814,7 +801,7 @@ void battle_mode_state_machine(void) {
 /* Requests shutdown of the party portrait task (state 3; see
    battle_portrait_task). */
 void battle_portrait_request_shutdown(void) {
-    Fn8000A38CState* state = (*(Fn8000A38CState* *)&portrait_task);
+    BattlePortraitRequestShutdownState* state = (*(BattlePortraitRequestShutdownState* *)&portrait_task);
 
     if (state == 0) {
         return;
@@ -841,15 +828,15 @@ void battle_portrait_request_shutdown(void) {
    0xC-byte owner block, whose first word is `arg0`. */
 void battle_portrait_create_task(void* arg0) {
     (*(SkiesTask* *)&portrait_task) = task_set_task(task_layer4, battle_portrait_task);
-    TASK_SLOT0(*(SkiesTask* *)&portrait_task) = arena_allocate_tracked(sizeof(Fn8000A3A4Slot));
-    ((Fn8000A3A4Slot *)TASK_SLOT0(*(SkiesTask* *)&portrait_task))->owner = arg0;
+    TASK_SLOT0(*(SkiesTask* *)&portrait_task) = arena_allocate_tracked(sizeof(BattlePortraitCreateTaskSlot));
+    ((BattlePortraitCreateTaskSlot *)TASK_SLOT0(*(SkiesTask* *)&portrait_task))->owner = arg0;
 }
 
 /* --- 0x8000A3FC: party portrait model task --- */
 
-#define FIRST_RECORD(root) ((Fn8000A3FCNode *)HOST((root)->node_04))
+#define FIRST_RECORD(root) ((BattlePortraitTaskNode *)HOST((root)->node_04))
 
-#define FIRST_ITEM(list) HOST(((Fn8000A3FCSlot *)HOST(list))->data_04)
+#define FIRST_ITEM(list) HOST(((BattlePortraitTaskSlot *)HOST(list))->data_04)
 
 /*
  * Departure from the decomp: the root
@@ -886,7 +873,7 @@ void battle_portrait_create_task(void* arg0) {
 
 /* The file's first record, and the first item of one of its lists. */
 
-static inline void fn_8000A3FC_place(Fn8000A3FCTask *task, s32 index, Vec3f *point) {
+static inline void fn_8000A3FC_place(BattlePortraitTaskTask *task, s32 index, Vec3f *point) {
     task->owner_24->entry_04->flag_30 = 1;
     battle_character_local_position_to_world(point, (s8)index);
     task->owner_24->entry_04->position_0C.x = point->x;
@@ -901,9 +888,9 @@ static inline void fn_8000A3FC_place(Fn8000A3FCTask *task, s32 index, Vec3f *poi
     task->owner_24->entry_04->scale_24.z = (f32)(s8)battle_members[index]->height;
 }
 
-static inline void fn_8000A3FC_draw_current(Fn8000A3FCTask *task) {
+static inline void fn_8000A3FC_draw_current(BattlePortraitTaskTask *task) {
     f32 frame;
-    Fn8000A3FCEntry *entry;
+    BattlePortraitTaskEntry *entry;
     s32 z;
     s32 y;
     s32 x;
@@ -925,14 +912,14 @@ static inline void fn_8000A3FC_draw_current(Fn8000A3FCTask *task) {
     render_matrix_pop();
 }
 
-static inline void fn_8000A3FC_draw_previous(Fn8000A3FCTask *task, int mode_wide) {
+static inline void fn_8000A3FC_draw_previous(BattlePortraitTaskTask *task, int mode_wide) {
     s16 mode = (s16)mode_wide; /* skies: narrowed on entry, as on PowerPC */
     f32 frame;
     void *handle;
     s32 z;
     s32 y;
     s32 x;
-    Fn8000A3FCEntry *entry;
+    BattlePortraitTaskEntry *entry;
 
     entry = task->owner_24->entry_04;
     frame = task->owner_24->time_08;
@@ -965,7 +952,7 @@ static inline void fn_8000A3FC_draw_previous(Fn8000A3FCTask *task, int mode_wide
  *   entry, a no-op the port skips (see header); found by ASan, PR #17
  *   (docs/lessons-learned.md "Retail reads freed or unterminated memory").
  */
-void battle_portrait_task(Fn8000A3FCTask *task) {
+void battle_portrait_task(BattlePortraitTaskTask *task) {
     Vec3f point;
     s32 current;
     s32 previous;
@@ -974,10 +961,10 @@ void battle_portrait_task(Fn8000A3FCTask *task) {
     switch (task->state_19) {
     case 0:
     case 0xFE:
-        task->owner_24->entry_04 = arena_allocate_tracked(sizeof(Fn8000A3FCEntry));
+        task->owner_24->entry_04 = arena_allocate_tracked(sizeof(BattlePortraitTaskEntry));
         task->owner_24->entry_04->handle_08 = arena_allocate_tracked(0x20);
         task->owner_24->entry_04->model_00 = HOST(*(GuestPtr *)FIRST_ITEM(FIRST_RECORD(task->owner_24->root_00)->model_14));
-        task->owner_24->entry_04->animation_04 = (Fn8000A3FCAnimation *)FIRST_ITEM(FIRST_RECORD(task->owner_24->root_00)->animation_1C);
+        task->owner_24->entry_04->animation_04 = (BattlePortraitTaskAnimation *)FIRST_ITEM(FIRST_RECORD(task->owner_24->root_00)->animation_1C);
         task->owner_24->entry_04->flag_30 = 0;
         task->owner_24->entry_04->position_0C.x = 0.0f;
         task->owner_24->entry_04->position_0C.y = 0.0f;
@@ -1053,10 +1040,10 @@ void battle_portrait_task(Fn8000A3FCTask *task) {
 void battle_portrait_release_model(void) {
     texture_slot_manager_destroy(&battle_portrait_textures);
 
-    if ((*(Fn8000AA08Handle * *)&portrait_model_file) != 0) {
-        texture_cache_release_list(HOST(((Fn8000AA08Resource *)HOST((*(Fn8000AA08Handle * *)&portrait_model_file)->resource_4))->model_20), 1);
-        arena_free_list0_clone((*(Fn8000AA08Handle * *)&portrait_model_file));
-        (*(Fn8000AA08Handle * *)&portrait_model_file) = 0;
+    if ((*(PortraitModelFile * *)&portrait_model_file) != 0) {
+        texture_cache_release_list(HOST(((BattlePortraitReleaseModelResource *)HOST((*(PortraitModelFile * *)&portrait_model_file)->resource))->model_20), 1);
+        arena_free_list0_clone((*(PortraitModelFile * *)&portrait_model_file));
+        (*(PortraitModelFile * *)&portrait_model_file) = 0;
     }
 }
 
@@ -1075,10 +1062,10 @@ void battle_portrait_release_model(void) {
  */
 
 void battle_portrait_load_model(void) {
-    ResourceHandle8000AA58 *handle = model_load_from_aram_cache(4);
+    SpriteModel *handle = model_load_from_aram_cache(4);
 
-    (*(ResourceHandle8000AA58 * *)&portrait_model_file) = handle;
-    texture_cache_register_list(HOST(((ResourceOwner8000AA58 *)HOST(handle->owner_04))->model_20));
+    (*(SpriteModel * *)&portrait_model_file) = handle;
+    texture_cache_register_list(HOST(((BattlePortraitLoadModelResourceOwner *)HOST(handle->records_04))->model_20));
     texture_slot_manager_create(&battle_portrait_textures, 1);
 }
 

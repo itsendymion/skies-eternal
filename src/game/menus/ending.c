@@ -12,6 +12,7 @@
 #include "task.h"
 #include "main_mode.h"
 #include "pad_record.h"
+#include "draw_context.h"
 
 typedef unsigned int u32;
 
@@ -21,34 +22,34 @@ typedef unsigned short u16;
 typedef signed int s32;
 typedef signed char s8;
 
-typedef struct Fn801C8BC0Rect {
+typedef struct EndingDrawRectQuadRect {
     u32 value;
     f32 coords[8];
-} Fn801C8BC0Rect;
+} EndingDrawRectQuadRect;
 
-typedef struct Fn801C8CC0Texture {
+typedef struct EndingDrawTexturedQuadTexture {
     u8 pad_00[0xC];
     GuestPtr data; /* u32 *: the texture */
-} Fn801C8CC0Texture;
+} EndingDrawTexturedQuadTexture;
 
-typedef struct Fn801C8CC0Entry {
+typedef struct EndingDrawTexturedQuadEntry {
     u32 unknown[2];
-    GuestPtr texture; /* Fn801C8CC0Texture */
-} Fn801C8CC0Entry;
+    GuestPtr texture; /* EndingDrawTexturedQuadTexture */
+} EndingDrawTexturedQuadEntry;
 
-typedef struct Fn801C8CC0Table {
-    GuestPtr entries; /* Fn801C8CC0Entry[] */
-} Fn801C8CC0Table;
+typedef struct EndingDrawTexturedQuadTable {
+    GuestPtr entries; /* EndingDrawTexturedQuadEntry[] */
+} EndingDrawTexturedQuadTable;
 
-typedef struct Fn801C8CC0Size {
+typedef struct EndingDrawTexturedQuadSize {
     f32 width;
     f32 height;
-} Fn801C8CC0Size;
+} EndingDrawTexturedQuadSize;
 
-typedef struct Fn801C8CC0Vertex {
+typedef struct EndingDrawTexturedQuadVertex {
     f32 x, y, z, u, v;
     u32 color;
-} Fn801C8CC0Vertex;
+} EndingDrawTexturedQuadVertex;
 
 typedef struct EndingPanel {
     u16 tex;
@@ -87,16 +88,6 @@ typedef struct EndingObject {
     EndingWork *work;
 } EndingObject;
 
-typedef struct EndingRenderRecord {
-    u32 flags_00;
-    int identifier_04;
-    u32 value_08;
-    float values_0C[4];
-    u32 value_1C;
-    u32 value_20;
-    u32 value_24;
-} EndingRenderRecord;
-
 typedef struct EndingViewState {
     float values[6];
     u16 field_18;
@@ -119,18 +110,18 @@ typedef struct EndingTexture {
     void *table;
 } EndingTexture;
 
-typedef struct EndingTexture_801C9198 {
+typedef struct EndingCreditsEndingTexture {
     void *unk00;
     void *table;
-} EndingTexture_801C9198;
+} EndingCreditsEndingTexture;
 
-_Static_assert(sizeof(Fn801C8CC0Entry) == 0xC, "name records are 12 bytes");
-_Static_assert(__builtin_offsetof(Fn801C8CC0Texture, data) == 0x0C, "the slot's texture word is +0x0C");
+_Static_assert(sizeof(EndingDrawTexturedQuadEntry) == 0xC, "name records are 12 bytes");
+_Static_assert(__builtin_offsetof(EndingDrawTexturedQuadTexture, data) == 0x0C, "the slot's texture word is +0x0C");
 _Static_assert(__builtin_offsetof(EndingResource, header) == 0x04, "the model file's records word is +0x04 (model_data.h)");
 _Static_assert(__builtin_offsetof(EndingModelHeader, model) == 0x20, "a record's texture list is +0x20 (model_data.h)");
 
 extern int lbl_802C3EA8[];
-extern EndingRenderRecord lbl_803084E8;
+extern DrawContext lbl_803084E8;
 extern EndingViewState lbl_80308510;
 extern EndingTexture lbl_80308530[0x24];
 extern f32 fog_near;
@@ -145,7 +136,7 @@ extern s32 lbl_80347830;
 
 extern void camera_request_reset_and_rearm(void);
 extern EndingResource *menu_load_model_with_textures(const char *name);
-extern void draw_context_fill_defaults(int mode, EndingRenderRecord *record);
+extern void draw_context_fill_defaults(int mode, DrawContext *record);
 extern void scene_light_set_defaults(void);
 extern EndingResource *model_load_register_textures(void *data);
 extern void boot_store_three_words(u32 red, u32 green, u32 blue);
@@ -175,7 +166,7 @@ extern void texture_cache_reset(s32 value);
 extern void camera_reset_view_from_eye(void *object);
 extern void camera_reset_module(void);
 extern void render_camera_set_defaults(EndingViewState *state);
-extern void primitive_textured_strip_2d(Fn801C8CC0Vertex *vertices, u32 count, u32 flags);
+extern void primitive_textured_strip_2d(EndingDrawTexturedQuadVertex *vertices, u32 count, u32 flags);
 extern void sprite_rect_draw(f32 *values, f32 depth);
 extern void sprite_rect_bind_texture_and_colour(int value, u32 flags);
 extern void sprite_rect_empty_stub(void);
@@ -186,8 +177,8 @@ extern void view_set_near_far(f32 first, f32 second);
 extern void simple_light2_set_gains(f32 x, f32 y);
 extern void simple_light2_set_direction(f32 x, f32 y, f32 z);
 
-void ending_draw_rect_quad(void *resource, f32 x_offset, f32 y_offset, f32 depth, Fn801C8BC0Rect *rect, u32 flags);
-void ending_draw_textured_quad(Fn801C8CC0Table *table, Fn801C8CC0Size *size, u32 color, int index_wide, u32 flags, f32 x, f32 y, f32 z);
+void ending_draw_rect_quad(void *resource, f32 x_offset, f32 y_offset, f32 depth, EndingDrawRectQuadRect *rect, u32 flags);
+void ending_draw_textured_quad(EndingDrawTexturedQuadTable *table, EndingDrawTexturedQuadSize *size, u32 color, int index_wide, u32 flags, f32 x, f32 y, f32 z);
 void ending_task_step(void);
 void ending_credits(EndingObject *obj);
 void ending_fill_credit_entries(SkiesTask *state);
@@ -195,7 +186,7 @@ void ending_fill_credit_entries(SkiesTask *state);
 /* --- 0x801C8BC0: draw a quad from a rectangle record, when it is on screen --- */
 
 void ending_draw_rect_quad(void *resource, f32 x_offset, f32 y_offset,
-                 f32 depth, Fn801C8BC0Rect *rect, u32 flags) {
+                 f32 depth, EndingDrawRectQuadRect *rect, u32 flags) {
     f32 values[8];
 
     if (y_offset < -512.0f) {
@@ -248,13 +239,13 @@ void ending_draw_rect_quad(void *resource, f32 x_offset, f32 y_offset,
 
 /* A texture list: the name records at +0x00. */
 
-void ending_draw_textured_quad(Fn801C8CC0Table *table, Fn801C8CC0Size *size, u32 color,
+void ending_draw_textured_quad(EndingDrawTexturedQuadTable *table, EndingDrawTexturedQuadSize *size, u32 color,
                  int index_wide, u32 flags, f32 x, f32 y, f32 z) {
     u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801C8CC0Vertex out[4];
-    Fn801C8CC0Texture *texture;
+    EndingDrawTexturedQuadVertex out[4];
+    EndingDrawTexturedQuadTexture *texture;
 
-    texture = HOST(((Fn801C8CC0Entry *)HOST(table->entries))[index].texture);
+    texture = HOST(((EndingDrawTexturedQuadEntry *)HOST(table->entries))[index].texture);
     render_texture_select_list(table);
     render_texture_bind_by_key(*(u32 *)HOST(texture->data));
 
@@ -287,7 +278,7 @@ void ending_draw_textured_quad(Fn801C8CC0Table *table, Fn801C8CC0Size *size, u32
 
 /* --- 0x801C8DF0: the ending sequence's task step --- */
 
-static const Fn801C8CC0Size lbl_802C4120[3] = {
+static const EndingDrawTexturedQuadSize lbl_802C4120[3] = {
     {256.0f, 256.0f},
     {128.0f, 128.0f},
     {64.0f, 64.0f},
@@ -335,7 +326,7 @@ static const s32 ending_flag_entries[22] = {
     0x19, 0x0E, 0x18, 0x1A, 0x0F, 0x12, 0x11, 0x10, 0x1B, 0x1D, 0x1C,
 };
 
-static const Fn801C8BC0Rect lbl_802C3C20[18] = {
+static const EndingDrawRectQuadRect lbl_802C3C20[18] = {
     {0, {0.0f, 0.0f, 256.0f, 512.0f, 0.0f, 0.0f, 0.5f, 1.0f}},
     {0, {0.0f, 0.0f, 256.0f, 512.0f, 0.5f, 0.0f, 1.0f, 1.0f}},
     {1, {0.0f, 0.0f, 256.0f, 512.0f, 0.0f, 0.0f, 0.5f, 1.0f}},
@@ -450,7 +441,7 @@ void ending_task_step(void)
         simple_light2_set_direction(0.0f, 0.0f, 1.0f);
         simple_light2_set_gains(1.0f, 0.5f);
         draw_context_fill_defaults(1, &lbl_803084E8);
-        lbl_803084E8.value_08 |= 0x100;
+        lbl_803084E8.value |= 0x100;
         lbl_803471E0 = archive_load_whole("/ending/sr.mll");
         lbl_803471DC = archive_load_whole("/ending/srok.mll");
         {
@@ -540,17 +531,17 @@ static inline void ending_draw_panel(EndingLayer *layer)
     color = ending_color(layer->alpha);
     id = layer->id;
 
-    ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[lbl_802C3F00[id].tex].table, &lbl_802C4120[0], color,
+    ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[lbl_802C3F00[id].tex].table, &lbl_802C4120[0], color,
                 lbl_802C3F00[id].quad[0], 1, 0.0f, 0.0f, z);
-    ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[lbl_802C3F00[id].tex].table, &lbl_802C4120[0], color,
+    ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[lbl_802C3F00[id].tex].table, &lbl_802C4120[0], color,
                 lbl_802C3F00[id].quad[1], 1, 256.0f, 0.0f, 0.0001f + z);
-    ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[lbl_802C3F00[id].tex].table, &lbl_802C4120[0], color,
+    ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[lbl_802C3F00[id].tex].table, &lbl_802C4120[0], color,
                 lbl_802C3F00[id].quad[2], 1, 0.0f, 256.0f, 0.0002f + z);
-    ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[lbl_802C3F00[id].tex].table, &lbl_802C4120[0], color,
+    ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[lbl_802C3F00[id].tex].table, &lbl_802C4120[0], color,
                 lbl_802C3F00[id].quad[3], 1, 256.0f, 256.0f, 0.0003f + z);
-    ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[lbl_802C3F00[id].tex2].table, &lbl_802C4120[0], color,
+    ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[lbl_802C3F00[id].tex2].table, &lbl_802C4120[0], color,
                 lbl_802C3F00[id].quad2[0], 1, 512.0f, 0.0f, 0.0004f + z);
-    ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[lbl_802C3F00[id].tex2].table, &lbl_802C4120[0], color,
+    ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[lbl_802C3F00[id].tex2].table, &lbl_802C4120[0], color,
                 lbl_802C3F00[id].quad2[1], 1, 512.0f, 256.0f, 0.0005f + z);
 }
 
@@ -561,7 +552,7 @@ void ending_credits(EndingObject *obj)
     f32 z;
     int i;
     u32 color;
-    const Fn801C8BC0Rect *rect;
+    const EndingDrawRectQuadRect *rect;
 
     if (obj->work->active != 0) {
         obj->work->frames++;
@@ -815,12 +806,12 @@ void ending_credits(EndingObject *obj)
         z = obj->work->layers[5].z;
         x = obj->work->layers[5].x;
         for (i = 0; i < 15; i++) {
-            ending_draw_rect_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x23].table, x, y, z, rect, color);
+            ending_draw_rect_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x23].table, x, y, z, rect, color);
             y += 512.0f;
             rect++;
         }
         if (obj->work->layers[6].id >= 0) {
-            ending_draw_rect_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x23].table, obj->work->layers[6].x,
+            ending_draw_rect_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x23].table, obj->work->layers[6].x,
                         512.0f - obj->work->layers[6].y, obj->work->layers[6].z,
                         &lbl_802C3C20[(u16)obj->work->layers[6].id],
                         ending_color(obj->work->layers[6].alpha));
@@ -845,27 +836,27 @@ void ending_credits(EndingObject *obj)
         pz = obj->work->layers[0].z;
         pcolor = ending_color(obj->work->layers[0].alpha);
         id = obj->work->layers[0].id;
-        ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[lbl_802C3F00[id].tex].table, &lbl_802C4120[0], pcolor,
+        ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[lbl_802C3F00[id].tex].table, &lbl_802C4120[0], pcolor,
                     lbl_802C3F00[id].quad[0], 1, 0.0f, 0.0f, pz);
-        ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[lbl_802C3F00[id].tex].table, &lbl_802C4120[0], pcolor,
+        ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[lbl_802C3F00[id].tex].table, &lbl_802C4120[0], pcolor,
                     lbl_802C3F00[id].quad[1], 1, 256.0f, 0.0f, 0.0001f + pz);
-        ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[lbl_802C3F00[id].tex].table, &lbl_802C4120[0], pcolor,
+        ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[lbl_802C3F00[id].tex].table, &lbl_802C4120[0], pcolor,
                     lbl_802C3F00[id].quad[2], 1, 0.0f, 256.0f, 0.0002f + pz);
-        ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[lbl_802C3F00[id].tex].table, &lbl_802C4120[0], pcolor,
+        ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[lbl_802C3F00[id].tex].table, &lbl_802C4120[0], pcolor,
                     lbl_802C3F00[id].quad[3], 1, 256.0f, 256.0f, 0.0003f + pz);
-        ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[lbl_802C3F00[id].tex2].table, &lbl_802C4120[0], pcolor,
+        ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[lbl_802C3F00[id].tex2].table, &lbl_802C4120[0], pcolor,
                     lbl_802C3F00[id].quad2[0], 1, 512.0f, 0.0f, 0.0004f + pz);
-        ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[lbl_802C3F00[id].tex2].table, &lbl_802C4120[0], pcolor,
+        ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[lbl_802C3F00[id].tex2].table, &lbl_802C4120[0], pcolor,
                     lbl_802C3F00[id].quad2[1], 1, 512.0f, 256.0f, 0.0005f + pz);
         qz = obj->work->layers[4].z;
         qcolor = ending_color(obj->work->layers[4].alpha);
-        ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x22].table, &lbl_802C4120[2], qcolor, 0, 1,
+        ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x22].table, &lbl_802C4120[2], qcolor, 0, 1,
                     32.0f, 32.0f, qz);
-        ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x22].table, &lbl_802C4120[2], qcolor, 1, 1,
+        ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x22].table, &lbl_802C4120[2], qcolor, 1, 1,
                     96.0f, 32.0f, 0.001f + qz);
-        ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x22].table, &lbl_802C4120[2], qcolor, 2, 1,
+        ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x22].table, &lbl_802C4120[2], qcolor, 2, 1,
                     160.0f, 32.0f, 0.002f + qz);
-        ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x22].table, &lbl_802C4120[2], qcolor, 3, 1,
+        ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x22].table, &lbl_802C4120[2], qcolor, 3, 1,
                     224.0f, 32.0f, 0.003f + qz);
         z1 = obj->work->layers[3].z;
         color = ending_color(obj->work->layers[3].alpha);
@@ -875,22 +866,22 @@ void ending_credits(EndingObject *obj)
         switch (id) {
         case 0: {
             f32 top = 20.0f + y;
-            ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 6, 1, x1, top, z1);
-            ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 7, 1,
+            ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 6, 1, x1, top, z1);
+            ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 7, 1,
                         256.0f + x1, top, 0.001f + z1);
             break;
         }
         case 1: {
             f32 top = 20.0f + y;
-            ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 8, 1, x1, top, z1);
-            ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 9, 1,
+            ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 8, 1, x1, top, z1);
+            ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 9, 1,
                         256.0f + x1, top, 0.001f + z1);
             break;
         }
         case 2: {
             f32 top = 20.0f + y;
-            ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 10, 1, x1, top, z1);
-            ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 11, 1,
+            ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 10, 1, x1, top, z1);
+            ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 11, 1,
                         256.0f + x1, top, 0.001f + z1);
             break;
         }
@@ -903,22 +894,22 @@ void ending_credits(EndingObject *obj)
         switch (id) {
         case 0: {
             f32 top = 20.0f + y;
-            ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 6, 1, x2, top, z2);
-            ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 7, 1,
+            ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 6, 1, x2, top, z2);
+            ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 7, 1,
                         256.0f + x2, top, 0.001f + z2);
             break;
         }
         case 1: {
             f32 top = 20.0f + y;
-            ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 8, 1, x2, top, z2);
-            ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 9, 1,
+            ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 8, 1, x2, top, z2);
+            ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 9, 1,
                         256.0f + x2, top, 0.001f + z2);
             break;
         }
         case 2: {
             f32 top = 20.0f + y;
-            ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 10, 1, x2, top, z2);
-            ending_draw_textured_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 11, 1,
+            ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 10, 1, x2, top, z2);
+            ending_draw_textured_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x21].table, &lbl_802C4120[0], color, 11, 1,
                         256.0f + x2, top, 0.001f + z2);
             break;
         }
@@ -928,7 +919,7 @@ void ending_credits(EndingObject *obj)
     case 11:
     case 12:
     case 13:
-        ending_draw_rect_quad(((EndingTexture_801C9198 *)&lbl_80308530)[0x23].table, obj->work->layers[1].x, obj->work->layers[1].y,
+        ending_draw_rect_quad(((EndingCreditsEndingTexture *)&lbl_80308530)[0x23].table, obj->work->layers[1].x, obj->work->layers[1].y,
                     obj->work->layers[1].z, &lbl_802C3C20[(u16)obj->work->layers[1].id],
                     ending_color(obj->work->layers[1].alpha));
         break;

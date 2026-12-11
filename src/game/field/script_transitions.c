@@ -4,6 +4,9 @@
 
 #include "float_convert.h"
 #include "guest.h"
+#include "field_actor.h"
+#include "field_script_state.h"
+#include "script_fade_wave.h"
 
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -19,7 +22,7 @@ typedef struct State {
     GuestPtr cursor;
 } State;
 
-typedef struct Fn801F7F98Block {
+typedef struct ScriptCmdPostParamBlockBlock {
     u32 field_00;
     u8 pad_04[0x14];
     u16 field_18;
@@ -31,9 +34,9 @@ typedef struct Fn801F7F98Block {
     f32 field_2C;
     f32 field_30;
     u32 field_34;
-} Fn801F7F98Block;
+} ScriptCmdPostParamBlockBlock;
 
-typedef struct Fn801F7F98State {
+typedef struct ScriptCmdPostParamBlockState {
     u8 pad_00[0x8];
     s32 field_08;
     u8 pad_0C[0x4];
@@ -45,14 +48,9 @@ typedef struct Fn801F7F98State {
     u32 field_28;
     u32 field_2C;
     GuestPtr block_30;
-} Fn801F7F98State;
+} ScriptCmdPostParamBlockState;
 
-typedef struct Fn801F7F98Global {
-    u8 pad_00[0x8];
-    s16 field_08;
-} Fn801F7F98Global;
-
-typedef struct Fn801F8158Object {
+typedef struct ScriptCmdMv3RouteObject {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
@@ -60,26 +58,14 @@ typedef struct Fn801F8158Object {
     u32 count;
     u8 *entries;
     void *path_24;
-} Fn801F8158Object;
+} ScriptCmdMv3RouteObject;
 
-typedef struct Fn801F8158Target {
-    u8 pad_00[0x38];
-    f32 x_38;
-    f32 y_3C;
-    f32 z_40;
-} Fn801F8158Target;
-
-typedef struct Fn801F8158Actor {
-    u8 pad_00[0x1D8];
-    GuestPtr node_1D8;
-} Fn801F8158Actor;
-
-typedef struct Fn801F8158Record {
+typedef struct ScriptCmdMv3RouteRecord {
     u8 pad_00[0x24];
-    Fn801F8158Actor *actor_24;
-} Fn801F8158Record;
+    FieldActor *actor_24;
+} ScriptCmdMv3RouteRecord;
 
-typedef struct Fn801F8158State {
+typedef struct ScriptCmdMv3RouteState {
     u8 pad_00[8];
     s32 handle;
     u8 pad_0C[4];
@@ -91,14 +77,9 @@ typedef struct Fn801F8158State {
     u32 handle_arg2;
     u32 handle_arg3;
     GuestPtr object;
-} Fn801F8158State;
+} ScriptCmdMv3RouteState;
 
-typedef struct Fn801F8158Global {
-    u8 pad_00[8];
-    s16 next_id;
-} Fn801F8158Global;
-
-typedef struct Fn801F8608Object {
+typedef struct ScriptCmdPostTag25Object {
     u32 state;
     u8 pad_04[0x14];
     u16 field_18;
@@ -108,7 +89,7 @@ typedef struct Fn801F8608Object {
     f32 field_24;
     f32 field_28;
     u32 field_2C;
-} Fn801F8608Object;
+} ScriptCmdPostTag25Object;
 
 typedef struct CommandObject {
     u32 state;
@@ -136,19 +117,14 @@ typedef struct ParserState {
     GuestPtr object;
 } ParserState;
 
-typedef struct RuntimeGlobal {
-    u8 pad_00[0x8];
-    s16 next_id;
-} RuntimeGlobal;
-
-typedef struct Fn801F8F7CBlock {
+typedef struct ScriptCmdPostType6Tag1aBlock {
     u32 field_00;
     u8 pad_04[0x14];
     u16 field_18;
     u16 field_1A;
-} Fn801F8F7CBlock;
+} ScriptCmdPostType6Tag1aBlock;
 
-typedef struct Fn801F9120Object {
+typedef struct ScriptCmdPostType6Tag19Object {
     u32 state;
     u8 pad_04[0x14];
     u16 field_18;
@@ -160,37 +136,20 @@ typedef struct Fn801F9120Object {
     f32 field_2C;
     f32 field_30;
     f32 field_34;
-} Fn801F9120Object;
+} ScriptCmdPostType6Tag19Object;
 
-typedef struct ParserState_801F934C {
+typedef struct ScriptCmdTransitionFadeParserState {
     u8 pad_00[0x1C];
     GuestPtr cursor_1C;
-} ParserState_801F934C;
+} ScriptCmdTransitionFadeParserState;
 
-typedef struct FadeState {
-    s32 active;
-    f32 start;
-    s32 count;
-} FadeState;
-
-typedef struct TransitionState {
-    s32 mode_00;
-    f32 value_04;
-    s32 value_08;
-} TransitionState;
-
-typedef struct BattleRouteState {
-    u8 pad_0000[0x157C];
-    u32 field_157C;
-} BattleRouteState;
-
-typedef struct Fn801FA1D0State {
+typedef struct ScriptCmdDispatchPrefixedState {
     u8 pad_00[0x1c];
     GuestPtr cursor_1C;
-} Fn801FA1D0State;
+} ScriptCmdDispatchPrefixedState;
 
-typedef struct Fn801FA630Payload Fn801FA630Payload;
-typedef struct Fn801FA630Object {
+typedef struct ScriptCmdJumpToActorPayload ScriptCmdJumpToActorPayload;
+typedef struct ScriptCmdJumpToActorObject {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
@@ -198,11 +157,11 @@ typedef struct Fn801FA630Object {
     u32 field_1C;
     u8 pad_20[0x14];
     void *resource_34;
-    Fn801FA630Payload *payload_38;
+    ScriptCmdJumpToActorPayload *payload_38;
     u8 pad_3C[8];
-} Fn801FA630Object;
+} ScriptCmdJumpToActorObject;
 
-typedef struct Fn801FA630Payload {
+typedef struct ScriptCmdJumpToActorPayload {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -233,14 +192,14 @@ typedef struct Fn801FA630Payload {
     f32 field_84;
     s32 field_88;
     s32 field_8C;
-} Fn801FA630Payload;
+} ScriptCmdJumpToActorPayload;
 
-typedef struct Fn801FABDCNode {
+typedef struct ScriptCmdRoutePathTag17Node {
     u8 pad_00[8];
     GuestPtr target_08;
-} Fn801FABDCNode;
+} ScriptCmdRoutePathTag17Node;
 
-typedef struct Fn801FBBA8Block {
+typedef struct ScriptCmdPostType6Tag12Block {
     u32 field_00;
     u8 data_04[0x14];
     u16 field_18;
@@ -248,9 +207,9 @@ typedef struct Fn801FBBA8Block {
     s32 field_1C;
     s32 field_20;
     f32 field_24;
-} Fn801FBBA8Block;
+} ScriptCmdPostType6Tag12Block;
 
-typedef struct Fn801FBBA8State {
+typedef struct ScriptCmdPostType6Tag12State {
     u8 data_00[0x8];
     s32 field_08;
     u8 data_0C[0x4];
@@ -262,14 +221,9 @@ typedef struct Fn801FBBA8State {
     u32 field_28;
     u32 field_2C;
     GuestPtr block_30;
-} Fn801FBBA8State;
+} ScriptCmdPostType6Tag12State;
 
-typedef struct Fn801FBBA8Global {
-    u8 data_00[0x8];
-    s16 field_08;
-} Fn801FBBA8Global;
-
-typedef struct Fn801FBD9CBlock {
+typedef struct ScriptCmdPostType6Tag14Block {
     u32 field_00;
     u8 pad_04[0x14];
     u16 field_18;
@@ -277,9 +231,9 @@ typedef struct Fn801FBD9CBlock {
     s32 field_1C;
     s32 field_20;
     f32 field_24;
-} Fn801FBD9CBlock;
+} ScriptCmdPostType6Tag14Block;
 
-typedef struct Fn801FBF90Block {
+typedef struct ScriptCmdPostType6Tag13Block {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
@@ -287,9 +241,9 @@ typedef struct Fn801FBF90Block {
     s32 field_1C;
     s32 field_20;
     f32 field_24;
-} Fn801FBF90Block;
+} ScriptCmdPostType6Tag13Block;
 
-typedef struct Fn801FBF90State {
+typedef struct ScriptCmdPostType6Tag13State {
     u8 pad_00[0x8];
     s32 handle;
     u8 pad_0C[0x4];
@@ -301,14 +255,9 @@ typedef struct Fn801FBF90State {
     u32 handle_arg2;
     u32 handle_arg3;
     GuestPtr block;
-} Fn801FBF90State;
+} ScriptCmdPostType6Tag13State;
 
-typedef struct Fn801FBF90Global {
-    u8 pad_00[0x8];
-    s16 instance;
-} Fn801FBF90Global;
-
-typedef struct Fn801FC184Block {
+typedef struct ScriptCmdPostType6Tag0bBlock {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
@@ -320,9 +269,9 @@ typedef struct Fn801FC184Block {
     u32 value_2C;
     u32 value_30;
     f32 value_34;
-} Fn801FC184Block;
+} ScriptCmdPostType6Tag0bBlock;
 
-typedef struct Fn801FC408Object {
+typedef struct ScriptCmdPostType6Tag0aObject {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
@@ -334,30 +283,28 @@ typedef struct Fn801FC408Object {
     s32 field_2C;
     s32 field_30;
     f32 field_34;
-} Fn801FC408Object;
+} ScriptCmdPostType6Tag0aObject;
 
-typedef struct Fn801FC68CObject {
+typedef struct ScriptCmdParseRouteObjectObject {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
     u8 pad_1A[2];
     u32 count;
     u8 *entries;
-} Fn801FC68CObject;
+} ScriptCmdParseRouteObjectObject;
 
 _Static_assert(sizeof(State) == 0x20, "the task record cursor is at +0x1C");
-_Static_assert(sizeof(Fn801F7F98State) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(__builtin_offsetof(Fn801F8158Actor, node_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn801F8158Record, actor_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(sizeof(Fn801F8158State) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn801F8158Object) <= 0x44, "the command object fits its 0x44-byte block");
+_Static_assert(sizeof(ScriptCmdPostParamBlockState) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(__builtin_offsetof(ScriptCmdMv3RouteRecord, actor_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(ScriptCmdMv3RouteState) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptCmdMv3RouteObject) <= 0x44, "the command object fits its 0x44-byte block");
 _Static_assert(sizeof(ParserState) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(ParserState_801F934C) == 0x20, "the task record cursor is at +0x1C");
-_Static_assert(sizeof(BattleRouteState) == 0x1580, "the effect handle is field_script_state+0x157C");
-_Static_assert(sizeof(Fn801FA1D0State) == 0x20, "the task record cursor is at +0x1C");
-_Static_assert(__builtin_offsetof(Fn801FABDCNode, target_08) == 0x08, "script state target is retail +0x08");
-_Static_assert(sizeof(Fn801FBBA8State) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn801FBF90State) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptCmdTransitionFadeParserState) == 0x20, "the task record cursor is at +0x1C");
+_Static_assert(sizeof(ScriptCmdDispatchPrefixedState) == 0x20, "the task record cursor is at +0x1C");
+_Static_assert(__builtin_offsetof(ScriptCmdRoutePathTag17Node, target_08) == 0x08, "script state target is retail +0x08");
+_Static_assert(sizeof(ScriptCmdPostType6Tag12State) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptCmdPostType6Tag13State) == 0x34, "a task record is 0x34 bytes");
 
 extern char lbl_802D4838[];
 extern char lbl_802D488C[];
@@ -378,10 +325,10 @@ extern char lbl_802D4C18[];
 extern char lbl_802D4C34[];
 extern char lbl_802D4C58[];
 extern char lbl_802D4C74[];
-extern FadeState script_fade_wave;
-extern Fn801F8158Global field_script_state;
+extern ScriptFadeWave script_fade_wave;
+extern FieldScriptState field_script_state;
 extern char *sound_file_path_prefix;
-extern Fn801F8158Actor *player_actor;
+extern FieldActor *player_actor;
 extern s32 vsyncs_per_frame;
 extern const char lbl_8034C198[];
 extern const char lbl_8034C1CC[];
@@ -393,8 +340,8 @@ extern void *field_record_find_first(u32 kind, u32 identifier);
 extern int field_message_post(u32, u32, u32, u32);
 extern void fade_wave_secondary_start(s32 value, s32 count, f32 start, f32 end);
 extern void fade_wave_primary_start(s32 value, s32 count, f32 start, f32 end);
-extern Fn801F8158Record *field_index_spawned_object(u32 key);
-extern void script_path_snap_ground(s32 count, void *records, Fn801F8158Target *target);
+extern ScriptCmdMv3RouteRecord *field_index_spawned_object(u32 key);
+extern void script_path_snap_ground(s32 count, void *records, FieldActor *target);
 extern void *spline_path_build(s32 count, void *records, f32 *initial);
 extern void spline_path_free(void *path);
 extern void *spline_path_build_twin(s32 count, void *records, f32 *initial);
@@ -404,9 +351,9 @@ extern void panned_sfx_start(s32 first, f32 first_float, f32 second_float, f32 t
 extern void plain_sfx_start(s32 first, s8 second, s8 third, s32 fourth, f32 fifth, f32 sixth, f32 seventh);
 extern void debug_print_compiled_out(char *format, ...);
 extern void arena_free_list0(void *resource);
-extern Fn801F7F98Block *arena_allocate_counted_list0(s32 heap, u32 size);
+extern ScriptCmdPostParamBlockBlock *arena_allocate_counted_list0(s32 heap, u32 size);
 extern float script_eval_expression(u8 **cursor);
-extern void script_command_post_object(Fn801F7F98State *state, u32 type, u32 identifier, u32 tag, u32 instance, Fn801F7F98Block *block);
+extern void script_command_post_object(ScriptCmdPostParamBlockState *state, u32 type, u32 identifier, u32 tag, u32 instance, ScriptCmdPostParamBlockBlock *block);
 extern void effect_intensity_start(s32 mode, f32 value);
 extern void sound_handle_stop_fading(u32 object, s32 mode);
 extern void sound_request_stop_by_id(s32 value);
@@ -423,41 +370,41 @@ extern double fn_8026216C(double value);
 extern __SIZE_TYPE__ strlen(const char *str);
 
 int script_cmd_screen_transition(unsigned int flags, State *state);
-s32 script_cmd_post_param_block(u32 flags, Fn801F7F98State *state);
-s32 script_cmd_mv3_route(u32 flags, Fn801F8158State *state);
-s32 script_cmd_post_tag25(u32 flags, Fn801F8158State *state);
-s32 script_cmd_load_route_path(u32 flags, Fn801F8158State *state);
+s32 script_cmd_post_param_block(u32 flags, ScriptCmdPostParamBlockState *state);
+s32 script_cmd_mv3_route(u32 flags, ScriptCmdMv3RouteState *state);
+s32 script_cmd_post_tag25(u32 flags, ScriptCmdMv3RouteState *state);
+s32 script_cmd_load_route_path(u32 flags, ScriptCmdMv3RouteState *state);
 s32 script_cmd_post_type6_tag20(u32 flags, ParserState *state);
-s32 script_cmd_post_type6_tag1a(u32 flags, Fn801F7F98State *state);
-s32 script_cmd_post_type6_tag19(u32 flags, Fn801F8158State *state);
-s32 script_cmd_transition_fade(u32 flags, ParserState_801F934C *state);
-s16 script_cmd_transition_three_value(u32 flags, ParserState_801F934C *state);
-int script_cmd_streams_shutdown(u32 flags, ParserState_801F934C *state);
-int script_cmd_release_playback(u32 flags, ParserState_801F934C *state);
-s32 script_cmd_stop_sound_request(u32 flags, ParserState_801F934C* state);
-s16 script_cmd_sound_effect(u32 flags, ParserState_801F934C *state);
-s16 script_cmd_stop_sound_request_from3(u32 flags, ParserState_801F934C* state);
-s32 script_cmd_remove_linked_entry(u32 flags, ParserState_801F934C* state);
-s32 script_cmd_positional_sfx(u32 flags, ParserState_801F934C *state);
-s16 script_cmd_panned_sfx(u32 flags, ParserState_801F934C *state);
-s32 script_cmd_plain_sfx(u32 flags, ParserState_801F934C *state);
-s16 script_cmd_sound_effect_priority(u32 flags, ParserState_801F934C *state);
-s32 script_cmd_dispatch_prefixed(u32 flags, Fn801FA1D0State *state);
-s32 script_cmd_convert_duration(u32 flags, ParserState_801F934C *state);
-s16 script_cmd_music_request(u32 flags, ParserState_801F934C *state);
-s16 script_cmd_dispatch_bpms_bsms(u32 flags, ParserState_801F934C *state);
-s32 script_cmd_jump_to_actor(u32 flags, Fn801F8158State *state);
-s32 script_cmd_route_path_tag17(u32 flags, Fn801F8158State *state);
-s32 script_cmd_route_path_b(u32 flags, Fn801F8158State *state);
-s32 script_cmd_route_path_c(u32 flags, Fn801F8158State *state);
-s32 script_cmd_post_type6_tag12(u32 flags, Fn801FBBA8State *state);
-s32 script_cmd_post_type6_tag14(u32 flags, Fn801F7F98State *state);
+s32 script_cmd_post_type6_tag1a(u32 flags, ScriptCmdPostParamBlockState *state);
+s32 script_cmd_post_type6_tag19(u32 flags, ScriptCmdMv3RouteState *state);
+s32 script_cmd_transition_fade(u32 flags, ScriptCmdTransitionFadeParserState *state);
+s16 script_cmd_transition_three_value(u32 flags, ScriptCmdTransitionFadeParserState *state);
+int script_cmd_streams_shutdown(u32 flags, ScriptCmdTransitionFadeParserState *state);
+int script_cmd_release_playback(u32 flags, ScriptCmdTransitionFadeParserState *state);
+s32 script_cmd_stop_sound_request(u32 flags, ScriptCmdTransitionFadeParserState* state);
+s16 script_cmd_sound_effect(u32 flags, ScriptCmdTransitionFadeParserState *state);
+s16 script_cmd_stop_sound_request_from3(u32 flags, ScriptCmdTransitionFadeParserState* state);
+s32 script_cmd_remove_linked_entry(u32 flags, ScriptCmdTransitionFadeParserState* state);
+s32 script_cmd_positional_sfx(u32 flags, ScriptCmdTransitionFadeParserState *state);
+s16 script_cmd_panned_sfx(u32 flags, ScriptCmdTransitionFadeParserState *state);
+s32 script_cmd_plain_sfx(u32 flags, ScriptCmdTransitionFadeParserState *state);
+s16 script_cmd_sound_effect_priority(u32 flags, ScriptCmdTransitionFadeParserState *state);
+s32 script_cmd_dispatch_prefixed(u32 flags, ScriptCmdDispatchPrefixedState *state);
+s32 script_cmd_convert_duration(u32 flags, ScriptCmdTransitionFadeParserState *state);
+s16 script_cmd_music_request(u32 flags, ScriptCmdTransitionFadeParserState *state);
+s16 script_cmd_dispatch_bpms_bsms(u32 flags, ScriptCmdTransitionFadeParserState *state);
+s32 script_cmd_jump_to_actor(u32 flags, ScriptCmdMv3RouteState *state);
+s32 script_cmd_route_path_tag17(u32 flags, ScriptCmdMv3RouteState *state);
+s32 script_cmd_route_path_b(u32 flags, ScriptCmdMv3RouteState *state);
+s32 script_cmd_route_path_c(u32 flags, ScriptCmdMv3RouteState *state);
+s32 script_cmd_post_type6_tag12(u32 flags, ScriptCmdPostType6Tag12State *state);
+s32 script_cmd_post_type6_tag14(u32 flags, ScriptCmdPostParamBlockState *state);
 extern void skies_quick_door_command(int command);
-s32 script_cmd_post_type6_tag13(u32 flags, Fn801FBF90State *state);
-s32 script_cmd_post_type6_tag0b(u32 flags, Fn801FBF90State *state);
-s32 script_cmd_post_type6_tag0a(u32 flags, Fn801F8158State *state);
-s32 script_cmd_parse_route_object(u32 flags, Fn801F8158State *state);
-s32 script_cmd_route_path_tag6(u32 flags, Fn801F8158State *state);
+s32 script_cmd_post_type6_tag13(u32 flags, ScriptCmdPostType6Tag13State *state);
+s32 script_cmd_post_type6_tag0b(u32 flags, ScriptCmdPostType6Tag13State *state);
+s32 script_cmd_post_type6_tag0a(u32 flags, ScriptCmdMv3RouteState *state);
+s32 script_cmd_parse_route_object(u32 flags, ScriptCmdMv3RouteState *state);
+s32 script_cmd_route_path_tag6(u32 flags, ScriptCmdMv3RouteState *state);
 
 /* --- 0x801F7D2C: script command: start a screen transition --- */
 
@@ -576,9 +523,9 @@ int script_cmd_screen_transition(unsigned int flags, State *state)
  * 0 once the block reaches state 2. Otherwise it returns 1.
  */
 
-s32 script_cmd_post_param_block(u32 flags, Fn801F7F98State *state) {
+s32 script_cmd_post_param_block(u32 flags, ScriptCmdPostParamBlockState *state) {
     u8 *cursor;
-    Fn801F7F98Block *block;
+    ScriptCmdPostParamBlockBlock *block;
     s32 value;
     u16 flag_bits;
 
@@ -615,11 +562,11 @@ s32 script_cmd_post_param_block(u32 flags, Fn801F7F98State *state) {
         state->cursor_1C = GUEST(cursor);
         block->field_00 = 0;
         script_command_post_object(state, 6, block->field_18, 0x2e,
-                    (*(Fn801F7F98Global *)&field_script_state).field_08, block);
+                    (*(FieldScriptState *)&field_script_state).next_id, block);
     }
 
     if (flag_bits & 2) {
-        block = (Fn801F7F98Block *)HOST(state->block_30);
+        block = (ScriptCmdPostParamBlockBlock *)HOST(state->block_30);
         if (state->field_08 == 0) {
             state->field_08 = field_message_post(state->field_20, state->field_24,
                                           state->field_28, state->field_2C);
@@ -680,21 +627,21 @@ s32 script_cmd_post_param_block(u32 flags, Fn801F7F98State *state) {
  * Confirmed: read from code; named in docs/lessons/layout-transforms-guest-addresses.md as an
  *   override the layout transform could not retire (it retypes its post words; PR #60).
  */
-s32 script_cmd_mv3_route(u32 flags, Fn801F8158State *state) {
+s32 script_cmd_mv3_route(u32 flags, ScriptCmdMv3RouteState *state) {
     u32 offset;
     u16 flag_bits;
-    Fn801F8158Object *object;
+    ScriptCmdMv3RouteObject *object;
     u8 *entries;
     u32 i;
     u8 *cursor;
     s32 value;
-    Fn801F8158Record *lookup;
+    ScriptCmdMv3RouteRecord *lookup;
     GuestPtr *node;
     void *path;
-    Fn801F8158Actor *actor;
+    FieldActor *actor;
     s32 k;
     f32 *heights;
-    Fn801F8158Target *target;
+    FieldActor *target;
     f32 saved_x;
     f32 saved_y;
     f32 saved_z;
@@ -768,19 +715,19 @@ s32 script_cmd_mv3_route(u32 flags, Fn801F8158State *state) {
         }
         node = (GuestPtr *)HOST(actor->node_1D8);
         if (node != 0) {
-            target = (Fn801F8158Target *)HOST(node[2]);
+            target = (FieldActor *)HOST(node[2]);
             if (target == 0) {
-                target = (Fn801F8158Target *)actor;
+                target = (FieldActor *)actor;
             }
-            saved_x = target->x_38;
-            saved_y = target->y_3C;
-            saved_z = target->z_40;
+            saved_x = target->position.x;
+            saved_y = target->position.y;
+            saved_z = target->position.z;
             heights = arena_allocate_counted_list0(1, object->count * 4);
             for (k = 0; k < object->count; k++) {
                 heights[k] = *(f32 *)(object->entries + k * 0x30 + 0x4);
             }
             script_path_snap_ground(object->count, object->entries, target);
-            path = spline_path_build(object->count, object->entries, &target->x_38);
+            path = spline_path_build(object->count, object->entries, &target->position.x);
             object->path_24 = path;
             if (path == 0) {
                 return 0;
@@ -791,9 +738,9 @@ s32 script_cmd_mv3_route(u32 flags, Fn801F8158State *state) {
             if (heights != 0) {
                 arena_free_list0(heights);
             }
-            target->x_38 = saved_x;
-            target->y_3C = saved_y;
-            target->z_40 = saved_z;
+            target->position.x = saved_x;
+            target->position.y = saved_y;
+            target->position.z = saved_z;
         }
 
         if (flag_bits & 4) {
@@ -809,7 +756,7 @@ s32 script_cmd_mv3_route(u32 flags, Fn801F8158State *state) {
     }
 
     if (flag_bits & 2) {
-        Fn801F8158Object *current = (Fn801F8158Object *)HOST(state->object);
+        ScriptCmdMv3RouteObject *current = (ScriptCmdMv3RouteObject *)HOST(state->object);
 
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
@@ -829,7 +776,7 @@ s32 script_cmd_mv3_route(u32 flags, Fn801F8158State *state) {
     }
 
     if (flag_bits & 8) {
-        Fn801F8158Object *current = (Fn801F8158Object *)HOST(state->object);
+        ScriptCmdMv3RouteObject *current = (ScriptCmdMv3RouteObject *)HOST(state->object);
 
         if (current->path_24 != 0) {
             spline_path_free(current->path_24);
@@ -865,11 +812,11 @@ s32 script_cmd_mv3_route(u32 flags, Fn801F8158State *state) {
  * reaches state 2. Otherwise it returns 1.
  */
 
-s32 script_cmd_post_tag25(u32 flags, Fn801F8158State *state)
+s32 script_cmd_post_tag25(u32 flags, ScriptCmdMv3RouteState *state)
 {
     u16 flag_bits;
     u8 *cursor;
-    Fn801F8608Object *object;
+    ScriptCmdPostTag25Object *object;
     s32 value;
     u16 high;
 
@@ -943,7 +890,7 @@ s32 script_cmd_post_tag25(u32 flags, Fn801F8158State *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn801F8608Object *)HOST(state->object);
+        object = (ScriptCmdPostTag25Object *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -995,19 +942,19 @@ s32 script_cmd_post_tag25(u32 flags, Fn801F8158State *state)
  * releases the path and entries and returns 0. Flag 8 releases them and returns 1.
  */
 
-s32 script_cmd_load_route_path(u32 flags, Fn801F8158State *state) {
+s32 script_cmd_load_route_path(u32 flags, ScriptCmdMv3RouteState *state) {
     u32 offset;
     u16 flag_bits;
-    Fn801F8158Object *object;
+    ScriptCmdMv3RouteObject *object;
     u8 *entries;
     char *messages;
     u8 *cursor;
     s32 value;
-    Fn801F8158Record *lookup;
+    ScriptCmdMv3RouteRecord *lookup;
     GuestPtr *node;
     void *path;
-    Fn801F8158Actor *actor;
-    Fn801F8158Target *target;
+    FieldActor *actor;
+    FieldActor *target;
     u32 i;
     f32 saved_x;
     f32 saved_y;
@@ -1068,13 +1015,13 @@ s32 script_cmd_load_route_path(u32 flags, Fn801F8158State *state) {
         }
         node = (GuestPtr *)HOST(actor->node_1D8);
         if (node != 0) {
-            target = (Fn801F8158Target *)HOST(node[2]);
+            target = (FieldActor *)HOST(node[2]);
             if (target == 0) {
-                target = (Fn801F8158Target *)actor;
+                target = (FieldActor *)actor;
             }
-            saved_x = target->x_38;
-            saved_y = target->y_3C;
-            saved_z = target->z_40;
+            saved_x = target->position.x;
+            saved_y = target->position.y;
+            saved_z = target->position.z;
             {
                 /* Scratch copy of each node's +0x4 height while the path is built. */
                 f32 *heights;
@@ -1085,7 +1032,7 @@ s32 script_cmd_load_route_path(u32 flags, Fn801F8158State *state) {
                     heights[k] = *(f32 *)(object->entries + k * 0x30 + 0x4);
                 }
                 script_path_snap_ground(object->count, object->entries, target);
-                path = spline_path_build(object->count, object->entries, &target->x_38);
+                path = spline_path_build(object->count, object->entries, &target->position.x);
                 object->path_24 = path;
                 if (path == 0) {
                     return 0;
@@ -1097,9 +1044,9 @@ s32 script_cmd_load_route_path(u32 flags, Fn801F8158State *state) {
                     arena_free_list0(heights);
                 }
             }
-            target->x_38 = saved_x;
-            target->y_3C = saved_y;
-            target->z_40 = saved_z;
+            target->position.x = saved_x;
+            target->position.y = saved_y;
+            target->position.z = saved_z;
         }
 
         if (flag_bits & 4) {
@@ -1115,7 +1062,7 @@ s32 script_cmd_load_route_path(u32 flags, Fn801F8158State *state) {
     }
 
     if (flag_bits & 2) {
-        Fn801F8158Object *current = (Fn801F8158Object *)HOST(state->object);
+        ScriptCmdMv3RouteObject *current = (ScriptCmdMv3RouteObject *)HOST(state->object);
 
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
@@ -1135,7 +1082,7 @@ s32 script_cmd_load_route_path(u32 flags, Fn801F8158State *state) {
     }
 
     if (flag_bits & 8) {
-        Fn801F8158Object *current = (Fn801F8158Object *)HOST(state->object);
+        ScriptCmdMv3RouteObject *current = (ScriptCmdMv3RouteObject *)HOST(state->object);
 
         if (current->path_24 != 0) {
             spline_path_free(current->path_24);
@@ -1233,7 +1180,7 @@ s32 script_cmd_post_type6_tag20(u32 flags, ParserState *state)
         }
         object->state = 0;
         script_command_post_object(state, 6, object->identifier, 0x20,
-                    (*(RuntimeGlobal *)&field_script_state).next_id, object);
+                    (*(FieldScriptState *)&field_script_state).next_id, object);
         state->cursor = GUEST(cursor);
     }
 
@@ -1276,11 +1223,11 @@ s32 script_cmd_post_type6_tag20(u32 flags, ParserState *state)
  * returns 0 once the block reaches state 2. It returns 1 otherwise.
  */
 
-s32 script_cmd_post_type6_tag1a(u32 flags, Fn801F7F98State *state)
+s32 script_cmd_post_type6_tag1a(u32 flags, ScriptCmdPostParamBlockState *state)
 {
     u16 flag_bits;
     u8 *cursor;
-    Fn801F8F7CBlock *block;
+    ScriptCmdPostType6Tag1aBlock *block;
     s32 value;
 
     flag_bits = (u16)flags;
@@ -1310,11 +1257,11 @@ s32 script_cmd_post_type6_tag1a(u32 flags, Fn801F7F98State *state)
         state->cursor_1C = GUEST(cursor);
         block->field_00 = 0;
         script_command_post_object(state, 6, block->field_1A, 0x1A,
-                    (*(Fn801F7F98Global *)&field_script_state).field_08, block);
+                    (*(FieldScriptState *)&field_script_state).next_id, block);
     }
 
     if (flag_bits & 2) {
-        block = (Fn801F8F7CBlock *)HOST(state->block_30);
+        block = (ScriptCmdPostType6Tag1aBlock *)HOST(state->block_30);
         if (state->field_08 == 0) {
             state->field_08 = field_message_post(state->field_20, state->field_24,
                                           state->field_28, state->field_2C);
@@ -1353,11 +1300,11 @@ s32 script_cmd_post_type6_tag1a(u32 flags, Fn801F7F98State *state)
  * returns 1 otherwise.
  */
 
-s32 script_cmd_post_type6_tag19(u32 flags, Fn801F8158State *state)
+s32 script_cmd_post_type6_tag19(u32 flags, ScriptCmdMv3RouteState *state)
 {
     u16 flag_bits;
     u8 *cursor;
-    Fn801F9120Object *object;
+    ScriptCmdPostType6Tag19Object *object;
     s32 value;
 
     flag_bits = (u16)flags;
@@ -1408,7 +1355,7 @@ s32 script_cmd_post_type6_tag19(u32 flags, Fn801F8158State *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn801F9120Object *)HOST(state->object);
+        object = (ScriptCmdPostType6Tag19Object *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -1443,7 +1390,7 @@ s32 script_cmd_post_type6_tag19(u32 flags, Fn801F8158State *state)
  * through effect_intensity_start(2, value). It returns 1 for flag 8, otherwise 0.
  */
 
-s32 script_cmd_transition_fade(u32 flags, ParserState_801F934C *state) {
+s32 script_cmd_transition_fade(u32 flags, ScriptCmdTransitionFadeParserState *state) {
     u8 *cursor;
     s32 value;
     u16 masked_flags = flags;
@@ -1488,7 +1435,7 @@ s32 script_cmd_transition_fade(u32 flags, ParserState_801F934C *state) {
  * through effect_intensity_start(1, value). It returns 1 for flag 8, otherwise 0.
  */
 
-s16 script_cmd_transition_three_value(u32 flags, ParserState_801F934C *state) {
+s16 script_cmd_transition_three_value(u32 flags, ScriptCmdTransitionFadeParserState *state) {
     u8 *cursor;
     s32 first;
     s32 third;
@@ -1505,7 +1452,7 @@ s16 script_cmd_transition_three_value(u32 flags, ParserState_801F934C *state) {
         }
 
         value = script_eval_expression(&cursor);
-        (*(TransitionState *)&script_fade_wave).value_04 = value;
+        (*(ScriptFadeWave *)&script_fade_wave).start = value;
 
         if (3.4028235e38f == *(f32 *)cursor) {
             cursor += 4;
@@ -1514,16 +1461,16 @@ s16 script_cmd_transition_three_value(u32 flags, ParserState_801F934C *state) {
             third = ppc_fctiwz(script_eval_expression(&cursor));
         }
 
-        (*(TransitionState *)&script_fade_wave).value_08 = third;
+        (*(ScriptFadeWave *)&script_fade_wave).count = third;
         state->cursor_1C = GUEST(cursor);
         if (first != 0) {
             fade_wave_secondary_start(1, third, 0.0f, value);
-            (*(TransitionState *)&script_fade_wave).mode_00 = 1;
+            (*(ScriptFadeWave *)&script_fade_wave).active = 1;
         } else {
             fade_wave_primary_start(1, third, 0.0f, value);
-            (*(TransitionState *)&script_fade_wave).mode_00 = 0;
+            (*(ScriptFadeWave *)&script_fade_wave).active = 0;
         }
-        effect_intensity_start(1, (*(TransitionState *)&script_fade_wave).value_04);
+        effect_intensity_start(1, (*(ScriptFadeWave *)&script_fade_wave).start);
     }
 
     if (masked_flags & 8) {
@@ -1546,7 +1493,7 @@ s16 script_cmd_transition_three_value(u32 flags, ParserState_801F934C *state) {
  * passed is ignored). It returns 1 for flag 8, otherwise 0.
  */
 
-int script_cmd_streams_shutdown(u32 flags, ParserState_801F934C *state)
+int script_cmd_streams_shutdown(u32 flags, ScriptCmdTransitionFadeParserState *state)
 {
     u8 *cursor;
     u16 value = flags;
@@ -1574,7 +1521,7 @@ int script_cmd_streams_shutdown(u32 flags, ParserState_801F934C *state)
  * 0.
  */
 
-int script_cmd_release_playback(u32 flags, ParserState_801F934C *state)
+int script_cmd_release_playback(u32 flags, ScriptCmdTransitionFadeParserState *state)
 {
     u8 *cursor;
     u16 value = flags;
@@ -1617,7 +1564,7 @@ int script_cmd_release_playback(u32 flags, ParserState_801F934C *state)
  * Side effects: advances the cursor.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_stop_sound_request(u32 flags, ParserState_801F934C* state) {
+s32 script_cmd_stop_sound_request(u32 flags, ScriptCmdTransitionFadeParserState* state) {
     u16 masked_flags = flags;
     u8* cursor;
     s32 value;
@@ -1663,7 +1610,7 @@ s32 script_cmd_stop_sound_request(u32 flags, ParserState_801F934C* state) {
  * Starts a sound effect (sound_effect_play_wrapper -> sound_effect_play) from three operands and
  * keeps a non-null handle at field_script_state + 0x157C.
  */
-s16 script_cmd_sound_effect(u32 flags, ParserState_801F934C *state) {
+s16 script_cmd_sound_effect(u32 flags, ScriptCmdTransitionFadeParserState *state) {
     u8 *cursor;
     s32 first;
     s8 second;
@@ -1700,7 +1647,7 @@ s16 script_cmd_sound_effect(u32 flags, ParserState_801F934C *state) {
 
         state->cursor_1C = GUEST(cursor);
         if ((result = sound_effect_play_wrapper(first, second, third)) != 0) { /* priority, index, variant */
-            (*(BattleRouteState *)&field_script_state).field_157C = (u32)(__UINTPTR_TYPE__)result;
+            (*(FieldScriptState *)&field_script_state).wait_handle = (u32)(__UINTPTR_TYPE__)result;
         }
     }
 
@@ -1735,7 +1682,7 @@ s16 script_cmd_sound_effect(u32 flags, ParserState_801F934C *state) {
  * Side effects: advances the cursor.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s16 script_cmd_stop_sound_request_from3(u32 flags, ParserState_801F934C* state)
+s16 script_cmd_stop_sound_request_from3(u32 flags, ScriptCmdTransitionFadeParserState* state)
 {
     u16 masked_flags = flags;
     u8* cursor;
@@ -1782,7 +1729,7 @@ s16 script_cmd_stop_sound_request_from3(u32 flags, ParserState_801F934C* state)
  * Passes one decoded integer to sfx_task_stop_sequence, which removes the first linked
  * entry whose owner equals it.
  */
-s32 script_cmd_remove_linked_entry(u32 flags, ParserState_801F934C* state) {
+s32 script_cmd_remove_linked_entry(u32 flags, ScriptCmdTransitionFadeParserState* state) {
     u16 masked_flags = flags;
     u8* cursor;
     s32 value;
@@ -1832,7 +1779,7 @@ s32 script_cmd_remove_linked_entry(u32 flags, ParserState_801F934C* state) {
  * Side effects: advances the cursor.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_positional_sfx(u32 flags, ParserState_801F934C *state) {
+s32 script_cmd_positional_sfx(u32 flags, ScriptCmdTransitionFadeParserState *state) {
     u8 *cursor;
     u16 masked_flags = flags;
     u16 first;
@@ -1941,7 +1888,7 @@ s32 script_cmd_positional_sfx(u32 flags, ParserState_801F934C *state) {
  * Side effects: advances the cursor.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s16 script_cmd_panned_sfx(u32 flags, ParserState_801F934C *state) {
+s16 script_cmd_panned_sfx(u32 flags, ScriptCmdTransitionFadeParserState *state) {
     u16 masked_flags = flags;
     u8 *cursor;
     s32 value;
@@ -2054,7 +2001,7 @@ s16 script_cmd_panned_sfx(u32 flags, ParserState_801F934C *state) {
  * Side effects: advances the cursor.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_plain_sfx(u32 flags, ParserState_801F934C *state)
+s32 script_cmd_plain_sfx(u32 flags, ScriptCmdTransitionFadeParserState *state)
 {
     u8 *cursor;
     s32 first;
@@ -2133,7 +2080,7 @@ s32 script_cmd_plain_sfx(u32 flags, ParserState_801F934C *state)
  * message (flag 8).
  */
 
-s16 script_cmd_sound_effect_priority(u32 flags, ParserState_801F934C *state)
+s16 script_cmd_sound_effect_priority(u32 flags, ScriptCmdTransitionFadeParserState *state)
 {
     u8 *cursor;
     s32 first_value;
@@ -2183,7 +2130,7 @@ s16 script_cmd_sound_effect_priority(u32 flags, ParserState_801F934C *state)
         }
         result = sound_effect_play(first_value, first, second);
         if (result != 0) {
-            (*(BattleRouteState *)&field_script_state).field_157C = (u32)(__UINTPTR_TYPE__)result;
+            (*(FieldScriptState *)&field_script_state).wait_handle = (u32)(__UINTPTR_TYPE__)result;
         }
     }
 
@@ -2208,7 +2155,7 @@ s16 script_cmd_sound_effect_priority(u32 flags, ParserState_801F934C *state)
  * frees it. It returns the flag-8 bit.
  */
 
-s32 script_cmd_dispatch_prefixed(u32 flags, Fn801FA1D0State *state)
+s32 script_cmd_dispatch_prefixed(u32 flags, ScriptCmdDispatchPrefixedState *state)
 {
     u16 masked_flags;
     u8 *base;
@@ -2255,7 +2202,7 @@ s32 script_cmd_dispatch_prefixed(u32 flags, Fn801FA1D0State *state)
  * flag 8, otherwise 0.
  */
 
-s32 script_cmd_convert_duration(u32 flags, ParserState_801F934C *state) {
+s32 script_cmd_convert_duration(u32 flags, ScriptCmdTransitionFadeParserState *state) {
     u16 masked_flags = flags;
     u8 *cursor;
     s32 value;
@@ -2312,7 +2259,7 @@ s32 script_cmd_convert_duration(u32 flags, ParserState_801F934C *state) {
  * Side effects: advances the cursor.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s16 script_cmd_music_request(u32 flags, ParserState_801F934C *state) {
+s16 script_cmd_music_request(u32 flags, ScriptCmdTransitionFadeParserState *state) {
     u16 masked_flags = flags;
     u8 *cursor;
     s8 first;
@@ -2373,7 +2320,7 @@ s16 script_cmd_music_request(u32 flags, ParserState_801F934C *state) {
  * frees both. It returns the flag-8 bit.
  */
 
-s16 script_cmd_dispatch_bpms_bsms(u32 flags, ParserState_801F934C *state) {
+s16 script_cmd_dispatch_bpms_bsms(u32 flags, ScriptCmdTransitionFadeParserState *state) {
     s32 value;
     char *path;
     u8 *cursor;
@@ -2470,11 +2417,11 @@ s16 script_cmd_dispatch_bpms_bsms(u32 flags, ParserState_801F934C *state) {
  *   docs/lessons-learned.md "A script command's parser and its handler must agree on the
  *   payload's widths").
  */
-s32 script_cmd_jump_to_actor(u32 flags, Fn801F8158State *state) {
+s32 script_cmd_jump_to_actor(u32 flags, ScriptCmdMv3RouteState *state) {
     u16 flag_bits;
-    Fn801FA630Object *object;
+    ScriptCmdJumpToActorObject *object;
     void *resource;
-    Fn801FA630Payload *payload;
+    ScriptCmdJumpToActorPayload *payload;
     u8 *cursor;
     s32 value;
     char *message_base;
@@ -2485,7 +2432,7 @@ s32 script_cmd_jump_to_actor(u32 flags, Fn801F8158State *state) {
     if (flags & 1) {
         cursor = (u8 *)HOST(state->cursor);
         cursor += 4;
-        object = arena_allocate_counted_list0(1, sizeof(Fn801FA630Object)); /* 0x44 on the console */
+        object = arena_allocate_counted_list0(1, sizeof(ScriptCmdJumpToActorObject)); /* 0x44 on the console */
         if (object == 0) {
             debug_print_compiled_out(message_base + 0x1A8);
         }
@@ -2618,7 +2565,7 @@ s32 script_cmd_jump_to_actor(u32 flags, Fn801F8158State *state) {
     }
 
     if (flag_bits & 2) {
-        Fn801FA630Object *current = (Fn801FA630Object *)HOST(state->object);
+        ScriptCmdJumpToActorObject *current = (ScriptCmdJumpToActorObject *)HOST(state->object);
 
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
@@ -2641,7 +2588,7 @@ s32 script_cmd_jump_to_actor(u32 flags, Fn801F8158State *state) {
     }
 
     if (flag_bits & 8) {
-        object = (Fn801FA630Object *)HOST(state->object);
+        object = (ScriptCmdJumpToActorObject *)HOST(state->object);
         if (object->resource_34 != 0) {
             arena_free_list0(object->resource_34);
             object->resource_34 = 0;
@@ -2699,21 +2646,21 @@ s32 script_cmd_jump_to_actor(u32 flags, Fn801F8158State *state) {
  * Side effects: allocates; posts an object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_route_path_tag17(u32 flags, Fn801F8158State *state) {
+s32 script_cmd_route_path_tag17(u32 flags, ScriptCmdMv3RouteState *state) {
     u32 offset;
     u16 flag_bits;
-    Fn801F8158Object *object;
+    ScriptCmdMv3RouteObject *object;
     u8 *entries;
     u32 i;
     char *messages;
     u8 *cursor;
     s32 value;
-    Fn801F8158Record *lookup;
-    Fn801FABDCNode *node;
-    Fn801F8158Actor *actor;
+    ScriptCmdMv3RouteRecord *lookup;
+    ScriptCmdRoutePathTag17Node *node;
+    FieldActor *actor;
     s32 k;
     f32 *heights;
-    Fn801F8158Target *target;
+    FieldActor *target;
     f32 saved_x;
     f32 saved_y;
     f32 saved_z;
@@ -2807,30 +2754,30 @@ s32 script_cmd_route_path_tag17(u32 flags, Fn801F8158State *state) {
             lookup = field_index_spawned_object(object->identifier);
             actor = lookup->actor_24;
         }
-        node = (Fn801FABDCNode *)HOST(actor->node_1D8);
+        node = (ScriptCmdRoutePathTag17Node *)HOST(actor->node_1D8);
         if (node != 0) {
-            target = (Fn801F8158Target *)HOST(node->target_08);
+            target = (FieldActor *)HOST(node->target_08);
             if (target == 0) {
-                target = (Fn801F8158Target *)actor;
+                target = (FieldActor *)actor;
             }
-            saved_x = target->x_38;
-            saved_y = target->y_3C;
-            saved_z = target->z_40;
+            saved_x = target->position.x;
+            saved_y = target->position.y;
+            saved_z = target->position.z;
             heights = arena_allocate_counted_list0(1, object->count * 4);
             for (k = 0; k < object->count; k++) {
                 heights[k] = *(f32 *)(object->entries + k * 0x30 + 0x4);
             }
             script_path_snap_ground(object->count, object->entries, target);
-            object->path_24 = spline_path_build(object->count, object->entries, &target->x_38);
+            object->path_24 = spline_path_build(object->count, object->entries, &target->position.x);
             for (i = 0; i < object->count; i++) {
                 *(f32 *)(object->entries + i * 0x30 + 0x4) = heights[i];
             }
             if (heights != 0) {
                 arena_free_list0(heights);
             }
-            target->x_38 = saved_x;
-            target->y_3C = saved_y;
-            target->z_40 = saved_z;
+            target->position.x = saved_x;
+            target->position.y = saved_y;
+            target->position.z = saved_z;
         }
 
         if (flag_bits & 4) {
@@ -2846,7 +2793,7 @@ s32 script_cmd_route_path_tag17(u32 flags, Fn801F8158State *state) {
     }
 
     if (flag_bits & 2) {
-        Fn801F8158Object *current = (Fn801F8158Object *)HOST(state->object);
+        ScriptCmdMv3RouteObject *current = (ScriptCmdMv3RouteObject *)HOST(state->object);
 
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
@@ -2866,7 +2813,7 @@ s32 script_cmd_route_path_tag17(u32 flags, Fn801F8158State *state) {
     }
 
     if (flag_bits & 8) {
-        Fn801F8158Object *current = (Fn801F8158Object *)HOST(state->object);
+        ScriptCmdMv3RouteObject *current = (ScriptCmdMv3RouteObject *)HOST(state->object);
 
         if (current->path_24 != 0) {
             spline_path_free(current->path_24);
@@ -2923,21 +2870,21 @@ s32 script_cmd_route_path_tag17(u32 flags, Fn801F8158State *state) {
  * Side effects: allocates; posts an object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_route_path_b(u32 flags, Fn801F8158State *state) {
+s32 script_cmd_route_path_b(u32 flags, ScriptCmdMv3RouteState *state) {
     u32 offset;
     u16 flag_bits;
-    Fn801F8158Object *object;
+    ScriptCmdMv3RouteObject *object;
     u8 *entries;
     u32 i;
     char *messages;
     u8 *cursor;
     s32 value;
-    Fn801F8158Record *lookup;
-    Fn801FABDCNode *node;
-    Fn801F8158Actor *actor;
+    ScriptCmdMv3RouteRecord *lookup;
+    ScriptCmdRoutePathTag17Node *node;
+    FieldActor *actor;
     s32 k;
     f32 *heights;
-    Fn801F8158Target *target;
+    FieldActor *target;
     f32 saved_x;
     f32 saved_y;
     f32 saved_z;
@@ -3031,30 +2978,30 @@ s32 script_cmd_route_path_b(u32 flags, Fn801F8158State *state) {
             lookup = field_index_spawned_object(object->identifier);
             actor = lookup->actor_24;
         }
-        node = (Fn801FABDCNode *)HOST(actor->node_1D8);
+        node = (ScriptCmdRoutePathTag17Node *)HOST(actor->node_1D8);
         if (node != 0) {
-            target = (Fn801F8158Target *)HOST(node->target_08);
+            target = (FieldActor *)HOST(node->target_08);
             if (target == 0) {
-                target = (Fn801F8158Target *)actor;
+                target = (FieldActor *)actor;
             }
-            saved_x = target->x_38;
-            saved_y = target->y_3C;
-            saved_z = target->z_40;
+            saved_x = target->position.x;
+            saved_y = target->position.y;
+            saved_z = target->position.z;
             heights = arena_allocate_counted_list0(1, object->count * 4);
             for (k = 0; k < object->count; k++) {
                 heights[k] = *(f32 *)(object->entries + k * 0x30 + 0x4);
             }
             script_path_snap_ground(object->count, object->entries, target);
-            object->path_24 = spline_path_build_twin(object->count, object->entries, &target->x_38);
+            object->path_24 = spline_path_build_twin(object->count, object->entries, &target->position.x);
             for (i = 0; i < object->count; i++) {
                 *(f32 *)(object->entries + i * 0x30 + 0x4) = heights[i];
             }
             if (heights != 0) {
                 arena_free_list0(heights);
             }
-            target->x_38 = saved_x;
-            target->y_3C = saved_y;
-            target->z_40 = saved_z;
+            target->position.x = saved_x;
+            target->position.y = saved_y;
+            target->position.z = saved_z;
         }
 
         if (flag_bits & 4) {
@@ -3070,7 +3017,7 @@ s32 script_cmd_route_path_b(u32 flags, Fn801F8158State *state) {
     }
 
     if (flag_bits & 2) {
-        Fn801F8158Object *current = (Fn801F8158Object *)HOST(state->object);
+        ScriptCmdMv3RouteObject *current = (ScriptCmdMv3RouteObject *)HOST(state->object);
 
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
@@ -3090,7 +3037,7 @@ s32 script_cmd_route_path_b(u32 flags, Fn801F8158State *state) {
     }
 
     if (flag_bits & 8) {
-        Fn801F8158Object *current = (Fn801F8158Object *)HOST(state->object);
+        ScriptCmdMv3RouteObject *current = (ScriptCmdMv3RouteObject *)HOST(state->object);
 
         if (current->path_24 != 0) {
             spline_path_free(current->path_24);
@@ -3147,21 +3094,21 @@ s32 script_cmd_route_path_b(u32 flags, Fn801F8158State *state) {
  * Side effects: allocates; posts an object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_route_path_c(u32 flags, Fn801F8158State *state) {
+s32 script_cmd_route_path_c(u32 flags, ScriptCmdMv3RouteState *state) {
     u32 offset;
     u16 flag_bits;
-    Fn801F8158Object *object;
+    ScriptCmdMv3RouteObject *object;
     u8 *entries;
     u32 i;
     char *messages;
     u8 *cursor;
     s32 value;
-    Fn801F8158Record *lookup;
-    Fn801FABDCNode *node;
-    Fn801F8158Actor *actor;
+    ScriptCmdMv3RouteRecord *lookup;
+    ScriptCmdRoutePathTag17Node *node;
+    FieldActor *actor;
     s32 k;
     f32 *heights;
-    Fn801F8158Target *target;
+    FieldActor *target;
     f32 saved_x;
     f32 saved_y;
     f32 saved_z;
@@ -3255,30 +3202,30 @@ s32 script_cmd_route_path_c(u32 flags, Fn801F8158State *state) {
             lookup = field_index_spawned_object(object->identifier);
             actor = lookup->actor_24;
         }
-        node = (Fn801FABDCNode *)HOST(actor->node_1D8);
+        node = (ScriptCmdRoutePathTag17Node *)HOST(actor->node_1D8);
         if (node != 0) {
-            target = (Fn801F8158Target *)HOST(node->target_08);
+            target = (FieldActor *)HOST(node->target_08);
             if (target == 0) {
-                target = (Fn801F8158Target *)actor;
+                target = (FieldActor *)actor;
             }
-            saved_x = target->x_38;
-            saved_y = target->y_3C;
-            saved_z = target->z_40;
+            saved_x = target->position.x;
+            saved_y = target->position.y;
+            saved_z = target->position.z;
             heights = arena_allocate_counted_list0(1, object->count * 4);
             for (k = 0; k < object->count; k++) {
                 heights[k] = *(f32 *)(object->entries + k * 0x30 + 0x4);
             }
             script_path_snap_ground(object->count, object->entries, target);
-            object->path_24 = spline_path_build(object->count, object->entries, &target->x_38);
+            object->path_24 = spline_path_build(object->count, object->entries, &target->position.x);
             for (i = 0; i < object->count; i++) {
                 *(f32 *)(object->entries + i * 0x30 + 0x4) = heights[i];
             }
             if (heights != 0) {
                 arena_free_list0(heights);
             }
-            target->x_38 = saved_x;
-            target->y_3C = saved_y;
-            target->z_40 = saved_z;
+            target->position.x = saved_x;
+            target->position.y = saved_y;
+            target->position.z = saved_z;
         }
 
         if (flag_bits & 4) {
@@ -3294,7 +3241,7 @@ s32 script_cmd_route_path_c(u32 flags, Fn801F8158State *state) {
     }
 
     if (flag_bits & 2) {
-        Fn801F8158Object *current = (Fn801F8158Object *)HOST(state->object);
+        ScriptCmdMv3RouteObject *current = (ScriptCmdMv3RouteObject *)HOST(state->object);
 
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
@@ -3314,7 +3261,7 @@ s32 script_cmd_route_path_c(u32 flags, Fn801F8158State *state) {
     }
 
     if (flag_bits & 8) {
-        Fn801F8158Object *current = (Fn801F8158Object *)HOST(state->object);
+        ScriptCmdMv3RouteObject *current = (ScriptCmdMv3RouteObject *)HOST(state->object);
 
         if (current->path_24 != 0) {
             spline_path_free(current->path_24);
@@ -3362,10 +3309,10 @@ s32 script_cmd_route_path_c(u32 flags, Fn801F8158State *state) {
  * Side effects: allocates; posts an object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_post_type6_tag12(u32 flags, Fn801FBBA8State *state)
+s32 script_cmd_post_type6_tag12(u32 flags, ScriptCmdPostType6Tag12State *state)
 {
     u32 masked_flags;
-    Fn801FBBA8Block *block;
+    ScriptCmdPostType6Tag12Block *block;
     u8 *cursor;
     s32 value;
 
@@ -3405,12 +3352,12 @@ s32 script_cmd_post_type6_tag12(u32 flags, Fn801FBBA8State *state)
         block->field_24 = script_eval_expression(&cursor);
         block->field_00 = 0;
         script_command_post_object(state, 6, block->field_18, 0x12,
-                    (*(Fn801FBBA8Global *)&field_script_state).field_08, block);
+                    (*(FieldScriptState *)&field_script_state).next_id, block);
         state->cursor_1C = GUEST(cursor);
     }
 
     if (masked_flags & 2) {
-        block = (Fn801FBBA8Block *)HOST(state->block_30);
+        block = (ScriptCmdPostType6Tag12Block *)HOST(state->block_30);
         if (state->field_08 == 0) {
             state->field_08 = field_message_post(state->field_20, state->field_24,
                                           state->field_28, state->field_2C);
@@ -3461,10 +3408,10 @@ s32 script_cmd_post_type6_tag12(u32 flags, Fn801FBBA8State *state)
  * Side effects: allocates; posts an object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_post_type6_tag14(u32 flags, Fn801F7F98State *state) {
+s32 script_cmd_post_type6_tag14(u32 flags, ScriptCmdPostParamBlockState *state) {
     u16 flag_bits;
     u8 *cursor;
-    Fn801FBD9CBlock *block;
+    ScriptCmdPostType6Tag14Block *block;
     s32 value;
 
     flag_bits = (u16)flags;
@@ -3505,13 +3452,13 @@ s32 script_cmd_post_type6_tag14(u32 flags, Fn801F7F98State *state) {
         block->field_24 = script_eval_expression(&cursor);
         block->field_00 = 0;
         script_command_post_object(state, 6, block->field_18, 0x14,
-                    (*(Fn801F7F98Global *)&field_script_state).field_08, block);
+                    (*(FieldScriptState *)&field_script_state).next_id, block);
         state->cursor_1C = GUEST(cursor);
         skies_quick_door_command(0); /* skies: --quick-doors, the door swings (src/features/quickmove) */
     }
 
     if (flag_bits & 2) {
-        block = (Fn801FBD9CBlock *)HOST(state->block_30);
+        block = (ScriptCmdPostType6Tag14Block *)HOST(state->block_30);
         if (state->field_08 == 0) {
             state->field_08 = field_message_post(state->field_20, state->field_24,
                                           state->field_28, state->field_2C);
@@ -3562,9 +3509,9 @@ s32 script_cmd_post_type6_tag14(u32 flags, Fn801F7F98State *state) {
  * Side effects: allocates; posts an object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_post_type6_tag13(u32 flags, Fn801FBF90State *state) {
+s32 script_cmd_post_type6_tag13(u32 flags, ScriptCmdPostType6Tag13State *state) {
     u16 flag_bits;
-    Fn801FBF90Block *block;
+    ScriptCmdPostType6Tag13Block *block;
     u8 *cursor;
     s32 value;
 
@@ -3605,12 +3552,12 @@ s32 script_cmd_post_type6_tag13(u32 flags, Fn801FBF90State *state) {
         block->field_24 = script_eval_expression(&cursor);
         block->state = 0;
         script_command_post_object(state, 6, block->identifier, 0x13,
-                    (*(Fn801FBF90Global *)&field_script_state).instance, block);
+                    (*(FieldScriptState *)&field_script_state).next_id, block);
         state->cursor = GUEST(cursor);
     }
 
     if (flag_bits & 2) {
-        block = (Fn801FBF90Block *)HOST(state->block);
+        block = (ScriptCmdPostType6Tag13Block *)HOST(state->block);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -3663,9 +3610,9 @@ s32 script_cmd_post_type6_tag13(u32 flags, Fn801FBF90State *state) {
  * Side effects: allocates; posts an object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_post_type6_tag0b(u32 flags, Fn801FBF90State *state) {
+s32 script_cmd_post_type6_tag0b(u32 flags, ScriptCmdPostType6Tag13State *state) {
     u16 flag_bits;
-    Fn801FC184Block *block;
+    ScriptCmdPostType6Tag0bBlock *block;
     u8 *cursor;
     s32 value;
 
@@ -3728,11 +3675,11 @@ s32 script_cmd_post_type6_tag0b(u32 flags, Fn801FBF90State *state) {
 
         block->state = 0;
         script_command_post_object(state, 6, block->identifier, 0xB,
-                    (*(RuntimeGlobal *)&field_script_state).next_id, block);
+                    (*(FieldScriptState *)&field_script_state).next_id, block);
     }
 
     if (flag_bits & 2) {
-        Fn801FC184Block *current = (Fn801FC184Block *)HOST(state->block);
+        ScriptCmdPostType6Tag0bBlock *current = (ScriptCmdPostType6Tag0bBlock *)HOST(state->block);
 
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
@@ -3785,9 +3732,9 @@ s32 script_cmd_post_type6_tag0b(u32 flags, Fn801FBF90State *state) {
  * Side effects: allocates; posts an object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_post_type6_tag0a(u32 flags, Fn801F8158State *state) {
+s32 script_cmd_post_type6_tag0a(u32 flags, ScriptCmdMv3RouteState *state) {
     u16 flag_bits;
-    Fn801FC408Object *object;
+    ScriptCmdPostType6Tag0aObject *object;
     u8 *cursor;
     s32 value;
 
@@ -3852,7 +3799,7 @@ s32 script_cmd_post_type6_tag0a(u32 flags, Fn801F8158State *state) {
     }
 
     if (flag_bits & 2) {
-        Fn801FC408Object *current = (Fn801FC408Object *)HOST(state->object);
+        ScriptCmdPostType6Tag0aObject *current = (ScriptCmdPostType6Tag0aObject *)HOST(state->object);
 
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
@@ -3897,10 +3844,10 @@ s32 script_cmd_post_type6_tag0a(u32 flags, Fn801F8158State *state) {
  * frees the entries and returns 0. Flag 8 frees the entries and returns 1.
  */
 
-s32 script_cmd_parse_route_object(u32 flags, Fn801F8158State *state) {
+s32 script_cmd_parse_route_object(u32 flags, ScriptCmdMv3RouteState *state) {
     u32 offset;
     u16 flag_bits;
-    Fn801FC68CObject *object;
+    ScriptCmdParseRouteObjectObject *object;
     u8 *entries;
     u32 i;
     char *messages;
@@ -4006,7 +3953,7 @@ s32 script_cmd_parse_route_object(u32 flags, Fn801F8158State *state) {
     }
 
     if (flag_bits & 2) {
-        Fn801FC68CObject *current = (Fn801FC68CObject *)HOST(state->object);
+        ScriptCmdParseRouteObjectObject *current = (ScriptCmdParseRouteObjectObject *)HOST(state->object);
 
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
@@ -4025,7 +3972,7 @@ s32 script_cmd_parse_route_object(u32 flags, Fn801F8158State *state) {
     }
 
     if (flag_bits & 8) {
-        Fn801FC68CObject *current = (Fn801FC68CObject *)HOST(state->object);
+        ScriptCmdParseRouteObjectObject *current = (ScriptCmdParseRouteObjectObject *)HOST(state->object);
 
         if (current->entries != 0) {
             arena_free_list0(current->entries);
@@ -4079,21 +4026,21 @@ s32 script_cmd_parse_route_object(u32 flags, Fn801F8158State *state) {
  * Side effects: allocates; posts an object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_route_path_tag6(u32 flags, Fn801F8158State *state) {
+s32 script_cmd_route_path_tag6(u32 flags, ScriptCmdMv3RouteState *state) {
     u32 offset;
     u16 flag_bits;
-    Fn801F8158Object *object;
+    ScriptCmdMv3RouteObject *object;
     u8 *entries;
     u32 i;
     char *messages;
     u8 *cursor;
     s32 value;
-    Fn801F8158Record *lookup;
-    Fn801FABDCNode *node;
-    Fn801F8158Actor *actor;
+    ScriptCmdMv3RouteRecord *lookup;
+    ScriptCmdRoutePathTag17Node *node;
+    FieldActor *actor;
     s32 k;
     f32 *heights;
-    Fn801F8158Target *target;
+    FieldActor *target;
     f32 saved_x;
     f32 saved_y;
     f32 saved_z;
@@ -4187,30 +4134,30 @@ s32 script_cmd_route_path_tag6(u32 flags, Fn801F8158State *state) {
             lookup = field_index_spawned_object(object->identifier);
             actor = lookup->actor_24;
         }
-        node = (Fn801FABDCNode *)HOST(actor->node_1D8);
+        node = (ScriptCmdRoutePathTag17Node *)HOST(actor->node_1D8);
         if (node != 0) {
-            target = (Fn801F8158Target *)HOST(node->target_08);
+            target = (FieldActor *)HOST(node->target_08);
             if (target == 0) {
-                target = (Fn801F8158Target *)actor;
+                target = (FieldActor *)actor;
             }
-            saved_x = target->x_38;
-            saved_y = target->y_3C;
-            saved_z = target->z_40;
+            saved_x = target->position.x;
+            saved_y = target->position.y;
+            saved_z = target->position.z;
             heights = arena_allocate_counted_list0(1, object->count * 4);
             for (k = 0; k < object->count; k++) {
                 heights[k] = *(f32 *)(object->entries + k * 0x30 + 0x4);
             }
             script_path_snap_ground(object->count, object->entries, target);
-            object->path_24 = spline_path_build_twin(object->count, object->entries, &target->x_38);
+            object->path_24 = spline_path_build_twin(object->count, object->entries, &target->position.x);
             for (i = 0; i < object->count; i++) {
                 *(f32 *)(object->entries + i * 0x30 + 0x4) = heights[i];
             }
             if (heights != 0) {
                 arena_free_list0(heights);
             }
-            target->x_38 = saved_x;
-            target->y_3C = saved_y;
-            target->z_40 = saved_z;
+            target->position.x = saved_x;
+            target->position.y = saved_y;
+            target->position.z = saved_z;
         }
 
         if (flag_bits & 4) {
@@ -4226,7 +4173,7 @@ s32 script_cmd_route_path_tag6(u32 flags, Fn801F8158State *state) {
     }
 
     if (flag_bits & 2) {
-        Fn801F8158Object *current = (Fn801F8158Object *)HOST(state->object);
+        ScriptCmdMv3RouteObject *current = (ScriptCmdMv3RouteObject *)HOST(state->object);
 
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
@@ -4246,7 +4193,7 @@ s32 script_cmd_route_path_tag6(u32 flags, Fn801F8158State *state) {
     }
 
     if (flag_bits & 8) {
-        Fn801F8158Object *current = (Fn801F8158Object *)HOST(state->object);
+        ScriptCmdMv3RouteObject *current = (ScriptCmdMv3RouteObject *)HOST(state->object);
 
         if (current->path_24 != 0) {
             spline_path_free(current->path_24);

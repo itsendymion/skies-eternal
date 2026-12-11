@@ -3,6 +3,7 @@
  */
 
 #include "guest.h"
+#include "collision_match_context.h"
 
 typedef signed int s32;
 typedef unsigned char u8;
@@ -17,34 +18,34 @@ typedef struct Vec3 {
     f32 z;
 } Vec3;
 
-typedef struct Fn802205E0Box {
+typedef struct VolumePushCapsuleEndFromBoxBox {
     Vec3 corner[8];
-} Fn802205E0Box;
+} VolumePushCapsuleEndFromBoxBox;
 
-typedef struct Fn802205E0Plane {
+typedef struct VolumePushCapsuleEndFromBoxPlane {
     Vec3 point;
     Vec3 normal;
-} Fn802205E0Plane;
+} VolumePushCapsuleEndFromBoxPlane;
 
-typedef struct Fn802205E0Edge {
+typedef struct VolumePushCapsuleEndFromBoxEdge {
     Vec3 origin;
     Vec3 direction;
-} Fn802205E0Edge;
+} VolumePushCapsuleEndFromBoxEdge;
 
-typedef struct Fn802205E0Sphere {
+typedef struct VolumePushCapsuleEndFromBoxSphere {
     u8 pad_00[0xC];
     Vec3 position;
     f32 radius;
-} Fn802205E0Sphere;
+} VolumePushCapsuleEndFromBoxSphere;
 
-typedef struct Fn802205E0Face {
+typedef struct VolumePushCapsuleEndFromBoxFace {
     u8 pad_00[8];
-} Fn802205E0Face;
+} VolumePushCapsuleEndFromBoxFace;
 
-typedef struct Fn80220B14Sphere {
+typedef struct VolumePushSphereFromBoxSphere {
     Vec3 position;
     f32 radius;
-} Fn80220B14Sphere;
+} VolumePushSphereFromBoxSphere;
 
 typedef struct Capsule {
     Vec3 endpoint_a;
@@ -62,11 +63,11 @@ typedef struct Sphere {
     f32 radius;
 } Sphere;
 
-typedef struct Segment_80221AAC {
+typedef struct VolumePushSphereFromCapsuleSegment {
     Vec3 start;
     Vec3 end;
     f32 radius;
-} Segment_80221AAC;
+} VolumePushSphereFromCapsuleSegment;
 
 typedef struct Line {
     Vec3 point;
@@ -80,26 +81,26 @@ typedef struct Vec3f {
     f32 w;
 } Vec3f;
 
-typedef struct Fn80222010Vec3u {
+typedef struct CollisionListNewCapsuleVec3u {
     u32 x;
     u32 y;
     u32 z;
-} Fn80222010Vec3u;
+} CollisionListNewCapsuleVec3u;
 
-typedef struct Fn80222010Pair {
+typedef struct CollisionListNewCapsulePair {
     u32 first;
     u32 second;
-} Fn80222010Pair;
+} CollisionListNewCapsulePair;
 
-typedef struct Fn80222010Input {
-    Fn80222010Pair field_00;
+typedef struct CollisionListNewCapsuleInput {
+    CollisionListNewCapsulePair field_00;
     u32 field_08;
-    Fn80222010Pair field_0c;
+    CollisionListNewCapsulePair field_0c;
     u32 field_14;
     f32 field_18;
-} Fn80222010Input;
+} CollisionListNewCapsuleInput;
 
-typedef struct Fn80222010Object {
+typedef struct CollisionListNewCapsuleObject {
     u32 field_00;
     u32 field_04;
     u32 field_08;
@@ -115,9 +116,9 @@ typedef struct Fn80222010Object {
     u32 field_2c;
     u32 field_30;
     u32 field_34;
-    Fn80222010Pair field_38;
+    CollisionListNewCapsulePair field_38;
     u32 field_40;
-    Fn80222010Pair field_44;
+    CollisionListNewCapsulePair field_44;
     u32 field_4c;
     f32 field_50;
     u32 field_54;
@@ -129,16 +130,16 @@ typedef struct Fn80222010Object {
     u32 field_6c;
     Vec3 vector_70;
     Vec3 vector_7c;
-    Fn80222010Vec3u vector_88;
-} Fn80222010Object;
+    CollisionListNewCapsuleVec3u vector_88;
+} CollisionListNewCapsuleObject;
 
-typedef struct Fn80222128Input {
-    Fn80222010Pair field_00;
+typedef struct CollisionListNewSphereInput {
+    CollisionListNewCapsulePair field_00;
     u32 field_08;
     f32 field_0c;
-} Fn80222128Input;
+} CollisionListNewSphereInput;
 
-typedef struct Fn80222128Object {
+typedef struct CollisionListNewSphereObject {
     u32 field_00;
     u32 field_04;
     u32 field_08;
@@ -154,7 +155,7 @@ typedef struct Fn80222128Object {
     u32 field_2c;
     u32 field_30;
     u32 field_34;
-    Fn80222010Pair field_38;
+    CollisionListNewCapsulePair field_38;
     u32 field_40;
     f32 field_44;
     u32 field_48;
@@ -163,30 +164,30 @@ typedef struct Fn80222128Object {
     u32 field_54;
     Vec3 vector_58;
     Vec3 vector_64;
-    Fn80222010Vec3u vector_70;
-} Fn80222128Object;
+    CollisionListNewCapsuleVec3u vector_70;
+} CollisionListNewSphereObject;
 
-typedef struct Fn80222224Vec3s32 {
+typedef struct CollisionListNewBoxVec3s32 {
     s32 x;
     s32 y;
     s32 z;
-} Fn80222224Vec3s32;
+} CollisionListNewBoxVec3s32;
 
-typedef struct Fn80222224Record {
+typedef struct CollisionListNewBoxRecord {
     u32 first;
     u32 second;
     u32 third;
-} Fn80222224Record;
+} CollisionListNewBoxRecord;
 
-typedef struct Fn80222224Descriptor {
-    Fn80222224Record records[8];
-} Fn80222224Descriptor;
+typedef struct CollisionListNewBoxDescriptor {
+    CollisionListNewBoxRecord records[8];
+} CollisionListNewBoxDescriptor;
 
-typedef struct Fn80222224Input {
-    Fn80222224Descriptor descriptor;
-} Fn80222224Input;
+typedef struct CollisionListNewBoxInput {
+    CollisionListNewBoxDescriptor descriptor;
+} CollisionListNewBoxInput;
 
-typedef struct Fn80222224Object {
+typedef struct CollisionListNewBoxObject {
     u32 field_00;
     u32 field_04;
     u32 field_08;
@@ -202,32 +203,32 @@ typedef struct Fn80222224Object {
     u32 field_2c;
     u32 field_30;
     u32 field_34;
-    Fn80222224Descriptor descriptor;
+    CollisionListNewBoxDescriptor descriptor;
     u8 pad_98[0x60];
     Vec3 vector_f8;
     Vec3 vector_104;
-    Fn80222224Vec3s32 vector_110;
-} Fn80222224Object;
+    CollisionListNewBoxVec3s32 vector_110;
+} CollisionListNewBoxObject;
 
-typedef struct ShapeHeader802223E4 {
+typedef struct CollisionShapeTestCapsuleShapeHeader {
     s32 kind_00;
-} ShapeHeader802223E4;
+} CollisionShapeTestCapsuleShapeHeader;
 
-typedef struct BoxShape802223E4 {
+typedef struct CollisionShapeTestCapsuleBoxShape {
     s32 kind_00;
     Vec3 points_04[8];
     Vec3 world_points_64[8];
-} BoxShape802223E4;
+} CollisionShapeTestCapsuleBoxShape;
 
-typedef struct SphereShape802223E4 {
+typedef struct CollisionShapeTestCapsuleSphereShape {
     s32 kind_00;
     Vec3 center_04;
     f32 radius_10;
     Vec3 world_center_14;
     f32 world_radius_20;
-} SphereShape802223E4;
+} CollisionShapeTestCapsuleSphereShape;
 
-typedef struct CapsuleShape802223E4 {
+typedef struct CollisionShapeTestCapsuleCapsuleShape {
     s32 kind_00;
     Vec3 start_04;
     Vec3 end_10;
@@ -235,24 +236,24 @@ typedef struct CapsuleShape802223E4 {
     Vec3 world_start_20;
     Vec3 world_end_2C;
     f32 world_radius_38;
-} CapsuleShape802223E4;
+} CollisionShapeTestCapsuleCapsuleShape;
 
-typedef struct ResourceEntry80222838 {
+typedef struct CollisionListUpdateWorldResourceEntry {
     s32 type;
-} ResourceEntry80222838;
+} CollisionListUpdateWorldResourceEntry;
 
-typedef struct Resource80222838 {
+typedef struct CollisionListUpdateWorldResource {
     u8 pad_00[0x0C];
     s16 count_0C;
     u8 pad_0E[0x0A];
     unsigned int position_18 /* guest address: Vec3 * */;
     unsigned int scale_1C /* guest address: Vec3 * */;
-    unsigned int rotation_20 /* guest address: Fn80222224Vec3s32 * */;
+    unsigned int rotation_20 /* guest address: CollisionListNewBoxVec3s32 * */;
     unsigned int position2_24 /* guest address: Vec3 * */;
-    unsigned int rotation2_28 /* guest address: Fn80222224Vec3s32 * */;
+    unsigned int rotation2_28 /* guest address: CollisionListNewBoxVec3s32 * */;
     u8 pad_2C[0x08];
-    ResourceEntry80222838 entries_34[1];
-} Resource80222838;
+    CollisionListUpdateWorldResourceEntry entries_34[1];
+} CollisionListUpdateWorldResource;
 
 typedef struct RouteResourceNode {
     unsigned char pad_00[0x2C];
@@ -260,13 +261,13 @@ typedef struct RouteResourceNode {
     unsigned int next_30 /* guest address: struct RouteResourceNode * */;
 } RouteResourceNode;
 
-typedef struct RouteResourceNode_802229F8 {
+typedef struct CollisionSortedNodeInsertRouteResourceNode {
     unsigned char pad_00[0x0E];
     u16 order_0E;
     unsigned char pad_10[0x1C];
-    unsigned int prev_2C /* guest address: struct RouteResourceNode_802229F8 * */;
-    unsigned int next_30 /* guest address: struct RouteResourceNode_802229F8 * */;
-} RouteResourceNode_802229F8;
+    unsigned int prev_2C /* guest address: struct CollisionSortedNodeInsertRouteResourceNode * */;
+    unsigned int next_30 /* guest address: struct CollisionSortedNodeInsertRouteResourceNode * */;
+} CollisionSortedNodeInsertRouteResourceNode;
 
 typedef struct RouteMatchNode {
     s32 type_00;
@@ -287,41 +288,29 @@ typedef struct RouteMatchRoot {
     RouteMatchNode entries_34[1];
 } RouteMatchRoot;
 
-typedef struct RouteMatchContext {
-    unsigned char pad_00[0x0C];
-    s32 active_type_0C;
-    GuestPtr left_node_10;
-    u32 left_resource_14;
-    s32 helper_type_18;
-    GuestPtr right_node_1C;
-    u32 right_resource_20;
-} RouteMatchContext;
-
-_Static_assert(sizeof(Fn80222010Input) == 0x1C, "the capsule template is seven retail words");
-_Static_assert(__builtin_offsetof(Fn80222010Object, field_34) == 0x34, "the volume list header keeps its retail 0x34 bytes");
-_Static_assert(__builtin_offsetof(Fn80222010Object, vector_70) == 0x70, "the capsule volume keeps its retail 0x3C bytes");
-_Static_assert(sizeof(Fn80222010Object) == 0x94, "the object is the retail 0x94-byte block");
-_Static_assert(__builtin_offsetof(Fn80222128Object, field_34) == 0x34, "the volume list header keeps its retail 0x34 bytes");
-_Static_assert(__builtin_offsetof(Fn80222128Object, vector_58) == 0x58, "the sphere volume keeps its retail 0x24 bytes");
-_Static_assert(sizeof(Fn80222128Object) == 0x7C, "the object is the retail 0x7C-byte block");
-_Static_assert(__builtin_offsetof(Fn80222224Object, field_34) == 0x34, "the volume list header keeps its retail 0x34 bytes");
-_Static_assert(__builtin_offsetof(Fn80222224Object, vector_f8) == 0xF8, "the box volume keeps its retail 0xC4 bytes");
-_Static_assert(sizeof(Fn80222224Object) == 0x11C, "the object is the retail 0x11C-byte block");
+_Static_assert(sizeof(CollisionListNewCapsuleInput) == 0x1C, "the capsule template is seven retail words");
+_Static_assert(__builtin_offsetof(CollisionListNewCapsuleObject, field_34) == 0x34, "the volume list header keeps its retail 0x34 bytes");
+_Static_assert(__builtin_offsetof(CollisionListNewCapsuleObject, vector_70) == 0x70, "the capsule volume keeps its retail 0x3C bytes");
+_Static_assert(sizeof(CollisionListNewCapsuleObject) == 0x94, "the object is the retail 0x94-byte block");
+_Static_assert(__builtin_offsetof(CollisionListNewSphereObject, field_34) == 0x34, "the volume list header keeps its retail 0x34 bytes");
+_Static_assert(__builtin_offsetof(CollisionListNewSphereObject, vector_58) == 0x58, "the sphere volume keeps its retail 0x24 bytes");
+_Static_assert(sizeof(CollisionListNewSphereObject) == 0x7C, "the object is the retail 0x7C-byte block");
+_Static_assert(__builtin_offsetof(CollisionListNewBoxObject, field_34) == 0x34, "the volume list header keeps its retail 0x34 bytes");
+_Static_assert(__builtin_offsetof(CollisionListNewBoxObject, vector_f8) == 0xF8, "the box volume keeps its retail 0xC4 bytes");
+_Static_assert(sizeof(CollisionListNewBoxObject) == 0x11C, "the object is the retail 0x11C-byte block");
 _Static_assert(__builtin_offsetof(RouteMatchRoot, entries_34) == 0x34, "the volume list header keeps its retail 0x34 bytes");
-_Static_assert(__builtin_offsetof(RouteMatchContext, helper_type_18) == 0x18, "the match context keeps its retail layout");
-_Static_assert(sizeof(RouteMatchContext) == 0x24, "collision_match_context is 0x24 retail bytes");
 
-extern Fn802205E0Face box_faces_for_sphere[];
-extern Fn802205E0Face box_faces_for_capsule[];
-extern RouteMatchContext collision_match_context;
+extern VolumePushCapsuleEndFromBoxFace box_faces_for_sphere[];
+extern VolumePushCapsuleEndFromBoxFace box_faces_for_capsule[];
+extern CollisionMatchContext collision_match_context;
 extern s16 collision_volume_count;
 extern void *collision_volume_list_tail;
 extern void *collision_volume_list;
 
-extern s32 face_point_in_triangle(f32 u, f32 v, Fn802205E0Face *face, Vec3 *corners);
-extern s32 point_in_quad_xy(f32 u, f32 v, Fn802205E0Face *face, Vec3 *corners);
+extern s32 face_point_in_triangle(f32 u, f32 v, VolumePushCapsuleEndFromBoxFace *face, Vec3 *corners);
+extern s32 point_in_quad_xy(f32 u, f32 v, VolumePushCapsuleEndFromBoxFace *face, Vec3 *corners);
 extern void arena_free_list0_clone(void *handle);
-extern Fn80222010Object *arena_allocate_counted_flagged_list0(s32 count, s32 size);
+extern CollisionListNewCapsuleObject *arena_allocate_counted_flagged_list0(s32 count, s32 size);
 extern s32 geometry_boxes_intersect(void *target, Vec3 *points);
 extern s32 geometry_box_capsule_intersect(Vec3 *points, void *target);
 extern s32 geometry_box_sphere_intersect(Vec3 *points, void *target);
@@ -329,8 +318,8 @@ extern s32 geometry_capsules_intersect(void *target, Vec3 *capsule);
 extern s32 geometry_sphere_capsule_intersect(Vec3 *sphere, void *target);
 extern s32 geometry_spheres_intersect(void *target, Vec3 *sphere);
 extern void geometry_closest_points_of_lines(Segment *left, Segment *right, Vec3 *left_closest, Vec3 *right_closest);
-extern f32 geometry_point_line_distance(Vec3 *point, Fn802205E0Edge *edge, Vec3 *projected);
-extern f32 geometry_point_plane_distance(Vec3 *point, Fn802205E0Plane *plane, Vec3 *projected);
+extern f32 geometry_point_line_distance(Vec3 *point, VolumePushCapsuleEndFromBoxEdge *edge, Vec3 *projected);
+extern f32 geometry_point_plane_distance(Vec3 *point, VolumePushCapsuleEndFromBoxPlane *plane, Vec3 *projected);
 extern void geometry_three_point_normal(Vec3 *a, Vec3 *b, Vec3 *c, Vec3 *normal);
 extern void render_matrix_transform_point(void *matrix, Vec3 *input, Vec3 *output);
 extern void render_matrix_rotate_yxz(void *matrix, s32 x, s32 y, s32 z);
@@ -340,26 +329,26 @@ extern void render_matrix_set_identity(void *matrix);
 extern f32 vector_normalise(Vec3 *vector);
 extern void *memset(void *destination, s32 value, u32 size);
 
-void volume_push_capsule_end_from_box(Vec3 *result, Fn802205E0Sphere *sphere, Fn802205E0Box *box);
-void volume_push_sphere_from_box(Vec3 *result, Fn80220B14Sphere *sphere, Fn802205E0Box *box);
+void volume_push_capsule_end_from_box(Vec3 *result, VolumePushCapsuleEndFromBoxSphere *sphere, VolumePushCapsuleEndFromBoxBox *box);
+void volume_push_sphere_from_box(Vec3 *result, VolumePushSphereFromBoxSphere *sphere, VolumePushCapsuleEndFromBoxBox *box);
 void box_corners_sort(Vec3 *records);
 void volume_push_capsule_from_capsule(Vec3 *out, Capsule *left, Capsule *right);
-void volume_push_sphere_from_capsule(Vec3 *out, Sphere *sphere, Segment_80221AAC *segment);
+void volume_push_sphere_from_capsule(Vec3 *out, Sphere *sphere, VolumePushSphereFromCapsuleSegment *segment);
 void volume_push_sphere_from_sphere(Vec3f *out, Vec3f *left, Vec3f *right);
 void volume_push_box_from_shape(Vec3 *out, void *left, void *right);
 void volume_push_out(Vec3 *out, void *left, void *right);
-Fn80222010Object *collision_list_new_capsule(Fn80222010Input *input);
-Fn80222128Object *collision_list_new_sphere(Fn80222128Input *input);
-Fn80222224Object *collision_list_new_box(Fn80222224Input *input);
+CollisionListNewCapsuleObject *collision_list_new_capsule(CollisionListNewCapsuleInput *input);
+CollisionListNewSphereObject *collision_list_new_sphere(CollisionListNewSphereInput *input);
+CollisionListNewBoxObject *collision_list_new_box(CollisionListNewBoxInput *input);
 void *collision_shape_test_capsule(void *target, void *shape);
 void *collision_shape_test_sphere(void *target, void *shape);
 void *collision_shape_test_box(void *target, void *shape);
 void *collision_shape_to_world(void *matrix, Vec3 *scale, void *shape);
-void collision_list_update_world(Resource80222838 *resource);
+void collision_list_update_world(CollisionListUpdateWorldResource *resource);
 void collision_sorted_list_empty(void);
 void collision_sorted_node_remove(void *handle);
 void collision_list_unlink(RouteResourceNode* node);
-void collision_sorted_node_insert(RouteResourceNode_802229F8* node);
+void collision_sorted_node_insert(CollisionSortedNodeInsertRouteResourceNode* node);
 s32 collision_lists_touch(RouteMatchRoot *left, RouteMatchRoot *right);
 
 /* --- 0x802205E0: push a capsule's end point out of a box --- */
@@ -374,12 +363,12 @@ s32 collision_lists_touch(RouteMatchRoot *left, RouteMatchRoot *right);
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 #pragma STDC FP_CONTRACT ON /* skies: on */
-void volume_push_capsule_end_from_box(Vec3 *result, Fn802205E0Sphere *sphere, Fn802205E0Box *box)
+void volume_push_capsule_end_from_box(Vec3 *result, VolumePushCapsuleEndFromBoxSphere *sphere, VolumePushCapsuleEndFromBoxBox *box)
 {
-    Fn802205E0Box corners;
-    Fn802205E0Plane planes[4];
+    VolumePushCapsuleEndFromBoxBox corners;
+    VolumePushCapsuleEndFromBoxPlane planes[4];
     Vec3 projected[4];
-    Fn802205E0Edge edge;
+    VolumePushCapsuleEndFromBoxEdge edge;
     Vec3 delta;
     f32 distances[4];
     s32 best;
@@ -495,12 +484,12 @@ void volume_push_capsule_end_from_box(Vec3 *result, Fn802205E0Sphere *sphere, Fn
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 #pragma STDC FP_CONTRACT ON /* skies: on */
-void volume_push_sphere_from_box(Vec3 *result, Fn80220B14Sphere *sphere, Fn802205E0Box *box)
+void volume_push_sphere_from_box(Vec3 *result, VolumePushSphereFromBoxSphere *sphere, VolumePushCapsuleEndFromBoxBox *box)
 {
-    Fn802205E0Box corners;
-    Fn802205E0Plane planes[4];
+    VolumePushCapsuleEndFromBoxBox corners;
+    VolumePushCapsuleEndFromBoxPlane planes[4];
     Vec3 projected[4];
-    Fn802205E0Edge edge;
+    VolumePushCapsuleEndFromBoxEdge edge;
     Vec3 delta;
     f32 distances[4];
     s32 best;
@@ -856,7 +845,7 @@ void volume_push_capsule_from_capsule(Vec3 *out, Capsule *left, Capsule *right)
  * Side effects: writes the output.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void volume_push_sphere_from_capsule(Vec3 *out, Sphere *sphere, Segment_80221AAC *segment)
+void volume_push_sphere_from_capsule(Vec3 *out, Sphere *sphere, VolumePushSphereFromCapsuleSegment *segment)
 {
     Line line;
     Vec3 delta;
@@ -1044,7 +1033,7 @@ void volume_push_out(Vec3 *out, void *left, void *right)
 
 #define SCALE_80222010(object) ((Vec3 *)HOST((object)->field_1c))
 
-#define ROTATION_80222010(object) ((Fn80222010Vec3u *)HOST((object)->field_20))
+#define ROTATION_80222010(object) ((CollisionListNewCapsuleVec3u *)HOST((object)->field_20))
 
 /*
  * Departure from the decomp: the object is the retail 0x94-byte block it allocates, a collision volume
@@ -1064,13 +1053,13 @@ void volume_push_out(Vec3 *out, void *left, void *right)
  * capsule (kind 2).
  */
 
-Fn80222010Object *collision_list_new_capsule(Fn80222010Input *input) {
-    Fn80222010Object *object = arena_allocate_counted_flagged_list0(1, 0x94);
+CollisionListNewCapsuleObject *collision_list_new_capsule(CollisionListNewCapsuleInput *input) {
+    CollisionListNewCapsuleObject *object = arena_allocate_counted_flagged_list0(1, 0x94);
 
     if (object != 0) {
         object->field_18 = GUEST(&object->vector_70);
         object->field_1c = GUEST(POSITION_80222010(object) + 1);
-        object->field_20 = GUEST((Fn80222010Vec3u *)(SCALE_80222010(object) + 1));
+        object->field_20 = GUEST((CollisionListNewCapsuleVec3u *)(SCALE_80222010(object) + 1));
         object->field_24 = 0;
         object->field_28 = 0;
         POSITION_80222010(object)->z = 0.0f;
@@ -1104,7 +1093,7 @@ Fn80222010Object *collision_list_new_capsule(Fn80222010Input *input) {
 
 #define SCALE_80222128(object) ((Vec3 *)HOST((object)->field_1c))
 
-#define ROTATION_80222128(object) ((Fn80222010Vec3u *)HOST((object)->field_20))
+#define ROTATION_80222128(object) ((CollisionListNewCapsuleVec3u *)HOST((object)->field_20))
 
 /*
  * Departure from the decomp: the object is the retail 0x7C-byte block it allocates, a collision volume
@@ -1122,14 +1111,14 @@ Fn80222010Object *collision_list_new_capsule(Fn80222010Input *input) {
  * (kind 1).
  */
 
-Fn80222128Object *collision_list_new_sphere(Fn80222128Input *input)
+CollisionListNewSphereObject *collision_list_new_sphere(CollisionListNewSphereInput *input)
 {
-    Fn80222128Object *object = arena_allocate_counted_flagged_list0(1, 0x7c);
+    CollisionListNewSphereObject *object = arena_allocate_counted_flagged_list0(1, 0x7c);
 
     if (object != 0) {
         object->field_18 = GUEST(&object->vector_58);
         object->field_1c = GUEST(POSITION_80222128(object) + 1);
-        object->field_20 = GUEST((Fn80222010Vec3u *)(SCALE_80222128(object) + 1));
+        object->field_20 = GUEST((CollisionListNewCapsuleVec3u *)(SCALE_80222128(object) + 1));
         object->field_24 = 0;
         object->field_28 = 0;
         POSITION_80222128(object)->z = 0.0f;
@@ -1161,7 +1150,7 @@ Fn80222128Object *collision_list_new_sphere(Fn80222128Input *input)
 
 #define SCALE_80222224(object) ((Vec3 *)HOST((object)->field_1c))
 
-#define ROTATION_80222224(object) ((Fn80222224Vec3s32 *)HOST((object)->field_20))
+#define ROTATION_80222224(object) ((CollisionListNewBoxVec3s32 *)HOST((object)->field_20))
 
 /*
  * Departure from the decomp: the object is the retail 0x11C-byte block it allocates, a collision volume
@@ -1180,15 +1169,15 @@ Fn80222128Object *collision_list_new_sphere(Fn80222128Input *input)
  * and marks the volume a box (kind 0).
  */
 
-Fn80222224Object *collision_list_new_box(Fn80222224Input *input)
+CollisionListNewBoxObject *collision_list_new_box(CollisionListNewBoxInput *input)
 {
-    Fn80222224Object *object = arena_allocate_counted_flagged_list0(1, 0x11c);
+    CollisionListNewBoxObject *object = arena_allocate_counted_flagged_list0(1, 0x11c);
 
     if (object != 0) {
         memset(object, 0, 0x11c);
         object->field_18 = GUEST(&object->vector_f8);
         object->field_1c = GUEST(POSITION_80222224(object) + 1);
-        object->field_20 = GUEST((Fn80222224Vec3s32 *)(SCALE_80222224(object) + 1));
+        object->field_20 = GUEST((CollisionListNewBoxVec3s32 *)(SCALE_80222224(object) + 1));
         object->field_24 = 0;
         object->field_28 = 0;
         POSITION_80222224(object)->z = 0.0f;
@@ -1234,9 +1223,9 @@ Fn80222224Object *collision_list_new_box(Fn80222224Input *input)
  */
 void *collision_shape_test_capsule(void *target, void *shape)
 {
-    switch (((ShapeHeader802223E4 *)shape)->kind_00) {
+    switch (((CollisionShapeTestCapsuleShapeHeader *)shape)->kind_00) {
     case 0: {
-        BoxShape802223E4 *box = (BoxShape802223E4 *)shape;
+        CollisionShapeTestCapsuleBoxShape *box = (CollisionShapeTestCapsuleBoxShape *)shape;
 
         *(s32 *)(((u8 *)&collision_match_context) + 0x18) = 0;
         if (geometry_box_capsule_intersect(box->world_points_64, target) != 0) {
@@ -1247,7 +1236,7 @@ void *collision_shape_test_capsule(void *target, void *shape)
         break;
     }
     case 1: {
-        SphereShape802223E4 *sphere = (SphereShape802223E4 *)shape;
+        CollisionShapeTestCapsuleSphereShape *sphere = (CollisionShapeTestCapsuleSphereShape *)shape;
 
         *(s32 *)(((u8 *)&collision_match_context) + 0x18) = 1;
         if (geometry_sphere_capsule_intersect(&sphere->world_center_14, target) != 0) {
@@ -1258,7 +1247,7 @@ void *collision_shape_test_capsule(void *target, void *shape)
         break;
     }
     case 2: {
-        CapsuleShape802223E4 *capsule = (CapsuleShape802223E4 *)shape;
+        CollisionShapeTestCapsuleCapsuleShape *capsule = (CollisionShapeTestCapsuleCapsuleShape *)shape;
 
         *(s32 *)(((u8 *)&collision_match_context) + 0x18) = 2;
         if (geometry_capsules_intersect(target, &capsule->world_start_20) != 0) {
@@ -1286,9 +1275,9 @@ void *collision_shape_test_capsule(void *target, void *shape)
  */
 void *collision_shape_test_sphere(void *target, void *shape)
 {
-    switch (((ShapeHeader802223E4 *)shape)->kind_00) {
+    switch (((CollisionShapeTestCapsuleShapeHeader *)shape)->kind_00) {
     case 0: {
-        BoxShape802223E4 *box = (BoxShape802223E4 *)shape;
+        CollisionShapeTestCapsuleBoxShape *box = (CollisionShapeTestCapsuleBoxShape *)shape;
 
         *(s32 *)(((u8 *)&collision_match_context) + 0x18) = 0;
         if (geometry_box_sphere_intersect(box->world_points_64, target) != 0) {
@@ -1299,7 +1288,7 @@ void *collision_shape_test_sphere(void *target, void *shape)
         break;
     }
     case 1: {
-        SphereShape802223E4 *sphere = (SphereShape802223E4 *)shape;
+        CollisionShapeTestCapsuleSphereShape *sphere = (CollisionShapeTestCapsuleSphereShape *)shape;
 
         *(s32 *)(((u8 *)&collision_match_context) + 0x18) = 1;
         if (geometry_spheres_intersect(target, &sphere->world_center_14) != 0) {
@@ -1310,7 +1299,7 @@ void *collision_shape_test_sphere(void *target, void *shape)
         break;
     }
     case 2: {
-        CapsuleShape802223E4 *capsule = (CapsuleShape802223E4 *)shape;
+        CollisionShapeTestCapsuleCapsuleShape *capsule = (CollisionShapeTestCapsuleCapsuleShape *)shape;
 
         *(s32 *)(((u8 *)&collision_match_context) + 0x18) = 2;
         if (geometry_sphere_capsule_intersect(target, &capsule->world_start_20) != 0) {
@@ -1338,9 +1327,9 @@ void *collision_shape_test_sphere(void *target, void *shape)
  */
 void *collision_shape_test_box(void *target, void *shape)
 {
-    switch (((ShapeHeader802223E4 *)shape)->kind_00) {
+    switch (((CollisionShapeTestCapsuleShapeHeader *)shape)->kind_00) {
     case 0: {
-        BoxShape802223E4 *box = (BoxShape802223E4 *)shape;
+        CollisionShapeTestCapsuleBoxShape *box = (CollisionShapeTestCapsuleBoxShape *)shape;
 
         *(s32 *)(((u8 *)&collision_match_context) + 0x18) = 0;
         if (geometry_boxes_intersect(target, box->world_points_64) != 0) {
@@ -1351,7 +1340,7 @@ void *collision_shape_test_box(void *target, void *shape)
         break;
     }
     case 1: {
-        SphereShape802223E4 *sphere = (SphereShape802223E4 *)shape;
+        CollisionShapeTestCapsuleSphereShape *sphere = (CollisionShapeTestCapsuleSphereShape *)shape;
 
         *(s32 *)(((u8 *)&collision_match_context) + 0x18) = 1;
         if (geometry_box_sphere_intersect(target, &sphere->world_center_14) != 0) {
@@ -1362,7 +1351,7 @@ void *collision_shape_test_box(void *target, void *shape)
         break;
     }
     case 2: {
-        CapsuleShape802223E4 *capsule = (CapsuleShape802223E4 *)shape;
+        CollisionShapeTestCapsuleCapsuleShape *capsule = (CollisionShapeTestCapsuleCapsuleShape *)shape;
 
         *(s32 *)(((u8 *)&collision_match_context) + 0x18) = 2;
         if (geometry_box_capsule_intersect(target, &capsule->world_start_20) != 0) {
@@ -1390,9 +1379,9 @@ void *collision_shape_test_box(void *target, void *shape)
  */
 void *collision_shape_to_world(void *matrix, Vec3 *scale, void *shape)
 {
-    switch (((ShapeHeader802223E4 *)shape)->kind_00) {
+    switch (((CollisionShapeTestCapsuleShapeHeader *)shape)->kind_00) {
     case 0: {
-        BoxShape802223E4 *box = (BoxShape802223E4 *)shape;
+        CollisionShapeTestCapsuleBoxShape *box = (CollisionShapeTestCapsuleBoxShape *)shape;
 
         if (scale != 0) {
             render_matrix_scale(matrix, scale->x, scale->y, scale->z);
@@ -1409,7 +1398,7 @@ void *collision_shape_to_world(void *matrix, Vec3 *scale, void *shape)
         break;
     }
     case 1: {
-        SphereShape802223E4 *sphere = (SphereShape802223E4 *)shape;
+        CollisionShapeTestCapsuleSphereShape *sphere = (CollisionShapeTestCapsuleSphereShape *)shape;
         f32 factor;
 
         render_matrix_transform_point(matrix, &sphere->center_04, &sphere->world_center_14);
@@ -1429,7 +1418,7 @@ void *collision_shape_to_world(void *matrix, Vec3 *scale, void *shape)
         break;
     }
     case 2: {
-        CapsuleShape802223E4 *capsule = (CapsuleShape802223E4 *)shape;
+        CollisionShapeTestCapsuleCapsuleShape *capsule = (CollisionShapeTestCapsuleCapsuleShape *)shape;
 
         render_matrix_transform_point(matrix, &capsule->start_04, &capsule->world_start_20);
         render_matrix_transform_point(matrix, &capsule->end_10, &capsule->world_end_2C);
@@ -1453,10 +1442,10 @@ void *collision_shape_to_world(void *matrix, Vec3 *scale, void *shape)
  * Side effects: writes the shapes.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void collision_list_update_world(Resource80222838 *resource)
+void collision_list_update_world(CollisionListUpdateWorldResource *resource)
 {
     u8 matrix[0x40];
-    ResourceEntry80222838 *entry;
+    CollisionListUpdateWorldResourceEntry *entry;
     s32 index;
 
     render_matrix_set_identity(matrix);
@@ -1465,16 +1454,16 @@ void collision_list_update_world(Resource80222838 *resource)
                     ((Vec3 *)skies_host_address(resource->position_18))->y, ((Vec3 *)skies_host_address(resource->position_18))->z);
     }
     if (resource->rotation_20 != 0) {
-        render_matrix_rotate_yxz(matrix, ((Fn80222224Vec3s32 *)skies_host_address(resource->rotation_20))->x,
-                    ((Fn80222224Vec3s32 *)skies_host_address(resource->rotation_20))->y, ((Fn80222224Vec3s32 *)skies_host_address(resource->rotation_20))->z);
+        render_matrix_rotate_yxz(matrix, ((CollisionListNewBoxVec3s32 *)skies_host_address(resource->rotation_20))->x,
+                    ((CollisionListNewBoxVec3s32 *)skies_host_address(resource->rotation_20))->y, ((CollisionListNewBoxVec3s32 *)skies_host_address(resource->rotation_20))->z);
     }
     if (resource->position2_24 != 0) {
         render_matrix_translate(matrix, ((Vec3 *)skies_host_address(resource->position2_24))->x,
                     ((Vec3 *)skies_host_address(resource->position2_24))->y, ((Vec3 *)skies_host_address(resource->position2_24))->z);
     }
     if (resource->rotation2_28 != 0) {
-        render_matrix_rotate_yxz(matrix, ((Fn80222224Vec3s32 *)skies_host_address(resource->rotation2_28))->x,
-                    ((Fn80222224Vec3s32 *)skies_host_address(resource->rotation2_28))->y, ((Fn80222224Vec3s32 *)skies_host_address(resource->rotation2_28))->z);
+        render_matrix_rotate_yxz(matrix, ((CollisionListNewBoxVec3s32 *)skies_host_address(resource->rotation2_28))->x,
+                    ((CollisionListNewBoxVec3s32 *)skies_host_address(resource->rotation2_28))->y, ((CollisionListNewBoxVec3s32 *)skies_host_address(resource->rotation2_28))->z);
     }
 
     entry = resource->entries_34;
@@ -1585,10 +1574,10 @@ void collision_list_unlink(RouteResourceNode* node) {
  * Inserts a node into the node list in ascending order of its u16 key
  * +0x0E, after existing equal keys. A node already in the list is ignored.
  */
-void collision_sorted_node_insert(RouteResourceNode_802229F8* node) {
-    RouteResourceNode_802229F8* iter;
-    RouteResourceNode_802229F8* insert_before;
-    RouteResourceNode_802229F8* prev;
+void collision_sorted_node_insert(CollisionSortedNodeInsertRouteResourceNode* node) {
+    CollisionSortedNodeInsertRouteResourceNode* iter;
+    CollisionSortedNodeInsertRouteResourceNode* insert_before;
+    CollisionSortedNodeInsertRouteResourceNode* prev;
     u32 order;
 
     if (node == 0) {
@@ -1596,9 +1585,9 @@ void collision_sorted_node_insert(RouteResourceNode_802229F8* node) {
     }
 
     if (collision_volume_count == 0) {
-        (*(RouteResourceNode_802229F8* *)&collision_volume_list_tail) = node;
+        (*(CollisionSortedNodeInsertRouteResourceNode* *)&collision_volume_list_tail) = node;
         collision_volume_count = 1;
-        (*(RouteResourceNode_802229F8* *)&collision_volume_list) = node;
+        (*(CollisionSortedNodeInsertRouteResourceNode* *)&collision_volume_list) = node;
         node->next_30 = 0;
         node->prev_2C = 0;
         return;
@@ -1610,7 +1599,7 @@ void collision_sorted_node_insert(RouteResourceNode_802229F8* node) {
      * true and the tail-append path at the end is dead.
      */
     if (order + 0x10000 != 0xFFFF) {
-        iter = (*(RouteResourceNode_802229F8* *)&collision_volume_list);
+        iter = (*(CollisionSortedNodeInsertRouteResourceNode* *)&collision_volume_list);
         insert_before = 0;
         while (iter != 0) {
             if (node == iter) {
@@ -1619,7 +1608,7 @@ void collision_sorted_node_insert(RouteResourceNode_802229F8* node) {
             if (insert_before == 0 && order < iter->order_0E) {
                 insert_before = iter;
             }
-            iter = ((struct RouteResourceNode_802229F8 *)skies_host_address(iter->next_30));
+            iter = ((struct CollisionSortedNodeInsertRouteResourceNode *)skies_host_address(iter->next_30));
         }
 
         if (iter != 0) {
@@ -1628,20 +1617,20 @@ void collision_sorted_node_insert(RouteResourceNode_802229F8* node) {
 
         collision_volume_count++;
         if (insert_before == 0) {
-            prev = (*(RouteResourceNode_802229F8* *)&collision_volume_list_tail);
+            prev = (*(CollisionSortedNodeInsertRouteResourceNode* *)&collision_volume_list_tail);
             node->next_30 = 0;
             node->prev_2C = skies_guest_address(prev);
             prev->next_30 = skies_guest_address(node);
-            (*(RouteResourceNode_802229F8* *)&collision_volume_list_tail) = node;
+            (*(CollisionSortedNodeInsertRouteResourceNode* *)&collision_volume_list_tail) = node;
             return;
         }
 
-        prev = ((struct RouteResourceNode_802229F8 *)skies_host_address(insert_before->prev_2C));
+        prev = ((struct CollisionSortedNodeInsertRouteResourceNode *)skies_host_address(insert_before->prev_2C));
         if (prev == 0) {
             node->prev_2C = 0;
             node->next_30 = skies_guest_address(insert_before);
             insert_before->prev_2C = skies_guest_address(node);
-            (*(RouteResourceNode_802229F8* *)&collision_volume_list) = node;
+            (*(CollisionSortedNodeInsertRouteResourceNode* *)&collision_volume_list) = node;
             return;
         }
 
@@ -1652,13 +1641,13 @@ void collision_sorted_node_insert(RouteResourceNode_802229F8* node) {
         return;
     }
 
-    iter = (*(RouteResourceNode_802229F8* *)&collision_volume_list_tail);
+    iter = (*(CollisionSortedNodeInsertRouteResourceNode* *)&collision_volume_list_tail);
     prev = iter;
     while (prev != 0) {
         if (node == prev) {
             break;
         }
-        prev = ((struct RouteResourceNode_802229F8 *)skies_host_address(prev->prev_2C));
+        prev = ((struct CollisionSortedNodeInsertRouteResourceNode *)skies_host_address(prev->prev_2C));
     }
 
     if (prev != 0) {
@@ -1669,7 +1658,7 @@ void collision_sorted_node_insert(RouteResourceNode_802229F8* node) {
     node->next_30 = 0;
     node->prev_2C = skies_guest_address(iter);
     iter->next_30 = skies_guest_address(node);
-    (*(RouteResourceNode_802229F8* *)&collision_volume_list_tail) = node;
+    (*(CollisionSortedNodeInsertRouteResourceNode* *)&collision_volume_list_tail) = node;
 }
 
 /* --- 0x80222B30: whether two collision volume lists touch --- */
@@ -1700,8 +1689,8 @@ s32 collision_lists_touch(RouteMatchRoot *left, RouteMatchRoot *right) {
 
     left_node = left->entries_34;
     left_index = 0;
-    collision_match_context.left_resource_14 = left->resource_10;
-    collision_match_context.right_resource_20 = right->resource_10;
+    collision_match_context.left_resource = left->resource_10;
+    collision_match_context.right_resource = right->resource_10;
 
     while (left_index < left->count_0C) {
         RouteMatchNode *right_node;
@@ -1718,15 +1707,15 @@ s32 collision_lists_touch(RouteMatchRoot *left, RouteMatchRoot *right) {
             switch (left_node->type_00) {
             case 0:
                 next_right_node = collision_shape_test_box((char *)left_node + 0x64, right_node);
-                collision_match_context.active_type_0C = 0;
+                collision_match_context.active_type = 0;
                 break;
             case 1:
                 next_right_node = collision_shape_test_sphere((char *)left_node + 0x14, right_node);
-                collision_match_context.active_type_0C = 1;
+                collision_match_context.active_type = 1;
                 break;
             case 2:
                 next_right_node = collision_shape_test_capsule((char *)left_node + 0x20, right_node);
-                collision_match_context.active_type_0C = 2;
+                collision_match_context.active_type = 2;
                 break;
             }
 

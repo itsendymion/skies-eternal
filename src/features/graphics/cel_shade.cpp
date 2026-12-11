@@ -484,7 +484,9 @@ bool in_list_pass(void) {
     return big_copies > 0 && deferred_field_list_count != 0;
 }
 
-/* Inks the 3D scene drawn so far. Game thread. */
+/* Inks the 3D scene drawn so far. Game thread. Its callers wait for drew_3d, the frame's
+ * first draw under a perspective projection: Nasrad's upper city starts its frames with a
+ * 2D quad, and inking at that first switch inked an empty frame (docs/cel-shading.md). */
 void ink_scene(void) {
     inked = true;
     if (persp_m23 == 0.0f || aurora::gfx::is_offscreen()) {
@@ -621,7 +623,7 @@ extern "C" void fn_80251F8C(const void *mtx, GXProjectionType type) {
             if (skies_bloom_enabled() && scene_3d && !bloomed && !in_list_pass()) {
                 bloom_scene();
             }
-            if (enabled && scene_3d && !inked) {
+            if (enabled && drew_3d && !inked) {
                 ink_scene();
             }
         }
@@ -694,7 +696,7 @@ extern "C" void skies_cel_shade_before_copy(void) {
     if (skies_god_rays_enabled() && drew_3d && !rayed) {
         ray_scene();
     }
-    if (enabled && scene_3d && !inked) {
+    if (enabled && drew_3d && !inked) {
         ink_scene();
     }
     if (skies_bloom_enabled() && scene_3d && !bloomed) {
@@ -735,7 +737,7 @@ extern "C" void fn_8024F194(void *dest, int clear) {
         if (skies_bloom_enabled() && scene_3d && !bloomed) {
             bloom_scene();
         }
-        if (enabled && scene_3d && !inked) {
+        if (enabled && drew_3d && !inked) {
             ink_scene();
         }
         /* The presets load a projection only when it changes, so a frame starts in

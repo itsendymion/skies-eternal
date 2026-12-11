@@ -44,10 +44,10 @@ typedef struct CacheEntryRead {
     u32 callback;    /* 0x1C */
 } CacheEntryRead;
 
-typedef struct Fn8022AE04Entry {
+typedef struct AramCacheHasResourceEntry {
     s32 valid_00;
     u8 pad_04[0x1C];
-} Fn8022AE04Entry;
+} AramCacheHasResourceEntry;
 
 extern char *aram_cache_file_paths[];
 extern u8 aram_cache_directory[];
@@ -318,7 +318,7 @@ s32 aram_cache_has_resource(s32 index)
     s32 present = 0;
 
     if (fn_8022AE04_checksum_ok()) {
-        present = ((Fn8022AE04Entry *)aram_cache_directory)[index].valid_00;
+        present = ((AramCacheHasResourceEntry *)aram_cache_directory)[index].valid_00;
     }
     return present;
 }

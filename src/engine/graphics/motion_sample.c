@@ -8,6 +8,8 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
+#include "route_path.h"
 
 typedef float f32;
 
@@ -24,25 +26,12 @@ typedef struct CameraMotion {
     u16 flags_0A;
 } CameraMotion;
 
-typedef struct MotionVec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} MotionVec3;
-
 typedef struct Animation {
     GuestPtr tracks;
     u32 frame_count;
     u16 channel_mask;
     u16 flags;
 } Animation;
-
-typedef struct PathTargets {
-    GuestPtr list_00;
-    u32 frame_count_04;
-    u16 flags_08;
-    u16 mode_0A;
-} PathTargets;
 
 typedef struct Vec3i {
     s32 x;
@@ -52,23 +41,22 @@ typedef struct Vec3i {
 
 _Static_assert(sizeof(CameraMotion) == 0xC, "a motion header keeps its retail 12 bytes");
 _Static_assert(sizeof(Animation) == 0xC, "a motion header keeps its retail 12 bytes");
-_Static_assert(sizeof(PathTargets) == 0xC, "a motion header keeps its retail 12 bytes");
 
-extern MotionVec3 motion_node_origin;
+extern Vec3f motion_node_origin;
 
 extern void motion_sampler_scale_channel(void *, u32);
 extern void motion_sampler_rotation_channel(void *, u32);
 extern void motion_sampler_position_channel(void *out, u32 flag);
 extern void motion_sampler_select(CameraMotion *anim, f32 frame);
-extern void render_matrix_transform_point(void *matrix, MotionVec3 *in, MotionVec3 *out);
+extern void render_matrix_transform_point(void *matrix, Vec3f *in, Vec3f *out);
 extern void render_matrix_rotate_zyx(void *matrix, s32 x, s32 y, s32 z);
 extern void render_matrix_translate(void *matrix, f32 x, f32 y, f32 z);
 extern void render_matrix_set_identity(void *matrix);
 
-u16 motion_sample_camera(CameraMotion *anim, f32 frame, void *arg2, MotionVec3 *arg3, s32 *arg4, s32 *arg5);
+u16 motion_sample_camera(CameraMotion *anim, f32 frame, void *arg2, Vec3f *arg3, s32 *arg4, s32 *arg5);
 u32 motion_sample_first_node(Animation *anim, void *position, void *rotation, void *scale, f32 frame);
-u16 motion_drive_targets_from_path(PathTargets *object, void *first, f32 frame, void *second);
-void motion_first_node_difference(MotionVec3 *out, f32 first_frame, void *anim, f32 second_frame);
+u16 motion_drive_targets_from_path(RoutePath *object, void *first, f32 frame, void *second);
+void motion_first_node_difference(Vec3f *out, f32 first_frame, void *anim, f32 second_frame);
 
 /* --- 0x801E7654: camera motion sample --- */
 
@@ -107,7 +95,7 @@ void motion_first_node_difference(MotionVec3 *out, f32 first_frame, void *anim, 
  *   inside a hull; after the converter fix the camera matched Dolphin (PR #93;
  *   docs/lessons/first-ship-battle.md "A camera motion left in the disc's byte order").
  */
-u16 motion_sample_camera(CameraMotion *anim, f32 frame, void *arg2, MotionVec3 *arg3, s32 *arg4, s32 *arg5) {
+u16 motion_sample_camera(CameraMotion *anim, f32 frame, void *arg2, Vec3f *arg3, s32 *arg4, s32 *arg5) {
     const u32 *track_ptrs = 0;
     const u32 *track_counts = 0;
     u16 flags;
@@ -146,7 +134,7 @@ u16 motion_sample_camera(CameraMotion *anim, f32 frame, void *arg2, MotionVec3 *
                 break;
             case 6:
                 if (table != 0) {
-                    const MotionVec3 *src = (const MotionVec3 *)(table + ((u32)index << 4) + 4);
+                    const Vec3f *src = (const Vec3f *)(table + ((u32)index << 4) + 4);
 
                     arg3->x = src->x;
                     arg3->y = src->y;
@@ -274,7 +262,7 @@ u32 motion_sample_first_node(Animation *anim, void *position, void *rotation, vo
  * bits applied.
  */
 
-u16 motion_drive_targets_from_path(PathTargets *object, void *first, f32 frame, void *second)
+u16 motion_drive_targets_from_path(RoutePath *object, void *first, f32 frame, void *second)
 {
     s32 mode;
     s32 kind;
@@ -282,14 +270,14 @@ u16 motion_drive_targets_from_path(PathTargets *object, void *first, f32 frame, 
     const u32 *list;
     u16 flags;
 
-    mode = object->mode_0A & 0xF;
+    mode = object->mode & 0xF;
     flags = object->flags_08 & 3;
 
     if (mode == 1) {
-        if (((const u32 *)HOST(object->list_00))[0] == 0) {
+        if (((const u32 *)HOST(object->list))[0] == 0) {
             return 0;
         }
-        kind = (object->mode_0A >> 6) & 1;
+        kind = (object->mode >> 6) & 1;
         motion_sampler_select(object, frame);
         if (first != 0 && (flags & 1)) {
             motion_sampler_position_channel(first, kind);
@@ -299,8 +287,8 @@ u16 motion_drive_targets_from_path(PathTargets *object, void *first, f32 frame, 
             flags = 0;
         }
     } else if (mode == 2) {
-        list = (const u32 *)HOST(object->list_00);
-        kind = (object->mode_0A >> 6) & 1;
+        list = (const u32 *)HOST(object->list);
+        kind = (object->mode >> 6) & 1;
         index = 0;
         motion_sampler_select(object, frame);
         if (flags & 1) {
@@ -324,14 +312,14 @@ u16 motion_drive_targets_from_path(PathTargets *object, void *first, f32 frame, 
 
 /* --- 0x801E7C6C: the difference of a motion's first node between two frames --- */
 
-void motion_first_node_difference(MotionVec3 *out, f32 first_frame, void *anim, f32 second_frame)
+void motion_first_node_difference(Vec3f *out, f32 first_frame, void *anim, f32 second_frame)
 {
     u8 matrix[0x3C];
-    MotionVec3 first_transformed;
-    MotionVec3 second_transformed;
-    MotionVec3 translation;
+    Vec3f first_transformed;
+    Vec3f second_transformed;
+    Vec3f translation;
     Vec3i rotation;
-    MotionVec3 extra;
+    Vec3f extra;
     u16 flags;
 
     flags = (u16)motion_sample_first_node(anim, &translation, &rotation, &extra, second_frame);

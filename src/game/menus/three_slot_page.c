@@ -22,12 +22,12 @@ typedef struct Config {
     s32 slot;
 } Config;
 
-typedef struct Fn8017567CConfig {
+typedef struct ThreeSlotPageShowNodesConfig {
     u8 pad_00[0x7C];
     u32 index_7C;
     u8 pad_80[0xEC];
     u32 index_16C;
-} Fn8017567CConfig;
+} ThreeSlotPageShowNodesConfig;
 
 extern u8 menu_page_records[];
 extern void *field_menu_sprites2;
@@ -763,7 +763,7 @@ void three_slot_page_place_windows(void)
 
 void three_slot_page_show_nodes(void)
 {
-    Fn8017567CConfig *config = (Fn8017567CConfig *)menu_page_records;
+    ThreeSlotPageShowNodesConfig *config = (ThreeSlotPageShowNodesConfig *)menu_page_records;
     int i;
 
     field_menu_release_node_boxes_and_modes();

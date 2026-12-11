@@ -10,6 +10,7 @@
 #include "guest.h"
 #include "musyx_data.h"
 #include "sound_records.h"
+#include "sound_track_loading.h"
 
 typedef signed int s32;
 
@@ -18,54 +19,25 @@ typedef unsigned int u32;
 typedef signed char s8;
 typedef unsigned short u16;
 
-typedef struct Fn802193BCFile {
+typedef struct SoundTrackLoadStreamFile {
     u8 pad_00[0x34];
     u32 length_34;
     u8 pad_38[4];
-} Fn802193BCFile;
+} SoundTrackLoadStreamFile;
 
-typedef struct Fn80219ACCState {
-    u32 word_00;
-    u32 word_04;
-    u32 word_08;
-    u32 word_0C;
-    u32 word_10;
-    u32 word_14;
-    u32 word_18;
-    u32 word_1C;
-    u32 word_20;
-    u32 word_24;
-    u32 word_28;
-    u32 word_2C;
-    u32 word_30;
-    u32 flags;
-} Fn80219ACCState;
-
-typedef struct Fn80219B7CHeader {
+typedef struct SoundBankCompleteLoadHeader {
     u16 first_00;
     u16 second_02;
     u16 third_04;
-} Fn80219B7CHeader;
+} SoundBankCompleteLoadHeader;
 
-typedef struct Fn80219B7CLoader {
-    GuestPtr header_00;
-    GuestPtr buffer_04;
-    s32 id_08;
-    s32 kind_0C;
-    s32 serial_10;
-    u8 pad_14[0x20];
-    s32 flags_34;
-    u8 pad_38[4];
-} Fn80219B7CLoader;
-
-_Static_assert(sizeof(Fn802193BCFile) == 0x3C, "file record is 0x3C bytes");
-_Static_assert(sizeof(Fn80219B7CLoader) == 0x3C, "track is 0x3C bytes");
+_Static_assert(sizeof(SoundTrackLoadStreamFile) == 0x3C, "file record is 0x3C bytes");
 
 extern AudioStreamRequest audio_stream_requests[2];
 extern AudioStreamPool audio_stream_pool;
 extern SoundEffectSlot sound_effect_slots[6];
-extern Fn802193BCFile sound_track_samples_file;
-extern Fn802193BCFile sound_track_table_file;
+extern SoundTrackLoadStreamFile sound_track_samples_file;
+extern SoundTrackLoadStreamFile sound_track_table_file;
 extern SoundTrack sound_tracks[];
 extern MusicRequest music_request_current;
 extern volatile s32 heap_current_index;
@@ -76,7 +48,7 @@ extern u32 music_set_aside_handle;
 extern int music_track;
 extern u32 music_sequence_handle;
 extern s32 sound_effect_bank_swap;
-extern Fn80219ACCState *sound_track_loading;
+extern SoundTrackLoading *sound_track_loading;
 extern s32 sound_track_loaded_count;
 
 extern u32 OSDisableInterrupts(void);
@@ -321,8 +293,8 @@ void sound_track_load_stream(const char *name, void *buffer)
     SoundTrack *track;
     SoundTrack *current;
     void *table;
-    Fn802193BCFile *info;
-    Fn802193BCFile *file;
+    SoundTrackLoadStreamFile *info;
+    SoundTrackLoadStreamFile *file;
     void *samples;
     u32 size;
     u32 size2;
@@ -559,7 +531,7 @@ int sound_track_index_from_name(s8 *path)
 void sound_track_load_callback_bit1(s32 enabled, void *value) {
     fn_8023A8E0(value);
     if (sound_track_loading != 0) {
-        sound_track_loading->flags |= enabled > 0 ? 2 : 0x12;
+        sound_track_loading->flags_34 |= enabled > 0 ? 2 : 0x12;
     }
 }
 
@@ -568,7 +540,7 @@ void sound_track_load_callback_bit1(s32 enabled, void *value) {
 void sound_track_load_callback_bit0(s32 enabled, void *value) {
     fn_8023A8E0(value);
     if (sound_track_loading != 0) {
-        sound_track_loading->flags |= enabled > 0 ? 1 : 0x11;
+        sound_track_loading->flags_34 |= enabled > 0 ? 1 : 0x11;
     }
 }
 
@@ -609,8 +581,8 @@ void sound_track_load_callback_bit0(s32 enabled, void *value) {
  */
 s32 sound_bank_complete_load(void)
 {
-    Fn80219B7CLoader *loader;
-    Fn80219B7CHeader *table;
+    SoundTrackLoading *loader;
+    SoundBankCompleteLoadHeader *table;
     u8 *header;
     u8 *first;
     u8 *entry;
@@ -618,20 +590,20 @@ s32 sound_bank_complete_load(void)
     s32 offset;
     s32 serial;
 
-    loader = (*(Fn80219B7CLoader * *)&sound_track_loading);
+    loader = (*(SoundTrackLoading * *)&sound_track_loading);
     if (loader == 0) {
         return 0;
     }
-    if ((loader->flags_34 & 3) != 3) {
+    if ((loader->flags_34_s32 & 3) != 3) {
         return 1;
     }
-    if (loader->flags_34 & 0x10) {
+    if (loader->flags_34_s32 & 0x10) {
         heap_free(heap_current_index, HOST(loader->header_00));
-        arena_free_list0_clone(HOST(loader->buffer_04));
-        (*(Fn80219B7CLoader * *)&sound_track_loading) = 0;
+        arena_free_list0_clone(HOST(loader->buffer));
+        (*(SoundTrackLoading * *)&sound_track_loading) = 0;
         return 0;
     }
-    table = (Fn80219B7CHeader *)HOST(loader->header_00);
+    table = (SoundBankCompleteLoadHeader *)HOST(loader->header_00);
     header = (u8 *)table;
     /* Host: the bank in host order before anything reads it. sound_track_load_stream read it
      * through sound_track_table_file and nothing has reopened that record since (it waits
@@ -645,11 +617,11 @@ s32 sound_bank_complete_load(void)
      * entry[offset], entry[offset + 1]. Both are u16 fields, now in host order. */
     loader->id_08 = *(u16 *)(entry + 4);
     offset = *(s32 *)(entry + 0x24);
-    loader->kind_0C = *(u16 *)(entry + offset);
-    fn_8027B758(entry, loader->id_08, HOST(loader->buffer_04), third, first);
-    arena_free_list0_clone(HOST(loader->buffer_04));
+    loader->kind = *(u16 *)(entry + offset);
+    fn_8027B758(entry, loader->id_08, HOST(loader->buffer), third, first);
+    arena_free_list0_clone(HOST(loader->buffer));
     serial = sound_track_loaded_count++;
-    loader->serial_10 = serial;
-    (*(Fn80219B7CLoader * *)&sound_track_loading) = 0;
+    loader->serial = serial;
+    (*(SoundTrackLoading * *)&sound_track_loading) = 0;
     return 0;
 }

@@ -84,6 +84,8 @@ def scan(job: tuple[str, list[str]]) -> tuple[set, set]:
         if field is None or field.kind != ci.CursorKind.FIELD_DECL or field.spelling not in _FIELDS:
             continue
         parent = field.semantic_parent
+        while parent is not None and parent.is_anonymous():
+            parent = parent.semantic_parent    # a member of an anonymous union is the struct's own
         if parent is None or parent.spelling != _STRUCT:
             continue
         location = cursor.location

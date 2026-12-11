@@ -4,6 +4,7 @@
 
 #include "guest.h"
 #include "resource_root.h"
+#include "vec3f.h"
 
 typedef unsigned int u32;
 
@@ -68,12 +69,12 @@ typedef struct Context {
     u32 mode,operation,other;
 } Context;
 
-typedef struct Vec2f801C4228 {
+typedef struct MenuSpritesDrawPlacedListVec2f {
     f32 x;
     f32 y;
-} Vec2f801C4228;
+} MenuSpritesDrawPlacedListVec2f;
 
-typedef struct Fn801C4228Entry {
+typedef struct MenuSpritesDrawPlacedListEntry {
     u16 kind_00;
     u16 mode_02;
     f32 x_04;
@@ -81,9 +82,9 @@ typedef struct Fn801C4228Entry {
     f32 z_0C;
     u16 slot_10;
     u16 flags_12;
-} Fn801C4228Entry;
+} MenuSpritesDrawPlacedListEntry;
 
-typedef struct Fn801C4308Item {
+typedef struct MenuSpritesDrawRunItem {
     u16 table_00;
     u16 index_02;
     f32 x_04;
@@ -91,25 +92,25 @@ typedef struct Fn801C4308Item {
     f32 z_0C;
     u16 slot_10;
     u16 kind_12;
-} Fn801C4308Item;
+} MenuSpritesDrawRunItem;
 
-typedef struct List_801C441C {
+typedef struct MenuSpritesDrawModelsAtList {
     GuestPtr sources; /* Source[] */
     GuestPtr models;  /* Model[] */
     u32 count;
-} List_801C441C;
+} MenuSpritesDrawModelsAtList;
 
-typedef struct Event_801C47E4 {
-    List_801C441C *list;
+typedef struct MenuSpritesDrawListScaledRotatedEvent {
+    MenuSpritesDrawModelsAtList *list;
     Resource *resource;
     u32 color_source;
     f32 x,y,z,rgb,alpha;
     f32 scale,angle;
     u16 flags;
     u16 kind;
-} Event_801C47E4;
+} MenuSpritesDrawListScaledRotatedEvent;
 
-typedef struct Fn801C4A04Output {
+typedef struct MenuSpriteQuadFillScaledOutput {
     float field_00;
     float field_04;
     float field_08;
@@ -134,52 +135,52 @@ typedef struct Fn801C4A04Output {
     float field_54;
     float field_58;
     u32 field_5C;
-} Fn801C4A04Output;
+} MenuSpriteQuadFillScaledOutput;
 
-typedef struct Fn801C4A04Source {
+typedef struct MenuSpriteQuadFillScaledSource {
     u32 field_00;
     float field_04;
     float field_08;
     float field_0C;
     float field_10;
-} Fn801C4A04Source;
+} MenuSpriteQuadFillScaledSource;
 
-typedef struct Fn801C4A04Event {
-    Fn801C4A04Output *output;
-    Fn801C4A04Source *input;
-    Fn801C4A04Source *source;
+typedef struct MenuSpriteQuadFillScaledEvent {
+    MenuSpriteQuadFillScaledOutput *output;
+    MenuSpriteQuadFillScaledSource *input;
+    MenuSpriteQuadFillScaledSource *source;
     float x;
     float y;
     float z;
     u32 color;
-} Fn801C4A04Event;
+} MenuSpriteQuadFillScaledEvent;
 
-typedef struct Event_801C4B88 {
-    List_801C441C *list;
+typedef struct MenuSpritesDrawListAtEvent {
+    MenuSpritesDrawModelsAtList *list;
     f32 z,rgb,alpha;
     Resource *resource;
     u32 color_source;
     u16 flags;
-} Event_801C4B88;
+} MenuSpritesDrawListAtEvent;
 
-typedef struct Fn801C516CRecord {
+typedef struct MenuResourceRootReleaseRecord {
     char pad_00[0x20];
     GuestPtr textures_20;
-} Fn801C516CRecord;
+} MenuResourceRootReleaseRecord;
 
-typedef struct Fn801C516CModel {
+typedef struct MenuResourceRootReleaseModel {
     char pad_00[4];
     GuestPtr records_04;
-} Fn801C516CModel;
+} MenuResourceRootReleaseModel;
 
-typedef struct Fn801C5398Context {
+typedef struct MenuSaveFieldViewContext {
     u8 pad0[8];
     u32 flags;
     u8 padC[0x10];
     u32 kind;
     u32 mode;
     u32 value_24;
-} Fn801C5398Context;
+} MenuSaveFieldViewContext;
 
 typedef struct RouteObject RouteObject;
 typedef struct RouteTask {
@@ -200,38 +201,32 @@ typedef struct RouteObject {
     unsigned int backref_1C8 /* guest address: RouteBackref * */;
 } RouteObject;
 
-typedef struct RouteBackref_801C5570 {
+typedef struct MenuReleaseRouteTasksRouteBackref {
     u8 pad_00[0x38];
     GuestPtr task_38;
     u8 active_3C;
-} RouteBackref_801C5570;
+} MenuReleaseRouteTasksRouteBackref;
 
-typedef struct RouteObject_801C5570 {
+typedef struct MenuReleaseRouteTasksRouteObject {
     u8 pad_00[0x1BC];
     GuestPtr resource_1BC;
     u8 pad_1C0[0x8];
     GuestPtr backref_1C8;
-} RouteObject_801C5570;
-
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
+} MenuReleaseRouteTasksRouteObject;
 
 _Static_assert(__builtin_offsetof(List, count) == 0x08, "a sprite group's count is retail +0x08 (sprite.h)");
 _Static_assert(__builtin_offsetof(List, x) == 0x14, "a sprite group's origin is retail +0x14 (sprite.h)");
 _Static_assert(sizeof(TextureEntry) == 0xC, "texture name records are 12 bytes (sprite_quads.h)");
 _Static_assert(__builtin_offsetof(Texture, data) == 0x0C, "a cache record's slot is retail +0x0C (sprite_quads.h)");
-_Static_assert(__builtin_offsetof(List_801C441C, count) == 0x08, "a sprite group's count is retail +0x08 (sprite.h)");
-_Static_assert(__builtin_offsetof(Fn801C516CModel, records_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn801C516CRecord, textures_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
-_Static_assert(sizeof(Fn801C5398Context) == 0x28, "draw_context_fill_defaults fills 0x28 bytes");
+_Static_assert(__builtin_offsetof(MenuSpritesDrawModelsAtList, count) == 0x08, "a sprite group's count is retail +0x08 (sprite.h)");
+_Static_assert(__builtin_offsetof(MenuResourceRootReleaseModel, records_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(MenuResourceRootReleaseRecord, textures_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
+_Static_assert(sizeof(MenuSaveFieldViewContext) == 0x28, "draw_context_fill_defaults fills 0x28 bytes");
 _Static_assert(__builtin_offsetof(RouteTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(RouteBackref_801C5570, task_38) == 0x38, "record task slot is retail +0x38");
-_Static_assert(__builtin_offsetof(RouteObject_801C5570, resource_1BC) == 0x1BC, "actor resource slot is retail +0x1BC");
-_Static_assert(__builtin_offsetof(RouteObject_801C5570, backref_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(RouteObject_801C5570) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(MenuReleaseRouteTasksRouteBackref, task_38) == 0x38, "record task slot is retail +0x38");
+_Static_assert(__builtin_offsetof(MenuReleaseRouteTasksRouteObject, resource_1BC) == 0x1BC, "actor resource slot is retail +0x1BC");
+_Static_assert(__builtin_offsetof(MenuReleaseRouteTasksRouteObject, backref_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(MenuReleaseRouteTasksRouteObject) <= 0x270, "the actor payload is 0x270 bytes");
 
 extern Vec3f lbl_802EE760;
 extern u8 lbl_80308270[];
@@ -268,23 +263,23 @@ extern void camera_restore_view(void);
 extern void camera_save_view(void);
 extern void camera_capture_target(void);
 extern void primitive_textured_strip_2d(void *,u32,u32);
-extern void render_matrix_transform_point(void *arg0, Vec3f *arg1, Vec3f *arg2);
-extern void render_matrix_rotate_zyx(void *arg0, u32 arg1, u32 arg2, u32 arg3);
-extern void render_matrix_set_identity(void *arg0);
+extern void render_matrix_transform_point(void *matrix, Vec3f *arg1, Vec3f *arg2);
+extern void render_matrix_rotate_zyx(void *matrix, u32 arg1, u32 arg2, u32 arg3);
+extern void render_matrix_set_identity(void *matrix);
 extern int render_texture_bind_by_key(u32);
 extern int render_texture_select_list(void *);
 
 void menu_sprites_draw_list_at_origin(Event *event);
-void menu_sprites_draw_placed_list(void **owners, Fn801C4228Entry *entries, s32 unused, f32 dx, f32 dy, f32 dz, Vec2f801C4228 *offset, int index_wide);
-s32 menu_sprites_draw_run(void **entries, Fn801C4308Item *items, s32 count, Vec2f801C4228 *origin, f32 z, f32 scale_x, f32 scale_y);
-int menu_sprites_draw_models_at(List_801C441C *list, Resource *resource, u32 flags, f32 x, f32 y, f32 z, f32 rgb, f32 alpha);
-s32 menu_sprites_draw_list_state(List_801C441C *list, Resource *resource, int flags_wide, f32 x, f32 y, f32 z, f32 rgb, f32 alpha);
-u32 menu_sprites_draw_list_scaled_rotated(Event_801C47E4 *event);
-void menu_sprite_quad_fill_scaled(Fn801C4A04Event *event, float x_scale, float y_scale, int mode);
-void menu_sprites_draw_list_at(Event_801C4B88 *event, const f32 *position);
-void menu_sprites_draw_list_at_state(Event_801C4B88 *event, const f32 *position);
-void menu_sprite_quad_fill(Fn801C4A04Output *output, float x, float y, float z, Fn801C4A04Source *input, Fn801C4A04Source *source, u32 color);
-void menu_sprite_quad_set_uvs(Fn801C4A04Output *output, Fn801C4A04Source *source, int mode_wide);
+void menu_sprites_draw_placed_list(void **owners, MenuSpritesDrawPlacedListEntry *entries, s32 unused, f32 dx, f32 dy, f32 dz, MenuSpritesDrawPlacedListVec2f *offset, int index_wide);
+s32 menu_sprites_draw_run(void **entries, MenuSpritesDrawRunItem *items, s32 count, MenuSpritesDrawPlacedListVec2f *origin, f32 z, f32 scale_x, f32 scale_y);
+int menu_sprites_draw_models_at(MenuSpritesDrawModelsAtList *list, Resource *resource, u32 flags, f32 x, f32 y, f32 z, f32 rgb, f32 alpha);
+s32 menu_sprites_draw_list_state(MenuSpritesDrawModelsAtList *list, Resource *resource, int flags_wide, f32 x, f32 y, f32 z, f32 rgb, f32 alpha);
+u32 menu_sprites_draw_list_scaled_rotated(MenuSpritesDrawListScaledRotatedEvent *event);
+void menu_sprite_quad_fill_scaled(MenuSpriteQuadFillScaledEvent *event, float x_scale, float y_scale, int mode);
+void menu_sprites_draw_list_at(MenuSpritesDrawListAtEvent *event, const f32 *position);
+void menu_sprites_draw_list_at_state(MenuSpritesDrawListAtEvent *event, const f32 *position);
+void menu_sprite_quad_fill(MenuSpriteQuadFillScaledOutput *output, float x, float y, float z, MenuSpriteQuadFillScaledSource *input, MenuSpriteQuadFillScaledSource *source, u32 color);
+void menu_sprite_quad_set_uvs(MenuSpriteQuadFillScaledOutput *output, MenuSpriteQuadFillScaledSource *source, int mode_wide);
 void menu_resource_root_release(void *object);
 void menu_resource_root_load(void *descriptor);
 void *menu_load_model_with_textures(char *name);
@@ -385,10 +380,10 @@ void menu_sprites_draw_list_at_origin(Event *event) {
 
 /* Root words 5-8: the four sprite resources. */
 
-void menu_sprites_draw_placed_list(void **owners, Fn801C4228Entry *entries, s32 unused, f32 dx, f32 dy, f32 dz, Vec2f801C4228 *offset, int index_wide)
+void menu_sprites_draw_placed_list(void **owners, MenuSpritesDrawPlacedListEntry *entries, s32 unused, f32 dx, f32 dy, f32 dz, MenuSpritesDrawPlacedListVec2f *offset, int index_wide)
 {
     u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801C4228Entry *entry = &entries[index];
+    MenuSpritesDrawPlacedListEntry *entry = &entries[index];
     void *handle;
 
     owners = resource_root_entries(owners);
@@ -410,10 +405,10 @@ void menu_sprites_draw_placed_list(void **owners, Fn801C4228Entry *entries, s32 
  *   from_x.
  * Confirmed: in runs, the save list's #08 to #98 drawn with retail's glyphs (2026-11-20).
  */
-void menu_sprites_draw_placed_glyph(void **owners, Fn801C4228Entry *entries, int index, f32 from_x, f32 to_x,
-                                    f32 dx, f32 dy, f32 dz, Vec2f801C4228 *offset)
+void menu_sprites_draw_placed_glyph(void **owners, MenuSpritesDrawPlacedListEntry *entries, int index, f32 from_x, f32 to_x,
+                                    f32 dx, f32 dy, f32 dz, MenuSpritesDrawPlacedListVec2f *offset)
 {
-    Fn801C4228Entry *entry = &entries[index];
+    MenuSpritesDrawPlacedListEntry *entry = &entries[index];
     List *group;
     List one;
     u32 i;
@@ -472,7 +467,7 @@ void menu_sprites_draw_placed_glyph(void **owners, Fn801C4228Entry *entries, int
  *   another order than its definition (docs/lessons/task-header-views.md). Override since the
  *   milestone 2 import (PR #44).
  */
-s32 menu_sprites_draw_run(void **entries, Fn801C4308Item *items, s32 count, Vec2f801C4228 *origin, f32 z, f32 scale_x, f32 scale_y)
+s32 menu_sprites_draw_run(void **entries, MenuSpritesDrawRunItem *items, s32 count, MenuSpritesDrawPlacedListVec2f *origin, f32 z, f32 scale_x, f32 scale_y)
 {
     Context context;
     u32 i;
@@ -519,7 +514,7 @@ s32 menu_sprites_draw_run(void **entries, Fn801C4308Item *items, s32 count, Vec2
  * returns the entry count (0 for a null group).
  */
 
-int menu_sprites_draw_models_at(List_801C441C *list, Resource *resource, u32 flags, f32 x, f32 y, f32 z, f32 rgb,
+int menu_sprites_draw_models_at(MenuSpritesDrawModelsAtList *list, Resource *resource, u32 flags, f32 x, f32 y, f32 z, f32 rgb,
                 f32 alpha) {
     u8 bytes[4];
     u32 color;
@@ -574,7 +569,7 @@ int menu_sprites_draw_models_at(List_801C441C *list, Resource *resource, u32 fla
  * scaled by rgb/alpha; returns the list count (0 for a null list).
  * Flags 2/4 push a temporary render state; flag 1 goes to the vertex submit.
  */
-s32 menu_sprites_draw_list_state(List_801C441C *list, Resource *resource, int flags_wide, f32 x, f32 y, f32 z, f32 rgb, f32 alpha) {
+s32 menu_sprites_draw_list_state(MenuSpritesDrawModelsAtList *list, Resource *resource, int flags_wide, f32 x, f32 y, f32 z, f32 rgb, f32 alpha) {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     Context context;
     u8 bytes[4];
@@ -639,7 +634,7 @@ static inline u32 pack(const u8 *bytes) {
  * menu_sprite_quad_fill_scaled; flag 8 uses event->color_source scaled by rgb/alpha instead of
  * each model's colour. Returns the list count.
  */
-u32 menu_sprites_draw_list_scaled_rotated(Event_801C47E4 *event) {
+u32 menu_sprites_draw_list_scaled_rotated(MenuSpritesDrawListScaledRotatedEvent *event) {
     Context context;
     u8 bytes[4];
     Packet packet;
@@ -695,7 +690,7 @@ u32 menu_sprites_draw_list_scaled_rotated(Event_801C47E4 *event) {
  *   colour) and its texture coordinates (menu_sprite_quad_set_uvs).
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void menu_sprite_quad_fill_scaled(Fn801C4A04Event *event, float x_scale, float y_scale,
+void menu_sprite_quad_fill_scaled(MenuSpriteQuadFillScaledEvent *event, float x_scale, float y_scale,
                  int mode) {
     float z = screen_depth_map_range(event->z);
 
@@ -743,7 +738,7 @@ void menu_sprite_quad_fill_scaled(Fn801C4A04Event *event, float x_scale, float y
  * each entry's texture.
  */
 
-void menu_sprites_draw_list_at(Event_801C4B88 *event, const f32 *position) {
+void menu_sprites_draw_list_at(MenuSpritesDrawListAtEvent *event, const f32 *position) {
     u8 bytes[4];
     u32 original;
     int i;
@@ -788,7 +783,7 @@ void menu_sprites_draw_list_at(Event_801C4B88 *event, const f32 *position) {
  * every entry with the event's colour instead of its own.
  */
 
-void menu_sprites_draw_list_at_state(Event_801C4B88 *event, const f32 *position) {
+void menu_sprites_draw_list_at_state(MenuSpritesDrawListAtEvent *event, const f32 *position) {
     Context context;
     u8 bytes[4];
     u32 original;
@@ -839,8 +834,8 @@ void menu_sprites_draw_list_at_state(Event_801C4B88 *event, const f32 *position)
  * Side effects: writes the quad's four vertices and its texture coordinates (menu_sprite_quad_set_uvs, mode 0).
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void menu_sprite_quad_fill(Fn801C4A04Output *output, float x, float y, float z,
-                 Fn801C4A04Source *input, Fn801C4A04Source *source,
+void menu_sprite_quad_fill(MenuSpriteQuadFillScaledOutput *output, float x, float y, float z,
+                 MenuSpriteQuadFillScaledSource *input, MenuSpriteQuadFillScaledSource *source,
                  u32 color) {
     z = screen_depth_map_range(z);
 
@@ -881,7 +876,7 @@ void menu_sprite_quad_fill(Fn801C4A04Output *output, float x, float y, float z,
  * Confirmed: read from the code and the decompiled source; not traced in a run; the
  *   orientations are read from the assignments, not seen on screen
  */
-void menu_sprite_quad_set_uvs(Fn801C4A04Output *output, Fn801C4A04Source *source,
+void menu_sprite_quad_set_uvs(MenuSpriteQuadFillScaledOutput *output, MenuSpriteQuadFillScaledSource *source,
                  int mode_wide) { u8 mode = (u8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
     switch (mode) {
     case 0:
@@ -951,7 +946,7 @@ void menu_sprite_quad_set_uvs(Fn801C4A04Output *output, Fn801C4A04Source *source
 /* Root words 5-8: the four sprite resources. */
 
 void menu_resource_root_release(void *object) {
-    Fn801C516CModel *model;
+    MenuResourceRootReleaseModel *model;
     int index;
 
     for (index = 0; index < 4; index++) {
@@ -963,7 +958,7 @@ void menu_resource_root_release(void *object) {
     }
 
     model = RESOURCE_ROOT_WORD(0x00);
-    texture_cache_release_list(HOST(((Fn801C516CRecord *)HOST(model->records_04))->textures_20), 1);
+    texture_cache_release_list(HOST(((MenuResourceRootReleaseRecord *)HOST(model->records_04))->textures_20), 1);
     arena_free_list0_clone(RESOURCE_ROOT_WORD(0x00));
     RESOURCE_ROOT_WORD(0x00) = 0;
     arena_free_list0_clone(RESOURCE_ROOT_WORD(0x24));
@@ -973,7 +968,7 @@ void menu_resource_root_release(void *object) {
 /* --- 0x801C5228: load the menu resource root --- */
 
 #define MODEL_TEXTURES(model) \
-    HOST(((Fn801C516CRecord *)HOST(((Fn801C516CModel *)(model))->records_04))->textures_20)
+    HOST(((MenuResourceRootReleaseRecord *)HOST(((MenuResourceRootReleaseModel *)(model))->records_04))->textures_20)
 
 /*
  * Departure from the decomp: the root
@@ -1096,7 +1091,7 @@ void menu_restore_field_view(void) {
  *   every draw_context_init_default/draw_context_fill_defaults caller followed (PR #70).
  */
 void menu_save_field_view(void) {
-    Fn801C5398Context context;
+    MenuSaveFieldViewContext context;
 
     camera_save_view();
     camera_capture_target();
@@ -1181,7 +1176,7 @@ void menu_release_route_task(RouteTask *task) {
 
 /* --- 0x801C5570: release every route task of an array --- */
 
-#define BACKREF(route) ((RouteBackref_801C5570 *)HOST((route)->backref_1C8))
+#define BACKREF(route) ((MenuReleaseRouteTasksRouteBackref *)HOST((route)->backref_1C8))
 
 /*
  * Departure from the decomp: the actor
@@ -1203,7 +1198,7 @@ void menu_release_route_task(RouteTask *task) {
 void menu_release_route_tasks(RouteTask **tasks, s32 count) {
     RouteTask **cursor;
     RouteTask *task;
-    RouteObject_801C5570 *route;
+    MenuReleaseRouteTasksRouteObject *route;
     s32 i;
     int has_backref;
 

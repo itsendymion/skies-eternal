@@ -10,6 +10,7 @@
 #include "battle_globals.h"
 #include "battle_camera.h"
 #include "game_progress.h"
+#include "inner_copy.h"
 
 typedef unsigned char u8;
 typedef unsigned int u32;
@@ -17,499 +18,499 @@ typedef signed short s16;
 typedef signed char s8;
 typedef signed int s32;
 
-typedef struct Fn80037EB4Copy {
+typedef struct BattleSlotsResetFromSnapshotCopy {
     u32 words[25];
-} Fn80037EB4Copy;
+} BattleSlotsResetFromSnapshotCopy;
 
-typedef struct Fn80037EB4Workspace {
-    Fn80037EB4Copy copy;
+typedef struct BattleSlotsResetFromSnapshotWorkspace {
+    BattleSlotsResetFromSnapshotCopy copy;
     float vectors_64[12][3];
     u32 words_F4[12][3];
-} Fn80037EB4Workspace;
+} BattleSlotsResetFromSnapshotWorkspace;
 
 typedef struct {
     u8 pad0[0x6];
     s16 flags;
-} fn_80037FD8_obj;
+} BattleCommandTaskAbortCheckObj;
 
 typedef struct {
     char pad0[0xC];
     GuestPtr valueC;
-} Fn80038078Source;
+} BattleCommandReviveStopStartSource;
 
-typedef struct { char pad0[0x4C]; void *value4C; } Fn80038078TargetInner;
+typedef struct { char pad0[0x4C]; void *value4C; } BattleCommandReviveStopStartTargetInner;
 
-typedef struct { char pad0[0x24]; Fn80038078TargetInner *inner24; } Fn80038078Target;
+typedef struct { char pad0[0x24]; BattleCommandReviveStopStartTargetInner *inner24; } BattleCommandReviveStopStartTarget;
 
 typedef struct {
     GuestPtr target0;
     char pad4[0x4];
     GuestPtr source8;
-} Fn80038078Payload;
+} BattleCommandReviveStopStartPayload;
 
-typedef struct { char pad0[0x24]; Fn80038078Payload *payload24; } Fn80038078Node;
+typedef struct { char pad0[0x24]; BattleCommandReviveStopStartPayload *payload24; } BattleCommandReviveStopStartNode;
 
 typedef struct {
     char pad0[0x78];
     GuestPtr target78;
     char pad7C[0x38];
     GuestPtr sourceB4;
-} Fn80038208Payload;
+} BattleCommandSysCamera2StartPayload;
 
-typedef struct { char pad0[0x24]; Fn80038208Payload *payload24; } Fn80038208Node;
+typedef struct { char pad0[0x24]; BattleCommandSysCamera2StartPayload *payload24; } BattleCommandSysCamera2StartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr target4;
     char pad8[0x18];
     GuestPtr source20;
-} Fn800382D0Payload;
+} BattleCommandExtCharaStartPayload;
 
-typedef struct { char pad0[0x24]; Fn800382D0Payload *payload24; } Fn800382D0Node;
+typedef struct { char pad0[0x24]; BattleCommandExtCharaStartPayload *payload24; } BattleCommandExtCharaStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr target4;
     char pad8[0x34];
     GuestPtr source3C;
-} Fn80038398Payload;
+} BattleCommandScreenEffStartPayload;
 
-typedef struct { char pad0[0x24]; Fn80038398Payload *payload24; } Fn80038398Node;
+typedef struct { char pad0[0x24]; BattleCommandScreenEffStartPayload *payload24; } BattleCommandScreenEffStartNode;
 
-typedef struct Fn80038460Source {
+typedef struct BattleCommandHighShdStartSource {
     char pad_00[0x0C];
     GuestPtr field_0C;
-} Fn80038460Source;
+} BattleCommandHighShdStartSource;
 
-typedef struct Fn80038460Inner {
+typedef struct BattleCommandHighShdStartInner {
     char pad_00[0x4C];
     void *field_4C;
-} Fn80038460Inner;
+} BattleCommandHighShdStartInner;
 
-typedef struct Fn80038460Payload {
+typedef struct BattleCommandHighShdStartPayload {
     char pad_00[0x08];
     GuestPtr target_08;
     char pad_0C[0x2C];
     GuestPtr source_38;
-} Fn80038460Payload;
+} BattleCommandHighShdStartPayload;
 
-typedef struct Fn80038460Node {
+typedef struct BattleCommandHighShdStartNode {
     char pad_00[0x24];
-    Fn80038460Payload *payload_24;
-} Fn80038460Node;
+    BattleCommandHighShdStartPayload *payload_24;
+} BattleCommandHighShdStartNode;
 
 typedef struct {
     char pad0[0x8];
     int unk8;
-} fn_80038534_owner;
+} BattleCommandPutmodelMinusStartOwner;
 
 typedef struct {
     char pad0[0xC];
     GuestPtr unkC;
-} fn_80038534_arg0;
+} BattleCommandPutmodelMinusStartArg0;
 
 typedef struct {
     char pad0[0x4C];
     void *unk4C;
-} fn_80038534_inner;
+} BattleCommandPutmodelMinusStartInner;
 
 typedef struct {
     char pad0[0x24];
-    fn_80038534_inner *unk24;
-} fn_80038534_arg1;
+    BattleCommandPutmodelMinusStartInner *unk24;
+} BattleCommandPutmodelMinusStartArg1;
 
 typedef struct {
     char pad0[0x4C];
-} fn_80038534_copy;
+} BattleCommandPutmodelMinusStartCopy;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x60];
     GuestPtr unk68;
-} fn_80038534_child;
+} BattleCommandPutmodelMinusStartChild;
 
 typedef struct {
-    fn_80038534_copy copy;
-    fn_80038534_child *unk4C;
-} fn_80038534_payload;
+    BattleCommandPutmodelMinusStartCopy copy;
+    BattleCommandPutmodelMinusStartChild *unk4C;
+} BattleCommandPutmodelMinusStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80038534_payload *unk24;
-} fn_80038534_node;
+    BattleCommandPutmodelMinusStartPayload *unk24;
+} BattleCommandPutmodelMinusStartNode;
 
 typedef struct {
     char pad0[0x10];
     GuestPtr unk10;
     GuestPtr unk14;
-} fn_80038654_child;
+} BattleCommandDuplimotionStartChild;
 
 typedef struct {
-    fn_80038534_copy copy;
-    fn_80038654_child *unk4C;
-} fn_80038654_payload;
+    BattleCommandPutmodelMinusStartCopy copy;
+    BattleCommandDuplimotionStartChild *unk4C;
+} BattleCommandDuplimotionStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80038654_payload *unk24;
-} fn_80038654_node;
+    BattleCommandDuplimotionStartPayload *unk24;
+} BattleCommandDuplimotionStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0xE8];
     GuestPtr unkF0;
-} fn_80038774_payload;
+} BattleCommandStageLight2StartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80038774_payload *unk24;
-} fn_80038774_node;
+    BattleCommandStageLight2StartPayload *unk24;
+} BattleCommandStageLight2StartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x9C];
     GuestPtr unkA4;
-} fn_80038848_payload;
+} BattleCommandMagicHaichi2StartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80038848_payload *unk24;
-} fn_80038848_node;
+    BattleCommandMagicHaichi2StartPayload *unk24;
+} BattleCommandMagicHaichi2StartNode;
 
 typedef struct {
     char pad0[0x30];
-    fn_80038534_arg1 *unk30;
+    BattleCommandPutmodelMinusStartArg1 *unk30;
     void *unk34;
-} fn_8003891C_payload;
+} BattleCommandCrewWazaStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003891C_payload *unk24;
-} fn_8003891C_node;
+    BattleCommandCrewWazaStartPayload *unk24;
+} BattleCommandCrewWazaStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x8];
     GuestPtr unk10;
-} fn_800389F0_payload;
+} BattleCommandPartsSwitchStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_800389F0_payload *unk24;
-} fn_800389F0_node;
+    BattleCommandPartsSwitchStartPayload *unk24;
+} BattleCommandPartsSwitchStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x44];
     void *unk4C;
-} fn_80038AC4_payload;
+} BattleCommandGattaiHaichiStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80038AC4_payload *unk24;
-} fn_80038AC4_node;
+    BattleCommandGattaiHaichiStartPayload *unk24;
+} BattleCommandGattaiHaichiStartNode;
 
 typedef struct {
     unsigned int words[0x13];
-} fn_80038B98_copy;
+} BattleCommandUpsmokeDxStartCopy;
 
 typedef struct {
     char pad0[0x8];
     GuestPtr unk8;
     char padC[0x4];
     GuestPtr unk10;
-} fn_80038B98_child;
+} BattleCommandUpsmokeDxStartChild;
 
 typedef struct {
-    fn_80038B98_copy copy;
-    fn_80038B98_child *unk4C;
-} fn_80038B98_payload;
+    BattleCommandUpsmokeDxStartCopy copy;
+    BattleCommandUpsmokeDxStartChild *unk4C;
+} BattleCommandUpsmokeDxStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80038B98_payload *unk24;
-} fn_80038B98_node;
+    BattleCommandUpsmokeDxStartPayload *unk24;
+} BattleCommandUpsmokeDxStartNode;
 
 typedef struct {
     char pad0[0x4];
-    fn_80038534_arg1 *unk4;
+    BattleCommandPutmodelMinusStartArg1 *unk4;
     char pad8[0x14];
     void *unk1C;
     void *unk20;
-} fn_80038CB8_payload;
+} BattleCommandCallCharaStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80038CB8_payload *unk24;
-} fn_80038CB8_node;
+    BattleCommandCallCharaStartPayload *unk24;
+} BattleCommandCallCharaStartNode;
 
 typedef struct {
-    fn_80038B98_copy copy;
-    fn_80038534_child *unk4C;
-} fn_80038D8C_payload;
+    BattleCommandUpsmokeDxStartCopy copy;
+    BattleCommandPutmodelMinusStartChild *unk4C;
+} BattleCommandPutmodelSpStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80038D8C_payload *unk24;
-} fn_80038D8C_node;
+    BattleCommandPutmodelSpStartPayload *unk24;
+} BattleCommandPutmodelSpStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x4];
     GuestPtr unkC;
-} fn_80038EAC_payload;
+} BattleCommandCharaUvStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80038EAC_payload *unk24;
-} fn_80038EAC_node;
+    BattleCommandCharaUvStartPayload *unk24;
+} BattleCommandCharaUvStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x2C];
     GuestPtr unk34;
-} fn_80038F80_child;
+} BattleCommandMotionBindPlusStartChild;
 
 typedef struct {
-    fn_80038B98_copy copy;
-    fn_80038F80_child *unk4C;
-} fn_80038F80_payload;
+    BattleCommandUpsmokeDxStartCopy copy;
+    BattleCommandMotionBindPlusStartChild *unk4C;
+} BattleCommandMotionBindPlusStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80038F80_payload *unk24;
-} fn_80038F80_node;
+    BattleCommandMotionBindPlusStartPayload *unk24;
+} BattleCommandMotionBindPlusStartNode;
 
 typedef struct {
     char pad0[0x50];
     GuestPtr unk50;
     GuestPtr unk54;
-} fn_800390A0_payload;
+} BattleCommandEnvtexfadeStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_800390A0_payload *unk24;
-} fn_800390A0_node;
+    BattleCommandEnvtexfadeStartPayload *unk24;
+} BattleCommandEnvtexfadeStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0xC];
-    fn_80038534_copy copy;
+    BattleCommandPutmodelMinusStartCopy copy;
     GuestPtr unk60;
-} fn_80039174_payload;
+} BattleCommandTexcopymodelStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80039174_payload *unk24;
-} fn_80039174_node;
+    BattleCommandTexcopymodelStartPayload *unk24;
+} BattleCommandTexcopymodelStartNode;
 
 typedef struct {
-    fn_80038534_copy copy;
+    BattleCommandPutmodelMinusStartCopy copy;
     char pad4C[0x8];
     GuestPtr unk54;
     char pad58[0x5C];
     GuestPtr unkB4;
-} fn_80039280_payload;
+} BattleCommandScreenBullerStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80039280_payload *unk24;
-} fn_80039280_node;
+    BattleCommandScreenBullerStartPayload *unk24;
+} BattleCommandScreenBullerStartNode;
 
 typedef struct {
     char pad0[0x18];
-} fn_800393AC_owner;
+} BattleCommandMotionPause2StartOwner;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x4C];
-    fn_800393AC_owner owner;
-} fn_800393AC_payload;
+    BattleCommandMotionPause2StartOwner owner;
+} BattleCommandMotionPause2StartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_800393AC_payload *unk24;
-} fn_800393AC_node;
+    BattleCommandMotionPause2StartPayload *unk24;
+} BattleCommandMotionPause2StartNode;
 
 typedef struct {
-    fn_80038534_copy copy;
-    fn_80038F80_child *unk4C;
-} fn_800394E4_payload;
+    BattleCommandPutmodelMinusStartCopy copy;
+    BattleCommandMotionBindPlusStartChild *unk4C;
+} BattleCommandMotionBindStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_800394E4_payload *unk24;
-} fn_800394E4_node;
+    BattleCommandMotionBindStartPayload *unk24;
+} BattleCommandMotionBindStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x1C];
     GuestPtr unk24;
-} fn_80039604_payload;
+} BattleCommandCameraEffectStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80039604_payload *unk24;
-} fn_80039604_node;
+    BattleCommandCameraEffectStartPayload *unk24;
+} BattleCommandCameraEffectStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x30];
     GuestPtr unk38;
-} fn_800396D8_payload;
+} BattleCommandPulPackStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_800396D8_payload *unk24;
-} fn_800396D8_node;
+    BattleCommandPulPackStartPayload *unk24;
+} BattleCommandPulPackStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     GuestPtr unk8;
-} fn_80039880_payload;
+} BattleCommandDragonmoveStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80039880_payload *unk24;
-} fn_80039880_node;
+    BattleCommandDragonmoveStartPayload *unk24;
+} BattleCommandDragonmoveStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x88];
     GuestPtr unk90;
-} fn_80039A28_payload;
+} BattleCommandMagicHaichiStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80039A28_payload *unk24;
-} fn_80039A28_node;
+    BattleCommandMagicHaichiStartPayload *unk24;
+} BattleCommandMagicHaichiStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0xC];
     GuestPtr unk14;
-} fn_80039AFC_inner_payload;
+} BattleCommandTexscreenexStartInner_payload;
 
 typedef struct {
-    fn_80038534_copy copy;
-    fn_80039AFC_inner_payload *unk4C;
-} fn_80039AFC_payload;
+    BattleCommandPutmodelMinusStartCopy copy;
+    BattleCommandTexscreenexStartInner_payload *unk4C;
+} BattleCommandTexscreenexStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80039AFC_payload *unk24;
-} fn_80039AFC_node;
+    BattleCommandTexscreenexStartPayload *unk24;
+} BattleCommandTexscreenexStartNode;
 
 typedef struct {
     char pad0[0x4];
-    fn_80038534_arg1 *unk4;
+    BattleCommandPutmodelMinusStartArg1 *unk4;
     char pad8[0xC];
     void *unk14;
-} fn_80039C38_payload;
+} BattleCommandOffsetMoveStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80039C38_payload *unk24;
-} fn_80039C38_node;
+    BattleCommandOffsetMoveStartPayload *unk24;
+} BattleCommandOffsetMoveStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x18];
     GuestPtr unk20;
-} fn_80039D0C_payload;
+} BattleCommandRangeFadeStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80039D0C_payload *unk24;
-} fn_80039D0C_node;
+    BattleCommandRangeFadeStartPayload *unk24;
+} BattleCommandRangeFadeStartNode;
 
 typedef struct {
     char pad0[0x8];
     GuestPtr unk8;
     GuestPtr unkC;
-} fn_80039DE0_payload;
+} BattleCommandSeRequestStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80039DE0_payload *unk24;
-} fn_80039DE0_node;
+    BattleCommandSeRequestStartPayload *unk24;
+} BattleCommandSeRequestStartNode;
 
 typedef struct {
     char pad0[0x4C];
-    fn_80039DE0_payload *unk4C;
-} fn_80039F88_payload;
+    BattleCommandSeRequestStartPayload *unk4C;
+} BattleCommandZoomScreenStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_80039F88_payload *unk24;
-} fn_80039F88_node;
+    BattleCommandZoomScreenStartPayload *unk24;
+} BattleCommandZoomScreenStartNode;
 
 typedef struct {
     char pad0[0x8];
     int unk8;
     void *unkC;
-} fn_8003A070_arg0_inner;
+} BattleCommandParticleSprStartArg0_inner;
 
 typedef struct {
     char bytes[0x4C];
-} fn_8003A070_snapshot;
+} BattleCommandParticleSprStartSnapshot;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x24];
     GuestPtr unk2C;
-} fn_8003A070_child_payload;
+} BattleCommandParticleSprStartChild_payload;
 
 typedef struct {
-    fn_8003A070_snapshot snapshot;
-    fn_8003A070_child_payload *unk4C;
-} fn_8003A070_payload;
+    BattleCommandParticleSprStartSnapshot snapshot;
+    BattleCommandParticleSprStartChild_payload *unk4C;
+} BattleCommandParticleSprStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003A070_payload *unk24;
-} fn_8003A070_node;
+    BattleCommandParticleSprStartPayload *unk24;
+} BattleCommandParticleSprStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x3C];
     GuestPtr unk44;
-} fn_8003A190_payload;
+} BattleCommandConeColisionStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003A190_payload *unk24;
-} fn_8003A190_node;
+    BattleCommandConeColisionStartPayload *unk24;
+} BattleCommandConeColisionStartNode;
 
 typedef struct {
-    fn_8003A070_snapshot snapshot;
+    BattleCommandParticleSprStartSnapshot snapshot;
     char pad4C[0x8];
     GuestPtr unk54;
     char pad58[0x34];
     GuestPtr unk8C;
-} fn_8003A264_payload;
+} BattleCommandScreenshotStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003A264_payload *unk24;
-} fn_8003A264_node;
+    BattleCommandScreenshotStartPayload *unk24;
+} BattleCommandScreenshotStartNode;
 
 typedef struct Config {
     u8 pad00[8];
@@ -562,27 +563,27 @@ typedef struct Task {
     Payload *payload;
 } Task;
 
-typedef struct { char pad0[4]; GuestPtr unk4; GuestPtr unk8; } Fn8003A75CPayload;
+typedef struct { char pad0[4]; GuestPtr unk4; GuestPtr unk8; } BattleCommandIconControllStartPayload;
 
-typedef struct { char pad0[0x24]; Fn8003A75CPayload *unk24; } Fn8003A75CNode;
+typedef struct { char pad0[0x24]; BattleCommandIconControllStartPayload *unk24; } BattleCommandIconControllStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr target4;
     char pad8[0x1C];
     GuestPtr source24;
-} Fn8003A830Payload;
+} BattleCommandModelBindStartPayload;
 
-typedef struct { char pad0[0x24]; Fn8003A830Payload *payload24; } Fn8003A830Node;
+typedef struct { char pad0[0x24]; BattleCommandModelBindStartPayload *payload24; } BattleCommandModelBindStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr target4;
     char pad8[0x40];
     GuestPtr source48;
-} Fn8003A904Payload;
+} BattleCommandCharaPressStartPayload;
 
-typedef struct { char pad0[0x24]; Fn8003A904Payload *payload24; } Fn8003A904Node;
+typedef struct { char pad0[0x24]; BattleCommandCharaPressStartPayload *payload24; } BattleCommandCharaPressStartNode;
 
 typedef struct {
     char pad0[0x4];
@@ -590,89 +591,83 @@ typedef struct {
     char pad8[0x8];
     GuestPtr source10;
     char pad14[0x24];
-} Fn8003A9D8Payload;
+} BattleCommandPauseRangeStartPayload;
 
-typedef struct { char pad0[0x24]; Fn8003A9D8Payload *payload24; } Fn8003A9D8Node;
+typedef struct { char pad0[0x24]; BattleCommandPauseRangeStartPayload *payload24; } BattleCommandPauseRangeStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x34];
     GuestPtr unk3C;
-} Fn8003AAACChild;
+} BattleCommandThunderStartChild;
 
 typedef struct {
-    fn_80038534_copy copy;
-    Fn8003AAACChild *unk4C;
-} Fn8003AAACPayload;
+    BattleCommandPutmodelMinusStartCopy copy;
+    BattleCommandThunderStartChild *unk4C;
+} BattleCommandThunderStartPayload;
 
-typedef struct { char pad0[0x24]; Fn8003AAACPayload *unk24; } Fn8003AAACNode;
+typedef struct { char pad0[0x24]; BattleCommandThunderStartPayload *unk24; } BattleCommandThunderStartNode;
 
-typedef struct { char bytes[0x7C]; } Fn8003ABCCInnerCopy;
-
-typedef struct {
-    char pad0[0x8];
-    int unk8;
-    char padC[0x84];
-} Fn8003ABCCArg0Inner;
+typedef struct { char bytes[0x7C]; } BattleCommandTargetModelStartInnerCopy;
 
 typedef struct {
     char pad0[0x8];
     GuestPtr unk8;
     char padC[0x4];
-    Fn8003ABCCInnerCopy copy;
-} Fn8003ABCCChildPayload;
+    BattleCommandTargetModelStartInnerCopy copy;
+} BattleCommandTargetModelStartChildPayload;
 
 typedef struct {
-    fn_8003A070_snapshot snapshot;
-    Fn8003ABCCChildPayload *unk4C;
-} Fn8003ABCCPayload;
+    BattleCommandParticleSprStartSnapshot snapshot;
+    BattleCommandTargetModelStartChildPayload *unk4C;
+} BattleCommandTargetModelStartPayload;
 
-typedef struct { char pad0[0x24]; Fn8003ABCCPayload *unk24; } Fn8003ABCCNode;
+typedef struct { char pad0[0x24]; BattleCommandTargetModelStartPayload *unk24; } BattleCommandTargetModelStartNode;
 
-typedef struct { char bytes[0x90]; } Fn8003AD14InnerCopy;
+typedef struct { char bytes[0x90]; } BattleCommandFadeModelStartInnerCopy;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x14];
-    Fn8003AD14InnerCopy copy;
-} Fn8003AD14ChildPayload;
+    BattleCommandFadeModelStartInnerCopy copy;
+} BattleCommandFadeModelStartChildPayload;
 
 typedef struct {
-    fn_8003A070_snapshot snapshot;
-    Fn8003AD14ChildPayload *unk4C;
-} Fn8003AD14Payload;
+    BattleCommandParticleSprStartSnapshot snapshot;
+    BattleCommandFadeModelStartChildPayload *unk4C;
+} BattleCommandFadeModelStartPayload;
 
-typedef struct { char pad0[0x24]; Fn8003AD14Payload *unk24; } Fn8003AD14Node;
+typedef struct { char pad0[0x24]; BattleCommandFadeModelStartPayload *unk24; } BattleCommandFadeModelStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x10];
     GuestPtr unk18;
-} Fn8003AE54Child;
+} BattleCommandCharashadowStartChild;
 
 typedef struct {
-    fn_80038B98_copy copy;
-    Fn8003AE54Child *unk4C;
-} Fn8003AE54Payload;
+    BattleCommandUpsmokeDxStartCopy copy;
+    BattleCommandCharashadowStartChild *unk4C;
+} BattleCommandCharashadowStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    Fn8003AE54Payload *unk24;
-} Fn8003AE54Node;
+    BattleCommandCharashadowStartPayload *unk24;
+} BattleCommandCharashadowStartNode;
 
-typedef struct { char bytes[0x1C]; } Fn8003B1D8Copy;
+typedef struct { char bytes[0x1C]; } BattleCommandSetCommandStartCopy;
 
 typedef struct {
     char pad0[0x8];
     GuestPtr unk8;
     char padC[0x4];
-    Fn8003B1D8Copy copy;
-} Fn8003B1D8Payload;
+    BattleCommandSetCommandStartCopy copy;
+} BattleCommandSetCommandStartPayload;
 
-typedef struct { char pad0[0x24]; Fn8003B1D8Payload *unk24; } Fn8003B1D8Node;
+typedef struct { char pad0[0x24]; BattleCommandSetCommandStartPayload *unk24; } BattleCommandSetCommandStartNode;
 
 typedef struct {
     char pad0[0x8];
@@ -684,38 +679,38 @@ typedef struct {
     short unk28;
     short unk2A;
     char pad2C[0x20];
-} Fn8003B2E0Resource;
+} BattleCommandUpsmokeStartResource;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x18];
-    Fn8003B2E0Resource copy;
-} Fn8003B2E0Child;
+    BattleCommandUpsmokeStartResource copy;
+} BattleCommandUpsmokeStartChild;
 
 typedef struct {
-    fn_80038B98_copy copy;
-    Fn8003B2E0Child *unk4C;
-} Fn8003B2E0Payload;
+    BattleCommandUpsmokeDxStartCopy copy;
+    BattleCommandUpsmokeStartChild *unk4C;
+} BattleCommandUpsmokeStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    Fn8003B2E0Payload *unk24;
-} Fn8003B2E0Node;
+    BattleCommandUpsmokeStartPayload *unk24;
+} BattleCommandUpsmokeStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x84];
     GuestPtr unk8C;
-} Fn8003B464Child;
+} BattleCommandUpsmokeExStartChild;
 
 typedef struct {
-    fn_80038534_copy copy;
-    Fn8003B464Child *unk4C;
-} Fn8003B464Payload;
+    BattleCommandPutmodelMinusStartCopy copy;
+    BattleCommandUpsmokeExStartChild *unk4C;
+} BattleCommandUpsmokeExStartPayload;
 
-typedef struct { char pad0[0x24]; Fn8003B464Payload *unk24; } Fn8003B464Node;
+typedef struct { char pad0[0x24]; BattleCommandUpsmokeExStartPayload *unk24; } BattleCommandUpsmokeExStartNode;
 
 typedef struct {
     char pad0[0x8];
@@ -727,24 +722,24 @@ typedef struct {
     short unk28;
     short unk2A;
     char pad2C[0x18];
-} Fn8003B584Resource;
+} BattleCommandUpcircleStartResource;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x8];
-    Fn8003B584Resource copy;
-} Fn8003B584Child;
+    BattleCommandUpcircleStartResource copy;
+} BattleCommandUpcircleStartChild;
 
 typedef struct {
-    fn_80038B98_copy copy;
-    Fn8003B584Child *unk4C;
-} Fn8003B584Payload;
+    BattleCommandUpsmokeDxStartCopy copy;
+    BattleCommandUpcircleStartChild *unk4C;
+} BattleCommandUpcircleStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    Fn8003B584Payload *unk24;
-} Fn8003B584Node;
+    BattleCommandUpcircleStartPayload *unk24;
+} BattleCommandUpcircleStartNode;
 
 typedef struct {
     char pad0[0x8];
@@ -756,24 +751,24 @@ typedef struct {
     short unk2A;
     short unk2C;
     char pad2E[0x2A];
-} Fn8003B708Resource;
+} BattleCommandUpcircleexStartResource;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x1C];
-    Fn8003B708Resource copy;
-} Fn8003B708Child;
+    BattleCommandUpcircleexStartResource copy;
+} BattleCommandUpcircleexStartChild;
 
 typedef struct {
-    fn_80038B98_copy copy;
-    Fn8003B708Child *unk4C;
-} Fn8003B708Payload;
+    BattleCommandUpsmokeDxStartCopy copy;
+    BattleCommandUpcircleexStartChild *unk4C;
+} BattleCommandUpcircleexStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    Fn8003B708Payload *unk24;
-} Fn8003B708Node;
+    BattleCommandUpcircleexStartPayload *unk24;
+} BattleCommandUpcircleexStartNode;
 
 typedef struct {
     char pad0[0x8];
@@ -785,7 +780,7 @@ typedef struct {
     short unk2A;
     short unk2C;
     char pad2E[0x12E];
-} Fn8003B884Resource;
+} BattleCommandSmokeStartResource;
 
 typedef struct {
     short unk0;
@@ -793,34 +788,32 @@ typedef struct {
     char pad4[0x4];
     GuestPtr unk8;
     char padC[0x1C];
-    Fn8003B884Resource copy;
-} Fn8003B884Child;
+    BattleCommandSmokeStartResource copy;
+} BattleCommandSmokeStartChild;
 
 typedef struct {
-    fn_80038B98_copy copy;
-    Fn8003B884Child *unk4C;
-} Fn8003B884Payload;
+    BattleCommandUpsmokeDxStartCopy copy;
+    BattleCommandSmokeStartChild *unk4C;
+} BattleCommandSmokeStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    Fn8003B884Payload *unk24;
-} Fn8003B884Node;
-
-typedef struct { char bytes[0x164]; } Fn8003BA08InnerCopy;
+    BattleCommandSmokeStartPayload *unk24;
+} BattleCommandSmokeStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x20];
-    Fn8003BA08InnerCopy copy;
-} Fn8003BA08ChildPayload;
+    InnerCopy copy;
+} BattleCommandSparcModelStartChildPayload;
 
 typedef struct {
-    fn_8003A070_snapshot snapshot;
-    Fn8003BA08ChildPayload *unk4C;
-} Fn8003BA08Payload;
+    BattleCommandParticleSprStartSnapshot snapshot;
+    BattleCommandSparcModelStartChildPayload *unk4C;
+} BattleCommandSparcModelStartPayload;
 
-typedef struct { char pad0[0x24]; Fn8003BA08Payload *unk24; } Fn8003BA08Node;
+typedef struct { char pad0[0x24]; BattleCommandSparcModelStartPayload *unk24; } BattleCommandSparcModelStartNode;
 
 typedef struct {
     char pad0[0x14];
@@ -828,7 +821,7 @@ typedef struct {
     short end;
     char pad18[0x36];
     short divisor;
-} Fn8003BB50Resource;
+} BattleCommandPutcopymodelStartResource;
 
 typedef struct {
     char pad0[0x4];
@@ -838,264 +831,264 @@ typedef struct {
     short next;
     char pad14[0x4C];
     GuestPtr resource;
-} Fn8003BB50Payload;
+} BattleCommandPutcopymodelStartPayload;
 
-typedef struct { char pad0[0x24]; Fn8003BB50Payload *unk24; } Fn8003BB50Node;
+typedef struct { char pad0[0x24]; BattleCommandPutcopymodelStartPayload *unk24; } BattleCommandPutcopymodelStartNode;
 
 typedef struct {
     GuestPtr unk0;
     GuestPtr unk4;
-} Fn8003BC58Child;
+} BattleCommandTexchangeStartChild;
 
 typedef struct {
-    fn_80038534_copy copy;
-    Fn8003BC58Child *unk4C;
-} Fn8003BC58Payload;
+    BattleCommandPutmodelMinusStartCopy copy;
+    BattleCommandTexchangeStartChild *unk4C;
+} BattleCommandTexchangeStartPayload;
 
-typedef struct { char pad0[0x24]; Fn8003BC58Payload *unk24; } Fn8003BC58Node;
+typedef struct { char pad0[0x24]; BattleCommandTexchangeStartPayload *unk24; } BattleCommandTexchangeStartNode;
 
 typedef struct {
     char pad0[0x8];
     GuestPtr unk8;
     char padC[0x44];
     GuestPtr unk50;
-} Fn8003BD78Child;
+} BattleCommandPolywallStartChild;
 
 typedef struct {
-    fn_80038534_copy copy;
-    Fn8003BD78Child *unk4C;
-} Fn8003BD78Payload;
+    BattleCommandPutmodelMinusStartCopy copy;
+    BattleCommandPolywallStartChild *unk4C;
+} BattleCommandPolywallStartPayload;
 
-typedef struct { char pad0[0x24]; Fn8003BD78Payload *unk24; } Fn8003BD78Node;
+typedef struct { char pad0[0x24]; BattleCommandPolywallStartPayload *unk24; } BattleCommandPolywallStartNode;
 
-typedef struct { char pad0[8]; GuestPtr unk8; GuestPtr unkC; } Fn8003BE98Payload;
+typedef struct { char pad0[8]; GuestPtr unk8; GuestPtr unkC; } BattleCommandCharaColorStartPayload;
 
-typedef struct { char pad0[0x24]; Fn8003BE98Payload *unk24; } Fn8003BE98Node;
+typedef struct { char pad0[0x24]; BattleCommandCharaColorStartPayload *unk24; } BattleCommandCharaColorStartNode;
 
 typedef struct {
     char pad0[0x8];
     GuestPtr unk8;
     char padC[0x28];
     GuestPtr unk34;
-} fn_8003BF74_child_payload;
+} BattleCommandTargetSprStartChild_payload;
 
 typedef struct {
-    fn_8003A070_snapshot snapshot;
-    fn_8003BF74_child_payload *unk4C;
-} fn_8003BF74_payload;
+    BattleCommandParticleSprStartSnapshot snapshot;
+    BattleCommandTargetSprStartChild_payload *unk4C;
+} BattleCommandTargetSprStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003BF74_payload *unk24;
-} fn_8003BF74_node;
+    BattleCommandTargetSprStartPayload *unk24;
+} BattleCommandTargetSprStartNode;
 
 typedef struct {
     char bytes[0x11C];
-} fn_8003C094_inner_copy;
+} BattleCommandFacechangeStartInner_copy;
 
 typedef struct {
     char pad0[0x8];
     int unk8;
     char padC[0x110];
-} fn_8003C094_arg0_inner;
+} BattleCommandFacechangeStartArg0_inner;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
-    fn_8003C094_inner_copy copy;
-} fn_8003C094_child_payload;
+    BattleCommandFacechangeStartInner_copy copy;
+} BattleCommandFacechangeStartChild_payload;
 
 typedef struct {
-    fn_8003A070_snapshot snapshot;
-    fn_8003C094_child_payload *unk4C;
-} fn_8003C094_payload;
+    BattleCommandParticleSprStartSnapshot snapshot;
+    BattleCommandFacechangeStartChild_payload *unk4C;
+} BattleCommandFacechangeStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003C094_payload *unk24;
-} fn_8003C094_node;
+    BattleCommandFacechangeStartPayload *unk24;
+} BattleCommandFacechangeStartNode;
 
 typedef struct {
     char pad0[0x4C];
-    fn_80039AFC_inner_payload *unk4C;
-} fn_8003C1F0_payload;
+    BattleCommandTexscreenexStartInner_payload *unk4C;
+} BattleCommandCharaBreakStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003C1F0_payload *unk24;
-} fn_8003C1F0_node;
+    BattleCommandCharaBreakStartPayload *unk24;
+} BattleCommandCharaBreakStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x14];
     GuestPtr unk1C;
-} fn_8003C2D8_child_payload;
+} BattleCommandDraqmaHandStartChild_payload;
 
 typedef struct {
-    fn_8003A070_snapshot snapshot;
-    fn_8003C2D8_child_payload *unk4C;
-} fn_8003C2D8_payload;
+    BattleCommandParticleSprStartSnapshot snapshot;
+    BattleCommandDraqmaHandStartChild_payload *unk4C;
+} BattleCommandDraqmaHandStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003C2D8_payload *unk24;
-} fn_8003C2D8_node;
+    BattleCommandDraqmaHandStartPayload *unk24;
+} BattleCommandDraqmaHandStartNode;
 
 typedef struct {
     char bytes[0x174];
-} fn_8003C400_inner_copy;
+} BattleCommandHitWeaponStartInner_copy;
 
 typedef struct {
-    fn_8003C400_inner_copy copy;
-} fn_8003C400_arg0_inner;
+    BattleCommandHitWeaponStartInner_copy copy;
+} BattleCommandHitWeaponStartArg0_inner;
 
 typedef struct {
     char pad0[0x8];
     GuestPtr unk8;
     char padC[0x20];
-    fn_8003C400_inner_copy copy;
-} fn_8003C400_child_payload;
+    BattleCommandHitWeaponStartInner_copy copy;
+} BattleCommandHitWeaponStartChild_payload;
 
 typedef struct {
-    fn_8003A070_snapshot snapshot;
-    fn_8003C400_child_payload *unk4C;
-} fn_8003C400_payload;
+    BattleCommandParticleSprStartSnapshot snapshot;
+    BattleCommandHitWeaponStartChild_payload *unk4C;
+} BattleCommandHitWeaponStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003C400_payload *unk24;
-} fn_8003C400_node;
+    BattleCommandHitWeaponStartPayload *unk24;
+} BattleCommandHitWeaponStartNode;
 
 typedef struct {
     char bytes[0x1A0];
-} fn_8003C550_inner_copy;
+} BattleCommandMoveModelStartInner_copy;
 
 typedef struct {
     char pad0[0x8];
     int unk8;
     char padC[0x194];
-} fn_8003C550_arg0_inner;
+} BattleCommandMoveModelStartArg0_inner;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x14];
-    fn_8003C550_inner_copy copy;
-} fn_8003C550_child_payload;
+    BattleCommandMoveModelStartInner_copy copy;
+} BattleCommandMoveModelStartChild_payload;
 
 typedef struct {
-    fn_8003A070_snapshot snapshot;
-    fn_8003C550_child_payload *unk4C;
-} fn_8003C550_payload;
+    BattleCommandParticleSprStartSnapshot snapshot;
+    BattleCommandMoveModelStartChild_payload *unk4C;
+} BattleCommandMoveModelStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003C550_payload *unk24;
-} fn_8003C550_node;
+    BattleCommandMoveModelStartPayload *unk24;
+} BattleCommandMoveModelStartNode;
 
 typedef struct {
     char pad0[0x24];
     BattleCameraBody *unk24;
-} fn_8003C690_node;
+} BattleCommandSystemCameraStartNode;
 
 typedef struct {
     char pad0[0x18];
-    fn_80038534_arg1 *unk18;
+    BattleCommandPutmodelMinusStartArg1 *unk18;
     char pad1C[0x4];
     void *unk20;
-} fn_8003C764_payload;
+} BattleCommandRangehitStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003C764_payload *unk24;
-} fn_8003C764_node;
+    BattleCommandRangehitStartPayload *unk24;
+} BattleCommandRangehitStartNode;
 
 typedef struct {
     char pad0[0x4];
-    fn_80038534_arg1 *unk4;
+    BattleCommandPutmodelMinusStartArg1 *unk4;
     void *unk8;
-} fn_8003C838_payload;
+} BattleCommandCallEffectStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003C838_payload *unk24;
-} fn_8003C838_node;
+    BattleCommandCallEffectStartPayload *unk24;
+} BattleCommandCallEffectStartNode;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003A070_child_payload *unk24;
-} fn_8003C90C_node;
+    BattleCommandParticleSprStartChild_payload *unk24;
+} BattleCommandAllhitStartNode;
 
 typedef struct {
     char bytes[0x38];
-} fn_8003C9E0_copy;
+} BattleCommandColisionBoxStartCopy;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x1C];
-    fn_8003C9E0_copy copy;
-} fn_8003C9E0_payload;
+    BattleCommandColisionBoxStartCopy copy;
+} BattleCommandColisionBoxStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003C9E0_payload *unk24;
-} fn_8003C9E0_node;
+    BattleCommandColisionBoxStartPayload *unk24;
+} BattleCommandColisionBoxStartNode;
 
 typedef struct {
     char bytes[0x28];
-} fn_8003CB20_copy;
+} BattleCommandStageFadeStartCopy;
 
 typedef struct {
     char pad0[0x4];
-    fn_8003CB20_copy copy;
-} fn_8003CB20_payload;
+    BattleCommandStageFadeStartCopy copy;
+} BattleCommandStageFadeStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003CB20_payload *unk24;
-} fn_8003CB20_node;
+    BattleCommandStageFadeStartPayload *unk24;
+} BattleCommandStageFadeStartNode;
 
 typedef struct {
     char pad0[0x10];
     GuestPtr unk10;
     char pad14[0x38];
     void *unk4C;
-} fn_8003CEAC_inner;
+} BattleCommandWeaponContStartInner;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003CEAC_inner *unk24;
-} fn_8003CEAC_arg1;
+    BattleCommandWeaponContStartInner *unk24;
+} BattleCommandWeaponContStartArg1;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0xC];
-    fn_8003CB20_copy copy;
-} fn_8003CEAC_payload;
+    BattleCommandStageFadeStartCopy copy;
+} BattleCommandWeaponContStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003CEAC_payload *unk24;
-} fn_8003CEAC_node;
+    BattleCommandWeaponContStartPayload *unk24;
+} BattleCommandWeaponContStartNode;
 
 typedef struct {
     u32 words[6];
-} fn_8003D040_copy;
+} BattleCommandMotionPauseStartCopy;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x4C];
-    fn_8003D040_copy copy;
-} fn_8003D040_payload;
+    BattleCommandMotionPauseStartCopy copy;
+} BattleCommandMotionPauseStartPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003D040_payload *unk24;
-} fn_8003D040_node;
+    BattleCommandMotionPauseStartPayload *unk24;
+} BattleCommandMotionPauseStartNode;
 
 typedef struct {
     char pad0[0x8];
@@ -1105,143 +1098,143 @@ typedef struct {
     char pad14[0x31];
     u8 unk45;
     char pad46[0xA];
-} fn_8003D14C_owner;
+} BattleCommandStartTrailEffectOwner;
 
 typedef struct {
     char pad0[0x4C];
     u8 *unk4C;
-} fn_8003D14C_inner;
+} BattleCommandStartTrailEffectInner;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003D14C_inner *unk24;
-} fn_8003D14C_arg1;
+    BattleCommandStartTrailEffectInner *unk24;
+} BattleCommandStartTrailEffectArg1;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x18];
-    fn_8003D14C_owner copy;
-} fn_8003D14C_child;
+    BattleCommandStartTrailEffectOwner copy;
+} BattleCommandStartTrailEffectChild;
 
 typedef struct {
-    fn_8003A070_snapshot snapshot;
-    fn_8003D14C_child *unk4C;
-} fn_8003D14C_payload;
+    BattleCommandParticleSprStartSnapshot snapshot;
+    BattleCommandStartTrailEffectChild *unk4C;
+} BattleCommandStartTrailEffectPayload;
 
 typedef struct {
     char pad0[0x24];
-    fn_8003D14C_payload *unk24;
-} fn_8003D14C_node;
+    BattleCommandStartTrailEffectPayload *unk24;
+} BattleCommandStartTrailEffectNode;
 
 typedef struct {
     int words[0xC];
-} Fn8003D2E4Block;
+} BattleCommandStartModelTaskBlock;
 
 typedef struct {
-    Fn8003D2E4Block block;
+    BattleCommandStartModelTaskBlock block;
     char pad30[0x1C];
     u8 *unk4C;
-} Fn8003D2E4Resource;
+} BattleCommandStartModelTaskResource;
 
 typedef struct {
     char pad0[0x10];
     GuestPtr name10;
     char pad14[0x38];
     u8 *unk4C;
-} Fn8003D2E4Header;
+} BattleCommandStartModelTaskHeader;
 
 typedef struct {
     char pad0[0x24];
-    Fn8003D2E4Header *unk24;
-} Fn8003D2E4Arg1;
+    BattleCommandStartModelTaskHeader *unk24;
+} BattleCommandStartModelTaskArg1;
 
 typedef struct {
     char pad0[0x8];
     GuestPtr unk8;
     char padC[0xC];
-    Fn8003D2E4Block block18;
-} Fn8003D2E4Child;
+    BattleCommandStartModelTaskBlock block18;
+} BattleCommandStartModelTaskChild;
 
 typedef struct {
-    fn_80038B98_copy copy;
-    Fn8003D2E4Child *unk4C;
-} Fn8003D2E4Payload;
+    BattleCommandUpsmokeDxStartCopy copy;
+    BattleCommandStartModelTaskChild *unk4C;
+} BattleCommandStartModelTaskPayload;
 
 typedef struct {
     char pad0[0x24];
-    Fn8003D2E4Payload *unk24;
-} Fn8003D2E4Node;
+    BattleCommandStartModelTaskPayload *unk24;
+} BattleCommandStartModelTaskNode;
 
 typedef struct {
     char pad0[0x70];
     GuestPtr unk70;
     char pad74[0x4C];
     GuestPtr unkC0;
-} Fn8003D520InnerPayload;
+} BattleCommandStartCameraPathEffectInnerPayload;
 
 typedef struct {
-    fn_80038534_copy copy;
-    Fn8003D520InnerPayload *unk4C;
-} Fn8003D520Payload;
+    BattleCommandPutmodelMinusStartCopy copy;
+    BattleCommandStartCameraPathEffectInnerPayload *unk4C;
+} BattleCommandStartCameraPathEffectPayload;
 
-typedef struct { char pad0[0x24]; Fn8003D520Payload *unk24; } Fn8003D520Node;
+typedef struct { char pad0[0x24]; BattleCommandStartCameraPathEffectPayload *unk24; } BattleCommandStartCameraPathEffectNode;
 
-typedef struct { char bytes[0x1A8]; } Fn8003D640InnerCopy;
+typedef struct { char bytes[0x1A8]; } BattleCommandStartEffectTaskInnerCopy;
 
 typedef struct {
     char pad0[0x8];
     int unk8;
     char padC[0x19C];
-} Fn8003D640Arg0Inner;
+} BattleCommandStartEffectTaskArg0Inner;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0x14];
-    Fn8003D640InnerCopy copy;
-} Fn8003D640ChildPayload;
+    BattleCommandStartEffectTaskInnerCopy copy;
+} BattleCommandStartEffectTaskChildPayload;
 
 typedef struct {
-    fn_8003A070_snapshot snapshot;
-    Fn8003D640ChildPayload *unk4C;
-} Fn8003D640Payload;
+    BattleCommandParticleSprStartSnapshot snapshot;
+    BattleCommandStartEffectTaskChildPayload *unk4C;
+} BattleCommandStartEffectTaskPayload;
 
-typedef struct { char pad0[0x24]; Fn8003D640Payload *unk24; } Fn8003D640Node;
+typedef struct { char pad0[0x24]; BattleCommandStartEffectTaskPayload *unk24; } BattleCommandStartEffectTaskNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr unk4;
     char pad8[0xE4];
     GuestPtr unkEC;
-} Fn8003D780Payload;
+} BattleCommandStageLightStartPayload;
 
-typedef struct { char pad0[0x24]; Fn8003D780Payload *unk24; } Fn8003D780Node;
+typedef struct { char pad0[0x24]; BattleCommandStageLightStartPayload *unk24; } BattleCommandStageLightStartNode;
 
 typedef struct {
     char pad0[0x4];
     GuestPtr target4;
     char pad8[0xA0];
     GuestPtr sourceA8;
-} Fn8003D9FCPayload;
+} BattleCommandPointLightStartPayload;
 
-typedef struct { char pad0[0x24]; Fn8003D9FCPayload *payload24; } Fn8003D9FCNode;
+typedef struct { char pad0[0x24]; BattleCommandPointLightStartPayload *payload24; } BattleCommandPointLightStartNode;
 
 typedef struct Fn8003DAD0Node Fn8003DAD0Node;
 
 typedef struct Fn8003DB34Node Fn8003DB34Node;
 
-typedef struct Fn8003DBACDigits {
+typedef struct BattleResourceIdFormatNameDigits {
     s8 digits[4];
-} Fn8003DBACDigits;
+} BattleResourceIdFormatNameDigits;
 
-typedef struct Fn8003DCF4Item {
+typedef struct BattleCommandParamsApplyToActorItem {
     s16 kind_00;
     s16 slot_02;
     s16 sub_04;
-} Fn8003DCF4Item;
+} BattleCommandParamsApplyToActorItem;
 
-typedef struct Fn8003DCF4Actor {
+typedef struct BattleCommandParamsApplyToActorActor {
     u8 pad_00[6];
     s16 kind_06;
     s16 sub_08;
@@ -1253,37 +1246,37 @@ typedef struct Fn8003DCF4Actor {
     s16 extra_sub_58;
     u8 pad_5A[0x92];
     u32 flags_EC;
-} Fn8003DCF4Actor;
+} BattleCommandParamsApplyToActorActor;
 
-typedef struct Fn8003DEE0Payload {
+typedef struct BattleStvStartNextLoadPayload {
     u32 flags_00;
     u8 pad_04[0x68];
     char name_6C[0x40];
-} Fn8003DEE0Payload;
+} BattleStvStartNextLoadPayload;
 
-typedef struct Fn8003DEE0Task {
+typedef struct BattleStvStartNextLoadTask {
     u8 pad_00[0x24];
-    Fn8003DEE0Payload *payload_24;
-} Fn8003DEE0Task;
+    BattleStvStartNextLoadPayload *payload_24;
+} BattleStvStartNextLoadTask;
 
-typedef struct Fn8003E084Node {
+typedef struct BattleStvLoadTaskCreateDefaultNode {
     u8 pad_00[0x24];
     char *payload_24;
-} Fn8003E084Node;
+} BattleStvLoadTaskCreateDefaultNode;
 
-typedef struct Fn8003E0F4Payload {
+typedef struct BattleStvLoadTaskCreateIndexedPayload {
     u32 flags_00;
     u8 pad_04[0x68];
     char name_6c[0x10];
     char secondary_name_7c[0x30];
-} Fn8003E0F4Payload;
+} BattleStvLoadTaskCreateIndexedPayload;
 
-typedef struct Fn8003E0F4Node {
+typedef struct BattleStvLoadTaskCreateIndexedNode {
     u8 pad_00[0x24];
-    Fn8003E0F4Payload *payload_24;
-} Fn8003E0F4Node;
+    BattleStvLoadTaskCreateIndexedPayload *payload_24;
+} BattleStvLoadTaskCreateIndexedNode;
 
-typedef struct Fn8003E2B4Payload {
+typedef struct BattleStvLoadTaskPayload {
     u32 flags_00;
     u8 pad_04[4];
     GuestPtr operation_08;
@@ -1293,38 +1286,38 @@ typedef struct Fn8003E2B4Payload {
     s16 index_8c;
     u8 pad_8e[0x0E];
     GuestPtr resource_9c;
-} Fn8003E2B4Payload;
+} BattleStvLoadTaskPayload;
 
-typedef struct Fn8003E2B4Task {
+typedef struct BattleStvLoadTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn8003E2B4Payload *payload_24;
-} Fn8003E2B4Task;
+    BattleStvLoadTaskPayload *payload_24;
+} BattleStvLoadTaskTask;
 
-typedef struct Fn8003E624State {
+typedef struct BattleMusicPickCategoryState {
     s16 mode;
     s16 value;
-} Fn8003E624State;
+} BattleMusicPickCategoryState;
 
-typedef struct Fn8003E624ObjectState {
-    Fn8003E624State *state;
-} Fn8003E624ObjectState;
+typedef struct BattleMusicPickCategoryObjectState {
+    BattleMusicPickCategoryState *state;
+} BattleMusicPickCategoryObjectState;
 
-typedef struct Fn8003EB1CPayload {
+typedef struct BattleStreamWaitCachedPayload {
     s8 index_00;
     char pad_01[0x17];
-} Fn8003EB1CPayload;
+} BattleStreamWaitCachedPayload;
 
-typedef struct Fn8003EB1CTask {
+typedef struct BattleStreamWaitCachedTask {
     char pad_00[0x18];
     unsigned char flags_18;
     char pad_19[0x0B];
-    Fn8003EB1CPayload *payload_24;
-} Fn8003EB1CTask;
+    BattleStreamWaitCachedPayload *payload_24;
+} BattleStreamWaitCachedTask;
 
-typedef struct Fn8003EBE0Data {
+typedef struct BattleStreamStopActorData {
     s8 selector_00;
     s8 variant_01;
     s16 first_02;
@@ -1333,125 +1326,109 @@ typedef struct Fn8003EBE0Data {
     s16 value_08;
     char pad_0A[6];
     s16 mode_10;
-} Fn8003EBE0Data;
+} BattleStreamStopActorData;
 
-typedef struct Fn8003EBE0Payload {
+typedef struct BattleStreamStopActorPayload {
     char pad_00[0x4C];
-    Fn8003EBE0Data *data_4C;
-} Fn8003EBE0Payload;
+    BattleStreamStopActorData *data_4C;
+} BattleStreamStopActorPayload;
 
-typedef struct Fn8003EBE0Node {
+typedef struct BattleStreamStopActorNode {
     char pad_00[0x24];
     s8 *index_24;
-} Fn8003EBE0Node;
+} BattleStreamStopActorNode;
 
-typedef struct Fn8003ECF4Value {
+typedef struct BattleSoundFormatFileNameValue {
     char pad_00[0x0C];
     s8 mode_0C;
     char pad_0D[0x23];
     void *resource_30;
-} Fn8003ECF4Value;
+} BattleSoundFormatFileNameValue;
 
-typedef struct Fn8003ECF4Payload {
+typedef struct BattleSoundFormatFileNamePayload {
     char pad_00[2];
     s16 state_02;
     char pad_04[0x294];
     GuestPtr field_298;
-} Fn8003ECF4Payload;
+} BattleSoundFormatFileNamePayload;
 
-typedef struct Fn8003ECF4Inner {
+typedef struct BattleSoundFormatFileNameInner {
     char pad_00[0x10];
     GuestPtr value_10;
     char pad_14[0x38];
-    Fn8003ECF4Payload *payload_4C;
-} Fn8003ECF4Inner;
+    BattleSoundFormatFileNamePayload *payload_4C;
+} BattleSoundFormatFileNameInner;
 
-typedef struct Fn8003ECF4Object {
+typedef struct BattleSoundFormatFileNameObject {
     char pad_00[0x24];
-    Fn8003ECF4Inner *inner_24;
-} Fn8003ECF4Object;
+    BattleSoundFormatFileNameInner *inner_24;
+} BattleSoundFormatFileNameObject;
 
 typedef struct Value {
     char pad_00[0x0C];
     char value_0C;
 } Value;
 
-typedef struct Inner {
-    char pad_00[0x10];
-    GuestPtr value_10;
-} Inner;
-
 typedef struct Context {
     char pad_00[0x24];
-    Inner *inner_24;
+    BattleObject *inner_24;
 } Context;
 
-typedef struct Fn8003F484Value {
+typedef struct BattleSoundIdForActorActionValue {
     char pad_00[0x0C];
     s8 value_0C;
-} Fn8003F484Value;
+} BattleSoundIdForActorActionValue;
 
-typedef struct Fn8003F484Entry {
+typedef struct BattleSoundIdForActorActionEntry {
     char pad_00[2];
     s16 state_02;
     char pad_04[2];
     s16 state_06;
-} Fn8003F484Entry;
+} BattleSoundIdForActorActionEntry;
 
-typedef struct Fn8003F484Inner {
+typedef struct BattleSoundIdForActorActionInner {
     char pad_00[0x10];
     GuestPtr value_10;
     char pad_14[0x38];
-    Fn8003F484Entry *entry_4C;
-} Fn8003F484Inner;
+    BattleSoundIdForActorActionEntry *entry_4C;
+} BattleSoundIdForActorActionInner;
 
-typedef struct Fn8003F5B8State {
+typedef struct BattleActorRequestVoiceForModeState {
     char pad_00_50[0x50];
     u32 flags_50;
     char pad_54[0x9C];
     u32 flags_F0;
-} Fn8003F5B8State;
+} BattleActorRequestVoiceForModeState;
 
-typedef struct Fn8003F5B8Inner {
+typedef struct BattleActorRequestVoiceForModeInner {
     char pad_00[0x4C];
-    Fn8003F5B8State *state_4C;
-} Fn8003F5B8Inner;
+    BattleActorRequestVoiceForModeState *state_4C;
+} BattleActorRequestVoiceForModeInner;
 
-typedef struct Fn8003F890Data {
+typedef struct BattleVoiceOpenStreamData {
     s8 selector_00;
     s8 variant_01;
     s16 first_02;
     s16 second_04;
-} Fn8003F890Data;
+} BattleVoiceOpenStreamData;
 
-typedef struct Fn8003F890Inner {
+typedef struct BattleVoiceOpenStreamInner {
     char pad_00[0x4C];
-    Fn8003F890Data *data_4C;
-} Fn8003F890Inner;
+    BattleVoiceOpenStreamData *data_4C;
+} BattleVoiceOpenStreamInner;
 
-typedef struct Fn8003FA70Inner {
+typedef struct BattleVoiceIsReadyInner {
     s8 entry_state;
     char inner_01[0x05];
     signed short state_06;
-} Fn8003FA70Inner;
+} BattleVoiceIsReadyInner;
 
-typedef struct Fn8003FA70Payload {
+typedef struct BattleVoiceIsReadyPayload {
     char payload_00[0x4C];
-    Fn8003FA70Inner *inner;
-} Fn8003FA70Payload;
+    BattleVoiceIsReadyInner *inner;
+} BattleVoiceIsReadyPayload;
 
-typedef struct Fn8003FB70Inner {
-    s8 selector00;
-    char pad01[5];
-    s16 state06;
-} Fn8003FB70Inner;
-
-typedef struct Fn8003FB70Middle {
-    char pad00[0x4C];
-    Fn8003FB70Inner *inner4C;
-} Fn8003FB70Middle;
-
-typedef struct Fn8003FC18State {
+typedef struct BattleActiveStateEventPublishState {
     s8 selector_00;
     char pad_01[3];
     u8 object_index_04;
@@ -1462,112 +1439,107 @@ typedef struct Fn8003FC18State {
     s16 state_4A;
     char pad_4C[0xA0];
     u32 flags_EC;
-} Fn8003FC18State;
+} BattleActiveStateEventPublishState;
 
-typedef struct Fn8003FC18Middle {
+typedef struct BattleActiveStateEventPublishMiddle {
     char pad_00[0x4C];
-    Fn8003FC18State *state_4C;
-} Fn8003FC18Middle;
+    BattleActiveStateEventPublishState *state_4C;
+} BattleActiveStateEventPublishMiddle;
 
-typedef struct Fn8003FD40Object {
+typedef struct BattleSoundIdForMemberActionObject {
     char pad_00[0x24];
-    Inner *middle_24;
-} Fn8003FD40Object;
+    BattleObject *middle_24;
+} BattleSoundIdForMemberActionObject;
 
-typedef struct Fn8003FE54Payload {
+typedef struct BattleSoundIdFromCommandTablePayload {
     char pad_00[0x24];
     s16 value_24;
     s16 value_26;
     s16 value_28;
-} Fn8003FE54Payload;
+} BattleSoundIdFromCommandTablePayload;
 
-typedef struct Fn8003FE54Record {
+typedef struct BattleSoundIdFromCommandTableRecord {
     char pad_00[0x0C];
     GuestPtr payload;
-} Fn8003FE54Record;
+} BattleSoundIdFromCommandTableRecord;
 
-typedef struct Fn8003FE54Data {
+typedef struct BattleSoundIdFromCommandTableData {
     char pad_00[0x30];
-    Fn8003FE54Record *records;
-} Fn8003FE54Data;
+    BattleSoundIdFromCommandTableRecord *records;
+} BattleSoundIdFromCommandTableData;
 
-typedef struct Fn8003FE54Middle {
-    char pad_00[0x10];
-    GuestPtr data_10;
-} Fn8003FE54Middle;
-
-typedef struct Fn8003FE54Object {
+typedef struct BattleSoundIdFromCommandTableObject {
     char pad_00[0x24];
-    Fn8003FE54Middle *middle_24;
-} Fn8003FE54Object;
+    BattleObject *middle_24;
+} BattleSoundIdFromCommandTableObject;
 
-_Static_assert(sizeof(Fn80038078Payload) == 0xC, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Fn80038208Payload) == 0xB8, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Fn800382D0Payload) == 0x24, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Fn80038398Payload) == 0x40, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Fn80038460Payload) == 0x3C, "the payload keeps its retail layout and size");
-_Static_assert(__builtin_offsetof(fn_80038534_child, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(__builtin_offsetof(fn_80038534_child, unk68) == 0x68, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(fn_80038534_child) == 0x6C, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(fn_80038534_payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(__builtin_offsetof(fn_80038654_child, unk10) == 0x10, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(__builtin_offsetof(fn_80038654_child, unk14) == 0x14, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(fn_80038654_child) == 0x18, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(fn_80038654_payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(sizeof(fn_80038774_payload) == 0xF4, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(fn_80038848_payload) == 0xA8, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(fn_8003891C_payload) == 0x40, "the payload's host view is 0x40 bytes");
-_Static_assert(__builtin_offsetof(fn_8003891C_node, unk24) == __builtin_offsetof(SkiesTask, slots),
+_Static_assert(sizeof(BattleCommandReviveStopStartPayload) == 0xC, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandSysCamera2StartPayload) == 0xB8, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandExtCharaStartPayload) == 0x24, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandScreenEffStartPayload) == 0x40, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandHighShdStartPayload) == 0x3C, "the payload keeps its retail layout and size");
+_Static_assert(__builtin_offsetof(BattleCommandPutmodelMinusStartChild, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(__builtin_offsetof(BattleCommandPutmodelMinusStartChild, unk68) == 0x68, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandPutmodelMinusStartChild) == 0x6C, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandPutmodelMinusStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(__builtin_offsetof(BattleCommandDuplimotionStartChild, unk10) == 0x10, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(__builtin_offsetof(BattleCommandDuplimotionStartChild, unk14) == 0x14, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandDuplimotionStartChild) == 0x18, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandDuplimotionStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(sizeof(BattleCommandStageLight2StartPayload) == 0xF4, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandMagicHaichi2StartPayload) == 0xA8, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandCrewWazaStartPayload) == 0x40, "the payload's host view is 0x40 bytes");
+_Static_assert(__builtin_offsetof(BattleCommandCrewWazaStartNode, unk24) == __builtin_offsetof(SkiesTask, slots),
                "the payload is slot 0 of the host task header");
-_Static_assert(__builtin_offsetof(fn_80038534_inner, unk4C) == 0x50, "the battle state is host +0x50");
-_Static_assert(__builtin_offsetof(fn_80038534_arg0, unkC) == 0x0C, "the params word is retail +0x0C of the resource entry");
-_Static_assert(sizeof(fn_800389F0_payload) == 0x14, "the payload keeps its retail layout and size");
-_Static_assert(__builtin_offsetof(fn_80038AC4_payload, unk4) == 0x04, "the actor task is the retail +0x04 word");
-_Static_assert(__builtin_offsetof(fn_80038AC4_payload, unk4C) == 0x50, "the params are the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(__builtin_offsetof(fn_80038B98_child, unk8) == 0x8, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(__builtin_offsetof(fn_80038B98_child, unk10) == 0x10, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(fn_80038B98_child) == 0x14, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(fn_80038B98_payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(sizeof(fn_80038CB8_payload) == 0x38, "the payload is battle_command_call_chara_task's host view");
-_Static_assert(__builtin_offsetof(fn_80038CB8_payload, unk20) == 0x30, "the wait record is host +0x30");
-_Static_assert(__builtin_offsetof(fn_80038CB8_node, unk24) == __builtin_offsetof(SkiesTask, slots),
+_Static_assert(__builtin_offsetof(BattleCommandPutmodelMinusStartInner, unk4C) == 0x50, "the battle state is host +0x50");
+_Static_assert(__builtin_offsetof(BattleCommandPutmodelMinusStartArg0, unkC) == 0x0C, "the params word is retail +0x0C of the resource entry");
+_Static_assert(sizeof(BattleCommandPartsSwitchStartPayload) == 0x14, "the payload keeps its retail layout and size");
+_Static_assert(__builtin_offsetof(BattleCommandGattaiHaichiStartPayload, unk4) == 0x04, "the actor task is the retail +0x04 word");
+_Static_assert(__builtin_offsetof(BattleCommandGattaiHaichiStartPayload, unk4C) == 0x50, "the params are the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(__builtin_offsetof(BattleCommandUpsmokeDxStartChild, unk8) == 0x8, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(__builtin_offsetof(BattleCommandUpsmokeDxStartChild, unk10) == 0x10, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandUpsmokeDxStartChild) == 0x14, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandUpsmokeDxStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(sizeof(BattleCommandCallCharaStartPayload) == 0x38, "the payload is battle_command_call_chara_task's host view");
+_Static_assert(__builtin_offsetof(BattleCommandCallCharaStartPayload, unk20) == 0x30, "the wait record is host +0x30");
+_Static_assert(__builtin_offsetof(BattleCommandCallCharaStartNode, unk24) == __builtin_offsetof(SkiesTask, slots),
                "the payload is slot 0 of the host task header");
-_Static_assert(__builtin_offsetof(fn_80038D8C_payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(sizeof(fn_80038EAC_payload) == 0x10, "the payload keeps its retail layout and size");
-_Static_assert(__builtin_offsetof(fn_80038F80_child, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(__builtin_offsetof(fn_80038F80_child, unk34) == 0x34, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(fn_80038F80_child) == 0x38, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(fn_80038F80_payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(sizeof(fn_800390A0_payload) == 0x58, "the payload keeps its retail 0x58 bytes (battle_command_fade_model_task)");
-_Static_assert(sizeof(fn_80039174_payload) == 0x64, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(fn_80039280_payload) == 0xB8, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(fn_800393AC_payload) == 0x6C, "the payload keeps its retail layout and size");
-_Static_assert(__builtin_offsetof(fn_800394E4_payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(sizeof(fn_80039604_payload) == 0x28, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(fn_800396D8_payload) == 0x3C, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(fn_80039880_payload) == 0xC, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(fn_80039A28_payload) == 0x94, "the payload keeps its retail layout and size");
-_Static_assert(__builtin_offsetof(fn_80039AFC_inner_payload, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(__builtin_offsetof(fn_80039AFC_inner_payload, unk14) == 0x14, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(fn_80039AFC_inner_payload) == 0x18, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(fn_80039AFC_payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(sizeof(fn_80039C38_payload) == 0x28, "the payload's host view is 0x28 bytes");
-_Static_assert(__builtin_offsetof(fn_80039C38_payload, unk4) == 0x08, "the actor is host +0x08");
-_Static_assert(__builtin_offsetof(fn_80039C38_payload, unk14) == 0x20, "the params are host +0x20");
-_Static_assert(__builtin_offsetof(fn_80039C38_node, unk24) == __builtin_offsetof(SkiesTask, slots),
+_Static_assert(__builtin_offsetof(BattleCommandPutmodelSpStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(sizeof(BattleCommandCharaUvStartPayload) == 0x10, "the payload keeps its retail layout and size");
+_Static_assert(__builtin_offsetof(BattleCommandMotionBindPlusStartChild, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(__builtin_offsetof(BattleCommandMotionBindPlusStartChild, unk34) == 0x34, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandMotionBindPlusStartChild) == 0x38, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandMotionBindPlusStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(sizeof(BattleCommandEnvtexfadeStartPayload) == 0x58, "the payload keeps its retail 0x58 bytes (battle_command_fade_model_task)");
+_Static_assert(sizeof(BattleCommandTexcopymodelStartPayload) == 0x64, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandScreenBullerStartPayload) == 0xB8, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandMotionPause2StartPayload) == 0x6C, "the payload keeps its retail layout and size");
+_Static_assert(__builtin_offsetof(BattleCommandMotionBindStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(sizeof(BattleCommandCameraEffectStartPayload) == 0x28, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandPulPackStartPayload) == 0x3C, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandDragonmoveStartPayload) == 0xC, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandMagicHaichiStartPayload) == 0x94, "the payload keeps its retail layout and size");
+_Static_assert(__builtin_offsetof(BattleCommandTexscreenexStartInner_payload, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(__builtin_offsetof(BattleCommandTexscreenexStartInner_payload, unk14) == 0x14, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandTexscreenexStartInner_payload) == 0x18, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandTexscreenexStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(sizeof(BattleCommandOffsetMoveStartPayload) == 0x28, "the payload's host view is 0x28 bytes");
+_Static_assert(__builtin_offsetof(BattleCommandOffsetMoveStartPayload, unk4) == 0x08, "the actor is host +0x08");
+_Static_assert(__builtin_offsetof(BattleCommandOffsetMoveStartPayload, unk14) == 0x20, "the params are host +0x20");
+_Static_assert(__builtin_offsetof(BattleCommandOffsetMoveStartNode, unk24) == __builtin_offsetof(SkiesTask, slots),
                "the payload is slot 0 of the host task header");
-_Static_assert(sizeof(fn_80039D0C_payload) == 0x24, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(fn_80039DE0_payload) == 0x10, "the payload keeps its retail layout and size");
-_Static_assert(__builtin_offsetof(fn_80039DE0_payload, unk8) == 0x8, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(__builtin_offsetof(fn_80039DE0_payload, unkC) == 0xC, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(fn_80039DE0_payload) == 0x10, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(fn_80039F88_payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(__builtin_offsetof(fn_8003A070_child_payload, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(__builtin_offsetof(fn_8003A070_child_payload, unk2C) == 0x2C, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(fn_8003A070_child_payload) == 0x30, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(fn_8003A070_payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(sizeof(fn_8003A190_payload) == 0x48, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(fn_8003A264_payload) == 0x90, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandRangeFadeStartPayload) == 0x24, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandSeRequestStartPayload) == 0x10, "the payload keeps its retail layout and size");
+_Static_assert(__builtin_offsetof(BattleCommandSeRequestStartPayload, unk8) == 0x8, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(__builtin_offsetof(BattleCommandSeRequestStartPayload, unkC) == 0xC, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandSeRequestStartPayload) == 0x10, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandZoomScreenStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(__builtin_offsetof(BattleCommandParticleSprStartChild_payload, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(__builtin_offsetof(BattleCommandParticleSprStartChild_payload, unk2C) == 0x2C, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandParticleSprStartChild_payload) == 0x30, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandParticleSprStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(sizeof(BattleCommandConeColisionStartPayload) == 0x48, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandScreenshotStartPayload) == 0x90, "the payload keeps its retail layout and size");
 _Static_assert(__builtin_offsetof(Config, start) == 0x14, "the config keeps retail offsets");
 _Static_assert(__builtin_offsetof(Config, groups) == 0x146, "the config keeps retail offsets");
 _Static_assert(__builtin_offsetof(Config, radius) == 0x148, "the config keeps retail offsets");
@@ -1577,122 +1549,122 @@ _Static_assert(sizeof(State) == 0x44, "the instance state keeps its retail size"
 _Static_assert(__builtin_offsetof(Payload, state) == 0x50, "the state is the payload's host pointer at +0x50 (battle_object.h)");
 _Static_assert(__builtin_offsetof(Payload, model) == __builtin_offsetof(BattleObject, tail_58), "retail +0x50 is the tail at host +0x58");
 _Static_assert(sizeof(Payload) == sizeof(BattleObject), "the payload has the host battle object shape");
-_Static_assert(sizeof(Fn8003A75CPayload) == 0xC, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Fn8003A830Payload) == 0x28, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Fn8003A904Payload) == 0x4C, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Fn8003A9D8Payload) == 0x38, "the payload keeps its retail layout and size");
-_Static_assert(__builtin_offsetof(Fn8003AAACChild, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(__builtin_offsetof(Fn8003AAACChild, unk3C) == 0x3C, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(Fn8003AAACChild) == 0x40, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(Fn8003AAACPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(__builtin_offsetof(Fn8003ABCCChildPayload, unk8) == 0x8, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(Fn8003ABCCChildPayload) == 0x8C, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(Fn8003ABCCPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(__builtin_offsetof(Fn8003AD14ChildPayload, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(Fn8003AD14ChildPayload) == 0xAC, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(Fn8003AD14Payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(__builtin_offsetof(Fn8003AE54Child, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(__builtin_offsetof(Fn8003AE54Child, unk18) == 0x18, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(Fn8003AE54Child) == 0x1C, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(Fn8003AE54Payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(sizeof(Fn8003B1D8Payload) == 0x2C, "the payload keeps its retail layout and size");
-_Static_assert(__builtin_offsetof(Fn8003B2E0Child, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(Fn8003B2E0Child) == 0x6C, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(Fn8003B2E0Payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(__builtin_offsetof(Fn8003B464Child, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(__builtin_offsetof(Fn8003B464Child, unk8C) == 0x8C, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(Fn8003B464Child) == 0x90, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(Fn8003B464Payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(__builtin_offsetof(Fn8003B584Child, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(Fn8003B584Child) == 0x54, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(Fn8003B584Payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(__builtin_offsetof(Fn8003B708Child, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(Fn8003B708Child) == 0x7C, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(Fn8003B708Payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(__builtin_offsetof(Fn8003B884Child, unk8) == 0x8, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(Fn8003B884Child) == 0x184, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(Fn8003B884Payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(__builtin_offsetof(Fn8003BA08ChildPayload, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(Fn8003BA08ChildPayload) == 0x18C, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(Fn8003BA08Payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(sizeof(Fn8003BB50Payload) == 0x64, "the payload keeps its retail layout and size");
-_Static_assert(__builtin_offsetof(Fn8003BC58Child, unk0) == 0x0, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(__builtin_offsetof(Fn8003BC58Child, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(Fn8003BC58Child) == 0x8, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(Fn8003BC58Payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(__builtin_offsetof(Fn8003BD78Child, unk8) == 0x8, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(__builtin_offsetof(Fn8003BD78Child, unk50) == 0x50, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(Fn8003BD78Child) == 0x54, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(Fn8003BD78Payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(sizeof(Fn8003BE98Payload) == 0x10, "the payload keeps its retail layout and size");
-_Static_assert(__builtin_offsetof(fn_8003BF74_child_payload, unk8) == 0x8, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(__builtin_offsetof(fn_8003BF74_child_payload, unk34) == 0x34, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(fn_8003BF74_child_payload) == 0x38, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(fn_8003BF74_payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(__builtin_offsetof(fn_8003C094_child_payload, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(fn_8003C094_child_payload) == 0x124, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(fn_8003C094_payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(__builtin_offsetof(fn_8003C1F0_payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(__builtin_offsetof(fn_8003C2D8_child_payload, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(__builtin_offsetof(fn_8003C2D8_child_payload, unk1C) == 0x1C, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(fn_8003C2D8_child_payload) == 0x20, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(fn_8003C2D8_payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(__builtin_offsetof(fn_8003C400_child_payload, unk8) == 0x8, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(fn_8003C400_child_payload) == 0x1A0, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(fn_8003C400_payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(__builtin_offsetof(fn_8003C550_child_payload, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
-_Static_assert(sizeof(fn_8003C550_child_payload) == 0x1BC, "the child record keeps its retail size");
-_Static_assert(__builtin_offsetof(fn_8003C550_payload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
-_Static_assert(sizeof(fn_8003C764_payload) == 0x30, "the payload's host view is 0x30 bytes");
-_Static_assert(__builtin_offsetof(fn_8003C764_node, unk24) == __builtin_offsetof(SkiesTask, slots),
+_Static_assert(sizeof(BattleCommandIconControllStartPayload) == 0xC, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandModelBindStartPayload) == 0x28, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandCharaPressStartPayload) == 0x4C, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandPauseRangeStartPayload) == 0x38, "the payload keeps its retail layout and size");
+_Static_assert(__builtin_offsetof(BattleCommandThunderStartChild, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(__builtin_offsetof(BattleCommandThunderStartChild, unk3C) == 0x3C, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandThunderStartChild) == 0x40, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandThunderStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(__builtin_offsetof(BattleCommandTargetModelStartChildPayload, unk8) == 0x8, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandTargetModelStartChildPayload) == 0x8C, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandTargetModelStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(__builtin_offsetof(BattleCommandFadeModelStartChildPayload, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandFadeModelStartChildPayload) == 0xAC, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandFadeModelStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(__builtin_offsetof(BattleCommandCharashadowStartChild, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(__builtin_offsetof(BattleCommandCharashadowStartChild, unk18) == 0x18, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandCharashadowStartChild) == 0x1C, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandCharashadowStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(sizeof(BattleCommandSetCommandStartPayload) == 0x2C, "the payload keeps its retail layout and size");
+_Static_assert(__builtin_offsetof(BattleCommandUpsmokeStartChild, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandUpsmokeStartChild) == 0x6C, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandUpsmokeStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(__builtin_offsetof(BattleCommandUpsmokeExStartChild, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(__builtin_offsetof(BattleCommandUpsmokeExStartChild, unk8C) == 0x8C, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandUpsmokeExStartChild) == 0x90, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandUpsmokeExStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(__builtin_offsetof(BattleCommandUpcircleStartChild, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandUpcircleStartChild) == 0x54, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandUpcircleStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(__builtin_offsetof(BattleCommandUpcircleexStartChild, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandUpcircleexStartChild) == 0x7C, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandUpcircleexStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(__builtin_offsetof(BattleCommandSmokeStartChild, unk8) == 0x8, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandSmokeStartChild) == 0x184, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandSmokeStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(__builtin_offsetof(BattleCommandSparcModelStartChildPayload, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandSparcModelStartChildPayload) == 0x18C, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandSparcModelStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(sizeof(BattleCommandPutcopymodelStartPayload) == 0x64, "the payload keeps its retail layout and size");
+_Static_assert(__builtin_offsetof(BattleCommandTexchangeStartChild, unk0) == 0x0, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(__builtin_offsetof(BattleCommandTexchangeStartChild, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandTexchangeStartChild) == 0x8, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandTexchangeStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(__builtin_offsetof(BattleCommandPolywallStartChild, unk8) == 0x8, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(__builtin_offsetof(BattleCommandPolywallStartChild, unk50) == 0x50, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandPolywallStartChild) == 0x54, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandPolywallStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(sizeof(BattleCommandCharaColorStartPayload) == 0x10, "the payload keeps its retail layout and size");
+_Static_assert(__builtin_offsetof(BattleCommandTargetSprStartChild_payload, unk8) == 0x8, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(__builtin_offsetof(BattleCommandTargetSprStartChild_payload, unk34) == 0x34, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandTargetSprStartChild_payload) == 0x38, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandTargetSprStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(__builtin_offsetof(BattleCommandFacechangeStartChild_payload, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandFacechangeStartChild_payload) == 0x124, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandFacechangeStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(__builtin_offsetof(BattleCommandCharaBreakStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(__builtin_offsetof(BattleCommandDraqmaHandStartChild_payload, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(__builtin_offsetof(BattleCommandDraqmaHandStartChild_payload, unk1C) == 0x1C, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandDraqmaHandStartChild_payload) == 0x20, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandDraqmaHandStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(__builtin_offsetof(BattleCommandHitWeaponStartChild_payload, unk8) == 0x8, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandHitWeaponStartChild_payload) == 0x1A0, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandHitWeaponStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(__builtin_offsetof(BattleCommandMoveModelStartChild_payload, unk4) == 0x4, "the child record keeps retail offsets (decision 0010)");
+_Static_assert(sizeof(BattleCommandMoveModelStartChild_payload) == 0x1BC, "the child record keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleCommandMoveModelStartPayload, unk4C) == 0x50, "the child is the payload's host pointer at +0x50 (battle_object.h)");
+_Static_assert(sizeof(BattleCommandRangehitStartPayload) == 0x30, "the payload's host view is 0x30 bytes");
+_Static_assert(__builtin_offsetof(BattleCommandRangehitStartNode, unk24) == __builtin_offsetof(SkiesTask, slots),
                "the payload is slot 0 of the host task header");
-_Static_assert(sizeof(fn_8003C838_payload) == 0x18, "the payload's host view is 0x18 bytes");
-_Static_assert(__builtin_offsetof(fn_8003C838_node, unk24) == __builtin_offsetof(SkiesTask, slots),
+_Static_assert(sizeof(BattleCommandCallEffectStartPayload) == 0x18, "the payload's host view is 0x18 bytes");
+_Static_assert(__builtin_offsetof(BattleCommandCallEffectStartNode, unk24) == __builtin_offsetof(SkiesTask, slots),
                "the payload is slot 0 of the host task header");
-_Static_assert(sizeof(fn_8003A070_child_payload) == 0x30, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(fn_8003C9E0_payload) == 0x5C, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(fn_8003CB20_payload) == 0x2C, "the payload keeps its retail layout and size");
-_Static_assert(__builtin_offsetof(fn_8003CEAC_inner, unk4C) == 0x50, "the state is the battle object's host pointer at +0x50 (battle_object.h)");
-_Static_assert(__builtin_offsetof(fn_8003CEAC_payload, copy) == 0x14, "the payload keeps retail offsets");
-_Static_assert(sizeof(fn_8003CEAC_payload) == 0x3C, "the payload keeps its retail size");
-_Static_assert(sizeof(fn_8003D040_payload) == 0x6C, "the payload keeps its retail layout and size");
-_Static_assert(__builtin_offsetof(fn_80038534_arg0, unkC) == 0x0C, "the match entry keeps retail layout: params at +0x0C");
-_Static_assert(__builtin_offsetof(fn_8003D14C_payload, unk4C) == 0x50, "the child is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(fn_8003D14C_inner, unk4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(sizeof(fn_8003D14C_child) == 0x70, "the child record keeps its retail 0x70 bytes");
-_Static_assert(__builtin_offsetof(fn_8003D14C_child, copy) == 0x20, "the params copy is at retail +0x20");
-_Static_assert(__builtin_offsetof(Fn8003D2E4Header, unk4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn8003D2E4Payload, unk4C) == 0x50, "the child is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn8003D2E4Child, block18) == 0x18, "the child keeps retail offsets");
-_Static_assert(sizeof(Fn8003D2E4Child) <= 0x50, "the child fits its retail 0x50 bytes");
-_Static_assert(__builtin_offsetof(fn_80038534_inner, unk4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn8003D520Payload, unk4C) == 0x50, "the work record is the battle object's host pointer at +0x50");
-_Static_assert(sizeof(Fn8003D520InnerPayload) == 0xC4, "the work record keeps its retail 0xC4 bytes");
-_Static_assert(__builtin_offsetof(Fn8003D640Payload, unk4C) == 0x50, "the child is the battle object's host pointer at +0x50");
-_Static_assert(sizeof(Fn8003D640ChildPayload) == 0x1C4, "the child keeps its retail 0x1C4 bytes");
-_Static_assert(__builtin_offsetof(Fn8003D640ChildPayload, copy) == 0x1C, "the params copy is at retail +0x1C");
-_Static_assert(sizeof(Fn8003D780Payload) == 0xF0, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Fn8003D9FCPayload) == 0xAC, "the payload keeps its retail layout and size");
-_Static_assert(__builtin_offsetof(Fn8003DEE0Task, payload_24) == __builtin_offsetof(SkiesTask, slots),
+_Static_assert(sizeof(BattleCommandParticleSprStartChild_payload) == 0x30, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandColisionBoxStartPayload) == 0x5C, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandStageFadeStartPayload) == 0x2C, "the payload keeps its retail layout and size");
+_Static_assert(__builtin_offsetof(BattleCommandWeaponContStartInner, unk4C) == 0x50, "the state is the battle object's host pointer at +0x50 (battle_object.h)");
+_Static_assert(__builtin_offsetof(BattleCommandWeaponContStartPayload, copy) == 0x14, "the payload keeps retail offsets");
+_Static_assert(sizeof(BattleCommandWeaponContStartPayload) == 0x3C, "the payload keeps its retail size");
+_Static_assert(sizeof(BattleCommandMotionPauseStartPayload) == 0x6C, "the payload keeps its retail layout and size");
+_Static_assert(__builtin_offsetof(BattleCommandPutmodelMinusStartArg0, unkC) == 0x0C, "the match entry keeps retail layout: params at +0x0C");
+_Static_assert(__builtin_offsetof(BattleCommandStartTrailEffectPayload, unk4C) == 0x50, "the child is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleCommandStartTrailEffectInner, unk4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(sizeof(BattleCommandStartTrailEffectChild) == 0x70, "the child record keeps its retail 0x70 bytes");
+_Static_assert(__builtin_offsetof(BattleCommandStartTrailEffectChild, copy) == 0x20, "the params copy is at retail +0x20");
+_Static_assert(__builtin_offsetof(BattleCommandStartModelTaskHeader, unk4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleCommandStartModelTaskPayload, unk4C) == 0x50, "the child is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleCommandStartModelTaskChild, block18) == 0x18, "the child keeps retail offsets");
+_Static_assert(sizeof(BattleCommandStartModelTaskChild) <= 0x50, "the child fits its retail 0x50 bytes");
+_Static_assert(__builtin_offsetof(BattleCommandPutmodelMinusStartInner, unk4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleCommandStartCameraPathEffectPayload, unk4C) == 0x50, "the work record is the battle object's host pointer at +0x50");
+_Static_assert(sizeof(BattleCommandStartCameraPathEffectInnerPayload) == 0xC4, "the work record keeps its retail 0xC4 bytes");
+_Static_assert(__builtin_offsetof(BattleCommandStartEffectTaskPayload, unk4C) == 0x50, "the child is the battle object's host pointer at +0x50");
+_Static_assert(sizeof(BattleCommandStartEffectTaskChildPayload) == 0x1C4, "the child keeps its retail 0x1C4 bytes");
+_Static_assert(__builtin_offsetof(BattleCommandStartEffectTaskChildPayload, copy) == 0x1C, "the params copy is at retail +0x1C");
+_Static_assert(sizeof(BattleCommandStageLightStartPayload) == 0xF0, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandPointLightStartPayload) == 0xAC, "the payload keeps its retail layout and size");
+_Static_assert(__builtin_offsetof(BattleStvStartNextLoadTask, payload_24) == __builtin_offsetof(SkiesTask, slots),
                "the payload is slot 0 of the host task header");
-_Static_assert(sizeof(Fn8003E2B4Payload) == 0xA0, "the payload view keeps retail offsets (0xAC allocated)");
-_Static_assert(__builtin_offsetof(Fn8003E2B4Payload, names_6c) == 0x6C, "the names are retail +0x6C");
-_Static_assert(__builtin_offsetof(Fn8003E2B4Payload, resource_9c) == 0x9C, "the buffer is retail +0x9C");
-_Static_assert(__builtin_offsetof(Fn8003E2B4Task, payload_24) == __builtin_offsetof(SkiesTask, slots),
+_Static_assert(sizeof(BattleStvLoadTaskPayload) == 0xA0, "the payload view keeps retail offsets (0xAC allocated)");
+_Static_assert(__builtin_offsetof(BattleStvLoadTaskPayload, names_6c) == 0x6C, "the names are retail +0x6C");
+_Static_assert(__builtin_offsetof(BattleStvLoadTaskPayload, resource_9c) == 0x9C, "the buffer is retail +0x9C");
+_Static_assert(__builtin_offsetof(BattleStvLoadTaskTask, payload_24) == __builtin_offsetof(SkiesTask, slots),
                "the payload is slot 0 of the host task header");
-_Static_assert(__builtin_offsetof(Fn8003EB1CTask, payload_24) == __builtin_offsetof(SkiesTask, slots),
+_Static_assert(__builtin_offsetof(BattleStreamWaitCachedTask, payload_24) == __builtin_offsetof(SkiesTask, slots),
                "the payload is slot 0 of the host task header");
-_Static_assert(__builtin_offsetof(Fn8003EBE0Payload, data_4C) == 0x50, "the battle state is host +0x50");
-_Static_assert(sizeof(Fn8003ECF4Payload) == 0x29C, "the battle state keeps retail layout");
-_Static_assert(__builtin_offsetof(Fn8003ECF4Inner, payload_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn8003ECF4Object, inner_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleStreamStopActorPayload, data_4C) == 0x50, "the battle state is host +0x50");
+_Static_assert(sizeof(BattleSoundFormatFileNamePayload) == 0x29C, "the battle state keeps retail layout");
+_Static_assert(__builtin_offsetof(BattleSoundFormatFileNameInner, payload_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleSoundFormatFileNameObject, inner_24) == 0x28, "slot 0 of the host task header (task.h)");
 _Static_assert(__builtin_offsetof(Context, inner_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(Fn8003F484Inner, entry_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn8003F890Inner, data_4C) == 0x50, "the battle state is host +0x50");
-_Static_assert(__builtin_offsetof(Fn8003FA70Payload, inner) == 0x50, "the battle state is host +0x50");
-_Static_assert(__builtin_offsetof(Fn8003FD40Object, middle_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(sizeof(Fn8003FE54Record) == sizeof(BattleResourceEntry), "a resource entry keeps its retail 0x10 bytes");
-_Static_assert(__builtin_offsetof(Fn8003FE54Object, middle_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleSoundIdForActorActionInner, entry_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleVoiceOpenStreamInner, data_4C) == 0x50, "the battle state is host +0x50");
+_Static_assert(__builtin_offsetof(BattleVoiceIsReadyPayload, inner) == 0x50, "the battle state is host +0x50");
+_Static_assert(__builtin_offsetof(BattleSoundIdForMemberActionObject, middle_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(sizeof(BattleSoundIdFromCommandTableRecord) == sizeof(BattleResourceEntry), "a resource entry keeps its retail 0x10 bytes");
+_Static_assert(__builtin_offsetof(BattleSoundIdFromCommandTableObject, middle_24) == 0x28, "slot 0 of the host task header (task.h)");
 
 extern char battle_task_null_message[];
 extern char battle_task_misaligned_message[];
@@ -1709,9 +1681,9 @@ extern void *battle_piece_tasks[];
 extern void *battle_character_tasks[];
 extern BattleStageState battle_stage_state;
 extern BattleGlobals battle_state;
-extern Fn80037EB4Workspace *battle_workspace_snapshot;
+extern BattleSlotsResetFromSnapshotWorkspace *battle_workspace_snapshot;
 extern void *task_layer4;
-extern Fn8003DBACDigits lbl_803485D0;
+extern BattleResourceIdFormatNameDigits lbl_803485D0;
 extern const char lbl_80348618[];
 extern const char lbl_80348620[];
 extern const char lbl_80348628[];
@@ -1719,20 +1691,20 @@ extern const char lbl_80348630[];
 
 extern s16 battle_action_id_range_group(s16 value);
 extern int battle_match_list_predicate(void *value, s16 first, s16 second, int arg3, int arg4, int arg5, void *arg6);
-extern int battle_match_table_find(Fn8003FE54Record *, int, int, s16, s16, s8, Fn8003FE54Record **);
-extern int battle_ma_model_find_first(Fn8003FD40Object **out);
+extern int battle_match_table_find(BattleSoundIdFromCommandTableRecord *, int, int, s16, s16, s8, BattleSoundIdFromCommandTableRecord **);
+extern int battle_ma_model_find_first(BattleSoundIdForMemberActionObject **out);
 extern signed char battle_active_byte_value_normalised(u8 arg0);
 extern void battle_attachment_model_task(void);
-extern void battle_character_attachment_object(fn_80038534_arg1 *arg0, int arg1, fn_8003A070_snapshot **arg2);
+extern void battle_character_attachment_object(BattleCommandPutmodelMinusStartArg1 *arg0, int arg1, BattleCommandParticleSprStartSnapshot **snapshot);
 extern int battle_route_key_classify(s16 selector, s16 value);
 extern int battle_object_is_ma_model(void *value);
 extern int battle_actor_state_allows_mode(SkiesTask *object);
 extern int battle_actor_route_available(s16 first, s16 second, void *task);
 extern int battle_name_classify_six_pairs(void *arg0);
 extern SkiesTask *battle_character_find_by_id(int index);
-extern Fn8003FD40Object *battle_character_find_by_id_or_first(s8 index);
+extern BattleSoundIdForMemberActionObject *battle_character_find_by_id_or_first(s8 index);
 extern int battle_character_model_name_format(char *out, s16 value, s16 mode);
-extern int battle_model_reference_load_by_id(int arg0, fn_80038534_copy *arg1);
+extern int battle_model_reference_load_by_id(int arg0, BattleCommandPutmodelMinusStartCopy *copy);
 extern void battle_sprite_ring_rotating_task(void);
 extern void battle_homing_projectile_emitter_task(void);
 extern void battle_projectile_spawner_task(void);
@@ -1820,7 +1792,7 @@ extern void battle_command_gather_ring_task(void);
 extern void battle_command_freeze_node_channels_task(void);
 extern void battle_vector_copy_words(u32 *src, u32 *dst);
 extern void arena_allocate_filled(void *out, int size, int value);
-extern Fn80037EB4Copy *battle_descriptor_registry_entry(int index);
+extern BattleSlotsResetFromSnapshotCopy *battle_descriptor_registry_entry(int index);
 extern void battle_vector_copy(float *src, float *dst);
 extern void battle_command_crew_waza_task(void);
 extern void battle_crew_active_selectors_ordered(s8 *output);
@@ -1839,7 +1811,7 @@ extern void sound_request_stop_by_id(u32 handle);
 extern void *sound_effect_play(int kind, int selector, int value);
 extern void sound_track_load_and_wait(void *buffer, void *handle, u32 size);
 extern void sound_bank_load_and_wait(char *path);
-extern Fn80038078Node *task_set_task(void *pool, void (*callback)(void));
+extern BattleCommandReviveStopStartNode *task_set_task(void *pool, void (*callback)(void));
 extern s32 fn_8025CB24(char *destination, const char *format, ...);
 extern int game_rand(void);
 extern void fn_8025F0B0(char *dst, const char *src);
@@ -1847,112 +1819,112 @@ extern char *fn_8025F120(char *dst, const char *src);
 extern void *memset(void *ptr, int value, unsigned int size);
 
 void battle_slots_reset_from_snapshot(void);
-int battle_command_task_abort_check(fn_80037FD8_obj *obj, u8 *state);
+int battle_command_task_abort_check(BattleCommandTaskAbortCheckObj *obj, u8 *state);
 void battle_stage_fades_reset(void);
-int battle_command_revive_stop_start(Fn80038078Source *source, Fn80038078Target *target);
-int battle_command_all_fade_out_start(Fn80038078Source *source, Fn80038078Target *target);
-int battle_command_sys_camera2_start(Fn80038078Source *source, Fn80038078Target *target);
-int battle_command_ext_chara_start(Fn80038078Source *source, Fn80038078Target *target);
-int battle_command_screen_eff_start(Fn80038078Source *source, Fn80038078Target *target);
-int battle_command_high_shd_start(Fn80038460Source *source, SkiesTask *target);
-int battle_command_putmodel_minus_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_duplimotion_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_stage_light2_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_magic_haichi2_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_crew_waza_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_parts_switch_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_gattai_haichi_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_upsmoke_dx_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_call_chara_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_putmodel_sp_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_chara_uv_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_motion_bind_plus_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_envtexfade_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_texcopymodel_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_screen_buller_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_motion_pause2_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_motion_bind_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_camera_effect_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_pul_pack_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_tokushutaiki_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_dragonmove_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_stream_set_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_magic_haichi_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_texscreenex_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_offset_move_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_range_fade_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_se_request_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_debug_frame_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_zoom_screen_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_particle_spr_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_cone_colision_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_screenshot_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
+int battle_command_revive_stop_start(BattleCommandReviveStopStartSource *source, BattleCommandReviveStopStartTarget *target);
+int battle_command_all_fade_out_start(BattleCommandReviveStopStartSource *source, BattleCommandReviveStopStartTarget *target);
+int battle_command_sys_camera2_start(BattleCommandReviveStopStartSource *source, BattleCommandReviveStopStartTarget *target);
+int battle_command_ext_chara_start(BattleCommandReviveStopStartSource *source, BattleCommandReviveStopStartTarget *target);
+int battle_command_screen_eff_start(BattleCommandReviveStopStartSource *source, BattleCommandReviveStopStartTarget *target);
+int battle_command_high_shd_start(BattleCommandHighShdStartSource *source, SkiesTask *target);
+int battle_command_putmodel_minus_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_duplimotion_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_stage_light2_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_magic_haichi2_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_crew_waza_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_parts_switch_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_gattai_haichi_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_upsmoke_dx_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_call_chara_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_putmodel_sp_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_chara_uv_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_motion_bind_plus_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_envtexfade_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_texcopymodel_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_screen_buller_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_motion_pause2_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_motion_bind_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_camera_effect_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_pul_pack_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_tokushutaiki_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_dragonmove_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_stream_set_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_magic_haichi_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_texscreenex_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_offset_move_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_range_fade_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_se_request_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_debug_frame_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_zoom_screen_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_particle_spr_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_cone_colision_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_screenshot_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
 int battle_command_upsmoke_sp_start(Request *request, Task *owner);
-int battle_command_icon_controll_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_model_bind_start(Fn80038078Source *source, Fn80038078Target *target);
-int battle_command_chara_press_start(Fn80038078Source *source, Fn80038078Target *target);
-int battle_command_pause_range_start(Fn80038078Source *source, Fn80038078Target *target);
-int battle_command_thunder_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_target_model_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_fade_model_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_charashadow_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_putmodel_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_texscreen_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_set_command_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_upsmoke_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_upsmoke_ex_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_upcircle_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_upcircleex_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_smoke_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_sparc_model_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_putcopymodel_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_texchange_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_polywall_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_chara_color_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
+int battle_command_icon_controll_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_model_bind_start(BattleCommandReviveStopStartSource *source, BattleCommandReviveStopStartTarget *target);
+int battle_command_chara_press_start(BattleCommandReviveStopStartSource *source, BattleCommandReviveStopStartTarget *target);
+int battle_command_pause_range_start(BattleCommandReviveStopStartSource *source, BattleCommandReviveStopStartTarget *target);
+int battle_command_thunder_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_target_model_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_fade_model_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_charashadow_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_putmodel_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_texscreen_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_set_command_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_upsmoke_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_upsmoke_ex_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_upcircle_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_upcircleex_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_smoke_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_sparc_model_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_putcopymodel_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_texchange_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_polywall_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_chara_color_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
 int battle_command_flairewing_handler(void);
-int battle_command_target_spr_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_facechange_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_chara_break_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_draqma_hand_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_hit_weapon_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_move_model_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_system_camera_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_rangehit_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_call_effect_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_allhit_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_colision_box_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_stage_fade_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_ranbu_haichi_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_chara_fade_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_stage_color_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_weapon_cont_start(fn_80038534_arg0 *arg0, fn_8003CEAC_arg1 *arg1);
-int battle_command_motion_pause_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_start_trail_effect(fn_80038534_arg0 *arg0, fn_8003D14C_arg1 *arg1);
-int battle_command_start_model_task(fn_80038534_arg0 *arg0, Fn8003D2E4Arg1 *arg1);
-int battle_command_start_camera_path_effect(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_start_effect_task(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_stage_light_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_set_pause_ex_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_set_pause_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1);
-int battle_command_point_light_start(Fn80038078Source *source, Fn80038078Target *target);
+int battle_command_target_spr_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_facechange_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_chara_break_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_draqma_hand_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_hit_weapon_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_move_model_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_system_camera_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_rangehit_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_call_effect_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_allhit_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_colision_box_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_stage_fade_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_ranbu_haichi_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_chara_fade_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_stage_color_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_weapon_cont_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandWeaponContStartArg1 *arg1);
+int battle_command_motion_pause_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_start_trail_effect(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandStartTrailEffectArg1 *arg1);
+int battle_command_start_model_task(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandStartModelTaskArg1 *arg1);
+int battle_command_start_camera_path_effect(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_start_effect_task(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_stage_light_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_set_pause_ex_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_set_pause_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1);
+int battle_command_point_light_start(BattleCommandReviveStopStartSource *source, BattleCommandReviveStopStartTarget *target);
 Fn8003DAD0Node *battle_task_node_create(void (*callback)(void));
 Fn8003DB34Node *battle_task_node_create_counted(void (*callback)(void));
 s32 battle_resource_id_format_name(s32 value, char *destination);
-s32 battle_command_params_apply_to_actor(Fn8003DCF4Item *item, Fn8003DCF4Actor *actor);
+s32 battle_command_params_apply_to_actor(BattleCommandParamsApplyToActorItem *item, BattleCommandParamsApplyToActorActor *actor);
 int battle_kind_sub_match(int a_wide, int b_wide, int c_wide, int d_wide);
 void battle_stv_start_next_load(void);
 void battle_stv_release_cached_bank(void);
 void battle_stv_load_task_create_default(void);
 void battle_stv_load_task_create_indexed(int first_wide, int second_wide);
 void battle_stv_load_task_create_for_crew(void);
-void battle_stv_load_task(Fn8003E2B4Task *task);
+void battle_stv_load_task(BattleStvLoadTaskTask *task);
 void battle_stv_random_family_name(char *name);
 s16 battle_stv_family_base(void);
 s16 battle_music_pick_category(void);
 s16 battle_selector_mode_code(int value_wide);
-void battle_stream_wait_cached(Fn8003EB1CTask *task);
+void battle_stream_wait_cached(BattleStreamWaitCachedTask *task);
 void battle_stream_stop_actor(SkiesTask *task);
-int battle_sound_format_file_name(char *dst, int first_wide, int second_wide, Fn8003ECF4Object *object, int variant_wide);
+int battle_sound_format_file_name(char *dst, int first_wide, int second_wide, BattleSoundFormatFileNameObject *object, int variant_wide);
 int battle_sound_series1_for_level(Context *context);
 int battle_sound_series2_for_level(Context *context);
 int battle_sound_series3_for_level(Context *context);
@@ -1965,7 +1937,7 @@ int battle_voice_is_ready(SkiesTask *object);
 void battle_route_event_create_for_state(SkiesTask *object, int selector);
 void battle_active_state_event_publish(SkiesTask *object);
 int battle_sound_id_for_member_action(int value, int mode);
-int battle_sound_id_from_command_table(Fn8003FE54Object *object, int mode);
+int battle_sound_id_from_command_table(BattleSoundIdFromCommandTableObject *object, int mode);
 s16 battle_id_lookup_802de630(int index_wide);
 void battle_stv_load_random_bank_sync(void);
 int battle_effect_flags_to_render_mode(unsigned int flags);
@@ -1989,7 +1961,7 @@ int battle_effect_flags_to_render_mode(unsigned int flags);
  */
 
 void battle_slots_reset_from_snapshot(void) {
-    Fn80037EB4Copy *copy = battle_descriptor_registry_entry(0);
+    BattleSlotsResetFromSnapshotCopy *copy = battle_descriptor_registry_entry(0);
     short i;
 
     *copy = battle_workspace_snapshot->copy;
@@ -2023,7 +1995,7 @@ void battle_slots_reset_from_snapshot(void) {
  * Per-frame abort check for command tasks: a config flagged 0x2000 while
  * global flag 0x40 (+0x1CC) is set moves the task to exit phase 0xF9.
  */
-int battle_command_task_abort_check(fn_80037FD8_obj *obj, u8 *state) {
+int battle_command_task_abort_check(BattleCommandTaskAbortCheckObj *obj, u8 *state) {
     if (obj->flags & 0x2000) {
         if (battle_state.command_flags & 0x40) {
             int current = *state;
@@ -2080,11 +2052,11 @@ void battle_stage_fades_reset(void) {
  * empty debug_print_compiled_out.
  */
 
-int battle_command_revive_stop_start(Fn80038078Source *source, Fn80038078Target *target) {
+int battle_command_revive_stop_start(BattleCommandReviveStopStartSource *source, BattleCommandReviveStopStartTarget *target) {
     void *source_value = HOST(source->valueC);
 
-    if (battle_command_params_apply_to_actor(source_value, ((Fn80038078TargetInner *)TASK_SLOT0(target))->value4C) != 0) {
-        Fn80038078Node *node = task_set_task(task_layer4, battle_command_revive_stop_task);
+    if (battle_command_params_apply_to_actor(source_value, ((BattleCommandReviveStopStartTargetInner *)TASK_SLOT0(target))->value4C) != 0) {
+        BattleCommandReviveStopStartNode *node = task_set_task(task_layer4, battle_command_revive_stop_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
         }
@@ -2094,7 +2066,7 @@ int battle_command_revive_stop_start(Fn80038078Source *source, Fn80038078Target 
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->payload24, 0xC, 0);
         {
-            Fn80038078Payload *payload = node->payload24;
+            BattleCommandReviveStopStartPayload *payload = node->payload24;
             payload->source8 = GUEST(source_value);
             payload->target0 = GUEST(target);
         }
@@ -2120,11 +2092,11 @@ int battle_command_revive_stop_start(Fn80038078Source *source, Fn80038078Target 
  * empty debug_print_compiled_out.
  */
 
-int battle_command_all_fade_out_start(Fn80038078Source *source, Fn80038078Target *target) {
+int battle_command_all_fade_out_start(BattleCommandReviveStopStartSource *source, BattleCommandReviveStopStartTarget *target) {
     void *source_value = HOST(source->valueC);
 
-    if (battle_command_params_apply_to_actor(source_value, ((Fn80038078TargetInner *)TASK_SLOT0(target))->value4C) != 0) {
-        Fn80038078Node *node = task_set_task(task_layer4, battle_command_all_fade_out_task);
+    if (battle_command_params_apply_to_actor(source_value, ((BattleCommandReviveStopStartTargetInner *)TASK_SLOT0(target))->value4C) != 0) {
+        BattleCommandReviveStopStartNode *node = task_set_task(task_layer4, battle_command_all_fade_out_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
         }
@@ -2134,7 +2106,7 @@ int battle_command_all_fade_out_start(Fn80038078Source *source, Fn80038078Target
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->payload24, 0xC, 0);
         {
-            Fn80038078Payload *payload = node->payload24;
+            BattleCommandReviveStopStartPayload *payload = node->payload24;
             payload->source8 = GUEST(source_value);
             payload->target0 = GUEST(target);
         }
@@ -2159,11 +2131,11 @@ int battle_command_all_fade_out_start(Fn80038078Source *source, Fn80038078Target
  * empty debug_print_compiled_out.
  */
 
-int battle_command_sys_camera2_start(Fn80038078Source *source, Fn80038078Target *target) {
+int battle_command_sys_camera2_start(BattleCommandReviveStopStartSource *source, BattleCommandReviveStopStartTarget *target) {
     void *source_value = HOST(source->valueC);
 
-    if (battle_command_params_apply_to_actor(source_value, ((Fn80038078TargetInner *)TASK_SLOT0(target))->value4C) != 0) {
-        Fn80038208Node *node = task_set_task(task_layer4, battle_command_sys_camera2_task);
+    if (battle_command_params_apply_to_actor(source_value, ((BattleCommandReviveStopStartTargetInner *)TASK_SLOT0(target))->value4C) != 0) {
+        BattleCommandSysCamera2StartNode *node = task_set_task(task_layer4, battle_command_sys_camera2_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
         }
@@ -2173,7 +2145,7 @@ int battle_command_sys_camera2_start(Fn80038078Source *source, Fn80038078Target 
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->payload24, 0xB8, 0);
         {
-            Fn80038208Payload *payload = node->payload24;
+            BattleCommandSysCamera2StartPayload *payload = node->payload24;
             payload->sourceB4 = GUEST(source_value);
             payload->target78 = GUEST(target);
         }
@@ -2198,11 +2170,11 @@ int battle_command_sys_camera2_start(Fn80038078Source *source, Fn80038078Target 
  * empty debug_print_compiled_out.
  */
 
-int battle_command_ext_chara_start(Fn80038078Source *source, Fn80038078Target *target) {
+int battle_command_ext_chara_start(BattleCommandReviveStopStartSource *source, BattleCommandReviveStopStartTarget *target) {
     void *source_value = HOST(source->valueC);
 
-    if (battle_command_params_apply_to_actor(source_value, ((Fn80038078TargetInner *)TASK_SLOT0(target))->value4C) != 0) {
-        Fn800382D0Node *node = task_set_task(task_layer4, battle_command_ext_chara_task);
+    if (battle_command_params_apply_to_actor(source_value, ((BattleCommandReviveStopStartTargetInner *)TASK_SLOT0(target))->value4C) != 0) {
+        BattleCommandExtCharaStartNode *node = task_set_task(task_layer4, battle_command_ext_chara_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
         }
@@ -2212,7 +2184,7 @@ int battle_command_ext_chara_start(Fn80038078Source *source, Fn80038078Target *t
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->payload24, 0x24, 0);
         {
-            Fn800382D0Payload *payload = node->payload24;
+            BattleCommandExtCharaStartPayload *payload = node->payload24;
             payload->source20 = GUEST(source_value);
             payload->target4 = GUEST(target);
         }
@@ -2237,11 +2209,11 @@ int battle_command_ext_chara_start(Fn80038078Source *source, Fn80038078Target *t
  * empty debug_print_compiled_out.
  */
 
-int battle_command_screen_eff_start(Fn80038078Source *source, Fn80038078Target *target) {
+int battle_command_screen_eff_start(BattleCommandReviveStopStartSource *source, BattleCommandReviveStopStartTarget *target) {
     void *source_value = HOST(source->valueC);
 
-    if (battle_command_params_apply_to_actor(source_value, ((Fn80038078TargetInner *)TASK_SLOT0(target))->value4C) != 0) {
-        Fn80038398Node *node = task_set_task(task_layer4, battle_command_screen_eff_task);
+    if (battle_command_params_apply_to_actor(source_value, ((BattleCommandReviveStopStartTargetInner *)TASK_SLOT0(target))->value4C) != 0) {
+        BattleCommandScreenEffStartNode *node = task_set_task(task_layer4, battle_command_screen_eff_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
         }
@@ -2251,7 +2223,7 @@ int battle_command_screen_eff_start(Fn80038078Source *source, Fn80038078Target *
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->payload24, 0x40, 0);
         {
-            Fn80038398Payload *payload = node->payload24;
+            BattleCommandScreenEffStartPayload *payload = node->payload24;
             payload->source3C = GUEST(source_value);
             payload->target4 = GUEST(target);
         }
@@ -2275,12 +2247,12 @@ int battle_command_screen_eff_start(Fn80038078Source *source, Fn80038078Target *
  * null and alignment checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_high_shd_start(Fn80038460Source *source, SkiesTask *target) {
-    void *target_value = ((Fn80038460Inner *)TASK_SLOT0(target))->field_4C;
+int battle_command_high_shd_start(BattleCommandHighShdStartSource *source, SkiesTask *target) {
+    void *target_value = ((BattleCommandHighShdStartInner *)TASK_SLOT0(target))->field_4C;
     void *source_value = HOST(source->field_0C);
 
     if (battle_command_params_apply_to_actor(source_value, target_value) != 0) {
-        Fn80038460Node *node = task_set_task(task_layer4, battle_command_set_pose_task);
+        BattleCommandHighShdStartNode *node = task_set_task(task_layer4, battle_command_set_pose_task);
 
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -2291,7 +2263,7 @@ int battle_command_high_shd_start(Fn80038460Source *source, SkiesTask *target) {
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->payload_24, 0x3C, 0);
         {
-            Fn80038460Payload *payload = node->payload_24;
+            BattleCommandHighShdStartPayload *payload = node->payload_24;
             payload->source_38 = GUEST(source_value);
             payload->target_08 = GUEST(target);
         }
@@ -2322,13 +2294,13 @@ int battle_command_high_shd_start(Fn80038460Source *source, SkiesTask *target) {
  * the empty debug_print_compiled_out.
  */
 
-int battle_command_putmodel_minus_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
-    fn_80038534_owner *unkC = (fn_80038534_owner *)HOST(arg0->unkC);
+int battle_command_putmodel_minus_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandPutmodelMinusStartOwner *unkC = (BattleCommandPutmodelMinusStartOwner *)HOST(arg0->unkC);
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038534_copy copy;
-        fn_80038534_node *node;
+        BattleCommandPutmodelMinusStartCopy copy;
+        BattleCommandPutmodelMinusStartNode *node;
 
         battle_model_reference_load_by_id(unkC->unk8, &copy);
         node = task_set_task(task_layer4, battle_attached_effect_tweaked_task);
@@ -2343,11 +2315,11 @@ int battle_command_putmodel_minus_start(fn_80038534_arg0 *arg0, fn_80038534_arg1
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            fn_80038534_payload *payload = node->unk24;
+            BattleCommandPutmodelMinusStartPayload *payload = node->unk24;
             payload->copy = copy;
             arena_allocate_filled(&payload->unk4C, 0x70, 0);
             {
-                fn_80038534_child *child = payload->unk4C;
+                BattleCommandPutmodelMinusStartChild *child = payload->unk4C;
                 child->unk68 = GUEST(unkC);
                 child->unk4 = GUEST(arg1);
             }
@@ -2385,14 +2357,14 @@ int battle_command_putmodel_minus_start(fn_80038534_arg0 *arg0, fn_80038534_arg1
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_copy_pose_and_texture_task task with a 0x58-byte payload and returns 1; else 0.
  */
-int battle_command_duplimotion_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
-    fn_80038534_owner *unkC = (fn_80038534_owner *)HOST(arg0->unkC);
+int battle_command_duplimotion_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandPutmodelMinusStartOwner *unkC = (BattleCommandPutmodelMinusStartOwner *)HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038534_copy copy;
-        fn_80038654_node *node;
+        BattleCommandPutmodelMinusStartCopy copy;
+        BattleCommandDuplimotionStartNode *node;
 
         /* 0x4C-byte record for the id at params +0x8. */
         battle_model_reference_load_by_id(unkC->unk8, &copy);
@@ -2410,11 +2382,11 @@ int battle_command_duplimotion_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            fn_80038654_payload *payload = node->unk24;
+            BattleCommandDuplimotionStartPayload *payload = node->unk24;
             payload->copy = copy;
             arena_allocate_filled(&payload->unk4C, 0x18, 0);
             {
-                fn_80038654_child *child = payload->unk4C;
+                BattleCommandDuplimotionStartChild *child = payload->unk4C;
                 child->unk14 = GUEST(unkC);
                 child->unk10 = GUEST(arg1);
             }
@@ -2448,13 +2420,13 @@ int battle_command_duplimotion_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_stage_light2_task task with a 0xF4-byte payload and returns 1; else 0.
  */
-int battle_command_stage_light2_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_stage_light2_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038774_node *node = task_set_task(task_layer4, battle_command_stage_light2_task);
+        BattleCommandStageLight2StartNode *node = task_set_task(task_layer4, battle_command_stage_light2_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -2468,7 +2440,7 @@ int battle_command_stage_light2_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0xF4, 0);
         {
-            fn_80038774_payload *payload = node->unk24;
+            BattleCommandStageLight2StartPayload *payload = node->unk24;
             payload->unkF0 = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -2501,13 +2473,13 @@ int battle_command_stage_light2_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_gather_ring_task task with a 0xA8-byte payload and returns 1; else 0.
  */
-int battle_command_magic_haichi2_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_magic_haichi2_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038848_node *node = task_set_task(task_layer4, battle_command_gather_ring_task);
+        BattleCommandMagicHaichi2StartNode *node = task_set_task(task_layer4, battle_command_gather_ring_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -2521,7 +2493,7 @@ int battle_command_magic_haichi2_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0xA8, 0);
         {
-            fn_80038848_payload *payload = node->unk24;
+            BattleCommandMagicHaichi2StartPayload *payload = node->unk24;
             payload->unkA4 = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -2558,13 +2530,13 @@ int battle_command_magic_haichi2_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_crew_waza_task task with a 0x38-byte payload and returns 1; else 0.
  */
-int battle_command_crew_waza_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_crew_waza_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003891C_node *node = task_set_task(task_layer4, battle_command_crew_waza_task);
+        BattleCommandCrewWazaStartNode *node = task_set_task(task_layer4, battle_command_crew_waza_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -2576,9 +2548,9 @@ int battle_command_crew_waza_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg
 
         /* Live command-task count; task callbacks decrement it on exit. */
         battle_state.pending_command_tasks++;
-        arena_allocate_filled(&node->unk24, sizeof(fn_8003891C_payload), 0);
+        arena_allocate_filled(&node->unk24, sizeof(BattleCommandCrewWazaStartPayload), 0);
         {
-            fn_8003891C_payload *payload = node->unk24;
+            BattleCommandCrewWazaStartPayload *payload = node->unk24;
             payload->unk34 = unkC;
             payload->unk30 = arg1;
         }
@@ -2611,13 +2583,13 @@ int battle_command_crew_waza_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_freeze_node_channels_task task with a 0x14-byte payload and returns 1; else 0.
  */
-int battle_command_parts_switch_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_parts_switch_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_800389F0_node *node = task_set_task(task_layer4, battle_command_freeze_node_channels_task);
+        BattleCommandPartsSwitchStartNode *node = task_set_task(task_layer4, battle_command_freeze_node_channels_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -2631,7 +2603,7 @@ int battle_command_parts_switch_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x14, 0);
         {
-            fn_800389F0_payload *payload = node->unk24;
+            BattleCommandPartsSwitchStartPayload *payload = node->unk24;
             payload->unk10 = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -2666,13 +2638,13 @@ int battle_command_parts_switch_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_park_members_task task with a 0x50-byte payload and returns 1; else 0.
  */
-int battle_command_gattai_haichi_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_gattai_haichi_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038AC4_node *node = task_set_task(task_layer4, battle_command_park_members_task);
+        BattleCommandGattaiHaichiStartNode *node = task_set_task(task_layer4, battle_command_park_members_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -2686,7 +2658,7 @@ int battle_command_gattai_haichi_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            fn_80038AC4_payload *payload = node->unk24;
+            BattleCommandGattaiHaichiStartPayload *payload = node->unk24;
             payload->unk4C = unkC;
             payload->unk4 = GUEST(arg1);
         }
@@ -2723,14 +2695,14 @@ int battle_command_gattai_haichi_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_particle_burst_task task with a 0x58-byte payload and returns 1; else 0.
  */
-int battle_command_upsmoke_dx_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    fn_80038534_owner *resource = (fn_80038534_owner *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_upsmoke_dx_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    BattleCommandPutmodelMinusStartOwner *resource = (BattleCommandPutmodelMinusStartOwner *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(resource, unk4C) != 0) {
-        fn_80038B98_copy copy;
-        fn_80038B98_node *node;
+        BattleCommandUpsmokeDxStartCopy copy;
+        BattleCommandUpsmokeDxStartNode *node;
 
         /* 0x4C-byte record for the id at params +0x8. */
         battle_model_reference_load_by_id(resource->unk8, &copy);
@@ -2748,8 +2720,8 @@ int battle_command_upsmoke_dx_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            fn_80038B98_payload *payload = node->unk24;
-            fn_80038B98_child *child;
+            BattleCommandUpsmokeDxStartPayload *payload = node->unk24;
+            BattleCommandUpsmokeDxStartChild *child;
 
             payload->copy = copy;
             arena_allocate_filled(&payload->unk4C, 0x14, 0);
@@ -2793,13 +2765,13 @@ int battle_command_upsmoke_dx_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_call_chara_task task with a 0x24-byte payload and returns 1; else 0.
  */
-int battle_command_call_chara_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_call_chara_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038CB8_node *node = task_set_task(task_layer4, battle_command_call_chara_task);
+        BattleCommandCallCharaStartNode *node = task_set_task(task_layer4, battle_command_call_chara_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -2811,9 +2783,9 @@ int battle_command_call_chara_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
 
         /* Live command-task count; task callbacks decrement it on exit. */
         battle_state.pending_command_tasks++;
-        arena_allocate_filled(&node->unk24, sizeof(fn_80038CB8_payload), 0);
+        arena_allocate_filled(&node->unk24, sizeof(BattleCommandCallCharaStartPayload), 0);
         {
-            fn_80038CB8_payload *payload = node->unk24;
+            BattleCommandCallCharaStartPayload *payload = node->unk24;
             payload->unk20 = unkC;
             payload->unk4 = arg1;
         }
@@ -2850,14 +2822,14 @@ int battle_command_call_chara_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_attached_effect_task task with a 0x58-byte payload and returns 1; else 0.
  */
-int battle_command_putmodel_sp_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    fn_80038534_owner *resource = (fn_80038534_owner *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_putmodel_sp_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    BattleCommandPutmodelMinusStartOwner *resource = (BattleCommandPutmodelMinusStartOwner *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(resource, unk4C) != 0) {
-        fn_80038B98_copy copy;
-        fn_80038D8C_node *node;
+        BattleCommandUpsmokeDxStartCopy copy;
+        BattleCommandPutmodelSpStartNode *node;
 
         /* 0x4C-byte record for the id at params +0x8. */
         battle_model_reference_load_by_id(resource->unk8, &copy);
@@ -2875,8 +2847,8 @@ int battle_command_putmodel_sp_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            fn_80038D8C_payload *payload = node->unk24;
-            fn_80038534_child *child;
+            BattleCommandPutmodelSpStartPayload *payload = node->unk24;
+            BattleCommandPutmodelMinusStartChild *child;
 
             payload->copy = copy;
             arena_allocate_filled(&payload->unk4C, 0x6C, 0);
@@ -2912,13 +2884,13 @@ int battle_command_putmodel_sp_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_node_colour_animation_task task with a 0x10-byte payload and returns 1; else 0.
  */
-int battle_command_chara_uv_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_chara_uv_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038EAC_node *node = task_set_task(task_layer4, battle_command_node_colour_animation_task);
+        BattleCommandCharaUvStartNode *node = task_set_task(task_layer4, battle_command_node_colour_animation_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -2932,7 +2904,7 @@ int battle_command_chara_uv_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x10, 0);
         {
-            fn_80038EAC_payload *payload = node->unk24;
+            BattleCommandCharaUvStartPayload *payload = node->unk24;
             payload->unkC = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -2970,14 +2942,14 @@ int battle_command_chara_uv_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_effect_hold_member_task task with a 0x58-byte payload and returns 1; else 0.
  */
-int battle_command_motion_bind_plus_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    fn_80038534_owner *resource = (fn_80038534_owner *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_motion_bind_plus_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    BattleCommandPutmodelMinusStartOwner *resource = (BattleCommandPutmodelMinusStartOwner *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(resource, unk4C) != 0) {
-        fn_80038B98_copy copy;
-        fn_80038F80_node *node;
+        BattleCommandUpsmokeDxStartCopy copy;
+        BattleCommandMotionBindPlusStartNode *node;
 
         /* 0x4C-byte record for the id at params +0x8. */
         battle_model_reference_load_by_id(resource->unk8, &copy);
@@ -2995,8 +2967,8 @@ int battle_command_motion_bind_plus_start(fn_80038534_arg0 *arg0, fn_80038534_ar
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            fn_80038F80_payload *payload = node->unk24;
-            fn_80038F80_child *child;
+            BattleCommandMotionBindPlusStartPayload *payload = node->unk24;
+            BattleCommandMotionBindPlusStartChild *child;
 
             payload->copy = copy;
             arena_allocate_filled(&payload->unk4C, 0x3C, 0);
@@ -3034,13 +3006,13 @@ int battle_command_motion_bind_plus_start(fn_80038534_arg0 *arg0, fn_80038534_ar
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_fade_model_task task with a 0x58-byte payload and returns 1; else 0.
  */
-int battle_command_envtexfade_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_envtexfade_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_800390A0_node *node = task_set_task(task_layer4, battle_command_fade_model_task);
+        BattleCommandEnvtexfadeStartNode *node = task_set_task(task_layer4, battle_command_fade_model_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -3054,7 +3026,7 @@ int battle_command_envtexfade_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x58, 0);
         {
-            fn_800390A0_payload *payload = node->unk24;
+            BattleCommandEnvtexfadeStartPayload *payload = node->unk24;
             payload->unk54 = GUEST(unkC);
             payload->unk50 = GUEST(arg1);
         }
@@ -3088,14 +3060,14 @@ int battle_command_envtexfade_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_copy_texture_task task with a 0x64-byte payload and returns 1; else 0.
  */
-int battle_command_texcopymodel_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
-    fn_80038534_owner *unkC = (fn_80038534_owner *)HOST(arg0->unkC);
+int battle_command_texcopymodel_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandPutmodelMinusStartOwner *unkC = (BattleCommandPutmodelMinusStartOwner *)HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038534_copy copy;
-        fn_80039174_node *node;
+        BattleCommandPutmodelMinusStartCopy copy;
+        BattleCommandTexcopymodelStartNode *node;
 
         /* 0x4C-byte record for the id at params +0x8. */
         battle_model_reference_load_by_id(unkC->unk8, &copy);
@@ -3113,7 +3085,7 @@ int battle_command_texcopymodel_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x64, 0);
         {
-            fn_80039174_payload *payload = node->unk24;
+            BattleCommandTexcopymodelStartPayload *payload = node->unk24;
             payload->copy = copy;
             payload->unk60 = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
@@ -3149,14 +3121,14 @@ int battle_command_texcopymodel_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_screen_buller_task task with a 0xB8-byte payload and returns 1; else 0.
  */
-int battle_command_screen_buller_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
-    fn_80038534_owner *unkC = (fn_80038534_owner *)HOST(arg0->unkC);
+int battle_command_screen_buller_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandPutmodelMinusStartOwner *unkC = (BattleCommandPutmodelMinusStartOwner *)HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038534_copy copy;
-        fn_80039280_node *node;
+        BattleCommandPutmodelMinusStartCopy copy;
+        BattleCommandScreenBullerStartNode *node;
 
         if (unkC->unk8 != 0) {
             /* 0x4C-byte record for the id at params +0x8. */
@@ -3177,7 +3149,7 @@ int battle_command_screen_buller_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0xB8, 0);
         {
-            fn_80039280_payload *payload = node->unk24;
+            BattleCommandScreenBullerStartPayload *payload = node->unk24;
             if (unkC->unk8 != 0) {
                 payload->copy = copy;
             } else {
@@ -3217,14 +3189,14 @@ int battle_command_screen_buller_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_motion_pause2_task task with a 0x6C-byte payload and returns 1; else 0.
  */
-int battle_command_motion_pause2_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
-    fn_800393AC_owner *unkC = (fn_800393AC_owner *)HOST(arg0->unkC);
+int battle_command_motion_pause2_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandMotionPause2StartOwner *unkC = (BattleCommandMotionPause2StartOwner *)HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038534_copy copy;
-        fn_800393AC_node *node;
+        BattleCommandPutmodelMinusStartCopy copy;
+        BattleCommandMotionPause2StartNode *node;
 
         /* 0x4C-byte record for the id at params +0x8. */
         battle_model_reference_load_by_id(((int *)unkC)[2], &copy);
@@ -3242,8 +3214,8 @@ int battle_command_motion_pause2_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x6C, 0);
         {
-            fn_800393AC_payload *payload = node->unk24;
-            *(fn_80038534_copy *)&payload->pad8[0] = copy;
+            BattleCommandMotionPause2StartPayload *payload = node->unk24;
+            *(BattleCommandPutmodelMinusStartCopy *)&payload->pad8[0] = copy;
             payload->owner = *unkC;
             payload->unk4 = GUEST(arg1);
         }
@@ -3280,14 +3252,14 @@ int battle_command_motion_pause2_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_effect_hold_source_actor_task task with a 0x58-byte payload and returns 1; else 0.
  */
-int battle_command_motion_bind_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
-    fn_80038534_owner *unkC = (fn_80038534_owner *)HOST(arg0->unkC);
+int battle_command_motion_bind_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandPutmodelMinusStartOwner *unkC = (BattleCommandPutmodelMinusStartOwner *)HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038534_copy copy;
-        fn_800394E4_node *node;
+        BattleCommandPutmodelMinusStartCopy copy;
+        BattleCommandMotionBindStartNode *node;
 
         /* 0x4C-byte record for the id at params +0x8. */
         battle_model_reference_load_by_id(unkC->unk8, &copy);
@@ -3305,11 +3277,11 @@ int battle_command_motion_bind_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            fn_800394E4_payload *payload = node->unk24;
+            BattleCommandMotionBindStartPayload *payload = node->unk24;
             payload->copy = copy;
             arena_allocate_filled(&payload->unk4C, 0x3C, 0);
             {
-                fn_80038F80_child *inner = payload->unk4C;
+                BattleCommandMotionBindPlusStartChild *inner = payload->unk4C;
                 inner->unk34 = GUEST(unkC);
                 inner->unk4 = GUEST(arg1);
             }
@@ -3343,13 +3315,13 @@ int battle_command_motion_bind_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_camera_effect_task task with a 0x28-byte payload and returns 1; else 0.
  */
-int battle_command_camera_effect_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_camera_effect_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80039604_node *node = task_set_task(task_layer4, battle_command_camera_effect_task);
+        BattleCommandCameraEffectStartNode *node = task_set_task(task_layer4, battle_command_camera_effect_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -3363,7 +3335,7 @@ int battle_command_camera_effect_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x28, 0);
         {
-            fn_80039604_payload *payload = node->unk24;
+            BattleCommandCameraEffectStartPayload *payload = node->unk24;
             payload->unk24 = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -3395,13 +3367,13 @@ int battle_command_camera_effect_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_pul_pack_task task with a 0x3C-byte payload and returns 1; else 0.
  */
-int battle_command_pul_pack_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_pul_pack_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_800396D8_node *node = task_set_task(task_layer4, battle_command_pul_pack_task);
+        BattleCommandPulPackStartNode *node = task_set_task(task_layer4, battle_command_pul_pack_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -3415,7 +3387,7 @@ int battle_command_pul_pack_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x3C, 0);
         {
-            fn_800396D8_payload *payload = node->unk24;
+            BattleCommandPulPackStartPayload *payload = node->unk24;
             payload->unk38 = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -3448,13 +3420,13 @@ int battle_command_pul_pack_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_tokushutaiki_task task with a 0x10-byte payload and returns 1; else 0.
  */
-int battle_command_tokushutaiki_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_tokushutaiki_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038EAC_node *node = task_set_task(task_layer4, battle_command_tokushutaiki_task);
+        BattleCommandCharaUvStartNode *node = task_set_task(task_layer4, battle_command_tokushutaiki_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -3468,7 +3440,7 @@ int battle_command_tokushutaiki_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x10, 0);
         {
-            fn_80038EAC_payload *payload = node->unk24;
+            BattleCommandCharaUvStartPayload *payload = node->unk24;
             payload->unkC = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -3500,13 +3472,13 @@ int battle_command_tokushutaiki_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_dragonmove_task task with a 0xC-byte payload and returns 1; else 0.
  */
-int battle_command_dragonmove_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_dragonmove_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80039880_node *node = task_set_task(task_layer4, battle_command_dragonmove_task);
+        BattleCommandDragonmoveStartNode *node = task_set_task(task_layer4, battle_command_dragonmove_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -3520,7 +3492,7 @@ int battle_command_dragonmove_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0xC, 0);
         {
-            fn_80039880_payload *payload = node->unk24;
+            BattleCommandDragonmoveStartPayload *payload = node->unk24;
             payload->unk8 = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -3552,13 +3524,13 @@ int battle_command_dragonmove_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_stream_set_task task with a 0xC-byte payload and returns 1; else 0.
  */
-int battle_command_stream_set_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_stream_set_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80039880_node *node = task_set_task(task_layer4, battle_command_stream_set_task);
+        BattleCommandDragonmoveStartNode *node = task_set_task(task_layer4, battle_command_stream_set_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -3572,7 +3544,7 @@ int battle_command_stream_set_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0xC, 0);
         {
-            fn_80039880_payload *payload = node->unk24;
+            BattleCommandDragonmoveStartPayload *payload = node->unk24;
             payload->unk8 = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -3605,13 +3577,13 @@ int battle_command_stream_set_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_magic_haichi_task task with a 0x94-byte payload and returns 1; else 0.
  */
-int battle_command_magic_haichi_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_magic_haichi_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80039A28_node *node = task_set_task(task_layer4, battle_command_magic_haichi_task);
+        BattleCommandMagicHaichiStartNode *node = task_set_task(task_layer4, battle_command_magic_haichi_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -3625,7 +3597,7 @@ int battle_command_magic_haichi_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x94, 0);
         {
-            fn_80039A28_payload *payload = node->unk24;
+            BattleCommandMagicHaichiStartPayload *payload = node->unk24;
             payload->unk90 = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -3662,14 +3634,14 @@ int battle_command_magic_haichi_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_scrolling_overlay_task task with a 0x58-byte payload and returns 1; else 0.
  */
-int battle_command_texscreenex_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
-    fn_80038534_owner *unkC = (fn_80038534_owner *)HOST(arg0->unkC);
+int battle_command_texscreenex_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandPutmodelMinusStartOwner *unkC = (BattleCommandPutmodelMinusStartOwner *)HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038534_copy copy;
-        fn_80039AFC_node *node;
+        BattleCommandPutmodelMinusStartCopy copy;
+        BattleCommandTexscreenexStartNode *node;
 
         if ((int)unkC->unk8 != 0) {
             /* 0x4C-byte record for the id at params +0x8. */
@@ -3692,11 +3664,11 @@ int battle_command_texscreenex_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            fn_80039AFC_payload *payload = node->unk24;
+            BattleCommandTexscreenexStartPayload *payload = node->unk24;
             payload->copy = copy;
             arena_allocate_filled(&payload->unk4C, 0x18, 0);
             {
-                fn_80039AFC_inner_payload *inner = payload->unk4C;
+                BattleCommandTexscreenexStartInner_payload *inner = payload->unk4C;
                 inner->unk14 = GUEST(unkC);
                 inner->unk4 = GUEST(arg1);
             }
@@ -3736,13 +3708,13 @@ int battle_command_texscreenex_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_offset_move_task task with a 0x18-byte payload and returns 1; else 0.
  */
-int battle_command_offset_move_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_offset_move_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80039C38_node *node = task_set_task(task_layer4, battle_command_offset_move_task);
+        BattleCommandOffsetMoveStartNode *node = task_set_task(task_layer4, battle_command_offset_move_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -3754,9 +3726,9 @@ int battle_command_offset_move_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
 
         /* Live command-task count; task callbacks decrement it on exit. */
         battle_state.pending_command_tasks++;
-        arena_allocate_filled(&node->unk24, sizeof(fn_80039C38_payload), 0);
+        arena_allocate_filled(&node->unk24, sizeof(BattleCommandOffsetMoveStartPayload), 0);
         {
-            fn_80039C38_payload *payload = node->unk24;
+            BattleCommandOffsetMoveStartPayload *payload = node->unk24;
             payload->unk14 = unkC;
             payload->unk4 = arg1;
         }
@@ -3788,13 +3760,13 @@ int battle_command_offset_move_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_range_fade_task task with a 0x24-byte payload and returns 1; else 0.
  */
-int battle_command_range_fade_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_range_fade_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80039D0C_node *node = task_set_task(task_layer4, battle_command_range_fade_task);
+        BattleCommandRangeFadeStartNode *node = task_set_task(task_layer4, battle_command_range_fade_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -3808,7 +3780,7 @@ int battle_command_range_fade_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x24, 0);
         {
-            fn_80039D0C_payload *payload = node->unk24;
+            BattleCommandRangeFadeStartPayload *payload = node->unk24;
             payload->unk20 = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -3840,13 +3812,13 @@ int battle_command_range_fade_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_se_request_task task with a 0x10-byte payload and returns 1; else 0.
  */
-int battle_command_se_request_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_se_request_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80039DE0_node *node = task_set_task(task_layer4, battle_command_se_request_task);
+        BattleCommandSeRequestStartNode *node = task_set_task(task_layer4, battle_command_se_request_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -3860,7 +3832,7 @@ int battle_command_se_request_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x10, 0);
         {
-            fn_80039DE0_payload *payload = node->unk24;
+            BattleCommandSeRequestStartPayload *payload = node->unk24;
             payload->unkC = GUEST(unkC);
             payload->unk8 = GUEST(arg1);
         }
@@ -3892,13 +3864,13 @@ int battle_command_se_request_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_debug_frame_task task with a 0xC-byte payload and returns 1; else 0.
  */
-int battle_command_debug_frame_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_debug_frame_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80039880_node *node = task_set_task(task_layer4, battle_command_debug_frame_task);
+        BattleCommandDragonmoveStartNode *node = task_set_task(task_layer4, battle_command_debug_frame_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -3912,7 +3884,7 @@ int battle_command_debug_frame_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0xC, 0);
         {
-            fn_80039880_payload *payload = node->unk24;
+            BattleCommandDragonmoveStartPayload *payload = node->unk24;
             payload->unk8 = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -3947,13 +3919,13 @@ int battle_command_debug_frame_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_zoom_screen_task task with a 0x58-byte payload and returns 1; else 0.
  */
-int battle_command_zoom_screen_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_zoom_screen_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80039F88_node *node = task_set_task(task_layer4, battle_command_zoom_screen_task);
+        BattleCommandZoomScreenStartNode *node = task_set_task(task_layer4, battle_command_zoom_screen_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -3967,10 +3939,10 @@ int battle_command_zoom_screen_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            fn_80039F88_payload *payload = node->unk24;
+            BattleCommandZoomScreenStartPayload *payload = node->unk24;
             arena_allocate_filled(&payload->unk4C, 0x10, 0);
             {
-                fn_80039DE0_payload *child = payload->unk4C;
+                BattleCommandSeRequestStartPayload *child = payload->unk4C;
                 child->unkC = GUEST(unkC);
                 child->unk8 = GUEST(arg1);
             }
@@ -4009,16 +3981,16 @@ int battle_command_zoom_screen_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_particle_spr_task task with a 0x58-byte payload and returns 1; else 0.
  */
-int battle_command_particle_spr_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    fn_8003A070_arg0_inner *unkC = (fn_8003A070_arg0_inner *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_particle_spr_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    BattleCommandParticleSprStartArg0_inner *unkC = (BattleCommandParticleSprStartArg0_inner *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003A070_snapshot snapshot;
-        fn_8003A070_node *node;
-        fn_8003A070_payload *payload;
-        fn_8003A070_child_payload *child;
+        BattleCommandParticleSprStartSnapshot snapshot;
+        BattleCommandParticleSprStartNode *node;
+        BattleCommandParticleSprStartPayload *payload;
+        BattleCommandParticleSprStartChild_payload *child;
 
         /* 0x4C-byte record for the id at params +0x8. */
         battle_model_reference_load_by_id(unkC->unk8, &snapshot);
@@ -4071,13 +4043,13 @@ int battle_command_particle_spr_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_sweeping_hit_area_task task with a 0x48-byte payload and returns 1; else 0.
  */
-int battle_command_cone_colision_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_cone_colision_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003A190_node *node = task_set_task(task_layer4, battle_command_sweeping_hit_area_task);
+        BattleCommandConeColisionStartNode *node = task_set_task(task_layer4, battle_command_sweeping_hit_area_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -4091,7 +4063,7 @@ int battle_command_cone_colision_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x48, 0);
         {
-            fn_8003A190_payload *payload = node->unk24;
+            BattleCommandConeColisionStartPayload *payload = node->unk24;
             payload->unk44 = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -4124,15 +4096,15 @@ int battle_command_cone_colision_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_screenshot_task task with a 0x90-byte payload and returns 1; else 0.
  */
-int battle_command_screenshot_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    fn_8003A070_arg0_inner *unkC = (fn_8003A070_arg0_inner *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_screenshot_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    BattleCommandParticleSprStartArg0_inner *unkC = (BattleCommandParticleSprStartArg0_inner *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003A070_snapshot snapshot;
-        fn_8003A264_node *node;
-        fn_8003A264_payload *payload;
+        BattleCommandParticleSprStartSnapshot snapshot;
+        BattleCommandScreenshotStartNode *node;
+        BattleCommandScreenshotStartPayload *payload;
 
         /* 0x4C-byte record for the id at params +0x8. */
         battle_model_reference_load_by_id(unkC->unk8, &snapshot);
@@ -4275,13 +4247,13 @@ int battle_command_upsmoke_sp_start(Request *request, Task *owner)
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_icon_controll_task task with a 0xC-byte payload and returns 1; else 0.
  */
-int battle_command_icon_controll_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_icon_controll_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        Fn8003A75CNode *node = task_set_task(task_layer4, battle_command_icon_controll_task);
+        BattleCommandIconControllStartNode *node = task_set_task(task_layer4, battle_command_icon_controll_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -4293,7 +4265,7 @@ int battle_command_icon_controll_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0xC, 0);
         {
-            Fn8003A75CPayload *payload = node->unk24;
+            BattleCommandIconControllStartPayload *payload = node->unk24;
             payload->unk8 = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -4319,11 +4291,11 @@ int battle_command_icon_controll_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 
  * null and alignment checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_model_bind_start(Fn80038078Source *source, Fn80038078Target *target) {
+int battle_command_model_bind_start(BattleCommandReviveStopStartSource *source, BattleCommandReviveStopStartTarget *target) {
     void *source_value = HOST(source->valueC);
 
-    if (battle_command_params_apply_to_actor(source_value, ((Fn80038078TargetInner *)TASK_SLOT0(target))->value4C) != 0) {
-        Fn8003A830Node *node = task_set_task(task_layer4, battle_command_hold_at_attachment_task);
+    if (battle_command_params_apply_to_actor(source_value, ((BattleCommandReviveStopStartTargetInner *)TASK_SLOT0(target))->value4C) != 0) {
+        BattleCommandModelBindStartNode *node = task_set_task(task_layer4, battle_command_hold_at_attachment_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
         }
@@ -4333,7 +4305,7 @@ int battle_command_model_bind_start(Fn80038078Source *source, Fn80038078Target *
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->payload24, 0x2C, 0);
         {
-            Fn8003A830Payload *payload = node->payload24;
+            BattleCommandModelBindStartPayload *payload = node->payload24;
             payload->source24 = GUEST(source_value);
             payload->target4 = GUEST(target);
         }
@@ -4359,11 +4331,11 @@ int battle_command_model_bind_start(Fn80038078Source *source, Fn80038078Target *
  * null and alignment checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_chara_press_start(Fn80038078Source *source, Fn80038078Target *target) {
+int battle_command_chara_press_start(BattleCommandReviveStopStartSource *source, BattleCommandReviveStopStartTarget *target) {
     void *source_value = HOST(source->valueC);
 
-    if (battle_command_params_apply_to_actor(source_value, ((Fn80038078TargetInner *)TASK_SLOT0(target))->value4C) != 0) {
-        Fn8003A904Node *node = task_set_task(task_layer4, battle_command_chara_press_task);
+    if (battle_command_params_apply_to_actor(source_value, ((BattleCommandReviveStopStartTargetInner *)TASK_SLOT0(target))->value4C) != 0) {
+        BattleCommandCharaPressStartNode *node = task_set_task(task_layer4, battle_command_chara_press_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
         }
@@ -4373,7 +4345,7 @@ int battle_command_chara_press_start(Fn80038078Source *source, Fn80038078Target 
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->payload24, 0x4C, 0);
         {
-            Fn8003A904Payload *payload = node->payload24;
+            BattleCommandCharaPressStartPayload *payload = node->payload24;
             payload->source48 = GUEST(source_value);
             payload->target4 = GUEST(target);
         }
@@ -4399,11 +4371,11 @@ int battle_command_chara_press_start(Fn80038078Source *source, Fn80038078Target 
  * null and alignment checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_pause_range_start(Fn80038078Source *source, Fn80038078Target *target) {
+int battle_command_pause_range_start(BattleCommandReviveStopStartSource *source, BattleCommandReviveStopStartTarget *target) {
     void *source_value = HOST(source->valueC);
 
-    if (battle_command_params_apply_to_actor(source_value, ((Fn80038078TargetInner *)TASK_SLOT0(target))->value4C) != 0) {
-        Fn8003A9D8Node *node = task_set_task(task_layer4, battle_command_pause_range_task);
+    if (battle_command_params_apply_to_actor(source_value, ((BattleCommandReviveStopStartTargetInner *)TASK_SLOT0(target))->value4C) != 0) {
+        BattleCommandPauseRangeStartNode *node = task_set_task(task_layer4, battle_command_pause_range_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
         }
@@ -4413,7 +4385,7 @@ int battle_command_pause_range_start(Fn80038078Source *source, Fn80038078Target 
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->payload24, 0x38, 0);
         {
-            Fn8003A9D8Payload *payload = node->payload24;
+            BattleCommandPauseRangeStartPayload *payload = node->payload24;
             payload->source10 = GUEST(source_value);
             payload->target4 = GUEST(target);
         }
@@ -4444,13 +4416,13 @@ int battle_command_pause_range_start(Fn80038078Source *source, Fn80038078Target 
  * the empty debug_print_compiled_out.
  */
 
-int battle_command_thunder_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
-    fn_80038534_owner *unkC = (fn_80038534_owner *)HOST(arg0->unkC);
+int battle_command_thunder_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandPutmodelMinusStartOwner *unkC = (BattleCommandPutmodelMinusStartOwner *)HOST(arg0->unkC);
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038534_copy copy;
-        Fn8003AAACNode *node;
+        BattleCommandPutmodelMinusStartCopy copy;
+        BattleCommandThunderStartNode *node;
 
         battle_model_reference_load_by_id(unkC->unk8, &copy);
         node = task_set_task(task_layer4, battle_beam_effect_task);
@@ -4465,11 +4437,11 @@ int battle_command_thunder_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1)
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            Fn8003AAACPayload *payload = node->unk24;
+            BattleCommandThunderStartPayload *payload = node->unk24;
             payload->copy = copy;
             arena_allocate_filled(&payload->unk4C, 0x40, 0);
             {
-                Fn8003AAACChild *child = payload->unk4C;
+                BattleCommandThunderStartChild *child = payload->unk4C;
                 child->unk3C = GUEST(unkC);
                 child->unk4 = GUEST(arg1);
             }
@@ -4502,17 +4474,17 @@ int battle_command_thunder_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1)
  * alignment checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_target_model_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    Fn8003ABCCArg0Inner *unkC = (Fn8003ABCCArg0Inner *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_target_model_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    InnerCopy *unkC = (InnerCopy *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003A070_snapshot snapshot;
-        Fn8003ABCCNode *node;
-        Fn8003ABCCPayload *payload;
-        Fn8003ABCCChildPayload *child;
+        BattleCommandParticleSprStartSnapshot snapshot;
+        BattleCommandTargetModelStartNode *node;
+        BattleCommandTargetModelStartPayload *payload;
+        BattleCommandTargetModelStartChildPayload *child;
 
-        battle_model_reference_load_by_id(unkC->unk8, &snapshot);
+        battle_model_reference_load_by_id(unkC->unk_08, &snapshot);
         node = task_set_task(task_layer4, battle_projectile_spawner_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -4528,7 +4500,7 @@ int battle_command_target_model_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
         payload->snapshot = snapshot;
         arena_allocate_filled(&payload->unk4C, 0x8C, 0);
         child = payload->unk4C;
-        child->copy = *(Fn8003ABCCInnerCopy *)unkC;
+        child->copy = *(BattleCommandTargetModelStartInnerCopy *)unkC;
         child->unk8 = GUEST(arg1);
     } else {
         return 0;
@@ -4558,17 +4530,17 @@ int battle_command_target_model_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
  * alignment checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_fade_model_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    Fn8003ABCCArg0Inner *unkC = (Fn8003ABCCArg0Inner *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_fade_model_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    InnerCopy *unkC = (InnerCopy *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003A070_snapshot snapshot;
-        Fn8003AD14Node *node;
-        Fn8003AD14Payload *payload;
-        Fn8003AD14ChildPayload *child;
+        BattleCommandParticleSprStartSnapshot snapshot;
+        BattleCommandFadeModelStartNode *node;
+        BattleCommandFadeModelStartPayload *payload;
+        BattleCommandFadeModelStartChildPayload *child;
 
-        battle_model_reference_load_by_id(unkC->unk8, &snapshot);
+        battle_model_reference_load_by_id(unkC->unk_08, &snapshot);
         node = task_set_task(task_layer4, battle_model_projectile_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -4584,7 +4556,7 @@ int battle_command_fade_model_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
         payload->snapshot = snapshot;
         arena_allocate_filled(&payload->unk4C, 0xAC, 0);
         child = payload->unk4C;
-        child->copy = *(Fn8003AD14InnerCopy *)unkC;
+        child->copy = *(BattleCommandFadeModelStartInnerCopy *)unkC;
         child->unk4 = GUEST(arg1);
     } else {
         return 0;
@@ -4614,13 +4586,13 @@ int battle_command_fade_model_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
  * the empty debug_print_compiled_out.
  */
 
-int battle_command_charashadow_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    fn_80038534_owner *resource = (fn_80038534_owner *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_charashadow_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    BattleCommandPutmodelMinusStartOwner *resource = (BattleCommandPutmodelMinusStartOwner *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     if (battle_command_params_apply_to_actor(resource, unk4C) != 0) {
-        fn_80038B98_copy copy;
-        Fn8003AE54Node *node;
+        BattleCommandUpsmokeDxStartCopy copy;
+        BattleCommandCharashadowStartNode *node;
 
         battle_model_reference_load_by_id(resource->unk8, &copy);
         node = task_set_task(task_layer4, battle_command_charashadow_task);
@@ -4636,8 +4608,8 @@ int battle_command_charashadow_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
         battle_state.pending_command_tasks--;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            Fn8003AE54Payload *payload = node->unk24;
-            Fn8003AE54Child *child;
+            BattleCommandCharashadowStartPayload *payload = node->unk24;
+            BattleCommandCharashadowStartChild *child;
 
             payload->copy = copy;
             arena_allocate_filled(&payload->unk4C, 0x1C, 0);
@@ -4673,13 +4645,13 @@ int battle_command_charashadow_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
  * the empty debug_print_compiled_out.
  */
 
-int battle_command_putmodel_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    fn_80038534_owner *resource = (fn_80038534_owner *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_putmodel_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    BattleCommandPutmodelMinusStartOwner *resource = (BattleCommandPutmodelMinusStartOwner *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     if (battle_command_params_apply_to_actor(resource, unk4C) != 0) {
-        fn_80038B98_copy copy;
-        fn_80038D8C_node *node;
+        BattleCommandUpsmokeDxStartCopy copy;
+        BattleCommandPutmodelSpStartNode *node;
 
         battle_model_reference_load_by_id(resource->unk8, &copy);
         node = task_set_task(task_layer4, battle_configured_effect_model_task);
@@ -4694,8 +4666,8 @@ int battle_command_putmodel_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            fn_80038D8C_payload *payload = node->unk24;
-            fn_80038534_child *child;
+            BattleCommandPutmodelSpStartPayload *payload = node->unk24;
+            BattleCommandPutmodelMinusStartChild *child;
 
             payload->copy = copy;
             arena_allocate_filled(&payload->unk4C, 0x6C, 0);
@@ -4731,13 +4703,13 @@ int battle_command_putmodel_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1
  * the empty debug_print_compiled_out.
  */
 
-int battle_command_texscreen_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
-    fn_80038534_owner *unkC = (fn_80038534_owner *)HOST(arg0->unkC);
+int battle_command_texscreen_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandPutmodelMinusStartOwner *unkC = (BattleCommandPutmodelMinusStartOwner *)HOST(arg0->unkC);
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038534_copy copy;
-        fn_80039AFC_node *node;
+        BattleCommandPutmodelMinusStartCopy copy;
+        BattleCommandTexscreenexStartNode *node;
 
         if ((int)unkC->unk8 != 0) {
             battle_model_reference_load_by_id(unkC->unk8, &copy);
@@ -4757,11 +4729,11 @@ int battle_command_texscreen_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            fn_80039AFC_payload *payload = node->unk24;
+            BattleCommandTexscreenexStartPayload *payload = node->unk24;
             payload->copy = copy;
             arena_allocate_filled(&payload->unk4C, 0x1C, 0);
             {
-                fn_80039AFC_inner_payload *inner = payload->unk4C;
+                BattleCommandTexscreenexStartInner_payload *inner = payload->unk4C;
                 inner->unk14 = GUEST(unkC);
                 inner->unk4 = GUEST(arg1);
             }
@@ -4790,12 +4762,12 @@ int battle_command_texscreen_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg
  * debug_print_compiled_out.
  */
 
-int battle_command_set_command_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
-    Fn8003B1D8Copy *unkC = (Fn8003B1D8Copy *)HOST(arg0->unkC);
+int battle_command_set_command_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandSetCommandStartCopy *unkC = (BattleCommandSetCommandStartCopy *)HOST(arg0->unkC);
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        Fn8003B1D8Node *node = task_set_task(task_layer4, battle_command_set_command_task);
+        BattleCommandSetCommandStartNode *node = task_set_task(task_layer4, battle_command_set_command_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
         }
@@ -4805,7 +4777,7 @@ int battle_command_set_command_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x2C, 0);
         {
-            Fn8003B1D8Payload *payload = node->unk24;
+            BattleCommandSetCommandStartPayload *payload = node->unk24;
             payload->copy = *unkC;
             payload->unk8 = GUEST(arg1);
         }
@@ -4839,16 +4811,16 @@ int battle_command_set_command_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
  * checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_upsmoke_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
+int battle_command_upsmoke_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
     short index;
-    Fn8003B2E0Resource *resource = (Fn8003B2E0Resource *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandUpsmokeStartResource *resource = (BattleCommandUpsmokeStartResource *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     if (battle_command_params_apply_to_actor(resource, unk4C) != 0) {
-        fn_80038B98_copy copy;
+        BattleCommandUpsmokeDxStartCopy copy;
         battle_model_reference_load_by_id(resource->unk8, &copy);
         for (index = 0; index < resource->unk28; index++) {
-            Fn8003B2E0Node *node;
+            BattleCommandUpsmokeStartNode *node;
 
             node = task_set_task(task_layer4, battle_drifting_animated_sprite_task);
             if (node == 0) {
@@ -4862,8 +4834,8 @@ int battle_command_upsmoke_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1)
             battle_state.pending_command_tasks++;
             arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
             {
-                Fn8003B2E0Payload *payload = node->unk24;
-                Fn8003B2E0Child *child;
+                BattleCommandUpsmokeStartPayload *payload = node->unk24;
+                BattleCommandUpsmokeStartChild *child;
 
                 payload->copy = copy;
                 arena_allocate_filled(&payload->unk4C, 0x6C, 0);
@@ -4902,13 +4874,13 @@ int battle_command_upsmoke_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1)
  * the empty debug_print_compiled_out.
  */
 
-int battle_command_upsmoke_ex_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
-    fn_80038534_owner *unkC = (fn_80038534_owner *)HOST(arg0->unkC);
+int battle_command_upsmoke_ex_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandPutmodelMinusStartOwner *unkC = (BattleCommandPutmodelMinusStartOwner *)HOST(arg0->unkC);
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038534_copy copy;
-        Fn8003B464Node *node;
+        BattleCommandPutmodelMinusStartCopy copy;
+        BattleCommandUpsmokeExStartNode *node;
 
         battle_model_reference_load_by_id(unkC->unk8, &copy);
         node = task_set_task(task_layer4, battle_particle_group_spawn_two_level);
@@ -4923,11 +4895,11 @@ int battle_command_upsmoke_ex_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            Fn8003B464Payload *payload = node->unk24;
+            BattleCommandUpsmokeExStartPayload *payload = node->unk24;
             payload->copy = copy;
             arena_allocate_filled(&payload->unk4C, 0x90, 0);
             {
-                Fn8003B464Child *child = payload->unk4C;
+                BattleCommandUpsmokeExStartChild *child = payload->unk4C;
                 child->unk8C = GUEST(unkC);
                 child->unk4 = GUEST(arg1);
             }
@@ -4964,16 +4936,16 @@ int battle_command_upsmoke_ex_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
  * checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_upcircle_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
+int battle_command_upcircle_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
     short index;
-    Fn8003B584Resource *resource = (Fn8003B584Resource *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandUpcircleStartResource *resource = (BattleCommandUpcircleStartResource *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     if (battle_command_params_apply_to_actor(resource, unk4C) != 0) {
-        fn_80038B98_copy copy;
+        BattleCommandUpsmokeDxStartCopy copy;
         battle_model_reference_load_by_id(resource->unk8, &copy);
         for (index = 0; index < resource->unk28; index++) {
-            Fn8003B584Node *node;
+            BattleCommandUpcircleStartNode *node;
 
             node = task_set_task(task_layer4, battle_rising_sprite_ring_task);
             if (node == 0) {
@@ -4987,8 +4959,8 @@ int battle_command_upcircle_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1
             battle_state.pending_command_tasks++;
             arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
             {
-                Fn8003B584Payload *payload = node->unk24;
-                Fn8003B584Child *child;
+                BattleCommandUpcircleStartPayload *payload = node->unk24;
+                BattleCommandUpcircleStartChild *child;
 
                 payload->copy = copy;
                 arena_allocate_filled(&payload->unk4C, 0x54, 0);
@@ -5031,16 +5003,16 @@ int battle_command_upcircle_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1
  * checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_upcircleex_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
+int battle_command_upcircleex_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
     short index;
-    Fn8003B708Resource *resource = (Fn8003B708Resource *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandUpcircleexStartResource *resource = (BattleCommandUpcircleexStartResource *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     if (battle_command_params_apply_to_actor(resource, unk4C) != 0) {
-        fn_80038B98_copy copy;
+        BattleCommandUpsmokeDxStartCopy copy;
         battle_model_reference_load_by_id(resource->unk8, &copy);
         for (index = 0; index < resource->unk2A; index++) {
-            Fn8003B708Node *node;
+            BattleCommandUpcircleexStartNode *node;
 
             node = task_set_task(task_layer4, battle_animated_sprite_ring_task);
             if (node == 0) {
@@ -5054,8 +5026,8 @@ int battle_command_upcircleex_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
             battle_state.pending_command_tasks++;
             arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
             {
-                Fn8003B708Payload *payload = node->unk24;
-                Fn8003B708Child *child;
+                BattleCommandUpcircleexStartPayload *payload = node->unk24;
+                BattleCommandUpcircleexStartChild *child;
 
                 payload->copy = copy;
                 arena_allocate_filled(&payload->unk4C, 0x7C, 0);
@@ -5097,16 +5069,16 @@ int battle_command_upcircleex_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
  * The null and alignment checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_smoke_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
+int battle_command_smoke_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
     short index;
-    Fn8003B884Resource *resource = (Fn8003B884Resource *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandSmokeStartResource *resource = (BattleCommandSmokeStartResource *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     if (battle_command_params_apply_to_actor(resource, unk4C) != 0) {
-        fn_80038B98_copy copy;
+        BattleCommandUpsmokeDxStartCopy copy;
         battle_model_reference_load_by_id(resource->unk8, &copy);
         for (index = 0; index < resource->unk2A; index++) {
-            Fn8003B884Node *node;
+            BattleCommandSmokeStartNode *node;
 
             node = task_set_task(task_layer4, battle_sprite_ring_rotating_task);
             if (node == 0) {
@@ -5120,8 +5092,8 @@ int battle_command_smoke_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
             battle_state.pending_command_tasks++;
             arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
             {
-                Fn8003B884Payload *payload = node->unk24;
-                Fn8003B884Child *child;
+                BattleCommandSmokeStartPayload *payload = node->unk24;
+                BattleCommandSmokeStartChild *child;
 
                 payload->copy = copy;
                 arena_allocate_filled(&payload->unk4C, 0x184, 0);
@@ -5160,17 +5132,17 @@ int battle_command_smoke_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
  * alignment checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_sparc_model_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    Fn8003ABCCArg0Inner *unkC = (Fn8003ABCCArg0Inner *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_sparc_model_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    InnerCopy *unkC = (InnerCopy *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003A070_snapshot snapshot;
-        Fn8003BA08Node *node;
-        Fn8003BA08Payload *payload;
-        Fn8003BA08ChildPayload *child;
+        BattleCommandParticleSprStartSnapshot snapshot;
+        BattleCommandSparcModelStartNode *node;
+        BattleCommandSparcModelStartPayload *payload;
+        BattleCommandSparcModelStartChildPayload *child;
 
-        battle_model_reference_load_by_id(unkC->unk8, &snapshot);
+        battle_model_reference_load_by_id(unkC->unk_08, &snapshot);
         node = task_set_task(task_layer4, battle_particle_burst_emitter_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -5186,7 +5158,7 @@ int battle_command_sparc_model_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
         payload->snapshot = snapshot;
         arena_allocate_filled(&payload->unk4C, 0x18C, 0);
         child = payload->unk4C;
-        child->copy = *(Fn8003BA08InnerCopy *)unkC;
+        child->copy = *(InnerCopy *)unkC;
         child->unk4 = GUEST(arg1);
     } else {
         return 0;
@@ -5214,16 +5186,16 @@ int battle_command_sparc_model_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
  * alignment checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_putcopymodel_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
+int battle_command_putcopymodel_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
     short index;
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
-    Fn8003BB50Resource *unkC = (Fn8003BB50Resource *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandPutcopymodelStartResource *unkC = (BattleCommandPutcopymodelStartResource *)HOST(arg0->unkC);
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
         for (index = unkC->start; index < unkC->end; index++) {
             if ((index % unkC->divisor) == 0) {
-                Fn8003BB50Node *node = task_set_task(task_layer4, battle_character_colour_flash_task);
-                Fn8003BB50Payload *payload;
+                BattleCommandPutcopymodelStartNode *node = task_set_task(task_layer4, battle_character_colour_flash_task);
+                BattleCommandPutcopymodelStartPayload *payload;
 
                 if (node == 0) {
                     debug_print_compiled_out(battle_task_null_message);
@@ -5267,13 +5239,13 @@ int battle_command_putcopymodel_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
  * empty debug_print_compiled_out.
  */
 
-int battle_command_texchange_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
-    fn_80038534_owner *unkC = (fn_80038534_owner *)HOST(arg0->unkC);
+int battle_command_texchange_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandPutmodelMinusStartOwner *unkC = (BattleCommandPutmodelMinusStartOwner *)HOST(arg0->unkC);
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038534_copy copy;
-        Fn8003BC58Node *node;
+        BattleCommandPutmodelMinusStartCopy copy;
+        BattleCommandTexchangeStartNode *node;
 
         battle_model_reference_load_by_id(unkC->unk8, &copy);
         node = task_set_task(task_layer4, battle_effect_copy_texture_to_character);
@@ -5288,11 +5260,11 @@ int battle_command_texchange_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            Fn8003BC58Payload *payload = node->unk24;
+            BattleCommandTexchangeStartPayload *payload = node->unk24;
             payload->copy = copy;
             arena_allocate_filled(&payload->unk4C, 0x8, 0);
             {
-                Fn8003BC58Child *child = payload->unk4C;
+                BattleCommandTexchangeStartChild *child = payload->unk4C;
                 child->unk4 = GUEST(unkC);
                 child->unk0 = GUEST(arg1);
             }
@@ -5325,13 +5297,13 @@ int battle_command_texchange_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg
  * the empty debug_print_compiled_out.
  */
 
-int battle_command_polywall_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
-    fn_80038534_owner *unkC = (fn_80038534_owner *)HOST(arg0->unkC);
+int battle_command_polywall_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandPutmodelMinusStartOwner *unkC = (BattleCommandPutmodelMinusStartOwner *)HOST(arg0->unkC);
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038534_copy copy;
-        Fn8003BD78Node *node;
+        BattleCommandPutmodelMinusStartCopy copy;
+        BattleCommandPolywallStartNode *node;
 
         battle_model_reference_load_by_id(unkC->unk8, &copy);
         node = task_set_task(task_layer4, battle_four_point_quad_task);
@@ -5346,11 +5318,11 @@ int battle_command_polywall_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            Fn8003BD78Payload *payload = node->unk24;
+            BattleCommandPolywallStartPayload *payload = node->unk24;
             payload->copy = copy;
             arena_allocate_filled(&payload->unk4C, 0x54, 0);
             {
-                Fn8003BD78Child *child = payload->unk4C;
+                BattleCommandPolywallStartChild *child = payload->unk4C;
                 child->unk50 = GUEST(unkC);
                 child->unk8 = GUEST(arg1);
             }
@@ -5383,13 +5355,13 @@ int battle_command_polywall_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_chara_color_task task with a 0x10-byte payload and returns 1; else 0.
  */
-int battle_command_chara_color_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_chara_color_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        Fn8003BE98Node *node = task_set_task(task_layer4, battle_command_chara_color_task);
+        BattleCommandCharaColorStartNode *node = task_set_task(task_layer4, battle_command_chara_color_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -5401,7 +5373,7 @@ int battle_command_chara_color_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x10, 0);
         {
-            Fn8003BE98Payload *payload = node->unk24;
+            BattleCommandCharaColorStartPayload *payload = node->unk24;
             payload->unkC = GUEST(unkC);
             payload->unk8 = GUEST(arg1);
         }
@@ -5444,16 +5416,16 @@ int battle_command_flairewing_handler(void) {
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_homing_projectile_emitter_task task with a 0x58-byte payload and returns 1; else 0.
  */
-int battle_command_target_spr_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    fn_8003A070_arg0_inner *unkC = (fn_8003A070_arg0_inner *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_target_spr_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    BattleCommandParticleSprStartArg0_inner *unkC = (BattleCommandParticleSprStartArg0_inner *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003A070_snapshot snapshot;
-        fn_8003BF74_node *node;
-        fn_8003BF74_payload *payload;
-        fn_8003BF74_child_payload *child;
+        BattleCommandParticleSprStartSnapshot snapshot;
+        BattleCommandTargetSprStartNode *node;
+        BattleCommandTargetSprStartPayload *payload;
+        BattleCommandTargetSprStartChild_payload *child;
 
         /* 0x4C-byte record for the id at params +0x8. */
         battle_model_reference_load_by_id(unkC->unk8, &snapshot);
@@ -5511,16 +5483,16 @@ int battle_command_target_spr_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_texture_animation_effect_task task with a 0x58-byte payload and returns 1; else 0.
  */
-int battle_command_facechange_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    fn_8003C094_arg0_inner *unkC = (fn_8003C094_arg0_inner *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_facechange_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    BattleCommandFacechangeStartArg0_inner *unkC = (BattleCommandFacechangeStartArg0_inner *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003A070_snapshot snapshot;
-        fn_8003C094_node *node;
-        fn_8003C094_payload *payload;
-        fn_8003C094_child_payload *child;
+        BattleCommandParticleSprStartSnapshot snapshot;
+        BattleCommandFacechangeStartNode *node;
+        BattleCommandFacechangeStartPayload *payload;
+        BattleCommandFacechangeStartChild_payload *child;
 
         if (unkC->unk8 != 0) {
             /* 0x4C-byte record for the id at params +0x8. */
@@ -5548,7 +5520,7 @@ int battle_command_facechange_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
 
         arena_allocate_filled(&payload->unk4C, 0x124, 0);
         child = payload->unk4C;
-        child->copy = *(fn_8003C094_inner_copy *)unkC;
+        child->copy = *(BattleCommandFacechangeStartInner_copy *)unkC;
         child->unk4 = GUEST(arg1);
     } else {
         return 0;
@@ -5581,13 +5553,13 @@ int battle_command_facechange_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_chara_break_task task with a 0x58-byte payload and returns 1; else 0.
  */
-int battle_command_chara_break_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
+int battle_command_chara_break_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
     void *unkC = HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003C1F0_node *node = task_set_task(task_layer4, battle_command_chara_break_task);
+        BattleCommandCharaBreakStartNode *node = task_set_task(task_layer4, battle_command_chara_break_task);
         /* debug_print_compiled_out is an empty diagnostic stub: failures fall through. */
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
@@ -5601,10 +5573,10 @@ int battle_command_chara_break_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            fn_8003C1F0_payload *payload = node->unk24;
+            BattleCommandCharaBreakStartPayload *payload = node->unk24;
             arena_allocate_filled(&payload->unk4C, 0x18, 0);
             {
-                fn_80039AFC_inner_payload *child = payload->unk4C;
+                BattleCommandTexscreenexStartInner_payload *child = payload->unk4C;
                 child->unk14 = GUEST(unkC);
                 child->unk4 = GUEST(arg1);
             }
@@ -5642,16 +5614,16 @@ int battle_command_chara_break_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
  * battle_match_dispatch_group3_handler): when the params (entry +0xC) apply to the context actor,
  * starts a battle_command_draqma_hand_task task with a 0x58-byte payload and returns 1; else 0.
  */
-int battle_command_draqma_hand_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
+int battle_command_draqma_hand_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
     void *unkC = HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     /* Target applicability of params vs actor (context +0x24 -> +0x4C). */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003A070_snapshot *snapshot;
-        fn_8003C2D8_node *node;
-        fn_8003C2D8_payload *payload;
-        fn_8003C2D8_child_payload *child;
+        BattleCommandParticleSprStartSnapshot *snapshot;
+        BattleCommandDraqmaHandStartNode *node;
+        BattleCommandDraqmaHandStartPayload *payload;
+        BattleCommandDraqmaHandStartChild_payload *child;
 
         /* Selector 1 record pointer; left unset when the entry is absent. */
         battle_character_attachment_object(arg1, 1, &snapshot);
@@ -5709,16 +5681,16 @@ int battle_command_draqma_hand_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
  * battle_orbiting_effect_task task (attached effect) with a zeroed payload.
  * Returns 1 on spawn, 0 on rejection.
  */
-int battle_command_hit_weapon_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    fn_8003C400_arg0_inner *unkC = (fn_8003C400_arg0_inner *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_hit_weapon_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    BattleCommandHitWeaponStartArg0_inner *unkC = (BattleCommandHitWeaponStartArg0_inner *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     /* Only spawn when the resource applies to the context state record. */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003A070_snapshot *snapshot;
-        fn_8003C400_node *node;
-        fn_8003C400_payload *payload;
-        fn_8003C400_child_payload *child;
+        BattleCommandParticleSprStartSnapshot *snapshot;
+        BattleCommandHitWeaponStartNode *node;
+        BattleCommandHitWeaponStartPayload *payload;
+        BattleCommandHitWeaponStartChild_payload *child;
 
         /* Return value ignored: snapshot stays uninitialised if entry 1 is missing. */
         battle_character_attachment_object(arg1, 1, &snapshot);
@@ -5777,16 +5749,16 @@ int battle_command_hit_weapon_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
  * battle_attached_effect_model_task task (renderable effect) with a zeroed payload.
  * Returns 1 on spawn, 0 on rejection.
  */
-int battle_command_move_model_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    fn_8003C550_arg0_inner *unkC = (fn_8003C550_arg0_inner *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_move_model_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    BattleCommandMoveModelStartArg0_inner *unkC = (BattleCommandMoveModelStartArg0_inner *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     /* Only spawn when the resource applies to the context state record. */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003A070_snapshot snapshot;
-        fn_8003C550_node *node;
-        fn_8003C550_payload *payload;
-        fn_8003C550_child_payload *child;
+        BattleCommandParticleSprStartSnapshot snapshot;
+        BattleCommandMoveModelStartNode *node;
+        BattleCommandMoveModelStartPayload *payload;
+        BattleCommandMoveModelStartChild_payload *child;
 
         /* Load the 0x4C-byte snapshot for the resource id at +0x08. */
         battle_model_reference_load_by_id(unkC->unk8, &snapshot);
@@ -5808,7 +5780,7 @@ int battle_command_move_model_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
         payload->snapshot = snapshot;
         arena_allocate_filled(&payload->unk4C, 0x1C0, 0);
         child = payload->unk4C;
-        child->copy = *(fn_8003C550_inner_copy *)unkC;
+        child->copy = *(BattleCommandMoveModelStartInner_copy *)unkC;
         child->unk4 = GUEST(arg1);
     } else {
         return 0;
@@ -5840,13 +5812,13 @@ int battle_command_move_model_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
  * battle_command_system_camera_task task (camera/actor action) with a zeroed payload.
  * Returns 1 on spawn, 0 on rejection.
  */
-int battle_command_system_camera_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_system_camera_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Only spawn when the resource applies to the context state record. */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003C690_node *node = task_set_task(task_layer4, battle_command_system_camera_task);
+        BattleCommandSystemCameraStartNode *node = task_set_task(task_layer4, battle_command_system_camera_task);
         if (node == 0) {
             /* "Error: tasSetTask" -- logged only; execution continues. */
             debug_print_compiled_out(battle_task_null_message);
@@ -5900,13 +5872,13 @@ int battle_command_system_camera_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 
  * battle_command_area_effect_task task (registry gather) with a zeroed payload.
  * Returns 1 on spawn, 0 on rejection.
  */
-int battle_command_rangehit_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_rangehit_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Only spawn when the resource applies to the context state record. */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003C764_node *node = task_set_task(task_layer4, battle_command_area_effect_task);
+        BattleCommandRangehitStartNode *node = task_set_task(task_layer4, battle_command_area_effect_task);
         if (node == 0) {
             /* "Error: tasSetTask" -- logged only; execution continues. */
             debug_print_compiled_out(battle_task_null_message);
@@ -5919,9 +5891,9 @@ int battle_command_rangehit_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1
 
         /* Pending-task count; the task decrements it when it finishes. */
         battle_state.pending_command_tasks++;
-        arena_allocate_filled(&node->unk24, sizeof(fn_8003C764_payload), 0);
+        arena_allocate_filled(&node->unk24, sizeof(BattleCommandRangehitStartPayload), 0);
         {
-            fn_8003C764_payload *payload = node->unk24;
+            BattleCommandRangehitStartPayload *payload = node->unk24;
             payload->unk20 = unkC;
             payload->unk18 = arg1;
         }
@@ -5959,13 +5931,13 @@ int battle_command_rangehit_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1
  * battle_command_timed_actor_selection_task task (actor selection) with a zeroed payload.
  * Returns 1 on spawn, 0 on rejection.
  */
-int battle_command_call_effect_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_call_effect_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Only spawn when the resource applies to the context state record. */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003C838_node *node = task_set_task(task_layer4, battle_command_timed_actor_selection_task);
+        BattleCommandCallEffectStartNode *node = task_set_task(task_layer4, battle_command_timed_actor_selection_task);
         if (node == 0) {
             /* "Error: tasSetTask" -- logged only; execution continues. */
             debug_print_compiled_out(battle_task_null_message);
@@ -5978,9 +5950,9 @@ int battle_command_call_effect_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
 
         /* Pending-task count; the task decrements it when it finishes. */
         battle_state.pending_command_tasks++;
-        arena_allocate_filled(&node->unk24, sizeof(fn_8003C838_payload), 0);
+        arena_allocate_filled(&node->unk24, sizeof(BattleCommandCallEffectStartPayload), 0);
         {
-            fn_8003C838_payload *payload = node->unk24;
+            BattleCommandCallEffectStartPayload *payload = node->unk24;
             payload->unk8 = unkC;
             payload->unk4 = arg1;
         }
@@ -6013,13 +5985,13 @@ int battle_command_call_effect_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
  * battle_expanding_ring_task task (expanding-ring contact) with a zeroed payload.
  * Returns 1 on spawn, 0 on rejection.
  */
-int battle_command_allhit_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_allhit_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Only spawn when the resource applies to the context state record. */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003C90C_node *node = task_set_task(task_layer4, battle_expanding_ring_task);
+        BattleCommandAllhitStartNode *node = task_set_task(task_layer4, battle_expanding_ring_task);
         if (node == 0) {
             /* "Error: tasSetTask" -- logged only; execution continues. */
             debug_print_compiled_out(battle_task_null_message);
@@ -6034,7 +6006,7 @@ int battle_command_allhit_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) 
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x30, 0);
         {
-            fn_8003A070_child_payload *payload = node->unk24;
+            BattleCommandParticleSprStartChild_payload *payload = node->unk24;
             payload->unk2C = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -6063,12 +6035,12 @@ int battle_command_allhit_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) 
  * debug_print_compiled_out.
  */
 
-int battle_command_colision_box_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
-    fn_8003C9E0_copy *unkC = (fn_8003C9E0_copy *)HOST(arg0->unkC);
+int battle_command_colision_box_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandColisionBoxStartCopy *unkC = (BattleCommandColisionBoxStartCopy *)HOST(arg0->unkC);
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003C9E0_node *node = task_set_task(task_layer4, battle_target_sweep_task);
+        BattleCommandColisionBoxStartNode *node = task_set_task(task_layer4, battle_target_sweep_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
         }
@@ -6080,7 +6052,7 @@ int battle_command_colision_box_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x5C, 0);
         {
-            fn_8003C9E0_payload *payload = node->unk24;
+            BattleCommandColisionBoxStartPayload *payload = node->unk24;
             payload->copy = *unkC;
             payload->unk4 = GUEST(arg1);
         }
@@ -6107,12 +6079,12 @@ int battle_command_colision_box_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
  * 0. The null and alignment checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_stage_fade_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
-    fn_8003CB20_copy *unkC = (fn_8003CB20_copy *)HOST(arg0->unkC);
+int battle_command_stage_fade_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandStageFadeStartCopy *unkC = (BattleCommandStageFadeStartCopy *)HOST(arg0->unkC);
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003CB20_node *node = task_set_task(task_layer4, battle_command_task_four_timed_actions);
+        BattleCommandStageFadeStartNode *node = task_set_task(task_layer4, battle_command_task_four_timed_actions);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
         }
@@ -6124,7 +6096,7 @@ int battle_command_stage_fade_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x2C, 0);
         {
-            fn_8003CB20_payload *payload = node->unk24;
+            BattleCommandStageFadeStartPayload *payload = node->unk24;
             payload->copy = *unkC;
         }
     } else {
@@ -6151,12 +6123,12 @@ int battle_command_stage_fade_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
  * null and alignment checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_ranbu_haichi_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_ranbu_haichi_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003C90C_node *node = task_set_task(task_layer4, battle_command_ranbu_haichi_task);
+        BattleCommandAllhitStartNode *node = task_set_task(task_layer4, battle_command_ranbu_haichi_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
         }
@@ -6168,7 +6140,7 @@ int battle_command_ranbu_haichi_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x34, 0);
         {
-            fn_8003A070_child_payload *payload = node->unk24;
+            BattleCommandParticleSprStartChild_payload *payload = node->unk24;
             payload->unk2C = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -6195,12 +6167,12 @@ int battle_command_ranbu_haichi_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
  * null and alignment checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_chara_fade_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_chara_fade_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80039D0C_node *node = task_set_task(task_layer4, battle_command_chara_fade_task);
+        BattleCommandRangeFadeStartNode *node = task_set_task(task_layer4, battle_command_chara_fade_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
         }
@@ -6212,7 +6184,7 @@ int battle_command_chara_fade_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x24, 0);
         {
-            fn_80039D0C_payload *payload = node->unk24;
+            BattleCommandRangeFadeStartPayload *payload = node->unk24;
             payload->unk20 = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -6239,12 +6211,12 @@ int battle_command_chara_fade_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *ar
  * null and alignment checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_stage_color_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_stage_color_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038EAC_node *node = task_set_task(task_layer4, battle_command_stage_color_task);
+        BattleCommandCharaUvStartNode *node = task_set_task(task_layer4, battle_command_stage_color_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
         }
@@ -6256,7 +6228,7 @@ int battle_command_stage_color_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x10, 0);
         {
-            fn_80038EAC_payload *payload = node->unk24;
+            BattleCommandCharaUvStartPayload *payload = node->unk24;
             payload->unkC = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -6289,14 +6261,14 @@ int battle_command_stage_color_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
  * only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_weapon_cont_start(fn_80038534_arg0 *arg0, fn_8003CEAC_arg1 *arg1) {
+int battle_command_weapon_cont_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandWeaponContStartArg1 *arg1) {
     void *unk4C = arg1->unk24->unk4C;
-    fn_8003CB20_copy *unkC = (fn_8003CB20_copy *)HOST(arg0->unkC);
-    fn_8003CEAC_node *payload_node;
+    BattleCommandStageFadeStartCopy *unkC = (BattleCommandStageFadeStartCopy *)HOST(arg0->unkC);
+    BattleCommandWeaponContStartNode *payload_node;
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
         if ((signed char)battle_name_classify_six_pairs(((BattleResourceNode *)HOST(arg1->unk24->unk10))->name_10) == 2) {
-            fn_8003CEAC_node *node = task_set_task(task_layer4, battle_command_weapon_cont_task);
+            BattleCommandWeaponContStartNode *node = task_set_task(task_layer4, battle_command_weapon_cont_task);
             if (node == 0) {
                 debug_print_compiled_out(battle_task_null_message);
             }
@@ -6308,7 +6280,7 @@ int battle_command_weapon_cont_start(fn_80038534_arg0 *arg0, fn_8003CEAC_arg1 *a
             battle_state.pending_command_tasks++;
             payload_node = node;
         } else {
-            fn_8003CEAC_node *node = task_set_task(task_layer4, battle_weapon_effect_controller_task);
+            BattleCommandWeaponContStartNode *node = task_set_task(task_layer4, battle_weapon_effect_controller_task);
             if (node == 0) {
                 debug_print_compiled_out(battle_task_null_message);
             }
@@ -6323,7 +6295,7 @@ int battle_command_weapon_cont_start(fn_80038534_arg0 *arg0, fn_8003CEAC_arg1 *a
 
         arena_allocate_filled(&payload_node->unk24, 0x3C, 0);
         {
-            fn_8003CEAC_payload *payload = payload_node->unk24;
+            BattleCommandWeaponContStartPayload *payload = payload_node->unk24;
             payload->copy = *unkC;
             payload->unk4 = GUEST(arg1);
         }
@@ -6352,12 +6324,12 @@ int battle_command_weapon_cont_start(fn_80038534_arg0 *arg0, fn_8003CEAC_arg1 *a
  * else 0. The null and alignment checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_motion_pause_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    fn_8003D040_copy *unkC = (fn_8003D040_copy *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_motion_pause_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    BattleCommandMotionPauseStartCopy *unkC = (BattleCommandMotionPauseStartCopy *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003D040_node *node = task_set_task(task_layer4, battle_command_motion_pause_task);
+        BattleCommandMotionPauseStartNode *node = task_set_task(task_layer4, battle_command_motion_pause_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
         }
@@ -6369,7 +6341,7 @@ int battle_command_motion_pause_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x6C, 0);
         {
-            fn_8003D040_payload *payload = node->unk24;
+            BattleCommandMotionPauseStartPayload *payload = node->unk24;
             payload->copy = *unkC;
             payload->unk4 = GUEST(arg1);
             ((s16 *)&payload->copy)[3] |= 0x2000;
@@ -6402,15 +6374,15 @@ int battle_command_motion_pause_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
  * checks only report through debug_print_compiled_out.
  */
 
-int battle_command_start_trail_effect(fn_80038534_arg0 *arg0, fn_8003D14C_arg1 *arg1) {
-    fn_8003D14C_owner *owner = (fn_8003D14C_owner *)HOST(arg0->unkC);
-    u8 *resource = ((fn_8003D14C_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_start_trail_effect(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandStartTrailEffectArg1 *arg1) {
+    BattleCommandStartTrailEffectOwner *owner = (BattleCommandStartTrailEffectOwner *)HOST(arg0->unkC);
+    u8 *resource = ((BattleCommandStartTrailEffectInner *)TASK_SLOT0(arg1))->unk4C;
 
     if (battle_command_params_apply_to_actor(owner, resource) != 0) {
-        fn_8003A070_snapshot snapshot;
-        fn_8003D14C_node *node;
-        fn_8003D14C_payload *payload;
-        fn_8003D14C_child *child;
+        BattleCommandParticleSprStartSnapshot snapshot;
+        BattleCommandStartTrailEffectNode *node;
+        BattleCommandStartTrailEffectPayload *payload;
+        BattleCommandStartTrailEffectChild *child;
 
         if ((owner->flags & 0x8000) != 0 && owner->unk45 != 0xFF &&
             owner->unk45 != (signed char)battle_active_byte_value_normalised(resource[0])) {
@@ -6475,9 +6447,9 @@ int battle_command_start_trail_effect(fn_80038534_arg0 *arg0, fn_8003D14C_arg1 *
  * static function (inlined at its single call here) so that its two pooled
  * diagnostics precede this function's own format strings, as they do in the
  * retail string pool; the function selector retains only battle_command_start_model_task. */
-static Fn8003D2E4Node *set_task(void *list, void (*handler)(void))
+static BattleCommandStartModelTaskNode *set_task(void *list, void (*handler)(void))
 {
-    Fn8003D2E4Node *node = task_set_task(list, handler);
+    BattleCommandStartModelTaskNode *node = task_set_task(list, handler);
 
     if (node == 0) {
         debug_print_compiled_out("Error: tasSetTask");
@@ -6488,17 +6460,17 @@ static Fn8003D2E4Node *set_task(void *list, void (*handler)(void))
     return node;
 }
 
-static inline int fn_8003d2e4_body(fn_80038534_arg0 *arg0, Fn8003D2E4Arg1 *arg1)
+static inline int fn_8003d2e4_body(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandStartModelTaskArg1 *arg1)
 {
-    Fn8003D2E4Resource *resource;
+    BattleCommandStartModelTaskResource *resource;
     u8 *unk4C;
 
-    resource = (Fn8003D2E4Resource *)HOST(arg0->unkC);
+    resource = (BattleCommandStartModelTaskResource *)HOST(arg0->unkC);
     unk4C = arg1->unk24->unk4C;
 
     if (battle_command_params_apply_to_actor(resource, unk4C) != 0) {
-        fn_80038B98_copy copy;
-        Fn8003D2E4Node *node;
+        BattleCommandUpsmokeDxStartCopy copy;
+        BattleCommandStartModelTaskNode *node;
         char name[0x20];
         u32 handle;
         s8 level;
@@ -6525,8 +6497,8 @@ static inline int fn_8003d2e4_body(fn_80038534_arg0 *arg0, Fn8003D2E4Arg1 *arg1)
         battle_state.pending_command_tasks--;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            Fn8003D2E4Payload *payload = node->unk24;
-            Fn8003D2E4Child *child;
+            BattleCommandStartModelTaskPayload *payload = node->unk24;
+            BattleCommandStartModelTaskChild *child;
 
             payload->copy = copy;
             arena_allocate_filled(&payload->unk4C, 0x50, 0);
@@ -6541,7 +6513,7 @@ static inline int fn_8003d2e4_body(fn_80038534_arg0 *arg0, Fn8003D2E4Arg1 *arg1)
     return 1;
 }
 
-int battle_command_start_model_task(fn_80038534_arg0 *arg0, Fn8003D2E4Arg1 *arg1)
+int battle_command_start_model_task(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandStartModelTaskArg1 *arg1)
 {
     return fn_8003d2e4_body(arg0, arg1);
 }
@@ -6565,13 +6537,13 @@ int battle_command_start_model_task(fn_80038534_arg0 *arg0, Fn8003D2E4Arg1 *arg1
  * 1, else 0. The null and alignment checks only report through debug_print_compiled_out.
  */
 
-int battle_command_start_camera_path_effect(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
-    fn_80038534_owner *unkC = (fn_80038534_owner *)HOST(arg0->unkC);
+int battle_command_start_camera_path_effect(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
+    BattleCommandPutmodelMinusStartOwner *unkC = (BattleCommandPutmodelMinusStartOwner *)HOST(arg0->unkC);
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_80038534_copy copy;
-        Fn8003D520Node *node;
+        BattleCommandPutmodelMinusStartCopy copy;
+        BattleCommandStartCameraPathEffectNode *node;
 
         battle_model_reference_load_by_id(unkC->unk8, &copy);
         node = task_set_task(task_layer4, battle_camera_path_effect_task);
@@ -6586,11 +6558,11 @@ int battle_command_start_camera_path_effect(fn_80038534_arg0 *arg0, fn_80038534_
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, sizeof(BattleObject), 0);
         {
-            Fn8003D520Payload *payload = node->unk24;
+            BattleCommandStartCameraPathEffectPayload *payload = node->unk24;
             payload->copy = copy;
             arena_allocate_filled(&payload->unk4C, 0xC4, 0);
             {
-                Fn8003D520InnerPayload *inner = payload->unk4C;
+                BattleCommandStartCameraPathEffectInnerPayload *inner = payload->unk4C;
                 inner->unkC0 = GUEST(unkC);
                 inner->unk70 = GUEST(arg1);
             }
@@ -6623,15 +6595,15 @@ int battle_command_start_camera_path_effect(fn_80038534_arg0 *arg0, fn_80038534_
  * debug_print_compiled_out.
  */
 
-int battle_command_start_effect_task(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    Fn8003D640Arg0Inner *unkC = (Fn8003D640Arg0Inner *)HOST(arg0->unkC);
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_start_effect_task(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    BattleCommandStartEffectTaskArg0Inner *unkC = (BattleCommandStartEffectTaskArg0Inner *)HOST(arg0->unkC);
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_8003A070_snapshot snapshot;
-        Fn8003D640Node *node;
-        Fn8003D640Payload *payload;
-        Fn8003D640ChildPayload *child;
+        BattleCommandParticleSprStartSnapshot snapshot;
+        BattleCommandStartEffectTaskNode *node;
+        BattleCommandStartEffectTaskPayload *payload;
+        BattleCommandStartEffectTaskChildPayload *child;
 
         battle_model_reference_load_by_id(unkC->unk8, &snapshot);
         node = task_set_task(task_layer4, battle_command_effect_model_task);
@@ -6649,7 +6621,7 @@ int battle_command_start_effect_task(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
         payload->snapshot = snapshot;
         arena_allocate_filled(&payload->unk4C, 0x1C4, 0);
         child = payload->unk4C;
-        child->copy = *(Fn8003D640InnerCopy *)unkC;
+        child->copy = *(BattleCommandStartEffectTaskInnerCopy *)unkC;
         child->unk4 = GUEST(arg1);
     } else {
         return 0;
@@ -6674,12 +6646,12 @@ int battle_command_start_effect_task(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
  * null and alignment checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_stage_light_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_stage_light_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        Fn8003D780Node *node = task_set_task(task_layer4, battle_command_stage_light_task);
+        BattleCommandStageLightStartNode *node = task_set_task(task_layer4, battle_command_stage_light_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
         }
@@ -6689,7 +6661,7 @@ int battle_command_stage_light_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0xF0, 0);
         {
-            Fn8003D780Payload *payload = node->unk24;
+            BattleCommandStageLightStartPayload *payload = node->unk24;
             payload->unkEC = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -6722,13 +6694,13 @@ int battle_command_stage_light_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *a
  * battle_command_set_pause_ex_task task (scheduled actions) with a zeroed payload.
  * Returns 1 on spawn, 0 on rejection.
  */
-int battle_command_set_pause_ex_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_set_pause_ex_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Only spawn when the resource applies to the context state record. */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_800389F0_node *node = task_set_task(task_layer4, battle_command_set_pause_ex_task);
+        BattleCommandPartsSwitchStartNode *node = task_set_task(task_layer4, battle_command_set_pause_ex_task);
         if (node == 0) {
             /* "Error: tasSetTask" -- logged only; execution continues. */
             debug_print_compiled_out(battle_task_null_message);
@@ -6741,7 +6713,7 @@ int battle_command_set_pause_ex_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x14, 0);
         {
-            fn_800389F0_payload *payload = node->unk24;
+            BattleCommandPartsSwitchStartPayload *payload = node->unk24;
             payload->unk10 = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -6773,13 +6745,13 @@ int battle_command_set_pause_ex_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *
  * battle_command_set_pause_task task (single-slot scheduled actions) with a zeroed payload.
  * Returns 1 on spawn, 0 on rejection.
  */
-int battle_command_set_pause_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg1) {
-    void *unk4C = ((fn_80038534_inner *)TASK_SLOT0(arg1))->unk4C;
+int battle_command_set_pause_start(BattleCommandPutmodelMinusStartArg0 *arg0, BattleCommandPutmodelMinusStartArg1 *arg1) {
+    void *unk4C = ((BattleCommandPutmodelMinusStartInner *)TASK_SLOT0(arg1))->unk4C;
     void *unkC = HOST(arg0->unkC);
 
     /* Only spawn when the resource applies to the context state record. */
     if (battle_command_params_apply_to_actor(unkC, unk4C) != 0) {
-        fn_800389F0_node *node = task_set_task(task_layer4, battle_command_set_pause_task);
+        BattleCommandPartsSwitchStartNode *node = task_set_task(task_layer4, battle_command_set_pause_task);
         if (node == 0) {
             /* "Error: tasSetTask" -- logged only; execution continues. */
             debug_print_compiled_out(battle_task_null_message);
@@ -6792,7 +6764,7 @@ int battle_command_set_pause_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->unk24, 0x14, 0);
         {
-            fn_800389F0_payload *payload = node->unk24;
+            BattleCommandPartsSwitchStartPayload *payload = node->unk24;
             payload->unk10 = GUEST(unkC);
             payload->unk4 = GUEST(arg1);
         }
@@ -6818,11 +6790,11 @@ int battle_command_set_pause_start(fn_80038534_arg0 *arg0, fn_80038534_arg1 *arg
  * null and alignment checks only report through the empty debug_print_compiled_out.
  */
 
-int battle_command_point_light_start(Fn80038078Source *source, Fn80038078Target *target) {
+int battle_command_point_light_start(BattleCommandReviveStopStartSource *source, BattleCommandReviveStopStartTarget *target) {
     void *source_value = HOST(source->valueC);
 
-    if (battle_command_params_apply_to_actor(source_value, ((Fn80038078TargetInner *)TASK_SLOT0(target))->value4C) != 0) {
-        Fn8003D9FCNode *node = task_set_task(task_layer4, battle_command_point_light_task);
+    if (battle_command_params_apply_to_actor(source_value, ((BattleCommandReviveStopStartTargetInner *)TASK_SLOT0(target))->value4C) != 0) {
+        BattleCommandPointLightStartNode *node = task_set_task(task_layer4, battle_command_point_light_task);
         if (node == 0) {
             debug_print_compiled_out(battle_task_null_message);
         }
@@ -6832,7 +6804,7 @@ int battle_command_point_light_start(Fn80038078Source *source, Fn80038078Target 
         battle_state.pending_command_tasks++;
         arena_allocate_filled(&node->payload24, 0xAC, 0);
         {
-            Fn8003D9FCPayload *payload = node->payload24;
+            BattleCommandPointLightStartPayload *payload = node->payload24;
             payload->sourceA8 = GUEST(source_value);
             payload->target4 = GUEST(target);
         }
@@ -6899,7 +6871,7 @@ Fn8003DB34Node *battle_task_node_create_counted(void (*callback)(void)) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 s32 battle_resource_id_format_name(s32 value, char *destination) {
-    Fn8003DBACDigits table = lbl_803485D0;
+    BattleResourceIdFormatNameDigits table = lbl_803485D0;
 
     if (value == 9999999) {
         return 0;
@@ -6963,7 +6935,7 @@ static inline s32 fn_8003DCF4_matches(int item_kind_wide, int item_sub_wide, int
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 battle_command_params_apply_to_actor(Fn8003DCF4Item *item, Fn8003DCF4Actor *actor)
+s32 battle_command_params_apply_to_actor(BattleCommandParamsApplyToActorItem *item, BattleCommandParamsApplyToActorActor *actor)
 {
     s32 result;
 
@@ -7059,7 +7031,7 @@ void battle_stv_start_next_load(void)
     s16 index;
     BattleGlobals *globals;
     s8 i;
-    Fn8003DEE0Task *task;
+    BattleStvStartNextLoadTask *task;
 
     index = battle_music_pick_category();
     globals = &battle_state;
@@ -7133,7 +7105,7 @@ void battle_stv_release_cached_bank(void)
  * Confirmed: read from the decompiled source; not traced in a run
  */
 void battle_stv_load_task_create_default(void) {
-    Fn8003E084Node *node = task_set_task(task_layer4, battle_stv_load_task);
+    BattleStvLoadTaskCreateDefaultNode *node = task_set_task(task_layer4, battle_stv_load_task);
 
     arena_allocate_filled(&node->payload_24, 0xAC, 0);
     fn_8025F120(node->payload_24 + 0x6C, battle_stv_default_bank_name);
@@ -7153,7 +7125,7 @@ void battle_stv_load_task_create_default(void) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 void battle_stv_load_task_create_indexed(int first_wide, int second_wide) { s8 first = (s8)first_wide; s8 second = (s8)second_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn8003E0F4Node *node = task_set_task(task_layer4, battle_stv_load_task);
+    BattleStvLoadTaskCreateIndexedNode *node = task_set_task(task_layer4, battle_stv_load_task);
 
     arena_allocate_filled(&node->payload_24, 0xAC, 0);
     fn_8025CB24(node->payload_24->name_6c, battle_stv_indexed_bank_format, first);
@@ -7182,7 +7154,7 @@ void battle_stv_load_task_create_for_crew(void) {
     void (*callback)(void) = battle_stv_load_task;
     void *base = battle_stv_strings;
     u8 has_low = 0;
-    Fn8003E0F4Node *node;
+    BattleStvLoadTaskCreateIndexedNode *node;
     s8 active[0x20];
     s8 index;
     char *source;
@@ -7235,8 +7207,8 @@ void battle_stv_load_task_create_for_crew(void) {
  * ends the task.
  */
 
-void battle_stv_load_task(Fn8003E2B4Task *task) {
-    Fn8003E2B4Payload *payload = task->payload_24;
+void battle_stv_load_task(BattleStvLoadTaskTask *task) {
+    BattleStvLoadTaskPayload *payload = task->payload_24;
 
     switch (task->state_19) {
     case 0:
@@ -7418,9 +7390,9 @@ s16 battle_music_pick_category(void) {
         void *object = battle_piece_tasks[index];
 
         if (object != 0) {
-            Fn8003E624ObjectState *object_state =
-                (Fn8003E624ObjectState *)((unsigned char *)object + 0x28);
-            Fn8003E624State *state = object_state->state;
+            BattleMusicPickCategoryObjectState *object_state =
+                (BattleMusicPickCategoryObjectState *)((unsigned char *)object + 0x28);
+            BattleMusicPickCategoryState *state = object_state->state;
 
             battle_character_model_name_format(name, state->value, state->mode);
 
@@ -7906,9 +7878,9 @@ s16 battle_selector_mode_code(int value_wide) { s16 value = (s16)value_wide; /* 
  * empty.
  */
 
-void battle_stream_wait_cached(Fn8003EB1CTask *task) {
+void battle_stream_wait_cached(BattleStreamWaitCachedTask *task) {
     BattleGlobalsStream *slots = battle_state.streams;
-    Fn8003EB1CPayload *payload = task->payload_24;
+    BattleStreamWaitCachedPayload *payload = task->payload_24;
 
     if (slots[(s8)payload->index_00].handle_00 != 0) {
         if (sound_handle_is_playing(slots[(s8)payload->index_00].handle_00) == 0) {
@@ -7943,8 +7915,8 @@ void battle_stream_wait_cached(Fn8003EB1CTask *task) {
  */
 
 void battle_stream_stop_actor(SkiesTask *task) {
-    Fn8003EBE0Payload *payload = ((Fn8003EBE0Payload *)TASK_SLOT0(task));
-    Fn8003EBE0Data *data = payload->data_4C;
+    BattleStreamStopActorPayload *payload = ((BattleStreamStopActorPayload *)TASK_SLOT0(task));
+    BattleStreamStopActorData *data = payload->data_4C;
 
     if (battle_actor_route_available(data->value_06, data->value_08, task) != 0 ||
         data->value_06 == 0x15 || data->value_06 == 0x16 ||
@@ -7955,7 +7927,7 @@ void battle_stream_stop_actor(SkiesTask *task) {
             if (battle_state.streams[index].selector_04 == data->selector_00 &&
                 battle_state.streams[index].handle_00 != 0 &&
                 battle_state.streams[index].variant_05 == 0) {
-                Fn8003EBE0Node *node;
+                BattleStreamStopActorNode *node;
 
                 audio_stream_start_by_handle(battle_state.streams[index].handle_00);
                 node = task_set_task(task_layer4, battle_stream_wait_cached);
@@ -7994,7 +7966,7 @@ void battle_stream_stop_actor(SkiesTask *task) {
  */
 
 static inline s8 resource_mode(void) {
-    Fn8003ECF4Object **entry = (Fn8003ECF4Object **)battle_character_tasks;
+    BattleSoundFormatFileNameObject **entry = (BattleSoundFormatFileNameObject **)battle_character_tasks;
     s8 index;
     for (index = 0; index < 12; entry++, index++) {
         if (*entry != 0 && battle_object_is_ma_model(*entry) == 0) {
@@ -8008,8 +7980,8 @@ static inline s8 resource_mode(void) {
     return 0;
 }
 
-static inline s16 mapped_primary(Fn8003ECF4Object *object) {
-    Fn8003ECF4Payload *payload = object->inner_24->payload_4C;
+static inline s16 mapped_primary(BattleSoundFormatFileNameObject *object) {
+    BattleSoundFormatFileNamePayload *payload = object->inner_24->payload_4C;
     s16 state = battle_action_id_range_group(payload->state_02);
     s16 mapped;
 
@@ -8039,8 +8011,8 @@ static inline s16 mapped_primary(Fn8003ECF4Object *object) {
     return mapped;
 }
 
-static inline s16 mapped_secondary(Fn8003ECF4Object *object) {
-    Fn8003ECF4Payload *payload = object->inner_24->payload_4C;
+static inline s16 mapped_secondary(BattleSoundFormatFileNameObject *object) {
+    BattleSoundFormatFileNamePayload *payload = object->inner_24->payload_4C;
     s16 state = battle_action_id_range_group(payload->state_02);
     s16 mapped;
 
@@ -8074,13 +8046,13 @@ static inline s16 mapped_secondary(Fn8003ECF4Object *object) {
 }
 
 int battle_sound_format_file_name(char *dst, int first_wide, int second_wide,
-                Fn8003ECF4Object *object, int variant_wide) {
+                BattleSoundFormatFileNameObject *object, int variant_wide) {
     /* skies: narrowed on entry, as on PowerPC */
     s16 first = (s16)first_wide;
     s16 second = (s16)second_wide;
     s8 variant = (s8)variant_wide;
     char *base = battle_stv_strings;
-    Fn8003ECF4Payload *payload = object->inner_24->payload_4C;
+    BattleSoundFormatFileNamePayload *payload = object->inner_24->payload_4C;
     char path[8];
 
     fn_8025F120(path, lbl_80348618);
@@ -8138,7 +8110,7 @@ int battle_sound_format_file_name(char *dst, int first_wide, int second_wide,
 
         case 0x14:
             {
-                s16 value = ((s16 (*)(Fn8003ECF4Object *))battle_sound_series4_for_level)(object);
+                s16 value = ((s16 (*)(BattleSoundFormatFileNameObject *))battle_sound_series4_for_level)(object);
                 if (value < 0) {
                     return 0;
                 }
@@ -8174,7 +8146,7 @@ int battle_sound_format_file_name(char *dst, int first_wide, int second_wide,
 
     case 6:
         {
-            s16 value = ((s16 (*)(Fn8003ECF4Object *))battle_sound_series3_for_level)(object);
+            s16 value = ((s16 (*)(BattleSoundFormatFileNameObject *))battle_sound_series3_for_level)(object);
             if (value < 0) {
                 return 0;
             }
@@ -8184,7 +8156,7 @@ int battle_sound_format_file_name(char *dst, int first_wide, int second_wide,
 
     case 7:
         {
-            s16 value = ((s16 (*)(Fn8003ECF4Object *))battle_sound_series2_for_level)(object);
+            s16 value = ((s16 (*)(BattleSoundFormatFileNameObject *))battle_sound_series2_for_level)(object);
             if (value < 0) {
                 return 0;
             }
@@ -8194,7 +8166,7 @@ int battle_sound_format_file_name(char *dst, int first_wide, int second_wide,
 
     case 8:
         {
-            s16 value = ((s16 (*)(Fn8003ECF4Object *))battle_sound_series1_for_level)(object);
+            s16 value = ((s16 (*)(BattleSoundFormatFileNameObject *))battle_sound_series1_for_level)(object);
             if (value < 0) {
                 return 0;
             }
@@ -8224,7 +8196,7 @@ int battle_sound_format_file_name(char *dst, int first_wide, int second_wide,
 /* Maps a signed runtime mode to this context's first offset series. */
 
 int battle_sound_series1_for_level(Context *context) {
-    switch ((s8)battle_name_classify_six_pairs(((BattleResourceNode *)HOST(context->inner_24->value_10))->name_10)) {
+    switch ((s8)battle_name_classify_six_pairs(((BattleResourceNode *)HOST(context->inner_24->ref.resource_node))->name_10)) {
     default:
         return -1;
     case 0:
@@ -8258,7 +8230,7 @@ int battle_sound_series1_for_level(Context *context) {
 /* Maps a signed runtime mode to this context's second offset series. */
 
 int battle_sound_series2_for_level(Context *context) {
-    switch ((s8)battle_name_classify_six_pairs(((BattleResourceNode *)HOST(context->inner_24->value_10))->name_10)) {
+    switch ((s8)battle_name_classify_six_pairs(((BattleResourceNode *)HOST(context->inner_24->ref.resource_node))->name_10)) {
     default:
         return -1;
     case 0:
@@ -8292,7 +8264,7 @@ int battle_sound_series2_for_level(Context *context) {
 /* Maps a signed runtime mode to this context's third offset series. */
 
 int battle_sound_series3_for_level(Context *context) {
-    switch ((s8)battle_name_classify_six_pairs(((BattleResourceNode *)HOST(context->inner_24->value_10))->name_10)) {
+    switch ((s8)battle_name_classify_six_pairs(((BattleResourceNode *)HOST(context->inner_24->ref.resource_node))->name_10)) {
     default:
         return -1;
     case 0:
@@ -8328,7 +8300,7 @@ int battle_sound_series3_for_level(Context *context) {
 int battle_sound_series4_for_level(Context *context) {
     int result;
 
-    switch ((s8)battle_name_classify_six_pairs(((BattleResourceNode *)HOST(context->inner_24->value_10))->name_10)) {
+    switch ((s8)battle_name_classify_six_pairs(((BattleResourceNode *)HOST(context->inner_24->ref.resource_node))->name_10)) {
     case -1:
         return -1;
     case 0:
@@ -8371,8 +8343,8 @@ int battle_sound_series4_for_level(Context *context) {
  */
 
 s16 battle_sound_id_for_actor_action(SkiesTask *context) {
-    Fn8003F484Inner *inner = ((Fn8003F484Inner *)TASK_SLOT0(context));
-    Fn8003F484Entry *entry = inner->entry_4C;
+    BattleSoundIdForActorActionInner *inner = ((BattleSoundIdForActorActionInner *)TASK_SLOT0(context));
+    BattleSoundIdForActorActionEntry *entry = inner->entry_4C;
     s16 result;
 
     switch ((s8)battle_name_classify_six_pairs(((BattleResourceNode *)HOST(inner->value_10))->name_10)) {
@@ -8435,7 +8407,7 @@ s16 battle_sound_id_for_actor_action(SkiesTask *context) {
  */
 s8 battle_actor_request_voice_for_mode(SkiesTask *object, int mode_wide, int value_wide,
                 int first_wide, int second_wide) { s16 mode = (s16)mode_wide; s16 value = (s16)value_wide; s16 first = (s16)first_wide; s16 second = (s16)second_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn8003F5B8State *state = ((Fn8003F5B8Inner *)TASK_SLOT0(object))->state_4C;
+    BattleActorRequestVoiceForModeState *state = ((BattleActorRequestVoiceForModeInner *)TASK_SLOT0(object))->state_4C;
     u32 flags = state->flags_F0;
     s8 first_result;
     s8 result;
@@ -8557,7 +8529,7 @@ int battle_voice_open_stream(int first_wide, int second_wide, int variant_wide,
     s16 first = (s16)first_wide;
     s16 second = (s16)second_wide;
     s8 variant = (s8)variant_wide;
-    Fn8003F890Data *data = ((Fn8003F890Inner *)TASK_SLOT0(object))->data_4C;
+    BattleVoiceOpenStreamData *data = ((BattleVoiceOpenStreamInner *)TASK_SLOT0(object))->data_4C;
     s8 index;
 
     for (index = 0; index < 2; index++) {
@@ -8648,7 +8620,7 @@ void battle_member_action_sound_publish(const s8 *value) {
  */
 
 int battle_voice_is_ready(SkiesTask *object) {
-    Fn8003FA70Inner *inner = ((Fn8003FA70Payload *)TASK_SLOT0(object))->inner;
+    BattleVoiceIsReadyInner *inner = ((BattleVoiceIsReadyPayload *)TASK_SLOT0(object))->inner;
     BattleGlobals *global = &battle_state;
     s8 index;
     s8 matches = 0;
@@ -8690,12 +8662,12 @@ int battle_voice_is_ready(SkiesTask *object) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 void battle_route_event_create_for_state(SkiesTask *object, int selector) {
-    Fn8003FB70Inner *inner = ((Fn8003FB70Middle *)TASK_SLOT0(object))->inner4C;
+    BattleState *inner = ((BattleObject *)TASK_SLOT0(object))->state;
     int mode = 0;
     int value;
     void *result;
 
-    switch (inner->state06) {
+    switch (inner->event) {
     case 13:
         mode = 2;
         break;
@@ -8707,7 +8679,7 @@ void battle_route_event_create_for_state(SkiesTask *object, int selector) {
     if ((s8)mode != 4) {
         value = battle_sound_id_for_member_action((s8)selector, mode);
     } else {
-        value = battle_sound_id_for_member_action(inner->selector00, mode);
+        value = battle_sound_id_for_member_action(inner->slot, mode);
     }
 
     result = sound_effect_play(0, (s8)battle_state.count_70, (s8)value);
@@ -8729,7 +8701,7 @@ void battle_route_event_create_for_state(SkiesTask *object, int selector) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 void battle_active_state_event_publish(SkiesTask *object) {
-    Fn8003FC18State *state = ((Fn8003FC18Middle *)TASK_SLOT0(object))->state_4C;
+    BattleActiveStateEventPublishState *state = ((BattleActiveStateEventPublishMiddle *)TASK_SLOT0(object))->state_4C;
     int mode = 0;
 
     if ((state->flags_EC & 0x100000u) == 0) {
@@ -8797,13 +8769,13 @@ void battle_active_state_event_publish(SkiesTask *object) {
  */
 
 int battle_sound_id_for_member_action(int value, int mode) {
-    Fn8003FD40Object *object;
+    BattleSoundIdForMemberActionObject *object;
     int category;
     s8 category8;
     s16 index;
 
     object = battle_character_find_by_id_or_first((s8)value);
-    category = battle_name_classify_six_pairs(((BattleResourceNode *)HOST(object->middle_24->value_10))->name_10);
+    category = battle_name_classify_six_pairs(((BattleResourceNode *)HOST(object->middle_24->ref.resource_node))->name_10);
     if ((s8)category >= 0) {
         if ((s8)category != 2) {
             if ((s8)mode == 4) {
@@ -8857,9 +8829,9 @@ int battle_sound_id_for_member_action(int value, int mode) {
  * battle_action_sound_ids[index].
  */
 
-int battle_sound_id_from_command_table(Fn8003FE54Object *object, int mode) {
-    Fn8003FE54Record *record;
-    Fn8003FE54Payload *payload;
+int battle_sound_id_from_command_table(BattleSoundIdFromCommandTableObject *object, int mode) {
+    BattleSoundIdFromCommandTableRecord *record;
+    BattleSoundIdFromCommandTablePayload *payload;
     s8 mode8 = (s8)mode;
     s16 index;
 
@@ -8883,9 +8855,9 @@ int battle_sound_id_from_command_table(Fn8003FE54Object *object, int mode) {
     }
 
     if ((s8)mode != 2 &&
-        battle_match_table_find(((BattleResourceNode *)HOST(object->middle_24->data_10))->table_38,
+        battle_match_table_find(((BattleResourceNode *)HOST(object->middle_24->ref.resource_node))->table_38,
                     0, 0, 0x36, 3, 1, &record) != 0) {
-        payload = (Fn8003FE54Payload *)HOST(record->payload);
+        payload = (BattleSoundIdFromCommandTablePayload *)HOST(record->payload);
         switch (mode8) {
         default:
         case 0:

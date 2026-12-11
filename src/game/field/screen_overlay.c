@@ -3,6 +3,9 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
+#include "field_actor.h"
+#include "screen_overlay_entry.h"
 
 typedef unsigned char u8;
 
@@ -12,24 +15,19 @@ typedef signed short s16;
 typedef signed int s32;
 typedef float f32;
 
-typedef struct Fn800D59CCAllocation {
+typedef struct OverlayActorDrawQuadAllocation {
     f32 *positions;
     u32 *colors;
     s16 *texcoords;
     s32 count;
-} Fn800D59CCAllocation;
+} OverlayActorDrawQuadAllocation;
 
-typedef struct Fn800D59CCEntry {
-    u32 resource;
-    f32 depth;
-} Fn800D59CCEntry;
-
-typedef struct Fn800D59CCTable {
+typedef struct OverlayActorDrawQuadTable {
     u16 pad_02;
     u16 flags;
-} Fn800D59CCTable;
+} OverlayActorDrawQuadTable;
 
-typedef struct Fn800D59CCState {
+typedef struct OverlayActorDrawQuadState {
     u8 pad_00[0x1c];
     f32 channels[4];
     u8 pad_2c[0x15c];
@@ -42,40 +40,40 @@ typedef struct Fn800D59CCState {
     GuestPtr table_260;
     u8 pad_264[4];
     GuestPtr allocation_268;
-} Fn800D59CCState;
+} OverlayActorDrawQuadState;
 
-typedef struct Fn800D59CCTexturedVertex {
+typedef struct OverlayActorDrawQuadTexturedVertex {
     f32 x;
     f32 y;
     f32 z;
     f32 u;
     f32 v;
     u32 color;
-} Fn800D59CCTexturedVertex;
+} OverlayActorDrawQuadTexturedVertex;
 
-typedef struct Fn800D59CCFlatVertex {
+typedef struct OverlayActorDrawQuadFlatVertex {
     f32 x;
     f32 y;
     f32 z;
     u32 color;
-} Fn800D59CCFlatVertex;
+} OverlayActorDrawQuadFlatVertex;
 
-typedef struct Fn800D5CF4Entry {
+typedef struct OverlayStepColourTableEntry {
     u8 z;
     u8 y;
     u8 x;
     u8 pad_00;
     s32 frame;
-} Fn800D5CF4Entry;
+} OverlayStepColourTableEntry;
 
-typedef struct Fn800D5CF4Table {
+typedef struct OverlayStepColourTableTable {
     u8 pad_00[4];
     s16 count;
     u16 mode;
-    Fn800D5CF4Entry entries[1];
-} Fn800D5CF4Table;
+    OverlayStepColourTableEntry entries[1];
+} OverlayStepColourTableTable;
 
-typedef struct Fn800D5CF4State {
+typedef struct OverlayStepColourTableState {
     u8 pad_00[0x20];
     float current_x_20;
     float current_y_24;
@@ -89,16 +87,16 @@ typedef struct Fn800D5CF4State {
     float target_z_258;
     u8 pad_25C[8];
     GuestPtr table_264;
-} Fn800D5CF4State;
+} OverlayStepColourTableState;
 
-typedef struct Fn800D5E78Table {
+typedef struct OverlayStepAlphaTableTable {
     u8 count;
     u8 pad_02;
     u16 mode;
     u8 entries[1];
-} Fn800D5E78Table;
+} OverlayStepAlphaTableTable;
 
-typedef struct Fn800D5E78State {
+typedef struct OverlayStepAlphaTableState {
     u8 pad_00[0x1C];
     float current_1C;
     u8 pad_20[0x1DC];
@@ -108,31 +106,31 @@ typedef struct Fn800D5E78State {
     float target_24C;
     u8 pad_250[0x0C];
     GuestPtr table_25C;
-} Fn800D5E78State;
+} OverlayStepAlphaTableState;
 
-typedef struct Fn800D5F94Entry {
+typedef struct OverlayStepTextureTableEntry {
     s16 resource;
     s16 frame;
     u32 word_04;
-} Fn800D5F94Entry;
+} OverlayStepTextureTableEntry;
 
-typedef struct Fn800D5F94Table {
+typedef struct OverlayStepTextureTableTable {
     s16 count;
     u16 mode;
-    Fn800D5F94Entry entries[1];
-} Fn800D5F94Table;
+    OverlayStepTextureTableEntry entries[1];
+} OverlayStepTextureTableTable;
 
-typedef struct Fn800D5F94Resource {
+typedef struct OverlayStepTextureTableResource {
     u8 pad_00[0x0C];
     GuestPtr value;
-} Fn800D5F94Resource;
+} OverlayStepTextureTableResource;
 
-typedef struct Fn800D5F94Slot {
+typedef struct OverlayStepTextureTableSlot {
     u8 pad_00[8];
     GuestPtr resource;
-} Fn800D5F94Slot;
+} OverlayStepTextureTableSlot;
 
-typedef struct Fn800D5F94State {
+typedef struct OverlayStepTextureTableState {
     u8 pad_000[0x100];
     GuestPtr root;
     u8 pad_104[0xFC];
@@ -142,9 +140,9 @@ typedef struct Fn800D5F94State {
     s32 value;
     u8 pad_240[0x20];
     GuestPtr table;
-} Fn800D5F94State;
+} OverlayStepTextureTableState;
 
-typedef struct Fn800D6088Allocation {
+typedef struct OverlayAllocateQuadAllocation {
     void* first_00;
     void* second_04;
     u16* values_08;
@@ -152,14 +150,14 @@ typedef struct Fn800D6088Allocation {
     float floats_10[8];
     u16 second_30[8];
     u16 values_40[8];
-} Fn800D6088Allocation;
+} OverlayAllocateQuadAllocation;
 
-typedef struct Fn800D6088Owner {
+typedef struct OverlayAllocateQuadOwner {
     char pad_00[0x268];
     GuestPtr allocation_268;
-} Fn800D6088Owner;
+} OverlayAllocateQuadOwner;
 
-typedef struct Fn800D6138Record {
+typedef struct OverlayAttachColourTableRecord {
     u8 value_03;
     u8 value_02;
     u8 value_01;
@@ -171,9 +169,9 @@ typedef struct Fn800D6138Record {
     u8 value_09;
     u8 pad_08;
     u32 value_0C;
-} Fn800D6138Record;
+} OverlayAttachColourTableRecord;
 
-typedef struct Fn800D6138State {
+typedef struct OverlayAttachColourTableState {
     u8 pad_000[0x20];
     f32 value_020;
     f32 value_024;
@@ -191,17 +189,17 @@ typedef struct Fn800D6138State {
     f32 value_258;
     u8 pad_25C[0x8];
     GuestPtr record_264;
-} Fn800D6138State;
+} OverlayAttachColourTableState;
 
-typedef struct Fn800D6240Record {
+typedef struct OverlayAttachAlphaTableRecord {
     u8 count_03;
     u8 height_02;
     char pad_00[0x2];
     s16 intensity_06;
     s16 value_04;
-} Fn800D6240Record;
+} OverlayAttachAlphaTableRecord;
 
-typedef struct Fn800D6240State {
+typedef struct OverlayAttachAlphaTableState {
     char pad_000[0x1C];
     f32 height_01C;
     char pad_020[0x168];
@@ -213,31 +211,31 @@ typedef struct Fn800D6240State {
     f32 intensity_24C;
     char pad_250[0xC];
     GuestPtr record_25C;
-} Fn800D6240State;
+} OverlayAttachAlphaTableState;
 
-typedef struct Fn800D62DCEntry {
+typedef struct OverlayAttachTextureTableEntry {
     s16 resource_index_02;
     s16 field_00;
     u32 field_04;
-} Fn800D62DCEntry;
+} OverlayAttachTextureTableEntry;
 
-typedef struct Fn800D62DCRecord {
+typedef struct OverlayAttachTextureTableRecord {
     s16 count_02;
     u16 flags_00;
-    Fn800D62DCEntry entries_04[1];
-} Fn800D62DCRecord;
+    OverlayAttachTextureTableEntry entries_04[1];
+} OverlayAttachTextureTableRecord;
 
-typedef struct Fn800D62DCResource {
+typedef struct OverlayAttachTextureTableResource {
     char pad_00[0xC];
     GuestPtr value_0C;
-} Fn800D62DCResource;
+} OverlayAttachTextureTableResource;
 
-typedef struct Fn800D62DCResourceEntry {
+typedef struct OverlayAttachTextureTableResourceEntry {
     char pad_00[0x8];
     GuestPtr resource_08;
-} Fn800D62DCResourceEntry;
+} OverlayAttachTextureTableResourceEntry;
 
-typedef struct Fn800D62DCState {
+typedef struct OverlayAttachTextureTableState {
     char pad_000[0x34];
     int mode_034;
     char pad_038[0xC8];
@@ -251,139 +249,105 @@ typedef struct Fn800D62DCState {
     u32 resource_value_23C;
     char pad_240[0x20];
     GuestPtr record_260;
-} Fn800D62DCState;
+} OverlayAttachTextureTableState;
 
-typedef struct Fn800D6390ResourceEntry {
+typedef struct OverlayActorTaskResourceEntry {
     u8 pad_00[0x20];
     GuestPtr field_20;
-} Fn800D6390ResourceEntry;
+} OverlayActorTaskResourceEntry;
 
-typedef struct Fn800D6390State {
-    u8 pad_000[0x1C];
-    float value_01C;
-    float value_020;
-    float value_024;
-    float value_028;
-    u8 pad_02C[0xD4];
-    GuestPtr resource_100;
-    u8 pad_104[0x84];
-    u32 flags_188;
-    u8 pad_18C[0x3C];
-    GuestPtr entry_1C8;
-    u8 pad_1CC[0x9C];
-    GuestPtr allocation_268;
-} Fn800D6390State;
-
-typedef struct Fn800D6390Object {
+typedef struct OverlayActorTaskObject {
     u8 pad_00[0x19];
     u8 status_19;
     u8 pad_1A[6];
     float value_020;
-    Fn800D6390State *state_24;
-} Fn800D6390Object;
+    FieldActor *state_24;
+} OverlayActorTaskObject;
 
-typedef struct Fn800D6580Vec {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn800D6580Vec;
-
-typedef struct Fn800D6580Context {
-    char pad_00[0x38];
-    f32 x_38;
-    f32 y_3C;
-    f32 z_40;
-} Fn800D6580Context;
-
-typedef struct Fn800D6580Node {
+typedef struct RouteNodesOrderByDistanceNode {
     char pad_00[0x04];
-    unsigned int link_04 /* guest address: struct Fn800D6580Node * */;
+    unsigned int link_04 /* guest address: struct RouteNodesOrderByDistanceNode * */;
     char pad_08[0x0E];
     s16 rank_16;
     unsigned int position_18 /* guest address: Fn800D6580Vec * */;
-} Fn800D6580Node;
+} RouteNodesOrderByDistanceNode;
 
-_Static_assert(__builtin_offsetof(Fn800D59CCState, flags_188) == 0x188, "actor +0x188 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D59CCState, index_200) == 0x200, "actor +0x200 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D59CCState, resource_23c) == 0x23C, "actor texture id is retail +0x23C");
-_Static_assert(__builtin_offsetof(Fn800D59CCState, table_260) == 0x260, "actor frame table slot is retail +0x260");
-_Static_assert(__builtin_offsetof(Fn800D59CCState, allocation_268) == 0x268, "actor quad slot is retail +0x268");
-_Static_assert(sizeof(Fn800D59CCState) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D5CF4Table, mode) == 0x06 && __builtin_offsetof(Fn800D5CF4Table, entries) == 0x08 &&
-                   __builtin_offsetof(Fn800D5CF4Entry, x) == 0x02,
+_Static_assert(__builtin_offsetof(OverlayActorDrawQuadState, flags_188) == 0x188, "actor +0x188 keeps its retail offset");
+_Static_assert(__builtin_offsetof(OverlayActorDrawQuadState, index_200) == 0x200, "actor +0x200 keeps its retail offset");
+_Static_assert(__builtin_offsetof(OverlayActorDrawQuadState, resource_23c) == 0x23C, "actor texture id is retail +0x23C");
+_Static_assert(__builtin_offsetof(OverlayActorDrawQuadState, table_260) == 0x260, "actor frame table slot is retail +0x260");
+_Static_assert(__builtin_offsetof(OverlayActorDrawQuadState, allocation_268) == 0x268, "actor quad slot is retail +0x268");
+_Static_assert(sizeof(OverlayActorDrawQuadState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(OverlayStepColourTableTable, mode) == 0x06 && __builtin_offsetof(OverlayStepColourTableTable, entries) == 0x08 &&
+                   __builtin_offsetof(OverlayStepColourTableEntry, x) == 0x02,
                "retail bytes sit at offset ^ 3 and halfwords at offset ^ 2 in the host-order table");
-_Static_assert(__builtin_offsetof(Fn800D5CF4State, index_204) == 0x204, "actor +0x204 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D5CF4State, target_x_250) == 0x250, "actor +0x250 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D5CF4State, table_264) == 0x264, "actor colour table slot is retail +0x264");
-_Static_assert(sizeof(Fn800D5CF4State) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D5E78Table, mode) == 0x02 && __builtin_offsetof(Fn800D5E78Table, entries) == 0x04,
+_Static_assert(__builtin_offsetof(OverlayStepColourTableState, index_204) == 0x204, "actor +0x204 keeps its retail offset");
+_Static_assert(__builtin_offsetof(OverlayStepColourTableState, target_x_250) == 0x250, "actor +0x250 keeps its retail offset");
+_Static_assert(__builtin_offsetof(OverlayStepColourTableState, table_264) == 0x264, "actor colour table slot is retail +0x264");
+_Static_assert(sizeof(OverlayStepColourTableState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(OverlayStepAlphaTableTable, mode) == 0x02 && __builtin_offsetof(OverlayStepAlphaTableTable, entries) == 0x04,
                "retail bytes sit at offset ^ 3 and halfwords at offset ^ 2 in the host-order table");
-_Static_assert(__builtin_offsetof(Fn800D5E78State, index_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D5E78State, target_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D5E78State, table_25C) == 0x25C, "actor alpha table slot is retail +0x25C");
-_Static_assert(sizeof(Fn800D5E78State) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D5F94Table, mode) == 0x02 && __builtin_offsetof(Fn800D5F94Entry, frame) == 0x02,
+_Static_assert(__builtin_offsetof(OverlayStepAlphaTableState, index_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
+_Static_assert(__builtin_offsetof(OverlayStepAlphaTableState, target_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(__builtin_offsetof(OverlayStepAlphaTableState, table_25C) == 0x25C, "actor alpha table slot is retail +0x25C");
+_Static_assert(sizeof(OverlayStepAlphaTableState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(OverlayStepTextureTableTable, mode) == 0x02 && __builtin_offsetof(OverlayStepTextureTableEntry, frame) == 0x02,
                "retail halfwords sit at offset ^ 2 in the host-order table");
-_Static_assert(sizeof(Fn800D5F94Slot) == 0xC, "texture name records are 12 bytes");
-_Static_assert(__builtin_offsetof(Fn800D5F94Resource, value) == 0x0C, "cache record +0x0C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D5F94State, root) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn800D5F94State, index) == 0x200, "actor +0x200 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D5F94State, value) == 0x23C, "actor texture id is retail +0x23C");
-_Static_assert(__builtin_offsetof(Fn800D5F94State, table) == 0x260, "actor texture table slot is retail +0x260");
-_Static_assert(sizeof(Fn800D5F94State) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D6088Owner, allocation_268) == 0x268, "actor quad slot is retail +0x268");
-_Static_assert(sizeof(Fn800D6088Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D6138Record, value_01) == 0x02 &&
-                   __builtin_offsetof(Fn800D6138Record, flags_04) == 0x06 &&
-                   __builtin_offsetof(Fn800D6138Record, value_09) == 0x0A &&
-                   __builtin_offsetof(Fn800D6138Record, value_0C) == 0x0C,
+_Static_assert(sizeof(OverlayStepTextureTableSlot) == 0xC, "texture name records are 12 bytes");
+_Static_assert(__builtin_offsetof(OverlayStepTextureTableResource, value) == 0x0C, "cache record +0x0C keeps its retail offset");
+_Static_assert(__builtin_offsetof(OverlayStepTextureTableState, root) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(OverlayStepTextureTableState, index) == 0x200, "actor +0x200 keeps its retail offset");
+_Static_assert(__builtin_offsetof(OverlayStepTextureTableState, value) == 0x23C, "actor texture id is retail +0x23C");
+_Static_assert(__builtin_offsetof(OverlayStepTextureTableState, table) == 0x260, "actor texture table slot is retail +0x260");
+_Static_assert(sizeof(OverlayStepTextureTableState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(OverlayAllocateQuadOwner, allocation_268) == 0x268, "actor quad slot is retail +0x268");
+_Static_assert(sizeof(OverlayAllocateQuadOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(OverlayAttachColourTableRecord, value_01) == 0x02 &&
+                   __builtin_offsetof(OverlayAttachColourTableRecord, flags_04) == 0x06 &&
+                   __builtin_offsetof(OverlayAttachColourTableRecord, value_09) == 0x0A &&
+                   __builtin_offsetof(OverlayAttachColourTableRecord, value_0C) == 0x0C,
                "retail bytes sit at offset ^ 3 and halfwords at offset ^ 2 in host order");
-_Static_assert(__builtin_offsetof(Fn800D6138State, mode_034) == 0x34, "actor +0x34 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D6138State, flags_188) == 0x188, "actor +0x188 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D6138State, active_204) == 0x204, "actor +0x204 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D6138State, value_250) == 0x250, "actor +0x250 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D6138State, record_264) == 0x264, "actor colour table slot is retail +0x264");
-_Static_assert(sizeof(Fn800D6138State) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D6240Record, height_02) == 0x01 &&
-                   __builtin_offsetof(Fn800D6240Record, value_04) == 0x06,
+_Static_assert(__builtin_offsetof(OverlayAttachColourTableState, mode_034) == 0x34, "actor +0x34 keeps its retail offset");
+_Static_assert(__builtin_offsetof(OverlayAttachColourTableState, flags_188) == 0x188, "actor +0x188 keeps its retail offset");
+_Static_assert(__builtin_offsetof(OverlayAttachColourTableState, active_204) == 0x204, "actor +0x204 keeps its retail offset");
+_Static_assert(__builtin_offsetof(OverlayAttachColourTableState, value_250) == 0x250, "actor +0x250 keeps its retail offset");
+_Static_assert(__builtin_offsetof(OverlayAttachColourTableState, record_264) == 0x264, "actor colour table slot is retail +0x264");
+_Static_assert(sizeof(OverlayAttachColourTableState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(OverlayAttachAlphaTableRecord, height_02) == 0x01 &&
+                   __builtin_offsetof(OverlayAttachAlphaTableRecord, value_04) == 0x06,
                "retail bytes sit at offset ^ 3 and halfwords at offset ^ 2 in host order");
-_Static_assert(__builtin_offsetof(Fn800D6240State, flags_188) == 0x188, "actor +0x188 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D6240State, active_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D6240State, intensity_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D6240State, record_25C) == 0x25C, "actor alpha table slot is retail +0x25C");
-_Static_assert(sizeof(Fn800D6240State) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D62DCRecord, flags_00) == 0x02 &&
-                   __builtin_offsetof(Fn800D62DCRecord, entries_04) == 0x04 && sizeof(Fn800D62DCEntry) == 8,
+_Static_assert(__builtin_offsetof(OverlayAttachAlphaTableState, flags_188) == 0x188, "actor +0x188 keeps its retail offset");
+_Static_assert(__builtin_offsetof(OverlayAttachAlphaTableState, active_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
+_Static_assert(__builtin_offsetof(OverlayAttachAlphaTableState, intensity_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(__builtin_offsetof(OverlayAttachAlphaTableState, record_25C) == 0x25C, "actor alpha table slot is retail +0x25C");
+_Static_assert(sizeof(OverlayAttachAlphaTableState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(OverlayAttachTextureTableRecord, flags_00) == 0x02 &&
+                   __builtin_offsetof(OverlayAttachTextureTableRecord, entries_04) == 0x04 && sizeof(OverlayAttachTextureTableEntry) == 8,
                "retail halfwords sit at offset ^ 2 in the host-order table");
-_Static_assert(sizeof(Fn800D62DCResourceEntry) == 0xC, "texture name records are 12 bytes");
-_Static_assert(__builtin_offsetof(Fn800D62DCResource, value_0C) == 0x0C, "cache record +0x0C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D62DCState, resources_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn800D62DCState, flags_188) == 0x188, "actor +0x188 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D62DCState, active_200) == 0x200, "actor +0x200 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D62DCState, resource_value_23C) == 0x23C, "actor texture id is retail +0x23C");
-_Static_assert(__builtin_offsetof(Fn800D62DCState, record_260) == 0x260, "actor texture table slot is retail +0x260");
-_Static_assert(sizeof(Fn800D62DCState) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D6390ResourceEntry, field_20) == 0x20, "record texture list is retail +0x20");
-_Static_assert(__builtin_offsetof(Fn800D6390State, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn800D6390State, flags_188) == 0x188, "actor +0x188 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D6390State, entry_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800D6390State, allocation_268) == 0x268, "actor quad slot is retail +0x268");
-_Static_assert(sizeof(Fn800D6390State) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D6390Object, status_19) == 0x19, "task state is +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D6390Object, value_020) == 0x20, "task priority is +0x20 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D6390Object, state_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(OverlayAttachTextureTableResourceEntry) == 0xC, "texture name records are 12 bytes");
+_Static_assert(__builtin_offsetof(OverlayAttachTextureTableResource, value_0C) == 0x0C, "cache record +0x0C keeps its retail offset");
+_Static_assert(__builtin_offsetof(OverlayAttachTextureTableState, resources_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(OverlayAttachTextureTableState, flags_188) == 0x188, "actor +0x188 keeps its retail offset");
+_Static_assert(__builtin_offsetof(OverlayAttachTextureTableState, active_200) == 0x200, "actor +0x200 keeps its retail offset");
+_Static_assert(__builtin_offsetof(OverlayAttachTextureTableState, resource_value_23C) == 0x23C, "actor texture id is retail +0x23C");
+_Static_assert(__builtin_offsetof(OverlayAttachTextureTableState, record_260) == 0x260, "actor texture table slot is retail +0x260");
+_Static_assert(sizeof(OverlayAttachTextureTableState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(OverlayActorTaskResourceEntry, field_20) == 0x20, "record texture list is retail +0x20");
+_Static_assert(__builtin_offsetof(OverlayActorTaskObject, status_19) == 0x19, "task state is +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(OverlayActorTaskObject, value_020) == 0x20, "task priority is +0x20 (task.h)");
+_Static_assert(__builtin_offsetof(OverlayActorTaskObject, state_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 
 extern s32 lbl_802B1590[4];
 extern char overlay_actor_commands[];
-extern Fn800D59CCFlatVertex coloured_strip_vertices[4];
-extern Fn800D59CCTexturedVertex sprite_vertices[4];
-extern Fn800D6580Context *player_actor;
+extern OverlayActorDrawQuadFlatVertex coloured_strip_vertices[4];
+extern OverlayActorDrawQuadTexturedVertex sprite_vertices[4];
+extern FieldActor *player_actor;
 extern float lbl_803494F0;
 
-extern void route_task_release_models(Fn800D6390Object *object);
-extern int object_textures_register(Fn800D6390State *state);
-extern void object_commands_dispatch(Fn800D6390Object *object, void *resource, int mode);
-extern int actor_poll_sync_record(Fn800D6390State *state);
+extern void route_task_release_models(OverlayActorTaskObject *object);
+extern int object_textures_register(FieldActor *state);
+extern void object_commands_dispatch(OverlayActorTaskObject *object, void *resource, int mode);
+extern int actor_poll_sync_record(FieldActor *state);
 extern void draw_context_copy_current(void *context);
 extern int draw_context_pop(void *destination);
 extern int draw_context_push(void *context);
@@ -395,16 +359,16 @@ extern void primitive_textured_strip_2d(void *vertices, s32 count, s32 mode);
 extern void render_set_texture_filter(s32 value);
 extern void render_texture_bind_by_key(u32 resource);
 
-void overlay_actor_draw_quad(Fn800D59CCState *state);
-u8 overlay_step_colour_table(Fn800D5CF4State* state);
-u8 overlay_step_alpha_table(Fn800D5E78State* state);
-u8 overlay_step_texture_table(Fn800D5F94State *state);
-void overlay_allocate_quad(Fn800D6088Owner* owner);
-int overlay_attach_colour_table(void* context, Fn800D6138State* state, Fn800D6138Record* record, int index);
-int overlay_attach_alpha_table(void *context, Fn800D6240State *state, Fn800D6240Record *record, int index);
-int overlay_attach_texture_table(void* context, Fn800D62DCState* state, Fn800D62DCRecord* record, int index);
-void overlay_actor_task(Fn800D6390Object *object);
-void route_nodes_order_by_distance(Fn800D6580Node *first, Fn800D6580Node *second);
+void overlay_actor_draw_quad(OverlayActorDrawQuadState *state);
+u8 overlay_step_colour_table(OverlayStepColourTableState* state);
+u8 overlay_step_alpha_table(OverlayStepAlphaTableState* state);
+u8 overlay_step_texture_table(OverlayStepTextureTableState *state);
+void overlay_allocate_quad(OverlayAllocateQuadOwner* owner);
+int overlay_attach_colour_table(void* context, OverlayAttachColourTableState* state, OverlayAttachColourTableRecord* record, int index);
+int overlay_attach_alpha_table(void *context, OverlayAttachAlphaTableState *state, OverlayAttachAlphaTableRecord *record, int index);
+int overlay_attach_texture_table(void* context, OverlayAttachTextureTableState* state, OverlayAttachTextureTableRecord* record, int index);
+void overlay_actor_task(OverlayActorTaskObject *object);
+void route_nodes_order_by_distance(RouteNodesOrderByDistanceNode *first, RouteNodesOrderByDistanceNode *second);
 
 /* --- 0x800D59CC: draw a screen-overlay actor's quad --- */
 
@@ -447,8 +411,8 @@ void route_nodes_order_by_distance(Fn800D6580Node *first, Fn800D6580Node *second
  * Confirmed: read from code; found by the caller sweep from the quad emitters in the third
  *   round of the colour hunt; docs/lessons/argb-colour-producers.md.
  */
-void overlay_actor_draw_quad(Fn800D59CCState *state) {
-    Fn800D59CCAllocation *allocation;
+void overlay_actor_draw_quad(OverlayActorDrawQuadState *state) {
+    OverlayActorDrawQuadAllocation *allocation;
     u8 indices[4];
     s32 index_words[4];
     u32 color;
@@ -466,16 +430,16 @@ void overlay_actor_draw_quad(Fn800D59CCState *state) {
         return;
     }
 
-    allocation = (Fn800D59CCAllocation *)HOST(state->allocation_268);
+    allocation = (OverlayActorDrawQuadAllocation *)HOST(state->allocation_268);
 
     if ((state->flags_188 & 1) != 0) {
-        Fn800D59CCEntry *entry;
+        ScreenOverlayEntry *entry;
         if (state->resource_23c == 0xFFFFFFFF) return;
-        entry = (Fn800D59CCEntry *)((Fn800D59CCTable *)HOST(state->table_260) + 1);
+        entry = (ScreenOverlayEntry *)((OverlayActorDrawQuadTable *)HOST(state->table_260) + 1);
         entry += state->index_200;
         render_texture_bind_by_key(state->resource_23c);
         depth = screen_depth_map_range(entry->depth);
-        mode = (((Fn800D59CCTable *)HOST(state->table_260))->flags & 0x4000) == 0;
+        mode = (((OverlayActorDrawQuadTable *)HOST(state->table_260))->flags & 0x4000) == 0;
         textured = 1;
     } else {
         depth = screen_depth_map_range(-1.0f);
@@ -509,7 +473,7 @@ void overlay_actor_draw_quad(Fn800D59CCState *state) {
 
     if (textured != 0) render_set_texture_filter(0x2000);
     if (textured != 0) {
-        Fn800D59CCTexturedVertex *vertex = sprite_vertices;
+        OverlayActorDrawQuadTexturedVertex *vertex = sprite_vertices;
         for (i = 0; i < 4; i++) {
             s32 index_value = index_words[i];
             vertex->x = allocation->positions[index_value * 2];
@@ -524,7 +488,7 @@ void overlay_actor_draw_quad(Fn800D59CCState *state) {
         }
         primitive_textured_strip_2d(sprite_vertices, 4, mode);
     } else {
-        Fn800D59CCFlatVertex *vertex = coloured_strip_vertices;
+        OverlayActorDrawQuadFlatVertex *vertex = coloured_strip_vertices;
         for (i = 0; i < 4; i++) {
             s32 index_value = index_words[i];
             vertex[i].x = allocation->positions[index_value * 2];
@@ -540,7 +504,7 @@ void overlay_actor_draw_quad(Fn800D59CCState *state) {
 
 /* --- 0x800D5CF4: step an overlay actor's colour table --- */
 
-#define TABLE_800D5CF4(state) ((Fn800D5CF4Table*)HOST((state)->table_264))
+#define TABLE_800D5CF4(state) ((OverlayStepColourTableTable*)HOST((state)->table_264))
 
 /*
  * Departure from the decomp: the actor (the task's 0x270-byte payload) keeps its retail layout, so its colour
@@ -562,8 +526,8 @@ void overlay_actor_draw_quad(Fn800D59CCState *state) {
 
 /* skies: retail {u16 mode; s16 count} at +0x04/+0x06 are at host +0x06/+0x04. */
 
-u8 overlay_step_colour_table(Fn800D5CF4State* state) {
-    Fn800D5CF4Entry* entry;
+u8 overlay_step_colour_table(OverlayStepColourTableState* state) {
+    OverlayStepColourTableEntry* entry;
     u8 result = 0;
 
     if (state->frame_206 <= 1) {
@@ -605,7 +569,7 @@ u8 overlay_step_colour_table(Fn800D5CF4State* state) {
 
 /* --- 0x800D5E78: step an overlay actor's alpha table --- */
 
-#define TABLE_800D5E78(state) ((Fn800D5E78Table*)HOST((state)->table_25C))
+#define TABLE_800D5E78(state) ((OverlayStepAlphaTableTable*)HOST((state)->table_25C))
 
 /*
  * Departure from the decomp: the actor (the task's 0x270-byte payload) keeps its retail layout, so its alpha
@@ -625,7 +589,7 @@ u8 overlay_step_colour_table(Fn800D5CF4State* state) {
 /* skies: host order by words; retail {u16 mode; u8; u8 count} at +0x00/+0x02/+0x03
  * are at host +0x02/+0x01/+0x00. */
 
-u8 overlay_step_alpha_table(Fn800D5E78State* state) {
+u8 overlay_step_alpha_table(OverlayStepAlphaTableState* state) {
     u8* entry;
     u8 result = 0;
 
@@ -663,7 +627,7 @@ u8 overlay_step_alpha_table(Fn800D5E78State* state) {
 
 /* --- 0x800D5F94: step an overlay actor's texture table --- */
 
-#define TABLE_800D5F94(state) ((Fn800D5F94Table *)HOST((state)->table))
+#define TABLE_800D5F94(state) ((OverlayStepTextureTableTable *)HOST((state)->table))
 
 /*
  * Departure from the decomp: the actor (the task's 0x270-byte payload) keeps its retail layout, so its texture
@@ -688,13 +652,13 @@ u8 overlay_step_alpha_table(Fn800D5E78State* state) {
 
 /* skies: retail {u16 mode; s16 count} at +0x00/+0x02 are at host +0x02/+0x00. */
 
-u8 overlay_step_texture_table(Fn800D5F94State *state)
+u8 overlay_step_texture_table(OverlayStepTextureTableState *state)
 {
-    Fn800D5F94Entry *entry;
+    OverlayStepTextureTableEntry *entry;
     u8 result = 0;
 
     if (state->frame <= 1) {
-        Fn800D5F94Entry *resourceEntry;
+        OverlayStepTextureTableEntry *resourceEntry;
 
         entry = TABLE_800D5F94(state)->entries;
         state->index = state->index + 1;
@@ -719,8 +683,8 @@ u8 overlay_step_texture_table(Fn800D5F94State *state)
         if (resourceEntry->resource >= 0) {
             s16 resource = resourceEntry->resource;
             u8 *root = (u8 *)HOST(*(GuestPtr *)HOST(state->root));
-            Fn800D5F94Resource *object =
-                (Fn800D5F94Resource *)HOST(((Fn800D5F94Slot *)(root + resource * 12))->resource);
+            OverlayStepTextureTableResource *object =
+                (OverlayStepTextureTableResource *)HOST(((OverlayStepTextureTableSlot *)(root + resource * 12))->resource);
             state->value = *(s32 *)HOST(object->value);
         } else {
             state->value = -1;
@@ -749,8 +713,8 @@ u8 overlay_step_texture_table(Fn800D5F94State *state)
  * texture coordinates (0/255), four corners.
  */
 
-void overlay_allocate_quad(Fn800D6088Owner* owner) {
-    Fn800D6088Allocation* allocation = arena_allocate_list0(sizeof(Fn800D6088Allocation));
+void overlay_allocate_quad(OverlayAllocateQuadOwner* owner) {
+    OverlayAllocateQuadAllocation* allocation = arena_allocate_list0(sizeof(OverlayAllocateQuadAllocation));
 
     owner->allocation_268 = GUEST(allocation);
     if (allocation != 0) {
@@ -805,8 +769,8 @@ void overlay_allocate_quad(Fn800D6088Owner* owner) {
  * host +0x03..+0x00 (and +0x0B..+0x08), retail halfwords +0x04/+0x06 at host
  * +0x06/+0x04. */
 
-int overlay_attach_colour_table(void* context, Fn800D6138State* state,
-                Fn800D6138Record* record, int index) {
+int overlay_attach_colour_table(void* context, OverlayAttachColourTableState* state,
+                OverlayAttachColourTableRecord* record, int index) {
     short requested = index;
     int result = 0;
     int mode;
@@ -855,8 +819,8 @@ int overlay_attach_colour_table(void* context, Fn800D6138State* state,
 /* skies: host order by words; retail bytes +0x02/+0x03 are at host +0x01/+0x00 and
  * retail halfwords +0x04/+0x06 at host +0x06/+0x04. */
 
-int overlay_attach_alpha_table(void *context, Fn800D6240State *state,
-                Fn800D6240Record *record, int index)
+int overlay_attach_alpha_table(void *context, OverlayAttachAlphaTableState *state,
+                OverlayAttachAlphaTableRecord *record, int index)
 {
     s16 requested = index;
     int result = 0;
@@ -903,13 +867,13 @@ int overlay_attach_alpha_table(void *context, Fn800D6240State *state,
 
 /* skies: retail {u16 flags; s16 count} at +0x00/+0x02 are at host +0x02/+0x00. */
 
-int overlay_attach_texture_table(void* context, Fn800D62DCState* state,
-                 Fn800D62DCRecord* record, int index) {
+int overlay_attach_texture_table(void* context, OverlayAttachTextureTableState* state,
+                 OverlayAttachTextureTableRecord* record, int index) {
     s16 requested = index;
     int result = 0;
-    Fn800D62DCEntry* entries;
-    Fn800D62DCResourceEntry* resource_entries;
-    Fn800D62DCResource* resource;
+    OverlayAttachTextureTableEntry* entries;
+    OverlayAttachTextureTableResourceEntry* resource_entries;
+    OverlayAttachTextureTableResource* resource;
     s16 resource_index;
 
     index = ((record->count_02 - 1) * 8 + 0xC) / 4;
@@ -923,13 +887,13 @@ int overlay_attach_texture_table(void* context, Fn800D62DCState* state,
         state->active_200 = 0;
         state->count_202 = record->entries_04[0].field_00;
 
-        entries = ((Fn800D62DCRecord*)HOST(state->record_260))->entries_04;
+        entries = ((OverlayAttachTextureTableRecord*)HOST(state->record_260))->entries_04;
         entries += state->active_200;
         resource_index = entries->resource_index_02;
         if (resource_index >= 0) {
-            resource_entries = (Fn800D62DCResourceEntry*)HOST(*(GuestPtr*)HOST(state->resources_100));
-            resource = (Fn800D62DCResource*)HOST(
-                ((Fn800D62DCResourceEntry*)((char*)resource_entries + resource_index * 0xC))->resource_08);
+            resource_entries = (OverlayAttachTextureTableResourceEntry*)HOST(*(GuestPtr*)HOST(state->resources_100));
+            resource = (OverlayAttachTextureTableResource*)HOST(
+                ((OverlayAttachTextureTableResourceEntry*)((char*)resource_entries + resource_index * 0xC))->resource_08);
             state->resource_value_23C = *(u32*)HOST(resource->value_0C);
         } else {
             state->resource_value_23C = -1;
@@ -962,10 +926,10 @@ int overlay_attach_texture_table(void* context, Fn800D62DCState* state,
  * quad and releases the task.
  */
 
-void overlay_actor_task(Fn800D6390Object *object) {
+void overlay_actor_task(OverlayActorTaskObject *object) {
     int active;
-    Fn800D6390State *state;
-    Fn800D6390State *task;
+    FieldActor *state;
+    FieldActor *task;
     int result;
     float initial_value;
 
@@ -974,15 +938,15 @@ void overlay_actor_task(Fn800D6390Object *object) {
 
     switch (object->status_19) {
     case 0:
-        state->resource_100 = ((Fn800D6390ResourceEntry *)HOST(state->entry_1C8))->field_20;
+        state->resource_100 = ((OverlayActorTaskResourceEntry *)HOST(state->input))->field_20;
         if (!object_textures_register(state)) {
             state->resource_100 = 0;
         }
         initial_value = lbl_803494F0;
-        state->value_028 = initial_value;
-        state->value_024 = initial_value;
-        state->value_020 = initial_value;
-        state->value_01C = initial_value;
+        state->blue_28 = initial_value;
+        state->green_24 = initial_value;
+        state->red_20 = initial_value;
+        state->fade = initial_value;
         overlay_allocate_quad(state);
         result = actor_poll_sync_record(state);
         switch (result) {
@@ -1017,13 +981,13 @@ void overlay_actor_task(Fn800D6390Object *object) {
         if (result != 2) {
             active = 1;
             overlay_actor_draw_quad(task);
-            if ((task->flags_188 & 1) != 0 && overlay_step_texture_table(task) == 3) {
+            if ((task->mode_188 & 1) != 0 && overlay_step_texture_table(task) == 3) {
                 active = 0;
             }
-            if ((task->flags_188 & 2) != 0 && overlay_step_alpha_table(task) == 3) {
+            if ((task->mode_188 & 2) != 0 && overlay_step_alpha_table(task) == 3) {
                 active = 0;
             }
-            if ((task->flags_188 & 4) != 0 && overlay_step_colour_table(task) == 3) {
+            if ((task->mode_188 & 4) != 0 && overlay_step_colour_table(task) == 3) {
                 active = 0;
             }
             if (!active) {
@@ -1038,8 +1002,8 @@ void overlay_actor_task(Fn800D6390Object *object) {
     case 0xFE:
         break;
     default:
-        if (task->allocation_268 != 0) {
-            arena_free_list0(HOST(task->allocation_268));
+        if (task->draw_268 != 0) {
+            arena_free_list0(HOST(task->draw_268));
         }
         route_task_release_models(object);
         break;
@@ -1050,26 +1014,26 @@ void overlay_actor_task(Fn800D6390Object *object) {
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 
-void route_nodes_order_by_distance(Fn800D6580Node *first, Fn800D6580Node *second)
+void route_nodes_order_by_distance(RouteNodesOrderByDistanceNode *first, RouteNodesOrderByDistanceNode *second)
 {
-    Fn800D6580Vec *first_position = ((Fn800D6580Vec *)skies_host_address(first->position_18));
-    Fn800D6580Context *context = player_actor;
-    Fn800D6580Vec *second_position;
+    Vec3f *first_position = ((Vec3f *)skies_host_address(first->position_18));
+    FieldActor *context = player_actor;
+    Vec3f *second_position;
     f32 dx;
     f32 dy;
     f32 dz;
     f32 first_distance;
     f32 second_distance;
 
-    dy = first_position->y - context->y_3C;
-    dx = first_position->x - context->x_38;
-    dz = first_position->z - context->z_40;
+    dy = first_position->y - context->position.y;
+    dx = first_position->x - context->position.x;
+    dz = first_position->z - context->position.z;
     first_distance = dx * dx + dy * dy + dz * dz;
 
-    second_position = ((Fn800D6580Vec *)skies_host_address(second->position_18));
-    dy = second_position->y - context->y_3C;
-    dx = second_position->x - context->x_38;
-    dz = second_position->z - context->z_40;
+    second_position = ((Vec3f *)skies_host_address(second->position_18));
+    dy = second_position->y - context->position.y;
+    dx = second_position->x - context->position.x;
+    dz = second_position->z - context->position.z;
     second_distance = dx * dx + dy * dy + dz * dz;
 
     if (first_distance > second_distance) {

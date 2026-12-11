@@ -5,6 +5,7 @@
 #include "task.h"
 #include "guest.h"
 #include "widescreen_pin.h" /* skies: --widescreen edge pins */
+#include "vec3f.h"
 
 typedef float f32;
 typedef signed char s8;
@@ -13,68 +14,62 @@ typedef signed int s32;
 typedef signed short s16;
 typedef unsigned int u32;
 
-typedef struct Fn8012B054Root {
+typedef struct ShipStatusGaugeTaskRoot {
     u8 pad_00[0x18];
     u8 field_18;
     char field_19;
     u8 pad_1a[0x16];
     void **field_28;
-} Fn8012B054Root;
+} ShipStatusGaugeTaskRoot;
 
-typedef struct Fn8012B1D8Inner {
+typedef struct ShipStatusGaugeStateStepInner {
     u8 field_00;
     s8 field_01;
     u8 pad_02[2];
     f32 field_04;
     f32 field_08;
     int field_0c;
-} Fn8012B1D8Inner;
+} ShipStatusGaugeStateStepInner;
 
-typedef struct Fn8012B1D8Payload {
+typedef struct ShipStatusGaugeStateStepPayload {
     u8 pad_00[0x14];
     f32 field_14;
     f32 field_18;
-} Fn8012B1D8Payload;
+} ShipStatusGaugeStateStepPayload;
 
-typedef struct Fn8012B1D8Resource {
-    Fn8012B1D8Payload *field_00;
-} Fn8012B1D8Resource;
+typedef struct ShipStatusGaugeStateStepResource {
+    ShipStatusGaugeStateStepPayload *field_00;
+} ShipStatusGaugeStateStepResource;
 
-typedef struct Fn8012B1D8Root {
+typedef struct ShipStatusGaugeStateStepRoot {
     u8 pad_00[0x24];
-    Fn8012B1D8Inner *field_24;
-    Fn8012B1D8Resource *field_28;
-} Fn8012B1D8Root;
-
-typedef struct Vec3f8012B308 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f8012B308;
+    ShipStatusGaugeStateStepInner *field_24;
+    ShipStatusGaugeStateStepResource *field_28;
+} ShipStatusGaugeStateStepRoot;
 
 typedef f32 Fn8012B308Matrix[4][4];
 
-typedef struct Fn8012B308Dial {
+typedef struct ShipCompassDialStepDial {
     u8 pad_00[4];
     f32 angle_04;
     f32 value_08;
-} Fn8012B308Dial;
+} ShipCompassDialStepDial;
 
-typedef struct Fn8012B308Needle {
+typedef struct ShipCompassDialStepNeedle {
     u8 pad_00[0x14];
     f32 x_14;
     f32 y_18;
-} Fn8012B308Needle;
+} ShipCompassDialStepNeedle;
 
-typedef struct Fn8012B308Slot {
-    Fn8012B308Needle *needle_00;
-} Fn8012B308Slot;
+typedef struct ShipCompassDialStepSlot {
+    ShipCompassDialStepNeedle *needle_00;
+} ShipCompassDialStepSlot;
 
-typedef struct Fn8012B308Owner {
+typedef struct ShipCompassDialStepOwner {
     u8 pad_00[0x24];
-    Fn8012B308Dial *dial_24;
-    Fn8012B308Slot *slot_28;
-} Fn8012B308Owner;
+    ShipCompassDialStepDial *dial_24;
+    ShipCompassDialStepSlot *slot_28;
+} ShipCompassDialStepOwner;
 
 typedef struct DrawPayload {
     u8 pad_00[4];
@@ -142,20 +137,20 @@ typedef struct Root {
     DrawResource **resources;
 } Root;
 
-typedef struct Fn8012BAA8Payload {
+typedef struct ShipStatusGaugeDrawValuePayload {
     unsigned char pad_00[0x14];
     u32 field_14;
-} Fn8012BAA8Payload;
+} ShipStatusGaugeDrawValuePayload;
 
-typedef struct Fn8012BAA8Resource {
+typedef struct ShipStatusGaugeDrawValueResource {
     unsigned char pad_00[4];
-    GuestPtr field_04; /* Fn8012BAA8Payload[] */
+    GuestPtr field_04; /* ShipStatusGaugeDrawValuePayload[] */
     unsigned char pad_08[0x0c];
     f32 field_14;
     f32 field_18;
-} Fn8012BAA8Resource;
+} ShipStatusGaugeDrawValueResource;
 
-typedef struct Fn8012BAA8Arg {
+typedef struct ShipStatusGaugeDrawValueArg {
     s16 field_00;
     s16 field_02;
     s8 field_04;
@@ -163,19 +158,19 @@ typedef struct Fn8012BAA8Arg {
     f32 field_08;
     f32 field_0c;
     u32 field_10;
-} Fn8012BAA8Arg;
+} ShipStatusGaugeDrawValueArg;
 
-typedef struct Fn8012BAA8DrawArg {
-    Fn8012BAA8Resource *list;
+typedef struct ShipStatusGaugeDrawValueDrawArg {
+    ShipStatusGaugeDrawValueResource *list;
     f32 field_04;
     f32 field_08;
     u32 flags;
     u32 mode;
     f32 field_14;
     f32 field_18;
-} Fn8012BAA8DrawArg;
+} ShipStatusGaugeDrawValueDrawArg;
 
-typedef struct Fn8012BD34Gauge {
+typedef struct ShipStatusGaugeAnimateBarGauge {
     u8 pad_00[0x14];
     s32 mode_14;
     s32 phase_18;
@@ -188,18 +183,18 @@ typedef struct Fn8012BD34Gauge {
     f32 width_34;
     u32 color_38;
     f32 width_3C;
-} Fn8012BD34Gauge;
+} ShipStatusGaugeAnimateBarGauge;
 
-_Static_assert(__builtin_offsetof(Fn8012B054Root, field_18) == __builtin_offsetof(SkiesTask, flags), "flags at +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8012B054Root, field_19) == __builtin_offsetof(SkiesTask, state), "state at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8012B054Root, field_28) == __builtin_offsetof(SkiesTask, slots[1]), "retail +0x28 is task slot 1, host +0x30 (task.h)");
+_Static_assert(__builtin_offsetof(ShipStatusGaugeTaskRoot, field_18) == __builtin_offsetof(SkiesTask, flags), "flags at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(ShipStatusGaugeTaskRoot, field_19) == __builtin_offsetof(SkiesTask, state), "state at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(ShipStatusGaugeTaskRoot, field_28) == __builtin_offsetof(SkiesTask, slots[1]), "retail +0x28 is task slot 1, host +0x30 (task.h)");
 _Static_assert(__builtin_offsetof(DrawResource, payload) == 0x04, "a sprite group's entries word is retail +0x04 (sprite.h)");
 _Static_assert(__builtin_offsetof(DrawResource, field_14) == 0x14, "a sprite group's origin is retail +0x14 (sprite.h)");
 _Static_assert(__builtin_offsetof(DrawPayload, field_14) == 0x14, "an entry's colour is retail +0x14 (sprite.h)");
 _Static_assert(__builtin_offsetof(Inner, field_44) == 0x44, "the gauge payload is at retail offsets (ship_status_gauge_init_payload)");
-_Static_assert(__builtin_offsetof(Fn8012BAA8Resource, field_04) == 0x04, "a sprite group's entries word is retail +0x04 (sprite.h)");
-_Static_assert(__builtin_offsetof(Fn8012BAA8Resource, field_14) == 0x14, "a sprite group's origin is retail +0x14 (sprite.h)");
-_Static_assert(__builtin_offsetof(Fn8012BAA8Payload, field_14) == 0x14, "an entry's colour is retail +0x14 (sprite.h)");
+_Static_assert(__builtin_offsetof(ShipStatusGaugeDrawValueResource, field_04) == 0x04, "a sprite group's entries word is retail +0x04 (sprite.h)");
+_Static_assert(__builtin_offsetof(ShipStatusGaugeDrawValueResource, field_14) == 0x14, "a sprite group's origin is retail +0x14 (sprite.h)");
+_Static_assert(__builtin_offsetof(ShipStatusGaugeDrawValuePayload, field_14) == 0x14, "an entry's colour is retail +0x14 (sprite.h)");
 
 extern void *ship_hud_sprites2;
 extern char *ship_status_gauge;
@@ -216,16 +211,16 @@ extern void text_add_debug_line(int, int, const char *, ...);
 extern void text_style_set_scales(f32, f32);
 extern void text_style_set_depth(f32);
 extern f32 text_style_get_depth(void);
-extern void render_matrix_transform_point(Fn8012B308Matrix matrix, Vec3f8012B308 *in, Vec3f8012B308 *out);
-extern void render_matrix_rotate_about_axis(Fn8012B308Matrix matrix, Vec3f8012B308 *axis, s32 angle);
+extern void render_matrix_transform_point(Fn8012B308Matrix matrix, Vec3f *in, Vec3f *out);
+extern void render_matrix_rotate_about_axis(Fn8012B308Matrix matrix, Vec3f *axis, s32 angle);
 extern void render_matrix_set_identity(Fn8012B308Matrix matrix);
 
 void ship_status_gauge_init_payload(void);
-void ship_status_gauge_task(Fn8012B054Root *root);
+void ship_status_gauge_task(ShipStatusGaugeTaskRoot *root);
 int ship_status_gauge_state_step(void);
 void ship_compass_dial_step(int step_wide);
 void ship_status_gauge_draw(void);
-void ship_status_gauge_draw_value(Fn8012BAA8Arg *arg);
+void ship_status_gauge_draw_value(ShipStatusGaugeDrawValueArg *arg);
 void *ship_gauge_digit_resource(int arg0_wide);
 void ship_status_gauge_animate_bar(void);
 void ship_fade_overlay_set_state(int value_wide);
@@ -292,20 +287,20 @@ void ship_status_gauge_init_payload(void) {
  * which sets the kill flag 0x40.
  */
 
-void ship_status_gauge_task(Fn8012B054Root *root) {
+void ship_status_gauge_task(ShipStatusGaugeTaskRoot *root) {
     switch (root->field_19) {
     case 0:
     case 254:
-        (*(Fn8012B054Root * *)&ship_status_gauge)->field_28 = arena_allocate_tracked(9 * sizeof(void *));
-        (*(Fn8012B054Root * *)&ship_status_gauge)->field_28[0] = sprite_file_find_group(ship_hud_sprites2, 8);
-        (*(Fn8012B054Root * *)&ship_status_gauge)->field_28[1] = sprite_file_find_group(ship_hud_sprites2, 0);
-        (*(Fn8012B054Root * *)&ship_status_gauge)->field_28[2] = sprite_file_find_group(ship_hud_sprites2, 1);
-        (*(Fn8012B054Root * *)&ship_status_gauge)->field_28[3] = sprite_file_find_group(ship_hud_sprites2, 2);
-        (*(Fn8012B054Root * *)&ship_status_gauge)->field_28[4] = sprite_file_find_group(ship_hud_sprites2, 3);
-        (*(Fn8012B054Root * *)&ship_status_gauge)->field_28[5] = sprite_file_find_group(ship_hud_sprites2, 4);
-        (*(Fn8012B054Root * *)&ship_status_gauge)->field_28[6] = sprite_file_find_group(ship_hud_sprites2, 5);
-        (*(Fn8012B054Root * *)&ship_status_gauge)->field_28[7] = sprite_file_find_group(ship_hud_sprites2, 6);
-        (*(Fn8012B054Root * *)&ship_status_gauge)->field_28[8] = sprite_file_find_group(ship_hud_sprites2, 7);
+        (*(ShipStatusGaugeTaskRoot * *)&ship_status_gauge)->field_28 = arena_allocate_tracked(9 * sizeof(void *));
+        (*(ShipStatusGaugeTaskRoot * *)&ship_status_gauge)->field_28[0] = sprite_file_find_group(ship_hud_sprites2, 8);
+        (*(ShipStatusGaugeTaskRoot * *)&ship_status_gauge)->field_28[1] = sprite_file_find_group(ship_hud_sprites2, 0);
+        (*(ShipStatusGaugeTaskRoot * *)&ship_status_gauge)->field_28[2] = sprite_file_find_group(ship_hud_sprites2, 1);
+        (*(ShipStatusGaugeTaskRoot * *)&ship_status_gauge)->field_28[3] = sprite_file_find_group(ship_hud_sprites2, 2);
+        (*(ShipStatusGaugeTaskRoot * *)&ship_status_gauge)->field_28[4] = sprite_file_find_group(ship_hud_sprites2, 3);
+        (*(ShipStatusGaugeTaskRoot * *)&ship_status_gauge)->field_28[5] = sprite_file_find_group(ship_hud_sprites2, 4);
+        (*(ShipStatusGaugeTaskRoot * *)&ship_status_gauge)->field_28[6] = sprite_file_find_group(ship_hud_sprites2, 5);
+        (*(ShipStatusGaugeTaskRoot * *)&ship_status_gauge)->field_28[7] = sprite_file_find_group(ship_hud_sprites2, 6);
+        (*(ShipStatusGaugeTaskRoot * *)&ship_status_gauge)->field_28[8] = sprite_file_find_group(ship_hud_sprites2, 7);
         root->field_19 = 1;
         break;
     case 1:
@@ -334,31 +329,31 @@ void ship_status_gauge_task(Fn8012B054Root *root) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 int ship_status_gauge_state_step(void) {
-    Fn8012B1D8Inner *inner = (*(Fn8012B1D8Root * *)&ship_status_gauge)->field_24;
+    ShipStatusGaugeStateStepInner *inner = (*(ShipStatusGaugeStateStepRoot * *)&ship_status_gauge)->field_24;
 
     switch ((s8)inner->field_01) {
     case 0:
         inner->field_0c = 0;
         break;
     case 1:
-        (*(Fn8012B1D8Root * *)&ship_status_gauge)->field_28->field_00->field_14 = 84.0f;
-        (*(Fn8012B1D8Root * *)&ship_status_gauge)->field_28->field_00->field_18 = 37.0f;
-        (*(Fn8012B1D8Root * *)&ship_status_gauge)->field_24->field_04 = 0.0f;
-        (*(Fn8012B1D8Root * *)&ship_status_gauge)->field_24->field_08 = 0.0f;
-        if ((*(Fn8012B1D8Root * *)&ship_status_gauge) != 0) {
-            (*(Fn8012B1D8Root * *)&ship_status_gauge)->field_24->field_01 = 0;
+        (*(ShipStatusGaugeStateStepRoot * *)&ship_status_gauge)->field_28->field_00->field_14 = 84.0f;
+        (*(ShipStatusGaugeStateStepRoot * *)&ship_status_gauge)->field_28->field_00->field_18 = 37.0f;
+        (*(ShipStatusGaugeStateStepRoot * *)&ship_status_gauge)->field_24->field_04 = 0.0f;
+        (*(ShipStatusGaugeStateStepRoot * *)&ship_status_gauge)->field_24->field_08 = 0.0f;
+        if ((*(ShipStatusGaugeStateStepRoot * *)&ship_status_gauge) != 0) {
+            (*(ShipStatusGaugeStateStepRoot * *)&ship_status_gauge)->field_24->field_01 = 0;
         }
-        (*(Fn8012B1D8Root * *)&ship_status_gauge)->field_24->field_0c = 0;
+        (*(ShipStatusGaugeStateStepRoot * *)&ship_status_gauge)->field_24->field_0c = 0;
         break;
     case 2:
         inner->field_0c += 1;
         ship_compass_dial_step(-1);
-        inner = (*(Fn8012B1D8Root * *)&ship_status_gauge)->field_24;
+        inner = (*(ShipStatusGaugeStateStepRoot * *)&ship_status_gauge)->field_24;
         if (inner->field_0c >= 3) {
-            if ((*(Fn8012B1D8Root * *)&ship_status_gauge) != 0) {
-                (*(Fn8012B1D8Root * *)&ship_status_gauge)->field_24->field_01 = 0;
+            if ((*(ShipStatusGaugeStateStepRoot * *)&ship_status_gauge) != 0) {
+                (*(ShipStatusGaugeStateStepRoot * *)&ship_status_gauge)->field_24->field_01 = 0;
             }
-            (*(Fn8012B1D8Root * *)&ship_status_gauge)->field_24->field_0c = 0;
+            (*(ShipStatusGaugeStateStepRoot * *)&ship_status_gauge)->field_24->field_0c = 0;
         }
         break;
     default:
@@ -366,7 +361,7 @@ int ship_status_gauge_state_step(void) {
     }
 
     ship_status_gauge_animate_bar();
-    if ((s8)(*(Fn8012B1D8Root * *)&ship_status_gauge)->field_24->field_00 == 0) {
+    if ((s8)(*(ShipStatusGaugeStateStepRoot * *)&ship_status_gauge)->field_24->field_00 == 0) {
         ship_status_gauge_draw();
     }
     return 1;
@@ -387,18 +382,18 @@ int ship_status_gauge_state_step(void) {
 void ship_compass_dial_step(int step_wide)
 { s8 step = (s8)step_wide; /* skies: narrowed on entry, as on PowerPC */
     Fn8012B308Matrix matrix;
-    Vec3f8012B308 in;
-    Vec3f8012B308 out;
-    Vec3f8012B308 axis;
-    Fn8012B308Needle *needle;
+    Vec3f in;
+    Vec3f out;
+    Vec3f axis;
+    ShipCompassDialStepNeedle *needle;
     f32 angle;
 
     angle = (-43.5f * (f32)step) / 3.0f;
-    (*(Fn8012B308Owner * *)&ship_status_gauge)->dial_24->angle_04 += angle;
+    (*(ShipCompassDialStepOwner * *)&ship_status_gauge)->dial_24->angle_04 += angle;
     axis.x = 0.0f;
     axis.y = 0.0f;
     axis.z = 1.0f;
-    needle = (*(Fn8012B308Owner * *)&ship_status_gauge)->slot_28->needle_00;
+    needle = (*(ShipCompassDialStepOwner * *)&ship_status_gauge)->slot_28->needle_00;
     in.x = (19.0f + needle->x_14) - 51.0f;
     in.y = (19.0f + needle->y_18) - 57.0f;
     in.z = 0.0f;
@@ -407,8 +402,8 @@ void ship_compass_dial_step(int step_wide)
     render_matrix_transform_point(matrix, &in, &out);
     needle->x_14 = 51.0f + (out.x - 19.0f);
     needle->y_18 = 57.0f + (out.y - 19.0f);
-    (*(Fn8012B308Owner * *)&ship_status_gauge)->dial_24->value_08 =
-        (f32)(s32)(182.04444885253906f * (-40.46666717529297f + (*(Fn8012B308Owner * *)&ship_status_gauge)->dial_24->angle_04));
+    (*(ShipCompassDialStepOwner * *)&ship_status_gauge)->dial_24->value_08 =
+        (f32)(s32)(182.04444885253906f * (-40.46666717529297f + (*(ShipCompassDialStepOwner * *)&ship_status_gauge)->dial_24->angle_04));
 }
 
 /* --- 0x8012B47C: draw the status gauge --- */
@@ -625,18 +620,18 @@ void ship_status_gauge_draw(void) {
  * tinted with the request's colour, at the request's depth and alpha (ship_draw_sprite_group_context_f0).
  */
 
-void ship_status_gauge_draw_value(Fn8012BAA8Arg *arg) {
-    Fn8012BAA8Resource *resource;
-    Fn8012BAA8DrawArg draw;
+void ship_status_gauge_draw_value(ShipStatusGaugeDrawValueArg *arg) {
+    ShipStatusGaugeDrawValueResource *resource;
+    ShipStatusGaugeDrawValueDrawArg draw;
     s8 digit;
 
     digit = arg->field_04 / 10;
     if (digit > 0) {
-        resource = ((Fn8012BAA8Resource * (*)(s8))ship_gauge_digit_resource)(digit);
+        resource = ((ShipStatusGaugeDrawValueResource * (*)(s8))ship_gauge_digit_resource)(digit);
         draw.list = resource;
         resource->field_14 = arg->field_00;
         draw.list->field_18 = arg->field_02;
-        ((Fn8012BAA8Payload *)HOST(draw.list->field_04))->field_14 = arg->field_10;
+        ((ShipStatusGaugeDrawValuePayload *)HOST(draw.list->field_04))->field_14 = arg->field_10;
         draw.field_04 = arg->field_08;
         draw.field_08 = 0.0f;
         draw.flags = 0;
@@ -647,11 +642,11 @@ void ship_status_gauge_draw_value(Fn8012BAA8Arg *arg) {
     }
 
     digit = arg->field_04 % 10;
-    resource = ((Fn8012BAA8Resource * (*)(s8))ship_gauge_digit_resource)(digit);
+    resource = ((ShipStatusGaugeDrawValueResource * (*)(s8))ship_gauge_digit_resource)(digit);
     draw.list = resource;
     resource->field_14 = arg->field_00 + 16;
     draw.list->field_18 = arg->field_02;
-    ((Fn8012BAA8Payload *)HOST(draw.list->field_04))->field_14 = arg->field_10;
+    ((ShipStatusGaugeDrawValuePayload *)HOST(draw.list->field_04))->field_14 = arg->field_10;
     draw.field_04 = arg->field_08;
     draw.field_08 = 0.0f;
     draw.flags = 0;
@@ -713,7 +708,7 @@ void *ship_gauge_digit_resource(int arg0_wide) { s8 arg0 = (s8)arg0_wide; /* ski
  */
 void ship_status_gauge_animate_bar(void)
 {
-    Fn8012BD34Gauge *gauge;
+    ShipStatusGaugeAnimateBarGauge *gauge;
     f32 step;
     f32 max;
     f32 target;
@@ -722,7 +717,7 @@ void ship_status_gauge_animate_bar(void)
     f32 delta;
     s32 counter;
 
-    gauge = ((Fn8012BD34Gauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge));
+    gauge = ((ShipStatusGaugeAnimateBarGauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge));
     max = gauge->max_24;
     current = gauge->current_28;
     target = gauge->target_2C;
@@ -750,7 +745,7 @@ void ship_status_gauge_animate_bar(void)
             width = 500.0f * (current / max);
             delta = 0.0f;
             gauge->step_1C = step;
-            ((Fn8012BD34Gauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->phase_18 = 1;
+            ((ShipStatusGaugeAnimateBarGauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->phase_18 = 1;
             break;
         case 1:
             counter++;
@@ -781,22 +776,22 @@ void ship_status_gauge_animate_bar(void)
         width = 500.0f * (target / max);
         delta = 500.0f * ((current - target) / max);
     }
-    ((Fn8012BD34Gauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->max_24 = max;
-    ((Fn8012BD34Gauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->target_2C = target;
-    ((Fn8012BD34Gauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->current_28 = current;
-    ((Fn8012BD34Gauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->counter_20 = counter;
+    ((ShipStatusGaugeAnimateBarGauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->max_24 = max;
+    ((ShipStatusGaugeAnimateBarGauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->target_2C = target;
+    ((ShipStatusGaugeAnimateBarGauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->current_28 = current;
+    ((ShipStatusGaugeAnimateBarGauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->counter_20 = counter;
     if (width - (f32)(s16)width >= 0.5f) {
-        ((Fn8012BD34Gauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->width_34 = 1.0f + (f32)(s16)width;
+        ((ShipStatusGaugeAnimateBarGauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->width_34 = 1.0f + (f32)(s16)width;
     } else {
-        ((Fn8012BD34Gauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->width_34 = (f32)(s16)width;
+        ((ShipStatusGaugeAnimateBarGauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->width_34 = (f32)(s16)width;
     }
     if (delta - (f32)(s16)delta > 0.5f) {
-        ((Fn8012BD34Gauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->width_3C = 1.0f + (f32)(s16)delta;
+        ((ShipStatusGaugeAnimateBarGauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->width_3C = 1.0f + (f32)(s16)delta;
     } else {
-        ((Fn8012BD34Gauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->width_3C = (f32)(s16)delta;
+        ((ShipStatusGaugeAnimateBarGauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->width_3C = (f32)(s16)delta;
     }
-    ((Fn8012BD34Gauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->color_30 = 0xFF20E820;
-    ((Fn8012BD34Gauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->color_38 = 0xFFE82020;
+    ((ShipStatusGaugeAnimateBarGauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->color_30 = 0xFF20E820;
+    ((ShipStatusGaugeAnimateBarGauge *)TASK_SLOT0(*(SkiesTask * *)&ship_status_gauge))->color_38 = 0xFFE82020;
 }
 
 /* --- 0x8012C048: sets the fade overlay state (payload byte 1 of ship_fade_overlay), read by ship_fade_state_update --- */

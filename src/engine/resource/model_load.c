@@ -50,18 +50,18 @@ typedef struct Header {
     GuestPtr records;
 } Header;
 
-typedef struct Fn801DAEB8Arena {
+typedef struct ModelLoadRelocateMldArena {
     GuestPtr value_00;
     u32 size_04;
     u8 pad_08[0x18];
-} Fn801DAEB8Arena;
+} ModelLoadRelocateMldArena;
 
-typedef struct Fn801DB124Resource {
+typedef struct ModelLoadRegisterTexturesResource {
     u8 data_00[0x10];
     u32 tableOffset_10;
-} Fn801DB124Resource;
+} ModelLoadRegisterTexturesResource;
 
-typedef struct Fn801DB2C8State {
+typedef struct ModelLoadBackgroundTaskState {
     GuestPtr operation_00;
     GuestPtr name_04;
     GuestPtr resource_08;
@@ -70,49 +70,49 @@ typedef struct Fn801DB2C8State {
     s32 status_14;
     s32 completion_18;
     u16 value_1C;
-} Fn801DB2C8State;
+} ModelLoadBackgroundTaskState;
 
-typedef struct Fn801DB2C8Task {
+typedef struct ModelLoadBackgroundTaskTask {
     u8 data_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 data_1A[0xA];
-    Fn801DB2C8State *work_24;
-} Fn801DB2C8Task;
+    ModelLoadBackgroundTaskState *work_24;
+} ModelLoadBackgroundTaskTask;
 
-typedef struct Fn801DB528State {
+typedef struct ModelLoadTakeBackgroundState {
     u8 data_00[0x8];
     GuestPtr result_08;
     u8 data_0C[0x8];
     s32 status_14;
-} Fn801DB528State;
+} ModelLoadTakeBackgroundState;
 
-typedef struct Fn801DB528Task {
+typedef struct ModelLoadTakeBackgroundTask {
     u8 data_00[0x24];
-    Fn801DB528State *state_24;
-} Fn801DB528Task;
+    ModelLoadTakeBackgroundState *state_24;
+} ModelLoadTakeBackgroundTask;
 
-typedef struct Fn801DB5F8State {
+typedef struct ModelLoadBackgroundStatusState {
     u8 data_00[0x14];
     s32 status_14;
-} Fn801DB5F8State;
+} ModelLoadBackgroundStatusState;
 
-typedef struct Fn801DB5F8Task {
+typedef struct ModelLoadBackgroundStatusTask {
     u8 data_00[0x24];
-    Fn801DB5F8State *state_24;
-} Fn801DB5F8Task;
+    ModelLoadBackgroundStatusState *state_24;
+} ModelLoadBackgroundStatusTask;
 
-typedef struct Fn801DB764State {
+typedef struct ModelLoadCancelBackgroundState {
     u8 data_00[0x10];
     s32 cancel_10;
-} Fn801DB764State;
+} ModelLoadCancelBackgroundState;
 
-typedef struct Fn801DB764Task {
+typedef struct ModelLoadCancelBackgroundTask {
     u8 data_00[0x24];
-    Fn801DB764State *state_24;
-} Fn801DB764Task;
+    ModelLoadCancelBackgroundState *state_24;
+} ModelLoadCancelBackgroundTask;
 
-typedef struct Fn801DB818State {
+typedef struct ModelLoadStartBackgroundState {
     GuestPtr operation_00;
     GuestPtr name_04;
     GuestPtr resource_08;
@@ -121,19 +121,19 @@ typedef struct Fn801DB818State {
     s32 status_14;
     s32 completion_18;
     u8 data_1C[0x4];
-} Fn801DB818State;
+} ModelLoadStartBackgroundState;
 
-typedef struct Fn801DB818Task {
+typedef struct ModelLoadStartBackgroundTask {
     u8 data_00[0x24];
-    Fn801DB818State *state_24;
-} Fn801DB818Task;
+    ModelLoadStartBackgroundState *state_24;
+} ModelLoadStartBackgroundTask;
 
 _Static_assert(sizeof(Record) == 0x68, "model records are 0x68 bytes");
 _Static_assert(sizeof(Header) == 8, "the model file's record word is at +0x4");
-_Static_assert(sizeof(Fn801DAEB8Arena) == 0x20, "arena node header is 0x20 bytes");
-_Static_assert(sizeof(Fn801DB2C8State) == 0x20, "the load's work record is 0x20 bytes, its name right after");
-_Static_assert(sizeof(Fn801DB528State) == 0x18, "the work record's status is at +0x14");
-_Static_assert(sizeof(Fn801DB818State) == 0x20, "the load's work record is 0x20 bytes, its name right after");
+_Static_assert(sizeof(ModelLoadRelocateMldArena) == 0x20, "arena node header is 0x20 bytes");
+_Static_assert(sizeof(ModelLoadBackgroundTaskState) == 0x20, "the load's work record is 0x20 bytes, its name right after");
+_Static_assert(sizeof(ModelLoadTakeBackgroundState) == 0x18, "the work record's status is at +0x14");
+_Static_assert(sizeof(ModelLoadStartBackgroundState) == 0x20, "the load's work record is 0x20 bytes, its name right after");
 
 extern char lbl_802C44C0[];
 extern char lbl_802C44D8[];
@@ -143,11 +143,11 @@ extern s32 model_loads_pending;
 
 extern void field_data_publish_memory(void *resource, char *name, u16 value);
 extern void model_chunk_apply_pof0(Chunk *chunk);
-extern Fn801DB124Resource *file_request_take_result(void *operation);
+extern ModelLoadRegisterTexturesResource *file_request_take_result(void *operation);
 extern void file_request_cancel_owner(void *operation);
 extern s32 file_request_is_complete(void *operation);
 extern void *file_request_queue_read(char *name);
-extern Fn801DB124Resource *file_load_whole(void *value);
+extern ModelLoadRegisterTexturesResource *file_load_whole(void *value);
 extern s16 model_file_resolve_chunk(void *chunk);
 extern void model_file_relocate_texture_list(RelocatableTable *table, u8 *base);
 extern void debug_print_compiled_out(char *message, ...);
@@ -155,25 +155,25 @@ extern void *arena_resize_any_list(void *value, u32 size);
 extern void arena_free_list0_clone(void *resource);
 extern void *arena_allocate_counted_flagged_list0(u32 alignment, u32 size);
 extern void task_release(void *object);
-extern Fn801DB818Task *task_create_after_parent( void *owner, void (*callback)(Fn801DB818Task *));
+extern ModelLoadStartBackgroundTask *task_create_after_parent( void *owner, void (*callback)(ModelLoadStartBackgroundTask *));
 extern void texture_cache_release_archive(void *resource, s32 value);
 extern s32 texture_cache_register_archive_texture(s32 index, void *resource);
-extern Fn801DB124Resource *aram_cache_read_back(s32 resourceIndex);
+extern ModelLoadRegisterTexturesResource *aram_cache_read_back(s32 resourceIndex);
 extern s32 aram_cache_has_resource(s32 resourceIndex);
 extern void fn_80250850(void);
 extern char *fn_8025F120(char *destination, const char *source);
 extern u32 strlen(const char *text);
 
 void model_load_relocate_mld(Header *header);
-void *model_load_register_textures(Fn801DB124Resource *resource);
+void *model_load_register_textures(ModelLoadRegisterTexturesResource *resource);
 void *model_load_from_aram_cache(s32 resourceIndex);
 void *model_load_with_textures(void *value);
-void model_load_background_task(Fn801DB2C8Task *task);
-void *model_load_take_background(Fn801DB528Task *task);
-s32 model_load_background_status(Fn801DB5F8Task *task);
+void model_load_background_task(ModelLoadBackgroundTaskTask *task);
+void *model_load_take_background(ModelLoadTakeBackgroundTask *task);
+s32 model_load_background_status(ModelLoadBackgroundStatusTask *task);
 s32 model_load_background_flag(void);
-void model_load_cancel_background(Fn801DB764Task *task);
-Fn801DB818Task *model_load_start_background(void *owner, char *name);
+void model_load_cancel_background(ModelLoadCancelBackgroundTask *task);
+ModelLoadStartBackgroundTask *model_load_start_background(void *owner, char *name);
 void model_load_end_background_tasks(void);
 void model_load_reset_task_table(void);
 
@@ -207,7 +207,7 @@ void model_load_reset_task_table(void);
  * has; 0 when the header does not describe this block. */
 static u32 model_length(Header *header)
 {
-    Fn801DAEB8Arena *arena = (Fn801DAEB8Arena *)((u8 *)header - sizeof(Fn801DAEB8Arena));
+    ModelLoadRelocateMldArena *arena = (ModelLoadRelocateMldArena *)((u8 *)header - sizeof(ModelLoadRelocateMldArena));
 
     return arena->value_00 == GUEST(header) ? arena->size_04 : 0;
 }
@@ -376,7 +376,7 @@ void model_load_relocate_mld(Header *header)
  * the block.
  */
 
-void *model_load_register_textures(Fn801DB124Resource *resource) {
+void *model_load_register_textures(ModelLoadRegisterTexturesResource *resource) {
     s32 index;
 
     fn_80250850();
@@ -415,7 +415,7 @@ void *model_load_register_textures(Fn801DB124Resource *resource) {
 
 void *model_load_from_aram_cache(s32 resourceIndex) {
     s32 index;
-    Fn801DB124Resource *resource;
+    ModelLoadRegisterTexturesResource *resource;
 
     if (aram_cache_has_resource(resourceIndex) != 0) {
         resource = aram_cache_read_back(resourceIndex);
@@ -456,7 +456,7 @@ void *model_load_from_aram_cache(s32 resourceIndex) {
 
 void *model_load_with_textures(void *value) {
     s32 index;
-    Fn801DB124Resource *resource;
+    ModelLoadRegisterTexturesResource *resource;
 
     resource = file_load_whole(value);
     fn_80250850();
@@ -501,9 +501,9 @@ void *model_load_with_textures(void *value) {
  * task finished.
  */
 
-void model_load_background_task(Fn801DB2C8Task *task)
+void model_load_background_task(ModelLoadBackgroundTaskTask *task)
 {
-    Fn801DB2C8State *work = task->work_24;
+    ModelLoadBackgroundTaskState *work = task->work_24;
 
     switch (task->state_19) {
     case 0:
@@ -529,7 +529,7 @@ void model_load_background_task(Fn801DB2C8Task *task)
             s32 size = texture_cache_register_archive_texture(scanIndex, HOST(work->resource_08));
 
             if (size == 0) {
-                Fn801DB124Resource *resource = HOST(work->resource_08);
+                ModelLoadRegisterTexturesResource *resource = HOST(work->resource_08);
                 u32 tableOffset = resource->tableOffset_10;
                 u32 entriesSize =
                     *(u32 *)((u8 *)resource + tableOffset) * 0x2C;
@@ -584,8 +584,8 @@ void model_load_background_task(Fn801DB2C8Task *task)
         s32 index;
 
         for (index = 0; index < 16; index++) {
-            if (((Fn801DB2C8Task * *)&model_load_tasks)[index] == task) {
-                ((Fn801DB2C8Task * *)&model_load_tasks)[index] = 0;
+            if (((ModelLoadBackgroundTaskTask * *)&model_load_tasks)[index] == task) {
+                ((ModelLoadBackgroundTaskTask * *)&model_load_tasks)[index] = 0;
                 break;
             }
         }
@@ -614,14 +614,14 @@ void model_load_background_task(Fn801DB2C8Task *task)
  * 1) returns the model and clears the work record's word, which lets the task finish.
  */
 
-void *model_load_take_background(Fn801DB528Task *task)
+void *model_load_take_background(ModelLoadTakeBackgroundTask *task)
 {
     s32 index;
     void *result;
-    Fn801DB528State *state;
+    ModelLoadTakeBackgroundState *state;
 
     for (index = 0; index < 16; index++) {
-        if (((Fn801DB528Task * *)&model_load_tasks)[index] == task) {
+        if (((ModelLoadTakeBackgroundTask * *)&model_load_tasks)[index] == task) {
             break;
         }
     }
@@ -641,12 +641,12 @@ void *model_load_take_background(Fn801DB528Task *task)
 
 /* --- 0x801DB5F8: a background load's status --- */
 
-s32 model_load_background_status(Fn801DB5F8Task *task)
+s32 model_load_background_status(ModelLoadBackgroundStatusTask *task)
 {
     s32 index;
 
     for (index = 0; index < 16; index++) {
-        if (((Fn801DB5F8Task * *)&model_load_tasks)[index] == task) {
+        if (((ModelLoadBackgroundStatusTask * *)&model_load_tasks)[index] == task) {
             break;
         }
     }
@@ -678,12 +678,12 @@ s32 model_load_background_flag(void)
 
 /* --- 0x801DB764: ask a background load to cancel --- */
 
-void model_load_cancel_background(Fn801DB764Task *task)
+void model_load_cancel_background(ModelLoadCancelBackgroundTask *task)
 {
     s32 index;
 
     for (index = 0; index < 16; index++) {
-        if (((Fn801DB764Task * *)&model_load_tasks)[index] == task) {
+        if (((ModelLoadCancelBackgroundTask * *)&model_load_tasks)[index] == task) {
             break;
         }
     }
@@ -711,13 +711,13 @@ void model_load_cancel_background(Fn801DB764Task *task)
  * returns the task.
  */
 
-Fn801DB818Task *model_load_start_background(void *owner, char *name)
+ModelLoadStartBackgroundTask *model_load_start_background(void *owner, char *name)
 {
-    Fn801DB818Task *task;
+    ModelLoadStartBackgroundTask *task;
     s32 index;
 
     for (index = 0; index < 16; index++) {
-        if (((Fn801DB818Task * *)&model_load_tasks)[index] == 0) {
+        if (((ModelLoadStartBackgroundTask * *)&model_load_tasks)[index] == 0) {
             break;
         }
     }
@@ -727,7 +727,7 @@ Fn801DB818Task *model_load_start_background(void *owner, char *name)
     }
 
     task = task_create_after_parent(owner, model_load_background_task);
-    ((Fn801DB818Task * *)&model_load_tasks)[index] = task;
+    ((ModelLoadStartBackgroundTask * *)&model_load_tasks)[index] = task;
     task->state_24 = arena_allocate_counted_flagged_list0(1, strlen(name) + 0x29);
     if (task->state_24 == 0) {
         debug_print_compiled_out(lbl_802C44F4);

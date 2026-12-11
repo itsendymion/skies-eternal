@@ -4,6 +4,9 @@
 
 #include "guest.h"
 #include "task.h"
+#include "vec3f.h"
+#include "live_camera.h"
+#include "field_actor.h"
 
 typedef signed char s8;
 typedef unsigned char u8;
@@ -14,44 +17,38 @@ typedef unsigned int u32;
 typedef float f32;
 typedef double f64;
 
-typedef struct Fn8014996CVec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn8014996CVec3;
-
-typedef struct Fn8014996CSlot {
-    Fn8014996CVec3 position_00;
+typedef struct ShipSmokeEmitterSlot {
+    Vec3f position_00;
     s32 angle_0C;
     s32 timer_10;
     f32 scale_14;
-} Fn8014996CSlot;
+} ShipSmokeEmitterSlot;
 
-typedef struct Fn8014996CTask Fn8014996CTask;
-typedef struct Fn8014996CSlotList {
-    struct Fn8014996CTask **entries_00;
+typedef struct ShipSmokeEmitterTask ShipSmokeEmitterTask;
+typedef struct ShipSmokeEmitterSlotList {
+    struct ShipSmokeEmitterTask **entries_00;
     u32 used_04;
-} Fn8014996CSlotList;
+} ShipSmokeEmitterSlotList;
 
-typedef struct Fn8014996CParticle {
+typedef struct ShipSmokeEmitterParticle {
     u32 flags_00;
     u8 pad_04[0x20];
     f32 rate_24;
     u8 pad_28[0x38];
     u8 record_60[0x60];
     u8 matrix_C0[0x40];
-} Fn8014996CParticle;
+} ShipSmokeEmitterParticle;
 
-typedef struct Fn8014996CResourceInner {
+typedef struct ShipSmokeEmitterResourceInner {
     u8 pad_00[0x8];
     GuestPtr field_08;
-} Fn8014996CResourceInner;
+} ShipSmokeEmitterResourceInner;
 
-typedef struct Fn8014996CResource {
+typedef struct ShipSmokeEmitterResource {
     GuestPtr inner_00;
-} Fn8014996CResource;
+} ShipSmokeEmitterResource;
 
-typedef struct Fn8014996CSettings {
+typedef struct ShipSmokeEmitterSettings {
     u8 pad_00[0x20];
     u8 record_20[0x20];
     s32 value_40;
@@ -63,23 +60,23 @@ typedef struct Fn8014996CSettings {
     u8 pad_80[0x30];
     s32 timer_max_B0;
     s32 timer_min_B4;
-} Fn8014996CSettings;
+} ShipSmokeEmitterSettings;
 
-typedef struct Fn8014996CParameters {
+typedef struct ShipSmokeEmitterParameters {
     u32 frame_00;
-    Fn8014996CSettings settings_04;
-} Fn8014996CParameters;
+    ShipSmokeEmitterSettings settings_04;
+} ShipSmokeEmitterParameters;
 
-typedef struct Fn8014996CContainer {
+typedef struct ShipSmokeEmitterContainer {
     u32 pad_00;
     s32 id_04;
     u8 pad_08[0x8];
     GuestPtr parameters_10;
     u8 pad_14[0x24];
     GuestPtr child_38;
-} Fn8014996CContainer;
+} ShipSmokeEmitterContainer;
 
-typedef struct Fn8014996CRecordTask {
+typedef struct ShipSmokeEmitterRecordTask {
     u8 pad_000[0x178];
     s32 field_178;
     u8 pad_17C[0x24];
@@ -88,69 +85,23 @@ typedef struct Fn8014996CRecordTask {
     GuestPtr callback_260;
     u8 pad_264[0xB8];
     GuestPtr callback_31C;
-} Fn8014996CRecordTask;
+} ShipSmokeEmitterRecordTask;
 
-typedef struct Fn8014996COwner {
-    u8 pad_000[0x14];
-    s32 field_14;
-    s32 field_18;
-    u8 pad_01C[0x10];
-    s32 field_2C;
-    s32 field_30;
-    s32 field_34;
-    Fn8014996CVec3 origin_38;
-    u8 pad_044[0xC];
-    Fn8014996CVec3 scale_50;
-    Fn8014996CVec3 velocity_5C;
-    u8 pad_068[0x7C];
-    s32 field_E4;
-    u8 pad_0E8[0x18];
-    GuestPtr resource_100;
-    u8 pad_104[0x74];
-    unsigned short kind_178;
-    s16 id_17A;
-    u8 pad_17C[0x40];
-    s32 field_1BC;
-    u8 pad_1C0[0x8];
-    GuestPtr container_1C8;
-    u8 pad_1CC[0xC];
-    GuestPtr record_task_1D8;
-    u8 pad_1DC[0x10];
-    u8 field_1EC;
-    u8 pad_1ED[0xD];
-    s8 pending_1FA;
-    s8 active_1FB;
-    s16 delay_1FC;
-    u16 field_1FE;
-    u8 pad_200[0x2C];
-    u16 count_22C;
-    u8 pad_22E[0x8];
-    u16 capacity_236;
-    u16 index_238;
-    u8 pad_23A[0x1E];
-    f32 speed_258;
-    GuestPtr slots_25C;
-    GuestPtr particle_260;
-    GuestPtr list_264;
-    s32 field_268;
-    u8 field_26C;
-} Fn8014996COwner;
-
-typedef struct Fn8014996CTask {
+typedef struct ShipSmokeEmitterTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A;
     u8 field_1B;
     u8 pad_1C[0x8];
-    Fn8014996COwner *owner_24;
-} Fn8014996CTask;
+    FieldActor *owner_24;
+} ShipSmokeEmitterTask;
 
-typedef struct Fn8014996CGlobal {
+typedef struct ShipSmokeEmitterGlobal {
     u32 pad_00;
     s32 state_04;
     u8 pad_08[0xC];
-} Fn8014996CGlobal;
+} ShipSmokeEmitterGlobal;
 
 typedef struct Config {
     u8 pad_000[0x50];
@@ -267,28 +218,28 @@ typedef struct RuntimeData {
     f32 random_100;
 } RuntimeData;
 
-typedef enum Bool8014A1FC {
+typedef enum ShipParticleEmitterSetupRecordBool {
     BOOL_8014A1FC_FALSE,
     BOOL_8014A1FC_TRUE
-} Bool8014A1FC;
+} ShipParticleEmitterSetupRecordBool;
 
-typedef struct Fn8014A7ECAngles {
+typedef struct ShipSmokeParticleTaskAngles {
     s32 x;
     s32 y;
     s32 z;
-} Fn8014A7ECAngles;
+} ShipSmokeParticleTaskAngles;
 
-typedef struct Fn8014A7ECBlend {
+typedef struct ShipSmokeParticleTaskBlend {
     f32 fade;
     u32 rest[3];
-} Fn8014A7ECBlend;
+} ShipSmokeParticleTaskBlend;
 
-typedef struct Fn8014A7ECSlotList {
+typedef struct ShipSmokeParticleTaskSlotList {
     void **slots;
     u32 count;
-} Fn8014A7ECSlotList;
+} ShipSmokeParticleTaskSlotList;
 
-typedef struct Fn8014A7ECData {
+typedef struct ShipSmokeParticleTaskData {
     u8 pad_00[0x44];
     s32 refresh;
     u8 pad_48[0x1C];
@@ -304,24 +255,24 @@ typedef struct Fn8014A7ECData {
     u8 pad_c4[0x04];
     u32 random_angle;
     f32 angle;
-} Fn8014A7ECData;
+} ShipSmokeParticleTaskData;
 
-typedef struct Fn8014A7ECController {
+typedef struct ShipSmokeParticleTaskController {
     u8 pad_00[0x10];
     GuestPtr data;
-} Fn8014A7ECController;
+} ShipSmokeParticleTaskController;
 
-typedef struct Fn8014A7ECRelation {
+typedef struct ShipSmokeParticleTaskRelation {
     u8 pad_000[0x1A0];
     s32 mode;
-} Fn8014A7ECRelation;
+} ShipSmokeParticleTaskRelation;
 
-typedef struct Fn8014A7ECPayload {
-    Fn8014996CVec3 position;
+typedef struct ShipSmokeParticleTaskPayload {
+    Vec3f position;
     u8 pad_0c[0x04];
     s32 rotation;
     u8 pad_14[0x04];
-    Fn8014A7ECAngles orientation;
+    ShipSmokeParticleTaskAngles orientation;
     f32 speed;
     f32 acceleration;
     s32 angular_speed;
@@ -331,9 +282,9 @@ typedef struct Fn8014A7ECPayload {
     f32 matrix[16];
     f32 radius;
     f32 radius_delta;
-} Fn8014A7ECPayload;
+} ShipSmokeParticleTaskPayload;
 
-typedef struct Fn8014A7ECParentPayload {
+typedef struct ShipSmokeParticleTaskParentPayload {
     u32 flags;
     u8 pad_04[0x08];
     s32 angular_accel;
@@ -351,17 +302,17 @@ typedef struct Fn8014A7ECParentPayload {
     f32 radial_factor;
     u8 pad_38[0x88];
     f32 matrix[16];
-} Fn8014A7ECParentPayload;
+} ShipSmokeParticleTaskParentPayload;
 
-typedef struct Fn8014A7ECObject {
+typedef struct ShipSmokeParticleTaskObject {
     u8 pad_000[0x18];
     u32 flags;
-    Fn8014A7ECBlend blend;
+    ShipSmokeParticleTaskBlend blend;
     u8 pad_02c[0x0C];
-    Fn8014996CVec3 position;
-    Fn8014A7ECAngles orientation;
-    Fn8014996CVec3 scale;
-    Fn8014996CVec3 scale_delta;
+    Vec3f position;
+    ShipSmokeParticleTaskAngles orientation;
+    Vec3f scale;
+    Vec3f scale_delta;
     u8 pad_068[0x80];
     GuestPtr resource_e8;
     GuestPtr resource_ec;
@@ -384,57 +335,57 @@ typedef struct Fn8014A7ECObject {
     s16 delay;
     s16 completed;
     u8 pad_200[0x0C];
-    Fn8014996CVec3 vector_20c;
+    Vec3f vector_20c;
     u8 pad_218[0x20];
     u16 slot;
     u8 pad_23a[0x12];
-    Fn8014996CVec3 offset;
+    Vec3f offset;
     u8 pad_258[0x04];
     GuestPtr pending;
     GuestPtr payload;
     GuestPtr list;
-} Fn8014A7ECObject;
+} ShipSmokeParticleTaskObject;
 
-typedef struct Fn8014A7ECTask Fn8014A7ECTask;
-typedef struct Fn8014A7ECTask {
+typedef struct ShipSmokeParticleTaskTask ShipSmokeParticleTaskTask;
+typedef struct ShipSmokeParticleTaskTask {
     u32 word_00;
     u8 pad_04[0x04];
-    Fn8014A7ECTask *parent;
+    ShipSmokeParticleTaskTask *parent;
     u8 pad_10[0x08];
     u8 flags;
     u8 state;
     u8 pad_1a;
     u8 byte_1b;
     u8 pad_1c[0x08];
-    Fn8014A7ECObject *object;
-} Fn8014A7ECTask;
+    ShipSmokeParticleTaskObject *object;
+} ShipSmokeParticleTaskTask;
 
-typedef struct Fn8014B09CWords {
+typedef struct ShipSmokeDrawParticleWords {
     u32 x;
     u32 y;
     u32 z;
-} Fn8014B09CWords;
+} ShipSmokeDrawParticleWords;
 
-typedef struct Fn8014B09CConfig {
+typedef struct ShipSmokeDrawParticleConfig {
     u8 pad_00[0x10];
     u32 word_10;
     u8 pad_14[4];
-    Fn8014996CVec3 vector_18;
+    Vec3f vector_18;
     u8 pad_24[0x0C];
     s16 half_30;
     u8 pad_32[2];
     s32 table_34;
-} Fn8014B09CConfig;
+} ShipSmokeDrawParticleConfig;
 
-typedef struct Fn8014B09CInput {
+typedef struct ShipSmokeDrawParticleInput {
     f32 x_00;
     f32 y_04;
     u16 index_08;
     u8 pad_0A[0x0A];
     u8 alpha_14;
-} Fn8014B09CInput;
+} ShipSmokeDrawParticleInput;
 
-typedef struct Fn8014B09CState {
+typedef struct ShipSmokeDrawParticleState {
     u32 flags_00;
     u8 pad_04[0x0C];
     u32 word_10;
@@ -446,49 +397,43 @@ typedef struct Fn8014B09CState {
     u8 pad_30[8];
     s32 scale_38;
     f32 fade_3C;
-    Fn8014B09CInput input_40;
-} Fn8014B09CState;
+    ShipSmokeDrawParticleInput input_40;
+} ShipSmokeDrawParticleState;
 
-typedef struct Fn8014B09CResource {
+typedef struct ShipSmokeDrawParticleResource {
     u8 pad_00[4];
     u32 handle_04;
-} Fn8014B09CResource;
+} ShipSmokeDrawParticleResource;
 
-typedef struct Fn8014B09CObject {
+typedef struct ShipSmokeDrawParticleObject {
     u8 pad_000[0x1C];
     f32 level_1C;
     u8 pad_020[0x18];
-    Fn8014996CVec3 origin_38;
-    Fn8014996CVec3 position_44;
+    Vec3f origin_38;
+    Vec3f position_44;
     f32 f_50;
     f32 f_54;
     u8 pad_058[0xA8];
     GuestPtr resource_100;
     u8 pad_104[0x108];
-    Fn8014996CVec3 offset_20C;
+    Vec3f offset_20C;
     u8 pad_218[0x34];
-    Fn8014996CVec3 target_24C;
+    Vec3f target_24C;
     u8 pad_258[8];
     GuestPtr config_260;
-} Fn8014B09CObject;
+} ShipSmokeDrawParticleObject;
 
-typedef struct Fn8014B09COther {
+typedef struct ShipSmokeDrawParticleOther {
     u8 pad_000[0x260];
     GuestPtr state_260;
-} Fn8014B09COther;
+} ShipSmokeDrawParticleOther;
 
-typedef struct Fn8014B09CDefaults {
-    u8 pad_00[0x1C];
-    u32 x_1C;
-    u32 y_20;
-} Fn8014B09CDefaults;
-
-typedef struct Fn8014B510Entry {
+typedef struct ShipSmokeBillboardEntry {
     u8 pad_000[4];
     u32 count_004;
-} Fn8014B510Entry;
+} ShipSmokeBillboardEntry;
 
-typedef struct Fn8014B510Input {
+typedef struct ShipSmokeBillboardInput {
     f32 x_000;
     f32 y_004;
     s16 index_008;
@@ -498,48 +443,31 @@ typedef struct Fn8014B510Input {
     u8 color_014[4];
     u8 pad_018[4];
     GuestPtr entry_01c;
-} Fn8014B510Input;
+} ShipSmokeBillboardInput;
 
-typedef union Fn8014B510Color {
+typedef union ShipSmokeBillboardColor {
     u8 bytes[4];
     u32 word;
-} Fn8014B510Color;
+} ShipSmokeBillboardColor;
 
-typedef struct Fn8014B510Vertex {
+typedef struct ShipSmokeBillboardVertex {
     f32 x;
     f32 y;
     f32 z;
     f32 s;
     f32 t;
     u32 color;
-} Fn8014B510Vertex;
+} ShipSmokeBillboardVertex;
 
-_Static_assert(__builtin_offsetof(Fn8014996CContainer, parameters_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn8014996CContainer, child_38) == 0x38, "record task slot is retail +0x38");
-_Static_assert(__builtin_offsetof(Fn8014996CRecordTask, ready_1A0) == 0x1A0, "script state +0x1A0 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8014996CRecordTask, callback_260) == 0x260, "script state update callback is retail +0x260");
-_Static_assert(__builtin_offsetof(Fn8014996CRecordTask, callback_31C) == 0x31C, "script state slot-47 hook is retail +0x31C");
-_Static_assert(sizeof(Fn8014996CRecordTask) <= 0x320, "the script state is 0x320 bytes");
-_Static_assert(__builtin_offsetof(Fn8014996COwner, field_2C) == 0x2C, "actor +0x2C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8014996COwner, field_E4) == 0xE4, "actor +0xE4 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8014996COwner, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn8014996COwner, id_17A) == 0x17A, "actor id is retail +0x17A");
-_Static_assert(__builtin_offsetof(Fn8014996COwner, field_1BC) == 0x1BC, "actor +0x1BC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8014996COwner, container_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn8014996COwner, record_task_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn8014996COwner, field_1EC) == 0x1EC, "actor +0x1EC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8014996COwner, delay_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8014996COwner, count_22C) == 0x22C, "actor +0x22C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8014996COwner, index_238) == 0x238, "actor +0x238 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8014996COwner, speed_258) == 0x258, "actor +0x258 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8014996COwner, slots_25C) == 0x25C, "actor slot array is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn8014996COwner, particle_260) == 0x260, "actor particle record is retail +0x260");
-_Static_assert(__builtin_offsetof(Fn8014996COwner, list_264) == 0x264, "actor child list is retail +0x264");
-_Static_assert(__builtin_offsetof(Fn8014996COwner, field_26C) == 0x26C, "actor busy byte is retail +0x26C");
-_Static_assert(sizeof(Fn8014996COwner) == 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8014996CTask, flags_18) == __builtin_offsetof(SkiesTask, flags), "task flags at +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8014996CTask, state_19) == __builtin_offsetof(SkiesTask, state), "task state at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8014996CTask, owner_24) == __builtin_offsetof(SkiesTask, slots), "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipSmokeEmitterContainer, parameters_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(ShipSmokeEmitterContainer, child_38) == 0x38, "record task slot is retail +0x38");
+_Static_assert(__builtin_offsetof(ShipSmokeEmitterRecordTask, ready_1A0) == 0x1A0, "script state +0x1A0 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipSmokeEmitterRecordTask, callback_260) == 0x260, "script state update callback is retail +0x260");
+_Static_assert(__builtin_offsetof(ShipSmokeEmitterRecordTask, callback_31C) == 0x31C, "script state slot-47 hook is retail +0x31C");
+_Static_assert(sizeof(ShipSmokeEmitterRecordTask) <= 0x320, "the script state is 0x320 bytes");
+_Static_assert(__builtin_offsetof(ShipSmokeEmitterTask, flags_18) == __builtin_offsetof(SkiesTask, flags), "task flags at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(ShipSmokeEmitterTask, state_19) == __builtin_offsetof(SkiesTask, state), "task state at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(ShipSmokeEmitterTask, owner_24) == __builtin_offsetof(SkiesTask, slots), "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(__builtin_offsetof(ConfigHolder, config_10) == 0x10, "record parameter list is retail +0x10");
 _Static_assert(__builtin_offsetof(Owner, field_2C) == 0x02C, "actor +0x2C keeps its retail offset");
 _Static_assert(__builtin_offsetof(Owner, field_E4) == 0x0E4, "actor model root slot is retail +0xE4");
@@ -558,83 +486,83 @@ _Static_assert(__builtin_offsetof(RuntimeData, owner_resource_5C) == 0x5C, "part
 _Static_assert(__builtin_offsetof(RuntimeData, payload_60) == 0x60, "particle record +0x60 keeps its retail offset");
 _Static_assert(__builtin_offsetof(RuntimeData, random_100) == 0x100, "particle record +0x100 keeps its retail offset");
 _Static_assert(sizeof(RuntimeData) <= 0x108, "particle records are 0x108-byte blocks (ship_smoke_emitter)");
-_Static_assert(__builtin_offsetof(Fn8014A7ECController, data) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn8014A7ECRelation, mode) == 0x1A0, "script state +0x1A0 keeps its retail offset");
-_Static_assert(sizeof(Fn8014A7ECRelation) <= 0x320, "the script state is 0x320 bytes");
-_Static_assert(sizeof(Fn8014A7ECPayload) == 0x80, "particle records are 0x80-byte blocks (ship_smoke_emitter)");
-_Static_assert(__builtin_offsetof(Fn8014A7ECParentPayload, frames) == 0x2C, "particle record frame table is retail +0x2C");
-_Static_assert(__builtin_offsetof(Fn8014A7ECParentPayload, matrix) == 0xC0, "particle record matrix is retail +0xC0");
-_Static_assert(sizeof(Fn8014A7ECParentPayload) <= 0x108, "particle records are 0x108-byte blocks (ship_smoke_emitter)");
-_Static_assert(__builtin_offsetof(Fn8014A7ECObject, position) == 0x038, "actor position is retail +0x38");
-_Static_assert(__builtin_offsetof(Fn8014A7ECObject, resource_e8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Fn8014A7ECObject, resource_ec) == 0x0EC, "actor route slot is retail +0xEC");
-_Static_assert(__builtin_offsetof(Fn8014A7ECObject, word_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn8014A7ECObject, position_mode) == 0x184, "actor +0x184 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8014A7ECObject, controller) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn8014A7ECObject, relation) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn8014A7ECObject, delay) == 0x1FC, "actor +0x1FC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8014A7ECObject, slot) == 0x238, "actor +0x238 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8014A7ECObject, pending) == 0x25C, "actor slot array is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn8014A7ECObject, payload) == 0x260, "actor particle record is retail +0x260");
-_Static_assert(__builtin_offsetof(Fn8014A7ECObject, list) == 0x264, "actor child list is retail +0x264");
-_Static_assert(sizeof(Fn8014A7ECObject) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8014A7ECTask, parent) == 0x08, "task parent is +0x08 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8014A7ECTask, flags) == 0x18, "task flags are +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8014A7ECTask, byte_1b) == 0x1B, "task depth byte is +0x1B (task.h)");
-_Static_assert(__builtin_offsetof(Fn8014A7ECTask, object) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(sizeof(Fn8014B09CConfig) <= 0x80, "particle records are 0x80-byte blocks (ship_smoke_emitter)");
-_Static_assert(__builtin_offsetof(Fn8014B09CState, table_2C) == 0x2C, "particle record frame table is retail +0x2C");
-_Static_assert(__builtin_offsetof(Fn8014B09CState, scale_38) == 0x38, "particle record +0x38 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8014B09CState, input_40) == 0x40, "particle record +0x40 keeps its retail offset");
-_Static_assert(sizeof(Fn8014B09CState) <= 0x108, "particle records are 0x108-byte blocks (ship_smoke_emitter)");
-_Static_assert(__builtin_offsetof(Fn8014B09CObject, origin_38) == 0x038, "actor position is retail +0x38");
-_Static_assert(__builtin_offsetof(Fn8014B09CObject, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn8014B09CObject, offset_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8014B09CObject, target_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8014B09CObject, config_260) == 0x260, "actor particle record is retail +0x260");
-_Static_assert(sizeof(Fn8014B09CObject) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8014B09COther, state_260) == 0x260, "actor particle record is retail +0x260");
-_Static_assert(__builtin_offsetof(Fn8014B510Input, entry_01c) == 0x1C, "the texture list word is retail +0x1C");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskController, data) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskRelation, mode) == 0x1A0, "script state +0x1A0 keeps its retail offset");
+_Static_assert(sizeof(ShipSmokeParticleTaskRelation) <= 0x320, "the script state is 0x320 bytes");
+_Static_assert(sizeof(ShipSmokeParticleTaskPayload) == 0x80, "particle records are 0x80-byte blocks (ship_smoke_emitter)");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskParentPayload, frames) == 0x2C, "particle record frame table is retail +0x2C");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskParentPayload, matrix) == 0xC0, "particle record matrix is retail +0xC0");
+_Static_assert(sizeof(ShipSmokeParticleTaskParentPayload) <= 0x108, "particle records are 0x108-byte blocks (ship_smoke_emitter)");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskObject, position) == 0x038, "actor position is retail +0x38");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskObject, resource_e8) == 0x0E8, "actor animation slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskObject, resource_ec) == 0x0EC, "actor route slot is retail +0xEC");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskObject, word_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskObject, position_mode) == 0x184, "actor +0x184 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskObject, controller) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskObject, relation) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskObject, delay) == 0x1FC, "actor +0x1FC keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskObject, slot) == 0x238, "actor +0x238 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskObject, pending) == 0x25C, "actor slot array is retail +0x25C");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskObject, payload) == 0x260, "actor particle record is retail +0x260");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskObject, list) == 0x264, "actor child list is retail +0x264");
+_Static_assert(sizeof(ShipSmokeParticleTaskObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskTask, parent) == 0x08, "task parent is +0x08 (task.h)");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskTask, flags) == 0x18, "task flags are +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskTask, byte_1b) == 0x1B, "task depth byte is +0x1B (task.h)");
+_Static_assert(__builtin_offsetof(ShipSmokeParticleTaskTask, object) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(ShipSmokeDrawParticleConfig) <= 0x80, "particle records are 0x80-byte blocks (ship_smoke_emitter)");
+_Static_assert(__builtin_offsetof(ShipSmokeDrawParticleState, table_2C) == 0x2C, "particle record frame table is retail +0x2C");
+_Static_assert(__builtin_offsetof(ShipSmokeDrawParticleState, scale_38) == 0x38, "particle record +0x38 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipSmokeDrawParticleState, input_40) == 0x40, "particle record +0x40 keeps its retail offset");
+_Static_assert(sizeof(ShipSmokeDrawParticleState) <= 0x108, "particle records are 0x108-byte blocks (ship_smoke_emitter)");
+_Static_assert(__builtin_offsetof(ShipSmokeDrawParticleObject, origin_38) == 0x038, "actor position is retail +0x38");
+_Static_assert(__builtin_offsetof(ShipSmokeDrawParticleObject, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(ShipSmokeDrawParticleObject, offset_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipSmokeDrawParticleObject, target_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipSmokeDrawParticleObject, config_260) == 0x260, "actor particle record is retail +0x260");
+_Static_assert(sizeof(ShipSmokeDrawParticleObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipSmokeDrawParticleOther, state_260) == 0x260, "actor particle record is retail +0x260");
+_Static_assert(__builtin_offsetof(ShipSmokeBillboardInput, entry_01c) == 0x1C, "the texture list word is retail +0x1C");
 
-extern Fn8014996CVec3 ship_smoke_pivot;
-extern Fn8014B09CDefaults live_camera;
-extern Fn8014996CGlobal party_route;
+extern Vec3f ship_smoke_pivot;
+extern LiveCamera live_camera;
+extern ShipSmokeEmitterGlobal party_route;
 
 extern double __fabs(double value);
-extern void effect_chunk_select(Fn8014996COwner *owner, s32 index);
-extern void effect_motion_start(Fn8014996COwner *owner, s32 index, f32 value);
-extern void effect_object_draw_offset(Fn8014B09CObject *object, u32 index, u32 resource);
-extern void effect_attach_record_apply(Fn8014996COwner *owner, void *record);
+extern void effect_chunk_select(FieldActor *owner, s32 index);
+extern void effect_motion_start(FieldActor *owner, s32 index, f32 value);
+extern void effect_object_draw_offset(ShipSmokeDrawParticleObject *object, u32 index, u32 resource);
+extern void effect_attach_record_apply(FieldActor *owner, void *record);
 extern f32 model_extent_scaled(s32, void *, f32 *);
 extern f32 byte_offset_from_255_scaled(u8);
-extern Fn8014996CTask *slot_list_find_finished(Fn8014996CSlotList *list, s32 count);
-extern void slot_list_release_children(Fn8014996CSlotList *list, s32 count);
-extern void slot_list_free(Fn8014996CSlotList *list, s32 count);
-extern void slot_list_clear_slot(Fn8014A7ECSlotList *list, int slot);
+extern ShipSmokeEmitterTask *slot_list_find_finished(ShipSmokeEmitterSlotList *list, s32 count);
+extern void slot_list_release_children(ShipSmokeEmitterSlotList *list, s32 count);
+extern void slot_list_free(ShipSmokeEmitterSlotList *list, s32 count);
+extern void slot_list_clear_slot(ShipSmokeParticleTaskSlotList *list, int slot);
 extern void *slot_list_allocate(s32);
 extern void effect_blend_mode_apply(void *, u32, u8 *);
-extern void effect_emitter_pose_resolve(Fn8014996COwner *owner, void *matrix);
+extern void effect_emitter_pose_resolve(FieldActor *owner, void *matrix);
 extern s16 pair_table_second_word(void *, s32, s32);
 extern u32 pair_table_first_word(void *table, s32 index, s32 count);
-extern void point_on_horizontal_circle(Fn8014996CVec3 *out, const Fn8014996CVec3 *base, f32 scale, s32 angle);
+extern void point_on_horizontal_circle(Vec3f *out, const Vec3f *base, f32 scale, s32 angle);
 extern void matrix_rotation_angles_yxz(s32 mode, void *vector);
-extern void effect_rotation_from_points(Fn8014996CVec3 *from, Fn8014996CVec3 *to, void *out, s8 mode, u32 mask);
+extern void effect_rotation_from_points(Vec3f *from, Vec3f *to, void *out, s8 mode, u32 mask);
 extern s32 effect_param_pairs_count(Owner *, s32);
-extern void *object_texture_list(Fn8014996COwner *owner);
+extern void *object_texture_list(FieldActor *owner);
 extern void particle_emitter_callback13(void *record);
 extern void effect_callback0_empty(void);
-extern void effect_attach_apply_if_fixed(Fn8014996COwner *owner);
+extern void effect_attach_apply_if_fixed(FieldActor *owner);
 extern s32 effect_input_missing(Owner *);
-extern void rotate_point_xz_about(Fn8014996CVec3 *point, Fn8014996CVec3 *center, s32 angle);
-extern void point_push_from_centre(f32 scale, Fn8014996CVec3 *out, const Fn8014996CVec3 *base, s32 mode);
-extern void ship_particle_state_copy_jittered(Fn8014996CParticle *source, void *destination);
-extern void emitter_free_two_lists(Fn8014996COwner *owner);
-extern void ring_emitter_entries_init(Fn8014996COwner *owner);
-extern void route_task_release(Fn8014996CTask *task);
-extern s32 script_actor_step(Fn8014996COwner *owner);
-extern void actor_script_state_free(Fn8014996COwner *owner);
-extern void actor_script_state_create(Fn8014996CTask *task);
-extern s32 actor_poll_sync_record(Fn8014996COwner *owner);
+extern void rotate_point_xz_about(Vec3f *point, Vec3f *center, s32 angle);
+extern void point_push_from_centre(f32 scale, Vec3f *out, const Vec3f *base, s32 mode);
+extern void ship_particle_state_copy_jittered(ShipSmokeEmitterParticle *source, void *destination);
+extern void emitter_free_two_lists(FieldActor *owner);
+extern void ring_emitter_entries_init(FieldActor *owner);
+extern void route_task_release(ShipSmokeEmitterTask *task);
+extern s32 script_actor_step(FieldActor *owner);
+extern void actor_script_state_free(FieldActor *owner);
+extern void actor_script_state_create(ShipSmokeEmitterTask *task);
+extern s32 actor_poll_sync_record(FieldActor *owner);
 extern void *model_chunk_skip_known_header(void *);
 extern void draw_context_pop(int value);
 extern s32 draw_context_push(const void *record);
@@ -642,9 +570,9 @@ extern void draw_context_init_default(void *);
 extern void debug_print_compiled_out(const char *format, ...);
 extern void arena_free_list0(void *);
 extern void *arena_allocate_counted_list0(s32 value, u32 size);
-extern Fn8014996CTask *task_create_payload_after_parent(Fn8014996CTask *parent, void *callback, s32 size);
-extern void texture_cache_release_list(Fn8014996CResource *resource, s32 force);
-extern s32 texture_cache_register_list(Fn8014996CResource *resource);
+extern ShipSmokeEmitterTask *task_create_payload_after_parent(ShipSmokeEmitterTask *parent, void *callback, s32 size);
+extern void texture_cache_release_list(ShipSmokeEmitterResource *resource, s32 force);
+extern s32 texture_cache_register_list(ShipSmokeEmitterResource *resource);
 extern u32 game_rand(void);
 extern f64 fn_8026216C(double);
 extern f64 fn_802629F0(f64, f64);
@@ -655,7 +583,7 @@ extern f32 angle_cosine_16bit(s32);
 extern f32 angle_sine_16bit(s32);
 extern f32 math_signed_sqrt(double);
 extern void render_matrix_transform_point(const void *matrix, const void *source, void *destination);
-extern void render_matrix_set_identity(void *arg0);
+extern void render_matrix_set_identity(void *matrix);
 extern void render_matrix_pop(void);
 extern void render_matrix_push(void);
 extern void render_matrix_current_rotate_euler(void *vector, s32 mode);
@@ -664,19 +592,19 @@ extern s32 render_texture_bind_current_list(s32 index);
 extern s32 render_texture_select_list(void *resource);
 extern void *memcpy(void *destination, const void *source, u32 length);
 
-void ship_smoke_emitter(Fn8014996CTask *task);
+void ship_smoke_emitter(ShipSmokeEmitterTask *task);
 void ship_particle_emitter_setup_record(Owner *owner, RuntimeData *data);
-void ship_smoke_particle_task(Fn8014A7ECTask *task);
-void ship_smoke_draw_particle(Fn8014B09CObject *self, Fn8014B09COther *other);
-void ship_smoke_billboard(Fn8014B510Input *input);
+void ship_smoke_particle_task(ShipSmokeParticleTaskTask *task);
+void ship_smoke_draw_particle(ShipSmokeDrawParticleObject *self, ShipSmokeDrawParticleOther *other);
+void ship_smoke_billboard(ShipSmokeBillboardInput *input);
 
 /* --- 0x8014996C: eff_smoke3 emitter --- */
 
-static const Fn8014996CVec3 zero_origin = { 0.0f, 0.0f, 0.0f };
+static const Vec3f zero_origin = { 0.0f, 0.0f, 0.0f };
 
-static const Fn8014996CVec3 pool_zero_3924 = { 0.0f, 0.0f, 0.0f };
+static const Vec3f pool_zero_3924 = { 0.0f, 0.0f, 0.0f };
 
-static const Fn8014996CVec3 pool_zero_3918 = { 0.0f, 0.0f, 0.0f };
+static const Vec3f pool_zero_3918 = { 0.0f, 0.0f, 0.0f };
 
 /*
  * Departure from the decomp: the task header is the host SkiesTask (task.h): slot 0 at host +0x28 and the
@@ -703,9 +631,9 @@ static const Fn8014996CVec3 pool_zero_3918 = { 0.0f, 0.0f, 0.0f };
  */
 
 /* The child list (+0x264) and the particle record (+0x260) behind their guest slots. */
-static inline Fn8014996CSlotList *owner_list(Fn8014996COwner *owner)
+static inline ShipSmokeEmitterSlotList *owner_list(FieldActor *owner)
 {
-    return (Fn8014996CSlotList *)HOST(owner->list_264);
+    return (ShipSmokeEmitterSlotList *)HOST(owner->external_task_264);
 }
 
 /* Translation-unit .rodata pool (retail base lbl_802B3918, addressed as
@@ -725,7 +653,7 @@ static const char *fn_8014996C_pool(void)
 static inline s32 busy_window(void)
 {
     s32 busy = 0;
-    Fn8014996CGlobal *global = &party_route;
+    ShipSmokeEmitterGlobal *global = &party_route;
     if (global->state_04 >= 500 && global->state_04 < 600) {
         busy = 1;
     }
@@ -733,59 +661,59 @@ static inline s32 busy_window(void)
     return busy;
 }
 
-static inline void insert_child(Fn8014996COwner *owner, Fn8014996CTask *child)
+static inline void insert_child(FieldActor *owner, ShipSmokeEmitterTask *child)
 {
-    Fn8014996CTask **entry;
+    ShipSmokeEmitterTask **entry;
     s32 j;
 
     entry = owner_list(owner)->entries_00;
-    for (j = 0; j < owner->capacity_236; entry++, j++) {
+    for (j = 0; j < owner->selector_236; entry++, j++) {
         if (*entry == 0) {
-            child->owner_24->index_238 = (u16)j;
+            child->owner_24->slot = (u16)j;
             *entry = child;
             owner_list(owner)->used_04++;
             break;
         }
     }
-    if (j == owner->capacity_236) {
+    if (j == owner->selector_236) {
         child->state_19 = 0xFF;
     }
 }
 
-static inline Fn8014996CTask *spawn_child(Fn8014996CTask *task, Fn8014996COwner *owner)
+static inline ShipSmokeEmitterTask *spawn_child(ShipSmokeEmitterTask *task, FieldActor *owner)
 {
     GuestPtr container;
     u16 kind;
-    Fn8014996CTask *child;
+    ShipSmokeEmitterTask *child;
 
-    container = owner->container_1C8;
-    kind = owner->kind_178;
+    container = owner->input;
+    kind = owner->selector_178;
     child = task_create_payload_after_parent(task, (void *)ship_smoke_particle_task, 0x270);
     if (child == 0) {
         debug_print_compiled_out("Effect: Particle task make failed.");
     }
     child->flags_18 |= 1;
-    child->owner_24 = (Fn8014996COwner *)SKIES_TASK_PAYLOAD(child);
+    child->owner_24 = (FieldActor *)SKIES_TASK_PAYLOAD(child);
     if (child != 0) {
-        Fn8014996COwner *inner = child->owner_24;
-        inner->container_1C8 = container;
-        if (((Fn8014996CContainer *)HOST(container))->child_38 == 0) {
-            ((Fn8014996CContainer *)HOST(container))->child_38 = GUEST(child);
+        FieldActor *inner = child->owner_24;
+        inner->input = container;
+        if (((ShipSmokeEmitterContainer *)HOST(container))->child_38 == 0) {
+            ((ShipSmokeEmitterContainer *)HOST(container))->child_38 = GUEST(child);
         }
-        inner->record_task_1D8 = 0;
-        inner->field_268 = 0;
-        inner->list_264 = 0;
-        inner->particle_260 = 0;
+        inner->node_1D8 = 0;
+        inner->draw_268_s32 = 0;
+        inner->external_task_264 = 0;
+        inner->parent_payload_260 = 0;
         inner->slots_25C = 0;
-        inner->field_14 = -1;
-        inner->field_18 = 0;
+        inner->mask_s32 = -1;
+        inner->flags_18_s32 = 0;
         inner->field_30 = 8;
         inner->field_34 = 6;
-        inner->kind_178 = kind;
-        inner->id_17A = (s16)((Fn8014996CContainer *)HOST(container))->id_04;
-        inner->field_1BC = 0;
-        child->owner_24->field_E4 = task->owner_24->field_E4;
-        child->owner_24->field_2C = task->owner_24->field_2C;
+        inner->selector_178 = kind;
+        inner->id_17A_s16 = (s16)((ShipSmokeEmitterContainer *)HOST(container))->id_04;
+        inner->resource_s32 = 0;
+        child->owner_24->model_E4_s32 = task->owner_24->model_E4_s32;
+        child->owner_24->render_value_2C_s32 = task->owner_24->render_value_2C_s32;
     }
     return child;
 }
@@ -803,17 +731,17 @@ static inline Fn8014996CTask *spawn_child(Fn8014996CTask *task, Fn8014996COwner 
  * Confirmed: read from code; docs/game/tasks-and-actors.md "Actors" and
  *   docs/lessons/layout-transforms-guest-addresses.md (PR #59).
  */
-void ship_smoke_emitter(Fn8014996CTask *task)
+void ship_smoke_emitter(ShipSmokeEmitterTask *task)
 {
-    Fn8014996COwner *owner = task->owner_24;
-    Fn8014996CSlot *slots;
-    Fn8014996CRecordTask *record_task;
-    Fn8014996CParticle *particle;
-    Fn8014996CSlot *slot;
-    Fn8014996CSettings *settings = &((Fn8014996CParameters *)HOST(((Fn8014996CContainer *)HOST(owner->container_1C8))->parameters_10))->settings_04;
-    Fn8014996CParticle *source;
-    Fn8014996CParticle *fresh;
-    Fn8014996CTask *found;
+    FieldActor *owner = task->owner_24;
+    ShipSmokeEmitterSlot *slots;
+    ShipSmokeEmitterRecordTask *record_task;
+    ShipSmokeEmitterParticle *particle;
+    ShipSmokeEmitterSlot *slot;
+    ShipSmokeEmitterSettings *settings = &((ShipSmokeEmitterParameters *)HOST(((ShipSmokeEmitterContainer *)HOST(owner->input))->parameters_10))->settings_04;
+    ShipSmokeEmitterParticle *source;
+    ShipSmokeEmitterParticle *fresh;
+    ShipSmokeEmitterTask *found;
     void *data;
     s32 ready;
     s32 range;
@@ -829,13 +757,13 @@ void ship_smoke_emitter(Fn8014996CTask *task)
     switch (task->state_19) {
     case 0:
         task->field_1B = 0xFA;
-        owner->field_26C = 1;
-        if (((Fn8014996CParameters *)HOST(((Fn8014996CContainer *)HOST(owner->container_1C8))->parameters_10))->frame_00 < 0x37) {
+        owner->marker_26C = 1;
+        if (((ShipSmokeEmitterParameters *)HOST(((ShipSmokeEmitterContainer *)HOST(owner->input))->parameters_10))->frame_00 < 0x37) {
             task->state_19 = 4;
             break;
         }
         actor_script_state_create(task);
-        record_task = HOST(owner->record_task_1D8);
+        record_task = HOST(owner->node_1D8);
         if (record_task != 0) {
             record_task->ready_1A0 = 0;
             record_task->callback_260 = GUEST((void *)effect_callback0_empty);
@@ -850,25 +778,25 @@ void ship_smoke_emitter(Fn8014996CTask *task)
         }
         data = arena_allocate_counted_list0(1, 0x108);
         ship_particle_emitter_setup_record(owner, data);
-        owner->particle_260 = GUEST(data);
+        owner->parent_payload_260 = GUEST(data);
         if (settings->mode_44 != 0) {
-            task->owner_24->pending_1FA = 1;
+            task->owner_24->pending = 1;
             task->state_19 = 2;
         } else {
-            task->owner_24->active_1FB = 1;
+            task->owner_24->active = 1;
             task->state_19 = 1;
         }
         /* fall through */
     case 1:
-        if (owner->list_264 != 0) {
+        if (owner->external_task_264 != 0) {
             if (owner_list(owner)->used_04 != 0) {
-                particle = HOST(owner->particle_260);
+                particle = HOST(owner->parent_payload_260);
                 task->state_19 = 2;
                 ready = script_actor_step(owner);
                 effect_emitter_pose_resolve(owner, particle->matrix_C0);
                 task->state_19 = 1;
                 if (particle->flags_00 & 2) {
-                    owner->field_1FE = 0;
+                    owner->timer_1FE_u16 = 0;
                     render_texture_select_list(HOST(owner->resource_100));
                     draw_context_push(particle->record_60);
                 }
@@ -879,42 +807,42 @@ void ship_smoke_emitter(Fn8014996CTask *task)
             ready = script_actor_step(owner);
         }
         if (!busy_window() && ready != 0 && settings->mode_44 != 0 && actor_poll_sync_record(owner) == 1) {
-            task->owner_24->pending_1FA = 1;
+            task->owner_24->pending = 1;
             task->state_19 = 2;
         }
         break;
 
     case 2:
-        source = HOST(owner->particle_260);
-        record_task = HOST(owner->record_task_1D8);
-        if (owner->pending_1FA != 0) {
+        source = HOST(owner->parent_payload_260);
+        record_task = HOST(owner->node_1D8);
+        if (owner->pending != 0) {
             j = (s32)(f32)__fabs((f32)settings->value_40);
             if (j == 1) {
                 effect_attach_record_apply(owner, settings->record_20);
             } else if (j == 0) {
                 record_task->field_178 = 0;
             }
-            if (owner->list_264 != 0 && owner_list(owner)->used_04 != 0) {
-                slot_list_release_children(owner_list(owner), owner->capacity_236);
+            if (owner->external_task_264 != 0 && owner_list(owner)->used_04 != 0) {
+                slot_list_release_children(owner_list(owner), owner->selector_236);
             }
-            owner->field_1EC = 0;
+            owner->enabled_1EC_u8 = 0;
             ring_emitter_entries_init(owner);
-            owner->pending_1FA = 0;
+            owner->pending = 0;
             slots = HOST(owner->slots_25C);
         } else {
             slots = HOST(owner->slots_25C);
         }
         script_actor_step(owner);
         effect_emitter_pose_resolve(owner, source->matrix_C0);
-        owner->velocity_5C.x = owner->scale_50.x * (source->rate_24 - 1.0f);
-        owner->velocity_5C.y = owner->scale_50.y * (source->rate_24 - 1.0f);
-        owner->velocity_5C.z = owner->scale_50.z * (source->rate_24 - 1.0f);
-        if (owner->delay_1FC > 0) {
-            owner->delay_1FC--;
-        } else if (owner->delay_1FC == 0) {
+        owner->velocity.x = owner->scale.x * (source->rate_24 - 1.0f);
+        owner->velocity.y = owner->scale.y * (source->rate_24 - 1.0f);
+        owner->velocity.z = owner->scale.z * (source->rate_24 - 1.0f);
+        if (owner->delay > 0) {
+            owner->delay--;
+        } else if (owner->delay == 0) {
             task->state_19 = 1;
             if (source->flags_00 & 2) {
-                owner->field_1FE = 0;
+                owner->timer_1FE_u16 = 0;
                 render_texture_select_list(HOST(owner->resource_100));
                 draw_context_push(source->record_60);
             }
@@ -928,11 +856,11 @@ void ship_smoke_emitter(Fn8014996CTask *task)
             range = 0;
         }
         spin = settings->spin_64;
-        for (; i < owner->count_22C; i++, slot++) {
+        for (; i < owner->slot_count_22C; i++, slot++) {
             if (slot->timer_10 == 0) {
                 found = 0;
-                if (owner_list(owner)->used_04 >= (u32)(owner->capacity_236 - 1)) {
-                    found = slot_list_find_finished(owner_list(owner), owner->capacity_236);
+                if (owner_list(owner)->used_04 >= (u32)(owner->selector_236 - 1)) {
+                    found = slot_list_find_finished(owner_list(owner), owner->selector_236);
                 }
                 if (found != 0) {
                     found->state_19 = 6;
@@ -940,10 +868,10 @@ void ship_smoke_emitter(Fn8014996CTask *task)
                     found = spawn_child(task, owner);
                     insert_child(owner, found);
                 }
-                found->owner_24->particle_260 = GUEST(arena_allocate_counted_list0(1, 0x80));
-                ship_particle_state_copy_jittered(source, HOST(found->owner_24->particle_260));
+                found->owner_24->parent_payload_260 = GUEST(arena_allocate_counted_list0(1, 0x80));
+                ship_particle_state_copy_jittered(source, HOST(found->owner_24->parent_payload_260));
                 {
-                    fresh = HOST(found->owner_24->particle_260);
+                    fresh = HOST(found->owner_24->parent_payload_260);
                     if (spin != 0.0f) {
                         if (fixed != 0) {
                             angle = slots->scale_14 * (3.0517578e-5f * (f32)(s32)game_rand());
@@ -952,12 +880,12 @@ void ship_smoke_emitter(Fn8014996CTask *task)
                         } else {
                             ((s32 *)fresh)[4] = -0x4000 - slot->angle_0C;
                         }
-                        point_push_from_centre(owner->speed_258 * (3.0517578e-5f * (f32)(s32)game_rand()), &found->owner_24->origin_38, &zero_origin, 1);
+                        point_push_from_centre(owner->scale_258 * (3.0517578e-5f * (f32)(s32)game_rand()), &found->owner_24->position, &zero_origin, 1);
                     } else if (fixed == 0) {
                         ((s32 *)fresh)[4] = -0x4000 - slot->angle_0C;
                     }
                 }
-                found->owner_24->origin_38 = slot->position_00;
+                found->owner_24->position = slot->position_00;
                 slot->timer_10 = (s16)settings->timer_min_B4 + (s32)((f32)range * (3.0517578e-5f * (f32)(s32)game_rand()));
                 if (slot->timer_10 == 0) {
                     slot->timer_10 = 1;
@@ -967,7 +895,7 @@ void ship_smoke_emitter(Fn8014996CTask *task)
             }
         }
         if (source->flags_00 & 2) {
-            owner->field_1FE = 0;
+            owner->timer_1FE_u16 = 0;
             render_texture_select_list(HOST(owner->resource_100));
             draw_context_push(source->record_60);
         }
@@ -976,20 +904,20 @@ void ship_smoke_emitter(Fn8014996CTask *task)
     case 3:
     case 0xFF:
         actor_script_state_free(owner);
-        slot_list_free(owner_list(owner), owner->capacity_236);
+        slot_list_free(owner_list(owner), owner->selector_236);
         if (owner->resource_100 != 0 &&
-            ((Fn8014996CResourceInner *)HOST(((Fn8014996CResource *)HOST(owner->resource_100))->inner_00))->field_08 != 0) {
+            ((ShipSmokeEmitterResourceInner *)HOST(((ShipSmokeEmitterResource *)HOST(owner->resource_100))->inner_00))->field_08 != 0) {
             texture_cache_release_list(HOST(owner->resource_100), 0);
         }
         emitter_free_two_lists(owner);
-        owner->list_264 = 0;
-        owner->particle_260 = 0;
+        owner->external_task_264 = 0;
+        owner->parent_payload_260 = 0;
         owner->slots_25C = 0;
         route_task_release(task);
         break;
 
     case 4:
-        if (((Fn8014996CParameters *)HOST(((Fn8014996CContainer *)HOST(owner->container_1C8))->parameters_10))->frame_00 >= 0x37) {
+        if (((ShipSmokeEmitterParameters *)HOST(((ShipSmokeEmitterContainer *)HOST(owner->input))->parameters_10))->frame_00 >= 0x37) {
             task->state_19 = 0;
         }
         break;
@@ -1034,7 +962,7 @@ static inline s32 is_nonzero(f32 value) {
     return value != 0.0f;
 }
 
-static inline Bool8014A1FC logical_not(s32 value) {
+static inline ShipParticleEmitterSetupRecordBool logical_not(s32 value) {
     return !value;
 }
 
@@ -1206,7 +1134,7 @@ void ship_particle_emitter_setup_record(Owner *owner, RuntimeData *data) {
 
 /* --- 0x8014A7EC: eff_smoke3 particle task callback --- */
 
-#define LIST(object) ((Fn8014A7ECSlotList *)HOST((object)->list))
+#define LIST(object) ((ShipSmokeParticleTaskSlotList *)HOST((object)->list))
 
 /*
  * Departure from the decomp: the
@@ -1244,18 +1172,18 @@ void ship_particle_emitter_setup_record(Owner *owner, RuntimeData *data) {
 /* Retail callers also pass the frame count in r5; pair_table_second_word ignores it. It returns
  * the entry's delay word (a value, not an address), so it is declared u32. */
 
-void ship_smoke_particle_task(Fn8014A7ECTask *task)
+void ship_smoke_particle_task(ShipSmokeParticleTaskTask *task)
 {
-    Fn8014A7ECData *d;
-    Fn8014A7ECTask *parent_task;
-    Fn8014A7ECObject *o;
-    Fn8014A7ECObject *p;
-    Fn8014A7ECPayload *a;
-    Fn8014A7ECParentPayload *b;
+    ShipSmokeParticleTaskData *d;
+    ShipSmokeParticleTaskTask *parent_task;
+    ShipSmokeParticleTaskObject *o;
+    ShipSmokeParticleTaskObject *p;
+    ShipSmokeParticleTaskPayload *a;
+    ShipSmokeParticleTaskParentPayload *b;
 
     o = task->object;
-    d = (Fn8014A7ECData *)HOST(((Fn8014A7ECController *)HOST(o->controller))->data);
-    a = (Fn8014A7ECPayload *)HOST(o->payload);
+    d = (ShipSmokeParticleTaskData *)HOST(((ShipSmokeParticleTaskController *)HOST(o->controller))->data);
+    a = (ShipSmokeParticleTaskPayload *)HOST(o->payload);
     parent_task = task->parent;
     b = 0;
     if (task->flags & 0x20) {
@@ -1268,7 +1196,7 @@ void ship_smoke_particle_task(Fn8014A7ECTask *task)
         }
     } else {
         p = parent_task->object;
-        b = (Fn8014A7ECParentPayload *)HOST(p->payload);
+        b = (ShipSmokeParticleTaskParentPayload *)HOST(p->payload);
     }
 
     switch (task->state) {
@@ -1340,9 +1268,9 @@ void ship_smoke_particle_task(Fn8014A7ECTask *task)
         } else if (a->tick == b->duration) {
             o->blend.fade = -1.0f;
         }
-        if ((p->relation ? ((Fn8014A7ECRelation *)HOST(p->relation))->mode : 1) == 0) {
+        if ((p->relation ? ((ShipSmokeParticleTaskRelation *)HOST(p->relation))->mode : 1) == 0) {
             if (o->position_mode == 0) {
-                Fn8014996CVec3 local = a->position;
+                Vec3f local = a->position;
 
                 if (d->scale_local) {
                     local.x *= d->local_x;
@@ -1358,7 +1286,7 @@ void ship_smoke_particle_task(Fn8014A7ECTask *task)
             }
         }
         {
-            Fn8014996CVec3 pivot = ship_smoke_pivot;
+            Vec3f pivot = ship_smoke_pivot;
             int result = 0;
             f32 step;
             s32 angle;
@@ -1367,10 +1295,10 @@ void ship_smoke_particle_task(Fn8014A7ECTask *task)
             step = a->speed * b->radial_factor;
             if (__fabs(step) >= (double)0.001f) {
                 if (d->mode == 0 || d->mode == 4) {
-                    result = ((int (*)(Fn8014996CVec3 *, Fn8014996CVec3 *, f32, s32))point_push_from_centre)(&a->position, &pivot, step, 0);
+                    result = ((int (*)(Vec3f *, Vec3f *, f32, s32))point_push_from_centre)(&a->position, &pivot, step, 0);
                 } else {
                     pivot.y = a->position.y;
-                    result = ((int (*)(Fn8014996CVec3 *, Fn8014996CVec3 *, f32, s32))point_push_from_centre)(&a->position, &pivot, step, 1);
+                    result = ((int (*)(Vec3f *, Vec3f *, f32, s32))point_push_from_centre)(&a->position, &pivot, step, 1);
                 }
             }
             a->speed += a->acceleration;
@@ -1493,21 +1421,21 @@ void ship_smoke_particle_task(Fn8014A7ECTask *task)
  * texture and the list count). Restores the rotation word.
  */
 
-void ship_smoke_draw_particle(Fn8014B09CObject *self, Fn8014B09COther *other)
+void ship_smoke_draw_particle(ShipSmokeDrawParticleObject *self, ShipSmokeDrawParticleOther *other)
 {
     s32 origin;
-    Fn8014B09CState *state;
-    Fn8014B09CConfig *config;
+    ShipSmokeDrawParticleState *state;
+    ShipSmokeDrawParticleConfig *config;
     s32 offset;
-    Fn8014B09CWords vector;
-    Fn8014B09CWords second;
-    Fn8014B09CWords third;
-    Fn8014B09CWords fourth;
+    ShipSmokeDrawParticleWords vector;
+    ShipSmokeDrawParticleWords second;
+    ShipSmokeDrawParticleWords third;
+    ShipSmokeDrawParticleWords fourth;
     u32 resource;
-    Fn8014B09CInput *input;
+    ShipSmokeDrawParticleInput *input;
 
-    state = (Fn8014B09CState *)HOST(other->state_260);
-    config = (Fn8014B09CConfig *)HOST(self->config_260);
+    state = (ShipSmokeDrawParticleState *)HOST(other->state_260);
+    config = (ShipSmokeDrawParticleConfig *)HOST(self->config_260);
     origin = *(s32 *)&self->position_44.z;
     offset = origin + state->scale_38 * config->half_30;
     if (state->flags_00 & 2) {
@@ -1524,7 +1452,7 @@ void ship_smoke_draw_particle(Fn8014B09CObject *self, Fn8014B09COther *other)
         case 0:
         default:
             *(u32 *)&self->position_44.x = live_camera.x_1C;
-            *(u32 *)&self->position_44.y = live_camera.y_20;
+            *(u32 *)&self->position_44.y = live_camera.field_20;
             *(s32 *)&self->position_44.z = offset;
             break;
         case 1:
@@ -1585,7 +1513,7 @@ void ship_smoke_draw_particle(Fn8014B09CObject *self, Fn8014B09COther *other)
     case 0:
     default:
         *(u32 *)&self->position_44.x = live_camera.x_1C;
-        *(u32 *)&self->position_44.y = live_camera.y_20;
+        *(u32 *)&self->position_44.y = live_camera.field_20;
         *(s32 *)&self->position_44.z = offset;
         break;
     case 1:
@@ -1635,7 +1563,7 @@ void ship_smoke_draw_particle(Fn8014B09CObject *self, Fn8014B09COther *other)
         break;
     }
     if (self->resource_100 != 0) {
-        resource = ((Fn8014B09CResource *)HOST(self->resource_100))->handle_04;
+        resource = ((ShipSmokeDrawParticleResource *)HOST(self->resource_100))->handle_04;
     } else {
         resource = 0;
     }
@@ -1671,12 +1599,12 @@ done:
  * Confirmed: read from code; made an override in PR #23, the first round of the colour hunt
  *   (docs/lessons/argb-colour-producers.md).
  */
-void ship_smoke_billboard(Fn8014B510Input *input) {
+void ship_smoke_billboard(ShipSmokeBillboardInput *input) {
     f32 x;
     f32 y;
     u8 first_color;
-    Fn8014B510Color color;
-    Fn8014B510Vertex matrix[4];
+    ShipSmokeBillboardColor color;
+    ShipSmokeBillboardVertex matrix[4];
 
     x = 0.5f * input->x_000;
     y = 0.5f * input->y_004;
@@ -1702,7 +1630,7 @@ void ship_smoke_billboard(Fn8014B510Input *input) {
     color.word = (u32)color.bytes[0] << 24 | (u32)color.bytes[1] << 16 | (u32)color.bytes[2] << 8 | color.bytes[3];
 
     if (input->entry_01c != 0) {
-        Fn8014B510Entry *entry = (Fn8014B510Entry *)HOST(input->entry_01c);
+        ShipSmokeBillboardEntry *entry = (ShipSmokeBillboardEntry *)HOST(input->entry_01c);
         s16 index = input->index_008;
         if (entry->count_004 <= index) {
             index = entry->count_004 - 1;

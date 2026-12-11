@@ -3,6 +3,9 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
+#include "field_actor.h"
+#include "field_script_state.h"
 
 typedef unsigned char u8;
 typedef signed short s16;
@@ -11,27 +14,21 @@ typedef unsigned short u16;
 typedef unsigned int u32;
 typedef float f32;
 
-typedef struct Fn8020F998Vector {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn8020F998Vector;
-
-typedef struct Fn8020F998Object {
+typedef struct ScriptObjectQueueTag0aObject {
     u32 state;
     u8 unknown_04[0x10];
     u32 enabled;
     u16 identifier;
     u16 field_1A;
-    Fn8020F998Vector position;
+    Vec3f position;
     u32 field_28;
     u32 field_2C;
     u32 field_30;
     f32 amount;
     u8 unknown_38[0x0C];
-} Fn8020F998Object;
+} ScriptObjectQueueTag0aObject;
 
-typedef struct Fn8020F998Record {
+typedef struct ScriptObjectQueueTag0aRecord {
     s32 active;
     u32 field_04;
     u32 handle;
@@ -46,30 +43,20 @@ typedef struct Fn8020F998Record {
     u32 taggedId;
     GuestPtr object_2C;
     GuestPtr object_30;
-} Fn8020F998Record;
+} ScriptObjectQueueTag0aRecord;
 
-typedef struct Fn8020F998EntityState {
+typedef struct ScriptObjectQueueTag0aEntityState {
     u32 field_00;
     u32 field_04;
     GuestPtr activeObject;
-} Fn8020F998EntityState;
+} ScriptObjectQueueTag0aEntityState;
 
-typedef struct Fn8020F998Entity {
-    u8 unknown_000[0x1D8];
-    GuestPtr state;
-} Fn8020F998Entity;
-
-typedef struct Fn8020F998Lookup {
+typedef struct ScriptObjectQueueTag0aLookup {
     u8 unknown_00[0x24];
-    Fn8020F998Entity *entity;
-} Fn8020F998Lookup;
+    FieldActor *entity;
+} ScriptObjectQueueTag0aLookup;
 
-typedef struct Fn8020F998Global {
-    u8 unknown_00[8];
-    s16 nextId;
-} Fn8020F998Global;
-
-typedef struct Fn8020FB10Object {
+typedef struct ScriptObjectQueueTag20Object {
     u32 state;
     u8 unknown_04[0x14];
     u16 identifier;
@@ -80,9 +67,9 @@ typedef struct Fn8020FB10Object {
     f32 value;
     u32 field_2C;
     u8 unknown_30[0x14];
-} Fn8020FB10Object;
+} ScriptObjectQueueTag20Object;
 
-typedef struct Fn8020FC7CObject {
+typedef struct ScriptObjectQueueTag12Object {
     u32 state;
     u8 unknown_04[0x14];
     u16 identifier;
@@ -91,18 +78,18 @@ typedef struct Fn8020FC7CObject {
     u32 field_20;
     f32 amount;
     u8 unknown_28[0x1C];
-} Fn8020FC7CObject;
+} ScriptObjectQueueTag12Object;
 
-typedef struct Fn8020FF44Object {
+typedef struct ScriptObjectQueueTag03Object {
     u32 state;
     u8 unknown_04[0x14];
     u16 identifier;
     u16 field_1A;
     u32 field_1C;
     u8 unknown_20[0x24];
-} Fn8020FF44Object;
+} ScriptObjectQueueTag03Object;
 
-typedef struct Fn80210064Record {
+typedef struct ScriptPrerequisiteQueueRecord {
     s32 active;
     u32 field_04;
     u32 field_08;
@@ -117,9 +104,9 @@ typedef struct Fn80210064Record {
     u32 field_28;
     u32 field_2C;
     u32 field_30;
-} Fn80210064Record;
+} ScriptPrerequisiteQueueRecord;
 
-typedef struct Fn802100C8Object {
+typedef struct ScriptObjectQueueTag22Object {
     u32 field_00;
     u32 field_04;
     u16 field_08;
@@ -139,14 +126,14 @@ typedef struct Fn802100C8Object {
     s32 field_38;
     s32 field_3C;
     u32 field_40;
-} Fn802100C8Object;
+} ScriptObjectQueueTag22Object;
 
-typedef struct Fn802100C8Lookup {
+typedef struct ScriptObjectQueueTag22Lookup {
     u8 unknown_00[0x24];
-    Fn8020F998Entity* entity;
-} Fn802100C8Lookup;
+    FieldActor* entity;
+} ScriptObjectQueueTag22Lookup;
 
-typedef struct Fn8021026CRecord {
+typedef struct ScriptMessageShowTextRecord {
     u32 field_00;
     u8 pad_04[0x0C];
     unsigned short field_10;
@@ -155,52 +142,44 @@ typedef struct Fn8021026CRecord {
     GuestPtr field_1C;
     u8 pad_20[0x10];
     GuestPtr field_30;
-} Fn8021026CRecord;
+} ScriptMessageShowTextRecord;
 
-typedef struct Fn8021026CObject {
+typedef struct ScriptMessageShowTextObject {
     u32 field_00;
     u32 field_04;
     GuestPtr field_08;
-} Fn8021026CObject;
+} ScriptMessageShowTextObject;
 
-typedef struct Fn8021026CGlobal {
-    u8 pad_00[8];
-    s16 field_08;
-    u8 pad_0A[0x15BE];
-    u32 field_15C8;
-} Fn8021026CGlobal;
-
-_Static_assert(sizeof(Fn8020F998Object) == 0x44, "the posted object is 0x44 bytes");
-_Static_assert(sizeof(Fn8020F998Record) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(__builtin_offsetof(Fn8020F998EntityState, activeObject) == 0x08, "script state target is retail +0x08");
-_Static_assert(__builtin_offsetof(Fn8020F998Entity, state) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn8020F998Lookup, entity) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(sizeof(Fn8020FB10Object) == 0x44, "the posted object is 0x44 bytes");
-_Static_assert(__builtin_offsetof(Fn8020F998EntityState, activeObject) == 0x08, "script state target actor is retail +0x08");
-_Static_assert(__builtin_offsetof(Fn8020F998Lookup, entity) == 0x28, "task slot 0 is host +0x28 (task.h)");
-_Static_assert(sizeof(Fn8020FC7CObject) == 0x44, "the posted object is 0x44 bytes");
-_Static_assert(sizeof(Fn8020FF44Object) == 0x44, "the posted object is 0x44 bytes");
-_Static_assert(sizeof(Fn80210064Record) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn802100C8Object) == 0x44, "the posted object is 0x44 bytes");
-_Static_assert(__builtin_offsetof(Fn802100C8Lookup, entity) == 0x28, "task slot 0 is host +0x28 (task.h)");
-_Static_assert(sizeof(Fn8021026CRecord) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn8021026CObject) == 0xC, "the posted block is 0xC bytes");
+_Static_assert(sizeof(ScriptObjectQueueTag0aObject) == 0x44, "the posted object is 0x44 bytes");
+_Static_assert(sizeof(ScriptObjectQueueTag0aRecord) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(__builtin_offsetof(ScriptObjectQueueTag0aEntityState, activeObject) == 0x08, "script state target is retail +0x08");
+_Static_assert(__builtin_offsetof(ScriptObjectQueueTag0aLookup, entity) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(ScriptObjectQueueTag20Object) == 0x44, "the posted object is 0x44 bytes");
+_Static_assert(__builtin_offsetof(ScriptObjectQueueTag0aEntityState, activeObject) == 0x08, "script state target actor is retail +0x08");
+_Static_assert(__builtin_offsetof(ScriptObjectQueueTag0aLookup, entity) == 0x28, "task slot 0 is host +0x28 (task.h)");
+_Static_assert(sizeof(ScriptObjectQueueTag12Object) == 0x44, "the posted object is 0x44 bytes");
+_Static_assert(sizeof(ScriptObjectQueueTag03Object) == 0x44, "the posted object is 0x44 bytes");
+_Static_assert(sizeof(ScriptPrerequisiteQueueRecord) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptObjectQueueTag22Object) == 0x44, "the posted object is 0x44 bytes");
+_Static_assert(__builtin_offsetof(ScriptObjectQueueTag22Lookup, entity) == 0x28, "task slot 0 is host +0x28 (task.h)");
+_Static_assert(sizeof(ScriptMessageShowTextRecord) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptMessageShowTextObject) == 0xC, "the posted block is 0xC bytes");
 
 extern char lbl_802D6658[];
-extern Fn8020F998Global field_script_state;
+extern FieldScriptState field_script_state;
 extern char script_message_text_copy[];
-extern Fn8020F998Entity *player_actor;
+extern FieldActor *player_actor;
 
-extern Fn8020F998Lookup *field_index_spawned_object(u32 identifier);
+extern ScriptObjectQueueTag0aLookup *field_index_spawned_object(u32 identifier);
 extern void debug_print_compiled_out(char* format, ...);
-extern Fn8020F998Object *arena_allocate_counted_list0(u32 count, u32 size);
-extern void *script_slot_object_post(Fn8020F998Record *record, u16 identifier);
-extern void script_task_record_insert(Fn8020F998Record *record);
-extern void script_command_post_object(Fn8020F998Record *record, u32 type, u32 identifier, u32 tag, u32 instance, Fn8020F998Object *object);
-extern void script_command_post_object_unlinked(Fn8021026CRecord *record, u32 type, u32 arg2, u32 arg3, s16 value, Fn8021026CObject *object);
+extern ScriptObjectQueueTag0aObject *arena_allocate_counted_list0(u32 count, u32 size);
+extern void *script_slot_object_post(ScriptObjectQueueTag0aRecord *record, u16 identifier);
+extern void script_task_record_insert(ScriptObjectQueueTag0aRecord *record);
+extern void script_command_post_object(ScriptObjectQueueTag0aRecord *record, u32 type, u32 identifier, u32 tag, u32 instance, ScriptObjectQueueTag0aObject *object);
+extern void script_command_post_object_unlinked(ScriptMessageShowTextRecord *record, u32 type, u32 arg2, u32 arg3, s16 value, ScriptMessageShowTextObject *object);
 extern void fn_8025F120(char *dest, const char *source);
 
-s32 script_object_queue_tag0a(u32 identifier, const Fn8020F998Vector *position, u32 field_28, u32 field_2C, u32 field_30, s32 amount);
+s32 script_object_queue_tag0a(u32 identifier, const Vec3f *position, u32 field_28, u32 field_2C, u32 field_30, s32 amount);
 s32 script_object_queue_tag20(u32 identifier, u32 field_1C, u32 field_20, s32 amount, u32 field_2C, f32 value);
 s32 script_object_queue_tag12(u32 identifier, u32 field_1C, u32 field_20, s32 amount);
 s32 script_object_queue_tag13(u32 identifier, u32 field_1C, u32 field_20, s32 amount);
@@ -235,18 +214,18 @@ int script_message_show_text(const char *source);
  * (script_task_record_insert) and returns 1.
  */
 
-s32 script_object_queue_tag0a(u32 identifier, const Fn8020F998Vector *position,
+s32 script_object_queue_tag0a(u32 identifier, const Vec3f *position,
                 u32 field_28, u32 field_2C, u32 field_30, s32 amount)
 {
-    Fn8020F998Record record;
-    Fn8020F998Record prerequisite;
-    Fn8020F998Object *object;
-    Fn8020F998Entity *entity;
+    ScriptObjectQueueTag0aRecord record;
+    ScriptObjectQueueTag0aRecord prerequisite;
+    ScriptObjectQueueTag0aObject *object;
+    FieldActor *entity;
 
     if ((u16)identifier == 0xFFFF) {
         entity = player_actor;
     } else {
-        Fn8020F998Lookup *lookup = field_index_spawned_object(identifier);
+        ScriptObjectQueueTag0aLookup *lookup = field_index_spawned_object(identifier);
 
         if (lookup == 0) {
             goto create_object;
@@ -254,7 +233,7 @@ s32 script_object_queue_tag0a(u32 identifier, const Fn8020F998Vector *position,
         entity = lookup->entity;
     }
 
-    if (entity != 0 && ((Fn8020F998EntityState *)HOST(entity->state))->activeObject == 0) {
+    if (entity != 0 && ((ScriptObjectQueueTag0aEntityState *)HOST(entity->node_1D8))->activeObject == 0) {
         if (script_slot_object_post(&prerequisite, identifier) != 0) {
             prerequisite.field_18 = 0x1A;
             prerequisite.active = 1;
@@ -265,7 +244,7 @@ s32 script_object_queue_tag0a(u32 identifier, const Fn8020F998Vector *position,
     }
 
 create_object:
-    object = arena_allocate_counted_list0(1, sizeof(Fn8020F998Object));
+    object = arena_allocate_counted_list0(1, sizeof(ScriptObjectQueueTag0aObject));
     if (object == 0) {
         return 0;
     }
@@ -282,7 +261,7 @@ create_object:
     object->state = 0;
     object->enabled = 1;
     script_command_post_object(&record, 6, object->identifier, 0xA,
-                field_script_state.nextId, object);
+                field_script_state.next_id, object);
     record.field_18 = 0x24;
     record.active = 1;
     record.field_1C = 0;
@@ -319,15 +298,15 @@ create_object:
 s32 script_object_queue_tag20(u32 identifier, u32 field_1C, u32 field_20,
                 s32 amount, u32 field_2C, f32 value)
 {
-    Fn8020F998Record record;
-    Fn8020F998Record prerequisite;
-    Fn8020FB10Object *object;
-    Fn8020F998Entity *entity;
+    ScriptObjectQueueTag0aRecord record;
+    ScriptObjectQueueTag0aRecord prerequisite;
+    ScriptObjectQueueTag20Object *object;
+    FieldActor *entity;
 
     if ((u16)identifier == 0xFFFF) {
         entity = player_actor;
     } else {
-        Fn8020F998Lookup *lookup = field_index_spawned_object(identifier);
+        ScriptObjectQueueTag0aLookup *lookup = field_index_spawned_object(identifier);
 
         if (lookup == 0) {
             goto create_object;
@@ -335,7 +314,7 @@ s32 script_object_queue_tag20(u32 identifier, u32 field_1C, u32 field_20,
         entity = lookup->entity;
     }
 
-    if (entity != 0 && ((Fn8020F998EntityState *)HOST(entity->state))->activeObject == 0) {
+    if (entity != 0 && ((ScriptObjectQueueTag0aEntityState *)HOST(entity->node_1D8))->activeObject == 0) {
         if (script_slot_object_post(&prerequisite, identifier) != 0) {
             prerequisite.field_18 = 0x1A;
             prerequisite.active = 1;
@@ -346,7 +325,7 @@ s32 script_object_queue_tag20(u32 identifier, u32 field_1C, u32 field_20,
     }
 
 create_object:
-    object = arena_allocate_counted_list0(1, sizeof(Fn8020FB10Object));
+    object = arena_allocate_counted_list0(1, sizeof(ScriptObjectQueueTag20Object));
     if (object == 0) {
         return 0;
     }
@@ -360,7 +339,7 @@ create_object:
     object->field_2C = field_2C;
     object->state = 0;
     script_command_post_object(&record, 6, object->identifier, 0x20,
-                field_script_state.nextId, object);
+                field_script_state.next_id, object);
     record.field_18 = 0x1D;
     record.active = 1;
     record.field_1C = 0;
@@ -395,15 +374,15 @@ create_object:
 
 s32 script_object_queue_tag12(u32 identifier, u32 field_1C, u32 field_20, s32 amount)
 {
-    Fn8020F998Record record;
-    Fn8020F998Record prerequisite;
-    Fn8020FC7CObject *object;
-    Fn8020F998Entity *entity;
+    ScriptObjectQueueTag0aRecord record;
+    ScriptObjectQueueTag0aRecord prerequisite;
+    ScriptObjectQueueTag12Object *object;
+    FieldActor *entity;
 
     if ((u16)identifier == 0xFFFF) {
         entity = player_actor;
     } else {
-        Fn8020F998Lookup *lookup = field_index_spawned_object(identifier);
+        ScriptObjectQueueTag0aLookup *lookup = field_index_spawned_object(identifier);
 
         if (lookup == 0) {
             goto create_object;
@@ -411,7 +390,7 @@ s32 script_object_queue_tag12(u32 identifier, u32 field_1C, u32 field_20, s32 am
         entity = lookup->entity;
     }
 
-    if (entity != 0 && ((Fn8020F998EntityState *)HOST(entity->state))->activeObject == 0) {
+    if (entity != 0 && ((ScriptObjectQueueTag0aEntityState *)HOST(entity->node_1D8))->activeObject == 0) {
         if (script_slot_object_post(&prerequisite, identifier) != 0) {
             prerequisite.field_18 = 0x1A;
             prerequisite.active = 1;
@@ -422,7 +401,7 @@ s32 script_object_queue_tag12(u32 identifier, u32 field_1C, u32 field_20, s32 am
     }
 
 create_object:
-    object = arena_allocate_counted_list0(1, sizeof(Fn8020FC7CObject));
+    object = arena_allocate_counted_list0(1, sizeof(ScriptObjectQueueTag12Object));
     if (object == 0) {
         return 0;
     }
@@ -434,7 +413,7 @@ create_object:
     object->amount = (f32)amount / 100.0f;
     object->state = 0;
     script_command_post_object(&record, 6, object->identifier, 0x12,
-                field_script_state.nextId, object);
+                field_script_state.next_id, object);
     record.field_18 = 0x1C;
     record.active = 1;
     record.field_1C = 0;
@@ -469,15 +448,15 @@ create_object:
 
 s32 script_object_queue_tag13(u32 identifier, u32 field_1C, u32 field_20, s32 amount)
 {
-    Fn8020F998Record record;
-    Fn8020F998Record prerequisite;
-    Fn8020FC7CObject *object;
-    Fn8020F998Entity *entity;
+    ScriptObjectQueueTag0aRecord record;
+    ScriptObjectQueueTag0aRecord prerequisite;
+    ScriptObjectQueueTag12Object *object;
+    FieldActor *entity;
 
     if ((u16)identifier == 0xFFFF) {
         entity = player_actor;
     } else {
-        Fn8020F998Lookup *lookup = field_index_spawned_object(identifier);
+        ScriptObjectQueueTag0aLookup *lookup = field_index_spawned_object(identifier);
 
         if (lookup == 0) {
             goto create_object;
@@ -485,7 +464,7 @@ s32 script_object_queue_tag13(u32 identifier, u32 field_1C, u32 field_20, s32 am
         entity = lookup->entity;
     }
 
-    if (entity != 0 && ((Fn8020F998EntityState *)HOST(entity->state))->activeObject == 0) {
+    if (entity != 0 && ((ScriptObjectQueueTag0aEntityState *)HOST(entity->node_1D8))->activeObject == 0) {
         if (script_slot_object_post(&prerequisite, identifier) != 0) {
             prerequisite.field_18 = 0x1A;
             prerequisite.active = 1;
@@ -496,7 +475,7 @@ s32 script_object_queue_tag13(u32 identifier, u32 field_1C, u32 field_20, s32 am
     }
 
 create_object:
-    object = arena_allocate_counted_list0(1, sizeof(Fn8020FC7CObject));
+    object = arena_allocate_counted_list0(1, sizeof(ScriptObjectQueueTag12Object));
     if (object == 0) {
         return 0;
     }
@@ -508,7 +487,7 @@ create_object:
     object->amount = (f32)amount / 100.0f;
     object->state = 0;
     script_command_post_object(&record, 6, object->identifier, 0x13,
-                field_script_state.nextId, object);
+                field_script_state.next_id, object);
     record.field_18 = 0x1D;
     record.active = 1;
     record.field_1C = 0;
@@ -543,15 +522,15 @@ create_object:
 
 s32 script_object_queue_tag03(u32 identifier, u32 field_1C)
 {
-    Fn8020F998Record record;
-    Fn8020F998Record prerequisite;
-    Fn8020FF44Object *object;
-    Fn8020F998Entity *entity;
+    ScriptObjectQueueTag0aRecord record;
+    ScriptObjectQueueTag0aRecord prerequisite;
+    ScriptObjectQueueTag03Object *object;
+    FieldActor *entity;
 
     if ((u16)identifier == 0xFFFF) {
         entity = player_actor;
     } else {
-        Fn8020F998Lookup *lookup = field_index_spawned_object(identifier);
+        ScriptObjectQueueTag0aLookup *lookup = field_index_spawned_object(identifier);
 
         if (lookup == 0) {
             goto create_object;
@@ -559,7 +538,7 @@ s32 script_object_queue_tag03(u32 identifier, u32 field_1C)
         entity = lookup->entity;
     }
 
-    if (entity != 0 && ((Fn8020F998EntityState *)HOST(entity->state))->activeObject == 0) {
+    if (entity != 0 && ((ScriptObjectQueueTag0aEntityState *)HOST(entity->node_1D8))->activeObject == 0) {
         if (script_slot_object_post(&prerequisite, identifier) != 0) {
             prerequisite.field_18 = 0x1A;
             prerequisite.active = 1;
@@ -570,7 +549,7 @@ s32 script_object_queue_tag03(u32 identifier, u32 field_1C)
     }
 
 create_object:
-    object = arena_allocate_counted_list0(1, sizeof(Fn8020FF44Object));
+    object = arena_allocate_counted_list0(1, sizeof(ScriptObjectQueueTag03Object));
     if (object == 0) {
         return 0;
     }
@@ -580,7 +559,7 @@ create_object:
     object->field_1C = field_1C;
     object->state = 0;
     script_command_post_object(&record, 6, object->identifier, 3,
-                field_script_state.nextId, object);
+                field_script_state.next_id, object);
     record.field_18 = 0x61;
     record.active = 1;
     record.field_1C = 0;
@@ -607,9 +586,9 @@ create_object:
  */
 
 s32 script_prerequisite_queue(u32 identifier) {
-    Fn80210064Record record;
+    ScriptPrerequisiteQueueRecord record;
 
-    if (((void* (*)(Fn80210064Record *, u32))script_slot_object_post)(&record, (u16)identifier) == 0) {
+    if (((void* (*)(ScriptPrerequisiteQueueRecord *, u32))script_slot_object_post)(&record, (u16)identifier) == 0) {
         return 0;
     }
 
@@ -650,17 +629,17 @@ s32 script_prerequisite_queue(u32 identifier) {
 
 s32 script_object_queue_tag22(u32 identifier, s32 field_1C, s32 field_38, s32 field_3C,
                 f32 first, f32 second, f32 third) {
-    Fn8020F998Record record;
-    Fn8020F998Record oldRecord;
-    Fn802100C8Object* object;
-    Fn8020F998Entity* entity;
+    ScriptObjectQueueTag0aRecord record;
+    ScriptObjectQueueTag0aRecord oldRecord;
+    ScriptObjectQueueTag22Object* object;
+    FieldActor* entity;
     u16 shortIdentifier;
 
     shortIdentifier = (u16)identifier;
     if (shortIdentifier == 0xFFFF) {
         entity = player_actor;
     } else {
-        Fn802100C8Lookup* lookup = field_index_spawned_object(shortIdentifier);
+        ScriptObjectQueueTag22Lookup* lookup = field_index_spawned_object(shortIdentifier);
 
         if (lookup == 0) {
             goto create_object;
@@ -668,8 +647,8 @@ s32 script_object_queue_tag22(u32 identifier, s32 field_1C, s32 field_38, s32 fi
         entity = lookup->entity;
     }
 
-    if (entity != 0 && ((Fn8020F998EntityState *)HOST(entity->state))->activeObject == 0) {
-        if (((void* (*)(Fn8020F998Record *, u32))script_slot_object_post)(&oldRecord, shortIdentifier) != 0) {
+    if (entity != 0 && ((ScriptObjectQueueTag0aEntityState *)HOST(entity->node_1D8))->activeObject == 0) {
+        if (((void* (*)(ScriptObjectQueueTag0aRecord *, u32))script_slot_object_post)(&oldRecord, shortIdentifier) != 0) {
             oldRecord.field_18 = 0x1A;
             oldRecord.active = 1;
             oldRecord.field_1C = 0;
@@ -679,7 +658,7 @@ s32 script_object_queue_tag22(u32 identifier, s32 field_1C, s32 field_38, s32 fi
     }
 
 create_object:
-    object = arena_allocate_counted_list0(1, sizeof(Fn802100C8Object));
+    object = arena_allocate_counted_list0(1, sizeof(ScriptObjectQueueTag22Object));
     if (object == 0) {
         debug_print_compiled_out(lbl_802D6658);
     }
@@ -702,7 +681,7 @@ create_object:
     object->field_00 = 0;
 
     script_command_post_object(&record, 6, object->identifier, 0x22,
-                field_script_state.nextId, object);
+                field_script_state.next_id, object);
     record.field_18 = 0x86;
     record.active = 1;
     record.field_1C = 0;
@@ -734,8 +713,8 @@ create_object:
 
 int script_message_show_text(const char *source)
 {
-    Fn8021026CRecord record;
-    Fn8021026CObject *object;
+    ScriptMessageShowTextRecord record;
+    ScriptMessageShowTextObject *object;
 
     if (source == 0) {
         return 0;
@@ -750,12 +729,12 @@ int script_message_show_text(const char *source)
     record.field_30 = GUEST(object);
     object->field_00 = 0;
     object->field_08 = GUEST(script_message_text_copy);
-    script_command_post_object_unlinked(&record, 5, 0, 0, (*(Fn8021026CGlobal *)&field_script_state).field_08, object);
+    script_command_post_object_unlinked(&record, 5, 0, 0, (*(FieldScriptState *)&field_script_state).next_id, object);
     record.field_18 = 0x18;
     record.field_00 = 1;
     record.field_1C = 0;
     record.field_10 = 0;
     script_task_record_insert(&record);
-    (*(Fn8021026CGlobal *)&field_script_state).field_15C8 = 1;
+    (*(FieldScriptState *)&field_script_state).paused_u32 = 1;
     return 1;
 }

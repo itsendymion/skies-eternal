@@ -23,31 +23,31 @@ typedef unsigned short u16;
 typedef unsigned int u32;
 typedef unsigned long uptr;
 
-typedef struct Fn802159E0Header {
+typedef struct AudioStreamRequestHeader {
     u8 pad_00[4];
     u32 offset_04;
     u32 field_08;
     u8 pad_0C[0x10];
     u8 data_1C[0x20];
     u8 pad_3C[0x24];
-} Fn802159E0Header;
+} AudioStreamRequestHeader;
 
-typedef struct Fn802159E0Headers {
-    Fn802159E0Header halves_00[2];
-} Fn802159E0Headers;
+typedef struct AudioStreamRequestHeaders {
+    AudioStreamRequestHeader halves_00[2];
+} AudioStreamRequestHeaders;
 
 typedef struct AudioEntry {
     u8 bytes[0x80];
 } AudioEntry;
 
-_Static_assert(sizeof(Fn802159E0Header) == 0x60, "header half is 0x60 bytes");
-_Static_assert(sizeof(Fn802159E0Headers) == 0xC0, "headers are 0xC0 bytes");
+_Static_assert(sizeof(AudioStreamRequestHeader) == 0x60, "header half is 0x60 bytes");
+_Static_assert(sizeof(AudioStreamRequestHeaders) == 0xC0, "headers are 0xC0 bytes");
 _Static_assert(sizeof(AudioEntry) == 0x80, "stream pool slot keeps its retail size");
 
 extern char audio_stream_right_names[2][0x20];
 extern char audio_stream_left_names[2][0x20];
 extern u8 audio_stream_requests[];
-extern Fn802159E0Headers audio_stream_dsp_headers[2];
+extern AudioStreamRequestHeaders audio_stream_dsp_headers[2];
 extern AudioStreamPool audio_stream_pool;
 extern unsigned char music_request_current[];
 extern u32 audio_stream_current_handle;
@@ -90,12 +90,12 @@ int audio_stream_always_ready(void);
 void audio_stream_start_by_handle(u32 state);
 void audio_stream_dvd_callback(s32 result, void *file_info);
 u32 audio_stream_transfer_callback(u32 arg0, u32 position, u32 arg2, u32 length, u32 user);
-void audio_stream_refill_half(void *arg0);
+void audio_stream_refill_half(void *stream);
 u32 audio_stream_open_paired(void *owner_a, void *owner_b, int kind_wide);
 int audio_stream_configure_slot(void *entry, void *owner, int first_wide, int second_wide);
 s32 audio_stream_claim_slot(AudioStream **out);
 int sound_track_none_loading(void *unused_argument);
-void sound_track_start_loading(void* arg0);
+void sound_track_start_loading(void* path);
 void sound_track_wait_loads(void);
 void audio_stream_stop_request(void *arg0);
 void audio_stream_start_request(void);
@@ -190,7 +190,7 @@ static inline void load_half(void *file_info, void *address)
 }
 
 /* A DSPADPCM header, big-endian as read from the disc, into host order. */
-static inline void header_to_host(Fn802159E0Header *header)
+static inline void header_to_host(AudioStreamRequestHeader *header)
 {
     u8 *bytes = (u8 *)header;
     u32 offset;
@@ -244,7 +244,7 @@ static inline void stop_previous(s32 index)
 static inline u32 load_streams(s32 index)
 {
     AudioStreamRequest *record;
-    Fn802159E0Headers *header;
+    AudioStreamRequestHeaders *header;
     u8 file_info[0x48];
 
     record = &((AudioStreamRequest *)&audio_stream_requests)[index];
@@ -652,9 +652,9 @@ u32 audio_stream_transfer_callback(u32 arg0, u32 position, u32 arg2, u32 length,
  * closes the file once no read is pending. Flips the half each call.
  */
 
-void audio_stream_refill_half(void *arg0)
+void audio_stream_refill_half(void *stream)
 {
-    u8 *entry = (u8 *)arg0;
+    u8 *entry = (u8 *)stream;
     u8 *buffer;
     u32 half_size = *(u32 *)(entry + 0x64) >> 1;
     u32 size = half_size;
@@ -895,8 +895,8 @@ int sound_track_none_loading(void *unused_argument)
 /* --- 0x80216CB4: start loading a track by name --- */
 
 /* Start loading the named stream track (sound_track_load_stream) without a caller buffer. */
-void sound_track_start_loading(void* arg0) {
-    sound_track_load_stream(arg0, 0);
+void sound_track_start_loading(void* path) {
+    sound_track_load_stream(path, 0);
 }
 
 /* --- 0x80216CD8: wait for the pending track loads --- */

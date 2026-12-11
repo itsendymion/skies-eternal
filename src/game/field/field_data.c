@@ -6,6 +6,8 @@
 #include "field_lookup.h"
 #include "uv_slots.h"
 #include "request_queue.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef signed char s8;
 typedef signed short s16;
@@ -17,56 +19,24 @@ typedef unsigned int u32;
 struct Fn800C3518Outer;
 struct RouteTask;
 
-typedef struct Fn80108388Data {
+typedef struct OneMotionActorSetupData {
     s32 count_00;
     char pad_04[0x20];
     s32 id_24;
     s32 value_28;
-} Fn80108388Data;
+} OneMotionActorSetupData;
 
-typedef struct Fn80108388Child {
+typedef struct OneMotionActorSetupChild {
     char pad_00[0x10];
-    unsigned int data_10 /* guest address: Fn80108388Data * */;
-} Fn80108388Child;
+    unsigned int data_10 /* guest address: OneMotionActorSetupData * */;
+} OneMotionActorSetupChild;
 
-typedef struct Fn80108388Object {
-    char pad_00[0x17A];
-    u16 id_17A;
-    char pad_17C[0x18C - 0x17C];
-    f32 speed_18C;
-    f32 turn_190;
-    char pad_194[0x1C8 - 0x194];
-    unsigned int child_1C8 /* guest address: Fn80108388Child * */;
-    char pad_1CC[0x20C - 0x1CC];
-    s32 target_20C;
-    char pad_210[0x24C - 0x210];
-    f32 rate_24C;
-} Fn80108388Object;
-
-typedef struct RouteObject RouteObject;
 typedef struct RouteTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    RouteObject* route_24;
+    FieldActor* route_24;
 } RouteTask;
-
-typedef struct RouteObject {
-    u8 pad_00[0x190];
-    f32 value_190;
-    u8 pad_194[0x4];
-    s32 mode_198;
-    u8 pad_19C[0x70];
-    s32 index_20C;
-    u8 pad_210[0x3C];
-    f32 value_24C;
-} RouteObject;
-
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
 
 typedef struct RoutePath {
     u32 pad_00;
@@ -84,7 +54,7 @@ typedef struct RouteListOwner {
     unsigned int list_10 /* guest address: RouteList * */;
 } RouteListOwner;
 
-typedef struct RouteObject_80108698 {
+typedef struct PathLoopingObjectTaskRouteObject {
     u8 pad_00[0x4];
     s32 field_04;
     u8 pad_08[0xAC];
@@ -99,23 +69,22 @@ typedef struct RouteObject_80108698 {
     f32 value_190;
     u8 pad_194[0x34];
     unsigned int list_owner_1C8 /* guest address: RouteListOwner * */;
-} RouteObject_80108698;
+} PathLoopingObjectTaskRouteObject;
 
-typedef struct RouteTask_80108698 {
+typedef struct PathLoopingObjectTaskRouteTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    RouteObject_80108698* route_24;
-} RouteTask_80108698;
+    PathLoopingObjectTaskRouteObject* route_24;
+} PathLoopingObjectTaskRouteTask;
 
-typedef struct RouteObject_80108828 RouteObject_80108828;
-typedef struct RouteTask_80108828 {
+typedef struct TexturedRouteObjectTaskRouteTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x6];
     f32 value_20;
-    RouteObject_80108828* route_24;
-} RouteTask_80108828;
+    FieldActor* route_24;
+} TexturedRouteObjectTaskRouteTask;
 
 typedef struct RouteRecord {
     s32 count_00;
@@ -127,32 +96,20 @@ typedef struct RouteRecord {
 
 typedef struct RouteOwner {
     u8 pad_00[0x10];
-    unsigned int list_10 /* guest address: RouteList_80108828 * */;
+    unsigned int list_10 /* guest address: TexturedRouteObjectTaskRouteList * */;
     u8 pad_14[0x8];
     unsigned int record_1C /* guest address: RouteRecord * */;
 } RouteOwner;
 
-typedef struct RouteList_80108828 {
+typedef struct TexturedRouteObjectTaskRouteList {
     s32 count_00;
     u8 pad_04[0xC];
     s32 signed_value_10;
     u8 pad_14[0x10];
     u32 value_24;
-} RouteList_80108828;
+} TexturedRouteObjectTaskRouteList;
 
-typedef struct RouteObject_80108828 {
-    u8 pad_00[0xE8];
-    s32 field_E8;
-    s32 field_EC;
-    u8 pad_F0[0x10];
-    unsigned int field_100 /* guest address: void * */;
-    u8 pad_104[0x8C];
-    f32 value_190;
-    u8 pad_194[0x34];
-    unsigned int owner_1C8 /* guest address: RouteOwner * */;
-} RouteObject_80108828;
-
-typedef struct RouteList_801089B8 {
+typedef struct ScriptedScrollingObjectTaskRouteList {
     s32 count_00;
     u8 pad_04[0xC];
     s32 signed_value_10;
@@ -161,22 +118,7 @@ typedef struct RouteList_801089B8 {
     s32 first_24;
     s32 second_28;
     u32 value_2C;
-} RouteList_801089B8;
-
-typedef struct RouteObject_801089B8 {
-    u8 pad_00[0x1C];
-    f32 value_1C;
-    u8 pad_20[0xC4];
-    unsigned int field_E4 /* guest address: void * */;
-    s32 field_E8;
-    s32 field_EC;
-    u8 pad_F0[0x10];
-    unsigned int field_100 /* guest address: void * */;
-    u8 pad_104[0x8C];
-    f32 value_190;
-    u8 pad_194[0x34];
-    unsigned int owner_1C8 /* guest address: RouteOwner * */;
-} RouteObject_801089B8;
+} ScriptedScrollingObjectTaskRouteList;
 
 typedef struct RouteInput {
     s32 code_00;
@@ -184,51 +126,46 @@ typedef struct RouteInput {
     u8 key_08;
 } RouteInput;
 
-typedef struct RouteTask_801089B8 {
+typedef struct ScriptedScrollingObjectTaskRouteTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x6];
     f32 value_20;
-    RouteObject_801089B8* route_24;
-} RouteTask_801089B8;
+    FieldActor* route_24;
+} ScriptedScrollingObjectTaskRouteTask;
 
-typedef struct RouteObject_80108CC4 {
+typedef struct SaloutHandlerTaskRouteObject {
     u8 pad_00[0x17A];
     u16 id_17A;
     u8 pad_17C[0x40];
     unsigned int list_1BC /* guest address: void * */;
-} RouteObject_80108CC4;
+} SaloutHandlerTaskRouteObject;
 
 typedef struct RouteNode {
     u8 pad_00[0x8];
     u32 id_08;
 } RouteNode;
 
-typedef struct GlobalRouteState {
-    u8 pad_00[0x17A];
-    u16 id_17A;
-} GlobalRouteState;
-
-typedef struct RouteTask_80108CC4 {
+typedef struct SaloutHandlerTaskRouteTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    RouteObject_80108CC4* route_24;
-} RouteTask_80108CC4;
+    SaloutHandlerTaskRouteObject* route_24;
+} SaloutHandlerTaskRouteTask;
 
-typedef struct RouteTask_80108DF8 {
+typedef struct SalexitHandlerTaskRouteTask {
     u8 pad_00[0x19];
     u8 state_19;
-} RouteTask_80108DF8;
+} SalexitHandlerTaskRouteTask;
 
-typedef struct Fn80108E30Data {
+typedef struct MapExitRouteTaskData {
     s32 count_00;
     u8 pad_04[0x20];
     s32 id_24;
     s32 value_28;
-} Fn80108E30Data;
+} MapExitRouteTaskData;
 
-typedef struct Fn80108E30Entry {
+typedef struct MapExitRouteTaskEntry {
     u8 pad_00[4];
     u32 id_04;
     u8 pad_08[8];
@@ -238,14 +175,14 @@ typedef struct Fn80108E30Entry {
     u8 pad_50[4];
     f32 angle_54;
     u8 pad_58[0x10];
-} Fn80108E30Entry;
+} MapExitRouteTaskEntry;
 
-typedef struct Fn80108E30Table {
+typedef struct MapExitRouteTaskTable {
     s32 count;
     GuestPtr entries;
-} Fn80108E30Table;
+} MapExitRouteTaskTable;
 
-typedef struct Fn80108E30Route {
+typedef struct MapExitRouteTaskRoute {
     u8 pad_00[0x1BC];
     GuestPtr list_1BC;
     u8 pad_1C0[8];
@@ -253,24 +190,24 @@ typedef struct Fn80108E30Route {
     GuestPtr table_1CC;
     u8 pad_1D0[0x8C];
     GuestPtr exit_25C;
-} Fn80108E30Route;
+} MapExitRouteTaskRoute;
 
-typedef struct Fn80108E30Task {
+typedef struct MapExitRouteTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[6];
     f32 timer_20;
-    Fn80108E30Route *route_24;
-} Fn80108E30Task;
+    MapExitRouteTaskRoute *route_24;
+} MapExitRouteTaskTask;
 
-typedef struct Fn80108E30Target {
+typedef struct MapExitRouteTaskTarget {
     u8 pad_00[0x2A];
     s16 id_2A;
     s16 value_2C;
     s16 value_2E;
-} Fn80108E30Target;
+} MapExitRouteTaskTarget;
 
-typedef struct Fn80108E30Global {
+typedef struct MapExitRouteTaskGlobal {
     u8 pad_00[0x38];
     Vec3f position_38;
     u8 pad_44[4];
@@ -278,15 +215,15 @@ typedef struct Fn80108E30Global {
     u8 pad_4C[0x16C];
     GuestPtr target_1B8;
     GuestPtr list_1BC;
-} Fn80108E30Global;
+} MapExitRouteTaskGlobal;
 
 typedef struct {
     char pad0[0x4];
     u32 key4;
     char pad8[0x60];
-} Fn80109118Record;
+} RouteFileDropNodeRecord;
 
-typedef struct { u32 count0; GuestPtr records4; } Fn80109118Block;
+typedef struct { u32 count0; GuestPtr records4; } RouteFileDropNodeBlock;
 
 typedef struct LookupBlock LookupBlock;
 
@@ -309,22 +246,22 @@ typedef struct LookupRecord {
     char pad_3C[0x2C];
 } LookupRecord;
 
-typedef struct LookupBlock_80109468 {
+typedef struct FieldDataFindRecordLookupBlock {
     u32 count_00;
     GuestPtr records_04;
-} LookupBlock_80109468;
+} FieldDataFindRecordLookupBlock;
 
-typedef struct LookupResult_80109468 {
-    LookupBlock_80109468 *block_00;
+typedef struct FieldDataFindRecordLookupResult {
+    FieldDataFindRecordLookupBlock *block_00;
     LookupRecord *record_04;
     void *value_08;
-} LookupResult_80109468;
+} FieldDataFindRecordLookupResult;
 
-typedef struct LookupRecord_8010953C {
+typedef struct FieldDataDropNodeLookupRecord {
     char pad_00[4];
     u32 key_04;
     char pad_08[0x60];
-} LookupRecord_8010953C;
+} FieldDataDropNodeLookupRecord;
 
 typedef struct LookupEntry {
     u8 pad_00[0x04];
@@ -334,26 +271,26 @@ typedef struct LookupEntry {
     u8 pad_3c[0x2c];
 } LookupEntry;
 
-typedef struct LookupBlock_80109868 {
+typedef struct FieldDataRegistryDrainLookupBlock {
     u32 count_00;
     GuestPtr entries_04;
-} LookupBlock_80109868;
+} FieldDataRegistryDrainLookupBlock;
 
-typedef struct LookupNode_80109A94 {
+typedef struct FieldDataReleasePathLookupNode {
     void *field_00;
     void *block_04;
     void *pending_08;
     char key_0C[0x24];
-    struct LookupNode_80109A94 *next_30;
-} LookupNode_80109A94;
+    struct FieldDataReleasePathLookupNode *next_30;
+} FieldDataReleasePathLookupNode;
 
-typedef struct LookupEntry_80109B8C {
+typedef struct FieldDataTeardownLookupEntry {
     u8 pad_00[0x04];
     u32 selector_04;
     u8 pad_08[0x30];
     GuestPtr resource_38;
     u8 pad_3C[0x2C];
-} LookupEntry_80109B8C;
+} FieldDataTeardownLookupEntry;
 
 typedef struct LookupResource {
     u8 pad_00[0x18];
@@ -367,33 +304,33 @@ typedef struct LookupOwner {
     void *resource_1BC;
 } LookupOwner;
 
-typedef struct LookupRecord_8010A0C0 {
+typedef struct FieldIndexAllocateLookupRecord {
     char pad_00[0x04];
     u32 key_04;
     char pad_08[0x60];
-} LookupRecord_8010A0C0;
+} FieldIndexAllocateLookupRecord;
 
-typedef struct LookupRecord_8010A164 {
+typedef struct FieldIndexSpawnedObjectLookupRecord {
     char pad_00[0x38];
     GuestPtr value_38;
-} LookupRecord_8010A164;
+} FieldIndexSpawnedObjectLookupRecord;
 
-typedef struct LookupRecord_8010A240 {
+typedef struct FieldIndexStoreLookupRecord {
     char pad_00[0x04];
     s32 key_04;
-} LookupRecord_8010A240;
+} FieldIndexStoreLookupRecord;
 
-typedef struct Fn8010A278Ref {
+typedef struct FieldDataSpawnObjectsRef {
     u32 first_00;
     u32 second_04;
-} Fn8010A278Ref;
+} FieldDataSpawnObjectsRef;
 
-typedef struct Fn8010A278Source {
+typedef struct FieldDataSpawnObjectsSource {
     u32 first_00;
     s32 owner_04;
-} Fn8010A278Source;
+} FieldDataSpawnObjectsSource;
 
-typedef struct Fn8010A278Entry {
+typedef struct FieldDataSpawnObjectsEntry {
     u32 handle_00;
     u32 id_04;
     u8 pad_08[8];
@@ -404,54 +341,45 @@ typedef struct Fn8010A278Entry {
     char name_24[0x14];
     GuestPtr field_38;
     u8 pad_3C[0x2C];
-} Fn8010A278Entry;
+} FieldDataSpawnObjectsEntry;
 
-typedef struct Fn8010A278Table {
+typedef struct FieldDataSpawnObjectsTable {
     s32 count_00;
     GuestPtr entries_04;
-} Fn8010A278Table;
+} FieldDataSpawnObjectsTable;
 
-typedef struct Fn8010A278Item {
+typedef struct FieldDataSpawnObjectsItem {
     void *parent_00;
-    Fn8010A278Entry *entry_04;
+    FieldDataSpawnObjectsEntry *entry_04;
     void *object_08;
-} Fn8010A278Item;
+} FieldDataSpawnObjectsItem;
 
-typedef struct Record8010A530 Record8010A530;
-typedef struct Obj8010A530 {
+typedef struct ModifiCallback13Obj {
     char pad_00[0x24];
-    struct Record8010A530 *record_24;
-} Obj8010A530;
+    struct FieldActor *record_24;
+} ModifiCallback13Obj;
 
-typedef struct Record8010A530 {
-    char pad_00[0xe8];
-    u32 word_e8;
-    char pad_ec[0xa0];
-    float value_18c;
-    float value_190;
-} Record8010A530;
-
-_Static_assert(__builtin_offsetof(Fn80108E30Entry, data_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(sizeof(Fn80108E30Entry) == 0x68, "field records are 0x68 bytes");
-_Static_assert(sizeof(Fn80108E30Table) == 8, "the field file header is {count, records}");
-_Static_assert(__builtin_offsetof(Fn80108E30Route, list_1BC) == 0x1BC, "actor model descriptor is retail +0x1BC");
-_Static_assert(__builtin_offsetof(Fn80108E30Route, entry_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn80108E30Route, table_1CC) == 0x1CC, "actor file header slot is retail +0x1CC");
-_Static_assert(__builtin_offsetof(Fn80108E30Route, exit_25C) == 0x25C, "actor +0x25C slot is retail");
-_Static_assert(sizeof(Fn80108E30Route) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80108E30Task, timer_20) == 0x20, "task priority is +0x20 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80108E30Task, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80108E30Global, angle_48) == 0x48, "actor +0x48 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80108E30Global, target_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(__builtin_offsetof(Fn80108E30Global, list_1BC) == 0x1BC, "actor model descriptor is retail +0x1BC");
-_Static_assert(sizeof(Fn80108E30Global) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn80109118Record) == 0x68, "field records are 0x68 bytes");
+_Static_assert(__builtin_offsetof(MapExitRouteTaskEntry, data_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(sizeof(MapExitRouteTaskEntry) == 0x68, "field records are 0x68 bytes");
+_Static_assert(sizeof(MapExitRouteTaskTable) == 8, "the field file header is {count, records}");
+_Static_assert(__builtin_offsetof(MapExitRouteTaskRoute, list_1BC) == 0x1BC, "actor model descriptor is retail +0x1BC");
+_Static_assert(__builtin_offsetof(MapExitRouteTaskRoute, entry_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(MapExitRouteTaskRoute, table_1CC) == 0x1CC, "actor file header slot is retail +0x1CC");
+_Static_assert(__builtin_offsetof(MapExitRouteTaskRoute, exit_25C) == 0x25C, "actor +0x25C slot is retail");
+_Static_assert(sizeof(MapExitRouteTaskRoute) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(MapExitRouteTaskTask, timer_20) == 0x20, "task priority is +0x20 (task.h)");
+_Static_assert(__builtin_offsetof(MapExitRouteTaskTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(MapExitRouteTaskGlobal, angle_48) == 0x48, "actor +0x48 keeps its retail offset");
+_Static_assert(__builtin_offsetof(MapExitRouteTaskGlobal, target_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(__builtin_offsetof(MapExitRouteTaskGlobal, list_1BC) == 0x1BC, "actor model descriptor is retail +0x1BC");
+_Static_assert(sizeof(MapExitRouteTaskGlobal) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(RouteFileDropNodeRecord) == 0x68, "field records are 0x68 bytes");
 _Static_assert(sizeof(LookupRecord) == 0x68, "field records are 0x68 bytes");
-_Static_assert(sizeof(LookupRecord_8010953C) == 0x68, "field records are 0x68 bytes");
+_Static_assert(sizeof(FieldDataDropNodeLookupRecord) == 0x68, "field records are 0x68 bytes");
 _Static_assert(sizeof(LookupEntry) == 0x68, "field records are 0x68 bytes");
-_Static_assert(sizeof(LookupEntry_80109B8C) == 0x68, "field records are 0x68 bytes");
-_Static_assert(sizeof(LookupRecord_8010A0C0) == 0x68, "field records are 0x68 bytes");
-_Static_assert(sizeof(Fn8010A278Entry) == 0x68, "field records are 0x68 bytes");
+_Static_assert(sizeof(FieldDataTeardownLookupEntry) == 0x68, "field records are 0x68 bytes");
+_Static_assert(sizeof(FieldIndexAllocateLookupRecord) == 0x68, "field records are 0x68 bytes");
+_Static_assert(sizeof(FieldDataSpawnObjectsEntry) == 0x68, "field records are 0x68 bytes");
 
 extern char lbl_802B2478[];
 extern char lbl_802B2490[];
@@ -459,7 +387,7 @@ extern char lbl_802B24B0[];
 extern const char lbl_802B24C8[];
 extern u32 event_flag_bits[];
 extern RouteInput party_route;
-extern GlobalRouteState* player_actor;
+extern FieldActor* player_actor;
 extern u16 field_file_request_id;
 extern u32 field_data_registry_count;
 extern char *field_directory;
@@ -472,19 +400,19 @@ extern f32 lbl_80349BD8;
 extern void route_task_release_models(RouteTask* task);
 extern int object_textures_register(struct Fn800C3518Outer *outer);
 extern void player_ship_route_place(Vec3f *position, u32 *angle);
-extern s32 fade_layer_object_shown(RouteObject* route);
+extern s32 fade_layer_object_shown(FieldActor* route);
 extern void light_area_mark_file(void *value);
 extern int light_area_release_file(void *block);
 extern void warp_entry_ids_set(s32 first, s32 second);
-extern void route_object_shown(RouteObject_80108828* route);
-extern void route_task_release(RouteTask_80108828* task);
-extern void *route_script_spawn_new(void *allocator, s32 selector, Fn8010A278Table *table);
+extern void route_object_shown(FieldActor* route);
+extern void route_task_release(TexturedRouteObjectTaskRouteTask* task);
+extern void *route_script_spawn_new(void *allocator, s32 selector, FieldDataSpawnObjectsTable *table);
 extern void route_following_task(struct RouteTask *task);
 extern void ship_shared_table_release_finished(void);
-extern s32 script_actor_step(RouteObject_801089B8* route);
-extern void actor_script_state_free(RouteObject_801089B8* route);
-extern void actor_script_state_create(RouteTask_801089B8* task);
-extern s32 actor_poll_sync_record(Fn80108388Object *object);
+extern s32 script_actor_step(FieldActor* route);
+extern void actor_script_state_free(FieldActor* route);
+extern void actor_script_state_create(ScriptedScrollingObjectTaskRouteTask* task);
+extern s32 actor_poll_sync_record(FieldActor *object);
 extern void *file_request_take_result(void *owner);
 extern void file_request_cancel_owner(void *request);
 extern void *file_request_queue_read_with_callback(const char *path, void (*callback)(void *context, void *result), void *context);
@@ -498,9 +426,9 @@ extern int string_compare_no_case(char *lhs, char *rhs);
 extern void arena_free_list0(void *resource);
 extern void *arena_allocate_counted_flagged_list0(int heap, u32 size);
 extern void *arena_allocate_tracked(unsigned int size);
-extern void route_object_draw_with_textures(RouteObject* route);
-extern void route_object_draw_deferred_fog(RouteObject_80108698* route);
-extern void actor_switch_motion(s32 kind, Fn80108388Object *object, f32 rate);
+extern void route_object_draw_with_textures(FieldActor* route);
+extern void route_object_draw_deferred_fog(PathLoopingObjectTaskRouteObject* route);
+extern void actor_switch_motion(s32 kind, FieldActor *object, f32 rate);
 extern void motion_drive_targets_from_path(RoutePath* path, Vec3f* current, f32 frame, Vec3f* next);
 extern void texcoord_clear_tree_flags(void* field);
 extern void texcoord_translate_tree(void *object, s16 first, s16 second, s32 mode);
@@ -526,34 +454,34 @@ extern char *fn_8025F120(char *, const char *);
 extern void material_set_draw_parameters(s32, s32, s32, s32, s32, s32);
 extern void *memset(void *dest, int value, u32 count);
 
-s8 one_motion_actor_setup(Fn80108388Object *object);
+s8 one_motion_actor_setup(FieldActor *object);
 void one_motion_actor_task(RouteTask* task);
-void path_looping_object_task(RouteTask_80108698* task);
-void textured_route_object_task(RouteTask_80108828* task);
-void scripted_scrolling_object_task(RouteTask_801089B8* task);
+void path_looping_object_task(PathLoopingObjectTaskRouteTask* task);
+void textured_route_object_task(TexturedRouteObjectTaskRouteTask* task);
+void scripted_scrolling_object_task(ScriptedScrollingObjectTaskRouteTask* task);
 void hikaritubu_handler_empty(void);
 void housi_handler_empty(void);
 void route_following_task_forward(struct RouteTask *task);
-void salout_handler_task(RouteTask_80108CC4* task);
-void salexit_handler_task(RouteTask_80108DF8* task);
-void map_exit_route_task(Fn80108E30Task *task);
+void salout_handler_task(SaloutHandlerTaskRouteTask* task);
+void salexit_handler_task(SalexitHandlerTaskRouteTask* task);
+void map_exit_route_task(MapExitRouteTaskTask *task);
 void player_present_flag_task(void *object);
-void route_file_drop_node(int id, Fn80109118Block *target);
+void route_file_drop_node(int id, RouteFileDropNodeBlock *target);
 void *field_record_find_from_file(u32 key, u32 *value);
 void *field_record_find_from_file_twin(u32 key, u32 *value);
 int light_area_file_register(int id, void *value);
 LookupNode *field_data_find_node(char *path);
-int field_data_find_record(u32 key, LookupBlock_80109468 *block, LookupResult_80109468 *result);
+int field_data_find_record(u32 key, FieldDataFindRecordLookupBlock *block, FieldDataFindRecordLookupResult *result);
 void *field_record_spawned_object(u32 key);
-void field_data_drop_node(LookupBlock_80109468 *target);
-void field_data_drop_node_twin(LookupBlock_80109468 *target);
+void field_data_drop_node(FieldDataFindRecordLookupBlock *target);
+void field_data_drop_node_twin(FieldDataFindRecordLookupBlock *target);
 LookupNode *field_data_register(int mode, int id, void *value, const char *name);
 void field_data_register_mode1(void* first, void* second, void* third);
 void field_data_register_mode0(void* first, void* second, void* third);
 void field_data_registry_drain(void);
 void field_data_table_reset(void);
 void field_data_release_path(char *path);
-void field_data_teardown(LookupBlock_80109868 *block);
+void field_data_teardown(FieldDataRegistryDrainLookupBlock *block);
 void *field_data_take_result(void *owner);
 void field_data_publish_read(void *context, RequestResult *request);
 void *field_data_request(char *path, int value);
@@ -563,10 +491,10 @@ void field_index_free(void);
 void field_index_allocate(void);
 void *field_index_spawned_object(u32 key);
 void *field_index_get(u32 key);
-void field_index_store(LookupRecord_8010A240 *record);
+void field_index_store(FieldIndexStoreLookupRecord *record);
 int warp_menu_entry_count(void);
-void field_data_spawn_objects(Fn8010A278Table *table);
-s32 modifi_callback13(Obj8010A530 *obj, Record8010A530 *src);
+void field_data_spawn_objects(FieldDataSpawnObjectsTable *table);
+s32 modifi_callback13(ModifiCallback13Obj *obj, FieldActor *src);
 
 /* --- 0x80108388: set up an actor that plays one motion and sets a flag --- */
 
@@ -580,44 +508,44 @@ s32 modifi_callback13(Obj8010A530 *obj, Record8010A530 *src);
  * Side effects: writes the object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s8 one_motion_actor_setup(Fn80108388Object *object)
+s8 one_motion_actor_setup(FieldActor *object)
 {
-    Fn80108388Data *data;
+    OneMotionActorSetupData *data;
     s32 count;
     s8 result = 4;
-    Fn80108388Child *child;
+    OneMotionActorSetupChild *child;
     s32 id;
     s32 value;
     s8 mode;
 
     object_textures_register((struct Fn800C3518Outer *)object);
-    child = ((Fn80108388Child *)skies_host_address(object->child_1C8));
+    child = ((OneMotionActorSetupChild *)skies_host_address(object->input));
     if (child != 0) {
-        data = ((Fn80108388Data *)skies_host_address(child->data_10));
+        data = ((OneMotionActorSetupData *)skies_host_address(child->data_10));
         if (data != 0) {
             count = data->count_00;
             if (count > 8) {
                 id = data->id_24;
                 if (id == -1 || (id >= 0x600 && id <= 0x77F)) {
-                    object->target_20C = id;
+                    object->angle_20C = id;
                     result = 1;
                 } else {
                     debug_print_compiled_out(lbl_802B2478, id);
                 }
                 value = count > 9 ? data->value_28 : 100;
-                object->rate_24C = (f32)value / 100.0f;
+                object->speed_24C = (f32)value / 100.0f;
             }
         }
     }
     if (result != 4) {
         switch (actor_poll_sync_record(object)) {
         case 1:
-            actor_switch_motion(0, object, object->rate_24C);
+            actor_switch_motion(0, object, object->speed_24C);
             mode = 2;
             break;
         case 2:
-            actor_switch_motion(0, object, -object->rate_24C);
-            object->turn_190 = 0.0f;
+            actor_switch_motion(0, object, -object->speed_24C);
+            object->step_190 = 0.0f;
             mode = 3;
             break;
         default:
@@ -628,8 +556,8 @@ s8 one_motion_actor_setup(Fn80108388Object *object)
         if (value > 0) {
             result = value;
         } else {
-            object->speed_18C = 0.0f;
-            object->turn_190 = 0.0f;
+            object->frame = 0.0f;
+            object->step_190 = 0.0f;
         }
     } else {
         debug_print_compiled_out(lbl_802B2490, object->id_17A);
@@ -651,7 +579,7 @@ s8 one_motion_actor_setup(Fn80108388Object *object)
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 void one_motion_actor_task(RouteTask* task) {
-    RouteObject* route;
+    FieldActor* route;
     s32 result;
 
     route = task->route_24;
@@ -661,12 +589,12 @@ void one_motion_actor_task(RouteTask* task) {
         result = actor_poll_sync_record(route);
         switch (result) {
         case 1:
-            actor_switch_motion(0, route, route->value_24C);
+            actor_switch_motion(0, route, route->speed_24C);
             result = 2;
             break;
         case 2:
-            actor_switch_motion(0, route, -route->value_24C);
-            route->value_190 = 0.0f;
+            actor_switch_motion(0, route, -route->speed_24C);
+            route->step_190 = 0.0f;
             result = 3;
             break;
         default:
@@ -689,11 +617,11 @@ void one_motion_actor_task(RouteTask* task) {
     case 2:
         route_object_draw_with_textures(route);
         if (route->mode_198 == 1) {
-            if (route->index_20C >= 1536) {
-                event_flag_bits[(u32)route->index_20C >> 5] |= 1u << (route->index_20C & 0x1f);
+            if (route->angle_20C >= 1536) {
+                event_flag_bits[(u32)route->angle_20C >> 5] |= 1u << (route->angle_20C & 0x1f);
             }
-            actor_switch_motion(0, route, -route->value_24C);
-            route->value_190 = 0.0f;
+            actor_switch_motion(0, route, -route->speed_24C);
+            route->step_190 = 0.0f;
             task->state_19 = 3;
         }
         break;
@@ -718,8 +646,8 @@ void one_motion_actor_task(RouteTask* task) {
  * Side effects: writes the task and its object; draws; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void path_looping_object_task(RouteTask_80108698* task) {
-    RouteObject_80108698* route;
+void path_looping_object_task(PathLoopingObjectTaskRouteTask* task) {
+    PathLoopingObjectTaskRouteObject* route;
     RouteList* list;
     s32 value;
 
@@ -784,10 +712,10 @@ void path_looping_object_task(RouteTask_80108698* task) {
  * Side effects: writes the task and its object; draws; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void textured_route_object_task(RouteTask_80108828* task) {
-    RouteObject_80108828* route;
+void textured_route_object_task(TexturedRouteObjectTaskRouteTask* task) {
+    FieldActor* route;
     RouteRecord* record;
-    RouteList_80108828* list;
+    TexturedRouteObjectTaskRouteList* list;
     u32 value;
     s32 field_value;
     s32 signed_value;
@@ -798,34 +726,34 @@ void textured_route_object_task(RouteTask_80108828* task) {
     switch (task->state_19) {
     case 0:
     case 0xFE:
-        if (route->field_100 != 0) {
-            texture_cache_register_list(((void *)skies_host_address(route->field_100)));
+        if (route->resource_100 != 0) {
+            texture_cache_register_list(((void *)skies_host_address(route->resource_100)));
         }
 
-        record = ((RouteRecord *)skies_host_address(((RouteOwner *)skies_host_address(route->owner_1C8))->record_1C));
+        record = ((RouteRecord *)skies_host_address(((RouteOwner *)skies_host_address(route->input))->record_1C));
         if (record->count_00 > 0) {
             field_value = record->first_04;
         } else {
             field_value = 0;
         }
-        route->field_E8 = field_value;
-        record = ((RouteRecord *)skies_host_address(((RouteOwner *)skies_host_address(route->owner_1C8))->record_1C));
+        route->current_E8_s32 = field_value;
+        record = ((RouteRecord *)skies_host_address(((RouteOwner *)skies_host_address(route->input))->record_1C));
         if (record->count_00 > 1) {
             field_value = record->second_08;
         } else {
             field_value = 0;
         }
-        route->field_EC = field_value;
+        route->secondary_EC_s32 = field_value;
 
-        list = ((RouteList_80108828 *)skies_host_address(((RouteOwner *)skies_host_address(route->owner_1C8))->list_10));
+        list = ((TexturedRouteObjectTaskRouteList *)skies_host_address(((RouteOwner *)skies_host_address(route->input))->list_10));
         if (list->count_00 > 8) {
             value = list->value_24;
         } else {
             value = 0;
         }
-        route->value_190 = (f32)value / 100.0f;
+        route->step_190 = (f32)value / 100.0f;
 
-        list = ((RouteList_80108828 *)skies_host_address(((RouteOwner *)skies_host_address(route->owner_1C8))->list_10));
+        list = ((TexturedRouteObjectTaskRouteList *)skies_host_address(((RouteOwner *)skies_host_address(route->input))->list_10));
         if (list->count_00 > 3) {
             signed_value = list->signed_value_10;
         } else {
@@ -842,8 +770,8 @@ void textured_route_object_task(RouteTask_80108828* task) {
         break;
 
     case 0xFF:
-        if (route->field_100 != 0) {
-            texture_cache_release_list(((void *)skies_host_address(route->field_100)), 0);
+        if (route->resource_100 != 0) {
+            texture_cache_release_list(((void *)skies_host_address(route->resource_100)), 0);
         }
         route_task_release(task);
         break;
@@ -863,10 +791,10 @@ void textured_route_object_task(RouteTask_80108828* task) {
  * Side effects: writes the task and its object; draws; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void scripted_scrolling_object_task(RouteTask_801089B8* task) {
-    RouteObject_801089B8* route;
+void scripted_scrolling_object_task(ScriptedScrollingObjectTaskRouteTask* task) {
+    FieldActor* route;
     RouteRecord* record;
-    RouteList_801089B8* list;
+    ScriptedScrollingObjectTaskRouteList* list;
     u32 value;
     s32 field_value;
     s32 signed_value;
@@ -881,33 +809,33 @@ void scripted_scrolling_object_task(RouteTask_801089B8* task) {
     switch (task->state_19) {
     case 0:
     case 0xFE:
-        if (route->field_100 != 0) {
-            texture_cache_register_list(((void *)skies_host_address(route->field_100)));
+        if (route->resource_100 != 0) {
+            texture_cache_register_list(((void *)skies_host_address(route->resource_100)));
         }
-        texcoord_clear_tree_flags(((void *)skies_host_address(route->field_E4)));
+        texcoord_clear_tree_flags(((void *)skies_host_address(route->model_E4)));
         actor_script_state_create(task);
-        record = ((RouteRecord *)skies_host_address(((RouteOwner *)skies_host_address(route->owner_1C8))->record_1C));
+        record = ((RouteRecord *)skies_host_address(((RouteOwner *)skies_host_address(route->input))->record_1C));
         if (record->count_00 > 0) {
             field_value = record->first_04;
         } else {
             field_value = 0;
         }
-        route->field_E8 = field_value;
-        record = ((RouteRecord *)skies_host_address(((RouteOwner *)skies_host_address(route->owner_1C8))->record_1C));
+        route->current_E8_s32 = field_value;
+        record = ((RouteRecord *)skies_host_address(((RouteOwner *)skies_host_address(route->input))->record_1C));
         if (record->count_00 > 1) {
             field_value = record->second_08;
         } else {
             field_value = 0;
         }
-        route->field_EC = field_value;
-        list = ((RouteList_801089B8 *)skies_host_address(((RouteOwner *)skies_host_address(route->owner_1C8))->list_10));
+        route->secondary_EC_s32 = field_value;
+        list = ((ScriptedScrollingObjectTaskRouteList *)skies_host_address(((RouteOwner *)skies_host_address(route->input))->list_10));
         if (list->count_00 > 10) {
             value = list->value_2C;
         } else {
             value = 0;
         }
-        route->value_190 = (f32)value / 100.0f;
-        list = ((RouteList_801089B8 *)skies_host_address(((RouteOwner *)skies_host_address(route->owner_1C8))->list_10));
+        route->step_190 = (f32)value / 100.0f;
+        list = ((ScriptedScrollingObjectTaskRouteList *)skies_host_address(((RouteOwner *)skies_host_address(route->input))->list_10));
         if (list->count_00 > 3) {
             signed_value = list->signed_value_10;
         } else {
@@ -920,13 +848,13 @@ void scripted_scrolling_object_task(RouteTask_801089B8* task) {
         break;
     case 10:
         if (party_route.code_00 == 0x74 && (s32)party_route.key_08 == 0x63 &&
-            route->value_1C <= -1.0f) {
+            route->fade <= -1.0f) {
             script_actor_step(task->route_24);
             break;
         }
-        count = ((RouteList_801089B8 *)skies_host_address(((RouteOwner *)skies_host_address(route->owner_1C8))->list_10))->count_00;
-        first = count > 8 ? ((RouteList_801089B8 *)skies_host_address(((RouteOwner *)skies_host_address(route->owner_1C8))->list_10))->first_24 : 0;
-        second = count > 9 ? ((RouteList_801089B8 *)skies_host_address(((RouteOwner *)skies_host_address(route->owner_1C8))->list_10))->second_28 : 0;
+        count = ((ScriptedScrollingObjectTaskRouteList *)skies_host_address(((RouteOwner *)skies_host_address(route->input))->list_10))->count_00;
+        first = count > 8 ? ((ScriptedScrollingObjectTaskRouteList *)skies_host_address(((RouteOwner *)skies_host_address(route->input))->list_10))->first_24 : 0;
+        second = count > 9 ? ((ScriptedScrollingObjectTaskRouteList *)skies_host_address(((RouteOwner *)skies_host_address(route->input))->list_10))->second_28 : 0;
         kind = -1;
         if (first != 0 && second != 0) {
             kind = 2;
@@ -936,10 +864,10 @@ void scripted_scrolling_object_task(RouteTask_801089B8* task) {
             kind = 1;
         }
         if (kind != -1) {
-            texcoord_translate_tree(((void *)skies_host_address(route->field_E4)), first, second, kind);
+            texcoord_translate_tree(((void *)skies_host_address(route->model_E4)), first, second, kind);
         }
         if (script_actor_step(task->route_24) == 0) {
-            list = ((RouteList_801089B8 *)skies_host_address(((RouteOwner *)skies_host_address(route->owner_1C8))->list_10));
+            list = ((ScriptedScrollingObjectTaskRouteList *)skies_host_address(((RouteOwner *)skies_host_address(route->input))->list_10));
             if (list->count_00 > 4) {
                 flags = list->flags_14;
             } else {
@@ -955,8 +883,8 @@ void scripted_scrolling_object_task(RouteTask_801089B8* task) {
         }
         break;
     case 0xFF:
-        if (route->field_100 != 0) {
-            texture_cache_release_list(((void *)skies_host_address(route->field_100)), 0);
+        if (route->resource_100 != 0) {
+            texture_cache_release_list(((void *)skies_host_address(route->resource_100)), 0);
         }
         actor_script_state_free(task->route_24);
         route_task_release(task);
@@ -998,7 +926,7 @@ void route_following_task_forward(struct RouteTask *task) {
  * this route's node, stay in state 0xA; when it leaves, select the route id
  * through script_entry_select_number and return to state 0.
  */
-void salout_handler_task(RouteTask_80108CC4* task) {
+void salout_handler_task(SaloutHandlerTaskRouteTask* task) {
     RouteNode* node;
     s32 found;
 
@@ -1056,7 +984,7 @@ void salout_handler_task(RouteTask_80108CC4* task) {
 /* --- 0x80108DF8: "salexit" handler --- */
 
 /* "salexit" handler (lbl_802E2888): only tears the task down (states 0xFE/0xFF). */
-void salexit_handler_task(RouteTask_80108DF8* task) {
+void salexit_handler_task(SalexitHandlerTaskRouteTask* task) {
     s32 state;
 
     state = task->state_19;
@@ -1070,7 +998,7 @@ void salexit_handler_task(RouteTask_80108DF8* task) {
 
 /* --- 0x80108E30: map-exit route task --- */
 
-#define PLAYER_TARGET() ((Fn80108E30Target *)HOST((*(Fn80108E30Global * *)&player_actor)->target_1B8))
+#define PLAYER_TARGET() ((MapExitRouteTaskTarget *)HOST((*(MapExitRouteTaskGlobal * *)&player_actor)->target_1B8))
 
 /*
  * Departure from the decomp: the actor (the task's
@@ -1096,13 +1024,13 @@ void salexit_handler_task(RouteTask_80108DF8* task) {
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline Fn80108E30Entry *find_entry(Fn80108E30Table *table, int key_wide)
+static inline MapExitRouteTaskEntry *find_entry(MapExitRouteTaskTable *table, int key_wide)
 {
     u16 key = (u16)key_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn80108E30Entry *entry;
+    MapExitRouteTaskEntry *entry;
     s32 i;
 
-    entry = (Fn80108E30Entry *)HOST(table->entries);
+    entry = (MapExitRouteTaskEntry *)HOST(table->entries);
     for (i = table->count; i != 0; i--, entry++) {
         if ((u16)entry->id_04 == key) {
             return entry;
@@ -1111,12 +1039,12 @@ static inline Fn80108E30Entry *find_entry(Fn80108E30Table *table, int key_wide)
     return 0;
 }
 
-void map_exit_route_task(Fn80108E30Task *task)
+void map_exit_route_task(MapExitRouteTaskTask *task)
 {
-    Fn80108E30Route *route;
-    Fn80108E30Entry *entry;
-    Fn80108E30Entry *exit;
-    Fn80108E30Data *data;
+    MapExitRouteTaskRoute *route;
+    MapExitRouteTaskEntry *entry;
+    MapExitRouteTaskEntry *exit;
+    MapExitRouteTaskData *data;
     Vec3f offset;
     u32 angle;
     s32 base_angle;
@@ -1129,9 +1057,9 @@ void map_exit_route_task(Fn80108E30Task *task)
     case 0:
     case 0xFE:
         route = task->route_24;
-        data = (Fn80108E30Data *)HOST(((Fn80108E30Entry *)HOST(route->entry_1C8))->data_10);
+        data = (MapExitRouteTaskData *)HOST(((MapExitRouteTaskEntry *)HOST(route->entry_1C8))->data_10);
         key = data->count_00 > 8 ? data->id_24 : 0;
-        entry = find_entry((Fn80108E30Table *)HOST(route->table_1CC), key);
+        entry = find_entry((MapExitRouteTaskTable *)HOST(route->table_1CC), key);
         route->exit_25C = GUEST(entry);
         if (entry == 0) {
             debug_print_compiled_out(lbl_802B24B0, key);
@@ -1141,28 +1069,28 @@ void map_exit_route_task(Fn80108E30Task *task)
         break;
 
     case 1:
-        if ((*(Fn80108E30Global * *)&player_actor) == 0) {
+        if ((*(MapExitRouteTaskGlobal * *)&player_actor) == 0) {
             break;
         }
-        if ((*(Fn80108E30Global * *)&player_actor)->list_1BC == 0) {
+        if ((*(MapExitRouteTaskGlobal * *)&player_actor)->list_1BC == 0) {
             break;
         }
         route = task->route_24;
-        if (collision_lists_touch(HOST(route->list_1BC), HOST((*(Fn80108E30Global * *)&player_actor)->list_1BC)) == 0) {
+        if (collision_lists_touch(HOST(route->list_1BC), HOST((*(MapExitRouteTaskGlobal * *)&player_actor)->list_1BC)) == 0) {
             break;
         }
-        entry = (Fn80108E30Entry *)HOST(route->entry_1C8);
-        offset.x = (*(Fn80108E30Global * *)&player_actor)->position_38.x - entry->position_44.x;
-        offset.y = (*(Fn80108E30Global * *)&player_actor)->position_38.y - entry->position_44.y;
-        offset.z = (*(Fn80108E30Global * *)&player_actor)->position_38.z - entry->position_44.z;
+        entry = (MapExitRouteTaskEntry *)HOST(route->entry_1C8);
+        offset.x = (*(MapExitRouteTaskGlobal * *)&player_actor)->position_38.x - entry->position_44.x;
+        offset.y = (*(MapExitRouteTaskGlobal * *)&player_actor)->position_38.y - entry->position_44.y;
+        offset.z = (*(MapExitRouteTaskGlobal * *)&player_actor)->position_38.z - entry->position_44.z;
         base_angle = (u16)(182.04445f * entry->angle_54);
-        angle = (u16)(*(Fn80108E30Global * *)&player_actor)->angle_48 - base_angle;
-        exit = (Fn80108E30Entry *)HOST(task->route_24->exit_25C);
-        data = (Fn80108E30Data *)HOST(exit->data_10);
+        angle = (u16)(*(MapExitRouteTaskGlobal * *)&player_actor)->angle_48 - base_angle;
+        exit = (MapExitRouteTaskEntry *)HOST(task->route_24->exit_25C);
+        data = (MapExitRouteTaskData *)HOST(exit->data_10);
         first = data->count_00 > 8 ? data->id_24 : 0;
         second = data->count_00 > 9 ? data->value_28 : 0;
         warp_entry_ids_set(first, second);
-        if ((*(Fn80108E30Global * *)&player_actor)->target_1B8 != 0) {
+        if ((*(MapExitRouteTaskGlobal * *)&player_actor)->target_1B8 != 0) {
             PLAYER_TARGET()->id_2A = first;
             PLAYER_TARGET()->value_2E = -1;
             PLAYER_TARGET()->value_2C = -1;
@@ -1256,12 +1184,12 @@ void player_present_flag_task(void *object)
  *   slots detached here the replay runs on into the next area.
  */
 
-void route_file_drop_node(int id, Fn80109118Block *target) {
+void route_file_drop_node(int id, RouteFileDropNodeBlock *target) {
     LookupNode **link;
     LookupNode *node;
-    Fn80109118Block *block;
+    RouteFileDropNodeBlock *block;
     u32 count;
-    Fn80109118Record *record;
+    RouteFileDropNodeRecord *record;
     u32 key;
 
     if (target != 0) {
@@ -1451,7 +1379,7 @@ LookupNode *field_data_find_node(char *path) {
  * clears the result and returns 0.
  */
 
-int field_data_find_record(u32 key, LookupBlock_80109468 *block, LookupResult_80109468 *result) {
+int field_data_find_record(u32 key, FieldDataFindRecordLookupBlock *block, FieldDataFindRecordLookupResult *result) {
     LookupRecord *record;
     u32 count;
 
@@ -1525,13 +1453,13 @@ void *field_record_spawned_object(u32 key)
  * one record), and lets ship_shared_table_release_finished drop the index users whose records went away.
  */
 
-void field_data_drop_node(LookupBlock_80109468 *target)
+void field_data_drop_node(FieldDataFindRecordLookupBlock *target)
 {
     LookupNode *node;
     LookupNode **link;
-    LookupBlock_80109468 *block;
+    FieldDataFindRecordLookupBlock *block;
     u32 count;
-    LookupRecord_8010953C *record;
+    FieldDataDropNodeLookupRecord *record;
     u32 key;
 
     link = &field_data_registry;
@@ -1588,13 +1516,13 @@ void field_data_drop_node(LookupBlock_80109468 *target)
  * one record), and lets ship_shared_table_release_finished drop the index users whose records went away.
  */
 
-void field_data_drop_node_twin(LookupBlock_80109468 *target)
+void field_data_drop_node_twin(FieldDataFindRecordLookupBlock *target)
 {
     LookupNode *node;
     LookupNode **link;
-    LookupBlock_80109468 *block;
+    FieldDataFindRecordLookupBlock *block;
     u32 count;
-    LookupRecord_8010953C *record;
+    FieldDataDropNodeLookupRecord *record;
     u32 key;
 
     link = &field_data_registry;
@@ -1751,7 +1679,7 @@ void field_data_registry_drain(void)
         node = field_data_registry;
         /* Unnamed or mode-1 head: unlink and free it, then rebuild the index. */
         if (node->key_0C[0] == 0 || node->mode_2C == 1) {
-            LookupBlock_80109868 *block;
+            FieldDataRegistryDrainLookupBlock *block;
 
             block = node->block_04;
             if (block != 0) {
@@ -1773,7 +1701,7 @@ void field_data_registry_drain(void)
                     if (field_record_index != 0) memset(field_record_index, 0, 0x40000);
                     cursor = field_data_registry;
                     while (cursor != 0) {
-                        LookupBlock_80109868 *block = cursor->block_04;
+                        FieldDataRegistryDrainLookupBlock *block = cursor->block_04;
                         if (field_record_index != 0 && block != 0) {
                             entry = HOST(block->entries_04);
                             count = block->count_00;
@@ -1861,10 +1789,10 @@ void field_data_table_reset(void) {
 
 /* --- 0x80109A94: release a field data file by path --- */
 
-static inline LookupNode_80109A94 *find_node_80109A94(char *key) {
-    LookupNode_80109A94 *node;
+static inline FieldDataReleasePathLookupNode *find_node_80109A94(char *key) {
+    FieldDataReleasePathLookupNode *node;
 
-    node = (*(LookupNode_80109A94 * *)&field_data_registry);
+    node = (*(FieldDataReleasePathLookupNode * *)&field_data_registry);
     while (node != 0) {
         if (string_compare_no_case(key, node->key_0C) == 0) {
             return node;
@@ -1875,11 +1803,11 @@ static inline LookupNode_80109A94 *find_node_80109A94(char *key) {
 }
 
 static inline void remove_node(char *path) {
-    LookupNode_80109A94 *node;
-    LookupNode_80109A94 **link;
+    FieldDataReleasePathLookupNode *node;
+    FieldDataReleasePathLookupNode **link;
 
-    link = &(*(LookupNode_80109A94 * *)&field_data_registry);
-    node = (*(LookupNode_80109A94 * *)&field_data_registry);
+    link = &(*(FieldDataReleasePathLookupNode * *)&field_data_registry);
+    node = (*(FieldDataReleasePathLookupNode * *)&field_data_registry);
     while (node != 0) {
         if (fn_8025EF88(node->key_0C, path) == 0) {
             *link = node->next_30;
@@ -1894,7 +1822,7 @@ static inline void remove_node(char *path) {
 
 void field_data_release_path(char *path) {
     char key[0x20];
-    LookupNode_80109A94 *node;
+    FieldDataReleasePathLookupNode *node;
 
     file_path_join_or_split(path, 0, key);
     node = find_node_80109A94(key);
@@ -1936,7 +1864,7 @@ void field_data_release_path(char *path) {
  * index from the remaining files (ship_shared_table_release_finished then drops stale users).
  */
 
-static inline LookupNode *find_node_80109B8C(LookupBlock_80109868 *block) {
+static inline LookupNode *find_node_80109B8C(FieldDataRegistryDrainLookupBlock *block) {
     LookupNode *node;
 
     node = field_data_registry;
@@ -1949,9 +1877,9 @@ static inline LookupNode *find_node_80109B8C(LookupBlock_80109868 *block) {
     return 0;
 }
 
-static inline void release_entries(LookupBlock_80109868 *block) {
+static inline void release_entries(FieldDataRegistryDrainLookupBlock *block) {
     LookupOwner *owner;
-    LookupEntry_80109B8C *entry;
+    FieldDataTeardownLookupEntry *entry;
     LookupResource *resource;
     u32 count;
 
@@ -1973,7 +1901,7 @@ static inline void release_entries(LookupBlock_80109868 *block) {
     }
 }
 
-static inline void remove_node_80109B8C(LookupBlock_80109868 *block) {
+static inline void remove_node_80109B8C(FieldDataRegistryDrainLookupBlock *block) {
     LookupNode **link;
     LookupNode *node;
 
@@ -2007,12 +1935,12 @@ static inline void remove_node_80109B8C(LookupBlock_80109868 *block) {
  *   wrote into freed memory; found under ASan with a free log and lldb, fixed in PR #46
  *   (docs/lessons/texture-scroll-slot-after-free.md).
  */
-void field_data_teardown(LookupBlock_80109868 *block) {
+void field_data_teardown(FieldDataRegistryDrainLookupBlock *block) {
     LookupNode *node;
     LookupNode *cursor;
-    LookupBlock_80109868 *cursor_block;
+    FieldDataRegistryDrainLookupBlock *cursor_block;
     u32 count;
-    LookupEntry_80109B8C *entry;
+    FieldDataTeardownLookupEntry *entry;
     int selector;
 
     if (block == 0) {
@@ -2301,9 +2229,9 @@ void field_index_free(void) {
 void field_index_allocate(void) {
     GuestPtr *table;
     LookupNode *node;
-    LookupBlock_80109468 *block;
+    FieldDataFindRecordLookupBlock *block;
     u32 count;
-    LookupRecord_8010A0C0 *record;
+    FieldIndexAllocateLookupRecord *record;
     u32 key;
 
     table = arena_allocate_counted_flagged_list0(1, 0x40000);
@@ -2354,7 +2282,7 @@ void field_index_allocate(void) {
 void *field_index_spawned_object(u32 key) {
     void *value;
     GuestPtr *table;
-    LookupRecord_8010A164 *record;
+    FieldIndexSpawnedObjectLookupRecord *record;
     LookupNode *node;
     LookupResult result;
 
@@ -2419,7 +2347,7 @@ void *field_index_get(u32 key) {
  */
 
 /* Store a record in the lookup index at its key (0 <= key < 0x10000). */
-void field_index_store(LookupRecord_8010A240 *record) {
+void field_index_store(FieldIndexStoreLookupRecord *record) {
     GuestPtr *table;
     s32 key;
 
@@ -2479,7 +2407,7 @@ int warp_menu_entry_count(void) {
  * task_layer3. The scratch list is freed.
  */
 
-static inline Fn8010A278Item *fn_8010A278_find(Fn8010A278Item *item, s32 count, u32 key)
+static inline FieldDataSpawnObjectsItem *fn_8010A278_find(FieldDataSpawnObjectsItem *item, s32 count, u32 key)
 {
     while (count-- > 0) {
         if (key == (u16)item->entry_04->id_04) {
@@ -2490,23 +2418,23 @@ static inline Fn8010A278Item *fn_8010A278_find(Fn8010A278Item *item, s32 count, 
     return 0;
 }
 
-void field_data_spawn_objects(Fn8010A278Table *table)
+void field_data_spawn_objects(FieldDataSpawnObjectsTable *table)
 {
-    Fn8010A278Item *list;
-    Fn8010A278Item *item;
-    Fn8010A278Entry *entry;
+    FieldDataSpawnObjectsItem *list;
+    FieldDataSpawnObjectsItem *item;
+    FieldDataSpawnObjectsEntry *entry;
     s32 count;
     s32 i;
     s32 resolved;
     s32 matched;
     s32 n;
-    Fn8010A278Item *match;
-    Fn8010A278Ref *target;
-    Fn8010A278Source *source;
+    FieldDataSpawnObjectsItem *match;
+    FieldDataSpawnObjectsRef *target;
+    FieldDataSpawnObjectsSource *source;
     s32 handled;
 
     count = table->count_00;
-    list = arena_allocate_tracked(count * sizeof(Fn8010A278Item));
+    list = arena_allocate_tracked(count * sizeof(FieldDataSpawnObjectsItem));
     if (list == 0) {
         return;
     }
@@ -2580,9 +2508,9 @@ void field_data_spawn_objects(Fn8010A278Table *table)
  * Route callback 13 installed by the "modifi"/"modifi2" handlers: copy the motion
  * frame (+0x18C), rate (+0x190) and motion pointer (+0xE8) from src.
  */
-s32 modifi_callback13(Obj8010A530 *obj, Record8010A530 *src) {
-    obj->record_24->value_18c = src->value_18c;
-    obj->record_24->value_190 = src->value_190;
-    obj->record_24->word_e8 = src->word_e8;
+s32 modifi_callback13(ModifiCallback13Obj *obj, FieldActor *src) {
+    obj->record_24->frame = src->frame;
+    obj->record_24->step_190 = src->step_190;
+    obj->record_24->current_E8 = src->current_E8;
     return 0;
 }

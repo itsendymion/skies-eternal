@@ -5,6 +5,8 @@
 #include "guest.h"
 #include "widescreen_pin.h" /* skies: --widescreen edge pins */
 #include "pad_record.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef unsigned char u8;
 
@@ -14,12 +16,6 @@ typedef short s16;
 typedef float f32;
 typedef signed char s8;
 typedef unsigned short u16;
-
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
 
 typedef struct TypeData {
     s32 type;
@@ -60,7 +56,7 @@ typedef struct State {
 
 typedef struct VecTable {
     u8 pad_00[0x38];
-    Vec3 points[3];
+    Vec3f points[3];
 } VecTable;
 
 typedef struct ExternalObject {
@@ -73,7 +69,7 @@ typedef struct RuntimeState {
     u32 flags_88;
 } RuntimeState;
 
-typedef struct Fn800E2D0CTypeData {
+typedef struct MinimapPointFromWorldTypeData {
     s32 type;
     char pad_04[0x20];
     s32 value_24;
@@ -81,19 +77,19 @@ typedef struct Fn800E2D0CTypeData {
     s32 value_2C;
     s32 value_30;
     u32 value_34;
-} Fn800E2D0CTypeData;
+} MinimapPointFromWorldTypeData;
 
-typedef struct Fn800E2D0CContainer {
+typedef struct MinimapPointFromWorldContainer {
     char pad_00[0x10];
-    unsigned int type_data /* guest address: Fn800E2D0CTypeData * */;
-} Fn800E2D0CContainer;
+    unsigned int type_data /* guest address: MinimapPointFromWorldTypeData * */;
+} MinimapPointFromWorldContainer;
 
-typedef struct Fn800E2D0CState {
+typedef struct MinimapPointFromWorldState {
     char pad_00[0x1C8];
-    unsigned int container /* guest address: Fn800E2D0CContainer * */;
-} Fn800E2D0CState;
+    unsigned int container /* guest address: MinimapPointFromWorldContainer * */;
+} MinimapPointFromWorldState;
 
-typedef struct Fn800E3058TypeData {
+typedef struct MapMarkerDrawOrientedTypeData {
     s32 type;
     u8 pad_04[0x28];
     u32 value_2C;
@@ -101,23 +97,14 @@ typedef struct Fn800E3058TypeData {
     u8 pad_34[4];
     u32 value_38;
     u32 value_3C;
-} Fn800E3058TypeData;
+} MapMarkerDrawOrientedTypeData;
 
-typedef struct Fn800E3058State {
+typedef struct MapMarkerDrawOrientedState {
     u8 pad_00[0x1C8];
     GuestPtr container;
-} Fn800E3058State;
+} MapMarkerDrawOrientedState;
 
-typedef struct Fn800E3058Global {
-    u8 pad_00[0x38];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad_44[4];
-    u32 rotation;
-} Fn800E3058Global;
-
-typedef struct Fn800E3058RenderCommand {
+typedef struct MapMarkerDrawOrientedRenderCommand {
     f32 x;
     f32 y;
     u8 pad_08[4];
@@ -126,9 +113,9 @@ typedef struct Fn800E3058RenderCommand {
     s32 angle;
     void *resource;
     void *callback;
-} Fn800E3058RenderCommand;
+} MapMarkerDrawOrientedRenderCommand;
 
-typedef struct Fn800E3058Frame {
+typedef struct MapMarkerDrawOrientedFrame {
     s16 w_00;
     s16 h_02;
     s16 half_w_04;
@@ -139,45 +126,45 @@ typedef struct Fn800E3058Frame {
     s16 v1_0E;
     s16 key_10;
     s16 pad_12;
-} Fn800E3058Frame;
+} MapMarkerDrawOrientedFrame;
 
-typedef struct Fn800E340CTypeData {
+typedef struct MinimapLayerDrawTypeData {
     s32 type;
     char pad_04[0x28];
     u32 value_2C;
     u32 value_30;
-} Fn800E340CTypeData;
+} MinimapLayerDrawTypeData;
 
-typedef struct Fn800E340CContainer {
+typedef struct MinimapLayerDrawContainer {
     char pad_00[0x10];
-    unsigned int type_data /* guest address: Fn800E340CTypeData * */;
+    unsigned int type_data /* guest address: MinimapLayerDrawTypeData * */;
     char pad_14[0x0C];
     unsigned int resource /* guest address: void * */;
-} Fn800E340CContainer;
+} MinimapLayerDrawContainer;
 
-typedef struct Fn800E36F8Member {
+typedef struct BattleResultsLayoutMember {
     s16 id_00;
     s8 level_02;
     u8 pad_03;
-} Fn800E36F8Member;
+} BattleResultsLayoutMember;
 
-typedef struct Fn800E36F8Stats {
+typedef struct BattleResultsLayoutStats {
     s8 job_00;
     u8 bonus_01;
     u8 pad_02[2];
     s32 exp_04;
     s32 next_08;
-} Fn800E36F8Stats;
+} BattleResultsLayoutStats;
 
-typedef struct Fn800E36F8Growth {
+typedef struct BattleResultsLayoutGrowth {
     s32 progress_00[6];
     s16 step_18[6];
     s8 count_24[6];
     s16 total_2A[6];
     u8 pad_36[2];
-} Fn800E36F8Growth;
+} BattleResultsLayoutGrowth;
 
-typedef struct Fn800E36F8Status {
+typedef struct BattleResultsLayoutStatus {
     u8 active_00;
     u8 pad_01;
     u8 mode_02;
@@ -187,37 +174,37 @@ typedef struct Fn800E36F8Status {
     u8 learned_17;
     u8 pad_18[6];
     s8 list_1E[36];
-} Fn800E36F8Status;
+} BattleResultsLayoutStatus;
 
-typedef struct Fn800E36F8Slot {
+typedef struct BattleResultsLayoutSlot {
     s16 current_00;
     s8 shown_02[2];
     s16 kind_04[2];
     s16 widgets_08[2];
     f32 value_0C[2];
-} Fn800E36F8Slot;
+} BattleResultsLayoutSlot;
 
-typedef struct Fn800E36F8Widget {
+typedef struct BattleResultsLayoutWidget {
     u8 pad_00[4];
     f32 x_04;
     f32 y_08;
     u8 pad_0C[0x60];
-} Fn800E36F8Widget;
+} BattleResultsLayoutWidget;
 
-typedef struct Fn800E36F8Link {
+typedef struct BattleResultsLayoutLink {
     s16 target_00;
     s16 value_02;
-} Fn800E36F8Link;
+} BattleResultsLayoutLink;
 
-typedef struct Fn800E36F8Event {
+typedef struct BattleResultsLayoutEvent {
     u8 pad_00[4];
     s16 type_04;
     s16 value_06;
     s16 flags_08;
     s16 value_0A;
-} Fn800E36F8Event;
+} BattleResultsLayoutEvent;
 
-typedef struct Fn800E36F8Screen {
+typedef struct BattleResultsLayoutScreen {
     u32 escaped_00;
     u32 state_04;
     u32 done_08;
@@ -228,7 +215,7 @@ typedef struct Fn800E36F8Screen {
     s32 remaining_1C;
     s32 bonus_20;
     s32 shown_24;
-    Fn800E36F8Member members_28[3];
+    BattleResultsLayoutMember members_28[3];
     s8 pending_34[4];
     s8 mode_38[4];
     u8 pad_3C[4];
@@ -236,26 +223,26 @@ typedef struct Fn800E36F8Screen {
     s32 added_44;
     s32 value_48;
     f32 fade_4C;
-    Fn800E36F8Stats stats_50[4];
-    Fn800E36F8Growth growth_80[4];
+    BattleResultsLayoutStats stats_50[4];
+    BattleResultsLayoutGrowth growth_80[4];
     u8 pad_160[0x60];
-    Fn800E36F8Status status_1C0[4];
-    Fn800E36F8Slot slots_2C8[4];
+    BattleResultsLayoutStatus status_1C0[4];
+    BattleResultsLayoutSlot slots_2C8[4];
     f32 values_318[22];
     u8 panels_370[22][0x18];
-    Fn800E36F8Widget widgets_580[22];
+    BattleResultsLayoutWidget widgets_580[22];
     u8 growth_EC8[4][0x6E];
-    Fn800E36F8Slot entries_1080[4];
+    BattleResultsLayoutSlot entries_1080[4];
     u8 pad_10D0[0x420];
     s16 event_index_14F0;
     s16 levelled_14F2;
     u8 pad_14F4[2];
-    Fn800E36F8Link links_14F6[16];
+    BattleResultsLayoutLink links_14F6[16];
     u8 pad_1536[2];
-    Fn800E36F8Event events_1538[16];
-} Fn800E36F8Screen;
+    BattleResultsLayoutEvent events_1538[16];
+} BattleResultsLayoutScreen;
 
-typedef struct Fn800E36F8Record {
+typedef struct BattleResultsLayoutRecord {
     s8 job_00;
     u8 active_01;
     s8 type_02;
@@ -268,18 +255,18 @@ typedef struct Fn800E36F8Record {
     s16 values_2C[9];
     s8 bits_3E[5];
     u8 pad_43;
-} Fn800E36F8Record;
+} BattleResultsLayoutRecord;
 
-typedef struct Fn800E36F8Config {
+typedef struct BattleResultsLayoutConfig {
     s32 exp_00;
     s32 gold_04;
     s32 total_08;
-    Fn800E36F8Member members_0C[3];
+    BattleResultsLayoutMember members_0C[3];
     s16 flags_18;
     u8 pad_1A[2];
     void *tables_1C;
-    Fn800E36F8Record records_20[4];
-} Fn800E36F8Config;
+    BattleResultsLayoutRecord records_20[4];
+} BattleResultsLayoutConfig;
 
 _Static_assert(__builtin_offsetof(Container, type_data) == 0x10, "record parameter list is retail +0x10");
 _Static_assert(__builtin_offsetof(Container, resource) == 0x20, "record texture list is retail +0x20");
@@ -292,14 +279,14 @@ _Static_assert(sizeof(Route) <= 0x270, "the actor payload is 0x270 bytes");
 _Static_assert(__builtin_offsetof(State, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(__builtin_offsetof(ExternalObject, value_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(__builtin_offsetof(Container, resource) == 0x20, "record texture resource is retail +0x20");
-_Static_assert(__builtin_offsetof(Fn800E3058State, container) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn800E3058State) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn800E3058Frame) == 0x14, "a frame-table record is 0x14 bytes");
+_Static_assert(__builtin_offsetof(MapMarkerDrawOrientedState, container) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(MapMarkerDrawOrientedState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(MapMarkerDrawOrientedFrame) == 0x14, "a frame-table record is 0x14 bytes");
 
 extern char lbl_802B1B20[];
-extern Fn800E3058Frame minimap_marker_frame[];
+extern MapMarkerDrawOrientedFrame minimap_marker_frame[];
 extern void *minimap_slots[];
-extern Fn800E36F8Config battle_result;
+extern BattleResultsLayoutConfig battle_result;
 extern RuntimeState event_flag_bits;
 extern int minimap_registered_count;
 extern int minimap_dirty;
@@ -318,8 +305,8 @@ extern void route_task_release(State *state);
 extern s32 message_window_is_showing(void);
 extern f32 player_variant_camera_value(void);
 extern s32 player_action_class(void);
-extern void panel_record_set_animation_state(Fn800E36F8Widget *widget, s32 duration, int delay);
-extern void panel_record_start_two_axis(Fn800E36F8Widget *widget, s32 duration, s32 mode, f32 first, f32 second);
+extern void panel_record_set_animation_state(BattleResultsLayoutWidget *widget, s32 duration, int delay);
+extern void panel_record_start_two_axis(BattleResultsLayoutWidget *widget, s32 duration, s32 mode, f32 first, f32 second);
 extern s32 draw_context_pop(void *destination);
 extern void sprite_file_release(void* ptr);
 extern void sprite_file_load_by_path(void* dst, void* src);
@@ -347,9 +334,9 @@ extern s32 render_texture_select_list(void *resource);
 extern void *memset(void *ptr, s32 value, unsigned int size);
 
 void map_trail_task(State *state);
-void minimap_point_from_world(s32 mode, Fn800E2D0CState *state, f32 *out_x, f32 *out_y, f32 x, f32 y, f32 z);
-void map_marker_draw_oriented(Fn800E3058State *state, f32 depth);
-void minimap_layer_draw(Fn800E2D0CState *state, f32 depth, s32 value);
+void minimap_point_from_world(s32 mode, MinimapPointFromWorldState *state, f32 *out_x, f32 *out_y, f32 x, f32 y, f32 z);
+void map_marker_draw_oriented(MapMarkerDrawOrientedState *state, f32 depth);
+void minimap_layer_draw(MinimapPointFromWorldState *state, f32 depth, s32 value);
 void ship_battle_transition_hook_stub(void);
 void minimap_clear_dirty_flags(void);
 void field_owner_table_reset(void);
@@ -403,7 +390,7 @@ void map_trail_task(State *state)
     f32 value1;
     f32 value2;
     s32 i;
-    Vec3 *points;
+    Vec3f *points;
 
     switch (state->status_19) {
     case 0:
@@ -424,7 +411,7 @@ void map_trail_task(State *state)
             (event_flag_bits.flags_88 & 0x40) != 0 || message_window_is_showing() == 1) {
             return;
         }
-        points = (Vec3 *)HOST(route->points_25C);
+        points = (Vec3f *)HOST(route->points_25C);
         time = player_variant_camera_value();
         if ((pad_record_table[0]->pressed & 0x200) != 0 &&
             player_action_class() == 0) {
@@ -503,33 +490,33 @@ static inline s32 fn_800E2D0CAdd(s32 left, s32 right) {
  * Side effects: writes the outputs.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void minimap_point_from_world(s32 mode, Fn800E2D0CState *state, f32 *out_x,
+void minimap_point_from_world(s32 mode, MinimapPointFromWorldState *state, f32 *out_x,
                  f32 *out_y, f32 x, f32 y, f32 z) {
     s32 value;
     s32 previous;
     f32 normalized_y;
     f32 normalized_x;
 
-    if (((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->type > 8) {
-        value = ((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->value_24;
+    if (((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->type > 8) {
+        value = ((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->value_24;
     } else {
         value = 0;
     }
     previous = value;
-    value = fn_800E2D0CAdd((((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->type > 10
-                                ? ((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->value_2C
+    value = fn_800E2D0CAdd((((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->type > 10
+                                ? ((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->value_2C
                                 : 0),
                            previous);
     normalized_x = (f32)value;
 
-    if (((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->type > 9) {
-        value = ((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->value_28;
+    if (((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->type > 9) {
+        value = ((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->value_28;
     } else {
         value = 0;
     }
     previous = value;
-    value = fn_800E2D0CAdd((((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->type > 11
-                                ? ((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->value_30
+    value = fn_800E2D0CAdd((((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->type > 11
+                                ? ((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->value_30
                                 : 0),
                            previous);
     normalized_y = (f32)value;
@@ -537,15 +524,15 @@ void minimap_point_from_world(s32 mode, Fn800E2D0CState *state, f32 *out_x,
     if (mode == 0) {
         u32 divisor;
 
-        if (((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->type > 12) {
-            divisor = ((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->value_34;
+        if (((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->type > 12) {
+            divisor = ((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->value_34;
         } else {
             divisor = 0;
         }
         *out_x = normalized_x + x / (f32)divisor;
 
-        if (((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->type > 12) {
-            divisor = ((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->value_34;
+        if (((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->type > 12) {
+            divisor = ((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->value_34;
         } else {
             divisor = 0;
         }
@@ -553,15 +540,15 @@ void minimap_point_from_world(s32 mode, Fn800E2D0CState *state, f32 *out_x,
     } else if (mode == 1) {
         u32 divisor;
 
-        if (((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->type > 12) {
-            divisor = ((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->value_34;
+        if (((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->type > 12) {
+            divisor = ((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->value_34;
         } else {
             divisor = 0;
         }
         *out_x = normalized_x + x / (f32)divisor;
 
-        if (((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->type > 12) {
-            divisor = ((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->value_34;
+        if (((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->type > 12) {
+            divisor = ((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->value_34;
         } else {
             divisor = 0;
         }
@@ -569,15 +556,15 @@ void minimap_point_from_world(s32 mode, Fn800E2D0CState *state, f32 *out_x,
     } else if (mode == 2) {
         u32 divisor;
 
-        if (((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->type > 12) {
-            divisor = ((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->value_34;
+        if (((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->type > 12) {
+            divisor = ((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->value_34;
         } else {
             divisor = 0;
         }
         *out_x = normalized_x + z / (f32)divisor;
 
-        if (((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->type > 12) {
-            divisor = ((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->value_34;
+        if (((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->type > 12) {
+            divisor = ((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->value_34;
         } else {
             divisor = 0;
         }
@@ -585,15 +572,15 @@ void minimap_point_from_world(s32 mode, Fn800E2D0CState *state, f32 *out_x,
     } else if (mode == 3) {
         u32 divisor;
 
-        if (((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->type > 12) {
-            divisor = ((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->value_34;
+        if (((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->type > 12) {
+            divisor = ((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->value_34;
         } else {
             divisor = 0;
         }
         *out_x = normalized_x - z / (f32)divisor;
 
-        if (((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->type > 12) {
-            divisor = ((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->value_34;
+        if (((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->type > 12) {
+            divisor = ((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->value_34;
         } else {
             divisor = 0;
         }
@@ -601,15 +588,15 @@ void minimap_point_from_world(s32 mode, Fn800E2D0CState *state, f32 *out_x,
     } else if (mode == 4) {
         u32 divisor;
 
-        if (((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->type > 12) {
-            divisor = ((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->value_34;
+        if (((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->type > 12) {
+            divisor = ((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->value_34;
         } else {
             divisor = 0;
         }
         *out_x = normalized_x - z / (f32)divisor;
 
-        if (((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->type > 12) {
-            divisor = ((Fn800E2D0CTypeData *)skies_host_address(((Fn800E2D0CContainer *)skies_host_address(state->container))->type_data))->value_34;
+        if (((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->type > 12) {
+            divisor = ((MinimapPointFromWorldTypeData *)skies_host_address(((MinimapPointFromWorldContainer *)skies_host_address(state->container))->type_data))->value_34;
         } else {
             divisor = 0;
         }
@@ -621,7 +608,7 @@ void minimap_point_from_world(s32 mode, Fn800E2D0CState *state, f32 *out_x,
 
 #define CONTAINER_800E3058(state) ((Container *)HOST((state)->container))
 
-#define TYPE_DATA_800E3058(state) ((Fn800E3058TypeData *)HOST(CONTAINER_800E3058(state)->type_data))
+#define TYPE_DATA_800E3058(state) ((MapMarkerDrawOrientedTypeData *)HOST(CONTAINER_800E3058(state)->type_data))
 
 /*
  * Departure from the decomp: the actor (a 0x270-byte payload) keeps its retail layout, so its field record slot
@@ -654,12 +641,12 @@ void minimap_point_from_world(s32 mode, Fn800E2D0CState *state, f32 *out_x,
  * Confirmed: the opening replay's Arcwind Point at 4:3, 16:9 and 21:9;
  *   docs/widescreen.md "Edge pinning".
  */
-void map_marker_draw_oriented(Fn800E3058State *state, f32 depth)
+void map_marker_draw_oriented(MapMarkerDrawOrientedState *state, f32 depth)
 {
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT); /* skies: --widescreen edge pin */
-    Vec3 transformed;
-    Vec3 position;
-    Fn800E3058RenderCommand command;
+    Vec3f transformed;
+    Vec3f position;
+    MapMarkerDrawOrientedRenderCommand command;
     f32 x_offset;
     f32 z_offset;
     f32 output_x;
@@ -670,8 +657,8 @@ void map_marker_draw_oriented(Fn800E3058State *state, f32 depth)
                    ? TYPE_DATA_800E3058(state)->value_38
                    : 0;
 
-    minimap_point_from_world(rotation, state, &position.x, &position.z, (*(Fn800E3058Global * *)&player_actor)->x,
-                (*(Fn800E3058Global * *)&player_actor)->y, (*(Fn800E3058Global * *)&player_actor)->z);
+    minimap_point_from_world(rotation, state, &position.x, &position.z, (*(FieldActor * *)&player_actor)->position.x,
+                (*(FieldActor * *)&player_actor)->position.y, (*(FieldActor * *)&player_actor)->position.z);
 
     x_offset = 64.0f + (f32)(TYPE_DATA_800E3058(state)->type > 10
                                         ? TYPE_DATA_800E3058(state)->value_2C
@@ -697,7 +684,7 @@ void map_marker_draw_oriented(Fn800E3058State *state, f32 depth)
         render_matrix_transform_direction(matrix, &position, &transformed);
     }
 
-    command.angle = 0x8000 - ((*(Fn800E3058Global * *)&player_actor)->rotation & 0xFFFF);
+    command.angle = 0x8000 - ((*(FieldActor * *)&player_actor)->angle_u32 & 0xFFFF);
     output_x = transformed.x + x_offset;
     output_y = transformed.z + z_offset;
     rotation = TYPE_DATA_800E3058(state)->type > 14
@@ -766,26 +753,26 @@ void map_marker_draw_oriented(Fn800E3058State *state, f32 depth)
  * Confirmed: the opening replay's Arcwind Point (frames 13010-15540) at 4:3, 16:9 and
  *   21:9; docs/widescreen.md "Edge pinning".
  */
-void minimap_layer_draw(Fn800E2D0CState *state, f32 depth, s32 value) {
+void minimap_layer_draw(MinimapPointFromWorldState *state, f32 depth, s32 value) {
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT); /* skies: --widescreen edge pin */
     f32 values[8];
     u32 x;
     u32 y;
 
     route_object_push_draw_context(state);
-    render_texture_select_list(((void *)skies_host_address(((Fn800E340CContainer *)skies_host_address(state->container))->resource)));
+    render_texture_select_list(((void *)skies_host_address(((MinimapLayerDrawContainer *)skies_host_address(state->container))->resource)));
     sprite_rect_begin(1);
     sprite_rect_bind_texture_and_colour(value, -1);
 
-    if (((Fn800E340CTypeData *)skies_host_address(((Fn800E340CContainer *)skies_host_address(state->container))->type_data))->type > 10) {
-        x = ((Fn800E340CTypeData *)skies_host_address(((Fn800E340CContainer *)skies_host_address(state->container))->type_data))->value_2C;
+    if (((MinimapLayerDrawTypeData *)skies_host_address(((MinimapLayerDrawContainer *)skies_host_address(state->container))->type_data))->type > 10) {
+        x = ((MinimapLayerDrawTypeData *)skies_host_address(((MinimapLayerDrawContainer *)skies_host_address(state->container))->type_data))->value_2C;
     } else {
         x = 0;
     }
     values[0] = (f32)x;
 
-    if (((Fn800E340CTypeData *)skies_host_address(((Fn800E340CContainer *)skies_host_address(state->container))->type_data))->type > 11) {
-        y = ((Fn800E340CTypeData *)skies_host_address(((Fn800E340CContainer *)skies_host_address(state->container))->type_data))->value_30;
+    if (((MinimapLayerDrawTypeData *)skies_host_address(((MinimapLayerDrawContainer *)skies_host_address(state->container))->type_data))->type > 11) {
+        y = ((MinimapLayerDrawTypeData *)skies_host_address(((MinimapLayerDrawContainer *)skies_host_address(state->container))->type_data))->value_30;
     } else {
         y = 0;
     }
@@ -966,46 +953,46 @@ void battle_results_allocate(void) {
 /* Result-screen state; layouts shared with battle_results_step / level_up_flag_pending / battle_results_award_experience / level_up_queue_draw.
  * Field names are hypotheses from those units; widths/offsets follow retail accesses. */
 
-static inline Fn800E36F8Widget *slot_widget(Fn800E36F8Screen *screen, int i_wide)
+static inline BattleResultsLayoutWidget *slot_widget(BattleResultsLayoutScreen *screen, int i_wide)
 { s16 i = (s16)i_wide; /* skies: narrowed on entry, as on PowerPC */
     return &screen->widgets_580[screen->slots_2C8[i].widgets_08[screen->slots_2C8[i].current_00]];
 }
 
-static inline s16 slot_current(Fn800E36F8Screen *screen, int i_wide)
+static inline s16 slot_current(BattleResultsLayoutScreen *screen, int i_wide)
 { s16 i = (s16)i_wide; /* skies: narrowed on entry, as on PowerPC */
     return screen->slots_2C8[i].current_00;
 }
 
-static inline Fn800E36F8Widget *get_widget(int index_wide)
+static inline BattleResultsLayoutWidget *get_widget(int index_wide)
 { s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
-    return &(*(Fn800E36F8Screen * *)&battle_results_state)->widgets_580[index];
+    return &(*(BattleResultsLayoutScreen * *)&battle_results_state)->widgets_580[index];
 }
 
-static inline Fn800E36F8Slot *get_slot(int index_wide)
+static inline BattleResultsLayoutSlot *get_slot(int index_wide)
 { s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn800E36F8Slot *slot = &(*(Fn800E36F8Screen * *)&battle_results_state)->slots_2C8[index];
+    BattleResultsLayoutSlot *slot = &(*(BattleResultsLayoutScreen * *)&battle_results_state)->slots_2C8[index];
 
     return slot;
 }
 
-static inline Fn800E36F8Slot *get_entry(int index_wide)
+static inline BattleResultsLayoutSlot *get_entry(int index_wide)
 { s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn800E36F8Slot *entry = &(*(Fn800E36F8Screen * *)&battle_results_state)->entries_1080[index];
+    BattleResultsLayoutSlot *entry = &(*(BattleResultsLayoutScreen * *)&battle_results_state)->entries_1080[index];
 
     return entry;
 }
 
 static inline void push_event(int type_wide, int value_wide)
 { s16 type = (s16)type_wide; s16 value = (s16)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    s16 index = (*(Fn800E36F8Screen * *)&battle_results_state)->event_index_14F0;
-    Fn800E36F8Event *event;
+    s16 index = (*(BattleResultsLayoutScreen * *)&battle_results_state)->event_index_14F0;
+    BattleResultsLayoutEvent *event;
 
     if (index < 0xE) {
-        (*(Fn800E36F8Screen * *)&battle_results_state)->event_index_14F0 = index + 1;
+        (*(BattleResultsLayoutScreen * *)&battle_results_state)->event_index_14F0 = index + 1;
     } else {
-        (*(Fn800E36F8Screen * *)&battle_results_state)->event_index_14F0 = 0;
+        (*(BattleResultsLayoutScreen * *)&battle_results_state)->event_index_14F0 = 0;
     }
-    event = &(*(Fn800E36F8Screen * *)&battle_results_state)->events_1538[index];
+    event = &(*(BattleResultsLayoutScreen * *)&battle_results_state)->events_1538[index];
     event->type_04 = type;
     event->value_06 = value;
     event->flags_08 = 0;
@@ -1015,25 +1002,25 @@ static inline void push_event(int type_wide, int value_wide)
 
 static inline void show_active_slots(void)
 {
-    Fn800E36F8Widget *widget;
+    BattleResultsLayoutWidget *widget;
     s32 channel;
     s16 delay;
 
-    for (channel = 0; channel < (*(Fn800E36F8Screen * *)&battle_results_state)->count_0C; channel++) {
-        if ((*(Fn800E36F8Screen * *)&battle_results_state)->status_1C0[channel].active_00 != 0) {
+    for (channel = 0; channel < (*(BattleResultsLayoutScreen * *)&battle_results_state)->count_0C; channel++) {
+        if ((*(BattleResultsLayoutScreen * *)&battle_results_state)->status_1C0[channel].active_00 != 0) {
             s16 id;
 
-            widget = slot_widget((*(Fn800E36F8Screen * *)&battle_results_state), channel);
+            widget = slot_widget((*(BattleResultsLayoutScreen * *)&battle_results_state), channel);
             widget->x_04 = 320.0f;
             widget->y_08 = 0.0f;
             panel_record_start_two_axis(widget, 6, -1, 0.0f, 0.0f);
             delay = channel + 10;
             panel_record_set_animation_state(widget, 15, delay);
-            (*(Fn800E36F8Screen * *)&battle_results_state)->slots_2C8[channel].shown_02[slot_current((*(Fn800E36F8Screen * *)&battle_results_state), channel)] = 1;
+            (*(BattleResultsLayoutScreen * *)&battle_results_state)->slots_2C8[channel].shown_02[slot_current((*(BattleResultsLayoutScreen * *)&battle_results_state), channel)] = 1;
             id = channel + 16;
             push_event(6, id);
         } else {
-            widget = slot_widget((*(Fn800E36F8Screen * *)&battle_results_state), channel);
+            widget = slot_widget((*(BattleResultsLayoutScreen * *)&battle_results_state), channel);
             widget->x_04 = 320.0f;
             widget->y_08 = 0.0f;
             panel_record_start_two_axis(widget, 1, -1, 320.0f, 0.0f);
@@ -1059,14 +1046,14 @@ void battle_results_layout(void)
         -500.0f, -525.0f, -550.0f, -575.0f, -100.0f, -125.0f, -150.0f, -175.0f,
         -200.0f, -225.0f, -250.0f, -275.0f, -600.0f, -650.0f,
     };
-    Fn800E36F8Widget *widget;
-    Fn800E36F8Slot *slot;
-    Fn800E36F8Slot *entry;
-    Fn800E36F8Config *config;
-    Fn800E36F8Record *record;
-    Fn800E36F8Stats *stats;
-    Fn800E36F8Growth *growth;
-    Fn800E36F8Status *status;
+    BattleResultsLayoutWidget *widget;
+    BattleResultsLayoutSlot *slot;
+    BattleResultsLayoutSlot *entry;
+    BattleResultsLayoutConfig *config;
+    BattleResultsLayoutRecord *record;
+    BattleResultsLayoutStats *stats;
+    BattleResultsLayoutGrowth *growth;
+    BattleResultsLayoutStatus *status;
     s16 i;
     s16 j;
     s16 n;
@@ -1078,10 +1065,10 @@ void battle_results_layout(void)
         widget->y_08 = 0.0f;
         panel_record_start_two_axis(widget, 1, -1, 0.0f, 0.0f);
         panel_record_set_animation_state(widget, 15, 0);
-        (*(Fn800E36F8Screen * *)&battle_results_state)->values_318[i] = defaults[i];
+        (*(BattleResultsLayoutScreen * *)&battle_results_state)->values_318[i] = defaults[i];
     }
 
-    widget = &(*(Fn800E36F8Screen * *)&battle_results_state)->widgets_580[21];
+    widget = &(*(BattleResultsLayoutScreen * *)&battle_results_state)->widgets_580[21];
     widget->x_04 = 0.0f;
     widget->y_08 = 120.0f;
     panel_record_start_two_axis(widget, 1, -1, 0.0f, 120.0f);
@@ -1089,17 +1076,17 @@ void battle_results_layout(void)
 
     for (i = 0; i < 4; i++) {
         slot = get_slot(i);
-        memset(slot, 0, sizeof(Fn800E36F8Slot));
+        memset(slot, 0, sizeof(BattleResultsLayoutSlot));
         slot->widgets_08[slot->current_00] = i + 4;
         slot->kind_04[slot->current_00] = 1;
-        slot->value_0C[slot->current_00] = (*(Fn800E36F8Screen * *)&battle_results_state)->values_318[i + 4];
+        slot->value_0C[slot->current_00] = (*(BattleResultsLayoutScreen * *)&battle_results_state)->values_318[i + 4];
 
         entry = get_entry(i);
-        memset(entry, 0, sizeof(Fn800E36F8Slot));
+        memset(entry, 0, sizeof(BattleResultsLayoutSlot));
         entry->widgets_08[0] = i + 12;
         entry->kind_04[0] = i;
-        entry->value_0C[0] = (*(Fn800E36F8Screen * *)&battle_results_state)->values_318[i + 12];
-        widget = &(*(Fn800E36F8Screen * *)&battle_results_state)->widgets_580[i + 12];
+        entry->value_0C[0] = (*(BattleResultsLayoutScreen * *)&battle_results_state)->values_318[i + 12];
+        widget = &(*(BattleResultsLayoutScreen * *)&battle_results_state)->widgets_580[i + 12];
         widget->x_04 = -320.0f;
         widget->y_08 = 0.0f;
         panel_record_start_two_axis(widget, 1, -1, -320.0f, 0.0f);
@@ -1107,72 +1094,72 @@ void battle_results_layout(void)
 
         entry->widgets_08[1] = i + 16;
         entry->kind_04[1] = i + 4;
-        entry->value_0C[1] = (*(Fn800E36F8Screen * *)&battle_results_state)->values_318[i + 16];
-        widget = &(*(Fn800E36F8Screen * *)&battle_results_state)->widgets_580[i + 16];
+        entry->value_0C[1] = (*(BattleResultsLayoutScreen * *)&battle_results_state)->values_318[i + 16];
+        widget = &(*(BattleResultsLayoutScreen * *)&battle_results_state)->widgets_580[i + 16];
         widget->x_04 = -320.0f;
         widget->y_08 = 0.0f;
         panel_record_start_two_axis(widget, 1, -1, -320.0f, 0.0f);
         panel_record_set_animation_state(widget, 15, 0);
 
         for (j = 0; j < 36; j++) {
-            (*(Fn800E36F8Screen * *)&battle_results_state)->status_1C0[i].list_1E[j] = -1;
+            (*(BattleResultsLayoutScreen * *)&battle_results_state)->status_1C0[i].list_1E[j] = -1;
         }
-        (*(Fn800E36F8Screen * *)&battle_results_state)->status_1C0[i].active_00 = 1;
+        (*(BattleResultsLayoutScreen * *)&battle_results_state)->status_1C0[i].active_00 = 1;
     }
 
-    (*(Fn800E36F8Screen * *)&battle_results_state)->members_28[0].id_00 = -1;
-    (*(Fn800E36F8Screen * *)&battle_results_state)->members_28[0].level_02 = 0;
-    (*(Fn800E36F8Screen * *)&battle_results_state)->members_28[1].id_00 = -1;
-    (*(Fn800E36F8Screen * *)&battle_results_state)->members_28[1].level_02 = 0;
-    (*(Fn800E36F8Screen * *)&battle_results_state)->members_28[2].id_00 = -1;
-    (*(Fn800E36F8Screen * *)&battle_results_state)->members_28[2].level_02 = 0;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->members_28[0].id_00 = -1;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->members_28[0].level_02 = 0;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->members_28[1].id_00 = -1;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->members_28[1].level_02 = 0;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->members_28[2].id_00 = -1;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->members_28[2].level_02 = 0;
 
     for (i = 0; i < 16; i++) {
-        (*(Fn800E36F8Screen * *)&battle_results_state)->events_1538[i].type_04 = -1;
-        (*(Fn800E36F8Screen * *)&battle_results_state)->links_14F6[i].target_00 = -1;
-        (*(Fn800E36F8Screen * *)&battle_results_state)->links_14F6[i].value_02 = 0;
+        (*(BattleResultsLayoutScreen * *)&battle_results_state)->events_1538[i].type_04 = -1;
+        (*(BattleResultsLayoutScreen * *)&battle_results_state)->links_14F6[i].target_00 = -1;
+        (*(BattleResultsLayoutScreen * *)&battle_results_state)->links_14F6[i].value_02 = 0;
     }
 
     config = &battle_result;
     if (config->flags_18 & 1) {
-        (*(Fn800E36F8Screen * *)&battle_results_state)->value_48 = 1;
+        (*(BattleResultsLayoutScreen * *)&battle_results_state)->value_48 = 1;
     } else {
-        (*(Fn800E36F8Screen * *)&battle_results_state)->value_48 = 0;
+        (*(BattleResultsLayoutScreen * *)&battle_results_state)->value_48 = 0;
     }
     if (config->flags_18 & 2) {
-        (*(Fn800E36F8Screen * *)&battle_results_state)->escaped_00 = 1;
+        (*(BattleResultsLayoutScreen * *)&battle_results_state)->escaped_00 = 1;
     } else {
-        (*(Fn800E36F8Screen * *)&battle_results_state)->escaped_00 = 0;
+        (*(BattleResultsLayoutScreen * *)&battle_results_state)->escaped_00 = 0;
     }
-    (*(Fn800E36F8Screen * *)&battle_results_state)->exp_10 = config->exp_00;
-    (*(Fn800E36F8Screen * *)&battle_results_state)->gold_14 = config->gold_04;
-    (*(Fn800E36F8Screen * *)&battle_results_state)->total_18 = config->total_08;
-    (*(Fn800E36F8Screen * *)&battle_results_state)->shown_24 = 0;
-    (*(Fn800E36F8Screen * *)&battle_results_state)->remaining_1C = (*(Fn800E36F8Screen * *)&battle_results_state)->exp_10;
-    (*(Fn800E36F8Screen * *)&battle_results_state)->bonus_20 = (*(Fn800E36F8Screen * *)&battle_results_state)->gold_14;
-    (*(Fn800E36F8Screen * *)&battle_results_state)->members_28[0].id_00 = config->members_0C[0].id_00;
-    (*(Fn800E36F8Screen * *)&battle_results_state)->members_28[0].level_02 = config->members_0C[0].level_02;
-    (*(Fn800E36F8Screen * *)&battle_results_state)->members_28[1].id_00 = config->members_0C[1].id_00;
-    (*(Fn800E36F8Screen * *)&battle_results_state)->members_28[1].level_02 = config->members_0C[1].level_02;
-    (*(Fn800E36F8Screen * *)&battle_results_state)->members_28[2].id_00 = config->members_0C[2].id_00;
-    (*(Fn800E36F8Screen * *)&battle_results_state)->members_28[2].level_02 = config->members_0C[2].level_02;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->exp_10 = config->exp_00;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->gold_14 = config->gold_04;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->total_18 = config->total_08;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->shown_24 = 0;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->remaining_1C = (*(BattleResultsLayoutScreen * *)&battle_results_state)->exp_10;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->bonus_20 = (*(BattleResultsLayoutScreen * *)&battle_results_state)->gold_14;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->members_28[0].id_00 = config->members_0C[0].id_00;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->members_28[0].level_02 = config->members_0C[0].level_02;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->members_28[1].id_00 = config->members_0C[1].id_00;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->members_28[1].level_02 = config->members_0C[1].level_02;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->members_28[2].id_00 = config->members_0C[2].id_00;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->members_28[2].level_02 = config->members_0C[2].level_02;
 
     for (i = 0; i < 4; i++) {
         record = &config->records_20[i];
-        stats = &(*(Fn800E36F8Screen * *)&battle_results_state)->stats_50[i];
-        status = &(*(Fn800E36F8Screen * *)&battle_results_state)->status_1C0[i];
+        stats = &(*(BattleResultsLayoutScreen * *)&battle_results_state)->stats_50[i];
+        status = &(*(BattleResultsLayoutScreen * *)&battle_results_state)->status_1C0[i];
         stats->job_00 = record->job_00;
         if (stats->job_00 >= 0) {
             status->active_00 = record->active_01;
-            (*(Fn800E36F8Screen * *)&battle_results_state)->count_0C++;
+            (*(BattleResultsLayoutScreen * *)&battle_results_state)->count_0C++;
         }
     }
 
-    for (i = 0; i < (*(Fn800E36F8Screen * *)&battle_results_state)->count_0C; i++) {
+    for (i = 0; i < (*(BattleResultsLayoutScreen * *)&battle_results_state)->count_0C; i++) {
         record = &config->records_20[i];
-        stats = &(*(Fn800E36F8Screen * *)&battle_results_state)->stats_50[i];
-        growth = &(*(Fn800E36F8Screen * *)&battle_results_state)->growth_80[i];
-        status = &(*(Fn800E36F8Screen * *)&battle_results_state)->status_1C0[i];
+        stats = &(*(BattleResultsLayoutScreen * *)&battle_results_state)->stats_50[i];
+        growth = &(*(BattleResultsLayoutScreen * *)&battle_results_state)->growth_80[i];
+        status = &(*(BattleResultsLayoutScreen * *)&battle_results_state)->status_1C0[i];
         stats->bonus_01 = record->bonus_03;
         stats->exp_04 = record->exp_04;
         if (stats->bonus_01 >= 99) {
@@ -1195,38 +1182,38 @@ void battle_results_layout(void)
             growth->count_24[5] = record->count_0C[5];
             switch (record->type_02) {
             case 0:
-                for (j = 0; j < (*(Fn800E36F8Screen * *)&battle_results_state)->count_0C; j++) {
-                    (*(Fn800E36F8Screen * *)&battle_results_state)->growth_80[j].step_18[0]++;
+                for (j = 0; j < (*(BattleResultsLayoutScreen * *)&battle_results_state)->count_0C; j++) {
+                    (*(BattleResultsLayoutScreen * *)&battle_results_state)->growth_80[j].step_18[0]++;
                 }
                 growth->step_18[0]++;
                 break;
             case 1:
-                for (j = 0; j < (*(Fn800E36F8Screen * *)&battle_results_state)->count_0C; j++) {
-                    (*(Fn800E36F8Screen * *)&battle_results_state)->growth_80[j].step_18[1]++;
+                for (j = 0; j < (*(BattleResultsLayoutScreen * *)&battle_results_state)->count_0C; j++) {
+                    (*(BattleResultsLayoutScreen * *)&battle_results_state)->growth_80[j].step_18[1]++;
                 }
                 growth->step_18[1]++;
                 break;
             case 2:
-                for (j = 0; j < (*(Fn800E36F8Screen * *)&battle_results_state)->count_0C; j++) {
-                    (*(Fn800E36F8Screen * *)&battle_results_state)->growth_80[j].step_18[2]++;
+                for (j = 0; j < (*(BattleResultsLayoutScreen * *)&battle_results_state)->count_0C; j++) {
+                    (*(BattleResultsLayoutScreen * *)&battle_results_state)->growth_80[j].step_18[2]++;
                 }
                 growth->step_18[2]++;
                 break;
             case 3:
-                for (j = 0; j < (*(Fn800E36F8Screen * *)&battle_results_state)->count_0C; j++) {
-                    (*(Fn800E36F8Screen * *)&battle_results_state)->growth_80[j].step_18[3]++;
+                for (j = 0; j < (*(BattleResultsLayoutScreen * *)&battle_results_state)->count_0C; j++) {
+                    (*(BattleResultsLayoutScreen * *)&battle_results_state)->growth_80[j].step_18[3]++;
                 }
                 growth->step_18[3]++;
                 break;
             case 4:
-                for (j = 0; j < (*(Fn800E36F8Screen * *)&battle_results_state)->count_0C; j++) {
-                    (*(Fn800E36F8Screen * *)&battle_results_state)->growth_80[j].step_18[4]++;
+                for (j = 0; j < (*(BattleResultsLayoutScreen * *)&battle_results_state)->count_0C; j++) {
+                    (*(BattleResultsLayoutScreen * *)&battle_results_state)->growth_80[j].step_18[4]++;
                 }
                 growth->step_18[4]++;
                 break;
             case 5:
-                for (j = 0; j < (*(Fn800E36F8Screen * *)&battle_results_state)->count_0C; j++) {
-                    (*(Fn800E36F8Screen * *)&battle_results_state)->growth_80[j].step_18[5]++;
+                for (j = 0; j < (*(BattleResultsLayoutScreen * *)&battle_results_state)->count_0C; j++) {
+                    (*(BattleResultsLayoutScreen * *)&battle_results_state)->growth_80[j].step_18[5]++;
                 }
                 growth->step_18[5]++;
                 break;
@@ -1256,8 +1243,8 @@ void battle_results_layout(void)
         }
     }
 
-    for (i = 0; i < (*(Fn800E36F8Screen * *)&battle_results_state)->count_0C; i++) {
-        growth = &(*(Fn800E36F8Screen * *)&battle_results_state)->growth_80[i];
+    for (i = 0; i < (*(BattleResultsLayoutScreen * *)&battle_results_state)->count_0C; i++) {
+        growth = &(*(BattleResultsLayoutScreen * *)&battle_results_state)->growth_80[i];
         if (growth->step_18[0] <= 0 || growth->progress_00[0] < 0) {
             growth->total_2A[0] = -1;
         } else {
@@ -1292,8 +1279,8 @@ void battle_results_layout(void)
 
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 8; j++) {
-            if ((*(Fn800E36F8Screen * *)&battle_results_state)->status_1C0[i].values_04[j] != 0) {
-                (*(Fn800E36F8Screen * *)&battle_results_state)->status_1C0[i].mode_02 = 7;
+            if ((*(BattleResultsLayoutScreen * *)&battle_results_state)->status_1C0[i].values_04[j] != 0) {
+                (*(BattleResultsLayoutScreen * *)&battle_results_state)->status_1C0[i].mode_02 = 7;
                 break;
             }
         }
@@ -1301,20 +1288,20 @@ void battle_results_layout(void)
 
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 36; j++) {
-            if ((*(Fn800E36F8Screen * *)&battle_results_state)->status_1C0[i].list_1E[j] >= 0) {
-                (*(Fn800E36F8Screen * *)&battle_results_state)->status_1C0[i].learned_17++;
+            if ((*(BattleResultsLayoutScreen * *)&battle_results_state)->status_1C0[i].list_1E[j] >= 0) {
+                (*(BattleResultsLayoutScreen * *)&battle_results_state)->status_1C0[i].learned_17++;
             }
         }
     }
 
-    widget = &(*(Fn800E36F8Screen * *)&battle_results_state)->widgets_580[20];
+    widget = &(*(BattleResultsLayoutScreen * *)&battle_results_state)->widgets_580[20];
     widget->x_04 = 0.0f;
     widget->y_08 = -120.0f;
     panel_record_start_two_axis(widget, 8, -1, 0.0f, 0.0f);
     panel_record_set_animation_state(widget, 15, 10);
     push_event(6, 18);
 
-    for (i = 0; i < (*(Fn800E36F8Screen * *)&battle_results_state)->count_0C; i++) {
+    for (i = 0; i < (*(BattleResultsLayoutScreen * *)&battle_results_state)->count_0C; i++) {
         widget = get_widget(i);
         widget->x_04 = -320.0f;
         widget->y_08 = 0.0f;
@@ -1324,11 +1311,11 @@ void battle_results_layout(void)
         push_event(4, i + 16);
     }
 
-    if ((*(Fn800E36F8Screen * *)&battle_results_state)->total_18 <= 0) {
+    if ((*(BattleResultsLayoutScreen * *)&battle_results_state)->total_18 <= 0) {
         show_active_slots();
     } else {
-        for (i = 0; i < (*(Fn800E36F8Screen * *)&battle_results_state)->count_0C; i++) {
-            widget = slot_widget((*(Fn800E36F8Screen * *)&battle_results_state), i);
+        for (i = 0; i < (*(BattleResultsLayoutScreen * *)&battle_results_state)->count_0C; i++) {
+            widget = slot_widget((*(BattleResultsLayoutScreen * *)&battle_results_state), i);
             widget->x_04 = 320.0f;
             widget->y_08 = 0.0f;
             panel_record_start_two_axis(widget, 1, -1, 320.0f, 0.0f);
@@ -1336,7 +1323,7 @@ void battle_results_layout(void)
         }
     }
 
-    (*(Fn800E36F8Screen * *)&battle_results_state)->timer_40 = 0;
-    (*(Fn800E36F8Screen * *)&battle_results_state)->added_44 = 0;
-    (*(Fn800E36F8Screen * *)&battle_results_state)->fade_4C = 0.0f;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->timer_40 = 0;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->added_44 = 0;
+    (*(BattleResultsLayoutScreen * *)&battle_results_state)->fade_4C = 0.0f;
 }

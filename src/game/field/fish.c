@@ -4,6 +4,8 @@
 
 #include "guest.h"
 #include "task.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef signed char s8;
 typedef signed int s32;
@@ -13,12 +15,6 @@ typedef float f32;
 typedef double f64;
 typedef signed short s16;
 typedef unsigned short u16;
-
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
 
 typedef struct Vec3i {
     s32 x;
@@ -33,13 +29,13 @@ typedef struct ChildPayload {
     void *resource_08;
     void *model_0C;
     void *animation_10;
-    Vec3 *position_14;
-    Vec3 offset_18;
-    Vec3 motion_24;
+    Vec3f *position_14;
+    Vec3f offset_18;
+    Vec3f motion_24;
     f32 motion_bound_30;
     s32 *rotation_source_34;
     s32 rotation_38[3];
-    Vec3 scale_44;
+    Vec3f scale_44;
     f32 progress_50;
     f32 progress_step_54;
     f32 proximity_58;
@@ -136,7 +132,7 @@ typedef struct Gate {
 
 typedef struct ParentPayload {
     u8 pad_000[0x38];
-    Vec3 position_038;
+    Vec3f position_038;
     s32 rotation_044[3];
     u8 pad_050[0x94];
     GuestPtr render_source_0E4;
@@ -144,7 +140,7 @@ typedef struct ParentPayload {
     GuestPtr selected_animation_0EC;
     u8 pad_0F0[0x10];
     GuestPtr resource_100;
-    Vec3 saved_position_104;
+    Vec3f saved_position_104;
     u8 pad_110[0x5A];
     u8 map_x_16A;
     u8 map_z_16B;
@@ -164,11 +160,6 @@ typedef struct ParentPayload {
     GuestPtr gate_260;
 } ParentPayload;
 
-typedef struct GlobalState {
-    u8 pad_00[0x38];
-    Vec3 position_38;
-} GlobalState;
-
 typedef struct SystemState {
     u8 pad_00[0x88];
     u32 flags_88;
@@ -182,7 +173,7 @@ typedef struct ParentPayload9E40 {
     u8 pad_014[0x18];
     s32 field_02C;
     u8 pad_030[0x08];
-    Vec3 position_038;
+    Vec3f position_038;
     s32 rotation_044[3];
     u8 pad_050[0x94];
     GuestPtr render_source_0E4;
@@ -190,7 +181,7 @@ typedef struct ParentPayload9E40 {
     GuestPtr selected_animation_0EC;
     u8 pad_0F0[0x10];
     GuestPtr resource_100;
-    Vec3 saved_position_104;
+    Vec3f saved_position_104;
     u8 pad_110[0x5A];
     u8 map_x_16A;
     u8 map_z_16B;
@@ -204,14 +195,14 @@ typedef struct ParentPayload9E40 {
     GuestPtr gate_260;
 } ParentPayload9E40;
 
-typedef union Vec3_800CA3C0 {
+typedef union SkyFishSingleTaskVec3 {
     struct {
         f32 x;
         f32 y;
         f32 z;
     } value;
     f32 component[3];
-} Vec3_800CA3C0;
+} SkyFishSingleTaskVec3;
 
 typedef struct RenderContext {
     u32 words_00[3];
@@ -223,7 +214,7 @@ typedef struct RouteObject {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 pad_19[0x1F];
-    Vec3_800CA3C0 position_38;
+    SkyFishSingleTaskVec3 position_38;
 } RouteObject;
 
 typedef struct Model {
@@ -237,13 +228,13 @@ typedef struct Payload {
     void *resource_08;
     Model *model_0c;
     void *animation_10;
-    Vec3_800CA3C0 *position_14;
-    Vec3_800CA3C0 offset_18;
-    Vec3_800CA3C0 motion_24;
+    SkyFishSingleTaskVec3 *position_14;
+    SkyFishSingleTaskVec3 offset_18;
+    SkyFishSingleTaskVec3 motion_24;
     f32 motion_bound_30;
     s32 *rotation_source_34;
     s32 rotation_38[3];
-    Vec3_800CA3C0 scale_44;
+    SkyFishSingleTaskVec3 scale_44;
     f32 progress_50;
     f32 progress_step_54;
     f32 proximity_58;
@@ -260,10 +251,10 @@ typedef struct Payload {
     s32 *signal_84;
 } Payload;
 
-typedef struct Task_800CA3C0 Task_800CA3C0;
-typedef struct Task_800CA3C0 {
+typedef struct SkyFishSingleTaskTask SkyFishSingleTaskTask;
+typedef struct SkyFishSingleTaskTask {
     void *callback_00;
-    Task_800CA3C0 *parent_08;
+    SkyFishSingleTaskTask *parent_08;
     void *link_10;
     u8 flags_18;
     u8 state_19;
@@ -274,23 +265,23 @@ typedef struct Task_800CA3C0 {
     u32 unused_24;
     Payload *payload_24;
     void *slots_30[5];
-    Task_800CA3C0 *next_58;
+    SkyFishSingleTaskTask *next_58;
     s32 size_60;
     s32 index_64;
     u8 reserved_68[0x18];
-} Task_800CA3C0;
+} SkyFishSingleTaskTask;
 
-typedef struct GlobalState_800CA3C0 {
+typedef struct SkyFishSingleTaskGlobalState {
     u8 pad_00[0x38];
-    Vec3_800CA3C0 position_38;
-} GlobalState_800CA3C0;
+    SkyFishSingleTaskVec3 position_38;
+} SkyFishSingleTaskGlobalState;
 
-typedef struct Fn800CAC04Context {
+typedef struct NumberPopupDrawContext {
     u32 header_00[7];
     u32 mode_1C;
     u32 operation_20;
     u32 other_24;
-} Fn800CAC04Context;
+} NumberPopupDrawContext;
 
 _Static_assert(sizeof(Task) == SKIES_TASK_HEADER, "the host task header is 0x80 bytes (task.h)");
 _Static_assert(__builtin_offsetof(Task, parent_08) == __builtin_offsetof(SkiesTask, parent), "task parent (task.h)");
@@ -317,13 +308,13 @@ _Static_assert(__builtin_offsetof(ParentPayload9E40, controller_1C8) == 0x1C8, "
 _Static_assert(__builtin_offsetof(ParentPayload9E40, time_offset_20C) == 0x20C, "actor +0x20C keeps its retail offset");
 _Static_assert(__builtin_offsetof(ParentPayload9E40, gate_260) == 0x260, "actor +0x260 slot is retail +0x260");
 _Static_assert(sizeof(ParentPayload9E40) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Task_800CA3C0) == SKIES_TASK_HEADER, "the host task header is 0x80 bytes (task.h)");
-_Static_assert(__builtin_offsetof(Task_800CA3C0, parent_08) == __builtin_offsetof(SkiesTask, parent), "task parent (task.h)");
-_Static_assert(__builtin_offsetof(Task_800CA3C0, flags_18) == __builtin_offsetof(SkiesTask, flags), "task flags (task.h)");
-_Static_assert(__builtin_offsetof(Task_800CA3C0, field_20) == __builtin_offsetof(SkiesTask, priority), "task priority (task.h)");
-_Static_assert(__builtin_offsetof(Task_800CA3C0, slots_30) == __builtin_offsetof(SkiesTask, slots) + 8, "task slots (task.h)");
-_Static_assert(__builtin_offsetof(Task_800CA3C0, next_58) == __builtin_offsetof(SkiesTask, next), "task next (task.h)");
-_Static_assert(__builtin_offsetof(Task_800CA3C0, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(SkyFishSingleTaskTask) == SKIES_TASK_HEADER, "the host task header is 0x80 bytes (task.h)");
+_Static_assert(__builtin_offsetof(SkyFishSingleTaskTask, parent_08) == __builtin_offsetof(SkiesTask, parent), "task parent (task.h)");
+_Static_assert(__builtin_offsetof(SkyFishSingleTaskTask, flags_18) == __builtin_offsetof(SkiesTask, flags), "task flags (task.h)");
+_Static_assert(__builtin_offsetof(SkyFishSingleTaskTask, field_20) == __builtin_offsetof(SkiesTask, priority), "task priority (task.h)");
+_Static_assert(__builtin_offsetof(SkyFishSingleTaskTask, slots_30) == __builtin_offsetof(SkiesTask, slots) + 8, "task slots (task.h)");
+_Static_assert(__builtin_offsetof(SkyFishSingleTaskTask, next_58) == __builtin_offsetof(SkiesTask, next), "task next (task.h)");
+_Static_assert(__builtin_offsetof(SkyFishSingleTaskTask, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(__builtin_offsetof(RouteObject, flags_18) == __builtin_offsetof(SkiesTask, flags), "task flags (task.h)");
 _Static_assert(sizeof(Payload) <= 2 * 0x88, "the fish payload's host view fits the creator's room (task.h)");
 
@@ -340,17 +331,17 @@ extern Task *world_ambience_task;
 extern u32 sky_fish_drawn_count;
 extern s32 sky_fish_catch_busy;
 extern s32 player_ship_placed;
-extern GlobalState *player_actor;
+extern FieldActor *player_actor;
 extern f32 view_near;
 
 extern f64 __fabs(f64 value);
-extern void vector_set_length(Vec3_800CA3C0 *direction, f32 scale);
+extern void vector_set_length(SkyFishSingleTaskVec3 *direction, f32 scale);
 extern s32 decimal_digit_count(s32 value);
 extern s32 decimal_digit_at(s32 value, s32 digits);
 extern void textured_rect_draw_2d(void *resource, u32 color, f32 x, f32 y, f32 depth, f32 width, f32 height, f32 u, f32 v, f32 du, f32 dv);
-extern void grid_cell_centre(const Vec3 *input, Vec3 *output);
-extern void world_cell_centre_position(const Vec3i *input, Vec3 *output);
-extern void grid_cell_steps(const Vec3 *input, Vec3i *output);
+extern void grid_cell_centre(const Vec3f *input, Vec3f *output);
+extern void world_cell_centre_position(const Vec3i *input, Vec3f *output);
+extern void grid_cell_steps(const Vec3f *input, Vec3i *output);
 extern void fish_point_popup_register(u32 handle);
 extern void *field_record_model_textures(void **output, void *controller, s32 index);
 extern void route_task_release(Task *task);
@@ -388,7 +379,7 @@ extern void *memcpy(void *destination, const void *source, u32 size);
 
 void sky_fish_school_task(Task *task);
 void sky_fish_shoal_task(Task *task);
-void sky_fish_single_task(Task_800CA3C0 *task);
+void sky_fish_single_task(SkyFishSingleTaskTask *task);
 void number_popup_draw(void *resource, u32 alpha, s32 value, u32 shadow_alpha, f32 y, f32 scale, f32 step);
 
 /* --- 0x800C926C: sky fish school --- */
@@ -490,10 +481,10 @@ static inline void update_heading(ParentPayload *payload)
 void sky_fish_school_task(Task *task)
 {
     FishOptions *options;
-    Vec3 *temporary_slot;
+    Vec3f *temporary_slot;
     ParentPayload *payload = (ParentPayload *)task->payload_24;
     Vec3i coords;
-    Vec3 map_point;
+    Vec3f map_point;
 
     options = (FishOptions *)HOST(CONTROLLER(payload)->options_10);
 
@@ -503,7 +494,7 @@ void sky_fish_school_task(Task *task)
     world_cell_centre_position(&coords, &map_point);
 
     if (player_actor != 0) {
-        grid_cell_steps(&player_actor->position_38, &coords);
+        grid_cell_steps(&player_actor->position, &coords);
     } else {
         return;
     }
@@ -548,7 +539,7 @@ void sky_fish_school_task(Task *task)
 
     case 1: {
         s32 child_index;
-        Vec3 *temporary;
+        Vec3f *temporary;
         s32 attempt;
         s32 first_normal_child;
 
@@ -556,7 +547,7 @@ void sky_fish_school_task(Task *task)
             break;
         }
 
-        temporary = (Vec3 *)arena_allocate_list0(options->child_count_04 * 12);
+        temporary = (Vec3f *)arena_allocate_list0(options->child_count_04 * 12);
 
         if (options->special_enabled_24 > 0) {
             Task *child_task;
@@ -644,7 +635,7 @@ void sky_fish_school_task(Task *task)
                     f32 offset;
                     s32 previous;
                     s32 valid;
-                    Vec3 *same;
+                    Vec3f *same;
 
                     offset =
                         3.0517578e-5f * (f32)game_rand() *
@@ -726,7 +717,7 @@ void sky_fish_school_task(Task *task)
     }
 
     case 2: {
-        grid_cell_centre(&player_actor->position_38, &map_point);
+        grid_cell_centre(&player_actor->position, &map_point);
         payload->position_038.x =
             payload->saved_position_104.x + map_point.x -
             2400.0f * (f32)coords.x;
@@ -741,9 +732,9 @@ void sky_fish_school_task(Task *task)
             f32 wrapped;
 
             distance_x = absolute_float(
-                player_actor->position_38.x - payload->position_038.x);
+                player_actor->position.x - payload->position_038.x);
             distance_z = absolute_float(
-                player_actor->position_38.z - payload->position_038.z);
+                player_actor->position.z - payload->position_038.z);
             wrapped = 16800.0f - distance_x;
             distance_x = distance_x < wrapped ? distance_x : wrapped;
             wrapped = 14400.0f - distance_z;
@@ -880,7 +871,7 @@ void sky_fish_shoal_task(Task *task)
     FishOptions *options;
     ParentPayload9E40 *payload = (ParentPayload9E40 *)task->payload_24;
     Vec3i coords;
-    Vec3 map_point;
+    Vec3f map_point;
 
     options = (FishOptions *)HOST(CONTROLLER(payload)->options_10);
     coords.x = payload->map_x_16A;
@@ -889,7 +880,7 @@ void sky_fish_shoal_task(Task *task)
     world_cell_centre_position(&coords, &map_point);
 
     if (player_actor != 0) {
-        grid_cell_steps(&player_actor->position_38, &coords);
+        grid_cell_steps(&player_actor->position, &coords);
     } else {
         return;
     }
@@ -997,7 +988,7 @@ void sky_fish_shoal_task(Task *task)
         f32 distance_z;
         f32 wrapped;
 
-        grid_cell_centre(&player_actor->position_38, &map_point);
+        grid_cell_centre(&player_actor->position, &map_point);
         payload->position_038.x =
             payload->saved_position_104.x + map_point.x -
             2400.0f * (f32)coords.x;
@@ -1007,9 +998,9 @@ void sky_fish_shoal_task(Task *task)
             2400.0f * (f32)coords.z;
 
         distance_x = absolute_float(
-            player_actor->position_38.x - payload->position_038.x);
+            player_actor->position.x - payload->position_038.x);
         distance_z = absolute_float(
-            player_actor->position_38.z - payload->position_038.z);
+            player_actor->position.z - payload->position_038.z);
         wrapped = 16800.0f - distance_x;
         distance_x = distance_x < wrapped ? distance_x : wrapped;
         wrapped = 14400.0f - distance_z;
@@ -1086,7 +1077,7 @@ static inline f32 absolute_float_800CA3C0(f32 value) {
  * Confirmed: Endymion caught fish by hand in the port without a crash; the crashing draw
  *   was the streamed one (PR #88, #89; docs/game/world-map.md, "Sky fish").
  */
-void sky_fish_single_task(Task_800CA3C0 *task) {
+void sky_fish_single_task(SkyFishSingleTaskTask *task) {
     Payload *payload = task->payload_24;
 
     if ((task->parent_08->flags_18 & 0x40) != 0 || (payload->owner_00->flags_18 & 0x40) != 0) {
@@ -1096,7 +1087,7 @@ void sky_fish_single_task(Task_800CA3C0 *task) {
     if (*payload->time_offset_80 == -30) {
         return;
     }
-    if ((*(GlobalState_800CA3C0 * *)&player_actor) == 0) {
+    if ((*(SkyFishSingleTaskGlobalState * *)&player_actor) == 0) {
         return;
     }
     if (task->state_19 != 0xFF && player_ship_placed == 0) {
@@ -1185,11 +1176,11 @@ void sky_fish_single_task(Task_800CA3C0 *task) {
         }
 
         if (absolute_float_800CA3C0(payload->position_14->value.x + payload->offset_18.value.x -
-                           (*(GlobalState_800CA3C0 * *)&player_actor)->position_38.value.x) < payload->proximity_58 &&
+                           (*(SkyFishSingleTaskGlobalState * *)&player_actor)->position_38.value.x) < payload->proximity_58 &&
             absolute_float_800CA3C0(payload->position_14->value.y + payload->offset_18.value.y -
-                           (*(GlobalState_800CA3C0 * *)&player_actor)->position_38.value.y) < payload->proximity_58 &&
+                           (*(SkyFishSingleTaskGlobalState * *)&player_actor)->position_38.value.y) < payload->proximity_58 &&
             absolute_float_800CA3C0(payload->position_14->value.z + payload->offset_18.value.z -
-                           (*(GlobalState_800CA3C0 * *)&player_actor)->position_38.value.z) < payload->proximity_58) {
+                           (*(SkyFishSingleTaskGlobalState * *)&player_actor)->position_38.value.z) < payload->proximity_58) {
             payload->countdown_68 = 30;
             task->state_19 = 1;
         }
@@ -1200,13 +1191,13 @@ void sky_fish_single_task(Task_800CA3C0 *task) {
 
             payload->motion_24.value.x = payload->position_14->value.x +
                                          payload->offset_18.value.x -
-                                         (*(GlobalState_800CA3C0 * *)&player_actor)->position_38.value.x;
+                                         (*(SkyFishSingleTaskGlobalState * *)&player_actor)->position_38.value.x;
             payload->motion_24.value.y = payload->position_14->value.y +
                                          payload->offset_18.value.y -
-                                         (*(GlobalState_800CA3C0 * *)&player_actor)->position_38.value.y;
+                                         (*(SkyFishSingleTaskGlobalState * *)&player_actor)->position_38.value.y;
             payload->motion_24.value.z = payload->position_14->value.z +
                                          payload->offset_18.value.z -
-                                         (*(GlobalState_800CA3C0 * *)&player_actor)->position_38.value.z;
+                                         (*(SkyFishSingleTaskGlobalState * *)&player_actor)->position_38.value.z;
             vector_set_length(&payload->motion_24, 3.0f);
             stopped =
                 payload->motion_24.value.x == 0.0f && payload->motion_24.value.z == 0.0f;
@@ -1348,7 +1339,7 @@ static inline void draw_glyph(void *resource, u32 color, f32 x, f32 y, f32 depth
  */
 void number_popup_draw(void *resource, u32 alpha, s32 value, u32 shadow_alpha, f32 y, f32 scale, f32 step)
 {
-    Fn800CAC04Context context;
+    NumberPopupDrawContext context;
     f32 x;
     f32 start_x;
     u32 color;

@@ -5,6 +5,11 @@
 #include "guest.h"
 #include "ground_pool.h"
 #include "pad_record.h"
+#include "vec3f.h"
+#include "field_actor.h"
+#include "live_camera.h"
+#include "climb_end_volume.h"
+#include "field_scripts_flags.h"
 
 typedef signed int s32;
 
@@ -15,61 +20,29 @@ typedef signed short s16;
 typedef unsigned short u16;
 typedef signed char s8;
 
-typedef struct Fn8010DEE8Object {
-    char pad_00[0x1C];
-    f32 alpha_1C;
-    char pad_20[0x18C - 0x20];
-    f32 limit_18C;
-    f32 margin_190;
-    char pad_194[0x198 - 0x194];
-    s32 done_198;
-    char pad_19C[0x24C - 0x19C];
-    f32 fade_in_24C;
-    f32 fade_in_rate_250;
-    f32 progress_254;
-    f32 fade_out_rate_258;
-} Fn8010DEE8Object;
-
-typedef struct Fn8010DEE8Task {
+typedef struct FadingModelTaskTask {
     char pad_00[0x19];
     u8 state_19;
     char pad_1A[0x06];
     f32 timer_20;
-    Fn8010DEE8Object *object_24;
-} Fn8010DEE8Task;
+    FieldActor *object_24;
+} FadingModelTaskTask;
 
-typedef struct Fn8010E074Child {
-    u8 pad_000[0x38];
-    f32 field_038;
-    f32 field_03C;
-    f32 field_040;
-    u8 pad_044[0xBC];
-    unsigned int resource_100 /* guest address: void * */;
-    u8 pad_104[0xB8];
-    unsigned int resource_1BC /* guest address: void * */;
-} Fn8010E074Child;
-
-typedef struct Fn8010E074Object {
+typedef struct ScriptedStandInTaskObject {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn8010E074Child *child_24;
-} Fn8010E074Object;
+    FieldActor *child_24;
+} ScriptedStandInTaskObject;
 
-typedef struct Fn8010E270Obj {
+typedef struct StickSectorRelativeToActorObj {
     unsigned char pad_00[0x48];
     s32 angle_48;
-} Fn8010E270Obj;
-
-typedef struct Vec3f8010E41C {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f8010E41C;
+} StickSectorRelativeToActorObj;
 
 typedef f32 Fn8010E41CMatrix[4][4];
 
-typedef struct Fn8010E5BCQuery {
+typedef struct FieldShipGroundFeetQuery {
     u32 word_00;
     u32 word_04;
     u32 word_08;
@@ -84,56 +57,51 @@ typedef struct Fn8010E5BCQuery {
     u32 word_28;
     u32 word_2C;
     u32 word_30;
-} Fn8010E5BCQuery;
+} FieldShipGroundFeetQuery;
 
-typedef struct Fn8010E5BCSelf {
+typedef struct FieldShipGroundFeetSelf {
     u8 pad_000[0x38];
-    Vec3f8010E41C position_38;
+    Vec3f position_38;
     u8 pad_044[4];
     s32 angle_48;
     u8 pad_04C[0x8C];
-    Vec3f8010E41C direction_D8;
+    Vec3f direction_D8;
     u8 pad_0E4[0xD4];
     GuestPtr query_1B8;
-} Fn8010E5BCSelf;
+} FieldShipGroundFeetSelf;
 
-typedef struct Fn8010E5BCTable {
+typedef struct FieldShipGroundFeetTable {
     u8 pad_00[0x60];
-    Vec3f8010E41C points_60[3];
-} Fn8010E5BCTable;
+    Vec3f points_60[3];
+} FieldShipGroundFeetTable;
 
-typedef struct Fn8010EB88Object {
+typedef struct PlayerCarriedMoveByStickObject {
     u8 pad_000[0x38];
     f32 field_038;
     f32 field_03C;
     f32 field_040;
     s32 rotation_044[3];
     u8 pad_050[0x7C];
-    Vec3f8010E41C direction_0CC;
-    Vec3f8010E41C source_0D8;
+    Vec3f direction_0CC;
+    Vec3f source_0D8;
     u8 pad_0E4[0x20];
     f32 saved_104;
     f32 saved_108;
     f32 saved_10C;
-} Fn8010EB88Object;
+} PlayerCarriedMoveByStickObject;
 
-typedef struct Fn8010ECD8Resource {
+typedef struct PlayerCarriedWalkStepResource {
     u8 pad_000[4];
     u32 field_004;
-} Fn8010ECD8Resource;
+} PlayerCarriedWalkStepResource;
 
-typedef struct Fn8010ECD8Global {
-    u8 pad_000[0x84];
-    u32 field_084;
-} Fn8010ECD8Global;
-
-typedef struct Fn8010ECD8Gate {
+typedef struct PlayerCarriedWalkStepGate {
     s32 first;
     s32 second;
     s32 third;
-} Fn8010ECD8Gate;
+} PlayerCarriedWalkStepGate;
 
-typedef struct Fn8010ECD8Object {
+typedef struct PlayerCarriedWalkStepObject {
     u8 pad_000[0x38];
     f32 field_038;
     f32 field_03C;
@@ -141,7 +109,7 @@ typedef struct Fn8010ECD8Object {
     u8 pad_044[0x84];
     s32 field_0C8;
     u8 pad_0CC[0x1C];
-    unsigned int resource_0E8 /* guest address: Fn8010ECD8Resource * */;
+    unsigned int resource_0E8 /* guest address: PlayerCarriedWalkStepResource * */;
     u8 pad_0EC[0x18];
     u8 field_104[0x24];
     u8 pad_128[0x3C];
@@ -158,15 +126,15 @@ typedef struct Fn8010ECD8Object {
     f32 field_1A0;
     u8 pad_1A4[4];
     f32 field_1A8;
-} Fn8010ECD8Object;
+} PlayerCarriedWalkStepObject;
 
-typedef struct Fn8010EF00Object {
+typedef struct PlayerCarriedRunStepObject {
     u8 pad_000[0x38];
     f32 field_038;
     f32 field_03C;
     f32 field_040;
     u8 pad_044[0xA4];
-    unsigned int resource_0E8 /* guest address: Fn8010ECD8Resource * */;
+    unsigned int resource_0E8 /* guest address: PlayerCarriedWalkStepResource * */;
     u8 pad_0EC[0x18];
     u8 field_104[0x24];
     u8 pad_128[0x3C];
@@ -183,20 +151,20 @@ typedef struct Fn8010EF00Object {
     f32 field_1A0;
     u8 pad_1A4[4];
     f32 field_1A8;
-} Fn8010EF00Object;
+} PlayerCarriedRunStepObject;
 
-typedef struct Fn8010F198Limit {
+typedef struct PlayerCarriedFastStepLimit {
     u8 pad_00[0x04];
     u32 value_04;
-} Fn8010F198Limit;
+} PlayerCarriedFastStepLimit;
 
-typedef struct Fn8010F198State {
+typedef struct PlayerCarriedFastStepState {
     u8 pad_000[0x38];
     f32 field_038;
     f32 field_03C;
     f32 field_040;
     u8 pad_044[0xA4];
-    unsigned int limit_E8 /* guest address: Fn8010F198Limit * */;
+    unsigned int limit_E8 /* guest address: PlayerCarriedFastStepLimit * */;
     u8 pad_0EC[0x18];
     f32 field_104;
     f32 field_108;
@@ -213,66 +181,45 @@ typedef struct Fn8010F198State {
     f32 field_1A0;
     u8 pad_1A4[0x04];
     f32 field_1A8;
-} Fn8010F198State;
+} PlayerCarriedFastStepState;
 
-typedef struct Fn8010F198Flags {
-    u8 pad_00[0x84];
-    u32 flags_84;
-} Fn8010F198Flags;
-
-typedef struct Fn8010F3A8State {
+typedef struct PlayerCarriedStandStepState {
     u8 pad_000[0x44];
     s32 rotation_044[3];
     u8 pad_050[0x70];
     s32 rotation_source_0C0[3];
-    Vec3f8010E41C direction_0CC;
-    Vec3f8010E41C source_0D8;
+    Vec3f direction_0CC;
+    Vec3f source_0D8;
     u8 pad_0E4[0x8C];
     u16 field_170;
     u16 state_172;
     u8 pad_174[0x18];
     f32 field_18C;
-} Fn8010F3A8State;
+} PlayerCarriedStandStepState;
 
-typedef struct Fn8010F4F4Child {
-    u8 pad_000[0x38];
-    f32 field_038;
-    f32 field_03C;
-    u8 pad_040[0xC0];
-    unsigned int resource_100 /* guest address: void * */;
-    u8 pad_104[0xB8];
-    unsigned int resource_1BC /* guest address: void * */;
-} Fn8010F4F4Child;
-
-typedef struct Fn8010F4F4Owner {
+typedef struct ScriptedCollisionObjectTaskOwner {
     u8 pad_000[0x19];
     u8 state_019;
     u8 pad_01A[0xA];
-    Fn8010F4F4Child *child_024;
-} Fn8010F4F4Owner;
+    FieldActor *child_024;
+} ScriptedCollisionObjectTaskOwner;
 
-typedef struct Fn8010F4F4Global {
-    u8 pad_000[0x38];
-    f32 field_038;
-    f32 field_03C;
-} Fn8010F4F4Global;
-
-typedef struct Fn8010F4F4Resource {
+typedef struct ScriptedCollisionObjectTaskResource {
     u8 pad_000[0x04];
     s32 field_004;
     u8 pad_008[0x0C];
     s16 flags_014;
-} Fn8010F4F4Resource;
+} ScriptedCollisionObjectTaskResource;
 
-typedef struct Fn8010F648Object Fn8010F648Object;
-typedef struct Fn8010F648Owner {
+typedef struct CarriedObjectRouteTaskObject CarriedObjectRouteTaskObject;
+typedef struct CarriedObjectRouteTaskOwner {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn8010F648Object *child_24;
-} Fn8010F648Owner;
+    CarriedObjectRouteTaskObject *child_24;
+} CarriedObjectRouteTaskOwner;
 
-typedef struct Fn8010F648List {
+typedef struct CarriedObjectRouteTaskList {
     s32 count_00;
     u8 pad_04[0x20];
     s32 value_24;
@@ -280,18 +227,18 @@ typedef struct Fn8010F648List {
     s32 value_2C;
     u8 pad_30[4];
     s32 value_34;
-} Fn8010F648List;
+} CarriedObjectRouteTaskList;
 
-typedef struct Fn8010F648Group {
+typedef struct CarriedObjectRouteTaskGroup {
     u8 pad_00[0x10];
     GuestPtr list_10;
     u8 pad_14[0x30];
     f32 x_44;
     f32 y_48;
     f32 z_4C;
-} Fn8010F648Group;
+} CarriedObjectRouteTaskGroup;
 
-typedef struct Fn8010F648Object {
+typedef struct CarriedObjectRouteTaskObject {
     u8 pad_000[0x38];
     f32 x_038;
     f32 y_03C;
@@ -308,26 +255,26 @@ typedef struct Fn8010F648Object {
     GuestPtr resource_1BC;
     u8 pad_1C0[0x8];
     GuestPtr group_1C8;
-} Fn8010F648Object;
+} CarriedObjectRouteTaskObject;
 
-typedef struct Fn8010F648Ship {
+typedef struct CarriedObjectRouteTaskShip {
     u8 pad_00[0x24];
-    Fn8010F648Object *route_24;
-} Fn8010F648Ship;
+    CarriedObjectRouteTaskObject *route_24;
+} CarriedObjectRouteTaskShip;
 
-typedef struct Fn8010F648Resource {
+typedef struct CarriedObjectRouteTaskResource {
     u8 pad_00[0x1C];
     GuestPtr position_1C;
     u8 pad_20[4];
     GuestPtr rotation_24;
-} Fn8010F648Resource;
+} CarriedObjectRouteTaskResource;
 
-typedef struct Fn8010F924Resource {
+typedef struct ScriptedRouteCollisionTaskResource {
     u8 pad_00[0x20];
     GuestPtr target_20;
-} Fn8010F924Resource;
+} ScriptedRouteCollisionTaskResource;
 
-typedef struct Fn8010F924Child {
+typedef struct ScriptedRouteCollisionTaskChild {
     u8 pad_000[0x38];
     f32 field_038;
     f32 field_03C;
@@ -347,14 +294,14 @@ typedef struct Fn8010F924Child {
     s32 field_20C;
     s32 field_210;
     s32 field_214;
-} Fn8010F924Child;
+} ScriptedRouteCollisionTaskChild;
 
-typedef struct Fn8010F924Object {
+typedef struct ScriptedRouteCollisionTaskObject {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn8010F924Child *child_24;
-} Fn8010F924Object;
+    ScriptedRouteCollisionTaskChild *child_24;
+} ScriptedRouteCollisionTaskObject;
 
 typedef struct Actor Actor;
 typedef struct Link {
@@ -398,7 +345,7 @@ typedef struct Collision {
 } Collision;
 
 typedef struct MoveRequest {
-    Vec3f8010E41C position;
+    Vec3f position;
     u8 pad_0C[12];
     f32 speed;
     s32 animation;
@@ -408,21 +355,14 @@ typedef struct MoveRequest {
     u32 continuation;
 } MoveRequest;
 
-typedef struct Listener {
-    u8 pad_00[0x10];
-    Vec3f8010E41C position;
-    u8 pad_1C[4];
-    s32 field_20;
-} Listener;
-
 typedef struct Actor {
     u8 pad_000[0x38];
-    Vec3f8010E41C position;
+    Vec3f position;
     s32 rotation_x;
     s32 heading;
     s32 rotation_z;
     u8 pad_050[0xB4];
-    Vec3f8010E41C query_position;
+    Vec3f query_position;
     u8 pad_110[0x60];
     u16 action;
     u16 state;
@@ -460,7 +400,7 @@ typedef struct CollisionState {
 
 typedef struct TargetObject {
     u8 pad_00[0x38];
-    Vec3f8010E41C position_38;
+    Vec3f position_38;
     u8 pad_44[0x174];
     unsigned int collision_1B8 /* guest address: CollisionState * */;
 } TargetObject;
@@ -475,7 +415,7 @@ typedef struct Matrix4x4 {
     f32 m[4][4];
 } Matrix4x4;
 
-typedef struct Fn80110AA0Resource {
+typedef struct ShipStopFindAheadResource {
     u8 pad_00[0x08];
     u32 field_08;
     u8 pad_0C[0x04];
@@ -485,14 +425,14 @@ typedef struct Fn80110AA0Resource {
     GuestPtr position_18;
     u8 pad_1C[0x04];
     GuestPtr rotation_20;
-} Fn80110AA0Resource;
+} ShipStopFindAheadResource;
 
-typedef struct Fn80110AA0Link {
+typedef struct ShipStopFindAheadLink {
     u8 pad_00[0x04];
     u32 field_04;
-} Fn80110AA0Link;
+} ShipStopFindAheadLink;
 
-typedef struct Fn80110AA0State {
+typedef struct ShipStopFindAheadState {
     u8 pad_000[0x38];
     f32 field_038;
     f32 field_03C;
@@ -502,14 +442,14 @@ typedef struct Fn80110AA0State {
     u32 field_04C;
     u8 pad_050[0x178];
     GuestPtr link_1C8;
-} Fn80110AA0State;
+} ShipStopFindAheadState;
 
-typedef struct Fn80110AA0Input {
+typedef struct ShipStopFindAheadInput {
     u8 pad_00[0x18];
     GuestPtr position_18;
     u8 pad_1C[0x04];
     GuestPtr rotation_20;
-} Fn80110AA0Input;
+} ShipStopFindAheadInput;
 
 typedef struct ActorGate {
     s32 blocked;
@@ -517,37 +457,7 @@ typedef struct ActorGate {
     s32 mode;
 } ActorGate;
 
-typedef struct ActorObject {
-    u8 pad_000[0x38];
-    f32 field_038;
-    f32 field_03C;
-    f32 field_040;
-    u8 pad_044[0x84];
-    s32 field_0C8;
-    u8 pad_0CC[0x1C];
-    unsigned int resource_0E8 /* guest address: Fn8010ECD8Resource * */;
-    u8 pad_0EC[0x18];
-    Vec3f8010E41C field_104;
-    u8 field_110[0x18];
-    u8 pad_128[0x3C];
-    f32 field_164;
-    u8 pad_168[4];
-    s16 field_16C;
-    u8 pad_16E[2];
-    s16 field_170;
-    s16 field_172;
-    u8 pad_174[0x18];
-    f32 field_18C;
-    f32 field_190;
-    u8 pad_194[0x0C];
-    f32 field_1A0;
-    u8 pad_1A4[4];
-    f32 field_1A8;
-    u8 pad_1AC[0x34];
-    f32 field_1E0;
-} ActorObject;
-
-typedef struct Fn801115ECState {
+typedef struct PlayerGroundStandStepState {
     u8 pad_000[0xC8];
     s32 field_C8;
     u8 pad_CC[0x164 - 0xCC];
@@ -562,44 +472,44 @@ typedef struct Fn801115ECState {
     f32 field_190;
     u8 pad_194[0x1E0 - 0x194];
     f32 field_1E0;
-} Fn801115ECState;
+} PlayerGroundStandStepState;
 
-typedef struct Fn801117C4Count {
+typedef struct PlayerShipDockMotionCount {
     u8 pad_00[0x10];
     GuestPtr value_10;
-} Fn801117C4Count;
+} PlayerShipDockMotionCount;
 
-typedef struct Fn801117C4Value {
+typedef struct PlayerShipDockMotionValue {
     s32 type_00;
     u8 pad_004[0x20];
     s32 count_24;
-} Fn801117C4Value;
+} PlayerShipDockMotionValue;
 
-typedef struct Fn801117C4Bridge {
+typedef struct PlayerShipDockMotionBridge {
     u8 pad_000[0x1C8];
     GuestPtr count_1C8;
-} Fn801117C4Bridge;
+} PlayerShipDockMotionBridge;
 
-typedef struct Fn801117C4Link {
+typedef struct PlayerShipDockMotionLink {
     u8 pad_00[4];
     GuestPtr bridge_04;
-} Fn801117C4Link;
+} PlayerShipDockMotionLink;
 
-typedef struct Fn801117C4Container {
+typedef struct PlayerShipDockMotionContainer {
     u8 pad_00[0x10];
-    Fn801117C4Link *link_10;
-} Fn801117C4Container;
+    PlayerShipDockMotionLink *link_10;
+} PlayerShipDockMotionContainer;
 
-typedef struct Fn801117C4State {
+typedef struct PlayerShipDockMotionState {
     u8 pad_000[0x38];
-    Vec3f8010E41C position_38;
+    Vec3f position_38;
     s32 rotation_44;
     s32 rotation_48;
     s32 rotation_4C;
     u8 pad_050[0x98];
     GuestPtr animation_E8;
     u8 pad_EC[0x18];
-    Vec3f8010E41C position_104;
+    Vec3f position_104;
     s32 field_110;
     s32 field_114;
     s32 field_118;
@@ -616,37 +526,32 @@ typedef struct Fn801117C4State {
     GuestPtr resource_1B8;
     u8 pad_1BC[8];
     GuestPtr container_1C4;
-} Fn801117C4State;
+} PlayerShipDockMotionState;
 
-typedef struct Fn801117C4Output {
-    Vec3f8010E41C position;
+typedef struct PlayerShipDockMotionOutput {
+    Vec3f position;
     s32 rotation[3];
     u8 pad_18[0x0C];
-} Fn801117C4Output;
+} PlayerShipDockMotionOutput;
 
-typedef struct Fn801117C4Global {
-    u8 pad_00[0x20];
-    s32 field_20;
-} Fn801117C4Global;
-
-typedef struct Fn801119D4State {
+typedef struct PlayerBarsHangStepState {
     u8 pad_000[0x170];
     u16 state_170;
     u16 state_172;
     u8 pad_174[0x1C];
     f32 field_190;
-} Fn801119D4State;
+} PlayerBarsHangStepState;
 
-typedef struct Fn80111A78State {
+typedef struct PlayerBarsForwardStepState {
     u8 pad_000[0x38];
-    Vec3f8010E41C position_38;
+    Vec3f position_38;
     s32 rotation_44;
     s32 rotation_48;
     s32 rotation_4C;
     u8 pad_050[0x98];
     unsigned int animation_E8 /* guest address: void * */;
     u8 pad_EC[0x18];
-    Vec3f8010E41C position_104;
+    Vec3f position_104;
     s32 field_110;
     s32 field_114;
     s32 field_118;
@@ -659,29 +564,29 @@ typedef struct Fn80111A78State {
     u8 pad_194[4];
     s32 field_198;
     s32 field_19C;
-} Fn80111A78State;
+} PlayerBarsForwardStepState;
 
-typedef struct Fn80111DE8Asset {
+typedef struct PlayerShipTurnInPlaceAsset {
     s32 type_00;
     u8 pad_004[0xAC - 0x04];
     GuestPtr resource_AC;
-} Fn80111DE8Asset;
+} PlayerShipTurnInPlaceAsset;
 
-typedef struct Fn80111DE8Container {
+typedef struct PlayerShipTurnInPlaceContainer {
     u8 pad_00[0x1C];
     GuestPtr asset_1C;
-} Fn80111DE8Container;
+} PlayerShipTurnInPlaceContainer;
 
-typedef struct Fn80111DE8State {
+typedef struct PlayerShipTurnInPlaceState {
     u8 pad_000[0x38];
-    Vec3f8010E41C position_38;
+    Vec3f position_38;
     s32 rotation_44;
     s32 rotation_48;
     s32 rotation_4C;
     u8 pad_050[0x98];
     GuestPtr animation_E8;
     u8 pad_EC[0x18];
-    Vec3f8010E41C position_104;
+    Vec3f position_104;
     s32 field_110;
     s32 field_114;
     s32 field_118;
@@ -696,10 +601,10 @@ typedef struct Fn80111DE8State {
     s32 field_19C;
     u8 pad_1A0[0x28];
     GuestPtr container_1C8;
-} Fn80111DE8State;
+} PlayerShipTurnInPlaceState;
 
-typedef struct Fn80111FC4Record {
-    Vec3f8010E41C position;
+typedef struct PlayerClimbMotionStepRecord {
+    Vec3f position;
     f32 field_0C;
     f32 field_10;
     u32 field_14;
@@ -709,23 +614,23 @@ typedef struct Fn80111FC4Record {
     f32 field_24;
     u32 field_28;
     s32 field_2C;
-} Fn80111FC4Record;
+} PlayerClimbMotionStepRecord;
 
-typedef struct Fn80111FC4Resource {
+typedef struct PlayerClimbMotionStepResource {
     u8 pad_00[0x2A];
     u16 identifier;
-} Fn80111FC4Resource;
+} PlayerClimbMotionStepResource;
 
-typedef struct Fn80111FC4State {
+typedef struct PlayerClimbMotionStepState {
     u8 pad_000[0x38];
-    Vec3f8010E41C position_38;
+    Vec3f position_38;
     s32 rotation_44;
     s32 rotation_48;
     s32 rotation_4C;
     u8 pad_050[0x98];
     unsigned int animation_E8 /* guest address: void * */;
     u8 pad_EC[0x18];
-    Vec3f8010E41C position_104;
+    Vec3f position_104;
     s32 field_110;
     s32 field_114;
     s32 field_118;
@@ -739,24 +644,24 @@ typedef struct Fn80111FC4State {
     s32 field_198;
     s32 field_19C;
     u8 pad_1A0[0x18];
-    unsigned int resource_1B8 /* guest address: Fn80111FC4Resource * */;
-} Fn80111FC4State;
+    unsigned int resource_1B8 /* guest address: PlayerClimbMotionStepResource * */;
+} PlayerClimbMotionStepState;
 
-typedef struct Fn80111FC4Value {
+typedef struct PlayerClimbMotionStepValue {
     u8 pad_00[4];
     u32 value_04;
-} Fn80111FC4Value;
+} PlayerClimbMotionStepValue;
 
-typedef struct Fn80111FC4Descriptor {
+typedef struct PlayerClimbMotionStepDescriptor {
     u8 pad_00[0x18];
     unsigned int position_18 /* guest address: Vec3f8010E41C * */;
     u8 pad_1C[4];
-    unsigned int field_20 /* guest address: Fn80111FC4Value * */;
-} Fn80111FC4Descriptor;
+    unsigned int field_20 /* guest address: PlayerClimbMotionStepValue * */;
+} PlayerClimbMotionStepDescriptor;
 
-typedef struct Fn8011226CState {
+typedef struct ShipMotionGroundTestState {
     u8 pad_000[0x38];
-    Vec3f8010E41C position_038;
+    Vec3f position_038;
     s32 rotation_044;
     s32 rotation_048;
     s32 rotation_04C;
@@ -771,89 +676,80 @@ typedef struct Fn8011226CState {
     s16 field_16C;
     u8 pad_16E[0x4A];
     GuestPtr field_1B8;
-} Fn8011226CState;
+} ShipMotionGroundTestState;
 
-typedef struct Fn8011226CAnimation {
+typedef struct ShipMotionGroundTestAnimation {
     u8 pad_00[4];
     u32 frame_count_04;
-} Fn8011226CAnimation;
+} ShipMotionGroundTestAnimation;
 
-typedef struct Fn8011226CInner {
+typedef struct ShipMotionGroundTestInner {
     s32 type_00;
     u8 pad_04[0x20];
     s32 value_24;
-} Fn8011226CInner;
+} ShipMotionGroundTestInner;
 
-typedef struct Fn8011226CMiddle {
+typedef struct ShipMotionGroundTestMiddle {
     u8 pad_00[0x10];
     GuestPtr field_10;
-} Fn8011226CMiddle;
+} ShipMotionGroundTestMiddle;
 
-typedef struct Fn8011226CContainer {
+typedef struct ShipMotionGroundTestContainer {
     u8 pad_000[0x1C8];
     GuestPtr field_1C8;
-} Fn8011226CContainer;
+} ShipMotionGroundTestContainer;
 
-typedef struct Fn8011226CRoot {
+typedef struct ShipMotionGroundTestRoot {
     u8 pad_00[4];
     GuestPtr field_04;
-} Fn8011226CRoot;
+} ShipMotionGroundTestRoot;
 
-typedef struct Fn80112498Clock {
+typedef struct PlayerShipTurnOntoDockClock {
     s32 frame_00;
     u8 pad_04[0x20];
     s32 value_24;
-} Fn80112498Clock;
+} PlayerShipTurnOntoDockClock;
 
-typedef struct Fn80112498ClockHolder {
+typedef struct PlayerShipTurnOntoDockClockHolder {
     u8 pad_00[0x10];
     GuestPtr clock_10;
-} Fn80112498ClockHolder;
+} PlayerShipTurnOntoDockClockHolder;
 
-typedef struct Fn80112498Owner {
+typedef struct PlayerShipTurnOntoDockOwner {
     u8 pad_000[0x1C8];
     GuestPtr holder_1C8;
-} Fn80112498Owner;
+} PlayerShipTurnOntoDockOwner;
 
-typedef struct Fn80112498Heading {
+typedef struct PlayerShipTurnOntoDockHeading {
     u8 pad_00[4];
     s32 angle_04;
-} Fn80112498Heading;
+} PlayerShipTurnOntoDockHeading;
 
-typedef struct Fn80112498Table {
-    u8 pad_00[4];
-    GuestPtr owner_04;
-    u8 pad_08[0xA];
-    u16 index_12;
-    u8 pad_14[0xC];
-    GuestPtr heading_20;
-} Fn80112498Table;
-
-typedef struct Fn80112498List {
+typedef struct PlayerShipTurnOntoDockList {
     s32 count_00;
     void *animations_04[1];
-} Fn80112498List;
+} PlayerShipTurnOntoDockList;
 
-typedef struct Fn80112498Context {
+typedef struct PlayerShipTurnOntoDockContext {
     u8 pad_00[0x1C];
     GuestPtr list_1C;
-} Fn80112498Context;
+} PlayerShipTurnOntoDockContext;
 
-typedef struct Fn80112498State {
+typedef struct PlayerShipTurnOntoDockState {
     u8 pad_000[0x38];
-    Vec3f8010E41C position_38;
+    Vec3f position_38;
     s32 rotation_44;
     s32 rotation_48;
     s32 rotation_4C;
     u8 pad_050[0x64];
-    Vec3f8010E41C offset_B4;
+    Vec3f offset_B4;
     s32 turn_C0;
     s32 turn_C4;
     s32 turn_C8;
     u8 pad_0CC[0x1C];
     GuestPtr animation_E8;
     u8 pad_EC[0x18];
-    Vec3f8010E41C position_104;
+    Vec3f position_104;
     s32 field_110;
     s32 field_114;
     s32 field_118;
@@ -878,7 +774,7 @@ typedef struct Fn80112498State {
     s32 direction_20C;
     u8 pad_210[0x2C];
     u32 handle_23C;
-} Fn80112498State;
+} PlayerShipTurnOntoDockState;
 
 typedef struct RouteDescriptor {
     u8 pad_00[0x2C];
@@ -893,7 +789,7 @@ typedef struct RouteState {
     s32 rotation_y_048;
     s32 rotation_z_04C;
     u8 pad_050[0xB4];
-    Vec3f8010E41C position_104;
+    Vec3f position_104;
     s32 field_110;
     s32 field_114;
     s32 field_118;
@@ -913,7 +809,7 @@ typedef struct RouteState {
     s32 sound_handle_23C;
 } RouteState;
 
-typedef struct RouteState_80112BB4 {
+typedef struct PlayerRopeHoldStepRouteState {
     u8 pad_000[0x38];
     f32 position_x_038;
     f32 position_y_03C;
@@ -939,9 +835,9 @@ typedef struct RouteState_80112BB4 {
     s8 sound_active_1EC;
     u8 pad_1ED[0x4F];
     s32 sound_handle_23C;
-} RouteState_80112BB4;
+} PlayerRopeHoldStepRouteState;
 
-typedef struct RouteState_80113084 {
+typedef struct PlayerClimbMountStepRouteState {
     u8 pad_000[0x38];
     f32 position_x_038;
     f32 position_y_03C;
@@ -950,14 +846,14 @@ typedef struct RouteState_80113084 {
     s32 rotation_y_048;
     s32 rotation_z_04C;
     u8 pad_050[0x64];
-    Vec3f8010E41C velocity_0B4;
+    Vec3f velocity_0B4;
     s32 rotation_0C0;
     s32 rotation_0C4;
     s32 rotation_0C8;
     u8 pad_0CC[0x1C];
     unsigned int animation_E8 /* guest address: void * */;
     u8 pad_EC[0x18];
-    Vec3f8010E41C saved_position_104;
+    Vec3f saved_position_104;
     u8 pad_110[0x5C];
     u16 state_16C;
     u16 state_16E;
@@ -973,7 +869,7 @@ typedef struct RouteState_80113084 {
     unsigned int route_1B8 /* guest address: void * */;
     u8 pad_1BC[0x30];
     u8 field_1EC;
-} RouteState_80113084;
+} PlayerClimbMountStepRouteState;
 
 typedef struct EffectRecord {
     f32 x;
@@ -988,23 +884,18 @@ typedef struct EffectRecord {
     s32 mode;
 } EffectRecord;
 
-typedef struct RouteDescriptor_80113084 {
+typedef struct PlayerClimbMountStepRouteDescriptor {
     u8 pad_00[0x12];
     u16 kind;
     u8 pad_14[4];
     unsigned int position /* guest address: Vec3f8010E41C * */;
-} RouteDescriptor_80113084;
+} PlayerClimbMountStepRouteDescriptor;
 
 typedef struct RouteList {
     s32 count_00;
     u8 pad_04[0x28];
     GuestPtr animations_2C[1];
 } RouteList;
-
-typedef struct RouteTable {
-    u8 pad_00[0x12];
-    u16 index_12;
-} RouteTable;
 
 typedef struct OwnerLink {
     u8 pad_00[4];
@@ -1017,7 +908,7 @@ typedef struct OwnerHolder {
 } OwnerHolder;
 
 typedef struct SpawnRecord {
-    Vec3f8010E41C position;
+    Vec3f position;
     u8 pad_0C[0x0C];
     f32 field_18;
     u32 field_1C;
@@ -1027,43 +918,43 @@ typedef struct SpawnRecord {
     u32 field_2C;
 } SpawnRecord;
 
-typedef struct RouteDescriptor_80113E28 {
+typedef struct PlayerShipDockAtStopRouteDescriptor {
     u8 pad_00[0x12];
     u16 type_12;
     u8 pad_14[4];
     GuestPtr position_18;
     u8 pad_1C[4];
     GuestPtr source_20;
-} RouteDescriptor_80113E28;
+} PlayerShipDockAtStopRouteDescriptor;
 
 typedef struct RouteChild {
     u8 pad_00[0x2A];
     u16 identifier_2A;
 } RouteChild;
 
-_Static_assert(sizeof(Fn8010E5BCQuery) == 0x34, "the collision state is 0x34 bytes");
-_Static_assert(__builtin_offsetof(Fn8010E5BCSelf, direction_D8) == 0xD8, "actor +0xD8 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8010E5BCSelf, query_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(sizeof(Fn8010E5BCSelf) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8010F648Owner, state_19) == 0x19, "task state is +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8010F648Owner, child_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8010F648Group, x_44) == 0x44, "record position is retail +0x44");
-_Static_assert(__builtin_offsetof(Fn8010F648Object, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn8010F648Object, selector_17A) == 0x17A, "actor +0x17A keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8010F648Object, resource_1BC) == 0x1BC, "actor model descriptor is retail +0x1BC");
-_Static_assert(__builtin_offsetof(Fn8010F648Object, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn8010F648Object) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8010F648Ship, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8010F648Resource, position_1C) == __builtin_offsetof(SkiesGroundNode, position_1C), "pool node position pointer is retail +0x1C");
-_Static_assert(__builtin_offsetof(Fn8010F648Resource, rotation_24) == __builtin_offsetof(SkiesGroundNode, rotation_24), "pool node rotation pointer is retail +0x24");
-_Static_assert(__builtin_offsetof(Fn8010F924Resource, target_20) == 0x20, "the volume list header keeps its retail offsets");
-_Static_assert(__builtin_offsetof(Fn8010F924Child, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn8010F924Child, handle_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(__builtin_offsetof(Fn8010F924Child, resource_1BC) == 0x1BC, "actor model descriptor is retail +0x1BC");
-_Static_assert(__builtin_offsetof(Fn8010F924Child, field_214) == 0x214, "actor +0x214 keeps its retail offset");
-_Static_assert(sizeof(Fn8010F924Child) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8010F924Object, state_19) == 0x19, "task state is +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8010F924Object, child_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(FieldShipGroundFeetQuery) == 0x34, "the collision state is 0x34 bytes");
+_Static_assert(__builtin_offsetof(FieldShipGroundFeetSelf, direction_D8) == 0xD8, "actor +0xD8 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FieldShipGroundFeetSelf, query_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(sizeof(FieldShipGroundFeetSelf) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(CarriedObjectRouteTaskOwner, state_19) == 0x19, "task state is +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(CarriedObjectRouteTaskOwner, child_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(CarriedObjectRouteTaskGroup, x_44) == 0x44, "record position is retail +0x44");
+_Static_assert(__builtin_offsetof(CarriedObjectRouteTaskObject, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(CarriedObjectRouteTaskObject, selector_17A) == 0x17A, "actor +0x17A keeps its retail offset");
+_Static_assert(__builtin_offsetof(CarriedObjectRouteTaskObject, resource_1BC) == 0x1BC, "actor model descriptor is retail +0x1BC");
+_Static_assert(__builtin_offsetof(CarriedObjectRouteTaskObject, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(CarriedObjectRouteTaskObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(CarriedObjectRouteTaskShip, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(CarriedObjectRouteTaskResource, position_1C) == __builtin_offsetof(SkiesGroundNode, position_1C), "pool node position pointer is retail +0x1C");
+_Static_assert(__builtin_offsetof(CarriedObjectRouteTaskResource, rotation_24) == __builtin_offsetof(SkiesGroundNode, rotation_24), "pool node rotation pointer is retail +0x24");
+_Static_assert(__builtin_offsetof(ScriptedRouteCollisionTaskResource, target_20) == 0x20, "the volume list header keeps its retail offsets");
+_Static_assert(__builtin_offsetof(ScriptedRouteCollisionTaskChild, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(ScriptedRouteCollisionTaskChild, handle_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(__builtin_offsetof(ScriptedRouteCollisionTaskChild, resource_1BC) == 0x1BC, "actor model descriptor is retail +0x1BC");
+_Static_assert(__builtin_offsetof(ScriptedRouteCollisionTaskChild, field_214) == 0x214, "actor +0x214 keeps its retail offset");
+_Static_assert(sizeof(ScriptedRouteCollisionTaskChild) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ScriptedRouteCollisionTaskObject, state_19) == 0x19, "task state is +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(ScriptedRouteCollisionTaskObject, child_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(__builtin_offsetof(Link, actor) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(__builtin_offsetof(ParamGroup, parameters) == 0x1C, "record chunk list is retail +0x1C");
 _Static_assert(__builtin_offsetof(Query, position) == 0x18, "the volume list's position word is retail +0x18");
@@ -1079,65 +970,61 @@ _Static_assert(__builtin_offsetof(Actor, effect) == 0x23C, "actor sound handle i
 _Static_assert(__builtin_offsetof(Actor, lower) == 0x25C, "actor lower ship task is retail +0x25C");
 _Static_assert(__builtin_offsetof(Actor, upper) == 0x260, "actor upper ship task is retail +0x260");
 _Static_assert(sizeof(Actor) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80110AA0Resource, rotation_20) == 0x20, "the volume list header keeps its retail offsets");
-_Static_assert(__builtin_offsetof(Fn80110AA0State, field_04C) == 0x04C, "actor +0x4C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80110AA0State, link_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn80110AA0State) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80110AA0Input, rotation_20) == 0x20, "the volume list header keeps its retail offsets");
-_Static_assert(__builtin_offsetof(Fn801117C4Bridge, count_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn801117C4Link, bridge_04) == 0x04, "the volume list's owner is retail +0x04");
-_Static_assert(__builtin_offsetof(Fn801117C4State, animation_E8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Fn801117C4State, position_104) == 0x104, "actor +0x104 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801117C4State, state_170) == 0x170, "actor +0x170 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801117C4State, field_19C) == 0x19C, "actor +0x19C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801117C4State, resource_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(__builtin_offsetof(Fn801117C4State, container_1C4) == 0x1C4, "actor query holder is retail +0x1C4");
-_Static_assert(sizeof(Fn801117C4State) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80111DE8Asset, resource_AC) == 0xAC, "chunk list entry 42 is retail +0xAC");
-_Static_assert(__builtin_offsetof(Fn80111DE8Container, asset_1C) == 0x1C, "record chunk list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Fn80111DE8State, animation_E8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Fn80111DE8State, position_104) == 0x104, "actor +0x104 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80111DE8State, state_170) == 0x170, "actor +0x170 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80111DE8State, field_19C) == 0x19C, "actor +0x19C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80111DE8State, container_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn80111DE8State) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8011226CState, rotation_0C8) == 0x0C8, "actor +0xC8 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8011226CState, field_16C) == 0x16C, "actor +0x16C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8011226CState, field_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(sizeof(Fn8011226CState) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8011226CContainer, field_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn8011226CRoot, field_04) == 0x04, "the volume list's owner is retail +0x04");
-_Static_assert(sizeof(Fn8011226CRoot) <= 0x34, "the volume list header keeps its retail 0x34 bytes");
-_Static_assert(__builtin_offsetof(Fn80112498Owner, holder_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn80112498Table, owner_04) == 0x04, "the volume list's owner is retail +0x04");
-_Static_assert(__builtin_offsetof(Fn80112498Table, index_12) == 0x12, "the volume list's type is retail +0x12");
-_Static_assert(__builtin_offsetof(Fn80112498Table, heading_20) == 0x20, "the volume list's rotation word is retail +0x20");
-_Static_assert(sizeof(Fn80112498Table) <= 0x34, "the volume list header keeps its retail 0x34 bytes");
-_Static_assert(__builtin_offsetof(Fn80112498Context, list_1C) == 0x1C, "record chunk list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Fn80112498State, animation_E8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Fn80112498State, flag_16C) == 0x16C, "actor +0x16C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80112498State, field_19C) == 0x19C, "actor +0x19C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80112498State, resource_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(__builtin_offsetof(Fn80112498State, context_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn80112498State, flag_1EC) == 0x1EC, "actor +0x1EC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80112498State, direction_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80112498State, handle_23C) == 0x23C, "actor sound handle is retail +0x23C");
-_Static_assert(sizeof(Fn80112498State) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipStopFindAheadResource, rotation_20) == 0x20, "the volume list header keeps its retail offsets");
+_Static_assert(__builtin_offsetof(ShipStopFindAheadState, field_04C) == 0x04C, "actor +0x4C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipStopFindAheadState, link_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(ShipStopFindAheadState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipStopFindAheadInput, rotation_20) == 0x20, "the volume list header keeps its retail offsets");
+_Static_assert(__builtin_offsetof(PlayerShipDockMotionBridge, count_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(PlayerShipDockMotionLink, bridge_04) == 0x04, "the volume list's owner is retail +0x04");
+_Static_assert(__builtin_offsetof(PlayerShipDockMotionState, animation_E8) == 0x0E8, "actor animation slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(PlayerShipDockMotionState, position_104) == 0x104, "actor +0x104 keeps its retail offset");
+_Static_assert(__builtin_offsetof(PlayerShipDockMotionState, state_170) == 0x170, "actor +0x170 keeps its retail offset");
+_Static_assert(__builtin_offsetof(PlayerShipDockMotionState, field_19C) == 0x19C, "actor +0x19C keeps its retail offset");
+_Static_assert(__builtin_offsetof(PlayerShipDockMotionState, resource_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(__builtin_offsetof(PlayerShipDockMotionState, container_1C4) == 0x1C4, "actor query holder is retail +0x1C4");
+_Static_assert(sizeof(PlayerShipDockMotionState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(PlayerShipTurnInPlaceAsset, resource_AC) == 0xAC, "chunk list entry 42 is retail +0xAC");
+_Static_assert(__builtin_offsetof(PlayerShipTurnInPlaceContainer, asset_1C) == 0x1C, "record chunk list is retail +0x1C");
+_Static_assert(__builtin_offsetof(PlayerShipTurnInPlaceState, animation_E8) == 0x0E8, "actor animation slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(PlayerShipTurnInPlaceState, position_104) == 0x104, "actor +0x104 keeps its retail offset");
+_Static_assert(__builtin_offsetof(PlayerShipTurnInPlaceState, state_170) == 0x170, "actor +0x170 keeps its retail offset");
+_Static_assert(__builtin_offsetof(PlayerShipTurnInPlaceState, field_19C) == 0x19C, "actor +0x19C keeps its retail offset");
+_Static_assert(__builtin_offsetof(PlayerShipTurnInPlaceState, container_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(PlayerShipTurnInPlaceState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipMotionGroundTestState, rotation_0C8) == 0x0C8, "actor +0xC8 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipMotionGroundTestState, field_16C) == 0x16C, "actor +0x16C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipMotionGroundTestState, field_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(sizeof(ShipMotionGroundTestState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipMotionGroundTestContainer, field_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(ShipMotionGroundTestRoot, field_04) == 0x04, "the volume list's owner is retail +0x04");
+_Static_assert(sizeof(ShipMotionGroundTestRoot) <= 0x34, "the volume list header keeps its retail 0x34 bytes");
+_Static_assert(__builtin_offsetof(PlayerShipTurnOntoDockOwner, holder_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(PlayerShipTurnOntoDockContext, list_1C) == 0x1C, "record chunk list is retail +0x1C");
+_Static_assert(__builtin_offsetof(PlayerShipTurnOntoDockState, animation_E8) == 0x0E8, "actor animation slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(PlayerShipTurnOntoDockState, flag_16C) == 0x16C, "actor +0x16C keeps its retail offset");
+_Static_assert(__builtin_offsetof(PlayerShipTurnOntoDockState, field_19C) == 0x19C, "actor +0x19C keeps its retail offset");
+_Static_assert(__builtin_offsetof(PlayerShipTurnOntoDockState, resource_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(__builtin_offsetof(PlayerShipTurnOntoDockState, context_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(PlayerShipTurnOntoDockState, flag_1EC) == 0x1EC, "actor +0x1EC keeps its retail offset");
+_Static_assert(__builtin_offsetof(PlayerShipTurnOntoDockState, direction_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(PlayerShipTurnOntoDockState, handle_23C) == 0x23C, "actor sound handle is retail +0x23C");
+_Static_assert(sizeof(PlayerShipTurnOntoDockState) <= 0x270, "the actor payload is 0x270 bytes");
 _Static_assert(__builtin_offsetof(RouteList, animations_2C) == 0x2C, "chunk list entry 10 is retail +0x2C");
 _Static_assert(__builtin_offsetof(OwnerLink, owner_04) == 0x04, "the volume list's owner is retail +0x04");
-_Static_assert(__builtin_offsetof(RouteDescriptor_80113E28, source_20) == 0x20, "the volume list header keeps its retail offsets");
+_Static_assert(__builtin_offsetof(PlayerShipDockAtStopRouteDescriptor, source_20) == 0x20, "the volume list header keeps its retail offsets");
 
 extern char lbl_802B30F0[];
 extern const char lbl_802B30FC[];
 extern u8 ship_hull_points[];
-extern Vec3f8010E41C facing_sector_origin;
-extern Vec3f8010E41C facing_sector_probe;
+extern Vec3f facing_sector_origin;
+extern Vec3f facing_sector_probe;
 extern s32 ship_feet_blocked[3];
 extern s32 ship_feet_ground_hits[3];
 extern EffectRecord climb_mount_path_follow;
 extern u8 player_floor_probe_offsets[];
-extern Fn8010ECD8Global event_flag_bits;
-extern Fn801117C4Global live_camera;
+extern FieldScriptsFlags event_flag_bits;
+extern LiveCamera live_camera;
 extern s32 ladder_wait_ignore_stick;
 extern f32 facing_sector_turn_degrees;
 extern s8 move_sound_last_variant;
@@ -1148,8 +1035,8 @@ extern u32 player_change_saved_model;
 extern u32 player_change_request;
 extern s32 player_climbing_flag;
 extern Query *selected_stop_volume;
-extern Fn8011226CRoot *climb_end_volume;
-extern Fn80111FC4Descriptor *player_climb_volume;
+extern ShipMotionGroundTestRoot *climb_end_volume;
+extern PlayerClimbMotionStepDescriptor *player_climb_volume;
 extern f32 player_turn_rate;
 extern f32 ladder_motion_rate;
 extern const f32 player_run_speed;
@@ -1159,7 +1046,7 @@ extern f32 player_walk_motion_rate;
 extern s32 player_still_frames;
 extern s32 encounter_gate;
 extern s32 player_input_diverted;
-extern Fn8010F4F4Global *player_actor;
+extern FieldActor *player_actor;
 extern s32 idle_dimmer_frames;
 extern s32 fade_overlay_shown;
 extern s32 stick_input_locked;
@@ -1169,72 +1056,72 @@ extern double __fabs(double);
 extern void camera_set_enabled(s32 enabled);
 extern s32 angle_difference_wrapped(s32 angle, s32 offset);
 extern void fade_wave_primary_start_bounded(s32 channel, s32 kind, f32 value, f32 limit);
-extern void route_task_release(Fn8010E074Object *object);
-extern Fn8010F648Ship *field_record_spawned_object(u32 key);
+extern void route_task_release(ScriptedStandInTaskObject *object);
+extern CarriedObjectRouteTaskShip *field_record_spawned_object(u32 key);
 extern s32 actor_surface_move(u8 *object, s32 angle_offset, f32 scale);
 extern s32 player_variant_index(void);
 extern void player_change_execute(s32 value);
-extern void player_pose_carry_and_snapshot(Fn8010ECD8Object *object);
-extern f32 player_stick_move_pitched(ActorObject *object, Vec3f8010E41C *previous);
-extern s32 ground_floor_position_unless_barred(Vec3f8010E41C *position, Collision *collision);
+extern void player_pose_carry_and_snapshot(PlayerCarriedWalkStepObject *object);
+extern f32 player_stick_move_pitched(FieldActor *object, Vec3f *previous);
+extern s32 ground_floor_position_unless_barred(Vec3f *position, Collision *collision);
 extern s32 floor_probe_sample_points(s32 mode, void *position, void *data, void *owner);
-extern void field_player_volume_push(ActorObject *object);
-extern void field_object_release_model(Fn8010DEE8Task *task);
-extern void player_motion_offsets_clear(Fn80112498State *state);
+extern void field_player_volume_push(FieldActor *object);
+extern void field_object_release_model(FadingModelTaskTask *task);
+extern void player_motion_offsets_clear(PlayerShipTurnOntoDockState *state);
 extern void collision_list_follow_actor(RouteState *state, RouteDescriptor *descriptor);
-extern void player_object_draw(Fn801117C4State *state);
-extern void player_object_draw_with_follower(Fn8010ECD8Object *object);
-extern void follower_place_beside_ship(Fn801117C4State *state);
-extern void follower_sample_offset(Fn801117C4Output *output, Fn801117C4State *state, void *animation, f32 frame);
-extern s32 script_actor_step(Fn8010F4F4Child *child);
-extern void actor_script_state_free(Fn8010E074Child *child);
-extern void actor_script_state_create(Fn8010E074Object *object);
+extern void player_object_draw(PlayerShipDockMotionState *state);
+extern void player_object_draw_with_follower(PlayerCarriedWalkStepObject *object);
+extern void follower_place_beside_ship(PlayerShipDockMotionState *state);
+extern void follower_sample_offset(PlayerShipDockMotionOutput *output, PlayerShipDockMotionState *state, void *animation, f32 frame);
+extern s32 script_actor_step(FieldActor *child);
+extern void actor_script_state_free(FieldActor *child);
+extern void actor_script_state_create(ScriptedStandInTaskObject *object);
 extern f32 controller_stick_magnitude(s32 index, s32 threshold);
 extern f32 controller_stick_degrees(s32 index, s32 threshold);
 extern void debug_print_compiled_out(const char *format, ...);
-extern void rotation_scaled_fixed_vector(Vec3f8010E41C *destination, const s32 *transform, s32 angle, f32 scale);
-extern void rotation_against_direction_with_roll(s32 rotation[3], const Vec3f8010E41C *direction, const Vec3f8010E41C *source);
-extern void rotation_turn_fixed_pair_reversed(Vec3f8010E41C *destination_a, Vec3f8010E41C *destination_b, Vec3f8010E41C *rotation);
+extern void rotation_scaled_fixed_vector(Vec3f *destination, const s32 *transform, s32 angle, f32 scale);
+extern void rotation_against_direction_with_roll(s32 rotation[3], const Vec3f *direction, const Vec3f *source);
+extern void rotation_turn_fixed_pair_reversed(Vec3f *destination_a, Vec3f *destination_b, Vec3f *rotation);
 extern s32 angle_yaw_of_xz(f32 x, f32 z);
-extern void angle_pitch_and_yaw_of_vector(s32 *transform, const Vec3f8010E41C *delta);
+extern void angle_pitch_and_yaw_of_vector(s32 *transform, const Vec3f *delta);
 extern s32 words_blocks_equal(const void *left, const void *right, u32 count);
 extern void words_copy_block(void *destination, const void *source, s32 size);
-extern void arena_free_list0(Fn80110AA0Resource *resource);
+extern void arena_free_list0(ShipStopFindAheadResource *resource);
 extern void arena_free_list0_clone(void *handle);
-extern void route_object_draw_with_textures(Fn8010DEE8Object *object);
-extern void route_object_draw_plain_wrapped(Fn8010F924Child *child);
-extern void actor_note_selected_change(s32 event, Fn8010ECD8Object *object);
+extern void route_object_draw_with_textures(FieldActor *object);
+extern void route_object_draw_plain_wrapped(ScriptedRouteCollisionTaskChild *child);
+extern void actor_note_selected_change(s32 event, PlayerCarriedWalkStepObject *object);
 extern s32 script_object_queue_path_follow(u32 identifier, s32 count, const MoveRequest *request, ...);
 extern s32 script_task_queue_tag0d(u32 identifier);
-extern s32 script_object_queue_tag0a(u32 identifier, const Vec3f8010E41C *rotation, u32 frames, u32 mode, u32 resource, s32 duration);
+extern s32 script_object_queue_tag0a(u32 identifier, const Vec3f *rotation, u32 frames, u32 mode, u32 resource, s32 duration);
 extern void sound_request_stop_by_id(u32 handle);
 extern s32 sound_effect_play(s32 first, s32 second, s32 third);
-extern Fn80110AA0Resource *collision_list_new_box(const void *input);
+extern ShipStopFindAheadResource *collision_list_new_box(const void *input);
 extern void collision_list_update_world(void *resource);
-extern void collision_list_unlink(Fn80110AA0Resource *resource);
-extern Fn80110AA0Resource *collision_list_notify_next(Fn80110AA0Resource *source, Fn80110AA0Resource *after);
-extern Fn80110AA0Resource *collision_list_touch_notify(Fn80110AA0Resource *source);
-extern s32 ground_probe_segment(Vec3f8010E41C *hit, Vec3f8010E41C *start, Vec3f8010E41C *end, void *query);
-extern s32 ground_floor_named_mesh(Vec3f8010E41C *position, void *resource, s32 limit, u16 value);
+extern void collision_list_unlink(ShipStopFindAheadResource *resource);
+extern ShipStopFindAheadResource *collision_list_notify_next(ShipStopFindAheadResource *source, ShipStopFindAheadResource *after);
+extern ShipStopFindAheadResource *collision_list_touch_notify(ShipStopFindAheadResource *source);
+extern s32 ground_probe_segment(Vec3f *hit, Vec3f *start, Vec3f *end, void *query);
+extern s32 ground_floor_named_mesh(Vec3f *position, void *resource, s32 limit, u16 value);
 extern void *ground_probe_state_new(u32 first, u32 second, s32 count);
 extern void *collision_resource_find(u16 first, u16 second);
 extern void texture_cache_release_list(void *resource, s32 mode);
 extern void texture_cache_register_list(void *resource);
-extern s32 camera_yaw_between_points(const Vec3f8010E41C *first, const Vec3f8010E41C *second);
+extern s32 camera_yaw_between_points(const Vec3f *first, const Vec3f *second);
 extern double fn_80262990(double value);
 extern double fn_802629B0(double y, double x);
 extern f32 geometry_points_distance(const void *first, const void *second);
-extern void geometry_three_point_normal(Vec3f8010E41C *a, Vec3f8010E41C *b, Vec3f8010E41C *c, Vec3f8010E41C *normal);
+extern void geometry_three_point_normal(Vec3f *a, Vec3f *b, Vec3f *c, Vec3f *normal);
 extern f32 math_signed_sqrt(double value);
-extern void render_matrix_transform_point(void *matrix, const Vec3f8010E41C *input, Vec3f8010E41C *output);
-extern f32 vector_dot_product(Vec3f8010E41C *first, Vec3f8010E41C *second);
+extern void render_matrix_transform_point(void *matrix, const Vec3f *input, Vec3f *output);
+extern f32 vector_dot_product(Vec3f *first, Vec3f *second);
 extern void render_matrix_rotate_zyx(void *matrix, s32 x, s32 y, s32 z);
 extern void render_matrix_translate(Matrix4x4 *matrix, f32 x, f32 y, f32 z);
 extern void render_matrix_set_identity(void *matrix);
-extern f32 vector_normalise(Vec3f8010E41C *vector);
+extern f32 vector_normalise(Vec3f *vector);
 
-void fading_model_task(Fn8010DEE8Task *task);
-void scripted_stand_in_task(Fn8010E074Object *object);
+void fading_model_task(FadingModelTaskTask *task);
+void scripted_stand_in_task(ScriptedStandInTaskObject *object);
 void untei_handler_task(void* object);
 void rope2_handler_task(void* object);
 void rope1_handler_task(void* object);
@@ -1242,41 +1129,41 @@ void hasigo3_handler_task(void* object);
 void hasigo2_handler_task(void* object);
 void hasigo1_handler_task(void* object);
 void pla_default_act_handler(void);
-s32 stick_sector_relative_to_actor(Fn8010E270Obj *arg0, s32 arg1);
-s32 point_sector_from_facing_origin(Vec3f8010E41C *origin, s32 *angles, Vec3f8010E41C *point);
-void field_ship_ground_feet(Fn8010E5BCSelf *self);
-f32 player_carried_move_by_stick(Fn8010EB88Object *object);
-void player_carried_walk_step(Fn8010ECD8Object *object);
-void player_carried_run_step(Fn8010EF00Object *object);
-void player_carried_fast_step(Fn8010F198State *state);
-void player_carried_stand_step(Fn8010F3A8State *state);
-void scripted_collision_object_task(Fn8010F4F4Owner *owner);
-void carried_object_route_task(Fn8010F648Owner *owner);
-void scripted_route_collision_task(Fn8010F924Object *object);
+s32 stick_sector_relative_to_actor(StickSectorRelativeToActorObj *arg0, s32 arg1);
+s32 point_sector_from_facing_origin(Vec3f *origin, s32 *angles, Vec3f *point);
+void field_ship_ground_feet(FieldShipGroundFeetSelf *self);
+f32 player_carried_move_by_stick(PlayerCarriedMoveByStickObject *object);
+void player_carried_walk_step(PlayerCarriedWalkStepObject *object);
+void player_carried_run_step(PlayerCarriedRunStepObject *object);
+void player_carried_fast_step(PlayerCarriedFastStepState *state);
+void player_carried_stand_step(PlayerCarriedStandStepState *state);
+void scripted_collision_object_task(ScriptedCollisionObjectTaskOwner *owner);
+void carried_object_route_task(CarriedObjectRouteTaskOwner *owner);
+void scripted_route_collision_task(ScriptedRouteCollisionTaskObject *object);
 void ship_route_follower(Actor *self);
 s32 actor_floor_ahead_test(s32 angle, TargetObject *object);
-Fn80110AA0Resource *ship_stop_find_ahead(Fn80110AA0State *state, Fn80110AA0Input *input, s32 angle, s32 mode);
-void player_ground_move_step(ActorObject *object);
-void player_ground_move_ramped_step(ActorObject *object);
-void field_player_move_tick(ActorObject *object);
-void player_ground_stand_step(Fn801115ECState *state);
-void player_ship_dock_motion(Fn801117C4State *state);
-void player_bars_hang_step(Fn801119D4State *state);
-void player_bars_forward_step(Fn80111A78State *state);
-void player_bars_back_step(Fn80111A78State *state);
-void player_ship_turn_in_place(Fn80111DE8State *state);
+ShipStopFindAheadResource *ship_stop_find_ahead(ShipStopFindAheadState *state, ShipStopFindAheadInput *input, s32 angle, s32 mode);
+void player_ground_move_step(FieldActor *object);
+void player_ground_move_ramped_step(FieldActor *object);
+void field_player_move_tick(FieldActor *object);
+void player_ground_stand_step(PlayerGroundStandStepState *state);
+void player_ship_dock_motion(PlayerShipDockMotionState *state);
+void player_bars_hang_step(PlayerBarsHangStepState *state);
+void player_bars_forward_step(PlayerBarsForwardStepState *state);
+void player_bars_back_step(PlayerBarsForwardStepState *state);
+void player_ship_turn_in_place(PlayerShipTurnInPlaceState *state);
 /* skies: --quick-ladders (src/features/quickmove/quick_move.c, docs/quick-move.md); with it
  * off they change nothing */
 extern void skies_quick_ladder_skip(void *actor, f32 frame_before);
 extern f32 skies_quick_rope_limit(f32 limit, f32 sub_step);
 extern f32 skies_quick_rope_rate(f32 rate);
-void player_climb_motion_step(Fn80111FC4State *state);
-s32 ship_motion_ground_test(Fn8011226CState *state, Fn8011226CAnimation *animation);
-void player_ship_turn_onto_dock(Fn80112498State *state);
+void player_climb_motion_step(PlayerClimbMotionStepState *state);
+s32 ship_motion_ground_test(ShipMotionGroundTestState *state, ShipMotionGroundTestAnimation *animation);
+void player_ship_turn_onto_dock(PlayerShipTurnOntoDockState *state);
 void player_rope_climb_step(RouteState *state);
-void player_rope_hold_step(RouteState_80112BB4 *state);
-void player_rope_descend_step(RouteState_80112BB4 *state);
-void player_climb_mount_step(RouteState_80113084 *state);
+void player_rope_hold_step(PlayerRopeHoldStepRouteState *state);
+void player_rope_descend_step(PlayerRopeHoldStepRouteState *state);
+void player_climb_mount_step(PlayerClimbMountStepRouteState *state);
 void player_ladder_wait_step(void *state);
 void player_ship_take_off(void *state);
 void player_ladder_climb(void *state);
@@ -1295,45 +1182,45 @@ void player_ship_dock_at_stop(void *state);
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void fading_model_task(Fn8010DEE8Task *task)
+void fading_model_task(FadingModelTaskTask *task)
 {
-    Fn8010DEE8Object *object = task->object_24;
+    FieldActor *object = task->object_24;
     f32 progress;
     f32 limit;
 
     switch (task->state_19) {
     case 0:
     case 0xFE:
-        object->alpha_1C = -1.0f;
+        object->fade = -1.0f;
         task->state_19 = 1;
         task->timer_20 = -200.0f;
     case 1:
-        if (-1.0f != object->fade_in_24C) {
+        if (-1.0f != object->speed_24C) {
             route_object_draw_with_textures(object);
-            object->alpha_1C += 1.0f / object->fade_in_rate_250;
-            if (object->alpha_1C >= 0.0f) {
-                object->alpha_1C = 0.0f;
+            object->fade += 1.0f / object->fade_in_rate_250;
+            if (object->fade >= 0.0f) {
+                object->fade = 0.0f;
                 task->state_19 = 2;
             }
             break;
         }
-        object->alpha_1C = 0.0f;
+        object->fade = 0.0f;
         task->state_19 = 2;
     case 2:
         route_object_draw_with_textures(object);
-        if (object->done_198 == 1) {
+        if (object->mode_198 == 1) {
             task->state_19 = 0xFF;
         }
         progress = object->progress_254;
-        limit = object->limit_18C;
-        if (progress <= limit && progress + object->margin_190 > limit) {
+        limit = object->frame;
+        if (progress <= limit && progress + object->step_190 > limit) {
             task->state_19 = 3;
         }
         break;
     case 3:
         route_object_draw_with_textures(object);
-        object->alpha_1C -= 1.0f / object->fade_out_rate_258;
-        if (object->alpha_1C <= -1.0f || object->done_198 == 1) {
+        object->fade -= 1.0f / object->scale_258;
+        if (object->fade <= -1.0f || object->mode_198 == 1) {
             task->state_19 = 0xFF;
         }
         break;
@@ -1355,9 +1242,9 @@ void fading_model_task(Fn8010DEE8Task *task)
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void scripted_stand_in_task(Fn8010E074Object *object)
+void scripted_stand_in_task(ScriptedStandInTaskObject *object)
 {
-    Fn8010E074Child *child = object->child_24;
+    FieldActor *child = object->child_24;
 
     switch (object->state_19) {
     case 0:
@@ -1366,10 +1253,10 @@ void scripted_stand_in_task(Fn8010E074Object *object)
             texture_cache_register_list(((void *)skies_host_address(child->resource_100)));
         }
         object->state_19 = 1;
-        child->field_038 = 100000.0f;
-        child->field_03C = 100000.0f;
-        child->field_040 = 100000.0f;
-        collision_list_update_world(((void *)skies_host_address(child->resource_1BC)));
+        child->position.x = 100000.0f;
+        child->position.y = 100000.0f;
+        child->position.z = 100000.0f;
+        collision_list_update_world(((void *)skies_host_address(child->resource)));
         actor_script_state_create(object);
         break;
     case 1:
@@ -1465,7 +1352,7 @@ void pla_default_act_handler(void) {
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 stick_sector_relative_to_actor(Fn8010E270Obj *arg0, s32 arg1) {
+s32 stick_sector_relative_to_actor(StickSectorRelativeToActorObj *arg0, s32 arg1) {
     s32 angle;
     s32 heading;
 
@@ -1506,11 +1393,11 @@ s32 stick_sector_relative_to_actor(Fn8010E270Obj *arg0, s32 arg1) {
  * Side effects: writes facing_sector_origin and facing_sector_probe.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 point_sector_from_facing_origin(Vec3f8010E41C *origin, s32 *angles, Vec3f8010E41C *point)
+s32 point_sector_from_facing_origin(Vec3f *origin, s32 *angles, Vec3f *point)
 {
     Fn8010E41CMatrix matrix;
-    Vec3f8010E41C output;
-    Vec3f8010E41C input;
+    Vec3f output;
+    Vec3f input;
     s32 result;
     s32 turn;
     /* Two scratch values shared by the three axes; the y axis uses them in the
@@ -1523,7 +1410,7 @@ s32 point_sector_from_facing_origin(Vec3f8010E41C *origin, s32 *angles, Vec3f801
     input.x = 0.0f;
     input.y = 0.0f;
     input.z = 4.0f;
-    ((void (*)(Fn8010E41CMatrix, Vec3f8010E41C *, Vec3f8010E41C *))render_matrix_transform_point)(matrix, &input, &output);
+    ((void (*)(Fn8010E41CMatrix, Vec3f *, Vec3f *))render_matrix_transform_point)(matrix, &input, &output);
     a = point->x;
     b = output.x + origin->x;
     facing_sector_origin.x = origin->x;
@@ -1557,11 +1444,11 @@ s32 point_sector_from_facing_origin(Vec3f8010E41C *origin, s32 *angles, Vec3f801
 
 /* --- 0x8010E5BC: ground a ship on three probe feet --- */
 
-#define foot_left (*(Vec3f8010E41C *)(ship_hull_points + 0x60))
+#define foot_left (*(Vec3f *)(ship_hull_points + 0x60))
 
-#define foot_right (*(Vec3f8010E41C *)(ship_hull_points + 0x6C))
+#define foot_right (*(Vec3f *)(ship_hull_points + 0x6C))
 
-#define foot_rear (*(Vec3f8010E41C *)(ship_hull_points + 0x78))
+#define foot_rear (*(Vec3f *)(ship_hull_points + 0x78))
 
 /*
  * Departure from the decomp: the
@@ -1589,7 +1476,7 @@ s32 point_sector_from_facing_origin(Vec3f8010E41C *origin, s32 *angles, Vec3f801
  * then the left, right and rear feet. */
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
-static inline void probe(Fn8010E5BCSelf *self, Fn8010E5BCQuery *query, Vec3f8010E41C *offset, Vec3f8010E41C *start, Vec3f8010E41C *end, Vec3f8010E41C *hit, s32 *result, s32 *blocked)
+static inline void probe(FieldShipGroundFeetSelf *self, FieldShipGroundFeetQuery *query, Vec3f *offset, Vec3f *start, Vec3f *end, Vec3f *hit, s32 *result, s32 *blocked)
 {
     start->x = self->position_38.x + offset->x + 8.0f * self->direction_D8.x;
     start->y = self->position_38.y + offset->y + 8.0f * self->direction_D8.y;
@@ -1605,23 +1492,23 @@ static inline void probe(Fn8010E5BCSelf *self, Fn8010E5BCQuery *query, Vec3f8010
     }
 }
 
-void field_ship_ground_feet(Fn8010E5BCSelf *self)
+void field_ship_ground_feet(FieldShipGroundFeetSelf *self)
 {
-    Vec3f8010E41C hits[3];
-    Fn8010E5BCQuery query;
-    Vec3f8010E41C start;
-    Vec3f8010E41C end;
+    Vec3f hits[3];
+    FieldShipGroundFeetQuery query;
+    Vec3f start;
+    Vec3f end;
     s32 transform[3];
 
-    query = *(Fn8010E5BCQuery *)HOST(self->query_1B8);
+    query = *(FieldShipGroundFeetQuery *)HOST(self->query_1B8);
     angle_pitch_and_yaw_of_vector(transform, &self->direction_D8);
     rotation_scaled_fixed_vector(&foot_left, transform, self->angle_48 + 0x1800, 4.0f);
     rotation_scaled_fixed_vector(&foot_right, transform, self->angle_48 - 0x1800, 4.0f);
     rotation_scaled_fixed_vector(&foot_rear, transform, self->angle_48 + 0x8000, 4.0f);
     probe(self, &query, &foot_left, &start, &end, &hits[0], &ship_feet_ground_hits[0], &ship_feet_blocked[0]);
-    query = *(Fn8010E5BCQuery *)HOST(self->query_1B8);
+    query = *(FieldShipGroundFeetQuery *)HOST(self->query_1B8);
     probe(self, &query, &foot_right, &start, &end, &hits[1], &ship_feet_ground_hits[1], &ship_feet_blocked[1]);
-    query = *(Fn8010E5BCQuery *)HOST(self->query_1B8);
+    query = *(FieldShipGroundFeetQuery *)HOST(self->query_1B8);
     probe(self, &query, &foot_rear, &start, &end, &hits[2], &ship_feet_ground_hits[2], &ship_feet_blocked[2]);
     if (ship_feet_ground_hits[0] != 0 && ship_feet_ground_hits[1] != 0 && ship_feet_ground_hits[2] != 0) {
         geometry_three_point_normal(&hits[0], &hits[1], &hits[2], &self->direction_D8);
@@ -1675,7 +1562,7 @@ void field_ship_ground_feet(Fn8010E5BCSelf *self)
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 #pragma STDC FP_CONTRACT ON /* skies: on */
-f32 player_carried_move_by_stick(Fn8010EB88Object *object)
+f32 player_carried_move_by_stick(PlayerCarriedMoveByStickObject *object)
 {
     f32 scale;
     f32 magnitude_float;
@@ -1733,9 +1620,9 @@ f32 player_carried_move_by_stick(Fn8010EB88Object *object)
  *   action state runs it is inferred from the states it sets, since the handler table
  *   (player_action_handlers) is retail data
  */
-void player_carried_walk_step(Fn8010ECD8Object *object)
+void player_carried_walk_step(PlayerCarriedWalkStepObject *object)
 {
-    Fn8010ECD8Gate gate;
+    PlayerCarriedWalkStepGate gate;
     f32 wrapped_position;
 
     player_pose_carry_and_snapshot(object);
@@ -1747,7 +1634,7 @@ void player_carried_walk_step(Fn8010ECD8Object *object)
     gate.second = gate.first;
     gate.third = gate.first;
     if (player_input_diverted != 1 &&
-        (event_flag_bits.field_084 & 0x80000000) == 0) {
+        (event_flag_bits.flags_84 & 0x80000000) == 0) {
         gate.third = 0;
     }
     if (gate.third == 0) {
@@ -1768,7 +1655,7 @@ void player_carried_walk_step(Fn8010ECD8Object *object)
     gate.second = gate.first;
     gate.third = gate.first;
     if (player_input_diverted != 1 &&
-        (event_flag_bits.field_084 & 0x80000000) == 0) {
+        (event_flag_bits.flags_84 & 0x80000000) == 0) {
         gate.third = 0;
     }
     if (gate.third == 0) {
@@ -1809,8 +1696,8 @@ void player_carried_walk_step(Fn8010ECD8Object *object)
         actor_note_selected_change(10, object);
         wrapped_position = object->field_1A0 + object->field_190;
         object->field_18C = wrapped_position;
-        if (wrapped_position >= (f32)((Fn8010ECD8Resource *)skies_host_address(object->resource_0E8))->field_004) {
-            object->field_18C -= (f32)((Fn8010ECD8Resource *)skies_host_address(object->resource_0E8))->field_004;
+        if (wrapped_position >= (f32)((PlayerCarriedWalkStepResource *)skies_host_address(object->resource_0E8))->field_004) {
+            object->field_18C -= (f32)((PlayerCarriedWalkStepResource *)skies_host_address(object->resource_0E8))->field_004;
         }
     }
 }
@@ -1829,9 +1716,9 @@ void player_carried_walk_step(Fn8010ECD8Object *object)
  *   action state runs it is inferred from the states it sets, since the handler table
  *   (player_action_handlers) is retail data
  */
-void player_carried_run_step(Fn8010EF00Object *object)
+void player_carried_run_step(PlayerCarriedRunStepObject *object)
 {
-    Fn8010ECD8Gate gate;
+    PlayerCarriedWalkStepGate gate;
     f32 wrapped_position;
 
     player_pose_carry_and_snapshot(object);
@@ -1843,7 +1730,7 @@ void player_carried_run_step(Fn8010EF00Object *object)
     gate.second = gate.first;
     gate.third = gate.first;
     if (player_input_diverted != 1 &&
-        (event_flag_bits.field_084 & 0x80000000) == 0) {
+        (event_flag_bits.flags_84 & 0x80000000) == 0) {
         gate.third = 0;
     }
     if (gate.third == 0) {
@@ -1864,7 +1751,7 @@ void player_carried_run_step(Fn8010EF00Object *object)
     gate.second = gate.first;
     gate.third = gate.first;
     if (player_input_diverted != 1 &&
-        (event_flag_bits.field_084 & 0x80000000) == 0) {
+        (event_flag_bits.flags_84 & 0x80000000) == 0) {
         gate.third = 0;
     }
     if (gate.third == 0) {
@@ -1901,8 +1788,8 @@ void player_carried_run_step(Fn8010EF00Object *object)
         actor_note_selected_change(2, object);
         wrapped_position = object->field_1A0 + object->field_190;
         object->field_18C = wrapped_position;
-        if (wrapped_position >= (f32)((Fn8010ECD8Resource *)skies_host_address(object->resource_0E8))->field_004) {
-            object->field_18C -= (f32)((Fn8010ECD8Resource *)skies_host_address(object->resource_0E8))->field_004;
+        if (wrapped_position >= (f32)((PlayerCarriedWalkStepResource *)skies_host_address(object->resource_0E8))->field_004) {
+            object->field_18C -= (f32)((PlayerCarriedWalkStepResource *)skies_host_address(object->resource_0E8))->field_004;
         }
     } else if (object->field_164 > player_run_speed) {
         object->field_170 = 0x19;
@@ -1910,8 +1797,8 @@ void player_carried_run_step(Fn8010EF00Object *object)
         actor_note_selected_change(3, object);
         wrapped_position = object->field_1A0 + object->field_190;
         object->field_18C = wrapped_position;
-        if (wrapped_position >= (f32)((Fn8010ECD8Resource *)skies_host_address(object->resource_0E8))->field_004) {
-            object->field_18C -= (f32)((Fn8010ECD8Resource *)skies_host_address(object->resource_0E8))->field_004;
+        if (wrapped_position >= (f32)((PlayerCarriedWalkStepResource *)skies_host_address(object->resource_0E8))->field_004) {
+            object->field_18C -= (f32)((PlayerCarriedWalkStepResource *)skies_host_address(object->resource_0E8))->field_004;
         }
     }
 }
@@ -1929,8 +1816,8 @@ void player_carried_run_step(Fn8010EF00Object *object)
  *   action state runs it is inferred from the states it sets, since the handler table
  *   (player_action_handlers) is retail data
  */
-void player_carried_fast_step(Fn8010F198State *state) {
-    Fn8010ECD8Gate gate;
+void player_carried_fast_step(PlayerCarriedFastStepState *state) {
+    PlayerCarriedWalkStepGate gate;
     f32 wrapped_position;
 
     player_pose_carry_and_snapshot(state);
@@ -1942,7 +1829,7 @@ void player_carried_fast_step(Fn8010F198State *state) {
     gate.second = gate.first;
     gate.third = gate.first;
     if (player_input_diverted != 1 &&
-        ((*(Fn8010F198Flags *)&event_flag_bits).flags_84 & 0x80000000U) == 0) {
+        ((*(FieldScriptsFlags *)&event_flag_bits).flags_84 & 0x80000000U) == 0) {
         gate.third = 0;
     }
     if (gate.third == 0 && encounter_gate != -1) {
@@ -1960,7 +1847,7 @@ void player_carried_fast_step(Fn8010F198State *state) {
     gate.second = gate.first;
     gate.third = gate.first;
     if (player_input_diverted != 1 &&
-        ((*(Fn8010F198Flags *)&event_flag_bits).flags_84 & 0x80000000U) == 0) {
+        ((*(FieldScriptsFlags *)&event_flag_bits).flags_84 & 0x80000000U) == 0) {
         gate.third = 0;
     }
     if (gate.third == 0 && encounter_gate != -1) {
@@ -1987,8 +1874,8 @@ void player_carried_fast_step(Fn8010F198State *state) {
             actor_note_selected_change(0x0A, state);
             wrapped_position = state->field_1A0 + state->field_190;
             state->field_18C = wrapped_position;
-            if (wrapped_position >= (f32)((Fn8010F198Limit *)skies_host_address(state->limit_E8))->value_04) {
-                state->field_18C -= (f32)((Fn8010F198Limit *)skies_host_address(state->limit_E8))->value_04;
+            if (wrapped_position >= (f32)((PlayerCarriedFastStepLimit *)skies_host_address(state->limit_E8))->value_04) {
+                state->field_18C -= (f32)((PlayerCarriedFastStepLimit *)skies_host_address(state->limit_E8))->value_04;
             }
         }
     }
@@ -2009,9 +1896,9 @@ void player_carried_fast_step(Fn8010F198State *state) {
  *   action state runs it is inferred from the states it sets, since the handler table
  *   (player_action_handlers) is retail data
  */
-void player_carried_stand_step(Fn8010F3A8State *state)
+void player_carried_stand_step(PlayerCarriedStandStepState *state)
 {
-    Fn8010ECD8Gate gate;
+    PlayerCarriedWalkStepGate gate;
 
     switch (state->state_172) {
     case 0:
@@ -2019,7 +1906,7 @@ void player_carried_stand_step(Fn8010F3A8State *state)
         state->rotation_source_0C0[1] = state->rotation_044[1];
         state->rotation_source_0C0[2] = state->rotation_044[2];
         rotation_turn_fixed_pair_reversed(&state->direction_0CC, &state->source_0D8,
-                    (Vec3f8010E41C *)state->rotation_source_0C0);
+                    (Vec3f *)state->rotation_source_0C0);
         field_ship_ground_feet(state);
         state->state_172 = 0x10;
     case 0x10:
@@ -2064,32 +1951,32 @@ void player_carried_stand_step(Fn8010F3A8State *state)
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void scripted_collision_object_task(Fn8010F4F4Owner *owner)
+void scripted_collision_object_task(ScriptedCollisionObjectTaskOwner *owner)
 {
-    Fn8010F4F4Child *child = owner->child_024;
+    FieldActor *child = owner->child_024;
 
     switch (owner->state_019) {
     case 0:
     case 0xFE:
-        collision_list_update_world(((void *)skies_host_address(child->resource_1BC)));
+        collision_list_update_world(((void *)skies_host_address(child->resource)));
         actor_script_state_create(owner);
         owner->state_019 = 1;
         break;
     case 1:
-        if (script_actor_step(child) == 0 && child->resource_1BC != 0) {
-            f32 child_value = child->field_03C;
-            f32 global_value = player_actor->field_03C;
+        if (script_actor_step(child) == 0 && child->resource != 0) {
+            f32 child_value = child->position.y;
+            f32 global_value = player_actor->position.y;
 
-            player_actor->field_03C = 0.0f;
-            child->field_03C = 0.0f;
-            ((Fn8010F4F4Resource *)((void *)skies_host_address(child->resource_1BC)))->field_004 = 0;
-            if (30.0f > geometry_points_distance(&child->field_038,
-                                           &player_actor->field_038)) {
-                ((Fn8010F4F4Resource *)((void *)skies_host_address(child->resource_1BC)))->flags_014 &= ~0x8000;
+            player_actor->position.y = 0.0f;
+            child->position.y = 0.0f;
+            ((ScriptedCollisionObjectTaskResource *)((void *)skies_host_address(child->resource)))->field_004 = 0;
+            if (30.0f > geometry_points_distance(&child->position.x,
+                                           &player_actor->position.x)) {
+                ((ScriptedCollisionObjectTaskResource *)((void *)skies_host_address(child->resource)))->flags_014 &= ~0x8000;
             }
-            child->field_03C = child_value;
-            player_actor->field_03C = global_value;
-            collision_list_update_world(((void *)skies_host_address(child->resource_1BC)));
+            child->position.y = child_value;
+            player_actor->position.y = global_value;
+            collision_list_update_world(((void *)skies_host_address(child->resource)));
         }
         break;
     case 0xFF:
@@ -2105,9 +1992,9 @@ void scripted_collision_object_task(Fn8010F4F4Owner *owner)
 
 /* --- 0x8010F648: route task for an object carried by a ship --- */
 
-#define GROUP(object) ((Fn8010F648Group *)HOST((object)->group_1C8))
+#define GROUP(object) ((CarriedObjectRouteTaskGroup *)HOST((object)->group_1C8))
 
-#define LIST(object) ((Fn8010F648List *)HOST(GROUP(object)->list_10))
+#define LIST(object) ((CarriedObjectRouteTaskList *)HOST(GROUP(object)->list_10))
 
 /*
  * Departure from the decomp: the actors (this task's 0x270-byte payload and the ship's, found through
@@ -2130,13 +2017,13 @@ void scripted_collision_object_task(Fn8010F4F4Owner *owner)
  * extras (field_object_release_model).
  */
 
-void carried_object_route_task(Fn8010F648Owner *owner)
+void carried_object_route_task(CarriedObjectRouteTaskOwner *owner)
 {
-    Fn8010F648Object *route;
-    Fn8010F648Object *child;
-    Fn8010F648Ship *ship;
-    Fn8010F648List *list;
-    Fn8010F648Resource *resource;
+    CarriedObjectRouteTaskObject *route;
+    CarriedObjectRouteTaskObject *child;
+    CarriedObjectRouteTaskShip *ship;
+    CarriedObjectRouteTaskList *list;
+    CarriedObjectRouteTaskResource *resource;
     s32 id;
     s32 enabled;
     f32 value;
@@ -2248,7 +2135,7 @@ void carried_object_route_task(Fn8010F648Owner *owner)
 
 /* --- 0x8010F924: scripted route task with its own collision --- */
 
-#define DESCRIPTOR(child) ((Fn8010F924Resource *)HOST((child)->resource_1BC))
+#define DESCRIPTOR(child) ((ScriptedRouteCollisionTaskResource *)HOST((child)->resource_1BC))
 
 /*
  * Departure from the decomp: the actor (the task's 0x270-byte payload) keeps its retail layout, so its +0x100
@@ -2268,9 +2155,9 @@ void carried_object_route_task(Fn8010F648Owner *owner)
  * lets it, releases the texture list, the collision node and the task's extras.
  */
 
-void scripted_route_collision_task(Fn8010F924Object *object)
+void scripted_route_collision_task(ScriptedRouteCollisionTaskObject *object)
 {
-    Fn8010F924Child *child = object->child_24;
+    ScriptedRouteCollisionTaskChild *child = object->child_24;
 
     switch (object->state_19) {
     case 0:
@@ -2354,9 +2241,9 @@ static inline s32 param(ParamList *list, s32 index)
 static inline void move_to_query(Query *query, u32 selector)
 {
     MoveRequest request;
-    f32 z = ((Vec3f8010E41C *)HOST(query->position))->z;
-    f32 y = ((Vec3f8010E41C *)HOST(query->position))->y;
-    f32 x = ((Vec3f8010E41C *)HOST(query->position))->x;
+    f32 z = ((Vec3f *)HOST(query->position))->z;
+    f32 y = ((Vec3f *)HOST(query->position))->y;
+    f32 x = ((Vec3f *)HOST(query->position))->x;
 
     request.position.x = x;
     request.position.y = y;
@@ -2372,7 +2259,7 @@ static inline void move_to_query(Query *query, u32 selector)
 
 static inline void turn_to(s32 heading)
 {
-    Vec3f8010E41C rotation;
+    Vec3f rotation;
 
     rotation.x = 0.0f;
     rotation.y = (f32)(s32)(u16)heading * 0.0054931640625f;
@@ -2408,7 +2295,7 @@ static inline s32 test_flag(s32 bit)
 /* Clear a position flag, then set it again when the ship is within 2 units
  * of the recorded point (or when the flag is still set after the query). */
 static inline void update_position_flag(Actor *ship, s32 flag_index, s32 point_index,
-                                        Vec3f8010E41C *point)
+                                        Vec3f *point)
 {
     s32 flag = param(PRIMARY(ship), flag_index);
 
@@ -2429,7 +2316,7 @@ static inline void play_distance_effect(Actor *source, f32 scale, f32 limit)
     f32 distance;
 
     if (source != 0) {
-        distance = geometry_points_distance(&source->position, &(*(Listener *)&live_camera).position);
+        distance = geometry_points_distance(&source->position, &(*(LiveCamera *)&live_camera).position);
         if (distance > 1.0f) {
             scale /= math_signed_sqrt(distance);
         }
@@ -2483,7 +2370,7 @@ void ship_route_follower(Actor *self)
         break;
 
     case 1: {
-        s32 direction = stick_sector_relative_to_actor(self, (*(Listener *)&live_camera).field_20);
+        s32 direction = stick_sector_relative_to_actor(self, (*(LiveCamera *)&live_camera).field_20_s32);
 
         if (direction == 0) {
             if ((HOLDER(self)->query =
@@ -2565,9 +2452,9 @@ void ship_route_follower(Actor *self)
         /* fall through */
     case 4: {
         f32 matrix[4][4];
-        Vec3f8010E41C input;
-        Vec3f8010E41C output;
-        Vec3f8010E41C point;
+        Vec3f input;
+        Vec3f output;
+        Vec3f point;
         Actor *lower;
         Actor *upper;
         f32 floor;
@@ -2633,7 +2520,7 @@ void ship_route_follower(Actor *self)
             self->position.y = lower->position.y + 12.0f;
         }
 
-        if (stick_sector_relative_to_actor(self, (*(Listener *)&live_camera).field_20) != 0) {
+        if (stick_sector_relative_to_actor(self, (*(LiveCamera *)&live_camera).field_20_s32) != 0) {
             self->state = 1;
             actor_note_selected_change(0x25, self);
             stop_effect();
@@ -2696,8 +2583,8 @@ void ship_route_follower(Actor *self)
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 s32 actor_floor_ahead_test(s32 angle, TargetObject *object) {
-    Vec3f8010E41C position;
-    Vec3f8010E41C output;
+    Vec3f position;
+    Vec3f output;
     Fn8010E41CMatrix matrix;
     s32 result;
 
@@ -2707,7 +2594,7 @@ s32 actor_floor_ahead_test(s32 angle, TargetObject *object) {
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 24.0f;
-    ((void (*)(Fn8010E41CMatrix, Vec3f8010E41C *, Vec3f8010E41C *))render_matrix_transform_point)(matrix, &position, &output);
+    ((void (*)(Fn8010E41CMatrix, Vec3f *, Vec3f *))render_matrix_transform_point)(matrix, &position, &output);
 
     position.x = object->position_38.x + output.x;
     position.y = object->position_38.y + output.y + 24.0f;
@@ -2743,38 +2630,38 @@ s32 actor_floor_ahead_test(s32 angle, TargetObject *object) {
  * rejected (unless the current stop is type 0x1D). The probe is released.
  */
 
-Fn80110AA0Resource *ship_stop_find_ahead(Fn80110AA0State *state,
-                                Fn80110AA0Input *input,
+ShipStopFindAheadResource *ship_stop_find_ahead(ShipStopFindAheadState *state,
+                                ShipStopFindAheadInput *input,
                                 s32 angle,
                                 s32 mode) {
-    Vec3f8010E41C output;
-    Vec3f8010E41C position;
+    Vec3f output;
+    Vec3f position;
     Matrix4x4 matrix;
-    Fn80110AA0Resource *resource;
-    Fn80110AA0Resource *selected;
-    Fn80110AA0Resource *node;
-    Fn80110AA0State *owner = state;
-    Fn80110AA0Input *transform = input;
+    ShipStopFindAheadResource *resource;
+    ShipStopFindAheadResource *selected;
+    ShipStopFindAheadResource *node;
+    ShipStopFindAheadState *owner = state;
+    ShipStopFindAheadInput *transform = input;
     s32 rotation = angle;
     s32 kind = mode;
 
-    position = *(const Vec3f8010E41C *)((u8 *)&lbl_802B30F0);
+    position = *(const Vec3f *)((u8 *)&lbl_802B30F0);
     resource = collision_list_new_box(ship_hull_points);
     resource->field_10 = 0x8000;
     resource->field_12 = 0x2F;
-    resource->field_08 = ((Fn80110AA0Link *)HOST(owner->link_1C8))->field_04;
+    resource->field_08 = ((ShipStopFindAheadLink *)HOST(owner->link_1C8))->field_04;
 
     render_matrix_set_identity(&matrix);
-    render_matrix_translate(&matrix, ((Vec3f8010E41C *)HOST(transform->position_18))->x,
-                ((Vec3f8010E41C *)HOST(transform->position_18))->y, ((Vec3f8010E41C *)HOST(transform->position_18))->z);
+    render_matrix_translate(&matrix, ((Vec3f *)HOST(transform->position_18))->x,
+                ((Vec3f *)HOST(transform->position_18))->y, ((Vec3f *)HOST(transform->position_18))->z);
     render_matrix_rotate_zyx(&matrix, ((Vec3s32 *)HOST(transform->rotation_20))->x, rotation,
                 ((Vec3s32 *)HOST(transform->rotation_20))->z);
     render_matrix_translate(&matrix, 0.0f, 0.0f, 24.0f);
     render_matrix_transform_point(&matrix, &position, &output);
 
-    ((Vec3f8010E41C *)HOST(resource->position_18))->x = output.x;
-    ((Vec3f8010E41C *)HOST(resource->position_18))->y = output.y;
-    ((Vec3f8010E41C *)HOST(resource->position_18))->z = output.z;
+    ((Vec3f *)HOST(resource->position_18))->x = output.x;
+    ((Vec3f *)HOST(resource->position_18))->y = output.y;
+    ((Vec3f *)HOST(resource->position_18))->z = output.z;
     ((Vec3s32 *)HOST(resource->rotation_20))->x = ((Vec3s32 *)HOST(transform->rotation_20))->x;
     ((Vec3s32 *)HOST(resource->rotation_20))->y = ((Vec3s32 *)HOST(transform->rotation_20))->y;
     ((Vec3s32 *)HOST(resource->rotation_20))->z = ((Vec3s32 *)HOST(transform->rotation_20))->z;
@@ -2793,15 +2680,15 @@ Fn80110AA0Resource *ship_stop_find_ahead(Fn80110AA0State *state,
         } while (node != 0);
     }
 
-    if (selected != 0 && kind == 1 && (*(Fn80110AA0Resource * *)&selected_stop_volume)->field_12 != 0x1D) {
+    if (selected != 0 && kind == 1 && (*(ShipStopFindAheadResource * *)&selected_stop_volume)->field_12 != 0x1D) {
         render_matrix_set_identity(&matrix);
         render_matrix_rotate_zyx(&matrix, owner->field_044, owner->field_048,
                     owner->field_04C);
         position.z = 1.0f;
         render_matrix_transform_point(&matrix, &position, &output);
-        position.x = ((Vec3f8010E41C *)HOST(selected->position_18))->x - owner->field_038;
-        position.y = ((Vec3f8010E41C *)HOST(selected->position_18))->y - owner->field_03C;
-        position.z = ((Vec3f8010E41C *)HOST(selected->position_18))->z - owner->field_040;
+        position.x = ((Vec3f *)HOST(selected->position_18))->x - owner->field_038;
+        position.y = ((Vec3f *)HOST(selected->position_18))->y - owner->field_03C;
+        position.z = ((Vec3f *)HOST(selected->position_18))->z - owner->field_040;
         vector_normalise(&position);
         if ((s32)(u16)(10430.381f *
                        (f32)fn_80262990(vector_dot_product(&output, &position))) >
@@ -2829,24 +2716,24 @@ Fn80110AA0Resource *ship_stop_find_ahead(Fn80110AA0State *state,
  *   action state runs it is inferred from the states it sets, since the handler table
  *   (player_action_handlers) is retail data
  */
-void player_ground_move_step(ActorObject *object)
+void player_ground_move_step(FieldActor *object)
 {
     ActorGate gate;
     f32 wrapped_position, input, rate;
-    Vec3f8010E41C previous;
+    Vec3f previous;
 
-    previous.x = object->field_104.x;
-    previous.y = object->field_104.y;
-    previous.z = object->field_104.z;
+    previous.x = object->target.x;
+    previous.y = object->target.y;
+    previous.z = object->target.z;
 
     player_pose_carry_and_snapshot(object);
-    rate = object->field_164 / 1.1f;
-    object->field_190 = rate * player_walk_motion_rate;
-    object->field_1A8 = 0.33333334f / player_walk_motion_rate;
+    rate = object->height_164 / 1.1f;
+    object->step_190 = rate * player_walk_motion_rate;
+    object->blend_step = 0.33333334f / player_walk_motion_rate;
     input = player_turn_rate * ((f32)pad_record_table[0]->stick_x * 0.0078125f);
     if (0.0f != input) {
-        object->field_16C = 1;
-        object->field_0C8 = 182.04445f * input;
+        object->enabled_16C = 1;
+        object->angle_C8 = 182.04445f * input;
         object->field_1E0 = input;
     }
     player_object_draw_with_follower(object);
@@ -2855,7 +2742,7 @@ void player_ground_move_step(ActorObject *object)
     gate.mode_or_override = gate.blocked;
     gate.mode = gate.blocked;
     if (player_input_diverted != 1 &&
-        (event_flag_bits.field_084 & 0x80000000) == 0) {
+        (event_flag_bits.flags_84 & 0x80000000) == 0) {
         gate.mode = 0;
     }
     if (gate.mode == 0) {
@@ -2869,7 +2756,7 @@ void player_ground_move_step(ActorObject *object)
         }
     }
     if (gate.blocked == 0) {
-        object->field_164 = player_stick_move_pitched(object, &previous);
+        object->height_164 = player_stick_move_pitched(object, &previous);
     }
 
     field_player_volume_push(object);
@@ -2878,7 +2765,7 @@ void player_ground_move_step(ActorObject *object)
     gate.mode_or_override = gate.blocked;
     gate.mode = gate.blocked;
     if (player_input_diverted != 1 &&
-        (event_flag_bits.field_084 & 0x80000000) == 0) {
+        (event_flag_bits.flags_84 & 0x80000000) == 0) {
         gate.mode = 0;
     }
     if (gate.mode == 0) {
@@ -2895,30 +2782,30 @@ void player_ground_move_step(ActorObject *object)
         return;
     }
 
-    if (words_blocks_equal(&object->field_038, &object->field_104, 0x24) == 1) {
-        if (0.0f == object->field_164) {
+    if (words_blocks_equal(&object->position.x, &object->target, 0x24) == 1) {
+        if (0.0f == object->height_164) {
             player_still_frames++;
             if (player_still_frames < 5) {
                 return;
             }
-            object->field_170 = 1;
-            object->field_172 = 0;
-            object->field_16C = 0;
+            object->field_170_s16 = 1;
+            object->requested_animation_172_s16 = 0;
+            object->enabled_16C = 0;
             actor_note_selected_change(1, object);
             player_still_frames = 0;
             return;
         }
     }
 
-    if (object->field_164 <= player_run_speed) {
-        object->field_170 = 3;
-        object->field_172 = 0;
-        object->field_16C = 0;
+    if (object->height_164 <= player_run_speed) {
+        object->field_170_s16 = 3;
+        object->requested_animation_172_s16 = 0;
+        object->enabled_16C = 0;
         actor_note_selected_change(10, object);
-        wrapped_position = object->field_1A0 + object->field_190;
-        object->field_18C = wrapped_position;
-        if (wrapped_position >= (f32)((Fn8010ECD8Resource *)skies_host_address(object->resource_0E8))->field_004) {
-            object->field_18C -= (f32)((Fn8010ECD8Resource *)skies_host_address(object->resource_0E8))->field_004;
+        wrapped_position = object->previous_frame + object->step_190;
+        object->frame = wrapped_position;
+        if (wrapped_position >= (f32)((PlayerCarriedWalkStepResource *)skies_host_address(object->current_E8))->field_004) {
+            object->frame -= (f32)((PlayerCarriedWalkStepResource *)skies_host_address(object->current_E8))->field_004;
         }
     }
 }
@@ -2936,22 +2823,22 @@ void player_ground_move_step(ActorObject *object)
  *   action state runs it is inferred from the states it sets, since the handler table
  *   (player_action_handlers) is retail data
  */
-void player_ground_move_ramped_step(ActorObject *object)
+void player_ground_move_ramped_step(FieldActor *object)
 {
     ActorGate gate;
     f32 wrapped_position, input, rate;
-    Vec3f8010E41C previous;
+    Vec3f previous;
 
-    previous.x = object->field_104.x;
-    previous.y = object->field_104.y;
-    previous.z = object->field_104.z;
+    previous.x = object->target.x;
+    previous.y = object->target.y;
+    previous.z = object->target.z;
 
     player_pose_carry_and_snapshot(object);
-    rate = object->field_164 / 0.7f;
-    object->field_190 = rate * player_walk_motion_rate;
-    object->field_1A8 = (1.0f / 3.0f) / player_walk_motion_rate;
+    rate = object->height_164 / 0.7f;
+    object->step_190 = rate * player_walk_motion_rate;
+    object->blend_step = (1.0f / 3.0f) / player_walk_motion_rate;
     input = object->field_1E0;
-    if (0.0f != input && object->field_0C8 != 0) {
+    if (0.0f != input && object->angle_C8 != 0) {
         if (input < 0.0f) {
             input = input + 2.0;
             object->field_1E0 = input;
@@ -2965,10 +2852,10 @@ void player_ground_move_ramped_step(ActorObject *object)
                 object->field_1E0 = 0.0f;
             }
         }
-        object->field_0C8 = (65536.0f / 360.0f) * object->field_1E0;
-        object->field_16C = 1;
+        object->angle_C8 = (65536.0f / 360.0f) * object->field_1E0;
+        object->enabled_16C = 1;
     } else {
-        object->field_16C = 0;
+        object->enabled_16C = 0;
     }
     player_object_draw_with_follower(object);
 
@@ -2976,7 +2863,7 @@ void player_ground_move_ramped_step(ActorObject *object)
     gate.mode_or_override = gate.blocked;
     gate.mode = gate.blocked;
     if (player_input_diverted != 1 &&
-        (event_flag_bits.field_084 & 0x80000000) == 0) {
+        (event_flag_bits.flags_84 & 0x80000000) == 0) {
         gate.mode = 0;
     }
     if (gate.mode == 0) {
@@ -2990,7 +2877,7 @@ void player_ground_move_ramped_step(ActorObject *object)
         }
     }
     if (gate.blocked == 0) {
-        object->field_164 = player_stick_move_pitched(object, &previous);
+        object->height_164 = player_stick_move_pitched(object, &previous);
     }
 
     field_player_volume_push(object);
@@ -2999,7 +2886,7 @@ void player_ground_move_ramped_step(ActorObject *object)
     gate.mode_or_override = gate.blocked;
     gate.mode = gate.blocked;
     if (player_input_diverted != 1 &&
-        (event_flag_bits.field_084 & 0x80000000) == 0) {
+        (event_flag_bits.flags_84 & 0x80000000) == 0) {
         gate.mode = 0;
     }
     if (gate.mode == 0) {
@@ -3016,58 +2903,58 @@ void player_ground_move_ramped_step(ActorObject *object)
         return;
     }
 
-    if (words_blocks_equal(&object->field_038, &object->field_104, 0x24) == 1) {
-        if (0.0f == object->field_164) {
+    if (words_blocks_equal(&object->position.x, &object->target, 0x24) == 1) {
+        if (0.0f == object->height_164) {
             player_still_frames++;
             if (player_still_frames < 5) {
                 return;
             }
-            object->field_170 = 1;
-            object->field_172 = 0;
+            object->field_170_s16 = 1;
+            object->requested_animation_172_s16 = 0;
             actor_note_selected_change(1, object);
             player_still_frames = 0;
             return;
         }
     }
 
-    if (object->field_164 <= player_walk_speed) {
-        object->field_170 = 2;
-        object->field_172 = 0;
+    if (object->height_164 <= player_walk_speed) {
+        object->field_170_s16 = 2;
+        object->requested_animation_172_s16 = 0;
         actor_note_selected_change(2, object);
-        wrapped_position = object->field_1A0 + object->field_190;
-        object->field_18C = wrapped_position;
-        if (wrapped_position >= (f32)((Fn8010ECD8Resource *)skies_host_address(object->resource_0E8))->field_004) {
-            object->field_18C -= (f32)((Fn8010ECD8Resource *)skies_host_address(object->resource_0E8))->field_004;
+        wrapped_position = object->previous_frame + object->step_190;
+        object->frame = wrapped_position;
+        if (wrapped_position >= (f32)((PlayerCarriedWalkStepResource *)skies_host_address(object->current_E8))->field_004) {
+            object->frame -= (f32)((PlayerCarriedWalkStepResource *)skies_host_address(object->current_E8))->field_004;
         }
-    } else if (object->field_164 > player_run_speed) {
-        object->field_170 = 4;
-        object->field_172 = 0;
+    } else if (object->height_164 > player_run_speed) {
+        object->field_170_s16 = 4;
+        object->requested_animation_172_s16 = 0;
         actor_note_selected_change(3, object);
-        wrapped_position = object->field_1A0 + object->field_190;
-        object->field_18C = wrapped_position;
-        if (wrapped_position >= (f32)((Fn8010ECD8Resource *)skies_host_address(object->resource_0E8))->field_004) {
-            object->field_18C -= (f32)((Fn8010ECD8Resource *)skies_host_address(object->resource_0E8))->field_004;
+        wrapped_position = object->previous_frame + object->step_190;
+        object->frame = wrapped_position;
+        if (wrapped_position >= (f32)((PlayerCarriedWalkStepResource *)skies_host_address(object->current_E8))->field_004) {
+            object->frame -= (f32)((PlayerCarriedWalkStepResource *)skies_host_address(object->current_E8))->field_004;
         }
     }
 }
 
 /* --- 0x80111318: field player movement tick --- */
 
-void field_player_move_tick(ActorObject *object)
+void field_player_move_tick(FieldActor *object)
 {
     ActorGate gate;
     f32 wrapped_position, input, rate;
-    Vec3f8010E41C previous;
+    Vec3f previous;
 
-    previous.x = object->field_104.x;
-    previous.y = object->field_104.y;
-    previous.z = object->field_104.z;
+    previous.x = object->target.x;
+    previous.y = object->target.y;
+    previous.z = object->target.z;
 
     player_pose_carry_and_snapshot(object);
-    rate = object->field_164 / 0.4f;
-    object->field_190 = rate * player_walk_motion_rate;
-    object->field_1A8 = 0.33333334f / player_walk_motion_rate;
-    if (0.0f != object->field_1E0 && object->field_0C8 != 0) {
+    rate = object->height_164 / 0.4f;
+    object->step_190 = rate * player_walk_motion_rate;
+    object->blend_step = 0.33333334f / player_walk_motion_rate;
+    if (0.0f != object->field_1E0 && object->angle_C8 != 0) {
         if (object->field_1E0 < 0.0f) {
             f32 value = object->field_1E0 + 2.0;
             object->field_1E0 = value;
@@ -3077,10 +2964,10 @@ void field_player_move_tick(ActorObject *object)
             object->field_1E0 = value;
             if (value < 0.0f) object->field_1E0 = 0.0f;
         }
-        object->field_0C8 = 182.04445f * object->field_1E0;
-        object->field_16C = 1;
+        object->angle_C8 = 182.04445f * object->field_1E0;
+        object->enabled_16C = 1;
     } else {
-        object->field_16C = 0;
+        object->enabled_16C = 0;
     }
     player_object_draw_with_follower(object);
 
@@ -3088,7 +2975,7 @@ void field_player_move_tick(ActorObject *object)
     gate.mode_or_override = gate.blocked;
     gate.mode = gate.blocked;
     if (player_input_diverted != 1 &&
-        (event_flag_bits.field_084 & 0x80000000) == 0) {
+        (event_flag_bits.flags_84 & 0x80000000) == 0) {
         gate.mode = 0;
     }
     if (gate.mode == 0) {
@@ -3102,7 +2989,7 @@ void field_player_move_tick(ActorObject *object)
         }
     }
     if (gate.blocked == 0) {
-        object->field_164 = player_stick_move_pitched(object, &previous);
+        object->height_164 = player_stick_move_pitched(object, &previous);
     }
 
     field_player_volume_push(object);
@@ -3111,7 +2998,7 @@ void field_player_move_tick(ActorObject *object)
     gate.mode_or_override = gate.blocked;
     gate.mode = gate.blocked;
     if (player_input_diverted != 1 &&
-        (event_flag_bits.field_084 & 0x80000000) == 0) {
+        (event_flag_bits.flags_84 & 0x80000000) == 0) {
         gate.mode = 0;
     }
     if (gate.mode == 0) {
@@ -3128,28 +3015,28 @@ void field_player_move_tick(ActorObject *object)
         return;
     }
 
-    if (words_blocks_equal(&object->field_038, &object->field_104, 0x24) == 1) {
-        if (0.0f == object->field_164) {
+    if (words_blocks_equal(&object->position.x, &object->target, 0x24) == 1) {
+        if (0.0f == object->height_164) {
             player_still_frames++;
             if (player_still_frames < 5) {
                 return;
             }
-            object->field_170 = 1;
-            object->field_172 = 0;
+            object->field_170_s16 = 1;
+            object->requested_animation_172_s16 = 0;
             actor_note_selected_change(1, object);
             player_still_frames = 0;
             return;
         }
     }
 
-    if (object->field_164 > player_walk_speed) {
-        object->field_170 = 3;
-        object->field_172 = 0;
+    if (object->height_164 > player_walk_speed) {
+        object->field_170_s16 = 3;
+        object->requested_animation_172_s16 = 0;
         actor_note_selected_change(10, object);
-        wrapped_position = object->field_1A0 + object->field_190;
-        object->field_18C = wrapped_position;
-        if (wrapped_position >= (f32)((Fn8010ECD8Resource *)skies_host_address(object->resource_0E8))->field_004) {
-            object->field_18C -= (f32)((Fn8010ECD8Resource *)skies_host_address(object->resource_0E8))->field_004;
+        wrapped_position = object->previous_frame + object->step_190;
+        object->frame = wrapped_position;
+        if (wrapped_position >= (f32)((PlayerCarriedWalkStepResource *)skies_host_address(object->current_E8))->field_004) {
+            object->frame -= (f32)((PlayerCarriedWalkStepResource *)skies_host_address(object->current_E8))->field_004;
         }
     }
 }
@@ -3168,9 +3055,9 @@ void field_player_move_tick(ActorObject *object)
  *   action state runs it is inferred from the states it sets, since the handler table
  *   (player_action_handlers) is retail data
  */
-void player_ground_stand_step(Fn801115ECState *state) {
+void player_ground_stand_step(PlayerGroundStandStepState *state) {
     f32 value;
-    Fn8010ECD8Gate gate;
+    PlayerCarriedWalkStepGate gate;
 
     player_pose_carry_and_snapshot(state);
     state->field_164 = 0.0f;
@@ -3237,8 +3124,8 @@ void player_ground_stand_step(Fn801115ECState *state) {
 /* --- 0x801117C4: player ship docking motion --- */
 
 #define DOCK_PARAMS_801117C4(state) \
-    ((Fn801117C4Value *)HOST(((Fn801117C4Count *)HOST( \
-        ((Fn801117C4Bridge *)HOST(((Fn801117C4Container *)HOST((state)->container_1C4))->link_10->bridge_04))->count_1C8))->value_10))
+    ((PlayerShipDockMotionValue *)HOST(((PlayerShipDockMotionCount *)HOST( \
+        ((PlayerShipDockMotionBridge *)HOST(((PlayerShipDockMotionContainer *)HOST((state)->container_1C4))->link_10->bridge_04))->count_1C8))->value_10))
 
 /*
  * Departure from the decomp: the actors
@@ -3274,8 +3161,8 @@ void player_ground_stand_step(Fn801115ECState *state) {
  * Confirmed: crashed at address 0x10 as Vyse steps off at the dock (it read the volume list's id
  *   as its owner); fixed in PR #41 (docs/lessons/actor-slot-width.md "The dock crash").
  */
-void player_ship_dock_motion(Fn801117C4State *state) {
-    Fn801117C4Output output;
+void player_ship_dock_motion(PlayerShipDockMotionState *state) {
+    PlayerShipDockMotionOutput output;
     u8 saved[0x24];
 
     state->field_190 = 1.0f;
@@ -3348,7 +3235,7 @@ void player_ship_dock_motion(Fn801117C4State *state) {
  *   action state runs it is inferred from the states it sets, since the handler table
  *   (player_action_handlers) is retail data
  */
-void player_bars_hang_step(Fn801119D4State *state) {
+void player_bars_hang_step(PlayerBarsHangStepState *state) {
     s32 result;
     s32 current;
 
@@ -3357,7 +3244,7 @@ void player_bars_hang_step(Fn801119D4State *state) {
     current = state->state_172;
     switch (current) {
     case 0:
-        result = stick_sector_relative_to_actor(state, live_camera.field_20);
+        result = stick_sector_relative_to_actor(state, live_camera.field_20_s32);
         if (result == 0) {
             actor_note_selected_change(43, state);
             state->state_170 = 17;
@@ -3385,8 +3272,8 @@ void player_bars_hang_step(Fn801119D4State *state) {
  *   action state runs it is inferred from the states it sets, since the handler table
  *   (player_action_handlers) is retail data
  */
-void player_bars_forward_step(Fn80111A78State *state) {
-    Fn801117C4Output output;
+void player_bars_forward_step(PlayerBarsForwardStepState *state) {
+    PlayerShipDockMotionOutput output;
     u8 saved[0x24];
     s32 result;
     s32 current;
@@ -3417,7 +3304,7 @@ void player_bars_forward_step(Fn80111A78State *state) {
             state->field_110 = state->rotation_44;
             state->field_114 = state->rotation_48;
             state->field_118 = state->rotation_4C;
-            result = stick_sector_relative_to_actor(state, live_camera.field_20);
+            result = stick_sector_relative_to_actor(state, live_camera.field_20_s32);
             if (result == 0) {
                 actor_note_selected_change(0x2B, state);
                 state->field_19C = 1;
@@ -3451,8 +3338,8 @@ void player_bars_forward_step(Fn80111A78State *state) {
  *   action state runs it is inferred from the states it sets, since the handler table
  *   (player_action_handlers) is retail data
  */
-void player_bars_back_step(Fn80111A78State *state) {
-    Fn801117C4Output output;
+void player_bars_back_step(PlayerBarsForwardStepState *state) {
+    PlayerShipDockMotionOutput output;
     u8 saved[0x24];
     s32 result;
     s32 current;
@@ -3483,7 +3370,7 @@ void player_bars_back_step(Fn80111A78State *state) {
             state->field_110 = state->rotation_44;
             state->field_114 = state->rotation_48;
             state->field_118 = state->rotation_4C;
-            result = stick_sector_relative_to_actor(state, live_camera.field_20);
+            result = stick_sector_relative_to_actor(state, live_camera.field_20_s32);
             if (result == 0) {
                 actor_note_selected_change(0x2B, state);
             } else if (result == 2) {
@@ -3504,7 +3391,7 @@ void player_bars_back_step(Fn80111A78State *state) {
 /* --- 0x80111DE8: player ship turn-in-place motion, chunk 42 variant --- */
 
 #define ASSET(state) \
-    ((Fn80111DE8Asset *)HOST(((Fn80111DE8Container *)HOST((state)->container_1C8))->asset_1C))
+    ((PlayerShipTurnInPlaceAsset *)HOST(((PlayerShipTurnInPlaceContainer *)HOST((state)->container_1C8))->asset_1C))
 
 /*
  * Departure from the decomp: the actor (a 0x270-byte payload) keeps its retail layout, so its +0xE8
@@ -3521,8 +3408,8 @@ void player_bars_back_step(Fn80111A78State *state) {
  * motion 0x2B (state 0x11), 0x2C (state 0x12) or 0x2A.
  */
 
-void player_ship_turn_in_place(Fn80111DE8State *state) {
-    Fn801117C4Output output;
+void player_ship_turn_in_place(PlayerShipTurnInPlaceState *state) {
+    PlayerShipDockMotionOutput output;
     u8 saved[0x24];
     s32 result;
     s32 current;
@@ -3561,7 +3448,7 @@ void player_ship_turn_in_place(Fn80111DE8State *state) {
         state->field_110 = state->rotation_44;
         state->field_114 = state->rotation_48;
         state->field_118 = state->rotation_4C;
-        result = stick_sector_relative_to_actor(state, live_camera.field_20);
+        result = stick_sector_relative_to_actor(state, live_camera.field_20_s32);
         if (result == 0) {
             actor_note_selected_change(0x2B, state);
             state->state_170 = 0x11;
@@ -3592,10 +3479,10 @@ void player_ship_turn_in_place(Fn80111DE8State *state) {
  *   action state runs it is inferred from the states it sets, since the handler table
  *   (player_action_handlers) is retail data
  */
-void player_climb_motion_step(Fn80111FC4State *state) {
-    Vec3f8010E41C position;
-    Fn801117C4Output output;
-    Fn80111FC4Record record;
+void player_climb_motion_step(PlayerClimbMotionStepState *state) {
+    Vec3f position;
+    PlayerShipDockMotionOutput output;
+    PlayerClimbMotionStepRecord record;
     u8 saved[0x24];
     f32 scale;
 
@@ -3615,22 +3502,22 @@ void player_climb_motion_step(Fn80111FC4State *state) {
     switch (state->state_172) {
     case 0:
         camera_set_enabled(0);
-        record.position.x = ((Vec3f8010E41C *)skies_host_address(player_climb_volume->position_18))->x;
+        record.position.x = ((Vec3f *)skies_host_address(player_climb_volume->position_18))->x;
         record.position.y = state->position_38.y;
-        record.position.z = ((Vec3f8010E41C *)skies_host_address(player_climb_volume->position_18))->z;
+        record.position.z = ((Vec3f *)skies_host_address(player_climb_volume->position_18))->z;
         record.field_18 = 0.7f;
         record.field_1C = 2;
         record.field_20 = 0x7FFFFFFF;
         record.field_24 = 1.0f;
-        record.field_28 = ((Fn80111FC4Resource *)skies_host_address(state->resource_1B8))->identifier;
+        record.field_28 = ((PlayerClimbMotionStepResource *)skies_host_address(state->resource_1B8))->identifier;
         record.field_2C = 1;
-        ((void (*)(u16, s32, const Fn80111FC4Record *, ...))script_object_queue_path_follow)(0xFFFF, 1, &record);
+        ((void (*)(u16, s32, const PlayerClimbMotionStepRecord *, ...))script_object_queue_path_follow)(0xFFFF, 1, &record);
 
         scale = 0.005493164f;
         position.x = 0.0f;
-        position.y = scale * (f32)(s32)(((Fn80111FC4Value *)skies_host_address(player_climb_volume->field_20))->value_04 & 0xFFFF);
+        position.y = scale * (f32)(s32)(((PlayerClimbMotionStepValue *)skies_host_address(player_climb_volume->field_20))->value_04 & 0xFFFF);
         position.z = 0.0f;
-        ((s32 (*)(u16, const Vec3f8010E41C *, u32, u32, u32, s32))script_object_queue_tag0a)(0xFFFF, &position, 0xA, 2, 0x7FFFFFFF, 0xC8);
+        ((s32 (*)(u16, const Vec3f *, u32, u32, u32, s32))script_object_queue_tag0a)(0xFFFF, &position, 0xA, 2, 0x7FFFFFFF, 0xC8);
         ((s32 (*)(u16))script_task_queue_tag0d)(0xFFFF);
         state->state_172 = 1;
         break;
@@ -3668,7 +3555,7 @@ void player_climb_motion_step(Fn80111FC4State *state) {
 /* --- 0x8011226C: ship motion ground test --- */
 
 #define DOCK_PARAMS_8011226C() \
-    ((Fn8011226CInner *)HOST(((Fn8011226CMiddle *)HOST(((Fn8011226CContainer *)HOST(climb_end_volume->field_04))->field_1C8))->field_10))
+    ((ShipMotionGroundTestInner *)HOST(((ShipMotionGroundTestMiddle *)HOST(((ShipMotionGroundTestContainer *)HOST(climb_end_volume->field_04))->field_1C8))->field_10))
 
 /*
  * Departure from the decomp: the actors (this one, and the dock actor the current stop climb_end_volume
@@ -3700,10 +3587,10 @@ void player_climb_motion_step(Fn80111FC4State *state) {
  * Confirmed: read from code; it read the volume list's guest words as host pointers, found by the
  *   layoutcheck heap sweep and fixed in PR #41 (docs/lessons/actor-slot-width.md).
  */
-s32 ship_motion_ground_test(Fn8011226CState *state, Fn8011226CAnimation *animation) {
-    Fn801117C4Output position_snapshot;
-    Fn801117C4Output saved_position;
-    Fn801117C4Output output;
+s32 ship_motion_ground_test(ShipMotionGroundTestState *state, ShipMotionGroundTestAnimation *animation) {
+    PlayerShipDockMotionOutput position_snapshot;
+    PlayerShipDockMotionOutput saved_position;
+    PlayerShipDockMotionOutput output;
     f32 matrix[4][4];
     f32 zero[3];
     f32 frame;
@@ -3790,11 +3677,11 @@ s32 ship_motion_ground_test(Fn8011226CState *state, Fn8011226CAnimation *animati
  * Confirmed: read from code; it read the volume list's guest words as host pointers, found by the
  *   layoutcheck heap sweep and fixed in PR #41 (docs/lessons/actor-slot-width.md).
  */
-void player_ship_turn_onto_dock(Fn80112498State *state) {
-    Fn801117C4Output output;
+void player_ship_turn_onto_dock(PlayerShipTurnOntoDockState *state) {
+    PlayerShipDockMotionOutput output;
     u8 saved[0x24];
     u8 matrix[0x40];
-    Vec3f8010E41C origin;
+    Vec3f origin;
 
     state->field_190 = 1.0f;
     words_copy_block(saved, &state->position_38, 0x24);
@@ -3818,7 +3705,7 @@ void player_ship_turn_onto_dock(Fn80112498State *state) {
             sound_request_stop_by_id(state->handle_23C);
             state->flag_1EC = 0;
         }
-        if (((s32 (*)(u16, u16))angle_difference_wrapped)(((Fn80112498Heading *)HOST((*(Fn80112498Table * *)&climb_end_volume)->heading_20))->angle_04 + 0x4000, state->rotation_48) < 0) {
+        if (((s32 (*)(u16, u16))angle_difference_wrapped)(((PlayerShipTurnOntoDockHeading *)HOST((*(ClimbEndVolume * *)&climb_end_volume)->heading_20))->angle_04 + 0x4000, state->rotation_48) < 0) {
             state->direction_20C = 1;
         } else {
             state->direction_20C = -1;
@@ -3829,12 +3716,12 @@ void player_ship_turn_onto_dock(Fn80112498State *state) {
         s32 index;
         s32 target;
 
-        index = (*(Fn80112498Table * *)&climb_end_volume)->index_12;
+        index = (*(ClimbEndVolume * *)&climb_end_volume)->index;
         target = state->rotation_48 + state->direction_20C * 0x5B0;
         offset = index * 4;
 
         while (state->rotation_48 != target) {
-            s32 *list = (s32 *)HOST(((Fn80112498Context *)HOST(state->context_1C8))->list_1C);
+            s32 *list = (s32 *)HOST(((PlayerShipTurnOntoDockContext *)HOST(state->context_1C8))->list_1C);
             void *animation;
 
             if (list[0] > index) {
@@ -3853,7 +3740,7 @@ void player_ship_turn_onto_dock(Fn80112498State *state) {
         break;
     }
     case 5:
-        actor_note_selected_change((*(Fn80112498Table * *)&climb_end_volume)->index_12, state);
+        actor_note_selected_change((*(ClimbEndVolume * *)&climb_end_volume)->index, state);
         state->field_19C = 1;
         if (state->flag_16C == 1) {
             state->position_38.y -= 1.0f;
@@ -3894,8 +3781,8 @@ void player_ship_turn_onto_dock(Fn80112498State *state) {
     case 0x20: {
         s32 value;
 
-        Fn80112498Clock *clock = (Fn80112498Clock *)HOST(
-            ((Fn80112498ClockHolder *)HOST(((Fn80112498Owner *)HOST((*(Fn80112498Table * *)&climb_end_volume)->owner_04))->holder_1C8))->clock_10);
+        PlayerShipTurnOntoDockClock *clock = (PlayerShipTurnOntoDockClock *)HOST(
+            ((PlayerShipTurnOntoDockClockHolder *)HOST(((PlayerShipTurnOntoDockOwner *)HOST((*(ClimbEndVolume * *)&climb_end_volume)->owner))->holder_1C8))->clock_10);
 
         if (clock->frame_00 > 8) {
             value = clock->value_24;
@@ -4044,7 +3931,7 @@ void player_rope_climb_step(RouteState *state) {
  *   states 11 to 13 are the rope's: the handler table player_action_handlers, read from the disc's
  *   main.dol (docs/game/moving-around.md).
  */
-void player_rope_hold_step(RouteState_80112BB4 *state) {
+void player_rope_hold_step(PlayerRopeHoldStepRouteState *state) {
     s16 input;
     s32 replace_sound;
     s8 active;
@@ -4139,7 +4026,7 @@ void player_rope_hold_step(RouteState_80112BB4 *state) {
  *   states 11 to 13 are the rope's: the handler table player_action_handlers, read from the disc's
  *   main.dol (docs/game/moving-around.md).
  */
-void player_rope_descend_step(RouteState_80112BB4 *state) {
+void player_rope_descend_step(PlayerRopeHoldStepRouteState *state) {
     s16 input;
     s32 replace_sound;
     s8 active;
@@ -4237,18 +4124,18 @@ void player_rope_descend_step(RouteState_80112BB4 *state) {
  *   state 10, getting on a rope: the handler table player_action_handlers, read from the disc's main.dol
  *   (docs/game/moving-around.md).
  */
-void player_climb_mount_step(RouteState_80113084 *state) {
+void player_climb_mount_step(PlayerClimbMountStepRouteState *state) {
     f32 frame_before;
     u8 output[0x24];
     u8 effect_position[0x24];
-    Vec3f8010E41C delta;
-    Vec3f8010E41C destination;
-    Vec3f8010E41C spawn_position;
+    Vec3f delta;
+    Vec3f destination;
+    Vec3f spawn_position;
     u8 local[0x24];
     f32 distance;
     f32 limit;
     f32 scale;
-    RouteDescriptor_80113084 *descriptor;
+    PlayerClimbMountStepRouteDescriptor *descriptor;
 
     state->timer_190 = 1.0f;
     if (state->state_172 == 0 || state->state_172 == 1) {
@@ -4272,25 +4159,25 @@ void player_climb_mount_step(RouteState_80113084 *state) {
     case 0:
         state->field_1EC = 0;
         camera_set_enabled(0);
-        delta.x = state->position_x_038 - ((Vec3f8010E41C *)skies_host_address((*(RouteDescriptor_80113084 * *)&player_climb_volume)->position))->x;
+        delta.x = state->position_x_038 - ((Vec3f *)skies_host_address((*(PlayerClimbMountStepRouteDescriptor * *)&player_climb_volume)->position))->x;
         delta.y = 0.0f;
-        delta.z = state->position_z_040 - ((Vec3f8010E41C *)skies_host_address((*(RouteDescriptor_80113084 * *)&player_climb_volume)->position))->z;
+        delta.z = state->position_z_040 - ((Vec3f *)skies_host_address((*(PlayerClimbMountStepRouteDescriptor * *)&player_climb_volume)->position))->z;
         vector_normalise(&delta);
-        destination.x = ((Vec3f8010E41C *)skies_host_address((*(RouteDescriptor_80113084 * *)&player_climb_volume)->position))->x;
+        destination.x = ((Vec3f *)skies_host_address((*(PlayerClimbMountStepRouteDescriptor * *)&player_climb_volume)->position))->x;
         destination.y = state->position_y_03C;
-        destination.z = ((Vec3f8010E41C *)skies_host_address((*(RouteDescriptor_80113084 * *)&player_climb_volume)->position))->z;
+        destination.z = ((Vec3f *)skies_host_address((*(PlayerClimbMountStepRouteDescriptor * *)&player_climb_volume)->position))->z;
         distance = geometry_points_distance(&state->position_x_038, &destination);
-        descriptor = (*(RouteDescriptor_80113084 * *)&player_climb_volume);
+        descriptor = (*(PlayerClimbMountStepRouteDescriptor * *)&player_climb_volume);
         scale = (descriptor->kind == 0x22) ? 4.0f : 12.0f;
-        ((Vec3f8010E41C *)effect_position)->x =
-            ((Vec3f8010E41C *)skies_host_address(descriptor->position))->x + delta.x * scale;
-        ((Vec3f8010E41C *)effect_position)->y = state->position_y_03C;
-        ((Vec3f8010E41C *)effect_position)->z =
-            ((Vec3f8010E41C *)skies_host_address(descriptor->position))->z + delta.z * scale;
+        ((Vec3f *)effect_position)->x =
+            ((Vec3f *)skies_host_address(descriptor->position))->x + delta.x * scale;
+        ((Vec3f *)effect_position)->y = state->position_y_03C;
+        ((Vec3f *)effect_position)->z =
+            ((Vec3f *)skies_host_address(descriptor->position))->z + delta.z * scale;
         limit = geometry_points_distance(effect_position, &destination);
-        climb_mount_path_follow.x = ((Vec3f8010E41C *)effect_position)->x;
+        climb_mount_path_follow.x = ((Vec3f *)effect_position)->x;
         climb_mount_path_follow.z = state->position_y_03C;
-        climb_mount_path_follow.target_x = ((Vec3f8010E41C *)effect_position)->z;
+        climb_mount_path_follow.target_x = ((Vec3f *)effect_position)->z;
         climb_mount_path_follow.scale = 0.7f;
         climb_mount_path_follow.kind = 2;
         climb_mount_path_follow.mask = 0x7FFFFFFF;
@@ -4302,8 +4189,8 @@ void player_climb_mount_step(RouteState_80113084 *state) {
             spawn_position.x = 0.0f;
             spawn_position.y =
                 lbl_80349DE0 - 0.005493164f *
-                (f32)camera_yaw_between_points(((Vec3f8010E41C *)skies_host_address((*(RouteDescriptor_80113084 * *)&player_climb_volume)->position)),
-                                 (Vec3f8010E41C *)effect_position);
+                (f32)camera_yaw_between_points(((Vec3f *)skies_host_address((*(PlayerClimbMountStepRouteDescriptor * *)&player_climb_volume)->position)),
+                                 (Vec3f *)effect_position);
             spawn_position.z = 0.0f;
             script_object_queue_tag0a(0xFFFF, &spawn_position, 5, 2, 0x7FFFFFFF, 200);
         }
@@ -4317,7 +4204,7 @@ void player_climb_mount_step(RouteState_80113084 *state) {
         ((s32 *)&state->saved_position_104)[3] = state->rotation_x_044;
         ((s32 *)&state->saved_position_104)[4] = state->rotation_y_048;
         ((s32 *)&state->saved_position_104)[5] = state->rotation_z_04C;
-        if ((*(RouteDescriptor_80113084 * *)&player_climb_volume)->kind == 0x22) {
+        if ((*(PlayerClimbMountStepRouteDescriptor * *)&player_climb_volume)->kind == 0x22) {
             actor_note_selected_change(36, state);
         } else {
             actor_note_selected_change(33, state);
@@ -4340,7 +4227,7 @@ void player_climb_mount_step(RouteState_80113084 *state) {
             actor_note_selected_change(30, state);
             state->frame_step_18C = state->timer_190;
             state->complete_19C = 1;
-            if ((*(RouteDescriptor_80113084 * *)&player_climb_volume)->kind == 0x22) {
+            if ((*(PlayerClimbMountStepRouteDescriptor * *)&player_climb_volume)->kind == 0x22) {
                 state->state_170 = 11;
             } else {
                 state->state_170 = 12;
@@ -4352,9 +4239,9 @@ void player_climb_mount_step(RouteState_80113084 *state) {
             ((s32 *)&state->saved_position_104)[3] = state->rotation_x_044;
             ((s32 *)&state->saved_position_104)[4] = state->rotation_y_048;
             ((s32 *)&state->saved_position_104)[5] = state->rotation_z_04C;
-            delta.x = ((Vec3f8010E41C *)skies_host_address((*(RouteDescriptor_80113084 * *)&player_climb_volume)->position))->x - state->position_x_038;
+            delta.x = ((Vec3f *)skies_host_address((*(PlayerClimbMountStepRouteDescriptor * *)&player_climb_volume)->position))->x - state->position_x_038;
             delta.y = 0.0f;
-            delta.z = ((Vec3f8010E41C *)skies_host_address((*(RouteDescriptor_80113084 * *)&player_climb_volume)->position))->z - state->position_z_040;
+            delta.z = ((Vec3f *)skies_host_address((*(PlayerClimbMountStepRouteDescriptor * *)&player_climb_volume)->position))->z - state->position_z_040;
             state->velocity_0B4.z = -vector_normalise(&delta);
             state->velocity_0B4.x = 0.0f;
             state->velocity_0B4.y = 0.0f;
@@ -4362,8 +4249,8 @@ void player_climb_mount_step(RouteState_80113084 *state) {
             state->rotation_0C4 = 0;
             state->rotation_0C8 = 0;
             state->state_16C = 1;
-            state->position_x_038 = ((Vec3f8010E41C *)skies_host_address((*(RouteDescriptor_80113084 * *)&player_climb_volume)->position))->x;
-            state->position_z_040 = ((Vec3f8010E41C *)skies_host_address((*(RouteDescriptor_80113084 * *)&player_climb_volume)->position))->z;
+            state->position_x_038 = ((Vec3f *)skies_host_address((*(PlayerClimbMountStepRouteDescriptor * *)&player_climb_volume)->position))->x;
+            state->position_z_040 = ((Vec3f *)skies_host_address((*(PlayerClimbMountStepRouteDescriptor * *)&player_climb_volume)->position))->z;
             state->saved_position_104.x = state->position_x_038;
             state->saved_position_104.y = state->position_y_03C;
             state->saved_position_104.z = state->position_z_040;
@@ -4419,8 +4306,8 @@ void player_ladder_wait_step(void *state) {
 #define SLOT(bytes, offset) (*(GuestPtr *)((bytes) + (offset)))
 
 #define DOCK_CLOCK(bytes) \
-    ((Fn80112498Clock *)HOST(((Fn80112498ClockHolder *)HOST( \
-        ((Fn80112498Owner *)HOST(((OwnerHolder *)HOST(SLOT(bytes, 0x1C4)))->link_10->owner_04))->holder_1C8))->clock_10))
+    ((PlayerShipTurnOntoDockClock *)HOST(((PlayerShipTurnOntoDockClockHolder *)HOST( \
+        ((PlayerShipTurnOntoDockOwner *)HOST(((OwnerHolder *)HOST(SLOT(bytes, 0x1C4)))->link_10->owner_04))->holder_1C8))->clock_10))
 
 /*
  * Departure from the decomp: the
@@ -4511,9 +4398,9 @@ void player_ship_take_off(void *state) {
             *(s32 *)(bytes + 0x198) = 0;
             *(s32 *)(bytes + 0x19C) = 1;
             SLOT(bytes, 0xF0) = SLOT(bytes, 0xE8);
-            list = (RouteList *)HOST(((Fn80112498Context *)HOST(SLOT(bytes, 0x1C8)))->list_1C);
-            SLOT(bytes, 0xE8) = list->count_00 > (*(RouteTable * *)&climb_end_volume)->index_12 + 10
-                                           ? list->animations_2C[(s32)(*(RouteTable * *)&climb_end_volume)->index_12]
+            list = (RouteList *)HOST(((PlayerShipTurnOntoDockContext *)HOST(SLOT(bytes, 0x1C8)))->list_1C);
+            SLOT(bytes, 0xE8) = list->count_00 > (*(ClimbEndVolume * *)&climb_end_volume)->index + 10
+                                           ? list->animations_2C[(s32)(*(ClimbEndVolume * *)&climb_end_volume)->index]
                                            : 0;
             *(u16 *)(bytes + 0x172) = 0x10;
         }
@@ -4856,7 +4743,7 @@ void player_ship_dock_at_stop(void *state) {
     u8 output[0x24];
     SpawnRecord record;
     u8 saved[0x24];
-    Vec3f8010E41C effect;
+    Vec3f effect;
     f32 scale;
     u16 mode;
 
@@ -4887,9 +4774,9 @@ void player_ship_dock_at_stop(void *state) {
     switch (mode) {
     case 0:
         camera_set_enabled(0);
-        record.position.x = ((Vec3f8010E41C *)HOST((*(RouteDescriptor_80113E28 * *)&player_climb_volume)->position_18))->x;
+        record.position.x = ((Vec3f *)HOST((*(PlayerShipDockAtStopRouteDescriptor * *)&player_climb_volume)->position_18))->x;
         record.position.y = *(f32 *)(bytes + 0x3C);
-        record.position.z = ((Vec3f8010E41C *)HOST((*(RouteDescriptor_80113E28 * *)&player_climb_volume)->position_18))->z;
+        record.position.z = ((Vec3f *)HOST((*(PlayerShipDockAtStopRouteDescriptor * *)&player_climb_volume)->position_18))->z;
         record.field_18 = 0.7f;
         record.field_1C = 2;
         record.field_20 = 0x7FFFFFFF;
@@ -4902,7 +4789,7 @@ void player_ship_dock_at_stop(void *state) {
         effect.x = 0.0f;
         {
             u32 raw_value;
-            raw_value = *(u32 *)((u8 *)HOST((*(RouteDescriptor_80113E28 * *)&player_climb_volume)->source_20) + 4);
+            raw_value = *(u32 *)((u8 *)HOST((*(PlayerShipDockAtStopRouteDescriptor * *)&player_climb_volume)->source_20) + 4);
             effect.y = scale * (f32)(s32)(raw_value & 0xFFFF);
         }
         effect.z = 0.0f;
@@ -4912,7 +4799,7 @@ void player_ship_dock_at_stop(void *state) {
         break;
 
     case 1:
-        actor_note_selected_change((*(RouteDescriptor_80113E28 * *)&player_climb_volume)->type_12 + 7, state);
+        actor_note_selected_change((*(PlayerShipDockAtStopRouteDescriptor * *)&player_climb_volume)->type_12 + 7, state);
         *(f32 *)(bytes + 0x104) = *(f32 *)(bytes + 0x38);
         *(f32 *)(bytes + 0x108) = *(f32 *)(bytes + 0x3C);
         *(f32 *)(bytes + 0x10C) = *(f32 *)(bytes + 0x40);

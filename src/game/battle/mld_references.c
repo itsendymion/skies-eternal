@@ -17,6 +17,7 @@
 #include "item_record.h"
 #include "character_record.h"
 #include "game_progress.h"
+#include "vec3f.h"
 
 typedef float f32;
 typedef signed short s16;
@@ -26,15 +27,15 @@ typedef unsigned int u32;
 typedef signed char s8;
 typedef unsigned short u16;
 
-typedef struct Fn8006B46CSlot {
+typedef struct BattleLightTaskType2Slot {
     void *field_00;
     void *field_04;
     void *field_08;
     u8 field_0C;
     char pad_0D[3];
-} Fn8006B46CSlot;
+} BattleLightTaskType2Slot;
 
-typedef struct Fn8006B46CControl {
+typedef struct BattleLightTaskType2Control {
     u8 field_00;
     char pad_01[3];
     s32 field_04;
@@ -49,16 +50,16 @@ typedef struct Fn8006B46CControl {
     f32 field_48;
     f32 field_4C;
     char pad_50[0x14];
-} Fn8006B46CControl;
+} BattleLightTaskType2Control;
 
-typedef struct Fn8006B46CObj {
+typedef struct BattleLightTaskType2Obj {
     char pad_00[0x19];
     u8 field_19;
     char pad_1A[0x0A];
     void *field_24;
-} Fn8006B46CObj;
+} BattleLightTaskType2Obj;
 
-typedef struct Fn8006B774Entry {
+typedef struct BattleStageLightsStartListEntry {
     s8 field_00;
     char pad_01;
     s16 field_02;
@@ -66,9 +67,9 @@ typedef struct Fn8006B774Entry {
     s16 field_08;
     char pad_0A[0x5A];
     GuestPtr field_64;
-} Fn8006B774Entry;
+} BattleStageLightsStartListEntry;
 
-typedef struct Fn8006B8A8Control {
+typedef struct BattleEffectChannelsApplyControl {
     s8 field_00;
     char pad_01[3];
     s32 field_04;
@@ -86,26 +87,26 @@ typedef struct Fn8006B8A8Control {
     f32 field_44;
     f32 field_48;
     f32 field_4C;
-} Fn8006B8A8Control;
+} BattleEffectChannelsApplyControl;
 
-typedef struct Fn8006BDB4Descriptor {
+typedef struct BattleStageLightStartTaskDescriptor {
     char pad_00[0x19];
     s8 field_19;
     char pad_1A[0x0A];
     void *payload;
-} Fn8006BDB4Descriptor;
+} BattleStageLightStartTaskDescriptor;
 
-typedef struct Fn8006BDB4Entry {
+typedef struct BattleStageLightStartTaskEntry {
     char pad_00[0x64];
-} Fn8006BDB4Entry;
+} BattleStageLightStartTaskEntry;
 
-typedef struct Fn8006BDB4Payload {
+typedef struct BattleStageLightStartTaskPayload {
     char pad_00[0x28];
-    Fn8006BDB4Entry copy;
+    BattleStageLightStartTaskEntry copy;
     void *field_8C;
-} Fn8006BDB4Payload;
+} BattleStageLightStartTaskPayload;
 
-typedef struct Fn8006BEFCPayload {
+typedef struct BattleLoaderFetchModelArchivesTaskPayload {
     char pad_00[8];
     void *field_08;
     char pad_0C[0x80];
@@ -118,38 +119,38 @@ typedef struct Fn8006BEFCPayload {
     s16 field_A0;
     char pad_A2[2];
     void *field_A4;
-} Fn8006BEFCPayload;
+} BattleLoaderFetchModelArchivesTaskPayload;
 
-typedef struct Fn8006BEFCObject {
+typedef struct BattleLoaderFetchModelArchivesTaskObject {
     char pad_00[0x18];
     u8 field_18;
     u8 field_19;
     char pad_1A[0x0A];
-    Fn8006BEFCPayload *payload;
-} Fn8006BEFCObject;
+    BattleLoaderFetchModelArchivesTaskPayload *payload;
+} BattleLoaderFetchModelArchivesTaskObject;
 
-typedef struct Fn8006C124Entry {
+typedef struct BattleCharacterLoaderTaskEntry {
     s32 count_00;
     void *data_04;
     char name_08[0x14];
-} Fn8006C124Entry;
+} BattleCharacterLoaderTaskEntry;
 
-typedef struct Fn8006C124Item {
+typedef struct BattleCharacterLoaderTaskItem {
     u8 pad_00[4];
     GuestPtr pointer_04;
     u8 pad_08[8];
-} Fn8006C124Item;
+} BattleCharacterLoaderTaskItem;
 
-typedef struct Fn8006C124Block {
+typedef struct BattleCharacterLoaderTaskBlock {
     u8 pad_00[4];
     s16 count_04;
     u8 pad_06[2];
-    Fn8006C124Item items_08[1];
-} Fn8006C124Block;
+    BattleCharacterLoaderTaskItem items_08[1];
+} BattleCharacterLoaderTaskBlock;
 
-typedef struct Fn8006C124Loader {
+typedef struct BattleCharacterLoaderTaskLoader {
     u8 pad_00[4];
-    Fn8006C124Entry *entries_04;
+    BattleCharacterLoaderTaskEntry *entries_04;
     void *handle_08;
     char name_0C[0x80];
     s16 index_8C;
@@ -158,211 +159,211 @@ typedef struct Fn8006C124Loader {
     u8 pad_A2[2];
     void *progress_A4;
     s8 mode_A8;
-} Fn8006C124Loader;
+} BattleCharacterLoaderTaskLoader;
 
-typedef struct Fn8006C124Task {
+typedef struct BattleCharacterLoaderTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn8006C124Loader *loader_24;
-} Fn8006C124Task;
+    BattleCharacterLoaderTaskLoader *loader_24;
+} BattleCharacterLoaderTaskTask;
 
-typedef struct Fn8006C9E4Node {
+typedef struct BattleNinjaTreeFindNumberedNodeNode {
     u8 pad_00[0x2C];
     /* +0x2C first child, +0x30 next sibling */
     GuestPtr child;
     GuestPtr next;
-} Fn8006C9E4Node;
+} BattleNinjaTreeFindNumberedNodeNode;
 
-typedef struct Fn8006CEECValues {
+typedef struct BattleModelRecordReadChunkValueValues {
     u32 count;
     s32 values[1];
-} Fn8006CEECValues;
+} BattleModelRecordReadChunkValueValues;
 
-typedef struct Fn8006CEECRecord {
+typedef struct BattleModelRecordReadChunkValueRecord {
     char pad_00[0x1C];
     GuestPtr values;
     char pad_20[0x48];
-} Fn8006CEECRecord;
+} BattleModelRecordReadChunkValueRecord;
 
-typedef struct Fn8006CEECRoot {
+typedef struct BattleModelRecordReadChunkValueRoot {
     char pad_00[4];
     GuestPtr records;
-} Fn8006CEECRoot;
+} BattleModelRecordReadChunkValueRoot;
 
-typedef struct Fn8006CF28Child {
+typedef struct BattleModelRecordFirstChunkItemChild {
     u32 field_0;
     GuestPtr field_4;
-} Fn8006CF28Child;
+} BattleModelRecordFirstChunkItemChild;
 
-typedef struct Fn8006CF28Record {
+typedef struct BattleModelRecordFirstChunkItemRecord {
     char pad_0[0x14];
     GuestPtr child;
     char pad_18[0x50];
-} Fn8006CF28Record;
+} BattleModelRecordFirstChunkItemRecord;
 
-typedef struct Fn8006CF28Root {
+typedef struct BattleModelRecordFirstChunkItemRoot {
     char pad_0[4];
     GuestPtr records;
-} Fn8006CF28Root;
+} BattleModelRecordFirstChunkItemRoot;
 
-typedef struct Fn8006CF54Cursor {
+typedef struct BattleModelSkipChunkHeadersCursor {
     GuestPtr ptr;
-} Fn8006CF54Cursor;
+} BattleModelSkipChunkHeadersCursor;
 
-typedef struct Fn8006CF54Child {
+typedef struct BattleModelSkipChunkHeadersChild {
     u32 count_0;
     GuestPtr cursor;
-} Fn8006CF54Child;
+} BattleModelSkipChunkHeadersChild;
 
-typedef struct Fn8006CF54List {
+typedef struct BattleModelSkipChunkHeadersList {
     u32 count;
     GuestPtr records;
-} Fn8006CF54List;
+} BattleModelSkipChunkHeadersList;
 
-typedef struct Fn8006D02CState {
+typedef struct BattleResourceNodeDropReferenceState {
     char pad_0[4];
     s16 counter;
-} Fn8006D02CState;
+} BattleResourceNodeDropReferenceState;
 
-typedef struct Fn8006D080Chunk {
+typedef struct BattleResourceNodeDestroyChunk {
     u32 field_0;
     u32 field_4;
     u32 field_8;
-} Fn8006D080Chunk;
+} BattleResourceNodeDestroyChunk;
 
-typedef struct Fn8006D080Record {
+typedef struct BattleResourceNodeDestroyRecord {
     char pad_0[0x14];
     GuestPtr child;
     char pad_18[8];
     GuestPtr field_20;
     char pad_24[0x44];
-} Fn8006D080Record;
+} BattleResourceNodeDestroyRecord;
 
-typedef struct Fn8006D1C4Slot {
+typedef struct BattleResourcesReadySlot {
     s32 count;
     void *payload;
     char pad_8[0x14];
-} Fn8006D1C4Slot;
+} BattleResourcesReadySlot;
 
-typedef struct Fn8006D1C4Node {
+typedef struct BattleResourcesReadyNode {
     s32 count;
     s32 pending;
     char pad_8[8];
-    struct Fn8006D1C4Node *next;
-} Fn8006D1C4Node;
+    struct BattleResourcesReadyNode *next;
+} BattleResourcesReadyNode;
 
-typedef struct Fn8006D308Node {
+typedef struct BattleResourcesSweepPendingNode {
     s32 count;
     s32 pending;
     u8 pad_08[8];
-    struct Fn8006D308Node *next;
-} Fn8006D308Node;
+    struct BattleResourcesSweepPendingNode *next;
+} BattleResourcesSweepPendingNode;
 
-typedef struct Fn8006D308Entry {
+typedef struct BattleResourcesSweepPendingEntry {
     u8 pad_00[8];
     void *payload;
     char name[0x2C];
-    struct Fn8006D308Entry *next;
-} Fn8006D308Entry;
+    struct BattleResourcesSweepPendingEntry *next;
+} BattleResourcesSweepPendingEntry;
 
-typedef struct Fn8006D524Entry {
+typedef struct BattleResourcesFinishCleanupEntry {
     u8 pad_00[8];
     void *payload;
     char name[0x20];
     void *auxiliary;
     u8 pad_30[8];
-    struct Fn8006D524Entry *next;
-} Fn8006D524Entry;
+    struct BattleResourcesFinishCleanupEntry *next;
+} BattleResourcesFinishCleanupEntry;
 
-typedef struct Fn8006DAF8Slot {
+typedef struct BattleRecordTableFindNamedPayloadSlot {
     s32 count;
     void *payload;
     char name[0x14];
-} Fn8006DAF8Slot;
+} BattleRecordTableFindNamedPayloadSlot;
 
-typedef struct Fn8006DCFCDescriptor {
+typedef struct BattleStartCharacterArchiveLoaderDescriptor {
     char pad_0[0x24];
     void *payload;
-} Fn8006DCFCDescriptor;
+} BattleStartCharacterArchiveLoaderDescriptor;
 
-typedef struct Fn8006DDBCEntry {
+typedef struct BattleLoaderReadRegistryFilesTaskEntry {
     s32 field_00;
     void *field_04;
     char field_08[0x10];
     s32 field_18;
-} Fn8006DDBCEntry;
+} BattleLoaderReadRegistryFilesTaskEntry;
 
-typedef struct Fn8006DDBCWork {
+typedef struct BattleLoaderReadRegistryFilesTaskWork {
     char pad_00[0x4];
-    Fn8006DDBCEntry *entries_04;
+    BattleLoaderReadRegistryFilesTaskEntry *entries_04;
     void *owner_08;
     char path_0C[0x80];
     s16 index_8C;
-} Fn8006DDBCWork;
+} BattleLoaderReadRegistryFilesTaskWork;
 
-typedef struct Fn8006DDBCTask {
+typedef struct BattleLoaderReadRegistryFilesTaskTask {
     char pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     char pad_1A[0xA];
-    Fn8006DDBCWork *work_24;
-} Fn8006DDBCTask;
+    BattleLoaderReadRegistryFilesTaskWork *work_24;
+} BattleLoaderReadRegistryFilesTaskTask;
 
-typedef struct Fn8006E244Texture {
+typedef struct BattleArchiveLoadEntryModelTexture {
     u8 pad_00[8];
     u32 handle_08;
-} Fn8006E244Texture;
+} BattleArchiveLoadEntryModelTexture;
 
-typedef struct Fn8006E244Child {
+typedef struct BattleArchiveLoadEntryModelChild {
     u32 cursor_00;
     GuestPtr texture_04;
-} Fn8006E244Child;
+} BattleArchiveLoadEntryModelChild;
 
-typedef struct Fn8006E244Resource {
+typedef struct BattleArchiveLoadEntryModelResource {
     u32 handle_00;
-} Fn8006E244Resource;
+} BattleArchiveLoadEntryModelResource;
 
-typedef struct Fn8006E244Record {
+typedef struct BattleArchiveLoadEntryModelRecord {
     u8 pad_00[0x14];
     GuestPtr child_14;
     u8 pad_18[8];
     GuestPtr resource_20;
     u8 pad_24[0x44];
-} Fn8006E244Record;
+} BattleArchiveLoadEntryModelRecord;
 
-typedef struct Fn8006E244Model {
+typedef struct BattleArchiveLoadEntryModelModel {
     u32 count_00;
     GuestPtr records_04;
-} Fn8006E244Model;
+} BattleArchiveLoadEntryModelModel;
 
-typedef struct Fn8006E244NamedEntry {
+typedef struct BattleArchiveLoadEntryModelNamedEntry {
     char name_00[0x18];
     u32 size_18;
     GuestPtr data_1C;
-} Fn8006E244NamedEntry;
+} BattleArchiveLoadEntryModelNamedEntry;
 
-typedef struct Fn8006E5BCEntry {
+typedef struct BattleResourceBlockKeysUniqueEntry {
     u32 key;
     u32 data;
     u32 field_08;
     u32 field_0C;
-} Fn8006E5BCEntry;
+} BattleResourceBlockKeysUniqueEntry;
 
-typedef struct Fn8006E5BCBlock {
+typedef struct BattleResourceBlockKeysUniqueBlock {
     u32 field_00;
     s16 count_04;
     s16 field_06;
-    Fn8006E5BCEntry entries_08[];
-} Fn8006E5BCBlock;
+    BattleResourceBlockKeysUniqueEntry entries_08[];
+} BattleResourceBlockKeysUniqueBlock;
 
-typedef struct Fn8006E810Node {
+typedef struct BattleResourceNodeFindByIdNode {
     u8 pad_00[8];
     void* payload;
     char name[0x2C];
-    struct Fn8006E810Node* next;
-} Fn8006E810Node;
+    struct BattleResourceNodeFindByIdNode* next;
+} BattleResourceNodeFindByIdNode;
 
 typedef struct Node {
     char pad_00[0x4];
@@ -373,24 +374,24 @@ typedef struct Node {
     struct Node *next_38;
 } Node;
 
-typedef struct Fn8006EB88Entry {
+typedef struct BattleModelLoadByPathEntry {
     s32 key;
     void *payload;
     char name[0x14];
-} Fn8006EB88Entry;
+} BattleModelLoadByPathEntry;
 
-typedef struct Fn8006EB88State {
+typedef struct BattleModelLoadByPathState {
     u32 fields[2];
     void *model;
-} Fn8006EB88State;
+} BattleModelLoadByPathState;
 
-typedef struct Fn8006EF48Stats {
+typedef struct BattleSpiritRecoverEndOfRoundStats {
     u8 pad_00[6];
     s16 value_06;
     u8 pad_08[0x70];
-} Fn8006EF48Stats;
+} BattleSpiritRecoverEndOfRoundStats;
 
-typedef struct Fn8006F020Member {
+typedef struct BattlePhaseSideRanMember {
     s8 index_00;
     u8 alive_01;
     u8 level_02;
@@ -403,9 +404,9 @@ typedef struct Fn8006F020Member {
     s16 deltas_2C[9];
     u8 flags_3E[5];
     u8 pad_43;
-} Fn8006F020Member;
+} BattlePhaseSideRanMember;
 
-typedef struct Fn8006F020Party {
+typedef struct BattlePhaseSideRanParty {
     s32 field_00;
     s32 field_04;
     s32 field_08;
@@ -421,10 +422,10 @@ typedef struct Fn8006F020Party {
     s16 mode_18;
     u8 pad_1A[2];
     void *field_1C;
-    Fn8006F020Member members_20[4];
-} Fn8006F020Party;
+    BattlePhaseSideRanMember members_20[4];
+} BattlePhaseSideRanParty;
 
-typedef struct Fn8006F020Record {
+typedef struct BattlePhaseSideRanRecord {
     u8 pad_00[0x0B];
     u8 kind_0B;
     u8 pad_0C[0x18];
@@ -432,17 +433,17 @@ typedef struct Fn8006F020Record {
     u8 pad_28[0x0C];
     u8 values_34[6];
     u8 pad_3A[0x22];
-} Fn8006F020Record;
+} BattlePhaseSideRanRecord;
 
-typedef struct Fn8006F020Store {
+typedef struct BattlePhaseSideRanStore {
     u8 pad_00[0x18];
     u32 resource_18;
     u8 pad_1C[0x44];
     u32 items_60[6];
-} Fn8006F020Store;
+} BattlePhaseSideRanStore;
 
-typedef struct Fn8006F020Battle {
-    Fn8006F020Record records_00[8];
+typedef struct BattlePhaseSideRanBattle {
+    BattlePhaseSideRanRecord records_00[8];
     u8 pad_2E0[0x48];
     s8 members_328[4];
     u8 pad_32C[0x1A];
@@ -452,20 +453,20 @@ typedef struct Fn8006F020Battle {
     s32 value_350;
     u8 pad_354[0x3C0];
     u8 copy_714[0x140];
-} Fn8006F020Battle;
+} BattlePhaseSideRanBattle;
 
-typedef struct Fn8006F020Display {
+typedef struct BattlePhaseSideRanDisplay {
     u8 pad_00[0xC8];
     u32 flags_C8;
-} Fn8006F020Display;
+} BattlePhaseSideRanDisplay;
 
-typedef struct Fn8006F4B0Item {
+typedef struct BattlePhaseVictoryResultsItem {
     s16 id_00;
     s8 count_02;
     u8 pad_03;
-} Fn8006F4B0Item;
+} BattlePhaseVictoryResultsItem;
 
-typedef struct Fn8006F4B0Entry {
+typedef struct BattlePhaseVictoryResultsEntry {
     s8 slot_00;
     u8 active_01;
     u8 element_02;
@@ -478,20 +479,20 @@ typedef struct Fn8006F4B0Entry {
     s16 deltas_2C[9];
     u8 flags_3E[5];
     u8 pad_43;
-} Fn8006F4B0Entry;
+} BattlePhaseVictoryResultsEntry;
 
-typedef struct Fn8006F4B0Result {
+typedef struct BattlePhaseVictoryResultsResult {
     s32 share_00;
     s32 level_04;
     s32 gold_08;
-    Fn8006F4B0Item items_0C[3];
+    BattlePhaseVictoryResultsItem items_0C[3];
     s16 flags_18;
     u8 pad_1A[2];
     void *field_1C;
-    Fn8006F4B0Entry entries_20[4];
-} Fn8006F4B0Result;
+    BattlePhaseVictoryResultsEntry entries_20[4];
+} BattlePhaseVictoryResultsResult;
 
-typedef struct Fn8006F4B0Record {
+typedef struct BattlePhaseVictoryResultsRecord {
     u8 pad_00[0x0B];
     u8 level_0B;
     u8 pad_0C[2];
@@ -508,10 +509,10 @@ typedef struct Fn8006F4B0Record {
     u8 stats_34[6];
     s16 values_3A[5];
     s32 element_exp_44[6];
-} Fn8006F4B0Record;
+} BattlePhaseVictoryResultsRecord;
 
-typedef struct Fn8006F4B0Party {
-    Fn8006F4B0Record records_00[8];
+typedef struct BattlePhaseVictoryResultsParty {
+    BattlePhaseVictoryResultsRecord records_00[8];
     u8 pad_2E0[0x48];
     s8 members_328[4];
     u8 pad_32C[0x18];
@@ -523,14 +524,14 @@ typedef struct Fn8006F4B0Party {
     s32 value_350;
     u8 pad_354[0x3C0];
     u8 copy_714[0x140];
-} Fn8006F4B0Party;
+} BattlePhaseVictoryResultsParty;
 
-typedef struct Fn8006F4B0Status {
+typedef struct BattlePhaseVictoryResultsStatus {
     u8 pad_00[0x18];
     s32 value_18;
     u8 pad_1C[0x44];
     s32 values_60[6];
-} Fn8006F4B0Status;
+} BattlePhaseVictoryResultsStatus;
 
 typedef struct RecordValues {
     s16 v0;
@@ -614,22 +615,22 @@ typedef struct RuntimeObject {
     RuntimeState* state_24;
 } RuntimeObject;
 
-typedef struct Fn8007050CInner {
+typedef struct BattlePhaseAfterActionInner {
     u8 pad_00[4];
     u32 flags_04;
-} Fn8007050CInner;
+} BattlePhaseAfterActionInner;
 
-typedef struct Fn8007050CObject {
+typedef struct BattlePhaseAfterActionObject {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 pad_19[0xB];
-    Fn8007050CInner *inner_24;
-} Fn8007050CObject;
+    BattlePhaseAfterActionInner *inner_24;
+} BattlePhaseAfterActionObject;
 
-typedef struct Fn80070848State {
+typedef struct BattlePhaseWaitState {
     u32 field_00;
     u32 flags_04;
-} Fn80070848State;
+} BattlePhaseWaitState;
 
 typedef struct ObjectState {
     u8 pad_00[4];
@@ -640,7 +641,7 @@ typedef struct ObjectState {
     u8 byte_50;
 } ObjectState;
 
-typedef struct Record_80070C18 {
+typedef struct BattlePhaseBuildTurnOrderRecord {
     u8 pad_000[0x10];
     s32 flags_010;
     u8 pad_014[8];
@@ -656,7 +657,7 @@ typedef struct Record_80070C18 {
     u8 counter_0FE;
     u8 pad_0FF[0x0B];
     s16 restore_10A;
-} Record_80070C18;
+} BattlePhaseBuildTurnOrderRecord;
 
 typedef struct ObjectPayload {
     u8 pad_00[2];
@@ -670,43 +671,37 @@ typedef struct Candidate {
     u8 pad_08[4];
 } Candidate;
 
-typedef struct Fn8007181CObject {
+typedef struct BattleSelectionReconcileAndAdvanceObject {
     u8 pad_00[0x19];
     u8 field_19;
-} Fn8007181CObject;
+} BattleSelectionReconcileAndAdvanceObject;
 
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-
-_Static_assert(sizeof(Fn8006B46CSlot) == 0x20, "light registry slots are 0x20 host bytes");
-_Static_assert(sizeof(Fn8006B46CControl) == 0x64, "the control block is 0x64 retail bytes");
-_Static_assert(__builtin_offsetof(Fn8006B46CObj, field_24) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(sizeof(Fn8006B774Entry) == 0x68, "light entries are 0x68 retail bytes");
-_Static_assert(__builtin_offsetof(Fn8006BEFCObject, payload) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(__builtin_offsetof(Fn8006BEFCPayload, field_A4) == 0xB8, "battle_start_character_archive_loader fills this host payload");
-_Static_assert(sizeof(Fn8006C124Item) == 0x10, "an archive item is 0x10 bytes");
-_Static_assert(sizeof(Fn8006C124Entry) == sizeof(BattleRegistryEntry), "registry entries are host records");
-_Static_assert(__builtin_offsetof(Fn8006C124Loader, entries_04) == __builtin_offsetof(BattleLoader, entries_08), "BattleLoader");
-_Static_assert(__builtin_offsetof(Fn8006C124Loader, name_0C) == __builtin_offsetof(BattleLoader, name_18), "BattleLoader");
-_Static_assert(__builtin_offsetof(Fn8006C124Loader, index_8C) == __builtin_offsetof(BattleLoader, index_98), "BattleLoader");
-_Static_assert(__builtin_offsetof(Fn8006C124Loader, cursor_A0) == __builtin_offsetof(BattleLoader, cursor_AC), "BattleLoader");
-_Static_assert(__builtin_offsetof(Fn8006C124Loader, progress_A4) == __builtin_offsetof(BattleLoader, entry_B0), "BattleLoader");
-_Static_assert(__builtin_offsetof(Fn8006C124Loader, mode_A8) == __builtin_offsetof(BattleLoader, mode_B8), "BattleLoader");
-_Static_assert(sizeof(Fn8006C9E4Node) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
-_Static_assert(sizeof(Fn8006CEECRecord) == 0x68, "model records are 0x68 bytes");
-_Static_assert(sizeof(Fn8006CF28Record) == 0x68, "model records are 0x68 bytes");
-_Static_assert(sizeof(Fn8006D080Record) == 0x68, "model records are 0x68 bytes");
-_Static_assert(sizeof(Fn8006DDBCEntry) == sizeof(BattleRegistryEntry), "registry entries are host records");
-_Static_assert(__builtin_offsetof(Fn8006DDBCEntry, field_18) == __builtin_offsetof(BattleRegistryEntry, owner_20), "BattleRegistryEntry");
-_Static_assert(__builtin_offsetof(Fn8006DDBCWork, entries_04) == __builtin_offsetof(BattleLoader, entries_08), "BattleLoader");
-_Static_assert(__builtin_offsetof(Fn8006DDBCWork, owner_08) == __builtin_offsetof(BattleLoader, handle_10), "BattleLoader");
-_Static_assert(__builtin_offsetof(Fn8006DDBCWork, path_0C) == __builtin_offsetof(BattleLoader, name_18), "BattleLoader");
-_Static_assert(__builtin_offsetof(Fn8006DDBCWork, index_8C) == __builtin_offsetof(BattleLoader, index_98), "BattleLoader");
-_Static_assert(sizeof(Fn8006E244Record) == 0x68, "model records are 0x68 bytes");
-_Static_assert(__builtin_offsetof(Fn8006F020Party, members_20) == 0x28, "the result members follow the host pointer at +0x20 (Fn8006F4B0Result)");
+_Static_assert(sizeof(BattleLightTaskType2Slot) == 0x20, "light registry slots are 0x20 host bytes");
+_Static_assert(sizeof(BattleLightTaskType2Control) == 0x64, "the control block is 0x64 retail bytes");
+_Static_assert(__builtin_offsetof(BattleLightTaskType2Obj, field_24) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(sizeof(BattleStageLightsStartListEntry) == 0x68, "light entries are 0x68 retail bytes");
+_Static_assert(__builtin_offsetof(BattleLoaderFetchModelArchivesTaskObject, payload) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(__builtin_offsetof(BattleLoaderFetchModelArchivesTaskPayload, field_A4) == 0xB8, "battle_start_character_archive_loader fills this host payload");
+_Static_assert(sizeof(BattleCharacterLoaderTaskItem) == 0x10, "an archive item is 0x10 bytes");
+_Static_assert(sizeof(BattleCharacterLoaderTaskEntry) == sizeof(BattleRegistryEntry), "registry entries are host records");
+_Static_assert(__builtin_offsetof(BattleCharacterLoaderTaskLoader, entries_04) == __builtin_offsetof(BattleLoader, entries_08), "BattleLoader");
+_Static_assert(__builtin_offsetof(BattleCharacterLoaderTaskLoader, name_0C) == __builtin_offsetof(BattleLoader, name_18), "BattleLoader");
+_Static_assert(__builtin_offsetof(BattleCharacterLoaderTaskLoader, index_8C) == __builtin_offsetof(BattleLoader, index_98), "BattleLoader");
+_Static_assert(__builtin_offsetof(BattleCharacterLoaderTaskLoader, cursor_A0) == __builtin_offsetof(BattleLoader, cursor_AC), "BattleLoader");
+_Static_assert(__builtin_offsetof(BattleCharacterLoaderTaskLoader, progress_A4) == __builtin_offsetof(BattleLoader, entry_B0), "BattleLoader");
+_Static_assert(__builtin_offsetof(BattleCharacterLoaderTaskLoader, mode_A8) == __builtin_offsetof(BattleLoader, mode_B8), "BattleLoader");
+_Static_assert(sizeof(BattleNinjaTreeFindNumberedNodeNode) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
+_Static_assert(sizeof(BattleModelRecordReadChunkValueRecord) == 0x68, "model records are 0x68 bytes");
+_Static_assert(sizeof(BattleModelRecordFirstChunkItemRecord) == 0x68, "model records are 0x68 bytes");
+_Static_assert(sizeof(BattleResourceNodeDestroyRecord) == 0x68, "model records are 0x68 bytes");
+_Static_assert(sizeof(BattleLoaderReadRegistryFilesTaskEntry) == sizeof(BattleRegistryEntry), "registry entries are host records");
+_Static_assert(__builtin_offsetof(BattleLoaderReadRegistryFilesTaskEntry, field_18) == __builtin_offsetof(BattleRegistryEntry, owner_20), "BattleRegistryEntry");
+_Static_assert(__builtin_offsetof(BattleLoaderReadRegistryFilesTaskWork, entries_04) == __builtin_offsetof(BattleLoader, entries_08), "BattleLoader");
+_Static_assert(__builtin_offsetof(BattleLoaderReadRegistryFilesTaskWork, owner_08) == __builtin_offsetof(BattleLoader, handle_10), "BattleLoader");
+_Static_assert(__builtin_offsetof(BattleLoaderReadRegistryFilesTaskWork, path_0C) == __builtin_offsetof(BattleLoader, name_18), "BattleLoader");
+_Static_assert(__builtin_offsetof(BattleLoaderReadRegistryFilesTaskWork, index_8C) == __builtin_offsetof(BattleLoader, index_98), "BattleLoader");
+_Static_assert(sizeof(BattleArchiveLoadEntryModelRecord) == 0x68, "model records are 0x68 bytes");
+_Static_assert(__builtin_offsetof(BattlePhaseSideRanParty, members_20) == 0x28, "the result members follow the host pointer at +0x20 (BattlePhaseVictoryResultsResult)");
 _Static_assert(sizeof(SlotRecord) == 0x114, "a battle member is 0x114 bytes (battle_data.h)");
 _Static_assert(__builtin_offsetof(RuntimeObject, flags_18) == 0x18, "task flags are at retail +0x18 (task.h)");
 _Static_assert(__builtin_offsetof(RuntimeObject, state_19) == 0x19, "task state is at retail +0x19 (task.h)");
@@ -723,7 +718,7 @@ extern char battle_mld_release_error[];
 extern char battle_model_load_error[];
 extern void (*stage_light_task_callbacks[])(void *);
 extern Candidate turn_order_candidates[];
-extern Fn8006F020Party battle_result;
+extern BattlePhaseSideRanParty battle_result;
 extern BattleCommandRecord battle_command_records[];
 extern s8 battle_turn_order[12];
 extern SkiesTask *battle_piece_tasks[];
@@ -733,13 +728,13 @@ extern s16 battle_slot_characters[];
 extern SkiesBattleMember *battle_members[];
 extern void *battle_light_registry[][4];
 extern BattleGlobals battle_state;
-extern Fn8006EF48Stats party_derived_stats[];
-extern Fn8006F020Display event_flag_bits;
+extern BattleSpiritRecoverEndOfRoundStats party_derived_stats[];
+extern BattlePhaseSideRanDisplay event_flag_bits;
 extern s32 game_over_prompt_state;
 extern s16 battle_victory_timer;
 extern s32 battle_upkeep_timer;
 extern s32 battle_upkeep_slots;
-extern Fn8007181CObject *command_ring_task;
+extern BattleSelectionReconcileAndAdvanceObject *command_ring_task;
 extern void *battle_log_message;
 extern s32 battle_previous_selected_slot;
 extern s32 battle_selected_slot;
@@ -762,7 +757,7 @@ extern s32 battle_mode_state;
 extern BattleFormation *battle_formation;
 extern BattleParty *party_spirit;
 extern BattleRegistryEntry *battle_resource_registry;
-extern Fn8006D1C4Node *battle_mld_references;
+extern BattleResourcesReadyNode *battle_mld_references;
 extern BattleResourceNode *battle_loaded_resources;
 extern void *growth_tables;
 extern s32 screen_fading;
@@ -782,12 +777,12 @@ extern void battle_character_action_archive_name(void *arg0, s16 arg1, s16 arg2,
 extern s8 battle_party_mask_code(void);
 extern void battle_gauge_create_tasks(void);
 extern s16 battle_slot_activity_mode(int index);
-extern void battle_effect_apply_to_slot(s16 index, s16 arg1, s16 arg2);
+extern void battle_effect_apply_to_slot(s16 index, s16 arg1, s16 target_value);
 extern void battle_queue_party_piece_models(void);
 extern void battle_register_enemy_model_links(void);
 extern void battle_draw_axis_marker(void *dest, s32 value, unsigned int count);
 extern void *battle_resource_unpack_file(void *arg0);
-extern int battle_resource_id_format_name(s32 arg0, const char *arg1);
+extern int battle_resource_id_format_name(s32 arg0, const char *name);
 extern u8 battle_parse_save_command_name(const char *name, s32 *value);
 extern void battle_vector_subtract(f32 *arg0, f32 *arg1, f32 *arg2);
 extern void battle_string_strip_extension(void *arg0);
@@ -817,7 +812,7 @@ extern void *file_request_take_result(void *handle);
 extern int file_request_is_complete(void *handle);
 extern void *file_request_queue_read(const char *text);
 extern int file_exists_on_disc(const char *text);
-extern Fn8006E244Model *model_load_register_textures(void *payload);
+extern BattleArchiveLoadEntryModelModel *model_load_register_textures(void *payload);
 extern void *model_load_with_textures(char *path);
 extern void debug_print_compiled_out(char *, ...);
 extern void *words_copy_block(u8 *destination, u8 *source, u32 size);
@@ -833,7 +828,7 @@ extern s32 skies_rates_exp(s32 value); /* src/features/cheats/rates.c */
 extern s32 skies_rates_gold(s32 value);
 extern s32 skies_rates_magic_exp(s32 value);
 extern void sound_handle_stop_longest_fade(s32 mode);
-extern Fn8006BDB4Descriptor *task_set_task(void *arg0, void (*arg1)(void *));
+extern BattleStageLightStartTaskDescriptor *task_set_task(void *arg0, void (*arg1)(void *));
 extern void texture_cache_release_archive(void *arg0, s32 arg1);
 extern void texture_cache_release_list(void *arg0, s32 arg1);
 extern void texture_cache_register_list(void *resource);
@@ -851,12 +846,12 @@ extern void light_bank1_set_point(s32 index, f32 x, f32 y, f32 z);
 extern void light_bank1_set_directional(s32 index, f32 x, f32 y, f32 z);
 extern void light_bank1_set_colour(s32 index, f32 r, f32 g, f32 b);
 extern void light_bank1_set_ambient(f32 r, f32 g, f32 b);
-extern void light_bank1_switch(s32 arg0, s32 arg1);
+extern void light_bank1_switch(s32 arg0, s32 active);
 extern void light_bank1_set_second_word(s32 arg0);
 extern void light_bank2_set_directional(s32 index, f32 x, f32 y, f32 z);
 extern void light_bank2_set_colour(s32 index, f32 r, f32 g, f32 b);
 extern void light_bank2_set_ambient(f32 r, f32 g, f32 b);
-extern void light_bank2_switch(s32 arg0, s32 arg1);
+extern void light_bank2_switch(s32 arg0, s32 active);
 extern void light_bank2_set_second_word(s32 arg0);
 extern f32 angle_cosine_16bit(s32);
 extern f32 angle_sine_16bit(s32);
@@ -875,19 +870,19 @@ void battle_float_states_init(void);
 void battle_descriptor_task_type3_empty(void);
 void battle_descriptor_task_type1_empty(void);
 void battle_descriptor_task_type0_empty(void);
-void battle_light_task_type2(Fn8006B46CObj *obj);
+void battle_light_task_type2(BattleLightTaskType2Obj *obj);
 s32 battle_descriptor_registry_release(void *target);
 s32 battle_light_registry_slot_is_free(s32 index);
 void battle_light_registry_set_value(s32 index, s32 value);
 void *battle_light_registry_get_value(s32 index);
 void *battle_descriptor_registry_entry(s32 index);
 void battle_light_registry_reset(void);
-s32 battle_stage_lights_start_list(Fn8006B774Entry *entries);
-void battle_effect_channels_apply(Fn8006B8A8Control *control);
+s32 battle_stage_lights_start_list(BattleStageLightsStartListEntry *entries);
+void battle_effect_channels_apply(BattleEffectChannelsApplyControl *control);
 void battle_descriptor_registry_slot_init(s32 index, void *field_00, void *field_04);
-s32 battle_stage_light_start_task(s32 arg0, Fn8006BDB4Descriptor **out, Fn8006BDB4Entry *entry, void *arg3);
-void battle_loader_fetch_model_archives_task(Fn8006BEFCObject *object);
-void battle_character_loader_task(Fn8006C124Task *task);
+s32 battle_stage_light_start_task(s32 arg0, BattleStageLightStartTaskDescriptor **out, BattleStageLightStartTaskEntry *entry, void *arg3);
+void battle_loader_fetch_model_archives_task(BattleLoaderFetchModelArchivesTaskObject *object);
+void battle_character_loader_task(BattleCharacterLoaderTaskTask *task);
 void battle_resource_entries_clear(void);
 void battle_queue_crew_archive(void);
 void battle_queue_model_archives(int mode_wide, int arg_wide);
@@ -895,11 +890,11 @@ int battle_path_join_and_validate(const char *lhs, const char *rhs);
 int battle_state_word_68_is_zero(void);
 void battle_resource_directory_prefix(void *arg0, void *arg1);
 void *ninja_tree_nth_node_preorder(void *arg0, int arg1_wide);
-void battle_ninja_tree_find_numbered_node( Fn8006C9E4Node *node, int target_wide, u16 *index, Fn8006C9E4Node **out );
-s32 battle_model_record_read_chunk_value( Fn8006CEECRoot *root, s32 *out, u32 value_index, s32 record_index );
-void battle_model_record_first_chunk_item(Fn8006CF28Root *root, void **out, s32 index);
+void battle_ninja_tree_find_numbered_node( BattleNinjaTreeFindNumberedNodeNode *node, int target_wide, u16 *index, BattleNinjaTreeFindNumberedNodeNode **out );
+s32 battle_model_record_read_chunk_value( BattleModelRecordReadChunkValueRoot *root, s32 *out, u32 value_index, s32 record_index );
+void battle_model_record_first_chunk_item(BattleModelRecordFirstChunkItemRoot *root, void **out, s32 index);
 void battle_model_skip_chunk_headers(BattleResourceNode *root);
-s32 battle_resource_node_drop_reference(Fn8006D02CState *state, s32 arg1);
+s32 battle_resource_node_drop_reference(BattleResourceNodeDropReferenceState *state, s32 arg1);
 void battle_resource_node_destroy(BattleResourceNode *state, s32 destroyChildren);
 s32 battle_resources_ready(void);
 s16 battle_resources_pending_total(s32 unused);
@@ -915,22 +910,22 @@ int battle_registry_resources_loaded(void);
 int battle_start_resource_table_loader(void);
 int battle_start_character_file_loader(void);
 int battle_start_character_archive_loader(void *arg0, int arg1_wide, int arg2_wide);
-void battle_loader_read_registry_files_task(Fn8006DDBCTask *task);
+void battle_loader_read_registry_files_task(BattleLoaderReadRegistryFilesTaskTask *task);
 void battle_loader_fetch_character_files_task(SkiesTask *task);
 void battle_archive_load_entry_model(void *source, int mode_wide);
 s32 battle_archive_load_next_run(BattleArchive *block, s16 *loaded, s32 keep, u32 **result);
-int battle_resource_block_keys_unique(Fn8006E5BCBlock *block);
+int battle_resource_block_keys_unique(BattleResourceBlockKeysUniqueBlock *block);
 int battle_archive_load_next_few(BattleArchive *block, BattleArchiveEntry **cursor, s16 *entry_count, int remaining_wide);
 int battle_archive_load_all_models(BattleArchive *block);
 void battle_registry_register_name(BattleRegistryEntry *entries, char *name, int owner);
-Fn8006E810Node* battle_resource_node_find_by_id(int identifier);
+BattleResourceNodeFindByIdNode* battle_resource_node_find_by_id(int identifier);
 int battle_resource_node_name_exists(const char* name);
 s16 battle_resource_node_find_or_load(void *source, const char *name, BattleResourceNode **out, void *payload);
 s16 battle_resource_node_from_memory(void *first, void *second, void *third, void *payload);
 s16 battle_resource_node_find_or_load_empty(void *arg0, void *arg1, void *arg2);
 int battle_resource_has_single_reference(Node *arg0);
 void battle_resource_allocate_lists(void);
-void battle_model_load_by_path(const char *path, const char *name, Fn8006EB88State *state);
+void battle_model_load_by_path(const char *path, const char *name, BattleModelLoadByPathState *state);
 s32 battle_selector_next_usable(void);
 s32 battle_command_goes_first_class(s32 index);
 void battle_spirit_recover_end_of_round(void);
@@ -945,7 +940,7 @@ void battle_phase_build_turn_order(void);
 void battle_phase_command_entry(void);
 void battle_selection_reconcile_and_advance(void);
 void battle_phase_init(void);
-void vec3_pair_move_toward_each_other(Vec3 *arg0, Vec3 *arg1, f32 scale);
+void vec3_pair_move_toward_each_other(Vec3f *arg0, Vec3f *arg1, f32 scale);
 void battle_vector_subtract_second(float *arg0, float *arg1, float *arg2);
 void battle_vector_from_angle(f32 *out, f32 scale, s32 angle);
 
@@ -1034,15 +1029,15 @@ void battle_descriptor_task_type0_empty(void) {
 
 void *memset(void *dest, s32 value, u32 count);
 
-void battle_light_task_type2(Fn8006B46CObj *obj) {
-    Fn8006B46CControl *control;
+void battle_light_task_type2(BattleLightTaskType2Obj *obj) {
+    BattleLightTaskType2Control *control;
     u32 slot_value;
 
-    control = (Fn8006B46CControl *)((char *)obj->field_24 + 0x28);
+    control = (BattleLightTaskType2Control *)((char *)obj->field_24 + 0x28);
 
     switch (obj->field_19) {
     case 0:
-        memset(control, 0, sizeof(Fn8006B46CControl));
+        memset(control, 0, sizeof(BattleLightTaskType2Control));
         control->field_08 = 1;
         control->field_30 = 0.1f;
         control->field_34 = 0.5f;
@@ -1060,7 +1055,7 @@ void battle_light_task_type2(Fn8006B46CObj *obj) {
         if (control->field_08 >= 4) {
             slot_value = 0;
         } else {
-            slot_value = (u32)(__UINTPTR_TYPE__)((Fn8006B46CSlot *)&battle_light_registry)[control->field_08].field_08;
+            slot_value = (u32)(__UINTPTR_TYPE__)((BattleLightTaskType2Slot *)&battle_light_registry)[control->field_08].field_08;
         }
         if (slot_value == 1) {
             obj->field_19 = 5;
@@ -1070,7 +1065,7 @@ void battle_light_task_type2(Fn8006B46CObj *obj) {
         if (control->field_08 >= 4) {
             slot_value = 0;
         } else {
-            slot_value = (u32)(__UINTPTR_TYPE__)((Fn8006B46CSlot *)&battle_light_registry)[control->field_08].field_08;
+            slot_value = (u32)(__UINTPTR_TYPE__)((BattleLightTaskType2Slot *)&battle_light_registry)[control->field_08].field_08;
         }
         if (slot_value == 0) {
             obj->field_19 = 3;
@@ -1103,8 +1098,8 @@ s32 battle_descriptor_registry_release(void *target) {
     entry = 0;
 
     for (index = 0; index < 4; index++) {
-        if (((Fn8006B46CSlot *)&battle_light_registry)[index].field_04 == target) {
-            entry = ((Fn8006B46CSlot *)&battle_light_registry)[index].field_00;
+        if (((BattleLightTaskType2Slot *)&battle_light_registry)[index].field_04 == target) {
+            entry = ((BattleLightTaskType2Slot *)&battle_light_registry)[index].field_00;
             break;
         }
     }
@@ -1120,7 +1115,7 @@ s32 battle_descriptor_registry_release(void *target) {
         break;
     }
 
-    memset(&((Fn8006B46CSlot *)&battle_light_registry)[index], 0, sizeof(Fn8006B46CSlot));
+    memset(&((BattleLightTaskType2Slot *)&battle_light_registry)[index], 0, sizeof(BattleLightTaskType2Slot));
     return 0;
 }
 
@@ -1134,7 +1129,7 @@ s32 battle_light_registry_slot_is_free(s32 index) {
         return 0;
     }
 
-    return ((Fn8006B46CSlot *)&battle_light_registry)[slot_index].field_0C == 0;
+    return ((BattleLightTaskType2Slot *)&battle_light_registry)[slot_index].field_0C == 0;
 }
 
 /* --- 0x8006B6A4: set a light registry slot's value --- */
@@ -1160,7 +1155,7 @@ void battle_light_registry_set_value(s32 index, s32 value) {
         return;
     }
 
-    ((Fn8006B46CSlot *)&battle_light_registry)[slot_index].field_08 = (void *)(__INTPTR_TYPE__)value;
+    ((BattleLightTaskType2Slot *)&battle_light_registry)[slot_index].field_08 = (void *)(__INTPTR_TYPE__)value;
 }
 
 /* --- 0x8006B6C8: returns registry slot `index`'s caller value (+0x08), or null for index >= 4 --- */
@@ -1173,7 +1168,7 @@ void *battle_light_registry_get_value(s32 index) {
         return 0;
     }
 
-    return ((Fn8006B46CSlot *)&battle_light_registry)[slot_index].field_08;
+    return ((BattleLightTaskType2Slot *)&battle_light_registry)[slot_index].field_08;
 }
 
 /* --- 0x8006B6F4: get a registry slot's entry pointer --- */
@@ -1235,7 +1230,7 @@ void *memset(void *dest, s32 value, u32 count);
  *   change").
  */
 void battle_light_registry_reset(void) {
-    memset(((Fn8006B46CSlot *)&battle_light_registry), 0, sizeof(Fn8006B46CSlot[4]));
+    memset(((BattleLightTaskType2Slot *)&battle_light_registry), 0, sizeof(BattleLightTaskType2Slot[4]));
     light_bank1_set_second_word(4);
     light_bank1_switch(0, 0);
     light_bank2_set_second_word(4);
@@ -1261,8 +1256,8 @@ void battle_light_registry_reset(void) {
 /* Walks up to 32 0x68-byte entries (terminated by a negative kind byte),
    creating a descriptor with battle_stage_light_start_task for each entry whose registry slot
    (+0x08) is free and recording it there. Returns the entries examined. */
-s32 battle_stage_lights_start_list(Fn8006B774Entry *entries) {
-    Fn8006B774Entry *entry;
+s32 battle_stage_lights_start_list(BattleStageLightsStartListEntry *entries) {
+    BattleStageLightsStartListEntry *entry;
     s8 index;
     s32 slot_index;
     s32 arg0;
@@ -1296,9 +1291,9 @@ loop_body:
     if ((s16)slot_index >= 4) {
         is_available = 0;
     } else {
-        Fn8006B46CSlot *probe_slot;
+        BattleLightTaskType2Slot *probe_slot;
 
-        probe_slot = &((Fn8006B46CSlot *)&battle_light_registry)[(s16)slot_index];
+        probe_slot = &((BattleLightTaskType2Slot *)&battle_light_registry)[(s16)slot_index];
         if (probe_slot->field_0C != 0) {
             is_available = 0;
         } else {
@@ -1310,10 +1305,10 @@ loop_body:
         found = 0;
     } else if (battle_stage_light_start_task(arg0, &found, entry, arg3) != 0) {
         /* Entry copy inside the descriptor payload (task slot 0, +0x28). */
-        ((Fn8006B46CSlot *)&battle_light_registry)[(s16)slot_index].field_00 = (void *)((char *)((SkiesTask *)found)->slots[0] + 0x28);
-        ((Fn8006B46CSlot *)&battle_light_registry)[(s16)slot_index].field_04 = found;
-        ((Fn8006B46CSlot *)&battle_light_registry)[(s16)slot_index].field_08 = 0;
-        ((Fn8006B46CSlot *)&battle_light_registry)[(s16)slot_index].field_0C = 1;
+        ((BattleLightTaskType2Slot *)&battle_light_registry)[(s16)slot_index].field_00 = (void *)((char *)((SkiesTask *)found)->slots[0] + 0x28);
+        ((BattleLightTaskType2Slot *)&battle_light_registry)[(s16)slot_index].field_04 = found;
+        ((BattleLightTaskType2Slot *)&battle_light_registry)[(s16)slot_index].field_08 = 0;
+        ((BattleLightTaskType2Slot *)&battle_light_registry)[(s16)slot_index].field_0C = 1;
     }
 
     entry++;
@@ -1372,7 +1367,7 @@ has_entries:
  * Side effects: writes the renderer state.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void battle_effect_channels_apply(Fn8006B8A8Control *control) {
+void battle_effect_channels_apply(BattleEffectChannelsApplyControl *control) {
     f32 x;
     f32 y;
     f32 z;
@@ -1483,10 +1478,10 @@ void battle_effect_channels_apply(Fn8006B8A8Control *control) {
  */
 void battle_descriptor_registry_slot_init(s32 index, void *field_00, void *field_04) {
     s32 slot_index = (s16)index;
-    ((Fn8006B46CSlot *)&battle_light_registry)[slot_index].field_00 = field_00;
-    ((Fn8006B46CSlot *)&battle_light_registry)[slot_index].field_04 = field_04;
-    ((Fn8006B46CSlot *)&battle_light_registry)[slot_index].field_08 = 0;
-    ((Fn8006B46CSlot *)&battle_light_registry)[slot_index].field_0C = 1;
+    ((BattleLightTaskType2Slot *)&battle_light_registry)[slot_index].field_00 = field_00;
+    ((BattleLightTaskType2Slot *)&battle_light_registry)[slot_index].field_04 = field_04;
+    ((BattleLightTaskType2Slot *)&battle_light_registry)[slot_index].field_08 = 0;
+    ((BattleLightTaskType2Slot *)&battle_light_registry)[slot_index].field_0C = 1;
 }
 
 /* --- 0x8006BDB4: start a stage light task --- */
@@ -1523,11 +1518,11 @@ void *memset(void *dest, s32 value, u32 count);
  * Confirmed: read from code; docs/game/tasks-and-actors.md "Everything is a task" (the table
  *   pick).
  */
-s32 battle_stage_light_start_task(s32 arg0, Fn8006BDB4Descriptor **out, Fn8006BDB4Entry *entry, void *arg3) {
+s32 battle_stage_light_start_task(s32 arg0, BattleStageLightStartTaskDescriptor **out, BattleStageLightStartTaskEntry *entry, void *arg3) {
     s32 type;
     s8 callback_index;
-    Fn8006BDB4Descriptor *descriptor;
-    Fn8006BDB4Payload *payload;
+    BattleStageLightStartTaskDescriptor *descriptor;
+    BattleStageLightStartTaskPayload *payload;
 
     type = (s16)arg0;
     switch (type) {
@@ -1549,8 +1544,8 @@ s32 battle_stage_light_start_task(s32 arg0, Fn8006BDB4Descriptor **out, Fn8006BD
 
     *out = task_set_task(task_layer4, stage_light_task_callbacks[(u8)callback_index]);
     descriptor = *out;
-    descriptor->payload = arena_allocate_tracked(sizeof(Fn8006BDB4Payload));
-    memset(descriptor->payload, 0, sizeof(Fn8006BDB4Payload));
+    descriptor->payload = arena_allocate_tracked(sizeof(BattleStageLightStartTaskPayload));
+    memset(descriptor->payload, 0, sizeof(BattleStageLightStartTaskPayload));
 
     if (entry != 0) {
         payload = descriptor->payload;
@@ -1592,8 +1587,8 @@ s32 battle_stage_light_start_task(s32 arg0, Fn8006BDB4Descriptor **out, Fn8006BD
  * advances.
  */
 
-void battle_loader_fetch_model_archives_task(Fn8006BEFCObject *object) {
-    Fn8006BEFCPayload *payload;
+void battle_loader_fetch_model_archives_task(BattleLoaderFetchModelArchivesTaskObject *object) {
+    BattleLoaderFetchModelArchivesTaskPayload *payload;
     void *next;
     char result[0x20];
     char name[0x40];
@@ -1686,20 +1681,20 @@ void battle_loader_fetch_model_archives_task(Fn8006BEFCObject *object) {
  * task.
  */
 
-static inline void relocate_block(Fn8006C124Block *block)
+static inline void relocate_block(BattleCharacterLoaderTaskBlock *block)
 {
-    Fn8006C124Item *items;
+    BattleCharacterLoaderTaskItem *items;
     u8 *base;
     s16 i;
 
-    items = (Fn8006C124Item *)((u8 *)block + 8);
+    items = (BattleCharacterLoaderTaskItem *)((u8 *)block + 8);
     base = (u8 *)block;
     for (i = block->count_04 - 1; i >= 0; i--) {
         items[i].pointer_04 = GUEST(base + items[i].pointer_04);
         battle_archive_load_entry_model(&items[i], 0);
         /* Retail refreshes both pointers from callee-saved copies after the
            call (mr r4,r30; mr r6,r31): the source re-derives them here. */
-        items = (Fn8006C124Item *)((u8 *)block + 8);
+        items = (BattleCharacterLoaderTaskItem *)((u8 *)block + 8);
         base = (u8 *)block;
     }
     arena_allocate_or_resize_list0(block, (s32)((u8 *)HOST(items[0].pointer_04) - (u8 *)block));
@@ -1719,10 +1714,10 @@ static inline void relocate_block(Fn8006C124Block *block)
  * Confirmed: read from code; docs/milestone-2-plan.md 5.3 names it as one of the four byte-order
  *   swap points at the load boundary (with file_load_whole, loader_step_aklz and model_load_relocate_mld).
  */
-void battle_character_loader_task(Fn8006C124Task *task)
+void battle_character_loader_task(BattleCharacterLoaderTaskTask *task)
 {
-    Fn8006C124Loader *loader;
-    Fn8006C124Entry *entry;
+    BattleCharacterLoaderTaskLoader *loader;
+    BattleCharacterLoaderTaskEntry *entry;
     char path[0x48];
     char prefix[0x20];
     void *next;
@@ -2099,10 +2094,10 @@ void *ninja_tree_nth_node_preorder(void *arg0, int arg1_wide) { u16 arg1 = (u16)
    records the node reached when *index equals target. */
 
 void battle_ninja_tree_find_numbered_node(
-    Fn8006C9E4Node *node,
+    BattleNinjaTreeFindNumberedNodeNode *node,
     int target_wide,
     u16 *index,
-    Fn8006C9E4Node **out
+    BattleNinjaTreeFindNumberedNodeNode **out
 ) {
     u16 target = (u16)target_wide; /* skies: narrowed on entry, as on PowerPC */
     if (target == *index) {
@@ -2112,10 +2107,10 @@ void battle_ninja_tree_find_numbered_node(
     } else {
         (*index)++;
         if (node->child != 0) {
-            battle_ninja_tree_find_numbered_node((Fn8006C9E4Node *)HOST(node->child), target, index, out);
+            battle_ninja_tree_find_numbered_node((BattleNinjaTreeFindNumberedNodeNode *)HOST(node->child), target, index, out);
         }
         if (node->next != 0) {
-            battle_ninja_tree_find_numbered_node((Fn8006C9E4Node *)HOST(node->next), target, index, out);
+            battle_ninja_tree_find_numbered_node((BattleNinjaTreeFindNumberedNodeNode *)HOST(node->next), target, index, out);
         }
     }
 }
@@ -2135,13 +2130,13 @@ void battle_ninja_tree_find_numbered_node(
  */
 
 s32 battle_model_record_read_chunk_value(
-    Fn8006CEECRoot *root,
+    BattleModelRecordReadChunkValueRoot *root,
     s32 *out,
     u32 value_index,
     s32 record_index
 ) {
-    Fn8006CEECValues *values =
-        (Fn8006CEECValues *)HOST(((Fn8006CEECRecord *)HOST(root->records))[record_index].values);
+    BattleModelRecordReadChunkValueValues *values =
+        (BattleModelRecordReadChunkValueValues *)HOST(((BattleModelRecordReadChunkValueRecord *)HOST(root->records))[record_index].values);
 
     if (value_index >= values->count) {
         return 0;
@@ -2165,15 +2160,15 @@ s32 battle_model_record_read_chunk_value(
  * `index`'s chunk list in *out.
  */
 
-void battle_model_record_first_chunk_item(Fn8006CF28Root *root, void **out, s32 index) {
-    Fn8006CF28Record *records = (Fn8006CF28Record *)HOST(root->records);
+void battle_model_record_first_chunk_item(BattleModelRecordFirstChunkItemRoot *root, void **out, s32 index) {
+    BattleModelRecordFirstChunkItemRecord *records = (BattleModelRecordFirstChunkItemRecord *)HOST(root->records);
 
     /* Retail tests record 0, not record `index`. */
-    if (((Fn8006CF28Child *)HOST(records->child))->field_0 == 0) {
+    if (((BattleModelRecordFirstChunkItemChild *)HOST(records->child))->field_0 == 0) {
         return;
     }
 
-    *out = HOST(((Fn8006CF28Child *)HOST(records[index].child))->field_4);
+    *out = HOST(((BattleModelRecordFirstChunkItemChild *)HOST(records[index].child))->field_4);
 }
 
 /* --- 0x8006CF54: skip the Ninja chunk headers of a loaded model's records --- */
@@ -2198,17 +2193,17 @@ void battle_model_record_first_chunk_item(Fn8006CF28Root *root, void **out, s32 
 
 void battle_model_skip_chunk_headers(BattleResourceNode *root) {
     u32 i;
-    Fn8006CF28Record *records;
-    Fn8006CF54List *list;
+    BattleModelRecordFirstChunkItemRecord *records;
+    BattleModelSkipChunkHeadersList *list;
 
     i = 0;
     list = root->model_08;
-    records = (Fn8006CF28Record *)HOST(list->records);
+    records = (BattleModelRecordFirstChunkItemRecord *)HOST(list->records);
 
     while (i < list->count) {
-        Fn8006CF54Cursor *cursor;
+        BattleModelSkipChunkHeadersCursor *cursor;
 
-        cursor = (Fn8006CF54Cursor *)HOST(((Fn8006CF54Child *)HOST(records[i].child))->cursor);
+        cursor = (BattleModelSkipChunkHeadersCursor *)HOST(((BattleModelSkipChunkHeadersChild *)HOST(records[i].child))->cursor);
         if (cursor != 0) {
             if (fn_8025EF48(HOST(cursor->ptr), &lbl_803489F8, 4) == 0) {
                 cursor->ptr += 8;
@@ -2226,7 +2221,7 @@ void battle_model_skip_chunk_headers(BattleResourceNode *root) {
 
 /* Drops one reference (+0x04) from a resource node; at zero, destroys it
    with battle_resource_node_destroy. Returns the remaining count, or 0. */
-s32 battle_resource_node_drop_reference(Fn8006D02CState *state, s32 arg1) {
+s32 battle_resource_node_drop_reference(BattleResourceNodeDropReferenceState *state, s32 arg1) {
     s32 counter = state->counter;
 
     if (counter == 0) {
@@ -2280,17 +2275,17 @@ void battle_resource_node_destroy(BattleResourceNode *state, s32 destroyChildren
     }
 
     if (destroyChildren != 0) {
-        Fn8006D080Chunk *child = 0;
+        BattleResourceNodeDestroyChunk *child = 0;
         u32 index;
         u16 i = 0;
-        Fn8006CF54List *list = state->model_08;
+        BattleModelSkipChunkHeadersList *list = state->model_08;
 
         while ((index = i) < list->count) {
-            Fn8006D080Record *records = (Fn8006D080Record *)HOST(list->records);
+            BattleResourceNodeDestroyRecord *records = (BattleResourceNodeDestroyRecord *)HOST(list->records);
 
             /* Retail reads record 0 here; `child` keeps the previous value otherwise. */
-            if (((Fn8006CF28Child *)HOST(records->child))->field_0 != 0) {
-                child = (Fn8006D080Chunk *)HOST(((Fn8006CF28Child *)HOST(records[index].child))->field_4);
+            if (((BattleModelRecordFirstChunkItemChild *)HOST(records->child))->field_0 != 0) {
+                child = (BattleResourceNodeDestroyChunk *)HOST(((BattleModelRecordFirstChunkItemChild *)HOST(records[index].child))->field_4);
             }
 
             /* Record 0's table, released on every iteration (retail). */
@@ -2331,7 +2326,7 @@ void battle_resource_node_destroy(BattleResourceNode *state, s32 destroyChildren
 
 /* --- 0x8006D1C4: test that the queued resource work is done --- */
 
-static inline s16 find_pending(Fn8006D1C4Node *node, s32 count) {
+static inline s16 find_pending(BattleResourcesReadyNode *node, s32 count) {
     if (node == 0) {
         return 0;
     }
@@ -2357,10 +2352,10 @@ static inline s16 find_pending(Fn8006D1C4Node *node, s32 count) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 s32 battle_resources_ready(void) {
-    Fn8006D1C4Slot *slot;
+    BattleResourcesReadySlot *slot;
     s16 i;
 
-    if ((slot = (*(Fn8006D1C4Slot * *)&battle_resource_registry)) == 0) {
+    if ((slot = (*(BattleResourcesReadySlot * *)&battle_resource_registry)) == 0) {
         return 1;
     }
 
@@ -2410,7 +2405,7 @@ next_slot:
  * Confirmed: read from the decompiled source; not traced in a run
  */
 s16 battle_resources_pending_total(s32 unused) {
-    Fn8006D1C4Node *node = battle_mld_references;
+    BattleResourcesReadyNode *node = battle_mld_references;
     s16 total = 0;
 
     if (node == 0) {
@@ -2431,13 +2426,13 @@ s16 battle_resources_pending_total(s32 unused) {
 
 static inline s32 fn_8006D308_all_clear(void)
 {
-    Fn8006D308Node *node = (*(Fn8006D308Node * *)&battle_mld_references);
+    BattleResourcesSweepPendingNode *node = (*(BattleResourcesSweepPendingNode * *)&battle_mld_references);
 
     if (node == 0) {
         return 0;
     }
     for (;;) {
-        Fn8006D308Node *next;
+        BattleResourcesSweepPendingNode *next;
 
         if (node->pending != 0 && node->count > 0) {
             return 0;
@@ -2451,9 +2446,9 @@ static inline s32 fn_8006D308_all_clear(void)
     return 1;
 }
 
-static inline Fn8006D308Entry *fn_8006D308_find(const char *name)
+static inline BattleResourcesSweepPendingEntry *fn_8006D308_find(const char *name)
 {
-    Fn8006D308Entry *entry = (*(Fn8006D308Entry * *)&battle_loaded_resources);
+    BattleResourcesSweepPendingEntry *entry = (*(BattleResourcesSweepPendingEntry * *)&battle_loaded_resources);
 
     if (entry->payload == 0) {
         return 0;
@@ -2482,14 +2477,14 @@ static inline Fn8006D308Entry *fn_8006D308_find(const char *name)
  */
 void battle_resources_sweep_pending(void)
 {
-    Fn8006D308Entry *entry;
-    Fn8006D308Node *node;
+    BattleResourcesSweepPendingEntry *entry;
+    BattleResourcesSweepPendingNode *node;
     char name[0x20];
     s32 identifier;
     s32 hundreds;
     s32 keep;
 
-    node = (*(Fn8006D308Node * *)&battle_mld_references);
+    node = (*(BattleResourcesSweepPendingNode * *)&battle_mld_references);
     if (node == 0) {
         return;
     }
@@ -2497,7 +2492,7 @@ void battle_resources_sweep_pending(void)
         return;
     }
     for (;;) {
-        Fn8006D308Node *next;
+        BattleResourcesSweepPendingNode *next;
 
         if (node->pending == 0 && node->count > 0) {
             battle_resource_id_format_name(node->count, name);
@@ -2553,13 +2548,13 @@ void battle_resources_sweep_pending(void)
 
 static inline s32 fn_8006D524_all_clear(void)
 {
-    Fn8006D308Node *node = (*(Fn8006D308Node * *)&battle_mld_references);
+    BattleResourcesSweepPendingNode *node = (*(BattleResourcesSweepPendingNode * *)&battle_mld_references);
 
     if (node == 0) {
         return 0;
     }
     for (;;) {
-        Fn8006D308Node *next;
+        BattleResourcesSweepPendingNode *next;
 
         if (node->pending != 0 && node->count > 0) {
             return 0;
@@ -2573,9 +2568,9 @@ static inline s32 fn_8006D524_all_clear(void)
     return 1;
 }
 
-static inline Fn8006D524Entry *fn_8006D524_find(const char *name)
+static inline BattleResourcesFinishCleanupEntry *fn_8006D524_find(const char *name)
 {
-    Fn8006D524Entry *entry = (*(Fn8006D524Entry * *)&battle_loaded_resources);
+    BattleResourcesFinishCleanupEntry *entry = (*(BattleResourcesFinishCleanupEntry * *)&battle_loaded_resources);
 
     if (entry->payload == 0) {
         return 0;
@@ -2604,12 +2599,12 @@ static inline Fn8006D524Entry *fn_8006D524_find(const char *name)
  */
 s32 battle_resources_finish_cleanup(void)
 {
-    Fn8006D308Node *node;
+    BattleResourcesSweepPendingNode *node;
     s32 identifier;
     s32 hundreds;
     s32 keep;
 
-    node = (*(Fn8006D308Node * *)&battle_mld_references);
+    node = (*(BattleResourcesSweepPendingNode * *)&battle_mld_references);
     if (node == 0) {
         return 1;
     }
@@ -2617,7 +2612,7 @@ s32 battle_resources_finish_cleanup(void)
         return 0;
     }
     for (;;) {
-        Fn8006D308Node *next;
+        BattleResourcesSweepPendingNode *next;
 
         if (node->pending == 0 && node->count > 0) {
             identifier = node->count;
@@ -2654,7 +2649,7 @@ s32 battle_resources_finish_cleanup(void)
             }
             if (keep == 0) {
                 char name[0x20];
-                Fn8006D524Entry *entry;
+                BattleResourcesFinishCleanupEntry *entry;
 
                 battle_resource_id_format_name(identifier, name);
                 entry = fn_8006D524_find(name);
@@ -2663,7 +2658,7 @@ s32 battle_resources_finish_cleanup(void)
                 }
             } else {
                 char name[0x20];
-                Fn8006D524Entry *entry;
+                BattleResourcesFinishCleanupEntry *entry;
 
                 battle_resource_id_format_name(identifier, name);
                 entry = fn_8006D524_find(name);
@@ -2749,14 +2744,14 @@ void battle_mld_free_released(void) {
 /* Returns 0 while any MLD reference node with a positive id still has a
    nonzero count, else 1. */
 int battle_mld_all_released(void) {
-    Fn8006D1C4Node *node = battle_mld_references;
+    BattleResourcesReadyNode *node = battle_mld_references;
 
     if (node == 0) {
         return 0;
     }
 
     for (;;) {
-        Fn8006D1C4Node *next;
+        BattleResourcesReadyNode *next;
 
         if (node->pending != 0 && node->count > 0) {
             return 0;
@@ -2789,7 +2784,7 @@ int battle_mld_all_released(void) {
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
 void battle_mld_file_id_release(s32 count) {
-    Fn8006D1C4Node *node = battle_mld_references;
+    BattleResourcesReadyNode *node = battle_mld_references;
 
     if (node == 0) {
         return;
@@ -2927,13 +2922,13 @@ void *battle_record_table_find_named_payload(char *name) {
     s16 index = 0;
     s32 count;
 
-    while ((count = *(s32 *)((char *)(*(Fn8006DAF8Slot * *)&battle_resource_registry) + offset)) > 0) {
-        Fn8006DAF8Slot *slot = (Fn8006DAF8Slot *)((char *)(*(Fn8006DAF8Slot * *)&battle_resource_registry) + offset);
+    while ((count = *(s32 *)((char *)(*(BattleRecordTableFindNamedPayloadSlot * *)&battle_resource_registry) + offset)) > 0) {
+        BattleRecordTableFindNamedPayloadSlot *slot = (BattleRecordTableFindNamedPayloadSlot *)((char *)(*(BattleRecordTableFindNamedPayloadSlot * *)&battle_resource_registry) + offset);
 
         if (count == 9999999 && fn_8025EF88(name, slot->name) == 0) {
-            return (*(Fn8006DAF8Slot * *)&battle_resource_registry)[index].payload;
+            return (*(BattleRecordTableFindNamedPayloadSlot * *)&battle_resource_registry)[index].payload;
         }
-        offset += sizeof(Fn8006DAF8Slot);
+        offset += sizeof(BattleRecordTableFindNamedPayloadSlot);
         index++;
     }
 
@@ -3061,7 +3056,7 @@ int battle_start_character_file_loader(void) {
 int battle_start_character_archive_loader(void *arg0, int arg1_wide, int arg2_wide) {
     s16 arg1 = (s16)arg1_wide; s16 arg2 = (s16)arg2_wide; /* skies: narrowed on entry, as on PowerPC */
     u32 *flags = (u32 *)(((u8 *)&battle_state) + 0x6C);
-    Fn8006DCFCDescriptor *descriptor;
+    BattleStartCharacterArchiveLoaderDescriptor *descriptor;
     int claimed;
 
     if ((*flags & 0x80000000) != 0) {
@@ -3076,10 +3071,10 @@ int battle_start_character_archive_loader(void *arg0, int arg1_wide, int arg2_wi
     }
 
     descriptor = task_set_task(task_layer4, battle_loader_fetch_model_archives_task);
-    arena_allocate_filled(&descriptor->payload, sizeof(Fn8006BEFCPayload), 0);
-    ((Fn8006BEFCPayload *)descriptor->payload)->field_94 = arg0;
-    ((Fn8006BEFCPayload *)descriptor->payload)->field_98 = arg1;
-    ((Fn8006BEFCPayload *)descriptor->payload)->field_9A = arg2;
+    arena_allocate_filled(&descriptor->payload, sizeof(BattleLoaderFetchModelArchivesTaskPayload), 0);
+    ((BattleLoaderFetchModelArchivesTaskPayload *)descriptor->payload)->field_94 = arg0;
+    ((BattleLoaderFetchModelArchivesTaskPayload *)descriptor->payload)->field_98 = arg1;
+    ((BattleLoaderFetchModelArchivesTaskPayload *)descriptor->payload)->field_9A = arg2;
     return 1;
 }
 
@@ -3110,8 +3105,8 @@ int battle_start_character_archive_loader(void *arg0, int arg1_wide, int arg2_wi
 /* Loader task callback (battle_start_resource_table_loader): loads each table entry's file from
    /BCHARA/ or /BEFF/ in turn, publishing the first 12 in battle_state,
    then releases the loader claim and ends the task. */
-void battle_loader_read_registry_files_task(Fn8006DDBCTask *task) {
-    Fn8006DDBCWork *work;
+void battle_loader_read_registry_files_task(BattleLoaderReadRegistryFilesTaskTask *task) {
+    BattleLoaderReadRegistryFilesTaskWork *work;
 
     work = task->work_24;
     /* 0: start, 1: request next entry, 2: wait for read, 4: finish. */
@@ -3340,10 +3335,10 @@ static inline void attach_model(BattleResourceNode *node, int mode_wide, void *d
 {
     s8 mode = (s8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
     void *payload;
-    Fn8006E244Texture *texture;
+    BattleArchiveLoadEntryModelTexture *texture;
     u16 i;
-    Fn8006E244Model *model;
-    Fn8006E244Record *records;
+    BattleArchiveLoadEntryModelModel *model;
+    BattleArchiveLoadEntryModelRecord *records;
     u32 index;
 
     texture = 0;
@@ -3355,12 +3350,12 @@ static inline void attach_model(BattleResourceNode *node, int mode_wide, void *d
     model = node->model_08;
     i = 0;
     while ((index = i) < model->count_00) {
-        records = (Fn8006E244Record *)HOST(model->records_04);
-        if (((Fn8006E244Child *)HOST(records->child_14))->cursor_00 != 0) {
-            texture = (Fn8006E244Texture *)HOST(((Fn8006E244Child *)HOST(records[index].child_14))->texture_04);
+        records = (BattleArchiveLoadEntryModelRecord *)HOST(model->records_04);
+        if (((BattleArchiveLoadEntryModelChild *)HOST(records->child_14))->cursor_00 != 0) {
+            texture = (BattleArchiveLoadEntryModelTexture *)HOST(((BattleArchiveLoadEntryModelChild *)HOST(records[index].child_14))->texture_04);
         }
         if (records->resource_20 != 0 &&
-            ((Fn8006E244Resource *)HOST(records->resource_20))->handle_00 != 0) {
+            ((BattleArchiveLoadEntryModelResource *)HOST(records->resource_20))->handle_00 != 0) {
             texture_cache_register_list(HOST(records->resource_20));
         }
         if (texture != 0 && texture->handle_08 != 0) {
@@ -3389,7 +3384,7 @@ void battle_archive_load_entry_model(void *source, int mode_wide)
         break;
     }
     case 1: {
-        Fn8006E244NamedEntry *named = source;
+        BattleArchiveLoadEntryModelNamedEntry *named = source;
 
         size = named->size_18;
         data = HOST(named->data_1C);
@@ -3483,10 +3478,10 @@ s32 battle_archive_load_next_run(BattleArchive *block, s16 *loaded, s32 keep, u3
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-int battle_resource_block_keys_unique(Fn8006E5BCBlock *block)
+int battle_resource_block_keys_unique(BattleResourceBlockKeysUniqueBlock *block)
 {
     s16 count = block->count_04;
-    Fn8006E5BCEntry *entries = block->entries_08;
+    BattleResourceBlockKeysUniqueEntry *entries = block->entries_08;
     u32 key;
     s16 outer;
     s16 inner;
@@ -3639,12 +3634,12 @@ void battle_registry_register_name(BattleRegistryEntry *entries, char *name, int
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-Fn8006E810Node* battle_resource_node_find_by_id(int identifier) {
+BattleResourceNodeFindByIdNode* battle_resource_node_find_by_id(int identifier) {
     char name[0x20];
-    Fn8006E810Node* node;
+    BattleResourceNodeFindByIdNode* node;
 
     battle_resource_id_format_name(identifier, name);
-    node = (*(Fn8006E810Node* *)&battle_loaded_resources);
+    node = (*(BattleResourceNodeFindByIdNode* *)&battle_loaded_resources);
 
     if (node->payload == 0) {
         return 0;
@@ -3675,7 +3670,7 @@ Fn8006E810Node* battle_resource_node_find_by_id(int identifier) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 int battle_resource_node_name_exists(const char* name) {
-    Fn8006E810Node* node = (*(Fn8006E810Node* *)&battle_loaded_resources);
+    BattleResourceNodeFindByIdNode* node = (*(BattleResourceNodeFindByIdNode* *)&battle_loaded_resources);
 
     if (node->payload == 0) {
         return 0;
@@ -3885,13 +3880,13 @@ static inline void *lookup_model_name(char *name) {
 
     index = 0;
     offset = 0;
-    while ((key = ((Fn8006EB88Entry *)((char *)(*(Fn8006EB88Entry * *)&battle_resource_registry) + offset))->key) > 0) {
-        Fn8006EB88Entry *entry = (Fn8006EB88Entry *)((char *)(*(Fn8006EB88Entry * *)&battle_resource_registry) + offset);
+    while ((key = ((BattleModelLoadByPathEntry *)((char *)(*(BattleModelLoadByPathEntry * *)&battle_resource_registry) + offset))->key) > 0) {
+        BattleModelLoadByPathEntry *entry = (BattleModelLoadByPathEntry *)((char *)(*(BattleModelLoadByPathEntry * *)&battle_resource_registry) + offset);
 
         if (key == 9999999 && fn_8025EF88(name, entry->name) == 0) {
-            return (*(Fn8006EB88Entry * *)&battle_resource_registry)[index].payload;
+            return (*(BattleModelLoadByPathEntry * *)&battle_resource_registry)[index].payload;
         }
-        offset += sizeof(Fn8006EB88Entry);
+        offset += sizeof(BattleModelLoadByPathEntry);
         index++;
     }
     return 0;
@@ -3906,7 +3901,7 @@ static inline s32 is_crew_model_name(const char *name) {
     return 0;
 }
 
-void battle_model_load_by_path(const char *path, const char *name, Fn8006EB88State *state) {
+void battle_model_load_by_path(const char *path, const char *name, BattleModelLoadByPathState *state) {
     char full_path[0x40];
     char model_name[0x40];
     s32 key;
@@ -3939,16 +3934,16 @@ void battle_model_load_by_path(const char *path, const char *name, Fn8006EB88Sta
         } else {
             s32 offset = 0;
 
-            while (((Fn8006EB88Entry *)((char *)(*(Fn8006EB88Entry * *)&battle_resource_registry) + offset))->key > 0) {
-                if (key == ((Fn8006EB88Entry *)((char *)(*(Fn8006EB88Entry * *)&battle_resource_registry) + offset))->key) {
-                    void *payload = (*(Fn8006EB88Entry * *)&battle_resource_registry)[index].payload;
+            while (((BattleModelLoadByPathEntry *)((char *)(*(BattleModelLoadByPathEntry * *)&battle_resource_registry) + offset))->key > 0) {
+                if (key == ((BattleModelLoadByPathEntry *)((char *)(*(BattleModelLoadByPathEntry * *)&battle_resource_registry) + offset))->key) {
+                    void *payload = (*(BattleModelLoadByPathEntry * *)&battle_resource_registry)[index].payload;
 
                     if (payload != 0) {
                         state->model = model_load_register_textures(payload);
                     }
                     break;
                 }
-                offset += sizeof(Fn8006EB88Entry);
+                offset += sizeof(BattleModelLoadByPathEntry);
                 index++;
             }
         }
@@ -4093,7 +4088,7 @@ void battle_spirit_recover_end_of_round(void)
 /*
  * Departure from the decomp: the battle
  * result battle_result has the host layout config/retail_data.json gives it
- * (battle_phase_victory_results's Fn8006F4B0Result): its +0x1C word is the experience table pointer
+ * (battle_phase_victory_results's BattlePhaseVictoryResultsResult): its +0x1C word is the experience table pointer
  * (growth_tables, a pointer global), 8 host bytes, so the member results follow at
  * host +0x28. The decomp's view here declared it an s32 and put the members at +0x20,
  * and stored a cut pointer; the field and the global are pointers here.
@@ -4132,9 +4127,9 @@ void battle_phase_side_ran(void)
 {
     s32 i;
     s32 index;
-    Fn8006F020Member *member;
-    Fn8006F020Record *record;
-    Fn8006F020Store *store;
+    BattlePhaseSideRanMember *member;
+    BattlePhaseSideRanRecord *record;
+    BattlePhaseSideRanStore *store;
     SkiesBattleMember *actor;
     s32 k;
 
@@ -4163,14 +4158,14 @@ void battle_phase_side_ran(void)
         if (debug_battle_mode == 0 && (event_flag_bits.flags_C8 & 0x200) == 0) {
             battle_party_slot_load_record(i);
         }
-        index = (*(Fn8006F020Battle *)&game_progress).members_328[i];
+        index = (*(BattlePhaseSideRanBattle *)&game_progress).members_328[i];
         if (index == -1) {
             break;
         }
         member = &battle_result.members_20[i];
         actor = battle_members[i];
-        record = &(*(Fn8006F020Battle *)&game_progress).records_00[index];
-        store = &((Fn8006F020Store *)&party_derived_stats)[index];
+        record = &(*(BattlePhaseSideRanBattle *)&game_progress).records_00[index];
+        store = &((BattlePhaseSideRanStore *)&party_derived_stats)[index];
         member->index_00 = index;
         member->alive_01 = 0;
         if (actor != 0 && (actor->status & 0x100) == 0) {
@@ -4199,15 +4194,15 @@ void battle_phase_side_ran(void)
             member->flags_3E[k] = 0;
         }
     }
-    words_copy_block((*(Fn8006F020Battle *)&game_progress).copy_714, (u8 *)party_spirit->items, 0x140);
-    (*(Fn8006F020Battle *)&game_progress).value_350 = party_spirit->value_0C;
-    if (++(*(Fn8006F020Battle *)&game_progress).counter_346 > 30000) {
-        (*(Fn8006F020Battle *)&game_progress).counter_346 = 30000;
+    words_copy_block((*(BattlePhaseSideRanBattle *)&game_progress).copy_714, (u8 *)party_spirit->items, 0x140);
+    (*(BattlePhaseSideRanBattle *)&game_progress).value_350 = party_spirit->value_0C;
+    if (++(*(BattlePhaseSideRanBattle *)&game_progress).counter_346 > 30000) {
+        (*(BattlePhaseSideRanBattle *)&game_progress).counter_346 = 30000;
     }
-    if ((*(Fn8006F020Battle *)&game_progress).counter_346 % 3 == 0) {
-        (*(Fn8006F020Battle *)&game_progress).timer_348--;
-        if ((*(Fn8006F020Battle *)&game_progress).timer_348 < 0) {
-            (*(Fn8006F020Battle *)&game_progress).timer_348 = 0;
+    if ((*(BattlePhaseSideRanBattle *)&game_progress).counter_346 % 3 == 0) {
+        (*(BattlePhaseSideRanBattle *)&game_progress).timer_348--;
+        if ((*(BattlePhaseSideRanBattle *)&game_progress).timer_348 < 0) {
+            (*(BattlePhaseSideRanBattle *)&game_progress).timer_348 = 0;
         }
         party_work_out_vyse_title();
     }
@@ -4303,10 +4298,10 @@ void battle_phase_victory_results(void)
     s32 i;
     s16 id;
     s32 share;
-    Fn8006F4B0Entry *entry;
-    Fn8006F4B0Entry *old;
-    Fn8006F4B0Entry *prev;
-    Fn8006F4B0Record *record;
+    BattlePhaseVictoryResultsEntry *entry;
+    BattlePhaseVictoryResultsEntry *old;
+    BattlePhaseVictoryResultsEntry *prev;
+    BattlePhaseVictoryResultsRecord *record;
     s32 j;
     s32 k;
     s32 count;
@@ -4344,7 +4339,7 @@ void battle_phase_victory_results(void)
     case 2:
         count = 0;
         for (i = 0; i <= 3; i++) {
-            (*(Fn8006F4B0Result *)&battle_result).entries_20[i].slot_00 = -1;
+            (*(BattlePhaseVictoryResultsResult *)&battle_result).entries_20[i].slot_00 = -1;
             if (battle_slot_is_able(i) != 0) {
                 count++;
             }
@@ -4353,65 +4348,65 @@ void battle_phase_victory_results(void)
         /* skies: rates: each member's share, the magic experience and the gold, scaled by
          * the rate settings (unchanged at 1x, rates.c). */
         share = skies_rates_exp(share);
-        (*(Fn8006F4B0Result *)&battle_result).share_00 = share;
+        (*(BattlePhaseVictoryResultsResult *)&battle_result).share_00 = share;
         magic = skies_rates_magic_exp(party_spirit->group_01);
-        (*(Fn8006F4B0Result *)&battle_result).level_04 = magic;
+        (*(BattlePhaseVictoryResultsResult *)&battle_result).level_04 = magic;
         gold = skies_rates_gold(party_spirit->money);
-        (*(Fn8006F4B0Result *)&battle_result).gold_08 = gold;
-        (*(Fn8006F4B0Party *)&game_progress).gold_34C += gold;
-        if ((*(Fn8006F4B0Party *)&game_progress).gold_34C > 99999999) {
-            (*(Fn8006F4B0Party *)&game_progress).gold_34C = 99999999;
+        (*(BattlePhaseVictoryResultsResult *)&battle_result).gold_08 = gold;
+        (*(BattlePhaseVictoryResultsParty *)&game_progress).gold_34C += gold;
+        if ((*(BattlePhaseVictoryResultsParty *)&game_progress).gold_34C > 99999999) {
+            (*(BattlePhaseVictoryResultsParty *)&game_progress).gold_34C = 99999999;
         }
-        (*(Fn8006F4B0Result *)&battle_result).items_0C[0].id_00 = -1;
-        (*(Fn8006F4B0Result *)&battle_result).items_0C[0].count_02 = 0;
-        (*(Fn8006F4B0Result *)&battle_result).items_0C[1].id_00 = -1;
-        (*(Fn8006F4B0Result *)&battle_result).items_0C[1].count_02 = 0;
-        (*(Fn8006F4B0Result *)&battle_result).items_0C[2].id_00 = -1;
-        (*(Fn8006F4B0Result *)&battle_result).items_0C[2].count_02 = 0;
+        (*(BattlePhaseVictoryResultsResult *)&battle_result).items_0C[0].id_00 = -1;
+        (*(BattlePhaseVictoryResultsResult *)&battle_result).items_0C[0].count_02 = 0;
+        (*(BattlePhaseVictoryResultsResult *)&battle_result).items_0C[1].id_00 = -1;
+        (*(BattlePhaseVictoryResultsResult *)&battle_result).items_0C[1].count_02 = 0;
+        (*(BattlePhaseVictoryResultsResult *)&battle_result).items_0C[2].id_00 = -1;
+        (*(BattlePhaseVictoryResultsResult *)&battle_result).items_0C[2].count_02 = 0;
         for (i = 0; i < 8; i++) {
             id = party_spirit->drops[i].id;
             if (id != -1) {
                 for (k = 0; k < 3; k++) {
-                    if ((*(Fn8006F4B0Result *)&battle_result).items_0C[k].id_00 == id) {
-                        (*(Fn8006F4B0Result *)&battle_result).items_0C[k].count_02 += party_spirit->drops[i].count;
+                    if ((*(BattlePhaseVictoryResultsResult *)&battle_result).items_0C[k].id_00 == id) {
+                        (*(BattlePhaseVictoryResultsResult *)&battle_result).items_0C[k].count_02 += party_spirit->drops[i].count;
                         k = 10;
                         break;
                     }
                 }
                 if (k != 10) {
                     for (k = 0; k < 3; k++) {
-                        if ((*(Fn8006F4B0Result *)&battle_result).items_0C[k].id_00 == -1) {
-                            (*(Fn8006F4B0Result *)&battle_result).items_0C[k].id_00 = id;
-                            (*(Fn8006F4B0Result *)&battle_result).items_0C[k].count_02 = party_spirit->drops[i].count;
+                        if ((*(BattlePhaseVictoryResultsResult *)&battle_result).items_0C[k].id_00 == -1) {
+                            (*(BattlePhaseVictoryResultsResult *)&battle_result).items_0C[k].id_00 = id;
+                            (*(BattlePhaseVictoryResultsResult *)&battle_result).items_0C[k].count_02 = party_spirit->drops[i].count;
                             break;
                         }
                     }
                 }
             }
         }
-        (*(Fn8006F4B0Result *)&battle_result).flags_18 = 0;
+        (*(BattlePhaseVictoryResultsResult *)&battle_result).flags_18 = 0;
         if (fn_8006F4B0_all_special(battle_formation)) {
-            (*(Fn8006F4B0Result *)&battle_result).flags_18 |= 1;
+            (*(BattlePhaseVictoryResultsResult *)&battle_result).flags_18 |= 1;
         }
-        (*(Fn8006F4B0Result *)&battle_result).field_1C = growth_tables;
+        (*(BattlePhaseVictoryResultsResult *)&battle_result).field_1C = growth_tables;
         old = arena_allocate_tracked(0x110);
         {
-            Fn8006F4B0Status *status;
+            BattlePhaseVictoryResultsStatus *status;
 
             for (i = 0; i <= 3; i++) {
                 if (debug_battle_mode == 0 && (event_flag_bits.flags_C8 & 0x200) == 0) {
                     battle_party_slot_load_record(i);
                 }
-                gold = (*(Fn8006F4B0Party *)&game_progress).members_328[i];
+                gold = (*(BattlePhaseVictoryResultsParty *)&game_progress).members_328[i];
                 if (gold == -1) {
                     break;
                 }
-                entry = &(*(Fn8006F4B0Result *)&battle_result).entries_20[i];
+                entry = &(*(BattlePhaseVictoryResultsResult *)&battle_result).entries_20[i];
                 prev = &old[i];
                 entry->slot_00 = gold;
-                record = &(*(Fn8006F4B0Party *)&game_progress).records_00[gold];
+                record = &(*(BattlePhaseVictoryResultsParty *)&game_progress).records_00[gold];
                 entry->active_01 = 0;
-                status = &((Fn8006F4B0Status *)&party_derived_stats)[gold];
+                status = &((BattlePhaseVictoryResultsStatus *)&party_derived_stats)[gold];
                 if (battle_slot_is_able(i) != 0) {
                     entry->active_01 = 1;
                 }
@@ -4450,7 +4445,7 @@ void battle_phase_victory_results(void)
             }
         }
         for (i = 0; i <= 3; i++) {
-            slot = (*(Fn8006F4B0Party *)&game_progress).members_328[i];
+            slot = (*(BattlePhaseVictoryResultsParty *)&game_progress).members_328[i];
             if (slot == -1) {
                 break;
             }
@@ -4458,13 +4453,13 @@ void battle_phase_victory_results(void)
                 element = battle_members[i]->field_100;
                 for (j = 0; j <= 3; j++) {
                     if (battle_slot_is_able(j) != 0) {
-                        other = (*(Fn8006F4B0Party *)&game_progress).members_328[j];
+                        other = (*(BattlePhaseVictoryResultsParty *)&game_progress).members_328[j];
                         if (other == -1) {
                             break;
                         }
                         /* skies: rates: the scaled level, as the results screen shows it. */
                         level = magic;
-                        amount = level + (*(Fn8006F4B0Party *)&game_progress).records_00[other].element_exp_44[element];
+                        amount = level + (*(BattlePhaseVictoryResultsParty *)&game_progress).records_00[other].element_exp_44[element];
                         if (slot == other) {
                             amount += level;
                         }
@@ -4475,13 +4470,13 @@ void battle_phase_victory_results(void)
         }
         for (i = 0; i <= 3; i++) {
             if (battle_slot_is_able(i) != 0) {
-                slot = (*(Fn8006F4B0Party *)&game_progress).members_328[i];
+                slot = (*(BattlePhaseVictoryResultsParty *)&game_progress).members_328[i];
                 if (slot == -1) {
                     break;
                 }
-                record = &(*(Fn8006F4B0Party *)&game_progress).records_00[slot];
+                record = &(*(BattlePhaseVictoryResultsParty *)&game_progress).records_00[slot];
                 prev = &old[i];
-                entry = &(*(Fn8006F4B0Result *)&battle_result).entries_20[i];
+                entry = &(*(BattlePhaseVictoryResultsResult *)&battle_result).entries_20[i];
                 for (k = 0; k < 5; k++) {
                     entry->flags_3E[k] = record->flags_2C[k] & ~prev->flags_3E[k];
                 }
@@ -4489,12 +4484,12 @@ void battle_phase_victory_results(void)
         }
         arena_free_list0_clone(old);
         party_refresh_summary();
-        words_copy_block((*(Fn8006F4B0Party *)&game_progress).copy_714, (u8 *)party_spirit->items, 0x140);
-        (*(Fn8006F4B0Party *)&game_progress).value_350 = party_spirit->value_0C;
+        words_copy_block((*(BattlePhaseVictoryResultsParty *)&game_progress).copy_714, (u8 *)party_spirit->items, 0x140);
+        (*(BattlePhaseVictoryResultsParty *)&game_progress).value_350 = party_spirit->value_0C;
         for (i = 0; i < 3; i++) {
-            id = (*(Fn8006F4B0Result *)&battle_result).items_0C[i].id_00;
+            id = (*(BattlePhaseVictoryResultsResult *)&battle_result).items_0C[i].id_00;
             if (id != -1) {
-                for (count = 0; count < (*(Fn8006F4B0Result *)&battle_result).items_0C[i].count_02; count++) {
+                for (count = 0; count < (*(BattlePhaseVictoryResultsResult *)&battle_result).items_0C[i].count_02; count++) {
                     inventory_add_item(id);
                 }
             }
@@ -4510,12 +4505,12 @@ void battle_phase_victory_results(void)
             break;
         }
         battle_mode_state = 6;
-        if (++(*(Fn8006F4B0Party *)&game_progress).battles_344 > 30000) {
-            (*(Fn8006F4B0Party *)&game_progress).battles_344 = 30000;
+        if (++(*(BattlePhaseVictoryResultsParty *)&game_progress).battles_344 > 30000) {
+            (*(BattlePhaseVictoryResultsParty *)&game_progress).battles_344 = 30000;
         }
-        if ((*(Fn8006F4B0Party *)&game_progress).battles_344 % 10 == 0) {
-            if (++(*(Fn8006F4B0Party *)&game_progress).milestones_348 > 0xFF) {
-                (*(Fn8006F4B0Party *)&game_progress).milestones_348 = 0xFF;
+        if ((*(BattlePhaseVictoryResultsParty *)&game_progress).battles_344 % 10 == 0) {
+            if (++(*(BattlePhaseVictoryResultsParty *)&game_progress).milestones_348 > 0xFF) {
+                (*(BattlePhaseVictoryResultsParty *)&game_progress).milestones_348 = 0xFF;
             }
             party_work_out_vyse_title();
         }
@@ -4850,7 +4845,7 @@ void battle_phase_after_action(void) {
     s32 i;
     s32 active;
     SkiesBattleMember *record;
-    Fn8007050CObject *object;
+    BattlePhaseAfterActionObject *object;
     u8 value;
 
     switch (current_battle_phase_step) {
@@ -4897,7 +4892,7 @@ void battle_phase_after_action(void) {
 
     switch (active) {
     case 2:
-        object = ((Fn8007050CObject * *)&battle_piece_tasks)[(*(s8 *)&acting_battle_slot)];
+        object = ((BattlePhaseAfterActionObject * *)&battle_piece_tasks)[(*(s8 *)&acting_battle_slot)];
         if (object != 0) {
             if ((object->inner_24->flags_04 & 0x10) != 0) {
                 current_battle_phase = 9;
@@ -4921,7 +4916,7 @@ void battle_phase_after_action(void) {
 
     record = battle_members[(*(s8 *)&acting_battle_slot)];
     if (record != 0 && (record->status & 0x100) == 0) {
-        object = ((Fn8007050CObject * *)&battle_piece_tasks)[(*(s8 *)&acting_battle_slot)];
+        object = ((BattlePhaseAfterActionObject * *)&battle_piece_tasks)[(*(s8 *)&acting_battle_slot)];
         if ((object->inner_24->flags_04 & 0x10) != 0) {
             if ((*(s8 *)&acting_battle_slot) <= 3) {
                 current_battle_phase = 9;
@@ -4930,7 +4925,7 @@ void battle_phase_after_action(void) {
             }
             battle_board_restore_footprint((*(s8 *)&acting_battle_slot));
             battle_piece_tasks[(*(s8 *)&acting_battle_slot)]->flags |= 0x40;
-            ((Fn8007050CObject * *)&battle_piece_tasks)[(*(s8 *)&acting_battle_slot)] = 0;
+            ((BattlePhaseAfterActionObject * *)&battle_piece_tasks)[(*(s8 *)&acting_battle_slot)] = 0;
             for (i = 4; i <= 0xB; i++) {
                 if (battle_slot_is_able((s8)i) != 0) {
                     break;
@@ -4968,7 +4963,7 @@ void battle_phase_wait(void)
         current_battle_phase = 5;
         current_battle_phase_step = 0;
         battle_pending_flag_task_start_unless_blocked();
-    } else if ((((Fn80070848State *)TASK_SLOT0(object))->flags_04 & 0x13) != 0) {
+    } else if ((((BattlePhaseWaitState *)TASK_SLOT0(object))->flags_04 & 0x13) != 0) {
         current_battle_phase = 5;
         current_battle_phase_step = 0;
         battle_pending_flag_task_start_unless_blocked();
@@ -5140,7 +5135,7 @@ void battle_phase_build_turn_order(void) {
     s32 upper;
     s32 total;
     s32 linked;
-    Record_80070C18 *actor;
+    BattlePhaseBuildTurnOrderRecord *actor;
     s32 slot;
     BattleCommandRecord *state;
     Candidate *candidate;
@@ -5159,7 +5154,7 @@ void battle_phase_build_turn_order(void) {
 
     if (battle_initiative != 2) {
         for (i = 4; i <= 11; i++) {
-            if (battle_slot_is_able(i) != 0 && (((Record_80070C18 * *)&battle_members)[i]->flags_01C & 0x6500) == 0) {
+            if (battle_slot_is_able(i) != 0 && (((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[i]->flags_01C & 0x6500) == 0) {
                 battle_command_records[i].kind = battle_ai_assign_enemy_command(i);
             }
         }
@@ -5173,14 +5168,14 @@ void battle_phase_build_turn_order(void) {
 
     for (i = 0; i <= 11; i++) {
         if (battle_slot_is_able(i) != 0) {
-            ((Record_80070C18 * *)&battle_members)[i]->flags_010 &= 0xFFFD1EFC;
-            ((Record_80070C18 * *)&battle_members)[i]->previous_026 = ((Record_80070C18 * *)&battle_members)[i]->current_024;
-            ((Record_80070C18 * *)&battle_members)[i]->current_024 = 0;
+            ((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[i]->flags_010 &= 0xFFFD1EFC;
+            ((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[i]->previous_026 = ((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[i]->current_024;
+            ((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[i]->current_024 = 0;
         }
     }
 
     for (slot = 0; slot < 12; slot++) {
-        actor = ((Record_80070C18 * *)&battle_members)[slot];
+        actor = ((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[slot];
         state = &battle_command_records[slot];
         if (actor == 0) {
             continue;
@@ -5190,21 +5185,21 @@ void battle_phase_build_turn_order(void) {
         }
         if (slot <= 3) {
             actor->flags_01C &= 0xFFFCFFB3;
-            if (actor->source_flags_020 & 0x8) ((Record_80070C18 * *)&battle_members)[slot]->flags_01C |= 0x8;
-            if (actor->source_flags_020 & 0x10000) ((Record_80070C18 * *)&battle_members)[slot]->flags_01C |= 0x10000;
-            if (actor->source_flags_020 & 0x4) ((Record_80070C18 * *)&battle_members)[slot]->flags_01C |= 0x4;
-            if (actor->source_flags_020 & 0x10) ((Record_80070C18 * *)&battle_members)[slot]->flags_01C |= 0x10;
+            if (actor->source_flags_020 & 0x8) ((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[slot]->flags_01C |= 0x8;
+            if (actor->source_flags_020 & 0x10000) ((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[slot]->flags_01C |= 0x10000;
+            if (actor->source_flags_020 & 0x4) ((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[slot]->flags_01C |= 0x4;
+            if (actor->source_flags_020 & 0x10) ((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[slot]->flags_01C |= 0x10;
             if (actor->source_flags_020 & 0x40) {
-                ((Record_80070C18 * *)&battle_members)[slot]->flags_01C |= 0x40;
+                ((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[slot]->flags_01C |= 0x40;
                 for (j = 0; j < 16; j++) {
                     actor->values_040[j] = 0;
                 }
             }
             if (actor->source_flags_020 & 0x40000) {
-                ((Record_80070C18 * *)&battle_members)[slot]->flags_01C |= 0x40000;
+                ((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[slot]->flags_01C |= 0x40000;
                 *(s16 *)actor = actor->restore_10A;
             }
-            if (actor->source_flags_020 & 0x20000) ((Record_80070C18 * *)&battle_members)[slot]->flags_01C |= 0x20000;
+            if (actor->source_flags_020 & 0x20000) ((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[slot]->flags_01C |= 0x20000;
         }
 
         switch (state->kind) {
@@ -5256,7 +5251,7 @@ void battle_phase_build_turn_order(void) {
     count = 0;
     total = 0;
     for (i = lower; i <= upper; i++) {
-        actor = ((Record_80070C18 * *)&battle_members)[i];
+        actor = ((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[i];
         state = &battle_command_records[i];
         if (actor == 0 || (actor->flags_01C & 0x6500) != 0) {
             continue;
@@ -5272,7 +5267,7 @@ void battle_phase_build_turn_order(void) {
                 if (battle_command_records[linked].kind == 4) {
                     turn_order_candidates[count].index_00 = linked;
                     count++;
-                    total += ((Record_80070C18 * *)&battle_members)[linked]->weight_088;
+                    total += ((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[linked]->weight_088;
                 }
             }
         }
@@ -5297,7 +5292,7 @@ void battle_phase_build_turn_order(void) {
                 default: candidate->key_04 = 0x10000; break;
                 }
             } else {
-                actor = ((Record_80070C18 * *)&battle_members)[index];
+                actor = ((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[index];
                 if (total / 2 != 0) {
                     candidate->key_04 = actor->weight_088 + (s32)((u32 (*)(void))game_rand)() % (total / 2);
                 } else {
@@ -5326,7 +5321,7 @@ void battle_phase_build_turn_order(void) {
                             }
                             break;
                         case 1:
-                            ((Record_80070C18 * *)&battle_members)[linked]->counter_0FE++;
+                            ((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[linked]->counter_0FE++;
                             break;
                         }
                         battle_command_records[linked].kind = 2;
@@ -5359,7 +5354,7 @@ void battle_phase_build_turn_order(void) {
     current_battle_phase = 3;
     current_battle_phase_step = 0;
     for (i = 0; i <= 3; i++) {
-        if (((Record_80070C18 * *)&battle_members)[i] != 0) {
+        if (((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[i] != 0) {
             switch (battle_command_records[i].kind) {
             case 5:
                 value = battle_command_records[i].value;
@@ -5371,7 +5366,7 @@ void battle_phase_build_turn_order(void) {
                 }
                 break;
             case 1:
-                ((Record_80070C18 * *)&battle_members)[i]->counter_0FE++;
+                ((BattlePhaseBuildTurnOrderRecord * *)&battle_members)[i]->counter_0FE++;
                 break;
             }
         }
@@ -5609,9 +5604,9 @@ void battle_phase_init(void) {
  * Side effects: writes both.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void vec3_pair_move_toward_each_other(Vec3 *arg0, Vec3 *arg1, f32 scale) {
-    Vec3 first;
-    Vec3 second;
+void vec3_pair_move_toward_each_other(Vec3f *arg0, Vec3f *arg1, f32 scale) {
+    Vec3f first;
+    Vec3f second;
 
     battle_vector_subtract(&arg0->x, &arg1->x, &first.x);
     battle_vector_subtract(&arg1->x, &arg0->x, &second.x);

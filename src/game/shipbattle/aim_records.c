@@ -8,6 +8,8 @@
 #include "display_control.h"
 #include "task.h"
 #include "crew_entry.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef signed int s32;
 typedef unsigned char u8;
@@ -19,13 +21,7 @@ typedef double f64;
 typedef unsigned int skies_size_t;
 typedef signed short s16;
 
-typedef struct Vec3f80156768 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f80156768;
-
-typedef struct Fn80156768Pose {
+typedef struct ShipAimRelativeAnglesPose {
     f32 x;
     f32 y;
     f32 z;
@@ -33,18 +29,18 @@ typedef struct Fn80156768Pose {
     s32 angle_y;
     s32 angle_z;
     u8 pad_18[0x0C];
-} Fn80156768Pose;
+} ShipAimRelativeAnglesPose;
 
 typedef f32 Fn80156768Matrix[4][4];
 
-typedef struct Fn801568F8Basis {
+typedef struct ShipDirectionNegatedSubmitBasis {
     float field_00;
     float field_04;
     float field_08;
     u8 pad_0C[0x18];
-} Fn801568F8Basis;
+} ShipDirectionNegatedSubmitBasis;
 
-typedef struct Fn80156B04Data {
+typedef struct ShipContextBuildMatrixData {
     u8 pad_000[0x44];
     f32 field_044;
     f32 field_048;
@@ -52,21 +48,21 @@ typedef struct Fn80156B04Data {
     f32 field_050;
     f32 field_054;
     f32 field_058;
-} Fn80156B04Data;
+} ShipContextBuildMatrixData;
 
-typedef struct Fn80156B04Context {
+typedef struct ShipContextBuildMatrixContext {
     u8 pad_000[0x38];
     f32 position[3];
     s32 rotation[3];
     u8 pad_050[0x178];
-    unsigned int data_1c8 /* guest address: Fn80156B04Data * */;
-} Fn80156B04Context;
+    unsigned int data_1c8 /* guest address: ShipContextBuildMatrixData * */;
+} ShipContextBuildMatrixContext;
 
-typedef struct Fn80156C6CTransform {
+typedef struct ShipContextApplyPositionRotationTransform {
     u8 pad_00[0x38];
     float position_38[3];
     int rotation_44[3];
-} Fn80156C6CTransform;
+} ShipContextApplyPositionRotationTransform;
 
 typedef struct Vec3i {
     s32 x;
@@ -74,31 +70,18 @@ typedef struct Vec3i {
     s32 z;
 } Vec3i;
 
-typedef struct Fn80156CC4Defaults {
-    Vec3f80156768 extra;
-    Vec3f80156768 position;
+typedef struct ShipActorSampleAnimationIntoDefaults {
+    Vec3f extra;
+    Vec3f position;
     Vec3i rotation;
-} Fn80156CC4Defaults;
+} ShipActorSampleAnimationIntoDefaults;
 
-typedef struct Fn80156DA0Context {
-    u8 pad_000[0x1C];
-    f32 threshold_01C;
-    u8 pad_020[0xE4 - 0x20];
-    u32 resource_0E4;
-    u8 pad_0E8[0x100 - 0xE8];
-    GuestPtr value_100;
-    u8 pad_104[0x176 - 0x104];
-    u16 id_176;
-    u8 pad_178[0x184 - 0x178];
-    s32 mode_184;
-} Fn80156DA0Context;
-
-typedef struct Fn80156E54FloatState {
+typedef struct ShipActorDrawAnimatedFloatState {
     u8 pad_00[4];
     u32 count_04;
-} Fn80156E54FloatState;
+} ShipActorDrawAnimatedFloatState;
 
-typedef struct Fn80156E54Context {
+typedef struct ShipActorDrawAnimatedContext {
     u8 pad_000[0x1C];
     f32 threshold_01C;
     u8 pad_020[0xE4 - 0x20];
@@ -116,22 +99,22 @@ typedef struct Fn80156E54Context {
     f32 step_190;
     u8 pad_194[4];
     s32 wrapped_198;
-} Fn80156E54Context;
+} ShipActorDrawAnimatedContext;
 
-typedef struct Fn80157360Range {
+typedef struct ShipBoardMarkRangeLanesRange {
     u8 pad_00[0x54];
     s8 cells_54[0x4C];
     s32 lo_A0;
     s32 hi_A4;
-} Fn80157360Range;
+} ShipBoardMarkRangeLanesRange;
 
-typedef struct Fn80157360Board {
+typedef struct ShipBoardMarkRangeLanesBoard {
     u8 pad_00[0x38];
-    Fn80157360Range first_38;
-    Fn80157360Range second_E0;
-} Fn80157360Board;
+    ShipBoardMarkRangeLanesRange first_38;
+    ShipBoardMarkRangeLanesRange second_E0;
+} ShipBoardMarkRangeLanesBoard;
 
-typedef struct Fn80157360Entry {
+typedef struct ShipBoardMarkRangeLanesEntry {
     u8 pad_00[0x618C];
     s32 x_618C;
     s32 y_6190;
@@ -141,91 +124,86 @@ typedef struct Fn80157360Entry {
     u8 pad_6CD4[0x8454 - 0x6CD4];
     u8 flags_8454[4];
     u8 pad_8458[0x8468 - 0x8458];
-} Fn80157360Entry;
+} ShipBoardMarkRangeLanesEntry;
 
-typedef struct Fn80157360Zone {
-    Fn80157360Entry entries_00[4];
+typedef struct ShipBoardMarkRangeLanesZone {
+    ShipBoardMarkRangeLanesEntry entries_00[4];
     u8 pad_211A0[4];
-} Fn80157360Zone;
+} ShipBoardMarkRangeLanesZone;
 
 typedef struct VecAngles {
     float position[3];
     int angle[3];
 } VecAngles;
 
-typedef struct Fn801575C8Basis {
+typedef struct ShipLaneSampleWithFacingBasis {
     float position[3];
     u8 tail_0C[0x18];
-} Fn801575C8Basis;
+} ShipLaneSampleWithFacingBasis;
 
 typedef struct Vec3 {
     float value[3];
 } Vec3;
 
-typedef struct Fn80157684Output {
+typedef struct ShipLaneTableSampleOutput {
     f32 x;
     f32 y;
     f32 z;
     s32 angle_x;
     s32 angle_y;
     s32 angle_z;
-} Fn80157684Output;
+} ShipLaneTableSampleOutput;
 
-typedef struct Fn80157948Sample {
+typedef struct ShipLaneSamplesForRouteSample {
     f32 x;
     f32 y;
     f32 z;
     s32 angle_x;
     s32 angle_y;
     s32 angle_z;
-    Vec3f80156768 extra_18;
-} Fn80157948Sample;
+    Vec3f extra_18;
+} ShipLaneSamplesForRouteSample;
 
-typedef struct Fn80157948Lane {
-    Fn80157684Output entries_0000[1411];
+typedef struct ShipLaneSamplesForRouteLane {
+    ShipLaneTableSampleOutput entries_0000[1411];
     u8 pad_8448[0x10];
     s32 count_8458;
     s32 before_845C;
     s32 after_8460;
     s32 total_8464;
-} Fn80157948Lane;
+} ShipLaneSamplesForRouteLane;
 
-typedef struct Fn80157948Track {
-    Fn80157948Lane lanes_00000[4];
+typedef struct ShipLaneSamplesForRouteTrack {
+    ShipLaneSamplesForRouteLane lanes_00000[4];
     s32 pad_211A0;
-} Fn80157948Track;
+} ShipLaneSamplesForRouteTrack;
 
-typedef struct Fn80157948Table {
-    Fn80157948Track tracks_00000[2];
+typedef struct ShipLaneSamplesForRouteTable {
+    ShipLaneSamplesForRouteTrack tracks_00000[2];
     s32 ready_42348;
-} Fn80157948Table;
+} ShipLaneSamplesForRouteTable;
 
-typedef struct Fn80157948Params {
+typedef struct ShipLaneSamplesForRouteParams {
     s32 count_00;
     s32 values_04[15];
-} Fn80157948Params;
+} ShipLaneSamplesForRouteParams;
 
-typedef struct Fn80157948Source {
+typedef struct ShipLaneSamplesForRouteSource {
     u8 pad_00[0x10];
-    unsigned int params_10 /* guest address: Fn80157948Params * */;
-} Fn80157948Source;
-
-typedef struct Fn80157948Route {
-    u8 pad_000[0x1C8];
-    unsigned int source_1C8 /* guest address: Fn80157948Source * */;
-} Fn80157948Route;
+    unsigned int params_10 /* guest address: ShipLaneSamplesForRouteParams * */;
+} ShipLaneSamplesForRouteSource;
 
 typedef struct Matrix34 {
     f32 m[4][4];
 } Matrix34;
 
-typedef struct Anim80157EA8 {
+typedef struct ShipRouteAnimationSampleAnim {
     char pad_00[4];
     u32 frame_count;
     u16 flags;
-} Anim80157EA8;
+} ShipRouteAnimationSampleAnim;
 
-typedef struct Transform80157EA8 {
+typedef struct ShipRouteAnimationSampleTransform {
     char pad_00[0x44];
     f32 pos_x;
     f32 pos_y;
@@ -233,29 +211,29 @@ typedef struct Transform80157EA8 {
     f32 rot_x;
     f32 rot_y;
     f32 rot_z;
-} Transform80157EA8;
+} ShipRouteAnimationSampleTransform;
 
-typedef struct State80157EA8 {
+typedef struct ShipRouteAnimationSampleState {
     char pad_000[0xE8];
     GuestPtr anim;
     char pad_0EC[0xDC];
     GuestPtr transform;
-} State80157EA8;
+} ShipRouteAnimationSampleState;
 
-typedef struct Fn80158200State {
+typedef struct ShipEmitterArmState {
     s32 active;
     char pad_4[0x10];
-    Vec3f80156768 position;
+    Vec3f position;
     s32 words[3];
-} Fn80158200State;
+} ShipEmitterArmState;
 
-typedef struct Fn8015823CState {
+typedef struct ShipStateHeaderClearState {
     s32 field_00;
     s16 field_04;
     s16 field_06;
-} Fn8015823CState;
+} ShipStateHeaderClearState;
 
-typedef struct Fn80158250Output {
+typedef struct ShipDisplayControlRunEmitterOutput {
     int field_00;
     int field_04;
     s16 flags_08;
@@ -263,24 +241,24 @@ typedef struct Fn80158250Output {
     s16 field_0c;
     s16 field_0e;
     int field_10;
-} Fn80158250Output;
+} ShipDisplayControlRunEmitterOutput;
 
-typedef struct Fn80158250Record {
+typedef struct ShipDisplayControlRunEmitterRecord {
     int field_00;
     int field_04;
     char pad_08[4];
     int field_0c;
     int field_10;
-} Fn80158250Record;
+} ShipDisplayControlRunEmitterRecord;
 
-typedef struct Fn80158250Nested {
+typedef struct ShipDisplayControlRunEmitterNested {
     char pad_000[0x1ef];
     s8 field_1ef;
     char pad_1f0[0x40];
     u16 field_230;
-} Fn80158250Nested;
+} ShipDisplayControlRunEmitterNested;
 
-typedef struct Fn801583D8State {
+typedef struct ShipDisplaySlotSetTargetState {
     u32 flags;
     char pad_04[0xe];
     s16 field_12;
@@ -292,9 +270,9 @@ typedef struct Fn801583D8State {
     int field_34;
     char pad_38[0x1b6];
     s16 field_1ee;
-} Fn801583D8State;
+} ShipDisplaySlotSetTargetState;
 
-typedef struct Fn801584DCState {
+typedef struct ShipDisplaySlotFlashOrRemoveBitsState {
     u32 flags;
     char pad_04[0x38];
     u16 field_3c;
@@ -302,16 +280,16 @@ typedef struct Fn801584DCState {
     u16 field_40;
     char pad_42[0x2a];
     u16 field_6c;
-} Fn801584DCState;
+} ShipDisplaySlotFlashOrRemoveBitsState;
 
-typedef struct Fn8015854CState {
+typedef struct ShipDisplaySlotAddStatusState {
     u32 flags;
     char pad_04[0x38];
     u16 field_3c;
     u16 field_3e;
-} Fn8015854CState;
+} ShipDisplaySlotAddStatusState;
 
-typedef struct Fn80158590State {
+typedef struct ShipDisplaySlotStartFadeState {
     u32 flags;
     int field_04;
     char pad_08[0x3c];
@@ -320,54 +298,49 @@ typedef struct Fn80158590State {
     s16 field_48;
     char pad_4a[0x24];
     s16 field_6e;
-} Fn80158590State;
+} ShipDisplaySlotStartFadeState;
 
-typedef struct Fn80158650State {
+typedef struct ShipDisplaySlotSetModeState {
     u32 flags;
     char pad_04[0x0e];
     s16 field_12;
-} Fn80158650State;
+} ShipDisplaySlotSetModeState;
 
-typedef struct Fn80158690State {
+typedef struct ShipDisplaySlotHideState {
     u32 flags;
     int field_04;
     char pad_08[0x34];
     s16 field_3c;
     s16 field_3e;
-} Fn80158690State;
+} ShipDisplaySlotHideState;
 
-typedef struct Fn801586D4State {
+typedef struct ShipDisplaySlotShowState {
     char pad_00[0x4];
     int field_04;
     char pad_08[0x66];
     s16 field_6e;
-} Fn801586D4State;
+} ShipDisplaySlotShowState;
 
-_Static_assert(__builtin_offsetof(Fn80156DA0Context, resource_0E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn80156DA0Context, value_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn80156DA0Context, id_176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80156DA0Context, mode_184) == 0x184, "actor +0x184 keeps its retail offset");
-_Static_assert(sizeof(Fn80156DA0Context) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80156E54Context, resource_0E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn80156E54Context, float_state_0E8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Fn80156E54Context, value_0EC) == 0x0EC, "actor secondary slot is retail +0xEC");
-_Static_assert(__builtin_offsetof(Fn80156E54Context, value_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn80156E54Context, wrapped_198) == 0x198, "actor +0x198 keeps its retail offset");
-_Static_assert(sizeof(Fn80156E54Context) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Transform80157EA8, pos_x) == 0x44, "record position is retail +0x44");
-_Static_assert(__builtin_offsetof(State80157EA8, anim) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(State80157EA8, transform) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(State80157EA8) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80158250Nested, field_1ef) == 0x1EF, "actor +0x1EF keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80158250Nested, field_230) == 0x230, "actor +0x230 keeps its retail offset");
-_Static_assert(sizeof(Fn80158250Nested) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipActorDrawAnimatedContext, resource_0E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(ShipActorDrawAnimatedContext, float_state_0E8) == 0x0E8, "actor animation slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(ShipActorDrawAnimatedContext, value_0EC) == 0x0EC, "actor secondary slot is retail +0xEC");
+_Static_assert(__builtin_offsetof(ShipActorDrawAnimatedContext, value_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(ShipActorDrawAnimatedContext, wrapped_198) == 0x198, "actor +0x198 keeps its retail offset");
+_Static_assert(sizeof(ShipActorDrawAnimatedContext) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipRouteAnimationSampleTransform, pos_x) == 0x44, "record position is retail +0x44");
+_Static_assert(__builtin_offsetof(ShipRouteAnimationSampleState, anim) == 0x0E8, "actor animation slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(ShipRouteAnimationSampleState, transform) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(ShipRouteAnimationSampleState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipDisplayControlRunEmitterNested, field_1ef) == 0x1EF, "actor +0x1EF keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipDisplayControlRunEmitterNested, field_230) == 0x230, "actor +0x230 keeps its retail offset");
+_Static_assert(sizeof(ShipDisplayControlRunEmitterNested) <= 0x270, "the actor payload is 0x270 bytes");
 
-extern Fn80156CC4Defaults ship_animation_sample_defaults;
+extern ShipActorSampleAnimationIntoDefaults ship_animation_sample_defaults;
 extern char ship_id_range_full_message[];
 extern char ship_entry_not_found_message[];
 extern ShipRoute ship_live_route_table[];
 extern char ship_diagnostic_buffer[];
-extern Fn801583D8State *ship_display_slots[];
+extern ShipDisplaySlotSetTargetState *ship_display_slots[];
 extern CrewEntry ship_crew_entries[];
 extern ShipRoute ship_route_table[];
 extern u32 angle_undefined_flags[];
@@ -397,14 +370,14 @@ extern void *arena_allocate_counted_flagged_list0(int heap, int size);
 extern void model_draw_with_staged_command(u16 identifier, u32 resource);
 extern void route_object_push_draw_context(void *context);
 extern void model_draw_with_motions(u16 kind, u32 resource, void *value0, void *value1, f32 amount);
-extern void actor_switch_motion(s32 target, Fn80157948Route *route, f32 phase);
-extern u32 motion_sample_first_node(void *animation, f32 frame, Vec3f80156768 *position, Vec3i *rotation, Vec3f80156768 *extra);
+extern void actor_switch_motion(s32 target, FieldActor *route, f32 phase);
+extern u32 motion_sample_first_node(void *animation, f32 frame, Vec3f *position, Vec3i *rotation, Vec3f *extra);
 extern int fn_8025CB24(char *destination, const char *format, ...);
 extern double fn_802629B0(double y, double x);
 extern void light_bank1_to_view_space(void);
 extern void light_bank2_to_view_space(void);
 extern f32 math_signed_sqrt(double value);
-extern void render_matrix_transform_point(f32 (*matrix)[4], Vec3f80156768 *in, Vec3f80156768 *out);
+extern void render_matrix_transform_point(f32 (*matrix)[4], Vec3f *in, Vec3f *out);
 extern void render_matrix_copy_current_out(void *destination);
 extern void render_matrix_get_translation(void *source, f32 *output);
 extern void render_matrix_multiply(int destination, void *source);
@@ -425,11 +398,11 @@ float ship_direction_negated_submit(void *first, void *second, float first_angle
 void ship_route_owner_register(s32 index, void *primary, void *secondary, void *callback);
 int ship_id_range_reserve_30(void);
 int ship_entry_index_by_id(int identifier);
-void ship_context_build_matrix(void *matrix, Fn80156B04Context *context, f32 *position_offset, s32 *rotation_offset, void *out_matrix);
-void ship_context_apply_position_rotation(void *context, Fn80156C6CTransform *transform);
+void ship_context_build_matrix(void *matrix, ShipContextBuildMatrixContext *context, f32 *position_offset, s32 *rotation_offset, void *out_matrix);
+void ship_context_apply_position_rotation(void *context, ShipContextApplyPositionRotationTransform *transform);
 void ship_actor_sample_animation_into(void *object, void *transform);
-void ship_actor_draw_static(Fn80156DA0Context *context, void *nested);
-void ship_actor_draw_animated(Fn80156E54Context *context, void *nested);
+void ship_actor_draw_static(FieldActor *context, void *nested);
+void ship_actor_draw_animated(ShipActorDrawAnimatedContext *context, void *nested);
 void ship_entry_register_value(int id, void *value);
 void ship_combine_channel_flags(int channel);
 void ship_board_mark_range_lanes(s32 index);
@@ -439,15 +412,15 @@ void ship_diagnostic_format(char *arg0, int arg1);
 void ship_resource_hook_loaded_empty(void);
 void ship_resource_hook_missing_empty(void);
 void ship_lane_sample_with_facing(VecAngles *arg0, int arg1, double arg2);
-void ship_lane_table_sample(Fn80157684Output *out, s32 index, f32 value);
+void ship_lane_table_sample(ShipLaneTableSampleOutput *out, s32 index, f32 value);
 void ship_motion_channel_retarget(u8 *base, s32 channel, s32 reference, s32 slot);
-void ship_lane_samples_for_route(Fn80157948Table *table, s32 track, s32 lane_index, Fn80157948Route *route, s32 unused, s32 count);
+void ship_lane_samples_for_route(ShipLaneSamplesForRouteTable *table, s32 track, s32 lane_index, FieldActor *route, s32 unused, s32 count);
 void ship_grid_store_four_bytes(int arg0, int arg1, int arg2_wide, int arg3_wide, int arg4_wide, int arg5_wide);
 void ship_table_record_copy_to_live(int table_index, int record_index);
-s32 ship_route_animation_sample(Fn80157684Output *out, State80157EA8 *state, f64 frame);
-void direction_to_masked_rotation(s32 rotation[3], const Vec3f80156768 *vector);
-void ship_emitter_arm(Fn80158200State *state, Vec3f80156768 *position, s32 *words);
-void ship_state_header_clear(Fn8015823CState *state);
+s32 ship_route_animation_sample(ShipLaneTableSampleOutput *out, ShipRouteAnimationSampleState *state, f64 frame);
+void direction_to_masked_rotation(s32 rotation[3], const Vec3f *vector);
+void ship_emitter_arm(ShipEmitterArmState *state, Vec3f *position, s32 *words);
+void ship_state_header_clear(ShipStateHeaderClearState *state);
 void ship_display_control_run_emitter(SkiesEmitterState *state);
 void ship_display_control_configure_emitter( SkiesEmitterState *state, void *output, int index, int value_3c, int value_40, int records, void *owner );
 void ship_emitter_free(void* handle);
@@ -480,11 +453,11 @@ void ship_display_slot_show(int slot);
 void ship_aim_relative_angles(s32 target, s32 index, s32 *yaw_out, s32 *pitch_out, f32 value)
 {
     Fn80156768Matrix matrix;
-    Fn80156768Pose source;
-    Fn80156768Pose destination;
-    Vec3f80156768 delta;
+    ShipAimRelativeAnglesPose source;
+    ShipAimRelativeAnglesPose destination;
+    Vec3f delta;
     s32 rotation[3];
-    Vec3f80156768 offset;
+    Vec3f offset;
     SkiesRouteOwner *object;
     s32 difference;
 
@@ -492,7 +465,7 @@ void ship_aim_relative_angles(s32 target, s32 index, s32 *yaw_out, s32 *pitch_ou
     ship_lane_table_sample(&source, index, value);
     ((void (*)(Fn80156768Matrix))render_matrix_set_identity)(matrix);
     ((void (*)(Fn80156768Matrix, s32, s32, s32))render_matrix_rotate_yxz)(matrix, source.angle_x, source.angle_y, source.angle_z);
-    ((void (*)(Fn80156768Matrix, Vec3f80156768 *, Vec3f80156768 *))render_matrix_transform_point)(matrix, (Vec3f80156768 *)&object->offset, &offset);
+    ((void (*)(Fn80156768Matrix, Vec3f *, Vec3f *))render_matrix_transform_point)(matrix, (Vec3f *)&object->offset, &offset);
     source.x += offset.x;
     source.y += offset.y;
     source.z += offset.z;
@@ -540,12 +513,12 @@ void ship_aim_relative_angles(s32 target, s32 index, s32 *yaw_out, s32 *pitch_ou
 float ship_direction_negated_submit(void *first, void *second, float first_angle,
                  float second_angle)
 {
-    Fn801568F8Basis first_basis;
-    Fn801568F8Basis second_basis;
+    ShipDirectionNegatedSubmitBasis first_basis;
+    ShipDirectionNegatedSubmitBasis second_basis;
     SkiesDisplayVec vector;
 
-    ((void (*)(Fn801568F8Basis *, void *, float))ship_lane_table_sample)(&first_basis, second, first_angle);
-    ((void (*)(Fn801568F8Basis *, void *, float))ship_lane_table_sample)(&second_basis, first, second_angle);
+    ((void (*)(ShipDirectionNegatedSubmitBasis *, void *, float))ship_lane_table_sample)(&first_basis, second, first_angle);
+    ((void (*)(ShipDirectionNegatedSubmitBasis *, void *, float))ship_lane_table_sample)(&second_basis, first, second_angle);
 
     vector.x = first_basis.field_00 - second_basis.field_00;
     vector.y = 0.0f;
@@ -650,7 +623,7 @@ int ship_entry_index_by_id(int identifier)
  * Side effects: writes the destination.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_context_build_matrix(void *matrix, Fn80156B04Context *context,
+void ship_context_build_matrix(void *matrix, ShipContextBuildMatrixContext *context,
                  f32 *position_offset, s32 *rotation_offset,
                  void *out_matrix)
 {
@@ -659,12 +632,12 @@ void ship_context_build_matrix(void *matrix, Fn80156B04Context *context,
     light_bank2_to_view_space();
     render_matrix_copy(0, matrix);
 
-    context->position[0] = ((Fn80156B04Data *)skies_host_address(context->data_1c8))->field_044;
-    context->position[1] = ((Fn80156B04Data *)skies_host_address(context->data_1c8))->field_048;
-    context->position[2] = ((Fn80156B04Data *)skies_host_address(context->data_1c8))->field_04c;
-    context->rotation[0] = (s32)(182.04445f * ((Fn80156B04Data *)skies_host_address(context->data_1c8))->field_050);
-    context->rotation[1] = (s32)(182.04445f * ((Fn80156B04Data *)skies_host_address(context->data_1c8))->field_054);
-    context->rotation[2] = (s32)(182.04445f * ((Fn80156B04Data *)skies_host_address(context->data_1c8))->field_058);
+    context->position[0] = ((ShipContextBuildMatrixData *)skies_host_address(context->data_1c8))->field_044;
+    context->position[1] = ((ShipContextBuildMatrixData *)skies_host_address(context->data_1c8))->field_048;
+    context->position[2] = ((ShipContextBuildMatrixData *)skies_host_address(context->data_1c8))->field_04c;
+    context->rotation[0] = (s32)(182.04445f * ((ShipContextBuildMatrixData *)skies_host_address(context->data_1c8))->field_050);
+    context->rotation[1] = (s32)(182.04445f * ((ShipContextBuildMatrixData *)skies_host_address(context->data_1c8))->field_054);
+    context->rotation[2] = (s32)(182.04445f * ((ShipContextBuildMatrixData *)skies_host_address(context->data_1c8))->field_058);
 
     if (position_offset != 0) {
         context->position[0] += position_offset[0];
@@ -700,7 +673,7 @@ void ship_context_build_matrix(void *matrix, Fn80156B04Context *context,
  * Side effects: writes the context.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_context_apply_position_rotation(void *context, Fn80156C6CTransform *transform) {
+void ship_context_apply_position_rotation(void *context, ShipContextApplyPositionRotationTransform *transform) {
     render_matrix_translate(
         context,
         transform->position_38[0],
@@ -727,8 +700,8 @@ void ship_context_apply_position_rotation(void *context, Fn80156C6CTransform *tr
 
 void ship_actor_sample_animation_into(void *object, void *transform)
 {
-    Vec3f80156768 extra = ship_animation_sample_defaults.extra;
-    Vec3f80156768 position = ship_animation_sample_defaults.position;
+    Vec3f extra = ship_animation_sample_defaults.extra;
+    Vec3f position = ship_animation_sample_defaults.position;
     Vec3i rotation = ship_animation_sample_defaults.rotation;
 
     motion_sample_first_node(HOST(*(GuestPtr *)((u8 *)object + 0xE8)),
@@ -775,16 +748,16 @@ void ship_actor_sample_animation_into(void *object, void *transform)
  *   animation was drawn; found once layoutcheck took operators from the AST, fixed in PR #43
  *   (docs/lessons/actor-slot-width.md "The macro blind spot").
  */
-void ship_actor_draw_static(Fn80156DA0Context *context, void *nested)
+void ship_actor_draw_static(FieldActor *context, void *nested)
 {
-    if (context->resource_0E4 != 0) {
-        if (context->threshold_01C <= -1.0f) {
+    if (context->model_E4 != 0) {
+        if (context->fade <= -1.0f) {
             return;
         }
 
         switch (context->mode_184) {
         case 0: {
-            void *value = HOST(context->value_100);
+            void *value = HOST(context->resource_100);
 
             if (value != 0) {
                 render_texture_select_list(value);
@@ -795,7 +768,7 @@ void ship_actor_draw_static(Fn80156DA0Context *context, void *nested)
             render_setup_empty_stub((u8 *)context + 0x38);
             route_object_push_draw_context(context);
             render_matrix_multiply(0, nested);
-            model_draw_with_staged_command(context->id_176, context->resource_0E4);
+            model_draw_with_staged_command(context->draw, context->model_E4);
             draw_context_pop(0);
             render_matrix_pop();
             break;
@@ -808,7 +781,7 @@ void ship_actor_draw_static(Fn80156DA0Context *context, void *nested)
 
 /* --- 0x80156E54: draw an actor with its animation --- */
 
-#define FLOAT_STATE(context) ((Fn80156E54FloatState *)HOST((context)->float_state_0E8))
+#define FLOAT_STATE(context) ((ShipActorDrawAnimatedFloatState *)HOST((context)->float_state_0E8))
 
 /*
  * Departure from the decomp: the
@@ -822,7 +795,7 @@ void ship_actor_draw_static(Fn80156DA0Context *context, void *nested)
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
-void ship_actor_draw_animated(Fn80156E54Context *context, void *nested)
+void ship_actor_draw_animated(ShipActorDrawAnimatedContext *context, void *nested)
 {
     u32 local[2];
     void *value;
@@ -982,10 +955,10 @@ void ship_combine_channel_flags(int channel) {
 
 void ship_board_mark_range_lanes(s32 index)
 {
-    Fn80157360Board *board;
-    Fn80157360Range *first;
-    Fn80157360Range *second;
-    Fn80157360Entry *entry;
+    ShipBoardMarkRangeLanesBoard *board;
+    ShipBoardMarkRangeLanesRange *first;
+    ShipBoardMarkRangeLanesRange *second;
+    ShipBoardMarkRangeLanesEntry *entry;
     s32 col2;
     s32 col;
     s32 row;
@@ -994,7 +967,7 @@ void ship_board_mark_range_lanes(s32 index)
     s32 count;
     u8 *flags;
 
-    board = (Fn80157360Board *)route_owners[index]->secondary;
+    board = (ShipBoardMarkRangeLanesBoard *)route_owners[index]->secondary;
     first = &board->first_38;
     second = &board->second_E0;
     if (ship_selected_route == 0) {
@@ -1002,7 +975,7 @@ void ship_board_mark_range_lanes(s32 index)
     }
     count = ship_selected_route->count;
     for (k = 0; k < count; k++) {
-        entry = &(*(Fn80157360Zone * *)&ship_lane_table)[index].entries_00[k];
+        entry = &(*(ShipBoardMarkRangeLanesZone * *)&ship_lane_table)[index].entries_00[k];
         flags = entry->flags_8454;
         flags[0] = 0;
         flags[1] = 0;
@@ -1135,7 +1108,7 @@ void ship_resource_hook_missing_empty(void) {
 /* --- 0x801575C8: lane sample with facing --- */
 
 void ship_lane_sample_with_facing(VecAngles *arg0, int arg1, double arg2) {
-    Fn801575C8Basis next;
+    ShipLaneSampleWithFacingBasis next;
     int angles[3];
     Vec3 delta;
 
@@ -1155,14 +1128,14 @@ void ship_lane_sample_with_facing(VecAngles *arg0, int arg1, double arg2) {
 
 /* --- 0x80157684: lane table sample --- */
 
-void ship_lane_table_sample(Fn80157684Output *out, s32 index, f32 value) {
+void ship_lane_table_sample(ShipLaneTableSampleOutput *out, s32 index, f32 value) {
     f32 sample = value + (120.0f + (ship_battle_clock - (f32)ship_round_start_clock));
     s32 sample_index;
-    Fn80157684Output *entry;
+    ShipLaneTableSampleOutput *entry;
 
     if ((*(void * *)&ship_lane_table) != 0 && *(s32 *)((char *)(*(void * *)&ship_lane_table) + 0x42348) != 0) {
         sample_index = (s32)sample;
-        entry = (Fn80157684Output *)((char *)(*(void * *)&ship_lane_table) +
+        entry = (ShipLaneTableSampleOutput *)((char *)(*(void * *)&ship_lane_table) +
                                     index * 0x211A4 +
                                     ship_round_phase * 0x8468 +
                                     sample_index * 0x18);
@@ -1202,23 +1175,23 @@ void ship_lane_table_sample(Fn80157684Output *out, s32 index, f32 value) {
 void ship_motion_channel_retarget(u8 *base, s32 channel, s32 reference, s32 slot) {
     SkiesRouteOwner *root;
     s32 i;
-    Fn80157684Output *entry;
-    Fn80157684Output *ref;
+    ShipLaneTableSampleOutput *entry;
+    ShipLaneTableSampleOutput *ref;
     s32 *rotation;
     s32 value;
-    Vec3f80156768 delta;
-    Vec3f80156768 out;
+    Vec3f delta;
+    Vec3f out;
     f32 matrix[4][4];
 
     root = route_owners[reference];
-    entry = (Fn80157684Output *)(base + channel * 0x211A4 + slot * 0x8468);
-    ref = (Fn80157684Output *)(base + reference * 0x211A4 + slot * 0x8468);
+    entry = (ShipLaneTableSampleOutput *)(base + channel * 0x211A4 + slot * 0x8468);
+    ref = (ShipLaneTableSampleOutput *)(base + reference * 0x211A4 + slot * 0x8468);
     rotation = (s32 *)(base + channel * 0x211A4 + slot * 0x8468 + 0x5838);
 
     for (i = 0; i < 0x3AD; i++) {
         render_matrix_set_identity(matrix);
         render_matrix_rotate_yxz(matrix, ref->angle_x, ref->angle_y, ref->angle_z);
-        render_matrix_transform_point(matrix, (Vec3f80156768 *)&root->offset, &out);
+        render_matrix_transform_point(matrix, (Vec3f *)&root->offset, &out);
         delta.x = (ref->x + out.x) - entry->x;
         delta.y = (ref->y + out.y) - entry->y;
         delta.z = (ref->z + out.z) - entry->z;
@@ -1248,24 +1221,24 @@ void ship_motion_channel_retarget(u8 *base, s32 channel, s32 reference, s32 slot
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 
-void ship_lane_samples_for_route(Fn80157948Table *table, s32 track, s32 lane_index, Fn80157948Route *route, s32 unused, s32 count)
+void ship_lane_samples_for_route(ShipLaneSamplesForRouteTable *table, s32 track, s32 lane_index, FieldActor *route, s32 unused, s32 count)
 {
     s32 rotation[3];
-    Fn80157684Output *out;
-    Fn80157948Sample sample;
-    Fn80157948Lane *lane;
-    Fn80157684Output *previous;
-    Fn80157684Output *current;
-    Fn80157684Output *last;
-    Fn80157948Params *params;
+    ShipLaneTableSampleOutput *out;
+    ShipLaneSamplesForRouteSample sample;
+    ShipLaneSamplesForRouteLane *lane;
+    ShipLaneTableSampleOutput *previous;
+    ShipLaneTableSampleOutput *current;
+    ShipLaneTableSampleOutput *last;
+    ShipLaneSamplesForRouteParams *params;
     u32 flags;
     s8 kind;
     s32 i;
     s32 k;
     s32 param_count;
     s8 narrow_count;
-    Fn80157684Output *base;
-    Vec3f80156768 direction;
+    ShipLaneTableSampleOutput *base;
+    Vec3f direction;
     f32 x;
     f32 y;
     f32 z;
@@ -1285,7 +1258,7 @@ void ship_lane_samples_for_route(Fn80157948Table *table, s32 track, s32 lane_ind
     previous->y = sample.y;
     previous->z = sample.z;
 
-    params = ((Fn80157948Params *)skies_host_address(((Fn80157948Source *)skies_host_address(route->source_1C8))->params_10));
+    params = ((ShipLaneSamplesForRouteParams *)skies_host_address(((ShipLaneSamplesForRouteSource *)skies_host_address(route->input))->params_10));
     param_count = params->count_00;
     narrow_count = param_count;
     if (narrow_count < 8) {
@@ -1422,9 +1395,9 @@ void ship_table_record_copy_to_live(int table_index, int record_index) {
 
 /* --- 0x80157EA8: route animation sample --- */
 
-#define ANIM(state) ((Anim80157EA8 *)HOST((state)->anim))
+#define ANIM(state) ((ShipRouteAnimationSampleAnim *)HOST((state)->anim))
 
-#define TRANSFORM(state) ((Transform80157EA8 *)HOST((state)->transform))
+#define TRANSFORM(state) ((ShipRouteAnimationSampleTransform *)HOST((state)->transform))
 
 /*
  * Departure from the decomp: the actor (a 0x270-byte payload) keeps its retail layout, so its
@@ -1449,9 +1422,9 @@ void ship_table_record_copy_to_live(int table_index, int record_index) {
  *   right (150, 25, then z stepping by 2.3), which moved the search for Little Jack's lane
  *   bug to ship_lane_samples_for_route (PR #93; docs/lessons/first-ship-battle.md).
  */
-s32 ship_route_animation_sample(Fn80157684Output *out, State80157EA8 *state, f64 frame) {
+s32 ship_route_animation_sample(ShipLaneTableSampleOutput *out, ShipRouteAnimationSampleState *state, f64 frame) {
     Matrix34 matrix;
-    Vec3f80156768 transformed;
+    Vec3f transformed;
     s32 flags = 0;
 
     if (state->anim != 0) {
@@ -1460,7 +1433,7 @@ s32 ship_route_animation_sample(Fn80157684Output *out, State80157EA8 *state, f64
         } else if (frame < 0.0f) {
             frame = 0.0f;
         }
-        ((void (*)(Anim80157EA8 *, Fn80157684Output *, s32 *, void *, f32))motion_sample_first_node)(ANIM(state), out, &out->angle_x, out + 1, frame);
+        ((void (*)(ShipRouteAnimationSampleAnim *, ShipLaneTableSampleOutput *, s32 *, void *, f32))motion_sample_first_node)(ANIM(state), out, &out->angle_x, out + 1, frame);
         flags = ANIM(state)->flags & 7;
     } else {
         f32 zero = 0.0f;
@@ -1508,7 +1481,7 @@ s32 ship_route_animation_sample(Fn80157684Output *out, State80157EA8 *state, f64
  * Side effects: writes the output.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void direction_to_masked_rotation(s32 rotation[3], const Vec3f80156768 *vector) {
+void direction_to_masked_rotation(s32 rotation[3], const Vec3f *vector) {
     f32 z;
     f32 clamped_z;
     f32 horizontal;
@@ -1556,7 +1529,7 @@ clear_third:
 /*
  * Arms an emitter state: active flag, position and integer rotation.
  */
-void ship_emitter_arm(Fn80158200State *state, Vec3f80156768 *position, s32 *words) {
+void ship_emitter_arm(ShipEmitterArmState *state, Vec3f *position, s32 *words) {
     state->active = 1;
     state->position.x = position->x;
     state->position.y = position->y;
@@ -1577,7 +1550,7 @@ void ship_emitter_arm(Fn80158200State *state, Vec3f80156768 *position, s32 *word
  * Side effects: writes the object.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_state_header_clear(Fn8015823CState *state) {
+void ship_state_header_clear(ShipStateHeaderClearState *state) {
     state->field_00 = 0;
     state->field_06 = 0;
     state->field_04 = 0;
@@ -1585,7 +1558,7 @@ void ship_state_header_clear(Fn8015823CState *state) {
 
 /* --- 0x80158250: run a display control's emitter for a frame --- */
 
-#define NESTED(state) ((Fn80158250Nested *)((SkiesTask *)HOST((state)->owner_44))->slots[0])
+#define NESTED(state) ((ShipDisplayControlRunEmitterNested *)((SkiesTask *)HOST((state)->owner_44))->slots[0])
 
 /*
  * Departure from the decomp: the state is the 0x54-byte block ship_emitter_allocate allocates, at retail layout
@@ -1606,15 +1579,15 @@ void ship_state_header_clear(Fn8015823CState *state) {
  */
 
 void ship_display_control_run_emitter(SkiesEmitterState *state) {
-    Fn80158250Output *output = HOST(state->output_10);
-    Fn80158250Record *record;
+    ShipDisplayControlRunEmitterOutput *output = HOST(state->output_10);
+    ShipDisplayControlRunEmitterRecord *record;
 
     state->fired_04 = 0;
     if (state->active_00 == 0) {
         return;
     }
 
-    record = (Fn80158250Record *)((char *)HOST(state->records_0c) + state->index_08 * 0x1c + 0x14);
+    record = (ShipDisplayControlRunEmitterRecord *)((char *)HOST(state->records_0c) + state->index_08 * 0x1c + 0x14);
     if (record->field_10 == 0) {
         return;
     }
@@ -1774,7 +1747,7 @@ void ship_display_slot_set_target(int slot, int value) {
  */
 void ship_display_slot_flash_or_remove_bits(int slot, int mask_wide, int mode) { u16 mask = (u16)mask_wide; /* skies: narrowed on entry, as on PowerPC */
     s16 index = slot;
-    Fn801584DCState *state = ((Fn801584DCState * *)&ship_display_slots)[index];
+    ShipDisplaySlotFlashOrRemoveBitsState *state = ((ShipDisplaySlotFlashOrRemoveBitsState * *)&ship_display_slots)[index];
 
     if (state == 0) {
         return;
@@ -1787,8 +1760,8 @@ void ship_display_slot_flash_or_remove_bits(int slot, int mask_wide, int mode) {
         }
 
         state->field_40 |= mask;
-        ((Fn801584DCState * *)&ship_display_slots)[index]->field_6c = 0xff;
-        ((Fn801584DCState * *)&ship_display_slots)[index]->flags |= 0x08000000;
+        ((ShipDisplaySlotFlashOrRemoveBitsState * *)&ship_display_slots)[index]->field_6c = 0xff;
+        ((ShipDisplaySlotFlashOrRemoveBitsState * *)&ship_display_slots)[index]->flags |= 0x08000000;
     } else {
         state->field_3c &= ~mask;
     }
@@ -1800,15 +1773,15 @@ void ship_display_slot_flash_or_remove_bits(int slot, int mask_wide, int mode) {
  * Adds status bits to a display slot: +0x3E = latest bits, +0x3C |= bits.
  */
 void ship_display_slot_add_status(int slot, int value_wide) { u16 value = (u16)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn8015854CState *state = ((Fn8015854CState * *)&ship_display_slots)[(s16)slot];
+    ShipDisplaySlotAddStatusState *state = ((ShipDisplaySlotAddStatusState * *)&ship_display_slots)[(s16)slot];
 
     if (state == 0) {
         return;
     }
 
     state->flags |= 0x20000000;
-    ((Fn8015854CState * *)&ship_display_slots)[(s16)slot]->field_3e = value;
-    ((Fn8015854CState * *)&ship_display_slots)[(s16)slot]->field_3c |= value;
+    ((ShipDisplaySlotAddStatusState * *)&ship_display_slots)[(s16)slot]->field_3e = value;
+    ((ShipDisplaySlotAddStatusState * *)&ship_display_slots)[(s16)slot]->field_3c |= value;
 }
 
 /* --- 0x80158590: starts a display slot fade --- */
@@ -1820,7 +1793,7 @@ void ship_display_slot_add_status(int slot, int value_wide) { u16 value = (u16)v
  */
 void ship_display_slot_start_fade(int slot, int mode_wide, int value_a_wide, int value_b_wide) { s8 mode = (s8)mode_wide; s16 value_a = (s16)value_a_wide; s16 value_b = (s16)value_b_wide; /* skies: narrowed on entry, as on PowerPC */
     s16 index = slot;
-    Fn80158590State *state = ((Fn80158590State * *)&ship_display_slots)[index];
+    ShipDisplaySlotStartFadeState *state = ((ShipDisplaySlotStartFadeState * *)&ship_display_slots)[index];
     u32 flags;
 
     if (state == 0) {
@@ -1867,7 +1840,7 @@ void ship_display_slot_start_fade(int slot, int mode_wide, int value_a_wide, int
  * Sets a display slot's mode (+0x12); mode 9 also sets flag 0x02000000.
  */
 void ship_display_slot_set_mode(int slot, int value) {
-    Fn80158650State* state = ((Fn80158650State* *)&ship_display_slots)[(s16)slot];
+    ShipDisplaySlotSetModeState* state = ((ShipDisplaySlotSetModeState* *)&ship_display_slots)[(s16)slot];
 
     if (state == 0) {
         return;
@@ -1876,7 +1849,7 @@ void ship_display_slot_set_mode(int slot, int value) {
     state->field_12 = value;
 
     if ((s16)value == 9) {
-        ((Fn80158650State* *)&ship_display_slots)[(s16)slot]->flags |= 0x02000000;
+        ((ShipDisplaySlotSetModeState* *)&ship_display_slots)[(s16)slot]->flags |= 0x02000000;
     }
 }
 
@@ -1886,7 +1859,7 @@ void ship_display_slot_set_mode(int slot, int value) {
  * Hides an unlocked display slot and clears its status masks.
  */
 void ship_display_slot_hide(int slot) {
-    Fn80158690State *state = ((Fn80158690State * *)&ship_display_slots)[(s16)slot];
+    ShipDisplaySlotHideState *state = ((ShipDisplaySlotHideState * *)&ship_display_slots)[(s16)slot];
 
     if (state == 0) {
         return;
@@ -1897,8 +1870,8 @@ void ship_display_slot_hide(int slot) {
     }
 
     state->field_04 = 0;
-    ((Fn80158690State * *)&ship_display_slots)[(s16)slot]->field_3e = 0;
-    ((Fn80158690State * *)&ship_display_slots)[(s16)slot]->field_3c = 0;
+    ((ShipDisplaySlotHideState * *)&ship_display_slots)[(s16)slot]->field_3e = 0;
+    ((ShipDisplaySlotHideState * *)&ship_display_slots)[(s16)slot]->field_3c = 0;
 }
 
 /* --- 0x801586D4: shows a display slot at full opacity (visible +0x04, alpha +0x6E) --- */
@@ -1907,10 +1880,10 @@ void ship_display_slot_hide(int slot) {
  * Shows a display slot at full opacity (visible +0x04, alpha +0x6E).
  */
 void ship_display_slot_show(int slot) {
-    Fn801586D4State* state = ((Fn801586D4State* *)&ship_display_slots)[(s16)slot];
+    ShipDisplaySlotShowState* state = ((ShipDisplaySlotShowState* *)&ship_display_slots)[(s16)slot];
 
     if (state != 0) {
         state->field_04 = 1;
-        ((Fn801586D4State* *)&ship_display_slots)[(s16)slot]->field_6e = 0xff;
+        ((ShipDisplaySlotShowState* *)&ship_display_slots)[(s16)slot]->field_6e = 0xff;
     }
 }

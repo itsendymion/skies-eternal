@@ -23,14 +23,14 @@ typedef struct {
     char pad04[8];
     f32 field_0c;
     char pad10[0x18];
-} Fn80017CB8Context;
+} BattleCharacterDrawForRecordContext;
 
 typedef struct {
     char pad0[0x8];
     u32 flags_08;
     char pad0c[8];
     f32 field_14;
-} Fn80017CB8Entry;
+} BattleCharacterDrawForRecordEntry;
 
 typedef struct {
     char pad0[0x5c];
@@ -50,7 +50,7 @@ typedef struct {
     GuestPtr field_154;
     char pad158[0xc];
     f32 field_164;
-} State80017CB8;
+} BattleCharacterDrawForRecordState;
 
 typedef struct {
     char pad0[8];
@@ -66,29 +66,29 @@ typedef struct {
     char pad40[4];
     u8 field_44;
     char pad45[7];
-    State80017CB8 *state;
-} Inner80017CB8;
+    BattleCharacterDrawForRecordState *state;
+} BattleCharacterDrawForRecordInner;
 
 typedef struct {
     char pad0[0x24];
-    Inner80017CB8 *inner;
-} Obj80017CB8;
+    BattleCharacterDrawForRecordInner *inner;
+} BattleCharacterDrawForRecordObj;
 
-typedef struct Fn80018084State {
+typedef struct BattleCharacterHandlerStartMotionTaskState {
     char pad0[0x2];
     s16 field_02;
     char pad04[0xe];
     s16 state_12;
     char pad14[0xd4];
     s16 field_e8;
-} Fn80018084State;
+} BattleCharacterHandlerStartMotionTaskState;
 
-typedef struct Fn80018084Inner {
+typedef struct BattleCharacterHandlerStartMotionTaskInner {
     char pad0[0x4c];
-    Fn80018084State *state;
-} Fn80018084Inner;
+    BattleCharacterHandlerStartMotionTaskState *state;
+} BattleCharacterHandlerStartMotionTaskInner;
 
-typedef struct Fn80018084Payload {
+typedef struct BattleCharacterHandlerStartMotionTaskPayload {
     char pad0[0x4];
     SkiesTask *object_04;
     SkiesTask *object_08;
@@ -98,36 +98,20 @@ typedef struct Fn80018084Payload {
     s16 field_12;
     s16 field_14;
     s16 field_16;
-} Fn80018084Payload;
+} BattleCharacterHandlerStartMotionTaskPayload;
 
-typedef struct Fn80018084Task {
+typedef struct BattleCharacterHandlerStartMotionTaskTask {
     char pad0[0x24];
-    Fn80018084Payload *payload;
-} Fn80018084Task;
+    BattleCharacterHandlerStartMotionTaskPayload *payload;
+} BattleCharacterHandlerStartMotionTaskTask;
 
-typedef struct Fn80018178Vec {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn80018178Vec;
-
-typedef struct Fn80018398State {
-    char pad_00[0xEC];
-    u32 flags_EC;
-} Fn80018398State;
-
-typedef struct Fn80018398Middle {
-    char pad_00[0x4C];
-    Fn80018398State *state_4C;
-} Fn80018398Middle;
-
-typedef struct Fn800184F0Actor {
+typedef struct BattleCharacterMarkGridCellsActor {
     s8 id_00;
     u8 pad_01[0xEB];
     u32 flags_EC;
-} Fn800184F0Actor;
+} BattleCharacterMarkGridCellsActor;
 
-typedef struct Fn800184F0Owner {
+typedef struct BattleCharacterMarkGridCellsOwner {
     u8 pad_00[0x10];
     GuestPtr record_10;         /* the registry node */
     u8 pad_14[8];
@@ -135,12 +119,12 @@ typedef struct Fn800184F0Owner {
     u8 pad_20[4];
     f32 x_24;
     u8 pad_28[0x24];
-    Fn800184F0Actor *actor_4C;
-} Fn800184F0Owner;
+    BattleCharacterMarkGridCellsActor *actor_4C;
+} BattleCharacterMarkGridCellsOwner;
 
-typedef struct Fn80018764Data {
+typedef struct BattleObjectTableFloatPairData {
     s16 index_00;
-} Fn80018764Data;
+} BattleObjectTableFloatPairData;
 
 typedef struct {
     char pad0[0x10];
@@ -158,24 +142,24 @@ typedef struct {
     float field_130;
     char pad134[0x28];
     char field_15c[1];
-} State80018798;
+} BattleCharacterSeedMotionScalarsState;
 
 typedef struct {
     char pad0[0x4c];
-    State80018798 *state;
-} Inner80018798;
+    BattleCharacterSeedMotionScalarsState *state;
+} BattleCharacterSeedMotionScalarsInner;
 
 typedef struct {
     char pad0[0x24];
-    Inner80018798 *inner;
-} Obj80018798;
+    BattleCharacterSeedMotionScalarsInner *inner;
+} BattleCharacterSeedMotionScalarsObj;
 
 typedef struct {
     u32 flags_00;
     char pad04[0x8];
     f32 field_0c;
     char pad10[0x18];
-} Fn80018868Context;
+} BattleCharacterDrawSecondPassContext;
 
 typedef struct {
     char pad0[0x5c];
@@ -197,18 +181,18 @@ typedef struct {
     int field_284;
     int field_288;
     u8 field_28c;
-} State80018868;
+} BattleCharacterDrawSecondPassState;
 
 typedef struct {
     GuestPtr field_00;
     char pad04[0x48];
-    State80018868 *state;
-} Inner80018868;
+    BattleCharacterDrawSecondPassState *state;
+} BattleCharacterDrawSecondPassInner;
 
 typedef struct {
     char pad0[0x24];
-    Inner80018868 *inner;
-} Obj80018868;
+    BattleCharacterDrawSecondPassInner *inner;
+} BattleCharacterDrawSecondPassObj;
 
 typedef struct {
     char pad0[0x5c];
@@ -217,14 +201,14 @@ typedef struct {
     f32 field_68;
     char pad6c[0xe8];
     GuestPtr field_154;
-} State80018AFC;
+} BattleCharacterDrawShadowPassState;
 
 typedef struct {
     char pad0[0x44];
     u8 field_44;
-} Actor80018AFC;
+} BattleCharacterDrawShadowPassActor;
 
-typedef struct Fn80018B80Context {
+typedef struct BattleCharacterPushDrawContextContext {
     u32 flags_00;
     u32 mask_04;
     u32 flags_08;
@@ -235,9 +219,9 @@ typedef struct Fn80018B80Context {
     u32 word_1C;
     u32 word_20;
     u32 word_24;
-} Fn80018B80Context;
+} BattleCharacterPushDrawContextContext;
 
-typedef struct Fn80018B80Arg {
+typedef struct BattleCharacterPushDrawContextArg {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -249,21 +233,21 @@ typedef struct Fn80018B80Arg {
     int flag_28;
     u32 word_2C;
     int flag_30;
-} Fn80018B80Arg;
+} BattleCharacterPushDrawContextArg;
 
-typedef struct Fn80018CBCRecord {
+typedef struct BattleCharacterDrawAndAdvanceRecord {
     u8 pad_00[0x8];
     u32 flags_08;
     u8 pad_0C[0x8];
     f32 step_14;
-} Fn80018CBCRecord;
+} BattleCharacterDrawAndAdvanceRecord;
 
-typedef struct Fn80018CBCClip {
+typedef struct BattleCharacterDrawAndAdvanceClip {
     u8 pad_00[0x4];
     u32 count_04;
-} Fn80018CBCClip;
+} BattleCharacterDrawAndAdvanceClip;
 
-typedef struct Fn80018CBCState {
+typedef struct BattleCharacterDrawAndAdvanceState {
     u8 pad_00[0x50];
     u32 flags_50;
     u8 pad_54[0x8];
@@ -294,9 +278,9 @@ typedef struct Fn80018CBCState {
     GuestPtr matrix_1FC;
     u8 pad_200[0x96];
     s8 result_296;
-} Fn80018CBCState;
+} BattleCharacterDrawAndAdvanceState;
 
-typedef struct Fn80018CBCInner {
+typedef struct BattleCharacterDrawAndAdvanceInner {
     u8 pad_00[0x8];
     GuestPtr resource_08;
     u8 pad_0C[0x10];
@@ -306,30 +290,30 @@ typedef struct Fn80018CBCInner {
     u8 pad_40[0x4];
     u8 id_44;
     u8 pad_45[0x7];
-    Fn80018CBCState *state_4C;
-} Fn80018CBCInner;
+    BattleCharacterDrawAndAdvanceState *state_4C;
+} BattleCharacterDrawAndAdvanceInner;
 
-typedef struct Fn80018CBCAux {
+typedef struct BattleCharacterDrawAndAdvanceAux {
     GuestPtr model_00;
     u8 pad_04[0x4];
     GuestPtr resource_08;
     u8 pad_0C[0x38];
     u8 id_44;
-} Fn80018CBCAux;
+} BattleCharacterDrawAndAdvanceAux;
 
-typedef struct Fn80018CBCDraw {
+typedef struct BattleCharacterDrawAndAdvanceDraw {
     u32 words_00[3];
     f32 value_0C;
     u32 words_10[6];
-} Fn80018CBCDraw;
+} BattleCharacterDrawAndAdvanceDraw;
 
-typedef struct Fn800193B8Path {
+typedef struct BattleActorDeparturePhasesPath {
     char pad_00[0x10];
     char pad_0c[0x28];
     void *list_30;
-} Fn800193B8Path;
+} BattleActorDeparturePhasesPath;
 
-typedef struct Fn800193B8State {
+typedef struct BattleActorDeparturePhasesState {
     s8 id_00;
     char pad_01[1];
     s16 type_02;
@@ -354,22 +338,22 @@ typedef struct Fn800193B8State {
     s16 value_212;
     char pad_214[0x84];
     GuestPtr field_298;
-} Fn800193B8State;
+} BattleActorDeparturePhasesState;
 
-typedef struct Fn800193B8Inner {
+typedef struct BattleActorDeparturePhasesInner {
     char pad_00[0x10];
     GuestPtr path_10;
     char pad_14[0x38];
-    Fn800193B8State *state_4c;
-} Fn800193B8Inner;
+    BattleActorDeparturePhasesState *state_4c;
+} BattleActorDeparturePhasesInner;
 
-typedef struct Fn8001977CRecord {
+typedef struct BattlePartyCharacterWaitingTaskRecord {
     char pad_00[0x10];
     f32 value_10;
     f32 value_14;
-} Fn8001977CRecord;
+} BattlePartyCharacterWaitingTaskRecord;
 
-typedef struct Fn8001977CState {
+typedef struct BattlePartyCharacterWaitingTaskState {
     u8 field_00;
     char pad_01[0x1];
     s16 field_02;
@@ -398,25 +382,25 @@ typedef struct Fn8001977CState {
     f32 field_130;
     char pad_134[0x28];
     f32 field_15C;
-} Fn8001977CState;
+} BattlePartyCharacterWaitingTaskState;
 
-typedef struct Fn8001977CInner {
+typedef struct BattlePartyCharacterWaitingTaskInner {
     char pad_00[0x2C];
     s32 field_2C;
     char pad_30[0x1C];
-    Fn8001977CState *state_4C;
-} Fn8001977CInner;
+    BattlePartyCharacterWaitingTaskState *state_4C;
+} BattlePartyCharacterWaitingTaskInner;
 
 typedef SkiesTask SkiesTask;
-typedef struct Fn80019B70Payload {
+typedef struct BattleCharacterMotionSequenceTaskPayload {
     s8 index_00;
     char pad_01[0x3];
     SkiesTask *object_04;
     void *object_08;
     s16 values_0C[6];
-} Fn80019B70Payload;
+} BattleCharacterMotionSequenceTaskPayload;
 
-typedef struct Fn80019B70State {
+typedef struct BattleCharacterMotionSequenceTaskState {
     char pad_00[0x6];
     s16 field_06;
     char pad_08[0x10];
@@ -427,49 +411,49 @@ typedef struct Fn80019B70State {
     u32 flags_F0;
     char pad_F4[0x40];
     s32 field_134;
-} Fn80019B70State;
+} BattleCharacterMotionSequenceTaskState;
 
-typedef struct Fn80019B70Inner {
+typedef struct BattleCharacterMotionSequenceTaskInner {
     char pad_00[0x4C];
-    Fn80019B70State *state_4C;
-} Fn80019B70Inner;
+    BattleCharacterMotionSequenceTaskState *state_4C;
+} BattleCharacterMotionSequenceTaskInner;
 
-typedef struct Fn80019B70Task {
+typedef struct BattleCharacterMotionSequenceTaskTask {
     char pad_00[0x18];
     char state_18;
     unsigned char state_19;
     char pad_1A[0xA];
-    Fn80019B70Payload *payload_24;
-} Fn80019B70Task;
+    BattleCharacterMotionSequenceTaskPayload *payload_24;
+} BattleCharacterMotionSequenceTaskTask;
 
-typedef struct Fn80019D7CState {
+typedef struct BattleCharacterHandlerBootstrapDrawAState {
     char pad_00[0x2];
     s16 field_02;
     char pad_04[0x0E];
     s16 state_12;
     char pad_14[0xD4];
     s16 field_E8;
-} Fn80019D7CState;
+} BattleCharacterHandlerBootstrapDrawAState;
 
-typedef struct Fn80019D7CInner {
+typedef struct BattleCharacterHandlerBootstrapDrawAInner {
     char pad_00[0x4C];
-    Fn80019D7CState *state_4C;
-} Fn80019D7CInner;
+    BattleCharacterHandlerBootstrapDrawAState *state_4C;
+} BattleCharacterHandlerBootstrapDrawAInner;
 
-typedef struct Fn80019D7CPayload {
+typedef struct BattleCharacterHandlerBootstrapDrawAPayload {
     char pad_00[0x4];
     SkiesTask *object_04;
     SkiesTask *object_08;
     s16 field_0C;
     s16 field_0E;
-} Fn80019D7CPayload;
+} BattleCharacterHandlerBootstrapDrawAPayload;
 
-typedef struct Fn80019D7CTask {
+typedef struct BattleCharacterHandlerBootstrapDrawATask {
     char pad_00[0x24];
-    Fn80019D7CPayload *payload_24;
-} Fn80019D7CTask;
+    BattleCharacterHandlerBootstrapDrawAPayload *payload_24;
+} BattleCharacterHandlerBootstrapDrawATask;
 
-typedef struct Fn80019F0CState {
+typedef struct BattleActorArrivalDeparturePhasesState {
     s8 field_00;
     u8 pad_01[0x1];
     s16 field_02;
@@ -497,44 +481,44 @@ typedef struct Fn80019F0CState {
     s16 field_1F8;
     u8 pad_1FA[0x9E];
     GuestPtr field_298;
-} Fn80019F0CState;
+} BattleActorArrivalDeparturePhasesState;
 
-typedef struct Fn80019F0CModel {
+typedef struct BattleActorArrivalDeparturePhasesModel {
     u8 pad_00[0x10];
     char field_0C[0x28];
     void *field_30;
-} Fn80019F0CModel;
+} BattleActorArrivalDeparturePhasesModel;
 
-typedef struct Fn80019F0CInner {
+typedef struct BattleActorArrivalDeparturePhasesInner {
     u8 pad_00[0x10];
     GuestPtr model_10;
     u8 pad_14[0x38];
-    Fn80019F0CState *state_4C;
-} Fn80019F0CInner;
+    BattleActorArrivalDeparturePhasesState *state_4C;
+} BattleActorArrivalDeparturePhasesInner;
 
-typedef struct Fn80019F0CObject {
+typedef struct BattleActorArrivalDeparturePhasesObject {
     u8 pad_00[0x24];
-    Fn80019F0CInner *inner_24;
-} Fn80019F0CObject;
+    BattleActorArrivalDeparturePhasesInner *inner_24;
+} BattleActorArrivalDeparturePhasesObject;
 
-typedef struct Record8001A4F0 {
+typedef struct BattlePartyCharacterTaskRecord {
     u8 pad_00[0x10];
     f32 value_10;
     f32 value_14;
-} Record8001A4F0;
+} BattlePartyCharacterTaskRecord;
 
-typedef struct Path8001A4F0 {
+typedef struct BattlePartyCharacterTaskPath {
     u8 pad_00[0x30];
     void *resource_30;
-} Path8001A4F0;
+} BattlePartyCharacterTaskPath;
 
-typedef union ActorId8001A4F0 {
+typedef union BattlePartyCharacterTaskActorId {
     s8 signed_value;
     u8 unsigned_value;
-} ActorId8001A4F0;
+} BattlePartyCharacterTaskActorId;
 
-typedef struct State8001A4F0 {
-    ActorId8001A4F0 id_00;
+typedef struct BattlePartyCharacterTaskState {
+    BattlePartyCharacterTaskActorId id_00;
     u8 pad_01;
     s16 animation_02;
     u8 pad_04[2];
@@ -571,25 +555,25 @@ typedef struct State8001A4F0 {
     u32 retry_214;
     u8 pad_218[0x80];
     u32 handle_298;
-} State8001A4F0;
+} BattlePartyCharacterTaskState;
 
-typedef struct Inner8001A4F0 {
+typedef struct BattlePartyCharacterTaskInner {
     u8 pad_00[0x10];
     GuestPtr path_10;
     u8 pad_14[0x18];
     s32 field_2C;
     u8 pad_30[0x18];
     GuestPtr field_48;
-    State8001A4F0 *state_4C;
-} Inner8001A4F0;
+    BattlePartyCharacterTaskState *state_4C;
+} BattlePartyCharacterTaskInner;
 
-typedef struct Object8001A4F0 {
+typedef struct BattlePartyCharacterTaskObject {
     u8 pad_00[0x24];
-    Inner8001A4F0 *inner_24;
-} Object8001A4F0;
+    BattlePartyCharacterTaskInner *inner_24;
+} BattlePartyCharacterTaskObject;
 
-typedef struct State8001AB60 {
-    ActorId8001A4F0 id_00;
+typedef struct BattleEnemyCharacterTaskState {
+    BattlePartyCharacterTaskActorId id_00;
     u8 pad_01;
     s16 animation_02;
     u8 pad_04[2];
@@ -639,9 +623,9 @@ typedef struct State8001AB60 {
     u32 retry_214;
     u8 pad_218[0x80];
     u32 handle_298;
-} State8001AB60;
+} BattleEnemyCharacterTaskState;
 
-typedef struct Inner8001AB60 {
+typedef struct BattleEnemyCharacterTaskInner {
     u8 pad_00[0x10];
     GuestPtr path_10;
     u8 pad_14[8];
@@ -651,54 +635,40 @@ typedef struct Inner8001AB60 {
     u8 pad_28[4];
     u32 field_2C;
     u8 pad_30[0x1C];
-    State8001AB60 *state_4C;
-} Inner8001AB60;
+    BattleEnemyCharacterTaskState *state_4C;
+} BattleEnemyCharacterTaskInner;
 
-typedef struct Object8001AB60 {
+typedef struct BattleEnemyCharacterTaskObject {
     u8 pad_00[0x24];
-    Inner8001AB60 *inner_24;
-} Object8001AB60;
+    BattleEnemyCharacterTaskInner *inner_24;
+} BattleEnemyCharacterTaskObject;
 
-typedef struct Inner8001B1B0 {
+typedef struct BattlePartyCharacterActingTaskInner {
     u8 pad_00[0x10];
     GuestPtr path_10;
     u8 pad_14[0x18];
     s32 field_2C;
     u8 pad_30[0x1C];
-    State8001A4F0 *state_4C;
-} Inner8001B1B0;
+    BattlePartyCharacterTaskState *state_4C;
+} BattlePartyCharacterActingTaskInner;
 
-typedef struct Object8001B1B0 {
+typedef struct BattlePartyCharacterActingTaskObject {
     u8 pad_00[0x24];
-    Inner8001B1B0 *inner_24;
-} Object8001B1B0;
+    BattlePartyCharacterActingTaskInner *inner_24;
+} BattlePartyCharacterActingTaskObject;
 
-typedef struct Global8001B1B0 {
+typedef struct BattlePartyCharacterActingTaskGlobal {
     u8 pad_00[0x68];
     u32 field_68;
     u8 pad_6C[0x80];
     f32 scale_EC;
-} Global8001B1B0;
+} BattlePartyCharacterActingTaskGlobal;
 
 typedef struct {
     char pad_00[0x08];
     u32 flags_08;
     char pad_0C[0x0C];
 } IndexedEntry;
-
-typedef struct {
-    char pad_00[0x06];
-    s16 state_06;
-    s16 state_08;
-    char pad_0A[0x16];
-    s16 state_20;
-    char pad_22[0x04];
-    s16 state_26;
-    char pad_28[0xB4];
-    GuestPtr entries_DC;
-    char pad_E0[0x0C];
-    u32 flags_EC;
-} State;
 
 typedef struct {
     char pad0[0x10];
@@ -715,25 +685,21 @@ typedef struct {
     Inner *inner;
 } Outer;
 
-typedef struct StateRecord_8001BC38 {
+typedef struct BattleActorAnimationInSixGroupsStateRecord {
     char pad0[0x2];
     s16 state_2;
-} StateRecord_8001BC38;
+} BattleActorAnimationInSixGroupsStateRecord;
 
-typedef struct Inner_8001BC38 {
+typedef struct BattleActorAnimationInSixGroupsInner {
     char pad0[0x4c];
-    StateRecord_8001BC38 *state;
-} Inner_8001BC38;
+    BattleActorAnimationInSixGroupsStateRecord *state;
+} BattleActorAnimationInSixGroupsInner;
 
 typedef struct Fn8001BCC8Inner Fn8001BCC8Inner;
 
 typedef struct Fn8001BCC8Object Fn8001BCC8Object;
 
-typedef struct Fn8001BCC8State {
-    s8 index_00;
-} Fn8001BCC8State;
-
-typedef struct Fn8001BE2CState {
+typedef struct BattleCharacterStartQueuedActionState {
     s8 id;
     u8 pad_01[3];
     s8 player;
@@ -761,26 +727,14 @@ typedef struct Fn8001BE2CState {
     u32 field_134;
     u8 pad_138[0xA4];
     GuestPtr handle_1DC;
-} Fn8001BE2CState;
+} BattleCharacterStartQueuedActionState;
 
-typedef struct Fn8001BE2CInner {
+typedef struct BattleCharacterStartQueuedActionInner {
     u8 pad_00[0x4C];
-    Fn8001BE2CState *state;
-} Fn8001BE2CInner;
+    BattleCharacterStartQueuedActionState *state;
+} BattleCharacterStartQueuedActionInner;
 
-typedef struct Fn8001C12CData {
-    char pad_00[0x06];
-    s16 state_06;
-} Fn8001C12CData;
-
-typedef struct Fn8001C12CInner {
-    char pad_00[0x10];
-    GuestPtr path_10;           /* the registry node */
-    char pad_14[0x38];
-    Fn8001C12CData *data_4C;
-} Fn8001C12CInner;
-
-typedef struct State8001C1F0 {
+typedef struct BattleActorStateAllowsModeState {
     s8 index_00;
     char pad_01[5];
     s16 mode_06;
@@ -788,12 +742,12 @@ typedef struct State8001C1F0 {
     s16 state_4A;
     char pad_4C[0xA4];
     u32 flags_f0;
-} State8001C1F0;
+} BattleActorStateAllowsModeState;
 
-typedef struct Inner8001C1F0 {
+typedef struct BattleActorStateAllowsModeInner {
     char pad_00[0x4C];
-    State8001C1F0 *state_4C;
-} Inner8001C1F0;
+    BattleActorStateAllowsModeState *state_4C;
+} BattleActorStateAllowsModeInner;
 
 typedef struct FlagBlock {
     char pad0[0xEC];
@@ -802,91 +756,67 @@ typedef struct FlagBlock {
     u32 flags_f4;
 } FlagBlock;
 
-typedef struct Inner_8001C31C {
+typedef struct BattleActorClearPendingActionBitsInner {
     char pad0[0x4C];
     FlagBlock *flags;
-} Inner_8001C31C;
+} BattleActorClearPendingActionBitsInner;
 
-typedef struct FlagBlock_8001C348 {
+typedef struct BattleActorDeriveRequestBitsFlagBlock {
     char pad0[0x4A];
     s16 mode;
     char pad4C[0xA0];
     u32 flags_ec;
     u32 flags_f0;
     u32 flags_f4;
-} FlagBlock_8001C348;
+} BattleActorDeriveRequestBitsFlagBlock;
 
-typedef struct Inner_8001C348 {
+typedef struct BattleActorDeriveRequestBitsInner {
     char pad0[0x4C];
-    FlagBlock_8001C348 *flags;
-} Inner_8001C348;
+    BattleActorDeriveRequestBitsFlagBlock *flags;
+} BattleActorDeriveRequestBitsInner;
 
-typedef struct Entry8001C410 {
+typedef struct BattleObjectSetModeFromRecordEntry {
     char pad0[2];
     s16 type;
     char pad4[4];
     u32 flags;
     char padC[0xC];
-} Entry8001C410;
+} BattleObjectSetModeFromRecordEntry;
 
 typedef BattleResourceEntry Level38001C410;
 
 typedef BattleResourceNode Level28001C410;
 
-typedef struct Level18001C410 {
+typedef struct BattleObjectSetModeFromRecordLevel1 {
     char pad0[0x10];
     GuestPtr level2;
     char pad14[0x30];
     unsigned char state44;
-} Level18001C410;
+} BattleObjectSetModeFromRecordLevel1;
 
-typedef struct Fn8001C474Path {
+typedef struct BattleActorReactToHitPath {
     char pad_0[0x38];
     void *path;
-} Fn8001C474Path;
+} BattleActorReactToHitPath;
 
-typedef struct Fn8001C474Actor Fn8001C474Actor;
-typedef struct Fn8001C474State {
-    char pad_0[0x10];
-    GuestPtr path_owner;
-    char pad_14[0x38];
-    struct Fn8001C474Actor *actor;
-} Fn8001C474State;
-
-typedef struct Fn8001C474Obj {
+typedef struct BattleActorReactToHitObj {
     char pad_0[0x24];
-    Fn8001C474State *state;
-} Fn8001C474Obj;
+    BattleObject *state;
+} BattleActorReactToHitObj;
 
-typedef struct Fn8001C474Actor {
-    u8 player_id;
-    char pad_1[0x47];
-    s8 field_48;
-    s16 mode;
-    s16 field_4c;
-    char pad_4e[0x9E];
-    u32 flags_ec;
-    u32 flags_f0;
-    u32 flags_f4;
-    char pad_f8[0x10C];
-    s16 field_204;
-    char pad_206[0x92];
-    GuestPtr field_298;
-} Fn8001C474Actor;
-
-typedef struct Fn8001C6CCHeader {
+typedef struct BattleCharacterActionArchiveNameHeader {
     u8 pad_00[0x10];
     GuestPtr name_10;           /* the registry node */
     u8 pad_14[0x38];
     s16 *record_4C;
-} Fn8001C6CCHeader;
+} BattleCharacterActionArchiveNameHeader;
 
-typedef struct Fn8001C6CCObject {
+typedef struct BattleCharacterActionArchiveNameObject {
     u8 pad_00[0x24];
-    Fn8001C6CCHeader *header_24;
-} Fn8001C6CCObject;
+    BattleCharacterActionArchiveNameHeader *header_24;
+} BattleCharacterActionArchiveNameObject;
 
-typedef struct Fn8001C7E8State {
+typedef struct BattleActorRouteResultFlagsState {
     s8 value_00;
     u8 pad_01[5];
     s16 coordinate_06;
@@ -901,19 +831,19 @@ typedef struct Fn8001C7E8State {
     u8 pad_F0[0x11C];
     s16 selector_20C;
     s16 value_20E;
-} Fn8001C7E8State;
+} BattleActorRouteResultFlagsState;
 
-typedef struct Fn8001C7E8Inner {
+typedef struct BattleActorRouteResultFlagsInner {
     u8 pad_00[0x4C];
-    Fn8001C7E8State* state_4C;
-} Fn8001C7E8Inner;
+    BattleActorRouteResultFlagsState* state_4C;
+} BattleActorRouteResultFlagsInner;
 
-typedef struct Fn8001C7E8GlobalState {
+typedef struct BattleActorRouteResultFlagsGlobalState {
     u8 pad_00[0x3C];
     u32 flags_3C;
-} Fn8001C7E8GlobalState;
+} BattleActorRouteResultFlagsGlobalState;
 
-typedef struct Fn8001CAA8State {
+typedef struct BattleActorRouteDispatchState {
     s8 value_00;
     u8 pad_01[5];
     s16 coordinate_06;
@@ -932,21 +862,21 @@ typedef struct Fn8001CAA8State {
     s16 value_20E;
     u8 pad_210[0x88];
     GuestPtr field_298;
-} Fn8001CAA8State;
+} BattleActorRouteDispatchState;
 
-typedef struct Fn8001CAA8Inner {
+typedef struct BattleActorRouteDispatchInner {
     u8 pad_00[0x10];
     GuestPtr field_10;
     u8 pad_14[0x38];
-    Fn8001CAA8State *state_4C;
-} Fn8001CAA8Inner;
+    BattleActorRouteDispatchState *state_4C;
+} BattleActorRouteDispatchInner;
 
-typedef struct Fn8001CAA8Owner {
+typedef struct BattleActorRouteDispatchOwner {
     u8 pad_00[0x24];
-    Fn8001CAA8Inner *inner_24;
-} Fn8001CAA8Owner;
+    BattleActorRouteDispatchInner *inner_24;
+} BattleActorRouteDispatchOwner;
 
-typedef struct Fn8001CED0State {
+typedef struct BattleActorStartFollowUpRouteState {
     s8 value_00;
     u8 pad_01[5];
     s16 coordinate_06;
@@ -965,16 +895,16 @@ typedef struct Fn8001CED0State {
     s16 value_20E;
     u8 pad_210[0x88];
     void *field_298;
-} Fn8001CED0State;
+} BattleActorStartFollowUpRouteState;
 
-typedef struct Fn8001CED0Inner {
+typedef struct BattleActorStartFollowUpRouteInner {
     u8 pad_00[0x10];
     void *field_10;
     u8 pad_14[0x38];
-    Fn8001CED0State *state_4C;
-} Fn8001CED0Inner;
+    BattleActorStartFollowUpRouteState *state_4C;
+} BattleActorStartFollowUpRouteInner;
 
-typedef struct Entry8001D14C {
+typedef struct BattleCharacterFinishHistoryEntryEntry {
     s8 index;
     unsigned char pad_001[0x1F];
     s16 value;
@@ -984,13 +914,7 @@ typedef struct Entry8001D14C {
     u32 state;
     unsigned char pad_138[0xA4];
     GuestPtr handle;
-} Entry8001D14C;
-
-typedef struct Vec3f {
-    float x;
-    float y;
-    float z;
-} Vec3f;
+} BattleCharacterFinishHistoryEntryEntry;
 
 typedef struct PositionRecord {
     char pad0[8];
@@ -1013,56 +937,52 @@ typedef struct PositionState {
     PositionTable *table;
 } PositionState;
 
-_Static_assert(sizeof(Fn80017CB8Entry) == 0x18, "the .std records are 0x18 bytes");
-_Static_assert(__builtin_offsetof(State80017CB8, field_154) == 0x154 && __builtin_offsetof(State80017CB8, field_164) == 0x164, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Inner80017CB8, vec_34) == 0x34 && __builtin_offsetof(Inner80017CB8, field_44) == 0x44, "the model reference keeps retail offsets");
-_Static_assert(__builtin_offsetof(Inner80017CB8, state) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn800184F0Owner, y_1C) == 0x1C && __builtin_offsetof(Fn800184F0Owner, x_24) == 0x24, "the model reference keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn800184F0Owner, actor_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(sizeof(BattleCharacterDrawForRecordEntry) == 0x18, "the .std records are 0x18 bytes");
+_Static_assert(__builtin_offsetof(BattleCharacterDrawForRecordState, field_154) == 0x154 && __builtin_offsetof(BattleCharacterDrawForRecordState, field_164) == 0x164, "the battle state keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleCharacterDrawForRecordInner, vec_34) == 0x34 && __builtin_offsetof(BattleCharacterDrawForRecordInner, field_44) == 0x44, "the model reference keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleCharacterDrawForRecordInner, state) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleCharacterMarkGridCellsOwner, y_1C) == 0x1C && __builtin_offsetof(BattleCharacterMarkGridCellsOwner, x_24) == 0x24, "the model reference keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleCharacterMarkGridCellsOwner, actor_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
 _Static_assert(sizeof(TableEntry) == 0x18, "the .std records are 0x18 bytes");
-_Static_assert(__builtin_offsetof(State80018798, field_128) == 0x128 && __builtin_offsetof(State80018798, field_15c) == 0x15C, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Inner80018798, state) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(State80018868, field_74) == 0x74 && __builtin_offsetof(State80018868, field_154) == 0x154, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(State80018868, field_264) == 0x264 && __builtin_offsetof(State80018868, field_28c) == 0x28C, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Inner80018868, state) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(State80018AFC, field_68) == 0x68, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(State80018AFC, field_154) == 0x154, "the battle state keeps retail offsets");
-_Static_assert(sizeof(Fn80018CBCRecord) == 0x18, "the .std records are 0x18 bytes");
-_Static_assert(__builtin_offsetof(Fn80018CBCState, records_DC) == 0xDC && __builtin_offsetof(Fn80018CBCState, model_154) == 0x154, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn80018CBCState, matrix_1FC) == 0x1FC && __builtin_offsetof(Fn80018CBCState, result_296) == 0x296, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn80018CBCInner, position_1C) == 0x1C && __builtin_offsetof(Fn80018CBCAux, id_44) == 0x44, "the model references keep retail offsets");
-_Static_assert(__builtin_offsetof(Fn80018CBCInner, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn800193B8Path, pad_0c) == __builtin_offsetof(BattleResourceNode, name_10), "BattleResourceNode");
-_Static_assert(__builtin_offsetof(Fn800193B8Path, list_30) == __builtin_offsetof(BattleResourceNode, table_38), "BattleResourceNode");
-_Static_assert(__builtin_offsetof(Fn800193B8State, value_20c) == 0x20C, "the queued values are retail +0x20C");
-_Static_assert(__builtin_offsetof(Fn800193B8State, field_298) == 0x298, "the state's match list is retail +0x298");
-_Static_assert(__builtin_offsetof(Fn800193B8Inner, state_4c) == 0x50, "the battle state is host +0x50");
-_Static_assert(__builtin_offsetof(Fn8001977CState, flags_EC) == 0xEC, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn8001977CState, field_15C) == 0x15C, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn80019F0CModel, field_0C) == __builtin_offsetof(BattleResourceNode, name_10), "BattleResourceNode");
-_Static_assert(__builtin_offsetof(Fn80019F0CModel, field_30) == __builtin_offsetof(BattleResourceNode, table_38), "BattleResourceNode");
-_Static_assert(__builtin_offsetof(Fn80019F0CState, field_298) == 0x298, "the state's match list is retail +0x298");
-_Static_assert(__builtin_offsetof(Fn80019F0CInner, state_4C) == 0x50, "the battle state is host +0x50");
-_Static_assert(sizeof(State8001A4F0) == 0x29C, "the battle state keeps retail layout");
-_Static_assert(__builtin_offsetof(Inner8001A4F0, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(sizeof(State8001AB60) == 0x29C, "the battle state keeps retail layout");
-_Static_assert(__builtin_offsetof(Inner8001AB60, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Inner8001B1B0, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(State, flags_EC) == 0xEC, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn8001BE2CState, field_134) == 0x134 && __builtin_offsetof(Fn8001BE2CState, handle_1DC) == 0x1DC, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn8001BE2CInner, state) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn8001C12CInner, data_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(sizeof(Entry8001C410) == 0x18, "the .std records are 0x18 bytes");
-_Static_assert(__builtin_offsetof(Level18001C410, state44) == 0x44, "the model reference keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn8001C474Path, path) == __builtin_offsetof(BattleResourceNode, table_38), "BattleResourceNode");
-_Static_assert(__builtin_offsetof(Fn8001C474Actor, field_298) == 0x298, "the state's match list is retail +0x298");
-_Static_assert(__builtin_offsetof(Fn8001C474State, actor) == 0x50, "the battle state is host +0x50");
-_Static_assert(__builtin_offsetof(Fn8001C6CCHeader, record_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn8001C6CCObject, header_24) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(__builtin_offsetof(Fn8001CAA8State, field_298) == 0x298, "the state's match list is retail +0x298");
-_Static_assert(__builtin_offsetof(Fn8001CAA8Inner, state_4C) == 0x50, "the battle state is host +0x50");
-_Static_assert(__builtin_offsetof(struct Fn8001CED0Inner, state_4C) == 0x50, "the battle state is host +0x50");
-_Static_assert(__builtin_offsetof(Entry8001D14C, handle) == 0x1DC, "the battle state keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleCharacterSeedMotionScalarsState, field_128) == 0x128 && __builtin_offsetof(BattleCharacterSeedMotionScalarsState, field_15c) == 0x15C, "the battle state keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleCharacterSeedMotionScalarsInner, state) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleCharacterDrawSecondPassState, field_74) == 0x74 && __builtin_offsetof(BattleCharacterDrawSecondPassState, field_154) == 0x154, "the battle state keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleCharacterDrawSecondPassState, field_264) == 0x264 && __builtin_offsetof(BattleCharacterDrawSecondPassState, field_28c) == 0x28C, "the battle state keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleCharacterDrawSecondPassInner, state) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleCharacterDrawShadowPassState, field_68) == 0x68, "the battle state keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleCharacterDrawShadowPassState, field_154) == 0x154, "the battle state keeps retail offsets");
+_Static_assert(sizeof(BattleCharacterDrawAndAdvanceRecord) == 0x18, "the .std records are 0x18 bytes");
+_Static_assert(__builtin_offsetof(BattleCharacterDrawAndAdvanceState, records_DC) == 0xDC && __builtin_offsetof(BattleCharacterDrawAndAdvanceState, model_154) == 0x154, "the battle state keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleCharacterDrawAndAdvanceState, matrix_1FC) == 0x1FC && __builtin_offsetof(BattleCharacterDrawAndAdvanceState, result_296) == 0x296, "the battle state keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleCharacterDrawAndAdvanceInner, position_1C) == 0x1C && __builtin_offsetof(BattleCharacterDrawAndAdvanceAux, id_44) == 0x44, "the model references keep retail offsets");
+_Static_assert(__builtin_offsetof(BattleCharacterDrawAndAdvanceInner, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleActorDeparturePhasesPath, pad_0c) == __builtin_offsetof(BattleResourceNode, name_10), "BattleResourceNode");
+_Static_assert(__builtin_offsetof(BattleActorDeparturePhasesPath, list_30) == __builtin_offsetof(BattleResourceNode, table_38), "BattleResourceNode");
+_Static_assert(__builtin_offsetof(BattleActorDeparturePhasesState, value_20c) == 0x20C, "the queued values are retail +0x20C");
+_Static_assert(__builtin_offsetof(BattleActorDeparturePhasesState, field_298) == 0x298, "the state's match list is retail +0x298");
+_Static_assert(__builtin_offsetof(BattleActorDeparturePhasesInner, state_4c) == 0x50, "the battle state is host +0x50");
+_Static_assert(__builtin_offsetof(BattlePartyCharacterWaitingTaskState, flags_EC) == 0xEC, "the battle state keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattlePartyCharacterWaitingTaskState, field_15C) == 0x15C, "the battle state keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleActorArrivalDeparturePhasesModel, field_0C) == __builtin_offsetof(BattleResourceNode, name_10), "BattleResourceNode");
+_Static_assert(__builtin_offsetof(BattleActorArrivalDeparturePhasesModel, field_30) == __builtin_offsetof(BattleResourceNode, table_38), "BattleResourceNode");
+_Static_assert(__builtin_offsetof(BattleActorArrivalDeparturePhasesState, field_298) == 0x298, "the state's match list is retail +0x298");
+_Static_assert(__builtin_offsetof(BattleActorArrivalDeparturePhasesInner, state_4C) == 0x50, "the battle state is host +0x50");
+_Static_assert(sizeof(BattlePartyCharacterTaskState) == 0x29C, "the battle state keeps retail layout");
+_Static_assert(__builtin_offsetof(BattlePartyCharacterTaskInner, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(sizeof(BattleEnemyCharacterTaskState) == 0x29C, "the battle state keeps retail layout");
+_Static_assert(__builtin_offsetof(BattleEnemyCharacterTaskInner, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattlePartyCharacterActingTaskInner, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleCharacterStartQueuedActionState, field_134) == 0x134 && __builtin_offsetof(BattleCharacterStartQueuedActionState, handle_1DC) == 0x1DC, "the battle state keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleCharacterStartQueuedActionInner, state) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(sizeof(BattleObjectSetModeFromRecordEntry) == 0x18, "the .std records are 0x18 bytes");
+_Static_assert(__builtin_offsetof(BattleObjectSetModeFromRecordLevel1, state44) == 0x44, "the model reference keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleActorReactToHitPath, path) == __builtin_offsetof(BattleResourceNode, table_38), "BattleResourceNode");
+_Static_assert(__builtin_offsetof(BattleCharacterActionArchiveNameHeader, record_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleCharacterActionArchiveNameObject, header_24) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(__builtin_offsetof(BattleActorRouteDispatchState, field_298) == 0x298, "the state's match list is retail +0x298");
+_Static_assert(__builtin_offsetof(BattleActorRouteDispatchInner, state_4C) == 0x50, "the battle state is host +0x50");
+_Static_assert(__builtin_offsetof(struct BattleActorStartFollowUpRouteInner, state_4C) == 0x50, "the battle state is host +0x50");
+_Static_assert(__builtin_offsetof(BattleCharacterFinishHistoryEntryEntry, handle) == 0x1DC, "the battle state keeps retail offsets");
 _Static_assert(sizeof(PositionRecord) == 0x34, "the model nodes are 0x34 bytes");
 _Static_assert(__builtin_offsetof(PositionState, table) == 0x50, "the state is the battle object's host pointer at +0x50");
 
@@ -1081,75 +1001,75 @@ extern void *task_layer4;
 extern unsigned char lbl_803482C8;
 
 extern s16 battle_action_id_range_group(s16 animation);
-extern s16 battle_match_dispatch_resource_tables(Fn8001C474Obj *obj, s32 arg1, s32 arg2, void *path, void *node);
+extern s16 battle_match_dispatch_resource_tables(BattleActorReactToHitObj *obj, s32 arg1, s32 arg2, void *path, void *node);
 extern s16 battle_match_dispatch_list_nodes(void *, int, int, void *, void *);
-extern s32 battle_match_dispatch_with_selectors(Fn8001C474Obj *obj, s32 arg1, s32 arg2, void *path, void *node, s32 build_node);
+extern s32 battle_match_dispatch_with_selectors(BattleActorReactToHitObj *obj, s32 arg1, s32 arg2, void *path, void *node, s32 build_node);
 extern void *battle_match_build_tree(void *resource);
-extern s32 battle_match_list_predicate(void *path, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, void *arg6);
-extern s32 battle_match_table_count(void *path, s32 arg1, s32 arg2, s16 arg3, s16 arg4);
+extern s32 battle_match_list_predicate(void *path, s32 first, s32 second, s32 arg3, s32 arg4, s32 arg5, void *arg6);
+extern s32 battle_match_table_count(void *path, s32 first, s32 second, s16 arg3, s16 arg4);
 extern s8 battle_active_status_value(u8 id);
 extern s8 battle_active_byte_value_normalised(u8 id);
 extern s8 battle_mode_result_code(void);
 extern s32 battle_slot_status_bits(u8 id, s32 mask);
-extern s32 battle_test_action_modes_in_mode7(Object8001B1B0 *object);
-extern void battle_character_swap_texture(Object8001B1B0 *object, s32 value);
-extern s32 battle_input_selected_object_ready(State8001A4F0 *state);
+extern s32 battle_test_action_modes_in_mode7(BattlePartyCharacterActingTaskObject *object);
+extern void battle_character_swap_texture(BattlePartyCharacterActingTaskObject *object, s32 value);
+extern s32 battle_input_selected_object_ready(BattlePartyCharacterTaskState *state);
 extern int battle_object_slot_active(SkiesTask *);
 extern s32 record_present_and_above_one(void *value);
 extern u32 battle_route_key_classify(s16 selector, s16 value);
 extern s32 battle_character_set_scale_from_record(u8 value);
 extern s32 battle_character_record_size(u8 value, f32 *destination);
 extern void battle_selection_pair_resolved(s16 *out0, s16 *out1);
-extern void battle_character_record_history_value(Fn800193B8State *);
-extern void battle_character_history_push(Fn8001BE2CState *state, s8 value);
-extern s16 battle_record_find_entry_30032(Object8001B1B0 *object, void *resource);
-extern void battle_record_apply_entry_30007(Fn80019F0CObject *object, s32 mode, void *value);
+extern void battle_character_record_history_value(BattleActorDeparturePhasesState *);
+extern void battle_character_history_push(BattleCharacterStartQueuedActionState *state, s8 value);
+extern s16 battle_record_find_entry_30032(BattlePartyCharacterActingTaskObject *object, void *resource);
+extern void battle_record_apply_entry_30007(BattleActorArrivalDeparturePhasesObject *object, s32 mode, void *value);
 extern s8 battle_actor_move_finished(SkiesTask *object);
-extern s32 battle_object_state_in_set_4_5_8_15_24(State8001A4F0 *state);
+extern s32 battle_object_state_in_set_4_5_8_15_24(BattlePartyCharacterTaskState *state);
 extern void battle_actor_start_motion(SkiesTask *object, s16 value);
-extern s8 battle_actor_choose_record_for_motion(Object8001A4F0 *object, s32 action, s16 *output, s32 slot);
+extern s8 battle_actor_choose_record_for_motion(BattlePartyCharacterTaskObject *object, s32 action, s16 *output, s32 slot);
 extern s32 battle_actor_turn_toward_target(SkiesTask *object);
-extern void battle_actor_face_origin(Object8001AB60 *object);
+extern void battle_actor_face_origin(BattleEnemyCharacterTaskObject *object);
 extern s16 battle_record_table_first_type0(TableEntry *table);
-extern s16 battle_actor_find_record_with_callback(Inner8001A4F0 *inner, s32, s32, s32, Record8001A4F0 *record, f32 scale);
+extern s16 battle_actor_find_record_with_callback(BattlePartyCharacterTaskInner *inner, s32, s32, s32, BattlePartyCharacterTaskRecord *record, f32 scale);
 extern s8 battle_name_classify_six_pairs(u8 *record);
 extern SkiesTask *battle_character_find_by_id(int index);
-extern void battle_actor_restore_pending_and_advance(Object8001B1B0 *object);
+extern void battle_actor_restore_pending_and_advance(BattlePartyCharacterActingTaskObject *object);
 extern s32 battle_status_window_test_mask(s16 index, u16 mask);
 extern s16 battle_slot_activity_mode(s16 index);
 extern void battle_status_window_clear_activity(s32 id);
 extern s32 battle_status_window_exists(s32 id);
 extern void battle_status_window_create_or_reset(s32 id);
-extern void battle_actor_resolve_queued_actions_second(Object8001A4F0 *object);
+extern void battle_actor_resolve_queued_actions_second(BattlePartyCharacterTaskObject *object);
 extern s8 battle_object_collect_responders(SkiesTask* owner, u32* result);
 extern void battle_object_response_flags(SkiesTask* owner, u32* result);
 extern s32 battle_mode_is_not_7(void);
-extern s8 battle_slot_status_code(u32 flags, Fn8001CAA8State *state);
-extern void battle_work_task_create_derived(Fn8001CAA8Owner *owner);
+extern s8 battle_slot_status_code(u32 flags, BattleActorRouteDispatchState *state);
+extern void battle_work_task_create_derived(BattleActorRouteDispatchOwner *owner);
 extern void battle_work_task_create(SkiesTask *, s32, s32, s8);
-extern s32 battle_command_source_classify(Fn8001CAA8Owner *owner);
+extern s32 battle_command_source_classify(BattleActorRouteDispatchOwner *owner);
 extern void battle_slot_set_activity_mode_guarded(int, s8, int, int);
 extern void battle_availability_bit_clear_if_inactive(s32 index);
 extern void battle_status_window_dispatch_gated(u8, s16);
 extern void battle_status_window_set_mask_gated(u8 index, s32 state);
 extern void battle_status_window_show_or_hide_gated(u8 index, int state);
 extern void battle_model_dispatch_op1(void *arg0, int arg1);
-extern void battle_model_dispatch_op2_scalar(void *arg0, void *arg1, f32 arg2, int arg3);
+extern void battle_model_dispatch_op2_scalar(void *owner, void *arg1, f32 arg2, int mode);
 extern void battle_model_dispatch_animation(void *arg0, void *arg1, f32 arg2, int arg3);
 extern void battle_model_dispatch_op2_scalar_alt(void *arg0, void *arg1, f32 arg2, int arg3);
-extern void battle_model_dispatch_op3_scalar(void *arg0, void *arg1, void *arg2, f32 arg3, int arg4);
-extern void battle_model_dispatch_op3_scalar_alt(void *arg0, void *arg1, void *arg2, f32 arg3, int arg4);
+extern void battle_model_dispatch_op3_scalar(void *owner, void *arg1, void *arg2, f32 arg3, int arg4);
+extern void battle_model_dispatch_op3_scalar_alt(void *owner, void *arg1, void *arg2, f32 arg3, int mode);
 extern int battle_render_get_secondary_mode(void);
 extern void battle_render_set_secondary_mode(int arg0);
 extern void battle_actor_apply_record_selection(void *arg0, int arg1);
-extern void battle_field_transition_start(Fn8001CAA8Owner *owner);
-extern void battle_stream_stop_actor(Object8001B1B0 *object);
+extern void battle_field_transition_start(BattleActorRouteDispatchOwner *owner);
+extern void battle_stream_stop_actor(BattlePartyCharacterActingTaskObject *object);
 extern s8 battle_actor_request_voice_for_mode(SkiesTask *, s16, s16, s16, s16);
 extern int battle_voice_is_ready(SkiesTask *);
-extern void battle_active_state_event_publish(Object8001A4F0 *object);
-extern s32 battle_character_start_read_ahead(Object8001B1B0 *object);
-extern void battle_object_submit_glow(Fn80018B80Arg *arg0);
-extern s32 point_in_triangle_xz(void *a, void *b, void *c, Fn80018178Vec *point);
+extern void battle_active_state_event_publish(BattlePartyCharacterTaskObject *object);
+extern s32 battle_character_start_read_ahead(BattlePartyCharacterActingTaskObject *object);
+extern void battle_object_submit_glow(BattleCharacterPushDrawContextArg *arg0);
+extern s32 point_in_triangle_xz(void *a, void *b, void *c, Vec3f *point);
 extern s32 float_step_toward_limit(f32 *current, f32 limit, f32 delta);
 extern void battle_vector_copy_words(u32 *source, u32 *destination);
 extern void battle_point_rotate_degrees(Vec3f *input, Vec3f *output, u32 *rotation);
@@ -1159,25 +1079,25 @@ extern s32 battle_resources_ready(void);
 extern s16 battle_resources_pending_total(int);
 extern s32 battle_registry_resources_loaded(void);
 extern void battle_vector_copy(f32 *source, f32 *destination);
-extern void battle_state_free_rotation_track(Fn80019F0CObject *object);
+extern void battle_state_free_rotation_track(BattleActorArrivalDeparturePhasesObject *object);
 extern void battle_actor_mirror_zero_value_flag(SkiesTask *object);
 extern s32 battle_actor_pending_bit31_done(SkiesTask *object);
 extern s32 battle_character_restart_looping_motion(SkiesTask *object);
-extern void battle_character_start_action_motion(Object8001A4F0 *object, s32 action, s32 slot);
-extern s32 battle_character_action_motion_id(Fn8001CAA8Owner *owner, s16 mode, s16 value);
+extern void battle_character_start_action_motion(BattlePartyCharacterTaskObject *object, s32 action, s32 slot);
+extern s32 battle_character_action_motion_id(BattleActorRouteDispatchOwner *owner, s16 mode, s16 value);
 extern unsigned char battle_move_targeting_code(s32 value);
 extern int float_store_zero_return_one(f32 *arg0, f32 arg1, f32 arg2);
 extern void battle_state_set_bit_800(void *arg0, u32 *arg1);
 extern void fog_turn_off(void);
-extern void draw_context_copy_current(Fn80018B80Context *context);
+extern void draw_context_copy_current(BattleCharacterPushDrawContextContext *context);
 extern s32 draw_context_pop(void *record);
-extern int draw_context_push(Fn80017CB8Context *context);
-extern void draw_context_init_default(Fn80017CB8Context *context);
+extern int draw_context_push(BattleCharacterDrawForRecordContext *context);
+extern void draw_context_init_default(BattleCharacterDrawForRecordContext *context);
 extern void deferred_reset_alpha_threshold(void);
 extern void deferred_set_alpha_threshold(u8 value);
 extern void sound_request_stop_by_id(s32 value);
 extern s32 music_queue_request(s32, s32, s32);
-extern Fn80018084Task *task_set_task(void *owner, void (*callback)(void));
+extern BattleCharacterHandlerStartMotionTaskTask *task_set_task(void *owner, void (*callback)(void));
 extern void fn_8025CB24(char *buffer, char *format, ...);
 extern s32 game_rand(void);
 extern void fn_8025F120(char *destination, char *source);
@@ -1185,40 +1105,40 @@ extern void light_bank1_to_view_space(void);
 extern void light_bank2_to_view_space(void);
 extern void render_matrix_multiply(void *destination, void *source);
 extern void render_matrix_rotate_x(int arg0, int arg1);
-extern void render_matrix_rotate_zyx(int arg0, u32 arg1, u32 arg2, u32 arg3);
+extern void render_matrix_rotate_zyx(int matrix, u32 arg1, u32 arg2, u32 arg3);
 extern void render_matrix_rotate_y(int arg0, int arg1);
 extern void render_matrix_rotate_z(int arg0, int arg1);
-extern void render_matrix_scale(int arg0, f32 x, f32 y, f32 z);
-extern void render_matrix_translate(int arg0, f32 x, f32 y, f32 z);
+extern void render_matrix_scale(int matrix, f32 x, f32 y, f32 z);
+extern void render_matrix_translate(int matrix, f32 x, f32 y, f32 z);
 extern s32 render_matrix_pop(void);
 extern s32 render_matrix_push(void);
 extern s32 render_texture_select_list(void *resource);
 extern void material_set_blend_override(int value);
 
-void battle_character_draw_for_record(Obj80017CB8 *obj, int index_wide);
+void battle_character_draw_for_record(BattleCharacterDrawForRecordObj *obj, int index_wide);
 void battle_character_handler_start_motion_task(SkiesTask *object);
 s32 battle_grid_collect_triangle(void *a, void *b, void *c, s8 *output);
-int battle_grid_character_at(Fn80018178Vec *vector, int mode_wide);
-int battle_point_xz_within_67_5(Fn80018178Vec *vector);
+int battle_grid_character_at(Vec3f *vector, int mode_wide);
+int battle_point_xz_within_67_5(Vec3f *vector);
 void battle_character_mark_grid_cells(SkiesTask *task);
 void battle_grid9_clear_value(int value_wide);
 void battle_object_table_float_pair(SkiesTask *object, f32 *first, f32 *second);
-void battle_character_seed_motion_scalars(Obj80018798 *obj);
-void battle_character_draw_second_pass(Obj80018868 *obj, f32 arg1, int subtype_wide);
-void battle_character_draw_shadow_pass(void *arg0, State80018AFC *state, Actor80018AFC *actor);
-int battle_character_push_draw_context(Fn80018B80Arg *arg0);
+void battle_character_seed_motion_scalars(BattleCharacterSeedMotionScalarsObj *obj);
+void battle_character_draw_second_pass(BattleCharacterDrawSecondPassObj *obj, f32 arg1, int subtype_wide);
+void battle_character_draw_shadow_pass(void *arg0, BattleCharacterDrawShadowPassState *state, BattleCharacterDrawShadowPassActor *actor);
+int battle_character_push_draw_context(BattleCharacterPushDrawContextArg *arg0);
 void battle_character_pop_draw_context(void);
-void battle_character_draw_and_advance(SkiesTask *object, int index_wide, int mode_wide, Fn80018CBCAux *aux, int kind_wide);
+void battle_character_draw_and_advance(SkiesTask *object, int index_wide, int mode_wide, BattleCharacterDrawAndAdvanceAux *aux, int kind_wide);
 void battle_actor_departure_phases(SkiesTask *object);
 void battle_party_character_waiting_task(SkiesTask *object);
-void battle_character_motion_sequence_task(Fn80019B70Task *task);
+void battle_character_motion_sequence_task(BattleCharacterMotionSequenceTaskTask *task);
 void battle_character_handler_bootstrap_draw_a(SkiesTask *object);
 void battle_character_handler_bootstrap_draw_b(SkiesTask *object);
-void battle_actor_arrival_departure_phases(Fn80019F0CObject *object);
-void battle_party_character_task(Object8001A4F0 *object);
-void battle_enemy_character_task(Object8001AB60 *object);
-void battle_party_character_acting_task(Object8001B1B0 *object);
-int battle_character_must_change_motion(State *state, int entry_index_wide, int expected_state_06_wide, int expected_state_08_wide);
+void battle_actor_arrival_departure_phases(BattleActorArrivalDeparturePhasesObject *object);
+void battle_party_character_task(BattlePartyCharacterTaskObject *object);
+void battle_enemy_character_task(BattleEnemyCharacterTaskObject *object);
+void battle_party_character_acting_task(BattlePartyCharacterActingTaskObject *object);
+int battle_character_must_change_motion(BattleState *state, int entry_index_wide, int expected_state_06_wide, int expected_state_08_wide);
 int battle_actor_state_not_10_17_1d(Outer *obj);
 int battle_actor_animation_in_six_groups(SkiesTask *obj);
 int battle_character_is_acting(int value_wide);
@@ -1228,19 +1148,19 @@ int battle_actor_state_allows_mode(SkiesTask *obj);
 void battle_actor_clear_pending_action_bits(SkiesTask *obj);
 void battle_actor_derive_request_bits(SkiesTask *obj);
 void battle_object_set_mode_from_record(SkiesTask *obj);
-void battle_actor_react_to_hit(Fn8001C474Obj *obj);
-void battle_character_action_archive_name(Fn8001C6CCObject *object, int kind_wide, int variant_wide, char *name);
+void battle_actor_react_to_hit(BattleActorReactToHitObj *obj);
+void battle_character_action_archive_name(BattleCharacterActionArchiveNameObject *object, int kind_wide, int variant_wide, char *name);
 int battle_character_action_archive_exists(void* first, void* second, void* third);
 int battle_actor_route_result_flags(SkiesTask* owner);
-void battle_actor_route_dispatch(Fn8001CAA8Owner *owner);
+void battle_actor_route_dispatch(BattleActorRouteDispatchOwner *owner);
 void battle_actor_start_follow_up_route(SkiesTask *owner);
-void battle_character_finish_history_entry(Entry8001D14C *entry);
+void battle_character_finish_history_entry(BattleCharacterFinishHistoryEntryEntry *entry);
 void battle_object_copy_position_1c(SkiesTask* object, float *output);
 void battle_character_last_node_position(SkiesTask *object, Vec3f *position);
 
 /* --- 0x80017CB8: draw a battle character for a record and advance its motion --- */
 
-#define ENTRIES(state) ((Fn80017CB8Entry *)HOST((state)->entries_dc))
+#define ENTRIES(state) ((BattleCharacterDrawForRecordEntry *)HOST((state)->entries_dc))
 
 /*
  * Departure from the decomp: the battle object is the host battle object
@@ -1272,11 +1192,11 @@ void battle_character_last_node_position(SkiesTask *object, Vec3f *position);
    translate/rotate/scale, draws through the clip/blend helpers plus an
    optional shadow pass, snaps the height and sets flag_70 when done. */
 
-void battle_character_draw_for_record(Obj80017CB8 *obj, int index_wide) {
+void battle_character_draw_for_record(BattleCharacterDrawForRecordObj *obj, int index_wide) {
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn80017CB8Context context;
-    Inner80017CB8 *inner = ((Inner80017CB8 *)TASK_SLOT0(obj));
-    State80017CB8 *state = inner->state;
+    BattleCharacterDrawForRecordContext context;
+    BattleCharacterDrawForRecordInner *inner = ((BattleCharacterDrawForRecordInner *)TASK_SLOT0(obj));
+    BattleCharacterDrawForRecordState *state = inner->state;
     f32 saved;
     u32 flags;
 
@@ -1426,11 +1346,11 @@ void battle_character_draw_for_record(Obj80017CB8 *obj, int index_wide) {
  * Confirmed: read from the code and its existing comment; not traced in a run
  */
 void battle_character_handler_start_motion_task(SkiesTask *object) {
-    Fn80018084State *state = ((Fn80018084Inner *)TASK_SLOT0(object))->state;
+    BattleCharacterHandlerStartMotionTaskState *state = ((BattleCharacterHandlerStartMotionTaskInner *)TASK_SLOT0(object))->state;
 
     switch (state->state_12) {
     case 0: {
-        Fn80018084Task *task;
+        BattleCharacterHandlerStartMotionTaskTask *task;
 
         battle_actor_turn_toward_target(object);
         task = task_set_task(task_layer4, battle_character_motion_sequence_task);
@@ -1479,7 +1399,7 @@ s32 battle_grid_collect_triangle(void *a, void *b, void *c, s8 *output) {
     s8 id;
     s8 column;
     s8 i;
-    Fn80018178Vec point;
+    Vec3f point;
 
     for (i = 0; i < 14; i++) {
         output[i] = -1;
@@ -1532,14 +1452,14 @@ s32 battle_grid_collect_triangle(void *a, void *b, void *c, s8 *output) {
  *   at the cells of the characters' positions at every snapshot.
  */
 
-int battle_grid_character_at(Fn80018178Vec *vector, int mode_wide) { s8 mode = (s8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
+int battle_grid_character_at(Vec3f *vector, int mode_wide) { s8 mode = (s8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
     f32 offset = 67.5f;
     f32 scale = 15.0f;
     s16 x = (s16)((offset + vector->x) / scale);
     s16 z = (s16)((offset + vector->z) / scale);
     s8 index;
     SkiesTask *object;
-    Fn80018398State *state;
+    BattleState *state;
 
     if (x < 0 || z < 0 || x >= 9 || z >= 9) {
         return -1;
@@ -1555,7 +1475,7 @@ int battle_grid_character_at(Fn80018178Vec *vector, int mode_wide) { s8 mode = (
         return (u8)battle_state.grid[x][z];
     }
 
-    state = ((Fn80018398Middle *)TASK_SLOT0(object))->state_4C;
+    state = ((BattleObject *)TASK_SLOT0(object))->state;
     if (mode == 0) {
         if ((state->flags_EC & 0x00400000) != 0) {
             return -1;
@@ -1577,7 +1497,7 @@ int battle_grid_character_at(Fn80018178Vec *vector, int mode_wide) { s8 mode = (
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-int battle_point_xz_within_67_5(Fn80018178Vec *vector) {
+int battle_point_xz_within_67_5(Vec3f *vector) {
     f32 value = vector->x;
     f32 upper = 67.5f;
 
@@ -1630,12 +1550,12 @@ static inline void clear_cells(int id_wide) {
 }
 
 void battle_character_mark_grid_cells(SkiesTask *task) {
-    Fn800184F0Actor *actor;
-    Fn800184F0Owner *owner;
+    BattleCharacterMarkGridCellsActor *actor;
+    BattleCharacterMarkGridCellsOwner *owner;
     s16 row;
     s16 col;
 
-    owner = ((Fn800184F0Owner *)TASK_SLOT0(task));
+    owner = ((BattleCharacterMarkGridCellsOwner *)TASK_SLOT0(task));
     actor = owner->actor_4C;
 
     if ((actor->flags_EC & 0x100) != 0 && battle_name_classify_six_pairs((u8 *)((BattleResourceNode *)HOST(owner->record_10))->name_10) < 0) {
@@ -1716,7 +1636,7 @@ void battle_object_table_float_pair(SkiesTask *object, f32 *first, f32 *second) 
     if (object == 0) {
         return;
     }
-    index = ((Fn80018764Data *)TASK_SLOT0(object))->index_00;
+    index = ((BattleObjectTableFloatPairData *)TASK_SLOT0(object))->index_00;
     *first = battle_setup.slots[index].x;
     *second = battle_setup.slots[index].z;
 }
@@ -1739,9 +1659,9 @@ void battle_object_table_float_pair(SkiesTask *object, f32 *first, f32 *second) 
 /* Seeds actor timing scalars: +0x128/+0x12C from the first type-0 record,
    +0x130 from the kind-1 action record (scaled by battle_state + 0xEC),
    then refreshes +0x15C and the inner vector via battle_character_record_size/battle_character_set_scale_from_record. */
-void battle_character_seed_motion_scalars(Obj80018798 *obj) {
-    Inner80018798 *inner = ((Inner80018798 *)TASK_SLOT0(obj));
-    State80018798 *state = inner->state;
+void battle_character_seed_motion_scalars(BattleCharacterSeedMotionScalarsObj *obj) {
+    BattleCharacterSeedMotionScalarsInner *inner = ((BattleCharacterSeedMotionScalarsInner *)TASK_SLOT0(obj));
+    BattleCharacterSeedMotionScalarsState *state = inner->state;
     TableEntry *table = HOST(state->table_dc);
     TableEntry *entry = table + battle_record_table_first_type0(table);
 
@@ -1749,7 +1669,7 @@ void battle_character_seed_motion_scalars(Obj80018798 *obj) {
     /* battle_state + 0xEC: battle scale (1.5f after battle_field_state_reset) */
     state->field_12c = *(float *)(((u8 *)&battle_state) + 0xec) * entry->value_10;
 
-    entry = table + ((s16 (*)(Inner80018798 *, int, int, int))battle_actor_find_record_with_callback)(inner, 1, -1, 1);
+    entry = table + ((s16 (*)(BattleCharacterSeedMotionScalarsInner *, int, int, int))battle_actor_find_record_with_callback)(inner, 1, -1, 1);
     if (entry->value_10 != 0.0f) {
         state->field_130 = *(float *)(((u8 *)&battle_state) + 0xec) * entry->value_10;
     } else {
@@ -1788,11 +1708,11 @@ void battle_character_seed_motion_scalars(Obj80018798 *obj) {
 /* Second-pass draw of an actor (from battle_character_draw_and_advance when state flag 0x4000000
    of +0x50 is set) with its own transform at +0x264..+0x28C; `subtype` picks
    the draw helper and a negative value skips the pass. */
-void battle_character_draw_second_pass(Obj80018868 *obj, f32 arg1, int subtype_wide) {
+void battle_character_draw_second_pass(BattleCharacterDrawSecondPassObj *obj, f32 arg1, int subtype_wide) {
     s8 subtype = (s8)subtype_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn80018868Context context;
-    Inner80018868 *inner;
-    State80018868 *state;
+    BattleCharacterDrawSecondPassContext context;
+    BattleCharacterDrawSecondPassInner *inner;
+    BattleCharacterDrawSecondPassState *state;
     void *owner;
     int high;
     int low;
@@ -1800,7 +1720,7 @@ void battle_character_draw_second_pass(Obj80018868 *obj, f32 arg1, int subtype_w
     u32 mask;
 
     if (subtype >= 0) {
-        inner = ((Inner80018868 *)TASK_SLOT0(obj));
+        inner = ((BattleCharacterDrawSecondPassInner *)TASK_SLOT0(obj));
         state = inner->state;
         owner = HOST(inner->field_00);
 
@@ -1930,8 +1850,8 @@ void battle_character_draw_second_pass(Obj80018868 *obj, f32 arg1, int subtype_w
 
 /* Shadow pass of battle_character_draw_for_record as a standalone call: clears state flag
    0x02000000 (battle_actor_apply_record_selection) and draws the clip frame with context value -0.8f. */
-void battle_character_draw_shadow_pass(void *arg0, State80018AFC *state, Actor80018AFC *actor) {
-    Fn80018868Context context;
+void battle_character_draw_shadow_pass(void *arg0, BattleCharacterDrawShadowPassState *state, BattleCharacterDrawShadowPassActor *actor) {
+    BattleCharacterDrawSecondPassContext context;
 
     battle_actor_apply_record_selection(arg0, -1);
     draw_context_init_default(&context);
@@ -1950,8 +1870,8 @@ void battle_character_draw_shadow_pass(void *arg0, State80018AFC *state, Actor80
    copies its four floats and words into the current template record and
    applies the colour effect when +0x30 is set. Returns 0 when the stack is
    full; the caller pops with draw_context_pop. */
-int battle_character_push_draw_context(Fn80018B80Arg *arg0) {
-    Fn80018B80Context context;
+int battle_character_push_draw_context(BattleCharacterPushDrawContextArg *arg0) {
+    BattleCharacterPushDrawContextContext context;
 
     draw_context_copy_current(&context);
     context.flags_00 |= 0x800;
@@ -2003,7 +1923,7 @@ void battle_character_pop_draw_context(void) {
 
 /* --- 0x80018CBC: draw a battle character and advance its motion --- */
 
-#define RECORDS(state) ((Fn80018CBCRecord *)HOST((state)->records_DC))
+#define RECORDS(state) ((BattleCharacterDrawAndAdvanceRecord *)HOST((state)->records_DC))
 
 /*
  * Departure from the decomp: the battle object is the host battle object (battle_object.h): its
@@ -2033,15 +1953,15 @@ void battle_character_pop_draw_context(void) {
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-void battle_character_draw_and_advance(SkiesTask *object, int index_wide, int mode_wide, Fn80018CBCAux *aux, int kind_wide)
+void battle_character_draw_and_advance(SkiesTask *object, int index_wide, int mode_wide, BattleCharacterDrawAndAdvanceAux *aux, int kind_wide)
 {
     /* skies: narrowed on entry, as on PowerPC */
     s16 index = (s16)index_wide;
     s16 mode = (s16)mode_wide;
     s16 kind = (s16)kind_wide;
     s32 k;
-    Fn80018CBCInner *inner;
-    Fn80018CBCState *state;
+    BattleCharacterDrawAndAdvanceInner *inner;
+    BattleCharacterDrawAndAdvanceState *state;
     void *model;
     s32 id;
     s8 result = -1;
@@ -2050,8 +1970,8 @@ void battle_character_draw_and_advance(SkiesTask *object, int index_wide, int mo
     s32 flag;
     s32 matched;
     u32 *flags;
-    Fn80018CBCDraw shadow;
-    Fn80018CBCDraw overlay;
+    BattleCharacterDrawAndAdvanceDraw shadow;
+    BattleCharacterDrawAndAdvanceDraw overlay;
     f32 height;
     f32 value;
 
@@ -2086,7 +2006,7 @@ void battle_character_draw_and_advance(SkiesTask *object, int index_wide, int mo
         break;
     }
 
-    inner = ((Fn80018CBCInner *)TASK_SLOT0(object));
+    inner = ((BattleCharacterDrawAndAdvanceInner *)TASK_SLOT0(object));
     state = inner->state_4C;
     switch (mode) {
     case 0:
@@ -2223,9 +2143,9 @@ void battle_character_draw_and_advance(SkiesTask *object, int index_wide, int mo
                     state->frame_68 -= RECORDS(state)[index].step_14;
                 }
             }
-            if (state->frame_68 > (f32)((Fn80018CBCClip *)HOST(state->clip_5C))->count_04 - 1.0f) {
+            if (state->frame_68 > (f32)((BattleCharacterDrawAndAdvanceClip *)HOST(state->clip_5C))->count_04 - 1.0f) {
                 if (RECORDS(state)[index].flags_08 & 0x8000000) {
-                    state->frame_68 = (f32)((Fn80018CBCClip *)HOST(state->clip_5C))->count_04 - 1.0f;
+                    state->frame_68 = (f32)((BattleCharacterDrawAndAdvanceClip *)HOST(state->clip_5C))->count_04 - 1.0f;
                 } else {
                     state->frame_68 = 0.0f;
                 }
@@ -2271,7 +2191,7 @@ void battle_character_draw_and_advance(SkiesTask *object, int index_wide, int mo
 
 /* --- 0x800193B8: actor departure phase machine --- */
 
-#define PATH(inner) ((Fn800193B8Path *)HOST((inner)->path_10))
+#define PATH(inner) ((BattleActorDeparturePhasesPath *)HOST((inner)->path_10))
 
 /*
  * Departure from the decomp: the battle
@@ -2316,8 +2236,8 @@ static inline void fn_800193B8_clear_cells(int member_wide)
 }
 
 void battle_actor_departure_phases(SkiesTask *object) {
-    Fn800193B8Inner *inner = ((Fn800193B8Inner *)TASK_SLOT0(object));
-    Fn800193B8State *state = inner->state_4c;
+    BattleActorDeparturePhasesInner *inner = ((BattleActorDeparturePhasesInner *)TASK_SLOT0(object));
+    BattleActorDeparturePhasesState *state = inner->state_4c;
     void *route_list = PATH(inner)->list_30;
     void *list;
 
@@ -2440,9 +2360,9 @@ void battle_actor_departure_phases(SkiesTask *object) {
 
 void battle_party_character_waiting_task(SkiesTask *object)
 {
-    Fn8001977CInner *inner = ((Fn8001977CInner *)TASK_SLOT0(object));
-    Fn8001977CState *state = inner->state_4C;
-    Fn8001977CRecord *records;
+    BattlePartyCharacterWaitingTaskInner *inner = ((BattlePartyCharacterWaitingTaskInner *)TASK_SLOT0(object));
+    BattlePartyCharacterWaitingTaskState *state = inner->state_4C;
+    BattlePartyCharacterWaitingTaskRecord *records;
     s16 index;
     s16 result;
     s16 output;
@@ -2452,12 +2372,12 @@ void battle_party_character_waiting_task(SkiesTask *object)
     case 0: {
         BattleGlobals *global;
 
-        records = (Fn8001977CRecord *)HOST(state->records_DC);
-        index = ((s32 (*)(Fn8001977CRecord *))battle_record_table_first_type0)(records);
+        records = (BattlePartyCharacterWaitingTaskRecord *)HOST(state->records_DC);
+        index = ((s32 (*)(BattlePartyCharacterWaitingTaskRecord *))battle_record_table_first_type0)(records);
         global = &battle_state;
         state->field_128 = records[index].value_14;
         state->field_12C = global->scale * records[index].value_10;
-        index = ((s16 (*)(Fn8001977CInner *, s16, s16, s8))battle_actor_find_record_with_callback)(inner, 1, -1, 1);
+        index = ((s16 (*)(BattlePartyCharacterWaitingTaskInner *, s16, s16, s8))battle_actor_find_record_with_callback)(inner, 1, -1, 1);
         value = records[index].value_10;
         if (value != 0.0f) {
             state->field_130 = global->scale * records[index].value_10;
@@ -2587,9 +2507,9 @@ state_machine_common:
  * Side effects: writes the object and task.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void battle_character_motion_sequence_task(Fn80019B70Task *task) {
-    Fn80019B70Payload *payload = task->payload_24;
-    Fn80019B70State *state = ((Fn80019B70Inner *)TASK_SLOT0(payload->object_04))->state_4C;
+void battle_character_motion_sequence_task(BattleCharacterMotionSequenceTaskTask *task) {
+    BattleCharacterMotionSequenceTaskPayload *payload = task->payload_24;
+    BattleCharacterMotionSequenceTaskState *state = ((BattleCharacterMotionSequenceTaskInner *)TASK_SLOT0(payload->object_04))->state_4C;
 
     if (payload->values_0C[0] == 0) {
         task->state_19 = 4;
@@ -2700,11 +2620,11 @@ void battle_character_motion_sequence_task(Fn80019B70Task *task) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 void battle_character_handler_bootstrap_draw_a(SkiesTask *object) {
-    Fn80019D7CState *state = ((Fn80019D7CInner *)TASK_SLOT0(object))->state_4C;
+    BattleCharacterHandlerBootstrapDrawAState *state = ((BattleCharacterHandlerBootstrapDrawAInner *)TASK_SLOT0(object))->state_4C;
 
     switch (state->state_12) {
     case 0: {
-        Fn80019D7CTask *task;
+        BattleCharacterHandlerBootstrapDrawATask *task;
 
         task = task_set_task(task_layer4, battle_character_motion_sequence_task);
         arena_allocate_filled(&task->payload_24, FN80019B70_PAYLOAD_SIZE, 0);
@@ -2750,11 +2670,11 @@ void battle_character_handler_bootstrap_draw_a(SkiesTask *object) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 void battle_character_handler_bootstrap_draw_b(SkiesTask *object) {
-    Fn80019D7CState *state = ((Fn80019D7CInner *)TASK_SLOT0(object))->state_4C;
+    BattleCharacterHandlerBootstrapDrawAState *state = ((BattleCharacterHandlerBootstrapDrawAInner *)TASK_SLOT0(object))->state_4C;
 
     switch (state->state_12) {
     case 0: {
-        Fn80019D7CTask *task;
+        BattleCharacterHandlerBootstrapDrawATask *task;
 
         task = task_set_task(task_layer4, battle_character_motion_sequence_task);
         arena_allocate_filled((void * *)&task->payload_24, FN80019B70_PAYLOAD_SIZE, 0);
@@ -2773,7 +2693,7 @@ void battle_character_handler_bootstrap_draw_b(SkiesTask *object) {
 
 /* --- 0x80019F0C: actor arrival/departure phase machine --- */
 
-#define MODEL(inner) ((Fn80019F0CModel *)HOST((inner)->model_10))
+#define MODEL(inner) ((BattleActorArrivalDeparturePhasesModel *)HOST((inner)->model_10))
 
 /*
  * Departure from the decomp: the
@@ -2818,19 +2738,19 @@ static inline void fn_80019F0C_clear_cells(int member_wide)
     }
 }
 
-void battle_actor_arrival_departure_phases(Fn80019F0CObject *object)
+void battle_actor_arrival_departure_phases(BattleActorArrivalDeparturePhasesObject *object)
 {
-    Fn80019F0CInner *inner = object->inner_24;
-    Fn80019F0CState *state = object->inner_24->state_4C;
+    BattleActorArrivalDeparturePhasesInner *inner = object->inner_24;
+    BattleActorArrivalDeparturePhasesState *state = object->inner_24->state_4C;
     void *model = MODEL(object->inner_24)->field_30;
     s16 output;
     s16 result;
     s16 found;
 
-    ((s32 (*)(s32, Fn80019F0CObject *))battle_character_is_acting)(state->field_00, object);
+    ((s32 (*)(s32, BattleActorArrivalDeparturePhasesObject *))battle_character_is_acting)(state->field_00, object);
     switch (state->field_12) {
     case 0xB:
-        if (((s8 (*)(Fn80019F0CObject *))battle_voice_is_ready)(object) != 0) {
+        if (((s8 (*)(BattleActorArrivalDeparturePhasesObject *))battle_voice_is_ready)(object) != 0) {
             state->field_12 = 1;
         }
         break;
@@ -2855,7 +2775,7 @@ void battle_actor_arrival_departure_phases(Fn80019F0CObject *object)
         state->field_12 = 5;
     case 5:
         if (state->flags_EC & 2) {
-            result = (s8)((s32 (*)(Fn80019F0CObject *, s16, s16 *, s16))battle_actor_choose_record_for_motion)(object, state->field_06, &output, state->field_08);
+            result = (s8)((s32 (*)(BattleActorArrivalDeparturePhasesObject *, s16, s16 *, s16))battle_actor_choose_record_for_motion)(object, state->field_06, &output, state->field_08);
             if (result == 2) {
                 battle_actor_start_motion(object, output);
                 state->field_12 = 8;
@@ -2864,14 +2784,14 @@ void battle_actor_arrival_departure_phases(Fn80019F0CObject *object)
                 state->field_12 = 2;
             }
         } else {
-            result = (s8)((s32 (*)(Fn80019F0CObject *, s16, s16 *, s16))battle_actor_choose_record_for_motion)(object, 7, &output, -1);
+            result = (s8)((s32 (*)(BattleActorArrivalDeparturePhasesObject *, s16, s16 *, s16))battle_actor_choose_record_for_motion)(object, 7, &output, -1);
             switch (result) {
             case 2:
                 battle_actor_start_motion(object, output);
                 state->field_12 = 9;
                 break;
             case 1:
-                ((s32 (*)(Fn80019F0CObject *, s16, s16))battle_character_start_action_motion)(object, 7, -1);
+                ((s32 (*)(BattleActorArrivalDeparturePhasesObject *, s16, s16))battle_character_start_action_motion)(object, 7, -1);
                 state->field_E4 = state->field_E6;
             default:
                 state->field_12 = 2;
@@ -2887,7 +2807,7 @@ void battle_actor_arrival_departure_phases(Fn80019F0CObject *object)
         break;
     case 9:
         if (battle_actor_pending_bit31_done(object) != 0) {
-            ((s32 (*)(Fn80019F0CObject *, s16, s16))battle_character_start_action_motion)(object, 7, -1);
+            ((s32 (*)(BattleActorArrivalDeparturePhasesObject *, s16, s16))battle_character_start_action_motion)(object, 7, -1);
             state->field_E4 = state->field_E6;
             state->field_12 = 2;
         }
@@ -2895,7 +2815,7 @@ void battle_actor_arrival_departure_phases(Fn80019F0CObject *object)
     case 2:
         battle_state_free_rotation_track(object);
         found = battle_match_dispatch_list_nodes(object, state->field_06, state->field_08, MODEL(object->inner_24)->field_30, HOST(state->field_298));
-        result = ((s16 (*)(Fn80019F0CInner *, s16, s16, s8))battle_actor_find_record_with_callback)(inner, 0xE, -1, 1);
+        result = ((s16 (*)(BattleActorArrivalDeparturePhasesInner *, s16, s16, s8))battle_actor_find_record_with_callback)(inner, 0xE, -1, 1);
         if (result < 0 && found == 0 && battle_name_classify_six_pairs(MODEL(inner)->field_0C) < 0 && found == 0) {
             battle_match_dispatch_list_nodes(object, state->field_06, state->field_08, HOST(battle_state.damage_entries), HOST(battle_state.damage_match_tree));
         }
@@ -2968,7 +2888,7 @@ void battle_actor_arrival_departure_phases(Fn80019F0CObject *object)
     if (state->field_138 != 0) {
         state->field_138--;
     }
-    ((void (*)(Fn80019F0CObject *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->field_E4, 0, 0, state->field_02);
+    ((void (*)(BattleActorArrivalDeparturePhasesObject *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->field_E4, 0, 0, state->field_02);
 }
 
 /* --- 0x8001A4F0: per-frame handler of a party character in battle --- */
@@ -3003,14 +2923,14 @@ void battle_actor_arrival_departure_phases(Fn80019F0CObject *object)
  * for each other never end (docs/lessons/live-battle-stalls.md).
  */
 
-void battle_party_character_task(Object8001A4F0 *object)
+void battle_party_character_task(BattlePartyCharacterTaskObject *object)
 {
-    Inner8001A4F0 *inner;
-    State8001A4F0 *state;
-    Inner8001A4F0 *current_inner;
-    Record8001A4F0 *records;
-    State8001A4F0 *current_state;
-    Record8001A4F0 *record;
+    BattlePartyCharacterTaskInner *inner;
+    BattlePartyCharacterTaskState *state;
+    BattlePartyCharacterTaskInner *current_inner;
+    BattlePartyCharacterTaskRecord *records;
+    BattlePartyCharacterTaskState *current_state;
+    BattlePartyCharacterTaskRecord *record;
     s16 record_index;
     f32 scale;
     f32 record_value;
@@ -3035,9 +2955,9 @@ void battle_party_character_task(Object8001A4F0 *object)
         }
         current_inner = object->inner_24;
         current_state = current_inner->state_4C;
-        records = (Record8001A4F0 *)HOST(current_state->records_DC);
+        records = (BattlePartyCharacterTaskRecord *)HOST(current_state->records_DC);
         record_index = battle_record_table_first_type0(records);
-        record = (Record8001A4F0 *)((u8 *)records + record_index * 0x18);
+        record = (BattlePartyCharacterTaskRecord *)((u8 *)records + record_index * 0x18);
         current_state->value_128 = record->value_14;
         scale = battle_state.scale;
         current_state->value_12C = scale * record->value_10;
@@ -3189,15 +3109,15 @@ void battle_party_character_task(Object8001A4F0 *object)
     switch (state->state_12) {
     default:
         if (state->animation_E4 != state->animation_E6) {
-            ((void (*)(Object8001A4F0 *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->animation_E6, 0, 0, state->animation_02);
+            ((void (*)(BattlePartyCharacterTaskObject *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->animation_E6, 0, 0, state->animation_02);
         } else {
-            ((void (*)(Object8001A4F0 *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->animation_E4, 0, 0, state->animation_02);
+            ((void (*)(BattlePartyCharacterTaskObject *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->animation_E4, 0, 0, state->animation_02);
         }
         break;
     case 2:
     case 4:
     case 6:
-        ((void (*)(Object8001A4F0 *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->animation_E6, 0, 0, state->animation_02);
+        ((void (*)(BattlePartyCharacterTaskObject *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->animation_E6, 0, 0, state->animation_02);
         break;
     }
 
@@ -3229,19 +3149,19 @@ void battle_party_character_task(Object8001A4F0 *object)
  * from its first usable record; the later states run its turn, as the decomp does.
  */
 
-void battle_enemy_character_task(Object8001AB60 *object)
+void battle_enemy_character_task(BattleEnemyCharacterTaskObject *object)
 {
-    Inner8001AB60 *inner;
-    State8001AB60 *state;
-    Inner8001AB60 *current_inner;
-    Record8001A4F0 *records;
-    State8001AB60 *current_state;
+    BattleEnemyCharacterTaskInner *inner;
+    BattleEnemyCharacterTaskState *state;
+    BattleEnemyCharacterTaskInner *current_inner;
+    BattlePartyCharacterTaskRecord *records;
+    BattleEnemyCharacterTaskState *current_state;
     s16 result;
     void *resource;
     s32 i;
     s8 *bytes;
     s8 action;
-    Record8001A4F0 *record;
+    BattlePartyCharacterTaskRecord *record;
     s16 record_index;
     f32 scale;
     f32 record_value;
@@ -3328,9 +3248,9 @@ void battle_enemy_character_task(Object8001AB60 *object)
         }
         current_inner = object->inner_24;
         current_state = current_inner->state_4C;
-        records = (Record8001A4F0 *)HOST(current_state->records_DC);
+        records = (BattlePartyCharacterTaskRecord *)HOST(current_state->records_DC);
         record_index = battle_record_table_first_type0(records);
-        record = (Record8001A4F0 *)((u8 *)records + record_index * 0x18);
+        record = (BattlePartyCharacterTaskRecord *)((u8 *)records + record_index * 0x18);
         current_state->value_128 = record->value_14;
         scale = battle_state.scale;
         current_state->value_12C = scale * record->value_10;
@@ -3394,7 +3314,7 @@ void battle_enemy_character_task(Object8001AB60 *object)
         break;
 
     case 4:
-        if ((s32)((u32 (*)(Object8001AB60 *))battle_actor_pending_bit31_done)(object) != 0) {
+        if ((s32)((u32 (*)(BattleEnemyCharacterTaskObject *))battle_actor_pending_bit31_done)(object) != 0) {
             battle_character_restart_looping_motion(object);
             state->state_12 = 6;
         }
@@ -3418,10 +3338,10 @@ void battle_enemy_character_task(Object8001AB60 *object)
     battle_actor_face_origin(object);
     switch (state->state_12) {
     case 5:
-        ((void (*)(Object8001AB60 *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->animation_E6, 0, 0, state->animation_02);
+        ((void (*)(BattleEnemyCharacterTaskObject *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->animation_E6, 0, 0, state->animation_02);
         break;
     default:
-        ((void (*)(Object8001AB60 *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->animation_E4, 0, 0, state->animation_02);
+        ((void (*)(BattleEnemyCharacterTaskObject *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->animation_E4, 0, 0, state->animation_02);
         break;
     }
 }
@@ -3443,14 +3363,14 @@ void battle_enemy_character_task(Object8001AB60 *object)
  * sequence (battle_record_find_entry_30032), as the decomp does.
  */
 
-void battle_party_character_acting_task(Object8001B1B0 *object)
+void battle_party_character_acting_task(BattlePartyCharacterActingTaskObject *object)
 {
-    State8001A4F0 *state;
-    Record8001A4F0 *records;
-    State8001A4F0 *current_state;
-    Inner8001B1B0 *inner;
-    Inner8001B1B0 *current_inner;
-    Record8001A4F0 *record;
+    BattlePartyCharacterTaskState *state;
+    BattlePartyCharacterTaskRecord *records;
+    BattlePartyCharacterTaskState *current_state;
+    BattlePartyCharacterActingTaskInner *inner;
+    BattlePartyCharacterActingTaskInner *current_inner;
+    BattlePartyCharacterTaskRecord *record;
     s32 eligible;
     s16 output;
     s16 record_index;
@@ -3461,7 +3381,7 @@ void battle_party_character_acting_task(Object8001B1B0 *object)
 
     inner = object->inner_24;
     state = inner->state_4C;
-    eligible = ((s32 (*)(s32, Object8001B1B0 *))battle_character_is_acting)(state->id_00.signed_value, object);
+    eligible = ((s32 (*)(s32, BattlePartyCharacterActingTaskObject *))battle_character_is_acting)(state->id_00.signed_value, object);
 
     switch (state->state_12) {
     case 16:
@@ -3486,7 +3406,7 @@ void battle_party_character_acting_task(Object8001B1B0 *object)
         /* fall through */
     case 1:
         if (eligible != 0 &&
-            ((Global8001B1B0 *)((u8 *)&battle_state))->field_68 == 0) {
+            ((BattlePartyCharacterActingTaskGlobal *)((u8 *)&battle_state))->field_68 == 0) {
             if (battle_registry_resources_loaded() != 0) {
                 if (battle_character_start_read_ahead(object) != 0) {
                     state->state_12 = 16;
@@ -3532,7 +3452,7 @@ void battle_party_character_acting_task(Object8001B1B0 *object)
         /* fall through */
     case 2:
         state->retry_214 = 0;
-        if (((s8 (*)(Object8001B1B0 *))battle_voice_is_ready)(object) == 0) {
+        if (((s8 (*)(BattlePartyCharacterActingTaskObject *))battle_voice_is_ready)(object) == 0) {
             break;
         }
         state->state_12 = 3;
@@ -3543,18 +3463,18 @@ void battle_party_character_acting_task(Object8001B1B0 *object)
 
             current_inner = object->inner_24;
             current_state = current_inner->state_4C;
-            records = (Record8001A4F0 *)HOST(current_state->records_DC);
+            records = (BattlePartyCharacterTaskRecord *)HOST(current_state->records_DC);
             record_index = battle_record_table_first_type0(records);
-            record = (Record8001A4F0 *)((u8 *)records + record_index * 0x18);
+            record = (BattlePartyCharacterTaskRecord *)((u8 *)records + record_index * 0x18);
             current_state->value_128 = record->value_14;
-            scale = ((Global8001B1B0 *)((u8 *)&battle_state))->scale_EC;
+            scale = ((BattlePartyCharacterActingTaskGlobal *)((u8 *)&battle_state))->scale_EC;
             current_state->value_12C = scale * record->value_10;
             record = records +
                      battle_actor_find_record_with_callback(current_inner, 1, -1, 1, record, scale);
             record_value = record->value_10;
             if (record_value != 0.0f) {
                 current_state->value_130 =
-                    ((Global8001B1B0 *)((u8 *)&battle_state))->scale_EC * record_value;
+                    ((BattlePartyCharacterActingTaskGlobal *)((u8 *)&battle_state))->scale_EC * record_value;
             } else {
                 current_state->value_130 = current_state->value_12C;
             }
@@ -3795,22 +3715,22 @@ void battle_party_character_acting_task(Object8001B1B0 *object)
 
     switch (state->state_12) {
     case 1:
-        ((void (*)(Object8001B1B0 *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->animation_E8, 0, 0,
+        ((void (*)(BattlePartyCharacterActingTaskObject *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->animation_E8, 0, 0,
                     state->animation_02);
         break;
     default:
         if (state->flags_EC & 1) {
-            ((void (*)(Object8001B1B0 *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->animation_E6, 0, 0,
+            ((void (*)(BattlePartyCharacterActingTaskObject *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->animation_E6, 0, 0,
                         state->animation_02);
         } else {
-            ((void (*)(Object8001B1B0 *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->animation_E4, 0, 0,
+            ((void (*)(BattlePartyCharacterActingTaskObject *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->animation_E4, 0, 0,
                         state->animation_02);
         }
         break;
     case 4:
     case 12:
     case 14:
-        ((void (*)(Object8001B1B0 *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->animation_E6, 0, 0,
+        ((void (*)(BattlePartyCharacterActingTaskObject *, s16, s32, s32, s16))battle_character_draw_and_advance)(object, state->animation_E6, 0, 0,
                     state->animation_02);
         break;
     }
@@ -3835,20 +3755,20 @@ void battle_party_character_acting_task(Object8001B1B0 *object)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-int battle_character_must_change_motion(State *state, int entry_index_wide, int expected_state_06_wide, int expected_state_08_wide) {
+int battle_character_must_change_motion(BattleState *state, int entry_index_wide, int expected_state_06_wide, int expected_state_08_wide) {
     /* skies: narrowed on entry, as on PowerPC */
     s16 entry_index = (s16)entry_index_wide;
     s16 expected_state_06 = (s16)expected_state_06_wide;
     s16 expected_state_08 = (s16)expected_state_08_wide;
     int result = 0;
 
-    if (state->state_06 == 0x1E) {
-        switch (state->state_08) {
+    if (state->event == 0x1E) {
+        switch (state->event_alternate) {
         case 0x23:
-            switch (state->state_26) {
+            switch (state->value_26) {
             case 1:
             case 3:
-                switch (state->state_20) {
+                switch (state->value_20) {
                 case 0:
                 case 2:
                     result = 1;
@@ -3863,7 +3783,7 @@ int battle_character_must_change_motion(State *state, int entry_index_wide, int 
             break;
         case 0x24:
         case 0x25:
-            if (state->state_08 != expected_state_08) {
+            if (state->event_alternate != expected_state_08) {
                 result = 1;
             }
             break;
@@ -3872,9 +3792,9 @@ int battle_character_must_change_motion(State *state, int entry_index_wide, int 
         }
     }
 
-    if (state->state_06 != expected_state_06) {
+    if (state->event != expected_state_06) {
         if (expected_state_06 == 0x10 || expected_state_06 == 0x17) {
-            if (state->state_06 != 0x18) {
+            if (state->event != 0x18) {
                 result = 1;
             }
         } else {
@@ -3882,7 +3802,7 @@ int battle_character_must_change_motion(State *state, int entry_index_wide, int 
         }
     }
 
-    if ((((IndexedEntry *)HOST(state->entries_DC))[entry_index].flags_08 & 0x04000000) != 0) {
+    if ((((IndexedEntry *)HOST(state->records))[entry_index].flags_08 & 0x04000000) != 0) {
         int valid;
 
         switch (expected_state_06) {
@@ -3903,7 +3823,7 @@ int battle_character_must_change_motion(State *state, int entry_index_wide, int 
         }
     }
 
-    if ((((IndexedEntry *)HOST(state->entries_DC))[entry_index].flags_08 & 0x01000000) != 0 &&
+    if ((((IndexedEntry *)HOST(state->records))[entry_index].flags_08 & 0x01000000) != 0 &&
         (state->flags_EC & 0x00020000) != 0) {
         result = 1;
     }
@@ -3951,7 +3871,7 @@ int battle_actor_state_not_10_17_1d(Outer *obj) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 int battle_actor_animation_in_six_groups(SkiesTask *obj) {
-    s16 state = ((s16 (*)(int))battle_action_id_range_group)(((Inner_8001BC38 *)TASK_SLOT0(obj))->state->state_2);
+    s16 state = ((s16 (*)(int))battle_action_id_range_group)(((BattleActorAnimationInSixGroupsInner *)TASK_SLOT0(obj))->state->state_2);
 
     switch (state) {
     case 0x8d:
@@ -3972,7 +3892,7 @@ int battle_actor_animation_in_six_groups(SkiesTask *obj) {
     ((Fn8001BCC8Inner *)((SkiesTask *)(object))->slots[0])
 
 #define INNER_STATE(inner) \
-    ((Fn8001BCC8State *)BATTLE_OBJECT_STATE(inner))
+    ((BattleState *)BATTLE_OBJECT_STATE(inner))
 
 #define STATE_FLAGS_F0(state) \
     (*(u32 *)((u8 *)(state) + 0xF0))
@@ -4000,7 +3920,7 @@ static inline Fn8001BCC8Object *find_object(int value_wide) {
     for (index = 0; index < 14; index++) {
         Fn8001BCC8Object *object = (Fn8001BCC8Object *)battle_character_tasks[index];
 
-        if (object != 0 && INNER_STATE(OBJECT_INNER(object))->index_00 == value) {
+        if (object != 0 && INNER_STATE(OBJECT_INNER(object))->slot == value) {
             return (Fn8001BCC8Object *)battle_character_tasks[index];
         }
     }
@@ -4072,7 +3992,7 @@ static inline SkiesTask *find_root(int id_wide)
     for (index = 0; index < 14; index++) {
         SkiesTask *candidate = ((SkiesTask * *)&battle_character_tasks)[index];
 
-        if (candidate != 0 && ((Fn8001BE2CInner *)TASK_SLOT0(candidate))->state->id == id) {
+        if (candidate != 0 && ((BattleCharacterStartQueuedActionInner *)TASK_SLOT0(candidate))->state->id == id) {
             return ((SkiesTask * *)&battle_character_tasks)[index];
         }
     }
@@ -4087,7 +4007,7 @@ static inline SkiesTask *find_root_or_default(int id_wide)
     return selected != 0 ? selected : find_root(0);
 }
 
-static inline void validate_selected_state(Fn8001BE2CState *state)
+static inline void validate_selected_state(BattleCharacterStartQueuedActionState *state)
 {
     if (state->value_20 >= 0x36 || state->value_20 < 0x34) {
         state->value_20 = 0x36;
@@ -4104,10 +4024,10 @@ void battle_character_start_queued_action(SkiesTask *root)
 {
     SkiesTask *selected;
     s8 player;
-    Fn8001BE2CInner *inner = ((Fn8001BE2CInner *)TASK_SLOT0(root));
-    Fn8001BE2CState *state = inner->state;
+    BattleCharacterStartQueuedActionInner *inner = ((BattleCharacterStartQueuedActionInner *)TASK_SLOT0(root));
+    BattleCharacterStartQueuedActionState *state = inner->state;
     s8 index;
-    s16 result = ((s16 (*)(Fn8001BE2CInner *, s16, int, int))battle_actor_find_record_with_callback)(inner, state->input, 0, 0);
+    s16 result = ((s16 (*)(BattleCharacterStartQueuedActionInner *, s16, int, int))battle_actor_find_record_with_callback)(inner, state->input, 0, 0);
 
     if (result >= 0) {
         switch (state->mode) {
@@ -4138,9 +4058,9 @@ value_ready:
                 state->value_20 = 0x38;
             }
 
-            player = ((Fn8001BE2CInner *)TASK_SLOT0(root))->state->player;
+            player = ((BattleCharacterStartQueuedActionInner *)TASK_SLOT0(root))->state->player;
             selected = find_root_or_default(player);
-            validate_selected_state(((Fn8001BE2CInner *)TASK_SLOT0(selected))->state);
+            validate_selected_state(((BattleCharacterStartQueuedActionInner *)TASK_SLOT0(selected))->state);
             break;
         }
         default:
@@ -4180,7 +4100,7 @@ value_ready:
  */
 
 int battle_side_with_characters_left(void) {
-    Fn8001C12CData *data;
+    BattleState *data;
     s8 index;
     s8 negative_count = 0;
     s8 nonnegative_count = 0;
@@ -4189,14 +4109,14 @@ int battle_side_with_characters_left(void) {
         SkiesTask *object = ((SkiesTask * *)&battle_character_tasks)[index];
 
         if (object != 0) {
-            Fn8001C12CInner *inner = ((Fn8001C12CInner *)TASK_SLOT0(object));
-            data = inner->data_4C;
+            BattleObject *inner = ((BattleObject *)TASK_SLOT0(object));
+            data = inner->state;
 
-            if (battle_name_classify_six_pairs(((BattleResourceNode *)HOST(inner->path_10))->name_10) < 0) {
-                if (data->state_06 != 0xE) {
+            if (battle_name_classify_six_pairs(((BattleResourceNode *)HOST(inner->ref.resource_node))->name_10) < 0) {
+                if (data->event != 0xE) {
                     negative_count++;
                 }
-            } else if (data->state_06 != 0xE) {
+            } else if (data->event != 0xE) {
                 nonnegative_count++;
             }
         }
@@ -4226,7 +4146,7 @@ int battle_side_with_characters_left(void) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 int battle_actor_state_allows_mode(SkiesTask *obj) {
-    State8001C1F0 *state = ((Inner8001C1F0 *)TASK_SLOT0(obj))->state_4C;
+    BattleActorStateAllowsModeState *state = ((BattleActorStateAllowsModeInner *)TASK_SLOT0(obj))->state_4C;
     s16 mode = state->mode_06;
 
     switch (mode) {
@@ -4288,7 +4208,7 @@ call_failed:
  */
 void battle_actor_clear_pending_action_bits(SkiesTask *obj) {
     u32 zero = 0;
-    FlagBlock *flags = ((Inner_8001C31C *)TASK_SLOT0(obj))->flags;
+    FlagBlock *flags = ((BattleActorClearPendingActionBitsInner *)TASK_SLOT0(obj))->flags;
     flags->flags_ec &= ~0x60u;
     flags->flags_f0 &= ~0x04000000u;
     flags->flags_f4 = zero;
@@ -4300,7 +4220,7 @@ void battle_actor_clear_pending_action_bits(SkiesTask *obj) {
    when battle_actor_state_allows_mode accepts) drives +0xEC 0x40; bit 30 drives +0xEC 0x20 for
    modes 4, 5 and 8. */
 void battle_actor_derive_request_bits(SkiesTask *obj) {
-    FlagBlock_8001C348 *flags = ((Inner_8001C348 *)TASK_SLOT0(obj))->flags;
+    BattleActorDeriveRequestBitsFlagBlock *flags = ((BattleActorDeriveRequestBitsInner *)TASK_SLOT0(obj))->flags;
 
     if (battle_actor_state_allows_mode(obj) != 0) {
         flags->flags_f4 &= 0x7FFFFFFFu;
@@ -4349,7 +4269,7 @@ void battle_actor_derive_request_bits(SkiesTask *obj) {
 
 /* The registry node's resource entry table: entry 0 (kind 1) holds the .std records. */
 
-static inline s16 find_index_8001C410(Entry8001C410 *entry) {
+static inline s16 find_index_8001C410(BattleObjectSetModeFromRecordEntry *entry) {
     s16 index = 0;
 
     for (;;) {
@@ -4371,10 +4291,10 @@ static inline s16 find_index_8001C410(Entry8001C410 *entry) {
 }
 
 void battle_object_set_mode_from_record(SkiesTask *obj) {
-    Level18001C410 *level1 = ((Level18001C410 *)TASK_SLOT0(obj));
+    BattleObjectSetModeFromRecordLevel1 *level1 = ((BattleObjectSetModeFromRecordLevel1 *)TASK_SLOT0(obj));
     Level28001C410 *level2 = HOST(level1->level2);
     Level38001C410 *level3 = level2->table_38;
-    Entry8001C410 *first = HOST(level3->payload_0C);
+    BattleObjectSetModeFromRecordEntry *first = HOST(level3->payload_0C);
     s16 index = find_index_8001C410(first);
     u32 flags = first[index].flags;
 
@@ -4409,42 +4329,42 @@ void battle_object_set_mode_from_record(SkiesTask *obj) {
 
 /* battle_state as 32-bit words: [3] retail +0x0C, [4] +0x10, [0x60] +0x180. */
 
-static inline Fn8001C474Obj *find_player(Fn8001C474Actor *actor) {
-    s8 player = actor->field_48;
+static inline BattleActorReactToHitObj *find_player(BattleState *actor) {
+    s8 player = actor->reaction_waits_for;
     s8 i;
 
     for (i = 0; i < 14; i++) {
-        Fn8001C474Obj *entry = ((Fn8001C474Obj * *)&battle_character_tasks)[i];
+        BattleActorReactToHitObj *entry = ((BattleActorReactToHitObj * *)&battle_character_tasks)[i];
 
-        if (entry != 0 && (s8)entry->state->actor->player_id == player) {
-            return ((Fn8001C474Obj * *)&battle_character_tasks)[i];
+        if (entry != 0 && (s8)entry->state->state->slot_unsigned == player) {
+            return ((BattleActorReactToHitObj * *)&battle_character_tasks)[i];
         }
     }
 
     return 0;
 }
 
-void battle_actor_react_to_hit(Fn8001C474Obj *obj) {
-    Fn8001C474Actor *actor;
+void battle_actor_react_to_hit(BattleActorReactToHitObj *obj) {
+    BattleState *actor;
     s32 should_clear;
 
     should_clear = 0;
-    actor = obj->state->actor;
+    actor = obj->state->state;
 
-    if (battle_slot_status_bits(actor->player_id, 0x10) != 0) {
-        void *path = ((Fn8001C474Path *)HOST(obj->state->path_owner))->path;
+    if (battle_slot_status_bits(actor->slot_unsigned, 0x10) != 0) {
+        void *path = ((BattleActorReactToHitPath *)HOST(obj->state->ref.resource_node))->path;
 
-        if (battle_match_list_predicate(path, 0x1E, 0x26, -1, -1, 0, HOST(actor->field_298)) != 0) {
+        if (battle_match_list_predicate(path, 0x1E, 0x26, -1, -1, 0, HOST(actor->list_298)) != 0) {
             battle_match_dispatch_with_selectors(obj, 0x1E, 0x26, path, 0, 1);
         } else {
             battle_match_dispatch_with_selectors(obj, 0x1E, 0x26, HOST(battle_state.common_entries), 0, 1);
         }
 
         {
-            Fn8001C474Obj *found = find_player(actor);
+            BattleActorReactToHitObj *found = find_player(actor);
 
             if (found != 0) {
-                s16 mode = actor->mode;
+                s16 mode = actor->value_4A;
 
                 switch (mode) {
                 case 4:
@@ -4458,24 +4378,24 @@ void battle_actor_react_to_hit(Fn8001C474Obj *obj) {
         }
     }
 
-    if ((actor->flags_ec & 0x2000) != 0 || should_clear != 0) {
-        actor->flags_ec &= ~0x2000u;
+    if ((actor->flags_EC & 0x2000) != 0 || should_clear != 0) {
+        actor->flags_EC &= ~0x2000u;
         return;
     }
 
-    if ((actor->flags_f0 & 0x04000000u) == 0 && actor->field_204 != 0 &&
-        (actor->flags_f4 & 0x04000000u) != 0) {
+    if ((actor->flags_F0 & 0x04000000u) == 0 && actor->value_204 != 0 &&
+        (actor->flags_F4 & 0x04000000u) != 0) {
         battle_match_dispatch_with_selectors(obj, 0x1E, 0x26, HOST(battle_state.common_entries), 0, 1);
         return;
     }
 
-    actor->flags_ec |= 0x800;
-    if ((s16)battle_match_dispatch_resource_tables(obj, actor->mode, actor->field_4c, HOST(battle_state.damage_entries), HOST(battle_state.damage_match_tree)) == 0) {
-        actor->flags_ec |= 0x1000;
-        battle_match_dispatch_resource_tables(obj, 0x20, actor->field_4c, HOST(battle_state.damage_entries), HOST(battle_state.damage_match_tree));
-        actor->flags_ec &= ~0x1000u;
+    actor->flags_EC |= 0x800;
+    if ((s16)battle_match_dispatch_resource_tables(obj, actor->value_4A, actor->value_4C, HOST(battle_state.damage_entries), HOST(battle_state.damage_match_tree)) == 0) {
+        actor->flags_EC |= 0x1000;
+        battle_match_dispatch_resource_tables(obj, 0x20, actor->value_4C, HOST(battle_state.damage_entries), HOST(battle_state.damage_match_tree));
+        actor->flags_EC &= ~0x1000u;
     }
-    actor->flags_ec &= ~0x800u;
+    actor->flags_EC &= ~0x800u;
 }
 
 /* --- 0x8001C6CC: build a battle character's action archive name --- */
@@ -4497,7 +4417,7 @@ void battle_actor_react_to_hit(Fn8001C474Obj *obj) {
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-void battle_character_action_archive_name(Fn8001C6CCObject *object, int kind_wide, int variant_wide, char *name)
+void battle_character_action_archive_name(BattleCharacterActionArchiveNameObject *object, int kind_wide, int variant_wide, char *name)
 {
     s16 kind = (s16)kind_wide; s16 variant = (s16)variant_wide; /* skies: narrowed on entry, as on PowerPC */
     char letter;
@@ -4566,7 +4486,7 @@ int battle_character_action_archive_exists(void* first, void* second, void* thir
  */
 int battle_actor_route_result_flags(SkiesTask* owner) {
     u32 flags = 0;
-    Fn8001C7E8State* state = ((Fn8001C7E8Inner *)TASK_SLOT0(owner))->state_4C;
+    BattleActorRouteResultFlagsState* state = ((BattleActorRouteResultFlagsInner *)TASK_SLOT0(owner))->state_4C;
     int valid;
     s16 first;
     s16 second;
@@ -4610,7 +4530,7 @@ int battle_actor_route_result_flags(SkiesTask* owner) {
         return 1;
     }
 
-    switch (((Fn8001C7E8Inner *)TASK_SLOT0(owner))->state_4C->selector_10) {
+    switch (((BattleActorRouteResultFlagsInner *)TASK_SLOT0(owner))->state_4C->selector_10) {
     case 0x10:
     case 0x17:
     case 0x1D:
@@ -4629,17 +4549,17 @@ int battle_actor_route_result_flags(SkiesTask* owner) {
         return 0;
     }
 
-    if ((((Fn8001C7E8Inner *)TASK_SLOT0(owner))->state_4C->flags_EC & 0x8000u) != 0) {
-        second = ((Fn8001C7E8Inner *)TASK_SLOT0(owner))->state_4C->coordinate_14;
-        first = ((Fn8001C7E8Inner *)TASK_SLOT0(owner))->state_4C->coordinate_16;
+    if ((((BattleActorRouteResultFlagsInner *)TASK_SLOT0(owner))->state_4C->flags_EC & 0x8000u) != 0) {
+        second = ((BattleActorRouteResultFlagsInner *)TASK_SLOT0(owner))->state_4C->coordinate_14;
+        first = ((BattleActorRouteResultFlagsInner *)TASK_SLOT0(owner))->state_4C->coordinate_16;
     } else {
-        second = ((Fn8001C7E8Inner *)TASK_SLOT0(owner))->state_4C->coordinate_06;
-        first = ((Fn8001C7E8Inner *)TASK_SLOT0(owner))->state_4C->coordinate_08;
+        second = ((BattleActorRouteResultFlagsInner *)TASK_SLOT0(owner))->state_4C->coordinate_06;
+        first = ((BattleActorRouteResultFlagsInner *)TASK_SLOT0(owner))->state_4C->coordinate_08;
     }
 
-    switch (((Fn8001C7E8Inner *)TASK_SLOT0(owner))->state_4C->selector_20C) {
+    switch (((BattleActorRouteResultFlagsInner *)TASK_SLOT0(owner))->state_4C->selector_20C) {
     case 0x1D:
-        if (battle_route_key_classify(0x1D, ((Fn8001C7E8Inner *)TASK_SLOT0(owner))->state_4C->value_20E) != 0) {
+        if (battle_route_key_classify(0x1D, ((BattleActorRouteResultFlagsInner *)TASK_SLOT0(owner))->state_4C->value_20E) != 0) {
             valid = 1;
             break;
         }
@@ -4672,13 +4592,13 @@ int battle_actor_route_result_flags(SkiesTask* owner) {
 
 global_check:
     if ((*(SkiesTask* *)&lbl_80347394) != 0) {
-        if ((((Fn8001C7E8GlobalState *)TASK_SLOT0(*(SkiesTask* *)&lbl_80347394))->flags_3C & 0x40000u) != 0) {
+        if ((((BattleActorRouteResultFlagsGlobalState *)TASK_SLOT0(*(SkiesTask* *)&lbl_80347394))->flags_3C & 0x40000u) != 0) {
             valid = 1;
         } else {
             goto invalid_result;
         }
     } else {
-        switch ((u8)battle_move_targeting_code(((Fn8001C7E8Inner *)TASK_SLOT0(owner))->state_4C->value_00)) {
+        switch ((u8)battle_move_targeting_code(((BattleActorRouteResultFlagsInner *)TASK_SLOT0(owner))->state_4C->value_00)) {
         case 2:
         case 4:
         case 6:
@@ -4737,9 +4657,9 @@ final_checks:
 
 /* battle_state as 32-bit words: [4] retail +0x10, [0x61] +0x184. */
 
-static inline int coordinate_match(Fn8001CAA8Owner *owner)
+static inline int coordinate_match(BattleActorRouteDispatchOwner *owner)
 {
-    Fn8001CAA8State *current;
+    BattleActorRouteDispatchState *current;
     s16 first;
     s16 second;
     int valid;
@@ -4782,10 +4702,10 @@ static inline int coordinate_match(Fn8001CAA8Owner *owner)
     return valid;
 }
 
-void battle_actor_route_dispatch(Fn8001CAA8Owner *owner)
+void battle_actor_route_dispatch(BattleActorRouteDispatchOwner *owner)
 {
     u32 flags = 0;
-    Fn8001CAA8State *state = owner->inner_24->state_4C;
+    BattleActorRouteDispatchState *state = owner->inner_24->state_4C;
     int valid;
     s32 first;
     s32 second;
@@ -4847,7 +4767,7 @@ void battle_actor_route_dispatch(Fn8001CAA8Owner *owner)
 
 global_check:
     if ((*(SkiesTask * *)&lbl_80347394) != 0) {
-        if ((((Fn8001C7E8GlobalState *)TASK_SLOT0(*(SkiesTask * *)&lbl_80347394))->flags_3C & 0x40000u) != 0) {
+        if ((((BattleActorRouteResultFlagsGlobalState *)TASK_SLOT0(*(SkiesTask * *)&lbl_80347394))->flags_3C & 0x40000u) != 0) {
             valid = 1;
         } else {
             goto invalid_global;
@@ -4947,11 +4867,11 @@ first_final:
 /* battle_state as 32-bit words: [4] is retail +0x10. */
 
 static inline int coordinate_match_8001CED0(SkiesTask *owner) {
-    Fn8001CED0State *current;
+    BattleActorStartFollowUpRouteState *current;
     s16 first;
     s16 second;
     int valid;
-    current = ((Fn8001CED0Inner *)TASK_SLOT0(owner))->state_4C;
+    current = ((BattleActorStartFollowUpRouteInner *)TASK_SLOT0(owner))->state_4C;
     if ((current->flags_EC & 0x8000u) != 0) {
         first = current->coordinate_14;
         second = current->coordinate_16;
@@ -4992,7 +4912,7 @@ static inline int coordinate_match_8001CED0(SkiesTask *owner) {
 
 /* Retail passes sign-extended coordinates and the mode in full registers. */
 static inline int eligible(SkiesTask *owner) {
-    switch (((Fn8001CED0Inner *)TASK_SLOT0(owner))->state_4C->selector_10) {
+    switch (((BattleActorStartFollowUpRouteInner *)TASK_SLOT0(owner))->state_4C->selector_10) {
     case 0x10:
     case 0x17:
     case 0x1D:
@@ -5003,7 +4923,7 @@ static inline int eligible(SkiesTask *owner) {
 }
 void battle_actor_start_follow_up_route(SkiesTask *owner) {
     u32 flags = 0;
-    Fn8001CED0State *state = ((Fn8001CED0Inner *)TASK_SLOT0(owner))->state_4C;
+    BattleActorStartFollowUpRouteState *state = ((BattleActorStartFollowUpRouteInner *)TASK_SLOT0(owner))->state_4C;
     s8 mode = battle_object_collect_responders(owner, &flags);
     int valid;
     s32 first, second;
@@ -5020,7 +4940,7 @@ void battle_actor_start_follow_up_route(SkiesTask *owner) {
         valid = coordinate_match_8001CED0(owner);
     coordinate_result:
         if (valid) {
-            Fn8001CED0State *current = ((Fn8001CED0Inner *)TASK_SLOT0(owner))->state_4C;
+            BattleActorStartFollowUpRouteState *current = ((BattleActorStartFollowUpRouteInner *)TASK_SLOT0(owner))->state_4C;
             if (current->flags_EC & 0x8000u) {
                 first = current->coordinate_14;
                 second = current->coordinate_16;
@@ -5036,7 +4956,7 @@ void battle_actor_start_follow_up_route(SkiesTask *owner) {
         }
     }
     {
-        Fn8001CED0State *current = ((Fn8001CED0Inner *)TASK_SLOT0(owner))->state_4C;
+        BattleActorStartFollowUpRouteState *current = ((BattleActorStartFollowUpRouteInner *)TASK_SLOT0(owner))->state_4C;
         if (current->flags_EC & 0x8000u) {
             first = current->coordinate_14;
             second = current->coordinate_16;
@@ -5066,7 +4986,7 @@ void battle_actor_start_follow_up_route(SkiesTask *owner) {
  * flag 0x40000.
  */
 
-void battle_character_finish_history_entry(Entry8001D14C *entry)
+void battle_character_finish_history_entry(BattleCharacterFinishHistoryEntryEntry *entry)
 {
     if ((entry->flags & 0x10) != 0) {
         if (entry->handle != 0) {

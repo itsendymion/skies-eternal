@@ -43,12 +43,12 @@ typedef struct RumbleState {
     s32 level_18;
 } RumbleState;
 
-typedef struct Fn801D71C4Controller {
+typedef struct ControllerStopMotorAndResetController {
     unsigned char data[0xA];
     s8 error;
-} Fn801D71C4Controller;
+} ControllerStopMotorAndResetController;
 
-typedef struct Fn801D77B8Controller {
+typedef struct ControllerChooseActivePadController {
     u16 buttons;
     u16 previousButtons;
     u16 pressedButtons;
@@ -56,7 +56,7 @@ typedef struct Fn801D77B8Controller {
     u16 analogState;
     s8 error;
     u8 port;
-} Fn801D77B8Controller;
+} ControllerChooseActivePadController;
 
 _Static_assert(sizeof(PadStatus) == 0xC, "PADStatus is 12 bytes");
 _Static_assert(sizeof(PadRecord) == 0x1C, "pad record is 0x1C bytes");
@@ -273,8 +273,8 @@ void controller_stop_motor_and_reset(void) {
     do {
         status = fn_80240530(0x80000000);
         if (status == 0) {
-            fn_8024084C((*(Fn801D71C4Controller * *)&pad_status_current));
-            if ((*(Fn801D71C4Controller * *)&pad_status_current)->error == -1) {
+            fn_8024084C((*(ControllerStopMotorAndResetController * *)&pad_status_current));
+            if ((*(ControllerStopMotorAndResetController * *)&pad_status_current)->error == -1) {
                 status = 1;
             }
         }
@@ -548,7 +548,7 @@ void controller_update_directions(void)
 /* --- 0x801D77B8: choose the active pad: the first one connected --- */
 
 s32 controller_choose_active_pad(void) {
-    Fn801D77B8Controller *controller;
+    ControllerChooseActivePadController *controller;
     s32 index;
 
     if (active_pad_choice_locked != 0) {
@@ -556,7 +556,7 @@ s32 controller_choose_active_pad(void) {
     }
 
     active_pad_index = 0;
-    controller = (*(Fn801D77B8Controller * *)&pad_status_current);
+    controller = (*(ControllerChooseActivePadController * *)&pad_status_current);
     for (index = 0; index < 4; controller++, index++) {
         if (controller->error == 0) {
             active_pad_index = index;

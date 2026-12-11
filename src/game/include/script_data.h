@@ -48,6 +48,14 @@ void skies_script_file_released(void *file);
 void *skies_field_script_compiled(const char *path, unsigned int *length);
 
 /*
+ * --quick-moonfish (src/features/scripting/field_hook.c, docs/quick-move.md): the script
+ * file `path` about to load (`data`, `length` bytes, the disc's big-endian format) with a
+ * built-in change made, its new length in `length`; NULL when there is no change for it.
+ * The bytes are the hook's until its next call. Game thread only.
+ */
+void *skies_field_script_patched(const char *path, const void *data, unsigned int *length);
+
+/*
  * --quick-doors: what the numbered entry "M%05d" of `number` in the last converted file
  * can do, on any of its branches (src/formats/script_data.c, "Door entries"): swing a
  * door's object, change the stage, show a message; 0 for none of them or no such entry.

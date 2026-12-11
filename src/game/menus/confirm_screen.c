@@ -11,22 +11,22 @@ typedef unsigned int u32;
 typedef signed int s32;
 typedef signed char s8;
 
-typedef struct Fn80173688Payload {
+typedef struct ConfirmScreenStepSelectionPayload {
     u32 state_00;
-} Fn80173688Payload;
+} ConfirmScreenStepSelectionPayload;
 
-typedef struct Fn8017379CPair {
+typedef struct ConfirmScreenSetupSkillTablePair {
     s32 first;
     s32 second;
-} Fn8017379CPair;
+} ConfirmScreenSetupSkillTablePair;
 
 extern SkiesTask *field_menu_root;
 extern u32 lbl_80347110;
 extern void *lbl_80347154;
 
-extern void skill_table_copy_pairs(void *state, Fn8017379CPair *source);
+extern void skill_table_copy_pairs(void *state, ConfirmScreenSetupSkillTablePair *source);
 extern void *field_menu_resolve_resource_slot(int slot);
-extern void field_menu_store_table_cell(Fn8017379CPair *base, s32 row, s32 column, s32 value);
+extern void field_menu_store_table_cell(ConfirmScreenSetupSkillTablePair *base, s32 row, s32 column, s32 value);
 extern void field_menu_release_node_boxes_and_modes(void);
 extern void field_menu_release_node_boxes(void);
 extern int field_menu_any_node_box_busy(void);
@@ -193,7 +193,7 @@ int confirm_screen_step(void)
 int confirm_screen_step_selection(void) {
     MenuPageRecord *record = MENU_PAGE();
 
-    ((Fn80173688Payload *)TASK_SLOT0(TASK_1A8))->state_00 = 1;
+    ((ConfirmScreenStepSelectionPayload *)TASK_SLOT0(TASK_1A8))->state_00 = 1;
 
     if (menu_input_fires(lbl_80347154, 5) != 0) {
         record->lists[0].previous = record->lists[0].selected;
@@ -248,7 +248,7 @@ done:
 
 void confirm_screen_setup_skill_table(void)
 {
-    Fn8017379CPair table[11];
+    ConfirmScreenSetupSkillTablePair table[11];
     MenuPageRecord *selection;
     void *state;
     s32 row;

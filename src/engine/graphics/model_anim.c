@@ -13,18 +13,13 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
 
 typedef float f32;
 
 typedef int s32;
 typedef unsigned int u32;
 typedef unsigned short u16;
-
-typedef struct TrackVec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} TrackVec3;
 
 typedef struct ActorTracks {
     u32 display_list;
@@ -43,9 +38,9 @@ typedef struct AnimatedActor {
 typedef struct ModelNode {
     u32 flags;
     char pad_04[4];
-    TrackVec3 position;
+    Vec3f position;
     s32 rotation[3];
-    TrackVec3 scale;
+    Vec3f scale;
     unsigned int child /* guest address: struct ModelNode * */;
     unsigned int next /* guest address: struct ModelNode * */;
 } ModelNode;
@@ -127,18 +122,18 @@ extern u32 lbl_8034BFC4;
 extern u32 fn_8025A1A4(f32 value);
 extern void light_bank1_to_view_space(void);
 extern void light_bank2_to_view_space(void);
-extern void render_matrix_get_translation(s32 arg0, TrackVec3 *out);
+extern void render_matrix_get_translation(s32 matrix, Vec3f *out);
 extern void render_matrix_multiply(s32 arg0, void *arg1);
 extern void render_matrix_rotate_y(void *matrix, s32 angle);
 extern void render_matrix_set_identity(s32 matrix);
 extern void render_matrix_pop(void);
 extern void render_matrix_push(void);
 extern void render_matrix_current_rotate_euler(s32 *angles, s32 repeat_z);
-extern void render_matrix_current_scale(TrackVec3 *scale);
-extern void render_matrix_current_translate(TrackVec3 *position);
+extern void render_matrix_current_scale(Vec3f *scale);
+extern void render_matrix_current_translate(Vec3f *position);
 
-void actor_model_draw(AnimatedActor *state, TrackVec3 *out, s32 flag);
-void model_walk_node_tree(ModelNode *node, void *descriptor, f32 value, TrackVec3 *out);
+void actor_model_draw(AnimatedActor *state, Vec3f *out, s32 flag);
+void model_walk_node_tree(ModelNode *node, void *descriptor, f32 value, Vec3f *out);
 s32 model_anim_sample_scale(void *out, s32 callback_index);
 void model_anim_advance_track_base(void);
 s32 model_anim_sample_selected_track(void *out, s32 callback_index);
@@ -183,9 +178,9 @@ void model_anim_spline_f32_keys(FloatKey *keys, u32 index, u32 count, f32 *out);
  * Confirmed: read from code; named in docs/lessons/layout-transforms-guest-addresses.md as the
  *   way into model_walk_node_tree (PR #59). Override since the milestone 2 import (PR #44).
  */
-void actor_model_draw(AnimatedActor *state, TrackVec3 *out, s32 flag) {
+void actor_model_draw(AnimatedActor *state, Vec3f *out, s32 flag) {
     void *display_root;
-    TrackVec3 position;
+    Vec3f position;
 
     display_root = (char *)HOST(state->display_root_E4) + 8;
     if (state->descriptor_E8 != 0) {
@@ -227,10 +222,10 @@ void actor_model_draw(AnimatedActor *state, TrackVec3 *out, s32 flag) {
 /* --- 0x801E39B4: walk a model's node tree --- */
 
 void model_walk_node_tree(ModelNode *node, void *descriptor, f32 value,
-                 TrackVec3 *out) {
-    TrackVec3 position;
+                 Vec3f *out) {
+    Vec3f position;
     s32 rotation[3];
-    TrackVec3 scale;
+    Vec3f scale;
 
     do {
         render_matrix_push();

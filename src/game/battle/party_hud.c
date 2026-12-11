@@ -11,6 +11,8 @@
 #include "magic_record.h"
 #include "item_record.h"
 #include "game_progress.h"
+#include "vec3f.h"
+#include "party_gauge_animator.h"
 
 typedef signed char s8;
 typedef unsigned char u8;
@@ -21,19 +23,19 @@ typedef signed short s16;
 typedef unsigned short u16;
 typedef double f64;
 
-typedef struct Fn80022F74Owner {
+typedef struct BattleStatusPanelTaskOwner {
     s8 *kinds_00;
-} Fn80022F74Owner;
+} BattleStatusPanelTaskOwner;
 
-typedef struct Fn80022F74Task {
+typedef struct BattleStatusPanelTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x6];
     f32 depth_20;
-    Fn80022F74Owner *owner_24;
+    BattleStatusPanelTaskOwner *owner_24;
     void **handles_28;
-} Fn80022F74Task;
+} BattleStatusPanelTaskTask;
 
 typedef struct SpritePart {
     u8 pad_00[4];
@@ -74,7 +76,7 @@ typedef struct DigitResource {
     float y;
 } DigitResource;
 
-typedef struct Fn800240ECConfig {
+typedef struct BattleMenuDisplayTaskConfig {
     s8 value_00;
     s8 type_01;
     u8 value_02;
@@ -82,32 +84,32 @@ typedef struct Fn800240ECConfig {
     u8 value_04[2];
     s8 mode_06;
     u8 flags_07;
-} Fn800240ECConfig;
+} BattleMenuDisplayTaskConfig;
 
-typedef struct Fn800240ECTask {
+typedef struct BattleMenuDisplayTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[6];
     float value_20;
-    Fn800240ECConfig **config_24;
+    BattleMenuDisplayTaskConfig **config_24;
     void **resources_28;
-} Fn800240ECTask;
+} BattleMenuDisplayTaskTask;
 
-typedef struct Fn8002468CAnim {
+typedef struct BattleMenuDrawWindowAnim {
     u8 pad_00[0x14];
     u32 color_14;
-} Fn8002468CAnim;
+} BattleMenuDrawWindowAnim;
 
-typedef struct Fn8002468CIcon {
+typedef struct BattleMenuDrawWindowIcon {
     u8 pad_00[4];
     GuestPtr anim_04;
     u8 pad_08[0xC];
     f32 x_14;
     f32 y_18;
-} Fn8002468CIcon;
+} BattleMenuDrawWindowIcon;
 
-typedef struct Fn8002468CRow {
+typedef struct BattleMenuDrawWindowRow {
     s8 state_00;
     s8 value_01;
     u8 pad_02[2];
@@ -115,9 +117,9 @@ typedef struct Fn8002468CRow {
     u8 pad_06[2];
     GuestPtr text_08;
     GuestPtr help_0C;
-} Fn8002468CRow;
+} BattleMenuDrawWindowRow;
 
-typedef struct Fn8002468CPage {
+typedef struct BattleMenuDrawWindowPage {
     s8 count_00;
     s8 kind_01;
     s8 enabled_02;
@@ -125,20 +127,20 @@ typedef struct Fn8002468CPage {
     u8 pad_04;
     s8 page_count_05;
     u8 pad_06[2];
-    Fn8002468CRow rows_08[1];
-} Fn8002468CPage;
+    BattleMenuDrawWindowRow rows_08[1];
+} BattleMenuDrawWindowPage;
 
-typedef struct Fn8002468CWork {
-    Fn8002468CPage *page_00;
-} Fn8002468CWork;
+typedef struct BattleMenuDrawWindowWork {
+    BattleMenuDrawWindowPage *page_00;
+} BattleMenuDrawWindowWork;
 
-typedef struct Fn8002468CTask {
+typedef struct BattleMenuDrawWindowTask {
     u8 pad_00[0x24];
-    Fn8002468CWork *work_24;
-    Fn8002468CIcon **icons_28;
-} Fn8002468CTask;
+    BattleMenuDrawWindowWork *work_24;
+    BattleMenuDrawWindowIcon **icons_28;
+} BattleMenuDrawWindowTask;
 
-typedef struct Fn800250F4Row {
+typedef struct BattleMenuDrawRowsRow {
     s8 state_00;
     s8 value_01;
     u8 pad_02[2];
@@ -146,32 +148,28 @@ typedef struct Fn800250F4Row {
     u8 pad_06[2];
     GuestPtr text_08;
     u8 pad_0C[4];
-} Fn800250F4Row;
+} BattleMenuDrawRowsRow;
 
-typedef struct Fn800250F4Page {
+typedef struct BattleMenuDrawRowsPage {
     s8 count_00;
     s8 kind_01;
     u8 pad_02[6];
-    Fn800250F4Row rows_08[1];
-} Fn800250F4Page;
+    BattleMenuDrawRowsRow rows_08[1];
+} BattleMenuDrawRowsPage;
 
-typedef struct Fn800250F4Work {
-    Fn800250F4Page *page_00;
-} Fn800250F4Work;
+typedef struct BattleMenuDrawRowsWork {
+    BattleMenuDrawRowsPage *page_00;
+} BattleMenuDrawRowsWork;
 
-typedef struct Fn800250F4Task {
+typedef struct BattleMenuDrawRowsTask {
     u8 pad_00[0x24];
-    Fn800250F4Work *work_24;
-} Fn800250F4Task;
+    BattleMenuDrawRowsWork *work_24;
+} BattleMenuDrawRowsTask;
 
-typedef struct Fn800250F4Anim {
+typedef struct BattleMenuDrawRowsAnim {
     u8 pad_00[0x14];
     s32 frame_14;
-} Fn800250F4Anim;
-
-typedef struct Vec3f {
-    f32 x, y, z;
-} Vec3f;
+} BattleMenuDrawRowsAnim;
 
 typedef f32 Mtx44[4][4];
 
@@ -203,119 +201,111 @@ typedef struct Screen {
     Text **texts_28;
 } Screen;
 
-typedef struct Fn80026B20Record {
+typedef struct BattleWheelMenuHelpTextsRecord {
     s8 *flags_00;
     u8 count_04;
     s8 field_05;
     u8 pad_06[2];
     s8 field_08;
-} Fn80026B20Record;
+} BattleWheelMenuHelpTextsRecord;
 
-typedef struct Fn80026FECText {
+typedef struct TitleTextStepText {
     u8 pad_00[0x14];
     f32 value_14;
     f32 value_18;
-} Fn80026FECText;
+} TitleTextStepText;
 
-typedef struct Fn80026FECEntry {
+typedef struct TitleTextStepEntry {
     s8 *flags_00;
     s8 count_04;
-} Fn80026FECEntry;
+} TitleTextStepEntry;
 
-typedef struct Fn80026FECMenu {
-    Fn80026FECEntry *entry_00;
-} Fn80026FECMenu;
+typedef struct TitleTextStepMenu {
+    TitleTextStepEntry *entry_00;
+} TitleTextStepMenu;
 
-typedef struct Fn80026FECScreen {
+typedef struct TitleTextStepScreen {
     u8 pad_00[0x24];
-    Fn80026FECMenu *menu_24;
-    Fn80026FECText **texts_28;
-} Fn80026FECScreen;
+    TitleTextStepMenu *menu_24;
+    TitleTextStepText **texts_28;
+} TitleTextStepScreen;
 
-typedef struct Fn800277F4Entry {
+typedef struct TitleTextRadialLayoutEntry {
     u8 pad_00[0x14];
     f32 x_14;
     f32 y_18;
-} Fn800277F4Entry;
+} TitleTextRadialLayoutEntry;
 
-typedef struct Fn80027C04Anim {
+typedef struct BattleGaugeHudTaskAnim {
     u8 pad_00[4];
     f32 base_04;
     u8 pad_08[4];
     f32 value_0C;
     u8 pad_10[4];
     u32 color_14;
-} Fn80027C04Anim;
+} BattleGaugeHudTaskAnim;
 
-typedef struct Fn80027C04Work {
-    Fn8002468CIcon *items[21];
-} Fn80027C04Work;
+typedef struct BattleGaugeHudTaskWork {
+    BattleMenuDrawWindowIcon *items[21];
+} BattleGaugeHudTaskWork;
 
-typedef struct Fn80027C04Task {
+typedef struct BattleGaugeHudTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[6];
     f32 value_20;
-    Fn80027C04Work *work_24;
-} Fn80027C04Task;
+    BattleGaugeHudTaskWork *work_24;
+} BattleGaugeHudTaskTask;
 
-typedef struct Fn80027C04Gauge {
-    s32 state;
-    f32 total_04;
-    f32 value_08;
-    f32 count_0C;
-    f32 field_10;
-} Fn80027C04Gauge;
-
-typedef struct Fn80027C04Message {
+typedef struct BattleGaugeHudTaskMessage {
     u8 pad_00[0xB];
     char text_0B[1];
-} Fn80027C04Message;
+} BattleGaugeHudTaskMessage;
 
-typedef struct Fn80028B90Entry {
+typedef struct BattleFrameCounterPhaseEntry {
     u8 pad_00[4];
     s16 kind_04;
     s16 index_06;
     u8 pad_08[2];
     s8 active_0A;
-} Fn80028B90Entry;
+} BattleFrameCounterPhaseEntry;
 
-typedef struct Fn80028E28State {
+typedef struct BattleGaugeAnimateValueState {
     s32 state;
     f32 field_04;
     f32 field_08;
     f32 field_0c;
     f32 field_10;
-} Fn80028E28State;
+} BattleGaugeAnimateValueState;
 
-typedef struct Fn8002903CState {
+typedef struct BattleGaugeRequestShutdownState {
     u8 pad0[0x19];
     u8 state;
-} Fn8002903CState;
+} BattleGaugeRequestShutdownState;
 
-typedef struct Obj800290A8 {
+typedef struct BattleStatusWindowTestMaskObj {
     char pad0[0x3C];
     u16 flags3C;
-} Obj800290A8;
+} BattleStatusWindowTestMaskObj;
 
-typedef struct Obj800290E8 {
+typedef struct BattleSlotActivityModeObj {
     s32 flags;
     s32 active;
     char pad8[0x3C];
     s16 value44;
-} Obj800290E8;
+} BattleSlotActivityModeObj;
 
-typedef struct Obj80029168 {
+typedef struct BattleStatusWindowSetPendingStepObj {
     s32 flags;
     char pad4[0xE];
     s16 state;
     s32 value14;
     char pad18[0x1D6];
     s16 mode1EE;
-} Obj80029168;
+} BattleStatusWindowSetPendingStepObj;
 
-typedef struct Obj8002923C {
+typedef struct BattleStatusWindowClearOrLatchMaskObj {
     s32 flags;
     char pad4[0xE];
     s16 state;
@@ -325,9 +315,9 @@ typedef struct Obj8002923C {
     u16 flags40;
     char pad42[0x2A];
     s16 value6C;
-} Obj8002923C;
+} BattleStatusWindowClearOrLatchMaskObj;
 
-typedef struct Obj800292F8 {
+typedef struct BattleStatusWindowSettersObj {
     s32 flags;
     s32 active;
     char pad8[0xA];
@@ -347,20 +337,20 @@ typedef struct Obj800292F8 {
     s16 value6E;
     char pad70[0x184];
     void *owner;
-} Obj800292F8;
+} BattleStatusWindowSettersObj;
 
-typedef struct Owner80029364 {
+typedef struct BattleStatusWindowSetActivityOwner {
     char pad0[0x19];
     char active19;
-} Owner80029364;
+} BattleStatusWindowSetActivityOwner;
 
-typedef struct Slot8002969C {
+typedef struct BattleStatusWindowCreateOrResetSlot {
     char pad0[4];
     s16 index;
     char pad6[0x1E];
-} Slot8002969C;
+} BattleStatusWindowCreateOrResetSlot;
 
-typedef struct Obj8002969C {
+typedef struct BattleStatusWindowCreateOrResetObj {
     s32 flags;
     s32 active;
     s32 value8;
@@ -384,44 +374,44 @@ typedef struct Obj8002969C {
     s16 value72;
     GuestPtr value74;
     char pad78[0x38];
-    Slot8002969C slots[9];
+    BattleStatusWindowCreateOrResetSlot slots[9];
     void *owner;
     s16 kind;
     char pad1FA[0xA];
-} Obj8002969C;
+} BattleStatusWindowCreateOrResetObj;
 
-typedef struct Owner8002969C {
+typedef struct BattleStatusWindowCreateOrResetOwner {
     char pad0[0x19];
     u8 active19;
     char pad1A[0xA];
-    Obj8002969C *obj;
-} Owner8002969C;
+    BattleStatusWindowCreateOrResetObj *obj;
+} BattleStatusWindowCreateOrResetOwner;
 
 _Static_assert(sizeof(Resource) == 0x1C, "a sprite group is 0x1C retail bytes (sprite.h)");
-_Static_assert(__builtin_offsetof(Fn800240ECTask, config_24) == 0x28, "task slot 0 at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800240ECTask, resources_28) == 0x30, "task slot 1 at host +0x30 (task.h)");
-_Static_assert(sizeof(Fn8002468CIcon) == 0x1C, "a sprite group is 0x1C retail bytes (sprite.h)");
-_Static_assert(__builtin_offsetof(Fn8002468CIcon, anim_04) == 0x04, "entries word at retail +0x04");
-_Static_assert(sizeof(Fn8002468CRow) == 0x10, "a menu entry is 0x10 retail bytes");
-_Static_assert(__builtin_offsetof(Fn8002468CRow, text_08) == 0x08, "entry record at retail +0x08");
-_Static_assert(__builtin_offsetof(Fn8002468CRow, help_0C) == 0x0C, "entry text at retail +0x0C");
-_Static_assert(sizeof(Fn800250F4Row) == 0x10, "a menu entry is 0x10 retail bytes");
-_Static_assert(__builtin_offsetof(Fn800250F4Row, text_08) == 0x08, "entry record/text at retail +0x08");
+_Static_assert(__builtin_offsetof(BattleMenuDisplayTaskTask, config_24) == 0x28, "task slot 0 at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(BattleMenuDisplayTaskTask, resources_28) == 0x30, "task slot 1 at host +0x30 (task.h)");
+_Static_assert(sizeof(BattleMenuDrawWindowIcon) == 0x1C, "a sprite group is 0x1C retail bytes (sprite.h)");
+_Static_assert(__builtin_offsetof(BattleMenuDrawWindowIcon, anim_04) == 0x04, "entries word at retail +0x04");
+_Static_assert(sizeof(BattleMenuDrawWindowRow) == 0x10, "a menu entry is 0x10 retail bytes");
+_Static_assert(__builtin_offsetof(BattleMenuDrawWindowRow, text_08) == 0x08, "entry record at retail +0x08");
+_Static_assert(__builtin_offsetof(BattleMenuDrawWindowRow, help_0C) == 0x0C, "entry text at retail +0x0C");
+_Static_assert(sizeof(BattleMenuDrawRowsRow) == 0x10, "a menu entry is 0x10 retail bytes");
+_Static_assert(__builtin_offsetof(BattleMenuDrawRowsRow, text_08) == 0x08, "entry record/text at retail +0x08");
 _Static_assert(sizeof(Text) == 0x1C, "a sprite group is 0x1C retail bytes (sprite.h)");
 _Static_assert(__builtin_offsetof(Text, style_04) == 0x04, "entries word at retail +0x04");
-_Static_assert(__builtin_offsetof(Fn80026B20Record, field_05) == 0x09, "selection at host +0x09, as battle_command_menu_task and battle_wheel_menu_task put it");
-_Static_assert(__builtin_offsetof(Fn80026B20Record, field_08) == 0x0C, "mode at host +0x0C, as battle_command_menu_task and battle_wheel_menu_task put it");
-_Static_assert(__builtin_offsetof(Obj800292F8, owner) == 0x1F8, "battle_status_window_create_or_reset's host owner");
-_Static_assert(__builtin_offsetof(Obj8002969C, slots) == 0xB0, "the slots keep retail +0xB0");
-_Static_assert(__builtin_offsetof(Obj8002969C, owner) == 0x1F8, "the owner is where battle_name_label_place and battle_status_window_setters read it");
-_Static_assert(__builtin_offsetof(Obj8002969C, kind) == 0x200, "the kind follows the host owner");
-_Static_assert(__builtin_offsetof(Owner8002969C, obj) == __builtin_offsetof(SkiesTask, slots),
+_Static_assert(__builtin_offsetof(BattleWheelMenuHelpTextsRecord, field_05) == 0x09, "selection at host +0x09, as battle_command_menu_task and battle_wheel_menu_task put it");
+_Static_assert(__builtin_offsetof(BattleWheelMenuHelpTextsRecord, field_08) == 0x0C, "mode at host +0x0C, as battle_command_menu_task and battle_wheel_menu_task put it");
+_Static_assert(__builtin_offsetof(BattleStatusWindowSettersObj, owner) == 0x1F8, "battle_status_window_create_or_reset's host owner");
+_Static_assert(__builtin_offsetof(BattleStatusWindowCreateOrResetObj, slots) == 0xB0, "the slots keep retail +0xB0");
+_Static_assert(__builtin_offsetof(BattleStatusWindowCreateOrResetObj, owner) == 0x1F8, "the owner is where battle_name_label_place and battle_status_window_setters read it");
+_Static_assert(__builtin_offsetof(BattleStatusWindowCreateOrResetObj, kind) == 0x200, "the kind follows the host owner");
+_Static_assert(__builtin_offsetof(BattleStatusWindowCreateOrResetOwner, obj) == __builtin_offsetof(SkiesTask, slots),
                "the window is slot 0 of the host task header");
 
 extern f32 lbl_80302A00[7];
 extern f32 battle_title_text_layout[];
-extern Fn80027C04Gauge party_gauge_animator;
-extern Obj800290A8 *battle_status_windows[];
+extern PartyGaugeAnimator party_gauge_animator;
+extern BattleStatusWindowTestMaskObj *battle_status_windows[];
 extern s16 battle_slot_characters[];
 extern u8 *battle_members[];
 extern void *portrait_model_file;
@@ -508,10 +498,10 @@ extern void arena_allocate_filled(void *out, s32 size, s32 arg2);
 extern s32 battle_selected_command_state(void);
 extern int battle_party_panel_drawing(void); /* skies: --live-battles hud (battle_access.c) */
 extern int skies_live_battle_gauge_phase(int phase); /* skies: --live-battles hud (src/features/live_battle) */
-extern Fn80027C04Message *battle_log_message_step(void);
+extern BattleGaugeHudTaskMessage *battle_log_message_step(void);
 extern void sprite_arena_release(void *handle);
 extern void *sprite_copy_draw_context_head(void *resource);
-extern void sprite_group_emit_party_window(void *sprite, u32 arg1, u32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
+extern void sprite_group_emit_party_window(void *sprite, u32 arg1, u32 arg2, f32 display_value, f32 arg4, f32 arg5, f32 arg6);
 extern void sprite_group_emit_battle_menu(void *icon, u32 arg1, u32 arg2, f32 value0, f32 value1, f32 value2, f32 value3);
 extern void packed_colour_scale_bytes(u32 packed_color, u8 *color, f32 x, f32 y);
 extern void *sprite_file_find_group(void *pool, s32 index);
@@ -531,28 +521,28 @@ extern void render_matrix_rotate_about_axis(Mtx44 matrix, Vec3f *axis, s32 angle
 extern void render_matrix_set_identity(Mtx44 matrix);
 extern void *memset(void *, int, unsigned int);
 
-void battle_status_panel_task(Fn80022F74Task *task);
+void battle_status_panel_task(BattleStatusPanelTaskTask *task);
 void battle_status_draw_member_row(u8 *records, Sprite **sprites, int row_wide, int column_wide);
 void battle_menu_display_request_release(void);
 void battle_menu_display_create_task(void *value);
 void battle_hud_draw_number4(int value_wide, float x, float y);
 void *battle_hud_digit_resource(int value);
-void battle_menu_display_task(Fn800240ECTask *task);
-void battle_menu_draw_window(Fn8002468CTask *task);
-void battle_menu_draw_rows(Fn800250F4Task *task);
+void battle_menu_display_task(BattleMenuDisplayTaskTask *task);
+void battle_menu_draw_window(BattleMenuDrawWindowTask *task);
+void battle_menu_draw_rows(BattleMenuDrawRowsTask *task);
 void battle_element_icon_colour(SpriteGroup *owner);
 void battle_wheel_menu_request_release(void);
 void battle_wheel_menu_create_task(void* arg0);
 void battle_wheel_menu_task(Screen *screen);
 void battle_wheel_menu_help_texts(SkiesTask *state, void **out0, void **out2, void **out1, int selector);
-s32 title_text_step(Fn80026FECScreen *screen, s32 *state);
-void title_text_rebuild_for_mode(Fn80026FECText **texts, s32 count, s32 mode);
-void title_text_radial_layout(Fn800277F4Entry **entries, s32 count, f32 *angles);
-void battle_gauge_hud_task(Fn80027C04Task *task);
+s32 title_text_step(TitleTextStepScreen *screen, s32 *state);
+void title_text_rebuild_for_mode(TitleTextStepText **texts, s32 count, s32 mode);
+void title_text_radial_layout(TitleTextRadialLayoutEntry **entries, s32 count, f32 *angles);
+void battle_gauge_hud_task(BattleGaugeHudTaskTask *task);
 s32 battle_frame_counter_phase(void);
 void battle_gauge_step_animator(void);
 void battle_gauge_request_snap(void);
-f32 battle_gauge_animate_value(Fn80028E28State *arg0);
+f32 battle_gauge_animate_value(BattleGaugeAnimateValueState *arg0);
 void battle_gauge_request_shutdown(void);
 void battle_gauge_create_tasks(void);
 int battle_status_window_test_mask(int index_wide, int mask_wide);
@@ -589,7 +579,7 @@ void battle_status_window_create_or_reset(int index_wide);
  * HUD up"; confirmed on the session 35 deck battle, 2026-12-07).
  */
 
-void battle_status_panel_task(Fn80022F74Task *task) {
+void battle_status_panel_task(BattleStatusPanelTaskTask *task) {
     s8 *kinds;
     s32 count;
     s32 i;
@@ -1052,8 +1042,8 @@ void *battle_hud_digit_resource(int value) {
  * finishes the task.
  */
 
-void battle_menu_display_task(Fn800240ECTask *task) {
-    Fn800240ECConfig *config;
+void battle_menu_display_task(BattleMenuDisplayTaskTask *task) {
+    BattleMenuDisplayTaskConfig *config;
     s32 type;
     s32 state = task->state_19;
 
@@ -1220,7 +1210,7 @@ done:
 
 /* --- 0x8002468C: draw the battle menu window --- */
 
-#define ENTRY0_8002468C(sprite) ((Fn8002468CAnim *)HOST((sprite)->anim_04))
+#define ENTRY0_8002468C(sprite) ((BattleMenuDrawWindowAnim *)HOST((sprite)->anim_04))
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 /*
@@ -1240,11 +1230,11 @@ done:
  * line of the row under the cursor.
  */
 
-void battle_menu_draw_window(Fn8002468CTask *task)
+void battle_menu_draw_window(BattleMenuDrawWindowTask *task)
 {
-    Fn8002468CIcon *frame;
-    Fn8002468CIcon *badge;
-    Fn8002468CIcon *icon;
+    BattleMenuDrawWindowIcon *frame;
+    BattleMenuDrawWindowIcon *badge;
+    BattleMenuDrawWindowIcon *icon;
     f32 scale;
 
     switch (task->work_24->page_00->kind_01) {
@@ -1474,14 +1464,14 @@ void battle_menu_draw_window(Fn8002468CTask *task)
     }
 
     if (battle_menu_help_shown == 1) {
-        Fn8002468CIcon *cursor;
+        BattleMenuDrawWindowIcon *cursor;
         f32 text_scale;
 
         cursor = task->icons_28[0];
         if (task->work_24->page_00->cursor_03 > 2) {
-            cursor->y_18 = -108.0f + ((Fn8002468CIcon *)sprite_file_find_group(lbl_80347628, 0x3B))->y_18;
+            cursor->y_18 = -108.0f + ((BattleMenuDrawWindowIcon *)sprite_file_find_group(lbl_80347628, 0x3B))->y_18;
         } else {
-            cursor->y_18 = ((Fn8002468CIcon *)sprite_file_find_group(lbl_80347628, 0x3B))->y_18;
+            cursor->y_18 = ((BattleMenuDrawWindowIcon *)sprite_file_find_group(lbl_80347628, 0x3B))->y_18;
         }
         sprite_group_emit_battle_menu(cursor, 0, 0, -1.0500001f, 0.0f, 1.0f, 1.0f);
         text_scale = text_style_get_depth();
@@ -1499,7 +1489,7 @@ void battle_menu_draw_window(Fn8002468CTask *task)
 
 /* --- 0x800250F4: draw the battle menu rows --- */
 
-#define ENTRY0_800250F4(sprite) ((Fn800250F4Anim *)HOST((sprite)->anim_04))
+#define ENTRY0_800250F4(sprite) ((BattleMenuDrawRowsAnim *)HOST((sprite)->anim_04))
 
 /*
  * Departure from the decomp: the battle
@@ -1518,9 +1508,9 @@ void battle_menu_draw_window(Fn8002468CTask *task)
  * its value or marker, and the cursor and selection icons.
  */
 
-void battle_menu_draw_rows(Fn800250F4Task *task)
+void battle_menu_draw_rows(BattleMenuDrawRowsTask *task)
 {
-    Fn8002468CIcon *icon;
+    BattleMenuDrawWindowIcon *icon;
     s32 i;
 
     for (i = 0; i < task->work_24->page_00->count_00; i++) {
@@ -1714,7 +1704,7 @@ void battle_wheel_menu_create_task(void* arg0) {
 
 /* --- 0x80025624: battle wheel menu display task --- */
 
-#define ENTRY0_80025624(sprite) ((Fn8002468CAnim *)HOST((sprite)->style_04))
+#define ENTRY0_80025624(sprite) ((BattleMenuDrawWindowAnim *)HOST((sprite)->style_04))
 
 #define LOAD_TEXT(id) sprite_copy_draw_context_head(sprite_file_find_group(lbl_80347628, (id)))
 
@@ -2171,7 +2161,7 @@ void battle_wheel_menu_task(Screen *screen)
  */
 void battle_wheel_menu_help_texts(SkiesTask *state, void **out0, void **out2,
                  void **out1, int selector) {
-    switch ((*((Fn80026B20Record **)TASK_SLOT0(state)))->field_05) {
+    switch ((*((BattleWheelMenuHelpTextsRecord **)TASK_SLOT0(state)))->field_05) {
     case 3:
         *out0 = sprite_file_find_group(lbl_80347628, 0x15);
         break;
@@ -2185,7 +2175,7 @@ void battle_wheel_menu_help_texts(SkiesTask *state, void **out0, void **out2,
         *out0 = sprite_file_find_group(lbl_80347628, 0x19);
         break;
     case 6:
-        if (battle_wheel_title_done == 1 && (*((Fn80026B20Record **)TASK_SLOT0(state)))->field_08 == 0) {
+        if (battle_wheel_title_done == 1 && (*((BattleWheelMenuHelpTextsRecord **)TASK_SLOT0(state)))->field_08 == 0) {
             *out0 = sprite_file_find_group(lbl_80347628, 0x1C);
         } else {
             *out0 = sprite_file_find_group(lbl_80347628, 0x1A);
@@ -2230,7 +2220,7 @@ void battle_wheel_menu_help_texts(SkiesTask *state, void **out0, void **out2,
             if (selector == 1) {
                 *out2 = sprite_file_find_group(lbl_80347628, 0x19);
             } else if (selector == -1) {
-                if (battle_wheel_title_done == 1 && (*((Fn80026B20Record **)TASK_SLOT0(state)))->field_08 == 0) {
+                if (battle_wheel_title_done == 1 && (*((BattleWheelMenuHelpTextsRecord **)TASK_SLOT0(state)))->field_08 == 0) {
                     *out2 = sprite_file_find_group(lbl_80347628, 0x1C);
                 } else {
                     *out2 = sprite_file_find_group(lbl_80347628, 0x1A);
@@ -2247,12 +2237,12 @@ void battle_wheel_menu_help_texts(SkiesTask *state, void **out0, void **out2,
             }
             break;
         case 6:
-            if (battle_wheel_title_done == 1 && (*((Fn80026B20Record **)TASK_SLOT0(state)))->field_08 == 0) {
+            if (battle_wheel_title_done == 1 && (*((BattleWheelMenuHelpTextsRecord **)TASK_SLOT0(state)))->field_08 == 0) {
                 *out0 = sprite_file_find_group(lbl_80347628, 0x1C);
             } else {
                 *out0 = sprite_file_find_group(lbl_80347628, 0x1A);
             }
-            if (battle_wheel_title_done == 1 && (*((Fn80026B20Record **)TASK_SLOT0(state)))->field_08 == 0) {
+            if (battle_wheel_title_done == 1 && (*((BattleWheelMenuHelpTextsRecord **)TASK_SLOT0(state)))->field_08 == 0) {
                 *out1 = sprite_file_find_group(lbl_80347628, 0x39);
             } else {
                 *out1 = sprite_file_find_group(lbl_80347628, 0x37);
@@ -2267,7 +2257,7 @@ void battle_wheel_menu_help_texts(SkiesTask *state, void **out0, void **out2,
             *out0 = sprite_file_find_group(lbl_80347628, 0x18);
             *out1 = sprite_file_find_group(lbl_80347628, 0x35);
             if (selector == 1) {
-                if (battle_wheel_title_done == 1 && (*((Fn80026B20Record **)TASK_SLOT0(state)))->field_08 == 0) {
+                if (battle_wheel_title_done == 1 && (*((BattleWheelMenuHelpTextsRecord **)TASK_SLOT0(state)))->field_08 == 0) {
                     *out2 = sprite_file_find_group(lbl_80347628, 0x1A);
                 } else {
                     *out2 = sprite_file_find_group(lbl_80347628, 0x1C);
@@ -2318,11 +2308,11 @@ void battle_wheel_menu_help_texts(SkiesTask *state, void **out0, void **out2,
  * Side effects: draws.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-s32 title_text_step(Fn80026FECScreen *screen, s32 *state)
+s32 title_text_step(TitleTextStepScreen *screen, s32 *state)
 {
     s32 result = 0;
     s32 i;
-    Fn80026FECText *text;
+    TitleTextStepText *text;
 
     switch (*state) {
     case 0:
@@ -2330,25 +2320,25 @@ s32 title_text_step(Fn80026FECScreen *screen, s32 *state)
         for (i = 0; i < 7; i++) {
             sprite_arena_release(screen->texts_28[i]);
         }
-        screen->texts_28[0] = sprite_copy_draw_context_head(((Fn80026FECText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x0D));
-        screen->texts_28[1] = sprite_copy_draw_context_head(((Fn80026FECText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x0F));
-        screen->texts_28[2] = sprite_copy_draw_context_head(((Fn80026FECText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x11));
-        screen->texts_28[3] = sprite_copy_draw_context_head(((Fn80026FECText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x0B));
-        screen->texts_28[4] = sprite_copy_draw_context_head(((Fn80026FECText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x0C));
-        screen->texts_28[5] = sprite_copy_draw_context_head(((Fn80026FECText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x0E));
-        screen->texts_28[6] = sprite_copy_draw_context_head(((Fn80026FECText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x10));
+        screen->texts_28[0] = sprite_copy_draw_context_head(((TitleTextStepText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x0D));
+        screen->texts_28[1] = sprite_copy_draw_context_head(((TitleTextStepText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x0F));
+        screen->texts_28[2] = sprite_copy_draw_context_head(((TitleTextStepText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x11));
+        screen->texts_28[3] = sprite_copy_draw_context_head(((TitleTextStepText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x0B));
+        screen->texts_28[4] = sprite_copy_draw_context_head(((TitleTextStepText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x0C));
+        screen->texts_28[5] = sprite_copy_draw_context_head(((TitleTextStepText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x0E));
+        screen->texts_28[6] = sprite_copy_draw_context_head(((TitleTextStepText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x10));
         battle_title_text_fade = 0.0f;
         *state = 1;
         break;
     case 1:
         sprite_arena_release(screen->texts_28[6]);
-        screen->texts_28[6] = sprite_copy_draw_context_head(((Fn80026FECText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x13));
+        screen->texts_28[6] = sprite_copy_draw_context_head(((TitleTextStepText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x13));
         *state = 2;
         battle_title_text_fade += 0.1f;
         break;
     case 2:
         sprite_arena_release(screen->texts_28[6]);
-        screen->texts_28[6] = sprite_copy_draw_context_head(((Fn80026FECText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x14));
+        screen->texts_28[6] = sprite_copy_draw_context_head(((TitleTextStepText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x14));
         battle_title_text_frames++;
         if (battle_title_text_frames > 10) {
             *state = 4;
@@ -2359,18 +2349,18 @@ s32 title_text_step(Fn80026FECScreen *screen, s32 *state)
         break;
     case 3:
         sprite_arena_release(screen->texts_28[6]);
-        screen->texts_28[6] = sprite_copy_draw_context_head(((Fn80026FECText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x08));
-        screen->texts_28[6]->value_14 = ((Fn80026FECText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x10)->value_14;
-        screen->texts_28[6]->value_18 = ((Fn80026FECText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x10)->value_18;
+        screen->texts_28[6] = sprite_copy_draw_context_head(((TitleTextStepText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x08));
+        screen->texts_28[6]->value_14 = ((TitleTextStepText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x10)->value_14;
+        screen->texts_28[6]->value_18 = ((TitleTextStepText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x10)->value_18;
         *state = 1;
         battle_title_text_fade += 0.1f;
         break;
     case 4:
         sound_effect_play(0, 7, 0x35);
         sprite_arena_release(screen->texts_28[6]);
-        screen->texts_28[6] = sprite_copy_draw_context_head(((Fn80026FECText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x12));
+        screen->texts_28[6] = sprite_copy_draw_context_head(((TitleTextStepText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x12));
         sprite_arena_release(screen->texts_28[13]);
-        screen->texts_28[13] = sprite_copy_draw_context_head(((Fn80026FECText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x39));
+        screen->texts_28[13] = sprite_copy_draw_context_head(((TitleTextStepText * (*)(void *, u32))sprite_file_find_group)(lbl_80347628, 0x39));
         result = 1;
         battle_title_text_fade += 0.1f;
         break;
@@ -2409,7 +2399,7 @@ s32 title_text_step(Fn80026FECScreen *screen, s32 *state)
  * Side effects: draws.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void title_text_rebuild_for_mode(Fn80026FECText **texts, s32 count, s32 mode) {
+void title_text_rebuild_for_mode(TitleTextStepText **texts, s32 count, s32 mode) {
     f32 offsets[8];
     s32 i;
 
@@ -2474,7 +2464,7 @@ static inline s32 fn_800277F4_units(f64 angle)
  * Side effects: writes the layout.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void title_text_radial_layout(Fn800277F4Entry **entries, s32 count, f32 *angles)
+void title_text_radial_layout(TitleTextRadialLayoutEntry **entries, s32 count, f32 *angles)
 {
     Mtx44 matrix;
     Vec3f source;
@@ -2495,8 +2485,8 @@ void title_text_radial_layout(Fn800277F4Entry **entries, s32 count, f32 *angles)
         render_matrix_set_identity(matrix);
         render_matrix_rotate_about_axis(matrix, &axis, (s32)ANGLE(-30.0f * (f32)i));
         render_matrix_transform_point(matrix, &source, &result);
-        entries[i]->x_14 = (result.x - source.x) + ((Fn800277F4Entry * (*)(void *, s32))sprite_file_find_group)(lbl_80347628, 0xB)->x_14;
-        entries[i]->y_18 = (result.y - source.y) + ((Fn800277F4Entry * (*)(void *, s32))sprite_file_find_group)(lbl_80347628, 0xB)->y_18;
+        entries[i]->x_14 = (result.x - source.x) + ((TitleTextRadialLayoutEntry * (*)(void *, s32))sprite_file_find_group)(lbl_80347628, 0xB)->x_14;
+        entries[i]->y_18 = (result.y - source.y) + ((TitleTextRadialLayoutEntry * (*)(void *, s32))sprite_file_find_group)(lbl_80347628, 0xB)->y_18;
     }
 
     STORE_ANGLE(0, 0.0f);
@@ -2535,12 +2525,12 @@ void title_text_radial_layout(Fn800277F4Entry **entries, s32 count, f32 *angles)
 
 /* --- 0x80027C04: party HP/MP gauge HUD task --- */
 
-#define ENTRY0_80027C04(sprite) ((Fn80027C04Anim *)HOST((sprite)->anim_04))
+#define ENTRY0_80027C04(sprite) ((BattleGaugeHudTaskAnim *)HOST((sprite)->anim_04))
 
 /*
  * Departure from the decomp: its sprite
- * table (Fn80027C04Work, 21 host pointers) is private to this task, so it is
- * allocated at sizeof(Fn80027C04Work) instead of retail's 0x4C bytes (19 words),
+ * table (BattleGaugeHudTaskWork, 21 host pointers) is private to this task, so it is
+ * allocated at sizeof(BattleGaugeHudTaskWork) instead of retail's 0x4C bytes (19 words),
  * which the host table overran. The task global party_gauge_hud_task is a task pointer
  * (battle_gauge_create_tasks stores task_set_task's result; config/retail_data.json lays it out as a
  * host pointer), so it is declared as one and cleared whole.
@@ -2576,7 +2566,7 @@ void title_text_radial_layout(Fn800277F4Entry **entries, s32 count, f32 *angles)
  *   21:9; docs/widescreen.md "Edge pinning". The live hud: the deck battle of session
  *   35 (2026-12-07, docs/live-battles.md "Keeping the HUD up").
  */
-void battle_gauge_hud_task(Fn80027C04Task *task)
+void battle_gauge_hud_task(BattleGaugeHudTaskTask *task)
 {
     const int skies_pin = skies_widescreen_pin_span(128.0f, 600.0f); /* skies: --widescreen edge pin */
     /* Stack-local 4x4 matrix, as in accepted point_back_along_rotation and map_cells_mark_visited; the
@@ -2604,9 +2594,9 @@ void battle_gauge_hud_task(Fn80027C04Task *task)
     f32 angle;
     f32 turn;
     f32 ratio;
-    Fn8002468CIcon *sprite; /* dial sprite, then the bar sprite */
-    Fn80027C04Anim *bar_anim;
-    Fn8002468CIcon *digit;
+    BattleMenuDrawWindowIcon *sprite; /* dial sprite, then the bar sprite */
+    BattleGaugeHudTaskAnim *bar_anim;
+    BattleMenuDrawWindowIcon *digit;
     s32 member;
 
     total = party_spirit->limit;
@@ -2614,7 +2604,7 @@ void battle_gauge_hud_task(Fn80027C04Task *task)
     switch (task->state_19) {
     case 0:
     case 0xFE:
-        task->work_24 = arena_allocate_tracked(sizeof(Fn80027C04Work));
+        task->work_24 = arena_allocate_tracked(sizeof(BattleGaugeHudTaskWork));
         task->work_24->items[0] = sprite_copy_draw_context_head(sprite_file_find_group(lbl_80347628, 8));
         task->work_24->items[1] = sprite_copy_draw_context_head(sprite_file_find_group(lbl_80347628, 0));
         task->work_24->items[2] = sprite_copy_draw_context_head(sprite_file_find_group(lbl_80347628, 1));
@@ -2645,10 +2635,10 @@ void battle_gauge_hud_task(Fn80027C04Task *task)
         battle_gauge_last_member = member == -1 ? i - 1 : i;
         battle_gauge_blink_direction = -1;
         battle_gauge_redraw = 1;
-        party_gauge_animator.state = 0;
-        party_gauge_animator.total_04 = party_spirit->limit;
+        party_gauge_animator.state_00 = 0;
+        party_gauge_animator.total = party_spirit->limit;
         party_gauge_animator.value_08 = party_spirit->current;
-        party_gauge_animator.count_0C = party_spirit->display;
+        party_gauge_animator.count = party_spirit->display;
         task->value_20 = -1.3f;
         /* fall through */
     case 1:
@@ -2679,7 +2669,7 @@ void battle_gauge_hud_task(Fn80027C04Task *task)
             battle_gauge_redraw = 1;
             break;
         case 3: {
-            Fn80027C04Message *message = battle_log_message_step();
+            BattleGaugeHudTaskMessage *message = battle_log_message_step();
             f32 scale = text_style_get_depth();
             /* skies: --widescreen: the action banner under the gauge stays centred */
             const int skies_gauge_pin = skies_widescreen_pin(SKIES_PIN_NONE);
@@ -2797,7 +2787,7 @@ void battle_gauge_hud_task(Fn80027C04Task *task)
                         if (battle_gauge_last_member > battle_selected_slot) {
                             sprite = task->work_24->items[10];
                             bar_anim = ENTRY0_80027C04(sprite);
-                            sprite->x_14 = (f32)fill + ((Fn8002468CIcon *)sprite_file_find_group(lbl_80347628, 3))->x_14;
+                            sprite->x_14 = (f32)fill + ((BattleMenuDrawWindowIcon *)sprite_file_find_group(lbl_80347628, 3))->x_14;
                             fill = over / (f32)total;
                             bar_anim->value_0C = bar_anim->base_04 + (f32)fill;
                             if (fill < 0) {
@@ -2864,7 +2854,7 @@ void battle_gauge_hud_task(Fn80027C04Task *task)
             color = ((u32)alpha << 24) + ((u32)red << 16) + ((u32)green << 8) + blue;
         }
         if (tens != 0) {
-            Fn8002468CIcon *base = sprite_file_find_group(lbl_80347628, 0x23);
+            BattleMenuDrawWindowIcon *base = sprite_file_find_group(lbl_80347628, 0x23);
 
             digit = task->work_24->items[11 + tens];
             digit->x_14 = base->x_14;
@@ -2875,7 +2865,7 @@ void battle_gauge_hud_task(Fn80027C04Task *task)
             }
         }
         task->work_24->items[11 + n]->x_14 =
-            16.0f + ((Fn8002468CIcon *)sprite_file_find_group(lbl_80347628, 0x23))->x_14;
+            16.0f + ((BattleMenuDrawWindowIcon *)sprite_file_find_group(lbl_80347628, 0x23))->x_14;
         ENTRY0_80027C04(task->work_24->items[11 + n])->color_14 = color;
         if (battle_gauge_redraw == 1) {
             f32 scale;
@@ -2920,7 +2910,7 @@ static inline s32 phase(s32 counter, s32 limit, s32 first, s32 second, s32 third
 
 s32 battle_frame_counter_phase(void)
 {
-    Fn80028B90Entry *entry;
+    BattleFrameCounterPhaseEntry *entry;
     s32 counter;
 
     switch (current_battle_phase) {
@@ -2995,7 +2985,7 @@ void battle_gauge_request_snap(void) {
  * (stats +0x8) and returns it. State 0 initialises, 1 tracks/animates over
  * about 39 calls per change, 2 settles immediately (set by battle_gauge_request_snap).
  */
-f32 battle_gauge_animate_value(Fn80028E28State *arg0) {
+f32 battle_gauge_animate_value(BattleGaugeAnimateValueState *arg0) {
     BattleParty *stats;
     f32 current;
     f32 step;
@@ -3086,7 +3076,7 @@ f32 battle_gauge_animate_value(Fn80028E28State *arg0) {
  * portrait task. Does nothing when the gauge task does not exist.
  */
 void battle_gauge_request_shutdown(void) {
-    Fn8002903CState *state = (*(Fn8002903CState * *)&party_gauge_hud_task);
+    BattleGaugeRequestShutdownState *state = (*(BattleGaugeRequestShutdownState * *)&party_gauge_hud_task);
 
     if (state != 0) {
         state->state = 3;
@@ -3121,7 +3111,7 @@ void battle_gauge_create_tasks(void) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 int battle_status_window_test_mask(int index_wide, int mask_wide) { s16 index = (s16)index_wide; u16 mask = (u16)mask_wide; /* skies: narrowed on entry, as on PowerPC */
-    Obj800290A8 *obj = battle_status_windows[index];
+    BattleStatusWindowTestMaskObj *obj = battle_status_windows[index];
 
     if (obj == 0) {
         return 0;
@@ -3137,7 +3127,7 @@ int battle_status_window_test_mask(int index_wide, int mask_wide) { s16 index = 
  * non-zero, 3 if any of five status flag bits is set, else 0.
  */
 s16 battle_slot_activity_mode(int index_wide) { s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
-    Obj800290E8 *obj = ((Obj800290E8 * *)&battle_status_windows)[index];
+    BattleSlotActivityModeObj *obj = ((BattleSlotActivityModeObj * *)&battle_status_windows)[index];
     s16 value;
     s32 flags;
 
@@ -3184,8 +3174,8 @@ s16 battle_slot_activity_mode(int index_wide) { s16 index = (s16)index_wide; /* 
  */
 void battle_status_window_set_pending_step(int index_wide, s32 value) {
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
-    Obj80029168 **table = ((Obj80029168 * *)&battle_status_windows);
-    Obj80029168 *obj = table[index];
+    BattleStatusWindowSetPendingStepObj **table = ((BattleStatusWindowSetPendingStepObj * *)&battle_status_windows);
+    BattleStatusWindowSetPendingStepObj *obj = table[index];
     float abs_value;
 
     if (obj == 0) {
@@ -3239,7 +3229,7 @@ void battle_status_window_set_pending_step(int index_wide, s32 value) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 void battle_status_window_clear_or_latch_mask(int index_wide, int mask_wide, s32 mode) { s16 index = (s16)index_wide; u16 mask = (u16)mask_wide; /* skies: narrowed on entry, as on PowerPC */
-    Obj8002923C *obj = ((Obj8002923C * *)&battle_status_windows)[index];
+    BattleStatusWindowClearOrLatchMaskObj *obj = ((BattleStatusWindowClearOrLatchMaskObj * *)&battle_status_windows)[index];
 
     if (obj == 0) {
         return;
@@ -3261,9 +3251,9 @@ void battle_status_window_clear_or_latch_mask(int index_wide, int mask_wide, s32
             }
 
             obj->flags40 |= mask;
-            obj = ((Obj8002923C * *)&battle_status_windows)[index];
+            obj = ((BattleStatusWindowClearOrLatchMaskObj * *)&battle_status_windows)[index];
             obj->value6C = 0xFF;
-            obj = ((Obj8002923C * *)&battle_status_windows)[index];
+            obj = ((BattleStatusWindowClearOrLatchMaskObj * *)&battle_status_windows)[index];
             obj->flags |= 0x08000000;
             return;
         default:
@@ -3300,7 +3290,7 @@ void battle_status_window_clear_or_latch_mask(int index_wide, int mask_wide, s32
  */
 void battle_status_window_setters(int index_wide, int mask_wide) {
     s16 index = (s16)index_wide; u16 mask = (u16)mask_wide; /* skies: narrowed on entry, as on PowerPC */
-    Obj800292F8 *obj = ((Obj800292F8 * *)&battle_status_windows)[index];
+    BattleStatusWindowSettersObj *obj = ((BattleStatusWindowSettersObj * *)&battle_status_windows)[index];
 
     if (obj == 0) {
         return;
@@ -3317,9 +3307,9 @@ void battle_status_window_setters(int index_wide, int mask_wide) {
         break;
     }
 
-    obj = ((Obj800292F8 * *)&battle_status_windows)[index];
+    obj = ((BattleStatusWindowSettersObj * *)&battle_status_windows)[index];
     obj->flags3E |= mask;
-    obj = ((Obj800292F8 * *)&battle_status_windows)[index];
+    obj = ((BattleStatusWindowSettersObj * *)&battle_status_windows)[index];
     obj->flags3C |= mask;
 }
 
@@ -3342,7 +3332,7 @@ void battle_status_window_set_activity(int index_wide, int mode_wide, s32 value1
     /* skies: narrowed on entry, as on PowerPC */
     s16 index = (s16)index_wide;
     signed char mode = (signed char)mode_wide;
-    Obj800292F8 *obj = ((Obj800292F8 * *)&battle_status_windows)[index];
+    BattleStatusWindowSettersObj *obj = ((BattleStatusWindowSettersObj * *)&battle_status_windows)[index];
 
     if (obj == 0) {
         return;
@@ -3366,7 +3356,7 @@ void battle_status_window_set_activity(int index_wide, int mode_wide, s32 value1
         if (obj->active == 1) {
             obj->flags |= 0x40000000;
         } else {
-            ((Owner80029364 *)obj->owner)->active19 = 1;
+            ((BattleStatusWindowSetActivityOwner *)obj->owner)->active19 = 1;
         }
     case 2:
         if (obj->active != 1) {
@@ -3398,7 +3388,7 @@ void battle_status_window_set_activity(int index_wide, int mode_wide, s32 value1
  */
 void battle_status_window_set_state(int index_wide, int state_wide) {
     s16 index = (s16)index_wide; s16 state = (s16)state_wide; /* skies: narrowed on entry, as on PowerPC */
-    Obj800292F8 *obj = ((Obj800292F8 * *)&battle_status_windows)[index];
+    BattleStatusWindowSettersObj *obj = ((BattleStatusWindowSettersObj * *)&battle_status_windows)[index];
 
     if (obj == 0) {
         return;
@@ -3412,16 +3402,16 @@ void battle_status_window_set_state(int index_wide, int state_wide) {
     case 2:
         if (lbl_80347394 == 0) {
             s32 value = ((SkiesBattleMember * *)&battle_members)[index]->hp;
-            obj = ((Obj800292F8 * *)&battle_status_windows)[index];
+            obj = ((BattleStatusWindowSettersObj * *)&battle_status_windows)[index];
             if (obj->value28 != value) {
                 obj->value28 = value;
-                obj = ((Obj800292F8 * *)&battle_status_windows)[index];
+                obj = ((BattleStatusWindowSettersObj * *)&battle_status_windows)[index];
                 obj->value20 = (float)value;
             }
         }
         break;
     case 9:
-        obj = ((Obj800292F8 * *)&battle_status_windows)[index];
+        obj = ((BattleStatusWindowSettersObj * *)&battle_status_windows)[index];
         obj->flags |= 0x02000000;
         break;
     }
@@ -3443,15 +3433,15 @@ void battle_status_window_clear_all_activity(void) {
     s32 i;
 
     for (i = 0; i < 12; i++) {
-        Obj800292F8 *obj = ((Obj800292F8 * *)&battle_status_windows)[i];
+        BattleStatusWindowSettersObj *obj = ((BattleStatusWindowSettersObj * *)&battle_status_windows)[i];
 
         if (obj != 0 && !(obj->flags & 0x40000000)) {
             obj->active = 0;
-            obj = ((Obj800292F8 * *)&battle_status_windows)[i];
+            obj = ((BattleStatusWindowSettersObj * *)&battle_status_windows)[i];
             obj->flags3E = 0;
-            obj = ((Obj800292F8 * *)&battle_status_windows)[i];
+            obj = ((BattleStatusWindowSettersObj * *)&battle_status_windows)[i];
             obj->mode44 = 0;
-            obj = ((Obj800292F8 * *)&battle_status_windows)[i];
+            obj = ((BattleStatusWindowSettersObj * *)&battle_status_windows)[i];
             obj->value6E = 0;
         }
     }
@@ -3471,8 +3461,8 @@ void battle_status_window_clear_all_activity(void) {
  */
 void battle_status_window_clear_activity(int index_wide) {
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
-    Obj800292F8 *obj;
-    Obj800292F8 **table = ((Obj800292F8 * *)&battle_status_windows);
+    BattleStatusWindowSettersObj *obj;
+    BattleStatusWindowSettersObj **table = ((BattleStatusWindowSettersObj * *)&battle_status_windows);
 
     obj = table[index];
     if (obj == 0) {
@@ -3501,8 +3491,8 @@ void battle_status_window_clear_activity(int index_wide) {
  */
 void battle_status_window_mark_active(int index_wide) {
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
-    Obj800292F8 *obj;
-    Obj800292F8 **table = ((Obj800292F8 * *)&battle_status_windows);
+    BattleStatusWindowSettersObj *obj;
+    BattleStatusWindowSettersObj **table = ((BattleStatusWindowSettersObj * *)&battle_status_windows);
 
     obj = table[index];
     if (obj == 0) {
@@ -3529,7 +3519,7 @@ void battle_status_window_mark_active(int index_wide) {
  */
 s32 battle_status_window_exists(int index_wide) {
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
-    return ((Obj800292F8 * *)&battle_status_windows)[index] != 0;
+    return ((BattleStatusWindowSettersObj * *)&battle_status_windows)[index] != 0;
 }
 
 /* --- 0x8002969C: create or reset a member's battle status window --- */
@@ -3557,14 +3547,14 @@ s32 battle_status_window_exists(int index_wide) {
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline void count_other_objects(Obj8002969C *obj, int index_wide) {
+static inline void count_other_objects(BattleStatusWindowCreateOrResetObj *obj, int index_wide) {
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     s32 i;
     s32 self = index;
-    Obj8002969C **table;
+    BattleStatusWindowCreateOrResetObj **table;
 
     obj->other_count = 0;
-    for (i = 0, table = ((Obj8002969C * *)&battle_status_windows); i < 12; table++, i++) {
+    for (i = 0, table = ((BattleStatusWindowCreateOrResetObj * *)&battle_status_windows); i < 12; table++, i++) {
         if (i != self && *table != 0) {
             obj->other_count++;
         }
@@ -3573,17 +3563,17 @@ static inline void count_other_objects(Obj8002969C *obj, int index_wide) {
 
 void battle_status_window_create_or_reset(int index_wide) {
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
-    Owner8002969C *owner;
-    Obj8002969C *obj;
+    BattleStatusWindowCreateOrResetOwner *owner;
+    BattleStatusWindowCreateOrResetObj *obj;
     float position[4];
 
-    if (((Obj8002969C * *)&battle_status_windows)[index] == 0) {
+    if (((BattleStatusWindowCreateOrResetObj * *)&battle_status_windows)[index] == 0) {
         owner = task_set_task(task_layer4, battle_status_window_task);
-        arena_allocate_filled(&owner->obj, sizeof(Obj8002969C), 0);
-        ((Obj8002969C * *)&battle_status_windows)[index] = owner->obj;
+        arena_allocate_filled(&owner->obj, sizeof(BattleStatusWindowCreateOrResetObj), 0);
+        ((BattleStatusWindowCreateOrResetObj * *)&battle_status_windows)[index] = owner->obj;
     } else {
-        owner = ((Obj8002969C * *)&battle_status_windows)[index]->owner;
-        memset(owner->obj, 0, sizeof(Obj8002969C));
+        owner = ((BattleStatusWindowCreateOrResetObj * *)&battle_status_windows)[index]->owner;
+        memset(owner->obj, 0, sizeof(BattleStatusWindowCreateOrResetObj));
         owner->active19 = 0;
     }
 

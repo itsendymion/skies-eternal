@@ -22,31 +22,31 @@ typedef unsigned short u16;
 
 typedef SkiesTask Fn801920ACTask;
 
-typedef struct Fn801925D8Record {
+typedef struct FieldMenuReleaseArchiveRecord {
     u8 pad_00[0x20];
     GuestPtr textures_20;
-} Fn801925D8Record;
+} FieldMenuReleaseArchiveRecord;
 
-typedef struct Fn801925D8Model {
+typedef struct FieldMenuReleaseArchiveModel {
     u8 pad_00[4];
-    GuestPtr records_04; /* Fn801925D8Record[] */
-} Fn801925D8Model;
+    GuestPtr records_04; /* FieldMenuReleaseArchiveRecord[] */
+} FieldMenuReleaseArchiveModel;
 
-typedef struct Fn801926B8ResourceOwner {
+typedef struct FieldMenuLoadArchiveResourceOwner {
     char pad_00[0x20];
     GuestPtr model_20;
-} Fn801926B8ResourceOwner;
+} FieldMenuLoadArchiveResourceOwner;
 
-typedef struct Fn801926B8Resource {
+typedef struct FieldMenuLoadArchiveResource {
     char pad_00[4];
-    GuestPtr owner_04; /* Fn801926B8ResourceOwner[] */
-} Fn801926B8Resource;
+    GuestPtr owner_04; /* FieldMenuLoadArchiveResourceOwner[] */
+} FieldMenuLoadArchiveResource;
 
-typedef struct Fn80192888State {
+typedef struct ShipEquipmentRemoveFromInventoryState {
     u8 pad_00[0x18];
     s16 first_18[5];
     s16 second_22[3];
-} Fn80192888State;
+} ShipEquipmentRemoveFromInventoryState;
 
 typedef struct GridMapEntry {
     u32 field_00[9];
@@ -57,16 +57,16 @@ typedef struct GridEntry {
     u32 field0, bitmap_index, field8;
 } GridEntry;
 
-typedef struct GridMapEntry_80192B04 {
+typedef struct FieldMenuListHasTwoFoundGridMapEntry {
     u32 fields[9];
     int key;
-} GridMapEntry_80192B04;
+} FieldMenuListHasTwoFoundGridMapEntry;
 
-typedef struct GridEntry_80192EDC {
+typedef struct FieldMenuListStepToFoundGridEntry {
     u32 field_00;
     u32 bitmap_index_04;
     u32 field_08;
-} GridEntry_80192EDC;
+} FieldMenuListStepToFoundGridEntry;
 
 typedef struct GridSearch {
     int row_00;
@@ -77,56 +77,56 @@ typedef struct GridSearch {
     int found_14;
 } GridSearch;
 
-typedef struct Fn80193138GridEntry {
+typedef struct FieldMenuGridCellCountGridEntry {
     s32 field_00[9];
     s32 key_24;
-} Fn80193138GridEntry;
+} FieldMenuGridCellCountGridEntry;
 
-typedef struct Fn80193138Cursor {
+typedef struct FieldMenuGridCellCountCursor {
     s32 row_00;
     s32 column_04;
     s32 direction_08;
     s32 wide_0C;
     s32 index_10;
     s32 found_14;
-} Fn80193138Cursor;
+} FieldMenuGridCellCountCursor;
 
-typedef struct Fn80194150Globals {
+typedef struct SettingsApplyRumbleGlobals {
     char pad_00[0x8B4];
     s32 busy_8B4;
-} Fn80194150Globals;
+} SettingsApplyRumbleGlobals;
 
-typedef struct Fn80194150Probe {
+typedef struct SettingsApplyRumbleProbe {
     char pad_00[0x08];
     s32 ready_08;
-} Fn80194150Probe;
+} SettingsApplyRumbleProbe;
 
-typedef struct Fn80194548GridIterator {
+typedef struct FieldMenuFormatListSelectionGridIterator {
     s32 index;
-    Fn80193138GridEntry *entry;
-} Fn80194548GridIterator;
+    FieldMenuGridCellCountGridEntry *entry;
+} FieldMenuFormatListSelectionGridIterator;
 
-typedef struct Fn801946E8Event {
+typedef struct FieldMenuListEntryFoundEvent {
     u32 pad_00;
     u32 flag_04;
     u32 pad_08;
-} Fn801946E8Event;
+} FieldMenuListEntryFoundEvent;
 
-typedef struct Fn801946E8Config {
+typedef struct FieldMenuListEntryFoundConfig {
     u8 pad_000[0x70C];
     s32 mode_70C;
-} Fn801946E8Config;
+} FieldMenuListEntryFoundConfig;
 
-typedef struct Fn801949ACTable {
+typedef struct FieldMenuSelectedGridRowTable {
     u8 pad_00[4];
     int data_04;
     u8 pad_08[0x3C];
     int index_44;
-} Fn801949ACTable;
+} FieldMenuSelectedGridRowTable;
 
-typedef struct Entry80194C00 {
+typedef struct CrewRoleNameRecordEntry {
     u8 bytes[9];
-} Entry80194C00;
+} CrewRoleNameRecordEntry;
 
 typedef struct QueryRow {
     u8 state;
@@ -153,20 +153,20 @@ typedef struct Config {
     s32 category;
 } Config;
 
-_Static_assert(__builtin_offsetof(Fn801925D8Model, records_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn801925D8Record, textures_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn801926B8Resource, owner_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn801926B8ResourceOwner, model_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn801949ACTable, index_44) == 0x44, "the cursor is retail +0x44 of the table");
+_Static_assert(__builtin_offsetof(FieldMenuReleaseArchiveModel, records_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(FieldMenuReleaseArchiveRecord, textures_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
+_Static_assert(__builtin_offsetof(FieldMenuLoadArchiveResource, owner_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(FieldMenuLoadArchiveResourceOwner, model_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
+_Static_assert(__builtin_offsetof(FieldMenuSelectedGridRowTable, index_44) == 0x44, "the cursor is retail +0x44 of the table");
 
 extern const char lbl_802B45F0[];
 extern char lbl_802B4850[];
 extern char lbl_802B4864[];
 extern char lbl_802B4870[];
 extern char lbl_802B4880[];
-extern Entry80194C00 lbl_802E98A0[];
+extern CrewRoleNameRecordEntry lbl_802E98A0[];
 extern GridEntry panel_labels[];
-extern Fn80193138GridEntry discovery_entries[];
+extern FieldMenuGridCellCountGridEntry discovery_entries[];
 extern void* lbl_802F7298[];
 extern s32 lbl_80307628[];
 extern char menu_page_records[];
@@ -205,14 +205,14 @@ extern s32 field_fog_enabled;
 extern void *task_layer2;
 extern void *task_layer1;
 extern s32 reset_in_progress;
-extern Fn801925D8Model *field_menu_status_model;
+extern FieldMenuReleaseArchiveModel *field_menu_status_model;
 
 extern s32 camera_kind_current(void);
 extern void route_manager_request_end(void);
 extern void route_manager_create(void);
 extern s32 rumble_active_controller(void);
 extern s32 field_menu_ship_target_available(void);
-extern void field_menu_select_screen_record(s32 arg0);
+extern void field_menu_select_screen_record(s32 next);
 extern void field_menu_clear_page_records(void);
 extern void field_menu_active_state(void);
 extern void field_menu_request_close_nodes(void);
@@ -235,7 +235,7 @@ extern void sprite_file_release_table(void *resource);
 extern void sprite_file_index(void *arg0, void *arg1);
 extern s32 rumble_stop_and_clear(s32 handle);
 extern s32 rumble_channel_available(s32 value);
-extern Fn801926B8Resource *model_load_register_textures(void *data);
+extern FieldMenuLoadArchiveResource *model_load_register_textures(void *data);
 extern void debug_print_compiled_out(const char* format, ...);
 extern void words_copy_block(void *dst, void *src, s32 size);
 extern void *arena_allocate_or_move_list0(void *archive, s32 size);
@@ -256,7 +256,7 @@ extern void sound_sequences_scale_master(s32 value);
 extern void sound_request_stop_by_id(u32 handle);
 extern int ship_stats_option_value(int arg0, int arg1);
 extern s32 ship_stats_active_selectors(void *arg0, void *arg1);
-extern s32 ship_stats_maximum_hp(void *arg0, void *arg1);
+extern s32 ship_stats_maximum_hp(void *arg0, void *selectors);
 extern void ship_stats_selectors_apply_shared(void* object);
 extern void task_release(Fn801920ACTask *task);
 extern void *task_create_after_parent(void *arg0, void (*arg1)(u8 *));
@@ -287,7 +287,7 @@ void *field_menu_resolve_resource_slot(int slot);
 int discovery_index_for_grid_position(int key);
 int field_menu_list_has_two_found(void);
 void field_menu_list_step_to_found(GridSearch *search);
-void field_menu_grid_cell_count(Fn80193138Cursor *cursor);
+void field_menu_grid_cell_count(FieldMenuGridCellCountCursor *cursor);
 int vm_exploration_count_stub(void);
 u16 field_menu_gold_found(void);
 int field_menu_feature_always_on(void);
@@ -319,12 +319,12 @@ int field_menu_format_model_name(int arg0, int arg1);
 s32 field_menu_format_list_selection(void *dst, s32 arg1, s32 fallback);
 s32 field_menu_list_entry_found(s32 value, s32 base, s32 step);
 int field_menu_selected_grid_row(void);
-int field_menu_crew_member_value(int arg0, int arg1);
+int field_menu_crew_member_value(int table, int arg1);
 int crew_role_off_duty_member(int index);
 int crew_role_shown_member(int index);
 int crew_member_is_on_duty(int selector);
 void crew_snapshot_duty_states(s8 *results);
-Entry80194C00* crew_role_name_record(int index);
+CrewRoleNameRecordEntry* crew_role_name_record(int index);
 s32 crew_member_role(int index_wide);
 void* crew_member_description(int index_wide);
 CrewRecord* crew_member_record(int index_wide);
@@ -648,7 +648,7 @@ void field_menu_opener_task(Fn801920ACTask *task)
 
 /* --- 0x801925D8: release the resources field_menu_load_archive loaded --- */
 
-#define MODEL_TEXTURES_801925D8(model) HOST(((Fn801925D8Record *)HOST((model)->records_04))->textures_20)
+#define MODEL_TEXTURES_801925D8(model) HOST(((FieldMenuReleaseArchiveRecord *)HOST((model)->records_04))->textures_20)
 
 /*
  * Departure from the decomp: the model file field_menu_status_model keeps its retail layout with guest addresses
@@ -710,7 +710,7 @@ void field_menu_release_archive(void)
 
 /* --- 0x801926B8: load the archive lbl_80347100 names --- */
 
-#define MODEL_TEXTURES_801926B8(model) HOST(((Fn801926B8ResourceOwner *)HOST((model)->owner_04))->model_20)
+#define MODEL_TEXTURES_801926B8(model) HOST(((FieldMenuLoadArchiveResourceOwner *)HOST((model)->owner_04))->model_20)
 
 /*
  * Departure from the decomp: the
@@ -759,8 +759,8 @@ void field_menu_load_archive(void) {
 
     lbl_803470F8 = arena_allocate_or_move_list0(lbl_803470F8, end - first);
 
-    (*(Fn801926B8Resource * *)&field_menu_status_model) = model_load_register_textures(copy);
-    texture_cache_register_list(MODEL_TEXTURES_801926B8((*(Fn801926B8Resource * *)&field_menu_status_model)));
+    (*(FieldMenuLoadArchiveResource * *)&field_menu_status_model) = model_load_register_textures(copy);
+    texture_cache_register_list(MODEL_TEXTURES_801926B8((*(FieldMenuLoadArchiveResource * *)&field_menu_status_model)));
 
     field_menu_sprites0 = arena_allocate_tracked(0x14);
     first_entry = archive_member_data(lbl_803470F8, 0);
@@ -826,8 +826,8 @@ void field_menu_create_opener_task(void)
  */
 void ship_equipment_remove_from_inventory(void)
 {
-    Fn80192888State *state =
-        (Fn80192888State *)(((u8 *)&game_progress) + 0x1568);
+    ShipEquipmentRemoveFromInventoryState *state =
+        (ShipEquipmentRemoveFromInventoryState *)(((u8 *)&game_progress) + 0x1568);
     s32 i;
 
     for (i = 0; i < 5; i++) {
@@ -934,7 +934,7 @@ static inline int find_grid_index(int key)
     /* A successful lookup skips the exhausted-search fallback. Every failed
      * search finishes with i == 88, so result is initialized on every path. */
     for (i = 0; i < 88; i++) {
-        if (((GridMapEntry_80192B04 *)&discovery_entries)[i].key == key) {
+        if (((FieldMenuListHasTwoFoundGridMapEntry *)&discovery_entries)[i].key == key) {
             result = i;
             goto found;
         }
@@ -1027,7 +1027,7 @@ void field_menu_list_step_to_found(GridSearch *search)
         int current = row * width + column;
         index = current - 1;
         for (; index >= 0; index--) {
-            u32 bitmap_index = ((GridEntry_80192EDC *)&panel_labels)[index].bitmap_index_04;
+            u32 bitmap_index = ((FieldMenuListStepToFoundGridEntry *)&panel_labels)[index].bitmap_index_04;
             u32 bit_flags = bitmap_is_set_80192EDC(bitmap_index);
             if ((bit_flags & 1U) != 0) {
                 search->found_14 = 1;
@@ -1037,7 +1037,7 @@ void field_menu_list_step_to_found(GridSearch *search)
         }
         if (search->found_14 != 1) {
             for (index = count - 1; index > current; index--) {
-                u32 bitmap_index = ((GridEntry_80192EDC *)&panel_labels)[index].bitmap_index_04;
+                u32 bitmap_index = ((FieldMenuListStepToFoundGridEntry *)&panel_labels)[index].bitmap_index_04;
                 int mask = event_flag_bits[bitmap_index >> 5] &
                            (1 << (bitmap_index & 0x1F));
                 if (((u32)(-mask | mask) >> 31) != 0) {
@@ -1052,7 +1052,7 @@ void field_menu_list_step_to_found(GridSearch *search)
         int index;
         index = current + 1;
         for (; index < count; index++) {
-            u32 bitmap_index = ((GridEntry_80192EDC *)&panel_labels)[index].bitmap_index_04;
+            u32 bitmap_index = ((FieldMenuListStepToFoundGridEntry *)&panel_labels)[index].bitmap_index_04;
             int mask = event_flag_bits[bitmap_index >> 5] &
                        (1 << (bitmap_index & 0x1F));
             if (((u32)(-mask | mask) >> 31) != 0) {
@@ -1063,7 +1063,7 @@ void field_menu_list_step_to_found(GridSearch *search)
         }
         if (search->found_14 != 1) {
             for (index = 0; index < current; index++) {
-                u32 bitmap_index = ((GridEntry_80192EDC *)&panel_labels)[index].bitmap_index_04;
+                u32 bitmap_index = ((FieldMenuListStepToFoundGridEntry *)&panel_labels)[index].bitmap_index_04;
                 u32 bit_flags = bitmap_is_set_80192EDC(bitmap_index);
                 if ((bit_flags & 1U) != 0) {
                     search->found_14 = 1;
@@ -1085,7 +1085,7 @@ void field_menu_list_step_to_found(GridSearch *search)
 #define FN80193138_FLAG(n) (event_flag_bits[(u32)(n) >> 5] & (1 << ((u32)(n) & 0x1F)))
 
 /* Number of grid cells: 0x58 (8 columns x 11 rows) for the wide grid, else 0x18 (6 x 4). */
-static inline s32 fn_80193138_cell_count(Fn80193138Cursor *cursor)
+static inline s32 fn_80193138_cell_count(FieldMenuGridCellCountCursor *cursor)
 {
     s32 count;
 
@@ -1113,7 +1113,7 @@ static inline s32 fn_80193138_grid_index(s32 target)
 /* Moves the cursor to the next flagged cell (event flag 0xB54 + grid index) in its
  * direction (-1 = backwards), wrapping around the grid; the cell position is
  * recomputed as column + row * columns at each use. */
-void field_menu_grid_cell_count(Fn80193138Cursor *cursor)
+void field_menu_grid_cell_count(FieldMenuGridCellCountCursor *cursor)
 {
     s32 columns;
     s32 count;
@@ -1474,10 +1474,10 @@ static inline void flag_clear(u32 n)
  */
 void settings_apply_rumble(void)
 {
-    if ((*(Fn80194150Globals *)&menu_page_records).busy_8B4 == 0) {
+    if ((*(SettingsApplyRumbleGlobals *)&menu_page_records).busy_8B4 == 0) {
         if (flag_get(0x444) == 0) {
             flag_set(0x444);
-            if ((*(Fn80194150Probe *)&lbl_80307628).ready_08 != 0) {
+            if ((*(SettingsApplyRumbleProbe *)&lbl_80307628).ready_08 != 0) {
                 lbl_80347140 = 0;
             }
             if (lbl_8034713C != 0) {
@@ -1847,7 +1847,7 @@ s32 field_menu_format_list_selection(void *dst, s32 arg1, s32 fallback) {
 
 state_1:
     {
-        Fn80194548GridIterator iterator;
+        FieldMenuFormatListSelectionGridIterator iterator;
         s32 value = child->lists[0].selected + child->lists[4].selected * 8;
 
         iterator.index = 0;
@@ -1913,9 +1913,9 @@ s32 field_menu_list_entry_found(s32 value, s32 base, s32 step)
 {
     u32 flag;
 
-    switch ((*(Fn801946E8Config *)&menu_page_records).mode_70C) {
+    switch ((*(FieldMenuListEntryFoundConfig *)&menu_page_records).mode_70C) {
     case 0:
-        flag = ((Fn801946E8Event *)&panel_labels)[base + value * step].flag_04;
+        flag = ((FieldMenuListEntryFoundEvent *)&panel_labels)[base + value * step].flag_04;
         switch (FN801946E8_FLAG(flag) != 0) {
         default:
             return 1;
@@ -1952,7 +1952,7 @@ s32 field_menu_list_entry_found(s32 value, s32 base, s32 step)
  */
 
 int field_menu_selected_grid_row(void) {
-    Fn801949ACTable *table = (Fn801949ACTable *)(((u8 *)&menu_page_records) + 0x780);
+    FieldMenuSelectedGridRowTable *table = (FieldMenuSelectedGridRowTable *)(((u8 *)&menu_page_records) + 0x780);
     int stride = 0;
 
     switch (*(int *)(((u8 *)&menu_page_records) + 0x70C)) {
@@ -1979,8 +1979,8 @@ int field_menu_selected_grid_row(void) {
  * Returns ship_stats_option_value(arg0, arg1).
  */
 
-int field_menu_crew_member_value(int arg0, int arg1) {
-    return ship_stats_option_value(arg0, arg1);
+int field_menu_crew_member_value(int table, int arg1) {
+    return ship_stats_option_value(table, arg1);
 }
 
 /* --- 0x80194A18: the off-duty crew member of a role, when both are recruited --- */
@@ -2109,7 +2109,7 @@ void crew_snapshot_duty_states(s8 *results) {
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-Entry80194C00* crew_role_name_record(int index) {
+CrewRoleNameRecordEntry* crew_role_name_record(int index) {
     return &lbl_802E98A0[(s8)index];
 }
 

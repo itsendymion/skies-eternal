@@ -25,20 +25,20 @@ typedef struct Child {
 
 typedef struct Selection { u8 pad0[0x10]; s32 index; } Selection;
 
-typedef struct Fn8016E6E8Entry {
+typedef struct LabelNodeDrawTwoLineEntryEntry {
     GuestPtr name_00;
     s32 value_04;
     GuestPtr name_08;
     s32 value_0C;
     u8 pad_10[4];
     s8 locked_14;
-} Fn8016E6E8Entry;
+} LabelNodeDrawTwoLineEntryEntry;
 
 typedef struct Pair { float first_00; float second_04; } Pair;
 
 _Static_assert(sizeof(Child) == 0x1C, "the label record keeps its retail 0x1C bytes");
-_Static_assert(__builtin_offsetof(Fn8016E6E8Entry, locked_14) == 0x14, "the entry record keeps its retail offsets");
-_Static_assert(sizeof(Fn8016E6E8Entry) <= 0x1C, "the entry record is 0x1C bytes");
+_Static_assert(__builtin_offsetof(LabelNodeDrawTwoLineEntryEntry, locked_14) == 0x14, "the entry record keeps its retail offsets");
+_Static_assert(sizeof(LabelNodeDrawTwoLineEntryEntry) <= 0x1C, "the entry record is 0x1C bytes");
 
 extern u8 lbl_802E8F60[][9];
 extern u8 *lbl_802E8F74[];
@@ -61,7 +61,7 @@ extern void node_panel_record_step(PanelRecord *record);
 extern void menu_node_free_record(void *payload);
 extern void menu_draw_state_set_layer_entry(MenuDraw*,int,u32,int,int,int);
 extern void panel_record_update_corners(PanelRecord *record);
-extern void sprite_group_draw_quads_state2_default(void *arg0, void *arg1, void *arg2, void *arg3, f32 value0, f32 value1, f32 value2, f32 value3);
+extern void sprite_group_draw_quads_state2_default(void *resource, void *arg1, void *arg2, void *arg3, f32 value0, f32 value1, f32 value2, f32 value3);
 extern void sprite_group_emit_shared_textures(void *, void *, void *, f32, f32, f32, f32);
 extern void *sprite_file_find_group(void *table, u32 index); extern void menu_draw_state_allocate_layers(MenuDraw*,int,int,int);
 extern void text_queue_at_position(s16 x, s16 y, void *text);
@@ -264,7 +264,7 @@ void label_node_draw_two_line_entry(MenuPayload *self)
     s32 left;
     s32 x;
     s32 y;
-    Fn8016E6E8Entry *entry;
+    LabelNodeDrawTwoLineEntryEntry *entry;
     MenuPageRecord *context;
     f32 saved;
     s32 top;

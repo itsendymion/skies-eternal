@@ -4,6 +4,8 @@
 
 #include "guest.h"
 #include "task.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -12,13 +14,7 @@ typedef signed int s32;
 typedef float f32;
 typedef double f64;
 
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-
-typedef struct Fn8019BED8Payload {
+typedef struct GroundTriggerSetupPayload {
     s32 field_00;
     u8 pad_04[0x20];
     s32 field_24;
@@ -29,21 +25,21 @@ typedef struct Fn8019BED8Payload {
     s32 field_38;
     s32 field_3C;
     s32 field_40;
-} Fn8019BED8Payload;
+} GroundTriggerSetupPayload;
 
-typedef struct Fn8019BED8Resource {
+typedef struct GroundTriggerSetupResource {
     u8 pad_00[4];
     u32 field_04;
     u8 pad_08[8];
     GuestPtr payload_10;
-} Fn8019BED8Resource;
+} GroundTriggerSetupResource;
 
-typedef struct Fn8019BED8State {
+typedef struct GroundTriggerSetupState {
     u8 pad_00[0x19];
     u8 state_19;
-} Fn8019BED8State;
+} GroundTriggerSetupState;
 
-typedef struct Fn8019BED8Owner {
+typedef struct GroundTriggerSetupOwner {
     u8 pad_00[0x38];
     f32 field_38;
     u8 pad_3C[4];
@@ -51,7 +47,7 @@ typedef struct Fn8019BED8Owner {
     u8 pad_44[4];
     s32 field_48;
     u8 pad_4C[0x10C];
-    Vec3 vector_158;
+    Vec3f vector_158;
     u8 pad_164[0x54];
     GuestPtr collision_1B8;
     u8 pad_1BC[0x0C];
@@ -64,20 +60,7 @@ typedef struct Fn8019BED8Owner {
     f32 field_250;
     f32 field_254;
     f32 field_258;
-} Fn8019BED8Owner;
-
-typedef struct Vec3_8019C190 {
-    float x;
-    float y;
-    float z;
-} Vec3_8019C190;
-
-typedef struct GlobalView {
-    u8 pad_00[0x38];
-    float x_38;
-    float y_3C;
-    float z_40;
-} GlobalView;
+} GroundTriggerSetupOwner;
 
 typedef struct InnerState {
     u8 pad_000[0x38];
@@ -85,7 +68,7 @@ typedef struct InnerState {
     float y_3C;
     float z_40;
     u8 pad_044[0x114];
-    Vec3_8019C190 vector_158;
+    Vec3f vector_158;
     u8 pad_164[0x16];
     u16 message_17A;
     u8 pad_17C[0x3C];
@@ -110,12 +93,12 @@ typedef struct {
     u8 pad_00[4];
     void *resource_04;
     void *object_08;
-    Vec3 position_0C;
+    Vec3f position_0C;
     s32 angle_18;
     s32 angle_1C;
     s32 angle_20;
-    Vec3 size_24;
-    Vec3 velocity_30;
+    Vec3f size_24;
+    Vec3f velocity_30;
     s32 spin_3C;
     s32 spin_40;
     s32 spin_44;
@@ -181,7 +164,7 @@ typedef struct {
 
 typedef struct {
     u8 pad_00[0x38];
-    Vec3 position_38;
+    Vec3f position_38;
     u8 pad_44[0xC0];
     f32 origin_x_104;
     u8 pad_108[4];
@@ -190,7 +173,7 @@ typedef struct {
     GuestPtr collision_1B8;
 } WorldObject;
 
-typedef struct Fn800906E8Args {
+typedef struct ModelDrawPosedLitArgs {
     void *field_00;
     void *field_04;
     f32 field_08;
@@ -202,12 +185,12 @@ typedef struct Fn800906E8Args {
     f32 field_20;
     f32 field_24;
     f32 field_28;
-} Fn800906E8Args;
+} ModelDrawPosedLitArgs;
 
-typedef struct Fn8019CB80Child {
+typedef struct FieldSprayChildChild {
     void *field_00;
     union {
-        Fn800906E8Args args_04;
+        ModelDrawPosedLitArgs args_04;
         struct {
             u8 pad_args[0x34];
             f32 value_30;
@@ -221,26 +204,26 @@ typedef struct Fn8019CB80Child {
             s32 counter_50;
         };
     };
-} Fn8019CB80Child;
+} FieldSprayChildChild;
 
-typedef struct Fn8019CB80Task {
+typedef struct FieldSprayChildTask {
     u8 pad_00[0x08];
-    struct Fn8019CB80Task *parent_08;
+    struct FieldSprayChildTask *parent_08;
     u8 pad_0C[0x8];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn8019CB80Child *child_24;
-} Fn8019CB80Task;
+    FieldSprayChildChild *child_24;
+} FieldSprayChildTask;
 
-_Static_assert(__builtin_offsetof(Fn8019BED8Resource, payload_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn8019BED8State, state_19) == 0x19, "task state is +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8019BED8Owner, vector_158) == 0x158, "actor +0x158 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8019BED8Owner, collision_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(__builtin_offsetof(Fn8019BED8Owner, record_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn8019BED8Owner, field_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8019BED8Owner, field_258) == 0x258, "actor +0x258 keeps its retail offset");
-_Static_assert(sizeof(Fn8019BED8Owner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(GroundTriggerSetupResource, payload_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(GroundTriggerSetupState, state_19) == 0x19, "task state is +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(GroundTriggerSetupOwner, vector_158) == 0x158, "actor +0x158 keeps its retail offset");
+_Static_assert(__builtin_offsetof(GroundTriggerSetupOwner, collision_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(__builtin_offsetof(GroundTriggerSetupOwner, record_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(GroundTriggerSetupOwner, field_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(GroundTriggerSetupOwner, field_258) == 0x258, "actor +0x258 keeps its retail offset");
+_Static_assert(sizeof(GroundTriggerSetupOwner) <= 0x270, "the actor payload is 0x270 bytes");
 _Static_assert(__builtin_offsetof(InnerState, message_17A) == 0x17A, "actor +0x17A keeps its retail offset");
 _Static_assert(__builtin_offsetof(InnerState, resource_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
 _Static_assert(__builtin_offsetof(InnerState, value_20C) == 0x20C, "actor +0x20C keeps its retail offset");
@@ -261,31 +244,31 @@ _Static_assert(sizeof(OwnerFields) <= 0x270, "the actor payload is 0x270 bytes")
 _Static_assert(__builtin_offsetof(WorldObject, origin_z_10C) == 0x10C, "actor +0x10C keeps its retail offset");
 _Static_assert(__builtin_offsetof(WorldObject, collision_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
 _Static_assert(sizeof(WorldObject) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8019CB80Child, args_04) == 0x08, "field_spray_task's EffectChild: args at host +0x08");
-_Static_assert(__builtin_offsetof(Fn8019CB80Child, args_04.field_28) == 0x38, "field_spray_task's EffectChild: size ends at host +0x3C");
-_Static_assert(__builtin_offsetof(Fn8019CB80Child, value_30) == 0x3C, "field_spray_task's EffectChild: velocity at host +0x3C");
-_Static_assert(__builtin_offsetof(Fn8019CB80Child, scale_48) == 0x54, "field_spray_task's EffectChild: damping at host +0x54");
-_Static_assert(__builtin_offsetof(Fn8019CB80Child, counter_50) == 0x5C, "field_spray_task's EffectChild: lifetime at host +0x5C");
-_Static_assert(sizeof(Fn8019CB80Child) == 0x60, "the host payload is 0x60 bytes (retail 0x5C; task_create_payload_after_parent allocates twice that)");
-_Static_assert(__builtin_offsetof(Fn8019CB80Task, parent_08) == __builtin_offsetof(SkiesTask, parent), "task parent is host +0x08");
-_Static_assert(__builtin_offsetof(Fn8019CB80Task, flags_18) == __builtin_offsetof(SkiesTask, flags), "task flags are +0x18");
-_Static_assert(__builtin_offsetof(Fn8019CB80Task, child_24) == __builtin_offsetof(SkiesTask, slots), "task slot 0 is host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(FieldSprayChildChild, args_04) == 0x08, "field_spray_task's EffectChild: args at host +0x08");
+_Static_assert(__builtin_offsetof(FieldSprayChildChild, args_04.field_28) == 0x38, "field_spray_task's EffectChild: size ends at host +0x3C");
+_Static_assert(__builtin_offsetof(FieldSprayChildChild, value_30) == 0x3C, "field_spray_task's EffectChild: velocity at host +0x3C");
+_Static_assert(__builtin_offsetof(FieldSprayChildChild, scale_48) == 0x54, "field_spray_task's EffectChild: damping at host +0x54");
+_Static_assert(__builtin_offsetof(FieldSprayChildChild, counter_50) == 0x5C, "field_spray_task's EffectChild: lifetime at host +0x5C");
+_Static_assert(sizeof(FieldSprayChildChild) == 0x60, "the host payload is 0x60 bytes (retail 0x5C; task_create_payload_after_parent allocates twice that)");
+_Static_assert(__builtin_offsetof(FieldSprayChildTask, parent_08) == __builtin_offsetof(SkiesTask, parent), "task parent is host +0x08");
+_Static_assert(__builtin_offsetof(FieldSprayChildTask, flags_18) == __builtin_offsetof(SkiesTask, flags), "task flags are +0x18");
+_Static_assert(__builtin_offsetof(FieldSprayChildTask, child_24) == __builtin_offsetof(SkiesTask, slots), "task slot 0 is host +0x28 (task.h)");
 
 extern const char lbl_802B48D8[];
 extern u32 event_flag_bits[];
 extern int player_ship_placed;
-extern GlobalView *player_actor;
+extern FieldActor *player_actor;
 
-extern void model_draw_posed_lit(Fn800906E8Args *args);
+extern void model_draw_posed_lit(ModelDrawPosedLitArgs *args);
 extern void ship_push_add(void *object, float angle);
 extern void route_task_release(Controller *self);
 extern void *model_chunk_skip_known_header(void *object);
 extern void debug_print_compiled_out(const char *format, ...);
-extern void matrix_transform_point(Vec3 *destination, const Vec3 *source, s32 transform);
+extern void matrix_transform_point(Vec3f *destination, const Vec3f *source, s32 transform);
 extern void arena_free_list0_clone(void *resource);
 extern void sound_request_stop_by_id(s32 handle);
 extern s32 sound_effect_play(s32 first, s32 second, s32 third);
-extern int ground_floor_position(Vec3_8019C190 *position, void *resource);
+extern int ground_floor_position(Vec3f *position, void *resource);
 extern void *ground_probe_state_new(s32 first, s32 second, s32 third);
 extern Task *task_create_payload_after_parent(Task *parent, void *callback, s32 size);
 extern void texture_cache_release_list(void *resource, s32 mode);
@@ -294,10 +277,10 @@ extern s32 game_rand(void);
 extern float math_signed_sqrt(double value);
 extern void *memcpy(void *destination, const void *source, u32 length);
 
-void ground_trigger_setup(Fn8019BED8State *state, Fn8019BED8Owner *owner);
+void ground_trigger_setup(GroundTriggerSetupState *state, GroundTriggerSetupOwner *owner);
 void ground_trigger_task(Controller *self);
 void field_spray_task(Task *task);
-void field_spray_child(Fn8019CB80Task *task);
+void field_spray_child(FieldSprayChildTask *task);
 
 /* --- 0x8019BED8: set up a ground trigger actor from its record --- */
 
@@ -317,14 +300,14 @@ void field_spray_child(Fn8019CB80Task *task);
  * +0x158, then state 3; mode 1 the position x/z, then state 4).
  */
 
-void ground_trigger_setup(Fn8019BED8State *state, Fn8019BED8Owner *owner) {
-    Fn8019BED8Resource *resource;
-    Fn8019BED8Payload *payload;
+void ground_trigger_setup(GroundTriggerSetupState *state, GroundTriggerSetupOwner *owner) {
+    GroundTriggerSetupResource *resource;
+    GroundTriggerSetupPayload *payload;
     s32 type;
     s32 mode;
 
     state->state_19 = 5;
-    resource = (Fn8019BED8Resource *)HOST(owner->record_1C8);
+    resource = (GroundTriggerSetupResource *)HOST(owner->record_1C8);
     if (resource == 0) {
         return;
     }
@@ -334,7 +317,7 @@ void ground_trigger_setup(Fn8019BED8State *state, Fn8019BED8Owner *owner) {
         return;
     }
 
-    payload = (Fn8019BED8Payload *)HOST(resource->payload_10);
+    payload = (GroundTriggerSetupPayload *)HOST(resource->payload_10);
     if (payload == 0) {
         return;
     }
@@ -441,14 +424,14 @@ void ground_trigger_task(Controller *self) {
                 goto state3_result;
             }
         }
-        if (inner->min_x_254 < player_actor->y_3C ||
-            inner->min_z_258 > player_actor->y_3C) {
+        if (inner->min_x_254 < player_actor->position.y ||
+            inner->min_z_258 > player_actor->position.y) {
             result = 0;
         } else {
-            Vec3_8019C190 position;
-            position.x = player_actor->x_38;
-            position.y = player_actor->y_3C;
-            position.z = player_actor->z_40;
+            Vec3f position;
+            position.x = player_actor->position.x;
+            position.y = player_actor->position.y;
+            position.z = player_actor->position.z;
             result = ground_floor_position(&position, HOST(inner->resource_1B8));
         }
 state3_result:
@@ -472,14 +455,14 @@ state3_result:
                 goto state4_result;
             }
         }
-        if (inner->min_x_254 < player_actor->y_3C ||
-            inner->min_z_258 > player_actor->y_3C) {
+        if (inner->min_x_254 < player_actor->position.y ||
+            inner->min_z_258 > player_actor->position.y) {
             result = 0;
         } else {
-            Vec3_8019C190 position;
-            position.x = player_actor->x_38;
-            position.y = player_actor->y_3C;
-            position.z = player_actor->z_40;
+            Vec3f position;
+            position.x = player_actor->position.x;
+            position.y = player_actor->position.y;
+            position.z = player_actor->position.z;
             result = ground_floor_position(&position, HOST(inner->resource_1B8));
         }
 state4_result:
@@ -487,8 +470,8 @@ state4_result:
             return;
         }
 
-        x = player_actor->z_40 - inner->z_40;
-        z = player_actor->x_38 - inner->x_38;
+        x = player_actor->position.z - inner->z_40;
+        z = player_actor->position.x - inner->x_38;
         {
             float squared_distance = z * z + x * x;
             if (9.999999e-9f < squared_distance) {
@@ -573,7 +556,7 @@ void field_spray_task(Task *task)
             u8 collision_type = (u8)((collision_flags >> 8) & 0x7F);
 
             if (collision_active != 0 && collision_type == config->type_40) {
-                Vec3 position;
+                Vec3f position;
                 memcpy(&position, &(*(WorldObject * *)&player_actor)->position_38, sizeof(position));
                 ground_floor_position(&position, COLLISION((*(WorldObject * *)&player_actor)));
                 if (!((*(WorldObject * *)&player_actor)->position_38.y < position.y) &&
@@ -709,8 +692,8 @@ void field_spray_task(Task *task)
  * bytes of fields), but the creator packs the velocity right after them, so the
  * fields that follow overlay that padding. */
 
-void field_spray_child(Fn8019CB80Task *task) {
-    Fn8019CB80Child *child;
+void field_spray_child(FieldSprayChildTask *task) {
+    FieldSprayChildChild *child;
 
     child = task->child_24;
     if ((task->parent_08->flags_18 & 0x40) != 0) {

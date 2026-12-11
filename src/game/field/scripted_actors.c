@@ -4,6 +4,8 @@
 
 #include "guest.h"
 #include "ground_pool.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef signed int s32;
 
@@ -14,37 +16,25 @@ typedef float f32;
 typedef double f64;
 typedef unsigned short u16;
 
-typedef struct Fn800D8584Route Fn800D8584Route;
-typedef struct Fn800D8584Task {
+typedef struct ProximityEventObjectTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x06];
     f32 field_20;
-    Fn800D8584Route *route_24;
-} Fn800D8584Task;
+    FieldActor *route_24;
+} ProximityEventObjectTaskTask;
 
-typedef struct Fn800D8584Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn800D8584Vec3f;
-
-typedef struct Fn800D8584Vec3i {
+typedef struct ProximityEventObjectTaskVec3i {
     s32 x;
     s32 y;
     s32 z;
-} Fn800D8584Vec3i;
+} ProximityEventObjectTaskVec3i;
 
-typedef struct Fn800D8584Global {
-    u8 pad_00[0x38];
-    Fn800D8584Vec3f position;
-} Fn800D8584Global;
-
-typedef struct Fn800D8584Gate {
+typedef struct ProximityEventObjectTaskGate {
     s32 value_00;
-} Fn800D8584Gate;
+} ProximityEventObjectTaskGate;
 
-typedef struct Fn800D8584ControllerData {
+typedef struct ProximityEventObjectTaskControllerData {
     u32 id_00;
     u8 pad_04[0x20];
     s32 value_24;
@@ -56,76 +46,38 @@ typedef struct Fn800D8584ControllerData {
     s32 flag_3C;
     f32 min_distance_40;
     f32 max_distance_44;
-} Fn800D8584ControllerData;
+} ProximityEventObjectTaskControllerData;
 
-typedef struct Fn800D8584Controller {
+typedef struct ProximityEventObjectTaskController {
     u8 pad_00[0x10];
-    unsigned int data_10 /* guest address: Fn800D8584ControllerData * */;
+    unsigned int data_10 /* guest address: ProximityEventObjectTaskControllerData * */;
     u8 pad_14[0x08];
-    unsigned int data_1C /* guest address: Fn800D8584List * */;
-} Fn800D8584Controller;
+    unsigned int data_1C /* guest address: ProximityEventObjectTaskList * */;
+} ProximityEventObjectTaskController;
 
-typedef struct Fn800D8584List {
+typedef struct ProximityEventObjectTaskList {
     s32 count_00;
     u8 pad_04[0x04];
     s32 value_08;
-} Fn800D8584List;
+} ProximityEventObjectTaskList;
 
-typedef struct Fn800D8584Route {
-    u8 pad_00[0x08];
-    s32 field_08;
-    f32 field_0C;
-    f32 field_10;
-    u8 pad_14[0x08];
-    f32 field_1C;
-    u8 pad_20[0x18];
-    f32 x_38;
-    f32 y_3C;
-    f32 z_40;
-    s32 route44;
-    s32 route48;
-    s32 route4C;
-    u8 pad_50[0x94];
-    unsigned int object_E4 /* guest address: void * */;
-    u8 pad_E8[0x04];
-    s32 field_EC;
-    u8 pad_F0[0x10];
-    unsigned int object_100 /* guest address: void * */;
-    f32 backup_x_104;
-    f32 backup_y_108;
-    f32 backup_z_10C;
-    u8 pad_110[0x5A];
-    u8 byte_16A;
-    u8 byte_16B;
-    u8 pad_16C[0x50];
-    unsigned int resource_1BC /* guest address: void * */;
-    u8 pad_1C0[0x08];
-    unsigned int controller_1C8 /* guest address: Fn800D8584Controller * */;
-    u8 pad_1CC[0x20];
-    s8 value_1EC;
-    u8 pad_1ED[0x1F];
-    s32 value_20C;
-    u8 pad_210[0x50];
-    unsigned int gate_260 /* guest address: Fn800D8584Gate * */;
-} Fn800D8584Route;
-
-typedef struct Fn800D8924Route Fn800D8924Route;
-typedef struct Fn800D8924Task {
+typedef struct FadedScriptedActorTaskRoute FadedScriptedActorTaskRoute;
+typedef struct FadedScriptedActorTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x06];
     f32 field_20;
-    Fn800D8924Route *route_24;
-} Fn800D8924Task;
+    FadedScriptedActorTaskRoute *route_24;
+} FadedScriptedActorTaskTask;
 
-typedef struct Fn800D8924Controller {
+typedef struct FadedScriptedActorTaskController {
     u8 pad_00[0x10];
     GuestPtr data_10;
     u8 pad_14[0x08];
     GuestPtr data_1C;
-} Fn800D8924Controller;
+} FadedScriptedActorTaskController;
 
-typedef struct Fn800D8924Route {
+typedef struct FadedScriptedActorTaskRoute {
     u8 pad_00[0x08];
     s32 field_08;
     f32 field_0C;
@@ -161,17 +113,17 @@ typedef struct Fn800D8924Route {
     s32 value_20C;
     u8 pad_210[0x50];
     GuestPtr gate_260;
-} Fn800D8924Route;
+} FadedScriptedActorTaskRoute;
 
-typedef struct Task800D8E1C {
+typedef struct FadedSortedScriptedActorTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x06];
     f32 field_20;
     void *route_24;
-} Task800D8E1C;
+} FadedSortedScriptedActorTaskTask;
 
-typedef struct Resource800D8E1C {
+typedef struct FadedSortedScriptedActorTaskResource {
     u32 state_00;
     u8 pad_04[0x10];
     s32 flags_14;
@@ -185,22 +137,22 @@ typedef struct Resource800D8E1C {
     s32 field_3C;
     f32 field_40;
     f32 field_44;
-} Resource800D8E1C;
+} FadedSortedScriptedActorTaskResource;
 
-typedef struct Config800D8E1C {
+typedef struct FadedSortedScriptedActorTaskConfig {
     s32 state_00;
     s32 value_04;
     s32 value_08;
-} Config800D8E1C;
+} FadedSortedScriptedActorTaskConfig;
 
-typedef struct Motion800D8E1C {
+typedef struct FadedSortedScriptedActorTaskMotion {
     u8 pad_00[0x10];
     GuestPtr resource_10;
     u8 pad_14[0x08];
     GuestPtr resource_1C;
-} Motion800D8E1C;
+} FadedSortedScriptedActorTaskMotion;
 
-typedef struct Route800D8E1C {
+typedef struct FadedSortedScriptedActorTaskRoute {
     u8 pad_00[0x08];
     s32 field_08;
     f32 field_0C;
@@ -236,9 +188,9 @@ typedef struct Route800D8E1C {
     s32 field_20C;
     u8 pad_210[0x50];
     GuestPtr gate_260;
-} Route800D8E1C;
+} FadedSortedScriptedActorTaskRoute;
 
-typedef struct Fn800D934CEntry {
+typedef struct CuedScriptedActorTaskEntry {
     u32 count;
     s32 id;
     s32 value_08;
@@ -258,26 +210,26 @@ typedef struct Fn800D934CEntry {
     s32 event;
     u8 pad_40[0x10];
     s32 value_50;
-} Fn800D934CEntry;
+} CuedScriptedActorTaskEntry;
 
-typedef struct Fn800D934CSub {
+typedef struct CuedScriptedActorTaskSub {
     s32 count;
     u8 pad_04[0x04];
     s32 value;
-} Fn800D934CSub;
+} CuedScriptedActorTaskSub;
 
-typedef struct Fn800D934CController {
+typedef struct CuedScriptedActorTaskController {
     u8 pad_00[0x10];
     GuestPtr entry;
     u8 pad_14[0x08];
     GuestPtr sub;
-} Fn800D934CController;
+} CuedScriptedActorTaskController;
 
-typedef struct Fn800D934CGate {
+typedef struct CuedScriptedActorTaskGate {
     s32 value;
-} Fn800D934CGate;
+} CuedScriptedActorTaskGate;
 
-typedef struct Fn800D934CRoute {
+typedef struct CuedScriptedActorTaskRoute {
     u8 pad_00[0x0C];
     f32 field_0C;
     f32 field_10;
@@ -314,25 +266,25 @@ typedef struct Fn800D934CRoute {
     s32 state_20C;
     u8 pad_210[0x50];
     GuestPtr gate_260;
-} Fn800D934CRoute;
+} CuedScriptedActorTaskRoute;
 
-typedef struct Fn800D934CTask {
+typedef struct CuedScriptedActorTaskTask {
     u8 pad_00[0x19];
     u8 state;
     u8 pad_1A[0x06];
     f32 value;
-    Fn800D934CRoute *route;
-} Fn800D934CTask;
+    CuedScriptedActorTaskRoute *route;
+} CuedScriptedActorTaskTask;
 
-typedef struct Fn800D99B4Route Fn800D99B4Route;
-typedef struct Fn800D99B4Task {
+typedef struct PlatformActorTaskRoute PlatformActorTaskRoute;
+typedef struct PlatformActorTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800D99B4Route *route_24;
-} Fn800D99B4Task;
+    PlatformActorTaskRoute *route_24;
+} PlatformActorTaskTask;
 
-typedef struct Fn800D99B4Resource {
+typedef struct PlatformActorTaskResource {
     u8 pad_00[0x06];
     u16 flags_06;
     u8 pad_08[0x14];
@@ -343,21 +295,21 @@ typedef struct Fn800D99B4Resource {
     f32 x_30;
     f32 x_34;
     f32 x_38;
-} Fn800D99B4Resource;
+} PlatformActorTaskResource;
 
-typedef struct Fn800D99B4List {
+typedef struct PlatformActorTaskList {
     s32 count_00;
     s32 id_04;
-} Fn800D99B4List;
+} PlatformActorTaskList;
 
-typedef struct Fn800D99B4Controller {
+typedef struct PlatformActorTaskController {
     u8 pad_00[0x04];
     s32 id_04;
     u8 pad_08[0x08];
     GuestPtr list_10;
-} Fn800D99B4Controller;
+} PlatformActorTaskController;
 
-typedef struct Fn800D99B4Route {
+typedef struct PlatformActorTaskRoute {
     u8 pad_00[0x38];
     f32 x_38;
     f32 x_3C;
@@ -370,62 +322,62 @@ typedef struct Fn800D99B4Route {
     GuestPtr controller_1C8;
     u8 pad_1CC[0x90];
     GuestPtr resource_25C;
-} Fn800D99B4Route;
+} PlatformActorTaskRoute;
 
-_Static_assert(__builtin_offsetof(Fn800D8924Task, state_19) == 0x19, "task state is +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D8924Task, field_20) == 0x20, "task priority is +0x20 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D8924Task, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D8924Controller, data_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn800D8924Controller, data_1C) == 0x1C, "record +0x1C list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Fn800D8924Route, object_E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn800D8924Route, field_EC) == 0x0EC, "actor +0xEC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D8924Route, object_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn800D8924Route, resource_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
-_Static_assert(__builtin_offsetof(Fn800D8924Route, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800D8924Route, gate_260) == 0x260, "actor gate slot is retail +0x260");
-_Static_assert(sizeof(Fn800D8924Route) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Task800D8E1C, state_19) == 0x19, "task state is +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Task800D8E1C, field_20) == 0x20, "task priority is +0x20 (task.h)");
-_Static_assert(__builtin_offsetof(Task800D8E1C, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Motion800D8E1C, resource_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Motion800D8E1C, resource_1C) == 0x1C, "record +0x1C list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Route800D8E1C, field_E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Route800D8E1C, field_EC) == 0x0EC, "actor +0xEC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route800D8E1C, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Route800D8E1C, resource_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
-_Static_assert(__builtin_offsetof(Route800D8E1C, motion_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Route800D8E1C, gate_260) == 0x260, "actor gate slot is retail +0x260");
-_Static_assert(sizeof(Route800D8E1C) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D934CEntry, resource) == 0x24, "parameter word 8 is retail +0x24");
-_Static_assert(__builtin_offsetof(Fn800D934CEntry, event) == 0x3C, "parameter word 15 is retail +0x3C");
-_Static_assert(__builtin_offsetof(Fn800D934CEntry, value_50) == 0x50, "parameter word 20 is retail +0x50");
-_Static_assert(__builtin_offsetof(Fn800D934CController, entry) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn800D934CController, sub) == 0x1C, "record +0x1C list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Fn800D934CRoute, resource_E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn800D934CRoute, state_0EC) == 0x0EC, "actor +0xEC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D934CRoute, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn800D934CRoute, resource_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
-_Static_assert(__builtin_offsetof(Fn800D934CRoute, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800D934CRoute, gate_260) == 0x260, "actor gate slot is retail +0x260");
-_Static_assert(sizeof(Fn800D934CRoute) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D934CRoute, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D934CRoute, state_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D934CTask, state) == 0x19, "task state is +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D934CTask, value) == 0x20, "task priority is +0x20 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D934CTask, route) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D99B4Resource, flags_06) == __builtin_offsetof(SkiesGroundNode, flags_06), "pool node flags are retail +0x06");
-_Static_assert(__builtin_offsetof(Fn800D99B4Resource, route_1C) == __builtin_offsetof(SkiesGroundNode, position_1C), "pool node position pointer is retail +0x1C");
-_Static_assert(__builtin_offsetof(Fn800D99B4Resource, route_24) == __builtin_offsetof(SkiesGroundNode, rotation_24), "pool node rotation pointer is retail +0x24");
-_Static_assert(__builtin_offsetof(Fn800D99B4Resource, x_30) == __builtin_offsetof(SkiesGroundNode, position_30), "pool node position cache is retail +0x30");
-_Static_assert(sizeof(Fn800D99B4Resource) <= sizeof(SkiesGroundNode), "pool nodes are 0x90 bytes");
-_Static_assert(__builtin_offsetof(Fn800D99B4Controller, list_10) == 0x010, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn800D99B4Task, state_19) == 0x19, "task state is +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D99B4Task, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D99B4Route, resource_1E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn800D99B4Route, resource_1B4) == 0x1B4, "actor attached resource slot is retail +0x1B4");
-_Static_assert(__builtin_offsetof(Fn800D99B4Route, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800D99B4Route, resource_25C) == 0x25C, "actor allocation slot is retail +0x25C");
-_Static_assert(sizeof(Fn800D99B4Route) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(FadedScriptedActorTaskTask, state_19) == 0x19, "task state is +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(FadedScriptedActorTaskTask, field_20) == 0x20, "task priority is +0x20 (task.h)");
+_Static_assert(__builtin_offsetof(FadedScriptedActorTaskTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(FadedScriptedActorTaskController, data_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(FadedScriptedActorTaskController, data_1C) == 0x1C, "record +0x1C list is retail +0x1C");
+_Static_assert(__builtin_offsetof(FadedScriptedActorTaskRoute, object_E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(FadedScriptedActorTaskRoute, field_EC) == 0x0EC, "actor +0xEC keeps its retail offset");
+_Static_assert(__builtin_offsetof(FadedScriptedActorTaskRoute, object_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(FadedScriptedActorTaskRoute, resource_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
+_Static_assert(__builtin_offsetof(FadedScriptedActorTaskRoute, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(FadedScriptedActorTaskRoute, gate_260) == 0x260, "actor gate slot is retail +0x260");
+_Static_assert(sizeof(FadedScriptedActorTaskRoute) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(FadedSortedScriptedActorTaskTask, state_19) == 0x19, "task state is +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(FadedSortedScriptedActorTaskTask, field_20) == 0x20, "task priority is +0x20 (task.h)");
+_Static_assert(__builtin_offsetof(FadedSortedScriptedActorTaskTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(FadedSortedScriptedActorTaskMotion, resource_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(FadedSortedScriptedActorTaskMotion, resource_1C) == 0x1C, "record +0x1C list is retail +0x1C");
+_Static_assert(__builtin_offsetof(FadedSortedScriptedActorTaskRoute, field_E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(FadedSortedScriptedActorTaskRoute, field_EC) == 0x0EC, "actor +0xEC keeps its retail offset");
+_Static_assert(__builtin_offsetof(FadedSortedScriptedActorTaskRoute, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(FadedSortedScriptedActorTaskRoute, resource_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
+_Static_assert(__builtin_offsetof(FadedSortedScriptedActorTaskRoute, motion_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(FadedSortedScriptedActorTaskRoute, gate_260) == 0x260, "actor gate slot is retail +0x260");
+_Static_assert(sizeof(FadedSortedScriptedActorTaskRoute) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(CuedScriptedActorTaskEntry, resource) == 0x24, "parameter word 8 is retail +0x24");
+_Static_assert(__builtin_offsetof(CuedScriptedActorTaskEntry, event) == 0x3C, "parameter word 15 is retail +0x3C");
+_Static_assert(__builtin_offsetof(CuedScriptedActorTaskEntry, value_50) == 0x50, "parameter word 20 is retail +0x50");
+_Static_assert(__builtin_offsetof(CuedScriptedActorTaskController, entry) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(CuedScriptedActorTaskController, sub) == 0x1C, "record +0x1C list is retail +0x1C");
+_Static_assert(__builtin_offsetof(CuedScriptedActorTaskRoute, resource_E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(CuedScriptedActorTaskRoute, state_0EC) == 0x0EC, "actor +0xEC keeps its retail offset");
+_Static_assert(__builtin_offsetof(CuedScriptedActorTaskRoute, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(CuedScriptedActorTaskRoute, resource_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
+_Static_assert(__builtin_offsetof(CuedScriptedActorTaskRoute, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(CuedScriptedActorTaskRoute, gate_260) == 0x260, "actor gate slot is retail +0x260");
+_Static_assert(sizeof(CuedScriptedActorTaskRoute) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(CuedScriptedActorTaskRoute, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
+_Static_assert(__builtin_offsetof(CuedScriptedActorTaskRoute, state_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(CuedScriptedActorTaskTask, state) == 0x19, "task state is +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(CuedScriptedActorTaskTask, value) == 0x20, "task priority is +0x20 (task.h)");
+_Static_assert(__builtin_offsetof(CuedScriptedActorTaskTask, route) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(PlatformActorTaskResource, flags_06) == __builtin_offsetof(SkiesGroundNode, flags_06), "pool node flags are retail +0x06");
+_Static_assert(__builtin_offsetof(PlatformActorTaskResource, route_1C) == __builtin_offsetof(SkiesGroundNode, position_1C), "pool node position pointer is retail +0x1C");
+_Static_assert(__builtin_offsetof(PlatformActorTaskResource, route_24) == __builtin_offsetof(SkiesGroundNode, rotation_24), "pool node rotation pointer is retail +0x24");
+_Static_assert(__builtin_offsetof(PlatformActorTaskResource, x_30) == __builtin_offsetof(SkiesGroundNode, position_30), "pool node position cache is retail +0x30");
+_Static_assert(sizeof(PlatformActorTaskResource) <= sizeof(SkiesGroundNode), "pool nodes are 0x90 bytes");
+_Static_assert(__builtin_offsetof(PlatformActorTaskController, list_10) == 0x010, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(PlatformActorTaskTask, state_19) == 0x19, "task state is +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(PlatformActorTaskTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(PlatformActorTaskRoute, resource_1E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(PlatformActorTaskRoute, resource_1B4) == 0x1B4, "actor attached resource slot is retail +0x1B4");
+_Static_assert(__builtin_offsetof(PlatformActorTaskRoute, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(PlatformActorTaskRoute, resource_25C) == 0x25C, "actor allocation slot is retail +0x25C");
+_Static_assert(sizeof(PlatformActorTaskRoute) <= 0x270, "the actor payload is 0x270 bytes");
 
 extern char lbl_802B15E0[];
 extern const char lbl_802B1604[];
@@ -436,42 +388,42 @@ extern f32 fog_near;
 extern f32 fog_far;
 extern s32 player_ship_placed;
 extern s32 player_input_diverted;
-extern Fn800D8584Global *player_actor;
+extern FieldActor *player_actor;
 extern f32 view_near;
 
 extern void texcoord_scroll_tree(void *object, s32 x, s32 z);
-extern void grid_cell_centre(const Fn800D8584Vec3f *input, Fn800D8584Vec3f *output);
-extern void world_cell_centre_position(const Fn800D8584Vec3i *input, Fn800D8584Vec3f *output);
-extern void grid_cell_steps(const Fn800D8584Vec3f *input, Fn800D8584Vec3i *output);
-extern void route_task_release_models(Fn800D99B4Task *task);
-extern void object_textures_register(Fn800D99B4Route *route);
-extern s32 fade_layer_object_shown(Fn800D99B4Route *route);
-extern void sound_category_nearest_distance(s32 arg0, f32 arg1);
-extern void route_task_release(Fn800D8584Task *task);
-extern s32 script_actor_step(Fn800D8584Route *route);
-extern void actor_script_state_free(Fn800D8584Route *route);
-extern void actor_script_state_create(Fn800D8584Task *task);
-extern void actor_poll_sync_record(Fn800D8584Route *route);
+extern void grid_cell_centre(const Vec3f *input, Vec3f *output);
+extern void world_cell_centre_position(const ProximityEventObjectTaskVec3i *input, Vec3f *output);
+extern void grid_cell_steps(const Vec3f *input, ProximityEventObjectTaskVec3i *output);
+extern void route_task_release_models(PlatformActorTaskTask *task);
+extern void object_textures_register(PlatformActorTaskRoute *route);
+extern s32 fade_layer_object_shown(PlatformActorTaskRoute *route);
+extern void sound_category_nearest_distance(s32 category, f32 arg1);
+extern void route_task_release(ProximityEventObjectTaskTask *task);
+extern s32 script_actor_step(FieldActor *route);
+extern void actor_script_state_free(FieldActor *route);
+extern void actor_script_state_create(ProximityEventObjectTaskTask *task);
+extern void actor_poll_sync_record(FieldActor *route);
 extern void clip_planes_pop(void);
 extern void clip_planes_push(void);
 extern void debug_print_compiled_out(const char *message, ...);
-extern void route_object_draw_with_textures(Fn800D8584Route *route);
+extern void route_object_draw_with_textures(FieldActor *route);
 extern void collision_list_unlink(void *resource);
 extern void collision_sorted_node_insert(void *resource);
-extern void pool_resource_set_matrices(Fn800D99B4Resource *resource);
-extern void pool_resource_moved(Fn800D99B4Resource *resource);
-extern void resource_carry_point_two(void *first, void *second, Fn800D99B4Resource *transform);
-extern Fn800D99B4Resource *collision_resource_find(u16 first, u16 second);
+extern void pool_resource_set_matrices(PlatformActorTaskResource *resource);
+extern void pool_resource_moved(PlatformActorTaskResource *resource);
+extern void resource_carry_point_two(void *first, void *second, PlatformActorTaskResource *transform);
+extern PlatformActorTaskResource *collision_resource_find(u16 first, u16 second);
 extern void texture_cache_release_list(void *object, s32 value);
 extern void texture_cache_register_list(void *object);
-extern void render_matrix_transform_point(s32, const Fn800D8584Vec3f *, Fn800D8584Vec3f *);
+extern void render_matrix_transform_point(s32, const Vec3f *, Vec3f *);
 extern void view_set_near_far(f32, f32);
 
-void proximity_event_object_task(Fn800D8584Task *task);
-void faded_scripted_actor_task(Fn800D8924Task *task);
-void faded_sorted_scripted_actor_task(Task800D8E1C *task);
-void cued_scripted_actor_task(Fn800D934CTask *task);
-void platform_actor_task(Fn800D99B4Task *task);
+void proximity_event_object_task(ProximityEventObjectTaskTask *task);
+void faded_scripted_actor_task(FadedScriptedActorTaskTask *task);
+void faded_sorted_scripted_actor_task(FadedSortedScriptedActorTaskTask *task);
+void cued_scripted_actor_task(CuedScriptedActorTaskTask *task);
+void platform_actor_task(PlatformActorTaskTask *task);
 
 /* --- 0x800D8584: task of a scripted object that acts when the player is near --- */
 
@@ -493,13 +445,13 @@ static inline f32 absolute_float(f32 value) {
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 #pragma STDC FP_CONTRACT ON /* skies: on */
-void proximity_event_object_task(Fn800D8584Task *task) {
-    Fn800D8584ControllerData *data;
-    Fn800D8584Route *route;
-    Fn800D8584Vec3f point;
+void proximity_event_object_task(ProximityEventObjectTaskTask *task) {
+    ProximityEventObjectTaskControllerData *data;
+    FieldActor *route;
+    Vec3f point;
 
     route = task->route_24;
-    data = ((Fn800D8584ControllerData *)skies_host_address(((Fn800D8584Controller *)skies_host_address(route->controller_1C8))->data_10));
+    data = ((ProximityEventObjectTaskControllerData *)skies_host_address(((ProximityEventObjectTaskController *)skies_host_address(route->input))->data_10));
     if (player_actor == 0) return;
     if (task->state_19 != 0xFF && player_ship_placed == 0) return;
 
@@ -510,19 +462,19 @@ void proximity_event_object_task(Fn800D8584Task *task) {
 
     switch (task->state_19) {
     case 0:
-        if (((Fn800D8584ControllerData *)skies_host_address(((Fn800D8584Controller *)skies_host_address(route->controller_1C8))->data_10))->id_00 != 0x11) {
+        if (((ProximityEventObjectTaskControllerData *)skies_host_address(((ProximityEventObjectTaskController *)skies_host_address(route->input))->data_10))->id_00 != 0x11) {
             debug_print_compiled_out(lbl_802B15E0);
         }
-        if (route->object_100 != 0) {
-            texture_cache_register_list(((void *)skies_host_address(route->object_100)));
+        if (route->resource_100 != 0) {
+            texture_cache_register_list(((void *)skies_host_address(route->resource_100)));
         }
-        route->field_0C = -1100.0f;
-        route->field_10 = -1200.0f;
-        route->field_08 = data->value_24;
+        route->speed = -1100.0f;
+        route->weight = -1200.0f;
+        route->enabled = data->value_24;
         actor_script_state_create(task);
         {
-            Fn800D8584List *list = ((Fn800D8584List *)skies_host_address(((Fn800D8584Controller *)skies_host_address(route->controller_1C8))->data_1C));
-            route->field_EC = list->count_00 > 1 ? list->value_08 : 0;
+            ProximityEventObjectTaskList *list = ((ProximityEventObjectTaskList *)skies_host_address(((ProximityEventObjectTaskController *)skies_host_address(route->input))->data_1C));
+            route->secondary_EC_s32 = list->count_00 > 1 ? list->value_08 : 0;
         }
         task->state_19 = 1;
         break;
@@ -534,22 +486,22 @@ void proximity_event_object_task(Fn800D8584Task *task) {
 
             event_active = event_active != 0;
             if (event_active == 0) {
-                if (route->resource_1BC != 0) {
-                    collision_list_unlink(((void *)skies_host_address(route->resource_1BC)));
+                if (route->resource != 0) {
+                    collision_list_unlink(((void *)skies_host_address(route->resource)));
                 }
-                route->value_20C = 1;
+                route->angle_20C = 1;
                 task->state_19 = 2;
                 break;
             }
         }
         {
-            point.x = absolute_float(player_actor->position.x - route->x_38);
-            point.z = absolute_float(player_actor->position.z - route->z_40);
+            point.x = absolute_float(player_actor->position.x - route->position.x);
+            point.z = absolute_float(player_actor->position.z - route->position.z);
             point.x = point.x < (16800.0f - point.x)
                           ? point.x : (16800.0f - point.x);
             point.z = point.z < (14400.0f - point.z)
                           ? point.z : (14400.0f - point.z);
-            point.y = absolute_float(player_actor->position.y - route->y_3C);
+            point.y = absolute_float(player_actor->position.y - route->position.y);
             point.x =
                 point.x > (point.y > point.z ? point.y : point.z)
                     ? point.x
@@ -558,18 +510,18 @@ void proximity_event_object_task(Fn800D8584Task *task) {
                 break;
             }
             if (point.x > data->max_distance_44) {
-                route->field_1C = 0.0f;
+                route->fade = 0.0f;
             } else {
-                route->field_1C = (point.x - data->max_distance_44) /
+                route->fade = (point.x - data->max_distance_44) /
                     (data->max_distance_44 - data->min_distance_40);
             }
         }
         actor_poll_sync_record(route);
-        texcoord_scroll_tree(((void *)skies_host_address(route->object_E4)),
+        texcoord_scroll_tree(((void *)skies_host_address(route->model_E4)),
                     (s32)data->x_28, (s32)data->y_2C);
-        route->route44 += data->dx_30;
-        route->route48 += data->dy_34;
-        route->route4C += data->dz_38;
+        route->field_44_s32 += data->dx_30;
+        route->angle += data->dy_34;
+        route->field_4C_s32 += data->dz_38;
         if (script_actor_step(route) == 0) {
             route_object_draw_with_textures(route);
         }
@@ -585,18 +537,18 @@ void proximity_event_object_task(Fn800D8584Task *task) {
                 break;
             }
         }
-        if (route->resource_1BC != 0) {
-            collision_sorted_node_insert(((void *)skies_host_address(route->resource_1BC)));
+        if (route->resource != 0) {
+            collision_sorted_node_insert(((void *)skies_host_address(route->resource)));
         }
-        route->value_20C = 0;
+        route->angle_20C = 0;
         task->state_19 = 1;
         break;
     case 0xFF:
-        if (route->value_20C != 0 && route->resource_1BC != 0) {
-            collision_sorted_node_insert(((void *)skies_host_address(route->resource_1BC)));
+        if (route->angle_20C != 0 && route->resource != 0) {
+            collision_sorted_node_insert(((void *)skies_host_address(route->resource)));
         }
-        if (route->object_100 != 0) {
-            texture_cache_release_list(((void *)skies_host_address(route->object_100)), 0);
+        if (route->resource_100 != 0) {
+            texture_cache_release_list(((void *)skies_host_address(route->resource_100)), 0);
         }
         actor_script_state_free(route);
         route_task_release(task);
@@ -607,7 +559,7 @@ void proximity_event_object_task(Fn800D8584Task *task) {
 
 /* --- 0x800D8924: a distance-faded scripted actor task that follows the player across map cells --- */
 
-#define CONTROLLER_800D8924(route) ((Fn800D8924Controller *)HOST((route)->controller_1C8))
+#define CONTROLLER_800D8924(route) ((FadedScriptedActorTaskController *)HOST((route)->controller_1C8))
 
 /*
  * Departure from the decomp: the task's slot 0 is at host +0x28
@@ -629,15 +581,15 @@ void proximity_event_object_task(Fn800D8584Task *task) {
 /* Matches retail. */
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
-void faded_scripted_actor_task(Fn800D8924Task *task) {
-    Fn800D8584ControllerData *data;
-    Fn800D8924Route *route;
-    Fn800D8584Vec3i coords;
-    Fn800D8584Vec3f point;
+void faded_scripted_actor_task(FadedScriptedActorTaskTask *task) {
+    ProximityEventObjectTaskControllerData *data;
+    FadedScriptedActorTaskRoute *route;
+    ProximityEventObjectTaskVec3i coords;
+    Vec3f point;
     f32 grid_scale;
 
     route = task->route_24;
-    data = (Fn800D8584ControllerData *)HOST(CONTROLLER_800D8924(route)->data_10);
+    data = (ProximityEventObjectTaskControllerData *)HOST(CONTROLLER_800D8924(route)->data_10);
     coords.x = route->byte_16A;
     coords.y = 0;
     coords.z = route->byte_16B;
@@ -649,7 +601,7 @@ void faded_scripted_actor_task(Fn800D8924Task *task) {
         return;
     }
 
-    if (((Fn800D8584Gate *)HOST(route->gate_260))->value_00 != 0) {
+    if (((ProximityEventObjectTaskGate *)HOST(route->gate_260))->value_00 != 0) {
         task->state_19 = 0xFF;
     } else {
         if (player_actor == 0) {
@@ -668,7 +620,7 @@ void faded_scripted_actor_task(Fn800D8924Task *task) {
     switch (task->state_19) {
     case 0:
         route->value_1EC = 1;
-        if (((Fn800D8584ControllerData *)HOST(CONTROLLER_800D8924(route)->data_10))->id_00 != 0x11) {
+        if (((ProximityEventObjectTaskControllerData *)HOST(CONTROLLER_800D8924(route)->data_10))->id_00 != 0x11) {
             debug_print_compiled_out(lbl_802B1604);
         }
         if (route->object_100 != 0) {
@@ -684,7 +636,7 @@ void faded_scripted_actor_task(Fn800D8924Task *task) {
         route->backup_z_10C = route->z_40;
         actor_script_state_create(task);
         {
-            Fn800D8584List *list = (Fn800D8584List *)HOST(CONTROLLER_800D8924(route)->data_1C);
+            ProximityEventObjectTaskList *list = (ProximityEventObjectTaskList *)HOST(CONTROLLER_800D8924(route)->data_1C);
             route->field_EC = list->count_00 > 1 ? list->value_08 : 0;
         }
         task->field_20 = (task->state_19 = 1, -15000.0f);
@@ -782,7 +734,7 @@ void faded_scripted_actor_task(Fn800D8924Task *task) {
 
 /* --- 0x800D8E1C: a depth-sorted distance-faded scripted actor task that follows the player across map cells --- */
 
-#define MOTION(route) ((Motion800D8E1C *)HOST((route)->motion_1C8))
+#define MOTION(route) ((FadedSortedScriptedActorTaskMotion *)HOST((route)->motion_1C8))
 
 /*
  * Departure from the decomp: the task's slot 0 is at
@@ -803,17 +755,17 @@ void faded_scripted_actor_task(Fn800D8924Task *task) {
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
 
-void faded_sorted_scripted_actor_task(Task800D8E1C *task) {
-    Resource800D8E1C *resource;
-    Route800D8E1C *route;
-    Fn800D8584Vec3i coords;
-    Fn800D8584Vec3f point;
-    Fn800D8584Vec3f result;
+void faded_sorted_scripted_actor_task(FadedSortedScriptedActorTaskTask *task) {
+    FadedSortedScriptedActorTaskResource *resource;
+    FadedSortedScriptedActorTaskRoute *route;
+    ProximityEventObjectTaskVec3i coords;
+    Vec3f point;
+    Vec3f result;
     s32 value;
     u32 event_active;
 
-    route = (Route800D8E1C *)task->route_24;
-    resource = (Resource800D8E1C *)HOST(MOTION(route)->resource_10);
+    route = (FadedSortedScriptedActorTaskRoute *)task->route_24;
+    resource = (FadedSortedScriptedActorTaskResource *)HOST(MOTION(route)->resource_10);
 
     coords.x = route->byte_16A;
     coords.y = 0;
@@ -825,7 +777,7 @@ void faded_sorted_scripted_actor_task(Task800D8E1C *task) {
         return;
     }
 
-    if (((Fn800D8584Gate *)HOST(route->gate_260))->value_00 != 0) {
+    if (((ProximityEventObjectTaskGate *)HOST(route->gate_260))->value_00 != 0) {
         task->state_19 = 0xFF;
     } else {
         if (player_actor == 0) {
@@ -844,7 +796,7 @@ void faded_sorted_scripted_actor_task(Task800D8E1C *task) {
     switch (task->state_19) {
     case 0:
         route->state_1EC = 1;
-        if (((Resource800D8E1C *)HOST(MOTION(route)->resource_10))->state_00 != 0x11) {
+        if (((FadedSortedScriptedActorTaskResource *)HOST(MOTION(route)->resource_10))->state_00 != 0x11) {
             debug_print_compiled_out(lbl_802B15E0);
         }
         if (route->resource_100 != 0) {
@@ -859,14 +811,14 @@ void faded_sorted_scripted_actor_task(Task800D8E1C *task) {
         route->y_108 = route->y_3C;
         route->z_10C = route->z_40;
         actor_script_state_create(task);
-        value = ((Config800D8E1C *)HOST(MOTION(route)->resource_1C))->state_00;
+        value = ((FadedSortedScriptedActorTaskConfig *)HOST(MOTION(route)->resource_1C))->state_00;
         if (value > 1) {
-            value = ((Config800D8E1C *)HOST(MOTION(route)->resource_1C))->value_08;
+            value = ((FadedSortedScriptedActorTaskConfig *)HOST(MOTION(route)->resource_1C))->value_08;
         } else {
             value = 0;
         }
         route->field_EC = value;
-        ((Resource800D8E1C *)HOST(MOTION(route)->resource_10))->flags_14 |= 1;
+        ((FadedSortedScriptedActorTaskResource *)HOST(MOTION(route)->resource_10))->flags_14 |= 1;
         task->field_20 = -1000.0f;
         task->state_19 = 1;
         break;
@@ -925,7 +877,7 @@ void faded_sorted_scripted_actor_task(Task800D8E1C *task) {
         if (script_actor_step(route) == 0) {
             route_object_draw_with_textures(route);
         }
-        render_matrix_transform_point(0, (const Fn800D8584Vec3f *)&route->x_38, &result);
+        render_matrix_transform_point(0, (const Vec3f *)&route->x_38, &result);
         task->field_20 = result.z * 0.00390625f + (-1000.0f);
         break;
     case 2:
@@ -962,7 +914,7 @@ void faded_sorted_scripted_actor_task(Task800D8E1C *task) {
 
 /* --- 0x800D934C: a scripted actor task that follows the player across map cells, with an optional distance cue --- */
 
-#define CONTROLLER_800D934C(route) ((Fn800D934CController *)HOST((route)->controller_1C8))
+#define CONTROLLER_800D934C(route) ((CuedScriptedActorTaskController *)HOST((route)->controller_1C8))
 
 /*
  * Departure from the decomp: the task's slot 0 is at
@@ -986,14 +938,14 @@ void faded_sorted_scripted_actor_task(Task800D8E1C *task) {
  */
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
-void cued_scripted_actor_task(Fn800D934CTask *task) {
-    Fn800D934CEntry *entry;
-    Fn800D934CRoute *route = task->route;
-    Fn800D934CController *controller = (Fn800D934CController *)HOST(route->controller_1C8);
-    Fn800D8584Vec3i coords;
-    Fn800D8584Vec3f point;
-    Fn800D8584Vec3f output;
-    Fn800D8584Vec3f *position;
+void cued_scripted_actor_task(CuedScriptedActorTaskTask *task) {
+    CuedScriptedActorTaskEntry *entry;
+    CuedScriptedActorTaskRoute *route = task->route;
+    CuedScriptedActorTaskController *controller = (CuedScriptedActorTaskController *)HOST(route->controller_1C8);
+    ProximityEventObjectTaskVec3i coords;
+    Vec3f point;
+    Vec3f output;
+    Vec3f *position;
     f32 distance;
     f32 dx;
     f32 dy;
@@ -1004,7 +956,7 @@ void cued_scripted_actor_task(Fn800D934CTask *task) {
     s32 mode_value;
     u32 flags;
 
-    entry = (Fn800D934CEntry *)HOST(controller->entry);
+    entry = (CuedScriptedActorTaskEntry *)HOST(controller->entry);
     coords.x = route->grid_x;
     coords.y = 0;
     coords.z = route->grid_z;
@@ -1016,7 +968,7 @@ void cued_scripted_actor_task(Fn800D934CTask *task) {
         return;
     }
 
-    if (((Fn800D934CGate *)HOST(route->gate_260))->value != 0) {
+    if (((CuedScriptedActorTaskGate *)HOST(route->gate_260))->value != 0) {
         task->state = 0xFF;
     } else if (player_actor == 0) {
         return;
@@ -1030,7 +982,7 @@ void cued_scripted_actor_task(Fn800D934CTask *task) {
     switch (task->state) {
     case 0:
         route->active_1EC = 1;
-        if (((Fn800D934CEntry *)HOST(CONTROLLER_800D934C(route)->entry))->count < 15) {
+        if (((CuedScriptedActorTaskEntry *)HOST(CONTROLLER_800D934C(route)->entry))->count < 15) {
             debug_print_compiled_out(lbl_802B1624);
         }
         if (route->resource_100 != 0) {
@@ -1045,11 +997,11 @@ void cued_scripted_actor_task(Fn800D934CTask *task) {
         route->base_y = route->y;
         route->base_z = route->z;
         actor_script_state_create(task);
-        route->state_0EC = ((Fn800D934CSub *)HOST(CONTROLLER_800D934C(route)->sub))->count > 1
-                               ? ((Fn800D934CSub *)HOST(CONTROLLER_800D934C(route)->sub))->value : 0;
-        count = ((Fn800D934CEntry *)HOST(CONTROLLER_800D934C(route)->entry))->count;
-        mode_value = count > 3 ? ((Fn800D934CEntry *)HOST(CONTROLLER_800D934C(route)->entry))->value_10 : 0;
-        flags = count > 4 ? ((Fn800D934CEntry *)HOST(CONTROLLER_800D934C(route)->entry))->flags_14 : 0;
+        route->state_0EC = ((CuedScriptedActorTaskSub *)HOST(CONTROLLER_800D934C(route)->sub))->count > 1
+                               ? ((CuedScriptedActorTaskSub *)HOST(CONTROLLER_800D934C(route)->sub))->value : 0;
+        count = ((CuedScriptedActorTaskEntry *)HOST(CONTROLLER_800D934C(route)->entry))->count;
+        mode_value = count > 3 ? ((CuedScriptedActorTaskEntry *)HOST(CONTROLLER_800D934C(route)->entry))->value_10 : 0;
+        flags = count > 4 ? ((CuedScriptedActorTaskEntry *)HOST(CONTROLLER_800D934C(route)->entry))->flags_14 : 0;
         if ((flags & 4) != 0) {
             task->value = *(f32 *)(live_camera + 0x14) > 160.0f
                               ? -250.0f : -260.0f;
@@ -1059,8 +1011,8 @@ void cued_scripted_actor_task(Fn800D934CTask *task) {
             task->value = -1010.0f;
         }
         route->flags_176 |= 0x2000;
-        controller = (Fn800D934CController *)HOST(route->controller_1C8);
-        entry = (Fn800D934CEntry *)HOST(controller->entry);
+        controller = (CuedScriptedActorTaskController *)HOST(route->controller_1C8);
+        entry = (CuedScriptedActorTaskEntry *)HOST(controller->entry);
         count = entry->count;
         flags = count > 4 ? entry->flags_14 : 0;
         route->field_2C = ((flags >> 5) & 1) ^ 1;
@@ -1094,8 +1046,8 @@ void cued_scripted_actor_task(Fn800D934CTask *task) {
         *(s32 *)((u8 *)route + 0x44) += entry->value_30;
         *(s32 *)((u8 *)route + 0x48) += entry->value_34;
         *(s32 *)((u8 *)route + 0x4C) += entry->value_38;
-        controller = (Fn800D934CController *)HOST(route->controller_1C8);
-        entry = (Fn800D934CEntry *)HOST(controller->entry);
+        controller = (CuedScriptedActorTaskController *)HOST(route->controller_1C8);
+        entry = (CuedScriptedActorTaskEntry *)HOST(controller->entry);
         if (entry->value_10 > 2) {
             position = &player_actor->position;
             dx = absolute_float(route->x - position->x);
@@ -1122,8 +1074,8 @@ void cued_scripted_actor_task(Fn800D934CTask *task) {
             }
             route_object_draw_with_textures(route);
         }
-        controller = (Fn800D934CController *)HOST(route->controller_1C8);
-        entry = (Fn800D934CEntry *)HOST(controller->entry);
+        controller = (CuedScriptedActorTaskController *)HOST(route->controller_1C8);
+        entry = (CuedScriptedActorTaskEntry *)HOST(controller->entry);
         count = entry->count;
         flags = count > 4 ? entry->flags_14 : 0;
         if ((flags & 4) != 0) {
@@ -1134,7 +1086,7 @@ void cued_scripted_actor_task(Fn800D934CTask *task) {
             if (mode_value != 0) {
                 break;
             }
-            render_matrix_transform_point(0, (const Fn800D8584Vec3f *)&route->x, &output);
+            render_matrix_transform_point(0, (const Vec3f *)&route->x, &output);
             task->value = output.z * 0.00390625f + (-1010.0f);
         }
         break;
@@ -1208,18 +1160,18 @@ void cued_scripted_actor_task(Fn800D934CTask *task) {
  *   words, fixed in commit fe36d57 (docs/lessons-learned.md "Decide per object whether it is
  *   retail-layout or host-layout").
  */
-void platform_actor_task(Fn800D99B4Task *task) {
-    Fn800D99B4Route *route = task->route_24;
-    Fn800D99B4Controller *controller;
-    Fn800D99B4Resource *resource;
-    Fn800D99B4Resource *other;
+void platform_actor_task(PlatformActorTaskTask *task) {
+    PlatformActorTaskRoute *route = task->route_24;
+    PlatformActorTaskController *controller;
+    PlatformActorTaskResource *resource;
+    PlatformActorTaskResource *other;
     u8 next_state;
 
     switch (task->state_19) {
     case 0:
     case 0xFE:
         object_textures_register(route);
-        controller = (Fn800D99B4Controller *)HOST(route->controller_1C8);
+        controller = (PlatformActorTaskController *)HOST(route->controller_1C8);
         if (controller == 0) {
             next_state = 1;
         } else {
@@ -1230,9 +1182,9 @@ void platform_actor_task(Fn800D99B4Task *task) {
                 resource->route_24 = GUEST(&route->pad_44);
                 pool_resource_set_matrices(resource);
             }
-            if (((Fn800D99B4List *)HOST(controller->list_10))->count_00 > 0) {
-                if (((Fn800D99B4List *)HOST(controller->list_10))->id_04 >= 0) {
-                    other = collision_resource_find(0xFFFF, ((Fn800D99B4List *)HOST(controller->list_10))->id_04);
+            if (((PlatformActorTaskList *)HOST(controller->list_10))->count_00 > 0) {
+                if (((PlatformActorTaskList *)HOST(controller->list_10))->id_04 >= 0) {
+                    other = collision_resource_find(0xFFFF, ((PlatformActorTaskList *)HOST(controller->list_10))->id_04);
                     route->resource_25C = GUEST(other);
                 } else {
                     route->resource_25C = 0;
@@ -1244,12 +1196,12 @@ void platform_actor_task(Fn800D99B4Task *task) {
         break;
     case 1:
         {
-            Fn800D99B4Resource *primary = (Fn800D99B4Resource *)HOST(route->resource_1B4);
-            Fn800D99B4Resource *secondary;
+            PlatformActorTaskResource *primary = (PlatformActorTaskResource *)HOST(route->resource_1B4);
+            PlatformActorTaskResource *secondary;
 
             if (primary != 0) {
                 pool_resource_moved(primary);
-                secondary = (Fn800D99B4Resource *)HOST(route->resource_25C);
+                secondary = (PlatformActorTaskResource *)HOST(route->resource_25C);
                 if (secondary != 0) {
                     resource_carry_point_two(&route->x_38, &route->x_38, secondary);
                     if (route->x_38 != primary->x_30 ||
@@ -1265,7 +1217,7 @@ void platform_actor_task(Fn800D99B4Task *task) {
         }
         break;
     default:
-        controller = (Fn800D99B4Controller *)HOST(route->controller_1C8);
+        controller = (PlatformActorTaskController *)HOST(route->controller_1C8);
         if (controller != 0) {
             resource = collision_resource_find(0xFFFF, controller->id_04);
             if (resource != 0) {

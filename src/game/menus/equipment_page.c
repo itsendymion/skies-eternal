@@ -4,6 +4,7 @@
 
 #include "menu_payload.h"
 #include "menu_page.h"
+#include "field_menu_sprites2.h"
 
 typedef signed char s8;
 
@@ -14,44 +15,38 @@ typedef unsigned int u32;
 typedef float f32;
 typedef unsigned short u16;
 
-typedef struct Fn8017BB1CEntry {
+typedef struct EquipmentPageStoreSelectionEntry {
     u8 pad_00[0x18];
     s16 field_18;
     u8 pad_1A[0x08];
     s16 field_22;
-} Fn8017BB1CEntry;
+} EquipmentPageStoreSelectionEntry;
 
-typedef struct Fn8017BB1CConfig {
+typedef struct EquipmentPageStoreSelectionConfig {
     u8 pad_000[0x52C];
     int index_52C;
     u8 pad_530[0x1C];
     int mode_54C;
-} Fn8017BB1CConfig;
+} EquipmentPageStoreSelectionConfig;
 
-typedef struct ResourceOffsetTable {
-    u8 *base;
-    u32 count;
-    u32 *offsets;
-} ResourceOffsetTable;
-
-typedef struct Fn8017BCA8Payload {
+typedef struct EquipmentPageCompareInputPayload {
     u32 enabled_00;
-} Fn8017BCA8Payload;
+} EquipmentPageCompareInputPayload;
 
-typedef struct Fn8017BCA8Config {
+typedef struct EquipmentPageCompareInputConfig {
     u8 pad_000[0x52C];
     u32 member_52C;
     u8 pad_530[0x1C];
     u32 category_54C;
-} Fn8017BCA8Config;
+} EquipmentPageCompareInputConfig;
 
-typedef struct Fn8017C510Payload {
+typedef struct EquipmentPageSetupComparePayload {
     u32 enabled_00;
     u8 pad_04[4];
     u8 record_08[1];
-} Fn8017C510Payload;
+} EquipmentPageSetupComparePayload;
 
-typedef struct Fn8017C510Config {
+typedef struct EquipmentPageSetupCompareConfig {
     u8 pad_000[0x1E4];
     u32 slot_1E4;
     u8 pad_1E8[0x1C];
@@ -60,9 +55,9 @@ typedef struct Fn8017C510Config {
     u32 member_52C;
     u8 pad_530[0x1C];
     u32 category_54C;
-} Fn8017C510Config;
+} EquipmentPageSetupCompareConfig;
 
-typedef struct Fn8017C6BCQueryItem {
+typedef struct EquipmentPageResetSelectionQueryItem {
     u8 state_00;
     u8 field_01;
     u8 field_02;
@@ -76,9 +71,9 @@ typedef struct Fn8017C6BCQueryItem {
     u8 field_0B;
     u32 value_0C;
     u32 value_10;
-} Fn8017C6BCQueryItem;
+} EquipmentPageResetSelectionQueryItem;
 
-typedef struct Fn8017C6BCQueryEntry {
+typedef struct EquipmentPageResetSelectionQueryEntry {
     int field_00;
     int field_04;
     u8 field_08;
@@ -86,11 +81,11 @@ typedef struct Fn8017C6BCQueryEntry {
     u8 field_0A;
     u8 field_0B;
     u32 field_0C;
-    Fn8017C6BCQueryItem items[6];
-} Fn8017C6BCQueryEntry;
+    EquipmentPageResetSelectionQueryItem items[6];
+} EquipmentPageResetSelectionQueryEntry;
 
 extern u8 menu_page_records[];
-extern ResourceOffsetTable *field_menu_sprites2;
+extern FieldMenuSprites2 *field_menu_sprites2;
 extern SkiesTask *field_menu_root;
 extern u32 lbl_80347110;
 extern u32 lbl_80347128;
@@ -120,7 +115,7 @@ extern int menu_input_fires(void *manager, int value);
 extern void panel_record_set_animation_state(PanelRecord *record, int state, u16 delay);
 extern void panel_record_start_two_axis(PanelRecord *record, int duration, int sound, float target_x, float target_y);
 extern void sprite_group_draw_quads_state2_default(void *list, u32 state_flags, u32 mode, u32 flags, f32 depth, f32 auxiliary, f32 rgb, f32 alpha);
-extern void *sprite_file_find_group(ResourceOffsetTable *table, u32 index);
+extern void *sprite_file_find_group(FieldMenuSprites2 *table, u32 index);
 extern u32 item_description_text(s16 value);
 
 int equipment_page_run(void);
@@ -290,16 +285,16 @@ int equipment_page_run(void)
 void equipment_page_store_selection(void)
 {
     u8 *table;
-    Fn8017BB1CEntry *entry;
-    Fn8017BB1CConfig *config;
+    EquipmentPageStoreSelectionEntry *entry;
+    EquipmentPageStoreSelectionConfig *config;
     int result;
     int mode;
     s16 current;
 
     table = HOST(MENU_WORD(1));
-    config = (Fn8017BB1CConfig *)((u8 *)&(*(Fn8017BB1CConfig *)&menu_page_records) + 0);
+    config = (EquipmentPageStoreSelectionConfig *)((u8 *)&(*(EquipmentPageStoreSelectionConfig *)&menu_page_records) + 0);
     result = equipment_page_selected_id();
-    entry = (Fn8017BB1CEntry *)(table + (config->index_52C << 1));
+    entry = (EquipmentPageStoreSelectionEntry *)(table + (config->index_52C << 1));
     current = entry->field_22;
     mode = config->mode_54C;
 
@@ -389,7 +384,7 @@ void equipment_page_draw_arrows(void)
 
 /* Word k of the screen table (node k - 4), a guest address. */
 
-/* Menu configuration block, viewed through Fn8017BCA8Config. */
+/* Menu configuration block, viewed through EquipmentPageCompareInputConfig. */
 
 /* Page input handler (sibling of settings_screen_step_cursor): enables node 0x69 when
    inventory_query_row_count reports entries for the configured member/category and the
@@ -399,20 +394,20 @@ void equipment_page_draw_arrows(void)
    change; input 2 runs equipment_page_store_selection when entries exist; input 1 returns -1. */
 int equipment_page_compare_input(void)
 {
-    Fn8017BCA8Config *config;
+    EquipmentPageCompareInputConfig *config;
     MenuPageRecord *record;
     int count;
     int index;
 
-    config = (Fn8017BCA8Config *)menu_page_records;
+    config = (EquipmentPageCompareInputConfig *)menu_page_records;
     record = MENU_PAGE();
     count = inventory_query_row_count((s8)config->member_52C, (s8)(config->category_54C + 6),
                         4, (s8)record->lists[4].selected);
     if (count <= 0) {
-        ((Fn8017BCA8Payload *)TASK_SLOT0(NODE_8017BCA8(0x69)))->enabled_00 = 0;
+        ((EquipmentPageCompareInputPayload *)TASK_SLOT0(NODE_8017BCA8(0x69)))->enabled_00 = 0;
         record->lists[0].selected = 0;
     } else {
-        ((Fn8017BCA8Payload *)TASK_SLOT0(NODE_8017BCA8(0x69)))->enabled_00 = 1;
+        ((EquipmentPageCompareInputPayload *)TASK_SLOT0(NODE_8017BCA8(0x69)))->enabled_00 = 1;
     }
     index = equipment_page_selected_id();
     if (index != -1) {
@@ -698,7 +693,7 @@ void equipment_page_place_records(void)
 /* Word k of the screen table: a 0x10-byte header (four words) followed by the nodes,
    guest addresses (menu_payload.h). */
 
-/* Menu configuration block, viewed through Fn8017C510Config. */
+/* Menu configuration block, viewed through EquipmentPageSetupCompareConfig. */
 
 /* Page setup (sibling of transition_screen_show_records): shows the page nodes (entry 8, the
    configured slot's node 0x7C + slot, 0x74..0x79), copies the configured value
@@ -707,42 +702,42 @@ void equipment_page_place_records(void)
    entries 0x53..0x59 and shows 0x53, 0x58 and 0x64, hiding 0x69. */
 void equipment_page_setup_compare(void)
 {
-    Fn8017C510Config *config;
+    EquipmentPageSetupCompareConfig *config;
     MenuPageRecord *state;
     int i;
     u8 *record;
 
-    config = (Fn8017C510Config *)menu_page_records;
+    config = (EquipmentPageSetupCompareConfig *)menu_page_records;
     state = MENU_PAGE();
     field_menu_release_node_boxes_and_modes();
 
-    ((Fn8017C510Payload *)TASK_SLOT0(NODE_8017C510(8)))->enabled_00 = 1;
-    ((Fn8017C510Payload *)TASK_SLOT0(NODE_8017C510(0x7C + config->slot_1E4)))->enabled_00 = 1;
-    ((Fn8017C510Payload *)TASK_SLOT0(NODE_8017C510(0x74)))->enabled_00 = 1;
-    ((Fn8017C510Payload *)TASK_SLOT0(NODE_8017C510(0x75)))->enabled_00 = 1;
-    ((Fn8017C510Payload *)TASK_SLOT0(NODE_8017C510(0x78)))->enabled_00 = 1;
-    ((Fn8017C510Payload *)TASK_SLOT0(NODE_8017C510(0x76)))->enabled_00 = 1;
-    ((Fn8017C510Payload *)TASK_SLOT0(NODE_8017C510(0x77)))->enabled_00 = 1;
-    ((Fn8017C510Payload *)TASK_SLOT0(NODE_8017C510(0x79)))->enabled_00 = 1;
+    ((EquipmentPageSetupComparePayload *)TASK_SLOT0(NODE_8017C510(8)))->enabled_00 = 1;
+    ((EquipmentPageSetupComparePayload *)TASK_SLOT0(NODE_8017C510(0x7C + config->slot_1E4)))->enabled_00 = 1;
+    ((EquipmentPageSetupComparePayload *)TASK_SLOT0(NODE_8017C510(0x74)))->enabled_00 = 1;
+    ((EquipmentPageSetupComparePayload *)TASK_SLOT0(NODE_8017C510(0x75)))->enabled_00 = 1;
+    ((EquipmentPageSetupComparePayload *)TASK_SLOT0(NODE_8017C510(0x78)))->enabled_00 = 1;
+    ((EquipmentPageSetupComparePayload *)TASK_SLOT0(NODE_8017C510(0x76)))->enabled_00 = 1;
+    ((EquipmentPageSetupComparePayload *)TASK_SLOT0(NODE_8017C510(0x77)))->enabled_00 = 1;
+    ((EquipmentPageSetupComparePayload *)TASK_SLOT0(NODE_8017C510(0x79)))->enabled_00 = 1;
 
     state->lists[2].selected = config->value_204;
     if (inventory_query_row_count((s8)config->member_52C, (s8)(config->category_54C + 6), 4,
                     (s8)state->lists[4].selected) <= 0) {
-        ((Fn8017C510Payload *)TASK_SLOT0(NODE_8017C510(0x75)))->enabled_00 = 0;
-        ((Fn8017C510Payload *)TASK_SLOT0(NODE_8017C510(0x77)))->enabled_00 = 0;
+        ((EquipmentPageSetupComparePayload *)TASK_SLOT0(NODE_8017C510(0x75)))->enabled_00 = 0;
+        ((EquipmentPageSetupComparePayload *)TASK_SLOT0(NODE_8017C510(0x77)))->enabled_00 = 0;
     }
 
     for (i = 0; i < 7; i++) {
-        ((Fn8017C510Payload *)TASK_SLOT0(NODE_8017C510(0x53 + i)))->enabled_00 = 0;
-        record = ((Fn8017C510Payload *)TASK_SLOT0(NODE_8017C510(0x53 + i)))->record_08;
+        ((EquipmentPageSetupComparePayload *)TASK_SLOT0(NODE_8017C510(0x53 + i)))->enabled_00 = 0;
+        record = ((EquipmentPageSetupComparePayload *)TASK_SLOT0(NODE_8017C510(0x53 + i)))->record_08;
         panel_record_set_dimming(record, 0);
         panel_record_set_brightness(record, 1.0f);
     }
 
-    ((Fn8017C510Payload *)TASK_SLOT0(NODE_8017C510(0x53)))->enabled_00 = 1;
-    ((Fn8017C510Payload *)TASK_SLOT0(NODE_8017C510(0x58)))->enabled_00 = 1;
-    ((Fn8017C510Payload *)TASK_SLOT0(NODE_8017C510(0x64)))->enabled_00 = 1;
-    ((Fn8017C510Payload *)TASK_SLOT0(NODE_8017C510(0x69)))->enabled_00 = 0;
+    ((EquipmentPageSetupComparePayload *)TASK_SLOT0(NODE_8017C510(0x53)))->enabled_00 = 1;
+    ((EquipmentPageSetupComparePayload *)TASK_SLOT0(NODE_8017C510(0x58)))->enabled_00 = 1;
+    ((EquipmentPageSetupComparePayload *)TASK_SLOT0(NODE_8017C510(0x64)))->enabled_00 = 1;
+    ((EquipmentPageSetupComparePayload *)TASK_SLOT0(NODE_8017C510(0x69)))->enabled_00 = 0;
 }
 
 /* --- 0x8017C6BC: reset the equipment page's selection state --- */
@@ -765,7 +760,7 @@ void equipment_page_setup_compare(void)
 
 void equipment_page_reset_selection(void)
 {
-    Fn8017C6BCQueryEntry entry;
+    EquipmentPageResetSelectionQueryEntry entry;
     u8 *config;
     MenuPageRecord *state;
     int selector;

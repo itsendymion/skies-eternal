@@ -6,6 +6,7 @@
 #include "menu_payload.h"
 #include "menu_page.h"
 #include "game_progress.h"
+#include "field_menu_sprites2.h"
 
 typedef unsigned char u8;
 
@@ -15,13 +16,7 @@ typedef signed char s8;
 typedef unsigned short u16;
 typedef signed int s32;
 
-typedef struct ResourceOffsetTable {
-    u8 *base;
-    unsigned int count;
-    unsigned int *offsets;
-} ResourceOffsetTable;
-
-extern ResourceOffsetTable *field_menu_sprites2;
+extern FieldMenuSprites2 *field_menu_sprites2;
 extern u8 *field_menu_root;
 extern u32 lbl_80347110;
 extern void *lbl_80347154;
@@ -45,7 +40,7 @@ extern void panel_record_set_animation_state(PanelRecord *record, u16 state, u16
 extern void panel_record_start_two_axis(PanelRecord *record, int duration, int sound, float target_x, float target_y);
 extern void panel_record_reset_to_lower(PanelRecord *record);
 extern void panel_record_reset_to_upper(PanelRecord *record);
-extern void *sprite_file_find_group(ResourceOffsetTable *table, unsigned int index);
+extern void *sprite_file_find_group(FieldMenuSprites2 *table, unsigned int index);
 
 int party_status_run_transitions(void);
 void party_status_place_state_markers(void);

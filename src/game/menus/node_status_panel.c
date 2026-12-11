@@ -8,6 +8,7 @@
 #include "menu_page.h"
 #include "character_record.h"
 #include "game_progress.h"
+#include "sprite.h"
 
 typedef signed char s8;
 
@@ -17,32 +18,14 @@ typedef signed short s16;
 typedef unsigned int u32;
 typedef float f32;
 
-typedef struct Fn8018A16CSub {
+typedef struct StatusPanelNodeTaskSub {
     s8 mode;
-} Fn8018A16CSub;
+} StatusPanelNodeTaskSub;
 
 typedef struct Pair {
     float first_00;
     float second_04;
 } Pair;
-
-typedef struct State {
-    float field_00;
-    float field_04;
-    u32 field_08;
-    u32 field_0C;
-    float field_10;
-    float field_14;
-    float field_18;
-    float field_1C;
-    GuestPtr field_20;
-    GuestPtr field_24;
-    char pad_28[4];
-    GuestPtr field_2C;
-    GuestPtr field_30;
-    char pad_34[0x10];
-    u32 field_44;
-} State;
 
 typedef struct Config {
     s8 field_00;
@@ -53,36 +36,30 @@ typedef struct Config {
 
 typedef struct Owner {
     char pad_00[0x74];
-    State state_74;
+    MenuDraw state_74;
     GuestPtr config_BC; /* Config * */
 } Owner;
 
-typedef struct Owner_8018C6A8 {
+typedef struct StatusPanelSetupSevenSlotStateOwner {
     char pad_00[0x74];
-    State state_74;
-} Owner_8018C6A8;
+    MenuDraw state_74;
+} StatusPanelSetupSevenSlotStateOwner;
 
-typedef struct Fn8018C8B4Slot {
+typedef struct StatusPanelSevenSlotValuesSlot {
     s32 text_00; /* the number menu_draw_eight_digit_number draws (status_panel_fill_member_record/status_panel_preview_equipment), not a pointer */
     s32 state_04;
-} Fn8018C8B4Slot;
+} StatusPanelSevenSlotValuesSlot;
 
-typedef struct Fn8018C8B4Record {
+typedef struct StatusPanelSevenSlotValuesRecord {
     u8 kind_00;
     s8 level_01;
     s8 mode_02;
     u8 flag_03;
     u8 pad_04[4];
-    Fn8018C8B4Slot slots_08[7];
-} Fn8018C8B4Record;
+    StatusPanelSevenSlotValuesSlot slots_08[7];
+} StatusPanelSevenSlotValuesRecord;
 
-typedef struct Fn8018C8B4Sprite {
-    u8 pad_00[0x14];
-    f32 x_14;
-    f32 y_18;
-} Fn8018C8B4Sprite;
-
-typedef struct Fn8018D250Record {
+typedef struct StatusPanelTextPageRecord {
     u8 kind_00;
     s8 level_01;
     s8 mode_02;
@@ -108,9 +85,9 @@ typedef struct Fn8018D250Record {
     GuestPtr name_54; /* char * */
     s32 text_58;
     s32 text_5C;
-} Fn8018D250Record;
+} StatusPanelTextPageRecord;
 
-typedef struct Fn8018D7F0Stats {
+typedef struct StatusPanelPreviewEquipmentStats {
     u8 pad_00[0x4A];
     s16 stat_4A;
     u8 pad_4C[4];
@@ -121,30 +98,30 @@ typedef struct Fn8018D7F0Stats {
     s16 stat_58;
     s16 stat_5A;
     u8 pad_5C[0x78 - 0x5C];
-} Fn8018D7F0Stats;
+} StatusPanelPreviewEquipmentStats;
 
-typedef struct Fn8018D7F0Compare {
+typedef struct StatusPanelPreviewEquipmentCompare {
     s32 current;
     s32 change;
-} Fn8018D7F0Compare;
+} StatusPanelPreviewEquipmentCompare;
 
-typedef struct Fn8018D7F0State {
+typedef struct StatusPanelPreviewEquipmentState {
     u8 pad_00[3];
     s8 member_03;
     u8 pad_04[4];
-    Fn8018D7F0Compare stats_08[7];
+    StatusPanelPreviewEquipmentCompare stats_08[7];
     s32 weapon_40;
     s32 armor_44;
     s32 accessory_48;
-} Fn8018D7F0State;
+} StatusPanelPreviewEquipmentState;
 
-typedef struct Fn8018DABCParty {
+typedef struct StatusPanelFillMemberRecordParty {
     CharacterRecord members_00[9];
     u8 pad_33C[0x0C];
     s16 title_counter_348;
-} Fn8018DABCParty;
+} StatusPanelFillMemberRecordParty;
 
-typedef struct Fn8018DABCCharacter {
+typedef struct StatusPanelFillMemberRecordCharacter {
     u8 pad_00[0x48];
     s16 value_48;
     s16 value_4A;
@@ -157,9 +134,9 @@ typedef struct Fn8018DABCCharacter {
     s16 value_58;
     s16 value_5A;
     u8 pad_5C[0x1C];
-} Fn8018DABCCharacter;
+} StatusPanelFillMemberRecordCharacter;
 
-typedef struct Fn8018DABCPanel {
+typedef struct StatusPanelFillMemberRecordPanel {
     u8 kind_00;
     u8 flag_01;
     u8 flag_02;
@@ -198,18 +175,17 @@ typedef struct Fn8018DABCPanel {
     GuestPtr title_name_7C; /* char * */
     s32 stats_80[6];
     s32 magic_98[6];
-} Fn8018DABCPanel;
+} StatusPanelFillMemberRecordPanel;
 
-_Static_assert(sizeof(State) == 0x48, "the draw state keeps its retail 0x48 bytes");
 _Static_assert(__builtin_offsetof(Owner, config_BC) == 0xBC, "the kind's record is payload +0xBC");
 _Static_assert(sizeof(Owner) == 0xC0, "the menu payload keeps its retail 0xC0 bytes");
-_Static_assert(__builtin_offsetof(Owner_8018C6A8, state_74) == 0x74, "the draw state is payload +0x74");
-_Static_assert(sizeof(Fn8018C8B4Record) == 0x40, "the status record's slots are retail +0x08 .. +0x3F");
-_Static_assert(__builtin_offsetof(Fn8018D250Record, name_4C) == 0x4C, "the status record keeps its retail offsets");
-_Static_assert(sizeof(Fn8018D250Record) == 0x60, "the status record's page is retail +0x00 .. +0x5F");
-_Static_assert(__builtin_offsetof(Fn8018DABCPanel, weapon_name_4C) == 0x4C, "the weapon name is retail +0x4C");
-_Static_assert(__builtin_offsetof(Fn8018DABCPanel, title_name_7C) == 0x7C, "the title name is retail +0x7C");
-_Static_assert(sizeof(Fn8018DABCPanel) == 0xB0, "the panel's fields end at retail +0xB0 of its 0xB4-byte block");
+_Static_assert(__builtin_offsetof(StatusPanelSetupSevenSlotStateOwner, state_74) == 0x74, "the draw state is payload +0x74");
+_Static_assert(sizeof(StatusPanelSevenSlotValuesRecord) == 0x40, "the status record's slots are retail +0x08 .. +0x3F");
+_Static_assert(__builtin_offsetof(StatusPanelTextPageRecord, name_4C) == 0x4C, "the status record keeps its retail offsets");
+_Static_assert(sizeof(StatusPanelTextPageRecord) == 0x60, "the status record's page is retail +0x00 .. +0x5F");
+_Static_assert(__builtin_offsetof(StatusPanelFillMemberRecordPanel, weapon_name_4C) == 0x4C, "the weapon name is retail +0x4C");
+_Static_assert(__builtin_offsetof(StatusPanelFillMemberRecordPanel, title_name_7C) == 0x7C, "the title name is retail +0x7C");
+_Static_assert(sizeof(StatusPanelFillMemberRecordPanel) == 0xB0, "the panel's fields end at retail +0xB0 of its 0xB4-byte block");
 
 extern const char lbl_802B45CC[];
 extern u8 armor_records[];
@@ -217,7 +193,7 @@ extern u8 accessory_records[];
 extern char lbl_802EBB20[];
 extern u8 lbl_803072E8[];
 extern u8 menu_page_records[];
-extern Fn8018D7F0Stats party_derived_stats[];
+extern StatusPanelPreviewEquipmentStats party_derived_stats[];
 extern char *lbl_803467C0[2];
 extern void* field_menu_sprites0;
 extern void* field_menu_sprites2;
@@ -234,13 +210,13 @@ extern void field_menu_tint_icon_by_member(u8, void *);
 extern void panel_record_set_position(PanelRecord *record, float arg1, float arg2);
 extern void panel_record_set_target(PanelRecord *record, float arg1, float arg2);
 extern void menu_node_draw_sprite_layers(MenuPayload *arg0);
-extern void node_panel_record_step(PanelRecord *arg0);
-extern void menu_node_free_record(MenuPayload *arg0);
-extern void menu_draw_state_set_layer_entry(State*, int, u32, int, int, int);
-extern void menu_draw_state_allocate_layers(State*, int, int, int);
+extern void node_panel_record_step(PanelRecord *panel);
+extern void menu_node_free_record(MenuPayload *payload);
+extern void menu_draw_state_set_layer_entry(MenuDraw*, int, u32, int, int, int);
+extern void menu_draw_state_allocate_layers(MenuDraw*, int, int, int);
 extern void menu_draw_eight_digit_number(f32 x, f32 y, f32 depth, int value, u32 color, int mode);
 extern void panel_record_update_corners(PanelRecord *arg0);
-extern void sprite_group_emit_menu_fourth(Fn8018C8B4Sprite *sprite, f32 depth, f32 left, u32 flags_a, u32 flags_b, f32 scale, f32 amount);
+extern void sprite_group_emit_menu_fourth(SpriteGroup *sprite, f32 depth, f32 left, u32 flags_a, u32 flags_b, f32 scale, f32 amount);
 extern void *sprite_file_find_group(void*, int);
 extern void *text_queue_at_position(s16, s16, const char *);
 extern void text_style_set_depth(f32);
@@ -260,11 +236,11 @@ void status_panel_node_task(SkiesTask *arg0);
 void status_panel_detail(u8 *payload);
 void status_panel_setup_state_by_group(Owner *owner, int group_wide, int slot_wide, float value);
 void status_panel_setup_state_by_mode(Owner* owner, int unused, int mode_wide, float value);
-void status_panel_setup_seven_slot_state(Owner_8018C6A8* owner, float value);
+void status_panel_setup_seven_slot_state(StatusPanelSetupSevenSlotStateOwner* owner, float value);
 void status_panel_seven_slot_values(MenuPayload *panel);
 void status_panel_text_page(MenuPayload *panel);
-void status_panel_preview_equipment(Fn8018D7F0State *state);
-void status_panel_fill_member_record(Fn8018DABCPanel *panel, int index_wide, int flag_a_wide, int flag_b_wide, int kind_wide);
+void status_panel_preview_equipment(StatusPanelPreviewEquipmentState *state);
+void status_panel_fill_member_record(StatusPanelFillMemberRecordPanel *panel, int index_wide, int flag_a_wide, int flag_b_wide, int kind_wide);
 void status_panel_list_cursor_callback(SkiesTask *arg0);
 
 /* --- 0x8018A16C: status panel node task --- */
@@ -295,7 +271,7 @@ void status_panel_node_task(SkiesTask *arg0) {
     SkiesTask *self = arg0;
     MenuPayload *payload = MENU_PAYLOAD(self);
     void *panel = (void *)((char *)payload + 8);
-    Fn8018A16CSub *sub = (Fn8018A16CSub *)HOST(payload->kind_data);
+    StatusPanelNodeTaskSub *sub = (StatusPanelNodeTaskSub *)HOST(payload->kind_data);
 
     switch (self->state) {
     case 0:
@@ -553,17 +529,17 @@ void status_panel_detail(u8 *payload)
 void status_panel_setup_state_by_group(Owner *owner, int group_wide, int slot_wide, float value)
 {
     s8 group = (s8)group_wide; s8 slot = (s8)slot_wide; /* skies: narrowed on entry, as on PowerPC */
-    State* state = &owner->state_74;
+    MenuDraw* state = &owner->state_74;
     Config* config = (Config *)HOST(owner->config_BC);
 
-    state->field_00 = 150.0f * config->field_01 + (-6940.0f);
-    state->field_04 = 0.0f;
+    state->depth = 150.0f * config->field_01 + (-6940.0f);
+    state->auxiliary_04 = 0.0f;
     state->field_10 = 1.0f;
     state->field_14 = value;
     state->field_18 = 1.0f;
     state->field_1C = 0.0f;
-    state->field_08 = 0;
-    state->field_0C = 0;
+    state->mode = 0;
+    state->render_flags = 0;
 
     switch (group) {
     case 0:
@@ -712,11 +688,11 @@ void status_panel_setup_state_by_group(Owner *owner, int group_wide, int slot_wi
         break;
     }
 
-    *WORDS(state->field_2C) = GROUP(field_menu_sprites0, 2);
-    PAIRS(state->field_30)->first_00 = 0.0f;
-    PAIRS(state->field_30)->second_04 = 0.0f;
+    *WORDS(state->third.groups) = GROUP(field_menu_sprites0, 2);
+    PAIRS(state->third.offsets)->first_00 = 0.0f;
+    PAIRS(state->third.offsets)->second_04 = 0.0f;
     config->field_02 = group;
-    state->field_44 = GROUP(field_menu_sprites2, 4);
+    state->group = GROUP(field_menu_sprites2, 4);
 }
 #pragma STDC FP_CONTRACT OFF
 
@@ -748,17 +724,17 @@ void status_panel_setup_state_by_group(Owner *owner, int group_wide, int slot_wi
 void status_panel_setup_state_by_mode(Owner* owner, int unused, int mode_wide, float value)
 {
     s8 mode = (s8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
-    State* state = &owner->state_74;
+    MenuDraw* state = &owner->state_74;
     Config* config = (Config *)HOST(owner->config_BC);
 
-    state->field_00 = 150.0f * config->field_01 + (-6940.0f);
-    state->field_04 = 0.0f;
+    state->depth = 150.0f * config->field_01 + (-6940.0f);
+    state->auxiliary_04 = 0.0f;
     state->field_10 = 1.0f;
     state->field_14 = value;
     state->field_18 = 1.0f;
     state->field_1C = 0.0f;
-    state->field_08 = 0;
-    state->field_0C = 0;
+    state->mode = 0;
+    state->render_flags = 0;
 
     switch (mode) {
     case 0:
@@ -821,10 +797,10 @@ void status_panel_setup_state_by_mode(Owner* owner, int unused, int mode_wide, f
         break;
     }
 
-    *WORDS(state->field_2C) = GROUP(field_menu_sprites0, 2);
-    PAIRS(state->field_30)->first_00 = 0.0f;
-    PAIRS(state->field_30)->second_04 = 0.0f;
-    state->field_44 = GROUP(field_menu_sprites2, 4);
+    *WORDS(state->third.groups) = GROUP(field_menu_sprites0, 2);
+    PAIRS(state->third.offsets)->first_00 = 0.0f;
+    PAIRS(state->third.offsets)->second_04 = 0.0f;
+    state->group = GROUP(field_menu_sprites2, 4);
 }
 #pragma STDC FP_CONTRACT OFF
 
@@ -845,17 +821,17 @@ void status_panel_setup_state_by_mode(Owner* owner, int unused, int mode_wide, f
  * the third layer and group 1 at +0x44.
  */
 
-void status_panel_setup_seven_slot_state(Owner_8018C6A8* owner, float value) {
-    State* state = &owner->state_74;
+void status_panel_setup_seven_slot_state(StatusPanelSetupSevenSlotStateOwner* owner, float value) {
+    MenuDraw* state = &owner->state_74;
 
-    state->field_00 = -6790.0f;
-    state->field_04 = 0.0f;
+    state->depth = -6790.0f;
+    state->auxiliary_04 = 0.0f;
     state->field_10 = 1.0f;
     state->field_14 = value;
     state->field_18 = 1.0f;
     state->field_1C = 0.0f;
-    state->field_08 = 0;
-    state->field_0C = 0;
+    state->mode = 0;
+    state->render_flags = 0;
     menu_draw_state_allocate_layers(state, 1, 8, 1);
 
     menu_draw_state_set_layer_entry(state, 0, GROUP(field_menu_sprites2, 0x0A), 0, 0, 0);
@@ -868,10 +844,10 @@ void status_panel_setup_seven_slot_state(Owner_8018C6A8* owner, float value) {
     menu_draw_state_set_layer_entry(state, 6, GROUP(field_menu_sprites3, 0x16), 0xA0, 0x1E, 2);
     menu_draw_state_set_layer_entry(state, 7, GROUP(field_menu_sprites3, 0x35), 6, 6, 2);
 
-    *WORDS(state->field_2C) = GROUP(field_menu_sprites0, 2);
-    PAIRS(state->field_30)->first_00 = 0.0f;
-    PAIRS(state->field_30)->second_04 = 0.0f;
-    state->field_44 = GROUP(field_menu_sprites2, 1);
+    *WORDS(state->third.groups) = GROUP(field_menu_sprites0, 2);
+    PAIRS(state->third.offsets)->first_00 = 0.0f;
+    PAIRS(state->third.offsets)->second_04 = 0.0f;
+    state->group = GROUP(field_menu_sprites2, 1);
 }
 
 /* --- 0x8018C8B4: seven-slot record value panel --- */
@@ -903,11 +879,11 @@ void status_panel_seven_slot_values(MenuPayload *panel)
     s16 y;
     f32 depth;
     u32 color;
-    Fn8018C8B4Record *record;
-    Fn8018C8B4Sprite *sprite;
+    StatusPanelSevenSlotValuesRecord *record;
+    SpriteGroup *sprite;
 
-    record = (Fn8018C8B4Record *)HOST(panel->kind_data);
-    ((void (*)(Fn8018C8B4Record *, u8, s8, s8, u8))status_panel_fill_member_record)(record, record->flag_03, 0, 0, record->kind_00);
+    record = (StatusPanelSevenSlotValuesRecord *)HOST(panel->kind_data);
+    ((void (*)(StatusPanelSevenSlotValuesRecord *, u8, s8, s8, u8))status_panel_fill_member_record)(record, record->flag_03, 0, 0, record->kind_00);
     switch ((s8)record->kind_00) {
     case 2:
         if (lbl_80347128 == 1) {
@@ -947,8 +923,8 @@ void status_panel_seven_slot_values(MenuPayload *panel)
     text_style_set_colour(0xFF201008);
     color = 0xFF201008;
     sprite = sprite_file_find_group(field_menu_sprites3, 0x10);
-    sprite->x_14 = x + 0x10;
-    sprite->y_18 = y + 6;
+    sprite->origin_x_14 = x + 0x10;
+    sprite->origin_y_18 = y + 6;
     sprite_group_emit_menu_fourth(sprite, 10.0f + panel->draw.depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode,
                 1.0f, 1.0f);
     if (record->slots_08[0].state_04 == 1) {
@@ -968,8 +944,8 @@ void status_panel_seven_slot_values(MenuPayload *panel)
         menu_draw_eight_digit_number(x + 0x3F, y + 10, 10.0f + panel->draw.depth, record->slots_08[0].text_00, color, 0);
     }
     sprite = sprite_file_find_group(field_menu_sprites3, 0x11);
-    sprite->x_14 = x + 0x58;
-    sprite->y_18 = y + 6;
+    sprite->origin_x_14 = x + 0x58;
+    sprite->origin_y_18 = y + 6;
     sprite_group_emit_menu_fourth(sprite, 10.0f + panel->draw.depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode,
                 1.0f, 1.0f);
     if (record->slots_08[1].state_04 == 1) {
@@ -989,8 +965,8 @@ void status_panel_seven_slot_values(MenuPayload *panel)
         menu_draw_eight_digit_number(x + 0x87, y + 10, 10.0f + panel->draw.depth, record->slots_08[1].text_00, color, 0);
     }
     sprite = sprite_file_find_group(field_menu_sprites3, 0x12);
-    sprite->x_14 = x + 0xA0;
-    sprite->y_18 = y + 6;
+    sprite->origin_x_14 = x + 0xA0;
+    sprite->origin_y_18 = y + 6;
     sprite_group_emit_menu_fourth(sprite, 10.0f + panel->draw.depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode,
                 1.0f, 1.0f);
     if (record->slots_08[2].state_04 == 1) {
@@ -1010,8 +986,8 @@ void status_panel_seven_slot_values(MenuPayload *panel)
         menu_draw_eight_digit_number(x + 0xCF, y + 10, 10.0f + panel->draw.depth, record->slots_08[2].text_00, color, 0);
     }
     sprite = sprite_file_find_group(field_menu_sprites3, 0x13);
-    sprite->x_14 = x + 0xE8;
-    sprite->y_18 = y + 6;
+    sprite->origin_x_14 = x + 0xE8;
+    sprite->origin_y_18 = y + 6;
     sprite_group_emit_menu_fourth(sprite, 10.0f + panel->draw.depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode,
                 1.0f, 1.0f);
     if (record->slots_08[3].state_04 == 1) {
@@ -1031,8 +1007,8 @@ void status_panel_seven_slot_values(MenuPayload *panel)
         menu_draw_eight_digit_number(x + 0x117, y + 10, 10.0f + panel->draw.depth, record->slots_08[3].text_00, color, 0);
     }
     sprite = sprite_file_find_group(field_menu_sprites3, 0x14);
-    sprite->x_14 = x + 0x10;
-    sprite->y_18 = y + 0x1E;
+    sprite->origin_x_14 = x + 0x10;
+    sprite->origin_y_18 = y + 0x1E;
     sprite_group_emit_menu_fourth(sprite, 10.0f + panel->draw.depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode,
                 1.0f, 1.0f);
     if (record->slots_08[4].state_04 == 1) {
@@ -1052,8 +1028,8 @@ void status_panel_seven_slot_values(MenuPayload *panel)
         menu_draw_eight_digit_number(x + 0x3F, y + 0x22, 10.0f + panel->draw.depth, record->slots_08[4].text_00, color, 0);
     }
     sprite = sprite_file_find_group(field_menu_sprites3, 0x15);
-    sprite->x_14 = x + 0x58;
-    sprite->y_18 = y + 0x1E;
+    sprite->origin_x_14 = x + 0x58;
+    sprite->origin_y_18 = y + 0x1E;
     sprite_group_emit_menu_fourth(sprite, 10.0f + panel->draw.depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode,
                 1.0f, 1.0f);
     if (record->slots_08[5].state_04 == 1) {
@@ -1073,8 +1049,8 @@ void status_panel_seven_slot_values(MenuPayload *panel)
         menu_draw_eight_digit_number(x + 0x87, y + 0x22, 10.0f + panel->draw.depth, record->slots_08[5].text_00, color, 0);
     }
     sprite = sprite_file_find_group(field_menu_sprites3, 0x16);
-    sprite->x_14 = x + 0xA0;
-    sprite->y_18 = y + 0x1E;
+    sprite->origin_x_14 = x + 0xA0;
+    sprite->origin_y_18 = y + 0x1E;
     sprite_group_emit_menu_fourth(sprite, 10.0f + panel->draw.depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode,
                 1.0f, 1.0f);
     if (record->slots_08[6].state_04 == 1) {
@@ -1122,12 +1098,12 @@ void status_panel_seven_slot_values(MenuPayload *panel)
 void status_panel_text_page(MenuPayload *panel) {
     s16 x;
     s16 y;
-    Fn8018D250Record *record;
+    StatusPanelTextPageRecord *record;
     f32 depth;
     s32 rank;
 
-    record = (Fn8018D250Record *)HOST(panel->kind_data);
-    ((void (*)(Fn8018D250Record *, u8, s8, s8, u8))status_panel_fill_member_record)(record, record->flag_03, record->level_01, record->mode_02, record->kind_00);
+    record = (StatusPanelTextPageRecord *)HOST(panel->kind_data);
+    ((void (*)(StatusPanelTextPageRecord *, u8, s8, s8, u8))status_panel_fill_member_record)(record, record->flag_03, record->level_01, record->mode_02, record->kind_00);
     if (panel->panel.half_height > 0.0f) {
         panel->draw.depth = 150.0f + (150.0f * (f32)record->level_01 + (-6940.0f));
     } else {
@@ -1189,7 +1165,7 @@ void status_panel_text_page(MenuPayload *panel) {
 
 /* --- 0x8018D7F0: preview an equipment change on the status panel --- */
 
-static inline void compare_stat(Fn8018D7F0Compare *entry, s32 value)
+static inline void compare_stat(StatusPanelPreviewEquipmentCompare *entry, s32 value)
 {
     if (value == entry->current) {
         entry->change = 1;
@@ -1201,7 +1177,7 @@ static inline void compare_stat(Fn8018D7F0Compare *entry, s32 value)
     entry->current = value;
 }
 
-static inline void compare_stat_block(Fn8018D7F0State *state, Fn8018D7F0Stats *stats)
+static inline void compare_stat_block(StatusPanelPreviewEquipmentState *state, StatusPanelPreviewEquipmentStats *stats)
 {
     s32 value_50;
     s32 value_5A;
@@ -1241,12 +1217,12 @@ static inline void compare_stat_block(Fn8018D7F0State *state, Fn8018D7F0Stats *s
  *   party_member_derive_numbers run both times.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void status_panel_preview_equipment(Fn8018D7F0State *state) {
+void status_panel_preview_equipment(StatusPanelPreviewEquipmentState *state) {
     s16 previous;
     CharacterRecord *equipment = &((CharacterRecord *)&game_progress)[state->member_03];
     s32 item;
     s32 category;
-    Fn8018D7F0Stats *stats = &party_derived_stats[state->member_03];
+    StatusPanelPreviewEquipmentStats *stats = &party_derived_stats[state->member_03];
 
     state->weapon_40 = equipment->weapon;
     state->armor_44 = equipment->armor;
@@ -1322,15 +1298,15 @@ void status_panel_preview_equipment(Fn8018D7F0State *state) {
    record for the current title rank (party_work_out_vyse_title thresholds the counter);
    declared as its definition returns it. */
 
-void status_panel_fill_member_record(Fn8018DABCPanel *panel, int index_wide, int flag_a_wide, int flag_b_wide, int kind_wide) {
+void status_panel_fill_member_record(StatusPanelFillMemberRecordPanel *panel, int index_wide, int flag_a_wide, int flag_b_wide, int kind_wide) {
     /* skies: narrowed on entry, as on PowerPC */
     s8 index = (s8)index_wide;
     u8 flag_a = (u8)flag_a_wide;
     u8 flag_b = (u8)flag_b_wide;
     u8 kind = (u8)kind_wide;
-    Fn8018DABCParty *party = &(*(Fn8018DABCParty *)&game_progress);
+    StatusPanelFillMemberRecordParty *party = &(*(StatusPanelFillMemberRecordParty *)&game_progress);
     CharacterRecord *member = &party->members_00[index];
-    Fn8018DABCCharacter *character = &((Fn8018DABCCharacter *)&party_derived_stats)[index];
+    StatusPanelFillMemberRecordCharacter *character = &((StatusPanelFillMemberRecordCharacter *)&party_derived_stats)[index];
 
     panel->kind_00 = kind;
     panel->flag_01 = flag_a;

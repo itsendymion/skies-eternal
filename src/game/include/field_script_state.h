@@ -1,0 +1,203 @@
+/*
+ * FieldScriptState: a record of the game (named for what its views called it).
+ *
+ * One type for the views the decomp's functions each declared of it (decision 0035, points 5 and
+ * 9: the views were grouped by following pointers between them). A member named for its offset
+ * is not understood yet; a name without one is what the views called it. Offsets are the host's.
+ */
+
+#ifndef SKIES_FIELD_SCRIPT_STATE_H
+#define SKIES_FIELD_SCRIPT_STATE_H
+
+#include "vec3f.h"
+
+#include "guest.h"
+
+typedef struct FieldScriptState {
+    GuestPtr base;
+    GuestPtr selected;
+    union { short next_id; unsigned short next_id_u16; };
+    union { short mode_0A; unsigned short mode_0A_u16; };
+    unsigned int field_0C;
+    GuestPtr records;
+    GuestPtr pending_14;
+    unsigned char pad_18[0x800];
+    unsigned int fallback;
+    unsigned char pad_81C[0x4];
+    GuestPtr entries;
+    unsigned int entryCount;
+    int handle;
+    int mode;
+    float amount;
+    int integer;
+    unsigned int limit;
+    unsigned int frame;
+    unsigned char pad_840[0x2];
+    unsigned short step;
+    unsigned int loops;
+    unsigned char buffer[1024];
+    unsigned char enabled;
+    unsigned char enabled_C49;
+    unsigned char mode_byte;
+    unsigned char timer;
+    unsigned char extra;
+    unsigned char pad_C4D[0x3];
+    int limit_C50;
+    int position_C54;
+    float intensity_C58;
+    union { int pending; unsigned int pending_u32; };
+    unsigned char blue_C60;
+    unsigned char green_C61;
+    unsigned char red_C62;
+    unsigned char mode_C63;
+    float phase;
+    int enabled_C68[7];
+    unsigned char pad_C84[0x6];
+    unsigned short key_counts[11];
+    unsigned int remaining[227];
+    unsigned char pad_102C[0x480];
+    unsigned int field_14AC;
+    unsigned int field_14B0;
+    unsigned int field_14B4;
+    int values_14B8[3];
+    unsigned int field_14C4;
+    unsigned char flickerSteadiness[7];
+    unsigned char pad_14CF[0x1];
+    int fixedStartMode[7];
+    float fixedStart[7][3];
+    unsigned char pad_1540[0x28];
+    union { int result; unsigned int result_u32; };
+    unsigned int field_156C;
+    unsigned char pad_1570[0x4];
+    int selected_1574;
+    unsigned char pad_1578[0x4];
+    unsigned int wait_handle;
+    unsigned char pad_1580[0x48];
+    union { int paused; unsigned int paused_u32; };
+    int active;
+    unsigned int field_15D0;
+    unsigned char pad_15D4[0x4];
+    int field_15D8;
+    int field_15DC;
+    int field_15E0;
+    int field_15E4;
+    int field_15E8;
+    int field_15EC;
+    int field_15F0;
+    int field_15F4;
+    int field_15F8;
+    int field_15FC;
+    int field_1600;
+    int field_1604;
+    int field_1608;
+    int field_160C;
+    int field_1610;
+    int value_1614;
+    unsigned char pad_1618[0x24];
+    int field_163C;
+    unsigned int field_1640;
+    int field_1644;
+    unsigned int levels[6];
+    int rate;
+    unsigned int field_1664;
+    unsigned int field_1668;
+    unsigned char pad_166C[0x134];
+    unsigned int word_17A0;
+    unsigned int word_17A4;
+    unsigned char pad_17A8[0xCC];
+    union { unsigned int initialized; int initialized_s32; };
+    unsigned char pad_1878[0x2];
+    short count_187A;
+    unsigned int stack_187C[1];
+    unsigned char pad_1880[0x7C];
+    Vec3f vector;
+    int angles[3];
+    GuestPtr path;
+    int pathIndex;
+} FieldScriptState;
+
+_Static_assert(__builtin_offsetof(FieldScriptState, base) == 0x0, "FieldScriptState +0x0");
+_Static_assert(__builtin_offsetof(FieldScriptState, selected) == 0x4, "FieldScriptState +0x4");
+_Static_assert(__builtin_offsetof(FieldScriptState, next_id) == 0x8, "FieldScriptState +0x8");
+_Static_assert(__builtin_offsetof(FieldScriptState, mode_0A) == 0xA, "FieldScriptState +0xA");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_0C) == 0xC, "FieldScriptState +0xC");
+_Static_assert(__builtin_offsetof(FieldScriptState, records) == 0x10, "FieldScriptState +0x10");
+_Static_assert(__builtin_offsetof(FieldScriptState, pending_14) == 0x14, "FieldScriptState +0x14");
+_Static_assert(__builtin_offsetof(FieldScriptState, fallback) == 0x818, "FieldScriptState +0x818");
+_Static_assert(__builtin_offsetof(FieldScriptState, entries) == 0x820, "FieldScriptState +0x820");
+_Static_assert(__builtin_offsetof(FieldScriptState, entryCount) == 0x824, "FieldScriptState +0x824");
+_Static_assert(__builtin_offsetof(FieldScriptState, handle) == 0x828, "FieldScriptState +0x828");
+_Static_assert(__builtin_offsetof(FieldScriptState, mode) == 0x82C, "FieldScriptState +0x82C");
+_Static_assert(__builtin_offsetof(FieldScriptState, amount) == 0x830, "FieldScriptState +0x830");
+_Static_assert(__builtin_offsetof(FieldScriptState, integer) == 0x834, "FieldScriptState +0x834");
+_Static_assert(__builtin_offsetof(FieldScriptState, limit) == 0x838, "FieldScriptState +0x838");
+_Static_assert(__builtin_offsetof(FieldScriptState, frame) == 0x83C, "FieldScriptState +0x83C");
+_Static_assert(__builtin_offsetof(FieldScriptState, step) == 0x842, "FieldScriptState +0x842");
+_Static_assert(__builtin_offsetof(FieldScriptState, loops) == 0x844, "FieldScriptState +0x844");
+_Static_assert(__builtin_offsetof(FieldScriptState, buffer) == 0x848, "FieldScriptState +0x848");
+_Static_assert(__builtin_offsetof(FieldScriptState, enabled) == 0xC48, "FieldScriptState +0xC48");
+_Static_assert(__builtin_offsetof(FieldScriptState, enabled_C49) == 0xC49, "FieldScriptState +0xC49");
+_Static_assert(__builtin_offsetof(FieldScriptState, mode_byte) == 0xC4A, "FieldScriptState +0xC4A");
+_Static_assert(__builtin_offsetof(FieldScriptState, timer) == 0xC4B, "FieldScriptState +0xC4B");
+_Static_assert(__builtin_offsetof(FieldScriptState, extra) == 0xC4C, "FieldScriptState +0xC4C");
+_Static_assert(__builtin_offsetof(FieldScriptState, limit_C50) == 0xC50, "FieldScriptState +0xC50");
+_Static_assert(__builtin_offsetof(FieldScriptState, position_C54) == 0xC54, "FieldScriptState +0xC54");
+_Static_assert(__builtin_offsetof(FieldScriptState, intensity_C58) == 0xC58, "FieldScriptState +0xC58");
+_Static_assert(__builtin_offsetof(FieldScriptState, pending) == 0xC5C, "FieldScriptState +0xC5C");
+_Static_assert(__builtin_offsetof(FieldScriptState, blue_C60) == 0xC60, "FieldScriptState +0xC60");
+_Static_assert(__builtin_offsetof(FieldScriptState, green_C61) == 0xC61, "FieldScriptState +0xC61");
+_Static_assert(__builtin_offsetof(FieldScriptState, red_C62) == 0xC62, "FieldScriptState +0xC62");
+_Static_assert(__builtin_offsetof(FieldScriptState, mode_C63) == 0xC63, "FieldScriptState +0xC63");
+_Static_assert(__builtin_offsetof(FieldScriptState, phase) == 0xC64, "FieldScriptState +0xC64");
+_Static_assert(__builtin_offsetof(FieldScriptState, enabled_C68) == 0xC68, "FieldScriptState +0xC68");
+_Static_assert(__builtin_offsetof(FieldScriptState, key_counts) == 0xC8A, "FieldScriptState +0xC8A");
+_Static_assert(__builtin_offsetof(FieldScriptState, remaining) == 0xCA0, "FieldScriptState +0xCA0");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_14AC) == 0x14AC, "FieldScriptState +0x14AC");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_14B0) == 0x14B0, "FieldScriptState +0x14B0");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_14B4) == 0x14B4, "FieldScriptState +0x14B4");
+_Static_assert(__builtin_offsetof(FieldScriptState, values_14B8) == 0x14B8, "FieldScriptState +0x14B8");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_14C4) == 0x14C4, "FieldScriptState +0x14C4");
+_Static_assert(__builtin_offsetof(FieldScriptState, flickerSteadiness) == 0x14C8, "FieldScriptState +0x14C8");
+_Static_assert(__builtin_offsetof(FieldScriptState, fixedStartMode) == 0x14D0, "FieldScriptState +0x14D0");
+_Static_assert(__builtin_offsetof(FieldScriptState, fixedStart) == 0x14EC, "FieldScriptState +0x14EC");
+_Static_assert(__builtin_offsetof(FieldScriptState, result) == 0x1568, "FieldScriptState +0x1568");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_156C) == 0x156C, "FieldScriptState +0x156C");
+_Static_assert(__builtin_offsetof(FieldScriptState, selected_1574) == 0x1574, "FieldScriptState +0x1574");
+_Static_assert(__builtin_offsetof(FieldScriptState, wait_handle) == 0x157C, "FieldScriptState +0x157C");
+_Static_assert(__builtin_offsetof(FieldScriptState, paused) == 0x15C8, "FieldScriptState +0x15C8");
+_Static_assert(__builtin_offsetof(FieldScriptState, active) == 0x15CC, "FieldScriptState +0x15CC");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_15D0) == 0x15D0, "FieldScriptState +0x15D0");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_15D8) == 0x15D8, "FieldScriptState +0x15D8");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_15DC) == 0x15DC, "FieldScriptState +0x15DC");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_15E0) == 0x15E0, "FieldScriptState +0x15E0");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_15E4) == 0x15E4, "FieldScriptState +0x15E4");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_15E8) == 0x15E8, "FieldScriptState +0x15E8");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_15EC) == 0x15EC, "FieldScriptState +0x15EC");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_15F0) == 0x15F0, "FieldScriptState +0x15F0");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_15F4) == 0x15F4, "FieldScriptState +0x15F4");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_15F8) == 0x15F8, "FieldScriptState +0x15F8");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_15FC) == 0x15FC, "FieldScriptState +0x15FC");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_1600) == 0x1600, "FieldScriptState +0x1600");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_1604) == 0x1604, "FieldScriptState +0x1604");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_1608) == 0x1608, "FieldScriptState +0x1608");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_160C) == 0x160C, "FieldScriptState +0x160C");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_1610) == 0x1610, "FieldScriptState +0x1610");
+_Static_assert(__builtin_offsetof(FieldScriptState, value_1614) == 0x1614, "FieldScriptState +0x1614");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_163C) == 0x163C, "FieldScriptState +0x163C");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_1640) == 0x1640, "FieldScriptState +0x1640");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_1644) == 0x1644, "FieldScriptState +0x1644");
+_Static_assert(__builtin_offsetof(FieldScriptState, levels) == 0x1648, "FieldScriptState +0x1648");
+_Static_assert(__builtin_offsetof(FieldScriptState, rate) == 0x1660, "FieldScriptState +0x1660");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_1664) == 0x1664, "FieldScriptState +0x1664");
+_Static_assert(__builtin_offsetof(FieldScriptState, field_1668) == 0x1668, "FieldScriptState +0x1668");
+_Static_assert(__builtin_offsetof(FieldScriptState, word_17A0) == 0x17A0, "FieldScriptState +0x17A0");
+_Static_assert(__builtin_offsetof(FieldScriptState, word_17A4) == 0x17A4, "FieldScriptState +0x17A4");
+_Static_assert(__builtin_offsetof(FieldScriptState, initialized) == 0x1874, "FieldScriptState +0x1874");
+_Static_assert(__builtin_offsetof(FieldScriptState, count_187A) == 0x187A, "FieldScriptState +0x187A");
+_Static_assert(__builtin_offsetof(FieldScriptState, stack_187C) == 0x187C, "FieldScriptState +0x187C");
+_Static_assert(__builtin_offsetof(FieldScriptState, vector) == 0x18FC, "FieldScriptState +0x18FC");
+_Static_assert(__builtin_offsetof(FieldScriptState, angles) == 0x1908, "FieldScriptState +0x1908");
+_Static_assert(__builtin_offsetof(FieldScriptState, path) == 0x1914, "FieldScriptState +0x1914");
+_Static_assert(__builtin_offsetof(FieldScriptState, pathIndex) == 0x1918, "FieldScriptState +0x1918");
+
+#endif

@@ -8,6 +8,11 @@
 #include "pad_record.h"
 #include "character_record.h"
 #include "game_progress.h"
+#include "vec3f.h"
+#include "field_script_state.h"
+#include "live_camera.h"
+#include "field_actor.h"
+#include "field_puzzle_message_block.h"
 
 typedef signed char s8;
 typedef signed int s32;
@@ -22,10 +27,10 @@ typedef struct ParserState {
     GuestPtr cursor_1C;
 } ParserState;
 
-typedef struct ParserState_801FD264 {
+typedef struct ScriptCmdLoadPairTableParserState {
     u8 pad_00[0x1C];
     GuestPtr cursor;
-} ParserState_801FD264;
+} ScriptCmdLoadPairTableParserState;
 
 typedef struct Entry {
     s8 first;
@@ -35,22 +40,22 @@ typedef struct Entry {
 
 typedef void (*RecordCallback)(u8 *record);
 
-typedef struct Fn801FD54CState {
+typedef struct ScriptCmdPublishWarpStateState {
     u8 pad00[0x1C];
     GuestPtr cursor1C;
-} Fn801FD54CState;
+} ScriptCmdPublishWarpStateState;
 
-typedef struct Fn801FD584State {
+typedef struct ScriptCmdParentOffState {
     char pad_0[0x1c];
     GuestPtr cursor;
-} Fn801FD584State;
+} ScriptCmdParentOffState;
 
-typedef struct Fn801FD584Obj {
+typedef struct ScriptCmdParentOffObj {
     char pad_0[0x24];
     void *field_24;
-} Fn801FD584Obj;
+} ScriptCmdParentOffObj;
 
-typedef struct Fn801FD668Params {
+typedef struct ScriptCmdSpawnOnActorParams {
     u16 id;
     u16 kind;
     s32 value;
@@ -59,94 +64,41 @@ typedef struct Fn801FD668Params {
     /* Matching-only: retail reserves 0x10 more stack bytes after the offsets
      * (frame 0x70); this call site never writes them. */
     f32 reserved[4];
-} Fn801FD668Params;
+} ScriptCmdSpawnOnActorParams;
 
-typedef struct Fn801FD668Record {
+typedef struct ScriptCmdSpawnOnActorRecord {
     u8 pad_00[0x24];
     void *actor_24;
-} Fn801FD668Record;
+} ScriptCmdSpawnOnActorRecord;
 
 typedef struct ParserState_801FD850 ParserState_801FD850;
 
-typedef struct ParserState_801FD8F0 {
+typedef struct ScriptCmdPartyRestoreMpParserState {
     u8 pad_00[0x1C];
     u32 cursor;
-} ParserState_801FD8F0;
+} ScriptCmdPartyRestoreMpParserState;
 
 typedef struct RuntimeState {
     u8 pad_00[0x80];
     u32 channel_flags;
 } RuntimeState;
 
-typedef struct Fn801FDAB8Object {
+typedef struct ScriptCmdWaitButtonObject {
     u8 pad_00[0x1C];
     s32 state;
     s32 remaining;
-} Fn801FDAB8Object;
+} ScriptCmdWaitButtonObject;
 
-typedef struct Fn801FDAB8State {
+typedef struct ScriptCmdWaitButtonState {
     u8 pad_00[0x1C];
     unsigned int cursor /* guest address: u8 * */;
     u8 pad_20[0x10];
-    unsigned int object /* guest address: Fn801FDAB8Object * */;
-} Fn801FDAB8State;
+    unsigned int object /* guest address: ScriptCmdWaitButtonObject * */;
+} ScriptCmdWaitButtonState;
 
 typedef struct RouteTransform {
     f32 values[4];
 } RouteTransform;
-
-typedef struct RouteRecord {
-    u8 pad_00[0x38];
-    f32 position_x;
-    f32 position_y;
-    f32 position_z;
-    u32 angle_x;
-    u32 angle_y;
-    u32 angle_z;
-    f32 scale_x;
-    f32 scale_y;
-    f32 scale_z;
-} RouteRecord;
-
-typedef struct SharedState {
-    u8 pad_00[0xC50];
-    s32 limit;
-    s32 position;
-    f32 intensity;
-    s32 active;
-#if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-    u8 blue;
-    u8 green;
-    u8 red;
-    u8 value;
-#else
-    u8 value;
-    u8 red;
-    u8 green;
-    u8 blue;
-#endif
-    f32 scale;
-} SharedState;
-
-typedef struct SharedState_801FE560 {
-    u8 pad_0000[0xC50];
-    s32 base;
-    s32 count;
-    f32 ratio;
-    s32 enabled;
-#if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-    u8 third;
-    u8 second;
-    u8 first;
-    u8 mode;
-#else
-    u8 mode;
-    u8 first;
-    u8 second;
-    u8 third;
-#endif
-    f32 value;
-} SharedState_801FE560;
 
 typedef struct ProgressState {
     u8 pad_C50[0xC50];
@@ -168,20 +120,20 @@ typedef struct BattleState {
     f32 field_0C64;
 } BattleState;
 
-typedef struct Fn801FED3CState {
+typedef struct ScriptCmdEaYieldState {
     char pad_0[0x1c];
     s32 value;
-} Fn801FED3CState;
+} ScriptCmdEaYieldState;
 
-typedef struct Fn801FED58State {
+typedef struct ScriptCmdRouteTransitionWaitState {
     char pad_0[0x1c];
     u32 cursor;
-} Fn801FED58State;
+} ScriptCmdRouteTransitionWaitState;
 
-typedef struct Fn801FEE54State {
+typedef struct ScriptCmdRequestStreamState {
     char pad_0[0x1C];
     GuestPtr cursor;
-} Fn801FEE54State;
+} ScriptCmdRequestStreamState;
 
 typedef struct RouteParserState {
     u8 pad_00[0x04];
@@ -192,19 +144,19 @@ typedef struct RouteParserState {
     GuestPtr route_handle_30;
 } RouteParserState;
 
-typedef struct Fn801FF13CState {
+typedef struct ScriptCmdRequestFileWaitState {
     char pad_0[0x1c];
     GuestPtr cursor;
     char pad_20[0x10];
     GuestPtr route_handle;
-} Fn801FF13CState;
+} ScriptCmdRequestFileWaitState;
 
-typedef struct Fn801FF210State {
+typedef struct ScriptCmdRequestBattleState {
     u8 pad_00[0x4];
     s32 field_04;
     u8 pad_08[0x14];
     GuestPtr cursor;
-} Fn801FF210State;
+} ScriptCmdRequestBattleState;
 
 typedef struct MemberData {
     u8 pad_00[0x10];
@@ -226,19 +178,7 @@ typedef struct Resolved {
     u8 active_26C;
 } Resolved;
 
-typedef struct Fn801FF714Block {
-    u32 state;
-    u32 field_04;
-    u32 field_08;
-    u32 field_0C;
-    u32 field_10;
-    u32 field_14;
-    u16 identifier;
-    u16 field_1A;
-    u32 identifier_copy;
-} Fn801FF714Block;
-
-typedef struct Fn801FF714State {
+typedef struct ScriptCmdQueueType9Tag2FlaggedState {
     u32 active;
     u32 index;
     s32 handle;
@@ -253,24 +193,18 @@ typedef struct Fn801FF714State {
     u32 handle_arg2;
     GuestPtr handle_arg3;
     GuestPtr block;
-} Fn801FF714State;
+} ScriptCmdQueueType9Tag2FlaggedState;
 
-typedef struct Fn801FF714Global {
-    u32 field_00;
-    u32 field_04;
-    s16 next_id;
-} Fn801FF714Global;
-
-typedef struct Fn801FF8D4Block {
+typedef struct ScriptCmdQueueType9Tag1FlaggedBlock {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
     u8 pad_1A[2];
     u32 identifier_copy;
     u8 pad_20[0x24];
-} Fn801FF8D4Block;
+} ScriptCmdQueueType9Tag1FlaggedBlock;
 
-typedef struct Fn801FF8D4State {
+typedef struct ScriptCmdQueueType9Tag1FlaggedState {
     u32 active;
     u32 index;
     s32 handle;
@@ -283,12 +217,7 @@ typedef struct Fn801FF8D4State {
     u32 handle_arg2;
     GuestPtr handle_arg3;
     GuestPtr block;
-} Fn801FF8D4State;
-
-typedef struct Fn801FF8D4Global {
-    u8 pad_00[8];
-    s16 next_id;
-} Fn801FF8D4Global;
+} ScriptCmdQueueType9Tag1FlaggedState;
 
 typedef struct SharedValues {
     u8 pad_0000[0x14B8];
@@ -327,23 +256,23 @@ typedef struct ParsedValues {
     s32 third;
 } ParsedValues;
 
-typedef struct ParserState_802015AC {
+typedef struct ScriptCmdFadeToBlackParserState {
     u8 pad_00[0x1C];
     u32 cursor;
     u8 pad_20[0x10];
     u32 pending;
-} ParserState_802015AC;
+} ScriptCmdFadeToBlackParserState;
 
-typedef struct Fn8020184CObject {
+typedef struct ScriptCmdQueueType6Tag27Object {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
     u8 pad_1A[2];
     u32 value;
     u8 pad_20[0x24];
-} Fn8020184CObject;
+} ScriptCmdQueueType6Tag27Object;
 
-typedef struct Fn8020184CState {
+typedef struct ScriptCmdQueueType6Tag27State {
     u8 pad_00[8];
     s32 handle;
     u8 pad_0C[4];
@@ -355,7 +284,7 @@ typedef struct Fn8020184CState {
     u32 handle_arg2;
     GuestPtr handle_arg3;
     GuestPtr object;
-} Fn8020184CState;
+} ScriptCmdQueueType6Tag27State;
 
 typedef struct CommandObject {
     u32 state;
@@ -366,7 +295,7 @@ typedef struct CommandObject {
     u8 pad_24[0x20];
 } CommandObject;
 
-typedef struct ParserState_802019F8 {
+typedef struct ScriptCmdQueueType7Tag2ParserState {
     u8 pad_00[0x8];
     s32 handle;
     u8 pad_0C[0x4];
@@ -378,150 +307,96 @@ typedef struct ParserState_802019F8 {
     u32 handle_arg2;
     GuestPtr handle_arg3;
     GuestPtr object;
-} ParserState_802019F8;
+} ScriptCmdQueueType7Tag2ParserState;
 
-typedef struct RuntimeGlobal {
-    u8 pad_00[0x8];
-    s16 next_id;
-} RuntimeGlobal;
-
-typedef struct CommandObject_80201E54 {
+typedef struct ScriptCmdQueueType7Tag4CommandObject {
     u32 state;
     u8 pad_04[0x14];
     s32 value;
     s32 second_value;
     u32 field_20;
     u8 pad_24[0x20];
-} CommandObject_80201E54;
+} ScriptCmdQueueType7Tag4CommandObject;
 
-typedef struct CommandObject_80202004 {
+typedef struct ScriptCmdQueueType7Tag1CommandObject {
     u32 state;
     u8 pad_04[0x14];
     s32 value;
     u32 field_1C;
     s32 third_value;
     u8 pad_24[0x20];
-} CommandObject_80202004;
+} ScriptCmdQueueType7Tag1CommandObject;
 
-typedef struct CommandObject_802021B8 {
+typedef struct ScriptCmdQueueType7Tag0CommandObject {
     u32 state;
     u8 pad_04[0x14];
     s32 value;
     s32 second_value;
     s32 third_value;
     u8 pad_24[0x20];
-} CommandObject_802021B8;
-
-typedef struct Vec3 { f32 x, y, z; } Vec3;
+} ScriptCmdQueueType7Tag0CommandObject;
 
 typedef struct Path {
     u32 count;
     u32 index;
     s32 *durations;
-    Vec3 **points;
-    Vec3 **pointControls;
-    Vec3 **targets;
-    Vec3 **targetControls;
+    Vec3f **points;
+    Vec3f **pointControls;
+    Vec3f **targets;
+    Vec3f **targetControls;
     f32 *rolls;
     u8 *modes;
 } Path;
 
-typedef struct ParserState_802023BC {
+typedef struct ScriptCmdCameraPathEasedParserState {
     u8 pad_00[0x10];
     s16 frame;
     u8 pad_12[0x0A];
     GuestPtr cursor;
     u8 pad_20[0x10];
     GuestPtr path;
-} ParserState_802023BC;
+} ScriptCmdCameraPathEasedParserState;
 
-typedef struct ReferenceState {
-    u8 pad_00[0x08];
-    GuestPtr position;      /* Vec3 * */
-    u8 pad_0C[0x44];
-    f32 scale;
-} ReferenceState;
-
-typedef struct RuntimeGlobal_802023BC {
-    u8 pad_0000[0x15CC];
-    s32 pathActive;
-    u8 pad_15D0[0x32C];
-    Vec3 position;
-    s32 angles[3];
-} RuntimeGlobal_802023BC;
-
-typedef struct Fn80202DECPath {
+typedef struct ScriptCmdCameraPathBuildPath {
     u32 nodeCount;
     u32 field_04;
     s32 *durations;
-    Vec3 **positions;
-    Vec3 **positionControls;
-    Vec3 **targets;
-    Vec3 **targetControls;
+    Vec3f **positions;
+    Vec3f **positionControls;
+    Vec3f **targets;
+    Vec3f **targetControls;
     f32 *values;
-} Fn80202DECPath;
+} ScriptCmdCameraPathBuildPath;
 
-typedef struct Fn80202DECParser {
+typedef struct ScriptCmdCameraPathBuildParser {
     u8 pad_00[0x1C];
     GuestPtr cursor;
     u8 pad_20[0x10];
     GuestPtr path;
-} Fn80202DECParser;
+} ScriptCmdCameraPathBuildParser;
 
-typedef struct Fn80202DECReference {
-    u8 pad_00[0x10];
-    Vec3 position;
-    u8 pad_1C[0x34];
-    f32 scale;
-} Fn80202DECReference;
-
-typedef struct Fn80202DECGlobal {
-    u8 pad_0000[0x15CC];
-    s32 pathReady;
-    u8 pad_15D0[0x338];
-    s32 rotation[3];
-    GuestPtr path;
-    s32 pathIndex;
-} Fn80202DECGlobal;
-
-typedef struct Path_802034B0 {
+typedef struct ScriptCmdCameraPathFromViewPath {
     u32 count;
     u32 index;
     s32 *durations;
-    Vec3 **points;
-    Vec3 **pointControls;
-    Vec3 **targets;
-    Vec3 **targetControls;
+    Vec3f **points;
+    Vec3f **pointControls;
+    Vec3f **targets;
+    Vec3f **targetControls;
     f32 *rolls;
-} Path_802034B0;
+} ScriptCmdCameraPathFromViewPath;
 
-typedef struct Path_80203FFC {
+typedef struct ScriptCmdCameraPathTargetsPath {
     u32 count;
     u32 index;
     s32 *durations;
-    Vec3 **points;
-    Vec3 **pointControls;
-    Vec3 **targets;
-    Vec3 **targetControls;
-} Path_80203FFC;
+    Vec3f **points;
+    Vec3f **pointControls;
+    Vec3f **targets;
+    Vec3f **targetControls;
+} ScriptCmdCameraPathTargetsPath;
 
-typedef struct GlobalState {
-    u8 pad_0000[0x18FC];
-    Vec3 vector_18FC;
-    s32 angles_1908[3];
-} GlobalState;
-
-typedef struct Fn80204CD0Global {
-    u8 pad_0000[0x18FC];
-    f32 first_18FC;
-    f32 second_1900;
-    f32 third_1904;
-    s32 fourth_1908;
-    s32 fifth_190C;
-    s32 sixth_1910;
-} Fn80204CD0Global;
-
-typedef struct Fn80204F8CObject {
+typedef struct ScriptCmdCameraFacePointObject {
     s32 count;
     s32 delta_x;
     s32 delta_y;
@@ -529,29 +404,16 @@ typedef struct Fn80204F8CObject {
     s32 target_x;
     s32 target_y;
     s32 target_z;
-} Fn80204F8CObject;
+} ScriptCmdCameraFacePointObject;
 
-typedef struct Fn80204F8CState {
+typedef struct ScriptCmdCameraFacePointState {
     u8 pad_00[0x10];
     s16 frame;
     u8 pad_12[0xA];
     unsigned int cursor /* guest address: u8 * */;
     u8 pad_20[0x10];
-    unsigned int object /* guest address: Fn80204F8CObject * */;
-} Fn80204F8CState;
-
-typedef struct Fn80204F8CGlobal {
-    u8 pad_0000[0x15CC];
-    s32 active;
-    u8 pad_15D0[0x32C];
-    Vec3 vector;
-    s32 angles[3];
-} Fn80204F8CGlobal;
-
-typedef struct BattleRouteState {
-    u8 pad_0000[0x1574];
-    s32 selected_1574;
-} BattleRouteState;
+    unsigned int object /* guest address: ScriptCmdCameraFacePointObject * */;
+} ScriptCmdCameraFacePointState;
 
 typedef struct Interpolation {
     u32 field_00;
@@ -572,42 +434,25 @@ typedef struct State {
     GuestPtr interpolation_30;
 } State;
 
-typedef struct GlobalState_8020527C {
-    u8 pad_0000[0x15CC];
-    s32 active_15CC;
-    u8 pad_15D0[0x32C];
-    Vec3 vector_18FC;
-    s32 angles_1908[3];
-} GlobalState_8020527C;
-
 typedef struct ScalarInput {
     f32 pad_00[2];
     f32 scalar_08;
 } ScalarInput;
 
-typedef struct Fn8020549CGlobal {
-    u8 pad_0000[0x15CC];
-    s32 active;
-    u8 pad_15D0[0x338];
-    s32 angle_x;
-    s32 angle_y;
-    s32 angle_z;
-} Fn8020549CGlobal;
-
-typedef struct ParserState_802056A8 {
+typedef struct ScriptCmdCameraEffectEndParserState {
     u8 pad_00[4];
     u32 field_04;
     u8 pad_08[0x14];
     GuestPtr cursor_1C;
     u32 field_20;
-} ParserState_802056A8;
+} ScriptCmdCameraEffectEndParserState;
 
 typedef struct RouteRuntime {
     u8 pad_00[0x88];
     u32 flags_88;
 } RouteRuntime;
 
-typedef struct CommandObject_80206CBC {
+typedef struct ScriptCmdCameraEffect3DelayedCommandObject {
     f32 first;
     f32 second;
     f32 third;
@@ -617,66 +462,56 @@ typedef struct CommandObject_80206CBC {
     f32 seventh;
     f32 eighth;
     s32 value;
-} CommandObject_80206CBC;
+} ScriptCmdCameraEffect3DelayedCommandObject;
 
-typedef struct ParserState_80206CBC {
+typedef struct ScriptCmdCameraEffect3DelayedParserState {
     u8 pad_00[0x4];
     u32 field_04;
     u8 pad_08[0x14];
     unsigned int cursor_1C /* guest address: u8 * */;
     u32 counter_20;
     u8 pad_24[0xC];
-    unsigned int object_30 /* guest address: CommandObject_80206CBC * */;
-} ParserState_80206CBC;
+    unsigned int object_30 /* guest address: ScriptCmdCameraEffect3DelayedCommandObject * */;
+} ScriptCmdCameraEffect3DelayedParserState;
 
-typedef struct Fn8020726CSnapshot {
+typedef struct ScriptCmdCameraPoseFromLiveSnapshot {
     f32 first;
     f32 second;
     f32 third;
     s32 fourth;
     s32 fifth;
     s32 sixth;
-} Fn8020726CSnapshot;
+} ScriptCmdCameraPoseFromLiveSnapshot;
 
-typedef struct Fn8020726CSourceState {
+typedef struct ScriptCmdCameraPoseFromLiveSourceState {
     u8 unknown_00[0x10];
-    Fn8020726CSnapshot snapshot;
-} Fn8020726CSourceState;
+    ScriptCmdCameraPoseFromLiveSnapshot snapshot;
+} ScriptCmdCameraPoseFromLiveSourceState;
 
-typedef struct Fn8020726CGlobalState {
+typedef struct ScriptCmdCameraPoseFromLiveGlobalState {
     u8 unknown_0000[0x18FC];
-    Fn8020726CSnapshot snapshot;
-} Fn8020726CGlobalState;
-
-typedef struct GlobalState_8020731C {
-    u8 pad_0000[0x15CC];
-    s32 field_15CC;
-} GlobalState_8020731C;
+    ScriptCmdCameraPoseFromLiveSnapshot snapshot;
+} ScriptCmdCameraPoseFromLiveGlobalState;
 
 typedef struct RelativeRecord {
     u32 pad_0;
     u32 offset_4;
 } RelativeRecord;
 
-typedef struct Fn80207428RelativeRecord {
+typedef struct ScriptCmdStartObjectDoneRelativeRecord {
     u32 pad_0;
     u32 offset;
-} Fn80207428RelativeRecord;
+} ScriptCmdStartObjectDoneRelativeRecord;
 
-typedef struct RouteRecord_80207630 {
-    u8 pad_00[0x190];
-    f32 field_190;
-} RouteRecord_80207630;
-
-typedef struct Fn80207738Input {
+typedef struct ResourceSlotsPostCreateInput {
     u32 field_00;
     u32 field_04;
     u32 field_08;
     u32 field_0C;
     u32 field_10;
-} Fn80207738Input;
+} ResourceSlotsPostCreateInput;
 
-typedef struct Fn80207738Record {
+typedef struct ResourceSlotsPostCreateRecord {
     s32 active;
     u32 field_04;
     u32 field_08;
@@ -691,31 +526,31 @@ typedef struct Fn80207738Record {
     u32 field_28;
     u32 field_2C;
     u32 field_30;
-} Fn80207738Record;
+} ResourceSlotsPostCreateRecord;
 
-typedef struct Fn80207738Global {
+typedef struct ResourceSlotsPostCreateGlobal {
     u32 fields_00[6];
     struct {
         s32 active;
         u32 field_04;
     } entries[0x100];
-} Fn80207738Global;
+} ResourceSlotsPostCreateGlobal;
 
-typedef struct Fn80207830Object {
+typedef struct ScriptCmdCreateObjectsTag0fObject {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
     u8 pad_1A[2];
     u32 value;
-} Fn80207830Object;
+} ScriptCmdCreateObjectsTag0fObject;
 
-typedef struct Fn80207830Input {
+typedef struct ScriptCmdCreateObjectsTag0fInput {
     u32 first_identifier;
     f32 value;
     u32 count;
-} Fn80207830Input;
+} ScriptCmdCreateObjectsTag0fInput;
 
-typedef struct Fn80207830State {
+typedef struct ScriptCmdCreateObjectsTag0fState {
     s32 active;
     u8 pad_04[4];
     s32 handle;
@@ -728,16 +563,16 @@ typedef struct Fn80207830State {
     u32 handle_arg2;
     GuestPtr handle_arg3;
     GuestPtr object;
-} Fn80207830State;
+} ScriptCmdCreateObjectsTag0fState;
 
-typedef struct Fn80207A40Object {
+typedef struct ScriptCmdCreateEventObjectObject {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
     u8 pad_1A[0x2A];
-} Fn80207A40Object;
+} ScriptCmdCreateEventObjectObject;
 
-typedef struct Fn80207A40State {
+typedef struct ScriptCmdCreateEventObjectState {
     u8 pad_00[8];
     s32 handle;
     GuestPtr object_0C;
@@ -749,19 +584,19 @@ typedef struct Fn80207A40State {
     u32 tagged_id;
     GuestPtr object_2C;
     GuestPtr object_30;
-} Fn80207A40State;
+} ScriptCmdCreateEventObjectState;
 
-typedef struct Fn80207A40GlobalEntry {
+typedef struct ScriptCmdCreateEventObjectGlobalEntry {
     s32 active;
     u32 identifier;
-} Fn80207A40GlobalEntry;
+} ScriptCmdCreateEventObjectGlobalEntry;
 
-typedef struct Fn80207A40Global {
+typedef struct ScriptCmdCreateEventObjectGlobal {
     u8 pad_00[0x18];
-    Fn80207A40GlobalEntry entries[0x100];
-} Fn80207A40Global;
+    ScriptCmdCreateEventObjectGlobalEntry entries[0x100];
+} ScriptCmdCreateEventObjectGlobal;
 
-typedef struct Fn80207CD0Object {
+typedef struct ScriptCmdPostObjectTag1bObject {
     u32 state;
     u8 pad_04[0x14];
     u16 first_identifier;
@@ -769,17 +604,17 @@ typedef struct Fn80207CD0Object {
     f32 first_value;
     f32 second_value;
     f32 third_value;
-} Fn80207CD0Object;
+} ScriptCmdPostObjectTag1bObject;
 
-typedef struct Fn80207ED0Object {
+typedef struct ScriptCmdPostObjectTag08Object {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
     u8 pad_1A[2];
     f32 value;
-} Fn80207ED0Object;
+} ScriptCmdPostObjectTag08Object;
 
-typedef struct Fn80208044Object {
+typedef struct ScriptCmdPostObjectTag05Object {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
@@ -791,59 +626,59 @@ typedef struct Fn80208044Object {
     f32 fifth_value;
     f32 sixth_value;
     u32 final_value;
-} Fn80208044Object;
+} ScriptCmdPostObjectTag05Object;
 
-typedef struct Fn802085CCObject {
+typedef struct ScriptCmdPostObjectTag03Object {
     u32 state;
     u8 pad_04[0x14];
     u16 value;
     u8 pad_1A[2];
     u32 value_1C;
     u8 pad_20[0x24];
-} Fn802085CCObject;
+} ScriptCmdPostObjectTag03Object;
 
-typedef struct Fn80208774Object {
+typedef struct ScriptCmdPostObjectTag11Object {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
     u8 pad_1A[2];
     u32 slot;
-} Fn80208774Object;
+} ScriptCmdPostObjectTag11Object;
 
-typedef struct Fn802088D8Global {
+typedef struct ScriptCmdCreateSlotObjectGlobal {
     u32 fields_00[6];
     struct {
         u32 state;
         u32 field_04;
     } entries[0x100];
-} Fn802088D8Global;
+} ScriptCmdCreateSlotObjectGlobal;
 
-typedef struct Fn80208A20Object {
+typedef struct ScriptCmdChangePartsObject {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
     u8 pad_1A[2];
     u32 value_1C;
     u32 value_20;
-} Fn80208A20Object;
+} ScriptCmdChangePartsObject;
 
-typedef struct Fn80209330Input {
+typedef struct ScriptCmdCreateObjectsTag1dInput {
     u32 field_00;
     f32 field_04;
     u32 field_08;
     u32 field_0C;
     u32 field_10;
-} Fn80209330Input;
+} ScriptCmdCreateObjectsTag1dInput;
 
-typedef struct Fn80209330Object {
+typedef struct ScriptCmdCreateObjectsTag1dObject {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
     u8 pad_1A[2];
     u32 field_1C;
-} Fn80209330Object;
+} ScriptCmdCreateObjectsTag1dObject;
 
-typedef struct Fn80209330Record {
+typedef struct ScriptCmdCreateObjectsTag1dRecord {
     s32 active;
     u32 field_04;
     s32 field_08;
@@ -858,9 +693,9 @@ typedef struct Fn80209330Record {
     u32 handle_arg2;
     GuestPtr handle_arg3;
     GuestPtr object;
-} Fn80209330Record;
+} ScriptCmdCreateObjectsTag1dRecord;
 
-typedef struct Fn80209548Object {
+typedef struct ScriptCmdPostObjectTag22Object {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
@@ -872,9 +707,9 @@ typedef struct Fn80209548Object {
     u8 pad_2C[0xC];
     u32 fifth_value;
     u32 sixth_value;
-} Fn80209548Object;
+} ScriptCmdPostObjectTag22Object;
 
-typedef struct Fn802097C0Object {
+typedef struct ScriptCmdPostObjectTag2aObject {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
@@ -882,9 +717,9 @@ typedef struct Fn802097C0Object {
     s32 first_value;
     u8 pad_20[4];
     f32 second_value;
-} Fn802097C0Object;
+} ScriptCmdPostObjectTag2aObject;
 
-typedef struct Fn80209974Object {
+typedef struct ScriptCmdPostObjectTag29Object {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
@@ -893,9 +728,9 @@ typedef struct Fn80209974Object {
     f32 second_value;
     f32 third_value;
     u32 final_value;
-} Fn80209974Object;
+} ScriptCmdPostObjectTag29Object;
 
-typedef struct Fn80209B94Object {
+typedef struct ScriptCmdPostObjectTag23Object {
     u32 state;
     u8 pad_04[0x14];
     u16 identifier;
@@ -904,26 +739,26 @@ typedef struct Fn80209B94Object {
     f32 second_value;
     f32 third_value;
     u32 final_value;
-} Fn80209B94Object;
+} ScriptCmdPostObjectTag23Object;
 
-typedef struct ParserState_8020A2C8 {
+typedef struct ScriptCmdVariable12FromQueryParserState {
     u8 pad_00[0x1C];
     GuestPtr cursor_1c;
-} ParserState_8020A2C8;
+} ScriptCmdVariable12FromQueryParserState;
 
-typedef struct Fn8020A338Block {
+typedef struct ScriptCmdMessagePayloadBlock {
     u32 field_00;
     s32 value_04;
     s32 value_08;
     GuestPtr payload_0C;
-} Fn8020A338Block;
+} ScriptCmdMessagePayloadBlock;
 
-typedef struct Fn8020A338ParsedValues {
+typedef struct ScriptCmdMessagePayloadParsedValues {
     s32 first;
     s32 second;
-} Fn8020A338ParsedValues;
+} ScriptCmdMessagePayloadParsedValues;
 
-typedef struct Fn8020A338State {
+typedef struct ScriptCmdMessagePayloadState {
     char pad_00[0x8];
     s32 field_08;
     char pad_0C[0x4];
@@ -935,25 +770,16 @@ typedef struct Fn8020A338State {
     u32 field_28;
     GuestPtr field_2C;
     GuestPtr block_30;
-} Fn8020A338State;
+} ScriptCmdMessagePayloadState;
 
-typedef struct Fn8020A338Global {
-    char pad_0000[0x8];
-    s16 field_0008;
-    char pad_000A[0x155E];
-    s32 field_1568;
-    char pad_156C[0x5C];
-    s32 field_15C8;
-} Fn8020A338Global;
-
-typedef struct Fn8020A584Block {
+typedef struct ScriptCmdMessageOffsetBlock {
     u32 state_00;
     u32 field_04;
     u32 value_08;
     GuestPtr payload_0C;
-} Fn8020A584Block;
+} ScriptCmdMessageOffsetBlock;
 
-typedef struct Fn8020A584State {
+typedef struct ScriptCmdMessageOffsetState {
     u8 pad_00[0x8];
     s32 field_08;
     u8 pad_0C[0x4];
@@ -965,83 +791,60 @@ typedef struct Fn8020A584State {
     u32 field_28;
     GuestPtr field_2C;
     GuestPtr block_30;
-} Fn8020A584State;
+} ScriptCmdMessageOffsetState;
 
-typedef struct Fn8020A584Global {
-    u8 pad_0000[0x8];
-    s16 field_0008;
-    u8 pad_000A[0x155E];
-    u32 result_1568;
-    u8 pad_156C[0x5C];
-    s32 busy_15C8;
-} Fn8020A584Global;
-
-typedef struct Fn8020A734Block {
+typedef struct ScriptCmdPrintMesBlock {
     u32 field_00;
     s32 value_04;
     GuestPtr payload_08;
-} Fn8020A734Block;
+} ScriptCmdPrintMesBlock;
 
-typedef struct Fn8020A734Global {
-    char pad_0000[0x8];
-    s16 field_0008;
-    char pad_000A[0x15BE];
-    s32 field_15C8;
-} Fn8020A734Global;
-
-typedef struct Fn8020A938Block {
+typedef struct ScriptCmdPrintTextBlock {
     u32 field_00;
     char pad_04[0x4];
     GuestPtr payload_08;
-} Fn8020A938Block;
+} ScriptCmdPrintTextBlock;
 
 _Static_assert(sizeof(ParserState) == 0x20, "the task record cursor is at +0x1C");
-_Static_assert(sizeof(ParserState_801FD264) == 0x20, "the task record cursor is at +0x1C");
-_Static_assert(sizeof(Fn801FD54CState) == 0x20, "the task record cursor is at +0x1C");
-_Static_assert(sizeof(Fn801FD584State) == 0x20, "the task record cursor is at +0x1C");
-_Static_assert(sizeof(SharedState) == 0xC68, "the scale is field_script_state+0xC64");
-_Static_assert(sizeof(SharedState_801FE560) == 0xC68, "the scalar is field_script_state+0xC64");
+_Static_assert(sizeof(ScriptCmdLoadPairTableParserState) == 0x20, "the task record cursor is at +0x1C");
+_Static_assert(sizeof(ScriptCmdPublishWarpStateState) == 0x20, "the task record cursor is at +0x1C");
+_Static_assert(sizeof(ScriptCmdParentOffState) == 0x20, "the task record cursor is at +0x1C");
 _Static_assert(sizeof(ProgressState) == 0xC68, "the phase is field_script_state+0xC64");
 _Static_assert(sizeof(BattleState) == 0xC68, "the phase is field_script_state+0xC64");
-_Static_assert(sizeof(Fn801FEE54State) == 0x20, "the task record cursor is at +0x1C");
+_Static_assert(sizeof(ScriptCmdRequestStreamState) == 0x20, "the task record cursor is at +0x1C");
 _Static_assert(sizeof(RouteParserState) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn801FF13CState) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn801FF210State) == 0x20, "the task record cursor is at +0x1C");
+_Static_assert(sizeof(ScriptCmdRequestFileWaitState) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptCmdRequestBattleState) == 0x20, "the task record cursor is at +0x1C");
 _Static_assert(__builtin_offsetof(MemberData, list_10) == 0x10, "record parameter list is retail +0x10");
 _Static_assert(__builtin_offsetof(Member, data_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
 _Static_assert(sizeof(Member) <= 0x270, "the actor payload is 0x270 bytes");
 _Static_assert(__builtin_offsetof(Record, member_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(__builtin_offsetof(Resolved, active_26C) == 0x26C, "actor busy byte is retail +0x26C");
 _Static_assert(sizeof(Resolved) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn801FF714State) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn801FF8D4State) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn8020184CState) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(ParserState_802019F8) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(ParserState_802023BC) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(__builtin_offsetof(ReferenceState, position) == 0x08, "live_camera's eye is retail +0x08");
-_Static_assert(__builtin_offsetof(ReferenceState, scale) == 0x50, "live_camera's +0x50 word is retail +0x50");
-_Static_assert(sizeof(Fn80202DECParser) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(__builtin_offsetof(Fn80202DECReference, position) == 0x10, "the camera's position is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn80202DECReference, scale) == 0x50, "the camera's +0x50 word is retail +0x50");
-_Static_assert(sizeof(Fn80202DECGlobal) == 0x191C, "the camera fields end at field_script_state+0x191C");
+_Static_assert(sizeof(ScriptCmdQueueType9Tag2FlaggedState) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptCmdQueueType9Tag1FlaggedState) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptCmdQueueType6Tag27State) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptCmdQueueType7Tag2ParserState) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptCmdCameraPathEasedParserState) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptCmdCameraPathBuildParser) == 0x34, "a task record is 0x34 bytes");
 _Static_assert(sizeof(State) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(ParserState_802056A8) == 0x24, "the record fields end at +0x24");
-_Static_assert(__builtin_offsetof(Fn8020726CSourceState, snapshot) == 0x10, "live_camera's pose is retail +0x10");
-_Static_assert(sizeof(Fn80207738Record) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn80207830State) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn80207A40State) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn80209330Record) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(ParserState_8020A2C8) == 0x20, "the task record cursor is at +0x1C");
-_Static_assert(sizeof(Fn8020A338Block) == 0x10, "the posted block is 0x10 bytes");
-_Static_assert(sizeof(Fn8020A338State) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn8020A584Block) == 0x10, "the posted block is 0x10 bytes");
-_Static_assert(sizeof(Fn8020A584State) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn8020A734Block) == 0xC, "the posted block is 0xC bytes");
-_Static_assert(sizeof(Fn8020A938Block) == 0xC, "the posted block is 0xC bytes");
+_Static_assert(sizeof(ScriptCmdCameraEffectEndParserState) == 0x24, "the record fields end at +0x24");
+_Static_assert(__builtin_offsetof(ScriptCmdCameraPoseFromLiveSourceState, snapshot) == 0x10, "live_camera's pose is retail +0x10");
+_Static_assert(sizeof(ResourceSlotsPostCreateRecord) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptCmdCreateObjectsTag0fState) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptCmdCreateEventObjectState) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptCmdCreateObjectsTag1dRecord) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptCmdVariable12FromQueryParserState) == 0x20, "the task record cursor is at +0x1C");
+_Static_assert(sizeof(ScriptCmdMessagePayloadBlock) == 0x10, "the posted block is 0x10 bytes");
+_Static_assert(sizeof(ScriptCmdMessagePayloadState) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptCmdMessageOffsetBlock) == 0x10, "the posted block is 0x10 bytes");
+_Static_assert(sizeof(ScriptCmdMessageOffsetState) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptCmdPrintMesBlock) == 0xC, "the posted block is 0xC bytes");
+_Static_assert(sizeof(ScriptCmdPrintTextBlock) == 0xC, "the posted block is 0xC bytes");
 
-extern Fn80207738Input lbl_802D4D40;
-extern Fn80207738Input lbl_802D4D54;
-extern Fn80207738Input lbl_802D4D68;
+extern ResourceSlotsPostCreateInput lbl_802D4D40;
+extern ResourceSlotsPostCreateInput lbl_802D4D54;
+extern ResourceSlotsPostCreateInput lbl_802D4D68;
 extern char lbl_802D4D7C[];
 extern char lbl_802D4DA0[];
 extern char lbl_802D4DC0[];
@@ -1114,10 +917,10 @@ extern char lbl_802D55A0[];
 extern char lbl_802D5628[];
 extern ScalarInput script_camera_pull_back_vector;
 extern u8 party_derived_stats[];
-extern Fn801FF8D4Global field_script_state;
+extern FieldScriptState field_script_state;
 extern f32 scene_lights[];
 extern RuntimeState event_flag_bits;
-extern ReferenceState live_camera;
+extern LiveCamera live_camera;
 extern s32 save_requested;
 extern s32 shop_screen_open;
 extern s32 field_left_for_stage;
@@ -1173,14 +976,14 @@ extern void warp_request_stage_unparsed(void *object);
 extern s32 named_file_take_if_loaded(void *route_handle);
 extern void field_data_unload_base_name(void *value);
 extern void *named_file_request(char *route);
-extern Fn801FD584Obj *field_index_spawned_object(s32 id);
+extern ScriptCmdParentOffObj *field_index_spawned_object(s32 id);
 extern void player_change_post(s32 value);
 extern s32 player_action_class(void);
 extern void route_command_publish_kind1(s32 value, f32 first, f32 second, f32 third, f32 fourth);
 extern void route_command_publish_kind2(s32 value, f32 first, f32 second, f32 third, f32 fourth, f32 fifth, f32 sixth);
-extern RouteRecord *actor_script_target(void *route);
+extern FieldActor *actor_script_target(void *route);
 extern u8 *actor_find_by_id(u16 identifier);
-extern s32 actor_has_script_target(RouteRecord_80207630 *object);
+extern s32 actor_has_script_target(FieldActor *object);
 extern void pose_link_end(void *arg);
 extern void pose_link_start(void *root, u32 id, s32 value, f32 *position, s32 *scaled);
 extern void world_map_set_explored_grid(s32 value);
@@ -1208,20 +1011,20 @@ extern void script_set_variable15(s32 value);
 extern u32 script_unlock_choice_highest(void);
 extern s32 script_task_queue_tag0d(u32 identifier);
 extern void script_prerequisite_queue(u16 identifier);
-extern Fn80207A40Object *script_object_post_tag0d(Fn80207A40State *state, u32 identifier);
-extern Fn80208774Object *script_slot_object_post(Fn8020184CState *state, u32 identifier);
+extern ScriptCmdCreateEventObjectObject *script_object_post_tag0d(ScriptCmdCreateEventObjectState *state, u32 identifier);
+extern ScriptCmdPostObjectTag11Object *script_slot_object_post(ScriptCmdQueueType6Tag27State *state, u32 identifier);
 extern void script_tasks_destroy_bulk(void *cursor);
 extern void script_tasks_destroy_kind(u32 identifier, s32 kind);
-extern int script_task_record_insert(Fn80207738Record *record);
-extern void script_command_post_object(Fn801FF714State *state, s32 type, s32 identifier, s32 tag, s32 instance, Fn801FF714Block *block);
-extern void script_command_post_object_unlinked(ParserState_802019F8 *state, s32 type, s32 value, s32 tag, s16 instance, CommandObject *object);
+extern int script_task_record_insert(ResourceSlotsPostCreateRecord *record);
+extern void script_command_post_object(ScriptCmdQueueType9Tag2FlaggedState *state, s32 type, s32 identifier, s32 tag, s32 instance, FieldPuzzleMessageBlock *block);
+extern void script_command_post_object_unlinked(ScriptCmdQueueType7Tag2ParserState *state, s32 type, s32 value, s32 tag, s16 instance, CommandObject *object);
 extern u32 rumble_default_channel(void);
 extern f32 easing_ratio(s32 mode, f32 value, f32 duration);
-extern void bezier_cubic_evaluate(f32 time, f32 duration, const Vec3 *a, const Vec3 *b, const Vec3 *c, const Vec3 *d, Vec3 *out);
-extern void bezier_handles_from_points(s32 count, Vec3 **points, Vec3 **controls);
-extern void points_to_rotation(Vec3 *first, Vec3 *second, s32 *angles);
+extern void bezier_cubic_evaluate(f32 time, f32 duration, const Vec3f *a, const Vec3f *b, const Vec3f *c, const Vec3f *d, Vec3f *out);
+extern void bezier_handles_from_points(s32 count, Vec3f **points, Vec3f **controls);
+extern void points_to_rotation(Vec3f *first, Vec3f *second, s32 *angles);
 extern void vector_rotate_by_angles(const void *input, void *output, s32 x, s32 y, s32 z);
-extern void point_back_along_rotation(Vec3 *input, s32 *rotation, Vec3 *output, f32 scale);
+extern void point_back_along_rotation(Vec3f *input, s32 *rotation, Vec3f *output, f32 scale);
 extern void audio_stream_start_request(s32 value);
 extern void audio_stream_request_by_name(s32 value, u8 *target);
 extern void collision_resource_select_entry(u32 first, u16 second, s16 third);
@@ -1233,100 +1036,100 @@ extern u32 strlen(u8 *str);
 
 s32 script_cmd_flag_from_skill(u32 flags, ParserState *state);
 s32 script_cmd_post_type2_request(u32 flags, ParserState *state);
-s32 script_cmd_load_pair_table(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_run_entity_callbacks(u32 flags, ParserState_801FD264 *state);
-int script_cmd_publish_warp_state(u32 active, Fn801FD54CState *state);
-s32 script_cmd_parent_off(u32 flags, Fn801FD584State *state);
-s32 script_cmd_spawn_on_actor(u32 flags, ParserState_801FD264 *state);
+s32 script_cmd_load_pair_table(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_run_entity_callbacks(u32 flags, ScriptCmdLoadPairTableParserState *state);
+int script_cmd_publish_warp_state(u32 active, ScriptCmdPublishWarpStateState *state);
+s32 script_cmd_parent_off(u32 flags, ScriptCmdParentOffState *state);
+s32 script_cmd_spawn_on_actor(u32 flags, ScriptCmdLoadPairTableParserState *state);
 s32 script_cmd_set_explored_grid(u32 flags, ParserState_801FD850* state);
-s32 script_cmd_party_restore_mp(int flags_wide, ParserState_801FD8F0 *state);
-s32 script_cmd_party_restore_hp(int flags_wide, ParserState_801FD8F0 *state);
+s32 script_cmd_party_restore_mp(int flags_wide, ScriptCmdPartyRestoreMpParserState *state);
+s32 script_cmd_party_restore_hp(int flags_wide, ScriptCmdPartyRestoreMpParserState *state);
 int script_cmd_ship_restore_hp(u32 flags, u8 *object);
-s32 script_cmd_wait_button(u32 flags, Fn801FDAB8State *state);
+s32 script_cmd_wait_button(u32 flags, ScriptCmdWaitButtonState *state);
 s32 script_cmd_skip_operand(u32 flags, ParserState *state);
-s32 script_cmd_owner_value_mode(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_owner_value(u32 flags, ParserState_801FD264 *state);
+s32 script_cmd_owner_value_mode(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_owner_value(u32 flags, ScriptCmdLoadPairTableParserState *state);
 s32 script_cmd_battle_route_transform(u32 flags, ParserState *state);
-s32 script_cmd_set_actor_draw_state(int flags_wide, ParserState_801FD264 *state);
-s32 script_cmd_get_item_count(int flags_wide, ParserState_801FD264 *state);
-s32 script_cmd_copy_actor_transform(int flags_wide, ParserState_801FD264 *state);
-s32 script_cmd_random_to_variable(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_fade_colour_in(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_fade_colour_out(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_fade_grey_in(int flags_wide, ParserState_801FD264 *state);
+s32 script_cmd_set_actor_draw_state(int flags_wide, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_get_item_count(int flags_wide, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_copy_actor_transform(int flags_wide, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_random_to_variable(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_fade_colour_in(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_fade_colour_out(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_fade_grey_in(int flags_wide, ScriptCmdLoadPairTableParserState *state);
 s32 script_cmd_fade_grey_out(u32 flags, ParserState *state);
 int script_cmd_party_merge_saved(u32 active, ParserState* state);
 int script_cmd_party_restore(u32 active, ParserState* state);
 s32 script_cmd_party_remove_e3(u32 flags, ParserState* state);
 s32 script_cmd_party_remove(u32 flags, ParserState* state);
 s32 script_cmd_party_add(u32 flags, ParserState* state);
-int script_cmd_apply_route_snapshot(u32 active, Fn801FD54CState *state);
-s32 script_cmd_ea_yield(u32 flags, Fn801FED3CState *state);
-s32 script_cmd_route_transition_wait(u32 flags, Fn801FED58State *state);
+int script_cmd_apply_route_snapshot(u32 active, ScriptCmdPublishWarpStateState *state);
+s32 script_cmd_ea_yield(u32 flags, ScriptCmdEaYieldState *state);
+s32 script_cmd_route_transition_wait(u32 flags, ScriptCmdRouteTransitionWaitState *state);
 int script_cmd_2c_stub(void);
-s32 script_cmd_audio_stream_start(u32 flags, Fn801FD584State *state);
-s32 script_cmd_request_stream(u32 flags, Fn801FEE54State *state);
+s32 script_cmd_audio_stream_start(u32 flags, ScriptCmdParentOffState *state);
+s32 script_cmd_request_stream(u32 flags, ScriptCmdRequestStreamState *state);
 int script_cmd_delete_bg_stub(void);
 int script_cmd_insert_bg_stub(void);
-int script_cmd_default_warp_load(u32 active, Fn801FD54CState *state);
+int script_cmd_default_warp_load(u32 active, ScriptCmdPublishWarpStateState *state);
 s32 script_cmd_collision_select_entry(u32 flags, u8 *state);
 s32 script_cmd_wait_file(u32 flags, RouteParserState *state);
-int script_cmd_release_file(u32 flags, ParserState_801FD264 *stream);
-s32 script_cmd_request_file_wait(u32 flags, Fn801FF13CState *state);
+int script_cmd_release_file(u32 flags, ScriptCmdLoadPairTableParserState *stream);
+s32 script_cmd_request_file_wait(u32 flags, ScriptCmdRequestFileWaitState *state);
 int script_cmd_kill_stub(void);
-s32 script_cmd_request_battle(u32 flags, Fn801FF210State *state);
-s32 script_cmd_set_member_value(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_activate_members(u32 flags, ParserState_801FD264 *state);
-s32 script_notify_record_actors(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_queue_type9_tag2_flagged(u32 flags, Fn801FF714State *state);
-s32 script_cmd_queue_type9_tag1_flagged(u32 flags, Fn801FF8D4State *state);
-s32 script_cmd_queue_type9_tag2(u32 flags, Fn801FF714State *state);
-s32 script_cmd_queue_type9_tag1(u32 flags, Fn801FF8D4State *state);
+s32 script_cmd_request_battle(u32 flags, ScriptCmdRequestBattleState *state);
+s32 script_cmd_set_member_value(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_activate_members(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_notify_record_actors(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_queue_type9_tag2_flagged(u32 flags, ScriptCmdQueueType9Tag2FlaggedState *state);
+s32 script_cmd_queue_type9_tag1_flagged(u32 flags, ScriptCmdQueueType9Tag1FlaggedState *state);
+s32 script_cmd_queue_type9_tag2(u32 flags, ScriptCmdQueueType9Tag2FlaggedState *state);
+s32 script_cmd_queue_type9_tag1(u32 flags, ScriptCmdQueueType9Tag1FlaggedState *state);
 s32 script_cmd_fog_fade_value(u32 flags, ParserState_801FD850* state);
-s32 script_cmd_fade_layer_level(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_fade_layer_enabled(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_set_indexed_value_mode(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_first_pair_value(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_second_pair_value(u32 flags, ParserState_801FD264 *state);
-s16 script_cmd_camera_track_select(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_camera_track2(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_camera_track1(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_camera_track0(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_camera_record_set(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_camera_track2_set(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_camera_track1_set(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_camera_track0_set(u32 flags, ParserState_801FD264 *state);
+s32 script_cmd_fade_layer_level(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_fade_layer_enabled(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_set_indexed_value_mode(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_first_pair_value(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_second_pair_value(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s16 script_cmd_camera_track_select(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_camera_track2(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_camera_track1(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_camera_track0(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_camera_record_set(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_camera_track2_set(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_camera_track1_set(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_camera_track0_set(u32 flags, ScriptCmdLoadPairTableParserState *state);
 int script_cmd_fade_mode_off(u32 flags, ParserState* state);
 s32 script_cmd_fade_mode_on(u32 flags, ParserState *state);
 s32 script_cmd_fade_layer_colour_and_level(u32 flags, u8 *state);
-s32 script_cmd_set_actors_value(u32 flags, ParserState_801FD264 *state);
-s32 script_cmd_fade_to_black(int flags_wide, ParserState_802015AC *state);
+s32 script_cmd_set_actors_value(u32 flags, ScriptCmdLoadPairTableParserState *state);
+s32 script_cmd_fade_to_black(int flags_wide, ScriptCmdFadeToBlackParserState *state);
 extern void skies_quick_door_command(int command);
 extern void skies_event_ask(const char *text);   /* skies: --trace-events (src/devtools/events.c) */
 extern void skies_event_answer(int answer);
 extern void skies_event_battle(int a, int b, int c, int d);
-s32 fn_8020170C(int flags_wide, ParserState_802015AC *state);
-s32 script_cmd_queue_type6_tag27(int flags_wide, Fn8020184CState *state);
-s32 script_cmd_queue_type7_tag2(int flags_wide, ParserState_802019F8 *state);
-s32 script_cmd_queue_type7_tag5(int flags_wide, ParserState_802019F8 *state);
-s32 script_cmd_queue_type7_tag3(int flags_wide, ParserState_802019F8 *state);
-s32 script_cmd_queue_type7_tag4(int flags_wide, ParserState_802019F8 *state);
-s32 script_cmd_queue_type7_tag1(int flags_wide, ParserState_802019F8 *state);
-s32 script_cmd_queue_type7_tag0(int flags_wide, ParserState_802019F8 *state);
-s16 script_cmd_camera_path_eased(u32 flags, ParserState_802023BC *state);
-s32 script_cmd_camera_path_build(u32 flags, Fn80202DECParser *parser);
-s16 script_cmd_camera_path_from_view(u32 flags, ParserState_802023BC *state);
-s16 script_cmd_camera_path_targets(u32 flags, ParserState_802023BC *state);
+s32 fn_8020170C(int flags_wide, ScriptCmdFadeToBlackParserState *state);
+s32 script_cmd_queue_type6_tag27(int flags_wide, ScriptCmdQueueType6Tag27State *state);
+s32 script_cmd_queue_type7_tag2(int flags_wide, ScriptCmdQueueType7Tag2ParserState *state);
+s32 script_cmd_queue_type7_tag5(int flags_wide, ScriptCmdQueueType7Tag2ParserState *state);
+s32 script_cmd_queue_type7_tag3(int flags_wide, ScriptCmdQueueType7Tag2ParserState *state);
+s32 script_cmd_queue_type7_tag4(int flags_wide, ScriptCmdQueueType7Tag2ParserState *state);
+s32 script_cmd_queue_type7_tag1(int flags_wide, ScriptCmdQueueType7Tag2ParserState *state);
+s32 script_cmd_queue_type7_tag0(int flags_wide, ScriptCmdQueueType7Tag2ParserState *state);
+s16 script_cmd_camera_path_eased(u32 flags, ScriptCmdCameraPathEasedParserState *state);
+s32 script_cmd_camera_path_build(u32 flags, ScriptCmdCameraPathBuildParser *parser);
+s16 script_cmd_camera_path_from_view(u32 flags, ScriptCmdCameraPathEasedParserState *state);
+s16 script_cmd_camera_path_targets(u32 flags, ScriptCmdCameraPathEasedParserState *state);
 s16 script_cmd_camera_effect_setup(u32 flags, ParserState *state);
-s16 script_cmd_camera_place_aim(u32 flags, ParserState_801FD264 *state);
+s16 script_cmd_camera_place_aim(u32 flags, ScriptCmdLoadPairTableParserState *state);
 s32 script_cmd_camera_set_pose(u32 flags, ParserState *state);
 s16 script_cmd_camera_fov_eased(u32 flags, ParserState *state);
-s16 script_cmd_camera_fov(u32 flags, ParserState_801FD264* state);
-s16 script_cmd_camera_face_point(u32 flags, Fn80204F8CState *state);
+s16 script_cmd_camera_fov(u32 flags, ScriptCmdLoadPairTableParserState* state);
+s16 script_cmd_camera_face_point(u32 flags, ScriptCmdCameraFacePointState *state);
 s32 script_cmd_set_variable12(u32 flags, ParserState *state);
 s16 script_cmd_camera_pull_back(u32 flags, State *state);
-s16 script_cmd_camera_angles_eased(u32 flags, Fn80204F8CState *state);
-s16 script_cmd_camera_effect_end(u32 flags, ParserState_802056A8 *state);
+s16 script_cmd_camera_angles_eased(u32 flags, ScriptCmdCameraFacePointState *state);
+s16 script_cmd_camera_effect_end(u32 flags, ScriptCmdCameraEffectEndParserState *state);
 s16 script_cmd_camera_effect13(u32 flags, ParserState *state);
 s16 script_cmd_camera_effect1(u32 flags, ParserState *state);
 s16 script_cmd_camera_effect11(u32 flags, ParserState *state);
@@ -1339,7 +1142,7 @@ s16 script_cmd_camera_effect1_full_vector1c(u32 flags, ParserState *state);
 s16 script_cmd_camera_effect6(u32 flags, ParserState *state);
 s16 script_cmd_camera_effect5(u32 flags, ParserState *state);
 s16 script_cmd_camera_effect4(u32 flags, ParserState *state);
-s16 script_cmd_camera_effect3_delayed(u32 flags, ParserState_80206CBC *state);
+s16 script_cmd_camera_effect3_delayed(u32 flags, ScriptCmdCameraEffect3DelayedParserState *state);
 s16 script_cmd_camera_effect2(u32 flags, ParserState *state);
 s16 script_cmd_camera_effect1_vector28(u32 flags, ParserState *state);
 s16 script_cmd_camera_effect1_vector1c(u32 flags, ParserState *state);
@@ -1347,43 +1150,43 @@ s32 script_cmd_camera_pose_from_live(u32 flags, ParserState *context);
 s32 script_cmd_camera_end(u32 flags, ParserState *context);
 s32 script_cmd_camera_selector_idle(u32 flags, ParserState *context);
 s32 script_cmd_warp_request_stage(u32 flags, ParserState *context);
-s32 script_cmd_start_object_done(u32 flags, ParserState_801FD264* context);
+s32 script_cmd_start_object_done(u32 flags, ScriptCmdLoadPairTableParserState* context);
 s32 script_cmd_set_route_destination(u32 flags, ParserState *state);
 s32 script_cmd_destroy_kind5_tasks(u32 flags, ParserState *state);
 s32 script_cmd_reset_routes(u32 flags, ParserState *state);
 void resource_slots_post_create(u32 arg0, u32 arg1);
-s32 script_cmd_create_objects_tag0f(u32 flags, Fn80207830State *state);
-s32 script_cmd_create_event_object(u32 flags, Fn80207A40State *state);
+s32 script_cmd_create_objects_tag0f(u32 flags, ScriptCmdCreateObjectsTag0fState *state);
+s32 script_cmd_create_event_object(u32 flags, ScriptCmdCreateEventObjectState *state);
 s32 script_cmd_player_change(u32 flags, ParserState *state);
-s32 script_cmd_post_object_tag1b(u32 flags, Fn8020184CState *state);
-s32 script_cmd_post_object_tag08(int flags_wide, Fn8020184CState *state);
-s32 script_cmd_post_object_tag05(u32 flags, Fn8020184CState *state);
-s32 script_cmd_post_object_tag04(u32 flags, Fn8020184CState *state);
-s32 script_cmd_post_object_tag2d(u32 flags, Fn8020184CState *state);
-s32 script_cmd_post_object_tag03(u32 flags, Fn8020184CState *state);
-s32 script_cmd_post_object_tag11(u32 flags, Fn8020184CState *state);
-s32 script_cmd_create_slot_object(u32 flags, Fn8020184CState *state);
-s32 script_cmd_change_parts(u32 flags, Fn8020184CState *state);
-s32 script_cmd_text_change(u32 flags, Fn8020184CState *state);
-s32 script_cmd_cwait(u32 flags, Fn8020184CState *state);
+s32 script_cmd_post_object_tag1b(u32 flags, ScriptCmdQueueType6Tag27State *state);
+s32 script_cmd_post_object_tag08(int flags_wide, ScriptCmdQueueType6Tag27State *state);
+s32 script_cmd_post_object_tag05(u32 flags, ScriptCmdQueueType6Tag27State *state);
+s32 script_cmd_post_object_tag04(u32 flags, ScriptCmdQueueType6Tag27State *state);
+s32 script_cmd_post_object_tag2d(u32 flags, ScriptCmdQueueType6Tag27State *state);
+s32 script_cmd_post_object_tag03(u32 flags, ScriptCmdQueueType6Tag27State *state);
+s32 script_cmd_post_object_tag11(u32 flags, ScriptCmdQueueType6Tag27State *state);
+s32 script_cmd_create_slot_object(u32 flags, ScriptCmdQueueType6Tag27State *state);
+s32 script_cmd_change_parts(u32 flags, ScriptCmdQueueType6Tag27State *state);
+s32 script_cmd_text_change(u32 flags, ScriptCmdQueueType6Tag27State *state);
+s32 script_cmd_cwait(u32 flags, ScriptCmdQueueType6Tag27State *state);
 void script_create_objects_tag1e_all_slots(u32 arg0, u32 arg1);
-s32 script_cmd_create_objects_tag1e(u32 flags, Fn80207830State *state);
+s32 script_cmd_create_objects_tag1e(u32 flags, ScriptCmdCreateObjectsTag0fState *state);
 void script_create_objects_tag1d_all_slots(u32 arg0, u32 arg1);
-s32 script_cmd_create_objects_tag1d(u32 flags, Fn80209330Record *record);
-s32 script_cmd_post_object_tag22(int flags_wide, Fn8020184CState *state);
-s32 script_cmd_post_object_tag2a(int flags_wide, Fn8020184CState *state);
-s32 script_cmd_post_object_tag29(int flags_wide, Fn8020184CState *state);
-s32 script_cmd_post_object_tag23(int flags_wide, Fn8020184CState *state);
-s32 script_cmd_post_object_tag2c(int flags_wide, Fn8020184CState *state);
-s32 script_cmd_post_object_tag2b(int flags_wide, Fn8020184CState *state);
+s32 script_cmd_create_objects_tag1d(u32 flags, ScriptCmdCreateObjectsTag1dRecord *record);
+s32 script_cmd_post_object_tag22(int flags_wide, ScriptCmdQueueType6Tag27State *state);
+s32 script_cmd_post_object_tag2a(int flags_wide, ScriptCmdQueueType6Tag27State *state);
+s32 script_cmd_post_object_tag29(int flags_wide, ScriptCmdQueueType6Tag27State *state);
+s32 script_cmd_post_object_tag23(int flags_wide, ScriptCmdQueueType6Tag27State *state);
+s32 script_cmd_post_object_tag2c(int flags_wide, ScriptCmdQueueType6Tag27State *state);
+s32 script_cmd_post_object_tag2b(int flags_wide, ScriptCmdQueueType6Tag27State *state);
 s16 script_cmd_route_command_kind1(u32 flags, ParserState *state);
 s16 script_cmd_route_command_kind2(u32 flags, ParserState *state);
-s16 script_cmd_variable12_from_query(u32 flags, ParserState_8020A2C8 *state);
-s32 script_cmd_message_payload(u32 flags, Fn8020A338State *state);
-s32 script_cmd_message_offset(u32 flags, Fn8020A584State *state);
+s16 script_cmd_variable12_from_query(u32 flags, ScriptCmdVariable12FromQueryParserState *state);
+s32 script_cmd_message_payload(u32 flags, ScriptCmdMessagePayloadState *state);
+s32 script_cmd_message_offset(u32 flags, ScriptCmdMessageOffsetState *state);
 int script_handler_stub_zero(void);
-s32 script_cmd_print_mes(u32 flags, Fn8020A338State *state);
-s32 script_cmd_print_text(u32 flags, Fn8020A338State *state);
+s32 script_cmd_print_mes(u32 flags, ScriptCmdMessagePayloadState *state);
+s32 script_cmd_print_text(u32 flags, ScriptCmdMessagePayloadState *state);
 
 /* --- 0x801FCFF0: script command: event flag from party skill knowledge --- */
 
@@ -1513,7 +1316,7 @@ s32 script_cmd_post_type2_request(u32 flags, ParserState *state) {
  * stores the advanced cursor and returns 0.
  */
 
-s32 script_cmd_load_pair_table(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_load_pair_table(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     if ((flags & 1) != 0) {
         u32 *cursor;
         Entry *entries;
@@ -1602,7 +1405,7 @@ s32 script_cmd_load_pair_table(u32 flags, ParserState_801FD264 *state) {
  * flag 1 it returns 1 unless flag 8 is set.
  */
 
-s32 script_cmd_run_entity_callbacks(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_run_entity_callbacks(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     u16 masked_flags = flags;
 
     if ((flags & 1) != 0) {
@@ -1657,7 +1460,7 @@ s32 script_cmd_run_entity_callbacks(u32 flags, ParserState_801FD264 *state) {
  * Script command 0xED (script_opcode_table[0xED], flags 0): consumes the command word
  * and publishes the route/warp transition state (field_mode_request_leave_flagged ignores the cursor).
  */
-int script_cmd_publish_warp_state(u32 active, Fn801FD54CState *state) {
+int script_cmd_publish_warp_state(u32 active, ScriptCmdPublishWarpStateState *state) {
     u8 *cursor;
 
     if (active & 1) {
@@ -1690,10 +1493,10 @@ int script_cmd_publish_warp_state(u32 active, Fn801FD54CState *state) {
  * "scptParentOffD": looks up entity `id` (field_index_spawned_object) and clears its actor's
  * pose link (pose_link_end). A failed lookup is logged and then dereferenced.
  */
-s32 script_cmd_parent_off(u32 flags, Fn801FD584State *state) {
+s32 script_cmd_parent_off(u32 flags, ScriptCmdParentOffState *state) {
     u8 *cursor;
     s32 id;
-    Fn801FD584Obj *obj;
+    ScriptCmdParentOffObj *obj;
 
     if (flags & 1) {
         cursor = (u8 *)HOST(state->cursor) + 4;
@@ -1739,13 +1542,13 @@ s32 script_cmd_parent_off(u32 flags, Fn801FD584State *state) {
  * 0, or 1 without flag 1.
  */
 
-s32 script_cmd_spawn_on_actor(u32 flags, ParserState_801FD264 *state)
+s32 script_cmd_spawn_on_actor(u32 flags, ScriptCmdLoadPairTableParserState *state)
 {
     u8 *cursor;
     s32 scaled[3];
-    Fn801FD668Params params;
+    ScriptCmdSpawnOnActorParams params;
     s32 parsed;
-    Fn801FD668Record *record;
+    ScriptCmdSpawnOnActorRecord *record;
 
     if (flags & 1) {
         cursor = (u8 *)HOST(state->cursor) + 4;
@@ -1870,7 +1673,7 @@ s32 script_cmd_set_explored_grid(u32 flags, ParserState_801FD850* state)
  * Side effects: writes the member records. Steps the cursor past the command.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_party_restore_mp(int flags_wide, ParserState_801FD8F0 *state) { u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
+s32 script_cmd_party_restore_mp(int flags_wide, ScriptCmdPartyRestoreMpParserState *state) { u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u16 masked_flags = flags;
 
     if ((flags & 1) != 0) {
@@ -1914,7 +1717,7 @@ s32 script_cmd_party_restore_mp(int flags_wide, ParserState_801FD8F0 *state) { u
  * Side effects: writes the member records. Steps the cursor past the command.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_party_restore_hp(int flags_wide, ParserState_801FD8F0 *state) { u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
+s32 script_cmd_party_restore_hp(int flags_wide, ScriptCmdPartyRestoreMpParserState *state) { u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u16 masked_flags = flags;
 
     if ((flags & 1) != 0) {
@@ -1989,13 +1792,13 @@ int script_cmd_ship_restore_hp(u32 flags, u8 *object) {
  *   command.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_wait_button(u32 flags, Fn801FDAB8State *state)
+s32 script_cmd_wait_button(u32 flags, ScriptCmdWaitButtonState *state)
 {
     u16 local_flags = flags;
 
     if (flags & 1) {
         u8 *cursor = ((u8 *)skies_host_address(state->cursor)) + 4;
-        Fn801FDAB8Object *object = arena_allocate_counted_list0(1, 0x44);
+        ScriptCmdWaitButtonObject *object = arena_allocate_counted_list0(1, 0x44);
         s32 value;
 
         if (object == 0) {
@@ -2022,7 +1825,7 @@ s32 script_cmd_wait_button(u32 flags, Fn801FDAB8State *state)
     }
 
     if (local_flags & 2) {
-        Fn801FDAB8Object *object = ((Fn801FDAB8Object *)skies_host_address(state->object));
+        ScriptCmdWaitButtonObject *object = ((ScriptCmdWaitButtonObject *)skies_host_address(state->object));
 
         if (--object->remaining == 0) {
             return 0;
@@ -2097,7 +1900,7 @@ s32 script_cmd_skip_operand(u32 flags, ParserState *state) {
  * shop_screen_open is zero; flag 8 returns 0 as well; otherwise it returns 1.
  */
 
-s32 script_cmd_owner_value_mode(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_owner_value_mode(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     s32 value;
     u16 masked_flags = flags;
 
@@ -2138,7 +1941,7 @@ s32 script_cmd_owner_value_mode(u32 flags, ParserState_801FD264 *state) {
  * returns 0 as well; otherwise it returns 1.
  */
 
-s32 script_cmd_owner_value(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_owner_value(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     u16 masked_flags = flags;
 
     if ((flags & 1) != 0) {
@@ -2227,7 +2030,7 @@ s32 script_cmd_battle_route_transform(u32 flags, ParserState *state) {
  * Side effects: sets the draw state word. Steps the cursor past the command.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_set_actor_draw_state(int flags_wide, ParserState_801FD264 *state) {
+s32 script_cmd_set_actor_draw_state(int flags_wide, ScriptCmdLoadPairTableParserState *state) {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     if ((flags & 1) != 0) {
         u8 *cursor = (u8 *)HOST(state->cursor) + 4;
@@ -2283,7 +2086,7 @@ s32 script_cmd_set_actor_draw_state(int flags_wide, ParserState_801FD264 *state)
  * Side effects: writes the variable. Steps the cursor past the command.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_get_item_count(int flags_wide, ParserState_801FD264 *state) {
+s32 script_cmd_get_item_count(int flags_wide, ScriptCmdLoadPairTableParserState *state) {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     if ((flags & 1) != 0) {
         u8 *cursor = (u8 *)HOST(state->cursor) + 4;
@@ -2326,12 +2129,12 @@ s32 script_cmd_get_item_count(int flags_wide, ParserState_801FD264 *state) {
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-s32 script_cmd_copy_actor_transform(int flags_wide, ParserState_801FD264 *state) {
+s32 script_cmd_copy_actor_transform(int flags_wide, ScriptCmdLoadPairTableParserState *state) {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     if ((flags & 1) != 0) {
         u8 *cursor = (u8 *)HOST(state->cursor) + 4;
         s32 identifier;
-        RouteRecord *record;
+        FieldActor *record;
         f32 value;
 
         if (3.4028235e38f == *(f32 *)cursor) {
@@ -2348,23 +2151,23 @@ s32 script_cmd_copy_actor_transform(int flags_wide, ParserState_801FD264 *state)
         }
         record = actor_script_target(record);
 
-        value = record->position_x;
+        value = record->position.x;
         *(u32 *)(((u8 *)&field_script_state) + 0x15A4) = *(u32 *)&value;
-        value = record->position_y;
+        value = record->position.y;
         *(u32 *)(((u8 *)&field_script_state) + 0x15A8) = *(u32 *)&value;
-        value = record->position_z;
+        value = record->position.z;
         *(u32 *)(((u8 *)&field_script_state) + 0x15AC) = *(u32 *)&value;
-        value = 0.005493164f * (s32)(u16)record->angle_x;
+        value = 0.005493164f * (s32)(u16)record->field_44;
         *(u32 *)(((u8 *)&field_script_state) + 0x15B0) = *(u32 *)&value;
-        value = 0.005493164f * (s32)(u16)record->angle_y;
+        value = 0.005493164f * (s32)(u16)record->angle_u32;
         *(u32 *)(((u8 *)&field_script_state) + 0x15B4) = *(u32 *)&value;
-        value = 0.005493164f * (s32)(u16)record->angle_z;
+        value = 0.005493164f * (s32)(u16)record->field_4C;
         *(u32 *)(((u8 *)&field_script_state) + 0x15B8) = *(u32 *)&value;
-        value = record->scale_x;
+        value = record->scale.x;
         *(u32 *)(((u8 *)&field_script_state) + 0x15BC) = *(u32 *)&value;
-        value = record->scale_y;
+        value = record->scale.y;
         *(u32 *)(((u8 *)&field_script_state) + 0x15C0) = *(u32 *)&value;
-        value = record->scale_z;
+        value = record->scale.z;
         *(u32 *)(((u8 *)&field_script_state) + 0x15C4) = *(u32 *)&value;
     }
 
@@ -2402,7 +2205,7 @@ s32 script_cmd_copy_actor_transform(int flags_wide, ParserState_801FD264 *state)
  * Side effects: writes the variable; the index is not checked. Steps the cursor past the command.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_random_to_variable(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_random_to_variable(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     s32 index;
     u16 masked_flags = flags;
 
@@ -2448,7 +2251,7 @@ s32 script_cmd_random_to_variable(u32 flags, ParserState_801FD264 *state) {
  * word. It returns 1 otherwise.
  */
 
-s32 script_cmd_fade_colour_in(u32 flags, ParserState_801FD264 *state)
+s32 script_cmd_fade_colour_in(u32 flags, ScriptCmdLoadPairTableParserState *state)
 {
     s32 red;
     s32 green;
@@ -2480,7 +2283,7 @@ s32 script_cmd_fade_colour_in(u32 flags, ParserState_801FD264 *state)
             blue = ppc_fctiwz(script_eval_expression(&cursor));
         }
         scale = script_eval_expression(&cursor);
-        (*(SharedState *)&field_script_state).scale = scale;
+        (*(FieldScriptState *)&field_script_state).phase = scale;
         if (3.4028235e38f == *(f32 *)cursor) {
             cursor += 4;
             limit = 0x7FFFFFFF;
@@ -2496,35 +2299,35 @@ s32 script_cmd_fade_colour_in(u32 flags, ParserState_801FD264 *state)
         if ((u32)normalized == 0x7FFFFFFF) {
             normalized = 30;
         }
-        (*(SharedState *)&field_script_state).position = 0;
-        (*(SharedState *)&field_script_state).limit = normalized;
-        (*(SharedState *)&field_script_state).value = 0;
-        (*(SharedState *)&field_script_state).red = red;
-        (*(SharedState *)&field_script_state).green = green;
-        (*(SharedState *)&field_script_state).blue = blue;
+        (*(FieldScriptState *)&field_script_state).position_C54 = 0;
+        (*(FieldScriptState *)&field_script_state).limit_C50 = normalized;
+        (*(FieldScriptState *)&field_script_state).mode_C63 = 0;
+        (*(FieldScriptState *)&field_script_state).red_C62 = red;
+        (*(FieldScriptState *)&field_script_state).green_C61 = green;
+        (*(FieldScriptState *)&field_script_state).blue_C60 = blue;
     }
 
     if (masked_flags & 2) {
         f32 intensity;
 
-        (*(SharedState *)&field_script_state).active = 1;
-        (*(SharedState *)&field_script_state).position += 1;
+        (*(FieldScriptState *)&field_script_state).pending = 1;
+        (*(FieldScriptState *)&field_script_state).position_C54 += 1;
         intensity =
-            255.0f * ((f32)(*(SharedState *)&field_script_state).position /
-                            (f32)(*(SharedState *)&field_script_state).limit);
-        (*(SharedState *)&field_script_state).intensity = intensity;
+            255.0f * ((f32)(*(FieldScriptState *)&field_script_state).position_C54 /
+                            (f32)(*(FieldScriptState *)&field_script_state).limit_C50);
+        (*(FieldScriptState *)&field_script_state).intensity_C58 = intensity;
         if (intensity > 255.0f) {
-            (*(SharedState *)&field_script_state).value = 0xFF;
+            (*(FieldScriptState *)&field_script_state).mode_C63 = 0xFF;
             return 0;
         }
-        (*(SharedState *)&field_script_state).value = (u8)(s32)intensity;
-        if ((*(SharedState *)&field_script_state).limit == (*(SharedState *)&field_script_state).position) {
+        (*(FieldScriptState *)&field_script_state).mode_C63 = (u8)(s32)intensity;
+        if ((*(FieldScriptState *)&field_script_state).limit_C50 == (*(FieldScriptState *)&field_script_state).position_C54) {
             return 0;
         }
     }
 
     if (masked_flags & 8) {
-        (*(SharedState *)&field_script_state).active = 0;
+        (*(FieldScriptState *)&field_script_state).pending = 0;
         return 1;
     }
     return 1;
@@ -2553,7 +2356,7 @@ s32 script_cmd_fade_colour_in(u32 flags, ParserState_801FD264 *state)
  * zero. It returns 1 otherwise.
  */
 
-s32 script_cmd_fade_colour_out(u32 flags, ParserState_801FD264 *state)
+s32 script_cmd_fade_colour_out(u32 flags, ScriptCmdLoadPairTableParserState *state)
 {
     s32 first;
     s32 second;
@@ -2585,7 +2388,7 @@ s32 script_cmd_fade_colour_out(u32 flags, ParserState_801FD264 *state)
             third = ppc_fctiwz(script_eval_expression(&cursor));
         }
         value = script_eval_expression(&cursor);
-        (*(SharedState_801FE560 *)&field_script_state).value = value;
+        (*(FieldScriptState *)&field_script_state).phase = value;
         if (3.4028235e38f == *(f32 *)cursor) {
             cursor += 4;
             parsed = 0x7FFFFFFF;
@@ -2601,30 +2404,30 @@ s32 script_cmd_fade_colour_out(u32 flags, ParserState_801FD264 *state)
         if (count == 0x7FFFFFFF) {
             count = 30;
         }
-        (*(SharedState_801FE560 *)&field_script_state).count = count;
-        (*(SharedState_801FE560 *)&field_script_state).base = count;
-        (*(SharedState_801FE560 *)&field_script_state).mode = 0xFF;
-        (*(SharedState_801FE560 *)&field_script_state).first = first;
-        (*(SharedState_801FE560 *)&field_script_state).second = second;
-        (*(SharedState_801FE560 *)&field_script_state).third = third;
+        (*(FieldScriptState *)&field_script_state).position_C54 = count;
+        (*(FieldScriptState *)&field_script_state).limit_C50 = count;
+        (*(FieldScriptState *)&field_script_state).mode_C63 = 0xFF;
+        (*(FieldScriptState *)&field_script_state).red_C62 = first;
+        (*(FieldScriptState *)&field_script_state).green_C61 = second;
+        (*(FieldScriptState *)&field_script_state).blue_C60 = third;
     }
 
     if (masked_flags & 2) {
         f32 ratio;
 
-        (*(SharedState_801FE560 *)&field_script_state).enabled = 1;
-        (*(SharedState_801FE560 *)&field_script_state).count -= 1;
+        (*(FieldScriptState *)&field_script_state).pending = 1;
+        (*(FieldScriptState *)&field_script_state).position_C54 -= 1;
         ratio = 255.0f *
-            ((f32)(*(SharedState_801FE560 *)&field_script_state).count / (f32)(*(SharedState_801FE560 *)&field_script_state).base);
-        (*(SharedState_801FE560 *)&field_script_state).ratio = ratio;
+            ((f32)(*(FieldScriptState *)&field_script_state).position_C54 / (f32)(*(FieldScriptState *)&field_script_state).limit_C50);
+        (*(FieldScriptState *)&field_script_state).intensity_C58 = ratio;
         if (ratio < 0.0f) {
-            (*(SharedState_801FE560 *)&field_script_state).mode = 0;
-            (*(SharedState_801FE560 *)&field_script_state).enabled = 0;
+            (*(FieldScriptState *)&field_script_state).mode_C63 = 0;
+            (*(FieldScriptState *)&field_script_state).pending = 0;
             return 0;
         }
-        (*(SharedState_801FE560 *)&field_script_state).mode = (u8)(s32)ratio;
-        if ((*(SharedState_801FE560 *)&field_script_state).count == 0) {
-            (*(SharedState_801FE560 *)&field_script_state).enabled = 0;
+        (*(FieldScriptState *)&field_script_state).mode_C63 = (u8)(s32)ratio;
+        if ((*(FieldScriptState *)&field_script_state).position_C54 == 0) {
+            (*(FieldScriptState *)&field_script_state).pending = 0;
             return 0;
         }
     }
@@ -2662,7 +2465,7 @@ s32 script_cmd_fade_colour_out(u32 flags, ParserState_801FD264 *state)
 
 /* The alpha's byte in the native ARGB word at +0xC60. */
 
-s32 script_cmd_fade_grey_in(int flags_wide, ParserState_801FD264 *state)
+s32 script_cmd_fade_grey_in(int flags_wide, ScriptCmdLoadPairTableParserState *state)
 {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     if (flags & 1) {
@@ -2986,7 +2789,7 @@ s32 script_cmd_party_add(u32 flags, ParserState* state) {
  * always returns 0.
  */
 
-int script_cmd_apply_route_snapshot(u32 active, Fn801FD54CState *state) {
+int script_cmd_apply_route_snapshot(u32 active, ScriptCmdPublishWarpStateState *state) {
     u8 *cursor;
 
     if (active & 1) {
@@ -3014,7 +2817,7 @@ int script_cmd_apply_route_snapshot(u32 active, Fn801FD54CState *state) {
  * Side effects: none. Steps the cursor past the command.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_ea_yield(u32 flags, Fn801FED3CState *state) {
+s32 script_cmd_ea_yield(u32 flags, ScriptCmdEaYieldState *state) {
     if (flags & 1) {
         state->value += 4; /* record cursor at +0x1C */
     }
@@ -3042,7 +2845,7 @@ s32 script_cmd_ea_yield(u32 flags, Fn801FED3CState *state) {
  * Side effects: starts the transition. Steps the cursor past the command.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_route_transition_wait(u32 flags, Fn801FED58State *state) {
+s32 script_cmd_route_transition_wait(u32 flags, ScriptCmdRouteTransitionWaitState *state) {
     u16 masked_flags;
     u32 value;
 
@@ -3110,7 +2913,7 @@ int script_cmd_2c_stub(void) {
  * Side effects: asks for the stream to start. Steps the cursor past the command.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_audio_stream_start(u32 flags, Fn801FD584State *state) {
+s32 script_cmd_audio_stream_start(u32 flags, ScriptCmdParentOffState *state) {
     u8 *cursor;
     s32 value;
 
@@ -3146,7 +2949,7 @@ s32 script_cmd_audio_stream_start(u32 flags, Fn801FD584State *state) {
  * (audio_stream_request_by_name: mode 0 at 22050 Hz, mode 1 at 44100 Hz). It always returns 0.
  */
 
-s32 script_cmd_request_stream(u32 flags, Fn801FEE54State *state) {
+s32 script_cmd_request_stream(u32 flags, ScriptCmdRequestStreamState *state) {
     u8 *cursor;
     s32 value;
     u8 *target;
@@ -3224,7 +3027,7 @@ int script_cmd_insert_bg_stub(void) {
  * passed). It always returns 0.
  */
 
-int script_cmd_default_warp_load(u32 active, Fn801FD54CState *state) {
+int script_cmd_default_warp_load(u32 active, ScriptCmdPublishWarpStateState *state) {
     u8 *cursor;
 
     if (active & 1) {
@@ -3360,7 +3163,7 @@ s32 script_cmd_wait_file(u32 flags, RouteParserState *state) {
  * Confirmed: a release run under lldb caught it unloading a028ea07.mld at frame 30937
  *   (docs/lessons/texture-scroll-slot-after-free.md, PR #46).
  */
-int script_cmd_release_file(u32 flags, ParserState_801FD264 *stream) {
+int script_cmd_release_file(u32 flags, ScriptCmdLoadPairTableParserState *stream) {
     if (flags & 1) {
         u8 *cursor = (u8 *)HOST(stream->cursor);
         u8 *payload = cursor + 4;
@@ -3391,7 +3194,7 @@ int script_cmd_release_file(u32 flags, ParserState_801FD264 *stream) {
  * returns 0. Otherwise it returns 1 (keep waiting).
  */
 
-s32 script_cmd_request_file_wait(u32 flags, Fn801FF13CState *state) {
+s32 script_cmd_request_file_wait(u32 flags, ScriptCmdRequestFileWaitState *state) {
     u16 masked_flags;
     u8 *base;
     u8 *cursor;
@@ -3457,7 +3260,7 @@ int script_cmd_kill_stub(void) {
  * +0x04 flags. It always returns 0.
  */
 
-s32 script_cmd_request_battle(u32 flags, Fn801FF210State *state)
+s32 script_cmd_request_battle(u32 flags, ScriptCmdRequestBattleState *state)
 {
     u8 *cursor;
     s32 value;
@@ -3528,7 +3331,7 @@ s32 script_cmd_request_battle(u32 flags, Fn801FF210State *state)
  * +0x1A0 of the member's +0x1D8 target. It always returns 0.
  */
 
-s32 script_cmd_set_member_value(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_set_member_value(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     if ((flags & 1) != 0) {
         u8 *cursor = (u8 *)HOST(state->cursor) + 4;
         s32 value;
@@ -3626,7 +3429,7 @@ static inline void activate_members(u32 *copy, s32 count)
     }
 }
 
-s32 script_cmd_activate_members(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_activate_members(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     if ((flags & 1) != 0) {
         u8 *cursor = (u8 *)HOST(state->cursor);
         s32 identifier;
@@ -3690,7 +3493,7 @@ s32 script_cmd_activate_members(u32 flags, ParserState_801FD264 *state) {
  * +0x26C set to 1, calls script_prerequisite_queue with the id. Returns 0.
  */
 
-s32 script_notify_record_actors(u32 flags, ParserState_801FD264 *state) {
+s32 script_notify_record_actors(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     if ((flags & 1) != 0) {
         u8 *cursor = (u8 *)HOST(state->cursor);
         s32 identifier;
@@ -3784,9 +3587,9 @@ s32 script_notify_record_actors(u32 flags, ParserState_801FD264 *state) {
  * Confirmed: read from the code and the decompiled source; not traced in a run; what a
  *   type 9 request does to the object is not worked out
  */
-s32 script_cmd_queue_type9_tag2_flagged(u32 flags, Fn801FF714State *state) {
+s32 script_cmd_queue_type9_tag2_flagged(u32 flags, ScriptCmdQueueType9Tag2FlaggedState *state) {
     u16 flag_bits;
-    Fn801FF714Block *block;
+    FieldPuzzleMessageBlock *block;
     u8 *cursor;
     u8 *values;
     s32 index;
@@ -3807,7 +3610,7 @@ s32 script_cmd_queue_type9_tag2_flagged(u32 flags, Fn801FF714State *state) {
                 debug_print_compiled_out(lbl_802D4E34, index);
             }
             state->block = GUEST(block);
-            block->state = 0;
+            block->field_00 = 0;
 
             if (3.4028235e38f == *(f32 *)cursor) {
                 cursor += 4;
@@ -3816,9 +3619,9 @@ s32 script_cmd_queue_type9_tag2_flagged(u32 flags, Fn801FF714State *state) {
                 value = ppc_fctiwz(script_eval_expression(&cursor));
             }
             block->identifier = (u16)value;
-            block->identifier_copy = block->identifier;
+            block->sub = block->identifier;
             script_command_post_object(state, 9, block->identifier, 2,
-                        (*(Fn801FF714Global *)&field_script_state).next_id, block);
+                        (*(FieldScriptState *)&field_script_state).next_id, block);
             state->active = 1;
             state->retry_count = 0;
             script_task_record_insert(state);
@@ -3830,7 +3633,7 @@ s32 script_cmd_queue_type9_tag2_flagged(u32 flags, Fn801FF714State *state) {
     }
 
     if (flag_bits & 2) {
-        block = (Fn801FF714Block *)HOST(state->block);
+        block = (FieldPuzzleMessageBlock *)HOST(state->block);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -3838,7 +3641,7 @@ s32 script_cmd_queue_type9_tag2_flagged(u32 flags, Fn801FF714State *state) {
             if (state->retry_count == 5) {
                 debug_print_compiled_out(lbl_802D4E50);
             }
-        } else if (block->state == 2) {
+        } else if (block->field_00 == 2) {
             return 0;
         }
     }
@@ -3889,9 +3692,9 @@ s32 script_cmd_queue_type9_tag2_flagged(u32 flags, Fn801FF714State *state) {
  * Confirmed: read from the code and the decompiled source; not traced in a run; what a
  *   type 9 request does to the object is not worked out
  */
-s32 script_cmd_queue_type9_tag1_flagged(u32 flags, Fn801FF8D4State *state) {
+s32 script_cmd_queue_type9_tag1_flagged(u32 flags, ScriptCmdQueueType9Tag1FlaggedState *state) {
     u16 flag_bits;
-    Fn801FF8D4Block *block;
+    ScriptCmdQueueType9Tag1FlaggedBlock *block;
     u8 *cursor;
     u8 *values;
     s32 index;
@@ -3932,7 +3735,7 @@ s32 script_cmd_queue_type9_tag1_flagged(u32 flags, Fn801FF8D4State *state) {
     }
 
     if (flag_bits & 2) {
-        block = (Fn801FF8D4Block *)HOST(state->block);
+        block = (ScriptCmdQueueType9Tag1FlaggedBlock *)HOST(state->block);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -3988,9 +3791,9 @@ s32 script_cmd_queue_type9_tag1_flagged(u32 flags, Fn801FF8D4State *state) {
  * Confirmed: read from the code and the decompiled source; not traced in a run; what a
  *   type 9 request does to the object is not worked out
  */
-s32 script_cmd_queue_type9_tag2(u32 flags, Fn801FF714State *state) {
+s32 script_cmd_queue_type9_tag2(u32 flags, ScriptCmdQueueType9Tag2FlaggedState *state) {
     u16 flag_bits;
-    Fn801FF714Block *block;
+    FieldPuzzleMessageBlock *block;
     u8 *cursor;
     u8 *values;
     s32 index;
@@ -4011,7 +3814,7 @@ s32 script_cmd_queue_type9_tag2(u32 flags, Fn801FF714State *state) {
                 debug_print_compiled_out(lbl_802D4E34, index);
             }
             state->block = GUEST(block);
-            block->state = 0;
+            block->field_00 = 0;
 
             if (3.4028235e38f == *(f32 *)cursor) {
                 cursor += 4;
@@ -4020,9 +3823,9 @@ s32 script_cmd_queue_type9_tag2(u32 flags, Fn801FF714State *state) {
                 value = ppc_fctiwz(script_eval_expression(&cursor));
             }
             block->identifier = (u16)value;
-            block->identifier_copy = block->identifier;
+            block->sub = block->identifier;
             script_command_post_object(state, 9, block->identifier, 2,
-                        (*(Fn801FF714Global *)&field_script_state).next_id, block);
+                        (*(FieldScriptState *)&field_script_state).next_id, block);
             state->active = 1;
             state->retry_count = 0;
             script_task_record_insert(state);
@@ -4034,7 +3837,7 @@ s32 script_cmd_queue_type9_tag2(u32 flags, Fn801FF714State *state) {
     }
 
     if (flag_bits & 2) {
-        block = (Fn801FF714Block *)HOST(state->block);
+        block = (FieldPuzzleMessageBlock *)HOST(state->block);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -4042,7 +3845,7 @@ s32 script_cmd_queue_type9_tag2(u32 flags, Fn801FF714State *state) {
             if (state->retry_count == 5) {
                 debug_print_compiled_out(lbl_802D4E50);
             }
-        } else if (block->state == 2) {
+        } else if (block->field_00 == 2) {
             return 0;
         }
     }
@@ -4094,9 +3897,9 @@ s32 script_cmd_queue_type9_tag2(u32 flags, Fn801FF714State *state) {
  * Confirmed: read from the code and the decompiled source; not traced in a run; what a
  *   type 9 request does to the object is not worked out
  */
-s32 script_cmd_queue_type9_tag1(u32 flags, Fn801FF8D4State *state) {
+s32 script_cmd_queue_type9_tag1(u32 flags, ScriptCmdQueueType9Tag1FlaggedState *state) {
     u16 flag_bits;
-    Fn801FF8D4Block *block;
+    ScriptCmdQueueType9Tag1FlaggedBlock *block;
     u8 *cursor;
     u8 *values;
     s32 index;
@@ -4138,7 +3941,7 @@ s32 script_cmd_queue_type9_tag1(u32 flags, Fn801FF8D4State *state) {
     }
 
     if (flag_bits & 2) {
-        block = (Fn801FF8D4Block *)HOST(state->block);
+        block = (ScriptCmdQueueType9Tag1FlaggedBlock *)HOST(state->block);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -4213,7 +4016,7 @@ s32 script_cmd_fog_fade_value(u32 flags, ParserState_801FD850* state)
  * fade_layer_set_level(0). It always returns 0.
  */
 
-s32 script_cmd_fade_layer_level(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_fade_layer_level(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     if ((flags & 1) != 0) {
         u8 *cursor = (u8 *)HOST(state->cursor) + 4;
         s32 value;
@@ -4252,7 +4055,7 @@ s32 script_cmd_fade_layer_level(u32 flags, ParserState_801FD264 *state) {
  * fade_layer_set_enabled(0). It always returns 0.
  */
 
-s32 script_cmd_fade_layer_enabled(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_fade_layer_enabled(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     if ((flags & 1) != 0) {
         u8 *cursor = (u8 *)HOST(state->cursor) + 4;
         s32 value;
@@ -4304,7 +4107,7 @@ s32 script_cmd_fade_layer_enabled(u32 flags, ParserState_801FD264 *state) {
  * Side effects: writes the two tables. Steps the cursor past the command.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_set_indexed_value_mode(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_set_indexed_value_mode(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     s32 index;
     s32 value;
 
@@ -4347,7 +4150,7 @@ s32 script_cmd_set_indexed_value_mode(u32 flags, ParserState_801FD264 *state) {
  * and the mode byte at +0x14C9. It always returns 0.
  */
 
-s32 script_cmd_first_pair_value(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_first_pair_value(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     if ((flags & 1) != 0) {
         u8 *cursor = (u8 *)HOST(state->cursor) + 4;
         s32 value;
@@ -4382,7 +4185,7 @@ s32 script_cmd_first_pair_value(u32 flags, ParserState_801FD264 *state) {
  * and the mode byte at +0x14CA. It always returns 0.
  */
 
-s32 script_cmd_second_pair_value(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_second_pair_value(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     if ((flags & 1) != 0) {
         u8 *cursor = (u8 *)HOST(state->cursor) + 4;
         s32 value;
@@ -4439,7 +4242,7 @@ static inline s32 read_int_operand(u8 **cursor, f32 sentinel) {
     return ppc_fctiwz(script_eval_expression(cursor));
 }
 
-s16 script_cmd_camera_track_select(u32 flags, ParserState_801FD264 *state) {
+s16 script_cmd_camera_track_select(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     u16 masked_flags = flags;
     if ((flags & 1) != 0) {
         u8 *cursor = (u8 *)HOST(state->cursor) + 4;
@@ -4527,7 +4330,7 @@ s16 script_cmd_camera_track_select(u32 flags, ParserState_801FD264 *state) {
  * enabled. The cursor ends past the operands. It always returns 0.
  */
 
-s32 script_cmd_camera_track2(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_camera_track2(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     if ((flags & 1) != 0) {
         u8 *cursor = (u8 *)HOST(state->cursor) + 4;
         u8 *global = ((u8 *)&field_script_state);
@@ -4616,7 +4419,7 @@ s32 script_cmd_camera_track2(u32 flags, ParserState_801FD264 *state) {
  * enabled. The cursor ends past the operands. It always returns 0.
  */
 
-s32 script_cmd_camera_track1(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_camera_track1(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     if ((flags & 1) != 0) {
         u8 *cursor = (u8 *)HOST(state->cursor) + 4;
         u8 *global = ((u8 *)&field_script_state);
@@ -4696,7 +4499,7 @@ s32 script_cmd_camera_track1(u32 flags, ParserState_801FD264 *state) {
  * enabled. The cursor ends past the operands. It always returns 0.
  */
 
-s32 script_cmd_camera_track0(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_camera_track0(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     if ((flags & 1) != 0) {
         u8 *cursor = (u8 *)HOST(state->cursor) + 4;
         u8 *global = ((u8 *)&field_script_state);
@@ -4788,7 +4591,7 @@ s32 script_cmd_camera_track0(u32 flags, ParserState_801FD264 *state) {
  * returns 0.
  */
 
-s32 script_cmd_camera_record_set(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_camera_record_set(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     if ((flags & 1) != 0) {
         u8 *cursor = (u8 *)HOST(state->cursor) + 4;
         s32 value;
@@ -4849,7 +4652,7 @@ s32 script_cmd_camera_record_set(u32 flags, ParserState_801FD264 *state) {
  * 0.
  */
 
-s32 script_cmd_camera_track2_set(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_camera_track2_set(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     if ((flags & 1) != 0) {
         u8 *cursor = (u8 *)HOST(state->cursor) + 4;
         s32 identifier;
@@ -4898,7 +4701,7 @@ s32 script_cmd_camera_track2_set(u32 flags, ParserState_801FD264 *state) {
  * 0.
  */
 
-s32 script_cmd_camera_track1_set(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_camera_track1_set(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     s32 identifier;
     u16 masked_flags = flags;
 
@@ -4947,7 +4750,7 @@ s32 script_cmd_camera_track1_set(u32 flags, ParserState_801FD264 *state) {
  * 0.
  */
 
-s32 script_cmd_camera_track0_set(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_camera_track0_set(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     if ((flags & 1) != 0) {
         u8 *cursor = (u8 *)HOST(state->cursor) + 4;
         s32 identifier;
@@ -5196,7 +4999,7 @@ s32 script_cmd_fade_layer_colour_and_level(u32 flags, u8 *state)
  * otherwise.
  */
 
-s32 script_cmd_set_actors_value(u32 flags, ParserState_801FD264 *state) {
+s32 script_cmd_set_actors_value(u32 flags, ScriptCmdLoadPairTableParserState *state) {
     if ((flags & 1) != 0) {
         u32 *cursor = (u32 *)HOST(state->cursor);
         s32 value;
@@ -5261,7 +5064,7 @@ s32 script_cmd_set_actors_value(u32 flags, ParserState_801FD264 *state) {
  * Side effects: starts the fade. Steps the cursor past the command.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_fade_to_black(int flags_wide, ParserState_802015AC *state) { u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
+s32 script_cmd_fade_to_black(int flags_wide, ScriptCmdFadeToBlackParserState *state) { u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u16 masked_flags = flags;
 
     if ((flags & 1) != 0) {
@@ -5313,7 +5116,7 @@ s32 script_cmd_fade_to_black(int flags_wide, ParserState_802015AC *state) { u16 
     return 1;
 }
 
-s32 fn_8020170C(int flags_wide, ParserState_802015AC *state) { u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
+s32 fn_8020170C(int flags_wide, ScriptCmdFadeToBlackParserState *state) { u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u16 masked_flags = flags;
 
     if ((flags & 1) != 0) {
@@ -5387,18 +5190,18 @@ s32 fn_8020170C(int flags_wide, ParserState_802015AC *state) { u16 flags = (u16)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-s32 script_cmd_queue_type6_tag27(int flags_wide, Fn8020184CState *state)
+s32 script_cmd_queue_type6_tag27(int flags_wide, ScriptCmdQueueType6Tag27State *state)
 {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u16 flag_bits;
     u8 *cursor;
     s32 value;
-    Fn8020184CObject *object;
+    ScriptCmdQueueType6Tag27Object *object;
 
     flag_bits = flags;
     if (flags & 1) {
         cursor = (u8 *)HOST(state->cursor) + 4;
-        object = arena_allocate_counted_list0(1, sizeof(Fn8020184CObject));
+        object = arena_allocate_counted_list0(1, sizeof(ScriptCmdQueueType6Tag27Object));
         if (object == 0) {
             debug_print_compiled_out(lbl_802D4E70);
         }
@@ -5427,7 +5230,7 @@ s32 script_cmd_queue_type6_tag27(int flags_wide, Fn8020184CState *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn8020184CObject *)HOST(state->object);
+        object = (ScriptCmdQueueType6Tag27Object *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -5472,7 +5275,7 @@ s32 script_cmd_queue_type6_tag27(int flags_wide, Fn8020184CState *state)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-s32 script_cmd_queue_type7_tag2(int flags_wide, ParserState_802019F8 *state) {
+s32 script_cmd_queue_type7_tag2(int flags_wide, ScriptCmdQueueType7Tag2ParserState *state) {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 *cursor;
     CommandObject *object;
@@ -5501,7 +5304,7 @@ s32 script_cmd_queue_type7_tag2(int flags_wide, ParserState_802019F8 *state) {
         state->cursor = GUEST(cursor);
         object->state = 0;
         script_command_post_object_unlinked(state, 7, object->value, 2,
-                    (*(RuntimeGlobal *)&field_script_state).next_id, object);
+                    (*(FieldScriptState *)&field_script_state).next_id, object);
     }
 
     if ((masked_flags & 2) != 0) {
@@ -5550,7 +5353,7 @@ s32 script_cmd_queue_type7_tag2(int flags_wide, ParserState_802019F8 *state) {
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-s32 script_cmd_queue_type7_tag5(int flags_wide, ParserState_802019F8 *state) {
+s32 script_cmd_queue_type7_tag5(int flags_wide, ScriptCmdQueueType7Tag2ParserState *state) {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 *cursor;
     CommandObject *object;
@@ -5579,7 +5382,7 @@ s32 script_cmd_queue_type7_tag5(int flags_wide, ParserState_802019F8 *state) {
         state->cursor = GUEST(cursor);
         object->state = 0;
         script_command_post_object_unlinked(state, 7, object->value, 5,
-                    (*(RuntimeGlobal *)&field_script_state).next_id, object);
+                    (*(FieldScriptState *)&field_script_state).next_id, object);
     }
 
     if ((masked_flags & 2) != 0) {
@@ -5628,7 +5431,7 @@ s32 script_cmd_queue_type7_tag5(int flags_wide, ParserState_802019F8 *state) {
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-s32 script_cmd_queue_type7_tag3(int flags_wide, ParserState_802019F8 *state) {
+s32 script_cmd_queue_type7_tag3(int flags_wide, ScriptCmdQueueType7Tag2ParserState *state) {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 *cursor;
     CommandObject *object;
@@ -5657,7 +5460,7 @@ s32 script_cmd_queue_type7_tag3(int flags_wide, ParserState_802019F8 *state) {
         state->cursor = GUEST(cursor);
         object->state = 0;
         script_command_post_object_unlinked(state, 7, object->value, 3,
-                    (*(RuntimeGlobal *)&field_script_state).next_id, object);
+                    (*(FieldScriptState *)&field_script_state).next_id, object);
     }
 
     if ((masked_flags & 2) != 0) {
@@ -5707,10 +5510,10 @@ s32 script_cmd_queue_type7_tag3(int flags_wide, ParserState_802019F8 *state) {
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-s32 script_cmd_queue_type7_tag4(int flags_wide, ParserState_802019F8 *state) {
+s32 script_cmd_queue_type7_tag4(int flags_wide, ScriptCmdQueueType7Tag2ParserState *state) {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 *cursor;
-    CommandObject_80201E54 *object;
+    ScriptCmdQueueType7Tag4CommandObject *object;
     s32 value;
     u16 masked_flags;
 
@@ -5718,7 +5521,7 @@ s32 script_cmd_queue_type7_tag4(int flags_wide, ParserState_802019F8 *state) {
     if ((flags & 1) != 0) {
         cursor = (u8 *)HOST(state->cursor);
         cursor += 4;
-        object = arena_allocate_counted_list0(1, sizeof(CommandObject_80201E54));
+        object = arena_allocate_counted_list0(1, sizeof(ScriptCmdQueueType7Tag4CommandObject));
         if (object == 0) {
             debug_print_compiled_out(lbl_802D4F5C);
         }
@@ -5743,11 +5546,11 @@ s32 script_cmd_queue_type7_tag4(int flags_wide, ParserState_802019F8 *state) {
         state->cursor = GUEST(cursor);
         object->state = 0;
         script_command_post_object_unlinked(state, 7, object->value, 4,
-                    (*(RuntimeGlobal *)&field_script_state).next_id, object);
+                    (*(FieldScriptState *)&field_script_state).next_id, object);
     }
 
     if ((masked_flags & 2) != 0) {
-        object = (CommandObject_80201E54 *)HOST(state->object);
+        object = (ScriptCmdQueueType7Tag4CommandObject *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -5793,7 +5596,7 @@ s32 script_cmd_queue_type7_tag4(int flags_wide, ParserState_802019F8 *state) {
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-s32 script_cmd_queue_type7_tag1(int flags_wide, ParserState_802019F8 *state) {
+s32 script_cmd_queue_type7_tag1(int flags_wide, ScriptCmdQueueType7Tag2ParserState *state) {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u16 masked_flags;
     u8 *cursor;
@@ -5801,11 +5604,11 @@ s32 script_cmd_queue_type7_tag1(int flags_wide, ParserState_802019F8 *state) {
 
     masked_flags = flags;
     if ((flags & 1) != 0) {
-        CommandObject_80202004 *object;
+        ScriptCmdQueueType7Tag1CommandObject *object;
 
         cursor = (u8 *)HOST(state->cursor);
         cursor += 4;
-        object = arena_allocate_counted_list0(1, sizeof(CommandObject_80202004));
+        object = arena_allocate_counted_list0(1, sizeof(ScriptCmdQueueType7Tag1CommandObject));
         if (object == 0) {
             debug_print_compiled_out(lbl_802D4F9C);
         }
@@ -5830,13 +5633,13 @@ s32 script_cmd_queue_type7_tag1(int flags_wide, ParserState_802019F8 *state) {
         state->cursor = GUEST(cursor);
         object->state = 0;
         script_command_post_object_unlinked(state, 7, object->value, 1,
-                    (*(RuntimeGlobal *)&field_script_state).next_id, object);
+                    (*(FieldScriptState *)&field_script_state).next_id, object);
     }
 
     if ((masked_flags & 2) != 0) {
-        CommandObject_80202004 *object;
+        ScriptCmdQueueType7Tag1CommandObject *object;
 
-        object = (CommandObject_80202004 *)HOST(state->object);
+        object = (ScriptCmdQueueType7Tag1CommandObject *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -5882,10 +5685,10 @@ s32 script_cmd_queue_type7_tag1(int flags_wide, ParserState_802019F8 *state) {
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-s32 script_cmd_queue_type7_tag0(int flags_wide, ParserState_802019F8 *state) {
+s32 script_cmd_queue_type7_tag0(int flags_wide, ScriptCmdQueueType7Tag2ParserState *state) {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 *cursor;
-    CommandObject_802021B8 *object;
+    ScriptCmdQueueType7Tag0CommandObject *object;
     s32 value;
     u16 masked_flags;
 
@@ -5893,7 +5696,7 @@ s32 script_cmd_queue_type7_tag0(int flags_wide, ParserState_802019F8 *state) {
     if ((flags & 1) != 0) {
         cursor = (u8 *)HOST(state->cursor);
         cursor += 4;
-        object = arena_allocate_counted_list0(1, sizeof(CommandObject_802021B8));
+        object = arena_allocate_counted_list0(1, sizeof(ScriptCmdQueueType7Tag0CommandObject));
         if (object == 0) {
             debug_print_compiled_out(lbl_802D4FDC);
         }
@@ -5928,11 +5731,11 @@ s32 script_cmd_queue_type7_tag0(int flags_wide, ParserState_802019F8 *state) {
         }
         object->state = 0;
         script_command_post_object_unlinked(state, 7, object->value, 0,
-                    (*(RuntimeGlobal *)&field_script_state).next_id, object);
+                    (*(FieldScriptState *)&field_script_state).next_id, object);
     }
 
     if ((masked_flags & 2) != 0) {
-        object = (CommandObject_802021B8 *)HOST(state->object);
+        object = (ScriptCmdQueueType7Tag0CommandObject *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -5978,16 +5781,16 @@ s32 script_cmd_queue_type7_tag0(int flags_wide, ParserState_802019F8 *state) {
  */
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
-s16 script_cmd_camera_path_eased(u32 flags, ParserState_802023BC *state)
+s16 script_cmd_camera_path_eased(u32 flags, ScriptCmdCameraPathEasedParserState *state)
 {
     u16 maskedFlags = flags;
     u8 *cursor;
     u8 *countCursor;
     s32 mode;
     Path *path;
-    Vec3 derivedTarget;
+    Vec3f derivedTarget;
     s32 rotation[3];
-    Vec3 target;
+    Vec3f target;
     u32 i;
     u32 pointIndex, controlIndex, cleanupIndex;
     s32 duration;
@@ -6003,20 +5806,20 @@ s16 script_cmd_camera_path_eased(u32 flags, ParserState_802023BC *state)
         countCursor = cursor;
         cursor = countCursor + 4;
         path->count = *(u32 *)countCursor;
-        path->points = arena_allocate_counted_list0(1, path->count * sizeof(Vec3 *));
-        path->targets = arena_allocate_counted_list0(1, path->count * sizeof(Vec3 *));
-        path->pointControls = arena_allocate_counted_list0(1, path->count * 2 * sizeof(Vec3 *));
-        path->targetControls = arena_allocate_counted_list0(1, path->count * 2 * sizeof(Vec3 *));
+        path->points = arena_allocate_counted_list0(1, path->count * sizeof(Vec3f *));
+        path->targets = arena_allocate_counted_list0(1, path->count * sizeof(Vec3f *));
+        path->pointControls = arena_allocate_counted_list0(1, path->count * 2 * sizeof(Vec3f *));
+        path->targetControls = arena_allocate_counted_list0(1, path->count * 2 * sizeof(Vec3f *));
         path->durations = arena_allocate_counted_list0(1, path->count * 4);
         path->rolls = arena_allocate_counted_list0(1, path->count * 4);
         path->modes = arena_allocate_counted_list0(1, path->count);
         for (i = 0; i < path->count; i++) {
-            path->points[i] = arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->targets[i] = arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->pointControls[2*i] = arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->pointControls[2*i+1] = arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->targetControls[2*i] = arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->targetControls[2*i+1] = arena_allocate_counted_list0(1, sizeof(Vec3));
+            path->points[i] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->targets[i] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->pointControls[2*i] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->pointControls[2*i+1] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->targetControls[2*i] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->targetControls[2*i+1] = arena_allocate_counted_list0(1, sizeof(Vec3f));
             path->points[i]->x = script_eval_expression(&cursor);
             path->points[i]->y = script_eval_expression(&cursor);
             path->points[i]->z = script_eval_expression(&cursor);
@@ -6045,18 +5848,18 @@ s16 script_cmd_camera_path_eased(u32 flags, ParserState_802023BC *state)
         bezier_handles_from_points(path->count, path->points, path->pointControls);
         bezier_handles_from_points(path->count, path->targets, path->targetControls);
         state->cursor = GUEST(cursor);
-        (*(RuntimeGlobal_802023BC *)&field_script_state).pathActive = 1;
+        (*(FieldScriptState *)&field_script_state).active = 1;
     }
     if (maskedFlags & 2) {
         path = (Path *)HOST(state->path);
         if (state->frame == path->durations[path->index + 1]) {
             state->frame = 0;
             if (++path->index == path->count - 1) {
-                points_to_rotation(path->targets[path->index], path->points[path->index], (*(RuntimeGlobal_802023BC *)&field_script_state).angles);
-                (*(RuntimeGlobal_802023BC *)&field_script_state).position.x = path->points[path->index]->x;
-                (*(RuntimeGlobal_802023BC *)&field_script_state).position.y = path->points[path->index]->y;
-                (*(RuntimeGlobal_802023BC *)&field_script_state).position.z = path->points[path->index]->z;
-                (*(RuntimeGlobal_802023BC *)&field_script_state).angles[2] = (s32)(182.04445f * path->rolls[path->index]);
+                points_to_rotation(path->targets[path->index], path->points[path->index], (*(FieldScriptState *)&field_script_state).angles);
+                (*(FieldScriptState *)&field_script_state).vector.x = path->points[path->index]->x;
+                (*(FieldScriptState *)&field_script_state).vector.y = path->points[path->index]->y;
+                (*(FieldScriptState *)&field_script_state).vector.z = path->points[path->index]->z;
+                (*(FieldScriptState *)&field_script_state).angles[2] = (s32)(182.04445f * path->rolls[path->index]);
         for (pointIndex = 0, controlIndex = 0, cleanupIndex = 0; cleanupIndex < path->count; pointIndex++, controlIndex += 2, cleanupIndex++) {
             if (path->points[pointIndex]) { arena_free_list0(path->points[pointIndex]); path->points[pointIndex] = 0; }
             if (path->targets[pointIndex]) { arena_free_list0(path->targets[pointIndex]); path->targets[pointIndex] = 0; }
@@ -6072,17 +5875,17 @@ s16 script_cmd_camera_path_eased(u32 flags, ParserState_802023BC *state)
         if (path->durations) { arena_free_list0(path->durations); path->durations = 0; }
         if (path->rolls) { arena_free_list0(path->rolls); path->rolls = 0; }
         if (path->modes) { arena_free_list0(path->modes); path->modes = 0; }
-        (*(RuntimeGlobal_802023BC *)&field_script_state).pathActive = 0;
+        (*(FieldScriptState *)&field_script_state).active = 0;
                 return 0;
             }
         }
         ratio = easing_ratio(path->modes[path->index + 1], (f32)(state->frame + 1), (f32)path->durations[path->index + 1]);
         duration = path->durations[path->index + 1];
         time = (f32)duration * ratio;
-        bezier_cubic_evaluate(time, (f32)duration, path->points[path->index], path->pointControls[2*path->index], path->pointControls[2*path->index+1], path->points[path->index+1], &(*(RuntimeGlobal_802023BC *)&field_script_state).position);
+        bezier_cubic_evaluate(time, (f32)duration, path->points[path->index], path->pointControls[2*path->index], path->pointControls[2*path->index+1], path->points[path->index+1], &(*(FieldScriptState *)&field_script_state).vector);
         bezier_cubic_evaluate(time, (f32)duration, path->targets[path->index], path->targetControls[2*path->index], path->targetControls[2*path->index+1], path->targets[path->index+1], &target);
-        points_to_rotation(&target, &(*(RuntimeGlobal_802023BC *)&field_script_state).position, (*(RuntimeGlobal_802023BC *)&field_script_state).angles);
-        (*(RuntimeGlobal_802023BC *)&field_script_state).angles[2] = (s32)(182.04445f * (path->rolls[path->index] + ratio * (path->rolls[path->index+1] - path->rolls[path->index])));
+        points_to_rotation(&target, &(*(FieldScriptState *)&field_script_state).vector, (*(FieldScriptState *)&field_script_state).angles);
+        (*(FieldScriptState *)&field_script_state).angles[2] = (s32)(182.04445f * (path->rolls[path->index] + ratio * (path->rolls[path->index+1] - path->rolls[path->index])));
         state->frame++;
     }
     if (maskedFlags & 8) {
@@ -6103,7 +5906,7 @@ s16 script_cmd_camera_path_eased(u32 flags, ParserState_802023BC *state)
         if (cleanupPath->durations) { arena_free_list0(cleanupPath->durations); cleanupPath->durations = 0; }
         if (cleanupPath->rolls) { arena_free_list0(cleanupPath->rolls); cleanupPath->rolls = 0; }
         if (cleanupPath->modes) { arena_free_list0(cleanupPath->modes); cleanupPath->modes = 0; }
-        (*(RuntimeGlobal_802023BC *)&field_script_state).pathActive = 0;
+        (*(FieldScriptState *)&field_script_state).active = 0;
     }
     return 1;
 }
@@ -6144,13 +5947,13 @@ s16 script_cmd_camera_path_eased(u32 flags, ParserState_802023BC *state)
  *   curves (bezier_handles_from_points).
  * Confirmed: read from code; override since the milestone 2 import (PR #44).
  */
-s32 script_cmd_camera_path_build(u32 flags, Fn80202DECParser *parser)
+s32 script_cmd_camera_path_build(u32 flags, ScriptCmdCameraPathBuildParser *parser)
 {
     u8 *cursor;
     u8 *countCursor;
-    Vec3 transformed;
+    Vec3f transformed;
     s32 rotation[3];
-    Fn80202DECPath *path;
+    ScriptCmdCameraPathBuildPath *path;
     u32 index;
     u32 sourceCount;
     s32 tail; /* control-array index in the parse loop, then the wrap-around node offset */
@@ -6161,8 +5964,8 @@ s32 script_cmd_camera_path_build(u32 flags, Fn80202DECParser *parser)
         cursor = (u8 *)HOST(parser->cursor);
         script_camera_path_free();
         cursor += 4;
-        path = arena_allocate_counted_list0(1, sizeof(Fn80202DECPath));
-        (*(Fn80202DECGlobal *)&field_script_state).path = GUEST(path);
+        path = arena_allocate_counted_list0(1, sizeof(ScriptCmdCameraPathBuildPath));
+        (*(FieldScriptState *)&field_script_state).path = GUEST(path);
         if (path == 0) {
             debug_print_compiled_out(lbl_802D5038);
         }
@@ -6173,42 +5976,42 @@ s32 script_cmd_camera_path_build(u32 flags, Fn80202DECParser *parser)
         sourceCount = *(u32 *)countCursor + 1;
         path->nodeCount = sourceCount + 2;
         path->field_04 = 0;
-        path->positions = arena_allocate_counted_list0(1, path->nodeCount * sizeof(Vec3 *));
+        path->positions = arena_allocate_counted_list0(1, path->nodeCount * sizeof(Vec3f *));
         path->positionControls =
-            arena_allocate_counted_list0(1, path->nodeCount * 2 * sizeof(Vec3 *));
-        path->targets = arena_allocate_counted_list0(1, path->nodeCount * sizeof(Vec3 *));
+            arena_allocate_counted_list0(1, path->nodeCount * 2 * sizeof(Vec3f *));
+        path->targets = arena_allocate_counted_list0(1, path->nodeCount * sizeof(Vec3f *));
         path->targetControls =
-            arena_allocate_counted_list0(1, path->nodeCount * 2 * sizeof(Vec3 *));
+            arena_allocate_counted_list0(1, path->nodeCount * 2 * sizeof(Vec3f *));
         path->durations = arena_allocate_counted_list0(1, path->nodeCount * sizeof(s32));
         path->values = arena_allocate_counted_list0(1, path->nodeCount * sizeof(f32));
 
-        path->positions[0] = arena_allocate_counted_list0(1, sizeof(Vec3));
-        path->targets[0] = arena_allocate_counted_list0(1, sizeof(Vec3));
-        path->positions[0]->x = (*(Fn80202DECReference *)&live_camera).position.x;
-        path->positions[0]->y = (*(Fn80202DECReference *)&live_camera).position.y;
-        path->positions[0]->z = (*(Fn80202DECReference *)&live_camera).position.z;
+        path->positions[0] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+        path->targets[0] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+        path->positions[0]->x = (*(LiveCamera *)&live_camera).position.x;
+        path->positions[0]->y = (*(LiveCamera *)&live_camera).position.y;
+        path->positions[0]->z = (*(LiveCamera *)&live_camera).position.z;
         transformScale =
             320.0f /
-            ((f32 (*)(s32, Fn80202DECReference *, f32, f32))render_math_angle_function)((s32)(182.04445f *
-                              (0.5f * (*(Fn80202DECReference *)&live_camera).scale)),
-                        &(*(Fn80202DECReference *)&live_camera), 0.5f, 182.04445f);
-        point_back_along_rotation(path->positions[0], (*(Fn80202DECGlobal *)&field_script_state).rotation,
+            ((f32 (*)(s32, LiveCamera *, f32, f32))render_math_angle_function)((s32)(182.04445f *
+                              (0.5f * (*(LiveCamera *)&live_camera).current_50)),
+                        &(*(LiveCamera *)&live_camera), 0.5f, 182.04445f);
+        point_back_along_rotation(path->positions[0], (*(FieldScriptState *)&field_script_state).angles,
                     path->targets[0], transformScale);
 
-        path->values[0] = 0.005493164f * (f32)(*(Fn80202DECGlobal *)&field_script_state).rotation[2];
+        path->values[0] = 0.005493164f * (f32)(*(FieldScriptState *)&field_script_state).angles[2];
         for (pointIndex = 0, tail = 0, index = 0;
              index < path->nodeCount - 3;
              pointIndex++, tail += 2, index++) {
             s32 duration;
 
-            path->positions[pointIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->targets[pointIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->positionControls[tail] = arena_allocate_counted_list0(1, sizeof(Vec3));
+            path->positions[pointIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->targets[pointIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->positionControls[tail] = arena_allocate_counted_list0(1, sizeof(Vec3f));
             path->positionControls[tail + 1] =
-                arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->targetControls[tail] = arena_allocate_counted_list0(1, sizeof(Vec3));
+                arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->targetControls[tail] = arena_allocate_counted_list0(1, sizeof(Vec3f));
             path->targetControls[tail + 1] =
-                arena_allocate_counted_list0(1, sizeof(Vec3));
+                arena_allocate_counted_list0(1, sizeof(Vec3f));
 
             path->positions[pointIndex + 1]->x = script_eval_expression(&cursor);
             if (path->positions[pointIndex + 1]->x == 0.0f) {
@@ -6257,23 +6060,23 @@ s32 script_cmd_camera_path_build(u32 flags, Fn80202DECParser *parser)
         }
 
         parser->cursor = GUEST(cursor);
-        path->positionControls[index * 2] = arena_allocate_counted_list0(1, sizeof(Vec3));
-        path->positionControls[index * 2 + 1] = arena_allocate_counted_list0(1, sizeof(Vec3));
-        path->targetControls[index * 2] = arena_allocate_counted_list0(1, sizeof(Vec3));
-        path->targetControls[index * 2 + 1] = arena_allocate_counted_list0(1, sizeof(Vec3));
+        path->positionControls[index * 2] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+        path->positionControls[index * 2 + 1] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+        path->targetControls[index * 2] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+        path->targetControls[index * 2 + 1] = arena_allocate_counted_list0(1, sizeof(Vec3f));
 
         tail = 0;
         do {
-            path->positions[tail + sourceCount] = arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->targets[tail + sourceCount] = arena_allocate_counted_list0(1, sizeof(Vec3));
+            path->positions[tail + sourceCount] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->targets[tail + sourceCount] = arena_allocate_counted_list0(1, sizeof(Vec3f));
             path->positionControls[(tail + sourceCount) * 2] =
-                arena_allocate_counted_list0(1, sizeof(Vec3));
+                arena_allocate_counted_list0(1, sizeof(Vec3f));
             path->positionControls[(tail + sourceCount) * 2 + 1] =
-                arena_allocate_counted_list0(1, sizeof(Vec3));
+                arena_allocate_counted_list0(1, sizeof(Vec3f));
             path->targetControls[(tail + sourceCount) * 2] =
-                arena_allocate_counted_list0(1, sizeof(Vec3));
+                arena_allocate_counted_list0(1, sizeof(Vec3f));
             path->targetControls[(tail + sourceCount) * 2 + 1] =
-                arena_allocate_counted_list0(1, sizeof(Vec3));
+                arena_allocate_counted_list0(1, sizeof(Vec3f));
 
             path->positions[tail + sourceCount]->x = path->positions[1 + tail]->x;
             path->positions[tail + sourceCount]->y = path->positions[1 + tail]->y;
@@ -6287,8 +6090,8 @@ s32 script_cmd_camera_path_build(u32 flags, Fn80202DECParser *parser)
 
         bezier_handles_from_points(path->nodeCount, path->positions, path->positionControls);
         bezier_handles_from_points(path->nodeCount, path->targets, path->targetControls);
-        (*(Fn80202DECGlobal *)&field_script_state).pathReady = 1;
-        (*(Fn80202DECGlobal *)&field_script_state).pathIndex = 0;
+        (*(FieldScriptState *)&field_script_state).active = 1;
+        (*(FieldScriptState *)&field_script_state).pathIndex = 0;
     }
     return 0;
 }
@@ -6319,15 +6122,15 @@ s32 script_cmd_camera_path_build(u32 flags, Fn80202DECParser *parser)
  * (flag 8) it frees it and clears the active flag. It returns 1 otherwise.
  */
 
-s16 script_cmd_camera_path_from_view(u32 flags, ParserState_802023BC *state)
+s16 script_cmd_camera_path_from_view(u32 flags, ScriptCmdCameraPathEasedParserState *state)
 {
     u16 maskedFlags = flags;
     u8 *cursor;
     u8 *countCursor;
-    Path_802034B0 *path;
-    Vec3 derivedTarget;
+    ScriptCmdCameraPathFromViewPath *path;
+    Vec3f derivedTarget;
     s32 rotation[3];
-    Vec3 target;
+    Vec3f target;
     u32 initIndex;
     u32 pointIndex;
     u32 controlIndex;
@@ -6339,34 +6142,34 @@ s16 script_cmd_camera_path_from_view(u32 flags, ParserState_802023BC *state)
         cursor = (u8 *)HOST(state->cursor);
         script_camera_path_free();
         cursor += 4;
-        path = arena_allocate_counted_list0(1, sizeof(Path_802034B0));
+        path = arena_allocate_counted_list0(1, sizeof(ScriptCmdCameraPathFromViewPath));
         if (path == 0) debug_print_compiled_out(lbl_802D5054);
         state->path = GUEST(path);
         countCursor = cursor;
         cursor = countCursor + 4;
         path->count = *(u32 *)countCursor + 1;
         path->index = 0;
-        path->points = arena_allocate_counted_list0(1, path->count * sizeof(Vec3 *));
-        path->pointControls = arena_allocate_counted_list0(1, path->count * 2 * sizeof(Vec3 *));
-        path->targets = arena_allocate_counted_list0(1, path->count * sizeof(Vec3 *));
-        path->targetControls = arena_allocate_counted_list0(1, path->count * 2 * sizeof(Vec3 *));
+        path->points = arena_allocate_counted_list0(1, path->count * sizeof(Vec3f *));
+        path->pointControls = arena_allocate_counted_list0(1, path->count * 2 * sizeof(Vec3f *));
+        path->targets = arena_allocate_counted_list0(1, path->count * sizeof(Vec3f *));
+        path->targetControls = arena_allocate_counted_list0(1, path->count * 2 * sizeof(Vec3f *));
         path->durations = arena_allocate_counted_list0(1, path->count * sizeof(s32));
         path->rolls = arena_allocate_counted_list0(1, path->count * sizeof(f32));
-        path->points[0] = arena_allocate_counted_list0(1, sizeof(Vec3));
-        path->targets[0] = arena_allocate_counted_list0(1, sizeof(Vec3));
-        path->points[0]->x = ((Vec3 *)HOST(live_camera.position))->x;
-        path->points[0]->y = ((Vec3 *)HOST(live_camera.position))->y;
-        path->points[0]->z = ((Vec3 *)HOST(live_camera.position))->z;
-        scale = 320.0f / render_math_angle_function((s32)(182.04445f * (0.5f * live_camera.scale)));
-        point_back_along_rotation(path->points[0], (*(RuntimeGlobal_802023BC *)&field_script_state).angles, path->targets[0], scale);
-        path->rolls[0] = 0.005493164f * (f32)(*(RuntimeGlobal_802023BC *)&field_script_state).angles[2];
+        path->points[0] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+        path->targets[0] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+        path->points[0]->x = ((Vec3f *)HOST(live_camera.eye_08))->x;
+        path->points[0]->y = ((Vec3f *)HOST(live_camera.eye_08))->y;
+        path->points[0]->z = ((Vec3f *)HOST(live_camera.eye_08))->z;
+        scale = 320.0f / render_math_angle_function((s32)(182.04445f * (0.5f * live_camera.current_50)));
+        point_back_along_rotation(path->points[0], (*(FieldScriptState *)&field_script_state).angles, path->targets[0], scale);
+        path->rolls[0] = 0.005493164f * (f32)(*(FieldScriptState *)&field_script_state).angles[2];
         for (initIndex = 0; initIndex < path->count - 1; initIndex++) {
-            path->points[initIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->targets[initIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->pointControls[2 * initIndex] = arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->pointControls[2 * initIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->targetControls[2 * initIndex] = arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->targetControls[2 * initIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3));
+            path->points[initIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->targets[initIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->pointControls[2 * initIndex] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->pointControls[2 * initIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->targetControls[2 * initIndex] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->targetControls[2 * initIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3f));
             path->points[initIndex + 1]->x = script_eval_expression(&cursor);
             if (path->points[initIndex + 1]->x == 0.0f)
                 path->points[initIndex + 1]->x = 0.1f;
@@ -6398,19 +6201,19 @@ s16 script_cmd_camera_path_from_view(u32 flags, ParserState_802023BC *state)
         bezier_handles_from_points(path->count, path->points, path->pointControls);
         bezier_handles_from_points(path->count, path->targets, path->targetControls);
         state->cursor = GUEST(cursor);
-        (*(RuntimeGlobal_802023BC *)&field_script_state).pathActive = 1;
+        (*(FieldScriptState *)&field_script_state).active = 1;
     }
 
     if (maskedFlags & 2) {
-        path = (Path_802034B0 *)HOST(state->path);
+        path = (ScriptCmdCameraPathFromViewPath *)HOST(state->path);
         if (state->frame == path->durations[path->index]) {
             state->frame = 0;
             path->index++;
             if (path->index >= path->count - 1) {
-                points_to_rotation(path->targets[path->index], path->points[path->index], (*(RuntimeGlobal_802023BC *)&field_script_state).angles);
-                (*(RuntimeGlobal_802023BC *)&field_script_state).position.x = path->points[path->index]->x;
-                (*(RuntimeGlobal_802023BC *)&field_script_state).position.y = path->points[path->index]->y;
-                (*(RuntimeGlobal_802023BC *)&field_script_state).position.z = path->points[path->index]->z;
+                points_to_rotation(path->targets[path->index], path->points[path->index], (*(FieldScriptState *)&field_script_state).angles);
+                (*(FieldScriptState *)&field_script_state).vector.x = path->points[path->index]->x;
+                (*(FieldScriptState *)&field_script_state).vector.y = path->points[path->index]->y;
+                (*(FieldScriptState *)&field_script_state).vector.z = path->points[path->index]->z;
                 if (path->points[0] != 0) { arena_free_list0(path->points[0]); path->points[0] = 0; }
                 if (path->targets[0] != 0) { arena_free_list0(path->targets[0]); path->targets[0] = 0; }
                 for (pointIndex = 0, controlIndex = 0, cleanupIndex = 0;
@@ -6429,19 +6232,19 @@ s16 script_cmd_camera_path_from_view(u32 flags, ParserState_802023BC *state)
                 if (path->pointControls != 0) { arena_free_list0(path->pointControls); path->pointControls = 0; }
                 if (path->targetControls != 0) { arena_free_list0(path->targetControls); path->targetControls = 0; }
                 if (path->durations != 0) { arena_free_list0(path->durations); path->durations = 0; }
-                (*(RuntimeGlobal_802023BC *)&field_script_state).pathActive = 0;
+                (*(FieldScriptState *)&field_script_state).active = 0;
                 return 0;
             }
         }
         bezier_cubic_evaluate((f32)state->frame, (f32)path->durations[path->index],
                     path->points[path->index], path->pointControls[2 * path->index],
                     path->pointControls[2 * path->index + 1], path->points[path->index + 1],
-                    &(*(RuntimeGlobal_802023BC *)&field_script_state).position);
+                    &(*(FieldScriptState *)&field_script_state).vector);
         bezier_cubic_evaluate((f32)state->frame, (f32)path->durations[path->index],
                     path->targets[path->index], path->targetControls[2 * path->index],
                     path->targetControls[2 * path->index + 1], path->targets[path->index + 1], &target);
-        points_to_rotation(&target, &(*(RuntimeGlobal_802023BC *)&field_script_state).position, (*(RuntimeGlobal_802023BC *)&field_script_state).angles);
-        (*(RuntimeGlobal_802023BC *)&field_script_state).angles[2] = (s32)(182.04445f *
+        points_to_rotation(&target, &(*(FieldScriptState *)&field_script_state).vector, (*(FieldScriptState *)&field_script_state).angles);
+        (*(FieldScriptState *)&field_script_state).angles[2] = (s32)(182.04445f *
             (path->rolls[path->index] +
              ((f32)state->frame / (f32)path->durations[path->index]) *
              (path->rolls[path->index + 1] - path->rolls[path->index])));
@@ -6449,8 +6252,8 @@ s16 script_cmd_camera_path_from_view(u32 flags, ParserState_802023BC *state)
     }
     if (maskedFlags & 8) {
         u32 i;
-        Path_802034B0 *cleanupPath;
-        cleanupPath = (Path_802034B0 *)HOST(state->path);
+        ScriptCmdCameraPathFromViewPath *cleanupPath;
+        cleanupPath = (ScriptCmdCameraPathFromViewPath *)HOST(state->path);
         if (cleanupPath->points[0] != 0) { arena_free_list0(cleanupPath->points[0]); cleanupPath->points[0] = 0; }
         if (cleanupPath->targets[0] != 0) { arena_free_list0(cleanupPath->targets[0]); cleanupPath->targets[0] = 0; }
         for (i = 0; i < cleanupPath->count - 1; i++) {
@@ -6467,7 +6270,7 @@ s16 script_cmd_camera_path_from_view(u32 flags, ParserState_802023BC *state)
         if (cleanupPath->pointControls != 0) { arena_free_list0(cleanupPath->pointControls); cleanupPath->pointControls = 0; }
         if (cleanupPath->targetControls != 0) { arena_free_list0(cleanupPath->targetControls); cleanupPath->targetControls = 0; }
         if (cleanupPath->durations != 0) { arena_free_list0(cleanupPath->durations); cleanupPath->durations = 0; }
-        (*(RuntimeGlobal_802023BC *)&field_script_state).pathActive = 0;
+        (*(FieldScriptState *)&field_script_state).active = 0;
         return 1;
     }
     return 1;
@@ -6499,13 +6302,13 @@ s16 script_cmd_camera_path_from_view(u32 flags, ParserState_802023BC *state)
  * 1 otherwise.
  */
 
-s16 script_cmd_camera_path_targets(u32 flags, ParserState_802023BC *state)
+s16 script_cmd_camera_path_targets(u32 flags, ScriptCmdCameraPathEasedParserState *state)
 {
     u16 maskedFlags = flags;
     u8 *cursor;
     u8 *countCursor;
-    Path_80203FFC *path;
-    Vec3 target;
+    ScriptCmdCameraPathTargetsPath *path;
+    Vec3f target;
     u32 initIndex;
     u32 pointIndex;
     u32 controlIndex;
@@ -6517,32 +6320,32 @@ s16 script_cmd_camera_path_targets(u32 flags, ParserState_802023BC *state)
         cursor = (u8 *)HOST(state->cursor);
         script_camera_path_free();
         cursor += 4;
-        path = arena_allocate_counted_list0(1, sizeof(Path_80203FFC));
+        path = arena_allocate_counted_list0(1, sizeof(ScriptCmdCameraPathTargetsPath));
         if (path == 0) debug_print_compiled_out(lbl_802D506C);
         state->path = GUEST(path);
         countCursor = cursor;
         cursor = countCursor + 4;
         path->count = *(u32 *)countCursor + 1;
         path->index = 0;
-        path->points = arena_allocate_counted_list0(1, path->count * sizeof(Vec3 *));
-        path->pointControls = arena_allocate_counted_list0(1, path->count * 2 * sizeof(Vec3 *));
-        path->targets = arena_allocate_counted_list0(1, path->count * sizeof(Vec3 *));
-        path->targetControls = arena_allocate_counted_list0(1, path->count * 2 * sizeof(Vec3 *));
+        path->points = arena_allocate_counted_list0(1, path->count * sizeof(Vec3f *));
+        path->pointControls = arena_allocate_counted_list0(1, path->count * 2 * sizeof(Vec3f *));
+        path->targets = arena_allocate_counted_list0(1, path->count * sizeof(Vec3f *));
+        path->targetControls = arena_allocate_counted_list0(1, path->count * 2 * sizeof(Vec3f *));
         path->durations = arena_allocate_counted_list0(1, path->count * sizeof(s32));
-        path->points[0] = arena_allocate_counted_list0(1, sizeof(Vec3));
-        path->targets[0] = arena_allocate_counted_list0(1, sizeof(Vec3));
-        path->points[0]->x = ((Vec3 *)HOST(live_camera.position))->x;
-        path->points[0]->y = ((Vec3 *)HOST(live_camera.position))->y;
-        path->points[0]->z = ((Vec3 *)HOST(live_camera.position))->z;
-        scale = 320.0f / render_math_angle_function((s32)(182.04445f * (0.5f * live_camera.scale)));
-        point_back_along_rotation(path->points[0], (*(RuntimeGlobal_802023BC *)&field_script_state).angles, path->targets[0], scale);
+        path->points[0] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+        path->targets[0] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+        path->points[0]->x = ((Vec3f *)HOST(live_camera.eye_08))->x;
+        path->points[0]->y = ((Vec3f *)HOST(live_camera.eye_08))->y;
+        path->points[0]->z = ((Vec3f *)HOST(live_camera.eye_08))->z;
+        scale = 320.0f / render_math_angle_function((s32)(182.04445f * (0.5f * live_camera.current_50)));
+        point_back_along_rotation(path->points[0], (*(FieldScriptState *)&field_script_state).angles, path->targets[0], scale);
         for (initIndex = 0; initIndex < path->count - 1; initIndex++) {
-            path->points[initIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->targets[initIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->pointControls[2 * initIndex] = arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->pointControls[2 * initIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->targetControls[2 * initIndex] = arena_allocate_counted_list0(1, sizeof(Vec3));
-            path->targetControls[2 * initIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3));
+            path->points[initIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->targets[initIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->pointControls[2 * initIndex] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->pointControls[2 * initIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->targetControls[2 * initIndex] = arena_allocate_counted_list0(1, sizeof(Vec3f));
+            path->targetControls[2 * initIndex + 1] = arena_allocate_counted_list0(1, sizeof(Vec3f));
             path->points[initIndex + 1]->x = script_eval_expression(&cursor);
             if (path->points[initIndex + 1]->x == 0.0f)
                 path->points[initIndex + 1]->x = 1e-5f;
@@ -6569,19 +6372,19 @@ s16 script_cmd_camera_path_targets(u32 flags, ParserState_802023BC *state)
         bezier_handles_from_points(path->count, path->points, path->pointControls);
         bezier_handles_from_points(path->count, path->targets, path->targetControls);
         state->cursor = GUEST(cursor);
-        (*(RuntimeGlobal_802023BC *)&field_script_state).pathActive = 1;
+        (*(FieldScriptState *)&field_script_state).active = 1;
     }
 
     if (maskedFlags & 2) {
-        path = (Path_80203FFC *)HOST(state->path);
+        path = (ScriptCmdCameraPathTargetsPath *)HOST(state->path);
         if (state->frame == path->durations[path->index]) {
             state->frame = 0;
             path->index++;
             if (path->index >= path->count - 1) {
-                points_to_rotation(path->targets[path->index], path->points[path->index], (*(RuntimeGlobal_802023BC *)&field_script_state).angles);
-                (*(RuntimeGlobal_802023BC *)&field_script_state).position.x = path->points[path->index]->x;
-                (*(RuntimeGlobal_802023BC *)&field_script_state).position.y = path->points[path->index]->y;
-                (*(RuntimeGlobal_802023BC *)&field_script_state).position.z = path->points[path->index]->z;
+                points_to_rotation(path->targets[path->index], path->points[path->index], (*(FieldScriptState *)&field_script_state).angles);
+                (*(FieldScriptState *)&field_script_state).vector.x = path->points[path->index]->x;
+                (*(FieldScriptState *)&field_script_state).vector.y = path->points[path->index]->y;
+                (*(FieldScriptState *)&field_script_state).vector.z = path->points[path->index]->z;
                 if (path->points[0] != 0) { arena_free_list0(path->points[0]); path->points[0] = 0; }
                 if (path->targets[0] != 0) { arena_free_list0(path->targets[0]); path->targets[0] = 0; }
                 for (pointIndex = 0, controlIndex = 0, cleanupIndex = 0;
@@ -6599,24 +6402,24 @@ s16 script_cmd_camera_path_targets(u32 flags, ParserState_802023BC *state)
                 if (path->pointControls != 0) { arena_free_list0(path->pointControls); path->pointControls = 0; }
                 if (path->targetControls != 0) { arena_free_list0(path->targetControls); path->targetControls = 0; }
                 if (path->durations != 0) { arena_free_list0(path->durations); path->durations = 0; }
-                (*(RuntimeGlobal_802023BC *)&field_script_state).pathActive = 0;
+                (*(FieldScriptState *)&field_script_state).active = 0;
                 return 0;
             }
         }
         bezier_cubic_evaluate((f32)state->frame, (f32)path->durations[path->index],
                     path->points[path->index], path->pointControls[2 * path->index],
                     path->pointControls[2 * path->index + 1], path->points[path->index + 1],
-                    &(*(RuntimeGlobal_802023BC *)&field_script_state).position);
+                    &(*(FieldScriptState *)&field_script_state).vector);
         bezier_cubic_evaluate((f32)state->frame, (f32)path->durations[path->index],
                     path->targets[path->index], path->targetControls[2 * path->index],
                     path->targetControls[2 * path->index + 1], path->targets[path->index + 1], &target);
-        points_to_rotation(&target, &(*(RuntimeGlobal_802023BC *)&field_script_state).position, (*(RuntimeGlobal_802023BC *)&field_script_state).angles);
+        points_to_rotation(&target, &(*(FieldScriptState *)&field_script_state).vector, (*(FieldScriptState *)&field_script_state).angles);
         state->frame++;
     }
     if (maskedFlags & 8) {
         u32 i;
-        Path_80203FFC *cleanupPath;
-        cleanupPath = (Path_80203FFC *)HOST(state->path);
+        ScriptCmdCameraPathTargetsPath *cleanupPath;
+        cleanupPath = (ScriptCmdCameraPathTargetsPath *)HOST(state->path);
         if (cleanupPath->points[0] != 0) { arena_free_list0(cleanupPath->points[0]); cleanupPath->points[0] = 0; }
         if (cleanupPath->targets[0] != 0) { arena_free_list0(cleanupPath->targets[0]); cleanupPath->targets[0] = 0; }
         for (i = 0; i < cleanupPath->count - 1; i++) {
@@ -6632,7 +6435,7 @@ s16 script_cmd_camera_path_targets(u32 flags, ParserState_802023BC *state)
         if (cleanupPath->pointControls != 0) { arena_free_list0(cleanupPath->pointControls); cleanupPath->pointControls = 0; }
         if (cleanupPath->targetControls != 0) { arena_free_list0(cleanupPath->targetControls); cleanupPath->targetControls = 0; }
         if (cleanupPath->durations != 0) { arena_free_list0(cleanupPath->durations); cleanupPath->durations = 0; }
-        (*(RuntimeGlobal_802023BC *)&field_script_state).pathActive = 0;
+        (*(FieldScriptState *)&field_script_state).active = 0;
     }
     return 1;
 }
@@ -6738,14 +6541,14 @@ s16 script_cmd_camera_effect_setup(u32 flags, ParserState *state)
  * (points_to_rotation) to +0x1908. It returns 1 on destruct (flag 8), else 0.
  */
 
-s16 script_cmd_camera_place_aim(u32 flags, ParserState_801FD264 *state)
+s16 script_cmd_camera_place_aim(u32 flags, ScriptCmdLoadPairTableParserState *state)
 {
     u16 narrowed_flags = flags;
 
     if ((flags & 1) != 0) {
         u8 *cursor;
-        Vec3 first;
-        Vec3 second;
+        Vec3f first;
+        Vec3f second;
 
         cursor = (u8 *)HOST(state->cursor);
         script_camera_path_free();
@@ -6759,11 +6562,11 @@ s16 script_cmd_camera_place_aim(u32 flags, ParserState_801FD264 *state)
         second.z = script_eval_expression(&cursor);
 
         state->cursor = GUEST(cursor);
-        (*(GlobalState *)&field_script_state).vector_18FC.x = first.x;
-        (*(GlobalState *)&field_script_state).vector_18FC.y = first.y;
-        (*(GlobalState *)&field_script_state).vector_18FC.z = first.z;
+        (*(FieldScriptState *)&field_script_state).vector.x = first.x;
+        (*(FieldScriptState *)&field_script_state).vector.y = first.y;
+        (*(FieldScriptState *)&field_script_state).vector.z = first.z;
         points_to_rotation(&second, &first,
-                    (*(GlobalState *)&field_script_state).angles_1908);
+                    (*(FieldScriptState *)&field_script_state).angles);
     }
 
     if ((narrowed_flags & 8) != 0) {
@@ -6810,12 +6613,12 @@ s32 script_cmd_camera_set_pose(u32 flags, ParserState *state)
         fifth = script_eval_expression(&cursor);
         sixth = script_eval_expression(&cursor);
         state->cursor_1C = GUEST(cursor);
-        (*(Fn80204CD0Global *)&field_script_state).first_18FC = first;
-        (*(Fn80204CD0Global *)&field_script_state).second_1900 = second;
-        (*(Fn80204CD0Global *)&field_script_state).third_1904 = third;
-        (*(Fn80204CD0Global *)&field_script_state).fourth_1908 = (s32)(182.04445f * fourth);
-        (*(Fn80204CD0Global *)&field_script_state).fifth_190C = (s32)(182.04445f * fifth);
-        (*(Fn80204CD0Global *)&field_script_state).sixth_1910 = (s32)(182.04445f * sixth);
+        (*(FieldScriptState *)&field_script_state).vector.x = first;
+        (*(FieldScriptState *)&field_script_state).vector.y = second;
+        (*(FieldScriptState *)&field_script_state).vector.z = third;
+        (*(FieldScriptState *)&field_script_state).angles[0] = (s32)(182.04445f * fourth);
+        (*(FieldScriptState *)&field_script_state).angles[1] = (s32)(182.04445f * fifth);
+        (*(FieldScriptState *)&field_script_state).angles[2] = (s32)(182.04445f * sixth);
     }
 
     if ((masked_flags & 8) != 0) {
@@ -6909,7 +6712,7 @@ s16 script_cmd_camera_fov_eased(u32 flags, ParserState *state) {
  * Side effects: sets the field of view. Steps the cursor past the command.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s16 script_cmd_camera_fov(u32 flags, ParserState_801FD264* state) {
+s16 script_cmd_camera_fov(u32 flags, ScriptCmdLoadPairTableParserState* state) {
     u16 narrowed_flags;
 
     narrowed_flags = flags;
@@ -6949,15 +6752,15 @@ s16 script_cmd_camera_fov(u32 flags, ParserState_801FD264* state) {
  *   the camera's active flag. Steps the cursor past the command.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s16 script_cmd_camera_face_point(u32 flags, Fn80204F8CState *state)
+s16 script_cmd_camera_face_point(u32 flags, ScriptCmdCameraFacePointState *state)
 {
     s32 count;
     u16 masked_flags;
 
     masked_flags = flags;
     if ((flags & 1) != 0) {
-        Fn80204F8CObject *object;
-        Vec3 target;
+        ScriptCmdCameraFacePointObject *object;
+        Vec3f target;
         s32 angles[3];
         u8 *cursor;
 
@@ -6974,20 +6777,20 @@ s16 script_cmd_camera_face_point(u32 flags, Fn80204F8CState *state)
             count = ppc_fctiwz(script_eval_expression(&cursor));
         }
         state->cursor = skies_guest_address(cursor);
-        points_to_rotation(&target, &(*(Fn80204F8CGlobal *)&field_script_state).vector, angles);
+        points_to_rotation(&target, &(*(FieldScriptState *)&field_script_state).vector, angles);
         if (count <= 0 || count == 1) {
-            (*(Fn80204F8CGlobal *)&field_script_state).angles[0] = angles[0];
-            (*(Fn80204F8CGlobal *)&field_script_state).angles[1] = angles[1];
-            (*(Fn80204F8CGlobal *)&field_script_state).angles[2] = angles[2];
+            (*(FieldScriptState *)&field_script_state).angles[0] = angles[0];
+            (*(FieldScriptState *)&field_script_state).angles[1] = angles[1];
+            (*(FieldScriptState *)&field_script_state).angles[2] = angles[2];
             return 0;
         }
 
-        (*(Fn80204F8CGlobal *)&field_script_state).active = 1;
+        (*(FieldScriptState *)&field_script_state).active = 1;
         object = arena_allocate_counted_list0(1, 0x1C);
         object->count = count;
-        object->delta_x = (s16)(angles[0] - (*(Fn80204F8CGlobal *)&field_script_state).angles[0]) / count;
-        object->delta_y = (s16)(angles[1] - (*(Fn80204F8CGlobal *)&field_script_state).angles[1]) / count;
-        object->delta_z = (s16)(angles[2] - (*(Fn80204F8CGlobal *)&field_script_state).angles[2]) / count;
+        object->delta_x = (s16)(angles[0] - (*(FieldScriptState *)&field_script_state).angles[0]) / count;
+        object->delta_y = (s16)(angles[1] - (*(FieldScriptState *)&field_script_state).angles[1]) / count;
+        object->delta_z = (s16)(angles[2] - (*(FieldScriptState *)&field_script_state).angles[2]) / count;
         object->target_x = angles[0];
         object->target_y = angles[1];
         object->target_z = angles[2];
@@ -6995,26 +6798,26 @@ s16 script_cmd_camera_face_point(u32 flags, Fn80204F8CState *state)
     }
 
     if ((masked_flags & 2) != 0) {
-        Fn80204F8CObject *object = ((Fn80204F8CObject *)skies_host_address(state->object));
+        ScriptCmdCameraFacePointObject *object = ((ScriptCmdCameraFacePointObject *)skies_host_address(state->object));
         s16 frame;
 
-        (*(Fn80204F8CGlobal *)&field_script_state).angles[0] += object->delta_x;
-        (*(Fn80204F8CGlobal *)&field_script_state).angles[1] += object->delta_y;
-        (*(Fn80204F8CGlobal *)&field_script_state).angles[2] += object->delta_z;
+        (*(FieldScriptState *)&field_script_state).angles[0] += object->delta_x;
+        (*(FieldScriptState *)&field_script_state).angles[1] += object->delta_y;
+        (*(FieldScriptState *)&field_script_state).angles[2] += object->delta_z;
         frame = state->frame;
         frame++;
         state->frame = frame;
         if (frame == object->count) {
-            (*(Fn80204F8CGlobal *)&field_script_state).angles[0] = object->target_x;
-            (*(Fn80204F8CGlobal *)&field_script_state).angles[1] = object->target_y;
-            (*(Fn80204F8CGlobal *)&field_script_state).angles[2] = object->target_z;
-            (*(Fn80204F8CGlobal *)&field_script_state).active = 0;
+            (*(FieldScriptState *)&field_script_state).angles[0] = object->target_x;
+            (*(FieldScriptState *)&field_script_state).angles[1] = object->target_y;
+            (*(FieldScriptState *)&field_script_state).angles[2] = object->target_z;
+            (*(FieldScriptState *)&field_script_state).active = 0;
             return 0;
         }
     }
 
     if ((masked_flags & 8) != 0) {
-        (*(Fn80204F8CGlobal *)&field_script_state).active = 0;
+        (*(FieldScriptState *)&field_script_state).active = 0;
     }
     return 1;
 }
@@ -7060,7 +6863,7 @@ s32 script_cmd_set_variable12(u32 flags, ParserState *state)
         } else {
             value = ppc_fctiwz(script_eval_expression(&cursor));
         }
-        (*(BattleRouteState *)&field_script_state).selected_1574 = value;
+        (*(FieldScriptState *)&field_script_state).selected_1574 = value;
         state->cursor_1C = GUEST(cursor);
     }
 
@@ -7117,7 +6920,7 @@ s16 script_cmd_camera_pull_back(u32 flags, State *state)
             return 0;
         }
 
-        (*(GlobalState_8020527C *)&field_script_state).active_15CC = 1;
+        (*(FieldScriptState *)&field_script_state).active = 1;
         interpolation = arena_allocate_counted_list0(1, 0x44);
         if (interpolation == 0) {
             debug_print_compiled_out(lbl_802D5088);
@@ -7127,14 +6930,14 @@ s16 script_cmd_camera_pull_back(u32 flags, State *state)
         interpolation->frame_20 = 0;
         interpolation->duration_18 = duration;
         interpolation->scalar_1C = scalar;
-        interpolation->base_x_24 = (*(GlobalState_8020527C *)&field_script_state).vector_18FC.x;
-        interpolation->base_y_28 = (*(GlobalState_8020527C *)&field_script_state).vector_18FC.y;
-        interpolation->base_z_2C = (*(GlobalState_8020527C *)&field_script_state).vector_18FC.z;
+        interpolation->base_x_24 = (*(FieldScriptState *)&field_script_state).vector.x;
+        interpolation->base_y_28 = (*(FieldScriptState *)&field_script_state).vector.y;
+        interpolation->base_z_2C = (*(FieldScriptState *)&field_script_state).vector.z;
         state->cursor_1C = GUEST(cursor);
     }
 
     if ((masked_flags & 2) != 0) {
-        Vec3 transformed;
+        Vec3f transformed;
         f32 progress;
         f32 duration;
         f32 ratio;
@@ -7144,26 +6947,26 @@ s16 script_cmd_camera_pull_back(u32 flags, State *state)
         script_camera_pull_back_vector.scalar_08 = interpolation->scalar_1C;
         vector_rotate_by_angles(&script_camera_pull_back_vector,
                     &transformed,
-                    (*(GlobalState_8020527C *)&field_script_state).angles_1908[0],
-                    (*(GlobalState_8020527C *)&field_script_state).angles_1908[1],
-                    (*(GlobalState_8020527C *)&field_script_state).angles_1908[2]);
+                    (*(FieldScriptState *)&field_script_state).angles[0],
+                    (*(FieldScriptState *)&field_script_state).angles[1],
+                    (*(FieldScriptState *)&field_script_state).angles[2]);
         progress = (f32)interpolation->frame_20;
         duration = (f32)interpolation->duration_18;
         ratio = progress / duration;
-        (*(GlobalState_8020527C *)&field_script_state).vector_18FC.x = interpolation->base_x_24 -
+        (*(FieldScriptState *)&field_script_state).vector.x = interpolation->base_x_24 -
                                      transformed.x * ratio;
-        (*(GlobalState_8020527C *)&field_script_state).vector_18FC.y = interpolation->base_y_28 -
+        (*(FieldScriptState *)&field_script_state).vector.y = interpolation->base_y_28 -
                                      transformed.y * ratio;
-        (*(GlobalState_8020527C *)&field_script_state).vector_18FC.z = interpolation->base_z_2C -
+        (*(FieldScriptState *)&field_script_state).vector.z = interpolation->base_z_2C -
                                      transformed.z * ratio;
         if (interpolation->frame_20++ == interpolation->duration_18) {
-            (*(GlobalState_8020527C *)&field_script_state).active_15CC = 0;
+            (*(FieldScriptState *)&field_script_state).active = 0;
             return 0;
         }
     }
 
     if ((masked_flags & 8) != 0) {
-        (*(GlobalState_8020527C *)&field_script_state).active_15CC = 0;
+        (*(FieldScriptState *)&field_script_state).active = 0;
     }
     return 1;
 }
@@ -7184,7 +6987,7 @@ s16 script_cmd_camera_pull_back(u32 flags, State *state)
  *   the camera's active flag. Steps the cursor past the command.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s16 script_cmd_camera_angles_eased(u32 flags, Fn80204F8CState *state)
+s16 script_cmd_camera_angles_eased(u32 flags, ScriptCmdCameraFacePointState *state)
 {
     s32 value;
     u16 masked_flags;
@@ -7196,7 +6999,7 @@ s16 script_cmd_camera_angles_eased(u32 flags, Fn80204F8CState *state)
     masked_flags = flags;
 
     if ((flags & 1) != 0) {
-        Fn80204F8CObject *object;
+        ScriptCmdCameraFacePointObject *object;
 
         cursor = ((u8 *)skies_host_address(state->cursor));
         script_camera_path_free();
@@ -7212,18 +7015,18 @@ s16 script_cmd_camera_angles_eased(u32 flags, Fn80204F8CState *state)
         }
         state->cursor = skies_guest_address(cursor);
         if (value <= 0 || value == 1) {
-            (*(Fn8020549CGlobal *)&field_script_state).angle_x = first;
-            (*(Fn8020549CGlobal *)&field_script_state).angle_y = second;
-            (*(Fn8020549CGlobal *)&field_script_state).angle_z = third;
+            (*(FieldScriptState *)&field_script_state).angles[0] = first;
+            (*(FieldScriptState *)&field_script_state).angles[1] = second;
+            (*(FieldScriptState *)&field_script_state).angles[2] = third;
             return 0;
         }
 
-        (*(Fn8020549CGlobal *)&field_script_state).active = 1;
+        (*(FieldScriptState *)&field_script_state).active = 1;
         object = arena_allocate_counted_list0(1, 0x1C);
         object->count = value;
-        object->delta_x = (s16)(first - (*(Fn8020549CGlobal *)&field_script_state).angle_x) / value;
-        object->delta_y = (s16)(second - (*(Fn8020549CGlobal *)&field_script_state).angle_y) / value;
-        object->delta_z = (s16)(third - (*(Fn8020549CGlobal *)&field_script_state).angle_z) / value;
+        object->delta_x = (s16)(first - (*(FieldScriptState *)&field_script_state).angles[0]) / value;
+        object->delta_y = (s16)(second - (*(FieldScriptState *)&field_script_state).angles[1]) / value;
+        object->delta_z = (s16)(third - (*(FieldScriptState *)&field_script_state).angles[2]) / value;
         object->target_x = first;
         object->target_y = second;
         object->target_z = third;
@@ -7231,22 +7034,22 @@ s16 script_cmd_camera_angles_eased(u32 flags, Fn80204F8CState *state)
     }
 
     if ((masked_flags & 2) != 0) {
-        Fn80204F8CObject *object = ((Fn80204F8CObject *)skies_host_address(state->object));
+        ScriptCmdCameraFacePointObject *object = ((ScriptCmdCameraFacePointObject *)skies_host_address(state->object));
         s16 frame;
 
-        (*(Fn8020549CGlobal *)&field_script_state).angle_x += object->delta_x;
-        (*(Fn8020549CGlobal *)&field_script_state).angle_y += object->delta_y;
-        (*(Fn8020549CGlobal *)&field_script_state).angle_z += object->delta_z;
+        (*(FieldScriptState *)&field_script_state).angles[0] += object->delta_x;
+        (*(FieldScriptState *)&field_script_state).angles[1] += object->delta_y;
+        (*(FieldScriptState *)&field_script_state).angles[2] += object->delta_z;
         frame = state->frame;
         state->frame = frame + 1;
         if (frame == object->count) {
-            (*(Fn8020549CGlobal *)&field_script_state).active = 0;
+            (*(FieldScriptState *)&field_script_state).active = 0;
             return 0;
         }
     }
 
     if ((masked_flags & 8) != 0) {
-        (*(Fn8020549CGlobal *)&field_script_state).active = 0;
+        (*(FieldScriptState *)&field_script_state).active = 0;
     }
     return 1;
 }
@@ -7270,7 +7073,7 @@ s16 script_cmd_camera_angles_eased(u32 flags, Fn80204F8CState *state)
  * destruct (flag 8), else 0.
  */
 
-s16 script_cmd_camera_effect_end(u32 flags, ParserState_802056A8 *state)
+s16 script_cmd_camera_effect_end(u32 flags, ScriptCmdCameraEffectEndParserState *state)
 {
     s32 value;
     u16 masked_flags = flags;
@@ -8225,9 +8028,9 @@ s16 script_cmd_camera_effect4(u32 flags, ParserState *state)
  * Confirmed: read from the code and the decompiled source; not traced in a run; what
  *   each request field does to the camera is not worked out
  */
-s16 script_cmd_camera_effect3_delayed(u32 flags, ParserState_80206CBC *state)
+s16 script_cmd_camera_effect3_delayed(u32 flags, ScriptCmdCameraEffect3DelayedParserState *state)
 {
-    CommandObject_80206CBC *object;
+    ScriptCmdCameraEffect3DelayedCommandObject *object;
     s32 value;
     u16 masked_flags = flags;
     u8 *cursor;
@@ -8237,7 +8040,7 @@ s16 script_cmd_camera_effect3_delayed(u32 flags, ParserState_80206CBC *state)
 
         script_camera_path_free();
         cursor += 4;
-        object = arena_allocate_counted_list0(1, sizeof(CommandObject_80206CBC));
+        object = arena_allocate_counted_list0(1, sizeof(ScriptCmdCameraEffect3DelayedCommandObject));
         object->first = script_eval_expression(&cursor);
         object->second = script_eval_expression(&cursor);
         object->third = script_eval_expression(&cursor);
@@ -8262,7 +8065,7 @@ s16 script_cmd_camera_effect3_delayed(u32 flags, ParserState_80206CBC *state)
 
     if ((masked_flags & 2) != 0) {
         if (--state->counter_20 == 0) {
-            object = ((CommandObject_80206CBC *)skies_host_address(state->object_30));
+            object = ((ScriptCmdCameraEffect3DelayedCommandObject *)skies_host_address(state->object_30));
             state->counter_20 = 0;
             ((void (*)(int))camera_view_request_start)(3);
             if (3.4028235e38f != object->first) {
@@ -8529,18 +8332,18 @@ s32 script_cmd_camera_pose_from_live(u32 flags, ParserState *context) {
 
         script_camera_path_free();
         context->cursor_1C = GUEST(cursor + 4);
-        first = (*(Fn8020726CSourceState *)&live_camera).snapshot.first;
-        second = (*(Fn8020726CSourceState *)&live_camera).snapshot.second;
-        third = (*(Fn8020726CSourceState *)&live_camera).snapshot.third;
-        fourth = (*(Fn8020726CSourceState *)&live_camera).snapshot.fourth;
-        fifth = (*(Fn8020726CSourceState *)&live_camera).snapshot.fifth;
-        sixth = (*(Fn8020726CSourceState *)&live_camera).snapshot.sixth;
-        (*(Fn8020726CGlobalState *)&field_script_state).snapshot.first = first;
-        (*(Fn8020726CGlobalState *)&field_script_state).snapshot.second = second;
-        (*(Fn8020726CGlobalState *)&field_script_state).snapshot.third = third;
-        (*(Fn8020726CGlobalState *)&field_script_state).snapshot.fourth = fourth;
-        (*(Fn8020726CGlobalState *)&field_script_state).snapshot.fifth = fifth;
-        (*(Fn8020726CGlobalState *)&field_script_state).snapshot.sixth = sixth;
+        first = (*(ScriptCmdCameraPoseFromLiveSourceState *)&live_camera).snapshot.first;
+        second = (*(ScriptCmdCameraPoseFromLiveSourceState *)&live_camera).snapshot.second;
+        third = (*(ScriptCmdCameraPoseFromLiveSourceState *)&live_camera).snapshot.third;
+        fourth = (*(ScriptCmdCameraPoseFromLiveSourceState *)&live_camera).snapshot.fourth;
+        fifth = (*(ScriptCmdCameraPoseFromLiveSourceState *)&live_camera).snapshot.fifth;
+        sixth = (*(ScriptCmdCameraPoseFromLiveSourceState *)&live_camera).snapshot.sixth;
+        (*(ScriptCmdCameraPoseFromLiveGlobalState *)&field_script_state).snapshot.first = first;
+        (*(ScriptCmdCameraPoseFromLiveGlobalState *)&field_script_state).snapshot.second = second;
+        (*(ScriptCmdCameraPoseFromLiveGlobalState *)&field_script_state).snapshot.third = third;
+        (*(ScriptCmdCameraPoseFromLiveGlobalState *)&field_script_state).snapshot.fourth = fourth;
+        (*(ScriptCmdCameraPoseFromLiveGlobalState *)&field_script_state).snapshot.fifth = fifth;
+        (*(ScriptCmdCameraPoseFromLiveGlobalState *)&field_script_state).snapshot.sixth = sixth;
         ((void (*)(s32))camera_view_request_start)(0);
     }
 
@@ -8570,7 +8373,7 @@ s32 script_cmd_camera_end(u32 flags, ParserState *context)
         context->cursor_1C = GUEST(cursor + 4);
         script_tasks_destroy_bulk(cursor);
         script_camera_path_free();
-        (*(GlobalState_8020731C *)&field_script_state).field_15CC = 0;
+        (*(FieldScriptState *)&field_script_state).active = 0;
     }
     return 0;
 }
@@ -8671,16 +8474,16 @@ s32 script_cmd_warp_request_stage(u32 flags, ParserState *context)
  * set, otherwise 0.
  */
 
-s32 script_cmd_start_object_done(u32 flags, ParserState_801FD264* context) {
+s32 script_cmd_start_object_done(u32 flags, ScriptCmdLoadPairTableParserState* context) {
     u16 options;
 
     options = flags;
     if ((flags & 1) != 0) {
-        Fn80207428RelativeRecord* record;
+        ScriptCmdStartObjectDoneRelativeRecord* record;
         u32 relative_offset;
         u8* relative_base;
 
-        record = (Fn80207428RelativeRecord*)HOST(context->cursor);
+        record = (ScriptCmdStartObjectDoneRelativeRecord*)HOST(context->cursor);
         relative_offset = record->offset;
         relative_base = (u8*)&record->offset;
         warp_request_stage_unparsed(relative_base + (s32)relative_offset);
@@ -8808,8 +8611,8 @@ s32 script_cmd_reset_routes(u32 flags, ParserState *state)
     s32 count;
     s32 value;
     u16 identifier;
-    RouteRecord_80207630 *object;
-    RouteRecord_80207630 *route;
+    FieldActor *object;
+    FieldActor *route;
 
     if ((flags & 1) != 0) {
         cursor = (u8 *)HOST(state->cursor_1C);
@@ -8832,7 +8635,7 @@ s32 script_cmd_reset_routes(u32 flags, ParserState *state)
             object = actor_find_by_id(identifier);
             if (actor_has_script_target(object) == 1) {
                 route = actor_script_target(object);
-                route->field_190 = 0.0f;
+                route->step_190 = 0.0f;
             }
         }
         state->cursor_1C = GUEST(cursor);
@@ -8863,12 +8666,12 @@ s32 script_cmd_reset_routes(u32 flags, ParserState *state)
 
 void resource_slots_post_create(u32 arg0, u32 arg1)
 {
-    Fn80207738Record record;
-    Fn80207738Input *input;
+    ResourceSlotsPostCreateRecord record;
+    ResourceSlotsPostCreateInput *input;
     s32 index;
 
     for (index = 0; index < 0x100; index++) {
-        if ((*(Fn80207738Global *)&field_script_state).entries[index].active != 0) {
+        if ((*(ResourceSlotsPostCreateGlobal *)&field_script_state).entries[index].active != 0) {
             /* Retail copies the template to the stack; see the header. */
             input = &lbl_802D4D68;
             record.cursor_1C = GUEST(input);
@@ -8878,7 +8681,7 @@ void resource_slots_post_create(u32 arg0, u32 arg1)
 
             record.field_30 = 0;
             record.field_18 = arg0;
-            if (((s16 (*)(u32, Fn80207738Record *))script_cmd_create_objects_tag0f)(1, &record) == 1) {
+            if (((s16 (*)(u32, ResourceSlotsPostCreateRecord *))script_cmd_create_objects_tag0f)(1, &record) == 1) {
                 record.active = 1;
                 record.field_10 = 0;
                 record.field_08 = 0;
@@ -8910,14 +8713,14 @@ void resource_slots_post_create(u32 arg0, u32 arg1)
  * the object's state is 2. Otherwise it returns 1.
  */
 
-s32 script_cmd_create_objects_tag0f(u32 flags, Fn80207830State *state)
+s32 script_cmd_create_objects_tag0f(u32 flags, ScriptCmdCreateObjectsTag0fState *state)
 {
     s32 value;
     u16 flag_bits;
-    Fn80207830Input *input;
+    ScriptCmdCreateObjectsTag0fInput *input;
     u8 *cursor;
     u8 *values;
-    Fn80207830Object *object;
+    ScriptCmdCreateObjectsTag0fObject *object;
     u32 first_identifier;
     u32 count;
     s32 identifier;
@@ -8926,7 +8729,7 @@ s32 script_cmd_create_objects_tag0f(u32 flags, Fn80207830State *state)
     flag_bits = flags;
 
     if (flags & 1) {
-        input = (Fn80207830Input *)HOST(state->cursor);
+        input = (ScriptCmdCreateObjectsTag0fInput *)HOST(state->cursor);
         cursor = (u8 *)input;
         cursor += 4;
         first_identifier = input->first_identifier;
@@ -8976,7 +8779,7 @@ s32 script_cmd_create_objects_tag0f(u32 flags, Fn80207830State *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80207830Object *)HOST(state->object);
+        object = (ScriptCmdCreateObjectsTag0fObject *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0,
                                         state->handle_arg1,
@@ -9019,15 +8822,15 @@ s32 script_cmd_create_objects_tag0f(u32 flags, Fn80207830State *state)
  * same way. Otherwise it returns 1.
  */
 
-s32 script_cmd_create_event_object(u32 flags, Fn80207A40State *state)
+s32 script_cmd_create_event_object(u32 flags, ScriptCmdCreateEventObjectState *state)
 {
     u16 flag_bits;
     u8 *cursor;
     s32 value;
     s32 i;
     s16 index;
-    Fn80207A40Object *object;
-    Fn80207A40Object *cleanup_object;
+    ScriptCmdCreateEventObjectObject *object;
+    ScriptCmdCreateEventObjectObject *cleanup_object;
 
     flag_bits = (u16)flags;
 
@@ -9043,8 +8846,8 @@ s32 script_cmd_create_event_object(u32 flags, Fn80207A40State *state)
         state->cursor = GUEST(cursor);
         if (value == 0x10000) {
             for (i = 0; i < 0x100; i++) {
-                if ((*(Fn80207A40Global *)&field_script_state).entries[i].active != 0) {
-                    script_task_queue_tag0d((*(Fn80207A40Global *)&field_script_state).entries[i].identifier);
+                if ((*(ScriptCmdCreateEventObjectGlobal *)&field_script_state).entries[i].active != 0) {
+                    script_task_queue_tag0d((*(ScriptCmdCreateEventObjectGlobal *)&field_script_state).entries[i].identifier);
                 }
             }
             return 0;
@@ -9053,7 +8856,7 @@ s32 script_cmd_create_event_object(u32 flags, Fn80207A40State *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80207A40Object *)HOST(state->object_30);
+        object = (ScriptCmdCreateEventObjectObject *)HOST(state->object_30);
         if (state->handle == 0) {
             state->handle = field_message_post(state->type, state->identifier,
                                         state->tagged_id, state->object_2C);
@@ -9064,7 +8867,7 @@ s32 script_cmd_create_event_object(u32 flags, Fn80207A40State *state)
         } else if (object->state == 2) {
             index = script_slot_find_by_id(object->identifier);
             if (index != -1) {
-                (*(Fn80207A40Global *)&field_script_state).entries[index].active = 0;
+                (*(ScriptCmdCreateEventObjectGlobal *)&field_script_state).entries[index].active = 0;
             } else {
                 debug_print_compiled_out(lbl_802D50FC, object->identifier);
             }
@@ -9073,10 +8876,10 @@ s32 script_cmd_create_event_object(u32 flags, Fn80207A40State *state)
     }
 
     if (flag_bits & 8) {
-        cleanup_object = (Fn80207A40Object *)HOST(state->object_30);
+        cleanup_object = (ScriptCmdCreateEventObjectObject *)HOST(state->object_30);
         index = script_slot_find_by_id(cleanup_object->identifier);
         if (index != -1) {
-            (*(Fn80207A40Global *)&field_script_state).entries[index].active = 0;
+            (*(ScriptCmdCreateEventObjectGlobal *)&field_script_state).entries[index].active = 0;
         } else {
             debug_print_compiled_out(lbl_802D50FC, cleanup_object->identifier);
         }
@@ -9144,11 +8947,11 @@ s32 script_cmd_player_change(u32 flags, ParserState *state)
  * returns 1.
  */
 
-s32 script_cmd_post_object_tag1b(u32 flags, Fn8020184CState *state)
+s32 script_cmd_post_object_tag1b(u32 flags, ScriptCmdQueueType6Tag27State *state)
 {
     u16 flag_bits;
     u8 *cursor;
-    Fn80207CD0Object *object;
+    ScriptCmdPostObjectTag1bObject *object;
     s32 value;
     s32 first_identifier;
     s32 second_identifier;
@@ -9195,7 +8998,7 @@ s32 script_cmd_post_object_tag1b(u32 flags, Fn8020184CState *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80207CD0Object *)HOST(state->object);
+        object = (ScriptCmdPostObjectTag1bObject *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -9237,11 +9040,11 @@ s32 script_cmd_post_object_tag1b(u32 flags, Fn8020184CState *state)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-s32 script_cmd_post_object_tag08(int flags_wide, Fn8020184CState *state)
+s32 script_cmd_post_object_tag08(int flags_wide, ScriptCmdQueueType6Tag27State *state)
 {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 *cursor;
-    Fn80207ED0Object *object;
+    ScriptCmdPostObjectTag08Object *object;
     s32 value;
     u16 flag_bits;
 
@@ -9271,7 +9074,7 @@ s32 script_cmd_post_object_tag08(int flags_wide, Fn8020184CState *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80207ED0Object *)HOST(state->object);
+        object = (ScriptCmdPostObjectTag08Object *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -9311,10 +9114,10 @@ s32 script_cmd_post_object_tag08(int flags_wide, Fn8020184CState *state)
  * object's state is 2. Otherwise it returns 1.
  */
 
-s32 script_cmd_post_object_tag05(u32 flags, Fn8020184CState *state)
+s32 script_cmd_post_object_tag05(u32 flags, ScriptCmdQueueType6Tag27State *state)
 {
     u8 *cursor;
-    Fn80208044Object *object;
+    ScriptCmdPostObjectTag05Object *object;
     s32 value;
     u16 flag_bits;
 
@@ -9356,7 +9159,7 @@ s32 script_cmd_post_object_tag05(u32 flags, Fn8020184CState *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80208044Object *)HOST(state->object);
+        object = (ScriptCmdPostObjectTag05Object *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -9396,10 +9199,10 @@ s32 script_cmd_post_object_tag05(u32 flags, Fn8020184CState *state)
  * object's state is 2. Otherwise it returns 1.
  */
 
-s32 script_cmd_post_object_tag04(u32 flags, Fn8020184CState *state)
+s32 script_cmd_post_object_tag04(u32 flags, ScriptCmdQueueType6Tag27State *state)
 {
     u8 *cursor;
-    Fn80208044Object *object;
+    ScriptCmdPostObjectTag05Object *object;
     s32 value;
     u16 flag_bits;
 
@@ -9441,7 +9244,7 @@ s32 script_cmd_post_object_tag04(u32 flags, Fn8020184CState *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80208044Object *)HOST(state->object);
+        object = (ScriptCmdPostObjectTag05Object *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -9479,10 +9282,10 @@ s32 script_cmd_post_object_tag04(u32 flags, Fn8020184CState *state)
  * Otherwise it returns 1.
  */
 
-s32 script_cmd_post_object_tag2d(u32 flags, Fn8020184CState *state)
+s32 script_cmd_post_object_tag2d(u32 flags, ScriptCmdQueueType6Tag27State *state)
 {
     u16 flag_bits;
-    Fn80207830Object *object;
+    ScriptCmdCreateObjectsTag0fObject *object;
     u8 *cursor;
     s32 value;
 
@@ -9520,7 +9323,7 @@ s32 script_cmd_post_object_tag2d(u32 flags, Fn8020184CState *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80207830Object *)HOST(state->object);
+        object = (ScriptCmdCreateObjectsTag0fObject *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -9573,10 +9376,10 @@ s32 script_cmd_post_object_tag2d(u32 flags, Fn8020184CState *state)
  *   speakers, 2026-11-18) the objects whose face it sets just before each line vote the
  *   party's names onto 30000 to 30005, one each (docs/field-scripts.md). Not traced in a run.
  */
-s32 script_cmd_post_object_tag03(u32 flags, Fn8020184CState *state)
+s32 script_cmd_post_object_tag03(u32 flags, ScriptCmdQueueType6Tag27State *state)
 {
     u16 flag_bits;
-    Fn802085CCObject *object;
+    ScriptCmdPostObjectTag03Object *object;
     u8 *cursor;
     s32 value;
 
@@ -9614,7 +9417,7 @@ s32 script_cmd_post_object_tag03(u32 flags, Fn8020184CState *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn802085CCObject *)HOST(state->object);
+        object = (ScriptCmdPostObjectTag03Object *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -9652,10 +9455,10 @@ s32 script_cmd_post_object_tag03(u32 flags, Fn8020184CState *state)
  * Otherwise it returns 1.
  */
 
-s32 script_cmd_post_object_tag11(u32 flags, Fn8020184CState *state)
+s32 script_cmd_post_object_tag11(u32 flags, ScriptCmdQueueType6Tag27State *state)
 {
     u16 flag_bits;
-    Fn80208774Object *object;
+    ScriptCmdPostObjectTag11Object *object;
     u8 *cursor;
     s32 value;
 
@@ -9684,7 +9487,7 @@ s32 script_cmd_post_object_tag11(u32 flags, Fn8020184CState *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80208774Object *)HOST(state->object);
+        object = (ScriptCmdPostObjectTag11Object *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -9719,10 +9522,10 @@ s32 script_cmd_post_object_tag11(u32 flags, Fn8020184CState *state)
  * returns 0. Otherwise it returns 1 when flag bit 3 is clear and 0 when it is set.
  */
 
-s32 script_cmd_create_slot_object(u32 flags, Fn8020184CState *state)
+s32 script_cmd_create_slot_object(u32 flags, ScriptCmdQueueType6Tag27State *state)
 {
     u16 flag_bits;
-    Fn80208774Object *object;
+    ScriptCmdPostObjectTag11Object *object;
     u8 *cursor;
     s32 value;
 
@@ -9744,7 +9547,7 @@ s32 script_cmd_create_slot_object(u32 flags, Fn8020184CState *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80208774Object *)HOST(state->object);
+        object = (ScriptCmdPostObjectTag11Object *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -9753,7 +9556,7 @@ s32 script_cmd_create_slot_object(u32 flags, Fn8020184CState *state)
                 debug_print_compiled_out(lbl_802D52C4, object->identifier);
             }
         } else if (object->state == 2) {
-            (*(Fn802088D8Global *)&field_script_state).entries[object->slot].state = 2;
+            (*(ScriptCmdCreateSlotObjectGlobal *)&field_script_state).entries[object->slot].state = 2;
             return 0;
         }
     }
@@ -9787,10 +9590,10 @@ s32 script_cmd_create_slot_object(u32 flags, Fn8020184CState *state)
  * "ChangeParts": posts a type-6 message (tag 0x0E) for a new 0x44-byte object, retries
  * the post each tick while unhandled, and finishes at object state 2.
  */
-s32 script_cmd_change_parts(u32 flags, Fn8020184CState *state)
+s32 script_cmd_change_parts(u32 flags, ScriptCmdQueueType6Tag27State *state)
 {
     u16 flag_bits;
-    Fn80208A20Object *object;
+    ScriptCmdChangePartsObject *object;
     u8 *cursor;
     s32 value;
     u16 identifier;
@@ -9839,7 +9642,7 @@ s32 script_cmd_change_parts(u32 flags, Fn8020184CState *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80208A20Object *)HOST(state->object);
+        object = (ScriptCmdChangePartsObject *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -9884,11 +9687,11 @@ s32 script_cmd_change_parts(u32 flags, Fn8020184CState *state)
  * "TextChange": posts a type-6 message (tag 0x10) for a new 0x44-byte object, retries
  * the post each tick while unhandled, and finishes at object state 2.
  */
-s32 script_cmd_text_change(u32 flags, Fn8020184CState *state)
+s32 script_cmd_text_change(u32 flags, ScriptCmdQueueType6Tag27State *state)
 {
     u8 *cursor;
     s32 slot;
-    Fn80208774Object *object;
+    ScriptCmdPostObjectTag11Object *object;
     s32 value;
     u16 identifier;
     u16 flag_bits;
@@ -9927,7 +9730,7 @@ s32 script_cmd_text_change(u32 flags, Fn8020184CState *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80208774Object *)HOST(state->object);
+        object = (ScriptCmdPostObjectTag11Object *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -9972,11 +9775,11 @@ s32 script_cmd_text_change(u32 flags, Fn8020184CState *state)
  * "CWait": posts a type-6 message (tag 0x1C) for a new 0x44-byte object, retries
  * the post each tick while unhandled, and finishes at object state 2.
  */
-s32 script_cmd_cwait(u32 flags, Fn8020184CState *state)
+s32 script_cmd_cwait(u32 flags, ScriptCmdQueueType6Tag27State *state)
 {
     u8 *cursor;
     s32 slot;
-    Fn80208774Object *object;
+    ScriptCmdPostObjectTag11Object *object;
     s32 value;
     u16 identifier;
     u16 flag_bits;
@@ -10015,7 +9818,7 @@ s32 script_cmd_cwait(u32 flags, Fn8020184CState *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80208774Object *)HOST(state->object);
+        object = (ScriptCmdPostObjectTag11Object *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -10067,12 +9870,12 @@ s32 script_cmd_cwait(u32 flags, Fn8020184CState *state)
  */
 void script_create_objects_tag1e_all_slots(u32 arg0, u32 arg1)
 {
-    Fn80207738Record record;
-    Fn80207738Input *input;
+    ResourceSlotsPostCreateRecord record;
+    ResourceSlotsPostCreateInput *input;
     s32 index;
 
     for (index = 0; index < 0x100; index++) {
-        if ((*(Fn80207738Global *)&field_script_state).entries[index].active != 0) {
+        if ((*(ResourceSlotsPostCreateGlobal *)&field_script_state).entries[index].active != 0) {
             /* Retail copies the template to the stack; see the header. */
             input = &lbl_802D4D54;
             record.cursor_1C = GUEST(input);
@@ -10082,7 +9885,7 @@ void script_create_objects_tag1e_all_slots(u32 arg0, u32 arg1)
 
             record.field_30 = 0;
             record.field_18 = arg0;
-            if (((s16 (*)(u32, Fn80207738Record *))script_cmd_create_objects_tag1e)(1, &record) == 1) {
+            if (((s16 (*)(u32, ResourceSlotsPostCreateRecord *))script_cmd_create_objects_tag1e)(1, &record) == 1) {
                 record.active = 1;
                 record.field_10 = 0;
                 record.field_08 = 0;
@@ -10114,14 +9917,14 @@ void script_create_objects_tag1e_all_slots(u32 arg0, u32 arg1)
  * the object's state is 2. Otherwise it returns 1.
  */
 
-s32 script_cmd_create_objects_tag1e(u32 flags, Fn80207830State *state)
+s32 script_cmd_create_objects_tag1e(u32 flags, ScriptCmdCreateObjectsTag0fState *state)
 {
     s32 value;
     u16 flag_bits;
-    Fn80207830Input *input;
+    ScriptCmdCreateObjectsTag0fInput *input;
     u8 *cursor;
     u8 *values;
-    Fn80207830Object *object;
+    ScriptCmdCreateObjectsTag0fObject *object;
     u32 first_identifier;
     u32 count;
     s32 identifier;
@@ -10130,7 +9933,7 @@ s32 script_cmd_create_objects_tag1e(u32 flags, Fn80207830State *state)
     flag_bits = flags;
 
     if (flags & 1) {
-        input = (Fn80207830Input *)HOST(state->cursor);
+        input = (ScriptCmdCreateObjectsTag0fInput *)HOST(state->cursor);
         cursor = (u8 *)input;
         cursor += 4;
         first_identifier = input->first_identifier;
@@ -10180,7 +9983,7 @@ s32 script_cmd_create_objects_tag1e(u32 flags, Fn80207830State *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80207830Object *)HOST(state->object);
+        object = (ScriptCmdCreateObjectsTag0fObject *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0,
                                         state->handle_arg1,
@@ -10234,12 +10037,12 @@ s32 script_cmd_create_objects_tag1e(u32 flags, Fn80207830State *state)
  */
 void script_create_objects_tag1d_all_slots(u32 arg0, u32 arg1)
 {
-    Fn80207738Record record;
-    Fn80207738Input *input;
+    ResourceSlotsPostCreateRecord record;
+    ResourceSlotsPostCreateInput *input;
     s32 index;
 
     for (index = 0; index < 0x100; index++) {
-        if ((*(Fn80207738Global *)&field_script_state).entries[index].active != 0) {
+        if ((*(ResourceSlotsPostCreateGlobal *)&field_script_state).entries[index].active != 0) {
             /* Retail copies the template to the stack; see the header. */
             input = &lbl_802D4D40;
             record.cursor_1C = GUEST(input);
@@ -10249,7 +10052,7 @@ void script_create_objects_tag1d_all_slots(u32 arg0, u32 arg1)
 
             record.field_30 = 0;
             record.field_18 = arg0;
-            if (((s16 (*)(u32, Fn80207738Record *))script_cmd_create_objects_tag1d)(1, &record) == 1) {
+            if (((s16 (*)(u32, ResourceSlotsPostCreateRecord *))script_cmd_create_objects_tag1d)(1, &record) == 1) {
                 record.active = 1;
                 record.field_10 = 0;
                 record.field_08 = 0;
@@ -10281,14 +10084,14 @@ void script_create_objects_tag1d_all_slots(u32 arg0, u32 arg1)
  * object's state is 2 (checked even right after a retry). Otherwise it returns 1.
  */
 
-s32 script_cmd_create_objects_tag1d(u32 flags, Fn80209330Record *record)
+s32 script_cmd_create_objects_tag1d(u32 flags, ScriptCmdCreateObjectsTag1dRecord *record)
 {
     u16 flag_bits;
     s32 value;
-    Fn80209330Input *input;
+    ScriptCmdCreateObjectsTag1dInput *input;
     u8 *cursor;
     u8 *values;
-    Fn80209330Object *object;
+    ScriptCmdCreateObjectsTag1dObject *object;
     u32 first;
     u32 count;
     s32 identifier;
@@ -10297,7 +10100,7 @@ s32 script_cmd_create_objects_tag1d(u32 flags, Fn80209330Record *record)
     flag_bits = flags;
 
     if (flags & 1) {
-        input = (Fn80209330Input *)HOST(record->cursor_1C);
+        input = (ScriptCmdCreateObjectsTag1dInput *)HOST(record->cursor_1C);
         cursor = (u8 *)input;
         cursor += 4;
         first = input->field_00;
@@ -10341,7 +10144,7 @@ s32 script_cmd_create_objects_tag1d(u32 flags, Fn80209330Record *record)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80209330Object *)HOST(record->object);
+        object = (ScriptCmdCreateObjectsTag1dObject *)HOST(record->object);
         if (record->field_08 == 0) {
             record->field_08 = field_message_post(record->handle_arg0,
                                            record->handle_arg1,
@@ -10387,11 +10190,11 @@ s32 script_cmd_create_objects_tag1d(u32 flags, Fn80209330Record *record)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-s32 script_cmd_post_object_tag22(int flags_wide, Fn8020184CState *state)
+s32 script_cmd_post_object_tag22(int flags_wide, ScriptCmdQueueType6Tag27State *state)
 {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 *cursor;
-    Fn80209548Object *object;
+    ScriptCmdPostObjectTag22Object *object;
     s32 value;
     u16 flag_bits;
 
@@ -10450,7 +10253,7 @@ s32 script_cmd_post_object_tag22(int flags_wide, Fn8020184CState *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80209548Object *)HOST(state->object);
+        object = (ScriptCmdPostObjectTag22Object *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -10493,11 +10296,11 @@ s32 script_cmd_post_object_tag22(int flags_wide, Fn8020184CState *state)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-s32 script_cmd_post_object_tag2a(int flags_wide, Fn8020184CState *state)
+s32 script_cmd_post_object_tag2a(int flags_wide, ScriptCmdQueueType6Tag27State *state)
 {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 *cursor;
-    Fn802097C0Object *object;
+    ScriptCmdPostObjectTag2aObject *object;
     s32 value;
     u16 flag_bits;
 
@@ -10535,7 +10338,7 @@ s32 script_cmd_post_object_tag2a(int flags_wide, Fn8020184CState *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn802097C0Object *)HOST(state->object);
+        object = (ScriptCmdPostObjectTag2aObject *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -10578,11 +10381,11 @@ s32 script_cmd_post_object_tag2a(int flags_wide, Fn8020184CState *state)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-s32 script_cmd_post_object_tag29(int flags_wide, Fn8020184CState *state)
+s32 script_cmd_post_object_tag29(int flags_wide, ScriptCmdQueueType6Tag27State *state)
 {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 *cursor;
-    Fn80209974Object *object;
+    ScriptCmdPostObjectTag29Object *object;
     s32 value;
     u16 flag_bits;
 
@@ -10631,7 +10434,7 @@ s32 script_cmd_post_object_tag29(int flags_wide, Fn8020184CState *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80209974Object *)HOST(state->object);
+        object = (ScriptCmdPostObjectTag29Object *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -10674,11 +10477,11 @@ s32 script_cmd_post_object_tag29(int flags_wide, Fn8020184CState *state)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-s32 script_cmd_post_object_tag23(int flags_wide, Fn8020184CState *state)
+s32 script_cmd_post_object_tag23(int flags_wide, ScriptCmdQueueType6Tag27State *state)
 {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 *cursor;
-    Fn80209B94Object *object;
+    ScriptCmdPostObjectTag23Object *object;
     s32 value;
     u16 flag_bits;
 
@@ -10719,7 +10522,7 @@ s32 script_cmd_post_object_tag23(int flags_wide, Fn8020184CState *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80209B94Object *)HOST(state->object);
+        object = (ScriptCmdPostObjectTag23Object *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -10761,11 +10564,11 @@ s32 script_cmd_post_object_tag23(int flags_wide, Fn8020184CState *state)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-s32 script_cmd_post_object_tag2c(int flags_wide, Fn8020184CState *state)
+s32 script_cmd_post_object_tag2c(int flags_wide, ScriptCmdQueueType6Tag27State *state)
 {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 *cursor;
-    Fn80208774Object *object;
+    ScriptCmdPostObjectTag11Object *object;
     s32 value;
     u16 flag_bits;
 
@@ -10793,7 +10596,7 @@ s32 script_cmd_post_object_tag2c(int flags_wide, Fn8020184CState *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80208774Object *)HOST(state->object);
+        object = (ScriptCmdPostObjectTag11Object *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -10836,11 +10639,11 @@ s32 script_cmd_post_object_tag2c(int flags_wide, Fn8020184CState *state)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-s32 script_cmd_post_object_tag2b(int flags_wide, Fn8020184CState *state)
+s32 script_cmd_post_object_tag2b(int flags_wide, ScriptCmdQueueType6Tag27State *state)
 {
     u16 flags = (u16)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 *cursor;
-    Fn80207ED0Object *object;
+    ScriptCmdPostObjectTag08Object *object;
     s32 value;
     u16 flag_bits;
 
@@ -10869,7 +10672,7 @@ s32 script_cmd_post_object_tag2b(int flags_wide, Fn8020184CState *state)
     }
 
     if (flag_bits & 2) {
-        object = (Fn80207ED0Object *)HOST(state->object);
+        object = (ScriptCmdPostObjectTag08Object *)HOST(state->object);
         if (state->handle == 0) {
             state->handle = field_message_post(state->handle_arg0, state->handle_arg1,
                                         state->handle_arg2, state->handle_arg3);
@@ -11009,7 +10812,7 @@ s16 script_cmd_route_command_kind2(u32 flags, ParserState *state) {
  * Side effects: writes the variable. Steps the cursor past the command.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s16 script_cmd_variable12_from_query(u32 flags, ParserState_8020A2C8 *state) {
+s16 script_cmd_variable12_from_query(u32 flags, ScriptCmdVariable12FromQueryParserState *state) {
     u16 narrowed_flags = flags;
     u8 *cursor = (u8 *)HOST(state->cursor_1c);
 
@@ -11019,9 +10822,9 @@ s16 script_cmd_variable12_from_query(u32 flags, ParserState_8020A2C8 *state) {
         state->cursor_1c = GUEST(cursor + 4);
         selected = player_action_class();
         if (selected != -1) {
-            (*(BattleRouteState *)&field_script_state).selected_1574 = selected;
+            (*(FieldScriptState *)&field_script_state).selected_1574 = selected;
         } else {
-            (*(BattleRouteState *)&field_script_state).selected_1574 = 0;
+            (*(FieldScriptState *)&field_script_state).selected_1574 = 0;
         }
     }
 
@@ -11056,10 +10859,10 @@ s16 script_cmd_variable12_from_query(u32 flags, ParserState_8020A2C8 *state) {
  * clears the busy word and returns 0. Otherwise it returns 1.
  */
 
-s32 script_cmd_message_payload(u32 flags, Fn8020A338State *state) {
+s32 script_cmd_message_payload(u32 flags, ScriptCmdMessagePayloadState *state) {
     u8 *cursor;
-    Fn8020A338Block *block;
-    Fn8020A338ParsedValues values;
+    ScriptCmdMessagePayloadBlock *block;
+    ScriptCmdMessagePayloadParsedValues values;
     u16 flag_bits;
     u8 *payload;
     char *message_base;
@@ -11096,7 +10899,7 @@ s32 script_cmd_message_payload(u32 flags, Fn8020A338State *state) {
             debug_print_compiled_out(message_base + 0x828);
         }
 
-        (*(Fn8020A338Global *)&field_script_state).field_15C8 = 1;
+        (*(FieldScriptState *)&field_script_state).paused = 1;
         block = arena_allocate_counted_list0(1, 0x10);
         if (block == 0) {
             debug_print_compiled_out(message_base + 0x844);
@@ -11113,11 +10916,11 @@ s32 script_cmd_message_payload(u32 flags, Fn8020A338State *state) {
         }
         block->payload_0C = GUEST(payload);
         skies_event_ask((const char *)payload); /* skies: --trace-events */
-        script_command_post_object_unlinked(state, 5, 0, 1, (*(Fn8020A338Global *)&field_script_state).field_0008, block);
+        script_command_post_object_unlinked(state, 5, 0, 1, (*(FieldScriptState *)&field_script_state).next_id, block);
     }
 
     if (flag_bits & 2) {
-        block = (Fn8020A338Block *)HOST(state->block_30);
+        block = (ScriptCmdMessagePayloadBlock *)HOST(state->block_30);
         if (state->field_08 == 0) {
             state->field_08 = field_message_post(state->field_20, state->field_24,
                                           state->field_28, state->field_2C);
@@ -11126,15 +10929,15 @@ s32 script_cmd_message_payload(u32 flags, Fn8020A338State *state) {
                 debug_print_compiled_out(message_base + 0x860);
             }
         } else if (block->field_00 == 2) {
-            (*(Fn8020A338Global *)&field_script_state).field_15C8 = 0;
-            (*(Fn8020A338Global *)&field_script_state).field_1568 = block->value_08;
+            (*(FieldScriptState *)&field_script_state).paused = 0;
+            (*(FieldScriptState *)&field_script_state).result = block->value_08;
             skies_event_answer(block->value_08); /* skies: --trace-events and the pilot */
             return 0;
         }
     }
 
     if (flag_bits & 8) {
-        (*(Fn8020A338Global *)&field_script_state).field_15C8 = 0;
+        (*(FieldScriptState *)&field_script_state).paused = 0;
         return 0;
     }
 
@@ -11166,11 +10969,11 @@ s32 script_cmd_message_payload(u32 flags, Fn8020A338State *state) {
  * the busy word and returns 0. Otherwise it returns 1.
  */
 
-s32 script_cmd_message_offset(u32 flags, Fn8020A584State *state) {
+s32 script_cmd_message_offset(u32 flags, ScriptCmdMessageOffsetState *state) {
     u8 *cursor;
     u8 *record;
     s32 value;
-    Fn8020A584Block *block;
+    ScriptCmdMessageOffsetBlock *block;
     u8 *payload;
     u16 flag_bits;
 
@@ -11190,7 +10993,7 @@ s32 script_cmd_message_offset(u32 flags, Fn8020A584State *state) {
         cursor = record + 4;
         state->cursor_1C = GUEST(cursor);
 
-        (*(Fn8020A584Global *)&field_script_state).busy_15C8 = 1;
+        (*(FieldScriptState *)&field_script_state).paused = 1;
         block = arena_allocate_counted_list0(1, 0x10);
         if (block == 0) {
             debug_print_compiled_out(lbl_802D5584);
@@ -11200,11 +11003,11 @@ s32 script_cmd_message_offset(u32 flags, Fn8020A584State *state) {
         block->state_00 = 0;
         block->value_08 = value;
         block->payload_0C = GUEST(payload);
-        script_command_post_object_unlinked(state, 5, 0, 1, (*(Fn8020A584Global *)&field_script_state).field_0008, block);
+        script_command_post_object_unlinked(state, 5, 0, 1, (*(FieldScriptState *)&field_script_state).next_id, block);
     }
 
     if (flag_bits & 2) {
-        block = (Fn8020A584Block *)HOST(state->block_30);
+        block = (ScriptCmdMessageOffsetBlock *)HOST(state->block_30);
         if (state->field_08 == 0) {
             state->field_08 = field_message_post(state->field_20, state->field_24,
                                           state->field_28, state->field_2C);
@@ -11213,14 +11016,14 @@ s32 script_cmd_message_offset(u32 flags, Fn8020A584State *state) {
                 debug_print_compiled_out(lbl_802D55A0);
             }
         } else if (block->state_00 == 2) {
-            (*(Fn8020A584Global *)&field_script_state).busy_15C8 = 0;
-            (*(Fn8020A584Global *)&field_script_state).result_1568 = block->value_08;
+            (*(FieldScriptState *)&field_script_state).paused = 0;
+            (*(FieldScriptState *)&field_script_state).result_u32 = block->value_08;
             return 0;
         }
     }
 
     if (flag_bits & 8) {
-        (*(Fn8020A584Global *)&field_script_state).busy_15C8 = 0;
+        (*(FieldScriptState *)&field_script_state).paused = 0;
         return 0;
     }
 
@@ -11271,10 +11074,10 @@ int script_handler_stub_zero(void) {
 /* Script opcode 0x90 ("scptPRINT MES", script_opcode_table handler): post the text after
  * a 9 ... 0x1D label frame as a type-5 message with an optional value, then poll
  * until the message block reports state 2. */
-s32 script_cmd_print_mes(u32 flags, Fn8020A338State *state) {
+s32 script_cmd_print_mes(u32 flags, ScriptCmdMessagePayloadState *state) {
     u8 *cursor;
     u8 *record;
-    Fn8020A734Block *block;
+    ScriptCmdPrintMesBlock *block;
     s32 value;
     u8 *payload;
     char *message_base;
@@ -11311,7 +11114,7 @@ s32 script_cmd_print_mes(u32 flags, Fn8020A338State *state) {
         }
 
         /* Busy flag: a script message is in progress. */
-        (*(Fn8020A734Global *)&field_script_state).field_15C8 = 1;
+        (*(FieldScriptState *)&field_script_state).paused = 1;
         block = arena_allocate_counted_list0(1, 0xC);
         if (block == 0) {
             debug_print_compiled_out(message_base + 0x8A0);
@@ -11328,12 +11131,12 @@ s32 script_cmd_print_mes(u32 flags, Fn8020A338State *state) {
         }
         block->payload_08 = GUEST(payload);
         /* Post as type 5; +0x08 receives the field_message_post queue result, +0x20..+0x2C the post words. */
-        script_command_post_object_unlinked(state, 5, 0, 0, (*(Fn8020A734Global *)&field_script_state).field_0008, block);
+        script_command_post_object_unlinked(state, 5, 0, 0, (*(FieldScriptState *)&field_script_state).next_id, block);
     }
 
     /* Message 2 (tick, from field_script_runtime_tick): retry the post until the queue accepts it, then wait for block state 2 (message finished). */
     if (flag_bits & 2) {
-        block = (Fn8020A734Block *)HOST(state->block_30);
+        block = (ScriptCmdPrintMesBlock *)HOST(state->block_30);
         if (state->field_08 == 0) {
             state->field_08 = field_message_post(state->field_20, state->field_24, state->field_28, state->field_2C);
             state->count_10++;
@@ -11342,14 +11145,14 @@ s32 script_cmd_print_mes(u32 flags, Fn8020A338State *state) {
                 debug_print_compiled_out(message_base + 0x8C0);
             }
         } else if (block->field_00 == 2) {
-            (*(Fn8020A734Global *)&field_script_state).field_15C8 = 0;
+            (*(FieldScriptState *)&field_script_state).paused = 0;
             return 0;
         }
     }
 
     /* Message 8 (destruct): drop the busy flag. */
     if (flag_bits & 8) {
-        (*(Fn8020A734Global *)&field_script_state).field_15C8 = 0;
+        (*(FieldScriptState *)&field_script_state).paused = 0;
         return 0;
     }
 
@@ -11381,10 +11184,10 @@ s32 script_cmd_print_mes(u32 flags, Fn8020A338State *state) {
 
 /* Script opcode 0x18 ("scptPRINT", script_opcode_table handler): post the inline text at
  * record + length as a type-5 message and poll until the block reports state 2. */
-s32 script_cmd_print_text(u32 flags, Fn8020A338State *state) {
+s32 script_cmd_print_text(u32 flags, ScriptCmdMessagePayloadState *state) {
     u32 length;
     u8 *record;
-    Fn8020A938Block *block;
+    ScriptCmdPrintTextBlock *block;
     u8 *payload;
     u16 flag_bits;
 
@@ -11399,7 +11202,7 @@ s32 script_cmd_print_text(u32 flags, Fn8020A338State *state) {
         payload = record + (s32)length;
 
         /* Busy flag: a script message is in progress. */
-        (*(Fn8020A734Global *)&field_script_state).field_15C8 = 1;
+        (*(FieldScriptState *)&field_script_state).paused = 1;
         block = arena_allocate_counted_list0(1, 0xC);
         if (block == 0) {
             debug_print_compiled_out(lbl_802D5628);
@@ -11409,12 +11212,12 @@ s32 script_cmd_print_text(u32 flags, Fn8020A338State *state) {
         block->field_00 = 0;
         block->payload_08 = GUEST(payload);
         /* Post as type 5; +0x08 receives the field_message_post queue result, +0x20..+0x2C the post words. */
-        script_command_post_object_unlinked(state, 5, 0, 0, (*(Fn8020A734Global *)&field_script_state).field_0008, block);
+        script_command_post_object_unlinked(state, 5, 0, 0, (*(FieldScriptState *)&field_script_state).next_id, block);
     }
 
     /* Message 2 (tick, from field_script_runtime_tick): retry the post until the queue accepts it, then wait for block state 2 (message finished). */
     if (flag_bits & 2) {
-        block = (Fn8020A938Block *)HOST(state->block_30);
+        block = (ScriptCmdPrintTextBlock *)HOST(state->block_30);
         if (state->field_08 == 0) {
             state->field_08 = field_message_post(state->field_20, state->field_24, state->field_28, state->field_2C);
             state->count_10++;
@@ -11423,14 +11226,14 @@ s32 script_cmd_print_text(u32 flags, Fn8020A338State *state) {
                 debug_print_compiled_out(lbl_802D55A0);
             }
         } else if (block->field_00 == 2) {
-            (*(Fn8020A734Global *)&field_script_state).field_15C8 = 0;
+            (*(FieldScriptState *)&field_script_state).paused = 0;
             return 0;
         }
     }
 
     /* Message 8 (destruct): drop the busy flag. */
     if (flag_bits & 8) {
-        (*(Fn8020A734Global *)&field_script_state).field_15C8 = 0;
+        (*(FieldScriptState *)&field_script_state).paused = 0;
         return 0;
     }
 

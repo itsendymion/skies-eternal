@@ -16,6 +16,7 @@
 #include "magic_record.h"
 #include "item_record.h"
 #include "game_progress.h"
+#include "battle_cut_record.h"
 
 typedef signed char s8;
 typedef signed short s16;
@@ -26,148 +27,110 @@ typedef unsigned short u16;
 typedef signed int s32;
 typedef double f64;
 
-typedef struct Fn80061FCCAction {
+typedef struct BattleCommandFpFadeTaskAction {
     char pad_00[0x10];
     s16 mode;
     s16 timer_limit;
     s16 duration;
-} Fn80061FCCAction;
+} BattleCommandFpFadeTaskAction;
 
-typedef struct Fn80061FCCWork {
+typedef struct BattleCommandFpFadeTaskWork {
     char pad_00[4];
     GuestPtr action;
     f32 step;
     s16 timer;
-} Fn80061FCCWork;
+} BattleCommandFpFadeTaskWork;
 
-typedef struct Fn80061FCCArg {
+typedef struct BattleCommandFpFadeTaskArg {
     char pad_00[0x18];
     u8 flags;
     u8 state;
     char pad_1A[0xA];
-    Fn80061FCCWork *work;
-} Fn80061FCCArg;
+    BattleCommandFpFadeTaskWork *work;
+} BattleCommandFpFadeTaskArg;
 
-typedef struct Fn80061FCCGlobalState {
-    char pad_00[0x6C];
-    f32 field_6C;
-    char pad_70[0x22];
-    s16 index;
-} Fn80061FCCGlobalState;
-
-typedef struct Fn80061FCCObjectFlags {
-    char pad_00[0xF0];
-    u32 flags;
-} Fn80061FCCObjectFlags;
-
-typedef struct Fn80061FCCObjectInner {
-    char pad_00[0x4C];
-    Fn80061FCCObjectFlags *flags;
-} Fn80061FCCObjectInner;
-
-typedef struct Fn8006228CTask {
+typedef struct BattleCommandTaskSharedCountdownTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-} Fn8006228CTask;
+} BattleCommandTaskSharedCountdownTask;
 
-typedef struct Fn8006228CSharedState {
-    u8 pad_00[0x28];
-    f32 value_28;
-} Fn8006228CSharedState;
-
-typedef struct Fn80062318Value {
+typedef struct BattleCutPublishModeTaskValue {
     u8 pad_00[4];
     u32 value_04;
-} Fn80062318Value;
+} BattleCutPublishModeTaskValue;
 
-typedef struct Fn80062318Resource {
+typedef struct BattleCutPublishModeTaskResource {
     u8 pad_00[6];
     s16 value_06;
     u8 pad_08[0x54];
     GuestPtr value_5C;
     u8 pad_60[8];
     f32 value_68;
-} Fn80062318Resource;
+} BattleCutPublishModeTaskResource;
 
-typedef struct Fn80062318Inner {
+typedef struct BattleCutPublishModeTaskInner {
     u8 pad_00[0x4C];
-    Fn80062318Resource *value_4C;
-} Fn80062318Inner;
+    BattleCutPublishModeTaskResource *value_4C;
+} BattleCutPublishModeTaskInner;
 
-typedef struct Fn80062318Payload {
+typedef struct BattleCutPublishModeTaskPayload {
     GuestPtr context_00;
     s16 value_04;
     s16 value_06;
     s16 value_08;
     s16 value_0A;
-} Fn80062318Payload;
+} BattleCutPublishModeTaskPayload;
 
-typedef struct Fn80062318Task {
+typedef struct BattleCutPublishModeTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn80062318Payload *payload_24;
-} Fn80062318Task;
+    BattleCutPublishModeTaskPayload *payload_24;
+} BattleCutPublishModeTaskTask;
 
-typedef struct Fn80062318SharedState {
-    u8 pad_00[0x88];
-    s16 value_88;
-    s16 value_8A;
-    s16 value_8C;
-} Fn80062318SharedState;
-
-typedef struct Fn80062444Resource {
+typedef struct BattleCommandNomdamageTaskResource {
     u8 pad_00[6];
     s16 value_06;
-} Fn80062444Resource;
+} BattleCommandNomdamageTaskResource;
 
-typedef struct Fn80062444Inner {
+typedef struct BattleCommandNomdamageTaskInner {
     u8 pad_00[0x4C];
-    Fn80062444Resource *value_4C;
-} Fn80062444Inner;
+    BattleCommandNomdamageTaskResource *value_4C;
+} BattleCommandNomdamageTaskInner;
 
-typedef struct Fn80062444Payload {
+typedef struct BattleCommandNomdamageTaskPayload {
     GuestPtr context_00;
     s16 value_04;
     u8 pad_06[2];
-} Fn80062444Payload;
+} BattleCommandNomdamageTaskPayload;
 
-typedef struct Fn80062444Task {
+typedef struct BattleCommandNomdamageTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn80062444Payload *payload_24;
-} Fn80062444Task;
+    BattleCommandNomdamageTaskPayload *payload_24;
+} BattleCommandNomdamageTaskTask;
 
-typedef struct Fn800624FCPayload {
+typedef struct BattleCommandFpDamageTaskPayload {
     GuestPtr context_00;
     f32 value_04;
     f32 value_08;
     s16 value_0C;
     s16 value_0E;
     s16 value_10;
-} Fn800624FCPayload;
+} BattleCommandFpDamageTaskPayload;
 
-typedef struct Fn800624FCTask {
+typedef struct BattleCommandFpDamageTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800624FCPayload *payload_24;
-} Fn800624FCTask;
-
-typedef struct Fn800624FCSharedState {
-    u8 pad_00[0x0C];
-    f32 value_0C;
-    u8 pad_10[8];
-    f32 value_18;
-    u8 pad_1C[4];
-    f32 value_20;
-} Fn800624FCSharedState;
+    BattleCommandFpDamageTaskPayload *payload_24;
+} BattleCommandFpDamageTaskTask;
 
 typedef struct Record {
     u8 pad_00[6];
@@ -195,68 +158,39 @@ typedef struct Task {
     Payload *payload_24;
 } Task;
 
-typedef struct SharedState {
-    u8 pad_00[8];
-    f32 value_08;
-    f32 value_0C;
-    f32 value_10;
-    u8 pad_14[0x14];
-    f32 angle_28;
-    u8 pad_2C[0x14];
-    f32 value_40;
-    f32 value_44;
-    u8 pad_48[0x18];
-    u32 phase_60;
-    u8 pad_64[0x18];
-    u32 flags_7C;
-    u8 pad_80[8];
-    s16 control_88;
-    u8 pad_8A[4];
-    s16 current_mode;
-} SharedState;
-
-typedef struct Fn80062E94Payload {
+typedef struct BattleCommandFpFloatTaskPayload {
     GuestPtr context_00;
     f32 value_04;
     s16 value_08;
     u8 pad_0A[2];
-} Fn80062E94Payload;
+} BattleCommandFpFloatTaskPayload;
 
-typedef struct Fn80062E94Task {
+typedef struct BattleCommandFpFloatTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn80062E94Payload *payload_24;
-} Fn80062E94Task;
+    BattleCommandFpFloatTaskPayload *payload_24;
+} BattleCommandFpFloatTaskTask;
 
-typedef struct Fn80062E94SharedState {
-    u8 pad_00[0x18];
-    f32 value_18;
-    u8 pad_1C[4];
-    f32 value_20;
-    u8 pad_24[0x64];
-    s16 value_88;
-} Fn80062E94SharedState;
-
-typedef struct Fn80062F70RecordValue {
+typedef struct BattleCutSweepCameraTaskRecordValue {
     u8 pad_00[4];
     s32 value_04;
-} Fn80062F70RecordValue;
+} BattleCutSweepCameraTaskRecordValue;
 
-typedef struct Fn80062F70Record {
+typedef struct BattleCutSweepCameraTaskRecord {
     u8 pad_00[6];
     s16 value_06;
     u8 pad_08[0x54];
     GuestPtr value_5C;
-} Fn80062F70Record;
+} BattleCutSweepCameraTaskRecord;
 
-typedef struct Fn80062F70Inner {
+typedef struct BattleCutSweepCameraTaskInner {
     u8 pad_00[0x4C];
-    Fn80062F70Record *value_4C;
-} Fn80062F70Inner;
+    BattleCutSweepCameraTaskRecord *value_4C;
+} BattleCutSweepCameraTaskInner;
 
-typedef struct Fn80062F70Payload {
+typedef struct BattleCutSweepCameraTaskPayload {
     GuestPtr context_00;
     f32 value_04;
     f32 value_08;
@@ -265,72 +199,22 @@ typedef struct Fn80062F70Payload {
     s16 value_10;
     s16 value_12;
     s16 value_14;
-} Fn80062F70Payload;
+} BattleCutSweepCameraTaskPayload;
 
-typedef struct Fn80062F70Node {
+typedef struct BattleCutSweepCameraTaskNode {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn80062F70Payload *payload_24;
-} Fn80062F70Node;
+    BattleCutSweepCameraTaskPayload *payload_24;
+} BattleCutSweepCameraTaskNode;
 
-typedef struct Fn80062F70SharedState {
-    u8 pad_00[0x0C];
-    f32 value_0C;
-    u8 pad_10[8];
-    f32 value_18;
-    u8 pad_1C[4];
-    f32 value_20;
-    u8 pad_24[4];
-    f32 value_28;
-    u8 pad_2C[0x5C];
-    s16 value_88;
-    s16 value_8A;
-    u16 value_8C;
-} Fn80062F70SharedState;
-
-typedef struct Fn800631B0Vec {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn800631B0Vec;
-
-typedef struct Fn800631B0Timing {
+typedef struct BattleCutCarryActorTaskTiming {
     u8 pad_00[0x04];
     u32 frames_04;
-} Fn800631B0Timing;
+} BattleCutCarryActorTaskTiming;
 
-typedef struct Fn800631B0Record {
-    u8 id_00;
-    u8 pad_01[0x03];
-    u8 index_04;
-    u8 pad_05;
-    s16 anim_06;
-    s16 anim_08;
-    u8 pad_0a[0x52];
-    GuestPtr timing_5c;
-    u8 pad_60[0x8C];
-    u32 flags_ec;
-    u32 flags_f0;
-    u8 pad_f4[0x70];
-    f32 alpha_164;
-    u8 pad_168[0x94];
-    GuestPtr matrix_1fc;
-    u8 pad_200[0x08];
-    f32 height_208;
-} Fn800631B0Record;
-
-typedef struct Fn800631B0Actor {
-    u8 pad_00[0x1C];
-    f32 position_1c[3];
-    s32 rotation_28[3];
-    f32 scale_34[3];
-    u8 pad_40[0x0C];
-    Fn800631B0Record *record_4c;
-} Fn800631B0Actor;
-
-typedef struct Fn800631B0Payload {
+typedef struct BattleCutCarryActorTaskPayload {
     GuestPtr context_00;
     f32 start_04[3];
     f32 target_10[3];
@@ -356,41 +240,15 @@ typedef struct Fn800631B0Payload {
     s16 phase_9c;
     s16 timing_9e;
     s32 grounded_a0;
-} Fn800631B0Payload;
+} BattleCutCarryActorTaskPayload;
 
-typedef struct Fn800631B0Node {
+typedef struct BattleCutCarryActorTaskNode {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1a[0x0A];
-    Fn800631B0Payload *payload_24;
-} Fn800631B0Node;
-
-typedef struct Fn800631B0Shared {
-    u8 pad_00[0x04];
-    s32 active_04;
-    Fn800631B0Vec camera_08;
-    u8 pad_14[0x0C];
-    f32 value_20;
-    Fn800631B0Vec focus_24;
-    u8 pad_30[0x10];
-    f32 value_40;
-    u8 pad_44[0x0C];
-    f32 value_50;
-    u8 pad_54[0x18];
-    f32 fade_6c;
-    u8 pad_70[0x0C];
-    u32 flags_7c;
-    u8 pad_80[0x02];
-    s16 value_82;
-    u8 pad_84[0x02];
-    s16 value_86;
-    s16 value_88;
-    s16 value_8a;
-    s16 value_8c;
-    s16 value_8e;
-    s16 index_90;
-} Fn800631B0Shared;
+    BattleCutCarryActorTaskPayload *payload_24;
+} BattleCutCarryActorTaskNode;
 
 typedef struct CallbackPayload {
     GuestPtr context_00;
@@ -408,74 +266,46 @@ typedef struct CallbackNode {
     CallbackPayload *payload_24;
 } CallbackNode;
 
-typedef struct SharedState_80064AC8 {
-    u8 pad_00[0x24];
-    f32 values_24[3];
-    u8 pad_30[0x4C];
-    u32 flags_7C;
-} SharedState_80064AC8;
-
 typedef struct CallbackPayload_80064C00 CallbackPayload_80064C00;
 
 typedef struct CallbackNode_80064C00 CallbackNode_80064C00;
 
 typedef struct SharedTransform SharedTransform;
 
-typedef struct CallbackPayload_80064CA4 {
+typedef struct BattleCommandSetAng2TaskCallbackPayload {
     GuestPtr context_00;
     u8 pad_04[0x38];
     f32 values_3C[3];
     u8 pad_48[0x38];
     s16 value_80;
-} CallbackPayload_80064CA4;
+} BattleCommandSetAng2TaskCallbackPayload;
 
-typedef struct CallbackNode_80064CA4 {
+typedef struct BattleCommandSetAng2TaskCallbackNode {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    CallbackPayload_80064CA4 *payload_24;
-} CallbackNode_80064CA4;
+    BattleCommandSetAng2TaskCallbackPayload *payload_24;
+} BattleCommandSetAng2TaskCallbackNode;
 
-typedef struct SharedState_80064CA4 {
-    u8 pad_00[0x3C];
-    f32 values_3C[3];
-    u8 pad_48[0x34];
-    u32 flags_7C;
-} SharedState_80064CA4;
-
-typedef struct SharedState_80064E38 {
-    u8 pad_00[0x3C];
-    f32 values_3C[3];
-} SharedState_80064E38;
-
-typedef struct CallbackPayload_80064FE0 {
+typedef struct BattleCommandBoundTaskCallbackPayload {
     GuestPtr context_00;
     u8 pad_04[0x60];
     f32 value_64;
     f32 value_68;
     u8 pad_6C[0x14];
     s16 value_80;
-} CallbackPayload_80064FE0;
+} BattleCommandBoundTaskCallbackPayload;
 
-typedef struct CallbackNode_80064FE0 {
+typedef struct BattleCommandBoundTaskCallbackNode {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    CallbackPayload_80064FE0 *payload_24;
-} CallbackNode_80064FE0;
+    BattleCommandBoundTaskCallbackPayload *payload_24;
+} BattleCommandBoundTaskCallbackNode;
 
-typedef struct SharedState_80064FE0 {
-    u8 pad_00[0x0C];
-    f32 value_0C;
-    u8 pad_10[0x50];
-    s32 value_60;
-    u8 pad_64[0x18];
-    u32 flags_7C;
-} SharedState_80064FE0;
-
-typedef struct CallbackPayload_800651D0 {
+typedef struct BattleCommandSetPosTaskCallbackPayload {
     GuestPtr context_00;
     u8 pad_04[4];
     f32 values_08[3];
@@ -488,17 +318,17 @@ typedef struct CallbackPayload_800651D0 {
     s16 value_80;
     u8 pad_82[2];
     s16 value_84;
-} CallbackPayload_800651D0;
+} BattleCommandSetPosTaskCallbackPayload;
 
-typedef struct CallbackNode_800651D0 {
+typedef struct BattleCommandSetPosTaskCallbackNode {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    CallbackPayload_800651D0 *payload_24;
-} CallbackNode_800651D0;
+    BattleCommandSetPosTaskCallbackPayload *payload_24;
+} BattleCommandSetPosTaskCallbackNode;
 
-typedef struct SharedState_800651D0 {
+typedef struct BattleCommandSetPosTaskSharedState {
     u8 pad_00[8];
     f32 values_08[3];
     f32 value_14;
@@ -511,7 +341,7 @@ typedef struct SharedState_800651D0 {
     u32 value_60;
     u8 pad_64[0x18];
     u32 flags_7C;
-} SharedState_800651D0;
+} BattleCommandSetPosTaskSharedState;
 
 typedef struct SharedStateElement {
     u8 pad_00[8];
@@ -520,69 +350,47 @@ typedef struct SharedStateElement {
     f32 value_14;
 } SharedStateElement;
 
-typedef struct Action80065498 {
+typedef struct BattleCutCameraSyncYawAction {
     u8 pad_00[0x06];
     s16 kind_06;
-} Action80065498;
+} BattleCutCameraSyncYawAction;
 
-typedef struct Payload80065498 {
+typedef struct BattleCutCameraSyncYawPayload {
     u8 pad_00[0x2C];
     s32 angle_2C;
     u8 pad_30[0x1C];
-    Action80065498 *action_4C;
-} Payload80065498;
+    BattleCutCameraSyncYawAction *action_4C;
+} BattleCutCameraSyncYawPayload;
 
-typedef struct SharedState80065498 {
-    u8 pad_00[0x08];
-    Fn800631B0Vec rotation_08;
-    u8 pad_14[0x0C];
-    f32 value_20;
-    Fn800631B0Vec target_24;
-    u8 pad_30[0x0C];
-    Fn800631B0Vec rate_3C;
-    u8 pad_48[0x28];
-    s32 angle_70;
-} SharedState80065498;
-
-typedef struct Fn80065608State {
-    char pad_00[0x8e];
-    s16 result;
-    s16 index;
-} Fn80065608State;
-
-typedef struct Fn800656A8List {
+typedef struct BattleCutCopyTextureEntryList {
     char pad_00[8];
     u32 field_08;
-} Fn800656A8List;
+} BattleCutCopyTextureEntryList;
 
-typedef struct Fn800656A8Handle {
+typedef struct BattleCutCopyTextureEntryHandle {
     GuestPtr entries;
-} Fn800656A8Handle;
+} BattleCutCopyTextureEntryHandle;
 
-typedef struct Fn800656A8Slot {
+typedef struct BattleCutCopyTextureEntrySlot {
     char pad_00[8];
     GuestPtr dst;
     char pad_0C[0x3c];
     GuestPtr source;
-} Fn800656A8Slot;
+} BattleCutCopyTextureEntrySlot;
 
-typedef struct Fn800656A8State {
-    GuestPtr root;
-} Fn800656A8State;
-
-typedef struct Fn800657A0Entry {
+typedef struct BattleCutAdvanceAnimationFrameEntry {
     char pad_00[8];
     u32 flags;
     char pad_0C[8];
     f32 step;
-} Fn800657A0Entry;
+} BattleCutAdvanceAnimationFrameEntry;
 
-typedef struct Fn800657A0Count {
+typedef struct BattleCutAdvanceAnimationFrameCount {
     char pad_00[4];
     u32 value;
-} Fn800657A0Count;
+} BattleCutAdvanceAnimationFrameCount;
 
-typedef struct Fn800657A0Object {
+typedef struct BattleCutAdvanceAnimationFrameObject {
     char pad_00[0x5c];
     GuestPtr count;
     char pad_60[8];
@@ -593,25 +401,12 @@ typedef struct Fn800657A0Object {
     GuestPtr entries;
     char pad_E0[0xc];
     u32 flags;
-} Fn800657A0Object;
+} BattleCutAdvanceAnimationFrameObject;
 
-typedef struct Fn800657A0Inner {
+typedef struct BattleCutAdvanceAnimationFrameInner {
     char pad_00[0x4c];
-    Fn800657A0Object* object;
-} Fn800657A0Inner;
-
-typedef struct Fn800657A0State {
-    char pad_00[0x7c];
-    u32 flags;
-    char pad_80[8];
-    s16 mode;
-    s16 lower;
-    s16 upper;
-} Fn800657A0State;
-
-typedef struct Vec {
-    float x, y, z;
-} Vec;
+    BattleCutAdvanceAnimationFrameObject* object;
+} BattleCutAdvanceAnimationFrameInner;
 
 typedef struct Rotation {
     int x, y, z;
@@ -640,7 +435,7 @@ typedef struct RenderState {
     int flag_30;
 } RenderState;
 
-typedef struct Payload_80065AB0 {
+typedef struct BattleCutDrawCharacterPayload {
     char unknown_00[0x6];
     s16 type;
     char unknown_08[0x54];
@@ -666,42 +461,22 @@ typedef struct Payload_80065AB0 {
     GuestPtr model;
     char unknown_1f8[0x4];
     GuestPtr matrix;
-} Payload_80065AB0;
+} BattleCutDrawCharacterPayload;
 
 typedef struct Container {
     char unknown_00[0x8];
     GuestPtr model;
     char unknown_0c[0x10];
-    Vec position;
+    Vec3f position;
     Rotation rotation;
-    Vec scale;
+    Vec3f scale;
     char unknown_40[0x4];
     u8 mode;
     char unknown_45[0x7];
-    Payload_80065AB0 * payload;
+    BattleCutDrawCharacterPayload * payload;
 } Container;
 
-typedef struct Global {
-    char unknown_00[0x8];
-    Vec translation;
-    char unknown_14[0xc];
-    float height;
-    char unknown_24[0x4];
-    float yaw;
-    char unknown_2c[0x10];
-    Vec rotation;
-    char unknown_48[0x8];
-    float roll;
-    char unknown_54[0x18];
-    float visibility;
-    char unknown_70[0xc];
-    u32 flags;
-    char unknown_80[0xe];
-    s16 mode;
-    s16 object_id;
-} Global;
-
-typedef struct Fn80065F1CPayload {
+typedef struct BattleCutObjectTaskPayload {
     char pad_00[0x12];
     s16 state;
     char pad_14[0xd0];
@@ -713,32 +488,26 @@ typedef struct Fn80065F1CPayload {
     s16 field_138;
     char pad_13a[0xbe];
     s16 field_1f8;
-} Fn80065F1CPayload;
+} BattleCutObjectTaskPayload;
 
-typedef struct Fn80065F1CNested {
+typedef struct BattleCutObjectTaskNested {
     char pad_00[0x30];
     void* field_30;
-} Fn80065F1CNested;
+} BattleCutObjectTaskNested;
 
-typedef struct Fn80065F1CContainer {
+typedef struct BattleCutObjectTaskContainer {
     char pad_00[0x10];
     GuestPtr field_10;
     char pad_14[0x38];
-    Fn80065F1CPayload* field_4c;
-} Fn80065F1CContainer;
+    BattleCutObjectTaskPayload* field_4c;
+} BattleCutObjectTaskContainer;
 
-typedef struct Fn80065F1CArg {
+typedef struct BattleCutObjectTaskArg {
     char pad_00[0x24];
-    Fn80065F1CContainer* field_24;
-} Fn80065F1CArg;
+    BattleCutObjectTaskContainer* field_24;
+} BattleCutObjectTaskArg;
 
-typedef struct Fn80066028Target {
-    s8 id_00;
-    char pad_01[0x1DB];
-    GuestPtr link_1DC;
-} Fn80066028Target;
-
-typedef struct Fn80066028Payload {
+typedef struct BattleCutPartnerTaskPayload {
     char pad_00[0x12];
     s16 state_12;
     char pad_14[0xD0];
@@ -747,133 +516,52 @@ typedef struct Fn80066028Payload {
     char pad_E8[8];
     u32 flags_F0;
     char pad_F4[4];
-    Fn800631B0Vec position_F8;
+    Vec3f position_F8;
     char pad_104[0x30];
     u32 field_134;
-} Fn80066028Payload;
+} BattleCutPartnerTaskPayload;
 
-typedef struct Fn80066028Nested {
+typedef struct BattleCutPartnerTaskNested {
     char pad_00[0x30];
     void *field_30;
-} Fn80066028Nested;
+} BattleCutPartnerTaskNested;
 
-typedef struct Fn80066028Container {
+typedef struct BattleCutPartnerTaskContainer {
     char pad_00[0x10];
     GuestPtr field_10;
     char pad_14[8];
-    Fn800631B0Vec position_1C;
+    Vec3f position_1C;
     char pad_28[4];
     s32 field_2C;
     char pad_30[0x1C];
     void *field_4C;
-} Fn80066028Container;
+} BattleCutPartnerTaskContainer;
 
-typedef struct Fn80066028Object {
+typedef struct BattleCutPartnerTaskObject {
     char pad_00[0x24];
-    Fn80066028Container *field_24;
-} Fn80066028Object;
-
-typedef struct Fn80066028Shared {
-    char pad_00[0x6C];
-    f32 timer_6C;
-    char pad_70[0xC];
-    u32 flags_7C;
-    char pad_80[0xE];
-    s16 field_8E;
-    s16 field_90;
-} Fn80066028Shared;
-
-typedef struct BattleState_800662BC {
-    s8 id_00;
-    u8 pad_01[3];
-    s8 group_04;
-    u8 pad_05;
-    s16 mode_06;
-    s16 submode_08;
-    u8 pad_0A[8];
-    s16 state_12;
-    u8 pad_14[0xD0];
-    s16 anim_E4;
-    s16 anim_E6;
-    s16 anim_E8;
-    u8 pad_EA[2];
-    s32 flags_EC;
-    s32 flags_F0;
-    u8 pad_F4[0x28];
-    f32 current_11C;
-    f32 target_120;
-    f32 step_124;
-    u8 pad_128[0xC];
-    s32 done_134;
-    s16 timer_138;
-} BattleState_800662BC;
+    BattleCutPartnerTaskContainer *field_24;
+} BattleCutPartnerTaskObject;
 
 typedef struct Resource {
     u8 pad_00[0x30];
     void *data_30;
 } Resource;
 
-typedef struct Actor {
-    u8 pad_00[0x10];
-    GuestPtr resource_10;
-    u8 pad_14[0x18];
-    s32 angle_2C;
-    u8 pad_30[0x1C];
-    BattleState_800662BC *state_4C;
-} Actor;
-
-typedef struct Object_800662BC {
+typedef struct BattleCutLeadTaskObject {
     u8 pad_00[0x24];
-    Actor *actor_24;
-} Object_800662BC;
-
-typedef struct Camera {
-    u8 pad_00[0x08];
-    Fn800631B0Vec rotation_08;
-    u8 pad_14[0x0C];
-    f32 value_20;
-    Fn800631B0Vec target_24;
-    u8 pad_30[4];
-    f32 speed_34;
-    u8 pad_38[4];
-    Fn800631B0Vec rate_3C;
-    u8 pad_48[0x28];
-    s32 angle_70;
-    u8 pad_74[4];
-    f32 spin_78;
-    s32 flags_7C;
-    u8 pad_80[2];
-    s16 lock_82;
-    u8 pad_84[4];
-    s16 phase_88;
-    u8 pad_8A[4];
-    s16 command_8E;
-    s16 target_90;
-    u8 pad_92[2];
-    s16 view_94;
-} Camera;
+    BattleObject *actor_24;
+} BattleCutLeadTaskObject;
 
 typedef void (*ActorCallback)(void *);
 
-typedef struct Fn800670E4Entry {
+typedef struct BattleCharacterInstallActionCallbackEntry {
     s16 type_00;
     s16 kind_02;
     s16 callback_index_04;
     u8 pad_06[0x06];
     s16 alternate_0C;
     u8 pad_0E[0x0A];
-} Fn800670E4Entry;
-
-typedef struct Fn800670E4Record {
-    u8 pad_000[0xDC];
-    GuestPtr entries_0DC;
-    GuestPtr callback_0E0;
-} Fn800670E4Record;
-
-typedef struct Fn800670E4Outer {
-    u8 pad_00[0x4C];
-    Fn800670E4Record *record_4C;
-} Fn800670E4Outer;
+} BattleCharacterInstallActionCallbackEntry;
 
 typedef struct RecordEntry {
     char pad_00[8];
@@ -881,75 +569,12 @@ typedef struct RecordEntry {
     char pad_0C[0x0C];
 } RecordEntry;
 
-typedef struct Record_8006721C {
-    char pad_000[4];
-    u8 kind_04;
-    char pad_005;
-    s16 type_006;
-    s16 alternate_008;
-    char pad_00A[8];
-    s16 state_012;
-    char pad_014[6];
-    s16 field_01A;
-    s16 previous_type_01C;
-    char pad_01E[2];
-    s16 field_020;
-    char pad_022[0x2E];
-    u32 flags_050;
-    char pad_054[0x88];
-    GuestPtr entries_0DC;
-    char pad_0E0[4];
-    s16 entry_0E4;
-    char pad_0E6[2];
-    s16 previous_entry_0E8;
-    char pad_0EA[2];
-    u32 flags_0EC;
-    u32 flags_0F0;
-    u32 flags_0F4;
-    char pad_0F8[0x3C];
-    s32 callback_data_134;
-} Record_8006721C;
-
-typedef struct Outer {
-    char pad_00[0x4C];
-    Record_8006721C *record_4C;
-} Outer;
-
-typedef struct GlobalState {
-    u32 owner_00;
-    s32 state_04;
-    char pad_08[0x74];
-    u32 flags_7C;
-    char pad_80[0x10];
-    s16 index_90;
-} GlobalState;
-
-typedef struct Fn6782CGlobal {
-    u32 field_00;
-    u32 field_04;
-    char pad_08[0x64];
-    f32 field_6C;
-    char pad_70[0x0c];
-    u32 flags_7C;
-    s16 field_80;
-    s16 field_82;
-    s16 field_84;
-    s16 field_86;
-    s16 field_88;
-    char pad_8A[4];
-    s16 field_8E;
-    s16 index_90;
-    s16 field_92;
-    s16 count_94;
-} Fn6782CGlobal;
-
-typedef struct Fn6782COuter Fn6782COuter;
 typedef struct Fn6782CArg {
     char pad_00[0x18];
     u8 field_18;
     u8 state;
     char pad_1A[0x0a];
-    Fn6782COuter *outer;
+    BattleObject *outer;
 } Fn6782CArg;
 
 typedef struct Fn6782CManager {
@@ -957,66 +582,20 @@ typedef struct Fn6782CManager {
     void *resource;
 } Fn6782CManager;
 
-typedef struct Fn6782CRecord Fn6782CRecord;
-typedef struct Fn6782COuter {
-    char pad_00[0x10];
-    GuestPtr manager;
-    char pad_14[0x08];
-    f32 vector_1c[3];
-    char pad_28[0x1c];
-    u8 mode;
-    char pad_45[7];
-    Fn6782CRecord *inner;
-} Fn6782COuter;
-
 typedef struct Fn6782CContainer {
     char pad_00[0x4c];
-    Fn6782COuter *outer;
+    BattleObject *outer;
 } Fn6782CContainer;
-
-typedef struct Fn6782CRecord {
-    u8 kind;
-    char pad_01[5];
-    s16 type;
-    char pad_08[0x0a];
-    s16 field_12;
-    char pad_14[8];
-    s16 field_1c;
-    char pad_1e[0xc2];
-    GuestPtr callback_e0;
-    s16 value_e4;
-    s16 value_e6;
-    s16 value_e8;
-    char pad_ea[2];
-    u32 flags_ec;
-    u32 flags_f0;
-    char pad_f4[0x40];
-    u32 callback_data_134;
-    char pad_138[0x1c];
-    GuestPtr field_154;
-    GuestPtr field_158;
-    f32 field_15c;
-    char pad_160[0x10];
-    u32 flags_170;
-    u32 flags_174;
-    u32 flags_178;
-    char pad_17c[0x78];
-    GuestPtr model_1f4;
-} Fn6782CRecord;
 
 typedef struct NameTable { const char *names[16]; } NameTable;
 
-typedef struct Fn80067CA4Record {
+typedef struct BattleEffectCharacterCreateRecord {
     u8 pad_00[4];
     s16 kind_04;
     u8 pad_06[0x0A];
     f32 value_10;
     f32 value_14;
-} Fn80067CA4Record;
-
-typedef struct Fn80067CA4Data {
-    u8 words_00[0x4C];
-} Fn80067CA4Data;
+} BattleEffectCharacterCreateRecord;
 
 typedef BattleStdCall Fn80067CA4Source;
 
@@ -1028,7 +607,7 @@ typedef BattleObject Fn80067CA4Inner;
 
 typedef SkiesTask Fn80067CA4Object;
 
-typedef struct Fn80067E8CEntry {
+typedef struct BattleCharacterLoadRecordsFromRegistryEntry {
     s16 type_00;
     s16 subtype_02;
     u32 field_04;
@@ -1036,18 +615,14 @@ typedef struct Fn80067E8CEntry {
     u32 field_0C;
     u32 field_10;
     u32 field_14;
-} Fn80067E8CEntry;
+} BattleCharacterLoadRecordsFromRegistryEntry;
 
-typedef struct Fn80067E8CLookup {
-    u32 words[0x13];
-} Fn80067E8CLookup;
-
-typedef struct Fn80068190Inner {
+typedef struct BattleCupilModelNameInner {
     s16 type;
     s16 state;
-} Fn80068190Inner;
+} BattleCupilModelNameInner;
 
-typedef struct Fn800683D8State {
+typedef struct BattleActionDispatchState {
     u8 pad_00[0x3C];
     s32 result_3C;
     u8 pad_40[4];
@@ -1055,42 +630,42 @@ typedef struct Fn800683D8State {
     s16 value_46;
     s16 value_48;
     s16 value_4A;
-} Fn800683D8State;
+} BattleActionDispatchState;
 
-typedef struct Fn80068778Inner {
+typedef struct BattleActionTimedResult500Inner {
     unsigned char pad_00[0x3C];
     int timer;
     unsigned char pad_40[4];
     s16 first_value;
     s16 second_value;
     s16 third_value;
-} Fn80068778Inner;
+} BattleActionTimedResult500Inner;
 
-typedef struct Fn80068810Inner {
+typedef struct BattleActionEffectWithWeaponLevelInner {
     char pad0[0x3C];
     int word;
     char pad40[4];
     s16 value;
-} Fn80068810Inner;
+} BattleActionEffectWithWeaponLevelInner;
 
 typedef struct PlayerInner {
     u8 pad_00[0x44];
     s16 field_44;
 } PlayerInner;
 
-typedef struct Fn800688E8Inner {
+typedef struct BattleActionHandlerMode2aInner {
     char pad_0[0x3c];
     int word;
     char pad_40[4];
     s16 value;
-} Fn800688E8Inner;
+} BattleActionHandlerMode2aInner;
 
-typedef struct Fn80068944Inner {
+typedef struct BattleActionHandlerMode27Inner {
     char pad[0x44];
     s16 value;
-} Fn80068944Inner;
+} BattleActionHandlerMode27Inner;
 
-typedef struct Fn80068994Inner {
+typedef struct BattleActionHandlerMode49Inner {
     char pad_00[0x3c];
     s32 field_3C;
     char pad_40[4];
@@ -1098,128 +673,128 @@ typedef struct Fn80068994Inner {
     s16 field_46;
     s16 field_48;
     s16 field_4A;
-} Fn80068994Inner;
+} BattleActionHandlerMode49Inner;
 
-typedef struct State80068E20 {
+typedef struct BattleActionSummonAndDismissOthersState {
     unsigned char pad_00[2];
     s16 resource_value;
     unsigned char pad_04[0x40];
     s16 value;
-} State80068E20;
+} BattleActionSummonAndDismissOthersState;
 
-typedef struct Object80068E20 {
+typedef struct BattleActionSummonAndDismissOthersObject {
     unsigned char pad_00[0x18];
     u8 flags;
     unsigned char pad_19[0xB];
-    State80068E20 *state;
-} Object80068E20;
+    BattleActionSummonAndDismissOthersState *state;
+} BattleActionSummonAndDismissOthersObject;
 
-typedef struct State80068F68 {
+typedef struct BattleActionHoldTargetState {
     unsigned char pad_00[0x3C];
     int resource_value;
     unsigned char pad_40[4];
     s16 value;
-} State80068F68;
+} BattleActionHoldTargetState;
 
-typedef struct Middle800690DC {
+typedef struct BattleActionFullRestoreAmountsMiddle {
     unsigned char pad_00[0x3C];
     s32 delta0;
     s32 delta1;
     s16 value;
-} Middle800690DC;
+} BattleActionFullRestoreAmountsMiddle;
 
-typedef struct Fn80069150Payload {
+typedef struct BattleActionItemParametersPayload {
     u8 pad_00[0x3C];
     s32 first_3C;
     s32 second_40;
     s16 flag_44;
-} Fn80069150Payload;
+} BattleActionItemParametersPayload;
 
-typedef struct Middle800691D8 {
+typedef struct BattleActionByteGapAmountMiddle {
     unsigned char pad_00[0x3C];
     s32 delta;
     unsigned char pad_40[4];
     s16 value;
-} Middle800691D8;
+} BattleActionByteGapAmountMiddle;
 
-typedef struct Fn8006922CResult {
+typedef struct BattleActionPublishPowerResult {
     u8 pad_00[0x3C];
     s32 damage_3C;
     u8 pad_40[0x04];
     s16 value_44;
-} Fn8006922CResult;
+} BattleActionPublishPowerResult;
 
-typedef struct Fn800692D8Result {
+typedef struct BattleSummonEnemyResult {
     u8 pad_00[0x44];
     s16 value_44;
-} Fn800692D8Result;
+} BattleSummonEnemyResult;
 
-typedef struct Fn800692D8Stats {
+typedef struct BattleSummonEnemyStats {
     u8 pad_00[0x56];
     s16 cost_56;
-} Fn800692D8Stats;
+} BattleSummonEnemyStats;
 
-typedef struct Fn800692D8Resource {
+typedef struct BattleSummonEnemyResource {
     u8 pad_00[0x18];
     s16 spawn_18;
     u8 pad_1A[0xA];
-} Fn800692D8Resource;
+} BattleSummonEnemyResource;
 
-typedef struct Fn800695A0State {
+typedef struct BattleActionDamageOnRollBitsState {
     char pad_00[0x3c];
     s32 position;
     char pad_40[4];
     s16 value;
-} Fn800695A0State;
+} BattleActionDamageOnRollBitsState;
 
-typedef struct Fn800696A8Actor {
+typedef struct BattleActionStatusRollActor {
     u8 pad_00[0x1C];
     u32 flags_1C;
     u8 pad_20[0x20];
     s16 resistances_40[32];
     s16 stats_80[32];
-} Fn800696A8Actor;
+} BattleActionStatusRollActor;
 
-typedef struct State80069B58 {
+typedef struct BattleActionRolledResultBothState {
     unsigned char pad_00[0x3C];
     s32 result;
     unsigned char pad_40[4];
     s16 value;
-} State80069B58;
+} BattleActionRolledResultBothState;
 
-typedef struct State80069C24 {
+typedef struct BattleActionLookupAmountDoubledState {
     unsigned char pad_00[0x3C];
     s32 position;
     unsigned char pad_40[4];
     s16 value;
-} State80069C24;
+} BattleActionLookupAmountDoubledState;
 
-typedef struct Fn80069DA0State {
+typedef struct BattleActionPowerLookupKind4State {
     u8 pad_00[0x3C];
     s32 result_3C;
     u8 pad_40[4];
     s16 value_44;
-} Fn80069DA0State;
+} BattleActionPowerLookupKind4State;
 
-typedef struct Fn80069E4CResource {
+typedef struct BattleActionPowerLookupResource {
     u8 pad_00[0x18];
     s16 power_18;
     u8 pad_1A[0xA];
-} Fn80069E4CResource;
+} BattleActionPowerLookupResource;
 
-typedef struct Fn80069FF4Object {
+typedef struct BattleActionEffect1eOrStatusRollObject {
     u8 pad_00[0x3C];
     s32 field_3C;
     u8 pad_40[4];
     s16 field_44;
-} Fn80069FF4Object;
+} BattleActionEffect1eOrStatusRollObject;
 
-typedef enum Bool8006A1F4 {
+typedef enum BattleActionEffectCodesFrom12Bool {
     BOOL_8006A1F4_FALSE,
     BOOL_8006A1F4_TRUE
-} Bool8006A1F4;
+} BattleActionEffectCodesFrom12Bool;
 
-typedef struct State8006A2C8 {
+typedef struct BattleActionDamageWithPendingEffectState {
     unsigned char pad_00[0x3C];
     s32 position;
     unsigned char pad_40[4];
@@ -1227,16 +802,16 @@ typedef struct State8006A2C8 {
     s16 pending;
     s16 lower;
     s16 upper;
-} State8006A2C8;
+} BattleActionDamageWithPendingEffectState;
 
-typedef struct Fn8006A388Inner {
+typedef struct BattleActionEffectUnless2100Inner {
     char pad_00[0x3C];
     int word_3C;
     char pad_40[4];
     s16 value_44;
-} Fn8006A388Inner;
+} BattleActionEffectUnless2100Inner;
 
-typedef struct Fn8006A3E4Actor {
+typedef struct BattleActionRollThreeStatusEffectsActor {
     u8 pad_00[0x1C];
     u32 flags_1C;
     u8 pad_20[0x20];
@@ -1250,17 +825,17 @@ typedef struct Fn8006A3E4Actor {
     s16 attack_82;
     u8 pad_84[0x14];
     s16 defense_98;
-} Fn8006A3E4Actor;
+} BattleActionRollThreeStatusEffectsActor;
 
-typedef struct Fn8006A3E4Result {
+typedef struct BattleActionRollThreeStatusEffectsResult {
     u8 pad_00[0x44];
     s16 value_44;
     s16 first_46;
     s16 second_48;
     s16 third_4A;
-} Fn8006A3E4Result;
+} BattleActionRollThreeStatusEffectsResult;
 
-typedef struct Fn8006AA40Inner {
+typedef struct BattleActionStatusRollThenDamage2150Inner {
     char pad_00[0x3C];
     s32 field_3C;
     char pad_40[4];
@@ -1268,14 +843,14 @@ typedef struct Fn8006AA40Inner {
     s16 field_46;
     s16 field_48;
     s16 field_4A;
-} Fn8006AA40Inner;
+} BattleActionStatusRollThenDamage2150Inner;
 
-typedef struct State8006AB6C {
+typedef struct BattleActionLinkedEffectOrDamageState {
     unsigned char pad_00[0x46];
     s16 value;
-} State8006AB6C;
+} BattleActionLinkedEffectOrDamageState;
 
-typedef struct State8006AC68 {
+typedef struct BattleActionStatusRollThenDamage61d0State {
     char pad_00[0x3C];
     s32 position;
     char pad_40[4];
@@ -1283,91 +858,80 @@ typedef struct State8006AC68 {
     s16 pending;
     s16 lower;
     s16 upper;
-} State8006AC68;
+} BattleActionStatusRollThenDamage61d0State;
 
-typedef struct Fn8006AE20Resource {
+typedef struct BattleActionResolvePowerResource {
     u8 pad_00[0x18];
     s16 power_18;
     u8 pad_1A[0x0A];
-} Fn8006AE20Resource;
+} BattleActionResolvePowerResource;
 
-typedef struct Fn8006AFD0Profile {
+typedef struct BattleActionDamageProfile {
     u8 pad_00[0x17];
     s8 element_17;
-} Fn8006AFD0Profile;
+} BattleActionDamageProfile;
 
-typedef struct Fn8006AFD0Result {
+typedef struct BattleActionDamageResult {
     u8 pad_00[0x3C];
     s32 damage_3C;
     u8 pad_40[4];
     s16 value_44;
-} Fn8006AFD0Result;
+} BattleActionDamageResult;
 
-typedef struct Fn8006AFD0Rank {
+typedef struct BattleActionDamageRank {
     u8 pad_00[0x1C];
     s16 bonus_1C;
     u8 pad_1E[4];
-} Fn8006AFD0Rank;
+} BattleActionDamageRank;
 
-_Static_assert(sizeof(Fn80061FCCWork) == 0x10, "battle_command_fp_fade_fp_start allocates the payload at 0x10 retail bytes");
-_Static_assert(__builtin_offsetof(Fn80061FCCObjectInner, flags) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn80061FCCArg, work) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(Fn80062318Resource, value_68) == 0x68, "the battle state keeps retail layout");
-_Static_assert(__builtin_offsetof(Fn80062318Payload, value_04) == 4, "the payload keeps retail layout");
-_Static_assert(__builtin_offsetof(Fn80062318Inner, value_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(sizeof(Fn80062444Payload) == 8, "battle_command_nomdamage_fp_start allocates the payload at 8 retail bytes");
-_Static_assert(__builtin_offsetof(Fn80062444Inner, value_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn80062444Task, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(sizeof(Fn800624FCPayload) == 0x14, "battle_command_fp_damage_fp_start allocates the payload at 0x14 retail bytes");
-_Static_assert(__builtin_offsetof(Fn800624FCTask, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(sizeof(BattleCommandFpFadeTaskWork) == 0x10, "battle_command_fp_fade_fp_start allocates the payload at 0x10 retail bytes");
+_Static_assert(__builtin_offsetof(BattleCommandFpFadeTaskArg, work) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleCutPublishModeTaskResource, value_68) == 0x68, "the battle state keeps retail layout");
+_Static_assert(__builtin_offsetof(BattleCutPublishModeTaskPayload, value_04) == 4, "the payload keeps retail layout");
+_Static_assert(__builtin_offsetof(BattleCutPublishModeTaskInner, value_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(sizeof(BattleCommandNomdamageTaskPayload) == 8, "battle_command_nomdamage_fp_start allocates the payload at 8 retail bytes");
+_Static_assert(__builtin_offsetof(BattleCommandNomdamageTaskInner, value_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleCommandNomdamageTaskTask, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(sizeof(BattleCommandFpDamageTaskPayload) == 0x14, "battle_command_fp_damage_fp_start allocates the payload at 0x14 retail bytes");
+_Static_assert(__builtin_offsetof(BattleCommandFpDamageTaskTask, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
 _Static_assert(sizeof(Payload) == 8, "battle_command_fp_wait_fp_start allocates the payload at 8 retail bytes");
 _Static_assert(__builtin_offsetof(Record, flags_F0) == 0xF0, "the battle state keeps retail layout");
 _Static_assert(__builtin_offsetof(ContextInner, record_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
 _Static_assert(__builtin_offsetof(Task, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(sizeof(Fn80062E94Payload) == 0xC, "battle_command_fp_float_fp_start allocates the payload at 0xC retail bytes");
-_Static_assert(__builtin_offsetof(Fn80062E94Task, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(sizeof(Fn80062F70Payload) == 0x18, "battle_command_fp_drop_fp_start allocates the payload at 0x18 retail bytes");
-_Static_assert(__builtin_offsetof(Fn80062F70Record, value_5C) == 0x5C, "the battle state keeps retail layout");
-_Static_assert(__builtin_offsetof(Fn80062F70Inner, value_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(sizeof(Fn800631B0Payload) == 0xA4, "battle_command_fp_attack_fp_start allocates the payload at 0xA4 retail bytes");
-_Static_assert(__builtin_offsetof(Fn800631B0Record, height_208) == 0x208, "the battle state keeps retail layout");
-_Static_assert(__builtin_offsetof(Fn800631B0Actor, record_4c) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(sizeof(BattleCommandFpFloatTaskPayload) == 0xC, "battle_command_fp_float_fp_start allocates the payload at 0xC retail bytes");
+_Static_assert(__builtin_offsetof(BattleCommandFpFloatTaskTask, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(sizeof(BattleCutSweepCameraTaskPayload) == 0x18, "battle_command_fp_drop_fp_start allocates the payload at 0x18 retail bytes");
+_Static_assert(__builtin_offsetof(BattleCutSweepCameraTaskRecord, value_5C) == 0x5C, "the battle state keeps retail layout");
+_Static_assert(__builtin_offsetof(BattleCutSweepCameraTaskInner, value_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(sizeof(BattleCutCarryActorTaskPayload) == 0xA4, "battle_command_fp_attack_fp_start allocates the payload at 0xA4 retail bytes");
 _Static_assert(__builtin_offsetof(struct CallbackPayload, value_80) == 0x80, "the payload keeps retail layout");
-_Static_assert(__builtin_offsetof(struct Fn80062444Inner, value_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(struct BattleCommandNomdamageTaskInner, value_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
 _Static_assert(__builtin_offsetof(struct CallbackNode, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(struct CallbackPayload_80064CA4, value_80) == 0x80, "the payload keeps retail layout");
-_Static_assert(__builtin_offsetof(struct CallbackNode_80064CA4, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(struct CallbackPayload_80064FE0, value_80) == 0x80, "the payload keeps retail layout");
-_Static_assert(__builtin_offsetof(struct CallbackNode_80064FE0, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(struct CallbackPayload_800651D0, values_08) == 0x08, "the payload keeps retail layout");
-_Static_assert(__builtin_offsetof(struct CallbackPayload_800651D0, value_84) == 0x84, "the payload keeps retail layout");
-_Static_assert(__builtin_offsetof(struct CallbackNode_800651D0, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(Fn800656A8Slot, source) == 0x48, "the model reference keeps retail offsets");
-_Static_assert(sizeof(Fn800656A8List) == 0xC, "texture entries are 0xC retail bytes");
-_Static_assert(__builtin_offsetof(Fn800657A0Object, position) == 0x68, "the battle state keeps retail layout");
-_Static_assert(__builtin_offsetof(Fn800657A0Object, flags) == 0xEC, "the battle state keeps retail layout");
-_Static_assert(__builtin_offsetof(Fn800657A0Inner, object) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Payload_80065AB0, render) == 0x164, "the battle state keeps retail layout");
-_Static_assert(__builtin_offsetof(Payload_80065AB0, matrix) == 0x1FC, "the battle state keeps retail layout");
+_Static_assert(__builtin_offsetof(struct BattleCommandSetAng2TaskCallbackPayload, value_80) == 0x80, "the payload keeps retail layout");
+_Static_assert(__builtin_offsetof(struct BattleCommandSetAng2TaskCallbackNode, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(struct BattleCommandBoundTaskCallbackPayload, value_80) == 0x80, "the payload keeps retail layout");
+_Static_assert(__builtin_offsetof(struct BattleCommandBoundTaskCallbackNode, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(struct BattleCommandSetPosTaskCallbackPayload, values_08) == 0x08, "the payload keeps retail layout");
+_Static_assert(__builtin_offsetof(struct BattleCommandSetPosTaskCallbackPayload, value_84) == 0x84, "the payload keeps retail layout");
+_Static_assert(__builtin_offsetof(struct BattleCommandSetPosTaskCallbackNode, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleCutCopyTextureEntrySlot, source) == 0x48, "the model reference keeps retail offsets");
+_Static_assert(sizeof(BattleCutCopyTextureEntryList) == 0xC, "texture entries are 0xC retail bytes");
+_Static_assert(__builtin_offsetof(BattleCutAdvanceAnimationFrameObject, position) == 0x68, "the battle state keeps retail layout");
+_Static_assert(__builtin_offsetof(BattleCutAdvanceAnimationFrameObject, flags) == 0xEC, "the battle state keeps retail layout");
+_Static_assert(__builtin_offsetof(BattleCutAdvanceAnimationFrameInner, object) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleCutDrawCharacterPayload, render) == 0x164, "the battle state keeps retail layout");
+_Static_assert(__builtin_offsetof(BattleCutDrawCharacterPayload, matrix) == 0x1FC, "the battle state keeps retail layout");
 _Static_assert(__builtin_offsetof(Container, scale) == 0x34, "the model reference keeps retail offsets");
 _Static_assert(__builtin_offsetof(Container, payload) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn80065F1CContainer, field_4c) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn80066028Container, field_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn80066028Target, link_1DC) == 0x1DC, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Actor, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(sizeof(Fn800670E4Record) == 0xE4, "the battle state keeps retail layout");
-_Static_assert(sizeof(Fn800670E4Entry) == 0x18, "records are 0x18 retail bytes");
-_Static_assert(__builtin_offsetof(Fn800670E4Outer, record_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Record_8006721C, callback_data_134) == 0x134, "the battle state keeps retail layout");
-_Static_assert(__builtin_offsetof(Outer, record_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(sizeof(Fn6782CRecord) == 0x1F8, "the battle state view keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn6782COuter, inner) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleCutObjectTaskContainer, field_4c) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleCutPartnerTaskContainer, field_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(sizeof(BattleCharacterInstallActionCallbackEntry) == 0x18, "records are 0x18 retail bytes");
 
 extern EnemyMove enemy_moves[];
 extern char battle_cut_texture_prefixes[];
 extern NameTable battle_cut_character_names;
 extern const char battle_cut_message[];
-extern Fn8006AFD0Rank vyse_titles[];
+extern BattleActionDamageRank vyse_titles[];
 extern void (*effect_character_kind_callbacks[])(void *);
 extern void (*battle_action_handlers[])(s16 source, s16 target, s32 kind, s8 mode);
 extern BattleCommandRecord battle_command_records[];
@@ -1379,7 +943,7 @@ extern SkiesBattleMember *battle_members[];
 extern int skies_easy_battles_holds(int slot);
 extern void *battle_character_tasks[];
 extern BattleGlobals battle_state;
-extern Fn80062318SharedState *battle_cut_record;
+extern BattleCutRecord *battle_cut_record;
 extern u32 lbl_803472F4;
 extern s16 battle_turn_wait_bits;
 extern s16 battle_slot_wait_bits;
@@ -1393,8 +957,8 @@ extern const char lbl_803489A8[];
 extern char lbl_803489B0;
 
 extern f64 __fabs(f64 value);
-extern void battle_match_dispatch_entry_table(const Fn80065F1CArg* arg0, void* arg1);
-extern s16 battle_match_dispatch_temporary_selectors(Fn80066028Object *object, s32 kind, s32 flag, void *data);
+extern void battle_match_dispatch_entry_table(const BattleCutObjectTaskArg* arg0, void* arg1);
+extern s16 battle_match_dispatch_temporary_selectors(BattleCutPartnerTaskObject *object, s32 kind, s32 flag, void *data);
 extern void battle_match_set_group_filter(u16 mode);
 extern s32 battle_resource_register_id(void *entries, s32 key, s32 payload);
 extern void battle_resource_attach_dispatch_pair(void *value, BattleStdRecord *record);
@@ -1404,33 +968,33 @@ extern s32 battle_roll_success_scaled(int attack, int defense, int skill, int el
 extern s32 battle_randomised_threshold_check(int strength, int defense, int resistance, int threshold);
 extern s8 battle_mode_result_code(void);
 extern s32 battle_object_test_state_bit21(u8 index);
-extern s16 battle_object_mode_from_status_bits(Record_8006721C *record);
-extern s16 battle_texture_find_by_prefix(Fn800656A8Handle* handle, char* text);
+extern s16 battle_object_mode_from_status_bits(BattleState *record);
+extern s16 battle_texture_find_by_prefix(BattleCutCopyTextureEntryHandle* handle, char* text);
 extern f32 battle_character_height_above_position(u8 index, f32 *position);
-extern void battle_object_table_float_pair(Fn80066028Object *object, f32 *first, f32 *second);
-extern void battle_character_seed_motion_scalars(Fn80066028Object *object);
-extern void battle_character_draw_shadow_pass(SkiesTask *object, Payload_80065AB0 *payload, Container *container);
+extern void battle_object_table_float_pair(BattleCutPartnerTaskObject *object, f32 *first, f32 *second);
+extern void battle_character_seed_motion_scalars(BattleCutPartnerTaskObject *object);
+extern void battle_character_draw_shadow_pass(SkiesTask *object, BattleCutDrawCharacterPayload *payload, Container *container);
 extern int battle_character_push_draw_context(RenderState *);
 extern void battle_character_pop_draw_context(void);
 extern s32 battle_actor_state_allows_mode(SkiesTask *source);
-extern void battle_character_finish_history_entry(Fn800631B0Record *record);
+extern void battle_character_finish_history_entry(BattleState *record);
 extern void battle_character_last_node_position(void *object, f32 *out);
-extern s16 battle_record_find_entry_30032(Object_800662BC *object, void *data);
+extern s16 battle_record_find_entry_30032(BattleCutLeadTaskObject *object, void *data);
 extern void *battle_character_resolve_partner(SkiesTask *source);
 extern void battle_character_copy_rotation(void *arg0, s8 arg1);
 extern void battle_character_local_position_to_world(void *arg0, s8 arg1);
-extern s8 battle_actor_move_finished(Object_800662BC *object);
-extern void battle_actor_start_motion(Fn80066028Object *object, s16 slot);
-extern s8 battle_actor_choose_record_for_motion(Fn80066028Object *object, s32 kind, s16 *slot, s32 value);
+extern s8 battle_actor_move_finished(BattleCutLeadTaskObject *object);
+extern void battle_actor_start_motion(BattleCutPartnerTaskObject *object, s16 slot);
+extern s8 battle_actor_choose_record_for_motion(BattleCutPartnerTaskObject *object, s32 kind, s16 *slot, s32 value);
 extern s32 battle_character_face_character(u8 index, u8 action);
-extern s32 battle_scene_node_transfer_to_target(Object_800662BC *other, Object_800662BC *object);
-extern s16 battle_record_table_first_type0(Fn80067CA4Record *records);
+extern s32 battle_scene_node_transfer_to_target(BattleCutLeadTaskObject *other, BattleCutLeadTaskObject *object);
+extern s16 battle_record_table_first_type0(BattleEffectCharacterCreateRecord *records);
 extern s32 battle_actor_id_is_current(s32 id);
 extern void battle_actor_substitute_action(s16 *type, s16 *alternate, SkiesTask *source);
 extern void battle_object_prepare_update(void *owner, s16 anim_a, s16 anim_b, s32 flags);
-extern void battle_character_remove_from_registry(void *arg0);
+extern void battle_character_remove_from_registry(void *task);
 extern SkiesTask *battle_character_find_by_id_or_first(s8 index);
-extern s16 battle_slot_capability_code(Record_8006721C *record);
+extern s16 battle_slot_capability_code(BattleState *record);
 extern void battle_wait_fallback_hook_empty(void);
 extern void battle_model_dispatch_op1(void *resource, int mode);
 extern void battle_model_dispatch_op2(void *resource, void *primary, float position, int mode);
@@ -1445,7 +1009,7 @@ extern void battle_string_strip_extension(char *string);
 extern s32 float_step_toward_limit(f32 *current, f32 limit, f32 delta);
 extern void vec3_scaled_gap_reduce(f32 *first, f32 *second, f32 *output);
 extern void battle_vector_copy_words(Rotation *,Rotation *);
-extern void battle_point_rotate_degrees(Fn800631B0Vec *input, f32 *output, s32 *rotation);
+extern void battle_point_rotate_degrees(Vec3f *input, f32 *output, s32 *rotation);
 extern int arena_allocate_filled(void **arg0, s32 arg1, u8 arg2);
 extern s32 battle_resources_ready(void);
 extern void *battle_record_table_find_named_payload(const char *path);
@@ -1454,10 +1018,10 @@ extern void battle_registry_register_name(void *entries, const char *name, s32 o
 extern int battle_resource_has_single_reference(BattleResourceNode *node);
 extern s32 battle_heading_to_point(void *object, f32 x, f32 y);
 extern void battle_vector_copy(f32 *src, f32 *dst);
-extern f32 battle_distance_3d(Fn800631B0Vec *a, Fn800631B0Vec *b);
-extern void ninja_records_allocate_from_object(void *arg0, void **arg1);
-extern BattleResourceNode *battle_model_reference_fill(void *arg0, const char *arg1, Fn80067E8CLookup *buffer, s16 id, u8 mode);
-extern s32 battle_actor_pending_bit31_done(Fn80066028Object *object);
+extern f32 battle_distance_3d(Vec3f *a, Vec3f *b);
+extern void ninja_records_allocate_from_object(void *arg0, void **records);
+extern BattleResourceNode *battle_model_reference_fill(void *path, const char *suffix, BattleModelRef *buffer, s16 id, u8 mode);
+extern s32 battle_actor_pending_bit31_done(BattleCutPartnerTaskObject *object);
 extern void battle_character_restart_looping_motion(SkiesTask *object);
 extern int battle_character_start_action_motion(SkiesTask *context, int action, int slot);
 extern void battle_member_init_enemy(SkiesBattleMember *record, void *config);
@@ -1497,31 +1061,31 @@ extern int render_texture_select_list(void *);
 extern void simple_light2_set_gains(f32 arg0, f32 arg1);
 extern void *memcpy(void *dst, const void *src, u32 size);
 
-void battle_command_fp_fade_task(Fn80061FCCArg *arg0);
-void battle_command_task_shared_countdown(Fn8006228CTask *task);
-void battle_cut_publish_mode_task(Fn80062318Task *task);
-void battle_command_nomdamage_task(Fn80062444Task *task);
-void battle_command_fp_damage_task(Fn800624FCTask *task);
+void battle_command_fp_fade_task(BattleCommandFpFadeTaskArg *arg0);
+void battle_command_task_shared_countdown(BattleCommandTaskSharedCountdownTask *task);
+void battle_cut_publish_mode_task(BattleCutPublishModeTaskTask *task);
+void battle_command_nomdamage_task(BattleCommandNomdamageTaskTask *task);
+void battle_command_fp_damage_task(BattleCommandFpDamageTaskTask *task);
 void battle_command_fp_wait_task(Task *task);
-void battle_command_fp_float_task(Fn80062E94Task *task);
-void battle_cut_sweep_camera_task(Fn80062F70Node *node);
-void battle_cut_carry_actor_task(Fn800631B0Node *node);
+void battle_command_fp_float_task(BattleCommandFpFloatTaskTask *task);
+void battle_cut_sweep_camera_task(BattleCutSweepCameraTaskNode *node);
+void battle_cut_carry_actor_task(BattleCutCarryActorTaskNode *node);
 void battle_command_pub_ang_task(CallbackNode *node);
 void battle_command_init_pos_task(CallbackNode_80064C00 *node);
-void battle_command_set_ang2_task(CallbackNode_80064CA4 *node);
-void battle_command_set_ang1_task(CallbackNode_80064CA4 *node);
-void battle_command_bound_task(CallbackNode_80064FE0 *node);
-void battle_command_set_pos_task(CallbackNode_800651D0 *node);
+void battle_command_set_ang2_task(BattleCommandSetAng2TaskCallbackNode *node);
+void battle_command_set_ang1_task(BattleCommandSetAng2TaskCallbackNode *node);
+void battle_command_bound_task(BattleCommandBoundTaskCallbackNode *node);
+void battle_command_set_pos_task(BattleCommandSetPosTaskCallbackNode *node);
 int battle_main_always_ready(void);
 void battle_cut_camera_sync_yaw(SkiesTask *node, SkiesTask *source);
 void battle_target_classify_record_flags(void);
 void battle_cut_copy_texture_entry(int arg0_wide);
 void battle_cut_advance_animation_frame(SkiesTask* arg0, int index_wide);
 void battle_cut_draw_character(SkiesTask *object, int index_wide);
-void battle_cut_object_task(const Fn80065F1CArg* arg0);
-void battle_cut_partner_task(Fn80066028Object *object);
-void battle_cut_lead_task(Object_800662BC *object);
-s32 battle_character_install_action_callback(Fn800670E4Outer *outer, int type_wide, int alternate_wide, int probe_only_wide);
+void battle_cut_object_task(const BattleCutObjectTaskArg* arg0);
+void battle_cut_partner_task(BattleCutPartnerTaskObject *object);
+void battle_cut_lead_task(BattleCutLeadTaskObject *object);
+s32 battle_character_install_action_callback(BattleObject *outer, int type_wide, int alternate_wide, int probe_only_wide);
 s32 battle_cut_pick_next_action(SkiesTask *source);
 void battle_cut_character_task(Fn6782CArg *task);
 void battle_effect_character_create(Fn80067CA4Context *context);
@@ -1605,24 +1169,24 @@ void battle_action_handler_noop(void);
  * The task ends by decrementing the pending count at battle_state + 0x1C4.
  */
 
-void battle_command_fp_fade_task(Fn80061FCCArg *arg0) {
-    Fn80061FCCWork *work;
-    Fn80061FCCAction *action;
-    Fn80061FCCObjectFlags *flags;
+void battle_command_fp_fade_task(BattleCommandFpFadeTaskArg *arg0) {
+    BattleCommandFpFadeTaskWork *work;
+    BattleCommandFpFadeTaskAction *action;
+    BattleState *flags;
 
-    if ((*(Fn80061FCCGlobalState * *)&battle_cut_record) == 0) {
+    if ((*(BattleCutRecord * *)&battle_cut_record) == 0) {
         arg0->state = 0xFA;
     } else {
         work = arg0->work;
-        action = (Fn80061FCCAction *)HOST(work->action);
-        flags = ((Fn80061FCCObjectInner *)TASK_SLOT0(battle_character_find_by_id_or_first((s8)(*(Fn80061FCCGlobalState * *)&battle_cut_record)->index)))->flags;
+        action = (BattleCommandFpFadeTaskAction *)HOST(work->action);
+        flags = ((BattleObject *)TASK_SLOT0(battle_character_find_by_id_or_first((s8)(*(BattleCutRecord * *)&battle_cut_record)->index_92)))->state;
     }
 
     switch (arg0->state) {
         case 0:
             switch (action->mode) {
             case 0:
-                flags->flags |= 0x80000000;
+                flags->flags_F0 |= 0x80000000;
                 break;
             default:
                 goto after_high_flag;
@@ -1669,21 +1233,21 @@ after_high_flag:
         case 3:
             if (action->mode == 0) {
                 f32 step = work->step;
-                f32 current = (*(Fn80061FCCGlobalState * *)&battle_cut_record)->field_6C;
+                f32 current = (*(BattleCutRecord * *)&battle_cut_record)->fade_6C;
                 f32 limit = -1.0f;
                 f32 value = current - step;
-                (*(Fn80061FCCGlobalState * *)&battle_cut_record)->field_6C = value;
-                if ((*(Fn80061FCCGlobalState * *)&battle_cut_record)->field_6C <= limit) {
-                    (*(Fn80061FCCGlobalState * *)&battle_cut_record)->field_6C = limit;
+                (*(BattleCutRecord * *)&battle_cut_record)->fade_6C = value;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->fade_6C <= limit) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->fade_6C = limit;
                 }
             } else {
                 f32 step = work->step;
-                f32 current = (*(Fn80061FCCGlobalState * *)&battle_cut_record)->field_6C;
+                f32 current = (*(BattleCutRecord * *)&battle_cut_record)->fade_6C;
                 f32 limit = 0.0f;
                 f32 value = current + step;
-                (*(Fn80061FCCGlobalState * *)&battle_cut_record)->field_6C = value;
-                if ((*(Fn80061FCCGlobalState * *)&battle_cut_record)->field_6C >= limit) {
-                    (*(Fn80061FCCGlobalState * *)&battle_cut_record)->field_6C = limit;
+                (*(BattleCutRecord * *)&battle_cut_record)->fade_6C = value;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->fade_6C >= limit) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->fade_6C = limit;
                 }
             }
 
@@ -1695,7 +1259,7 @@ after_high_flag:
 
         case 4:
             if (action->mode == 1) {
-                flags->flags = flags->flags << 1 >> 1;
+                flags->flags_F0 = flags->flags_F0 << 1 >> 1;
             }
             arg0->state = 0xFA;
             /* fallthrough */
@@ -1721,16 +1285,16 @@ after_high_flag:
  * Side effects: writes the shared state and the task.
  * Confirmed: read from the decompiled source and the code; not traced in a run
  */
-void battle_command_task_shared_countdown(Fn8006228CTask *task)
+void battle_command_task_shared_countdown(BattleCommandTaskSharedCountdownTask *task)
 {
     switch (task->state_19) {
     case 0:
         task->state_19 = 1;
         /* fall through */
     case 1:
-        (*(Fn8006228CSharedState * *)&battle_cut_record)->value_28 -= 10.0f;
-        if ((*(Fn8006228CSharedState * *)&battle_cut_record)->value_28 <= 0.0f) {
-            (*(Fn8006228CSharedState * *)&battle_cut_record)->value_28 = 0.0f;
+        (*(BattleCutRecord * *)&battle_cut_record)->target.y -= 10.0f;
+        if ((*(BattleCutRecord * *)&battle_cut_record)->target.y <= 0.0f) {
+            (*(BattleCutRecord * *)&battle_cut_record)->target.y = 0.0f;
             task->state_19 = 3;
         }
         break;
@@ -1764,10 +1328,10 @@ void battle_command_task_shared_countdown(Fn8006228CTask *task)
  * the mode (state 2) and kills the task (state 3).
  */
 
-void battle_cut_publish_mode_task(Fn80062318Task *task)
+void battle_cut_publish_mode_task(BattleCutPublishModeTaskTask *task)
 {
-    Fn80062318Payload *payload = task->payload_24;
-    Fn80062318Resource *resource = ((Fn80062318Inner *)TASK_SLOT0((SkiesTask *)HOST(payload->context_00)))->value_4C;
+    BattleCutPublishModeTaskPayload *payload = task->payload_24;
+    BattleCutPublishModeTaskResource *resource = ((BattleCutPublishModeTaskInner *)TASK_SLOT0((SkiesTask *)HOST(payload->context_00)))->value_4C;
 
     if (task->state_19 != 3 && resource->value_06 != payload->value_04) {
         task->state_19 = 2;
@@ -1776,13 +1340,13 @@ void battle_cut_publish_mode_task(Fn80062318Task *task)
     switch (task->state_19) {
     case 0:
         task->state_19 = 1;
-        battle_cut_record->value_88 = payload->value_06;
-        battle_cut_record->value_8A = payload->value_08;
-        battle_cut_record->value_8C = payload->value_0A;
+        battle_cut_record->phase_88 = payload->value_06;
+        battle_cut_record->lower = payload->value_08;
+        battle_cut_record->upper = payload->value_0A;
 
         switch (payload->value_06) {
         case 2:
-            resource->value_68 = (f32)((Fn80062318Value *)HOST(resource->value_5C))->value_04 - 1.0f;
+            resource->value_68 = (f32)((BattleCutPublishModeTaskValue *)HOST(resource->value_5C))->value_04 - 1.0f;
             break;
         case 3:
             resource->value_68 = (f32)payload->value_08;
@@ -1790,7 +1354,7 @@ void battle_cut_publish_mode_task(Fn80062318Task *task)
         }
         break;
     case 2:
-        battle_cut_record->value_88 = 0;
+        battle_cut_record->phase_88 = 0;
         task->state_19 = 3;
         break;
     case 3:
@@ -1814,11 +1378,11 @@ void battle_cut_publish_mode_task(Fn80062318Task *task)
  * the task.
  */
 
-void battle_command_nomdamage_task(Fn80062444Task *task)
+void battle_command_nomdamage_task(BattleCommandNomdamageTaskTask *task)
 {
-    Fn80062444Payload *payload = task->payload_24;
+    BattleCommandNomdamageTaskPayload *payload = task->payload_24;
 
-    if (((Fn80062444Inner *)TASK_SLOT0((SkiesTask *)HOST(payload->context_00)))->value_4C->value_06 != payload->value_04) {
+    if (((BattleCommandNomdamageTaskInner *)TASK_SLOT0((SkiesTask *)HOST(payload->context_00)))->value_4C->value_06 != payload->value_04) {
         task->state_19 = 2;
     }
 
@@ -1826,9 +1390,9 @@ void battle_command_nomdamage_task(Fn80062444Task *task)
     case 0:
         task->state_19 = 1;
         battle_character_start_action_motion(HOST(payload->context_00), 0x20, -1);
-        battle_cut_record->value_88 = 1;
-        battle_cut_record->value_8A = 0;
-        battle_cut_record->value_8C = 0xF;
+        battle_cut_record->phase_88 = 1;
+        battle_cut_record->lower = 0;
+        battle_cut_record->upper = 0xF;
         break;
     case 2:
     case 3:
@@ -1852,30 +1416,30 @@ void battle_command_nomdamage_task(Fn80062444Task *task)
  * state 2 raises it back to +0x18; then the task ends.
  */
 
-void battle_command_fp_damage_task(Fn800624FCTask *task)
+void battle_command_fp_damage_task(BattleCommandFpDamageTaskTask *task)
 {
-    Fn800624FCPayload *payload = task->payload_24;
+    BattleCommandFpDamageTaskPayload *payload = task->payload_24;
     void *context = HOST(payload->context_00);
 
     switch (task->state_19) {
     case 0:
         task->state_19 = 1;
-        payload->value_04 = ((*(Fn800624FCSharedState * *)&battle_cut_record)->value_18 + (*(Fn800624FCSharedState * *)&battle_cut_record)->value_0C) /
+        payload->value_04 = ((*(BattleCutRecord * *)&battle_cut_record)->value_18 + (*(BattleCutRecord * *)&battle_cut_record)->rotation.y) /
             (f32)payload->value_0E;
-        payload->value_08 = ((*(Fn800624FCSharedState * *)&battle_cut_record)->value_18 + (*(Fn800624FCSharedState * *)&battle_cut_record)->value_0C) /
+        payload->value_08 = ((*(BattleCutRecord * *)&battle_cut_record)->value_18 + (*(BattleCutRecord * *)&battle_cut_record)->rotation.y) /
             (f32)(payload->value_10 - payload->value_0E);
     case 1:
-        (*(Fn800624FCSharedState * *)&battle_cut_record)->value_20 -= payload->value_04;
-        if ((*(Fn800624FCSharedState * *)&battle_cut_record)->value_20 + (*(Fn800624FCSharedState * *)&battle_cut_record)->value_0C <= 0.0f) {
-            (*(Fn800624FCSharedState * *)&battle_cut_record)->value_20 = -(*(Fn800624FCSharedState * *)&battle_cut_record)->value_0C;
+        (*(BattleCutRecord * *)&battle_cut_record)->height -= payload->value_04;
+        if ((*(BattleCutRecord * *)&battle_cut_record)->height + (*(BattleCutRecord * *)&battle_cut_record)->rotation.y <= 0.0f) {
+            (*(BattleCutRecord * *)&battle_cut_record)->height = -(*(BattleCutRecord * *)&battle_cut_record)->rotation.y;
             task->state_19 = 2;
             battle_character_start_action_motion(context, 0xF, -1);
         }
         break;
     case 2:
-        (*(Fn800624FCSharedState * *)&battle_cut_record)->value_20 += payload->value_08;
-        if ((*(Fn800624FCSharedState * *)&battle_cut_record)->value_20 >= (*(Fn800624FCSharedState * *)&battle_cut_record)->value_18) {
-            (*(Fn800624FCSharedState * *)&battle_cut_record)->value_20 = (*(Fn800624FCSharedState * *)&battle_cut_record)->value_18;
+        (*(BattleCutRecord * *)&battle_cut_record)->height += payload->value_08;
+        if ((*(BattleCutRecord * *)&battle_cut_record)->height >= (*(BattleCutRecord * *)&battle_cut_record)->value_18) {
+            (*(BattleCutRecord * *)&battle_cut_record)->height = (*(BattleCutRecord * *)&battle_cut_record)->value_18;
             task->state_19 = 3;
         }
         break;
@@ -1920,21 +1484,21 @@ void battle_command_fp_wait_task(Task *task)
         case 0x1A:
         case 0x1B:
         case 0x1C:
-            (*(SharedState * *)&battle_cut_record)->flags_7C &= 0xBFFFFFFF;
+            (*(BattleCutRecord * *)&battle_cut_record)->flags_7C &= 0xBFFFFFFF;
             record->flags_F0 |= 0x80000000;
-            (*(SharedState * *)&battle_cut_record)->control_88 = 0;
-            (*(SharedState * *)&battle_cut_record)->flags_7C &= 0xF7FFFFFF;
+            (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 0;
+            (*(BattleCutRecord * *)&battle_cut_record)->flags_7C &= 0xF7FFFFFF;
             task->state_19 = 6;
             break;
         default:
-            if ((*(SharedState * *)&battle_cut_record)->current_mode != payload->previous_mode_06) {
-                (*(SharedState * *)&battle_cut_record)->flags_7C &= 0xBFFFFFFF;
+            if ((*(BattleCutRecord * *)&battle_cut_record)->command_8E != payload->previous_mode_06) {
+                (*(BattleCutRecord * *)&battle_cut_record)->flags_7C &= 0xBFFFFFFF;
                 if (record->mode_06 != payload->desired_mode_04 &&
                     task->state_19 != 6) {
                     task->state_19 = 5;
                 } else {
                     task->state_19 = 0;
-                    (*(SharedState * *)&battle_cut_record)->control_88 = 0;
+                    (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 0;
                 }
             }
             break;
@@ -1946,21 +1510,21 @@ void battle_command_fp_wait_task(Task *task)
         case 0x0C:
         case 0x0D:
         case 0x20:
-            (*(SharedState * *)&battle_cut_record)->phase_60 = 0;
-            (*(SharedState * *)&battle_cut_record)->value_0C = 0.0f;
-            (*(SharedState * *)&battle_cut_record)->value_10 = 0.0f;
-            (*(SharedState * *)&battle_cut_record)->value_44 = 0.0f;
-            (*(SharedState * *)&battle_cut_record)->value_40 = 0.0f;
-            (*(SharedState * *)&battle_cut_record)->control_88 = 0;
-            (*(SharedState * *)&battle_cut_record)->flags_7C &= 0xF7FFFFFF;
+            (*(BattleCutRecord * *)&battle_cut_record)->phase = 0;
+            (*(BattleCutRecord * *)&battle_cut_record)->rotation.y = 0.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->rotation.z = 0.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->rate[2] = 0.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->rate[1] = 0.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 0;
+            (*(BattleCutRecord * *)&battle_cut_record)->flags_7C &= 0xF7FFFFFF;
             task->state_19 = 6;
             break;
         case 0x1A:
         case 0x1B:
         case 0x1C:
             record->flags_F0 |= 0x80000000;
-            (*(SharedState * *)&battle_cut_record)->control_88 = 0;
-            (*(SharedState * *)&battle_cut_record)->flags_7C &= 0xF7FFFFFF;
+            (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 0;
+            (*(BattleCutRecord * *)&battle_cut_record)->flags_7C &= 0xF7FFFFFF;
             task->state_19 = 6;
             break;
         default:
@@ -1976,30 +1540,30 @@ void battle_command_fp_wait_task(Task *task)
     switch (task->state_19) {
     case 1:
         task->state_19 = 0;
-        (*(SharedState * *)&battle_cut_record)->value_0C = 0.0f;
-        (*(SharedState * *)&battle_cut_record)->value_44 = 0.0f;
-        (*(SharedState * *)&battle_cut_record)->value_40 = 0.0f;
-        (*(SharedState * *)&battle_cut_record)->control_88 = 0;
-        (*(SharedState * *)&battle_cut_record)->flags_7C &= 0xF7FFFFFF;
+        (*(BattleCutRecord * *)&battle_cut_record)->rotation.y = 0.0f;
+        (*(BattleCutRecord * *)&battle_cut_record)->rate[2] = 0.0f;
+        (*(BattleCutRecord * *)&battle_cut_record)->rate[1] = 0.0f;
+        (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 0;
+        (*(BattleCutRecord * *)&battle_cut_record)->flags_7C &= 0xF7FFFFFF;
         break;
 
     case 2:
-        switch ((*(SharedState * *)&battle_cut_record)->current_mode) {
+        switch ((*(BattleCutRecord * *)&battle_cut_record)->command_8E) {
         case 4:
             done = 0;
-            (*(SharedState * *)&battle_cut_record)->value_0C -= 0.2f;
-            if ((*(SharedState * *)&battle_cut_record)->value_0C <= -3.2f) {
-                (*(SharedState * *)&battle_cut_record)->value_0C = -3.2f;
+            (*(BattleCutRecord * *)&battle_cut_record)->rotation.y -= 0.2f;
+            if ((*(BattleCutRecord * *)&battle_cut_record)->rotation.y <= -3.2f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->rotation.y = -3.2f;
                 done = 1;
             }
-            (*(SharedState * *)&battle_cut_record)->value_10 += 0.2f;
-            if ((*(SharedState * *)&battle_cut_record)->value_10 >= 3.2f) {
-                (*(SharedState * *)&battle_cut_record)->value_10 = 3.2f;
+            (*(BattleCutRecord * *)&battle_cut_record)->rotation.z += 0.2f;
+            if ((*(BattleCutRecord * *)&battle_cut_record)->rotation.z >= 3.2f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->rotation.z = 3.2f;
                 done++;
             }
-            (*(SharedState * *)&battle_cut_record)->angle_28 -= 10.0f;
-            if ((*(SharedState * *)&battle_cut_record)->angle_28 <= 0.0f) {
-                (*(SharedState * *)&battle_cut_record)->angle_28 = 0.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->target.y -= 10.0f;
+            if ((*(BattleCutRecord * *)&battle_cut_record)->target.y <= 0.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->target.y = 0.0f;
                 done++;
             }
             if (done == 3) {
@@ -2013,13 +1577,13 @@ void battle_command_fp_wait_task(Task *task)
         break;
 
     case 3:
-        switch ((*(SharedState * *)&battle_cut_record)->current_mode) {
+        switch ((*(BattleCutRecord * *)&battle_cut_record)->command_8E) {
         case 4:
-            (*(SharedState * *)&battle_cut_record)->value_08 = 4.0f;
-            (*(SharedState * *)&battle_cut_record)->value_40 -= 10.0f;
-            if ((*(SharedState * *)&battle_cut_record)->value_40 <= -90.0f) {
-                (*(SharedState * *)&battle_cut_record)->value_40 = -90.0f;
-                battle_character_start_action_motion(context, 0x1D, (*(SharedState * *)&battle_cut_record)->current_mode);
+            (*(BattleCutRecord * *)&battle_cut_record)->rotation.x = 4.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->rate[1] -= 10.0f;
+            if ((*(BattleCutRecord * *)&battle_cut_record)->rate[1] <= -90.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->rate[1] = -90.0f;
+                battle_character_start_action_motion(context, 0x1D, (*(BattleCutRecord * *)&battle_cut_record)->command_8E);
                 task->state_19 = 3;
             }
             break;
@@ -2030,11 +1594,11 @@ void battle_command_fp_wait_task(Task *task)
         break;
 
     case 0:
-        (*(SharedState * *)&battle_cut_record)->control_88 = 0;
-        (*(SharedState * *)&battle_cut_record)->value_0C = 0.0f;
-        payload->previous_mode_06 = (*(SharedState * *)&battle_cut_record)->current_mode;
+        (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 0;
+        (*(BattleCutRecord * *)&battle_cut_record)->rotation.y = 0.0f;
+        payload->previous_mode_06 = (*(BattleCutRecord * *)&battle_cut_record)->command_8E;
 
-        switch ((*(SharedState * *)&battle_cut_record)->current_mode) {
+        switch ((*(BattleCutRecord * *)&battle_cut_record)->command_8E) {
         case 4:
             task->state_19 = 2;
             battle_character_start_action_motion(context, 2, -1);
@@ -2044,47 +1608,47 @@ void battle_command_fp_wait_task(Task *task)
             battle_character_start_action_motion(context, 2, -1);
             break;
         case 3:
-            flags = (*(SharedState * *)&battle_cut_record)->flags_7C;
-            (*(SharedState * *)&battle_cut_record)->flags_7C = flags | 0x40000000U;
-            (*(SharedState * *)&battle_cut_record)->control_88 = 4;
+            flags = (*(BattleCutRecord * *)&battle_cut_record)->flags_7C;
+            (*(BattleCutRecord * *)&battle_cut_record)->flags_7C = flags | 0x40000000U;
+            (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 4;
         case 1:
         case 7:
-            flags = (*(SharedState * *)&battle_cut_record)->flags_7C;
-            (*(SharedState * *)&battle_cut_record)->flags_7C = flags | 0x08000000U;
+            flags = (*(BattleCutRecord * *)&battle_cut_record)->flags_7C;
+            (*(BattleCutRecord * *)&battle_cut_record)->flags_7C = flags | 0x08000000U;
         default:
-            battle_character_start_action_motion(context, 0x1D, (*(SharedState * *)&battle_cut_record)->current_mode);
+            battle_character_start_action_motion(context, 0x1D, (*(BattleCutRecord * *)&battle_cut_record)->command_8E);
             task->state_19 = 4;
             break;
         }
 
         /* fall through */
     case 4:
-        if ((*(SharedState * *)&battle_cut_record)->current_mode != payload->previous_mode_06) {
+        if ((*(BattleCutRecord * *)&battle_cut_record)->command_8E != payload->previous_mode_06) {
             task->state_19 = 1;
         }
-        switch ((*(SharedState * *)&battle_cut_record)->current_mode) {
+        switch ((*(BattleCutRecord * *)&battle_cut_record)->command_8E) {
         case -1:
         case 6:
-            (*(SharedState * *)&battle_cut_record)->angle_28 -= 5.0f;
-            while ((*(SharedState * *)&battle_cut_record)->angle_28 < 0.0f) {
-                (*(SharedState * *)&battle_cut_record)->angle_28 += 360.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->target.y -= 5.0f;
+            while ((*(BattleCutRecord * *)&battle_cut_record)->target.y < 0.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->target.y += 360.0f;
             }
-            (*(SharedState * *)&battle_cut_record)->value_0C =
-                0.5f * angle_sine_16bit((s32)(*(SharedState * *)&battle_cut_record)->phase_60);
-            (*(SharedState * *)&battle_cut_record)->phase_60 += 0x5B0;
+            (*(BattleCutRecord * *)&battle_cut_record)->rotation.y =
+                0.5f * angle_sine_16bit((s32)(*(BattleCutRecord * *)&battle_cut_record)->phase);
+            (*(BattleCutRecord * *)&battle_cut_record)->phase += 0x5B0;
             break;
         case 1:
         case 7:
-            (*(SharedState * *)&battle_cut_record)->angle_28 -= 2.5f;
-            while ((*(SharedState * *)&battle_cut_record)->angle_28 < 0.0f) {
-                (*(SharedState * *)&battle_cut_record)->angle_28 += 360.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->target.y -= 2.5f;
+            while ((*(BattleCutRecord * *)&battle_cut_record)->target.y < 0.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->target.y += 360.0f;
             }
-            (*(SharedState * *)&battle_cut_record)->value_0C =
-                2.0f * angle_sine_16bit((s32)(*(SharedState * *)&battle_cut_record)->phase_60);
-            (*(SharedState * *)&battle_cut_record)->phase_60 += 0x2D8;
-            (*(SharedState * *)&battle_cut_record)->value_44 -= 2.0f;
-            if ((*(SharedState * *)&battle_cut_record)->value_44 < 0.0f) {
-                (*(SharedState * *)&battle_cut_record)->value_44 += 360.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->rotation.y =
+                2.0f * angle_sine_16bit((s32)(*(BattleCutRecord * *)&battle_cut_record)->phase);
+            (*(BattleCutRecord * *)&battle_cut_record)->phase += 0x2D8;
+            (*(BattleCutRecord * *)&battle_cut_record)->rate[2] -= 2.0f;
+            if ((*(BattleCutRecord * *)&battle_cut_record)->rate[2] < 0.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->rate[2] += 360.0f;
             }
             break;
         case 3:
@@ -2095,75 +1659,75 @@ void battle_command_fp_wait_task(Task *task)
     case 5:
         switch (payload->previous_mode_06) {
         case 3:
-            (*(SharedState * *)&battle_cut_record)->control_88 = 0;
+            (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 0;
             task->state_19 = 6;
             break;
         case 1:
         case 7:
             done = 0;
-            if (0.0f == (*(SharedState * *)&battle_cut_record)->value_0C ||
+            if (0.0f == (*(BattleCutRecord * *)&battle_cut_record)->rotation.y ||
                 record->mode_06 == 0x0C) {
                 done = 1;
-            } else if ((*(SharedState * *)&battle_cut_record)->value_0C > 0.0f) {
-                (*(SharedState * *)&battle_cut_record)->value_0C =
-                    2.0f * angle_sine_16bit((s32)(*(SharedState * *)&battle_cut_record)->phase_60);
-                (*(SharedState * *)&battle_cut_record)->phase_60 += 0x71C;
-                if ((*(SharedState * *)&battle_cut_record)->value_0C <= 0.0f) {
-                    (*(SharedState * *)&battle_cut_record)->phase_60 = 0;
-                    (*(SharedState * *)&battle_cut_record)->value_0C = 0.0f;
+            } else if ((*(BattleCutRecord * *)&battle_cut_record)->rotation.y > 0.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->rotation.y =
+                    2.0f * angle_sine_16bit((s32)(*(BattleCutRecord * *)&battle_cut_record)->phase);
+                (*(BattleCutRecord * *)&battle_cut_record)->phase += 0x71C;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->rotation.y <= 0.0f) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->phase = 0;
+                    (*(BattleCutRecord * *)&battle_cut_record)->rotation.y = 0.0f;
                     done = 1;
                 }
             } else {
-                (*(SharedState * *)&battle_cut_record)->value_0C =
-                    2.0f * angle_sine_16bit((s32)(*(SharedState * *)&battle_cut_record)->phase_60);
-                (*(SharedState * *)&battle_cut_record)->phase_60 += 0x71C;
-                if ((*(SharedState * *)&battle_cut_record)->value_0C >= 0.0f) {
-                    (*(SharedState * *)&battle_cut_record)->phase_60 = 0;
-                    (*(SharedState * *)&battle_cut_record)->value_0C = 0.0f;
+                (*(BattleCutRecord * *)&battle_cut_record)->rotation.y =
+                    2.0f * angle_sine_16bit((s32)(*(BattleCutRecord * *)&battle_cut_record)->phase);
+                (*(BattleCutRecord * *)&battle_cut_record)->phase += 0x71C;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->rotation.y >= 0.0f) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->phase = 0;
+                    (*(BattleCutRecord * *)&battle_cut_record)->rotation.y = 0.0f;
                     done = 1;
                 }
             }
-            if ((*(SharedState * *)&battle_cut_record)->value_44 <= 0.0f) {
-                (*(SharedState * *)&battle_cut_record)->value_44 = 0.0f;
+            if ((*(BattleCutRecord * *)&battle_cut_record)->rate[2] <= 0.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->rate[2] = 0.0f;
                 done++;
             } else {
-                (*(SharedState * *)&battle_cut_record)->value_44 -= 10.0f;
+                (*(BattleCutRecord * *)&battle_cut_record)->rate[2] -= 10.0f;
             }
             if (done == 2) {
-                (*(SharedState * *)&battle_cut_record)->control_88 = 0;
-                (*(SharedState * *)&battle_cut_record)->flags_7C &= 0xF7FFFFFF;
+                (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 0;
+                (*(BattleCutRecord * *)&battle_cut_record)->flags_7C &= 0xF7FFFFFF;
                 task->state_19 = 6;
             }
             break;
         case 4:
             if (record->mode_06 == 0x0C) {
-                (*(SharedState * *)&battle_cut_record)->control_88 = 0;
+                (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 0;
                 task->state_19 = 6;
             } else {
                 done = 0;
-                (*(SharedState * *)&battle_cut_record)->value_0C += 0.2f;
-                if ((*(SharedState * *)&battle_cut_record)->value_0C >= 0.0f) {
-                    (*(SharedState * *)&battle_cut_record)->value_0C = 0.0f;
+                (*(BattleCutRecord * *)&battle_cut_record)->rotation.y += 0.2f;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->rotation.y >= 0.0f) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->rotation.y = 0.0f;
                     done = 1;
                 }
-                (*(SharedState * *)&battle_cut_record)->value_10 -= 0.2f;
-                if ((*(SharedState * *)&battle_cut_record)->value_10 <= 0.0f) {
-                    (*(SharedState * *)&battle_cut_record)->value_10 = 0.0f;
+                (*(BattleCutRecord * *)&battle_cut_record)->rotation.z -= 0.2f;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->rotation.z <= 0.0f) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->rotation.z = 0.0f;
                     done++;
                 }
-                (*(SharedState * *)&battle_cut_record)->value_40 += 10.0f;
-                if ((*(SharedState * *)&battle_cut_record)->value_40 >= 0.0f) {
-                    (*(SharedState * *)&battle_cut_record)->value_40 = 0.0f;
+                (*(BattleCutRecord * *)&battle_cut_record)->rate[1] += 10.0f;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->rate[1] >= 0.0f) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->rate[1] = 0.0f;
                     done++;
                 }
                 if (done == 3) {
                     task->state_19 = 6;
-                    (*(SharedState * *)&battle_cut_record)->control_88 = 0;
+                    (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 0;
                 }
             }
             break;
         default:
-            (*(SharedState * *)&battle_cut_record)->control_88 = 0;
+            (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 0;
             task->state_19 = 6;
             break;
         }
@@ -2189,21 +1753,21 @@ void battle_command_fp_wait_task(Task *task)
  * +0x18; states 2 and 3 end the task.
  */
 
-void battle_command_fp_float_task(Fn80062E94Task *task)
+void battle_command_fp_float_task(BattleCommandFpFloatTaskTask *task)
 {
-    Fn80062E94Payload *payload = task->payload_24;
+    BattleCommandFpFloatTaskPayload *payload = task->payload_24;
 
     switch (task->state_19) {
     case 0:
         task->state_19 = 1;
-        (*(Fn80062E94SharedState * *)&battle_cut_record)->value_88 = 0;
-        payload->value_04 = (f32)(((*(Fn80062E94SharedState * *)&battle_cut_record)->value_18 - (*(Fn80062E94SharedState * *)&battle_cut_record)->value_20) /
+        (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 0;
+        payload->value_04 = (f32)(((*(BattleCutRecord * *)&battle_cut_record)->value_18 - (*(BattleCutRecord * *)&battle_cut_record)->height) /
                                   (f32)payload->value_08);
         /* fall through */
     case 1:
-        (*(Fn80062E94SharedState * *)&battle_cut_record)->value_20 += payload->value_04;
-        if ((*(Fn80062E94SharedState * *)&battle_cut_record)->value_20 >= (*(Fn80062E94SharedState * *)&battle_cut_record)->value_18) {
-            (*(Fn80062E94SharedState * *)&battle_cut_record)->value_20 = (*(Fn80062E94SharedState * *)&battle_cut_record)->value_18;
+        (*(BattleCutRecord * *)&battle_cut_record)->height += payload->value_04;
+        if ((*(BattleCutRecord * *)&battle_cut_record)->height >= (*(BattleCutRecord * *)&battle_cut_record)->value_18) {
+            (*(BattleCutRecord * *)&battle_cut_record)->height = (*(BattleCutRecord * *)&battle_cut_record)->value_18;
             task->state_19 = 2;
         }
         break;
@@ -2234,56 +1798,56 @@ void battle_command_fp_float_task(Fn80062E94Task *task)
  * action changes.
  */
 
-void battle_cut_sweep_camera_task(Fn80062F70Node *node)
+void battle_cut_sweep_camera_task(BattleCutSweepCameraTaskNode *node)
 {
-    Fn80062F70Payload *payload = node->payload_24;
-    Fn80062F70Record *record = ((Fn80062F70Inner *)TASK_SLOT0((SkiesTask *)HOST(payload->context_00)))->value_4C;
+    BattleCutSweepCameraTaskPayload *payload = node->payload_24;
+    BattleCutSweepCameraTaskRecord *record = ((BattleCutSweepCameraTaskInner *)TASK_SLOT0((SkiesTask *)HOST(payload->context_00)))->value_4C;
 
     switch (node->state_19) {
     case 0:
         node->state_19 = 1;
-        (*(Fn80062F70SharedState * *)&battle_cut_record)->value_88 = 1;
-        (*(Fn80062F70SharedState * *)&battle_cut_record)->value_8A = 0;
-        (*(Fn80062F70SharedState * *)&battle_cut_record)->value_8C = payload->value_0E;
-        if ((*(Fn80062F70SharedState * *)&battle_cut_record)->value_28 >= 180.0f) {
+        (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 1;
+        (*(BattleCutRecord * *)&battle_cut_record)->lower = 0;
+        (*(BattleCutRecord * *)&battle_cut_record)->upper_u16 = payload->value_0E;
+        if ((*(BattleCutRecord * *)&battle_cut_record)->target.y >= 180.0f) {
             payload->value_14 = 1;
-            payload->value_08 = (*(Fn80062F70SharedState * *)&battle_cut_record)->value_28 - 180.0f;
+            payload->value_08 = (*(BattleCutRecord * *)&battle_cut_record)->target.y - 180.0f;
         } else {
             payload->value_14 = 2;
-            payload->value_08 = (*(Fn80062F70SharedState * *)&battle_cut_record)->value_28;
+            payload->value_08 = (*(BattleCutRecord * *)&battle_cut_record)->target.y;
         }
-        payload->value_04 = ((*(Fn80062F70SharedState * *)&battle_cut_record)->value_18 + (*(Fn80062F70SharedState * *)&battle_cut_record)->value_0C) /
+        payload->value_04 = ((*(BattleCutRecord * *)&battle_cut_record)->value_18 + (*(BattleCutRecord * *)&battle_cut_record)->rotation.y) /
             (f32)payload->value_0C;
         /* fall through */
     case 1:
         if (payload->value_14 != 0) {
-            (*(Fn80062F70SharedState * *)&battle_cut_record)->value_28 -= payload->value_08 / (f32)payload->value_0C;
+            (*(BattleCutRecord * *)&battle_cut_record)->target.y -= payload->value_08 / (f32)payload->value_0C;
             switch (payload->value_14) {
             case 2:
-                if ((*(Fn80062F70SharedState * *)&battle_cut_record)->value_28 <= 0.0f) {
-                    (*(Fn80062F70SharedState * *)&battle_cut_record)->value_28 = 0.0f;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->target.y <= 0.0f) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->target.y = 0.0f;
                     payload->value_14 = 0;
                 }
                 break;
             case 1:
-                if ((*(Fn80062F70SharedState * *)&battle_cut_record)->value_28 <= 180.0f) {
-                    (*(Fn80062F70SharedState * *)&battle_cut_record)->value_28 = 180.0f;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->target.y <= 180.0f) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->target.y = 180.0f;
                     payload->value_14 = 0;
                 }
                 break;
             }
         }
-        (*(Fn80062F70SharedState * *)&battle_cut_record)->value_20 -= payload->value_04;
-        if ((*(Fn80062F70SharedState * *)&battle_cut_record)->value_20 + (*(Fn80062F70SharedState * *)&battle_cut_record)->value_0C <= 0.0f) {
-            (*(Fn80062F70SharedState * *)&battle_cut_record)->value_20 = -(*(Fn80062F70SharedState * *)&battle_cut_record)->value_0C;
+        (*(BattleCutRecord * *)&battle_cut_record)->height -= payload->value_04;
+        if ((*(BattleCutRecord * *)&battle_cut_record)->height + (*(BattleCutRecord * *)&battle_cut_record)->rotation.y <= 0.0f) {
+            (*(BattleCutRecord * *)&battle_cut_record)->height = -(*(BattleCutRecord * *)&battle_cut_record)->rotation.y;
             node->state_19 = 3;
-            (*(Fn80062F70SharedState * *)&battle_cut_record)->value_8A = payload->value_10;
-            (*(Fn80062F70SharedState * *)&battle_cut_record)->value_8C = ((Fn80062F70RecordValue *)HOST(record->value_5C))->value_04;
+            (*(BattleCutRecord * *)&battle_cut_record)->lower = payload->value_10;
+            (*(BattleCutRecord * *)&battle_cut_record)->upper_u16 = ((BattleCutSweepCameraTaskRecordValue *)HOST(record->value_5C))->value_04;
         }
         break;
     case 2:
         if (record->value_06 != payload->value_12) {
-            (*(Fn80062F70SharedState * *)&battle_cut_record)->value_88 = 0;
+            (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 0;
             node->state_19 = 3;
         }
         break;
@@ -2319,60 +1883,60 @@ void battle_cut_sweep_camera_task(Fn80062F70Node *node)
  * task, as the decomp does.
  */
 
-void battle_cut_carry_actor_task(Fn800631B0Node *node)
+void battle_cut_carry_actor_task(BattleCutCarryActorTaskNode *node)
 {
-    Fn800631B0Actor *partner_actor;
-    Fn800631B0Payload *payload;
+    BattleObject *partner_actor;
+    BattleCutCarryActorTaskPayload *payload;
     SkiesTask *context;
     void *partner;
     SkiesTask *leader_context;
-    Fn800631B0Record *record;
-    Fn800631B0Record *partner_record;
-    Fn800631B0Record *leader;
-    Fn800631B0Actor *actor;
-    Fn800631B0Vec near;
-    Fn800631B0Vec far;
+    BattleState *record;
+    BattleState *partner_record;
+    BattleState *leader;
+    BattleObject *actor;
+    Vec3f near;
+    Vec3f far;
     s32 offset[3];
     s32 i;
 
     payload = node->payload_24;
     context = (SkiesTask *)HOST(payload->context_00);
-    record = ((Fn800631B0Actor *)TASK_SLOT0((SkiesTask *)HOST(payload->context_00)))->record_4c;
-    actor = ((Fn800631B0Actor *)TASK_SLOT0(context));
-    leader_context = battle_character_find_by_id_or_first((*(Fn800631B0Shared * *)&battle_cut_record)->index_90);
-    leader = ((Fn800631B0Actor *)TASK_SLOT0(leader_context))->record_4c;
+    record = ((BattleObject *)TASK_SLOT0((SkiesTask *)HOST(payload->context_00)))->state;
+    actor = ((BattleObject *)TASK_SLOT0(context));
+    leader_context = battle_character_find_by_id_or_first((*(BattleCutRecord * *)&battle_cut_record)->index);
+    leader = ((BattleObject *)TASK_SLOT0(leader_context))->state;
     partner = battle_character_resolve_partner(leader_context);
-    partner_actor = ((Fn800631B0Actor *)TASK_SLOT0((SkiesTask *)partner));
-    partner_record = partner_actor->record_4c;
-    (*(Fn800631B0Shared * *)&battle_cut_record)->flags_7c &= 0xFDFFFFFF;
+    partner_actor = ((BattleObject *)TASK_SLOT0((SkiesTask *)partner));
+    partner_record = partner_actor->state;
+    (*(BattleCutRecord * *)&battle_cut_record)->flags_7C &= 0xFDFFFFFF;
     switch (node->state_19) {
     case 0:
-        (*(Fn800631B0Shared * *)&battle_cut_record)->flags_7c |= 0x2000000u;
+        (*(BattleCutRecord * *)&battle_cut_record)->flags_7C |= 0x2000000u;
         node->state_19 = 1;
-        (*(Fn800631B0Shared * *)&battle_cut_record)->active_04 = 1;
-        (*(Fn800631B0Shared * *)&battle_cut_record)->value_86 = payload->frames_82;
+        (*(BattleCutRecord * *)&battle_cut_record)->active = 1;
+        (*(BattleCutRecord * *)&battle_cut_record)->value_86 = payload->frames_82;
         payload->counter_86 = 0;
-        leader->flags_ec |= 0x80000u;
-        leader->flags_ec |= 0x40000u;
-        payload->anim_98 = leader->anim_06;
-        payload->anim_9a = leader->anim_08;
-        (*(Fn800631B0Shared * *)&battle_cut_record)->value_88 = 0;
-        record->flags_f0 |= 0x80000000u;
-        if ((*(Fn800631B0Shared * *)&battle_cut_record)->flags_7c & 0x80000000) {
+        leader->flags_EC |= 0x80000u;
+        leader->flags_EC |= 0x40000u;
+        payload->anim_98 = leader->event;
+        payload->anim_9a = leader->event_alternate;
+        (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 0;
+        record->flags_F0 |= 0x80000000u;
+        if ((*(BattleCutRecord * *)&battle_cut_record)->flags_7C & 0x80000000) {
             payload->grounded_a0 = 1;
         } else {
             payload->grounded_a0 = 0;
         }
-        battle_slot_wait_bits |= 1 << (*(Fn800631B0Shared * *)&battle_cut_record)->index_90;
+        battle_slot_wait_bits |= 1 << (*(BattleCutRecord * *)&battle_cut_record)->index;
         if (payload->mode_84 == 1) {
-            if (battle_object_test_state_bit21(record->index_04) != 1) {
+            if (battle_object_test_state_bit21(record->secondary_04_unsigned) != 1) {
                 break;
             }
-            battle_character_face_character(record->index_04, leader->id_00);
+            battle_character_face_character(record->secondary_04_unsigned, leader->slot_unsigned);
             break;
         }
     case 1:
-        (*(Fn800631B0Shared * *)&battle_cut_record)->flags_7c |= 0x2000000u;
+        (*(BattleCutRecord * *)&battle_cut_record)->flags_7C |= 0x2000000u;
         switch (payload->mode_84) {
         case 0:
         case 3:
@@ -2384,12 +1948,12 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
             node->state_19 = 2;
             break;
         }
-        (*(Fn800631B0Shared * *)&battle_cut_record)->value_82 = 0;
-        battle_vector_copy(actor->position_1c, payload->start_04);
-        offset[0] = (s32)(182.04445f * (*(Fn800631B0Shared * *)&battle_cut_record)->focus_24.x) + actor->rotation_28[0];
-        offset[1] = (s32)(182.04445f * (*(Fn800631B0Shared * *)&battle_cut_record)->focus_24.y) + actor->rotation_28[1];
-        offset[2] = (s32)(182.04445f * (*(Fn800631B0Shared * *)&battle_cut_record)->focus_24.z) + actor->rotation_28[2];
-        battle_point_rotate_degrees(&(*(Fn800631B0Shared * *)&battle_cut_record)->camera_08, payload->offset_58, offset);
+        (*(BattleCutRecord * *)&battle_cut_record)->lock = 0;
+        battle_vector_copy(actor->ref.position_xyz, payload->start_04);
+        offset[0] = (s32)(182.04445f * (*(BattleCutRecord * *)&battle_cut_record)->target.x) + actor->ref.rotation[0];
+        offset[1] = (s32)(182.04445f * (*(BattleCutRecord * *)&battle_cut_record)->target.y) + actor->ref.rotation[1];
+        offset[2] = (s32)(182.04445f * (*(BattleCutRecord * *)&battle_cut_record)->target.z) + actor->ref.rotation[2];
+        battle_point_rotate_degrees(&(*(BattleCutRecord * *)&battle_cut_record)->rotation, payload->offset_58, offset);
         switch (payload->mode_84) {
         default:
             if (payload->mode_84 != 6) {
@@ -2397,14 +1961,14 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
                 payload->target_10[0] -= payload->offset_58[0];
                 payload->target_10[2] -= payload->offset_58[2];
                 if (payload->mode_84 != 3) {
-                    payload->target_10[1] -= (*(Fn800631B0Shared * *)&battle_cut_record)->value_20 - (*(Fn800631B0Shared * *)&battle_cut_record)->camera_08.y;
+                    payload->target_10[1] -= (*(BattleCutRecord * *)&battle_cut_record)->height - (*(BattleCutRecord * *)&battle_cut_record)->rotation.y;
                 } else {
-                    payload->target_10[1] -= ((*(Fn800631B0Shared * *)&battle_cut_record)->value_20 - (*(Fn800631B0Shared * *)&battle_cut_record)->camera_08.y) - payload->height_78;
+                    payload->target_10[1] -= ((*(BattleCutRecord * *)&battle_cut_record)->height - (*(BattleCutRecord * *)&battle_cut_record)->rotation.y) - payload->height_78;
                 }
             } else {
-                battle_character_height_above_position(record->index_04, payload->target_10);
+                battle_character_height_above_position(record->secondary_04_unsigned, payload->target_10);
                 payload->target_10[0] -= payload->offset_58[0];
-                payload->target_10[1] -= ((*(Fn800631B0Shared * *)&battle_cut_record)->value_20 + (*(Fn800631B0Shared * *)&battle_cut_record)->camera_08.y) - payload->height_78;
+                payload->target_10[1] -= ((*(BattleCutRecord * *)&battle_cut_record)->height + (*(BattleCutRecord * *)&battle_cut_record)->rotation.y) - payload->height_78;
                 payload->target_10[2] -= payload->offset_58[2];
             }
             for (i = 0; i < 3; i++) {
@@ -2421,14 +1985,14 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
             vec3_scaled_gap_reduce(payload->start_04, payload->target_10, payload->center_4c);
             break;
         case 4:
-            battle_character_height_above_position(record->index_04, payload->target_10);
+            battle_character_height_above_position(record->secondary_04_unsigned, payload->target_10);
             payload->target_10[0] -= payload->offset_58[0];
-            payload->target_10[1] -= ((*(Fn800631B0Shared * *)&battle_cut_record)->value_20 + (*(Fn800631B0Shared * *)&battle_cut_record)->camera_08.y) - payload->height_78;
+            payload->target_10[1] -= ((*(BattleCutRecord * *)&battle_cut_record)->height + (*(BattleCutRecord * *)&battle_cut_record)->rotation.y) - payload->height_78;
             payload->target_10[2] -= payload->offset_58[2];
             near.x = 10.0f;
             near.y = 0.0f;
             near.z = near.y;
-            battle_point_rotate_degrees(&near, payload->delta_1c, actor->rotation_28);
+            battle_point_rotate_degrees(&near, payload->delta_1c, actor->ref.rotation);
             payload->step_34[0] = payload->delta_1c[0] / 10.0f;
             if ((f32)__fabs(payload->step_34[0]) <= 0.01f) {
                 payload->step_34[0] = 0.0f;
@@ -2446,11 +2010,11 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
         case 5:
             if (payload->grounded_a0 == 1) {
                 payload->matrix_88 = GUEST(arena_allocate_tracked(0x40));
-                matrix_translate_then_rotate(HOST(payload->matrix_88), partner_actor->position_1c, partner_actor->rotation_28, 0);
-                partner_record->flags_f0 |= 0x40000000u;
-                partner_record->matrix_1fc = payload->matrix_88;
+                matrix_translate_then_rotate(HOST(payload->matrix_88), partner_actor->ref.position_xyz, partner_actor->ref.rotation, 0);
+                partner_record->flags_F0 |= 0x40000000u;
+                partner_record->matrix_1FC = payload->matrix_88;
             }
-            battle_vector_copy(partner_actor->position_1c, payload->target_10);
+            battle_vector_copy(partner_actor->ref.position_xyz, payload->target_10);
             payload->target_10[0] -= payload->offset_58[0];
             payload->target_10[2] -= payload->offset_58[2];
             for (i = 0; i < 3; i++) {
@@ -2459,10 +2023,10 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
                 if ((f32)__fabs(payload->step_34[i]) <= 0.01f) {
                     payload->step_34[i] = 0.0f;
                 }
-                payload->scale_64[i] = partner_actor->scale_34[i];
+                payload->scale_64[i] = partner_actor->ref.scale[i];
             }
             vec3_scaled_gap_reduce(payload->start_04, payload->target_10, payload->center_4c);
-            payload->ground_7c = partner_record->height_208;
+            payload->ground_7c = partner_record->value_208;
             break;
         }
         near.x = payload->center_4c[0];
@@ -2476,20 +2040,20 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
         payload->phase_9c = 0;
         if (payload->mode_84 == 3 || payload->mode_84 == 6) {
             battle_character_start_action_motion(context, 0x1D, 0);
-            payload->anim_98 = record->anim_06;
-            payload->anim_9a = record->anim_08;
+            payload->anim_98 = record->event;
+            payload->anim_9a = record->event_alternate;
         } else if (payload->mode_84 == 2) {
-            (*(Fn800631B0Shared * *)&battle_cut_record)->value_88 = 1;
-            (*(Fn800631B0Shared * *)&battle_cut_record)->value_8a = 0;
-            (*(Fn800631B0Shared * *)&battle_cut_record)->value_8c = (f32)((Fn800631B0Timing *)HOST(record->timing_5c))->frames_04 - 1.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 1;
+            (*(BattleCutRecord * *)&battle_cut_record)->lower = 0;
+            (*(BattleCutRecord * *)&battle_cut_record)->upper = (f32)((BattleCutCarryActorTaskTiming *)HOST(record->clip))->frames_04 - 1.0f;
         }
         break;
     case 2:
-        (*(Fn800631B0Shared * *)&battle_cut_record)->flags_7c |= 0x2000000u;
+        (*(BattleCutRecord * *)&battle_cut_record)->flags_7C |= 0x2000000u;
         payload->counter_86++;
         switch (payload->mode_84) {
         case 2:
-            (*(Fn800631B0Shared * *)&battle_cut_record)->camera_08.y += payload->height_78 / (f32)payload->duration_80;
+            (*(BattleCutRecord * *)&battle_cut_record)->rotation.y += payload->height_78 / (f32)payload->duration_80;
             break;
         }
         if (payload->counter_86 >= payload->duration_80) {
@@ -2498,51 +2062,51 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
         }
         break;
     case 3:
-        (*(Fn800631B0Shared * *)&battle_cut_record)->flags_7c |= 0x2000000u;
+        (*(BattleCutRecord * *)&battle_cut_record)->flags_7C |= 0x2000000u;
         switch (payload->mode_84) {
         case 1:
-            (*(Fn800631B0Shared * *)&battle_cut_record)->value_50 += 30.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->roll += 30.0f;
         case 0:
             payload->counter_86++;
             for (i = 0; i < 3; i++) {
                 f32 goal;
 
-                actor->position_1c[i] += payload->step_34[i];
+                actor->ref.position_xyz[i] += payload->step_34[i];
                 goal = payload->target_10[i];
                 if ((s32)goal == (s32)payload->start_04[i] || (f32)__fabs(payload->step_34[i]) <= 0.01f) {
                     continue;
                 }
                 if (goal >= payload->start_04[i]) {
-                    if (actor->position_1c[i] > goal && payload->grounded_a0 == 1) {
-                        actor->position_1c[i] = goal;
+                    if (actor->ref.position_xyz[i] > goal && payload->grounded_a0 == 1) {
+                        actor->ref.position_xyz[i] = goal;
                     }
-                } else if (actor->position_1c[i] < goal && payload->grounded_a0 == 1) {
-                    actor->position_1c[i] = goal;
+                } else if (actor->ref.position_xyz[i] < goal && payload->grounded_a0 == 1) {
+                    actor->ref.position_xyz[i] = goal;
                 }
             }
             if (payload->counter_86 >= payload->frames_82) {
                 if (payload->grounded_a0 == 1) {
                     node->state_19 = 4;
                     payload->counter_86 = 0;
-                    battle_vector_copy(actor->position_1c, payload->current_40);
+                    battle_vector_copy(actor->ref.position_xyz, payload->current_40);
                     battle_object_prepare_update(leader_context, payload->anim_98, payload->anim_9a, 0);
                 } else {
                     if (payload->counter_86 == payload->frames_82) {
                         battle_object_prepare_update(leader_context, payload->anim_98, payload->anim_9a, 0);
                     }
-                    (*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c -= 0.2f;
-                    if ((*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c <= -1.0f) {
-                        (*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c = -1.0f;
+                    (*(BattleCutRecord * *)&battle_cut_record)->fade_6C -= 0.2f;
+                    if ((*(BattleCutRecord * *)&battle_cut_record)->fade_6C <= -1.0f) {
+                        (*(BattleCutRecord * *)&battle_cut_record)->fade_6C = -1.0f;
                         node->state_19 = 5;
                         payload->counter_86 = 0;
-                        battle_vector_copy(payload->start_04, actor->position_1c);
-                        (*(Fn800631B0Shared * *)&battle_cut_record)->value_50 = 0.0f;
-                        if ((*(Fn800631B0Shared * *)&battle_cut_record)->value_8e == -1) {
+                        battle_vector_copy(payload->start_04, actor->ref.position_xyz);
+                        (*(BattleCutRecord * *)&battle_cut_record)->roll = 0.0f;
+                        if ((*(BattleCutRecord * *)&battle_cut_record)->command_8E == -1) {
                             battle_character_start_action_motion(context, 2, -1);
                         } else {
-                            battle_character_start_action_motion(context, 0x1D, (*(Fn800631B0Shared * *)&battle_cut_record)->value_8e);
+                            battle_character_start_action_motion(context, 0x1D, (*(BattleCutRecord * *)&battle_cut_record)->command_8E);
                         }
-                        (*(Fn800631B0Shared * *)&battle_cut_record)->value_82 = -1;
+                        (*(BattleCutRecord * *)&battle_cut_record)->lock = -1;
                     }
                 }
                 battle_character_finish_history_entry(leader);
@@ -2552,7 +2116,7 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
         case 7:
             payload->counter_86++;
             if (payload->counter_86 > 0x14 && payload->counter_86 < payload->timing_9e) {
-                (*(Fn800631B0Shared * *)&battle_cut_record)->camera_08.y -= (10.0f + payload->height_78) / (f32)(payload->timing_9e - 0x14);
+                (*(BattleCutRecord * *)&battle_cut_record)->rotation.y -= (10.0f + payload->height_78) / (f32)(payload->timing_9e - 0x14);
             } else if (payload->counter_86 == payload->timing_9e) {
                 battle_object_prepare_update(leader_context, payload->anim_98, payload->anim_9a, 0);
             }
@@ -2560,7 +2124,7 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
                 battle_character_finish_history_entry(leader);
                 node->state_19 = 4;
                 payload->counter_86 = 0;
-                (*(Fn800631B0Shared * *)&battle_cut_record)->value_82 = -1;
+                (*(BattleCutRecord * *)&battle_cut_record)->lock = -1;
             }
             break;
         case 3:
@@ -2569,30 +2133,30 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
             case 0:
                 payload->counter_86++;
                 if (payload->counter_86 > 7) {
-                    (*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c -= 0.125f;
+                    (*(BattleCutRecord * *)&battle_cut_record)->fade_6C -= 0.125f;
                 }
                 if (payload->counter_86 > 0xF) {
                     payload->phase_9c++;
                     payload->counter_86 = 0;
-                    (*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c = -1.0f;
-                    actor->position_1c[0] = payload->target_10[0] - payload->offset_58[0] * payload->factor_74;
-                    actor->position_1c[1] = payload->target_10[1];
-                    actor->position_1c[2] = payload->target_10[2] - payload->offset_58[2] * payload->factor_74;
+                    (*(BattleCutRecord * *)&battle_cut_record)->fade_6C = -1.0f;
+                    actor->ref.position_xyz[0] = payload->target_10[0] - payload->offset_58[0] * payload->factor_74;
+                    actor->ref.position_xyz[1] = payload->target_10[1];
+                    actor->ref.position_xyz[2] = payload->target_10[2] - payload->offset_58[2] * payload->factor_74;
                     battle_character_start_action_motion(context, payload->anim_98, payload->anim_9a);
-                    (*(Fn800631B0Shared * *)&battle_cut_record)->value_88 = 4;
+                    (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 4;
                 }
                 break;
             case 1:
-                (*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c += 1.0f / (f32)payload->duration_80;
-                if ((*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c >= 0.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->fade_6C += 1.0f / (f32)payload->duration_80;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->fade_6C >= 0.0f) {
                     payload->phase_9c++;
-                    (*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c = 0.0f;
+                    (*(BattleCutRecord * *)&battle_cut_record)->fade_6C = 0.0f;
                     if (payload->mode_84 != 6 || payload->grounded_a0 != 0) {
-                        (*(Fn800631B0Shared * *)&battle_cut_record)->value_88 = 0;
+                        (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 0;
                     } else {
-                        (*(Fn800631B0Shared * *)&battle_cut_record)->value_88 = 1;
-                        (*(Fn800631B0Shared * *)&battle_cut_record)->value_8a = 0;
-                        (*(Fn800631B0Shared * *)&battle_cut_record)->value_8c = 0x1B;
+                        (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 1;
+                        (*(BattleCutRecord * *)&battle_cut_record)->lower = 0;
+                        (*(BattleCutRecord * *)&battle_cut_record)->upper = 0x1B;
                     }
                 }
                 break;
@@ -2611,27 +2175,27 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
         case 4:
             switch (payload->counter_86) {
             case 0:
-                (*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c -= 1.0f / (f32)payload->duration_80;
-                if ((*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c <= -1.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->fade_6C -= 1.0f / (f32)payload->duration_80;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->fade_6C <= -1.0f) {
                     payload->counter_86++;
-                    record->alpha_164 = -1.0f;
-                    (*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c = -1.0f;
-                    actor->position_1c[0] = payload->target_10[0];
-                    actor->position_1c[1] = 32.0f + payload->target_10[1];
-                    actor->position_1c[2] = payload->target_10[2];
+                    record->fade = -1.0f;
+                    (*(BattleCutRecord * *)&battle_cut_record)->fade_6C = -1.0f;
+                    actor->ref.position_xyz[0] = payload->target_10[0];
+                    actor->ref.position_xyz[1] = 32.0f + payload->target_10[1];
+                    actor->ref.position_xyz[2] = payload->target_10[2];
                 }
                 break;
             case 1:
-                (*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c = 0.0f;
+                (*(BattleCutRecord * *)&battle_cut_record)->fade_6C = 0.0f;
             default:
-                actor->position_1c[1] = (32.0f + payload->target_10[1]) -
+                actor->ref.position_xyz[1] = (32.0f + payload->target_10[1]) -
                                        0.5f * (f32)(payload->counter_86 * payload->counter_86);
                 payload->counter_86++;
                 if (payload->grounded_a0 == 1) {
-                    if (actor->position_1c[1] <= payload->target_10[1]) {
-                        actor->position_1c[1] = payload->target_10[1];
+                    if (actor->ref.position_xyz[1] <= payload->target_10[1]) {
+                        actor->ref.position_xyz[1] = payload->target_10[1];
                         payload->counter_86 = 0;
-                        battle_vector_copy(actor->position_1c, payload->current_40);
+                        battle_vector_copy(actor->ref.position_xyz, payload->current_40);
                         node->state_19 = 4;
                         battle_object_prepare_update(leader_context, payload->anim_98, payload->anim_9a, 0);
                         battle_character_finish_history_entry(leader);
@@ -2641,8 +2205,8 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
                         battle_object_prepare_update(leader_context, payload->anim_98, payload->anim_9a, 0);
                         battle_character_finish_history_entry(leader);
                     }
-                    if (actor->position_1c[1] <= payload->height_78 - (*(Fn800631B0Shared * *)&battle_cut_record)->value_20) {
-                        actor->position_1c[1] = payload->height_78 - (*(Fn800631B0Shared * *)&battle_cut_record)->value_20;
+                    if (actor->ref.position_xyz[1] <= payload->height_78 - (*(BattleCutRecord * *)&battle_cut_record)->height) {
+                        actor->ref.position_xyz[1] = payload->height_78 - (*(BattleCutRecord * *)&battle_cut_record)->height;
                         payload->counter_86 = 0;
                         node->state_19 = 4;
                     }
@@ -2654,18 +2218,18 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
             s16 counter = payload->counter_86;
 
             if (counter <= 0x11) {
-                actor->position_1c[1] += 0.5f;
-                actor->scale_34[0] += 0.2f;
-                actor->scale_34[1] += 0.2f;
-                actor->scale_34[2] += 0.2f;
+                actor->ref.position_xyz[1] += 0.5f;
+                actor->ref.scale[0] += 0.2f;
+                actor->ref.scale[1] += 0.2f;
+                actor->ref.scale[2] += 0.2f;
             } else if (counter <= 0x36) {
                 if (counter == 0x12) {
-                    ((Fn800631B0Actor *)TASK_SLOT0((SkiesTask *)partner))->rotation_28[1] =
-                        battle_heading_to_point(((Fn800631B0Actor *)TASK_SLOT0((SkiesTask *)partner)), ((Fn800631B0Actor *)TASK_SLOT0(context))->position_1c[0],
-                                    ((Fn800631B0Actor *)TASK_SLOT0(context))->position_1c[2]);
+                    ((BattleObject *)TASK_SLOT0((SkiesTask *)partner))->ref.rotation[1] =
+                        battle_heading_to_point(((BattleObject *)TASK_SLOT0((SkiesTask *)partner)), ((BattleObject *)TASK_SLOT0(context))->ref.position_xyz[0],
+                                    ((BattleObject *)TASK_SLOT0(context))->ref.position_xyz[2]);
                 }
                 if (payload->grounded_a0 == 1) {
-                    matrix_translate_then_rotate(HOST(payload->matrix_88), partner_actor->position_1c, partner_actor->rotation_28, 0);
+                    matrix_translate_then_rotate(HOST(payload->matrix_88), partner_actor->ref.position_xyz, partner_actor->ref.rotation, 0);
                     payload->current_40[0] = 0.0f;
                     payload->current_40[1] = 26.0f;
                     payload->current_40[2] = 0.0f;
@@ -2680,12 +2244,12 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
                     render_matrix_rotate_zyx(HOST(payload->matrix_88), payload->rotation_8c[0], payload->rotation_8c[1],
                                 payload->rotation_8c[2]);
                     render_matrix_translate(HOST(payload->matrix_88), payload->current_40[0], payload->current_40[1], payload->current_40[2]);
-                    partner_actor->scale_34[0] = payload->scale_64[0] - payload->scale_64[0] * (((f32)payload->counter_86 - 18.0f) / 37.0f);
-                    partner_actor->scale_34[1] = payload->scale_64[1] - payload->scale_64[1] * (((f32)payload->counter_86 - 18.0f) / 37.0f);
-                    partner_actor->scale_34[2] = payload->scale_64[2] - payload->scale_64[2] * (((f32)payload->counter_86 - 18.0f) / 37.0f);
-                    partner_record->height_208 -= (1.0f + payload->ground_7c) / 10.0f;
-                    if (partner_record->height_208 <= -1.0f) {
-                        partner_record->height_208 = -1.0f;
+                    partner_actor->ref.scale[0] = payload->scale_64[0] - payload->scale_64[0] * (((f32)payload->counter_86 - 18.0f) / 37.0f);
+                    partner_actor->ref.scale[1] = payload->scale_64[1] - payload->scale_64[1] * (((f32)payload->counter_86 - 18.0f) / 37.0f);
+                    partner_actor->ref.scale[2] = payload->scale_64[2] - payload->scale_64[2] * (((f32)payload->counter_86 - 18.0f) / 37.0f);
+                    partner_record->value_208 -= (1.0f + payload->ground_7c) / 10.0f;
+                    if (partner_record->value_208 <= -1.0f) {
+                        partner_record->value_208 = -1.0f;
                     }
                 } else if (payload->counter_86 == 0x13) {
                     battle_object_prepare_update(leader_context, payload->anim_98, payload->anim_9a, 0);
@@ -2693,30 +2257,30 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
             } else if (counter > 0x51) {
                 if (counter <= 0x58) {
                     if (payload->grounded_a0 == 1) {
-                        matrix_translate_then_rotate(HOST(payload->matrix_88), partner_actor->position_1c, partner_actor->rotation_28, 0);
+                        matrix_translate_then_rotate(HOST(payload->matrix_88), partner_actor->ref.position_xyz, partner_actor->ref.rotation, 0);
                         payload->current_40[0] = 0.0f;
                         payload->current_40[1] = 26.0f - 26.0f * (((f32)payload->counter_86 - 82.0f) / 6.0f);
                         payload->current_40[2] = 2.0f * payload->radius_70 -
                                                 (payload->radius_70 * (f32)(payload->counter_86 - 0x52)) / 3.0f;
                         render_matrix_translate(HOST(payload->matrix_88), payload->current_40[0], payload->current_40[1], payload->current_40[2]);
-                        partner_actor->scale_34[0] = payload->scale_64[0] * (((f32)payload->counter_86 - 82.0f) / 7.0f);
-                        partner_actor->scale_34[1] = payload->scale_64[1] * (((f32)payload->counter_86 - 82.0f) / 7.0f);
-                        partner_actor->scale_34[2] = payload->scale_64[2] * (((f32)payload->counter_86 - 82.0f) / 7.0f);
-                        partner_record->height_208 += (1.0f + payload->ground_7c) / 5.0f;
-                        if (partner_record->height_208 >= payload->ground_7c) {
-                            partner_record->height_208 = payload->ground_7c;
+                        partner_actor->ref.scale[0] = payload->scale_64[0] * (((f32)payload->counter_86 - 82.0f) / 7.0f);
+                        partner_actor->ref.scale[1] = payload->scale_64[1] * (((f32)payload->counter_86 - 82.0f) / 7.0f);
+                        partner_actor->ref.scale[2] = payload->scale_64[2] * (((f32)payload->counter_86 - 82.0f) / 7.0f);
+                        partner_record->value_208 += (1.0f + payload->ground_7c) / 5.0f;
+                        if (partner_record->value_208 >= payload->ground_7c) {
+                            partner_record->value_208 = payload->ground_7c;
                         }
                     }
                 } else {
                     battle_character_finish_history_entry(leader);
                     node->state_19 = 4;
                     payload->counter_86 = 0;
-                    (*(Fn800631B0Shared * *)&battle_cut_record)->value_82 = -1;
-                    partner_record->flags_f0 &= 0xBFFFFFFF;
-                    partner_actor->scale_34[0] = payload->scale_64[0];
-                    partner_actor->scale_34[1] = payload->scale_64[1];
-                    partner_actor->scale_34[2] = payload->scale_64[2];
-                    partner_record->matrix_1fc = 0;
+                    (*(BattleCutRecord * *)&battle_cut_record)->lock = -1;
+                    partner_record->flags_F0 &= 0xBFFFFFFF;
+                    partner_actor->ref.scale[0] = payload->scale_64[0];
+                    partner_actor->ref.scale[1] = payload->scale_64[1];
+                    partner_actor->ref.scale[2] = payload->scale_64[2];
+                    partner_record->matrix_1FC = 0;
                     if (payload->grounded_a0 == 1) {
                         battle_object_prepare_update(leader_context, payload->anim_98, payload->anim_9a, 0);
                     }
@@ -2728,7 +2292,7 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
         }
         break;
     case 4:
-        (*(Fn800631B0Shared * *)&battle_cut_record)->flags_7c |= 0x2000000u;
+        (*(BattleCutRecord * *)&battle_cut_record)->flags_7C |= 0x2000000u;
         switch (payload->mode_84) {
         case 0: {
             f32 angle;
@@ -2737,72 +2301,72 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
                 f32 home;
 
                 payload->current_40[i] -= payload->step_34[i];
-                actor->position_1c[i] = payload->current_40[i];
+                actor->ref.position_xyz[i] = payload->current_40[i];
                 home = payload->start_04[i];
                 if ((s32)home == (s32)payload->target_10[i] || (f32)__fabs(payload->step_34[i]) <= 0.01f) {
                     continue;
                 }
                 if (home < payload->target_10[i]) {
-                    if (actor->position_1c[i] < home) {
+                    if (actor->ref.position_xyz[i] < home) {
                         payload->current_40[i] = home;
-                        actor->position_1c[i] = home;
+                        actor->ref.position_xyz[i] = home;
                     }
-                } else if (actor->position_1c[i] > home) {
+                } else if (actor->ref.position_xyz[i] > home) {
                     payload->current_40[i] = home;
-                    actor->position_1c[i] = home;
+                    actor->ref.position_xyz[i] = home;
                 }
             }
             payload->counter_86++;
             near.x = payload->center_4c[0];
             near.y = 0.0f;
             near.z = payload->center_4c[2];
-            far.x = actor->position_1c[0];
+            far.x = actor->ref.position_xyz[0];
             far.y = near.y;
-            far.z = actor->position_1c[2];
+            far.z = actor->ref.position_xyz[2];
             angle = fn_80262990(battle_distance_3d(&near, &far) / payload->radius_70);
-            actor->position_1c[1] =
-                0.5f * (payload->radius_70 * angle_sine_16bit((s32)(10430.381f * angle))) + actor->position_1c[1];
+            actor->ref.position_xyz[1] =
+                0.5f * (payload->radius_70 * angle_sine_16bit((s32)(10430.381f * angle))) + actor->ref.position_xyz[1];
             if (payload->counter_86 >= payload->frames_82) {
                 node->state_19 = 6;
-                (*(Fn800631B0Shared * *)&battle_cut_record)->value_82 = -1;
+                (*(BattleCutRecord * *)&battle_cut_record)->lock = -1;
             }
             break;
         }
         case 1:
-            (*(Fn800631B0Shared * *)&battle_cut_record)->value_50 += 30.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->roll += 30.0f;
         case 3:
         case 6:
             payload->counter_86++;
             if (payload->counter_86 > payload->duration_80) {
-                (*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c -= 1.0f / (f32)payload->frames_82;
-                if ((*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c <= -1.0f) {
-                    (*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c = -1.0f;
-                    actor->position_1c[0] = payload->start_04[0];
-                    actor->position_1c[1] = payload->start_04[1];
-                    actor->position_1c[2] = payload->start_04[2];
+                (*(BattleCutRecord * *)&battle_cut_record)->fade_6C -= 1.0f / (f32)payload->frames_82;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->fade_6C <= -1.0f) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->fade_6C = -1.0f;
+                    actor->ref.position_xyz[0] = payload->start_04[0];
+                    actor->ref.position_xyz[1] = payload->start_04[1];
+                    actor->ref.position_xyz[2] = payload->start_04[2];
                     node->state_19 = 5;
                     payload->counter_86 = 0;
-                    if ((*(Fn800631B0Shared * *)&battle_cut_record)->value_8e == -1) {
+                    if ((*(BattleCutRecord * *)&battle_cut_record)->command_8E == -1) {
                         battle_character_start_action_motion(context, 2, -1);
                     } else {
-                        battle_character_start_action_motion(context, 0x1D, (*(Fn800631B0Shared * *)&battle_cut_record)->value_8e);
+                        battle_character_start_action_motion(context, 0x1D, (*(BattleCutRecord * *)&battle_cut_record)->command_8E);
                     }
-                    (*(Fn800631B0Shared * *)&battle_cut_record)->value_88 = 0;
-                    (*(Fn800631B0Shared * *)&battle_cut_record)->value_82 = -1;
-                    (*(Fn800631B0Shared * *)&battle_cut_record)->value_50 = 0.0f;
+                    (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 0;
+                    (*(BattleCutRecord * *)&battle_cut_record)->lock = -1;
+                    (*(BattleCutRecord * *)&battle_cut_record)->roll = 0.0f;
                 }
             }
             break;
         case 2:
         case 7:
             payload->counter_86++;
-            (*(Fn800631B0Shared * *)&battle_cut_record)->camera_08.y += 10.0f / (f32)payload->duration_80;
-            if ((*(Fn800631B0Shared * *)&battle_cut_record)->camera_08.y >= 0.0f) {
-                (*(Fn800631B0Shared * *)&battle_cut_record)->camera_08.y = 0.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->rotation.y += 10.0f / (f32)payload->duration_80;
+            if ((*(BattleCutRecord * *)&battle_cut_record)->rotation.y >= 0.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->rotation.y = 0.0f;
             }
             if (payload->counter_86 > payload->duration_80) {
                 node->state_19 = 6;
-                (*(Fn800631B0Shared * *)&battle_cut_record)->value_88 = 0;
+                (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 0;
             }
             break;
         case 4:
@@ -2810,91 +2374,91 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
                 f32 distance;
 
                 payload->current_40[0] += payload->step_34[0];
-                actor->position_1c[0] = payload->current_40[0];
+                actor->ref.position_xyz[0] = payload->current_40[0];
                 payload->current_40[1] += payload->step_34[1];
-                actor->position_1c[1] = payload->current_40[1];
+                actor->ref.position_xyz[1] = payload->current_40[1];
                 payload->current_40[2] += payload->step_34[2];
-                actor->position_1c[2] = payload->current_40[2];
-                (*(Fn800631B0Shared * *)&battle_cut_record)->value_50 -= 10.0f;
+                actor->ref.position_xyz[2] = payload->current_40[2];
+                (*(BattleCutRecord * *)&battle_cut_record)->roll -= 10.0f;
                 near.x = payload->center_4c[0];
                 near.y = 0.0f;
                 near.z = payload->center_4c[2];
-                far.x = actor->position_1c[0];
+                far.x = actor->ref.position_xyz[0];
                 far.y = near.y;
-                far.z = actor->position_1c[2];
+                far.z = actor->ref.position_xyz[2];
                 distance = battle_distance_3d(&near, &far);
-                actor->position_1c[1] += 5.0f - 0.2f * distance * distance;
+                actor->ref.position_xyz[1] += 5.0f - 0.2f * distance * distance;
             }
             if (payload->counter_86 > 10) {
-                (*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c -= 0.2f;
-                if ((*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c <= -1.0f) {
-                    (*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c = -1.0f;
-                    actor->position_1c[0] = payload->start_04[0];
-                    actor->position_1c[1] = payload->start_04[1];
-                    actor->position_1c[2] = payload->start_04[2];
-                    (*(Fn800631B0Shared * *)&battle_cut_record)->value_50 = 0.0f;
+                (*(BattleCutRecord * *)&battle_cut_record)->fade_6C -= 0.2f;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->fade_6C <= -1.0f) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->fade_6C = -1.0f;
+                    actor->ref.position_xyz[0] = payload->start_04[0];
+                    actor->ref.position_xyz[1] = payload->start_04[1];
+                    actor->ref.position_xyz[2] = payload->start_04[2];
+                    (*(BattleCutRecord * *)&battle_cut_record)->roll = 0.0f;
                     node->state_19 = 5;
                     payload->counter_86 = 0;
-                    if ((*(Fn800631B0Shared * *)&battle_cut_record)->value_8e == -1) {
+                    if ((*(BattleCutRecord * *)&battle_cut_record)->command_8E == -1) {
                         battle_character_start_action_motion(context, 2, -1);
                     } else {
-                        battle_character_start_action_motion(context, 0x1D, (*(Fn800631B0Shared * *)&battle_cut_record)->value_8e);
+                        battle_character_start_action_motion(context, 0x1D, (*(BattleCutRecord * *)&battle_cut_record)->command_8E);
                     }
-                    (*(Fn800631B0Shared * *)&battle_cut_record)->value_82 = -1;
+                    (*(BattleCutRecord * *)&battle_cut_record)->lock = -1;
                 }
             }
             payload->counter_86++;
             break;
         case 5:
-            actor->position_1c[1] -= 0.9f;
-            actor->scale_34[0] -= 0.36f;
-            actor->scale_34[1] -= 0.36f;
-            actor->scale_34[2] -= 0.36f;
+            actor->ref.position_xyz[1] -= 0.9f;
+            actor->ref.scale[0] -= 0.36f;
+            actor->ref.scale[1] -= 0.36f;
+            actor->ref.scale[2] -= 0.36f;
             payload->counter_86++;
             if (payload->counter_86 >= 10) {
-                partner_record->matrix_1fc = 0;
-                actor->position_1c[0] = payload->start_04[0];
-                actor->position_1c[1] = payload->start_04[1];
-                actor->position_1c[2] = payload->start_04[2];
-                actor->scale_34[0] = 1.0f;
-                actor->scale_34[1] = 1.0f;
-                actor->scale_34[2] = 1.0f;
+                partner_record->matrix_1FC = 0;
+                actor->ref.position_xyz[0] = payload->start_04[0];
+                actor->ref.position_xyz[1] = payload->start_04[1];
+                actor->ref.position_xyz[2] = payload->start_04[2];
+                actor->ref.scale[0] = 1.0f;
+                actor->ref.scale[1] = 1.0f;
+                actor->ref.scale[2] = 1.0f;
                 node->state_19 = 6;
                 payload->counter_86 = 0;
             }
             break;
         default:
-            actor->position_1c[0] = payload->start_04[0];
-            actor->position_1c[1] = payload->start_04[1];
-            actor->position_1c[2] = payload->start_04[2];
-            (*(Fn800631B0Shared * *)&battle_cut_record)->value_82 = -1;
+            actor->ref.position_xyz[0] = payload->start_04[0];
+            actor->ref.position_xyz[1] = payload->start_04[1];
+            actor->ref.position_xyz[2] = payload->start_04[2];
+            (*(BattleCutRecord * *)&battle_cut_record)->lock = -1;
             break;
         }
         break;
     case 5:
-        (*(Fn800631B0Shared * *)&battle_cut_record)->flags_7c |= 0x2000000u;
-        (*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c += 1.0f / (f32)payload->duration_80;
-        if ((*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c >= 0.0f) {
-            (*(Fn800631B0Shared * *)&battle_cut_record)->fade_6c = 0.0f;
+        (*(BattleCutRecord * *)&battle_cut_record)->flags_7C |= 0x2000000u;
+        (*(BattleCutRecord * *)&battle_cut_record)->fade_6C += 1.0f / (f32)payload->duration_80;
+        if ((*(BattleCutRecord * *)&battle_cut_record)->fade_6C >= 0.0f) {
+            (*(BattleCutRecord * *)&battle_cut_record)->fade_6C = 0.0f;
             node->state_19 = 6;
         }
         break;
     case 6:
-        (*(Fn800631B0Shared * *)&battle_cut_record)->flags_7c |= 0x2000000u;
-        (*(Fn800631B0Shared * *)&battle_cut_record)->value_40 -= 9.0f;
-        if ((*(Fn800631B0Shared * *)&battle_cut_record)->value_40 <= 0.0f) {
-            (*(Fn800631B0Shared * *)&battle_cut_record)->value_40 = 0.0f;
+        (*(BattleCutRecord * *)&battle_cut_record)->flags_7C |= 0x2000000u;
+        (*(BattleCutRecord * *)&battle_cut_record)->rate[1] -= 9.0f;
+        if ((*(BattleCutRecord * *)&battle_cut_record)->rate[1] <= 0.0f) {
+            (*(BattleCutRecord * *)&battle_cut_record)->rate[1] = 0.0f;
             node->state_19 = 7;
         }
         break;
     case 7:
-        record->flags_f0 &= ~0x80000000;
-        battle_slot_wait_bits &= ~(1 << (*(Fn800631B0Shared * *)&battle_cut_record)->index_90);
+        record->flags_F0 &= ~0x80000000;
+        battle_slot_wait_bits &= ~(1 << (*(BattleCutRecord * *)&battle_cut_record)->index);
         if (payload->matrix_88 != 0) {
             arena_free_list0_clone(HOST(payload->matrix_88));
             payload->matrix_88 = 0;
         }
-        (*(Fn800631B0Shared * *)&battle_cut_record)->active_04 = 0;
+        (*(BattleCutRecord * *)&battle_cut_record)->active = 0;
         node->flags_18 |= 0x40;
         break;
     }
@@ -2919,14 +2483,14 @@ void battle_cut_carry_actor_task(Fn800631B0Node *node)
 void battle_command_pub_ang_task(CallbackNode *node)
 {
     CallbackPayload *payload = node->payload_24;
-    Fn80062444Resource *record = ((Fn80062444Inner *)TASK_SLOT0((SkiesTask *)HOST(payload->context_00)))->value_4C;
+    BattleCommandNomdamageTaskResource *record = ((BattleCommandNomdamageTaskInner *)TASK_SLOT0((SkiesTask *)HOST(payload->context_00)))->value_4C;
     int i;
 
     if (node->state_19 != 3 && record->value_06 != payload->value_80) {
         node->state_19 = 2;
     }
 
-    if (((*(SharedState_80064AC8 * *)&battle_cut_record)->flags_7C & 0x40000000) != 0) {
+    if (((*(BattleCutRecord * *)&battle_cut_record)->flags_7C & 0x40000000) != 0) {
         return;
     }
 
@@ -2936,14 +2500,14 @@ void battle_command_pub_ang_task(CallbackNode *node)
         /* fall through */
     case 1:
         for (i = 0; i < 3; i++) {
-            (*(SharedState_80064AC8 * *)&battle_cut_record)->values_24[i] += payload->values_24[i];
+            (*(BattleCutRecord * *)&battle_cut_record)->target_xyz[i] += payload->values_24[i];
             if (payload->values_24[i] > 0.0f) {
-                while ((*(SharedState_80064AC8 * *)&battle_cut_record)->values_24[i] >= 360.0f) {
-                    (*(SharedState_80064AC8 * *)&battle_cut_record)->values_24[i] -= 360.0f;
+                while ((*(BattleCutRecord * *)&battle_cut_record)->target_xyz[i] >= 360.0f) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->target_xyz[i] -= 360.0f;
                 }
             } else {
-                while ((*(SharedState_80064AC8 * *)&battle_cut_record)->values_24[i] < 0.0f) {
-                    (*(SharedState_80064AC8 * *)&battle_cut_record)->values_24[i] += 360.0f;
+                while ((*(BattleCutRecord * *)&battle_cut_record)->target_xyz[i] < 0.0f) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->target_xyz[i] += 360.0f;
                 }
             }
         }
@@ -3029,23 +2593,23 @@ done:
  * meanwhile.
  */
 
-void battle_command_set_ang2_task(CallbackNode_80064CA4 *node)
+void battle_command_set_ang2_task(BattleCommandSetAng2TaskCallbackNode *node)
 {
-    CallbackPayload_80064CA4 *payload = node->payload_24;
-    Fn80062444Resource *record = ((Fn80062444Inner *)TASK_SLOT0((SkiesTask *)HOST(payload->context_00)))->value_4C;
+    BattleCommandSetAng2TaskCallbackPayload *payload = node->payload_24;
+    BattleCommandNomdamageTaskResource *record = ((BattleCommandNomdamageTaskInner *)TASK_SLOT0((SkiesTask *)HOST(payload->context_00)))->value_4C;
 
     if (node->state_19 != 3 && record->value_06 != payload->value_80) {
         if (payload->value_80 != 7) {
             node->state_19 = 2;
         } else {
-            (*(SharedState_80064CA4 * *)&battle_cut_record)->values_3C[0] = 0.0f;
-            (*(SharedState_80064CA4 * *)&battle_cut_record)->values_3C[1] = 0.0f;
-            (*(SharedState_80064CA4 * *)&battle_cut_record)->values_3C[2] = 0.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->rate[0] = 0.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->rate[1] = 0.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->rate[2] = 0.0f;
             node->state_19 = 3;
         }
     }
 
-    if (((*(SharedState_80064CA4 * *)&battle_cut_record)->flags_7C & 0x40000000) != 0) {
+    if (((*(BattleCutRecord * *)&battle_cut_record)->flags_7C & 0x40000000) != 0) {
         return;
     }
 
@@ -3054,25 +2618,25 @@ void battle_command_set_ang2_task(CallbackNode_80064CA4 *node)
         node->state_19 = 1;
         /* fall through */
     case 1:
-        (*(SharedState_80064CA4 * *)&battle_cut_record)->values_3C[0] += payload->values_3C[0];
-        (*(SharedState_80064CA4 * *)&battle_cut_record)->values_3C[1] += payload->values_3C[1];
-        (*(SharedState_80064CA4 * *)&battle_cut_record)->values_3C[2] += payload->values_3C[2];
+        (*(BattleCutRecord * *)&battle_cut_record)->rate[0] += payload->values_3C[0];
+        (*(BattleCutRecord * *)&battle_cut_record)->rate[1] += payload->values_3C[1];
+        (*(BattleCutRecord * *)&battle_cut_record)->rate[2] += payload->values_3C[2];
         return;
     case 2: {
         int i;
         int count = 0;
 
         for (i = 0; i < 3; i++) {
-            if ((*(SharedState_80064CA4 * *)&battle_cut_record)->values_3C[i] > 0.0f) {
-                (*(SharedState_80064CA4 * *)&battle_cut_record)->values_3C[i] += 10.0f;
-                if ((*(SharedState_80064CA4 * *)&battle_cut_record)->values_3C[i] >= 360.0f) {
-                    (*(SharedState_80064CA4 * *)&battle_cut_record)->values_3C[i] = 0.0f;
+            if ((*(BattleCutRecord * *)&battle_cut_record)->rate[i] > 0.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->rate[i] += 10.0f;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->rate[i] >= 360.0f) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->rate[i] = 0.0f;
                     count++;
                 }
             } else {
-                (*(SharedState_80064CA4 * *)&battle_cut_record)->values_3C[i] -= 10.0f;
-                if ((*(SharedState_80064CA4 * *)&battle_cut_record)->values_3C[i] <= 0.0f) {
-                    (*(SharedState_80064CA4 * *)&battle_cut_record)->values_3C[i] = 0.0f;
+                (*(BattleCutRecord * *)&battle_cut_record)->rate[i] -= 10.0f;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->rate[i] <= 0.0f) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->rate[i] = 0.0f;
                     count++;
                 }
             }
@@ -3105,10 +2669,10 @@ void battle_command_set_ang2_task(CallbackNode_80064CA4 *node)
  * back to lbl_803488F0 the same way and then ends the task.
  */
 
-void battle_command_set_ang1_task(CallbackNode_80064CA4 *node)
+void battle_command_set_ang1_task(BattleCommandSetAng2TaskCallbackNode *node)
 {
-    CallbackPayload_80064CA4 *payload = node->payload_24;
-    Fn80062444Resource *record = ((Fn80062444Inner *)TASK_SLOT0((SkiesTask *)HOST(payload->context_00)))->value_4C;
+    BattleCommandSetAng2TaskCallbackPayload *payload = node->payload_24;
+    BattleCommandNomdamageTaskResource *record = ((BattleCommandNomdamageTaskInner *)TASK_SLOT0((SkiesTask *)HOST(payload->context_00)))->value_4C;
     int i;
     int count;
 
@@ -3121,16 +2685,16 @@ void battle_command_set_ang1_task(CallbackNode_80064CA4 *node)
         count = 0;
 
         for (i = 0; i < 3; i++) {
-            if ((*(SharedState_80064E38 * *)&battle_cut_record)->values_3C[i] > payload->values_3C[i]) {
-                (*(SharedState_80064E38 * *)&battle_cut_record)->values_3C[i] -= 5.0f;
-                if ((*(SharedState_80064E38 * *)&battle_cut_record)->values_3C[i] <= payload->values_3C[i]) {
-                    (*(SharedState_80064E38 * *)&battle_cut_record)->values_3C[i] = payload->values_3C[i];
+            if ((*(BattleCutRecord * *)&battle_cut_record)->rate[i] > payload->values_3C[i]) {
+                (*(BattleCutRecord * *)&battle_cut_record)->rate[i] -= 5.0f;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->rate[i] <= payload->values_3C[i]) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->rate[i] = payload->values_3C[i];
                     count++;
                 }
             } else {
-                (*(SharedState_80064E38 * *)&battle_cut_record)->values_3C[i] += 5.0f;
-                if ((*(SharedState_80064E38 * *)&battle_cut_record)->values_3C[i] >= payload->values_3C[i]) {
-                    (*(SharedState_80064E38 * *)&battle_cut_record)->values_3C[i] = payload->values_3C[i];
+                (*(BattleCutRecord * *)&battle_cut_record)->rate[i] += 5.0f;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->rate[i] >= payload->values_3C[i]) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->rate[i] = payload->values_3C[i];
                     count++;
                 }
             }
@@ -3144,16 +2708,16 @@ void battle_command_set_ang1_task(CallbackNode_80064CA4 *node)
         count = 0;
 
         for (i = count; i < 3; i++) {
-            if ((*(SharedState_80064E38 * *)&battle_cut_record)->values_3C[i] > 0.0f) {
-                (*(SharedState_80064E38 * *)&battle_cut_record)->values_3C[i] -= 5.0f;
-                if ((*(SharedState_80064E38 * *)&battle_cut_record)->values_3C[i] <= 0.0f) {
-                    (*(SharedState_80064E38 * *)&battle_cut_record)->values_3C[i] = 0.0f;
+            if ((*(BattleCutRecord * *)&battle_cut_record)->rate[i] > 0.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->rate[i] -= 5.0f;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->rate[i] <= 0.0f) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->rate[i] = 0.0f;
                     count++;
                 }
             } else {
-                (*(SharedState_80064E38 * *)&battle_cut_record)->values_3C[i] += 5.0f;
-                if ((*(SharedState_80064E38 * *)&battle_cut_record)->values_3C[i] >= 0.0f) {
-                    (*(SharedState_80064E38 * *)&battle_cut_record)->values_3C[i] = 0.0f;
+                (*(BattleCutRecord * *)&battle_cut_record)->rate[i] += 5.0f;
+                if ((*(BattleCutRecord * *)&battle_cut_record)->rate[i] >= 0.0f) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->rate[i] = 0.0f;
                     count++;
                 }
             }
@@ -3188,44 +2752,44 @@ void battle_command_set_ang1_task(CallbackNode_80064CA4 *node)
  * battle_cut_record has flag 0x40000000.
  */
 
-void battle_command_bound_task(CallbackNode_80064FE0 *node)
+void battle_command_bound_task(BattleCommandBoundTaskCallbackNode *node)
 {
-    CallbackPayload_80064FE0 *payload = node->payload_24;
-    Fn80062444Resource *record = ((Fn80062444Inner *)TASK_SLOT0((SkiesTask *)HOST(payload->context_00)))->value_4C;
+    BattleCommandBoundTaskCallbackPayload *payload = node->payload_24;
+    BattleCommandNomdamageTaskResource *record = ((BattleCommandNomdamageTaskInner *)TASK_SLOT0((SkiesTask *)HOST(payload->context_00)))->value_4C;
 
     if (record->value_06 != payload->value_80 && node->state_19 != 3) {
         if (payload->value_80 != 7) {
             node->state_19 = 2;
         } else {
-            (*(SharedState_80064FE0 * *)&battle_cut_record)->value_0C = 0.0f;
-            (*(SharedState_80064FE0 * *)&battle_cut_record)->value_60 = 0;
+            (*(BattleCutRecord * *)&battle_cut_record)->rotation.y = 0.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->phase_s32 = 0;
             node->state_19 = 3;
         }
     }
-    if (((*(SharedState_80064FE0 * *)&battle_cut_record)->flags_7C & 0x40000000) != 0) return;
+    if (((*(BattleCutRecord * *)&battle_cut_record)->flags_7C & 0x40000000) != 0) return;
 
     switch (node->state_19) {
     case 0:
         node->state_19 = 1;
     case 1:
-        (*(SharedState_80064FE0 * *)&battle_cut_record)->value_0C = payload->value_68 * angle_sine_16bit((*(SharedState_80064FE0 * *)&battle_cut_record)->value_60);
-        (*(SharedState_80064FE0 * *)&battle_cut_record)->value_60 += (s32)(182.04445f * payload->value_64);
+        (*(BattleCutRecord * *)&battle_cut_record)->rotation.y = payload->value_68 * angle_sine_16bit((*(BattleCutRecord * *)&battle_cut_record)->phase_s32);
+        (*(BattleCutRecord * *)&battle_cut_record)->phase_s32 += (s32)(182.04445f * payload->value_64);
         return;
     case 2:
-        if ((*(SharedState_80064FE0 * *)&battle_cut_record)->value_0C > 0.0f) {
-            (*(SharedState_80064FE0 * *)&battle_cut_record)->value_0C = angle_sine_16bit((*(SharedState_80064FE0 * *)&battle_cut_record)->value_60) * payload->value_68;
-            (*(SharedState_80064FE0 * *)&battle_cut_record)->value_60 += 0x71C;
-            if ((*(SharedState_80064FE0 * *)&battle_cut_record)->value_0C <= 0.0f) {
-                (*(SharedState_80064FE0 * *)&battle_cut_record)->value_0C = 0.0f;
-                (*(SharedState_80064FE0 * *)&battle_cut_record)->value_60 = 0;
+        if ((*(BattleCutRecord * *)&battle_cut_record)->rotation.y > 0.0f) {
+            (*(BattleCutRecord * *)&battle_cut_record)->rotation.y = angle_sine_16bit((*(BattleCutRecord * *)&battle_cut_record)->phase_s32) * payload->value_68;
+            (*(BattleCutRecord * *)&battle_cut_record)->phase_s32 += 0x71C;
+            if ((*(BattleCutRecord * *)&battle_cut_record)->rotation.y <= 0.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->rotation.y = 0.0f;
+                (*(BattleCutRecord * *)&battle_cut_record)->phase_s32 = 0;
                 node->state_19 = 3;
             }
         } else {
-            (*(SharedState_80064FE0 * *)&battle_cut_record)->value_0C = angle_sine_16bit((*(SharedState_80064FE0 * *)&battle_cut_record)->value_60) * payload->value_68;
-            (*(SharedState_80064FE0 * *)&battle_cut_record)->value_60 += 0x71C;
-            if ((*(SharedState_80064FE0 * *)&battle_cut_record)->value_0C >= 0.0f) {
-                (*(SharedState_80064FE0 * *)&battle_cut_record)->value_0C = 0.0f;
-                (*(SharedState_80064FE0 * *)&battle_cut_record)->value_60 = 0;
+            (*(BattleCutRecord * *)&battle_cut_record)->rotation.y = angle_sine_16bit((*(BattleCutRecord * *)&battle_cut_record)->phase_s32) * payload->value_68;
+            (*(BattleCutRecord * *)&battle_cut_record)->phase_s32 += 0x71C;
+            if ((*(BattleCutRecord * *)&battle_cut_record)->rotation.y >= 0.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->rotation.y = 0.0f;
+                (*(BattleCutRecord * *)&battle_cut_record)->phase_s32 = 0;
                 node->state_19 = 3;
             }
         }
@@ -3255,15 +2819,15 @@ void battle_command_bound_task(CallbackNode_80064FE0 *node)
  * ends; flag 0x04000000 resets them at once and ends.
  */
 
-void battle_command_set_pos_task(CallbackNode_800651D0 *node)
+void battle_command_set_pos_task(BattleCommandSetPosTaskCallbackNode *node)
 {
-    CallbackPayload_800651D0 *payload = node->payload_24;
-    Fn80062444Resource *record = ((Fn80062444Inner *)TASK_SLOT0((SkiesTask *)HOST(payload->context_00)))->value_4C;
-    SharedState_800651D0 *shared;
+    BattleCommandSetPosTaskCallbackPayload *payload = node->payload_24;
+    BattleCommandNomdamageTaskResource *record = ((BattleCommandNomdamageTaskInner *)TASK_SLOT0((SkiesTask *)HOST(payload->context_00)))->value_4C;
+    BattleCommandSetPosTaskSharedState *shared;
     u32 flags;
 
     if (node->state_19 != 3) {
-        shared = (*(SharedState_800651D0 * *)&battle_cut_record);
+        shared = (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record);
         flags = shared->flags_7C;
         if ((flags & 0x04000000) == 0) {
             if (record->value_06 == payload->value_80 &&
@@ -3275,19 +2839,19 @@ void battle_command_set_pos_task(CallbackNode_800651D0 *node)
             node->state_19 = 2;
         } else {
             shared->flags_7C = flags & ~0x04000000;
-            (*(SharedState_800651D0 * *)&battle_cut_record)->flags_7C &= 0xDFFFFFFF;
-            (*(SharedState_800651D0 * *)&battle_cut_record)->values_08[0] = 0.0f;
-            (*(SharedState_800651D0 * *)&battle_cut_record)->values_20[1] = 0.0f;
-            (*(SharedState_800651D0 * *)&battle_cut_record)->values_3C[0] = 0.0f;
-            (*(SharedState_800651D0 * *)&battle_cut_record)->values_08[1] = 0.0f;
-            (*(SharedState_800651D0 * *)&battle_cut_record)->values_20[2] = 0.0f;
-            (*(SharedState_800651D0 * *)&battle_cut_record)->values_3C[1] = 0.0f;
-            (*(SharedState_800651D0 * *)&battle_cut_record)->values_08[2] = 0.0f;
-            *(f32 *)((u8 *)(*(SharedState_800651D0 * *)&battle_cut_record) + 0x2C) = 0.0f; /* values_20[3]: +0x2C */
-            (*(SharedState_800651D0 * *)&battle_cut_record)->values_3C[2] = 0.0f;
-            (*(SharedState_800651D0 * *)&battle_cut_record)->values_08[0] = (*(SharedState_800651D0 * *)&battle_cut_record)->value_14;
-            (*(SharedState_800651D0 * *)&battle_cut_record)->values_20[0] = (*(SharedState_800651D0 * *)&battle_cut_record)->value_18;
-            (*(SharedState_800651D0 * *)&battle_cut_record)->value_60 = 0;
+            (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record)->flags_7C &= 0xDFFFFFFF;
+            (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record)->values_08[0] = 0.0f;
+            (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record)->values_20[1] = 0.0f;
+            (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record)->values_3C[0] = 0.0f;
+            (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record)->values_08[1] = 0.0f;
+            (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record)->values_20[2] = 0.0f;
+            (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record)->values_3C[1] = 0.0f;
+            (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record)->values_08[2] = 0.0f;
+            *(f32 *)((u8 *)(*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record) + 0x2C) = 0.0f; /* values_20[3]: +0x2C */
+            (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record)->values_3C[2] = 0.0f;
+            (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record)->values_08[0] = (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record)->value_14;
+            (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record)->values_20[0] = (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record)->value_18;
+            (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record)->value_60 = 0;
             node->state_19 = 3;
         }
     }
@@ -3298,11 +2862,11 @@ state_dispatch:
         {
         int i;
         for (i = 0; i < 3; i++) {
-            (*(SharedState_800651D0 * *)&battle_cut_record)->values_08[i] = payload->values_08[i];
-            (*(SharedState_800651D0 * *)&battle_cut_record)->values_20[i + 1] = payload->values_24[i];
-            (*(SharedState_800651D0 * *)&battle_cut_record)->values_3C[i] = payload->values_3C[i];
+            (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record)->values_08[i] = payload->values_08[i];
+            (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record)->values_20[i + 1] = payload->values_24[i];
+            (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record)->values_3C[i] = payload->values_3C[i];
         }
-        (*(SharedState_800651D0 * *)&battle_cut_record)->values_20[0] = payload->value_20;
+        (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record)->values_20[0] = payload->value_20;
         node->state_19 = 1;
         payload->value_84 = 0;
         return;
@@ -3323,26 +2887,26 @@ state_dispatch:
 
                 if (i == 0) {
                     SharedStateElement *element =
-                        (SharedStateElement *)((u8 *)(*(SharedState_800651D0 * *)&battle_cut_record) + offset);
+                        (SharedStateElement *)((u8 *)(*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record) + offset);
                     element->value_08 -=
                         (*(f32 *)(cursor + 8) - element->value_14) /
                         5.0f;
                 } else {
-                    value = (f32 *)((u8 *)(*(SharedState_800651D0 * *)&battle_cut_record) + offset + 8);
+                    value = (f32 *)((u8 *)(*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record) + offset + 8);
                     *value -= *(f32 *)(cursor + 8) / 5.0f;
                 }
-                value_24 = (f32 *)((u8 *)(*(SharedState_800651D0 * *)&battle_cut_record) + offset + 0x24);
+                value_24 = (f32 *)((u8 *)(*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record) + offset + 0x24);
                 *value_24 -= *(f32 *)(cursor + 0x24) / 5.0f;
-                value_3C = (f32 *)((u8 *)(*(SharedState_800651D0 * *)&battle_cut_record) + offset + 0x3C);
+                value_3C = (f32 *)((u8 *)(*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record) + offset + 0x3C);
                 *value_3C -= *(f32 *)(cursor + 0x3C) / 5.0f;
                 offset += 4;
                 cursor += 4;
             }
-            shared = (*(SharedState_800651D0 * *)&battle_cut_record);
+            shared = (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record);
             shared->values_20[0] -=
                 (payload->value_20 - shared->value_18) / 5.0f;
         } else if (payload->value_84 == 5) {
-            shared = (*(SharedState_800651D0 * *)&battle_cut_record);
+            shared = (*(BattleCommandSetPosTaskSharedState * *)&battle_cut_record);
             shared->value_60 = 0;
             node->state_19 = 3;
         }
@@ -3377,13 +2941,13 @@ int battle_main_always_ready(void) {
  */
 void battle_cut_camera_sync_yaw(SkiesTask *node, SkiesTask *source)
 {
-    Payload80065498 *payload = ((Payload80065498 *)TASK_SLOT0(node));
-    Payload80065498 *other = ((Payload80065498 *)TASK_SLOT0(source));
+    BattleCutCameraSyncYawPayload *payload = ((BattleCutCameraSyncYawPayload *)TASK_SLOT0(node));
+    BattleCutCameraSyncYawPayload *other = ((BattleCutCameraSyncYawPayload *)TASK_SLOT0(source));
     s32 fixed;
     f32 current;
     f32 previous;
 
-    switch (((Payload80065498 *)TASK_SLOT0(node))->action_4C->kind_06) {
+    switch (((BattleCutCameraSyncYawPayload *)TASK_SLOT0(node))->action_4C->kind_06) {
     case 0x1A:
     case 0x1B:
     case 0x1C:
@@ -3394,28 +2958,28 @@ void battle_cut_camera_sync_yaw(SkiesTask *node, SkiesTask *source)
         break;
     }
     if (fixed == 1) {
-        (*(SharedState80065498 * *)&battle_cut_record)->rotation_08.x = 0.0f;
-        (*(SharedState80065498 * *)&battle_cut_record)->target_24.x = 0.0f;
-        (*(SharedState80065498 * *)&battle_cut_record)->rate_3C.x = 0.0f;
-        (*(SharedState80065498 * *)&battle_cut_record)->rotation_08.y = 0.0f;
-        (*(SharedState80065498 * *)&battle_cut_record)->target_24.y = 0.0f;
-        (*(SharedState80065498 * *)&battle_cut_record)->rate_3C.y = 0.0f;
-        (*(SharedState80065498 * *)&battle_cut_record)->rotation_08.z = 0.0f;
-        (*(SharedState80065498 * *)&battle_cut_record)->target_24.z = 0.0f;
-        (*(SharedState80065498 * *)&battle_cut_record)->rate_3C.z = 0.0f;
-        (*(SharedState80065498 * *)&battle_cut_record)->value_20 = 0.0f;
+        (*(BattleCutRecord * *)&battle_cut_record)->rotation.x = 0.0f;
+        (*(BattleCutRecord * *)&battle_cut_record)->target.x = 0.0f;
+        (*(BattleCutRecord * *)&battle_cut_record)->rate_vec.x = 0.0f;
+        (*(BattleCutRecord * *)&battle_cut_record)->rotation.y = 0.0f;
+        (*(BattleCutRecord * *)&battle_cut_record)->target.y = 0.0f;
+        (*(BattleCutRecord * *)&battle_cut_record)->rate_vec.y = 0.0f;
+        (*(BattleCutRecord * *)&battle_cut_record)->rotation.z = 0.0f;
+        (*(BattleCutRecord * *)&battle_cut_record)->target.z = 0.0f;
+        (*(BattleCutRecord * *)&battle_cut_record)->rate_vec.z = 0.0f;
+        (*(BattleCutRecord * *)&battle_cut_record)->height = 0.0f;
     } else if (payload->angle_2C != other->angle_2C) {
         current = (360.0f / 65536.0f) * (f32)other->angle_2C;
-        previous = (360.0f / 65536.0f) * (f32)(*(SharedState80065498 * *)&battle_cut_record)->angle_70;
+        previous = (360.0f / 65536.0f) * (f32)(*(BattleCutRecord * *)&battle_cut_record)->angle;
         if (current > previous) {
-            (*(SharedState80065498 * *)&battle_cut_record)->target_24.y -= current - previous;
-            while ((*(SharedState80065498 * *)&battle_cut_record)->target_24.y < 0.0f) {
-                (*(SharedState80065498 * *)&battle_cut_record)->target_24.y += 360.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->target.y -= current - previous;
+            while ((*(BattleCutRecord * *)&battle_cut_record)->target.y < 0.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->target.y += 360.0f;
             }
         } else {
-            (*(SharedState80065498 * *)&battle_cut_record)->target_24.y += previous - current;
-            while ((*(SharedState80065498 * *)&battle_cut_record)->target_24.y > 360.0f) {
-                (*(SharedState80065498 * *)&battle_cut_record)->target_24.y -= 360.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->target.y += previous - current;
+            while ((*(BattleCutRecord * *)&battle_cut_record)->target.y > 360.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->target.y -= 360.0f;
             }
         }
         payload->angle_2C = other->angle_2C;
@@ -3429,40 +2993,40 @@ void battle_cut_camera_sync_yaw(SkiesTask *node, SkiesTask *source)
  * battle_cut_record->result (+0x8E); the first matching bit wins, else -1.
  */
 void battle_target_classify_record_flags(void) {
-    Fn80065608State* state = (*(Fn80065608State* *)&battle_cut_record);
+    BattleCutRecord* state = (*(BattleCutRecord* *)&battle_cut_record);
     u32 flags = battle_members[state->index]->status;
 
     if (flags & 0x4000) {
-        state->result = 3;
+        state->command_8E = 3;
         return;
     }
 
     if (flags & 0x800) {
-        state->result = 5;
+        state->command_8E = 5;
         return;
     }
 
     if (flags & 0x400) {
-        state->result = 4;
+        state->command_8E = 4;
         return;
     }
 
     if (flags & 0x200) {
-        state->result = 6;
+        state->command_8E = 6;
         return;
     }
 
     if (flags & 0x1000) {
-        state->result = 7;
+        state->command_8E = 7;
         return;
     }
 
     if (flags & 0x80) {
-        state->result = 1;
+        state->command_8E = 1;
         return;
     }
 
-    state->result = -1;
+    state->command_8E = -1;
 }
 
 /* --- 0x800656A8: copy one of six named texture entries of the cut character's secondary texture list into its own --- */
@@ -3494,36 +3058,36 @@ void battle_target_classify_record_flags(void) {
 void battle_cut_copy_texture_entry(int arg0_wide) {
     s16 arg0 = (s16)arg0_wide; /* skies: narrowed on entry, as on PowerPC */
     char* base = battle_cut_texture_prefixes;
-    Fn800656A8Slot* slot = ((Fn800656A8Slot *)TASK_SLOT0((SkiesTask *)HOST((*(Fn800656A8State* *)&battle_cut_record)->root)));
+    BattleCutCopyTextureEntrySlot* slot = ((BattleCutCopyTextureEntrySlot *)TASK_SLOT0((SkiesTask *)HOST((*(BattleCutRecord* *)&battle_cut_record)->root_00)));
     s16 index;
 
     switch (arg0) {
         /* Prefixes at battle_cut_texture_prefixes + 0x100..0x13C: "tw010003", "tw010000", "tw010001", "tw010004", "tw010002", "tw010005". */
         case 0:
-            index = battle_texture_find_by_prefix((Fn800656A8Handle *)HOST(slot->source), base + 0x100);
+            index = battle_texture_find_by_prefix((BattleCutCopyTextureEntryHandle *)HOST(slot->source), base + 0x100);
             break;
         case 1:
-            index = battle_texture_find_by_prefix((Fn800656A8Handle *)HOST(slot->source), base + 0x10c);
+            index = battle_texture_find_by_prefix((BattleCutCopyTextureEntryHandle *)HOST(slot->source), base + 0x10c);
             break;
         case 2:
-            index = battle_texture_find_by_prefix((Fn800656A8Handle *)HOST(slot->source), base + 0x118);
+            index = battle_texture_find_by_prefix((BattleCutCopyTextureEntryHandle *)HOST(slot->source), base + 0x118);
             break;
         case 3:
-            index = battle_texture_find_by_prefix((Fn800656A8Handle *)HOST(slot->source), base + 0x124);
+            index = battle_texture_find_by_prefix((BattleCutCopyTextureEntryHandle *)HOST(slot->source), base + 0x124);
             break;
         case 4:
-            index = battle_texture_find_by_prefix((Fn800656A8Handle *)HOST(slot->source), base + 0x130);
+            index = battle_texture_find_by_prefix((BattleCutCopyTextureEntryHandle *)HOST(slot->source), base + 0x130);
             break;
         case 5:
         default:
-            index = battle_texture_find_by_prefix((Fn800656A8Handle *)HOST(slot->source), base + 0x13c);
+            index = battle_texture_find_by_prefix((BattleCutCopyTextureEntryHandle *)HOST(slot->source), base + 0x13c);
             break;
     }
 
     if (slot->source != 0) {
         /* index is -1 when no name matches (out-of-bounds read). */
-        ((Fn800656A8List *)HOST(((Fn800656A8Handle *)HOST(slot->dst))->entries))->field_08 =
-            ((Fn800656A8List *)HOST(((Fn800656A8Handle *)HOST(slot->source))->entries))[index].field_08;
+        ((BattleCutCopyTextureEntryList *)HOST(((BattleCutCopyTextureEntryHandle *)HOST(slot->dst))->entries))->field_08 =
+            ((BattleCutCopyTextureEntryList *)HOST(((BattleCutCopyTextureEntryHandle *)HOST(slot->source))->entries))[index].field_08;
     }
 }
 
@@ -3550,22 +3114,22 @@ void battle_cut_copy_texture_entry(int arg0_wide) {
 
 void battle_cut_advance_animation_frame(SkiesTask* arg0, int index_wide) {
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn800657A0Object* object = ((Fn800657A0Inner *)TASK_SLOT0(arg0))->object;
-    f32 step = ((Fn800657A0Entry *)HOST(object->entries))[index].step;
+    BattleCutAdvanceAnimationFrameObject* object = ((BattleCutAdvanceAnimationFrameInner *)TASK_SLOT0(arg0))->object;
+    f32 step = ((BattleCutAdvanceAnimationFrameEntry *)HOST(object->entries))[index].step;
 
-    if ((*(Fn800657A0State* *)&battle_cut_record)->flags & 0x08000000) {
+    if ((*(BattleCutRecord* *)&battle_cut_record)->flags_7C & 0x08000000) {
         step *= 0.5f;
     }
 
-    switch ((*(Fn800657A0State* *)&battle_cut_record)->mode) {
+    switch ((*(BattleCutRecord* *)&battle_cut_record)->phase_88) {
         case 2:
         case 3:
             if (!(object->flags & 0x20000000) || (object->flags & 0x10000000)) {
                 object->position -= step;
             }
             if ((object->flags & 0x20000000) && (object->flags & 0x08000000) &&
-                object->position <= ((Fn800657A0Entry *)HOST(object->entries))[index].step) {
-                object->position += ((Fn800657A0Entry *)HOST(object->entries))[index].step;
+                object->position <= ((BattleCutAdvanceAnimationFrameEntry *)HOST(object->entries))[index].step) {
+                object->position += ((BattleCutAdvanceAnimationFrameEntry *)HOST(object->entries))[index].step;
             }
             break;
         case 4:
@@ -3575,29 +3139,29 @@ void battle_cut_advance_animation_frame(SkiesTask* arg0, int index_wide) {
                 object->position += step;
             }
             if ((object->flags & 0x20000000) && (object->flags & 0x08000000) &&
-                object->position >= ((Fn800657A0Entry *)HOST(object->entries))[index].step) {
-                object->position -= ((Fn800657A0Entry *)HOST(object->entries))[index].step;
+                object->position >= ((BattleCutAdvanceAnimationFrameEntry *)HOST(object->entries))[index].step) {
+                object->position -= ((BattleCutAdvanceAnimationFrameEntry *)HOST(object->entries))[index].step;
             }
             break;
     }
 
-    switch ((*(Fn800657A0State* *)&battle_cut_record)->mode) {
+    switch ((*(BattleCutRecord* *)&battle_cut_record)->phase_88) {
         case 1:
-            if (object->position > (*(Fn800657A0State* *)&battle_cut_record)->upper - 1.0f) {
-                if (((Fn800657A0Entry *)HOST(object->entries))[index].flags & 0x08000000) {
-                    object->position = (*(Fn800657A0State* *)&battle_cut_record)->upper - 1.0f;
+            if (object->position > (*(BattleCutRecord* *)&battle_cut_record)->upper - 1.0f) {
+                if (((BattleCutAdvanceAnimationFrameEntry *)HOST(object->entries))[index].flags & 0x08000000) {
+                    object->position = (*(BattleCutRecord* *)&battle_cut_record)->upper - 1.0f;
                 } else {
-                    object->position = (*(Fn800657A0State* *)&battle_cut_record)->lower;
+                    object->position = (*(BattleCutRecord* *)&battle_cut_record)->lower;
                 }
                 object->changed = 1;
             }
             break;
         case 3:
-            if (object->position < 1.0f + (*(Fn800657A0State* *)&battle_cut_record)->upper) {
-                if (((Fn800657A0Entry *)HOST(object->entries))[index].flags & 0x08000000) {
-                    object->position = 1.0f + (*(Fn800657A0State* *)&battle_cut_record)->upper;
+            if (object->position < 1.0f + (*(BattleCutRecord* *)&battle_cut_record)->upper) {
+                if (((BattleCutAdvanceAnimationFrameEntry *)HOST(object->entries))[index].flags & 0x08000000) {
+                    object->position = 1.0f + (*(BattleCutRecord* *)&battle_cut_record)->upper;
                 } else {
-                    object->position = (*(Fn800657A0State* *)&battle_cut_record)->lower;
+                    object->position = (*(BattleCutRecord* *)&battle_cut_record)->lower;
                 }
                 object->changed = 1;
             }
@@ -3605,10 +3169,10 @@ void battle_cut_advance_animation_frame(SkiesTask* arg0, int index_wide) {
         case 2: {
             f32 position = object->position;
             if (position < 0.0f) {
-                if (((Fn800657A0Entry *)HOST(object->entries))[index].flags & 0x08000000) {
+                if (((BattleCutAdvanceAnimationFrameEntry *)HOST(object->entries))[index].flags & 0x08000000) {
                     object->position = 0.0f;
                 } else {
-                    object->position = ((Fn800657A0Count *)HOST(object->count))->value - 1.0f;
+                    object->position = ((BattleCutAdvanceAnimationFrameCount *)HOST(object->count))->value - 1.0f;
                 }
                 object->changed = 1;
             }
@@ -3616,9 +3180,9 @@ void battle_cut_advance_animation_frame(SkiesTask* arg0, int index_wide) {
         }
         case 0:
         default:
-            if (object->position > ((Fn800657A0Count *)HOST(object->count))->value - 1.0f) {
-                if (((Fn800657A0Entry *)HOST(object->entries))[index].flags & 0x08000000) {
-                    object->position = ((Fn800657A0Count *)HOST(object->count))->value - 1.0f;
+            if (object->position > ((BattleCutAdvanceAnimationFrameCount *)HOST(object->count))->value - 1.0f) {
+                if (((BattleCutAdvanceAnimationFrameEntry *)HOST(object->entries))[index].flags & 0x08000000) {
+                    object->position = ((BattleCutAdvanceAnimationFrameCount *)HOST(object->count))->value - 1.0f;
                 } else {
                     object->position = 0.0f;
                 }
@@ -3627,7 +3191,7 @@ void battle_cut_advance_animation_frame(SkiesTask* arg0, int index_wide) {
             break;
     }
 
-    if (((Fn800657A0Entry *)HOST(object->entries))[index].flags & 0x00800000) {
+    if (((BattleCutAdvanceAnimationFrameEntry *)HOST(object->entries))[index].flags & 0x00800000) {
         object->changed = 1;
     }
 }
@@ -3691,20 +3255,20 @@ void battle_cut_draw_character(SkiesTask *object, int index_wide)
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     SkiesTask *other;
     Container *container;
-    Payload_80065AB0 *payload;
+    BattleCutDrawCharacterPayload *payload;
     Container *other_container;
-    Payload_80065AB0 *other_payload;
-    Vec position;
+    BattleCutDrawCharacterPayload *other_payload;
+    Vec3f position;
     Rotation rotation;
     float visibility;
 
     container = ((Container *)TASK_SLOT0(object));
     payload = container->payload;
-    other = battle_character_find_by_id_or_first((signed char)(*(Global * *)&battle_cut_record)->object_id);
+    other = battle_character_find_by_id_or_first((signed char)(*(BattleCutRecord * *)&battle_cut_record)->index);
     other_container = ((Container *)TASK_SLOT0(other));
     other_payload = ((Container *)TASK_SLOT0(other))->payload;
 
-    if ((*(Global * *)&battle_cut_record)->mode & 3) {
+    if ((*(BattleCutRecord * *)&battle_cut_record)->command_8E & 3) {
         if (other_payload->model) {
             render_texture_select_list(HOST(other_payload->model));
         } else {
@@ -3715,14 +3279,14 @@ void battle_cut_draw_character(SkiesTask *object, int index_wide)
     }
 
     payload->index = index;
-    if (other_payload->render.visibility < 0.0f && !((*(Global * *)&battle_cut_record)->flags & 0x10000000)) {
+    if (other_payload->render.visibility < 0.0f && !((*(BattleCutRecord * *)&battle_cut_record)->flags_7C & 0x10000000)) {
         payload->render.visibility = other_payload->render.visibility;
     } else {
-        payload->render.visibility = (*(Global * *)&battle_cut_record)->visibility;
+        payload->render.visibility = (*(BattleCutRecord * *)&battle_cut_record)->fade_6C;
     }
     visibility = payload->render.visibility;
 
-    if (!((*(Global * *)&battle_cut_record)->flags & 0x02000000)) {
+    if (!((*(BattleCutRecord * *)&battle_cut_record)->flags_7C & 0x02000000)) {
         battle_vector_copy(&other_container->position, &position);
     } else {
         battle_vector_copy(&container->position, &position);
@@ -3744,14 +3308,14 @@ void battle_cut_draw_character(SkiesTask *object, int index_wide)
         } else {
             render_matrix_translate(0, position.x, position.y, position.z);
             render_matrix_rotate_zyx(0, rotation.x, rotation.y, rotation.z);
-            render_matrix_translate(0, 0.0f, (*(Global * *)&battle_cut_record)->height, 0.0f);
-            render_matrix_rotate_y(0, (int)(182.04445f * (*(Global * *)&battle_cut_record)->yaw));
-            render_matrix_translate(0, (*(Global * *)&battle_cut_record)->translation.x, (*(Global * *)&battle_cut_record)->translation.y,
-                        (*(Global * *)&battle_cut_record)->translation.z);
-            render_matrix_rotate_zyx(0, (int)(182.04445f * (*(Global * *)&battle_cut_record)->rotation.x),
-                        (int)(182.04445f * (*(Global * *)&battle_cut_record)->rotation.y),
-                        (int)(182.04445f * (*(Global * *)&battle_cut_record)->rotation.z));
-            render_matrix_rotate_z(0, (int)(182.04445f * (*(Global * *)&battle_cut_record)->roll));
+            render_matrix_translate(0, 0.0f, (*(BattleCutRecord * *)&battle_cut_record)->height, 0.0f);
+            render_matrix_rotate_y(0, (int)(182.04445f * (*(BattleCutRecord * *)&battle_cut_record)->target.y));
+            render_matrix_translate(0, (*(BattleCutRecord * *)&battle_cut_record)->rotation.x, (*(BattleCutRecord * *)&battle_cut_record)->rotation.y,
+                        (*(BattleCutRecord * *)&battle_cut_record)->rotation.z);
+            render_matrix_rotate_zyx(0, (int)(182.04445f * (*(BattleCutRecord * *)&battle_cut_record)->rate_vec.x),
+                        (int)(182.04445f * (*(BattleCutRecord * *)&battle_cut_record)->rate_vec.y),
+                        (int)(182.04445f * (*(BattleCutRecord * *)&battle_cut_record)->rate_vec.z));
+            render_matrix_rotate_z(0, (int)(182.04445f * (*(BattleCutRecord * *)&battle_cut_record)->roll));
         }
         render_matrix_scale(0, container->scale.x, container->scale.y, container->scale.z);
 
@@ -3831,8 +3395,8 @@ void battle_cut_draw_character(SkiesTask *object, int index_wide)
  * 0x40000) -> 4 -> 7, counts down in state 9, and draws each frame
  * through battle_cut_draw_character.
  */
-void battle_cut_object_task(const Fn80065F1CArg* arg0) {
-    Fn80065F1CPayload* payload = arg0->field_24->field_4c;
+void battle_cut_object_task(const BattleCutObjectTaskArg* arg0) {
+    BattleCutObjectTaskPayload* payload = arg0->field_24->field_4c;
 
     switch (payload->state) {
         case 0:
@@ -3870,7 +3434,7 @@ void battle_cut_object_task(const Fn80065F1CArg* arg0) {
     if (payload->field_138 != 0) {
         payload->field_138--;
     }
-    ((void (*)(const Fn80065F1CArg *, s16))battle_cut_draw_character)(arg0, payload->field_E4);
+    ((void (*)(const BattleCutObjectTaskArg *, s16))battle_cut_draw_character)(arg0, payload->field_E4);
 }
 
 /* --- 0x80066028: per-frame handler of the camera-cut partner character --- */
@@ -3892,23 +3456,23 @@ void battle_cut_object_task(const Fn80065F1CArg* arg0) {
  * (battle_cut_draw_character).
  */
 
-void battle_cut_partner_task(Fn80066028Object *object)
+void battle_cut_partner_task(BattleCutPartnerTaskObject *object)
 {
-    Fn80066028Container *container;
-    Fn80066028Payload *payload;
-    Fn80066028Target *target;
+    BattleCutPartnerTaskContainer *container;
+    BattleCutPartnerTaskPayload *payload;
+    BattleState *target;
     s16 result;
     s16 slot;
 
     container = object->field_24;
     payload = container->field_4C;
-    target = ((Fn80066028Object * (*)(s8))battle_character_find_by_id_or_first)((s8)(*(Fn80066028Shared * *)&battle_cut_record)->field_90)->field_24->field_4C;
+    target = ((BattleCutPartnerTaskObject * (*)(s8))battle_character_find_by_id_or_first)((s8)(*(BattleCutRecord * *)&battle_cut_record)->index)->field_24->field_4C;
     switch (payload->state_12) {
     case 0:
-        battle_object_table_float_pair((Fn80066028Object *)HOST(target->link_1DC), &container->position_1C.x, &container->position_1C.z);
+        battle_object_table_float_pair((BattleCutPartnerTaskObject *)HOST(target->owner_1DC), &container->position_1C.x, &container->position_1C.z);
         battle_vector_copy(&container->position_1C, &payload->position_F8);
-        if (target->link_1DC != 0) {
-            container->field_2C = battle_setup.slots[target->id_00].facing;
+        if (target->owner_1DC != 0) {
+            container->field_2C = battle_setup.slots[target->slot].facing;
         }
         battle_character_restart_looping_motion(object);
         battle_match_dispatch_entry_table(object, ((BattleResourceNode *)HOST(object->field_24->field_10))->table_38);
@@ -3919,10 +3483,10 @@ void battle_cut_partner_task(Fn80066028Object *object)
             break;
         }
         if (result == 0) {
-            if ((*(Fn80066028Shared * *)&battle_cut_record)->field_8E == -1) {
+            if ((*(BattleCutRecord * *)&battle_cut_record)->command_8E == -1) {
                 battle_character_start_action_motion(object, 2, -1);
             } else {
-                battle_character_start_action_motion(object, 0x1D, (*(Fn80066028Shared * *)&battle_cut_record)->field_8E);
+                battle_character_start_action_motion(object, 0x1D, (*(BattleCutRecord * *)&battle_cut_record)->command_8E);
             }
             payload->state_12 = 2;
             payload->flags_F0 |= 0x80000000;
@@ -3933,11 +3497,11 @@ void battle_cut_partner_task(Fn80066028Object *object)
         }
         /* fall through */
     case 2:
-        (*(Fn80066028Shared * *)&battle_cut_record)->timer_6C += 0.05f;
-        if ((*(Fn80066028Shared * *)&battle_cut_record)->timer_6C >= 0.0f) {
-            (*(Fn80066028Shared * *)&battle_cut_record)->timer_6C = 0.0f;
+        (*(BattleCutRecord * *)&battle_cut_record)->fade_6C += 0.05f;
+        if ((*(BattleCutRecord * *)&battle_cut_record)->fade_6C >= 0.0f) {
+            (*(BattleCutRecord * *)&battle_cut_record)->fade_6C = 0.0f;
             payload->flags_F0 &= ~0x80000000;
-            (*(Fn80066028Shared * *)&battle_cut_record)->flags_7C &= ~0x10000000U;
+            (*(BattleCutRecord * *)&battle_cut_record)->flags_7C &= ~0x10000000U;
             if (battle_actor_choose_record_for_motion(object, 1, &slot, -1) == 2) {
                 battle_actor_start_motion(object, slot);
                 payload->state_12 = 1;
@@ -3961,10 +3525,10 @@ void battle_cut_partner_task(Fn80066028Object *object)
     }
     switch (payload->state_12) {
     case 2:
-        ((void (*)(Fn80066028Object *, s16))battle_cut_draw_character)(object, payload->field_E6);
+        ((void (*)(BattleCutPartnerTaskObject *, s16))battle_cut_draw_character)(object, payload->field_E6);
         break;
     default:
-        ((void (*)(Fn80066028Object *, s16))battle_cut_draw_character)(object, payload->field_E4);
+        ((void (*)(BattleCutPartnerTaskObject *, s16))battle_cut_draw_character)(object, payload->field_E4);
         break;
     }
 }
@@ -3989,14 +3553,14 @@ void battle_cut_partner_task(Fn80066028Object *object)
  * (battle_cut_camera_sync_yaw) until battle_actor_move_finished reports done.
  */
 
-void battle_cut_lead_task(Object_800662BC *object)
+void battle_cut_lead_task(BattleCutLeadTaskObject *object)
 {
-    BattleState_800662BC *state;
+    BattleState *state;
     s32 eligible;
-    Actor *other_actor;
-    Object_800662BC *other;
-    Actor *actor;
-    BattleState_800662BC *other_state;
+    BattleObject *other_actor;
+    BattleCutLeadTaskObject *other;
+    BattleObject *actor;
+    BattleState *other_state;
     s32 in_range;
     s32 reached;
     s8 ready;
@@ -4012,34 +3576,34 @@ void battle_cut_lead_task(Object_800662BC *object)
     f32 angle;
 
     actor = object->actor_24;
-    state = actor->state_4C;
+    state = actor->state;
     eligible = 0;
-    if (battle_actor_id_is_current(state->id_00)) {
+    if (battle_actor_id_is_current(state->slot)) {
         eligible = 1;
     }
-    other = battle_character_find_by_id_or_first((s8)(*(Camera * *)&battle_cut_record)->target_90);
+    other = battle_character_find_by_id_or_first((s8)(*(BattleCutRecord * *)&battle_cut_record)->index);
     other_actor = other->actor_24;
-    other_state = other_actor->state_4C;
+    other_state = other_actor->state;
 
-    switch (state->state_12) {
+    switch (state->event_step) {
     case 0:
         state->flags_F0 &= ~0x10000000;
         state->flags_F0 &= ~0x40;
         if (eligible && (*(struct { u8 pad_00[0x68]; u32 busy_68; } *)&battle_state).busy_68 == 0) {
             if (battle_registry_resources_loaded()) {
-                state->state_12 = 1;
+                state->event_step = 1;
             } else {
                 battle_wait_fallback_hook_empty();
                 break;
             }
         } else {
-            state->state_12 = 1;
+            state->event_step = 1;
         }
         /* fall through */
     case 1:
         if (!(other_state->flags_F0 & 0x02000000)) {
-            state->group_04 = other_state->group_04;
-            switch (state->mode_06) {
+            state->secondary_04 = other_state->secondary_04;
+            switch (state->event) {
             case 4:
             case 5:
             case 8:
@@ -4050,20 +3614,20 @@ void battle_cut_lead_task(Object_800662BC *object)
                 break;
             }
             if (in_range && lbl_80347394 == 0) {
-                if (battle_slots[other_state->group_04].kind_08) {
-                    (*(Camera * *)&battle_cut_record)->flags_7C |= 0x80000000;
+                if (battle_slots[other_state->secondary_04].kind_08) {
+                    (*(BattleCutRecord * *)&battle_cut_record)->flags_7C_s32 |= 0x80000000;
                 } else {
-                    (*(Camera * *)&battle_cut_record)->flags_7C &= ~0x80000000;
+                    (*(BattleCutRecord * *)&battle_cut_record)->flags_7C_s32 &= ~0x80000000;
                 }
             }
-            state->state_12 = 2;
+            state->event_step = 2;
         }
         break;
 
     case 2:
         ready = 0;
         if (other_state->flags_F0 & 0x40) {
-            switch (state->mode_06) {
+            switch (state->event) {
             case 11:
             case 12:
             case 32:
@@ -4084,12 +3648,12 @@ void battle_cut_lead_task(Object_800662BC *object)
         if (ready != 1) {
             break;
         }
-        (*(Camera * *)&battle_cut_record)->angle_70 = actor->angle_2C;
+        (*(BattleCutRecord * *)&battle_cut_record)->angle = actor->ref.rotation[1];
         battle_character_seed_motion_scalars(object);
         if (battle_scene_node_transfer_to_target(other, object)) {
-            step = state->step_124;
-            target = state->target_120;
-            current = state->current_11C;
+            step = state->yaw_step;
+            target = state->yaw_target;
+            current = state->yaw;
             if (step > 0.0f) {
                 distance = target - current;
             } else {
@@ -4097,45 +3661,45 @@ void battle_cut_lead_task(Object_800662BC *object)
             }
             steps = (f32)fn_8026216C(distance / (f32)__fabs(step));
             if (steps > 0) {
-                (*(Camera * *)&battle_cut_record)->spin_78 = (*(Camera * *)&battle_cut_record)->target_24.y / (f32)steps;
+                (*(BattleCutRecord * *)&battle_cut_record)->spin = (*(BattleCutRecord * *)&battle_cut_record)->target.y / (f32)steps;
             } else {
-                (*(Camera * *)&battle_cut_record)->spin_78 = 0.0f;
+                (*(BattleCutRecord * *)&battle_cut_record)->spin = 0.0f;
             }
             switch (battle_actor_choose_record_for_motion(object, 3, &slot, -1)) {
             case 2:
                 battle_actor_start_motion(object, slot);
-                state->state_12 = 6;
+                state->event_step = 6;
                 break;
             case 1:
                 battle_character_start_action_motion(object, 3, -1);
                 /* fall through */
             default:
-                state->state_12 = 3;
+                state->event_step = 3;
                 break;
             }
         } else {
-            switch (state->mode_06) {
+            switch (state->event) {
             case 2:
             case 11:
             case 13:
             case 16:
             case 32:
-                new_angle = (360.0f / 65536.0f) * (f32)actor->angle_2C;
-                old_angle = (360.0f / 65536.0f) * (f32)(*(Camera * *)&battle_cut_record)->angle_70;
+                new_angle = (360.0f / 65536.0f) * (f32)actor->ref.rotation[1];
+                old_angle = (360.0f / 65536.0f) * (f32)(*(BattleCutRecord * *)&battle_cut_record)->angle;
                 if (new_angle > old_angle) {
-                    (*(Camera * *)&battle_cut_record)->target_24.y -= new_angle - old_angle;
-                    while ((*(Camera * *)&battle_cut_record)->target_24.y < 0.0f) {
-                        (*(Camera * *)&battle_cut_record)->target_24.y += 360.0f;
+                    (*(BattleCutRecord * *)&battle_cut_record)->target.y -= new_angle - old_angle;
+                    while ((*(BattleCutRecord * *)&battle_cut_record)->target.y < 0.0f) {
+                        (*(BattleCutRecord * *)&battle_cut_record)->target.y += 360.0f;
                     }
                 } else {
-                    (*(Camera * *)&battle_cut_record)->target_24.y += old_angle - new_angle;
-                    while ((*(Camera * *)&battle_cut_record)->target_24.y > 360.0f) {
-                        (*(Camera * *)&battle_cut_record)->target_24.y -= 360.0f;
+                    (*(BattleCutRecord * *)&battle_cut_record)->target.y += old_angle - new_angle;
+                    while ((*(BattleCutRecord * *)&battle_cut_record)->target.y > 360.0f) {
+                        (*(BattleCutRecord * *)&battle_cut_record)->target.y -= 360.0f;
                     }
                 }
                 break;
             }
-            switch (state->mode_06) {
+            switch (state->event) {
             case 4:
             case 5:
             case 8:
@@ -4146,29 +3710,29 @@ void battle_cut_lead_task(Object_800662BC *object)
                 break;
             }
             if (in_range) {
-                angle = (*(Camera * *)&battle_cut_record)->target_24.y;
+                angle = (*(BattleCutRecord * *)&battle_cut_record)->target.y;
                 if (0.0f <= angle && angle < 270.0f) {
-                    (*(Camera * *)&battle_cut_record)->speed_34 = 90.0f + angle;
+                    (*(BattleCutRecord * *)&battle_cut_record)->speed = 90.0f + angle;
                 } else if (270.0f <= angle && angle <= 360.0f) {
-                    (*(Camera * *)&battle_cut_record)->speed_34 = angle - 270.0f;
+                    (*(BattleCutRecord * *)&battle_cut_record)->speed = angle - 270.0f;
                 } else {
-                    while ((*(Camera * *)&battle_cut_record)->target_24.y > 360.0f) {
-                        (*(Camera * *)&battle_cut_record)->target_24.y -= 360.0f;
+                    while ((*(BattleCutRecord * *)&battle_cut_record)->target.y > 360.0f) {
+                        (*(BattleCutRecord * *)&battle_cut_record)->target.y -= 360.0f;
                     }
-                    while ((*(Camera * *)&battle_cut_record)->target_24.y < 0.0f) {
-                        (*(Camera * *)&battle_cut_record)->target_24.y += 360.0f;
+                    while ((*(BattleCutRecord * *)&battle_cut_record)->target.y < 0.0f) {
+                        (*(BattleCutRecord * *)&battle_cut_record)->target.y += 360.0f;
                     }
-                    angle = (*(Camera * *)&battle_cut_record)->target_24.y;
+                    angle = (*(BattleCutRecord * *)&battle_cut_record)->target.y;
                     if (0.0f <= angle && angle < 270.0f) {
-                        (*(Camera * *)&battle_cut_record)->speed_34 = 90.0f + angle;
+                        (*(BattleCutRecord * *)&battle_cut_record)->speed = 90.0f + angle;
                     } else if (270.0f <= angle && angle <= 360.0f) {
-                        (*(Camera * *)&battle_cut_record)->speed_34 = angle - 270.0f;
+                        (*(BattleCutRecord * *)&battle_cut_record)->speed = angle - 270.0f;
                     }
                 }
-                state->state_12 = 4;
+                state->event_step = 4;
                 break;
             }
-            switch (state->mode_06) {
+            switch (state->event) {
             case 26:
             case 27:
             case 28:
@@ -4179,10 +3743,10 @@ void battle_cut_lead_task(Object_800662BC *object)
                 break;
             }
             if (!in_range) {
-                if (state->mode_06 != 2 || (*(Camera * *)&battle_cut_record)->command_8E == -1) {
-                    result = battle_actor_choose_record_for_motion(object, state->mode_06, &slot, state->submode_08);
+                if (state->event != 2 || (*(BattleCutRecord * *)&battle_cut_record)->command_8E == -1) {
+                    result = battle_actor_choose_record_for_motion(object, state->event, &slot, state->event_alternate);
                 } else {
-                    result = battle_actor_choose_record_for_motion(object, 0x1D, &slot, (*(Camera * *)&battle_cut_record)->command_8E);
+                    result = battle_actor_choose_record_for_motion(object, 0x1D, &slot, (*(BattleCutRecord * *)&battle_cut_record)->command_8E);
                 }
             } else {
                 result = 1;
@@ -4190,12 +3754,12 @@ void battle_cut_lead_task(Object_800662BC *object)
             switch (result) {
             case 2:
                 battle_actor_start_motion(object, slot);
-                state->state_12 = 7;
+                state->event_step = 7;
                 break;
             default:
-                if (state->mode_06 != 2 || (*(Camera * *)&battle_cut_record)->command_8E != -1) {
+                if (state->event != 2 || (*(BattleCutRecord * *)&battle_cut_record)->command_8E != -1) {
                     battle_character_restart_looping_motion(object);
-                    switch (state->mode_06) {
+                    switch (state->event) {
                     case 26:
                     case 27:
                     case 28:
@@ -4206,46 +3770,46 @@ void battle_cut_lead_task(Object_800662BC *object)
                         break;
                     }
                     if (in_range == 1) {
-                        (*(Camera * *)&battle_cut_record)->rotation_08.x = 0.0f;
-                        (*(Camera * *)&battle_cut_record)->target_24.x = 0.0f;
-                        (*(Camera * *)&battle_cut_record)->rate_3C.x = 0.0f;
-                        (*(Camera * *)&battle_cut_record)->rotation_08.y = 0.0f;
-                        (*(Camera * *)&battle_cut_record)->target_24.y = 0.0f;
-                        (*(Camera * *)&battle_cut_record)->rate_3C.y = 0.0f;
-                        (*(Camera * *)&battle_cut_record)->rotation_08.z = 0.0f;
-                        (*(Camera * *)&battle_cut_record)->target_24.z = 0.0f;
-                        (*(Camera * *)&battle_cut_record)->rate_3C.z = 0.0f;
-                        (*(Camera * *)&battle_cut_record)->value_20 = 0.0f;
+                        (*(BattleCutRecord * *)&battle_cut_record)->rotation.x = 0.0f;
+                        (*(BattleCutRecord * *)&battle_cut_record)->target.x = 0.0f;
+                        (*(BattleCutRecord * *)&battle_cut_record)->rate_vec.x = 0.0f;
+                        (*(BattleCutRecord * *)&battle_cut_record)->rotation.y = 0.0f;
+                        (*(BattleCutRecord * *)&battle_cut_record)->target.y = 0.0f;
+                        (*(BattleCutRecord * *)&battle_cut_record)->rate_vec.y = 0.0f;
+                        (*(BattleCutRecord * *)&battle_cut_record)->rotation.z = 0.0f;
+                        (*(BattleCutRecord * *)&battle_cut_record)->target.z = 0.0f;
+                        (*(BattleCutRecord * *)&battle_cut_record)->rate_vec.z = 0.0f;
+                        (*(BattleCutRecord * *)&battle_cut_record)->height = 0.0f;
                     }
                 }
-                state->state_12 = 9;
+                state->event_step = 9;
                 break;
             }
         }
-        if (state->mode_06 != 12) {
+        if (state->event != 12) {
             break;
         }
         battle_character_restart_looping_motion(object);
-        state->state_12 = 9;
+        state->event_step = 9;
         /* retail branches over cases 6, 3, 4, 5 and 7 into case 9 */
         goto load_timer;
 
     case 6:
         if (battle_actor_pending_bit31_done(object)) {
             battle_character_start_action_motion(object, 3, -1);
-            state->state_12 = 3;
+            state->event_step = 3;
         }
         break;
 
     case 3:
-        reached = float_step_toward_limit(&state->current_11C, state->target_120, state->step_124);
-        if ((*(Camera * *)&battle_cut_record)->spin_78 != 0.0f) {
-            float_step_toward_limit(&(*(Camera * *)&battle_cut_record)->target_24.y, 0.0f, -(*(Camera * *)&battle_cut_record)->spin_78);
+        reached = float_step_toward_limit(&state->yaw, state->yaw_target, state->yaw_step);
+        if ((*(BattleCutRecord * *)&battle_cut_record)->spin != 0.0f) {
+            float_step_toward_limit(&(*(BattleCutRecord * *)&battle_cut_record)->target.y, 0.0f, -(*(BattleCutRecord * *)&battle_cut_record)->spin);
         }
         if (reached == 1) {
-            actor->angle_2C = (s32)((65536.0f / 360.0f) * state->target_120);
-            (*(Camera * *)&battle_cut_record)->target_24.y = 0.0f;
-            switch (state->mode_06) {
+            actor->ref.rotation[1] = (s32)((65536.0f / 360.0f) * state->yaw_target);
+            (*(BattleCutRecord * *)&battle_cut_record)->target.y = 0.0f;
+            switch (state->event) {
             case 4:
             case 5:
             case 8:
@@ -4256,62 +3820,62 @@ void battle_cut_lead_task(Object_800662BC *object)
                 break;
             }
             if (in_range) {
-                (*(Camera * *)&battle_cut_record)->speed_34 = 90.0f;
-                state->state_12 = 4;
+                (*(BattleCutRecord * *)&battle_cut_record)->speed = 90.0f;
+                state->event_step = 4;
                 break;
             }
-            switch (battle_actor_choose_record_for_motion(object, state->mode_06, &slot, state->submode_08)) {
+            switch (battle_actor_choose_record_for_motion(object, state->event, &slot, state->event_alternate)) {
             case 2:
                 battle_actor_start_motion(object, slot);
-                state->state_12 = 7;
+                state->event_step = 7;
                 break;
             case 1:
                 battle_character_restart_looping_motion(object);
                 /* fall through */
             default:
-                state->state_12 = 9;
+                state->event_step = 9;
                 break;
             }
         } else {
-            actor->angle_2C = (s32)((65536.0f / 360.0f) * state->current_11C);
+            actor->ref.rotation[1] = (s32)((65536.0f / 360.0f) * state->yaw);
         }
         break;
 
     case 4:
-        if ((*(Camera * *)&battle_cut_record)->speed_34 <= 0.0f) {
-            (*(Camera * *)&battle_cut_record)->speed_34 = 360.0f;
+        if ((*(BattleCutRecord * *)&battle_cut_record)->speed <= 0.0f) {
+            (*(BattleCutRecord * *)&battle_cut_record)->speed = 360.0f;
         }
-        angle = (*(Camera * *)&battle_cut_record)->target_24.y;
+        angle = (*(BattleCutRecord * *)&battle_cut_record)->target.y;
         if (0.0f <= angle && angle < 270.0f) {
-            (*(Camera * *)&battle_cut_record)->target_24.y = angle - (*(Camera * *)&battle_cut_record)->speed_34 / 10.0f;
-            if ((*(Camera * *)&battle_cut_record)->target_24.y <= 0.0f) {
-                (*(Camera * *)&battle_cut_record)->target_24.y += 360.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->target.y = angle - (*(BattleCutRecord * *)&battle_cut_record)->speed / 10.0f;
+            if ((*(BattleCutRecord * *)&battle_cut_record)->target.y <= 0.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->target.y += 360.0f;
             }
         } else {
-            (*(Camera * *)&battle_cut_record)->target_24.y -= (*(Camera * *)&battle_cut_record)->speed_34 / 10.0f;
-            if ((*(Camera * *)&battle_cut_record)->target_24.y <= 270.0f) {
-                (*(Camera * *)&battle_cut_record)->target_24.y = 270.0f;
-                state->state_12 = 5;
+            (*(BattleCutRecord * *)&battle_cut_record)->target.y -= (*(BattleCutRecord * *)&battle_cut_record)->speed / 10.0f;
+            if ((*(BattleCutRecord * *)&battle_cut_record)->target.y <= 270.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->target.y = 270.0f;
+                state->event_step = 5;
             }
         }
         break;
 
     case 5:
-        (*(Camera * *)&battle_cut_record)->rate_3C.y += 9.0f;
-        if ((*(Camera * *)&battle_cut_record)->rate_3C.y >= 90.0f) {
-            (*(Camera * *)&battle_cut_record)->rate_3C.y = 90.0f;
-            result = battle_actor_choose_record_for_motion(object, state->mode_06, &slot, state->submode_08);
-            (*(Camera * *)&battle_cut_record)->phase_88 = 4;
+        (*(BattleCutRecord * *)&battle_cut_record)->rate_vec.y += 9.0f;
+        if ((*(BattleCutRecord * *)&battle_cut_record)->rate_vec.y >= 90.0f) {
+            (*(BattleCutRecord * *)&battle_cut_record)->rate_vec.y = 90.0f;
+            result = battle_actor_choose_record_for_motion(object, state->event, &slot, state->event_alternate);
+            (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 4;
             switch (result) {
             case 2:
                 battle_actor_start_motion(object, slot);
-                state->state_12 = 7;
+                state->event_step = 7;
                 break;
             case 1:
                 battle_character_restart_looping_motion(object);
                 /* fall through */
             default:
-                state->state_12 = 9;
+                state->event_step = 9;
                 break;
             }
         }
@@ -4320,40 +3884,40 @@ void battle_cut_lead_task(Object_800662BC *object)
     case 7:
         if (battle_actor_pending_bit31_done(object)) {
             battle_character_restart_looping_motion(object);
-            state->state_12 = 9;
+            state->event_step = 9;
         }
         break;
 
     case 9:
     load_timer:
         state->timer_138 = other_state->timer_138;
-        state->timer_138 = battle_record_find_entry_30032(object, ((BattleResourceNode *)HOST(object->actor_24->resource_10))->table_38);
-        state->state_12 = 10;
+        state->timer_138 = battle_record_find_entry_30032(object, ((BattleResourceNode *)HOST(object->actor_24->ref.resource_node))->table_38);
+        state->event_step = 10;
         /* fall through */
     case 10:
         if (state->timer_138 != 0) {
             state->timer_138--;
             break;
         }
-        state->state_12 = 11;
+        state->event_step = 11;
         /* fall through */
     case 11:
         state->flags_F0 |= 0x10000000;
-        state->state_12 = 12;
-        switch (state->mode_06) {
+        state->event_step = 12;
+        switch (state->event) {
         case 12:
-            actor->angle_2C = other_actor->angle_2C;
+            actor->ref.rotation[1] = other_actor->ref.rotation[1];
             break;
         case 6:
         case 19:
-            (*(Camera * *)&battle_cut_record)->speed_34 = (*(Camera * *)&battle_cut_record)->target_24.y / 5.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->speed = (*(BattleCutRecord * *)&battle_cut_record)->target.y / 5.0f;
             break;
         }
-        if (!((*(Camera * *)&battle_cut_record)->flags_7C & 0x80000000) && (*(Camera * *)&battle_cut_record)->view_94 >= 9 &&
-            (*(Camera * *)&battle_cut_record)->view_94 <= 14) {
+        if (!((*(BattleCutRecord * *)&battle_cut_record)->flags_7C_s32 & 0x80000000) && (*(BattleCutRecord * *)&battle_cut_record)->view_94 >= 9 &&
+            (*(BattleCutRecord * *)&battle_cut_record)->view_94 <= 14) {
             battle_match_set_group_filter(5);
         }
-        battle_match_dispatch_entry_table(object, ((BattleResourceNode *)HOST(object->actor_24->resource_10))->table_38);
+        battle_match_dispatch_entry_table(object, ((BattleResourceNode *)HOST(object->actor_24->ref.resource_node))->table_38);
         battle_match_set_group_filter(0);
         /* fall through */
     case 12:
@@ -4361,21 +3925,21 @@ void battle_cut_lead_task(Object_800662BC *object)
             state->flags_EC &= ~0x80000000;
             battle_character_restart_looping_motion(object);
         }
-        if ((*(Camera * *)&battle_cut_record)->lock_82 != -1) {
+        if ((*(BattleCutRecord * *)&battle_cut_record)->lock != -1) {
             break;
         }
-        switch (state->mode_06) {
+        switch (state->event) {
         case 6:
         case 19:
-            (*(Camera * *)&battle_cut_record)->target_24.y -= (*(Camera * *)&battle_cut_record)->speed_34;
-            if ((*(Camera * *)&battle_cut_record)->target_24.y <= 0.0f) {
-                (*(Camera * *)&battle_cut_record)->target_24.y = 0.0f;
+            (*(BattleCutRecord * *)&battle_cut_record)->target.y -= (*(BattleCutRecord * *)&battle_cut_record)->speed;
+            if ((*(BattleCutRecord * *)&battle_cut_record)->target.y <= 0.0f) {
+                (*(BattleCutRecord * *)&battle_cut_record)->target.y = 0.0f;
             }
             break;
         case 2:
-            if ((*(Camera * *)&battle_cut_record)->command_8E == 4) {
-                actor->angle_2C = other_actor->angle_2C;
-                (*(Camera * *)&battle_cut_record)->target_24.y = 0.0f;
+            if ((*(BattleCutRecord * *)&battle_cut_record)->command_8E == 4) {
+                actor->ref.rotation[1] = other_actor->ref.rotation[1];
+                (*(BattleCutRecord * *)&battle_cut_record)->target.y = 0.0f;
             }
             break;
         default:
@@ -4383,33 +3947,33 @@ void battle_cut_lead_task(Object_800662BC *object)
             break;
         }
         result = battle_actor_move_finished(object);
-        if (result != 0 && state->mode_06 == 12) {
-            (*(Camera * *)&battle_cut_record)->flags_7C |= 0x20000000;
+        if (result != 0 && state->event == 12) {
+            (*(BattleCutRecord * *)&battle_cut_record)->flags_7C_s32 |= 0x20000000;
         }
         switch (result) {
         case 2:
-            if ((*(Camera * *)&battle_cut_record)->command_8E == -1) {
+            if ((*(BattleCutRecord * *)&battle_cut_record)->command_8E == -1) {
                 result = battle_actor_choose_record_for_motion(object, 2, &slot, -1);
             } else {
-                result = battle_actor_choose_record_for_motion(object, 0x1D, &slot, (*(Camera * *)&battle_cut_record)->command_8E);
+                result = battle_actor_choose_record_for_motion(object, 0x1D, &slot, (*(BattleCutRecord * *)&battle_cut_record)->command_8E);
             }
             switch (result) {
             case 1:
             case 2:
-                if ((*(Camera * *)&battle_cut_record)->command_8E == -1) {
+                if ((*(BattleCutRecord * *)&battle_cut_record)->command_8E == -1) {
                     battle_character_start_action_motion(object, 2, -1);
                 } else {
-                    battle_character_start_action_motion(object, 0x1D, (*(Camera * *)&battle_cut_record)->command_8E);
+                    battle_character_start_action_motion(object, 0x1D, (*(BattleCutRecord * *)&battle_cut_record)->command_8E);
                 }
-                state->state_12 = 13;
+                state->event_step = 13;
                 break;
             default:
-                state->state_12 = 17;
+                state->event_step = 17;
                 break;
             }
             break;
         case 1:
-            state->state_12 = 17;
+            state->event_step = 17;
             break;
         }
         break;
@@ -4425,8 +3989,8 @@ void battle_cut_lead_task(Object_800662BC *object)
         }
         if (!(state->flags_EC & 0x40000)) {
             if (battle_mode_result_code() != 5) {
-                state->done_134 = 1;
-                switch (state->mode_06) {
+                state->action_ended = 1;
+                switch (state->event) {
                 case 4:
                 case 5:
                 case 8:
@@ -4438,45 +4002,45 @@ void battle_cut_lead_task(Object_800662BC *object)
                     break;
                 }
                 if (in_range) {
-                    if (state->state_12 == 13) {
-                        state->state_12 = 15;
+                    if (state->event_step == 13) {
+                        state->event_step = 15;
                     } else {
-                        state->state_12 = 16;
+                        state->event_step = 16;
                     }
                 } else {
-                    state->state_12 = 14;
+                    state->event_step = 14;
                 }
             } else {
-                state->state_12 = 14;
+                state->event_step = 14;
             }
         } else {
             state->flags_EC |= 0x10;
-            state->state_12 = 16;
+            state->event_step = 16;
         }
         break;
 
     case 16:
-        if ((*(Camera * *)&battle_cut_record)->command_8E == -1) {
+        if ((*(BattleCutRecord * *)&battle_cut_record)->command_8E == -1) {
             result = battle_actor_choose_record_for_motion(object, 2, &slot, -1);
         } else {
-            result = battle_actor_choose_record_for_motion(object, 0x1D, &slot, (*(Camera * *)&battle_cut_record)->command_8E);
+            result = battle_actor_choose_record_for_motion(object, 0x1D, &slot, (*(BattleCutRecord * *)&battle_cut_record)->command_8E);
         }
         if (result) {
             battle_actor_start_motion(object, slot);
-            state->state_12 = 8;
+            state->event_step = 8;
         } else {
-            state->state_12 = 14;
+            state->event_step = 14;
         }
         break;
 
     case 8:
         if (battle_actor_pending_bit31_done(object)) {
-            if ((*(Camera * *)&battle_cut_record)->command_8E == -1) {
+            if ((*(BattleCutRecord * *)&battle_cut_record)->command_8E == -1) {
                 battle_character_start_action_motion(object, 2, -1);
             } else {
-                battle_character_start_action_motion(object, 0x1D, (*(Camera * *)&battle_cut_record)->command_8E);
+                battle_character_start_action_motion(object, 0x1D, (*(BattleCutRecord * *)&battle_cut_record)->command_8E);
             }
-            state->state_12 = 15;
+            state->event_step = 15;
         }
         break;
 
@@ -4486,21 +4050,21 @@ void battle_cut_lead_task(Object_800662BC *object)
         break;
     }
 
-    switch (state->state_12) {
+    switch (state->event_step) {
     case 0:
-        ((void (*)(Object_800662BC *, s16))battle_cut_draw_character)(object, state->anim_E8);
+        ((void (*)(BattleCutLeadTaskObject *, s16))battle_cut_draw_character)(object, state->previous_record_index);
         break;
     default:
         if (state->flags_EC & 1) {
-            ((void (*)(Object_800662BC *, s16))battle_cut_draw_character)(object, state->anim_E6);
+            ((void (*)(BattleCutLeadTaskObject *, s16))battle_cut_draw_character)(object, state->record_E6);
         } else {
-            ((void (*)(Object_800662BC *, s16))battle_cut_draw_character)(object, state->anim_E4);
+            ((void (*)(BattleCutLeadTaskObject *, s16))battle_cut_draw_character)(object, state->record_index);
         }
         break;
     case 3:
     case 13:
     case 15:
-        ((void (*)(Object_800662BC *, s16))battle_cut_draw_character)(object, state->anim_E6);
+        ((void (*)(BattleCutLeadTaskObject *, s16))battle_cut_draw_character)(object, state->record_E6);
         break;
     }
 
@@ -4531,13 +4095,13 @@ void battle_cut_lead_task(Object_800662BC *object)
 
 /* Find the entry for (type, alternate) in the record's kind-3-terminated
  * entry table; unless probe_only, install that entry's callback. */
-s32 battle_character_install_action_callback(Fn800670E4Outer *outer, int type_wide, int alternate_wide, int probe_only_wide) {
+s32 battle_character_install_action_callback(BattleObject *outer, int type_wide, int alternate_wide, int probe_only_wide) {
     /* skies: narrowed on entry, as on PowerPC */
     s16 type = (s16)type_wide;
     s16 alternate = (s16)alternate_wide;
     s8 probe_only = (s8)probe_only_wide;
-    Fn800670E4Record *record = outer->record_4C;
-    Fn800670E4Entry *entries = (Fn800670E4Entry *)HOST(record->entries_0DC);
+    BattleState *record = outer->state;
+    BattleCharacterInstallActionCallbackEntry *entries = (BattleCharacterInstallActionCallbackEntry *)HOST(record->records);
     s32 index;
 
     for (index = 0; entries[index].kind_02 != 3; index++) {
@@ -4549,25 +4113,25 @@ s32 battle_character_install_action_callback(Fn800670E4Outer *outer, int type_wi
             case 0x1E:
                 if (alternate == entries[index].alternate_0C) {
                     if (probe_only == 0) {
-                        record->callback_0E0 = GUEST((void *)((ActorCallback *)&effect_character_kind_callbacks)[entries[(s16)index].callback_index_04]);
+                        record->event_handler = GUEST((void *)((ActorCallback *)&effect_character_kind_callbacks)[entries[(s16)index].callback_index_04]);
                     }
                     return index;
                 }
                 break;
             default:
                 if (probe_only == 0) {
-                    record->callback_0E0 = GUEST((void *)((ActorCallback *)&effect_character_kind_callbacks)[entries[(s16)index].callback_index_04]);
+                    record->event_handler = GUEST((void *)((ActorCallback *)&effect_character_kind_callbacks)[entries[(s16)index].callback_index_04]);
                 }
                 return index;
             }
         }
     }
     if (type == 0xE && probe_only == 0) {
-        record->callback_0E0 = GUEST((void *)((ActorCallback *)&effect_character_kind_callbacks)[13]);
+        record->event_handler = GUEST((void *)((ActorCallback *)&effect_character_kind_callbacks)[13]);
         return 0;
     }
     if (type == 0x25 && probe_only == 0) {
-        record->callback_0E0 = GUEST((void *)((ActorCallback *)&effect_character_kind_callbacks)[14]);
+        record->event_handler = GUEST((void *)((ActorCallback *)&effect_character_kind_callbacks)[14]);
         return 0;
     }
     return -1;
@@ -4611,50 +4175,50 @@ s32 battle_cut_pick_next_action(SkiesTask *source)
 {
     s16 next_type;
     s16 alternate = -1;
-    Outer * const outer = ((Outer *)TASK_SLOT0(source));
-    Record_8006721C * const current = outer->record_4C;
+    BattleObject * const outer = ((BattleObject *)TASK_SLOT0(source));
+    BattleState * const current = outer->state;
     SkiesTask *target_source;
-    Outer *target_outer;
-    Record_8006721C *target;
+    BattleObject *target_outer;
+    BattleState *target;
     s16 result;
 
-    target_source = battle_character_find_by_id_or_first((s8)(*(GlobalState * *)&battle_cut_record)->index_90);
-    target_outer = ((Outer *)TASK_SLOT0(target_source));
-    target = target_outer->record_4C;
+    target_source = battle_character_find_by_id_or_first((s8)(*(BattleCutRecord * *)&battle_cut_record)->index);
+    target_outer = ((BattleObject *)TASK_SLOT0(target_source));
+    target = target_outer->state;
 
-    if (current->type_006 == 0xC && target->field_020 == 0x33 &&
-        !((*(GlobalState * *)&battle_cut_record)->flags_7C & 0x04000000u)) {
-        result = ((s16 (*)(Outer *, s16, s16, s32))battle_character_install_action_callback)(outer, 2, 0, 0);
-        (*(GlobalState * *)&battle_cut_record)->flags_7C |= 0x04000000u;
+    if (current->event == 0xC && target->value_20 == 0x33 &&
+        !((*(BattleCutRecord * *)&battle_cut_record)->flags_7C & 0x04000000u)) {
+        result = ((s16 (*)(BattleObject *, s16, s16, s32))battle_character_install_action_callback)(outer, 2, 0, 0);
+        (*(BattleCutRecord * *)&battle_cut_record)->flags_7C |= 0x04000000u;
         if (result >= 0) {
-            current->previous_type_01C = current->type_006;
-            current->type_006 = 2;
-            current->state_012 = 0;
-            current->previous_entry_0E8 = current->entry_0E4;
-            current->entry_0E4 = result;
-            current->callback_data_134 = 0;
-            current->flags_0EC &= 0x7FFFFFFFu;
+            current->previous_event = current->event;
+            current->event = 2;
+            current->event_step = 0;
+            current->previous_record_index = current->record_index;
+            current->record_index = result;
+            current->action_ended = 0;
+            current->flags_EC &= 0x7FFFFFFFu;
             battle_character_restart_looping_motion(source);
         }
         return 0;
     }
 
-    if (is_special_type(target->type_006) == 1 &&
-        is_special_type(current->type_006) == 0) {
-        (*(GlobalState * *)&battle_cut_record)->flags_7C &= ~0x04000000u;
+    if (is_special_type(target->event) == 1 &&
+        is_special_type(current->event) == 0) {
+        (*(BattleCutRecord * *)&battle_cut_record)->flags_7C &= ~0x04000000u;
     } else {
         s16 current_type;
         s16 target_type;
-        GlobalState *transition_state;
+        BattleCutRecord *transition_state;
 
-        (*(GlobalState * *)&battle_cut_record)->flags_7C &= ~0x04000000u;
-        if (current->callback_data_134 == 0 ||
-            (transition_state = (*(GlobalState * *)&battle_cut_record))->state_04 == 1) {
+        (*(BattleCutRecord * *)&battle_cut_record)->flags_7C &= ~0x04000000u;
+        if (current->action_ended == 0 ||
+            (transition_state = (*(BattleCutRecord * *)&battle_cut_record))->active == 1) {
             goto transition_failed;
         }
-        current_type = current->type_006;
-        target_type = target->type_006;
-        if (current_type == target_type && target->callback_data_134 != 0) {
+        current_type = current->event;
+        target_type = target->event;
+        if (current_type == target_type && target->action_ended != 0) {
             goto transition_failed;
         }
         if (current_type == 0xC &&
@@ -4673,8 +4237,8 @@ transition_failed:
 
 transition_allowed:
 
-    if (current->flags_0EC & 0x40000000u) {
-        s32 target_type = target->type_006;
+    if (current->flags_EC & 0x40000000u) {
+        s32 target_type = target->event;
 
         next_type = (s16)target_type;
         if (target_type < 0x1D) {
@@ -4700,7 +4264,7 @@ transition_allowed:
         goto transition_type_selected;
 
     alternate_type_selected:
-        alternate = target->field_01A;
+        alternate = target->scripted_event_alternate;
         goto transition_type_selected;
 
     default_type_selected:
@@ -4709,11 +4273,11 @@ transition_allowed:
     } else {
         s16 current_type;
 
-        next_type = target->type_006;
-        current_type = current->type_006;
+        next_type = target->event;
+        current_type = current->event;
         if ((current_type == 0xB || current_type == 0x20) &&
             next_type != current_type) {
-            current->flags_0EC &= ~0x20u;
+            current->flags_EC &= ~0x20u;
         }
 
         switch (next_type) {
@@ -4733,7 +4297,7 @@ transition_allowed:
                 next_type = 2;
                 break;
             }
-            if (target->flags_050 & 0x40000000u) {
+            if (target->flags_50 & 0x40000000u) {
                 next_type = 0xB;
                 break;
             }
@@ -4741,21 +4305,21 @@ transition_allowed:
             switch (result) {
             case 0:
             default:
-                switch (target->state_012) {
+                switch (target->event_step) {
                 case 2:
                 case 4:
                 case 6:
                     next_type = 2;
                     break;
                 default:
-                    if (target->flags_0F4 & 0x80000000u) {
+                    if (target->flags_F4 & 0x80000000u) {
                         next_type = 0xC;
                     }
                     break;
                 }
                 break;
             case 1:
-                current->flags_0EC |= 0x20u;
+                current->flags_EC |= 0x20u;
                 next_type = 2;
                 break;
             case 2:
@@ -4790,14 +4354,14 @@ transition_allowed:
     }
 
 transition_type_selected:
-    if (current->type_006 == 0xE && next_type != 0xF) {
+    if (current->event == 0xE && next_type != 0xF) {
         char message[0x44];
         fn_8025CB24(message, battle_cut_message);
         return 0;
     }
 
     if (lbl_80347394 == 0) {
-        switch (current->type_006) {
+        switch (current->event) {
         case 0x1A:
         case 0x1B:
         case 0x1C:
@@ -4805,12 +4369,12 @@ transition_type_selected:
         }
     }
 
-    result = ((s16 (*)(Outer *, s16, s16, s32))battle_character_install_action_callback)(outer, next_type, alternate, 1);
+    result = ((s16 (*)(BattleObject *, s16, s16, s32))battle_character_install_action_callback)(outer, next_type, alternate, 1);
     if (result >= 0) {
         battle_actor_substitute_action(&next_type, &alternate, source);
     }
 
-    result = ((s16 (*)(Outer *, s16, s16, s32))battle_character_install_action_callback)(outer, next_type, alternate, 0);
+    result = ((s16 (*)(BattleObject *, s16, s16, s32))battle_character_install_action_callback)(outer, next_type, alternate, 0);
     if (result < 0) {
         switch (next_type) {
         case 5:
@@ -4821,37 +4385,37 @@ transition_type_selected:
             next_type = 6;
             break;
         }
-        result = ((s16 (*)(Outer *, s16, s16, s32))battle_character_install_action_callback)(outer, next_type, alternate, 0);
+        result = ((s16 (*)(BattleObject *, s16, s16, s32))battle_character_install_action_callback)(outer, next_type, alternate, 0);
     }
 
     if (result >= 0) {
         s32 changed = 0;
         s32 mark_target;
 
-        if (current->type_006 != next_type) {
+        if (current->event != next_type) {
             changed = 1;
         }
 
-        if (((RecordEntry *)HOST(current->entries_0DC))[result].flags_08 & 0x04000000u) {
+        if (((RecordEntry *)HOST(current->records))[result].flags_08 & 0x04000000u) {
             changed = 1;
         }
-        if ((((RecordEntry *)HOST(current->entries_0DC))[result].flags_08 & 0x01000000u) &&
-            (current->flags_0EC & 0x00020000u)) {
+        if ((((RecordEntry *)HOST(current->records))[result].flags_08 & 0x01000000u) &&
+            (current->flags_EC & 0x00020000u)) {
             changed = 1;
         }
 
         if (changed) {
-            current->kind_04 = target->kind_04;
-            current->previous_type_01C = current->type_006;
-            current->type_006 = next_type;
-            current->alternate_008 = alternate;
-            current->state_012 = 0;
-            current->previous_entry_0E8 = current->entry_0E4;
-            current->entry_0E4 = result;
-            if (current->type_006 != 2) {
-                current->callback_data_134 = 0;
+            current->secondary_04_unsigned = target->secondary_04_unsigned;
+            current->previous_event = current->event;
+            current->event = next_type;
+            current->event_alternate = alternate;
+            current->event_step = 0;
+            current->previous_record_index = current->record_index;
+            current->record_index = result;
+            if (current->event != 2) {
+                current->action_ended = 0;
             }
-            switch (current->type_006) {
+            switch (current->event) {
             case 4:
             case 5:
             case 8:
@@ -4862,15 +4426,15 @@ transition_type_selected:
                 break;
             }
             if (mark_target != 0) {
-                target->flags_0EC |= 0x00080000u;
+                target->flags_EC |= 0x00080000u;
             }
-            current->flags_0EC &= ~0x00020000u;
+            current->flags_EC &= ~0x00020000u;
             return 1;
         }
     }
 
-    if (current->flags_0EC & 0x00008000u) {
-        current->flags_0EC &= ~0x00008000u;
+    if (current->flags_EC & 0x00008000u) {
+        current->flags_EC &= ~0x00008000u;
     }
     return 0;
 }
@@ -4902,50 +4466,50 @@ transition_type_selected:
 void battle_cut_character_task(Fn6782CArg *task) {
     int i;
     const char **name;
-    Fn6782COuter *outer = task->outer;
-    Fn6782CRecord *record = outer->inner;
+    BattleObject *outer = task->outer;
+    BattleState *record = outer->state;
     switch (task->state) {
     case 0: {
         f32 temp[3];
         NameTable names;
-        Fn6782CRecord *transition;
+        BattleState *transition;
         s16 result;
         void *records;
         task->state = 1;
-        ninja_records_allocate_from_object(((BattleResourceNode *)HOST(outer->manager))->records_30, &records);
-        record->field_154 = GUEST(records);
-        ninja_records_allocate_from_object(((BattleResourceNode *)HOST(outer->manager))->records_30, &records);
-        record->field_158 = GUEST(records);
-        record->field_15c = battle_character_height_above_position(record->kind, temp);
-        record->type = 1;
-        transition = outer->inner;
-        result = ((s16 (*)(Fn6782COuter *, s16, s16, s32))battle_character_install_action_callback)(outer, transition->type, 0, 0);
+        ninja_records_allocate_from_object(((BattleResourceNode *)HOST(outer->ref.resource_node))->records_30, &records);
+        record->model = GUEST(records);
+        ninja_records_allocate_from_object(((BattleResourceNode *)HOST(outer->ref.resource_node))->records_30, &records);
+        record->resource_158 = GUEST(records);
+        record->height = battle_character_height_above_position(record->slot_unsigned, temp);
+        record->event = 1;
+        transition = outer->state;
+        result = ((s16 (*)(BattleObject *, s16, s16, s32))battle_character_install_action_callback)(outer, transition->event, 0, 0);
         if (result >= 0) {
-            transition->field_1c = transition->type;
-            transition->field_12 = 0;
-            transition->value_e8 = transition->value_e4;
-            transition->value_e4 = result;
-            transition->callback_data_134 = 0;
+            transition->previous_event = transition->event;
+            transition->event_step = 0;
+            transition->previous_record_index = transition->record_index;
+            transition->record_index = result;
+            transition->action_ended = 0;
         }
-        record->callback_data_134 = 0;
-        outer->mode = 2;
+        record->action_ended = 0;
+        outer->ref.mode_44 = 2;
         record->flags_178 &= ~0x700u;
         record->flags_174 |= 0x4000;
         simple_light2_set_gains(0.2f, 0.8f);
-        arena_allocate_filled((void **)&(*(Fn6782CGlobal * *)&battle_cut_record), 0x98, 0);
+        arena_allocate_filled((void **)&(*(BattleCutRecord * *)&battle_cut_record), 0x98, 0);
         /* The cleared field and the name search index share one zero. */
-        (*(Fn6782CGlobal * *)&battle_cut_record)->field_04 = i = 0;
-        (*(Fn6782CGlobal * *)&battle_cut_record)->field_82 = -1;
-        (*(Fn6782CGlobal * *)&battle_cut_record)->field_00 = GUEST(task);
-        (*(Fn6782CGlobal * *)&battle_cut_record)->field_6C = -1.0f;
-        record->flags_f0 |= 0x80000000u;
-        (*(Fn6782CGlobal * *)&battle_cut_record)->flags_7C |= 0x10000000u;
-        (*(Fn6782CGlobal * *)&battle_cut_record)->field_92 = (s8)record->kind;
-        (*(Fn6782CGlobal * *)&battle_cut_record)->field_8E = -1;
+        (*(BattleCutRecord * *)&battle_cut_record)->active_u32 = i = 0;
+        (*(BattleCutRecord * *)&battle_cut_record)->lock = -1;
+        (*(BattleCutRecord * *)&battle_cut_record)->root_00 = GUEST(task);
+        (*(BattleCutRecord * *)&battle_cut_record)->fade_6C = -1.0f;
+        record->flags_F0 |= 0x80000000u;
+        (*(BattleCutRecord * *)&battle_cut_record)->flags_7C |= 0x10000000u;
+        (*(BattleCutRecord * *)&battle_cut_record)->index_92 = (s8)record->slot_unsigned;
+        (*(BattleCutRecord * *)&battle_cut_record)->command_8E = -1;
         names = battle_cut_character_names;
         for (name = names.names; i < 16; i++, name++) {
-            if (fn_8025EF88(((BattleResourceNode *)HOST(outer->manager))->name_10, *name) == 0) {
-                (*(Fn6782CGlobal * *)&battle_cut_record)->count_94 = i;
+            if (fn_8025EF88(((BattleResourceNode *)HOST(outer->ref.resource_node))->name_10, *name) == 0) {
+                (*(BattleCutRecord * *)&battle_cut_record)->view_94 = i;
                 break;
             }
         }
@@ -4958,7 +4522,7 @@ void battle_cut_character_task(Fn6782CArg *task) {
             for (;;) {
                 if (battle_slot_characters[index] == 2) {
                     kind = battle_members[index]->field_100;
-                    (*(Fn6782CGlobal * *)&battle_cut_record)->index_90 = index;
+                    (*(BattleCutRecord * *)&battle_cut_record)->index = index;
                     break;
                 }
                 index++;
@@ -4966,13 +4530,13 @@ void battle_cut_character_task(Fn6782CArg *task) {
         } else {
             for (;;) {
                 if (battle_character_tasks[index] == 0) {
-                    (*(Fn6782CGlobal * *)&battle_cut_record)->index_90 = index - 1;
+                    (*(BattleCutRecord * *)&battle_cut_record)->index = index - 1;
                     break;
                 }
                 index++;
             }
-            battle_character_local_position_to_world(outer->vector_1c, (s8)(*(Fn6782CGlobal * *)&battle_cut_record)->index_90);
-            battle_character_copy_rotation((char *)outer + 0x28, (s8)(*(Fn6782CGlobal * *)&battle_cut_record)->index_90);
+            battle_character_local_position_to_world(outer->ref.position_xyz, (s8)(*(BattleCutRecord * *)&battle_cut_record)->index);
+            battle_character_copy_rotation((char *)outer + 0x28, (s8)(*(BattleCutRecord * *)&battle_cut_record)->index);
             kind = 1;
         }
         ((void (*)(s16))battle_cut_copy_texture_entry)(kind);
@@ -4980,45 +4544,45 @@ void battle_cut_character_task(Fn6782CArg *task) {
     }
     /* Initialization of the selected actor falls through to its first update. */
     case 2: {
-        Fn6782CRecord *current_record;
-        Fn6782COuter *current;
+        BattleState *current_record;
+        BattleObject *current;
         SkiesTask *source;
-        Fn6782COuter *source_outer;
-        Fn6782CRecord *source_record;
+        BattleObject *source_outer;
+        BattleState *source_record;
         void (*callback)(Fn6782CArg *);
         if (lbl_80347394 == 0) {
             battle_target_classify_record_flags();
-            ((void (*)(s16))battle_cut_copy_texture_entry)(battle_members[(*(Fn6782CGlobal * *)&battle_cut_record)->index_90]->field_100);
+            ((void (*)(s16))battle_cut_copy_texture_entry)(battle_members[(*(BattleCutRecord * *)&battle_cut_record)->index]->field_100);
         }
         battle_cut_pick_next_action(task);
-        if (record->type == 7) {
-            source = battle_character_find_by_id_or_first((s8)(*(Fn6782CGlobal * *)&battle_cut_record)->index_90);
-            source_record = ((Fn6782COuter *)TASK_SLOT0(source))->inner;
-            if (((*(Fn6782CGlobal * *)&battle_cut_record)->field_8E & 3) && source_record->model_1f4) {
-                (*(Fn6782CGlobal * *)&battle_cut_record)->flags_7C |= 0x40000000u;
-                (*(Fn6782CGlobal * *)&battle_cut_record)->field_88 = 4;
+        if (record->event == 7) {
+            source = battle_character_find_by_id_or_first((s8)(*(BattleCutRecord * *)&battle_cut_record)->index);
+            source_record = ((BattleObject *)TASK_SLOT0(source))->state;
+            if (((*(BattleCutRecord * *)&battle_cut_record)->command_8E & 3) && source_record->model_1F4) {
+                (*(BattleCutRecord * *)&battle_cut_record)->flags_7C |= 0x40000000u;
+                (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 4;
             } else {
-                (*(Fn6782CGlobal * *)&battle_cut_record)->flags_7C &= ~0x40000000u;
-                (*(Fn6782CGlobal * *)&battle_cut_record)->field_88 = 0;
+                (*(BattleCutRecord * *)&battle_cut_record)->flags_7C &= ~0x40000000u;
+                (*(BattleCutRecord * *)&battle_cut_record)->phase_88 = 0;
             }
         }
         current = task->outer;
-        callback = (void (*)(Fn6782CArg *))HOST(record->callback_e0);
-        current_record = current->inner;
-        source = battle_character_find_by_id_or_first((s8)(*(Fn6782CGlobal * *)&battle_cut_record)->index_90);
-        source_outer = ((Fn6782COuter *)TASK_SLOT0(source));
-        source_record = source_outer->inner;
-        if (current_record->flags_f0 & 0x80) {
-            if (!(source_record->flags_f0 & 0x80)) {
-                battle_vector_copy(source_outer->vector_1c, current->vector_1c);
-                current_record->flags_f0 &= ~0x80u;
+        callback = (void (*)(Fn6782CArg *))HOST(record->event_handler);
+        current_record = current->state;
+        source = battle_character_find_by_id_or_first((s8)(*(BattleCutRecord * *)&battle_cut_record)->index);
+        source_outer = ((BattleObject *)TASK_SLOT0(source));
+        source_record = source_outer->state;
+        if (current_record->flags_F0 & 0x80) {
+            if (!(source_record->flags_F0 & 0x80)) {
+                battle_vector_copy(source_outer->ref.position_xyz, current->ref.position_xyz);
+                current_record->flags_F0 &= ~0x80u;
             }
-        } else if (source_record->flags_f0 & 0x80) {
-            battle_vector_copy(source_outer->vector_1c, current->vector_1c);
-            current_record->flags_f0 |= 0x80;
+        } else if (source_record->flags_F0 & 0x80) {
+            battle_vector_copy(source_outer->ref.position_xyz, current->ref.position_xyz);
+            current_record->flags_F0 |= 0x80;
         }
         callback(task);
-        if (record->flags_ec & 0x400000) task->state = 3;
+        if (record->flags_EC & 0x400000) task->state = 3;
         break;
     }
     case 3:
@@ -5055,7 +4619,7 @@ void battle_cut_character_task(Fn6782CArg *task) {
 
 void battle_effect_character_create(Fn80067CA4Context *context)
 {
-    Fn80067CA4Record *records;
+    BattleEffectCharacterCreateRecord *records;
     Fn80067CA4Object *object;
     Fn80067CA4Inner *inner;
     Fn80067CA4Source *source;
@@ -5063,7 +4627,7 @@ void battle_effect_character_create(Fn80067CA4Context *context)
     s16 index;
     s8 i;
 
-    records = (Fn80067CA4Record *)HOST(context->records_0C);
+    records = (BattleEffectCharacterCreateRecord *)HOST(context->records_0C);
     source = (Fn80067CA4Source *)HOST(context->call_04);
     index = battle_record_table_first_type0(records);
     while (index < 0) {
@@ -5071,21 +4635,21 @@ void battle_effect_character_create(Fn80067CA4Context *context)
     object = task_set_task(task_layer4, effect_character_kind_callbacks[records[index].kind_04]);
     ((void (*)(void *, s32, s32))arena_allocate_filled)(&object->slots[0], sizeof(Fn80067CA4Inner), 0);
     inner = (Fn80067CA4Inner *)object->slots[0];
-    *(Fn80067CA4Data *)&inner->ref_00 = *(Fn80067CA4Data *)source->lookup_08;
-    ((void (*)(void *, s32, s32))arena_allocate_filled)(&inner->state_50, 0x29C, 0);
-    state = inner->state_50;
-    state->records_DC = GUEST(records);
+    *(BattleModelRef *)&inner->ref = *(BattleModelRef *)source->lookup_08;
+    ((void (*)(void *, s32, s32))arena_allocate_filled)(&inner->state, 0x29C, 0);
+    state = inner->state;
+    state->records = GUEST(records);
     state->value_128 = records[index].value_14;
     state->value_12C = records[index].value_10;
     if (lbl_80347394 == 0) {
         ((Fn80067CA4Object * *)&battle_character_tasks)[12] = object;
-        state->slot_00 = 12;
+        state->slot = 12;
         state->id_02 = 0;
     } else {
         for (i = 0; i < 12; i++) {
             if (((Fn80067CA4Object * *)&battle_character_tasks)[i] == 0) {
                 ((Fn80067CA4Object * *)&battle_character_tasks)[i] = object;
-                state->slot_00 = i;
+                state->slot = i;
                 state->id_02 = 0;
                 break;
             }
@@ -5159,7 +4723,7 @@ void battle_character_load_records_from_registry(s8 *path, const char *suffix)
 {
     BattleStdCall *call;
     BattleResourceNode *node;
-    Fn80067E8CLookup result;
+    BattleModelRef result;
     char short_name[0x20];
     char file_path[0x20];
 
@@ -5176,7 +4740,7 @@ void battle_character_load_records_from_registry(s8 *path, const char *suffix)
         char *image;
         void *object;
         BattleStdRecord *record;
-        Fn80067E8CEntry *entries;
+        BattleCharacterLoadRecordsFromRegistryEntry *entries;
 
         fn_8025F120(short_name, suffix);
         battle_string_strip_extension(short_name);
@@ -5308,8 +4872,8 @@ void battle_cupil_model_name(char *name)
         SkiesTask *object = ((SkiesTask * *)&battle_piece_tasks)[index];
 
         /* Active party object (type < 4). */
-        if (object != 0 && ((Fn80068190Inner *)TASK_SLOT0(object))->state == 2 &&
-            ((Fn80068190Inner *)TASK_SLOT0(object))->type < 4) {
+        if (object != 0 && ((BattleCupilModelNameInner *)TASK_SLOT0(object))->state == 2 &&
+            ((BattleCupilModelNameInner *)TASK_SLOT0(object))->type < 4) {
             selected = index;
             break;
         }
@@ -5382,11 +4946,11 @@ int battle_cupil_model_index(int object_index_wide)
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
 s32 battle_action_dispatch(int source_wide, int target_wide, s32 kind, int mode_wide) { s16 source = (s16)source_wide; s16 target = (s16)target_wide; s8 mode = (s8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
-    ((Fn800683D8State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = -1;
-    ((Fn800683D8State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_46 = -1;
-    ((Fn800683D8State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_48 = -1;
-    ((Fn800683D8State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_4A = -1;
-    ((Fn800683D8State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->result_3C = -1;
+    ((BattleActionDispatchState *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = -1;
+    ((BattleActionDispatchState *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_46 = -1;
+    ((BattleActionDispatchState *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_48 = -1;
+    ((BattleActionDispatchState *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_4A = -1;
+    ((BattleActionDispatchState *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->result_3C = -1;
     if (mode != 0x1B && mode != 0x1C && mode != 0x2F && mode != 0x27 && battle_slot_is_able(target) == 0) {
         return 0;
     }
@@ -5507,10 +5071,10 @@ void battle_action_timed_result_500(int unused0, int raw_index, int unused2, int
         return;
     }
 
-    ((Fn80068778Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->timer = 500;
-    ((Fn80068778Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->first_value = 33;
-    ((Fn80068778Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->second_value = 21;
-    ((Fn80068778Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->third_value = 20;
+    ((BattleActionTimedResult500Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->timer = 500;
+    ((BattleActionTimedResult500Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->first_value = 33;
+    ((BattleActionTimedResult500Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->second_value = 21;
+    ((BattleActionTimedResult500Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->third_value = 20;
     ((unsigned char *)&battle_command_records)[index * 0x20 + 8] = 1;
     battle_slots[index].kind_08 = 1;
 
@@ -5547,16 +5111,16 @@ void battle_action_effect_with_weapon_level(int entry_wide, int index_wide, int 
     }
     slot = index;
     {
-        ((Fn80068810Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->word = -1;
+        ((BattleActionEffectWithWeaponLevelInner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->word = -1;
 
         if (battle_members[slot]->status & 0x6100) {
-            ((Fn80068810Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->value = -1;
+            ((BattleActionEffectWithWeaponLevelInner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->value = -1;
         } else {
-            ((Fn80068810Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->value = value;
+            ((BattleActionEffectWithWeaponLevelInner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->value = value;
         }
 
-        if (((Fn80068810Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->value == value) {
-            ((Fn80068810Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->word = level;
+        if (((BattleActionEffectWithWeaponLevelInner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->value == value) {
+            ((BattleActionEffectWithWeaponLevelInner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->word = level;
         }
     }
 }
@@ -5588,14 +5152,14 @@ void battle_action_result_set_effect(void* context, int index_wide, void* unused
 void battle_action_handler_mode_2a(int arg0, int index_wide, int arg2, int value_wide) { short index = (short)index_wide; s8 value = (s8)value_wide; /* skies: narrowed on entry, as on PowerPC */
     int slot = index;
 
-    ((Fn800688E8Inner *)TASK_SLOT0(((SkiesTask* *)&battle_piece_tasks)[slot]))->word = -1;
+    ((BattleActionHandlerMode2aInner *)TASK_SLOT0(((SkiesTask* *)&battle_piece_tasks)[slot]))->word = -1;
 
     if (battle_members[slot]->status & 0x6100) {
-        ((Fn800688E8Inner *)TASK_SLOT0(((SkiesTask* *)&battle_piece_tasks)[slot]))->value = -1;
+        ((BattleActionHandlerMode2aInner *)TASK_SLOT0(((SkiesTask* *)&battle_piece_tasks)[slot]))->value = -1;
         return;
     }
 
-    ((Fn800688E8Inner *)TASK_SLOT0(((SkiesTask* *)&battle_piece_tasks)[slot]))->value = value;
+    ((BattleActionHandlerMode2aInner *)TASK_SLOT0(((SkiesTask* *)&battle_piece_tasks)[slot]))->value = value;
 }
 
 /* --- 0x80068944: battle action handler for mode 0x27 --- */
@@ -5606,7 +5170,7 @@ void battle_action_handler_mode_2a(int arg0, int index_wide, int arg2, int value
  */
 void battle_action_handler_mode_27(int arg0, int index_wide, int arg2, int value_wide) { short index = (short)index_wide; s8 value = (s8)value_wide; /* skies: narrowed on entry, as on PowerPC */
     int slot = index;
-    Fn80068944Inner* inner = ((Fn80068944Inner *)TASK_SLOT0(((SkiesTask* *)&battle_piece_tasks)[slot]));
+    BattleActionHandlerMode27Inner* inner = ((BattleActionHandlerMode27Inner *)TASK_SLOT0(((SkiesTask* *)&battle_piece_tasks)[slot]));
 
     inner->value = value;
     /* Party-slot hit flag and status state (as battle_action_damage). */
@@ -5625,9 +5189,9 @@ void battle_action_handler_mode_49(s32 arg0, int index_wide, s32 arg2, s32 arg3)
     s32 slot = index;
     SkiesTask **table = ((SkiesTask * *)&battle_piece_tasks);
     SkiesBattleMember **records = battle_members;
-    Fn80068994Inner *inner;
+    BattleActionHandlerMode49Inner *inner;
 
-    inner = ((Fn80068994Inner *)TASK_SLOT0(table[slot]));
+    inner = ((BattleActionHandlerMode49Inner *)TASK_SLOT0(table[slot]));
 
     /* Blocked: no status effect and no damage marker. */
     if (records[slot]->status & 0x7150) {
@@ -5643,7 +5207,7 @@ void battle_action_handler_mode_49(s32 arg0, int index_wide, s32 arg2, s32 arg3)
     battle_action_damage(arg0, index, arg2, 0);
 
     /* Lethal hit (hp +0x14 minus damage): cancel the effect fields. */
-    if ((records[slot]->hp - ((Fn80068994Inner *)TASK_SLOT0(table[slot]))->field_3C) <= 0) {
+    if ((records[slot]->hp - ((BattleActionHandlerMode49Inner *)TASK_SLOT0(table[slot]))->field_3C) <= 0) {
         inner->field_44 = 0;
         inner->field_46 = -1;
         inner->field_48 = -1;
@@ -5662,9 +5226,9 @@ void battle_action_handler_mode_48(s32 arg0, int index_wide, s32 arg2, s32 arg3)
     s32 slot = index;
     SkiesTask **table = ((SkiesTask * *)&battle_piece_tasks);
     SkiesBattleMember **records = battle_members;
-    Fn80068994Inner *inner;
+    BattleActionHandlerMode49Inner *inner;
 
-    inner = ((Fn80068994Inner *)TASK_SLOT0(table[slot]));
+    inner = ((BattleActionHandlerMode49Inner *)TASK_SLOT0(table[slot]));
 
     /* Blocked: no status effect and no damage marker. */
     if (records[slot]->status & 0x7150) {
@@ -5680,7 +5244,7 @@ void battle_action_handler_mode_48(s32 arg0, int index_wide, s32 arg2, s32 arg3)
     battle_action_damage(arg0, index, arg2, 0);
 
     /* Lethal hit (hp +0x14 minus damage): cancel the effect fields. */
-    if ((records[slot]->hp - ((Fn80068994Inner *)TASK_SLOT0(table[slot]))->field_3C) <= 0) {
+    if ((records[slot]->hp - ((BattleActionHandlerMode49Inner *)TASK_SLOT0(table[slot]))->field_3C) <= 0) {
         inner->field_44 = 0;
         inner->field_46 = -1;
         inner->field_48 = -1;
@@ -5699,9 +5263,9 @@ void battle_action_handler_mode_47(s32 arg0, int index_wide, s32 arg2, s32 arg3)
     s32 slot = index;
     SkiesTask **table = ((SkiesTask * *)&battle_piece_tasks);
     SkiesBattleMember **records = battle_members;
-    Fn80068994Inner *inner;
+    BattleActionHandlerMode49Inner *inner;
 
-    inner = ((Fn80068994Inner *)TASK_SLOT0(table[slot]));
+    inner = ((BattleActionHandlerMode49Inner *)TASK_SLOT0(table[slot]));
 
     /* Blocked: no status effect and no damage marker. */
     if (records[slot]->status & 0x6350) {
@@ -5717,7 +5281,7 @@ void battle_action_handler_mode_47(s32 arg0, int index_wide, s32 arg2, s32 arg3)
     battle_action_damage(arg0, index, arg2, 0);
 
     /* Lethal hit (hp +0x14 minus damage): cancel the effect fields. */
-    if ((records[slot]->hp - ((Fn80068994Inner *)TASK_SLOT0(table[slot]))->field_3C) <= 0) {
+    if ((records[slot]->hp - ((BattleActionHandlerMode49Inner *)TASK_SLOT0(table[slot]))->field_3C) <= 0) {
         inner->field_44 = 0;
         inner->field_46 = -1;
         inner->field_48 = -1;
@@ -5745,9 +5309,9 @@ void battle_action_status_roll_then_damage_6950(s32 arg0, int index_wide, s32 ar
     s32 slot = index;
     SkiesTask * const *table = ((SkiesTask * *)&battle_piece_tasks);
     SkiesBattleMember * const *records = battle_members;
-    Fn80068994Inner *inner;
+    BattleActionHandlerMode49Inner *inner;
 
-    inner = ((Fn80068994Inner *)TASK_SLOT0(table[slot]));
+    inner = ((BattleActionHandlerMode49Inner *)TASK_SLOT0(table[slot]));
 
     if ((records[slot]->status & 0x6950) && !(records[slot]->status & 0x800)) {
         inner->field_44 = -1;
@@ -5759,7 +5323,7 @@ void battle_action_status_roll_then_damage_6950(s32 arg0, int index_wide, s32 ar
 
     battle_action_damage(arg0, index, arg2, 0);
 
-    if ((records[slot]->hp - ((Fn80068994Inner *)TASK_SLOT0(table[slot]))->field_3C) <= 0) {
+    if ((records[slot]->hp - ((BattleActionHandlerMode49Inner *)TASK_SLOT0(table[slot]))->field_3C) <= 0) {
         inner->field_44 = 0;
         inner->field_46 = -1;
         inner->field_48 = -1;
@@ -5778,9 +5342,9 @@ void battle_action_handler_mode_45(s32 arg0, int index_wide, s32 arg2, s32 arg3)
     s32 slot = index;
     SkiesTask **table = ((SkiesTask * *)&battle_piece_tasks);
     SkiesBattleMember **records = battle_members;
-    Fn80068994Inner *inner;
+    BattleActionHandlerMode49Inner *inner;
 
-    inner = ((Fn80068994Inner *)TASK_SLOT0(table[slot]));
+    inner = ((BattleActionHandlerMode49Inner *)TASK_SLOT0(table[slot]));
 
     /* Blocked: no status effect and no damage marker. */
     if (records[slot]->status & 0x6950) {
@@ -5796,7 +5360,7 @@ void battle_action_handler_mode_45(s32 arg0, int index_wide, s32 arg2, s32 arg3)
     battle_action_damage(arg0, index, arg2, 0);
 
     /* Lethal hit (hp +0x14 minus damage): cancel the effect fields. */
-    if ((records[slot]->hp - ((Fn80068994Inner *)TASK_SLOT0(table[slot]))->field_3C) <= 0) {
+    if ((records[slot]->hp - ((BattleActionHandlerMode49Inner *)TASK_SLOT0(table[slot]))->field_3C) <= 0) {
         inner->field_44 = 0;
         inner->field_46 = -1;
         inner->field_48 = -1;
@@ -5814,7 +5378,7 @@ void battle_action_handler_mode_45(s32 arg0, int index_wide, s32 arg2, s32 arg3)
 void battle_action_handler_mode_44(s32 arg0, int index_wide, s32 arg2, s32 arg3) { s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     s32 slot = index;
     SkiesTask **table = ((SkiesTask * *)&battle_piece_tasks);
-    Fn80068994Inner *inner = ((Fn80068994Inner *)TASK_SLOT0(table[slot]));
+    BattleActionHandlerMode49Inner *inner = ((BattleActionHandlerMode49Inner *)TASK_SLOT0(table[slot]));
 
     /* Status-effect roll; writes value_44 / damage_3C of the result record. */
     battle_action_status_roll(arg0, index, arg2, arg3);
@@ -5823,7 +5387,7 @@ void battle_action_handler_mode_44(s32 arg0, int index_wide, s32 arg2, s32 arg3)
     battle_action_damage(arg0, index, arg2, 0);
 
     /* Lethal hit (hp +0x14 minus damage): cancel the effect fields. */
-    if ((battle_members[slot]->hp - ((Fn80068994Inner *)TASK_SLOT0(table[slot]))->field_3C) <= 0) {
+    if ((battle_members[slot]->hp - ((BattleActionHandlerMode49Inner *)TASK_SLOT0(table[slot]))->field_3C) <= 0) {
         inner->field_44 = 0;
         inner->field_46 = -1;
         inner->field_48 = -1;
@@ -5854,7 +5418,7 @@ void battle_action_summon_and_dismiss_others(int source_wide, int target_wide, i
     s16 resource_value;
 
     battle_summon_enemy(source, target, arg2, value);
-    if (((State80068E20 *)TASK_SLOT0(battle_piece_tasks[target]))->value == -1) {
+    if (((BattleActionSummonAndDismissOthersState *)TASK_SLOT0(battle_piece_tasks[target]))->value == -1) {
         return;
     }
 
@@ -5864,14 +5428,14 @@ void battle_action_summon_and_dismiss_others(int source_wide, int target_wide, i
 
     for (index = 4; index <= 11; index++) {
         if (battle_slot_is_able((s8)index) != 0 &&
-            ((State80068E20 *)TASK_SLOT0(battle_piece_tasks[index]))->resource_value != resource_value) {
+            ((BattleActionSummonAndDismissOthersState *)TASK_SLOT0(battle_piece_tasks[index]))->resource_value != resource_value) {
             battle_slot_characters[index] = -3;
             battle_members[index]->status |= 0x2000;
 
             if (source != index) {
                 battle_board_restore_footprint(index);
                 battle_piece_tasks[index]->flags |= 0x40;
-                ((Object80068E20 * *)&battle_piece_tasks)[index] = 0;
+                ((BattleActionSummonAndDismissOthersObject * *)&battle_piece_tasks)[index] = 0;
                 battle_turn_wait_bits &= ~(1 << index);
                 battle_members[index]->status |= 0x100;
             }
@@ -5899,8 +5463,8 @@ void battle_action_hold_target(int slot_wide, int index_wide, int unused2, int v
     EnemyMove *resource =
         &enemy_moves[(s16)(battle_command_records[slot].value + 0x24)];
 
-    ((State80068F68 *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->value = value;
-    ((State80068F68 *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->resource_value = resource->value_18;
+    ((BattleActionHoldTargetState *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->value = value;
+    ((BattleActionHoldTargetState *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->resource_value = resource->value_18;
     battle_members[index]->status |= 0x01000000;
     battle_members[index]->status |= 0x00000400;
     battle_members[index]->status |= 0x00040000;
@@ -6004,11 +5568,11 @@ void battle_action_damage_then_source_all_hp(int index_wide, void *arg1, void *a
  */
 void battle_action_full_restore_amounts(int unused0, int index_wide, int unused2, int value_wide)
 { s16 index = (s16)index_wide; s8 value = (s8)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    ((Middle800690DC *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->delta0 =
+    ((BattleActionFullRestoreAmountsMiddle *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->delta0 =
         (s16)(battle_members[index]->hp_max - battle_members[index]->hp);
-    ((Middle800690DC *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->delta1 =
+    ((BattleActionFullRestoreAmountsMiddle *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->delta1 =
         (s16)(battle_members[index]->field_FF - battle_members[index]->field_FE);
-    ((Middle800690DC *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->value = value;
+    ((BattleActionFullRestoreAmountsMiddle *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->value = value;
     (void)unused0;
     (void)unused2;
 }
@@ -6056,9 +5620,9 @@ void battle_action_item_parameters(int source_wide, int target_wide, s32 kind, i
         break;
     }
     }
-    ((Fn80069150Payload *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->first_3C = first;
-    ((Fn80069150Payload *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->second_40 = second;
-    ((Fn80069150Payload *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->flag_44 = mode;
+    ((BattleActionItemParametersPayload *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->first_3C = first;
+    ((BattleActionItemParametersPayload *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->second_40 = second;
+    ((BattleActionItemParametersPayload *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->flag_44 = mode;
 }
 
 /* --- 0x800691D8: battle action: amount from the gap between two member bytes --- */
@@ -6078,9 +5642,9 @@ void battle_action_item_parameters(int source_wide, int target_wide, s32 kind, i
  */
 void battle_action_byte_gap_amount(int unused0, int index_wide, int unused2, int value_wide)
 { s16 index = (s16)index_wide; s8 value = (s8)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    ((Middle800691D8 *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->delta =
+    ((BattleActionByteGapAmountMiddle *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->delta =
         (s16)(battle_members[index]->field_FF - battle_members[index]->field_FE);
-    ((Middle800691D8 *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->value = value;
+    ((BattleActionByteGapAmountMiddle *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->value = value;
     (void)unused0;
     (void)unused2;
 }
@@ -6115,8 +5679,8 @@ void battle_action_publish_power(int source_wide, int target_wide, s32 kind, int
         break;
     }
     }
-    ((Fn8006922CResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->damage_3C = value;
-    ((Fn8006922CResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = flag;
+    ((BattleActionPublishPowerResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->damage_3C = value;
+    ((BattleActionPublishPowerResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = flag;
 }
 
 /* --- 0x800692D8: summon an enemy into a free slot --- */
@@ -6161,7 +5725,7 @@ static inline void spawn_into(s32 slot, s32 spawn, int source_wide, int target_w
         battle_board_create_grid_piece(slot);
     }
     battle_command_records[source].target = slot;
-    ((Fn800692D8Result *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = flag;
+    ((BattleSummonEnemyResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = flag;
 }
 
 void battle_summon_enemy(int source_wide, int target_wide, s32 unused, int flag_wide)
@@ -6175,10 +5739,10 @@ void battle_summon_enemy(int source_wide, int target_wide, s32 unused, int flag_
     s16 resource;
     s16 total;
     s16 mapped;
-    const Fn800692D8Resource *entry;
+    const BattleSummonEnemyResource *entry;
 
     resource = battle_command_records[source].value + 0x24;
-    entry = &((const Fn800692D8Resource *)&enemy_moves)[resource];
+    entry = &((const BattleSummonEnemyResource *)&enemy_moves)[resource];
     spawn = entry->spawn_18;
     total = 0;
 
@@ -6191,7 +5755,7 @@ void battle_summon_enemy(int source_wide, int target_wide, s32 unused, int flag_
             return;
         }
         if (((SkiesTask * *)&battle_piece_tasks)[slot] != 0) {
-            total += ((Fn800692D8Stats *)HOST(battle_members[slot]->config))->cost_56;
+            total += ((BattleSummonEnemyStats *)HOST(battle_members[slot]->config))->cost_56;
         }
     }
 
@@ -6246,14 +5810,14 @@ void battle_summon_enemy(int source_wide, int target_wide, s32 unused, int flag_
     }
     battle_command_records[source].value = mapped;
     battle_command_records[source].target = source;
-    ((Fn800692D8Result *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = -1;
+    ((BattleSummonEnemyResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = -1;
 }
 
 /* --- 0x800695A0: battle action: damage only when a rolled byte is non-zero --- */
 
 static inline void invalidate_state(s32 index) {
-    ((Fn800695A0State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->value = -1;
-    ((Fn800695A0State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->position = -1;
+    ((BattleActionDamageOnRollBitsState *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->value = -1;
+    ((BattleActionDamageOnRollBitsState *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->position = -1;
 }
 
 /*
@@ -6309,7 +5873,7 @@ void battle_action_damage_value_0(void* object, int first, int second) {
 /* --- 0x800696A8: battle action: roll whether a status effect lands --- */
 
 /* Stat indices 16 and above live six slots lower (the enemy/special stat block). */
-static inline s16 actor_stat(Fn800696A8Actor *actor, s32 index)
+static inline s16 actor_stat(BattleActionStatusRollActor *actor, s32 index)
 {
     if (index < 16) {
         return actor->stats_80[index];
@@ -6340,29 +5904,29 @@ static inline s16 actor_stat(Fn800696A8Actor *actor, s32 index)
  */
 void battle_action_status_roll(int source_wide, int target_wide, s32 kind, int value_wide)
 { s16 source = (s16)source_wide; s16 target = (s16)target_wide; s8 value = (s8)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn800696A8Actor *defender;
-    Fn800696A8Actor *attacker;
+    BattleActionStatusRollActor *defender;
+    BattleActionStatusRollActor *attacker;
     s32 guaranteed;
     EnemyMove *attack;
     MagicRecord *weapon;
     ItemRecord *item;
     s16 strength, defense, resistance, threshold;
 
-    if (((Fn800696A8Actor * *)&battle_members)[target]->flags_1C & 0x40) {
+    if (((BattleActionStatusRollActor * *)&battle_members)[target]->flags_1C & 0x40) {
         switch (value) {
         case 3: case 4: case 5: case 6: case 7: case 8: case 9:
         case 10: case 11: case 12: case 13: case 14:
         case 0x1A: case 0x3E:
         case 0x44: case 0x45: case 0x46: case 0x47: case 0x48: case 0x49:
-            ((Fn8006922CResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = -1;
-            ((Fn8006922CResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->damage_3C = -1;
+            ((BattleActionPublishPowerResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = -1;
+            ((BattleActionPublishPowerResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->damage_3C = -1;
             return;
         }
     }
 
     guaranteed = 0;
-    defender = ((Fn800696A8Actor * *)&battle_members)[target];
-    attacker = ((Fn800696A8Actor * *)&battle_members)[source];
+    defender = ((BattleActionStatusRollActor * *)&battle_members)[target];
+    attacker = ((BattleActionStatusRollActor * *)&battle_members)[source];
     switch (kind) {
     case 1:
         if (source < 4) {
@@ -6434,7 +5998,7 @@ void battle_action_status_roll(int source_wide, int target_wide, s32 kind, int v
         }
         break;
     case 0:
-        ((Fn8006922CResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = value;
+        ((BattleActionPublishPowerResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = value;
         return;
     case 2:
         break;
@@ -6445,13 +6009,13 @@ void battle_action_status_roll(int source_wide, int target_wide, s32 kind, int v
     }
 
     if (guaranteed == 1) {
-        ((Fn8006922CResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = value;
+        ((BattleActionPublishPowerResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = value;
     } else if (battle_randomised_threshold_check(strength, defense, resistance, threshold) == 1) {
-        ((Fn8006922CResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = value;
+        ((BattleActionPublishPowerResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = value;
     } else {
-        ((Fn8006922CResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = -1;
+        ((BattleActionPublishPowerResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = -1;
     }
-    ((Fn8006922CResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->damage_3C = -1;
+    ((BattleActionPublishPowerResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->damage_3C = -1;
 }
 
 /* --- 0x80069AE4: battle action: restore all of the target's HP --- */
@@ -6471,9 +6035,9 @@ void battle_action_status_roll(int source_wide, int target_wide, s32 kind, int v
  */
 void battle_action_restore_all_hp(int unused0, int index_wide, int unused2, int value_wide)
 { s16 index = (s16)index_wide; s8 value = (s8)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    ((Middle800691D8 *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->delta =
+    ((BattleActionByteGapAmountMiddle *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->delta =
         battle_members[index]->hp_max - battle_members[index]->hp;
-    ((Middle800691D8 *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->value = value;
+    ((BattleActionByteGapAmountMiddle *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->value = value;
     battle_command_records[index].result_08 = 1;
     battle_slots[index].kind_08 = 1;
     (void)unused0;
@@ -6505,9 +6069,9 @@ void battle_action_rolled_result_both(int source_wide, int target_wide, int unus
     result = battle_roll_scaled_amount(
         (s16)(battle_members[source]->stats[2] * 2), resource->element,
         battle_members[source], battle_members[target]);
-    ((State80069B58 *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[source]))->result = result;
-    ((State80069B58 *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->result = result;
-    ((State80069B58 *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value = value;
+    ((BattleActionRolledResultBothState *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[source]))->result = result;
+    ((BattleActionRolledResultBothState *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->result = result;
+    ((BattleActionRolledResultBothState *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value = value;
     (void)unused2;
 }
 
@@ -6530,15 +6094,15 @@ void battle_action_lookup_amount_doubled(int lookup_wide, int index_wide, int un
 { s16 lookup = (s16)lookup_wide; s16 index = (s16)index_wide; s8 value = (s8)value_wide; /* skies: narrowed on entry, as on PowerPC */
     u32 flags;
 
-    ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->position = 0;
+    ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->position = 0;
     flags = battle_members[index]->status;
 
     if ((flags & 0x6100) || (flags & 0x1000)) {
-        ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->value = -1;
+        ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->value = -1;
     } else {
-        ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->position =
+        ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->position =
             (s16)battle_party_slot_record_value_1c(lookup) << 1;
-        ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->value = value;
+        ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->value = value;
     }
     (void)unused2;
 }
@@ -6560,14 +6124,14 @@ void battle_action_lookup_amount_doubled(int lookup_wide, int index_wide, int un
 void battle_action_effect_unless_6100(int arg0, int index_wide, int arg2, int value_wide) { short index = (short)index_wide; s8 value = (s8)value_wide; /* skies: narrowed on entry, as on PowerPC */
     int slot = index;
 
-    ((Fn80068810Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->word = -1;
+    ((BattleActionEffectWithWeaponLevelInner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->word = -1;
 
     if (battle_members[slot]->status & 0x6100) {
-        ((Fn80068810Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->value = -1;
+        ((BattleActionEffectWithWeaponLevelInner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->value = -1;
         return;
     }
 
-    ((Fn80068810Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->value = value;
+    ((BattleActionEffectWithWeaponLevelInner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->value = value;
 }
 
 /* --- 0x80069D34: battle action: restore all of the party's Spirit --- */
@@ -6586,10 +6150,10 @@ void battle_action_effect_unless_6100(int arg0, int index_wide, int arg2, int va
  * Confirmed: read from the decompiled source and the code; not traced in a run
  */
 void battle_action_restore_all_spirit(int unused0, int index_wide, int unused2, int value_wide) { s16 index = (s16)index_wide; s8 value = (s8)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    Middle800691D8 *state = ((Middle800691D8 *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]));
+    BattleActionByteGapAmountMiddle *state = ((BattleActionByteGapAmountMiddle *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]));
 
     state->delta = party_spirit->limit - party_spirit->current;
-    ((Middle800691D8 *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->value = value;
+    ((BattleActionByteGapAmountMiddle *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->value = value;
     battle_command_records[index].result_08 = 1;
     battle_slots[index].kind_08 = 1;
     (void)unused0;
@@ -6632,8 +6196,8 @@ void battle_action_power_lookup_kind4(int source_wide, int target_wide, s32 kind
         power = kind;
         break;
     }
-    ((Fn80069DA0State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->result_3C = (s16)power;
-    ((Fn80069DA0State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = mode;
+    ((BattleActionPowerLookupKind4State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->result_3C = (s16)power;
+    ((BattleActionPowerLookupKind4State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = mode;
     battle_command_records[target].result_08 = 1;
     battle_slots[target].kind_08 = 1;
 }
@@ -6658,8 +6222,8 @@ void battle_action_power_lookup(int source_wide, int target_wide, s32 kind, int 
     s16 power;
 
     if (battle_members[target]->status & 0x46190) {
-        ((Fn80069DA0State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = -1;
-        ((Fn80069DA0State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->result_3C = -1;
+        ((BattleActionPowerLookupKind4State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = -1;
+        ((BattleActionPowerLookupKind4State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->result_3C = -1;
         return;
     }
     switch (kind) {
@@ -6671,7 +6235,7 @@ void battle_action_power_lookup(int source_wide, int target_wide, s32 kind, int 
             power = weapon->power;
         } else {
             s32 index = battle_command_records[source].value;
-            const Fn80069E4CResource *resource = ((const Fn80069E4CResource *)&enemy_moves) + index;
+            const BattleActionPowerLookupResource *resource = ((const BattleActionPowerLookupResource *)&enemy_moves) + index;
 
             power = resource->power_18;
         }
@@ -6685,7 +6249,7 @@ void battle_action_power_lookup(int source_wide, int target_wide, s32 kind, int 
     }
     case 5: {
         s16 index = battle_command_records[source].value + 0x24;
-        const Fn80069E4CResource *resource = ((const Fn80069E4CResource *)&enemy_moves) + index;
+        const BattleActionPowerLookupResource *resource = ((const BattleActionPowerLookupResource *)&enemy_moves) + index;
 
         power = resource->power_18;
         break;
@@ -6695,8 +6259,8 @@ void battle_action_power_lookup(int source_wide, int target_wide, s32 kind, int 
     default:
         break;
     }
-    ((Fn80069DA0State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->result_3C = power;
-    ((Fn80069DA0State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = mode;
+    ((BattleActionPowerLookupKind4State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->result_3C = power;
+    ((BattleActionPowerLookupKind4State *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = mode;
     battle_command_records[target].result_08 = 1;
     battle_slots[target].kind_08 = 1;
 }
@@ -6718,12 +6282,12 @@ void battle_action_power_lookup(int source_wide, int target_wide, s32 kind, int 
  */
 void battle_action_effect_1e_or_status_roll(u32 arg0, int index_wide, u32 arg2, int code_wide)
 { s16 index = (s16)index_wide; s8 code = (s8)code_wide; /* skies: narrowed on entry, as on PowerPC */
-    ((Fn80069FF4Object *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->field_3C = -1;
+    ((BattleActionEffect1eOrStatusRollObject *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->field_3C = -1;
 
     if ((battle_members[index]->status & 0x2100) != 0) {
-        ((Fn80069FF4Object *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->field_44 = -1;
+        ((BattleActionEffect1eOrStatusRollObject *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->field_44 = -1;
     } else if (code == 0x1E) {
-        ((Fn80069FF4Object *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->field_44 = code;
+        ((BattleActionEffect1eOrStatusRollObject *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->field_44 = code;
     } else {
         battle_action_status_roll(arg0, index, arg2, code);
     }
@@ -6746,15 +6310,15 @@ void battle_action_effect_1e_or_status_roll(u32 arg0, int index_wide, u32 arg2, 
  */
 void battle_action_revive_full_hp(int unused0, int index_wide, int unused2, int value_wide)
 { s16 index = (s16)index_wide; s8 value = (s8)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->position = -1;
+    ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->position = -1;
 
     if (!(battle_members[index]->status & 0x2100)) {
-        ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->value = -1;
+        ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->value = -1;
         return;
     }
 
-    ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->value = value;
-    ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->position = battle_members[index]->hp_max;
+    ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->value = value;
+    ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->position = battle_members[index]->hp_max;
     battle_command_records[index].result_08 = 1;
     battle_slots[index].kind_08 = 1;
     (void)unused0;
@@ -6778,17 +6342,17 @@ void battle_action_revive_full_hp(int unused0, int index_wide, int unused2, int 
  */
 void battle_action_revive_roll_half_hp(int arg0, int index_wide, int arg2, int value_wide)
 { s16 index = (s16)index_wide; s8 value = (s8)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    State80069C24 *state;
+    BattleActionLookupAmountDoubledState *state;
 
-    ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->position = -1;
+    ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->position = -1;
 
     if (!(battle_members[index]->status & 0x2100)) {
-        ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->value = -1;
+        ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->value = -1;
         return;
     }
 
     battle_action_status_roll(arg0, index, arg2, value);
-    state = ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]));
+    state = ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]));
 
     if (state->value != -1) {
         state->position = battle_members[index]->hp_max / 2;
@@ -6818,7 +6382,7 @@ void battle_action_effect_codes_from_12(int arg0, int index_wide, int arg2, int 
     SkiesBattleMember *source = battle_members[index];
 
     if (!(source->status & 0x6100)) {
-        Bool8006A1F4 codeBlocked =
+        BattleActionEffectCodesFrom12Bool codeBlocked =
             (source->field_0E & (1 << (value - 0x12))) != 0;
 
         if (!codeBlocked) {
@@ -6826,8 +6390,8 @@ void battle_action_effect_codes_from_12(int arg0, int index_wide, int arg2, int 
             case 0x14:
             case 0x15:
                 if (!(source->field_0E & 0x100)) {
-                    ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->value = value;
-                    ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->position = -1;
+                    ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->value = value;
+                    ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->position = -1;
                     return;
                 }
                 break;
@@ -6838,8 +6402,8 @@ void battle_action_effect_codes_from_12(int arg0, int index_wide, int arg2, int 
         }
     }
 
-    ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->value = -1;
-    ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->position = -1;
+    ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->value = -1;
+    ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->position = -1;
 }
 
 /* --- 0x8006A2C8: battle action: damage, keeping the effect pending --- */
@@ -6859,7 +6423,7 @@ void battle_action_effect_codes_from_12(int arg0, int index_wide, int arg2, int 
  */
 void battle_action_damage_with_pending_effect(int arg0, int index_wide, int arg2, int value_wide)
 { s16 index = (s16)index_wide; s8 value = (s8)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    State8006A2C8 *state = ((State8006A2C8 *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]));
+    BattleActionDamageWithPendingEffectState *state = ((BattleActionDamageWithPendingEffectState *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]));
 
     if (battle_members[index]->status & 0x2100) {
         state->value = -1;
@@ -6871,7 +6435,7 @@ void battle_action_damage_with_pending_effect(int arg0, int index_wide, int arg2
     battle_action_damage(arg0, index, arg2, 0);
 
     if (battle_members[index]->hp -
-            ((State8006A2C8 *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->position <= 0) {
+            ((BattleActionDamageWithPendingEffectState *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->position <= 0) {
         state->value = 0;
         state->pending = -1;
         state->lower = -1;
@@ -6896,17 +6460,17 @@ void battle_action_damage_with_pending_effect(int arg0, int index_wide, int arg2
 void battle_action_effect_unless_2100(int arg0, int index_wide, int arg2, int value_wide) { short index = (short)index_wide; s8 value = (s8)value_wide; /* skies: narrowed on entry, as on PowerPC */
     int slot = index;
 
-    ((Fn8006A388Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->word_3C = -1;
+    ((BattleActionEffectUnless2100Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->word_3C = -1;
     if (battle_members[slot]->status & 0x2100) {
-        ((Fn8006A388Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->value_44 = -1;
+        ((BattleActionEffectUnless2100Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->value_44 = -1;
         return;
     }
-    ((Fn8006A388Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->value_44 = value;
+    ((BattleActionEffectUnless2100Inner *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->value_44 = value;
 }
 
 /* --- 0x8006A3E4: battle action: roll the three status effects of an attack --- */
 
-static inline void fn_8006A3E4_stat(s16 *stat, Fn8006A3E4Actor *actor, s32 index)
+static inline void fn_8006A3E4_stat(s16 *stat, BattleActionRollThreeStatusEffectsActor *actor, s32 index)
 {
     if (index < 0x10) {
         *stat = actor->stats_80[index];
@@ -6930,15 +6494,15 @@ static inline void fn_8006A3E4_stat(s16 *stat, Fn8006A3E4Actor *actor, s32 index
  */
 void battle_action_roll_three_status_effects(int source_wide, int target_wide, s32 kind, int flag_wide)
 { s16 source = (s16)source_wide; s16 target = (s16)target_wide; s8 flag = (s8)flag_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn8006A3E4Actor *attacker;
-    Fn8006A3E4Actor *defender;
+    BattleActionRollThreeStatusEffectsActor *attacker;
+    BattleActionRollThreeStatusEffectsActor *defender;
     s16 attack;
     s16 defense;
     s8 element;
-    Fn8006A3E4Result *result;
+    BattleActionRollThreeStatusEffectsResult *result;
 
-    attacker = ((Fn8006A3E4Actor * *)&battle_members)[source];
-    defender = ((Fn8006A3E4Actor * *)&battle_members)[target];
+    attacker = ((BattleActionRollThreeStatusEffectsActor * *)&battle_members)[source];
+    defender = ((BattleActionRollThreeStatusEffectsActor * *)&battle_members)[target];
     switch (kind) {
     case 1:
         if (source < 4) {
@@ -6980,9 +6544,9 @@ void battle_action_roll_three_status_effects(int source_wide, int target_wide, s
     default:
         break;
     }
-    result = ((Fn8006A3E4Result *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]));
+    result = ((BattleActionRollThreeStatusEffectsResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]));
     result->value_44 = -1;
-    if (((Fn8006A3E4Actor * *)&battle_members)[target]->flags_1C & 0x61D0) {
+    if (((BattleActionRollThreeStatusEffectsActor * *)&battle_members)[target]->flags_1C & 0x61D0) {
         result->first_46 = -1;
     } else if (battle_roll_success_scaled(attack, defense, (s8)defender->skill_40, element) == 1) {
         result->value_44 = flag;
@@ -6990,7 +6554,7 @@ void battle_action_roll_three_status_effects(int source_wide, int target_wide, s
     } else {
         result->first_46 = -1;
     }
-    if (((Fn8006A3E4Actor * *)&battle_members)[target]->flags_1C & 0x6950) {
+    if (((BattleActionRollThreeStatusEffectsActor * *)&battle_members)[target]->flags_1C & 0x6950) {
         result->second_48 = -1;
     } else if (battle_roll_success_scaled(attack, defense, (s8)defender->skill_46, element) == 1) {
         result->value_44 = flag;
@@ -6998,7 +6562,7 @@ void battle_action_roll_three_status_effects(int source_wide, int target_wide, s
     } else {
         result->second_48 = -1;
     }
-    if (((Fn8006A3E4Actor * *)&battle_members)[target]->flags_1C & 0x6950) {
+    if (((BattleActionRollThreeStatusEffectsActor * *)&battle_members)[target]->flags_1C & 0x6950) {
         result->third_4A = -1;
     } else if (battle_roll_success_scaled(attack, defense, (s8)defender->skill_48, element) == 1) {
         result->value_44 = flag;
@@ -7122,13 +6686,13 @@ void battle_action_status_roll_link_value_a(
     SkiesBattleMember *source = battle_members[index];
 
     if (source->status & 0x6950) {
-        ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->value = -1;
-        ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->position = -1;
+        ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->value = -1;
+        ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->position = -1;
     } else {
         battle_action_status_roll(sourceIndex, index, arg2, value);
     }
 
-    if (value == ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->value) {
+    if (value == ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->value) {
         source->field_0C =
             battle_members[(s16)sourceIndex]->stats[1];
     }
@@ -7156,13 +6720,13 @@ void battle_action_status_roll_link_value_b(
     SkiesBattleMember *source = battle_members[index];
 
     if (source->status & 0x6950) {
-        ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->value = -1;
-        ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->position = -1;
+        ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->value = -1;
+        ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->position = -1;
     } else {
         battle_action_status_roll(sourceIndex, index, arg2, value);
     }
 
-    if (value == ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->value) {
+    if (value == ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->value) {
         source->field_0C =
             battle_members[(s16)sourceIndex]->stats[1];
     }
@@ -7190,13 +6754,13 @@ void battle_action_status_roll_link_value_c(
     SkiesBattleMember *source = battle_members[index];
 
     if (source->status & 0x6950) {
-        ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->value = -1;
-        ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->position = -1;
+        ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->value = -1;
+        ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->position = -1;
     } else {
         battle_action_status_roll(sourceIndex, index, arg2, value);
     }
 
-    if (value == ((State80069C24 *)TASK_SLOT0(battle_piece_tasks[index]))->value) {
+    if (value == ((BattleActionLookupAmountDoubledState *)TASK_SLOT0(battle_piece_tasks[index]))->value) {
         source->field_0C =
             battle_members[(s16)sourceIndex]->stats[1];
     }
@@ -7220,7 +6784,7 @@ void battle_action_status_roll_then_damage_2150(s32 arg0, int index_wide, s32 ar
     s32 slot = index;
     SkiesTask **table = ((SkiesTask * *)&battle_piece_tasks);
     SkiesBattleMember **records = battle_members;
-    Fn8006AA40Inner *inner = ((Fn8006AA40Inner *)TASK_SLOT0(table[slot]));
+    BattleActionStatusRollThenDamage2150Inner *inner = ((BattleActionStatusRollThenDamage2150Inner *)TASK_SLOT0(table[slot]));
 
     if (records[slot]->status & 0x2150) {
         inner->field_44 = -1;
@@ -7231,7 +6795,7 @@ void battle_action_status_roll_then_damage_2150(s32 arg0, int index_wide, s32 ar
     }
 
     battle_action_damage(arg0, index, arg2, 0);
-    if ((records[slot]->hp - ((Fn8006AA40Inner *)TASK_SLOT0(table[slot]))->field_3C) <= 0) {
+    if ((records[slot]->hp - ((BattleActionStatusRollThenDamage2150Inner *)TASK_SLOT0(table[slot]))->field_3C) <= 0) {
         inner->field_44 = 0;
         inner->field_46 = -1;
         inner->field_48 = -1;
@@ -7304,7 +6868,7 @@ void battle_action_linked_effect_or_damage(s32 arg0, int index_wide, s32 arg2, i
     s32 slot = index;
     SkiesTask **objects = ((SkiesTask * *)&battle_piece_tasks);
     SkiesBattleMember **sources = battle_members;
-    State8006AB6C *state = ((State8006AB6C *)TASK_SLOT0(objects[slot]));
+    BattleActionLinkedEffectOrDamageState *state = ((BattleActionLinkedEffectOrDamageState *)TASK_SLOT0(objects[slot]));
     source = sources[slot];
 
     if (source->resistances[1] != 0 && !(source->status & 0x40)) {
@@ -7366,7 +6930,7 @@ void battle_action_status_roll_then_damage_61d0(s32 arg0, int index_wide, s32 ar
     s32 slot = index;
     SkiesTask **objects = ((SkiesTask * *)&battle_piece_tasks);
     SkiesBattleMember **sources = battle_members;
-    State8006AC68 *state = ((State8006AC68 *)TASK_SLOT0(objects[slot]));
+    BattleActionStatusRollThenDamage61d0State *state = ((BattleActionStatusRollThenDamage61d0State *)TASK_SLOT0(objects[slot]));
 
     if (sources[slot]->status & 0x61D0) {
         state->value = -1;
@@ -7382,7 +6946,7 @@ void battle_action_status_roll_then_damage_61d0(s32 arg0, int index_wide, s32 ar
 
     battle_action_damage(arg0, index, arg2, value);
 
-    if (sources[slot]->hp - ((State8006AC68 *)TASK_SLOT0(objects[slot]))->position <= 0) {
+    if (sources[slot]->hp - ((BattleActionStatusRollThenDamage61d0State *)TASK_SLOT0(objects[slot]))->position <= 0) {
         state->value = 0;
         state->pending = -1;
         state->lower = -1;
@@ -7454,8 +7018,8 @@ void battle_action_restore_all_hp_twin(int unused0, int index_wide, int unused2,
 
     battle_command_records[index].result_08 = 1;
     battle_slots[index].kind_08 = 1;
-    ((Middle800691D8 *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->delta = delta;
-    ((Middle800691D8 *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->value = value;
+    ((BattleActionByteGapAmountMiddle *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->delta = delta;
+    ((BattleActionByteGapAmountMiddle *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->value = value;
     (void)unused0;
     (void)unused2;
 }
@@ -7490,7 +7054,7 @@ void battle_action_resolve_power(int source_wide, int target_wide, s32 kind, int
             value = weapon->power;
         } else {
             s32 index = battle_command_records[source].value;
-            const Fn8006AE20Resource *resource = ((const Fn8006AE20Resource *)&enemy_moves) + index;
+            const BattleActionResolvePowerResource *resource = ((const BattleActionResolvePowerResource *)&enemy_moves) + index;
 
             value = resource->power_18;
         }
@@ -7508,7 +7072,7 @@ void battle_action_resolve_power(int source_wide, int target_wide, s32 kind, int
     }
     case 5: {
         s16 index = battle_command_records[source].value + 0x24;
-        const Fn8006AE20Resource *resource = ((const Fn8006AE20Resource *)&enemy_moves) + index;
+        const BattleActionResolvePowerResource *resource = ((const BattleActionResolvePowerResource *)&enemy_moves) + index;
 
         value = resource->power_18;
         break;
@@ -7520,8 +7084,8 @@ void battle_action_resolve_power(int source_wide, int target_wide, s32 kind, int
     }
     battle_command_records[target].result_08 = 1;
     battle_slots[target].kind_08 = 1;
-    ((Fn8006922CResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->damage_3C = value;
-    ((Fn8006922CResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = flag;
+    ((BattleActionPublishPowerResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->damage_3C = value;
+    ((BattleActionPublishPowerResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = flag;
 }
 
 /* --- 0x8006AFD0: damage of one battle action --- */
@@ -7654,7 +7218,7 @@ void battle_action_damage(int source_wide, int target_wide, s32 kind, int value_
         attack = &enemy_moves[(s16)(battle_command_records[source].value + 0x24)];
         element = attack->element;
         if (element < 0 || element > 5) {
-            element = ((Fn8006AFD0Profile *)HOST(attacker->config))->element_17;
+            element = ((BattleActionDamageProfile *)HOST(attacker->config))->element_17;
         }
         if (attack->physical != 0) {
             sum = attacker->stats[1];
@@ -7679,8 +7243,8 @@ void battle_action_damage(int source_wide, int target_wide, s32 kind, int value_
     if (battle_members[target]->hp <= damage && !skies_easy_battles_holds(target)) {
         battle_slots[target].kind_08 = 5;
     }
-    ((Fn8006AFD0Result *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->damage_3C = damage;
-    ((Fn8006AFD0Result *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = value;
+    ((BattleActionDamageResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->damage_3C = damage;
+    ((BattleActionDamageResult *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->value_44 = value;
 }
 
 /* --- 0x8006B3C4: battle action: set the target's status bit 0x1 --- */

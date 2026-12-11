@@ -23,6 +23,8 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef unsigned int u32;
 
@@ -32,18 +34,6 @@ typedef signed short s16;
 typedef unsigned short u16;
 typedef double f64;
 typedef unsigned char u8;
-
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-
-typedef struct PointXYZ {
-    float x;
-    float y;
-    float z;
-} PointXYZ;
 
 typedef struct Rotation {
     u8 pad_00[0x0C];
@@ -71,9 +61,9 @@ typedef struct Angles {
 } Angles;
 
 typedef struct PlacementWork {
-    Vec3 point;
+    Vec3f point;
     Angles angles;
-    Vec3 reserved;
+    Vec3f reserved;
 } PlacementWork;
 
 /* The projection (camera_projection), handed to the renderer by view_set_projection_centre. */
@@ -99,7 +89,7 @@ typedef struct CameraRequest {
     s32 pitch_10;
     s32 yaw_14;
     s32 roll_18;
-    Vec3 offset_1C;
+    Vec3f offset_1C;
     u32 roll_28;
     f32 fov_2C;
     s32 field_30;
@@ -109,16 +99,9 @@ typedef struct CameraRequest {
 } CameraRequest;
 
 typedef struct ShipSpan {
-    Vec3 delta;
-    Vec3 shift;
+    Vec3f delta;
+    Vec3f shift;
 } ShipSpan;
-
-typedef struct ShipRecord {
-    u8 pad_00[0x38];
-    Vec3 position_38;
-    u8 pad_44[0xC0];
-    Vec3 target_104;
-} ShipRecord;
 
 /* The camera (live_camera). */
 typedef struct CameraState {
@@ -126,7 +109,7 @@ typedef struct CameraState {
     s32 id_04;
     GuestPtr eye_08;         /* Vec3 * */
     GuestPtr rotation_0C;    /* Angles * */
-    Vec3 position_10;
+    Vec3f position_10;
     Angles angles_1C;
     u8 pad_28[0xC];
     u32 roll_34; /* z/roll angle offset added by camera_face_matrix_z/camera_face_matrix_all (medium) */
@@ -142,7 +125,7 @@ typedef struct CameraState {
 
 /* The view (camera_view): where the eye is, how it is turned, and the field of view. */
 typedef struct ViewRecord {
-    Vec3 position;
+    Vec3f position;
     u8 matrix_0C[0xC];
     u16 flags_18;
     s16 angle_1A;
@@ -199,26 +182,26 @@ extern CameraRequest camera_default_request;
 extern CurrentRequest camera_current_request;
 extern CameraState live_camera;
 extern Angles camera_request_zero_rotation;
-extern Vec3 camera_request_zero_position;
+extern Vec3f camera_request_zero_position;
 extern ViewRecord camera_view;
 extern unsigned char camera_saved_view[];
-extern Vec3 camera_request_position;
+extern Vec3f camera_request_position;
 extern s32 camera_captured_angles[3];
-extern Vec3 camera_captured_position;
+extern Vec3f camera_captured_position;
 extern CameraRequest lbl_80316854;
 extern AngleWords lbl_80316894;
-extern Vec3 lbl_803168A0;
-extern ShipRecord *player_actor;
+extern Vec3f lbl_803168A0;
+extern FieldActor *player_actor;
 extern f32 camera_field_of_view;
 extern s32 camera_update_result;
 extern u32 render_matrix_depth;
 extern void *matrix_stack_base;
 extern void *matrix_stack_top;
 
-extern s32 rotation_roll_of_vector(const Vec3 *source, const s32 rotation[3]);
-extern s32 direction_roll_of_vector(const Vec3 *source, const Vec3 *direction);
+extern s32 rotation_roll_of_vector(const Vec3f *source, const s32 rotation[3]);
+extern s32 direction_roll_of_vector(const Vec3f *source, const Vec3f *direction);
 extern void rotation_turn_fixed_vector(void *matrix, Angles *rotation);
-extern void angle_pitch_and_yaw_of_vector(s32 *transform, const Vec3 *delta);
+extern void angle_pitch_and_yaw_of_vector(s32 *transform, const Vec3f *delta);
 extern void words_copy_block(void* destination, const void* source, unsigned int length);
 extern double fn_802629B0(double y, double x);
 extern void render_camera_look_through(void *object);
@@ -227,43 +210,43 @@ extern f32 angle_cosine_16bit(s32 angle);
 extern f32 math_fractional_part(f32 value);
 extern f32 math_signed_sqrt(double value);
 extern f32 render_math_angle_function(s32 angle);
-extern void render_matrix_transform_point(Matrix4x4 matrix, const Vec3 *source, Vec3 *destination);
-extern void render_matrix_transform_direction(Matrix4x4 matrix, const Vec3 *source, Vec3 *destination);
+extern void render_matrix_transform_point(Matrix4x4 matrix, const Vec3f *source, Vec3f *destination);
+extern void render_matrix_transform_direction(Matrix4x4 matrix, const Vec3f *source, Vec3f *destination);
 extern void render_matrix_rotate_zyx(Matrix4x4 matrix, s32 x, s32 y, s32 z);
 extern void render_matrix_rotate_yxz(int first, int second, int third, int fourth);
-extern f32 vector_length(const Vec3 *vector);
+extern f32 vector_length(const Vec3f *vector);
 extern void render_matrix_translate(Matrix4x4 matrix, f32 x, f32 y, f32 z);
 extern void render_matrix_set_identity(Matrix4x4 matrix);
-extern f32 vector_normalise(Vec3 *vector);
-extern void motion_sample_vectors_and_angles(Vec3 *eye, Angles *rotation, f32 fov);
+extern f32 vector_normalise(Vec3f *vector);
+extern void motion_sample_vectors_and_angles(Vec3f *eye, Angles *rotation, f32 fov);
 extern void view_set_projection_centre(Projection *camera);
 extern void* memcpy(void* destination, const void* source, unsigned int size);
 
 void camera_reset_view_from_eye(void *object);
 void camera_restore_view(void);
 void camera_save_view(void);
-s32 camera_negated_turn_angle(const s32 rotation[3], const Vec3 *source);
-s32 camera_negated_angle_between(const Vec3 *direction, const Vec3 *source);
-s32 camera_rotation_from_basis(s32 *transform, const Vec3 *position, const Vec3 *basis, const Vec3 *output);
+s32 camera_negated_turn_angle(const s32 rotation[3], const Vec3f *source);
+s32 camera_negated_angle_between(const Vec3f *direction, const Vec3f *source);
+s32 camera_rotation_from_basis(s32 *transform, const Vec3f *position, const Vec3f *basis, const Vec3f *output);
 void camera_rotate_matrix_with_angles(int first, int second, int third, int fourth);
 void camera_face_matrix_z(int first, int second, int third, int fourth);
 void camera_face_matrix_y(int first, int second, int third, int fourth);
 void camera_face_matrix_x(int first, int second, int third, int fourth);
 void camera_face_matrix_all(int first, int second, int third, int fourth);
 void camera_set_default_projection(void);
-int camera_yaw_between_points(PointXYZ *first, PointXYZ *second);
-int camera_pitch_between_points(PointXYZ *first, PointXYZ *second);
+int camera_yaw_between_points(Vec3f *first, Vec3f *second);
+int camera_pitch_between_points(Vec3f *first, Vec3f *second);
 s32 camera_turn_rotation_limited(Rotation *out, Rotation *current, Rotation *target, TurnLimit *camera);
-s32 camera_keep_within_radius(Vec3 *out, Vec3 *point, Vec3 *position, RadiusLimit *state);
-void camera_keep_outside_radius(Vec3 *out, Vec3 *position, f32 radius);
-u32 camera_orbit_toward_reference(Vec3 *position, Vec3 *target, Angles *rotation, CameraRequest *camera);
-u32 camera_orbit_with_rig_yaw(Vec3 *position, Vec3 *target, Angles *rotation, CameraRequest *camera);
-s32 camera_place_ship_relative(Vec3 *position, Vec3 *target, Angles *rotation, CameraRequest *camera);
-void camera_offset_eye(Vec3 *output, const CameraState *state, const Angles *rotation);
+s32 camera_keep_within_radius(Vec3f *out, Vec3f *point, Vec3f *position, RadiusLimit *state);
+void camera_keep_outside_radius(Vec3f *out, Vec3f *position, f32 radius);
+u32 camera_orbit_toward_reference(Vec3f *position, Vec3f *target, Angles *rotation, CameraRequest *camera);
+u32 camera_orbit_with_rig_yaw(Vec3f *position, Vec3f *target, Angles *rotation, CameraRequest *camera);
+s32 camera_place_ship_relative(Vec3f *position, Vec3f *target, Angles *rotation, CameraRequest *camera);
+void camera_offset_eye(Vec3f *output, const CameraState *state, const Angles *rotation);
 void camera_ease_field_of_view(s32 count, f32 value);
 u32 camera_dispatch_and_update(void);
 void camera_start_transition(void);
-s32 camera_submit_request(Vec3* position, void* context, const CameraRequest* input);
+s32 camera_submit_request(Vec3f* position, void* context, const CameraRequest* input);
 void camera_capture_target(void);
 void camera_reset_module(void);
 
@@ -303,7 +286,7 @@ void camera_save_view(void) {
 
 /* --- 0x8022BA10: the angle a rotation turns a vector by, negated --- */
 
-s32 camera_negated_turn_angle(const s32 rotation[3], const Vec3 *source) {
+s32 camera_negated_turn_angle(const s32 rotation[3], const Vec3f *source) {
     s32 result = rotation_roll_of_vector(source, rotation);
 
     if (0 <= result) {
@@ -314,7 +297,7 @@ s32 camera_negated_turn_angle(const s32 rotation[3], const Vec3 *source) {
 
 /* --- 0x8022BA58: the angle between two vectors, negated --- */
 
-s32 camera_negated_angle_between(const Vec3 *direction, const Vec3 *source) {
+s32 camera_negated_angle_between(const Vec3f *direction, const Vec3f *source) {
     s32 result = direction_roll_of_vector(source, direction);
 
     if (0 <= result) {
@@ -325,9 +308,9 @@ s32 camera_negated_angle_between(const Vec3 *direction, const Vec3 *source) {
 
 /* --- 0x8022BAA0: the rotation and angle from a basis to a position --- */
 
-s32 camera_rotation_from_basis(s32 *transform, const Vec3 *position,
-                const Vec3 *basis, const Vec3 *output) {
-    Vec3 delta;
+s32 camera_rotation_from_basis(s32 *transform, const Vec3f *position,
+                const Vec3f *basis, const Vec3f *output) {
+    Vec3f delta;
     s32 result;
 
     delta.x = position->x - basis->x;
@@ -414,7 +397,7 @@ void camera_set_default_projection(void) {
 
 /* --- 0x8022BD30: the yaw from one point to another --- */
 
-int camera_yaw_between_points(PointXYZ *first, PointXYZ *second) {
+int camera_yaw_between_points(Vec3f *first, Vec3f *second) {
     return (int)(10430.381f *
                  (float)fn_802629B0(first->z - second->z,
                                     first->x - second->x));
@@ -422,7 +405,7 @@ int camera_yaw_between_points(PointXYZ *first, PointXYZ *second) {
 
 /* --- 0x8022BD80: the pitch from one point to another --- */
 
-int camera_pitch_between_points(PointXYZ *first, PointXYZ *second) {
+int camera_pitch_between_points(Vec3f *first, Vec3f *second) {
     return (int)(10430.381f *
                  (float)fn_802629B0(first->y - second->y,
                                     first->z - second->z));
@@ -514,9 +497,9 @@ s32 camera_turn_rotation_limited(Rotation *out, Rotation *current, Rotation *tar
 
 /* --- 0x8022C364: keep a point within a radius of a position --- */
 
-s32 camera_keep_within_radius(Vec3 *out, Vec3 *point, Vec3 *position,
+s32 camera_keep_within_radius(Vec3f *out, Vec3f *point, Vec3f *position,
                 RadiusLimit *state) {
-    Vec3 delta;
+    Vec3f delta;
     s32 result = 0;
 
     delta.x = point->x - position->x;
@@ -543,8 +526,8 @@ s32 camera_keep_within_radius(Vec3 *out, Vec3 *point, Vec3 *position,
 
 /* --- 0x8022C46C: keep a point at least a radius from a position, level --- */
 
-void camera_keep_outside_radius(Vec3 *out, Vec3 *position, f32 radius) {
-    Vec3 delta;
+void camera_keep_outside_radius(Vec3f *out, Vec3f *position, f32 radius) {
+    Vec3f delta;
     f32 y;
 
     delta.x = out->x - position->x;
@@ -593,15 +576,15 @@ void camera_keep_outside_radius(Vec3 *out, Vec3 *position, f32 radius) {
  * never accessed; the reserved member reproduces that size and keeps the angle
  * stores in memory and ordered against the pointer loads, as retail does. */
 
-u32 camera_orbit_toward_reference(Vec3 *position, Vec3 *target, Angles *rotation, CameraRequest *camera)
+u32 camera_orbit_toward_reference(Vec3f *position, Vec3f *target, Angles *rotation, CameraRequest *camera)
 {
     Matrix4x4 matrix;
     PlacementWork work;
-    Vec3 offset;
-    Vec3 transformed;
-    Vec3 delta;
+    Vec3f offset;
+    Vec3f transformed;
+    Vec3f delta;
     u32 result;
-    Vec3 *reference;
+    Vec3f *reference;
     f32 dz;
     f32 dy;
     f32 dx;
@@ -697,15 +680,15 @@ u32 camera_orbit_toward_reference(Vec3 *position, Vec3 *target, Angles *rotation
  * never accessed; the reserved member reproduces that size and keeps the angle
  * stores in memory and ordered against the pointer loads, as retail does. */
 
-u32 camera_orbit_with_rig_yaw(Vec3 *position, Vec3 *target, Angles *rotation, CameraRequest *camera)
+u32 camera_orbit_with_rig_yaw(Vec3f *position, Vec3f *target, Angles *rotation, CameraRequest *camera)
 {
     Matrix4x4 matrix;
     PlacementWork work;
-    Vec3 offset;
-    Vec3 transformed;
-    Vec3 delta;
+    Vec3f offset;
+    Vec3f transformed;
+    Vec3f delta;
     u32 result;
-    Vec3 *reference;
+    Vec3f *reference;
     f32 dz;
     f32 dy;
     f32 dx;
@@ -806,7 +789,7 @@ u32 camera_orbit_with_rig_yaw(Vec3 *position, Vec3 *target, Angles *rotation, Ca
  * passed to vector_length (stack +0x8..+0x20); retail writes the offset there and never reads
  * it back. */
 
-s32 camera_place_ship_relative(Vec3 *position, Vec3 *target, Angles *rotation, CameraRequest *camera)
+s32 camera_place_ship_relative(Vec3f *position, Vec3f *target, Angles *rotation, CameraRequest *camera)
 {
     PlacementWork work;
     ShipSpan span;
@@ -823,9 +806,9 @@ s32 camera_place_ship_relative(Vec3 *position, Vec3 *target, Angles *rotation, C
     f32 length;
     s32 angle;
 
-    sx = player_actor->position_38.x - player_actor->target_104.x;
-    sy = player_actor->position_38.y - player_actor->target_104.y;
-    sz = player_actor->position_38.z - player_actor->target_104.z;
+    sx = player_actor->position.x - player_actor->target.x;
+    sy = player_actor->position.y - player_actor->target.y;
+    sz = player_actor->position.z - player_actor->target.z;
     span.shift.x = sx;
     position->x = live_camera.position_10.x + sx;
     span.shift.y = sy;
@@ -879,11 +862,11 @@ s32 camera_place_ship_relative(Vec3 *position, Vec3 *target, Angles *rotation, C
 /* --- 0x8022D1F8: offset the eye along the view's up and right axes --- */
 
 #pragma STDC FP_CONTRACT ON /* skies: on */
-void camera_offset_eye(Vec3 *output, const CameraState *state,
+void camera_offset_eye(Vec3f *output, const CameraState *state,
                 const Angles *rotation) {
     Matrix4x4 matrix;
-    Vec3 source;
-    Vec3 transformed;
+    Vec3f source;
+    Vec3f transformed;
     f32 scale;
 
     if (0.0f != state->y_scale_3C ||
@@ -982,7 +965,7 @@ u32 camera_dispatch_and_update(void) {
     PlacementWork work;
     Angles angles;
     CameraState *camera;
-    Vec3 *eye;
+    Vec3f *eye;
     u32 result;
     f32 fov;
     f32 x;
@@ -994,13 +977,13 @@ u32 camera_dispatch_and_update(void) {
     switch (camera->mode_00) {
     case 0:
         matrix_stack_top = matrix_stack_base;
-        eye = (Vec3 *)HOST(camera->eye_08);
+        eye = (Vec3f *)HOST(camera->eye_08);
         render_matrix_depth = 1;
         render_matrix_set_identity(0);
         render_camera_look_through(eye);
         break;
     case 1:
-        motion_sample_vectors_and_angles(((Vec3 *)HOST(camera->eye_08)), ((Angles *)HOST(camera->rotation_0C)), camera->fov_38);
+        motion_sample_vectors_and_angles(((Vec3f *)HOST(camera->eye_08)), ((Angles *)HOST(camera->rotation_0C)), camera->fov_38);
         break;
     case 2:
         live_camera.angles_1C.x = ((Angles *)HOST(camera->rotation_0C))->x;
@@ -1009,18 +992,18 @@ u32 camera_dispatch_and_update(void) {
         angles.y = live_camera.angles_1C.y;
         live_camera.angles_1C.z = ((Angles *)HOST(camera->rotation_0C))->z;
         angles.z = live_camera.angles_1C.z;
-        live_camera.position_10.x = ((Vec3 *)HOST(camera->eye_08))->x;
+        live_camera.position_10.x = ((Vec3f *)HOST(camera->eye_08))->x;
         x = live_camera.position_10.x;
-        live_camera.position_10.y = ((Vec3 *)HOST(camera->eye_08))->y;
+        live_camera.position_10.y = ((Vec3f *)HOST(camera->eye_08))->y;
         y = live_camera.position_10.y;
-        live_camera.position_10.z = ((Vec3 *)HOST(camera->eye_08))->z;
+        live_camera.position_10.z = ((Vec3f *)HOST(camera->eye_08))->z;
         z = live_camera.position_10.z;
         APPLY_FOV(camera_active_request.fov_2C);
         break;
     case 3:
-        x = (((Vec3 *)HOST(camera->eye_08))->x + camera_active_request.offset_1C.x) - camera->position_10.x;
-        y = (((Vec3 *)HOST(camera->eye_08))->y + camera_active_request.offset_1C.y) - camera->position_10.y;
-        z = (((Vec3 *)HOST(camera->eye_08))->z + camera_active_request.offset_1C.z) - camera->position_10.z;
+        x = (((Vec3f *)HOST(camera->eye_08))->x + camera_active_request.offset_1C.x) - camera->position_10.x;
+        y = (((Vec3f *)HOST(camera->eye_08))->y + camera_active_request.offset_1C.y) - camera->position_10.y;
+        z = (((Vec3f *)HOST(camera->eye_08))->z + camera_active_request.offset_1C.z) - camera->position_10.z;
         work.angles.x = 0x4000 - (s32)(10430.381f * (f32)fn_802629B0(math_signed_sqrt(x * x + z * z), y));
         work.angles.y = -0x4000 - (s32)(10430.381f * (f32)fn_802629B0(z, x));
         work.angles.z = 0;
@@ -1038,7 +1021,7 @@ u32 camera_dispatch_and_update(void) {
     case 4:
     case 5:
     case 6:
-        result = camera_orbit_with_rig_yaw(&work.point, ((Vec3 *)HOST(live_camera.eye_08)), ((Angles *)HOST(live_camera.rotation_0C)), &camera_active_request);
+        result = camera_orbit_with_rig_yaw(&work.point, ((Vec3f *)HOST(live_camera.eye_08)), ((Angles *)HOST(live_camera.rotation_0C)), &camera_active_request);
         live_camera.angles_1C.x = work.angles.x;
         angles.x = live_camera.angles_1C.x;
         live_camera.angles_1C.y = work.angles.y;
@@ -1053,8 +1036,8 @@ u32 camera_dispatch_and_update(void) {
         z = live_camera.position_10.z;
         break;
     case 7:
-        result = camera_orbit_with_rig_yaw(&work.point, ((Vec3 *)HOST(camera->eye_08)), ((Angles *)HOST(camera->rotation_0C)), &camera_active_request);
-        camera_keep_outside_radius(&work.point, ((Vec3 *)HOST(camera->eye_08)), camera_active_request.zoom_0C);
+        result = camera_orbit_with_rig_yaw(&work.point, ((Vec3f *)HOST(camera->eye_08)), ((Angles *)HOST(camera->rotation_0C)), &camera_active_request);
+        camera_keep_outside_radius(&work.point, ((Vec3f *)HOST(camera->eye_08)), camera_active_request.zoom_0C);
         live_camera.angles_1C.x = work.angles.x;
         angles.x = live_camera.angles_1C.x;
         live_camera.angles_1C.y = work.angles.y;
@@ -1069,7 +1052,7 @@ u32 camera_dispatch_and_update(void) {
         z = live_camera.position_10.z;
         break;
     case 8:
-        result = camera_orbit_toward_reference(&work.point, ((Vec3 *)HOST(camera->eye_08)), ((Angles *)HOST(camera->rotation_0C)), &camera_active_request);
+        result = camera_orbit_toward_reference(&work.point, ((Vec3f *)HOST(camera->eye_08)), ((Angles *)HOST(camera->rotation_0C)), &camera_active_request);
         live_camera.angles_1C.x = work.angles.x;
         angles.x = live_camera.angles_1C.x;
         live_camera.angles_1C.y = work.angles.y;
@@ -1084,7 +1067,7 @@ u32 camera_dispatch_and_update(void) {
         z = live_camera.position_10.z;
         break;
     case 10:
-        camera_place_ship_relative(&work.point, ((Vec3 *)HOST(camera->eye_08)), ((Angles *)HOST(camera->rotation_0C)), &camera_active_request);
+        camera_place_ship_relative(&work.point, ((Vec3f *)HOST(camera->eye_08)), ((Angles *)HOST(camera->rotation_0C)), &camera_active_request);
         live_camera.angles_1C.x = work.angles.x;
         angles.x = live_camera.angles_1C.x;
         live_camera.angles_1C.y = work.angles.y;
@@ -1198,7 +1181,7 @@ void camera_start_transition(void) {
  *   docs/game/ship-battles.md). Open: camera_state_update passes a 0x28-byte input, and this
  *   copies 0x40 bytes from it (docs/coverage.md).
  */
-s32 camera_submit_request(Vec3* position, void* context,
+s32 camera_submit_request(Vec3f* position, void* context,
                  const CameraRequest* input) {
     s32 result;
     s32 id;

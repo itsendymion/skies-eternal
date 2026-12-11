@@ -300,14 +300,34 @@ class UnitScanner:
         field = member.referenced
         if field is None or field.kind != self.K.FIELD_DECL:
             return UNKNOWN
-        parent = field.semantic_parent
-        try:
-            fields, _, _ = self.walker.record_layout(parent.type.get_canonical())
-        except Unsupported:
-            return UNKNOWN
-        for cursor, retail, host in fields:
-            if cursor == field:
-                return retail, host
+        # libclang shows a member of an anonymous struct or union as a member of the
+        # record that holds it, so add the anonymous member's own place, outwards.
+        retail_total = host_total = 0
+        for _ in range(8):
+            parent = field.semantic_parent
+            try:
+                fields, _, _ = self.walker.record_layout(parent.type.get_canonical())
+            except Unsupported:
+                return UNKNOWN
+            for cursor, retail, host in fields:
+                if cursor == field:
+                    retail_total += retail
+                    host_total += host
+                    break
+            else:
+                return UNKNOWN
+            outer = parent.semantic_parent
+            if parent.is_anonymous() and outer is not None \
+                    and outer.kind in (self.K.STRUCT_DECL, self.K.UNION_DECL):
+                try:
+                    listed = any(cursor is not None and cursor == parent for cursor, _, _ in
+                                 self.walker.record_layout(outer.type.get_canonical())[0])
+                except Unsupported:
+                    return UNKNOWN
+                if listed:
+                    field = parent
+                    continue
+            return retail_total, host_total
         return UNKNOWN
 
     # Functions -------------------------------------------------------------

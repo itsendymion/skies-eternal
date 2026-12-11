@@ -9,6 +9,7 @@
 
 #include "guest.h"
 #include "texture_data.h"
+#include "render_texture.h"
 
 typedef signed int s32;
 
@@ -16,84 +17,78 @@ typedef unsigned int u32;
 typedef unsigned short u16;
 typedef unsigned char u8;
 
-typedef struct Unk80007528Entry {
+typedef struct TextureListLoadAllUnkEntry {
     u32 field_0;
     u32 field_4;
     u32 field_8;
-} Unk80007528Entry;
+} TextureListLoadAllUnkEntry;
 
-typedef struct Unk80007528 {
+typedef struct TextureListLoadAllUnk {
     GuestPtr entries;
     u32 count;
-} Unk80007528;
+} TextureListLoadAllUnk;
 
-typedef s32 (*Unk80007528Handler)(Unk80007528*, u32);
+typedef s32 (*Unk80007528Handler)(TextureListLoadAllUnk*, u32);
 
-typedef struct Unk80007640Entry {
+typedef struct TextureListLoadByKeyUnkEntry {
     GuestPtr field_0;
     u32 field_4;
     u32 field_8;
-} Unk80007640Entry;
+} TextureListLoadByKeyUnkEntry;
 
-typedef struct Unk80007640Slot {
+typedef struct TextureListLoadByKeyUnkSlot {
     u32 field_0;
     unsigned char pad_04[0x44];
-} Unk80007640Slot;
+} TextureListLoadByKeyUnkSlot;
 
-typedef struct Unk80007640Node {
+typedef struct TextureListLoadByKeyUnkNode {
     u32 field_0;
     u32 field_4;
     u32 field_8;
     GuestPtr field_C;
     u32 field_10;
     u32 field_14;
-} Unk80007640Node;
+} TextureListLoadByKeyUnkNode;
 
-typedef struct Unk8000775CResource {
+typedef struct TextureListLoadDescriptorUnkResource {
     u32 field_0;
     u32 field_4;
     u32 field_8;
     u32 field_C;
     u32 field_10;
     u32 field_14;
-} Unk8000775CResource;
+} TextureListLoadDescriptorUnkResource;
 
-typedef struct Unk8000775CInfo {
-    u32 field_0;
-    u16 field_4;
-    u16 field_6;
-} Unk8000775CInfo;
-
-typedef struct Unk8000785CResource {
+typedef struct TextureListLoadFromMemoryUnkResource {
     GuestPtr field_0;
     u32 field_4;
     u32 field_8;
     u32 field_C;
     u32 field_10;
     u32 field_14;
-} Unk8000785CResource;
+} TextureListLoadFromMemoryUnkResource;
 
-typedef struct Unk800079ACCacheResource {
+typedef struct TextureListLoadGvrUnkCacheResource {
     u8 pad_0[0x18];
     u32 field_18;
     u8 pad_1C[4];
     GuestPtr field_20;
-} Unk800079ACCacheResource;
+} TextureListLoadGvrUnkCacheResource;
 
-typedef struct Unk800079ACCacheEntry {
+typedef struct TextureListLoadGvrUnkCacheEntry {
     u8 pad_0[0xC];
     GuestPtr field_C;
     u8 pad_10[8];
-} Unk800079ACCacheEntry;
+} TextureListLoadGvrUnkCacheEntry;
 
-_Static_assert(sizeof(Unk80007528Entry) == 0xC, "texture name records are 12 bytes");
-_Static_assert(sizeof(Unk80007528) == 8, "texture lists are 8 bytes");
-_Static_assert(sizeof(Unk80007640Entry) == 0xC, "texture name records are 12 bytes");
-_Static_assert(sizeof(Unk80007640Slot) == 0x48, "cache slots are 0x48 bytes");
-_Static_assert(sizeof(Unk80007640Node) == 0x18, "cache records are 0x18 bytes");
-_Static_assert(sizeof(Unk8000785CResource) == 0x18, "the descriptor's first 0x18 bytes keep their retail offsets");
-_Static_assert(sizeof(Unk800079ACCacheResource) == 0x24, "the slot's image word is at +0x20");
-_Static_assert(sizeof(Unk800079ACCacheEntry) == 0x18, "cache records are 0x18 bytes");
+_Static_assert(sizeof(TextureListLoadAllUnkEntry) == 0xC, "texture name records are 12 bytes");
+_Static_assert(sizeof(TextureListLoadAllUnk) == 8, "texture lists are 8 bytes");
+_Static_assert(sizeof(TextureListLoadByKeyUnkEntry) == 0xC, "texture name records are 12 bytes");
+_Static_assert(sizeof(TextureListLoadByKeyUnkSlot) == 0x48, "cache slots are 0x48 bytes");
+_Static_assert(sizeof(TextureListLoadByKeyUnkNode) == 0x18, "cache records are 0x18 bytes");
+_Static_assert(sizeof(TextureListLoadFromMemoryUnkResource) == 0x18, "the descriptor's first 0x18 bytes keep their retail offsets");
+_Static_assert(sizeof(TextureListLoadGvrUnkCacheResource) == 0x24, "the slot's image word is at +0x20");
+_Static_assert(sizeof(TextureListLoadGvrUnkCacheEntry) == 0x18, "cache records are 0x18 bytes");
 
 extern char texture_file_directory[];
 extern Unk80007528Handler texture_list_handlers[];
@@ -101,7 +96,7 @@ extern s32 texture_cache_error[];
 extern s32 texture_stream_buffer_size;
 extern s32 texture_stream_buffer;
 extern u32 render_texture_live_count;
-extern Unk800079ACCacheEntry* texture_record_table;
+extern TextureListLoadGvrUnkCacheEntry* texture_record_table;
 extern const char lbl_80348060[5];
 extern const char lbl_80348068[5];
 
@@ -111,23 +106,23 @@ extern s32 stream_file_open(char* path);
 extern s32 stream_file_length(u32* out_value);
 extern char* fn_8025F0B0(char* dst, const char* src);
 extern char* fn_8025F120(char* dst, const char* src);
-extern s32 render_texture_resolve_shared_entry(Unk80007528* arg0, u32 arg1, u32* arg2, u32* arg3);
+extern s32 render_texture_resolve_shared_entry(TextureListLoadAllUnk* arg0, u32 arg1, u32* arg2, u32* arg3);
 extern char* render_texture_file_name(char* dst, void* resource, const char* suffix);
-extern s32 render_texture_take_free_record(Unk80007640Node** arg0, Unk80007640Slot** arg1);
-extern void* render_texture_walk_to_header(Unk8000775CInfo* arg0, u32* arg1, void* arg2);
-extern s32 render_texture_bind_record_to_entry(Unk80007528* arg0, u32 arg1, u32 arg2, u32 arg3, Unk8000775CInfo* arg4, s32* arg5);
+extern s32 render_texture_take_free_record(TextureListLoadByKeyUnkNode** arg0, TextureListLoadByKeyUnkSlot** slot);
+extern void* render_texture_walk_to_header(TextureHeader* arg0, u32* arg1, void* arg2);
+extern s32 render_texture_bind_record_to_entry(TextureListLoadAllUnk* arg0, u32 arg1, u32 arg2, u32 arg3, TextureHeader* arg4, s32* arg5);
 extern void render_texture_release_record_by_index(s32 arg0);
 extern s32 render_texture_copy_texels_to_slot(s32 arg0, void* arg1);
-extern void render_texture_bind_record_to_entry_wrapper(Unk80007528* arg0, u32 arg1, s32 arg2);
+extern void render_texture_bind_record_to_entry_wrapper(TextureListLoadAllUnk* arg0, u32 arg1, s32 arg2);
 extern s32 render_texture_acquire_record(u32 arg0, u32 arg1, unsigned char arg2, s32* arg3);
-extern void render_texture_clear_error(Unk80007528* arg0);
+extern void render_texture_clear_error(TextureListLoadAllUnk* arg0);
 
 void texture_load_stream_buffer(s32* out_a4, s32* out_a0);
-s32 texture_list_load_all(Unk80007528* arg0);
-s32 texture_list_load_by_key(Unk80007528* arg0, u32 arg1);
-s32 texture_list_load_descriptor(Unk80007528* arg0, u32 arg1);
-s32 texture_list_load_from_memory(Unk80007528* arg0, u32 arg1);
-s32 texture_list_load_gvr(Unk80007528* arg0, u32 arg1);
+s32 texture_list_load_all(TextureListLoadAllUnk* arg0);
+s32 texture_list_load_by_key(TextureListLoadAllUnk* arg0, u32 arg1);
+s32 texture_list_load_descriptor(TextureListLoadAllUnk* arg0, u32 arg1);
+s32 texture_list_load_from_memory(TextureListLoadAllUnk* arg0, u32 arg1);
+s32 texture_list_load_gvr(TextureListLoadAllUnk* arg0, u32 arg1);
 
 /* --- 0x80007514: the stream buffer and its size --- */
 
@@ -159,12 +154,12 @@ void texture_load_stream_buffer(s32* out_a4, s32* out_a0) {
 
 /* Loads every entry of a resource table through the type handler chosen
    from its flag bits. Returns 1, or -1 with the error block set. */
-s32 texture_list_load_all(Unk80007528* arg0) {
+s32 texture_list_load_all(TextureListLoadAllUnk* arg0) {
     u32 i;
     u32 offset;
     u32 type;
     s32 result;
-    Unk80007528Entry* entries;
+    TextureListLoadAllUnkEntry* entries;
 
     if (arg0->count == 0) {
         /* Error code 1: empty table. */
@@ -201,7 +196,7 @@ s32 texture_list_load_all(Unk80007528* arg0) {
             texture_cache_error[0] = i;
             return -1;
         }
-        offset += sizeof(Unk80007528Entry);
+        offset += sizeof(TextureListLoadAllUnkEntry);
     }
 
     return 1;
@@ -229,12 +224,12 @@ s32 texture_list_load_all(Unk80007528* arg0) {
 /* Resource type-3 handler (via texture_list_handlers): resolves the entry and, when
    render_texture_acquire_record reports 0, allocates and links a cache node pair to the
    entry's source, then records it. */
-s32 texture_list_load_by_key(Unk80007528* arg0, u32 arg1) {
+s32 texture_list_load_by_key(TextureListLoadAllUnk* arg0, u32 arg1) {
     u32 local18;
     u32 local14;
     s32 local10;
-    Unk80007640Node* localC;
-    Unk80007640Slot* local8;
+    TextureListLoadByKeyUnkNode* localC;
+    TextureListLoadByKeyUnkSlot* local8;
     u32 value;
     s32 result;
 
@@ -244,7 +239,7 @@ s32 texture_list_load_by_key(Unk80007528* arg0, u32 arg1) {
         return result;
     }
 
-    value = ((Unk80007640Entry*)HOST(arg0->entries))[arg1].field_8;
+    value = ((TextureListLoadByKeyUnkEntry*)HOST(arg0->entries))[arg1].field_8;
     /* -1 means no override. */
     if (local18 != 0xFFFFFFFF) {
         value = local18;
@@ -261,7 +256,7 @@ s32 texture_list_load_by_key(Unk80007528* arg0, u32 arg1) {
             }
             localC->field_C = GUEST(local8);
             if (value != 0xFFFFFFFF) {
-                ((Unk80007640Slot*)HOST(localC->field_C))->field_0 = value;
+                ((TextureListLoadByKeyUnkSlot*)HOST(localC->field_C))->field_0 = value;
             }
             render_texture_live_count++;
             render_texture_bind_record_to_entry_wrapper(arg0, arg1, local10);
@@ -293,13 +288,13 @@ s32 texture_list_load_by_key(Unk80007528* arg0, u32 arg1) {
 /* Resource type-2 handler (via texture_list_handlers): creates the entry's cache
    record from its resource descriptor. Returns 1, or -1 after clearing
    the entry's loaded state. */
-s32 texture_list_load_descriptor(Unk80007528* arg0, u32 arg1) {
+s32 texture_list_load_descriptor(TextureListLoadAllUnk* arg0, u32 arg1) {
     u32 local10;
     u32 localC;
-    Unk8000775CInfo local14;
+    TextureHeader local14;
     s32 local8;
-    Unk80007640Entry* entries;
-    Unk8000775CResource* resource;
+    TextureListLoadByKeyUnkEntry* entries;
+    TextureListLoadDescriptorUnkResource* resource;
     u32 value;
     s32 result;
 
@@ -311,9 +306,9 @@ s32 texture_list_load_descriptor(Unk80007528* arg0, u32 arg1) {
 
     entries = HOST(arg0->entries);
     resource = HOST(entries[arg1].field_0);
-    local14.field_4 = resource->field_10;
-    local14.field_6 = resource->field_14;
-    local14.field_0 = resource->field_4;
+    local14.width_04 = resource->field_10;
+    local14.height_06 = resource->field_14;
+    local14.format_00 = resource->field_4;
     value = entries[arg1].field_8;
     if (local10 != 0xFFFFFFFF) {
         value = local10;
@@ -358,17 +353,17 @@ s32 texture_list_load_descriptor(Unk80007528* arg0, u32 arg1) {
 
 /* Resource type-1 handler (via texture_list_handlers): validates an in-memory
    'GCIX' image, creates its cache entry and binds the image to it. */
-s32 texture_list_load_from_memory(Unk80007528* arg0, u32 arg1) {
+s32 texture_list_load_from_memory(TextureListLoadAllUnk* arg0, u32 arg1) {
     u32 local14;
     u32 local10;
     u32 localC;
-    Unk8000775CInfo local18;
+    TextureHeader local18;
     s32 local8;
     void* parsed;
     u32 magic;
     s32 result;
-    Unk80007640Entry* entry;
-    Unk8000785CResource* resource;
+    TextureListLoadByKeyUnkEntry* entry;
+    TextureListLoadFromMemoryUnkResource* resource;
 
     render_texture_clear_error(arg0);
     result = render_texture_resolve_shared_entry(arg0, arg1, &local10, &localC);
@@ -376,15 +371,15 @@ s32 texture_list_load_from_memory(Unk80007528* arg0, u32 arg1) {
         return result;
     }
 
-    entry = (Unk80007640Entry*)HOST(arg0->entries) + arg1;
+    entry = (TextureListLoadByKeyUnkEntry*)HOST(arg0->entries) + arg1;
     parsed = render_texture_walk_to_header(&local18, &local14, HOST(entry->field_0));
     if (parsed == 0) {
         resource = HOST(entry->field_0);
         parsed = render_texture_walk_to_header(&local18, &local14, HOST(resource->field_0));
         if (parsed == 0) {
-            local18.field_4 = resource->field_10;
-            local18.field_6 = resource->field_14;
-            local18.field_0 = resource->field_4;
+            local18.width_04 = resource->field_10;
+            local18.height_06 = resource->field_14;
+            local18.format_00 = resource->field_4;
             /* Retail bug: `magic` is left unassigned on this path; the host reads
                the descriptor image's first word. */
             parsed = HOST(resource->field_0);
@@ -452,7 +447,7 @@ success:
  * 1 or -1 (or render_texture_bind_record_to_entry's result for an existing record).
  */
 
-s32 texture_list_load_gvr(Unk80007528* arg0, u32 arg1) {
+s32 texture_list_load_gvr(TextureListLoadAllUnk* arg0, u32 arg1) {
     u32 local20;
     u32 local1C;
     u32 local18;
@@ -461,11 +456,11 @@ s32 texture_list_load_gvr(Unk80007528* arg0, u32 arg1) {
     u32 buffer;
     void* localC;
     s32 local8;
-    Unk8000775CInfo local24;
+    TextureHeader local24;
     char path_b[0x100];
     char path_a[0x100];
-    Unk800079ACCacheResource* resource;
-    Unk80007640Entry* entries;
+    TextureListLoadGvrUnkCacheResource* resource;
+    TextureListLoadByKeyUnkEntry* entries;
     s32 result;
 
     render_texture_clear_error(arg0);

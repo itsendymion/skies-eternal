@@ -65,6 +65,21 @@ class DecompNamesTest(unittest.TestCase):
             self.assertEqual((back / "config/GEAE8P/symbols.txt").read_text(), SYMBOLS)
             self.assertEqual((back / "config/GEAE8P/function_select_overrides.json").read_text(), CONFIG)
 
+    def test_view_types(self):
+        source = ("typedef struct Fn80001000Object { int a; } Fn80001000Object;\n"
+                  "typedef struct State_80001000 { int a; } State_80001000;\n"
+                  "typedef struct Fn80002000Object { int a; } Fn80002000Object;\n"
+                  "/* Fn80001000Object */ char *s = \"Fn80001000Object\"; int FirstFunctionState;\n")
+        import viewrename
+        with mock.patch.object(viewrename, "names", {"80001000": "first_function"}):
+            text, count = decomp_names.rename_views(source)
+        self.assertEqual(count, 1)
+        self.assertIn("} FirstFunctionObject;", text)
+        self.assertIn("/* FirstFunctionObject */", text)             # a comment follows the code
+        self.assertIn('"Fn80001000Object"', text)                    # a literal keeps its bytes
+        self.assertIn("} State_80001000;", text)                     # its new name is taken
+        self.assertIn("} Fn80002000Object;", text)                   # no named function there
+
 
 if __name__ == "__main__":
     unittest.main()

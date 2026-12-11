@@ -4,6 +4,8 @@
 
 #include "guest.h"
 #include "look_hooks.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef signed int s32;
 
@@ -15,20 +17,20 @@ typedef signed char s8;
 typedef double f64;
 typedef signed short s16;
 
-typedef struct Fn800D9BA0Gate {
+typedef struct WorldCellMarkerTaskGate {
     s32 value_00;
-} Fn800D9BA0Gate;
+} WorldCellMarkerTaskGate;
 
-typedef struct Fn800D9BA0Route Fn800D9BA0Route;
-typedef struct Fn800D9BA0Task {
+typedef struct WorldCellMarkerTaskRoute WorldCellMarkerTaskRoute;
+typedef struct WorldCellMarkerTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x06];
     f32 field_20;
-    Fn800D9BA0Route *route_24;
-} Fn800D9BA0Task;
+    WorldCellMarkerTaskRoute *route_24;
+} WorldCellMarkerTaskTask;
 
-typedef struct Fn800D9BA0Route {
+typedef struct WorldCellMarkerTaskRoute {
     u8 pad_00[0x0C];
     f32 field_0C;
     f32 field_10;
@@ -44,35 +46,24 @@ typedef struct Fn800D9BA0Route {
     u8 byte_16A;
     u8 byte_16B;
     u8 pad_16C[0xF4];
-    unsigned int gate_260 /* guest address: Fn800D9BA0Gate * */;
-} Fn800D9BA0Route;
+    unsigned int gate_260 /* guest address: WorldCellMarkerTaskGate * */;
+} WorldCellMarkerTaskRoute;
 
-typedef struct Fn800D9BA0Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn800D9BA0Vec3f;
-
-typedef struct Fn800D9BA0Vec3i {
+typedef struct WorldCellMarkerTaskVec3i {
     s32 x;
     s32 y;
     s32 z;
-} Fn800D9BA0Vec3i;
+} WorldCellMarkerTaskVec3i;
 
-typedef struct Fn800D9BA0Global {
-    u8 pad_00[0x38];
-    Fn800D9BA0Vec3f position;
-} Fn800D9BA0Global;
-
-typedef struct Fn800D9E00Route Fn800D9E00Route;
-typedef struct Fn800D9E00Task {
+typedef struct WorldCellDomeTaskRoute WorldCellDomeTaskRoute;
+typedef struct WorldCellDomeTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800D9E00Route *route_24;
-} Fn800D9E00Task;
+    WorldCellDomeTaskRoute *route_24;
+} WorldCellDomeTaskTask;
 
-typedef struct Fn800D9E00Route {
+typedef struct WorldCellDomeTaskRoute {
     u8 pad_00[0x0C];
     f32 field_0C;
     f32 field_10;
@@ -88,69 +79,64 @@ typedef struct Fn800D9E00Route {
     u8 byte_16A;
     u8 byte_16B;
     u8 pad_16C[0xF4];
-    unsigned int field_260 /* guest address: Fn800D9BA0Gate * */;
-} Fn800D9E00Route;
+    unsigned int field_260 /* guest address: WorldCellMarkerTaskGate * */;
+} WorldCellDomeTaskRoute;
 
-typedef struct Fn800D9E00Global {
+typedef struct WorldCellDomeTaskGlobal {
     u8 pad_00[0x38];
     f32 x_38;
     f32 y_3C;
     f32 z_40;
-} Fn800D9E00Global;
+} WorldCellDomeTaskGlobal;
 
-typedef struct Fn800DA010Ship {
-    u8 pad_00[0x38];
-    f32 position_38[3];
-} Fn800DA010Ship;
-
-typedef struct Fn800DA010Globals {
+typedef struct WorldDomeRippleSpawnGlobals {
     u8 pad_00[0xC8];
     u32 flags_C8;
     u8 pad_CC[0x70];
     u32 flags_13C;
-} Fn800DA010Globals;
+} WorldDomeRippleSpawnGlobals;
 
-typedef struct Fn800DA010Payload {
+typedef struct WorldDomeRippleSpawnPayload {
     void *owner_00;
     s32 first_04;
     s32 countdown_08;
     s32 list_0C[0x25];
     s32 count_A0;
-} Fn800DA010Payload;
+} WorldDomeRippleSpawnPayload;
 
-typedef struct Fn800DA010Task {
+typedef struct WorldDomeRippleSpawnTask {
     u8 pad_00[0x24];
-    Fn800DA010Payload *payload_24;
+    WorldDomeRippleSpawnPayload *payload_24;
     u8 pad_28[0x50];
-    Fn800DA010Payload payload_40;
-} Fn800DA010Task;
+    WorldDomeRippleSpawnPayload payload_40;
+} WorldDomeRippleSpawnTask;
 
-typedef struct Fn800DA564Owner {
+typedef struct WorldDomeRippleTaskOwner {
     char pad_00[0x18];
     u8 flags_18;
     char pad_19[0x0B];
     void *object_24;
-} Fn800DA564Owner;
+} WorldDomeRippleTaskOwner;
 
-typedef struct Fn800DA564Payload {
-    Fn800DA564Owner *owner_00;
+typedef struct WorldDomeRippleTaskPayload {
+    WorldDomeRippleTaskOwner *owner_00;
     s32 first_04;
     s32 countdown_08;
     s32 list_0C[0x25];
     s32 count_A0;
-} Fn800DA564Payload;
+} WorldDomeRippleTaskPayload;
 
-typedef struct Fn800DA564Task {
+typedef struct WorldDomeRippleTaskTask {
     char pad_00[0x08];
-    Fn800DA564Owner *parent_08;
+    WorldDomeRippleTaskOwner *parent_08;
     char pad_0C[0x8];
     u8 flags_18;
     u8 state_19;
     char pad_1A[0x0A];
-    Fn800DA564Payload *payload_24;
-} Fn800DA564Task;
+    WorldDomeRippleTaskPayload *payload_24;
+} WorldDomeRippleTaskTask;
 
-typedef struct Fn800DB9E4State {
+typedef struct WrappedDistanceFadeTaskState {
     u8 pad_00[0x1C];
     f32 value_1C;
     u8 pad_20[0x18];
@@ -158,27 +144,27 @@ typedef struct Fn800DB9E4State {
     f32 y_3C;
     f32 z_40;
     u8 pad_44[0x1C8 - 0x44];
-    unsigned int link_1C8 /* guest address: Fn800DB9E4Link * */;
-} Fn800DB9E4State;
+    unsigned int link_1C8 /* guest address: WrappedDistanceFadeTaskLink * */;
+} WrappedDistanceFadeTaskState;
 
-typedef struct Fn800DB9E4Link {
+typedef struct WrappedDistanceFadeTaskLink {
     u8 pad_00[0x10];
-    unsigned int params_10 /* guest address: Fn800DB9E4Params * */;
-} Fn800DB9E4Link;
+    unsigned int params_10 /* guest address: WrappedDistanceFadeTaskParams * */;
+} WrappedDistanceFadeTaskLink;
 
-typedef struct Fn800DB9E4Params {
+typedef struct WrappedDistanceFadeTaskParams {
     u8 pad_00[0x08];
     f32 lower_08;
     f32 upper_0C;
     s32 value_10;
-} Fn800DB9E4Params;
+} WrappedDistanceFadeTaskParams;
 
-typedef struct Fn800DB9E4Object {
+typedef struct WrappedDistanceFadeTaskObject {
     u8 pad_00[0x19];
     u8 mode_19;
     u8 pad_1A[0x0A];
-    Fn800DB9E4State *state_24;
-} Fn800DB9E4Object;
+    WrappedDistanceFadeTaskState *state_24;
+} WrappedDistanceFadeTaskObject;
 
 typedef struct Route Route;
 typedef struct Task {
@@ -242,45 +228,45 @@ typedef struct Route {
     GuestPtr copy_268;
 } Route;
 
-typedef struct Fn800DBF5CNode {
+typedef struct ModelTreeCountNodesNode {
     unsigned int field_00 /* guest address: void * */;
     unsigned int field_04 /* guest address: void * */;
     char pad_08[0x24];
-    unsigned int child_2c /* guest address: Fn800DBF5CNode * */;
-    unsigned int sibling_30 /* guest address: Fn800DBF5CNode * */;
-} Fn800DBF5CNode;
+    unsigned int child_2c /* guest address: ModelTreeCountNodesNode * */;
+    unsigned int sibling_30 /* guest address: ModelTreeCountNodesNode * */;
+} ModelTreeCountNodesNode;
 
-typedef struct Fn800DC220Node {
+typedef struct NodeTreeWritePositionsNode {
     u8 pad_00[0x08];
     f32 x_08;
     f32 y_0C;
     f32 z_10;
     u8 pad_14[0x18];
-    unsigned int child_2C /* guest address: Fn800DC220Node * */;
-    unsigned int sibling_30 /* guest address: Fn800DC220Node * */;
-} Fn800DC220Node;
+    unsigned int child_2C /* guest address: NodeTreeWritePositionsNode * */;
+    unsigned int sibling_30 /* guest address: NodeTreeWritePositionsNode * */;
+} NodeTreeWritePositionsNode;
 
-typedef struct Fn800DC524Node {
+typedef struct ModelTreeSetPositionsNode {
     unsigned char pad_00[0x08];
-    Fn800D9BA0Vec3f position;
+    Vec3f position;
     unsigned char pad_14[0x18];
-    unsigned int left /* guest address: Fn800DC524Node * */;
-    unsigned int right /* guest address: Fn800DC524Node * */;
-} Fn800DC524Node;
+    unsigned int left /* guest address: ModelTreeSetPositionsNode * */;
+    unsigned int right /* guest address: ModelTreeSetPositionsNode * */;
+} ModelTreeSetPositionsNode;
 
-typedef struct Fn800DC524Cursor {
-    Fn800D9BA0Vec3f *values;
-} Fn800DC524Cursor;
+typedef struct ModelTreeSetPositionsCursor {
+    Vec3f *values;
+} ModelTreeSetPositionsCursor;
 
-typedef struct Task800DC828 {
+typedef struct FldAsterWallTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x06];
     f32 field_20;
     void *route_24;
-} Task800DC828;
+} FldAsterWallTaskTask;
 
-typedef struct Route800DC828 {
+typedef struct FldAsterWallTaskRoute {
     f32 field_00;
     f32 field_04;
     s32 field_08;
@@ -315,39 +301,32 @@ typedef struct Route800DC828 {
     s8 state_1EC;
     u8 pad_1ED[0x73];
     GuestPtr field_260;
-} Route800DC828;
+} FldAsterWallTaskRoute;
 
-typedef struct Global800DC828 {
-    u8 pad_00[0x38];
-    Fn800D9BA0Vec3f position;
-    u8 pad_44[0x174];
-    GuestPtr field_1B8;
-} Global800DC828;
-
-typedef struct Resource800DC828 {
+typedef struct FldAsterWallTaskResource {
     u8 pad_00[0x24];
     u16 flags;
-} Resource800DC828;
+} FldAsterWallTaskResource;
 
-typedef struct Motion800DC828 {
+typedef struct FldAsterWallTaskMotion {
     u8 pad_00[0x1C];
     GuestPtr inner;
-} Motion800DC828;
+} FldAsterWallTaskMotion;
 
-typedef struct Inner800DC828 {
+typedef struct FldAsterWallTaskInner {
     s32 state;
     s32 value_04;
     s32 value_08;
-} Inner800DC828;
+} FldAsterWallTaskInner;
 
-typedef struct Motion800DCB78 {
+typedef struct FldStorm1WallTaskMotion {
     u8 pad_00[0x10];
     GuestPtr init_object;
     u8 pad_14[0x08];
     GuestPtr inner;
-} Motion800DCB78;
+} FldStorm1WallTaskMotion;
 
-typedef struct Route800DCB78 {
+typedef struct FldStorm1WallTaskRoute {
     u8 pad_00[0x08];
     s32 field_08;
     f32 field_0C;
@@ -378,15 +357,14 @@ typedef struct Route800DCB78 {
     s8 state_1EC;
     u8 pad_1ED[0x73];
     GuestPtr gate_260;
-} Route800DCB78;
+} FldStorm1WallTaskRoute;
 
-typedef struct Route_800DCF18 Route_800DCF18;
-typedef struct Task_800DCF18 {
+typedef struct FldHakken2BoxTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    struct Route_800DCF18 *route_24;
-} Task_800DCF18;
+    struct FieldActor *route_24;
+} FldHakken2BoxTaskTask;
 
 typedef struct MotionParams {
     u8 pad_00[0x24];
@@ -415,7 +393,7 @@ typedef struct RenderObject {
     u8 pad_16[2];
     unsigned int position_18 /* guest address: Fn800D9BA0Vec3f * */;
     u8 pad_1C[4];
-    unsigned int rotation_20 /* guest address: Fn800D9BA0Vec3i * */;
+    unsigned int rotation_20 /* guest address: WorldCellMarkerTaskVec3i * */;
 } RenderObject;
 
 typedef struct FlagObject {
@@ -423,50 +401,18 @@ typedef struct FlagObject {
     s16 flags_14;
 } FlagObject;
 
-typedef struct Route_800DCF18 {
-    u8 pad_000[8];
-    s32 state_08;
-    f32 speed_0C;
-    f32 value_10;
-    u8 pad_014[0x24];
-    f32 x_38;
-    f32 y_3C;
-    f32 z_40;
-    s32 rx_44;
-    s32 ry_48;
-    s32 rz_4C;
-    u8 pad_050[0x94];
-    unsigned int effect_E4 /* guest address: void * */;
-    u8 pad_E8[0x18];
-    unsigned int resource_100 /* guest address: void * */;
-    u8 pad_104[0x72];
-    u16 flags_176;
-    u8 pad_178[0x18];
-    f32 finish_190;
-    u8 pad_194[0x28];
-    unsigned int secondary_1BC /* guest address: FlagObject * */;
-    unsigned int render_1C0 /* guest address: RenderObject * */;
-    u8 pad_1C4[4];
-    unsigned int motion_1C8 /* guest address: Motion * */;
-} Route_800DCF18;
-
-typedef struct GlobalState {
-    u8 pad_00[0x38];
-    Fn800D9BA0Vec3f position_38;
-} GlobalState;
-
 typedef struct FloatTemplate {
     f32 values[24];
 } FloatTemplate;
 
-typedef struct Motion_800DD5B4 {
+typedef struct DiscoveryBoxGridTaskMotion {
     u8 pad_00[4];
     s32 value_04;
     u8 pad_08[8];
     GuestPtr params_10;
-} Motion_800DD5B4;
+} DiscoveryBoxGridTaskMotion;
 
-typedef struct RenderObject_800DD5B4 {
+typedef struct DiscoveryBoxGridTaskRenderObject {
     u8 pad_00[8];
     s32 value_08;
     u8 pad_0C[4];
@@ -477,9 +423,9 @@ typedef struct RenderObject_800DD5B4 {
     GuestPtr position_18;
     u8 pad_1C[4];
     GuestPtr rotation_20;
-} RenderObject_800DD5B4;
+} DiscoveryBoxGridTaskRenderObject;
 
-typedef struct Route_800DD5B4 {
+typedef struct DiscoveryBoxGridTaskRoute {
     u8 pad_000[8];
     s32 state_08;
     f32 speed_0C;
@@ -504,40 +450,40 @@ typedef struct Route_800DD5B4 {
     GuestPtr render_1C0;
     u8 pad_1C4[4];
     GuestPtr motion_1C8;
-} Route_800DD5B4;
+} DiscoveryBoxGridTaskRoute;
 
-typedef struct Fn800DDE60Data {
+typedef struct ObjectTakeEntryPositionData {
     u8 padding_000[0x104];
     u8 destination_104[0x0C];
     u8 padding_110[0xC8];
     unsigned int source_1D8 /* guest address: u8 * */;
-} Fn800DDE60Data;
+} ObjectTakeEntryPositionData;
 
-typedef struct Fn800DDE60Object {
+typedef struct ObjectTakeEntryPositionObject {
     u8 padding_00[0x24];
-    Fn800DDE60Data *data_24;
-} Fn800DDE60Object;
+    ObjectTakeEntryPositionData *data_24;
+} ObjectTakeEntryPositionObject;
 
-typedef struct Fn800DDE98List {
+typedef struct ScreenRectangleDrawTexturedList {
     u32 entries_00;
     u32 count_04;
-} Fn800DDE98List;
+} ScreenRectangleDrawTexturedList;
 
-typedef struct Fn800DDE98Vertex {
+typedef struct ScreenRectangleDrawTexturedVertex {
     f32 x;
     f32 y;
     f32 z;
     f32 u;
     f32 v;
     u32 color;
-} Fn800DDE98Vertex;
+} ScreenRectangleDrawTexturedVertex;
 
-typedef struct Fn800DE00CItem {
+typedef struct ScreenPictureActorTaskItem {
     char pad_00[0x20];
     GuestPtr handle_20;
-} Fn800DE00CItem;
+} ScreenPictureActorTaskItem;
 
-typedef struct Fn800DE00CObject {
+typedef struct ScreenPictureActorTaskObject {
     char pad_00[0x1C];
     f32 timer_1C;
     char pad_20[0x18];
@@ -548,14 +494,14 @@ typedef struct Fn800DE00CObject {
     GuestPtr handle_100;
     char pad_104[0xC4];
     GuestPtr item_1C8;
-} Fn800DE00CObject;
+} ScreenPictureActorTaskObject;
 
-typedef struct Fn800DE00CTask {
+typedef struct ScreenPictureActorTaskTask {
     char pad_00[0x19];
     u8 state_19;
     char pad_1A[0x0A];
-    Fn800DE00CObject *object_24;
-} Fn800DE00CTask;
+    ScreenPictureActorTaskObject *object_24;
+} ScreenPictureActorTaskTask;
 
 _Static_assert(__builtin_offsetof(EffectGroup, data_10) == 0x010, "record parameter list is retail +0x10");
 _Static_assert(__builtin_offsetof(Task, state_19) == 0x19, "task state is +0x19 (task.h)");
@@ -571,51 +517,50 @@ _Static_assert(__builtin_offsetof(Route, gate_260) == 0x260, "actor gate slot is
 _Static_assert(__builtin_offsetof(Route, noise_264) == 0x264, "actor allocation slot is retail +0x264");
 _Static_assert(__builtin_offsetof(Route, copy_268) == 0x268, "actor allocation slot is retail +0x268");
 _Static_assert(sizeof(Route) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Task800DC828, state_19) == 0x19, "task state is +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Task800DC828, field_20) == 0x20, "task priority is +0x20 (task.h)");
-_Static_assert(__builtin_offsetof(Task800DC828, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Route800DC828, field_2C) == 0x02C, "actor +0x2C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route800DC828, field_E8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Route800DC828, field_EC) == 0x0EC, "actor +0xEC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route800DC828, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Route800DC828, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route800DC828, field_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Route800DC828, state_1EC) == 0x1EC, "actor +0x1EC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route800DC828, field_260) == 0x260, "actor gate slot is retail +0x260");
-_Static_assert(sizeof(Route800DC828) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Global800DC828, field_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(__builtin_offsetof(Motion800DC828, inner) == 0x01C, "record +0x1C list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Motion800DCB78, init_object) == 0x010, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Motion800DCB78, inner) == 0x01C, "record +0x1C list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Route800DCB78, field_2C) == 0x02C, "actor +0x2C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route800DCB78, field_E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Route800DCB78, field_E8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Route800DCB78, field_EC) == 0x0EC, "actor +0xEC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route800DCB78, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Route800DCB78, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route800DCB78, motion_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Route800DCB78, state_1EC) == 0x1EC, "actor +0x1EC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route800DCB78, gate_260) == 0x260, "actor gate slot is retail +0x260");
-_Static_assert(sizeof(Route800DCB78) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Motion_800DD5B4, params_10) == 0x010, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Task_800DCF18, state_19) == 0x19, "task state is +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Task_800DCF18, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Route_800DD5B4, effect_E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Route_800DD5B4, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Route_800DD5B4, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route_800DD5B4, finish_190) == 0x190, "actor +0x190 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route_800DD5B4, secondary_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
-_Static_assert(__builtin_offsetof(Route_800DD5B4, render_1C0) == 0x1C0, "actor render object slot is retail +0x1C0");
-_Static_assert(__builtin_offsetof(Route_800DD5B4, motion_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Route_800DD5B4) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(RenderObject_800DD5B4, position_18) == 0x18, "the volume list header keeps its retail offsets (collision_list_new_box)");
-_Static_assert(__builtin_offsetof(RenderObject_800DD5B4, rotation_20) == 0x20, "the volume list header keeps its retail offsets (collision_list_new_box)");
-_Static_assert(__builtin_offsetof(Fn800DE00CItem, handle_20) == 0x020, "record texture list is retail +0x20");
-_Static_assert(__builtin_offsetof(Fn800DE00CObject, handle_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn800DE00CObject, item_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn800DE00CObject) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800DE00CTask, state_19) == 0x19, "task state is +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800DE00CTask, object_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(FldAsterWallTaskTask, state_19) == 0x19, "task state is +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(FldAsterWallTaskTask, field_20) == 0x20, "task priority is +0x20 (task.h)");
+_Static_assert(__builtin_offsetof(FldAsterWallTaskTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(FldAsterWallTaskRoute, field_2C) == 0x02C, "actor +0x2C keeps its retail offset");
+_Static_assert(__builtin_offsetof(FldAsterWallTaskRoute, field_E8) == 0x0E8, "actor animation slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(FldAsterWallTaskRoute, field_EC) == 0x0EC, "actor +0xEC keeps its retail offset");
+_Static_assert(__builtin_offsetof(FldAsterWallTaskRoute, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(FldAsterWallTaskRoute, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FldAsterWallTaskRoute, field_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(FldAsterWallTaskRoute, state_1EC) == 0x1EC, "actor +0x1EC keeps its retail offset");
+_Static_assert(__builtin_offsetof(FldAsterWallTaskRoute, field_260) == 0x260, "actor gate slot is retail +0x260");
+_Static_assert(sizeof(FldAsterWallTaskRoute) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(FldAsterWallTaskMotion, inner) == 0x01C, "record +0x1C list is retail +0x1C");
+_Static_assert(__builtin_offsetof(FldStorm1WallTaskMotion, init_object) == 0x010, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(FldStorm1WallTaskMotion, inner) == 0x01C, "record +0x1C list is retail +0x1C");
+_Static_assert(__builtin_offsetof(FldStorm1WallTaskRoute, field_2C) == 0x02C, "actor +0x2C keeps its retail offset");
+_Static_assert(__builtin_offsetof(FldStorm1WallTaskRoute, field_E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(FldStorm1WallTaskRoute, field_E8) == 0x0E8, "actor animation slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(FldStorm1WallTaskRoute, field_EC) == 0x0EC, "actor +0xEC keeps its retail offset");
+_Static_assert(__builtin_offsetof(FldStorm1WallTaskRoute, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(FldStorm1WallTaskRoute, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FldStorm1WallTaskRoute, motion_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(FldStorm1WallTaskRoute, state_1EC) == 0x1EC, "actor +0x1EC keeps its retail offset");
+_Static_assert(__builtin_offsetof(FldStorm1WallTaskRoute, gate_260) == 0x260, "actor gate slot is retail +0x260");
+_Static_assert(sizeof(FldStorm1WallTaskRoute) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(DiscoveryBoxGridTaskMotion, params_10) == 0x010, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(FldHakken2BoxTaskTask, state_19) == 0x19, "task state is +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(FldHakken2BoxTaskTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(DiscoveryBoxGridTaskRoute, effect_E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(DiscoveryBoxGridTaskRoute, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(DiscoveryBoxGridTaskRoute, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
+_Static_assert(__builtin_offsetof(DiscoveryBoxGridTaskRoute, finish_190) == 0x190, "actor +0x190 keeps its retail offset");
+_Static_assert(__builtin_offsetof(DiscoveryBoxGridTaskRoute, secondary_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
+_Static_assert(__builtin_offsetof(DiscoveryBoxGridTaskRoute, render_1C0) == 0x1C0, "actor render object slot is retail +0x1C0");
+_Static_assert(__builtin_offsetof(DiscoveryBoxGridTaskRoute, motion_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(DiscoveryBoxGridTaskRoute) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(DiscoveryBoxGridTaskRenderObject, position_18) == 0x18, "the volume list header keeps its retail offsets (collision_list_new_box)");
+_Static_assert(__builtin_offsetof(DiscoveryBoxGridTaskRenderObject, rotation_20) == 0x20, "the volume list header keeps its retail offsets (collision_list_new_box)");
+_Static_assert(__builtin_offsetof(ScreenPictureActorTaskItem, handle_20) == 0x020, "record texture list is retail +0x20");
+_Static_assert(__builtin_offsetof(ScreenPictureActorTaskObject, handle_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(ScreenPictureActorTaskObject, item_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(ScreenPictureActorTaskObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ScreenPictureActorTaskTask, state_19) == 0x19, "task state is +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(ScreenPictureActorTaskTask, object_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 
 extern const FloatTemplate lbl_802B1640;
 extern const FloatTemplate lbl_802B16A0;
@@ -630,26 +575,26 @@ extern s32 dome_ripple_cooldown;
 extern s32 player_ship_placed;
 extern u16 ship_slide_surface_flags;
 extern s32 player_input_diverted;
-extern Fn800D9BA0Global *player_actor;
+extern FieldActor *player_actor;
 extern f32 view_near;
 extern const f32 lbl_80349660;
 extern const f32 lbl_80349690;
 
 extern void texcoord_scroll_tree(void *, s32, s32);
-extern void grid_cell_centre(const Fn800D9BA0Vec3f *input, Fn800D9BA0Vec3f *output);
-extern void world_cell_centre_position(const Fn800D9BA0Vec3i *input, Fn800D9BA0Vec3f *output);
-extern s32 grid_cell_steps(const Fn800D9BA0Vec3f *, Fn800D9BA0Vec3i *);
-extern void radial_mesh_task(Fn800D9E00Task *task);
-extern void radial_mesh_set_output_value(Fn800D9E00Route *route, void *value);
+extern void grid_cell_centre(const Vec3f *input, Vec3f *output);
+extern void world_cell_centre_position(const WorldCellMarkerTaskVec3i *input, Vec3f *output);
+extern s32 grid_cell_steps(const Vec3f *, WorldCellMarkerTaskVec3i *);
+extern void radial_mesh_task(WorldCellDomeTaskTask *task);
+extern void radial_mesh_set_output_value(WorldCellDomeTaskRoute *route, void *value);
 extern void radial_mesh_node_start_change(void *object, s32 id, s32 arg2, s32 arg3, f32 value);
-extern s32 route_marker_proximity_label(Fn800D9BA0Route *route);
-extern void route_task_release(Fn800D9BA0Task *task);
-extern void route_following_task(Fn800DB9E4Object *object);
-extern s32 script_actor_step(Route_800DCF18 *route);
-extern void script_handler_install(Route_800DCF18 *route, s32 kind, void *callback);
-extern void actor_script_state_free(Route_800DCF18 *route);
-extern void actor_script_state_create(Task_800DCF18 *task);
-extern s32 actor_poll_sync_record(Route_800DCF18 *route);
+extern s32 route_marker_proximity_label(WorldCellMarkerTaskRoute *route);
+extern void route_task_release(WorldCellMarkerTaskTask *task);
+extern void route_following_task(WrappedDistanceFadeTaskObject *object);
+extern s32 script_actor_step(FieldActor *route);
+extern void script_handler_install(FieldActor *route, s32 kind, void *callback);
+extern void actor_script_state_free(FieldActor *route);
+extern void actor_script_state_create(FldHakken2BoxTaskTask *task);
+extern s32 actor_poll_sync_record(FieldActor *route);
 extern void *model_chunk_skip_known_header(void *);
 extern void clip_planes_pop(void);
 extern void clip_planes_push(void);
@@ -667,19 +612,19 @@ extern f32 screen_depth_map_range(f32 depth);
 extern void arena_free_list0(void *);
 extern void *arena_allocate_list0(s32);
 extern void route_object_draw_with_textures(void *);
-extern void route_object_draw_plain_wrapped(Route800DC828 *);
+extern void route_object_draw_plain_wrapped(FldAsterWallTaskRoute *);
 extern void texcoord_translate_tree(void *, s32, s32, s32);
 extern void sound_effect_play(s32 first, s32 second, s32 third);
 extern RenderObject *collision_list_new_box(f32 *values, f32 value);
 extern void collision_list_update_world(RenderObject *object);
 extern void collision_sorted_node_remove(RenderObject *object);
 extern void collision_sorted_node_insert(RenderObject *object);
-extern Fn800DA010Task *task_create_payload_after_parent(void *parent, void *callback, s32 payload_size);
+extern WorldDomeRippleSpawnTask *task_create_payload_after_parent(void *parent, void *callback, s32 payload_size);
 extern void texture_cache_release_list(void *, s32);
 extern void texture_cache_register_list(void *);
 extern s32 game_rand(void);
 extern double fn_802629B0(double y, double x);
-extern void primitive_textured_strip_2d(const Fn800DDE98Vertex *vertices, s32 count, s32 enabled);
+extern void primitive_textured_strip_2d(const ScreenRectangleDrawTexturedVertex *vertices, s32 count, s32 enabled);
 extern f32 angle_cosine_16bit(s32 angle);
 extern f32 math_signed_sqrt(double value);
 extern s32 render_texture_bind_current_list(s32 index);
@@ -688,23 +633,23 @@ extern void view_set_near_far(f32 first, f32 second);
 extern void material_set_draw_parameters(s32, s32, s32, s32, s32, s32);
 extern void *memcpy(void *, const void *, unsigned int);
 
-void world_cell_marker_task(Fn800D9BA0Task *task);
-void world_cell_dome_task(Fn800D9E00Task *task);
+void world_cell_marker_task(WorldCellMarkerTaskTask *task);
+void world_cell_dome_task(WorldCellDomeTaskTask *task);
 void world_dome_ripple_spawn(void *owner);
-void world_dome_ripple_task(Fn800DA564Task *task);
+void world_dome_ripple_task(WorldDomeRippleTaskTask *task);
 void storm_hex_cell_number(s32 cell, s32 *neighbors);
-void wrapped_distance_fade_task(Fn800DB9E4Object *object);
+void wrapped_distance_fade_task(WrappedDistanceFadeTaskObject *object);
 void shimmer_mesh_actor_task(Task *task);
-void model_tree_count_nodes(Fn800DBF5CNode *node, unsigned int *count);
-void node_tree_write_positions(Fn800DC220Node *node, f32 **output);
-void model_tree_set_positions(Fn800DC524Node *node, Fn800DC524Cursor *cursor);
-void fld_aster_wall_task(Task800DC828 *task);
-void fld_storm1_wall_task(Task800DC828 *task);
-void fld_hakken2_box_task(Task_800DCF18 *task);
-void discovery_box_grid_task(Task_800DCF18 *task);
-int object_take_entry_position(Fn800DDE60Object *object);
+void model_tree_count_nodes(ModelTreeCountNodesNode *node, unsigned int *count);
+void node_tree_write_positions(NodeTreeWritePositionsNode *node, f32 **output);
+void model_tree_set_positions(ModelTreeSetPositionsNode *node, ModelTreeSetPositionsCursor *cursor);
+void fld_aster_wall_task(FldAsterWallTaskTask *task);
+void fld_storm1_wall_task(FldAsterWallTaskTask *task);
+void fld_hakken2_box_task(FldHakken2BoxTaskTask *task);
+void discovery_box_grid_task(FldHakken2BoxTaskTask *task);
+int object_take_entry_position(ObjectTakeEntryPositionObject *object);
 void screen_rectangle_draw_textured(s32 x0, s32 y0, s32 x1, s32 y1, void *texture, s32 frame, f32 opacity, f32 depth);
-void screen_picture_actor_task(Fn800DE00CTask *task);
+void screen_picture_actor_task(ScreenPictureActorTaskTask *task);
 
 /* --- 0x800D9BA0: task of a marker fixed in a world map cell --- */
 
@@ -721,10 +666,10 @@ void screen_picture_actor_task(Fn800DE00CTask *task);
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void world_cell_marker_task(Fn800D9BA0Task *task) {
-    Fn800D9BA0Route *route = task->route_24;
-    Fn800D9BA0Vec3i coords;
-    Fn800D9BA0Vec3f point;
+void world_cell_marker_task(WorldCellMarkerTaskTask *task) {
+    WorldCellMarkerTaskRoute *route = task->route_24;
+    WorldCellMarkerTaskVec3i coords;
+    Vec3f point;
 
     coords.x = route->byte_16A;
     coords.y = 0;
@@ -737,7 +682,7 @@ void world_cell_marker_task(Fn800D9BA0Task *task) {
         return;
     }
 
-    if (((Fn800D9BA0Gate *)skies_host_address(route->gate_260))->value_00 != 0) {
+    if (((WorldCellMarkerTaskGate *)skies_host_address(route->gate_260))->value_00 != 0) {
         task->state_19 = 0xFF;
     } else if (player_actor == 0) {
         return;
@@ -796,26 +741,26 @@ void world_cell_marker_task(Fn800D9BA0Task *task) {
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void world_cell_dome_task(Fn800D9E00Task *task) {
-    Fn800D9E00Route *route = task->route_24;
-    Fn800D9BA0Vec3i coords;
-    Fn800D9BA0Vec3f point;
+void world_cell_dome_task(WorldCellDomeTaskTask *task) {
+    WorldCellDomeTaskRoute *route = task->route_24;
+    WorldCellMarkerTaskVec3i coords;
+    Vec3f point;
 
     coords.x = route->byte_16A;
     coords.y = 0;
     coords.z = route->byte_16B;
     world_cell_centre_position(&coords, &point);
 
-    if ((*(Fn800D9E00Global * *)&player_actor) != 0) {
-        grid_cell_steps((const Fn800D9BA0Vec3f *)&(*(Fn800D9E00Global * *)&player_actor)->x_38,
+    if ((*(WorldCellDomeTaskGlobal * *)&player_actor) != 0) {
+        grid_cell_steps((const Vec3f *)&(*(WorldCellDomeTaskGlobal * *)&player_actor)->x_38,
                     &coords);
     } else {
         return;
     }
 
-    if (((Fn800D9BA0Gate *)skies_host_address(route->field_260))->value_00 != 0) {
+    if (((WorldCellMarkerTaskGate *)skies_host_address(route->field_260))->value_00 != 0) {
         task->state_19 = 0xFF;
-    } else if ((*(Fn800D9E00Global * *)&player_actor) == 0) {
+    } else if ((*(WorldCellDomeTaskGlobal * *)&player_actor) == 0) {
         return;
     }
 
@@ -845,7 +790,7 @@ void world_cell_dome_task(Fn800D9E00Task *task) {
         radial_mesh_set_output_value(route, (void *)0xFF40D060);
         break;
     default:
-        grid_cell_centre((const Fn800D9BA0Vec3f *)&(*(Fn800D9E00Global * *)&player_actor)->x_38,
+        grid_cell_centre((const Vec3f *)&(*(WorldCellDomeTaskGlobal * *)&player_actor)->x_38,
                     &point);
         route->x_38 = route->x_104 + point.x -
                       2400.0f * coords.x;
@@ -909,7 +854,7 @@ static inline s32 fn_800DA010_ring_last(s32 ring)
  */
 void world_dome_ripple_spawn(void *owner)
 {
-    Fn800DA010Task *task;
+    WorldDomeRippleSpawnTask *task;
     f32 dx;
     f32 scale;
     f32 dy;
@@ -926,15 +871,15 @@ void world_dome_ripple_spawn(void *owner)
     if (world_ambience_task == 0) {
         return;
     }
-    (*(Fn800DA010Globals *)&event_flag_bits).flags_C8 |= 8;
-    if ((*(Fn800DA010Globals *)&event_flag_bits).flags_13C & 0x200) {
+    (*(WorldDomeRippleSpawnGlobals *)&event_flag_bits).flags_C8 |= 8;
+    if ((*(WorldDomeRippleSpawnGlobals *)&event_flag_bits).flags_13C & 0x200) {
         return;
     }
     sound_effect_play(8, 5, 0xB);
 
-    dy = (*(Fn800DA010Ship * *)&player_actor)->position_38[2] - 600.0f;
-    dx = (*(Fn800DA010Ship * *)&player_actor)->position_38[0] - 1800.0f;
-    height = 40.0f + (*(Fn800DA010Ship * *)&player_actor)->position_38[1];
+    dy = (*(FieldActor * *)&player_actor)->position_xyz[2] - 600.0f;
+    dx = (*(FieldActor * *)&player_actor)->position_xyz[0] - 1800.0f;
+    height = 40.0f + (*(FieldActor * *)&player_actor)->position_xyz[1];
 
     zero = 0;
     if (dy == 0.0f && dx == 0.0f) {
@@ -997,7 +942,7 @@ void world_dome_ripple_spawn(void *owner)
 
 /* --- 0x800DA564: task of a ripple spreading over the dome --- */
 
-static inline s32 fn_800DA564_contains(Fn800DA564Payload *payload, s32 value)
+static inline s32 fn_800DA564_contains(WorldDomeRippleTaskPayload *payload, s32 value)
 {
     s32 n = payload->count_A0;
 
@@ -1020,11 +965,11 @@ static inline s32 fn_800DA564_contains(Fn800DA564Payload *payload, s32 value)
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void world_dome_ripple_task(Fn800DA564Task *task)
+void world_dome_ripple_task(WorldDomeRippleTaskTask *task)
 {
-    Fn800DA564Owner *parent = task->parent_08;
-    Fn800DA564Payload *payload = task->payload_24;
-    Fn800DA564Owner *owner;
+    WorldDomeRippleTaskOwner *parent = task->parent_08;
+    WorldDomeRippleTaskPayload *payload = task->payload_24;
+    WorldDomeRippleTaskOwner *owner;
     s32 k;
     s32 j;
     s32 count;
@@ -1175,8 +1120,8 @@ static inline f32 absolute_float(f32 value) {
     return value;
 }
 
-static inline f32 wrapped_max_distance(Fn800DB9E4State *state, Fn800D9E00Global *reference) {
-    Fn800D9BA0Vec3f point;
+static inline f32 wrapped_max_distance(WrappedDistanceFadeTaskState *state, WorldCellDomeTaskGlobal *reference) {
+    Vec3f point;
     f32 distance_max;
     point.x = absolute_float(reference->x_38 - state->x_38);
     point.z = absolute_float(reference->z_40 - state->z_40);
@@ -1204,20 +1149,20 @@ static inline f32 wrapped_max_distance(Fn800DB9E4State *state, Fn800D9E00Global 
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 #pragma STDC FP_CONTRACT ON /* skies: on */
-void wrapped_distance_fade_task(Fn800DB9E4Object *object) {
-    Fn800DB9E4State *state = object->state_24;
-    Fn800DB9E4Params *params = ((Fn800DB9E4Params *)skies_host_address(((Fn800DB9E4Link *)skies_host_address(state->link_1C8))->params_10));
+void wrapped_distance_fade_task(WrappedDistanceFadeTaskObject *object) {
+    WrappedDistanceFadeTaskState *state = object->state_24;
+    WrappedDistanceFadeTaskParams *params = ((WrappedDistanceFadeTaskParams *)skies_host_address(((WrappedDistanceFadeTaskLink *)skies_host_address(state->link_1C8))->params_10));
     f32 distance_max;
     f32 result;
 
-    if ((*(Fn800D9E00Global * *)&player_actor) == 0) {
+    if ((*(WorldCellDomeTaskGlobal * *)&player_actor) == 0) {
         return;
     }
     if (object->mode_19 != 0xFF && player_ship_placed == 0) {
         return;
     }
 
-    distance_max = wrapped_max_distance(state, (*(Fn800D9E00Global * *)&player_actor));
+    distance_max = wrapped_max_distance(state, (*(WorldCellDomeTaskGlobal * *)&player_actor));
 
     result = distance_max < params->lower_08
                  ? -1.0f
@@ -1226,7 +1171,7 @@ void wrapped_distance_fade_task(Fn800DB9E4Object *object) {
                        : (distance_max - params->upper_0C) /
                              (params->upper_0C - params->lower_08);
     state->value_1C = result;
-    ((Fn800DB9E4Params *)skies_host_address(((Fn800DB9E4Link *)skies_host_address(state->link_1C8))->params_10))->value_10 =
+    ((WrappedDistanceFadeTaskParams *)skies_host_address(((WrappedDistanceFadeTaskLink *)skies_host_address(state->link_1C8))->params_10))->value_10 =
         (s32)(distance_max * 0.00390625f) + 0x100;
     route_following_task(object);
 }
@@ -1268,8 +1213,8 @@ static inline f32 abs_value(f32 x)
 void shimmer_mesh_actor_task(Task *task)
 {
     Route *route = task->route_24;
-    Fn800D9BA0Vec3i coords;
-    Fn800D9BA0Vec3f point;
+    WorldCellMarkerTaskVec3i coords;
+    Vec3f point;
     s32 i;
     f32 *cursor;
     f32 *copy_cursor;
@@ -1403,15 +1348,15 @@ void shimmer_mesh_actor_task(Task *task)
  * Side effects: adds to the counter.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void model_tree_count_nodes(Fn800DBF5CNode *node, unsigned int *count)
+void model_tree_count_nodes(ModelTreeCountNodesNode *node, unsigned int *count)
 {
     ++*count;
 
     if (node->child_2c != 0) {
-        model_tree_count_nodes(((Fn800DBF5CNode *)skies_host_address(node->child_2c)), count);
+        model_tree_count_nodes(((ModelTreeCountNodesNode *)skies_host_address(node->child_2c)), count);
     }
     if (node->sibling_30 != 0) {
-        model_tree_count_nodes(((Fn800DBF5CNode *)skies_host_address(node->sibling_30)), count);
+        model_tree_count_nodes(((ModelTreeCountNodesNode *)skies_host_address(node->sibling_30)), count);
     }
 }
 
@@ -1420,12 +1365,12 @@ void model_tree_count_nodes(Fn800DBF5CNode *node, unsigned int *count)
 /* Writes the position of every node in the child/sibling tree, pre-order,
  * as consecutive float triples. *output ends on the last triple written.
  * Two recursion levels are spelled out; no capacity check. */
-void node_tree_write_positions(Fn800DC220Node *node, f32 **output) {
-    Fn800DC220Node *child;
-    Fn800DC220Node *grandchild;
-    Fn800DC220Node *grandchild2;
-    Fn800DC220Node *grandchild3;
-    Fn800DC220Node *grandchild4;
+void node_tree_write_positions(NodeTreeWritePositionsNode *node, f32 **output) {
+    NodeTreeWritePositionsNode *child;
+    NodeTreeWritePositionsNode *grandchild;
+    NodeTreeWritePositionsNode *grandchild2;
+    NodeTreeWritePositionsNode *grandchild3;
+    NodeTreeWritePositionsNode *grandchild4;
 
     (*output)[0] = node->x_08;
     (*output)[1] = node->y_0C;
@@ -1433,78 +1378,78 @@ void node_tree_write_positions(Fn800DC220Node *node, f32 **output) {
 
     if (node->child_2C != 0) {
         *output += 3;
-        child = ((Fn800DC220Node *)skies_host_address(node->child_2C));
+        child = ((NodeTreeWritePositionsNode *)skies_host_address(node->child_2C));
         (*output)[0] = child->x_08;
         (*output)[1] = child->y_0C;
         (*output)[2] = child->z_10;
 
         if (child->child_2C != 0) {
             *output += 3;
-            grandchild = ((Fn800DC220Node *)skies_host_address(child->child_2C));
+            grandchild = ((NodeTreeWritePositionsNode *)skies_host_address(child->child_2C));
             (*output)[0] = grandchild->x_08;
             (*output)[1] = grandchild->y_0C;
             (*output)[2] = grandchild->z_10;
             if (grandchild->child_2C != 0) {
                 *output += 3;
-                node_tree_write_positions(((Fn800DC220Node *)skies_host_address(grandchild->child_2C)), output);
+                node_tree_write_positions(((NodeTreeWritePositionsNode *)skies_host_address(grandchild->child_2C)), output);
             }
             if (grandchild->sibling_30 != 0) {
                 *output += 3;
-                node_tree_write_positions(((Fn800DC220Node *)skies_host_address(grandchild->sibling_30)), output);
+                node_tree_write_positions(((NodeTreeWritePositionsNode *)skies_host_address(grandchild->sibling_30)), output);
             }
         }
         if (child->sibling_30 != 0) {
             *output = *output + 3;
-            grandchild2 = ((Fn800DC220Node *)skies_host_address(child->sibling_30));
+            grandchild2 = ((NodeTreeWritePositionsNode *)skies_host_address(child->sibling_30));
             (*output)[0] = grandchild2->x_08;
             (*output)[1] = grandchild2->y_0C;
             (*output)[2] = grandchild2->z_10;
             if (grandchild2->child_2C != 0) {
                 *output += 3;
-                node_tree_write_positions(((Fn800DC220Node *)skies_host_address(grandchild2->child_2C)), output);
+                node_tree_write_positions(((NodeTreeWritePositionsNode *)skies_host_address(grandchild2->child_2C)), output);
             }
             if (grandchild2->sibling_30 != 0) {
                 *output += 3;
-                node_tree_write_positions(((Fn800DC220Node *)skies_host_address(grandchild2->sibling_30)), output);
+                node_tree_write_positions(((NodeTreeWritePositionsNode *)skies_host_address(grandchild2->sibling_30)), output);
             }
         }
     }
 
     if (node->sibling_30 != 0) {
         *output = *output + 3;
-        child = ((Fn800DC220Node *)skies_host_address(node->sibling_30));
+        child = ((NodeTreeWritePositionsNode *)skies_host_address(node->sibling_30));
         (*output)[0] = child->x_08;
         (*output)[1] = child->y_0C;
         (*output)[2] = child->z_10;
 
         if (child->child_2C != 0) {
             *output = *output + 3;
-            grandchild3 = ((Fn800DC220Node *)skies_host_address(child->child_2C));
+            grandchild3 = ((NodeTreeWritePositionsNode *)skies_host_address(child->child_2C));
             (*output)[0] = grandchild3->x_08;
             (*output)[1] = grandchild3->y_0C;
             (*output)[2] = grandchild3->z_10;
             if (grandchild3->child_2C != 0) {
                 *output += 3;
-                node_tree_write_positions(((Fn800DC220Node *)skies_host_address(grandchild3->child_2C)), output);
+                node_tree_write_positions(((NodeTreeWritePositionsNode *)skies_host_address(grandchild3->child_2C)), output);
             }
             if (grandchild3->sibling_30 != 0) {
                 *output += 3;
-                node_tree_write_positions(((Fn800DC220Node *)skies_host_address(grandchild3->sibling_30)), output);
+                node_tree_write_positions(((NodeTreeWritePositionsNode *)skies_host_address(grandchild3->sibling_30)), output);
             }
         }
         if (child->sibling_30 != 0) {
             *output = *output + 3;
-            grandchild4 = ((Fn800DC220Node *)skies_host_address(child->sibling_30));
+            grandchild4 = ((NodeTreeWritePositionsNode *)skies_host_address(child->sibling_30));
             (*output)[0] = grandchild4->x_08;
             (*output)[1] = grandchild4->y_0C;
             (*output)[2] = grandchild4->z_10;
             if (grandchild4->child_2C != 0) {
                 *output += 3;
-                node_tree_write_positions(((Fn800DC220Node *)skies_host_address(grandchild4->child_2C)), output);
+                node_tree_write_positions(((NodeTreeWritePositionsNode *)skies_host_address(grandchild4->child_2C)), output);
             }
             if (grandchild4->sibling_30 != 0) {
                 *output += 3;
-                node_tree_write_positions(((Fn800DC220Node *)skies_host_address(grandchild4->sibling_30)), output);
+                node_tree_write_positions(((NodeTreeWritePositionsNode *)skies_host_address(grandchild4->sibling_30)), output);
             }
         }
     }
@@ -1521,13 +1466,13 @@ void node_tree_write_positions(Fn800DC220Node *node, f32 **output) {
  * Side effects: writes the nodes; advances the cursor.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void model_tree_set_positions(Fn800DC524Node *node, Fn800DC524Cursor *cursor) {
-    Fn800DC524Node *left;
-    Fn800DC524Node *right;
-    Fn800DC524Node *left_child;
-    Fn800DC524Node *right_child;
-    Fn800DC524Node *left_child2;
-    Fn800DC524Node *right_child2;
+void model_tree_set_positions(ModelTreeSetPositionsNode *node, ModelTreeSetPositionsCursor *cursor) {
+    ModelTreeSetPositionsNode *left;
+    ModelTreeSetPositionsNode *right;
+    ModelTreeSetPositionsNode *left_child;
+    ModelTreeSetPositionsNode *right_child;
+    ModelTreeSetPositionsNode *left_child2;
+    ModelTreeSetPositionsNode *right_child2;
 
     node->position.x = cursor->values->x;
     node->position.y = cursor->values->y;
@@ -1535,78 +1480,78 @@ void model_tree_set_positions(Fn800DC524Node *node, Fn800DC524Cursor *cursor) {
 
     if (node->left != 0) {
         cursor->values++;
-        left = ((Fn800DC524Node *)skies_host_address(node->left));
+        left = ((ModelTreeSetPositionsNode *)skies_host_address(node->left));
         left->position.x = cursor->values->x;
         left->position.y = cursor->values->y;
         left->position.z = cursor->values->z;
 
         if (left->left != 0) {
             cursor->values++;
-            left_child = ((Fn800DC524Node *)skies_host_address(left->left));
+            left_child = ((ModelTreeSetPositionsNode *)skies_host_address(left->left));
             left_child->position.x = cursor->values->x;
             left_child->position.y = cursor->values->y;
             left_child->position.z = cursor->values->z;
             if (left_child->left != 0) {
                 cursor->values++;
-                model_tree_set_positions(((Fn800DC524Node *)skies_host_address(left_child->left)), cursor);
+                model_tree_set_positions(((ModelTreeSetPositionsNode *)skies_host_address(left_child->left)), cursor);
             }
             if (left_child->right != 0) {
                 cursor->values++;
-                model_tree_set_positions(((Fn800DC524Node *)skies_host_address(left_child->right)), cursor);
+                model_tree_set_positions(((ModelTreeSetPositionsNode *)skies_host_address(left_child->right)), cursor);
             }
         }
         if (left->right != 0) {
             cursor->values++;
-            right_child = ((Fn800DC524Node *)skies_host_address(left->right));
+            right_child = ((ModelTreeSetPositionsNode *)skies_host_address(left->right));
             right_child->position.x = cursor->values->x;
             right_child->position.y = cursor->values->y;
             right_child->position.z = cursor->values->z;
             if (right_child->left != 0) {
                 cursor->values++;
-                model_tree_set_positions(((Fn800DC524Node *)skies_host_address(right_child->left)), cursor);
+                model_tree_set_positions(((ModelTreeSetPositionsNode *)skies_host_address(right_child->left)), cursor);
             }
             if (right_child->right != 0) {
                 cursor->values++;
-                model_tree_set_positions(((Fn800DC524Node *)skies_host_address(right_child->right)), cursor);
+                model_tree_set_positions(((ModelTreeSetPositionsNode *)skies_host_address(right_child->right)), cursor);
             }
         }
     }
 
     if (node->right != 0) {
         cursor->values++;
-        right = ((Fn800DC524Node *)skies_host_address(node->right));
+        right = ((ModelTreeSetPositionsNode *)skies_host_address(node->right));
         right->position.x = cursor->values->x;
         right->position.y = cursor->values->y;
         right->position.z = cursor->values->z;
 
         if (right->left != 0) {
             cursor->values++;
-            left_child2 = ((Fn800DC524Node *)skies_host_address(right->left));
+            left_child2 = ((ModelTreeSetPositionsNode *)skies_host_address(right->left));
             left_child2->position.x = cursor->values->x;
             left_child2->position.y = cursor->values->y;
             left_child2->position.z = cursor->values->z;
             if (left_child2->left != 0) {
                 cursor->values++;
-                model_tree_set_positions(((Fn800DC524Node *)skies_host_address(left_child2->left)), cursor);
+                model_tree_set_positions(((ModelTreeSetPositionsNode *)skies_host_address(left_child2->left)), cursor);
             }
             if (left_child2->right != 0) {
                 cursor->values++;
-                model_tree_set_positions(((Fn800DC524Node *)skies_host_address(left_child2->right)), cursor);
+                model_tree_set_positions(((ModelTreeSetPositionsNode *)skies_host_address(left_child2->right)), cursor);
             }
         }
         if (right->right != 0) {
             cursor->values++;
-            right_child2 = ((Fn800DC524Node *)skies_host_address(right->right));
+            right_child2 = ((ModelTreeSetPositionsNode *)skies_host_address(right->right));
             right_child2->position.x = cursor->values->x;
             right_child2->position.y = cursor->values->y;
             right_child2->position.z = cursor->values->z;
             if (right_child2->left != 0) {
                 cursor->values++;
-                model_tree_set_positions(((Fn800DC524Node *)skies_host_address(right_child2->left)), cursor);
+                model_tree_set_positions(((ModelTreeSetPositionsNode *)skies_host_address(right_child2->left)), cursor);
             }
             if (right_child2->right != 0) {
                 cursor->values++;
-                model_tree_set_positions(((Fn800DC524Node *)skies_host_address(right_child2->right)), cursor);
+                model_tree_set_positions(((ModelTreeSetPositionsNode *)skies_host_address(right_child2->right)), cursor);
             }
         }
     }
@@ -1617,7 +1562,7 @@ void model_tree_set_positions(Fn800DC524Node *node, Fn800DC524Cursor *cursor) {
 /* Retail: 1.0 a channel (look_hooks.h). */
 unsigned int skies_aster_wall_ambient = 0xFFFFFF;
 
-#define INNER_800DC828(route) ((Inner800DC828 *)HOST(((Motion800DC828 *)HOST((route)->field_1C8))->inner))
+#define INNER_800DC828(route) ((FldAsterWallTaskInner *)HOST(((FldAsterWallTaskMotion *)HOST((route)->field_1C8))->inner))
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 /*
@@ -1667,10 +1612,10 @@ unsigned int skies_aster_wall_ambient = 0xFFFFFF;
  *   where skipping chunk_cpu_walk_strips_lit_bank1 removed the pebbles and every strip it drew under the
  *   0x808080 ambient was one of theirs.
  */
-void fld_aster_wall_task(Task800DC828 *task) {
-    Route800DC828 *route = (Route800DC828 *)task->route_24;
-    Fn800D9BA0Vec3i coords;
-    Fn800D9BA0Vec3f point;
+void fld_aster_wall_task(FldAsterWallTaskTask *task) {
+    FldAsterWallTaskRoute *route = (FldAsterWallTaskRoute *)task->route_24;
+    WorldCellMarkerTaskVec3i coords;
+    Vec3f point;
     u16 flags;
     s32 value;
     u32 special_type;
@@ -1679,16 +1624,16 @@ void fld_aster_wall_task(Task800DC828 *task) {
     coords.y = 0;
     coords.z = route->byte_16B;
     world_cell_centre_position(&coords, &point);
-    if ((*(Global800DC828 * *)&player_actor) != 0) {
-        grid_cell_steps(&(*(Global800DC828 * *)&player_actor)->position, &coords);
+    if ((*(FieldActor * *)&player_actor) != 0) {
+        grid_cell_steps(&(*(FieldActor * *)&player_actor)->position, &coords);
     } else {
         return;
     }
     if (((Gate *)HOST(route->field_260))->value != 0) {
         task->state_19 = 0xFF;
     } else {
-        Global800DC828 *global = (*(Global800DC828 * *)&player_actor);
-        Resource800DC828 *resource = (Resource800DC828 *)HOST(global->field_1B8);
+        FieldActor *global = (*(FieldActor * *)&player_actor);
+        FldAsterWallTaskResource *resource = (FldAsterWallTaskResource *)HOST(global->collision);
         flags = resource->flags;
         /* area type from the player record +0x1B8 flags */
         special_type = ((u32)flags & 0x7F00) >> 8;
@@ -1734,7 +1679,7 @@ void fld_aster_wall_task(Task800DC828 *task) {
         task->state_19 = 1;
         break;
     case 1:
-        grid_cell_centre(&(*(Global800DC828 * *)&player_actor)->position, &point);
+        grid_cell_centre(&(*(FieldActor * *)&player_actor)->position, &point);
         /* offset + player cell centre - 2400 * wrapped cell steps */
         route->x_38 = route->x_104 + point.x - 2400.0f * (f32)coords.x;
         route->y_3C = route->y_108;
@@ -1783,9 +1728,9 @@ done:
 
 /* --- 0x800DCB78: fldStorm1 cloud wall --- */
 
-#define MOTION_800DCB78(route) ((Motion800DCB78 *)HOST((route)->motion_1C8))
+#define MOTION_800DCB78(route) ((FldStorm1WallTaskMotion *)HOST((route)->motion_1C8))
 
-#define INNER_800DCB78(route) ((Inner800DC828 *)HOST(MOTION_800DCB78(route)->inner))
+#define INNER_800DCB78(route) ((FldAsterWallTaskInner *)HOST(MOTION_800DCB78(route)->inner))
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 /*
@@ -1824,10 +1769,10 @@ done:
  *   draw since PR #68 (docs/game/world-map.md, "The cloud walls are storms on a grid";
  *   docs/lessons-learned.md, "A host stand-in that reads an SDK object").
  */
-void fld_storm1_wall_task(Task800DC828 *task) {
-    Route800DCB78 *route = (Route800DCB78 *)task->route_24;
-    Fn800D9BA0Vec3i coords;
-    Fn800D9BA0Vec3f point;
+void fld_storm1_wall_task(FldAsterWallTaskTask *task) {
+    FldStorm1WallTaskRoute *route = (FldStorm1WallTaskRoute *)task->route_24;
+    WorldCellMarkerTaskVec3i coords;
+    Vec3f point;
     s32 value;
 
     coords.x = route->byte_16A;
@@ -1935,18 +1880,18 @@ void fld_storm1_wall_task(Task800DC828 *task) {
  * sized by params width/height, skips to state 2 when the discovery flag
  * 0xB54 + index is already set, and flags discovery_box_inside_flags bit 0 while the
  * player ship is inside the box. */
-void fld_hakken2_box_task(Task_800DCF18 *task)
+void fld_hakken2_box_task(FldHakken2BoxTaskTask *task)
 {
     MotionParams *params;
-    GlobalState *global;
-    Route_800DCF18 *route;
+    FieldActor *global;
+    FieldActor *route;
     FloatTemplate shape;
     s32 is_set;
     u32 bit_index;
 
     route = task->route_24;
-    params = ((MotionParams *)skies_host_address(((Motion *)skies_host_address(route->motion_1C8))->params_10));
-    global = (*(GlobalState * *)&player_actor);
+    params = ((MotionParams *)skies_host_address(((Motion *)skies_host_address(route->input))->params_10));
+    global = (*(FieldActor * *)&player_actor);
     if (global == 0) {
         return;
     }
@@ -1986,24 +1931,24 @@ void fld_hakken2_box_task(Task_800DCF18 *task)
         if (route->resource_100 != 0) {
             texture_cache_register_list(((void *)skies_host_address(route->resource_100)));
         }
-        route->speed_0C = -1100.0f;
-        route->value_10 = -1200.0f;
-        route->state_08 = 1;
+        route->speed = -1100.0f;
+        route->weight = -1200.0f;
+        route->enabled = 1;
         *(s32 *)((u8 *)route + 0x2C) = 1;
-        route->render_1C0 = skies_guest_address(collision_list_new_box(shape.values, -1100.0f));
-        ((RenderObject *)skies_host_address(route->render_1C0))->kind_10 = 0xC0;
-        ((RenderObject *)skies_host_address(route->render_1C0))->id_12 = 0x2E;
-        ((RenderObject *)skies_host_address(route->render_1C0))->value_08 = ((Motion *)skies_host_address(route->motion_1C8))->value_04;
-        ((Fn800D9BA0Vec3f *)skies_host_address(((RenderObject *)skies_host_address(route->render_1C0))->position_18))->x = route->x_38;
-        ((Fn800D9BA0Vec3f *)skies_host_address(((RenderObject *)skies_host_address(route->render_1C0))->position_18))->y = route->y_3C;
-        ((Fn800D9BA0Vec3f *)skies_host_address(((RenderObject *)skies_host_address(route->render_1C0))->position_18))->z = route->z_40;
-        ((Fn800D9BA0Vec3i *)skies_host_address(((RenderObject *)skies_host_address(route->render_1C0))->rotation_20))->x = route->rx_44;
-        ((Fn800D9BA0Vec3i *)skies_host_address(((RenderObject *)skies_host_address(route->render_1C0))->rotation_20))->y = route->ry_48;
-        ((Fn800D9BA0Vec3i *)skies_host_address(((RenderObject *)skies_host_address(route->render_1C0))->rotation_20))->z = route->rz_4C;
-        collision_list_update_world(((RenderObject *)skies_host_address(route->render_1C0)));
+        route->resource_1C0 = skies_guest_address(collision_list_new_box(shape.values, -1100.0f));
+        ((RenderObject *)skies_host_address(route->resource_1C0))->kind_10 = 0xC0;
+        ((RenderObject *)skies_host_address(route->resource_1C0))->id_12 = 0x2E;
+        ((RenderObject *)skies_host_address(route->resource_1C0))->value_08 = ((Motion *)skies_host_address(route->input))->value_04;
+        ((Vec3f *)skies_host_address(((RenderObject *)skies_host_address(route->resource_1C0))->position_18))->x = route->position.x;
+        ((Vec3f *)skies_host_address(((RenderObject *)skies_host_address(route->resource_1C0))->position_18))->y = route->position.y;
+        ((Vec3f *)skies_host_address(((RenderObject *)skies_host_address(route->resource_1C0))->position_18))->z = route->position.z;
+        ((WorldCellMarkerTaskVec3i *)skies_host_address(((RenderObject *)skies_host_address(route->resource_1C0))->rotation_20))->x = route->field_44_s32;
+        ((WorldCellMarkerTaskVec3i *)skies_host_address(((RenderObject *)skies_host_address(route->resource_1C0))->rotation_20))->y = route->angle;
+        ((WorldCellMarkerTaskVec3i *)skies_host_address(((RenderObject *)skies_host_address(route->resource_1C0))->rotation_20))->z = route->field_4C_s32;
+        collision_list_update_world(((RenderObject *)skies_host_address(route->resource_1C0)));
         actor_script_state_create(task);
         script_handler_install(route, 0xD, object_take_entry_position);
-        route->flags_176 |= 0x1000;
+        route->draw |= 0x1000;
 
         /* discovery event flags start at 0xB54 (as script_cmd_hakken) */
         bit_index = params->bit_index_38 + 0xB54;
@@ -2013,11 +1958,11 @@ void fld_hakken2_box_task(Task_800DCF18 *task)
         if (is_set) {
             goto bit_set;
         }
-        collision_sorted_node_insert(((RenderObject *)skies_host_address(route->render_1C0)));
-        if (route->secondary_1BC != 0) {
-            ((FlagObject *)skies_host_address(route->secondary_1BC))->flags_14 |= 0x8000;
+        collision_sorted_node_insert(((RenderObject *)skies_host_address(route->resource_1C0)));
+        if (route->resource != 0) {
+            ((FlagObject *)skies_host_address(route->resource))->flags_14 |= 0x8000;
         }
-        route->finish_190 = 0.0f;
+        route->step_190 = 0.0f;
         task->state_19 = 1;
         return;
 
@@ -2026,23 +1971,23 @@ bit_set:
         return;
 
     case 1:
-        if (route->x_38 + params->width_30 > global->position_38.x &&
-            route->x_38 - params->width_30 < global->position_38.x &&
-            route->z_40 + params->width_30 > global->position_38.z &&
-            route->z_40 - params->width_30 < global->position_38.z) {
-            if (route->y_3C + params->height_34 > global->position_38.y &&
-                route->y_3C - params->height_34 < global->position_38.y) {
+        if (route->position.x + params->width_30 > global->position.x &&
+            route->position.x - params->width_30 < global->position.x &&
+            route->position.z + params->width_30 > global->position.z &&
+            route->position.z - params->width_30 < global->position.z) {
+            if (route->position.y + params->height_34 > global->position.y &&
+                route->position.y - params->height_34 < global->position.y) {
                 /* player inside the box */
                 discovery_box_inside_flags |= 1;
             }
         }
         script_actor_step(route);
         if (actor_poll_sync_record(route) == 1) {
-            ((RenderObject *)skies_host_address(route->render_1C0))->flags_14 |= 0x8000;
-            if (route->secondary_1BC != 0) {
-                ((FlagObject *)skies_host_address(route->secondary_1BC))->flags_14 &= ~0x8000;
+            ((RenderObject *)skies_host_address(route->resource_1C0))->flags_14 |= 0x8000;
+            if (route->resource != 0) {
+                ((FlagObject *)skies_host_address(route->resource))->flags_14 &= ~0x8000;
             }
-            route->finish_190 = params->finish_value_24;
+            route->step_190 = params->finish_value_24;
             task->state_19 = 2;
             return;
         }
@@ -2050,7 +1995,7 @@ bit_set:
 
     case 2:
         actor_poll_sync_record(route);
-        texcoord_scroll_tree(((void *)skies_host_address(route->effect_E4)), params->effect_28, params->effect_2C);
+        texcoord_scroll_tree(((void *)skies_host_address(route->model_E4)), params->effect_28, params->effect_2C);
         if (script_actor_step(route) == 0) {
             route_object_draw_with_textures(route);
             return;
@@ -2058,7 +2003,7 @@ bit_set:
         break;
 
     case 0xFF:
-        collision_sorted_node_remove(((RenderObject *)skies_host_address(route->render_1C0)));
+        collision_sorted_node_remove(((RenderObject *)skies_host_address(route->resource_1C0)));
         if (route->resource_100 != 0) {
             texture_cache_release_list(((void *)skies_host_address(route->resource_100)), 0);
         }
@@ -2070,9 +2015,9 @@ bit_set:
 
 /* --- 0x800DD5B4: the grid-following discovery box route script task --- */
 
-#define MOTION_800DD5B4(route) ((Motion_800DD5B4 *)HOST((route)->motion_1C8))
+#define MOTION_800DD5B4(route) ((DiscoveryBoxGridTaskMotion *)HOST((route)->motion_1C8))
 
-#define RENDER(route) ((RenderObject_800DD5B4 *)HOST((route)->render_1C0))
+#define RENDER(route) ((DiscoveryBoxGridTaskRenderObject *)HOST((route)->render_1C0))
 
 #define SECONDARY(route) ((FlagObject *)HOST((route)->secondary_1BC))
 
@@ -2096,12 +2041,12 @@ bit_set:
  * is not negative, draws with fog, and ends when its gate is set.
  */
 
-void discovery_box_grid_task(Task_800DCF18 *task)
+void discovery_box_grid_task(FldHakken2BoxTaskTask *task)
 {
     MotionParams *params;
-    Fn800D9BA0Vec3i coords;
-    Fn800D9BA0Vec3f point;
-    Route_800DD5B4 *route;
+    WorldCellMarkerTaskVec3i coords;
+    Vec3f point;
+    DiscoveryBoxGridTaskRoute *route;
     FloatTemplate shape;
     s32 is_set;
     u32 bit_index;
@@ -2112,15 +2057,15 @@ void discovery_box_grid_task(Task_800DCF18 *task)
     coords.y = 0;
     coords.z = *((u8 *)route + 0x16B);
     world_cell_centre_position(&coords, &point);
-    if ((*(GlobalState * *)&player_actor) != 0) {
-        grid_cell_steps(&(*(GlobalState * *)&player_actor)->position_38, &coords);
+    if ((*(FieldActor * *)&player_actor) != 0) {
+        grid_cell_steps(&(*(FieldActor * *)&player_actor)->position, &coords);
     } else {
         return;
     }
     if (*(s32 *)HOST(*(GuestPtr *)((u8 *)route + 0x260)) != 0) {
         task->state_19 = 0xFF;
     } else {
-        if ((*(GlobalState * *)&player_actor) == 0) return;
+        if ((*(FieldActor * *)&player_actor) == 0) return;
         if (task->state_19 != 0xFF && player_ship_placed == 0) return;
     }
     clip_planes_push();
@@ -2157,16 +2102,16 @@ void discovery_box_grid_task(Task_800DCF18 *task)
         shape.values[22] *= params->height_34;
         shape.values[23] *= params->width_30;
 
-        route->render_1C0 = GUEST(((RenderObject_800DD5B4 * (*)(f32 *))collision_list_new_box)(shape.values));
+        route->render_1C0 = GUEST(((DiscoveryBoxGridTaskRenderObject * (*)(f32 *))collision_list_new_box)(shape.values));
         RENDER(route)->kind_10 = 0xC0;
         RENDER(route)->id_12 = 0x2E;
         RENDER(route)->value_08 = MOTION_800DD5B4(route)->value_04;
-        ((Fn800D9BA0Vec3f *)HOST(RENDER(route)->position_18))->x = route->x_38;
-        ((Fn800D9BA0Vec3f *)HOST(RENDER(route)->position_18))->y = route->y_3C;
-        ((Fn800D9BA0Vec3f *)HOST(RENDER(route)->position_18))->z = route->z_40;
-        ((Fn800D9BA0Vec3i *)HOST(RENDER(route)->rotation_20))->x = route->rx_44;
-        ((Fn800D9BA0Vec3i *)HOST(RENDER(route)->rotation_20))->y = route->ry_48;
-        ((Fn800D9BA0Vec3i *)HOST(RENDER(route)->rotation_20))->z = route->rz_4C;
+        ((Vec3f *)HOST(RENDER(route)->position_18))->x = route->x_38;
+        ((Vec3f *)HOST(RENDER(route)->position_18))->y = route->y_3C;
+        ((Vec3f *)HOST(RENDER(route)->position_18))->z = route->z_40;
+        ((WorldCellMarkerTaskVec3i *)HOST(RENDER(route)->rotation_20))->x = route->rx_44;
+        ((WorldCellMarkerTaskVec3i *)HOST(RENDER(route)->rotation_20))->y = route->ry_48;
+        ((WorldCellMarkerTaskVec3i *)HOST(RENDER(route)->rotation_20))->z = route->rz_4C;
         collision_list_update_world(RENDER(route));
         if (route->resource_100 != 0) {
             texture_cache_register_list(HOST(route->resource_100));
@@ -2211,16 +2156,16 @@ bit_set:
         goto finished;
 
     case 1:
-        grid_cell_centre(&(*(GlobalState * *)&player_actor)->position_38, &point);
+        grid_cell_centre(&(*(FieldActor * *)&player_actor)->position, &point);
         route->x_38 = *(f32 *)((u8 *)route + 0x104) + point.x - 2400.0f * (f32)coords.x;
         route->y_3C = *(f32 *)((u8 *)route + 0x108);
         route->z_40 = *(f32 *)((u8 *)route + 0x10C) + point.z - 2400.0f * (f32)coords.z;
-        if (route->x_38 + params->width_30 > (*(GlobalState * *)&player_actor)->position_38.x &&
-            route->x_38 - params->width_30 < (*(GlobalState * *)&player_actor)->position_38.x &&
-            route->z_40 + params->width_30 > (*(GlobalState * *)&player_actor)->position_38.z &&
-            route->z_40 - params->width_30 < (*(GlobalState * *)&player_actor)->position_38.z) {
-            if (route->y_3C + params->height_34 > (*(GlobalState * *)&player_actor)->position_38.y &&
-                route->y_3C - params->height_34 < (*(GlobalState * *)&player_actor)->position_38.y) {
+        if (route->x_38 + params->width_30 > (*(FieldActor * *)&player_actor)->position.x &&
+            route->x_38 - params->width_30 < (*(FieldActor * *)&player_actor)->position.x &&
+            route->z_40 + params->width_30 > (*(FieldActor * *)&player_actor)->position.z &&
+            route->z_40 - params->width_30 < (*(FieldActor * *)&player_actor)->position.z) {
+            if (route->y_3C + params->height_34 > (*(FieldActor * *)&player_actor)->position.y &&
+                route->y_3C - params->height_34 < (*(FieldActor * *)&player_actor)->position.y) {
                 discovery_box_inside_flags |= 1;
             }
         }
@@ -2239,7 +2184,7 @@ bit_set:
         break;
 
     case 2:
-        grid_cell_centre(&(*(GlobalState * *)&player_actor)->position_38, &point);
+        grid_cell_centre(&(*(FieldActor * *)&player_actor)->position, &point);
         route->x_38 = *(f32 *)((u8 *)route + 0x104) + point.x - 2400.0f * (f32)coords.x;
         route->y_3C = *(f32 *)((u8 *)route + 0x108);
         route->z_40 = *(f32 *)((u8 *)route + 0x10C) + point.z - 2400.0f * (f32)coords.z;
@@ -2279,8 +2224,8 @@ finished:
  * Side effects: writes the object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int object_take_entry_position(Fn800DDE60Object *object) {
-    Fn800DDE60Data *data = object->data_24;
+int object_take_entry_position(ObjectTakeEntryPositionObject *object) {
+    ObjectTakeEntryPositionData *data = object->data_24;
 
     memcpy(data->destination_104, ((u8 *)skies_host_address(data->source_1D8)) + 0x30, 0x0C);
     return 1;
@@ -2321,8 +2266,8 @@ static u32 u8sat(f32 value)
 
 void screen_rectangle_draw_textured(s32 x0, s32 y0, s32 x1, s32 y1, void *texture, s32 frame, f32 opacity, f32 depth)
 {
-    Fn800DDE98List *list = texture;
-    Fn800DDE98Vertex vertices[4];
+    ScreenRectangleDrawTexturedList *list = texture;
+    ScreenRectangleDrawTexturedVertex vertices[4];
     u32 state[10];
     f32 left = (f32)(s16)x0;
     f32 top = (f32)(s16)y0;
@@ -2392,9 +2337,9 @@ void screen_rectangle_draw_textured(s32 x0, s32 y0, s32 x1, s32 y1, void *textur
  * script state, the texture list and the task.
  */
 
-void screen_picture_actor_task(Fn800DE00CTask *task)
+void screen_picture_actor_task(ScreenPictureActorTaskTask *task)
 {
-    Fn800DE00CObject *object = task->object_24;
+    ScreenPictureActorTaskObject *object = task->object_24;
     f32 step;
 
     switch (task->state_19) {
@@ -2402,7 +2347,7 @@ void screen_picture_actor_task(Fn800DE00CTask *task)
         object->x_38 = 640.0f;
         object->y_3C = 72.0f;
         object->z_40 = -1.09f;
-        object->handle_100 = ((Fn800DE00CItem *)HOST(object->item_1C8))->handle_20;
+        object->handle_100 = ((ScreenPictureActorTaskItem *)HOST(object->item_1C8))->handle_20;
         actor_script_state_create(task);
         task->state_19 = 3;
     case 3:

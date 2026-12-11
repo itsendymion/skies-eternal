@@ -4,6 +4,8 @@
 
 #include "guest.h"
 #include "ground_pool.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef signed int s32;
 
@@ -12,13 +14,6 @@ typedef float f32;
 typedef signed short s16;
 typedef unsigned int u32;
 typedef unsigned short u16;
-
-typedef struct RouteOrigin {
-    u8 pad_00[0x38];
-    f32 x_38;
-    f32 y_3C;
-    f32 z_40;
-} RouteOrigin;
 
 typedef struct RouteObject {
     u8 pad_00[0x1C];
@@ -31,18 +26,12 @@ typedef struct RouteObject {
     s32 state_184;
 } RouteObject;
 
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-
 typedef struct RoutePath {
     u8 pad_00[0x4];
     s32 count_04;
 } RoutePath;
 
-typedef struct RouteObject_800D3668 {
+typedef struct PathFollowerPlaceFacingAheadRouteObject {
     u8 pad_000[0x44];
     s32 rotation_44[3];
     u8 pad_050[0x64];
@@ -58,9 +47,9 @@ typedef struct RouteObject_800D3668 {
     f32 phase_step_254;
     f32 phase_period_258;
     u8 pad_25C[0x8];
-} RouteObject_800D3668;
+} PathFollowerPlaceFacingAheadRouteObject;
 
-typedef struct RouteObject_800D3824 {
+typedef struct PathFollowerPlaceFromLeadRouteObject {
     u8 pad_000[0x48];
     s32 field_48;
     u8 pad_04C[0x68];
@@ -77,11 +66,11 @@ typedef struct RouteObject_800D3824 {
     f32 phase_step_254;
     f32 phase_period_258;
     u8 pad_25C[0x8];
-} RouteObject_800D3824;
+} PathFollowerPlaceFromLeadRouteObject;
 
 typedef struct RouteGlobal {
     u8 pad_00[0x24];
-    RouteObject_800D3824 *object_24;
+    PathFollowerPlaceFromLeadRouteObject *object_24;
 } RouteGlobal;
 
 typedef struct RouteEntry {
@@ -106,7 +95,7 @@ typedef struct RouteGroup {
     u8 pad_14[0x10];
 } RouteGroup;
 
-typedef struct RouteObject_800D3A20 {
+typedef struct PathFollowerSetupRouteObject {
     u8 pad_000[0xB4];
     f32 x_B4;
     f32 y_B8;
@@ -130,14 +119,13 @@ typedef struct RouteObject_800D3A20 {
     f32 phase_254;
     f32 phase_258;
     u8 pad_25C[0xA4];
-} RouteObject_800D3A20;
+} PathFollowerSetupRouteObject;
 
-typedef struct RouteObject_800D3C00 RouteObject_800D3C00;
 typedef struct RouteTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    RouteObject_800D3C00 *route_24;
+    FieldActor *route_24;
 } RouteTask;
 
 typedef struct RouteResource {
@@ -151,35 +139,12 @@ typedef struct RouteResource {
     unsigned int link_2C /* guest address: void * */;
 } RouteResource;
 
-typedef struct RouteGroup_800D3C00 {
+typedef struct PathFollowerTaskRouteGroup {
     u8 pad_00[0x04];
     u32 entry_04;
     u8 pad_08[0x08];
     unsigned int entry_10 /* guest address: void * */;
-} RouteGroup_800D3C00;
-
-typedef struct RouteObject_800D3C00 {
-    u8 pad_000[0xB4];
-    f32 position_B4[3];
-    u8 pad_C0[0x28];
-    unsigned int path_E8 /* guest address: void * */;
-    u8 pad_EC[0x70];
-    f32 field_15C;
-    u8 pad_160[0x20];
-    s32 field_180;
-    u8 pad_184[0x30];
-    unsigned int resource_1B4 /* guest address: RouteResource * */;
-    u8 pad_1B8[0x10];
-    unsigned int group_1C8 /* guest address: RouteGroup_800D3C00 * */;
-    u8 pad_1CC[0x40];
-    s32 field_20C;
-    s32 field_210;
-    u8 pad_214[0x38];
-    f32 phase_offset_24C;
-    f32 phase_step_250;
-    f32 phase_254;
-    f32 phase_period_258;
-} RouteObject_800D3C00;
+} PathFollowerTaskRouteGroup;
 
 typedef struct RouteMenuState {
     u8 pad_00[0x04];
@@ -187,17 +152,17 @@ typedef struct RouteMenuState {
     signed char route_letter_08;
 } RouteMenuState;
 
-typedef struct RouteGlobal_800D3C00 {
+typedef struct PathFollowerTaskRouteGlobal {
     u8 pad_00[0x24];
     RouteTask *task_24;
-} RouteGlobal_800D3C00;
+} PathFollowerTaskRouteGlobal;
 
 typedef struct RuntimeState {
     u8 pad_00[0xE8];
     u32 flags_E8;
 } RuntimeState;
 
-typedef struct RouteObject_800D3F00 {
+typedef struct PathFollowerBobbingTaskRouteObject {
     u8 pad_000[0xB4];
     f32 position_B4[3];
     u8 pad_C0[0x28];
@@ -209,7 +174,7 @@ typedef struct RouteObject_800D3F00 {
     u8 pad_184[0x30];
     unsigned int resource_1B4 /* guest address: RouteResource * */;
     u8 pad_1B8[0x10];
-    unsigned int group_1C8 /* guest address: RouteGroup_800D3C00 * */;
+    unsigned int group_1C8 /* guest address: PathFollowerTaskRouteGroup * */;
     u8 pad_1CC[0x40];
     s32 field_20C;
     s32 field_210;
@@ -219,9 +184,9 @@ typedef struct RouteObject_800D3F00 {
     f32 phase_step_250;
     f32 phase_254;
     f32 phase_period_258;
-} RouteObject_800D3F00;
+} PathFollowerBobbingTaskRouteObject;
 
-typedef struct RouteResource_800D42B8 {
+typedef struct BobbingFollowerLeadTaskRouteResource {
     u8 pad_00[0x06];
     u16 flags_06;
     u8 pad_08[0x14];
@@ -230,16 +195,16 @@ typedef struct RouteResource_800D42B8 {
     GuestPtr link_24;
     GuestPtr link_28;
     GuestPtr link_2C;
-} RouteResource_800D42B8;
+} BobbingFollowerLeadTaskRouteResource;
 
-typedef struct RouteGroup_800D42B8 {
+typedef struct BobbingFollowerLeadTaskRouteGroup {
     u8 pad_00[0x04];
     u32 entry_04;
     u8 pad_08[0x08];
     GuestPtr entry_10;
-} RouteGroup_800D42B8;
+} BobbingFollowerLeadTaskRouteGroup;
 
-typedef struct RouteObject_800D42B8 {
+typedef struct BobbingFollowerLeadTaskRouteObject {
     u8 pad_000[0xB4];
     f32 position_B4[3];
     u8 pad_C0[0x28];
@@ -261,7 +226,7 @@ typedef struct RouteObject_800D42B8 {
     f32 phase_step_250;
     f32 phase_254;
     f32 phase_period_258;
-} RouteObject_800D42B8;
+} BobbingFollowerLeadTaskRouteObject;
 
 typedef struct RouteClock {
     s32 frame_00;
@@ -271,21 +236,21 @@ typedef struct RouteClock {
     s32 value_34;
 } RouteClock;
 
-typedef struct RouteGroup_800D4690 {
+typedef struct PathFollowerFacingTaskRouteGroup {
     u8 pad_00[0x10];
     unsigned int clock_10 /* guest address: RouteClock * */;
-} RouteGroup_800D4690;
+} PathFollowerFacingTaskRouteGroup;
 
-typedef struct RoutePath_800D4690 {
+typedef struct PathFollowerFacingTaskRoutePath {
     u8 pad_00[4];
     s32 count_04;
-} RoutePath_800D4690;
+} PathFollowerFacingTaskRoutePath;
 
-typedef struct RouteObject_800D4690 {
+typedef struct PathFollowerFacingTaskRouteObject {
     u8 pad_000[0xE8];
-    unsigned int path_E8 /* guest address: RoutePath_800D4690 * */;
+    unsigned int path_E8 /* guest address: PathFollowerFacingTaskRoutePath * */;
     u8 pad_EC[0xDC];
-    unsigned int group_1C8 /* guest address: RouteGroup_800D4690 * */;
+    unsigned int group_1C8 /* guest address: PathFollowerFacingTaskRouteGroup * */;
     u8 pad_1CC[0x44];
     s32 field_210;
     u8 pad_214[0x38];
@@ -293,41 +258,19 @@ typedef struct RouteObject_800D4690 {
     f32 phase_step_250;
     f32 phase_254;
     f32 phase_period_258;
-} RouteObject_800D4690;
+} PathFollowerFacingTaskRouteObject;
 
-typedef struct RouteOwner {
-    u8 pad_000[0x1B8];
-    unsigned int handle_1B8 /* guest address: void * */;
-} RouteOwner;
-
-typedef struct Fn800D4984TexCoord {
+typedef struct SurfaceTrailSpawnerTaskTexCoord {
     u16 s;
     u16 t;
-} Fn800D4984TexCoord;
+} SurfaceTrailSpawnerTaskTexCoord;
 
-typedef struct Fn800D4984Surface {
+typedef struct SurfaceTrailSpawnerTaskSurface {
     u8 pad_00[0x24];
     u16 flags_24;
-} Fn800D4984Surface;
+} SurfaceTrailSpawnerTaskSurface;
 
-typedef struct Fn800D4984Actor {
-    u8 pad_00[0x38];
-    f32 x_38;
-    f32 y_3C;
-    f32 z_40;
-    u8 pad_44[4];
-    s32 angle_48;
-    u8 pad_4C[0xB8];
-    f32 prev_x_104;
-    f32 prev_y_108;
-    f32 prev_z_10C;
-    u8 pad_110[4];
-    s32 prev_angle_114;
-    u8 pad_118[0xA0];
-    unsigned int surface_1B8 /* guest address: Fn800D4984Surface * */;
-} Fn800D4984Actor;
-
-typedef struct Fn800D4984Params {
+typedef struct SurfaceTrailSpawnerTaskParams {
     u8 pad_00[4];
     f32 chance_04;
     f32 spread_08;
@@ -348,31 +291,31 @@ typedef struct Fn800D4984Params {
     s32 surface_kind_44;
     f32 max_y_48;
     f32 min_y_4C;
-} Fn800D4984Params;
+} SurfaceTrailSpawnerTaskParams;
 
-typedef struct Fn800D4984Group {
+typedef struct SurfaceTrailSpawnerTaskGroup {
     u8 pad_00[0x10];
-    unsigned int params_10 /* guest address: Fn800D4984Params * */;
-} Fn800D4984Group;
+    unsigned int params_10 /* guest address: SurfaceTrailSpawnerTaskParams * */;
+} SurfaceTrailSpawnerTaskGroup;
 
-typedef struct Fn800D4984Owner {
+typedef struct SurfaceTrailSpawnerTaskOwner {
     u8 pad_00[0x100];
     unsigned int resource_100 /* guest address: void * */;
     u8 pad_104[0xC4];
-    unsigned int group_1C8 /* guest address: Fn800D4984Group * */;
+    unsigned int group_1C8 /* guest address: SurfaceTrailSpawnerTaskGroup * */;
     u8 pad_1CC[0x40];
     s32 live_count_20C;
-} Fn800D4984Owner;
+} SurfaceTrailSpawnerTaskOwner;
 
-typedef struct Fn800D4984Payload {
+typedef struct SurfaceTrailSpawnerTaskPayload {
     u8 pad_00[4];
     void *resource_04;
     Vec3f positions_08[4];
     u32 colors_38[4];
-    Fn800D4984TexCoord coords_48[4];
+    SurfaceTrailSpawnerTaskTexCoord coords_48[4];
     Vec3f *positions_58;
     u32 *colors_5C;
-    Fn800D4984TexCoord *coords_60;
+    SurfaceTrailSpawnerTaskTexCoord *coords_60;
     s32 count_64;
     f32 x_68;
     f32 y_6C;
@@ -392,35 +335,24 @@ typedef struct Fn800D4984Payload {
     s32 end_A4;
     s32 alpha_A8;
     s32 *counter_AC;
-} Fn800D4984Payload;
+} SurfaceTrailSpawnerTaskPayload;
 
-typedef struct Fn800D4984Child {
+typedef struct SurfaceTrailSpawnerTaskChild {
     u8 pad_00[0x20];
     f32 value_20;
-    Fn800D4984Payload *payload_24;
+    SurfaceTrailSpawnerTaskPayload *payload_24;
     u8 pad_28[0x50];
-    Fn800D4984Payload payload_40;
-} Fn800D4984Child;
+    SurfaceTrailSpawnerTaskPayload payload_40;
+} SurfaceTrailSpawnerTaskChild;
 
-typedef struct Fn800D4984Task {
+typedef struct SurfaceTrailSpawnerTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800D4984Owner *owner_24;
-} Fn800D4984Task;
+    SurfaceTrailSpawnerTaskOwner *owner_24;
+} SurfaceTrailSpawnerTaskTask;
 
-typedef struct Fn800D4F00Global {
-    u8 pad_00[0x38];
-    f32 x_38;
-    u8 pad_3C[4];
-    f32 z_40;
-    u8 pad_44[0xC0];
-    f32 x_104;
-    u8 pad_108[4];
-    f32 z_10C;
-} Fn800D4F00Global;
-
-typedef struct Fn800D4F00Payload {
+typedef struct FootprintQuadTaskPayload {
     u8 pad_00[0x4];
     void *resource_04;
     u8 render_08[0x50];
@@ -441,9 +373,9 @@ typedef struct Fn800D4F00Payload {
     s32 end_A4;
     s32 alpha_A8;
     u32 *counter_AC;
-} Fn800D4F00Payload;
+} FootprintQuadTaskPayload;
 
-typedef struct Fn800D4F00Task {
+typedef struct FootprintQuadTaskTask {
     u8 pad_00[0x08];
     void *owner_08;
     u8 pad_10[0x08];
@@ -451,66 +383,59 @@ typedef struct Fn800D4F00Task {
     u8 state_19;
     u8 pad_1A[0x06];
     f32 value_20;
-    Fn800D4F00Payload *payload_24;
-} Fn800D4F00Task;
+    FootprintQuadTaskPayload *payload_24;
+} FootprintQuadTaskTask;
 
 typedef struct {
     s16 value_00;
     s16 value_02;
-} Record800D5184;
+} ObjectCommandRecordNextRecord;
 
-typedef struct Fn800D5210Entry {
+typedef struct ObjectCommandsDispatchEntry {
     s16 key_00;
     s16 variant_02;
     s32 (*handler_04)(void *owner, void *object, s16 *payload, s32 variant);
-} Fn800D5210Entry;
+} ObjectCommandsDispatchEntry;
 
-typedef struct Fn800D5210Record {
+typedef struct ObjectCommandsDispatchRecord {
     u32 count_00;
     char pad_04[0x20];
     s16 commands_24[1];
-} Fn800D5210Record;
+} ObjectCommandsDispatchRecord;
 
-typedef struct Fn800D5210Item {
+typedef struct ObjectCommandsDispatchItem {
     char pad_00[0x10];
-    unsigned int record_10 /* guest address: Fn800D5210Record * */;
-} Fn800D5210Item;
+    unsigned int record_10 /* guest address: ObjectCommandsDispatchRecord * */;
+} ObjectCommandsDispatchItem;
 
-typedef struct Fn800D5210Object {
+typedef struct ObjectCommandsDispatchObject {
     char pad_00[0x1C8];
-    unsigned int item_1C8 /* guest address: Fn800D5210Item * */;
-} Fn800D5210Object;
+    unsigned int item_1C8 /* guest address: ObjectCommandsDispatchItem * */;
+} ObjectCommandsDispatchObject;
 
-typedef struct Fn800D5210Owner {
+typedef struct ObjectCommandsDispatchOwner {
     char pad_00[0x24];
-    Fn800D5210Object *object_24;
-} Fn800D5210Owner;
+    ObjectCommandsDispatchObject *object_24;
+} ObjectCommandsDispatchOwner;
 
-typedef struct Fn800D5348Input {
+typedef struct FldFogchTaskInput {
     u8 pad_00[0x10];
     unsigned int records_10 /* guest address: f32 * */;
-} Fn800D5348Input;
+} FldFogchTaskInput;
 
-typedef struct Fn800D5348State {
+typedef struct FldFogchTaskState {
     u8 pad_000[0x1C8];
-    unsigned int input_1C8 /* guest address: Fn800D5348Input * */;
-} Fn800D5348State;
+    unsigned int input_1C8 /* guest address: FldFogchTaskInput * */;
+} FldFogchTaskState;
 
-typedef struct Fn800D5348Object {
+typedef struct FldFogchTaskObject {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn800D5348State *state_24;
-} Fn800D5348Object;
+    FldFogchTaskState *state_24;
+} FldFogchTaskObject;
 
-typedef struct Fn800D5348Global {
-    u8 pad_00[0x38];
-    f32 x_38;
-    f32 threshold_3C;
-    f32 y_40;
-} Fn800D5348Global;
-
-typedef struct Fn800D5584Resource {
+typedef struct AnimatedTextureActorSetupResource {
     void *parser_00;
     void *key_04;
     void *resource_08;
@@ -521,38 +446,38 @@ typedef struct Fn800D5584Resource {
     s16 frame_1A;
     s16 width_1C;
     s16 height_1E;
-} Fn800D5584Resource;
+} AnimatedTextureActorSetupResource;
 
-typedef struct Fn800D5584Record {
+typedef struct AnimatedTextureActorSetupRecord {
     s16 count_00;
     s16 value_02;
     s32 entries_04[1];
-} Fn800D5584Record;
+} AnimatedTextureActorSetupRecord;
 
-typedef struct Fn800D5584Frames {
+typedef struct AnimatedTextureActorSetupFrames {
     s16 mode_02;
     s16 count_00;
     s16 frames_06;
     s16 value_04;
-} Fn800D5584Frames;
+} AnimatedTextureActorSetupFrames;
 
-typedef struct Fn800D5584Inner {
+typedef struct AnimatedTextureActorSetupInner {
     u32 count_00;
     u8 pad_04[0x20];
     u32 field_24;
     u32 field_28;
     u32 field_2C;
-    Fn800D5584Record records_30[1];
-} Fn800D5584Inner;
+    AnimatedTextureActorSetupRecord records_30[1];
+} AnimatedTextureActorSetupInner;
 
-typedef struct Fn800D5584Object {
+typedef struct AnimatedTextureActorSetupObject {
     u8 pad_00[0x10];
     GuestPtr inner_10;
     u8 pad_14[0x0C];
     GuestPtr field_20;
-} Fn800D5584Object;
+} AnimatedTextureActorSetupObject;
 
-typedef struct Fn800D5584State {
+typedef struct AnimatedTextureActorSetupState {
     u8 pad_000[0xE4];
     GuestPtr field_E4;
     u8 pad_0E8[0x18];
@@ -570,24 +495,24 @@ typedef struct Fn800D5584State {
     u8 pad_204[0x58];
     GuestPtr table_25C;
     GuestPtr animation_260;
-} Fn800D5584State;
+} AnimatedTextureActorSetupState;
 
-typedef struct Fn800D57E8Table Fn800D57E8Table;
-typedef struct Fn800D57E8Entry Fn800D57E8Entry;
-typedef union Fn800D57E8Cursor {
-    Fn800D57E8Table* table;
-    Fn800D57E8Entry* entry;
-} Fn800D57E8Cursor;
+typedef struct AnimatedTextureActorTaskTable AnimatedTextureActorTaskTable;
+typedef struct AnimatedTextureActorTaskEntry AnimatedTextureActorTaskEntry;
+typedef union AnimatedTextureActorTaskCursor {
+    AnimatedTextureActorTaskTable* table;
+    AnimatedTextureActorTaskEntry* entry;
+} AnimatedTextureActorTaskCursor;
 
-typedef struct Fn800D57E8Owner Fn800D57E8Owner;
-typedef struct Fn800D57E8Task {
+typedef struct AnimatedTextureActorTaskOwner AnimatedTextureActorTaskOwner;
+typedef struct AnimatedTextureActorTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn800D57E8Owner* owner_24;
-} Fn800D57E8Task;
+    AnimatedTextureActorTaskOwner* owner_24;
+} AnimatedTextureActorTaskTask;
 
-typedef struct Fn800D57E8Resource {
+typedef struct AnimatedTextureActorTaskResource {
     void* parser_00;
     void* key_04;
     void* resource_08;
@@ -598,20 +523,20 @@ typedef struct Fn800D57E8Resource {
     s16 field_1A;
     s16 width_1C;
     s16 height_1E;
-} Fn800D57E8Resource;
+} AnimatedTextureActorTaskResource;
 
-typedef struct Fn800D57E8Entry {
+typedef struct AnimatedTextureActorTaskEntry {
     s16 frame_02;
     s16 value_00;
-} Fn800D57E8Entry;
+} AnimatedTextureActorTaskEntry;
 
-typedef struct Fn800D57E8Table {
+typedef struct AnimatedTextureActorTaskTable {
     s16 mode_02;
     s16 count_00;
-    Fn800D57E8Entry entries_04[1];
-} Fn800D57E8Table;
+    AnimatedTextureActorTaskEntry entries_04[1];
+} AnimatedTextureActorTaskTable;
 
-typedef struct Fn800D57E8Owner {
+typedef struct AnimatedTextureActorTaskOwner {
     u8 pad_000[0x1AC];
     GuestPtr resource_1AC;
     GuestPtr model_1B0;
@@ -623,67 +548,67 @@ typedef struct Fn800D57E8Owner {
     u8 pad_204[0x58];
     GuestPtr table_25C;
     GuestPtr animation_260;
-} Fn800D57E8Owner;
+} AnimatedTextureActorTaskOwner;
 
-_Static_assert(__builtin_offsetof(RouteResource_800D42B8, flags_06) == __builtin_offsetof(SkiesGroundNode, flags_06), "pool node flags are retail +0x06");
-_Static_assert(__builtin_offsetof(RouteResource_800D42B8, link_1C) == __builtin_offsetof(SkiesGroundNode, position_1C), "pool node position pointer is retail +0x1C");
-_Static_assert(__builtin_offsetof(RouteResource_800D42B8, link_24) == __builtin_offsetof(SkiesGroundNode, rotation_24), "pool node rotation pointer is retail +0x24");
-_Static_assert(__builtin_offsetof(RouteResource_800D42B8, link_28) == __builtin_offsetof(SkiesGroundNode, position2_28), "pool node second position pointer is retail +0x28");
-_Static_assert(__builtin_offsetof(RouteResource_800D42B8, link_2C) == __builtin_offsetof(SkiesGroundNode, rotation2_2C), "pool node second rotation pointer is retail +0x2C");
+_Static_assert(__builtin_offsetof(BobbingFollowerLeadTaskRouteResource, flags_06) == __builtin_offsetof(SkiesGroundNode, flags_06), "pool node flags are retail +0x06");
+_Static_assert(__builtin_offsetof(BobbingFollowerLeadTaskRouteResource, link_1C) == __builtin_offsetof(SkiesGroundNode, position_1C), "pool node position pointer is retail +0x1C");
+_Static_assert(__builtin_offsetof(BobbingFollowerLeadTaskRouteResource, link_24) == __builtin_offsetof(SkiesGroundNode, rotation_24), "pool node rotation pointer is retail +0x24");
+_Static_assert(__builtin_offsetof(BobbingFollowerLeadTaskRouteResource, link_28) == __builtin_offsetof(SkiesGroundNode, position2_28), "pool node second position pointer is retail +0x28");
+_Static_assert(__builtin_offsetof(BobbingFollowerLeadTaskRouteResource, link_2C) == __builtin_offsetof(SkiesGroundNode, rotation2_2C), "pool node second rotation pointer is retail +0x2C");
 _Static_assert(__builtin_offsetof(RouteTask, state_19) == 0x19, "task state is +0x19 (task.h)");
 _Static_assert(__builtin_offsetof(RouteTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(RouteGroup_800D42B8, entry_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(RouteObject_800D42B8, path_E8) == 0x0E8, "actor path slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(RouteObject_800D42B8, resource_1B4) == 0x1B4, "actor attached resource slot is retail +0x1B4");
-_Static_assert(__builtin_offsetof(RouteObject_800D42B8, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(RouteObject_800D42B8, phase_period_258) == 0x258, "actor +0x258 keeps its retail offset");
-_Static_assert(sizeof(RouteObject_800D42B8) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D4F00Payload, resource_04) == 0x08, "the quad starts at host +0x08");
-_Static_assert(__builtin_offsetof(Fn800D4F00Payload, color_5C) == 0x68, "quad colours at host +0x68");
-_Static_assert(__builtin_offsetof(Fn800D4F00Payload, x_68) == 0x7C, "quad position at host +0x7C");
-_Static_assert(__builtin_offsetof(Fn800D4F00Payload, velocity_x_8C) == 0xA0, "velocity at host +0xA0 (surface_trail_spawner_task)");
-_Static_assert(__builtin_offsetof(Fn800D4F00Payload, counter_AC) == 0xC0, "counter at host +0xC0 (surface_trail_spawner_task)");
-_Static_assert(__builtin_offsetof(Fn800D4F00Task, owner_08) == 0x08, "task parent is +0x08 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D4F00Task, flags_18) == 0x18, "task flags are +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D4F00Task, state_19) == 0x19, "task state is +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D4F00Task, value_20) == 0x20, "task priority is +0x20 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D4F00Task, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(sizeof(Fn800D5584Resource) == 0x38, "the slot handle is 0x38 host bytes (texture_slot_init_buffers)");
-_Static_assert(__builtin_offsetof(Fn800D5584Resource, width_1C) == 0x34, "dimensions where texture_slot_init_buffers reads them");
-_Static_assert(__builtin_offsetof(Fn800D5584Frames, count_00) == 0x02 &&
-                   __builtin_offsetof(Fn800D5584Frames, value_04) == 0x06,
+_Static_assert(__builtin_offsetof(BobbingFollowerLeadTaskRouteGroup, entry_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(BobbingFollowerLeadTaskRouteObject, path_E8) == 0x0E8, "actor path slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(BobbingFollowerLeadTaskRouteObject, resource_1B4) == 0x1B4, "actor attached resource slot is retail +0x1B4");
+_Static_assert(__builtin_offsetof(BobbingFollowerLeadTaskRouteObject, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(BobbingFollowerLeadTaskRouteObject, phase_period_258) == 0x258, "actor +0x258 keeps its retail offset");
+_Static_assert(sizeof(BobbingFollowerLeadTaskRouteObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(FootprintQuadTaskPayload, resource_04) == 0x08, "the quad starts at host +0x08");
+_Static_assert(__builtin_offsetof(FootprintQuadTaskPayload, color_5C) == 0x68, "quad colours at host +0x68");
+_Static_assert(__builtin_offsetof(FootprintQuadTaskPayload, x_68) == 0x7C, "quad position at host +0x7C");
+_Static_assert(__builtin_offsetof(FootprintQuadTaskPayload, velocity_x_8C) == 0xA0, "velocity at host +0xA0 (surface_trail_spawner_task)");
+_Static_assert(__builtin_offsetof(FootprintQuadTaskPayload, counter_AC) == 0xC0, "counter at host +0xC0 (surface_trail_spawner_task)");
+_Static_assert(__builtin_offsetof(FootprintQuadTaskTask, owner_08) == 0x08, "task parent is +0x08 (task.h)");
+_Static_assert(__builtin_offsetof(FootprintQuadTaskTask, flags_18) == 0x18, "task flags are +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(FootprintQuadTaskTask, state_19) == 0x19, "task state is +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(FootprintQuadTaskTask, value_20) == 0x20, "task priority is +0x20 (task.h)");
+_Static_assert(__builtin_offsetof(FootprintQuadTaskTask, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(AnimatedTextureActorSetupResource) == 0x38, "the slot handle is 0x38 host bytes (texture_slot_init_buffers)");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorSetupResource, width_1C) == 0x34, "dimensions where texture_slot_init_buffers reads them");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorSetupFrames, count_00) == 0x02 &&
+                   __builtin_offsetof(AnimatedTextureActorSetupFrames, value_04) == 0x06,
                "retail halfwords sit at offset ^ 2 in host order");
-_Static_assert(__builtin_offsetof(Fn800D5584Object, inner_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn800D5584Object, field_20) == 0x20, "record texture list is retail +0x20");
-_Static_assert(__builtin_offsetof(Fn800D5584State, field_E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn800D5584State, field_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn800D5584State, resource_1AC) == 0x1AC, "actor resource slot is retail +0x1AC");
-_Static_assert(__builtin_offsetof(Fn800D5584State, model_1B0) == 0x1B0, "actor animation state slot is retail +0x1B0");
-_Static_assert(__builtin_offsetof(Fn800D5584State, object_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800D5584State, parser_mode_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D5584State, table_25C) == 0x25C, "actor frame table slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn800D5584State, animation_260) == 0x260, "actor animation data slot is retail +0x260");
-_Static_assert(sizeof(Fn800D5584State) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D57E8Resource, model_10) == 0x20, "model word where texture_slot_init_buffers stores it");
-_Static_assert(__builtin_offsetof(Fn800D57E8Resource, field_1A) == 0x32, "frame where texture_slot_init_buffers stores it");
-_Static_assert(__builtin_offsetof(Fn800D57E8Table, count_00) == 0x02 &&
-                   __builtin_offsetof(Fn800D57E8Entry, value_00) == 0x02,
+_Static_assert(__builtin_offsetof(AnimatedTextureActorSetupObject, inner_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorSetupObject, field_20) == 0x20, "record texture list is retail +0x20");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorSetupState, field_E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorSetupState, field_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorSetupState, resource_1AC) == 0x1AC, "actor resource slot is retail +0x1AC");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorSetupState, model_1B0) == 0x1B0, "actor animation state slot is retail +0x1B0");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorSetupState, object_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorSetupState, parser_mode_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorSetupState, table_25C) == 0x25C, "actor frame table slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorSetupState, animation_260) == 0x260, "actor animation data slot is retail +0x260");
+_Static_assert(sizeof(AnimatedTextureActorSetupState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorTaskResource, model_10) == 0x20, "model word where texture_slot_init_buffers stores it");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorTaskResource, field_1A) == 0x32, "frame where texture_slot_init_buffers stores it");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorTaskTable, count_00) == 0x02 &&
+                   __builtin_offsetof(AnimatedTextureActorTaskEntry, value_00) == 0x02,
                "retail halfwords sit at offset ^ 2 in host order");
-_Static_assert(__builtin_offsetof(Fn800D57E8Task, state_19) == 0x19, "task state is +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D57E8Task, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D57E8Owner, resource_1AC) == 0x1AC, "actor resource slot is retail +0x1AC");
-_Static_assert(__builtin_offsetof(Fn800D57E8Owner, model_1B0) == 0x1B0, "actor animation state slot is retail +0x1B0");
-_Static_assert(__builtin_offsetof(Fn800D57E8Owner, parser_mode_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D57E8Owner, table_25C) == 0x25C, "actor frame table slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn800D57E8Owner, animation_260) == 0x260, "actor animation data slot is retail +0x260");
-_Static_assert(sizeof(Fn800D57E8Owner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorTaskTask, state_19) == 0x19, "task state is +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorTaskTask, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorTaskOwner, resource_1AC) == 0x1AC, "actor resource slot is retail +0x1AC");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorTaskOwner, model_1B0) == 0x1B0, "actor animation state slot is retail +0x1B0");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorTaskOwner, parser_mode_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorTaskOwner, table_25C) == 0x25C, "actor frame table slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(AnimatedTextureActorTaskOwner, animation_260) == 0x260, "actor animation data slot is retail +0x260");
+_Static_assert(sizeof(AnimatedTextureActorTaskOwner) <= 0x270, "the actor payload is 0x270 bytes");
 
 extern RuntimeState event_flag_bits;
 extern RouteMenuState party_route;
 extern f32 fog_near;
 extern f32 fog_far;
 extern s32 player_ship_placed;
-extern RouteOrigin *player_actor;
+extern FieldActor *player_actor;
 extern RouteTask *field_route_task;
 extern f32 view_near;
 extern const f32 lbl_80349460;
@@ -692,10 +617,10 @@ extern const f32 lbl_803494B8;
 extern f32 world_wrapped_distance_falloff(s32, s32, f32, f32);
 extern void effect_quad_draw(s32 mode, void *render);
 extern void route_task_release_models(RouteTask *task);
-extern int field_object_register_textures(Fn800D5584State *state);
-extern int object_textures_register(RouteObject_800D3A20 *route);
+extern int field_object_register_textures(AnimatedTextureActorSetupState *state);
+extern int object_textures_register(PathFollowerSetupRouteObject *route);
 extern s32 stage_is_open_sky(void);
-extern s32 fade_layer_object_shown(Fn800D57E8Owner* owner);
+extern s32 fade_layer_object_shown(AnimatedTextureActorTaskOwner* owner);
 extern void *stage_block_find_or_allocate(u16 entry_id, u32 size);
 extern void route_object_fade_set_floats(f32, f32);
 extern void route_object_fade_set_colour(u32);
@@ -704,16 +629,16 @@ extern void angle_pitch_and_yaw_of_vector(s32 rotation[3], const Vec3f *vector);
 extern void keyframe_animation_advance(void* model);
 extern void keyframe_animation_start(void *animation, void *data, u32 length, s32 mode);
 extern void texture_slot_free_allocation(void* model);
-extern void *texture_slot_allocate_placeholder(Fn800D5584Resource *resource);
-extern void texture_slot_free_buffers(Fn800D5584Resource *resource);
-extern void texture_slot_init_buffers(Fn800D5584Resource *resource, void *field_E4, void *field_100, void *field_20);
+extern void *texture_slot_allocate_placeholder(AnimatedTextureActorSetupResource *resource);
+extern void texture_slot_free_buffers(AnimatedTextureActorSetupResource *resource);
+extern void texture_slot_init_buffers(AnimatedTextureActorSetupResource *resource, void *field_E4, void *field_100, void *field_20);
 extern int words_blocks_equal(const void *left, const void *right, s32 count);
-extern void arena_free_list0_clone(Fn800D5584Resource *resource);
+extern void arena_free_list0_clone(AnimatedTextureActorSetupResource *resource);
 extern int arena_stage_block_was_allocated(void);
 extern void *arena_allocate_tracked(s32 size);
-extern void route_object_draw_scroll_slot(Fn800D57E8Owner* owner);
-extern void route_object_draw_plain_wrapped(RouteObject_800D3C00 *route);
-extern void actor_switch_motion(s32 index, RouteObject_800D3A20 *route, f32 value);
+extern void route_object_draw_scroll_slot(AnimatedTextureActorTaskOwner* owner);
+extern void route_object_draw_plain_wrapped(FieldActor *route);
+extern void actor_switch_motion(s32 index, PathFollowerSetupRouteObject *route, f32 value);
 extern void motion_drive_targets_from_path(RoutePath *path, Vec3f *current, f32 frame, Vec3f *next);
 extern void texcoord_clear_tree_flags(void *resource);
 extern void texcoord_scroll_v_tree(void* parser, s16 value);
@@ -721,7 +646,7 @@ extern void texcoord_scroll_u_tree(void* parser, s16 value);
 extern void pool_resource_set_matrices(RouteResource *resource);
 extern void pool_resource_moved(RouteResource *resource);
 extern RouteResource *collision_resource_find(u16 first, int second);
-extern Fn800D4984Child *task_create_payload_after_parent(Fn800D4984Task *parent, void (*callback)(void *), s32 size);
+extern SurfaceTrailSpawnerTaskChild *task_create_payload_after_parent(SurfaceTrailSpawnerTaskTask *parent, void (*callback)(void *), s32 size);
 extern void texture_cache_release_list(void *resource, s32 mode);
 extern s32 texture_cache_register_list(void *resource);
 extern void fn_8024DA8C(void);
@@ -742,23 +667,23 @@ extern void render_set_depth_test(s32 enabled, s32 mode, s32 update);
 extern void view_set_near_far(f32 x, f32 z);
 
 s32 path_follower_fade_by_player_distance(RouteObject *object);
-void path_follower_place_facing_ahead(RouteObject_800D3668 *object);
-void path_follower_place_from_lead(RouteObject_800D3824 *object);
-void path_follower_setup(RouteObject_800D3A20 *route);
+void path_follower_place_facing_ahead(PathFollowerPlaceFacingAheadRouteObject *object);
+void path_follower_place_from_lead(PathFollowerPlaceFromLeadRouteObject *object);
+void path_follower_setup(PathFollowerSetupRouteObject *route);
 void path_follower_task(RouteTask *task);
 void path_follower_bobbing_task(RouteTask *task);
 void bobbing_follower_lead_task(RouteTask *task);
 void path_follower_facing_task(RouteTask *task);
 void stage0209_route_script(void* object);
 void stage0107_route_script(void* object);
-void surface_trail_spawner_task(Fn800D4984Task *task);
-void footprint_quad_task(Fn800D4F00Task *task);
-void *object_command_record_next(Record800D5184 *record, int value_wide);
-void *command_record_find_key(Record800D5184 *record, int value_wide);
-s32 object_commands_dispatch(Fn800D5210Owner *owner, Fn800D5210Entry *table, s32 count);
-void fld_fogch_task(Fn800D5348Object *object);
-void animated_texture_actor_setup(Fn800D5584State *state);
-void animated_texture_actor_task(Fn800D57E8Task* task);
+void surface_trail_spawner_task(SurfaceTrailSpawnerTaskTask *task);
+void footprint_quad_task(FootprintQuadTaskTask *task);
+void *object_command_record_next(ObjectCommandRecordNextRecord *record, int value_wide);
+void *command_record_find_key(ObjectCommandRecordNextRecord *record, int value_wide);
+s32 object_commands_dispatch(ObjectCommandsDispatchOwner *owner, ObjectCommandsDispatchEntry *table, s32 count);
+void fld_fogch_task(FldFogchTaskObject *object);
+void animated_texture_actor_setup(AnimatedTextureActorSetupState *state);
+void animated_texture_actor_task(AnimatedTextureActorTaskTask* task);
 
 /* --- 0x800D3598: fade a path follower by its distance from the player --- */
 
@@ -786,9 +711,9 @@ s32 path_follower_fade_by_player_distance(RouteObject *object)
 
     state = object->state_184;
     if (state == 0 && player_actor != 0) {
-        x = object->x_B4 - player_actor->x_38;
-        y = object->y_B8 - player_actor->y_3C;
-        z = object->z_BC - player_actor->z_40;
+        x = object->x_B4 - player_actor->position.x;
+        y = object->y_B8 - player_actor->position.y;
+        z = object->z_BC - player_actor->position.z;
         distance = (x * x) + (y * y) + (z * z);
 
         if (12250000.0f < distance) {
@@ -822,7 +747,7 @@ s32 path_follower_fade_by_player_distance(RouteObject *object)
  * Side effects: writes the position (+0xB4), rotation (+0x44) and phase.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void path_follower_place_facing_ahead(RouteObject_800D3668 *object)
+void path_follower_place_facing_ahead(PathFollowerPlaceFacingAheadRouteObject *object)
 {
     Vec3f current;
     Vec3f output;
@@ -885,9 +810,9 @@ void path_follower_place_facing_ahead(RouteObject_800D3668 *object)
  * Side effects: writes the position, orientation and phase.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void path_follower_place_from_lead(RouteObject_800D3824 *object)
+void path_follower_place_from_lead(PathFollowerPlaceFromLeadRouteObject *object)
 {
-    RouteObject_800D3824 *reference;
+    PathFollowerPlaceFromLeadRouteObject *reference;
     Vec3f current;
     Vec3f output;
     f32 frame;
@@ -952,7 +877,7 @@ void path_follower_place_from_lead(RouteObject_800D3824 *object)
  * Side effects: writes the follower; may allocate the saved block.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void path_follower_setup(RouteObject_800D3A20 *route) {
+void path_follower_setup(PathFollowerSetupRouteObject *route) {
     RouteEntry *entry;
     RouteTable *table;
     s32 value;
@@ -1017,7 +942,7 @@ void path_follower_setup(RouteObject_800D3A20 *route) {
  */
 void path_follower_task(RouteTask *task)
 {
-    RouteObject_800D3C00 *route;
+    FieldActor *route;
 
     route = task->route_24;
     fade_layer_object_shown(route);
@@ -1026,7 +951,7 @@ void path_follower_task(RouteTask *task)
     case 0:
     case 0xFE:
         path_follower_setup(route);
-        if (route->path_E8 != 0) {
+        if (route->current_E8 != 0) {
             s32 special = 0;
 
             if (party_route.route_id_04 == 0x6B) {
@@ -1050,11 +975,11 @@ void path_follower_task(RouteTask *task)
             break;
         }
         path_follower_place_from_lead(route);
-        if (route->group_1C8 != 0) {
+        if (route->input != 0) {
             RouteResource *resource;
 
-            resource = collision_resource_find(0xFFFF, (u16)((RouteGroup_800D3C00 *)skies_host_address(route->group_1C8))->entry_04);
-            route->resource_1B4 = skies_guest_address(resource);
+            resource = collision_resource_find(0xFFFF, (u16)((PathFollowerTaskRouteGroup *)skies_host_address(route->input))->entry_04);
+            route->attached_1B4 = skies_guest_address(resource);
             if (resource != 0) {
                 resource->link_1C = skies_guest_address((u8 *)route + 0x38);
                 resource->link_24 = skies_guest_address((u8 *)route + 0x44);
@@ -1067,26 +992,26 @@ void path_follower_task(RouteTask *task)
         break;
 
     case 2:
-        if (route->resource_1B4 != 0) {
-            pool_resource_moved(((RouteResource *)skies_host_address(route->resource_1B4)));
+        if (route->attached_1B4 != 0) {
+            pool_resource_moved(((RouteResource *)skies_host_address(route->attached_1B4)));
         }
-        if (route->field_180 <= 0) {
+        if (route->timer <= 0) {
             path_follower_place_from_lead(route);
             if ((event_flag_bits.flags_E8 & 1) != 0) {
                 f32 zero = 0.0f;
 
-                route->phase_254 =
-                    route->phase_254 + route->phase_offset_24C;
-                if (zero <= route->phase_offset_24C) {
-                    if (route->phase_254 > (f32)route->field_210) {
-                        route->phase_254 -= (f32)route->field_210;
+                route->progress_254 =
+                    route->progress_254 + route->speed_24C;
+                if (zero <= route->speed_24C) {
+                    if (route->progress_254 > (f32)route->delay_210) {
+                        route->progress_254 -= (f32)route->delay_210;
                     }
-                } else if (route->phase_254 < zero) {
-                    route->phase_254 += (f32)route->field_210;
+                } else if (route->progress_254 < zero) {
+                    route->progress_254 += (f32)route->delay_210;
                 }
             }
             {
-                RouteResource *resource = ((RouteResource *)skies_host_address(route->resource_1B4));
+                RouteResource *resource = ((RouteResource *)skies_host_address(route->attached_1B4));
 
                 if (resource != 0) {
                 if (words_blocks_equal(((void *)skies_host_address(resource->link_24)), (u8 *)resource + 0x48,
@@ -1102,7 +1027,7 @@ void path_follower_task(RouteTask *task)
             }
             }
         } else {
-            route->field_180--;
+            route->timer--;
         }
         path_follower_fade_by_player_distance(route);
         route_object_draw_plain_wrapped(route);
@@ -1115,11 +1040,11 @@ void path_follower_task(RouteTask *task)
     default:
         {
             void *record = stage_block_find_or_allocate(
-                (u16)((RouteGroup_800D3C00 *)skies_host_address(route->group_1C8))->entry_04, 0x0C);
+                (u16)((PathFollowerTaskRouteGroup *)skies_host_address(route->input))->entry_04, 0x0C);
 
-            *(f32 *)record = route->phase_254;
-            *(s32 *)((u8 *)record + 4) = route->field_180;
-            *(f32 *)((u8 *)record + 8) = route->field_15C;
+            *(f32 *)record = route->progress_254;
+            *(s32 *)((u8 *)record + 4) = route->timer;
+            *(f32 *)((u8 *)record + 8) = route->direction_y;
             route_task_release_models(task);
         }
         break;
@@ -1142,7 +1067,7 @@ void path_follower_task(RouteTask *task)
  */
 void path_follower_bobbing_task(RouteTask *task)
 {
-    RouteObject_800D3F00 *route;
+    PathFollowerBobbingTaskRouteObject *route;
 
     route = task->route_24;
     fade_layer_object_shown(route);
@@ -1178,7 +1103,7 @@ void path_follower_bobbing_task(RouteTask *task)
         if (route->group_1C8 != 0) {
             RouteResource *resource;
 
-            resource = collision_resource_find(0xFFFF, (u16)((RouteGroup_800D3C00 *)skies_host_address(route->group_1C8))->entry_04);
+            resource = collision_resource_find(0xFFFF, (u16)((PathFollowerTaskRouteGroup *)skies_host_address(route->group_1C8))->entry_04);
             route->resource_1B4 = skies_guest_address(resource);
             if (resource != 0) {
                 resource->link_1C = skies_guest_address((u8 *)route + 0x38);
@@ -1270,7 +1195,7 @@ void path_follower_bobbing_task(RouteTask *task)
     default:
         {
             void *record = stage_block_find_or_allocate(
-                (u16)((RouteGroup_800D3C00 *)skies_host_address(route->group_1C8))->entry_04, 0x0C);
+                (u16)((PathFollowerTaskRouteGroup *)skies_host_address(route->group_1C8))->entry_04, 0x0C);
 
             *(f32 *)record = route->phase_254;
             *(s32 *)((u8 *)record + 4) = route->field_180;
@@ -1303,7 +1228,7 @@ void path_follower_bobbing_task(RouteTask *task)
 
 void bobbing_follower_lead_task(RouteTask *task)
 {
-    RouteObject_800D42B8 *route;
+    BobbingFollowerLeadTaskRouteObject *route;
 
     route = task->route_24;
     fade_layer_object_shown(route);
@@ -1325,7 +1250,7 @@ void bobbing_follower_lead_task(RouteTask *task)
             }
             if (special != 0) {
                 RouteTask *global_task = field_route_task;
-                RouteObject_800D42B8 *global_route = global_task->route_24;
+                BobbingFollowerLeadTaskRouteObject *global_route = global_task->route_24;
 
                 global_route->group_1C8 = route->group_1C8;
                 global_route->phase_254 = route->phase_254;
@@ -1343,9 +1268,9 @@ void bobbing_follower_lead_task(RouteTask *task)
         }
         path_follower_place_from_lead(route);
         if (route->group_1C8 != 0) {
-            RouteResource_800D42B8 *resource;
+            BobbingFollowerLeadTaskRouteResource *resource;
 
-            resource = ((RouteResource_800D42B8 * (*)(u16, u16))collision_resource_find)(0xFFFF, (u16)((RouteGroup_800D42B8 *)HOST(route->group_1C8))->entry_04);
+            resource = ((BobbingFollowerLeadTaskRouteResource * (*)(u16, u16))collision_resource_find)(0xFFFF, (u16)((BobbingFollowerLeadTaskRouteGroup *)HOST(route->group_1C8))->entry_04);
             route->resource_1B4 = GUEST(resource);
             if (resource != 0) {
                 resource->link_1C = GUEST((u8 *)route + 0x38);
@@ -1360,7 +1285,7 @@ void bobbing_follower_lead_task(RouteTask *task)
 
     case 2:
         if (route->resource_1B4 != 0) {
-            pool_resource_moved((RouteResource_800D42B8 *)HOST(route->resource_1B4));
+            pool_resource_moved((BobbingFollowerLeadTaskRouteResource *)HOST(route->resource_1B4));
         }
         path_follower_place_from_lead(route);
         if ((event_flag_bits.flags_E8 & 1) != 0) {
@@ -1412,7 +1337,7 @@ void bobbing_follower_lead_task(RouteTask *task)
         }
 
         {
-            RouteResource_800D42B8 *resource = (RouteResource_800D42B8 *)HOST(route->resource_1B4);
+            BobbingFollowerLeadTaskRouteResource *resource = (BobbingFollowerLeadTaskRouteResource *)HOST(route->resource_1B4);
 
             if (resource != 0) {
                 if (words_blocks_equal(HOST(resource->link_24), (u8 *)resource + 0x48,
@@ -1437,7 +1362,7 @@ void bobbing_follower_lead_task(RouteTask *task)
     default:
         {
             void *record = stage_block_find_or_allocate(
-                (u16)((RouteGroup_800D42B8 *)HOST(route->group_1C8))->entry_04, 0x0C);
+                (u16)((BobbingFollowerLeadTaskRouteGroup *)HOST(route->group_1C8))->entry_04, 0x0C);
 
             *(f32 *)record = route->phase_254;
             *(s32 *)((u8 *)record + 4) = route->field_180;
@@ -1464,7 +1389,7 @@ void bobbing_follower_lead_task(RouteTask *task)
  */
 void path_follower_facing_task(RouteTask *task)
 {
-    RouteObject_800D4690 *route = task->route_24;
+    PathFollowerFacingTaskRouteObject *route = task->route_24;
 
     switch (task->state_19) {
     case 0:
@@ -1488,8 +1413,8 @@ void path_follower_facing_task(RouteTask *task)
     }
 
     case 3:
-        if ((*(RouteOwner * *)&player_actor) != 0 && (*(RouteOwner * *)&player_actor)->handle_1B8 != 0) {
-            RouteClock *clock = ((RouteClock *)skies_host_address(((RouteGroup_800D4690 *)skies_host_address(route->group_1C8))->clock_10));
+        if ((*(FieldActor * *)&player_actor) != 0 && (*(FieldActor * *)&player_actor)->collision != 0) {
+            RouteClock *clock = ((RouteClock *)skies_host_address(((PathFollowerFacingTaskRouteGroup *)skies_host_address(route->group_1C8))->clock_10));
             s32 value;
             f32 offset;
 
@@ -1503,7 +1428,7 @@ void path_follower_facing_task(RouteTask *task)
             }
             route->phase_step_250 = (f32)value / 100.0f;
             if (route->path_E8 != 0) {
-                s32 count = ((RoutePath_800D4690 *)skies_host_address(route->path_E8))->count_04 - 1;
+                s32 count = ((PathFollowerFacingTaskRoutePath *)skies_host_address(route->path_E8))->count_04 - 1;
 
                 route->phase_period_258 = (f32)count;
                 route->field_210 = count << 3;
@@ -1569,12 +1494,12 @@ void stage0107_route_script(void* object) {
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void surface_trail_spawner_task(Fn800D4984Task *task)
+void surface_trail_spawner_task(SurfaceTrailSpawnerTaskTask *task)
 {
-    Fn800D4984Payload *payload;
-    Fn800D4984Child *child;
-    Fn800D4984Params *params;
-    Fn800D4984Owner *owner;
+    SurfaceTrailSpawnerTaskPayload *payload;
+    SurfaceTrailSpawnerTaskChild *child;
+    SurfaceTrailSpawnerTaskParams *params;
+    SurfaceTrailSpawnerTaskOwner *owner;
     s32 angle;
     f32 dx;
     f32 dy;
@@ -1589,8 +1514,8 @@ void surface_trail_spawner_task(Fn800D4984Task *task)
     u32 kind;
 
     owner = task->owner_24;
-    params = ((Fn800D4984Params *)skies_host_address(((Fn800D4984Group *)skies_host_address(owner->group_1C8))->params_10));
-    if ((*(Fn800D4984Actor * *)&player_actor) == 0) {
+    params = ((SurfaceTrailSpawnerTaskParams *)skies_host_address(((SurfaceTrailSpawnerTaskGroup *)skies_host_address(owner->group_1C8))->params_10));
+    if ((*(FieldActor * *)&player_actor) == 0) {
         return;
     }
     switch (task->state_19) {
@@ -1598,9 +1523,9 @@ void surface_trail_spawner_task(Fn800D4984Task *task)
         texture_cache_register_list(((void *)skies_host_address(owner->resource_100)));
         task->state_19++;
     case 1:
-        dx = (*(Fn800D4984Actor * *)&player_actor)->x_38 - (*(Fn800D4984Actor * *)&player_actor)->prev_x_104;
-        dy = (*(Fn800D4984Actor * *)&player_actor)->y_3C - (*(Fn800D4984Actor * *)&player_actor)->prev_y_108;
-        dz = (*(Fn800D4984Actor * *)&player_actor)->z_40 - (*(Fn800D4984Actor * *)&player_actor)->prev_z_10C;
+        dx = (*(FieldActor * *)&player_actor)->position.x - (*(FieldActor * *)&player_actor)->target.x;
+        dy = (*(FieldActor * *)&player_actor)->position.y - (*(FieldActor * *)&player_actor)->target.y;
+        dz = (*(FieldActor * *)&player_actor)->position.z - (*(FieldActor * *)&player_actor)->target.z;
         if (player_ship_placed == 0) {
             return;
         }
@@ -1608,7 +1533,7 @@ void surface_trail_spawner_task(Fn800D4984Task *task)
             return;
         }
         if (params->surface_kind_44 != 200) {
-            flags = ((Fn800D4984Surface *)skies_host_address((*(Fn800D4984Actor * *)&player_actor)->surface_1B8))->flags_24;
+            flags = ((SurfaceTrailSpawnerTaskSurface *)skies_host_address((*(FieldActor * *)&player_actor)->collision))->flags_24;
             kind = (flags >> 8) & 0x7F;
             if ((u8)(flags >> 8) == 0) {
                 return;
@@ -1616,15 +1541,15 @@ void surface_trail_spawner_task(Fn800D4984Task *task)
             if ((s32)kind != params->surface_kind_44) {
                 return;
             }
-            if ((*(Fn800D4984Actor * *)&player_actor)->y_3C < params->min_y_4C || (*(Fn800D4984Actor * *)&player_actor)->y_3C > params->max_y_48) {
+            if ((*(FieldActor * *)&player_actor)->position.y < params->min_y_4C || (*(FieldActor * *)&player_actor)->position.y > params->max_y_48) {
                 return;
             }
             if (0.0f == dx && 0.0f == dz) {
-                dx = angle_sine_16bit((*(Fn800D4984Actor * *)&player_actor)->angle_48);
-                dz = angle_cosine_16bit((*(Fn800D4984Actor * *)&player_actor)->angle_48);
+                dx = angle_sine_16bit((*(FieldActor * *)&player_actor)->angle);
+                dz = angle_cosine_16bit((*(FieldActor * *)&player_actor)->angle);
             }
         } else {
-            flags = ((Fn800D4984Surface *)skies_host_address((*(Fn800D4984Actor * *)&player_actor)->surface_1B8))->flags_24;
+            flags = ((SurfaceTrailSpawnerTaskSurface *)skies_host_address((*(FieldActor * *)&player_actor)->collision))->flags_24;
             kind = (flags >> 8) & 0x7F;
             if ((u8)(flags >> 8) != 0 && kind <= 7) {
                 return;
@@ -1640,14 +1565,14 @@ void surface_trail_spawner_task(Fn800D4984Task *task)
         if (child == 0) {
             return;
         }
-        angle = (s32)((u32)(*(Fn800D4984Actor * *)&player_actor)->angle_48 - (u32)(*(Fn800D4984Actor * *)&player_actor)->prev_angle_114);
+        angle = (s32)((u32)(*(FieldActor * *)&player_actor)->angle - (u32)(*(FieldActor * *)&player_actor)->prev_angle);
         distance = params->distance_10 * (1.0f / 32768.0f * (s32)game_rand());
         game_rand();
         jitter_x = 1.0f / 32768.0f * (s32)game_rand() - 0.5;
         jitter_z = 1.0f / 32768.0f * (s32)game_rand() - 0.5;
         payload = child->payload_24 = &child->payload_40;
         payload->resource_04 = ((void *)skies_host_address(owner->resource_100));
-        payload->y_6C = params->height_spread_0C * (1.0f / 32768.0f * (s32)game_rand() - 0.5f) + (*(Fn800D4984Actor * *)&player_actor)->y_3C +
+        payload->y_6C = params->height_spread_0C * (1.0f / 32768.0f * (s32)game_rand() - 0.5f) + (*(FieldActor * *)&player_actor)->position.y +
                         dy * params->lift_3C;
         if (payload->y_6C > 130.0f) {
             payload->y_6C = 130.0f;
@@ -1696,8 +1621,8 @@ void surface_trail_spawner_task(Fn800D4984Task *task)
         speed = math_signed_sqrt(dx * dx + dz * dz);
         vx = speed * angle_cosine_16bit(angle);
         vz = speed * angle_sine_16bit(angle);
-        payload->x_68 = jitter_x * params->spread_08 + (vx * distance + (*(Fn800D4984Actor * *)&player_actor)->x_38);
-        payload->z_70 = jitter_z * params->spread_08 + (vz * distance + (*(Fn800D4984Actor * *)&player_actor)->z_40);
+        payload->x_68 = jitter_x * params->spread_08 + (vx * distance + (*(FieldActor * *)&player_actor)->position.x);
+        payload->z_70 = jitter_z * params->spread_08 + (vz * distance + (*(FieldActor * *)&player_actor)->position.z);
         payload->velocity_x_8C = (-vx * params->speed_20) / speed;
         payload->velocity_y_90 = 0.0f;
         payload->velocity_z_94 = (-vz * params->speed_20) / speed;
@@ -1738,8 +1663,8 @@ void surface_trail_spawner_task(Fn800D4984Task *task)
 
 /* Host view, shared with surface_trail_spawner_task; the quad effect_quad_draw draws starts at +0x08. */
 
-void footprint_quad_task(Fn800D4F00Task *task) {
-    Fn800D4F00Payload *payload;
+void footprint_quad_task(FootprintQuadTaskTask *task) {
+    FootprintQuadTaskPayload *payload;
     f32 output[3];
     s32 alpha;
     u32 color;
@@ -1749,7 +1674,7 @@ void footprint_quad_task(Fn800D4F00Task *task) {
         task->flags_18 |= 0x40;
         return;
     }
-    if ((*(Fn800D4F00Global * *)&player_actor) == 0) {
+    if ((*(FieldActor * *)&player_actor) == 0) {
         return;
     }
 
@@ -1764,14 +1689,14 @@ void footprint_quad_task(Fn800D4F00Task *task) {
             task->value_20 = -16.0f;
         }
 
-        if ((*(Fn800D4F00Global * *)&player_actor)->x_38 - (*(Fn800D4F00Global * *)&player_actor)->x_104 > 8400.0f) {
+        if ((*(FieldActor * *)&player_actor)->position.x - (*(FieldActor * *)&player_actor)->target.x > 8400.0f) {
             payload->x_68 += 16800.0f;
-        } else if ((*(Fn800D4F00Global * *)&player_actor)->x_38 - (*(Fn800D4F00Global * *)&player_actor)->x_104 < -8400.0f) {
+        } else if ((*(FieldActor * *)&player_actor)->position.x - (*(FieldActor * *)&player_actor)->target.x < -8400.0f) {
             payload->x_68 -= 16800.0f;
         }
-        if ((*(Fn800D4F00Global * *)&player_actor)->z_40 - (*(Fn800D4F00Global * *)&player_actor)->z_10C > 7200.0f) {
+        if ((*(FieldActor * *)&player_actor)->position.z - (*(FieldActor * *)&player_actor)->target.z > 7200.0f) {
             payload->z_70 += 14400.0f;
-        } else if ((*(Fn800D4F00Global * *)&player_actor)->z_40 - (*(Fn800D4F00Global * *)&player_actor)->z_10C < -7200.0f) {
+        } else if ((*(FieldActor * *)&player_actor)->position.z - (*(FieldActor * *)&player_actor)->target.z < -7200.0f) {
             payload->z_70 -= 14400.0f;
         }
 
@@ -1826,7 +1751,7 @@ void footprint_quad_task(Fn800D4F00Task *task) {
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void *object_command_record_next(Record800D5184 *record, int value_wide) { s16 value = (s16)value_wide; /* skies: narrowed on entry, as on PowerPC */
+void *object_command_record_next(ObjectCommandRecordNextRecord *record, int value_wide) { s16 value = (s16)value_wide; /* skies: narrowed on entry, as on PowerPC */
     void *result = 0;
 
     if (record != 0 && record->value_02 != 0) {
@@ -1844,7 +1769,7 @@ void *object_command_record_next(Record800D5184 *record, int value_wide) { s16 v
 
 /* Finds the command record with key `value` in a {length, key} stream;
  * stops at a zero key and returns null when not found. No length bound. */
-void *command_record_find_key(Record800D5184 *record, int value_wide) { s16 value = (s16)value_wide; /* skies: narrowed on entry, as on PowerPC */
+void *command_record_find_key(ObjectCommandRecordNextRecord *record, int value_wide) { s16 value = (s16)value_wide; /* skies: narrowed on entry, as on PowerPC */
     s16 target;
 
     if (record == 0) {
@@ -1855,7 +1780,7 @@ void *command_record_find_key(Record800D5184 *record, int value_wide) { s16 valu
         if (target == record->value_02) {
             break;
         }
-        record = (Record800D5184 *)((char *)record + ((record->value_00 + 1) << 2));
+        record = (ObjectCommandRecordNextRecord *)((char *)record + ((record->value_00 + 1) << 2));
     }
     if ((s16)value == record->value_02) {
         return record;
@@ -1890,22 +1815,22 @@ static inline s16 *fn_800D5210_next(s16 *cursor, s32 remaining)
  * Side effects: whatever the handlers do.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 object_commands_dispatch(Fn800D5210Owner *owner, Fn800D5210Entry *table, s32 count)
+s32 object_commands_dispatch(ObjectCommandsDispatchOwner *owner, ObjectCommandsDispatchEntry *table, s32 count)
 {
-    Fn800D5210Object *object = owner->object_24;
+    ObjectCommandsDispatchObject *object = owner->object_24;
     s32 result = 0;
     s16 *cursor;
     s32 remaining;
     s16 variant;
     s32 i;
-    Fn800D5210Entry *entry;
+    ObjectCommandsDispatchEntry *entry;
     s16 key;
 
     if (object == 0 || count <= 0) {
         return 0;
     }
     if (object->item_1C8 != 0) {
-        Fn800D5210Record *record = ((Fn800D5210Record *)skies_host_address(((Fn800D5210Item *)skies_host_address(object->item_1C8))->record_10));
+        ObjectCommandsDispatchRecord *record = ((ObjectCommandsDispatchRecord *)skies_host_address(((ObjectCommandsDispatchItem *)skies_host_address(object->item_1C8))->record_10));
 
         if (record->count_00 > 8) {
             remaining = record->count_00 - 8;
@@ -1948,9 +1873,9 @@ s32 object_commands_dispatch(Fn800D5210Owner *owner, Fn800D5210Entry *table, s32
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 
-void fld_fogch_task(Fn800D5348Object *object) {
-    Fn800D5348Global *global;
-    Fn800D5348State *state;
+void fld_fogch_task(FldFogchTaskObject *object) {
+    FieldActor *global;
+    FldFogchTaskState *state;
     f32 *record;
     f32 sumWeight;
     f32 sumFirst;
@@ -1967,11 +1892,11 @@ void fld_fogch_task(Fn800D5348Object *object) {
     u32 color;
 
     state = object->state_24;
-    record = ((f32 *)skies_host_address(((Fn800D5348Input *)skies_host_address(state->input_1C8))->records_10)) + 1;
+    record = ((f32 *)skies_host_address(((FldFogchTaskInput *)skies_host_address(state->input_1C8))->records_10)) + 1;
     if (stage_is_open_sky() != 0) {
         object->state_19 = 0xFF;
     }
-    if ((global = (*(Fn800D5348Global * *)&player_actor)) == 0) {
+    if ((global = (*(FieldActor * *)&player_actor)) == 0) {
         return;
     }
     if (object->state_19 != 0xFF && player_ship_placed == 0) {
@@ -1983,9 +1908,9 @@ void fld_fogch_task(Fn800D5348Object *object) {
     case 0:
     {
         sumBlue = sumGreen = sumRed = sumSecond = sumFirst = sumWeight = 0.0f;
-        x = global->x_38;
-        y = global->y_40;
-        if (global->threshold_3C > -150.0f) {
+        x = global->position.x;
+        y = global->position.z;
+        if (global->position.y > -150.0f) {
             for (i = 0; i < 7; i++) {
                 f32 weight = world_wrapped_distance_falloff((s32)record[0], (s32)record[1], x, y);
                 sumFirst = weight * record[2] + sumFirst;
@@ -2024,9 +1949,9 @@ void fld_fogch_task(Fn800D5348Object *object) {
 
 /* --- 0x800D5584: animated-texture actor setup --- */
 
-#define RESOURCE_800D5584(state) ((Fn800D5584Resource *)HOST((state)->resource_1AC))
+#define RESOURCE_800D5584(state) ((AnimatedTextureActorSetupResource *)HOST((state)->resource_1AC))
 
-#define INNER(state) ((Fn800D5584Inner *)HOST(((Fn800D5584Object *)HOST((state)->object_1C8))->inner_10))
+#define INNER(state) ((AnimatedTextureActorSetupInner *)HOST(((AnimatedTextureActorSetupObject *)HOST((state)->object_1C8))->inner_10))
 
 /*
  * Departure from the decomp: the actor (the task's 0x270-byte payload) keeps its retail layout,
@@ -2078,13 +2003,13 @@ void fld_fogch_task(Fn800D5348Object *object) {
  *   docs/lessons/byte-order-sweep.md, bug 1. Still open (docs/coverage.md): the command-key
  *   lookups in headers the loader converted by words may miss for keys 2 and 3.
  */
-void animated_texture_actor_setup(Fn800D5584State *state) {
-    Fn800D5584Object *object;
-    Fn800D5584Inner *inner;
+void animated_texture_actor_setup(AnimatedTextureActorSetupState *state) {
+    AnimatedTextureActorSetupObject *object;
+    AnimatedTextureActorSetupInner *inner;
     s32 has_resource;
 
-    object = (Fn800D5584Object *)HOST(state->object_1C8);
-    inner = (Fn800D5584Inner *)HOST(object->inner_10);
+    object = (AnimatedTextureActorSetupObject *)HOST(state->object_1C8);
+    inner = (AnimatedTextureActorSetupInner *)HOST(object->inner_10);
     has_resource = 0;
     if (field_object_register_textures(state) != 0) {
         has_resource = 1;
@@ -2095,7 +2020,7 @@ void animated_texture_actor_setup(Fn800D5584State *state) {
 
     if (has_resource != 0) {
         texcoord_clear_tree_flags(HOST(state->field_E4));
-        state->resource_1AC = GUEST(arena_allocate_tracked(sizeof(Fn800D5584Resource)));
+        state->resource_1AC = GUEST(arena_allocate_tracked(sizeof(AnimatedTextureActorSetupResource)));
         if (state->resource_1AC != 0) {
             RESOURCE_800D5584(state)->parser_00 = 0;
             if (inner->count_00 > 0xA) {
@@ -2128,10 +2053,10 @@ void animated_texture_actor_setup(Fn800D5584State *state) {
     }
 
     {
-        Fn800D5584Record *record;
+        AnimatedTextureActorSetupRecord *record;
         s32 *payload;
         if (INNER(state)->count_00 > 0xB) {
-            record = (Fn800D5584Record *)((void * (*)(Fn800D5584Record *, s16))command_record_find_key)(
+            record = (AnimatedTextureActorSetupRecord *)((void * (*)(AnimatedTextureActorSetupRecord *, s16))command_record_find_key)(
                 &INNER(state)->records_30[0], 2);
         } else {
             record = 0;
@@ -2148,16 +2073,16 @@ void animated_texture_actor_setup(Fn800D5584State *state) {
     }
 
     {
-        Fn800D5584Record *record;
-        Fn800D5584Frames *table;
+        AnimatedTextureActorSetupRecord *record;
+        AnimatedTextureActorSetupFrames *table;
         if (INNER(state)->count_00 > 0xB) {
-            record = (Fn800D5584Record *)((void * (*)(Fn800D5584Record *, s16))command_record_find_key)(
+            record = (AnimatedTextureActorSetupRecord *)((void * (*)(AnimatedTextureActorSetupRecord *, s16))command_record_find_key)(
                 &INNER(state)->records_30[0], 3);
         } else {
             record = 0;
         }
         if (record != 0) {
-            table = (Fn800D5584Frames *)record->entries_04;
+            table = (AnimatedTextureActorSetupFrames *)record->entries_04;
             if (record->count_00 == (((table->count_00 - 1) << 2) + 8) / 4) {
                 state->table_25C = GUEST(table);
                 state->table_index_1FE = 0;
@@ -2170,9 +2095,9 @@ void animated_texture_actor_setup(Fn800D5584State *state) {
 
 /* --- 0x800D57E8: animated-texture actor task --- */
 
-#define RESOURCE_800D57E8(owner) ((Fn800D57E8Resource*)HOST((owner)->resource_1AC))
+#define RESOURCE_800D57E8(owner) ((AnimatedTextureActorTaskResource*)HOST((owner)->resource_1AC))
 
-#define TABLE(owner) ((Fn800D57E8Table*)HOST((owner)->table_25C))
+#define TABLE(owner) ((AnimatedTextureActorTaskTable*)HOST((owner)->table_25C))
 
 /*
  * Departure from the decomp: the
@@ -2214,10 +2139,10 @@ void animated_texture_actor_setup(Fn800D5584State *state) {
  *   entries were read at offset ^ 2 (byte-order sweep; docs/lessons/byte-order-sweep.md,
  *   bug 1).
  */
-void animated_texture_actor_task(Fn800D57E8Task* task) {
-    Fn800D57E8Owner* owner = task->owner_24;
+void animated_texture_actor_task(AnimatedTextureActorTaskTask* task) {
+    AnimatedTextureActorTaskOwner* owner = task->owner_24;
     s32 state = task->state_19;
-    Fn800D57E8Cursor cursor;
+    AnimatedTextureActorTaskCursor cursor;
 
     if (state == 2) {
         goto done;

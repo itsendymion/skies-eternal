@@ -15,13 +15,13 @@ typedef signed char s8;
 
 typedef int (*Fn8017B0F8Callback)(void);
 
-typedef struct Fn8017B0F8State {
+typedef struct RoutePageRefreshOptionsState {
     u32 flags_00;
     u32 pad_04[2];
     u32 flags_0C;
     unsigned char pad_10[0x3C];
     u32 field_4C;
-} Fn8017B0F8State;
+} RoutePageRefreshOptionsState;
 
 extern Fn8017B0F8Callback lbl_803467A8[];
 extern SkiesTask *field_menu_root;
@@ -295,7 +295,7 @@ void route_page_refresh_options(void)
     int i;
     int index;
     u32 mask;
-    Fn8017B0F8State *state;
+    RoutePageRefreshOptionsState *state;
     u32 bit;
 
     state = ((void *)MENU_PAGE());

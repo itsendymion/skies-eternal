@@ -5,6 +5,11 @@
 #include "guest.h"
 #include "widescreen_pin.h" /* skies: --widescreen edge pins */
 #include "pad_record.h"
+#include "vec3f.h"
+#include "field_actor.h"
+#include "camera_view.h"
+#include "world_marker_label_state.h"
+#include "map_label_sprite_group.h"
 
 typedef unsigned char u8;
 
@@ -15,109 +20,78 @@ typedef unsigned int u32;
 typedef float f32;
 typedef signed short s16;
 
-typedef struct Fn800E126CVec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn800E126CVec3;
-
-typedef struct Fn800E126CVectorPair {
-    Fn800E126CVec3 position;
-    Fn800E126CVec3 direction;
-} Fn800E126CVectorPair;
-
-typedef struct Fn800E126CRouteEntry {
+typedef struct RouteMarkerProximityLabelRouteEntry {
     u8 pad_00[0x04];
     const char *text_04;        /* marker_name_label_draw's label; host +0x08 */
     s32 id_08;                  /* host +0x10 */
     u32 flag_0C;                /* host +0x14 */
     f32 threshold_10;           /* host +0x18 */
-} Fn800E126CRouteEntry;
+} RouteMarkerProximityLabelRouteEntry;
 
-typedef struct Fn800E126CRoute {
+typedef struct RouteMarkerProximityLabelRoute {
     u8 pad_00[0x38];
-    Fn800E126CVec3 position_38;
+    Vec3f position_38;
     u8 pad_44[0x136];
     u16 id_17A;
     u8 pad_17C[0xDC];
     f32 alpha_258;
-} Fn800E126CRoute;
+} RouteMarkerProximityLabelRoute;
 
-typedef struct Fn800E126CRouteState {
-    s8 mode_00;
-    u8 pad_01[0x07];
-    s8 direction_08;
-    u8 pad_09[0x03];
-    f32 depth_0C;
-    f32 fade_10;
-} Fn800E126CRouteState;
-
-typedef struct Fn800E1634Panel {
-    char pad_00[0x14];
-    f32 x_14;
-    f32 y_18;
-} Fn800E1634Panel;
-
-typedef struct Fn800E1634Label {
+typedef struct MarkerNameLabelDrawLabel {
     char pad_00[0x04];
     const char *text_04;
     s32 id_08;
     char pad_0C[0x08];
-} Fn800E1634Label;
+} MarkerNameLabelDrawLabel;
 
-typedef struct Fn800E1634State {
+typedef struct MarkerNameLabelDrawState {
     char pad_00[0x0C];
     f32 x_0C;
-} Fn800E1634State;
+} MarkerNameLabelDrawState;
 
-typedef struct Fn800E1634Object {
+typedef struct MarkerNameLabelDrawObject {
     char pad_00[0x17A];
     u16 id_17A;
     char pad_17C[0xDC];
     f32 alpha_258;
-} Fn800E1634Object;
+} MarkerNameLabelDrawObject;
 
-typedef struct Fn800E178CState {
+typedef struct MarkerLabelPlaceAndFadeState {
     char pad_00[0x08];
     s8 direction_08;
     char pad_09[0x03];
     f32 depth_0C;
     f32 fade_10;
-} Fn800E178CState;
+} MarkerLabelPlaceAndFadeState;
 
-typedef struct Fn800E178CObject {
+typedef struct MarkerLabelPlaceAndFadeObject {
     char pad_00[0x38];
-    Fn800E126CVec3 position_38;
+    Vec3f position_38;
     char pad_44[0x214];
     f32 angle_258;
-} Fn800E178CObject;
-
-typedef struct VectorPair {
-    Fn800E126CVec3 transform_input;
-    Fn800E126CVec3 angle_input;
-} VectorPair;
+} MarkerLabelPlaceAndFadeObject;
 
 typedef struct DirectionSource {
     char pad_00[0x38];
-    Fn800E126CVec3 direction;
+    Vec3f direction;
 } DirectionSource;
 
-typedef struct Fn800E1A58TypeData {
+typedef struct MapTextureCopyVisitedTypeData {
     s32 count;
     u32 params[16];
-} Fn800E1A58TypeData;
+} MapTextureCopyVisitedTypeData;
 
-typedef struct Fn800E1A58Container {
+typedef struct MapTextureCopyVisitedContainer {
     char pad_00[0x10];
     GuestPtr type_data;
-} Fn800E1A58Container;
+} MapTextureCopyVisitedContainer;
 
-typedef struct Fn800E1A58Texture {
+typedef struct MapTextureCopyVisitedTexture {
     char pad_00[0xC];
     u32 width;
-} Fn800E1A58Texture;
+} MapTextureCopyVisitedTexture;
 
-typedef struct Fn800E1A58State {
+typedef struct MapTextureCopyVisitedState {
     char pad_000[0x1C8];
     GuestPtr container;
     char pad_1CC[0x70];
@@ -125,82 +99,75 @@ typedef struct Fn800E1A58State {
     char pad_240[0x20];
     GuestPtr dest;
     GuestPtr source;
-} Fn800E1A58State;
+} MapTextureCopyVisitedState;
 
-typedef struct Fn800E1E9CContainer {
+typedef struct MapCellsMarkVisitedContainer {
     u8 pad_00[0x10];
     GuestPtr type_data;
-} Fn800E1E9CContainer;
+} MapCellsMarkVisitedContainer;
 
-typedef struct Fn800E1E9CState {
+typedef struct MapCellsMarkVisitedState {
     u8 pad_00[0x1C8];
     GuestPtr container;
-} Fn800E1E9CState;
+} MapCellsMarkVisitedState;
 
-typedef struct Fn800E1E9CGlobal {
-    u8 pad_00[0x38];
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn800E1E9CGlobal;
-
-typedef struct Fn800E23B0Pixels {
+typedef struct MinimapTaskPixels {
     u8 pad_00[0x0C];
     u32 width_0C;
     u32 height_10;
-} Fn800E23B0Pixels;
+} MinimapTaskPixels;
 
-typedef struct Fn800E23B0Image {
+typedef struct MinimapTaskImage {
     u32 header_00;
-    Fn800E23B0Pixels pixels_04;
-} Fn800E23B0Image;
+    MinimapTaskPixels pixels_04;
+} MinimapTaskImage;
 
-typedef struct Fn800E23B0Header {
+typedef struct MinimapTaskHeader {
     u8 pad_00[0x0C];
     GuestPtr image_0C;
-} Fn800E23B0Header;
+} MinimapTaskHeader;
 
-typedef struct Fn800E23B0Buffer {
+typedef struct MinimapTaskBuffer {
     u8 pad_00[0x0C];
     u32 *words_0C;
-} Fn800E23B0Buffer;
+} MinimapTaskBuffer;
 
-typedef struct Fn800E23B0Payload {
+typedef struct MinimapTaskPayload {
     u8 pad_00[0x18];
     u32 size_18;
-} Fn800E23B0Payload;
+} MinimapTaskPayload;
 
-typedef struct Fn800E23B0Slot {
+typedef struct MinimapTaskSlot {
     u8 pad_00[0x0C];
     GuestPtr payload_0C;
-} Fn800E23B0Slot;
+} MinimapTaskSlot;
 
-typedef struct Fn800E23B0Resource {
+typedef struct MinimapTaskResource {
     u8 pad_00[0x08];
     GuestPtr header_08;
     u8 pad_0C[0x08];
     GuestPtr slot_14;
-} Fn800E23B0Resource;
+} MinimapTaskResource;
 
-typedef struct Fn800E23B0Table {
+typedef struct MinimapTaskTable {
     GuestPtr resource_00;
     u32 state_04;
-} Fn800E23B0Table;
+} MinimapTaskTable;
 
-typedef struct Fn800E23B0Input {
+typedef struct MinimapTaskInput {
     u32 frame_00;
     u8 pad_04[0x34];
     s32 value_38;
-} Fn800E23B0Input;
+} MinimapTaskInput;
 
-typedef struct Fn800E23B0Mid {
+typedef struct MinimapTaskMid {
     u8 pad_00[0x10];
     GuestPtr input_10;
     u8 pad_14[0x0C];
     GuestPtr table_20;
-} Fn800E23B0Mid;
+} MinimapTaskMid;
 
-typedef struct Fn800E23B0Owner {
+typedef struct MinimapTaskOwner {
     u8 pad_000[0x17A];
     u16 id_17A;
     u8 pad_17C[0x4C];
@@ -214,38 +181,38 @@ typedef struct Fn800E23B0Owner {
     GuestPtr field_25C;
     GuestPtr front_260;
     GuestPtr back_264;
-} Fn800E23B0Owner;
+} MinimapTaskOwner;
 
-typedef struct Fn800E23B0Object {
+typedef struct MinimapTaskObject {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[6];
     f32 priority_20;
-    Fn800E23B0Owner *owner_24;
-} Fn800E23B0Object;
+    MinimapTaskOwner *owner_24;
+} MinimapTaskObject;
 
-typedef struct Fn800E23B0Global {
+typedef struct MinimapTaskGlobal {
     u8 pad_00[0x88];
     u32 flags_88;
-} Fn800E23B0Global;
+} MinimapTaskGlobal;
 
-typedef struct Fn800E28D4Components {
+typedef struct MinimapDestinationSetComponents {
     u32 upper;
     u32 middle;
     u32 masked;
-} Fn800E28D4Components;
+} MinimapDestinationSetComponents;
 
-typedef struct Fn800E2924Resource {
+typedef struct MapDisplaySwitchShipResource {
     u32 pad_00;
     u32 state_04;
-} Fn800E2924Resource;
+} MapDisplaySwitchShipResource;
 
-typedef struct Fn800E2924Group {
+typedef struct MapDisplaySwitchShipGroup {
     u8 pad_00[0x20];
     GuestPtr resource_20;
-} Fn800E2924Group;
+} MapDisplaySwitchShipGroup;
 
-typedef struct Fn800E2924Route {
+typedef struct MapDisplaySwitchShipRoute {
     u8 pad_000[0x1C8];
     GuestPtr group_1C8;
     u8 pad_1CC[0x40];
@@ -253,78 +220,78 @@ typedef struct Fn800E2924Route {
     u32 field_210;
     u8 pad_214[0x4C];
     GuestPtr callback_260;
-} Fn800E2924Route;
+} MapDisplaySwitchShipRoute;
 
-typedef struct Fn800E2924Ship {
+typedef struct MapDisplaySwitchShipShip {
     u8 pad_00[0x24];
-    Fn800E2924Route *route_24;
-} Fn800E2924Ship;
+    MapDisplaySwitchShipRoute *route_24;
+} MapDisplaySwitchShipShip;
 
-_Static_assert(sizeof(Fn800E126CRouteEntry) == 0x20, "a route entry is 0x20 host bytes");
-_Static_assert(__builtin_offsetof(Fn800E1A58Container, type_data) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn800E1A58State, container) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800E1A58State, texture) == 0x23C, "actor image header slot is retail +0x23C");
-_Static_assert(__builtin_offsetof(Fn800E1A58State, dest) == 0x260, "actor destination image slot is retail +0x260");
-_Static_assert(__builtin_offsetof(Fn800E1A58State, source) == 0x264, "actor source image slot is retail +0x264");
-_Static_assert(sizeof(Fn800E1A58State) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800E1E9CContainer, type_data) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn800E1E9CState, container) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn800E1E9CState) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn800E23B0Table) == 8, "texture lists are 8 bytes");
-_Static_assert(__builtin_offsetof(Fn800E23B0Resource, slot_14) == 0x14, "the second name record's cache record word is +0x14");
-_Static_assert(__builtin_offsetof(Fn800E23B0Header, image_0C) == 0x0C, "cache records keep their slot word at +0x0C");
-_Static_assert(__builtin_offsetof(Fn800E23B0Payload, size_18) == 0x18, "cache slots keep their buffer size at +0x18");
-_Static_assert(__builtin_offsetof(Fn800E23B0Mid, table_20) == 0x20, "record texture list is retail +0x20");
-_Static_assert(__builtin_offsetof(Fn800E23B0Owner, id_17A) == 0x17A, "actor id is retail +0x17A");
-_Static_assert(__builtin_offsetof(Fn800E23B0Owner, mid_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800E23B0Owner, width_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800E23B0Owner, size_210) == 0x210, "actor +0x210 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800E23B0Owner, pixels_23C) == 0x23C, "actor image header slot is retail +0x23C");
-_Static_assert(__builtin_offsetof(Fn800E23B0Owner, field_25C) == 0x25C, "actor +0x25C slot is retail");
-_Static_assert(__builtin_offsetof(Fn800E23B0Owner, front_260) == 0x260, "actor front image slot is retail +0x260");
-_Static_assert(__builtin_offsetof(Fn800E23B0Owner, back_264) == 0x264, "actor back image slot is retail +0x264");
-_Static_assert(sizeof(Fn800E23B0Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800E23B0Object, priority_20) == 0x20, "task priority is +0x20 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800E23B0Object, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800E2924Group, resource_20) == 0x20, "record texture list is retail +0x20");
-_Static_assert(__builtin_offsetof(Fn800E2924Route, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800E2924Route, field_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800E2924Route, field_210) == 0x210, "actor +0x210 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800E2924Route, callback_260) == 0x260, "actor front image slot is retail +0x260");
-_Static_assert(sizeof(Fn800E2924Route) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800E2924Ship, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(RouteMarkerProximityLabelRouteEntry) == 0x20, "a route entry is 0x20 host bytes");
+_Static_assert(__builtin_offsetof(MapTextureCopyVisitedContainer, type_data) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(MapTextureCopyVisitedState, container) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(MapTextureCopyVisitedState, texture) == 0x23C, "actor image header slot is retail +0x23C");
+_Static_assert(__builtin_offsetof(MapTextureCopyVisitedState, dest) == 0x260, "actor destination image slot is retail +0x260");
+_Static_assert(__builtin_offsetof(MapTextureCopyVisitedState, source) == 0x264, "actor source image slot is retail +0x264");
+_Static_assert(sizeof(MapTextureCopyVisitedState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(MapCellsMarkVisitedContainer, type_data) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(MapCellsMarkVisitedState, container) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(MapCellsMarkVisitedState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(MinimapTaskTable) == 8, "texture lists are 8 bytes");
+_Static_assert(__builtin_offsetof(MinimapTaskResource, slot_14) == 0x14, "the second name record's cache record word is +0x14");
+_Static_assert(__builtin_offsetof(MinimapTaskHeader, image_0C) == 0x0C, "cache records keep their slot word at +0x0C");
+_Static_assert(__builtin_offsetof(MinimapTaskPayload, size_18) == 0x18, "cache slots keep their buffer size at +0x18");
+_Static_assert(__builtin_offsetof(MinimapTaskMid, table_20) == 0x20, "record texture list is retail +0x20");
+_Static_assert(__builtin_offsetof(MinimapTaskOwner, id_17A) == 0x17A, "actor id is retail +0x17A");
+_Static_assert(__builtin_offsetof(MinimapTaskOwner, mid_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(MinimapTaskOwner, width_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(MinimapTaskOwner, size_210) == 0x210, "actor +0x210 keeps its retail offset");
+_Static_assert(__builtin_offsetof(MinimapTaskOwner, pixels_23C) == 0x23C, "actor image header slot is retail +0x23C");
+_Static_assert(__builtin_offsetof(MinimapTaskOwner, field_25C) == 0x25C, "actor +0x25C slot is retail");
+_Static_assert(__builtin_offsetof(MinimapTaskOwner, front_260) == 0x260, "actor front image slot is retail +0x260");
+_Static_assert(__builtin_offsetof(MinimapTaskOwner, back_264) == 0x264, "actor back image slot is retail +0x264");
+_Static_assert(sizeof(MinimapTaskOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(MinimapTaskObject, priority_20) == 0x20, "task priority is +0x20 (task.h)");
+_Static_assert(__builtin_offsetof(MinimapTaskObject, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(MapDisplaySwitchShipGroup, resource_20) == 0x20, "record texture list is retail +0x20");
+_Static_assert(__builtin_offsetof(MapDisplaySwitchShipRoute, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(MapDisplaySwitchShipRoute, field_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(MapDisplaySwitchShipRoute, field_210) == 0x210, "actor +0x210 keeps its retail offset");
+_Static_assert(__builtin_offsetof(MapDisplaySwitchShipRoute, callback_260) == 0x260, "actor front image slot is retail +0x260");
+_Static_assert(sizeof(MapDisplaySwitchShipRoute) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(MapDisplaySwitchShipShip, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 
 extern char lbl_802B19D4[];
-extern Fn800E1634Panel map_label_sprite_group;
-extern Fn800E126CRouteEntry route_label_entries[];
-extern Fn800E126CRouteState world_marker_label_state;
-extern Fn800E23B0Owner *minimap_slots[10];
-extern Fn800E126CVec3 minimap_destination;
+extern MapLabelSpriteGroup map_label_sprite_group;
+extern RouteMarkerProximityLabelRouteEntry route_label_entries[];
+extern WorldMarkerLabelState world_marker_label_state;
+extern MinimapTaskOwner *minimap_slots[10];
+extern Vec3f minimap_destination;
 extern u32 event_flag_bits[];
-extern Fn800E126CVectorPair camera_view;
+extern CameraView camera_view;
 extern f32 world_marker_label_radius;
 extern s32 marker_label_shown;
 extern int minimap_registered_count;
 extern s32 minimap_destination_colour;
 extern u32 minimap_dirty;
-extern Fn800E23B0Object *minimap_active_task;
+extern MinimapTaskObject *minimap_active_task;
 extern u16 ship_map_shown;
 extern int minimap_hidden;
 extern s32 player_input_diverted;
-extern Fn800E1E9CGlobal *player_actor;
+extern FieldActor *player_actor;
 extern s32 active_pad_index;
 
 extern double __fabs(double value);
-extern void minimap_point_from_world(s32 mode, Fn800E1E9CState *state, f32 *out_x, f32 *out_y, f32 x, f32 y, f32 z);
-extern void map_marker_draw_oriented(Fn800E23B0Owner *owner, f32 depth);
-extern void minimap_layer_draw(Fn800E23B0Owner *owner, f32 depth, s32 value);
-extern void route_task_release(Fn800E23B0Object *self);
-extern Fn800E2924Ship *field_record_spawned_object(u32 id);
+extern void minimap_point_from_world(s32 mode, MapCellsMarkVisitedState *state, f32 *out_x, f32 *out_y, f32 x, f32 y, f32 z);
+extern void map_marker_draw_oriented(MinimapTaskOwner *owner, f32 depth);
+extern void minimap_layer_draw(MinimapTaskOwner *owner, f32 depth, s32 value);
+extern void route_task_release(MinimapTaskObject *self);
+extern MapDisplaySwitchShipShip *field_record_spawned_object(u32 id);
 extern s32 message_window_is_showing(void);
-extern void sprite_group_draw_quads_state_default(Fn800E1634Panel *panel, s32 arg1, s32 arg2, s32 arg3, f32 a, f32 b, f32 c, f32 alpha);
+extern void sprite_group_draw_quads_state_default(MapLabelSpriteGroup *panel, s32 arg1, s32 arg2, s32 arg3, f32 a, f32 b, f32 c, f32 alpha);
 extern void debug_print_compiled_out(char *format, ...);
 extern s32 angle_yaw_of_xz(f32 x, f32 z);
-extern s32 angle_pitch_of_vector(const Fn800E126CVec3 *vector);
+extern s32 angle_pitch_of_vector(const Vec3f *vector);
 extern void *words_copy_block(void *destination, void *source, u32 count);
 extern void arena_free_list0_clone(void *value);
 extern void *arena_allocate_tracked(u32 size);
@@ -336,15 +303,15 @@ extern void text_colour_stack_pop(s32 value);
 extern void text_colour_stack_push(void);
 extern void screen_rect_draw_flat(u32 arg0, s32 left, s32 top, s32 right, s32 bottom, f32 depth);
 extern void script_entry_select_number(u16 id);
-extern s32 texture_cache_release_list(Fn800E23B0Table *table, s32 force);
-extern s32 texture_cache_register_list(Fn800E23B0Table *table);
+extern s32 texture_cache_release_list(MinimapTaskTable *table, s32 force);
+extern s32 texture_cache_register_list(MinimapTaskTable *table);
 extern void light_bank1_to_view_space(void);
 extern void light_bank2_to_view_space(void);
 extern void render_matrix_transform_direction(void *matrix, const void *source, void *destination);
-extern void render_matrix_project_to_screen(s32 mode, Fn800E126CVec3 *in, f32 *out);
+extern void render_matrix_project_to_screen(s32 mode, Vec3f *in, f32 *out);
 extern void render_matrix_rotate_zyx(void *matrix, s32 x, s32 y, s32 z);
-extern f32 vector_length(Fn800E126CVec3 *vector);
-extern void vector_add_in_place(Fn800E126CVec3 *a, Fn800E126CVec3 *b);
+extern f32 vector_length(Vec3f *vector);
+extern void vector_add_in_place(Vec3f *a, Vec3f *b);
 extern void render_matrix_set_identity(void *matrix);
 extern void render_matrix_pop(void);
 extern void render_matrix_push(void);
@@ -352,15 +319,15 @@ extern void render_texture_copy_image_out(s32 index, void *buffer);
 extern s32 render_texture_upload_part(s32 index, void *source, u32 width, u32 size);
 extern s32 render_texture_select_list(void *resource);
 
-s32 route_marker_proximity_label(Fn800E126CRoute *route);
-void marker_name_label_draw(Fn800E1634State *state, Fn800E1634Object *object);
-void marker_label_place_and_fade(Fn800E178CState *state, Fn800E178CObject *object);
-s32 directions_within_35_degrees(VectorPair *vector, DirectionSource *source);
+s32 route_marker_proximity_label(RouteMarkerProximityLabelRoute *route);
+void marker_name_label_draw(MarkerNameLabelDrawState *state, MarkerNameLabelDrawObject *object);
+void marker_label_place_and_fade(MarkerLabelPlaceAndFadeState *state, MarkerLabelPlaceAndFadeObject *object);
+s32 directions_within_35_degrees(CameraView *vector, DirectionSource *source);
 void minimap_toggle_on_start(void);
-void map_texture_copy_visited(Fn800E1A58State *state);
-s32 map_cells_mark_visited(Fn800E1E9CState *state);
-void minimap_task(Fn800E23B0Object *self);
-void minimap_destination_set(const Fn800E126CVec3 *vector, const Fn800E28D4Components *components);
+void map_texture_copy_visited(MapTextureCopyVisitedState *state);
+s32 map_cells_mark_visited(MapCellsMarkVisitedState *state);
+void minimap_task(MinimapTaskObject *self);
+void minimap_destination_set(const Vec3f *vector, const MinimapDestinationSetComponents *components);
 void map_display_switch_ship(u32 id);
 
 /* --- 0x800E126C: route marker proximity check and label display --- */
@@ -433,10 +400,10 @@ static inline s32 RouteFlagEnabled(s32 id)
     return 0;
 }
 
-static inline s32 IsWithinThreshold(Fn800E126CVec3 *target, Fn800E126CRoute *route)
+static inline s32 IsWithinThreshold(Vec3f *target, RouteMarkerProximityLabelRoute *route)
 {
-    Fn800E126CVec3 delta;
-    Fn800E126CVec3 point;
+    Vec3f delta;
+    Vec3f point;
 
     delta.x = route->position_38.x;
     delta.y = route->position_38.y;
@@ -448,7 +415,7 @@ static inline s32 IsWithinThreshold(Fn800E126CVec3 *target, Fn800E126CRoute *rou
     return vector_length(&delta) < world_marker_label_radius;
 }
 
-static inline s32 ActivateRoute(Fn800E126CRoute *route)
+static inline s32 ActivateRoute(RouteMarkerProximityLabelRoute *route)
 {
     PadRecord *row = pad_record_table[active_pad_index];
 
@@ -465,9 +432,9 @@ static inline s32 RouteIsActive(void)
     return marker_label_shown == 1 ? 1 : 0;
 }
 
-static inline void UpdateRouteDisplay(Fn800E126CRoute *route)
+static inline void UpdateRouteDisplay(RouteMarkerProximityLabelRoute *route)
 {
-    Fn800E126CRouteState *state = &world_marker_label_state;
+    WorldMarkerLabelState *state = &world_marker_label_state;
 
     marker_label_place_and_fade(state, route);
     if (!(0.0f >= route->alpha_258)) {
@@ -479,9 +446,9 @@ static inline void UpdateRouteDisplay(Fn800E126CRoute *route)
     }
 }
 
-s32 route_marker_proximity_label(Fn800E126CRoute *route)
+s32 route_marker_proximity_label(RouteMarkerProximityLabelRoute *route)
 {
-    Fn800E126CVectorPair *target;
+    CameraView *target;
     s32 result;
 
     result = 0;
@@ -498,14 +465,14 @@ s32 route_marker_proximity_label(Fn800E126CRoute *route)
     world_marker_label_radius = RouteThreshold(route->id_17A);
 
     if (IsWithinThreshold(&target->position, route) == 0) {
-        world_marker_label_state.direction_08 = -1;
-        world_marker_label_state.mode_00 = 2;
+        world_marker_label_state.direction = -1;
+        world_marker_label_state.mode = 2;
     } else if (directions_within_35_degrees(target, route) == 0) {
-        world_marker_label_state.direction_08 = -1;
-        world_marker_label_state.mode_00 = 2;
+        world_marker_label_state.direction = -1;
+        world_marker_label_state.mode = 2;
     } else {
-        world_marker_label_state.direction_08 = 1;
-        world_marker_label_state.mode_00 = 1;
+        world_marker_label_state.direction = 1;
+        world_marker_label_state.mode = 1;
         result = ActivateRoute(route);
     }
 
@@ -524,8 +491,8 @@ static inline const char *find_label(int id_wide)
     s32 i;
 
     for (i = 0; i < 0x24; i++) {
-        if (id == ((Fn800E1634Label *)&route_label_entries)[i].id_08) {
-            return ((Fn800E1634Label *)&route_label_entries)[i].text_04;
+        if (id == ((MarkerNameLabelDrawLabel *)&route_label_entries)[i].id_08) {
+            return ((MarkerNameLabelDrawLabel *)&route_label_entries)[i].text_04;
         }
     }
     return 0;
@@ -541,7 +508,7 @@ static inline const char *find_label(int id_wide)
  * Side effects: draws.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void marker_name_label_draw(Fn800E1634State *state, Fn800E1634Object *object)
+void marker_name_label_draw(MarkerNameLabelDrawState *state, MarkerNameLabelDrawObject *object)
 {
     f32 saved;
     const char *text;
@@ -580,9 +547,9 @@ void marker_name_label_draw(Fn800E1634State *state, Fn800E1634Object *object)
  * Side effects: writes both.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void marker_label_place_and_fade(Fn800E178CState *state, Fn800E178CObject *object)
+void marker_label_place_and_fade(MarkerLabelPlaceAndFadeState *state, MarkerLabelPlaceAndFadeObject *object)
 {
-    Fn800E126CVec3 position;
+    Vec3f position;
     f32 projected[2];
 
     position.x = object->position_38.x;
@@ -619,11 +586,11 @@ void marker_label_place_and_fade(Fn800E178CState *state, Fn800E178CObject *objec
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 directions_within_35_degrees(VectorPair *vector, DirectionSource *source) {
-    Fn800E126CVec3 transformed;
-    Fn800E126CVec3 input;
-    Fn800E126CVec3 transformed_copy;
-    Fn800E126CVec3 input_copy;
+s32 directions_within_35_degrees(CameraView *vector, DirectionSource *source) {
+    Vec3f transformed;
+    Vec3f input;
+    Vec3f transformed_copy;
+    Vec3f input_copy;
     s32 angle;
     s32 other_angle;
     s32 difference;
@@ -632,17 +599,17 @@ s32 directions_within_35_degrees(VectorPair *vector, DirectionSource *source) {
     transformed.x = source->direction.x;
     transformed.y = source->direction.y;
     transformed.z = source->direction.z;
-    input.x = vector->transform_input.x;
-    input.y = vector->transform_input.y;
-    input.z = vector->transform_input.z;
+    input.x = vector->position.x;
+    input.y = vector->position.y;
+    input.z = vector->position.z;
     vector_add_in_place(&transformed, &input);
 
     transformed_copy.x = transformed.x;
     transformed_copy.y = transformed.y;
     transformed_copy.z = transformed.z;
-    input_copy.x = vector->angle_input.x;
-    input_copy.y = vector->angle_input.y;
-    input_copy.z = vector->angle_input.z;
+    input_copy.x = vector->offset_0C.x;
+    input_copy.y = vector->offset_0C.y;
+    input_copy.z = vector->offset_0C.z;
 
     angle = angle_yaw_of_xz(transformed.x, transformed.z);
     other_angle = angle_yaw_of_xz(input_copy.x, input_copy.z);
@@ -706,7 +673,7 @@ void minimap_toggle_on_start(void) {
 
 /* --- 0x800E1A58: copy the visited cells of the map texture --- */
 
-#define TYPE_DATA_800E1A58(state) ((Fn800E1A58TypeData *)HOST(((Fn800E1A58Container *)HOST((state)->container))->type_data))
+#define TYPE_DATA_800E1A58(state) ((MapTextureCopyVisitedTypeData *)HOST(((MapTextureCopyVisitedContainer *)HOST((state)->container))->type_data))
 
 #define TILE_OFFSET(x, y, width) ((x) % 4 + (x) / 4 * 16 + (width) * 4 * ((y) / 4) + (y) % 4 * 4)
 
@@ -734,9 +701,9 @@ void minimap_toggle_on_start(void) {
  * destination image.  The cell flags start at parameter 16 of the state's type
  * data (0 when the list is shorter); each cell covers (width / 16) square pixels.
  */
-void map_texture_copy_visited(Fn800E1A58State *state)
+void map_texture_copy_visited(MapTextureCopyVisitedState *state)
 {
-    Fn800E1A58Texture *texture;
+    MapTextureCopyVisitedTexture *texture;
     s32 column;
     s32 row;
     s32 x;
@@ -748,7 +715,7 @@ void map_texture_copy_visited(Fn800E1A58State *state)
     u32 enabled;
     u32 offset;
 
-    texture = (Fn800E1A58Texture *)HOST(state->texture);
+    texture = (MapTextureCopyVisitedTexture *)HOST(state->texture);
     bit = TYPE_DATA_800E1A58(state)->count > 15 ? TYPE_DATA_800E1A58(state)->params[15] : 0;
     dest = (u16 *)HOST(state->dest);
     source = (u16 *)HOST(state->source);
@@ -772,7 +739,7 @@ void map_texture_copy_visited(Fn800E1A58State *state)
 
 /* --- 0x800E1E9C: mark the player's map cells as visited --- */
 
-#define TYPE_DATA_800E1E9C(state) ((Fn800E1A58TypeData *)HOST(((Fn800E1E9CContainer *)HOST((state)->container))->type_data))
+#define TYPE_DATA_800E1E9C(state) ((MapTextureCopyVisitedTypeData *)HOST(((MapCellsMarkVisitedContainer *)HOST((state)->container))->type_data))
 
 #define STATE_PARAM_800E1E9C(state, n)                                                   \
     (TYPE_DATA_800E1E9C(state)->count > (n) - 1                                         \
@@ -795,7 +762,7 @@ void map_texture_copy_visited(Fn800E1A58State *state)
 /* Parameter n (1-based) of the state's type data, or 0 when the list is shorter. */
 
 /* Sets the flag bit of the 16x16 map cell that contains world position (x, z). */
-static inline void fn_800E1E9C_mark_cell(Fn800E1E9CState *state, f32 x, f32 z)
+static inline void fn_800E1E9C_mark_cell(MapCellsMarkVisitedState *state, f32 x, f32 z)
 {
     s32 cell_x = (s32)x / 8;
     s32 cell_z = (s32)z / 8;
@@ -815,10 +782,10 @@ static inline void fn_800E1E9C_mark_cell(Fn800E1E9CState *state, f32 x, f32 z)
         1u << ((cell_x + STATE_PARAM_800E1E9C(state, 16) + cell_z * 16) & 31);
 }
 
-s32 map_cells_mark_visited(Fn800E1E9CState *state)
+s32 map_cells_mark_visited(MapCellsMarkVisitedState *state)
 {
-    Fn800E126CVec3 transformed;
-    Fn800E126CVec3 position;
+    Vec3f transformed;
+    Vec3f position;
     f32 matrix[4][4];
     f32 x_offset;
     f32 z_offset;
@@ -826,8 +793,8 @@ s32 map_cells_mark_visited(Fn800E1E9CState *state)
     f32 z;
     u32 rotation;
 
-    minimap_point_from_world(STATE_PARAM_800E1E9C(state, 14), state, &position.x, &position.z, player_actor->x,
-                player_actor->y, player_actor->z);
+    minimap_point_from_world(STATE_PARAM_800E1E9C(state, 14), state, &position.x, &position.z, player_actor->position.x,
+                player_actor->position.y, player_actor->position.z);
 
     x_offset = 64.0f + (f32)STATE_PARAM_800E1E9C(state, 11);
     z_offset = 64.0f + (f32)STATE_PARAM_800E1E9C(state, 12);
@@ -856,13 +823,13 @@ s32 map_cells_mark_visited(Fn800E1E9CState *state)
 
 /* --- 0x800E23B0: the field minimap task ("kmap") --- */
 
-#define MID(owner) ((Fn800E23B0Mid *)HOST((owner)->mid_1C8))
+#define MID(owner) ((MinimapTaskMid *)HOST((owner)->mid_1C8))
 
-#define TABLE(owner) ((Fn800E23B0Table *)HOST(MID(owner)->table_20))
+#define TABLE(owner) ((MinimapTaskTable *)HOST(MID(owner)->table_20))
 
-#define INPUT(owner) ((Fn800E23B0Input *)HOST(MID(owner)->input_10))
+#define INPUT(owner) ((MinimapTaskInput *)HOST(MID(owner)->input_10))
 
-#define ENTRIES(table) ((Fn800E23B0Resource *)HOST((table)->resource_00))
+#define ENTRIES(table) ((MinimapTaskResource *)HOST((table)->resource_00))
 
 #define FRONT(owner) ((u32 *)HOST((owner)->front_260))
 
@@ -910,9 +877,9 @@ s32 map_cells_mark_visited(Fn800E1E9CState *state)
 /* The definition's parameter order: the decomp's float-first order only matched it on
  * ABIs that pass floats and integers in separate registers. */
 
-void minimap_task(Fn800E23B0Object *self)
+void minimap_task(MinimapTaskObject *self)
 {
-    Fn800E23B0Owner *owner = self->owner_24;
+    MinimapTaskOwner *owner = self->owner_24;
     s32 size;
     f32 out_y;
     f32 out_x;
@@ -922,13 +889,13 @@ void minimap_task(Fn800E23B0Object *self)
     case 0xFE:
         self->priority_20 = -1.0799999f;
         if (TABLE(owner) != 0) {
-            Fn800E23B0Table *table;
-            Fn800E23B0Pixels *pixels;
+            MinimapTaskTable *table;
+            MinimapTaskPixels *pixels;
             texture_cache_register_list(TABLE(owner));
-            pixels = &((Fn800E23B0Image *)HOST(((Fn800E23B0Header *)HOST(ENTRIES(TABLE(owner))->header_08))->image_0C))->pixels_04;
+            pixels = &((MinimapTaskImage *)HOST(((MinimapTaskHeader *)HOST(ENTRIES(TABLE(owner))->header_08))->image_0C))->pixels_04;
             owner->pixels_23C = GUEST(pixels);
             table = TABLE(owner);
-            size = ((Fn800E23B0Payload *)HOST(((Fn800E23B0Slot *)HOST(ENTRIES(table)->slot_14))->payload_0C))->size_18;
+            size = ((MinimapTaskPayload *)HOST(((MinimapTaskSlot *)HOST(ENTRIES(table)->slot_14))->payload_0C))->size_18;
             if (table->state_04 > 2) {
                 if (size < pixels->width_0C * pixels->height_10 * 2) {
                     owner->front_260 = 0;
@@ -956,7 +923,7 @@ void minimap_task(Fn800E23B0Object *self)
                     render_texture_upload_part(1, FRONT(owner), owner->width_20C, owner->size_210);
                 }
                 {
-                    Fn800E23B0Owner **slot = minimap_slots;
+                    MinimapTaskOwner **slot = minimap_slots;
                     s32 i;
                     for (i = 0; i < 10; slot++, i++) {
                         if (*slot == 0) {
@@ -984,7 +951,7 @@ void minimap_task(Fn800E23B0Object *self)
         self->state_19 = 2;
         /* fallthrough */
     case 2:
-        if ((*(void * *)&player_actor) != 0 && ((*(Fn800E23B0Global *)&event_flag_bits).flags_88 & 0x40) == 0 && message_window_is_showing() != 1 && ship_map_shown == owner->id_17A) {
+        if ((*(void * *)&player_actor) != 0 && ((*(MinimapTaskGlobal *)&event_flag_bits).flags_88 & 0x40) == 0 && message_window_is_showing() != 1 && ship_map_shown == owner->id_17A) {
             f32 step;
             for (step = 0.0f; step < 2.0f; step += 1.0f) {
                 if (step == 1.0f && owner->back_264 != 0 && owner->front_260 != 0 && map_cells_mark_visited(owner) == 1) {
@@ -1020,7 +987,7 @@ void minimap_task(Fn800E23B0Object *self)
             texture_cache_release_list(TABLE(owner), 0);
         }
         if (TABLE(owner)->state_04 > 2 && owner->front_260 != 0) {
-            Fn800E23B0Owner **slot = minimap_slots;
+            MinimapTaskOwner **slot = minimap_slots;
             s32 i;
             for (i = 0; i < 10; slot++, i++) {
                 if (*slot == owner) {
@@ -1054,8 +1021,8 @@ void minimap_task(Fn800E23B0Object *self)
  * Side effects: writes minimap_destination, minimap_destination_colour and minimap_dirty.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void minimap_destination_set(const Fn800E126CVec3 *vector,
-                 const Fn800E28D4Components *components) {
+void minimap_destination_set(const Vec3f *vector,
+                 const MinimapDestinationSetComponents *components) {
     u32 packed;
 
     ((f32 *)&minimap_destination)[0] = vector->x;
@@ -1072,7 +1039,7 @@ void minimap_destination_set(const Fn800E126CVec3 *vector,
 
 /* --- 0x800E2924: switch the map display to a ship's map --- */
 
-#define RESOURCE(route) ((Fn800E2924Resource *)HOST(((Fn800E2924Group *)HOST((route)->group_1C8))->resource_20))
+#define RESOURCE(route) ((MapDisplaySwitchShipResource *)HOST(((MapDisplaySwitchShipGroup *)HOST((route)->group_1C8))->resource_20))
 
 /*
  * Departure from the decomp: the map actor (the task's 0x270-byte payload) keeps its retail layout, so its field
@@ -1091,8 +1058,8 @@ void minimap_destination_set(const Fn800E126CVec3 *vector,
  */
 
 void map_display_switch_ship(u32 id) {
-    Fn800E2924Ship *ship;
-    Fn800E2924Route *route;
+    MapDisplaySwitchShipShip *ship;
+    MapDisplaySwitchShipRoute *route;
 
     ship = field_record_spawned_object(id);
     if (ship == 0) {

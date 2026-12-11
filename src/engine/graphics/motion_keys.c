@@ -11,6 +11,7 @@
  */
 
 #include "motion_state.h"
+#include "vec3f.h"
 
 typedef unsigned int u32;
 
@@ -42,14 +43,8 @@ typedef struct TrackEntry {
     char pad_04[0xC];
 } TrackEntry;
 
-typedef struct TrackVec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} TrackVec3;
-
 typedef void (*Fn80006DA0Callback)(TrackEntry *table, u32 index,
-                                   u32 count, TrackVec3 *out);
+                                   u32 count, Vec3f *out);
 
 typedef void (*Fn80006F1CCallback)(TrackEntry *table, u32 index,
                                    u32 count, void *out);
@@ -84,9 +79,9 @@ void motion_keys_spline_f32(FloatKey *keys, u32 index, u32 count, f32 *out);
 void motion_keys_linear_s32(AngleKey *keys, u32 index, u32 count, s32 *out);
 void motion_keys_linear_f32(FloatKey *keys, u32 index, u32 count, f32 *out);
 void motion_sampler_next_node(void);
-s32 motion_sampler_scale_channel(TrackVec3 *out, s32 callback_index);
+s32 motion_sampler_scale_channel(Vec3f *out, s32 callback_index);
 s32 motion_sampler_rotation_channel(void *out, s32 callback_index);
-s32 motion_sampler_position_channel(TrackVec3 *out, s32 callback_index);
+s32 motion_sampler_position_channel(Vec3f *out, s32 callback_index);
 void motion_sampler_select(MotionHeader *anim, f32 frame);
 
 /* --- 0x80006618: interpolate s32 motion keys by a Catmull-Rom spline --- */
@@ -316,7 +311,7 @@ void motion_sampler_next_node(void)
  * into three floats. Without keys the output is lbl_80348038 and the result 0.
  */
 
-s32 motion_sampler_scale_channel(TrackVec3 *out, s32 callback_index) {
+s32 motion_sampler_scale_channel(Vec3f *out, s32 callback_index) {
     u32 selector;
     TrackEntry *table;
     u32 count;
@@ -430,7 +425,7 @@ s32 motion_sampler_rotation_channel(void *out, s32 callback_index) {
  * lbl_80348058 and the result 0.
  */
 
-s32 motion_sampler_position_channel(TrackVec3 *out, s32 callback_index) {
+s32 motion_sampler_position_channel(Vec3f *out, s32 callback_index) {
     TrackEntry *table;
     u32 count;
     u32 low;

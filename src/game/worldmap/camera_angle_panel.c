@@ -11,23 +11,23 @@ typedef unsigned char u8;
 typedef unsigned int u32;
 typedef float f32;
 
-typedef struct Fn8016BF54Item {
+typedef struct CameraAnglePanelDisplayItem {
     u8 pad_00[0x14];
     f32 x_14;
     f32 y_18;
-} Fn8016BF54Item;
+} CameraAnglePanelDisplayItem;
 
-typedef struct Fn8016BF54Arg {
-    Fn8016BF54Item *list;
+typedef struct CameraAnglePanelDisplayArg {
+    CameraAnglePanelDisplayItem *list;
     f32 x;
     f32 y;
     u32 flags;
     u32 mode;
     f32 scale_x;
     f32 scale_y;
-} Fn8016BF54Arg;
+} CameraAnglePanelDisplayArg;
 
-typedef struct Fn8016BF54Record {
+typedef struct CameraAnglePanelDisplayRecord {
     s8 visible_00;
     u8 pad_01[3];
     f32 x_04;
@@ -36,13 +36,13 @@ typedef struct Fn8016BF54Record {
     s32 rise_24;
     u8 pad_28[0x14];
     s32 drop_3C;
-} Fn8016BF54Record;
+} CameraAnglePanelDisplayRecord;
 
-typedef struct Fn8016BF54Owner {
+typedef struct CameraAnglePanelDisplayOwner {
     u8 pad_00[0x24];
-    Fn8016BF54Record *record_24;
-    Fn8016BF54Item **items_28;
-} Fn8016BF54Owner;
+    CameraAnglePanelDisplayRecord *record_24;
+    CameraAnglePanelDisplayItem **items_28;
+} CameraAnglePanelDisplayOwner;
 
 extern unsigned char lbl_802E725C[];
 extern unsigned char lbl_802E72AC[];
@@ -70,10 +70,10 @@ extern u8 *camera_angle_panel_node;
 extern void *task_layer4;
 
 extern void textured_rect_draw_2d(void *resource, u32 color, f32 x, f32 y, f32 depth, f32 width, f32 height, f32 u, f32 v, f32 du, f32 dv);
-extern void sprite_group_draw_slot3(Fn8016BF54Arg *arg);
-extern void sprite_group_draw_slot2(Fn8016BF54Arg *arg);
-extern void sprite_group_draw_slot1(Fn8016BF54Arg *arg);
-extern void sprite_group_draw_slot0(Fn8016BF54Arg *arg);
+extern void sprite_group_draw_slot3(CameraAnglePanelDisplayArg *arg);
+extern void sprite_group_draw_slot2(CameraAnglePanelDisplayArg *arg);
+extern void sprite_group_draw_slot1(CameraAnglePanelDisplayArg *arg);
+extern void sprite_group_draw_slot0(CameraAnglePanelDisplayArg *arg);
 extern int camera_angle_panel_step(void);
 extern void draw_context_pop(s32 mode);
 extern void draw_context_push(void *context);
@@ -119,20 +119,20 @@ void camera_angle_panel_set_done(int value_wide);
 void camera_angle_panel_display(void)
 {
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT); /* skies: --widescreen edge pin */
-    Fn8016BF54Arg arg;
+    CameraAnglePanelDisplayArg arg;
     u8 context[0x2C];
-    Fn8016BF54Owner *owner;
+    CameraAnglePanelDisplayOwner *owner;
     f32 saved_x;
     f32 saved_y;
     s32 i;
 
     for (i = 0; i < 5; i++) {
-        owner = (*(Fn8016BF54Owner * *)&camera_angle_panel_node);
+        owner = (*(CameraAnglePanelDisplayOwner * *)&camera_angle_panel_node);
         arg.list = owner->items_28[i];
         saved_x = arg.list->x_14;
         saved_y = arg.list->y_18;
         arg.list->x_14 = owner->record_24->x_04 + saved_x;
-        arg.list->y_18 = (*(Fn8016BF54Owner * *)&camera_angle_panel_node)->record_24->y_08 + (*(Fn8016BF54Owner * *)&camera_angle_panel_node)->items_28[i]->y_18;
+        arg.list->y_18 = (*(CameraAnglePanelDisplayOwner * *)&camera_angle_panel_node)->record_24->y_08 + (*(CameraAnglePanelDisplayOwner * *)&camera_angle_panel_node)->items_28[i]->y_18;
         arg.x = 0.001f * (f32)i + (-1.3f);
         arg.y = 1.0f;
         arg.flags = 0;
@@ -141,14 +141,14 @@ void camera_angle_panel_display(void)
         arg.scale_y = 1.0f;
         switch (i) {
         case 0:
-            arg.y = (f32)(*(Fn8016BF54Owner * *)&camera_angle_panel_node)->record_24->drop_3C;
+            arg.y = (f32)(*(CameraAnglePanelDisplayOwner * *)&camera_angle_panel_node)->record_24->drop_3C;
             break;
         case 2:
         case 3:
-            arg.y = (f32)-(*(Fn8016BF54Owner * *)&camera_angle_panel_node)->record_24->rise_24;
+            arg.y = (f32)-(*(CameraAnglePanelDisplayOwner * *)&camera_angle_panel_node)->record_24->rise_24;
             break;
         }
-        switch ((*(Fn8016BF54Owner * *)&camera_angle_panel_node)->record_24->visible_00) {
+        switch ((*(CameraAnglePanelDisplayOwner * *)&camera_angle_panel_node)->record_24->visible_00) {
         case 0:
             sprite_group_draw_slot0(&arg);
             break;

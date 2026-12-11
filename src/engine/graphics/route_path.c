@@ -9,16 +9,11 @@
  * an object at each record.
  */
 
+#include "vec3f.h"
 typedef signed int s32;
 typedef float f32;
 typedef signed short s16;
 typedef unsigned char u8;
-
-typedef struct RouteVec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} RouteVec3;
 
 typedef struct RouteVec4 {
     f32 x;
@@ -65,10 +60,10 @@ typedef struct PlacedObject {
 } PlacedObject;
 
 typedef struct RouteKeyframe {
-    RouteVec3 position;
-    RouteVec3 position_step;
-    RouteVec3 rotation;
-    RouteVec3 rotation_step;
+    Vec3f position;
+    Vec3f position_step;
+    Vec3f rotation;
+    Vec3f rotation_step;
     RouteVec4 scale;
     RouteVec4 scale_step;
 } RouteKeyframe;
@@ -84,7 +79,7 @@ typedef struct RouteCurveKey {
 } RouteCurveKey;
 
 typedef struct RouteCurvePoint {
-    RouteVec3 position;
+    Vec3f position;
     f32 rotation;
     f32 scale;
 } RouteCurvePoint;
@@ -96,7 +91,7 @@ typedef struct RouteCurveSource {
 } RouteCurveSource;
 
 typedef struct RouteBezier {
-    RouteVec3 *points;
+    Vec3f *points;
     s32 *count;
     s32 degree;
 } RouteBezier;
@@ -114,10 +109,10 @@ typedef struct EffectResource {
 extern void arena_free_list0_clone(void *block);
 extern void *arena_allocate_tracked(s32 size);
 extern void route_object_draw_plain_wrapped(PlacedObject *route);
-extern void curve_bezier_any_degree(f32 t, RouteVec3 *control, RouteVec3 *out, RouteBezier *curve);
+extern void curve_bezier_any_degree(f32 t, Vec3f *control, Vec3f *out, RouteBezier *curve);
 extern f32 math_signed_sqrt(double value);
 
-s32 route_path_sample(RouteVec3 *out0, RouteVec3 *out1, RouteVec4 *out2, f32 position, PathSamples *table);
+s32 route_path_sample(Vec3f *out0, Vec3f *out1, RouteVec4 *out2, f32 position, PathSamples *table);
 void route_path_place_objects(PlacedObject *route, PathPlacements *path);
 void route_path_set_steps(RoutePath *path, f32 frame);
 void route_path_fill_rotations(RoutePath *path, RouteCurveKey *keys, s32 key_count);
@@ -128,7 +123,7 @@ EffectResource *route_path_build_from_curve_record(EffectRecord *record, s32 arg
 /* --- 0x801DE6F0: sample a path at a position --- */
 
 #pragma STDC FP_CONTRACT ON /* skies: on */
-s32 route_path_sample(RouteVec3 *out0, RouteVec3 *out1,
+s32 route_path_sample(Vec3f *out0, Vec3f *out1,
                 RouteVec4 *out2, f32 position,
                 PathSamples *table) {
     PathSample *entry;
@@ -404,11 +399,11 @@ s32 route_path_build_from_curve(RoutePath *path, RouteCurveSource *source, s32 s
 {
     f32 progress;
     RouteCurvePoint *last;
-    RouteVec3 *control;
+    Vec3f *control;
     RouteBezier curve;
     RouteVec4 zero = {0.0f, 0.0f, 0.0f, 0.0f};
     s32 control_count;
-    RouteVec3 *out;
+    Vec3f *out;
     RouteCurvePoint *point;
     RouteKeyframe *record;
     f32 dx;
@@ -431,7 +426,7 @@ s32 route_path_build_from_curve(RoutePath *path, RouteCurveSource *source, s32 s
     }
 
     control_count = smooth != 0 ? count + (count - 2) * 2 : count;
-    control = arena_allocate_tracked(control_count * sizeof(RouteVec3) + count * sizeof(f32));
+    control = arena_allocate_tracked(control_count * sizeof(Vec3f) + count * sizeof(f32));
     if (control == 0) {
         return 0;
     }

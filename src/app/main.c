@@ -26,7 +26,7 @@ static const char usage[] =
     "launcher, or with the path to a disc image:\n"
     "    skies-eternal --disc <path to .iso, .gcm, .rvz or .ciso> [--font <font_western.bin>] [--frames <n>]\n"
     "                  [--press <frame:buttons[:hold],...>] [--capture <frame,...> [--capture-dir <dir>]]\n"
-    "                  [--dump-textures <dir>] [--cheat <file>] [--card-dir <dir>] [--save-anywhere] [--load-where-saved] [--save-files] [--import-card <file>] [--quick-ladders] [--quick-doors] [--quick-diving] [--fast-forward <n>] [--battle-speed <n>] [--camera-control[=inverted]] [--no-encounters] [--encounters-from <frame>]\n"
+    "                  [--dump-textures <dir>] [--cheat <file>] [--card-dir <dir>] [--save-anywhere] [--load-where-saved] [--save-files] [--import-card <file>] [--quick-ladders] [--quick-doors] [--quick-diving] [--quick-moonfish] [--fast-forward <n>] [--battle-speed <n>] [--camera-control[=inverted]] [--no-encounters] [--encounters-from <frame>]\n"
     "                  [--encounter-rate <r>[,<r>]] [--exp-rate <r>] [--gold-rate <r>] [--magic-exp-rate <r>] [--hold-b-skips-battles]\n"
     "                  [--sound-test <song[:variant]>] [--dump-audio <file.wav> [--dump-seconds <n>]]\n"
     "                  [--dreamcast-music <dir>]\n"
@@ -82,8 +82,10 @@ static const char usage[] =
     "--quick-ladders climbs ladders and ropes twice as fast, each rung ending where the\n"
     "console's does; --quick-doors fast-forwards a door or exit the player starts (twice\n"
     "as fast, the sound pitched up; only under --fast --pace, and the game's frames are\n"
-    "unchanged); --quick-diving walks faster in the diving suit. All three are off by\n"
-    "default; docs/quick-move.md has the details.\n\n"
+    "unchanged); --quick-diving walks faster in the diving suit; --quick-moonfish feeds\n"
+    "Maria's bird every Moonfish you carry in one go, up to its next change or story scene,\n"
+    "each fish's gift still given. All four are off by default; docs/quick-move.md has the\n"
+    "details.\n\n"
     "--fast-forward <2|3|4> runs the game that many times as fast while L1 (LB) or Tab is\n"
     "held; --battle-speed <2|3|4> runs battles and ship battles that fast, the right stick's\n"
     "click or the ` key turning it off and on. The music keeps its tempo and pitch and no\n"
@@ -533,6 +535,9 @@ int main(int argc, char *argv[]) {
     }
     if (flag(argc, argv, "--quick-diving")) {
         skies_quick_diving_enable();
+    }
+    if (flag(argc, argv, "--quick-moonfish")) {
+        skies_quick_moonfish_enable();
     }
     /* Fast-forward (src/features/fastforward, docs/fast-forward.md), off by default. */
     if (argument(argc, argv, "--fast-forward") != NULL &&

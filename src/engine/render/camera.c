@@ -11,23 +11,18 @@
  * their address names.
  */
 
+#include "vec3f.h"
 typedef float f32;
 typedef signed int s32;
 typedef signed short s16;
 typedef unsigned int u32;
 typedef unsigned short u16;
 
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-
 typedef f32 Matrix34[3][4];
 
 typedef struct Camera {
-    Vec3 position;
-    Vec3 vector; /* towards the target, or with mode 2 the target itself */
+    Vec3f position;
+    Vec3f vector; /* towards the target, or with mode 2 the target itself */
     s16 roll;
     s16 angle;   /* the view angle; 0x2AAA is 60 degrees */
     u32 mode;
@@ -47,7 +42,7 @@ extern void material_multiply_matrix_onto(void *src, void *dst);
 extern int skies_frame_rate_pictures(void);
 extern void skies_frame_rate_view(const float *view);
 
-void render_camera_build_view_matrix(Vec3 *eye, Vec3 *target, Vec3 *up);
+void render_camera_build_view_matrix(Vec3f *eye, Vec3f *target, Vec3f *up);
 void render_camera_roll_view(s32 angle);
 
 /* --- 0x8028B880: build the view matrix from an eye, a target and an up vector --- */
@@ -62,7 +57,7 @@ static inline f32 inverse_length(f32 x, f32 y, f32 z)
     return scale;
 }
 
-void render_camera_build_view_matrix(Vec3 *eye, Vec3 *target, Vec3 *up)
+void render_camera_build_view_matrix(Vec3f *eye, Vec3f *target, Vec3f *up)
 {
     Matrix34 view;
     f32 (*m)[4];
@@ -170,7 +165,7 @@ void render_camera_clear_view_slot(void) {
  */
 void render_camera_look_through(Camera *__restrict camera)
 {
-    Vec3 position;
+    Vec3f position;
 
     if (camera->mode == 2) {
         position.x = camera->vector.x;
@@ -181,7 +176,7 @@ void render_camera_look_through(Camera *__restrict camera)
         position.y = camera->position.y + camera->vector.y;
         position.z = camera->position.z + camera->vector.z;
     }
-    render_camera_build_view_matrix(&camera->position, &position, (Vec3 *)camera_up_vector);
+    render_camera_build_view_matrix(&camera->position, &position, (Vec3f *)camera_up_vector);
     render_camera_roll_view(camera->roll);
     view_set_field_of_view(camera->angle);
     if (skies_frame_rate_pictures() != 0) {

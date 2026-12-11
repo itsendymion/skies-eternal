@@ -15,17 +15,12 @@
  * differently; SceneLight is the one to keep.
  */
 
+#include "vec3f.h"
 typedef signed int s32;
 typedef float f32;
 typedef unsigned char u8;
 typedef unsigned int skies_size_t;
 typedef unsigned int u32;
-
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
 
 typedef struct LightFields {
     u8 pad0[4];
@@ -175,7 +170,7 @@ extern void simple_light2_set_gains(f32, f32);
 extern void simple_light2_set_direction(f32, f32, f32);
 extern void* memcpy(void*, const void*, skies_size_t);
 
-void scene_light_direction_angles(Vec3 *vector, s32 rotation[3]);
+void scene_light_direction_angles(Vec3f *vector, s32 rotation[3]);
 void scene_light_set_numbered(s32 index, s32 selector, f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, f32 x2, f32 y2);
 void scene_light_set_directional(s32 selector, f32 first, f32 second, f32 third, f32 fourth, f32 fifth, f32 sixth);
 void scene_light_set_colour(s32 selector, f32 x, f32 y, f32 z);
@@ -190,7 +185,7 @@ void scene_light_set_defaults(void);
 
 /* --- 0x801D9634: a direction as rotation angles --- */
 
-void scene_light_direction_angles(Vec3 *vector, s32 rotation[3]) {
+void scene_light_direction_angles(Vec3f *vector, s32 rotation[3]) {
     f32 horizontal;
     f32 total;
     f32 angle;

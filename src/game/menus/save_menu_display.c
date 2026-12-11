@@ -7,6 +7,8 @@
 #include "card_menu.h"
 #include "widescreen_pin.h" /* skies: --widescreen edge pins */
 #include "panel_record.h"
+#include "sprite.h"
+#include "coloured_vertex.h"
 
 typedef unsigned char u8;
 
@@ -19,22 +21,13 @@ typedef signed char s8;
 
 typedef struct Fn801A68C4Resource Fn801A68C4Resource;
 
-typedef struct List {
-  void *sources, *models;
-  u32 count;
-} List;
-
 typedef struct Draw {
-  List *list;
+  SpriteGroup *list;
   float z, rgb, alpha;
   void *resource;
   u32 color_source;
   u16 flags;
 } Draw;
-
-typedef struct Resources {
-  void *slots[10];
-} Resources;
 
 typedef struct Object {
   u8 pad0[8];
@@ -45,19 +38,19 @@ typedef struct Object {
   void *payload;
 } Object;
 
-typedef struct Fn801A4DCCObject {
+typedef struct SaveDisplayFadeCreateObject {
     u8 pad_00[0x19];
     u8 field_19;
     u8 pad_1A[0x0A];
     float *value_24;
-} Fn801A4DCCObject;
+} SaveDisplayFadeCreateObject;
 
-typedef struct Fn801A4E58ParentPayload {
+typedef struct SaveDisplayFadeTaskParentPayload {
     u8 pad_00[0x18];
     f32 field_18;
-} Fn801A4E58ParentPayload;
+} SaveDisplayFadeTaskParentPayload;
 
-typedef struct Fn801A4E58Object {
+typedef struct SaveDisplayFadeTaskObject {
     u8 pad_00[0x08];
     SkiesTask *parent_08;
     u8 pad_0c[0x8];
@@ -65,13 +58,13 @@ typedef struct Fn801A4E58Object {
     u8 state_19;
     u8 pad_1a[0x0a];
     f32 *value_24;
-} Fn801A4E58Object;
+} SaveDisplayFadeTaskObject;
 
-typedef struct Fn801A4F30Value24 {
+typedef struct SaveDisplayCreateTaskValue24 {
     u8 field_00;
-} Fn801A4F30Value24;
+} SaveDisplayCreateTaskValue24;
 
-typedef struct Fn801A4F30Value28 {
+typedef struct SaveDisplayCreateTaskValue28 {
     f32 value_00;
     f32 value_04;
     f32 value_08;
@@ -86,24 +79,24 @@ typedef struct Fn801A4F30Value28 {
     u8 field_40;
     u8 pad_41[0x13];
     u16 field_54;
-} Fn801A4F30Value28;
+} SaveDisplayCreateTaskValue28;
 
-typedef struct Fn801A4F30Object {
+typedef struct SaveDisplayCreateTaskObject {
     u8 pad_00[0x24];
-    Fn801A4F30Value24 *value_24;
-    Fn801A4F30Value28 *value_28;
-} Fn801A4F30Object;
+    SaveDisplayCreateTaskValue24 *value_24;
+    SaveDisplayCreateTaskValue28 *value_28;
+} SaveDisplayCreateTaskObject;
 
-typedef struct Fn801A4FFCParentPayload {
+typedef struct SaveDisplayFrameTaskParentPayload {
     u8 pad_00[0x1c];
     f32 field_1c;
-} Fn801A4FFCParentPayload;
+} SaveDisplayFrameTaskParentPayload;
 
-typedef struct Fn801A4FFCPayload24 {
+typedef struct SaveDisplayFrameTaskPayload24 {
     u8 mode;
-} Fn801A4FFCPayload24;
+} SaveDisplayFrameTaskPayload24;
 
-typedef struct Fn801A4FFCPayload28 {
+typedef struct SaveDisplayFrameTaskPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -116,25 +109,25 @@ typedef struct Fn801A4FFCPayload28 {
     f32 field_34;
     u8 pad_38[0x1c];
     u16 field_54;
-} Fn801A4FFCPayload28;
+} SaveDisplayFrameTaskPayload28;
 
-typedef struct Fn801A4FFCObject {
+typedef struct SaveDisplayFrameTaskObject {
     u8 pad_00[0x08];
     SkiesTask *parent_08;
     u8 pad_10[0x08];
     u8 flags_18;
     u8 state_19;
     u8 pad_1a[0x0a];
-    Fn801A4FFCPayload24 *payload_24;
-    Fn801A4FFCPayload28 *payload_28;
-} Fn801A4FFCObject;
+    SaveDisplayFrameTaskPayload24 *payload_24;
+    SaveDisplayFrameTaskPayload28 *payload_28;
+} SaveDisplayFrameTaskObject;
 
-typedef struct Fn801A4FFCResourceEntry {
+typedef struct SaveDisplayFrameTaskResourceEntry {
     GuestPtr field_00;
     u32 field_04;
-} Fn801A4FFCResourceEntry;
+} SaveDisplayFrameTaskResourceEntry;
 
-typedef struct Fn801A4FFCEvent {
+typedef struct SaveDisplayFrameTaskEvent {
     void *resource;
     void *owner;
     u32 field_08;
@@ -147,9 +140,9 @@ typedef struct Fn801A4FFCEvent {
     f32 field_24;
     u16 field_28;
     u16 field_2a;
-} Fn801A4FFCEvent;
+} SaveDisplayFrameTaskEvent;
 
-typedef struct Fn801A51A8Payload28 {
+typedef struct SaveDisplayCreateSiblingTaskPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -164,15 +157,15 @@ typedef struct Fn801A51A8Payload28 {
     u8 field_40;
     unsigned char pad_41[0x0B];
     void *field_4c;
-} Fn801A51A8Payload28;
+} SaveDisplayCreateSiblingTaskPayload28;
 
-typedef struct Fn801A51A8Object {
+typedef struct SaveDisplayCreateSiblingTaskObject {
     unsigned char pad_00[0x24];
-    Fn801A4F30Value24 *payload_24;
-    Fn801A51A8Payload28 *payload_28;
-} Fn801A51A8Object;
+    SaveDisplayCreateTaskValue24 *payload_24;
+    SaveDisplayCreateSiblingTaskPayload28 *payload_28;
+} SaveDisplayCreateSiblingTaskObject;
 
-typedef struct Fn801A5274Payload28 {
+typedef struct SaveDisplayTextWindowTaskPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -180,18 +173,18 @@ typedef struct Fn801A5274Payload28 {
     f32 field_34;
     u8 pad_38[0x14];
     void *field_4c;
-} Fn801A5274Payload28;
+} SaveDisplayTextWindowTaskPayload28;
 
-typedef struct Fn801A5274Object {
+typedef struct SaveDisplayTextWindowTaskObject {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1a[0x0a];
-    Fn801A4FFCPayload24 *payload_24;
-    Fn801A5274Payload28 *payload_28;
-} Fn801A5274Object;
+    SaveDisplayFrameTaskPayload24 *payload_24;
+    SaveDisplayTextWindowTaskPayload28 *payload_28;
+} SaveDisplayTextWindowTaskObject;
 
-typedef struct Fn801A53D4Payload28 {
+typedef struct SaveDisplaySlotRowCreatePayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -203,48 +196,48 @@ typedef struct Fn801A53D4Payload28 {
     u8 field_40;
     u8 pad_41[0x13];
     u16 field_54;
-} Fn801A53D4Payload28;
+} SaveDisplaySlotRowCreatePayload28;
 
-typedef struct Fn801A53D4Task {
+typedef struct SaveDisplaySlotRowCreateTask {
     u8 pad_00[0x24];
-    Fn801A4F30Value24 *payload_24;
-    Fn801A53D4Payload28 *payload_28;
-} Fn801A53D4Task;
+    SaveDisplayCreateTaskValue24 *payload_24;
+    SaveDisplaySlotRowCreatePayload28 *payload_28;
+} SaveDisplaySlotRowCreateTask;
 
-typedef struct Fn801A53D4Entry {
+typedef struct SaveDisplaySlotRowCreateEntry {
     f32 field_00;
     f32 field_04;
     f32 field_08;
     f32 field_0c;
     f32 field_10;
     f32 field_14;
-} Fn801A53D4Entry;
+} SaveDisplaySlotRowCreateEntry;
 
-typedef struct Fn801A54ACPayload24 {
+typedef struct SaveDisplayDrawSixItemRowPayload24 {
     u8 field_00;
     u8 pad_01[6];
     u8 field_07;
-} Fn801A54ACPayload24;
+} SaveDisplayDrawSixItemRowPayload24;
 
-typedef struct Fn801A54ACParentPayload {
+typedef struct SaveDisplayDrawSixItemRowParentPayload {
     u8 pad_00[0x07];
     u8 field_07;
     u8 pad_08[0x10];
     f32 field_18;
-} Fn801A54ACParentPayload;
+} SaveDisplayDrawSixItemRowParentPayload;
 
-typedef struct Fn801A54ACObject {
+typedef struct SaveDisplayDrawSixItemRowObject {
     u8 pad_00[0x08];
     SkiesTask *parent;
     u8 pad_10[0x08];
     u8 flags_18;
     u8 state_19;
     u8 pad_1a[0x0a];
-    Fn801A54ACPayload24 *payload_24;
-    Fn801A53D4Payload28 *payload_28;
-} Fn801A54ACObject;
+    SaveDisplayDrawSixItemRowPayload24 *payload_24;
+    SaveDisplaySlotRowCreatePayload28 *payload_28;
+} SaveDisplayDrawSixItemRowObject;
 
-typedef struct Fn801A5600Payload {
+typedef struct SaveDisplayDrawSlotRowTextPayload {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -252,44 +245,44 @@ typedef struct Fn801A5600Payload {
     f32 field_34;
     u8 pad_38[0x1c];
     u16 field_54;
-} Fn801A5600Payload;
+} SaveDisplayDrawSlotRowTextPayload;
 
-typedef struct Fn801A5600Object {
+typedef struct SaveDisplayDrawSlotRowTextObject {
     u8 pad_00[0x08];
     SkiesTask *parent;
     u8 pad_0c[0x1c];
-    Fn801A5600Payload *payload_28;
-} Fn801A5600Object;
+    SaveDisplayDrawSlotRowTextPayload *payload_28;
+} SaveDisplayDrawSlotRowTextObject;
 
-typedef struct Fn801A58A0Payload28 {
+typedef struct SaveDisplayDrawSlotStatusPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
     u8 pad_0c[0x28];
     f32 field_34;
-} Fn801A58A0Payload28;
+} SaveDisplayDrawSlotStatusPayload28;
 
-typedef struct Fn801A58A0ParentPayload {
+typedef struct SaveDisplayDrawSlotStatusParentPayload {
     u8 pad_00[0x18];
     f32 scale;
-} Fn801A58A0ParentPayload;
+} SaveDisplayDrawSlotStatusParentPayload;
 
-typedef struct Fn801A58A0Object {
+typedef struct SaveDisplayDrawSlotStatusObject {
     u8 pad_00[0x08];
     SkiesTask *parent;
     u8 pad_0c[0x18];
-    Fn801A4FFCPayload24 *payload_24;
-    Fn801A58A0Payload28 *payload_28;
-} Fn801A58A0Object;
+    SaveDisplayFrameTaskPayload24 *payload_24;
+    SaveDisplayDrawSlotStatusPayload28 *payload_28;
+} SaveDisplayDrawSlotStatusObject;
 
-typedef struct Fn801A58A0Entry {
+typedef struct SaveDisplayDrawSlotStatusEntry {
     u8 pad_00[0x04];
     u16 resource_mode;
     u16 icon_index;
     u32 elapsed;
     s16 value;
     s8 markers[4];
-} Fn801A58A0Entry;
+} SaveDisplayDrawSlotStatusEntry;
 
 typedef struct Event {
     void *list;
@@ -301,7 +294,7 @@ typedef struct Event {
     u16 flags;
 } Event;
 
-typedef struct Fn801A5BE8Payload28 {
+typedef struct SaveDisplayCreateTitledBoxTaskPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -314,15 +307,15 @@ typedef struct Fn801A5BE8Payload28 {
     u8 pad_41[0x0B];
     const char *field_4c;
     u8 pad_50[0x18];
-} Fn801A5BE8Payload28;
+} SaveDisplayCreateTitledBoxTaskPayload28;
 
-typedef struct Fn801A5BE8Object {
+typedef struct SaveDisplayCreateTitledBoxTaskObject {
     u8 pad_00[0x24];
-    Fn801A4F30Value24 *payload_24;
-    Fn801A5BE8Payload28 *payload_28;
-} Fn801A5BE8Object;
+    SaveDisplayCreateTaskValue24 *payload_24;
+    SaveDisplayCreateTitledBoxTaskPayload28 *payload_28;
+} SaveDisplayCreateTitledBoxTaskObject;
 
-typedef struct Fn801A5D08Payload28 {
+typedef struct SaveDisplayDrawTitledBoxPayload28 {
     f32 field_00;
     f32 field_04; /* the box's x (panel record) */
     unsigned char pad_08[0x1c];
@@ -333,20 +326,20 @@ typedef struct Fn801A5D08Payload28 {
     f32 field_34;
     unsigned char pad_38[0x14];
     void *field_4c;
-} Fn801A5D08Payload28;
+} SaveDisplayDrawTitledBoxPayload28;
 
-typedef struct Fn801A5D08 {
+typedef struct SaveDisplayDrawTitledBoxRecord {
     unsigned char pad_00[0x08];
     SkiesTask *parent_08;
     unsigned char pad_10[0x08];
     u8 flags_18;
     u8 state_19;
     unsigned char pad_1a[0x0a];
-    Fn801A4FFCPayload24 *payload_24;
-    Fn801A5D08Payload28 *payload_28;
-} Fn801A5D08;
+    SaveDisplayFrameTaskPayload24 *payload_24;
+    SaveDisplayDrawTitledBoxPayload28 *payload_28;
+} SaveDisplayDrawTitledBoxRecord;
 
-typedef struct Fn801A5EB4Payload28 {
+typedef struct SaveDisplayCreateChoiceBoxTaskPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -360,15 +353,15 @@ typedef struct Fn801A5EB4Payload28 {
     const char *field_4c;
     u8 pad_50[0x04];
     u16 field_54;
-} Fn801A5EB4Payload28;
+} SaveDisplayCreateChoiceBoxTaskPayload28;
 
-typedef struct Fn801A5EB4Object {
+typedef struct SaveDisplayCreateChoiceBoxTaskObject {
     u8 pad_00[0x24];
-    Fn801A4F30Value24 *payload_24;
-    Fn801A5EB4Payload28 *payload_28;
-} Fn801A5EB4Object;
+    SaveDisplayCreateTaskValue24 *payload_24;
+    SaveDisplayCreateChoiceBoxTaskPayload28 *payload_28;
+} SaveDisplayCreateChoiceBoxTaskObject;
 
-typedef struct Fn801A5FD8Payload28 {
+typedef struct SaveDisplayDrawChoiceBoxPayload28 {
     f32 field_00;
     f32 width;
     unsigned char pad_08[0x1c];
@@ -381,22 +374,22 @@ typedef struct Fn801A5FD8Payload28 {
     void *field_4c;
     u8 pad_50[4];
     unsigned short selector;
-} Fn801A5FD8Payload28;
+} SaveDisplayDrawChoiceBoxPayload28;
 
-typedef struct Fn801A5FD8 {
+typedef struct SaveDisplayDrawChoiceBoxRecord {
     unsigned char pad_00[0x08];
     SkiesTask *parent_08;
     unsigned char pad_10[0x08];
     u8 flags_18;
     u8 state_19;
     unsigned char pad_1a[0x0a];
-    Fn801A4FFCPayload24 *payload_24;
-    Fn801A5FD8Payload28 *payload_28;
-} Fn801A5FD8;
+    SaveDisplayFrameTaskPayload24 *payload_24;
+    SaveDisplayDrawChoiceBoxPayload28 *payload_28;
+} SaveDisplayDrawChoiceBoxRecord;
 
 typedef struct DrawChoice { GuestPtr resource; u32 count; } DrawChoice;
 
-typedef struct Fn801A6244Payload28 {
+typedef struct SaveDisplayCreateThreeItemTaskPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -413,15 +406,15 @@ typedef struct Fn801A6244Payload28 {
     const char *field_4c;
     u8 pad_50[0x04];
     u16 field_54;
-} Fn801A6244Payload28;
+} SaveDisplayCreateThreeItemTaskPayload28;
 
-typedef struct Fn801A6244Object {
+typedef struct SaveDisplayCreateThreeItemTaskObject {
     u8 pad_00[0x24];
-    Fn801A4F30Value24 *payload_24;
-    Fn801A6244Payload28 *payload_28;
-} Fn801A6244Object;
+    SaveDisplayCreateTaskValue24 *payload_24;
+    SaveDisplayCreateThreeItemTaskPayload28 *payload_28;
+} SaveDisplayCreateThreeItemTaskObject;
 
-typedef struct Fn801A6344Payload28 {
+typedef struct SaveDisplayDrawThreeItemBoxPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -435,95 +428,88 @@ typedef struct Fn801A6344Payload28 {
     void *field_4c;
     u8 pad_50[0x04];
     unsigned short field_54;
-} Fn801A6344Payload28;
+} SaveDisplayDrawThreeItemBoxPayload28;
 
-typedef struct Fn801A6344Object {
+typedef struct SaveDisplayDrawThreeItemBoxObject {
     u8 pad_00[0x08];
     SkiesTask *parent_08;
     u8 pad_10[0x08];
     u8 flags_18;
     u8 state_19;
     u8 pad_1a[0x0A];
-    Fn801A4FFCPayload24 *payload_24;
-    Fn801A6344Payload28 *payload_28;
-} Fn801A6344Object;
+    SaveDisplayFrameTaskPayload24 *payload_24;
+    SaveDisplayDrawThreeItemBoxPayload28 *payload_28;
+} SaveDisplayDrawThreeItemBoxObject;
 
-typedef struct Fn801A64B4Record {
+typedef struct CardMenuSetHelpTextRecord {
     u8 pad_00[0x4C];
     void *text_4c;
-} Fn801A64B4Record;
+} CardMenuSetHelpTextRecord;
 
-typedef struct Fn801A64E0Resource {
+typedef struct CardMenuFinishAnimationsResource {
     char pad_00[0x30];
     void *inner_28;
-} Fn801A64E0Resource;
+} CardMenuFinishAnimationsResource;
 
-typedef struct Fn801A64E0Owner {
+typedef struct CardMenuFinishAnimationsOwner {
     char pad_00[0x24];
     CardMenu *inner_24;
-} Fn801A64E0Owner;
+} CardMenuFinishAnimationsOwner;
 
-typedef struct Fn801A6650Inner {
+typedef struct CardMenuCloseDisplayInner {
     char pad_00[0x20C];
     GuestPtr slots_20C[16];
-} Fn801A6650Inner;
+} CardMenuCloseDisplayInner;
 
-typedef struct Fn801A6650Owner {
+typedef struct CardMenuCloseDisplayOwner {
     char pad_00[0x24];
-    Fn801A6650Inner *inner_24;
-} Fn801A6650Owner;
+    CardMenuCloseDisplayInner *inner_24;
+} CardMenuCloseDisplayOwner;
 
-typedef struct Fn801A66ACVertex {
-    f32 x;
-    f32 y;
-    f32 z;
-    u32 color;
-} Fn801A66ACVertex;
+typedef struct SaveDisplayDrawBlinkingCursorTriangle {
+    ColouredVertex vertices[3];
+} SaveDisplayDrawBlinkingCursorTriangle;
 
-typedef struct Fn801A66ACTriangle {
-    Fn801A66ACVertex vertices[3];
-} Fn801A66ACTriangle;
-
-typedef struct Fn801A66ACInner {
+typedef struct SaveDisplayDrawBlinkingCursorInner {
     u8 pad_00[0x44];
     u32 ticks_44;
-} Fn801A66ACInner;
+} SaveDisplayDrawBlinkingCursorInner;
 
-typedef struct Fn801A66ACPosition {
+typedef struct SaveDisplayDrawBlinkingCursorPosition {
     f32 field_00;
     f32 x_04;
     f32 y_08;
-} Fn801A66ACPosition;
+} SaveDisplayDrawBlinkingCursorPosition;
 
-typedef struct Fn801A66ACObject {
+typedef struct SaveDisplayDrawBlinkingCursorObject {
     u8 pad_00[0x24];
-    Fn801A66ACInner *inner_24;
-    Fn801A66ACPosition *position_28;
-} Fn801A66ACObject;
+    SaveDisplayDrawBlinkingCursorInner *inner_24;
+    SaveDisplayDrawBlinkingCursorPosition *position_28;
+} SaveDisplayDrawBlinkingCursorObject;
 
-typedef struct Fn801A6824Inner {
+typedef struct CardMenuFreeLocationFileInner {
     char pad_00[0x204];
     GuestPtr resource_204;
-} Fn801A6824Inner;
+} CardMenuFreeLocationFileInner;
 
-typedef struct Fn801A6824Owner {
+typedef struct CardMenuFreeLocationFileOwner {
     char pad_00[0x24];
-    Fn801A6824Inner *inner_24;
-} Fn801A6824Owner;
+    CardMenuFreeLocationFileInner *inner_24;
+} CardMenuFreeLocationFileOwner;
 
-typedef struct Fn801A686CInner {
+typedef struct CardMenuLoadLocationFileInner {
     char pad_00[0x10];
     u16 value_10;
     char pad_12[0x1F2];
     GuestPtr resource_204;
-} Fn801A686CInner;
+} CardMenuLoadLocationFileInner;
 
-typedef struct Fn801A686COwner {
+typedef struct CardMenuLoadLocationFileOwner {
     char pad_00[0x24];
-    Fn801A686CInner *inner_24;
-} Fn801A686COwner;
+    CardMenuLoadLocationFileInner *inner_24;
+} CardMenuLoadLocationFileOwner;
 
-typedef struct Fn801A68C4Inner {
+typedef struct CardMenuBuildSaveImageInner {
     char pad_000[0x10];
     u16 value_010;
     char pad_012[0x1C6];
@@ -533,43 +519,43 @@ typedef struct Fn801A68C4Inner {
     int value_1E0;
     u16 value_1E4;
     u8 bytes_1E6[4];
-} Fn801A68C4Inner;
+} CardMenuBuildSaveImageInner;
 
-typedef struct Fn801A68C4Owner {
+typedef struct CardMenuBuildSaveImageOwner {
     char pad_00[0x24];
-    Fn801A68C4Inner *inner_24;
+    CardMenuBuildSaveImageInner *inner_24;
     Fn801A68C4Resource *resource_28;
-} Fn801A68C4Owner;
+} CardMenuBuildSaveImageOwner;
 
 _Static_assert(__builtin_offsetof(Object, flags) == 0x18, "task flags are at host +0x18 (task.h)");
 _Static_assert(__builtin_offsetof(Object, payload) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801A4FFCObject, flags_18) == 0x18, "task flags are at host +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801A4FFCObject, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(sizeof(Fn801A4FFCResourceEntry) == 8, "an item list pair keeps its retail 8 bytes");
-_Static_assert(__builtin_offsetof(Fn801A54ACObject, flags_18) == 0x18, "task flags are at host +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801A54ACObject, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801A5D08, flags_18) == 0x18, "task flags are at host +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801A5D08, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(SaveDisplayFrameTaskObject, flags_18) == 0x18, "task flags are at host +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(SaveDisplayFrameTaskObject, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(SaveDisplayFrameTaskResourceEntry) == 8, "an item list pair keeps its retail 8 bytes");
+_Static_assert(__builtin_offsetof(SaveDisplayDrawSixItemRowObject, flags_18) == 0x18, "task flags are at host +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(SaveDisplayDrawSixItemRowObject, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(SaveDisplayDrawTitledBoxRecord, flags_18) == 0x18, "task flags are at host +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(SaveDisplayDrawTitledBoxRecord, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(sizeof(DrawChoice) == 8, "a choice keeps its retail 8 bytes");
-_Static_assert(__builtin_offsetof(Fn801A6344Object, flags_18) == 0x18, "task flags are at host +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801A6344Object, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801A64B4Record, text_4c) == 0x50,
+_Static_assert(__builtin_offsetof(SaveDisplayDrawThreeItemBoxObject, flags_18) == 0x18, "task flags are at host +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(SaveDisplayDrawThreeItemBoxObject, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(CardMenuSetHelpTextRecord, text_4c) == 0x50,
                "the text pointer is where save_display_text_window_task's view reads it on the host");
-_Static_assert(__builtin_offsetof(Fn801A64E0Resource, inner_28) == __builtin_offsetof(SkiesTask, slots[1]),
+_Static_assert(__builtin_offsetof(CardMenuFinishAnimationsResource, inner_28) == __builtin_offsetof(SkiesTask, slots[1]),
                "a display's panel record is its task's slot 1 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801A64E0Owner, inner_24) == __builtin_offsetof(SkiesTask, slots[0]),
+_Static_assert(__builtin_offsetof(CardMenuFinishAnimationsOwner, inner_24) == __builtin_offsetof(SkiesTask, slots[0]),
                "the payload is task slot 0 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801A6650Inner, slots_20C) == __builtin_offsetof(CardMenu, displays_20C),
+_Static_assert(__builtin_offsetof(CardMenuCloseDisplayInner, slots_20C) == __builtin_offsetof(CardMenu, displays_20C),
                "display k is retail +0x20C + 4k (card_menu.h)");
-_Static_assert(__builtin_offsetof(Fn801A6650Owner, inner_24) == __builtin_offsetof(SkiesTask, slots[0]),
+_Static_assert(__builtin_offsetof(CardMenuCloseDisplayOwner, inner_24) == __builtin_offsetof(SkiesTask, slots[0]),
                "the payload is task slot 0 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801A6824Inner, resource_204) == __builtin_offsetof(CardMenu, file_204),
+_Static_assert(__builtin_offsetof(CardMenuFreeLocationFileInner, resource_204) == __builtin_offsetof(CardMenu, file_204),
                "the location file is retail +0x204 (card_menu.h)");
-_Static_assert(__builtin_offsetof(Fn801A6824Owner, inner_24) == __builtin_offsetof(SkiesTask, slots[0]),
+_Static_assert(__builtin_offsetof(CardMenuFreeLocationFileOwner, inner_24) == __builtin_offsetof(SkiesTask, slots[0]),
                "the payload is task slot 0 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801A686CInner, resource_204) == __builtin_offsetof(CardMenu, file_204),
+_Static_assert(__builtin_offsetof(CardMenuLoadLocationFileInner, resource_204) == __builtin_offsetof(CardMenu, file_204),
                "the location file is retail +0x204 (card_menu.h)");
-_Static_assert(__builtin_offsetof(Fn801A686COwner, inner_24) == __builtin_offsetof(SkiesTask, slots[0]),
+_Static_assert(__builtin_offsetof(CardMenuLoadLocationFileOwner, inner_24) == __builtin_offsetof(SkiesTask, slots[0]),
                "the payload is task slot 0 (task.h)");
 
 extern char lbl_802B4A00[];
@@ -577,18 +563,18 @@ extern char lbl_802B4A00[];
 extern int skies_save_files;
 extern const char *skies_save_files_page_label(void);
 extern unsigned int skies_save_files_number(unsigned int slot);
-typedef struct Vec2f801A5600 { f32 x; f32 y; } Vec2f801A5600;
+typedef struct SaveDisplayDrawSlotRowTextVec2f { f32 x; f32 y; } SaveDisplayDrawSlotRowTextVec2f;
 extern void menu_sprites_draw_placed_glyph(void *owners, void *entries, int index, f32 from_x, f32 to_x, f32 dx,
-                                           f32 dy, f32 dz, Vec2f801A5600 *offset);
+                                           f32 dy, f32 dz, SaveDisplayDrawSlotRowTextVec2f *offset);
 extern char lbl_802B4A28[];
 extern char lbl_802B4B4C[];
 extern char lbl_802B4B88[];
 extern char lbl_802B4B9C[];
 extern char lbl_802B4C14[];
-extern Fn801A4FFCResourceEntry lbl_802B4DB8[];
+extern SaveDisplayFrameTaskResourceEntry lbl_802B4DB8[];
 extern GuestPtr lbl_802B6810[];
-extern const Fn801A66ACTriangle lbl_802B68DC;
-extern const Fn801A53D4Entry lbl_802B690C[];
+extern const SaveDisplayDrawBlinkingCursorTriangle lbl_802B68DC;
+extern const SaveDisplaySlotRowCreateEntry lbl_802B690C[];
 extern u16 lbl_802B69B4[];
 extern char lbl_802B69C0[];
 extern char lbl_802B69D4[];
@@ -608,21 +594,21 @@ extern int worldmap_region_code_at_player(void *resource);
 extern int memory_card_probe_status(unsigned short selector);
 extern Fn801A68C4Resource *save_build_image_from_game(void);
 extern void panel_record_finish_animation(PanelRecord *record);
-extern void panel_record_step(Fn801A4FFCPayload28 *payload);
-extern int panel_record_is_animating(Fn801A53D4Payload28 *payload);
-extern void panel_record_update_corners(Fn801A5D08Payload28 *arg0);
-extern void panel_record_reset_to_lower(Fn801A5BE8Payload28 *payload);
+extern void panel_record_step(SaveDisplayFrameTaskPayload28 *payload);
+extern int panel_record_is_animating(SaveDisplaySlotRowCreatePayload28 *payload);
+extern void panel_record_update_corners(SaveDisplayDrawTitledBoxPayload28 *arg0);
+extern void panel_record_reset_to_lower(SaveDisplayCreateTitledBoxTaskPayload28 *payload);
 extern void menu_draw_number_sprites_at(void *resource, s32 group, s32 value, f32 x, f32 y, f32 z, f32 scale);
 extern void menu_sprites_draw_list_at_origin(Draw *);
-extern void menu_sprites_draw_placed_list(void *arg0, void *arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5, void *arg6, int arg7);
+extern void menu_sprites_draw_placed_list(void *renderer, void *arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5, void *arg6, int arg7);
 extern s32 menu_sprites_draw_run(void *entries, void *items, s32 count, f32 *origin, f32 z, f32 scale_x, f32 scale_y);
 extern void menu_sprites_draw_models_at(void *resource, void *group, s32 count, f32 x, f32 y, f32 z, f32 scale, f32 color);
-extern void menu_sprites_draw_list_scaled_rotated(Fn801A4FFCEvent *event);
+extern void menu_sprites_draw_list_scaled_rotated(SaveDisplayFrameTaskEvent *event);
 extern void menu_sprites_draw_list_at(Draw *, float *);
 extern void menu_resource_root_release(void* object);
 extern void menu_resource_root_load(void* descriptor);
 extern void *file_load_whole(void *descriptor);
-extern List *sprite_file_find_group(void *, int);
+extern SpriteGroup *sprite_file_find_group(void *, int);
 extern f32 screen_depth_map_range(f32 depth);
 extern void arena_free_list0_clone(void *resource);
 extern void *arena_allocate_counted_flagged_list0(u32 count, u32 size);
@@ -633,35 +619,35 @@ extern void text_style_set_colour(s32 color);
 extern void text_colour_stack_pop(s32 amount);
 extern void text_colour_stack_push(void);
 extern void task_release(void *resource);
-extern Fn801A4DCCObject *task_create_after_parent(void *owner, void (*callback)(void));
-extern void primitive_coloured_strip_2d(Fn801A66ACVertex *vertices, u32 count, u32 mode);
+extern SaveDisplayFadeCreateObject *task_create_after_parent(void *owner, void (*callback)(void));
+extern void primitive_coloured_strip_2d(ColouredVertex *vertices, u32 count, u32 mode);
 
 void save_display_backdrop_task(Object *object);
-Fn801A4DCCObject *save_display_fade_create(void *owner, u32 mode);
-void save_display_fade_task(Fn801A4E58Object *self);
-Fn801A4F30Object *save_display_create_task(void *owner);
-void save_display_frame_task(Fn801A4FFCObject *self);
-Fn801A51A8Object *save_display_create_sibling_task(void *owner);
-void save_display_text_window_task(Fn801A5274Object *self);
-Fn801A53D4Task *save_display_slot_row_create(void *owner, int value_wide);
-void save_display_draw_six_item_row(Fn801A54ACObject *self);
-void save_display_draw_slot_row_text(Fn801A5600Object *self);
-void save_display_draw_slot_status(Fn801A58A0Object *object, Fn801A58A0Entry *status);
-Fn801A5BE8Object *save_display_create_titled_box_task(void *owner, int selector_wide);
-void save_display_draw_titled_box(Fn801A5D08 *self);
-Fn801A5EB4Object *save_display_create_choice_box_task(void *owner, int selector_wide);
-void save_display_draw_choice_box(Fn801A5FD8 *self);
-Fn801A6244Object *save_display_create_three_item_task(void *owner, int selector_wide);
-void save_display_draw_three_item_box(Fn801A6344Object *self);
+SaveDisplayFadeCreateObject *save_display_fade_create(void *owner, u32 mode);
+void save_display_fade_task(SaveDisplayFadeTaskObject *self);
+SaveDisplayCreateTaskObject *save_display_create_task(void *owner);
+void save_display_frame_task(SaveDisplayFrameTaskObject *self);
+SaveDisplayCreateSiblingTaskObject *save_display_create_sibling_task(void *owner);
+void save_display_text_window_task(SaveDisplayTextWindowTaskObject *self);
+SaveDisplaySlotRowCreateTask *save_display_slot_row_create(void *owner, int value_wide);
+void save_display_draw_six_item_row(SaveDisplayDrawSixItemRowObject *self);
+void save_display_draw_slot_row_text(SaveDisplayDrawSlotRowTextObject *self);
+void save_display_draw_slot_status(SaveDisplayDrawSlotStatusObject *object, SaveDisplayDrawSlotStatusEntry *status);
+SaveDisplayCreateTitledBoxTaskObject *save_display_create_titled_box_task(void *owner, int selector_wide);
+void save_display_draw_titled_box(SaveDisplayDrawTitledBoxRecord *self);
+SaveDisplayCreateChoiceBoxTaskObject *save_display_create_choice_box_task(void *owner, int selector_wide);
+void save_display_draw_choice_box(SaveDisplayDrawChoiceBoxRecord *self);
+SaveDisplayCreateThreeItemTaskObject *save_display_create_three_item_task(void *owner, int selector_wide);
+void save_display_draw_three_item_box(SaveDisplayDrawThreeItemBoxObject *self);
 void card_menu_set_help_text(void *object, int index_wide);
-void card_menu_finish_animations(Fn801A64E0Owner *owner);
-int card_menu_any_display_animating(Fn801A64E0Owner *owner);
-void card_menu_close_displays(Fn801A64E0Owner *owner);
-void card_menu_close_display(Fn801A6650Owner *owner, int index_wide);
-void save_display_draw_blinking_cursor(Fn801A66ACObject *object);
-void card_menu_free_location_file(Fn801A6824Owner *owner);
-void card_menu_load_location_file(Fn801A686COwner *owner);
-void card_menu_build_save_image(Fn801A68C4Owner *owner);
+void card_menu_finish_animations(CardMenuFinishAnimationsOwner *owner);
+int card_menu_any_display_animating(CardMenuFinishAnimationsOwner *owner);
+void card_menu_close_displays(CardMenuFinishAnimationsOwner *owner);
+void card_menu_close_display(CardMenuCloseDisplayOwner *owner, int index_wide);
+void save_display_draw_blinking_cursor(SaveDisplayDrawBlinkingCursorObject *object);
+void card_menu_free_location_file(CardMenuFreeLocationFileOwner *owner);
+void card_menu_load_location_file(CardMenuLoadLocationFileOwner *owner);
+void card_menu_build_save_image(CardMenuBuildSaveImageOwner *owner);
 void save_menu_release_shared_resources(void* object);
 void save_menu_load_shared_resources(void);
 int memory_card_map_status(int value);
@@ -706,11 +692,11 @@ void save_display_backdrop_task(Object *object) {
     float depth = -9990.0f;
     Draw draw;
     int y, x;
-    draw.list = sprite_file_find_group((*(Resources *)&lbl_803082D0).slots[6], 0);
+    draw.list = sprite_file_find_group((*(ResourceRoot *)&lbl_803082D0).slots[6], 0);
     draw.z = -9990.0f;
     draw.alpha = 1.0f;
     draw.rgb = *(float *)((u8 *)object->parent->payload + 0x18);
-    draw.resource = (*(Resources *)&lbl_803082D0).slots[3];
+    draw.resource = (*(ResourceRoot *)&lbl_803082D0).slots[3];
     draw.flags = 0;
     draw.color_source = 0;
     /* --widescreen: the tiles stretch across the wide frame, the overlays follow it
@@ -727,27 +713,27 @@ void save_display_backdrop_task(Object *object) {
       }
     }
     skies_widescreen_backdrop(2);
-    draw.list = sprite_file_find_group((*(Resources *)&lbl_803082D0).slots[5], 0);
+    draw.list = sprite_file_find_group((*(ResourceRoot *)&lbl_803082D0).slots[5], 0);
     draw.z = -9980.0f;
     draw.flags = 3;
-    draw.resource = (*(Resources *)&lbl_803082D0).slots[3];
+    draw.resource = (*(ResourceRoot *)&lbl_803082D0).slots[3];
     menu_sprites_draw_list_at_origin(&draw);
     draw.flags = 1;
-    draw.resource = (*(Resources *)&lbl_803082D0).slots[2];
-    draw.list = sprite_file_find_group((*(Resources *)&lbl_803082D0).slots[7], 0);
+    draw.resource = (*(ResourceRoot *)&lbl_803082D0).slots[2];
+    draw.list = sprite_file_find_group((*(ResourceRoot *)&lbl_803082D0).slots[7], 0);
     draw.z = -9970.0f;
     menu_sprites_draw_list_at_origin(&draw);
-    draw.list = sprite_file_find_group((*(Resources *)&lbl_803082D0).slots[7], 3);
+    draw.list = sprite_file_find_group((*(ResourceRoot *)&lbl_803082D0).slots[7], 3);
     draw.z = -9960.0f;
     menu_sprites_draw_list_at_origin(&draw);
-    draw.list = sprite_file_find_group((*(Resources *)&lbl_803082D0).slots[7], 1);
+    draw.list = sprite_file_find_group((*(ResourceRoot *)&lbl_803082D0).slots[7], 1);
     draw.z = -9950.0f;
     menu_sprites_draw_list_at_origin(&draw);
-    draw.list = sprite_file_find_group((*(Resources *)&lbl_803082D0).slots[7], 2);
+    draw.list = sprite_file_find_group((*(ResourceRoot *)&lbl_803082D0).slots[7], 2);
     draw.z = -9940.0f;
     menu_sprites_draw_list_at_origin(&draw);
-    draw.resource = (*(Resources *)&lbl_803082D0).slots[2];
-    draw.list = sprite_file_find_group((*(Resources *)&lbl_803082D0).slots[8], 0);
+    draw.resource = (*(ResourceRoot *)&lbl_803082D0).slots[2];
+    draw.list = sprite_file_find_group((*(ResourceRoot *)&lbl_803082D0).slots[8], 0);
     menu_sprites_draw_list_at_origin(&draw);
     skies_widescreen_backdrop(0);
     if (object->parent->flags & 0x40)
@@ -773,9 +759,9 @@ void save_display_backdrop_task(Object *object) {
  *   lbl_8034B6D8) and its state set to the mode.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-Fn801A4DCCObject *save_display_fade_create(void *owner, u32 mode)
+SaveDisplayFadeCreateObject *save_display_fade_create(void *owner, u32 mode)
 {
-    Fn801A4DCCObject *object = task_create_after_parent(owner, save_display_fade_task);
+    SaveDisplayFadeCreateObject *object = task_create_after_parent(owner, save_display_fade_task);
 
     object->value_24 = arena_allocate_counted_flagged_list0(1, 4);
     if ((u16)mode == 0) {
@@ -803,7 +789,7 @@ Fn801A4DCCObject *save_display_fade_create(void *owner, u32 mode)
  *   0xFF and sets task flag 0x40.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void save_display_fade_task(Fn801A4E58Object *self) {
+void save_display_fade_task(SaveDisplayFadeTaskObject *self) {
     SkiesTask *parent = self->parent_08;
 
     if (parent == 0) {
@@ -814,20 +800,20 @@ void save_display_fade_task(Fn801A4E58Object *self) {
     case 0:
     case 0xfe:
         {
-        ((Fn801A4E58ParentPayload *)TASK_SLOT0(parent))->field_18 =
-            ((Fn801A4E58ParentPayload *)TASK_SLOT0(parent))->field_18 - *self->value_24;
-        if (((Fn801A4E58ParentPayload *)TASK_SLOT0(parent))->field_18 <= 0.4f) {
-            ((Fn801A4E58ParentPayload *)TASK_SLOT0(parent))->field_18 = 0.4f;
+        ((SaveDisplayFadeTaskParentPayload *)TASK_SLOT0(parent))->field_18 =
+            ((SaveDisplayFadeTaskParentPayload *)TASK_SLOT0(parent))->field_18 - *self->value_24;
+        if (((SaveDisplayFadeTaskParentPayload *)TASK_SLOT0(parent))->field_18 <= 0.4f) {
+            ((SaveDisplayFadeTaskParentPayload *)TASK_SLOT0(parent))->field_18 = 0.4f;
             self->state_19 = 0xff;
         }
         break;
         }
     case 1:
         {
-        ((Fn801A4E58ParentPayload *)TASK_SLOT0(parent))->field_18 =
-            ((Fn801A4E58ParentPayload *)TASK_SLOT0(parent))->field_18 + *self->value_24;
-        if (((Fn801A4E58ParentPayload *)TASK_SLOT0(parent))->field_18 >= 1.0f) {
-            ((Fn801A4E58ParentPayload *)TASK_SLOT0(parent))->field_18 = 1.0f;
+        ((SaveDisplayFadeTaskParentPayload *)TASK_SLOT0(parent))->field_18 =
+            ((SaveDisplayFadeTaskParentPayload *)TASK_SLOT0(parent))->field_18 + *self->value_24;
+        if (((SaveDisplayFadeTaskParentPayload *)TASK_SLOT0(parent))->field_18 >= 1.0f) {
+            ((SaveDisplayFadeTaskParentPayload *)TASK_SLOT0(parent))->field_18 = 1.0f;
             self->state_19 = 0xff;
         }
         break;
@@ -840,8 +826,8 @@ void save_display_fade_task(Fn801A4E58Object *self) {
 
 /* --- 0x801A4F30: create a save menu display task --- */
 
-Fn801A4F30Object *save_display_create_task(void *owner) {
-    Fn801A4F30Object *object = task_create_after_parent(owner, save_display_frame_task);
+SaveDisplayCreateTaskObject *save_display_create_task(void *owner) {
+    SaveDisplayCreateTaskObject *object = task_create_after_parent(owner, save_display_frame_task);
 
     object->value_24 = arena_allocate_counted_flagged_list0(1, 0x58);
     object->value_28 = arena_allocate_counted_flagged_list0(1, 0x6C);
@@ -911,17 +897,17 @@ static const f32 lbl_8034B6B4_801A4FFC = 1.0f;
 
 /* A mode's items: an item list (guest address) and its count, retail layout. */
 
-void save_display_frame_task(Fn801A4FFCObject *self) {
+void save_display_frame_task(SaveDisplayFrameTaskObject *self) {
     SkiesTask *parent = self->parent_08;
-    Fn801A4FFCEvent event;
+    SaveDisplayFrameTaskEvent event;
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_LEFT); /* skies: --widescreen edge pin */
 
     switch (self->state_19) {
     case 0:
     case 1:
         self->payload_28->field_1c =
-            lbl_8034B6F0_801A4FFC * ((Fn801A4FFCParentPayload *)TASK_SLOT0(parent))->field_1c;
-        if (((Fn801A4FFCParentPayload *)TASK_SLOT0(parent))->field_1c >= lbl_8034B6B4_801A4FFC) {
+            lbl_8034B6F0_801A4FFC * ((SaveDisplayFrameTaskParentPayload *)TASK_SLOT0(parent))->field_1c;
+        if (((SaveDisplayFrameTaskParentPayload *)TASK_SLOT0(parent))->field_1c >= lbl_8034B6B4_801A4FFC) {
             self->state_19 = 0;
         }
 
@@ -965,8 +951,8 @@ void save_display_frame_task(Fn801A4FFCObject *self) {
 
 /* --- 0x801A51A8: create a save menu display task (sibling) --- */
 
-Fn801A51A8Object *save_display_create_sibling_task(void *owner) {
-    Fn801A51A8Object *object = task_create_after_parent(owner, save_display_text_window_task);
+SaveDisplayCreateSiblingTaskObject *save_display_create_sibling_task(void *owner) {
+    SaveDisplayCreateSiblingTaskObject *object = task_create_after_parent(owner, save_display_text_window_task);
 
     object->payload_24 = arena_allocate_counted_flagged_list0(1, 0x58);
     object->payload_28 = arena_allocate_counted_flagged_list0(1, 0x6c);
@@ -1023,8 +1009,8 @@ static int save_display_box_pin(f32 at)
  *   the title Load and in-game Save screens, card mode and --save-files, sliding in and out, at
  *   4:3, 16:9, 21:9 and 32:9 (2026-11-24, docs/widescreen.md).
  */
-void save_display_text_window_task(Fn801A5274Object *self) {
-    Fn801A5274Payload28 *payload;
+void save_display_text_window_task(SaveDisplayTextWindowTaskObject *self) {
+    SaveDisplayTextWindowTaskPayload28 *payload;
     f32 x;
     f32 y;
     f32 saved;
@@ -1083,8 +1069,8 @@ void save_display_text_window_task(Fn801A5274Object *self) {
  *   its records (0x58 and 0x6C bytes) and seeds the panel's position, target, depth and scale.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-Fn801A53D4Task *save_display_slot_row_create(void *owner, int value_wide) { u16 value = (u16)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801A53D4Task *task = task_create_after_parent(owner, save_display_draw_six_item_row);
+SaveDisplaySlotRowCreateTask *save_display_slot_row_create(void *owner, int value_wide) { u16 value = (u16)value_wide; /* skies: narrowed on entry, as on PowerPC */
+    SaveDisplaySlotRowCreateTask *task = task_create_after_parent(owner, save_display_draw_six_item_row);
 
     task->payload_24 = arena_allocate_counted_flagged_list0(1, 0x58);
     task->payload_28 = arena_allocate_counted_flagged_list0(1, 0x6c);
@@ -1126,7 +1112,7 @@ Fn801A53D4Task *save_display_slot_row_create(void *owner, int value_wide) { u16 
  *   mode and --save-files, at 4:3, 16:9, 21:9 and 32:9 (2026-11-24, docs/widescreen.md).
  */
 
-void save_display_draw_six_item_row(Fn801A54ACObject *self) {
+void save_display_draw_six_item_row(SaveDisplayDrawSixItemRowObject *self) {
     SkiesTask *parent = self->parent;
     f32 saved;
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT); /* skies: --widescreen edge pin */
@@ -1142,7 +1128,7 @@ void save_display_draw_six_item_row(Fn801A54ACObject *self) {
         if (-132.0f < self->payload_28->field_08 &&
             self->payload_28->field_08 < 370.0f) {
             if (panel_record_is_animating(self->payload_28) == 0 &&
-                self->payload_28->field_54 == ((Fn801A54ACParentPayload *)TASK_SLOT0(parent))->field_07) {
+                self->payload_28->field_54 == ((SaveDisplayDrawSixItemRowParentPayload *)TASK_SLOT0(parent))->field_07) {
                 self->payload_28->field_34 = 1.0f;
             } else {
                 self->payload_28->field_34 = 0.5f;
@@ -1154,7 +1140,7 @@ void save_display_draw_six_item_row(Fn801A54ACObject *self) {
                 6,
                 &self->payload_28->field_04,
                 self->payload_28->field_00,
-                self->payload_28->field_34 * ((Fn801A54ACParentPayload *)TASK_SLOT0(self->parent))->field_18,
+                self->payload_28->field_34 * ((SaveDisplayDrawSixItemRowParentPayload *)TASK_SLOT0(self->parent))->field_18,
                 1.0f);
             text_colour_stack_push();
             saved = text_style_get_depth();
@@ -1186,12 +1172,12 @@ static int save_files_units_row(int digit)
     return digit == 0 ? 9 : digit - 1; /* the row of #0d (#10 for 0) */
 }
 
-static void save_files_draw_row_number(Fn801A5600Object *self, int number)
+static void save_files_draw_row_number(SaveDisplayDrawSlotRowTextObject *self, int number)
 {
     void *owners = ((char *)&lbl_803082D0) + 8;
     f32 depth = self->payload_28->field_00;
-    f32 shade = self->payload_28->field_34 * ((Fn801A4E58ParentPayload *)TASK_SLOT0(self->parent))->field_18;
-    Vec2f801A5600 *at = (Vec2f801A5600 *)&self->payload_28->field_04;
+    f32 shade = self->payload_28->field_34 * ((SaveDisplayFadeTaskParentPayload *)TASK_SLOT0(self->parent))->field_18;
+    SaveDisplayDrawSlotRowTextVec2f *at = (SaveDisplayDrawSlotRowTextVec2f *)&self->payload_28->field_04;
     int tens = number / 10;
 
     menu_sprites_draw_placed_glyph(owners, lbl_802B4C14, 0, 0.0f, 0.0f, depth, shade, 1.0f, at);
@@ -1221,17 +1207,17 @@ static void save_files_draw_row_number(Fn801A5600Object *self, int number)
  * Confirmed: in runs with --save-files (2026-11-20): #01-#07 on page 1, #08-#98 on later
  *   pages, captures in docs/saves.md; otherwise read from the code and the decompiled source
  */
-void save_display_draw_slot_row_text(Fn801A5600Object *self) {
+void save_display_draw_slot_row_text(SaveDisplayDrawSlotRowTextObject *self) {
     char *messages = lbl_802EBE08;
     s32 *entry;
     SkiesTask *parent = self->parent;
-    Fn801A4E58ParentPayload *parent_payload;
+    SaveDisplayFadeTaskParentPayload *parent_payload;
 
-    entry = (s32 *)((u8 *)((Fn801A4E58ParentPayload *)TASK_SLOT0(parent)) + self->payload_28->field_54 * 0x2c + 0x20);
+    entry = (s32 *)((u8 *)((SaveDisplayFadeTaskParentPayload *)TASK_SLOT0(parent)) + self->payload_28->field_54 * 0x2c + 0x20);
 
     text_style_set_depth(-27.5f + self->payload_28->field_00);
     text_style_set_colour(0xff201008);
-    parent_payload = ((Fn801A4E58ParentPayload *)TASK_SLOT0(self->parent));
+    parent_payload = ((SaveDisplayFadeTaskParentPayload *)TASK_SLOT0(self->parent));
     if (skies_save_files_number(self->payload_28->field_54) >= 7) {
         /* skies: --save-files (decision 0032), the files past the card's seven */
         save_files_draw_row_number(self, skies_save_files_number(self->payload_28->field_54) + 1);
@@ -1249,7 +1235,7 @@ void save_display_draw_slot_row_text(Fn801A5600Object *self) {
 
     switch (*entry) {
     case 0:
-        if (((u8 *)((Fn801A4E58ParentPayload *)TASK_SLOT0(parent)))[1] == 0) {
+        if (((u8 *)((SaveDisplayFadeTaskParentPayload *)TASK_SLOT0(parent)))[1] == 0) {
             text_queue_at_position(
                 (s32)(8.0f + self->payload_28->field_04),
                 (s32)(27.0f + self->payload_28->field_08),
@@ -1271,7 +1257,7 @@ void save_display_draw_slot_row_text(Fn801A5600Object *self) {
             messages + 0x44);
         break;
     case 3:
-        if (((u8 *)((Fn801A4E58ParentPayload *)TASK_SLOT0(parent)))[1] == 0) {
+        if (((u8 *)((SaveDisplayFadeTaskParentPayload *)TASK_SLOT0(parent)))[1] == 0) {
             text_queue_at_position(
                 (s32)(8.0f + self->payload_28->field_04),
                 (s32)(27.0f + self->payload_28->field_08),
@@ -1309,8 +1295,8 @@ void save_display_draw_slot_row_text(Fn801A5600Object *self) {
  * each of its four markers that is not -1, with its backing group 5.
  */
 
-void save_display_draw_slot_status(Fn801A58A0Object *object, Fn801A58A0Entry *status) {
-    Fn801A58A0Payload28 *payload;
+void save_display_draw_slot_status(SaveDisplayDrawSlotStatusObject *object, SaveDisplayDrawSlotStatusEntry *status) {
+    SaveDisplayDrawSlotStatusPayload28 *payload;
     Event event;
     f32 position[2];
     s32 i;
@@ -1330,7 +1316,7 @@ void save_display_draw_slot_status(Fn801A58A0Object *object, Fn801A58A0Entry *st
         6.0f + payload->field_04,
         51.0f + payload->field_08,
         -31.5f + payload->field_00,
-        payload->field_34 * ((Fn801A58A0ParentPayload *)TASK_SLOT0(object->parent))->scale,
+        payload->field_34 * ((SaveDisplayDrawSlotStatusParentPayload *)TASK_SLOT0(object->parent))->scale,
         1.0f);
 
     payload = object->payload_28;
@@ -1341,7 +1327,7 @@ void save_display_draw_slot_status(Fn801A58A0Object *object, Fn801A58A0Entry *st
         12.0f + (27.0f + payload->field_04),
         71.0f + payload->field_08,
         -32.1f + payload->field_00,
-        payload->field_34 * ((Fn801A58A0ParentPayload *)TASK_SLOT0(object->parent))->scale);
+        payload->field_34 * ((SaveDisplayDrawSlotStatusParentPayload *)TASK_SLOT0(object->parent))->scale);
 
     {
         u32 hours;
@@ -1365,7 +1351,7 @@ void save_display_draw_slot_status(Fn801A58A0Object *object, Fn801A58A0Entry *st
             36.0f + (60.0f + payload->field_04),
             71.0f + payload->field_08,
             -32.0f + payload->field_00,
-            payload->field_34 * ((Fn801A58A0ParentPayload *)TASK_SLOT0(object->parent))->scale);
+            payload->field_34 * ((SaveDisplayDrawSlotStatusParentPayload *)TASK_SLOT0(object->parent))->scale);
 
         payload = object->payload_28;
         menu_draw_number_sprites_at(
@@ -1375,13 +1361,13 @@ void save_display_draw_slot_status(Fn801A58A0Object *object, Fn801A58A0Entry *st
             24.0f + (105.0f + payload->field_04),
             71.0f + payload->field_08,
             -31.8f + payload->field_00,
-            payload->field_34 * ((Fn801A58A0ParentPayload *)TASK_SLOT0(object->parent))->scale);
+            payload->field_34 * ((SaveDisplayDrawSlotStatusParentPayload *)TASK_SLOT0(object->parent))->scale);
     }
 
     payload = object->payload_28;
     position[1] = 58.0f + payload->field_08;
     position[0] = 144.0f + payload->field_04;
-    event.rgb = payload->field_34 * ((Fn801A58A0ParentPayload *)TASK_SLOT0(object->parent))->scale;
+    event.rgb = payload->field_34 * ((SaveDisplayDrawSlotStatusParentPayload *)TASK_SLOT0(object->parent))->scale;
     event.alpha = 1.0f;
     event.z = -32.5f + payload->field_00;
     {
@@ -1410,8 +1396,8 @@ void save_display_draw_slot_status(Fn801A58A0Object *object, Fn801A58A0Entry *st
 
 /* --- 0x801A5BE8: create the save menu display task run by save_display_draw_titled_box --- */
 
-Fn801A5BE8Object *save_display_create_titled_box_task(void *owner, int selector_wide) { u16 selector = (u16)selector_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801A5BE8Object *object = task_create_after_parent(owner, save_display_draw_titled_box);
+SaveDisplayCreateTitledBoxTaskObject *save_display_create_titled_box_task(void *owner, int selector_wide) { u16 selector = (u16)selector_wide; /* skies: narrowed on entry, as on PowerPC */
+    SaveDisplayCreateTitledBoxTaskObject *object = task_create_after_parent(owner, save_display_draw_titled_box);
 
     object->payload_24 = arena_allocate_counted_flagged_list0(1, 0x58);
     object->payload_28 = arena_allocate_counted_flagged_list0(1, 0x6c);
@@ -1476,8 +1462,8 @@ Fn801A5BE8Object *save_display_create_titled_box_task(void *owner, int selector_
  */
 extern void skies_widescreen_offside(int on);
 
-void save_display_draw_titled_box(Fn801A5D08 *self) {
-    Fn801A5D08Payload28 *payload;
+void save_display_draw_titled_box(SaveDisplayDrawTitledBoxRecord *self) {
+    SaveDisplayDrawTitledBoxPayload28 *payload;
     f32 x;
     f32 y;
     f32 saved;
@@ -1516,7 +1502,7 @@ void save_display_draw_titled_box(Fn801A5D08 *self) {
             3,
             &payload->field_24,
             payload->field_00,
-            payload->field_34 * ((Fn801A4E58ParentPayload *)TASK_SLOT0(self->parent_08))->field_18,
+            payload->field_34 * ((SaveDisplayFadeTaskParentPayload *)TASK_SLOT0(self->parent_08))->field_18,
             1.0f);
 
         saved = text_style_get_depth();
@@ -1542,8 +1528,8 @@ void save_display_draw_titled_box(Fn801A5D08 *self) {
 
 /* --- 0x801A5EB4: create the save menu display task run by save_display_draw_choice_box --- */
 
-Fn801A5EB4Object *save_display_create_choice_box_task(void *owner, int selector_wide) { u16 selector = (u16)selector_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801A5EB4Object *object = task_create_after_parent(owner, save_display_draw_choice_box);
+SaveDisplayCreateChoiceBoxTaskObject *save_display_create_choice_box_task(void *owner, int selector_wide) { u16 selector = (u16)selector_wide; /* skies: narrowed on entry, as on PowerPC */
+    SaveDisplayCreateChoiceBoxTaskObject *object = task_create_after_parent(owner, save_display_draw_choice_box);
 
     object->payload_24 = arena_allocate_counted_flagged_list0(1, 0x58);
     object->payload_28 = arena_allocate_counted_flagged_list0(1, 0x6c);
@@ -1614,8 +1600,8 @@ Fn801A5EB4Object *save_display_create_choice_box_task(void *owner, int selector_
 
 /* A choice: an item list (guest address) and its count, retail layout. */
 
-void save_display_draw_choice_box(Fn801A5FD8 *self) {
-    Fn801A5FD8Payload28 *payload;
+void save_display_draw_choice_box(SaveDisplayDrawChoiceBoxRecord *self) {
+    SaveDisplayDrawChoiceBoxPayload28 *payload;
     f32 x;
     f32 y;
     f32 saved;
@@ -1648,7 +1634,7 @@ void save_display_draw_choice_box(Fn801A5FD8 *self) {
 
             payload = self->payload_28;
             menu_sprites_draw_run(renderer, resources + 0x64, 3, &payload->field_24, payload->field_00,
-                        payload->field_34 * ((Fn801A4E58ParentPayload *)TASK_SLOT0(self->parent_08))->field_18, 1.0f);
+                        payload->field_34 * ((SaveDisplayFadeTaskParentPayload *)TASK_SLOT0(self->parent_08))->field_18, 1.0f);
 
             if (skies_save_files) {
                 /* skies: --save-files (decision 0032): slot A's button names the list's
@@ -1673,13 +1659,13 @@ void save_display_draw_choice_box(Fn801A5FD8 *self) {
                 self->payload_28->field_34 = 0.7f;
             }
             {
-                Fn801A5FD8Payload28 *current = self->payload_28;
+                SaveDisplayDrawChoiceBoxPayload28 *current = self->payload_28;
 
                 choices = (DrawChoice (*)[2])(resources + 0x12C);
                 position = &current->field_24;
                 menu_sprites_draw_run(renderer, HOST(choices[current->selector][enabled].resource),
                             (s32)choices[current->selector][enabled].count, position, current->field_00,
-                            ((Fn801A4E58ParentPayload *)TASK_SLOT0(self->parent_08))->field_18 *
+                            ((SaveDisplayFadeTaskParentPayload *)TASK_SLOT0(self->parent_08))->field_18 *
                                 (enabled ? current->field_34 : 0.7f * current->field_34),
                             1.0f);
             }
@@ -1707,8 +1693,8 @@ void save_display_draw_choice_box(Fn801A5FD8 *self) {
 
 /* --- 0x801A6244: create the save menu display task run by save_display_draw_three_item_box --- */
 
-Fn801A6244Object *save_display_create_three_item_task(void *owner, int selector_wide) { u16 selector = (u16)selector_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801A6244Object *object = task_create_after_parent(owner, save_display_draw_three_item_box);
+SaveDisplayCreateThreeItemTaskObject *save_display_create_three_item_task(void *owner, int selector_wide) { u16 selector = (u16)selector_wide; /* skies: narrowed on entry, as on PowerPC */
+    SaveDisplayCreateThreeItemTaskObject *object = task_create_after_parent(owner, save_display_draw_three_item_box);
 
     object->payload_24 = arena_allocate_counted_flagged_list0(1, 0x58);
     object->payload_28 = arena_allocate_counted_flagged_list0(1, 0x6c);
@@ -1758,8 +1744,8 @@ Fn801A6244Object *save_display_create_three_item_task(void *owner, int selector_
  *   mode and --save-files, at 4:3, 16:9, 21:9 and 32:9 (2026-11-24, docs/widescreen.md).
  */
 
-void save_display_draw_three_item_box(Fn801A6344Object *self) {
-    Fn801A6344Payload28 *payload;
+void save_display_draw_three_item_box(SaveDisplayDrawThreeItemBoxObject *self) {
+    SaveDisplayDrawThreeItemBoxPayload28 *payload;
     f32 x;
     f32 y;
     f32 saved;
@@ -1780,7 +1766,7 @@ void save_display_draw_three_item_box(Fn801A6344Object *self) {
             3,
             &payload->field_04,
             payload->field_00,
-            payload->field_34 * ((Fn801A4E58ParentPayload *)TASK_SLOT0(self->parent_08))->field_18,
+            payload->field_34 * ((SaveDisplayFadeTaskParentPayload *)TASK_SLOT0(self->parent_08))->field_18,
             1.0f);
 
         saved = text_style_get_depth();
@@ -1833,7 +1819,7 @@ void card_menu_set_help_text(void *object, int index_wide) {
     CardMenu *state = CARD_MENU(object);
 
     if (state->displays_20C[0] != 0) {
-        Fn801A64B4Record *output = CARD_MENU_DISPLAY_VALUE(state, 0);
+        CardMenuSetHelpTextRecord *output = CARD_MENU_DISPLAY_VALUE(state, 0);
         output->text_4c = HOST(lbl_802B6810[index]);
     }
 }
@@ -1854,11 +1840,11 @@ void card_menu_set_help_text(void *object, int index_wide) {
  * record.
  */
 
-void card_menu_finish_animations(Fn801A64E0Owner *owner) {
+void card_menu_finish_animations(CardMenuFinishAnimationsOwner *owner) {
     int index;
 
     for (index = 0; index < 16; index++) {
-        Fn801A64E0Resource *resource = HOST(owner->inner_24->displays_20C[index]);
+        CardMenuFinishAnimationsResource *resource = HOST(owner->inner_24->displays_20C[index]);
 
         if (resource != 0 && resource->inner_28 != 0) {
             panel_record_finish_animation(resource->inner_28);
@@ -1882,11 +1868,11 @@ void card_menu_finish_animations(Fn801A64E0Owner *owner) {
  * Returns 1 as soon as panel_record_is_animating is nonzero for an existing display's record, else 0.
  */
 
-int card_menu_any_display_animating(Fn801A64E0Owner *owner) {
+int card_menu_any_display_animating(CardMenuFinishAnimationsOwner *owner) {
     int index;
 
     for (index = 0; index < 16; index++) {
-        Fn801A64E0Resource *resource = HOST(owner->inner_24->displays_20C[index]);
+        CardMenuFinishAnimationsResource *resource = HOST(owner->inner_24->displays_20C[index]);
 
         if (resource != 0 && panel_record_is_animating(resource->inner_28) != 0) {
             return 1;
@@ -1912,7 +1898,7 @@ int card_menu_any_display_animating(Fn801A64E0Owner *owner) {
  * Releases each display task that exists (task_release) and clears its word.
  */
 
-void card_menu_close_displays(Fn801A64E0Owner *owner) {
+void card_menu_close_displays(CardMenuFinishAnimationsOwner *owner) {
     int index;
 
     for (index = 0; index < 16; index++) {
@@ -1940,7 +1926,7 @@ void card_menu_close_displays(Fn801A64E0Owner *owner) {
  * Releases display `index`'s task when it exists (task_release) and clears its word.
  */
 
-void card_menu_close_display(Fn801A6650Owner *owner, int index_wide) {
+void card_menu_close_display(CardMenuCloseDisplayOwner *owner, int index_wide) {
     unsigned short index = (unsigned short)index_wide; /* narrowed on entry, as on PowerPC */
     void *resource = HOST(owner->inner_24->slots_20C[index]);
 
@@ -1966,26 +1952,26 @@ void card_menu_close_display(Fn801A6650Owner *owner, int index_wide) {
  * Confirmed: read from the code and the decompiled source; the move from captures of
  *   the in-game Save screen's "Saving completed" at 16:9 and 21:9 (2026-11-24).
  */
-void save_display_draw_blinking_cursor(Fn801A66ACObject *object)
+void save_display_draw_blinking_cursor(SaveDisplayDrawBlinkingCursorObject *object)
 {
-    Fn801A66ACTriangle triangle = lbl_802B68DC;
+    SaveDisplayDrawBlinkingCursorTriangle triangle = lbl_802B68DC;
 
     if (object != 0) {
         if ((++object->inner_24->ticks_44 & 8) == 0) {
             u32 i;
-            Fn801A66ACVertex *vertex;
+            ColouredVertex *vertex;
             f32 sum;
 
             vertex = triangle.vertices;
             for (i = 0; i < 3; i++, vertex++) {
-                sum = 264.0f + (18.0f + vertex->x);
-                vertex->x = sum + object->position_28->x_04;
-                sum = 48.0f + (16.0f + vertex->y);
-                vertex->y = sum + object->position_28->y_08;
-                vertex->z = screen_depth_map_range(-0.1f);
+                sum = 264.0f + (18.0f + vertex->position.x);
+                vertex->position.x = sum + object->position_28->x_04;
+                sum = 48.0f + (16.0f + vertex->position.y);
+                vertex->position.y = sum + object->position_28->y_08;
+                vertex->position.z = screen_depth_map_range(-0.1f);
             }
             /* skies: --widescreen, on the message box where it sits (save_display_box_pin) */
-            const int skies_pin = save_display_box_pin(triangle.vertices[0].x);
+            const int skies_pin = save_display_box_pin(triangle.vertices[0].position.x);
 
             primitive_coloured_strip_2d(triangle.vertices, 3, 0);
             skies_widescreen_pin(skies_pin);
@@ -2009,7 +1995,7 @@ void save_display_draw_blinking_cursor(Fn801A66ACObject *object)
  * When the payload holds a file, frees it (arena_free_list0_clone) and clears the word.
  */
 
-void card_menu_free_location_file(Fn801A6824Owner *owner) {
+void card_menu_free_location_file(CardMenuFreeLocationFileOwner *owner) {
     void *resource = HOST(owner->inner_24->resource_204);
 
     if (resource != 0) {
@@ -2035,7 +2021,7 @@ void card_menu_free_location_file(Fn801A6824Owner *owner) {
  * it loaded, sets the location (+0x10) to the map cell code worldmap_region_code_at_player looks up in it.
  */
 
-void card_menu_load_location_file(Fn801A686COwner *owner) {
+void card_menu_load_location_file(CardMenuLoadLocationFileOwner *owner) {
     owner->inner_24->resource_204 = GUEST(file_load_whole(lbl_802B69C0));
     if (owner->inner_24->resource_204 != 0) {
         owner->inner_24->value_10 = worldmap_region_code_at_player(HOST(owner->inner_24->resource_204));
@@ -2057,7 +2043,7 @@ void card_menu_load_location_file(Fn801A686COwner *owner) {
  *   the image's word +0x31EC.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void card_menu_build_save_image(Fn801A68C4Owner *owner) {
+void card_menu_build_save_image(CardMenuBuildSaveImageOwner *owner) {
     owner->resource_28 = save_build_image_from_game();
     *(u16 *)((char *)owner->resource_28 + 0x31E8) = owner->inner_24->value_010;
     *(u16 *)((char *)owner->resource_28 + 0x31EA) = script_byte_variables[0x32];

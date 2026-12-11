@@ -3,6 +3,7 @@
  */
 
 #include "guest.h"
+#include "field_actor.h"
 
 typedef unsigned char u8;
 
@@ -11,68 +12,51 @@ typedef signed int s32;
 typedef float f32;
 typedef signed short s16;
 
-typedef struct Fn8009CBBCActor {
-    u8 pad_00[0x38];
-    f32 x_38;
-    f32 y_3C;
-    f32 z_40;
-} Fn8009CBBCActor;
-
-typedef struct Fn8009CBBCFlags {
+typedef struct AmbientLevelsSixSourcesFlags {
     u8 pad_00[0x88];
     u32 flags_88;
-} Fn8009CBBCFlags;
+} AmbientLevelsSixSourcesFlags;
 
-typedef struct Fn8009D294Sequence {
+typedef struct NinjaTreeCountUvsSequence {
     u32 value_00;
     GuestPtr data_04;
-} Fn8009D294Sequence;
+} NinjaTreeCountUvsSequence;
 
-typedef struct Fn8009D294Object {
+typedef struct NinjaTreeCountUvsObject {
     u32 flags_00;
     GuestPtr sequence_04;
     char pad_08[0x24];
     GuestPtr child_2c;
     GuestPtr child_30;
-} Fn8009D294Object;
+} NinjaTreeCountUvsObject;
 
 typedef struct Record { s32 count; s16 *source; s16 *offsets; } Record;
 
-typedef struct Fn8009D5BCBlock {
+typedef struct ModelUvTableBuildBlock {
     s32 recordCount;
     void *records;
     void *owner;
-} Fn8009D5BCBlock;
+} ModelUvTableBuildBlock;
 
-typedef struct fn_8009D67C_table {
+typedef struct EffectChunkSelectTable {
     int count;
     GuestPtr items[];
-} fn_8009D67C_table;
+} EffectChunkSelectTable;
 
-typedef struct fn_8009D67C_owner {
-    char pad0[0xEC];
-    GuestPtr selected;
-    char padF0[0xD8];
-    GuestPtr context;
-} fn_8009D67C_owner;
-
-typedef struct fn_8009D67C_context {
+typedef struct EffectChunkSelectContext {
     char pad0[0x1C];
     GuestPtr table;
-} fn_8009D67C_context;
+} EffectChunkSelectContext;
 
-_Static_assert(sizeof(Fn8009D294Object) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
-_Static_assert(__builtin_offsetof(fn_8009D67C_owner, selected) == 0xEC, "actor resource slot is retail +0xEC");
-_Static_assert(__builtin_offsetof(fn_8009D67C_owner, context) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(fn_8009D67C_owner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(NinjaTreeCountUvsObject) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
 
 extern f32 ambient_source_tables[];
 extern s32 fish_point_popup_timers[6];
 extern s32 fish_point_popup_counts[];
 extern u32 fish_point_popup_textures[6];
 extern s32 fish_point_popup_states[];
-extern Fn8009CBBCFlags event_flag_bits;
-extern Fn8009CBBCActor *player_actor;
+extern AmbientLevelsSixSourcesFlags event_flag_bits;
+extern FieldActor *player_actor;
 
 extern s32 table_find_fixed_width(void *table, void *key, s32 count, s32 width);
 extern void number_popup_draw(f32 x, f32 width, f32 height, u32 texture, s32 size, s32 count, s32 alpha);
@@ -88,10 +72,10 @@ void ambient_levels_three_sources(void);
 void fish_point_popups_draw(void);
 void fish_point_popup_register(u32 texture);
 void texcoord_translate_tree_forward(void* object, int first_wide, int second_wide, void* context);
-void ninja_tree_count_uvs(Fn8009D294Object *object, s32 *recordCount, s32 *offsetCount);
-void ninja_tree_record_uvs(Fn8009D294Object *object, Record **records, s16 **offsets);
-Fn8009D5BCBlock *model_uv_table_build(void *owner);
-void effect_chunk_select(fn_8009D67C_owner *owner, int index);
+void ninja_tree_count_uvs(NinjaTreeCountUvsObject *object, s32 *recordCount, s32 *offsetCount);
+void ninja_tree_record_uvs(NinjaTreeCountUvsObject *object, Record **records, s16 **offsets);
+ModelUvTableBuildBlock *model_uv_table_build(void *owner);
+void effect_chunk_select(FieldActor *owner, int index);
 
 /* --- 0x8009CBBC: ambient levels from six positional sound sources --- */
 
@@ -146,11 +130,11 @@ static inline void fn_8009cdb8_body(void)
     far_x = ambient_six_full_volume_x;
     far_z = ambient_six_full_volume_z;
     for (i = 0; i < 6; i++, x++, z++, near_x++, near_z++, far_x++, far_z++) {
-        dx = player_actor->x_38 - *x;
+        dx = player_actor->position.x - *x;
         if (dx < zero) {
             dx = -dx;
         }
-        dz = player_actor->z_40 - *z;
+        dz = player_actor->position.z - *z;
         if (dz < zero) {
             dz = -dz;
         }
@@ -248,11 +232,11 @@ static inline void fn_8009cdb8_body_8009CDB8(void)
     far_x = ambient_three_full_volume_x;
     far_z = ambient_three_full_volume_z;
     for (i = 0; i < 3; i++, x++, z++, near_x++, near_z++, far_x++, far_z++) {
-        dx = player_actor->x_38 - *x;
+        dx = player_actor->position.x - *x;
         if (dx < zero) {
             dx = -dx;
         }
-        dz = player_actor->z_40 - *z;
+        dz = player_actor->position.z - *z;
         if (dz < zero) {
             dz = -dz;
         }
@@ -454,17 +438,17 @@ void texcoord_translate_tree_forward(void* object, int first_wide, int second_wi
  * walks the siblings.
  */
 
-void ninja_tree_count_uvs(Fn8009D294Object *object, s32 *recordCount, s32 *offsetCount) {
+void ninja_tree_count_uvs(NinjaTreeCountUvsObject *object, s32 *recordCount, s32 *offsetCount) {
     s32 opcode;
     s32 totalOffsets;
     s16 *cursor;
 
     if (object->sequence_04 != 0 && (object->flags_00 & 8) == 0 &&
-        ((Fn8009D294Sequence *)HOST(object->sequence_04))->data_04 != 0) {
+        ((NinjaTreeCountUvsSequence *)HOST(object->sequence_04))->data_04 != 0) {
         s32 payloadCount;
         s32 step;
 
-        cursor = (s16 *)HOST(((Fn8009D294Sequence *)HOST(object->sequence_04))->data_04);
+        cursor = (s16 *)HOST(((NinjaTreeCountUvsSequence *)HOST(object->sequence_04))->data_04);
         totalOffsets = 0;
         do {
             opcode = *cursor & 0xFF;
@@ -526,10 +510,10 @@ void ninja_tree_count_uvs(Fn8009D294Object *object, s32 *recordCount, s32 *offse
     }
 
     if (object->child_2c != 0 && (object->flags_00 & 0x10) == 0) {
-        ninja_tree_count_uvs((Fn8009D294Object *)HOST(object->child_2c), recordCount, offsetCount);
+        ninja_tree_count_uvs((NinjaTreeCountUvsObject *)HOST(object->child_2c), recordCount, offsetCount);
     }
     if (object->child_30 != 0) {
-        ninja_tree_count_uvs((Fn8009D294Object *)HOST(object->child_30), recordCount, offsetCount);
+        ninja_tree_count_uvs((NinjaTreeCountUvsObject *)HOST(object->child_30), recordCount, offsetCount);
     }
 }
 
@@ -549,7 +533,7 @@ void ninja_tree_count_uvs(Fn8009D294Object *object, s32 *recordCount, s32 *offse
  * siblings.
  */
 
-void ninja_tree_record_uvs(Fn8009D294Object *object, Record **records, s16 **offsets) {
+void ninja_tree_record_uvs(NinjaTreeCountUvsObject *object, Record **records, s16 **offsets) {
     s32 opcode;
     s32 blockCount;
     s32 stride;
@@ -558,11 +542,11 @@ void ninja_tree_record_uvs(Fn8009D294Object *object, Record **records, s16 **off
     s16 *cursor, *start, *write;
 
     if (object->sequence_04 != 0 && (object->flags_00 & 8) == 0 &&
-        ((Fn8009D294Sequence *)HOST(object->sequence_04))->data_04 != 0) {
+        ((NinjaTreeCountUvsSequence *)HOST(object->sequence_04))->data_04 != 0) {
         s32 payloadCount;
         s32 step;
 
-        start = (s16 *)HOST(((Fn8009D294Sequence *)HOST(object->sequence_04))->data_04);
+        start = (s16 *)HOST(((NinjaTreeCountUvsSequence *)HOST(object->sequence_04))->data_04);
         write = *offsets;
         cursor = start;
         totalOffsets = 0;
@@ -637,10 +621,10 @@ void ninja_tree_record_uvs(Fn8009D294Object *object, Record **records, s16 **off
     }
 
     if (object->child_2c != 0 && (object->flags_00 & 0x10) == 0) {
-        ninja_tree_record_uvs((Fn8009D294Object *)HOST(object->child_2c), records, offsets);
+        ninja_tree_record_uvs((NinjaTreeCountUvsObject *)HOST(object->child_2c), records, offsets);
     }
     if (object->child_30 != 0) {
-        ninja_tree_record_uvs((Fn8009D294Object *)HOST(object->child_30), records, offsets);
+        ninja_tree_record_uvs((NinjaTreeCountUvsObject *)HOST(object->child_30), records, offsets);
     }
 }
 
@@ -662,10 +646,10 @@ void ninja_tree_record_uvs(Fn8009D294Object *object, Record **records, s16 **off
  * fails.
  */
 
-Fn8009D5BCBlock *model_uv_table_build(void *owner) {
+ModelUvTableBuildBlock *model_uv_table_build(void *owner) {
     s32 recordCount;
     s32 offsetCount;
-    Fn8009D5BCBlock *block;
+    ModelUvTableBuildBlock *block;
     void *writeStart;
     void *writeEnd;
 
@@ -675,7 +659,7 @@ Fn8009D5BCBlock *model_uv_table_build(void *owner) {
     if (recordCount == 0 || offsetCount == 0) {
         return 0;
     }
-    block = arena_allocate_tracked((s32)(sizeof(Fn8009D5BCBlock) + recordCount * sizeof(Record) +
+    block = arena_allocate_tracked((s32)(sizeof(ModelUvTableBuildBlock) + recordCount * sizeof(Record) +
                               offsetCount * sizeof(s16)));
     if (block != 0) {
         writeStart = block + 1;
@@ -704,8 +688,8 @@ Fn8009D5BCBlock *model_uv_table_build(void *owner) {
 
 /* Publishes entry `index` of the owner's context table (+0x1C8 -> +0x1C,
  * {count, items[]}) at owner +0xEC, or null when out of range or empty. */
-void effect_chunk_select(fn_8009D67C_owner *owner, int index) {
-    fn_8009D67C_table *table = (fn_8009D67C_table *)HOST(((fn_8009D67C_context *)HOST(owner->context))->table);
+void effect_chunk_select(FieldActor *owner, int index) {
+    EffectChunkSelectTable *table = (EffectChunkSelectTable *)HOST(((EffectChunkSelectContext *)HOST(owner->input))->table);
     GuestPtr selected;
 
     if (table->count > index) {
@@ -715,9 +699,9 @@ void effect_chunk_select(fn_8009D67C_owner *owner, int index) {
     }
 
     if (selected != 0) {
-        owner->selected = selected;
+        owner->secondary_EC = selected;
         return;
     }
 
-    owner->selected = 0;
+    owner->secondary_EC = 0;
 }

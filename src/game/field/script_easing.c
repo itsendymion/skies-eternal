@@ -6,20 +6,15 @@
  * as in bezier_handles_smooth's file, their one user here (decision 0013). */
 #pragma STDC FP_CONTRACT ON
 #include "fdlibm_compat.h"
+#include "vec3f.h"
 #pragma STDC FP_CONTRACT OFF
 
 typedef signed int s32;
 typedef float f32;
 
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-
 typedef float Matrix4x4[4][4];
 
-extern Vec3 point_back_offset_vector;
+extern Vec3f point_back_offset_vector;
 extern const f32 lbl_8034C380;
 
 extern double fn_802622D8(double value);
@@ -31,13 +26,13 @@ extern void render_matrix_rotate_zyx(Matrix4x4 matrix, s32 x, s32 y, s32 z);
 extern void render_matrix_set_identity(Matrix4x4 matrix);
 
 f32 easing_ratio(f32 value, f32 duration, s32 mode);
-void bezier_handles_smooth(Vec3 *prev, Vec3 *point, Vec3 *next);
-void bezier_cubic_evaluate(f32 time, f32 duration, const Vec3 *a, const Vec3 *b, const Vec3 *c, const Vec3 *d, Vec3 *out);
-void bezier_handles_from_points(s32 count, Vec3 **points, Vec3 **outputs);
-void points_to_rotation(Vec3 *from, Vec3 *to, s32 rotation[3]);
-void direction_to_rotation(Vec3 *vector, s32 rotation[3]);
+void bezier_handles_smooth(Vec3f *prev, Vec3f *point, Vec3f *next);
+void bezier_cubic_evaluate(f32 time, f32 duration, const Vec3f *a, const Vec3f *b, const Vec3f *c, const Vec3f *d, Vec3f *out);
+void bezier_handles_from_points(s32 count, Vec3f **points, Vec3f **outputs);
+void points_to_rotation(Vec3f *from, Vec3f *to, s32 rotation[3]);
+void direction_to_rotation(Vec3f *vector, s32 rotation[3]);
 void vector_rotate_by_angles(const void *input, void *output, s32 x, s32 y, s32 z);
-void point_back_along_rotation(const Vec3 *input, const s32 *rotation, Vec3 *output, f32 z);
+void point_back_along_rotation(const Vec3f *input, const s32 *rotation, Vec3f *output, f32 z);
 
 /* --- 0x80212A78: eased progress of a time within a duration --- */
 
@@ -124,12 +119,12 @@ f32 easing_ratio(f32 value, f32 duration, s32 mode)
 
 #pragma STDC FP_CONTRACT ON /* skies: on */
 
-static inline f32 vec_length(const Vec3 *v)
+static inline f32 vec_length(const Vec3f *v)
 {
     return fdlibm_sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
 }
 
-static inline void vec_normalize(const Vec3 *v, Vec3 *out)
+static inline void vec_normalize(const Vec3f *v, Vec3f *out)
 {
     f32 length = vec_length(v);
 
@@ -142,7 +137,7 @@ static inline void vec_normalize(const Vec3 *v, Vec3 *out)
     }
 }
 
-static inline void vec_scale_to(const Vec3 *dir, const Vec3 *ref, Vec3 *out)
+static inline void vec_scale_to(const Vec3f *dir, const Vec3f *ref, Vec3f *out)
 {
     f32 length = vec_length(dir);
 
@@ -167,15 +162,15 @@ static inline void vec_scale_to(const Vec3 *dir, const Vec3 *ref, Vec3 *out)
  * Side effects: writes both handles.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void bezier_handles_smooth(Vec3 *prev, Vec3 *point, Vec3 *next)
+void bezier_handles_smooth(Vec3f *prev, Vec3f *point, Vec3f *next)
 {
-    Vec3 in_dir;
-    Vec3 out_dir;
-    Vec3 *in_view = &in_dir;
-    Vec3 *out_view = &out_dir;
-    Vec3 in_unit;
-    Vec3 out_unit;
-    Vec3 mid;
+    Vec3f in_dir;
+    Vec3f out_dir;
+    Vec3f *in_view = &in_dir;
+    Vec3f *out_view = &out_dir;
+    Vec3f in_unit;
+    Vec3f out_unit;
+    Vec3f mid;
 
     {
         f32 px = point->x;
@@ -250,8 +245,8 @@ void bezier_handles_smooth(Vec3 *prev, Vec3 *point, Vec3 *next)
  * Side effects: writes the output.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void bezier_cubic_evaluate(f32 time, f32 duration, const Vec3 *a, const Vec3 *b,
-                 const Vec3 *c, const Vec3 *d, Vec3 *out)
+void bezier_cubic_evaluate(f32 time, f32 duration, const Vec3f *a, const Vec3f *b,
+                 const Vec3f *c, const Vec3f *d, Vec3f *out)
 {
     f32 delta;
     f32 delta2;
@@ -364,10 +359,10 @@ void bezier_cubic_evaluate(f32 time, f32 duration, const Vec3 *a, const Vec3 *b,
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 #pragma STDC FP_CONTRACT ON /* skies: on */
-void bezier_handles_from_points(s32 count, Vec3 **points, Vec3 **outputs)
+void bezier_handles_from_points(s32 count, Vec3f **points, Vec3f **outputs)
 {
-    Vec3 **point;
-    Vec3 **output;
+    Vec3f **point;
+    Vec3f **output;
     s32 i;
 
     point = points;
@@ -411,7 +406,7 @@ void bezier_handles_from_points(s32 count, Vec3 **points, Vec3 **outputs)
  * Side effects: writes the output.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void points_to_rotation(Vec3 *from, Vec3 *to, s32 rotation[3]) {
+void points_to_rotation(Vec3f *from, Vec3f *to, s32 rotation[3]) {
     f32 dx;
     f32 dy;
     f32 dz;
@@ -467,7 +462,7 @@ clear_third:
  * Side effects: writes the output.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void direction_to_rotation(Vec3 *vector, s32 rotation[3]) {
+void direction_to_rotation(Vec3f *vector, s32 rotation[3]) {
     f32 horizontal;
     f32 total;
     f32 angle;
@@ -549,10 +544,10 @@ static inline void ApplyRotation(const void *input, void *output,
  * Side effects: writes the output and point_back_offset_vector.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void point_back_along_rotation(const Vec3 *input, const s32 *rotation, Vec3 *output,
+void point_back_along_rotation(const Vec3f *input, const s32 *rotation, Vec3f *output,
                  f32 z)
 {
-    Vec3 rotated;
+    Vec3f rotated;
 
     if (rotation != 0) {
         point_back_offset_vector.z = z;

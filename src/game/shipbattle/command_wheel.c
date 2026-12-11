@@ -6,6 +6,7 @@
 #include "sprite.h"
 #include "guest.h"
 #include "widescreen_pin.h" /* skies: --widescreen edge pins */
+#include "vec3f.h"
 
 typedef unsigned char u8;
 typedef signed char s8;
@@ -20,7 +21,7 @@ typedef struct MaskedFloatState {
     s8 mask;
 } MaskedFloatState;
 
-typedef struct Fn8012C670Inner {
+typedef struct ShipCommandWheelCreateTaskInner {
     u8 field_00;
     u8 field_01;
     u8 pad_02[4];
@@ -31,15 +32,15 @@ typedef struct Fn8012C670Inner {
     f32 field_58;
     u8 field_5c;
     u8 field_5d;
-} Fn8012C670Inner;
+} ShipCommandWheelCreateTaskInner;
 
-typedef struct Fn8012C744State {
+typedef struct ShipCommandWheelTaskState {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
-} Fn8012C744State;
+} ShipCommandWheelTaskState;
 
-typedef struct Fn8012C7E8Inner {
+typedef struct ShipCommandWheelResourceStepInner {
     s8 field_00;
     s8 field_01;
     u8 field_02;
@@ -53,15 +54,15 @@ typedef struct Fn8012C7E8Inner {
     f32 field_58;
     u8 field_5c;
     u8 field_5d;
-} Fn8012C7E8Inner;
+} ShipCommandWheelResourceStepInner;
 
-typedef struct Fn8012C7E8Root {
+typedef struct ShipCommandWheelResourceStepRoot {
     u8 pad_00[0x24];
-    Fn8012C7E8Inner *inner;
+    ShipCommandWheelResourceStepInner *inner;
     void **resources;
-} Fn8012C7E8Root;
+} ShipCommandWheelResourceStepRoot;
 
-typedef struct Fn8012CA4CArg {
+typedef struct ShipCommandWheelDrawArg {
     void *list;
     f32 field_04;
     f32 field_08;
@@ -69,9 +70,9 @@ typedef struct Fn8012CA4CArg {
     u32 mode;
     f32 field_14;
     f32 field_18;
-} Fn8012CA4CArg;
+} ShipCommandWheelDrawArg;
 
-typedef struct Fn8012CA4CInner {
+typedef struct ShipCommandWheelDrawInner {
     u8 pad_00[2];
     u8 field_02;
     u8 field_03;
@@ -89,29 +90,29 @@ typedef struct Fn8012CA4CInner {
     u8 pad_5f[8];
     u8 field_67;
     s8 field_68;
-} Fn8012CA4CInner;
+} ShipCommandWheelDrawInner;
 
-typedef struct Fn8012CA4CRoot {
+typedef struct ShipCommandWheelDrawRoot {
     u8 pad_00[0x24];
-    Fn8012CA4CInner *inner;
+    ShipCommandWheelDrawInner *inner;
     SpriteGroup **resources;
-} Fn8012CA4CRoot;
+} ShipCommandWheelDrawRoot;
 
-typedef struct Fn8012CE60Inner {
+typedef struct ShipCommandWheelReplaceResourcesInner {
     u8 pad_00[4];
     s8 field_04;
     u8 field_05;
     u8 pad_06[0x59];
     s8 field_5f[8];
-} Fn8012CE60Inner;
+} ShipCommandWheelReplaceResourcesInner;
 
-typedef struct Fn8012CE60Root {
+typedef struct ShipCommandWheelReplaceResourcesRoot {
     u8 pad_00[0x24];
-    Fn8012CE60Inner *inner;
+    ShipCommandWheelReplaceResourcesInner *inner;
     void **resources;
-} Fn8012CE60Root;
+} ShipCommandWheelReplaceResourcesRoot;
 
-typedef struct Fn8012CFC8Inner {
+typedef struct ShipCommandWheelHighlightStepInner {
     u8 field_00;
     u8 field_01;
     u8 pad_02[3];
@@ -125,29 +126,29 @@ typedef struct Fn8012CFC8Inner {
     u8 field_5d;
     u8 pad_5e;
     s8 field_5f[8];
-} Fn8012CFC8Inner;
+} ShipCommandWheelHighlightStepInner;
 
-typedef struct Fn8012CFC8Root {
+typedef struct ShipCommandWheelHighlightStepRoot {
     u8 pad_00[0x24];
-    Fn8012CFC8Inner *inner;
+    ShipCommandWheelHighlightStepInner *inner;
     void **resources;
-} Fn8012CFC8Root;
+} ShipCommandWheelHighlightStepRoot;
 
-typedef struct Fn8012D0F4Inner {
+typedef struct ShipCommandWheelInitResourcesInner {
     u8 pad_00[4];
     s8 field_04;
     u8 field_05;
     u8 pad_06[0x4A];
     int field_50;
-} Fn8012D0F4Inner;
+} ShipCommandWheelInitResourcesInner;
 
-typedef struct Fn8012D0F4Root {
+typedef struct ShipCommandWheelInitResourcesRoot {
     u8 pad_00[0x24];
-    Fn8012D0F4Inner *inner;
+    ShipCommandWheelInitResourcesInner *inner;
     void **resources;
-} Fn8012D0F4Root;
+} ShipCommandWheelInitResourcesRoot;
 
-typedef struct Fn8012D508Inner {
+typedef struct ShipCommandWheelSelectPairInner {
     u8 field_00;
     u8 field_01;
     u8 pad_02[2];
@@ -162,59 +163,53 @@ typedef struct Fn8012D508Inner {
     u8 field_5d;
     u8 pad_5e;
     s8 field_5f[8];
-} Fn8012D508Inner;
+} ShipCommandWheelSelectPairInner;
 
-typedef struct Fn8012D508Root {
+typedef struct ShipCommandWheelSelectPairRoot {
     u8 pad_00[0x24];
-    Fn8012D508Inner *inner;
+    ShipCommandWheelSelectPairInner *inner;
     void **resources;
-} Fn8012D508Root;
-
-typedef struct Fn8012D760Vector {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn8012D760Vector;
+} ShipCommandWheelSelectPairRoot;
 
 typedef f32 Fn8012D760Matrix[4][4];
 
-typedef struct Fn8012D760Record {
+typedef struct ShipCommandWheelRotateRecord {
     u8 pad_00[0x14];
     f32 x;
     f32 y;
-} Fn8012D760Record;
+} ShipCommandWheelRotateRecord;
 
-typedef struct Fn8012D760Inner {
+typedef struct ShipCommandWheelRotateInner {
     u8 pad_00[0x08];
     f32 base;
     f32 angle;
     f32 quantized[8];
-} Fn8012D760Inner;
+} ShipCommandWheelRotateInner;
 
-typedef struct Fn8012D760Root {
+typedef struct ShipCommandWheelRotateRoot {
     u8 pad_00[0x24];
-    Fn8012D760Inner *inner;
-    Fn8012D760Record **records;
-} Fn8012D760Root;
+    ShipCommandWheelRotateInner *inner;
+    ShipCommandWheelRotateRecord **records;
+} ShipCommandWheelRotateRoot;
 
-typedef struct Fn8012DB18Entity {
+typedef struct ShipCommandWheelLayoutEntity {
     u8 pad_00[0x14];
     f32 x_14;
     f32 y_18;
-} Fn8012DB18Entity;
+} ShipCommandWheelLayoutEntity;
 
-typedef struct Fn8012DB18Record {
+typedef struct ShipCommandWheelLayoutRecord {
     u8 pad_00[0x10];
     f32 angles_10[8];
-} Fn8012DB18Record;
+} ShipCommandWheelLayoutRecord;
 
-typedef struct Fn8012DB18Owner {
+typedef struct ShipCommandWheelLayoutOwner {
     u8 pad_00[0x24];
-    Fn8012DB18Record *record_24;
-    Fn8012DB18Entity **entities_28;
-} Fn8012DB18Owner;
+    ShipCommandWheelLayoutRecord *record_24;
+    ShipCommandWheelLayoutEntity **entities_28;
+} ShipCommandWheelLayoutOwner;
 
-typedef struct Fn8012DFE0Inner {
+typedef struct ShipCommandWheelLoadResourcesInner {
     u8 field_00;
     u8 field_01;
     u8 field_02;
@@ -235,9 +230,9 @@ typedef struct Fn8012DFE0Inner {
     u8 pad_50[0x0e];
     s8 field_5e;
     u8 field_5f[8];
-} Fn8012DFE0Inner;
+} ShipCommandWheelLoadResourcesInner;
 
-typedef struct Fn8012DFE0Resources {
+typedef struct ShipCommandWheelLoadResourcesResources {
     void *field_00;
     void *field_04;
     void *field_08;
@@ -256,25 +251,25 @@ typedef struct Fn8012DFE0Resources {
     void *field_3c;
     void *field_40;
     void *field_44;
-} Fn8012DFE0Resources;
+} ShipCommandWheelLoadResourcesResources;
 
-typedef struct Fn8012DFE0Root {
+typedef struct ShipCommandWheelLoadResourcesRoot {
     u8 pad_00[0x24];
-    Fn8012DFE0Inner *inner;
-    Fn8012DFE0Resources *resources;
-} Fn8012DFE0Root;
+    ShipCommandWheelLoadResourcesInner *inner;
+    ShipCommandWheelLoadResourcesResources *resources;
+} ShipCommandWheelLoadResourcesRoot;
 
-typedef struct Fn8012DFE0LoopCursor {
+typedef struct ShipCommandWheelLoadResourcesLoopCursor {
     s8 index;
     int offset;
-} Fn8012DFE0LoopCursor;
+} ShipCommandWheelLoadResourcesLoopCursor;
 
-_Static_assert(__builtin_offsetof(Fn8012CA4CRoot, inner) == 0x28, "the payload is task slot 0, host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8012CA4CRoot, resources) == 0x30, "the resource table is task slot 1, host +0x30 (task.h)");
+_Static_assert(__builtin_offsetof(ShipCommandWheelDrawRoot, inner) == 0x28, "the payload is task slot 0, host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipCommandWheelDrawRoot, resources) == 0x30, "the resource table is task slot 1, host +0x30 (task.h)");
 _Static_assert(__builtin_offsetof(SpriteGroup, entries_04) == 0x04, "a sprite group's entries word is retail +0x04 (sprite.h)");
 _Static_assert(__builtin_offsetof(SpriteEntry, color_14) == 0x14, "an entry's colour is retail +0x14 (sprite.h)");
-_Static_assert(__builtin_offsetof(Fn8012CA4CInner, field_68) == 0x68, "the wheel payload is at retail offsets (ship_command_wheel_load_resources)");
-_Static_assert(sizeof(Fn8012DFE0Resources) == 0x90, "18 host pointers");
+_Static_assert(__builtin_offsetof(ShipCommandWheelDrawInner, field_68) == 0x68, "the wheel payload is at retail offsets (ship_command_wheel_load_resources)");
+_Static_assert(sizeof(ShipCommandWheelLoadResourcesResources) == 0x90, "18 host pointers");
 
 extern void *ship_hud_sprites2;
 extern u8 *ship_command_wheel;
@@ -282,7 +277,7 @@ extern unsigned char *ship_battle_list;
 extern void *task_layer4;
 extern const f32 lbl_8034A450;
 
-extern void ship_draw_sprite_group_context_f0(Fn8012CA4CArg *arg);
+extern void ship_draw_sprite_group_context_f0(ShipCommandWheelDrawArg *arg);
 extern void ship_list_cursor_pair_draw(void);
 extern void ship_battle_list_draw_rows(void);
 extern void ship_battle_list_draw_commands(void);
@@ -290,10 +285,10 @@ extern void ship_battle_list_load_resources(void);
 extern void sprite_arena_release(void *allocation);
 extern void *sprite_copy_draw_context_head(const void *source);
 extern void *sprite_file_find_group(void *arg0, int arg1);
-extern Fn8012C670Inner *arena_allocate_tracked(int);
+extern ShipCommandWheelCreateTaskInner *arena_allocate_tracked(int);
 extern SkiesTask *task_set_task(void *, void (*)(void *));
-extern void render_matrix_transform_point(Fn8012D760Matrix matrix, Fn8012D760Vector *input, Fn8012D760Vector *output);
-extern void render_matrix_rotate_about_axis(Fn8012D760Matrix matrix, Fn8012D760Vector *axis, int angle);
+extern void render_matrix_transform_point(Fn8012D760Matrix matrix, Vec3f *input, Vec3f *output);
+extern void render_matrix_rotate_about_axis(Fn8012D760Matrix matrix, Vec3f *axis, int angle);
 extern void render_matrix_set_identity(Fn8012D760Matrix matrix);
 
 void ship_command_wheel_set_mode(int value_wide);
@@ -309,7 +304,7 @@ void ship_command_wheel_set_mode_second(int arg0);
 void ship_command_wheel_set_hidden(int arg0);
 void ship_command_wheel_request_shutdown(void);
 void ship_command_wheel_create_task(void);
-void ship_command_wheel_task(Fn8012C744State *state);
+void ship_command_wheel_task(ShipCommandWheelTaskState *state);
 int ship_command_wheel_resource_step(void *unused);
 void ship_command_wheel_draw(void);
 void ship_command_wheel_replace_resources(void);
@@ -321,12 +316,12 @@ void ship_command_wheel_layout(void);
 void ship_command_wheel_load_resources(void);
 void ship_battle_list_set_flag_31(int arg0);
 void ship_battle_list_set_header_cursor(int arg0);
-void ship_battle_list_set_row_mask(int arg0);
-void ship_battle_list_copy_row_icons(unsigned char *arg0);
+void ship_battle_list_set_row_mask(int mask);
+void ship_battle_list_copy_row_icons(unsigned char *types);
 void ship_battle_list_copy_row_values(unsigned char *arg0);
-void ship_battle_list_copy_row_entries(void **arg0);
+void ship_battle_list_copy_row_entries(void **entries);
 void ship_battle_list_set_highlighted_row(int arg0);
-void ship_battle_list_set_byte_08(int arg0);
+void ship_battle_list_set_byte_08(int page);
 void ship_battle_list_set_flag_07(int arg0);
 void ship_battle_list_set_selected_tab(int arg0);
 void ship_battle_list_set_sprite_mask(int arg0);
@@ -648,20 +643,20 @@ void ship_command_wheel_create_task(void) {
     TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel) = arena_allocate_tracked(0x6c);
 
     if ((*(SkiesTask * *)&ship_command_wheel) != 0) {
-        ((Fn8012C670Inner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_00 = 1;
+        ((ShipCommandWheelCreateTaskInner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_00 = 1;
     }
     if ((*(SkiesTask * *)&ship_command_wheel) != 0) {
-        ((Fn8012C670Inner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_01 = 0;
+        ((ShipCommandWheelCreateTaskInner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_01 = 0;
     }
     if ((*(SkiesTask * *)&ship_command_wheel) != 0) {
-        ((Fn8012C670Inner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_06 = -1;
+        ((ShipCommandWheelCreateTaskInner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_06 = -1;
     }
 
-    ((Fn8012C670Inner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_54 = 1.0f;
-    ((Fn8012C670Inner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_58 = 0.0f;
-    ((Fn8012C670Inner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_5c = 3;
-    ((Fn8012C670Inner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_5d = 3;
-    ((Fn8012C670Inner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_50 = 0;
+    ((ShipCommandWheelCreateTaskInner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_54 = 1.0f;
+    ((ShipCommandWheelCreateTaskInner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_58 = 0.0f;
+    ((ShipCommandWheelCreateTaskInner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_5c = 3;
+    ((ShipCommandWheelCreateTaskInner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_5d = 3;
+    ((ShipCommandWheelCreateTaskInner *)TASK_SLOT0(*(SkiesTask * *)&ship_command_wheel))->field_50 = 0;
 }
 
 /* --- 0x8012C744: task: the wheel's five-state lifecycle --- */
@@ -675,7 +670,7 @@ void ship_command_wheel_create_task(void) {
  * Side effects: writes the task.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_command_wheel_task(Fn8012C744State *state) {
+void ship_command_wheel_task(ShipCommandWheelTaskState *state) {
     switch (state->state_19) {
     case 0:
     case 0xFE:
@@ -699,7 +694,7 @@ void ship_command_wheel_task(Fn8012C744State *state) {
 
 /* --- 0x8012C7E8: advance the wheel's resource state machine --- */
 
-#define ROOT (*(Fn8012C7E8Root * *)&ship_command_wheel)
+#define ROOT (*(ShipCommandWheelResourceStepRoot * *)&ship_command_wheel)
 
 /*
  * ship_command_wheel_resource_step: advance the wheel's resource state machine.
@@ -713,7 +708,7 @@ void ship_command_wheel_task(Fn8012C744State *state) {
  */
 int ship_command_wheel_resource_step(void *unused) {
     s8 state = ROOT->inner->field_01;
-    Fn8012C7E8Inner *inner = ROOT->inner;
+    ShipCommandWheelResourceStepInner *inner = ROOT->inner;
 
     (void)unused;
     switch (state) {
@@ -722,7 +717,7 @@ int ship_command_wheel_resource_step(void *unused) {
         break;
     case 3:
         ship_command_wheel_select_pair(inner->field_06);
-        if ((*(Fn8012C7E8Root * *)&ship_command_wheel) != 0) {
+        if ((*(ShipCommandWheelResourceStepRoot * *)&ship_command_wheel) != 0) {
             ROOT->inner->field_01 = 4;
         }
         /* fall through */
@@ -743,14 +738,14 @@ int ship_command_wheel_resource_step(void *unused) {
             inner->field_58 = 0.0f;
             inner = ROOT->inner;
             inner->field_5c = inner->field_5d;
-            if ((*(Fn8012C7E8Root * *)&ship_command_wheel) != 0) {
+            if ((*(ShipCommandWheelResourceStepRoot * *)&ship_command_wheel) != 0) {
                 ROOT->inner->field_01 = 0;
             }
             ROOT->inner->field_50 = 0;
         }
         break;
     case 5:
-        if ((*(Fn8012C7E8Root * *)&ship_command_wheel) != 0) {
+        if ((*(ShipCommandWheelResourceStepRoot * *)&ship_command_wheel) != 0) {
             inner->field_01 = 6;
         }
         break;
@@ -759,14 +754,14 @@ int ship_command_wheel_resource_step(void *unused) {
         inner = ROOT->inner;
         inner->field_50++;
         if (ROOT->inner->field_50 >= 3) {
-            if ((*(Fn8012C7E8Root * *)&ship_command_wheel) != 0) {
+            if ((*(ShipCommandWheelResourceStepRoot * *)&ship_command_wheel) != 0) {
                 ROOT->inner->field_01 = 0;
             }
             ROOT->inner->field_50 = 0;
         }
         break;
     case 7:
-        if ((*(Fn8012C7E8Root * *)&ship_command_wheel) != 0) {
+        if ((*(ShipCommandWheelResourceStepRoot * *)&ship_command_wheel) != 0) {
             inner->field_01 = 8;
         }
         break;
@@ -775,7 +770,7 @@ int ship_command_wheel_resource_step(void *unused) {
         inner = ROOT->inner;
         inner->field_50++;
         if (ROOT->inner->field_50 >= 3) {
-            if ((*(Fn8012C7E8Root * *)&ship_command_wheel) != 0) {
+            if ((*(ShipCommandWheelResourceStepRoot * *)&ship_command_wheel) != 0) {
                 ROOT->inner->field_01 = 0;
             }
             ROOT->inner->field_50 = 0;
@@ -783,7 +778,7 @@ int ship_command_wheel_resource_step(void *unused) {
         break;
     case 9:
         ship_command_wheel_replace_resources();
-        if ((*(Fn8012C7E8Root * *)&ship_command_wheel) != 0) {
+        if ((*(ShipCommandWheelResourceStepRoot * *)&ship_command_wheel) != 0) {
             ROOT->inner->field_01 = 0;
         }
         ROOT->inner->field_50 = 0;
@@ -834,31 +829,31 @@ int ship_command_wheel_resource_step(void *unused) {
  */
 void ship_command_wheel_draw(void) {
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_LEFT); /* skies: --widescreen edge pin */
-    Fn8012CA4CArg arg;
+    ShipCommandWheelDrawArg arg;
     s32 i;
 
     for (i = 0; i < 0x12; i++) {
         if (i >= 0 && i < 8) {
-            arg.list = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->resources[i];
+            arg.list = (*(ShipCommandWheelDrawRoot * *)&ship_command_wheel)->resources[i];
             arg.field_04 = 0.0001f * (f32)i + (-1.3f);
-            arg.field_08 = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->values_10[i];
+            arg.field_08 = (*(ShipCommandWheelDrawRoot * *)&ship_command_wheel)->inner->values_10[i];
             arg.flags = 0;
             arg.mode = 0;
-            arg.field_14 = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->values_30[i];
+            arg.field_14 = (*(ShipCommandWheelDrawRoot * *)&ship_command_wheel)->inner->values_30[i];
             arg.field_18 = 1.0f;
-            if (i == 6 && (s32)(*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->field_03 != 1) {
+            if (i == 6 && (s32)(*(ShipCommandWheelDrawRoot * *)&ship_command_wheel)->inner->field_03 != 1) {
                 arg.field_18 = 0.0f;
             }
-            if (i == 7 && (s32)(*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->field_02 != 1) {
+            if (i == 7 && (s32)(*(ShipCommandWheelDrawRoot * *)&ship_command_wheel)->inner->field_02 != 1) {
                 arg.field_18 = 0.0f;
             }
         }
 
         else if (i >= 8 && i < 0xc) {
-            arg.list = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->resources[i];
+            arg.list = (*(ShipCommandWheelDrawRoot * *)&ship_command_wheel)->resources[i];
             arg.field_04 = 0.0001f * (f32)i + (-1.3f);
             if (i == 8) {
-                arg.field_08 = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->field_08;
+                arg.field_08 = (*(ShipCommandWheelDrawRoot * *)&ship_command_wheel)->inner->field_08;
             } else {
                 arg.field_08 = 0.0f;
             }
@@ -869,11 +864,11 @@ void ship_command_wheel_draw(void) {
         }
 
         else if (i >= 0xc && i < 0xe) {
-            Fn8012CA4CInner *inner = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner;
+            ShipCommandWheelDrawInner *inner = (*(ShipCommandWheelDrawRoot * *)&ship_command_wheel)->inner;
             s32 side;
 
             if ((s32)inner->field_05 == 1) {
-                arg.list = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->resources[i];
+                arg.list = (*(ShipCommandWheelDrawRoot * *)&ship_command_wheel)->resources[i];
                 arg.field_04 = 0.0001f * (f32)i + (-1.2989999f);
                 arg.field_08 = 1.0f;
                 arg.flags = 0;
@@ -894,16 +889,16 @@ void ship_command_wheel_draw(void) {
             SpriteGroup *resource;
             s8 state;
 
-            arg.list = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->resources[i];
+            arg.list = (*(ShipCommandWheelDrawRoot * *)&ship_command_wheel)->resources[i];
             arg.field_04 = 0.0001f * (f32)i + (-1.2989999f);
             arg.field_08 = 0.0f;
             arg.flags = 0;
             arg.mode = 0;
-            arg.field_18 = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->values_54[i != 0xe];
+            arg.field_18 = (*(ShipCommandWheelDrawRoot * *)&ship_command_wheel)->inner->values_54[i != 0xe];
             arg.field_14 = 1.0f;
 
-            if ((s32)(*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->field_67 == 1) {
-                state = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->field_68;
+            if ((s32)(*(ShipCommandWheelDrawRoot * *)&ship_command_wheel)->inner->field_67 == 1) {
+                state = (*(ShipCommandWheelDrawRoot * *)&ship_command_wheel)->inner->field_68;
                 if (state >= 0 && state < 3) {
                     u8 level = (3 - (u8)state) * 0x15 + 0xc0;
                     u8 red = level, green = level, blue = 0xC0, alpha = 0xFF;
@@ -913,17 +908,17 @@ void ship_command_wheel_draw(void) {
                 } else {
                     resource = (SpriteGroup *)arg.list;
                     GROUP_ENTRIES(resource)->color_14 = 0xffc8c8c8;
-                    (*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->field_68 = 4;
-                    (*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->field_67 = 0;
+                    (*(ShipCommandWheelDrawRoot * *)&ship_command_wheel)->inner->field_68 = 4;
+                    (*(ShipCommandWheelDrawRoot * *)&ship_command_wheel)->inner->field_67 = 0;
                 }
-                (*(Fn8012CA4CRoot * *)&ship_command_wheel)->inner->field_68++;
+                (*(ShipCommandWheelDrawRoot * *)&ship_command_wheel)->inner->field_68++;
             } else {
                 GROUP_ENTRIES((SpriteGroup *)arg.list)->color_14 = 0xffc8c8c8;
             }
         }
 
         else {
-            arg.list = (*(Fn8012CA4CRoot * *)&ship_command_wheel)->resources[i];
+            arg.list = (*(ShipCommandWheelDrawRoot * *)&ship_command_wheel)->resources[i];
             arg.field_04 = 0.0001f * (f32)i + (-1.2989999f);
             arg.field_08 = 0.0f;
             arg.flags = 0;
@@ -956,8 +951,8 @@ void ship_command_wheel_replace_resources(void) {
     void *resource;
 
     for (i = 0; i < 8; i++) {
-        if ((*(Fn8012CE60Root * *)&ship_command_wheel)->inner->field_5f[i] == 1) {
-            sprite_arena_release((*(Fn8012CE60Root * *)&ship_command_wheel)->resources[i]);
+        if ((*(ShipCommandWheelReplaceResourcesRoot * *)&ship_command_wheel)->inner->field_5f[i] == 1) {
+            sprite_arena_release((*(ShipCommandWheelReplaceResourcesRoot * *)&ship_command_wheel)->resources[i]);
             switch (i) {
             case 0:
                 resource = sprite_file_find_group(ship_hud_sprites2, 16);
@@ -978,7 +973,7 @@ void ship_command_wheel_replace_resources(void) {
                 resource = sprite_file_find_group(ship_hud_sprites2, 13);
                 break;
             case 6:
-                if ((*(Fn8012CE60Root * *)&ship_command_wheel)->inner->field_04 == 0) {
+                if ((*(ShipCommandWheelReplaceResourcesRoot * *)&ship_command_wheel)->inner->field_04 == 0) {
                     resource = sprite_file_find_group(ship_hud_sprites2, 0x8C);
                 } else {
                     resource = sprite_file_find_group(ship_hud_sprites2, 0x8D);
@@ -991,12 +986,12 @@ void ship_command_wheel_replace_resources(void) {
                 resource = sprite_file_find_group(ship_hud_sprites2, 17);
                 break;
             }
-            (*(Fn8012CE60Root * *)&ship_command_wheel)->resources[i] = resource;
+            (*(ShipCommandWheelReplaceResourcesRoot * *)&ship_command_wheel)->resources[i] = resource;
             ship_command_wheel_layout();
         }
     }
 
-    (*(Fn8012CE60Root * *)&ship_command_wheel)->inner->field_05 = 1;
+    (*(ShipCommandWheelReplaceResourcesRoot * *)&ship_command_wheel)->inner->field_05 = 1;
 }
 
 /* --- 0x8012CFC8: mode-8 highlight step of the ship_command_wheel wheel --- */
@@ -1008,31 +1003,31 @@ void ship_command_wheel_highlight_step(void) {
     int i;
 
     for (i = 0; i < 8; i++) {
-        if ((*(Fn8012CFC8Root * *)&ship_command_wheel)->inner->field_5f[i] == 1) {
-            switch ((*(Fn8012CFC8Root * *)&ship_command_wheel)->inner->field_50) {
+        if ((*(ShipCommandWheelHighlightStepRoot * *)&ship_command_wheel)->inner->field_5f[i] == 1) {
+            switch ((*(ShipCommandWheelHighlightStepRoot * *)&ship_command_wheel)->inner->field_50) {
             /* Tick 0: the previous (tick-2) clone is not released (retail leak). */
             case 0:
-                (*(Fn8012CFC8Root * *)&ship_command_wheel)->inner->field_05 = 0;
-                (*(Fn8012CFC8Root * *)&ship_command_wheel)->resources[i] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 18));
+                (*(ShipCommandWheelHighlightStepRoot * *)&ship_command_wheel)->inner->field_05 = 0;
+                (*(ShipCommandWheelHighlightStepRoot * *)&ship_command_wheel)->resources[i] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 18));
                 ship_command_wheel_layout();
                 break;
             case 1:
-                sprite_arena_release((*(Fn8012CFC8Root * *)&ship_command_wheel)->resources[i]);
-                (*(Fn8012CFC8Root * *)&ship_command_wheel)->resources[i] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 19));
+                sprite_arena_release((*(ShipCommandWheelHighlightStepRoot * *)&ship_command_wheel)->resources[i]);
+                (*(ShipCommandWheelHighlightStepRoot * *)&ship_command_wheel)->resources[i] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 19));
                 ship_command_wheel_layout();
                 break;
             case 2:
-                sprite_arena_release((*(Fn8012CFC8Root * *)&ship_command_wheel)->resources[i]);
-                (*(Fn8012CFC8Root * *)&ship_command_wheel)->resources[i] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
+                sprite_arena_release((*(ShipCommandWheelHighlightStepRoot * *)&ship_command_wheel)->resources[i]);
+                (*(ShipCommandWheelHighlightStepRoot * *)&ship_command_wheel)->resources[i] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
                 ship_command_wheel_layout();
                 break;
             }
         }
     }
 
-    if ((*(Fn8012CFC8Root * *)&ship_command_wheel)->inner->field_50 == 2) {
+    if ((*(ShipCommandWheelHighlightStepRoot * *)&ship_command_wheel)->inner->field_50 == 2) {
         /* The caller's increment restarts the cycle at tick 0. */
-        (*(Fn8012CFC8Root * *)&ship_command_wheel)->inner->field_50 = -1;
+        (*(ShipCommandWheelHighlightStepRoot * *)&ship_command_wheel)->inner->field_50 = -1;
     }
 }
 
@@ -1048,65 +1043,65 @@ void ship_command_wheel_highlight_step(void) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 void ship_command_wheel_init_resources(void) {
-    int state = (*(Fn8012D0F4Root * *)&ship_command_wheel)->inner->field_50;
+    int state = (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->inner->field_50;
     void *resource;
 
     switch (state) {
     case 0:
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->inner->field_05 = 0;
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[0] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[1] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[2] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[3] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[4] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[5] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[6] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[7] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->inner->field_05 = 0;
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[0] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[1] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[2] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[3] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[4] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[5] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[6] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[7] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 8));
         ship_command_wheel_layout();
         break;
     case 1:
-        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[0]);
-        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[1]);
-        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[2]);
-        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[3]);
-        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[4]);
-        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[5]);
-        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[6]);
-        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[7]);
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[0] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[1] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[2] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[3] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[4] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[5] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[6] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[7] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
+        sprite_arena_release((*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[0]);
+        sprite_arena_release((*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[1]);
+        sprite_arena_release((*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[2]);
+        sprite_arena_release((*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[3]);
+        sprite_arena_release((*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[4]);
+        sprite_arena_release((*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[5]);
+        sprite_arena_release((*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[6]);
+        sprite_arena_release((*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[7]);
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[0] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[1] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[2] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[3] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[4] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[5] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[6] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[7] = sprite_copy_draw_context_head(sprite_file_find_group(ship_hud_sprites2, 0x12));
         ship_command_wheel_layout();
         break;
     case 2:
-        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[0]);
-        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[1]);
-        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[2]);
-        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[3]);
-        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[4]);
-        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[5]);
-        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[6]);
-        sprite_arena_release((*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[7]);
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[0] = sprite_file_find_group(ship_hud_sprites2, 0x10);
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[1] = sprite_file_find_group(ship_hud_sprites2, 0x0E);
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[2] = sprite_file_find_group(ship_hud_sprites2, 0x0C);
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[3] = sprite_file_find_group(ship_hud_sprites2, 0x0B);
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[4] = sprite_file_find_group(ship_hud_sprites2, 0x0F);
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[5] = sprite_file_find_group(ship_hud_sprites2, 0x0D);
-        if ((*(Fn8012D0F4Root * *)&ship_command_wheel)->inner->field_04 == 0) {
+        sprite_arena_release((*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[0]);
+        sprite_arena_release((*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[1]);
+        sprite_arena_release((*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[2]);
+        sprite_arena_release((*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[3]);
+        sprite_arena_release((*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[4]);
+        sprite_arena_release((*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[5]);
+        sprite_arena_release((*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[6]);
+        sprite_arena_release((*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[7]);
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[0] = sprite_file_find_group(ship_hud_sprites2, 0x10);
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[1] = sprite_file_find_group(ship_hud_sprites2, 0x0E);
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[2] = sprite_file_find_group(ship_hud_sprites2, 0x0C);
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[3] = sprite_file_find_group(ship_hud_sprites2, 0x0B);
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[4] = sprite_file_find_group(ship_hud_sprites2, 0x0F);
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[5] = sprite_file_find_group(ship_hud_sprites2, 0x0D);
+        if ((*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->inner->field_04 == 0) {
             resource = sprite_file_find_group(ship_hud_sprites2, 0x8C);
         } else {
             resource = sprite_file_find_group(ship_hud_sprites2, 0x8D);
         }
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[6] = resource;
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->resources[7] = sprite_file_find_group(ship_hud_sprites2, 0x11);
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[6] = resource;
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->resources[7] = sprite_file_find_group(ship_hud_sprites2, 0x11);
         ship_command_wheel_layout();
-        (*(Fn8012D0F4Root * *)&ship_command_wheel)->inner->field_05 = 1;
+        (*(ShipCommandWheelInitResourcesRoot * *)&ship_command_wheel)->inner->field_05 = 1;
         break;
     }
 }
@@ -1124,52 +1119,52 @@ void ship_command_wheel_init_resources(void) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 void ship_command_wheel_select_pair(int arg0) {
-    Fn8012D508Root *root = (*(Fn8012D508Root * *)&ship_command_wheel);
+    ShipCommandWheelSelectPairRoot *root = (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel);
     s8 state = root->inner->field_5c - arg0;
 
     root->inner->field_5d = state;
     switch (state) {
     case 0:
-        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x19);
-        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x32);
+        (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x19);
+        (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x32);
         break;
     case 1:
-        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x17);
-        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x30);
+        (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x17);
+        (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x30);
         break;
     case 2:
-        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x15);
-        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x2e);
+        (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x15);
+        (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x2e);
         break;
     case 3:
-        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x14);
-        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x2d);
+        (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x14);
+        (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x2d);
         break;
     case 4:
-        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x18);
-        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x31);
+        (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x18);
+        (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x31);
         break;
     case 5:
-        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x16);
-        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x2f);
+        (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x16);
+        (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x2f);
         break;
     case 6:
-        if ((*(Fn8012D508Root * *)&ship_command_wheel)->inner->field_04 == 0) {
-            (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x8e);
-            (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x90);
+        if ((*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->inner->field_04 == 0) {
+            (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x8e);
+            (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x90);
         } else {
-            (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x8f);
-            (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x90);
+            (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x8f);
+            (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x90);
         }
         break;
     case 7:
-        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x1a);
-        (*(Fn8012D508Root * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x33);
+        (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->resources[0x34 / 4] = sprite_file_find_group(ship_hud_sprites2, 0x1a);
+        (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->resources[0x3c / 4] = sprite_file_find_group(ship_hud_sprites2, 0x33);
         break;
     }
 
-    (*(Fn8012D508Root * *)&ship_command_wheel)->inner->field_54 = 1.0f;
-    (*(Fn8012D508Root * *)&ship_command_wheel)->inner->field_58 = 0.0f;
+    (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->inner->field_54 = 1.0f;
+    (*(ShipCommandWheelSelectPairRoot * *)&ship_command_wheel)->inner->field_58 = 0.0f;
 }
 
 /* --- 0x8012D760: rotate the eight wheel records by a stick delta --- */
@@ -1186,14 +1181,14 @@ void ship_command_wheel_select_pair(int arg0) {
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
 void ship_command_wheel_rotate(int arg0_wide) { s8 arg0 = (s8)arg0_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn8012D760Vector input;
-    Fn8012D760Vector output;
-    Fn8012D760Vector axis;
+    Vec3f input;
+    Vec3f output;
+    Vec3f axis;
     Fn8012D760Matrix matrix;
     unsigned int angle;
     int i;
     f32 delta;
-    Fn8012D760Inner *inner;
+    ShipCommandWheelRotateInner *inner;
     f32 zero;
     f32 one;
     f32 pivot_y;
@@ -1202,7 +1197,7 @@ void ship_command_wheel_rotate(int arg0_wide) { s8 arg0 = (s8)arg0_wide; /* skie
     f32 value;
 
     delta = 30.0f * (f32)arg0 / 3.0f;
-    (*(Fn8012D760Root * *)&ship_command_wheel)->inner->angle += delta;
+    (*(ShipCommandWheelRotateRoot * *)&ship_command_wheel)->inner->angle += delta;
     angle = (int)(182.04445f * delta);
     zero = 0.0f;
     one = 1.0f;
@@ -1214,7 +1209,7 @@ void ship_command_wheel_rotate(int arg0_wide) { s8 arg0 = (s8)arg0_wide; /* skie
     axis.z = one;
 
     for (i = 0; i < 8; i++) {
-        Fn8012D760Record *record = (*(Fn8012D760Root * *)&ship_command_wheel)->records[i];
+        ShipCommandWheelRotateRecord *record = (*(ShipCommandWheelRotateRoot * *)&ship_command_wheel)->records[i];
 
         input.x = pivot_x + record->x - offset_x;
         input.y = pivot_x + record->y - pivot_y;
@@ -1226,31 +1221,31 @@ void ship_command_wheel_rotate(int arg0_wide) { s8 arg0 = (s8)arg0_wide; /* skie
         record->y = pivot_y + (output.y - pivot_x);
     }
 
-    inner = (*(Fn8012D760Root * *)&ship_command_wheel)->inner;
+    inner = (*(ShipCommandWheelRotateRoot * *)&ship_command_wheel)->inner;
     value = (f32)(int)((-6.0f * inner->angle + 180.0f) * 182.04445f);
     inner->quantized[0] = value;
-    inner = (*(Fn8012D760Root * *)&ship_command_wheel)->inner;
+    inner = (*(ShipCommandWheelRotateRoot * *)&ship_command_wheel)->inner;
     value = (f32)(int)((-6.0f * inner->angle + 360.0f) * 182.04445f);
     inner->quantized[1] = value;
-    inner = (*(Fn8012D760Root * *)&ship_command_wheel)->inner;
+    inner = (*(ShipCommandWheelRotateRoot * *)&ship_command_wheel)->inner;
     value = (f32)(int)((-6.0f * inner->angle + 540.0f) * 182.04445f);
     inner->quantized[2] = value;
-    inner = (*(Fn8012D760Root * *)&ship_command_wheel)->inner;
+    inner = (*(ShipCommandWheelRotateRoot * *)&ship_command_wheel)->inner;
     value = (f32)(int)((-6.0f * inner->angle + 720.0f) * 182.04445f);
     inner->quantized[3] = value;
-    inner = (*(Fn8012D760Root * *)&ship_command_wheel)->inner;
+    inner = (*(ShipCommandWheelRotateRoot * *)&ship_command_wheel)->inner;
     value = (f32)(int)((-6.0f * inner->angle + 900.0f) * 182.04445f);
     inner->quantized[4] = value;
-    inner = (*(Fn8012D760Root * *)&ship_command_wheel)->inner;
+    inner = (*(ShipCommandWheelRotateRoot * *)&ship_command_wheel)->inner;
     value = (f32)(int)((-6.0f * inner->angle + 1080.0f) * 182.04445f);
     inner->quantized[5] = value;
-    inner = (*(Fn8012D760Root * *)&ship_command_wheel)->inner;
+    inner = (*(ShipCommandWheelRotateRoot * *)&ship_command_wheel)->inner;
     value = (f32)(int)((-6.0f * inner->angle + 1260.0f) * 182.04445f);
     inner->quantized[6] = value;
-    inner = (*(Fn8012D760Root * *)&ship_command_wheel)->inner;
+    inner = (*(ShipCommandWheelRotateRoot * *)&ship_command_wheel)->inner;
     value = (f32)(int)((-6.0f * inner->angle + 1440.0f) * 182.04445f);
     inner->quantized[7] = value;
-    inner = (*(Fn8012D760Root * *)&ship_command_wheel)->inner;
+    inner = (*(ShipCommandWheelRotateRoot * *)&ship_command_wheel)->inner;
     value = (f32)(int)(182.04445f * (-1.0f * (inner->angle / 3.0f)));
     inner->base = value;
 }
@@ -1263,11 +1258,11 @@ void ship_command_wheel_rotate(int arg0_wide) { s8 arg0 = (s8)arg0_wide; /* skie
 #define STORE_ANGLE(index, degrees) \
     angle = ANGLE(degrees); \
     value = (f32)(s32)angle; \
-    (*(Fn8012DB18Owner * *)&ship_command_wheel)->record_24->angles_10[index] = value
+    (*(ShipCommandWheelLayoutOwner * *)&ship_command_wheel)->record_24->angles_10[index] = value
 
 #define STORE_WIDE_ANGLE(index, degrees) \
     angle = ANGLE(degrees); \
-    (*(Fn8012DB18Owner * *)&ship_command_wheel)->record_24->angles_10[index] = (f32)(s32)(f64)angle
+    (*(ShipCommandWheelLayoutOwner * *)&ship_command_wheel)->record_24->angles_10[index] = (f32)(s32)(f64)angle
 
 /*
  * ship_command_wheel_layout: lay out the eight-entry wheel.
@@ -1281,11 +1276,11 @@ void ship_command_wheel_rotate(int arg0_wide) { s8 arg0 = (s8)arg0_wide; /* skie
 void ship_command_wheel_layout(void)
 {
     Fn8012D760Matrix matrix;
-    Fn8012D760Vector source;
-    Fn8012D760Vector result;
-    Fn8012D760Vector axis;
+    Vec3f source;
+    Vec3f result;
+    Vec3f axis;
     s32 i;
-    Fn8012DB18Entity *entity;
+    ShipCommandWheelLayoutEntity *entity;
     s32 step;
     s32 k;
     f32 turn;
@@ -1296,7 +1291,7 @@ void ship_command_wheel_layout(void)
     axis.y = 0.0f;
     axis.z = 1.0f;
     for (i = 0; i < 8; i++) {
-        entity = (*(Fn8012DB18Owner * *)&ship_command_wheel)->entities_28[i];
+        entity = (*(ShipCommandWheelLayoutOwner * *)&ship_command_wheel)->entities_28[i];
         source.x = 69.0f;
         source.y = -45.0f;
         source.z = 0.0f;
@@ -1323,7 +1318,7 @@ void ship_command_wheel_layout(void)
         axis.y = 0.0f;
         axis.z = 1.0f;
         for (i = 0; i < 8; i++) {
-            entity = (*(Fn8012DB18Owner * *)&ship_command_wheel)->entities_28[i];
+            entity = (*(ShipCommandWheelLayoutOwner * *)&ship_command_wheel)->entities_28[i];
             source.x = (19.0f + entity->x_14) - 102.0f;
             source.y = (19.0f + entity->y_18) - 381.0f;
             source.z = 0.0f;
@@ -1359,83 +1354,83 @@ void ship_command_wheel_layout(void)
  */
 
 void ship_command_wheel_load_resources(void) {
-    Fn8012DFE0LoopCursor cursor;
+    ShipCommandWheelLoadResourcesLoopCursor cursor;
     void *resource;
 
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources = arena_allocate_tracked(sizeof(Fn8012DFE0Resources));
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_00 = sprite_file_find_group(ship_hud_sprites2, 0x10);
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_04 = sprite_file_find_group(ship_hud_sprites2, 0x0e);
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_08 = sprite_file_find_group(ship_hud_sprites2, 0x0c);
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_0c = sprite_file_find_group(ship_hud_sprites2, 0x0b);
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_10 = sprite_file_find_group(ship_hud_sprites2, 0x0f);
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_14 = sprite_file_find_group(ship_hud_sprites2, 0x0d);
-    if ((*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_04 == 0) {
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources = arena_allocate_tracked(sizeof(ShipCommandWheelLoadResourcesResources));
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_00 = sprite_file_find_group(ship_hud_sprites2, 0x10);
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_04 = sprite_file_find_group(ship_hud_sprites2, 0x0e);
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_08 = sprite_file_find_group(ship_hud_sprites2, 0x0c);
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_0c = sprite_file_find_group(ship_hud_sprites2, 0x0b);
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_10 = sprite_file_find_group(ship_hud_sprites2, 0x0f);
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_14 = sprite_file_find_group(ship_hud_sprites2, 0x0d);
+    if ((*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_04 == 0) {
         resource = sprite_file_find_group(ship_hud_sprites2, 0x8c);
     } else {
         resource = sprite_file_find_group(ship_hud_sprites2, 0x8d);
     }
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_18 = resource;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_1c = sprite_file_find_group(ship_hud_sprites2, 0x11);
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_20 = sprite_file_find_group(ship_hud_sprites2, 0x09);
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_24 = sprite_file_find_group(ship_hud_sprites2, 0x0a);
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_28 = sprite_file_find_group(ship_hud_sprites2, 0x1b);
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_2c = sprite_file_find_group(ship_hud_sprites2, 0x1c);
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_30 = sprite_file_find_group(ship_hud_sprites2, 0x14);
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_34 = sprite_file_find_group(ship_hud_sprites2, 0x14);
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_38 = sprite_file_find_group(ship_hud_sprites2, 0x2d);
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_3c = sprite_file_find_group(ship_hud_sprites2, 0x2d);
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_40 = sprite_file_find_group(ship_hud_sprites2, 0x1d);
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_18 = resource;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_1c = sprite_file_find_group(ship_hud_sprites2, 0x11);
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_20 = sprite_file_find_group(ship_hud_sprites2, 0x09);
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_24 = sprite_file_find_group(ship_hud_sprites2, 0x0a);
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_28 = sprite_file_find_group(ship_hud_sprites2, 0x1b);
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_2c = sprite_file_find_group(ship_hud_sprites2, 0x1c);
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_30 = sprite_file_find_group(ship_hud_sprites2, 0x14);
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_34 = sprite_file_find_group(ship_hud_sprites2, 0x14);
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_38 = sprite_file_find_group(ship_hud_sprites2, 0x2d);
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_3c = sprite_file_find_group(ship_hud_sprites2, 0x2d);
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_40 = sprite_file_find_group(ship_hud_sprites2, 0x1d);
     resource = sprite_file_find_group(ship_hud_sprites2, 0x1e);
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_44 = resource;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_44 = resource;
 
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_10 = 0.0f;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->values[0] = 1.0f;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_14 = 0.0f;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->values[1] = 1.0f;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_18 = 0.0f;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->values[2] = 1.0f;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_1c = 0.0f;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->values[3] = 1.0f;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_20 = 0.0f;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->values[4] = 1.0f;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_24 = 0.0f;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->values[5] = 1.0f;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_28 = 0.0f;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->values[6] = 1.0f;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_2c = 0.0f;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->values[7] = 1.0f;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_0c = 0.0f;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_10 = 0.0f;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->values[0] = 1.0f;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_14 = 0.0f;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->values[1] = 1.0f;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_18 = 0.0f;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->values[2] = 1.0f;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_1c = 0.0f;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->values[3] = 1.0f;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_20 = 0.0f;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->values[4] = 1.0f;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_24 = 0.0f;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->values[5] = 1.0f;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_28 = 0.0f;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->values[6] = 1.0f;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_2c = 0.0f;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->values[7] = 1.0f;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_0c = 0.0f;
     cursor.index = 0;
     cursor.offset = cursor.index;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5e = 0x0f;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_5e = 0x0f;
 
     for (; cursor.index < 8; cursor.offset += 4, cursor.index++) {
         if (0x0f & (1 << cursor.index)) {
-            *(float *)((u8 *)(*(Fn8012DFE0Root * *)&ship_command_wheel)->inner + 0x30 + cursor.offset) = 1.0f;
+            *(float *)((u8 *)(*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner + 0x30 + cursor.offset) = 1.0f;
         } else {
-            *(float *)((u8 *)(*(Fn8012DFE0Root * *)&ship_command_wheel)->inner + 0x30 + cursor.offset) = 0.5f;
+            *(float *)((u8 *)(*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner + 0x30 + cursor.offset) = 0.5f;
         }
     }
 
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_03 = 0;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_04 = 0;
-    if ((*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_04 == 0) {
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_03 = 0;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_04 = 0;
+    if ((*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_04 == 0) {
         resource = sprite_file_find_group(ship_hud_sprites2, 0x8c);
     } else {
         resource = sprite_file_find_group(ship_hud_sprites2, 0x8d);
     }
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->resources->field_18 = resource;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_02 = 0;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5f[0] = 0;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5f[1] = 0;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5f[2] = 0;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5f[3] = 0;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5f[4] = 0;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5f[5] = 0;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5f[6] = 0;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5f[7] = 0;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_5f[0] = 1;
-    (*(Fn8012DFE0Root * *)&ship_command_wheel)->inner->field_05 = 1;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->resources->field_18 = resource;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_02 = 0;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_5f[0] = 0;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_5f[1] = 0;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_5f[2] = 0;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_5f[3] = 0;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_5f[4] = 0;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_5f[5] = 0;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_5f[6] = 0;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_5f[7] = 0;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_5f[0] = 1;
+    (*(ShipCommandWheelLoadResourcesRoot * *)&ship_command_wheel)->inner->field_05 = 1;
 }
 
 /* --- 0x8012E404: set the battle list's flag_31 --- */
@@ -1489,9 +1484,9 @@ void ship_battle_list_set_header_cursor(int arg0) {
 
 /* Sets the battle list's row-enable bitmask (payload +0x30); ship_battle_list_draw_rows
  * tints enabled rows bright. */
-void ship_battle_list_set_row_mask(int arg0) {
+void ship_battle_list_set_row_mask(int mask) {
     unsigned char *inner = ((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]);
-    inner[0x30] = arg0;
+    inner[0x30] = mask;
 }
 
 /* --- 0x8012E434: copy the battle list's row icon ids --- */
@@ -1507,13 +1502,13 @@ void ship_battle_list_set_row_mask(int arg0) {
  */
 
 /* Copies the six row icon ids to payload +0x2A..+0x2F of ship_battle_list. */
-void ship_battle_list_copy_row_icons(unsigned char *arg0) {
-    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x2A] = arg0[0];
-    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x2B] = arg0[1];
-    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x2C] = arg0[2];
-    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x2D] = arg0[3];
-    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x2E] = arg0[4];
-    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x2F] = arg0[5];
+void ship_battle_list_copy_row_icons(unsigned char *types) {
+    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x2A] = types[0];
+    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x2B] = types[1];
+    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x2C] = types[2];
+    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x2D] = types[3];
+    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x2E] = types[4];
+    (((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]))[0x2F] = types[5];
 }
 
 /* --- 0x8012E498: copy the battle list's row values --- */
@@ -1557,13 +1552,13 @@ void ship_battle_list_copy_row_values(unsigned char *arg0) {
 
 /* Copies the six row entry words to payload +0x0C..+0x20 of ship_battle_list;
  * null entries are not drawn. */
-void ship_battle_list_copy_row_entries(void **arg0) {
-    ((GuestPtr *)((SkiesTask *)ship_battle_list)->slots[0])[3] = GUEST(arg0[0]);
-    ((GuestPtr *)((SkiesTask *)ship_battle_list)->slots[0])[4] = GUEST(arg0[1]);
-    ((GuestPtr *)((SkiesTask *)ship_battle_list)->slots[0])[5] = GUEST(arg0[2]);
-    ((GuestPtr *)((SkiesTask *)ship_battle_list)->slots[0])[6] = GUEST(arg0[3]);
-    ((GuestPtr *)((SkiesTask *)ship_battle_list)->slots[0])[7] = GUEST(arg0[4]);
-    ((GuestPtr *)((SkiesTask *)ship_battle_list)->slots[0])[8] = GUEST(arg0[5]);
+void ship_battle_list_copy_row_entries(void **entries) {
+    ((GuestPtr *)((SkiesTask *)ship_battle_list)->slots[0])[3] = GUEST(entries[0]);
+    ((GuestPtr *)((SkiesTask *)ship_battle_list)->slots[0])[4] = GUEST(entries[1]);
+    ((GuestPtr *)((SkiesTask *)ship_battle_list)->slots[0])[5] = GUEST(entries[2]);
+    ((GuestPtr *)((SkiesTask *)ship_battle_list)->slots[0])[6] = GUEST(entries[3]);
+    ((GuestPtr *)((SkiesTask *)ship_battle_list)->slots[0])[7] = GUEST(entries[4]);
+    ((GuestPtr *)((SkiesTask *)ship_battle_list)->slots[0])[8] = GUEST(entries[5]);
 }
 
 /* --- 0x8012E560: set the battle list's highlighted row --- */
@@ -1606,9 +1601,9 @@ void ship_battle_list_set_highlighted_row(int arg0) {
  * Side effects: writes the payload.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_battle_list_set_byte_08(int arg0) {
+void ship_battle_list_set_byte_08(int page) {
     unsigned char *inner = ((unsigned char *)((SkiesTask *)ship_battle_list)->slots[0]);
-    inner[8] = arg0;
+    inner[8] = page;
 }
 
 /* --- 0x8012E580: set the battle list's flag_07 --- */

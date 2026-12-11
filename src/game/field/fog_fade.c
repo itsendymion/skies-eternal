@@ -4,6 +4,10 @@
 
 #include "field_lookup.h"
 #include "guest.h"
+#include "field_actor.h"
+#include "fade_layer_current.h"
+#include "fade_layer_tweens.h"
+#include "fade_wave_state.h"
 
 typedef signed int s32;
 
@@ -22,122 +26,22 @@ typedef struct GXColor {
     u8 a;
 } GXColor;
 
-typedef struct Fn800D2140Layer {
-    u8 pad_00[0x10];
-    u32 color_10;
-    u8 pad_14[4];
-    f32 height_18;
-    f32 start_1C;
-    f32 width_20;
-    f32 end_24;
-} Fn800D2140Layer;
-
-typedef struct Fn800D23A8State {
-    u16 mode_00;
-    u16 pad_02;
-    float start_04;
-    float pad_08;
-    float end_0C;
-    s32 value_10;
-    s32 step_14;
-} Fn800D23A8State;
-
-typedef struct Fn800D23F8State {
-    u16 pad_00;
-    u16 mode_02;
-    char pad_04[0x18];
-    float start_1C;
-    float end_20;
-    char pad_24[8];
-    s32 step_2C;
-    s32 value_30;
-} Fn800D23F8State;
-
-typedef struct Fn800D244CState {
-    u16 mode_00;
-    u16 pad_02;
-    float start_04;
-    float end_08;
-    char pad_0C[8];
-    s32 step_14;
-    s32 value_18;
-} Fn800D244CState;
-
-typedef struct Fn800D249CState {
-    char pad_00[0x30];
-    float second_30;
-    float first_34;
-    char pad_38[8];
-    float fourth_40;
-    float third_44;
-    s32 mode_48;
-} Fn800D249CState;
-
-typedef struct Fn800D2554State {
-    u8 padding_00[0x1C];
-    f32 first_1C;
-    u8 padding_20[4];
-    f32 second_24;
-} Fn800D2554State;
-
-typedef struct Fn800D2924Global {
-    char pad_00[6];
-    s16 state_06;
-    char pad_08[0x22];
-    u16 value_2A;
-    char pad_2C[0x10];
-    s32 value_3C;
-} Fn800D2924Global;
-
-typedef struct Fn800D2924Linked {
+typedef struct FadeLayerObjectShownLinked {
     char pad_00[0x34];
     s32 value_34;
-} Fn800D2924Linked;
+} FadeLayerObjectShownLinked;
 
-typedef struct Fn800D2924Object {
-    char pad_00[0x184];
-    s32 state_184;
-    char pad_188[0x40];
-    unsigned int linked_1C8 /* guest address: Fn800D2924Linked * */;
-} Fn800D2924Object;
-
-typedef struct Fn800D29B4Object {
+typedef struct LightAreaMarkTargetsObject {
     char pad_00[0x34];
     s32 target_34;
-} Fn800D29B4Object;
+} LightAreaMarkTargetsObject;
 
-typedef struct Fn800D2B1CState {
-    char pad_00[0x30];
-    GuestPtr container_30;
-    char pad_34[8];
-    s32 generation_3C;
-} Fn800D2B1CState;
-
-typedef struct Fn800D2BF0State {
-    u32 word_00;
-    u32 word_04;
-    u32 word_08;
-    u32 word_0C;
-    u32 color_10;
-    u32 word_14;
-    u32 value_18;
-    u32 value_1C;
-    u32 value_20;
-    u32 value_24;
-    u32 word_28;
-    u32 secondary_value;
-    u32 primary_value;
-    GuestPtr secondary_owner;
-    GuestPtr primary_owner;
-    u32 entry_count;
-} Fn800D2BF0State;
-
-typedef struct Fn800D2CC4List {
+typedef struct LightAreaSwitchRecordList {
     s32 count_00;
     s32 first_04;
-} Fn800D2CC4List;
+} LightAreaSwitchRecordList;
 
-typedef struct Fn800D2CC4Table {
+typedef struct LightAreaSwitchRecordTable {
     char pad_00[0x04];
     s32 id_04;
     char pad_08[0x04];
@@ -145,41 +49,30 @@ typedef struct Fn800D2CC4Table {
     GuestPtr entries_10;
     char pad_14[0x20];
     s32 generation_34;
-} Fn800D2CC4Table;
+} LightAreaSwitchRecordTable;
 
-typedef struct Fn800D2CC4State {
-    char pad_00[0x28];
-    u16 id_28;
-    u16 secondary_id_2A;
-    GuestPtr primary_2C;
-    GuestPtr current_30;
-    GuestPtr primary_container_34;
-    GuestPtr container_38;
-    s32 generation_3C;
-} Fn800D2CC4State;
-
-typedef struct Fn800D2E60Channel {
+typedef struct LightAreaStepChannel {
     f32 value_00;
     f32 target_04;
     f32 factor_08;
     s32 angle_0C;
     s32 step_10;
     s32 count_14;
-} Fn800D2E60Channel;
+} LightAreaStepChannel;
 
-typedef struct Fn800D2E60Pair {
+typedef struct LightAreaStepPair {
     u32 word_00;
     u32 word_04;
-} Fn800D2E60Pair;
+} LightAreaStepPair;
 
-typedef struct Fn800D2E60Layer {
+typedef struct LightAreaStepLayer {
     s8 flag_00;
     s8 mode_01;
     s8 enabled_02;
     s8 kind_03;
     s16 level_04;
     s16 ready_06;
-    Fn800D2E60Pair pair_08;
+    LightAreaStepPair pair_08;
     u32 word_10;
     u8 pad_14[4];
     f32 float_18;
@@ -192,52 +85,47 @@ typedef struct Fn800D2E60Layer {
     u32 field_30;
     u8 pad_34[8];
     s32 count_3C;
-} Fn800D2E60Layer;
+} LightAreaStepLayer;
 
-typedef struct Fn800D2E60Fade {
+typedef struct LightAreaStepFade {
     s16 state_00[2];
-    Fn800D2E60Channel channels_04[2];
-} Fn800D2E60Fade;
+    LightAreaStepChannel channels_04[2];
+} LightAreaStepFade;
 
-typedef struct Fn800D2E60Output {
+typedef struct LightAreaStepOutput {
     f32 value_00;
     s32 angle_04;
-} Fn800D2E60Output;
+} LightAreaStepOutput;
 
-typedef struct Fn800D2E60Outputs {
+typedef struct LightAreaStepOutputs {
     u8 pad_00[0x3C];
-    Fn800D2E60Output outputs_3C[2];
-} Fn800D2E60Outputs;
+    LightAreaStepOutput outputs_3C[2];
+} LightAreaStepOutputs;
 
-typedef struct Fn800D2E60Record {
+typedef struct LightAreaStepRecord {
     u8 pad_00[0x34];
     s32 value_34;
     u8 pad_38[0x30];
-} Fn800D2E60Record;
+} LightAreaStepRecord;
 
-typedef struct Fn800D2E60Block {
+typedef struct LightAreaStepBlock {
     s32 count_00;
     GuestPtr records_04;
-} Fn800D2E60Block;
+} LightAreaStepBlock;
 
-typedef struct Fn800D2E60Owner {
-    u8 pad_00[0x1B8];
-    GuestPtr target_1B8;
-} Fn800D2E60Owner;
-
-typedef struct Fn800D2E60Target {
+typedef struct LightAreaStepTarget {
     u8 pad_00[0x2A];
     u16 id_2A;
-} Fn800D2E60Target;
+} LightAreaStepTarget;
 
-typedef struct Fn800D3464Layer {
+typedef struct FadeLayerResetLayer {
     s8 flag_00;
     s8 mode_01;
     s8 enabled_02;
     s8 kind_03;
     s16 level_04;
     s16 ready_06;
-    Fn800D2E60Pair pair_08;
+    LightAreaStepPair pair_08;
     u32 word_10;
     u8 pad_14[4];
     f32 float_18;
@@ -251,34 +139,22 @@ typedef struct Fn800D3464Layer {
     u32 field_34;
     u32 field_38;
     s32 count_3C;
-} Fn800D3464Layer;
+} FadeLayerResetLayer;
 
-typedef struct Fn800D3464Block {
-    u8 pad_00[0x24];
-    s32 steps_24;
-    u8 pad_28[0x20];
-    s32 steps_48;
-} Fn800D3464Block;
-
-_Static_assert(sizeof(Fn800D2B1CState) == 0x40, "the light state keeps its retail 0x40 bytes");
-_Static_assert(sizeof(Fn800D2BF0State) == 0x40, "the light state keeps its retail 0x40 bytes");
-_Static_assert(sizeof(Fn800D2CC4State) == 0x40, "the light state keeps its retail 0x40 bytes");
-_Static_assert(sizeof(Fn800D2E60Layer) == 0x40, "fade layers keep their retail 0x40 bytes");
-_Static_assert(sizeof(Fn800D2E60Record) == 0x68, "field records are 0x68 bytes");
-_Static_assert(__builtin_offsetof(Fn800D2E60Owner, target_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(sizeof(Fn800D2E60Owner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(LightAreaStepLayer) == 0x40, "fade layers keep their retail 0x40 bytes");
+_Static_assert(sizeof(LightAreaStepRecord) == 0x68, "field records are 0x68 bytes");
 
 extern char lbl_802B1578[];
-extern Fn800D2E60Fade fade_waves;
-extern Fn800D249CState fade_layer_tweens;
+extern LightAreaStepFade fade_waves;
+extern FadeLayerTweens fade_layer_tweens;
 extern char fade_layer_request[];
-extern Fn800D2140Layer fade_layer_current;
+extern FadeLayerCurrent fade_layer_current;
 extern u8 live_camera[];
 extern f32 fog_near;
 extern f32 fog_far;
 extern int float_nan[];
 extern int fdlibm_huge_value[];
-extern Fn800D2E60Owner *player_actor;
+extern FieldActor *player_actor;
 extern s32 field_data_registry_count;
 extern s32 field_fog_enabled;
 extern u32 lbl_8034D460;
@@ -286,10 +162,10 @@ extern u32 lbl_8034D460;
 extern double __frsqrte(double value);
 extern s32 angle_difference_wrapped(s32 angle, s32 offset);
 extern s32 stage_is_open_sky(void);
-extern Fn800D29B4Object *field_record_find_key(Fn800D29B4Object *object, u16 index);
-extern Fn800D29B4Object *field_record_find_id(Fn800D29B4Object *object, u16 index);
-extern Fn800D2CC4Table *field_record_find_from_file(u16 id, u32 *container);
-extern Fn800D2CC4Table *field_record_find_from_file_twin(u16 id, u32 *container);
+extern LightAreaMarkTargetsObject *field_record_find_key(LightAreaMarkTargetsObject *object, u16 index);
+extern LightAreaMarkTargetsObject *field_record_find_id(LightAreaMarkTargetsObject *object, u16 index);
+extern LightAreaSwitchRecordTable *field_record_find_from_file(u16 id, u32 *container);
+extern LightAreaSwitchRecordTable *field_record_find_from_file_twin(u16 id, u32 *container);
 extern void boot_store_three_words(u32 first, u32 second, u32 third);
 extern void debug_print_compiled_out(const char *format, ...);
 extern void fn_802517A8(s32 mode, f32 a, f32 b, f32 c, f32 d, GXColor color);
@@ -308,8 +184,8 @@ void fade_layer_range_set(f32 value1, f32 value2);
 void fade_layer_tween_start(s32 steps, f32 value0, f32 value1);
 void fade_layer_colour_tween_start(u32 color, s32 steps);
 void fade_layer_tween_step(void);
-int fade_layer_object_shown(Fn800D2924Object *object);
-void light_area_mark_targets(s32 target, Fn800D29B4Object *self, s32 *list);
+int fade_layer_object_shown(FieldActor *object);
+void light_area_mark_targets(s32 target, LightAreaMarkTargetsObject *self, s32 *list);
 void light_area_mark_file(void *table);
 s32 light_area_release_file(void *owner);
 void fade_layer_set_target_id(int value_wide);
@@ -472,8 +348,8 @@ void fade_layer_apply_fog(void)
     s32 count;
     u32 packed;
 
-    width = fade_layer_current.width_20;
-    height = fade_layer_current.height_18;
+    width = fade_layer_current.width;
+    height = fade_layer_current.height;
     if (width > -1.0f) {
         width = -256.0f;
     }
@@ -481,9 +357,9 @@ void fade_layer_apply_fog(void)
     if (height > limit) {
         height = limit;
     }
-    start = fade_layer_current.start_1C;
-    end = fade_layer_current.end_24;
-    packed = fade_layer_current.color_10;
+    start = fade_layer_current.start;
+    end = fade_layer_current.end;
+    packed = fade_layer_current.color;
     span = end - start;
     color.a = 0xFF;
     color.r = packed >> 16;
@@ -531,13 +407,13 @@ void fade_layer_apply_fog(void)
  */
 void fade_wave_primary_start_bounded(s32 value, s32 count, float start, float end) {
     if (1.0f > end && count > 1) {
-        (*(Fn800D23A8State *)&fade_waves).mode_00 = 2;
-        (*(Fn800D23A8State *)&fade_waves).start_04 = start;
-        (*(Fn800D23A8State *)&fade_waves).end_0C = end;
-        (*(Fn800D23A8State *)&fade_waves).value_10 = value;
-        (*(Fn800D23A8State *)&fade_waves).step_14 = 0x10000 / count;
+        (*(FadeWaveState *)&fade_waves).mode = 2;
+        (*(FadeWaveState *)&fade_waves).start = start;
+        (*(FadeWaveState *)&fade_waves).end_0C = end;
+        (*(FadeWaveState *)&fade_waves).value_10 = value;
+        (*(FadeWaveState *)&fade_waves).step = 0x10000 / count;
     } else {
-        (*(Fn800D23A8State *)&fade_waves).mode_00 = 0;
+        (*(FadeWaveState *)&fade_waves).mode = 0;
     }
 }
 
@@ -556,15 +432,15 @@ void fade_wave_primary_start_bounded(s32 value, s32 count, float start, float en
  *   screen shake, not seen in a run
  */
 void fade_wave_secondary_start(s32 value, s32 count, float start, float end) {
-    (*(Fn800D23F8State *)&fade_waves).mode_02 = 1;
-    (*(Fn800D23F8State *)&fade_waves).start_1C = start;
-    (*(Fn800D23F8State *)&fade_waves).end_20 = end;
-    (*(Fn800D23F8State *)&fade_waves).value_30 = value > 1 ? value : 1;
+    (*(FadeWaveState *)&fade_waves).mode_02 = 1;
+    (*(FadeWaveState *)&fade_waves).start_1C = start;
+    (*(FadeWaveState *)&fade_waves).end_20 = end;
+    (*(FadeWaveState *)&fade_waves).value_30 = value > 1 ? value : 1;
 
     if (count < 2) {
-        (*(Fn800D23F8State *)&fade_waves).end_20 = 0.0f;
+        (*(FadeWaveState *)&fade_waves).end_20 = 0.0f;
     } else {
-        (*(Fn800D23F8State *)&fade_waves).step_2C = 0x10000 / count;
+        (*(FadeWaveState *)&fade_waves).step_2C = 0x10000 / count;
     }
 }
 
@@ -583,15 +459,15 @@ void fade_wave_secondary_start(s32 value, s32 count, float start, float end) {
  *   screen shake, not seen in a run
  */
 void fade_wave_primary_start(s32 value, s32 count, float start, float end) {
-    (*(Fn800D244CState *)&fade_waves).mode_00 = 1;
-    (*(Fn800D244CState *)&fade_waves).start_04 = start;
-    (*(Fn800D244CState *)&fade_waves).end_08 = end;
-    (*(Fn800D244CState *)&fade_waves).value_18 = value > 1 ? value : 1;
+    (*(FadeWaveState *)&fade_waves).mode = 1;
+    (*(FadeWaveState *)&fade_waves).start = start;
+    (*(FadeWaveState *)&fade_waves).end = end;
+    (*(FadeWaveState *)&fade_waves).value_18 = value > 1 ? value : 1;
 
     if (count < 2) {
-        (*(Fn800D244CState *)&fade_waves).end_08 = 0.0f;
+        (*(FadeWaveState *)&fade_waves).end = 0.0f;
     } else {
-        (*(Fn800D244CState *)&fade_waves).step_14 = 0x10000 / count;
+        (*(FadeWaveState *)&fade_waves).step = 0x10000 / count;
     }
 }
 
@@ -655,11 +531,11 @@ void fade_layer_range_tween_start(s32 mode, void *unused, float first, float sec
         }
     }
 
-    fade_layer_tweens.second_30 = second;
-    fade_layer_tweens.fourth_40 = fourth;
-    fade_layer_tweens.first_34 = first;
-    fade_layer_tweens.third_44 = third;
-    fade_layer_tweens.mode_48 = mode;
+    fade_layer_tweens.second = second;
+    fade_layer_tweens.fourth = fourth;
+    fade_layer_tweens.first = first;
+    fade_layer_tweens.third = third;
+    fade_layer_tweens.mode = mode;
 }
 
 /* --- 0x800D2554: set the fade layer's range in one step --- */
@@ -675,8 +551,8 @@ void fade_layer_range_tween_start(s32 mode, void *unused, float first, float sec
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 void fade_layer_range_set(f32 value1, f32 value2) {
-    fade_layer_range_tween_start(1, &(*(Fn800D2554State *)&fade_layer_current), value1, (*(Fn800D2554State *)&fade_layer_current).first_1C,
-                value2, (*(Fn800D2554State *)&fade_layer_current).second_24);
+    fade_layer_range_tween_start(1, &(*(FadeLayerCurrent *)&fade_layer_current), value1, (*(FadeLayerCurrent *)&fade_layer_current).start,
+                value2, (*(FadeLayerCurrent *)&fade_layer_current).end);
 }
 
 /* --- 0x800D258C: starts the fade layer tween of float_18/float_20 --- */
@@ -860,26 +736,26 @@ void fade_layer_tween_step(void) {
  * Side effects: writes the object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int fade_layer_object_shown(Fn800D2924Object *object)
+int fade_layer_object_shown(FieldActor *object)
 {
     int result;
 
-    if ((*(Fn800D2924Global *)&fade_layer_current).state_06 == 0) {
-        object->state_184 = 0;
+    if ((*(FadeLayerCurrent *)&fade_layer_current).ready == 0) {
+        object->mode_184 = 0;
         result = 1;
-    } else if ((*(Fn800D2924Global *)&fade_layer_current).value_2A == 0xFFFF) {
-        object->state_184 = 1;
+    } else if ((*(FadeLayerCurrent *)&fade_layer_current).secondary_id == 0xFFFF) {
+        object->mode_184 = 1;
         result = 0;
-    } else if (object->linked_1C8 != 0) {
-        if ((*(Fn800D2924Global *)&fade_layer_current).value_3C == ((Fn800D2924Linked *)skies_host_address(object->linked_1C8))->value_34) {
-            object->state_184 = 0;
+    } else if (object->input != 0) {
+        if ((*(FadeLayerCurrent *)&fade_layer_current).generation_3C == ((FadeLayerObjectShownLinked *)skies_host_address(object->input))->value_34) {
+            object->mode_184 = 0;
             result = 1;
         } else {
-            object->state_184 = 1;
+            object->mode_184 = 1;
             result = 0;
         }
     } else {
-        object->state_184 = 0;
+        object->mode_184 = 0;
         result = 1;
     }
 
@@ -903,15 +779,15 @@ int fade_layer_object_shown(Fn800D2924Object *object)
  * every other registered file. Each found record gets `target` at +0x34.
  */
 
-void light_area_mark_targets(s32 target, Fn800D29B4Object *self, s32 *list)
+void light_area_mark_targets(s32 target, LightAreaMarkTargetsObject *self, s32 *list)
 {
     LookupNode *node;
     s32 count;
     s32 index;
-    Fn800D29B4Object *candidate;
+    LightAreaMarkTargetsObject *candidate;
     s32 *cursor;
-    Fn800D29B4Object *found = 0;
-    Fn800D29B4Object *object;
+    LightAreaMarkTargetsObject *found = 0;
+    LightAreaMarkTargetsObject *object;
 
     if (list == 0) {
         return;
@@ -986,7 +862,7 @@ void light_area_mark_targets(s32 target, Fn800D29B4Object *self, s32 *list)
 void light_area_mark_file(void *table)
 {
     u8 *table_bytes = table;
-    s32 generation = (*(Fn800D2B1CState *)&fade_layer_current).generation_3C - 1;
+    s32 generation = (*(FadeLayerCurrent *)&fade_layer_current).generation_3C - 1;
     s32 count;
 
     if ((count = *(s32 *)table_bytes) > 0) {
@@ -999,13 +875,13 @@ void light_area_mark_file(void *table)
     }
 
     {
-        u8 *container = HOST((*(Fn800D2B1CState *)&fade_layer_current).container_30);
+        u8 *container = HOST((*(FadeLayerCurrent *)&fade_layer_current).container_30);
 
         if (container != 0) {
             u8 *keys = HOST(*(GuestPtr *)(container + 0x0C));
             s32 *key;
             s32 key_count;
-            s32 current_generation = (*(Fn800D2B1CState *)&fade_layer_current).generation_3C;
+            s32 current_generation = (*(FadeLayerCurrent *)&fade_layer_current).generation_3C;
 
             if (keys != 0 && (key_count = *(s32 *)keys) > 0) {
                 key = (s32 *)(keys + 4);
@@ -1043,15 +919,15 @@ void light_area_mark_file(void *table)
 s32 light_area_release_file(void *owner) {
     s32 released = 0;
 
-    if (HOST((*(Fn800D2BF0State *)&fade_layer_current).primary_owner) == owner) {
-        (*(Fn800D2BF0State *)&fade_layer_current).primary_owner = 0;
-        (*(Fn800D2BF0State *)&fade_layer_current).primary_value = 0;
+    if (HOST((*(FadeLayerCurrent *)&fade_layer_current).primary_owner_38) == owner) {
+        (*(FadeLayerCurrent *)&fade_layer_current).primary_owner_38 = 0;
+        (*(FadeLayerCurrent *)&fade_layer_current).container_30 = 0;
         released = 1;
     }
 
-    if (HOST((*(Fn800D2BF0State *)&fade_layer_current).secondary_owner) == owner) {
-        (*(Fn800D2BF0State *)&fade_layer_current).secondary_owner = 0;
-        (*(Fn800D2BF0State *)&fade_layer_current).secondary_value = 0;
+    if (HOST((*(FadeLayerCurrent *)&fade_layer_current).secondary_owner_34) == owner) {
+        (*(FadeLayerCurrent *)&fade_layer_current).secondary_owner_34 = 0;
+        (*(FadeLayerCurrent *)&fade_layer_current).primary_2C = 0;
         released = 1;
     }
 
@@ -1163,19 +1039,19 @@ void light_area_switch_record(void)
 {
     u32 container;
     u32 secondary_container;
-    Fn800D2CC4Table *table;
-    Fn800D2CC4Table *secondary;
+    LightAreaSwitchRecordTable *table;
+    LightAreaSwitchRecordTable *secondary;
     s32 id;
-    GuestPtr *container_slot = &(*(Fn800D2CC4State *)&fade_layer_current).container_38;
+    GuestPtr *container_slot = &(*(FadeLayerCurrent *)&fade_layer_current).primary_owner_38;
     u8 *input = ((u8 *)&fade_layer_request);
 
     container = *container_slot;
     table = field_record_find_from_file_twin(*(u16 *)(input + 0x28), &container);
     if (table != 0) {
-        Fn800D2CC4List *entries = HOST(table->entries_10);
+        LightAreaSwitchRecordList *entries = HOST(table->entries_10);
 
-        (*(Fn800D2CC4State *)&fade_layer_current).id_28 = *(u16 *)(input + 0x28);
-        (*(Fn800D2CC4State *)&fade_layer_current).generation_3C++;
+        (*(FadeLayerCurrent *)&fade_layer_current).target = *(u16 *)(input + 0x28);
+        (*(FadeLayerCurrent *)&fade_layer_current).generation_3C++;
         if (entries->count_00 > 0) {
             id = entries->first_04;
         } else {
@@ -1188,32 +1064,32 @@ void light_area_switch_record(void)
             secondary = 0;
         }
         if (secondary != 0) {
-            (*(Fn800D2CC4State *)&fade_layer_current).secondary_id_2A = secondary->id_04;
-            (*(Fn800D2CC4State *)&fade_layer_current).current_30 = GUEST(secondary);
+            (*(FadeLayerCurrent *)&fade_layer_current).secondary_id = secondary->id_04;
+            (*(FadeLayerCurrent *)&fade_layer_current).container_30 = GUEST(secondary);
             *container_slot = secondary_container;
-            secondary->generation_34 = (*(Fn800D2CC4State *)&fade_layer_current).generation_3C;
-            (*(Fn800D2CC4State *)&fade_layer_current).primary_2C = GUEST(table);
-            (*(Fn800D2CC4State *)&fade_layer_current).primary_container_34 = container;
+            secondary->generation_34 = (*(FadeLayerCurrent *)&fade_layer_current).generation_3C;
+            (*(FadeLayerCurrent *)&fade_layer_current).primary_2C = GUEST(table);
+            (*(FadeLayerCurrent *)&fade_layer_current).secondary_owner_34 = container;
             if ((s8)((u8 *)&fade_layer_request)[3] != 0) {
-                light_area_mark_targets((*(Fn800D2CC4State *)&fade_layer_current).generation_3C, HOST(container), HOST(table->targets_0C));
+                light_area_mark_targets((*(FadeLayerCurrent *)&fade_layer_current).generation_3C, HOST(container), HOST(table->targets_0C));
             }
         } else {
-            (*(Fn800D2CC4State *)&fade_layer_current).secondary_id_2A = *(u16 *)(input + 0x28);
-            (*(Fn800D2CC4State *)&fade_layer_current).primary_2C = 0;
-            (*(Fn800D2CC4State *)&fade_layer_current).current_30 = GUEST(table);
-            (*(Fn800D2CC4State *)&fade_layer_current).primary_container_34 = 0;
+            (*(FadeLayerCurrent *)&fade_layer_current).secondary_id = *(u16 *)(input + 0x28);
+            (*(FadeLayerCurrent *)&fade_layer_current).primary_2C = 0;
+            (*(FadeLayerCurrent *)&fade_layer_current).container_30 = GUEST(table);
+            (*(FadeLayerCurrent *)&fade_layer_current).secondary_owner_34 = 0;
             *container_slot = container;
         }
-        table->generation_34 = (*(Fn800D2CC4State *)&fade_layer_current).generation_3C;
-        light_area_mark_targets((*(Fn800D2CC4State *)&fade_layer_current).generation_3C, HOST(*container_slot),
-                    HOST(((Fn800D2CC4Table *)HOST((*(Fn800D2CC4State *)&fade_layer_current).current_30))->targets_0C));
+        table->generation_34 = (*(FadeLayerCurrent *)&fade_layer_current).generation_3C;
+        light_area_mark_targets((*(FadeLayerCurrent *)&fade_layer_current).generation_3C, HOST(*container_slot),
+                    HOST(((LightAreaSwitchRecordTable *)HOST((*(FadeLayerCurrent *)&fade_layer_current).container_30))->targets_0C));
     } else {
-        (*(Fn800D2CC4State *)&fade_layer_current).id_28 = 0xFFFF;
-        (*(Fn800D2CC4State *)&fade_layer_current).secondary_id_2A = 0xFFFF;
-        (*(Fn800D2CC4State *)&fade_layer_current).current_30 = 0;
-        (*(Fn800D2CC4State *)&fade_layer_current).primary_2C = 0;
+        (*(FadeLayerCurrent *)&fade_layer_current).target = 0xFFFF;
+        (*(FadeLayerCurrent *)&fade_layer_current).secondary_id = 0xFFFF;
+        (*(FadeLayerCurrent *)&fade_layer_current).container_30 = 0;
+        (*(FadeLayerCurrent *)&fade_layer_current).primary_2C = 0;
         *container_slot = 0;
-        (*(Fn800D2CC4State *)&fade_layer_current).primary_container_34 = 0;
+        (*(FadeLayerCurrent *)&fade_layer_current).secondary_owner_34 = 0;
     }
 }
 
@@ -1294,44 +1170,44 @@ static inline void step_channel(s32 index)
 void light_area_step(void)
 {
     LookupNode *node;
-    Fn800D2E60Block *block;
-    Fn800D2E60Record *record;
+    LightAreaStepBlock *block;
+    LightAreaStepRecord *record;
     s32 remaining;
     s32 value;
     s32 mode;
     u16 id;
 
     fade_layer_tween_step();
-    if ((*(Fn800D2E60Layer *)&fade_layer_request).flag_00 == 1) {
-        if ((*(Fn800D2E60Layer *)&fade_layer_current).flag_00 == 0 || (*(Fn800D2E60Layer *)&fade_layer_current).pair_08.word_00 != (*(Fn800D2E60Layer *)&fade_layer_request).pair_08.word_00 ||
-            (*(Fn800D2E60Layer *)&fade_layer_current).pair_08.word_04 != (*(Fn800D2E60Layer *)&fade_layer_request).pair_08.word_04) {
-            boot_store_three_words((*(Fn800D2E60Layer *)&fade_layer_request).pair_08.word_00, (*(Fn800D2E60Layer *)&fade_layer_request).pair_08.word_00, (*(Fn800D2E60Layer *)&fade_layer_request).pair_08.word_04);
+    if ((*(LightAreaStepLayer *)&fade_layer_request).flag_00 == 1) {
+        if ((*(LightAreaStepLayer *)&fade_layer_current).flag_00 == 0 || (*(LightAreaStepLayer *)&fade_layer_current).pair_08.word_00 != (*(LightAreaStepLayer *)&fade_layer_request).pair_08.word_00 ||
+            (*(LightAreaStepLayer *)&fade_layer_current).pair_08.word_04 != (*(LightAreaStepLayer *)&fade_layer_request).pair_08.word_04) {
+            boot_store_three_words((*(LightAreaStepLayer *)&fade_layer_request).pair_08.word_00, (*(LightAreaStepLayer *)&fade_layer_request).pair_08.word_00, (*(LightAreaStepLayer *)&fade_layer_request).pair_08.word_04);
         }
-        mode = (*(Fn800D2E60Layer *)&fade_layer_request).mode_01;
+        mode = (*(LightAreaStepLayer *)&fade_layer_request).mode_01;
         field_fog_enabled = mode;
         if (mode != 0) {
-            (*(Fn800D2E60Layer *)&fade_layer_current).word_10 = (*(Fn800D2E60Layer *)&fade_layer_request).word_10;
-            (*(Fn800D2E60Layer *)&fade_layer_current).float_18 = (*(Fn800D2E60Layer *)&fade_layer_request).float_18;
-            (*(Fn800D2E60Layer *)&fade_layer_current).float_20 = (*(Fn800D2E60Layer *)&fade_layer_request).float_20;
-            (*(Fn800D2E60Layer *)&fade_layer_current).mode_01 = (*(Fn800D2E60Layer *)&fade_layer_request).mode_01;
-            (*(Fn800D2E60Layer *)&fade_layer_current).float_1C = (*(Fn800D2E60Layer *)&fade_layer_request).float_1C;
-            (*(Fn800D2E60Layer *)&fade_layer_current).float_24 = (*(Fn800D2E60Layer *)&fade_layer_request).float_24;
+            (*(LightAreaStepLayer *)&fade_layer_current).word_10 = (*(LightAreaStepLayer *)&fade_layer_request).word_10;
+            (*(LightAreaStepLayer *)&fade_layer_current).float_18 = (*(LightAreaStepLayer *)&fade_layer_request).float_18;
+            (*(LightAreaStepLayer *)&fade_layer_current).float_20 = (*(LightAreaStepLayer *)&fade_layer_request).float_20;
+            (*(LightAreaStepLayer *)&fade_layer_current).mode_01 = (*(LightAreaStepLayer *)&fade_layer_request).mode_01;
+            (*(LightAreaStepLayer *)&fade_layer_current).float_1C = (*(LightAreaStepLayer *)&fade_layer_request).float_1C;
+            (*(LightAreaStepLayer *)&fade_layer_current).float_24 = (*(LightAreaStepLayer *)&fade_layer_request).float_24;
         }
-        (*(Fn800D2E60Layer *)&fade_layer_current).pair_08 = (*(Fn800D2E60Layer *)&fade_layer_request).pair_08;
-        if ((*(Fn800D2E60Layer *)&fade_layer_request).enabled_02 != 0 && player_actor != 0 && player_actor->target_1B8 != 0) {
-            id = ((struct Fn800D2E60Target *)HOST(player_actor->target_1B8))->id_2A;
+        (*(LightAreaStepLayer *)&fade_layer_current).pair_08 = (*(LightAreaStepLayer *)&fade_layer_request).pair_08;
+        if ((*(LightAreaStepLayer *)&fade_layer_request).enabled_02 != 0 && player_actor != 0 && player_actor->collision != 0) {
+            id = ((struct LightAreaStepTarget *)HOST(player_actor->collision))->id_2A;
             if (id != 0xFFFF) {
-                (*(Fn800D2E60Layer *)&fade_layer_request).target_28 = id;
+                (*(LightAreaStepLayer *)&fade_layer_request).target_28 = id;
             }
         }
-        (*(Fn800D2E60Layer *)&fade_layer_current).enabled_02 = (*(Fn800D2E60Layer *)&fade_layer_request).enabled_02;
-        if ((*(Fn800D2E60Layer *)&fade_layer_request).level_04 != 0 && (*(Fn800D2E60Layer *)&fade_layer_request).target_28 != 0xFFFF) {
-            if ((*(Fn800D2E60Layer *)&fade_layer_current).flag_00 == 0 || (*(Fn800D2E60Layer *)&fade_layer_current).kind_03 != (*(Fn800D2E60Layer *)&fade_layer_request).kind_03 ||
-                (*(Fn800D2E60Layer *)&fade_layer_current).level_04 != (*(Fn800D2E60Layer *)&fade_layer_request).level_04 ||
-                (*(Fn800D2E60Layer *)&fade_layer_current).target_28 != (*(Fn800D2E60Layer *)&fade_layer_request).target_28) {
-                if ((*(Fn800D2E60Layer *)&fade_layer_current).kind_03 != (*(Fn800D2E60Layer *)&fade_layer_request).kind_03 ||
-                    (*(Fn800D2E60Layer *)&fade_layer_current).level_04 != (*(Fn800D2E60Layer *)&fade_layer_request).level_04) {
-                    value = (*(Fn800D2E60Layer *)&fade_layer_current).count_3C - 1;
+        (*(LightAreaStepLayer *)&fade_layer_current).enabled_02 = (*(LightAreaStepLayer *)&fade_layer_request).enabled_02;
+        if ((*(LightAreaStepLayer *)&fade_layer_request).level_04 != 0 && (*(LightAreaStepLayer *)&fade_layer_request).target_28 != 0xFFFF) {
+            if ((*(LightAreaStepLayer *)&fade_layer_current).flag_00 == 0 || (*(LightAreaStepLayer *)&fade_layer_current).kind_03 != (*(LightAreaStepLayer *)&fade_layer_request).kind_03 ||
+                (*(LightAreaStepLayer *)&fade_layer_current).level_04 != (*(LightAreaStepLayer *)&fade_layer_request).level_04 ||
+                (*(LightAreaStepLayer *)&fade_layer_current).target_28 != (*(LightAreaStepLayer *)&fade_layer_request).target_28) {
+                if ((*(LightAreaStepLayer *)&fade_layer_current).kind_03 != (*(LightAreaStepLayer *)&fade_layer_request).kind_03 ||
+                    (*(LightAreaStepLayer *)&fade_layer_current).level_04 != (*(LightAreaStepLayer *)&fade_layer_request).level_04) {
+                    value = (*(LightAreaStepLayer *)&fade_layer_current).count_3C - 1;
                     for (node = field_data_registry; node != 0; node = node->next_30) {
                         block = node->block_04;
                         if (block != 0 && (remaining = block->count_00) > 0) {
@@ -1346,22 +1222,22 @@ void light_area_step(void)
                 }
                 light_area_switch_record();
             }
-        } else if ((*(Fn800D2E60Layer *)&fade_layer_request).target_28 == 0xFFFF) {
-            (*(Fn800D2E60Layer *)&fade_layer_current).target_28 = 0xFFFF;
-            (*(Fn800D2E60Layer *)&fade_layer_request).field_30 = 0;
-            (*(Fn800D2E60Layer *)&fade_layer_current).field_2A = 0xFFFF;
-            (*(Fn800D2E60Layer *)&fade_layer_current).field_30 = 0;
+        } else if ((*(LightAreaStepLayer *)&fade_layer_request).target_28 == 0xFFFF) {
+            (*(LightAreaStepLayer *)&fade_layer_current).target_28 = 0xFFFF;
+            (*(LightAreaStepLayer *)&fade_layer_request).field_30 = 0;
+            (*(LightAreaStepLayer *)&fade_layer_current).field_2A = 0xFFFF;
+            (*(LightAreaStepLayer *)&fade_layer_current).field_30 = 0;
         }
-        (*(Fn800D2E60Layer *)&fade_layer_current).kind_03 = (*(Fn800D2E60Layer *)&fade_layer_request).kind_03;
-        (*(Fn800D2E60Layer *)&fade_layer_current).level_04 = (*(Fn800D2E60Layer *)&fade_layer_request).level_04;
+        (*(LightAreaStepLayer *)&fade_layer_current).kind_03 = (*(LightAreaStepLayer *)&fade_layer_request).kind_03;
+        (*(LightAreaStepLayer *)&fade_layer_current).level_04 = (*(LightAreaStepLayer *)&fade_layer_request).level_04;
         step_channel(0);
         step_channel(1);
     }
-    (*(Fn800D2E60Layer *)&fade_layer_current).flag_00 = (*(Fn800D2E60Layer *)&fade_layer_request).flag_00;
-    if ((*(Fn800D2E60Layer *)&fade_layer_request).flag_00 != 0 && (*(Fn800D2E60Layer *)&fade_layer_current).level_04 != 0) {
-        (*(Fn800D2E60Layer *)&fade_layer_current).ready_06 = 1;
+    (*(LightAreaStepLayer *)&fade_layer_current).flag_00 = (*(LightAreaStepLayer *)&fade_layer_request).flag_00;
+    if ((*(LightAreaStepLayer *)&fade_layer_request).flag_00 != 0 && (*(LightAreaStepLayer *)&fade_layer_current).level_04 != 0) {
+        (*(LightAreaStepLayer *)&fade_layer_current).ready_06 = 1;
     } else {
-        (*(Fn800D2E60Layer *)&fade_layer_current).ready_06 = 0;
+        (*(LightAreaStepLayer *)&fade_layer_current).ready_06 = 0;
     }
 }
 
@@ -1379,12 +1255,12 @@ void *fn_800D3464_state(u32 which)
         return &fade_waves;
     }
     if (which == 1) {
-        return &(*(Fn800D3464Block *)&fade_layer_tweens);
+        return &(*(FadeLayerTweens *)&fade_layer_tweens);
     }
     if (which == 2) {
-        return &(*(Fn800D3464Layer *)&fade_layer_request);
+        return &(*(FadeLayerResetLayer *)&fade_layer_request);
     }
-    return &(*(Fn800D3464Layer *)&fade_layer_current);
+    return &(*(FadeLayerResetLayer *)&fade_layer_current);
 }
 
 /*
@@ -1398,43 +1274,43 @@ void *fn_800D3464_state(u32 which)
  */
 void fade_layer_reset(void)
 {
-    (*(Fn800D3464Block *)&fade_layer_tweens).steps_24 = 0;
-    (*(Fn800D3464Block *)&fade_layer_tweens).steps_48 = 0;
-    (*(Fn800D3464Layer *)&fade_layer_current).flag_00 = 0;
-    (*(Fn800D3464Layer *)&fade_layer_current).kind_03 = 0;
-    (*(Fn800D3464Layer *)&fade_layer_current).enabled_02 = 0;
-    (*(Fn800D3464Layer *)&fade_layer_current).ready_06 = 1;
-    (*(Fn800D3464Layer *)&fade_layer_request).flag_00 = 0;
-    (*(Fn800D3464Layer *)&fade_layer_request).level_04 = 0;
-    (*(Fn800D3464Layer *)&fade_layer_request).kind_03 = 0;
-    (*(Fn800D3464Layer *)&fade_layer_current).level_04 = 0;
-    (*(Fn800D3464Layer *)&fade_layer_current).pair_08.word_04 = 0xFF000000;
-    (*(Fn800D3464Layer *)&fade_layer_current).pair_08.word_00 = 0xFF000000;
-    (*(Fn800D3464Layer *)&fade_layer_request).pair_08.word_04 = 0xFF000000;
-    (*(Fn800D3464Layer *)&fade_layer_request).pair_08.word_00 = 0xFF000000;
-    (*(Fn800D3464Layer *)&fade_layer_current).mode_01 = 0;
-    (*(Fn800D3464Layer *)&fade_layer_request).mode_01 = 0;
-    (*(Fn800D3464Layer *)&fade_layer_current).word_10 = 0xFFFF0000;
-    (*(Fn800D3464Layer *)&fade_layer_request).word_10 = 0xFF000000;
-    (*(Fn800D3464Layer *)&fade_layer_current).float_18 = -1.0f;
-    (*(Fn800D3464Layer *)&fade_layer_request).float_18 = -1.0f;
-    (*(Fn800D3464Layer *)&fade_layer_current).float_1C = 0.0f;
-    (*(Fn800D3464Layer *)&fade_layer_request).float_1C = 0.0f;
-    (*(Fn800D3464Layer *)&fade_layer_current).float_24 = 1.0f;
-    (*(Fn800D3464Layer *)&fade_layer_request).float_24 = 1.0f;
-    (*(Fn800D3464Layer *)&fade_layer_current).float_20 = -65536.0f;
-    (*(Fn800D3464Layer *)&fade_layer_request).float_20 = -65536.0f;
-    (*(Fn800D3464Layer *)&fade_layer_current).target_28 = 0xFFFF;
-    (*(Fn800D3464Layer *)&fade_layer_request).target_28 = 0xFFFF;
-    (*(Fn800D3464Layer *)&fade_layer_current).field_2A = 0xFFFF;
-    (*(Fn800D3464Layer *)&fade_layer_request).field_2A = 0xFFFF;
-    (*(Fn800D3464Layer *)&fade_layer_current).field_30 = 0;
-    (*(Fn800D3464Layer *)&fade_layer_current).field_2C = 0;
-    (*(Fn800D3464Layer *)&fade_layer_request).field_30 = 0;
-    (*(Fn800D3464Layer *)&fade_layer_current).field_38 = 0;
-    (*(Fn800D3464Layer *)&fade_layer_current).field_34 = 0;
-    (*(Fn800D3464Layer *)&fade_layer_request).field_38 = 0;
-    (*(Fn800D3464Layer *)&fade_layer_current).count_3C = -1;
+    (*(FadeLayerTweens *)&fade_layer_tweens).steps = 0;
+    (*(FadeLayerTweens *)&fade_layer_tweens).mode = 0;
+    (*(FadeLayerResetLayer *)&fade_layer_current).flag_00 = 0;
+    (*(FadeLayerResetLayer *)&fade_layer_current).kind_03 = 0;
+    (*(FadeLayerResetLayer *)&fade_layer_current).enabled_02 = 0;
+    (*(FadeLayerResetLayer *)&fade_layer_current).ready_06 = 1;
+    (*(FadeLayerResetLayer *)&fade_layer_request).flag_00 = 0;
+    (*(FadeLayerResetLayer *)&fade_layer_request).level_04 = 0;
+    (*(FadeLayerResetLayer *)&fade_layer_request).kind_03 = 0;
+    (*(FadeLayerResetLayer *)&fade_layer_current).level_04 = 0;
+    (*(FadeLayerResetLayer *)&fade_layer_current).pair_08.word_04 = 0xFF000000;
+    (*(FadeLayerResetLayer *)&fade_layer_current).pair_08.word_00 = 0xFF000000;
+    (*(FadeLayerResetLayer *)&fade_layer_request).pair_08.word_04 = 0xFF000000;
+    (*(FadeLayerResetLayer *)&fade_layer_request).pair_08.word_00 = 0xFF000000;
+    (*(FadeLayerResetLayer *)&fade_layer_current).mode_01 = 0;
+    (*(FadeLayerResetLayer *)&fade_layer_request).mode_01 = 0;
+    (*(FadeLayerResetLayer *)&fade_layer_current).word_10 = 0xFFFF0000;
+    (*(FadeLayerResetLayer *)&fade_layer_request).word_10 = 0xFF000000;
+    (*(FadeLayerResetLayer *)&fade_layer_current).float_18 = -1.0f;
+    (*(FadeLayerResetLayer *)&fade_layer_request).float_18 = -1.0f;
+    (*(FadeLayerResetLayer *)&fade_layer_current).float_1C = 0.0f;
+    (*(FadeLayerResetLayer *)&fade_layer_request).float_1C = 0.0f;
+    (*(FadeLayerResetLayer *)&fade_layer_current).float_24 = 1.0f;
+    (*(FadeLayerResetLayer *)&fade_layer_request).float_24 = 1.0f;
+    (*(FadeLayerResetLayer *)&fade_layer_current).float_20 = -65536.0f;
+    (*(FadeLayerResetLayer *)&fade_layer_request).float_20 = -65536.0f;
+    (*(FadeLayerResetLayer *)&fade_layer_current).target_28 = 0xFFFF;
+    (*(FadeLayerResetLayer *)&fade_layer_request).target_28 = 0xFFFF;
+    (*(FadeLayerResetLayer *)&fade_layer_current).field_2A = 0xFFFF;
+    (*(FadeLayerResetLayer *)&fade_layer_request).field_2A = 0xFFFF;
+    (*(FadeLayerResetLayer *)&fade_layer_current).field_30 = 0;
+    (*(FadeLayerResetLayer *)&fade_layer_current).field_2C = 0;
+    (*(FadeLayerResetLayer *)&fade_layer_request).field_30 = 0;
+    (*(FadeLayerResetLayer *)&fade_layer_current).field_38 = 0;
+    (*(FadeLayerResetLayer *)&fade_layer_current).field_34 = 0;
+    (*(FadeLayerResetLayer *)&fade_layer_request).field_38 = 0;
+    (*(FadeLayerResetLayer *)&fade_layer_current).count_3C = -1;
     fade_waves.state_00[1] = 0;
     fade_waves.state_00[0] = 0;
     fade_waves.channels_04[1].target_04 = 0.0f;
@@ -1447,8 +1323,8 @@ void fade_layer_reset(void)
     fade_waves.channels_04[0].angle_0C = 0;
     fade_waves.channels_04[1].count_14 = 0;
     fade_waves.channels_04[0].count_14 = 0;
-    (*(Fn800D2E60Outputs *)&live_camera).outputs_3C[1].value_00 = 0.0f;
-    (*(Fn800D2E60Outputs *)&live_camera).outputs_3C[0].value_00 = 0.0f;
-    (*(Fn800D3464Layer *)&fade_layer_request).flag_00 = 1;
-    (*(Fn800D3464Layer *)&fade_layer_request).level_04 = 1;
+    (*(LightAreaStepOutputs *)&live_camera).outputs_3C[1].value_00 = 0.0f;
+    (*(LightAreaStepOutputs *)&live_camera).outputs_3C[0].value_00 = 0.0f;
+    (*(FadeLayerResetLayer *)&fade_layer_request).flag_00 = 1;
+    (*(FadeLayerResetLayer *)&fade_layer_request).level_04 = 1;
 }

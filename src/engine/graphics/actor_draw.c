@@ -18,6 +18,7 @@
 
 #include "guest.h"
 #include "main_mode.h"
+#include "field_actor.h"
 
 typedef signed int s32;
 
@@ -27,19 +28,19 @@ typedef float f32;
 typedef signed short s16;
 typedef unsigned char u8;
 
-typedef union Fn801E4FD4WordFloat {
+typedef union RouteObjectPushDrawContextWordFloat {
     f32 f;
     u32 u;
-} Fn801E4FD4WordFloat;
+} RouteObjectPushDrawContextWordFloat;
 
-typedef struct Fn801E4FD4Payload {
-    Fn801E4FD4WordFloat value_1C;
+typedef struct RouteObjectPushDrawContextPayload {
+    RouteObjectPushDrawContextWordFloat value_1C;
     u32 word_20;
     u32 word_24;
     u32 word_28;
-} Fn801E4FD4Payload;
+} RouteObjectPushDrawContextPayload;
 
-typedef struct Fn801E4FD4Arg {
+typedef struct RouteObjectPushDrawContextArg {
     u32 pad_00;
     s32 mode_04;
     s32 flag_08;
@@ -47,23 +48,23 @@ typedef struct Fn801E4FD4Arg {
     u32 pad_10;
     u32 mask_14;
     u32 flags_18;
-    Fn801E4FD4Payload payload;
+    RouteObjectPushDrawContextPayload payload;
     u32 word_2C;
     u32 word_30;
     u32 word_34;
     char pad_38[0x13E];
     u16 field_176;
-} Fn801E4FD4Arg;
+} RouteObjectPushDrawContextArg;
 
-typedef struct Fn801E4FD4Context {
+typedef struct RouteObjectPushDrawContextContext {
     u32 flags_00;
     u32 mask_04;
     u32 flags_08;
-    Fn801E4FD4Payload payload;
+    RouteObjectPushDrawContextPayload payload;
     u32 word_1C;
     u32 word_20;
     u32 word_24;
-} Fn801E4FD4Context;
+} RouteObjectPushDrawContextContext;
 
 typedef struct Animation {
     u32 tag;
@@ -82,7 +83,7 @@ typedef struct BlendValues {
     f32 current_frame;
 } BlendValues;
 
-typedef struct RouteRenderState801E5148 {
+typedef struct RouteObjectDrawBlendedRouteRenderState {
     char pad_000[0x1C];
     f32 field_01C;
     char pad_020[0x18];
@@ -116,41 +117,41 @@ typedef struct RouteRenderState801E5148 {
     f32 previous_frame_1A0;
     f32 blend_1A4;
     f32 blend_step_1A8;
-} RouteRenderState801E5148;
+} RouteObjectDrawBlendedRouteRenderState;
 
-typedef struct MapState801E5608 {
+typedef struct RouteObjectDrawAnimatedModelMapState {
     s32 map_00;
     u32 field_04;
     char area_letter_08;
     u8 pad_09[0xB];
-} MapState801E5608;
+} RouteObjectDrawAnimatedModelMapState;
 
-typedef struct Object801E5608 {
+typedef struct RouteObjectDrawAnimatedModelObject {
     char pad_000[0x17A];
     u16 object_id_17A;
-} Object801E5608;
+} RouteObjectDrawAnimatedModelObject;
 
 typedef struct Resource {
     u32 words[3];
 } Resource;
 
-typedef struct Fn801E583CContext {
+typedef struct RouteObjectDrawAnimatedContext {
     GuestPtr resources;
     u32 value;
-} Fn801E583CContext;
+} RouteObjectDrawAnimatedContext;
 
-typedef struct Fn801E583CLeaf {
+typedef struct RouteObjectDrawAnimatedLeaf {
     s32 count;
     char pad_04[0x10];
     u32 flags_14;
-} Fn801E583CLeaf;
+} RouteObjectDrawAnimatedLeaf;
 
-typedef struct Fn801E583CLink {
+typedef struct RouteObjectDrawAnimatedLink {
     char pad_00[0x10];
     GuestPtr leaf_10;
-} Fn801E583CLink;
+} RouteObjectDrawAnimatedLink;
 
-typedef struct Fn801E583CState {
+typedef struct RouteObjectDrawAnimatedState {
     char pad_000[0x1C];
     f32 field_01C;
     char pad_020[0x18];
@@ -180,19 +181,14 @@ typedef struct Fn801E583CState {
     s32 done_198;
     char pad_19C[0x2C];
     GuestPtr link_1C8;
-} Fn801E583CState;
+} RouteObjectDrawAnimatedState;
 
-typedef struct Resource801E5DF0 {
+typedef struct RouteObjectDrawWithTexturesResource {
     GuestPtr field_00;
     unsigned int field_04;
-} Resource801E5DF0;
+} RouteObjectDrawWithTexturesResource;
 
-typedef struct RouteObject801E5DF0 {
-    char pad_000[0x100];
-    GuestPtr resource_100;
-} RouteObject801E5DF0;
-
-typedef struct RouteAnimState801E5EA4 {
+typedef struct RouteObjectRestartFrameAnimationRouteAnimState {
     s16 value_00;
     s16 count_02;
     int* table_04;
@@ -200,14 +196,9 @@ typedef struct RouteAnimState801E5EA4 {
     s16 index_0C;
     s16 timer_0E;
     s16 period_10;
-} RouteAnimState801E5EA4;
+} RouteObjectRestartFrameAnimationRouteAnimState;
 
-typedef struct RouteObject801E5EA4 {
-    char pad_000[0x1B0];
-    unsigned int anim_1B0 /* guest address: RouteAnimState801E5EA4 * */;
-} RouteObject801E5EA4;
-
-typedef struct RouteAnimState801E5F1C {
+typedef struct RouteObjectSetAnimationDirectionRouteAnimState {
     u16 value_00;
     s16 count_02;
     int* table_04;
@@ -216,19 +207,19 @@ typedef struct RouteAnimState801E5F1C {
     s16 timer_0E;
     s16 period_10;
     s16 step_12;
-} RouteAnimState801E5F1C;
+} RouteObjectSetAnimationDirectionRouteAnimState;
 
 typedef struct RouteFloatState801E5F8C RouteFloatState801E5F8C;
 
 typedef struct RouteObject801E5F8C RouteObject801E5F8C;
 
-typedef struct RouteAnimState801E6148 {
+typedef struct RouteObjectDrawScrollSlotMotionRouteAnimState {
     s16 value_00;
     s16 count_02;
     int *table_04;
-} RouteAnimState801E6148;
+} RouteObjectDrawScrollSlotMotionRouteAnimState;
 
-typedef struct RouteRenderState801E6148 {
+typedef struct RouteObjectDrawScrollSlotMotionRouteRenderState {
     char pad_000[0x1C];
     f32 field_01C;
     char pad_020[0x18];
@@ -254,10 +245,10 @@ typedef struct RouteRenderState801E6148 {
     s32 field_198;
     char pad_19C[0x10];
     unsigned int field_1AC /* guest address: void * */;
-    unsigned int anim_1B0 /* guest address: RouteAnimState801E6148 * */;
-} RouteRenderState801E6148;
+    unsigned int anim_1B0 /* guest address: RouteObjectDrawScrollSlotMotionRouteAnimState * */;
+} RouteObjectDrawScrollSlotMotionRouteRenderState;
 
-typedef struct Fn801E6438Anim {
+typedef struct RouteObjectDrawScrollSlotAnim {
     s16 value_00;
     s16 count_02;
     int *table_04;
@@ -266,9 +257,9 @@ typedef struct Fn801E6438Anim {
     s16 timer_0E;
     s16 period_10;
     s16 step_12;
-} Fn801E6438Anim;
+} RouteObjectDrawScrollSlotAnim;
 
-typedef struct Fn801E6438State {
+typedef struct RouteObjectDrawScrollSlotState {
     char pad_000[0x1C];
     f32 field_01C;
     char pad_020[0x18];
@@ -287,24 +278,19 @@ typedef struct Fn801E6438State {
     s32 field_184;
     char pad_188[0x24];
     unsigned int resource_1AC /* guest address: void * */;
-    unsigned int anim_1B0 /* guest address: Fn801E6438Anim * */;
-} Fn801E6438State;
+    unsigned int anim_1B0 /* guest address: RouteObjectDrawScrollSlotAnim * */;
+} RouteObjectDrawScrollSlotState;
 
-typedef struct RouteObject801E66E0 {
-    char pad_000[0x198];
-    int field_198;
-} RouteObject801E66E0;
-
-typedef struct Fn801E676CContext {
+typedef struct RouteObjectDrawThreeWaysContext {
     u32 words[10];
-} Fn801E676CContext;
+} RouteObjectDrawThreeWaysContext;
 
-typedef struct Fn801E676CLink {
+typedef struct RouteObjectDrawThreeWaysLink {
     char pad_00[0x10];
-    unsigned int leaf_10 /* guest address: Fn801E583CLeaf * */;
-} Fn801E676CLink;
+    unsigned int leaf_10 /* guest address: RouteObjectDrawAnimatedLeaf * */;
+} RouteObjectDrawThreeWaysLink;
 
-typedef struct Fn801E676CState {
+typedef struct RouteObjectDrawThreeWaysState {
     char pad_000[0x1C];
     f32 field_01C;
     char pad_020[0x18];
@@ -326,10 +312,10 @@ typedef struct Fn801E676CState {
     char pad_178[0x0C];
     s32 field_184;
     char pad_188[0x40];
-    unsigned int link_1C8 /* guest address: Fn801E676CLink * */;
-} Fn801E676CState;
+    unsigned int link_1C8 /* guest address: RouteObjectDrawThreeWaysLink * */;
+} RouteObjectDrawThreeWaysState;
 
-typedef struct Fn801E6B5CState {
+typedef struct ActorDrawNodeTreeState {
     char pad_000[0x1C];
     f32 field_01C;
     char pad_020[0x18];
@@ -344,9 +330,9 @@ typedef struct Fn801E6B5CState {
     u16 field_176;
     char pad_178[0x0C];
     s32 field_184;
-} Fn801E6B5CState;
+} ActorDrawNodeTreeState;
 
-typedef struct Fn801E6C3CNode {
+typedef struct NinjaTreeDrawStagedNode {
     char pad_00[4];
     GuestPtr handle_04;
     f32 position_08[3];
@@ -354,115 +340,76 @@ typedef struct Fn801E6C3CNode {
     f32 scale_20[3];
     GuestPtr child_2C;
     GuestPtr child_30;
-} Fn801E6C3CNode;
+} NinjaTreeDrawStagedNode;
 
-typedef struct Fn801E6DD4Rotation {
+typedef struct MatrixRotateByObjectModeRotation {
     s32 x;
     s32 y;
     s32 z;
-} Fn801E6DD4Rotation;
+} MatrixRotateByObjectModeRotation;
 
-typedef struct Fn801E6DD4Selector {
+typedef struct MatrixRotateByObjectModeSelector {
     s16 value;
-} Fn801E6DD4Selector;
+} MatrixRotateByObjectModeSelector;
 
-typedef struct Fn801E6F88Values {
+typedef struct ModelDrawBlendedMotionsValues {
     GuestPtr field_00;
     GuestPtr field_04;
     f32 field_08;
     f32 field_0C;
-} Fn801E6F88Values;
+} ModelDrawBlendedMotionsValues;
 
-typedef struct Fn801E6F88Pair {
+typedef struct ModelDrawBlendedMotionsPair {
     GuestPtr field_00;
     GuestPtr field_04;
-} Fn801E6F88Pair;
+} ModelDrawBlendedMotionsPair;
 
-typedef struct Fn801E735CItem {
+typedef struct ActorSwitchMotionItem {
     u32 pad_0;
     u32 count_4;
-} Fn801E735CItem;
+} ActorSwitchMotionItem;
 
-typedef struct Fn801E735CList {
+typedef struct ActorSwitchMotionList {
     u32 count_0;
     GuestPtr items_4[];
-} Fn801E735CList;
+} ActorSwitchMotionList;
 
-typedef struct Fn801E735CListOwner {
+typedef struct ActorSwitchMotionListOwner {
     unsigned char pad_0[0x1C];
     GuestPtr list_1C;
-} Fn801E735CListOwner;
-
-typedef struct Fn801E735CState {
-    unsigned char pad_0[0xE8];
-    GuestPtr current_E8;
-    unsigned char pad_EC[4];
-    GuestPtr previous_F0;
-    unsigned char pad_F4[0x98];
-    f32 phase_18C;
-    f32 value_190;
-    unsigned char pad_194[4];
-    s32 mode_198;
-    s32 flag_19C;
-    f32 previous_phase_1A0;
-    f32 offset_1A4;
-    unsigned char pad_1A8[0x20];
-    GuestPtr list_owner_1C8;
-} Fn801E735CState;
-
-typedef struct Fn801E7414State {
-    u8 pad_000[0xE8];
-    u32 current;
-    u8 pad_0EC[4];
-    u32 previous;
-    u8 pad_0F4[0x98];
-    f32 value;
-    u8 pad_190[8];
-    u32 changed;
-    u32 value_was_current;
-    f32 target;
-    f32 prior_target;
-} Fn801E7414State;
+} ActorSwitchMotionListOwner;
 
 _Static_assert(sizeof(Context) == 8, "texture lists are 8 bytes");
 _Static_assert(sizeof(BlendValues) == 0x10, "model_draw_blended_motions reads 16-byte blend records");
-_Static_assert(__builtin_offsetof(RouteRenderState801E5148, model_0E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(RouteRenderState801E5148, field_0E8) == 0x0E8, "actor motion slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(RouteRenderState801E5148, secondary_0EC) == 0x0EC, "actor secondary slot is retail +0xEC");
-_Static_assert(__builtin_offsetof(RouteRenderState801E5148, previous_0F0) == 0x0F0, "actor previous motion slot is retail +0xF0");
-_Static_assert(__builtin_offsetof(RouteRenderState801E5148, previous_secondary_0F4) == 0x0F4, "actor previous secondary slot is retail +0xF4");
-_Static_assert(__builtin_offsetof(RouteRenderState801E5148, context_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(RouteRenderState801E5148, blend_step_1A8) == 0x1A8, "actor +0x1A8 keeps its retail offset");
-_Static_assert(sizeof(RouteRenderState801E5148) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(RouteObjectDrawBlendedRouteRenderState, model_0E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(RouteObjectDrawBlendedRouteRenderState, field_0E8) == 0x0E8, "actor motion slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(RouteObjectDrawBlendedRouteRenderState, secondary_0EC) == 0x0EC, "actor secondary slot is retail +0xEC");
+_Static_assert(__builtin_offsetof(RouteObjectDrawBlendedRouteRenderState, previous_0F0) == 0x0F0, "actor previous motion slot is retail +0xF0");
+_Static_assert(__builtin_offsetof(RouteObjectDrawBlendedRouteRenderState, previous_secondary_0F4) == 0x0F4, "actor previous secondary slot is retail +0xF4");
+_Static_assert(__builtin_offsetof(RouteObjectDrawBlendedRouteRenderState, context_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(RouteObjectDrawBlendedRouteRenderState, blend_step_1A8) == 0x1A8, "actor +0x1A8 keeps its retail offset");
+_Static_assert(sizeof(RouteObjectDrawBlendedRouteRenderState) <= 0x270, "the actor payload is 0x270 bytes");
 _Static_assert(sizeof(Resource) == 0xC, "texture name records are 12 bytes");
-_Static_assert(sizeof(Fn801E583CContext) == 8, "texture lists are 8 bytes");
-_Static_assert(__builtin_offsetof(Fn801E583CState, handle_0E4) == 0x0E4, "actor model handle is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn801E583CState, animation_0E8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Fn801E583CState, secondary_0EC) == 0x0EC, "actor secondary slot is retail +0xEC");
-_Static_assert(__builtin_offsetof(Fn801E583CState, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn801E583CState, done_198) == 0x198, "actor +0x198 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801E583CState, link_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn801E583CState) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Resource801E5DF0) == 8, "texture lists are 8 bytes");
-_Static_assert(__builtin_offsetof(RouteObject801E5DF0, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(sizeof(RouteObject801E5DF0) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn801E6B5CState, handle_0E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn801E6B5CState, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn801E6B5CState, field_176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801E6B5CState, field_184) == 0x184, "actor +0x184 keeps its retail offset");
-_Static_assert(sizeof(Fn801E6B5CState) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn801E735CList) == 4, "the +0x1C list's items follow its count");
-_Static_assert(__builtin_offsetof(Fn801E735CListOwner, list_1C) == 0x1C, "record +0x1C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801E735CState, current_E8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Fn801E735CState, previous_F0) == 0x0F0, "actor previous animation slot is retail +0xF0");
-_Static_assert(__builtin_offsetof(Fn801E735CState, phase_18C) == 0x18C, "actor frame is retail +0x18C");
-_Static_assert(__builtin_offsetof(Fn801E735CState, offset_1A4) == 0x1A4, "actor +0x1A4 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801E735CState, list_owner_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn801E735CState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(RouteObjectDrawAnimatedContext) == 8, "texture lists are 8 bytes");
+_Static_assert(__builtin_offsetof(RouteObjectDrawAnimatedState, handle_0E4) == 0x0E4, "actor model handle is retail +0xE4");
+_Static_assert(__builtin_offsetof(RouteObjectDrawAnimatedState, animation_0E8) == 0x0E8, "actor animation slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(RouteObjectDrawAnimatedState, secondary_0EC) == 0x0EC, "actor secondary slot is retail +0xEC");
+_Static_assert(__builtin_offsetof(RouteObjectDrawAnimatedState, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(RouteObjectDrawAnimatedState, done_198) == 0x198, "actor +0x198 keeps its retail offset");
+_Static_assert(__builtin_offsetof(RouteObjectDrawAnimatedState, link_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(RouteObjectDrawAnimatedState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(RouteObjectDrawWithTexturesResource) == 8, "texture lists are 8 bytes");
+_Static_assert(__builtin_offsetof(ActorDrawNodeTreeState, handle_0E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(ActorDrawNodeTreeState, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(ActorDrawNodeTreeState, field_176) == 0x176, "actor +0x176 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ActorDrawNodeTreeState, field_184) == 0x184, "actor +0x184 keeps its retail offset");
+_Static_assert(sizeof(ActorDrawNodeTreeState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(ActorSwitchMotionList) == 4, "the +0x1C list's items follow its count");
+_Static_assert(__builtin_offsetof(ActorSwitchMotionListOwner, list_1C) == 0x1C, "record +0x1C keeps its retail offset");
 
 extern f32 lbl_8030E814[3];
 extern f32 deferred_model_script_vector[4];
-extern MapState801E5608 party_route;
+extern RouteObjectDrawAnimatedModelMapState party_route;
 extern s32 object_draw_cull_off;
 extern s32 actor_draw_state_applied;
 extern s32 actor_draw_state;
@@ -473,19 +420,19 @@ extern void *vertex_stream_buffer;
 extern s32 model_draw_current_handle;
 extern int motion_angle_no_wrap;
 
-extern u32 route_chain_list_word(Fn801E7414State* state, u32 selector);
+extern u32 route_chain_list_word(FieldActor* state, u32 selector);
 extern void frame_callbacks_run_2_and_5(void *arg0);
 extern void frame_callbacks_run_0_and_3(void *arg0);
 extern void *model_chunk_skip_known_header(void *value);
 extern s32 model_chunk_skip_ninja_header(u32 *handle);
-extern void draw_context_copy_current(Fn801E4FD4Context* context);
+extern void draw_context_copy_current(RouteObjectPushDrawContextContext* context);
 extern void draw_context_pop(s32 arg0);
-extern void draw_context_push(Fn801E4FD4Context* context);
+extern void draw_context_push(RouteObjectPushDrawContextContext* context);
 extern void flags_hook_return_one(void (*callback)(void), s32 arg1);
-extern void render_command_run_04000000(void *arg0, void *arg1, f32 arg2, void *arg3, u32 arg4);
+extern void render_command_run_04000000(void *arg0, void *arg1, f32 arg2, void *pair, u32 adjusted);
 extern void render_command_run_02000000(void *arg0, void *arg1, f32 arg2, void *arg3, u32 arg4);
 extern void render_command_run_01000000(void *arg0, void *arg1, f32 arg2, void *arg3, u32 arg4);
-extern void render_command_run_00400000(void *arg0, void *arg1, f32 arg2, u32 arg3);
+extern void render_command_run_00400000(void *arg0, void *arg1, f32 arg2, u32 kind);
 extern void render_command_run_00200000(void *arg0, void *arg1, f32 arg2, u32 arg3);
 extern void render_command_run_00100000(void *arg0, void *arg1, f32 arg2, u32 arg3);
 extern void render_command_run_00040000(void *handle, void *value0, void *value1, f32 amount, u32 kind);
@@ -520,31 +467,31 @@ extern void vertex_stream_set_work_area(void *buffer, s32 size);
 extern void render_set_depth_test(s32 arg0, s32 arg1, s32 arg2);
 extern void render_texture_select_list(Context *context);
 
-void route_object_push_draw_context(Fn801E4FD4Arg* arg0);
-void route_object_draw_blended(RouteRenderState801E5148 *state);
-void route_object_draw_animated_model(Object801E5608* object, int arg1, void* arg2);
-void route_object_draw_animated(Fn801E583CState *state, s32 index, void *value, u32 end_adjust);
-void route_object_draw_with_textures(RouteObject801E5DF0* route);
+void route_object_push_draw_context(RouteObjectPushDrawContextArg* arg0);
+void route_object_draw_blended(RouteObjectDrawBlendedRouteRenderState *state);
+void route_object_draw_animated_model(RouteObjectDrawAnimatedModelObject* object, int arg1, void* arg2);
+void route_object_draw_animated(RouteObjectDrawAnimatedState *state, s32 index, void *value, u32 end_adjust);
+void route_object_draw_with_textures(FieldActor* route);
 void route_update_detailed_draw_and_animate(void* arg0);
 void route_update_detailed_draw_and_advance(void* arg0);
-void route_update_simple_draw_and_animate(void* arg0);
-void route_object_restart_frame_animation(RouteObject801E5EA4* route, int index_wide);
-void route_object_set_animation_direction(RouteObject801E5EA4* route, int step_wide);
+void route_update_simple_draw_and_animate(void* route);
+void route_object_restart_frame_animation(FieldActor* route, int index_wide);
+void route_object_set_animation_direction(FieldActor* route, int step_wide);
 void actor_step_motion_and_texture(void* route, int update_anim, int update_float);
-void route_object_draw_scroll_slot_motion(RouteRenderState801E6148 *state);
-void route_object_draw_scroll_slot(Fn801E6438State *state);
-void route_object_draw_plain_wrapped(RouteObject801E66E0* route);
+void route_object_draw_scroll_slot_motion(RouteObjectDrawScrollSlotMotionRouteRenderState *state);
+void route_object_draw_scroll_slot(RouteObjectDrawScrollSlotState *state);
+void route_object_draw_plain_wrapped(FieldActor* route);
 void route_object_draw_deferred_state(void *route);
 void route_object_draw_deferred_fog(void *route);
-void route_object_draw_three_ways(s32 mode, Fn801E676CState *state);
-void actor_draw_node_tree(Fn801E6B5CState *state);
-void ninja_tree_draw_staged(s32 x, s32 y, s32 z, s32 selector, Fn801E6C3CNode *node);
+void route_object_draw_three_ways(s32 mode, RouteObjectDrawThreeWaysState *state);
+void actor_draw_node_tree(ActorDrawNodeTreeState *state);
+void ninja_tree_draw_staged(s32 x, s32 y, s32 z, s32 selector, NinjaTreeDrawStagedNode *node);
 void matrix_rotate_by_object_mode(s32 matrix, void *state);
 void matrix_rotate_by_mode_masked(s32 matrix, int selector_wide, s32 x, s32 y, s32 z);
-void model_draw_blended_motions(u32 kind, u32 handle, f32 value, Fn801E6F88Values *values, Fn801E6F88Pair *pair);
+void model_draw_blended_motions(u32 kind, u32 handle, f32 value, ModelDrawBlendedMotionsValues *values, ModelDrawBlendedMotionsPair *pair);
 void model_draw_with_motions(int kind, u32 handle, f32 amount, void *value0, void *value1);
-void actor_switch_motion(s32 index, Fn801E735CState *state, f32 value);
-void actor_note_selected_change(u32 selector, Fn801E7414State* state);
+void actor_switch_motion(s32 index, FieldActor *state, f32 value);
+void actor_note_selected_change(u32 selector, FieldActor* state);
 void deferred_publish_four_floats(f32 *arg0);
 void actor_draw_empty_callback(void);
 void actor_draw_set_state_word(int arg0);
@@ -556,8 +503,8 @@ void hierarchy_level_mask_flags(u8* arg0, s32 arg1, u32 and_mask, u32 or_mask);
 
 /* --- 0x801E4FD4: push a route object's draw context --- */
 
-void route_object_push_draw_context(Fn801E4FD4Arg* arg0) {
-    Fn801E4FD4Context context;
+void route_object_push_draw_context(RouteObjectPushDrawContextArg* arg0) {
+    RouteObjectPushDrawContextContext context;
 
     draw_context_copy_current(&context);
 
@@ -628,7 +575,7 @@ void route_object_push_draw_context(Fn801E4FD4Arg* arg0) {
  * draws the model plainly (model_draw_with_staged_command).
  */
 
-void route_object_draw_blended(RouteRenderState801E5148 *state)
+void route_object_draw_blended(RouteObjectDrawBlendedRouteRenderState *state)
 {
     if (state->model_0E4 == 0) {
         return;
@@ -796,7 +743,7 @@ void route_object_draw_blended(RouteRenderState801E5148 *state)
    area letter) are drawn with motion_angle_no_wrap cleared via motion_set_unwrapped_blend(0), some
    of them with route_object_draw_animated's final flag set; the saved value is restored
    afterwards. */
-void route_object_draw_animated_model(Object801E5608* object, int arg1, void* arg2) {
+void route_object_draw_animated_model(RouteObjectDrawAnimatedModelObject* object, int arg1, void* arg2) {
     int special;
     int flag;
     int saved;
@@ -903,13 +850,13 @@ void route_object_draw_animated_model(Object801E5608* object, int arg1, void* ar
  */
 
 
-void route_object_draw_animated(Fn801E583CState *state, s32 index, void *value, u32 end_adjust)
+void route_object_draw_animated(RouteObjectDrawAnimatedState *state, s32 index, void *value, u32 end_adjust)
 {
-    Fn801E583CLink *link;
-    Fn801E583CLeaf *leaf;
+    RouteObjectDrawAnimatedLink *link;
+    RouteObjectDrawAnimatedLeaf *leaf;
     /* render_texture_select_list keeps a pointer to it until the draw below; retail's frame holds it
        for the whole call, so it lives at function scope here. */
-    Fn801E583CContext context;
+    RouteObjectDrawAnimatedContext context;
 
     if (state->handle_0E4 == 0) {
         return;
@@ -939,7 +886,7 @@ void route_object_draw_animated(Fn801E583CState *state, s32 index, void *value, 
     }
     if (state->resource_100 != 0) {
         context.value = (u32)(__UINTPTR_TYPE__)value;
-        context.resources = GUEST((Resource *)HOST(((Fn801E583CContext *)HOST(state->resource_100))->resources) + index);
+        context.resources = GUEST((Resource *)HOST(((RouteObjectDrawAnimatedContext *)HOST(state->resource_100))->resources) + index);
         render_texture_select_list(&context);
     }
     render_matrix_push();
@@ -1022,9 +969,9 @@ void route_object_draw_animated(Fn801E583CState *state, s32 index, void *value, 
 
     render_matrix_scale(0, state->scale_050[0], state->scale_050[1], state->scale_050[2]);
 
-    link = (Fn801E583CLink *)HOST(state->link_1C8);
+    link = (RouteObjectDrawAnimatedLink *)HOST(state->link_1C8);
     if (link != 0) {
-        leaf = (Fn801E583CLeaf *)HOST(link->leaf_10);
+        leaf = (RouteObjectDrawAnimatedLeaf *)HOST(link->leaf_10);
         if (((leaf->count > 4 ? leaf->flags_14 : 0) & 1) != 0) {
             render_set_depth_test(1, 3, 0);
         }
@@ -1060,9 +1007,9 @@ void route_object_draw_animated(Fn801E583CState *state, s32 index, void *value, 
         state->done_198 = 1;
     }
 
-    link = (Fn801E583CLink *)HOST(state->link_1C8);
+    link = (RouteObjectDrawAnimatedLink *)HOST(state->link_1C8);
     if (link != 0) {
-        leaf = (Fn801E583CLeaf *)HOST(link->leaf_10);
+        leaf = (RouteObjectDrawAnimatedLeaf *)HOST(link->leaf_10);
         if (((leaf->count > 4 ? leaf->flags_14 : 0) & 1) != 0) {
             render_set_depth_test(1, 3, 1);
         }
@@ -1086,8 +1033,8 @@ void route_object_draw_animated(Fn801E583CState *state, s32 index, void *value, 
  * Draws the object (route_object_draw_animated_model, frame 0) with its list's count, or 0 without a list.
  */
 
-void route_object_draw_with_textures(RouteObject801E5DF0* route) {
-    Resource801E5DF0* resource = (Resource801E5DF0*)HOST(route->resource_100);
+void route_object_draw_with_textures(FieldActor* route) {
+    RouteObjectDrawWithTexturesResource* resource = (RouteObjectDrawWithTexturesResource*)HOST(route->resource_100);
     void* value;
 
     if (resource != 0) {
@@ -1118,8 +1065,8 @@ void route_update_detailed_draw_and_advance(void* arg0) {
 /* --- 0x801E5E7C: route update: simple draw and animation step --- */
 
 /* Route update: simple draw (marks wrapped) and animation-index step. */
-void route_update_simple_draw_and_animate(void* arg0) {
-    actor_step_motion_and_texture(arg0, 1, 0);
+void route_update_simple_draw_and_animate(void* route) {
+    actor_step_motion_and_texture(route, 1, 0);
 }
 
 /* --- 0x801E5EA4: restart a route object's frame-table animation at an index --- */
@@ -1128,8 +1075,8 @@ void route_update_simple_draw_and_animate(void* arg0) {
  * Restarts a route object's frame-table animation at index (0 when out
  * of range) and reloads its value and timer.
  */
-void route_object_restart_frame_animation(RouteObject801E5EA4* route, int index_wide) { s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
-    RouteAnimState801E5EA4* anim = ((RouteAnimState801E5EA4 *)skies_host_address(route->anim_1B0));
+void route_object_restart_frame_animation(FieldActor* route, int index_wide) { s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
+    RouteObjectRestartFrameAnimationRouteAnimState* anim = ((RouteObjectRestartFrameAnimationRouteAnimState *)skies_host_address(route->anim));
 
     if (anim == 0) {
         return;
@@ -1157,8 +1104,8 @@ void route_object_restart_frame_animation(RouteObject801E5EA4* route, int index_
  * Sets a route animation's step direction and restarts it at the first
  * (step >= 0) or last frame-table entry.
  */
-void route_object_set_animation_direction(RouteObject801E5EA4* route, int step_wide) { s16 step = (s16)step_wide; /* skies: narrowed on entry, as on PowerPC */
-    RouteAnimState801E5F1C* anim = ((RouteAnimState801E5F1C *)skies_host_address(route->anim_1B0));
+void route_object_set_animation_direction(FieldActor* route, int step_wide) { s16 step = (s16)step_wide; /* skies: narrowed on entry, as on PowerPC */
+    RouteObjectSetAnimationDirectionRouteAnimState* anim = ((RouteObjectSetAnimationDirectionRouteAnimState *)skies_host_address(route->anim));
 
     if (anim == 0) {
         return;
@@ -1193,7 +1140,7 @@ void route_object_set_animation_direction(RouteObject801E5EA4* route, int step_w
 
 #define WRAPPED(obj) (*(int*)((u8*)(obj) + 0x198))
 
-#define ANIM(obj) ((RouteAnimState801E5F1C*)HOST(*(GuestPtr*)((u8*)(obj) + 0x1B0)))
+#define ANIM(obj) ((RouteObjectSetAnimationDirectionRouteAnimState*)HOST(*(GuestPtr*)((u8*)(obj) + 0x1B0)))
 
 /*
  * Departure from the decomp: the actor (a 0x270-byte payload) keeps its retail layout, so its motion
@@ -1277,7 +1224,7 @@ void actor_step_motion_and_texture(void* route, int update_anim, int update_floa
 
 /* --- 0x801E6148: draw a route object through its texture-scroll slot, with or without a motion --- */
 
-void route_object_draw_scroll_slot_motion(RouteRenderState801E6148 *state) {
+void route_object_draw_scroll_slot_motion(RouteObjectDrawScrollSlotMotionRouteRenderState *state) {
     if (state->field_1AC == 0) {
         return;
     }
@@ -1373,7 +1320,7 @@ void route_object_draw_scroll_slot_motion(RouteRenderState801E6148 *state) {
                 state->scale_050[2]);
 
     if (state->field_0E8 != 0) {
-        RouteAnimState801E6148 *anim = ((RouteAnimState801E6148 *)skies_host_address(state->anim_1B0));
+        RouteObjectDrawScrollSlotMotionRouteAnimState *anim = ((RouteObjectDrawScrollSlotMotionRouteAnimState *)skies_host_address(state->anim_1B0));
         if (anim != 0) {
             texture_slot_draw_model_with_motion(state->field_176, ((void *)skies_host_address(state->field_1AC)), anim->value_00,
                         ((void *)skies_host_address(state->field_0E8)), state->frame_18C);
@@ -1382,7 +1329,7 @@ void route_object_draw_scroll_slot_motion(RouteRenderState801E6148 *state) {
                         ((void *)skies_host_address(state->field_0E8)), state->frame_18C);
         }
     } else {
-        RouteAnimState801E6148 *anim = ((RouteAnimState801E6148 *)skies_host_address(state->anim_1B0));
+        RouteObjectDrawScrollSlotMotionRouteAnimState *anim = ((RouteObjectDrawScrollSlotMotionRouteAnimState *)skies_host_address(state->anim_1B0));
         if (anim != 0) {
             texture_slot_draw_model(state->field_176, ((void *)skies_host_address(state->field_1AC)), anim->value_00);
         } else {
@@ -1396,7 +1343,7 @@ void route_object_draw_scroll_slot_motion(RouteRenderState801E6148 *state) {
 
 /* --- 0x801E6438: draw a route object through its texture-scroll slot --- */
 
-void route_object_draw_scroll_slot(Fn801E6438State *state) {
+void route_object_draw_scroll_slot(RouteObjectDrawScrollSlotState *state) {
     if (state->resource_1AC == 0) {
         return;
     }
@@ -1492,7 +1439,7 @@ void route_object_draw_scroll_slot(Fn801E6438State *state) {
 
     if (state->anim_1B0 != 0) {
         texture_slot_draw_model(state->field_176, ((void *)skies_host_address(state->resource_1AC)),
-                    ((Fn801E6438Anim *)skies_host_address(state->anim_1B0))->value_00);
+                    ((RouteObjectDrawScrollSlotAnim *)skies_host_address(state->anim_1B0))->value_00);
     } else {
         texture_slot_draw_model(state->field_176, ((void *)skies_host_address(state->resource_1AC)), 0);
     }
@@ -1503,9 +1450,9 @@ void route_object_draw_scroll_slot(Fn801E6438State *state) {
 
 /* --- 0x801E66E0: draw a route object plainly and mark it wrapped --- */
 
-void route_object_draw_plain_wrapped(RouteObject801E66E0* route) {
+void route_object_draw_plain_wrapped(FieldActor* route) {
     route_object_draw_three_ways(0, route);
-    route->field_198 = 1;
+    route->mode_198 = 1;
 }
 
 /* --- 0x801E671C: draw a route object as a deferred model, state word set --- */
@@ -1522,7 +1469,7 @@ void route_object_draw_deferred_fog(void *route) {
 
 /* --- 0x801E676C: draw a route object in one of three ways --- */
 
-void route_object_draw_three_ways(s32 mode, Fn801E676CState *state) {
+void route_object_draw_three_ways(s32 mode, RouteObjectDrawThreeWaysState *state) {
     if (state->handle_0E4 == 0) {
         return;
     }
@@ -1536,8 +1483,8 @@ void route_object_draw_three_ways(s32 mode, Fn801E676CState *state) {
         return;
     }
     {
-        Fn801E676CLink *link;
-        Fn801E583CLeaf *leaf;
+        RouteObjectDrawThreeWaysLink *link;
+        RouteObjectDrawAnimatedLeaf *leaf;
 
         if (state->resource_100 != 0) {
             render_texture_select_list(((void *)skies_host_address(state->resource_100)));
@@ -1621,9 +1568,9 @@ void route_object_draw_three_ways(s32 mode, Fn801E676CState *state) {
 
         render_matrix_scale(0, state->scale_050[0], state->scale_050[1], state->scale_050[2]);
 
-        link = ((Fn801E676CLink *)skies_host_address(state->link_1C8));
+        link = ((RouteObjectDrawThreeWaysLink *)skies_host_address(state->link_1C8));
         if (link != 0) {
-            leaf = ((Fn801E583CLeaf *)skies_host_address(link->leaf_10));
+            leaf = ((RouteObjectDrawAnimatedLeaf *)skies_host_address(link->leaf_10));
             if (((leaf->count > 4 ? leaf->flags_14 : 0) & 1) != 0) {
                 render_set_depth_test(1, 3, 0);
             }
@@ -1633,7 +1580,7 @@ void route_object_draw_three_ways(s32 mode, Fn801E676CState *state) {
             route_object_push_draw_context(state);
             model_draw_with_staged_command(state->field_176, state->handle_0E4);
         } else if (mode == 1) {
-            Fn801E676CContext context;
+            RouteObjectDrawThreeWaysContext context;
             u32 handle;
             f32 vector[4];
 
@@ -1668,9 +1615,9 @@ void route_object_draw_three_ways(s32 mode, Fn801E676CState *state) {
             }
         }
 
-        link = ((Fn801E676CLink *)skies_host_address(state->link_1C8));
+        link = ((RouteObjectDrawThreeWaysLink *)skies_host_address(state->link_1C8));
         if (link != 0) {
-            leaf = ((Fn801E583CLeaf *)skies_host_address(link->leaf_10));
+            leaf = ((RouteObjectDrawAnimatedLeaf *)skies_host_address(link->leaf_10));
             if (((leaf->count > 4 ? leaf->flags_14 : 0) & 1) != 0) {
                 render_set_depth_test(1, 3, 1);
             }
@@ -1701,7 +1648,7 @@ void route_object_draw_three_ways(s32 mode, Fn801E676CState *state) {
 
 /* As ninja_tree_draw_staged defines it: the last argument is the model's root node. */
 
-void actor_draw_node_tree(Fn801E6B5CState *state) {
+void actor_draw_node_tree(ActorDrawNodeTreeState *state) {
     if (state->handle_0E4 == 0) {
         return;
     }
@@ -1754,7 +1701,7 @@ void actor_draw_node_tree(Fn801E6B5CState *state) {
 
 /* Traverses the render-node tree and dispatches each node's resource. */
 void ninja_tree_draw_staged(s32 x, s32 y, s32 z, s32 selector,
-                 Fn801E6C3CNode *node) {
+                 NinjaTreeDrawStagedNode *node) {
     render_matrix_push();
     light_bank1_to_view_space();
     light_bank2_to_view_space();
@@ -1803,7 +1750,7 @@ void ninja_tree_draw_staged(s32 x, s32 y, s32 z, s32 selector,
     }
 
     if (node->child_2C != 0) {
-        ninja_tree_draw_staged(x, y, z, selector, (Fn801E6C3CNode *)HOST(node->child_2C));
+        ninja_tree_draw_staged(x, y, z, selector, (NinjaTreeDrawStagedNode *)HOST(node->child_2C));
     }
 
     if (node->handle_04 != 0) {
@@ -1815,20 +1762,20 @@ void ninja_tree_draw_staged(s32 x, s32 y, s32 z, s32 selector,
     render_matrix_pop();
 
     if (node->child_30 != 0) {
-        ninja_tree_draw_staged(x, y, z, selector, (Fn801E6C3CNode *)HOST(node->child_30));
+        ninja_tree_draw_staged(x, y, z, selector, (NinjaTreeDrawStagedNode *)HOST(node->child_30));
     }
 }
 
 /* --- 0x801E6DD4: rotate a matrix by an object's rotation mode, from its two rotations --- */
 
 void matrix_rotate_by_object_mode(s32 matrix, void *state) {
-    Fn801E6DD4Rotation *rotation_044;
-    Fn801E6DD4Rotation *rotation_0C0;
-    Fn801E6DD4Selector *selector;
+    MatrixRotateByObjectModeRotation *rotation_044;
+    MatrixRotateByObjectModeRotation *rotation_0C0;
+    MatrixRotateByObjectModeSelector *selector;
 
-    rotation_044 = (Fn801E6DD4Rotation *)((u8 *)state + 0x44);
-    rotation_0C0 = (Fn801E6DD4Rotation *)((u8 *)state + 0xC0);
-    selector = (Fn801E6DD4Selector *)((u8 *)state + 0x16E);
+    rotation_044 = (MatrixRotateByObjectModeRotation *)((u8 *)state + 0x44);
+    rotation_0C0 = (MatrixRotateByObjectModeRotation *)((u8 *)state + 0xC0);
+    selector = (MatrixRotateByObjectModeSelector *)((u8 *)state + 0x16E);
 
     switch (selector->value) {
     case 0:
@@ -1908,8 +1855,8 @@ void matrix_rotate_by_mode_masked(s32 matrix, int selector_wide, s32 x, s32 y, s
  * Blended render path: selects a staged renderer command from kind and
  * the optional value/pair inputs; with neither it delegates to model_draw_with_staged_command.
  */
-void model_draw_blended_motions(u32 kind, u32 handle, f32 value, Fn801E6F88Values *values,
-                 Fn801E6F88Pair *pair) {
+void model_draw_blended_motions(u32 kind, u32 handle, f32 value, ModelDrawBlendedMotionsValues *values,
+                 ModelDrawBlendedMotionsPair *pair) {
     if (values == 0 && pair == 0) {
         model_draw_with_staged_command(kind, handle);
         return;
@@ -2053,26 +2000,26 @@ void model_draw_with_motions(int kind, u32 handle, f32 amount, void *value0, voi
  * previous), or none. A reverse speed starts the phase at the motion's last frame.
  */
 
-void actor_switch_motion(s32 index, Fn801E735CState *state, f32 value) {
+void actor_switch_motion(s32 index, FieldActor *state, f32 value) {
     f32 previous_phase;
-    Fn801E735CList *list;
-    Fn801E735CList *entries;
+    ActorSwitchMotionList *list;
+    ActorSwitchMotionList *entries;
     GuestPtr *items;
 
-    previous_phase = state->phase_18C;
-    state->previous_phase_1A0 = previous_phase;
-    state->phase_18C = 0.0f;
-    state->value_190 = value;
-    state->offset_1A4 = 0.0f;
+    previous_phase = state->frame;
+    state->previous_frame = previous_phase;
+    state->frame = 0.0f;
+    state->step_190 = value;
+    state->blend = 0.0f;
     state->mode_198 = 0;
-    state->flag_19C = 0;
+    state->done_19C = 0;
 
-    list = (Fn801E735CList *)HOST(((Fn801E735CListOwner *)HOST(state->list_owner_1C8))->list_1C);
+    list = (ActorSwitchMotionList *)HOST(((ActorSwitchMotionListOwner *)HOST(state->input))->list_1C);
     if (index < list->count_0) {
         entries = list + 1;
         items = (GuestPtr *)entries;
         if (items[index] != 0) {
-            state->previous_F0 = state->current_E8;
+            state->previous = state->current_E8;
             state->current_E8 = items[index];
         } else {
             state->current_E8 = 0;
@@ -2082,31 +2029,31 @@ void actor_switch_motion(s32 index, Fn801E735CState *state, f32 value) {
     }
 
     if (state->current_E8 != 0 && 0.0f > value) {
-        state->phase_18C = (f32)((Fn801E735CItem *)HOST(state->current_E8))->count_4 - 1.0f;
+        state->frame = (f32)((ActorSwitchMotionItem *)HOST(state->current_E8))->count_4 - 1.0f;
     }
 }
 
 /* --- 0x801E7414: note a change of an actor's selected value --- */
 
-void actor_note_selected_change(u32 selector, Fn801E7414State* state) {
+void actor_note_selected_change(u32 selector, FieldActor* state) {
     u32 current;
 
     current = route_chain_list_word(state, selector);
-    state->changed = 0;
+    state->mode_198_u32 = 0;
 
-    if (current != state->current) {
-        state->previous = state->current;
-        state->current = current;
+    if (current != state->current_E8) {
+        state->previous = state->current_E8;
+        state->current_E8 = current;
 
-        if (state->target == state->value) {
-            state->value_was_current = 1;
+        if (state->previous_frame == state->frame) {
+            state->done_19C_u32 = 1;
         } else {
-            state->value_was_current = 0;
+            state->done_19C_u32 = 0;
         }
 
-        state->target = state->value;
-        state->value = 0.0f;
-        state->prior_target = 0.0f;
+        state->previous_frame = state->frame;
+        state->frame = 0.0f;
+        state->blend = 0.0f;
     }
 }
 

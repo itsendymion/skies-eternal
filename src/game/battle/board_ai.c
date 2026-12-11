@@ -26,7 +26,7 @@ typedef unsigned int u32;
 typedef unsigned short u16;
 struct Fn800804B8Object;
 
-typedef struct Fn800842A0Piece {
+typedef struct BattleBoardCreateGridPiecePiece {
     s16 index_00;
     s16 kind_02;
     u8 pad_04[4];
@@ -36,59 +36,59 @@ typedef struct Fn800842A0Piece {
     s8 previous_x_0E;
     s8 previous_y_0F;
     GuestPtr state_10;
-} Fn800842A0Piece;
+} BattleBoardCreateGridPiecePiece;
 
-typedef struct Fn80084A08Data {
+typedef struct BattleCommandItemsData {
     s16 index_00;
     char pad_02[2];
     u32 flags_04;
-} Fn80084A08Data;
+} BattleCommandItemsData;
 
-typedef struct Fn80084A08Object {
+typedef struct BattleCommandItemsObject {
     void (*callback)(void);
     char pad_04[0x11];
     u8 state_19;
     char pad_1A[0x0A];
-    Fn80084A08Data *data_24;
-} Fn80084A08Object;
+    BattleCommandItemsData *data_24;
+} BattleCommandItemsObject;
 
-typedef struct Fn80084C78Data {
+typedef struct BattleCommandVyseSpecialFirstData {
     s16 index_00;
     char pad_02[2];
     u32 flags_04;
     char pad_08[0x34];
     s32 value_3C;
-} Fn80084C78Data;
+} BattleCommandVyseSpecialFirstData;
 
-typedef struct Fn80084C78Object {
+typedef struct BattleCommandVyseSpecialFirstObject {
     void (*callback)(void);
     char pad_04[0x11];
     u8 state_19;
     char pad_1A[0x0A];
-    Fn80084C78Data* data_24;
-} Fn80084C78Object;
+    BattleCommandVyseSpecialFirstData* data_24;
+} BattleCommandVyseSpecialFirstObject;
 
-typedef struct Fn80085414Payload {
+typedef struct BattlePartySlotPickItemPayload {
     u8 pad_00[0x02];
     s16 kind_02;
-} Fn80085414Payload;
+} BattlePartySlotPickItemPayload;
 
-typedef struct Fn800855ACState {
+typedef struct BattlePartySlotChooseTargetState {
     char pad_00[0x14];
     s8 state;
-} Fn800855ACState;
+} BattlePartySlotChooseTargetState;
 
-typedef struct Fn800858B8Object {
+typedef struct BattleCommandRunObject {
     void (*callback)(void);
     char pad_04[0x11];
     u8 state_19;
     char pad_1A[0x0A];
-    Fn80084A08Data* work_24;
-} Fn800858B8Object;
+    BattleCommandItemsData* work_24;
+} BattleCommandRunObject;
 
 typedef struct Work { s16 index_0; char pad_2[2]; u32 flags_4; } Work;
 
-typedef struct Work_80085CE0 {
+typedef struct BattleSlotTaskTargetedInteractionWork {
     s16 index_00;
     char pad_02[2];
     u32 flags_04;
@@ -96,17 +96,17 @@ typedef struct Work_80085CE0 {
     s32 value_3C;
     char pad_40[0x10];
     u8 state_50;
-} Work_80085CE0;
+} BattleSlotTaskTargetedInteractionWork;
 
 typedef struct Object {
     void (*callback)(void);
     char pad_04[0x11];
     u8 state_19;
     char pad_1A[0xA];
-    Work_80085CE0 *work_24;
+    BattleSlotTaskTargetedInteractionWork *work_24;
 } Object;
 
-typedef struct Work_80086308 {
+typedef struct BattleCommandWeaponAttackWork {
     s16 index_00;
     char pad_02[2];
     u32 flags_04;
@@ -119,37 +119,37 @@ typedef struct Work_80086308 {
     s32 value_3C;
     char pad_40[0x10];
     u8 state_50;
-} Work_80086308;
+} BattleCommandWeaponAttackWork;
 
-typedef struct Object_80086308 {
+typedef struct BattleCommandWeaponAttackObject {
     void (*callback)(void);
     char pad_04[0x11];
     u8 state_19;
     char pad_1A[0xA];
-    Work_80086308 *work_24;
-} Object_80086308;
+    BattleCommandWeaponAttackWork *work_24;
+} BattleCommandWeaponAttackObject;
 
 typedef struct SavedPartnerValue {
     s16 value;
 } SavedPartnerValue;
 
-typedef struct Fn80086C68Data {
+typedef struct BattlePartyCommandDispatchData {
     s16 index;
     char pad_02[2];
     u32 flags;
     GuestPtr record;
-} Fn80086C68Data;
+} BattlePartyCommandDispatchData;
 
-typedef struct Fn80086C68Object Fn80086C68Object;
-typedef struct Fn80086C68Object {
-    void (*callback)(Fn80086C68Object*);
+typedef struct BattlePartyCommandDispatchObject BattlePartyCommandDispatchObject;
+typedef struct BattlePartyCommandDispatchObject {
+    void (*callback)(BattlePartyCommandDispatchObject*);
     char pad_08[0x11];
     u8 state;
     char pad_1A[0xA];
-    Fn80086C68Data* data;
-} Fn80086C68Object;
+    BattlePartyCommandDispatchData* data;
+} BattlePartyCommandDispatchObject;
 
-typedef struct Work_80087074 {
+typedef struct BattleActionObjectAdvanceWork {
     s16 index_00;
     s16 type_02;
     u32 flags_04;
@@ -162,16 +162,16 @@ typedef struct Work_80087074 {
     s32 value_3C;
     char pad_40[0x10];
     u8 state_50;
-} Work_80087074;
+} BattleActionObjectAdvanceWork;
 
-typedef struct Object_80087074 {
+typedef struct BattleActionObjectAdvanceObject {
     void (*callback)(void);
     char pad_04[0x10];
     u8 flags_18;
     u8 state_19;
     char pad_1A[0xA];
-    Work_80087074 *work_24;
-} Object_80087074;
+    BattleActionObjectAdvanceWork *work_24;
+} BattleActionObjectAdvanceObject;
 
 typedef struct Record {
     char pad_00[0x10];
@@ -180,7 +180,7 @@ typedef struct Record {
     s16 field_24;
 } Record;
 
-typedef struct Work_80087844 {
+typedef struct BattleSlotTaskPairedInteractionWork {
     s16 index_00;
     s16 type_02;
     u32 flags_04;
@@ -191,18 +191,18 @@ typedef struct Work_80087844 {
     s32 value_3C;
     char pad_40[0x10];
     u8 state_50;
-} Work_80087844;
+} BattleSlotTaskPairedInteractionWork;
 
-typedef struct Object_80087844 {
+typedef struct BattleSlotTaskPairedInteractionObject {
     void (*callback)(void);
     char pad_04[0x10];
     u8 flags_18;
     u8 state_19;
     char pad_1A[0xA];
-    Work_80087844 *work_24;
-} Object_80087844;
+    BattleSlotTaskPairedInteractionWork *work_24;
+} BattleSlotTaskPairedInteractionObject;
 
-typedef struct Work_80087F6C {
+typedef struct BattlePieceTaskMoveWork {
     s16 index_00;
     s16 kind_02;
     u32 flags_04;
@@ -221,50 +221,50 @@ typedef struct Work_80087F6C {
     u8 pad_51[2];
     u8 grid_53[0x79];
     s16 timeout_CC;
-} Work_80087F6C;
+} BattlePieceTaskMoveWork;
 
-typedef struct Object_80087F6C {
+typedef struct BattlePieceTaskMoveObject {
     void (*callback)(void);
     char pad_04[0x10];
     u8 flags_18;
     u8 state_19;
     char pad_1A[0xA];
-    Work_80087F6C *work_24;
-} Object_80087F6C;
+    BattlePieceTaskMoveWork *work_24;
+} BattlePieceTaskMoveObject;
 
-typedef struct Fn8008A424Step {
+typedef struct BattleAiAssignEnemyCommandStep {
     s16 kind_00;
     s16 index_02;
     s16 next_04;
-} Fn8008A424Step;
+} BattleAiAssignEnemyCommandStep;
 
-typedef struct Fn8008A424Script {
+typedef struct BattleAiAssignEnemyCommandScript {
     u8 pad_00[0x8A];
-    Fn8008A424Step steps_8A[];
-} Fn8008A424Script;
+    BattleAiAssignEnemyCommandStep steps_8A[];
+} BattleAiAssignEnemyCommandScript;
 
-typedef struct Fn8008A738State {
+typedef struct BattleEnemySlotFreeForSummonState {
     u8 pad_00[0x56];
     s16 value_56;
-} Fn8008A738State;
+} BattleEnemySlotFreeForSummonState;
 
-typedef struct Fn8008AEACRecord {
+typedef struct BattleAiVyseLevelLeadsBy8Record {
     u8 pad0[0x80];
     s16 value;
-} Fn8008AEACRecord;
+} BattleAiVyseLevelLeadsBy8Record;
 
-typedef struct Fn8008B55CRecord {
+typedef struct BattleAiActorStatus200Record {
     u8 pad0[0x1C];
     u32 flags;
-} Fn8008B55CRecord;
+} BattleAiActorStatus200Record;
 
-_Static_assert(__builtin_offsetof(Fn800842A0Piece, ship_08) == 0x08, "the piece's member is retail +0x08 (battle_piece.h)");
-_Static_assert(__builtin_offsetof(Fn800842A0Piece, x_0C) == 0x0C, "cell at retail +0x0C");
-_Static_assert(__builtin_offsetof(Fn800842A0Piece, state_10) == 0x10, "next callback at retail +0x10");
+_Static_assert(__builtin_offsetof(BattleBoardCreateGridPiecePiece, ship_08) == 0x08, "the piece's member is retail +0x08 (battle_piece.h)");
+_Static_assert(__builtin_offsetof(BattleBoardCreateGridPiecePiece, x_0C) == 0x0C, "cell at retail +0x0C");
+_Static_assert(__builtin_offsetof(BattleBoardCreateGridPiecePiece, state_10) == 0x10, "next callback at retail +0x10");
 _Static_assert(sizeof(BattlePiece) == 0xD4, "the piece is allocated at sizeof(BattlePiece)");
-_Static_assert(__builtin_offsetof(Fn80086C68Data, record) == 0x08, "the piece's member is retail +0x08 (battle_piece.h)");
-_Static_assert(__builtin_offsetof(struct Fn80086C68Object, state) == 0x19, "task state at retail +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(struct Fn80086C68Object, data) == 0x28, "task slot 0 at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(BattlePartyCommandDispatchData, record) == 0x08, "the piece's member is retail +0x08 (battle_piece.h)");
+_Static_assert(__builtin_offsetof(struct BattlePartyCommandDispatchObject, state) == 0x19, "task state at retail +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(struct BattlePartyCommandDispatchObject, data) == 0x28, "task slot 0 at host +0x28 (task.h)");
 
 extern EnemyMove enemy_moves[];
 extern char battle_ai_no_target_message[];
@@ -305,19 +305,19 @@ extern void battle_id_table_release(int kind);
 extern unsigned char battle_move_targeting_code(int index);
 extern s32 battle_slot_is_able(int index);
 extern s32 battle_slot_resolve_command_against_target(s32 arg0, s32 index);
-extern void battle_piece_path_skip_straight_run(Work_80086308 *work);
+extern void battle_piece_path_skip_straight_run(BattleCommandWeaponAttackWork *work);
 extern int battle_slot_readiness_filter(s16 index, int mode);
 extern void battle_piece_task_idle(struct Fn800804B8Object *object);
 extern void battle_board_restore_footprint(s32 index);
 extern void battle_slot_state_reset_to_4(s16 index);
 extern void battle_slot_state_change(s16 index, int mode);
 extern void battle_slot_pick_idle_state(int index, int mode);
-extern void battle_piece_trace_path(Work_80086308 *work, int index);
-extern s32 battle_piece_try_move_footprint(Work_80087F6C *work, int first, int second, int index);
+extern void battle_piece_trace_path(BattleCommandWeaponAttackWork *work, int index);
+extern s32 battle_piece_try_move_footprint(BattlePieceTaskMoveWork *work, int first, int second, int index);
 extern void battle_slot_apply_pending_effect(int index, int mode);
 extern s32 battle_current_slot_command_resource_byte_discard(void);
 extern int battle_piece_moves_twice(int index);
-extern s8 battle_piece_path_walk_and_mark(Work_80086308 *work);
+extern s8 battle_piece_path_walk_and_mark(BattleCommandWeaponAttackWork *work);
 extern s32 battle_board_formation_fits(int first, int second, u8 *grid, unsigned int index);
 extern int battle_piece_touches(s16 index, int value);
 extern int battle_piece_validate_candidate(int index, int value);
@@ -340,26 +340,26 @@ void battle_board_build_collision_grid(void);
 void battle_board_create_grid_piece(int index_wide);
 void battle_board_place_all_pieces(void);
 void battle_board_setup_grid_and_pieces(void);
-void battle_command_items(Fn80084A08Object *object);
-void battle_command_vyse_special_first(Fn80084C78Object* object);
-void battle_command_vyse_special_second(Fn80084C78Object* object);
-void battle_command_magic_and_smove(Fn80084C78Object* object);
+void battle_command_items(BattleCommandItemsObject *object);
+void battle_command_vyse_special_first(BattleCommandVyseSpecialFirstObject* object);
+void battle_command_vyse_special_second(BattleCommandVyseSpecialFirstObject* object);
+void battle_command_magic_and_smove(BattleCommandVyseSpecialFirstObject* object);
 void battle_party_slot_pick_item(int slot_wide);
 int battle_party_slot_choose_target(int index);
 int battle_party_slot_target_for_command(int index);
-void battle_command_run(Fn800858B8Object* object);
-void battle_command_focus(Fn80084C78Object* object);
+void battle_command_run(BattleCommandRunObject* object);
+void battle_command_focus(BattleCommandVyseSpecialFirstObject* object);
 void battle_command_guard(SkiesTask *input);
 void battle_slot_task_targeted_interaction(Object *object);
-void battle_command_weapon_attack(Object_80086308 *object);
+void battle_command_weapon_attack(BattleCommandWeaponAttackObject *object);
 void battle_piece_task_idle_forward(struct Fn800804B8Object *object);
-void battle_party_command_dispatch(Fn80086C68Object* object);
+void battle_party_command_dispatch(BattlePartyCommandDispatchObject* object);
 void battle_piece_task_idle_forward_twin(struct Fn800804B8Object *object);
-void battle_action_object_advance(Object_80087074 *object);
-void battle_slot_task_paired_interaction(Object_80087844 *object);
-void battle_piece_task_move(Object_80087F6C *object);
+void battle_action_object_advance(BattleActionObjectAdvanceObject *object);
+void battle_slot_task_paired_interaction(BattleSlotTaskPairedInteractionObject *object);
+void battle_piece_task_move(BattlePieceTaskMoveObject *object);
 void battle_command_guard_twin(SkiesTask *input);
-void battle_slot_task_flee(Fn800858B8Object* object);
+void battle_slot_task_flee(BattleCommandRunObject* object);
 int battle_ai_pick_party_forced_or_random(int slot);
 int battle_ai_target_selector23(int slot);
 int battle_ai_pick_self_stub(int slot);
@@ -412,8 +412,8 @@ int battle_ai_pending_bit14(int index);
 int battle_ai_take_pending_2000_cond48(int index);
 int battle_ai_pending_bit12(int index);
 int battle_ai_pending_bit11(int index);
-int battle_ai_vyse_level_leads_by_8(int unused, Fn8008AEACRecord* record);
-int battle_ai_vyse_level_leads_by_4(int unused, Fn8008AEACRecord *record);
+int battle_ai_vyse_level_leads_by_8(int unused, BattleAiVyseLevelLeadsBy8Record* record);
+int battle_ai_vyse_level_leads_by_4(int unused, BattleAiVyseLevelLeadsBy8Record *record);
 int battle_ai_pending_bit10(int index);
 int battle_ai_pending_bit9(int index);
 int battle_ai_take_pending_100_cond41(int index);
@@ -441,7 +441,7 @@ u32 battle_ai_spirit_at_most_quarter(void);
 u32 battle_ai_spirit_at_most_half(void);
 u32 battle_ai_spirit_is_full(void);
 u32 battle_ai_is_last_enemy(int skip);
-u32 battle_ai_actor_status_200(void* unused, Fn8008B55CRecord* record);
+u32 battle_ai_actor_status_200(void* unused, BattleAiActorStatus200Record* record);
 u32 battle_ai_round_is_8(void);
 u32 battle_ai_round_is_4(void);
 u32 battle_ai_round_is_3(void);
@@ -651,7 +651,7 @@ void battle_board_create_grid_piece(int index_wide)
 {
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     SkiesTask *task;
-    Fn800842A0Piece *piece;
+    BattleBoardCreateGridPiecePiece *piece;
     SkiesBattleMember *ship;
     s32 kind;
     s8 size_x;
@@ -673,7 +673,7 @@ void battle_board_create_grid_piece(int index_wide)
     piece->index_00 = index;
     piece->ship_08 = GUEST(battle_members[index]);
     piece->kind_02 = kind;
-    ((Fn800842A0Piece *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->state_10 = 0;
+    ((BattleBoardCreateGridPiecePiece *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[index]))->state_10 = 0;
     ship = (SkiesBattleMember *)HOST(piece->ship_08);
     size_x = ship->width;
     size_y = ship->height;
@@ -879,12 +879,12 @@ void battle_board_setup_grid_and_pieces(void)
 
 /* --- 0x80084A08: Items (command kind 5) --- */
 
-void battle_command_items(Fn80084A08Object *object) {
+void battle_command_items(BattleCommandItemsObject *object) {
     int target;
     s16 index;
     int kind;
     int value;
-    Fn80084A08Data *data;
+    BattleCommandItemsData *data;
     u8 state;
 
     data = object->data_24;
@@ -959,10 +959,10 @@ void battle_command_items(Fn80084A08Object *object) {
 
 /* --- 0x80084C78: Vyse's special commands (command kind 8), first handler --- */
 
-void battle_command_vyse_special_first(Fn80084C78Object* object) {
+void battle_command_vyse_special_first(BattleCommandVyseSpecialFirstObject* object) {
     s16 index;
     int value;
-    Fn80084C78Data* data;
+    BattleCommandVyseSpecialFirstData* data;
     u8 state;
 
     data = object->data_24;
@@ -1020,10 +1020,10 @@ void battle_command_vyse_special_first(Fn80084C78Object* object) {
 
 /* --- 0x80084E38: Vyse's special commands (command kind 8), second handler --- */
 
-void battle_command_vyse_special_second(Fn80084C78Object* object) {
+void battle_command_vyse_special_second(BattleCommandVyseSpecialFirstObject* object) {
     s16 index;
     int value;
-    Fn80084C78Data* data;
+    BattleCommandVyseSpecialFirstData* data;
     u8 state;
 
     data = object->data_24;
@@ -1084,10 +1084,10 @@ void battle_command_vyse_special_second(Fn80084C78Object* object) {
 
 /* --- 0x80085064: Magic and S-Move (command kinds 1 and 2) --- */
 
-void battle_command_magic_and_smove(Fn80084C78Object* object) {
+void battle_command_magic_and_smove(BattleCommandVyseSpecialFirstObject* object) {
     s16 index;
     int value;
-    Fn80084C78Data* data;
+    BattleCommandVyseSpecialFirstData* data;
 
     data = object->data_24;
     index = data->index_00;
@@ -1214,7 +1214,7 @@ void battle_party_slot_pick_item(int slot_wide)
     s32 result;
     MagicRecord *entry;
 
-    record = ((u8 *)&game_progress) + ((Fn80085414Payload *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->kind_02 * 0x5C;
+    record = ((u8 *)&game_progress) + ((BattlePartySlotPickItemPayload *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[slot]))->kind_02 * 0x5C;
     list[0] = -1;
     list[1] = -1;
     list[2] = -1;
@@ -1286,7 +1286,7 @@ int battle_party_slot_choose_target(int index) {
     if (value != -1 && value > 3 && battle_slot_is_able((u8)value) != 0) {
         if (battle_piece_validate_candidate(index, value) != 0) {
             if (battle_piece_moves_twice(index) == 0 &&
-                ((Fn800855ACState *)TASK_SLOT0(((SkiesTask* *)&battle_piece_tasks)[index]))->state <= 4) {
+                ((BattlePartySlotChooseTargetState *)TASK_SLOT0(((SkiesTask* *)&battle_piece_tasks)[index]))->state <= 4) {
                 return 1;
             }
         }
@@ -1384,10 +1384,10 @@ int battle_party_slot_target_for_command(int index)
  * Confirmed: read from code (2026-11-16).
  */
 
-void battle_command_run(Fn800858B8Object* object)
+void battle_command_run(BattleCommandRunObject* object)
 {
     s16 index;
-    Fn80084A08Data* work;
+    BattleCommandItemsData* work;
     SkiesBattleMember* record;
 
     work = object->work_24;
@@ -1461,10 +1461,10 @@ void battle_command_run(Fn800858B8Object* object)
  * Confirmed: read from code (2026-11-16); the handler table is in battle_party_command_dispatch.
  */
 
-void battle_command_focus(Fn80084C78Object* object)
+void battle_command_focus(BattleCommandVyseSpecialFirstObject* object)
 {
     s16 index;
-    Fn80084C78Data* data = object->data_24;
+    BattleCommandVyseSpecialFirstData* data = object->data_24;
     index = data->index_00;
 
     switch (object->state_19) {
@@ -1571,7 +1571,7 @@ void battle_slot_task_targeted_interaction(Object *object)
 {
     s16 index;
     int value;
-    Work_80085CE0 *work;
+    BattleSlotTaskTargetedInteractionWork *work;
     u8 state;
 
     work = object->work_24;
@@ -1597,9 +1597,9 @@ void battle_slot_task_targeted_interaction(Object *object)
                 s16 previous;
 
                 target_value = map_value(target_value);
-                previous = ((Work_80085CE0 *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C;
+                previous = ((BattleSlotTaskTargetedInteractionWork *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C;
                 battle_action_dispatch(index, value, 0, target_value);
-                ((Work_80085CE0 *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C = previous;
+                ((BattleSlotTaskTargetedInteractionWork *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C = previous;
             }
             object->state_19 = 100;
         } else {
@@ -1610,8 +1610,8 @@ void battle_slot_task_targeted_interaction(Object *object)
     case 100:
         battle_slot_state_change(index, 7);
         battle_slots[index].value_04 = value;
-        ((Work_80085CE0 *)TASK_SLOT0(battle_piece_tasks[value]))->flags_04 |= 0x20;
-        ((Work_80085CE0 *)TASK_SLOT0(battle_piece_tasks[value]))->state_50 = 4;
+        ((BattleSlotTaskTargetedInteractionWork *)TASK_SLOT0(battle_piece_tasks[value]))->flags_04 |= 0x20;
+        ((BattleSlotTaskTargetedInteractionWork *)TASK_SLOT0(battle_piece_tasks[value]))->state_50 = 4;
         battle_slots[value].ready = 0;
         object->state_19 = 11;
         break;
@@ -1650,7 +1650,7 @@ void battle_slot_task_targeted_interaction(Object *object)
             }
 
             if (battle_command_records[value].linked_0A != 0) {
-                ((Work_80085CE0 *)TASK_SLOT0(battle_piece_tasks[value]))->state_50 = 4;
+                ((BattleSlotTaskTargetedInteractionWork *)TASK_SLOT0(battle_piece_tasks[value]))->state_50 = 4;
                 battle_slots[index].ready = 0;
                 object->state_19 = 14;
             } else {
@@ -1754,12 +1754,12 @@ void battle_slot_task_targeted_interaction(Object *object)
  *   run.
  */
 
-void battle_command_weapon_attack(Object_80086308 *object)
+void battle_command_weapon_attack(BattleCommandWeaponAttackObject *object)
 {
     s16 index;
     int value;
     int source;
-    Work_80086308 *work;
+    BattleCommandWeaponAttackWork *work;
     u8 state;
 
     work = object->work_24;
@@ -1813,9 +1813,9 @@ void battle_command_weapon_attack(Object_80086308 *object)
                         s16 previous;
 
                         target_value = map_value(target_value);
-                        previous = ((Work_80086308 *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C;
+                        previous = ((BattleCommandWeaponAttackWork *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C;
                         battle_action_dispatch(index, value, 0, target_value);
-                        ((Work_80086308 *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C = previous;
+                        ((BattleCommandWeaponAttackWork *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C = previous;
                     }
                     if (battle_command_records[value].result_08 == 2) {
                         battle_slot_state_change(index, 6);
@@ -1823,9 +1823,9 @@ void battle_command_weapon_attack(Object_80086308 *object)
                         battle_slot_state_change(index, 5);
                     }
                     battle_slots[index].value_04 = value;
-                    ((Work_80086308 *)TASK_SLOT0(battle_piece_tasks[value]))->flags_04 |= 0x20;
+                    ((BattleCommandWeaponAttackWork *)TASK_SLOT0(battle_piece_tasks[value]))->flags_04 |= 0x20;
                     battle_slots[value].ready = 0;
-                    ((Work_80086308 *)TASK_SLOT0(battle_piece_tasks[value]))->state_50 = 4;
+                    ((BattleCommandWeaponAttackWork *)TASK_SLOT0(battle_piece_tasks[value]))->state_50 = 4;
                     object->state_19 = 11;
                 } else {
                     object->state_19 = 10;
@@ -1864,9 +1864,9 @@ void battle_command_weapon_attack(Object_80086308 *object)
                 case 4: target_value = 3; break;
                 case 8: target_value = 7; break;
                 }
-                saved.value = ((Work_80086308 *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C;
+                saved.value = ((BattleCommandWeaponAttackWork *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C;
                 battle_action_dispatch(index, value, 0, target_value);
-                ((Work_80086308 *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C = saved.value;
+                ((BattleCommandWeaponAttackWork *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C = saved.value;
             }
         }
         object->state_19 = 100;
@@ -1880,8 +1880,8 @@ void battle_command_weapon_attack(Object_80086308 *object)
             battle_slot_state_change(index, 5);
         }
         battle_slots[index].value_04 = value;
-        ((Work_80086308 *)TASK_SLOT0(battle_piece_tasks[value]))->flags_04 |= 0x20;
-        ((Work_80086308 *)TASK_SLOT0(battle_piece_tasks[value]))->state_50 = 4;
+        ((BattleCommandWeaponAttackWork *)TASK_SLOT0(battle_piece_tasks[value]))->flags_04 |= 0x20;
+        ((BattleCommandWeaponAttackWork *)TASK_SLOT0(battle_piece_tasks[value]))->state_50 = 4;
         battle_slots[value].ready = 0;
         object->state_19 = 11;
         break;
@@ -2021,9 +2021,9 @@ void battle_piece_task_idle_forward(struct Fn800804B8Object *object) {
 /* Party turn start callback (installed by battle_phase_start_acting_slot for slots < 4).
    It resolves the slot's command, then hands battle_piece_tasks[index] to the
    phase handler for the command kind and resets its state byte (+0x19). */
-void battle_party_command_dispatch(Fn80086C68Object* object) {
+void battle_party_command_dispatch(BattlePartyCommandDispatchObject* object) {
     s16 index;
-    Fn80086C68Data* data;
+    BattlePartyCommandDispatchData* data;
     SkiesBattleMember* record;
     int state;
 
@@ -2154,12 +2154,12 @@ void battle_piece_task_idle_forward_twin(struct Fn800804B8Object *object) {
 /* --- 0x80087074: advances an action-driven object through setup, dispatch, and cleanup --- */
 
 /* Advances an action-driven object through setup, dispatch, and cleanup. */
-void battle_action_object_advance(Object_80087074 *object)
+void battle_action_object_advance(BattleActionObjectAdvanceObject *object)
 {
     s16 index;
     int value;
     s32 slot;
-    Work_80087074 *work;
+    BattleActionObjectAdvanceWork *work;
     u8 state;
 
     work = object->work_24;
@@ -2318,7 +2318,7 @@ void battle_action_object_advance(Object_80087074 *object)
                         break;
                     case 0x3D:
                     case 0x3E:
-                        ((Work_80087074 *)TASK_SLOT0(battle_piece_tasks[index]))->value_37 = 1;
+                        ((BattleActionObjectAdvanceWork *)TASK_SLOT0(battle_piece_tasks[index]))->value_37 = 1;
                         /* fall through */
                     case 0x25:
                     case 0x26:
@@ -2368,7 +2368,7 @@ void battle_action_object_advance(Object_80087074 *object)
                     }
                     battle_board_restore_footprint(slot);
                     object->flags_18 |= 0x40;
-                    ((Object_80087074 * *)&battle_piece_tasks)[index] = 0;
+                    ((BattleActionObjectAdvanceObject * *)&battle_piece_tasks)[index] = 0;
                     battle_slot_characters[index] = -2;
                     battle_turn_wait_bits &= ~(1 << slot);
                     break;
@@ -2427,12 +2427,12 @@ void battle_action_object_advance(Object_80087074 *object)
  * Side effects: writes the task, its data and the slot records (battle_slots).
  * Confirmed: read from the decompiled source and the code; not traced in a run
  */
-void battle_slot_task_paired_interaction(Object_80087844 *object)
+void battle_slot_task_paired_interaction(BattleSlotTaskPairedInteractionObject *object)
 {
     s16 index;
     int value;
     s32 slot;
-    Work_80087844 *work;
+    BattleSlotTaskPairedInteractionWork *work;
     u8 state;
 
     work = object->work_24;
@@ -2500,9 +2500,9 @@ void battle_slot_task_paired_interaction(Object_80087844 *object)
                 s16 previous;
 
                 target_value = map_value(target_value);
-                previous = ((Work_80087844 *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C;
+                previous = ((BattleSlotTaskPairedInteractionWork *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C;
                 battle_action_dispatch(index, value, 0, target_value);
-                ((Work_80087844 *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C = previous;
+                ((BattleSlotTaskPairedInteractionWork *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C = previous;
             }
             object->state_19 = 2;
         } else {
@@ -2513,9 +2513,9 @@ void battle_slot_task_paired_interaction(Object_80087844 *object)
     case 2:
         battle_slot_state_change(index, 7);
         battle_slots[index].value_04 = value;
-        ((Work_80087844 *)TASK_SLOT0(battle_piece_tasks[value]))->flags_04 |= 0x20;
+        ((BattleSlotTaskPairedInteractionWork *)TASK_SLOT0(battle_piece_tasks[value]))->flags_04 |= 0x20;
         battle_slots[value].ready = 0;
-        ((Work_80087844 *)TASK_SLOT0(battle_piece_tasks[value]))->state_50 = 4;
+        ((BattleSlotTaskPairedInteractionWork *)TASK_SLOT0(battle_piece_tasks[value]))->state_50 = 4;
         object->state_19 = 11;
         break;
 
@@ -2609,7 +2609,7 @@ void battle_slot_task_paired_interaction(Object_80087844 *object)
             }
             battle_board_restore_footprint(slot);
             object->flags_18 |= 0x40;
-            ((Object_80087844 * *)&battle_piece_tasks)[index] = 0;
+            ((BattleSlotTaskPairedInteractionObject * *)&battle_piece_tasks)[index] = 0;
             battle_slot_characters[index] = -2;
             battle_turn_wait_bits &= ~(1 << slot);
         }
@@ -2641,12 +2641,12 @@ void battle_slot_task_paired_interaction(Object_80087844 *object)
  * Side effects: writes the task, its data and the slot records (battle_slots).
  * Confirmed: read from the decompiled source and the code; not traced in a run
  */
-void battle_piece_task_move(Object_80087F6C *object)
+void battle_piece_task_move(BattlePieceTaskMoveObject *object)
 {
     s16 index;
     s32 value;
     s32 source;
-    Work_80087F6C *work;
+    BattlePieceTaskMoveWork *work;
     u8 second;
     s16 previous;
     u8 first;
@@ -2671,7 +2671,7 @@ void battle_piece_task_move(Object_80087F6C *object)
         }
         object->state_19 = 1;
         work->cursor_15 = 0;
-        if ((s8)((s32 (*)(Work_80087F6C *))battle_piece_path_walk_and_mark)(work) == 0) {
+        if ((s8)((s32 (*)(BattlePieceTaskMoveWork *))battle_piece_path_walk_and_mark)(work) == 0) {
             object->state_19 = 10;
             break;
         }
@@ -2703,15 +2703,15 @@ void battle_piece_task_move(Object_80087F6C *object)
                     battle_piece_move_target = target_value;
                     if (target_value != -1) {
                         target_value = map_value(target_value);
-                        previous = ((Work_80087F6C *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C;
+                        previous = ((BattlePieceTaskMoveWork *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C;
                         battle_action_dispatch(index, value, 0, target_value);
-                        ((Work_80087F6C *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C = previous;
+                        ((BattlePieceTaskMoveWork *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C = previous;
                     }
                     if (battle_command_records[value].result_08 == 2) battle_slot_state_change(index, 6);
                     else battle_slot_state_change(index, 5);
-                    ((Work_80087F6C *)TASK_SLOT0(battle_piece_tasks[value]))->flags_04 |= 0x20;
+                    ((BattlePieceTaskMoveWork *)TASK_SLOT0(battle_piece_tasks[value]))->flags_04 |= 0x20;
                     battle_slots[value].ready = 0;
-                    ((Work_80087F6C *)TASK_SLOT0(battle_piece_tasks[value]))->state_50 = 4;
+                    ((BattlePieceTaskMoveWork *)TASK_SLOT0(battle_piece_tasks[value]))->state_50 = 4;
                     object->state_19 = 11;
                 } else object->state_19 = 10;
             } else {
@@ -2768,9 +2768,9 @@ void battle_piece_task_move(Object_80087F6C *object)
                 case 4: target_value = 3; break;
                 case 8: target_value = 7; break;
                 }
-                previous = ((Work_80087F6C *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C;
+                previous = ((BattlePieceTaskMoveWork *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C;
                 battle_action_dispatch(index, value, 0, target_value);
-                ((Work_80087F6C *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C = previous;
+                ((BattlePieceTaskMoveWork *)TASK_SLOT0(battle_piece_tasks[value]))->value_3C = previous;
             }
         }
         object->state_19 = 100;
@@ -2779,9 +2779,9 @@ void battle_piece_task_move(Object_80087F6C *object)
         if (battle_command_records[value].result_08 == 2) battle_slot_state_change(index, 6);
         else battle_slot_state_change(index, 5);
         battle_slots[index].value_04 = value;
-        ((Work_80087F6C *)TASK_SLOT0(battle_piece_tasks[value]))->flags_04 |= 0x20;
+        ((BattlePieceTaskMoveWork *)TASK_SLOT0(battle_piece_tasks[value]))->flags_04 |= 0x20;
         battle_slots[value].ready = 0;
-        ((Work_80087F6C *)TASK_SLOT0(battle_piece_tasks[value]))->state_50 = 4;
+        ((BattlePieceTaskMoveWork *)TASK_SLOT0(battle_piece_tasks[value]))->state_50 = 4;
         object->state_19 = 11;
         break;
     case 11:
@@ -2843,7 +2843,7 @@ void battle_piece_task_move(Object_80087F6C *object)
             }
             battle_board_restore_footprint(source);
             object->flags_18 |= 0x40;
-            ((Object_80087F6C * *)&battle_piece_tasks)[index] = 0;
+            ((BattlePieceTaskMoveObject * *)&battle_piece_tasks)[index] = 0;
             battle_slot_characters[index] = -2;
             battle_turn_wait_bits &= ~(1 << source);
         }
@@ -2902,9 +2902,9 @@ void battle_command_guard_twin(SkiesTask *input)
  * Side effects: writes the task, its data and the slot records (battle_slots).
  * Confirmed: read from the decompiled source and the code; not traced in a run
  */
-void battle_slot_task_flee(Fn800858B8Object* object)
+void battle_slot_task_flee(BattleCommandRunObject* object)
 {
-    Fn80084A08Data* work = object->work_24;
+    BattleCommandItemsData* work = object->work_24;
     s16 index = work->index_00;
 
     switch (object->state_19) {
@@ -4121,8 +4121,8 @@ static inline s16 fn_8008A424_assign(s32 slot, s32 command, int handler_wide)
 s32 battle_ai_assign_enemy_command(s32 slot)
 {
     SkiesBattleMember *actor;
-    Fn8008A424Script *script;
-    Fn8008A424Step *step;
+    BattleAiAssignEnemyCommandScript *script;
+    BattleAiAssignEnemyCommandStep *step;
     s32 position;
     s16 command;
     s16 flags;
@@ -4137,7 +4137,7 @@ s32 battle_ai_assign_enemy_command(s32 slot)
         /* skies: --scripts, the enemy's Lua script chose (src/features/scripting/enemy_hook.c) */
         command = fn_8008A424_assign(slot, index, next);
     } else {
-        script = (Fn8008A424Script *)HOST(actor->config);
+        script = (BattleAiAssignEnemyCommandScript *)HOST(actor->config);
         position = 0;
         step = &script->steps_8A[0];
         for (;;) {
@@ -4230,7 +4230,7 @@ int battle_enemy_slot_free_for_summon(void) {
             }
 
             if (((void * *)&battle_piece_tasks)[index] != 0) {
-                total = total + ((Fn8008A738State *)HOST(record->config))->value_56;
+                total = total + ((BattleEnemySlotFreeForSummonState *)HOST(record->config))->value_56;
             }
         } else {
             break;
@@ -4879,7 +4879,7 @@ int battle_ai_pending_bit11(int index) {
  * Side effects: none.
  * Confirmed: read from the decompiled source and the code; not traced in a run
  */
-int battle_ai_vyse_level_leads_by_8(int unused, Fn8008AEACRecord* record) {
+int battle_ai_vyse_level_leads_by_8(int unused, BattleAiVyseLevelLeadsBy8Record* record) {
     s16 recordValue = record->value;
     s8 globalValue = game_progress.characters[0].level;
 
@@ -4902,7 +4902,7 @@ int battle_ai_vyse_level_leads_by_8(int unused, Fn8008AEACRecord* record) {
  * Side effects: none.
  * Confirmed: read from the decompiled source and the code; not traced in a run
  */
-int battle_ai_vyse_level_leads_by_4(int unused, Fn8008AEACRecord *record) {
+int battle_ai_vyse_level_leads_by_4(int unused, BattleAiVyseLevelLeadsBy8Record *record) {
     s16 recordValue = record->value;
     s8 globalValue = game_progress.characters[0].level;
 
@@ -5623,7 +5623,7 @@ u32 battle_ai_is_last_enemy(int skip) {
  * Side effects: none.
  * Confirmed: read from the decompiled source and the code; not traced in a run
  */
-u32 battle_ai_actor_status_200(void* unused, Fn8008B55CRecord* record) {
+u32 battle_ai_actor_status_200(void* unused, BattleAiActorStatus200Record* record) {
     return (record->flags >> 9) & 1;
 }
 

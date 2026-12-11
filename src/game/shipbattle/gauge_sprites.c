@@ -8,7 +8,7 @@
 typedef float f32;
 typedef unsigned int u32;
 
-typedef struct Fn8012A900Arg {
+typedef struct ShipDrawSpriteGroupContextF8Arg {
     void *list;
     f32 field04;
     f32 field08;
@@ -16,31 +16,31 @@ typedef struct Fn8012A900Arg {
     u32 mode;
     f32 field14;
     f32 field18;
-} Fn8012A900Arg;
+} ShipDrawSpriteGroupContextF8Arg;
 
-typedef struct Fn8012A900Holder {
+typedef struct ShipDrawSpriteGroupContextF8Holder {
     int field00; /* the record count */
     GuestPtr field04; /* the records */
-} Fn8012A900Holder;
+} ShipDrawSpriteGroupContextF8Holder;
 
-typedef struct Fn8012A900Draw {
+typedef struct ShipDrawSpriteGroupContextF8Draw {
     unsigned char pad00[0x20];
     GuestPtr field20;
-} Fn8012A900Draw;
+} ShipDrawSpriteGroupContextF8Draw;
 
-typedef struct Fn8012AA8COwner {
+typedef struct ShipGaugeGroupReleaseResourcesOwner {
     unsigned char pad00[4];
-    GuestPtr field04; /* Fn8012A900Draw[] */
-} Fn8012AA8COwner;
+    GuestPtr field04; /* ShipDrawSpriteGroupContextF8Draw[] */
+} ShipGaugeGroupReleaseResourcesOwner;
 
-_Static_assert(__builtin_offsetof(Fn8012A900Holder, field04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn8012A900Draw, field20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn8012AA8COwner, field04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(ShipDrawSpriteGroupContextF8Holder, field04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(ShipDrawSpriteGroupContextF8Draw, field20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
+_Static_assert(__builtin_offsetof(ShipGaugeGroupReleaseResourcesOwner, field04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
 
 extern unsigned char ship_hud_archive_name[];
-extern Fn8012AA8COwner *ship_hud_model4;
-extern Fn8012AA8COwner *ship_hud_model5;
-extern Fn8012AA8COwner *ship_hud_model6;
+extern ShipGaugeGroupReleaseResourcesOwner *ship_hud_model4;
+extern ShipGaugeGroupReleaseResourcesOwner *ship_hud_model5;
+extern ShipGaugeGroupReleaseResourcesOwner *ship_hud_model6;
 extern void *ship_hud_sprites0;
 extern void *ship_hud_sprites1;
 extern void *ship_hud_sprites2;
@@ -72,7 +72,7 @@ extern void ship_menu_panel_create_task(void);
 extern void sprite_group_emit_to_ring_logo(void *, f32, f32, f32, f32, u32, u32, f32, f32, void *);
 extern void sprite_file_release_table(void *);
 extern void sprite_file_index(void *, void *);
-extern Fn8012AA8COwner *model_load_register_textures(void *);
+extern ShipGaugeGroupReleaseResourcesOwner *model_load_register_textures(void *);
 extern void words_copy_block(void *, void *, int);
 extern void *arena_allocate_or_move_list0(void *, int);
 extern void arena_free_list0_clone(void *);
@@ -85,9 +85,9 @@ extern SkiesTask *task_set_task(void *arg0, void (*arg1)(void *));
 extern void texture_cache_release_list(void *, int);
 extern void texture_cache_register_list(void *);
 
-void ship_draw_sprite_group_context_f8(Fn8012A900Arg *arg);
-void ship_draw_sprite_group_context_f4(Fn8012A900Arg *arg);
-void ship_draw_sprite_group_context_f0(Fn8012A900Arg *arg);
+void ship_draw_sprite_group_context_f8(ShipDrawSpriteGroupContextF8Arg *arg);
+void ship_draw_sprite_group_context_f4(ShipDrawSpriteGroupContextF8Arg *arg);
+void ship_draw_sprite_group_context_f0(ShipDrawSpriteGroupContextF8Arg *arg);
 void ship_hud_tasks_shutdown(void);
 void ship_hud_tasks_create(void);
 void ship_gauge_group_release_resources(void);
@@ -130,9 +130,9 @@ void ship_status_gauge_create_task(void);
  * Side effects: draws.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_draw_sprite_group_context_f8(Fn8012A900Arg *arg) {
+void ship_draw_sprite_group_context_f8(ShipDrawSpriteGroupContextF8Arg *arg) {
     f32 zero = 1.0f;
-    Fn8012A900Draw *draw = HOST((*(Fn8012A900Holder * *)&ship_hud_model6)->field04);
+    ShipDrawSpriteGroupContextF8Draw *draw = HOST((*(ShipDrawSpriteGroupContextF8Holder * *)&ship_hud_model6)->field04);
 
     sprite_group_emit_to_ring_logo(arg->list, zero, zero, arg->field04, arg->field08, arg->flags,
                 arg->mode, arg->field14, arg->field18, HOST(draw->field20));
@@ -167,9 +167,9 @@ void ship_draw_sprite_group_context_f8(Fn8012A900Arg *arg) {
  * Side effects: draws.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_draw_sprite_group_context_f4(Fn8012A900Arg *arg) {
+void ship_draw_sprite_group_context_f4(ShipDrawSpriteGroupContextF8Arg *arg) {
     f32 zero = 1.0f; /* 1.0f: both scales */
-    Fn8012A900Draw *draw = HOST((*(Fn8012A900Holder * *)&ship_hud_model5)->field04);
+    ShipDrawSpriteGroupContextF8Draw *draw = HOST((*(ShipDrawSpriteGroupContextF8Holder * *)&ship_hud_model5)->field04);
 
     sprite_group_emit_to_ring_logo(arg->list, zero, zero, arg->field04, arg->field08, arg->flags,
                 arg->mode, arg->field14, arg->field18, HOST(draw->field20));
@@ -202,9 +202,9 @@ void ship_draw_sprite_group_context_f4(Fn8012A900Arg *arg) {
  * Side effects: draws.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_draw_sprite_group_context_f0(Fn8012A900Arg *arg) {
+void ship_draw_sprite_group_context_f0(ShipDrawSpriteGroupContextF8Arg *arg) {
     f32 zero = 1.0f; /* 1.0f: both scales */
-    Fn8012A900Draw *draw = HOST((*(Fn8012A900Holder * *)&ship_hud_model4)->field04);
+    ShipDrawSpriteGroupContextF8Draw *draw = HOST((*(ShipDrawSpriteGroupContextF8Holder * *)&ship_hud_model4)->field04);
 
     sprite_group_emit_to_ring_logo(arg->list, zero, zero, arg->field04, arg->field08, arg->flags,
                 arg->mode, arg->field14, arg->field18, HOST(draw->field20));
@@ -262,7 +262,7 @@ void ship_hud_tasks_create(void) {
 
 /* --- 0x8012AA8C: release the resources of the ship_hud_tasks_create task group --- */
 
-#define MODEL_TEXTURES_8012AA8C(model) HOST(((Fn8012A900Draw *)HOST((model)->field04))->field20)
+#define MODEL_TEXTURES_8012AA8C(model) HOST(((ShipDrawSpriteGroupContextF8Draw *)HOST((model)->field04))->field20)
 
 /*
  * Departure from the decomp: the model files ship_hud_model4, ship_hud_model5 and ship_hud_model6
@@ -319,7 +319,7 @@ void ship_gauge_group_release_resources(void) {
 
 /* --- 0x8012AB84: load the resources of the ship_hud_tasks_create task group --- */
 
-#define MODEL_TEXTURES_8012AB84(model) HOST(((Fn8012A900Draw *)HOST((model)->field04))->field20)
+#define MODEL_TEXTURES_8012AB84(model) HOST(((ShipDrawSpriteGroupContextF8Draw *)HOST((model)->field04))->field20)
 
 /*
  * Departure from the decomp: the

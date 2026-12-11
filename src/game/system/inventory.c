@@ -1,5 +1,6 @@
 #include "character_record.h"
 #include "game_progress.h"
+#include "growth_tables.h"
 /*
  * inventory: the party's items and what they do to its numbers.
  *
@@ -25,7 +26,7 @@ typedef struct {
     s8 key_00;
     char pad_01;
     s16 value_02;
-} Record801EE324;
+} InventoryRecordValueForKeyRecord;
 
 typedef struct {
     s8 key;
@@ -60,7 +61,7 @@ typedef struct {
     char pad_1E[6];
 } Family5Entry;
 
-typedef struct Fn801EE5A4Derived {
+typedef struct PartyMemberDeriveNumbersDerived {
     s16 value_00;
     u8 pad_02[0x02];
     s16 max_hp_04;
@@ -77,45 +78,40 @@ typedef struct Fn801EE5A4Derived {
     s16 stats_48[5];
     u8 pad_52[0x0E];
     s32 next_skill_exp_60[6];
-} Fn801EE5A4Derived;
+} PartyMemberDeriveNumbersDerived;
 
-typedef struct Fn801EE5A4Growth {
+typedef struct PartyMemberDeriveNumbersGrowth {
     u8 pad_00[0x24];
     s16 value_24;
     u8 pad_26[0x0E];
     s16 values_34[6];
     s16 values_40[16];
     u8 pad_60[0x38];
-} Fn801EE5A4Growth;
+} PartyMemberDeriveNumbersGrowth;
 
-typedef struct Fn801EE5A4Tables {
-    s32 exp[6][99];
-    s16 skill_exp[6][6][6];
-} Fn801EE5A4Tables;
-
-typedef struct Fn801EE5A4Entry {
+typedef struct PartyMemberDeriveNumbersEntry {
     s8 key;
     u8 pad_01;
     s16 value;
-} Fn801EE5A4Entry;
+} PartyMemberDeriveNumbersEntry;
 
-typedef struct Fn801EE5A4Item {
+typedef struct PartyMemberDeriveNumbersItem {
     u8 pad_00[0x18];
-    Fn801EE5A4Entry entries[4];
-} Fn801EE5A4Item;
+    PartyMemberDeriveNumbersEntry entries[4];
+} PartyMemberDeriveNumbersItem;
 
 typedef struct {
     s8 key;
     char pad_01;
     s16 value;
-} Entry801EF000;
+} InventoryEquipmentValueByKeyEntry;
 
 typedef struct {
     char pad_00[0x18];
-    Entry801EF000 entries[4];
-} Row801EF000;
+    InventoryEquipmentValueByKeyEntry entries[4];
+} InventoryEquipmentValueByKeyRow;
 
-typedef struct Fn801EF054Stats {
+typedef struct PartyMemberFillStatsStats {
     u8 pad_00[0x48];
     s16 base_attack_48;
     u8 pad_4A[0x02];
@@ -127,20 +123,20 @@ typedef struct Fn801EF054Stats {
     s16 magic_defense_56;
     s16 hit_58;
     s16 quick_5A;
-} Fn801EF054Stats;
+} PartyMemberFillStatsStats;
 
-typedef struct Fn801EF300Title {
+typedef struct PartyWorkOutVyseTitleTitle {
     u8 pad_00[0x19];
     u8 threshold_19;
     u8 pad_1A[8];
-} Fn801EF300Title;
+} PartyWorkOutVyseTitleTitle;
 
-typedef struct Fn801EF300Config {
+typedef struct PartyWorkOutVyseTitleConfig {
     u8 pad_000[0x2DA];
     u8 title_2DA;
-} Fn801EF300Config;
+} PartyWorkOutVyseTitleConfig;
 
-typedef struct Fn801EF300Save {
+typedef struct PartyWorkOutVyseTitleSave {
     u8 pad_00[0x33];
     s8 rank_33;
     u8 pad_34[0x1A];
@@ -150,9 +146,9 @@ typedef struct Fn801EF300Save {
     u8 pad_6A[2];
     s8 chapter_6C;
     s8 crew_6D;
-} Fn801EF300Save;
+} PartyWorkOutVyseTitleSave;
 
-typedef struct Fn801EF9A8Growth {
+typedef struct PartyMemberResetFromGrowthGrowth {
     char name_00[0x0B];
     u8 pad_0B[0x04];
     s8 hp_0F;
@@ -166,37 +162,37 @@ typedef struct Fn801EF9A8Growth {
     s16 base_60[5];
     u8 pad_6A[0x16];
     s32 skill_exp_80[6];
-} Fn801EF9A8Growth;
+} PartyMemberResetFromGrowthGrowth;
 
-extern Fn801EE5A4Growth character_records[];
+extern PartyMemberDeriveNumbersGrowth character_records[];
 extern Family0Entry weapon_records[];
 extern Family40Entry armor_records[];
 extern Family40Entry accessory_records[];
-extern Fn801EF300Title vyse_titles[];
+extern PartyWorkOutVyseTitleTitle vyse_titles[];
 extern const s8 level_pairs[][2];
 extern Family5Entry ship_cannon_records[];
 extern Family6Entry ship_accessory_records[];
 extern u8 party_derived_stats[];
-extern Fn801EF300Save script_byte_variables;
+extern PartyWorkOutVyseTitleSave script_byte_variables;
 extern u32 event_flag_bits[];
-extern Fn801EE5A4Tables *growth_tables;
+extern GrowthTables *growth_tables;
 
 extern void party_member_rebuild_growth(s32 index);
 extern s32 item_category(s32 arg0);
 extern s32 fn_8025A1A4(f32 value);
 
-s32 inventory_record_value_for_key(Record801EE324 *record, s32 key);
-s16 inventory_item_value_by_kind(s32 arg0, s32 arg1);
+s32 inventory_record_value_for_key(InventoryRecordValueForKeyRecord *record, s32 key);
+s16 inventory_item_value_by_kind(s32 arg0, s32 kind);
 void party_member_derive_numbers(s32 index);
 s8 inventory_equipment_value_by_key(int arg0_wide, s32 arg1);
-void party_member_fill_stats(Fn801EF054Stats *stats, s32 index);
+void party_member_fill_stats(PartyMemberFillStatsStats *stats, s32 index);
 u8 party_work_out_vyse_title(void);
 void party_refresh_summary(void);
 void party_member_reset_from_growth(s32 member);
 void inventory_take_from_list(int arg0_wide, s32 arg1);
 void inventory_take_item(int value_wide);
 u8 inventory_count_in_list(int arg0_wide, u32 arg1);
-void inventory_add_to_list(int arg0_wide, s32 arg1);
+void inventory_add_to_list(int arg0_wide, s32 mode);
 void inventory_add_item(int value_wide);
 void inventory_take_category2(int value_wide);
 void inventory_add_category2(int value_wide);
@@ -208,7 +204,7 @@ void inventory_add_category0(int value_wide);
 /* --- 0x801EE324: a record's value when its key matches --- */
 
 /* Returns the record's s16 value when its signed byte key matches, else 0. */
-s32 inventory_record_value_for_key(Record801EE324 *record, s32 key) {
+s32 inventory_record_value_for_key(InventoryRecordValueForKeyRecord *record, s32 key) {
     s32 result = 0;
 
     if (record->key_00 == key) {
@@ -220,7 +216,7 @@ s32 inventory_record_value_for_key(Record801EE324 *record, s32 key) {
 
 /* --- 0x801EE344: an item's value by kind, from its category's table --- */
 
-s16 inventory_item_value_by_kind(s32 arg0, s32 arg1) {
+s16 inventory_item_value_by_kind(s32 arg0, s32 kind) {
     s16 result = 0;
     s32 i = 0;
 
@@ -229,15 +225,15 @@ s16 inventory_item_value_by_kind(s32 arg0, s32 arg1) {
         s16 id = arg0;
         KeyValueEntry *entry = weapon_records[id].entries;
 
-        if (entry->key == arg1) {
+        if (entry->key == kind) {
             result = entry->value;
         }
 
-        if (arg1 == 0x10) {
+        if (kind == 0x10) {
             result = (s16)(result + weapon_records[id].value_18);
         }
 
-        if (arg1 == 0x13) {
+        if (kind == 0x13) {
             result += weapon_records[id].value_1A;
         }
         break;
@@ -247,7 +243,7 @@ s16 inventory_item_value_by_kind(s32 arg0, s32 arg1) {
         KeyValueEntry *entry = armor_records[id - 0x50].entries;
 
         do {
-            if (entry->key == arg1) {
+            if (entry->key == kind) {
                 result = (s16)(result + entry->value);
             }
             i++;
@@ -260,7 +256,7 @@ s16 inventory_item_value_by_kind(s32 arg0, s32 arg1) {
         KeyValueEntry *entry = accessory_records[id - 0xA0].entries;
 
         do {
-            if (entry->key == arg1) {
+            if (entry->key == kind) {
                 result = (s16)(result + entry->value);
             }
             i++;
@@ -273,18 +269,18 @@ s16 inventory_item_value_by_kind(s32 arg0, s32 arg1) {
         KeyValueEntry *keyValue = ship_cannon_records[id - 0x190].entries;
 
         do {
-            if (keyValue->key == arg1) {
+            if (keyValue->key == kind) {
                 result = (s16)(result + keyValue->value);
             }
             i++;
             keyValue++;
         } while (i < 1);
 
-        if (arg1 == 0x10) {
+        if (kind == 0x10) {
             result = (s16)(result + ship_cannon_records[id - 0x190].value_14);
         }
 
-        if (arg1 == 0x13) {
+        if (kind == 0x13) {
             result += ship_cannon_records[id - 0x190].value_16;
         }
         break;
@@ -294,7 +290,7 @@ s16 inventory_item_value_by_kind(s32 arg0, s32 arg1) {
         KeyValueEntry *entry = ship_accessory_records[id - 0x1B8].entries;
 
         do {
-            if (entry->key == arg1) {
+            if (entry->key == kind) {
                 result = (s16)(result + entry->value);
             }
             i++;
@@ -325,11 +321,11 @@ static inline s16 SumEquipBonus(s32 index, s32 kind)
     return total;
 }
 
-static inline s8 FindItemValue(Fn801EE5A4Entry *entries, s32 key)
+static inline s8 FindItemValue(PartyMemberDeriveNumbersEntry *entries, s32 key)
 {
     s8 value = -1;
     s32 i;
-    Fn801EE5A4Entry *entry;
+    PartyMemberDeriveNumbersEntry *entry;
 
     entry = entries;
     i = 0;
@@ -346,10 +342,10 @@ static inline s8 FindItemValue(Fn801EE5A4Entry *entries, s32 key)
 
 static inline void ApplyAccessoryBytes(u8 *state, s32 accessory)
 {
-    Fn801EE5A4Entry *entries;
+    PartyMemberDeriveNumbersEntry *entries;
     s8 value;
 
-    entries = ((Fn801EE5A4Item *)&accessory_records)[accessory - 0xA0].entries;
+    entries = ((PartyMemberDeriveNumbersItem *)&accessory_records)[accessory - 0xA0].entries;
     value = FindItemValue(entries, 0x50);
     if (value != -1) {
         ((s8 *)state)[0x2D5] = value;
@@ -378,14 +374,14 @@ static inline s32 HasItemKey44(CharacterRecord *member)
 
     if (member->armor != -1) {
         for (i = 0; i < 4; i++) {
-            if (((Fn801EE5A4Item *)&armor_records)[member->armor - 0x50].entries[i].key == 0x44) {
+            if (((PartyMemberDeriveNumbersItem *)&armor_records)[member->armor - 0x50].entries[i].key == 0x44) {
                 return 1;
             }
         }
     }
     if (member->accessory != -1) {
         for (i = 0; i < 4; i++) {
-            if (((Fn801EE5A4Item *)&accessory_records)[member->accessory - 0xA0].entries[i].key == 0x44) {
+            if (((PartyMemberDeriveNumbersItem *)&accessory_records)[member->accessory - 0xA0].entries[i].key == 0x44) {
                 return 1;
             }
         }
@@ -397,8 +393,8 @@ void party_member_derive_numbers(s32 index)
 {
     CharacterRecord *member = &((CharacterRecord *)&game_progress)[index];
     u8 *state = party_derived_stats;
-    Fn801EE5A4Derived *stats = (Fn801EE5A4Derived *)(state + index * 0x78);
-    Fn801EE5A4Growth *growth = &character_records[index];
+    PartyMemberDeriveNumbersDerived *stats = (PartyMemberDeriveNumbersDerived *)(state + index * 0x78);
+    PartyMemberDeriveNumbersGrowth *growth = &character_records[index];
     s32 *flags;
     s32 i;
     s16 (*skill)[6];
@@ -502,7 +498,7 @@ void party_member_derive_numbers(s32 index)
 
 s8 inventory_equipment_value_by_key(int arg0_wide, s32 arg1) { s16 arg0 = (s16)arg0_wide; /* skies: narrowed on entry, as on PowerPC */
     s8 result = -1;
-    Entry801EF000 *entry = ((Row801EF000 *)&accessory_records)[arg0 - 0xA0].entries;
+    InventoryEquipmentValueByKeyEntry *entry = ((InventoryEquipmentValueByKeyRow *)&accessory_records)[arg0 - 0xA0].entries;
     s32 i = 0;
 
     do {
@@ -519,7 +515,7 @@ s8 inventory_equipment_value_by_key(int arg0_wide, s32 arg1) { s16 arg0 = (s16)a
 
 /* --- 0x801EF054: fill a stats record for a member --- */
 
-void party_member_fill_stats(Fn801EF054Stats *stats, s32 index) {
+void party_member_fill_stats(PartyMemberFillStatsStats *stats, s32 index) {
     s16 total;
 
     total = 0;
@@ -640,14 +636,14 @@ u8 party_work_out_vyse_title(void)
     s32 item;
     s16 slot;
     u32 flags;
-    Fn801EF300Save *save;
+    PartyWorkOutVyseTitleSave *save;
 
-    (*(Fn801EF300Config *)&party_derived_stats).title_2DA = 0x17;
+    (*(PartyWorkOutVyseTitleConfig *)&party_derived_stats).title_2DA = 0x17;
     level = game_progress.value_348;
     if (level < 0xE2) {
         for (i = 0; i < 0x18; i++) {
             if (vyse_titles[i].threshold_19 >= level) {
-                (*(Fn801EF300Config *)&party_derived_stats).title_2DA = i;
+                (*(PartyWorkOutVyseTitleConfig *)&party_derived_stats).title_2DA = i;
                 break;
             }
         }
@@ -667,21 +663,21 @@ u8 party_work_out_vyse_title(void)
         save = &script_byte_variables;
         if (save->rank_33 == 'X' && percent == 100 && save->chapter_6C == 8 &&
             ((s32)(event_flag_bits[0x12] >> 10) & 1) == 1) {
-            (*(Fn801EF300Config *)&party_derived_stats).title_2DA = 0x0F;
+            (*(PartyWorkOutVyseTitleConfig *)&party_derived_stats).title_2DA = 0x0F;
         } else if (script_byte_variables.chapter_6C == 8) {
-            (*(Fn801EF300Config *)&party_derived_stats).title_2DA = 0x10;
+            (*(PartyWorkOutVyseTitleConfig *)&party_derived_stats).title_2DA = 0x10;
         } else if (script_byte_variables.rank_33 == 'X' && percent >= 90) {
-            (*(Fn801EF300Config *)&party_derived_stats).title_2DA = 0x11;
+            (*(PartyWorkOutVyseTitleConfig *)&party_derived_stats).title_2DA = 0x11;
         } else if (script_byte_variables.crew_6D >= 12 && ((s32)(event_flag_bits[0x39] >> 7) & 1) == 1 &&
                    ((s32)(event_flag_bits[0x39] >> 8) & 1) == 1 && ((s32)(event_flag_bits[0x39] >> 9) & 1) == 1 &&
                    ((s32)(event_flag_bits[0x39] >> 10) & 1) == 1) {
-            (*(Fn801EF300Config *)&party_derived_stats).title_2DA = 0x12;
+            (*(PartyWorkOutVyseTitleConfig *)&party_derived_stats).title_2DA = 0x12;
         } else if (gold > 1000) {
-            (*(Fn801EF300Config *)&party_derived_stats).title_2DA = 0x13;
+            (*(PartyWorkOutVyseTitleConfig *)&party_derived_stats).title_2DA = 0x13;
         } else if (game_progress.value_350 >= 2500) {
-            (*(Fn801EF300Config *)&party_derived_stats).title_2DA = 0x14;
+            (*(PartyWorkOutVyseTitleConfig *)&party_derived_stats).title_2DA = 0x14;
         } else if (game_progress.gold >= 1000000 && missing == 0) {
-            (*(Fn801EF300Config *)&party_derived_stats).title_2DA = 0x15;
+            (*(PartyWorkOutVyseTitleConfig *)&party_derived_stats).title_2DA = 0x15;
         } else {
             count = 0;
             for (bit = 0x40F; bit < 0x425; bit++) {
@@ -692,9 +688,9 @@ u8 party_work_out_vyse_title(void)
                 }
             }
             if (count == 0) {
-                (*(Fn801EF300Config *)&party_derived_stats).title_2DA = 0x16;
+                (*(PartyWorkOutVyseTitleConfig *)&party_derived_stats).title_2DA = 0x16;
             } else {
-                (*(Fn801EF300Config *)&party_derived_stats).title_2DA = 0x0E;
+                (*(PartyWorkOutVyseTitleConfig *)&party_derived_stats).title_2DA = 0x0E;
             }
         }
         points = 0;
@@ -733,9 +729,9 @@ u8 party_work_out_vyse_title(void)
         }
     }
     if (script_byte_variables.level_69 == 1) {
-        (*(Fn801EF300Config *)&party_derived_stats).title_2DA = 0x17;
+        (*(PartyWorkOutVyseTitleConfig *)&party_derived_stats).title_2DA = 0x17;
     }
-    return (*(Fn801EF300Config *)&party_derived_stats).title_2DA;
+    return (*(PartyWorkOutVyseTitleConfig *)&party_derived_stats).title_2DA;
 }
 
 /* --- 0x801EF7E0: refresh the party summary in party_derived_stats --- */
@@ -794,7 +790,7 @@ void party_refresh_summary(void)
 void party_member_reset_from_growth(s32 member)
 {
     CharacterRecord *record = &((CharacterRecord *)&game_progress)[member];
-    const Fn801EF9A8Growth *growth = &((const Fn801EF9A8Growth *)&character_records)[member];
+    const PartyMemberResetFromGrowthGrowth *growth = &((const PartyMemberResetFromGrowthGrowth *)&character_records)[member];
     s32 i;
 
     for (i = 0; i < 0x0B; i++) {
@@ -959,13 +955,13 @@ u8 inventory_count_in_list(int arg0_wide, u32 arg1) { s16 arg0 = (s16)arg0_wide;
 
 /* --- 0x801EFDC0: add one of an item to a category list --- */
 
-void inventory_add_to_list(int arg0_wide, s32 arg1) { s16 arg0 = (s16)arg0_wide; /* skies: narrowed on entry, as on PowerPC */
+void inventory_add_to_list(int arg0_wide, s32 mode) { s16 arg0 = (s16)arg0_wide; /* skies: narrowed on entry, as on PowerPC */
     InventoryCell *cursor;
     InventoryCell *entries;
     s32 i;
     s32 count;
 
-    switch (arg1) {
+    switch (mode) {
     case 0:
         count = 0x50;
         entries = (InventoryCell *)(((u8 *)&game_progress) + 0x354);

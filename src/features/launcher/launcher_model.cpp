@@ -168,6 +168,10 @@ std::vector<Option> make_options() {
                "The diving suit walks as fast as Vyse does on dry land. Mt. Kazai's flooded halls, "
                "without the wading.",
                "--quick-diving", {}, "off", {"--quick-diving"}, false, nullptr});
+  o.push_back({"quick_moonfish", kGameplay, Kind::Toggle, "Feed several Moonfish at once",
+               "At Doc's, one feeding gives Maria's bird all the Moonfish you carry, up to its next change "
+               "or story scene. Every fish's gift still comes.",
+               "--quick-moonfish", {}, "off", {"--quick-moonfish"}, false, nullptr});
   /* Fast-forward (src/features/fastforward, docs/fast-forward.md): the ticks faster, the
    * sound at real time. Off by default. */
   o.push_back({"fast_forward", kGameplay, Kind::Choice, "Fast-forward while held",

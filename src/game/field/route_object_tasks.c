@@ -2,6 +2,9 @@
  * route_object_tasks: seven route object tasks not yet worked out.
  */
 
+#include "vec3f.h"
+#include "field_actor.h"
+#include "route_backref.h"
 typedef signed short s16;
 typedef signed int s32;
 typedef unsigned char u8;
@@ -10,120 +13,39 @@ typedef float f32;
 typedef signed char s8;
 typedef unsigned short u16;
 
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-
-typedef struct Fn800CD270Route {
-    u8 pad_000[0x1C];
-    f32 field_01C;
-    u8 pad_020[0x18];
-    f32 position_038[3];
-    s32 field_044;
-    s32 field_048;
-    s32 field_04C;
-    f32 field_050;
-    f32 field_054;
-    f32 field_058;
-    f32 field_05C;
-    f32 field_060;
-    f32 field_064;
-    u8 pad_068[0x08];
-    s32 field_070;
-    u8 pad_074[0x70];
-    unsigned int field_0E4 /* guest address: void * */;
-    u8 pad_0E8[0x18];
-    unsigned int field_100 /* guest address: void * */;
-    u8 pad_104[0x18];
-    f32 field_11C;
-    f32 field_120;
-    f32 field_124;
-    u8 pad_128[0x34];
-    f32 field_15C;
-    u8 pad_160[0x0E];
-    s16 field_16E;
-    u8 pad_170[0x10];
-    s32 field_180;
-    u8 pad_184[0x28];
-    unsigned int field_1AC /* guest address: void * */;
-    unsigned int field_1B0 /* guest address: void * */;
-    u8 pad_1B4[0x52];
-    s16 field_206;
-    u8 pad_208[0x04];
-    s32 field_20C;
-    u8 pad_210[0x3C];
-    f32 field_24C;
-} Fn800CD270Route;
-
-typedef struct Fn800CD56CRoute Fn800CD56CRoute;
-typedef struct Fn800CD56CState Fn800CD56CState;
-typedef struct Fn800CD56CTask {
+typedef struct LobbedFragmentTaskState LobbedFragmentTaskState;
+typedef struct LobbedFragmentTaskTask {
     u8 pad_00[0x08];
-    Fn800CD56CState *state_08;
+    LobbedFragmentTaskState *state_08;
     u8 pad_0C[0x9];
     u8 status_19;
     u8 pad_1A[0x0A];
-    Fn800CD56CRoute *route_24;
-} Fn800CD56CTask;
+    FieldActor *route_24;
+} LobbedFragmentTaskTask;
 
-typedef struct Fn800CD56CState {
+typedef struct LobbedFragmentTaskState {
     u8 pad_00[0x18];
     u8 flags_18;
-} Fn800CD56CState;
+} LobbedFragmentTaskState;
 
-typedef struct Fn800CD56CResource {
+typedef struct LobbedFragmentTaskResource {
     u8 pad_00[0x18];
     s16 frame_count_18;
-} Fn800CD56CResource;
+} LobbedFragmentTaskResource;
 
-typedef struct Fn800CD56CAnimation {
+typedef struct LobbedFragmentTaskAnimation {
     s16 frame;
-} Fn800CD56CAnimation;
+} LobbedFragmentTaskAnimation;
 
-typedef struct Fn800CD56CRoute {
-    u8 pad_000[0x1C];
-    f32 field_01C;
-    u8 pad_020[0x18];
-    f32 position_038[3];
-    u32 field_044;
-    u32 field_048;
-    u32 field_04C;
-    f32 field_050;
-    f32 field_054;
-    f32 field_058;
-    f32 field_05C;
-    f32 field_060;
-    f32 field_064;
-    u8 pad_068[0x08];
-    u32 field_070;
-    u8 pad_074[0x70];
-    unsigned int field_0E4 /* guest address: void * */;
-    u8 pad_0E8[0x34];
-    f32 field_11C;
-    f32 field_120;
-    f32 field_124;
-    u8 pad_128[0x34];
-    f32 field_15C;
-    u8 pad_160[0x0E];
-    s16 field_16E;
-    u8 pad_170[0x10];
-    s32 field_180;
-    u8 pad_184[0x28];
-    unsigned int field_1AC /* guest address: void * */;
-    unsigned int field_1B0 /* guest address: Fn800CD56CAnimation * */;
-} Fn800CD56CRoute;
-
-typedef struct Fn800CD72CRoute Fn800CD72CRoute;
-typedef struct Fn800CD72CTask {
+typedef struct LobbedProjectileFlameTaskRoute LobbedProjectileFlameTaskRoute;
+typedef struct LobbedProjectileFlameTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800CD72CRoute *route_24;
-} Fn800CD72CTask;
+    LobbedProjectileFlameTaskRoute *route_24;
+} LobbedProjectileFlameTaskTask;
 
-typedef struct Fn800CD72CRoute {
+typedef struct LobbedProjectileFlameTaskRoute {
     u8 pad_000[0x1C];
     float field_01C;
     u8 pad_020[0x18];
@@ -145,9 +67,9 @@ typedef struct Fn800CD72CRoute {
     unsigned int field_1B0 /* guest address: void * */;
     u8 pad_1B4[0x4E];
     s16 mode_202;
-} Fn800CD72CRoute;
+} LobbedProjectileFlameTaskRoute;
 
-typedef struct Fn800CD72CSource {
+typedef struct LobbedProjectileFlameTaskSource {
     u8 pad_000[0x38];
     float position_038[3];
     u32 field_044;
@@ -155,34 +77,34 @@ typedef struct Fn800CD72CSource {
     u32 field_04C;
     u8 pad_050[0x134];
     s32 field_184;
-} Fn800CD72CSource;
+} LobbedProjectileFlameTaskSource;
 
-typedef struct Fn800CD72CState {
+typedef struct LobbedProjectileFlameTaskState {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 pad_19[0x0B];
-    Fn800CD72CSource *source_24;
-} Fn800CD72CState;
+    LobbedProjectileFlameTaskSource *source_24;
+} LobbedProjectileFlameTaskState;
 
-typedef struct Fn800CD924Route Fn800CD924Route;
-typedef struct Fn800CD924State {
+typedef struct LobbedProjectileTrailTaskRoute LobbedProjectileTrailTaskRoute;
+typedef struct LobbedProjectileTrailTaskState {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 pad_19[0x0B];
-    Fn800CD924Route *route_24;
-} Fn800CD924State;
+    LobbedProjectileTrailTaskRoute *route_24;
+} LobbedProjectileTrailTaskState;
 
-typedef struct Fn800CD924Route Fn800CD924Route;
-typedef struct Fn800CD924Object {
+typedef struct LobbedProjectileTrailTaskRoute LobbedProjectileTrailTaskRoute;
+typedef struct LobbedProjectileTrailTaskObject {
     u8 pad_00[0x08];
-    Fn800CD924State *state_08;
+    LobbedProjectileTrailTaskState *state_08;
     u8 pad_0C[0x9];
     u8 status_19;
     u8 pad_1A[0x0A];
-    Fn800CD924Route *route_24;
-} Fn800CD924Object;
+    LobbedProjectileTrailTaskRoute *route_24;
+} LobbedProjectileTrailTaskObject;
 
-typedef struct Fn800CD924Route {
+typedef struct LobbedProjectileTrailTaskRoute {
     u8 pad_00[0x38];
     float field_38;
     float field_3C;
@@ -195,40 +117,35 @@ typedef struct Fn800CD924Route {
     s16 field_16E;
     u8 pad_170[0x14];
     s32 field_184;
-} Fn800CD924Route;
+} LobbedProjectileTrailTaskRoute;
 
-typedef struct Fn800CDA38Route Fn800CDA38Route;
-typedef struct Fn800CDA38State {
+typedef struct LobbedProjectileTaskRoute LobbedProjectileTaskRoute;
+typedef struct LobbedProjectileTaskState {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 pad_19[0x0B];
-    Fn800CDA38Route *route_24;
-} Fn800CDA38State;
+    LobbedProjectileTaskRoute *route_24;
+} LobbedProjectileTaskState;
 
-typedef struct Fn800CDA38Route Fn800CDA38Route;
-typedef struct Fn800CDA38Task {
+typedef struct LobbedProjectileTaskRoute LobbedProjectileTaskRoute;
+typedef struct LobbedProjectileTaskTask {
     u8 pad_00[0x08];
-    Fn800CDA38State *state_08;
+    LobbedProjectileTaskState *state_08;
     u8 pad_0C[0x9];
     u8 status_19;
     u8 pad_1A[0x0A];
-    Fn800CDA38Route *route_24;
-} Fn800CDA38Task;
+    LobbedProjectileTaskRoute *route_24;
+} LobbedProjectileTaskTask;
 
-typedef struct Fn800CDA38Spec {
+typedef struct LobbedProjectileTaskSpec {
     u8 pad_00[0x2C];
     s32 speed_2C;
     s32 x_30;
     s32 y_34;
     s32 z_38;
-} Fn800CDA38Spec;
+} LobbedProjectileTaskSpec;
 
-typedef struct Fn800CDA38Resource {
-    u8 pad_00[0x10];
-    unsigned int spec_10 /* guest address: Fn800CDA38Spec * */;
-} Fn800CDA38Resource;
-
-typedef struct Fn800CDA38Route {
+typedef struct LobbedProjectileTaskRoute {
     u8 pad_000[0x38];
     f32 x_038;
     f32 y_03C;
@@ -266,58 +183,37 @@ typedef struct Fn800CDA38Route {
     s16 phase_206;
     u8 pad_208[4];
     s32 seed_20C;
-} Fn800CDA38Route;
+} LobbedProjectileTaskRoute;
 
-typedef struct Fn800CDEF4Route Fn800CDEF4Route;
-typedef struct Fn800CDEF4Task {
+typedef struct LobbedBurstPartTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800CDEF4Route *route_24;
-} Fn800CDEF4Task;
+    FieldActor *route_24;
+} LobbedBurstPartTaskTask;
 
-typedef struct Fn800CDEF4Route Fn800CDEF4Route;
-typedef struct Fn800CDEF4State {
+typedef struct LobbedBurstPartTaskState {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 pad_19[0x0B];
-    Fn800CDEF4Route *route_24;
-} Fn800CDEF4State;
+    FieldActor *route_24;
+} LobbedBurstPartTaskState;
 
-typedef struct Fn800CDEF4Record {
+typedef struct LobbedBurstPartTaskRecord {
     u8 pad_00[0x24];
     s32 field_24;
-} Fn800CDEF4Record;
+} LobbedBurstPartTaskRecord;
 
-typedef struct Fn800CDEF4Controller {
+typedef struct LobbedBurstPartTaskController {
     u8 pad_00[0x10];
-    unsigned int record_10 /* guest address: Fn800CDEF4Record * */;
-} Fn800CDEF4Controller;
+    unsigned int record_10 /* guest address: LobbedBurstPartTaskRecord * */;
+} LobbedBurstPartTaskController;
 
-typedef struct Fn800CDEF4Route {
-    u8 pad_00[0xE8];
-    u32 field_E8;
-    u32 field_EC;
-    u8 pad_F0[0x94];
-    s32 field_184;
-    u8 pad_188[0x08];
-    f32 field_190;
-    u8 pad_194[0x04];
-    s32 field_198;
-    u8 pad_19C[0x2C];
-    unsigned int controller_1C8 /* guest address: Fn800CDEF4Controller * */;
-    u8 pad_1CC[0x30];
-    s16 field_1FC;
-    u8 pad_1FE[0x02];
-    s16 field_200;
-} Fn800CDEF4Route;
-
-typedef struct RouteObject RouteObject;
 typedef struct RouteTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    RouteObject *route_24;
+    FieldActor *route_24;
 } RouteTask;
 
 typedef struct RouteControllerRecord {
@@ -334,54 +230,35 @@ typedef struct RouteController {
     unsigned int record_1C /* guest address: RouteControllerRecord * */;
 } RouteController;
 
-typedef struct RouteObject {
-    u8 pad_00[0x38];
-    f32 position_x;
-    f32 position_y;
-    f32 position_z;
-    u8 pad_44[0x134];
-    u16 selector_178;
-    u8 pad_17A[0x06];
-    s32 timer_180;
-    u8 pad_184[0x44];
-    unsigned int controller_1C8 /* guest address: RouteController * */;
-    u8 pad_1CC[0x30];
-    s16 pending_1FC;
-    s16 pending_1FE;
-    s16 child_index_200;
-    u8 pad_202[0x04];
-    s16 pending_206;
-} RouteObject;
-
 extern u8 uv_manager[];
 extern const f32 lbl_803492F0;
 
-extern void route_task_release_models(Fn800CD56CTask *task);
-extern int object_textures_register(Fn800CD270Route *route);
-extern void field_object_select_model(Fn800CD270Route *route, int index);
-extern s32 fade_layer_object_shown(RouteObject *route);
+extern void route_task_release_models(LobbedFragmentTaskTask *task);
+extern int object_textures_register(FieldActor *route);
+extern void field_object_select_model(FieldActor *route, int index);
+extern s32 fade_layer_object_shown(FieldActor *route);
 extern void route_task_release(RouteTask *task);
-extern Fn800CDA38Task *route_task_spawn_with_object(Fn800CDA38Task *task, void (*callback)(Fn800CDA38Task *), int id, Fn800CDA38Resource *resource);
+extern LobbedProjectileTaskTask *route_task_spawn_with_object(LobbedProjectileTaskTask *task, void (*callback)(LobbedProjectileTaskTask *), int id, RouteBackref *resource);
 extern void bound_sfx_start(s32 value_08, int value_0c, int value_0d, int value_18, void *field_2c, f32 value_1c, f32 value_20, f32 value_24, f32 value_28);
-extern u32 actor_record_motion_entry(Fn800CDEF4Route *route, u32 index);
-extern void rotation_scaled_fixed_vector(Vec3 *destination, const s32 rotation[2], s32 z, f32 scale);
-extern void angle_pitch_and_yaw_of_vector(s32 rotation[3], const Vec3 *vector);
+extern u32 actor_record_motion_entry(FieldActor *route, u32 index);
+extern void rotation_scaled_fixed_vector(Vec3f *destination, const s32 rotation[2], s32 z, f32 scale);
+extern void angle_pitch_and_yaw_of_vector(s32 rotation[3], const Vec3f *vector);
 extern void *texture_slot_allocate_placeholder(void);
 extern void *texture_slot_acquire(void *manager, void *key, void *resource, void *other, void *point);
-extern void route_object_draw_with_textures(Fn800CDEF4Route *route);
-extern void route_update_simple_draw_and_animate(Fn800CD56CRoute *route);
-extern int route_object_draw_plain_wrapped(Fn800CD56CRoute *route);
+extern void route_object_draw_with_textures(FieldActor *route);
+extern void route_update_simple_draw_and_animate(FieldActor *route);
+extern int route_object_draw_plain_wrapped(FieldActor *route);
 extern void texcoord_clear_tree_flags(void *object);
 extern void texcoord_translate_tree(void *object, int first, int second, int mode);
 extern s32 game_rand(void);
 extern f32 math_signed_sqrt(double value);
 
-void lobbed_fragment_setup(Fn800CD270Route *route);
-void lobbed_fragment_task(Fn800CD56CTask *task);
-void lobbed_projectile_flame_task(Fn800CD72CTask *task);
-void lobbed_projectile_trail_task(Fn800CD924Object *object);
-void lobbed_projectile_task(Fn800CDA38Task *task);
-void lobbed_burst_part_task(Fn800CDEF4Task *task);
+void lobbed_fragment_setup(FieldActor *route);
+void lobbed_fragment_task(LobbedFragmentTaskTask *task);
+void lobbed_projectile_flame_task(LobbedProjectileFlameTaskTask *task);
+void lobbed_projectile_trail_task(LobbedProjectileTrailTaskObject *object);
+void lobbed_projectile_task(LobbedProjectileTaskTask *task);
+void lobbed_burst_part_task(LobbedBurstPartTaskTask *task);
 void lobber_task(RouteTask *task);
 
 /* --- 0x800CD270: set up a fragment thrown off a lobbed projectile --- */
@@ -398,7 +275,7 @@ void lobber_task(RouteTask *task);
  * Side effects: writes it; draws random numbers.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void lobbed_fragment_setup(Fn800CD270Route *route) {
+void lobbed_fragment_setup(FieldActor *route) {
     s32 rotation[3];
     s16 point[2];
     f32 random;
@@ -406,61 +283,61 @@ void lobbed_fragment_setup(Fn800CD270Route *route) {
 
     duration = 0.1f +
                0.3f * (3.0517578e-5f * (f32)game_rand());
-    route->field_24C = duration;
-    angle_pitch_and_yaw_of_vector(rotation, (const Vec3 *)((u8 *)route + 0xCC));
-    rotation_scaled_fixed_vector((Vec3 *)((u8 *)route + 0x5C), rotation, route->field_20C,
+    route->speed_24C = duration;
+    angle_pitch_and_yaw_of_vector(rotation, (const Vec3f *)((u8 *)route + 0xCC));
+    rotation_scaled_fixed_vector((Vec3f *)((u8 *)route + 0x5C), rotation, route->angle_20C,
                 duration);
 
-    route->position_038[0] +=
-        route->field_05C * (4.0f / duration);
-    route->position_038[1] +=
-        route->field_060 * (4.0f / duration);
-    route->position_038[2] +=
-        route->field_064 * (4.0f / duration);
+    route->position_xyz[0] +=
+        route->velocity.x * (4.0f / duration);
+    route->position_xyz[1] +=
+        route->velocity.y * (4.0f / duration);
+    route->position_xyz[2] +=
+        route->velocity.z * (4.0f / duration);
 
     random = (f32)game_rand();
-    route->field_050 = 3.0517578e-5f * random;
+    route->scale.x = 3.0517578e-5f * random;
     random = (f32)game_rand();
-    route->field_054 = 3.0517578e-5f * random;
+    route->scale.y = 3.0517578e-5f * random;
     random = (f32)game_rand();
-    route->field_058 = 3.0517578e-5f * random;
-    route->field_11C = (1.0f - route->field_050) / 30.0f;
-    route->field_120 = (1.0f - route->field_054) / 30.0f;
-    route->field_124 = (1.0f - route->field_058) / 30.0f;
+    route->scale.z = 3.0517578e-5f * random;
+    route->speed_11C.x = (1.0f - route->scale.x) / 30.0f;
+    route->speed_11C.y = (1.0f - route->scale.y) / 30.0f;
+    route->speed_11C.z = (1.0f - route->scale.z) / 30.0f;
 
-    route->field_04C =
+    route->field_4C_s32 =
         (s32)(((f32)game_rand() * 3.0517578e-5f) * 65536.0f);
 
-    if (0.0f < route->field_060) {
+    if (0.0f < route->velocity.y) {
         field_object_select_model(route, 8);
         if (object_textures_register(route) != 0) {
             point[1] = 0x20;
             point[0] = 0x20;
-            route->field_1AC = skies_guest_address(texture_slot_acquire(
-                uv_manager, ((void *)skies_host_address(route->field_0E4)), ((void *)skies_host_address(route->field_100)),
-                ((void *)skies_host_address(route->field_100)), point));
-            route->field_1B0 = skies_guest_address(texture_slot_allocate_placeholder());
+            route->resource_1AC = skies_guest_address(texture_slot_acquire(
+                uv_manager, ((void *)skies_host_address(route->model_E4)), ((void *)skies_host_address(route->resource_100)),
+                ((void *)skies_host_address(route->resource_100)), point));
+            route->anim = skies_guest_address(texture_slot_allocate_placeholder());
         }
-        route->field_180 = 10;
-        route->field_16E = 1;
-        route->field_15C = 0.0f;
-        route->field_070 = 0;
-        random = route->field_050;
-        route->field_058 = random;
-        route->field_054 = random;
+        route->timer = 10;
+        route->phase_16E = 1;
+        route->direction_y = 0.0f;
+        route->field_70 = 0;
+        random = route->scale.x;
+        route->scale.z = random;
+        route->scale.y = random;
     } else {
-        field_object_select_model(route, route->field_206 % 3 + 9);
+        field_object_select_model(route, route->sound_b % 3 + 9);
         object_textures_register(route);
-        route->field_15C = -0.2f;
-        route->field_070 =
+        route->direction_y = -0.2f;
+        route->field_70 =
             (s32)(((f32)game_rand() * 3.0517578e-5f) * 8192.0f);
-        if (0x8000 < route->field_04C) {
-            route->field_070 = -route->field_070;
+        if (0x8000 < route->field_4C_s32) {
+            route->field_70 = -route->field_70;
         }
     }
 
-    route->field_16E = 5;
-    route->field_180 = 30;
+    route->phase_16E = 5;
+    route->timer = 30;
 }
 #pragma STDC FP_CONTRACT OFF
 
@@ -476,9 +353,9 @@ void lobbed_fragment_setup(Fn800CD270Route *route) {
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void lobbed_fragment_task(Fn800CD56CTask *task) {
-    Fn800CD56CState *state = task->state_08;
-    Fn800CD56CRoute *route = task->route_24;
+void lobbed_fragment_task(LobbedFragmentTaskTask *task) {
+    LobbedFragmentTaskState *state = task->state_08;
+    FieldActor *route = task->route_24;
 
     if ((state->flags_18 & 0x40) != 0) {
         task->status_19 = 0xFF;
@@ -491,30 +368,30 @@ void lobbed_fragment_task(Fn800CD56CTask *task) {
         task->status_19 = 1;
         break;
     case 1:
-        if (route->field_1B0 != 0) {
+        if (route->anim != 0) {
             route_update_simple_draw_and_animate(route);
-            ((Fn800CD56CAnimation *)skies_host_address(route->field_1B0))->frame++;
-            if (((Fn800CD56CAnimation *)skies_host_address(route->field_1B0))->frame >=
-                ((Fn800CD56CResource *)((void *)skies_host_address(route->field_1AC)))->frame_count_18) {
-                ((Fn800CD56CAnimation *)skies_host_address(route->field_1B0))->frame = 0;
+            ((LobbedFragmentTaskAnimation *)skies_host_address(route->anim))->frame++;
+            if (((LobbedFragmentTaskAnimation *)skies_host_address(route->anim))->frame >=
+                ((LobbedFragmentTaskResource *)((void *)skies_host_address(route->resource_1AC)))->frame_count_18) {
+                ((LobbedFragmentTaskAnimation *)skies_host_address(route->anim))->frame = 0;
             }
         } else {
             route_object_draw_plain_wrapped(route);
         }
 
-        if (route->field_180 > 0) {
-            route->position_038[0] += route->field_05C;
-            route->position_038[1] += route->field_060;
-            route->position_038[2] += route->field_064;
-            route->field_060 += route->field_15C;
-            route->field_01C +=
-                (-1.0f - route->field_01C) /
-                (f32)route->field_180;
-            route->field_050 += route->field_11C;
-            route->field_054 += route->field_120;
-            route->field_058 += route->field_124;
-            route->field_04C += route->field_070;
-            route->field_180--;
+        if (route->timer > 0) {
+            route->position_xyz[0] += route->velocity.x;
+            route->position_xyz[1] += route->velocity.y;
+            route->position_xyz[2] += route->velocity.z;
+            route->velocity.y += route->direction_y;
+            route->fade +=
+                (-1.0f - route->fade) /
+                (f32)route->timer;
+            route->scale.x += route->speed_11C.x;
+            route->scale.y += route->speed_11C.y;
+            route->scale.z += route->speed_11C.z;
+            route->field_4C += route->field_70_u32;
+            route->timer--;
         } else {
             task->status_19 = 3;
         }
@@ -537,12 +414,12 @@ void lobbed_fragment_task(Fn800CD56CTask *task) {
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void lobbed_projectile_flame_task(Fn800CD72CTask *task) {
-    Fn800CD72CState *state;
-    Fn800CD72CRoute *route;
-    Fn800CD72CSource *source;
+void lobbed_projectile_flame_task(LobbedProjectileFlameTaskTask *task) {
+    LobbedProjectileFlameTaskState *state;
+    LobbedProjectileFlameTaskRoute *route;
+    LobbedProjectileFlameTaskSource *source;
 
-    state = *(Fn800CD72CState **)((u8 *)task + 0x08);
+    state = *(LobbedProjectileFlameTaskState **)((u8 *)task + 0x08);
     route = task->route_24;
     if ((state->flags_18 & 0x40) == 0) {
         source = state->source_24;
@@ -569,9 +446,9 @@ void lobbed_projectile_flame_task(Fn800CD72CTask *task) {
             route->field_1B0 = skies_guest_address(texture_slot_allocate_placeholder());
 
             if (route->field_1AC != 0 && route->field_1B0 != 0) {
-                ((Fn800CD56CAnimation *)((void *)skies_host_address(route->field_1B0)))->frame =
+                ((LobbedFragmentTaskAnimation *)((void *)skies_host_address(route->field_1B0)))->frame =
                     (s16)(((float)game_rand() * 3.0517578e-5f) *
-                          (float)(((Fn800CD56CResource *)((void *)skies_host_address(route->field_1AC)))
+                          (float)(((LobbedFragmentTaskResource *)((void *)skies_host_address(route->field_1AC)))
                                       ->frame_count_18 - 1));
             }
         }
@@ -589,10 +466,10 @@ void lobbed_projectile_flame_task(Fn800CD72CTask *task) {
         route_update_simple_draw_and_animate(route);
 
         if (route->field_1AC != 0 && route->field_1B0 != 0) {
-            ((Fn800CD56CAnimation *)((void *)skies_host_address(route->field_1B0)))->frame++;
-            if (((Fn800CD56CAnimation *)((void *)skies_host_address(route->field_1B0)))->frame >=
-                ((Fn800CD56CResource *)((void *)skies_host_address(route->field_1AC)))->frame_count_18) {
-                ((Fn800CD56CAnimation *)((void *)skies_host_address(route->field_1B0)))->frame = 0;
+            ((LobbedFragmentTaskAnimation *)((void *)skies_host_address(route->field_1B0)))->frame++;
+            if (((LobbedFragmentTaskAnimation *)((void *)skies_host_address(route->field_1B0)))->frame >=
+                ((LobbedFragmentTaskResource *)((void *)skies_host_address(route->field_1AC)))->frame_count_18) {
+                ((LobbedFragmentTaskAnimation *)((void *)skies_host_address(route->field_1B0)))->frame = 0;
             }
         }
         break;
@@ -614,10 +491,10 @@ void lobbed_projectile_flame_task(Fn800CD72CTask *task) {
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void lobbed_projectile_trail_task(Fn800CD924Object *object) {
-    Fn800CD924State *state = object->state_08;
-    Fn800CD924Route *route = object->route_24;
-    Fn800CD924Route *source;
+void lobbed_projectile_trail_task(LobbedProjectileTrailTaskObject *object) {
+    LobbedProjectileTrailTaskState *state = object->state_08;
+    LobbedProjectileTrailTaskRoute *route = object->route_24;
+    LobbedProjectileTrailTaskRoute *source;
 
     if ((state->flags_18 & 0x40) == 0) {
         source = state->route_24;
@@ -666,13 +543,13 @@ void lobbed_projectile_trail_task(Fn800CD924Object *object) {
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void lobbed_projectile_task(Fn800CDA38Task *task)
+void lobbed_projectile_task(LobbedProjectileTaskTask *task)
 {
     s32 i;
-    Fn800CDA38Route *route;
-    Fn800CDA38Route *source;
-    Fn800CDA38Task *child;
-    Fn800CDA38Spec *spec;
+    LobbedProjectileTaskRoute *route;
+    LobbedProjectileTaskRoute *source;
+    LobbedProjectileTaskTask *child;
+    LobbedProjectileTaskSpec *spec;
     s32 saved;
     f32 scale;
 
@@ -689,7 +566,7 @@ void lobbed_projectile_task(Fn800CDA38Task *task)
     case 0xFE:
         field_object_select_model(route, 3);
         object_textures_register(route);
-        spec = ((Fn800CDA38Spec *)skies_host_address(((Fn800CDA38Resource *)skies_host_address(route->resource_1C8))->spec_10));
+        spec = ((LobbedProjectileTaskSpec *)skies_host_address(((RouteBackref *)skies_host_address(route->resource_1C8))->spec));
         route->target_x_104 = 0.01f * (f32)spec->x_30;
         route->target_y_108 = 0.01f * (f32)spec->y_34;
         route->target_z_10C = 0.01f * (f32)spec->z_38;
@@ -700,9 +577,9 @@ void lobbed_projectile_task(Fn800CDA38Task *task)
         route->step_z_064 = (route->target_z_10C - route->z_040) / scale;
         route->gravity_15C = -0.2f;
         route->field_16E = 0;
-        route_task_spawn_with_object(task, lobbed_projectile_trail_task, route->id_178, ((Fn800CDA38Resource *)skies_host_address(route->resource_1C8)));
+        route_task_spawn_with_object(task, lobbed_projectile_trail_task, route->id_178, ((RouteBackref *)skies_host_address(route->resource_1C8)));
         for (i = 0; i < 3; i++) {
-            child = route_task_spawn_with_object(task, lobbed_projectile_flame_task, route->id_178, ((Fn800CDA38Resource *)skies_host_address(route->resource_1C8)));
+            child = route_task_spawn_with_object(task, lobbed_projectile_flame_task, route->id_178, ((RouteBackref *)skies_host_address(route->resource_1C8)));
             if (child != 0 && child->route_24 != 0) {
                 child->route_24->index_202 = i;
             }
@@ -719,7 +596,7 @@ void lobbed_projectile_task(Fn800CDA38Task *task)
             if (route->y_03C < route->target_y_108) {
                 task->status_19 = 2;
                 for (i = 0; i < 3; i++) {
-                    child = route_task_spawn_with_object(task, lobbed_burst_part_task, route->id_178, ((Fn800CDA38Resource *)skies_host_address(route->resource_1C8)));
+                    child = route_task_spawn_with_object(task, lobbed_burst_part_task, route->id_178, ((RouteBackref *)skies_host_address(route->resource_1C8)));
                     if (child != 0 && child->route_24 != 0) {
                         child->route_24->x_038 = route->x_038;
                         child->route_24->y_03C = route->y_03C;
@@ -737,7 +614,7 @@ void lobbed_projectile_task(Fn800CDA38Task *task)
                     i = (s32)(lbl_803492F0 * (3.0517578e-5f * (f32)game_rand()));
                     i++;
                     do {
-                        child = route_task_spawn_with_object(task, lobbed_fragment_task, route->id_178, ((Fn800CDA38Resource *)skies_host_address(route->resource_1C8)));
+                        child = route_task_spawn_with_object(task, lobbed_fragment_task, route->id_178, ((RouteBackref *)skies_host_address(route->resource_1C8)));
                         if (child != 0 && child->route_24 != 0) {
                             child->route_24->phase_206 = route->phase_206;
                             child->route_24->seed_20C = (s32)(65536.0f * (3.0517578e-5f * (f32)game_rand()));
@@ -787,10 +664,10 @@ void lobbed_projectile_task(Fn800CDA38Task *task)
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void lobbed_burst_part_task(Fn800CDEF4Task *task) {
-    Fn800CDEF4State *state = *(Fn800CDEF4State **)((u8 *)task + 0x08);
-    Fn800CDEF4Route *route = task->route_24;
-    Fn800CDEF4Route *source;
+void lobbed_burst_part_task(LobbedBurstPartTaskTask *task) {
+    LobbedBurstPartTaskState *state = *(LobbedBurstPartTaskState **)((u8 *)task + 0x08);
+    FieldActor *route = task->route_24;
+    FieldActor *source;
 
     if ((state->flags_18 & 0x40) == 0) {
         source = state->route_24;
@@ -803,20 +680,20 @@ void lobbed_burst_part_task(Fn800CDEF4Task *task) {
     case 0:
     case 0xFE:
         {
-            s32 index = route->field_200 % 3;
+            s32 index = route->delay_200 % 3;
             field_object_select_model(route, index);
-            route->field_E8 = actor_record_motion_entry(route, index);
-            route->field_EC = actor_record_motion_entry(route, index + 3);
-            route->field_190 =
-                0.01f * (f32)((Fn800CDEF4Record *)skies_host_address(((Fn800CDEF4Controller *)skies_host_address(route->controller_1C8))->record_10))->field_24;
+            route->current_E8 = actor_record_motion_entry(route, index);
+            route->secondary_EC = actor_record_motion_entry(route, index + 3);
+            route->step_190 =
+                0.01f * (f32)((LobbedBurstPartTaskRecord *)skies_host_address(((LobbedBurstPartTaskController *)skies_host_address(route->input))->record_10))->field_24;
             object_textures_register(route);
             task->state_19 = 1;
         }
         break;
     case 1:
-        if (source->field_184 == 0) {
+        if (source->mode_184 == 0) {
             route_object_draw_with_textures(route);
-            if (route->field_198 != 0) {
+            if (route->mode_198 != 0) {
                 task->state_19 = 3;
             }
         } else {
@@ -825,7 +702,7 @@ void lobbed_burst_part_task(Fn800CDEF4Task *task) {
         break;
     default:
         if (source != 0) {
-            source->field_1FC--;
+            source->delay--;
         }
         route_task_release_models(task);
         break;
@@ -845,7 +722,7 @@ void lobbed_burst_part_task(Fn800CDEF4Task *task) {
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 void lobber_task(RouteTask *task) {
-    RouteObject *route = task->route_24;
+    FieldActor *route = task->route_24;
     u8 state = task->state_19;
 
     switch (state) {
@@ -853,7 +730,7 @@ void lobber_task(RouteTask *task) {
     case 0xFE:
         {
             s32 ready = 0;
-            RouteController *controller = ((RouteController *)skies_host_address(route->controller_1C8));
+            RouteController *controller = ((RouteController *)skies_host_address(route->input));
 
             if (controller != 0 && ((RouteControllerRecord *)skies_host_address(controller->record_10))->ready_00 >= 0x0E &&
                 ((RouteControllerRecord *)skies_host_address(controller->record_14))->ready_00 >= 0x0C &&
@@ -864,34 +741,34 @@ void lobber_task(RouteTask *task) {
         }
         break;
     case 1:
-        route->timer_180 = ((RouteControllerRecord *)skies_host_address(((RouteController *)skies_host_address(route->controller_1C8))->record_10))->value_28;
+        route->timer = ((RouteControllerRecord *)skies_host_address(((RouteController *)skies_host_address(route->input))->record_10))->value_28;
         task->state_19 = 2;
         /* fall through */
     case 2:
         if (fade_layer_object_shown(route) != 0) {
-            s32 value = route->timer_180;
+            s32 value = route->timer;
 
             if (value > 0) {
                 value--;
             }
-            route->timer_180 = value;
+            route->timer = value;
             if (value <= 0) {
-                if (route->pending_1FC == 0 && route->pending_1FE == 0 &&
-                    route->pending_206 == 0) {
+                if (route->delay == 0 && route->timer_1FE == 0 &&
+                    route->sound_b == 0) {
                     s32 i;
 
                     task->state_19 = 1;
                     for (i = 0; i < 3; i++) {
                         RouteTask *child = route_task_spawn_with_object(
                             task, (void *)lobbed_burst_part_task, route->selector_178,
-                            (void *)((RouteController *)skies_host_address(route->controller_1C8)));
+                            (void *)((RouteController *)skies_host_address(route->input)));
 
                         if (child != 0 && child->route_24 != 0) {
-                            child->route_24->position_x = route->position_x;
-                            child->route_24->position_y = route->position_y;
-                            child->route_24->position_z = route->position_z;
-                            child->route_24->child_index_200 = (s16)i;
-                            route->pending_1FC++;
+                            child->route_24->position.x = route->position.x;
+                            child->route_24->position.y = route->position.y;
+                            child->route_24->position.z = route->position.z;
+                            child->route_24->delay_200 = (s16)i;
+                            route->delay++;
                             if (i == 0) {
                                 bound_sfx_start(1, 5, 7, 0, child, 0.0f,
                                             0.0f, 0.0f, 500.0f);
@@ -902,13 +779,13 @@ void lobber_task(RouteTask *task) {
                     {
                         RouteTask *child = route_task_spawn_with_object(
                             task, (void *)lobbed_projectile_task, route->selector_178,
-                            (void *)((RouteController *)skies_host_address(route->controller_1C8)));
+                            (void *)((RouteController *)skies_host_address(route->input)));
                         if (child != 0 && child->route_24 != 0) {
-                            route->pending_1FE++;
+                            route->timer_1FE++;
                         }
                     }
                 } else {
-                    route->timer_180 = 1;
+                    route->timer = 1;
                 }
             }
         }

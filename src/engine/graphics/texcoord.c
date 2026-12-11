@@ -48,26 +48,26 @@ typedef struct OffsetRecord {
     s16 *offsets;
 } OffsetRecord;
 
-typedef struct Fn801E84C0Node {
+typedef struct TexcoordTableBuildNode {
     s32 count;
     void *cursor;
     void *owner;
-} Fn801E84C0Node;
+} TexcoordTableBuildNode;
 
-typedef struct Fn801E86A0Stream {
+typedef struct TexcoordClearNinjaTreeFlagsStream {
     u32 field_0;
     GuestPtr records;
-} Fn801E86A0Stream;
+} TexcoordClearNinjaTreeFlagsStream;
 
-typedef struct Fn801E86A0Node {
+typedef struct TexcoordClearNinjaTreeFlagsNode {
     u32 flags;
     GuestPtr stream;
-} Fn801E86A0Node;
+} TexcoordClearNinjaTreeFlagsNode;
 
-typedef struct Fn801E86A0Links {
+typedef struct TexcoordClearNinjaTreeFlagsLinks {
     GuestPtr child;
     GuestPtr next;
-} Fn801E86A0Links;
+} TexcoordClearNinjaTreeFlagsLinks;
 
 _Static_assert(sizeof(TexcoordNode) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
 
@@ -90,7 +90,7 @@ void texcoord_count_ninja_tree(TexcoordNode *object, s32 *recordCount, s32 *offs
 void *texcoord_table_build(void *arg0);
 void texcoord_table_free(void* handle);
 void texcoord_table_apply(TexcoordList *object, int x_wide, int y_wide);
-void texcoord_clear_ninja_tree_flags(Fn801E86A0Node *input);
+void texcoord_clear_ninja_tree_flags(TexcoordClearNinjaTreeFlagsNode *input);
 void texcoord_translate_ninja_tree(TexcoordNode *object, s32 x, s32 y);
 
 /* --- 0x801E7DF0: clear the texture flags of an object's tree --- */
@@ -647,7 +647,7 @@ void texcoord_count_ninja_tree(TexcoordNode *object, s32 *recordCount, s32 *offs
 void *texcoord_table_build(void *arg0) {
     s32 count;
     s32 size;
-    Fn801E84C0Node *result;
+    TexcoordTableBuildNode *result;
     void *cursor;
     void *end;
 
@@ -658,9 +658,9 @@ void *texcoord_table_build(void *arg0) {
         return 0;
     }
 
-    result = arena_allocate_tracked((s32)(sizeof(Fn801E84C0Node) + count * sizeof(OffsetRecord) + size * sizeof(s16)));
+    result = arena_allocate_tracked((s32)(sizeof(TexcoordTableBuildNode) + count * sizeof(OffsetRecord) + size * sizeof(s16)));
     if (result != 0) {
-        cursor = (unsigned char *)result + sizeof(Fn801E84C0Node);
+        cursor = (unsigned char *)result + sizeof(TexcoordTableBuildNode);
         end = (unsigned char *)cursor + count * sizeof(OffsetRecord);
         result->count = count;
         result->cursor = cursor;
@@ -778,7 +778,7 @@ void texcoord_table_apply(TexcoordList *object, int x_wide, int y_wide) {
 /* --- 0x801E86A0: clear texture flags 0x3000 through a Ninja object tree --- */
 
 #define NODE_LINKS(node) \
-    ((Fn801E86A0Links *)((u8 *)(node) + 0x2C))
+    ((TexcoordClearNinjaTreeFlagsLinks *)((u8 *)(node) + 0x2C))
 
 /*
  * Departure from the decomp: the objects and models are model file data at their retail layout,
@@ -793,37 +793,37 @@ void texcoord_table_apply(TexcoordList *object, int x_wide, int y_wide) {
  * children unless flag 0x10 and walks siblings, two levels unrolled as retail does.
  */
 
-void texcoord_clear_ninja_tree_flags(Fn801E86A0Node *input) {
-    Fn801E86A0Node *node = input;
+void texcoord_clear_ninja_tree_flags(TexcoordClearNinjaTreeFlagsNode *input) {
+    TexcoordClearNinjaTreeFlagsNode *node = input;
     s16 *cursor;
-    Fn801E86A0Node *node1;
+    TexcoordClearNinjaTreeFlagsNode *node1;
 
     if (node->stream != 0 && (node->flags & 0x8U) == 0) {
-        cursor = ninja_find_first_chunk(HOST(((Fn801E86A0Stream *)HOST(node->stream))->records), 8);
+        cursor = ninja_find_first_chunk(HOST(((TexcoordClearNinjaTreeFlagsStream *)HOST(node->stream))->records), 8);
         while (cursor != 0) {
             *cursor &= ~0x3000;
             cursor = ninja_find_chunk_after_first(cursor, 8);
         }
     }
 
-    node1 = (Fn801E86A0Node *)HOST(NODE_LINKS(node)->child);
+    node1 = (TexcoordClearNinjaTreeFlagsNode *)HOST(NODE_LINKS(node)->child);
     if (node1 != 0 && (node->flags & 0x10U) == 0) {
-        Fn801E86A0Node *node2;
-        Fn801E86A0Node *node3;
+        TexcoordClearNinjaTreeFlagsNode *node2;
+        TexcoordClearNinjaTreeFlagsNode *node3;
 
         if (node1->stream != 0 && (node1->flags & 0x8U) == 0) {
-            cursor = ninja_find_first_chunk(HOST(((Fn801E86A0Stream *)HOST(node1->stream))->records), 8);
+            cursor = ninja_find_first_chunk(HOST(((TexcoordClearNinjaTreeFlagsStream *)HOST(node1->stream))->records), 8);
             while (cursor != 0) {
                 *cursor &= ~0x3000;
                 cursor = ninja_find_chunk_after_first(cursor, 8);
             }
         }
 
-        node2 = (Fn801E86A0Node *)HOST(NODE_LINKS(node1)->child);
+        node2 = (TexcoordClearNinjaTreeFlagsNode *)HOST(NODE_LINKS(node1)->child);
         if (node2 != 0 && (node1->flags & 0x10U) == 0) {
             if (node2->stream != 0 &&
                 (node2->flags & 0x8U) == 0) {
-                cursor = ninja_find_first_chunk(HOST(((Fn801E86A0Stream *)HOST(node2->stream))->records), 8);
+                cursor = ninja_find_first_chunk(HOST(((TexcoordClearNinjaTreeFlagsStream *)HOST(node2->stream))->records), 8);
                 while (cursor != 0) {
                     *cursor &= ~0x3000;
                     cursor = ninja_find_chunk_after_first(cursor, 8);
@@ -832,19 +832,19 @@ void texcoord_clear_ninja_tree_flags(Fn801E86A0Node *input) {
 
             if (NODE_LINKS(node2)->child != 0 &&
                 (node2->flags & 0x10U) == 0) {
-                texcoord_clear_ninja_tree_flags((Fn801E86A0Node *)HOST(NODE_LINKS(node2)->child));
+                texcoord_clear_ninja_tree_flags((TexcoordClearNinjaTreeFlagsNode *)HOST(NODE_LINKS(node2)->child));
             }
 
             if (NODE_LINKS(node2)->next != 0) {
-                texcoord_clear_ninja_tree_flags((Fn801E86A0Node *)HOST(NODE_LINKS(node2)->next));
+                texcoord_clear_ninja_tree_flags((TexcoordClearNinjaTreeFlagsNode *)HOST(NODE_LINKS(node2)->next));
             }
         }
 
-        node3 = (Fn801E86A0Node *)HOST(NODE_LINKS(node1)->next);
+        node3 = (TexcoordClearNinjaTreeFlagsNode *)HOST(NODE_LINKS(node1)->next);
         if (node3 != 0) {
             if (node3->stream != 0 &&
                 (node3->flags & 0x8U) == 0) {
-                cursor = ninja_find_first_chunk(HOST(((Fn801E86A0Stream *)HOST(node3->stream))->records), 8);
+                cursor = ninja_find_first_chunk(HOST(((TexcoordClearNinjaTreeFlagsStream *)HOST(node3->stream))->records), 8);
                 while (cursor != 0) {
                     *cursor &= ~0x3000;
                     cursor = ninja_find_chunk_after_first(cursor, 8);
@@ -853,33 +853,33 @@ void texcoord_clear_ninja_tree_flags(Fn801E86A0Node *input) {
 
             if (NODE_LINKS(node3)->child != 0 &&
                 (node3->flags & 0x10U) == 0) {
-                texcoord_clear_ninja_tree_flags((Fn801E86A0Node *)HOST(NODE_LINKS(node3)->child));
+                texcoord_clear_ninja_tree_flags((TexcoordClearNinjaTreeFlagsNode *)HOST(NODE_LINKS(node3)->child));
             }
 
             if (NODE_LINKS(node3)->next != 0) {
-                texcoord_clear_ninja_tree_flags((Fn801E86A0Node *)HOST(NODE_LINKS(node3)->next));
+                texcoord_clear_ninja_tree_flags((TexcoordClearNinjaTreeFlagsNode *)HOST(NODE_LINKS(node3)->next));
             }
         }
     }
 
-    node1 = (Fn801E86A0Node *)HOST(NODE_LINKS(node)->next);
+    node1 = (TexcoordClearNinjaTreeFlagsNode *)HOST(NODE_LINKS(node)->next);
     if (node1 != 0) {
-        Fn801E86A0Node *node2;
-        Fn801E86A0Node *node3;
+        TexcoordClearNinjaTreeFlagsNode *node2;
+        TexcoordClearNinjaTreeFlagsNode *node3;
 
         if (node1->stream != 0 && (node1->flags & 0x8U) == 0) {
-            cursor = ninja_find_first_chunk(HOST(((Fn801E86A0Stream *)HOST(node1->stream))->records), 8);
+            cursor = ninja_find_first_chunk(HOST(((TexcoordClearNinjaTreeFlagsStream *)HOST(node1->stream))->records), 8);
             while (cursor != 0) {
                 *cursor &= ~0x3000;
                 cursor = ninja_find_chunk_after_first(cursor, 8);
             }
         }
 
-        node2 = (Fn801E86A0Node *)HOST(NODE_LINKS(node1)->child);
+        node2 = (TexcoordClearNinjaTreeFlagsNode *)HOST(NODE_LINKS(node1)->child);
         if (node2 != 0 && (node1->flags & 0x10U) == 0) {
             if (node2->stream != 0 &&
                 (node2->flags & 0x8U) == 0) {
-                cursor = ninja_find_first_chunk(HOST(((Fn801E86A0Stream *)HOST(node2->stream))->records), 8);
+                cursor = ninja_find_first_chunk(HOST(((TexcoordClearNinjaTreeFlagsStream *)HOST(node2->stream))->records), 8);
                 while (cursor != 0) {
                     *cursor &= ~0x3000;
                     cursor = ninja_find_chunk_after_first(cursor, 8);
@@ -888,19 +888,19 @@ void texcoord_clear_ninja_tree_flags(Fn801E86A0Node *input) {
 
             if (NODE_LINKS(node2)->child != 0 &&
                 (node2->flags & 0x10U) == 0) {
-                texcoord_clear_ninja_tree_flags((Fn801E86A0Node *)HOST(NODE_LINKS(node2)->child));
+                texcoord_clear_ninja_tree_flags((TexcoordClearNinjaTreeFlagsNode *)HOST(NODE_LINKS(node2)->child));
             }
 
             if (NODE_LINKS(node2)->next != 0) {
-                texcoord_clear_ninja_tree_flags((Fn801E86A0Node *)HOST(NODE_LINKS(node2)->next));
+                texcoord_clear_ninja_tree_flags((TexcoordClearNinjaTreeFlagsNode *)HOST(NODE_LINKS(node2)->next));
             }
         }
 
-        node3 = (Fn801E86A0Node *)HOST(NODE_LINKS(node1)->next);
+        node3 = (TexcoordClearNinjaTreeFlagsNode *)HOST(NODE_LINKS(node1)->next);
         if (node3 != 0) {
             if (node3->stream != 0 &&
                 (node3->flags & 0x8U) == 0) {
-                cursor = ninja_find_first_chunk(HOST(((Fn801E86A0Stream *)HOST(node3->stream))->records), 8);
+                cursor = ninja_find_first_chunk(HOST(((TexcoordClearNinjaTreeFlagsStream *)HOST(node3->stream))->records), 8);
                 while (cursor != 0) {
                     *cursor &= ~0x3000;
                     cursor = ninja_find_chunk_after_first(cursor, 8);
@@ -909,11 +909,11 @@ void texcoord_clear_ninja_tree_flags(Fn801E86A0Node *input) {
 
             if (NODE_LINKS(node3)->child != 0 &&
                 (node3->flags & 0x10U) == 0) {
-                texcoord_clear_ninja_tree_flags((Fn801E86A0Node *)HOST(NODE_LINKS(node3)->child));
+                texcoord_clear_ninja_tree_flags((TexcoordClearNinjaTreeFlagsNode *)HOST(NODE_LINKS(node3)->child));
             }
 
             if (NODE_LINKS(node3)->next != 0) {
-                texcoord_clear_ninja_tree_flags((Fn801E86A0Node *)HOST(NODE_LINKS(node3)->next));
+                texcoord_clear_ninja_tree_flags((TexcoordClearNinjaTreeFlagsNode *)HOST(NODE_LINKS(node3)->next));
             }
         }
     }

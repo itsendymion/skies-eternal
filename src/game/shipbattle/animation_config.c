@@ -3,6 +3,7 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
 
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -12,15 +13,15 @@ typedef signed char s8;
 typedef signed short s16;
 typedef signed int s32;
 
-typedef struct Fn801281E8Temp {
+typedef struct ShipSelectorDescriptorInitType20ATemp {
     u32 value_344;
     u32 value_340;
     u32 value_33C;
     u16 value_338;
     u8 value_33A;
-} Fn801281E8Temp;
+} ShipSelectorDescriptorInitType20ATemp;
 
-typedef struct Fn80128414Temp {
+typedef struct ShipSelectorDescriptorInitMode3ATemp {
     u8 value_D468;
     u8 pad_01[3];
     u16 value_31C;
@@ -31,24 +32,24 @@ typedef struct Fn80128414Temp {
     u8 pad_0B;
     u16 value_314;
     u8 value_316;
-} Fn80128414Temp;
+} ShipSelectorDescriptorInitMode3ATemp;
 
-typedef struct Fn801285D8Temp {
+typedef struct ShipSelectorDescriptorInitModeBTemp {
     u16 value_2F8;
     u16 value_2FA;
     u16 value_2F0;
     u16 value_2FC;
     u16 value_2F4;
     u8 value_2F6;
-} Fn801285D8Temp;
+} ShipSelectorDescriptorInitModeBTemp;
 
-typedef struct Fn80128670Temp {
+typedef struct ShipSelectorDescriptorInitMode2BTemp {
     u16 value_2EC;
     u16 value_2EE;
     u16 value_2E8;
     u16 value_2EA;
     u16 value_2E4;
-} Fn80128670Temp;
+} ShipSelectorDescriptorInitMode2BTemp;
 
 typedef union Row5 {
     struct { u32 word; u8 last; } packed;
@@ -76,7 +77,7 @@ typedef struct OutputRow {
     u8 values[12];
 } OutputRow;
 
-typedef struct Fn80128938Object {
+typedef struct ShipSelectorConfigInitTwoRowsObject {
     OutputRow rows[12];
     u8 unknown_A8[4];
     u8 value_AC;
@@ -88,9 +89,9 @@ typedef struct Fn80128938Object {
     f32 value_BC;
     f32 value_C0;
     f32 value_C4;
-} Fn80128938Object;
+} ShipSelectorConfigInitTwoRowsObject;
 
-typedef struct Fn80128A1CTemp {
+typedef struct ShipSelectorDescriptorInitMode4ATemp {
     u16 value_2AC;
     u8 value_2AE;
     u16 value_2A0;
@@ -100,9 +101,9 @@ typedef struct Fn80128A1CTemp {
     u32 value_298;
     u32 value_2A4;
     u16 value_2A8;
-} Fn80128A1CTemp;
+} ShipSelectorDescriptorInitMode4ATemp;
 
-typedef struct Fn80128B34Temp {
+typedef struct ShipSelectorDescriptorInitType2Temp {
     u16 value_284;
     u32 value_290;
     u16 value_294;
@@ -110,9 +111,9 @@ typedef struct Fn80128B34Temp {
     u32 value_288;
     u16 value_28C;
     u8 value_28E;
-} Fn80128B34Temp;
+} ShipSelectorDescriptorInitType2Temp;
 
-typedef struct Fn80128C1CTemp {
+typedef struct ShipSelectorDescriptorInitMode4BTemp {
     u32 value_260;
     u32 value_27C;
     u16 value_280;
@@ -123,22 +124,22 @@ typedef struct Fn80128C1CTemp {
     u8 value_272;
     u32 value_264;
     u16 value_268;
-} Fn80128C1CTemp;
+} ShipSelectorDescriptorInitMode4BTemp;
 
-typedef struct Fn80128DA4Temp {
+typedef struct ShipSelectorDescriptorInitMode3BTemp {
     u32 value_25C;
     u32 value_258;
     u32 value_254;
     u16 value_250;
     u8 value_252;
-} Fn80128DA4Temp;
+} ShipSelectorDescriptorInitMode3BTemp;
 
-typedef struct Fn80128E7CTemp {
+typedef struct ShipSelectorInitLastTemp {
     u16 value_240;
     u32 value_244;
     u32 value_248;
     u8 value_24C;
-} Fn80128E7CTemp;
+} ShipSelectorInitLastTemp;
 
 typedef struct SharedDescriptor SharedDescriptor;
 
@@ -181,23 +182,17 @@ typedef struct RouteRecord {
     u32 value_04;
 } RouteRecord;
 
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-
-typedef struct Fn8012910CAnim {
+typedef struct ShipScriptedCameraAnim {
     GuestPtr tracks_00;
     u32 frame_count_04;
-} Fn8012910CAnim;
+} ShipScriptedCameraAnim;
 
-typedef struct Fn8012910CController {
+typedef struct ShipScriptedCameraController {
     u8 pad_00[0x44];
     Vec3f base_44;
-} Fn8012910CController;
+} ShipScriptedCameraController;
 
-typedef struct Fn8012910CData {
+typedef struct ShipScriptedCameraData {
     u8 pad_000[0x38];
     Vec3f offset_38;
     s32 rotation_44[3];
@@ -205,14 +200,14 @@ typedef struct Fn8012910CData {
     GuestPtr anim_E8;
     u8 pad_0EC[0xDC];
     GuestPtr controller_1C8;
-} Fn8012910CData;
+} ShipScriptedCameraData;
 
-typedef struct Fn8012910CObject {
+typedef struct ShipScriptedCameraObject {
     u8 pad_00[0x24];
-    Fn8012910CData *data_24;
-} Fn8012910CObject;
+    ShipScriptedCameraData *data_24;
+} ShipScriptedCameraObject;
 
-typedef struct Fn8012910CCamera {
+typedef struct ShipScriptedCameraCamera {
     GuestPtr anchor_00;
     u8 pad_04[0x8];
     Vec3f eye_0C;
@@ -231,33 +226,33 @@ typedef struct Fn8012910CCamera {
     s32 value_58;
     f32 fov_5C;
     u8 pad_60[0x10];
-} Fn8012910CCamera;
+} ShipScriptedCameraCamera;
 
-typedef struct Fn8012910CTask {
+typedef struct ShipScriptedCameraTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn8012910CCamera *camera_24;
-} Fn8012910CTask;
+    ShipScriptedCameraCamera *camera_24;
+} ShipScriptedCameraTask;
 
-typedef struct Fn8012910CScene {
+typedef struct ShipScriptedCameraScene {
     u8 pad_00[0x4];
     GuestPtr actor_04;
     s32 mode_08;
-} Fn8012910CScene;
+} ShipScriptedCameraScene;
 
-typedef struct Fn8012910CRoot {
+typedef struct ShipScriptedCameraRoot {
     u8 pad_00[0x24];
-    Fn8012910CScene *scene_24;
-} Fn8012910CRoot;
+    ShipScriptedCameraScene *scene_24;
+} ShipScriptedCameraRoot;
 
 typedef struct {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
     void *handle_24;
-} Fn80129560State;
+} ShipObjectLifecycleStepState;
 
 _Static_assert(__builtin_offsetof(RouteTask, state_19) == 0x19, "task state at +0x19 (task.h)");
 _Static_assert(__builtin_offsetof(RouteTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
@@ -266,12 +261,12 @@ _Static_assert(__builtin_offsetof(RouteGroup, data_10) == 0x10, "record paramete
 _Static_assert(__builtin_offsetof(RouteGroup, value_20) == 0x20, "record +0x20 is retail +0x20");
 _Static_assert(__builtin_offsetof(RouteObject, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
 _Static_assert(sizeof(RouteRecord) == 8, "ship_route_records records are 8 bytes (ship_route_entries_register)");
-_Static_assert(__builtin_offsetof(Fn8012910CData, anim_E8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Fn8012910CData, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn8012910CData) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn8012910CAnim) == 8, "the animation header is two words");
-_Static_assert(__builtin_offsetof(Fn8012910CTask, camera_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8012910CObject, data_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipScriptedCameraData, anim_E8) == 0x0E8, "actor animation slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(ShipScriptedCameraData, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(ShipScriptedCameraData) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(ShipScriptedCameraAnim) == 8, "the animation header is two words");
+_Static_assert(__builtin_offsetof(ShipScriptedCameraTask, camera_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipScriptedCameraObject, data_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 
 extern Row10 ship_selector_row_template;
 extern const char ship_warp_sound_bank[];
@@ -284,7 +279,7 @@ extern void *ship_route_warp_arg;
 extern void *ship_route_warp_result;
 extern SharedObject *ship_route_warp_loader;
 extern s32 ship_route_record_count;
-extern Fn8012910CRoot *ship_scene_camera;
+extern ShipScriptedCameraRoot *ship_scene_camera;
 extern f32 ship_battle_clock;
 extern u16 lbl_8034A240;
 extern u32 lbl_8034A244;
@@ -376,14 +371,14 @@ extern void route_task_release(RouteTask *task);
 extern void ship_camera_forward_pose_history(Vec3f *destination, void *source, Vec3f *context);
 extern void script_actor_step(void *handle);
 extern void actor_script_state_free(void *handle);
-extern void actor_script_state_create(Fn80129560State *state);
+extern void actor_script_state_create(ShipObjectLifecycleStepState *state);
 extern int stepped_loader_state(SharedObject *object);
 extern void stepped_loader_set_result(SharedObject *object, void *arg0, void *arg1);
 extern void stepped_loader_release_forward(SharedObject *object);
 extern SharedObject *stepped_loader_open_forward(const char *descriptor);
 extern void angle_pitch_and_yaw_of_vector(s32 rotation[3], Vec3f *vector);
 extern void words_copy_block(void *destination, const void *source, s32 size);
-extern u16 motion_sample_camera(Fn8012910CAnim *anim, f32 frame, Vec3f *eye, Vec3f *target, s32 *arg4, s32 *arg5);
+extern u16 motion_sample_camera(ShipScriptedCameraAnim *anim, f32 frame, Vec3f *eye, Vec3f *target, s32 *arg4, s32 *arg5);
 extern void sound_track_load_and_wait(SharedDescriptor *descriptor, void *first, void *second);
 extern void sound_track_release_until(int index);
 extern void sound_bank_load_and_wait(const char *path);
@@ -403,7 +398,7 @@ int ship_selector_descriptor_init_type3(void *object);
 int ship_selector_descriptor_init_mode_b(void *object);
 int ship_selector_descriptor_init_mode2_b(void *object);
 u8 ship_selector_config_init_five_rows(void *object);
-int ship_selector_config_init_two_rows(Fn80128938Object *object);
+int ship_selector_config_init_two_rows(ShipSelectorConfigInitTwoRowsObject *object);
 int ship_selector_descriptor_init_mode4_a(void *object);
 int ship_selector_descriptor_init_type2(void *object);
 int ship_selector_descriptor_init_mode4_b(void *object);
@@ -412,8 +407,8 @@ int ship_selector_init_last(void *object);
 int ship_shared_object_finalise_when_ready(void);
 void ship_route_warp_load(void);
 void ship_party_register_record_value(RouteTask *task);
-void ship_scripted_camera(Fn8012910CTask *self);
-void ship_object_lifecycle_step(Fn80129560State *state);
+void ship_scripted_camera(ShipScriptedCameraTask *self);
+void ship_object_lifecycle_step(ShipObjectLifecycleStepState *state);
 
 /* --- 0x80128108: initialises an animation config block (output +0x6C) --- */
 
@@ -477,7 +472,7 @@ int ship_selector_init_first(void *object)
  */
 int ship_selector_descriptor_init_type20_a(void *object)
 {
-    Fn801281E8Temp value;
+    ShipSelectorDescriptorInitType20ATemp value;
     u8 *bytes = (u8 *)object;
 
     value.value_338 = lbl_8034A338;
@@ -526,7 +521,7 @@ int ship_selector_descriptor_init_type20_a(void *object)
  */
 int ship_selector_descriptor_init_type20_b(void *object)
 {
-    Fn801281E8Temp value;
+    ShipSelectorDescriptorInitType20ATemp value;
     u8 *bytes = (u8 *)object;
 
     value.value_338 = lbl_8034A328;
@@ -611,7 +606,7 @@ int ship_selector_descriptor_init_mode2_a(void *object)
  */
 int ship_selector_descriptor_init_mode3_a(void *object)
 {
-    Fn80128414Temp value;
+    ShipSelectorDescriptorInitMode3ATemp value;
     u8 *bytes = (u8 *)object;
 
     value.value_314 = lbl_8034A314;
@@ -711,7 +706,7 @@ int ship_selector_descriptor_init_type3(void *object)
  */
 int ship_selector_descriptor_init_mode_b(void *object)
 {
-    Fn801285D8Temp value;
+    ShipSelectorDescriptorInitModeBTemp value;
     u8 *bytes = (u8 *)object;
 
     value.value_2F0 = lbl_8034A2F0;
@@ -751,7 +746,7 @@ int ship_selector_descriptor_init_mode_b(void *object)
  */
 int ship_selector_descriptor_init_mode2_b(void *object)
 {
-    Fn80128670Temp value;
+    ShipSelectorDescriptorInitMode2BTemp value;
     u8 *bytes = (u8 *)object;
 
     value.value_2E4 = lbl_8034A2E4;
@@ -861,7 +856,7 @@ u8 ship_selector_config_init_five_rows(void *object)
  * Side effects: writes the payload.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-int ship_selector_config_init_two_rows(Fn80128938Object *object)
+int ship_selector_config_init_two_rows(ShipSelectorConfigInitTwoRowsObject *object)
 {
     u8 kinds[2] = { 0x00, 0x01 };
     u8 row0[3] = { 0x01, 0x33, 0x00 };
@@ -902,7 +897,7 @@ int ship_selector_config_init_two_rows(Fn80128938Object *object)
  */
 int ship_selector_descriptor_init_mode4_a(void *object)
 {
-    Fn80128A1CTemp value;
+    ShipSelectorDescriptorInitMode4ATemp value;
     f32 value_364 = 41.0f;
     f32 value_360 = 40.0f;
     f32 value_35C = 31.0f;
@@ -960,7 +955,7 @@ int ship_selector_descriptor_init_mode4_a(void *object)
  */
 int ship_selector_descriptor_init_type2(void *object)
 {
-    Fn80128B34Temp value;
+    ShipSelectorDescriptorInitType2Temp value;
     f32 value_35C = 31.0f;
     u8 *bytes = (u8 *)object;
 
@@ -1011,7 +1006,7 @@ int ship_selector_descriptor_init_type2(void *object)
  */
 int ship_selector_descriptor_init_mode4_b(void *object)
 {
-    Fn80128C1CTemp value;
+    ShipSelectorDescriptorInitMode4BTemp value;
     u8 *bytes = (u8 *)object;
 
     value.value_260 = lbl_8034A260;
@@ -1077,7 +1072,7 @@ int ship_selector_descriptor_init_mode4_b(void *object)
  */
 int ship_selector_descriptor_init_mode3_b(void *object)
 {
-    Fn80128DA4Temp value;
+    ShipSelectorDescriptorInitMode3BTemp value;
     u8 *bytes = (u8 *)object;
 
     value.value_250 = lbl_8034A250;
@@ -1115,7 +1110,7 @@ int ship_selector_descriptor_init_mode3_b(void *object)
 
 int ship_selector_init_last(void *object)
 {
-    Fn80128E7CTemp value;
+    ShipSelectorInitLastTemp value;
     f32 value_35C = 31.0f;
     u8 *bytes = (u8 *)object;
 
@@ -1289,11 +1284,11 @@ void ship_party_register_record_value(RouteTask *task) {
  *   difference 1.9 to 2.2 (PR #93; docs/lessons/first-ship-battle.md,
  *   docs/game/ship-battles.md).
  */
-void ship_scripted_camera(Fn8012910CTask *self)
+void ship_scripted_camera(ShipScriptedCameraTask *self)
 {
-    Fn8012910CScene *scene;
-    Fn8012910CAnim *anim;
-    Fn8012910CObject *actor;
+    ShipScriptedCameraScene *scene;
+    ShipScriptedCameraAnim *anim;
+    ShipScriptedCameraObject *actor;
     f32 phase;
     f32 matrix[4][4];
     Vec3f sampled_eye;
@@ -1321,17 +1316,17 @@ void ship_scripted_camera(Fn8012910CTask *self)
         break;
     case 1:
         scene = ship_scene_camera->scene_24;
-        if (scene->actor_04 != 0 && ((Fn8012910CObject *)HOST(scene->actor_04))->data_24->anim_E8 != 0 && scene->mode_08 == 1) {
+        if (scene->actor_04 != 0 && ((ShipScriptedCameraObject *)HOST(scene->actor_04))->data_24->anim_E8 != 0 && scene->mode_08 == 1) {
             self->state_19 = 2;
         }
         break;
     case 2:
-        actor = (Fn8012910CObject *)HOST(ship_scene_camera->scene_24->actor_04);
+        actor = (ShipScriptedCameraObject *)HOST(ship_scene_camera->scene_24->actor_04);
         if (actor == 0 || ship_scene_camera->scene_24->mode_08 == 0) {
             self->state_19 = 1;
             break;
         }
-        anim = (Fn8012910CAnim *)HOST(actor->data_24->anim_E8);
+        anim = (ShipScriptedCameraAnim *)HOST(actor->data_24->anim_E8);
         phase = (s32)ship_battle_clock % (s32)anim->frame_count_04;
         if (phase >= anim->frame_count_04) {
             phase -= anim->frame_count_04;
@@ -1341,16 +1336,16 @@ void ship_scripted_camera(Fn8012910CTask *self)
         motion_sample_camera(anim, phase, &sampled_eye, &sampled_target, &arg4, &arg5);
         if (self->camera_24->anchor_00 != 0) {
             render_matrix_set_identity(matrix);
-            render_matrix_rotate_yxz(matrix, ((Fn8012910CObject *)HOST(self->camera_24->anchor_00))->data_24->rotation_44[0],
-                        ((Fn8012910CObject *)HOST(self->camera_24->anchor_00))->data_24->rotation_44[1],
-                        ((Fn8012910CObject *)HOST(self->camera_24->anchor_00))->data_24->rotation_44[2]);
+            render_matrix_rotate_yxz(matrix, ((ShipScriptedCameraObject *)HOST(self->camera_24->anchor_00))->data_24->rotation_44[0],
+                        ((ShipScriptedCameraObject *)HOST(self->camera_24->anchor_00))->data_24->rotation_44[1],
+                        ((ShipScriptedCameraObject *)HOST(self->camera_24->anchor_00))->data_24->rotation_44[2]);
             render_matrix_transform_point(matrix, &sampled_eye, &self->camera_24->eye_0C);
             render_matrix_transform_point(matrix, &sampled_target, &target);
-            self->camera_24->eye_0C.x += ((Fn8012910CObject *)HOST(self->camera_24->anchor_00))->data_24->offset_38.x;
-            self->camera_24->eye_0C.y += ((Fn8012910CObject *)HOST(self->camera_24->anchor_00))->data_24->offset_38.y;
-            self->camera_24->eye_0C.z += ((Fn8012910CObject *)HOST(self->camera_24->anchor_00))->data_24->offset_38.z;
+            self->camera_24->eye_0C.x += ((ShipScriptedCameraObject *)HOST(self->camera_24->anchor_00))->data_24->offset_38.x;
+            self->camera_24->eye_0C.y += ((ShipScriptedCameraObject *)HOST(self->camera_24->anchor_00))->data_24->offset_38.y;
+            self->camera_24->eye_0C.z += ((ShipScriptedCameraObject *)HOST(self->camera_24->anchor_00))->data_24->offset_38.z;
             {
-                Fn8012910CData *data = ((Fn8012910CObject *)HOST(self->camera_24->anchor_00))->data_24;
+                ShipScriptedCameraData *data = ((ShipScriptedCameraObject *)HOST(self->camera_24->anchor_00))->data_24;
 
                 target.x += data->offset_38.x;
                 target.y += data->offset_38.y;
@@ -1364,11 +1359,11 @@ void ship_scripted_camera(Fn8012910CTask *self)
             target.y = sampled_target.y;
             target.z = sampled_target.z;
         }
-        self->camera_24->eye_0C.x += ((Fn8012910CController *)HOST(((Fn8012910CObject *)HOST(ship_scene_camera->scene_24->actor_04))->data_24->controller_1C8))->base_44.x;
-        self->camera_24->eye_0C.y += ((Fn8012910CController *)HOST(((Fn8012910CObject *)HOST(ship_scene_camera->scene_24->actor_04))->data_24->controller_1C8))->base_44.y;
-        self->camera_24->eye_0C.z += ((Fn8012910CController *)HOST(((Fn8012910CObject *)HOST(ship_scene_camera->scene_24->actor_04))->data_24->controller_1C8))->base_44.z;
+        self->camera_24->eye_0C.x += ((ShipScriptedCameraController *)HOST(((ShipScriptedCameraObject *)HOST(ship_scene_camera->scene_24->actor_04))->data_24->controller_1C8))->base_44.x;
+        self->camera_24->eye_0C.y += ((ShipScriptedCameraController *)HOST(((ShipScriptedCameraObject *)HOST(ship_scene_camera->scene_24->actor_04))->data_24->controller_1C8))->base_44.y;
+        self->camera_24->eye_0C.z += ((ShipScriptedCameraController *)HOST(((ShipScriptedCameraObject *)HOST(ship_scene_camera->scene_24->actor_04))->data_24->controller_1C8))->base_44.z;
         {
-            Fn8012910CController *controller = (Fn8012910CController *)HOST(((Fn8012910CObject *)HOST(ship_scene_camera->scene_24->actor_04))->data_24->controller_1C8);
+            ShipScriptedCameraController *controller = (ShipScriptedCameraController *)HOST(((ShipScriptedCameraObject *)HOST(ship_scene_camera->scene_24->actor_04))->data_24->controller_1C8);
 
             target.x += controller->base_44.x;
             target.y += controller->base_44.y;
@@ -1398,7 +1393,7 @@ void ship_scripted_camera(Fn8012910CTask *self)
  * Side effects: writes the object.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_object_lifecycle_step(Fn80129560State *state)
+void ship_object_lifecycle_step(ShipObjectLifecycleStepState *state)
 {
     switch (state->state_19) {
     case 0:

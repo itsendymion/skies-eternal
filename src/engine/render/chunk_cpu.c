@@ -32,6 +32,7 @@
 #include "render_light.h"
 #include "render_drawer.h"
 #include "render_state.h"
+#include "vec3f.h"
 
 typedef float f32;
 typedef int s32;
@@ -39,12 +40,6 @@ typedef unsigned int u32;
 typedef signed short s16;
 typedef unsigned char u8;
 typedef unsigned short u16;
-
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
 
 typedef struct Float4 {
     float x;
@@ -190,7 +185,7 @@ void chunk_cpu_walk_strips_lit_bank1(s16 *stream, u32 kind, void *context);
 s32 chunk_cpu_draw_model_effect(NjChunkModel *state);
 u32 chunk_cpu_transform_vertices_effect(u32 *cursor, void *base);
 void chunk_cpu_walk_strips_effect(s16 *stream, u32 kind, void *context);
-s32 cull_test_bounding_sphere(NjChunkModel *arg0);
+s32 cull_test_bounding_sphere(NjChunkModel *stream);
 void chunk_cpu_walk_tree_without_motion(NjObject *arg0, ModelDrawer arg1);
 s32 chunk_cpu_draw_model_plain(NjChunkModel *arg0);
 u32 chunk_cpu_transform_vertices_plain(u32 *cursor, void *base);
@@ -1070,16 +1065,16 @@ void cull_set_near_far(u32 value, f32 x, f32 y) {
 
 /* --- 0x80288C68: view-frustum cull test for a bounding sphere --- */
 
-s32 cull_test_bounding_sphere(NjChunkModel* arg0) {
-    Vec3 transformed;
+s32 cull_test_bounding_sphere(NjChunkModel* stream) {
+    Vec3f transformed;
     f32 depth;
     f32 radius;
     f32 x;
     f32 scale;
 
-    render_matrix_transform_point(0, arg0->center, &transformed);
+    render_matrix_transform_point(0, stream->center, &transformed);
     transformed.z = -transformed.z;
-    radius = arg0->radius;
+    radius = stream->radius;
 
     if (cull_sphere_own_range != 0) {
         if ((transformed.z + radius) <= cull_sphere_own_distances[1]) {
@@ -1196,8 +1191,8 @@ void chunk_cpu_set_four_values(Float4* value) {
 
 /* --- 0x80288F7C: set the strip flags to force --- */
 
-void chunk_cpu_set_forced_strip_flags(s32 arg0, s32 arg1) {
-    forced_strip_keep_mask = arg0;
+void chunk_cpu_set_forced_strip_flags(s32 identifier, s32 arg1) {
+    forced_strip_keep_mask = identifier;
     forced_strip_set_mask = arg1;
 }
 

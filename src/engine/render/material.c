@@ -20,19 +20,13 @@
 #include "render_texture.h"
 #include "render_state.h"
 #include "render_light.h"
+#include "scene_diffuse_offset.h"
 
 typedef signed int s32;
 typedef unsigned short u16;
 typedef unsigned int u32;
 typedef unsigned char u8;
 typedef signed short s16;
-
-typedef struct Float4 {
-    float x;
-    float y;
-    float z;
-    float w;
-} Float4;
 
 /* The hardware blend factor for each three-bit code of a chunk's flags. */
 typedef struct BlendFactorTable {
@@ -41,7 +35,7 @@ typedef struct BlendFactorTable {
 
 extern BlendFactorTable lbl_802DAD78;
 extern unsigned char default_image[];   /* the built-in default image */
-extern Float4 scene_diffuse_offset;            /* a colour added to (flag 0x20) or replacing (0x10) a material's first */
+extern SceneDiffuseOffset scene_diffuse_offset;            /* a colour added to (flag 0x20) or replacing (0x10) a material's first */
 extern TextureImage default_texture_header;      /* the default texture; its hardware object is simple_light1_gx_light0, right after its 0x20 bytes */
 extern u32 tlut_embedded_256_slot, tlut_embedded_16_slot, tlut_external_16_base, tlut_external_256_base;
 extern s32 texture_palette_upload_on;
@@ -79,7 +73,7 @@ extern void fn_8025008C(void *, u32, u32, float, float, float, u8, u8, u32);
 extern void fn_802504A4(void *, u32);
 extern void fn_802504F8(void *, void *, u32, u16);
 extern void fn_80250540(void *, u32);
-extern void fn_80251A58(u16 arg0, u16 arg1, u16 arg2, u16 arg3);
+extern void fn_80251A58(u16 blend_type, u16 arg1, u16 arg2, u16 logic_op);
 extern void render_set_texture_filter(int value_wide);
 extern s32 render_texture_format_and_size(TextureImage *state, u32 width, u32 height, u32 flags);
 extern void render_texture_init_gx_object(TextureImage *texture, u32 unit);
@@ -422,10 +416,10 @@ void material_apply_material_chunk(u32 flags, s16 *values, u8 *out0, u8 *out1, u
             out0[2] = (u16)first >> 8;
             if (chunk_draw_flags & 0x20) {
                 colour_unpack_rgba_to_argb(out0, scratch);
-                scratch[0] += scene_diffuse_offset.x;
-                scratch[1] += scene_diffuse_offset.y;
-                scratch[2] += scene_diffuse_offset.z;
-                scratch[3] += scene_diffuse_offset.w;
+                scratch[0] += scene_diffuse_offset.x_00;
+                scratch[1] += scene_diffuse_offset.y_04;
+                scratch[2] += scene_diffuse_offset.z_08;
+                scratch[3] += scene_diffuse_offset.w_0C;
                 colour_pack_argb_to_rgba(scratch, out0);
             }
         }

@@ -3,6 +3,8 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef unsigned char u8;
 
@@ -12,11 +14,11 @@ typedef unsigned int u32;
 typedef float f32;
 typedef signed char s8;
 
-typedef struct Fn8011F000Vertex {
+typedef struct DiscoveryParticleTaskVertex {
     u8 data[0x40];
-} Fn8011F000Vertex;
+} DiscoveryParticleTaskVertex;
 
-typedef struct Fn8011F000Owner {
+typedef struct DiscoveryParticleTaskOwner {
     u8 pad_000[0x1C];
     f32 value_01C;
     u8 pad_020[0x30];
@@ -31,9 +33,9 @@ typedef struct Fn8011F000Owner {
     s16 next_mode_208;
     u8 pad_20A[0x52];
     GuestPtr state_25C;
-} Fn8011F000Owner;
+} DiscoveryParticleTaskOwner;
 
-typedef struct Fn8011F000State {
+typedef struct DiscoveryParticleTaskState {
     u32 flags_00;
     s32 kind_04;
     s32 frame_08;
@@ -50,26 +52,26 @@ typedef struct Fn8011F000State {
     s32 value_3C;
     GuestPtr owner_40;
     u8 pad_44[0x44];
-} Fn8011F000State;
+} DiscoveryParticleTaskState;
 
-typedef struct Fn8011F000Link {
+typedef struct DiscoveryParticleTaskLink {
     u8 pad_00[0x8];
     GuestPtr owner_08;
-} Fn8011F000Link;
+} DiscoveryParticleTaskLink;
 
-typedef struct Fn8011F000Task {
+typedef struct DiscoveryParticleTaskTask {
     u8 pad_000[0x1D8];
     GuestPtr link_1D8;
-} Fn8011F000Task;
+} DiscoveryParticleTaskTask;
 
-typedef struct Fn8011F000Work {
+typedef struct DiscoveryParticleTaskWork {
     u8 pad_00[0x1C];
     GuestPtr buffer_1C; /* the effect state (discovery_card_start_particles) */
-} Fn8011F000Work;
+} DiscoveryParticleTaskWork;
 
-typedef struct Fn8011F000Context {
+typedef struct DiscoveryParticleTaskContext {
     u32 words[10];
-} Fn8011F000Context;
+} DiscoveryParticleTaskContext;
 
 typedef struct Child { u8 pad[0x50]; float x,y,z; } Child;
 
@@ -83,14 +85,14 @@ typedef struct State {
     GuestPtr child; /* +0x40, the owner actor */
 } State;
 
-typedef struct Fn8011F44CChild {
+typedef struct DiscoveryStepChildScaleChild {
     unsigned char pad_00[0x50];
     f32 value_50;
     f32 value_54;
     f32 value_58;
-} Fn8011F44CChild;
+} DiscoveryStepChildScaleChild;
 
-typedef struct Fn8011F44CState {
+typedef struct DiscoveryStepChildScaleState {
     u32 flags_00;
     unsigned char pad_04[4];
     s32 frame_08;
@@ -100,31 +102,25 @@ typedef struct Fn8011F44CState {
     GuestPtr resource_28;
     unsigned char pad_2C[0x14];
     GuestPtr child_40;
-} Fn8011F44CState;
+} DiscoveryStepChildScaleState;
 
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-
-typedef struct Fn8011F560Node {
+typedef struct DiscoveryParticlesAngleWalkNode {
     u8 pad_00[0x0C];
     Vec3f scale_0C;
     u8 pad_18[0x2C - 0x18];
     s32 values_2C[9];
     u8 pad_50[0x58 - 0x50];
-} Fn8011F560Node;
+} DiscoveryParticlesAngleWalkNode;
 
-typedef struct Fn8011F560Owner {
+typedef struct DiscoveryParticlesAngleWalkOwner {
     u8 pad_00[4];
     s32 mode_04;
     u8 pad_08[0x20 - 0x08];
     GuestPtr nodes_20;
     s32 count_24;
-} Fn8011F560Owner;
+} DiscoveryParticlesAngleWalkOwner;
 
-typedef struct Fn8011F8A8Input {
+typedef struct DiscoveryParticlesBuildQuadsInput {
     Vec3f position;
     f32 speed_0C;
     f32 speed_10;
@@ -135,18 +131,18 @@ typedef struct Fn8011F8A8Input {
     s32 angle_40;
     u8 pad_44[0x10];
     u32 color_54;
-} Fn8011F8A8Input;
+} DiscoveryParticlesBuildQuadsInput;
 
-typedef struct Fn8011F8A8Corner {
+typedef struct DiscoveryParticlesBuildQuadsCorner {
     Vec3f position;
     u32 color;
-} Fn8011F8A8Corner;
+} DiscoveryParticlesBuildQuadsCorner;
 
-typedef struct Fn8011F8A8Vertex {
-    Fn8011F8A8Corner corners[4];
-} Fn8011F8A8Vertex;
+typedef struct DiscoveryParticlesBuildQuadsVertex {
+    DiscoveryParticlesBuildQuadsCorner corners[4];
+} DiscoveryParticlesBuildQuadsVertex;
 
-typedef struct Fn8011F8A8State {
+typedef struct DiscoveryParticlesBuildQuadsState {
     u32 flags_00;
     s32 mode_04;
     u8 pad_08[0x10];
@@ -154,9 +150,9 @@ typedef struct Fn8011F8A8State {
     GuestPtr vertices_1C;
     GuestPtr inputs_20;
     s32 count_24;
-} Fn8011F8A8State;
+} DiscoveryParticlesBuildQuadsState;
 
-typedef struct Fn8011FC10Input {
+typedef struct DiscoveryParticlesSeedInput {
     f32 x;
     f32 y;
     f32 z;
@@ -177,9 +173,9 @@ typedef struct Fn8011FC10Input {
     u32 value_4C;
     f32 spread;
     u32 color_54;
-} Fn8011FC10Input;
+} DiscoveryParticlesSeedInput;
 
-typedef struct Fn8011FC10Vertex {
+typedef struct DiscoveryParticlesSeedVertex {
     f32 x0;
     f32 y0;
     f32 z0;
@@ -196,25 +192,25 @@ typedef struct Fn8011FC10Vertex {
     f32 y3;
     f32 z3;
     u32 color3;
-} Fn8011FC10Vertex;
+} DiscoveryParticlesSeedVertex;
 
-typedef struct Fn8011FC10State {
+typedef struct DiscoveryParticlesSeedState {
     u32 flags;
     s32 mode;
     u8 pad_08[0x14];
     GuestPtr vertices;
     GuestPtr inputs;
     s32 count;
-} Fn8011FC10State;
+} DiscoveryParticlesSeedState;
 
-typedef struct Fn8011FE2CVertex {
+typedef struct DiscoveryParticlesRotateVertex {
     f32 x;
     f32 y;
     f32 z;
     u8 pad_0C[4];
-} Fn8011FE2CVertex;
+} DiscoveryParticlesRotateVertex;
 
-typedef struct Fn8011FE2CNode {
+typedef struct DiscoveryParticlesRotateNode {
     f32 x;
     f32 y;
     f32 z;
@@ -223,45 +219,45 @@ typedef struct Fn8011FE2CNode {
     s32 yaw_30;
     s32 roll_34;
     u8 pad_38[0x20];
-} Fn8011FE2CNode;
+} DiscoveryParticlesRotateNode;
 
-typedef struct Fn8011FE2CMesh {
+typedef struct DiscoveryParticlesRotateMesh {
     u8 pad_00[0x1C];
     GuestPtr vertices_1C;
     GuestPtr nodes_20;
     s32 count_24;
-} Fn8011FE2CMesh;
+} DiscoveryParticlesRotateMesh;
 
-typedef struct Fn8011FFF0Vertex {
+typedef struct BeamQuadBuildVertex {
     f32 x;
     f32 y;
     f32 z;
     u32 color;
-} Fn8011FFF0Vertex;
+} BeamQuadBuildVertex;
 
-typedef struct Fn8011FFF0Palette {
+typedef struct BeamQuadBuildPalette {
     u32 colors[4];
-} Fn8011FFF0Palette;
+} BeamQuadBuildPalette;
 
-typedef struct Fn801202C4Particle {
+typedef struct DiscoveryParticlesMoveFadeParticle {
     f32 position_00[3];
     f32 acceleration_0C[3];
     f32 fade_18;
     f32 velocity_1C[3];
     s32 frame_28;
     unsigned char pad_2C[0x2C];
-} Fn801202C4Particle;
+} DiscoveryParticlesMoveFadeParticle;
 
-typedef struct Fn801202C4State {
+typedef struct DiscoveryParticlesMoveFadeState {
     u32 flags_00;
     unsigned char pad_04[0x14];
     s32 frame_18;
     GuestPtr vertices_1C;
     GuestPtr particles_20;
     u32 count_24;
-} Fn801202C4State;
+} DiscoveryParticlesMoveFadeState;
 
-typedef struct Fn8012048CParticle {
+typedef struct DiscoveryParticlesSegmentsParticle {
     f32 position_00[3];
     f32 acceleration_0C[3];
     f32 fade_18;
@@ -269,23 +265,23 @@ typedef struct Fn8012048CParticle {
     s32 frame_28;
     u8 pad_2C[0x28];
     u8 rgba_54[4];
-} Fn8012048CParticle;
+} DiscoveryParticlesSegmentsParticle;
 
-typedef struct Fn8012048CState {
+typedef struct DiscoveryParticlesSegmentsState {
     u32 flags_00;
     u8 pad_04[0x14];
     s32 frame_18;
     GuestPtr vertices_1C;
     GuestPtr particles_20;
     s32 count_24;
-} Fn8012048CState;
+} DiscoveryParticlesSegmentsState;
 
-typedef struct Fn8012061CInput {
+typedef struct DiscoveryParticlesSpawnInput {
     u8 pad_00[0x38];
     f32 position_38[3];
-} Fn8012061CInput;
+} DiscoveryParticlesSpawnInput;
 
-typedef struct Fn8012061COutput {
+typedef struct DiscoveryParticlesSpawnOutput {
     f32 position_00[3];
     f32 acceleration_0C[3];
     u8 pad_18[4];
@@ -293,75 +289,59 @@ typedef struct Fn8012061COutput {
     s32 frame_28;
     u8 pad_2C[0x28];
     u8 rgba_54[4];
-} Fn8012061COutput;
+} DiscoveryParticlesSpawnOutput;
 
-typedef struct Fn8012061CState {
+typedef struct DiscoveryParticlesSpawnState {
     u32 flags_00;
     u8 pad_04[0x1C];
     GuestPtr output_20;
     s32 count_24;
     u8 pad_28[0x18];
     GuestPtr input_40;
-} Fn8012061CState;
+} DiscoveryParticlesSpawnState;
 
-typedef struct Fn8012092CState {
+typedef struct DiscoveryEffectPassState {
     u32 flags_00;
     unsigned char pad_04[0x14];
     s32 frame_18;
     GuestPtr list_1C;
     GuestPtr output_20;
     s32 count_24;
-} Fn8012092CState;
+} DiscoveryEffectPassState;
 
-typedef struct Fn80120A90Owner Fn80120A90Owner;
-typedef struct Fn80120A90Task {
+typedef struct SbTama00RouteTaskTask {
     u8 pad_00[0x18]; u8 flags_18; u8 state_19; u8 pad_1A; u8 timer_1B;
-    u8 pad_1C[0x24 - 0x1C]; Fn80120A90Owner *owner_24;
-} Fn80120A90Task;
+    u8 pad_1C[0x24 - 0x1C]; FieldActor *owner_24;
+} SbTama00RouteTaskTask;
 
-typedef struct Fn80120A90Sub { u8 pad_00[0x1A0]; u32 field_1A0; } Fn80120A90Sub;
+typedef struct SbTama00RouteTaskSub { u8 pad_00[0x1A0]; u32 field_1A0; } SbTama00RouteTaskSub;
 
-typedef struct Fn80120A90Owner {
-    u8 pad_000[0x1D8]; GuestPtr sub_1D8;
-    u8 pad_1DC[0x1EC - 0x1DC]; s8 byte_1EC;
-    u8 pad_1ED[0x1F1 - 0x1ED]; s8 byte_1F1;
-    u8 pad_1F2[0x1FA - 0x1F2]; s8 byte_1FA; s8 byte_1FB;
-    u8 pad_1FC[0x25C - 0x1FC]; GuestPtr data_25C;
-    u8 pad_260[0x26C - 0x260]; u8 byte_26C;
-} Fn80120A90Owner;
-
-typedef struct Fn80120A90Data {
+typedef struct SbTama00RouteTaskData {
     u32 flags_00; u8 pad_04[0x0C - 0x04]; s32 value_0C;
-    u8 pad_10[0x5C - 0x10]; void *links_5C[5]; Fn80120A90Owner *owner_70;
-} Fn80120A90Data;
+    u8 pad_10[0x5C - 0x10]; void *links_5C[5]; FieldActor *owner_70;
+} SbTama00RouteTaskData;
 
-_Static_assert(__builtin_offsetof(Fn8011F000Owner, mode_168) == 0x168, "actor +0x168 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8011F000Owner, timer_180) == 0x180, "actor +0x180 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8011F000Owner, next_mode_208) == 0x208, "actor +0x208 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8011F000Owner, state_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
-_Static_assert(sizeof(Fn8011F000Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn8011F000State) == 0x88, "the effect state is 0x88 retail bytes");
-_Static_assert(__builtin_offsetof(Fn8011F000State, owner_40) == 0x40, "the owner is retail +0x40");
-_Static_assert(__builtin_offsetof(Fn8011F000Link, owner_08) == 0x08, "script state target is retail +0x08");
-_Static_assert(sizeof(Fn8011F000Link) <= 0x320, "the script state is 0x320 bytes");
-_Static_assert(__builtin_offsetof(Fn8011F000Task, link_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(sizeof(Fn8011F000Task) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80120A90Task, flags_18) == 0x18, "task flags at +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80120A90Task, state_19) == 0x19, "task state at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80120A90Task, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80120A90Owner, sub_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn80120A90Owner, byte_1EC) == 0x1EC, "actor +0x1EC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80120A90Owner, byte_1FB) == 0x1FB, "actor +0x1FB keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80120A90Owner, data_25C) == 0x25C, "actor effect state slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn80120A90Owner, byte_26C) == 0x26C, "actor busy byte is retail +0x26C");
-_Static_assert(sizeof(Fn80120A90Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80120A90Data, owner_70) == 0x88, "owner at host +0x88, as ship_shot_transition_task reads it");
-_Static_assert(sizeof(Fn80120A90Data) == 0x90, "the effect state is 0x90 host bytes");
+_Static_assert(__builtin_offsetof(DiscoveryParticleTaskOwner, mode_168) == 0x168, "actor +0x168 keeps its retail offset");
+_Static_assert(__builtin_offsetof(DiscoveryParticleTaskOwner, timer_180) == 0x180, "actor +0x180 keeps its retail offset");
+_Static_assert(__builtin_offsetof(DiscoveryParticleTaskOwner, next_mode_208) == 0x208, "actor +0x208 keeps its retail offset");
+_Static_assert(__builtin_offsetof(DiscoveryParticleTaskOwner, state_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
+_Static_assert(sizeof(DiscoveryParticleTaskOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(DiscoveryParticleTaskState) == 0x88, "the effect state is 0x88 retail bytes");
+_Static_assert(__builtin_offsetof(DiscoveryParticleTaskState, owner_40) == 0x40, "the owner is retail +0x40");
+_Static_assert(__builtin_offsetof(DiscoveryParticleTaskLink, owner_08) == 0x08, "script state target is retail +0x08");
+_Static_assert(sizeof(DiscoveryParticleTaskLink) <= 0x320, "the script state is 0x320 bytes");
+_Static_assert(__builtin_offsetof(DiscoveryParticleTaskTask, link_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(sizeof(DiscoveryParticleTaskTask) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SbTama00RouteTaskTask, flags_18) == 0x18, "task flags at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(SbTama00RouteTaskTask, state_19) == 0x19, "task state at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(SbTama00RouteTaskTask, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(SbTama00RouteTaskData, owner_70) == 0x88, "owner at host +0x88, as ship_shot_transition_task reads it");
+_Static_assert(sizeof(SbTama00RouteTaskData) == 0x90, "the effect state is 0x90 host bytes");
 
 extern const f32 lbl_802B3200[5];
 extern u8 lbl_802B3214[];
 extern u8 lbl_802B3238[];
-extern const Fn8011FFF0Palette lbl_802B325C;
+extern const BeamQuadBuildPalette lbl_802B325C;
 extern const f32 lbl_802B326C[3];
 extern const f32 lbl_802B3278[3];
 extern const f32 lbl_802B3284[3];
@@ -370,14 +350,14 @@ extern u32 lbl_8034A030;
 
 extern void bspline_value_1d(void *,int,int,float *,float);
 extern int ship_shot_tama00_callback_true(void);
-extern void ship_shot_transition_task(Fn80120A90Owner *owner);
-extern s32 script_actor_step(Fn80120A90Owner *owner);
-extern void script_handler_install(Fn80120A90Owner *owner, s32 id, void *callback);
-extern void actor_script_state_free(Fn80120A90Owner *owner);
-extern void actor_script_state_create(Fn80120A90Task *task);
+extern void ship_shot_transition_task(FieldActor *owner);
+extern s32 script_actor_step(FieldActor *owner);
+extern void script_handler_install(FieldActor *owner, s32 id, void *callback);
+extern void actor_script_state_free(FieldActor *owner);
+extern void actor_script_state_create(SbTama00RouteTaskTask *task);
 extern void draw_context_pop(s32 value);
-extern s32 draw_context_push(Fn8011F000Context *context);
-extern void draw_context_init_default(Fn8011F000Context *context);
+extern s32 draw_context_push(DiscoveryParticleTaskContext *context);
+extern void draw_context_init_default(DiscoveryParticleTaskContext *context);
 extern void arena_free_list0(void *resource);
 extern void *arena_allocate_counted_list0(s32 heap, u32 size);
 extern u32 fn_8025A1A4(f32 value);
@@ -390,20 +370,20 @@ extern f32 angle_sine_16bit(s32 angle);
 extern f32 math_signed_sqrt(double value);
 extern void *memset(void *dst, int value, unsigned int size);
 
-s32 discovery_particle_task(Fn8011F000Task *task, Fn8011F000Work *work);
+s32 discovery_particle_task(DiscoveryParticleTaskTask *task, DiscoveryParticleTaskWork *work);
 void discovery_step_position(State *state);
-void discovery_step_child_scale(Fn8011F44CState *state);
-void discovery_particles_angle_walk(Fn8011F560Owner *owner);
-void discovery_particles_build_quads(Fn8011F8A8State *state);
-void discovery_particles_seed(Fn8011FC10State *state);
-void discovery_particles_rotate(Fn8011FE2CMesh *mesh);
-void beam_quad_build(f32 alpha, const Vec3f *start, const Vec3f *end, Fn8011FFF0Vertex *vertices, const Fn8011FFF0Palette *palette);
-void discovery_particles_move_fade(Fn801202C4State *state);
-void discovery_particles_segments(Fn8012048CState *state);
-void discovery_particles_spawn(Fn8012061CState *state);
-void discovery_effect_pass(Fn8012092CState *state);
+void discovery_step_child_scale(DiscoveryStepChildScaleState *state);
+void discovery_particles_angle_walk(DiscoveryParticlesAngleWalkOwner *owner);
+void discovery_particles_build_quads(DiscoveryParticlesBuildQuadsState *state);
+void discovery_particles_seed(DiscoveryParticlesSeedState *state);
+void discovery_particles_rotate(DiscoveryParticlesRotateMesh *mesh);
+void beam_quad_build(f32 alpha, const Vec3f *start, const Vec3f *end, BeamQuadBuildVertex *vertices, const BeamQuadBuildPalette *palette);
+void discovery_particles_move_fade(DiscoveryParticlesMoveFadeState *state);
+void discovery_particles_segments(DiscoveryParticlesSegmentsState *state);
+void discovery_particles_spawn(DiscoveryParticlesSpawnState *state);
+void discovery_effect_pass(DiscoveryEffectPassState *state);
 void vec3_lerp_points(Vec3f *out, f32 t, Vec3f *start, Vec3f *end);
-void sb_tama00_route_task(Fn80120A90Task *task);
+void sb_tama00_route_task(SbTama00RouteTaskTask *task);
 
 /* --- 0x8011F000: discovery particle effect task --- */
 
@@ -447,22 +427,22 @@ void sb_tama00_route_task(Fn80120A90Task *task);
  *   the family until PR #71 (docs/game/world-map.md, "Discoveries"; docs/lessons-learned.md,
  *   the discovery effect's 0x88-byte state).
  */
-s32 discovery_particle_task(Fn8011F000Task *task, Fn8011F000Work *work)
+s32 discovery_particle_task(DiscoveryParticleTaskTask *task, DiscoveryParticleTaskWork *work)
 {
-    Fn8011F000Owner *owner = (Fn8011F000Owner *)HOST(((Fn8011F000Link *)HOST(task->link_1D8))->owner_08);
-    Fn8011F000State *state;
-    Fn8011F000Vertex *vertex;
+    DiscoveryParticleTaskOwner *owner = (DiscoveryParticleTaskOwner *)HOST(((DiscoveryParticleTaskLink *)HOST(task->link_1D8))->owner_08);
+    DiscoveryParticleTaskState *state;
+    DiscoveryParticleTaskVertex *vertex;
     s32 count;
     s32 i;
-    Fn8011F000Context context;
+    DiscoveryParticleTaskContext context;
 
     if (owner == 0) {
         return 0;
     }
-    state = (Fn8011F000State *)HOST(owner->state_25C);
+    state = (DiscoveryParticleTaskState *)HOST(owner->state_25C);
     switch (owner->mode_168) {
     case 0: {
-        Fn8011F000State *fresh = (Fn8011F000State *)HOST(work->buffer_1C);
+        DiscoveryParticleTaskState *fresh = (DiscoveryParticleTaskState *)HOST(work->buffer_1C);
 
         owner->state_25C = GUEST(fresh);
         fresh->flags_00 = 0x011E0105;
@@ -503,7 +483,7 @@ s32 discovery_particle_task(Fn8011F000Task *task, Fn8011F000Work *work)
                 draw_context_push(&context);
             }
             count = state->vertex_count_24;
-            vertex = (Fn8011F000Vertex *)HOST(state->vertices_1C);
+            vertex = (DiscoveryParticleTaskVertex *)HOST(state->vertices_1C);
             primitive_begin_coloured_strip_3d(1);
             for (i = 0; i < count; i++) {
                 primitive_draw_coloured_strip_3d(vertex++, 4);
@@ -604,14 +584,14 @@ void discovery_step_position(State *state) {
  * Otherwise the decomp unit through its transforms, unchanged.
  */
 
-void discovery_step_child_scale(Fn8011F44CState *state)
+void discovery_step_child_scale(DiscoveryStepChildScaleState *state)
 {
-    Fn8011F44CChild *child;
+    DiscoveryStepChildScaleChild *child;
     f32 progress;
     f32 sample;
     f32 value;
 
-    child = (Fn8011F44CChild *)HOST(state->child_40);
+    child = (DiscoveryStepChildScaleChild *)HOST(state->child_40);
     if (state->frame_08 < 0) {
         progress = 0.0f;
     } else {
@@ -660,12 +640,12 @@ void discovery_step_child_scale(Fn8011F44CState *state)
 
 #pragma STDC FP_CONTRACT ON /* skies: on */
 
-void discovery_particles_angle_walk(Fn8011F560Owner *owner)
+void discovery_particles_angle_walk(DiscoveryParticlesAngleWalkOwner *owner)
 {
     s32 sums[3];
     s32 *sum_base = sums;
     s32 count = owner->count_24;
-    Fn8011F560Node *node = (Fn8011F560Node *)HOST(owner->nodes_20);
+    DiscoveryParticlesAngleWalkNode *node = (DiscoveryParticlesAngleWalkNode *)HOST(owner->nodes_20);
     s32 *values;
     const f32 *axis = lbl_802B3278;
     s32 *value;
@@ -760,7 +740,7 @@ void discovery_particles_angle_walk(Fn8011F560Owner *owner)
 
 #pragma STDC FP_CONTRACT ON /* skies: on */
 
-static inline u32 fn_8011F8A8_fade(Fn8011F8A8State *state, const u32 *source) {
+static inline u32 fn_8011F8A8_fade(DiscoveryParticlesBuildQuadsState *state, const u32 *source) {
     f32 factor;
     u32 color;
     u32 alpha;
@@ -775,11 +755,11 @@ static inline u32 fn_8011F8A8_fade(Fn8011F8A8State *state, const u32 *source) {
     return alpha | (color & 0x00FFFFFF);
 }
 
-void discovery_particles_build_quads(Fn8011F8A8State *state) {
+void discovery_particles_build_quads(DiscoveryParticlesBuildQuadsState *state) {
     s32 count;
-    Fn8011F8A8Input *input;
-    Fn8011F8A8Vertex *current;
-    Fn8011F8A8Vertex *vertex;
+    DiscoveryParticlesBuildQuadsInput *input;
+    DiscoveryParticlesBuildQuadsVertex *current;
+    DiscoveryParticlesBuildQuadsVertex *vertex;
     const f32 *offset;
     u32 color;
     f32 ten;
@@ -793,8 +773,8 @@ void discovery_particles_build_quads(Fn8011F8A8State *state) {
 
     offset = lbl_802B3284;
     count = state->count_24;
-    input = (Fn8011F8A8Input *)HOST(state->inputs_20);
-    vertex = (Fn8011F8A8Vertex *)HOST(state->vertices_1C);
+    input = (DiscoveryParticlesBuildQuadsInput *)HOST(state->inputs_20);
+    vertex = (DiscoveryParticlesBuildQuadsVertex *)HOST(state->vertices_1C);
     tenth = 0.1;
     ten = 10.0f;
     step = 1.0f / 60.0f;
@@ -905,12 +885,12 @@ static const f32 lbl_8034A038_8011FC10 = 0.0f;
  *   Grave discovery played through in the port and in Dolphin after the state's layout fix
  *   (PR #71; docs/lessons-learned.md).
  */
-void discovery_particles_seed(Fn8011FC10State *state)
+void discovery_particles_seed(DiscoveryParticlesSeedState *state)
 {
     s32 i;
-    Fn8011FC10Input *input;
-    Fn8011FC10Vertex *current;
-    Fn8011FC10Vertex *vertex;
+    DiscoveryParticlesSeedInput *input;
+    DiscoveryParticlesSeedVertex *current;
+    DiscoveryParticlesSeedVertex *vertex;
     u32 *randomValues;
     s32 j;
     s32 randomNumber;
@@ -927,8 +907,8 @@ void discovery_particles_seed(Fn8011FC10State *state)
 
     color = lbl_8034A030 & 0x00FFFFFF; /* skies: retail cleared byte 0, the alpha */
     i = state->count;
-    vertex = (Fn8011FC10Vertex *)HOST(state->vertices);
-    input = (Fn8011FC10Input *)HOST(state->inputs);
+    vertex = (DiscoveryParticlesSeedVertex *)HOST(state->vertices);
+    input = (DiscoveryParticlesSeedInput *)HOST(state->inputs);
     half = lbl_8034A0A8;
     zero = lbl_8034A038_8011FC10;
     scale = lbl_8034A068;
@@ -1019,11 +999,11 @@ void discovery_particles_seed(Fn8011FC10State *state)
  * Confirmed: faulted at the retail address 0x802B322C after the Pirate's Grave discovery
  *   until PR #71 (docs/lessons-learned.md; docs/game/world-map.md, "Discoveries").
  */
-void discovery_particles_rotate(Fn8011FE2CMesh *mesh)
+void discovery_particles_rotate(DiscoveryParticlesRotateMesh *mesh)
 {
     s32 count;
-    Fn8011FE2CVertex *vertex;
-    Fn8011FE2CNode *node;
+    DiscoveryParticlesRotateVertex *vertex;
+    DiscoveryParticlesRotateNode *node;
     f32 sa;
     f32 ca;
     f32 sb;
@@ -1043,11 +1023,11 @@ void discovery_particles_rotate(Fn8011FE2CMesh *mesh)
     f32 y3;
     f32 z1;
     s32 i;
-    Fn8011FE2CVertex *v;
+    DiscoveryParticlesRotateVertex *v;
 
     count = mesh->count_24;
-    vertex = (Fn8011FE2CVertex *)HOST(mesh->vertices_1C);
-    node = (Fn8011FE2CNode *)HOST(mesh->nodes_20);
+    vertex = (DiscoveryParticlesRotateVertex *)HOST(mesh->vertices_1C);
+    node = (DiscoveryParticlesRotateNode *)HOST(mesh->nodes_20);
     do {
         sa = angle_sine_16bit(node->pitch_2C);
         ca = angle_cosine_16bit(node->pitch_2C);
@@ -1094,9 +1074,9 @@ void discovery_particles_rotate(Fn8011FE2CMesh *mesh)
  * Side effects: writes the vertices.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void beam_quad_build(f32 alpha, const Vec3f *start, const Vec3f *end, Fn8011FFF0Vertex *vertices, const Fn8011FFF0Palette *palette)
+void beam_quad_build(f32 alpha, const Vec3f *start, const Vec3f *end, BeamQuadBuildVertex *vertices, const BeamQuadBuildPalette *palette)
 {
-    Fn8011FFF0Palette colors;
+    BeamQuadBuildPalette colors;
     f32 dx;
     f32 dy;
     f32 dz;
@@ -1208,16 +1188,16 @@ static inline f32 faded_velocity(f32 velocity, f32 fraction)
  * Side effects: updates each particle's position and fade.
  * Confirmed: seen in the port since PR #71 (docs/game/world-map.md, "Discoveries").
  */
-void discovery_particles_move_fade(Fn801202C4State *state)
+void discovery_particles_move_fade(DiscoveryParticlesMoveFadeState *state)
 {
     u32 count;
-    Fn801202C4Particle *particle;
+    DiscoveryParticlesMoveFadeParticle *particle;
     f32 fraction;
     s32 start;
     f32 *position;
     f32 *velocity;
 
-    particle = (Fn801202C4Particle *)HOST(state->particles_20);
+    particle = (DiscoveryParticlesMoveFadeParticle *)HOST(state->particles_20);
     count = state->count_24;
     if (state->flags_00 & 0x40000) {
         do {
@@ -1283,17 +1263,17 @@ void discovery_particles_move_fade(Fn801202C4State *state)
  * Side effects: writes a coloured segment per particle into the vertex array.
  * Confirmed: seen in the port since PR #71 (docs/game/world-map.md, "Discoveries").
  */
-void discovery_particles_segments(Fn8012048CState *state)
+void discovery_particles_segments(DiscoveryParticlesSegmentsState *state)
 {
     s32 count = state->count_24;
-    Fn8012048CParticle *particle = (Fn8012048CParticle *)HOST(state->particles_20);
-    Fn8011FFF0Vertex *vertices = (Fn8011FFF0Vertex *)HOST(state->vertices_1C);
+    DiscoveryParticlesSegmentsParticle *particle = (DiscoveryParticlesSegmentsParticle *)HOST(state->particles_20);
+    BeamQuadBuildVertex *vertices = (BeamQuadBuildVertex *)HOST(state->vertices_1C);
     f32 end[3];
     u32 flags;
     s32 delta;
     s32 distance;
     f32 alpha;
-    const Fn8011FFF0Palette *palette;
+    const BeamQuadBuildPalette *palette;
     f32 *position;
     f32 *velocity;
     f32 *dst;
@@ -1315,7 +1295,7 @@ void discovery_particles_segments(Fn8012048CState *state)
             alpha = 1.0f - particle->fade_18;
         }
         if (flags & 0x1000000) {
-            palette = (const Fn8011FFF0Palette *)particle->rgba_54;
+            palette = (const BeamQuadBuildPalette *)particle->rgba_54;
         } else {
             palette = 0;
         }
@@ -1376,12 +1356,12 @@ void discovery_particles_segments(Fn8012048CState *state)
  * Confirmed: the Pirate's Grave discovery crashed here (owner read at a host offset) until
  *   PR #71 (docs/lessons-learned.md; docs/game/world-map.md, "Discoveries").
  */
-void discovery_particles_spawn(Fn8012061CState *state)
+void discovery_particles_spawn(DiscoveryParticlesSpawnState *state)
 {
     s32 count = state->count_24;
-    f32 *position = ((Fn8012061CInput *)HOST(state->input_40))->position_38;
+    f32 *position = ((DiscoveryParticlesSpawnInput *)HOST(state->input_40))->position_38;
     const f32 *acceleration = lbl_802B326C;
-    Fn8012061COutput *output = (Fn8012061COutput *)HOST(state->output_20);
+    DiscoveryParticlesSpawnOutput *output = (DiscoveryParticlesSpawnOutput *)HOST(state->output_20);
     f32 max = 5.0f;
     f32 inverse;
     f32 x, y, z;
@@ -1483,14 +1463,14 @@ void discovery_particles_spawn(Fn8012061CState *state)
  *   docs/lessons-learned.md "Scan every caller"); the effect state's layout was fixed when the
  *   Pirate's Grave discovery crashed in this family (PR #71, "Play the game to find crashes").
  */
-void discovery_effect_pass(Fn8012092CState *state)
+void discovery_effect_pass(DiscoveryEffectPassState *state)
 {
     void *entry;
     void *current;
     s32 count;
     s32 i;
     s32 frame;
-    Fn8011F000Context context;
+    DiscoveryParticleTaskContext context;
 
     if (state->frame_18 != 0) {
         discovery_particles_move_fade(state);
@@ -1575,45 +1555,45 @@ void vec3_lerp_points(Vec3f *out, f32 t, Vec3f *start, Vec3f *end) {
  * and the script state and sets the kill flag.
  */
 
-void sb_tama00_route_task(Fn80120A90Task *task)
+void sb_tama00_route_task(SbTama00RouteTaskTask *task)
 {
-    Fn80120A90Owner *owner = task->owner_24;
-    Fn80120A90Data *data = HOST(owner->data_25C);
+    FieldActor *owner = task->owner_24;
+    SbTama00RouteTaskData *data = HOST(owner->slots_25C);
     s32 state;
     if ((task->flags_18 & 0x20) != 0) task->state_19 = 0xFF;
     state = task->state_19;
     switch (state) {
     case 0:
         task->timer_1B = 0xFA;
-        owner->byte_26C = 1;
-        data = arena_allocate_counted_list0(1, sizeof(Fn80120A90Data));
-        memset(data, 0, sizeof(Fn80120A90Data));
-        owner->data_25C = GUEST(data);
-        owner->byte_1FA = 0;
+        owner->marker_26C = 1;
+        data = arena_allocate_counted_list0(1, sizeof(SbTama00RouteTaskData));
+        memset(data, 0, sizeof(SbTama00RouteTaskData));
+        owner->slots_25C = GUEST(data);
+        owner->pending = 0;
         actor_script_state_create(task);
         script_handler_install(owner, 0, ship_shot_tama00_callback_true);
         script_handler_install(owner, 0x0D, ship_shot_tama00_callback_true);
-        ((Fn80120A90Sub *)HOST(owner->sub_1D8))->field_1A0 = 0;
+        ((SbTama00RouteTaskSub *)HOST(owner->node_1D8))->field_1A0 = 0;
         task->state_19 = 1;
         break;
     case 1:
         script_actor_step(owner);
-        if (owner->byte_1FB == 1) { memset(data, 0, sizeof(Fn80120A90Data)); owner->byte_1FB = 0; }
-        if (owner->byte_1EC != 0) {
-            owner->byte_1FA = 1; task->state_19 = 2; data->value_0C = owner->byte_1F1;
+        if (owner->active == 1) { memset(data, 0, sizeof(SbTama00RouteTaskData)); owner->active = 0; }
+        if (owner->enabled_1EC != 0) {
+            owner->pending = 1; task->state_19 = 2; data->value_0C = owner->secondary;
         }
         break;
     case 2:
-        if (owner->byte_1FA == 1) { data->owner_70 = owner; owner->byte_1FA = 0; }
+        if (owner->pending == 1) { data->owner_70 = owner; owner->pending = 0; }
         script_actor_step(owner); ship_shot_transition_task(owner);
         if ((data->flags_00 & 0x80000000) != 0) {
-            owner->byte_1EC = 0; owner->byte_1FB = 1; task->state_19 = 1;
+            owner->enabled_1EC = 0; owner->active = 1; task->state_19 = 1;
         }
         break;
     case 0xFE:
         break;
     case 0xFF:
-        if (owner->data_25C != 0) { arena_free_list0(HOST(owner->data_25C)); owner->data_25C = 0; }
+        if (owner->slots_25C != 0) { arena_free_list0(HOST(owner->slots_25C)); owner->slots_25C = 0; }
         actor_script_state_free(owner); task->flags_18 |= 0x40; break;
     default: break;
     }

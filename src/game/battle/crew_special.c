@@ -17,12 +17,6 @@ typedef unsigned short u16;
 typedef unsigned int u32;
 typedef unsigned char u8;
 
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-
 typedef struct Angles {
     s32 x;
     s32 y;
@@ -56,45 +50,45 @@ typedef struct Payload {
     State *state;
 } Payload;
 
-typedef struct Fn80072318Record16 {
+typedef struct BattleAnimationTrackCopyRecord16 {
     u32 words_00[4];
-} Fn80072318Record16;
+} BattleAnimationTrackCopyRecord16;
 
-typedef struct Fn80072318Record24 {
+typedef struct BattleAnimationTrackCopyRecord24 {
     u32 words_00[6];
-} Fn80072318Record24;
+} BattleAnimationTrackCopyRecord24;
 
-typedef struct Fn80072318Set {
+typedef struct BattleAnimationTrackCopySet {
     GuestPtr entries_00;
     u32 word_04;
     u16 half_08;
     u16 format_0A;
-} Fn80072318Set;
+} BattleAnimationTrackCopySet;
 
-typedef struct Fn80072770Payload Fn80072770Payload;
-typedef struct Fn80072770TableEntry {
+typedef struct BattleStateUnwrapRotationKeysPayload BattleStateUnwrapRotationKeysPayload;
+typedef struct BattleStateUnwrapRotationKeysTableEntry {
     u8 pad_00[4];
     s32 data_04;
     u8 pad_08[4];
     s32 active_0C;
-} Fn80072770TableEntry;
+} BattleStateUnwrapRotationKeysTableEntry;
 
-typedef struct Fn80072770TableEntry3 {
+typedef struct BattleStateUnwrapRotationKeysTableEntry3 {
     u8 pad_00[4];
     s32 data_04;
     u8 pad_08[8];
     s32 active_10;
     u8 pad_14[4];
-} Fn80072770TableEntry3;
+} BattleStateUnwrapRotationKeysTableEntry3;
 
-typedef struct Fn80072770Result {
+typedef struct BattleStateUnwrapRotationKeysResult {
     GuestPtr table;
     s32 value_04;
     u16 value_08;
     u16 mode_0A;
-} Fn80072770Result;
+} BattleStateUnwrapRotationKeysResult;
 
-typedef struct Fn80072770State {
+typedef struct BattleStateUnwrapRotationKeysState {
     u8 pad_00[0x74];
     s32 source_74;
     s32 source_78;
@@ -102,66 +96,53 @@ typedef struct Fn80072770State {
     f32 frame_80;
     u8 pad_84[0x10];
     u8 records_94[0x3C];
-    Fn80072770Result result_D0;
+    BattleStateUnwrapRotationKeysResult result_D0;
     u8 pad_DC[0x78];
     GuestPtr table_154;
-} Fn80072770State;
+} BattleStateUnwrapRotationKeysState;
 
-typedef struct Fn80072770Payload {
+typedef struct BattleStateUnwrapRotationKeysPayload {
     u8 pad_00[0x14];
     s16 count_14;
     u8 pad_16[0x36];
-    Fn80072770State *state_4C;
-} Fn80072770Payload;
+    BattleStateUnwrapRotationKeysState *state_4C;
+} BattleStateUnwrapRotationKeysPayload;
 
-typedef struct Anim80072B3C {
+typedef struct BattleAnimationTrackApplyRecordAnim {
     u32 tracks_00;
     u32 frame_count_04;
     u16 channel_mask_08;
     u16 flags_0A;
-} Anim80072B3C;
+} BattleAnimationTrackApplyRecordAnim;
 
-typedef struct Fn80072F10Object {
+typedef struct BattleReloadSampleBanksObject {
     u8 pad_00[0x07];
     s8 flag_07;
     u8 pad_08[0x20];
     int resource_28;
     int resource_2c;
-} Fn80072F10Object;
-
-typedef struct RenderState {
-    u8 pad_000[0x18];
-    s16 field_018;
-    s16 field_01A;
-    u8 pad_01C[0xD0];
-    u32 flags_0EC;
-    u8 pad_0F0[0x64];
-    GuestPtr resource_154;
-    GuestPtr resource_158;
-    u8 pad_15C[0x13C];
-    GuestPtr resource_298;
-} RenderState;
+} BattleReloadSampleBanksObject;
 
 typedef struct ActorPayload {
     u8 pad_00[0x10];
     GuestPtr field_10;
     u8 pad_14[0x38];
-    RenderState *render_4C;
+    BattleState *render_4C;
 } ActorPayload;
 
-typedef struct Actor_80073164 {
+typedef struct BattleCommandCrewWazaTaskActor {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 pad_19[0x0B];
     ActorPayload *payload_24;
-} Actor_80073164;
+} BattleCommandCrewWazaTaskActor;
 
 typedef struct LimitRecord {
     u8 pad_00[0x14];
     s16 limit_14;
 } LimitRecord;
 
-typedef struct Payload_80073164 {
+typedef struct BattleCommandCrewWazaTaskPayload {
     u8 pad_00[4];
     s16 counter_04;
     u8 flags_06;
@@ -169,69 +150,69 @@ typedef struct Payload_80073164 {
     s8 entries_08[0x20];
     s32 resource_28;
     s32 resource_2C;
-    Actor_80073164 *actor_30;
+    BattleCommandCrewWazaTaskActor *actor_30;
     LimitRecord *limit_34;
-} Payload_80073164;
+} BattleCommandCrewWazaTaskPayload;
 
 typedef struct Task {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Payload_80073164 *payload_24;
+    BattleCommandCrewWazaTaskPayload *payload_24;
 } Task;
 
-typedef struct Fn80073C44State {
+typedef struct BattleObjectsApplySideModeState {
     u8 index_00;
     char pad_01[0x163];
     f32 value_164;
-} Fn80073C44State;
+} BattleObjectsApplySideModeState;
 
-typedef struct Fn80073C44Inner {
+typedef struct BattleObjectsApplySideModeInner {
     char pad_00[0x4C];
-    Fn80073C44State *state_4C;
-} Fn80073C44Inner;
+    BattleObjectsApplySideModeState *state_4C;
+} BattleObjectsApplySideModeInner;
 
-typedef struct fn_80073DD0_model {
+typedef struct BattleNinjaTreesSwapModelsModel {
     u32 word0;
     u32 word4;
-} fn_80073DD0_model;
+} BattleNinjaTreesSwapModelsModel;
 
-typedef struct fn_80073DD0_node {
+typedef struct BattleNinjaTreesSwapModelsNode {
     u32 word0;
     GuestPtr word4;
     u8 pad8[0x24];
     GuestPtr child2c;
     GuestPtr child30;
-} fn_80073DD0_node;
+} BattleNinjaTreesSwapModelsNode;
 
-typedef struct Fn800740D0Node {
+typedef struct BattleNinjaTreeCountObjectsNode {
     char pad_00[0x2C];
     GuestPtr child_2c;
     GuestPtr child_30;
-} Fn800740D0Node;
+} BattleNinjaTreeCountObjectsNode;
 
-typedef struct Fn800743BCNode {
+typedef struct BattleNinjaTreeCopyToArrayNode {
     char pad_00[0x2C];
     GuestPtr child_2c;
     GuestPtr sibling_30;
-} Fn800743BCNode;
+} BattleNinjaTreeCopyToArrayNode;
 
-typedef struct Fn800749DCNode {
+typedef struct BattleChainSumFirstChildrenNode {
     u8 pad_00[0x0C];
     f32 value_0C;
     u8 pad_10[0x1C];
     GuestPtr child_2C;
     u8 pad_30[4];
-} Fn800749DCNode;
+} BattleChainSumFirstChildrenNode;
 
-typedef struct Fn80074A3CNode {
+typedef struct BattleNinjaTreeFirstModelNode {
     unsigned int field_00;
     GuestPtr field_04;
     char pad_08[0x24];
     GuestPtr child_2c;
     GuestPtr child_30;
-} Fn80074A3CNode;
+} BattleNinjaTreeFirstModelNode;
 
 typedef struct Fn80074A3CNode_80074D78 Fn80074A3CNode_80074D78;
 
@@ -267,13 +248,13 @@ typedef struct Node {
     GuestPtr right;
 } Node;
 
-typedef struct Fn8007578CNode {
+typedef struct BattleNinjaTreeShowOrHideNode {
     unsigned int flags_00;
     GuestPtr field_04;
     char pad_08[0x24];
     GuestPtr child_2c;
     GuestPtr child_30;
-} Fn8007578CNode;
+} BattleNinjaTreeShowOrHideNode;
 
 typedef struct IndexedStateRecord {
     s16 field_00;
@@ -286,58 +267,39 @@ typedef struct IndexedStateRecord {
     u32 field_14;
 } IndexedStateRecord;
 
-typedef struct State80075C70 {
-    unsigned char pad_00[0x64];
-    s16 value_64;
-    unsigned char pad_66[0x76];
-    GuestPtr records_DC;
-    unsigned char pad_E0[0x10];
-    u32 flags_F0;
-    unsigned char pad_F4[0x110];
-    s16 alternate_204;
-} State80075C70;
-
-typedef struct Middle80075C70 {
-    unsigned char pad_00[0x4C];
-    State80075C70 *state_4C;
-} Middle80075C70;
-
 _Static_assert(sizeof(Entry16) == 0x10, "format-2 keys are 0x10 retail bytes");
 _Static_assert(sizeof(Entry24) == 0x18, "format-3 keys are 0x18 retail bytes");
 _Static_assert(__builtin_offsetof(State, format) == 0xDA, "the battle state keeps retail layout");
 _Static_assert(__builtin_offsetof(Payload, state) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(sizeof(Fn80072318Record16) == 0x10, "format-2 keys are 0x10 retail bytes");
-_Static_assert(sizeof(Fn80072318Record24) == 0x18, "format-3 keys are 0x18 retail bytes");
-_Static_assert(sizeof(Fn80072318Set) == 0xC, "the animation record is 0xC retail bytes");
-_Static_assert(sizeof(Fn80072770Result) == 0xC, "the animation record is 0xC retail bytes");
-_Static_assert(__builtin_offsetof(Fn80072770State, table_154) == 0x154, "the battle state keeps retail layout");
-_Static_assert(__builtin_offsetof(Fn80072770Payload, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(sizeof(Anim80072B3C) == 0xC, "the animation record is 0xC retail bytes");
-_Static_assert(__builtin_offsetof(RenderState, resource_298) == 0x298, "the state's +0x298 is retail");
+_Static_assert(sizeof(BattleAnimationTrackCopyRecord16) == 0x10, "format-2 keys are 0x10 retail bytes");
+_Static_assert(sizeof(BattleAnimationTrackCopyRecord24) == 0x18, "format-3 keys are 0x18 retail bytes");
+_Static_assert(sizeof(BattleAnimationTrackCopySet) == 0xC, "the animation record is 0xC retail bytes");
+_Static_assert(sizeof(BattleStateUnwrapRotationKeysResult) == 0xC, "the animation record is 0xC retail bytes");
+_Static_assert(__builtin_offsetof(BattleStateUnwrapRotationKeysState, table_154) == 0x154, "the battle state keeps retail layout");
+_Static_assert(__builtin_offsetof(BattleStateUnwrapRotationKeysPayload, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(sizeof(BattleAnimationTrackApplyRecordAnim) == 0xC, "the animation record is 0xC retail bytes");
 _Static_assert(__builtin_offsetof(ActorPayload, render_4C) == 0x50, "the battle state is host +0x50");
-_Static_assert(__builtin_offsetof(Actor_80073164, payload_24) == __builtin_offsetof(SkiesTask, slots),
+_Static_assert(__builtin_offsetof(BattleCommandCrewWazaTaskActor, payload_24) == __builtin_offsetof(SkiesTask, slots),
                "the battle object is slot 0 of the host task header");
 _Static_assert(__builtin_offsetof(Task, payload_24) == __builtin_offsetof(SkiesTask, slots),
                "the payload is slot 0 of the host task header");
-_Static_assert(sizeof(Payload_80073164) == 0x40, "battle_command_crew_waza_start allocates this host view");
-_Static_assert(sizeof(fn_80073DD0_node) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
-_Static_assert(__builtin_offsetof(fn_80073DD0_node, child2c) == 0x2C, "Ninja object child is retail +0x2C");
-_Static_assert(__builtin_offsetof(fn_80073DD0_node, child30) == 0x30, "Ninja object sibling is retail +0x30");
-_Static_assert(__builtin_offsetof(Fn800740D0Node, child_2c) == 0x2C, "Ninja object child is retail +0x2C");
-_Static_assert(__builtin_offsetof(Fn800740D0Node, child_30) == 0x30, "Ninja object sibling is retail +0x30");
-_Static_assert(sizeof(Fn800743BCNode) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
-_Static_assert(__builtin_offsetof(Fn800743BCNode, child_2c) == 0x2C, "Ninja object child is retail +0x2C");
-_Static_assert(__builtin_offsetof(Fn800743BCNode, sibling_30) == 0x30, "Ninja object sibling is retail +0x30");
-_Static_assert(sizeof(Fn800749DCNode) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
-_Static_assert(__builtin_offsetof(Fn800749DCNode, child_2C) == 0x2C, "Ninja object child is retail +0x2C");
-_Static_assert(sizeof(Fn80074A3CNode) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
+_Static_assert(sizeof(BattleCommandCrewWazaTaskPayload) == 0x40, "battle_command_crew_waza_start allocates this host view");
+_Static_assert(sizeof(BattleNinjaTreesSwapModelsNode) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
+_Static_assert(__builtin_offsetof(BattleNinjaTreesSwapModelsNode, child2c) == 0x2C, "Ninja object child is retail +0x2C");
+_Static_assert(__builtin_offsetof(BattleNinjaTreesSwapModelsNode, child30) == 0x30, "Ninja object sibling is retail +0x30");
+_Static_assert(__builtin_offsetof(BattleNinjaTreeCountObjectsNode, child_2c) == 0x2C, "Ninja object child is retail +0x2C");
+_Static_assert(__builtin_offsetof(BattleNinjaTreeCountObjectsNode, child_30) == 0x30, "Ninja object sibling is retail +0x30");
+_Static_assert(sizeof(BattleNinjaTreeCopyToArrayNode) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
+_Static_assert(__builtin_offsetof(BattleNinjaTreeCopyToArrayNode, child_2c) == 0x2C, "Ninja object child is retail +0x2C");
+_Static_assert(__builtin_offsetof(BattleNinjaTreeCopyToArrayNode, sibling_30) == 0x30, "Ninja object sibling is retail +0x30");
+_Static_assert(sizeof(BattleChainSumFirstChildrenNode) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
+_Static_assert(__builtin_offsetof(BattleChainSumFirstChildrenNode, child_2C) == 0x2C, "Ninja object child is retail +0x2C");
+_Static_assert(sizeof(BattleNinjaTreeFirstModelNode) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
 _Static_assert(__builtin_offsetof(Node, left) == 0x2C, "Ninja object child is retail +0x2C");
 _Static_assert(__builtin_offsetof(Node, right) == 0x30, "Ninja object sibling is retail +0x30");
-_Static_assert(sizeof(Fn8007578CNode) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
-_Static_assert(__builtin_offsetof(Fn8007578CNode, child_2c) == 0x2C, "Ninja object child is retail +0x2C");
-_Static_assert(__builtin_offsetof(Fn8007578CNode, child_30) == 0x30, "Ninja object sibling is retail +0x30");
-_Static_assert(__builtin_offsetof(State80075C70, alternate_204) == 0x204, "the battle state keeps retail layout");
-_Static_assert(__builtin_offsetof(Middle80075C70, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(sizeof(BattleNinjaTreeShowOrHideNode) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
+_Static_assert(__builtin_offsetof(BattleNinjaTreeShowOrHideNode, child_2c) == 0x2C, "Ninja object child is retail +0x2C");
+_Static_assert(__builtin_offsetof(BattleNinjaTreeShowOrHideNode, child_30) == 0x30, "Ninja object sibling is retail +0x30");
 
 extern char battle_sample_bank_strings[];
 extern char battle_enemy_model_format[];
@@ -353,22 +315,22 @@ extern const float lbl_80348A68;
 extern void motion_sampler_scale_channel(void *out, u32 flag);
 extern void motion_sampler_rotation_channel(void *out, u32 flag);
 extern void motion_sampler_position_channel(void *out, u32 flag);
-extern void motion_sampler_select(Anim80072B3C *anim, f32 frame);
-extern void battle_match_dispatch_list_nodes(Actor_80073164 *, s32, s32, void *, void *);
+extern void motion_sampler_select(BattleAnimationTrackApplyRecordAnim *anim, f32 frame);
+extern void battle_match_dispatch_list_nodes(BattleCommandCrewWazaTaskActor *, s32, s32, void *, void *);
 extern void battle_actor_mask_clear_low(void);
 extern void battle_actor_mask_set_low(void);
 extern int battle_object_is_ma_model(SkiesTask *object);
 extern void battle_character_finish_history_entry(void *);
 extern int battle_characters_on_opposite_sides(int index, SkiesTask *object);
-extern int battle_actor_find_record(Middle80075C70 *middle, s16 mode, s16 variant);
-extern void battle_character_remove_from_registry(Actor_80073164 *);
-extern Actor_80073164 *battle_character_find_by_id_or_first(s32);
+extern int battle_actor_find_record(BattleObject *middle, s16 mode, s16 variant);
+extern void battle_character_remove_from_registry(BattleCommandCrewWazaTaskActor *);
+extern BattleCommandCrewWazaTaskActor *battle_character_find_by_id_or_first(s32);
 extern void battle_character_attach_records(const char *, const char *);
 extern void battle_status_window_reset_forward(void);
 extern void battle_stv_release_cached_bank(void);
 extern void battle_stv_load_task_create_default(void);
 extern void battle_stv_load_task_create_indexed(s32, s32);
-extern void battle_effect_broadcast_to_related(s32, s32, Actor_80073164 *, s32, s32);
+extern void battle_effect_broadcast_to_related(s32, s32, BattleCommandCrewWazaTaskActor *, s32, s32);
 extern s16 bit_array_set_clear_test(s16 index, u32 *selection, int mode);
 extern s32 arena_allocate_filled(void **entries, s32 size, u8 mode);
 extern void battle_resource_directory_prefix(void *arg0, void *arg1);
@@ -396,32 +358,32 @@ extern void light_bank2_to_view_space(void);
 extern f32 angle_cosine_16bit(s32 angle);
 extern f32 angle_sine_16bit(s32 angle);
 extern f32 math_signed_sqrt(double);
-extern void render_matrix_transform_point(s32 arg0, Vec3f *arg1, Vec3f *arg2);
-extern void render_matrix_translate(s32 arg0, f32 arg1, f32 arg2, f32 arg3);
-extern void render_matrix_set_identity(s32 arg0);
+extern void render_matrix_transform_point(s32 matrix, Vec3f *arg1, Vec3f *arg2);
+extern void render_matrix_translate(s32 matrix, f32 arg1, f32 arg2, f32 arg3);
+extern void render_matrix_set_identity(s32 matrix);
 extern void vector_normalise(Vec3f *vec);
 extern void render_matrix_pop(void);
 extern void render_matrix_push(void);
 extern void *memset(void *destination, s32 value, unsigned int size);
 
 s32 heading_between_xz_points(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
-s32 battle_heading_to_point(f32 *arg0, f32 arg1, f32 arg2);
+s32 battle_heading_to_point(f32 *owner, f32 arg1, f32 arg2);
 void battle_vector_add(float *arg0, float *arg1);
 void battle_vector_copy(float *src, float *dst);
 void position_offset_along_angles(Vec3f *out, Vec3f *pos, f32 scale, s32 *angles);
-f32 battle_distance_xz(f32 *arg0, f32 *arg1);
+f32 battle_distance_xz(f32 *origin, f32 *arg1);
 f32 battle_distance_3d(f32 *arg0, f32 *arg1);
 void direction_angles_from_b_to_a(void *arg0, Vec3f *arg1, Vec3f *arg2);
 void direction_angles_from_a_to_b(void *arg0, Vec3f *arg1, Vec3f *arg2);
 void direction_to_angles(Angles *angles, Vec3f *vector);
 void battle_vector_normalise(Vec3f *arg0);
 void battle_state_free_rotation_track(SkiesTask *actor);
-void battle_animation_track_copy(Fn80072318Set *source, Fn80072318Set *destination, int count_wide);
+void battle_animation_track_copy(BattleAnimationTrackCopySet *source, BattleAnimationTrackCopySet *destination, int count_wide);
 void battle_state_unwrap_rotation_keys(SkiesTask *task);
-u32 battle_animation_track_apply_record(void *unused, f32 frame, Anim80072B3C *anim, void *arg2, void *arg3, void *arg4, s32 index);
+u32 battle_animation_track_apply_record(void *unused, f32 frame, BattleAnimationTrackApplyRecordAnim *anim, void *arg2, void *arg3, void *arg4, s32 index);
 int battle_enemy_model_resolve(int kind_wide, int alternate_wide, int normal_wide, void *destination);
 void battle_enemy_model_name_format(int kind_wide, int alternate_wide, int normal_wide, char *destination);
-void battle_reload_sample_banks(Fn80072F10Object *object);
+void battle_reload_sample_banks(BattleReloadSampleBanksObject *object);
 void battle_crew_resources_register(int *entries, s8 *values, int mode_wide);
 void battle_command_crew_waza_task(Task *task);
 void battle_crew_active_selectors_ordered(s8 *output);
@@ -431,22 +393,22 @@ void battle_object_callback_0_empty(void);
 void battle_object_callback_20_empty(void);
 void ninja_node_arrays_hide_node(u8* left, u8* right, int index_wide);
 void battle_ninja_trees_swap_models_with_scratch(void *left, void *right, int mode_wide, void * *scratch_out);
-void battle_ninja_trees_swap_models(fn_80073DD0_node *left, fn_80073DD0_node *right, int mode_wide, u32 *scratch, s16 *count);
+void battle_ninja_trees_swap_models(BattleNinjaTreesSwapModelsNode *left, BattleNinjaTreesSwapModelsNode *right, int mode_wide, u32 *scratch, s16 *count);
 void ninja_records_apply_selection_bitset(u8 *src, u8 *dst, int count_wide, u32 *selection, int requested_count_wide);
 void ninja_records_copy_first_word(u8 *src, u8 *dst, s32 count, int selector_wide);
-void battle_ninja_tree_count_objects(Fn800740D0Node *node, s16 *count);
+void battle_ninja_tree_count_objects(BattleNinjaTreeCountObjectsNode *node, s16 *count);
 void battle_tree_count_nodes(void* object, short* value);
-void battle_ninja_tree_copy_to_array(Fn800743BCNode *output, Fn800743BCNode *node, s16 *count);
+void battle_ninja_tree_copy_to_array(BattleNinjaTreeCopyToArrayNode *output, BattleNinjaTreeCopyToArrayNode *node, s16 *count);
 void ninja_records_allocate_from_object(void *source, void **records_out);
-void battle_chain_sum_first_children(int index_wide, Fn800749DCNode *nodes, f32 *total);
-void battle_ninja_tree_first_model(Fn80074A3CNode *node, Fn80074A3CNode **out);
+void battle_chain_sum_first_children(int index_wide, BattleChainSumFirstChildrenNode *nodes, f32 *total);
+void battle_ninja_tree_first_model(BattleNinjaTreeFirstModelNode *node, BattleNinjaTreeFirstModelNode **out);
 int battle_object_operation_return_one(Fn80074A3CNode_80074D78 *object, Fn80074A3CNode_80074D78 **result);
 void battle_name_flag_ma0_or_cr(signed char *name, void *owner);
 Handle *battle_model_reference_fill(void *path, void *name, Output *out, int id_wide, int mode_wide);
 void ninja_tree_apply_mask_forward(u8 *node, u32 mask, int operation_wide);
 void battle_ninja_tree_apply_mask(Node *node, u32 mask, int operation_wide);
 void ninja_tree_show_or_hide_forward(void* object, int enabled);
-void battle_ninja_tree_show_or_hide(Fn8007578CNode *node, int enabled);
+void battle_ninja_tree_show_or_hide(BattleNinjaTreeShowOrHideNode *node, int enabled);
 int battle_character_motion_matches_action(SkiesTask *root, int mode_wide, int variant_wide);
 
 /* --- 0x80071C34: heading between two XZ points --- */
@@ -474,8 +436,8 @@ s32 heading_between_xz_points(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
 
 /* Heading from the position at arg0 + 0x1C/+0x24 to (arg1, arg2), in
    65536-per-turn angle units. */
-s32 battle_heading_to_point(f32 *arg0, f32 arg1, f32 arg2) {
-    f32 angle = fn_802629B0(arg1 - arg0[7], arg2 - arg0[9]);
+s32 battle_heading_to_point(f32 *owner, f32 arg1, f32 arg2) {
+    f32 angle = fn_802629B0(arg1 - owner[7], arg2 - owner[9]);
 
     return (s32)(10430.381f * angle);
 }
@@ -557,9 +519,9 @@ void position_offset_along_angles(Vec3f *out, Vec3f *pos, f32 scale, s32 *angles
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 
 /* Distance between two points in the XZ plane. */
-f32 battle_distance_xz(f32 *arg0, f32 *arg1) {
-    f32 x = arg1[0] - arg0[0];
-    f32 z = arg1[2] - arg0[2];
+f32 battle_distance_xz(f32 *origin, f32 *arg1) {
+    f32 x = arg1[0] - origin[0];
+    f32 z = arg1[2] - origin[2];
 
     return math_signed_sqrt((x * x) + (z * z));
 }
@@ -817,15 +779,15 @@ void battle_state_free_rotation_track(SkiesTask *actor) {
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-void battle_animation_track_copy(Fn80072318Set *source, Fn80072318Set *destination, int count_wide)
+void battle_animation_track_copy(BattleAnimationTrackCopySet *source, BattleAnimationTrackCopySet *destination, int count_wide)
 {
     s16 count = (s16)count_wide; /* skies: narrowed on entry, as on PowerPC */
     s32 i;
     u32 format;
-    Fn80072318Record16 *dst16;
-    Fn80072318Record16 *src16;
-    Fn80072318Record24 *dst24;
-    Fn80072318Record24 *src24;
+    BattleAnimationTrackCopyRecord16 *dst16;
+    BattleAnimationTrackCopyRecord16 *src16;
+    BattleAnimationTrackCopyRecord24 *dst24;
+    BattleAnimationTrackCopyRecord24 *src24;
     void *entries;
 
     format = source->format_0A & 0xF;
@@ -884,8 +846,8 @@ void battle_animation_track_copy(Fn80072318Set *source, Fn80072318Set *destinati
  * key gets a fresh 0x10-byte block whose angles are the second track's, shifted by +-360 degrees where the
  * pair wraps. result_D0 then becomes source_78. */
 void battle_state_unwrap_rotation_keys(SkiesTask *task) {
-    Fn80072770Payload *payload;
-    Fn80072770State *state;
+    BattleStateUnwrapRotationKeysPayload *payload;
+    BattleStateUnwrapRotationKeysState *state;
     s32 *allocated;
     Angles position;
     s32 first[3];
@@ -896,8 +858,8 @@ void battle_state_unwrap_rotation_keys(SkiesTask *task) {
     s16 i;
     s16 matches;
     s16 j;
-    Fn80072770TableEntry *table2;
-    Fn80072770TableEntry3 *table3;
+    BattleStateUnwrapRotationKeysTableEntry *table2;
+    BattleStateUnwrapRotationKeysTableEntry3 *table3;
     f32 first_value;
     f32 second_value;
     f32 delta;
@@ -905,7 +867,7 @@ void battle_state_unwrap_rotation_keys(SkiesTask *task) {
 
     matches = 0;
     battle_state_free_rotation_track(task);
-    payload = ((Fn80072770Payload *)TASK_SLOT0(task));
+    payload = ((BattleStateUnwrapRotationKeysPayload *)TASK_SLOT0(task));
     state = payload->state_4C;
     limit = 0x1E0;
     if (payload->count_14 <= 0x1E0) {
@@ -939,8 +901,8 @@ void battle_state_unwrap_rotation_keys(SkiesTask *task) {
     ((void (*)(void *, void *, s16))battle_animation_track_copy)(HOST(state->source_78), &state->result_D0, i);
     mode = state->result_D0.mode_0A & 0xF;
     switch (mode) {
-    case 2: table2 = (Fn80072770TableEntry *)HOST(state->result_D0.table); break;
-    case 3: table3 = (Fn80072770TableEntry3 *)HOST(state->result_D0.table); break;
+    case 2: table2 = (BattleStateUnwrapRotationKeysTableEntry *)HOST(state->result_D0.table); break;
+    case 3: table3 = (BattleStateUnwrapRotationKeysTableEntry3 *)HOST(state->result_D0.table); break;
     default: return;
     }
 
@@ -1010,7 +972,7 @@ void battle_state_unwrap_rotation_keys(SkiesTask *task) {
  * restores the track and returns the surviving mask.
  */
 
-u32 battle_animation_track_apply_record(void *unused, f32 frame, Anim80072B3C *anim,
+u32 battle_animation_track_apply_record(void *unused, f32 frame, BattleAnimationTrackApplyRecordAnim *anim,
                 void *arg2, void *arg3, void *arg4, s32 index) {
     u32 *records;
     u32 *record;
@@ -1193,7 +1155,7 @@ void battle_enemy_model_name_format(int kind_wide, int alternate_wide, int norma
  * set.
  */
 
-void battle_reload_sample_banks(Fn80072F10Object *object) {
+void battle_reload_sample_banks(BattleReloadSampleBanksObject *object) {
     if (battle_state.sample_banks[0] != 0) {
         if (object->resource_28 != 0) {
             sound_request_stop_by_id(object->resource_28);
@@ -1294,8 +1256,8 @@ void battle_crew_resources_register(int *entries, s8 *values, int mode_wide) { s
 
 void battle_command_crew_waza_task(Task *task) {
     char *strings = battle_sample_bank_strings;
-    Payload_80073164 *payload = task->payload_24;
-    RenderState *render = payload->actor_30->payload_24->render_4C;
+    BattleCommandCrewWazaTaskPayload *payload = task->payload_24;
+    BattleState *render = payload->actor_30->payload_24->render_4C;
 
     switch (task->state_19) {
     case 0:
@@ -1303,7 +1265,7 @@ void battle_command_crew_waza_task(Task *task) {
         battle_actor_mask_set_low();
         battle_state.flags &= ~0x01000000u;
         battle_state.flags |= 0x00020000u;
-        render->flags_0EC |= 0x00080000u;
+        render->flags_EC |= 0x00080000u;
         if (payload->counter_04 > payload->limit_34->limit_14) {
             task->state_19 = 1;
         }
@@ -1354,8 +1316,8 @@ void battle_command_crew_waza_task(Task *task) {
         break;
     case 5:
         if ((battle_state.flags & 0x80000000u) == 0) {
-            Actor_80073164 *actor;
-            RenderState *state;
+            BattleCommandCrewWazaTaskActor *actor;
+            BattleState *state;
             battle_reload_sample_banks(payload);
             battle_state.flags &= ~0x0E000000u;
             if (payload->selection_07 == 0 &&
@@ -1366,9 +1328,9 @@ void battle_command_crew_waza_task(Task *task) {
             }
             actor = battle_character_find_by_id_or_first(13);
             state = actor->payload_24->render_4C;
-            state->field_018 = 24;
-            state->field_01A = 60;
-            state->flags_0EC |= 0x40000000u;
+            state->scripted_event = 24;
+            state->scripted_event_alternate = 60;
+            state->flags_EC |= 0x40000000u;
             task->state_19 = 6;
         }
         break;
@@ -1401,18 +1363,18 @@ void battle_command_crew_waza_task(Task *task) {
         break;
     case 8:
         {
-            Actor_80073164 *actor = battle_character_find_by_id_or_first(13);
-            RenderState *state = actor->payload_24->render_4C;
-            state->flags_0EC &= ~0x40000000u;
+            BattleCommandCrewWazaTaskActor *actor = battle_character_find_by_id_or_first(13);
+            BattleState *state = actor->payload_24->render_4C;
+            state->flags_EC &= ~0x40000000u;
             battle_state.flags &= ~0x01000000u;
             if (battle_resources_pending_total(1) == 0) {
                 actor = battle_character_find_by_id_or_first(13);
                 state = actor->payload_24->render_4C;
                 battle_character_remove_from_registry(actor);
                 battle_resource_node_drop_reference(HOST(actor->payload_24->field_10), 1);
-                if (state->resource_154 != 0) arena_free_list0_clone(HOST(state->resource_154));
+                if (state->model != 0) arena_free_list0_clone(HOST(state->model));
                 if (state->resource_158 != 0) arena_free_list0_clone(HOST(state->resource_158));
-                if (state->resource_298 != 0) arena_free_list0_clone(HOST(state->resource_298));
+                if (state->list_298 != 0) arena_free_list0_clone(HOST(state->list_298));
                 arena_free_list0_clone(state);
                 actor->flags_18 |= 0x40;
                 battle_resources_sweep_pending();
@@ -1438,7 +1400,7 @@ void battle_command_crew_waza_task(Task *task) {
                 s16 i;
                 battle_match_dispatch_list_nodes(payload->actor_30, 30, 30,
                             MODEL_TABLE(payload->actor_30),
-                            HOST(render->resource_298));
+                            HOST(render->list_298));
                 for (i = 0; i < 22; i++) {
                     if (payload->entries_08[i] < 0) break;
                     if (payload->entries_08[i] < 11) payload->flags_06 |= 1;
@@ -1495,7 +1457,7 @@ void battle_command_crew_waza_task(Task *task) {
             }
             battle_match_dispatch_list_nodes(payload->actor_30, 30, 31,
                         MODEL_TABLE(payload->actor_30),
-                        HOST(render->resource_298));
+                        HOST(render->list_298));
             battle_effect_broadcast_to_related(24, 60, payload->actor_30, 0, 0);
             if (payload->flags_06 & 2) {
                 task->state_19 = 19;
@@ -1542,7 +1504,7 @@ void battle_command_crew_waza_task(Task *task) {
             }
             battle_match_dispatch_list_nodes(payload->actor_30, 30, 32,
                         MODEL_TABLE(payload->actor_30),
-                        HOST(render->resource_298));
+                        HOST(render->list_298));
             battle_effect_broadcast_to_related(24, 60, payload->actor_30, 1, 0);
             task->state_19 = 22;
         }
@@ -1648,7 +1610,7 @@ void battle_objects_apply_side_mode(SkiesTask *object, int mode_wide) { s8 mode 
     while (index < 12) {
         if (battle_character_tasks[index] != 0 &&
             battle_object_is_ma_model(battle_character_tasks[index]) == 0) {
-            Fn80073C44State *state = ((Fn80073C44Inner *)TASK_SLOT0(battle_character_tasks[index]))->state_4C;
+            BattleObjectsApplySideModeState *state = ((BattleObjectsApplySideModeInner *)TASK_SLOT0(battle_character_tasks[index]))->state_4C;
 
             switch (mode) {
             case 0:
@@ -1763,9 +1725,9 @@ void battle_ninja_trees_swap_models_with_scratch(void *left, void *right, int mo
 
 /* --- 0x80073DD0: swap model words between two Ninja object trees --- */
 
-#define MODEL(node) ((fn_80073DD0_model *)HOST((node)->word4))
+#define MODEL(node) ((BattleNinjaTreesSwapModelsModel *)HOST((node)->word4))
 
-#define NODE(link) ((fn_80073DD0_node *)HOST(link))
+#define NODE(link) ((BattleNinjaTreesSwapModelsNode *)HOST(link))
 
 /*
  * Departure from the decomp: the objects and their chunk models are the model files', which keep their
@@ -1785,10 +1747,10 @@ void battle_ninja_trees_swap_models_with_scratch(void *left, void *right, int mo
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-void battle_ninja_trees_swap_models(fn_80073DD0_node *left, fn_80073DD0_node *right, int mode_wide, u32 *scratch, s16 *count) {
+void battle_ninja_trees_swap_models(BattleNinjaTreesSwapModelsNode *left, BattleNinjaTreesSwapModelsNode *right, int mode_wide, u32 *scratch, s16 *count) {
     s8 mode = (s8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
-    fn_80073DD0_node *left_child;
-    fn_80073DD0_node *right_child;
+    BattleNinjaTreesSwapModelsNode *left_child;
+    BattleNinjaTreesSwapModelsNode *right_child;
     s16 index;
 
     if (right->word4 != 0 && left->word4 != 0) {
@@ -1962,13 +1924,13 @@ void ninja_records_copy_first_word(u8 *src, u8 *dst, s32 count, int selector_wid
  * Adds one to *count for the object, then recurses into the child and the sibling.
  */
 
-void battle_ninja_tree_count_objects(Fn800740D0Node *node, s16 *count) {
+void battle_ninja_tree_count_objects(BattleNinjaTreeCountObjectsNode *node, s16 *count) {
     *count += 1;
     if (node->child_2c != 0) {
-        battle_ninja_tree_count_objects((Fn800740D0Node *)HOST(node->child_2c), count);
+        battle_ninja_tree_count_objects((BattleNinjaTreeCountObjectsNode *)HOST(node->child_2c), count);
     }
     if (node->child_30 != 0) {
-        battle_ninja_tree_count_objects((Fn800740D0Node *)HOST(node->child_30), count);
+        battle_ninja_tree_count_objects((BattleNinjaTreeCountObjectsNode *)HOST(node->child_30), count);
     }
 }
 
@@ -1996,20 +1958,20 @@ void battle_tree_count_nodes(void* object, short* value) {
  * redirecting each copied non-null child/sibling link to the slot its subtree lands in.
  */
 
-void battle_ninja_tree_copy_to_array(Fn800743BCNode *output, Fn800743BCNode *node, s16 *count) {
+void battle_ninja_tree_copy_to_array(BattleNinjaTreeCopyToArrayNode *output, BattleNinjaTreeCopyToArrayNode *node, s16 *count) {
     s16 index = *count;
     s16 next = index + 1;
-    Fn800743BCNode *copy = &output[index];
+    BattleNinjaTreeCopyToArrayNode *copy = &output[index];
 
     *copy = *node;
     *count = next;
     if (node->child_2c != 0) {
         copy->child_2c = GUEST(&output[*count]);
-        battle_ninja_tree_copy_to_array(output, (Fn800743BCNode *)HOST(node->child_2c), count);
+        battle_ninja_tree_copy_to_array(output, (BattleNinjaTreeCopyToArrayNode *)HOST(node->child_2c), count);
     }
     if (node->sibling_30 != 0) {
         copy->sibling_30 = GUEST(&output[*count]);
-        battle_ninja_tree_copy_to_array(output, (Fn800743BCNode *)HOST(node->sibling_30), count);
+        battle_ninja_tree_copy_to_array(output, (BattleNinjaTreeCopyToArrayNode *)HOST(node->sibling_30), count);
     }
 }
 
@@ -2054,11 +2016,11 @@ void ninja_records_allocate_from_object(void *source, void **records_out)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-void battle_chain_sum_first_children(int index_wide, Fn800749DCNode *nodes, f32 *total)
+void battle_chain_sum_first_children(int index_wide, BattleChainSumFirstChildrenNode *nodes, f32 *total)
 {
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn800749DCNode *current;
-    Fn800749DCNode *previous;
+    BattleChainSumFirstChildrenNode *current;
+    BattleChainSumFirstChildrenNode *previous;
 
     current = &nodes[index];
     *total = nodes[index].value_0C;
@@ -2090,7 +2052,7 @@ void battle_chain_sum_first_children(int index_wide, Fn800749DCNode *nodes, f32 
  * one stored wins, as retail does.
  */
 
-void battle_ninja_tree_first_model(Fn80074A3CNode *node, Fn80074A3CNode **out)
+void battle_ninja_tree_first_model(BattleNinjaTreeFirstModelNode *node, BattleNinjaTreeFirstModelNode **out)
 {
     if (node->field_04 != 0) {
         *out = node;
@@ -2098,10 +2060,10 @@ void battle_ninja_tree_first_model(Fn80074A3CNode *node, Fn80074A3CNode **out)
     }
 
     if (node->child_2c != 0) {
-        battle_ninja_tree_first_model((Fn80074A3CNode *)HOST(node->child_2c), out);
+        battle_ninja_tree_first_model((BattleNinjaTreeFirstModelNode *)HOST(node->child_2c), out);
     }
     if (node->child_30 != 0) {
-        battle_ninja_tree_first_model((Fn80074A3CNode *)HOST(node->child_30), out);
+        battle_ninja_tree_first_model((BattleNinjaTreeFirstModelNode *)HOST(node->child_30), out);
     }
 }
 
@@ -2195,49 +2157,49 @@ Handle *battle_model_reference_fill(void *path, void *name, Output *out, int id_
     s16 result;
     memset(out, 0, 0x4c);
     out->id_16 = id;
-    out->scale_34[0] = lbl_80348A68;
-    out->scale_34[1] = lbl_80348A68;
-    out->scale_34[2] = lbl_80348A68;
+    out->scale[0] = lbl_80348A68;
+    out->scale[1] = lbl_80348A68;
+    out->scale[2] = lbl_80348A68;
     result = battle_resource_node_find_or_load_empty(path, name, &handle);
     if (result != 0) {
-        out->handle_10 = GUEST(handle);
+        out->resource_node = GUEST(handle);
         out->id_16 = id;
     } else
         return 0;
     battle_model_record_first_chunk_item((Container *)handle->model_08, &entry, id);
     if (entry) {
-        out->model_00 = entry->model;
-        out->resource_08 = GUEST(&entry->resource);
-        battle_tree_count_nodes(HOST(out->model_00), &out->count_14);
+        out->model = entry->model;
+        out->textures = GUEST(&entry->resource);
+        battle_tree_count_nodes(HOST(out->model), &out->model_node_count);
     }
-    if (out->resource_08) {
+    if (out->textures) {
         Asset *asset = (Asset *)HOST(((Container *)handle->model_08)->asset);
         if (mode == 3) {
             if (((Resource *)HOST(asset->resource))->present)
                 out->secondary_48 = asset->resource;
         } else if (entry && ((Resource *)HOST(asset->resource))->present)
-            out->resource_08 = asset->resource;
+            out->textures = asset->resource;
         else if (!entry && ((Resource *)HOST(asset->resource))->present)
-            out->resource_08 = asset->resource;
+            out->textures = asset->resource;
         else if (!entry)
             return 0;
     }
     if (result == 1) {
-        if (out->resource_08) {
-            if (((Resource *)HOST(out->resource_08))->data) {
+        if (out->textures) {
+            if (((Resource *)HOST(out->textures))->data) {
                 if (!(handle->flags_50 & 0x20000000))
-                    out->loaded_40 = (u32)texture_cache_register_list((Resource *)HOST(out->resource_08));
+                    out->textures_loaded = (u32)texture_cache_register_list((Resource *)HOST(out->textures));
             } else
-                out->resource_08 = 0;
+                out->textures = 0;
         }
-        if (out->model_00) {
-            battle_name_flag_ma0_or_cr(name, HOST(out->model_00));
-            ninja_records_allocate_from_object(HOST(out->model_00), &handle->records_30);
+        if (out->model) {
+            battle_name_flag_ma0_or_cr(name, HOST(out->model));
+            ninja_records_allocate_from_object(HOST(out->model), &handle->records_30);
             if (out->secondary_48 && !(handle->flags_50 & 0x20000000))
                 texture_cache_register_list((Resource *)HOST(out->secondary_48));
         }
-    } else if (out->model_00 && handle->records_30 == 0)
-        ninja_records_allocate_from_object(HOST(out->model_00), &handle->records_30);
+    } else if (out->model && handle->records_30 == 0)
+        ninja_records_allocate_from_object(HOST(out->model), &handle->records_30);
     return handle;
 }
 
@@ -2326,7 +2288,7 @@ void ninja_tree_show_or_hide_forward(void* object, int enabled) {
  * links. Only the low byte of `enabled` is tested.
  */
 
-void battle_ninja_tree_show_or_hide(Fn8007578CNode *node, int enabled) {
+void battle_ninja_tree_show_or_hide(BattleNinjaTreeShowOrHideNode *node, int enabled) {
     if (node->field_04 != 0) {
         if ((enabled & 0xFF) == 0) {
             node->flags_00 |= 8;
@@ -2336,10 +2298,10 @@ void battle_ninja_tree_show_or_hide(Fn8007578CNode *node, int enabled) {
     }
 
     if (node->child_2c != 0) {
-        battle_ninja_tree_show_or_hide((Fn8007578CNode *)HOST(node->child_2c), enabled);
+        battle_ninja_tree_show_or_hide((BattleNinjaTreeShowOrHideNode *)HOST(node->child_2c), enabled);
     }
     if (node->child_30 != 0) {
-        battle_ninja_tree_show_or_hide((Fn8007578CNode *)HOST(node->child_30), enabled);
+        battle_ninja_tree_show_or_hide((BattleNinjaTreeShowOrHideNode *)HOST(node->child_30), enabled);
     }
 }
 
@@ -2363,18 +2325,18 @@ void battle_ninja_tree_show_or_hide(Fn8007578CNode *node, int enabled) {
 
 int battle_character_motion_matches_action(SkiesTask *root, int mode_wide, int variant_wide) {
     s16 mode = (s16)mode_wide; s16 variant = (s16)variant_wide; /* skies: narrowed on entry, as on PowerPC */
-    Middle80075C70 *middle = ((Middle80075C70 *)TASK_SLOT0(root));
-    State80075C70 *state = middle->state_4C;
+    BattleObject *middle = ((BattleObject *)TASK_SLOT0(root));
+    BattleState *state = middle->state;
     int index;
     s16 value;
 
     if (state->flags_F0 & 2) {
         index = battle_actor_find_record(middle, mode, variant);
 
-        if ((mode == 2 || mode == 7) && state->alternate_204 != 0) {
-            value = ((IndexedStateRecord *)HOST(state->records_DC))[state->alternate_204].value_06;
+        if ((mode == 2 || mode == 7) && state->value_204 != 0) {
+            value = ((IndexedStateRecord *)HOST(state->records))[state->value_204].value_06;
         } else {
-            value = ((IndexedStateRecord *)HOST(state->records_DC))[(s16)index].value_06;
+            value = ((IndexedStateRecord *)HOST(state->records))[(s16)index].value_06;
         }
 
         if (state->value_64 == value) {

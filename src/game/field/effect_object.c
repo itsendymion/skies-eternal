@@ -4,6 +4,12 @@
 
 #include "guest.h"
 #include "task.h"
+#include "vec3f.h"
+#include "live_camera.h"
+#include "field_actor.h"
+#include "coloured_vertex.h"
+#include "draw_input.h"
+#include "render_params.h"
 
 typedef signed int s32;
 
@@ -18,19 +24,19 @@ struct Fn8015F1F0Root;
 
 typedef struct Fn8009D6C0Owner Fn8009D6C0Owner;
 
-typedef struct Fn8009D6C0Selection {
+typedef struct EffectMotionStartSelection {
     s32 count;
     GuestPtr entries[];
-} Fn8009D6C0Selection;
+} EffectMotionStartSelection;
 
-typedef struct Fn8009D6C0Entry {
+typedef struct EffectMotionStartEntry {
     u32 kind;
     u32 duration;
-} Fn8009D6C0Entry;
+} EffectMotionStartEntry;
 
 typedef SkiesTask fn_8009D760_task;
 
-typedef struct fn_8009D760_payload {
+typedef struct EffectChildSpawnPayload {
     char pad_000[0x14];
     s32 index_014;
     s32 count_018;
@@ -54,69 +60,69 @@ typedef struct fn_8009D760_payload {
     s32 field_260;
     s32 field_264;
     s32 field_268;
-} fn_8009D760_payload;
+} EffectChildSpawnPayload;
 
-typedef struct fn_8009D760_context {
+typedef struct EffectChildSpawnContext {
     char pad_000[0x04];
     s32 field_004;
     char pad_008[0x38 - 0x08];
     GuestPtr field_038;
-} fn_8009D760_context;
+} EffectChildSpawnContext;
 
-typedef union Fn8009D88CWordFloat {
+typedef union EffectObjectDrawContextPushWordFloat {
     f32 f;
     u32 u;
-} Fn8009D88CWordFloat;
+} EffectObjectDrawContextPushWordFloat;
 
-typedef struct Fn8009D88CPayload {
-    Fn8009D88CWordFloat value_1C;
+typedef struct EffectObjectDrawContextPushPayload {
+    EffectObjectDrawContextPushWordFloat value_1C;
     u32 word_20;
     u32 word_24;
     u32 word_28;
-} Fn8009D88CPayload;
+} EffectObjectDrawContextPushPayload;
 
-typedef struct Fn8009D88CArg {
+typedef struct EffectObjectDrawContextPushArg {
     unsigned char pad_00[0x14];
     u32 mask_14;
     u32 flags_18;
-    Fn8009D88CPayload payload;
+    EffectObjectDrawContextPushPayload payload;
     u32 word_2C;
     u32 word_30;
     u32 word_34;
-} Fn8009D88CArg;
+} EffectObjectDrawContextPushArg;
 
-typedef struct Fn8009D88CContext {
+typedef struct EffectObjectDrawContextPushContext {
     u32 flags_00;
     u32 mask_04;
     u32 flags_08;
-    Fn8009D88CPayload payload;
+    EffectObjectDrawContextPushPayload payload;
     u32 word_1C;
     u32 word_20;
     u32 word_24;
-} Fn8009D88CContext;
+} EffectObjectDrawContextPushContext;
 
-typedef struct Fn8009D994Resource {
+typedef struct EffectObjectDrawOffsetResource {
     u32 pad_00;
     u32 count_04;
-} Fn8009D994Resource;
+} EffectObjectDrawOffsetResource;
 
-typedef struct Fn8009D994Entry {
+typedef struct EffectObjectDrawOffsetEntry {
     u32 value_00;
     u32 value_04;
     u32 value_08;
-} Fn8009D994Entry;
+} EffectObjectDrawOffsetEntry;
 
-typedef struct Fn8009D994Pair {
+typedef struct EffectObjectDrawOffsetPair {
     u32 entry;
     u32 resource;
-} Fn8009D994Pair;
+} EffectObjectDrawOffsetPair;
 
-typedef struct Fn8009D994Payload {
+typedef struct EffectObjectDrawOffsetPayload {
     char pad_000[0x1A0];
     u32 active_1A0;
-} Fn8009D994Payload;
+} EffectObjectDrawOffsetPayload;
 
-typedef struct Fn8009D994Object {
+typedef struct EffectObjectDrawOffsetObject {
     char pad_000[0x1C];
     f32 field_01C;
     char pad_020[0x18];
@@ -142,34 +148,27 @@ typedef struct Fn8009D994Object {
     GuestPtr context_1C8;
     char pad_1CC[0x0C];
     GuestPtr payload_1D8;
-} Fn8009D994Object;
+} EffectObjectDrawOffsetObject;
 
-typedef struct Fn8009D994ContextEntry {
+typedef struct EffectObjectDrawOffsetContextEntry {
     s32 value_00;
     char pad_04[0x0C];
     u32 value_10;
     char pad_14[0x04];
     u32 value_18;
-} Fn8009D994ContextEntry;
+} EffectObjectDrawOffsetContextEntry;
 
-typedef struct Fn8009D994Context {
+typedef struct EffectObjectDrawOffsetContext {
     char pad_00[0x10];
     GuestPtr entry_10;
-} Fn8009D994Context;
+} EffectObjectDrawOffsetContext;
 
 typedef struct StateEntry {
     char pad_00[0x44];
     u32 field_44;
 } StateEntry;
 
-typedef struct StateObject {
-    char pad_00[0x1C8];
-    GuestPtr owner_1C8;
-    char pad_1CC[0x23A - 0x1CC];
-    u16 flags_23A;
-} StateObject;
-
-typedef struct Fn8009DCA8Payload {
+typedef struct EffectAttachRecordApplyPayload {
     char pad_000[0x178];
     s32 state_178;
     u32 value_17c;
@@ -180,18 +179,9 @@ typedef struct Fn8009DCA8Payload {
     s32 value_190;
     s32 value_194;
     s32 value_198;
-} Fn8009DCA8Payload;
+} EffectAttachRecordApplyPayload;
 
-typedef struct Fn8009DCA8Owner {
-    char pad_000[0x16c];
-    u16 flag_16c;
-    char pad_16e[0x178 - 0x16e];
-    char pad_178[0x1d8 - 0x178];
-    unsigned int payload_1d8 /* guest address: Fn8009DCA8Payload * */;
-    s32 add_1dc;
-} Fn8009DCA8Owner;
-
-typedef struct Fn8009DCA8Record {
+typedef struct EffectAttachRecordApplyRecord {
     u32 value_00;
     u32 value_04;
     f32 value_08;
@@ -200,19 +190,13 @@ typedef struct Fn8009DCA8Record {
     s32 value_14;
     s32 value_18;
     s32 value_1c;
-} Fn8009DCA8Record;
-
-typedef struct Vec3 {
-    float x;
-    float y;
-    float z;
-} Vec3;
+} EffectAttachRecordApplyRecord;
 
 typedef struct Resource {
     GuestPtr descriptor;
 } Resource;
 
-typedef struct Fn8009DEF0Node {
+typedef struct NinjaTreeExtentNode {
     GuestPtr value_00;
     GuestPtr value_04;
     f32 value_08;
@@ -226,9 +210,7 @@ typedef struct Fn8009DEF0Node {
     f32 value_28;
     GuestPtr child_2c;
     GuestPtr child_30;
-} Fn8009DEF0Node;
-
-typedef struct Vector { f32 x, y, z; } Vector;
+} NinjaTreeExtentNode;
 
 typedef void (*Fn8009E578Callback)(SkiesTask *);
 
@@ -237,28 +219,28 @@ typedef struct SlotList {
     int count;
 } SlotList;
 
-typedef struct SlotList8009E840 {
+typedef struct SlotListInsertSlotList {
     void **slots;
     s32 count;
-} SlotList8009E840;
+} SlotListInsertSlotList;
 
-typedef struct Resource8009E840 {
+typedef struct SlotListInsertResource {
     u8 pad_00[0x19];
     u8 status;
-} Resource8009E840;
+} SlotListInsertResource;
 
-typedef struct Fn8009E8B0List {
+typedef struct SlotListAllocateList {
     void **slots;
     int count;
-} Fn8009E8B0List;
+} SlotListAllocateList;
 
-typedef struct Fn8009E910 {
+typedef struct EffectBlendModeApplyRecord {
     u8 pad_00[0x1C];
     s32 field_1C;
     s32 field_20;
-} Fn8009E910;
+} EffectBlendModeApplyRecord;
 
-typedef struct Fn8009E9D8Node {
+typedef struct NinjaTreeFindNthNode {
     u32 flags;
     u8 pad_04[0x4];
     f32 field_08;
@@ -272,22 +254,22 @@ typedef struct Fn8009E9D8Node {
     f32 field_28;
     GuestPtr field_2C;
     GuestPtr field_30;
-} Fn8009E9D8Node;
+} NinjaTreeFindNthNode;
 
-typedef struct Fn8009ED04Owner {
+typedef struct NinjaTreeFindMarkerColourOwner {
     u8 pad_00[0x4];
     GuestPtr field_04;
-} Fn8009ED04Owner;
+} NinjaTreeFindMarkerColourOwner;
 
-typedef struct Fn8009ED04Record {
+typedef struct NinjaTreeFindMarkerColourRecord {
     s16 type;
     u8 pad_02[0x2];
     u32 field_04;
     u32 field_08;
     u32 field_0C;
-} Fn8009ED04Record;
+} NinjaTreeFindMarkerColourRecord;
 
-typedef struct Fn8009ED04Node {
+typedef struct NinjaTreeFindMarkerColourNode {
     u32 flags;
     GuestPtr field_04;
     f32 field_08;
@@ -301,7 +283,7 @@ typedef struct Fn8009ED04Node {
     f32 field_28;
     GuestPtr field_2C;
     GuestPtr field_30;
-} Fn8009ED04Node;
+} NinjaTreeFindMarkerColourNode;
 
 typedef struct Node Node;
 
@@ -324,10 +306,10 @@ typedef struct ResourceTable {
     u32 field48, field4C;
 } ResourceTable;
 
-typedef struct Resource_8009F22C {
+typedef struct ActorNodePoseSampleResource {
     u8 unknown[0x10];
     GuestPtr table;
-} Resource_8009F22C;
+} ActorNodePoseSampleResource;
 
 typedef struct Object Object;
 typedef struct Attachment {
@@ -343,20 +325,20 @@ typedef struct AttachmentHolder {
 } AttachmentHolder;
 
 typedef struct Outputs {
-    Vec3 *position;
+    Vec3f *position;
     Angles *rotation;
-    Vec3 *scale;
+    Vec3f *scale;
 } Outputs;
 
 typedef struct Object {
     u8 unknown_000[0x38];
-    Vec3 position;
+    Vec3f position;
     Angles rotation;
-    Vec3 scale;
+    Vec3f scale;
     u8 unknown_05C[0xC];
     Angles offset_rotation;
     u8 unknown_074[0x40];
-    Vec3 extra_position;
+    Vec3f extra_position;
     Angles extra_rotation;
     u8 unknown_0CC[0x18];
     GuestPtr model;
@@ -364,10 +346,10 @@ typedef struct Object {
     u8 unknown_0EC[0x4];
     GuestPtr secondary_animation;
     u8 unknown_0F4[0x10];
-    Vec3 local_position;
+    Vec3f local_position;
     Angles local_rotation;
     u8 unknown_11C[0xC];
-    Vec3 offset_position;
+    Vec3f offset_position;
     u8 unknown_134[0x38];
     s16 extra_transform;
     u8 unknown_16E[0x1E];
@@ -383,54 +365,54 @@ typedef struct Object {
     u8 unknown_1DC[0x30];
     Angles attachment_rotation;
     u8 unknown_218[0x34];
-    Vec3 attachment_position;
+    Vec3f attachment_position;
     u8 unknown_258[0x8];
     GuestPtr attachment;
 } Object;
 
-typedef struct Fn8009FDA0State {
-    Vector first_state;
+typedef struct ActorNodePoseSampleAtState {
+    Vec3f first_state;
     Angles second_state;
-} Fn8009FDA0State;
+} ActorNodePoseSampleAtState;
 
-typedef struct Fn8009FDA0Object {
+typedef struct ActorNodePoseSampleAtObject {
     unsigned char pad_000[0x104];
-    Fn8009FDA0State state;
+    ActorNodePoseSampleAtState state;
     unsigned char pad_11c[0xAC];
     unsigned int resource_1c8 /* guest address: void * */;
-} Fn8009FDA0Object;
+} ActorNodePoseSampleAtObject;
 
-typedef struct Fn800A0028Object Fn800A0028Object;
-typedef struct Fn800A0028Resource {
+typedef struct AttachedActorPoseObject AttachedActorPoseObject;
+typedef struct AttachedActorPoseResource {
     u8 pad_00[0x18];
     u8 flags;
     u8 kind;
     u8 pad_1A[0xA];
-    struct Fn800A0028Object *active;
-} Fn800A0028Resource;
+    struct AttachedActorPoseObject *active;
+} AttachedActorPoseResource;
 
-typedef struct Fn800A0028Link {
+typedef struct AttachedActorPoseLink {
     u32 field_00;
     GuestPtr resource;
     GuestPtr object;
-} Fn800A0028Link;
+} AttachedActorPoseLink;
 
-typedef struct Fn800A0028Name {
+typedef struct AttachedActorPoseName {
     u8 pad_00[0x24];
     char name[1];
-} Fn800A0028Name;
+} AttachedActorPoseName;
 
-typedef struct Fn800A0028Object {
+typedef struct AttachedActorPoseObject {
     u8 pad_000[0x38];
-    Vector position;
+    Vec3f position;
     Angles rotation;
     u8 pad_050[0x64];
-    Vector position_2;
+    Vec3f position_2;
     Angles rotation_2;
     u8 pad_0CC[0x1C];
     u32 cache_word;
     u8 pad_0EC[0x18];
-    Vector state_position;
+    Vec3f state_position;
     Angles state_rotation;
     u8 pad_11C[0x50];
     s16 enabled;
@@ -440,9 +422,9 @@ typedef struct Fn800A0028Object {
     GuestPtr name_resource;
     u8 pad_1CC[0x0C];
     GuestPtr link;
-} Fn800A0028Object;
+} AttachedActorPoseObject;
 
-typedef struct Fn800A0028Child {
+typedef struct AttachedActorPoseChild {
     u8 pad_000[4];
     GuestPtr status;
     GuestPtr destination;
@@ -450,80 +432,72 @@ typedef struct Fn800A0028Child {
     s32 state;
     u32 resource_and_class;
     u32 mode;
-    Vector position;
+    Vec3f position;
     Angles rotation;
-} Fn800A0028Child;
+} AttachedActorPoseChild;
 
-typedef struct Fn800A0028Root {
-    u8 pad_000[0x1D8];
-    GuestPtr child;
-    s32 field_1dc;
-    u8 pad_1E0[0x8C];
-    u8 mode_26c;
-} Fn800A0028Root;
-
-typedef struct Fn800A0028Cache {
-    Fn800A0028Resource *resource;
-    Fn800A0028Object *object;
+typedef struct AttachedActorPoseCache {
+    AttachedActorPoseResource *resource;
+    AttachedActorPoseObject *object;
     u32 resource_id;
     u32 mode;
-    Vector position;
+    Vec3f position;
     Angles rotation;
     f32 object_float;
     u32 object_word;
-} Fn800A0028Cache;
+} AttachedActorPoseCache;
 
-typedef struct Fn800A0BA0Triple {
+typedef struct EffectEmitterPoseResolveTriple {
     s32 value[3];
-} Fn800A0BA0Triple;
+} EffectEmitterPoseResolveTriple;
 
-typedef struct Fn800A0BA0Record {
+typedef struct EffectEmitterPoseResolveRecord {
     u8 pad_00[0x38];
-    Fn800A0BA0Triple position;
-    Fn800A0BA0Triple rotation;
-    Fn800A0BA0Triple output;
+    EffectEmitterPoseResolveTriple position;
+    EffectEmitterPoseResolveTriple rotation;
+    EffectEmitterPoseResolveTriple output;
     u8 pad_5C[0x58];
-    Fn800A0BA0Triple position_2;
-    Fn800A0BA0Triple rotation_2;
+    EffectEmitterPoseResolveTriple position_2;
+    EffectEmitterPoseResolveTriple rotation_2;
     u8 pad_CC[0xA0];
     s16 enabled;
     u8 pad_16E[0x6A];
-    unsigned int descriptor /* guest address: Fn800A0BA0Descriptor * */;
+    unsigned int descriptor /* guest address: EffectEmitterPoseResolveDescriptor * */;
     u8 pad_1DC[0x30];
-    Fn800A0BA0Triple transformed;
+    EffectEmitterPoseResolveTriple transformed;
     u8 pad_218[0x34];
-    Fn800A0BA0Triple source;
-} Fn800A0BA0Record;
+    EffectEmitterPoseResolveTriple source;
+} EffectEmitterPoseResolveRecord;
 
-typedef struct Fn800A0BA0Descriptor {
+typedef struct EffectEmitterPoseResolveDescriptor {
     u32 field_00;
-    unsigned int field_04 /* guest address: Fn800A0BA0Record * */;
-    unsigned int field_08 /* guest address: Fn800A0BA0Record * */;
-} Fn800A0BA0Descriptor;
+    unsigned int field_04 /* guest address: EffectEmitterPoseResolveRecord * */;
+    unsigned int field_08 /* guest address: EffectEmitterPoseResolveRecord * */;
+} EffectEmitterPoseResolveDescriptor;
 
-typedef struct Fn800A0E1CRecord {
+typedef struct EffectObjectResolvePlacementRecord {
     u8 pad_00[0x38];
-    Fn800A0BA0Triple position;
-    Fn800A0BA0Triple rotation;
-    Fn800A0BA0Triple output;
+    EffectEmitterPoseResolveTriple position;
+    EffectEmitterPoseResolveTriple rotation;
+    EffectEmitterPoseResolveTriple output;
     u8 pad_5C[0x58];
-    Fn800A0BA0Triple position_2;
-    Fn800A0BA0Triple rotation_2;
+    EffectEmitterPoseResolveTriple position_2;
+    EffectEmitterPoseResolveTriple rotation_2;
     u8 pad_CC[0xA0];
     s16 enabled;
     u8 pad_16E[0x6A];
     GuestPtr descriptor;
     u8 pad_1DC[0x30];
-    Fn800A0BA0Triple transformed;
+    EffectEmitterPoseResolveTriple transformed;
     u8 pad_218[0x34];
-    Fn800A0BA0Triple source;
-} Fn800A0E1CRecord;
+    EffectEmitterPoseResolveTriple source;
+} EffectObjectResolvePlacementRecord;
 
-typedef struct Fn800A0E1CDescriptor {
+typedef struct EffectObjectResolvePlacementDescriptor {
     u32 field_00;
     GuestPtr field_04;
     GuestPtr field_08;
-} Fn800A0E1CDescriptor;
+} EffectObjectResolvePlacementDescriptor;
 
 typedef f32 Matrix4x4[4][4];
 
@@ -531,78 +505,58 @@ typedef struct Vec6 {
     f32 value[6];
 } Vec6;
 
-typedef struct Fn800A1948Globals {
-    char pad_0[0x1c];
-    u32 field_1c;
-    u32 field_20;
-    char pad_24[0x10];
-    u32 field_34;
-} Fn800A1948Globals;
-
-typedef struct Fn800A1ABCList {
+typedef struct EffectParameterAddressList {
     u32 count;
     u32 values[];
-} Fn800A1ABCList;
+} EffectParameterAddressList;
 
-typedef struct Fn800A1ABCInner {
+typedef struct EffectParameterAddressInner {
     char pad_0[0x10];
-    unsigned int list /* guest address: Fn800A1ABCList * */;
-} Fn800A1ABCInner;
+    unsigned int list /* guest address: EffectParameterAddressList * */;
+} EffectParameterAddressInner;
 
-typedef struct Fn800A1ABCRoot {
-    char pad_0[0x1c8];
-    unsigned int inner /* guest address: Fn800A1ABCInner * */;
-} Fn800A1ABCRoot;
-
-typedef struct Fn800A1B50Entry {
+typedef struct ObjectTextureListEntry {
     GuestPtr field_0;
     unsigned int field_4;
-} Fn800A1B50Entry;
+} ObjectTextureListEntry;
 
-typedef struct Fn800A1B50Child {
+typedef struct ObjectTextureListChild {
     char pad_0[0x20];
     GuestPtr entry;
-} Fn800A1B50Child;
+} ObjectTextureListChild;
 
-typedef struct Fn800A1B50Owner {
-    char pad_0[0x100];
-    GuestPtr fallback;
-    char pad_104[0xC4];
-    GuestPtr child;
-} Fn800A1B50Owner;
-
-typedef struct Fn800A1BA4Input {
+typedef struct EffectQuadDrawFullscreenInput {
     f32 *positions;
     u8 *colors;
     s16 *rotations;
     s32 count;
-} Fn800A1BA4Input;
+} EffectQuadDrawFullscreenInput;
 
-typedef struct Fn800A1BA4Entry {
+typedef struct EffectQuadDrawFullscreenEntry {
     f32 x_00;
     f32 y_04;
     u32 color_08;
-} Fn800A1BA4Entry;
+} EffectQuadDrawFullscreenEntry;
 
-typedef struct Fn800A1BA4State {
+typedef struct EffectQuadDrawFullscreenState {
     u8 pad_00[0x08];
     s16 index_08;
     u8 alpha_0A;
     u8 pad_0B;
-    Fn800A1BA4Entry entries_0C[4];
+    EffectQuadDrawFullscreenEntry entries_0C[4];
     s16 offset_x_3C;
     s16 offset_y_3E;
     void *texture_40;
-} Fn800A1BA4State;
+} EffectQuadDrawFullscreenState;
 
-typedef struct Fn800A1EB0Geometry {
+typedef struct EffectQuadDrawProjectedGeometry {
     f32 *vertices;
     u8 *colors;
     s16 *rotations;
     s32 count;
-} Fn800A1EB0Geometry;
+} EffectQuadDrawProjectedGeometry;
 
-typedef struct Fn800A1EB0State {
+typedef struct EffectQuadDrawProjectedState {
     u8 pad_00[0x08];
     s16 index_08;
     s16 x_0A;
@@ -617,14 +571,14 @@ typedef struct Fn800A1EB0State {
     s16 offset_x_24;
     s16 offset_y_26;
     void *texture_28;
-} Fn800A1EB0State;
+} EffectQuadDrawProjectedState;
 
-typedef struct Fn800A25E0Resource {
+typedef struct EffectQuadDrawInputResource {
     u8 pad_00[4];
     u32 count_04;
-} Fn800A25E0Resource;
+} EffectQuadDrawInputResource;
 
-typedef struct Fn800A25E0Input {
+typedef struct EffectQuadDrawInputInput {
     f32 width_00;
     f32 height_04;
     s16 index_08;
@@ -634,23 +588,23 @@ typedef struct Fn800A25E0Input {
     u8 color_14[4];
     u8 pad_18[4];
     GuestPtr resource_1c;
-} Fn800A25E0Input;
+} EffectQuadDrawInputInput;
 
-typedef union Fn800A25E0Color {
+typedef union EffectQuadDrawInputColor {
     u8 bytes[4];
     u32 word;
-} Fn800A25E0Color;
+} EffectQuadDrawInputColor;
 
-typedef struct Fn800A25E0Record {
+typedef struct EffectQuadDrawInputRecord {
     f32 x;
     f32 y;
     f32 z;
     f32 s;
     f32 t;
     u32 color;
-} Fn800A25E0Record;
+} EffectQuadDrawInputRecord;
 
-typedef struct Fn800A2830Input {
+typedef struct EffectQuadDrawOffsetInput {
     f32 width_00;
     f32 height_04;
     s16 index_08;
@@ -661,153 +615,114 @@ typedef struct Fn800A2830Input {
     s16 offset_x_18;
     s16 offset_y_1a;
     GuestPtr resource_1c;
-} Fn800A2830Input;
+} EffectQuadDrawOffsetInput;
 
-typedef struct Fn800A2830Vertex {
-    f32 x;
-    f32 y;
-    f32 z;
-    u32 color;
-} Fn800A2830Vertex;
-
-typedef struct Fn800A2D2CState {
-    f32 width_00;
-    f32 height_04;
-    s16 index_08;
-    u16 mode_0A;
-    s32 color_scale_0C;
-    s32 color_mode_10;
-    u8 color_14[4];
-    s16 offset_x_18;
-    s16 offset_y_1A;
-    GuestPtr texture_1C;
-} Fn800A2D2CState;
-
-typedef struct Fn800A2D2CPair {
+typedef struct EffectQuadDrawScrollingPair {
     s16 u;
     s16 v;
-} Fn800A2D2CPair;
+} EffectQuadDrawScrollingPair;
 
-typedef struct Fn800A322CState {
-    f32 width_00;
-    f32 height_04;
-    s16 index_08;
-    u8 pad_0A[2];
-    s32 color_scale_0C;
-    s32 color_mode_10;
-    u8 color_14[4];
-    s16 offset_x_18;
-    s16 offset_y_1A;
-    void *texture_1C;
-} Fn800A322CState;
-
-typedef struct Fn800A322CGlobals {
-    u8 pad_00[0x1c];
-    u32 field_1c;
-    u32 field_20;
-} Fn800A322CGlobals;
-
-typedef struct Fn800A35E0Child {
+typedef struct AttachedChildStateCodeChild {
     u8 pad_00[0x19];
     u8 state_19;
-} Fn800A35E0Child;
+} AttachedChildStateCodeChild;
 
-typedef struct Fn800A35E0State {
+typedef struct AttachedChildStateCodeState {
     u8 pad_00[4];
-    unsigned int child_04 /* guest address: Fn800A35E0Child * */;
-} Fn800A35E0State;
+    unsigned int child_04 /* guest address: AttachedChildStateCodeChild * */;
+} AttachedChildStateCodeState;
 
-typedef struct Fn800A35E0Object {
+typedef struct AttachedChildStateCodeObject {
     u8 pad_00[0x1D8];
-    unsigned int state_1D8 /* guest address: Fn800A35E0State * */;
-} Fn800A35E0Object;
+    unsigned int state_1D8 /* guest address: AttachedChildStateCodeState * */;
+} AttachedChildStateCodeObject;
 
-typedef struct Fn800A363CCache {
+typedef struct ActorPoseCacheClearCache {
     void *resource;
     void *object;
     u32 resource_id;
     u32 mode;
-    Vector position;
+    Vec3f position;
     Angles rotation;
     f32 object_float;
     u32 object_word;
-} Fn800A363CCache;
+} ActorPoseCacheClearCache;
 
-typedef struct Fn800A3680Ship Fn800A3680Ship;
-typedef struct Fn800A3680Callback {
-    void (*call)(Fn800A3680Ship *ship);
-} Fn800A3680Callback;
+typedef struct SwitchObjectsKillRestartShip SwitchObjectsKillRestartShip;
+typedef struct SwitchObjectsKillRestartCallback {
+    void (*call)(SwitchObjectsKillRestartShip *ship);
+} SwitchObjectsKillRestartCallback;
 
-typedef struct Fn800A3680State {
+typedef struct SwitchObjectsKillRestartState {
     u32 field_00;
     GuestPtr callback_04;
-} Fn800A3680State;
+} SwitchObjectsKillRestartState;
 
-typedef struct Fn800A3680Resource {
+typedef struct SwitchObjectsKillRestartResource {
     u8 pad_00[0x1D8];
     GuestPtr state_1D8;
     u8 pad_1DC[0x1F];
     u8 handled_1FB;
     u8 pad_1FC[0x70];
     u8 ready_26C;
-} Fn800A3680Resource;
+} SwitchObjectsKillRestartResource;
 
-typedef struct Fn800A3680Ship {
+typedef struct SwitchObjectsKillRestartShip {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn800A3680Resource *resource_24;
-} Fn800A3680Ship;
+    SwitchObjectsKillRestartResource *resource_24;
+} SwitchObjectsKillRestartShip;
 
-typedef struct Fn800A3680Entry {
+typedef struct SwitchObjectsKillRestartEntry {
     u32 resource_id;
     u32 route_id;
-} Fn800A3680Entry;
+} SwitchObjectsKillRestartEntry;
 
-typedef struct Fn800A3680List {
+typedef struct SwitchObjectsKillRestartList {
     s32 count;
     u32 state;
-    Fn800A3680Entry entries[1];
-} Fn800A3680List;
+    SwitchObjectsKillRestartEntry entries[1];
+} SwitchObjectsKillRestartList;
 
-typedef struct Fn800A3680Group {
+typedef struct SwitchObjectsKillRestartGroup {
     u8 pad_00[0x10];
     GuestPtr list_10;
-} Fn800A3680Group;
+} SwitchObjectsKillRestartGroup;
 
-typedef struct Fn800A3680Owner {
+typedef struct SwitchObjectsKillRestartOwner {
     u8 pad_000[0x1C8];
     GuestPtr group_1C8;
     u8 pad_1CC[0x10];
     u32 route_base_1DC;
     u8 pad_1E0[0x1C];
     u16 current_1FC;
-} Fn800A3680Owner;
+} SwitchObjectsKillRestartOwner;
 
-typedef struct Fn800A3744Owner {
+typedef struct SwitchObjectsRestartOwner {
     u8 pad_000[0x1C8];
     GuestPtr group_1C8;
     u8 pad_1CC[0x10];
     u32 route_base_1DC;
     u8 pad_1E0[0x1C];
     s16 current_1FC;
-} Fn800A3744Owner;
+} SwitchObjectsRestartOwner;
 
-typedef struct Fn800A37E8Resource {
+typedef struct SwitchObjectsAdvanceResource {
     u8 pad_00[0x1FA];
     u8 handled_1FA;
     u8 pad_1FB[0x71];
     u8 ready_26C;
-} Fn800A37E8Resource;
+} SwitchObjectsAdvanceResource;
 
-typedef struct Fn800A37E8Ship {
+typedef struct SwitchObjectsAdvanceShip {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn800A37E8Resource *resource_24;
-} Fn800A37E8Ship;
+    SwitchObjectsAdvanceResource *resource_24;
+} SwitchObjectsAdvanceShip;
 
-typedef struct Fn800A37E8Owner {
+typedef struct SwitchObjectsAdvanceOwner {
     u8 pad_000[0x1C8];
     GuestPtr group_1C8;
     u8 pad_1CC[0x10];
@@ -815,27 +730,27 @@ typedef struct Fn800A37E8Owner {
     u8 pad_1E0[0x1C];
     s16 current_1FC;
     s16 limit_1FE;
-} Fn800A37E8Owner;
+} SwitchObjectsAdvanceOwner;
 
-typedef struct Fn800A39E0Entry {
+typedef struct SyncSequenceTaskEntry {
     u32 offset;
     u32 index;
-} Fn800A39E0Entry;
+} SyncSequenceTaskEntry;
 
-typedef struct Fn800A39E0List {
+typedef struct SyncSequenceTaskList {
     s32 count;
     u32 value_04;
-    Fn800A39E0Entry entries[1];
-} Fn800A39E0List;
+    SyncSequenceTaskEntry entries[1];
+} SyncSequenceTaskList;
 
-typedef struct Fn800A39E0Group {
+typedef struct SyncSequenceTaskGroup {
     u8 pad_00[0x04];
     u32 value_04;
     u8 pad_08[0x08];
     GuestPtr list_10;
-} Fn800A39E0Group;
+} SyncSequenceTaskGroup;
 
-typedef struct Fn800A39E0Child {
+typedef struct SyncSequenceTaskChild {
     u8 pad_000[0x1C8];
     GuestPtr group_1C8;
     GuestPtr resource_1CC;
@@ -844,36 +759,36 @@ typedef struct Fn800A39E0Child {
     u16 limit_1FE;
     u8 pad_200[0x6C];
     u8 payload_26C;
-} Fn800A39E0Child;
+} SyncSequenceTaskChild;
 
-typedef struct Fn800A39E0Object {
+typedef struct SyncSequenceTaskObject {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800A39E0Child *child_24;
-} Fn800A39E0Object;
+    SyncSequenceTaskChild *child_24;
+} SyncSequenceTaskObject;
 
-typedef struct Fn800A39E0RecordPayload {
+typedef struct SyncSequenceTaskRecordPayload {
     s32 mode_00;
     s32 value_04;
-} Fn800A39E0RecordPayload;
+} SyncSequenceTaskRecordPayload;
 
-typedef struct Fn800A39E0Record {
+typedef struct SyncSequenceTaskRecord {
     u32 kind_00;
     u32 id_04;
     u32 packed_08;
     GuestPtr payload_0C;
-} Fn800A39E0Record;
+} SyncSequenceTaskRecord;
 
-typedef struct Fn800A39E0Global {
+typedef struct SyncSequenceTaskGlobal {
     s32 previous_route_id_00;
     s32 route_id_04;
     u8 route_letter_08;
     u8 pad_09[0xB];
-} Fn800A39E0Global;
+} SyncSequenceTaskGlobal;
 
-typedef struct Fn800A3C68Child {
+typedef struct SyncSequenceTaskTwinChild {
     u8 pad_000[0x1C8];
     GuestPtr group_1C8;
     u8 pad_1CC[0x30];
@@ -881,35 +796,35 @@ typedef struct Fn800A3C68Child {
     u16 limit_1FE;
     u8 pad_200[0x6C];
     u8 payload_26C;
-} Fn800A3C68Child;
+} SyncSequenceTaskTwinChild;
 
-typedef struct Fn800A3C68Object {
+typedef struct SyncSequenceTaskTwinObject {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800A3C68Child *child_24;
-} Fn800A3C68Object;
+    SyncSequenceTaskTwinChild *child_24;
+} SyncSequenceTaskTwinObject;
 
-typedef struct fn_800A3E90_obj {
+typedef struct SyncSequenceDestroyObj {
     char pad0[0x19];
     unsigned char state;
-} fn_800A3E90_obj;
+} SyncSequenceDestroyObj;
 
-typedef struct Fn800A3ED4List {
+typedef struct EffectActorTaskCreateList {
     s32 count_00;
     char pad_04[0x1C - 0x04];
     unsigned int field_1C;
     unsigned int field_20;
-} Fn800A3ED4List;
+} EffectActorTaskCreateList;
 
-typedef struct Fn800A3ED4Table {
+typedef struct EffectActorTaskCreateTable {
     unsigned int count_00;
     s32 field_04;
     s32 field_08;
-} Fn800A3ED4Table;
+} EffectActorTaskCreateTable;
 
-typedef struct Fn800A3ED4Input {
+typedef struct EffectActorTaskCreateInput {
     char pad_00[0x04];
     s32 id_04;
     char pad_08[0x10 - 0x08];
@@ -928,9 +843,9 @@ typedef struct Fn800A3ED4Input {
     f32 field_5C;
     f32 field_60;
     f32 field_64;
-} Fn800A3ED4Input;
+} EffectActorTaskCreateInput;
 
-typedef struct Fn800A3ED4Payload {
+typedef struct EffectActorTaskCreatePayload {
     u16 id_00;
     char pad_02[0x2C - 0x02];
     s32 mode_2C;
@@ -962,29 +877,29 @@ typedef struct Fn800A3ED4Payload {
     f32 speed_1A8;
     char pad_1AC[0x1C8 - 0x1AC];
     GuestPtr input_1C8;
-} Fn800A3ED4Payload;
+} EffectActorTaskCreatePayload;
 
-typedef struct Fn800A3ED4Task {
+typedef struct EffectActorTaskCreateTask {
     char pad_00[0x18];
     u8 flags_18;
     char pad_19[0x24 - 0x19];
-    Fn800A3ED4Payload *payload_24;
-} Fn800A3ED4Task;
+    EffectActorTaskCreatePayload *payload_24;
+} EffectActorTaskCreateTask;
 
 typedef struct Fn800A39E0Object_800A40B0 Fn800A39E0Object_800A40B0;
 
-typedef struct Fn800A40B0Key {
+typedef struct EffectManagerCopyKey {
     u32 key;
     u32 index;
-} Fn800A40B0Key;
+} EffectManagerCopyKey;
 
-typedef struct Fn800A40B0KeyList {
+typedef struct EffectManagerCopyKeyList {
     s32 count;
     u32 value_04;
-    Fn800A40B0Key entries[1];
-} Fn800A40B0KeyList;
+    EffectManagerCopyKey entries[1];
+} EffectManagerCopyKeyList;
 
-typedef struct Fn800A40B0Entry {
+typedef struct EffectManagerCopyEntry {
     u8 pad_00[4];
     u32 id_04;
     u8 pad_08[0x08];
@@ -993,18 +908,18 @@ typedef struct Fn800A40B0Entry {
     char name_24[0x14];
     GuestPtr task_38;
     u8 pad_3C[0x2C];
-} Fn800A40B0Entry;
+} EffectManagerCopyEntry;
 
-typedef struct Fn800A40B0List {
+typedef struct EffectManagerCopyList {
     u32 count_00;
     GuestPtr entries_04;
     s32 pad_08;
     s32 pad_0C;
     s32 pad_10;
-    Fn800A40B0Entry first_14;
-} Fn800A40B0List;
+    EffectManagerCopyEntry first_14;
+} EffectManagerCopyList;
 
-typedef struct Fn800A40B0State {
+typedef struct EffectManagerCopyState {
     u16 id_00;
     u8 pad_02[0x178];
     u16 id_17A;
@@ -1015,37 +930,34 @@ typedef struct Fn800A40B0State {
     s32 id_shift_1DC;
     u8 pad_1E0[0x8C];
     u8 active_26C;
-} Fn800A40B0State;
+} EffectManagerCopyState;
 
-typedef struct Fn800A40B0Task {
+typedef struct EffectManagerCopyTask {
     void *callback_00;
     u8 pad_04[0x20];
-    Fn800A40B0State *state_24;
-} Fn800A40B0Task;
+    EffectManagerCopyState *state_24;
+} EffectManagerCopyTask;
 
-_Static_assert(__builtin_offsetof(fn_8009D760_payload, copied_0E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(fn_8009D760_payload, field_1BC) == 0x1BC, "actor +0x1BC keeps its retail offset");
-_Static_assert(__builtin_offsetof(fn_8009D760_payload, parent_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(fn_8009D760_payload, field_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(fn_8009D760_payload, field_268) == 0x268, "actor +0x268 keeps its retail offset");
-_Static_assert(sizeof(fn_8009D760_payload) == 0x26C, "the view stops before +0x26C of the 0x270-byte payload");
-_Static_assert(__builtin_offsetof(fn_8009D760_context, field_038) == 0x38, "the record's task slot is retail +0x38");
-_Static_assert(__builtin_offsetof(Fn8009D994Object, handle_0E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn8009D994Object, resource_0E8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Fn8009D994Object, value_0EC) == 0x0EC, "actor resource slot is retail +0xEC");
-_Static_assert(__builtin_offsetof(Fn8009D994Object, table_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn8009D994Object, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8009D994Object, done_198) == 0x198, "actor +0x198 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8009D994Object, context_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn8009D994Object, payload_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(sizeof(Fn8009D994Object) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8009D994Payload, active_1A0) == 0x1A0, "script state +0x1A0 keeps its retail offset");
-_Static_assert(sizeof(Fn8009D994Payload) <= 0x320, "the script state is 0x320 bytes");
+_Static_assert(__builtin_offsetof(EffectChildSpawnPayload, copied_0E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(EffectChildSpawnPayload, field_1BC) == 0x1BC, "actor +0x1BC keeps its retail offset");
+_Static_assert(__builtin_offsetof(EffectChildSpawnPayload, parent_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(EffectChildSpawnPayload, field_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(EffectChildSpawnPayload, field_268) == 0x268, "actor +0x268 keeps its retail offset");
+_Static_assert(sizeof(EffectChildSpawnPayload) == 0x26C, "the view stops before +0x26C of the 0x270-byte payload");
+_Static_assert(__builtin_offsetof(EffectChildSpawnContext, field_038) == 0x38, "the record's task slot is retail +0x38");
+_Static_assert(__builtin_offsetof(EffectObjectDrawOffsetObject, handle_0E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(EffectObjectDrawOffsetObject, resource_0E8) == 0x0E8, "actor animation slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(EffectObjectDrawOffsetObject, value_0EC) == 0x0EC, "actor resource slot is retail +0xEC");
+_Static_assert(__builtin_offsetof(EffectObjectDrawOffsetObject, table_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(EffectObjectDrawOffsetObject, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
+_Static_assert(__builtin_offsetof(EffectObjectDrawOffsetObject, done_198) == 0x198, "actor +0x198 keeps its retail offset");
+_Static_assert(__builtin_offsetof(EffectObjectDrawOffsetObject, context_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(EffectObjectDrawOffsetObject, payload_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(sizeof(EffectObjectDrawOffsetObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(EffectObjectDrawOffsetPayload, active_1A0) == 0x1A0, "script state +0x1A0 keeps its retail offset");
+_Static_assert(sizeof(EffectObjectDrawOffsetPayload) <= 0x320, "the script state is 0x320 bytes");
 _Static_assert(sizeof(StateEntry) == 0x48, "the view steps by retail 0x48 bytes");
-_Static_assert(__builtin_offsetof(StateObject, owner_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(StateObject, flags_23A) == 0x23A, "actor +0x23A keeps its retail offset");
-_Static_assert(sizeof(StateObject) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn8009DEF0Node) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
+_Static_assert(sizeof(NinjaTreeExtentNode) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
 _Static_assert(sizeof(Anim) == 0xC, "animation chunk headers are 12 bytes");
 _Static_assert(__builtin_offsetof(Attachment, object) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(__builtin_offsetof(AttachmentHolder, attachment) == 0x04, "script state task slot is retail +0x04");
@@ -1059,90 +971,84 @@ _Static_assert(__builtin_offsetof(Object, attachment_holder) == 0x1D8, "actor sc
 _Static_assert(__builtin_offsetof(Object, attachment_position) == 0x24C, "actor +0x24C keeps its retail offset");
 _Static_assert(__builtin_offsetof(Object, attachment) == 0x260, "actor +0x260 slot is retail +0x260");
 _Static_assert(sizeof(Object) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A0028Resource, active) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A0028Object, cache_word) == 0x0E8, "actor +0xE8 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A0028Object, cache_float) == 0x18C, "actor +0x18C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A0028Object, name_resource) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800A0028Object, link) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(sizeof(Fn800A0028Object) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A0028Link, object) == 0x08, "script state target is retail +0x08");
-_Static_assert(__builtin_offsetof(Fn800A0028Child, destination) == 0x08, "script state target is retail +0x08");
-_Static_assert(__builtin_offsetof(Fn800A0028Child, rotation) == 0x190, "script state +0x190 keeps its retail offset");
-_Static_assert(sizeof(Fn800A0028Child) <= 0x320, "the script state is 0x320 bytes");
-_Static_assert(__builtin_offsetof(Fn800A0028Root, child) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn800A0028Root, mode_26c) == 0x26C, "actor busy byte is retail +0x26C");
-_Static_assert(sizeof(Fn800A0028Root) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A0E1CRecord, enabled) == 0x16C, "actor +0x16C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A0E1CRecord, descriptor) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn800A0E1CRecord, transformed) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A0E1CRecord, source) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(sizeof(Fn800A0E1CRecord) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A0E1CDescriptor, field_04) == 0x04, "script state task is retail +0x04");
-_Static_assert(__builtin_offsetof(Fn800A0E1CDescriptor, field_08) == 0x08, "script state target is retail +0x08");
-_Static_assert(__builtin_offsetof(Fn800A1B50Owner, fallback) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn800A1B50Owner, child) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn800A1B50Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A3680Resource, state_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn800A3680Resource, handled_1FB) == 0x1FB, "actor +0x1FB keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A3680Resource, ready_26C) == 0x26C, "actor busy byte is retail +0x26C");
-_Static_assert(sizeof(Fn800A3680Resource) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A3680State, callback_04) == 0x04, "script state task is retail +0x04");
-_Static_assert(__builtin_offsetof(Fn800A3680Owner, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800A3680Owner, route_base_1DC) == 0x1DC, "actor route base is retail +0x1DC");
-_Static_assert(__builtin_offsetof(Fn800A3680Owner, current_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
-_Static_assert(sizeof(Fn800A3680Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A3680Ship, state_19) == 0x19, "the task state stays at retail +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A3680Ship, resource_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A3744Owner, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800A3744Owner, route_base_1DC) == 0x1DC, "actor route base is retail +0x1DC");
-_Static_assert(__builtin_offsetof(Fn800A3744Owner, current_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
-_Static_assert(sizeof(Fn800A3744Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A37E8Resource, handled_1FA) == 0x1FA, "actor +0x1FA keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A37E8Resource, ready_26C) == 0x26C, "actor busy byte is retail +0x26C");
-_Static_assert(sizeof(Fn800A37E8Resource) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A37E8Owner, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800A37E8Owner, route_base_1DC) == 0x1DC, "actor route base is retail +0x1DC");
-_Static_assert(__builtin_offsetof(Fn800A37E8Owner, limit_1FE) == 0x1FE, "actor +0x1FE keeps its retail offset");
-_Static_assert(sizeof(Fn800A37E8Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A37E8Ship, state_19) == 0x19, "the task state stays at retail +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A37E8Ship, resource_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A39E0Child, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800A39E0Child, resource_1CC) == 0x1CC, "actor field file slot is retail +0x1CC");
-_Static_assert(__builtin_offsetof(Fn800A39E0Child, index_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A39E0Child, payload_26C) == 0x26C, "actor busy byte is retail +0x26C");
-_Static_assert(sizeof(Fn800A39E0Child) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A39E0Object, flags_18) == 0x18, "the task flags stay at retail +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A39E0Object, state_19) == 0x19, "the task state stays at retail +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A39E0Object, child_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(sizeof(Fn800A39E0Record) == 0x10, "a queue record is 0x10 bytes");
-_Static_assert(__builtin_offsetof(Fn800A3C68Child, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800A3C68Child, index_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A3C68Child, payload_26C) == 0x26C, "actor busy byte is retail +0x26C");
-_Static_assert(sizeof(Fn800A3C68Child) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A3C68Object, flags_18) == 0x18, "the task flags stay at retail +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A3C68Object, state_19) == 0x19, "the task state stays at retail +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A3C68Object, child_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(sizeof(Fn800A3ED4Input) == 0x68, "field records are 0x68 bytes");
-_Static_assert(__builtin_offsetof(Fn800A3ED4Payload, field_E4) == 0xE4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn800A3ED4Payload, table_0_E8) == 0xE8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Fn800A3ED4Payload, backref_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn800A3ED4Payload, id_17A) == 0x17A, "actor id is retail +0x17A");
-_Static_assert(__builtin_offsetof(Fn800A3ED4Payload, speed_1A8) == 0x1A8, "actor +0x1A8 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A3ED4Payload, input_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn800A3ED4Payload) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A3ED4Task, flags_18) == 0x18, "the task flags stay at retail +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A3ED4Task, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A40B0Entry, name_24) == 0x24, "the record name is retail +0x24");
-_Static_assert(__builtin_offsetof(Fn800A40B0Entry, task_38) == 0x38, "the record task slot is retail +0x38");
-_Static_assert(sizeof(Fn800A40B0Entry) == 0x68, "field records are 0x68 bytes");
-_Static_assert(__builtin_offsetof(Fn800A40B0List, first_14) == 0x14, "the file header is 0x14 bytes");
-_Static_assert(__builtin_offsetof(Fn800A40B0State, id_17A) == 0x17A, "actor id is retail +0x17A");
-_Static_assert(__builtin_offsetof(Fn800A40B0State, entry_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800A40B0State, block_1CC) == 0x1CC, "actor field file slot is retail +0x1CC");
-_Static_assert(__builtin_offsetof(Fn800A40B0State, id_shift_1DC) == 0x1DC, "actor route base is retail +0x1DC");
-_Static_assert(__builtin_offsetof(Fn800A40B0State, active_26C) == 0x26C, "actor busy byte is retail +0x26C");
-_Static_assert(sizeof(Fn800A40B0State) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A40B0Task, state_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(AttachedActorPoseResource, active) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(AttachedActorPoseObject, cache_word) == 0x0E8, "actor +0xE8 keeps its retail offset");
+_Static_assert(__builtin_offsetof(AttachedActorPoseObject, cache_float) == 0x18C, "actor +0x18C keeps its retail offset");
+_Static_assert(__builtin_offsetof(AttachedActorPoseObject, name_resource) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(AttachedActorPoseObject, link) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(sizeof(AttachedActorPoseObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(AttachedActorPoseLink, object) == 0x08, "script state target is retail +0x08");
+_Static_assert(__builtin_offsetof(AttachedActorPoseChild, destination) == 0x08, "script state target is retail +0x08");
+_Static_assert(__builtin_offsetof(AttachedActorPoseChild, rotation) == 0x190, "script state +0x190 keeps its retail offset");
+_Static_assert(sizeof(AttachedActorPoseChild) <= 0x320, "the script state is 0x320 bytes");
+_Static_assert(__builtin_offsetof(EffectObjectResolvePlacementRecord, enabled) == 0x16C, "actor +0x16C keeps its retail offset");
+_Static_assert(__builtin_offsetof(EffectObjectResolvePlacementRecord, descriptor) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(EffectObjectResolvePlacementRecord, transformed) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(EffectObjectResolvePlacementRecord, source) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(sizeof(EffectObjectResolvePlacementRecord) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(EffectObjectResolvePlacementDescriptor, field_04) == 0x04, "script state task is retail +0x04");
+_Static_assert(__builtin_offsetof(EffectObjectResolvePlacementDescriptor, field_08) == 0x08, "script state target is retail +0x08");
+_Static_assert(__builtin_offsetof(SwitchObjectsKillRestartResource, state_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(SwitchObjectsKillRestartResource, handled_1FB) == 0x1FB, "actor +0x1FB keeps its retail offset");
+_Static_assert(__builtin_offsetof(SwitchObjectsKillRestartResource, ready_26C) == 0x26C, "actor busy byte is retail +0x26C");
+_Static_assert(sizeof(SwitchObjectsKillRestartResource) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SwitchObjectsKillRestartState, callback_04) == 0x04, "script state task is retail +0x04");
+_Static_assert(__builtin_offsetof(SwitchObjectsKillRestartOwner, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(SwitchObjectsKillRestartOwner, route_base_1DC) == 0x1DC, "actor route base is retail +0x1DC");
+_Static_assert(__builtin_offsetof(SwitchObjectsKillRestartOwner, current_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
+_Static_assert(sizeof(SwitchObjectsKillRestartOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SwitchObjectsKillRestartShip, state_19) == 0x19, "the task state stays at retail +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(SwitchObjectsKillRestartShip, resource_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(SwitchObjectsRestartOwner, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(SwitchObjectsRestartOwner, route_base_1DC) == 0x1DC, "actor route base is retail +0x1DC");
+_Static_assert(__builtin_offsetof(SwitchObjectsRestartOwner, current_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
+_Static_assert(sizeof(SwitchObjectsRestartOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SwitchObjectsAdvanceResource, handled_1FA) == 0x1FA, "actor +0x1FA keeps its retail offset");
+_Static_assert(__builtin_offsetof(SwitchObjectsAdvanceResource, ready_26C) == 0x26C, "actor busy byte is retail +0x26C");
+_Static_assert(sizeof(SwitchObjectsAdvanceResource) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SwitchObjectsAdvanceOwner, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(SwitchObjectsAdvanceOwner, route_base_1DC) == 0x1DC, "actor route base is retail +0x1DC");
+_Static_assert(__builtin_offsetof(SwitchObjectsAdvanceOwner, limit_1FE) == 0x1FE, "actor +0x1FE keeps its retail offset");
+_Static_assert(sizeof(SwitchObjectsAdvanceOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SwitchObjectsAdvanceShip, state_19) == 0x19, "the task state stays at retail +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(SwitchObjectsAdvanceShip, resource_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(SyncSequenceTaskChild, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(SyncSequenceTaskChild, resource_1CC) == 0x1CC, "actor field file slot is retail +0x1CC");
+_Static_assert(__builtin_offsetof(SyncSequenceTaskChild, index_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
+_Static_assert(__builtin_offsetof(SyncSequenceTaskChild, payload_26C) == 0x26C, "actor busy byte is retail +0x26C");
+_Static_assert(sizeof(SyncSequenceTaskChild) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SyncSequenceTaskObject, flags_18) == 0x18, "the task flags stay at retail +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(SyncSequenceTaskObject, state_19) == 0x19, "the task state stays at retail +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(SyncSequenceTaskObject, child_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(SyncSequenceTaskRecord) == 0x10, "a queue record is 0x10 bytes");
+_Static_assert(__builtin_offsetof(SyncSequenceTaskTwinChild, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(SyncSequenceTaskTwinChild, index_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
+_Static_assert(__builtin_offsetof(SyncSequenceTaskTwinChild, payload_26C) == 0x26C, "actor busy byte is retail +0x26C");
+_Static_assert(sizeof(SyncSequenceTaskTwinChild) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SyncSequenceTaskTwinObject, flags_18) == 0x18, "the task flags stay at retail +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(SyncSequenceTaskTwinObject, state_19) == 0x19, "the task state stays at retail +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(SyncSequenceTaskTwinObject, child_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(EffectActorTaskCreateInput) == 0x68, "field records are 0x68 bytes");
+_Static_assert(__builtin_offsetof(EffectActorTaskCreatePayload, field_E4) == 0xE4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(EffectActorTaskCreatePayload, table_0_E8) == 0xE8, "actor animation slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(EffectActorTaskCreatePayload, backref_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(EffectActorTaskCreatePayload, id_17A) == 0x17A, "actor id is retail +0x17A");
+_Static_assert(__builtin_offsetof(EffectActorTaskCreatePayload, speed_1A8) == 0x1A8, "actor +0x1A8 keeps its retail offset");
+_Static_assert(__builtin_offsetof(EffectActorTaskCreatePayload, input_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(EffectActorTaskCreatePayload) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(EffectActorTaskCreateTask, flags_18) == 0x18, "the task flags stay at retail +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(EffectActorTaskCreateTask, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(EffectManagerCopyEntry, name_24) == 0x24, "the record name is retail +0x24");
+_Static_assert(__builtin_offsetof(EffectManagerCopyEntry, task_38) == 0x38, "the record task slot is retail +0x38");
+_Static_assert(sizeof(EffectManagerCopyEntry) == 0x68, "field records are 0x68 bytes");
+_Static_assert(__builtin_offsetof(EffectManagerCopyList, first_14) == 0x14, "the file header is 0x14 bytes");
+_Static_assert(__builtin_offsetof(EffectManagerCopyState, id_17A) == 0x17A, "actor id is retail +0x17A");
+_Static_assert(__builtin_offsetof(EffectManagerCopyState, entry_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(EffectManagerCopyState, block_1CC) == 0x1CC, "actor field file slot is retail +0x1CC");
+_Static_assert(__builtin_offsetof(EffectManagerCopyState, id_shift_1DC) == 0x1DC, "actor route base is retail +0x1DC");
+_Static_assert(__builtin_offsetof(EffectManagerCopyState, active_26C) == 0x26C, "actor busy byte is retail +0x26C");
+_Static_assert(sizeof(EffectManagerCopyState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(EffectManagerCopyTask, state_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 
 /* Sixteen floats (an identity matrix the drawers copy), then the names that follow
  * them in .rodata, which two functions reach from this label. */
@@ -1151,19 +1057,19 @@ extern const f32 lbl_802B0E70[];
 extern const f32 lbl_802B0E88[];
 extern const u32 lbl_802B0EA0[];
 extern const u32 lbl_802B0EAC[];
-extern const Vec3 lbl_802B0EC4;
+extern const Vec3f lbl_802B0EC4;
 extern u8 lbl_802B0ED0[];
 extern u8 lbl_802B0EDC[];
 extern char lbl_802B0EE8[];
 extern u8 lbl_802B0F0C[];
 extern f32 rotation_yxz_axes[];
 extern f32 rotation_zyx_axes[6];
-extern Fn800A0028Cache actor_pose_cache;
+extern AttachedActorPoseCache actor_pose_cache;
 extern u8 ninja_tree_rotation_matrix[];
 extern u8 ninja_tree_node_matrix[];
-extern Fn800A40B0Task *effect_copy_child_tasks[];
-extern Fn800A1948Globals live_camera;
-extern Fn800A39E0Global party_route;
+extern EffectManagerCopyTask *effect_copy_child_tasks[];
+extern LiveCamera live_camera;
+extern SyncSequenceTaskGlobal party_route;
 extern f32 *rotation_zyx_first_axis;
 extern f32 *rotation_zyx_second_axis;
 extern f32 *rotation_yxz_first_axis;
@@ -1172,10 +1078,10 @@ extern s32 actor_pose_cache_users;
 extern u32 pose_sample_channels;
 extern u32 ninja_tree_node_counter;
 extern s32 pose_sample_rest_only;
-extern Fn8009E9D8Node *ninja_tree_found_node;
+extern NinjaTreeFindNthNode *ninja_tree_found_node;
 extern u32 actor_model_class;
 extern s32 pose_sample_add_attachment;
-extern Fn800A0028Object *player_actor;
+extern AttachedActorPoseObject *player_actor;
 extern s32 object_draw_cull_off;
 extern void *window_task_layer;
 extern const char lbl_80348D98[];
@@ -1191,25 +1097,25 @@ extern int motion_sampler_scale_channel(f32 *arg0, void *arg1);
 extern int motion_sampler_rotation_channel(u32 *arg0, void *arg1);
 extern int motion_sampler_position_channel(f32 *arg0, void *arg1);
 extern void motion_sampler_select(Anim *, float);
-extern void battle_effect_quad_build(void *texture, s32 index, Fn800A1BA4Input *input, s32 with_rotation, void *arg4);
-extern void *field_record_model_textures(void **out, Fn800A3ED4Input *input, s32 index);
-extern Fn800A39E0Record *field_record_find_lowest(s32 kind, u32 id);
+extern void battle_effect_quad_build(void *texture, s32 index, EffectQuadDrawFullscreenInput *input, s32 with_rotation, void *call_arg);
+extern void *field_record_model_textures(void **out, EffectActorTaskCreateInput *input, s32 index);
+extern SyncSequenceTaskRecord *field_record_find_lowest(s32 kind, u32 id);
 extern void field_data_drop_node(void *resource);
 extern void field_data_register_mode0(void *first, void *second, void *third);
-extern Fn800A0028Resource *field_index_spawned_object(u32 resource_id);
-extern void script_actor_step(Fn800A39E0Child *child);
-extern void actor_script_state_free(Fn800A39E0Child *child);
-extern void actor_script_state_create(Fn800A39E0Object *object);
-extern s32 actor_has_script_target(Fn800A0028Root *root);
-extern s32 actor_poll_sync_record(Fn800A39E0Child *child);
+extern AttachedActorPoseResource *field_index_spawned_object(u32 resource_id);
+extern void script_actor_step(SyncSequenceTaskChild *child);
+extern void actor_script_state_free(SyncSequenceTaskChild *child);
+extern void actor_script_state_create(SyncSequenceTaskObject *object);
+extern s32 actor_has_script_target(FieldActor *root);
+extern s32 actor_poll_sync_record(SyncSequenceTaskChild *child);
 extern void *model_chunk_vertex_data_offset(int token, u8 *base);
-extern void draw_context_copy_current(Fn8009D88CContext* context);
+extern void draw_context_copy_current(EffectObjectDrawContextPushContext* context);
 extern void draw_context_pop(s32 mode);
-extern void draw_context_push(Fn8009D88CContext* context);
-extern Fn8009ED04Record *ninja_find_chunk_in_range(void *arg0, s32 arg1, s32 arg2);
-extern void effect_draw_strip_or_loop(Fn800A1EB0Geometry *geometry, s32 count, u32 mode, s32 flags, void *texture, s32 index);
-extern void effect_draw_polygon_2d(Fn800A1BA4Input *input, s32 count, s32 has_texture, void *texture, s32 index, s32 flags, f32 value);
-extern void effect_draw_textured_strip(void *resource, s32 index, Fn800A25E0Record *records, s32 count, s32 flag, void *arg5);
+extern void draw_context_push(EffectObjectDrawContextPushContext* context);
+extern NinjaTreeFindMarkerColourRecord *ninja_find_chunk_in_range(void *arg0, s32 arg1, s32 arg2);
+extern void effect_draw_strip_or_loop(EffectQuadDrawProjectedGeometry *geometry, s32 count, u32 mode, s32 flags, void *texture, s32 index);
+extern void effect_draw_polygon_2d(EffectQuadDrawFullscreenInput *input, s32 count, s32 has_texture, void *texture, s32 index, s32 flags, f32 value);
+extern void effect_draw_textured_strip(void *resource, s32 index, EffectQuadDrawInputRecord *records, s32 count, s32 flag, void *arg5);
 extern f32 screen_depth_map_range(f32 value);
 extern void debug_print_compiled_out(char *format, ...);
 extern void viewport_unproject_point(f32 x, f32 y, f32 z, f32 *out);
@@ -1222,7 +1128,7 @@ extern void *arena_allocate_counted_list0(unsigned int,unsigned int);
 extern void *arena_allocate_list0(u32 size);
 extern void model_draw_with_staged_command(u16 flags, u32 handle);
 extern void model_draw_with_motions(s32 flags, u32 handle, void *resource, void *value, f32 frame);
-extern u32 motion_sample_first_node(Anim *, Vec3 *, Angles *, Vec3 *, float);
+extern u32 motion_sample_first_node(Anim *, Vec3f *, Angles *, Vec3f *, float);
 extern void script_task_destruct(s32 index);
 extern void direction_to_rotation();
 extern fn_8009D760_task *task_create_payload_after_parent(void *allocator, void *kind, s32 size);
@@ -1232,13 +1138,13 @@ extern char *fn_8025F120(char *destination, const char *source);
 extern double fn_802629B0(double y, double x);
 extern double fn_802629F0(double base, double exponent);
 extern void light_bank1_to_view_space(void);
-extern void primitive_coloured_strip_3d(Fn800A2830Vertex *vertices, s32 count, s32 matrix_id);
-extern void primitive_textured_strip_3d(Fn800A25E0Record *records, s32 count, s32 matrix_id);
+extern void primitive_coloured_strip_3d(ColouredVertex *vertices, s32 count, s32 matrix_id);
+extern void primitive_textured_strip_3d(EffectQuadDrawInputRecord *records, s32 count, s32 matrix_id);
 extern void light_bank2_to_view_space(void);
 extern f32 angle_cosine_16bit(s32 angle);
 extern f32 angle_sine_16bit(s32 angle);
 extern f32 math_signed_sqrt(double value);
-extern void render_matrix_transform_point(void *matrix, Vec3 *input, Vec3 *output);
+extern void render_matrix_transform_point(void *matrix, Vec3f *input, Vec3f *output);
 extern void render_matrix_transform_points();
 extern void render_matrix_transform_directions();
 extern void render_matrix_copy_current_out(void *arg0);
@@ -1250,7 +1156,7 @@ extern void render_matrix_rotate_y(void *matrix, s32 angle);
 extern void render_matrix_rotate_z(void *matrix, s32 angle);
 extern void render_matrix_rotate_yxz(s32 matrix, u32 x, u32 y, void *z);
 extern void render_matrix_scale(void *matrix, f32 x, f32 y, f32 z);
-extern float vector_length(Vec3 *vector);
+extern float vector_length(Vec3f *vector);
 extern void render_matrix_copy(s32 arg0, void *arg1);
 extern void render_matrix_translate(void *matrix, f32 x, f32 y, f32 z);
 extern void render_matrix_set_identity(void *matrix);
@@ -1268,65 +1174,65 @@ extern void skies_intro_logo_quad_end(void);
 extern void skies_widescreen_picture(int on);
 
 void effect_motion_start(Fn8009D6C0Owner *owner, s32 index, f32 value);
-fn_8009D760_task *effect_child_spawn(fn_8009D760_task *owner, void *kind, int arg2_wide, fn_8009D760_context *context);
-void effect_object_draw_context_push(Fn8009D88CArg* arg0);
-void effect_object_draw_offset(Fn8009D994Object *object, s32 index, u32 resource);
-void effect_object_param_flags(StateObject *object);
-void effect_attach_record_apply(Fn8009DCA8Owner *owner, Fn8009DCA8Record *record);
-float chunk_model_extent(s32 axes, void *matrix, Resource *resource, Vec3 *scale);
-f32 ninja_tree_extent(f32 best, void *owner, void *matrix, Fn8009DEF0Node *node, void *vector);
-f32 model_extent_scaled(void *owner, void *root, const Vector *scale);
+fn_8009D760_task *effect_child_spawn(fn_8009D760_task *owner, void *kind, int arg2_wide, EffectChildSpawnContext *context);
+void effect_object_draw_context_push(EffectObjectDrawContextPushArg* arg0);
+void effect_object_draw_offset(EffectObjectDrawOffsetObject *object, s32 index, u32 resource);
+void effect_object_param_flags(FieldActor *object);
+void effect_attach_record_apply(FieldActor *owner, EffectAttachRecordApplyRecord *record);
+float chunk_model_extent(s32 axes, void *matrix, Resource *resource, Vec3f *scale);
+f32 ninja_tree_extent(f32 best, void *owner, void *matrix, NinjaTreeExtentNode *node, void *vector);
+f32 model_extent_scaled(void *owner, void *root, const Vec3f *scale);
 u8 unit_float_to_alpha(f32 value);
 f32 alpha_to_unit_float(int value_wide);
 u8 negative_float_to_alpha(f32 value);
 f32 byte_offset_from_255_scaled(int value_wide);
 u8 *slot_list_find_finished(u8 ***root, int count);
 void effect_particles_run(SkiesTask *first);
-void effect_task_clear_callback(SkiesTask *arg0);
+void effect_task_clear_callback(SkiesTask *task);
 void slot_list_release_children(SlotList* list, int count);
 void slot_list_free(SlotList* list, int count);
 void slot_list_clear_slot(SlotList* list, int index);
-s32 slot_list_insert(SlotList8009E840 *list, Resource8009E840 *resource, s32 capacity);
+s32 slot_list_insert(SlotListInsertSlotList *list, SlotListInsertResource *resource, s32 capacity);
 void *slot_list_allocate(int count);
-void effect_blend_mode_apply(Fn8009E910 *arg0, s32 arg1, u8 *arg2);
-Fn8009E9D8Node *ninja_tree_find_nth(Fn8009E9D8Node *arg0, void *arg1, u32 arg2, void **arg3);
-Fn8009ED04Node *ninja_tree_find_marker_colour(Fn8009ED04Node *arg0, void *arg1, u32 arg2, void **arg3);
-Node *actor_node_pose_sample(Object *object, u32 mode, Vec3 *position_out, Angles *rotation_out);
-void *actor_node_pose_sample_at(Fn8009FDA0Object *object, s32 mode, f32 *first, s32 first_mode, f32 *second, s32 *second_mode, u32 final_mode);
-void attached_actor_pose(Fn800A0028Root *root);
+void effect_blend_mode_apply(EffectBlendModeApplyRecord *arg0, s32 arg1, u8 *arg2);
+NinjaTreeFindNthNode *ninja_tree_find_nth(NinjaTreeFindNthNode *arg0, void *arg1, u32 arg2, void **arg3);
+NinjaTreeFindMarkerColourNode *ninja_tree_find_marker_colour(NinjaTreeFindMarkerColourNode *arg0, void *arg1, u32 arg2, void **arg3);
+Node *actor_node_pose_sample(Object *object, u32 mode, Vec3f *position_out, Angles *rotation_out);
+void *actor_node_pose_sample_at(ActorNodePoseSampleAtObject *object, s32 mode, f32 *first, s32 first_mode, f32 *second, s32 *second_mode, u32 final_mode);
+void attached_actor_pose(FieldActor *root);
 f32 effect_progress_curve(s32 numerator, s32 denominator, u32 packed, f32 scale);
-void effect_emitter_pose_resolve(Fn800A0BA0Record *state, void *matrix);
-void effect_object_resolve_placement(Fn800A0E1CRecord *state);
+void effect_emitter_pose_resolve(EffectEmitterPoseResolveRecord *state, void *matrix);
+void effect_object_resolve_placement(EffectObjectResolvePlacementRecord *state);
 void *pair_table_second_word(void **base, int index);
 void* pair_table_first_word(void* table, s32 index, s32 count);
-void point_push_from_origin(Vector *point, Vector *origin, f32 distance);
-void point_on_horizontal_circle(Vector *out, Vector *base, f32 scale, s32 angle);
-void point_rotate_about_xz(Vector *out, Vector *base, s32 angle);
+void point_push_from_origin(Vec3f *point, Vec3f *origin, f32 distance);
+void point_on_horizontal_circle(Vec3f *out, Vec3f *base, f32 scale, s32 angle);
+void point_rotate_about_xz(Vec3f *out, Vec3f *base, s32 angle);
 void matrix_rotation_angles_yxz(void *matrix, s32 rotation[3]);
 void matrix_rotation_angles_zyx(void *matrix, s32 rotation[3]);
 void camera_angles_copy_masked(void *unused, u32 *out, u32 flags);
-void effect_rotation_from_points(Vector *from, Vector *to, u32 *out, int mode_wide, u32 mask);
-void *effect_parameter_address(Fn800A1ABCRoot *root, u32 index);
+void effect_rotation_from_points(Vec3f *from, Vec3f *to, u32 *out, int mode_wide, u32 mask);
+void *effect_parameter_address(FieldActor *root, u32 index);
 u32 effect_param_pairs_count(u8 *owner, u32 index);
-void* object_texture_list(Fn800A1B50Owner* owner);
-void effect_quad_draw_fullscreen(f32 depth, Fn800A1BA4State *self, s32 triangle, s32 flags, s32 masked);
-void effect_quad_draw_projected(f32 depth, Fn800A1EB0State *self, f32 *positions, s32 flags);
-void effect_quad_draw_world(Fn800A1EB0State *self, void *positions, u32 arg2, s32 arg3);
-void effect_quad_draw_input(Fn800A25E0Input *input, void *arg1, void *arg2, void *arg3);
-void effect_quad_draw_offset(Fn800A2830Input *input, void *arg1, void *arg2);
-void effect_quad_draw_scrolling(Fn800A2D2CState *self, f32 *position, u32 *angles, void *arg3, void *arg4, u32 arg5, s32 arg6);
-void effect_sprite_draw_facing(Fn800A322CState *self, f32 *position, void *arg2, void *arg3, u32 arg4, s32 arg5);
-int attached_child_state_code(Fn800A35E0Object *object);
+void* object_texture_list(FieldActor* owner);
+void effect_quad_draw_fullscreen(f32 depth, EffectQuadDrawFullscreenState *self, s32 triangle, s32 flags, s32 masked);
+void effect_quad_draw_projected(f32 depth, EffectQuadDrawProjectedState *self, f32 *positions, s32 flags);
+void effect_quad_draw_world(EffectQuadDrawProjectedState *self, void *positions, u32 draw, s32 arg3);
+void effect_quad_draw_input(EffectQuadDrawInputInput *input, void *arg1, void *arg2, void *arg3);
+void effect_quad_draw_offset(EffectQuadDrawOffsetInput *input, void *arg1, void *arg2);
+void effect_quad_draw_scrolling(DrawInput *self, f32 *position, u32 *angles, void *arg3, void *arg4, u32 arg5, s32 arg6);
+void effect_sprite_draw_facing(RenderParams *self, f32 *position, void *arg2, void *arg3, u32 arg4, s32 arg5);
+int attached_child_state_code(AttachedChildStateCodeObject *object);
 void actor_pose_cache_clear(void);
-void switch_objects_kill_restart(Fn800A3680Owner *owner);
-void switch_objects_restart(Fn800A3744Owner *owner);
-s32 switch_objects_advance(Fn800A37E8Owner *owner);
-s32 switch_objects_advance_twin(Fn800A37E8Owner *owner);
-void sync_sequence_task(Fn800A39E0Object *object);
-void sync_sequence_task_twin(Fn800A3C68Object *object);
+void switch_objects_kill_restart(SwitchObjectsKillRestartOwner *owner);
+void switch_objects_restart(SwitchObjectsRestartOwner *owner);
+s32 switch_objects_advance(SwitchObjectsAdvanceOwner *owner);
+s32 switch_objects_advance_twin(SwitchObjectsAdvanceOwner *owner);
+void sync_sequence_task(SyncSequenceTaskObject *object);
+void sync_sequence_task_twin(SyncSequenceTaskTwinObject *object);
 int sync_sequence_destroy(unsigned int id);
-Fn800A3ED4Task *effect_actor_task_create(void *allocator, void *kind, int arg2_wide, Fn800A3ED4Input *input);
-Fn800A40B0Task *effect_manager_copy(int source_wide, int target_wide);
+EffectActorTaskCreateTask *effect_actor_task_create(void *allocator, void *kind, int arg2_wide, EffectActorTaskCreateInput *input);
+EffectManagerCopyTask *effect_manager_copy(int source_wide, int target_wide);
 
 /* --- 0x8009D6C0: start a motion from the context's chunk list --- */
 
@@ -1363,12 +1269,12 @@ static inline s32 *update_state(Fn8009D6C0Owner *owner) {
 
 void effect_motion_start(Fn8009D6C0Owner *owner, s32 index, f32 value) {
     void *context = HOST(*(GuestPtr *)((u8 *)owner + 0x1C8));
-    Fn8009D6C0Selection *selection =
-        (Fn8009D6C0Selection *)HOST(*(GuestPtr *)((u8 *)context + 0x1C));
-    Fn8009D6C0Entry *entry;
+    EffectMotionStartSelection *selection =
+        (EffectMotionStartSelection *)HOST(*(GuestPtr *)((u8 *)context + 0x1C));
+    EffectMotionStartEntry *entry;
 
     if (selection->count > index) {
-        entry = (Fn8009D6C0Entry *)HOST(selection->entries[index]);
+        entry = (EffectMotionStartEntry *)HOST(selection->entries[index]);
     } else {
         entry = 0;
     }
@@ -1380,7 +1286,7 @@ void effect_motion_start(Fn8009D6C0Owner *owner, s32 index, f32 value) {
 
         if (0.0f > value) {
             *countdown(owner) =
-                (f32)((Fn8009D6C0Entry *)HOST(*selected_entry(owner)))->duration -
+                (f32)((EffectMotionStartEntry *)HOST(*selected_entry(owner)))->duration -
                 1.0f;
         } else {
             *countdown(owner) = 0.0f;
@@ -1393,7 +1299,7 @@ void effect_motion_start(Fn8009D6C0Owner *owner, s32 index, f32 value) {
 
 /* --- 0x8009D760: spawn a particle/effect child actor --- */
 
-#define PAYLOAD(task) ((fn_8009D760_payload *)(task)->slots[0])
+#define PAYLOAD(task) ((EffectChildSpawnPayload *)(task)->slots[0])
 
 /*
  * Departure from the decomp: the
@@ -1431,12 +1337,12 @@ void effect_motion_start(Fn8009D6C0Owner *owner, s32 index, f32 value) {
  * Confirmed: read from code; docs/game/tasks-and-actors.md "Actors" and
  *   docs/lessons/layout-transforms-guest-addresses.md (its calls seed the actor solve, PR #59).
  */
-fn_8009D760_task *effect_child_spawn(fn_8009D760_task *owner, void *kind, int arg2_wide, fn_8009D760_context *context) {
+fn_8009D760_task *effect_child_spawn(fn_8009D760_task *owner, void *kind, int arg2_wide, EffectChildSpawnContext *context) {
     u16 arg2 = (u16)arg2_wide; /* skies: narrowed on entry, as on PowerPC */
     fn_8009D760_task *task;
     fn_8009D760_task *prev;
-    fn_8009D760_payload *payload;
-    fn_8009D760_payload *owner_payload;
+    EffectChildSpawnPayload *payload;
+    EffectChildSpawnPayload *owner_payload;
     s32 zero;
 
     task = task_create_payload_after_parent(owner, kind, 0x270);
@@ -1504,8 +1410,8 @@ fn_8009D760_task *effect_child_spawn(fn_8009D760_task *owner, void *kind, int ar
  * Side effects: pushes a draw context.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void effect_object_draw_context_push(Fn8009D88CArg* arg0) {
-    Fn8009D88CContext context;
+void effect_object_draw_context_push(EffectObjectDrawContextPushArg* arg0) {
+    EffectObjectDrawContextPushContext context;
 
     draw_context_copy_current(&context);
 
@@ -1541,7 +1447,7 @@ void effect_object_draw_context_push(Fn8009D88CArg* arg0) {
 
 /* --- 0x8009D994: draw an animated effect object with a texture offset --- */
 
-#define RESOURCE(object) ((Fn8009D994Resource *)HOST((object)->resource_0E8))
+#define RESOURCE(object) ((EffectObjectDrawOffsetResource *)HOST((object)->resource_0E8))
 
 /*
  * Departure from the decomp: the object (a 0x270-byte actor payload) and its script state
@@ -1563,7 +1469,7 @@ void effect_object_draw_context_push(Fn8009D88CArg* arg0) {
  * advances and wraps the frame, setting done at the end) or without (model_draw_with_staged_command).
  */
 
-static inline void advance_frame(Fn8009D994Object *object) {
+static inline void advance_frame(EffectObjectDrawOffsetObject *object) {
     object->frame_18C += object->step_190;
     if (0.0f > object->step_190) {
         if (0.0f > object->frame_18C) {
@@ -1578,7 +1484,7 @@ static inline void advance_frame(Fn8009D994Object *object) {
     }
 }
 
-static inline void update_frame(Fn8009D994Object *object) {
+static inline void update_frame(EffectObjectDrawOffsetObject *object) {
     if (object->resource_0E8 != 0) {
         advance_frame(object);
     } else {
@@ -1586,15 +1492,15 @@ static inline void update_frame(Fn8009D994Object *object) {
     }
 }
 
-void effect_object_draw_offset(Fn8009D994Object *object, s32 index, u32 resource) {
+void effect_object_draw_offset(EffectObjectDrawOffsetObject *object, s32 index, u32 resource) {
     /* render_texture_select_list keeps a pointer to it until the draw below; retail's frame holds it
        for the whole call, so it lives at function scope here. */
-    Fn8009D994Pair pair;
-    Fn8009D994Payload *payload;
-    Fn8009D994ContextEntry *entry;
+    EffectObjectDrawOffsetPair pair;
+    EffectObjectDrawOffsetPayload *payload;
+    EffectObjectDrawOffsetContextEntry *entry;
     s32 active;
 
-    payload = (Fn8009D994Payload *)HOST(object->payload_1D8);
+    payload = (EffectObjectDrawOffsetPayload *)HOST(object->payload_1D8);
     if (payload != 0) {
         active = payload->active_1A0;
     } else {
@@ -1620,7 +1526,7 @@ update:
 render:
     if (object->table_100 != 0) {
         pair.resource = resource;
-        pair.entry = ((Fn8009D994Entry *)HOST(object->table_100))->value_00 + index * 12;
+        pair.entry = ((EffectObjectDrawOffsetEntry *)HOST(object->table_100))->value_00 + index * 12;
         render_texture_select_list(&pair);
     }
     render_matrix_push();
@@ -1632,7 +1538,7 @@ render:
     ((void (*)(s32, f32, f32, f32))render_matrix_scale)(0, object->vector_050[0], object->vector_050[1],
                 object->vector_050[2]);
 
-    entry = (Fn8009D994ContextEntry *)HOST(((struct Fn8009D994Context *)HOST(object->context_1C8))->entry_10);
+    entry = (EffectObjectDrawOffsetContextEntry *)HOST(((struct EffectObjectDrawOffsetContext *)HOST(object->context_1C8))->entry_10);
     {
         s32 mode = entry->value_00;
 
@@ -1672,8 +1578,8 @@ render:
  * when word 17 (+0x48) is nonzero.
  */
 
-void effect_object_param_flags(StateObject *object) {
-    StateEntry *entry = (StateEntry *)HOST(((Fn8009D994Context *)HOST(object->owner_1C8))->entry_10);
+void effect_object_param_flags(FieldActor *object) {
+    StateEntry *entry = (StateEntry *)HOST(((EffectObjectDrawOffsetContext *)HOST(object->input))->entry_10);
 
     object->flags_23A = 0;
     if (entry->field_44 != 0) {
@@ -1700,18 +1606,18 @@ void effect_object_param_flags(StateObject *object) {
  * Side effects: writes the owner and its link.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void effect_attach_record_apply(Fn8009DCA8Owner *owner, Fn8009DCA8Record *record) {
+void effect_attach_record_apply(FieldActor *owner, EffectAttachRecordApplyRecord *record) {
     u16 previous;
-    Fn8009DCA8Payload *payload;
+    EffectAttachRecordApplyPayload *payload;
 
-    payload = ((Fn8009DCA8Payload *)skies_host_address(owner->payload_1d8));
+    payload = ((EffectAttachRecordApplyPayload *)skies_host_address(owner->node_1D8));
     if (payload == 0) {
         return;
     }
 
     previous = payload->value_17c;
-    owner->flag_16c = 1;
-    payload->value_17c = record->value_00 + owner->add_1dc;
+    owner->enabled_16C_u16 = 1;
+    payload->value_17c = record->value_00 + owner->cleanup_gate;
     payload->value_180 = record->value_04;
     payload->value_184 = record->value_08;
     payload->value_188 = record->value_0c;
@@ -1723,9 +1629,9 @@ void effect_attach_record_apply(Fn8009DCA8Owner *owner, Fn8009DCA8Record *record
     if (payload->value_184 == 0.0f && payload->value_188 == 0.0f &&
         payload->value_18c == 0.0f && payload->value_190 == 0 &&
         payload->value_194 == 0 && payload->value_198 == 0) {
-        owner->flag_16c = 0;
+        owner->enabled_16C_u16 = 0;
     } else {
-        owner->flag_16c = 1;
+        owner->enabled_16C_u16 = 1;
     }
 
     if (previous != payload->value_17c) {
@@ -1754,9 +1660,9 @@ void effect_attach_record_apply(Fn8009DCA8Owner *owner, Fn8009DCA8Record *record
  * selects, and returns the largest length.
  */
 
-float chunk_model_extent(s32 axes, void *matrix, Resource *resource, Vec3 *scale)
+float chunk_model_extent(s32 axes, void *matrix, Resource *resource, Vec3f *scale)
 {
-    Vec3 input, output;
+    Vec3f input, output;
     u32 *descriptor;
     u32 format;
     s16 count;
@@ -1833,41 +1739,41 @@ float chunk_model_extent(s32 axes, void *matrix, Resource *resource, Vec3 *scale
  */
 
 f32 ninja_tree_extent(f32 best, void *owner, void *matrix,
-                Fn8009DEF0Node *node, void *vector) {
-    Fn8009DEF0Node *child_2c;
-    Fn8009DEF0Node *child_30;
-    Fn8009DEF0Node *child;
+                NinjaTreeExtentNode *node, void *vector) {
+    NinjaTreeExtentNode *child_2c;
+    NinjaTreeExtentNode *child_30;
+    NinjaTreeExtentNode *child;
 
     PROCESS_NODE(node);
 
-    child_2c = ((Fn8009DEF0Node *)HOST(node->child_2c));
+    child_2c = ((NinjaTreeExtentNode *)HOST(node->child_2c));
     if (child_2c != 0) {
-        Fn8009DEF0Node *right;
+        NinjaTreeExtentNode *right;
 
         PROCESS_NODE(child_2c);
-        child = ((Fn8009DEF0Node *)HOST(child_2c->child_2c));
+        child = ((NinjaTreeExtentNode *)HOST(child_2c->child_2c));
         if (child != 0) {
             PROCESS_NODE(child);
-            if (((Fn8009DEF0Node *)HOST(child->child_2c)) != 0) {
-                best = ninja_tree_extent(best, owner, matrix, ((Fn8009DEF0Node *)HOST(child->child_2c)), vector);
+            if (((NinjaTreeExtentNode *)HOST(child->child_2c)) != 0) {
+                best = ninja_tree_extent(best, owner, matrix, ((NinjaTreeExtentNode *)HOST(child->child_2c)), vector);
             }
             matrix_stack_pop(matrix);
-            if (((Fn8009DEF0Node *)HOST(child->child_30)) != 0) {
-                best = ninja_tree_extent(best, owner, matrix, ((Fn8009DEF0Node *)HOST(child->child_30)), vector);
+            if (((NinjaTreeExtentNode *)HOST(child->child_30)) != 0) {
+                best = ninja_tree_extent(best, owner, matrix, ((NinjaTreeExtentNode *)HOST(child->child_30)), vector);
             }
         }
 
         matrix_stack_pop(matrix);
 
-        right = ((Fn8009DEF0Node *)HOST(child_2c->child_30));
+        right = ((NinjaTreeExtentNode *)HOST(child_2c->child_30));
         if (right != 0) {
             PROCESS_NODE(right);
-            if (((Fn8009DEF0Node *)HOST(right->child_2c)) != 0) {
-                best = ninja_tree_extent(best, owner, matrix, ((Fn8009DEF0Node *)HOST(right->child_2c)), vector);
+            if (((NinjaTreeExtentNode *)HOST(right->child_2c)) != 0) {
+                best = ninja_tree_extent(best, owner, matrix, ((NinjaTreeExtentNode *)HOST(right->child_2c)), vector);
             }
             matrix_stack_pop(matrix);
-            if (((Fn8009DEF0Node *)HOST(right->child_30)) != 0) {
-                best = ninja_tree_extent(best, owner, matrix, ((Fn8009DEF0Node *)HOST(right->child_30)), vector);
+            if (((NinjaTreeExtentNode *)HOST(right->child_30)) != 0) {
+                best = ninja_tree_extent(best, owner, matrix, ((NinjaTreeExtentNode *)HOST(right->child_30)), vector);
             }
         }
 
@@ -1875,34 +1781,34 @@ f32 ninja_tree_extent(f32 best, void *owner, void *matrix,
 
     matrix_stack_pop(matrix);
 
-    child_30 = ((Fn8009DEF0Node *)HOST(node->child_30));
+    child_30 = ((NinjaTreeExtentNode *)HOST(node->child_30));
     if (child_30 != 0) {
-        Fn8009DEF0Node *right;
+        NinjaTreeExtentNode *right;
 
         PROCESS_NODE(child_30);
-        child = ((Fn8009DEF0Node *)HOST(child_30->child_2c));
+        child = ((NinjaTreeExtentNode *)HOST(child_30->child_2c));
         if (child != 0) {
             PROCESS_NODE(child);
-            if (((Fn8009DEF0Node *)HOST(child->child_2c)) != 0) {
-                best = ninja_tree_extent(best, owner, matrix, ((Fn8009DEF0Node *)HOST(child->child_2c)), vector);
+            if (((NinjaTreeExtentNode *)HOST(child->child_2c)) != 0) {
+                best = ninja_tree_extent(best, owner, matrix, ((NinjaTreeExtentNode *)HOST(child->child_2c)), vector);
             }
             matrix_stack_pop(matrix);
-            if (((Fn8009DEF0Node *)HOST(child->child_30)) != 0) {
-                best = ninja_tree_extent(best, owner, matrix, ((Fn8009DEF0Node *)HOST(child->child_30)), vector);
+            if (((NinjaTreeExtentNode *)HOST(child->child_30)) != 0) {
+                best = ninja_tree_extent(best, owner, matrix, ((NinjaTreeExtentNode *)HOST(child->child_30)), vector);
             }
         }
 
         matrix_stack_pop(matrix);
 
-        right = ((Fn8009DEF0Node *)HOST(child_30->child_30));
+        right = ((NinjaTreeExtentNode *)HOST(child_30->child_30));
         if (right != 0) {
             PROCESS_NODE(right);
-            if (((Fn8009DEF0Node *)HOST(right->child_2c)) != 0) {
-                best = ninja_tree_extent(best, owner, matrix, ((Fn8009DEF0Node *)HOST(right->child_2c)), vector);
+            if (((NinjaTreeExtentNode *)HOST(right->child_2c)) != 0) {
+                best = ninja_tree_extent(best, owner, matrix, ((NinjaTreeExtentNode *)HOST(right->child_2c)), vector);
             }
             matrix_stack_pop(matrix);
-            if (((Fn8009DEF0Node *)HOST(right->child_30)) != 0) {
-                best = ninja_tree_extent(best, owner, matrix, ((Fn8009DEF0Node *)HOST(right->child_30)), vector);
+            if (((NinjaTreeExtentNode *)HOST(right->child_30)) != 0) {
+                best = ninja_tree_extent(best, owner, matrix, ((NinjaTreeExtentNode *)HOST(right->child_30)), vector);
             }
         }
     }
@@ -1921,7 +1827,7 @@ f32 ninja_tree_extent(f32 best, void *owner, void *matrix,
  * Side effects: allocates and frees a matrix.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-f32 model_extent_scaled(void *owner, void *root, const Vector *scale) {
+f32 model_extent_scaled(void *owner, void *root, const Vec3f *scale) {
     void *matrix;
     f32 result;
     if (root == 0) {
@@ -2110,8 +2016,8 @@ void effect_particles_run(SkiesTask *first) {
  * The last step of the effect tasks' 0xFF cleanup.
  */
 
-void effect_task_clear_callback(SkiesTask *arg0) {
-    arg0->callback = 0;
+void effect_task_clear_callback(SkiesTask *task) {
+    task->callback = 0;
 }
 
 /* --- 0x8009E63C: release the child tasks of a slot list --- */
@@ -2258,7 +2164,7 @@ void slot_list_clear_slot(SlotList* list, int index) {
  * Side effects: writes the list.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 slot_list_insert(SlotList8009E840 *list, Resource8009E840 *resource, s32 capacity)
+s32 slot_list_insert(SlotListInsertSlotList *list, SlotListInsertResource *resource, s32 capacity)
 {
     s32 i = 0;
     s32 result = -1;
@@ -2305,12 +2211,12 @@ void *slot_list_allocate(int count) {
     u8 *block;
 
     if (count > 0) {
-        block = arena_allocate_counted_list0(1, (unsigned int)(count * sizeof(void *) + sizeof(Fn8009E8B0List)));
+        block = arena_allocate_counted_list0(1, (unsigned int)(count * sizeof(void *) + sizeof(SlotListAllocateList)));
         if (block == 0) {
             /* "Effect: Particle table get failed."; empty diagnostic. */
             debug_print_compiled_out((const char *)lbl_802B0F0C);
         }
-        *(u8 **)block = block + sizeof(Fn8009E8B0List);
+        *(u8 **)block = block + sizeof(SlotListAllocateList);
     }
     return block;
 }
@@ -2329,7 +2235,7 @@ void *slot_list_allocate(int count) {
  * Side effects: writes the context and the byte.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void effect_blend_mode_apply(Fn8009E910 *arg0, s32 arg1, u8 *arg2) {
+void effect_blend_mode_apply(EffectBlendModeApplyRecord *arg0, s32 arg1, u8 *arg2) {
     s32 first;
     u8 value;
 
@@ -2400,7 +2306,7 @@ void effect_blend_mode_apply(Fn8009E910 *arg0, s32 arg1, u8 *arg2) {
  * ninja_tree_rotation_matrix (rotation only). The node whose pre-order number
  * (ninja_tree_node_counter) equals `arg2` is recorded with its world position and
  * rotation in arg3[0]/arg3[1]. */
-Fn8009E9D8Node *ninja_tree_find_nth(Fn8009E9D8Node *arg0, void *arg1, u32 arg2, void **arg3) {
+NinjaTreeFindNthNode *ninja_tree_find_nth(NinjaTreeFindNthNode *arg0, void *arg1, u32 arg2, void **arg3) {
     f32 position[3];
     f32 angles[3];
     u32 words[3];
@@ -2480,7 +2386,7 @@ Fn8009E9D8Node *ninja_tree_find_nth(Fn8009E9D8Node *arg0, void *arg1, u32 arg2, 
 
         ninja_tree_node_counter++;
         if (ninja_tree_found_node == 0 && arg0->field_2C != 0) {
-            ninja_tree_found_node = ninja_tree_find_nth((Fn8009E9D8Node *)HOST(arg0->field_2C), arg1, arg2, arg3);
+            ninja_tree_found_node = ninja_tree_find_nth((NinjaTreeFindNthNode *)HOST(arg0->field_2C), arg1, arg2, arg3);
         }
 
         /* Pop and restore both parent matrices before visiting the next sibling. */
@@ -2490,7 +2396,7 @@ Fn8009E9D8Node *ninja_tree_find_nth(Fn8009E9D8Node *arg0, void *arg1, u32 arg2, 
         render_matrix_copy_current_out(ninja_tree_node_matrix);
 
         if (ninja_tree_found_node == 0 && arg0->field_30 != 0) {
-            ninja_tree_found_node = ninja_tree_find_nth((Fn8009E9D8Node *)HOST(arg0->field_30), arg1, arg2, arg3);
+            ninja_tree_found_node = ninja_tree_find_nth((NinjaTreeFindNthNode *)HOST(arg0->field_30), arg1, arg2, arg3);
         }
     }
 
@@ -2528,12 +2434,12 @@ Fn8009E9D8Node *ninja_tree_find_nth(Fn8009E9D8Node *arg0, void *arg1, u32 arg2, 
  * record (opcode 0x14..0x17) carries the 24-bit marker colour `arg2`
  * (0xFF0000/0xFF00/0xFF from actor_node_pose_sample) and outputs its world position and
  * rotation, including its first child's local transform. */
-Fn8009ED04Node *ninja_tree_find_marker_colour(Fn8009ED04Node *arg0, void *arg1, u32 arg2, void **arg3) {
+NinjaTreeFindMarkerColourNode *ninja_tree_find_marker_colour(NinjaTreeFindMarkerColourNode *arg0, void *arg1, u32 arg2, void **arg3) {
     f32 position[3];
     u32 words[3];
     f32 angles[3];
-    Fn8009ED04Node *child;
-    Fn8009ED04Record *record;
+    NinjaTreeFindMarkerColourNode *child;
+    NinjaTreeFindMarkerColourRecord *record;
     u32 color;
 
     if (arg0 != 0) {
@@ -2592,7 +2498,7 @@ Fn8009ED04Node *ninja_tree_find_marker_colour(Fn8009ED04Node *arg0, void *arg1, 
 
         if (arg0->field_04 != 0) {
             /* Colour words are stored little-endian; SWAP_U32 converts them. */
-            record = ninja_find_chunk_in_range(HOST(((Fn8009ED04Owner *)HOST(arg0->field_04))->field_04), 0x14, 0x17);
+            record = ninja_find_chunk_in_range(HOST(((NinjaTreeFindMarkerColourOwner *)HOST(arg0->field_04))->field_04), 0x14, 0x17);
             if (record != 0) {
                 color = 0;
                 switch ((u8)record->type) {
@@ -2609,8 +2515,8 @@ Fn8009ED04Node *ninja_tree_find_marker_colour(Fn8009ED04Node *arg0, void *arg1, 
                 }
 
                 if (color == arg2) {
-                    (*(Fn8009ED04Node * *)&ninja_tree_found_node) = arg0;
-                    child = (Fn8009ED04Node *)HOST(arg0->field_2C);
+                    (*(NinjaTreeFindMarkerColourNode * *)&ninja_tree_found_node) = arg0;
+                    child = (NinjaTreeFindMarkerColourNode *)HOST(arg0->field_2C);
                     if (child != 0) {
                         if (pose_sample_rest_only == 0) {
                             if (pose_sample_channels & 1) {
@@ -2662,8 +2568,8 @@ Fn8009ED04Node *ninja_tree_find_marker_colour(Fn8009ED04Node *arg0, void *arg1, 
             }
         }
 
-        if ((*(Fn8009ED04Node * *)&ninja_tree_found_node) == 0 && arg0->field_2C != 0) {
-            (*(Fn8009ED04Node * *)&ninja_tree_found_node) = ninja_tree_find_marker_colour((Fn8009ED04Node *)HOST(arg0->field_2C), arg1, arg2, arg3);
+        if ((*(NinjaTreeFindMarkerColourNode * *)&ninja_tree_found_node) == 0 && arg0->field_2C != 0) {
+            (*(NinjaTreeFindMarkerColourNode * *)&ninja_tree_found_node) = ninja_tree_find_marker_colour((NinjaTreeFindMarkerColourNode *)HOST(arg0->field_2C), arg1, arg2, arg3);
         }
 
         render_matrix_pop();
@@ -2671,19 +2577,19 @@ Fn8009ED04Node *ninja_tree_find_marker_colour(Fn8009ED04Node *arg0, void *arg1, 
         render_matrix_pop();
         render_matrix_copy_current_out(ninja_tree_node_matrix);
 
-        if ((*(Fn8009ED04Node * *)&ninja_tree_found_node) == 0 && arg0->field_30 != 0) {
-            (*(Fn8009ED04Node * *)&ninja_tree_found_node) = ninja_tree_find_marker_colour((Fn8009ED04Node *)HOST(arg0->field_30), arg1, arg2, arg3);
+        if ((*(NinjaTreeFindMarkerColourNode * *)&ninja_tree_found_node) == 0 && arg0->field_30 != 0) {
+            (*(NinjaTreeFindMarkerColourNode * *)&ninja_tree_found_node) = ninja_tree_find_marker_colour((NinjaTreeFindMarkerColourNode *)HOST(arg0->field_30), arg1, arg2, arg3);
         }
     }
 
-    return (*(Fn8009ED04Node * *)&ninja_tree_found_node);
+    return (*(NinjaTreeFindMarkerColourNode * *)&ninja_tree_found_node);
 }
 
 /* --- 0x8009F22C: sample an actor's animated node pose --- */
 
 #define ANIM(word) ((Anim *)HOST(word))
 
-#define TABLE_8009F22C(object) ((ResourceTable *)HOST(((Resource_8009F22C *)HOST((object)->resource))->table))
+#define TABLE_8009F22C(object) ((ResourceTable *)HOST(((ActorNodePoseSampleResource *)HOST((object)->resource))->table))
 
 #define HOLDER(object) ((AttachmentHolder *)HOST((object)->attachment_holder))
 
@@ -2752,13 +2658,13 @@ static inline void add_angles(Angles *a, const Angles *b)
     a->y = word_add(a->y, b->y);
     a->z = word_add(a->z, b->z);
 }
-static inline void scale_position(Vec3 *p, const Vec3 *scale)
+static inline void scale_position(Vec3f *p, const Vec3f *scale)
 {
     p->x *= scale->x;
     p->y *= scale->y;
     p->z *= scale->z;
 }
-static inline void offset_position(Vec3 *p, const Vec3 *offset)
+static inline void offset_position(Vec3f *p, const Vec3f *offset)
 {
     p->x += offset->x;
     p->y += offset->y;
@@ -2766,7 +2672,7 @@ static inline void offset_position(Vec3 *p, const Vec3 *offset)
 }
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
-Node *actor_node_pose_sample(Object *object, u32 mode, Vec3 *position_out, Angles *rotation_out)
+Node *actor_node_pose_sample(Object *object, u32 mode, Vec3f *position_out, Angles *rotation_out)
 {
     Object *selected;
     Object *restore = 0;
@@ -2776,7 +2682,7 @@ Node *actor_node_pose_sample(Object *object, u32 mode, Vec3 *position_out, Angle
     s32 object_transform = 0;
     s32 local_transform = 0;
     s32 indexed = 0;
-    Vec3 sampled_position, position, secondary_position, sampled_scale;
+    Vec3f sampled_position, position, secondary_position, sampled_scale;
     Angles sampled_rotation, rotation, secondary_rotation;
     Outputs outputs;
     float weight;
@@ -3047,7 +2953,7 @@ Node *actor_node_pose_sample(Object *object, u32 mode, Vec3 *position_out, Angle
  * Side effects: writes actor_model_class.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void *actor_node_pose_sample_at(Fn8009FDA0Object *object, s32 mode, f32 *first,
+void *actor_node_pose_sample_at(ActorNodePoseSampleAtObject *object, s32 mode, f32 *first,
                   s32 first_mode, f32 *second, s32 *second_mode,
                   u32 final_mode)
 {
@@ -3095,12 +3001,12 @@ void *actor_node_pose_sample_at(Fn8009FDA0Object *object, s32 mode, f32 *first,
     }
 
     if (second != 0 || second_mode != 0) {
-        Vector saved_first = object->state.first_state;
+        Vec3f saved_first = object->state.first_state;
         Angles saved_second = object->state.second_state;
         void *result;
 
         if (second != 0) {
-            object->state.first_state = *(Vector *)second;
+            object->state.first_state = *(Vec3f *)second;
         } else {
             object->state.first_state.z = 0.0f;
             object->state.first_state.y = 0.0f;
@@ -3115,19 +3021,19 @@ void *actor_node_pose_sample_at(Fn8009FDA0Object *object, s32 mode, f32 *first,
             object->state.second_state.x = 0;
         }
 
-        result = ((void * (*)(Fn8009FDA0Object *, u32, f32 *, int))actor_node_pose_sample)(object, mode | 0x40000000, first, first_mode);
+        result = ((void * (*)(ActorNodePoseSampleAtObject *, u32, f32 *, int))actor_node_pose_sample)(object, mode | 0x40000000, first, first_mode);
 
         object->state.first_state = saved_first;
         object->state.second_state = saved_second;
         return result;
     } else {
-        return ((void * (*)(Fn8009FDA0Object *, u32, f32 *, int))actor_node_pose_sample)(object, mode, first, first_mode);
+        return ((void * (*)(ActorNodePoseSampleAtObject *, u32, f32 *, int))actor_node_pose_sample)(object, mode, first, first_mode);
     }
 }
 
 /* --- 0x800A0028: attached actor pose --- */
 
-#define LINK(object) ((Fn800A0028Link *)HOST((object)->link))
+#define LINK(object) ((AttachedActorPoseLink *)HOST((object)->link))
 
 /*
  * Departure from the decomp: the actors (0x270-byte payloads) and their script states (actor +0x1D8,
@@ -3157,7 +3063,7 @@ void *actor_node_pose_sample_at(Fn8009FDA0Object *object, s32 mode, f32 *first,
 /* Same body as actor_pose_cache_clear (pose cache reset), expanded inline here. */
 static inline void ClearCache(void)
 {
-    Fn800A0028Cache *cache = &actor_pose_cache;
+    AttachedActorPoseCache *cache = &actor_pose_cache;
     int zero = 0;
     float fzero = 0.0f;
 
@@ -3199,9 +3105,9 @@ static inline s32 IsSpecialScene(void)
     return special;
 }
 
-static inline void Classify(Fn800A0028Object *object, const char *table)
+static inline void Classify(AttachedActorPoseObject *object, const char *table)
 {
-    const char *name = ((Fn800A0028Name *)HOST(object->name_resource))->name;
+    const char *name = ((AttachedActorPoseName *)HOST(object->name_resource))->name;
 
     if (InBattleScene() == 0) {
         if (fn_8025EF88(table + 0x100, name) == 0) {
@@ -3237,18 +3143,18 @@ static inline void Classify(Fn800A0028Object *object, const char *table)
     }
 }
 
-static inline void ClassifyChild(Fn800A0028Child *child,
-                                 Fn800A0028Object *object, const char *table)
+static inline void ClassifyChild(AttachedActorPoseChild *child,
+                                 AttachedActorPoseObject *object, const char *table)
 {
     Classify(object, table);
     child->resource_and_class = (u16)child->resource_and_class;
     child->resource_and_class |= actor_model_class << 16;
 }
 
-static inline s32 GetStatus(Fn800A0028Root *root, Fn800A0028Child *child)
+static inline s32 GetStatus(FieldActor *root, AttachedActorPoseChild *child)
 {
     if (root != 0 && child != 0 && child->status != 0) {
-        switch (((Fn800A0028Resource *)HOST(child->status))->kind) {
+        switch (((AttachedActorPoseResource *)HOST(child->status))->kind) {
         case 1:
             return 0;
         case 2:
@@ -3277,18 +3183,18 @@ static inline s32 GetStatus(Fn800A0028Root *root, Fn800A0028Child *child)
  *   (PR #45; docs/lessons-learned.md). Its once-a-frame call per actor is the hook used
  *   to dump every actor in both emulators.
  */
-void attached_actor_pose(Fn800A0028Root *root)
+void attached_actor_pose(FieldActor *root)
 {
     const char *table = (const char *)lbl_802B0E30;
-    Vector position;
-    Vector saved_position;
+    Vec3f position;
+    Vec3f saved_position;
     Angles rotation;
     Angles saved_rotation;
-    Fn800A0028Cache *cache;
-    Fn800A0028Child *child;
-    Fn800A0028Object *object;
-    Fn800A0028Object *destination;
-    Fn800A0028Resource *resource;
+    AttachedActorPoseCache *cache;
+    AttachedActorPoseChild *child;
+    AttachedActorPoseObject *object;
+    AttachedActorPoseObject *destination;
+    AttachedActorPoseResource *resource;
     u16 id;
     s32 cached = 0;
 
@@ -3309,7 +3215,7 @@ void attached_actor_pose(Fn800A0028Root *root)
     if (root == 0) {
         return;
     }
-    child = (Fn800A0028Child *)HOST(root->child);
+    child = (AttachedActorPoseChild *)HOST(root->node_1D8);
     if (child == 0) {
         return;
     }
@@ -3317,7 +3223,7 @@ void attached_actor_pose(Fn800A0028Root *root)
         return;
     }
 
-    if (root->mode_26c == 1) {
+    if (root->marker_26C == 1) {
         if (GetStatus(root, child) == 0 && child->state == 3) {
             return;
         }
@@ -3332,7 +3238,7 @@ void attached_actor_pose(Fn800A0028Root *root)
             object = player_actor;
             if (object != 0) {
                 if (object->link != 0) {
-                    actor_pose_cache.resource = (Fn800A0028Resource *)HOST(LINK(object)->resource);
+                    actor_pose_cache.resource = (AttachedActorPoseResource *)HOST(LINK(object)->resource);
                 }
             } else {
                 return;
@@ -3367,16 +3273,16 @@ void attached_actor_pose(Fn800A0028Root *root)
     }
 
     if (actor_has_script_target(root) != 0) {
-        destination = (Fn800A0028Object *)HOST(child->destination);
+        destination = (AttachedActorPoseObject *)HOST(child->destination);
     } else {
-        destination = (Fn800A0028Object *)root;
+        destination = (AttachedActorPoseObject *)root;
     }
 
     destination->position_2 = child->position;
     destination->rotation_2 = child->rotation;
 
     if (object->link != 0 && LINK(object)->object != 0) {
-        object = (Fn800A0028Object *)HOST(LINK(object)->object);
+        object = (AttachedActorPoseObject *)HOST(LINK(object)->object);
     }
 
     position.z = 0.0f;
@@ -3386,7 +3292,7 @@ void attached_actor_pose(Fn800A0028Root *root)
     rotation.y = 0;
     rotation.x = 0;
 
-    child = (Fn800A0028Child *)HOST(root->child);
+    child = (AttachedActorPoseChild *)HOST(root->node_1D8);
     if (child->state == 2) {
         saved_position = object->state_position;
         saved_rotation = object->state_rotation;
@@ -3395,7 +3301,7 @@ void attached_actor_pose(Fn800A0028Root *root)
         actor_node_pose_sample(object, child->mode | 0x40000000, &position, &rotation);
         object->state_position = saved_position;
         object->state_rotation = saved_rotation;
-        if (root->field_1dc == 0) {
+        if (root->cleanup_gate == 0) {
             actor_pose_cache_users--;
         }
     } else if (cached != 0) {
@@ -3516,19 +3422,19 @@ f32 effect_progress_curve(s32 numerator, s32 denominator, u32 packed, f32 scale)
  * Side effects: writes the emitter.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void effect_emitter_pose_resolve(Fn800A0BA0Record *state, void *matrix) {
-    Fn800A0BA0Descriptor *descriptor;
-    Fn800A0BA0Record *record;
+void effect_emitter_pose_resolve(EffectEmitterPoseResolveRecord *state, void *matrix) {
+    EffectEmitterPoseResolveDescriptor *descriptor;
+    EffectEmitterPoseResolveRecord *record;
     s32 *source;
     s32 *transformed;
     s16 enabled;
 
-    descriptor = ((Fn800A0BA0Descriptor *)skies_host_address(state->descriptor));
+    descriptor = ((EffectEmitterPoseResolveDescriptor *)skies_host_address(state->descriptor));
     if (descriptor != 0 && descriptor->field_04 != 0) {
         if ((s32)actor_has_script_target((struct Fn8015F1F0Root *)state) != 0) {
-            record = ((Fn800A0BA0Record *)skies_host_address(descriptor->field_08));
+            record = ((EffectEmitterPoseResolveRecord *)skies_host_address(descriptor->field_08));
         } else {
-            record = (Fn800A0BA0Record *)state;
+            record = (EffectEmitterPoseResolveRecord *)state;
         }
 
         render_matrix_push();
@@ -3551,8 +3457,8 @@ void effect_emitter_pose_resolve(Fn800A0BA0Record *state, void *matrix) {
             render_matrix_current_rotate_euler(&record->rotation, 1);
             if (record->rotation.value[2] == 0 ||
                 (record->rotation.value[0] == 0 && record->rotation.value[1] == 0)) {
-                *(Fn800A0BA0Triple *)source = record->position;
-                *(Fn800A0BA0Triple *)transformed = record->rotation;
+                *(EffectEmitterPoseResolveTriple *)source = record->position;
+                *(EffectEmitterPoseResolveTriple *)transformed = record->rotation;
                 if (transformed[0] >= 0x8000) {
                     do {
                         transformed[0] -= 0x10000;
@@ -3581,7 +3487,7 @@ void effect_emitter_pose_resolve(Fn800A0BA0Record *state, void *matrix) {
                     } while (transformed[2] < -0x8000);
                 }
             } else {
-                *(Fn800A0BA0Triple *)source = record->position;
+                *(EffectEmitterPoseResolveTriple *)source = record->position;
                 ((void (*)(s32, void *))matrix_rotation_angles_zyx)(0, transformed);
             }
         }
@@ -3612,18 +3518,18 @@ void effect_emitter_pose_resolve(Fn800A0BA0Record *state, void *matrix) {
  * +0x50 vector into the task's object.
  */
 
-void effect_object_resolve_placement(Fn800A0E1CRecord *state) {
-    Fn800A0E1CDescriptor *descriptor;
-    Fn800A0E1CRecord *record;
+void effect_object_resolve_placement(EffectObjectResolvePlacementRecord *state) {
+    EffectObjectResolvePlacementDescriptor *descriptor;
+    EffectObjectResolvePlacementRecord *record;
     SkiesTask *node;
     s16 enabled;
 
-    descriptor = (Fn800A0E1CDescriptor *)HOST(state->descriptor);
+    descriptor = (EffectObjectResolvePlacementDescriptor *)HOST(state->descriptor);
     if (descriptor != 0 && (node = (SkiesTask *)HOST(descriptor->field_04)) != 0) {
         if ((s32)actor_has_script_target((struct Fn8015F1F0Root *)state) != 0) {
-            record = (Fn800A0E1CRecord *)HOST(descriptor->field_08);
+            record = (EffectObjectResolvePlacementRecord *)HOST(descriptor->field_08);
         } else {
-            record = (Fn800A0E1CRecord *)state;
+            record = (EffectObjectResolvePlacementRecord *)state;
         }
 
         enabled = record->enabled;
@@ -3644,8 +3550,8 @@ void effect_object_resolve_placement(Fn800A0E1CRecord *state) {
         } else {
             if (record->rotation.value[2] == 0 ||
                 (record->rotation.value[0] == 0 && record->rotation.value[1] == 0)) {
-                *(Fn800A0BA0Triple *)state->source.value = record->position;
-                *(Fn800A0BA0Triple *)state->transformed.value = record->rotation;
+                *(EffectEmitterPoseResolveTriple *)state->source.value = record->position;
+                *(EffectEmitterPoseResolveTriple *)state->transformed.value = record->rotation;
                 if (state->transformed.value[0] >= 0x8000) {
                     do {
                         state->transformed.value[0] -= 0x10000;
@@ -3680,13 +3586,13 @@ void effect_object_resolve_placement(Fn800A0E1CRecord *state) {
         ((void (*)(s32))render_matrix_set_identity)(0);
                 render_matrix_current_translate(&record->position);
                 render_matrix_current_rotate_euler(&record->rotation, 1);
-                *(Fn800A0BA0Triple *)state->source.value = record->position;
+                *(EffectEmitterPoseResolveTriple *)state->source.value = record->position;
                 ((void (*)(s32, void *))matrix_rotation_angles_zyx)(0, state->transformed.value);
                 render_matrix_pop();
             }
         }
 
-        ((Fn800A0E1CRecord *)node->slots[0])->output = record->output;
+        ((EffectObjectResolvePlacementRecord *)node->slots[0])->output = record->output;
     }
 }
 
@@ -3761,8 +3667,8 @@ void* pair_table_first_word(void* table, s32 index, s32 count) {
  * Side effects: writes the point.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void point_push_from_origin(Vector *point, Vector *origin, f32 distance) {
-    Vector base;
+void point_push_from_origin(Vec3f *point, Vec3f *origin, f32 distance) {
+    Vec3f base;
     f32 dx;
     f32 dy;
     f32 dz;
@@ -3806,7 +3712,7 @@ void point_push_from_origin(Vector *point, Vector *origin, f32 distance) {
  * Side effects: writes the output.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void point_on_horizontal_circle(Vector *out, Vector *base, f32 scale, s32 angle) {
+void point_on_horizontal_circle(Vec3f *out, Vec3f *base, f32 scale, s32 angle) {
     /* 182.04445 = 65536 / 360: degrees to 16-bit angle units. */
     s32 scaled_angle = (s32)(182.04445f * (f32)angle);
 
@@ -3829,9 +3735,9 @@ void point_on_horizontal_circle(Vector *out, Vector *base, f32 scale, s32 angle)
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 #pragma STDC FP_CONTRACT ON /* skies: on */
-void point_rotate_about_xz(Vector *out, Vector *base, s32 angle) {
-    Vector delta = *out;
-    Vector *delta_view = &delta;
+void point_rotate_about_xz(Vec3f *out, Vec3f *base, s32 angle) {
+    Vec3f delta = *out;
+    Vec3f *delta_view = &delta;
 
     delta.x -= base->x;
     delta.z -= base->z;
@@ -4030,7 +3936,7 @@ void camera_angles_copy_masked(void *unused, u32 *out, u32 flags) {
     u8 byte_flags = flags;
 
     if (flags & 1) {
-        out[0] = live_camera.field_1c;
+        out[0] = live_camera.x_1C;
     }
 
     if (byte_flags & 2) {
@@ -4038,7 +3944,7 @@ void camera_angles_copy_masked(void *unused, u32 *out, u32 flags) {
     }
 
     if (byte_flags & 4) {
-        out[2] = live_camera.field_34;
+        out[2] = live_camera.roll;
     }
 }
 
@@ -4047,8 +3953,8 @@ void camera_angles_copy_masked(void *unused, u32 *out, u32 flags) {
 /* Derives three rotation words from the direction `to - from` (mode 1:
  * matrix method matrix_rotation_angles_zyx, mode 2: matrix_rotation_angles_yxz, otherwise direction_to_rotation)
  * and copies the mask-selected words into out[0..2]. */
-void effect_rotation_from_points(Vector *from, Vector *to, u32 *out, int mode_wide, u32 mask) { s8 mode = (s8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
-    Vector delta;
+void effect_rotation_from_points(Vec3f *from, Vec3f *to, u32 *out, int mode_wide, u32 mask) { s8 mode = (s8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
+    Vec3f delta;
     u32 result[3];
     u32 byte_mask;
 
@@ -4118,8 +4024,8 @@ done:
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void *effect_parameter_address(Fn800A1ABCRoot *root, u32 index) {
-    Fn800A1ABCList *list = ((Fn800A1ABCList *)skies_host_address(((Fn800A1ABCInner *)skies_host_address(root->inner))->list));
+void *effect_parameter_address(FieldActor *root, u32 index) {
+    EffectParameterAddressList *list = ((EffectParameterAddressList *)skies_host_address(((EffectParameterAddressInner *)skies_host_address(root->input))->list));
 
     if (index >= list->count) {
         return 0;
@@ -4173,7 +4079,7 @@ u32 effect_param_pairs_count(u8 *owner, u32 index) {
 
 /* --- 0x800A1B50: an object's texture list --- */
 
-#define ENTRY_800A1B50(child) ((Fn800A1B50Entry*)HOST((child)->entry))
+#define ENTRY_800A1B50(child) ((ObjectTextureListEntry*)HOST((child)->entry))
 
 /*
  * Departure from the decomp: the object (a
@@ -4188,15 +4094,15 @@ u32 effect_param_pairs_count(u8 *owner, u32 index) {
  * (+0x100); 0 without an object.
  */
 
-void* object_texture_list(Fn800A1B50Owner* owner) {
+void* object_texture_list(FieldActor* owner) {
     void* result = 0;
 
     if (owner != 0) {
-        Fn800A1B50Child* child = (Fn800A1B50Child*)HOST(owner->child);
+        ObjectTextureListChild* child = (ObjectTextureListChild*)HOST(owner->input);
 
         result = child != 0 && child->entry != 0 && ENTRY_800A1B50(child)->field_4 != 0
                      ? (void*)ENTRY_800A1B50(child)
-                     : HOST(owner->fallback);
+                     : HOST(owner->resource_100);
     }
 
     return result;
@@ -4239,12 +4145,12 @@ void* object_texture_list(Fn800A1B50Owner* owner) {
  *   The pictures it draws over a whole screen, from --trace-2d-stretched runs of the boot,
  *   the attract, the four replay sessions, the credits and a Game Over (2026-11-23).
  */
-void effect_quad_draw_fullscreen(f32 depth, Fn800A1BA4State *self, s32 triangle, s32 flags, s32 masked) {
-    Fn800A1BA4Input input;
+void effect_quad_draw_fullscreen(f32 depth, EffectQuadDrawFullscreenState *self, s32 triangle, s32 flags, s32 masked) {
+    EffectQuadDrawFullscreenInput input;
     u8 colors[16];
     s16 rotations[8];
     f32 positions[8];
-    Fn800A1BA4Input *descriptor;
+    EffectQuadDrawFullscreenInput *descriptor;
     s32 i;
     s16 texture_index;
     s32 count;
@@ -4358,14 +4264,14 @@ void effect_quad_draw_fullscreen(f32 depth, Fn800A1BA4State *self, s32 triangle,
  * Confirmed: read from code; a plain decomp unit that kept the colour bug after PR #23, found
  *   in the third round of the colour hunt; docs/lessons/argb-colour-producers.md.
  */
-void effect_quad_draw_projected(f32 depth, Fn800A1EB0State *self, f32 *positions, s32 flags)
+void effect_quad_draw_projected(f32 depth, EffectQuadDrawProjectedState *self, f32 *positions, s32 flags)
 {
-    Fn800A1BA4Input input;
+    EffectQuadDrawFullscreenInput input;
     u32 colors[4];
     s16 rotations[8];
     f32 vertices[12];
-    Fn800A1EB0Geometry geometry;
-    Fn800A1BA4Input *descriptor;
+    EffectQuadDrawProjectedGeometry geometry;
+    EffectQuadDrawFullscreenInput *descriptor;
     s32 base;
     u8 color;
     f32 scale;
@@ -4502,9 +4408,9 @@ void effect_quad_draw_projected(f32 depth, Fn800A1EB0State *self, f32 *positions
  *   segments opaque yellow, until this unit stored packed words (third round of the colour
  *   hunt; docs/lessons/argb-colour-producers.md).
  */
-void effect_quad_draw_world(Fn800A1EB0State *self, void *positions, u32 arg2, s32 arg3) {
-    Fn800A1BA4Input input;
-    Fn800A1BA4Input *descriptor;
+void effect_quad_draw_world(EffectQuadDrawProjectedState *self, void *positions, u32 draw, s32 arg3) {
+    EffectQuadDrawFullscreenInput input;
+    EffectQuadDrawFullscreenInput *descriptor;
     u32 colors[4];
     s16 rotations[8];
     s32 base;
@@ -4597,7 +4503,7 @@ void effect_quad_draw_world(Fn800A1EB0State *self, void *positions, u32 arg2, s3
 
     call_arg = 0x00084000;
     if (arg3 == 1) {
-        call_arg = arg2 | 0x00080000;
+        call_arg = draw | 0x00080000;
     }
 
     if (self->texture_28 != 0) {
@@ -4638,12 +4544,12 @@ void effect_quad_draw_world(Fn800A1EB0State *self, void *positions, u32 arg2, s3
  *   (docs/lessons/argb-colour-producers.md), with the opening's clouds drawing yellow as the
  *   symptom of that round.
  */
-void effect_quad_draw_input(Fn800A25E0Input *input, void *arg1, void *arg2, void *arg3) {
+void effect_quad_draw_input(EffectQuadDrawInputInput *input, void *arg1, void *arg2, void *arg3) {
     f32 x;
     f32 y;
     u8 first_color;
-    Fn800A25E0Color color;
-    Fn800A25E0Record records[4];
+    EffectQuadDrawInputColor color;
+    EffectQuadDrawInputRecord records[4];
 
     x = 0.5f * input->width_00;
     y = 0.5f * input->height_04;
@@ -4675,12 +4581,12 @@ void effect_quad_draw_input(Fn800A25E0Input *input, void *arg1, void *arg2, void
     render_matrix_current_translate(arg1);
     render_matrix_current_rotate_euler(arg2, 1);
 
-    if (((Fn800A25E0Resource *)HOST(input->resource_1c)) != 0) {
+    if (((EffectQuadDrawInputResource *)HOST(input->resource_1c)) != 0) {
         s16 index = input->index_08;
-        if (((Fn800A25E0Resource *)HOST(input->resource_1c))->count_04 <= index) {
-            index = ((Fn800A25E0Resource *)HOST(input->resource_1c))->count_04 - 1;
+        if (((EffectQuadDrawInputResource *)HOST(input->resource_1c))->count_04 <= index) {
+            index = ((EffectQuadDrawInputResource *)HOST(input->resource_1c))->count_04 - 1;
         }
-        render_texture_select_list(((Fn800A25E0Resource *)HOST(input->resource_1c)));
+        render_texture_select_list(((EffectQuadDrawInputResource *)HOST(input->resource_1c)));
         render_texture_bind_current_list(index);
 
         {
@@ -4714,7 +4620,7 @@ void effect_quad_draw_input(Fn800A25E0Input *input, void *arg1, void *arg2, void
             records[1].color = color.word;
             records[0].color = color.word;
         }
-        effect_draw_textured_strip(((Fn800A25E0Resource *)HOST(input->resource_1c)), index, records, 4, 1, arg3);
+        effect_draw_textured_strip(((EffectQuadDrawInputResource *)HOST(input->resource_1c)), index, records, 4, 1, arg3);
     }
     render_matrix_pop();
 }
@@ -4745,14 +4651,14 @@ void effect_quad_draw_input(Fn800A25E0Input *input, void *arg1, void *arg2, void
  * Confirmed: read from code; fixed in PR #23, the first round of the colour hunt;
  *   docs/lessons/argb-colour-producers.md.
  */
-void effect_quad_draw_offset(Fn800A2830Input *input, void *arg1, void *arg2)
+void effect_quad_draw_offset(EffectQuadDrawOffsetInput *input, void *arg1, void *arg2)
 {
     f32 x;
     f32 y;
     u8 first_color;
-    Fn800A25E0Color color;
-    Fn800A2830Vertex vertices[4];
-    Fn800A25E0Record records[4];
+    EffectQuadDrawInputColor color;
+    ColouredVertex vertices[4];
+    EffectQuadDrawInputRecord records[4];
     s16 index;
     f32 saved;
 
@@ -4785,12 +4691,12 @@ void effect_quad_draw_offset(Fn800A2830Input *input, void *arg1, void *arg2)
     render_matrix_current_translate(arg1);
     render_matrix_current_rotate_euler(arg2, 1);
 
-    if (((Fn800A25E0Resource *)HOST(input->resource_1c)) != 0) {
+    if (((EffectQuadDrawInputResource *)HOST(input->resource_1c)) != 0) {
         index = input->index_08;
-        if (((Fn800A25E0Resource *)HOST(input->resource_1c))->count_04 <= index) {
-            index = ((Fn800A25E0Resource *)HOST(input->resource_1c))->count_04 - 1;
+        if (((EffectQuadDrawInputResource *)HOST(input->resource_1c))->count_04 <= index) {
+            index = ((EffectQuadDrawInputResource *)HOST(input->resource_1c))->count_04 - 1;
         }
-        render_texture_select_list(((Fn800A25E0Resource *)HOST(input->resource_1c)));
+        render_texture_select_list(((EffectQuadDrawInputResource *)HOST(input->resource_1c)));
         render_texture_bind_current_list(index);
 
         if (input->offset_x_18 == 0 && input->offset_y_1a == 0) {
@@ -4938,18 +4844,18 @@ void effect_quad_draw_offset(Fn800A2830Input *input, void *arg1, void *arg2)
             neg_x = -x;
             base = 0.0f;
             neg_y = -y;
-            vertices[1].z = base;
-            vertices[3].z = base;
-            vertices[2].z = base;
-            vertices[0].z = base;
-            vertices[1].x = neg_x;
-            vertices[0].x = neg_x;
-            vertices[2].y = y;
-            vertices[0].y = y;
-            vertices[3].x = x;
-            vertices[2].x = x;
-            vertices[1].y = neg_y;
-            vertices[3].y = neg_y;
+            vertices[1].position.z = base;
+            vertices[3].position.z = base;
+            vertices[2].position.z = base;
+            vertices[0].position.z = base;
+            vertices[1].position.x = neg_x;
+            vertices[0].position.x = neg_x;
+            vertices[2].position.y = y;
+            vertices[0].position.y = y;
+            vertices[3].position.x = x;
+            vertices[2].position.x = x;
+            vertices[1].position.y = neg_y;
+            vertices[3].position.y = neg_y;
         }
         vertices[3].color = color.word;
         vertices[2].color = color.word;
@@ -4977,22 +4883,22 @@ void effect_quad_draw_offset(Fn800A2830Input *input, void *arg1, void *arg2)
  * Decision 0008 and Decision 0009.
  */
 
-static inline void fn_800A2D2C_swap(Fn800A1BA4Input *descriptor, s32 a, s32 b)
+static inline void fn_800A2D2C_swap(EffectQuadDrawFullscreenInput *descriptor, s32 a, s32 b)
 {
-    Fn800A2D2CPair saved = ((Fn800A2D2CPair *)descriptor->rotations)[a];
+    EffectQuadDrawScrollingPair saved = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[a];
 
-    ((Fn800A2D2CPair *)descriptor->rotations)[a] = ((Fn800A2D2CPair *)descriptor->rotations)[b];
-    ((Fn800A2D2CPair *)descriptor->rotations)[b] = saved;
+    ((EffectQuadDrawScrollingPair *)descriptor->rotations)[a] = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[b];
+    ((EffectQuadDrawScrollingPair *)descriptor->rotations)[b] = saved;
 }
 
-static inline void fn_800A2D2C_rotate(Fn800A1BA4Input *descriptor, s32 a, s32 b, s32 c, s32 d)
+static inline void fn_800A2D2C_rotate(EffectQuadDrawFullscreenInput *descriptor, s32 a, s32 b, s32 c, s32 d)
 {
-    Fn800A2D2CPair saved = ((Fn800A2D2CPair *)descriptor->rotations)[a];
+    EffectQuadDrawScrollingPair saved = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[a];
 
-    ((Fn800A2D2CPair *)descriptor->rotations)[a] = ((Fn800A2D2CPair *)descriptor->rotations)[b];
-    ((Fn800A2D2CPair *)descriptor->rotations)[b] = ((Fn800A2D2CPair *)descriptor->rotations)[c];
-    ((Fn800A2D2CPair *)descriptor->rotations)[c] = ((Fn800A2D2CPair *)descriptor->rotations)[d];
-    ((Fn800A2D2CPair *)descriptor->rotations)[d] = saved;
+    ((EffectQuadDrawScrollingPair *)descriptor->rotations)[a] = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[b];
+    ((EffectQuadDrawScrollingPair *)descriptor->rotations)[b] = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[c];
+    ((EffectQuadDrawScrollingPair *)descriptor->rotations)[c] = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[d];
+    ((EffectQuadDrawScrollingPair *)descriptor->rotations)[d] = saved;
 }
 
 /*
@@ -5010,15 +4916,15 @@ static inline void fn_800A2D2C_rotate(Fn800A1BA4Input *descriptor, s32 a, s32 b,
  * Confirmed: read from code; fixed in PR #23, the first round of the colour hunt;
  *   docs/lessons/argb-colour-producers.md.
  */
-void effect_quad_draw_scrolling(Fn800A2D2CState *self, f32 *position, u32 *angles, void *arg3, void *arg4, u32 arg5, s32 arg6) {
-    Fn800A1BA4Input input;
-    Fn800A2D2CPair saved;
+void effect_quad_draw_scrolling(DrawInput *self, f32 *position, u32 *angles, void *arg3, void *arg4, u32 arg5, s32 arg6) {
+    EffectQuadDrawFullscreenInput input;
+    EffectQuadDrawScrollingPair saved;
     f32 vertices[12];
     u32 colors[4];
     s16 rotations[8];
     s32 base;
     s32 i;
-    Fn800A1BA4Input *descriptor;
+    EffectQuadDrawFullscreenInput *descriptor;
     s16 texture_index;
     f32 depth;
     f32 neg_width;
@@ -5034,21 +4940,21 @@ void effect_quad_draw_scrolling(Fn800A2D2CState *self, f32 *position, u32 *angle
     descriptor->rotations = rotations;
     descriptor->count = 4;
 
-    if (self->offset_x_18 < -256) {
-        self->offset_x_18 = 255;
+    if (self->spin_x_18 < -256) {
+        self->spin_x_18 = 255;
     }
-    if (self->offset_x_18 > 255) {
-        self->offset_x_18 = -256;
+    if (self->spin_x_18 > 255) {
+        self->spin_x_18 = -256;
     }
-    if (self->offset_y_1A < -256) {
-        self->offset_y_1A = 255;
+    if (self->spin_y_1A < -256) {
+        self->spin_y_1A = 255;
     }
-    if (self->offset_y_1A > 255) {
-        self->offset_y_1A = -256;
+    if (self->spin_y_1A > 255) {
+        self->spin_y_1A = -256;
     }
 
-    half_width = 0.5f * self->width_00;
-    half_height = 0.5f * self->height_04;
+    half_width = 0.5f * self->width;
+    half_height = 0.5f * self->height;
     depth = 0.0f;
     neg_width = -half_width;
     neg_height = -half_height;
@@ -5056,85 +4962,85 @@ void effect_quad_draw_scrolling(Fn800A2D2CState *self, f32 *position, u32 *angle
     descriptor->positions[0] = neg_width;
     descriptor->positions[1] = half_height;
     descriptor->positions[2] = depth;
-    descriptor->rotations[0] = self->offset_x_18;
-    descriptor->rotations[1] = -self->offset_y_1A;
+    descriptor->rotations[0] = self->spin_x_18;
+    descriptor->rotations[1] = -self->spin_y_1A;
     descriptor->positions[3] = half_width;
     descriptor->positions[4] = half_height;
     descriptor->positions[5] = depth;
-    descriptor->rotations[2] = self->offset_x_18 + 255;
-    descriptor->rotations[3] = -self->offset_y_1A;
+    descriptor->rotations[2] = self->spin_x_18 + 255;
+    descriptor->rotations[3] = -self->spin_y_1A;
     descriptor->positions[6] = half_width;
     descriptor->positions[7] = neg_height;
     descriptor->positions[8] = depth;
-    descriptor->rotations[4] = self->offset_x_18 + 255;
-    descriptor->rotations[5] = 255 - self->offset_y_1A;
+    descriptor->rotations[4] = self->spin_x_18 + 255;
+    descriptor->rotations[5] = 255 - self->spin_y_1A;
     descriptor->positions[9] = neg_width;
     descriptor->positions[10] = neg_height;
     descriptor->positions[11] = depth;
-    descriptor->rotations[6] = self->offset_x_18;
-    descriptor->rotations[7] = 255 - self->offset_y_1A;
+    descriptor->rotations[6] = self->spin_x_18;
+    descriptor->rotations[7] = 255 - self->spin_y_1A;
 
-    if (self->mode_0A != 0) {
-    switch (self->mode_0A) {
+    if (self->mode != 0) {
+    switch (self->mode) {
     case 1:
-        saved = ((Fn800A2D2CPair *)descriptor->rotations)[0];
-        ((Fn800A2D2CPair *)descriptor->rotations)[0] = ((Fn800A2D2CPair *)descriptor->rotations)[1];
-        ((Fn800A2D2CPair *)descriptor->rotations)[1] = saved;
-        saved = ((Fn800A2D2CPair *)descriptor->rotations)[3];
-        ((Fn800A2D2CPair *)descriptor->rotations)[3] = ((Fn800A2D2CPair *)descriptor->rotations)[2];
-        ((Fn800A2D2CPair *)descriptor->rotations)[2] = saved;
+        saved = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[0];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[0] = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[1];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[1] = saved;
+        saved = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[3];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[3] = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[2];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[2] = saved;
         break;
     case 2:
-        saved = ((Fn800A2D2CPair *)descriptor->rotations)[0];
-        ((Fn800A2D2CPair *)descriptor->rotations)[0] = ((Fn800A2D2CPair *)descriptor->rotations)[3];
-        ((Fn800A2D2CPair *)descriptor->rotations)[3] = saved;
-        saved = ((Fn800A2D2CPair *)descriptor->rotations)[1];
-        ((Fn800A2D2CPair *)descriptor->rotations)[1] = ((Fn800A2D2CPair *)descriptor->rotations)[2];
-        ((Fn800A2D2CPair *)descriptor->rotations)[2] = saved;
+        saved = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[0];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[0] = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[3];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[3] = saved;
+        saved = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[1];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[1] = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[2];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[2] = saved;
         break;
     case 3:
-        saved = ((Fn800A2D2CPair *)descriptor->rotations)[0];
-        ((Fn800A2D2CPair *)descriptor->rotations)[0] = ((Fn800A2D2CPair *)descriptor->rotations)[3];
-        ((Fn800A2D2CPair *)descriptor->rotations)[3] = ((Fn800A2D2CPair *)descriptor->rotations)[2];
-        ((Fn800A2D2CPair *)descriptor->rotations)[2] = ((Fn800A2D2CPair *)descriptor->rotations)[1];
-        ((Fn800A2D2CPair *)descriptor->rotations)[1] = saved;
+        saved = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[0];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[0] = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[3];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[3] = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[2];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[2] = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[1];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[1] = saved;
         break;
     case 4:
-        saved = ((Fn800A2D2CPair *)descriptor->rotations)[0];
-        ((Fn800A2D2CPair *)descriptor->rotations)[0] = ((Fn800A2D2CPair *)descriptor->rotations)[2];
-        ((Fn800A2D2CPair *)descriptor->rotations)[2] = saved;
-        saved = ((Fn800A2D2CPair *)descriptor->rotations)[1];
-        ((Fn800A2D2CPair *)descriptor->rotations)[1] = ((Fn800A2D2CPair *)descriptor->rotations)[3];
-        ((Fn800A2D2CPair *)descriptor->rotations)[3] = saved;
+        saved = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[0];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[0] = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[2];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[2] = saved;
+        saved = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[1];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[1] = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[3];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[3] = saved;
         break;
     case 5:
-        saved = ((Fn800A2D2CPair *)descriptor->rotations)[0];
-        ((Fn800A2D2CPair *)descriptor->rotations)[0] = ((Fn800A2D2CPair *)descriptor->rotations)[1];
-        ((Fn800A2D2CPair *)descriptor->rotations)[1] = ((Fn800A2D2CPair *)descriptor->rotations)[2];
-        ((Fn800A2D2CPair *)descriptor->rotations)[2] = ((Fn800A2D2CPair *)descriptor->rotations)[3];
-        ((Fn800A2D2CPair *)descriptor->rotations)[3] = saved;
+        saved = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[0];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[0] = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[1];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[1] = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[2];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[2] = ((EffectQuadDrawScrollingPair *)descriptor->rotations)[3];
+        ((EffectQuadDrawScrollingPair *)descriptor->rotations)[3] = saved;
         break;
     }
     }
 
     for (i = 0, base = 0; i < 4; base += 4, i++) {
-        descriptor->colors[base] = self->color_14[0];
-        if (self->color_mode_10 == 1) {
-            descriptor->colors[base + 1] = self->color_14[1];
-            descriptor->colors[base + 2] = self->color_14[2];
-            descriptor->colors[base + 3] = self->color_14[3];
+        descriptor->colors[base] = self->color[0];
+        if (self->color_mode == 1) {
+            descriptor->colors[base + 1] = self->color[1];
+            descriptor->colors[base + 2] = self->color[2];
+            descriptor->colors[base + 3] = self->color[3];
         } else {
             descriptor->colors[base + 3] = 0xff;
             descriptor->colors[base + 2] = 0xff;
             descriptor->colors[base + 1] = 0xff;
         }
-        if (self->color_scale_0C == 1) {
+        if (self->additive_0C == 1) {
             descriptor->colors[base + 1] =
-                (u8)(0.003921569f * (f32)(self->color_14[0] * descriptor->colors[base + 1]));
+                (u8)(0.003921569f * (f32)(self->color[0] * descriptor->colors[base + 1]));
             descriptor->colors[base + 2] =
-                (u8)(0.003921569f * (f32)(self->color_14[0] * descriptor->colors[base + 2]));
+                (u8)(0.003921569f * (f32)(self->color[0] * descriptor->colors[base + 2]));
             descriptor->colors[base + 3] =
-                (u8)(0.003921569f * (f32)(self->color_14[0] * descriptor->colors[base + 3]));
+                (u8)(0.003921569f * (f32)(self->color[0] * descriptor->colors[base + 3]));
         }
         /* skies: the bytes above are A, R, G, B in retail memory order; battle_effect_quad_build
          * and battle_draw_source_quad read each vertex colour as one u32, so store the word. */
@@ -5142,13 +5048,13 @@ void effect_quad_draw_scrolling(Fn800A2D2CState *self, f32 *position, u32 *angle
                     (u32)descriptor->colors[base + 2] << 8 | descriptor->colors[base + 3];
     }
 
-    if (HOST(self->texture_1C) != 0) {
-        texture_index = self->index_08;
-        count = *(u32 *)((u8 *)HOST(self->texture_1C) + 4);
+    if (HOST(self->texture) != 0) {
+        texture_index = self->index_s16;
+        count = *(u32 *)((u8 *)HOST(self->texture) + 4);
         if (count <= (u32)texture_index) {
             texture_index = (s16)(count - 1);
         }
-        render_texture_select_list(HOST(self->texture_1C));
+        render_texture_select_list(HOST(self->texture));
         render_texture_bind_current_list(texture_index);
     }
 
@@ -5161,10 +5067,10 @@ void effect_quad_draw_scrolling(Fn800A2D2CState *self, f32 *position, u32 *angle
         call_arg = arg5 | 0x00080000;
     }
 
-    if (HOST(self->texture_1C) != 0) {
-        battle_effect_quad_build(HOST(self->texture_1C), texture_index, descriptor, 1, (void *)(__INTPTR_TYPE__)call_arg);
+    if (HOST(self->texture) != 0) {
+        battle_effect_quad_build(HOST(self->texture), texture_index, descriptor, 1, (void *)(__INTPTR_TYPE__)call_arg);
     } else {
-        battle_effect_quad_build(HOST(self->texture_1C), texture_index, descriptor, 0, (void *)(__INTPTR_TYPE__)call_arg);
+        battle_effect_quad_build(HOST(self->texture), texture_index, descriptor, 0, (void *)(__INTPTR_TYPE__)call_arg);
     }
     render_matrix_pop_several(1);
 }
@@ -5192,8 +5098,8 @@ void effect_quad_draw_scrolling(Fn800A2D2CState *self, f32 *position, u32 *angle
  * Confirmed: read from code; a plain decomp unit that kept the colour bug after PR #23, found
  *   in the third round of the colour hunt; docs/lessons/argb-colour-producers.md.
  */
-void effect_sprite_draw_facing(Fn800A322CState *self, f32 *position, void *arg2, void *arg3, u32 arg4, s32 arg5) {
-    Fn800A1BA4Input input;
+void effect_sprite_draw_facing(RenderParams *self, f32 *position, void *arg2, void *arg3, u32 arg4, s32 arg5) {
+    EffectQuadDrawFullscreenInput input;
     f32 vertices[12];
     u32 colors[4];
     s16 rotations[8];
@@ -5201,7 +5107,7 @@ void effect_sprite_draw_facing(Fn800A322CState *self, f32 *position, void *arg2,
     s32 i;
     u32 angle_a;
     u32 angle_b;
-    Fn800A1BA4Input *descriptor;
+    EffectQuadDrawFullscreenInput *descriptor;
     s16 texture_index;
     f32 depth;
     f32 neg_width;
@@ -5216,24 +5122,24 @@ void effect_sprite_draw_facing(Fn800A322CState *self, f32 *position, void *arg2,
     descriptor->colors = (u8 *)colors;
     descriptor->rotations = rotations;
     descriptor->count = 4;
-    angle_a = (*(Fn800A322CGlobals *)&live_camera).field_1c;
-    angle_b = (*(Fn800A322CGlobals *)&live_camera).field_20;
+    angle_a = (*(LiveCamera *)&live_camera).x_1C;
+    angle_b = (*(LiveCamera *)&live_camera).field_20;
 
-    if (self->offset_x_18 < -256) {
-        self->offset_x_18 = 255;
+    if (self->offset_x < -256) {
+        self->offset_x = 255;
     }
-    if (self->offset_x_18 > 255) {
-        self->offset_x_18 = -256;
+    if (self->offset_x > 255) {
+        self->offset_x = -256;
     }
-    if (self->offset_y_1A < -256) {
-        self->offset_y_1A = 255;
+    if (self->offset_y < -256) {
+        self->offset_y = 255;
     }
-    if (self->offset_y_1A > 255) {
-        self->offset_y_1A = -256;
+    if (self->offset_y > 255) {
+        self->offset_y = -256;
     }
 
-    half_width = 0.5f * self->width_00;
-    half_height = 0.5f * self->height_04;
+    half_width = 0.5f * self->width;
+    half_height = 0.5f * self->height;
     depth = 0.0f;
     neg_width = -half_width;
     neg_height = -half_height;
@@ -5241,30 +5147,30 @@ void effect_sprite_draw_facing(Fn800A322CState *self, f32 *position, void *arg2,
     descriptor->positions[0] = neg_width;
     descriptor->positions[1] = half_height;
     descriptor->positions[2] = depth;
-    descriptor->rotations[0] = self->offset_x_18;
-    descriptor->rotations[1] = -self->offset_y_1A;
+    descriptor->rotations[0] = self->offset_x;
+    descriptor->rotations[1] = -self->offset_y;
     descriptor->positions[3] = half_width;
     descriptor->positions[4] = half_height;
     descriptor->positions[5] = depth;
-    descriptor->rotations[2] = self->offset_x_18 + 255;
-    descriptor->rotations[3] = -self->offset_y_1A;
+    descriptor->rotations[2] = self->offset_x + 255;
+    descriptor->rotations[3] = -self->offset_y;
     descriptor->positions[6] = half_width;
     descriptor->positions[7] = neg_height;
     descriptor->positions[8] = depth;
-    descriptor->rotations[4] = self->offset_x_18 + 255;
-    descriptor->rotations[5] = 255 - self->offset_y_1A;
+    descriptor->rotations[4] = self->offset_x + 255;
+    descriptor->rotations[5] = 255 - self->offset_y;
     descriptor->positions[9] = neg_width;
     descriptor->positions[10] = neg_height;
     descriptor->positions[11] = depth;
-    descriptor->rotations[6] = self->offset_x_18;
-    descriptor->rotations[7] = 255 - self->offset_y_1A;
+    descriptor->rotations[6] = self->offset_x;
+    descriptor->rotations[7] = 255 - self->offset_y;
 
     for (i = 0, base = 0; i < 4; base += 4, i++) {
-        descriptor->colors[base] = self->color_14[0];
+        descriptor->colors[base] = self->color[0];
         if (self->color_mode_10 == 1) {
-            descriptor->colors[base + 1] = self->color_14[1];
-            descriptor->colors[base + 2] = self->color_14[2];
-            descriptor->colors[base + 3] = self->color_14[3];
+            descriptor->colors[base + 1] = self->color[1];
+            descriptor->colors[base + 2] = self->color[2];
+            descriptor->colors[base + 3] = self->color[3];
         } else {
             descriptor->colors[base + 3] = 0xff;
             descriptor->colors[base + 2] = 0xff;
@@ -5272,11 +5178,11 @@ void effect_sprite_draw_facing(Fn800A322CState *self, f32 *position, void *arg2,
         }
         if (self->color_scale_0C == 1) {
             descriptor->colors[base + 1] =
-                (u8)(0.003921569f * (f32)(self->color_14[0] * descriptor->colors[base + 1]));
+                (u8)(0.003921569f * (f32)(self->color[0] * descriptor->colors[base + 1]));
             descriptor->colors[base + 2] =
-                (u8)(0.003921569f * (f32)(self->color_14[0] * descriptor->colors[base + 2]));
+                (u8)(0.003921569f * (f32)(self->color[0] * descriptor->colors[base + 2]));
             descriptor->colors[base + 3] =
-                (u8)(0.003921569f * (f32)(self->color_14[0] * descriptor->colors[base + 3]));
+                (u8)(0.003921569f * (f32)(self->color[0] * descriptor->colors[base + 3]));
         }
         /* skies: the bytes above are A, R, G, B in retail memory order; battle_effect_quad_build
          * reads each vertex colour as one u32, so store the word. */
@@ -5284,13 +5190,13 @@ void effect_sprite_draw_facing(Fn800A322CState *self, f32 *position, void *arg2,
                     (u32)descriptor->colors[base + 2] << 8 | descriptor->colors[base + 3];
     }
 
-    if (self->texture_1C != 0) {
+    if (self->texture_1C_20 != 0) {
         texture_index = self->index_08;
-        count = *(u32 *)((u8 *)self->texture_1C + 4);
+        count = *(u32 *)((u8 *)self->texture_1C_20 + 4);
         if (count <= (u32)texture_index) {
             texture_index = (s16)(count - 1);
         }
-        render_texture_select_list(self->texture_1C);
+        render_texture_select_list(self->texture_1C_20);
         render_texture_bind_current_list(texture_index);
     }
 
@@ -5305,10 +5211,10 @@ void effect_sprite_draw_facing(Fn800A322CState *self, f32 *position, void *arg2,
         call_arg = arg4 | 0x00080000;
     }
 
-    if (self->texture_1C != 0) {
-        battle_effect_quad_build(self->texture_1C, texture_index, descriptor, 1, (void *)(__INTPTR_TYPE__)call_arg);
+    if (self->texture_1C_20 != 0) {
+        battle_effect_quad_build(self->texture_1C_20, texture_index, descriptor, 1, (void *)(__INTPTR_TYPE__)call_arg);
     } else {
-        battle_effect_quad_build(self->texture_1C, texture_index, descriptor, 0, (void *)(__INTPTR_TYPE__)call_arg);
+        battle_effect_quad_build(self->texture_1C_20, texture_index, descriptor, 0, (void *)(__INTPTR_TYPE__)call_arg);
     }
     render_matrix_pop();
 }
@@ -5324,10 +5230,10 @@ void effect_sprite_draw_facing(Fn800A322CState *self, f32 *position, void *arg2,
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int attached_child_state_code(Fn800A35E0Object *object) {
+int attached_child_state_code(AttachedChildStateCodeObject *object) {
     if (object != 0 && object->state_1D8 != 0 &&
-        ((Fn800A35E0State *)skies_host_address(object->state_1D8))->child_04 != 0) {
-        switch (((Fn800A35E0Child *)skies_host_address(((Fn800A35E0State *)skies_host_address(object->state_1D8))->child_04))->state_19) {
+        ((AttachedChildStateCodeState *)skies_host_address(object->state_1D8))->child_04 != 0) {
+        switch (((AttachedChildStateCodeChild *)skies_host_address(((AttachedChildStateCodeState *)skies_host_address(object->state_1D8))->child_04))->state_19) {
         case 1:
             return 0;
         case 2:
@@ -5344,7 +5250,7 @@ int attached_child_state_code(Fn800A35E0Object *object) {
 
 /*
  * Departure from the decomp: the cache
- * actor_pose_cache has the host layout of src/game/field/fn_800A0028.c (Fn800A0028Cache), its
+ * actor_pose_cache has the host layout of src/game/field/fn_800A0028.c (AttachedActorPoseCache), its
  * first two words host pointers (the anchor's resource and object), so they are
  * cleared as null pointers and every later field at its host place. The decomp's
  * all-4-byte view put its twelve words at retail +0x00..+0x2C, which on the host
@@ -5357,10 +5263,10 @@ int attached_child_state_code(Fn800A35E0Object *object) {
  * actor_pose_cache_users (attached_actor_pose inlines the same body).
  */
 
-/* Fn800A0028Cache (src/game/field/fn_800A0028.c). */
+/* AttachedActorPoseCache (src/game/field/fn_800A0028.c). */
 
 void actor_pose_cache_clear(void) {
-    Fn800A363CCache *state = &(*(Fn800A363CCache *)&actor_pose_cache);
+    ActorPoseCacheClearCache *state = &(*(ActorPoseCacheClearCache *)&actor_pose_cache);
     int zero = 0;
     float fzero = 0.0f;
 
@@ -5402,17 +5308,17 @@ void actor_pose_cache_clear(void) {
  * current index (+0x1FC).
  */
 
-void switch_objects_kill_restart(Fn800A3680Owner *owner) {
-    Fn800A3680List *list;
-    Fn800A3680Ship *ship;
+void switch_objects_kill_restart(SwitchObjectsKillRestartOwner *owner) {
+    SwitchObjectsKillRestartList *list;
+    SwitchObjectsKillRestartShip *ship;
     s32 limit;
-    Fn800A3680Entry *entry;
+    SwitchObjectsKillRestartEntry *entry;
     s32 i;
     u32 route_base;
-    Fn800A3680Resource *resource;
-    Fn800A3680State *state;
+    SwitchObjectsKillRestartResource *resource;
+    SwitchObjectsKillRestartState *state;
 
-    list = (Fn800A3680List *)HOST(((Fn800A3680Group *)HOST(owner->group_1C8))->list_10);
+    list = (SwitchObjectsKillRestartList *)HOST(((SwitchObjectsKillRestartGroup *)HOST(owner->group_1C8))->list_10);
     if (list != 0) {
         route_base = owner->route_base_1DC;
         entry = list->entries;
@@ -5425,9 +5331,9 @@ void switch_objects_kill_restart(Fn800A3680Owner *owner) {
             if (ship != 0) {
                 resource = ship->resource_24;
                 if (resource->ready_26C == 1) {
-                    state = (Fn800A3680State *)HOST(resource->state_1D8);
+                    state = (SwitchObjectsKillRestartState *)HOST(resource->state_1D8);
                     ship->state_19 = 0xFF;
-                    ((void (*)(Fn800A3680Ship *))((SkiesTask *)HOST(state->callback_04))->callback)(ship);
+                    ((void (*)(SwitchObjectsKillRestartShip *))((SkiesTask *)HOST(state->callback_04))->callback)(ship);
                     if (attached_child_state_code(resource) == 1) {
                         ship->resource_24->handled_1FB = 1;
                         ship->state_19 = 1;
@@ -5458,16 +5364,16 @@ void switch_objects_kill_restart(Fn800A3680Owner *owner) {
  * index (+0x1FC).
  */
 
-void switch_objects_restart(Fn800A3744Owner *owner) {
-    Fn800A3680List *list;
-    Fn800A3680Ship *ship;
+void switch_objects_restart(SwitchObjectsRestartOwner *owner) {
+    SwitchObjectsKillRestartList *list;
+    SwitchObjectsKillRestartShip *ship;
     u8 one;
     s32 limit;
-    Fn800A3680Entry *entry;
+    SwitchObjectsKillRestartEntry *entry;
     s32 i;
     u32 route_base;
 
-    list = (Fn800A3680List *)HOST(((Fn800A3680Group *)HOST(owner->group_1C8))->list_10);
+    list = (SwitchObjectsKillRestartList *)HOST(((SwitchObjectsKillRestartGroup *)HOST(owner->group_1C8))->list_10);
     if (list != 0) {
         route_base = owner->route_base_1DC;
         entry = list->entries;
@@ -5511,17 +5417,17 @@ void switch_objects_restart(Fn800A3744Owner *owner) {
  * Returns 0 without a list.
  */
 
-s32 switch_objects_advance(Fn800A37E8Owner *owner) {
+s32 switch_objects_advance(SwitchObjectsAdvanceOwner *owner) {
     s32 limit;
-    Fn800A3680Entry *entry;
+    SwitchObjectsKillRestartEntry *entry;
     u32 route_base;
-    Fn800A3680List *list;
+    SwitchObjectsKillRestartList *list;
     s32 i;
-    Fn800A37E8Ship *ship;
-    Fn800A37E8Resource *resource;
+    SwitchObjectsAdvanceShip *ship;
+    SwitchObjectsAdvanceResource *resource;
     u32 active;
 
-    list = (Fn800A3680List *)HOST(((Fn800A3680Group *)HOST(owner->group_1C8))->list_10);
+    list = (SwitchObjectsKillRestartList *)HOST(((SwitchObjectsKillRestartGroup *)HOST(owner->group_1C8))->list_10);
     if (list == 0) {
         return 0;
     }
@@ -5577,17 +5483,17 @@ s32 switch_objects_advance(Fn800A37E8Owner *owner) {
  * Returns 0 without a list.
  */
 
-s32 switch_objects_advance_twin(Fn800A37E8Owner *owner) {
+s32 switch_objects_advance_twin(SwitchObjectsAdvanceOwner *owner) {
     s32 limit;
-    Fn800A3680Entry *entry;
+    SwitchObjectsKillRestartEntry *entry;
     u32 route_base;
-    Fn800A3680List *list;
+    SwitchObjectsKillRestartList *list;
     s32 i;
-    Fn800A37E8Ship *ship;
-    Fn800A37E8Resource *resource;
+    SwitchObjectsAdvanceShip *ship;
+    SwitchObjectsAdvanceResource *resource;
     u32 active;
 
-    list = (Fn800A3680List *)HOST(((Fn800A3680Group *)HOST(owner->group_1C8))->list_10);
+    list = (SwitchObjectsKillRestartList *)HOST(((SwitchObjectsKillRestartGroup *)HOST(owner->group_1C8))->list_10);
     if (list == 0) {
         return 0;
     }
@@ -5623,7 +5529,7 @@ s32 switch_objects_advance_twin(Fn800A37E8Owner *owner) {
 
 /* --- 0x800A39E0: sequence task with a kind-9 sync record --- */
 
-#define GROUP_800A39E0(child) ((Fn800A39E0Group *)HOST((child)->group_1C8))
+#define GROUP_800A39E0(child) ((SyncSequenceTaskGroup *)HOST((child)->group_1C8))
 
 /*
  * Departure from the decomp: the field message queue field_message_queue keeps its retail 0x10-byte records of four u32
@@ -5647,16 +5553,16 @@ s32 switch_objects_advance_twin(Fn800A37E8Owner *owner) {
  * follows actor_poll_sync_record's status; the remaining states release.
  */
 
-static inline void initialize_sequence_bounds(Fn800A39E0Child *child) {
-    Fn800A39E0List *list;
-    Fn800A39E0Entry *entry;
+static inline void initialize_sequence_bounds(SyncSequenceTaskChild *child) {
+    SyncSequenceTaskList *list;
+    SyncSequenceTaskEntry *entry;
     u32 max;
     s32 limit;
     s32 i;
 
     max = 0;
     child->index_1FC = 0;
-    list = (Fn800A39E0List *)HOST(GROUP_800A39E0(child)->list_10);
+    list = (SyncSequenceTaskList *)HOST(GROUP_800A39E0(child)->list_10);
     entry = list->entries;
     limit = list->count - 1;
     i = 1;
@@ -5669,9 +5575,9 @@ static inline void initialize_sequence_bounds(Fn800A39E0Child *child) {
     child->limit_1FE = max + 1;
 }
 
-void sync_sequence_task(Fn800A39E0Object *object) {
-    Fn800A39E0Object *self = object;
-    Fn800A39E0Child *child = self->child_24;
+void sync_sequence_task(SyncSequenceTaskObject *object) {
+    SyncSequenceTaskObject *self = object;
+    SyncSequenceTaskChild *child = self->child_24;
     switch (self->state_19) {
     case 0: {
         initialize_sequence_bounds(self->child_24);
@@ -5681,13 +5587,13 @@ void sync_sequence_task(Fn800A39E0Object *object) {
     }
     /* Initialization falls through to resource setup. */
     case 1: {
-        Fn800A39E0Record *record;
-        Fn800A39E0RecordPayload *payload;
+        SyncSequenceTaskRecord *record;
+        SyncSequenceTaskRecordPayload *payload;
         s32 state;
 
         record = field_record_find_lowest(9, GROUP_800A39E0(child)->value_04 & 0xFFFF);
         if (record != 0) {
-            payload = (Fn800A39E0RecordPayload *)HOST(record->payload_0C);
+            payload = (SyncSequenceTaskRecordPayload *)HOST(record->payload_0C);
             payload->mode_00 = 2;
             state = record->packed_08 >> 16;
             if (state < 3) {
@@ -5724,7 +5630,7 @@ void sync_sequence_task(Fn800A39E0Object *object) {
                 script_actor_step(child);
             }
         }
-        if (((s32 (*)(Fn800A39E0Child *, s32))switch_objects_advance)(child, 0) == 0) {
+        if (((s32 (*)(SyncSequenceTaskChild *, s32))switch_objects_advance)(child, 0) == 0) {
             self->state_19 = 1;
         }
         switch (actor_poll_sync_record(child)) {
@@ -5763,7 +5669,7 @@ void sync_sequence_task(Fn800A39E0Object *object) {
 
 /* --- 0x800A3C68: sequence task with a kind-9 sync record --- */
 
-#define GROUP_800A3C68(child) ((Fn800A39E0Group *)HOST((child)->group_1C8))
+#define GROUP_800A3C68(child) ((SyncSequenceTaskGroup *)HOST((child)->group_1C8))
 
 /*
  * Departure from the decomp: the field message queue field_message_queue keeps its retail 0x10-byte records of four u32
@@ -5787,16 +5693,16 @@ void sync_sequence_task(Fn800A39E0Object *object) {
  * follows actor_poll_sync_record's status; the remaining states release.
  */
 
-static inline void initialize_sequence_bounds_800A3C68(Fn800A3C68Child *child) {
-    Fn800A39E0List *list;
-    Fn800A39E0Entry *entry;
+static inline void initialize_sequence_bounds_800A3C68(SyncSequenceTaskTwinChild *child) {
+    SyncSequenceTaskList *list;
+    SyncSequenceTaskEntry *entry;
     u32 max;
     s32 limit;
     s32 i;
 
     max = 0;
     child->index_1FC = 0;
-    list = (Fn800A39E0List *)HOST(GROUP_800A3C68(child)->list_10);
+    list = (SyncSequenceTaskList *)HOST(GROUP_800A3C68(child)->list_10);
     entry = list->entries;
     limit = list->count - 1;
     i = 1;
@@ -5809,9 +5715,9 @@ static inline void initialize_sequence_bounds_800A3C68(Fn800A3C68Child *child) {
     child->limit_1FE = max + 1;
 }
 
-void sync_sequence_task_twin(Fn800A3C68Object *object) {
-    Fn800A3C68Object *self = object;
-    Fn800A3C68Child *child = self->child_24;
+void sync_sequence_task_twin(SyncSequenceTaskTwinObject *object) {
+    SyncSequenceTaskTwinObject *self = object;
+    SyncSequenceTaskTwinChild *child = self->child_24;
     switch (self->state_19) {
     case 0: {
         initialize_sequence_bounds_800A3C68(self->child_24);
@@ -5821,13 +5727,13 @@ void sync_sequence_task_twin(Fn800A3C68Object *object) {
     }
     /* Initialization falls through to resource setup. */
     case 1: {
-        Fn800A39E0Record *record;
-        Fn800A39E0RecordPayload *payload;
+        SyncSequenceTaskRecord *record;
+        SyncSequenceTaskRecordPayload *payload;
         s32 state;
 
         record = field_record_find_lowest(9, GROUP_800A3C68(child)->value_04 & 0xFFFF);
         if (record != 0) {
-            payload = (Fn800A39E0RecordPayload *)HOST(record->payload_0C);
+            payload = (SyncSequenceTaskRecordPayload *)HOST(record->payload_0C);
             payload->mode_00 = 2;
             state = record->packed_08 >> 16;
             if (state < 3) {
@@ -5864,7 +5770,7 @@ void sync_sequence_task_twin(Fn800A3C68Object *object) {
                 script_actor_step(child);
             }
         }
-        if (((s32 (*)(Fn800A3C68Child *, s32))switch_objects_advance_twin)(child, 0) == 0) {
+        if (((s32 (*)(SyncSequenceTaskTwinChild *, s32))switch_objects_advance_twin)(child, 0) == 0) {
             self->state_19 = 1;
         }
         if (actor_poll_sync_record(child) == 2) {
@@ -5892,7 +5798,7 @@ void sync_sequence_task_twin(Fn800A3C68Object *object) {
 /* Tears down the sequence object with id `id` by running sync_sequence_task in
  * state 4; returns 0 when no object has that id. */
 int sync_sequence_destroy(unsigned int id) {
-    fn_800A3E90_obj *obj = field_index_spawned_object((unsigned short)id);
+    SyncSequenceDestroyObj *obj = field_index_spawned_object((unsigned short)id);
 
     if (obj == 0) {
         return 0;
@@ -5905,7 +5811,7 @@ int sync_sequence_destroy(unsigned int id) {
 
 /* --- 0x800A3ED4: create an effect actor task --- */
 
-#define TABLE_800A3ED4(input) ((Fn800A3ED4Table *)HOST((input)->table_1C))
+#define TABLE_800A3ED4(input) ((EffectActorTaskCreateTable *)HOST((input)->table_1C))
 
 /*
  * Departure from the decomp: the task header is the host SkiesTask (task.h), so the embedded 0x270-byte
@@ -5943,11 +5849,11 @@ int sync_sequence_destroy(unsigned int id) {
  * Confirmed: read from code; docs/game/tasks-and-actors.md "Actors" and
  *   docs/lessons/layout-transforms-guest-addresses.md (PR #59).
  */
-Fn800A3ED4Task *effect_actor_task_create(void *allocator, void *kind, int arg2_wide, Fn800A3ED4Input *input) {
+EffectActorTaskCreateTask *effect_actor_task_create(void *allocator, void *kind, int arg2_wide, EffectActorTaskCreateInput *input) {
     u16 arg2 = (u16)arg2_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn800A3ED4Task *task;
-    Fn800A3ED4Payload *payload;
-    Fn800A3ED4List *list;
+    EffectActorTaskCreateTask *task;
+    EffectActorTaskCreatePayload *payload;
+    EffectActorTaskCreateList *list;
     f32 speed;
     f32 scale;
     f32 frame;
@@ -5965,7 +5871,7 @@ Fn800A3ED4Task *effect_actor_task_create(void *allocator, void *kind, int arg2_w
 
     task->flags_18 |= 1;
     frame = 1.0f;
-    task->payload_24 = (Fn800A3ED4Payload *)SKIES_TASK_PAYLOAD(task);
+    task->payload_24 = (EffectActorTaskCreatePayload *)SKIES_TASK_PAYLOAD(task);
     speed = 0.2f;
     payload = task->payload_24;
     scale = lbl_80348DD8;
@@ -5999,7 +5905,7 @@ Fn800A3ED4Task *effect_actor_task_create(void *allocator, void *kind, int arg2_w
     payload->field_54 = y;
     payload->field_50 = x;
 
-    list = (Fn800A3ED4List *)HOST(input->list_10);
+    list = (EffectActorTaskCreateList *)HOST(input->list_10);
     /* Optional list: entry 7 (+0x1C) nonzero clears mode +0x2C; entry 8 (+0x20)
      * goes to +0x16E. */
     if (list != 0) {
@@ -6040,7 +5946,7 @@ Fn800A3ED4Task *effect_actor_task_create(void *allocator, void *kind, int arg2_w
 
 /* --- 0x800A40B0: copy an effect manager --- */
 
-#define ENTRY_800A40B0(state) ((Fn800A40B0Entry *)HOST((state)->entry_1C8))
+#define ENTRY_800A40B0(state) ((EffectManagerCopyEntry *)HOST((state)->entry_1C8))
 
 /*
  * Departure from the decomp (its audited nonmatching source, port/nonmatching): the effect objects (0x270-byte actor payloads) keep their
@@ -6098,24 +6004,24 @@ static inline s32 task_offset(int source_wide, int target_wide)
  *   (docs/lessons/layout-transforms-guest-addresses.md, PR #59); its pointer views were fixed in
  *   the never-run audit (PR #85, docs/coverage.md).
  */
-Fn800A40B0Task *effect_manager_copy(int source_wide, int target_wide)
+EffectManagerCopyTask *effect_manager_copy(int source_wide, int target_wide)
 {
     u16 source = (u16)source_wide; u16 target = (u16)target_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn800A40B0Task **slot;
-    Fn800A40B0Key *key;
-    Fn800A40B0KeyList *keys;
+    EffectManagerCopyTask **slot;
+    EffectManagerCopyKey *key;
+    EffectManagerCopyKeyList *keys;
     s32 i;
-    Fn800A40B0Task *task;
-    Fn800A40B0Task *child;
+    EffectManagerCopyTask *task;
+    EffectManagerCopyTask *child;
     s32 offset;
-    Fn800A40B0Entry *first;
-    Fn800A40B0State *state;
+    EffectManagerCopyEntry *first;
+    EffectManagerCopyState *state;
     s32 count;
-    Fn800A40B0Task *parent;
+    EffectManagerCopyTask *parent;
     s32 copied;
-    Fn800A40B0List *list;
-    Fn800A40B0Entry *walk;
-    Fn800A40B0Entry *source_entry;
+    EffectManagerCopyList *list;
+    EffectManagerCopyEntry *walk;
+    EffectManagerCopyEntry *source_entry;
 
     if (source == target) {
         debug_print_compiled_out("EFFECT COPY: TASKNUM SAME #%d", source);
@@ -6128,7 +6034,7 @@ Fn800A40B0Task *effect_manager_copy(int source_wide, int target_wide)
     offset = task_offset(source, target);
     slot = effect_copy_child_tasks;
     copied = 0;
-    keys = (Fn800A40B0KeyList *)HOST(ENTRY_800A40B0(state)->list_10);
+    keys = (EffectManagerCopyKeyList *)HOST(ENTRY_800A40B0(state)->list_10);
     count = keys->count;
     key = keys->entries;
     for (i = 1; i < count - 1; key++, i += 2) {
@@ -6162,7 +6068,7 @@ Fn800A40B0Task *effect_manager_copy(int source_wide, int target_wide)
     walk = first + 1;
     fn_8025F120(first->name_24, "eff_man2");
     first->task_38 = 0;
-    parent = ((Fn800A40B0Task * (*)(void *, void *, u16, Fn800A40B0Entry *))effect_actor_task_create)(window_task_layer, sync_sequence_task, 0, &list->first_14);
+    parent = ((EffectManagerCopyTask * (*)(void *, void *, u16, EffectManagerCopyEntry *))effect_actor_task_create)(window_task_layer, sync_sequence_task, 0, &list->first_14);
     state = parent->state_24;
     state->id_shift_1DC = offset;
     state->id_00 = source;
@@ -6171,14 +6077,14 @@ Fn800A40B0Task *effect_manager_copy(int source_wide, int target_wide)
         void *callback = HOST(walk->task_38);
 
         walk->task_38 = 0;
-        ((Fn800A40B0Task * (*)(void *, void *, u16, Fn800A40B0Entry *))effect_actor_task_create)(parent, callback, 0, walk);
+        ((EffectManagerCopyTask * (*)(void *, void *, u16, EffectManagerCopyEntry *))effect_actor_task_create)(parent, callback, 0, walk);
         walk++;
     }
     field_data_register_mode0((void *)0x7FFF, list, 0);
-    walk = (Fn800A40B0Entry *)HOST(list->entries_04);
+    walk = (EffectManagerCopyEntry *)HOST(list->entries_04);
     count = list->count_00;
     do {
-        state = ((Fn800A40B0Task *)HOST(walk->task_38))->state_24;
+        state = ((EffectManagerCopyTask *)HOST(walk->task_38))->state_24;
         walk++;
         state->id_shift_1DC = offset;
         state->id_00 = state->id_17A;

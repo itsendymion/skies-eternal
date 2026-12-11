@@ -11,16 +11,13 @@
  * their address names.
  */
 
+#include "vec3f.h"
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef signed short s16;
 typedef signed int s32;
 typedef unsigned int u32;
 typedef float f32;
-
-typedef struct Vec3 {
-    f32 x, y, z;
-} Vec3;
 
 /* The vertex records, named by what they hold and their size. The last word of the
  * 16 and 28-byte records is a packed colour or two packed texture coordinates,
@@ -104,14 +101,14 @@ static inline void GXTexCoord2u16(int s_wide, int t_wide)
 /* --- 0x802A2394: direct-position strips: each stream index selects a Vec3 that is written to the FIFO --- */
 
 /* Direct-position strips: each stream index selects a Vec3 that is written to the FIFO. */
-void strips_direct_vec3(s16 *stream, const Vec3 *positions, s32 header, s32 mode)
+void strips_direct_vec3(s16 *stream, const Vec3f *positions, s32 header, s32 mode)
 {
     s32 extra;
     s32 count;
     u32 total;
     u32 cull;
     s16 index;
-    const Vec3 *position;
+    const Vec3f *position;
     f32 x, y, z;
 
     cull = (u32)-1;
@@ -578,13 +575,13 @@ void strips_direct_selfnormal_colour_16(s16 *stream, const PosVertex16 *vertices
  * Confirmed: read from the code and the decompiled source; not traced in a run; the GX
  *   calls are identified by their arguments
  */
-void strips_direct_selfnormal_12(s16 *stream, const Vec3 *vertices, s32 header, s32 mode)
+void strips_direct_selfnormal_12(s16 *stream, const Vec3f *vertices, s32 header, s32 mode)
 {
     s32 count;
     u32 total;
     u32 cull;
     s32 extra;
-    const Vec3 *v;
+    const Vec3f *v;
 
     cull = (u32)-1;
     vertex_desc_set_position_normal(1, 1);
@@ -1164,14 +1161,14 @@ void strips_direct_normal_colour_28_second(s16 *stream, const PosNrmVertex28 *ve
  * Confirmed: read from the code and the decompiled source; not traced in a run; the GX
  *   calls are identified by their arguments
  */
-void strips_direct_stream_uv_12(f32 scale, s16 *stream, const Vec3 *vertices, s32 header, s32 mode)
+void strips_direct_stream_uv_12(f32 scale, s16 *stream, const Vec3f *vertices, s32 header, s32 mode)
 {
     s32 count;
     u32 total;
     u8 format;
     u32 cull;
     s32 extra;
-    const Vec3 *v;
+    const Vec3f *v;
     u16 texcoord;
 
     cull = (u32)-1;
@@ -1671,13 +1668,13 @@ void strips_direct_selfnormal_colour_16_skipping(s16 *stream, const PosVertex16 
 /* --- 0x802A4884: direct strips over 12-byte vectors with two skipped index slots per vertex --- */
 
 /* Direct strips over 12-byte vectors with two skipped index slots per vertex. */
-void strips_direct_12_byte_skipping(s16 *stream, const Vec3 *vertices, s32 header, s32 mode)
+void strips_direct_12_byte_skipping(s16 *stream, const Vec3f *vertices, s32 header, s32 mode)
 {
     s32 extra;
     s32 count;
     u32 total;
     u32 cull;
-    const Vec3 *vertex;
+    const Vec3f *vertex;
     cull = (u32)-1;
     vertex_desc_set_position_normal(1, 1);
     fn_8024D294(0,9,1,4,0);

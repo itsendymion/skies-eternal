@@ -11,32 +11,32 @@ typedef unsigned char u8;
 typedef unsigned int u32;
 typedef float f32;
 
-typedef struct Fn8016B1E4Sprite {
+typedef struct AltitudePanelDrawSprite {
     u8 pad_00[8];
     f32 base_08;
     u8 pad_0C[4];
     f32 y_10;
-} Fn8016B1E4Sprite;
+} AltitudePanelDrawSprite;
 
-typedef struct Fn8016B1E4Item {
+typedef struct AltitudePanelDrawItem {
     u8 pad_00[4];
     GuestPtr sprite_04;
     u8 pad_08[0x0C];
     f32 x_14;
     f32 y_18;
-} Fn8016B1E4Item;
+} AltitudePanelDrawItem;
 
-typedef struct Fn8016B1E4Arg {
-    Fn8016B1E4Item *list;
+typedef struct AltitudePanelDrawArg {
+    AltitudePanelDrawItem *list;
     f32 x;
     f32 y;
     u32 flags;
     u32 mode;
     f32 scale_x;
     f32 scale_y;
-} Fn8016B1E4Arg;
+} AltitudePanelDrawArg;
 
-typedef struct Fn8016B1E4Record {
+typedef struct AltitudePanelDrawRecord {
     s8 visible_00;
     u8 pad_01[3];
     f32 x_04;
@@ -46,25 +46,25 @@ typedef struct Fn8016B1E4Record {
     f32 span_28;
     u8 pad_2C[4];
     f32 offset_30;
-} Fn8016B1E4Record;
+} AltitudePanelDrawRecord;
 
-typedef struct Fn8016B1E4Owner {
+typedef struct AltitudePanelDrawOwner {
     u8 pad_00[0x24];
-    Fn8016B1E4Record *record_24;
-    Fn8016B1E4Item **items_28;
-} Fn8016B1E4Owner;
+    AltitudePanelDrawRecord *record_24;
+    AltitudePanelDrawItem **items_28;
+} AltitudePanelDrawOwner;
 
-_Static_assert(__builtin_offsetof(Fn8016B1E4Item, x_14) == 0x14, "a sprite group's origin is retail +0x14 (sprite.h)");
-_Static_assert(sizeof(Fn8016B1E4Item) == 0x1C, "a sprite group is 0x1C bytes (sprite.h)");
-_Static_assert(__builtin_offsetof(Fn8016B1E4Owner, record_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8016B1E4Owner, items_28) == 0x30, "task slot 1 is at host +0x30 (task.h)");
+_Static_assert(__builtin_offsetof(AltitudePanelDrawItem, x_14) == 0x14, "a sprite group's origin is retail +0x14 (sprite.h)");
+_Static_assert(sizeof(AltitudePanelDrawItem) == 0x1C, "a sprite group is 0x1C bytes (sprite.h)");
+_Static_assert(__builtin_offsetof(AltitudePanelDrawOwner, record_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(AltitudePanelDrawOwner, items_28) == 0x30, "task slot 1 is at host +0x30 (task.h)");
 
-extern Fn8016B1E4Owner *altitude_panel_node;
+extern AltitudePanelDrawOwner *altitude_panel_node;
 
-extern void sprite_group_draw_slot3(Fn8016B1E4Arg *arg);
-extern void sprite_group_draw_slot2(Fn8016B1E4Arg *arg);
-extern void sprite_group_draw_slot1(Fn8016B1E4Arg *arg);
-extern void sprite_group_draw_slot0(Fn8016B1E4Arg *arg);
+extern void sprite_group_draw_slot3(AltitudePanelDrawArg *arg);
+extern void sprite_group_draw_slot2(AltitudePanelDrawArg *arg);
+extern void sprite_group_draw_slot1(AltitudePanelDrawArg *arg);
+extern void sprite_group_draw_slot0(AltitudePanelDrawArg *arg);
 extern int sailing_panel_slide_step(unsigned char *state);
 extern void altitude_panel_sprite_groups(void);
 
@@ -109,10 +109,10 @@ void altitude_panel_task_step(unsigned char *state);
 void altitude_panel_draw(void)
 {
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_LEFT); /* skies: --widescreen edge pin */
-    Fn8016B1E4Arg arg;
-    Fn8016B1E4Owner *owner;
-    Fn8016B1E4Record *record;
-    Fn8016B1E4Sprite *sprite;
+    AltitudePanelDrawArg arg;
+    AltitudePanelDrawOwner *owner;
+    AltitudePanelDrawRecord *record;
+    AltitudePanelDrawSprite *sprite;
     f32 saved_x;
     f32 saved_y;
     f32 scaled;
@@ -131,7 +131,7 @@ void altitude_panel_draw(void)
                              record->height_24 * (record->offset_30 / record->span_28) -
                              record->height_24;
         } else if (i == 2) {
-            sprite = (Fn8016B1E4Sprite *)HOST(arg.list->sprite_04);
+            sprite = (AltitudePanelDrawSprite *)HOST(arg.list->sprite_04);
             record = altitude_panel_node->record_24;
             scaled = 2.0f * record->span_28;
             amount = scaled * ((record->offset_30 + record->span_28) / scaled) / 2.0f;

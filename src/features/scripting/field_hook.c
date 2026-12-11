@@ -30,6 +30,7 @@
 #include "../../game/include/script_data.h"
 #include "field_api_generated.h"
 #include "field_files.h"
+#include "moonfish.h"
 #include "scripting.h"
 
 #include "lua.h"
@@ -428,6 +429,62 @@ void *skies_field_script_compiled(const char *path, unsigned int *length) {
     if (hook.compiled++ < 3 || hook.compiled % 50 == 0) {
         skies_log(SKIES_LOG_INFO, MODULE, "field script %s from events/%s.lua (%zu bytes)", path, name, out.length);
     }
+    *length = (unsigned int)out.length;
+    return out.data; /* ours until the next call */
+}
+
+/* --------------------------------------------------------------------------- */
+/* Built-in changes (--quick-moonfish) */
+
+/*
+ * --quick-moonfish (docs/quick-move.md, moonfish.c): Doc's feeding scene, whatever bytes
+ * are about to load (the disc's, or --scripts' own), decompiled, changed and compiled
+ * again. NULL, and the bytes load as they are, when the option is off, the script is
+ * another one, or the change cannot be made (logged once a scene).
+ */
+void *skies_field_script_patched(const char *path, const void *data, unsigned int *length) {
+    static FsBuffer out;
+    static FsTable table;
+    static int table_built;
+    char name[64], error[700];
+    if (path == NULL || data == NULL || !skies_quick_moonfish() || !script_name(path, name, sizeof(name)) ||
+        strcmp(name, SKIES_MOONFISH_SCRIPT) != 0) {
+        return NULL;
+    }
+    if (!table_built) {
+        build_table(&table);
+        table_built = 1;
+    }
+    FsScript script;
+    FsStrings strings = {0};
+    FsDecompiled lua = {0};
+    FsBuffer patched = {0};
+    int ok = 0;
+    fs_buffer_free(&out);
+    if (!fs_decode(&script, &table, data, *length)) {
+        snprintf(error, sizeof(error), "it does not decode: %s", script.problem);
+    } else if (fs_decompile(&script, name, &strings, &lua, error, sizeof(error)) &&
+               skies_moonfish_patch(lua.lua.data, lua.lua.length, &lua.messages, &patched, error, sizeof(error)) &&
+               fs_compile(&table, &strings, &lua.messages, patched.data, patched.length, name, &out, error,
+                          sizeof(error))) {
+        FsScript check;
+        ok = fs_decode(&check, &table, (const uint8_t *)out.data, (uint32_t)out.length);
+        if (!ok) {
+            snprintf(error, sizeof(error), "the changed script does not decode: %s", check.problem);
+        }
+        fs_free(&check);
+    }
+    fs_buffer_free(&patched);
+    fs_decompiled_free(&lua);
+    fs_strings_free(&strings);
+    fs_free(&script);
+    if (!ok) {
+        skies_log(SKIES_LOG_WARNING, MODULE, "--quick-moonfish: %s plays as it is: %s", path, error);
+        fs_buffer_free(&out);
+        return NULL;
+    }
+    skies_log(SKIES_LOG_INFO, MODULE, "--quick-moonfish: %s feeds several Moonfish a round (%zu bytes)", path,
+              out.length);
     *length = (unsigned int)out.length;
     return out.data; /* ours until the next call */
 }

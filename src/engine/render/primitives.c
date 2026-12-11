@@ -16,18 +16,13 @@
  * to 0x80291428) and still carry their address names.
  */
 
+#include "vec3f.h"
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef signed short s16;
 typedef signed int s32;
 typedef unsigned int u32;
 typedef float f32;
-
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
 
 typedef struct GXColor {
     u8 r;
@@ -125,7 +120,7 @@ void primitive_draw_lines_2d(const f32 *points, s32 count, f32 depth)
 /* skies: GXWGFifo is skies_fifo_*() */
 
 /* Emit `count` points as `count / 2` independent line segments. */
-void primitive_draw_lines_3d(const Vec3 *points, s32 count)
+void primitive_draw_lines_3d(const Vec3f *points, s32 count)
 {
     s32 lines;
     s32 i;

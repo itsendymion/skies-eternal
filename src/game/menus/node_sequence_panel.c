@@ -17,7 +17,7 @@ typedef unsigned short u16;
 struct Fn801E2EE4Node;
 struct Fn801E3010Node;
 
-typedef struct Fn8019AE84Inner {
+typedef struct SequencePanelDrawGaugeInner {
     u8 pad_00[0xC];
     f32 width_0C;
     u8 pad_10[4];
@@ -26,47 +26,40 @@ typedef struct Fn8019AE84Inner {
     f32 width_40;
     u8 pad_44[4];
     u32 color_48;
-} Fn8019AE84Inner;
+} SequencePanelDrawGaugeInner;
 
-typedef struct Fn8019AE84Handle {
+typedef struct SequencePanelDrawGaugeHandle {
     u8 pad_00[4];
     GuestPtr inner_04;
     u8 pad_08[0xC];
     f32 x_14;
     f32 y_18;
-} Fn8019AE84Handle;
+} SequencePanelDrawGaugeHandle;
 
-typedef struct Fn8019AE84Record {
+typedef struct SequencePanelDrawGaugeRecord {
     u8 pad_00[0xC];
     u32 current_0C;
     u32 total_10;
     s32 kind_14;
     u8 pad_18[0x38];
-} Fn8019AE84Record;
+} SequencePanelDrawGaugeRecord;
 
-typedef struct Fn8019AE84Row {
+typedef struct SequencePanelDrawGaugeRow {
     s32 first;
     s32 second;
-} Fn8019AE84Row;
-
-typedef struct State {
-    float field_00, field_04; u32 field_08, field_0C;
-    float field_10, field_14, field_18, field_1C;
-    GuestPtr field_20; GuestPtr field_24; char pad_28[4];
-    GuestPtr field_2C; GuestPtr field_30; char pad_34[0x10]; u32 field_44;
-} State;
+} SequencePanelDrawGaugeRow;
 
 typedef struct {
     int value_0;
     GuestPtr table_4;
     GuestPtr field_8;
-} Fn8019B42CObject;
+} SequencePanelInitHeaderObject;
 
-typedef struct Sub8019B44C {
+typedef struct SequencePanelRunNodeSub {
     s32 mode;
     u8 pad4[0x4];
     GuestPtr handle;
-} Sub8019B44C;
+} SequencePanelRunNodeSub;
 
 typedef struct Resource { u8 pad_00[0x14]; f32 x_14; f32 y_18; } Resource;
 
@@ -76,39 +69,36 @@ typedef struct Sequence { s16 count_00; Item items_02[12]; } Sequence;
 
 typedef struct Sub { u8 pad_00[0x8]; GuestPtr sequence_08; } Sub;
 
-typedef struct Fn8019B980Object {
+typedef struct SequencePanelDrawCountersObject {
     unsigned char pad_00[0x2C];
     f32 x;
     f32 y;
     unsigned char pad_34[0x40];
     f32 scale;
-} Fn8019B980Object;
+} SequencePanelDrawCountersObject;
 
-typedef struct Fn8019BB54Status {
+typedef struct SequencePanelDrawCountersAltStatus {
     u8 pad_00[0x25];
     u8 count_25;
     u8 pad_26[2];
     u32 value_28;
-} Fn8019BB54Status;
+} SequencePanelDrawCountersAltStatus;
 
-_Static_assert(__builtin_offsetof(Fn8019AE84Handle, x_14) == 0x14, "a sprite group's origin is +0x14 (sprite.h)");
-_Static_assert(sizeof(Fn8019AE84Handle) == 0x1C, "a sprite group is 0x1C bytes");
-_Static_assert(__builtin_offsetof(State, field_2C) == 0x2C, "the third layer is draw +0x2C");
-_Static_assert(__builtin_offsetof(State, field_44) == 0x44, "the draw group is draw +0x44");
-_Static_assert(sizeof(State) == 0x48, "the draw state keeps its retail 0x48 bytes");
-_Static_assert(sizeof(Fn8019B42CObject) == 0x0C, "the sequence record is 0x0C retail bytes");
-_Static_assert(sizeof(Sub8019B44C) == 0x0C, "the kind's record is 0x0C bytes (field_menu_create_nodes_89_8c_97_9a)");
+_Static_assert(__builtin_offsetof(SequencePanelDrawGaugeHandle, x_14) == 0x14, "a sprite group's origin is +0x14 (sprite.h)");
+_Static_assert(sizeof(SequencePanelDrawGaugeHandle) == 0x1C, "a sprite group is 0x1C bytes");
+_Static_assert(sizeof(SequencePanelInitHeaderObject) == 0x0C, "the sequence record is 0x0C retail bytes");
+_Static_assert(sizeof(SequencePanelRunNodeSub) == 0x0C, "the kind's record is 0x0C bytes (field_menu_create_nodes_89_8c_97_9a)");
 _Static_assert(sizeof(Sub) == 0x0C, "the kind's record is 0x0C bytes (field_menu_create_nodes_89_8c_97_9a)");
 
 extern char lbl_802B48C0[];
 extern char lbl_802B48CC[];
-extern Fn8019AE84Row lbl_802EBB94[];
+extern SequencePanelDrawGaugeRow lbl_802EBB94[];
 extern s16 lbl_802EBC90[][8];
 extern void *lbl_802EBCB0[];
 extern s16 lbl_802EBCC0[];
 extern void *lbl_803073F0[];
 extern unsigned char lbl_8030741C[];
-extern Fn8019AE84Record lbl_803081CC[];
+extern SequencePanelDrawGaugeRecord lbl_803081CC[];
 extern s8 lbl_803467D8;
 extern void* field_menu_sprites0;
 extern void* lbl_803470EC;
@@ -128,12 +118,12 @@ extern s32 vm_exploration_count_stub(void);
 extern u16 field_menu_gold_found(void);
 extern void menu_node_draw_sprite_layers(MenuPayload *menu);
 extern void node_panel_record_step(PanelRecord *record);
-extern void menu_node_free_record(MenuPayload *arg0);
-extern void menu_draw_state_set_layer_entry(State*, int, u32, int, int, int);
-extern void menu_draw_state_allocate_layers(State*, int, int, int);
+extern void menu_node_free_record(MenuPayload *payload);
+extern void menu_draw_state_set_layer_entry(MenuDraw*, int, u32, int, int, int);
+extern void menu_draw_state_allocate_layers(MenuDraw*, int, int, int);
 extern void panel_record_update_corners(PanelRecord *record);
-extern void sprite_group_draw_quads_state2_default(void *arg0, f32 value0, f32 value1, u32 arg1, u32 arg2, f32 value2, f32 value3, s32 mode);
-extern void sprite_group_emit_menu_fourth(void *arg0, u32 arg1, u32 arg2, f32 value0, f32 value1, f32 value2, f32 value3);
+extern void sprite_group_draw_quads_state2_default(void *resource, f32 value0, f32 value1, u32 arg1, u32 arg2, f32 value2, f32 value3, s32 mode);
+extern void sprite_group_emit_menu_fourth(void *resource, u32 depth, u32 arg2, f32 value0, f32 value1, f32 value2, f32 value3);
 extern void* sprite_file_find_group(void*, int);
 extern void arena_free_list0_clone(void*);
 extern struct Fn801E2EE4Node *text_queue_at_position(s16 x, s16 y, const char *text);
@@ -150,13 +140,13 @@ void* sequence_panel_digit_group_second(int selection_wide);
 void sequence_panel_node_set_words(s32 *arg0, s32 arg1, s32 arg2);
 void sequence_panel_gauge_node_task(SkiesTask *arg0);
 void sequence_panel_draw_gauge(MenuPayload *task);
-void sequence_panel_setup_gauge_state(State* state);
-void sequence_panel_init_header(Fn8019B42CObject *object, int value);
+void sequence_panel_setup_gauge_state(MenuDraw* state);
+void sequence_panel_init_header(SequencePanelInitHeaderObject *object, int value);
 void sequence_panel_run_node(SkiesTask* state);
 void sequence_panel_draw_item_page(MenuPayload *self);
-void sequence_panel_draw_counters(Fn8019B980Object *self);
-void sequence_panel_draw_counters_alt(Fn8019B980Object *self);
-void sequence_panel_setup_state_by_mode(State* state, int mode);
+void sequence_panel_draw_counters(SequencePanelDrawCountersObject *self);
+void sequence_panel_draw_counters_alt(SequencePanelDrawCountersObject *self);
+void sequence_panel_setup_state_by_mode(MenuDraw* state, int mode);
 
 /* --- 0x8019AB94: look up a digit glyph's sprite group --- */
 
@@ -312,7 +302,7 @@ void sequence_panel_gauge_node_task(SkiesTask *arg0) {
 
 /* --- 0x8019AE84: draw the panel's gauge and its four sprites --- */
 
-#define INNER(handle) ((Fn8019AE84Inner *)HOST((handle)->inner_04))
+#define INNER(handle) ((SequencePanelDrawGaugeInner *)HOST((handle)->inner_04))
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 /*
@@ -339,10 +329,10 @@ void sequence_panel_gauge_node_task(SkiesTask *arg0) {
 
 void sequence_panel_draw_gauge(MenuPayload *task)
 {
-    Fn8019AE84Handle *handles[4];
+    SequencePanelDrawGaugeHandle *handles[4];
     s16 x;
     s16 y;
-    Fn8019AE84Record *record;
+    SequencePanelDrawGaugeRecord *record;
     /* porting rules: retail leaves the ratio unassigned for a zero total; use 0. */
     f32 ratio = 0.0f;
     f32 width;
@@ -458,17 +448,17 @@ void sequence_panel_draw_gauge(MenuPayload *task)
  * the draw group.
  */
 
-void sequence_panel_setup_gauge_state(State* state) {
-    state->field_00=lbl_8034B568; state->field_04=0.0f;
+void sequence_panel_setup_gauge_state(MenuDraw* state) {
+    state->depth=lbl_8034B568; state->auxiliary_04=0.0f;
     state->field_10=1.0f; state->field_14=0.0f;
     state->field_18=1.0f; state->field_1C=0.0f;
-    state->field_08=0; state->field_0C=0;
+    state->mode=0; state->render_flags=0;
     menu_draw_state_allocate_layers(state,1,0,1);
-    *WORDS(state->field_2C)=GUEST(sprite_file_find_group(field_menu_sprites0,2));
-    PAIRS(state->field_30)->x=0.0f; PAIRS(state->field_30)->y=0.0f;
-    *WORDS(state->field_20)=GUEST(sprite_file_find_group(field_menu_sprites2,0x0A));
-    PAIRS(state->field_24)->x=0.0f; PAIRS(state->field_24)->y=0.0f;
-    state->field_44=0;
+    *WORDS(state->third.groups)=GUEST(sprite_file_find_group(field_menu_sprites0,2));
+    PAIRS(state->third.offsets)->x=0.0f; PAIRS(state->third.offsets)->y=0.0f;
+    *WORDS(state->first.groups)=GUEST(sprite_file_find_group(field_menu_sprites2,0x0A));
+    PAIRS(state->first.offsets)->x=0.0f; PAIRS(state->first.offsets)->y=0.0f;
+    state->group=0;
 }
 
 /* --- 0x8019B42C: initialise a sequence record header --- */
@@ -487,7 +477,7 @@ void sequence_panel_setup_gauge_state(State* state) {
  * +0x8.
  */
 
-void sequence_panel_init_header(Fn8019B42CObject *object, int value) {
+void sequence_panel_init_header(SequencePanelInitHeaderObject *object, int value) {
     object->value_0 = value;
     object->table_4 = GUEST(lbl_8030741C + 8);
     object->field_8 = 0;
@@ -516,10 +506,10 @@ void sequence_panel_init_header(Fn8019B42CObject *object, int value) {
 void sequence_panel_run_node(SkiesTask* state) {
     MenuPayload* obj;
     void* base;
-    Sub8019B44C* sub;
+    SequencePanelRunNodeSub* sub;
 
     obj = MENU_PAYLOAD(state);
-    sub = (Sub8019B44C*)HOST(obj->kind_data);
+    sub = (SequencePanelRunNodeSub*)HOST(obj->kind_data);
     base = (void*)((u8*)obj + 0x8);
 
     if (reset_in_progress != 0) {
@@ -658,7 +648,7 @@ void sequence_panel_draw_item_page(MenuPayload *self) {
  * Confirmed: read from the code and the decompiled source; not traced in a run; what the
  *   three counters count has not been seen in a run
  */
-void sequence_panel_draw_counters(Fn8019B980Object *self) {
+void sequence_panel_draw_counters(SequencePanelDrawCountersObject *self) {
     f32 saved;
     s32 y;
     s32 x;
@@ -706,7 +696,7 @@ void sequence_panel_draw_counters(Fn8019B980Object *self) {
  * Side effects: queues the text, saving and restoring the text depth and colour.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void sequence_panel_draw_counters_alt(Fn8019B980Object *self) {
+void sequence_panel_draw_counters_alt(SequencePanelDrawCountersObject *self) {
     s32 pos_x;
     s32 pos_y;
     f32 saved;
@@ -729,7 +719,7 @@ void sequence_panel_draw_counters_alt(Fn8019B980Object *self) {
                 y + lbl_802EBCC0[1], ((const char * *)&lbl_802EBCB0)[0]);
     ((struct Fn801E3010Node * (*)(int, int, const char *, ...))text_add_debug_line)(x + lbl_802EBCC0[0] + 0xA8,
                 y + lbl_802EBCC0[1], lbl_8034B598,
-                (*(Fn8019BB54Status *)&lbl_8030741C).count_25);
+                (*(SequencePanelDrawCountersAltStatus *)&lbl_8030741C).count_25);
     text_queue_at_position(x + lbl_802EBCC0[2],
                 y + lbl_802EBCC0[3], ((const char * *)&lbl_802EBCB0)[1]);
     ((struct Fn801E3010Node * (*)(int, int, const char *, ...))text_add_debug_line)(x + lbl_802EBCC0[2] + 0x90,
@@ -738,7 +728,7 @@ void sequence_panel_draw_counters_alt(Fn8019B980Object *self) {
                 y + lbl_802EBCC0[5], ((const char * *)&lbl_802EBCB0)[2]);
     ((struct Fn801E3010Node * (*)(int, int, const char *, ...))text_add_debug_line)(x + lbl_802EBCC0[4] + 0x90,
                 y + lbl_802EBCC0[5], lbl_8034B588,
-                (s32)(*(Fn8019BB54Status *)&lbl_8030741C).value_28);
+                (s32)(*(SequencePanelDrawCountersAltStatus *)&lbl_8030741C).value_28);
 
     text_colour_stack_pop(1);
     text_style_set_depth(saved);
@@ -766,41 +756,41 @@ void sequence_panel_draw_counters_alt(Fn8019B980Object *self) {
  * field_menu_sprites0 and the draw group to 0x6B. Other modes keep only the defaults.
  */
 
-void sequence_panel_setup_state_by_mode(State* state, int mode) {
-    state->field_00 = -4000.0f;
-    state->field_04 = 0.0f;
+void sequence_panel_setup_state_by_mode(MenuDraw* state, int mode) {
+    state->depth = -4000.0f;
+    state->auxiliary_04 = 0.0f;
     state->field_10 = 1.0f;
     state->field_14 = 0.0f;
     state->field_18 = 1.0f;
     state->field_1C = 0.0f;
-    state->field_08 = 0;
-    state->field_0C = 0;
+    state->mode = 0;
+    state->render_flags = 0;
 
     switch (mode) {
     case 0:
     case 1:
         menu_draw_state_allocate_layers(state, 1, 1, 1);
         menu_draw_state_set_layer_entry(state, 0, GUEST(sprite_file_find_group(field_menu_sprites3, 0x4E)), 0, 0, 2);
-        WORDS(state->field_20)[0] = GUEST(sprite_file_find_group(field_menu_sprites2, 0x68));
-        PAIRS(state->field_24)[0].x = 0.0f;
-        PAIRS(state->field_24)[0].y = 0.0f;
-        *WORDS(state->field_2C) = GUEST(sprite_file_find_group(field_menu_sprites0, 0x0B));
-        PAIRS(state->field_30)->x = 0.0f;
-        PAIRS(state->field_30)->y = 0.0f;
-        state->field_44 = GUEST(sprite_file_find_group(field_menu_sprites2, 0x6A));
+        WORDS(state->first.groups)[0] = GUEST(sprite_file_find_group(field_menu_sprites2, 0x68));
+        PAIRS(state->first.offsets)[0].x = 0.0f;
+        PAIRS(state->first.offsets)[0].y = 0.0f;
+        *WORDS(state->third.groups) = GUEST(sprite_file_find_group(field_menu_sprites0, 0x0B));
+        PAIRS(state->third.offsets)->x = 0.0f;
+        PAIRS(state->third.offsets)->y = 0.0f;
+        state->group = GUEST(sprite_file_find_group(field_menu_sprites2, 0x6A));
         break;
     case 2:
         menu_draw_state_allocate_layers(state, 2, 0, 1);
-        WORDS(state->field_20)[0] = GUEST(sprite_file_find_group(field_menu_sprites2, 0x20));
-        PAIRS(state->field_24)[0].x = 0.0f;
-        PAIRS(state->field_24)[0].y = 2.0f;
-        WORDS(state->field_20)[1] = GUEST(sprite_file_find_group(field_menu_sprites2, 0x1F));
-        PAIRS(state->field_24)[1].x = 0.0f;
-        PAIRS(state->field_24)[1].y = 330.0f;
-        *WORDS(state->field_2C) = GUEST(sprite_file_find_group(field_menu_sprites0, 0x0C));
-        PAIRS(state->field_30)->x = 0.0f;
-        PAIRS(state->field_30)->y = 0.0f;
-        state->field_44 = GUEST(sprite_file_find_group(field_menu_sprites2, 0x6B));
+        WORDS(state->first.groups)[0] = GUEST(sprite_file_find_group(field_menu_sprites2, 0x20));
+        PAIRS(state->first.offsets)[0].x = 0.0f;
+        PAIRS(state->first.offsets)[0].y = 2.0f;
+        WORDS(state->first.groups)[1] = GUEST(sprite_file_find_group(field_menu_sprites2, 0x1F));
+        PAIRS(state->first.offsets)[1].x = 0.0f;
+        PAIRS(state->first.offsets)[1].y = 330.0f;
+        *WORDS(state->third.groups) = GUEST(sprite_file_find_group(field_menu_sprites0, 0x0C));
+        PAIRS(state->third.offsets)->x = 0.0f;
+        PAIRS(state->third.offsets)->y = 0.0f;
+        state->group = GUEST(sprite_file_find_group(field_menu_sprites2, 0x6B));
         break;
     }
 }

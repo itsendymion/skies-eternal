@@ -3,6 +3,8 @@
  */
 
 #include "guest.h"
+#include "discovery_archive.h"
+#include "field_actor.h"
 
 typedef signed short s16;
 
@@ -11,94 +13,83 @@ typedef unsigned int u32;
 typedef float f32;
 typedef signed int s32;
 
-typedef struct Fn800C2650Object {
+typedef struct MarkerFrameDrawSmallObject {
     f32 value_00;
     s16 value_04;
     s16 value_06;
     f32 value_08;
     f32 value_0C;
-} Fn800C2650Object;
+} MarkerFrameDrawSmallObject;
 
-typedef struct Inner800C2EAC {
+typedef struct DiscoveryArchiveReleaseInner {
     char pad_00[0x20];
     GuestPtr value_20; /* texture list */
-} Inner800C2EAC;
+} DiscoveryArchiveReleaseInner;
 
-typedef struct Object800C2EAC {
+typedef struct DiscoveryArchiveReleaseObject {
     char pad_00[4];
-    GuestPtr inner_04; /* Inner800C2EAC * */
-} Object800C2EAC;
+    GuestPtr inner_04; /* DiscoveryArchiveReleaseInner * */
+} DiscoveryArchiveReleaseObject;
 
-typedef struct Fn800C2F4CArchive {
-    char pad_00[4];
-    signed short count_04;
-    char pad_06[2];
-} Fn800C2F4CArchive;
-
-typedef struct Fn800C2F4CResourceOwner {
+typedef struct DiscoveryArchiveLoadResourceOwner {
     char pad_00[0x20];
     GuestPtr model_20; /* texture list */
-} Fn800C2F4CResourceOwner;
+} DiscoveryArchiveLoadResourceOwner;
 
-typedef struct Fn800C2F4CResource {
+typedef struct DiscoveryArchiveLoadResource {
     char pad_00[4];
-    GuestPtr owner_04; /* Fn800C2F4CResourceOwner * */
-} Fn800C2F4CResource;
+    GuestPtr owner_04; /* DiscoveryArchiveLoadResourceOwner * */
+} DiscoveryArchiveLoadResource;
 
 typedef struct Resource {
     u8 pad0[0x14];
     float x;
 } Resource;
 
-typedef struct Fn800C3054Record {
+typedef struct ResourceStripDrawShiftedRecord {
     unsigned char pad_00[0x20];
     GuestPtr textures_20;
-} Fn800C3054Record;
+} ResourceStripDrawShiftedRecord;
 
-typedef struct Fn800C3054Model {
+typedef struct ResourceStripDrawShiftedModel {
     unsigned char pad_00[4];
-    GuestPtr records_04; /* Fn800C3054Record[] */
-} Fn800C3054Model;
+    GuestPtr records_04; /* ResourceStripDrawShiftedRecord[] */
+} ResourceStripDrawShiftedModel;
 
-typedef struct Fn800C34C8Inner {
+typedef struct FieldObjectRegisterTexturesInner {
     u8 pad_00[0x04];
     u32 field_04;
-} Fn800C34C8Inner;
+} FieldObjectRegisterTexturesInner;
 
-typedef struct Fn800C34C8Middle {
+typedef struct FieldObjectRegisterTexturesMiddle {
     u8 pad_00[0x20];
     GuestPtr inner_20;
-} Fn800C34C8Middle;
+} FieldObjectRegisterTexturesMiddle;
 
-typedef struct Fn800C34C8Outer {
+typedef struct FieldObjectRegisterTexturesOuter {
     u8 pad_000[0x1C8];
     GuestPtr middle_1C8;
-} Fn800C34C8Outer;
+} FieldObjectRegisterTexturesOuter;
 
-typedef struct Fn800C3518Inner {
+typedef struct ObjectTexturesRegisterInner {
     u8 pad0[0x4];
     unsigned int field_04 /* guest address: void * */;
-} Fn800C3518Inner;
+} ObjectTexturesRegisterInner;
 
-typedef struct Fn800C3518Outer {
-    u8 pad0[0x100];
-    unsigned int inner /* guest address: Fn800C3518Inner * */;
-} Fn800C3518Outer;
-
-typedef struct Fn800C355CEntry {
+typedef struct FieldRecordModelTexturesEntry {
     GuestPtr result_00;
     u32 field_04;
-} Fn800C355CEntry;
+} FieldRecordModelTexturesEntry;
 
-typedef struct Fn800C355CList {
+typedef struct FieldRecordModelTexturesList {
     s32 count_00;
     GuestPtr entries_04[1];
-} Fn800C355CList;
+} FieldRecordModelTexturesList;
 
-typedef struct Fn800C355CBackref {
+typedef struct FieldRecordModelTexturesBackref {
     char pad_00[0x14];
     GuestPtr list_14;
-} Fn800C355CBackref;
+} FieldRecordModelTexturesBackref;
 
 typedef struct SelectionArchive SelectionArchive;
 
@@ -120,15 +111,15 @@ typedef struct SelectionTable {
     GuestPtr entries[1];
 } SelectionTable;
 
-_Static_assert(__builtin_offsetof(Inner800C2EAC, value_20) == 0x20, "texture list at record +0x20 (model_data.h)");
-_Static_assert(__builtin_offsetof(Object800C2EAC, inner_04) == 0x04, "records word at file +0x04 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn800C2F4CResourceOwner, model_20) == 0x20, "texture list at record +0x20 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn800C2F4CResource, owner_04) == 0x04, "records word at file +0x04 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn800C3054Model, records_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn800C3054Record, textures_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn800C34C8Middle, inner_20) == 0x20, "record texture list is retail +0x20");
-_Static_assert(__builtin_offsetof(Fn800C34C8Outer, middle_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn800C34C8Outer) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(DiscoveryArchiveReleaseInner, value_20) == 0x20, "texture list at record +0x20 (model_data.h)");
+_Static_assert(__builtin_offsetof(DiscoveryArchiveReleaseObject, inner_04) == 0x04, "records word at file +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(DiscoveryArchiveLoadResourceOwner, model_20) == 0x20, "texture list at record +0x20 (model_data.h)");
+_Static_assert(__builtin_offsetof(DiscoveryArchiveLoadResource, owner_04) == 0x04, "records word at file +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(ResourceStripDrawShiftedModel, records_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(ResourceStripDrawShiftedRecord, textures_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
+_Static_assert(__builtin_offsetof(FieldObjectRegisterTexturesMiddle, inner_20) == 0x20, "record texture list is retail +0x20");
+_Static_assert(__builtin_offsetof(FieldObjectRegisterTexturesOuter, middle_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(FieldObjectRegisterTexturesOuter) <= 0x270, "the actor payload is 0x270 bytes");
 _Static_assert(sizeof(SelectionEntry) == 0x10, "a resolved model reference is 0x10 bytes");
 _Static_assert(__builtin_offsetof(SelectionTable, entries) == 0x04, "model list items start at +0x04");
 
@@ -139,13 +130,13 @@ extern void *discovery_sprites_0;
 extern void *discovery_archive;
 extern void *route_archive_sprites;
 extern void *route_archive;
-extern Fn800C3054Model *route_archive_model;
+extern ResourceStripDrawShiftedModel *route_archive_model;
 extern void *field_menu_sprites0;
 extern void *field_menu_sprites2;
 extern void *field_menu_sprites3;
 extern void *player_actor;
 extern u8 uv_manager;
-extern Object800C2EAC *menu_sprite_model;
+extern DiscoveryArchiveReleaseObject *menu_sprite_model;
 
 extern s32 camera_input_step(s32 mode);
 extern s32 angle_ease_toward(s32 target, s32 current, float step);
@@ -155,43 +146,43 @@ extern void field_sprite_group_queue(const void *source, s32 value, f32 first, f
 extern void route_task_release(void *object);
 extern s32 actor_has_script_target(void *object);
 extern void sprite_group_draw_quads_state_default(void *arg0, void *arg1, void *arg2, void *arg3, f32 value0, f32 value1, f32 value2, f32 value3);
-extern void sprite_group_draw_quads_state2_default(void *arg0, void *arg1, void *arg2, void *arg3, f32 value0, f32 value1, f32 value2, f32 value3);
+extern void sprite_group_draw_quads_state2_default(void *resource, void *arg1, void *arg2, void *arg3, f32 value0, f32 value1, f32 value2, f32 value3);
 extern void sprite_group_emit_menu_second(void *arg0, void *arg1, void *arg2, f32 value0, f32 value1, f32 value2, f32 value3);
-extern void sprite_group_emit_menu_fourth(void *arg0, void *arg1, void *arg2, f32 value0, f32 value1, f32 value2, f32 value3);
+extern void sprite_group_emit_menu_fourth(void *resource, void *depth, void *arg2, f32 value0, f32 value1, f32 value2, f32 value3);
 extern void sprite_group_emit_to_ring_state2(Resource *, int, int, void *, float, float, float, float, float, float);
 extern u8 *sprite_file_find_group(void *table, u32 index);
 extern void sprite_file_release_table(void *object);
 extern void sprite_file_index(void *arg0, void *arg1);
-extern Fn800C2F4CResource *model_load_register_textures(void *arg0);
+extern DiscoveryArchiveLoadResource *model_load_register_textures(void *arg0);
 extern void rotation_length_vector(void *output, void *input, float angle);
 extern void texture_slot_free_allocation(void *allocation);
 extern void texture_slot_release(void *owner, void *allocation);
 extern void words_copy_block(void *dst, void *src, s32 size);
-extern Fn800C2F4CArchive *arena_allocate_or_move_list0(Fn800C2F4CArchive *archive, s32 size);
+extern DiscoveryArchive *arena_allocate_or_move_list0(DiscoveryArchive *archive, s32 size);
 extern void arena_free_list0_clone(void *object);
 extern void *arena_allocate_tracked(s32 size);
-extern s32 archive_total_size(Fn800C2F4CArchive *archive);
-extern s32 archive_member_size(Fn800C2F4CArchive *archive, s32 index);
-extern void *archive_member_data(Fn800C2F4CArchive *archive, s32 index);
-extern Fn800C2F4CArchive *archive_load_whole(char *path);
+extern s32 archive_total_size(DiscoveryArchive *archive);
+extern s32 archive_member_size(DiscoveryArchive *archive, s32 index);
+extern void *archive_member_data(DiscoveryArchive *archive, s32 index);
+extern DiscoveryArchive *archive_load_whole(char *path);
 extern void texture_cache_release_list(void *value, int mode);
 extern void texture_cache_register_list(void *model);
 
-f32 marker_frame_draw_small(Fn800C2650Object *object);
+f32 marker_frame_draw_small(MarkerFrameDrawSmallObject *object);
 void marker_draw_mode2(void* object);
-f32 marker_frame_draw_small_twin(Fn800C2650Object *object);
-f32 marker_frame_draw_large(Fn800C2650Object *object);
-f32 discovery_banner_frame_draw(Fn800C2650Object *object);
+f32 marker_frame_draw_small_twin(MarkerFrameDrawSmallObject *object);
+f32 marker_frame_draw_large(MarkerFrameDrawSmallObject *object);
+f32 discovery_banner_frame_draw(MarkerFrameDrawSmallObject *object);
 void discovery_archive_release(void);
 void discovery_resources_start_load(void* object);
-Fn800C2F4CArchive *discovery_archive_load(void);
+DiscoveryArchive *discovery_archive_load(void);
 float resource_strip_draw_shifted(float offset, float scale);
 void route_archive_release(void);
 void route_archive_load(void);
 void route_task_release_models(void *object);
-int field_object_register_textures(Fn800C34C8Outer *outer);
-int object_textures_register(Fn800C3518Outer *outer);
-void *field_record_model_textures(void **out, Fn800C355CBackref *backref, s32 index);
+int field_object_register_textures(FieldObjectRegisterTexturesOuter *outer);
+int object_textures_register(FieldActor *outer);
+void *field_record_model_textures(void **out, FieldRecordModelTexturesBackref *backref, s32 index);
 void field_object_select_model(SelectionState* state, int index);
 void camera_kind11_update(u8 *object);
 
@@ -206,7 +197,7 @@ void camera_kind11_update(u8 *object);
  * Side effects: draws.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-f32 marker_frame_draw_small(Fn800C2650Object *object)
+f32 marker_frame_draw_small(MarkerFrameDrawSmallObject *object)
 {
     u8 *resource;
     f32 value;
@@ -263,7 +254,7 @@ void marker_draw_mode2(void* object) {
  * Side effects: draws.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-f32 marker_frame_draw_small_twin(Fn800C2650Object *object)
+f32 marker_frame_draw_small_twin(MarkerFrameDrawSmallObject *object)
 {
     u8 *resource;
     f32 value;
@@ -313,7 +304,7 @@ f32 marker_frame_draw_small_twin(Fn800C2650Object *object)
  * Side effects: draws.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-f32 marker_frame_draw_large(Fn800C2650Object *object)
+f32 marker_frame_draw_large(MarkerFrameDrawSmallObject *object)
 {
     u8 *resource;
     f32 value;
@@ -374,7 +365,7 @@ f32 marker_frame_draw_large(Fn800C2650Object *object)
  * Side effects: draws.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-f32 discovery_banner_frame_draw(Fn800C2650Object *object)
+f32 discovery_banner_frame_draw(MarkerFrameDrawSmallObject *object)
 {
     u8 *resource;
     f32 value;
@@ -431,7 +422,7 @@ void discovery_archive_release(void)
         sprite_file_release_table(discovery_sprites_1);
     }
     if (menu_sprite_model != 0) {
-        texture_cache_release_list(HOST(((Inner800C2EAC *)HOST(menu_sprite_model->inner_04))->value_20), 1);
+        texture_cache_release_list(HOST(((DiscoveryArchiveReleaseInner *)HOST(menu_sprite_model->inner_04))->value_20), 1);
         arena_free_list0_clone(menu_sprite_model);
         menu_sprite_model = 0;
     }
@@ -471,8 +462,8 @@ void discovery_resources_start_load(void* object) {
  * shrinks the archive by that size, relocates the copy and registers its
  * textures (menu_sprite_model), and builds resource tables for entries 0 and 1
  * (discovery_sprites_0, discovery_sprites_1). Released by discovery_archive_release. */
-Fn800C2F4CArchive *discovery_archive_load(void) {
-    Fn800C2F4CArchive *archive;
+DiscoveryArchive *discovery_archive_load(void) {
+    DiscoveryArchive *archive;
     void *copy;
     void *entry;
     void *first_entry;
@@ -480,36 +471,36 @@ Fn800C2F4CArchive *discovery_archive_load(void) {
     s32 end;
 
     archive = archive_load_whole(lbl_802B13A0);
-    (*(Fn800C2F4CArchive * *)&discovery_archive) = archive;
+    (*(DiscoveryArchive * *)&discovery_archive) = archive;
 
     /* entry 2 size and total archive size */
     first = archive_member_size(archive, 2);
-    end = archive_total_size((*(Fn800C2F4CArchive * *)&discovery_archive));
+    end = archive_total_size((*(DiscoveryArchive * *)&discovery_archive));
 
     copy = arena_allocate_tracked(first);
-    entry = archive_member_data((*(Fn800C2F4CArchive * *)&discovery_archive), 2);
+    entry = archive_member_data((*(DiscoveryArchive * *)&discovery_archive), 2);
     words_copy_block(copy, entry, first);
 
     /* drop the tail; assumes entry 2 is the last entry */
-    (*(Fn800C2F4CArchive * *)&discovery_archive) = arena_allocate_or_move_list0((*(Fn800C2F4CArchive * *)&discovery_archive), end - first);
+    (*(DiscoveryArchive * *)&discovery_archive) = arena_allocate_or_move_list0((*(DiscoveryArchive * *)&discovery_archive), end - first);
 
-    (*(Fn800C2F4CResource * *)&menu_sprite_model) = model_load_register_textures(copy);
-    texture_cache_register_list(HOST(((Fn800C2F4CResourceOwner *)HOST((*(Fn800C2F4CResource * *)&menu_sprite_model)->owner_04))->model_20));
+    (*(DiscoveryArchiveLoadResource * *)&menu_sprite_model) = model_load_register_textures(copy);
+    texture_cache_register_list(HOST(((DiscoveryArchiveLoadResourceOwner *)HOST((*(DiscoveryArchiveLoadResource * *)&menu_sprite_model)->owner_04))->model_20));
 
     discovery_sprites_0 = arena_allocate_tracked(0x14);
-    first_entry = archive_member_data((*(Fn800C2F4CArchive * *)&discovery_archive), 0);
+    first_entry = archive_member_data((*(DiscoveryArchive * *)&discovery_archive), 0);
     sprite_file_index(discovery_sprites_0, first_entry);
 
     discovery_sprites_1 = arena_allocate_tracked(0x14);
-    entry = archive_member_data((*(Fn800C2F4CArchive * *)&discovery_archive), 1);
+    entry = archive_member_data((*(DiscoveryArchive * *)&discovery_archive), 1);
     sprite_file_index(discovery_sprites_1, entry);
 
-    return (*(Fn800C2F4CArchive * *)&discovery_archive);
+    return (*(DiscoveryArchive * *)&discovery_archive);
 }
 
 /* --- 0x800C3054: draw the resource strip shifted by an offset --- */
 
-#define MODEL_TEXTURES_800C3054(model) HOST(((Fn800C3054Record *)HOST(((Fn800C3054Model *)(model))->records_04))->textures_20)
+#define MODEL_TEXTURES_800C3054(model) HOST(((ResourceStripDrawShiftedRecord *)HOST(((ResourceStripDrawShiftedModel *)(model))->records_04))->textures_20)
 
 /*
  * Departure from the decomp: the sprite groups are at retail layout (sprite.h), whose origin x (+0x14) the decomp's
@@ -559,7 +550,7 @@ float resource_strip_draw_shifted(float offset, float scale)
 
 /* --- 0x800C32D8: release the route archive --- */
 
-#define MODEL_TEXTURES_800C32D8(model) HOST(((Fn800C3054Record *)HOST(((Fn800C3054Model *)(model))->records_04))->textures_20)
+#define MODEL_TEXTURES_800C32D8(model) HOST(((ResourceStripDrawShiftedRecord *)HOST(((ResourceStripDrawShiftedModel *)(model))->records_04))->textures_20)
 
 /*
  * Departure from the decomp: the model file
@@ -597,7 +588,7 @@ void route_archive_release(void) {
 
 /* --- 0x800C3348: load the route archive --- */
 
-#define MODEL_TEXTURES_800C3348(model) HOST(((Fn800C3054Record *)HOST(((Fn800C3054Model *)(model))->records_04))->textures_20)
+#define MODEL_TEXTURES_800C3348(model) HOST(((ResourceStripDrawShiftedRecord *)HOST(((ResourceStripDrawShiftedModel *)(model))->records_04))->textures_20)
 
 /*
  * Departure from the decomp: the model file
@@ -707,12 +698,12 @@ void route_task_release_models(void *object) {
  * a non-empty list; returns 1 then, else 0.
  */
 
-int field_object_register_textures(Fn800C34C8Outer *outer) {
-    Fn800C34C8Middle *middle = (Fn800C34C8Middle *)HOST(outer->middle_1C8);
+int field_object_register_textures(FieldObjectRegisterTexturesOuter *outer) {
+    FieldObjectRegisterTexturesMiddle *middle = (FieldObjectRegisterTexturesMiddle *)HOST(outer->middle_1C8);
 
     if (middle != 0 && middle->inner_20 != 0 &&
-        ((Fn800C34C8Inner *)HOST(middle->inner_20))->field_04 != 0) {
-        texture_cache_register_list((Fn800C34C8Inner *)HOST(middle->inner_20));
+        ((FieldObjectRegisterTexturesInner *)HOST(middle->inner_20))->field_04 != 0) {
+        texture_cache_register_list((FieldObjectRegisterTexturesInner *)HOST(middle->inner_20));
         return 1;
     }
     return 0;
@@ -729,8 +720,8 @@ int field_object_register_textures(Fn800C34C8Outer *outer) {
  * Side effects: registers textures.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int object_textures_register(Fn800C3518Outer *outer) {
-    Fn800C3518Inner *inner = ((Fn800C3518Inner *)skies_host_address(outer->inner));
+int object_textures_register(FieldActor *outer) {
+    ObjectTexturesRegisterInner *inner = ((ObjectTexturesRegisterInner *)skies_host_address(outer->resource_100));
 
     if (inner != 0 && inner->field_04 != 0) {
         texture_cache_register_list(inner);
@@ -758,15 +749,15 @@ int object_textures_register(Fn800C3518Outer *outer) {
 /* Returns the resource of entry `index` in backref->list_14 (or null) and
  * reports the entry's texture table (entry + 8) through `out` when its
  * count word is non-zero. */
-void *field_record_model_textures(void **out, Fn800C355CBackref *backref, s32 index) {
+void *field_record_model_textures(void **out, FieldRecordModelTexturesBackref *backref, s32 index) {
     void *result = 0;
     void *entry_out = 0;
 
     if (index >= 0) {
-        Fn800C355CList *list = HOST(backref->list_14);
+        FieldRecordModelTexturesList *list = HOST(backref->list_14);
 
         if (index <= list->count_00 - 1) {
-            Fn800C355CEntry *entry = HOST(list->entries_04[index]);
+            FieldRecordModelTexturesEntry *entry = HOST(list->entries_04[index]);
 
             if (entry != 0) {
                 result = HOST(entry->result_00);

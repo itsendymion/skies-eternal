@@ -4,6 +4,7 @@
 
 #include "guest.h"
 #include "panel_task.h"
+#include "vec3f.h"
 
 typedef signed char s8;
 typedef signed int s32;
@@ -12,7 +13,7 @@ typedef float f32;
 typedef unsigned int u32;
 typedef unsigned short u16;
 
-typedef struct Fn8016C888Record {
+typedef struct SailingPanelStepRecord {
     u8 mode_00;
     s8 hidden_01;
     s8 state_02;
@@ -21,37 +22,37 @@ typedef struct Fn8016C888Record {
     f32 current_y_08;
     u8 pad_0C[0x1C];
     s8 phase_28;
-} Fn8016C888Record;
+} SailingPanelStepRecord;
 
-typedef struct Fn8016C888Owner {
+typedef struct SailingPanelStepOwner {
     u8 pad_00[0x24];
-    Fn8016C888Record *record_24;
-} Fn8016C888Owner;
+    SailingPanelStepRecord *record_24;
+} SailingPanelStepOwner;
 
-typedef struct Fn8016CAB4Sprite {
+typedef struct SailingPanelDrawSprite {
     u8 pad_00[0x14];
     u32 color_14;
-} Fn8016CAB4Sprite;
+} SailingPanelDrawSprite;
 
-typedef struct Fn8016CAB4Item {
+typedef struct SailingPanelDrawItem {
     u8 pad_00[4];
     GuestPtr sprite_04;
     u8 pad_08[0x0C];
     f32 x_14;
     f32 y_18;
-} Fn8016CAB4Item;
+} SailingPanelDrawItem;
 
-typedef struct Fn8016CAB4Arg {
-    Fn8016CAB4Item *list;
+typedef struct SailingPanelDrawArg {
+    SailingPanelDrawItem *list;
     f32 x;
     f32 y;
     u32 flags;
     u32 mode;
     f32 scale_x;
     f32 scale_y;
-} Fn8016CAB4Arg;
+} SailingPanelDrawArg;
 
-typedef struct Fn8016CAB4Record {
+typedef struct SailingPanelDrawRecord {
     s8 visible_00;
     u8 pad_01[3];
     f32 x_04;
@@ -62,15 +63,15 @@ typedef struct Fn8016CAB4Record {
     f32 speed_2C;
     u8 pad_30[4];
     f32 level_34;
-} Fn8016CAB4Record;
+} SailingPanelDrawRecord;
 
-typedef struct Fn8016CAB4Owner {
+typedef struct SailingPanelDrawOwner {
     u8 pad_00[0x24];
-    Fn8016CAB4Record *record_24;
-    Fn8016CAB4Item **items_28;
-} Fn8016CAB4Owner;
+    SailingPanelDrawRecord *record_24;
+    SailingPanelDrawItem **items_28;
+} SailingPanelDrawOwner;
 
-typedef struct Fn8016CCD8Record {
+typedef struct SailingPanelStepGaugeRecord {
     u8 pad_00[0x20];
     f32 position_20;
     f32 base_24;
@@ -79,53 +80,47 @@ typedef struct Fn8016CCD8Record {
     f32 speed_2C;
     f32 swing_30;
     f32 level_34;
-} Fn8016CCD8Record;
+} SailingPanelStepGaugeRecord;
 
-typedef struct Fn8016CCD8Owner {
+typedef struct SailingPanelStepGaugeOwner {
     u8 pad_00[0x24];
-    Fn8016CCD8Record *record_24;
-} Fn8016CCD8Owner;
+    SailingPanelStepGaugeRecord *record_24;
+} SailingPanelStepGaugeOwner;
 
 typedef struct GridDesc {float origin_x,origin_y,scale_x,scale_y,wrap_x,wrap_y;} GridDesc;
 
-typedef struct GridDesc_8016DAC4 {
+typedef struct WorldMapGridCellAtGridDesc {
     float origin_x;
     float origin_y;
     float scale_x;
     float scale_y;
     float wrap_x;
     float wrap_y;
-} GridDesc_8016DAC4;
+} WorldMapGridCellAtGridDesc;
 
 typedef struct GridCoord {
     float x;
     float y;
 } GridCoord;
 
-typedef struct Fn8016DBACGrid {
+typedef struct WorldMapMarkCellsExploredGrid {
     f32 origin_x;
     f32 origin_y;
     f32 scale_x;
     f32 scale_y;
     f32 wrap_x;
     f32 wrap_y;
-} Fn8016DBACGrid;
+} WorldMapMarkCellsExploredGrid;
 
-typedef struct Fn8016DBACCell {
+typedef struct WorldMapMarkCellsExploredCell {
     s32 x;
     s32 y;
-} Fn8016DBACCell;
+} WorldMapMarkCellsExploredCell;
 
-typedef struct Fn8016DBACPosition {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn8016DBACPosition;
-
-_Static_assert(__builtin_offsetof(Fn8016CAB4Item, x_14) == 0x14, "a sprite group's origin is retail +0x14 (sprite.h)");
-_Static_assert(sizeof(Fn8016CAB4Item) == 0x1C, "a sprite group is 0x1C bytes (sprite.h)");
-_Static_assert(__builtin_offsetof(Fn8016CAB4Owner, record_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8016CAB4Owner, items_28) == 0x30, "task slot 1 is at host +0x30 (task.h)");
+_Static_assert(__builtin_offsetof(SailingPanelDrawItem, x_14) == 0x14, "a sprite group's origin is retail +0x14 (sprite.h)");
+_Static_assert(sizeof(SailingPanelDrawItem) == 0x1C, "a sprite group is 0x1C bytes (sprite.h)");
+_Static_assert(__builtin_offsetof(SailingPanelDrawOwner, record_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(SailingPanelDrawOwner, items_28) == 0x30, "task slot 1 is at host +0x30 (task.h)");
 
 extern char lbl_802B4378[];
 extern char lbl_802B4390[];
@@ -143,7 +138,7 @@ extern void *task_layer4;
 
 extern s32 interpolation_step_two_axis(f32 *interpolation);
 extern void interpolation_target_set_six(f32 x, f32 y, f32 *interpolation);
-extern void sprite_group_draw_slot1(Fn8016CAB4Arg *arg);
+extern void sprite_group_draw_slot1(SailingPanelDrawArg *arg);
 extern void debug_print_compiled_out(char *format, ...);
 extern void *arena_allocate_tracked(unsigned int size);
 extern void *task_set_task(void *arg0, void (*arg1)(void));
@@ -158,8 +153,8 @@ void sailing_panel_create_task(int value_wide);
 void sailing_panel_set_step_kind(int value_wide);
 void world_map_transfer_explored_cells(u32 target,int source,u32 *bits);
 void world_map_set_explored_grid(u32 index);
-void world_map_grid_cell_at(int *output, GridDesc_8016DAC4 *desc, float x, float y);
-void world_map_mark_cells_explored(Fn8016DBACCell *cell, Fn8016DBACPosition *position);
+void world_map_grid_cell_at(int *output, WorldMapGridCellAtGridDesc *desc, float x, float y);
+void world_map_mark_cells_explored(WorldMapMarkCellsExploredCell *cell, Vec3f *position);
 int world_map_reveal_cells_under_ship(void *position);
 
 /* --- 0x8016C888: step the sailing panel --- */
@@ -176,8 +171,8 @@ int world_map_reveal_cells_under_ship(void *position);
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 s32 sailing_panel_step(void) {
-    Fn8016C888Owner *owner = (*(Fn8016C888Owner * *)&sailing_panel_node);
-    Fn8016C888Record *record = owner->record_24;
+    SailingPanelStepOwner *owner = (*(SailingPanelStepOwner * *)&sailing_panel_node);
+    SailingPanelStepRecord *record = owner->record_24;
 
     switch (record->state_02) {
     case 10:
@@ -186,36 +181,36 @@ s32 sailing_panel_step(void) {
         if (owner != 0) {
             record->hidden_01 = 0;
         }
-        if ((*(Fn8016C888Owner * *)&sailing_panel_node) != 0) {
-            (*(Fn8016C888Owner * *)&sailing_panel_node)->record_24->current_x_04 = 0.0f;
-            (*(Fn8016C888Owner * *)&sailing_panel_node)->record_24->current_y_08 = 80.0f;
+        if ((*(SailingPanelStepOwner * *)&sailing_panel_node) != 0) {
+            (*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->current_x_04 = 0.0f;
+            (*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->current_y_08 = 80.0f;
         }
-        if ((*(Fn8016C888Owner * *)&sailing_panel_node) != 0) {
-            interpolation_target_set_six(0.0f, 0.0f, &(*(Fn8016C888Owner * *)&sailing_panel_node)->record_24->current_x_04);
+        if ((*(SailingPanelStepOwner * *)&sailing_panel_node) != 0) {
+            interpolation_target_set_six(0.0f, 0.0f, &(*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->current_x_04);
         }
-        if ((*(Fn8016C888Owner * *)&sailing_panel_node) != 0) {
-            (*(Fn8016C888Owner * *)&sailing_panel_node)->record_24->state_02 = 6;
+        if ((*(SailingPanelStepOwner * *)&sailing_panel_node) != 0) {
+            (*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->state_02 = 6;
         }
         break;
     case 5:
         if (owner != 0) {
             record->hidden_01 = 0;
         }
-        if ((*(Fn8016C888Owner * *)&sailing_panel_node) != 0) {
-            (*(Fn8016C888Owner * *)&sailing_panel_node)->record_24->current_x_04 = 0.0f;
-            (*(Fn8016C888Owner * *)&sailing_panel_node)->record_24->current_y_08 = 0.0f;
+        if ((*(SailingPanelStepOwner * *)&sailing_panel_node) != 0) {
+            (*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->current_x_04 = 0.0f;
+            (*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->current_y_08 = 0.0f;
         }
-        if ((*(Fn8016C888Owner * *)&sailing_panel_node) != 0) {
-            interpolation_target_set_six(0.0f, 80.0f, &(*(Fn8016C888Owner * *)&sailing_panel_node)->record_24->current_x_04);
+        if ((*(SailingPanelStepOwner * *)&sailing_panel_node) != 0) {
+            interpolation_target_set_six(0.0f, 80.0f, &(*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->current_x_04);
         }
-        if ((*(Fn8016C888Owner * *)&sailing_panel_node) != 0) {
-            (*(Fn8016C888Owner * *)&sailing_panel_node)->record_24->state_02 = 6;
+        if ((*(SailingPanelStepOwner * *)&sailing_panel_node) != 0) {
+            (*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->state_02 = 6;
         }
         break;
     case 6:
         if (interpolation_step_two_axis(&record->current_x_04) == 1) {
-            if ((*(Fn8016C888Owner * *)&sailing_panel_node) != 0) {
-                (*(Fn8016C888Owner * *)&sailing_panel_node)->record_24->state_02 = 10;
+            if ((*(SailingPanelStepOwner * *)&sailing_panel_node) != 0) {
+                (*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->state_02 = 10;
             }
         }
         break;
@@ -223,29 +218,29 @@ s32 sailing_panel_step(void) {
         if (owner != 0) {
             record->hidden_01 = 0;
         }
-        if ((*(Fn8016C888Owner * *)&sailing_panel_node) != 0) {
-            (*(Fn8016C888Owner * *)&sailing_panel_node)->record_24->current_x_04 = 0.0f;
-            (*(Fn8016C888Owner * *)&sailing_panel_node)->record_24->current_y_08 = 0.0f;
+        if ((*(SailingPanelStepOwner * *)&sailing_panel_node) != 0) {
+            (*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->current_x_04 = 0.0f;
+            (*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->current_y_08 = 0.0f;
         }
-        if ((*(Fn8016C888Owner * *)&sailing_panel_node) != 0) {
-            (*(Fn8016C888Owner * *)&sailing_panel_node)->record_24->state_02 = 10;
+        if ((*(SailingPanelStepOwner * *)&sailing_panel_node) != 0) {
+            (*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->state_02 = 10;
         }
         break;
     case 8:
         if (owner != 0) {
             record->hidden_01 = 1;
         }
-        if ((*(Fn8016C888Owner * *)&sailing_panel_node) != 0) {
-            (*(Fn8016C888Owner * *)&sailing_panel_node)->record_24->current_x_04 = 0.0f;
-            (*(Fn8016C888Owner * *)&sailing_panel_node)->record_24->current_y_08 = 0.0f;
+        if ((*(SailingPanelStepOwner * *)&sailing_panel_node) != 0) {
+            (*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->current_x_04 = 0.0f;
+            (*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->current_y_08 = 0.0f;
         }
-        if ((*(Fn8016C888Owner * *)&sailing_panel_node) != 0) {
-            (*(Fn8016C888Owner * *)&sailing_panel_node)->record_24->state_02 = 10;
+        if ((*(SailingPanelStepOwner * *)&sailing_panel_node) != 0) {
+            (*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->state_02 = 10;
         }
         break;
     }
-    sailing_panel_step_gauge((*(Fn8016C888Owner * *)&sailing_panel_node)->record_24->phase_28);
-    if ((*(Fn8016C888Owner * *)&sailing_panel_node)->record_24->hidden_01 == 0) {
+    sailing_panel_step_gauge((*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->phase_28);
+    if ((*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->hidden_01 == 0) {
         sailing_panel_draw();
     }
     return 1;
@@ -274,15 +269,15 @@ s32 sailing_panel_step(void) {
 
 void sailing_panel_draw(void)
 {
-    Fn8016CAB4Arg arg;
-    Fn8016CAB4Owner *owner;
-    Fn8016CAB4Sprite *sprite;
+    SailingPanelDrawArg arg;
+    SailingPanelDrawOwner *owner;
+    SailingPanelDrawSprite *sprite;
     f32 saved_x;
     f32 saved_y;
     s32 i;
 
     for (i = 0; i < 5; i++) {
-        owner = (*(Fn8016CAB4Owner * *)&sailing_panel_node);
+        owner = (*(SailingPanelDrawOwner * *)&sailing_panel_node);
         arg.list = owner->items_28[i];
         saved_x = arg.list->x_14;
         saved_y = arg.list->y_18;
@@ -291,25 +286,25 @@ void sailing_panel_draw(void)
         } else {
             arg.list->x_14 = owner->record_24->x_04 + saved_x;
         }
-        arg.list->y_18 = (*(Fn8016CAB4Owner * *)&sailing_panel_node)->record_24->y_08 + (*(Fn8016CAB4Owner * *)&sailing_panel_node)->items_28[i]->y_18;
+        arg.list->y_18 = (*(SailingPanelDrawOwner * *)&sailing_panel_node)->record_24->y_08 + (*(SailingPanelDrawOwner * *)&sailing_panel_node)->items_28[i]->y_18;
         arg.x = 0.01f * (f32)i + (-1.3f);
         arg.y = 1.0f;
         arg.flags = 0;
         arg.mode = 0;
         if (i == 1) {
-            arg.scale_x = (*(Fn8016CAB4Owner * *)&sailing_panel_node)->record_24->speed_2C;
+            arg.scale_x = (*(SailingPanelDrawOwner * *)&sailing_panel_node)->record_24->speed_2C;
             arg.scale_y = 1.0f;
         } else if (i == 2) {
             arg.scale_x = 1.0f;
-            arg.scale_y = (*(Fn8016CAB4Owner * *)&sailing_panel_node)->record_24->level_34;
-            sprite = (Fn8016CAB4Sprite *)HOST(arg.list->sprite_04);
+            arg.scale_y = (*(SailingPanelDrawOwner * *)&sailing_panel_node)->record_24->level_34;
+            sprite = (SailingPanelDrawSprite *)HOST(arg.list->sprite_04);
             sprite->color_14 &= ~0xFF000000;
-            sprite->color_14 |= (u32)(s32)(255.0f * (*(Fn8016CAB4Owner * *)&sailing_panel_node)->record_24->level_34) << 24;
+            sprite->color_14 |= (u32)(s32)(255.0f * (*(SailingPanelDrawOwner * *)&sailing_panel_node)->record_24->level_34) << 24;
         } else {
             arg.scale_x = 1.0f;
             arg.scale_y = 1.0f;
         }
-        switch ((*(Fn8016CAB4Owner * *)&sailing_panel_node)->record_24->visible_00) {
+        switch ((*(SailingPanelDrawOwner * *)&sailing_panel_node)->record_24->visible_00) {
         case 0:
             break;
         case 1:
@@ -340,8 +335,8 @@ void sailing_panel_draw(void)
  *   gauge measures has not been seen in a run
  */
 int sailing_panel_step_gauge(int mode) {
-    Fn8016CCD8Owner *owner = (*(Fn8016CCD8Owner * *)&sailing_panel_node);
-    Fn8016CCD8Record *record = owner->record_24;
+    SailingPanelStepGaugeOwner *owner = (*(SailingPanelStepGaugeOwner * *)&sailing_panel_node);
+    SailingPanelStepGaugeRecord *record = owner->record_24;
     f32 level;
 
     switch (mode) {
@@ -350,7 +345,7 @@ int sailing_panel_step_gauge(int mode) {
         record->speed_2C = 0.5f;
         record->position_20 -= 3.0f;
         if (record->position_20 < -5.0f) {
-            (*(Fn8016CCD8Owner * *)&sailing_panel_node)->record_24->phase_28 = 2;
+            (*(SailingPanelStepGaugeOwner * *)&sailing_panel_node)->record_24->phase_28 = 2;
         }
         break;
     case 2:
@@ -362,18 +357,18 @@ int sailing_panel_step_gauge(int mode) {
         record->speed_2C = 0.5f;
         record->position_20 += 1.0f;
         if (record->position_20 >= 0.0f) {
-            (*(Fn8016CCD8Owner * *)&sailing_panel_node)->record_24->phase_28 = 0;
+            (*(SailingPanelStepGaugeOwner * *)&sailing_panel_node)->record_24->phase_28 = 0;
         }
         break;
     case 0:
         if (165.0f < record->position_20 && record->position_20 < 194.0f) {
             record->level_34 = 0.69f;
-            (*(Fn8016CCD8Owner * *)&sailing_panel_node)->record_24->phase_28 = 4;
+            (*(SailingPanelStepGaugeOwner * *)&sailing_panel_node)->record_24->phase_28 = 4;
         } else {
             record->level_34 = 0.24f;
         }
         record->speed_2C = 1.0f;
-        record = (*(Fn8016CCD8Owner * *)&sailing_panel_node)->record_24;
+        record = (*(SailingPanelStepGaugeOwner * *)&sailing_panel_node)->record_24;
         record->position_20 = record->base_24;
         if (record->position_20 > 194.0f) {
             record->position_20 = 194.0f;
@@ -382,7 +377,7 @@ int sailing_panel_step_gauge(int mode) {
     case 4:
         if (165.0f >= record->position_20) {
             record->level_34 = 0.24f;
-            (*(Fn8016CCD8Owner * *)&sailing_panel_node)->record_24->phase_28 = 0;
+            (*(SailingPanelStepGaugeOwner * *)&sailing_panel_node)->record_24->phase_28 = 0;
         } else {
             level = record->level_34 + (0.46f * record->swing_30) / 10.0f;
             if (level < 0.24f || 0.7f < level) {
@@ -392,7 +387,7 @@ int sailing_panel_step_gauge(int mode) {
             record->level_34 = level;
         }
         record->speed_2C = 1.0f;
-        record = (*(Fn8016CCD8Owner * *)&sailing_panel_node)->record_24;
+        record = (*(SailingPanelStepGaugeOwner * *)&sailing_panel_node)->record_24;
         record->position_20 = record->base_24;
         if (record->position_20 > 194.0f) {
             record->position_20 = 194.0f;
@@ -722,7 +717,7 @@ void world_map_set_explored_grid(u32 index)
  * Side effects: writes output.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void world_map_grid_cell_at(int *output, GridDesc_8016DAC4 *desc, float x, float y)
+void world_map_grid_cell_at(int *output, WorldMapGridCellAtGridDesc *desc, float x, float y)
 {
     GridCoord coord;
 
@@ -762,18 +757,18 @@ static inline void reveal_cell(s32 x, s32 y)
 /* Marks the map cells under a position and its four corner offsets explored.
    On the zoom-1 map, before story bit 0x200000 of word 0x31 is set, only the
    cells that worldmap_zoom1_reveal_mask marks as land are revealed. */
-void world_map_mark_cells_explored(Fn8016DBACCell *cell, Fn8016DBACPosition *position)
+void world_map_mark_cells_explored(WorldMapMarkCellsExploredCell *cell, Vec3f *position)
 {
     u32 zoom = *(s8 *)&((u8 *)&script_byte_variables)[0x30];
-    Fn8016DBACGrid *grid;
+    WorldMapMarkCellsExploredGrid *grid;
     f32 dz;
     f32 dx;
-    Fn8016DBACCell corner;
+    WorldMapMarkCellsExploredCell corner;
 
     if (zoom >= 3) {
         zoom = 2;
     }
-    grid = &((Fn8016DBACGrid *)&worldmap_cell_grids)[zoom];
+    grid = &((WorldMapMarkCellsExploredGrid *)&worldmap_cell_grids)[zoom];
     dx = grid->scale_x / 8.0f;
     dz = grid->scale_y / 8.0f;
     world_map_grid_cell_at(cell, grid, position->x, position->z);
@@ -862,7 +857,7 @@ void world_map_mark_cells_explored(Fn8016DBACCell *cell, Fn8016DBACPosition *pos
  *   passes as u32 loses its high half on the host").
  */
 int world_map_reveal_cells_under_ship(void *position) {
-    Fn8016DBACCell output;
+    WorldMapMarkCellsExploredCell output;
 
     if ((*(u32 *)(((u8 *)&event_flag_bits) + 0x88) & 4) == 0) {
         return 0;

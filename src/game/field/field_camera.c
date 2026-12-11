@@ -7,6 +7,15 @@
 #include "ground_pool.h"
 #include "main_mode.h"
 #include "pad_record.h"
+#include "vec3f.h"
+#include "live_camera.h"
+#include "collision_match_context.h"
+#include "camera_marker_sphere_template.h"
+#include "camera_capsule_template.h"
+#include "encounter_transition_draw_context.h"
+#include "field_camera_state.h"
+#include "field_camera_gate.h"
+#include "stream_file.h"
 
 typedef signed short s16;
 typedef signed int s32;
@@ -16,19 +25,6 @@ typedef unsigned char u8;
 typedef float f32;
 typedef double f64;
 typedef signed char s8;
-
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-
-typedef struct Fn80090EECGlobals {
-    char pad_00[0x10];
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn80090EECGlobals;
 
 typedef struct Follower {
     Vec3f position;
@@ -50,12 +46,12 @@ typedef struct CollisionObject {
     GuestPtr position_18;
 } CollisionObject;
 
-typedef struct Fn800916A8Segment {
+typedef struct CameraProbeMarchSegment {
     Vec3f start;
     Vec3f end;
-} Fn800916A8Segment;
+} CameraProbeMarchSegment;
 
-typedef struct Fn800916A8Collision {
+typedef struct CameraProbeMarchCollision {
     u32 words[9];
     u16 flags;
     u8 pad_26[2];
@@ -64,21 +60,21 @@ typedef struct Fn800916A8Collision {
     s16 second_2E;
     s16 mode_30;
     u8 pad_32[2];
-} Fn800916A8Collision;
+} CameraProbeMarchCollision;
 
-typedef struct Fn800916A8Context {
+typedef struct CameraProbeMarchContext {
     Vec3f origin_00;
     u8 pad_0C[0x14];
     u32 owner_20;
     Vec3f target_24;
-} Fn800916A8Context;
+} CameraProbeMarchContext;
 
 typedef struct Ray {
     Vec3f point;
     Vec3f normal;
 } Ray;
 
-typedef struct Fn80091B4CResult {
+typedef struct CameraProbeSampleHeightsResult {
     f32 x;
     f32 y;
     f32 z;
@@ -89,7 +85,7 @@ typedef struct Fn80091B4CResult {
     u16 lower_flags;
     u16 upper_flags;
     u8 pad_1C[8];
-} Fn80091B4CResult;
+} CameraProbeSampleHeightsResult;
 
 typedef struct Hit24 {
     Vec3f position;
@@ -112,7 +108,7 @@ typedef struct CollisionResource {
     GuestPtr position;
 } CollisionResource;
 
-typedef struct Object80091CBC {
+typedef struct CameraProbeStepTowardObject {
     u8 pad_000[0xD0];
     f32 radius_D0;
     u8 pad_0D4[0x1C];
@@ -123,14 +119,7 @@ typedef struct Object80091CBC {
     GuestPtr resource_128;
     u8 pad_12C[0x9C];
     Hit24 hits_1C8[6];
-} Object80091CBC;
-
-typedef struct Global80091CBC {
-    u8 pad_00[0x10];
-    GuestPtr field_10;
-    u8 pad_14[8];
-    GuestPtr field_1C;
-} Global80091CBC;
+} CameraProbeStepTowardObject;
 
 typedef struct CollisionSample {
     Vec3f first;
@@ -139,21 +128,14 @@ typedef struct CollisionSample {
     u8 pad_30[0x18];
 } CollisionSample;
 
-typedef struct Fn80093668Object {
+typedef struct CameraSteerAroundObjectsObject {
     u8 pad_00[0xF0];
     Vec3f position_f0;
     u8 pad_FC[0x2C];
     GuestPtr resource_128;
     u8 pad_12C[0x9C];
     CollisionSample samples_1C8[2];
-} Fn80093668Object;
-
-typedef struct CollisionContext {
-    u8 pad_00[0x10];
-    GuestPtr left_10;
-    u8 pad_14[0x8];
-    GuestPtr right_1C;
-} CollisionContext;
+} CameraSteerAroundObjectsObject;
 
 typedef struct Segment {
     Vec3f first;
@@ -177,16 +159,12 @@ typedef struct CollisionPair {
     CollisionHit second;
 } CollisionPair;
 
-typedef struct CollisionObject_800939A4 {
+typedef struct CameraProbeResolvePairsCollisionObject {
     u8 pad_00[0xF0];
     Vec3f position_F0;
     u8 pad_FC[0xCC];
     CollisionPair pairs_1C8[3];
-} CollisionObject_800939A4;
-
-typedef struct {
-    float x, y, z;
-} Vec;
+} CameraProbeResolvePairsCollisionObject;
 
 typedef struct {
     u8 pad[0x18];
@@ -195,15 +173,15 @@ typedef struct {
 
 typedef struct {
     u8 pad[0xF0];
-    Vec position;
+    Vec3f position;
     u8 padfc[0x2C];
     GuestPtr query;
     u8 pad12c[0x9C];
-    Vec probes[12];
+    Vec3f probes[12];
 } Camera;
 
 typedef struct Collision {
-    Vec position;
+    Vec3f position;
     float lower, upper;
     s16 lower_valid, upper_valid;
     u16 lower_flags, upper_flags;
@@ -212,12 +190,12 @@ typedef struct Collision {
 
 typedef struct Owner {
     u8 pad[0xF0];
-    Vec position;
+    Vec3f position;
     u8 gap[0xCC];
     Collision results[4];
 } Owner;
 
-typedef struct Camera80094800 {
+typedef struct CameraFollowHeadingStepCamera {
     u8 pad_000[0x3C];
     s32 yaw_03C;
     u8 pad_040[0x0C];
@@ -234,9 +212,9 @@ typedef struct Camera80094800 {
     Vec3f view_0F0;
     u8 pad_0FC[0x10];
     s32 request_10C;
-} Camera80094800;
+} CameraFollowHeadingStepCamera;
 
-typedef struct Fn800949BCObject {
+typedef struct CameraFollowTurnResolveObject {
     u8 pad_000[0x3C];
     s32 angle_3C;
     u8 pad_040[0x0C];
@@ -251,18 +229,18 @@ typedef struct Fn800949BCObject {
     Vec3f target_F0;
     u8 pad_0FC[0x10];
     s32 mode_10C;
-} Fn800949BCObject;
+} CameraFollowTurnResolveObject;
 
-typedef struct Fn80094B20Query {
+typedef struct CameraInputStepGroundQuery {
     Vec3f position;
     f32 value;
     s16 valid;
     u16 flags;
     u16 pool_selector_14;
     u16 resource_selector_16;
-} Fn80094B20Query;
+} CameraInputStepGroundQuery;
 
-typedef struct Fn80094B20Object {
+typedef struct CameraInputStepGroundObject {
     u8 pad_00[2];
     s16 flags_02;
     u8 pad_04[0x0C];
@@ -276,9 +254,9 @@ typedef struct Fn80094B20Object {
     u8 pad_fc[4];
     s32 input_100;
     s32 output_104;
-} Fn80094B20Object;
+} CameraInputStepGroundObject;
 
-typedef struct Fn80094C34Object {
+typedef struct CameraProbeHeightValidObject {
     float field_00;
     float field_04;
     float field_08;
@@ -288,14 +266,14 @@ typedef struct Fn80094C34Object {
     s16 field_16;
     u16 field_18;
     u16 flags_1A;
-} Fn80094C34Object;
+} CameraProbeHeightValidObject;
 
-typedef struct CameraTarget80094E50 {
+typedef struct CameraFollowDispatchCameraTarget {
     u8 pad_00[0x14];
     s16 flags_14;
-} CameraTarget80094E50;
+} CameraFollowDispatchCameraTarget;
 
-typedef struct Camera80094E50 {
+typedef struct CameraFollowDispatchCamera {
     u8 pad_000[0x0C];
     Vec3f position_00C;
     u8 pad_018[0x1C];
@@ -312,9 +290,9 @@ typedef struct Camera80094E50 {
     Vec3f view_0F0;
     u8 pad_0FC[0x0C];
     GuestPtr target_108;
-} Camera80094E50;
+} CameraFollowDispatchCamera;
 
-typedef struct GazeObject80094F90 {
+typedef struct CameraGazePointGazeObject {
     u8 pad_000[0x38];
     Vec3f position_038;
     s32 rotation_044[3];
@@ -327,27 +305,27 @@ typedef struct GazeObject80094F90 {
     u16 id_17A;
     u8 pad_17C[0x5C];
     GuestPtr link_1D8;
-} GazeObject80094F90;
+} CameraGazePointGazeObject;
 
-typedef struct GazeLink80094F90 {
+typedef struct CameraGazePointGazeLink {
     u8 pad_00[0x08];
     GuestPtr target_08;
-} GazeLink80094F90;
+} CameraGazePointGazeLink;
 
-typedef struct GazeResource80094F90 {
+typedef struct CameraGazePointGazeResource {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 pad_19[0x0B];
-    GazeObject80094F90 *object_24;
-} GazeResource80094F90;
+    CameraGazePointGazeObject *object_24;
+} CameraGazePointGazeResource;
 
-typedef struct Camera80094F90 {
+typedef struct CameraGazePointCamera {
     u8 pad_00[0xE8];
     u32 gaze_id_E8;
     GuestPtr gaze_EC;
-} Camera80094F90;
+} CameraGazePointCamera;
 
-typedef struct GazeObject80095220 {
+typedef struct CameraActorPoseGazeObject {
     u8 pad_000[0x38];
     Vec3f position_038;
     s32 rotation_044[3];
@@ -357,27 +335,17 @@ typedef struct GazeObject80095220 {
     u8 pad_0CC[0xA0];
     s16 attached_16C;
     u8 pad_16E[0x6A];
-    unsigned int link_1D8 /* guest address: struct GazeLink80095220 * */;
-} GazeObject80095220;
+    unsigned int link_1D8 /* guest address: struct CameraActorPoseGazeLink * */;
+} CameraActorPoseGazeObject;
 
-typedef struct GazeLink80095220 {
+typedef struct CameraActorPoseGazeLink {
     u8 pad_00[0x08];
-    unsigned int target_08 /* guest address: GazeObject80095220 * */;
-} GazeLink80095220;
-
-typedef struct {
-    char pad_00[0x10];
-    float x;
-    float y;
-    float z;
-    u32 a;
-    u32 b;
-    u32 c;
-} fn_8009539C_Source;
+    unsigned int target_08 /* guest address: CameraActorPoseGazeObject * */;
+} CameraActorPoseGazeLink;
 
 typedef f32 Matrix4x4[4][4];
 
-typedef struct Fn800953E4Camera {
+typedef struct CameraFreeLookStepCamera {
     u8 pad_00[0x40];
     s32 rotation_40[3];
     u8 pad_4C[0x24];
@@ -386,24 +354,24 @@ typedef struct Fn800953E4Camera {
     u8 pad_78[0x1C];
     Vec3f position_94;
     Vec3f up_A0;
-} Fn800953E4Camera;
+} CameraFreeLookStepCamera;
 
-typedef struct Fn800953E4Runtime {
+typedef struct CameraFreeLookStepRuntime {
     u8 pad_00[0x88];
     u32 flags_88;
-} Fn800953E4Runtime;
+} CameraFreeLookStepRuntime;
 
-typedef struct Fn8009564CChild {
+typedef struct CameraKind12SetupChild {
     u8 pad0[0x14];
     s16 flags;
-} Fn8009564CChild;
+} CameraKind12SetupChild;
 
-typedef struct Fn8009564CFlags {
+typedef struct CameraKind12SetupFlags {
     u8 pad0[0x2];
     s16 flags;
-} Fn8009564CFlags;
+} CameraKind12SetupFlags;
 
-typedef struct Fn8009564CObject {
+typedef struct CameraKind12SetupObject {
     u8 pad0[0x2];
     s16 flags;
     s16 state;
@@ -440,76 +408,45 @@ typedef struct Fn8009564CObject {
     s16 duration;
     u8 pade6[0x22];
     GuestPtr child;
-} Fn8009564CObject;
+} CameraKind12SetupObject;
 
-typedef struct Fn8009574CState {
-    u8 value;
-    u8 pad1;
-    s16 flags;
-    u8 pad4[0x5e];
-} Fn8009574CState;
-
-typedef struct Fn8009574CGate {
-    s16 value;
-    u8 pad2[0x32e];
-} Fn8009574CGate;
-
-typedef struct Fn8009578CRequest {
-    u8 mode_00;
-    u8 flag_01;
-    s16 value_02;
-    u8 pad_04[0x0C];
-    f32 speed_10;
-    f32 height_14;
-    f32 scale_18;
-    u8 pad_1C[0x24];
-    s32 rotation_40[3];
-    u8 pad_4C[0x24];
-} Fn8009578CRequest;
-
-typedef struct Fn8009578CGate {
-    s16 value_00;
-    s16 flags_02;
-    u8 pad_04[0x32C];
-} Fn8009578CGate;
-
-typedef struct Fn8009578CFlags {
+typedef struct CameraLookModeEnterFlags {
     u8 pad_00[0x84];
     u32 flags_84;
-} Fn8009578CFlags;
+} CameraLookModeEnterFlags;
 
-typedef struct Fn8009578CRoute {
+typedef struct CameraLookModeEnterRoute {
     u8 pad_000[0x44];
     Vec3f rotation_44;
     u8 pad_050[0x188];
-    unsigned int link_1D8 /* guest address: struct Fn8009578CLink * */;
-} Fn8009578CRoute;
+    unsigned int link_1D8 /* guest address: struct CameraLookModeEnterLink * */;
+} CameraLookModeEnterRoute;
 
-typedef struct Fn8009578CLink {
+typedef struct CameraLookModeEnterLink {
     u8 pad_00[8];
-    unsigned int target_08 /* guest address: Fn8009578CRoute * */;
-} Fn8009578CLink;
+    unsigned int target_08 /* guest address: CameraLookModeEnterRoute * */;
+} CameraLookModeEnterLink;
 
-typedef struct Fn80095910Query {
+typedef struct CameraFollowStepQuery {
     Vec3f position;
     f32 height;
     s16 valid;
     u16 flags;
     u16 pool_selector_14;
     u16 resource_selector_16;
-} Fn80095910Query;
+} CameraFollowStepQuery;
 
-typedef struct Fn80095910Owner {
+typedef struct CameraFollowStepOwner {
     u8 pad_000[0x1B8];
     GuestPtr anchor_1B8;
-} Fn80095910Owner;
+} CameraFollowStepOwner;
 
-typedef struct Fn80095910Anchor {
+typedef struct CameraFollowStepAnchor {
     u8 pad_00[0x24];
     u16 flags_24;
-} Fn80095910Anchor;
+} CameraFollowStepAnchor;
 
-typedef struct Fn80095910Camera {
+typedef struct CameraFollowStepCamera {
     u8 pad_000[2];
     s16 flags_02;
     s16 field_04;
@@ -551,30 +488,10 @@ typedef struct Fn80095910Camera {
     s32 angle_104;
     GuestPtr target_108;
     s32 handle_10C;
-} Fn80095910Camera;
+} CameraFollowStepCamera;
 
-_Static_assert(__builtin_offsetof(Fn80095910Camera, limit_D0) == 0xD0, "the camera state keeps its retail offsets");
-_Static_assert(__builtin_offsetof(Fn80095910Camera, angle_104) == 0x104, "the camera state keeps its retail offsets");
-
-typedef struct Fn80095910Defaults {
-    u8 pad_00[0x10];
-    f32 x_10;
-    f32 y_14;
-    f32 z_18;
-    u32 value_1C;
-    u32 value_20;
-    u32 value_24;
-} Fn80095910Defaults;
-
-typedef struct MotionDefaults {
-    u8 pad_00[0x10];
-    f32 x;
-    f32 y;
-    f32 z;
-    u32 a;
-    u32 b;
-    u32 c;
-} MotionDefaults;
+_Static_assert(__builtin_offsetof(CameraFollowStepCamera, limit_D0) == 0xD0, "the camera state keeps its retail offsets");
+_Static_assert(__builtin_offsetof(CameraFollowStepCamera, angle_104) == 0x104, "the camera state keeps its retail offsets");
 
 typedef struct MotionInput {
     u8 pad_00[2];
@@ -622,24 +539,14 @@ typedef struct MotionState {
     s32 resource_10c;
 } MotionState;
 
-typedef struct Fn8009623CParent {
+typedef struct CameraKind0SetupParent {
     u8 pad0[0x108];
     GuestPtr child;
     u8 pad10c[0x20];
     s16 state;
-} Fn8009623CParent;
+} CameraKind0SetupParent;
 
-typedef struct Fn80096260Defaults {
-    u8 pad00[0x10];
-    f32 x;
-    f32 y;
-    f32 z;
-    u32 a;
-    u32 b;
-    u32 c;
-} Fn80096260Defaults;
-
-typedef struct Fn80096260Input {
+typedef struct CameraApplyViewRequestInput {
     u8 kind;
     u8 flags;
     s16 options;
@@ -651,9 +558,9 @@ typedef struct Fn80096260Input {
     u32 field_38;
     u32 field_3C;
     s32 rotation[3];
-} Fn80096260Input;
+} CameraApplyViewRequestInput;
 
-typedef struct Fn80096260State {
+typedef struct CameraApplyViewRequestState {
     s16 kind;
     s16 flags;
     u8 pad04[0x4];
@@ -684,22 +591,9 @@ typedef struct Fn80096260State {
     f32 field_A8;
     u8 padB0[0x80];
     s16 field_12C;
-} Fn80096260State;
+} CameraApplyViewRequestState;
 
-typedef struct Fn80096570Pair {
-    Vec3f a;
-    f32 scale;
-} Fn80096570Pair;
-
-typedef struct Fn80096570Template {
-    Vec3f position;
-    f32 scale_0C;
-    f32 scale_10;
-    f32 scale_14;
-    f32 scale_18;
-} Fn80096570Template;
-
-typedef struct Fn80096570Resource {
+typedef struct CameraStateInitResource {
     GuestPtr callback_00;
     u8 pad_04[0x0C];
     u16 mode_10;
@@ -707,9 +601,9 @@ typedef struct Fn80096570Resource {
     s16 flags_14;
     u8 pad_16[2];
     GuestPtr owner_18;
-} Fn80096570Resource;
+} CameraStateInitResource;
 
-typedef struct Fn80096570Defaults {
+typedef struct CameraStateInitDefaults {
     u16 field_74;
     u16 field_76;
     f32 field_78;
@@ -727,9 +621,9 @@ typedef struct Fn80096570Defaults {
     u32 field_A8;
     u32 field_AC;
     u32 field_B0;
-} Fn80096570Defaults;
+} CameraStateInitDefaults;
 
-typedef struct Fn80096570State {
+typedef struct CameraStateInitState {
     s16 mode_00;
     s16 field_02;
     s16 field_04;
@@ -751,27 +645,16 @@ typedef struct Fn80096570State {
     u32 field_11C;
     u8 pad_120[8];
     GuestPtr marker_128;
-    Fn80096570Defaults defaults_12C;
+    CameraStateInitDefaults defaults_12C;
     u8 flag_16C;
-} Fn80096570State;
+} CameraStateInitState;
 
-typedef struct Fn80096570Object {
+typedef struct CameraStateInitObject {
     u8 pad_00[0x19];
     u8 state_19;
-} Fn80096570Object;
+} CameraStateInitObject;
 
-typedef struct Fn80096570CameraRequest {
-    u8 mode_00;
-    u8 flag_01;
-    u16 value_02;
-    u8 pad_04[0x57];
-    u8 flag_5B;
-    u8 pad_5C[7];
-    u8 flag_63;
-    u8 pad_64[0x0C];
-} Fn80096570CameraRequest;
-
-typedef struct MotionState_800967F0 {
+typedef struct CameraMotionStateInitMotionState {
     u8 pad_00[4];
     u16 field_04;
     u16 field_06;
@@ -779,21 +662,21 @@ typedef struct MotionState_800967F0 {
     f32 scalar_DC;
     u32 step_E0;
     u16 timer_E4;
-} MotionState_800967F0;
+} CameraMotionStateInitMotionState;
 
-typedef struct Camera_80096814 {
+typedef struct CameraStateUpdateCamera {
     char pad_00[4];
     s16 state, next_state;
     char pad_08[0x1C];
-    Vec target;
+    Vec3f target;
     char pad_30[0x10];
     int target_rotation[3];
-    Vec target_position;
+    Vec3f target_position;
     char pad_58[0x24];
-    Vec position;
+    Vec3f position;
     int rotation[3];
     char pad_94[0xC];
-    Vec basis;
+    Vec3f basis;
     char pad_AC[0x30];
     float speed;
     int turn_speed;
@@ -801,16 +684,9 @@ typedef struct Camera_80096814 {
     char pad_E6[0x46];
     char input[0x28];
     int result;
-} Camera_80096814;
+} CameraStateUpdateCamera;
 
-typedef struct Fn80096DA4CameraRequest {
-    s8 mode_00;
-    u8 flag_01;
-    s16 value_02;
-    u8 pad_04[0x6C];
-} Fn80096DA4CameraRequest;
-
-typedef struct Fn80096DA4State {
+typedef struct FieldCameraTaskState {
     s16 kind;
     s16 flags;
     u8 pad04[0x4];
@@ -825,190 +701,17 @@ typedef struct Fn80096DA4State {
     u8 pad10C[0x1C];
     GuestPtr marker_128;
     s16 field_12C;
-} Fn80096DA4State;
+} FieldCameraTaskState;
 
-typedef struct Fn80096DA4Object {
+typedef struct FieldCameraTaskObject {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn80096DA4State *state_24;
-} Fn80096DA4Object;
+    FieldCameraTaskState *state_24;
+} FieldCameraTaskObject;
 
-typedef struct Fn8009701CState {
-    u8 pad0[0x2];
-    s16 flags;
-    u8 pad4[0x5C];
-    s16 value;
-} Fn8009701CState;
-
-typedef struct Fn8009703CState {
-    u8 pad0[0x2];
-    s16 flags;
-    u8 pad4[0x50];
-    f32 scalar0;
-    u8 pad58[0x4];
-    f32 scalar1;
-    s16 value;
-} Fn8009703CState;
-
-typedef struct Fn80097094State {
-    u8 pad0[0x2];
-    s16 flags;
-    u8 pad4[0x5C];
-    s16 value;
-    u8 pad62[0x2];
-    f32 scalar;
-} Fn80097094State;
-
-typedef struct Fn800970B4State {
-    u8 pad0[0x2];
-    s16 flags;
-    u8 pad4[0x64];
-    s16 value0;
-    s16 value1;
-    f32 scalar;
-} Fn800970B4State;
-
-typedef struct Fn800970D8State {
-    u8 pad0[0x2];
-    s16 flags;
-    u8 pad4[0x5C];
-    s16 value0;
-    s16 value1;
-    f32 scalar;
-} Fn800970D8State;
-
-typedef struct Fn800970FCState {
-    u8 pad0[0x2];
-    s16 flags;
-    u8 pad4[0x4C];
-    f32 scalar;
-} Fn800970FCState;
-
-typedef struct Fn80097118State {
-    u8 pad0[0x2];
-    s16 flags;
-    u8 pad4[0x48];
-    f32 scalar;
-} Fn80097118State;
-
-typedef struct Fn80097134State {
-    u8 pad0[0x2];
-    s16 flags;
-    u8 pad4[0x56];
-    s16 value;
-} Fn80097134State;
-
-typedef struct Fn80097150State {
-    u8 pad0[0x2];
-    s16 flags;
-    u8 pad4[0x54];
-    s16 value;
-} Fn80097150State;
-
-typedef struct Fn8009716CState {
-    u8 pad0[0x2];
-    s16 flags;
-    u8 pad4[0x5E];
-    s16 value;
-} Fn8009716CState;
-
-typedef struct Fn80097188State {
-    u8 pad0[0x2];
-    s16 flags;
-    u8 pad4[0x50];
-    f32 scalar0;
-    u8 pad58[0x4];
-    f32 scalar1;
-} Fn80097188State;
-
-typedef struct Fn800971A8State {
-    u8 pad0[0x2];
-    s16 flags;
-    u8 pad4[0x58];
-    f32 scalar;
-} Fn800971A8State;
-
-typedef struct Fn800971C4State {
-    u8 pad0[0x2];
-    s16 flags;
-    u8 pad4[0x50];
-    f32 scalar;
-} Fn800971C4State;
-
-typedef struct Fn800971E0State {
-    u8 pad0[0x2];
-    s16 flags;
-    u8 pad4[0x30];
-    s32 value0;
-    s32 value1;
-    s32 value2;
-} Fn800971E0State;
-
-typedef struct Fn80097204State {
-    u8 pad0[0x2];
-    s16 flags;
-    u8 pad4[0x24];
-    f32 scalar0;
-    f32 scalar1;
-    f32 scalar2;
-} Fn80097204State;
-
-typedef struct Fn80097228State {
-    u8 pad0[0x2];
-    s16 flags;
-    u8 pad4[0x18];
-    f32 scalar0;
-    f32 scalar1;
-    f32 scalar2;
-} Fn80097228State;
-
-typedef struct Fn8009724CState {
-    u8 pad0[0x2];
-    s16 flags;
-    u8 pad4[0xC];
-    f32 scalar0;
-    f32 scalar1;
-    f32 scalar2;
-} Fn8009724CState;
-
-typedef struct Fn80097270State {
-    u8 pad0[0x2];
-    s16 flags;
-    f32 scalar0;
-    f32 scalar1;
-    f32 scalar2;
-} Fn80097270State;
-
-typedef struct Fn80097294State {
-    s8 value;
-    u8 byte1;
-    s16 flags;
-    f32 scalar0;
-    f32 scalar1;
-    f32 scalar2;
-} Fn80097294State;
-
-typedef struct Fn800972E0State {
-    u8 value;
-    s8 flags;
-    u8 pad2[0xA];
-} Fn800972E0State;
-
-typedef struct Fn80097318State {
-    u8 value;
-    u8 flags;
-    u8 pad2[0xA];
-} Fn80097318State;
-
-typedef struct Fn80097350State {
-    u8 pad0[0x2];
-    s16 flags;
-    u8 pad4[0x8];
-} Fn80097350State;
-
-typedef struct Fn80097388State {
+typedef struct CameraBasisRebuildState {
     s16 kind;
     s16 flags;
     u8 pad4[0x8];
@@ -1070,9 +773,9 @@ typedef struct Fn80097388State {
     u16 saved_d8;
     u16 saved_100;
     f32 saved_d0;
-} Fn80097388State;
+} CameraBasisRebuildState;
 
-typedef struct Fn800974CCState {
+typedef struct CameraBasisToRotationState {
     s16 kind;
     s16 flags;
     u8 pad4[0x8];
@@ -1133,149 +836,122 @@ typedef struct Fn800974CCState {
     s16 saved_d8;
     s16 saved_100;
     f32 saved_d0;
-} Fn800974CCState;
+} CameraBasisToRotationState;
 
 typedef struct {
     unsigned char pad[0x12];
     u16 field_12;
 } HalfwordRecord;
 
-typedef struct Fn8009766CNode {
+typedef struct FieldCameraTaskCreateNode {
     u8 pad0[0x24];
     void *field_24;
-} Fn8009766CNode;
+} FieldCameraTaskCreateNode;
 
-typedef struct Fn8009766CState {
-    u8 pad0[0x108];
-    s32 field_108;
-    u8 pad10C[0x1C];
-    s32 field_128;
-} Fn8009766CState;
-
-typedef struct Fn800976F8State {
-    s8 value;
-    u8 byte1;
-    s16 flags;
-    u8 pad4[0x6C];
-} Fn800976F8State;
-
-typedef struct Fn80097720FileInfo {
-    u8 pad_00[0x34];
-    u32 length_34;
-    u8 pad_38[4];
-} Fn80097720FileInfo;
-
-typedef struct Fn80097720Record {
+typedef struct EncounterSoundLoaderRecord {
     u8 pad_00[0x40];
-} Fn80097720Record;
+} EncounterSoundLoaderRecord;
 
-typedef struct Fn80097B0CFlagRecord {
-    unsigned char pad0[0x8];
-    u32 flags_08;
-} Fn80097B0CFlagRecord;
-
-typedef struct Fn80097B0CObject {
+typedef struct EncounterTransitionStepObject {
     u32 flags_00;
     GuestPtr model_04;
-} Fn80097B0CObject;
+} EncounterTransitionStepObject;
 
-typedef struct Fn80097B0CModel {
+typedef struct EncounterTransitionStepModel {
     GuestPtr vertices_00;
     GuestPtr polygons_04;
-} Fn80097B0CModel;
+} EncounterTransitionStepModel;
 
 _Static_assert(__builtin_offsetof(CollisionObject, position_18) == 0x18, "the volume list header keeps its retail offsets");
 _Static_assert(__builtin_offsetof(CollisionResource, position) == 0x18, "the volume list header keeps its retail offsets");
-_Static_assert(__builtin_offsetof(Object80091CBC, angle_104) == 0x104, "the camera state keeps its retail offsets");
-_Static_assert(__builtin_offsetof(Object80091CBC, resource_128) == 0x128, "the marker is retail +0x128 (camera_state.h)");
-_Static_assert(__builtin_offsetof(Object80091CBC, hits_1C8) == 0x1C8, "the probe results are retail +0x1C8 (camera_state.h)");
-_Static_assert(sizeof(Object80091CBC) <= 0x330, "the camera state is 0x330 bytes");
-_Static_assert(__builtin_offsetof(Global80091CBC, field_1C) == 0x1C, "the match context keeps its retail layout (collision_lists_touch)");
-_Static_assert(__builtin_offsetof(Fn80093668Object, position_f0) == 0xF0, "the camera state keeps its retail offsets");
-_Static_assert(__builtin_offsetof(Fn80093668Object, resource_128) == 0x128, "the marker is retail +0x128 (camera_state.h)");
-_Static_assert(__builtin_offsetof(Fn80093668Object, samples_1C8) == 0x1C8, "the probe results are retail +0x1C8 (camera_state.h)");
-_Static_assert(sizeof(Fn80093668Object) <= 0x330, "the camera state is 0x330 bytes");
-_Static_assert(__builtin_offsetof(CollisionContext, right_1C) == 0x1C, "the match context keeps its retail layout (collision_lists_touch)");
+_Static_assert(__builtin_offsetof(CameraProbeStepTowardObject, angle_104) == 0x104, "the camera state keeps its retail offsets");
+_Static_assert(__builtin_offsetof(CameraProbeStepTowardObject, resource_128) == 0x128, "the marker is retail +0x128 (camera_state.h)");
+_Static_assert(__builtin_offsetof(CameraProbeStepTowardObject, hits_1C8) == 0x1C8, "the probe results are retail +0x1C8 (camera_state.h)");
+_Static_assert(sizeof(CameraProbeStepTowardObject) <= 0x330, "the camera state is 0x330 bytes");
+_Static_assert(__builtin_offsetof(CameraSteerAroundObjectsObject, position_f0) == 0xF0, "the camera state keeps its retail offsets");
+_Static_assert(__builtin_offsetof(CameraSteerAroundObjectsObject, resource_128) == 0x128, "the marker is retail +0x128 (camera_state.h)");
+_Static_assert(__builtin_offsetof(CameraSteerAroundObjectsObject, samples_1C8) == 0x1C8, "the probe results are retail +0x1C8 (camera_state.h)");
+_Static_assert(sizeof(CameraSteerAroundObjectsObject) <= 0x330, "the camera state is 0x330 bytes");
 _Static_assert(sizeof(CollisionHit) == 0x24, "ground query results keep their retail 0x24 bytes");
-_Static_assert(__builtin_offsetof(CollisionObject_800939A4, pairs_1C8) == 0x1C8, "the probe results are retail +0x1C8 (camera_state.h)");
-_Static_assert(sizeof(CollisionObject_800939A4) <= 0x330, "the camera state is 0x330 bytes");
+_Static_assert(__builtin_offsetof(CameraProbeResolvePairsCollisionObject, pairs_1C8) == 0x1C8, "the probe results are retail +0x1C8 (camera_state.h)");
+_Static_assert(sizeof(CameraProbeResolvePairsCollisionObject) <= 0x330, "the camera state is 0x330 bytes");
 _Static_assert(__builtin_offsetof(Query, position) == 0x18, "the volume list header keeps its retail offsets");
 _Static_assert(__builtin_offsetof(Camera, position) == 0xF0, "the camera state keeps its retail offsets");
 _Static_assert(__builtin_offsetof(Camera, query) == 0x128, "the marker is retail +0x128 (camera_state.h)");
 _Static_assert(__builtin_offsetof(Camera, probes) == 0x1C8, "the probe results are retail +0x1C8 (camera_state.h)");
 _Static_assert(sizeof(Camera) <= 0x330, "the camera state is 0x330 bytes");
-_Static_assert(sizeof(Fn80094B20Query) == 0x18, "ground query results are 0x18 bytes (ground_floor_in_pool)");
-_Static_assert(__builtin_offsetof(Fn80094B20Object, transform_74) == 0x74, "the yaw is retail +0x74");
-_Static_assert(__builtin_offsetof(Fn80094B20Object, position_x_f0) == 0xF0, "the camera state keeps its retail offsets");
-_Static_assert(__builtin_offsetof(Fn80094B20Object, output_104) == 0x104, "the camera state keeps its retail offsets");
-_Static_assert(sizeof(Fn80094B20Object) <= 0x330, "the camera state is 0x330 bytes");
-_Static_assert(__builtin_offsetof(Camera80094E50, view_0F0) == 0xF0, "the camera state keeps its retail offsets");
-_Static_assert(__builtin_offsetof(Camera80094E50, target_108) == 0x108, "the main resource is retail +0x108 (camera_state.h)");
-_Static_assert(sizeof(Camera80094E50) <= 0x330, "the camera state is 0x330 bytes");
-_Static_assert(__builtin_offsetof(GazeObject80094F90, attached_16C) == 0x16C, "actor +0x16C keeps its retail offset");
-_Static_assert(__builtin_offsetof(GazeObject80094F90, id_17A) == 0x17A, "actor id is retail +0x17A");
-_Static_assert(__builtin_offsetof(GazeObject80094F90, link_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(sizeof(GazeObject80094F90) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(GazeLink80094F90, target_08) == 0x08, "script state target is retail +0x08");
-_Static_assert(sizeof(GazeLink80094F90) <= 0x320, "the script state is 0x320 bytes");
-_Static_assert(__builtin_offsetof(GazeResource80094F90, flags_18) == 0x18, "the task flags stay at retail +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(GazeResource80094F90, object_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Camera80094F90, gaze_id_E8) == 0xE8, "the gaze id is retail +0xE8 (camera_state.h)");
-_Static_assert(__builtin_offsetof(Camera80094F90, gaze_EC) == 0xEC, "the gaze task is retail +0xEC (camera_state.h)");
-_Static_assert(sizeof(Camera80094F90) <= 0x330, "the camera state is 0x330 bytes");
+_Static_assert(sizeof(CameraInputStepGroundQuery) == 0x18, "ground query results are 0x18 bytes (ground_floor_in_pool)");
+_Static_assert(__builtin_offsetof(CameraInputStepGroundObject, transform_74) == 0x74, "the yaw is retail +0x74");
+_Static_assert(__builtin_offsetof(CameraInputStepGroundObject, position_x_f0) == 0xF0, "the camera state keeps its retail offsets");
+_Static_assert(__builtin_offsetof(CameraInputStepGroundObject, output_104) == 0x104, "the camera state keeps its retail offsets");
+_Static_assert(sizeof(CameraInputStepGroundObject) <= 0x330, "the camera state is 0x330 bytes");
+_Static_assert(__builtin_offsetof(CameraFollowDispatchCamera, view_0F0) == 0xF0, "the camera state keeps its retail offsets");
+_Static_assert(__builtin_offsetof(CameraFollowDispatchCamera, target_108) == 0x108, "the main resource is retail +0x108 (camera_state.h)");
+_Static_assert(sizeof(CameraFollowDispatchCamera) <= 0x330, "the camera state is 0x330 bytes");
+_Static_assert(__builtin_offsetof(CameraGazePointGazeObject, attached_16C) == 0x16C, "actor +0x16C keeps its retail offset");
+_Static_assert(__builtin_offsetof(CameraGazePointGazeObject, id_17A) == 0x17A, "actor id is retail +0x17A");
+_Static_assert(__builtin_offsetof(CameraGazePointGazeObject, link_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(sizeof(CameraGazePointGazeObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(CameraGazePointGazeLink, target_08) == 0x08, "script state target is retail +0x08");
+_Static_assert(sizeof(CameraGazePointGazeLink) <= 0x320, "the script state is 0x320 bytes");
+_Static_assert(__builtin_offsetof(CameraGazePointGazeResource, flags_18) == 0x18, "the task flags stay at retail +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(CameraGazePointGazeResource, object_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(CameraGazePointCamera, gaze_id_E8) == 0xE8, "the gaze id is retail +0xE8 (camera_state.h)");
+_Static_assert(__builtin_offsetof(CameraGazePointCamera, gaze_EC) == 0xEC, "the gaze task is retail +0xEC (camera_state.h)");
+_Static_assert(sizeof(CameraGazePointCamera) <= 0x330, "the camera state is 0x330 bytes");
 _Static_assert(__builtin_offsetof(SkiesGroundNode, rotation_24) == 0x24, "pool node rotation pointer is retail +0x24");
 _Static_assert(__builtin_offsetof(SkiesGroundNode, rotation2_2C) == 0x2C, "pool node second rotation pointer is retail +0x2C");
-_Static_assert(__builtin_offsetof(Fn8009564CObject, duration) == 0xE4, "the tail values keep their retail offsets");
-_Static_assert(__builtin_offsetof(Fn8009564CObject, child) == 0x108, "the main resource is retail +0x108 (camera_state.h)");
-_Static_assert(sizeof(Fn8009564CObject) <= 0x330, "the camera state is 0x330 bytes");
-_Static_assert(sizeof(Fn80095910Query) == 0x18, "ground query results are 0x18 bytes (ground_floor_in_pool)");
-_Static_assert(__builtin_offsetof(Fn80095910Owner, anchor_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(sizeof(Fn80095910Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80095910Camera, lift_FC) == 0xFC, "the camera state keeps its retail offsets");
-_Static_assert(__builtin_offsetof(Fn80095910Camera, target_108) == 0x108, "the main resource is retail +0x108 (camera_state.h)");
-_Static_assert(__builtin_offsetof(Fn80095910Camera, handle_10C) == 0x10C, "the input step is retail +0x10C (camera_state.h)");
-_Static_assert(sizeof(Fn80095910Camera) <= 0x330, "the camera state is 0x330 bytes");
+_Static_assert(__builtin_offsetof(CameraKind12SetupObject, duration) == 0xE4, "the tail values keep their retail offsets");
+_Static_assert(__builtin_offsetof(CameraKind12SetupObject, child) == 0x108, "the main resource is retail +0x108 (camera_state.h)");
+_Static_assert(sizeof(CameraKind12SetupObject) <= 0x330, "the camera state is 0x330 bytes");
+_Static_assert(sizeof(CameraFollowStepQuery) == 0x18, "ground query results are 0x18 bytes (ground_floor_in_pool)");
+_Static_assert(__builtin_offsetof(CameraFollowStepOwner, anchor_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(sizeof(CameraFollowStepOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(CameraFollowStepCamera, lift_FC) == 0xFC, "the camera state keeps its retail offsets");
+_Static_assert(__builtin_offsetof(CameraFollowStepCamera, target_108) == 0x108, "the main resource is retail +0x108 (camera_state.h)");
+_Static_assert(__builtin_offsetof(CameraFollowStepCamera, handle_10C) == 0x10C, "the input step is retail +0x10C (camera_state.h)");
+_Static_assert(sizeof(CameraFollowStepCamera) <= 0x330, "the camera state is 0x330 bytes");
 _Static_assert(__builtin_offsetof(MotionState, collision_108) == 0x108, "the main resource is retail +0x108 (camera_state.h)");
 _Static_assert(__builtin_offsetof(MotionState, resource_10c) == 0x10C, "the input step is retail +0x10C (camera_state.h)");
 _Static_assert(sizeof(MotionState) <= 0x330, "the camera state is 0x330 bytes");
-_Static_assert(__builtin_offsetof(Fn8009623CParent, child) == 0x108, "the main resource is retail +0x108 (camera_state.h)");
-_Static_assert(__builtin_offsetof(Fn8009623CParent, state) == 0x12C, "the motion word is retail +0x12C (camera_state.h)");
-_Static_assert(sizeof(Fn8009623CParent) <= 0x330, "the camera state is 0x330 bytes");
-_Static_assert(__builtin_offsetof(Fn80096570Resource, mode_10) == 0x10, "the volume list header keeps its retail offsets");
-_Static_assert(__builtin_offsetof(Fn80096570Resource, owner_18) == 0x18, "the volume list header keeps its retail offsets");
-_Static_assert(__builtin_offsetof(Fn80096570State, field_EC) == 0xEC, "the gaze task is retail +0xEC (camera_state.h)");
-_Static_assert(__builtin_offsetof(Fn80096570State, resource_108) == 0x108, "the main resource is retail +0x108 (camera_state.h)");
-_Static_assert(__builtin_offsetof(Fn80096570State, field_110) == 0x110, "the first path is retail +0x110 (camera_state.h)");
-_Static_assert(__builtin_offsetof(Fn80096570State, field_11C) == 0x11C, "the second path is retail +0x11C (camera_state.h)");
-_Static_assert(__builtin_offsetof(Fn80096570State, marker_128) == 0x128, "the marker is retail +0x128 (camera_state.h)");
-_Static_assert(__builtin_offsetof(Fn80096570State, defaults_12C) == 0x12C, "the defaults block is retail +0x12C");
-_Static_assert(__builtin_offsetof(Fn80096570State, flag_16C) == 0x16C, "the saved kind is retail +0x16C");
-_Static_assert(sizeof(Fn80096570State) <= 0x330, "the camera state is 0x330 bytes");
-_Static_assert(__builtin_offsetof(Fn80096DA4State, resource_108) == 0x108, "the main resource is retail +0x108 (camera_state.h)");
-_Static_assert(__builtin_offsetof(Fn80096DA4State, marker_128) == 0x128, "the marker is retail +0x128 (camera_state.h)");
-_Static_assert(__builtin_offsetof(Fn80096DA4State, field_12C) == 0x12C, "the motion word is retail +0x12C (camera_state.h)");
-_Static_assert(sizeof(Fn80096DA4State) <= 0x330, "the camera state is 0x330 bytes");
-_Static_assert(__builtin_offsetof(Fn80096DA4Object, flags_18) == 0x18, "the task flags stay at +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80096DA4Object, state_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(CameraKind0SetupParent, child) == 0x108, "the main resource is retail +0x108 (camera_state.h)");
+_Static_assert(__builtin_offsetof(CameraKind0SetupParent, state) == 0x12C, "the motion word is retail +0x12C (camera_state.h)");
+_Static_assert(sizeof(CameraKind0SetupParent) <= 0x330, "the camera state is 0x330 bytes");
+_Static_assert(__builtin_offsetof(CameraStateInitResource, mode_10) == 0x10, "the volume list header keeps its retail offsets");
+_Static_assert(__builtin_offsetof(CameraStateInitResource, owner_18) == 0x18, "the volume list header keeps its retail offsets");
+_Static_assert(__builtin_offsetof(CameraStateInitState, field_EC) == 0xEC, "the gaze task is retail +0xEC (camera_state.h)");
+_Static_assert(__builtin_offsetof(CameraStateInitState, resource_108) == 0x108, "the main resource is retail +0x108 (camera_state.h)");
+_Static_assert(__builtin_offsetof(CameraStateInitState, field_110) == 0x110, "the first path is retail +0x110 (camera_state.h)");
+_Static_assert(__builtin_offsetof(CameraStateInitState, field_11C) == 0x11C, "the second path is retail +0x11C (camera_state.h)");
+_Static_assert(__builtin_offsetof(CameraStateInitState, marker_128) == 0x128, "the marker is retail +0x128 (camera_state.h)");
+_Static_assert(__builtin_offsetof(CameraStateInitState, defaults_12C) == 0x12C, "the defaults block is retail +0x12C");
+_Static_assert(__builtin_offsetof(CameraStateInitState, flag_16C) == 0x16C, "the saved kind is retail +0x16C");
+_Static_assert(sizeof(CameraStateInitState) <= 0x330, "the camera state is 0x330 bytes");
+_Static_assert(__builtin_offsetof(FieldCameraTaskState, resource_108) == 0x108, "the main resource is retail +0x108 (camera_state.h)");
+_Static_assert(__builtin_offsetof(FieldCameraTaskState, marker_128) == 0x128, "the marker is retail +0x128 (camera_state.h)");
+_Static_assert(__builtin_offsetof(FieldCameraTaskState, field_12C) == 0x12C, "the motion word is retail +0x12C (camera_state.h)");
+_Static_assert(sizeof(FieldCameraTaskState) <= 0x330, "the camera state is 0x330 bytes");
+_Static_assert(__builtin_offsetof(FieldCameraTaskObject, flags_18) == 0x18, "the task flags stay at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(FieldCameraTaskObject, state_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 
 extern char lbl_802B0D8C[];
-extern Fn80096570Pair camera_marker_sphere_template;
-extern void (*field_camera_kind_updates[])(Fn80096DA4State *);
-extern void (*camera_kind_setup_handlers[])(Fn80096260State *, Fn80096260Input *);
-extern Fn80097294State camera_request;
+extern CameraMarkerSphereTemplate camera_marker_sphere_template;
+extern void (*field_camera_kind_updates[])(FieldCameraTaskState *);
+extern void (*camera_kind_setup_handlers[])(CameraApplyViewRequestState *, CameraApplyViewRequestInput *);
+extern FieldCameraState camera_request;
 extern char effect_template_object[];
-extern Fn8009574CGate field_camera_state;
-extern Fn80097720FileInfo encounter_stv_file_info;
-extern Fn80097720FileInfo encounter_samp_file_info;
-extern Fn80097720Record encounter_stv_path;
-extern Fn80097720Record encounter_samp_path;
+extern FieldCameraGate field_camera_state;
+extern StreamFile encounter_stv_file_info;
+extern StreamFile encounter_samp_file_info;
+extern EncounterSoundLoaderRecord encounter_stv_path;
+extern EncounterSoundLoaderRecord encounter_samp_path;
 extern char encounter_draw_context_record[];
 extern char encounter_transition_camera[];
 extern s8 field_stage_path[];
-extern Global80091CBC collision_match_context;
+extern CollisionMatchContext collision_match_context;
 extern u32 event_flag_bits[];
-extern Fn80096570Defaults camera_default_request;
-extern Fn80096260Defaults live_camera;
+extern CameraStateInitDefaults camera_default_request;
+extern LiveCamera live_camera;
 extern u8 party_route[];
 extern s16 camera_task_stopped;
 extern void *free_look_delta_mode;
@@ -1293,7 +969,7 @@ extern s32 lbl_80346C6C;
 extern f32 lbl_80346C70;
 extern s32 boss_music_m0462_layout;
 extern s32 encounter_scheduler_state;
-extern Fn80097B0CFlagRecord *encounter_transition_draw_context;
+extern EncounterTransitionDrawContext *encounter_transition_draw_context;
 extern int effect_transition_stage;
 extern int encounter_transition_state;
 extern s32 player_script_held;
@@ -1304,7 +980,7 @@ extern s32 active_pad_index;
 extern void *task_layer6;
 
 extern f64 __fabs(f64 value);
-extern void battle_stv_random_family_name(Fn80097720Record *record);
+extern void battle_stv_random_family_name(EncounterSoundLoaderRecord *record);
 extern s32 effect_transition_driver(s32 selection);
 extern void camera_kind11_update(void);
 extern void camera_kind11_setup(void);
@@ -1331,14 +1007,14 @@ extern void camera_kind13_setup(void);
 extern void fade_layer_set_mode(int arg0);
 extern s32 sound_bank_mode_get(void);
 extern u8 field_pick_battle_bank(void);
-extern GazeResource80094F90 *field_record_spawned_object(u32 id);
+extern CameraGazePointGazeResource *field_record_spawned_object(u32 id);
 extern f32 player_variant_camera_value(void);
-extern s32 actor_has_script_target(GazeObject80094F90 *object);
+extern s32 actor_has_script_target(CameraGazePointGazeObject *object);
 extern void draw_context_pop(s32 arg0);
 extern void draw_context_push(void *arg0);
 extern void draw_context_fill_defaults(s32 arg0, void *arg1);
-extern void triangle_edge_segment(Fn800916A8Segment *segment, s32 index, void *points);
-extern s32 triangle_move_crossing_with_slide(Vec3f *point, Vec3f *target, Fn800916A8Context *context, Fn800916A8Collision *collision);
+extern void triangle_edge_segment(CameraProbeMarchSegment *segment, s32 index, void *points);
+extern s32 triangle_move_crossing_with_slide(Vec3f *point, Vec3f *target, CameraProbeMarchContext *context, CameraProbeMarchCollision *collision);
 extern void debug_print_compiled_out(char *format, ...);
 extern void matrix_transform_point(Vec3f *destination, const Vec3f *source, s32 transform);
 extern void rotation_length_vector(Vec3f *destination, const s32 rotation[3], f32 scale);
@@ -1353,27 +1029,27 @@ extern s32 party_is_healthy(void);
 extern void sound_request_stop_by_id(s32 enabled);
 extern void music_queue_request_list(s32 first, s32 count, ...);
 extern void music_queue_request(s32 a, s32 b, s32 c);
-extern void sound_track_load_and_wait(Fn80097720Record *record, void *buffer, u32 size);
+extern void sound_track_load_and_wait(EncounterSoundLoaderRecord *record, void *buffer, u32 size);
 extern void volume_push_out(Vec3f *output, const void *a, const void *b);
-extern Fn80096570Resource *collision_list_new_capsule(Fn80096570Template *template);
-extern Fn80096570Resource *collision_list_new_sphere(Fn80096570Pair *pair);
+extern CameraStateInitResource *collision_list_new_capsule(CameraCapsuleTemplate *template);
+extern CameraStateInitResource *collision_list_new_sphere(CameraMarkerSphereTemplate *pair);
 extern void collision_list_update_world(CollisionObject *object);
 extern void collision_sorted_node_remove(void *resource);
-extern void collision_sorted_node_insert(Fn80096570Resource *resource);
+extern void collision_sorted_node_insert(CameraStateInitResource *resource);
 extern CollisionObject *collision_list_find_touching_mask(u16 mask, CollisionObject *excluded);
-extern s32 ground_heights_above_below(u32 selector, Fn80091B4CResult *result, s32 count);
+extern s32 ground_heights_above_below(u32 selector, CameraProbeSampleHeightsResult *result, s32 count);
 extern s32 ground_heights_below(s32 selector, CollisionQuery *query, s32 count);
-extern s32 ground_floor_position(Vec3f *position, Fn800916A8Collision *collision);
+extern s32 ground_floor_position(Vec3f *position, CameraProbeMarchCollision *collision);
 extern u8 *collision_resource_find(u16 first, u16 second);
-extern Fn8009766CNode *task_create_after_parent(void *arg0, void (*arg1)(void));
+extern FieldCameraTaskCreateNode *task_create_after_parent(void *arg0, void (*arg1)(void));
 extern void camera_reset_view_from_eye(void *arg0);
-extern int camera_negated_turn_angle(const int *, const Vec *);
-extern int camera_rotation_from_basis(int *, const Vec *, const Vec *, const Vec *);
-extern int camera_submit_request(Vec *, void *, const void *);
-extern s32 fn_8023A818(Fn80097720Record *record, Fn80097720FileInfo *file_info);
-extern s32 fn_8023A8E0(Fn80097720FileInfo *file_info);
-extern s32 fn_8023AB88(Fn80097720FileInfo *file_info, void *buffer, u32 length, s32 offset, void *callback, s32 priority);
-extern s32 fn_8023CD10(Fn80097720FileInfo *file_info);
+extern int camera_negated_turn_angle(const int *, const Vec3f *);
+extern int camera_rotation_from_basis(int *, const Vec3f *, const Vec3f *, const Vec3f *);
+extern int camera_submit_request(Vec3f *, void *, const void *);
+extern s32 fn_8023A818(EncounterSoundLoaderRecord *record, StreamFile *file_info);
+extern s32 fn_8023A8E0(StreamFile *file_info);
+extern s32 fn_8023AB88(StreamFile *file_info, void *buffer, u32 length, s32 offset, void *callback, s32 priority);
+extern s32 fn_8023CD10(StreamFile *file_info);
 extern void fn_8025CB24(char *buffer, const char *format, ...);
 extern f64 fn_802629B0(double y, f64 x);
 extern void light_bank1_to_view_space(void);
@@ -1391,7 +1067,7 @@ extern void render_matrix_transform_direction(Matrix4x4 matrix, Vec3f *in, Vec3f
 extern void vector_cross_product(Vec3f *from, Vec3f *up, Vec3f *out);
 extern void render_matrix_rotate_about_axis(Matrix4x4 matrix, Vec3f *axis, s32 angle);
 extern void render_matrix_rotate_yxz(void *matrix, s32 x, s32 y, s32 z);
-extern void render_matrix_scale(s32 arg0, f32 arg1, f32 arg2, f32 arg3);
+extern void render_matrix_scale(s32 matrix, f32 arg1, f32 arg2, f32 arg3);
 extern void render_matrix_translate(void *matrix, f32 x, f32 y, f32 z);
 extern void render_matrix_set_identity(void *matrix);
 extern f32 vector_normalise(Vec3f *vector);
@@ -1402,48 +1078,48 @@ extern void render_texture_select_list(void *arg0);
 s32 camera_input_step(s32 mode);
 void camera_player_hook_stub(void);
 f32 camera_reference_distance_squared(void *arg0, f32 t);
-void camera_rotation_from_points(void *arg0, Vec3f *arg1, Vec3f *arg2);
+void camera_rotation_from_points(void *rotation, Vec3f *arg1, Vec3f *arg2);
 f32 camera_points_distance(f32 *arg1, f32 *arg0);
 void camera_follower_ease_toward(Vec3f *target, Follower *follower);
 s32 angle_ease_toward(s32 target, s32 current, float step);
 s32 angle_step_toward_scaled(s32 value, s32 current, s32 minimum, s32 maximum);
 s32 camera_node_can_stand(Vec3f *position, CollisionObject *object);
 int vector_step_toward(Vec3f *current, Vec3f *target, f32 rate, f32 distance_limit);
-s32 camera_probe_march(Vec3f *out, Fn800916A8Segment *segment, Fn800916A8Context *context);
-s32 camera_probe_wall_crossing(Vec3f *out, const Fn800916A8Segment *segment, const Vec3f *reference, const Fn800916A8Segment *wall);
-void camera_probe_sample_heights(s32 count, Vec3f *position, Vec3f *velocity, Fn80091B4CResult *results);
-f32 camera_probe_step_toward(s32 rotation[3], s32 yaw_delta, const Vec3f *target, Object80091CBC *object);
-f32 camera_probe_resolve(s32 rotation[3], s32 yaw_delta, const Vec3f *target, Object80091CBC *object);
-s32 camera_steer_around_objects(s32 unused, s32 transform, const Vec3f *point, Fn80093668Object *object);
-s32 camera_probe_resolve_pairs(s32 rotation, s32 angle, const Vec3f *point, CollisionObject_800939A4 *object);
-int camera_find_clear_heading(int heading, int step, Vec *target, Camera *camera);
-int camera_probe_path_sides(int selector, int angle, Vec *destination, Owner *owner);
-void camera_follow_heading_step(Camera80094800 *camera);
-void camera_follow_turn_resolve(Fn800949BCObject *object);
-void camera_input_step_ground(Fn80094B20Object *object);
-int camera_probe_height_valid(Fn80094C34Object *object);
-void camera_follow_heading_resolve(Camera80094800 *camera);
-void camera_follow_dispatch(Camera80094E50 *camera);
-void camera_gaze_point(Vec3f *out, Camera80094F90 *camera);
+s32 camera_probe_march(Vec3f *out, CameraProbeMarchSegment *segment, CameraProbeMarchContext *context);
+s32 camera_probe_wall_crossing(Vec3f *out, const CameraProbeMarchSegment *segment, const Vec3f *reference, const CameraProbeMarchSegment *wall);
+void camera_probe_sample_heights(s32 count, Vec3f *position, Vec3f *velocity, CameraProbeSampleHeightsResult *results);
+f32 camera_probe_step_toward(s32 rotation[3], s32 yaw_delta, const Vec3f *target, CameraProbeStepTowardObject *object);
+f32 camera_probe_resolve(s32 rotation[3], s32 yaw_delta, const Vec3f *target, CameraProbeStepTowardObject *object);
+s32 camera_steer_around_objects(s32 unused, s32 transform, const Vec3f *point, CameraSteerAroundObjectsObject *object);
+s32 camera_probe_resolve_pairs(s32 rotation, s32 angle, const Vec3f *point, CameraProbeResolvePairsCollisionObject *object);
+int camera_find_clear_heading(int heading, int step, Vec3f *target, Camera *camera);
+int camera_probe_path_sides(int selector, int angle, Vec3f *destination, Owner *owner);
+void camera_follow_heading_step(CameraFollowHeadingStepCamera *camera);
+void camera_follow_turn_resolve(CameraFollowTurnResolveObject *object);
+void camera_input_step_ground(CameraInputStepGroundObject *object);
+int camera_probe_height_valid(CameraProbeHeightValidObject *object);
+void camera_follow_heading_resolve(CameraFollowHeadingStepCamera *camera);
+void camera_follow_dispatch(CameraFollowDispatchCamera *camera);
+void camera_gaze_point(Vec3f *out, CameraGazePointCamera *camera);
 s32 player_ground_yaw(void);
 void camera_basis_from_player(float *output_a, float *output_b);
-void camera_actor_pose(GazeObject80095220 *source, Vec3f *position, s32 *rotation);
-void camera_tracked_actor_pose(Vec *position, Vec *rotation);
-void camera_reference_copy(Vec *vec, u32 *out);
-void camera_free_look_step(Fn800953E4Camera *camera);
-void camera_free_look_publish(Vec *src, void *value);
-void camera_kind12_setup(Fn8009564CObject *obj, Fn8009564CFlags *arg1);
+void camera_actor_pose(CameraActorPoseGazeObject *source, Vec3f *position, s32 *rotation);
+void camera_tracked_actor_pose(Vec3f *position, Vec3f *rotation);
+void camera_reference_copy(Vec3f *vec, u32 *out);
+void camera_free_look_step(CameraFreeLookStepCamera *camera);
+void camera_free_look_publish(Vec3f *src, void *value);
+void camera_kind12_setup(CameraKind12SetupObject *obj, CameraKind12SetupFlags *arg1);
 int camera_look_mode_leave(void);
 s32 camera_look_mode_enter(void);
-void camera_follow_step(Fn80095910Camera *camera);
+void camera_follow_step(CameraFollowStepCamera *camera);
 void camera_follow_setup(MotionState *state, MotionInput *input);
 void camera_update_set_mode7(u8 *arg0);
-void camera_kind0_setup(Fn8009623CParent *arg0);
-void camera_apply_view_request(Fn80096260State *state, Fn80096260Input *input);
-void camera_state_init(Fn80096570Object *object, Fn80096570State *state);
-void camera_motion_state_init(MotionState_800967F0* state, int first_wide, int second_wide);
-void camera_state_update(Camera_80096814 *camera);
-void field_camera_task(Fn80096DA4Object *object);
+void camera_kind0_setup(CameraKind0SetupParent *arg0);
+void camera_apply_view_request(CameraApplyViewRequestState *state, CameraApplyViewRequestInput *input);
+void camera_state_init(CameraStateInitObject *object, CameraStateInitState *state);
+void camera_motion_state_init(CameraMotionStateInitMotionState* state, int first_wide, int second_wide);
+void camera_state_update(CameraStateUpdateCamera *camera);
+void field_camera_task(FieldCameraTaskObject *object);
 void camera_request_set_opt1000_byte(int value_wide);
 void camera_request_set_opt1000_value_scalars(int value_wide, f32 scalar0, f32 scalar1);
 void camera_request_set_opt1000_value_scalar(int value_wide, f32 scalar);
@@ -1468,8 +1144,8 @@ void camera_request_clear(void);
 void camera_request_flag2_set(int enabled_wide);
 void camera_request_set_flag0(int enabled_wide);
 void camera_set_enabled(int enabled);
-void camera_basis_rebuild(Fn80097388State *state);
-void camera_basis_to_rotation(Fn800974CCState *state);
+void camera_basis_rebuild(CameraBasisRebuildState *state);
+void camera_basis_to_rotation(CameraBasisToRotationState *state);
 s32 camera_resource_callback(void *arg0, HalfwordRecord *arg1);
 s32 angle_difference_wrapped(s32 arg0, s32 arg1);
 s32 camera_kind_current(void);
@@ -1587,9 +1263,9 @@ f32 camera_reference_distance_squared(void *arg0, f32 t) {
     camera_actor_pose(arg0, &position, &rotation);
     rotation_turn_fixed_pair_reversed(&diff, &delta, &rotation);
 
-    x = (*(Fn80090EECGlobals *)&live_camera).x - ((delta.x * t) + position.x);
-    y = (*(Fn80090EECGlobals *)&live_camera).y - ((delta.y * t) + position.y);
-    z = (*(Fn80090EECGlobals *)&live_camera).z - ((delta.z * t) + position.z);
+    x = (*(LiveCamera *)&live_camera).position.x - ((delta.x * t) + position.x);
+    y = (*(LiveCamera *)&live_camera).position.y - ((delta.y * t) + position.y);
+    z = (*(LiveCamera *)&live_camera).position.z - ((delta.z * t) + position.z);
     /* Overwrites rotation_turn_fixed_pair_reversed's unused first output. */
     diff.x = x;
     diff.y = y;
@@ -1604,13 +1280,13 @@ f32 camera_reference_distance_squared(void *arg0, f32 t) {
 /* --- 0x80090F9C: converts the direction arg1 - arg2 into a three-word rotation in arg0 --- */
 
 /* Converts the direction arg1 - arg2 into a three-word rotation in arg0. */
-void camera_rotation_from_points(void *arg0, Vec3f *arg1, Vec3f *arg2) {
+void camera_rotation_from_points(void *rotation, Vec3f *arg1, Vec3f *arg2) {
     Vec3f delta;
 
     delta.x = arg1->x - arg2->x;
     delta.y = arg1->y - arg2->y;
     delta.z = arg1->z - arg2->z;
-    angle_pitch_and_yaw_of_vector(arg0, &delta);
+    angle_pitch_and_yaw_of_vector(rotation, &delta);
 }
 
 /* --- 0x80090FF0: distance between two points (same as battle_distance_3d) --- */
@@ -1929,11 +1605,11 @@ int vector_step_toward(Vec3f *current, Vec3f *target, f32 rate, f32 distance_lim
  * Side effects: writes out and segment.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 camera_probe_march(Vec3f *out, Fn800916A8Segment *segment, Fn800916A8Context *context)
+s32 camera_probe_march(Vec3f *out, CameraProbeMarchSegment *segment, CameraProbeMarchContext *context)
 {
     Vec3f position;
     Vec3f point;
-    Fn800916A8Collision collision;
+    CameraProbeMarchCollision collision;
     f32 step_x;
     f32 step_y;
     f32 step_z;
@@ -2035,8 +1711,8 @@ s32 camera_probe_march(Vec3f *out, Fn800916A8Segment *segment, Fn800916A8Context
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 #pragma STDC FP_CONTRACT ON /* skies: on */
-s32 camera_probe_wall_crossing(Vec3f *out, const Fn800916A8Segment *segment, const Vec3f *reference,
-                const Fn800916A8Segment *wall)
+s32 camera_probe_wall_crossing(Vec3f *out, const CameraProbeMarchSegment *segment, const Vec3f *reference,
+                const CameraProbeMarchSegment *wall)
 {
     s32 hit = 0;
     Ray probe;
@@ -2109,11 +1785,11 @@ s32 camera_probe_wall_crossing(Vec3f *out, const Fn800916A8Segment *segment, con
 #pragma STDC FP_CONTRACT ON /* skies: on */
 void camera_probe_sample_heights(s32 count, Vec3f *position,
                  Vec3f *velocity,
-                 Fn80091B4CResult *results) {
+                 CameraProbeSampleHeightsResult *results) {
     Vec3f *current = position;
     Vec3f *step = velocity;
     s32 remaining;
-    Fn80091B4CResult *output;
+    CameraProbeSampleHeightsResult *output;
     f32 time_step;
     f32 time;
 
@@ -2225,12 +1901,12 @@ static inline s32 resource_blocked(CollisionResource *resource)
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
 f32 camera_probe_step_toward(s32 rotation[3], s32 yaw_delta, const Vec3f *target,
-                 Object80091CBC *object)
+                 CameraProbeStepTowardObject *object)
 {
     Hit24 probe[2];
-    Fn800916A8Segment segment_a;
-    Fn800916A8Segment segment_b;
-    Fn800916A8Segment segment_c;
+    CameraProbeMarchSegment segment_a;
+    CameraProbeMarchSegment segment_b;
+    CameraProbeMarchSegment segment_c;
     Vec3f reference[2];
     Vec3f velocity;
     Vec3f current;
@@ -2327,8 +2003,8 @@ f32 camera_probe_step_toward(s32 rotation[3], s32 yaw_delta, const Vec3f *target
     if (value != 0) {
         if (hit->upper_valid != 0 && value != 0) {
             f32 distance_squared;
-            volume_push_out(&path_a, HOST(collision_match_context.field_10),
-                       HOST(collision_match_context.field_1C));
+            volume_push_out(&path_a, HOST(collision_match_context.left_node_10),
+                       HOST(collision_match_context.right_node_1C));
             delta_x = POSITION_80091CBC(resource)->x + path_a.x - object->position_F0.x;
             delta_z = POSITION_80091CBC(resource)->z + path_a.z - object->position_F0.z;
             distance_squared = delta_x * delta_x + delta_z * delta_z;
@@ -2609,7 +2285,7 @@ static inline u32 collides_80092878(CollisionResource *resource)
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
 f32 camera_probe_resolve(s32 rotation[3], s32 yaw_delta, const Vec3f *target,
-                 Object80091CBC *object)
+                 CameraProbeStepTowardObject *object)
 {
     Vec3f velocity;
     Vec3f current;
@@ -2673,8 +2349,8 @@ f32 camera_probe_resolve(s32 rotation[3], s32 yaw_delta, const Vec3f *target,
     if (hit->upper_valid == 0 || value != 0) {
         if (hit->upper_valid != 0 && value != 0) {
             f32 distance_squared;
-            volume_push_out(&path_a, HOST(collision_match_context.field_10),
-                       HOST(collision_match_context.field_1C));
+            volume_push_out(&path_a, HOST(collision_match_context.left_node_10),
+                       HOST(collision_match_context.right_node_1C));
             horizontal =
                 POSITION_80092878(resource)->x + path_a.x - object->position_F0.x;
             distance_squared =
@@ -2789,9 +2465,9 @@ f32 camera_probe_resolve(s32 rotation[3], s32 yaw_delta, const Vec3f *target,
         Vec3f path_c;
         Vec3f result_a;
         Vec3f result_b;
-        Fn800916A8Segment segment_a;
-        Fn800916A8Segment segment_b;
-        Fn800916A8Segment segment_c;
+        CameraProbeMarchSegment segment_a;
+        CameraProbeMarchSegment segment_b;
+        CameraProbeMarchSegment segment_c;
         Vec3f reference[2];
         Hit24 copied[2];
         f32 side_x;
@@ -3013,7 +2689,7 @@ f32 camera_probe_resolve(s32 rotation[3], s32 yaw_delta, const Vec3f *target,
 
 #define POSITION_80093668(resource) ((Vec3f *)HOST((resource)->position_18))
 
-#define COLLISION_CONTEXT ((CollisionContext *)((u8 *)&collision_match_context))
+#define COLLISION_CONTEXT ((CollisionMatchContext *)((u8 *)&collision_match_context))
 
 /*
  * Departure from the decomp: the camera's collision probe is a collision volume list
@@ -3052,7 +2728,7 @@ static inline int collides_80093668(CollisionObject *resource)
     return (hit | -hit) >> 31;
 }
 
-s32 camera_steer_around_objects(s32 unused, s32 transform, const Vec3f *point, Fn80093668Object *object)
+s32 camera_steer_around_objects(s32 unused, s32 transform, const Vec3f *point, CameraSteerAroundObjectsObject *object)
 {
     s32 index;
     Vec3f delta;
@@ -3111,7 +2787,7 @@ s32 camera_steer_around_objects(s32 unused, s32 transform, const Vec3f *point, F
             offset_x = object->position_f0.x - POSITION_80093668(resource)->x;
             offset_z = object->position_f0.z - POSITION_80093668(resource)->z;
             angle0 = angle_yaw_of_xz(offset_x, offset_z);
-            volume_push_out(&adjustment, HOST(COLLISION_CONTEXT->left_10), HOST(COLLISION_CONTEXT->right_1C));
+            volume_push_out(&adjustment, HOST(COLLISION_CONTEXT->left_node_10), HOST(COLLISION_CONTEXT->right_node_1C));
             offset_x -= adjustment.x;
             offset_z -= adjustment.z;
             angle1 = angle_yaw_of_xz(offset_x, offset_z);
@@ -3136,7 +2812,7 @@ s32 camera_steer_around_objects(s32 unused, s32 transform, const Vec3f *point, F
             offset_x = object->position_f0.x - POSITION_80093668(resource)->x;
             offset_z = object->position_f0.z - POSITION_80093668(resource)->z;
             angle0 = angle_yaw_of_xz(offset_x, offset_z);
-            volume_push_out(&adjustment, HOST(COLLISION_CONTEXT->left_10), HOST(COLLISION_CONTEXT->right_1C));
+            volume_push_out(&adjustment, HOST(COLLISION_CONTEXT->left_node_10), HOST(COLLISION_CONTEXT->right_node_1C));
             offset_x -= adjustment.x;
             offset_z -= adjustment.z;
             angle1 = angle_yaw_of_xz(offset_x, offset_z);
@@ -3181,7 +2857,7 @@ static inline f32 dot_xz(f32 a, f32 b, f32 c, f32 d)
     return a * b + c * d;
 }
 
-s32 camera_probe_resolve_pairs(s32 rotation, s32 angle, const Vec3f *point, CollisionObject_800939A4 *object)
+s32 camera_probe_resolve_pairs(s32 rotation, s32 angle, const Vec3f *point, CameraProbeResolvePairsCollisionObject *object)
 {
     Vec3f forward;
     Vec3f side;
@@ -3411,7 +3087,7 @@ s32 camera_probe_resolve_pairs(s32 rotation, s32 angle, const Vec3f *point, Coll
 
 /* --- 0x80094144: find a clear camera heading toward a target --- */
 
-#define POSITION_80094144(query) ((Vec *)HOST((query)->position))
+#define POSITION_80094144(query) ((Vec3f *)HOST((query)->position))
 
 /*
  * Departure from the decomp: the camera's collision query is a collision volume list (collision_list_new_sphere), which
@@ -3441,14 +3117,14 @@ static inline int collides_80094144(Query *query)
     return (hit | -hit) >> 31;
 }
 
-int camera_find_clear_heading(int heading, int step, Vec *target, Camera *camera)
+int camera_find_clear_heading(int heading, int step, Vec3f *target, Camera *camera)
 {
-    Vec delta;
-    Vec side;
+    Vec3f delta;
+    Vec3f side;
     int count;
     int mask;
     int bit;
-    Vec *probe;
+    Vec3f *probe;
     Query *query;
     float x;
     float y;
@@ -3551,15 +3227,15 @@ static inline float dot_xz_80094410(float a, float b, float c, float d)
  *   camera steps read the result; the copy was declared void until tools/port/voidresult.py
  *   flagged it (docs/lessons-learned.md, "Host runtime and aurora"; 2026-11-16).
  */
-int camera_probe_path_sides(int selector, int angle, Vec *destination, Owner *owner)
+int camera_probe_path_sides(int selector, int angle, Vec3f *destination, Owner *owner)
 {
     Collision query[2];
-    Vec contact[2];
-    Vec segment[2];
-    Vec delta;
-    Vec direction;
-    Vec hit;
-    Vec current;
+    Vec3f contact[2];
+    Vec3f segment[2];
+    Vec3f delta;
+    Vec3f direction;
+    Vec3f hit;
+    Vec3f current;
     int flags;
     int count;
     int bit;
@@ -3688,7 +3364,7 @@ static inline s32 fn_80094800_angle_delta(s32 base, s32 angle)
  * Side effects: writes the pitch (+0x70), heading (+0x74), limit and request.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void camera_follow_heading_step(Camera80094800 *camera)
+void camera_follow_heading_step(CameraFollowHeadingStepCamera *camera)
 {
     s32 rotation[3];
     Vec3f direction;
@@ -3726,7 +3402,7 @@ void camera_follow_heading_step(Camera80094800 *camera)
         camera->request_10C = 0;
     }
     if (step == 0) {
-        step = ((s32 (*)(s32, s32, Vec3f *, Camera80094800 *))camera_probe_path_sides)(rotation[1], 0, &camera->focus_064, camera);
+        step = ((s32 (*)(s32, s32, Vec3f *, CameraFollowHeadingStepCamera *))camera_probe_path_sides)(rotation[1], 0, &camera->focus_064, camera);
     }
     limit = camera_probe_step_toward(rotation, step, &camera->focus_064, camera);
     if (step == 0) {
@@ -3760,7 +3436,7 @@ static inline s32 angle_difference(s32 arg0, s32 arg1) {
  * Side effects: writes the pitch, yaw, length and request.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void camera_follow_turn_resolve(Fn800949BCObject *object) {
+void camera_follow_turn_resolve(CameraFollowTurnResolveObject *object) {
     s32 rotation[3];
     Vec3f delta;
     s32 turn;
@@ -3822,8 +3498,8 @@ void camera_follow_turn_resolve(Fn800949BCObject *object) {
  * 0x1800, adds 5/3 of the pitch toward the hit height to the input step.
  */
 
-void camera_input_step_ground(Fn80094B20Object *object) {
-    Fn80094B20Query query;
+void camera_input_step_ground(CameraInputStepGroundObject *object) {
+    CameraInputStepGroundQuery query;
 
     if ((object->flags_02 & 2) == 0) {
         object->output_104 = object->input_100;
@@ -3861,7 +3537,7 @@ void camera_input_step_ground(Fn80094B20Object *object) {
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int camera_probe_height_valid(Fn80094C34Object *object) {
+int camera_probe_height_valid(CameraProbeHeightValidObject *object) {
     int result = 0;
     float delta;
     float field_04;
@@ -3923,7 +3599,7 @@ static inline s32 fn_80094CEC_angle_delta(s32 base, s32 angle)
  * Side effects: writes the pitch, heading, limit and request.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void camera_follow_heading_resolve(Camera80094800 *camera)
+void camera_follow_heading_resolve(CameraFollowHeadingStepCamera *camera)
 {
     s32 rotation[3];
     Vec3f direction;
@@ -3960,7 +3636,7 @@ void camera_follow_heading_resolve(Camera80094800 *camera)
         }
         camera->request_10C = 0;
     }
-    value = ((s32 (*)(s32, s32, Vec3f *, Camera80094800 *))camera_probe_path_sides)(rotation[1], step, &camera->focus_064, camera);
+    value = ((s32 (*)(s32, s32, Vec3f *, CameraFollowHeadingStepCamera *))camera_probe_path_sides)(rotation[1], step, &camera->focus_064, camera);
     camera->limit_0D4 = camera_probe_resolve(rotation, value, &camera->focus_064, camera);
     camera->pitch_070 = rotation[0];
     camera->heading_074 = rotation[1];
@@ -3988,7 +3664,7 @@ static inline s32 fn_80094E50_angle_delta(s32 base, s32 angle)
     return (s32)(u16)(base + (0x8000 - (u16)angle)) - 0x8000;
 }
 
-void camera_follow_dispatch(Camera80094E50 *camera)
+void camera_follow_dispatch(CameraFollowDispatchCamera *camera)
 {
     s32 rotation[3];
     Vec3f direction;
@@ -4034,15 +3710,15 @@ void camera_follow_dispatch(Camera80094E50 *camera)
     }
     camera_follow_heading_resolve(camera);
 done:
-    ((CameraTarget80094E50 *)HOST(camera->target_108))->flags_14 &= ~0x4000;
+    ((CameraFollowDispatchCameraTarget *)HOST(camera->target_108))->flags_14 &= ~0x4000;
 }
 #pragma STDC FP_CONTRACT OFF
 
 /* --- 0x80094F90: camera gaze point --- */
 
-#define LINK(object) ((GazeLink80094F90 *)HOST((object)->link_1D8))
+#define LINK(object) ((CameraGazePointGazeLink *)HOST((object)->link_1D8))
 
-#define GAZE(camera) ((GazeResource80094F90 *)HOST((camera)->gaze_EC))
+#define GAZE(camera) ((CameraGazePointGazeResource *)HOST((camera)->gaze_EC))
 
 /*
  * Departure from the decomp: the gazed object (a
@@ -4062,13 +3738,13 @@ done:
  * by its position and rotation.
  */
 
-void camera_gaze_point(Vec3f *out, Camera80094F90 *camera)
+void camera_gaze_point(Vec3f *out, CameraGazePointCamera *camera)
 {
     Vec3f origin = { 0.0f, 0.0f, 0.0f };
     f32 matrix[4][4];
-    GazeResource80094F90 *gaze;
-    GazeObject80094F90 *object;
-    GazeLink80094F90 *link;
+    CameraGazePointGazeResource *gaze;
+    CameraGazePointGazeObject *object;
+    CameraGazePointGazeLink *link;
 
     gaze = GAZE(camera);
     if (gaze != 0) {
@@ -4086,7 +3762,7 @@ void camera_gaze_point(Vec3f *out, Camera80094F90 *camera)
     if (camera->gaze_EC != 0) {
         object = GAZE(camera)->object_24;
         if (actor_has_script_target(object) != 0 && object->link_1D8 != 0 && LINK(object)->target_08 != 0) {
-            object = (GazeObject80094F90 *)HOST(LINK(object)->target_08);
+            object = (CameraGazePointGazeObject *)HOST(LINK(object)->target_08);
         }
         if (object->attached_16C != 0) {
             render_matrix_set_identity(matrix);
@@ -4196,14 +3872,14 @@ void camera_basis_from_player(float *output_a, float *output_b) {
  * Side effects: writes the outputs.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void camera_actor_pose(GazeObject80095220 *source, Vec3f *position, s32 *rotation)
+void camera_actor_pose(CameraActorPoseGazeObject *source, Vec3f *position, s32 *rotation)
 {
     Vec3f origin = { 0.0f, 0.0f, 0.0f };
     f32 matrix[4][4];
-    GazeObject80095220 *object = source;
+    CameraActorPoseGazeObject *object = source;
 
-    if (actor_has_script_target(object) != 0 && object->link_1D8 != 0 && ((struct GazeLink80095220 *)skies_host_address(object->link_1D8))->target_08 != 0) {
-        object = ((GazeObject80095220 *)skies_host_address(((struct GazeLink80095220 *)skies_host_address(object->link_1D8))->target_08));
+    if (actor_has_script_target(object) != 0 && object->link_1D8 != 0 && ((struct CameraActorPoseGazeLink *)skies_host_address(object->link_1D8))->target_08 != 0) {
+        object = ((CameraActorPoseGazeObject *)skies_host_address(((struct CameraActorPoseGazeLink *)skies_host_address(object->link_1D8))->target_08));
     }
     if (position != 0) {
         if (object->attached_16C != 0) {
@@ -4237,7 +3913,7 @@ void camera_actor_pose(GazeObject80095220 *source, Vec3f *position, s32 *rotatio
  * Side effects: writes the outputs.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void camera_tracked_actor_pose(Vec *position, Vec *rotation) {
+void camera_tracked_actor_pose(Vec3f *position, Vec3f *rotation) {
     void *state = (*(void * *)&player_actor);
 
     if (state != 0) {
@@ -4249,13 +3925,13 @@ void camera_tracked_actor_pose(Vec *position, Vec *rotation) {
 
 /* Copies the reference position and its three angle words (16-bit masked)
    out of live_camera. */
-void camera_reference_copy(Vec *vec, u32 *out) {
-    vec->x = (*(fn_8009539C_Source *)&live_camera).x;
-    vec->y = (*(fn_8009539C_Source *)&live_camera).y;
-    vec->z = (*(fn_8009539C_Source *)&live_camera).z;
-    out[0] = (*(fn_8009539C_Source *)&live_camera).a & 0xFFFF;
-    out[1] = (*(fn_8009539C_Source *)&live_camera).b & 0xFFFF;
-    out[2] = (*(fn_8009539C_Source *)&live_camera).c & 0xFFFF;
+void camera_reference_copy(Vec3f *vec, u32 *out) {
+    vec->x = (*(LiveCamera *)&live_camera).position.x;
+    vec->y = (*(LiveCamera *)&live_camera).position.y;
+    vec->z = (*(LiveCamera *)&live_camera).position.z;
+    out[0] = (*(LiveCamera *)&live_camera).x_1C & 0xFFFF;
+    out[1] = (*(LiveCamera *)&live_camera).field_20 & 0xFFFF;
+    out[2] = (*(LiveCamera *)&live_camera).c_24 & 0xFFFF;
 }
 
 /* --- 0x800953E4: step the free-look camera --- */
@@ -4273,7 +3949,7 @@ void camera_reference_copy(Vec *vec, u32 *out) {
  * Side effects: writes the camera's two angles (+0x70, +0x74) and rotation (+0x40).
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void camera_free_look_step(Fn800953E4Camera *camera)
+void camera_free_look_step(CameraFreeLookStepCamera *camera)
 {
     Matrix4x4 matrix;
     Vec3f axis;
@@ -4289,7 +3965,7 @@ void camera_free_look_step(Fn800953E4Camera *camera)
 
         stick_x = 5.0f * (f32)pad->stick_x / 128.0f;
         stick_y = 5.0f * (f32)pad->stick_y / 128.0f;
-        if ((*(Fn800953E4Runtime *)&event_flag_bits).flags_88 & 8) {
+        if ((*(CameraFreeLookStepRuntime *)&event_flag_bits).flags_88 & 8) {
             stick_y = -stick_y;
         }
         if (0.001f <= (f32)__fabs(stick_x) || 0.001f <= (f32)__fabs(stick_y)) {
@@ -4316,7 +3992,7 @@ void camera_free_look_step(Fn800953E4Camera *camera)
 
 /* Publishes a 2D look delta and its enable value (0 or -1) for the
    free-look step camera_free_look_step. */
-void camera_free_look_publish(Vec *src, void *value) {
+void camera_free_look_publish(Vec3f *src, void *value) {
     float *dst = &(*(float *)&free_look_deltas);
     dst[0] = src->x;
     dst[1] = src->y;
@@ -4340,8 +4016,8 @@ void camera_free_look_publish(Vec *src, void *value) {
  */
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
-void camera_kind12_setup(Fn8009564CObject *obj, Fn8009564CFlags *arg1) {
-    Fn8009564CChild *child = (Fn8009564CChild *)HOST(obj->child);
+void camera_kind12_setup(CameraKind12SetupObject *obj, CameraKind12SetupFlags *arg1) {
+    CameraKind12SetupChild *child = (CameraKind12SetupChild *)HOST(obj->child);
     s16 state;
 
     if (child != 0) {
@@ -4399,9 +4075,9 @@ int camera_look_mode_leave(void) {
     int result = 0;
 
     if (field_camera_init_state == 2) {
-        if (field_camera_state.value == 12) {
-            (*(Fn8009574CState *)&camera_request).value = 15;
-            (*(Fn8009574CState *)&camera_request).flags = 0;
+        if (field_camera_state.value_00 == 12) {
+            (*(FieldCameraState *)&camera_request).mode = 15;
+            (*(FieldCameraState *)&camera_request).flags_02 = 0;
             result = 1;
         }
     }
@@ -4424,7 +4100,7 @@ int camera_look_mode_leave(void) {
  *   in a run
  */
 s32 camera_look_mode_enter(void) {
-    Fn8009578CRoute *route;
+    CameraLookModeEnterRoute *route;
     s32 result = 0;
     f32 height;
     Vec3f forward;
@@ -4432,30 +4108,30 @@ s32 camera_look_mode_enter(void) {
     s32 rotation[3];
 
     if (field_camera_init_state == 2) {
-        if ((*(Fn8009578CGate *)&field_camera_state).value_00 == 1 || (*(Fn8009578CGate *)&field_camera_state).value_00 == 9) {
-            if (((*(Fn8009578CFlags *)&event_flag_bits).flags_84 & 0x80000000) == 0 && ((*(Fn8009578CGate *)&field_camera_state).flags_02 & 8) == 0 &&
-                encounter_scheduler_state == 0 && actor_has_script_target((*(Fn8009578CRoute * *)&player_actor)) == 0 && player_script_held == 0) {
-                (*(Fn8009578CRequest *)&camera_request).mode_00 = 0xC;
-                (*(Fn8009578CRequest *)&camera_request).value_02 = 0;
-                (*(Fn8009578CRequest *)&camera_request).flag_01 = 0;
-                if ((*(Fn8009578CRoute * *)&player_actor) != 0) {
-                    route = (*(Fn8009578CRoute * *)&player_actor);
-                    if (actor_has_script_target(route) != 0 && route->link_1D8 != 0 && ((struct Fn8009578CLink *)skies_host_address(route->link_1D8))->target_08 != 0) {
-                        route = ((Fn8009578CRoute *)skies_host_address(((struct Fn8009578CLink *)skies_host_address(route->link_1D8))->target_08));
+        if ((*(FieldCameraGate *)&field_camera_state).value_00 == 1 || (*(FieldCameraGate *)&field_camera_state).value_00 == 9) {
+            if (((*(CameraLookModeEnterFlags *)&event_flag_bits).flags_84 & 0x80000000) == 0 && ((*(FieldCameraGate *)&field_camera_state).flags_02 & 8) == 0 &&
+                encounter_scheduler_state == 0 && actor_has_script_target((*(CameraLookModeEnterRoute * *)&player_actor)) == 0 && player_script_held == 0) {
+                (*(FieldCameraState *)&camera_request).mode = 0xC;
+                (*(FieldCameraState *)&camera_request).flags_02 = 0;
+                (*(FieldCameraState *)&camera_request).flag_01 = 0;
+                if ((*(CameraLookModeEnterRoute * *)&player_actor) != 0) {
+                    route = (*(CameraLookModeEnterRoute * *)&player_actor);
+                    if (actor_has_script_target(route) != 0 && route->link_1D8 != 0 && ((struct CameraLookModeEnterLink *)skies_host_address(route->link_1D8))->target_08 != 0) {
+                        route = ((CameraLookModeEnterRoute *)skies_host_address(((struct CameraLookModeEnterLink *)skies_host_address(route->link_1D8))->target_08));
                     }
                     rotation_turn_fixed_pair_reversed(&forward, &up, &route->rotation_44);
                 }
                 rotation_along_direction_with_roll(rotation, &forward, &up);
-                (*(Fn8009578CRequest *)&camera_request).value_02 |= 0x4000;
-                (*(Fn8009578CRequest *)&camera_request).rotation_40[0] = rotation[0];
-                (*(Fn8009578CRequest *)&camera_request).rotation_40[1] = rotation[1];
-                (*(Fn8009578CRequest *)&camera_request).rotation_40[2] = rotation[2];
+                (*(FieldCameraState *)&camera_request).flags_02 |= 0x4000;
+                (*(FieldCameraState *)&camera_request).rotation[0] = rotation[0];
+                (*(FieldCameraState *)&camera_request).rotation[1] = rotation[1];
+                (*(FieldCameraState *)&camera_request).rotation[2] = rotation[2];
                 height = player_variant_camera_value();
-                (*(Fn8009578CRequest *)&camera_request).value_02 |= 4;
-                (*(Fn8009578CRequest *)&camera_request).speed_10 = 0.0f;
-                (*(Fn8009578CRequest *)&camera_request).height_14 = height;
-                (*(Fn8009578CRequest *)&camera_request).scale_18 = 4.0f;
-                (*(Fn8009578CRequest *)&camera_request).flag_01 &= ~1;
+                (*(FieldCameraState *)&camera_request).flags_02 |= 4;
+                (*(FieldCameraState *)&camera_request).speed = 0.0f;
+                (*(FieldCameraState *)&camera_request).height = height;
+                (*(FieldCameraState *)&camera_request).scale = 4.0f;
+                (*(FieldCameraState *)&camera_request).flag_01 &= ~1;
                 result = 1;
             }
         }
@@ -4465,9 +4141,9 @@ s32 camera_look_mode_enter(void) {
 
 /* --- 0x80095910: follow camera step --- */
 
-#define ANCHOR(owner) ((struct Fn80095910Anchor *)HOST((owner)->anchor_1B8))
+#define ANCHOR(owner) ((struct CameraFollowStepAnchor *)HOST((owner)->anchor_1B8))
 
-#define TARGET(camera) ((CameraTarget80094E50 *)HOST((camera)->target_108))
+#define TARGET(camera) ((CameraFollowDispatchCameraTarget *)HOST((camera)->target_108))
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 /*
@@ -4498,14 +4174,14 @@ s32 camera_look_mode_enter(void) {
  */
 
 /* Follows the tracked object and returns the squared distance the camera target moved. */
-static inline f32 fn_80095910_track(Fn80095910Camera *camera, s32 *rotation)
+static inline f32 fn_80095910_track(CameraFollowStepCamera *camera, s32 *rotation)
 {
     f32 dy;
     f32 dx;
     f32 dz;
 
-    if ((*(Fn80095910Owner * *)&player_actor) != 0) {
-        camera_actor_pose((*(Fn80095910Owner * *)&player_actor), &camera->position_0C, rotation);
+    if ((*(CameraFollowStepOwner * *)&player_actor) != 0) {
+        camera_actor_pose((*(CameraFollowStepOwner * *)&player_actor), &camera->position_0C, rotation);
     }
     camera->yaw_3C = rotation[1] + 0x8000;
     dy = camera->previous_18.y - camera->position_0C.y;
@@ -4516,7 +4192,7 @@ static inline f32 fn_80095910_track(Fn80095910Camera *camera, s32 *rotation)
 }
 
 /* Keeps a point at least 12 units from the tracked object horizontally by raising it. */
-static inline void fn_80095910_lift(Fn80095910Camera *camera, Vec3f *point)
+static inline void fn_80095910_lift(CameraFollowStepCamera *camera, Vec3f *point)
 {
     f32 dy;
     f32 dx;
@@ -4542,11 +4218,11 @@ static inline void fn_80095910_lift(Fn80095910Camera *camera, Vec3f *point)
 extern int skies_camera_control(void);
 extern int skies_camera_control_apply(f32 *distance, s32 *angle, int input_allowed);
 
-void camera_follow_step(Fn80095910Camera *camera)
+void camera_follow_step(CameraFollowStepCamera *camera)
 {
     s32 rotation[3];
     Vec3f offset;
-    Fn80095910Query query;
+    CameraFollowStepQuery query;
     s32 reset;
     f32 dx;
     f32 dz;
@@ -4557,18 +4233,18 @@ void camera_follow_step(Fn80095910Camera *camera)
     s32 controlled;
     s32 settling;
 
-    if ((*(Fn80095910Owner * *)&player_actor)->anchor_1B8 != 0) {
-        if ((ANCHOR((*(Fn80095910Owner * *)&player_actor))->flags_24 & 0x1800) == 0x1800) {
+    if ((*(CameraFollowStepOwner * *)&player_actor)->anchor_1B8 != 0) {
+        if ((ANCHOR((*(CameraFollowStepOwner * *)&player_actor))->flags_24 & 0x1800) == 0x1800) {
             camera->flags_02 |= 0x20;
             return;
         }
         if (camera->flags_02 & 0x20) {
-            camera->x_7C = (*(Fn80095910Defaults *)&live_camera).x_10;
-            camera->y_80 = (*(Fn80095910Defaults *)&live_camera).y_14;
-            camera->z_84 = (*(Fn80095910Defaults *)&live_camera).z_18;
-            camera->value_88 = (u16)(*(Fn80095910Defaults *)&live_camera).value_1C;
-            camera->value_8C = (u16)(*(Fn80095910Defaults *)&live_camera).value_20;
-            camera->value_90 = (u16)(*(Fn80095910Defaults *)&live_camera).value_24;
+            camera->x_7C = (*(LiveCamera *)&live_camera).position.x;
+            camera->y_80 = (*(LiveCamera *)&live_camera).position.y;
+            camera->z_84 = (*(LiveCamera *)&live_camera).position.z;
+            camera->value_88 = (u16)(*(LiveCamera *)&live_camera).x_1C;
+            camera->value_8C = (u16)(*(LiveCamera *)&live_camera).field_20;
+            camera->value_90 = (u16)(*(LiveCamera *)&live_camera).c_24;
             camera->field_04 = 4;
             camera->field_06 = 6;
             camera->speed_DC = 0.5f;
@@ -4578,7 +4254,7 @@ void camera_follow_step(Fn80095910Camera *camera)
         }
     }
     controlled = 0;
-    if ((camera->flags_02 & 0x10) == 0 && actor_has_script_target((*(Fn80095910Owner * *)&player_actor)) == 0) {
+    if ((camera->flags_02 & 0x10) == 0 && actor_has_script_target((*(CameraFollowStepOwner * *)&player_actor)) == 0) {
         camera->handle_10C = camera_input_step(1);
         controlled = 1;
     }
@@ -4613,7 +4289,7 @@ void camera_follow_step(Fn80095910Camera *camera)
             if (settling) {
                 /* skies: --camera-control: standing still, the heading step keeps the old
                  * pitch and lets the distance only shrink; the full resolve takes the new. */
-                camera_follow_heading_resolve((Camera80094800 *)camera);
+                camera_follow_heading_resolve((CameraFollowHeadingStepCamera *)camera);
             } else {
                 camera_follow_heading_step(camera);
             }
@@ -4668,7 +4344,7 @@ void camera_follow_step(Fn80095910Camera *camera)
 
 /* --- 0x80095DFC: set up the follow camera mode --- */
 
-#define COLLISION(state) ((CameraTarget80094E50 *)HOST((state)->collision_108))
+#define COLLISION(state) ((CameraFollowDispatchCameraTarget *)HOST((state)->collision_108))
 
 /*
  * Departure from the decomp: the camera
@@ -4735,12 +4411,12 @@ void camera_follow_setup(MotionState *state, MotionInput *input)
     state->limit_d0 = (input->flags_02 & 0x800)
         ? input->limit_5c : 50.0f;
 
-    state->current_4C.x = (*(MotionDefaults *)&live_camera).x;
-    state->current_4C.y = (*(MotionDefaults *)&live_camera).y;
-    state->current_4C.z = (*(MotionDefaults *)&live_camera).z;
-    state->rotation_40[0] = (*(MotionDefaults *)&live_camera).a & 0xffff;
-    state->rotation_40[1] = (*(MotionDefaults *)&live_camera).b & 0xffff;
-    state->rotation_40[2] = (*(MotionDefaults *)&live_camera).c & 0xffff;
+    state->current_4C.x = (*(LiveCamera *)&live_camera).position.x;
+    state->current_4C.y = (*(LiveCamera *)&live_camera).position.y;
+    state->current_4C.z = (*(LiveCamera *)&live_camera).position.z;
+    state->rotation_40[0] = (*(LiveCamera *)&live_camera).x_1C & 0xffff;
+    state->rotation_40[1] = (*(LiveCamera *)&live_camera).field_20 & 0xffff;
+    state->rotation_40[2] = (*(LiveCamera *)&live_camera).c_24 & 0xffff;
 
     focus_y = state->position_ac.y + state->velocity_30.y;
     focus_x = state->position_ac.x;
@@ -4859,8 +4535,8 @@ void camera_update_set_mode7(u8 *arg0) {
 
 /* Setup-table entry (camera_kind_setup_handlers[0/14]): flags the target resource
    (0x8000) and sets motion mode word 7. */
-void camera_kind0_setup(Fn8009623CParent *arg0) {
-    Fn8009564CChild *child = (Fn8009564CChild *)HOST(arg0->child);
+void camera_kind0_setup(CameraKind0SetupParent *arg0) {
+    CameraKind12SetupChild *child = (CameraKind12SetupChild *)HOST(arg0->child);
 
     if (child != 0) {
         s16 flags = child->flags;
@@ -4889,24 +4565,24 @@ extern void skies_load_where_saved_camera_request(u8 *request);
  * Confirmed: traced in a run (the balcony of Alfonso's ship, route 101b: the walk takes kind 3
  *   from M06100 on the ladder; the load takes the scene's kind 1 aimed at the save room), 2026-11-20
  */
-void camera_apply_view_request(Fn80096260State *state, Fn80096260Input *input) {
+void camera_apply_view_request(CameraApplyViewRequestState *state, CameraApplyViewRequestInput *input) {
     Vec3f rotation;
     s16 zero = 0;
     skies_load_where_saved_camera_request((u8 *)input); /* skies: --load-where-saved (decision 0033) */
 
     state->field_08 = zero;
-    state->vec_4C.x = live_camera.x;
-    state->vec_4C.y = live_camera.y;
-    state->vec_4C.z = live_camera.z;
-    state->field_40 = live_camera.a & 0xFFFF;
-    state->field_44 = live_camera.b & 0xFFFF;
-    state->field_48 = live_camera.c & 0xFFFF;
-    state->vec_7C.x = live_camera.x;
-    state->vec_7C.y = live_camera.y;
-    state->vec_7C.z = live_camera.z;
-    state->field_88 = live_camera.a & 0xFFFF;
-    state->field_8C = live_camera.b & 0xFFFF;
-    state->field_90 = live_camera.c & 0xFFFF;
+    state->vec_4C.x = live_camera.position.x;
+    state->vec_4C.y = live_camera.position.y;
+    state->vec_4C.z = live_camera.position.z;
+    state->field_40 = live_camera.x_1C & 0xFFFF;
+    state->field_44 = live_camera.field_20 & 0xFFFF;
+    state->field_48 = live_camera.c_24 & 0xFFFF;
+    state->vec_7C.x = live_camera.position.x;
+    state->vec_7C.y = live_camera.position.y;
+    state->vec_7C.z = live_camera.position.z;
+    state->field_88 = live_camera.x_1C & 0xFFFF;
+    state->field_8C = live_camera.field_20 & 0xFFFF;
+    state->field_90 = live_camera.c_24 & 0xFFFF;
 
     /* Kinds 15 and above fall back to kind 0. */
     if ((s8)input->kind >= 0xF) {
@@ -4916,12 +4592,12 @@ void camera_apply_view_request(Fn80096260State *state, Fn80096260Input *input) {
     } else {
         camera_basis_to_rotation(state);
         state->kind = (s8)input->kind;
-        state->vec_64.x = live_camera.x;
-        state->vec_64.y = live_camera.y;
-        state->vec_64.z = live_camera.z;
-        state->field_70 = live_camera.a & 0xFFFF;
-        state->field_74 = live_camera.b & 0xFFFF;
-        state->field_78 = live_camera.c & 0xFFFF;
+        state->vec_64.x = live_camera.position.x;
+        state->vec_64.y = live_camera.position.y;
+        state->vec_64.z = live_camera.position.z;
+        state->field_70 = live_camera.x_1C & 0xFFFF;
+        state->field_74 = live_camera.field_20 & 0xFFFF;
+        state->field_78 = live_camera.c_24 & 0xFFFF;
 
         if (player_actor != 0) {
             camera_actor_pose(player_actor, &state->vec_0C, &rotation);
@@ -5005,11 +4681,11 @@ static void (*lbl_802E0004_80096570[16])(void) = {
     camera_free_look_step, worldmap_flying_camera, camera_update_set_mode7, camera_update_set_mode7,
 };
 
-static Fn80096570Template camera_capsule_template = { { 0.0f, -20.0f, 0.0f }, 0.0f, 5.0f, 0.0f, 5.0f };
+static CameraCapsuleTemplate camera_capsule_template = { { 0.0f, -20.0f, 0.0f }, 0.0f, 5.0f, 0.0f, 5.0f };
 
-#define RESOURCE(state) ((Fn80096570Resource *)HOST((state)->resource_108))
+#define RESOURCE(state) ((CameraStateInitResource *)HOST((state)->resource_108))
 
-#define MARKER_80096570(state) ((Fn80096570Resource *)HOST((state)->marker_128))
+#define MARKER_80096570(state) ((CameraStateInitResource *)HOST((state)->marker_128))
 
 /*
  * Departure from the decomp (camera_marker_sphere_template and camera_request are extern): the
@@ -5042,7 +4718,7 @@ static Fn80096570Template camera_capsule_template = { { 0.0f, -20.0f, 0.0f }, 0.
  * the camera request record, translation-unit-local in retail (one section
  * base). */
 
-void camera_state_init(Fn80096570Object *object, Fn80096570State *state)
+void camera_state_init(CameraStateInitObject *object, CameraStateInitState *state)
 {
     s16 mode;
 
@@ -5111,9 +4787,9 @@ void camera_state_init(Fn80096570Object *object, Fn80096570State *state)
         state->mode_00 = 0;
         state->field_0A = 0;
         if (field_stage_path[0] == 0) {
-            (*(Fn80096570CameraRequest *)&camera_request).mode_00 = 0xE;
-            (*(Fn80096570CameraRequest *)&camera_request).value_02 = 0;
-            (*(Fn80096570CameraRequest *)&camera_request).flag_01 = 0;
+            (*(FieldCameraState *)&camera_request).mode = 0xE;
+            (*(FieldCameraState *)&camera_request).flags_02_u16 = 0;
+            (*(FieldCameraState *)&camera_request).flag_01 = 0;
         }
         object->state_19 = 1;
     }
@@ -5133,7 +4809,7 @@ void camera_state_init(Fn80096570Object *object, Fn80096570State *state)
  * Side effects: writes the state.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void camera_motion_state_init(MotionState_800967F0* state, int first_wide, int second_wide) { u16 first = (u16)first_wide; u16 second = (u16)second_wide; /* skies: narrowed on entry, as on PowerPC */
+void camera_motion_state_init(CameraMotionStateInitMotionState* state, int first_wide, int second_wide) { u16 first = (u16)first_wide; u16 second = (u16)second_wide; /* skies: narrowed on entry, as on PowerPC */
     state->field_04 = first;
     state->field_06 = second;
     state->scalar_DC = 0.5f;
@@ -5167,7 +4843,7 @@ static inline int approach_angle_80096814(int current, int step, int target) {
     }
     return target;
 }
-static inline void ramp(Camera_80096814 *camera) {
+static inline void ramp(CameraStateUpdateCamera *camera) {
     if ((4.0f > camera->speed || camera->delay == 0) &&
         12.0f > camera->speed) {
         camera->speed += 0.5f;
@@ -5175,7 +4851,7 @@ static inline void ramp(Camera_80096814 *camera) {
     if (camera->turn_speed < 0x600) camera->turn_speed += 0x100;
     if (camera->delay > 0) camera->delay--;
 }
-static inline void follow_position(Camera_80096814 *camera) {
+static inline void follow_position(CameraStateUpdateCamera *camera) {
     if (vector_step_toward(&camera->position, &camera->target_position,
                     camera->speed, 8.0f) != 0) {
         camera->state = camera->next_state;
@@ -5185,7 +4861,7 @@ static inline void follow_position(Camera_80096814 *camera) {
     camera_submit_request(&camera->position, camera->rotation, camera->input);
     ramp(camera);
 }
-static inline void follow_rotation(Camera_80096814 *camera) {
+static inline void follow_rotation(CameraStateUpdateCamera *camera) {
     int rotation[3];
     int reached = vector_step_toward(&camera->position, &camera->target_position, camera->speed, 8.0f);
     camera->result = camera_rotation_from_basis(rotation, &camera->target, &camera->position, &camera->basis);
@@ -5197,7 +4873,7 @@ static inline void follow_rotation(Camera_80096814 *camera) {
     camera_submit_request(&camera->position, camera->rotation, camera->input);
     ramp(camera);
 }
-void camera_state_update(Camera_80096814 *camera) {
+void camera_state_update(CameraStateUpdateCamera *camera) {
     switch (camera->state) {
     case 1:
         camera->result = camera_negated_turn_angle(camera->target_rotation, &camera->basis);
@@ -5260,25 +4936,25 @@ void camera_state_update(Camera_80096814 *camera) {
  * resources, resets the request and selector, drops the state and kills the task.
  */
 
-void field_camera_task(Fn80096DA4Object *object) {
-    Fn80096DA4State *state = object->state_24;
+void field_camera_task(FieldCameraTaskObject *object) {
+    FieldCameraTaskState *state = object->state_24;
     s16 mode;
 
     if (camera_task_stopped != 0) {
         object->state_19 = 0xFF;
     } else {
         if (object->state_19 == 0xFE || object->state_19 == 0) {
-            if (((*(Fn80096DA4CameraRequest *)&camera_request).mode_00 < 0 && field_camera_init_state != 1) || player_actor == 0) {
+            if (((*(FieldCameraState *)&camera_request).mode_s8 < 0 && field_camera_init_state != 1) || player_actor == 0) {
                 return;
             }
             camera_state_init(object, state);
             state->field_12C = 0;
         }
-        if ((*(Fn80096DA4CameraRequest *)&camera_request).mode_00 >= 0) {
-            camera_apply_view_request(state, &(*(Fn80096DA4CameraRequest *)&camera_request));
-            (*(Fn80096DA4CameraRequest *)&camera_request).mode_00 = -1;
-            (*(Fn80096DA4CameraRequest *)&camera_request).value_02 = 0;
-            (*(Fn80096DA4CameraRequest *)&camera_request).flag_01 = 0;
+        if ((*(FieldCameraState *)&camera_request).mode_s8 >= 0) {
+            camera_apply_view_request(state, &(*(FieldCameraState *)&camera_request));
+            (*(FieldCameraState *)&camera_request).mode_s8 = -1;
+            (*(FieldCameraState *)&camera_request).flags_02 = 0;
+            (*(FieldCameraState *)&camera_request).flag_01 = 0;
         }
     }
 
@@ -5288,12 +4964,12 @@ void field_camera_task(Fn80096DA4Object *object) {
             state->field_08 = 0;
             object->state_19 = 2;
         } else {
-            state->vec_7C.x = live_camera.x;
-            state->vec_7C.y = live_camera.y;
-            state->vec_7C.z = live_camera.z;
-            state->field_88 = live_camera.a & 0xFFFF;
-            state->field_8C = live_camera.b & 0xFFFF;
-            state->field_90 = live_camera.c & 0xFFFF;
+            state->vec_7C.x = live_camera.position.x;
+            state->vec_7C.y = live_camera.position.y;
+            state->vec_7C.z = live_camera.position.z;
+            state->field_88 = live_camera.x_1C & 0xFFFF;
+            state->field_8C = live_camera.field_20 & 0xFFFF;
+            state->field_90 = live_camera.c_24 & 0xFFFF;
             state->field_12C = 7;
             camera_submit_request(&state->vec_7C, &state->field_88, &state->field_12C);
             break;
@@ -5306,12 +4982,12 @@ void field_camera_task(Fn80096DA4Object *object) {
             camera_state_update(state);
             state->field_12C = 3;
         } else {
-            state->vec_7C.x = live_camera.x;
-            state->vec_7C.y = live_camera.y;
-            state->vec_7C.z = live_camera.z;
-            state->field_88 = live_camera.a & 0xFFFF;
-            state->field_8C = live_camera.b & 0xFFFF;
-            state->field_90 = live_camera.c & 0xFFFF;
+            state->vec_7C.x = live_camera.position.x;
+            state->vec_7C.y = live_camera.position.y;
+            state->vec_7C.z = live_camera.position.z;
+            state->field_88 = live_camera.x_1C & 0xFFFF;
+            state->field_8C = live_camera.field_20 & 0xFFFF;
+            state->field_90 = live_camera.c_24 & 0xFFFF;
             camera_submit_request(&state->vec_7C, &state->field_88, &state->field_12C);
             object->state_19 = 1;
         }
@@ -5326,9 +5002,9 @@ void field_camera_task(Fn80096DA4Object *object) {
             state->marker_128 = 0;
         }
         field_camera_init_state = 0;
-        (*(Fn80096DA4CameraRequest *)&camera_request).mode_00 = -1;
-        (*(Fn80096DA4CameraRequest *)&camera_request).value_02 = 0;
-        (*(Fn80096DA4CameraRequest *)&camera_request).flag_01 = 0;
+        (*(FieldCameraState *)&camera_request).mode_s8 = -1;
+        (*(FieldCameraState *)&camera_request).flags_02 = 0;
+        (*(FieldCameraState *)&camera_request).flag_01 = 0;
         camera_task_stopped = 1;
         object->state_24 = 0;
         object->flags_18 |= 0x40;
@@ -5351,11 +5027,11 @@ void field_camera_task(Fn80096DA4Object *object) {
  *   field does to the camera is not worked out
  */
 void camera_request_set_opt1000_byte(int value_wide) { s8 value = (s8)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn8009701CState *state = &(*(Fn8009701CState *)&camera_request);
-    s32 flags = state->flags | 0x1000;
+    FieldCameraState *state = &(*(FieldCameraState *)&camera_request);
+    s32 flags = state->flags_02 | 0x1000;
 
-    state->value = value;
-    state->flags = flags;
+    state->value_60 = value;
+    state->flags_02 = flags;
 }
 
 /* --- 0x8009703C: camera request: set a 16-bit value and two scalars (each at least lbl_80348B80) --- */
@@ -5373,21 +5049,21 @@ void camera_request_set_opt1000_byte(int value_wide) { s8 value = (s8)value_wide
  *   field does to the camera is not worked out
  */
 void camera_request_set_opt1000_value_scalars(int value_wide, f32 scalar0, f32 scalar1) { s16 value = (s16)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn8009703CState* state = &(*(Fn8009703CState *)&camera_request);
+    FieldCameraState* state = &(*(FieldCameraState *)&camera_request);
     f32 threshold0 = 0.0f;
-    s16 flags = state->flags;
+    s16 flags = state->flags_02;
     int clamp0 = threshold0 >= scalar0;
 
-    state->value = value;
-    state->flags = flags | 0x1000;
+    state->value_60 = value;
+    state->flags_02 = flags | 0x1000;
     if (clamp0) {
         scalar0 = 1.0f;
     }
-    (*(Fn8009703CState *)&camera_request).scalar0 = scalar0;
+    (*(FieldCameraState *)&camera_request).scalar_54 = scalar0;
     if (1.0f > scalar1) {
         scalar1 = 1.0f;
     }
-    (*(Fn8009703CState *)&camera_request).scalar1 = scalar1;
+    (*(FieldCameraState *)&camera_request).scalar_5C = scalar1;
 }
 
 /* --- 0x80097094: camera request: set the value at +0x60 and the scalar at +0x64 --- */
@@ -5406,11 +5082,11 @@ void camera_request_set_opt1000_value_scalars(int value_wide, f32 scalar0, f32 s
  *   field does to the camera is not worked out
  */
 void camera_request_set_opt1000_value_scalar(int value_wide, f32 scalar) { s16 value = (s16)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    s16 flags = (*(Fn80097094State *)&camera_request).flags;
+    s16 flags = (*(FieldCameraState *)&camera_request).flags_02;
 
-    (*(Fn80097094State *)&camera_request).value = value;
-    (*(Fn80097094State *)&camera_request).flags = (u16)flags | 0x1000;
-    (*(Fn80097094State *)&camera_request).scalar = scalar;
+    (*(FieldCameraState *)&camera_request).value_60 = value;
+    (*(FieldCameraState *)&camera_request).flags_02 = (u16)flags | 0x1000;
+    (*(FieldCameraState *)&camera_request).scalar_64 = scalar;
 }
 
 /* --- 0x800970B4: camera request: set the values at +0x68 and +0x6A and the scalar at +0x6C --- */
@@ -5429,12 +5105,12 @@ void camera_request_set_opt1000_value_scalar(int value_wide, f32 scalar) { s16 v
  *   field does to the camera is not worked out
  */
 void camera_request_set_opt2000_values_scalar(int value0_wide, int value1_wide, f32 scalar) { s16 value0 = (s16)value0_wide; s16 value1 = (s16)value1_wide; /* skies: narrowed on entry, as on PowerPC */
-    s16 flags = (*(Fn800970B4State *)&camera_request).flags;
+    s16 flags = (*(FieldCameraState *)&camera_request).flags_02;
 
-    (*(Fn800970B4State *)&camera_request).value0 = value0;
-    (*(Fn800970B4State *)&camera_request).flags = (u16)flags | 0x2000;
-    (*(Fn800970B4State *)&camera_request).value1 = value1;
-    (*(Fn800970B4State *)&camera_request).scalar = scalar;
+    (*(FieldCameraState *)&camera_request).value0_68 = value0;
+    (*(FieldCameraState *)&camera_request).flags_02 = (u16)flags | 0x2000;
+    (*(FieldCameraState *)&camera_request).value1_6A = value1;
+    (*(FieldCameraState *)&camera_request).scalar_6C = scalar;
 }
 
 /* --- 0x800970D8: camera request: set the values at +0x60 and +0x62 and the scalar at +0x64 --- */
@@ -5453,12 +5129,12 @@ void camera_request_set_opt2000_values_scalar(int value0_wide, int value1_wide, 
  *   field does to the camera is not worked out
  */
 void camera_request_set_opt1000_values_scalar(int value0_wide, int value1_wide, f32 scalar) { s16 value0 = (s16)value0_wide; s16 value1 = (s16)value1_wide; /* skies: narrowed on entry, as on PowerPC */
-    s16 flags = (*(Fn800970D8State *)&camera_request).flags;
+    s16 flags = (*(FieldCameraState *)&camera_request).flags_02;
 
-    (*(Fn800970D8State *)&camera_request).value0 = value0;
-    (*(Fn800970D8State *)&camera_request).flags = (u16)flags | 0x1000;
-    (*(Fn800970D8State *)&camera_request).value1 = value1;
-    (*(Fn800970D8State *)&camera_request).scalar = scalar;
+    (*(FieldCameraState *)&camera_request).value_60 = value0;
+    (*(FieldCameraState *)&camera_request).flags_02 = (u16)flags | 0x1000;
+    (*(FieldCameraState *)&camera_request).value1_62 = value1;
+    (*(FieldCameraState *)&camera_request).scalar_64 = scalar;
 }
 
 /* --- 0x800970FC: camera request: set the scalar at +0x50 --- */
@@ -5477,10 +5153,10 @@ void camera_request_set_opt1000_values_scalar(int value0_wide, int value1_wide, 
  *   field does to the camera is not worked out
  */
 void camera_request_set_scalar50(f32 scalar) {
-    s16 flags = (*(Fn800970FCState *)&camera_request).flags;
+    s16 flags = (*(FieldCameraState *)&camera_request).flags_02;
 
-    (*(Fn800970FCState *)&camera_request).scalar = scalar;
-    (*(Fn800970FCState *)&camera_request).flags = (u16)flags | 0x80;
+    (*(FieldCameraState *)&camera_request).scalar_50 = scalar;
+    (*(FieldCameraState *)&camera_request).flags_02 = (u16)flags | 0x80;
 }
 
 /* --- 0x80097118: camera request: set the scalar at +0x4C --- */
@@ -5499,10 +5175,10 @@ void camera_request_set_scalar50(f32 scalar) {
  *   field does to the camera is not worked out
  */
 void camera_request_set_scalar4c(f32 scalar) {
-    s16 flags = (*(Fn80097118State *)&camera_request).flags;
+    s16 flags = (*(FieldCameraState *)&camera_request).flags_02;
 
-    (*(Fn80097118State *)&camera_request).scalar = scalar;
-    (*(Fn80097118State *)&camera_request).flags = (u16)flags | 0x40;
+    (*(FieldCameraState *)&camera_request).scalar = scalar;
+    (*(FieldCameraState *)&camera_request).flags_02 = (u16)flags | 0x40;
 }
 
 /* --- 0x80097134: camera request: set the angle at +0x5A --- */
@@ -5521,10 +5197,10 @@ void camera_request_set_scalar4c(f32 scalar) {
  *   field does to the camera is not worked out
  */
 void camera_request_set_angle(int value_wide) { s16 value = (s16)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    s16 flags = (*(Fn80097134State *)&camera_request).flags;
+    s16 flags = (*(FieldCameraState *)&camera_request).flags_02;
 
-    (*(Fn80097134State *)&camera_request).value = value;
-    (*(Fn80097134State *)&camera_request).flags = (u16)flags | 0x400;
+    (*(FieldCameraState *)&camera_request).value_5A = value;
+    (*(FieldCameraState *)&camera_request).flags_02 = (u16)flags | 0x400;
 }
 
 /* --- 0x80097150: camera request: set the value at +0x58 --- */
@@ -5543,10 +5219,10 @@ void camera_request_set_angle(int value_wide) { s16 value = (s16)value_wide; /* 
  *   field does to the camera is not worked out
  */
 void camera_request_set_value58(int value_wide) { s16 value = (s16)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    s16 flags = (*(Fn80097150State *)&camera_request).flags;
+    s16 flags = (*(FieldCameraState *)&camera_request).flags_02;
 
-    (*(Fn80097150State *)&camera_request).value = value;
-    (*(Fn80097150State *)&camera_request).flags = (u16)flags | 0x200;
+    (*(FieldCameraState *)&camera_request).value_58 = value;
+    (*(FieldCameraState *)&camera_request).flags_02 = (u16)flags | 0x200;
 }
 
 /* --- 0x8009716C: camera request: set the value at +0x62 --- */
@@ -5565,10 +5241,10 @@ void camera_request_set_value58(int value_wide) { s16 value = (s16)value_wide; /
  *   field does to the camera is not worked out
  */
 void camera_request_set_value62(int value_wide) { s16 value = (s16)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    s16 flags = (*(Fn8009716CState *)&camera_request).flags;
+    s16 flags = (*(FieldCameraState *)&camera_request).flags_02;
 
-    (*(Fn8009716CState *)&camera_request).value = value;
-    (*(Fn8009716CState *)&camera_request).flags = (u16)flags | 0x1000;
+    (*(FieldCameraState *)&camera_request).value1_62 = value;
+    (*(FieldCameraState *)&camera_request).flags_02 = (u16)flags | 0x1000;
 }
 
 /* --- 0x80097188: camera request: set the scalars at +0x54 and +0x5C --- */
@@ -5587,11 +5263,11 @@ void camera_request_set_value62(int value_wide) { s16 value = (s16)value_wide; /
  *   field does to the camera is not worked out
  */
 void camera_request_set_scalars54_5c(f32 scalar0, f32 scalar1) {
-    s16 flags = (*(Fn80097188State *)&camera_request).flags;
+    s16 flags = (*(FieldCameraState *)&camera_request).flags_02;
 
-    (*(Fn80097188State *)&camera_request).scalar0 = scalar0;
-    (*(Fn80097188State *)&camera_request).flags = (u16)flags | 0x800;
-    (*(Fn80097188State *)&camera_request).scalar1 = scalar1;
+    (*(FieldCameraState *)&camera_request).scalar_54 = scalar0;
+    (*(FieldCameraState *)&camera_request).flags_02 = (u16)flags | 0x800;
+    (*(FieldCameraState *)&camera_request).scalar_5C = scalar1;
 }
 
 /* --- 0x800971A8: camera request: set the limit at +0x5C --- */
@@ -5610,10 +5286,10 @@ void camera_request_set_scalars54_5c(f32 scalar0, f32 scalar1) {
  *   field does to the camera is not worked out
  */
 void camera_request_set_limit(f32 scalar) {
-    s16 flags = (*(Fn800971A8State *)&camera_request).flags;
+    s16 flags = (*(FieldCameraState *)&camera_request).flags_02;
 
-    (*(Fn800971A8State *)&camera_request).scalar = scalar;
-    (*(Fn800971A8State *)&camera_request).flags = (u16)flags | 0x800;
+    (*(FieldCameraState *)&camera_request).scalar_5C = scalar;
+    (*(FieldCameraState *)&camera_request).flags_02 = (u16)flags | 0x800;
 }
 
 /* --- 0x800971C4: camera request: set the scalar at +0x54 --- */
@@ -5632,10 +5308,10 @@ void camera_request_set_limit(f32 scalar) {
  *   field does to the camera is not worked out
  */
 void camera_request_set_scalar54(f32 scalar) {
-    s16 flags = (*(Fn800971C4State *)&camera_request).flags;
+    s16 flags = (*(FieldCameraState *)&camera_request).flags_02;
 
-    (*(Fn800971C4State *)&camera_request).scalar = scalar;
-    (*(Fn800971C4State *)&camera_request).flags = (u16)flags | 0x100;
+    (*(FieldCameraState *)&camera_request).scalar_54 = scalar;
+    (*(FieldCameraState *)&camera_request).flags_02 = (u16)flags | 0x100;
 }
 
 /* --- 0x800971E0: camera request: set the three words at +0x34 --- */
@@ -5654,12 +5330,12 @@ void camera_request_set_scalar54(f32 scalar) {
  *   field does to the camera is not worked out
  */
 void camera_request_set_words34(s32 value0, s32 value1, s32 value2) {
-    s16 flags = (*(Fn800971E0State *)&camera_request).flags;
+    s16 flags = (*(FieldCameraState *)&camera_request).flags_02;
 
-    (*(Fn800971E0State *)&camera_request).value0 = value0;
-    (*(Fn800971E0State *)&camera_request).flags = (u16)flags | 0x20;
-    (*(Fn800971E0State *)&camera_request).value1 = value1;
-    (*(Fn800971E0State *)&camera_request).value2 = value2;
+    (*(FieldCameraState *)&camera_request).value0_34 = value0;
+    (*(FieldCameraState *)&camera_request).flags_02 = (u16)flags | 0x20;
+    (*(FieldCameraState *)&camera_request).value1_38 = value1;
+    (*(FieldCameraState *)&camera_request).value2_3C = value2;
 }
 
 /* --- 0x80097204: camera request: set the vector at +0x28 --- */
@@ -5678,12 +5354,12 @@ void camera_request_set_words34(s32 value0, s32 value1, s32 value2) {
  *   field does to the camera is not worked out
  */
 void camera_request_set_vector28(f32 scalar0, f32 scalar1, f32 scalar2) {
-    s16 flags = (*(Fn80097204State *)&camera_request).flags;
+    s16 flags = (*(FieldCameraState *)&camera_request).flags_02;
 
-    (*(Fn80097204State *)&camera_request).scalar0 = scalar0;
-    (*(Fn80097204State *)&camera_request).flags = (u16)flags | 0x10;
-    (*(Fn80097204State *)&camera_request).scalar1 = scalar1;
-    (*(Fn80097204State *)&camera_request).scalar2 = scalar2;
+    (*(FieldCameraState *)&camera_request).scalar0_28 = scalar0;
+    (*(FieldCameraState *)&camera_request).flags_02 = (u16)flags | 0x10;
+    (*(FieldCameraState *)&camera_request).scalar1_2C = scalar1;
+    (*(FieldCameraState *)&camera_request).scalar2_30 = scalar2;
 }
 
 /* --- 0x80097228: camera request: set the vector at +0x1C --- */
@@ -5702,12 +5378,12 @@ void camera_request_set_vector28(f32 scalar0, f32 scalar1, f32 scalar2) {
  *   field does to the camera is not worked out
  */
 void camera_request_set_vector1c(f32 scalar0, f32 scalar1, f32 scalar2) {
-    s16 flags = (*(Fn80097228State *)&camera_request).flags;
+    s16 flags = (*(FieldCameraState *)&camera_request).flags_02;
 
-    (*(Fn80097228State *)&camera_request).scalar0 = scalar0;
-    (*(Fn80097228State *)&camera_request).flags = (u16)flags | 0x8;
-    (*(Fn80097228State *)&camera_request).scalar1 = scalar1;
-    (*(Fn80097228State *)&camera_request).scalar2 = scalar2;
+    (*(FieldCameraState *)&camera_request).scalar0_1C = scalar0;
+    (*(FieldCameraState *)&camera_request).flags_02 = (u16)flags | 0x8;
+    (*(FieldCameraState *)&camera_request).scalar1_20 = scalar1;
+    (*(FieldCameraState *)&camera_request).scalar2_24 = scalar2;
 }
 
 /* --- 0x8009724C: camera request: set the vector at +0x10 --- */
@@ -5726,12 +5402,12 @@ void camera_request_set_vector1c(f32 scalar0, f32 scalar1, f32 scalar2) {
  *   field does to the camera is not worked out
  */
 void camera_request_set_vector10(f32 scalar0, f32 scalar1, f32 scalar2) {
-    s16 flags = (*(Fn8009724CState *)&camera_request).flags;
+    s16 flags = (*(FieldCameraState *)&camera_request).flags_02;
 
-    (*(Fn8009724CState *)&camera_request).scalar0 = scalar0;
-    (*(Fn8009724CState *)&camera_request).flags = (u16)flags | 0x4;
-    (*(Fn8009724CState *)&camera_request).scalar1 = scalar1;
-    (*(Fn8009724CState *)&camera_request).scalar2 = scalar2;
+    (*(FieldCameraState *)&camera_request).speed = scalar0;
+    (*(FieldCameraState *)&camera_request).flags_02 = (u16)flags | 0x4;
+    (*(FieldCameraState *)&camera_request).height = scalar1;
+    (*(FieldCameraState *)&camera_request).scale = scalar2;
 }
 
 /* --- 0x80097270: camera request: set the eye vector at +0x04 --- */
@@ -5750,12 +5426,12 @@ void camera_request_set_vector10(f32 scalar0, f32 scalar1, f32 scalar2) {
  *   field does to the camera is not worked out
  */
 void camera_request_set_eye(f32 scalar0, f32 scalar1, f32 scalar2) {
-    s16 flags = (*(Fn80097270State *)&camera_request).flags;
+    s16 flags = (*(FieldCameraState *)&camera_request).flags_02;
 
-    (*(Fn80097270State *)&camera_request).scalar0 = scalar0;
-    (*(Fn80097270State *)&camera_request).flags = (u16)flags | 0x2;
-    (*(Fn80097270State *)&camera_request).scalar1 = scalar1;
-    (*(Fn80097270State *)&camera_request).scalar2 = scalar2;
+    (*(FieldCameraState *)&camera_request).scalar0_04 = scalar0;
+    (*(FieldCameraState *)&camera_request).flags_02 = (u16)flags | 0x2;
+    (*(FieldCameraState *)&camera_request).scalar1_08 = scalar1;
+    (*(FieldCameraState *)&camera_request).scalar2_0C = scalar2;
 }
 
 /* --- 0x80097294: starts a new view request of the given kind --- */
@@ -5763,11 +5439,11 @@ void camera_request_set_eye(f32 scalar0, f32 scalar1, f32 scalar2) {
 /* Starts a new view request of the given kind: stores the kind and clears
    the option halfword and flag byte of camera_request. */
 void camera_view_request_start(int value_wide) { u8 value = (u8)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn80097294State* state = &camera_request;
+    FieldCameraState* state = &camera_request;
 
-    state->value = value;
-    state->flags = 0;
-    state->byte1 = 0;
+    state->mode_s8 = value;
+    state->flags_02 = 0;
+    state->flag_01 = 0;
 }
 
 /* --- 0x800972AC: camera request: ask for kind 15 with no options --- */
@@ -5782,12 +5458,12 @@ void camera_view_request_start(int value_wide) { u8 value = (u8)value_wide; /* s
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 void camera_request_set_kind15(void) {
-    Fn80097294State* state = &camera_request;
+    FieldCameraState* state = &camera_request;
     u8 value = 0xF;
     s16 flags = 0;
 
-    state->value = value;
-    state->flags = flags;
+    state->mode_s8 = value;
+    state->flags_02 = flags;
 }
 
 /* --- 0x800972C4: clear the camera request --- */
@@ -5802,12 +5478,12 @@ void camera_request_set_kind15(void) {
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 void camera_request_clear(void) {
-    Fn80097294State* state = &camera_request;
+    FieldCameraState* state = &camera_request;
     s16 flags = 0;
 
-    state->value = -1;
-    state->flags = flags;
-    state->byte1 = 0;
+    state->mode_s8 = -1;
+    state->flags_02 = flags;
+    state->flag_01 = 0;
 }
 
 /* --- 0x800972E0: clears request flag 2 when enabled, sets it otherwise --- */
@@ -5815,9 +5491,9 @@ void camera_request_clear(void) {
 /* Clears request flag 2 when enabled, sets it otherwise. */
 void camera_request_flag2_set(int enabled_wide) { s8 enabled = (s8)enabled_wide; /* skies: narrowed on entry, as on PowerPC */
     if (enabled == 0) {
-        (*(Fn800972E0State *)&camera_request).flags |= 2;
+        (*(FieldCameraState *)&camera_request).flag_01_s8 |= 2;
     } else {
-        (*(Fn800972E0State *)&camera_request).flags &= ~2;
+        (*(FieldCameraState *)&camera_request).flag_01_s8 &= ~2;
     }
 }
 
@@ -5837,9 +5513,9 @@ void camera_request_flag2_set(int enabled_wide) { s8 enabled = (s8)enabled_wide;
  */
 void camera_request_set_flag0(int enabled_wide) { s8 enabled = (s8)enabled_wide; /* skies: narrowed on entry, as on PowerPC */
     if (enabled != 0) {
-        (*(Fn80097318State *)&camera_request).flags |= 1;
+        (*(FieldCameraState *)&camera_request).flag_01 |= 1;
     } else {
-        (*(Fn80097318State *)&camera_request).flags &= (u8)~1;
+        (*(FieldCameraState *)&camera_request).flag_01 &= (u8)~1;
     }
 }
 
@@ -5859,9 +5535,9 @@ void camera_request_set_flag0(int enabled_wide) { s8 enabled = (s8)enabled_wide;
  */
 void camera_set_enabled(int enabled) {
     if (enabled == 0) {
-        (*(Fn80097350State *)&field_camera_state).flags |= 8;
+        (*(FieldCameraGate *)&field_camera_state).flags_02 |= 8;
     } else {
-        (*(Fn80097350State *)&field_camera_state).flags &= ~8;
+        (*(FieldCameraGate *)&field_camera_state).flags_02 &= ~8;
     }
 }
 
@@ -5872,7 +5548,7 @@ void camera_set_enabled(int enabled) {
 /* Restores the camera mode snapshot taken by camera_basis_to_rotation (+0x16C..+0x1C8).
  * camera_apply_view_request calls it for requested kinds >= 15 ("return to previous mode").
  * Kinds 0 and 7 are not restorable and become kind 0. */
-void camera_basis_rebuild(Fn80097388State *state) {
+void camera_basis_rebuild(CameraBasisRebuildState *state) {
     s16 kind;
     u16 copy_100;
 
@@ -5924,7 +5600,7 @@ void camera_basis_rebuild(Fn80097388State *state) {
 
 /* Snapshots the current camera mode into +0x16C..+0x1C8 before camera_apply_view_request
  * switches to a new kind; camera_basis_rebuild restores it. */
-void camera_basis_to_rotation(Fn800974CCState *state) {
+void camera_basis_to_rotation(CameraBasisToRotationState *state) {
     s16 kind = state->kind;
 
     if (kind != 0) {
@@ -6001,8 +5677,8 @@ s32 camera_kind_current(void) {
     s32 result = -1;
 
     if (state == 2) {
-        Fn8009574CGate *record = &field_camera_state;
-        result = record->value;
+        FieldCameraGate *record = &field_camera_state;
+        result = record->value_00;
     }
     return (s8)result;
 }
@@ -6027,7 +5703,7 @@ void camera_task_request_shutdown(void) {
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 s32 field_camera_task_create(void) {
-    Fn8009766CNode *node;
+    FieldCameraTaskCreateNode *node;
     s32 result;
 
     if (camera_task_stopped == 0) {
@@ -6038,10 +5714,10 @@ s32 field_camera_task_create(void) {
     camera_both_triggers_latch = result;
     node = task_create_after_parent(task_layer6, field_camera_task);
     if (node != 0) {
-        node->field_24 = &(*(Fn8009766CState *)&field_camera_state);
+        node->field_24 = &(*(FieldCameraGate *)&field_camera_state);
         result = 1;
-        (*(Fn8009766CState *)&field_camera_state).field_108 = 0;
-        (*(Fn8009766CState *)&field_camera_state).field_128 = 0;
+        (*(FieldCameraGate *)&field_camera_state).field_108 = 0;
+        (*(FieldCameraGate *)&field_camera_state).field_128 = 0;
         camera_task_stopped = 0;
     }
 
@@ -6081,13 +5757,13 @@ void camera_request_reset_and_rearm(void) {
     s8 value = -1;
     s16 one = 1;
     s16 zero = 0;
-    Fn800976F8State *state = &(*(Fn800976F8State *)&camera_request);
+    FieldCameraState *state = &(*(FieldCameraState *)&camera_request);
 
-    state->value = value;
+    state->mode_s8 = value;
     field_camera_init_state = zero;
     camera_task_stopped = one;
-    state->flags = zero;
-    state->byte1 = zero;
+    state->flags_02 = zero;
+    state->flag_01 = zero;
 }
 
 /* --- 0x80097720: battle sound loader and music start --- */
@@ -6138,7 +5814,7 @@ s32 encounter_sound_loader(void)
         break;
     case 2:
         fn_8023A818(&encounter_stv_path, &encounter_stv_file_info);
-        encounter_stv_size = (encounter_stv_file_info.length_34 + 0x1F) & ~0x1F;
+        encounter_stv_size = (encounter_stv_file_info.length + 0x1F) & ~0x1F;
         encounter_stv_block = arena_allocate_tracked(encounter_stv_size);
         fn_8023AB88(&encounter_stv_file_info, encounter_stv_block, encounter_stv_size, 0, 0, 2);
         advance();
@@ -6223,7 +5899,7 @@ static inline void fn_80097a1c_body(void)
     battle_stv_random_family_name(&encounter_stv_path);
     encounter_stv_block = 0;
     encounter_samp_block = 0;
-    (*(u32 *)&encounter_samp_size) = (encounter_samp_file_info.length_34 + 0x1F) & ~0x1F;
+    (*(u32 *)&encounter_samp_size) = (encounter_samp_file_info.length + 0x1F) & ~0x1F;
     encounter_samp_block = arena_allocate_tracked((*(u32 *)&encounter_samp_size));
     fn_8023AB88(&encounter_samp_file_info, encounter_samp_block, (*(u32 *)&encounter_samp_size), 0, 0, 2);
 }
@@ -6370,15 +6046,15 @@ static void fn_80097B0C_polygons_to_host(u16 *cursor, u16 *end)
 
 static void fn_80097B0C_template_to_host(void)
 {
-    Fn80097B0CObject *object = (Fn80097B0CObject *)effect_template_object;
-    Fn80097B0CModel *model;
+    EncounterTransitionStepObject *object = (EncounterTransitionStepObject *)effect_template_object;
+    EncounterTransitionStepModel *model;
     u16 *polygons;
 
     if (fn_80097B0C_converted) {
         return;
     }
     fn_80097B0C_converted = 1;
-    model = (Fn80097B0CModel *)HOST(object->model_04);
+    model = (EncounterTransitionStepModel *)HOST(object->model_04);
     if (model == 0 || model->polygons_04 == 0) {
         return;
     }

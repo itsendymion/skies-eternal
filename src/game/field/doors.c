@@ -4,6 +4,8 @@
 
 #include "guest.h"
 #include "ground_pool.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef signed short s16;
 
@@ -14,35 +16,35 @@ typedef unsigned char u8;
 typedef float f32;
 typedef signed char s8;
 
-typedef struct Fn800D6618Entry {
+typedef struct TriggerObjectStepEntry {
     s32 kind_00;
     s32 identifier_04;
     u8 reserved_08[0x1C];
     u32 event_24;
-} Fn800D6618Entry;
+} TriggerObjectStepEntry;
 
-typedef struct Fn800D6618State Fn800D6618State;
-typedef struct Fn800D6618Task {
+typedef struct TriggerObjectStepState TriggerObjectStepState;
+typedef struct TriggerObjectStepTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800D6618State *state_24;
-} Fn800D6618Task;
+    TriggerObjectStepState *state_24;
+} TriggerObjectStepTask;
 
-typedef struct Fn800D6618Resource {
+typedef struct TriggerObjectStepResource {
     u8 pad_00[4];
     GuestPtr field_04;
     u8 pad_08[0x0C];
     s16 field_14;
     u16 field_16;
-} Fn800D6618Resource;
+} TriggerObjectStepResource;
 
-typedef struct Fn800D6618Group {
+typedef struct TriggerObjectStepGroup {
     u8 pad_00[0x10];
     GuestPtr resource_10;
-} Fn800D6618Group;
+} TriggerObjectStepGroup;
 
-typedef struct Fn800D6618State {
+typedef struct TriggerObjectStepState {
     u8 pad_000[0x38];
     f32 vector_038[3];
     u8 pad_044[0xC0];
@@ -52,14 +54,9 @@ typedef struct Fn800D6618State {
     GuestPtr resource_1BC;
     u8 pad_1C0[8];
     GuestPtr group_1C8;
-} Fn800D6618State;
+} TriggerObjectStepState;
 
-typedef struct Fn800D6618Global {
-    u8 pad_000[0x1BC];
-    GuestPtr resource_1BC;
-} Fn800D6618Global;
-
-typedef struct Fn800D6618Command {
+typedef struct TriggerObjectStepCommand {
     f32 value_00;
     f32 value_04;
     f32 value_08;
@@ -70,62 +67,56 @@ typedef struct Fn800D6618Command {
     f32 value_24;
     u32 value_28;
     u32 value_2C;
-} Fn800D6618Command;
+} TriggerObjectStepCommand;
 
-typedef struct Fn800D6974Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn800D6974Vec3;
-
-typedef struct Fn800D6974Matrix {
+typedef struct DoorActorMotionStartMatrix {
     f32 values[4][4];
-} Fn800D6974Matrix;
+} DoorActorMotionStartMatrix;
 
-typedef struct Fn800D6974Record {
+typedef struct DoorActorMotionStartRecord {
     s32 count_00;
     u8 pad_04[0x24];
     s32 phase_28;
     s32 phase_2C;
     s32 speed_30;
     s32 speed_34;
-} Fn800D6974Record;
+} DoorActorMotionStartRecord;
 
-typedef struct Fn800D6974Route {
+typedef struct DoorActorMotionStartRoute {
     s32 count_00;
     u8 pad_04[8];
     GuestPtr animation_0C;
     GuestPtr extra_10;
-} Fn800D6974Route;
+} DoorActorMotionStartRoute;
 
-typedef struct Fn800D6974Animation {
+typedef struct DoorActorMotionStartAnimation {
     u8 pad_00[4];
     u32 length_04;
-} Fn800D6974Animation;
+} DoorActorMotionStartAnimation;
 
-typedef struct Fn800D6974Context {
+typedef struct DoorActorMotionStartContext {
     u8 pad_00[0x10];
     GuestPtr record_10;
     u8 pad_14[8];
     GuestPtr route_1C;
-} Fn800D6974Context;
+} DoorActorMotionStartContext;
 
-typedef struct Fn800D6974Attached {
+typedef struct DoorActorMotionStartAttached {
     u8 pad_00[0x0C];
     GuestPtr animation_0C;
     f32 frame_10;
-} Fn800D6974Attached;
+} DoorActorMotionStartAttached;
 
-typedef struct Fn800D6974State {
+typedef struct DoorActorMotionStartState {
     u8 pad_000[0x38];
-    Fn800D6974Vec3 position_038;
+    Vec3f position_038;
     s32 rotation_044[3];
     u8 pad_050[0x0C];
-    Fn800D6974Vec3 direction_05C;
+    Vec3f direction_05C;
     u8 pad_068[0x4C];
-    Fn800D6974Vec3 offset_0B4;
+    Vec3f offset_0B4;
     u8 pad_0C0[0x98];
-    Fn800D6974Vec3 reference_158;
+    Vec3f reference_158;
     u8 pad_164[0x50];
     GuestPtr attached_1B4;
     u8 pad_1B8[0x10];
@@ -134,40 +125,40 @@ typedef struct Fn800D6974State {
     s8 branch_1EE;
     u8 pad_1EF[0x5D];
     f32 speed_24C;
-} Fn800D6974State;
+} DoorActorMotionStartState;
 
-typedef struct Fn800D6C04Record {
+typedef struct DoorMotionStartRecord {
     s32 count_00;
     u8 pad_04[0x24];
     s32 phase_28;
     u8 pad_2C[4];
     s32 speed_30;
-} Fn800D6C04Record;
+} DoorMotionStartRecord;
 
-typedef struct Fn800D6C04Route {
+typedef struct DoorMotionStartRoute {
     s32 count_00;
     u8 pad_04[8];
     GuestPtr animation_0C;
-} Fn800D6C04Route;
+} DoorMotionStartRoute;
 
-typedef struct Fn800D6E1CSub {
+typedef struct RouteObjectModeSetupSub {
     s32 state_00;
     char pad_04[0x18];
     s32 level_1C;
-} Fn800D6E1CSub;
+} RouteObjectModeSetupSub;
 
-typedef struct Fn800D6E1CRecord {
+typedef struct RouteObjectModeSetupRecord {
     char pad_00[0x08];
     u32 flags_08;
     GuestPtr sub_0C;
-} Fn800D6E1CRecord;
+} RouteObjectModeSetupRecord;
 
-typedef struct Fn800D6E1CItem {
+typedef struct RouteObjectModeSetupItem {
     char pad_00[0x04];
     u32 id_04;
-} Fn800D6E1CItem;
+} RouteObjectModeSetupItem;
 
-typedef struct Fn800D6E1CObject {
+typedef struct RouteObjectModeSetupObject {
     char pad_00[0x188];
     u32 flags_188;
     char pad_18C[0x3C];
@@ -177,34 +168,34 @@ typedef struct Fn800D6E1CObject {
     u8 flag_1ED;
     s8 level_1EE;
     s8 flag_1EF;
-} Fn800D6E1CObject;
+} RouteObjectModeSetupObject;
 
-typedef struct Fn800D701CList {
+typedef struct DoorActorAttachList {
     s32 count_00;
     s32 first_04;
     char pad_08[0x04];
     GuestPtr extra_0C;
-} Fn800D701CList;
+} DoorActorAttachList;
 
-typedef struct Fn800D701CItem {
+typedef struct DoorActorAttachItem {
     char pad_00[0x04];
     u32 id_04;
     char pad_08[0x08];
     GuestPtr entries_10;
     char pad_14[0x08];
     GuestPtr options_1C;
-} Fn800D701CItem;
+} DoorActorAttachItem;
 
-typedef struct Fn800D701CHandle {
+typedef struct DoorActorAttachHandle {
     char pad_00[0x1C];
     GuestPtr position_1C;
     char pad_20[0x04];
     GuestPtr rotation_24;
     GuestPtr extra_position_28;
     GuestPtr extra_rotation_2C;
-} Fn800D701CHandle;
+} DoorActorAttachHandle;
 
-typedef struct Fn800D701CObject {
+typedef struct DoorActorAttachObject {
     char pad_00[0x38];
     u8 position_38[0x0C];
     u8 rotation_44[0x70];
@@ -224,7 +215,7 @@ typedef struct Fn800D701CObject {
     f32 timer_250;
     char pad_254[0x08];
     GuestPtr secondary_25C;
-} Fn800D701CObject;
+} DoorActorAttachObject;
 
 typedef struct Record {
     s32 count_00;
@@ -249,17 +240,17 @@ typedef struct Attached {
     char pad_14[0x2A - 0x14];
     u16 identity_2A;
     char pad_2C[0x30 - 0x2C];
-    Fn800D6974Vec3 position_30;
+    Vec3f position_30;
 } Attached;
 
 typedef struct MotionState {
     char pad_000[0x38];
-    Fn800D6974Vec3 position_038;
+    Vec3f position_038;
     char pad_044[0x5C - 0x44];
     char orientation_05C[0xE4 - 0x5C];
     GuestPtr handle_0E4;
     char pad_0E8[0x158 - 0xE8];
-    Fn800D6974Vec3 reference_158;
+    Vec3f reference_158;
     char pad_164[0x188 - 0x164];
     s32 flags_188;
     char pad_18C[0x190 - 0x18C];
@@ -286,60 +277,52 @@ typedef struct MotionTask {
     MotionState *motion_24;
 } MotionTask;
 
-typedef struct WorldState {
-    char pad_000[0x38];
-    Fn800D6974Vec3 position_038;
-    char pad_044[0x1B8 - 0x44];
-    GuestPtr current_1B8;
-} WorldState;
-
 typedef struct SharedState {
     u8 pad_00[0x11];
     s8 mode_11;
 } SharedState;
 
-_Static_assert(__builtin_offsetof(Fn800D6618Task, state_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D6618Resource, field_04) == 0x04, "volume list pair word is retail +0x04");
-_Static_assert(__builtin_offsetof(Fn800D6618Resource, field_14) == 0x14 &&
-                   __builtin_offsetof(Fn800D6618Resource, field_16) == 0x16,
+_Static_assert(__builtin_offsetof(TriggerObjectStepTask, state_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(TriggerObjectStepResource, field_04) == 0x04, "volume list pair word is retail +0x04");
+_Static_assert(__builtin_offsetof(TriggerObjectStepResource, field_14) == 0x14 &&
+                   __builtin_offsetof(TriggerObjectStepResource, field_16) == 0x16,
                "volume list +0x14/+0x16 keep their retail offsets");
-_Static_assert(__builtin_offsetof(Fn800D6618Group, resource_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn800D6618State, transform_104) == 0x104, "actor +0x104 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D6618State, resource_1B4) == 0x1B4, "actor +0x1B4 slot is retail +0x1B4");
-_Static_assert(__builtin_offsetof(Fn800D6618State, resource_1BC) == 0x1BC, "actor volume list slot is retail +0x1BC");
-_Static_assert(__builtin_offsetof(Fn800D6618State, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn800D6618State) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D6618Global, resource_1BC) == 0x1BC, "actor volume list slot is retail +0x1BC");
-_Static_assert(__builtin_offsetof(Fn800D6974Route, animation_0C) == 0x0C, "record +0x1C list entries keep their retail offsets");
-_Static_assert(__builtin_offsetof(Fn800D6974Context, record_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn800D6974Context, route_1C) == 0x1C, "record +0x1C list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Fn800D6974Attached, animation_0C) == __builtin_offsetof(SkiesGroundNode, path_0C), "pool node path is retail +0x0C");
-_Static_assert(__builtin_offsetof(Fn800D6974Attached, frame_10) == __builtin_offsetof(SkiesGroundNode, frame_10), "pool node frame is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn800D6974State, reference_158) == 0x158, "actor +0x158 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D6974State, attached_1B4) == 0x1B4, "actor attached resource slot is retail +0x1B4");
-_Static_assert(__builtin_offsetof(Fn800D6974State, context_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800D6974State, branch_1EE) == 0x1EE, "actor +0x1EE keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D6974State, speed_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(sizeof(Fn800D6974State) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D6C04Route, animation_0C) == 0x0C, "record +0x1C list entries keep their retail offsets");
-_Static_assert(sizeof(Fn800D6E1CRecord) == 0x10, "a queue record is 0x10 bytes");
-_Static_assert(__builtin_offsetof(Fn800D6E1CObject, flags_188) == 0x188, "actor +0x188 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D6E1CObject, item_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800D6E1CObject, flag_1EF) == 0x1EF, "actor +0x1EF keeps its retail offset");
-_Static_assert(sizeof(Fn800D6E1CObject) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D701CList, extra_0C) == 0x0C, "record +0x1C list entries keep their retail offsets");
-_Static_assert(__builtin_offsetof(Fn800D701CItem, entries_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn800D701CItem, options_1C) == 0x1C, "record +0x1C list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Fn800D701CHandle, position_1C) == __builtin_offsetof(SkiesGroundNode, position_1C), "pool node position pointer is retail +0x1C");
-_Static_assert(__builtin_offsetof(Fn800D701CHandle, rotation_24) == __builtin_offsetof(SkiesGroundNode, rotation_24), "pool node rotation pointer is retail +0x24");
-_Static_assert(__builtin_offsetof(Fn800D701CHandle, extra_position_28) == __builtin_offsetof(SkiesGroundNode, position2_28), "pool node second position pointer is retail +0x28");
-_Static_assert(__builtin_offsetof(Fn800D701CHandle, extra_rotation_2C) == __builtin_offsetof(SkiesGroundNode, rotation2_2C), "pool node second rotation pointer is retail +0x2C");
-_Static_assert(__builtin_offsetof(Fn800D701CObject, mode_16C) == 0x16C, "actor +0x16C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D701CObject, handle_1B4) == 0x1B4, "actor attached resource slot is retail +0x1B4");
-_Static_assert(__builtin_offsetof(Fn800D701CObject, item_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800D701CObject, timer_250) == 0x250, "actor +0x250 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D701CObject, secondary_25C) == 0x25C, "actor secondary resource slot is retail +0x25C");
-_Static_assert(sizeof(Fn800D701CObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(TriggerObjectStepGroup, resource_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(TriggerObjectStepState, transform_104) == 0x104, "actor +0x104 keeps its retail offset");
+_Static_assert(__builtin_offsetof(TriggerObjectStepState, resource_1B4) == 0x1B4, "actor +0x1B4 slot is retail +0x1B4");
+_Static_assert(__builtin_offsetof(TriggerObjectStepState, resource_1BC) == 0x1BC, "actor volume list slot is retail +0x1BC");
+_Static_assert(__builtin_offsetof(TriggerObjectStepState, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(TriggerObjectStepState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(DoorActorMotionStartRoute, animation_0C) == 0x0C, "record +0x1C list entries keep their retail offsets");
+_Static_assert(__builtin_offsetof(DoorActorMotionStartContext, record_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(DoorActorMotionStartContext, route_1C) == 0x1C, "record +0x1C list is retail +0x1C");
+_Static_assert(__builtin_offsetof(DoorActorMotionStartAttached, animation_0C) == __builtin_offsetof(SkiesGroundNode, path_0C), "pool node path is retail +0x0C");
+_Static_assert(__builtin_offsetof(DoorActorMotionStartAttached, frame_10) == __builtin_offsetof(SkiesGroundNode, frame_10), "pool node frame is retail +0x10");
+_Static_assert(__builtin_offsetof(DoorActorMotionStartState, reference_158) == 0x158, "actor +0x158 keeps its retail offset");
+_Static_assert(__builtin_offsetof(DoorActorMotionStartState, attached_1B4) == 0x1B4, "actor attached resource slot is retail +0x1B4");
+_Static_assert(__builtin_offsetof(DoorActorMotionStartState, context_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(DoorActorMotionStartState, branch_1EE) == 0x1EE, "actor +0x1EE keeps its retail offset");
+_Static_assert(__builtin_offsetof(DoorActorMotionStartState, speed_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(sizeof(DoorActorMotionStartState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(DoorMotionStartRoute, animation_0C) == 0x0C, "record +0x1C list entries keep their retail offsets");
+_Static_assert(sizeof(RouteObjectModeSetupRecord) == 0x10, "a queue record is 0x10 bytes");
+_Static_assert(__builtin_offsetof(RouteObjectModeSetupObject, flags_188) == 0x188, "actor +0x188 keeps its retail offset");
+_Static_assert(__builtin_offsetof(RouteObjectModeSetupObject, item_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(RouteObjectModeSetupObject, flag_1EF) == 0x1EF, "actor +0x1EF keeps its retail offset");
+_Static_assert(sizeof(RouteObjectModeSetupObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(DoorActorAttachList, extra_0C) == 0x0C, "record +0x1C list entries keep their retail offsets");
+_Static_assert(__builtin_offsetof(DoorActorAttachItem, entries_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(DoorActorAttachItem, options_1C) == 0x1C, "record +0x1C list is retail +0x1C");
+_Static_assert(__builtin_offsetof(DoorActorAttachHandle, position_1C) == __builtin_offsetof(SkiesGroundNode, position_1C), "pool node position pointer is retail +0x1C");
+_Static_assert(__builtin_offsetof(DoorActorAttachHandle, rotation_24) == __builtin_offsetof(SkiesGroundNode, rotation_24), "pool node rotation pointer is retail +0x24");
+_Static_assert(__builtin_offsetof(DoorActorAttachHandle, extra_position_28) == __builtin_offsetof(SkiesGroundNode, position2_28), "pool node second position pointer is retail +0x28");
+_Static_assert(__builtin_offsetof(DoorActorAttachHandle, extra_rotation_2C) == __builtin_offsetof(SkiesGroundNode, rotation2_2C), "pool node second rotation pointer is retail +0x2C");
+_Static_assert(__builtin_offsetof(DoorActorAttachObject, mode_16C) == 0x16C, "actor +0x16C keeps its retail offset");
+_Static_assert(__builtin_offsetof(DoorActorAttachObject, handle_1B4) == 0x1B4, "actor attached resource slot is retail +0x1B4");
+_Static_assert(__builtin_offsetof(DoorActorAttachObject, item_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(DoorActorAttachObject, timer_250) == 0x250, "actor +0x250 keeps its retail offset");
+_Static_assert(__builtin_offsetof(DoorActorAttachObject, secondary_25C) == 0x25C, "actor secondary resource slot is retail +0x25C");
+_Static_assert(sizeof(DoorActorAttachObject) <= 0x270, "the actor payload is 0x270 bytes");
 _Static_assert(__builtin_offsetof(Context, record_10) == 0x10, "record parameter list is retail +0x10");
 _Static_assert(__builtin_offsetof(Attached, flags_06) == __builtin_offsetof(SkiesGroundNode, flags_06), "pool node flags are retail +0x06");
 _Static_assert(__builtin_offsetof(Attached, record_0C) == __builtin_offsetof(SkiesGroundNode, path_0C), "pool node path is retail +0x0C");
@@ -356,56 +339,55 @@ _Static_assert(sizeof(MotionState) <= 0x270, "the actor payload is 0x270 bytes")
 _Static_assert(__builtin_offsetof(MotionTask, state_19) == 0x19, "task state is +0x19 (task.h)");
 _Static_assert(__builtin_offsetof(MotionTask, initial_count_20) == 0x20, "task priority is +0x20 (task.h)");
 _Static_assert(__builtin_offsetof(MotionTask, motion_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(WorldState, current_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
 
-extern const Fn800D6974Vec3 lbl_802B15A0;
+extern const Vec3f lbl_802B15A0;
 extern s8 field_stage_path[];
 extern SharedState script_byte_variables;
-extern Fn800D6618Global *player_actor;
+extern FieldActor *player_actor;
 extern f32 lbl_80349520;
 
 extern void route_task_release_models(MotionTask *task);
 extern void object_textures_register(MotionState *state);
-extern Fn800D6E1CRecord *field_record_find_lowest(s32 kind, u32 id);
+extern RouteObjectModeSetupRecord *field_record_find_lowest(s32 kind, u32 id);
 extern int field_record_remove(u32 kind, u32 id, u32 value);
 extern int field_message_post(u32 type, u32 id, u32 value, u32 extra);
 extern s32 fade_layer_object_shown(MotionState *state);
-extern void route_nodes_order_by_distance(Fn800D6618Resource *left, Fn800D6618Resource *right);
-extern void route_task_release(Fn800D6618Task *task);
-extern u32 actor_has_script_target(Fn800D6618Global *global);
+extern void route_nodes_order_by_distance(TriggerObjectStepResource *left, TriggerObjectStepResource *right);
+extern void route_task_release(TriggerObjectStepTask *task);
+extern u32 actor_has_script_target(FieldActor *global);
 extern int words_blocks_equal(const signed char *left, const signed char *right, u32 count);
 extern void *words_copy_block(u8 *destination, u8 *source, u32 count);
 extern void route_object_draw_with_textures(MotionState *state);
-extern void actor_switch_motion(s32 target, Fn800D6974State *state, f32 phase);
-extern void motion_first_node_difference(Fn800D6974Vec3 *out, f32 first_frame, void *animation, f32 second_frame);
+extern void actor_switch_motion(s32 target, DoorActorMotionStartState *state, f32 phase);
+extern void motion_first_node_difference(Vec3f *out, f32 first_frame, void *animation, f32 second_frame);
 extern s32 script_object_queue_path_follow(u32 first, s32 second, void *command, ...);
 extern s32 script_task_queue_tag0d(u32 identifier);
-extern void collision_list_update_world(Fn800D6618Resource *resource);
-extern int collision_lists_touch(Fn800D6618Resource *left, Fn800D6618Resource *right);
-extern Fn800D6618Resource *collision_list_find_touching_id(int id, Fn800D6618Resource *excluded);
-extern void path_object_apply_frame(Fn800D6974Attached *attached);
-extern void pool_resource_set_matrices(Fn800D701CHandle *handle);
+extern void collision_list_update_world(TriggerObjectStepResource *resource);
+extern int collision_lists_touch(TriggerObjectStepResource *left, TriggerObjectStepResource *right);
+extern TriggerObjectStepResource *collision_list_find_touching_id(int id, TriggerObjectStepResource *excluded);
+extern void path_object_apply_frame(DoorActorMotionStartAttached *attached);
+extern void pool_resource_set_matrices(DoorActorAttachHandle *handle);
 extern void pool_resource_moved(Attached *attached);
 extern void resource_carry_point_two(void *destination, void *source, void *transform);
-extern Fn800D6618Resource *collision_resource_find(u32 first, int second);
-extern void render_matrix_transform_point(Fn800D6974Matrix *matrix, Fn800D6974Vec3 *source, Fn800D6974Vec3 *destination);
-extern void render_matrix_transform_direction(Fn800D6974Matrix *matrix, Fn800D6974Vec3 *source, Fn800D6974Vec3 *destination);
-extern f32 vector_dot_product(Fn800D6974Vec3 *delta, void *orientation);
-extern void render_matrix_rotate_zyx(Fn800D6974Matrix *matrix, s32 x, s32 y, s32 z);
-extern void render_matrix_translate(Fn800D6974Matrix *matrix, f32 x, f32 y, f32 z);
-extern void render_matrix_set_identity(Fn800D6974Matrix *matrix);
+extern TriggerObjectStepResource *collision_resource_find(u32 first, int second);
+extern void render_matrix_transform_point(DoorActorMotionStartMatrix *matrix, Vec3f *source, Vec3f *destination);
+extern void render_matrix_transform_direction(DoorActorMotionStartMatrix *matrix, Vec3f *source, Vec3f *destination);
+extern f32 vector_dot_product(Vec3f *delta, void *orientation);
+extern void render_matrix_rotate_zyx(DoorActorMotionStartMatrix *matrix, s32 x, s32 y, s32 z);
+extern void render_matrix_translate(DoorActorMotionStartMatrix *matrix, f32 x, f32 y, f32 z);
+extern void render_matrix_set_identity(DoorActorMotionStartMatrix *matrix);
 
-void trigger_object_step(Fn800D6618Task *task);
-void door_actor_motion_start(Fn800D6974State *state);
-void door_motion_start(Fn800D6974State *state);
-s32 route_object_mode_setup(Fn800D6E1CObject *object);
-s32 door_actor_attach(Fn800D701CObject *object);
+void trigger_object_step(TriggerObjectStepTask *task);
+void door_actor_motion_start(DoorActorMotionStartState *state);
+void door_motion_start(DoorActorMotionStartState *state);
+s32 route_object_mode_setup(RouteObjectModeSetupObject *object);
+s32 door_actor_attach(DoorActorAttachObject *object);
 void door_actor_task(MotionTask *task);
 int field_mode11_not_two(void);
 
 /* --- 0x800D6618: step a field object that the player's collision volume triggers --- */
 
-#define ENTRY(state) ((Fn800D6618Entry *)HOST(((Fn800D6618Group *)HOST((state)->group_1C8))->resource_10))
+#define ENTRY(state) ((TriggerObjectStepEntry *)HOST(((TriggerObjectStepGroup *)HOST((state)->group_1C8))->resource_10))
 
 /*
  * Departure from the decomp: the collision volume lists at the actor's +0x1BC (this
@@ -433,17 +415,17 @@ int field_mode11_not_two(void);
 
 enum { FN800D6618_COMMAND_MODE = 2 };
 
-void trigger_object_step(Fn800D6618Task *task)
+void trigger_object_step(TriggerObjectStepTask *task)
 {
-    Fn800D6618Task *object;
-    Fn800D6618State *state;
-    Fn800D6618Resource *resource;
-    Fn800D6618Entry *entry;
+    TriggerObjectStepTask *object;
+    TriggerObjectStepState *state;
+    TriggerObjectStepResource *resource;
+    TriggerObjectStepEntry *entry;
 
     object = task;
 
     state = object->state_24;
-    resource = (Fn800D6618Resource *)HOST(state->resource_1BC);
+    resource = (TriggerObjectStepResource *)HOST(state->resource_1BC);
 
     switch (object->state_19) {
     case 0: {
@@ -458,7 +440,7 @@ void trigger_object_step(Fn800D6618Task *task)
                         GUEST(collision_resource_find(0xFFFF, (u16)entry->identifier_04));
                 }
                 if (state->resource_1BC != 0) {
-                    ((Fn800D6618Resource *)HOST(state->resource_1BC))->field_16 = 0;
+                    ((TriggerObjectStepResource *)HOST(state->resource_1BC))->field_16 = 0;
                     active = 1;
                 }
             }
@@ -480,16 +462,16 @@ void trigger_object_step(Fn800D6618Task *task)
             words_copy_block(state->transform_104, (u8 *)state->vector_038, 0x0C);
             resource_carry_point_two(state->vector_038, state->vector_038, HOST(state->resource_1B4));
             if (words_blocks_equal((const signed char *)state->transform_104, (const signed char *)state->vector_038, 0x0C) == 0) {
-                collision_list_update_world((Fn800D6618Resource *)HOST(state->resource_1BC));
+                collision_list_update_world((TriggerObjectStepResource *)HOST(state->resource_1BC));
             }
         }
 
         if (resource->field_16 == 0) {
-            if (player_actor != 0 && player_actor->resource_1BC != 0 &&
-                collision_lists_touch(resource, (Fn800D6618Resource *)HOST(player_actor->resource_1BC)) != 0) {
-                Fn800D6618Resource *candidate = collision_list_find_touching_id(0x15, resource);
+            if (player_actor != 0 && player_actor->resource != 0 &&
+                collision_lists_touch(resource, (TriggerObjectStepResource *)HOST(player_actor->resource)) != 0) {
+                TriggerObjectStepResource *candidate = collision_list_find_touching_id(0x15, resource);
                 if (candidate != 0 &&
-                    collision_lists_touch(candidate, (Fn800D6618Resource *)HOST(player_actor->resource_1BC)) != 0) {
+                    collision_lists_touch(candidate, (TriggerObjectStepResource *)HOST(player_actor->resource)) != 0) {
                     route_nodes_order_by_distance(resource, candidate);
                 }
             }
@@ -501,7 +483,7 @@ void trigger_object_step(Fn800D6618Task *task)
 
         resource->field_14 = -0x8000;
         if (resource->field_16 == 1) {
-            Fn800D6618Command command;
+            TriggerObjectStepCommand command;
 
             entry = ENTRY(state);
             field_message_post(8, entry->event_24, 0x40000, 0);
@@ -537,10 +519,10 @@ void trigger_object_step(Fn800D6618Task *task)
         if (actor_has_script_target(player_actor) != 0) {
             break;
         }
-        resource = (Fn800D6618Resource *)HOST(state->resource_1BC);
+        resource = (TriggerObjectStepResource *)HOST(state->resource_1BC);
         resource->field_16 = 0;
         resource->field_14 = 0;
-        ((Fn800D6618Resource *)HOST(resource->field_04))->field_16 = 0;
+        ((TriggerObjectStepResource *)HOST(resource->field_04))->field_16 = 0;
         resource->field_04 = 0;
         field_message_post(8, ENTRY(state)->event_24, 0x50000, 0);
         object->state_19 = 1;
@@ -596,25 +578,25 @@ static inline void *fn_800D6974_valid(void *pointer)
     return result;
 }
 
-void door_actor_motion_start(Fn800D6974State *state)
+void door_actor_motion_start(DoorActorMotionStartState *state)
 {
-    Fn800D6974Matrix rotation;
-    Fn800D6974Matrix world;
-    Fn800D6974Vec3 position;
-    Fn800D6974Vec3 origin;
-    Fn800D6974Context *context;
-    Fn800D6974Animation *animation;
-    Fn800D6974Attached *attached;
-    Fn800D6974Record *record;
-    Fn800D6974Route *route;
+    DoorActorMotionStartMatrix rotation;
+    DoorActorMotionStartMatrix world;
+    Vec3f position;
+    Vec3f origin;
+    DoorActorMotionStartContext *context;
+    DoorActorMotionStartAnimation *animation;
+    DoorActorMotionStartAttached *attached;
+    DoorActorMotionStartRecord *record;
+    DoorActorMotionStartRoute *route;
     f32 speed;
     s32 value;
 
-    context = (Fn800D6974Context *)HOST(state->context_1C8);
-    attached = (Fn800D6974Attached *)HOST(state->attached_1B4);
-    route = (Fn800D6974Route *)HOST(context->route_1C);
+    context = (DoorActorMotionStartContext *)HOST(state->context_1C8);
+    attached = (DoorActorMotionStartAttached *)HOST(state->attached_1B4);
+    route = (DoorActorMotionStartRoute *)HOST(context->route_1C);
     animation = route->count_00 > 3 ? fn_800D6974_valid(HOST(route->extra_10)) : 0;
-    record = (Fn800D6974Record *)HOST(context->record_10);
+    record = (DoorActorMotionStartRecord *)HOST(context->record_10);
     if (animation != 0) {
         if (record->count_00 > 12) {
             value = record->speed_34;
@@ -695,23 +677,23 @@ void door_actor_motion_start(Fn800D6974State *state)
  *   address 4; docs/milestone-2-plan.md 5.4 names that null-page read, which this override keeps
  *   as retail does.
  */
-void door_motion_start(Fn800D6974State *state)
+void door_motion_start(DoorActorMotionStartState *state)
 {
-    Fn800D6974Matrix rotation;
-    Fn800D6974Matrix world;
-    Fn800D6974Vec3 position;
-    Fn800D6974Vec3 origin;
-    Fn800D6974Context *context;
-    Fn800D6974Animation *animation;
-    Fn800D6C04Record *record;
-    Fn800D6974Attached *attached;
-    Fn800D6C04Route *route;
+    DoorActorMotionStartMatrix rotation;
+    DoorActorMotionStartMatrix world;
+    Vec3f position;
+    Vec3f origin;
+    DoorActorMotionStartContext *context;
+    DoorActorMotionStartAnimation *animation;
+    DoorMotionStartRecord *record;
+    DoorActorMotionStartAttached *attached;
+    DoorMotionStartRoute *route;
     f32 speed;
     s32 value;
 
-    context = (Fn800D6974Context *)HOST(state->context_1C8);
-    attached = (Fn800D6974Attached *)HOST(state->attached_1B4);
-    record = (Fn800D6C04Record *)HOST(context->record_10);
+    context = (DoorActorMotionStartContext *)HOST(state->context_1C8);
+    attached = (DoorActorMotionStartAttached *)HOST(state->attached_1B4);
+    record = (DoorMotionStartRecord *)HOST(context->record_10);
 
     if (record->count_00 > 11) {
         value = record->speed_30;
@@ -719,7 +701,7 @@ void door_motion_start(Fn800D6974State *state)
         value = 100;
     }
     speed = 0.01f * (f32)value;
-    route = (Fn800D6C04Route *)HOST(context->route_1C);
+    route = (DoorMotionStartRoute *)HOST(context->route_1C);
     if (route->count_00 > 2) {
         animation = 0;
         if (route->animation_0C != 0) {
@@ -774,18 +756,18 @@ void door_motion_start(Fn800D6974State *state)
  * or clears bit 0 of +0x188 (4/5). It returns -1 without a record.
  */
 
-s32 route_object_mode_setup(Fn800D6E1CObject *object)
+s32 route_object_mode_setup(RouteObjectModeSetupObject *object)
 {
     s8 level;
     s32 result = -1;
-    Fn800D6E1CRecord *record;
-    Fn800D6E1CSub *sub;
+    RouteObjectModeSetupRecord *record;
+    RouteObjectModeSetupSub *sub;
     s8 mode;
     s32 value;
 
-    record = field_record_find_lowest(8, ((Fn800D6E1CItem *)HOST(object->item_1C8))->id_04);
+    record = field_record_find_lowest(8, ((RouteObjectModeSetupItem *)HOST(object->item_1C8))->id_04);
     if (record != 0) {
-        sub = (Fn800D6E1CSub *)HOST(record->sub_0C);
+        sub = (RouteObjectModeSetupSub *)HOST(record->sub_0C);
         if (sub != 0) {
             level = sub->level_1C == 0 ? object->level_1EE : sub->level_1C - 1;
             sub->state_00 = 2;
@@ -879,11 +861,11 @@ s32 route_object_mode_setup(Fn800D6E1CObject *object)
  * Returns the mode.
  */
 
-s32 door_actor_attach(Fn800D701CObject *object)
+s32 door_actor_attach(DoorActorAttachObject *object)
 {
-    Fn800D701CItem *item = (Fn800D701CItem *)HOST(object->item_1C8);
-    Fn800D701CHandle *handle;
-    Fn800D701CList *options;
+    DoorActorAttachItem *item = (DoorActorAttachItem *)HOST(object->item_1C8);
+    DoorActorAttachHandle *handle;
+    DoorActorAttachList *options;
     u32 extra;
     s32 value;
     s32 id;
@@ -892,13 +874,13 @@ s32 door_actor_attach(Fn800D701CObject *object)
     if (item == 0) {
         return 1;
     }
-    handle = ((Fn800D701CHandle * (*)(s32, u16))collision_resource_find)(0xFFFF, (u16)item->id_04);
+    handle = ((DoorActorAttachHandle * (*)(s32, u16))collision_resource_find)(0xFFFF, (u16)item->id_04);
     object->handle_1B4 = GUEST(handle);
     object->flag_1ED = object->flag_1EC = extra = 0;
     if (handle != 0) {
         handle->position_1C = GUEST(object->position_38);
         handle->rotation_24 = GUEST(object->rotation_44);
-        options = (Fn800D701CList *)HOST(item->options_1C);
+        options = (DoorActorAttachList *)HOST(item->options_1C);
         if (options->count_00 > 2 && options->extra_0C != 0) {
             extra = options->extra_0C;
         }
@@ -924,10 +906,10 @@ s32 door_actor_attach(Fn800D701CObject *object)
         }
         pool_resource_set_matrices(handle);
     }
-    if (((Fn800D701CList *)HOST(item->entries_10))->count_00 > 0) {
-        id = ((Fn800D701CList *)HOST(item->entries_10))->first_04;
+    if (((DoorActorAttachList *)HOST(item->entries_10))->count_00 > 0) {
+        id = ((DoorActorAttachList *)HOST(item->entries_10))->first_04;
         if (id >= 0) {
-            object->secondary_25C = GUEST(((Fn800D701CHandle * (*)(s32, u16))collision_resource_find)(0xFFFF, (u16)id));
+            object->secondary_25C = GUEST(((DoorActorAttachHandle * (*)(s32, u16))collision_resource_find)(0xFFFF, (u16)id));
         } else {
             object->secondary_25C = 0;
         }
@@ -983,7 +965,7 @@ static inline void update_attached_position(MotionState *state) {
 }
 
 void door_actor_task(MotionTask *task) {
-    Fn800D6974Vec3 delta;
+    Vec3f delta;
     f32 world_z;
     f32 world_y;
     f32 saved_frame_state1;
@@ -1064,8 +1046,8 @@ void door_actor_task(MotionTask *task) {
             task->state_19 = (u8) next_state_3;
         } else {
             use_alternate_state = 0;
-            if ((WorldState *) (*(WorldState * *)&player_actor) != NULL) {
-                current_attachment = (Attached *)HOST((*(WorldState * *)&player_actor)->current_1B8);
+            if ((FieldActor *) (*(FieldActor * *)&player_actor) != NULL) {
+                current_attachment = (Attached *)HOST((*(FieldActor * *)&player_actor)->collision);
                 if ((current_attachment != NULL) && ((u16) CONTEXT(state)->identity_04 != current_attachment->identity_2A)) {
                     use_alternate_state = 1;
                 }
@@ -1091,15 +1073,15 @@ void door_actor_task(MotionTask *task) {
         if (next_state_4 > 0) {
             task->state_19 = (u8) next_state_4;
         } else {
-            if ((WorldState *) (*(WorldState * *)&player_actor) == NULL) {
+            if ((FieldActor *) (*(FieldActor * *)&player_actor) == NULL) {
                 transition_ready = 0;
             } else {
-                current_target = (Attached *)HOST((*(WorldState * *)&player_actor)->current_1B8);
+                current_target = (Attached *)HOST((*(FieldActor * *)&player_actor)->collision);
                 transition_ready = 0;
                 if ((current_target != NULL) && ((u16) CONTEXT(state)->identity_04 == current_target->identity_2A)) {
-                    world_y = (*(WorldState * *)&player_actor)->position_038.y;
-                    world_z = (*(WorldState * *)&player_actor)->position_038.z;
-                    delta.x = (*(WorldState * *)&player_actor)->position_038.x - state->reference_158.x;
+                    world_y = (*(FieldActor * *)&player_actor)->position.y;
+                    world_z = (*(FieldActor * *)&player_actor)->position.z;
+                    delta.x = (*(FieldActor * *)&player_actor)->position.x - state->reference_158.x;
                     delta.y = world_y - state->reference_158.y;
                     delta.z = world_z - state->reference_158.z;
                     if (0.0f < vector_dot_product(&delta, state->orientation_05C)) {

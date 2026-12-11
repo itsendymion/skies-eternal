@@ -46,7 +46,7 @@ should have been, and each paid for itself within days.
 
 ### Repository and rules
 
-- **The agent guide (`CLAUDE.md`) with hard rules**: the decomp is read-only; no retail
+- **The agent guide (`AGENTS.md`) with hard rules**: the decomp is read-only; no retail
   data in git; generated files are regenerated, never edited; a commit either moves
   code or changes behaviour, never both.
 - **Decision records** (`docs/decisions/NNNN-title.md`) from the first choice. Thirty

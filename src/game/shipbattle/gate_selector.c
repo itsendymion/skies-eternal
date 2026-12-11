@@ -6,6 +6,8 @@
 #include "display_control.h"
 #include "ship_route.h"
 #include "task.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef signed char s8;
 typedef signed short s16;
@@ -16,41 +18,17 @@ typedef unsigned int u32;
 typedef float f32;
 typedef double f64;
 
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-
-typedef struct Fn80124634Table {
+typedef struct ShipSelectorEventProbeAndToggleTable {
     s32 count_00;
     u32 entries_04[1];
-} Fn80124634Table;
+} ShipSelectorEventProbeAndToggleTable;
 
-typedef struct Fn80124634Container {
+typedef struct ShipSelectorEventProbeAndToggleContainer {
     u8 pad_00[0x1C];
-    unsigned int table_1C /* guest address: Fn80124634Table * */;
-} Fn80124634Container;
+    unsigned int table_1C /* guest address: ShipSelectorEventProbeAndToggleTable * */;
+} ShipSelectorEventProbeAndToggleContainer;
 
-typedef struct Fn80124634State {
-    u8 pad_000[0x38];
-    Vec3f position_38;
-    u8 pad_044[0xA4];
-    u32 current_E8;
-    u8 pad_0EC[4];
-    u32 previous_F0;
-    u8 pad_0F4[0x98];
-    f32 time_18C;
-    u8 pad_190[8];
-    s32 field_198;
-    s32 field_19C;
-    f32 previous_time_1A0;
-    f32 start_time_1A4;
-    u8 pad_1A8[0x20];
-    unsigned int container_1C8 /* guest address: Fn80124634Container * */;
-} Fn80124634State;
-
-typedef struct Fn80124634Event {
+typedef struct ShipSelectorEventProbeAndToggleEvent {
     u8 pad_00[4];
     s8 kind_04;
     s8 enabled_05;
@@ -64,23 +42,23 @@ typedef struct Fn80124634Event {
     s16 done_34;
     u8 pad_36[0x1E];
     Vec3f target_54;
-} Fn80124634Event;
+} ShipSelectorEventProbeAndToggleEvent;
 
-typedef struct Fn80124634Global {
+typedef struct ShipSelectorEventProbeAndToggleGlobal {
     u8 pad_00[0xC0];
     s8 flag_C0;
-} Fn80124634Global;
+} ShipSelectorEventProbeAndToggleGlobal;
 
-typedef struct Fn80124634Basis {
+typedef struct ShipSelectorEventProbeAndToggleBasis {
     Vec3f position;
     s32 angles[3];
     u8 pad_18[0x0C];
-} Fn80124634Basis;
+} ShipSelectorEventProbeAndToggleBasis;
 
-typedef struct Fn80124634Probe {
+typedef struct ShipSelectorEventProbeAndToggleProbe {
     Vec3f saved;
-    Fn80124634Basis basis;
-} Fn80124634Probe;
+    ShipSelectorEventProbeAndToggleBasis basis;
+} ShipSelectorEventProbeAndToggleProbe;
 
 typedef struct EventState {
     char pad_00[0x04];
@@ -89,51 +67,25 @@ typedef struct EventState {
     s16 field_34;
 } EventState;
 
-typedef struct Fn801248C4Output {
+typedef struct ShipGateDrawProbePoseOutput {
     f32 x;
     f32 y;
     f32 z;
     s32 rotation[3];
     u8 pad_18[0x0C];
-} Fn801248C4Output;
+} ShipGateDrawProbePoseOutput;
 
-typedef struct Fn801248C4Link {
+typedef struct ShipGateDrawProbePoseLink {
     u8 pad_00[0x08];
     GuestPtr entries_08;
-} Fn801248C4Link;
+} ShipGateDrawProbePoseLink;
 
-typedef struct Fn801248C4Owner {
+typedef struct ShipGateDrawProbePoseOwner {
     u8 pad_00[0x14];
     GuestPtr link_14;
-} Fn801248C4Owner;
+} ShipGateDrawProbePoseOwner;
 
-typedef struct Fn801248C4Actor {
-    u8 pad_00[0x1C];
-    f32 scale_1C;
-    u8 pad_20[0x18];
-    Vec3f position_38;
-    u8 pad_44[0x0C];
-    f32 tint_50;
-    f32 tint_54;
-    f32 tint_58;
-    u8 pad_5C[0x58];
-    Vec3f offset_B4;
-    s32 angle_C0;
-    s32 angle_C4;
-    s32 angle_C8;
-    u8 pad_CC[0x18];
-    GuestPtr model_E4;
-    GuestPtr animation_E8;
-    u8 pad_EC[0x80];
-    s16 frame_16C;
-    s16 step_16E;
-    u8 pad_170[0x1C];
-    f32 time_18C;
-    u8 pad_190[0x38];
-    GuestPtr owner_1C8;
-} Fn801248C4Actor;
-
-typedef struct Fn80124A7CState {
+typedef struct ShipSelectorEventBobStepState {
     u8 pad_00[0x50];
     f32 field_50;
     u8 pad_54[0x04];
@@ -142,21 +94,16 @@ typedef struct Fn80124A7CState {
     f32 field_B8;
     u8 pad_BC[0xD0];
     f32 field_18C;
-} Fn80124A7CState;
+} ShipSelectorEventBobStepState;
 
-typedef struct Fn80124A7CEvent {
+typedef struct ShipSelectorEventBobStepEvent {
     u8 pad_00[0x05];
     s8 state_05;
     u8 pad_06[0x2A];
     s16 count_30;
-} Fn80124A7CEvent;
+} ShipSelectorEventBobStepEvent;
 
-typedef struct Fn80124C68Context {
-    u8 pad_000[0xE8];
-    GuestPtr float_state_0E8;
-} Fn80124C68Context;
-
-typedef struct Fn80124C68Object {
+typedef struct ShipSelectorDrawActorObject {
     s32 state_00;
     u8 pad_04[0x03];
     s8 flag_07;
@@ -166,7 +113,7 @@ typedef struct Fn80124C68Object {
     s32 rank_134;
     u8 pad_138[0x04];
     void *buffer_13C;
-} Fn80124C68Object;
+} ShipSelectorDrawActorObject;
 
 typedef s32 Angles[3];
 
@@ -283,26 +230,26 @@ typedef struct SelectionState {
     s8 selected;
 } SelectionState;
 
-typedef struct Fn801253E8Basis {
+typedef struct ShipMapCursorStateStepBasis {
     f32 values[9];
-} Fn801253E8Basis;
+} ShipMapCursorStateStepBasis;
 
-typedef struct Fn801253E8Link {
+typedef struct ShipMapCursorStateStepLink {
     u8 pad_00[4];
     u32 count_04;
-} Fn801253E8Link;
+} ShipMapCursorStateStepLink;
 
-typedef struct Fn801253E8Object {
+typedef struct ShipMapCursorStateStepObject {
     u8 pad_00[0x38];
     f32 position_38[3];
     u8 pad_44[0xA4];
-    unsigned int link_E8 /* guest address: Fn801253E8Link * */;
+    unsigned int link_E8 /* guest address: ShipMapCursorStateStepLink * */;
     u8 pad_EC[0xA0];
     f32 limit_18C;
     f32 scale_190;
-} Fn801253E8Object;
+} ShipMapCursorStateStepObject;
 
-typedef struct Fn801253E8Record {
+typedef struct ShipMapCursorStateStepRecord {
     u8 pad_00[4];
     s8 kind_04;
     s8 active_05;
@@ -319,19 +266,19 @@ typedef struct Fn801253E8Record {
     f32 offset_130;
     u8 pad_134[4];
     s32 pending_138;
-} Fn801253E8Record;
+} ShipMapCursorStateStepRecord;
 
-typedef struct Fn801253E8State {
+typedef struct ShipMapCursorStateStepState {
     u8 pad_00[0xC0];
     u8 moved_C0;
-} Fn801253E8State;
+} ShipMapCursorStateStepState;
 
-typedef struct Fn80125820Object {
+typedef struct ShipRecordSyncPositionObject {
     u8 pad_00[0x38];
     f32 position_38[3];
-} Fn80125820Object;
+} ShipRecordSyncPositionObject;
 
-typedef struct Fn80125820Record {
+typedef struct ShipRecordSyncPositionRecord {
     u8 pad_00[5];
     s8 active_05;
     u8 pad_06[4];
@@ -344,33 +291,33 @@ typedef struct Fn80125820Record {
     f32 position_38[3];
     u8 pad_44[0xDC];
     f32 angle_120;
-} Fn80125820Record;
+} ShipRecordSyncPositionRecord;
 
-typedef struct Fn80125820State {
+typedef struct ShipRecordSyncPositionState {
     u8 pad_00[0xC0];
     s8 moved_C0;
-} Fn80125820State;
+} ShipRecordSyncPositionState;
 
-typedef struct Fn80125B60Target {
+typedef struct ShipSelectorAdvanceToWantedRowTarget {
     char pad_00[0x04];
     u32 value_04;
-} Fn80125B60Target;
+} ShipSelectorAdvanceToWantedRowTarget;
 
-typedef struct Fn80125B60Owner {
+typedef struct ShipSelectorAdvanceToWantedRowOwner {
     char pad_00[0xE8];
-    unsigned int target_E8 /* guest address: Fn80125B60Target * */;
+    unsigned int target_E8 /* guest address: ShipSelectorAdvanceToWantedRowTarget * */;
     char pad_EC[0xA0];
     f32 limit_18C;
     f32 scale_190;
-} Fn80125B60Owner;
+} ShipSelectorAdvanceToWantedRowOwner;
 
-typedef struct Fn80125B60Table {
+typedef struct ShipSelectorAdvanceToWantedRowTable {
     s8 rows_00[0xC0];
     f32 rate_C0;
     f32 offset_C4;
-} Fn80125B60Table;
+} ShipSelectorAdvanceToWantedRowTable;
 
-typedef struct Fn80125B60State {
+typedef struct ShipSelectorAdvanceToWantedRowState {
     char pad_00[0x05];
     s8 current_05;
     s8 wanted_06;
@@ -385,10 +332,10 @@ typedef struct Fn80125B60State {
     char pad_18[0x02];
     s16 field_1A;
     char pad_1C[0x50];
-    Fn80125B60Table table_6C;
-} Fn80125B60State;
+    ShipSelectorAdvanceToWantedRowTable table_6C;
+} ShipSelectorAdvanceToWantedRowState;
 
-typedef struct Fn80125B60State_80125B60 {
+typedef struct ShipSelectorAdvanceToWantedRowShipSelectorAdvanceToWantedRowState {
     char pad_00[0x05];
     s8 current_05;
     s8 wanted_06;
@@ -402,58 +349,42 @@ typedef struct Fn80125B60State_80125B60 {
     char pad_18[0x02];
     s16 field_1A;
     char pad_1C[0x50];
-    Fn80125B60Table table_6C;
-} Fn80125B60State_80125B60;
+    ShipSelectorAdvanceToWantedRowTable table_6C;
+} ShipSelectorAdvanceToWantedRowShipSelectorAdvanceToWantedRowState;
 
-typedef struct Fn80125C90Record {
+typedef struct ShipSelectorResourcesFreeRecord {
     void *first;
     void *second;
     u8 *nested;
     void *optional;
-} Fn80125C90Record;
+} ShipSelectorResourcesFreeRecord;
 
-typedef struct Fn80125D40Params {
+typedef struct ShipSelectorCreateWorkSlotParams {
     s32 count_00;
     s32 values_04[15];
-} Fn80125D40Params;
+} ShipSelectorCreateWorkSlotParams;
 
-typedef struct Fn80125D40Source {
+typedef struct ShipSelectorCreateWorkSlotSource {
     u8 pad_00[0x10];
     GuestPtr params_10;
-} Fn80125D40Source;
+} ShipSelectorCreateWorkSlotSource;
 
-typedef struct Fn80125D40Route {
-    u8 pad_000[0x100];
-    GuestPtr model_100;
-    u8 pad_104[0x76];
-    u16 id_17A;
-    u8 pad_17C[0x4C];
-    GuestPtr source_1C8;
-    u8 pad_1CC[0x18];
-    GuestPtr model_1E4;
-    GuestPtr leader_1E8;
-    u8 pad_1EC[0x50];
-    GuestPtr slot_23C;
-    GuestPtr anchor_240;
-    u8 pad_244[0x2C];
-} Fn80125D40Route;
-
-typedef struct Fn80125D40Spec {
+typedef struct ShipSelectorCreateWorkSlotSpec {
     u8 pad_00[4];
     s8 kind_04;
-} Fn80125D40Spec;
+} ShipSelectorCreateWorkSlotSpec;
 
-typedef struct Fn80125D40LeaderRoute {
+typedef struct ShipSelectorCreateWorkSlotLeaderRoute {
     u8 pad_000[0x23C];
     GuestPtr spec_23C;
-} Fn80125D40LeaderRoute;
+} ShipSelectorCreateWorkSlotLeaderRoute;
 
-typedef struct Fn80125D40Leader {
+typedef struct ShipSelectorCreateWorkSlotLeader {
     u8 pad_00[0x24];
-    Fn80125D40LeaderRoute *route_24;
-} Fn80125D40Leader;
+    ShipSelectorCreateWorkSlotLeaderRoute *route_24;
+} ShipSelectorCreateWorkSlotLeader;
 
-typedef struct Fn80125D40Object {
+typedef struct ShipSelectorCreateWorkSlotObject {
     s32 value_00;
     s8 kind_04;
     s8 active_05;
@@ -464,38 +395,38 @@ typedef struct Fn80125D40Object {
     u8 pad_22[2];
     u32 flags_24;
     u32 saved_28;
-} Fn80125D40Object;
+} ShipSelectorCreateWorkSlotObject;
 
-typedef struct Fn80125D40Motion {
+typedef struct ShipSelectorCreateWorkSlotMotion {
     s32 value_00;
     f32 value_04;
     f32 value_08;
     f32 value_0C;
     f32 value_10;
-} Fn80125D40Motion;
+} ShipSelectorCreateWorkSlotMotion;
 
-typedef struct Fn80125D40Slot {
-    Fn80125D40Object *object_00;
+typedef struct ShipSelectorCreateWorkSlotSlot {
+    ShipSelectorCreateWorkSlotObject *object_00;
     void *transform_04;
-    Fn80125D40Motion *motion_08;
+    ShipSelectorCreateWorkSlotMotion *motion_08;
     void *effect_0C;
-} Fn80125D40Slot;
+} ShipSelectorCreateWorkSlotSlot;
 
-typedef struct Fn80125D40Table {
+typedef struct ShipSelectorCreateWorkSlotTable {
     u8 pad_000[0x2D4];
     s8 mode_2D4;
-} Fn80125D40Table;
+} ShipSelectorCreateWorkSlotTable;
 
-typedef struct Fn80126014State {
+typedef struct ShipSelectorDispatchUpdatesState {
     u8 pad_00[0x10];
     s16 mode_10;
     u8 pad_12[2];
     s16 active_14;
     u8 pad_16[0x0A];
     s16 enabled_20;
-} Fn80126014State;
+} ShipSelectorDispatchUpdatesState;
 
-typedef struct Fn80126014Output {
+typedef struct ShipSelectorDispatchUpdatesOutput {
     u8 pad_00[0x12];
     s8 active_12;
     s8 code_13;
@@ -507,7 +438,7 @@ typedef struct Fn80126014Output {
     u32 flags_24;
     u8 pad_28[0xF0];
     s8 table_118[1];
-} Fn80126014Output;
+} ShipSelectorDispatchUpdatesOutput;
 
 typedef struct Animation {
     u32 unknown_00;
@@ -519,7 +450,7 @@ typedef struct Container {
     GuestPtr table_1C;
 } Container;
 
-typedef struct Object_80126118 {
+typedef struct ShipSelectorStepMotionSequenceObject {
     u8 unknown_000[0xE8];
     GuestPtr animation_E8;
     u8 unknown_0EC[4];
@@ -534,7 +465,7 @@ typedef struct Object_80126118 {
     f32 start_frame_1A4;
     u8 unknown_1A8[0x20];
     GuestPtr container_1C8;
-} Object_80126118;
+} ShipSelectorStepMotionSequenceObject;
 
 typedef struct Config {
     u8 base_records[0xAC];
@@ -561,32 +492,32 @@ typedef struct Output {
 
 typedef float Matrix4x4[4][4];
 
-typedef struct Fn8012645CInner {
+typedef struct ShipSelectorRouteCallbackInner {
     void *object_00;
     u8 *field_04;
-} Fn8012645CInner;
+} ShipSelectorRouteCallbackInner;
 
-typedef struct Fn8012645CState {
+typedef struct ShipSelectorRouteCallbackState {
     u8 pad_000[0x23C];
     GuestPtr inner_23C;
-} Fn8012645CState;
+} ShipSelectorRouteCallbackState;
 
-typedef struct Fn80157684Output {
+typedef struct ShipLaneTableSampleOutput {
     float x;
     float y;
     float z;
     int angle_x;
     int angle_y;
     int angle_z;
-} Fn80157684Output;
+} ShipLaneTableSampleOutput;
 
-typedef struct Sample_801264C4 {
+typedef struct ShipSelectorSpringBankYawPitchSample {
     Vec3f position;
     s32 angle_x;
     s32 angle_y;
     s32 angle_z;
     u8 pad_18[0x0C];
-} Sample_801264C4;
+} ShipSelectorSpringBankYawPitchSample;
 
 typedef struct Spring {
     s32 enabled;
@@ -607,11 +538,11 @@ typedef struct Controller {
     Spring z_spring;
     Spring x_spring;
     Spring y_spring;
-    Sample_801264C4 moving_sample;
-    Sample_801264C4 previous_sample;
-    Sample_801264C4 positive_sample;
-    Sample_801264C4 center_sample;
-    Sample_801264C4 negative_sample;
+    ShipSelectorSpringBankYawPitchSample moving_sample;
+    ShipSelectorSpringBankYawPitchSample previous_sample;
+    ShipSelectorSpringBankYawPitchSample positive_sample;
+    ShipSelectorSpringBankYawPitchSample center_sample;
+    ShipSelectorSpringBankYawPitchSample negative_sample;
 } Controller;
 
 typedef struct State {
@@ -622,15 +553,15 @@ typedef struct State {
     s32 angle_z;
 } State;
 
-typedef struct Fn80126E24Basis {
+typedef struct ShipPositionsWithin10ThenSampleBasis {
     float field_00;
     float field_04;
     float field_08;
     s32 field_0C[3];
     u8 field_18[0x0C];
-} Fn80126E24Basis;
+} ShipPositionsWithin10ThenSampleBasis;
 
-typedef struct Fn80126F0CState {
+typedef struct ShipObjectCopyTransformStateState {
     u32 value_00;
     u32 value_04;
     u32 value_08;
@@ -651,18 +582,18 @@ typedef struct Fn80126F0CState {
     u32 value_44;
     u32 value_48;
     u32 value_4C;
-} Fn80126F0CState;
+} ShipObjectCopyTransformStateState;
 
-typedef struct Fn80126F70Entry {
+typedef struct ShipMenuCursorHoldStepEntry {
     s8 kind_00;
     s8 up_01;
     s8 down_02;
     s8 pad_03;
     s8 limit_04;
     char pad_05[0x0F];
-} Fn80126F70Entry;
+} ShipMenuCursorHoldStepEntry;
 
-typedef struct Fn80126F70State {
+typedef struct ShipMenuCursorHoldStepState {
     char pad_00[0x05];
     s8 current_05;
     char pad_06[0x06];
@@ -674,34 +605,34 @@ typedef struct Fn80126F70State {
     s8 row_17;
     char pad_18[0x54];
     s8 table_6C[0x48];
-    Fn80126F70Entry entries_B4[1];
-} Fn80126F70State;
+    ShipMenuCursorHoldStepEntry entries_B4[1];
+} ShipMenuCursorHoldStepState;
 
 typedef struct Basis { SkiesDisplayVec position; int angles[3]; u8 unknown[12]; } Basis;
 
-typedef struct Object_8012705C { u8 unknown[0x44]; int angles[3]; } Object_8012705C;
+typedef struct ShipSelectorBlendAnglesToSampleObject { u8 unknown[0x44]; int angles[3]; } ShipSelectorBlendAnglesToSampleObject;
 
-typedef struct State_8012705C {
+typedef struct ShipSelectorBlendAnglesToSampleState {
     u8 unknown_00[5]; s8 current; u8 unknown_06[6];
     s16 timer, flags; u8 enabled; s8 phase; u8 unknown_12[5]; s8 selection;
     u8 unknown_18[0x54]; u8 records[1];
-} State_8012705C;
+} ShipSelectorBlendAnglesToSampleState;
 
-typedef struct Object_801275E0 {
+typedef struct ShipAnimationTransitionHandoffObject {
     u8 unknown_00[0xE8];
     unsigned int animation_E8 /* guest address: Animation * */;
     u8 unknown_EC[0xA0];
     f32 frame_18C;
     f32 speed_190;
-} Object_801275E0;
+} ShipAnimationTransitionHandoffObject;
 
-typedef struct Config_801275E0 {
+typedef struct ShipAnimationTransitionHandoffConfig {
     u8 base_records[0x58];
     u8 transition_records[0x68];
     f32 blend_scale_C0;
-} Config_801275E0;
+} ShipAnimationTransitionHandoffConfig;
 
-typedef struct Output_801275E0 {
+typedef struct ShipAnimationTransitionHandoffOutput {
     u8 unknown_00[5];
     s8 current_05;
     s8 previous_06;
@@ -713,8 +644,8 @@ typedef struct Output_801275E0 {
     u8 unknown_18[2];
     s16 changing_1A;
     u8 unknown_1C[0x50];
-    Config_801275E0 config_6C;
-} Output_801275E0;
+    ShipAnimationTransitionHandoffConfig config_6C;
+} ShipAnimationTransitionHandoffOutput;
 
 typedef struct Record {
     u8 unknown_00;
@@ -730,13 +661,13 @@ typedef struct Record {
     u8 unknown_10[4];
 } Record;
 
-typedef struct Config_801276E8 {
+typedef struct ShipAnimationTransitionStepConfig {
     u8 base_records[0x48];
     Record records[6];
     f32 blend_scale_C0;
-} Config_801276E8;
+} ShipAnimationTransitionStepConfig;
 
-typedef struct Output_801276E8 {
+typedef struct ShipAnimationTransitionStepOutput {
     u8 unknown_00[5];
     s8 current_05;
     s8 previous_06;
@@ -756,15 +687,15 @@ typedef struct Output_801276E8 {
     u8 unknown_20[0xC];
     s32 sound_2C;
     u8 unknown_30[0x3C];
-    Config_801276E8 config_6C;
-} Output_801276E8;
+    ShipAnimationTransitionStepConfig config_6C;
+} ShipAnimationTransitionStepOutput;
 
-typedef struct Fn801278F0Child {
+typedef struct ShipSelectorRaiseHitCuesChild {
     u8 pad_00[0x24];
     s32 field_24;
-} Fn801278F0Child;
+} ShipSelectorRaiseHitCuesChild;
 
-typedef struct Fn801278F0State {
+typedef struct ShipSelectorRaiseHitCuesState {
     u8 pad_00[0x08];
     GuestPtr child_08;
     u8 pad_0C[0x30];
@@ -774,65 +705,41 @@ typedef struct Fn801278F0State {
     s32 first_2E4;
     u8 pad_2E8[0x08];
     s32 second_2F0;
-} Fn801278F0State;
+} ShipSelectorRaiseHitCuesState;
 
-typedef struct Fn801278F0Output {
+typedef struct ShipSelectorRaiseHitCuesOutput {
     u8 pad_00[0x10];
     s8 code_10;
     u8 value_11;
     u8 pad_12[0x04];
     u8 active_16;
-} Fn801278F0Output;
+} ShipSelectorRaiseHitCuesOutput;
 
-typedef struct Fn80127994Object {
+typedef struct ShipSelectorFollowerTaskObject {
     u8 pad_000[0x04];
     u8 kind_04;
     u8 pad_005[0x12F];
     s32 rank_134;
     u8 pad_138[0x04];
     void *buffer_13C;
-} Fn80127994Object;
+} ShipSelectorFollowerTaskObject;
 
-typedef struct Fn80127994Slot {
-    Fn80127994Object *object_00;
+typedef struct ShipSelectorFollowerTaskSlot {
+    ShipSelectorFollowerTaskObject *object_00;
     u8 *transform_04;
-} Fn80127994Slot;
+} ShipSelectorFollowerTaskSlot;
 
-typedef struct Fn80127994Route Fn80127994Route;
-typedef struct Fn80127994Route {
-    u8 pad_000[0x100];
-    GuestPtr model_100;
-    u8 pad_104[0x76];
-    u16 id_17A;
-    u8 pad_17C[0x4C];
-    GuestPtr source_1C8;
-    u8 pad_1CC[0x1C];
-    GuestPtr leader_1E8;
-    u8 pad_1EC[0x50];
-    GuestPtr slot_23C;
-    GuestPtr anchor_240;
-} Fn80127994Route;
-
-typedef struct Fn80127994Task {
+typedef struct ShipSelectorFollowerTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn80127994Route *route_24;
-} Fn80127994Task;
+    FieldActor *route_24;
+} ShipSelectorFollowerTaskTask;
 
-_Static_assert(__builtin_offsetof(Fn801248C4Link, entries_08) == 0x08, "model list item 1 is retail +0x08");
-_Static_assert(__builtin_offsetof(Fn801248C4Owner, link_14) == 0x14, "record model list is retail +0x14");
-_Static_assert(__builtin_offsetof(Fn801248C4Actor, offset_B4) == 0xB4, "actor +0xB4 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801248C4Actor, model_E4) == 0xE4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn801248C4Actor, animation_E8) == 0xE8, "actor motion slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Fn801248C4Actor, frame_16C) == 0x16C, "actor +0x16C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801248C4Actor, time_18C) == 0x18C, "actor frame is retail +0x18C");
-_Static_assert(__builtin_offsetof(Fn801248C4Actor, owner_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn801248C4Actor) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80124C68Context, float_state_0E8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(sizeof(Fn80124C68Context) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80124C68Object, flags_24) == 0x24, "the event's flags are at +0x24");
-_Static_assert(__builtin_offsetof(Fn80124C68Object, buffer_13C) == 0x140,
+_Static_assert(__builtin_offsetof(ShipGateDrawProbePoseLink, entries_08) == 0x08, "model list item 1 is retail +0x08");
+_Static_assert(__builtin_offsetof(ShipGateDrawProbePoseOwner, link_14) == 0x14, "record model list is retail +0x14");
+_Static_assert(__builtin_offsetof(ShipSelectorDrawActorObject, flags_24) == 0x24, "the event's flags are at +0x24");
+_Static_assert(__builtin_offsetof(ShipSelectorDrawActorObject, buffer_13C) == 0x140,
                "the event's buffer is where ship_selector_follower_task's view stores it");
 _Static_assert(__builtin_offsetof(Resources, params) == 0x10, "record parameter list is retail +0x10");
 _Static_assert(__builtin_offsetof(Resources, animations) == 0x1C, "record chunk list is retail +0x1C");
@@ -846,53 +753,38 @@ _Static_assert(__builtin_offsetof(Context, blend) == 0x1A4, "actor +0x1A4 keeps 
 _Static_assert(__builtin_offsetof(Context, resources) == 0x1C8, "actor record slot is retail +0x1C8");
 _Static_assert(__builtin_offsetof(Context, leader) == 0x1E8, "actor leader slot is retail +0x1E8");
 _Static_assert(sizeof(Context) == 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80125D40Source, params_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn80125D40Route, model_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn80125D40Route, id_17A) == 0x17A, "actor id is retail +0x17A");
-_Static_assert(__builtin_offsetof(Fn80125D40Route, source_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn80125D40Route, model_1E4) == 0x1E4, "actor model slot is retail +0x1E4");
-_Static_assert(__builtin_offsetof(Fn80125D40Route, leader_1E8) == 0x1E8, "actor leader slot is retail +0x1E8");
-_Static_assert(__builtin_offsetof(Fn80125D40Route, slot_23C) == 0x23C, "actor work slot is retail +0x23C");
-_Static_assert(__builtin_offsetof(Fn80125D40Route, anchor_240) == 0x240, "actor anchor slot is retail +0x240");
-_Static_assert(sizeof(Fn80125D40Route) == 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80125D40LeaderRoute, spec_23C) == 0x23C, "leader actor work slot is retail +0x23C");
-_Static_assert(__builtin_offsetof(Fn80125D40Leader, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipSelectorCreateWorkSlotSource, params_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(ShipSelectorCreateWorkSlotLeaderRoute, spec_23C) == 0x23C, "leader actor work slot is retail +0x23C");
+_Static_assert(__builtin_offsetof(ShipSelectorCreateWorkSlotLeader, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(__builtin_offsetof(Container, table_1C) == 0x1C, "record chunk list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Object_80126118, animation_E8) == 0xE8, "actor motion slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Object_80126118, previous_F0) == 0xF0, "actor previous motion slot is retail +0xF0");
-_Static_assert(__builtin_offsetof(Object_80126118, frame_18C) == 0x18C, "actor frame is retail +0x18C");
-_Static_assert(__builtin_offsetof(Object_80126118, start_frame_1A4) == 0x1A4, "actor +0x1A4 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Object_80126118, container_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Object_80126118) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8012645CInner, field_04) == sizeof(void *), "work slot transform is its second host pointer (ship_selector_create_work_slot)");
-_Static_assert(__builtin_offsetof(Fn8012645CState, inner_23C) == 0x23C, "actor work slot is retail +0x23C");
-_Static_assert(__builtin_offsetof(Fn801278F0State, child_08) == 0x08, "aux block is retail +0x08");
-_Static_assert(__builtin_offsetof(Fn801278F0State, count_3C) == 0x3C, "hit counters are retail +0x3C");
-_Static_assert(__builtin_offsetof(Fn801278F0State, first_2E4) == 0x2E4, "row flag is retail +0x2E4");
-_Static_assert(__builtin_offsetof(Fn801278F0State, second_2F0) == 0x2F0, "row flag is retail +0x2F0");
-_Static_assert(__builtin_offsetof(Fn80127994Route, model_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn80127994Route, id_17A) == 0x17A, "actor id is retail +0x17A");
-_Static_assert(__builtin_offsetof(Fn80127994Route, source_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn80127994Route, leader_1E8) == 0x1E8, "actor leader slot is retail +0x1E8");
-_Static_assert(__builtin_offsetof(Fn80127994Route, slot_23C) == 0x23C, "actor work slot is retail +0x23C");
-_Static_assert(__builtin_offsetof(Fn80127994Route, anchor_240) == 0x240, "actor anchor slot is retail +0x240");
-_Static_assert(sizeof(Fn80127994Route) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80127994Task, state_19) == 0x19, "task state at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80127994Task, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipSelectorStepMotionSequenceObject, animation_E8) == 0xE8, "actor motion slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(ShipSelectorStepMotionSequenceObject, previous_F0) == 0xF0, "actor previous motion slot is retail +0xF0");
+_Static_assert(__builtin_offsetof(ShipSelectorStepMotionSequenceObject, frame_18C) == 0x18C, "actor frame is retail +0x18C");
+_Static_assert(__builtin_offsetof(ShipSelectorStepMotionSequenceObject, start_frame_1A4) == 0x1A4, "actor +0x1A4 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipSelectorStepMotionSequenceObject, container_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(ShipSelectorStepMotionSequenceObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipSelectorRouteCallbackInner, field_04) == sizeof(void *), "work slot transform is its second host pointer (ship_selector_create_work_slot)");
+_Static_assert(__builtin_offsetof(ShipSelectorRouteCallbackState, inner_23C) == 0x23C, "actor work slot is retail +0x23C");
+_Static_assert(__builtin_offsetof(ShipSelectorRaiseHitCuesState, child_08) == 0x08, "aux block is retail +0x08");
+_Static_assert(__builtin_offsetof(ShipSelectorRaiseHitCuesState, count_3C) == 0x3C, "hit counters are retail +0x3C");
+_Static_assert(__builtin_offsetof(ShipSelectorRaiseHitCuesState, first_2E4) == 0x2E4, "row flag is retail +0x2E4");
+_Static_assert(__builtin_offsetof(ShipSelectorRaiseHitCuesState, second_2F0) == 0x2F0, "row flag is retail +0x2F0");
+_Static_assert(__builtin_offsetof(ShipSelectorFollowerTaskTask, state_19) == 0x19, "task state at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(ShipSelectorFollowerTaskTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 
 extern const char ship_no_leader_message[];
-extern Fn80125D40Table party_derived_stats;
-extern Fn80124634Global script_byte_variables;
+extern ShipSelectorCreateWorkSlotTable party_derived_stats;
+extern ShipSelectorEventProbeAndToggleGlobal script_byte_variables;
 extern ShipRouteRecord *ship_route_entry;
 extern void *party_ship_id;
 extern s32 ship_route_entry_index;
 extern s32 lbl_8034753C;
 
-extern u32 route_chain_list_word(Fn80124634State *state, s32 index);
-extern void route_task_release(Fn80127994Task *task);
+extern u32 route_chain_list_word(FieldActor *state, s32 index);
+extern void route_task_release(ShipSelectorFollowerTaskTask *task);
 extern Leader *field_record_spawned_object(u32);
-extern void follower_sample_offset(Fn801248C4Output *, Fn801248C4Actor *, void *, f32);
-extern void ship_selector_update_work_record(Fn8012645CState *state);
+extern void follower_sample_offset(ShipGateDrawProbePoseOutput *, FieldActor *, void *, f32);
+extern void ship_selector_update_work_record(ShipSelectorRouteCallbackState *state);
 extern u8 ship_animation_config_init(void *object);
 extern u8 ship_selector_init_first(void *object);
 extern u8 ship_selector_descriptor_init_type20_a(void *object);
@@ -910,30 +802,30 @@ extern u8 ship_selector_descriptor_init_mode4_b(void *object);
 extern u8 ship_selector_descriptor_init_mode3_b(void *object);
 extern u8 ship_selector_init_last(void *object);
 extern void ship_crew_entry_find(void *);
-extern void ship_record_update_from_input(Fn80126014State *state);
+extern void ship_record_update_from_input(ShipSelectorDispatchUpdatesState *state);
 extern void ship_record_build_transform(void *destination, Matrix4x4 matrix);
 extern void ship_record_reset(void *arg);
 extern void ship_gun_display_init(SkiesDisplayControl *effect);
 extern void ship_gun_display_post_sound(void *, f32, f32, f32);
 extern void ship_display_worker_preset(SkiesDisplayControl *effect, GuestPtr model, u32 kind, u32 size);
 extern void ship_owner_bind_matrices(s32, void *, void *);
-extern void ship_context_build_matrix(void *destination, Fn80127994Route *route, void *position_offset, void *rotation_offset, void *callback);
+extern void ship_context_build_matrix(void *destination, FieldActor *route, void *position_offset, void *rotation_offset, void *callback);
 extern void ship_context_apply_position_rotation(void *, void *);
 extern void ship_actor_sample_animation_into(void *, void *);
-extern void ship_actor_draw_static(Fn80124C68Context *context, void *nested);
-extern void ship_actor_draw_animated(Fn80124C68Context *context, void *nested);
+extern void ship_actor_draw_static(FieldActor *context, void *nested);
+extern void ship_actor_draw_animated(FieldActor *context, void *nested);
 extern void ship_lane_sample_with_facing(void *transform, s32 index, double value);
-extern void ship_lane_table_sample(Fn80124634Basis *out, s32 mode, f32 value);
-extern s32 script_actor_step(Fn80127994Route *route);
-extern void actor_script_state_free(Fn80127994Route *route);
-extern void actor_script_state_create(Fn80127994Task *task);
+extern void ship_lane_table_sample(ShipSelectorEventProbeAndToggleBasis *out, s32 mode, f32 value);
+extern s32 script_actor_step(FieldActor *route);
+extern void actor_script_state_free(FieldActor *route);
+extern void actor_script_state_create(ShipSelectorFollowerTaskTask *task);
 extern void scene_light_direction_angles(Vec3f *, Angles *);
 extern void debug_print_compiled_out(const char *, ...);
 extern void words_copy_block(void *, const void *, s32);
 extern void arena_free_list0_clone(void *pointer);
 extern void *arena_allocate_tracked(u32 size);
-extern void route_object_draw_blended(Fn80124C68Context *context, Fn80124C68Object *object);
-extern void route_object_draw_with_textures(Fn80124C68Context *context, Fn80124C68Object *object);
+extern void route_object_draw_blended(FieldActor *context, ShipSelectorDrawActorObject *object);
+extern void route_object_draw_with_textures(FieldActor *context, ShipSelectorDrawActorObject *object);
 extern void route_object_draw_deferred_fog(void *);
 extern void script_request_queue(u16 identifier);
 extern void script_request_queue_tag1(int value);
@@ -945,36 +837,36 @@ extern f32 vector_length(const Vec3f *vector);
 extern void render_matrix_set_identity(void *);
 extern void *memset(void *destination, int value, unsigned int size);
 
-void ship_selector_event_probe_and_toggle(Fn80124634State *__restrict state, Fn80124634Event *event);
+void ship_selector_event_probe_and_toggle(FieldActor *__restrict state, ShipSelectorEventProbeAndToggleEvent *event);
 void ship_selector_event_apply_mode(void *context, EventState *event);
-void ship_gate_draw_probe_pose(Fn801248C4Actor *actor, void *event, s32 mode);
-void ship_selector_event_bob_step(Fn80124A7CState *state, Fn80124A7CEvent *event, s32 mode);
-void ship_selector_draw_actor(Fn80124C68Context *context, Fn80124C68Object **object_ref);
+void ship_gate_draw_probe_pose(FieldActor *actor, void *event, s32 mode);
+void ship_selector_event_bob_step(ShipSelectorEventBobStepState *state, ShipSelectorEventBobStepEvent *event, s32 mode);
+void ship_selector_draw_actor(FieldActor *context, ShipSelectorDrawActorObject **object_ref);
 void ship_selector_update(Context *context, Bundle *bundle);
-void ship_map_cursor_state_step(Fn801253E8Object *object, Fn801253E8Record *record);
+void ship_map_cursor_state_step(ShipMapCursorStateStepObject *object, ShipMapCursorStateStepRecord *record);
 void ship_record_publish_wrapped_coordinates(void *state, void *record);
-void ship_record_sync_position(Fn80125820Object *object, Fn80125820Record *record);
-void ship_selector_pick_row_by_range(Fn80125B60Owner *owner, Fn80125B60State *state);
-void ship_selector_advance_to_wanted_row(Fn80125B60Owner *owner, Fn80125B60State_80125B60 *state);
-void ship_selector_resources_free(Fn80125C90Record *record);
-Fn80125D40Slot *ship_selector_create_work_slot(Fn80125D40Route *route);
-void ship_selector_dispatch_updates(void *object, Fn80126014State *state, Fn80126014Output *output);
-void ship_selector_step_motion_sequence(Object_80126118 *object, Output *output);
+void ship_record_sync_position(ShipRecordSyncPositionObject *object, ShipRecordSyncPositionRecord *record);
+void ship_selector_pick_row_by_range(ShipSelectorAdvanceToWantedRowOwner *owner, ShipSelectorAdvanceToWantedRowState *state);
+void ship_selector_advance_to_wanted_row(ShipSelectorAdvanceToWantedRowOwner *owner, ShipSelectorAdvanceToWantedRowShipSelectorAdvanceToWantedRowState *state);
+void ship_selector_resources_free(ShipSelectorResourcesFreeRecord *record);
+ShipSelectorCreateWorkSlotSlot *ship_selector_create_work_slot(FieldActor *route);
+void ship_selector_dispatch_updates(void *object, ShipSelectorDispatchUpdatesState *state, ShipSelectorDispatchUpdatesOutput *output);
+void ship_selector_step_motion_sequence(ShipSelectorStepMotionSequenceObject *object, Output *output);
 void ship_selector_pose_models(void *object, void *context);
 void matrix_transform_copy_to_object(void *transform, void *destination);
-void ship_selector_route_callback(Fn8012645CState *state);
-void ship_path_sample_forward(Fn80157684Output *out, int index, float value);
+void ship_selector_route_callback(ShipSelectorRouteCallbackState *state);
+void ship_path_sample_forward(ShipLaneTableSampleOutput *out, int index, float value);
 void ship_selector_spring_bank_yaw_pitch(State *state, Controller *controller);
 void ship_selector_resource_record_init(void *context, void *object);
 void ship_route_record_set_byte_07(unsigned char *arg0, int arg1_wide);
 s32 ship_positions_within_10_then_sample(void *unused, float first_angle, float second_angle);
-void ship_object_copy_transform_state(const Fn80126F0CState *source, Fn80126F0CState *destination);
-void ship_menu_cursor_hold_step(void *unused, Fn80126F70State *state);
-void ship_selector_blend_angles_to_sample(Object_8012705C *object, State_8012705C *state);
-void ship_animation_transition_handoff(Object_801275E0 *object, Output_801275E0 *output);
-void ship_animation_transition_step(Object_801275E0 *object, Output_801276E8 *output);
-void ship_selector_raise_hit_cues(Fn801278F0State *state, Fn801278F0Output *output);
-void ship_selector_follower_task(Fn80127994Task *task);
+void ship_object_copy_transform_state(const ShipObjectCopyTransformStateState *source, ShipObjectCopyTransformStateState *destination);
+void ship_menu_cursor_hold_step(void *unused, ShipMenuCursorHoldStepState *state);
+void ship_selector_blend_angles_to_sample(ShipSelectorBlendAnglesToSampleObject *object, ShipSelectorBlendAnglesToSampleState *state);
+void ship_animation_transition_handoff(ShipAnimationTransitionHandoffObject *object, ShipAnimationTransitionHandoffOutput *output);
+void ship_animation_transition_step(ShipAnimationTransitionHandoffObject *object, ShipAnimationTransitionStepOutput *output);
+void ship_selector_raise_hit_cues(ShipSelectorRaiseHitCuesState *state, ShipSelectorRaiseHitCuesOutput *output);
+void ship_selector_follower_task(ShipSelectorFollowerTaskTask *task);
 void ship_route_slot_route_callback(void *object);
 
 /* --- 0x80124634: selector event handler: probe the position and toggle enable --- */
@@ -991,22 +883,22 @@ void ship_route_slot_route_callback(void *object);
  * Side effects: writes the state.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_selector_event_probe_and_toggle(Fn80124634State *__restrict state, Fn80124634Event *event) {
-    Fn80124634Probe probe;
+void ship_selector_event_probe_and_toggle(FieldActor *__restrict state, ShipSelectorEventProbeAndToggleEvent *event) {
+    ShipSelectorEventProbeAndToggleProbe probe;
     f32 x;
     f32 y;
     f32 z;
     s32 value;
     u32 result;
     s8 index;
-    Fn80124634Container *container;
-    Fn80124634Table *table;
+    ShipSelectorEventProbeAndToggleContainer *container;
+    ShipSelectorEventProbeAndToggleTable *table;
 
     switch (event->kind_04) {
     case 0x18:
-        x = state->position_38.x;
-        y = state->position_38.y;
-        z = state->position_38.z;
+        x = state->position.x;
+        y = state->position.y;
+        z = state->position.z;
         probe.saved.z = z;
         probe.saved.y = y;
         probe.saved.x = x;
@@ -1020,9 +912,9 @@ void ship_selector_event_probe_and_toggle(Fn80124634State *__restrict state, Fn8
             value = 2;
         }
         ship_gate_draw_probe_pose(state, event, value);
-        state->position_38.z = probe.saved.z;
-        state->position_38.y = probe.saved.y;
-        state->position_38.x = probe.saved.x;
+        state->position.z = probe.saved.z;
+        state->position.y = probe.saved.y;
+        state->position.x = probe.saved.x;
         break;
     case 0x1D:
         if (script_byte_variables.flag_C0 == 1) {
@@ -1045,19 +937,19 @@ void ship_selector_event_probe_and_toggle(Fn80124634State *__restrict state, Fn8
             }
             event->shown_06 = event->enabled_05;
             index = event->enabled_05;
-            container = ((Fn80124634Container *)skies_host_address(state->container_1C8));
+            container = ((ShipSelectorEventProbeAndToggleContainer *)skies_host_address(state->input));
             if (event->mode_07 != 0) {
                 result = route_chain_list_word(state, index);
-                state->field_198 = 0;
-                state->previous_F0 = state->current_E8;
+                state->mode_198 = 0;
+                state->previous = state->current_E8;
                 state->current_E8 = result;
-                state->field_19C = 0;
-                state->previous_time_1A0 = state->time_18C;
-                state->time_18C = 0.0f;
-                state->start_time_1A4 = 0.0f;
+                state->done_19C = 0;
+                state->previous_frame = state->frame;
+                state->frame = 0.0f;
+                state->blend = 0.0f;
             } else {
-                state->time_18C = 0.0f;
-                table = ((Fn80124634Table *)skies_host_address(container->table_1C));
+                state->frame = 0.0f;
+                table = ((ShipSelectorEventProbeAndToggleTable *)skies_host_address(container->table_1C));
                 state->current_E8 = (table->count_00 > index) ? table->entries_04[index] : 0;
             }
             ship_object_copy_transform_state(state, event);
@@ -1107,9 +999,9 @@ void ship_selector_event_apply_mode(void *context, EventState *event) {
  * then restores the position, offsets, angles, frame, scale and model.
  */
 
-void ship_gate_draw_probe_pose(Fn801248C4Actor *actor, void *event, s32 mode)
+void ship_gate_draw_probe_pose(FieldActor *actor, void *event, s32 mode)
 {
-    Fn801248C4Output output;
+    ShipGateDrawProbePoseOutput output;
     u8 saved[0x24];
     Vec3f position;
     Vec3f offset;
@@ -1144,11 +1036,11 @@ void ship_gate_draw_probe_pose(Fn801248C4Actor *actor, void *event, s32 mode)
     f32 dy;
 
     model = actor->model_E4;
-    if (((Fn801248C4Link *)HOST(((Fn801248C4Owner *)HOST(actor->owner_1C8))->link_14))->entries_08 == 0) {
+    if (((ShipGateDrawProbePoseLink *)HOST(((ShipGateDrawProbePoseOwner *)HOST(actor->input))->link_14))->entries_08 == 0) {
         return;
     }
-    actor->model_E4 = ((GuestPtr *)HOST(((Fn801248C4Link *)HOST(((Fn801248C4Owner *)HOST(actor->owner_1C8))->link_14))->entries_08))[0];
-    pos = &actor->position_38;
+    actor->model_E4 = ((GuestPtr *)HOST(((ShipGateDrawProbePoseLink *)HOST(((ShipGateDrawProbePoseOwner *)HOST(actor->input))->link_14))->entries_08))[0];
+    pos = &actor->position;
     save_x = pos->x;
     save_y = pos->y;
     save_z = pos->z;
@@ -1156,59 +1048,59 @@ void ship_gate_draw_probe_pose(Fn801248C4Actor *actor, void *event, s32 mode)
     position.y = save_y;
     position.x = save_x;
     words_copy_block(saved, pos, 0x24);
-    o_x = actor->offset_B4.x;
-    o_y = actor->offset_B4.y;
-    o_z = actor->offset_B4.z;
+    o_x = actor->offset.x;
+    o_y = actor->offset.y;
+    o_z = actor->offset.z;
     offset.z = o_z;
     offset.y = o_y;
     offset.x = o_x;
-    angleX = actor->angle_C0;
-    angleY = actor->angle_C4;
+    angleX = actor->velocity_C0;
+    angleY = actor->heading_C4;
     angleZ = actor->angle_C8;
-    follower_sample_offset(&output, actor, HOST(actor->animation_E8), actor->time_18C);
-    pos_z = actor->position_38.z;
+    follower_sample_offset(&output, actor, HOST(actor->current_E8), actor->frame);
+    pos_z = actor->position.z;
     dz = output.z;
-    pos_y = actor->position_38.y;
+    pos_y = actor->position.y;
     dy = output.y;
-    pos_x = actor->position_38.x;
+    pos_x = actor->position.x;
     dx = output.x;
     z = pos_z + dz;
     y = pos_y + dy;
     x = pos_x + dx;
-    actor->position_38.z = z;
-    actor->position_38.y = y;
-    actor->position_38.x = x;
-    actor->offset_B4.y += 5.0f;
-    actor->tint_50 = 1.0f;
-    actor->tint_54 = 0.1f;
-    actor->tint_58 = 1.0f;
+    actor->position.z = z;
+    actor->position.y = y;
+    actor->position.x = x;
+    actor->offset.y += 5.0f;
+    actor->scale.x = 1.0f;
+    actor->scale.y = 0.1f;
+    actor->scale.z = 1.0f;
     ship_selector_event_bob_step(actor, event, mode);
-    frame = actor->frame_16C;
-    step = actor->step_16E;
-    actor->frame_16C = 1;
-    actor->step_16E = 0;
-    scale = actor->scale_1C;
-    actor->scale_1C = 170.0f;
+    frame = actor->enabled_16C;
+    step = actor->phase_16E;
+    actor->enabled_16C = 1;
+    actor->phase_16E = 0;
+    scale = actor->fade;
+    actor->fade = 170.0f;
     flag = lbl_8034753C;
     lbl_8034753C = 1;
     route_object_draw_deferred_fog(actor);
-    actor->scale_1C = scale;
+    actor->fade = scale;
     lbl_8034753C = flag;
-    actor->frame_16C = frame;
-    actor->step_16E = step;
+    actor->enabled_16C = frame;
+    actor->phase_16E = step;
     r_z = offset_view->z;
     r_y = offset_view->y;
     r_x = offset_view->x;
-    actor->offset_B4.z = r_z;
-    actor->offset_B4.y = r_y;
-    actor->offset_B4.x = r_x;
-    actor->angle_C0 = angleX;
-    actor->angle_C4 = angleY;
+    actor->offset.z = r_z;
+    actor->offset.y = r_y;
+    actor->offset.x = r_x;
+    actor->velocity_C0 = angleX;
+    actor->heading_C4 = angleY;
     actor->angle_C8 = angleZ;
-    words_copy_block(&actor->position_38, saved, 0x24);
-    actor->position_38.z = position_view->z;
-    actor->position_38.y = position_view->y;
-    actor->position_38.x = position_view->x;
+    words_copy_block(&actor->position, saved, 0x24);
+    actor->position.z = position_view->z;
+    actor->position.y = position_view->y;
+    actor->position.x = position_view->x;
     actor->model_E4 = model;
 }
 
@@ -1226,7 +1118,7 @@ void ship_gate_draw_probe_pose(Fn801248C4Actor *actor, void *event, s32 mode)
  * Side effects: writes the state.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_selector_event_bob_step(Fn80124A7CState *state, Fn80124A7CEvent *event, s32 mode) {
+void ship_selector_event_bob_step(ShipSelectorEventBobStepState *state, ShipSelectorEventBobStepEvent *event, s32 mode) {
     s16 period;
     f32 value;
 
@@ -1313,14 +1205,14 @@ void ship_selector_event_bob_step(Fn80124A7CState *state, Fn80124A7CEvent *event
  *   layoutcheck took operators from the AST and fixed in PR #43 (docs/lessons/actor-slot-width.md
  *   "The macro blind spot").
  */
-void ship_selector_draw_actor(Fn80124C68Context *context, Fn80124C68Object **object_ref) {
-    Fn80124C68Object *object = *object_ref;
+void ship_selector_draw_actor(FieldActor *context, ShipSelectorDrawActorObject **object_ref) {
+    ShipSelectorDrawActorObject *object = *object_ref;
 
     if ((object->flags_24 & 0x2000) != 0) {
         void *nested = object->buffer_13C;
 
         if (object->state_00 != 0) {
-            if (context->float_state_0E8 != 0) {
+            if (context->current_E8 != 0) {
                 ship_actor_draw_animated(context, nested);
             } else {
                 ship_actor_draw_static(context, nested);
@@ -1569,7 +1461,7 @@ void ship_selector_update(Context *context, Bundle *bundle) {
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 
-static inline s32 fn_801253E8_sync(Fn801253E8Object *object, Fn801253E8Record *record)
+static inline s32 fn_801253E8_sync(ShipMapCursorStateStepObject *object, ShipMapCursorStateStepRecord *record)
 {
     s16 i;
     s32 changed;
@@ -1596,10 +1488,10 @@ static inline s32 fn_801253E8_sync(Fn801253E8Object *object, Fn801253E8Record *r
  * Side effects: writes the record.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_map_cursor_state_step(Fn801253E8Object *object, Fn801253E8Record *record)
+void ship_map_cursor_state_step(ShipMapCursorStateStepObject *object, ShipMapCursorStateStepRecord *record)
 {
-    Fn801253E8Basis current;
-    Fn801253E8Basis next;
+    ShipMapCursorStateStepBasis current;
+    ShipMapCursorStateStepBasis next;
     s8 previous;
     s32 mode;
     s32 ready;
@@ -1609,14 +1501,14 @@ void ship_map_cursor_state_step(Fn801253E8Object *object, Fn801253E8Record *reco
         if (record->moved_17 == 2) {
             if (object->link_E8 == 0) {
                 ready = 0;
-            } else if (object->limit_18C > (f32)((Fn801253E8Link *)skies_host_address(object->link_E8))->count_04 - record->rate_12C * object->scale_190 - record->offset_130) {
+            } else if (object->limit_18C > (f32)((ShipMapCursorStateStepLink *)skies_host_address(object->link_E8))->count_04 - record->rate_12C * object->scale_190 - record->offset_130) {
                 ready = 1;
             } else {
                 ready = 0;
             }
             if (ready == 1 && record->active_05 == 2) {
                 record->moved_17 = 0;
-                (*(Fn801253E8State *)&script_byte_variables).moved_C0 = record->moved_17;
+                (*(ShipMapCursorStateStepState *)&script_byte_variables).moved_C0 = record->moved_17;
             }
         } else {
             ship_lane_table_sample(&current, 1, 0.0f);
@@ -1626,49 +1518,49 @@ void ship_map_cursor_state_step(Fn801253E8Object *object, Fn801253E8Record *reco
             } else if (record->pending_138 == 1) {
                 record->pending_138 = 0;
                 record->moved_17 = 2;
-                (*(Fn801253E8State *)&script_byte_variables).moved_C0 = record->moved_17;
+                (*(ShipMapCursorStateStepState *)&script_byte_variables).moved_C0 = record->moved_17;
             }
         }
         break;
     case 0x1B:
-        previous = (*(Fn801253E8State *)&script_byte_variables).moved_C0;
+        previous = (*(ShipMapCursorStateStepState *)&script_byte_variables).moved_C0;
         if (record->mode_32 != 0) {
             if (fn_801253E8_sync(object, record) == 1) {
                 record->moved_17 = 1;
             }
-            (*(Fn801253E8State *)&script_byte_variables).moved_C0 = record->moved_17;
+            (*(ShipMapCursorStateStepState *)&script_byte_variables).moved_C0 = record->moved_17;
         }
         if (previous == 2) {
             ship_object_copy_transform_state(object, record);
             record->moved_17 = 0;
             record->mode_32 = 1;
-            (*(Fn801253E8State *)&script_byte_variables).moved_C0 = record->moved_17;
+            (*(ShipMapCursorStateStepState *)&script_byte_variables).moved_C0 = record->moved_17;
         }
         break;
     case 0x19:
-        previous = (*(Fn801253E8State *)&script_byte_variables).moved_C0;
+        previous = (*(ShipMapCursorStateStepState *)&script_byte_variables).moved_C0;
         if (record->mode_32 != 0) {
             if (fn_801253E8_sync(object, record) == 1) {
                 record->moved_17 = 3;
-                (*(Fn801253E8State *)&script_byte_variables).moved_C0 = record->moved_17;
+                (*(ShipMapCursorStateStepState *)&script_byte_variables).moved_C0 = record->moved_17;
             }
         } else if (previous == 2) {
             ship_object_copy_transform_state(object, record);
             record->moved_17 = 2;
             record->flags_24 |= 0x40;
             record->mode_32 = 1;
-            (*(Fn801253E8State *)&script_byte_variables).moved_C0 = record->moved_17;
+            (*(ShipMapCursorStateStepState *)&script_byte_variables).moved_C0 = record->moved_17;
         }
         break;
     case 0x1A:
-        mode = (*(Fn801253E8State *)&script_byte_variables).moved_C0;
+        mode = (*(ShipMapCursorStateStepState *)&script_byte_variables).moved_C0;
         if (mode == 2) {
             record->moved_17 = 2;
             record->flags_24 &= ~0x8U;
         }
         break;
     case 0x1D:
-        mode = (*(Fn801253E8State *)&script_byte_variables).moved_C0;
+        mode = (*(ShipMapCursorStateStepState *)&script_byte_variables).moved_C0;
         if (mode == 1) {
             record->moved_17 = 1;
         } else {
@@ -1728,7 +1620,7 @@ void ship_record_publish_wrapped_coordinates(void *state, void *record) {
 
 /* --- 0x80125820: sync a record's position copies and settle --- */
 
-static inline s32 fn_80125820_differs(const Fn801253E8Basis *current, const Fn801253E8Basis *next)
+static inline s32 fn_80125820_differs(const ShipMapCursorStateStepBasis *current, const ShipMapCursorStateStepBasis *next)
 {
     s16 i;
     f32 delta;
@@ -1742,7 +1634,7 @@ static inline s32 fn_80125820_differs(const Fn801253E8Basis *current, const Fn80
     return 0;
 }
 
-static inline s32 fn_80125820_sync(Fn80125820Object *object, Fn80125820Record *record)
+static inline s32 fn_80125820_sync(ShipRecordSyncPositionObject *object, ShipRecordSyncPositionRecord *record)
 {
     s16 i;
     s32 changed;
@@ -1769,10 +1661,10 @@ static inline s32 fn_80125820_sync(Fn80125820Object *object, Fn80125820Record *r
  * Side effects: writes the record.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_record_sync_position(Fn80125820Object *object, Fn80125820Record *record)
+void ship_record_sync_position(ShipRecordSyncPositionObject *object, ShipRecordSyncPositionRecord *record)
 {
-    Fn801253E8Basis next;
-    Fn801253E8Basis current;
+    ShipMapCursorStateStepBasis next;
+    ShipMapCursorStateStepBasis current;
 
     if (record->mode_0A != 0) {
         return;
@@ -1780,7 +1672,7 @@ void ship_record_sync_position(Fn80125820Object *object, Fn80125820Record *recor
     if (record->moved_17 == 0 && record->active_05 == 0) {
         if (fn_80125820_sync(object, record) != 0) {
             record->moved_17 = 1;
-            (*(Fn80125820State *)&script_byte_variables).moved_C0 = record->moved_17;
+            (*(ShipRecordSyncPositionState *)&script_byte_variables).moved_C0 = record->moved_17;
         }
     }
     if (record->moved_17 == 1 && record->active_05 == 1) {
@@ -1792,7 +1684,7 @@ void ship_record_sync_position(Fn80125820Object *object, Fn80125820Record *recor
             ship_route_entry_index == record->index_20 - 1) {
             ship_object_copy_transform_state(object, record);
             record->moved_17 = 0;
-            (*(Fn80125820State *)&script_byte_variables).moved_C0 = record->moved_17;
+            (*(ShipRecordSyncPositionState *)&script_byte_variables).moved_C0 = record->moved_17;
         }
     }
 }
@@ -1810,7 +1702,7 @@ void ship_record_sync_position(Fn80125820Object *object, Fn80125820Record *recor
  * Side effects: writes the state.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_selector_pick_row_by_range(Fn80125B60Owner *owner, Fn80125B60State *state)
+void ship_selector_pick_row_by_range(ShipSelectorAdvanceToWantedRowOwner *owner, ShipSelectorAdvanceToWantedRowState *state)
 {
     s16 i;
     s8 *row;
@@ -1819,7 +1711,7 @@ void ship_selector_pick_row_by_range(Fn80125B60Owner *owner, Fn80125B60State *st
     s8 current;
     s32 row_index;
     s32 ok;
-    Fn80125B60Table *table;
+    ShipSelectorAdvanceToWantedRowTable *table;
 
     table = &state->table_6C;
     row_index = state->row_17;
@@ -1831,7 +1723,7 @@ void ship_selector_pick_row_by_range(Fn80125B60Owner *owner, Fn80125B60State *st
     }
     if (owner->target_E8 == 0) {
         ok = 0;
-    } else if (owner->limit_18C > (f32)((Fn80125B60Target *)skies_host_address(owner->target_E8))->value_04 - table->rate_C0 * owner->scale_190 - table->offset_C4) {
+    } else if (owner->limit_18C > (f32)((ShipSelectorAdvanceToWantedRowTarget *)skies_host_address(owner->target_E8))->value_04 - table->rate_C0 * owner->scale_190 - table->offset_C4) {
         ok = 1;
     } else {
         ok = 0;
@@ -1871,9 +1763,9 @@ void ship_selector_pick_row_by_range(Fn80125B60Owner *owner, Fn80125B60State *st
  * Side effects: writes the state.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_selector_advance_to_wanted_row(Fn80125B60Owner *owner, Fn80125B60State_80125B60 *state)
+void ship_selector_advance_to_wanted_row(ShipSelectorAdvanceToWantedRowOwner *owner, ShipSelectorAdvanceToWantedRowShipSelectorAdvanceToWantedRowState *state)
 {
-    Fn80125B60Table *table;
+    ShipSelectorAdvanceToWantedRowTable *table;
     s16 i;
     s8 *row;
     s32 offset;
@@ -1895,7 +1787,7 @@ void ship_selector_advance_to_wanted_row(Fn80125B60Owner *owner, Fn80125B60State
     }
     if (owner->target_E8 == 0) {
         ok = 0;
-    } else if (owner->limit_18C > (f32)((Fn80125B60Target *)skies_host_address(owner->target_E8))->value_04 - table->rate_C0 * owner->scale_190 - table->offset_C4) {
+    } else if (owner->limit_18C > (f32)((ShipSelectorAdvanceToWantedRowTarget *)skies_host_address(owner->target_E8))->value_04 - table->rate_C0 * owner->scale_190 - table->offset_C4) {
         ok = 1;
     } else {
         ok = 0;
@@ -1927,7 +1819,7 @@ void ship_selector_advance_to_wanted_row(Fn80125B60Owner *owner, Fn80125B60State
  * Side effects: frees.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_selector_resources_free(Fn80125C90Record *record) {
+void ship_selector_resources_free(ShipSelectorResourcesFreeRecord *record) {
     if (record != 0) {
         u8 *nested;
 
@@ -1977,20 +1869,20 @@ void ship_selector_resources_free(Fn80125C90Record *record) {
  * slot.
  */
 
-Fn80125D40Slot *ship_selector_create_work_slot(Fn80125D40Route *route)
+ShipSelectorCreateWorkSlotSlot *ship_selector_create_work_slot(FieldActor *route)
 {
-    Fn80125D40Slot *slot;
+    ShipSelectorCreateWorkSlotSlot *slot;
     s32 key;
-    Fn80125D40Params *params;
+    ShipSelectorCreateWorkSlotParams *params;
     s32 count;
-    Fn80125D40Object *object;
-    Fn80125D40Motion *motion;
+    ShipSelectorCreateWorkSlotObject *object;
+    ShipSelectorCreateWorkSlotMotion *motion;
     /* Matching-only storage: retail keeps a 0x270-byte Route-sized local whose
      * leader_1E8 slot holds the looked-up leader (stack +0x1F0; the same layout
      * sits at +0x2A4 in ship_selector_update).  Reaching it through a pointer keeps the
      * slot in memory as retail does; no other field is read or written. */
-    Fn80125D40Route scratch;
-    Fn80125D40Route *work;
+    FieldActor scratch;
+    FieldActor *work;
     SkiesDisplayControl *effect;
     void *transform;
     s8 kind;
@@ -2003,15 +1895,15 @@ Fn80125D40Slot *ship_selector_create_work_slot(Fn80125D40Route *route)
     slot = arena_allocate_tracked(0x10);
     memset(slot, 0, 0x10);
 
-    params = HOST(((Fn80125D40Source *)HOST(route->source_1C8))->params_10);
+    params = HOST(((ShipSelectorCreateWorkSlotSource *)HOST(route->input))->params_10);
     count = params->count_00;
     key = count > 14 ? params->values_04[14] : 0;
     if (key & 0xFF00) {
-        work->leader_1E8 = GUEST(((Fn80125D40Leader * (*)(u32))field_record_spawned_object)(count > 14 ? params->values_04[14] : 0));
+        work->leader_1E8 = GUEST(((ShipSelectorCreateWorkSlotLeader * (*)(u32))field_record_spawned_object)(count > 14 ? params->values_04[14] : 0));
         if (work->leader_1E8 == 0) {
             debug_print_compiled_out("Leader Ship Is Nothing %d", route->id_17A);
         }
-        switch ((*(Fn80125D40Spec **)HOST(((Fn80125D40Leader *)HOST(work->leader_1E8))->route_24->spec_23C))->kind_04) {
+        switch ((*(ShipSelectorCreateWorkSlotSpec **)HOST(((ShipSelectorCreateWorkSlotLeader *)HOST(work->leader_1E8))->route_24->spec_23C))->kind_04) {
         case 0x20:
             kind = 0x33;
             break;
@@ -2100,8 +1992,8 @@ Fn80125D40Slot *ship_selector_create_work_slot(Fn80125D40Route *route)
  * Confirmed: read from the decompiled source; not traced in a run
  */
 void ship_selector_dispatch_updates(void *object,
-                 Fn80126014State *state,
-                 Fn80126014Output *output) {
+                 ShipSelectorDispatchUpdatesState *state,
+                 ShipSelectorDispatchUpdatesOutput *output) {
     ship_record_update_from_input(state);
 
     if (output->flags_24 & 1) {
@@ -2149,12 +2041,12 @@ void ship_selector_dispatch_updates(void *object,
  * base record's motion.
  */
 
-void ship_selector_step_motion_sequence(Object_80126118 *object, Output *output) {
+void ship_selector_step_motion_sequence(ShipSelectorStepMotionSequenceObject *object, Output *output) {
     Config *config = &output->config_6C;
     s8 index;
     s8 entry;
     Container *container;
-    Fn80124634Table *table;
+    ShipSelectorEventProbeAndToggleTable *table;
     u32 result;
     s32 ready;
 
@@ -2289,9 +2181,9 @@ void matrix_transform_copy_to_object(void *transform, void *destination) {
  * transform (ship_record_reset) and updates the slot's record (ship_selector_update_work_record).
  */
 
-void ship_selector_route_callback(Fn8012645CState *state) {
+void ship_selector_route_callback(ShipSelectorRouteCallbackState *state) {
     if (state->inner_23C != 0) {
-        ship_record_reset(((Fn8012645CInner *)HOST(state->inner_23C))->field_04 + 0x80);
+        ship_record_reset(((ShipSelectorRouteCallbackInner *)HOST(state->inner_23C))->field_04 + 0x80);
         ship_selector_update_work_record(state);
     }
 }
@@ -2307,7 +2199,7 @@ void ship_selector_route_callback(Fn8012645CState *state) {
  * Side effects: writes the output.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_path_sample_forward(Fn80157684Output *out, int index, float value) {
+void ship_path_sample_forward(ShipLaneTableSampleOutput *out, int index, float value) {
     ship_lane_table_sample(out, index, value);
 }
 
@@ -2586,8 +2478,8 @@ void ship_route_record_set_byte_07(unsigned char *arg0, int arg1_wide) { unsigne
  * Confirmed: read from the decompiled source; not traced in a run
  */
 s32 ship_positions_within_10_then_sample(void *unused, float first_angle, float second_angle) {
-    Fn80126E24Basis first;
-    Fn80126E24Basis second;
+    ShipPositionsWithin10ThenSampleBasis first;
+    ShipPositionsWithin10ThenSampleBasis second;
 
     ship_lane_table_sample(&first, 1, first_angle);
     ship_lane_table_sample(&second, 1, second_angle);
@@ -2624,8 +2516,8 @@ s32 ship_positions_within_10_then_sample(void *unused, float first_angle, float 
  * Side effects: writes the destination.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_object_copy_transform_state(const Fn80126F0CState *source,
-                 Fn80126F0CState *destination) {
+void ship_object_copy_transform_state(const ShipObjectCopyTransformStateState *source,
+                 ShipObjectCopyTransformStateState *destination) {
     if (destination->flags_24 & 0x400) {
         return;
     }
@@ -2658,18 +2550,18 @@ void ship_object_copy_transform_state(const Fn80126F0CState *source,
  * Side effects: writes the menu.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_menu_cursor_hold_step(void *unused, Fn80126F70State *state)
+void ship_menu_cursor_hold_step(void *unused, ShipMenuCursorHoldStepState *state)
 {
     s32 current;
     s8 *table;
     s32 up;
     s32 down;
     short selected;
-    Fn80126F70Entry *entry;
+    ShipMenuCursorHoldStepEntry *entry;
     s32 limit;
     current = state->current_05;
     table = state->table_6C;
-    entry = (Fn80126F70Entry *)(table + state->page_11 * 0x14 + 0x48);
+    entry = (ShipMenuCursorHoldStepEntry *)(table + state->page_11 * 0x14 + 0x48);
     selected = table[state->row_17 * 0xE];
     up = entry->up_01;
     down = entry->down_02;
@@ -2728,7 +2620,7 @@ static inline void sample_angles(int *angles, float first_frame, float second_fr
  * Side effects: writes the object.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_selector_blend_angles_to_sample(Object_8012705C *object, State_8012705C *state) {
+void ship_selector_blend_angles_to_sample(ShipSelectorBlendAnglesToSampleObject *object, ShipSelectorBlendAnglesToSampleState *state) {
     int angles[3];
     int delta[3];
     int current;
@@ -2810,8 +2702,8 @@ void ship_selector_blend_angles_to_sample(Object_8012705C *object, State_8012705
  * Side effects: writes the object.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_animation_transition_handoff(Object_801275E0 *object, Output_801275E0 *output) {
-    Config_801275E0 *config = &output->config_6C;
+void ship_animation_transition_handoff(ShipAnimationTransitionHandoffObject *object, ShipAnimationTransitionHandoffOutput *output) {
+    ShipAnimationTransitionHandoffConfig *config = &output->config_6C;
     if (output->state_14 == 0)
         return;
     if (output->state_14 == 1) { /* start; falls through to the frame test */
@@ -2846,14 +2738,14 @@ void ship_animation_transition_handoff(Object_801275E0 *object, Output_801275E0 
  * Side effects: writes the state; sound.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_animation_transition_step(Object_801275E0 *object, Output_801276E8 *output) {
+void ship_animation_transition_step(ShipAnimationTransitionHandoffObject *object, ShipAnimationTransitionStepOutput *output) {
     s8 next;
     s8 target;
     Record *record;
     s16 delay;
     s32 value;
     s32 alternate;
-    Config_801276E8 *config;
+    ShipAnimationTransitionStepConfig *config;
     s16 hold;
 
     config = &output->config_6C;
@@ -2933,11 +2825,11 @@ void ship_animation_transition_step(Object_801275E0 *object, Output_801276E8 *ou
  * word is set.
  */
 
-void ship_selector_raise_hit_cues(Fn801278F0State *state, Fn801278F0Output *output) {
+void ship_selector_raise_hit_cues(ShipSelectorRaiseHitCuesState *state, ShipSelectorRaiseHitCuesOutput *output) {
     if (state->first_2E4 != 0) {
         state->count_3C++;
         if (ship_route_entry->mode_4C == 0) {
-            s32 value = ((Fn801278F0Child *)HOST(state->child_08))->field_24;
+            s32 value = ((ShipSelectorRaiseHitCuesChild *)HOST(state->child_08))->field_24;
 
             output->code_10 = -127;
             output->value_11 = 0;
@@ -2950,7 +2842,7 @@ void ship_selector_raise_hit_cues(Fn801278F0State *state, Fn801278F0Output *outp
     if (state->second_2F0 != 0) {
         state->count_3E++;
         if (ship_route_entry->mode_4C == 0) {
-            s32 value = ((Fn801278F0Child *)HOST(state->child_08))->field_24;
+            s32 value = ((ShipSelectorRaiseHitCuesChild *)HOST(state->child_08))->field_24;
 
             output->code_10 = -126;
             output->value_11 = 0;
@@ -2982,41 +2874,41 @@ void ship_selector_raise_hit_cues(Fn801278F0State *state, Fn801278F0Output *outp
  * script state and the texture list, and releases the task.
  */
 
-void ship_selector_follower_task(Fn80127994Task *task) {
-    Fn80127994Route *route = task->route_24;
-    Fn80127994Slot *slot;
-    Fn80127994Object *object;
-    Fn80125D40Params *params;
+void ship_selector_follower_task(ShipSelectorFollowerTaskTask *task) {
+    FieldActor *route = task->route_24;
+    ShipSelectorFollowerTaskSlot *slot;
+    ShipSelectorFollowerTaskObject *object;
+    ShipSelectorCreateWorkSlotParams *params;
     SkiesTask *leader;
     void *buffer;
     u8 *anchor_transform;
     u8 *destination;
-    Fn80127994Object *created;
+    ShipSelectorFollowerTaskObject *created;
     s32 rank;
     u32 key;
 
     switch (task->state_19) {
     case 0:
     case 0xFE:
-        texture_cache_register_list(HOST(route->model_100));
+        texture_cache_register_list(HOST(route->resource_100));
         actor_script_state_create(task);
         task->state_19 = 1;
         break;
     case 1:
         slot = ship_selector_create_work_slot(route);
-        route->slot_23C = GUEST(slot);
+        route->work = GUEST(slot);
         created = slot->object_00;
         buffer = arena_allocate_tracked(0x40);
         memset(buffer, 0, 0x40);
         created->buffer_13C = buffer;
-        params = HOST(((Fn80125D40Source *)HOST(route->source_1C8))->params_10);
+        params = HOST(((ShipSelectorCreateWorkSlotSource *)HOST(route->input))->params_10);
         if (params->count_00 > 13) {
             rank = params->values_04[13];
         } else {
             rank = 0;
         }
         created->rank_134 = rank;
-        params = HOST(((Fn80125D40Source *)HOST(route->source_1C8))->params_10);
+        params = HOST(((ShipSelectorCreateWorkSlotSource *)HOST(route->input))->params_10);
         if (params->count_00 > 14) {
             key = params->values_04[14];
         } else {
@@ -3027,34 +2919,34 @@ void ship_selector_follower_task(Fn80127994Task *task) {
         if (leader == 0) {
             debug_print_compiled_out("Leader Ship Is Nothing %d", route->id_17A);
         }
-        route->anchor_240 = ((struct Fn80127994Route *)TASK_SLOT0((SkiesTask *)HOST(route->leader_1E8)))->slot_23C;
+        route->anchor = ((struct FieldActor *)TASK_SLOT0((SkiesTask *)HOST(route->leader_1E8)))->work;
         task->state_19 = 2;
         /* fall through */
     case 2:
         if (script_actor_step(task->route_24) == 0) {
-            slot = HOST(route->slot_23C);
+            slot = HOST(route->work);
             object = slot->object_00;
             destination = slot->transform_04 + 0x80;
             buffer = object->buffer_13C;
-            anchor_transform = ((Fn80127994Slot *)HOST(route->anchor_240))->transform_04;
+            anchor_transform = ((ShipSelectorFollowerTaskSlot *)HOST(route->anchor))->transform_04;
             ship_selector_draw_actor(route, slot);
             ship_context_build_matrix(anchor_transform + 0x40, route, 0, 0, buffer);
             ship_selector_update(route, slot);
-            ((void (*)(Fn80127994Route *, void *, u8))matrix_transform_copy_to_object)(route, destination, object->kind_04);
+            ((void (*)(FieldActor *, void *, u8))matrix_transform_copy_to_object)(route, destination, object->kind_04);
         }
         break;
     case 0xFF:
-        slot = HOST(route->slot_23C);
+        slot = HOST(route->work);
         object = slot->object_00;
         if (object != 0 && object->buffer_13C != 0) {
             arena_free_list0_clone(object->buffer_13C);
             object->buffer_13C = 0;
         }
         ship_selector_resources_free(slot);
-        route->slot_23C = 0;
+        route->work = 0;
         actor_script_state_free(task->route_24);
-        if (route->model_100 != 0) {
-            texture_cache_release_list(HOST(route->model_100), 0);
+        if (route->resource_100 != 0) {
+            texture_cache_release_list(HOST(route->resource_100), 0);
         }
         route_task_release(task);
         break;

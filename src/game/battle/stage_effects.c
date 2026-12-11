@@ -20,13 +20,7 @@ typedef signed char s8;
 typedef signed short s16;
 typedef unsigned int u32;
 
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-
-typedef struct Fn8000B320Object {
+typedef struct BattleStageWaveVerticesObject {
     u8 pad_00[0x0C];
     f32 speed_0C;
     f32 scale_10;
@@ -38,16 +32,16 @@ typedef struct Fn8000B320Object {
     s8 axis_25;
     u8 pad_26[6];
     f32 upper_2C;
-} Fn8000B320Object;
+} BattleStageWaveVerticesObject;
 
-typedef struct Fn8000B320Descriptor {
+typedef struct BattleStageWaveVerticesDescriptor {
     s16 kind;
     s16 count;
     s16 field_04;
     u8 pad_06[2];
     f32 *values;
     void *owner;
-} Fn8000B320Descriptor;
+} BattleStageWaveVerticesDescriptor;
 
 typedef struct ResourceHolder {
     char pad_00[8];
@@ -69,7 +63,7 @@ typedef struct RenderCommand {
     u8 mode;
 } RenderCommand;
 
-typedef struct RenderCommand_8000B6F0 {
+typedef struct BattleStageObjectDrawRenderCommand {
     GuestPtr object_00;
     char pad_04[0x18];
     f32 position_1C[3];
@@ -77,40 +71,40 @@ typedef struct RenderCommand_8000B6F0 {
     f32 scale_34[3];
     char pad_40[4];
     u8 mode_44;
-} RenderCommand_8000B6F0;
+} BattleStageObjectDrawRenderCommand;
 
-typedef struct Fn8000B77CAlphas Fn8000B77CAlphas;
-typedef struct Fn8000B77CAlphas {
+typedef struct BattleModelTreeFadeVertexAlphaAlphas BattleModelTreeFadeVertexAlphaAlphas;
+typedef struct BattleModelTreeFadeVertexAlphaAlphas {
     u8 *bytes_00;
-    Fn8000B77CAlphas *child_04;
-    Fn8000B77CAlphas *sibling_08;
-} Fn8000B77CAlphas;
+    BattleModelTreeFadeVertexAlphaAlphas *child_04;
+    BattleModelTreeFadeVertexAlphaAlphas *sibling_08;
+} BattleModelTreeFadeVertexAlphaAlphas;
 
-typedef struct Fn8000B77CModel {
+typedef struct BattleModelTreeFadeVertexAlphaModel {
     GuestPtr vertices_00;
-} Fn8000B77CModel;
+} BattleModelTreeFadeVertexAlphaModel;
 
-typedef struct Fn8000B77CNode {
+typedef struct BattleModelTreeFadeVertexAlphaNode {
     u32 flags_00;
     GuestPtr model_04;
     u8 pad_08[0x24];
     GuestPtr child_2C;
     GuestPtr sibling_30;
-} Fn8000B77CNode;
+} BattleModelTreeFadeVertexAlphaNode;
 
-typedef struct Fn8000B8E4Out {
+typedef struct BattleModelTreeBuildAlphaTableOut {
     u8 *bytes_00;
-    struct Fn8000B8E4Out *child_04;
-    struct Fn8000B8E4Out *next_08;
-} Fn8000B8E4Out;
+    struct BattleModelTreeBuildAlphaTableOut *child_04;
+    struct BattleModelTreeBuildAlphaTableOut *next_08;
+} BattleModelTreeBuildAlphaTableOut;
 
-typedef struct Fn8000B8E4Node {
+typedef struct BattleModelTreeBuildAlphaTableNode {
     u8 pad_00[4];
     GuestPtr data_04;           /* the model; its +0x00 is the vertex list */
     u8 pad_08[0x24];
     GuestPtr child_2C;
     GuestPtr next_30;
-} Fn8000B8E4Node;
+} BattleModelTreeBuildAlphaTableNode;
 
 typedef struct Record {
     GuestPtr model;
@@ -148,7 +142,7 @@ typedef struct Object {
     Payload *payload;
 } Object;
 
-typedef struct Fn8000BE28Input {
+typedef struct BattleStageEffectCreateKindCInput {
     s16 index;
     s16 field_02;
     s16 field_04;
@@ -160,9 +154,9 @@ typedef struct Fn8000BE28Input {
     s16 field_20;
     s16 field_22;
     s16 field_24;
-} Fn8000BE28Input;
+} BattleStageEffectCreateKindCInput;
 
-typedef struct Fn8000BE28Payload {
+typedef struct BattleStageEffectCreateKindCPayload {
     u32 value_0;
     u32 value_4;
     s16 field_08;
@@ -174,24 +168,24 @@ typedef struct Fn8000BE28Payload {
     s16 field_24;
     s16 field_26;
     s16 field_28;
-} Fn8000BE28Payload;
+} BattleStageEffectCreateKindCPayload;
 
-typedef struct Fn8000BE28Inner {
+typedef struct BattleStageEffectCreateKindCInner {
     char pad0[0x4C];
-    Fn8000BE28Payload *payload;
-} Fn8000BE28Inner;
+    BattleStageEffectCreateKindCPayload *payload;
+} BattleStageEffectCreateKindCInner;
 
-typedef struct Fn8000BE28Object {
+typedef struct BattleStageEffectCreateKindCObject {
     char pad0[0x24];
-    Fn8000BE28Inner *inner;
-} Fn8000BE28Object;
+    BattleStageEffectCreateKindCInner *inner;
+} BattleStageEffectCreateKindCObject;
 
-typedef struct Fn8000BE28Outer {
+typedef struct BattleStageEffectCreateKindCOuter {
     char pad0[0xC];
     GuestPtr input;
-} Fn8000BE28Outer;
+} BattleStageEffectCreateKindCOuter;
 
-typedef struct Fn8000BF48Input {
+typedef struct BattleStageEffectCreateKindBInput {
     s16 index;
     char pad2[0x2];
     u32 value_4;
@@ -199,168 +193,168 @@ typedef struct Fn8000BF48Input {
     float y;
     float z;
     s16 count;
-} Fn8000BF48Input;
+} BattleStageEffectCreateKindBInput;
 
-typedef struct Fn8000BF48Payload {
+typedef struct BattleStageEffectCreateKindBPayload {
     char pad0[0x8];
     u32 value_8;
     float x;
     float y;
     float z;
     s16 count;
-} Fn8000BF48Payload;
+} BattleStageEffectCreateKindBPayload;
 
-typedef struct Fn8000BF48Inner {
+typedef struct BattleStageEffectCreateKindBInner {
     char pad0[0x4C];
-    Fn8000BF48Payload* payload;
-} Fn8000BF48Inner;
+    BattleStageEffectCreateKindBPayload* payload;
+} BattleStageEffectCreateKindBInner;
 
-typedef struct Fn8000BF48Object {
+typedef struct BattleStageEffectCreateKindBObject {
     char pad0[0x24];
-    Fn8000BF48Inner* inner;
-} Fn8000BF48Object;
+    BattleStageEffectCreateKindBInner* inner;
+} BattleStageEffectCreateKindBObject;
 
-typedef struct Fn8000C014Input {
+typedef struct BattleStageRotationCreateInput {
     s16 index;
     s16 pad_02;
     u32 value_04;
     f32 axes[3];
-} Fn8000C014Input;
+} BattleStageRotationCreateInput;
 
-typedef struct Fn8000C014Payload {
+typedef struct BattleStageRotationCreatePayload {
     s32 rates[3];
     u32 value_0C;
     f32 axes[3];
     u32 value_1C;
-} Fn8000C014Payload;
+} BattleStageRotationCreatePayload;
 
-typedef struct Fn8000C014Inner {
+typedef struct BattleStageRotationCreateInner {
     char pad0[0x4C];
-    Fn8000C014Payload *payload;
-} Fn8000C014Inner;
+    BattleStageRotationCreatePayload *payload;
+} BattleStageRotationCreateInner;
 
-typedef struct Fn8000C014Object {
+typedef struct BattleStageRotationCreateObject {
     char pad0[0x24];
-    Fn8000C014Inner *inner;
-} Fn8000C014Object;
+    BattleStageRotationCreateInner *inner;
+} BattleStageRotationCreateObject;
 
-typedef struct Fn8000C19CRecord {
+typedef struct BattleStageRunCommandListRecord {
     GuestPtr model_00;
     u8 pad_04[0xC];
     GuestPtr resource_10;
     u8 pad_14[0x38];
-} Fn8000C19CRecord;
+} BattleStageRunCommandListRecord;
 
-typedef struct Fn8000C19CResource {
+typedef struct BattleStageRunCommandListResource {
     u8 pad_00[0x8];
     u32 *data_08;
-} Fn8000C19CResource;
+} BattleStageRunCommandListResource;
 
-typedef struct Fn8000C19CCommand {
+typedef struct BattleStageRunCommandListCommand {
     s16 kind_00;
     s16 group_02;
     u8 pad_04[0x8];
     GuestPtr data_0C;
-} Fn8000C19CCommand;
+} BattleStageRunCommandListCommand;
 
-typedef struct Fn8000C19CBlock {
+typedef struct BattleStageRunCommandListBlock {
     u32 words[16];
-} Fn8000C19CBlock;
+} BattleStageRunCommandListBlock;
 
-typedef struct Fn8000C19CSpawn {
+typedef struct BattleStageRunCommandListSpawn {
     s16 index_00;
     s16 key_02;
-    Fn8000C19CBlock block_04;
-} Fn8000C19CSpawn;
+    BattleStageRunCommandListBlock block_04;
+} BattleStageRunCommandListSpawn;
 
-typedef struct Fn8000C19CPair {
+typedef struct BattleStageRunCommandListPair {
     s16 index_00;
     s16 key_02;
     s16 first_04;
     s16 second_06;
-} Fn8000C19CPair;
+} BattleStageRunCommandListPair;
 
-typedef struct Fn8000C19CFloatEntry {
+typedef struct BattleStageRunCommandListFloatEntry {
     s16 index_00;
     s16 pad_02;
     f32 value_04;
     s16 value_08;
-} Fn8000C19CFloatEntry;
+} BattleStageRunCommandListFloatEntry;
 
-typedef struct Fn8000C19CFloatPair {
+typedef struct BattleStageRunCommandListFloatPair {
     s16 index_00;
     s16 pad_02;
     f32 first_04;
     f32 second_08;
-} Fn8000C19CFloatPair;
+} BattleStageRunCommandListFloatPair;
 
-typedef struct Fn8000C19CFive {
+typedef struct BattleStageRunCommandListFive {
     s16 index_00;
     s16 key_02;
     s16 values_04[5];
-} Fn8000C19CFive;
+} BattleStageRunCommandListFive;
 
-typedef struct Fn8000C19CShort {
+typedef struct BattleStageRunCommandListShort {
     s16 index_00;
     s16 pad_02[3];
     s16 value_08;
-} Fn8000C19CShort;
+} BattleStageRunCommandListShort;
 
-typedef struct Fn8000C19CPayloadA {
+typedef struct BattleStageRunCommandListPayloadA {
     u8 pad_00[0x4];
     s16 marker_04;
     u8 pad_06[0x6];
-    Fn8000C19CBlock block_0C;
-} Fn8000C19CPayloadA;
+    BattleStageRunCommandListBlock block_0C;
+} BattleStageRunCommandListPayloadA;
 
-typedef struct Fn8000C19CPayloadB {
+typedef struct BattleStageRunCommandListPayloadB {
     u8 pad_00[0x4];
     s16 first_04;
     s16 second_06;
-} Fn8000C19CPayloadB;
+} BattleStageRunCommandListPayloadB;
 
-typedef struct Fn8000C19CPayloadC {
+typedef struct BattleStageRunCommandListPayloadC {
     f32 value_00;
     s16 value_04;
     u8 pad_06[0x2];
     GuestPtr runtime_08;
-} Fn8000C19CPayloadC;
+} BattleStageRunCommandListPayloadC;
 
-typedef struct Fn8000C19CPayloadD {
+typedef struct BattleStageRunCommandListPayloadD {
     f32 first_00;
     f32 second_04;
     f32 third_08;
     GuestPtr runtime_0C;
-} Fn8000C19CPayloadD;
+} BattleStageRunCommandListPayloadD;
 
-typedef struct Fn8000C19CPayloadE {
+typedef struct BattleStageRunCommandListPayloadE {
     s16 values_00[5];
-} Fn8000C19CPayloadE;
+} BattleStageRunCommandListPayloadE;
 
-typedef struct Fn8000C19CPayloadF {
+typedef struct BattleStageRunCommandListPayloadF {
     GuestPtr runtime_00;
     s16 value_04;
-} Fn8000C19CPayloadF;
+} BattleStageRunCommandListPayloadF;
 
-typedef union Fn8000C19CPayload {
-    Fn8000C19CPayloadA *spawn;
-    Fn8000C19CPayloadB *pair;
-    Fn8000C19CPayloadC *scalar;
-    Fn8000C19CPayloadD *vector;
-    Fn8000C19CPayloadE *five;
-    Fn8000C19CPayloadF *single;
-} Fn8000C19CPayload;
+typedef union BattleStageRunCommandListPayload {
+    BattleStageRunCommandListPayloadA *spawn;
+    BattleStageRunCommandListPayloadB *pair;
+    BattleStageRunCommandListPayloadC *scalar;
+    BattleStageRunCommandListPayloadD *vector;
+    BattleStageRunCommandListPayloadE *five;
+    BattleStageRunCommandListPayloadF *single;
+} BattleStageRunCommandListPayload;
 
-typedef struct Fn8000C19CInner {
+typedef struct BattleStageRunCommandListInner {
     GuestPtr model_00;
     u8 pad_04[0x48];
-    Fn8000C19CPayload payload_4C;
-} Fn8000C19CInner;
+    BattleStageRunCommandListPayload payload_4C;
+} BattleStageRunCommandListInner;
 
-typedef struct Fn8000C19CObject {
+typedef struct BattleStageRunCommandListObject {
     u8 pad_00[0x24];
-    Fn8000C19CInner *inner_24;
-} Fn8000C19CObject;
+    BattleStageRunCommandListInner *inner_24;
+} BattleStageRunCommandListObject;
 
 typedef struct CommandRecord {
     s16 type;
@@ -373,10 +367,10 @@ typedef struct CommandBuffer {
     CommandRecord records[1];
 } CommandBuffer;
 
-typedef struct Fn8000C9F8Loader {
+typedef struct BattleSharedBuffersLoadLoader {
     char pad_00[0x54];
     u32 size_54;
-} Fn8000C9F8Loader;
+} BattleSharedBuffersLoadLoader;
 
 typedef struct Model {
     u8 pad[0x10];
@@ -394,35 +388,35 @@ typedef struct Inner {
     Model *model;
 } Inner;
 
-_Static_assert(__builtin_offsetof(Fn8000B320Object, axis_25) == 0x25 && __builtin_offsetof(Fn8000B320Object, upper_2C) == 0x2C, "the path record keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleStageWaveVerticesObject, axis_25) == 0x25 && __builtin_offsetof(BattleStageWaveVerticesObject, upper_2C) == 0x2C, "the path record keeps retail offsets");
 _Static_assert(__builtin_offsetof(RenderCommand, record_index) == 0x16 && __builtin_offsetof(RenderCommand, position) == 0x1C, "the model reference keeps retail offsets");
 _Static_assert(__builtin_offsetof(RenderCommand, scale) == 0x34 && __builtin_offsetof(RenderCommand, mode) == 0x44, "the model reference keeps retail offsets");
 _Static_assert(__builtin_offsetof(ResourceHolder, root) == __builtin_offsetof(BattleResourceNode, model_08), "the node view matches the host registry node");
-_Static_assert(__builtin_offsetof(RenderCommand_8000B6F0, position_1C) == 0x1C && __builtin_offsetof(RenderCommand_8000B6F0, rotation_28) == 0x28, "the model reference keeps retail offsets");
-_Static_assert(__builtin_offsetof(RenderCommand_8000B6F0, scale_34) == 0x34 && __builtin_offsetof(RenderCommand_8000B6F0, mode_44) == 0x44, "the model reference keeps retail offsets");
-_Static_assert(sizeof(Fn8000B77CNode) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
-_Static_assert(__builtin_offsetof(Fn8000B77CNode, model_04) == 0x04, "model at retail +0x04");
-_Static_assert(__builtin_offsetof(Fn8000B77CNode, child_2C) == 0x2C, "child at retail +0x2C");
-_Static_assert(__builtin_offsetof(Fn8000B77CNode, sibling_30) == 0x30, "sibling at retail +0x30");
-_Static_assert(sizeof(Fn8000B8E4Node) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
-_Static_assert(__builtin_offsetof(Fn8000B8E4Node, child_2C) == 0x2C, "child at retail +0x2C");
+_Static_assert(__builtin_offsetof(BattleStageObjectDrawRenderCommand, position_1C) == 0x1C && __builtin_offsetof(BattleStageObjectDrawRenderCommand, rotation_28) == 0x28, "the model reference keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleStageObjectDrawRenderCommand, scale_34) == 0x34 && __builtin_offsetof(BattleStageObjectDrawRenderCommand, mode_44) == 0x44, "the model reference keeps retail offsets");
+_Static_assert(sizeof(BattleModelTreeFadeVertexAlphaNode) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
+_Static_assert(__builtin_offsetof(BattleModelTreeFadeVertexAlphaNode, model_04) == 0x04, "model at retail +0x04");
+_Static_assert(__builtin_offsetof(BattleModelTreeFadeVertexAlphaNode, child_2C) == 0x2C, "child at retail +0x2C");
+_Static_assert(__builtin_offsetof(BattleModelTreeFadeVertexAlphaNode, sibling_30) == 0x30, "sibling at retail +0x30");
+_Static_assert(sizeof(BattleModelTreeBuildAlphaTableNode) == 0x34, "a Ninja object keeps its retail 0x34 bytes");
+_Static_assert(__builtin_offsetof(BattleModelTreeBuildAlphaTableNode, child_2C) == 0x2C, "child at retail +0x2C");
 _Static_assert(sizeof(Record) == 0x4C, "the stage record keeps retail layout");
 _Static_assert(sizeof(Extra) == 0x54, "the stage extra keeps its retail 0x54 bytes");
 _Static_assert(__builtin_offsetof(Payload, extra) == 0x50, "the extra is the battle object's host pointer at +0x50");
 _Static_assert(__builtin_offsetof(Payload, flags) == 0x58, "the retail tail follows at +0x58");
 _Static_assert(sizeof(Payload) == sizeof(BattleObject), "the stage object is a host battle object");
 _Static_assert(__builtin_offsetof(Object, payload) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(__builtin_offsetof(Fn8000BE28Inner, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn8000BE28Object, inner) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(__builtin_offsetof(Fn8000BF48Inner, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn8000BF48Object, inner) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(__builtin_offsetof(Fn8000C014Inner, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn8000C014Object, inner) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(sizeof(Fn8000C19CRecord) == 0x4C, "stage records keep their retail 0x4C bytes");
-_Static_assert(sizeof(Fn8000C19CCommand) == 0x10, "command records keep their retail 0x10 bytes");
-_Static_assert(sizeof(Fn8000C19CPayloadC) == 0xC && sizeof(Fn8000C19CPayloadD) == 0x10 && sizeof(Fn8000C19CPayloadF) == 8, "command payloads keep their retail sizes");
-_Static_assert(__builtin_offsetof(Fn8000C19CInner, payload_4C) == 0x50, "the payload is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn8000C19CObject, inner_24) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(__builtin_offsetof(BattleStageEffectCreateKindCInner, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleStageEffectCreateKindCObject, inner) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(__builtin_offsetof(BattleStageEffectCreateKindBInner, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleStageEffectCreateKindBObject, inner) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(__builtin_offsetof(BattleStageRotationCreateInner, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleStageRotationCreateObject, inner) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(sizeof(BattleStageRunCommandListRecord) == 0x4C, "stage records keep their retail 0x4C bytes");
+_Static_assert(sizeof(BattleStageRunCommandListCommand) == 0x10, "command records keep their retail 0x10 bytes");
+_Static_assert(sizeof(BattleStageRunCommandListPayloadC) == 0xC && sizeof(BattleStageRunCommandListPayloadD) == 0x10 && sizeof(BattleStageRunCommandListPayloadF) == 8, "command payloads keep their retail sizes");
+_Static_assert(__builtin_offsetof(BattleStageRunCommandListInner, payload_4C) == 0x50, "the payload is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleStageRunCommandListObject, inner_24) == 0x28, "task slot 0 is at host +0x28");
 _Static_assert(sizeof(CommandRecord) == 0x10, "command records are 0x10 retail bytes");
 
 extern const char battle_stage_buffer0_format[];
@@ -456,9 +450,9 @@ extern void battle_model_skip_chunk_headers(BattleResourceNode *node);
 extern s16 battle_resource_node_from_memory(const char *path, char *name, void *resource, void *data);
 extern void battle_vector_copy(Vec3f *source, Vec3f *destination);
 extern f32 battle_distance_3d(Vec3f *first, Vec3f *second);
-extern int file_load_into_buffer_waiting(Fn8000C9F8Loader *loader, void *buffer, u32 size);
-extern void stepped_loader_release_forward(Fn8000C9F8Loader *loader);
-extern Fn8000C9F8Loader *file_open_forward(const char *path);
+extern int file_load_into_buffer_waiting(BattleSharedBuffersLoadLoader *loader, void *buffer, u32 size);
+extern void stepped_loader_release_forward(BattleSharedBuffersLoadLoader *loader);
+extern BattleSharedBuffersLoadLoader *file_open_forward(const char *path);
 extern void *model_load_register_textures(void *payload);
 extern void arena_free_list0_clone(void *resource);
 extern void *arena_allocate_tracked(u32 size);
@@ -466,8 +460,8 @@ extern void arena_move_to_list(int mode, void *resource);
 extern Object *task_set_task(void *, void *);
 extern s32 texture_cache_register_list(void *);
 extern void chunk_edit_set_flag_4000_file(void *);
-extern s32 chunk_edit_describe_vertex_chunk(void *input, Fn8000B320Descriptor *descriptor);
-extern s32 chunk_edit_test_vertex_bands(Fn8000B320Object *object, s32 index, f32 value);
+extern s32 chunk_edit_describe_vertex_chunk(void *input, BattleStageWaveVerticesDescriptor *descriptor);
+extern s32 chunk_edit_test_vertex_bands(BattleStageWaveVerticesObject *object, s32 index, f32 value);
 extern int fn_8025CB24(char *destination, const char *format, ...);
 extern int fn_8025EF88(const char *left, const char *right);
 extern char *fn_8025F120(char *destination, const char *source);
@@ -475,25 +469,25 @@ extern double fn_802623AC(double value);
 extern void light_bank1_to_view_space(void);
 extern void light_bank2_to_view_space(void);
 extern f32 angle_sine_16bit(s32 angle);
-extern void render_matrix_rotate_zyx(s32 arg0, u32 x, u32 y, u32 z);
-extern void render_matrix_scale(s32 arg0, f32 x, f32 y, f32 z);
-extern void render_matrix_translate(s32 arg0, f32 x, f32 y, f32 z);
+extern void render_matrix_rotate_zyx(s32 matrix, u32 x, u32 y, u32 z);
+extern void render_matrix_scale(s32 matrix, f32 x, f32 y, f32 z);
+extern void render_matrix_translate(s32 matrix, f32 x, f32 y, f32 z);
 extern void render_matrix_pop(void);
 extern void render_matrix_push(void);
 extern void *memcpy(void *destination, const void *source, u32 size);
 extern void *memset(void *destination, int value, u32 size);
 
 s32 battle_stage_edge_approach_factor(Vec3f *position, f32 *out, int direction_wide);
-s32 battle_stage_wave_vertices(void *input, Fn8000B320Object *object, f32 delta);
+s32 battle_stage_wave_vertices(void *input, BattleStageWaveVerticesObject *object, f32 delta);
 void battle_stage_object_draw_animated(RenderCommand *command, f32 value);
-void battle_stage_object_draw(RenderCommand_8000B6F0 *command);
+void battle_stage_object_draw(BattleStageObjectDrawRenderCommand *command);
 void battle_model_tree_fade_vertex_alpha(void *alphas, void *node, f32 fade);
-void battle_model_tree_build_alpha_table(Fn8000B8E4Out *out, Fn8000B8E4Node *node);
+void battle_model_tree_build_alpha_table(BattleModelTreeBuildAlphaTableOut *out, BattleModelTreeBuildAlphaTableNode *node);
 void battle_stage_object_create(int index_wide);
-void battle_stage_effect_create_kind_c(Fn8000BE28Outer *arg0);
-void battle_stage_effect_create_kind_b(Fn8000BE28Outer* arg0);
-void battle_stage_rotation_create(Fn8000BE28Outer *arg0);
-void battle_stage_run_command_list(Fn8000C19CCommand *command);
+void battle_stage_effect_create_kind_c(BattleStageEffectCreateKindCOuter *arg0);
+void battle_stage_effect_create_kind_b(BattleStageEffectCreateKindCOuter* arg0);
+void battle_stage_rotation_create(BattleStageEffectCreateKindCOuter *arg0);
+void battle_stage_run_command_list(BattleStageRunCommandListCommand *command);
 void battle_stage_layout_command_buffer(int mode, CommandBuffer *buffer);
 void battle_stage_load_model(BattleArchiveEntry *input);
 void battle_shared_buffers_load(void **output_0, void **output_1);
@@ -673,9 +667,9 @@ s32 battle_stage_edge_approach_factor(Vec3f *position, f32 *out, int direction_w
  * Missing points return 2; otherwise returns 0.
  */
 
-s32 battle_stage_wave_vertices(void *input, Fn8000B320Object *object, f32 delta)
+s32 battle_stage_wave_vertices(void *input, BattleStageWaveVerticesObject *object, f32 delta)
 {
-    Fn8000B320Descriptor descriptor;
+    BattleStageWaveVerticesDescriptor descriptor;
     f32 value;
     f32 rate;
     f32 wave;
@@ -823,7 +817,7 @@ void battle_stage_object_draw_animated(RenderCommand *command, f32 value) {
  * scale and draws it in the object's mode (battle_model_dispatch_op1).
  */
 
-void battle_stage_object_draw(RenderCommand_8000B6F0 *command) {
+void battle_stage_object_draw(BattleStageObjectDrawRenderCommand *command) {
     if (command->object_00 != 0) {
         render_matrix_push();
         light_bank1_to_view_space();
@@ -876,11 +870,11 @@ static u32 u8sat(f32 value)
 
 void battle_model_tree_fade_vertex_alpha(void *alphas, void *node, f32 fade)
 {
-    Fn8000B77CAlphas *tree = alphas;
-    Fn8000B77CNode *object = node;
+    BattleModelTreeFadeVertexAlphaAlphas *tree = alphas;
+    BattleModelTreeFadeVertexAlphaNode *object = node;
 
     if (object->model_04 != 0 && tree->bytes_00 != 0) {
-        Fn8000B77CModel *model = (Fn8000B77CModel *)HOST(object->model_04);
+        BattleModelTreeFadeVertexAlphaModel *model = (BattleModelTreeFadeVertexAlphaModel *)HOST(object->model_04);
         u32 *block = (u32 *)HOST(model->vertices_00);
         s16 format = (s16)(block[0] >> 16);
         s16 size = (s16)(block[0] & 0xFFFF);
@@ -917,7 +911,7 @@ void battle_model_tree_fade_vertex_alpha(void *alphas, void *node, f32 fade)
  * loads of the chunk header (+0x00, +0x02) are the high and low halves of its first
  * word (as battle_model_tree_fade_vertex_alpha reads it). The alpha tree is host nodes of three host
  * pointers (battle_model_tree_fade_vertex_alpha reads them; battle_stage_object_create allocates the root), so each child
- * is allocated at sizeof(Fn8000B8E4Out) instead of retail 0xC. A zero stride (a
+ * is allocated at sizeof(BattleModelTreeBuildAlphaTableOut) instead of retail 0xC. A zero stride (a
  * divw by zero, undefined in retail) is taken as no vertices, as in battle_model_tree_fade_vertex_alpha.
  * Port rule: preserve retail ABI and data assumptions (see
  * docs/override-changes.md); Decision 0008; Decision 0010.
@@ -928,7 +922,7 @@ void battle_model_tree_fade_vertex_alpha(void *alphas, void *node, f32 fade)
  * child and sibling alpha nodes for the node's child and sibling.
  */
 
-void battle_model_tree_build_alpha_table(Fn8000B8E4Out *out, Fn8000B8E4Node *node)
+void battle_model_tree_build_alpha_table(BattleModelTreeBuildAlphaTableOut *out, BattleModelTreeBuildAlphaTableNode *node)
 {
     u32 *header;
     u32 *cursor;
@@ -998,11 +992,11 @@ void battle_model_tree_build_alpha_table(Fn8000B8E4Out *out, Fn8000B8E4Node *nod
         }
     }
     if (node->child_2C != 0) {
-        ((s32 (*)(void **, s32, u8))arena_allocate_filled)((void **)&out->child_04, sizeof(Fn8000B8E4Out), 0);
+        ((s32 (*)(void **, s32, u8))arena_allocate_filled)((void **)&out->child_04, sizeof(BattleModelTreeBuildAlphaTableOut), 0);
         battle_model_tree_build_alpha_table(out->child_04, HOST(node->child_2C));
     }
     if (node->next_30 != 0) {
-        ((s32 (*)(void **, s32, u8))arena_allocate_filled)((void **)&out->next_08, sizeof(Fn8000B8E4Out), 0);
+        ((s32 (*)(void **, s32, u8))arena_allocate_filled)((void **)&out->next_08, sizeof(BattleModelTreeBuildAlphaTableOut), 0);
         battle_model_tree_build_alpha_table(out->next_08, HOST(node->next_30));
     }
 }
@@ -1166,14 +1160,14 @@ void battle_stage_object_create(int index_wide) {
  * first stage object address and its extra address.
  */
 
-void battle_stage_effect_create_kind_c(Fn8000BE28Outer *arg0) {
-    Fn8000BE28Input *input = HOST(arg0->input);
+void battle_stage_effect_create_kind_c(BattleStageEffectCreateKindCOuter *arg0) {
+    BattleStageEffectCreateKindCInput *input = HOST(arg0->input);
     BattleStageState *state = &battle_stage_state;
 
     if (input->index < state->entries[state->selected].count && input->field_20 != 0) {
-        Fn8000BE28Object *object = task_set_task(task_layer4, battle_stage_task_kind_callback(0xC));
-        Fn8000BE28Inner *inner;
-        Fn8000BE28Payload *payload;
+        BattleStageEffectCreateKindCObject *object = task_set_task(task_layer4, battle_stage_task_kind_callback(0xC));
+        BattleStageEffectCreateKindCInner *inner;
+        BattleStageEffectCreateKindCPayload *payload;
 
         arena_allocate_filled(&object->inner, sizeof(BattleObject), 0);
         inner = object->inner;
@@ -1211,14 +1205,14 @@ void battle_stage_effect_create_kind_c(Fn8000BE28Outer *arg0) {
 /* Spawns a kind-0xB effect task from a command when its index is below
    the selected entry's limit and its count is nonzero. Copies position,
    value and count into the task payload. */
-void battle_stage_effect_create_kind_b(Fn8000BE28Outer* arg0) {
-    Fn8000BF48Input* input = HOST(arg0->input);
+void battle_stage_effect_create_kind_b(BattleStageEffectCreateKindCOuter* arg0) {
+    BattleStageEffectCreateKindBInput* input = HOST(arg0->input);
     BattleStageState* state = &battle_stage_state;
 
     if (input->index < state->entries[state->selected].count && input->count != 0) {
-        Fn8000BF48Object* object = task_set_task(task_layer4, battle_stage_task_kind_callback(0xB));
-        Fn8000BF48Inner* inner;
-        Fn8000BF48Payload* payload;
+        BattleStageEffectCreateKindBObject* object = task_set_task(task_layer4, battle_stage_task_kind_callback(0xB));
+        BattleStageEffectCreateKindBInner* inner;
+        BattleStageEffectCreateKindBPayload* payload;
 
         arena_allocate_filled(&object->inner, sizeof(BattleObject), 0);
         inner = object->inner;
@@ -1252,14 +1246,14 @@ void battle_stage_effect_create_kind_b(Fn8000BE28Outer* arg0) {
  * stage object.
  */
 
-void battle_stage_rotation_create(Fn8000BE28Outer *arg0) {
-    Fn8000C014Input *input = HOST(arg0->input);
+void battle_stage_rotation_create(BattleStageEffectCreateKindCOuter *arg0) {
+    BattleStageRotationCreateInput *input = HOST(arg0->input);
     BattleStageState *state = &battle_stage_state;
 
     if (input->index < state->entries[state->selected].count) {
-        Fn8000C014Object *object = task_set_task(task_layer4, battle_stage_task_kind_callback(6));
-        Fn8000C014Inner *inner;
-        Fn8000C014Payload *payload;
+        BattleStageRotationCreateObject *object = task_set_task(task_layer4, battle_stage_task_kind_callback(6));
+        BattleStageRotationCreateInner *inner;
+        BattleStageRotationCreatePayload *payload;
         s32 i;
         arena_allocate_filled(&object->inner, sizeof(BattleObject), 0);
         inner = object->inner;
@@ -1282,7 +1276,7 @@ void battle_stage_rotation_create(Fn8000BE28Outer *arg0) {
 
 #define ENTRY_8000C19C battle_stage_state.entries[battle_stage_state.selected]
 
-#define RECORDS_8000C19C ((Fn8000C19CRecord *)HOST(ENTRY_8000C19C.records))
+#define RECORDS_8000C19C ((BattleStageRunCommandListRecord *)HOST(ENTRY_8000C19C.records))
 
 #define RUNTIME_8000C19C ((GuestPtr *)HOST(ENTRY_8000C19C.objects))
 
@@ -1310,12 +1304,12 @@ void battle_stage_rotation_create(Fn8000BE28Outer *arg0) {
  * the entry's count.
  */
 
-static inline void fn_8000C19C_load(Fn8000C19CCommand *command) {
-    Fn8000C19CRecord *source;
+static inline void fn_8000C19C_load(BattleStageRunCommandListCommand *command) {
+    BattleStageRunCommandListRecord *source;
     s32 i;
 
     battle_stage_state.entries[battle_stage_state.selected].count =
-        (u8)*((Fn8000C19CResource *)HOST(ENTRY_8000C19C.resource))->data_08;
+        (u8)*((BattleStageRunCommandListResource *)HOST(ENTRY_8000C19C.resource))->data_08;
     battle_stage_state.entries[battle_stage_state.selected].records =
         GUEST(arena_allocate_tracked(battle_stage_state.entries[battle_stage_state.selected].count * 0x50));
     battle_stage_state.entries[battle_stage_state.selected].objects =
@@ -1329,10 +1323,10 @@ static inline void fn_8000C19C_load(Fn8000C19CCommand *command) {
     }
 }
 
-static inline void fn_8000C19C_spawn(Fn8000C19CCommand *command) {
-    Fn8000C19CObject *object;
-    Fn8000C19CSpawn *input;
-    Fn8000C19CInner *inner;
+static inline void fn_8000C19C_spawn(BattleStageRunCommandListCommand *command) {
+    BattleStageRunCommandListObject *object;
+    BattleStageRunCommandListSpawn *input;
+    BattleStageRunCommandListInner *inner;
 
     input = HOST(command->data_0C);
     if (input->index_00 < battle_stage_state.entries[battle_stage_state.selected].count) {
@@ -1346,10 +1340,10 @@ static inline void fn_8000C19C_spawn(Fn8000C19CCommand *command) {
     }
 }
 
-static inline void fn_8000C19C_pair(Fn8000C19CCommand *command) {
-    Fn8000C19CObject *object;
-    Fn8000C19CPair *input;
-    Fn8000C19CInner *inner;
+static inline void fn_8000C19C_pair(BattleStageRunCommandListCommand *command) {
+    BattleStageRunCommandListObject *object;
+    BattleStageRunCommandListPair *input;
+    BattleStageRunCommandListInner *inner;
 
     input = HOST(command->data_0C);
     if (input->index_00 < battle_stage_state.entries[battle_stage_state.selected].count) {
@@ -1363,10 +1357,10 @@ static inline void fn_8000C19C_pair(Fn8000C19CCommand *command) {
     }
 }
 
-static inline void fn_8000C19C_scalar(Fn8000C19CCommand *command) {
-    Fn8000C19CObject *object;
-    Fn8000C19CFloatEntry *input;
-    Fn8000C19CInner *inner;
+static inline void fn_8000C19C_scalar(BattleStageRunCommandListCommand *command) {
+    BattleStageRunCommandListObject *object;
+    BattleStageRunCommandListFloatEntry *input;
+    BattleStageRunCommandListInner *inner;
 
     input = HOST(command->data_0C);
     if (input->index_00 < battle_stage_state.entries[battle_stage_state.selected].count) {
@@ -1380,10 +1374,10 @@ static inline void fn_8000C19C_scalar(Fn8000C19CCommand *command) {
     }
 }
 
-static inline void fn_8000C19C_vector(Fn8000C19CCommand *command) {
-    Fn8000C19CObject *object;
-    Fn8000C19CFloatPair *input;
-    Fn8000C19CInner *inner;
+static inline void fn_8000C19C_vector(BattleStageRunCommandListCommand *command) {
+    BattleStageRunCommandListObject *object;
+    BattleStageRunCommandListFloatPair *input;
+    BattleStageRunCommandListInner *inner;
 
     input = HOST(command->data_0C);
     if (input->index_00 < battle_stage_state.entries[battle_stage_state.selected].count) {
@@ -1398,10 +1392,10 @@ static inline void fn_8000C19C_vector(Fn8000C19CCommand *command) {
     }
 }
 
-static inline void fn_8000C19C_five(Fn8000C19CCommand *command) {
-    Fn8000C19CObject *object;
-    Fn8000C19CFive *input;
-    Fn8000C19CInner *inner;
+static inline void fn_8000C19C_five(BattleStageRunCommandListCommand *command) {
+    BattleStageRunCommandListObject *object;
+    BattleStageRunCommandListFive *input;
+    BattleStageRunCommandListInner *inner;
 
     input = HOST(command->data_0C);
     if (input->index_00 < battle_stage_state.entries[battle_stage_state.selected].count) {
@@ -1418,10 +1412,10 @@ static inline void fn_8000C19C_five(Fn8000C19CCommand *command) {
     }
 }
 
-static inline void fn_8000C19C_single(Fn8000C19CCommand *command) {
-    Fn8000C19CObject *object;
-    Fn8000C19CShort *input;
-    Fn8000C19CInner *inner;
+static inline void fn_8000C19C_single(BattleStageRunCommandListCommand *command) {
+    BattleStageRunCommandListObject *object;
+    BattleStageRunCommandListShort *input;
+    BattleStageRunCommandListInner *inner;
 
     input = HOST(command->data_0C);
     if (input->index_00 < battle_stage_state.entries[battle_stage_state.selected].count) {
@@ -1434,7 +1428,7 @@ static inline void fn_8000C19C_single(Fn8000C19CCommand *command) {
     }
 }
 
-void battle_stage_run_command_list(Fn8000C19CCommand *command) {
+void battle_stage_run_command_list(BattleStageRunCommandListCommand *command) {
     s16 kind;
     s16 group;
 
@@ -1644,7 +1638,7 @@ void battle_stage_load_model(BattleArchiveEntry *input) {
  */
 void battle_shared_buffers_load(void **output_0, void **output_1) {
     char path[0x20];
-    Fn8000C9F8Loader *loader_0;
+    BattleSharedBuffersLoadLoader *loader_0;
     u32 size_0;
 
     if (battle_stage_files.owned[0] == 0) {
@@ -1661,7 +1655,7 @@ void battle_shared_buffers_load(void **output_0, void **output_1) {
     }
 
     if (battle_stage_files.owned[1] == 0) {
-        Fn8000C9F8Loader *loader_1;
+        BattleSharedBuffersLoadLoader *loader_1;
         u32 size_1;
 
         fn_8025CB24(path, battle_stage_buffer1_format, battle_stage_state.stage_number);

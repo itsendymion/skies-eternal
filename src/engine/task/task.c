@@ -52,17 +52,17 @@ void task_run_deferred_queue(void);
 
 /* --- 0x80226060: release a task --- */
 
-typedef struct Fn80226060Object Fn80226060Object;
-typedef void (*Fn80226060Callback)(Fn80226060Object *object);
+typedef struct TaskReleaseObject TaskReleaseObject;
+typedef void (*Fn80226060Callback)(TaskReleaseObject *object);
 
-struct Fn80226060Object {
+struct TaskReleaseObject {
     Fn80226060Callback callback_00;
     u8 pad_04[0x10];
     u8 flags_18;
     u8 field_19;
 };
 
-int task_release(Fn80226060Object *object)
+int task_release(TaskReleaseObject *object)
 {
     int released = 0;
     Fn80226060Callback callback;
@@ -94,11 +94,11 @@ finish:
 
 typedef void (*Fn802260E8Callback)(void *);
 
-typedef struct Fn802260E8Object {
+typedef struct TaskCallCallbackObject {
     Fn802260E8Callback callback;
-} Fn802260E8Object;
+} TaskCallCallbackObject;
 
-void task_call_callback(Fn802260E8Object *object) {
+void task_call_callback(TaskCallCallbackObject *object) {
     if (object != 0 && object->callback != 0) {
         object->callback(object);
     }
@@ -843,21 +843,21 @@ void task_set_index_limit(int arg0) {
 
 /* --- 0x80226984: run the deferred queue --- */
 
-typedef struct Fn80226984State {
+typedef struct TaskRunDeferredQueueState {
     u8 pad_00[0x04];
     s32 field_04;
     u8 pad_08[0x0C];
-} Fn80226984State;
+} TaskRunDeferredQueueState;
 
-typedef struct Fn80226984Task {
-    void (*callback_00)(struct Fn80226984Task *task);
+typedef struct TaskRunDeferredQueueTask {
+    void (*callback_00)(struct TaskRunDeferredQueueTask *task);
     u8 pad_04[0x10];
     u8 flags_18;
     u8 pad_19[0x07];
     float value_20;
-} Fn80226984Task;
+} TaskRunDeferredQueueTask;
 
-extern Fn80226984State party_route;
+extern TaskRunDeferredQueueState party_route;
 
 /*
  * task_run_deferred_queue: runs the deferred queue: the tasks task_run_scheduler_pass put aside (negative priority),
@@ -878,8 +878,8 @@ extern Fn80226984State party_route;
  *   (SKIES_FPS=tasks= lists the hideout's tasks, and the replay suite is unchanged).
  */
 void task_run_deferred_queue(void) {
-    Fn80226984State *state = &party_route;
-    Fn80226984Task *task;
+    TaskRunDeferredQueueState *state = &party_route;
+    TaskRunDeferredQueueTask *task;
     s32 index;
     s32 final_pending = 1;
     s32 state_was_99 = state->field_04 == 99;
@@ -893,7 +893,7 @@ void task_run_deferred_queue(void) {
     zero_value = -255.0f;
     index = 0;
     while (index < task_deferred_count) {
-        task = (Fn80226984Task *)task_deferred_queue[index];
+        task = (TaskRunDeferredQueueTask *)task_deferred_queue[index];
         if (zero_value == task->value_20 && state->field_04 == 99) {
             saw_zero = 1;
         }

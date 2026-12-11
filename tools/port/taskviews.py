@@ -17,7 +17,7 @@ a store `node->payload_24 = p` becomes `TASK_SLOT0(node) = p`, the view's remain
 rewrite cleanly (its member taken by address, incremented, read through `.`, reached in
 a macro's body, or its size taken) is left as it is and listed.
 
-    python3 tools/port/taskviews.py [--build build/units-only] [--dry-run] SOURCE...
+    python3 tools/port/taskviews.py [--build build/units-only] [--dry-run] [--only TAG,...] SOURCE...
 
 It works on sources the build compiles, through libclang; prove the result with
 `samecode.py --asm`, where a field is its offset (decision 0035: one shared type per
@@ -89,13 +89,15 @@ def typedef_extent(text: str, tag: str) -> tuple[int, int] | None:
     return (match.start(), match.end()) if match else None
 
 
-def rewrite(source: Path, build: Path, dry_run: bool) -> tuple[list[str], list[str]]:
+def rewrite(source: Path, build: Path, dry_run: bool, only: set[str] | None = None) -> tuple[list[str], list[str]]:
     import clang.cindex as ci
 
     text = source.read_text(encoding="utf-8")
     data = text.encode("utf-8")
     tu = ci.Index.create().parse(str(source), args=compile_args(build, source))
     views = slot_views(ci, tu, str(source))
+    if only is not None:
+        views = {key: view for key, view in views.items() if view["tag"] in only}
     if not views:
         return [], []
 
@@ -200,10 +202,12 @@ def main() -> int:
     parser.add_argument("sources", nargs="+", type=Path)
     parser.add_argument("--build", type=Path, default=ROOT / "build/units-only")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--only", help="TAG[,TAG...]: rewrite these views alone (the ones shown to be tasks)")
     args = parser.parse_args()
+    only = set(args.only.split(",")) if args.only else None
     total = 0
     for source in args.sources:
-        converted, left = rewrite(source.resolve(), args.build.resolve(), args.dry_run)
+        converted, left = rewrite(source.resolve(), args.build.resolve(), args.dry_run, only)
         total += len(converted)
         if converted:
             print(f"{source}: {len(converted)} view(s) merged into SkiesTask")

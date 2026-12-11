@@ -23,6 +23,7 @@
 #include "guest.h"
 #include "texture_data.h"
 #include "render_state.h"
+#include "vec3f.h"
 
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -33,10 +34,6 @@ typedef signed short s16;
 
 typedef float Mtx[3][4];
 typedef float Mtx44[4][4];
-
-typedef struct Vec3 {
-    f32 x, y, z;
-} Vec3;
 
 typedef struct GXColor {
     u8 r, g, b, a;
@@ -134,7 +131,7 @@ void render_reset_state(void);
 /* skies: GXWGFifo is skies_fifo_*() */
 
 /* Draws `count` (nonzero) points as single-vertex GX_POINTS primitives. */
-void primitive_draw_points(const Vec3 *points, s32 count, f32 size)
+void primitive_draw_points(const Vec3f *points, s32 count, f32 size)
 {
     fn_8024E638((s32)(12.0f * size), 0);
     do {
@@ -191,9 +188,9 @@ void primitive_begin_points_or_lines(u32 argb) {
 
 /* skies: GXWGFifo is skies_fifo_*() */
 
-void primitive_draw_textured_points(const Vec3 *points, s32 count, f32 first_size, f32 size)
+void primitive_draw_textured_points(const Vec3f *points, s32 count, f32 first_size, f32 size)
 {
-    Vec3 transformed;
+    Vec3f transformed;
     f32 left, right, top, bottom, z;
 
     if (first_size == size) {

@@ -3,6 +3,10 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
+#include "field_actor.h"
+#include "live_camera.h"
+#include "attachment_draw_root.h"
 
 typedef signed short s16;
 typedef signed int s32;
@@ -11,27 +15,21 @@ typedef unsigned short u16;
 typedef unsigned int u32;
 typedef float f32;
 
-typedef struct Fn8015C95CVec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn8015C95CVec3;
-
-typedef struct Fn8015C95CData {
+typedef struct ScriptTargetFacePlayerData {
     s32 count_00;
     u8 pad_04[0x20];
     s32 id_24;
-} Fn8015C95CData;
+} ScriptTargetFacePlayerData;
 
-typedef struct Fn8015C95CChild {
+typedef struct ScriptTargetFacePlayerChild {
     u8 pad_00[0x10];
     GuestPtr data_10;
-} Fn8015C95CChild;
+} ScriptTargetFacePlayerChild;
 
-typedef struct Fn8015C95CInner {
+typedef struct ScriptTargetFacePlayerInner {
     u8 pad_000[0x38];
-    Fn8015C95CVec3 position_38;
-    Fn8015C95CVec3 target_44;
+    Vec3f position_38;
+    Vec3f target_44;
     u8 pad_050[0xC0];
     s32 goal_110;
     s32 goal_114;
@@ -44,9 +42,9 @@ typedef struct Fn8015C95CInner {
     f32 rate_190;
     u8 pad_194[0x34];
     GuestPtr child_1C8;
-} Fn8015C95CInner;
+} ScriptTargetFacePlayerInner;
 
-typedef struct Fn8015C95COuter {
+typedef struct ScriptTargetFacePlayerOuter {
     u32 flags_00;
     u8 pad_04[4];
     GuestPtr inner_08;
@@ -54,49 +52,37 @@ typedef struct Fn8015C95COuter {
     u16 kind_1C;
     u8 pad_1E[2];
     f32 value_20;
-} Fn8015C95COuter;
+} ScriptTargetFacePlayerOuter;
 
-typedef struct Fn8015C95CSelf {
-    u8 pad_000[0x17A];
-    u16 id_17A;
-    u8 pad_17C[0x5C];
-    GuestPtr outer_1D8;
-} Fn8015C95CSelf;
-
-typedef struct Fn8015C95CGlobal {
-    u8 pad_00[0x38];
-    Fn8015C95CVec3 position_38;
-} Fn8015C95CGlobal;
-
-typedef struct Fn8015CC20Inner {
+typedef struct ScriptCmdTweenNodeAnglesInner {
     u8 pad_000[0x168];
     s16 state_168;
-} Fn8015CC20Inner;
+} ScriptCmdTweenNodeAnglesInner;
 
-typedef struct Fn8015CC20Outer {
+typedef struct ScriptCmdTweenNodeAnglesOuter {
     u8 pad_00[8];
     GuestPtr inner_08;
     u8 pad_0C[0x54];
     s32 x_60;
     s32 y_64;
     s32 z_68;
-} Fn8015CC20Outer;
+} ScriptCmdTweenNodeAnglesOuter;
 
-typedef struct Fn8015CC20Self {
+typedef struct ScriptCmdTweenNodeAnglesSelf {
     u8 pad_000[0x1D8];
     GuestPtr outer_1D8;
-} Fn8015CC20Self;
+} ScriptCmdTweenNodeAnglesSelf;
 
-typedef struct Fn8015CC20Target {
+typedef struct ScriptCmdTweenNodeAnglesTarget {
     u8 pad_00[0x14];
     s32 x_14;
     s32 y_18;
     s32 z_1C;
     u8 pad_20[0x0C];
     GuestPtr child_2C;
-} Fn8015CC20Target;
+} ScriptCmdTweenNodeAnglesTarget;
 
-typedef struct Fn8015CC20Arg {
+typedef struct ScriptCmdTweenNodeAnglesArg {
     u8 pad_00[0x1C];
     u32 mode_1C;
     f32 dx_20;
@@ -108,7 +94,7 @@ typedef struct Fn8015CC20Arg {
     s32 ease_38;
     u32 count_3C;
     u32 step_40;
-} Fn8015CC20Arg;
+} ScriptCmdTweenNodeAnglesArg;
 
 typedef struct OwnerWithTarget {
     char pad00[0x1D8];
@@ -120,125 +106,125 @@ typedef struct SourceValue {
     u32 value;
 } SourceValue;
 
-typedef struct Fn8015CFA0Outer {
+typedef struct ScriptCmdMovePartTimedOuter {
     u8 pad_00[0x08];
-    unsigned int inner_08 /* guest address: Fn8015CC20Inner * */;
-} Fn8015CFA0Outer;
+    unsigned int inner_08 /* guest address: ScriptCmdTweenNodeAnglesInner * */;
+} ScriptCmdMovePartTimedOuter;
 
-typedef struct Fn8015CFA0Self {
+typedef struct ScriptCmdMovePartTimedSelf {
     u8 pad_000[0x17A];
     u16 id_17A;
     u8 pad_17C[0x5C];
-    unsigned int outer_1D8 /* guest address: Fn8015CFA0Outer * */;
-} Fn8015CFA0Self;
+    unsigned int outer_1D8 /* guest address: ScriptCmdMovePartTimedOuter * */;
+} ScriptCmdMovePartTimedSelf;
 
-typedef struct Fn8015CFA0Parts {
+typedef struct ScriptCmdMovePartTimedParts {
     u8 pad_00[0x20];
-    Fn8015C95CVec3 position_20;
-} Fn8015CFA0Parts;
+    Vec3f position_20;
+} ScriptCmdMovePartTimedParts;
 
-typedef struct Fn8015CFA0Arg {
+typedef struct ScriptCmdMovePartTimedArg {
     u8 pad_00[0x1A];
     u16 part_1A;
-    Fn8015C95CVec3 step_1C;
+    Vec3f step_1C;
     u32 count_28;
-    Fn8015CFA0Parts *parts_2C;
-} Fn8015CFA0Arg;
+    ScriptCmdMovePartTimedParts *parts_2C;
+} ScriptCmdMovePartTimedArg;
 
-typedef struct Fn8015D124Data {
+typedef struct ScriptCmdMovePositionTimedData {
     char pad_00[0x50];
     f32 x_50;
     f32 y_54;
     f32 z_58;
     char pad_5C[0x168 - 0x5C];
     s16 phase_168;
-} Fn8015D124Data;
+} ScriptCmdMovePositionTimedData;
 
-typedef struct Fn8015D124Context {
+typedef struct ScriptCmdMovePositionTimedContext {
     char pad_00[0x08];
-    unsigned int data_08 /* guest address: Fn8015D124Data * */;
-} Fn8015D124Context;
+    unsigned int data_08 /* guest address: ScriptCmdMovePositionTimedData * */;
+} ScriptCmdMovePositionTimedContext;
 
-typedef struct Fn8015D124Object {
+typedef struct ScriptCmdMovePositionTimedObject {
     char pad_00[0x1D8];
-    unsigned int context_1D8 /* guest address: Fn8015D124Context * */;
-} Fn8015D124Object;
+    unsigned int context_1D8 /* guest address: ScriptCmdMovePositionTimedContext * */;
+} ScriptCmdMovePositionTimedObject;
 
-typedef struct Fn8015D124Motion {
+typedef struct ScriptCmdMovePositionTimedMotion {
     char pad_00[0x1C];
     f32 x_1C;
     f32 y_20;
     f32 z_24;
     u32 steps_28;
-} Fn8015D124Motion;
+} ScriptCmdMovePositionTimedMotion;
 
-typedef struct Fn8015D234Inner {
+typedef struct ActorFadeProgressDownInner {
     u8 pad0[0x1c];
     float progress;
     u8 pad20[0x148];
     s16 state;
     u8 pad16A[0x52];
     unsigned int resource /* guest address: void * */;
-} Fn8015D234Inner;
+} ActorFadeProgressDownInner;
 
-typedef struct Fn8015D234Outer {
+typedef struct ActorFadeProgressDownOuter {
     u32 flags;
     u8 pad4[4];
-    unsigned int inner /* guest address: Fn8015D234Inner * */;
-} Fn8015D234Outer;
+    unsigned int inner /* guest address: ActorFadeProgressDownInner * */;
+} ActorFadeProgressDownOuter;
 
-typedef struct Fn8015D234Self {
+typedef struct ActorFadeProgressDownSelf {
     u8 pad0[0x1d8];
-    unsigned int outer /* guest address: Fn8015D234Outer * */;
-} Fn8015D234Self;
+    unsigned int outer /* guest address: ActorFadeProgressDownOuter * */;
+} ActorFadeProgressDownSelf;
 
-typedef struct Fn8015D234Arg {
+typedef struct ActorFadeProgressDownArg {
     u8 pad0[0x1c];
     u32 duration;
-} Fn8015D234Arg;
+} ActorFadeProgressDownArg;
 
-typedef struct Fn8015D340Inner {
+typedef struct ScriptCmdFadeValueUpInner {
     u8 pad_000[0x1C];
     float progress_01C;
     u8 pad_020[0x148];
     s16 state_168;
     u8 pad_16A[0x52];
     GuestPtr resource_1BC;
-} Fn8015D340Inner;
+} ScriptCmdFadeValueUpInner;
 
-typedef struct Fn8015D340Outer {
+typedef struct ScriptCmdFadeValueUpOuter {
     u32 flags_000;
     u8 pad_004[4];
     GuestPtr inner_008;
-} Fn8015D340Outer;
+} ScriptCmdFadeValueUpOuter;
 
-typedef struct Fn8015D340Self {
+typedef struct ScriptCmdFadeValueUpSelf {
     u8 pad_000[0x1BC];
     GuestPtr resource_1BC;
     u8 pad_1C0[0x18];
     GuestPtr outer_1D8;
-} Fn8015D340Self;
+} ScriptCmdFadeValueUpSelf;
 
-typedef struct Fn8015D340Arg {
+typedef struct ScriptCmdFadeValueUpArg {
     u8 pad_000[0x1C];
     u32 duration_01C;
-} Fn8015D340Arg;
+} ScriptCmdFadeValueUpArg;
 
-typedef struct Fn8015D464Inner {
+typedef struct ScriptCmdFadeValueDownInner {
     u8 pad_000[0x1C];
     f32 value_01C;
     u8 pad_020[0x148];
     s16 state_168;
     u8 pad_16A[0x52];
     GuestPtr resource_1BC;
-} Fn8015D464Inner;
+} ScriptCmdFadeValueDownInner;
 
-typedef struct Fn8015D464Arg {
+typedef struct ScriptCmdFadeValueDownArg {
     u8 pad_000[0x1C];
     u32 frames_01C;
-} Fn8015D464Arg;
+} ScriptCmdFadeValueDownArg;
 
-typedef struct Fn8015D54CContext {
+typedef struct ScriptCmdInstallTextureSlotContext {
     u8 pad_000[0x08];
     unsigned int inner_008 /* guest address: void * */;
     u8 pad_00C[0x88];
@@ -254,83 +240,77 @@ typedef struct Fn8015D54CContext {
     u8 pad_130[0x40];
     unsigned int resource_170 /* guest address: void * */;
     unsigned int request_174 /* guest address: void * */;
-} Fn8015D54CContext;
+} ScriptCmdInstallTextureSlotContext;
 
-typedef struct Fn8015D54CSelf {
+typedef struct ScriptCmdInstallTextureSlotSelf {
     u8 pad_000[0x17A];
     u16 id_17A;
     u8 pad_17C[0x5C];
-    unsigned int context_1D8 /* guest address: Fn8015D54CContext * */;
-} Fn8015D54CSelf;
+    unsigned int context_1D8 /* guest address: ScriptCmdInstallTextureSlotContext * */;
+} ScriptCmdInstallTextureSlotSelf;
 
-typedef struct Fn8015D54CArgs {
+typedef struct ScriptCmdInstallTextureSlotArgs {
     u8 pad_000[0x1C];
     s32 state_01C;
     u32 index_020;
-} Fn8015D54CArgs;
+} ScriptCmdInstallTextureSlotArgs;
 
 typedef struct {
     char pad_0[0x1c];
     int count;
-} Fn8015D688State;
+} ScriptCmdWaitFramesState;
 
-typedef struct Fn8015D6A4Inner {
+typedef struct ScriptCmdTurnByDegreesInner {
     u8 pad0[0x64];
     int counter;
     u8 pad68[0x7C];
     unsigned int unkE4 /* guest address: void * */;
     u8 padE8[0x80];
     s16 state;
-} Fn8015D6A4Inner;
+} ScriptCmdTurnByDegreesInner;
 
-typedef struct Fn8015D6A4Outer {
+typedef struct ScriptCmdTurnByDegreesOuter {
     u8 pad0[0x8];
-    unsigned int inner /* guest address: Fn8015D6A4Inner * */;
+    unsigned int inner /* guest address: ScriptCmdTurnByDegreesInner * */;
     u8 padC[0x58];
     int counter;
-} Fn8015D6A4Outer;
+} ScriptCmdTurnByDegreesOuter;
 
-typedef struct Fn8015D6A4Self {
+typedef struct ScriptCmdTurnByDegreesSelf {
     u8 pad0[0x1D8];
-    unsigned int outer /* guest address: Fn8015D6A4Outer * */;
-} Fn8015D6A4Self;
+    unsigned int outer /* guest address: ScriptCmdTurnByDegreesOuter * */;
+} ScriptCmdTurnByDegreesSelf;
 
-typedef struct Fn8015D6A4Arg {
+typedef struct ScriptCmdTurnByDegreesArg {
     u8 pad0[0x1C];
     float value;
-} Fn8015D6A4Arg;
+} ScriptCmdTurnByDegreesArg;
 
-typedef struct Fn8015D768Vec {
-    float x;
-    float y;
-    float z;
-} Fn8015D768Vec;
-
-typedef struct Fn8015D768GroundQuery {
-    Fn8015D768Vec vec;
+typedef struct ScriptCmdPlaceFacingGroundQuery {
+    Vec3f vec;
     float value;
     s16 valid;
     u16 selector_12;
     u16 pool_selector_14;
     u16 resource_selector_16;
-} Fn8015D768GroundQuery;
+} ScriptCmdPlaceFacingGroundQuery;
 
-typedef struct Fn8015D768Inner {
+typedef struct ScriptCmdPlaceFacingInner {
     u8 pad0[0x38];
     float x;
     float y;
     float z;
-    Fn8015D768Vec delta;
+    Vec3f delta;
     u8 pad50[0x168];
     GuestPtr unk1B8;
-} Fn8015D768Inner;
+} ScriptCmdPlaceFacingInner;
 
-typedef struct Fn8015D768Outer {
+typedef struct ScriptCmdPlaceFacingOuter {
     u8 pad0[0x8];
     GuestPtr inner;
-} Fn8015D768Outer;
+} ScriptCmdPlaceFacingOuter;
 
-typedef struct Fn8015D768Self {
+typedef struct ScriptCmdPlaceFacingSelf {
     u8 pad0[0x38];
     float x;
     float y;
@@ -341,9 +321,9 @@ typedef struct Fn8015D768Self {
     float prevZ;
     u8 pad110[0xC8];
     GuestPtr outer;
-} Fn8015D768Self;
+} ScriptCmdPlaceFacingSelf;
 
-typedef struct Fn8015D768Arg {
+typedef struct ScriptCmdPlaceFacingArg {
     u8 pad0[0x1C];
     float x;
     float y;
@@ -352,9 +332,9 @@ typedef struct Fn8015D768Arg {
     float targetY;
     float targetZ;
     u32 unk34;
-} Fn8015D768Arg;
+} ScriptCmdPlaceFacingArg;
 
-typedef struct Fn8015D910Inner {
+typedef struct ScriptCmdPlaceRotationInner {
     u8 pad0[0x38];
     float x;
     float y;
@@ -364,9 +344,9 @@ typedef struct Fn8015D910Inner {
     int rotZ;
     u8 pad50[0x168];
     GuestPtr unk1B8;
-} Fn8015D910Inner;
+} ScriptCmdPlaceRotationInner;
 
-typedef struct Fn8015D910Arg {
+typedef struct ScriptCmdPlaceRotationArg {
     u8 pad0[0x1C];
     float x;
     float y;
@@ -375,100 +355,100 @@ typedef struct Fn8015D910Arg {
     float rotY;
     float rotZ;
     u32 unk34;
-} Fn8015D910Arg;
+} ScriptCmdPlaceRotationArg;
 
-typedef struct Fn8015DACCVec {
+typedef struct ScriptCmdCopyModelVectorVec {
     int x;
     int y;
     int z;
-} Fn8015DACCVec;
+} ScriptCmdCopyModelVectorVec;
 
-typedef struct Fn8015DACCInner {
+typedef struct ScriptCmdCopyModelVectorInner {
     u8 pad0[0x8];
     GuestPtr unk8;
     u8 padC[0x60];
     GuestPtr unk6C;
     u8 pad70[0x4];
     GuestPtr unk74;
-} Fn8015DACCInner;
+} ScriptCmdCopyModelVectorInner;
 
-typedef struct Fn8015DACCVecOwnerInner {
+typedef struct ScriptCmdCopyModelVectorVecOwnerInner {
     GuestPtr vec;
     unsigned int count;
-} Fn8015DACCVecOwnerInner;
+} ScriptCmdCopyModelVectorVecOwnerInner;
 
-typedef struct Fn8015DACCVecOwner {
+typedef struct ScriptCmdCopyModelVectorVecOwner {
     u8 pad0[0x20];
     GuestPtr inner;
-} Fn8015DACCVecOwner;
+} ScriptCmdCopyModelVectorVecOwner;
 
-typedef struct Fn8015DACCSelf {
+typedef struct ScriptCmdCopyModelVectorSelf {
     u8 pad0[0x1C8];
     GuestPtr vecOwner;
     u8 pad1CC[0xC];
     GuestPtr inner;
-} Fn8015DACCSelf;
+} ScriptCmdCopyModelVectorSelf;
 
-typedef struct Fn8015DACCArg {
+typedef struct ScriptCmdCopyModelVectorArg {
     u8 pad0[0x1C];
     int index;
-} Fn8015DACCArg;
+} ScriptCmdCopyModelVectorArg;
 
-typedef struct Fn8015DBE4Vec {
+typedef struct ScriptCmdSetEntryIndexVec {
     u32 x;
     u32 y;
     u32 z;
-} Fn8015DBE4Vec;
+} ScriptCmdSetEntryIndexVec;
 
-typedef struct Fn8015DBE4Inner {
+typedef struct ScriptCmdSetEntryIndexInner {
     u8 pad0[0x1E];
     s16 index;
     u8 pad20[0x58];
-    Fn8015DBE4Vec vec;
-} Fn8015DBE4Inner;
+    ScriptCmdSetEntryIndexVec vec;
+} ScriptCmdSetEntryIndexInner;
 
-struct Struct8015DC54Inner {
+struct ScriptCmdClearFlag80StructInner {
     u32 flags;
 };
 
-struct Struct8015DC54 {
+struct ScriptCmdClearFlag80Struct {
     u8 unk0[0x1D8];
-    unsigned int inner /* guest address: struct Struct8015DC54Inner * */;
+    unsigned int inner /* guest address: struct ScriptCmdClearFlag80StructInner * */;
 };
 
-struct Struct8015DC6CInner {
+struct ScriptCmdSetFlag80ValueStructInner {
     u32 flags;
     u8 unk4[0x198];
     float value;
 };
 
-struct Struct8015DC6CArg {
+struct ScriptCmdSetFlag80ValueStructArg {
     u8 unk0[0x1C];
     float value;
 };
 
-typedef struct Fn8015DC8CEntry {
+typedef struct ActorMorphStepEntry {
     s32 x;
     s32 y;
     s32 z;
-} Fn8015DC8CEntry;
+} ActorMorphStepEntry;
 
-typedef struct Fn8015DC8CTable {
+typedef struct ActorMorphStepTable {
     GuestPtr entries_00;
     u32 count_04;
-} Fn8015DC8CTable;
+} ActorMorphStepTable;
 
-typedef struct Fn8015DC8CModel {
+typedef struct ActorMorphStepModel {
     u8 pad_00[0x20];
     GuestPtr table_20;
-} Fn8015DC8CModel;
+} ActorMorphStepModel;
 
-typedef struct Fn8015DC8CLink {
+typedef struct ActorMorphStepLink {
     u8 pad_00[0x2C];
     GuestPtr record_2C;
-} Fn8015DC8CLink;
+} ActorMorphStepLink;
 
-typedef struct Fn8015DC8CMorph {
+typedef struct ActorMorphStepMorph {
     u32 flags_00;
     GuestPtr argument_04;
     GuestPtr target_08;
@@ -494,18 +474,18 @@ typedef struct Fn8015DC8CMorph {
     u8 tail_1A4[0xBC];
     u8 pad_260[0x31C - 0x260];
     GuestPtr callback_31C;
-} Fn8015DC8CMorph;
+} ActorMorphStepMorph;
 
-typedef struct Fn8015DC8CObject Fn8015DC8CObject;
-typedef void (*Fn8015DC8CCallback)(void *argument, Fn8015DC8CObject *target);
+typedef struct ActorMorphStepObject ActorMorphStepObject;
+typedef void (*Fn8015DC8CCallback)(void *argument, ActorMorphStepObject *target);
 
-typedef struct Fn8015DC8CObject {
+typedef struct ActorMorphStepObject {
     u8 pad_00[0x1C];
     f32 blend_1C;
     u8 pad_20[0x18];
-    Fn8015C95CVec3 position_38;
+    Vec3f position_38;
     s32 rotation_44[3];
-    Fn8015C95CVec3 scale_50;
+    Vec3f scale_50;
     s32 pad_5C[3];
     s32 pad_68[3];
     u8 pad_74[0x74];
@@ -529,9 +509,9 @@ typedef struct Fn8015DC8CObject {
     u8 pad_1CC[8];
     s32 field_1D4;
     GuestPtr morph_1D8;
-} Fn8015DC8CObject;
+} ActorMorphStepObject;
 
-typedef struct Fn8015E174State {
+typedef struct ActorScriptStateCopyCreateState {
     u8 pad_000[0x1C];
     f32 fade_1C;
     u8 pad_020[0xCC];
@@ -544,12 +524,12 @@ typedef struct Fn8015E174State {
     u8 pad_174[0x44];
     unsigned int texture_1B8 /* guest address: void * */;
     s32 field_1BC;
-} Fn8015E174State;
+} ActorScriptStateCopyCreateState;
 
-typedef struct Fn8015E174Link {
+typedef struct ActorScriptStateCopyCreateLink {
     s32 flags_00;
     u8 pad_04[4];
-    unsigned int state_08 /* guest address: Fn8015E174State * */;
+    unsigned int state_08 /* guest address: ActorScriptStateCopyCreateState * */;
     s16 slot_0C;
     u8 pad_0E[0x0A];
     s16 kind_18;
@@ -566,9 +546,9 @@ typedef struct Fn8015E174Link {
     u8 pad_48[0x0C];
     u8 first_54[0x0C];
     u8 second_60[0x0C];
-} Fn8015E174Link;
+} ActorScriptStateCopyCreateLink;
 
-typedef struct Fn8015E174Object {
+typedef struct ActorScriptStateCopyCreateObject {
     u8 pad_000[0x38];
     f32 x_38;
     f32 y_3C;
@@ -583,62 +563,62 @@ typedef struct Fn8015E174Object {
     f32 prev_z_10C;
     u8 pad_110[0xC4];
     s32 started_1D4;
-    unsigned int link_1D8 /* guest address: Fn8015E174Link * */;
-} Fn8015E174Object;
+    unsigned int link_1D8 /* guest address: ActorScriptStateCopyCreateLink * */;
+} ActorScriptStateCopyCreateObject;
 
 typedef struct FadeTarget {
     u8 pad0[0x1c];
     float value;
 } FadeTarget;
 
-typedef struct Fn8015E470Query {
+typedef struct ActorTargetResolvePlacementQuery {
     s32 kind_00;
     s32 id_04;
     u32 flags_08;
     s32 pad_0C;
-} Fn8015E470Query;
+} ActorTargetResolvePlacementQuery;
 
-typedef struct Fn8015E470Data {
+typedef struct ActorTargetResolvePlacementData {
     u8 pad_00[0x1C];
     s32 threshold_1C;
-} Fn8015E470Data;
+} ActorTargetResolvePlacementData;
 
-typedef struct Fn8015E470Found {
+typedef struct ActorTargetResolvePlacementFound {
     u8 pad_00[8];
     u32 index_08;
     GuestPtr data_0C;
-} Fn8015E470Found;
+} ActorTargetResolvePlacementFound;
 
-typedef struct Fn8015E470Target {
+typedef struct ActorTargetResolvePlacementTarget {
     u8 pad_00[0x0E];
     s16 state_0E;
     s32 mode_10;
     s16 id_14;
     s16 value_16;
-} Fn8015E470Target;
+} ActorTargetResolvePlacementTarget;
 
-typedef struct Fn8015E470Owner {
+typedef struct ActorTargetResolvePlacementOwner {
     u8 pad_00[0x1D8];
     GuestPtr target_1D8;
-} Fn8015E470Owner;
+} ActorTargetResolvePlacementOwner;
 
-typedef struct Fn8015E600Message {
+typedef struct ScriptActorStepMessage {
     u32 state_00;
     s32 owner_04;
     s16 value_08;
     u8 pad_0A[2];
     s32 value_0C;
     u32 value_10;
-} Fn8015E600Message;
+} ScriptActorStepMessage;
 
-typedef struct Fn8015E600Record {
+typedef struct ScriptActorStepRecord {
     u32 kind_00;
     u32 id_04;
     u32 value_08;
     GuestPtr message_0C;
-} Fn8015E600Record;
+} ScriptActorStepRecord;
 
-typedef struct Fn8015E600Target {
+typedef struct ScriptActorStepTarget {
     u8 pad_000[0x1C];
     f32 value_1C;
     u8 pad_020[0x0C];
@@ -651,9 +631,9 @@ typedef struct Fn8015E600Target {
     s16 value_168;
     u8 pad_16A[0x1A];
     u32 value_184;
-} Fn8015E600Target;
+} ScriptActorStepTarget;
 
-typedef struct Fn8015E600State {
+typedef struct ScriptActorStepState {
     u32 flags_00;
     u8 pad_004[4];
     GuestPtr target_08;
@@ -665,52 +645,29 @@ typedef struct Fn8015E600State {
     u8 pad_01E[0x186];
     GuestPtr slots_1A4[0x2F];
     GuestPtr callbacks_260[48];
-} Fn8015E600State;
+} ScriptActorStepState;
 
-typedef struct Fn8015E600Actor Fn8015E600Actor;
-typedef s32 (*Fn8015E600Handler)(Fn8015E600Actor *actor, Fn8015E600Message *message);
+typedef s32 (*Fn8015E600Handler)(FieldActor *actor, ScriptActorStepMessage *message);
 
-typedef struct Fn8015E600Actor Fn8015E600Actor;
-typedef void (*Fn8015E600Update)(Fn8015E600Actor *actor, Fn8015E600Target *target);
+typedef void (*Fn8015E600Update)(FieldActor *actor, ScriptActorStepTarget *target);
 
-typedef struct Fn8015E600Actor Fn8015E600Actor;
-typedef void (*Fn8015E600Finish)(Fn8015E600Actor *actor, Fn8015E600Message *message);
+typedef void (*Fn8015E600Finish)(FieldActor *actor, ScriptActorStepMessage *message);
 
-typedef struct Fn8015E600Actor {
-    u8 pad_000[0x1C];
-    f32 value_1C;
-    u8 pad_020[0x0C];
-    u32 value_2C;
-    u8 pad_030[0x14A];
-    u16 id_17A;
-    u8 pad_17C[0x5C];
-    GuestPtr state_1D8;
-    u8 pad_1DC[0x90];
-    u8 busy_26C;
-} Fn8015E600Actor;
-
-typedef struct Fn8015E600Kind {
+typedef struct ScriptActorStepKind {
     u32 value_00;
     s32 chain_04;
-} Fn8015E600Kind;
+} ScriptActorStepKind;
 
-typedef struct Fn8015E600Runtime {
+typedef struct ScriptActorStepRuntime {
     u8 pad_00[0x88];
     u32 flags_88;
-} Fn8015E600Runtime;
+} ScriptActorStepRuntime;
 
-typedef struct Fn8015E600Camera {
-    u8 pad_00[0x10];
-    f32 x_10;
-    u8 pad_14[4];
-    f32 z_18;
-} Fn8015E600Camera;
-
-typedef struct Fn8015E600Route {
+typedef struct ScriptActorStepRoute {
     u8 pad_00[4];
     s32 route_id_04;
     u8 pad_08[0x18];
-} Fn8015E600Route;
+} ScriptActorStepRoute;
 
 typedef void (*Callback)(void);
 
@@ -724,12 +681,7 @@ typedef struct RouteData {
     GuestPtr callbacks[48];
 } RouteData;
 
-typedef struct RouteOwner {
-    unsigned char state_000[0x1D8];
-    GuestPtr route_data;
-} RouteOwner;
-
-typedef struct Fn8015EBF4Entry {
+typedef struct ActorScriptStateFreeEntry {
     GuestPtr value_00;
     u32 value_04;
     u32 value_08;
@@ -737,15 +689,15 @@ typedef struct Fn8015EBF4Entry {
     u32 value_14;
     u32 value_18;
     u32 value_1c;
-} Fn8015EBF4Entry;
+} ActorScriptStateFreeEntry;
 
-typedef struct Fn8015EBF4Triple {
+typedef struct ActorScriptStateFreeTriple {
     GuestPtr value_00;
     u32 value_04;
     u32 value_08;
-} Fn8015EBF4Triple;
+} ActorScriptStateFreeTriple;
 
-typedef struct Fn8015EBF4State {
+typedef struct ActorScriptStateFreeState {
     u32 value_00;
     GuestPtr callback_arg;
     GuestPtr resource_08;
@@ -758,7 +710,7 @@ typedef struct Fn8015EBF4State {
     u32 value_5c;
     u8 pad_60[0x14];
     GuestPtr lookup_key;
-    Fn8015EBF4Triple values_78;
+    ActorScriptStateFreeTriple values_78;
     GuestPtr node_84;
     u8 pad_88[0x0c];
     u32 value_94;
@@ -768,59 +720,48 @@ typedef struct Fn8015EBF4State {
     u32 value_12c;
     u8 pad_130[0x1ec];
     GuestPtr callback_31c;
-} Fn8015EBF4State;
+} ActorScriptStateFreeState;
 
 typedef void (*Fn8015EBF4Hook)(void *, void *);
 
-typedef struct Fn8015EBF4NodeValue {
+typedef struct ActorScriptStateFreeNodeValue {
     u8 pad_00[0x2c];
-    Fn8015EBF4Entry *entry_2c;
-} Fn8015EBF4NodeValue;
+    ActorScriptStateFreeEntry *entry_2c;
+} ActorScriptStateFreeNodeValue;
 
-typedef struct Fn8015EBF4Node {
+typedef struct ActorScriptStateFreeNode {
     u8 pad_00[0x20];
     GuestPtr value_20;
-} Fn8015EBF4Node;
+} ActorScriptStateFreeNode;
 
-typedef struct Fn8015EBF4StateNode {
+typedef struct ActorScriptStateFreeStateNode {
     u8 pad_00[0x2c];
     GuestPtr entry_2c;
-} Fn8015EBF4StateNode;
+} ActorScriptStateFreeStateNode;
 
-typedef struct Fn8015EBF4TableEntry {
+typedef struct ActorScriptStateFreeTableEntry {
     u32 active;
     u32 identifier;
-} Fn8015EBF4TableEntry;
+} ActorScriptStateFreeTableEntry;
 
-typedef struct Fn8015EBF4Table {
+typedef struct ActorScriptStateFreeTable {
     u8 pad_00[0x18];
-    Fn8015EBF4TableEntry entries[0x100];
-} Fn8015EBF4Table;
+    ActorScriptStateFreeTableEntry entries[0x100];
+} ActorScriptStateFreeTable;
 
-typedef struct Fn8015EBF4Owner {
-    u8 pad_000[0x17a];
-    u16 id_17a;
-    u8 pad_17c[0x4c];
-    GuestPtr owner_1c8;
-    u8 pad_1cc[0x08];
-    u32 value_1d4;
-    GuestPtr state_1d8;
-    u8 pad_1dc[0x270 - 0x1dc];
-} Fn8015EBF4Owner;
-
-typedef struct Fn8015ED90Model {
+typedef struct ActorScriptStateCreateModel {
     u8 pad_00[0x14];
     u32 x_14;
     u32 y_18;
     u32 z_1C;
-} Fn8015ED90Model;
+} ActorScriptStateCreateModel;
 
-typedef struct Fn8015ED90Resource {
+typedef struct ActorScriptStateCreateResource {
     u8 pad_00[0x2C];
     GuestPtr model_2C;
-} Fn8015ED90Resource;
+} ActorScriptStateCreateResource;
 
-typedef struct Fn8015ED90Data {
+typedef struct ActorScriptStateCreateData {
     u32 flags_00;
     GuestPtr owner_04;
     u32 word_08;
@@ -865,20 +806,20 @@ typedef struct Fn8015ED90Data {
     u8 pad_1A0[4];
     u8 block_1A4[0xBC];
     GuestPtr callbacks_260[48];
-} Fn8015ED90Data;
+} ActorScriptStateCreateData;
 
-typedef struct Fn8015ED90Route {
+typedef struct ActorScriptStateCreateRoute {
     u8 pad_00[0x2A];
     u16 id_2A;
-} Fn8015ED90Route;
+} ActorScriptStateCreateRoute;
 
-typedef struct Fn8015ED90Source {
+typedef struct ActorScriptStateCreateSource {
     u8 pad_00[0x20];
     GuestPtr resource_20;
     char name_24[1];
-} Fn8015ED90Source;
+} ActorScriptStateCreateSource;
 
-typedef struct Fn8015ED90Owner {
+typedef struct ActorScriptStateCreateOwner {
     u8 pad_000[0xE4];
     GuestPtr value_E4;
     u8 pad_0E8[0x92];
@@ -889,98 +830,62 @@ typedef struct Fn8015ED90Owner {
     GuestPtr source_1C8;
     u8 pad_1CC[0xC];
     GuestPtr data_1D8;
-} Fn8015ED90Owner;
+} ActorScriptStateCreateOwner;
 
-typedef struct Fn8015ED90Task {
+typedef struct ActorScriptStateCreateTask {
     u8 pad_00[0x24];
-    Fn8015ED90Owner *owner_24;
-} Fn8015ED90Task;
+    ActorScriptStateCreateOwner *owner_24;
+} ActorScriptStateCreateTask;
 
-typedef struct Fn8015F180Child {
+typedef struct ActorScriptTargetChild {
     char pad_0[8];
     unsigned int value /* guest address: void * */;
-} Fn8015F180Child;
+} ActorScriptTargetChild;
 
-typedef struct Fn8015F180Root {
-    char pad_0[0x1d8];
-    unsigned int child /* guest address: Fn8015F180Child * */;
-} Fn8015F180Root;
-
-typedef struct Fn8015F1A0Obj {
+typedef struct ActorFindByIdObj {
     char pad_00[0x24];
     void* route_24;
-} Fn8015F1A0Obj;
+} ActorFindByIdObj;
 
-typedef struct Fn8015F1F0Child {
+typedef struct ActorHasScriptTargetChild {
     char pad_00[0x8];
     u32 value_08;
-} Fn8015F1F0Child;
+} ActorHasScriptTargetChild;
 
-typedef struct Fn8015F1F0Root {
-    char pad_000[0x1D8];
-    unsigned int child_1D8 /* guest address: Fn8015F1F0Child * */;
-} Fn8015F1F0Root;
-
-typedef struct Fn8015F218Child {
+typedef struct ActorPollSyncRecordChild {
     u8 pad_00[0x04];
     u32 id_04;
-} Fn8015F218Child;
+} ActorPollSyncRecordChild;
 
-typedef struct Fn8015F218Root {
-    u8 pad_000[0x1C8];
-    GuestPtr child_1C8;
-} Fn8015F218Root;
-
-typedef struct Fn8015F218Payload {
+typedef struct ActorPollSyncRecordPayload {
     s32 mode_00;
     s32 value_04;
-} Fn8015F218Payload;
+} ActorPollSyncRecordPayload;
 
-typedef struct Fn8015F218Record {
+typedef struct ActorPollSyncRecordRecord {
     u32 kind_00;
     u32 id_04;
     u32 packed_08;
     GuestPtr payload_0C;
-} Fn8015F218Record;
+} ActorPollSyncRecordRecord;
 
-typedef struct Fn8015F298Record {
+typedef struct ActorPlacementRecordMatchRecord {
     u32 kind_00;
     u32 id_04;
     u32 packed_08;
-} Fn8015F298Record;
+} ActorPlacementRecordMatchRecord;
 
-typedef struct Fn8015F2E8Child {
+typedef struct AttachmentNodeDrawHookChild {
     u8 pad_00[0x2C];
     unsigned int value_2C /* guest address: void * */;
-} Fn8015F2E8Child;
+} AttachmentNodeDrawHookChild;
 
-typedef struct Fn8015F2E8Root {
-    u8 pad_000[0x84];
-    unsigned int child_84 /* guest address: Fn8015F2E8Child * */;
-    unsigned int child_88 /* guest address: Fn8015F2E8Child * */;
-    unsigned int child_8C /* guest address: Fn8015F2E8Child * */;
-    u8 pad_90[0x04];
-    s32 enabled_94;
-    u8 matrix_98[0x48];
-    s32 enabled_E0;
-    u8 matrix_E4[0x48];
-    s32 enabled_12C;
-    u8 matrix_130[0x48];
-} Fn8015F2E8Root;
-
-typedef struct Fn8015F3B0Target {
-    u8 pad_000[0x1C];
-    f32 value_1C;
-    u8 pad_020[0x156];
-    u16 id_176;
-} Fn8015F3B0Target;
-
-typedef struct Fn8015F3B0Child {
+typedef struct ActorDrawAttachmentsChild {
     u8 pad_00[0x2C];
     GuestPtr flags_2C;
-} Fn8015F3B0Child;
+} ActorDrawAttachmentsChild;
 
-typedef struct Fn8015F3B0Root {
+typedef struct ActorDrawAttachmentsRoot {
     u32 flags_00;
     u8 pad_004[0x80];
     GuestPtr child_84;
@@ -1001,210 +906,194 @@ typedef struct Fn8015F3B0Root {
     GuestPtr payload_174;
     u8 pad_178[0xE8];
     GuestPtr callback_260;
-} Fn8015F3B0Root;
+} ActorDrawAttachmentsRoot;
 
-typedef void (*Fn8015F3B0Callback)(Fn8015F3B0Target*, s32);
+typedef void (*Fn8015F3B0Callback)(FieldActor*, s32);
 
-typedef struct Fn8015F654Child {
+typedef struct PoseLinkEndChild {
     char pad_000[0x178];
     s32 state_178;
-} Fn8015F654Child;
+} PoseLinkEndChild;
 
-typedef struct Fn8015F654Root {
+typedef struct PoseLinkEndRoot {
     char pad_000[0x16C];
     u16 flag_16C;
     char pad_16E[0x6A];
-    unsigned int child_1D8 /* guest address: Fn8015F654Child * */;
-} Fn8015F654Root;
+    unsigned int child_1D8 /* guest address: PoseLinkEndChild * */;
+} PoseLinkEndRoot;
 
-_Static_assert(__builtin_offsetof(Fn8015C95CChild, data_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn8015C95CInner, goal_110) == 0x110, "actor +0x110 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8015C95CInner, rate_190) == 0x190, "actor +0x190 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8015C95CInner, child_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn8015C95CInner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8015C95COuter, inner_08) == 0x08, "script state target is retail +0x08");
-_Static_assert(__builtin_offsetof(Fn8015C95COuter, value_20) == 0x20, "script state +0x20 keeps its retail offset");
-_Static_assert(sizeof(Fn8015C95COuter) <= 0x320, "the script state is 0x320 bytes");
-_Static_assert(__builtin_offsetof(Fn8015C95CSelf, id_17A) == 0x17A, "actor id is retail +0x17A");
-_Static_assert(__builtin_offsetof(Fn8015C95CSelf, outer_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn8015CC20Inner, state_168) == 0x168, "actor +0x168 keeps its retail offset");
-_Static_assert(sizeof(Fn8015CC20Inner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8015CC20Outer, inner_08) == 0x08, "script state target is retail +0x08");
-_Static_assert(__builtin_offsetof(Fn8015CC20Outer, z_68) == 0x68, "script state +0x68 keeps its retail offset");
-_Static_assert(sizeof(Fn8015CC20Outer) <= 0x320, "the script state is 0x320 bytes");
-_Static_assert(__builtin_offsetof(Fn8015CC20Self, outer_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(sizeof(Fn8015CC20Self) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8015CC20Target, child_2C) == 0x2C, "Ninja object child is retail +0x2C");
-_Static_assert(__builtin_offsetof(Fn8015D340Inner, state_168) == 0x168, "actor +0x168 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8015D340Inner, resource_1BC) == 0x1BC, "actor volume list slot is retail +0x1BC");
-_Static_assert(sizeof(Fn8015D340Inner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8015D340Outer, inner_008) == 0x08, "script state target is retail +0x08");
-_Static_assert(sizeof(Fn8015D340Outer) <= 0x320, "the script state is 0x320 bytes");
-_Static_assert(__builtin_offsetof(Fn8015D340Self, resource_1BC) == 0x1BC, "actor volume list slot is retail +0x1BC");
-_Static_assert(__builtin_offsetof(Fn8015D340Self, outer_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(sizeof(Fn8015D340Self) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8015D464Inner, state_168) == 0x168, "actor +0x168 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8015D464Inner, resource_1BC) == 0x1BC, "actor volume list slot is retail +0x1BC");
-_Static_assert(sizeof(Fn8015D464Inner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn8015D768GroundQuery) == 0x18, "ground query results are 0x18 bytes (ground_floor_in_pool)");
-_Static_assert(__builtin_offsetof(Fn8015D768Inner, x) == 0x38, "actor position is retail +0x38");
-_Static_assert(__builtin_offsetof(Fn8015D768Inner, unk1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(sizeof(Fn8015D768Inner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8015D768Outer, inner) == 0x08, "script state target is retail +0x08");
-_Static_assert(sizeof(Fn8015D768Outer) <= 0x320, "the script state is 0x320 bytes");
-_Static_assert(__builtin_offsetof(Fn8015D768Self, prevX) == 0x104, "actor +0x104 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8015D768Self, outer) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(sizeof(Fn8015D768Self) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8015D910Inner, x) == 0x38, "actor position is retail +0x38");
-_Static_assert(__builtin_offsetof(Fn8015D910Inner, unk1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(sizeof(Fn8015D910Inner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8015DACCInner, unk8) == 0x08, "script state target is retail +0x08");
-_Static_assert(__builtin_offsetof(Fn8015DACCInner, unk6C) == 0x6C, "script state entry is retail +0x6C");
-_Static_assert(__builtin_offsetof(Fn8015DACCInner, unk74) == 0x74, "script state named entry is retail +0x74");
-_Static_assert(sizeof(Fn8015DACCInner) <= 0x320, "the script state is 0x320 bytes");
-_Static_assert(sizeof(Fn8015DACCVecOwnerInner) == 8, "texture lists are 8 bytes");
-_Static_assert(__builtin_offsetof(Fn8015DACCVecOwner, inner) == 0x20, "record texture list is retail +0x20");
-_Static_assert(__builtin_offsetof(Fn8015DACCSelf, vecOwner) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn8015DACCSelf, inner) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(sizeof(Fn8015DACCSelf) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8015DBE4Inner, index) == 0x1E, "script state +0x1E keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8015DBE4Inner, vec) == 0x78, "script state entry copy is retail +0x78");
-_Static_assert(sizeof(Fn8015DBE4Inner) <= 0x320, "the script state is 0x320 bytes");
-_Static_assert(sizeof(Fn8015DC8CEntry) == 0xC, "texture list records are 12 bytes");
-_Static_assert(sizeof(Fn8015DC8CTable) == 8, "texture lists are 8 bytes");
-_Static_assert(__builtin_offsetof(Fn8015DC8CModel, table_20) == 0x20, "record texture list is retail +0x20");
-_Static_assert(__builtin_offsetof(Fn8015DC8CLink, record_2C) == 0x2C, "Ninja objects keep their retail layout");
-_Static_assert(__builtin_offsetof(Fn8015DC8CMorph, argument_04) == 0x04, "script state task is retail +0x04");
-_Static_assert(__builtin_offsetof(Fn8015DC8CMorph, target_08) == 0x08, "script state target is retail +0x08");
-_Static_assert(__builtin_offsetof(Fn8015DC8CMorph, entry_74) == 0x74, "script state named entry is retail +0x74");
-_Static_assert(__builtin_offsetof(Fn8015DC8CMorph, link_84) == 0x84, "script state resource is retail +0x84");
-_Static_assert(__builtin_offsetof(Fn8015DC8CMorph, field_12C) == 0x12C, "script state +0x12C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8015DC8CMorph, tail_1A4) == 0x1A4, "script state messages are retail +0x1A4");
-_Static_assert(__builtin_offsetof(Fn8015DC8CMorph, callback_31C) == 0x31C, "script state slot-47 hook is retail +0x31C");
-_Static_assert(sizeof(Fn8015DC8CMorph) == 0x320, "the script state is 0x320 bytes");
-_Static_assert(__builtin_offsetof(Fn8015DC8CObject, field_E8) == 0x0E8, "actor +0xE8 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8015DC8CObject, phase_168) == 0x168, "actor +0x168 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8015DC8CObject, resource_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(__builtin_offsetof(Fn8015DC8CObject, render_1BC) == 0x1BC, "actor render slot is retail +0x1BC");
-_Static_assert(__builtin_offsetof(Fn8015DC8CObject, model_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn8015DC8CObject, morph_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(sizeof(Fn8015DC8CObject) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn8015E470Found) == 0x10, "a queue record is 0x10 bytes");
-_Static_assert(__builtin_offsetof(Fn8015E470Target, value_16) == 0x16, "script state +0x16 keeps its retail offset");
-_Static_assert(sizeof(Fn8015E470Target) <= 0x320, "the script state is 0x320 bytes");
-_Static_assert(__builtin_offsetof(Fn8015E470Owner, target_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(sizeof(Fn8015E470Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn8015E600Message) == 0x14, "a message header is 0x14 bytes");
-_Static_assert(sizeof(Fn8015E600Record) == 0x10, "a queue record is 0x10 bytes");
-_Static_assert(__builtin_offsetof(Fn8015E600Target, value_184) == 0x184, "actor +0x184 keeps its retail offset");
-_Static_assert(sizeof(Fn8015E600Target) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8015E600State, target_08) == 0x08, "script state target is retail +0x08");
-_Static_assert(__builtin_offsetof(Fn8015E600State, value_1C) == 0x1C, "script state +0x1C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8015E600State, slots_1A4) == 0x1A4, "script state messages are retail +0x1A4");
-_Static_assert(sizeof(((Fn8015E600State *)0)->slots_1A4) == 0xBC, "the message slots are 0xBC bytes");
-_Static_assert(__builtin_offsetof(Fn8015E600State, callbacks_260) == 0x260, "script state callbacks are retail +0x260");
-_Static_assert(sizeof(Fn8015E600State) == 0x320, "the script state is 0x320 bytes");
-_Static_assert(__builtin_offsetof(Fn8015E600Actor, id_17A) == 0x17A, "actor id is retail +0x17A");
-_Static_assert(__builtin_offsetof(Fn8015E600Actor, state_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn8015E600Actor, busy_26C) == 0x26C, "actor busy byte is retail +0x26C");
-_Static_assert(sizeof(Fn8015E600Actor) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn8015E600Kind) == 8, "actor_message_table pairs are two retail words");
+_Static_assert(__builtin_offsetof(ScriptTargetFacePlayerChild, data_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(ScriptTargetFacePlayerInner, goal_110) == 0x110, "actor +0x110 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ScriptTargetFacePlayerInner, rate_190) == 0x190, "actor +0x190 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ScriptTargetFacePlayerInner, child_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(ScriptTargetFacePlayerInner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ScriptTargetFacePlayerOuter, inner_08) == 0x08, "script state target is retail +0x08");
+_Static_assert(__builtin_offsetof(ScriptTargetFacePlayerOuter, value_20) == 0x20, "script state +0x20 keeps its retail offset");
+_Static_assert(sizeof(ScriptTargetFacePlayerOuter) <= 0x320, "the script state is 0x320 bytes");
+_Static_assert(__builtin_offsetof(ScriptCmdTweenNodeAnglesInner, state_168) == 0x168, "actor +0x168 keeps its retail offset");
+_Static_assert(sizeof(ScriptCmdTweenNodeAnglesInner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ScriptCmdTweenNodeAnglesOuter, inner_08) == 0x08, "script state target is retail +0x08");
+_Static_assert(__builtin_offsetof(ScriptCmdTweenNodeAnglesOuter, z_68) == 0x68, "script state +0x68 keeps its retail offset");
+_Static_assert(sizeof(ScriptCmdTweenNodeAnglesOuter) <= 0x320, "the script state is 0x320 bytes");
+_Static_assert(__builtin_offsetof(ScriptCmdTweenNodeAnglesSelf, outer_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(sizeof(ScriptCmdTweenNodeAnglesSelf) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ScriptCmdTweenNodeAnglesTarget, child_2C) == 0x2C, "Ninja object child is retail +0x2C");
+_Static_assert(__builtin_offsetof(ScriptCmdFadeValueUpInner, state_168) == 0x168, "actor +0x168 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ScriptCmdFadeValueUpInner, resource_1BC) == 0x1BC, "actor volume list slot is retail +0x1BC");
+_Static_assert(sizeof(ScriptCmdFadeValueUpInner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ScriptCmdFadeValueUpOuter, inner_008) == 0x08, "script state target is retail +0x08");
+_Static_assert(sizeof(ScriptCmdFadeValueUpOuter) <= 0x320, "the script state is 0x320 bytes");
+_Static_assert(__builtin_offsetof(ScriptCmdFadeValueUpSelf, resource_1BC) == 0x1BC, "actor volume list slot is retail +0x1BC");
+_Static_assert(__builtin_offsetof(ScriptCmdFadeValueUpSelf, outer_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(sizeof(ScriptCmdFadeValueUpSelf) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ScriptCmdFadeValueDownInner, state_168) == 0x168, "actor +0x168 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ScriptCmdFadeValueDownInner, resource_1BC) == 0x1BC, "actor volume list slot is retail +0x1BC");
+_Static_assert(sizeof(ScriptCmdFadeValueDownInner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(ScriptCmdPlaceFacingGroundQuery) == 0x18, "ground query results are 0x18 bytes (ground_floor_in_pool)");
+_Static_assert(__builtin_offsetof(ScriptCmdPlaceFacingInner, x) == 0x38, "actor position is retail +0x38");
+_Static_assert(__builtin_offsetof(ScriptCmdPlaceFacingInner, unk1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(sizeof(ScriptCmdPlaceFacingInner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ScriptCmdPlaceFacingOuter, inner) == 0x08, "script state target is retail +0x08");
+_Static_assert(sizeof(ScriptCmdPlaceFacingOuter) <= 0x320, "the script state is 0x320 bytes");
+_Static_assert(__builtin_offsetof(ScriptCmdPlaceFacingSelf, prevX) == 0x104, "actor +0x104 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ScriptCmdPlaceFacingSelf, outer) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(sizeof(ScriptCmdPlaceFacingSelf) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ScriptCmdPlaceRotationInner, x) == 0x38, "actor position is retail +0x38");
+_Static_assert(__builtin_offsetof(ScriptCmdPlaceRotationInner, unk1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(sizeof(ScriptCmdPlaceRotationInner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ScriptCmdCopyModelVectorInner, unk8) == 0x08, "script state target is retail +0x08");
+_Static_assert(__builtin_offsetof(ScriptCmdCopyModelVectorInner, unk6C) == 0x6C, "script state entry is retail +0x6C");
+_Static_assert(__builtin_offsetof(ScriptCmdCopyModelVectorInner, unk74) == 0x74, "script state named entry is retail +0x74");
+_Static_assert(sizeof(ScriptCmdCopyModelVectorInner) <= 0x320, "the script state is 0x320 bytes");
+_Static_assert(sizeof(ScriptCmdCopyModelVectorVecOwnerInner) == 8, "texture lists are 8 bytes");
+_Static_assert(__builtin_offsetof(ScriptCmdCopyModelVectorVecOwner, inner) == 0x20, "record texture list is retail +0x20");
+_Static_assert(__builtin_offsetof(ScriptCmdCopyModelVectorSelf, vecOwner) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(ScriptCmdCopyModelVectorSelf, inner) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(sizeof(ScriptCmdCopyModelVectorSelf) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ScriptCmdSetEntryIndexInner, index) == 0x1E, "script state +0x1E keeps its retail offset");
+_Static_assert(__builtin_offsetof(ScriptCmdSetEntryIndexInner, vec) == 0x78, "script state entry copy is retail +0x78");
+_Static_assert(sizeof(ScriptCmdSetEntryIndexInner) <= 0x320, "the script state is 0x320 bytes");
+_Static_assert(sizeof(ActorMorphStepEntry) == 0xC, "texture list records are 12 bytes");
+_Static_assert(sizeof(ActorMorphStepTable) == 8, "texture lists are 8 bytes");
+_Static_assert(__builtin_offsetof(ActorMorphStepModel, table_20) == 0x20, "record texture list is retail +0x20");
+_Static_assert(__builtin_offsetof(ActorMorphStepLink, record_2C) == 0x2C, "Ninja objects keep their retail layout");
+_Static_assert(__builtin_offsetof(ActorMorphStepMorph, argument_04) == 0x04, "script state task is retail +0x04");
+_Static_assert(__builtin_offsetof(ActorMorphStepMorph, target_08) == 0x08, "script state target is retail +0x08");
+_Static_assert(__builtin_offsetof(ActorMorphStepMorph, entry_74) == 0x74, "script state named entry is retail +0x74");
+_Static_assert(__builtin_offsetof(ActorMorphStepMorph, link_84) == 0x84, "script state resource is retail +0x84");
+_Static_assert(__builtin_offsetof(ActorMorphStepMorph, field_12C) == 0x12C, "script state +0x12C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ActorMorphStepMorph, tail_1A4) == 0x1A4, "script state messages are retail +0x1A4");
+_Static_assert(__builtin_offsetof(ActorMorphStepMorph, callback_31C) == 0x31C, "script state slot-47 hook is retail +0x31C");
+_Static_assert(sizeof(ActorMorphStepMorph) == 0x320, "the script state is 0x320 bytes");
+_Static_assert(__builtin_offsetof(ActorMorphStepObject, field_E8) == 0x0E8, "actor +0xE8 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ActorMorphStepObject, phase_168) == 0x168, "actor +0x168 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ActorMorphStepObject, resource_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(__builtin_offsetof(ActorMorphStepObject, render_1BC) == 0x1BC, "actor render slot is retail +0x1BC");
+_Static_assert(__builtin_offsetof(ActorMorphStepObject, model_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(ActorMorphStepObject, morph_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(sizeof(ActorMorphStepObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(ActorTargetResolvePlacementFound) == 0x10, "a queue record is 0x10 bytes");
+_Static_assert(__builtin_offsetof(ActorTargetResolvePlacementTarget, value_16) == 0x16, "script state +0x16 keeps its retail offset");
+_Static_assert(sizeof(ActorTargetResolvePlacementTarget) <= 0x320, "the script state is 0x320 bytes");
+_Static_assert(__builtin_offsetof(ActorTargetResolvePlacementOwner, target_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(sizeof(ActorTargetResolvePlacementOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(ScriptActorStepMessage) == 0x14, "a message header is 0x14 bytes");
+_Static_assert(sizeof(ScriptActorStepRecord) == 0x10, "a queue record is 0x10 bytes");
+_Static_assert(__builtin_offsetof(ScriptActorStepTarget, value_184) == 0x184, "actor +0x184 keeps its retail offset");
+_Static_assert(sizeof(ScriptActorStepTarget) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ScriptActorStepState, target_08) == 0x08, "script state target is retail +0x08");
+_Static_assert(__builtin_offsetof(ScriptActorStepState, value_1C) == 0x1C, "script state +0x1C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ScriptActorStepState, slots_1A4) == 0x1A4, "script state messages are retail +0x1A4");
+_Static_assert(sizeof(((ScriptActorStepState *)0)->slots_1A4) == 0xBC, "the message slots are 0xBC bytes");
+_Static_assert(__builtin_offsetof(ScriptActorStepState, callbacks_260) == 0x260, "script state callbacks are retail +0x260");
+_Static_assert(sizeof(ScriptActorStepState) == 0x320, "the script state is 0x320 bytes");
+_Static_assert(sizeof(ScriptActorStepKind) == 8, "actor_message_table pairs are two retail words");
 _Static_assert(sizeof(CallbackPair) == 8, "actor_message_table pairs are two retail words");
 _Static_assert(sizeof(RouteData) == 0x320, "the script state is 0x320 bytes");
-_Static_assert(__builtin_offsetof(RouteOwner, route_data) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(sizeof(RouteOwner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn8015EBF4Triple) == 0xC, "texture name records are 12 bytes");
-_Static_assert(__builtin_offsetof(Fn8015EBF4State, lookup_key) == 0x74, "script state lookup key is retail +0x74");
-_Static_assert(__builtin_offsetof(Fn8015EBF4State, node_84) == 0x84, "script state resource slot is retail +0x84");
-_Static_assert(__builtin_offsetof(Fn8015EBF4State, resource_e0) == 0xE0, "script state +0xE0 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8015EBF4State, value_12c) == 0x12C, "script state +0x12C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8015EBF4State, callback_31c) == 0x31C, "script state hook is retail +0x31C");
-_Static_assert(sizeof(Fn8015EBF4State) == 0x320, "the script state is 0x320 bytes");
-_Static_assert(__builtin_offsetof(Fn8015EBF4Entry, value_14) == 0x14, "Ninja objects keep their retail layout");
-_Static_assert(__builtin_offsetof(Fn8015EBF4StateNode, entry_2c) == 0x2C, "Ninja objects keep their retail layout");
-_Static_assert(__builtin_offsetof(Fn8015EBF4Owner, owner_1c8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn8015EBF4Owner, value_1d4) == 0x1D4, "actor +0x1D4 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8015EBF4Owner, state_1d8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(sizeof(Fn8015EBF4Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8015ED90Resource, model_2C) == 0x2C, "Ninja objects keep their retail layout");
-_Static_assert(__builtin_offsetof(Fn8015ED90Data, owner_04) == 0x04, "script state task slot is retail +0x04");
-_Static_assert(__builtin_offsetof(Fn8015ED90Data, resource_84) == 0x84, "script state resource slots are retail +0x84");
-_Static_assert(__builtin_offsetof(Fn8015ED90Data, word_D8) == 0xD8, "script state +0xD8 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8015ED90Data, scale_19C) == 0x19C, "script state +0x19C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8015ED90Data, block_1A4) == 0x1A4, "script state messages are retail +0x1A4");
-_Static_assert(__builtin_offsetof(Fn8015ED90Data, callbacks_260) == 0x260, "script state callbacks are retail +0x260");
-_Static_assert(sizeof(Fn8015ED90Data) == 0x320, "the script state is 0x320 bytes");
-_Static_assert(__builtin_offsetof(Fn8015ED90Source, name_24) == 0x24, "record name is retail +0x24");
-_Static_assert(__builtin_offsetof(Fn8015ED90Owner, value_E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn8015ED90Owner, id_17A) == 0x17A, "actor id is retail +0x17A");
-_Static_assert(__builtin_offsetof(Fn8015ED90Owner, route_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(__builtin_offsetof(Fn8015ED90Owner, source_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn8015ED90Owner, data_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(sizeof(Fn8015ED90Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8015ED90Task, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8015F218Root, child_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn8015F218Root) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn8015F218Record) == 0x10, "a queue record is 0x10 bytes");
-_Static_assert(__builtin_offsetof(Fn8015F3B0Child, flags_2C) == 0x2C, "Ninja objects keep their retail layout");
-_Static_assert(__builtin_offsetof(Fn8015F3B0Target, id_176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(sizeof(Fn8015F3B0Target) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8015F3B0Root, child_84) == 0x84, "script state resource slots are retail +0x84");
-_Static_assert(__builtin_offsetof(Fn8015F3B0Root, value_D8) == 0xD8, "script state channel 1 is retail +0xD8");
-_Static_assert(__builtin_offsetof(Fn8015F3B0Root, payload_DC) == 0xDC, "script state channel 1 is retail +0xDC");
-_Static_assert(__builtin_offsetof(Fn8015F3B0Root, payload_128) == 0x128, "script state channel 2 is retail +0x128");
-_Static_assert(__builtin_offsetof(Fn8015F3B0Root, payload_174) == 0x174, "script state channel 3 is retail +0x174");
-_Static_assert(__builtin_offsetof(Fn8015F3B0Root, callback_260) == 0x260, "script state callbacks are retail +0x260");
-_Static_assert(sizeof(Fn8015F3B0Root) <= 0x320, "the script state is 0x320 bytes");
+_Static_assert(sizeof(ActorScriptStateFreeTriple) == 0xC, "texture name records are 12 bytes");
+_Static_assert(__builtin_offsetof(ActorScriptStateFreeState, lookup_key) == 0x74, "script state lookup key is retail +0x74");
+_Static_assert(__builtin_offsetof(ActorScriptStateFreeState, node_84) == 0x84, "script state resource slot is retail +0x84");
+_Static_assert(__builtin_offsetof(ActorScriptStateFreeState, resource_e0) == 0xE0, "script state +0xE0 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ActorScriptStateFreeState, value_12c) == 0x12C, "script state +0x12C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ActorScriptStateFreeState, callback_31c) == 0x31C, "script state hook is retail +0x31C");
+_Static_assert(sizeof(ActorScriptStateFreeState) == 0x320, "the script state is 0x320 bytes");
+_Static_assert(__builtin_offsetof(ActorScriptStateFreeEntry, value_14) == 0x14, "Ninja objects keep their retail layout");
+_Static_assert(__builtin_offsetof(ActorScriptStateFreeStateNode, entry_2c) == 0x2C, "Ninja objects keep their retail layout");
+_Static_assert(__builtin_offsetof(ActorScriptStateCreateResource, model_2C) == 0x2C, "Ninja objects keep their retail layout");
+_Static_assert(__builtin_offsetof(ActorScriptStateCreateData, owner_04) == 0x04, "script state task slot is retail +0x04");
+_Static_assert(__builtin_offsetof(ActorScriptStateCreateData, resource_84) == 0x84, "script state resource slots are retail +0x84");
+_Static_assert(__builtin_offsetof(ActorScriptStateCreateData, word_D8) == 0xD8, "script state +0xD8 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ActorScriptStateCreateData, scale_19C) == 0x19C, "script state +0x19C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ActorScriptStateCreateData, block_1A4) == 0x1A4, "script state messages are retail +0x1A4");
+_Static_assert(__builtin_offsetof(ActorScriptStateCreateData, callbacks_260) == 0x260, "script state callbacks are retail +0x260");
+_Static_assert(sizeof(ActorScriptStateCreateData) == 0x320, "the script state is 0x320 bytes");
+_Static_assert(__builtin_offsetof(ActorScriptStateCreateSource, name_24) == 0x24, "record name is retail +0x24");
+_Static_assert(__builtin_offsetof(ActorScriptStateCreateOwner, value_E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(ActorScriptStateCreateOwner, id_17A) == 0x17A, "actor id is retail +0x17A");
+_Static_assert(__builtin_offsetof(ActorScriptStateCreateOwner, route_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(__builtin_offsetof(ActorScriptStateCreateOwner, source_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(ActorScriptStateCreateOwner, data_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(sizeof(ActorScriptStateCreateOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ActorScriptStateCreateTask, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(ActorPollSyncRecordRecord) == 0x10, "a queue record is 0x10 bytes");
+_Static_assert(__builtin_offsetof(ActorDrawAttachmentsChild, flags_2C) == 0x2C, "Ninja objects keep their retail layout");
+_Static_assert(__builtin_offsetof(ActorDrawAttachmentsRoot, child_84) == 0x84, "script state resource slots are retail +0x84");
+_Static_assert(__builtin_offsetof(ActorDrawAttachmentsRoot, value_D8) == 0xD8, "script state channel 1 is retail +0xD8");
+_Static_assert(__builtin_offsetof(ActorDrawAttachmentsRoot, payload_DC) == 0xDC, "script state channel 1 is retail +0xDC");
+_Static_assert(__builtin_offsetof(ActorDrawAttachmentsRoot, payload_128) == 0x128, "script state channel 2 is retail +0x128");
+_Static_assert(__builtin_offsetof(ActorDrawAttachmentsRoot, payload_174) == 0x174, "script state channel 3 is retail +0x174");
+_Static_assert(__builtin_offsetof(ActorDrawAttachmentsRoot, callback_260) == 0x260, "script state callbacks are retail +0x260");
+_Static_assert(sizeof(ActorDrawAttachmentsRoot) <= 0x320, "the script state is 0x320 bytes");
 
 extern CallbackPair actor_message_table[];
 extern char lbl_802B4290[];
 extern char lbl_802B42B0[];
 extern const char lbl_802B42C8[];
-extern Fn8015EBF4Table field_script_state;
-extern Fn8015E600Runtime event_flag_bits;
-extern Fn8015E600Camera live_camera;
-extern Fn8015E600Route party_route;
+extern ActorScriptStateFreeTable field_script_state;
+extern ScriptActorStepRuntime event_flag_bits;
+extern LiveCamera live_camera;
+extern ScriptActorStepRoute party_route;
 extern int float_nan[];
 extern int fdlibm_huge_value[];
-extern Fn8015F2E8Root* attachment_draw_root;
+extern AttachmentDrawRoot* attachment_draw_root;
 extern s32 player_script_held;
 extern void* player_input_diverted;
-extern Fn8015C95CGlobal *player_actor;
+extern FieldActor *player_actor;
 extern s32 fade_toward_black;
 
 extern double __frsqrte(double);
 extern void camera_look_mode_leave(void);
 extern void *actor_node_pose_sample_at(void *object, s32 mode, f32 *first, s32 first_mode, f32 *second, s32 second_mode, s32 flag);
-extern void attached_actor_pose(Fn8015E600Actor *actor);
-extern Fn8015E600Record *field_record_find_lowest_from(u32 kind, u32 id, u32 minimum);
-extern Fn8015F218Record* field_record_find_lowest(s32 kind, u32 id);
-extern Fn8015E470Found *field_record_find_matching_below(void *match, Fn8015E470Query *query, s32 cursor);
+extern void attached_actor_pose(FieldActor *actor);
+extern ScriptActorStepRecord *field_record_find_lowest_from(u32 kind, u32 id, u32 minimum);
+extern ActorPollSyncRecordRecord* field_record_find_lowest(s32 kind, u32 id);
+extern ActorTargetResolvePlacementFound *field_record_find_matching_below(void *match, ActorTargetResolvePlacementQuery *query, s32 cursor);
 extern s32 gate_id_block(u16 id);
 extern u16 route_id_tens_digit(u16 id);
 extern u16 gate_id_hundreds(u16 id);
 extern s32 route_threshold_compare(s32 mode, s32 value, s32 threshold);
 extern s32 route_gate_id_valid(u16 id);
-extern Fn8015F1A0Obj* field_index_spawned_object(u32 id);
-extern void player_object_draw(Fn8015F3B0Target* target);
-extern void follower_place_beside_ship(Fn8015F3B0Target* target);
-extern void actor_script_reset_finish(Fn8015DC8CObject *target);
-extern void points_to_rotation_checked(Fn8015C95CVec3 *from, Fn8015C95CVec3 *to, s32 *out);
-extern s32 actor_angle_delta_unwind_step(Fn8015DC8CObject *object, s32 axis);
-extern int actor_angle_step_to_target(Fn8015D6A4Self *self, int arg);
-extern void actor_angle_turn_arm(Fn8015D6A4Self *self, int value, int arg);
-extern s32 actor_look_angles_clamp(Fn8015C95CSelf *self, Fn8015C95CVec3 *direction);
-extern u32 rotation_max_difference_steps(Fn8015C95CVec3 *target, s32 *goal);
-extern void angle_triple_set_steps(Fn8015DC8CObject *target, s32 value);
-extern s32 actor_step_angles_publish(Fn8015C95CInner *inner, f32 value);
-extern void angle_step_minimum(Fn8015C95CInner *inner, void *target, u32 value, void *owner);
-extern void actor_sync_collision_list(Fn8015D768Inner *inner);
-extern Fn8015ED90Resource *ninja_tree_find_material_key(void *value, u32 mask);
-extern void actor_angle_deltas_discard(Fn8015D234Self *self);
-extern void actor_snap_to_named_floor(Fn8015D768Inner *inner, u32 arg);
-extern Fn8015DACCVec *actor_chain_find_entry(Fn8015DACCSelf *self, int index);
-extern Fn8015DACCVec *actor_chain_find_texture_name(Fn8015DACCSelf *self, Fn8015DACCVec *vec);
+extern ActorFindByIdObj* field_index_spawned_object(u32 id);
+extern void player_object_draw(FieldActor* target);
+extern void follower_place_beside_ship(FieldActor* target);
+extern void actor_script_reset_finish(ActorMorphStepObject *target);
+extern void points_to_rotation_checked(Vec3f *from, Vec3f *to, s32 *out);
+extern s32 actor_angle_delta_unwind_step(ActorMorphStepObject *object, s32 axis);
+extern int actor_angle_step_to_target(ScriptCmdTurnByDegreesSelf *self, int arg);
+extern void actor_angle_turn_arm(ScriptCmdTurnByDegreesSelf *self, int value, int arg);
+extern s32 actor_look_angles_clamp(FieldActor *self, Vec3f *direction);
+extern u32 rotation_max_difference_steps(Vec3f *target, s32 *goal);
+extern void angle_triple_set_steps(ActorMorphStepObject *target, s32 value);
+extern s32 actor_step_angles_publish(ScriptTargetFacePlayerInner *inner, f32 value);
+extern void angle_step_minimum(ScriptTargetFacePlayerInner *inner, void *target, u32 value, void *owner);
+extern void actor_sync_collision_list(ScriptCmdPlaceFacingInner *inner);
+extern ActorScriptStateCreateResource *ninja_tree_find_material_key(void *value, u32 mask);
+extern void actor_angle_deltas_discard(ActorFadeProgressDownSelf *self);
+extern void actor_snap_to_named_floor(ScriptCmdPlaceFacingInner *inner, u32 arg);
+extern ScriptCmdCopyModelVectorVec *actor_chain_find_entry(ScriptCmdCopyModelVectorSelf *self, int index);
+extern ScriptCmdCopyModelVectorVec *actor_chain_find_texture_name(ScriptCmdCopyModelVectorSelf *self, ScriptCmdCopyModelVectorVec *vec);
 extern void *actor_chain_chunk_payload(void *inner, s32 index);
-extern void *actor_chain_chunk_first_word(Fn8015D54CSelf *self, s32 index);
+extern void *actor_chain_chunk_first_word(ScriptCmdInstallTextureSlotSelf *self, s32 index);
 extern void frame_callbacks_remove(void (*callback)(void*));
 extern void frame_callbacks_add(void (*callback)(void*));
 extern void *model_chunk_skip_known_header(void *value);
@@ -1215,18 +1104,18 @@ extern void *words_clear_block(void *destination, s32 size);
 extern void arena_free_list0(void *resource);
 extern void *arena_allocate_counted_list0(s32 heap, u32 size);
 extern void model_draw_with_staged_command(u16 id, u32 payload);
-extern void route_object_push_draw_context(Fn8015F3B0Target* target);
-extern void actor_switch_motion(s32 motion, Fn8015C95CInner *inner, f32 rate);
+extern void route_object_push_draw_context(FieldActor* target);
+extern void actor_switch_motion(s32 motion, ScriptTargetFacePlayerInner *inner, f32 rate);
 extern s16 script_slot_find_by_id(u16 id);
 extern s32 script_object_queue_tag22(u32 identifier, s32 field_1C, s32 field_38, s32 field_3C, f32 first, f32 second, f32 third);
-extern void script_task_destruct_detach(s32 index, Fn8015E600Actor *actor);
+extern void script_task_destruct_detach(s32 index, FieldActor *actor);
 extern void script_task_destruct(s32 index);
 extern void script_task_destruct_by_id(u16 id);
 extern f32 easing_ratio(f32 value, f32 duration, s32 mode);
-extern void direction_to_rotation(Fn8015C95CVec3 *delta, Fn8015C95CVec3 *out);
+extern void direction_to_rotation(Vec3f *delta, Vec3f *out);
 extern void collision_list_unlink(void *resource);
 extern void collision_sorted_node_insert(void *resource);
-extern int ground_heights_below(int arg0, Fn8015D768GroundQuery *query, int arg2);
+extern int ground_heights_below(int arg0, ScriptCmdPlaceFacingGroundQuery *query, int arg2);
 extern int ground_floor_position(float *vec, void *arg);
 extern void *ground_probe_state_new(s32 first, s32 second, s32 third);
 extern void texture_cache_release_list(void *resource, s32 mode);
@@ -1241,40 +1130,40 @@ extern void render_matrix_push(void);
 extern void render_texture_select_list(void* value);
 extern void *memset(void *destination, int value, u32 size);
 
-s32 script_target_face_player(Fn8015C95CSelf *self);
-s32 script_cmd_tween_node_angles(Fn8015CC20Self *self, Fn8015CC20Arg *arg);
+s32 script_target_face_player(FieldActor *self);
+s32 script_cmd_tween_node_angles(ScriptCmdTweenNodeAnglesSelf *self, ScriptCmdTweenNodeAnglesArg *arg);
 int script_cmd_set_state_word18(OwnerWithTarget *owner, SourceValue *source);
-s32 script_cmd_move_part_timed(Fn8015CFA0Self *self, Fn8015CFA0Arg *arg);
-s32 script_cmd_move_position_timed(Fn8015D124Object *object, Fn8015D124Motion *motion);
-int actor_fade_progress_down(Fn8015D234Self *self, Fn8015D234Arg *arg);
-int script_cmd_fade_value_up(Fn8015D340Self *self, Fn8015D340Arg *arg);
-s32 script_cmd_fade_value_down(Fn8015CC20Self *self, Fn8015D464Arg *arg);
-s32 script_cmd_install_texture_slot(Fn8015D54CSelf *self, Fn8015D54CArgs *args);
-int script_cmd_wait_frames(void *unused, Fn8015D688State *state);
-int script_cmd_turn_by_degrees(Fn8015D6A4Self *self, Fn8015D6A4Arg *arg);
-int script_cmd_place_facing(Fn8015D768Self *self, Fn8015D768Arg *arg);
-int script_cmd_place_rotation(Fn8015D768Self *self, Fn8015D910Arg *arg);
-int script_cmd_copy_model_vector(Fn8015DACCSelf *self, Fn8015DACCArg *arg);
-int script_cmd_set_entry_index(Fn8015DACCSelf *self, Fn8015DACCArg *arg);
-int script_cmd_clear_flag80(struct Struct8015DC54 *self);
-int script_cmd_set_flag80_value(struct Struct8015DC54 *self, struct Struct8015DC6CArg *arg);
-s32 actor_morph_step(Fn8015DC8CObject *object);
-s32 actor_script_state_copy_create(Fn8015E174Object *object);
+s32 script_cmd_move_part_timed(ScriptCmdMovePartTimedSelf *self, ScriptCmdMovePartTimedArg *arg);
+s32 script_cmd_move_position_timed(ScriptCmdMovePositionTimedObject *object, ScriptCmdMovePositionTimedMotion *motion);
+int actor_fade_progress_down(ActorFadeProgressDownSelf *self, ActorFadeProgressDownArg *arg);
+int script_cmd_fade_value_up(ScriptCmdFadeValueUpSelf *self, ScriptCmdFadeValueUpArg *arg);
+s32 script_cmd_fade_value_down(ScriptCmdTweenNodeAnglesSelf *self, ScriptCmdFadeValueDownArg *arg);
+s32 script_cmd_install_texture_slot(ScriptCmdInstallTextureSlotSelf *self, ScriptCmdInstallTextureSlotArgs *args);
+int script_cmd_wait_frames(void *unused, ScriptCmdWaitFramesState *state);
+int script_cmd_turn_by_degrees(ScriptCmdTurnByDegreesSelf *self, ScriptCmdTurnByDegreesArg *arg);
+int script_cmd_place_facing(ScriptCmdPlaceFacingSelf *self, ScriptCmdPlaceFacingArg *arg);
+int script_cmd_place_rotation(ScriptCmdPlaceFacingSelf *self, ScriptCmdPlaceRotationArg *arg);
+int script_cmd_copy_model_vector(ScriptCmdCopyModelVectorSelf *self, ScriptCmdCopyModelVectorArg *arg);
+int script_cmd_set_entry_index(ScriptCmdCopyModelVectorSelf *self, ScriptCmdCopyModelVectorArg *arg);
+int script_cmd_clear_flag80(struct ScriptCmdClearFlag80Struct *self);
+int script_cmd_set_flag80_value(struct ScriptCmdClearFlag80Struct *self, struct ScriptCmdSetFlag80ValueStructArg *arg);
+s32 actor_morph_step(ActorMorphStepObject *object);
+s32 actor_script_state_copy_create(ActorScriptStateCopyCreateObject *object);
 int script_cmd_nop(void);
 void actor_fade_step(u8* owner);
-void actor_target_resolve_placement(Fn8015E470Owner *owner);
-s32 script_actor_step(Fn8015E600Actor *object);
-void script_handler_install(RouteOwner *owner, s32 route, Callback callback);
-void actor_script_state_free(Fn8015EBF4Owner *owner);
-s32 actor_script_state_create(Fn8015ED90Task *task);
-void *actor_script_target(Fn8015F180Root *root);
+void actor_target_resolve_placement(ActorTargetResolvePlacementOwner *owner);
+s32 script_actor_step(FieldActor *object);
+void script_handler_install(FieldActor *owner, s32 route, Callback callback);
+void actor_script_state_free(FieldActor *owner);
+s32 actor_script_state_create(ActorScriptStateCreateTask *task);
+void *actor_script_target(FieldActor *root);
 void* actor_find_by_id(u32 id);
-u32 actor_has_script_target(Fn8015F1F0Root* root);
-s32 actor_poll_sync_record(Fn8015F218Root* root);
-s32 actor_placement_record_match(Fn8015F298Record* lhs, Fn8015F298Record* rhs);
+u32 actor_has_script_target(FieldActor* root);
+s32 actor_poll_sync_record(FieldActor* root);
+s32 actor_placement_record_match(ActorPlacementRecordMatchRecord* lhs, ActorPlacementRecordMatchRecord* rhs);
 void attachment_node_draw_hook(void* value);
-void actor_draw_attachments(Fn8015F3B0Target* target, Fn8015F3B0Root* root);
-void pose_link_end(Fn8015F654Root* root);
+void actor_draw_attachments(FieldActor* target, ActorDrawAttachmentsRoot* root);
+void pose_link_end(PoseLinkEndRoot* root);
 
 /* --- 0x8015C95C: script update: turn the target toward the player or align it with a ship --- */
 
@@ -1289,26 +1178,26 @@ void pose_link_end(Fn8015F654Root* root);
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
-s32 script_target_face_player(Fn8015C95CSelf *self)
+s32 script_target_face_player(FieldActor *self)
 {
-    Fn8015C95COuter *outer;
-    Fn8015C95CInner *inner;
-    Fn8015C95CData *data;
+    ScriptTargetFacePlayerOuter *outer;
+    ScriptTargetFacePlayerInner *inner;
+    ScriptTargetFacePlayerData *data;
     u32 value;
-    Fn8015C95CVec3 focus;
-    Fn8015C95CVec3 delta;
-    Fn8015C95CVec3 direction;
-    Fn8015C95CVec3 goal;
-    Fn8015C95CVec3 mine;
+    Vec3f focus;
+    Vec3f delta;
+    Vec3f direction;
+    Vec3f goal;
+    Vec3f mine;
 
-    outer = (Fn8015C95COuter *)HOST(self->outer_1D8);
-    inner = (Fn8015C95CInner *)HOST(outer->inner_08);
-    if (player_actor == (Fn8015C95CGlobal *)self) {
+    outer = (ScriptTargetFacePlayerOuter *)HOST(self->node_1D8);
+    inner = (ScriptTargetFacePlayerInner *)HOST(outer->inner_08);
+    if (player_actor == (FieldActor *)self) {
         return 0;
     }
     switch (inner->state_168) {
     case 0:
-        data = (Fn8015C95CData *)HOST(((Fn8015C95CChild *)HOST(inner->child_1C8))->data_10);
+        data = (ScriptTargetFacePlayerData *)HOST(((ScriptTargetFacePlayerChild *)HOST(inner->child_1C8))->data_10);
         outer->kind_1C = data->count_00 > 8 ? data->id_24 : 0;
         actor_switch_motion(inner->motion_172, inner, inner->rate_190);
         switch (outer->kind_1C) {
@@ -1316,9 +1205,9 @@ s32 script_target_face_player(Fn8015C95CSelf *self)
             if (player_actor == 0) {
                 angle_step_minimum(inner, &inner->target_44, 1, &outer->value_20);
             } else {
-                focus.x = player_actor->position_38.x;
+                focus.x = player_actor->position.x;
                 focus.y = inner->position_38.y;
-                focus.z = player_actor->position_38.z;
+                focus.z = player_actor->position.z;
                 points_to_rotation_checked(&inner->position_38, &focus, &inner->goal_110);
                 value = rotation_max_difference_steps(&inner->target_44, &inner->goal_110);
                 angle_step_minimum(inner, &inner->goal_110, value, &outer->value_20);
@@ -1377,24 +1266,24 @@ s32 script_target_face_player(Fn8015C95CSelf *self)
  */
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
-s32 script_cmd_tween_node_angles(Fn8015CC20Self *self, Fn8015CC20Arg *arg)
+s32 script_cmd_tween_node_angles(ScriptCmdTweenNodeAnglesSelf *self, ScriptCmdTweenNodeAnglesArg *arg)
 {
-    Fn8015CC20Outer *outer;
-    Fn8015CC20Inner *inner;
-    Fn8015CC20Target *target;
+    ScriptCmdTweenNodeAnglesOuter *outer;
+    ScriptCmdTweenNodeAnglesInner *inner;
+    ScriptCmdTweenNodeAnglesTarget *target;
     f32 t;
     f32 dx;
     f32 dy;
     f32 dz;
 
-    outer = (Fn8015CC20Outer *)HOST(self->outer_1D8);
-    inner = (Fn8015CC20Inner *)HOST(outer->inner_08);
+    outer = (ScriptCmdTweenNodeAnglesOuter *)HOST(self->outer_1D8);
+    inner = (ScriptCmdTweenNodeAnglesInner *)HOST(outer->inner_08);
     target = actor_node_pose_sample_at(inner, arg->mode_1C, 0, 0, 0, 0, 0);
     if (target == 0) {
         return 0;
     }
     if (arg->mode_1C < 1000) {
-        target = (Fn8015CC20Target *)HOST(target->child_2C);
+        target = (ScriptCmdTweenNodeAnglesTarget *)HOST(target->child_2C);
     }
     switch (inner->state_168) {
     case 0:
@@ -1485,9 +1374,9 @@ int script_cmd_set_state_word18(OwnerWithTarget *owner, SourceValue *source) {
  * Side effects: moves the part; rewrites the message's vector as the step.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_move_part_timed(Fn8015CFA0Self *self, Fn8015CFA0Arg *arg) {
-    Fn8015CC20Inner *inner = ((Fn8015CC20Inner *)skies_host_address(((Fn8015CFA0Outer *)skies_host_address(self->outer_1D8))->inner_08));
-    Fn8015CFA0Parts *parts;
+s32 script_cmd_move_part_timed(ScriptCmdMovePartTimedSelf *self, ScriptCmdMovePartTimedArg *arg) {
+    ScriptCmdTweenNodeAnglesInner *inner = ((ScriptCmdTweenNodeAnglesInner *)skies_host_address(((ScriptCmdMovePartTimedOuter *)skies_host_address(self->outer_1D8))->inner_08));
+    ScriptCmdMovePartTimedParts *parts;
     f32 delta[3];
     s32 i;
     f32 scale;
@@ -1503,7 +1392,7 @@ s32 script_cmd_move_part_timed(Fn8015CFA0Self *self, Fn8015CFA0Arg *arg) {
         if (arg->count_28 < 1) {
             arg->count_28 = 1;
         }
-        parts = ((Fn8015CFA0Parts * (*)(Fn8015CC20Inner *, s32, void *, s32, void *, void *, u32))actor_node_pose_sample_at)(inner, arg->part_1A, 0, 0, 0, 0, 1);
+        parts = ((ScriptCmdMovePartTimedParts * (*)(ScriptCmdTweenNodeAnglesInner *, s32, void *, s32, void *, void *, u32))actor_node_pose_sample_at)(inner, arg->part_1A, 0, 0, 0, 0, 1);
         arg->parts_2C = parts;
         if (parts == 0) {
             debug_print_compiled_out(lbl_802B42B0, self->id_17A);
@@ -1560,9 +1449,9 @@ s32 script_cmd_move_part_timed(Fn8015CFA0Self *self, Fn8015CFA0Arg *arg) {
  * Side effects: moves the position; rewrites the message's vector as the step.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_move_position_timed(Fn8015D124Object *object, Fn8015D124Motion *motion)
+s32 script_cmd_move_position_timed(ScriptCmdMovePositionTimedObject *object, ScriptCmdMovePositionTimedMotion *motion)
 {
-    Fn8015D124Data *data = ((Fn8015D124Data *)skies_host_address(((Fn8015D124Context *)skies_host_address(object->context_1D8))->data_08));
+    ScriptCmdMovePositionTimedData *data = ((ScriptCmdMovePositionTimedData *)skies_host_address(((ScriptCmdMovePositionTimedContext *)skies_host_address(object->context_1D8))->data_08));
     f32 scale;
     f32 x;
     f32 y;
@@ -1624,9 +1513,9 @@ s32 script_cmd_move_position_timed(Fn8015D124Object *object, Fn8015D124Motion *m
  *   (actor_angle_deltas_discard) on the first call.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int actor_fade_progress_down(Fn8015D234Self *self, Fn8015D234Arg *arg) {
-    Fn8015D234Outer *outer = ((Fn8015D234Outer *)skies_host_address(self->outer));
-    Fn8015D234Inner *inner = ((Fn8015D234Inner *)skies_host_address(outer->inner));
+int actor_fade_progress_down(ActorFadeProgressDownSelf *self, ActorFadeProgressDownArg *arg) {
+    ActorFadeProgressDownOuter *outer = ((ActorFadeProgressDownOuter *)skies_host_address(self->outer));
+    ActorFadeProgressDownInner *inner = ((ActorFadeProgressDownInner *)skies_host_address(outer->inner));
     float amount;
     float limit;
 
@@ -1682,9 +1571,9 @@ int actor_fade_progress_down(Fn8015D234Self *self, Fn8015D234Arg *arg) {
  * (the same class as the `retail-literal` transform rule).
  */
 
-int script_cmd_fade_value_up(Fn8015D340Self *self, Fn8015D340Arg *arg) {
-    Fn8015D340Outer *outer = (Fn8015D340Outer *)HOST(self->outer_1D8);
-    Fn8015D340Inner *inner = (Fn8015D340Inner *)HOST(outer->inner_008);
+int script_cmd_fade_value_up(ScriptCmdFadeValueUpSelf *self, ScriptCmdFadeValueUpArg *arg) {
+    ScriptCmdFadeValueUpOuter *outer = (ScriptCmdFadeValueUpOuter *)HOST(self->outer_1D8);
+    ScriptCmdFadeValueUpInner *inner = (ScriptCmdFadeValueUpInner *)HOST(outer->inner_008);
     float limit;
     float amount;
 
@@ -1737,10 +1626,10 @@ int script_cmd_fade_value_up(Fn8015D340Self *self, Fn8015D340Arg *arg) {
  * (-1.0) for both, the hidden end of the -1..0 range actor_fade_progress_down and script_cmd_fade_value_up use.
  */
 
-s32 script_cmd_fade_value_down(Fn8015CC20Self *self, Fn8015D464Arg *arg)
+s32 script_cmd_fade_value_down(ScriptCmdTweenNodeAnglesSelf *self, ScriptCmdFadeValueDownArg *arg)
 {
-    Fn8015D340Outer *outer = (Fn8015D340Outer *)HOST(self->outer_1D8);
-    Fn8015D464Inner *inner = (Fn8015D464Inner *)HOST(outer->inner_008);
+    ScriptCmdFadeValueUpOuter *outer = (ScriptCmdFadeValueUpOuter *)HOST(self->outer_1D8);
+    ScriptCmdFadeValueDownInner *inner = (ScriptCmdFadeValueDownInner *)HOST(outer->inner_008);
     f32 amount;
     f32 limit;
 
@@ -1784,9 +1673,9 @@ s32 script_cmd_fade_value_down(Fn8015CC20Self *self, Fn8015D464Arg *arg)
  * Side effects: registers textures; writes the link. Always answers 0.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_cmd_install_texture_slot(Fn8015D54CSelf *self, Fn8015D54CArgs *args)
+s32 script_cmd_install_texture_slot(ScriptCmdInstallTextureSlotSelf *self, ScriptCmdInstallTextureSlotArgs *args)
 {
-    Fn8015D54CContext *context = ((Fn8015D54CContext *)skies_host_address(self->context_1D8));
+    ScriptCmdInstallTextureSlotContext *context = ((ScriptCmdInstallTextureSlotContext *)skies_host_address(self->context_1D8));
     void *inner = ((void *)skies_host_address(context->inner_008));
     void *request = actor_chain_chunk_first_word(self, args->index_020);
 
@@ -1847,7 +1736,7 @@ s32 script_cmd_install_texture_slot(Fn8015D54CSelf *self, Fn8015D54CArgs *args)
  * Side effects: writes the count.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int script_cmd_wait_frames(void *unused, Fn8015D688State *state) {
+int script_cmd_wait_frames(void *unused, ScriptCmdWaitFramesState *state) {
     int count = state->count - 1;
     int negated = -count;
 
@@ -1872,9 +1761,9 @@ int script_cmd_wait_frames(void *unused, Fn8015D688State *state) {
  * Side effects: turns the actor.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int script_cmd_turn_by_degrees(Fn8015D6A4Self *self, Fn8015D6A4Arg *arg) {
-    Fn8015D6A4Outer *outer = ((Fn8015D6A4Outer *)skies_host_address(self->outer));
-    Fn8015D6A4Inner *inner = ((Fn8015D6A4Inner *)skies_host_address(outer->inner));
+int script_cmd_turn_by_degrees(ScriptCmdTurnByDegreesSelf *self, ScriptCmdTurnByDegreesArg *arg) {
+    ScriptCmdTurnByDegreesOuter *outer = ((ScriptCmdTurnByDegreesOuter *)skies_host_address(self->outer));
+    ScriptCmdTurnByDegreesInner *inner = ((ScriptCmdTurnByDegreesInner *)skies_host_address(outer->inner));
     int value;
 
     switch (inner->state) {
@@ -1913,13 +1802,13 @@ int script_cmd_turn_by_degrees(Fn8015D6A4Self *self, Fn8015D6A4Arg *arg) {
  * Script command 5 (actor_message_table): places the target (FLT_MAX keeps x/z,
  * FLT_MIN snaps y to the ground), then faces it toward the message point.
  */
-int script_cmd_place_facing(Fn8015D768Self *self, Fn8015D768Arg *arg) {
-    Fn8015D768Outer *outer = (Fn8015D768Outer *)HOST(self->outer);
-    Fn8015D768Inner *inner = (Fn8015D768Inner *)HOST(outer->inner);
+int script_cmd_place_facing(ScriptCmdPlaceFacingSelf *self, ScriptCmdPlaceFacingArg *arg) {
+    ScriptCmdPlaceFacingOuter *outer = (ScriptCmdPlaceFacingOuter *)HOST(self->outer);
+    ScriptCmdPlaceFacingInner *inner = (ScriptCmdPlaceFacingInner *)HOST(outer->inner);
     float oldY;
     float value;
-    Fn8015D768GroundQuery groundQuery;
-    Fn8015D768Vec delta;
+    ScriptCmdPlaceFacingGroundQuery groundQuery;
+    Vec3f delta;
 
     if (3.4028235e38f != arg->x) {
         inner->x = arg->x;
@@ -1996,12 +1885,12 @@ int script_cmd_place_facing(Fn8015D768Self *self, Fn8015D768Arg *arg) {
  * Script command 4 (actor_message_table): places the target (FLT_MAX keeps x/z,
  * FLT_MIN snaps y to the ground) and sets its rotation from degrees.
  */
-int script_cmd_place_rotation(Fn8015D768Self *self, Fn8015D910Arg *arg) {
-    Fn8015D768Outer *outer = (Fn8015D768Outer *)HOST(self->outer);
-    Fn8015D910Inner *inner = (Fn8015D910Inner *)HOST(outer->inner);
+int script_cmd_place_rotation(ScriptCmdPlaceFacingSelf *self, ScriptCmdPlaceRotationArg *arg) {
+    ScriptCmdPlaceFacingOuter *outer = (ScriptCmdPlaceFacingOuter *)HOST(self->outer);
+    ScriptCmdPlaceRotationInner *inner = (ScriptCmdPlaceRotationInner *)HOST(outer->inner);
     float oldY;
     float value;
-    Fn8015D768GroundQuery groundQuery;
+    ScriptCmdPlaceFacingGroundQuery groundQuery;
 
     if (arg->unk34 != 0x7FFFFFFF) {
         actor_snap_to_named_floor(inner, arg->unk34);
@@ -2057,8 +1946,8 @@ int script_cmd_place_rotation(Fn8015D768Self *self, Fn8015D910Arg *arg) {
 
 /* --- 0x8015DACC: script command 3: copy a model vector entry into the state's named entry --- */
 
-#define FIRST_ENTRY(self) ((Fn8015DACCVec *)HOST(((Fn8015DACCVecOwnerInner *)HOST( \
-    ((Fn8015DACCVecOwner *)HOST((self)->vecOwner))->inner))->vec))
+#define FIRST_ENTRY(self) ((ScriptCmdCopyModelVectorVec *)HOST(((ScriptCmdCopyModelVectorVecOwnerInner *)HOST( \
+    ((ScriptCmdCopyModelVectorVecOwner *)HOST((self)->vecOwner))->inner))->vec))
 
 /*
  * Departure from the decomp: the actor (a 0x270-byte payload) and its script
@@ -2102,17 +1991,17 @@ int script_cmd_place_rotation(Fn8015D768Self *self, Fn8015D910Arg *arg) {
 extern int skies_lip_sync_enabled;
 extern void skies_lip_sync_expression(const void *entries, unsigned int count, const void *face);
 
-static void lip_sync_expression(Fn8015DACCSelf *self, GuestPtr face)
+static void lip_sync_expression(ScriptCmdCopyModelVectorSelf *self, GuestPtr face)
 {
-    Fn8015DACCVecOwnerInner *list = (Fn8015DACCVecOwnerInner *)HOST(
-        ((Fn8015DACCVecOwner *)HOST(self->vecOwner))->inner);
+    ScriptCmdCopyModelVectorVecOwnerInner *list = (ScriptCmdCopyModelVectorVecOwnerInner *)HOST(
+        ((ScriptCmdCopyModelVectorVecOwner *)HOST(self->vecOwner))->inner);
     skies_lip_sync_expression(HOST(list->vec), list->count, HOST(face));
 }
 
-int script_cmd_copy_model_vector(Fn8015DACCSelf *self, Fn8015DACCArg *arg) {
-    Fn8015DACCInner *inner = (Fn8015DACCInner *)HOST(self->inner);
+int script_cmd_copy_model_vector(ScriptCmdCopyModelVectorSelf *self, ScriptCmdCopyModelVectorArg *arg) {
+    ScriptCmdCopyModelVectorInner *inner = (ScriptCmdCopyModelVectorInner *)HOST(self->inner);
     int index = arg->index;
-    Fn8015DACCVec *vec;
+    ScriptCmdCopyModelVectorVec *vec;
 
     if (inner->unk8 == 0) {
         return 0;
@@ -2127,7 +2016,7 @@ int script_cmd_copy_model_vector(Fn8015DACCSelf *self, Fn8015DACCArg *arg) {
     }
 
     if (index == 0) {
-        vec = (Fn8015DACCVec *)HOST(inner->unk74);
+        vec = (ScriptCmdCopyModelVectorVec *)HOST(inner->unk74);
         if (vec != 0) {
             *vec = *FIRST_ENTRY(self);
             if (skies_lip_sync_enabled) {
@@ -2139,9 +2028,9 @@ int script_cmd_copy_model_vector(Fn8015DACCSelf *self, Fn8015DACCArg *arg) {
 
     if (inner->unk74 != 0) {
         inner->unk6C = GUEST(actor_chain_find_entry(self, index));
-        vec = (Fn8015DACCVec *)HOST(inner->unk6C);
+        vec = (ScriptCmdCopyModelVectorVec *)HOST(inner->unk6C);
         if (vec != 0) {
-            *(Fn8015DACCVec *)HOST(inner->unk74) = *vec;
+            *(ScriptCmdCopyModelVectorVec *)HOST(inner->unk74) = *vec;
             if (skies_lip_sync_enabled) {
                 lip_sync_expression(self, inner->unk74); /* skies: --lip-sync learn= */
             }
@@ -2167,14 +2056,14 @@ int script_cmd_copy_model_vector(Fn8015DACCSelf *self, Fn8015DACCArg *arg) {
  * Script command 0x2D (actor_message_table): sets the state's entry index (+0x1E)
  * and seeds the inline entry copy at +0x78 when it is still empty.
  */
-int script_cmd_set_entry_index(Fn8015DACCSelf *self, Fn8015DACCArg *arg) {
-    Fn8015DBE4Inner *inner = (Fn8015DBE4Inner *)HOST(self->inner);
-    Fn8015DBE4Vec *vec;
+int script_cmd_set_entry_index(ScriptCmdCopyModelVectorSelf *self, ScriptCmdCopyModelVectorArg *arg) {
+    ScriptCmdSetEntryIndexInner *inner = (ScriptCmdSetEntryIndexInner *)HOST(self->inner);
+    ScriptCmdSetEntryIndexVec *vec;
 
     inner->index = arg->index;
     if (inner->vec.x == 0) {
-        vec = actor_chain_find_texture_name(self, (Fn8015DBE4Vec *)HOST(((Fn8015DACCVecOwnerInner *)HOST(
-            ((Fn8015DACCVecOwner *)HOST(self->vecOwner))->inner))->vec));
+        vec = actor_chain_find_texture_name(self, (ScriptCmdSetEntryIndexVec *)HOST(((ScriptCmdCopyModelVectorVecOwnerInner *)HOST(
+            ((ScriptCmdCopyModelVectorVecOwner *)HOST(self->vecOwner))->inner))->vec));
         if (vec != 0) {
             inner->vec = *vec;
         }
@@ -2197,8 +2086,8 @@ int script_cmd_set_entry_index(Fn8015DACCSelf *self, Fn8015DACCArg *arg) {
  * Side effects: writes the link. Always answers 0.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int script_cmd_clear_flag80(struct Struct8015DC54 *self) {
-    struct Struct8015DC54Inner *inner = ((struct Struct8015DC54Inner *)skies_host_address(self->inner));
+int script_cmd_clear_flag80(struct ScriptCmdClearFlag80Struct *self) {
+    struct ScriptCmdClearFlag80StructInner *inner = ((struct ScriptCmdClearFlag80StructInner *)skies_host_address(self->inner));
     int result = 0;
 
     inner->flags &= ~0x80;
@@ -2221,8 +2110,8 @@ int script_cmd_clear_flag80(struct Struct8015DC54 *self) {
  * Side effects: writes the link. Always answers 0.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int script_cmd_set_flag80_value(struct Struct8015DC54 *self, struct Struct8015DC6CArg *arg) {
-    struct Struct8015DC6CInner *inner = ((struct Struct8015DC6CInner *)skies_host_address(self->inner));
+int script_cmd_set_flag80_value(struct ScriptCmdClearFlag80Struct *self, struct ScriptCmdSetFlag80ValueStructArg *arg) {
+    struct ScriptCmdSetFlag80ValueStructInner *inner = ((struct ScriptCmdSetFlag80ValueStructInner *)skies_host_address(self->inner));
     int result = 0;
 
     inner->flags |= 0x80;
@@ -2232,9 +2121,9 @@ int script_cmd_set_flag80_value(struct Struct8015DC54 *self, struct Struct8015DC
 
 /* --- 0x8015DC8C: step an actor's morph into its script target --- */
 
-#define TABLE(object) ((Fn8015DC8CTable *)HOST(((Fn8015DC8CModel *)HOST((object)->model_1C8))->table_20))
+#define TABLE(object) ((ActorMorphStepTable *)HOST(((ActorMorphStepModel *)HOST((object)->model_1C8))->table_20))
 
-#define ENTRIES(table) ((Fn8015DC8CEntry *)HOST((table)->entries_00))
+#define ENTRIES(table) ((ActorMorphStepEntry *)HOST((table)->entries_00))
 
 /*
  * Departure from the decomp: the actor (a 0x270-byte payload) and its script state (actor +0x1D8, 0x320
@@ -2282,12 +2171,12 @@ int script_cmd_set_flag80_value(struct Struct8015DC54 *self, struct Struct8015DC
  *   (docs/lessons/morph-target-write-after-free.md).
  */
 
-s32 actor_morph_step(Fn8015DC8CObject *object)
+s32 actor_morph_step(ActorMorphStepObject *object)
 {
-    Fn8015DC8CMorph *morph;
-    Fn8015DC8CObject *target;
-    Fn8015DC8CTable *table;
-    Fn8015DC8CEntry *entry;
+    ActorMorphStepMorph *morph;
+    ActorMorphStepObject *target;
+    ActorMorphStepTable *table;
+    ActorMorphStepEntry *entry;
     s32 *record;
     s32 value;
     s32 result;
@@ -2295,8 +2184,8 @@ s32 actor_morph_step(Fn8015DC8CObject *object)
     f32 y;
     f32 z;
 
-    morph = (Fn8015DC8CMorph *)HOST(object->morph_1D8);
-    target = (Fn8015DC8CObject *)HOST(morph->target_08);
+    morph = (ActorMorphStepMorph *)HOST(object->morph_1D8);
+    target = (ActorMorphStepObject *)HOST(morph->target_08);
     if (target == 0) {
         return 0;
     }
@@ -2307,17 +2196,17 @@ s32 actor_morph_step(Fn8015DC8CObject *object)
     table = TABLE(object);
     if (table != 0) {
         if (morph->index_1E == -1) {
-            entry = (Fn8015DC8CEntry *)HOST(morph->entry_74);
+            entry = (ActorMorphStepEntry *)HOST(morph->entry_74);
             if (entry != 0) {
                 *entry = ENTRIES(table)[0];
             }
         } else {
-            entry = (Fn8015DC8CEntry *)HOST(morph->entry_74);
+            entry = (ActorMorphStepEntry *)HOST(morph->entry_74);
             if (entry != 0) {
                 *entry = ENTRIES(table)[morph->index_1E];
             } else {
-                morph->entry_74 = GUEST(((Fn8015DC8CEntry * (*)(Fn8015DC8CObject *, Fn8015DC8CEntry *))actor_chain_find_texture_name)(object, ENTRIES(table)));
-                entry = (Fn8015DC8CEntry *)HOST(morph->entry_74);
+                morph->entry_74 = GUEST(((ActorMorphStepEntry * (*)(ActorMorphStepObject *, ActorMorphStepEntry *))actor_chain_find_texture_name)(object, ENTRIES(table)));
+                entry = (ActorMorphStepEntry *)HOST(morph->entry_74);
                 if (entry != 0) {
                     *entry = ENTRIES(TABLE(object))[morph->index_1E];
                 }
@@ -2345,7 +2234,7 @@ s32 actor_morph_step(Fn8015DC8CObject *object)
                 morph->state_1C = 1;
             case 1:
                 if (fade_toward_black == 0) {
-                    if (((s32 (*)(f32, Fn8015DC8CObject *))actor_step_angles_publish)(morph->speed_20, target) != 0) {
+                    if (((s32 (*)(f32, ActorMorphStepObject *))actor_step_angles_publish)(morph->speed_20, target) != 0) {
                         morph->state_1C = 2;
                     }
                 } else {
@@ -2379,7 +2268,7 @@ s32 actor_morph_step(Fn8015DC8CObject *object)
                     return 1;
                 }
             } else if (morph->link_84 != 0) {
-                record = (s32 *)HOST(((Fn8015DC8CLink *)HOST(morph->link_84))->record_2C);
+                record = (s32 *)HOST(((ActorMorphStepLink *)HOST(morph->link_84))->record_2C);
                 if (record != 0) {
                     record[5] -= morph->offsets_60[0];
                     record[6] -= morph->offsets_60[1];
@@ -2447,7 +2336,7 @@ s32 actor_morph_step(Fn8015DC8CObject *object)
         }
         words_clear_block(morph->tail_1A4, 0xBC);
         morph->flags_00 &= 0xFFFFFFFB;
-        if ((*(Fn8015DC8CObject * *)&player_actor) == object) {
+        if ((*(ActorMorphStepObject * *)&player_actor) == object) {
             player_script_held = 0;
         }
         result = 0;
@@ -2470,23 +2359,23 @@ s32 actor_morph_step(Fn8015DC8CObject *object)
  * Side effects: allocates; writes the link and the actor's started word (+0x1D4).
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 actor_script_state_copy_create(Fn8015E174Object *object)
+s32 actor_script_state_copy_create(ActorScriptStateCopyCreateObject *object)
 {
-    Fn8015E174State *state;
-    Fn8015E174Link *link;
+    ActorScriptStateCopyCreateState *state;
+    ActorScriptStateCopyCreateLink *link;
     f32 x;
     f32 y;
     f32 z;
 
-    link = ((Fn8015E174Link *)skies_host_address(object->link_1D8));
+    link = ((ActorScriptStateCopyCreateLink *)skies_host_address(object->link_1D8));
     if (link->state_08 == 0) {
-        if ((*(Fn8015E174Object * *)&player_actor) == object) {
+        if ((*(ActorScriptStateCopyCreateObject * *)&player_actor) == object) {
             link->flags_00 &= ~0x100;
             player_script_held = 1;
             camera_look_mode_leave();
         }
         link->state_08 = skies_guest_address(arena_allocate_counted_list0(1, 0x270));
-        state = ((Fn8015E174State *)skies_host_address(link->state_08));
+        state = ((ActorScriptStateCopyCreateState *)skies_host_address(link->state_08));
         if (state != 0) {
             words_copy_block(state, object, 0x270);
             state->field_F0 = 0;
@@ -2668,13 +2557,13 @@ void actor_fade_step(u8* owner) {
 /* route_threshold_compare is the route threshold compare `int (int mode, int value,
    int threshold)`; declared here as it is defined. */
 
-void actor_target_resolve_placement(Fn8015E470Owner *owner)
+void actor_target_resolve_placement(ActorTargetResolvePlacementOwner *owner)
 {
-    Fn8015E470Query second;
-    Fn8015E470Query first;
-    Fn8015E470Query third;
-    Fn8015E470Target *target;
-    Fn8015E470Found *found;
+    ActorTargetResolvePlacementQuery second;
+    ActorTargetResolvePlacementQuery first;
+    ActorTargetResolvePlacementQuery third;
+    ActorTargetResolvePlacementTarget *target;
+    ActorTargetResolvePlacementFound *found;
     s32 cursor;
     s32 missFirst;
     s32 missSecond;
@@ -2686,7 +2575,7 @@ void actor_target_resolve_placement(Fn8015E470Owner *owner)
     missThird = 0;
     missSecond = 0;
     missFirst = 0;
-    target = (Fn8015E470Target *)HOST(owner->target_1D8);
+    target = (ActorTargetResolvePlacementTarget *)HOST(owner->target_1D8);
     first.kind_00 = second.kind_00 = third.kind_00 = 7;
     first.id_04 = second.id_04 = third.id_04 = target->id_14;
     first.flags_08 = 0x40000;
@@ -2695,7 +2584,7 @@ void actor_target_resolve_placement(Fn8015E470Owner *owner)
     do {
         found = field_record_find_matching_below(actor_placement_record_match, &first, cursor);
         if (found != 0) {
-            result = route_threshold_compare(target->mode_10, target->value_16, ((Fn8015E470Data *)HOST(found->data_0C))->threshold_1C);
+            result = route_threshold_compare(target->mode_10, target->value_16, ((ActorTargetResolvePlacementData *)HOST(found->data_0C))->threshold_1C);
             state = 1;
             if (result == 1) {
                 state = 2;
@@ -2707,7 +2596,7 @@ void actor_target_resolve_placement(Fn8015E470Owner *owner)
         }
         found = field_record_find_matching_below(actor_placement_record_match, &second, cursor);
         if (found != 0) {
-            result = route_threshold_compare(target->mode_10, target->value_16, ((Fn8015E470Data *)HOST(found->data_0C))->threshold_1C);
+            result = route_threshold_compare(target->mode_10, target->value_16, ((ActorTargetResolvePlacementData *)HOST(found->data_0C))->threshold_1C);
             state = 1;
             if (result == 1) {
                 state = 2;
@@ -2719,7 +2608,7 @@ void actor_target_resolve_placement(Fn8015E470Owner *owner)
         }
         found = field_record_find_matching_below(actor_placement_record_match, &third, cursor);
         if (found != 0) {
-            result = route_threshold_compare(target->mode_10, target->value_16, ((Fn8015E470Data *)HOST(found->data_0C))->threshold_1C);
+            result = route_threshold_compare(target->mode_10, target->value_16, ((ActorTargetResolvePlacementData *)HOST(found->data_0C))->threshold_1C);
             state = 2;
             if (result == 1) {
                 state = 1;
@@ -2738,9 +2627,9 @@ void actor_target_resolve_placement(Fn8015E470Owner *owner)
 
 #define HUGE_VALUE (*(float *)fdlibm_huge_value)
 
-#define TARGET(state) ((Fn8015E600Target *)HOST((state)->target_08))
+#define TARGET(state) ((ScriptActorStepTarget *)HOST((state)->target_08))
 
-#define SLOT_MESSAGE(word) ((Fn8015E600Message *)HOST(word))
+#define SLOT_MESSAGE(word) ((ScriptActorStepMessage *)HOST(word))
 
 /*
  * Departure from the decomp: the
@@ -2791,13 +2680,13 @@ static inline double inline_sqrt(double value)
     return HUGE_VALUE;
 }
 
-static inline u32 fn_8015E600_install(Fn8015E600State *state, Fn8015E600Actor *actor, u32 id, s32 *kind_out)
+static inline u32 fn_8015E600_install(ScriptActorStepState *state, FieldActor *actor, u32 id, s32 *kind_out)
 {
     u32 count;
     GuestPtr *slot;
     u32 index;
-    Fn8015E600Message *message;
-    Fn8015E600Record *record;
+    ScriptActorStepMessage *message;
+    ScriptActorStepRecord *record;
     s32 kind;
 
     index = count = 0;
@@ -2809,7 +2698,7 @@ static inline u32 fn_8015E600_install(Fn8015E600State *state, Fn8015E600Actor *a
             }
             break;
         }
-        message = (Fn8015E600Message *)HOST(record->message_0C);
+        message = (ScriptActorStepMessage *)HOST(record->message_0C);
         count++;
         index = (record->value_08 & 0xFFFF) + 1;
         if (message == 0) {
@@ -2829,7 +2718,7 @@ static inline u32 fn_8015E600_install(Fn8015E600State *state, Fn8015E600Actor *a
             script_task_destruct_detach(SLOT_MESSAGE(*slot)->owner_04, actor);
         }
         *slot = GUEST(message);
-        if (((const Fn8015E600Kind *)&actor_message_table)[kind].chain_04 == 0) {
+        if (((const ScriptActorStepKind *)&actor_message_table)[kind].chain_04 == 0) {
             index = 1;
             break;
         }
@@ -2852,17 +2741,17 @@ static inline u32 fn_8015E600_install(Fn8015E600State *state, Fn8015E600Actor *a
  * Confirmed: read from code; the heap check now treats a value passed to its actor parameter as
  *   the actor, which is how fld_colorsky2_dome was traced (PR #46, docs/lessons/task-slot-offsets.md).
  */
-s32 script_actor_step(Fn8015E600Actor *object)
+s32 script_actor_step(FieldActor *object)
 {
     u32 index;
-    Fn8015E600Message *message;
-    Fn8015E600State *state;
+    ScriptActorStepMessage *message;
+    ScriptActorStepState *state;
     s32 kind = 0x2F;
     u32 id;
     s32 missing = 0;
-    Fn8015E600Actor *actor;
-    Fn8015E600Record *record;
-    Fn8015E600Target *target;
+    FieldActor *actor;
+    ScriptActorStepRecord *record;
+    ScriptActorStepTarget *target;
     u32 current;
     f32 dx;
     f32 dz;
@@ -2871,20 +2760,20 @@ s32 script_actor_step(Fn8015E600Actor *object)
     if (actor == 0) {
         return 0;
     }
-    if (actor->state_1D8 == 0) {
+    if (actor->node_1D8 == 0) {
         return 0;
     }
     attached_actor_pose(actor);
-    state = (Fn8015E600State *)HOST(actor->state_1D8);
+    state = (ScriptActorStepState *)HOST(actor->node_1D8);
     if (state->target_08 != 0) {
         if (!(state->flags_00 & 0x10)) {
-            TARGET(state)->value_1C = actor->value_1C;
+            TARGET(state)->value_1C = actor->fade;
         }
-        if ((*(Fn8015E600Actor * *)&player_actor) == actor) {
+        if ((*(FieldActor * *)&player_actor) == actor) {
             if (event_flag_bits.flags_88 & 2) {
                 target = TARGET(state);
-                dx = live_camera.x_10 - target->x_38;
-                dz = live_camera.z_18 - target->z_40;
+                dx = live_camera.position.x - target->x_38;
+                dz = live_camera.position.z - target->z_40;
                 if ((f32)inline_sqrt(dx * dx + dz * dz) <= 14.0f) {
                     state->mode_0E = 4;
                     TARGET(state)->value_1C = -1.0f;
@@ -2898,7 +2787,7 @@ s32 script_actor_step(Fn8015E600Actor *object)
             }
         }
         TARGET(state)->value_184 = 0;
-        TARGET(state)->value_2C = actor->value_2C;
+        TARGET(state)->value_2C = actor->render_value_2C;
         actor_draw_attachments(TARGET(state), state);
         ((Fn8015E600Update)HOST(state->callbacks_260[1]))(actor, TARGET(state));
     } else {
@@ -2911,8 +2800,8 @@ s32 script_actor_step(Fn8015E600Actor *object)
             in_special_range = 1;
         }
         in_special_range = in_special_range != 0;
-        if (!in_special_range || actor->busy_26C == 0) {
-            if ((*(Fn8015E600Actor * *)&player_actor) == actor) {
+        if (!in_special_range || actor->marker_26C == 0) {
+            if ((*(FieldActor * *)&player_actor) == actor) {
                 id = 0xFFFF;
             } else {
                 id = actor->id_17A;
@@ -2931,7 +2820,7 @@ s32 script_actor_step(Fn8015E600Actor *object)
                         state->count_0C = 0;
                         break;
                     }
-                    message = (Fn8015E600Message *)HOST(record->message_0C);
+                    message = (ScriptActorStepMessage *)HOST(record->message_0C);
                     index = (record->value_08 & 0xFFFF) + 1;
                     if (state->target_08 != 0 && message != 0) {
                         kind = current;
@@ -2960,7 +2849,7 @@ s32 script_actor_step(Fn8015E600Actor *object)
                                     }
                                 }
                             }
-                            if (((const Fn8015E600Kind *)&actor_message_table)[kind].chain_04 == 0) {
+                            if (((const ScriptActorStepKind *)&actor_message_table)[kind].chain_04 == 0) {
                                 state->count_0C = 0;
                                 break;
                             }
@@ -2988,7 +2877,7 @@ s32 script_actor_step(Fn8015E600Actor *object)
             in_special_range = 1;
         }
         if ((in_special_range ? 1 : 0) == 0) {
-            if ((state->flags_00 & 0x40) && (*(Fn8015E600Actor * *)&player_actor) != actor) {
+            if ((state->flags_00 & 0x40) && (*(FieldActor * *)&player_actor) != actor) {
                 actor_target_resolve_placement(actor);
             }
             actor_fade_step(actor);
@@ -3022,9 +2911,9 @@ s32 script_actor_step(Fn8015E600Actor *object)
  * routes 2 and 47 and above are ignored; the rest install the handler.
  */
 
-void script_handler_install(RouteOwner *owner, s32 route, Callback callback)
+void script_handler_install(FieldActor *owner, s32 route, Callback callback)
 {
-    RouteData *route_data = (RouteData *)HOST(owner->route_data);
+    RouteData *route_data = (RouteData *)HOST(owner->node_1D8);
 
     if (callback == 0) {
         route_data->callbacks[route] = actor_message_table[route].primary;
@@ -3049,7 +2938,7 @@ void script_handler_install(RouteOwner *owner, s32 route, Callback callback)
 
 /* --- 0x8015EBF4: free an actor's script state --- */
 
-#define NODE(state) ((struct Fn8015EBF4StateNode *)HOST((state)->node_84))
+#define NODE(state) ((struct ActorScriptStateFreeStateNode *)HOST((state)->node_84))
 
 /*
  * Departure from the decomp: the actor
@@ -3076,11 +2965,11 @@ void script_handler_install(RouteOwner *owner, s32 route, Callback callback)
  * clears +0x1D4.
  */
 
-void actor_script_state_free(Fn8015EBF4Owner *owner)
+void actor_script_state_free(FieldActor *owner)
 {
-    Fn8015EBF4State *state = (Fn8015EBF4State *)HOST(owner->state_1d8);
+    ActorScriptStateFreeState *state = (ActorScriptStateFreeState *)HOST(owner->node_1D8);
     void *resource;
-    Fn8015EBF4Entry *entry;
+    ActorScriptStateFreeEntry *entry;
     s16 index;
 
     if (state == 0) {
@@ -3091,9 +2980,9 @@ void actor_script_state_free(Fn8015EBF4Owner *owner)
     actor_script_reset_finish(owner);
 
     if (state->node_84 != 0 && NODE(state)->entry_2c != 0) {
-        ((Fn8015EBF4Entry *)HOST(NODE(state)->entry_2c))->value_14 = state->value_48;
-        ((Fn8015EBF4Entry *)HOST(NODE(state)->entry_2c))->value_18 = state->value_4c;
-        ((Fn8015EBF4Entry *)HOST(NODE(state)->entry_2c))->value_1c = state->value_50;
+        ((ActorScriptStateFreeEntry *)HOST(NODE(state)->entry_2c))->value_14 = state->value_48;
+        ((ActorScriptStateFreeEntry *)HOST(NODE(state)->entry_2c))->value_18 = state->value_4c;
+        ((ActorScriptStateFreeEntry *)HOST(NODE(state)->entry_2c))->value_1c = state->value_50;
     }
 
     state->value_5c = 0;
@@ -3105,7 +2994,7 @@ void actor_script_state_free(Fn8015EBF4Owner *owner)
 
     if (state->values_78.value_00 != 0 && state->lookup_key != 0) {
         entry = actor_chain_find_texture_name(owner, (const char **)HOST(state->lookup_key));
-        *(Fn8015EBF4Triple *)entry = state->values_78;
+        *(ActorScriptStateFreeTriple *)entry = state->values_78;
     }
 
     if (state->callback_31c != 0 && resource != 0) {
@@ -3117,29 +3006,29 @@ void actor_script_state_free(Fn8015EBF4Owner *owner)
         state->resource_08 = 0;
     }
 
-    if (owner->state_1d8 != 0 && owner->owner_1c8 != 0 &&
-        ((Fn8015EBF4Node *)HOST(owner->owner_1c8))->value_20 != 0) {
-        texture_cache_release_list(HOST(((Fn8015EBF4Node *)HOST(owner->owner_1c8))->value_20), 0);
+    if (owner->node_1D8 != 0 && owner->input != 0 &&
+        ((ActorScriptStateFreeNode *)HOST(owner->input))->value_20 != 0) {
+        texture_cache_release_list(HOST(((ActorScriptStateFreeNode *)HOST(owner->input))->value_20), 0);
     }
 
-    if (owner->state_1d8 != 0) {
-        arena_free_list0(HOST(owner->state_1d8));
-        owner->state_1d8 = 0;
+    if (owner->node_1D8 != 0) {
+        arena_free_list0(HOST(owner->node_1D8));
+        owner->node_1D8 = 0;
     }
 
-    script_task_destruct_by_id(owner->id_17a);
-    index = script_slot_find_by_id(owner->id_17a);
+    script_task_destruct_by_id(owner->id_17A);
+    index = script_slot_find_by_id(owner->id_17A);
     if (index != -1) {
         field_script_state.entries[index].active = 0;
     }
-    owner->value_1d4 = 0;
+    owner->value_1D4 = 0;
 }
 
 /* --- 0x8015ED90: create an actor's script state --- */
 
-#define SOURCE(owner) ((Fn8015ED90Source *)HOST((owner)->source_1C8))
+#define SOURCE(owner) ((ActorScriptStateCreateSource *)HOST((owner)->source_1C8))
 
-#define RESOURCE(word) ((Fn8015ED90Resource *)HOST(word))
+#define RESOURCE(word) ((ActorScriptStateCreateResource *)HOST(word))
 
 /*
  * Departure from the decomp: the
@@ -3167,10 +3056,10 @@ void actor_script_state_free(Fn8015EBF4Owner *owner)
  * first resource's model position. Returns 1.
  */
 
-s32 actor_script_state_create(Fn8015ED90Task *task)
+s32 actor_script_state_create(ActorScriptStateCreateTask *task)
 {
-    Fn8015ED90Owner *owner;
-    Fn8015ED90Data *data;
+    ActorScriptStateCreateOwner *owner;
+    ActorScriptStateCreateData *data;
     u16 id;
     s16 value;
     s32 i;
@@ -3185,7 +3074,7 @@ s32 actor_script_state_create(Fn8015ED90Task *task)
             return 0;
         }
     }
-    data = (Fn8015ED90Data *)HOST(owner->data_1D8);
+    data = (ActorScriptStateCreateData *)HOST(owner->data_1D8);
     data->owner_04 = GUEST(task);
     for (i = 0; i < 47; i++) {
         data->callbacks_260[i] = actor_message_table[i].primary;
@@ -3216,7 +3105,7 @@ s32 actor_script_state_create(Fn8015ED90Task *task)
         texture_cache_register_list(HOST(SOURCE(owner)->resource_20));
     }
     if (owner->route_1B8 != 0) {
-        id = ((Fn8015ED90Route *)HOST(owner->route_1B8))->id_2A;
+        id = ((ActorScriptStateCreateRoute *)HOST(owner->route_1B8))->id_2A;
         if (id == 0xFFFF) {
             id = owner->id_17A;
         }
@@ -3252,9 +3141,9 @@ s32 actor_script_state_create(Fn8015ED90Task *task)
     data->half_0C = 0;
     words_clear_block(data->block_1A4, 0xBC);
     if (data->resource_84 != 0 && RESOURCE(data->resource_84)->model_2C != 0) {
-        data->x_48 = ((Fn8015ED90Model *)HOST(RESOURCE(data->resource_84)->model_2C))->x_14;
-        data->y_4C = ((Fn8015ED90Model *)HOST(RESOURCE(data->resource_84)->model_2C))->y_18;
-        data->z_50 = ((Fn8015ED90Model *)HOST(RESOURCE(data->resource_84)->model_2C))->z_1C;
+        data->x_48 = ((ActorScriptStateCreateModel *)HOST(RESOURCE(data->resource_84)->model_2C))->x_14;
+        data->y_4C = ((ActorScriptStateCreateModel *)HOST(RESOURCE(data->resource_84)->model_2C))->y_18;
+        data->z_50 = ((ActorScriptStateCreateModel *)HOST(RESOURCE(data->resource_84)->model_2C))->z_1C;
     }
     return 1;
 }
@@ -3264,8 +3153,8 @@ s32 actor_script_state_create(Fn8015ED90Task *task)
 /*
  * Returns the actor's script target (+0x1D8 -> +0x08), or the actor itself.
  */
-void *actor_script_target(Fn8015F180Root *root) {
-    Fn8015F180Child *child = ((Fn8015F180Child *)skies_host_address(root->child));
+void *actor_script_target(FieldActor *root) {
+    ActorScriptTargetChild *child = ((ActorScriptTargetChild *)skies_host_address(root->node_1D8));
 
     if (child == 0) {
         return root;
@@ -3285,7 +3174,7 @@ void *actor_script_target(Fn8015F180Root *root) {
  * otherwise the +0x24 object of field_index_spawned_object(id), or 0.
  */
 void* actor_find_by_id(u32 id) {
-    Fn8015F1A0Obj* obj;
+    ActorFindByIdObj* obj;
     void* route;
 
     id = (u16)id;
@@ -3309,8 +3198,8 @@ void* actor_find_by_id(u32 id) {
 /*
  * Returns 1 when the actor has a script state with a target, else 0.
  */
-u32 actor_has_script_target(Fn8015F1F0Root* root) {
-    Fn8015F1F0Child* child = ((Fn8015F1F0Child *)skies_host_address(root->child_1D8));
+u32 actor_has_script_target(FieldActor* root) {
+    ActorHasScriptTargetChild* child = ((ActorHasScriptTargetChild *)skies_host_address(root->node_1D8));
 
     if (child != 0) {
         u32 value = child->value_08;
@@ -3346,17 +3235,17 @@ u32 actor_has_script_target(Fn8015F1F0Root* root) {
  * status (high half of +0x08), or 0 when the actor, context or record is
  * missing. Statuses below 3 also destroy the record's script task.
  */
-s32 actor_poll_sync_record(Fn8015F218Root* root) {
-    Fn8015F218Child* child;
-    Fn8015F218Record* record;
-    Fn8015F218Payload* payload;
+s32 actor_poll_sync_record(FieldActor* root) {
+    ActorPollSyncRecordChild* child;
+    ActorPollSyncRecordRecord* record;
+    ActorPollSyncRecordPayload* payload;
     s32 result;
 
     if (root == 0) {
         goto fail;
     }
 
-    child = (Fn8015F218Child *)HOST(root->child_1C8);
+    child = (ActorPollSyncRecordChild *)HOST(root->input);
     if (child == 0) {
         goto fail;
     }
@@ -3366,7 +3255,7 @@ s32 actor_poll_sync_record(Fn8015F218Root* root) {
         goto fail;
     }
 
-    payload = (Fn8015F218Payload *)HOST(record->payload_0C);
+    payload = (ActorPollSyncRecordPayload *)HOST(record->payload_0C);
     /* Always marks the payload with mode 2; payload_0C is not null-checked. */
     payload->mode_00 = 2;
     result = record->packed_08 >> 16;
@@ -3398,7 +3287,7 @@ fail:
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 actor_placement_record_match(Fn8015F298Record* lhs, Fn8015F298Record* rhs) {
+s32 actor_placement_record_match(ActorPlacementRecordMatchRecord* lhs, ActorPlacementRecordMatchRecord* rhs) {
     if (lhs->kind_00 != rhs->kind_00) {
         goto fail;
     }
@@ -3426,31 +3315,31 @@ fail:
  * current 0x30-byte matrix into that slot's block (render_matrix_copy_current_out).
  */
 void attachment_node_draw_hook(void* value) {
-    Fn8015F2E8Root* root = attachment_draw_root;
-    Fn8015F2E8Child* child;
+    AttachmentDrawRoot* root = attachment_draw_root;
+    AttachmentNodeDrawHookChild* child;
 
     if (root != 0) {
-        child = ((Fn8015F2E8Child *)skies_host_address(root->child_8C));
+        child = ((AttachmentNodeDrawHookChild *)skies_host_address(root->child_8C));
         if (child != 0 && ((void *)skies_host_address(child->value_2C)) == value && root->enabled_12C != 0) {
             render_matrix_copy_current_out(root->matrix_130);
         }
 
         /* The later slots re-read attachment_draw_root but test the enable flags through root. */
-        child = ((Fn8015F2E8Child *)skies_host_address(attachment_draw_root->child_88));
+        child = ((AttachmentNodeDrawHookChild *)skies_host_address(attachment_draw_root->child_88));
         if (child != 0 && ((void *)skies_host_address(child->value_2C)) == value && root->enabled_E0 != 0) {
             render_matrix_copy_current_out(root->matrix_E4);
         }
 
-        child = ((Fn8015F2E8Child *)skies_host_address(attachment_draw_root->child_84));
-        if (child != 0 && ((void *)skies_host_address(child->value_2C)) == value && root->enabled_94 != 0) {
-            render_matrix_copy_current_out(root->matrix_98);
+        child = ((AttachmentNodeDrawHookChild *)skies_host_address(attachment_draw_root->child));
+        if (child != 0 && ((void *)skies_host_address(child->value_2C)) == value && root->enabled != 0) {
+            render_matrix_copy_current_out(root->matrix);
         }
     }
 }
 
 /* --- 0x8015F3B0: draw an actor with its attachment models --- */
 
-#define CHILD(word) ((Fn8015F3B0Child*)HOST(word))
+#define CHILD(word) ((ActorDrawAttachmentsChild*)HOST(word))
 
 /*
  * Departure from the decomp: the script state (actor +0x1D8, 0x320 bytes) keeps its retail layout, so
@@ -3476,7 +3365,7 @@ void attachment_node_draw_hook(void* value) {
  * captures their nodes' matrices during that draw and then draws each slot's
  * attached model at the captured matrix. Called from script_actor_step.
  */
-void actor_draw_attachments(Fn8015F3B0Target* target, Fn8015F3B0Root* root) {
+void actor_draw_attachments(FieldActor* target, ActorDrawAttachmentsRoot* root) {
     void* saved;
 
     if (root->callback_260 != 0) {
@@ -3489,7 +3378,7 @@ void actor_draw_attachments(Fn8015F3B0Target* target, Fn8015F3B0Root* root) {
     }
 
     /* lbl_8034AA44 is -1.0f; value_1C == -1 marks a hidden actor. */
-    if ((root->flags_00 & 0x80) != 0 && target->value_1C >= -1.0f) {
+    if ((root->flags_00 & 0x80) != 0 && target->fade >= -1.0f) {
         follower_place_beside_ship(target);
     }
 
@@ -3497,16 +3386,16 @@ void actor_draw_attachments(Fn8015F3B0Target* target, Fn8015F3B0Root* root) {
         goto fallback;
     }
 
-    if (!(target->value_1C > -1.0f)) {
+    if (!(target->fade > -1.0f)) {
         return;
     }
 
     saved = player_input_diverted;
-    (*(Fn8015F3B0Root* *)&attachment_draw_root) = root;
+    (*(ActorDrawAttachmentsRoot* *)&attachment_draw_root) = root;
     player_input_diverted = 0;
 
     if (root->enabled_94 != 0) {
-        Fn8015F3B0Child* child = CHILD(root->child_84);
+        ActorDrawAttachmentsChild* child = CHILD(root->child_84);
         if (child != 0) {
             u32* flags = (u32*)HOST(child->flags_2C);
             /* Bit 0x8 makes the draw call the attachment_node_draw_hook hook for this node. */
@@ -3514,14 +3403,14 @@ void actor_draw_attachments(Fn8015F3B0Target* target, Fn8015F3B0Root* root) {
         }
     }
     if (root->enabled_12C != 0) {
-        Fn8015F3B0Child* child = CHILD(root->child_8C);
+        ActorDrawAttachmentsChild* child = CHILD(root->child_8C);
         if (child != 0) {
             u32* flags = (u32*)HOST(child->flags_2C);
             *flags |= 8;
         }
     }
     if (root->enabled_E0 != 0) {
-        Fn8015F3B0Child* child = CHILD(root->child_88);
+        ActorDrawAttachmentsChild* child = CHILD(root->child_88);
         if (child != 0) {
             u32* flags = (u32*)HOST(child->flags_2C);
             *flags |= 8;
@@ -3534,7 +3423,7 @@ void actor_draw_attachments(Fn8015F3B0Target* target, Fn8015F3B0Root* root) {
     frame_callbacks_remove(attachment_node_draw_hook);
 
     if (root->enabled_94 != 0) {
-        Fn8015F3B0Child* child = CHILD(root->child_84);
+        ActorDrawAttachmentsChild* child = CHILD(root->child_84);
         if (child != 0) {
             u32* flags = (u32*)HOST(child->flags_2C);
             /* Retail toggles the bit off; a bit set before the call also ends cleared. */
@@ -3542,14 +3431,14 @@ void actor_draw_attachments(Fn8015F3B0Target* target, Fn8015F3B0Root* root) {
         }
     }
     if (root->enabled_12C != 0) {
-        Fn8015F3B0Child* child = CHILD(root->child_8C);
+        ActorDrawAttachmentsChild* child = CHILD(root->child_8C);
         if (child != 0) {
             u32* flags = (u32*)HOST(child->flags_2C);
             *flags = *flags ^ 8;
         }
     }
     if (root->enabled_E0 != 0) {
-        Fn8015F3B0Child* child = CHILD(root->child_88);
+        ActorDrawAttachmentsChild* child = CHILD(root->child_88);
         if (child != 0) {
             u32* flags = (u32*)HOST(child->flags_2C);
             *flags = *flags ^ 8;
@@ -3566,24 +3455,24 @@ void actor_draw_attachments(Fn8015F3B0Target* target, Fn8015F3B0Root* root) {
         render_texture_select_list(HOST(root->value_D8));
         /* Load the captured slot matrix as the current matrix. */
         render_matrix_copy(0, root->matrix_98);
-        model_draw_with_staged_command(target->id_176, root->payload_DC);
+        model_draw_with_staged_command(target->draw, root->payload_DC);
     }
     if (root->enabled_12C != 0) {
         render_texture_select_list(HOST(root->value_170));
         render_matrix_copy(0, root->matrix_130);
-        model_draw_with_staged_command(target->id_176, root->payload_174);
+        model_draw_with_staged_command(target->draw, root->payload_174);
     }
     if (root->enabled_E0 != 0) {
         render_texture_select_list(HOST(root->value_124));
         render_matrix_copy(0, root->matrix_E4);
-        model_draw_with_staged_command(target->id_176, root->payload_128);
+        model_draw_with_staged_command(target->draw, root->payload_128);
     }
 
     render_matrix_pop();
     draw_context_pop(0);
 
     player_input_diverted = saved;
-    (*(Fn8015F3B0Root* *)&attachment_draw_root) = 0;
+    (*(ActorDrawAttachmentsRoot* *)&attachment_draw_root) = 0;
     return;
 
     /* No slot enabled: plain draw with player_input_diverted zeroed (value_1C not tested). */
@@ -3603,8 +3492,8 @@ fallback:
  * active link (state 1 or 3) runs one pose update in state 2, then goes to
  * state 0 and clears the root's +0x16C flag.
  */
-void pose_link_end(Fn8015F654Root* root) {
-    Fn8015F654Child* child = ((Fn8015F654Child *)skies_host_address(root->child_1D8));
+void pose_link_end(PoseLinkEndRoot* root) {
+    PoseLinkEndChild* child = ((PoseLinkEndChild *)skies_host_address(root->child_1D8));
 
     if (child != 0) {
         s32 state = child->state_178;

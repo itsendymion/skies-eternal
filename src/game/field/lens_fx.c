@@ -4,6 +4,8 @@
 
 #include "guest.h"
 #include "msl_sqrtf.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef signed int s32;
 
@@ -14,7 +16,7 @@ typedef unsigned short u16;
 typedef int s32;
 typedef signed short s16;
 
-typedef struct Fn8011D7BCLong {
+typedef struct StreakQuadQueueLong {
     f32 value_00;
     f32 value_04;
     f32 value_08;
@@ -39,9 +41,9 @@ typedef struct Fn8011D7BCLong {
     f32 value_54;
     f32 value_58;
     u32 value_5C;
-} Fn8011D7BCLong;
+} StreakQuadQueueLong;
 
-typedef struct Fn8011D7BCShort {
+typedef struct StreakQuadQueueShort {
     f32 value_00;
     f32 value_04;
     f32 value_08;
@@ -58,25 +60,25 @@ typedef struct Fn8011D7BCShort {
     f32 value_34;
     f32 value_38;
     u32 value_3C;
-} Fn8011D7BCShort;
+} StreakQuadQueueShort;
 
-typedef struct Fn8011D7BCEntry {
-    Fn8011D7BCLong value;
+typedef struct StreakQuadQueueEntry {
+    StreakQuadQueueLong value;
     void *source_60;
-} Fn8011D7BCEntry;
+} StreakQuadQueueEntry;
 
-typedef struct Fn8011D958Vector {
+typedef struct LensFxRecordRefreshVector {
     u32 x;
     u32 y;
     u32 z;
-} Fn8011D958Vector;
+} LensFxRecordRefreshVector;
 
-typedef struct Fn8011D958Config {
+typedef struct LensFxRecordRefreshConfig {
     u8 pad_00[0x24];
     u32 value_24;
     u32 owner_28;
-    Fn8011D958Vector position_2C;
-    Fn8011D958Vector rotation_38;
+    LensFxRecordRefreshVector position_2C;
+    LensFxRecordRefreshVector rotation_38;
     u32 value_44;
     u32 value_48;
     u32 value_4C;
@@ -121,36 +123,36 @@ typedef struct Fn8011D958Config {
     u32 value_E8;
     u32 value_EC;
     f32 value_F0;
-} Fn8011D958Config;
+} LensFxRecordRefreshConfig;
 
-typedef struct Fn8011D958ChainValue {
+typedef struct LensFxRecordRefreshChainValue {
     u32 value_00;
-} Fn8011D958ChainValue;
+} LensFxRecordRefreshChainValue;
 
-typedef struct Fn8011D958ChainNode {
+typedef struct LensFxRecordRefreshChainNode {
     GuestPtr value_00;
     u8 pad_04[0x04];
     GuestPtr value_08;
     GuestPtr value_0C;
-} Fn8011D958ChainNode;
+} LensFxRecordRefreshChainNode;
 
-typedef struct Fn8011D958InnerObject {
+typedef struct LensFxRecordRefreshInnerObject {
     u8 pad_00[0x10];
     GuestPtr config;
     u8 pad_14[0x0C];
     GuestPtr value_20;
-} Fn8011D958InnerObject;
+} LensFxRecordRefreshInnerObject;
 
-typedef struct Fn8011D958Inner {
+typedef struct LensFxRecordRefreshInner {
     u8 pad_00[0x17A];
     u16 value_17A;
     u8 pad_17C[0x4C];
     GuestPtr object_1C8;
     u8 pad_1CC[0x10];
     u32 value_1DC;
-} Fn8011D958Inner;
+} LensFxRecordRefreshInner;
 
-typedef struct Fn8011D958Data {
+typedef struct LensFxRecordRefreshData {
     u32 flags;
     f32 value_04;
     f32 value_08;
@@ -214,48 +216,32 @@ typedef struct Fn8011D958Data {
     f32 value_CC;
     u32 value_D0;
     u32 value_D4;
-} Fn8011D958Data;
+} LensFxRecordRefreshData;
 
-typedef struct Fn8011DD9CData {
+typedef struct LensFxTaskData {
     u32 flags;
     u8 pad_04[0x84];
     GuestPtr field_88;
     u8 pad_8C[0x74];
-} Fn8011DD9CData;
+} LensFxTaskData;
 
-typedef struct Fn8011DD9CConfig2 {
+typedef struct LensFxTaskConfig2 {
     u32 value_00;
     u8 pad_04[0x20];
     u32 value_24;
-} Fn8011DD9CConfig2;
+} LensFxTaskConfig2;
 
-typedef struct Fn8011DD9CConfig1 {
+typedef struct LensFxTaskConfig1 {
     u8 pad_00[0x10];
     GuestPtr value_10;
-} Fn8011DD9CConfig1;
+} LensFxTaskConfig1;
 
-typedef struct Fn8011DD9CSub {
+typedef struct LensFxTaskSub {
     u8 pad_00[0x1A0];
     u32 value_1A0;
-} Fn8011DD9CSub;
+} LensFxTaskSub;
 
-typedef struct Fn8011DD9CInner {
-    u8 pad_00[0x17A];
-    u16 value_17A;
-    u8 pad_17C[0x4C];
-    GuestPtr config;
-    u8 pad_1CC[0x0C];
-    GuestPtr sub;
-    u8 pad_1DC[0x1E];
-    signed char value_1FA;
-    signed char value_1FB;
-    u8 pad_1FC[0x60];
-    GuestPtr data;
-    u8 pad_260[0x0C];
-    u8 value_26C;
-} Fn8011DD9CInner;
-
-typedef struct Fn8011DD9CObject {
+typedef struct LensFxTaskObject {
     u8 pad_00[0x18];
     u8 flags;
     u8 state;
@@ -263,16 +249,16 @@ typedef struct Fn8011DD9CObject {
     u8 field_1B;
     u8 pad_1C[4];
     f32 field_20;
-    Fn8011DD9CInner *inner;
+    FieldActor *inner;
     u8 pad_28[0x234];
-} Fn8011DD9CObject;
+} LensFxTaskObject;
 
-typedef struct Fn8011E048Vertex {
+typedef struct StreakLightFalloffVertex {
     u8 pad_00[0x0C];
     u32 color;
-} Fn8011E048Vertex;
+} StreakLightFalloffVertex;
 
-typedef struct Fn8011E048Light {
+typedef struct StreakLightFalloffLight {
     u32 flags;
     f32 x;
     f32 y;
@@ -280,26 +266,26 @@ typedef struct Fn8011E048Light {
     f32 inner_radius;
     f32 outer_radius;
     u8 pad_4C[0x40];
-    Fn8011E048Vertex vertices[4];
+    StreakLightFalloffVertex vertices[4];
     u8 pad_CC[4];
     s32 alpha;
     s32 alpha_min;
-} Fn8011E048Light;
+} StreakLightFalloffLight;
 
-typedef struct Fn8011E250Vertex {
+typedef struct StreakStripRebuildVertex {
     f32 x;
     f32 y;
     f32 z;
     f32 u;
     f32 v;
     u32 color;
-} Fn8011E250Vertex;
+} StreakStripRebuildVertex;
 
-typedef struct Fn8011E250Quad {
-    Fn8011E250Vertex v[4];
-} Fn8011E250Quad;
+typedef struct StreakStripRebuildQuad {
+    StreakStripRebuildVertex v[4];
+} StreakStripRebuildQuad;
 
-typedef struct Fn8011E250Streak {
+typedef struct StreakStripRebuildStreak {
     u32 flags_00;
     u8 pad_04[0x14];
     u8 colors_18[3][4];
@@ -313,26 +299,20 @@ typedef struct Fn8011E250Streak {
     u8 pad_54[0x34];
     GuestPtr quads_88;
     u8 pad_8C[0x4C];
-} Fn8011E250Streak;
+} StreakStripRebuildStreak;
 
-typedef struct Fn8011E72CVec2 {
+typedef struct StreakQuadUpdateVec2 {
     f32 x;
     f32 y;
-} Fn8011E72CVec2;
+} StreakQuadUpdateVec2;
 
-typedef struct Fn8011E72CVec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn8011E72CVec3;
+typedef struct StreakQuadUpdateQuad {
+    StreakStripRebuildVertex vertices[4];
+} StreakQuadUpdateQuad;
 
-typedef struct Fn8011E72CQuad {
-    Fn8011E250Vertex vertices[4];
-} Fn8011E72CQuad;
-
-typedef struct Fn8011E72CData {
+typedef struct StreakQuadUpdateData {
     u32 flags;
-    Fn8011E72CVec2 target_04;
+    StreakQuadUpdateVec2 target_04;
     s32 size_0C;
     s32 size_10;
     s32 size_14;
@@ -350,127 +330,98 @@ typedef struct Fn8011E72CData {
     s16 mode_54;
     s16 operation_56;
     f32 curve_58[8];
-    Fn8011E72CVec2 curve_out_78;
+    StreakQuadUpdateVec2 curve_out_78;
     u32 owner_80;
     char pad_84[4];
     GuestPtr quads_88;
     char shadow_8C[0x4C];
-} Fn8011E72CData;
+} StreakQuadUpdateData;
 
-typedef struct Fn8011E72CRenderState {
+typedef struct StreakQuadUpdateRenderState {
     char pad_00[4];
     char pad_04[0x15];
     unsigned char kind_19;
-} Fn8011E72CRenderState;
+} StreakQuadUpdateRenderState;
 
-typedef struct Fn8011E72CRender {
+typedef struct StreakQuadUpdateRender {
     char pad_00[4];
     GuestPtr state_04;
-} Fn8011E72CRender;
+} StreakQuadUpdateRender;
 
-typedef struct Fn8011E72CView {
-    char pad_00[0x38];
-    Fn8011E72CVec3 position_38;
-    char pad_44[0x70];
-    Fn8011E72CVec3 offset_B4;
-    char pad_C0[0x118];
-    GuestPtr render_1D8;
-} Fn8011E72CView;
-
-typedef struct Fn8011E72CSub {
+typedef struct StreakQuadUpdateSub {
     char pad_00[0x1A0];
     s32 value_1A0;
-} Fn8011E72CSub;
+} StreakQuadUpdateSub;
 
-typedef struct Fn8011E72CInner {
-    char pad_00[0x1D8];
-    GuestPtr sub_1D8;
-    char pad_1DC[0x80];
-    GuestPtr data_25C;
-} Fn8011E72CInner;
-
-typedef struct Fn8011E72CContext {
+typedef struct StreakQuadUpdateContext {
     u32 words[7];
     s32 mode;
     s32 operation;
     u32 other;
-} Fn8011E72CContext;
+} StreakQuadUpdateContext;
 
-typedef struct Fn8011E72CMatrix {
+typedef struct StreakQuadUpdateMatrix {
     f32 m[4][4];
-} Fn8011E72CMatrix;
+} StreakQuadUpdateMatrix;
 
-_Static_assert(sizeof(Fn8011D958Config) == 0xF4, "the parameter list items up to +0xF0");
-_Static_assert(__builtin_offsetof(Fn8011D958Inner, value_17A) == 0x17A, "actor id is retail +0x17A");
-_Static_assert(__builtin_offsetof(Fn8011D958Inner, object_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn8011D958Inner, value_1DC) == 0x1DC, "actor route base is retail +0x1DC");
-_Static_assert(sizeof(Fn8011D958Inner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn8011D958Data) == 0xD8, "the effect record is 0xD8 bytes");
-_Static_assert(__builtin_offsetof(Fn8011DD9CData, field_88) == 0x88, "the effect record's element buffer is retail +0x88");
-_Static_assert(__builtin_offsetof(Fn8011DD9CConfig1, value_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn8011DD9CInner, value_17A) == 0x17A, "actor id is retail +0x17A");
-_Static_assert(__builtin_offsetof(Fn8011DD9CInner, config) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn8011DD9CInner, sub) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn8011DD9CInner, value_1FA) == 0x1FA, "actor +0x1FA keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8011DD9CInner, data) == 0x25C, "actor effect record slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn8011DD9CInner, value_26C) == 0x26C, "actor busy byte is retail +0x26C");
-_Static_assert(sizeof(Fn8011DD9CInner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8011DD9CObject, flags) == 0x18, "task flags at +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8011DD9CObject, field_20) == 0x20, "task priority at +0x20 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8011DD9CObject, inner) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(sizeof(Fn8011E250Quad) == 0x60, "quads are 0x60 bytes");
-_Static_assert(__builtin_offsetof(Fn8011E250Streak, far_40) == 0x40, "far depth at retail +0x40");
-_Static_assert(__builtin_offsetof(Fn8011E250Streak, blend_50) == 0x50, "blend at retail +0x50");
-_Static_assert(__builtin_offsetof(Fn8011E250Streak, quads_88) == 0x88, "quad array at retail +0x88");
-_Static_assert(sizeof(Fn8011E250Streak) == 0xD8, "the streak record is 0xD8 bytes");
-_Static_assert(__builtin_offsetof(Fn8011E72CData, owner_80) == 0x80, "streak record +0x80 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8011E72CData, quads_88) == 0x88, "streak record quad array is retail +0x88");
-_Static_assert(sizeof(Fn8011E72CData) == 0xD8, "the streak record is 0xD8 bytes");
-_Static_assert(__builtin_offsetof(Fn8011E72CRender, state_04) == 0x04, "script state task slot is retail +0x04");
-_Static_assert(__builtin_offsetof(Fn8011E72CView, offset_B4) == 0xB4, "actor +0xB4 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8011E72CView, render_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(sizeof(Fn8011E72CView) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8011E72CInner, sub_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn8011E72CInner, data_25C) == 0x25C, "actor streak record slot is retail +0x25C");
-_Static_assert(sizeof(Fn8011E72CInner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(LensFxRecordRefreshConfig) == 0xF4, "the parameter list items up to +0xF0");
+_Static_assert(__builtin_offsetof(LensFxRecordRefreshInner, value_17A) == 0x17A, "actor id is retail +0x17A");
+_Static_assert(__builtin_offsetof(LensFxRecordRefreshInner, object_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(LensFxRecordRefreshInner, value_1DC) == 0x1DC, "actor route base is retail +0x1DC");
+_Static_assert(sizeof(LensFxRecordRefreshInner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(LensFxRecordRefreshData) == 0xD8, "the effect record is 0xD8 bytes");
+_Static_assert(__builtin_offsetof(LensFxTaskData, field_88) == 0x88, "the effect record's element buffer is retail +0x88");
+_Static_assert(__builtin_offsetof(LensFxTaskConfig1, value_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(LensFxTaskObject, flags) == 0x18, "task flags at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(LensFxTaskObject, field_20) == 0x20, "task priority at +0x20 (task.h)");
+_Static_assert(__builtin_offsetof(LensFxTaskObject, inner) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(StreakStripRebuildQuad) == 0x60, "quads are 0x60 bytes");
+_Static_assert(__builtin_offsetof(StreakStripRebuildStreak, far_40) == 0x40, "far depth at retail +0x40");
+_Static_assert(__builtin_offsetof(StreakStripRebuildStreak, blend_50) == 0x50, "blend at retail +0x50");
+_Static_assert(__builtin_offsetof(StreakStripRebuildStreak, quads_88) == 0x88, "quad array at retail +0x88");
+_Static_assert(sizeof(StreakStripRebuildStreak) == 0xD8, "the streak record is 0xD8 bytes");
+_Static_assert(__builtin_offsetof(StreakQuadUpdateData, owner_80) == 0x80, "streak record +0x80 keeps its retail offset");
+_Static_assert(__builtin_offsetof(StreakQuadUpdateData, quads_88) == 0x88, "streak record quad array is retail +0x88");
+_Static_assert(sizeof(StreakQuadUpdateData) == 0xD8, "the streak record is 0xD8 bytes");
+_Static_assert(__builtin_offsetof(StreakQuadUpdateRender, state_04) == 0x04, "script state task slot is retail +0x04");
 
 extern int heap_current_index;
-extern Fn8011D7BCEntry *streak_quads;
+extern StreakQuadQueueEntry *streak_quads;
 extern s32 streak_quad_count;
 
 extern double __fabs(double value);
 extern void heap_free(s32 heap_index, void *allocation);
 extern void *heap_allocate_zeroed(s32 heap_index, u32 size);
-extern void bspline_point_2d(f32 t, f32 *points, s32 count, s32 degree, Fn8011E72CVec2 *output);
-extern void script_actor_step(Fn8011DD9CInner *);
-extern void script_handler_install(Fn8011DD9CInner *, s32, void (*)(void));
-extern void actor_script_state_free(Fn8011DD9CInner *);
-extern void actor_script_state_create(Fn8011DD9CObject *);
-extern Fn8011E72CView *actor_script_target(Fn8011E72CInner *inner);
+extern void bspline_point_2d(f32 t, f32 *points, s32 count, s32 degree, StreakQuadUpdateVec2 *output);
+extern void script_actor_step(FieldActor *);
+extern void script_handler_install(FieldActor *, s32, void (*)(void));
+extern void actor_script_state_free(FieldActor *);
+extern void actor_script_state_create(LensFxTaskObject *);
+extern FieldActor *actor_script_target(FieldActor *inner);
 extern void draw_context_pop(s32 value);
-extern s32 draw_context_push(Fn8011E72CContext *context);
-extern void draw_context_init_default(Fn8011E72CContext *context);
+extern s32 draw_context_push(StreakQuadUpdateContext *context);
+extern void draw_context_init_default(StreakQuadUpdateContext *context);
 extern void arena_free_list0(void *);
-extern Fn8011D958Data *arena_allocate_counted_list0(s32 heap, u32 size);
+extern LensFxRecordRefreshData *arena_allocate_counted_list0(s32 heap, u32 size);
 extern s32 script_object_queue_tag1a(u32, u16);
 extern s32 script_object_queue_tag19(u32 value, u32 owner, u32 identifier, const void *position, const void *rotation);
 extern double fn_802629B0(double y, double x);
 extern f32 angle_cosine_16bit(s32 angle);
 extern f32 angle_sine_16bit(s32 angle);
-extern void render_matrix_transform_direction(Fn8011E72CMatrix *matrix, const Fn8011E72CVec3 *source, Fn8011E72CVec3 *destination);
-extern void render_matrix_copy_current_out(Fn8011E72CMatrix *matrix);
-extern void render_matrix_get_translation(Fn8011E72CMatrix *matrix, Fn8011E72CVec3 *output);
-extern void render_matrix_project_to_screen(Fn8011E72CMatrix *matrix, const Fn8011E72CVec3 *input, Fn8011E72CVec2 *output);
+extern void render_matrix_transform_direction(StreakQuadUpdateMatrix *matrix, const Vec3f *source, Vec3f *destination);
+extern void render_matrix_copy_current_out(StreakQuadUpdateMatrix *matrix);
+extern void render_matrix_get_translation(StreakQuadUpdateMatrix *matrix, Vec3f *output);
+extern void render_matrix_project_to_screen(StreakQuadUpdateMatrix *matrix, const Vec3f *input, StreakQuadUpdateVec2 *output);
 extern void render_setup_empty_stub(void *slot);
 extern void memset(void *, s32, u32);
 
 void streak_quad_queue(void *source, void *owner);
-s32 lens_fx_record_refresh(Fn8011D958Inner *inner, Fn8011D958Data *data, s32 mode);
-void lens_fx_task(Fn8011DD9CObject *object);
+s32 lens_fx_record_refresh(LensFxRecordRefreshInner *inner, LensFxRecordRefreshData *data, s32 mode);
+void lens_fx_task(LensFxTaskObject *object);
 int lens_fx_callback13_stub(void);
-f32 streak_light_falloff(Fn8011E048Light *light, f32 x, f32 y);
+f32 streak_light_falloff(StreakLightFalloffLight *light, f32 x, f32 y);
 s32 streak_strip_rebuild(f32 depth, f32 x, f32 y, void *streak);
-s32 streak_quad_update(Fn8011E72CInner *inner);
+s32 streak_quad_update(FieldActor *inner);
 
 /* --- 0x8011D7BC: queue a streak quad --- */
 
@@ -485,62 +436,62 @@ s32 streak_quad_update(Fn8011E72CInner *inner);
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 void streak_quad_queue(void *source, void *owner) {
-    Fn8011D7BCEntry *entry;
+    StreakQuadQueueEntry *entry;
 
     if (streak_quad_count >= 0x14)
         return;
 
     entry = &streak_quads[streak_quad_count];
     if (owner != 0) {
-        entry->value.value_00 = ((Fn8011D7BCLong *)source)->value_00;
-        entry->value.value_04 = ((Fn8011D7BCLong *)source)->value_04;
-        entry->value.value_08 = ((Fn8011D7BCLong *)source)->value_08;
-        entry->value.value_0C = ((Fn8011D7BCLong *)source)->value_0C;
-        entry->value.value_10 = ((Fn8011D7BCLong *)source)->value_10;
-        entry->value.value_14 = ((Fn8011D7BCLong *)source)->value_14;
-        entry->value.value_18 = ((Fn8011D7BCLong *)source)->value_18;
-        entry->value.value_1C = ((Fn8011D7BCLong *)source)->value_1C;
-        entry->value.value_20 = ((Fn8011D7BCLong *)source)->value_20;
-        entry->value.value_24 = ((Fn8011D7BCLong *)source)->value_24;
-        entry->value.value_28 = ((Fn8011D7BCLong *)source)->value_28;
-        entry->value.value_2C = ((Fn8011D7BCLong *)source)->value_2C;
-        entry->value.value_30 = ((Fn8011D7BCLong *)source)->value_30;
-        entry->value.value_34 = ((Fn8011D7BCLong *)source)->value_34;
-        entry->value.value_38 = ((Fn8011D7BCLong *)source)->value_38;
-        entry->value.value_3C = ((Fn8011D7BCLong *)source)->value_3C;
-        entry->value.value_40 = ((Fn8011D7BCLong *)source)->value_40;
-        entry->value.value_44 = ((Fn8011D7BCLong *)source)->value_44;
-        entry->value.value_48 = ((Fn8011D7BCLong *)source)->value_48;
-        entry->value.value_4C = ((Fn8011D7BCLong *)source)->value_4C;
-        entry->value.value_50 = ((Fn8011D7BCLong *)source)->value_50;
-        entry->value.value_54 = ((Fn8011D7BCLong *)source)->value_54;
-        entry->value.value_58 = ((Fn8011D7BCLong *)source)->value_58;
-        entry->value.value_5C = ((Fn8011D7BCLong *)source)->value_5C;
+        entry->value.value_00 = ((StreakQuadQueueLong *)source)->value_00;
+        entry->value.value_04 = ((StreakQuadQueueLong *)source)->value_04;
+        entry->value.value_08 = ((StreakQuadQueueLong *)source)->value_08;
+        entry->value.value_0C = ((StreakQuadQueueLong *)source)->value_0C;
+        entry->value.value_10 = ((StreakQuadQueueLong *)source)->value_10;
+        entry->value.value_14 = ((StreakQuadQueueLong *)source)->value_14;
+        entry->value.value_18 = ((StreakQuadQueueLong *)source)->value_18;
+        entry->value.value_1C = ((StreakQuadQueueLong *)source)->value_1C;
+        entry->value.value_20 = ((StreakQuadQueueLong *)source)->value_20;
+        entry->value.value_24 = ((StreakQuadQueueLong *)source)->value_24;
+        entry->value.value_28 = ((StreakQuadQueueLong *)source)->value_28;
+        entry->value.value_2C = ((StreakQuadQueueLong *)source)->value_2C;
+        entry->value.value_30 = ((StreakQuadQueueLong *)source)->value_30;
+        entry->value.value_34 = ((StreakQuadQueueLong *)source)->value_34;
+        entry->value.value_38 = ((StreakQuadQueueLong *)source)->value_38;
+        entry->value.value_3C = ((StreakQuadQueueLong *)source)->value_3C;
+        entry->value.value_40 = ((StreakQuadQueueLong *)source)->value_40;
+        entry->value.value_44 = ((StreakQuadQueueLong *)source)->value_44;
+        entry->value.value_48 = ((StreakQuadQueueLong *)source)->value_48;
+        entry->value.value_4C = ((StreakQuadQueueLong *)source)->value_4C;
+        entry->value.value_50 = ((StreakQuadQueueLong *)source)->value_50;
+        entry->value.value_54 = ((StreakQuadQueueLong *)source)->value_54;
+        entry->value.value_58 = ((StreakQuadQueueLong *)source)->value_58;
+        entry->value.value_5C = ((StreakQuadQueueLong *)source)->value_5C;
     } else {
-        entry->value.value_00 = ((Fn8011D7BCShort *)source)->value_00;
-        entry->value.value_04 = ((Fn8011D7BCShort *)source)->value_04;
-        entry->value.value_08 = ((Fn8011D7BCShort *)source)->value_08;
+        entry->value.value_00 = ((StreakQuadQueueShort *)source)->value_00;
+        entry->value.value_04 = ((StreakQuadQueueShort *)source)->value_04;
+        entry->value.value_08 = ((StreakQuadQueueShort *)source)->value_08;
         entry->value.value_0C = 0.0f;
         entry->value.value_10 = 0.0f;
-        entry->value.value_14 = ((Fn8011D7BCShort *)source)->value_0C;
-        entry->value.value_18 = ((Fn8011D7BCShort *)source)->value_10;
-        entry->value.value_1C = ((Fn8011D7BCShort *)source)->value_14;
-        entry->value.value_20 = ((Fn8011D7BCShort *)source)->value_18;
+        entry->value.value_14 = ((StreakQuadQueueShort *)source)->value_0C;
+        entry->value.value_18 = ((StreakQuadQueueShort *)source)->value_10;
+        entry->value.value_1C = ((StreakQuadQueueShort *)source)->value_14;
+        entry->value.value_20 = ((StreakQuadQueueShort *)source)->value_18;
         entry->value.value_24 = 0.0f;
         entry->value.value_28 = 0.0f;
-        entry->value.value_2C = ((Fn8011D7BCShort *)source)->value_1C;
-        entry->value.value_30 = ((Fn8011D7BCShort *)source)->value_20;
-        entry->value.value_34 = ((Fn8011D7BCShort *)source)->value_24;
-        entry->value.value_38 = ((Fn8011D7BCShort *)source)->value_28;
+        entry->value.value_2C = ((StreakQuadQueueShort *)source)->value_1C;
+        entry->value.value_30 = ((StreakQuadQueueShort *)source)->value_20;
+        entry->value.value_34 = ((StreakQuadQueueShort *)source)->value_24;
+        entry->value.value_38 = ((StreakQuadQueueShort *)source)->value_28;
         entry->value.value_3C = 0.0f;
         entry->value.value_40 = 0.0f;
-        entry->value.value_44 = ((Fn8011D7BCShort *)source)->value_2C;
-        entry->value.value_48 = ((Fn8011D7BCShort *)source)->value_30;
-        entry->value.value_4C = ((Fn8011D7BCShort *)source)->value_34;
-        entry->value.value_50 = ((Fn8011D7BCShort *)source)->value_38;
+        entry->value.value_44 = ((StreakQuadQueueShort *)source)->value_2C;
+        entry->value.value_48 = ((StreakQuadQueueShort *)source)->value_30;
+        entry->value.value_4C = ((StreakQuadQueueShort *)source)->value_34;
+        entry->value.value_50 = ((StreakQuadQueueShort *)source)->value_38;
         entry->value.value_54 = 0.0f;
         entry->value.value_58 = 0.0f;
-        entry->value.value_5C = ((Fn8011D7BCShort *)source)->value_3C;
+        entry->value.value_5C = ((StreakQuadQueueShort *)source)->value_3C;
     }
     entry->source_60 = owner;
     streak_quad_count++;
@@ -583,16 +534,16 @@ void streak_quad_queue(void *source, void *owner) {
  * flag 0x200 is set. Returns 1.
  */
 
-s32 lens_fx_record_refresh(Fn8011D958Inner *inner, Fn8011D958Data *data, s32 mode) {
-    Fn8011D958Config *config;
-    Fn8011D958ChainNode *nested;
+s32 lens_fx_record_refresh(LensFxRecordRefreshInner *inner, LensFxRecordRefreshData *data, s32 mode) {
+    LensFxRecordRefreshConfig *config;
+    LensFxRecordRefreshChainNode *nested;
     const void *position;
     void *allocation;
     u32 packed;
     u32 nested_value;
     f32 color_value;
 
-    config = HOST(((Fn8011D958InnerObject *)HOST(inner->object_1C8))->config);
+    config = HOST(((LensFxRecordRefreshInnerObject *)HOST(inner->object_1C8))->config);
     if (mode == 0) {
         data->flags = 0;
         position = &config->position_2C;
@@ -682,14 +633,14 @@ s32 lens_fx_record_refresh(Fn8011D958Inner *inner, Fn8011D958Data *data, s32 mod
     if (config->value_EC != 0)
         data->flags |= 0x1000;
 
-    nested = HOST(((Fn8011D958InnerObject *)HOST(inner->object_1C8))->value_20);
+    nested = HOST(((LensFxRecordRefreshInnerObject *)HOST(inner->object_1C8))->value_20);
     if (nested != 0) {
         nested = HOST(nested->value_00);
         nested = HOST(nested->value_08);
     } else {
         nested = 0;
     }
-    nested_value = ((Fn8011D958ChainValue *)HOST(nested->value_0C))->value_00;
+    nested_value = ((LensFxRecordRefreshChainValue *)HOST(nested->value_0C))->value_00;
     data->value_80 = nested_value;
     data->value_CC = config->value_D0;
     data->value_9C = 0.0f;
@@ -743,9 +694,9 @@ s32 lens_fx_record_refresh(Fn8011D958Inner *inner, Fn8011D958Data *data, s32 mod
  * sets the kill flag. Every pass resets the priority.
  */
 
-void lens_fx_task(Fn8011DD9CObject *object) {
-    Fn8011DD9CInner *inner = object->inner;
-    Fn8011DD9CData *data = HOST(inner->data);
+void lens_fx_task(LensFxTaskObject *object) {
+    FieldActor *inner = object->inner;
+    LensFxTaskData *data = HOST(inner->slots_25C);
 
     if ((object->flags & 0x20) != 0)
         object->state = 0xFF;
@@ -775,41 +726,41 @@ state0:
             streak_quad_count = 0;
         }
         object->field_1B = 0xFA;
-        inner->value_26C = 1;
-        if (((Fn8011DD9CConfig2 *)HOST(((Fn8011DD9CConfig1 *)HOST(inner->config))->value_10))->value_00 < 0x3D) {
+        inner->marker_26C = 1;
+        if (((LensFxTaskConfig2 *)HOST(((LensFxTaskConfig1 *)HOST(inner->input))->value_10))->value_00 < 0x3D) {
             object->state = 4;
             goto done;
         }
         data = arena_allocate_counted_list0(1, 0xD8);
         memset(data, 0, 0xD8);
-        inner->data = GUEST(data);
-        inner->value_1FA = 0;
+        inner->slots_25C = GUEST(data);
+        inner->pending = 0;
         actor_script_state_create(object);
         script_handler_install(inner, 0, streak_quad_update);
         script_handler_install(inner, 0xD, (void (*)(void))lens_fx_callback13_stub);
-        ((Fn8011DD9CSub *)HOST(inner->sub))->value_1A0 = 0;
+        ((LensFxTaskSub *)HOST(inner->node_1D8))->value_1A0 = 0;
         object->state = 1;
         goto done;
 
 state1:
         script_actor_step(inner);
-        if (inner->value_1FB == 1) {
+        if (inner->active == 1) {
             if (data->field_88 != 0) {
                 arena_free_list0(HOST(data->field_88));
                 data->field_88 = 0;
             }
             memset(data, 0, 0xD8);
-            script_object_queue_tag1a(((Fn8011DD9CConfig2 *)HOST(((Fn8011DD9CConfig1 *)HOST(inner->config))->value_10))->value_24,
-                        inner->value_17A);
-            inner->value_1FB = 0;
+            script_object_queue_tag1a(((LensFxTaskConfig2 *)HOST(((LensFxTaskConfig1 *)HOST(inner->input))->value_10))->value_24,
+                        inner->id_17A);
+            inner->active = 0;
         }
         goto done;
 
 state2:
-        if (inner->value_1FA == 1) {
+        if (inner->pending == 1) {
             if (lens_fx_record_refresh(inner, data, 0) == 0)
                 goto done;
-            inner->value_1FA = 0;
+            inner->pending = 0;
         }
         if ((data->flags & 0x01000000) != 0)
             lens_fx_record_refresh(inner, data, 1);
@@ -817,7 +768,7 @@ state2:
         goto done;
 
 state4:
-        if (inner != 0 && ((Fn8011DD9CConfig2 *)HOST(((Fn8011DD9CConfig1 *)HOST(inner->config))->value_10))->value_00 >= 0x3D)
+        if (inner != 0 && ((LensFxTaskConfig2 *)HOST(((LensFxTaskConfig1 *)HOST(inner->input))->value_10))->value_00 >= 0x3D)
             object->state = 0;
         goto done;
 
@@ -830,9 +781,9 @@ stateFF:
             arena_free_list0(HOST(data->field_88));
             data->field_88 = 0;
         }
-        if (inner->data != 0) {
-            arena_free_list0(HOST(inner->data));
-            inner->data = 0;
+        if (inner->slots_25C != 0) {
+            arena_free_list0(HOST(inner->slots_25C));
+            inner->slots_25C = 0;
         }
         actor_script_state_free(inner);
         object->flags |= 0x40;
@@ -863,7 +814,7 @@ int lens_fx_callback13_stub(void) {
  * Side effects: may write the light's vertex colours and flag 0x20000.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-f32 streak_light_falloff(Fn8011E048Light *light, f32 x, f32 y)
+f32 streak_light_falloff(StreakLightFalloffLight *light, f32 x, f32 y)
 {
     f32 dx;
     f32 dy;
@@ -961,7 +912,7 @@ static u32 u8sat(f32 value)
 }
 
 /* Colours one quad between two RGBA byte groups at t, the first byte also scaled. */
-static void fn_8011E250_color(Fn8011E250Quad *quad, const u8 *from, const u8 *to, f32 t,
+static void fn_8011E250_color(StreakStripRebuildQuad *quad, const u8 *from, const u8 *to, f32 t,
                               f32 intensity)
 {
     f32 c0 = intensity * __builtin_fmaf(t, (f32)(to[0] - from[0]), (f32)from[0]);
@@ -980,8 +931,8 @@ static void fn_8011E250_color(Fn8011E250Quad *quad, const u8 *from, const u8 *to
 
 s32 streak_strip_rebuild(f32 depth, f32 x, f32 y, void *streak)
 {
-    Fn8011E250Streak *record = streak;
-    Fn8011E250Quad *quad = (Fn8011E250Quad *)HOST(record->quads_88);
+    StreakStripRebuildStreak *record = streak;
+    StreakStripRebuildQuad *quad = (StreakStripRebuildQuad *)HOST(record->quads_88);
     f32 step = -1.0f / (f32)(s16)(record->count_2C - 1);
     f32 intensity;
     f32 t;
@@ -1004,7 +955,7 @@ s32 streak_strip_rebuild(f32 depth, f32 x, f32 y, void *streak)
         quad->v[3].v = 1.0f;
     }
 
-    quad = (Fn8011E250Quad *)HOST(record->quads_88);
+    quad = (StreakStripRebuildQuad *)HOST(record->quads_88);
     if ((record->flags_00 & 0x20) != 0) {
         intensity = streak_light_falloff(record, x, y);
         if (0.0f == intensity) {
@@ -1059,7 +1010,7 @@ s32 streak_strip_rebuild(f32 depth, f32 x, f32 y, void *streak)
  * (streak_quad_queue) inside an optional render context.
  */
 
-static inline void fn_8011E72C_rotate(Fn8011E250Vertex *vertex, f32 cx, f32 cy, f32 x,
+static inline void fn_8011E72C_rotate(StreakStripRebuildVertex *vertex, f32 cx, f32 cy, f32 x,
                                       f32 y, s32 angle)
 {
     f32 s = angle_sine_16bit(angle);
@@ -1071,14 +1022,14 @@ static inline void fn_8011E72C_rotate(Fn8011E250Vertex *vertex, f32 cx, f32 cy, 
     vertex->y = cy + (dx * s + dy * c);
 }
 
-s32 streak_quad_update(Fn8011E72CInner *inner)
+s32 streak_quad_update(FieldActor *inner)
 {
     s32 i;
-    Fn8011E72CData *data;
-    Fn8011E72CVec2 *target;
-    Fn8011E72CQuad *quads;
-    Fn8011E72CQuad *quad;
-    Fn8011E72CView *view;
+    StreakQuadUpdateData *data;
+    StreakQuadUpdateVec2 *target;
+    StreakQuadUpdateQuad *quads;
+    StreakQuadUpdateQuad *quad;
+    FieldActor *view;
     s32 j;
     s32 curve;
     u32 owner;
@@ -1094,28 +1045,28 @@ s32 streak_quad_update(Fn8011E72CInner *inner)
     f32 size;
     f32 right;
     f32 t;
-    Fn8011E72CVec2 screen;
-    Fn8011E72CVec3 position;
-    Fn8011E72CVec3 offset;
-    Fn8011E72CVec3 transformed;
-    Fn8011E72CMatrix matrix;
-    Fn8011E72CContext context;
+    StreakQuadUpdateVec2 screen;
+    Vec3f position;
+    Vec3f offset;
+    Vec3f transformed;
+    StreakQuadUpdateMatrix matrix;
+    StreakQuadUpdateContext context;
 
-    data = HOST(inner->data_25C);
+    data = HOST(inner->slots_25C);
     target = &data->target_04;
     quads = HOST(data->quads_88);
     scale = 0.5f * data->scale_3C;
     view = actor_script_target(inner);
-    if (((Fn8011E72CRenderState *)HOST(((Fn8011E72CRender *)HOST(view->render_1D8))->state_04))->kind_19 != 2) {
+    if (((StreakQuadUpdateRenderState *)HOST(((StreakQuadUpdateRender *)HOST(view->node_1D8))->state_04))->kind_19 != 2) {
         return 0;
     }
     if ((data->flags & 0x10000) == 0) {
         data->flags |= 0x10000u;
         return 0;
     }
-    position.x = view->position_38.x + view->offset_B4.x;
-    position.y = view->position_38.y + view->offset_B4.y;
-    position.z = view->position_38.z + view->offset_B4.z;
+    position.x = view->position.x + view->offset.x;
+    position.y = view->position.y + view->offset.y;
+    position.z = view->position.z + view->offset.z;
     render_matrix_copy_current_out(&matrix);
     render_matrix_transform_direction(&matrix, &position, &transformed);
     render_matrix_get_translation(&matrix, &offset);
@@ -1215,7 +1166,7 @@ s32 streak_quad_update(Fn8011E72CInner *inner)
         }
     }
 
-    if (((Fn8011E72CSub *)HOST(inner->sub_1D8))->value_1A0 == 0) {
+    if (((StreakQuadUpdateSub *)HOST(inner->node_1D8))->value_1A0 == 0) {
         if ((data->flags & 0x20100) == 0x20100) {
             streak_quad_queue(data->shadow_8C, 0);
         }

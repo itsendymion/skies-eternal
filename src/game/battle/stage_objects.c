@@ -11,6 +11,7 @@
 #include "battle_slot.h"
 #include "battle_party.h"
 #include "game_progress.h"
+#include "effect_animation.h"
 
 typedef float f32;
 typedef signed short s16;
@@ -19,12 +20,6 @@ typedef signed int s32;
 typedef unsigned int u32;
 typedef unsigned short u16;
 typedef signed char s8;
-
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
 
 typedef struct SourceData {
     char pad_00[0x1C];
@@ -63,25 +58,25 @@ typedef struct TaskObject {
     TaskInner *inner;
 } TaskObject;
 
-typedef struct Nested8000CF94 {
+typedef struct BattleNinjaHasChunkTag2aNested {
     u32 header_00;              /* retail halfwords tag (+0x00) and size (+0x02) */
-} Nested8000CF94;
+} BattleNinjaHasChunkTag2aNested;
 
-typedef struct Link8000CF94 {
+typedef struct BattleNinjaHasChunkTag2aLink {
     GuestPtr nested_00;
-} Link8000CF94;
+} BattleNinjaHasChunkTag2aLink;
 
-typedef struct Object8000CF94 {
+typedef struct BattleNinjaHasChunkTag2aObject {
     unsigned char pad_00[4];
     GuestPtr link_04;
-} Object8000CF94;
+} BattleNinjaHasChunkTag2aObject;
 
-typedef struct OutputData_8000CFFC {
+typedef struct BattleStagePathHandlerOutputData {
     char pad_00[0x10];
     f32 value_10;
     char pad_14[0x3C];
     s32 flags_50;
-} OutputData_8000CFFC;
+} BattleStagePathHandlerOutputData;
 
 typedef struct Motion {
     s16 mode_00;
@@ -93,7 +88,7 @@ typedef struct Motion {
     s16 wait_20;
 } Motion;
 
-typedef struct TaskPayload_8000CFFC {
+typedef struct BattleStagePathHandlerTaskPayload {
     GuestPtr source;            /* a stage object */
     GuestPtr output;            /* its 0x54-byte extra */
     Motion motion_08;
@@ -104,22 +99,22 @@ typedef struct TaskPayload_8000CFFC {
     s16 axis_4A;
     s16 counter;
     s16 field_4E;
-} TaskPayload_8000CFFC;
+} BattleStagePathHandlerTaskPayload;
 
-typedef struct TaskInner_8000CFFC {
+typedef struct BattleStagePathHandlerTaskInner {
     char pad_00[0x4C];
-    TaskPayload_8000CFFC *payload;
-} TaskInner_8000CFFC;
+    BattleStagePathHandlerTaskPayload *payload;
+} BattleStagePathHandlerTaskInner;
 
-typedef struct TaskObject_8000CFFC {
+typedef struct BattleStagePathHandlerTaskObject {
     char pad_00[0x18];
     u8 flags_18;
     u8 state;
     char pad_1A[0xA];
-    TaskInner_8000CFFC *inner;
-} TaskObject_8000CFFC;
+    BattleStagePathHandlerTaskInner *inner;
+} BattleStagePathHandlerTaskObject;
 
-typedef struct Fn8000D488 {
+typedef struct Vec3AdvanceWithEndpointModeRecord {
     u8 pad_00[0x08];
     s32 mode_08;
     Vec3f vector_0C;
@@ -127,7 +122,7 @@ typedef struct Fn8000D488 {
     Vec3f vector_1C;
     Vec3f vector_28;
     s16 transition_34;
-} Fn8000D488;
+} Vec3AdvanceWithEndpointModeRecord;
 
 typedef struct RegistrySlot {
     void *field_00;
@@ -151,7 +146,7 @@ typedef struct PositionObject {
     Vec3f position;
 } PositionObject;
 
-typedef struct TaskPayload_8000D734 {
+typedef struct BattleObjectGlideTaskTaskPayload {
     char pad_00[4];
     GuestPtr object;
     s32 mode;
@@ -161,99 +156,99 @@ typedef struct TaskPayload_8000D734 {
     Vec3f delta;
     Vec3f vector;
     s16 reversed;
-} TaskPayload_8000D734;
+} BattleObjectGlideTaskTaskPayload;
 
-typedef struct TaskInner_8000D734 {
+typedef struct BattleObjectGlideTaskTaskInner {
     char pad_00[0x4C];
-    TaskPayload_8000D734 *payload;
-} TaskInner_8000D734;
+    BattleObjectGlideTaskTaskPayload *payload;
+} BattleObjectGlideTaskTaskInner;
 
-typedef struct TaskObject_8000D734 {
+typedef struct BattleObjectGlideTaskTaskObject {
     char pad_00[0x18];
     u8 flags;
     u8 state;
     char pad_1A[0xA];
-    TaskInner_8000D734 *inner;
-} TaskObject_8000D734;
+    BattleObjectGlideTaskTaskInner *inner;
+} BattleObjectGlideTaskTaskObject;
 
-typedef struct Fn8000D8FCRecord {
+typedef struct BattleStageHeadingTaskRecord {
     u8 pad_00[8];
     f32 x_08;
     f32 y_0C;
     f32 z_10;
     u8 pad_14[4];
-} Fn8000D8FCRecord;
+} BattleStageHeadingTaskRecord;
 
-typedef struct Fn8000D8FCHolder {
+typedef struct BattleStageHeadingTaskHolder {
     GuestPtr records_00;
     u8 pad_04[4];
     f32 x_08;
     f32 y_0C;
     f32 z_10;
-} Fn8000D8FCHolder;
+} BattleStageHeadingTaskHolder;
 
-typedef struct Fn8000D8FCNode {
+typedef struct BattleStageHeadingTaskNode {
     u8 pad_00[4];
     GuestPtr holder_04;
     f32 position_08[3];
     u8 pad_14[0x18];
     GuestPtr next_2C;
-} Fn8000D8FCNode;
+} BattleStageHeadingTaskNode;
 
-typedef struct Fn8000D8FCAnchor {
+typedef struct BattleStageHeadingTaskAnchor {
     GuestPtr node_00;
     u8 pad_04[0x18];
     f32 offset_1C[3];
     u8 pad_28[4];
     s32 heading_2C;
-} Fn8000D8FCAnchor;
+} BattleStageHeadingTaskAnchor;
 
-typedef struct Fn8000D8FCPayload {
+typedef struct BattleStageHeadingTaskPayload {
     GuestPtr anchor_00;
     s16 direction_04;
-} Fn8000D8FCPayload;
+} BattleStageHeadingTaskPayload;
 
-typedef struct Fn8000D8FCInner {
+typedef struct BattleStageHeadingTaskInner {
     u8 pad_00[0x4C];
-    Fn8000D8FCPayload *payload_4C;
-} Fn8000D8FCInner;
+    BattleStageHeadingTaskPayload *payload_4C;
+} BattleStageHeadingTaskInner;
 
-typedef struct Fn8000D8FCTask {
+typedef struct BattleStageHeadingTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn8000D8FCInner *inner_24;
-} Fn8000D8FCTask;
+    BattleStageHeadingTaskInner *inner_24;
+} BattleStageHeadingTaskTask;
 
-typedef struct Fn8000D8FCPose {
+typedef struct BattleStageHeadingTaskPose {
     u8 pad_00[4];
     s32 angle_04;
     u8 pad_08[8];
-} Fn8000D8FCPose;
+} BattleStageHeadingTaskPose;
 
-typedef struct Fn8000DB88Vertex {
+typedef struct BattleEffectQuadStepAtlasVertex {
     s16 index_00;
     s16 u_02;
     s16 v_04;
-} Fn8000DB88Vertex;
+} BattleEffectQuadStepAtlasVertex;
 
-typedef struct Fn8000DB88Mesh {
+typedef struct BattleEffectQuadStepAtlasMesh {
     u8 pad_00[0x18];
-    Fn8000DB88Vertex vertices_18[4];
-} Fn8000DB88Mesh;
+    BattleEffectQuadStepAtlasVertex vertices_18[4];
+} BattleEffectQuadStepAtlasMesh;
 
-typedef struct Fn8000DB88Object {
+typedef struct BattleEffectQuadStepAtlasObject {
     u8 pad_00[4];
     GuestPtr mesh_04;
-} Fn8000DB88Object;
+} BattleEffectQuadStepAtlasObject;
 
-typedef struct Fn8000DB88Owner {
+typedef struct BattleEffectQuadStepAtlasOwner {
     u8 pad_00[4];
     GuestPtr object_04;
-} Fn8000DB88Owner;
+} BattleEffectQuadStepAtlasOwner;
 
-typedef struct Fn8000DB88Payload {
+typedef struct BattleEffectQuadStepAtlasPayload {
     s16 width_00;
     s16 height_02;
     s16 extent_04;
@@ -261,21 +256,21 @@ typedef struct Fn8000DB88Payload {
     s16 delay_08;
     s16 tick_0A;
     s16 frame_0C;
-} Fn8000DB88Payload;
+} BattleEffectQuadStepAtlasPayload;
 
-typedef struct Fn8000DB88Inner {
+typedef struct BattleEffectQuadStepAtlasInner {
     GuestPtr owner_00;
     u8 pad_04[0x48];
-    Fn8000DB88Payload *payload_4C;
-} Fn8000DB88Inner;
+    BattleEffectQuadStepAtlasPayload *payload_4C;
+} BattleEffectQuadStepAtlasInner;
 
-typedef struct Fn8000DB88Task {
+typedef struct BattleEffectQuadStepAtlasTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn8000DB88Inner *inner_24;
-} Fn8000DB88Task;
+    BattleEffectQuadStepAtlasInner *inner_24;
+} BattleEffectQuadStepAtlasTask;
 
 typedef struct OutputState {
     GuestPtr owner;
@@ -290,18 +285,18 @@ typedef struct AnglePayload {
     GuestPtr output;
 } AnglePayload;
 
-typedef struct TaskInner_8000DDFC {
+typedef struct BattleStageSineBobTaskTaskInner {
     char pad_00[0x4C];
     AnglePayload *payload;
-} TaskInner_8000DDFC;
+} BattleStageSineBobTaskTaskInner;
 
-typedef struct TaskObject_8000DDFC {
+typedef struct BattleStageSineBobTaskTaskObject {
     char pad_00[0x18];
     u8 flags;
     u8 state;
     char pad_1A[0xA];
-    TaskInner_8000DDFC *inner;
-} TaskObject_8000DDFC;
+    BattleStageSineBobTaskTaskInner *inner;
+} BattleStageSineBobTaskTaskObject;
 
 typedef struct StepPayload {
     f32 step;
@@ -310,18 +305,18 @@ typedef struct StepPayload {
     GuestPtr output;
 } StepPayload;
 
-typedef struct TaskInner_8000DEC8 {
+typedef struct BattleStageStepTaskTaskInner {
     char pad_00[0x4C];
     StepPayload *payload;
-} TaskInner_8000DEC8;
+} BattleStageStepTaskTaskInner;
 
-typedef struct TaskObject_8000DEC8 {
+typedef struct BattleStageStepTaskTaskObject {
     char pad_00[0x18];
     u8 flags;
     u8 state;
     char pad_1A[0xA];
-    TaskInner_8000DEC8 *inner;
-} TaskObject_8000DEC8;
+    BattleStageStepTaskTaskInner *inner;
+} BattleStageStepTaskTaskObject;
 
 typedef struct PositionState {
     GuestPtr owner;
@@ -340,18 +335,18 @@ typedef struct PositionPayload {
     GuestPtr position;
 } PositionPayload;
 
-typedef struct TaskInner_8000DF50 {
+typedef struct BattleStageRotationTaskTaskInner {
     char pad_00[0x4C];
     PositionPayload *payload;
-} TaskInner_8000DF50;
+} BattleStageRotationTaskTaskInner;
 
-typedef struct TaskObject_8000DF50 {
+typedef struct BattleStageRotationTaskTaskObject {
     char pad_00[0x18];
     u8 flags;
     u8 state;
     char pad_1A[0xA];
-    TaskInner_8000DF50 *inner;
-} TaskObject_8000DF50;
+    BattleStageRotationTaskTaskInner *inner;
+} BattleStageRotationTaskTaskObject;
 
 typedef struct DelayPayload {
     u16 counter;
@@ -359,21 +354,21 @@ typedef struct DelayPayload {
     char dispatch_data[1];
 } DelayPayload;
 
-typedef struct TaskInner_8000E02C {
+typedef struct BattleStageDelayedMotionTaskTaskInner {
     GuestPtr owner;
     char pad_04[0x48];
     DelayPayload *payload;
-} TaskInner_8000E02C;
+} BattleStageDelayedMotionTaskTaskInner;
 
-typedef struct TaskObject_8000E02C {
+typedef struct BattleStageDelayedMotionTaskTaskObject {
     char pad_00[0x18];
     u8 flags;
     u8 state;
     char pad_1A[0xA];
-    TaskInner_8000E02C *inner;
-} TaskObject_8000E02C;
+    BattleStageDelayedMotionTaskTaskInner *inner;
+} BattleStageDelayedMotionTaskTaskObject;
 
-typedef struct Fn8000E0D8Work {
+typedef struct BattleStageVectorStreamTaskWork {
     u16 counter;
     u16 limit;
     s16 wait_id;
@@ -383,25 +378,23 @@ typedef struct Fn8000E0D8Work {
     GuestPtr resource_20;       /* path +0x14: chunk_edit_measure_vertex_distances's distances */
     char pad_24[8];
     GuestPtr resource_2C;       /* path +0x20: chunk_edit_copy_vertex_positions's points */
-} Fn8000E0D8Work;
+} BattleStageVectorStreamTaskWork;
 
-typedef struct Fn8000E0D8Inner {
+typedef struct BattleStageVectorStreamTaskInner {
     GuestPtr target;
     char pad_04[0x48];
-    Fn8000E0D8Work *work;
-} Fn8000E0D8Inner;
+    BattleStageVectorStreamTaskWork *work;
+} BattleStageVectorStreamTaskInner;
 
-typedef struct Fn8000E0D8State {
+typedef struct BattleStageVectorStreamTaskState {
     char pad_00[0x18];
     u8 flags;
     u8 mode;
     char pad_1A[0xA];
-    Fn8000E0D8Inner *inner;
-} Fn8000E0D8State;
+    BattleStageVectorStreamTaskInner *inner;
+} BattleStageVectorStreamTaskState;
 
-typedef struct Vec3 { float x, y, z; } Vec3;
-
-typedef struct Context8000E258 {
+typedef struct BattleStageDrawFadedContext {
     u32 flags_00;
     u32 word_04;
     u32 flags_08;
@@ -412,24 +405,24 @@ typedef struct Context8000E258 {
     u32 word_1C;
     u32 word_20;
     u32 word_24;
-} Context8000E258;
+} BattleStageDrawFadedContext;
 
-typedef struct SubObject8000E258 {
+typedef struct BattleStageDrawFadedSubObject {
     char pad_00[8];
     f32 x;
     f32 y;
     f32 z;
     char pad_14[0x18];
     GuestPtr field_2C;
-} SubObject8000E258;
+} BattleStageDrawFadedSubObject;
 
-typedef struct Object8000E258 {
-    SubObject8000E258 *field_00;
+typedef struct BattleStageDrawFadedObject {
+    BattleStageDrawFadedSubObject *field_00;
     char pad_04[4];
     void *field_08;
-} Object8000E258;
+} BattleStageDrawFadedObject;
 
-typedef struct Work8000E258 {
+typedef struct BattleStageDrawFadedWork {
     char pad_00[0x0C];
     f32 value_0C;
     f32 value_10;
@@ -445,9 +438,9 @@ typedef struct Work8000E258 {
     f32 value_48;
     GuestPtr field_4C;          /* the alpha tree (battle_model_tree_build_alpha_table) */
     int flags_50;
-} Work8000E258;
+} BattleStageDrawFadedWork;
 
-typedef struct Inner8000E258 {
+typedef struct BattleStageDrawFadedInner {
     GuestPtr object;
     char pad_04[4];
     GuestPtr field_08;
@@ -458,16 +451,16 @@ typedef struct Inner8000E258 {
     char pad_28[0x1C];
     u8 kind_44;
     char pad_45[7];
-    Work8000E258 *work;
-} Inner8000E258;
+    BattleStageDrawFadedWork *work;
+} BattleStageDrawFadedInner;
 
-typedef struct State8000E258 {
+typedef struct BattleStageDrawFadedState {
     char pad_00[0x18];
     u8 flags;
     u8 state;
     char pad_1A[0x0A];
-    Inner8000E258 *inner;
-} State8000E258;
+    BattleStageDrawFadedInner *inner;
+} BattleStageDrawFadedState;
 
 typedef struct E664Payload {
     f32 value_00;
@@ -585,60 +578,55 @@ typedef struct E968Lookup {
     Vec3f world;
 } E968Lookup;
 
-typedef struct Fn8000F168CopySourceInner {
+typedef struct BattleMaModelCopyTextureWordCopySourceInner {
     char pad_0[0x8];
     u32 value;
-} Fn8000F168CopySourceInner;
+} BattleMaModelCopyTextureWordCopySourceInner;
 
-typedef struct Fn8000F168CopySource {
+typedef struct BattleMaModelCopyTextureWordCopySource {
     GuestPtr inner;
-} Fn8000F168CopySource;
+} BattleMaModelCopyTextureWordCopySource;
 
-typedef struct Fn8000F168MatchData {
+typedef struct BattleMaModelCopyTextureWordMatchData {
     char pad_0[0xC];
-} Fn8000F168MatchData;
+} BattleMaModelCopyTextureWordMatchData;
 
-typedef struct Fn8000F168Middle {
+typedef struct BattleMaModelCopyTextureWordMiddle {
     char pad_0[0x8];
     GuestPtr copy_source;       /* the texture list */
     char pad_C[0x4];
     GuestPtr match_data;        /* the registry node */
-} Fn8000F168Middle;
+} BattleMaModelCopyTextureWordMiddle;
 
-typedef struct Fn8000F168Entry {
+typedef struct BattleMaModelCopyTextureWordEntry {
     char pad_0[0x24];
-    Fn8000F168Middle *middle;
-} Fn8000F168Entry;
+    BattleMaModelCopyTextureWordMiddle *middle;
+} BattleMaModelCopyTextureWordEntry;
 
-typedef struct Fn8000F168Arg {
+typedef struct BattleMaModelCopyTextureWordArg {
     GuestPtr dest;
-} Fn8000F168Arg;
+} BattleMaModelCopyTextureWordArg;
 
-typedef struct Fn8000F168LoopState {
+typedef struct BattleMaModelCopyTextureWordLoopState {
     u8 index;
-    Fn8000F168Entry *current_entry;
-    Fn8000F168Entry *found_entry;
-} Fn8000F168LoopState;
+    BattleMaModelCopyTextureWordEntry *current_entry;
+    BattleMaModelCopyTextureWordEntry *found_entry;
+} BattleMaModelCopyTextureWordLoopState;
 
 typedef struct MatchData {
     char pad_00[0xC];
 } MatchData;
 
-typedef struct EntryMiddle {
-    char pad_00[0x10];
-    GuestPtr match_data;        /* the registry node */
-} EntryMiddle;
-
 typedef struct Entry {
     char pad_00[0x24];
-    EntryMiddle *middle;
+    BattleObject *middle;
 } Entry;
 
-typedef struct Fn8000F2A0Node {
+typedef struct BattleNinjaTreeApplyColourNode {
     char pad_00[0x2C];
     GuestPtr child_2C;
     GuestPtr child_30;
-} Fn8000F2A0Node;
+} BattleNinjaTreeApplyColourNode;
 
 typedef struct ColorTriplet {
     float red;
@@ -657,15 +645,15 @@ typedef struct ColorBytes {
     u8 blue;
 } ColorBytes;
 
-typedef struct Fn8000F86CData {
+typedef struct BattleActiveStatusValueData {
     u8 padding_00[0x5C];
     s16 value_5C;
-} Fn8000F86CData;
+} BattleActiveStatusValueData;
 
-typedef struct Fn8000FA30Data {
+typedef struct BattleActiveByteValueNormalisedData {
     u8 pad_00[0x5A];
     s16 value_5A;
-} Fn8000FA30Data;
+} BattleActiveByteValueNormalisedData;
 
 typedef struct {
     char pad0[0x1e0];
@@ -693,21 +681,17 @@ typedef struct ChildInner {
     ChildValueBlock *values;
 } ChildInner;
 
-typedef struct ValueBlock_8000FBA8 {
+typedef struct BattleCharacterFlagAttachmentTasksValueBlock {
     char pad0[0x1e0];
     GuestPtr value_1e0;
     GuestPtr value_1e4;
     GuestPtr value_1e8;
-} ValueBlock_8000FBA8;
+} BattleCharacterFlagAttachmentTasksValueBlock;
 
-typedef struct Inner_8000FBA8 {
+typedef struct BattleCharacterFlagAttachmentTasksInner {
     char pad0[0x4c];
-    ValueBlock_8000FBA8 *values;
-} Inner_8000FBA8;
-
-typedef struct {
-  u32 unknown00, frames;
-} Animation;
+    BattleCharacterFlagAttachmentTasksValueBlock *values;
+} BattleCharacterFlagAttachmentTasksInner;
 
 typedef struct {
   u8 unknown00[8];
@@ -724,7 +708,7 @@ typedef struct {
   u16 unknown14;
   s16 selector;
   u8 unknown18[4];
-  Vec3 position;
+  Vec3f position;
   int rotation[3];
   u8 unknown34[0x10];
   u8 opacity;
@@ -765,7 +749,7 @@ typedef struct {
   u32 options;
   s16 transform;
   u8 unknown2E[2];
-  Vec3 position, rotation;
+  Vec3f position, rotation;
   s16 variant;
   s8 color;
   u8 unknown4B;
@@ -798,49 +782,49 @@ typedef struct {
   u32 words[10];
 } Context;
 
-typedef struct Fn80010474Inner {
+typedef struct BattleSlotUpdateLowValueFlagInner {
     s16 pad_00;
     s16 state_02;
-} Fn80010474Inner;
+} BattleSlotUpdateLowValueFlagInner;
 
 _Static_assert(sizeof(TaskPayload) == 0x50, "the path payload keeps its retail 0x50 bytes");
 _Static_assert(__builtin_offsetof(TaskInner, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
 _Static_assert(__builtin_offsetof(TaskObject, inner) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(sizeof(TaskPayload_8000CFFC) == 0x50, "the path payload keeps its retail 0x50 bytes");
-_Static_assert(__builtin_offsetof(TaskPayload_8000CFFC, step_2C) == 0x2C, "retail +0x2C");
-_Static_assert(__builtin_offsetof(TaskInner_8000CFFC, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(TaskObject_8000CFFC, inner) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(sizeof(BattleStagePathHandlerTaskPayload) == 0x50, "the path payload keeps its retail 0x50 bytes");
+_Static_assert(__builtin_offsetof(BattleStagePathHandlerTaskPayload, step_2C) == 0x2C, "retail +0x2C");
+_Static_assert(__builtin_offsetof(BattleStagePathHandlerTaskInner, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleStagePathHandlerTaskObject, inner) == 0x28, "task slot 0 is at host +0x28");
 _Static_assert(__builtin_offsetof(RegistryEntry, field_30) == 0x30 && __builtin_offsetof(RegistryEntry, data_64) == 0x64, "the control record keeps retail offsets");
-_Static_assert(__builtin_offsetof(TaskPayload_8000D734, delta) == 0x1C && __builtin_offsetof(TaskPayload_8000D734, reversed) == 0x34, "the glide payload keeps retail offsets (vec3_advance_with_endpoint_mode)");
-_Static_assert(__builtin_offsetof(TaskInner_8000D734, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(TaskObject_8000D734, inner) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(sizeof(Fn8000D8FCNode) == 0x30, "Ninja objects keep their retail layout");
-_Static_assert(__builtin_offsetof(Fn8000D8FCAnchor, heading_2C) == 0x2C, "the stage object keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn8000D8FCInner, payload_4C) == 0x50, "the payload is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn8000D8FCTask, inner_24) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(__builtin_offsetof(Fn8000DB88Inner, payload_4C) == 0x50, "the payload is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn8000DB88Task, inner_24) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(__builtin_offsetof(BattleObjectGlideTaskTaskPayload, delta) == 0x1C && __builtin_offsetof(BattleObjectGlideTaskTaskPayload, reversed) == 0x34, "the glide payload keeps retail offsets (vec3_advance_with_endpoint_mode)");
+_Static_assert(__builtin_offsetof(BattleObjectGlideTaskTaskInner, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleObjectGlideTaskTaskObject, inner) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(sizeof(BattleStageHeadingTaskNode) == 0x30, "Ninja objects keep their retail layout");
+_Static_assert(__builtin_offsetof(BattleStageHeadingTaskAnchor, heading_2C) == 0x2C, "the stage object keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleStageHeadingTaskInner, payload_4C) == 0x50, "the payload is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleStageHeadingTaskTask, inner_24) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(__builtin_offsetof(BattleEffectQuadStepAtlasInner, payload_4C) == 0x50, "the payload is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleEffectQuadStepAtlasTask, inner_24) == 0x28, "task slot 0 is at host +0x28");
 _Static_assert(sizeof(AnglePayload) == 0x10, "the payload keeps its retail 0x10 bytes");
 _Static_assert(__builtin_offsetof(OutputState, value_20) == 0x20, "the stage object keeps retail offsets");
-_Static_assert(__builtin_offsetof(TaskInner_8000DDFC, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(TaskObject_8000DDFC, inner) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(__builtin_offsetof(BattleStageSineBobTaskTaskInner, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleStageSineBobTaskTaskObject, inner) == 0x28, "task slot 0 is at host +0x28");
 _Static_assert(sizeof(StepPayload) == 0xC, "the payload keeps its retail 0xC bytes");
-_Static_assert(__builtin_offsetof(TaskInner_8000DEC8, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(TaskObject_8000DEC8, inner) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(__builtin_offsetof(BattleStageStepTaskTaskInner, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleStageStepTaskTaskObject, inner) == 0x28, "task slot 0 is at host +0x28");
 _Static_assert(sizeof(PositionPayload) == 0x20, "the payload keeps its retail 0x20 bytes");
 _Static_assert(__builtin_offsetof(PositionState, x_28) == 0x28, "the stage object keeps retail offsets");
-_Static_assert(__builtin_offsetof(TaskInner_8000DF50, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(TaskObject_8000DF50, inner) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(__builtin_offsetof(TaskInner_8000E02C, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(TaskObject_8000E02C, inner) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(__builtin_offsetof(Fn8000E0D8Work, resource_2C) == 0x2C, "the work record keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn8000E0D8Inner, work) == 0x50, "the work record is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn8000E0D8State, inner) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(sizeof(Work8000E258) == 0x54, "the stage extra keeps its retail 0x54 bytes");
-_Static_assert(__builtin_offsetof(SubObject8000E258, field_2C) == 0x2C, "Ninja objects keep retail offsets");
-_Static_assert(__builtin_offsetof(Inner8000E258, kind_18) == 0x18 && __builtin_offsetof(Inner8000E258, kind_44) == 0x44, "the model reference keeps retail offsets");
-_Static_assert(__builtin_offsetof(Inner8000E258, work) == 0x50, "the extra is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(State8000E258, inner) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(__builtin_offsetof(BattleStageRotationTaskTaskInner, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleStageRotationTaskTaskObject, inner) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(__builtin_offsetof(BattleStageDelayedMotionTaskTaskInner, payload) == 0x50, "the payload is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleStageDelayedMotionTaskTaskObject, inner) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(__builtin_offsetof(BattleStageVectorStreamTaskWork, resource_2C) == 0x2C, "the work record keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleStageVectorStreamTaskInner, work) == 0x50, "the work record is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleStageVectorStreamTaskState, inner) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(sizeof(BattleStageDrawFadedWork) == 0x54, "the stage extra keeps its retail 0x54 bytes");
+_Static_assert(__builtin_offsetof(BattleStageDrawFadedSubObject, field_2C) == 0x2C, "Ninja objects keep retail offsets");
+_Static_assert(__builtin_offsetof(BattleStageDrawFadedInner, kind_18) == 0x18 && __builtin_offsetof(BattleStageDrawFadedInner, kind_44) == 0x44, "the model reference keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleStageDrawFadedInner, work) == 0x50, "the extra is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleStageDrawFadedState, inner) == 0x28, "task slot 0 is at host +0x28");
 _Static_assert(sizeof(E664Payload) == 0x54, "the stage extra keeps its retail 0x54 bytes");
 _Static_assert(__builtin_offsetof(E664Inner, kind_18) == 0x18 && __builtin_offsetof(E664Inner, mode_44) == 0x44, "the model reference keeps retail offsets");
 _Static_assert(__builtin_offsetof(E664Inner, payload) == 0x50, "the extra is the battle object's host pointer at +0x50");
@@ -850,15 +834,15 @@ _Static_assert(__builtin_offsetof(E968Object, parent_2C) == 0x2C, "Ninja objects
 _Static_assert(__builtin_offsetof(E968Inner, kind_18) == 0x18 && __builtin_offsetof(E968Inner, mode_44) == 0x44, "the model reference keeps retail offsets");
 _Static_assert(__builtin_offsetof(E968Inner, payload) == 0x50, "the extra is the battle object's host pointer at +0x50");
 _Static_assert(__builtin_offsetof(E968Task, inner) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(__builtin_offsetof(Fn8000F168Middle, match_data) == 0x10, "the model reference keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn8000F168Entry, middle) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(__builtin_offsetof(BattleMaModelCopyTextureWordMiddle, match_data) == 0x10, "the model reference keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleMaModelCopyTextureWordEntry, middle) == 0x28, "task slot 0 is at host +0x28");
 _Static_assert(__builtin_offsetof(Entry, middle) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(__builtin_offsetof(Fn8000F2A0Node, child_2C) == 0x2C, "child at retail +0x2C");
-_Static_assert(__builtin_offsetof(Fn8000F2A0Node, child_30) == 0x30, "sibling at retail +0x30");
+_Static_assert(__builtin_offsetof(BattleNinjaTreeApplyColourNode, child_2C) == 0x2C, "child at retail +0x2C");
+_Static_assert(__builtin_offsetof(BattleNinjaTreeApplyColourNode, child_30) == 0x30, "sibling at retail +0x30");
 _Static_assert(__builtin_offsetof(ValueBlock, value_1e4) == 0x1E4, "the battle state keeps retail offsets");
 _Static_assert(__builtin_offsetof(Inner, values) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(ValueBlock_8000FBA8, value_1e8) == 0x1E8, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Inner_8000FBA8, values) == 0x50 && __builtin_offsetof(ChildInner, values) == 0x50, "the records are the battle objects' host pointers at +0x50");
+_Static_assert(__builtin_offsetof(BattleCharacterFlagAttachmentTasksValueBlock, value_1e8) == 0x1E8, "the battle state keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleCharacterFlagAttachmentTasksInner, values) == 0x50 && __builtin_offsetof(ChildInner, values) == 0x50, "the records are the battle objects' host pointers at +0x50");
 _Static_assert(sizeof(Model) == 0x4C, "the model reference keeps retail layout");
 _Static_assert(__builtin_offsetof(Actor, model) == 0x154 && __builtin_offsetof(Actor, first) == 0x1E0 && __builtin_offsetof(Actor, flags) == 0x1EC, "the battle state keeps retail offsets");
 _Static_assert(sizeof(State) == 0x50, "the attachment record keeps its retail 0x50 bytes");
@@ -886,42 +870,42 @@ extern SkiesTask *lbl_80347394;
 
 extern s16 battle_action_id_range_group(int value);
 extern int battle_resource_register_id(void *entries, int key, void *payload);
-extern int battle_stage_edge_approach_factor(Vec3 *vector, f32 *out, u8 mode);
+extern int battle_stage_edge_approach_factor(Vec3f *vector, f32 *out, u8 mode);
 extern void battle_stage_wave_vertices(void *target, void *payload, float value);
 extern void battle_stage_object_draw_animated(void *value, f32 amount);
-extern void battle_stage_object_draw(Inner8000E258 *object);
+extern void battle_stage_object_draw(BattleStageDrawFadedInner *object);
 extern void battle_model_tree_fade_vertex_alpha(void *field, void *object, f32 fade);
-extern int battle_model_fade_channel_step(State8000E258 *state, s16 mode);
-extern void battle_camera_copy_state_64(Fn8000D8FCPose *pose);
+extern int battle_model_fade_channel_step(BattleStageDrawFadedState *state, s16 mode);
+extern void battle_camera_copy_state_64(BattleStageHeadingTaskPose *pose);
 extern int name_is_ma1_or_ma2(void *);
 extern int battle_character_exists(int value);
 extern void battle_character_pop_draw_context(void);
 extern s8 battle_name_classify_six_pairs(const char *value);
-extern void battle_model_reference_draw_with_motion(Model *, int, void *, Animation *, float);
+extern void battle_model_reference_draw_with_motion(Model *, int, void *, EffectAnimation *, float);
 extern int battle_render_get_secondary_mode(void);
 extern void battle_render_set_secondary_mode(int value);
 extern void battle_model_reference_load_by_id(int, Model *);
 extern void battle_effect_render_context_init(Context *, float, u32, u8 *);
 extern u8 battle_parse_save_command_name(s8 *name, s32 *output);
-extern s16 battle_ninja_count_texture_chunks(Object8000CF94 *object);
+extern s16 battle_ninja_count_texture_chunks(BattleNinjaHasChunkTag2aObject *object);
 extern void battle_object_submit_glow(void *work);
 extern void *battle_light_registry_get_value(s32 index);
 extern PositionObject *battle_descriptor_registry_entry(s32 index);
 extern void battle_model_record_read_chunk_value(void *, GuestPtr *, int, s16);
 extern void battle_resource_node_drop_reference(Resource *, int);
 extern void battle_vector_copy(Vec3f *dst, Vec3f *src);
-extern int battle_object_operation_return_one(void *object, SubObject8000E258 **output);
+extern int battle_object_operation_return_one(void *object, BattleStageDrawFadedSubObject **output);
 extern void battle_motion_matrix_remove_by_node(void *, void *, u16);
 extern void battle_motion_matrix_push(void *, void *, u16, int);
 extern void fog_turn_off(void);
 extern int draw_context_pop(E664Record *record);
-extern int draw_context_push(Context8000E258 *context);
-extern void draw_context_init_default(Context8000E258 *context);
+extern int draw_context_push(BattleStageDrawFadedContext *context);
+extern void draw_context_init_default(BattleStageDrawFadedContext *context);
 extern void arena_free_list0_clone(void *resource);
 extern void *arena_allocate_tracked(int);
 extern s8 party_work_out_vyse_title(void);
-extern void chunk_edit_write_material_words(Fn8000F2A0Node *object, int value, int channel, int mode, int layer, int unused);
-extern int chunk_edit_find_next_chunk(int kind, Fn8000F2A0Node *object, void **current, void **next, int first, int arg5, int arg6);
+extern void chunk_edit_write_material_words(BattleNinjaTreeApplyColourNode *object, int value, int channel, int mode, int layer, int unused);
+extern int chunk_edit_find_next_chunk(int kind, BattleNinjaTreeApplyColourNode *object, void **current, void **next, int first, int arg5, int arg6);
 extern void chunk_edit_copy_vertex_positions(void *target, void *payload);
 extern void chunk_edit_measure_vertex_distances(void *target, void *payload);
 extern void *chunk_edit_first_drawable_forward(void *target, void *payload, int mode);
@@ -934,26 +918,26 @@ extern void vector_normalise(Vec3f *vector);
 extern int render_texture_select_list(void *value);
 
 void battle_stage_path_start_next_segment(TaskObject *task);
-s32 battle_ninja_has_chunk_tag_2a(Object8000CF94 *object);
-void battle_stage_path_handler(TaskObject_8000CFFC *task);
-void vec3_advance_with_endpoint_mode(Fn8000D488 *state, Vec3f *value);
-void battle_object_glide_task(TaskObject_8000D734 *task);
-void battle_stage_heading_task(Fn8000D8FCTask *task);
-void battle_effect_quad_step_atlas(Fn8000DB88Task *task);
-void battle_stage_sine_bob_task(TaskObject_8000DDFC *task);
-void battle_stage_step_task(TaskObject_8000DEC8 *task);
-void battle_stage_rotation_task(TaskObject_8000DF50 *task);
-void battle_stage_delayed_motion_task(TaskObject_8000E02C *task);
-void battle_stage_vector_stream_task(Fn8000E0D8State *state);
-void battle_stage_draw_faded(State8000E258 *state);
+s32 battle_ninja_has_chunk_tag_2a(BattleNinjaHasChunkTag2aObject *object);
+void battle_stage_path_handler(BattleStagePathHandlerTaskObject *task);
+void vec3_advance_with_endpoint_mode(Vec3AdvanceWithEndpointModeRecord *state, Vec3f *value);
+void battle_object_glide_task(BattleObjectGlideTaskTaskObject *task);
+void battle_stage_heading_task(BattleStageHeadingTaskTask *task);
+void battle_effect_quad_step_atlas(BattleEffectQuadStepAtlasTask *task);
+void battle_stage_sine_bob_task(BattleStageSineBobTaskTaskObject *task);
+void battle_stage_step_task(BattleStageStepTaskTaskObject *task);
+void battle_stage_rotation_task(BattleStageRotationTaskTaskObject *task);
+void battle_stage_delayed_motion_task(BattleStageDelayedMotionTaskTaskObject *task);
+void battle_stage_vector_stream_task(BattleStageVectorStreamTaskState *state);
+void battle_stage_draw_faded(BattleStageDrawFadedState *state);
 void battle_stage_draw_animated(E664Task *task);
 void battle_stage_draw_collision_faded(E968Task *task);
 void battle_stage_draw_fixed_mode(E664Task *task);
 void* battle_stage_task_kind_callback(int index_wide);
 void battle_render_mode_from_scene(void);
-void battle_ma_model_copy_texture_word(Fn8000F168Arg *arg0);
+void battle_ma_model_copy_texture_word(BattleMaModelCopyTextureWordArg *arg0);
 int battle_ma_model_find_first(Entry **out);
-void battle_ninja_tree_apply_colour(Fn8000F2A0Node *root, int mask, void *value, int mode, int flags);
+void battle_ninja_tree_apply_colour(BattleNinjaTreeApplyColourNode *root, int mask, void *value, int mode, int flags);
 void ninja_tree_apply_value_forward(void *root, int mask, void *value, int mode, int flags);
 u32 battle_palette_colour(int index_wide, int alternate_wide, ColorBytes *out);
 s32 battle_active_status_value(int index_wide);
@@ -1021,10 +1005,10 @@ void battle_stage_path_start_next_segment(TaskObject *task) {
  * low byte of the vertex list's chunk header is 0x2A; 0 otherwise.
  */
 
-s32 battle_ninja_has_chunk_tag_2a(Object8000CF94 *object)
+s32 battle_ninja_has_chunk_tag_2a(BattleNinjaHasChunkTag2aObject *object)
 {
     if (object->link_04 != 0 && battle_ninja_count_texture_chunks(object) != 0) {
-        switch ((u8)(((Nested8000CF94 *)HOST(((Link8000CF94 *)HOST(object->link_04))->nested_00))->header_00 >> 16)) {
+        switch ((u8)(((BattleNinjaHasChunkTag2aNested *)HOST(((BattleNinjaHasChunkTag2aLink *)HOST(object->link_04))->nested_00))->header_00 >> 16)) {
         case 0x2A:
             return 1;
         }
@@ -1060,7 +1044,7 @@ static inline void scale_vector(Vec3f *vector, Vec3f *source, Motion *motion)
     vector->z = source->z * (f32)motion->steps_1C;
 }
 
-static inline s32 reached_target(TaskPayload_8000CFFC *payload, Motion *motion, SourceData *source)
+static inline s32 reached_target(BattleStagePathHandlerTaskPayload *payload, Motion *motion, SourceData *source)
 {
     s32 axis = payload->axis_4A;
     f32 position = (&motion->position_04.x)[axis];
@@ -1075,7 +1059,7 @@ static inline s32 reached_target(TaskPayload_8000CFFC *payload, Motion *motion, 
     return 0;
 }
 
-static inline void finish_segment(TaskObject_8000CFFC *task, TaskPayload_8000CFFC *payload, Motion *motion)
+static inline void finish_segment(BattleStagePathHandlerTaskObject *task, BattleStagePathHandlerTaskPayload *payload, Motion *motion)
 {
     if (motion->wait_20 != 0) {
         payload->field_4E = 0;
@@ -1101,12 +1085,12 @@ static inline void finish_segment(TaskObject_8000CFFC *task, TaskPayload_8000CFF
  *   decision 0013, docs/lessons-learned.md "#pragma fp_contract on").
  */
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
-void battle_stage_path_handler(TaskObject_8000CFFC *task)
+void battle_stage_path_handler(BattleStagePathHandlerTaskObject *task)
 {
     SourceData *source;
-    TaskPayload_8000CFFC *payload;
+    BattleStagePathHandlerTaskPayload *payload;
     Motion *motion;
-    OutputData_8000CFFC *output;
+    BattleStagePathHandlerOutputData *output;
     Vec3f delta;
     s32 i;
 
@@ -1208,7 +1192,7 @@ void battle_stage_path_handler(TaskObject_8000CFFC *task)
  * Side effects: writes the value.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void vec3_advance_with_endpoint_mode(Fn8000D488 *state, Vec3f *value)
+void vec3_advance_with_endpoint_mode(Vec3AdvanceWithEndpointModeRecord *state, Vec3f *value)
 {
     s16 index;
     index = 0;
@@ -1304,10 +1288,10 @@ void vec3_advance_with_endpoint_mode(Fn8000D488 *state, Vec3f *value)
  * record's +0x64. State 3 sets task flag 0x40.
  */
 
-void battle_object_glide_task(TaskObject_8000D734 *task)
+void battle_object_glide_task(BattleObjectGlideTaskTaskObject *task)
 {
     RegistryEntry *entry;
-    TaskPayload_8000D734 *payload;
+    BattleObjectGlideTaskTaskPayload *payload;
 
     if ((battle_stage_state.flags & 0x02000000) != 0) {
         return;
@@ -1378,16 +1362,16 @@ void battle_object_glide_task(TaskObject_8000D734 *task)
  * task flag 0x40. As in retail, the node chain is read before the root is tested.
  */
 
-void battle_stage_heading_task(Fn8000D8FCTask *task)
+void battle_stage_heading_task(BattleStageHeadingTaskTask *task)
 {
-    Fn8000D8FCPayload *payload = task->inner_24->payload_4C;
-    Fn8000D8FCAnchor *anchor = HOST(payload->anchor_00);
-    Fn8000D8FCNode *node = HOST(anchor->node_00);
-    Fn8000D8FCNode *second = HOST(node->next_2C);
-    Fn8000D8FCNode *third = HOST(second->next_2C);
-    Fn8000D8FCHolder *holder = HOST(third->holder_04);
-    Fn8000D8FCRecord *records = HOST(holder->records_00);
-    Fn8000D8FCPose pose;
+    BattleStageHeadingTaskPayload *payload = task->inner_24->payload_4C;
+    BattleStageHeadingTaskAnchor *anchor = HOST(payload->anchor_00);
+    BattleStageHeadingTaskNode *node = HOST(anchor->node_00);
+    BattleStageHeadingTaskNode *second = HOST(node->next_2C);
+    BattleStageHeadingTaskNode *third = HOST(second->next_2C);
+    BattleStageHeadingTaskHolder *holder = HOST(third->holder_04);
+    BattleStageHeadingTaskRecord *records = HOST(holder->records_00);
+    BattleStageHeadingTaskPose pose;
     f32 sum[3];
     s32 i;
 
@@ -1497,12 +1481,12 @@ static inline void StoreUnit(s16 *unit, s32 value) {
  *     host-order read back as 0x3F00 for 0x3F. Fixed in the fire pull request;
  *     lessons-learned "Battle torch fire".
  */
-void battle_effect_quad_step_atlas(Fn8000DB88Task *task)
+void battle_effect_quad_step_atlas(BattleEffectQuadStepAtlasTask *task)
 {
-    Fn8000DB88Inner *inner = task->inner_24;
-    Fn8000DB88Payload *payload = inner->payload_4C;
-    Fn8000DB88Owner *owner = HOST(inner->owner_00);
-    Fn8000DB88Mesh *mesh;
+    BattleEffectQuadStepAtlasInner *inner = task->inner_24;
+    BattleEffectQuadStepAtlasPayload *payload = inner->payload_4C;
+    BattleEffectQuadStepAtlasOwner *owner = HOST(inner->owner_00);
+    BattleEffectQuadStepAtlasMesh *mesh;
     s16 previous;
     s16 frame;
     s32 per_row;
@@ -1539,7 +1523,7 @@ void battle_effect_quad_step_atlas(Fn8000DB88Task *task)
         }
         frame = payload->frame_0C;
 
-        mesh = HOST(((Fn8000DB88Object *)HOST(owner->object_04))->mesh_04);
+        mesh = HOST(((BattleEffectQuadStepAtlasObject *)HOST(owner->object_04))->mesh_04);
         cell_width = payload->width_00 * (256 / payload->extent_04);
         per_row = payload->extent_04 / payload->width_00;
         left = cell_width * (frame % per_row);
@@ -1592,7 +1576,7 @@ void battle_effect_quad_step_atlas(Fn8000DB88Task *task)
  * of lbl_80348154).
  */
 
-void battle_stage_sine_bob_task(TaskObject_8000DDFC *task)
+void battle_stage_sine_bob_task(BattleStageSineBobTaskTaskObject *task)
 {
     AnglePayload *payload = task->inner->payload;
     OutputState *output = HOST(payload->output);
@@ -1637,7 +1621,7 @@ void battle_stage_sine_bob_task(TaskObject_8000DDFC *task)
  * while at or below lbl_80348140, else down.
  */
 
-void battle_stage_step_task(TaskObject_8000DEC8 *task) {
+void battle_stage_step_task(BattleStageStepTaskTaskObject *task) {
     StepPayload *payload = task->inner->payload;
     OutputState *output = HOST(payload->output);
 
@@ -1679,7 +1663,7 @@ void battle_stage_step_task(TaskObject_8000DEC8 *task) {
  * target's rotation (+0x28..+0x30).
  */
 
-void battle_stage_rotation_task(TaskObject_8000DF50 *task) {
+void battle_stage_rotation_task(BattleStageRotationTaskTaskObject *task) {
     PositionState *position;
     PositionPayload *payload;
 
@@ -1729,8 +1713,8 @@ void battle_stage_rotation_task(TaskObject_8000DF50 *task) {
  * model with the payload's data (+0x04) every frame.
  */
 
-void battle_stage_delayed_motion_task(TaskObject_8000E02C *task) {
-    TaskInner_8000E02C *inner = task->inner;
+void battle_stage_delayed_motion_task(BattleStageDelayedMotionTaskTaskObject *task) {
+    BattleStageDelayedMotionTaskTaskInner *inner = task->inner;
     DelayPayload *payload = inner->payload;
 
     if (inner->owner == 0) {
@@ -1774,10 +1758,10 @@ void battle_stage_delayed_motion_task(TaskObject_8000E02C *task) {
  * and sets task flag 0x40.
  */
 
-void battle_stage_vector_stream_task(Fn8000E0D8State *state) {
-    Fn8000E0D8Inner *inner = state->inner;
+void battle_stage_vector_stream_task(BattleStageVectorStreamTaskState *state) {
+    BattleStageVectorStreamTaskInner *inner = state->inner;
     void *target = HOST(inner->target);
-    Fn8000E0D8Work *work = inner->work;
+    BattleStageVectorStreamTaskWork *work = inner->work;
 
     if (target == 0) {
         state->mode = 3;
@@ -1818,9 +1802,9 @@ void battle_stage_vector_stream_task(Fn8000E0D8State *state) {
 
 /* --- 0x8000E258: per-frame draw of a faded stage object --- */
 
-#define OBJECT_8000E258(inner) ((SubObject8000E258 *)HOST((inner)->object))
+#define OBJECT_8000E258(inner) ((BattleStageDrawFadedSubObject *)HOST((inner)->object))
 
-#define CHILD_8000E258(inner) ((SubObject8000E258 *)HOST(OBJECT_8000E258(inner)->field_2C))
+#define CHILD_8000E258(inner) ((BattleStageDrawFadedSubObject *)HOST(OBJECT_8000E258(inner)->field_2C))
 
 /*
  * Departure from the decomp: the object is the host battle object shape (battle_object.h): its model and
@@ -1843,16 +1827,16 @@ void battle_stage_vector_stream_task(Fn8000E0D8State *state) {
  * its textures (render_texture_select_list).
  */
 
-void battle_stage_draw_faded(State8000E258 *state)
+void battle_stage_draw_faded(BattleStageDrawFadedState *state)
 {
-    Inner8000E258 *inner;
-    Work8000E258 *work;
+    BattleStageDrawFadedInner *inner;
+    BattleStageDrawFadedWork *work;
     int visible;
     int collision;
-    Context8000E258 context;
-    Vec3 position;
-    Vec3 world;
-    SubObject8000E258 *target;
+    BattleStageDrawFadedContext context;
+    Vec3f position;
+    Vec3f world;
+    BattleStageDrawFadedSubObject *target;
     f32 amount;
 
     collision = 0;
@@ -1889,7 +1873,7 @@ void battle_stage_draw_faded(State8000E258 *state)
             /* Retail keeps world at sp+0x10..0x18 (stfs after the sums) yet schedules the
              * target loads freely around those stores: world is read through a local
              * view whose address never escapes (as point_rotate_about_xz; standing allowance). */
-            Vec3 *view = &world;
+            Vec3f *view = &world;
             battle_object_operation_return_one(HOST(inner->object), &target);
             mode = 4;
             world.x = CHILD_8000E258(inner)->x + (inner->x + OBJECT_8000E258(inner)->x);
@@ -2438,12 +2422,12 @@ void battle_render_mode_from_scene(void) {
  * nothing is written.
  */
 
-void battle_ma_model_copy_texture_word(Fn8000F168Arg *arg0) {
-    Fn8000F168LoopState state;
+void battle_ma_model_copy_texture_word(BattleMaModelCopyTextureWordArg *arg0) {
+    BattleMaModelCopyTextureWordLoopState state;
     int found;
 
     for (state.index = 0; state.index < 14; state.index++) {
-        state.current_entry = (Fn8000F168Entry *)battle_character_tasks[state.index];
+        state.current_entry = (BattleMaModelCopyTextureWordEntry *)battle_character_tasks[state.index];
 
         if (state.current_entry != 0 &&
             name_is_ma1_or_ma2(((BattleResourceNode *)HOST(state.current_entry->middle->match_data))->name_10) != 0) {
@@ -2456,8 +2440,8 @@ void battle_ma_model_copy_texture_word(Fn8000F168Arg *arg0) {
 
 done:
     if (found != 0) {
-        ((Fn8000F168CopySourceInner *)HOST(arg0->dest))->value =
-            ((Fn8000F168CopySourceInner *)HOST(((Fn8000F168CopySource *)HOST(
+        ((BattleMaModelCopyTextureWordCopySourceInner *)HOST(arg0->dest))->value =
+            ((BattleMaModelCopyTextureWordCopySourceInner *)HOST(((BattleMaModelCopyTextureWordCopySource *)HOST(
                 state.found_entry->middle->copy_source))->inner))->value;
     }
 }
@@ -2483,7 +2467,7 @@ int battle_ma_model_find_first(Entry **out) {
 
     for (index = 0; index < 14; index++) {
         entry = ((Entry * *)&battle_character_tasks)[index];
-        if (entry != 0 && name_is_ma1_or_ma2(((BattleResourceNode *)HOST(entry->middle->match_data))->name_10) != 0) {
+        if (entry != 0 && name_is_ma1_or_ma2(((BattleResourceNode *)HOST(entry->middle->ref.resource_node))->name_10) != 0) {
             *out = entry;
             return 1;
         }
@@ -2507,7 +2491,7 @@ int battle_ma_model_find_first(Entry **out) {
  * recurses into the child and the sibling.
  */
 
-void battle_ninja_tree_apply_colour(Fn8000F2A0Node *root, int mask, void *value,
+void battle_ninja_tree_apply_colour(BattleNinjaTreeApplyColourNode *root, int mask, void *value,
                  int mode, int flags)
 {
     void *current;
@@ -2603,7 +2587,7 @@ s32 battle_active_status_value(int index_wide) { s8 index = (s8)index_wide; /* s
     s8 value;
 
     if (lbl_80347394 != 0) {
-        value = ((Fn8000F86CData *)TASK_SLOT0(lbl_80347394))->value_5C;
+        value = ((BattleActiveStatusValueData *)TASK_SLOT0(lbl_80347394))->value_5C;
         return value;
     }
     return (u8)battle_members[index]->field_100; /* retail reads this byte unsigned here */
@@ -2740,7 +2724,7 @@ s8 battle_active_byte_value_normalised(int index_wide) { s8 index = (s8)index_wi
     return value;
     }
 
-    value = ((Fn8000FA30Data *)TASK_SLOT0(*(SkiesTask * *)&lbl_80347394))->value_5A;
+    value = ((BattleActiveByteValueNormalisedData *)TASK_SLOT0(*(SkiesTask * *)&lbl_80347394))->value_5A;
     return value;
 }
 
@@ -2802,10 +2786,10 @@ int battle_character_attachment_task(Outer *obj, void **out, int mode) {
    (+0x1E0/+0x1E4/+0x1E8). */
 
 void battle_character_flag_attachment_tasks(SkiesTask *obj) {
-    ValueBlock_8000FBA8 *values;
+    BattleCharacterFlagAttachmentTasksValueBlock *values;
     SkiesTask *child;
 
-    values = ((Inner_8000FBA8 *)TASK_SLOT0(obj))->values;
+    values = ((BattleCharacterFlagAttachmentTasksInner *)TASK_SLOT0(obj))->values;
 
     child = HOST(values->value_1e0);
     if (child != 0) {
@@ -2951,7 +2935,7 @@ void battle_attachment_model_task(Task *task) {
     if (payload->model.animation) {
       state->animation += 1.0f;
       if (state->animation >=
-          (float)((Animation *)HOST(payload->model.animation))->frames - 1.0f)
+          (float)((EffectAnimation *)HOST(payload->model.animation))->frame_count_04 - 1.0f)
         state->animation = 0.0f;
     }
     variant = ((s8 (*)(s8))battle_active_byte_value_normalised)(actor->index);
@@ -3145,7 +3129,7 @@ void battle_slot_update_low_value_flag(int index_wide) { s16 index = (s16)index_
 
     value = battle_members[index]->hp_max;
 
-    if (battle_action_id_range_group(((Fn80010474Inner *)TASK_SLOT0(battle_piece_tasks[index]))->state_02) == 0xC6) {
+    if (battle_action_id_range_group(((BattleSlotUpdateLowValueFlagInner *)TASK_SLOT0(battle_piece_tasks[index]))->state_02) == 0xC6) {
         value /= 2;
     } else {
         value /= 4;

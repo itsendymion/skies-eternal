@@ -47,6 +47,7 @@
 #include "njmotion.h"
 #include "njobject.h"
 #include "render_light.h"
+#include "vec3f.h"
 
 typedef float f32;
 typedef int s32;
@@ -54,12 +55,6 @@ typedef unsigned int u32;
 typedef signed short s16;
 typedef unsigned char u8;
 typedef unsigned short u16;
-
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
 
 /* A motion's header; lbl_802DAD38 is the one used when a caller passes none. */
 typedef struct MotionHeader {
@@ -73,8 +68,8 @@ typedef void (*RenderNodeCallback)(void *node);
 
 /* What motion_sample_vectors_and_angles samples for render_camera_look_through: two vectors and two angles. */
 typedef struct Values {
-    Vec3 first;
-    Vec3 second;
+    Vec3f first;
+    Vec3f second;
     s16 first_short;
     s16 second_short;
     int mode;
@@ -222,7 +217,7 @@ void motion_draw_tree_optionally_streamed(NjObject *node, void *arg1, InputRecor
 void vertex_stream_blend_between_keys(u8 *dst, u8 *src0, u8 *src1, f32 weight, s32 format_count);
 void vertex_stream_blend_attribute_chunk(void *destination, int format_wide);
 
-static inline void copy_vec3(Vec3 *dst, const Vec3 *src) {
+static inline void copy_vec3(Vec3f *dst, const Vec3f *src) {
     dst->x = src->x;
     dst->y = src->y;
     dst->z = src->z;
@@ -599,8 +594,8 @@ void motion_sample_vectors_and_angles(Values *__restrict source, void *value, f3
 
 void motion_sample_vector_halfword_record(Values *source, void *value, void **outputs, f32 scale) {
     u32 flags;
-    Vec3 *first = (Vec3 *)outputs[0];
-    Vec3 *second = (Vec3 *)outputs[1];
+    Vec3f *first = (Vec3f *)outputs[0];
+    Vec3f *second = (Vec3f *)outputs[1];
     s16 *first_short = (s16 *)outputs[2];
     s16 *second_short = (s16 *)outputs[3];
 

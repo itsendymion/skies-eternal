@@ -9,6 +9,7 @@
 #include "pad_record.h"
 #include "character_record.h"
 #include "game_progress.h"
+#include "discovery_archive.h"
 
 typedef int s32;
 
@@ -20,67 +21,61 @@ typedef unsigned int u32;
 typedef unsigned short u16;
 typedef float f32;
 
-typedef struct Fn801BD5A4Record {
+typedef struct WantedListReleaseResourcesRecord {
     unsigned char pad_00[0x20];
     GuestPtr textures_20;
-} Fn801BD5A4Record;
+} WantedListReleaseResourcesRecord;
 
-typedef struct Fn801BD5A4Model {
+typedef struct WantedListReleaseResourcesModel {
     unsigned char pad_00[4];
-    GuestPtr records_04; /* Fn801BD5A4Record[] */
-} Fn801BD5A4Model;
+    GuestPtr records_04; /* WantedListReleaseResourcesRecord[] */
+} WantedListReleaseResourcesModel;
 
-typedef struct Fn801BD644Archive {
-    char pad_00[4];
-    signed short count_04;
-    char pad_06[2];
-} Fn801BD644Archive;
-
-typedef struct Fn801BD748Item {
+typedef struct DiscoveryListBuildSortedItem {
     s8 stage_00;
     s8 pad_01;
     s16 index_02;
     s16 order_04;
-} Fn801BD748Item;
+} DiscoveryListBuildSortedItem;
 
-typedef struct Fn801BD748Entry {
+typedef struct DiscoveryListBuildSortedEntry {
     u8 pad_00[0x0E];
     u8 low_0E;
     u8 high_0F;
     u8 pad_10[0x14];
     s32 order_24;
-} Fn801BD748Entry;
+} DiscoveryListBuildSortedEntry;
 
-typedef struct Fn801BD748Buffer {
+typedef struct DiscoveryListBuildSortedBuffer {
     u8 head_00[8];
-    Fn801BD748Item items_08[1];
-} Fn801BD748Buffer;
+    DiscoveryListBuildSortedItem items_08[1];
+} DiscoveryListBuildSortedBuffer;
 
-typedef struct Fn801BD748Owner {
+typedef struct DiscoveryListBuildSortedOwner {
     u8 pad_00[0x34];
-    Fn801BD748Buffer *buffer_2C;
-} Fn801BD748Owner;
+    DiscoveryListBuildSortedBuffer *buffer_2C;
+} DiscoveryListBuildSortedOwner;
 
-typedef struct Fn801BDAC8Item {
+typedef struct DiscoveryListBuildSortedStageItem {
     s8 stage_00;
     s8 flag_01;
     s16 index_02;
     s16 order_04;
-} Fn801BDAC8Item;
+} DiscoveryListBuildSortedStageItem;
 
-typedef struct Fn801BDAC8Buffer {
+typedef struct DiscoveryListBuildSortedStageBuffer {
     u32 level_00;
     s16 rows_04;
     s16 count_06;
-    Fn801BDAC8Item items_08[1];
-} Fn801BDAC8Buffer;
+    DiscoveryListBuildSortedStageItem items_08[1];
+} DiscoveryListBuildSortedStageBuffer;
 
-typedef struct Fn801BDAC8Owner {
+typedef struct DiscoveryListBuildSortedStageOwner {
     u8 pad_00[0x34];
-    Fn801BDAC8Buffer *buffer_2C;
-} Fn801BDAC8Owner;
+    DiscoveryListBuildSortedStageBuffer *buffer_2C;
+} DiscoveryListBuildSortedStageOwner;
 
-typedef struct Fn801BDEF4Entry {
+typedef struct DiscoveryEntryTextEntry {
     u8 pad_00[0x0E];
     u8 low_0E;
     u8 high_0F;
@@ -90,9 +85,9 @@ typedef struct Fn801BDEF4Entry {
     s32 text_1C;
     s32 text_20;
     u8 pad_24[4];
-} Fn801BDEF4Entry;
+} DiscoveryEntryTextEntry;
 
-typedef struct Fn801BE17CEntry {
+typedef struct DiscoveryChooseDescriptionEntry {
     GuestPtr base_00;
     GuestPtr unlocked_04;
     GuestPtr ranked_08;
@@ -100,39 +95,39 @@ typedef struct Fn801BE17CEntry {
     u8 threshold_0E;
     u8 threshold_0F;
     u8 pad_10[0x18];
-} Fn801BE17CEntry;
+} DiscoveryChooseDescriptionEntry;
 
-typedef struct Fn801BE2F0Entry {
+typedef struct DiscoveryItemFillRankEntry {
     u8 pad_00[0x0E];
     u8 threshold_0E;
     u8 threshold_0F;
     u32 cost_10;
     u32 cost_14;
     u8 pad_18[0x10];
-} Fn801BE2F0Entry;
+} DiscoveryItemFillRankEntry;
 
-typedef struct Fn801BE2F0Item {
+typedef struct DiscoveryItemFillRankItem {
     s8 rank_00;
     u8 available_01;
     s16 id_02;
-} Fn801BE2F0Item;
+} DiscoveryItemFillRankItem;
 
-typedef struct Fn801BE468Entry {
+typedef struct DiscoveryFlagsRefreshEntry {
     u8 pad_00[0x0C];
     u16 required_0C;
     u8 threshold_0E;
     u8 threshold_0F;
     u8 pad_10[0x18];
-} Fn801BE468Entry;
+} DiscoveryFlagsRefreshEntry;
 
-typedef struct Fn801BE608Row {
+typedef struct DiscoveryRankForLevelRow {
     char pad_00[0x0E];
     u8 upper_0E;
     u8 lower_0F;
     char pad_10[0x18];
-} Fn801BE608Row;
+} DiscoveryRankForLevelRow;
 
-typedef struct Fn801BE670Data {
+typedef struct ShopScreenTaskStepData {
     u8 field_00;
     u8 field_01;
     u8 field_02;
@@ -152,9 +147,9 @@ typedef struct Fn801BE670Data {
     GuestPtr field_208;
     GuestPtr field_20c;
     GuestPtr field_210;
-} Fn801BE670Data;
+} ShopScreenTaskStepData;
 
-typedef struct Fn801BE670 {
+typedef struct ShopScreenTaskStepRecord {
     u8 pad_00[0x14];
     s32 field_14;
     u8 flags18;
@@ -163,73 +158,73 @@ typedef struct Fn801BE670 {
     s32 field_1c;
     u8 pad_20[4];
     void *field_24;
-} Fn801BE670;
+} ShopScreenTaskStepRecord;
 
-typedef struct Fn801BEB10Payload2C {
+typedef struct ShopScreenCreateTaskPayload2C {
     u32 field_00;
     u16 field_04;
     u16 field_06;
-} Fn801BEB10Payload2C;
+} ShopScreenCreateTaskPayload2C;
 
-typedef struct Fn801BECA8Resource {
+typedef struct ShopScreenFourChoiceMenuResource {
     u8 pad_00[0x40];
     u8 active_40;
-} Fn801BECA8Resource;
+} ShopScreenFourChoiceMenuResource;
 
-typedef struct Fn801BECA8ResourceWrap {
+typedef struct ShopScreenFourChoiceMenuResourceWrap {
     u8 pad_00[0x30];
-    Fn801BECA8Resource *resource_28;
-} Fn801BECA8ResourceWrap;
+    ShopScreenFourChoiceMenuResource *resource_28;
+} ShopScreenFourChoiceMenuResourceWrap;
 
-typedef struct Fn801BECA8Data {
+typedef struct ShopScreenFourChoiceMenuData {
     u8 field_00;
     u8 selection_01;
     u8 state_02;
     u8 field_03;
     u8 pad_04[0x1F4];
-    GuestPtr resource_1F8; /* Fn801BECA8ResourceWrap */
-    GuestPtr resource_1FC; /* Fn801BECA8ResourceWrap */
+    GuestPtr resource_1F8; /* ShopScreenFourChoiceMenuResourceWrap */
+    GuestPtr resource_1FC; /* ShopScreenFourChoiceMenuResourceWrap */
     u32 field_200;
-    GuestPtr resource_204; /* Fn801BECA8ResourceWrap */
-    GuestPtr resource_208; /* Fn801BECA8ResourceWrap */
-    GuestPtr resource_20C; /* Fn801BECA8ResourceWrap */
-    GuestPtr resource_210; /* Fn801BECA8ResourceWrap */
-} Fn801BECA8Data;
+    GuestPtr resource_204; /* ShopScreenFourChoiceMenuResourceWrap */
+    GuestPtr resource_208; /* ShopScreenFourChoiceMenuResourceWrap */
+    GuestPtr resource_20C; /* ShopScreenFourChoiceMenuResourceWrap */
+    GuestPtr resource_210; /* ShopScreenFourChoiceMenuResourceWrap */
+} ShopScreenFourChoiceMenuData;
 
-typedef struct Fn801BECA8Owner {
+typedef struct ShopScreenFourChoiceMenuOwner {
     u8 pad_00[0x19];
     u8 outer_state_19;
     u8 pad_1A[0x0A];
-    Fn801BECA8Data *data_24;
-} Fn801BECA8Owner;
+    ShopScreenFourChoiceMenuData *data_24;
+} ShopScreenFourChoiceMenuOwner;
 
-typedef struct Fn801BFC84Data {
+typedef struct ShopScreenThreeChoiceMenuData {
     u8 field_00;
     u8 selection_01;
     u8 state_02;
     u8 field_03;
     u8 pad_04[0x1F4];
-    GuestPtr resource_1F8; /* Fn801BECA8ResourceWrap */
-    GuestPtr resource_1FC; /* Fn801BECA8ResourceWrap */
+    GuestPtr resource_1F8; /* ShopScreenFourChoiceMenuResourceWrap */
+    GuestPtr resource_1FC; /* ShopScreenFourChoiceMenuResourceWrap */
     u32 field_200;
-    GuestPtr resource_204; /* Fn801BECA8ResourceWrap */
-    GuestPtr resource_208; /* Fn801BECA8ResourceWrap */
-    GuestPtr resource_20C; /* Fn801BECA8ResourceWrap */
-} Fn801BFC84Data;
+    GuestPtr resource_204; /* ShopScreenFourChoiceMenuResourceWrap */
+    GuestPtr resource_208; /* ShopScreenFourChoiceMenuResourceWrap */
+    GuestPtr resource_20C; /* ShopScreenFourChoiceMenuResourceWrap */
+} ShopScreenThreeChoiceMenuData;
 
-typedef struct Fn801BFC84Owner {
+typedef struct ShopScreenThreeChoiceMenuOwner {
     u8 pad_00[0x19];
     u8 outer_state_19;
     u8 pad_1A[0x0A];
-    Fn801BFC84Data *data_24;
-} Fn801BFC84Owner;
+    ShopScreenThreeChoiceMenuData *data_24;
+} ShopScreenThreeChoiceMenuOwner;
 
-typedef struct Fn801C0814State {
+typedef struct ShopCounterSetStepState {
     u8 pad_00[0x11C];
     u32 value;
     u32 pad_120;
     u32 step;
-} Fn801C0814State;
+} ShopCounterSetStepState;
 
 typedef struct ResourcePair {
     s8 first;
@@ -241,51 +236,51 @@ typedef struct Settings {
     u8 count_2D4;
 } Settings;
 
-typedef struct Fn801C153CGear {
+typedef struct ShipSlotPartStatusGear {
     u8 pad_00[0x11];
     s8 mask_11;
     u8 pad_12[0x16];
-} Fn801C153CGear;
+} ShipSlotPartStatusGear;
 
-typedef struct Fn801C153CShipPart {
+typedef struct ShipSlotPartStatusShipPart {
     u8 pad_00[0x11];
     s8 mask_11;
     u8 slot_12;
     u8 pad_13[0x11];
-} Fn801C153CShipPart;
+} ShipSlotPartStatusShipPart;
 
-typedef struct Entry_801C16D0 {
+typedef struct ShipCannonSlotKindEntry {
     u8 pad_00[0x12];
     s8 value_12;
     u8 pad_13[0x11];
-} Entry_801C16D0;
+} ShipCannonSlotKindEntry;
 
-typedef struct Fn801C1728Stats {
+typedef struct ShopPreviewShipPartStats {
     s16 id_00;
     s16 category_02;
     s16 unknown_04;
     s16 values_06[9];
-} Fn801C1728Stats;
+} ShopPreviewShipPartStats;
 
-typedef struct Fn801C1728Work {
-    Fn801C1728Stats current_00;
+typedef struct ShopPreviewShipPartWork {
+    ShopPreviewShipPartStats current_00;
     u32 current_colors_18[9];
-    Fn801C1728Stats next_3C;
+    ShopPreviewShipPartStats next_3C;
     u32 next_colors_54[9];
-    Fn801C1728Stats scratch_78;
-    Fn801C1728Stats scratch_90;
-} Fn801C1728Work;
+    ShopPreviewShipPartStats scratch_78;
+    ShopPreviewShipPartStats scratch_90;
+} ShopPreviewShipPartWork;
 
-typedef struct Fn801C1728Menu {
+typedef struct ShopPreviewShipPartMenu {
     u8 pad_000[0x270];
-    Fn801C1728Work works_270[4];
-} Fn801C1728Menu;
+    ShopPreviewShipPartWork works_270[4];
+} ShopPreviewShipPartMenu;
 
-typedef struct Fn801C1728Party {
+typedef struct ShopPreviewShipPartParty {
     u8 pad_0000[0x1580];
     s16 weapons_1580[5];
     s16 accessories_158A[4];
-} Fn801C1728Party;
+} ShopPreviewShipPartParty;
 
 typedef struct SourceEntry {
     s16 value_00;
@@ -316,19 +311,19 @@ typedef struct InputState {
     s16 second_22[3];
 } InputState;
 
-typedef struct Fn801C1FC0ItemState {
+typedef struct ShopPreviewMemberEquipmentItemState {
     s16 id;
     s16 category;
     s16 value_4;
     s16 values[7];
     u8 pad_14[4];
-} Fn801C1FC0ItemState;
+} ShopPreviewMemberEquipmentItemState;
 
-typedef struct Fn801C1FC0Output {
+typedef struct ShopPreviewMemberEquipmentOutput {
     u8 index;
     u8 pad_01[3];
-    Fn801C1FC0ItemState primary;
-    Fn801C1FC0ItemState secondary;
+    ShopPreviewMemberEquipmentItemState primary;
+    ShopPreviewMemberEquipmentItemState secondary;
     s16 selected_id;
     u8 pad_36[2];
     s16 special;
@@ -341,7 +336,7 @@ typedef struct Fn801C1FC0Output {
     s16 baseline[7];
     u8 pad_7C[4];
     u32 reverse_colors[7];
-} Fn801C1FC0Output;
+} ShopPreviewMemberEquipmentOutput;
 
 typedef struct Stats {
       s16 id, category, unknown;
@@ -355,35 +350,35 @@ typedef struct Item {
       char pad1A[0xA];
 } Item;
 
-typedef struct Fn801C2E48State {
+typedef struct ShopFillEquipmentStatsState {
     s16 id;
     s16 category;
     s16 value_4;
     s16 values[7];
-} Fn801C2E48State;
+} ShopFillEquipmentStatsState;
 
 typedef struct ResourceState {
     u8 pad_00[0x46];
     u16 state_46;
 } ResourceState;
 
-typedef struct Fn801C2FA0State {
+typedef struct ShopAnyChildVisualActiveState {
     u8 pad_000[0x1F8];
     GuestPtr tasks_1F8[19];
-} Fn801C2FA0State;
+} ShopAnyChildVisualActiveState;
 
-_Static_assert(__builtin_offsetof(Fn801BD5A4Model, records_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn801BD5A4Record, textures_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn801BE670Data, field_12c) == 0x12C, "the state keeps retail layout (shop_screen_create_task)");
-_Static_assert(__builtin_offsetof(Fn801BE670Data, field_1f4) == 0x1F4, "the first task word is +0x1F4");
-_Static_assert(__builtin_offsetof(Fn801BE670Data, field_210) == 0x210, "task word 6 is +0x210");
-_Static_assert(__builtin_offsetof(Fn801BECA8ResourceWrap, resource_28) == __builtin_offsetof(SkiesTask, slots[1]), "a child's visual is task slot 1 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801BECA8Data, resource_1F8) == 0x1F8, "the state's task words start at +0x1F8");
-_Static_assert(__builtin_offsetof(Fn801BECA8Data, resource_210) == 0x210, "the last task word this menu uses");
-_Static_assert(__builtin_offsetof(Fn801BFC84Data, resource_1F8) == 0x1F8, "the state's task words start at +0x1F8");
-_Static_assert(__builtin_offsetof(Fn801BFC84Data, resource_20C) == 0x20C, "the last task word this menu uses");
+_Static_assert(__builtin_offsetof(WantedListReleaseResourcesModel, records_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(WantedListReleaseResourcesRecord, textures_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
+_Static_assert(__builtin_offsetof(ShopScreenTaskStepData, field_12c) == 0x12C, "the state keeps retail layout (shop_screen_create_task)");
+_Static_assert(__builtin_offsetof(ShopScreenTaskStepData, field_1f4) == 0x1F4, "the first task word is +0x1F4");
+_Static_assert(__builtin_offsetof(ShopScreenTaskStepData, field_210) == 0x210, "task word 6 is +0x210");
+_Static_assert(__builtin_offsetof(ShopScreenFourChoiceMenuResourceWrap, resource_28) == __builtin_offsetof(SkiesTask, slots[1]), "a child's visual is task slot 1 (task.h)");
+_Static_assert(__builtin_offsetof(ShopScreenFourChoiceMenuData, resource_1F8) == 0x1F8, "the state's task words start at +0x1F8");
+_Static_assert(__builtin_offsetof(ShopScreenFourChoiceMenuData, resource_210) == 0x210, "the last task word this menu uses");
+_Static_assert(__builtin_offsetof(ShopScreenThreeChoiceMenuData, resource_1F8) == 0x1F8, "the state's task words start at +0x1F8");
+_Static_assert(__builtin_offsetof(ShopScreenThreeChoiceMenuData, resource_20C) == 0x20C, "the last task word this menu uses");
 _Static_assert(__builtin_offsetof(InputState, second_22) == 0x22, "the save data keeps retail layout");
-_Static_assert(__builtin_offsetof(Fn801C2FA0State, tasks_1F8) == 0x1F8, "the state's task words start at +0x1F8");
+_Static_assert(__builtin_offsetof(ShopAnyChildVisualActiveState, tasks_1F8) == 0x1F8, "the state's task words start at +0x1F8");
 
 extern char lbl_802C39A0[];
 extern char lbl_802C39B8[];
@@ -392,9 +387,9 @@ extern ResourcePair lbl_802C3AB0[];
 extern char lbl_802C3AE8[];
 extern char lbl_802C3B14[];
 extern const char lbl_802C3B44[];
-extern Fn801C153CShipPart ship_cannon_records[];
-extern Fn801C153CGear ship_accessory_records[];
-extern Fn801BD748Entry discovery_entries[];
+extern ShipSlotPartStatusShipPart ship_cannon_records[];
+extern ShipSlotPartStatusGear ship_accessory_records[];
+extern DiscoveryListBuildSortedEntry discovery_entries[];
 extern unsigned char lbl_802EE634[];
 extern u16 lbl_8030A2F4[];
 extern u8 party_derived_stats[];
@@ -402,7 +397,7 @@ extern u32 event_flag_bits[];
 extern void *lbl_803471A8;
 extern void *lbl_803471AC;
 extern void *lbl_803471B0;
-extern Fn801BD5A4Model *lbl_803471B4;
+extern WantedListReleaseResourcesModel *lbl_803471B4;
 extern SkiesTask *shop_screen_task;
 extern void *lbl_803471C0;
 extern u16 lbl_803473BC;
@@ -414,21 +409,21 @@ extern const u8 lbl_8034BAC0[];
 extern const f32 lbl_8034BB80;
 extern const f32 lbl_8034BBA0;
 
-extern void shop_buy_and_equip_menu(Fn801BE670 *owner);
+extern void shop_buy_and_equip_menu(ShopScreenTaskStepRecord *owner);
 extern void *shop_create_backdrop_task(void *owner);
 extern void *shop_description_window_create(void *owner, s32 index, f32 value);
 extern void *shop_create_detail_window(void *owner);
 extern void *shop_gold_window_create(void *owner);
-extern void shop_item_transaction_menu(Fn801BE670 *owner);
-extern void shop_item_exchange_menu(Fn801BE670 *owner);
-extern void shop_buy_menu_task(Fn801BE670 *owner);
-extern void shop_wanted_poster_view(Fn801BE670 *owner);
-extern void shop_wanted_list_choice(Fn801BE670 *owner);
+extern void shop_item_transaction_menu(ShopScreenTaskStepRecord *owner);
+extern void shop_item_exchange_menu(ShopScreenTaskStepRecord *owner);
+extern void shop_buy_menu_task(ShopScreenTaskStepRecord *owner);
+extern void shop_wanted_poster_view(ShopScreenTaskStepRecord *owner);
+extern void shop_wanted_list_choice(ShopScreenTaskStepRecord *owner);
 extern void panel_record_finish_animation(PanelRecord *record);
-extern void panel_record_set_animation_state(Fn801BECA8Resource *resource, s32 command, s32 subcode);
-extern s32 panel_record_is_animating(Fn801BECA8Resource *resource);
-extern void panel_record_start_transition(Fn801BECA8Resource *resource, s32 command, f32 value, s32 subcode);
-extern void panel_record_start_y_move(Fn801BECA8Resource *resource, s32 command, f32 value, s32 subcode);
+extern void panel_record_set_animation_state(ShopScreenFourChoiceMenuResource *resource, s32 command, s32 subcode);
+extern s32 panel_record_is_animating(ShopScreenFourChoiceMenuResource *resource);
+extern void panel_record_start_transition(ShopScreenFourChoiceMenuResource *resource, s32 command, f32 value, s32 subcode);
+extern void panel_record_start_y_move(ShopScreenFourChoiceMenuResource *resource, s32 command, f32 value, s32 subcode);
 extern void shop_release_child_task_slot(void *owner, u16 index);
 extern void menu_texture_table_set(void);
 extern void menu_texture_table_release(void);
@@ -440,17 +435,17 @@ extern void fade_start_from_black(f32 value);
 extern void fade_start_to_black(f32 value);
 extern void sprite_file_release_table(void *arg0);
 extern void sprite_file_index(void *arg0, void *arg1);
-extern Fn801BD5A4Model *model_load_register_textures(void *arg0);
+extern WantedListReleaseResourcesModel *model_load_register_textures(void *arg0);
 extern void debug_print_compiled_out(const char *format, ...);
 extern void words_copy_block(void *dst, void *src, s32 size);
-extern Fn801BD644Archive *arena_allocate_or_move_list0(Fn801BD644Archive *archive, s32 size);
+extern DiscoveryArchive *arena_allocate_or_move_list0(DiscoveryArchive *archive, s32 size);
 extern void arena_free_list0_clone(void *arg0);
 extern void *arena_allocate_counted_flagged_list0(s32 heap, s32 size);
 extern void *arena_allocate_tracked(s32 size);
-extern s32 archive_total_size(Fn801BD644Archive *archive);
-extern s32 archive_member_size(Fn801BD644Archive *archive, s32 index);
-extern void *archive_member_data(Fn801BD644Archive *archive, s32 index);
-extern Fn801BD644Archive *archive_load_whole(char *path);
+extern s32 archive_total_size(DiscoveryArchive *archive);
+extern s32 archive_member_size(DiscoveryArchive *archive, s32 index);
+extern void *archive_member_data(DiscoveryArchive *archive, s32 index);
+extern DiscoveryArchive *archive_load_whole(char *path);
 extern s16 inventory_item_value_by_kind(int,int);
 extern s32 equipment_check_usable(s32 index, s16 id);
 extern s8 inventory_owned_count(s32 id);
@@ -474,19 +469,19 @@ extern void texture_cache_register_list(void *model);
 
 void wanted_list_release_resources(void);
 void wanted_list_load_archive(void);
-s32 discovery_list_build_sorted(Fn801BD748Owner *owner, Fn801BD748Item *list, s32 start);
-void discovery_list_build_sorted_stage(Fn801BDAC8Owner *owner);
+s32 discovery_list_build_sorted(DiscoveryListBuildSortedOwner *owner, DiscoveryListBuildSortedItem *list, s32 start);
+void discovery_list_build_sorted_stage(DiscoveryListBuildSortedStageOwner *owner);
 s32 discovery_entry_text(int index_wide, int kind_wide);
 void *discovery_choose_description(s32 id);
-void discovery_item_fill_rank(Fn801BE2F0Item *item, int mode_wide);
+void discovery_item_fill_rank(DiscoveryItemFillRankItem *item, int mode_wide);
 void discovery_flags_refresh(void);
 s32 discovery_rank_for_level(int index_wide);
-void shop_screen_task_step(Fn801BE670 *self);
+void shop_screen_task_step(ShopScreenTaskStepRecord *self);
 void menu_root_create_mode1(void *owner, s32 value, int mode_wide);
 void menu_root_create_mode0(void* object, void* value);
 SkiesTask *shop_screen_create_task(void *owner, s32 first, s32 value, s32 third);
-void shop_screen_four_choice_menu(Fn801BECA8Owner *owner);
-void shop_screen_three_choice_menu(Fn801BFC84Owner *owner);
+void shop_screen_four_choice_menu(ShopScreenFourChoiceMenuOwner *owner);
+void shop_screen_three_choice_menu(ShopScreenThreeChoiceMenuOwner *owner);
 void shop_counter_set_step(SkiesTask *object);
 void menu_sound_play_replacing(int index_wide);
 void *menu_sound_play(int index_wide);
@@ -511,13 +506,13 @@ void shop_row_set_weapon_element(int index_wide, int value_wide);
 u8 shop_row_weapon_element(int index_wide);
 void *item_data_row_or_blank(int id_wide);
 int shop_fill_ship_part_stats(Stats *state,int id);
-int shop_fill_equipment_stats(Fn801C2E48State *state, s32 id);
+int shop_fill_equipment_stats(ShopFillEquipmentStatsState *state, s32 id);
 int shop_any_child_visual_active(SkiesTask *owner);
 void shop_release_child_visuals(SkiesTask *owner);
 
 /* --- 0x801BD5A4: release the wanted-list resources --- */
 
-#define MODEL_TEXTURES_801BD5A4(model) HOST(((Fn801BD5A4Record *)HOST(((Fn801BD5A4Model *)(model))->records_04))->textures_20)
+#define MODEL_TEXTURES_801BD5A4(model) HOST(((WantedListReleaseResourcesRecord *)HOST(((WantedListReleaseResourcesModel *)(model))->records_04))->textures_20)
 
 /*
  * Departure from the decomp: the model file
@@ -568,7 +563,7 @@ void wanted_list_release_resources(void) {
 
 /* --- 0x801BD644: load the wanted-list archive --- */
 
-#define MODEL_TEXTURES_801BD644(model) HOST(((Fn801BD5A4Record *)HOST(((Fn801BD5A4Model *)(model))->records_04))->textures_20)
+#define MODEL_TEXTURES_801BD644(model) HOST(((WantedListReleaseResourcesRecord *)HOST(((WantedListReleaseResourcesModel *)(model))->records_04))->textures_20)
 
 /*
  * Departure from the decomp: the model file
@@ -595,7 +590,7 @@ void wanted_list_release_resources(void) {
  * resource, trims the archive and wraps entries 0 and 1.
  */
 void wanted_list_load_archive(void) {
-    Fn801BD644Archive *archive;
+    DiscoveryArchive *archive;
     void *copy;
     void *entry;
     void *first_entry;
@@ -603,27 +598,27 @@ void wanted_list_load_archive(void) {
     s32 end;
 
     archive = archive_load_whole(lbl_802C39A0);
-    (*(Fn801BD644Archive * *)&lbl_803471B0) = archive;
+    (*(DiscoveryArchive * *)&lbl_803471B0) = archive;
 
     /* size of entry 2 */
     first = archive_member_size(archive, 2);
-    end = archive_total_size((*(Fn801BD644Archive * *)&lbl_803471B0));
+    end = archive_total_size((*(DiscoveryArchive * *)&lbl_803471B0));
 
     copy = arena_allocate_tracked(first);
-    entry = archive_member_data((*(Fn801BD644Archive * *)&lbl_803471B0), 2);
+    entry = archive_member_data((*(DiscoveryArchive * *)&lbl_803471B0), 2);
     words_copy_block(copy, entry, first);
 
-    (*(Fn801BD644Archive * *)&lbl_803471B0) = arena_allocate_or_move_list0((*(Fn801BD644Archive * *)&lbl_803471B0), end - first);
+    (*(DiscoveryArchive * *)&lbl_803471B0) = arena_allocate_or_move_list0((*(DiscoveryArchive * *)&lbl_803471B0), end - first);
 
     lbl_803471B4 = model_load_register_textures(copy);
     texture_cache_register_list(MODEL_TEXTURES_801BD644(lbl_803471B4));
 
     lbl_803471AC = arena_allocate_tracked(0x14);
-    first_entry = archive_member_data((*(Fn801BD644Archive * *)&lbl_803471B0), 0);
+    first_entry = archive_member_data((*(DiscoveryArchive * *)&lbl_803471B0), 0);
     sprite_file_index(lbl_803471AC, first_entry);
 
     lbl_803471A8 = arena_allocate_tracked(0x14);
-    entry = archive_member_data((*(Fn801BD644Archive * *)&lbl_803471B0), 1);
+    entry = archive_member_data((*(DiscoveryArchive * *)&lbl_803471B0), 1);
     sprite_file_index(lbl_803471A8, entry);
 }
 
@@ -659,7 +654,7 @@ static inline s8 fn_801BD748_stage(int index_wide)
     return stage;
 }
 
-s32 discovery_list_build_sorted(Fn801BD748Owner *owner, Fn801BD748Item *list, s32 start)
+s32 discovery_list_build_sorted(DiscoveryListBuildSortedOwner *owner, DiscoveryListBuildSortedItem *list, s32 start)
 {
     s32 i;
     s32 count;
@@ -743,13 +738,13 @@ static inline s8 fn_801BDAC8_stage(int index_wide)
     return stage;
 }
 
-void discovery_list_build_sorted_stage(Fn801BDAC8Owner *owner)
+void discovery_list_build_sorted_stage(DiscoveryListBuildSortedStageOwner *owner)
 {
     s32 a;
     s32 i;
     s32 count;
     s32 total;
-    Fn801BDAC8Item *list;
+    DiscoveryListBuildSortedStageItem *list;
     s32 b;
     s16 index;
     s16 order;
@@ -822,9 +817,9 @@ static inline s8 fn_801BDEF4_stage(int index_wide)
         return -1;
     }
     stage = 0;
-    if (level >= ((Fn801BDEF4Entry *)&discovery_entries)[index].low_0E) {
+    if (level >= ((DiscoveryEntryTextEntry *)&discovery_entries)[index].low_0E) {
         stage = 2;
-    } else if (level >= ((Fn801BDEF4Entry *)&discovery_entries)[index].high_0F) {
+    } else if (level >= ((DiscoveryEntryTextEntry *)&discovery_entries)[index].high_0F) {
         stage = 1;
     }
     return stage;
@@ -848,29 +843,29 @@ s32 discovery_entry_text(int index_wide, int kind_wide)
 { u16 index = (u16)index_wide; u16 kind = (u16)kind_wide; /* skies: narrowed on entry, as on PowerPC */
     if (kind == 0) {
         if (fn_801BDEF4_flag(0xBAE + index)) {
-            return ((Fn801BDEF4Entry *)&discovery_entries)[index].text_10;
+            return ((DiscoveryEntryTextEntry *)&discovery_entries)[index].text_10;
         }
         if (fn_801BDEF4_flag(0xC62 + index)) {
-            return ((Fn801BDEF4Entry *)&discovery_entries)[index].text_10;
+            return ((DiscoveryEntryTextEntry *)&discovery_entries)[index].text_10;
         }
         switch (fn_801BDEF4_stage(index)) {
         case 0:
         case 1:
-            return ((Fn801BDEF4Entry *)&discovery_entries)[index].text_14;
+            return ((DiscoveryEntryTextEntry *)&discovery_entries)[index].text_14;
         case 2:
-            return ((Fn801BDEF4Entry *)&discovery_entries)[index].text_10;
+            return ((DiscoveryEntryTextEntry *)&discovery_entries)[index].text_10;
         }
     } else {
         if (fn_801BDEF4_flag(0xBAE + index)) {
-            return ((Fn801BDEF4Entry *)&discovery_entries)[index].text_18;
+            return ((DiscoveryEntryTextEntry *)&discovery_entries)[index].text_18;
         }
         switch (fn_801BDEF4_stage(index)) {
         case 0:
-            return ((Fn801BDEF4Entry *)&discovery_entries)[index].text_20;
+            return ((DiscoveryEntryTextEntry *)&discovery_entries)[index].text_20;
         case 1:
-            return ((Fn801BDEF4Entry *)&discovery_entries)[index].text_1C;
+            return ((DiscoveryEntryTextEntry *)&discovery_entries)[index].text_1C;
         case 2:
-            return ((Fn801BDEF4Entry *)&discovery_entries)[index].text_1C;
+            return ((DiscoveryEntryTextEntry *)&discovery_entries)[index].text_1C;
         }
     }
     return 0;
@@ -915,9 +910,9 @@ static inline s32 fn_801BE17C_rank(int id_wide)
         return -1;
     }
     result = 0;
-    if (level >= ((Fn801BE17CEntry *)&discovery_entries)[id].threshold_0E) {
+    if (level >= ((DiscoveryChooseDescriptionEntry *)&discovery_entries)[id].threshold_0E) {
         result = 2;
-    } else if (level >= ((Fn801BE17CEntry *)&discovery_entries)[id].threshold_0F) {
+    } else if (level >= ((DiscoveryChooseDescriptionEntry *)&discovery_entries)[id].threshold_0F) {
         result = 1;
     }
     return result;
@@ -928,19 +923,19 @@ void *discovery_choose_description(s32 id)
     s8 rank;
 
     if (fn_801BE17C_flag(index + 0xBAE)) {
-        return HOST(((Fn801BE17CEntry *)&discovery_entries)[index].unlocked_04);
+        return HOST(((DiscoveryChooseDescriptionEntry *)&discovery_entries)[index].unlocked_04);
     }
     if (fn_801BE17C_flag(index + 0xC62)) {
-        return HOST(((Fn801BE17CEntry *)&discovery_entries)[index].unlocked_04);
+        return HOST(((DiscoveryChooseDescriptionEntry *)&discovery_entries)[index].unlocked_04);
     }
     rank = fn_801BE17C_rank((s16)id);
     switch (rank) {
     case 0:
-        return HOST(((Fn801BE17CEntry *)&discovery_entries)[(u16)id].base_00);
+        return HOST(((DiscoveryChooseDescriptionEntry *)&discovery_entries)[(u16)id].base_00);
     case 1:
-        return HOST(((Fn801BE17CEntry *)&discovery_entries)[(u16)id].ranked_08);
+        return HOST(((DiscoveryChooseDescriptionEntry *)&discovery_entries)[(u16)id].ranked_08);
     case 2:
-        return HOST(((Fn801BE17CEntry *)&discovery_entries)[(u16)id].ranked_08);
+        return HOST(((DiscoveryChooseDescriptionEntry *)&discovery_entries)[(u16)id].ranked_08);
     }
     return 0;
 }
@@ -965,9 +960,9 @@ static inline s32 fn_801BE2F0_rank(int id_wide)
         return -1;
     }
     result = 0;
-    if (level >= ((Fn801BE2F0Entry *)&discovery_entries)[id].threshold_0E) {
+    if (level >= ((DiscoveryItemFillRankEntry *)&discovery_entries)[id].threshold_0E) {
         result = 2;
-    } else if (level >= ((Fn801BE2F0Entry *)&discovery_entries)[id].threshold_0F) {
+    } else if (level >= ((DiscoveryItemFillRankEntry *)&discovery_entries)[id].threshold_0F) {
         result = 1;
     }
     return result;
@@ -985,7 +980,7 @@ static inline s32 fn_801BE2F0_rank(int id_wide)
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-void discovery_item_fill_rank(Fn801BE2F0Item *item, int mode_wide)
+void discovery_item_fill_rank(DiscoveryItemFillRankItem *item, int mode_wide)
 { u8 mode = (u8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
     s8 rank;
     u32 required;
@@ -998,10 +993,10 @@ void discovery_item_fill_rank(Fn801BE2F0Item *item, int mode_wide)
             item->available_01 = 1;
             return;
         case 1:
-            required = ((Fn801BE2F0Entry *)&discovery_entries)[item->id_02].cost_14;
+            required = ((DiscoveryItemFillRankEntry *)&discovery_entries)[item->id_02].cost_14;
             goto check;
         case 2:
-            required = ((Fn801BE2F0Entry *)&discovery_entries)[item->id_02].cost_10;
+            required = ((DiscoveryItemFillRankEntry *)&discovery_entries)[item->id_02].cost_10;
         check:
             if (fn_801BE2F0_flag(item->id_02 + 0xC08) || fn_801BE2F0_flag(item->id_02 + 0xC62)) {
                 item->available_01 = 1;
@@ -1041,7 +1036,7 @@ static inline void fn_801BE468_clear(u32 bit)
 static inline s32 fn_801BE468_rank(int id_wide, int level_wide)
 { s16 id = (s16)id_wide; u8 level = (u8)level_wide; /* skies: narrowed on entry, as on PowerPC */
     s8 rank;
-    Fn801BE468Entry *entry;
+    DiscoveryFlagsRefreshEntry *entry;
 
     if (id == -1) {
         return -1;
@@ -1049,7 +1044,7 @@ static inline s32 fn_801BE468_rank(int id_wide, int level_wide)
     if (level >= 0x18) {
         return -1;
     }
-    entry = &((Fn801BE468Entry *)&discovery_entries)[id];
+    entry = &((DiscoveryFlagsRefreshEntry *)&discovery_entries)[id];
     rank = 0;
     if (level >= entry->threshold_0E) {
         rank = 2;
@@ -1101,7 +1096,7 @@ void discovery_flags_refresh(void)
         return;
     }
     for (i = 0; i < 0x58; i++) {
-        required = ((Fn801BE468Entry *)&discovery_entries)[i].required_0C;
+        required = ((DiscoveryFlagsRefreshEntry *)&discovery_entries)[i].required_0C;
         if (!fn_801BE468_flag(i + 0xC62)) {
             if (level >= required) {
                 fn_801BE468_set(i + 0xBAE);
@@ -1126,9 +1121,9 @@ static inline s32 row_level_rank(int index_wide)
         return -1;
     }
     result = 0;
-    if (level >= ((Fn801BE608Row *)&discovery_entries)[index].upper_0E) {
+    if (level >= ((DiscoveryRankForLevelRow *)&discovery_entries)[index].upper_0E) {
         result = 2;
-    } else if (level >= ((Fn801BE608Row *)&discovery_entries)[index].lower_0F) {
+    } else if (level >= ((DiscoveryRankForLevelRow *)&discovery_entries)[index].lower_0F) {
         result = 1;
     }
     return result;
@@ -1173,7 +1168,7 @@ s32 discovery_rank_for_level(int index_wide)
  * and clears shop_screen_task and shop_screen_open.
  */
 
-void shop_screen_task_step(Fn801BE670 *self) {
+void shop_screen_task_step(ShopScreenTaskStepRecord *self) {
     u32 index;
 
     switch (self->state19) {
@@ -1199,10 +1194,10 @@ void shop_screen_task_step(Fn801BE670 *self) {
         menu_resource_root_load(lbl_802C39B8);
         menu_texture_table_set();
         self->field_1c = 0;
-        ((Fn801BE670Data *)self->field_24)->field_12c = 0;
-        ((Fn801BE670Data *)self->field_24)->field_11c = 0;
-        ((Fn801BE670Data *)self->field_24)->field_120 = 0;
-        ((Fn801BE670Data *)self->field_24)->field_1f4 = GUEST(shop_create_backdrop_task(self));
+        ((ShopScreenTaskStepData *)self->field_24)->field_12c = 0;
+        ((ShopScreenTaskStepData *)self->field_24)->field_11c = 0;
+        ((ShopScreenTaskStepData *)self->field_24)->field_120 = 0;
+        ((ShopScreenTaskStepData *)self->field_24)->field_1f4 = GUEST(shop_create_backdrop_task(self));
         sound_slots_pause();
         fade_start_from_black(8.0f);
         self->state19 = 4;
@@ -1214,26 +1209,26 @@ void shop_screen_task_step(Fn801BE670 *self) {
         switch (lbl_803473BF) {
         case 0:
             self->state19 = 5;
-            ((Fn801BE670Data *)self->field_24)->field_1f8 = GUEST(shop_create_detail_window(self));
-            ((Fn801BE670Data *)self->field_24)->field_1fc = GUEST(shop_gold_window_create(self));
-            ((Fn801BE670Data *)self->field_24)->field_204 = GUEST(shop_description_window_create(self, 0, 148.0f));
-            ((Fn801BE670Data *)self->field_24)->field_208 = GUEST(shop_description_window_create(self, 1, 212.0f));
-            ((Fn801BE670Data *)self->field_24)->field_20c = GUEST(shop_description_window_create(self, 2, 276.0f));
-            ((Fn801BE670Data *)self->field_24)->field_01 = 0;
-            ((Fn801BE670Data *)self->field_24)->field_02 = 0;
-            ((Fn801BE670Data *)self->field_24)->field_06 = 0x50;
+            ((ShopScreenTaskStepData *)self->field_24)->field_1f8 = GUEST(shop_create_detail_window(self));
+            ((ShopScreenTaskStepData *)self->field_24)->field_1fc = GUEST(shop_gold_window_create(self));
+            ((ShopScreenTaskStepData *)self->field_24)->field_204 = GUEST(shop_description_window_create(self, 0, 148.0f));
+            ((ShopScreenTaskStepData *)self->field_24)->field_208 = GUEST(shop_description_window_create(self, 1, 212.0f));
+            ((ShopScreenTaskStepData *)self->field_24)->field_20c = GUEST(shop_description_window_create(self, 2, 276.0f));
+            ((ShopScreenTaskStepData *)self->field_24)->field_01 = 0;
+            ((ShopScreenTaskStepData *)self->field_24)->field_02 = 0;
+            ((ShopScreenTaskStepData *)self->field_24)->field_06 = 0x50;
             break;
         case 1:
             self->state19 = 5;
-            ((Fn801BE670Data *)self->field_24)->field_1f8 = GUEST(shop_create_detail_window(self));
-            ((Fn801BE670Data *)self->field_24)->field_1fc = GUEST(shop_gold_window_create(self));
-            ((Fn801BE670Data *)self->field_24)->field_204 = GUEST(shop_description_window_create(self, 3, 148.0f));
-            ((Fn801BE670Data *)self->field_24)->field_208 = GUEST(shop_description_window_create(self, 4, 212.0f));
-            ((Fn801BE670Data *)self->field_24)->field_20c = GUEST(shop_description_window_create(self, 5, 276.0f));
-            ((Fn801BE670Data *)self->field_24)->field_210 = GUEST(shop_description_window_create(self, 2, lbl_8034BB80));
-            ((Fn801BE670Data *)self->field_24)->field_01 = 0;
-            ((Fn801BE670Data *)self->field_24)->field_02 = 0;
-            ((Fn801BE670Data *)self->field_24)->field_06 = 0x50;
+            ((ShopScreenTaskStepData *)self->field_24)->field_1f8 = GUEST(shop_create_detail_window(self));
+            ((ShopScreenTaskStepData *)self->field_24)->field_1fc = GUEST(shop_gold_window_create(self));
+            ((ShopScreenTaskStepData *)self->field_24)->field_204 = GUEST(shop_description_window_create(self, 3, 148.0f));
+            ((ShopScreenTaskStepData *)self->field_24)->field_208 = GUEST(shop_description_window_create(self, 4, 212.0f));
+            ((ShopScreenTaskStepData *)self->field_24)->field_20c = GUEST(shop_description_window_create(self, 5, 276.0f));
+            ((ShopScreenTaskStepData *)self->field_24)->field_210 = GUEST(shop_description_window_create(self, 2, lbl_8034BB80));
+            ((ShopScreenTaskStepData *)self->field_24)->field_01 = 0;
+            ((ShopScreenTaskStepData *)self->field_24)->field_02 = 0;
+            ((ShopScreenTaskStepData *)self->field_24)->field_06 = 0x50;
             discovery_flags_refresh();
             break;
         case 2:
@@ -1280,8 +1275,8 @@ void shop_screen_task_step(Fn801BE670 *self) {
         for (index = 0; index < 0x13; index++) {
             shop_release_child_task_slot(self, (u16)index);
         }
-        ((SkiesTask *)HOST(((Fn801BE670Data *)self->field_24)->field_1f4))->flags |= 0x40;
-        ((Fn801BE670Data *)self->field_24)->field_1f4 = 0;
+        ((SkiesTask *)HOST(((ShopScreenTaskStepData *)self->field_24)->field_1f4))->flags |= 0x40;
+        ((ShopScreenTaskStepData *)self->field_24)->field_1f4 = 0;
         menu_restore_field_view();
         sound_sequences_apply_levels();
         menu_resource_root_release();
@@ -1340,9 +1335,9 @@ SkiesTask *shop_screen_create_task(void *owner, s32 first, s32 value, s32 third)
     shop_screen_task->slots[3] = arena_allocate_counted_flagged_list0(1, 0x6cc);
     shop_screen_task->slots[1] = arena_allocate_counted_flagged_list0(1, 0x5b8);
 
-    ((Fn801BEB10Payload2C *)shop_screen_task->slots[2])->field_00 = 0;
-    ((Fn801BEB10Payload2C *)shop_screen_task->slots[2])->field_04 = 0;
-    ((Fn801BEB10Payload2C *)shop_screen_task->slots[2])->field_06 = 0;
+    ((ShopScreenCreateTaskPayload2C *)shop_screen_task->slots[2])->field_00 = 0;
+    ((ShopScreenCreateTaskPayload2C *)shop_screen_task->slots[2])->field_04 = 0;
+    ((ShopScreenCreateTaskPayload2C *)shop_screen_task->slots[2])->field_06 = 0;
     for (i = 0; i < 19; i++) {
         SHOP_STATE(shop_screen_task)->tasks_1F8[i] = 0;
     }
@@ -1355,7 +1350,7 @@ SkiesTask *shop_screen_create_task(void *owner, s32 first, s32 value, s32 third)
 
 /* --- 0x801BECA8: the shop screen's four-choice menu --- */
 
-#define RESOURCE_801BECA8(data_801BECA8, member) (((Fn801BECA8ResourceWrap *)HOST((data_801BECA8)->member))->resource_28)
+#define RESOURCE_801BECA8(data_801BECA8, member) (((ShopScreenFourChoiceMenuResourceWrap *)HOST((data_801BECA8)->member))->resource_28)
 
 #define data_801BECA8 (owner->data_24)
 
@@ -1376,7 +1371,7 @@ SkiesTask *shop_screen_create_task(void *owner, s32 first, s32 value, s32 third)
 
 /* A child task (task.h): its visual is slot 1, retail +0x28, host +0x30. */
 
-void shop_screen_four_choice_menu(Fn801BECA8Owner *owner)
+void shop_screen_four_choice_menu(ShopScreenFourChoiceMenuOwner *owner)
 {
     u16 command;
 
@@ -1688,7 +1683,7 @@ confirm_selection:
 
 /* --- 0x801BFC84: the shop screen's three-choice menu --- */
 
-#define RESOURCE_801BFC84(data_801BFC84, member) (((Fn801BECA8ResourceWrap *)HOST((data_801BFC84)->member))->resource_28)
+#define RESOURCE_801BFC84(data_801BFC84, member) (((ShopScreenFourChoiceMenuResourceWrap *)HOST((data_801BFC84)->member))->resource_28)
 
 #define data_801BFC84 (owner->data_24)
 
@@ -1709,7 +1704,7 @@ confirm_selection:
 
 /* A child task (task.h): its visual is slot 1, retail +0x28, host +0x30. */
 
-void shop_screen_three_choice_menu(Fn801BFC84Owner *owner)
+void shop_screen_three_choice_menu(ShopScreenThreeChoiceMenuOwner *owner)
 {
     u16 command;
 
@@ -1982,7 +1977,7 @@ confirm_selection:
  */
 void shop_counter_set_step(SkiesTask *object)
 {
-    Fn801C0814State *state = ((Fn801C0814State *)TASK_SLOT0(object));
+    ShopCounterSetStepState *state = ((ShopCounterSetStepState *)TASK_SLOT0(object));
     u32 value = state->value;
 
     if (value > 1000000) {
@@ -2677,7 +2672,7 @@ int ship_cannon_slot_kind(int id)
     if (item_category(id) != 5) {
         return -1;
     }
-    return ((Entry_801C16D0 *)&ship_cannon_records)[(s16)id - 0x190].value_12;
+    return ((ShipCannonSlotKindEntry *)&ship_cannon_records)[(s16)id - 0x190].value_12;
 }
 
 /* --- 0x801C1728: preview a ship part against the one fitted --- */
@@ -2690,7 +2685,7 @@ static inline s32 fn_801C1728_kind(s32 id)
     return item_category(id);
 }
 
-static inline void fn_801C1728_common(Fn801C1728Stats *stats)
+static inline void fn_801C1728_common(ShopPreviewShipPartStats *stats)
 {
     stats->values_06[4] = SHOP_STATE(shop_screen_task)->value_112;
     stats->values_06[1] = SHOP_STATE(shop_screen_task)->value_CE;
@@ -2699,7 +2694,7 @@ static inline void fn_801C1728_common(Fn801C1728Stats *stats)
     stats->values_06[8] = SHOP_STATE(shop_screen_task)->value_116;
 }
 
-static inline void fn_801C1728_weapon_stats(Fn801C1728Stats *stats, int slot_wide)
+static inline void fn_801C1728_weapon_stats(ShopPreviewShipPartStats *stats, int slot_wide)
 { u8 slot = (u8)slot_wide; /* skies: narrowed on entry, as on PowerPC */
     stats->values_06[0] = SHOP_STATE(shop_screen_task)->parts_D8[slot].value_04;
     stats->values_06[3] = SHOP_STATE(shop_screen_task)->parts_D8[slot].value_06;
@@ -2708,7 +2703,7 @@ static inline void fn_801C1728_weapon_stats(Fn801C1728Stats *stats, int slot_wid
     fn_801C1728_common(stats);
 }
 
-static inline void fn_801C1728_accessory_stats(Fn801C1728Stats *stats)
+static inline void fn_801C1728_accessory_stats(ShopPreviewShipPartStats *stats)
 {
     stats->values_06[5] = 0;
     stats->values_06[6] = 0;
@@ -2759,24 +2754,24 @@ void shop_preview_ship_part(s32 id, int slot_wide)
 { u16 slot = (u16)slot_wide; /* skies: narrowed on entry, as on PowerPC */
     u16 index;
     s16 previous;
-    Fn801C1728Work *work;
+    ShopPreviewShipPartWork *work;
 
     if (slot >= 4) {
         debug_print_compiled_out(lbl_802C3B14, slot);
     }
     index = slot;
-    work = &((Fn801C1728Menu *)shop_screen_task->slots[1])->works_270[index];
+    work = &((ShopPreviewShipPartMenu *)shop_screen_task->slots[1])->works_270[index];
     switch (fn_801C1728_kind(id)) {
     case 5:
         previous = fn_801C1728_weapon_id(index);
         shop_fill_ship_part_stats(&work->scratch_78, fn_801C1728_weapon_id(index));
         fn_801C1728_weapon_stats(&work->current_00, slot);
-        (*(Fn801C1728Party *)&game_progress).weapons_1580[index] = id;
+        (*(ShopPreviewShipPartParty *)&game_progress).weapons_1580[index] = id;
         ship_stats_selectors_apply_shared();
         shop_copy_ship();
         shop_fill_ship_part_stats(&work->scratch_90, id);
         fn_801C1728_weapon_stats(&work->next_3C, slot);
-        (*(Fn801C1728Party *)&game_progress).weapons_1580[index] = previous;
+        (*(ShopPreviewShipPartParty *)&game_progress).weapons_1580[index] = previous;
         ship_stats_selectors_apply_shared();
         shop_copy_ship();
         break;
@@ -2784,12 +2779,12 @@ void shop_preview_ship_part(s32 id, int slot_wide)
         previous = fn_801C1728_accessory_id(index);
         shop_fill_ship_part_stats(&work->scratch_78, fn_801C1728_accessory_id(index));
         fn_801C1728_accessory_stats(&work->current_00);
-        (*(Fn801C1728Party *)&game_progress).accessories_158A[index] = id;
+        (*(ShopPreviewShipPartParty *)&game_progress).accessories_158A[index] = id;
         ship_stats_selectors_apply_shared();
         shop_copy_ship();
         shop_fill_ship_part_stats(&work->scratch_90, id);
         fn_801C1728_accessory_stats(&work->next_3C);
-        (*(Fn801C1728Party *)&game_progress).accessories_158A[index] = previous;
+        (*(ShopPreviewShipPartParty *)&game_progress).accessories_158A[index] = previous;
         ship_stats_selectors_apply_shared();
         shop_copy_ship();
         break;
@@ -2944,7 +2939,7 @@ void shop_copy_ship(void)
 void shop_preview_member_equipment(s32 object_id, s32 raw_index)
 {
     s32 selected;
-    Fn801C1FC0Output *output;
+    ShopPreviewMemberEquipmentOutput *output;
     u16 index;
     s32 category;
 
@@ -2953,7 +2948,7 @@ void shop_preview_member_equipment(s32 object_id, s32 raw_index)
     }
 
     index = (u16)raw_index;
-    output = &((Fn801C1FC0Output *)shop_screen_task->slots[1])[index];
+    output = &((ShopPreviewMemberEquipmentOutput *)shop_screen_task->slots[1])[index];
     output->index = (u8)raw_index;
 
     if ((s16)object_id == -1) {
@@ -3137,7 +3132,7 @@ int shop_fill_ship_part_stats(Stats *state,int id)
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-int shop_fill_equipment_stats(Fn801C2E48State *state, s32 id) {
+int shop_fill_equipment_stats(ShopFillEquipmentStatsState *state, s32 id) {
     s32 category;
 
     if ((s16)id == -1) {
@@ -3218,7 +3213,7 @@ static inline int ResourceActive(void *resource) {
 }
 
 int shop_any_child_visual_active(SkiesTask *owner) {
-    Fn801C2FA0State *table = (Fn801C2FA0State *)owner->slots[0];
+    ShopAnyChildVisualActiveState *table = (ShopAnyChildVisualActiveState *)owner->slots[0];
     int index;
 
     for (index = 0; index < 19; index++) {
@@ -3257,7 +3252,7 @@ int shop_any_child_visual_active(SkiesTask *owner) {
  */
 
 void shop_release_child_visuals(SkiesTask *owner) {
-    Fn801C2FA0State *table = (Fn801C2FA0State *)owner->slots[0];
+    ShopAnyChildVisualActiveState *table = (ShopAnyChildVisualActiveState *)owner->slots[0];
     int index;
 
     for (index = 0; index < 19; index++) {

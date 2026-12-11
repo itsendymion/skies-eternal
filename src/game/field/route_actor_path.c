@@ -3,6 +3,8 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef signed short s16;
 
@@ -14,12 +16,12 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 typedef double f64;
 
-typedef struct Fn800F0D5CTask {
+typedef struct RoutePathParticlesSpawnTask {
     char pad_00[0x24];
     void *payload_24;
-} Fn800F0D5CTask;
+} RoutePathParticlesSpawnTask;
 
-typedef struct Fn800F0D5CObject {
+typedef struct RoutePathParticlesSpawnObject {
     char pad_00[0x180];
     s32 timer_180;
     char pad_184[0x04];
@@ -31,7 +33,7 @@ typedef struct Fn800F0D5CObject {
     s16 spread_202;
     s16 used_204;
     s16 max_206;
-} Fn800F0D5CObject;
+} RoutePathParticlesSpawnObject;
 
 typedef struct RouteOwner {
     char pad_000[0x100];
@@ -47,7 +49,7 @@ typedef struct RouteOwner {
     GuestPtr field_268;
 } RouteOwner;
 
-typedef struct RouteOwner_800F1010 {
+typedef struct RouteActorSetupRouteRouteOwner {
     char pad_000[0x5C];
     f32 field_05C;
     char pad_060[0xA0];
@@ -72,7 +74,7 @@ typedef struct RouteOwner_800F1010 {
     f32 field_258;
     char pad_25C[0xC];
     GuestPtr field_268;
-} RouteOwner_800F1010;
+} RouteActorSetupRouteRouteOwner;
 
 typedef struct RoutePacket {
     s8 field_03;
@@ -102,16 +104,16 @@ typedef struct MatchState {
     s16 value;
 } MatchState;
 
-typedef struct Fn800F13F0Header {
+typedef struct RouteActorMessageHandlerHeader {
     s16 count_00;
-} Fn800F13F0Header;
+} RouteActorMessageHandlerHeader;
 
-typedef struct Fn800F13F0Packet {
+typedef struct RouteActorMessageHandlerPacket {
     s32 count_00;
     u8 data_04[1];
-} Fn800F13F0Packet;
+} RouteActorMessageHandlerPacket;
 
-typedef struct Fn800F13F0Object {
+typedef struct RouteActorMessageHandlerObject {
     u8 pad_000[0x188];
     u32 flags_188;
     u8 pad_18C[0xC4];
@@ -119,13 +121,7 @@ typedef struct Fn800F13F0Object {
     u8 pad_254[8];
     GuestPtr path_25C;   /* skies: guest addresses in the retail-layout actor */
     GuestPtr packet_260;
-} Fn800F13F0Object;
-
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
+} RouteActorMessageHandlerObject;
 
 typedef struct EffectEntry {
     f32 x;
@@ -149,78 +145,35 @@ typedef struct RouteTask {
     void *route_24;
 } RouteTask;
 
-typedef struct RouteObject {
-    u8 pad_000[0x05C];
-    f32 velocity_x, velocity_y, velocity_z;
-    u8 pad_068[0x04C];
-    Vec3 position;
-    u8 pad_0C0[0x040];
-    GuestPtr saved_stack_100;
-    u8 pad_104[0x054];
-    f32 direction_x, direction_y, direction_z, field_164;
-    u8 pad_168[0x020];
-    u32 flags_188;
-    u8 pad_18C[0x078];
-    s16 field_204, field_206, field_208;
-    u8 pad_20A[0x042];
-    f32 field_24C, field_250, field_254, field_258;
-    GuestPtr field_25C;
-    u8 pad_260[8];
-    GuestPtr field_268;
-} RouteObject;
-
 typedef struct RouteData {
     void *entries_00;
     s32 field_04;
 } RouteData;
 
-typedef struct Fn800F1AD8Node {
+typedef struct RoutePathTaskNode {
     u8 pad_00[4];
     unsigned int next_04 /* guest address: void * */;
-} Fn800F1AD8Node;
+} RoutePathTaskNode;
 
-typedef struct Fn800F1AD8Model {
+typedef struct RoutePathTaskModel {
     u8 pad_00[0x14];
     u32 flags_14;
-} Fn800F1AD8Model;
+} RoutePathTaskModel;
 
-typedef struct Fn800F1AD8Scene {
+typedef struct RoutePathTaskScene {
     u8 pad_00[0x10];
-    unsigned int model_10 /* guest address: Fn800F1AD8Model * */;
+    unsigned int model_10 /* guest address: RoutePathTaskModel * */;
     u8 pad_14[0xC];
-    unsigned int resource_20 /* guest address: Fn800F1AD8Node * */;
-} Fn800F1AD8Scene;
+    unsigned int resource_20 /* guest address: RoutePathTaskNode * */;
+} RoutePathTaskScene;
 
-typedef struct Fn800F1AD8Route {
-    u8 pad_000[0x100];
-    unsigned int resource_100 /* guest address: void * */;
-    u8 pad_104[0x68];
-    s16 field_16C;
-    s16 field_16E;
-    u8 pad_170[0x18];
-    u32 flags_188;
-    u8 pad_18C[0x3C];
-    unsigned int scene_1C8 /* guest address: Fn800F1AD8Scene * */;
-    u8 pad_1CC[0x3E];
-    s16 next_state_20A;
-    u8 pad_20C[0x40];
-    f32 field_24C;
-    f32 field_250;
-    f32 field_254;
-    u8 pad_258[4];
-    unsigned int buffer_25C /* guest address: void * */;
-    unsigned int buffer_260 /* guest address: void * */;
-    u8 pad_264[4];
-    unsigned int table_268 /* guest address: void * */;
-} Fn800F1AD8Route;
-
-typedef struct Fn800F1AD8Task {
+typedef struct RoutePathTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[6];
     f32 depth_20;
-    Fn800F1AD8Route *route_24;
-} Fn800F1AD8Task;
+    FieldActor *route_24;
+} RoutePathTaskTask;
 
 _Static_assert(__builtin_offsetof(RouteOwner, field_100) == 0x100, "actor texture list slot is retail +0x100");
 _Static_assert(__builtin_offsetof(RouteOwner, flags) == 0x188, "actor flags keep retail +0x188");
@@ -228,59 +181,51 @@ _Static_assert(__builtin_offsetof(RouteOwner, field_24C) == 0x24C, "actor +0x24C
 _Static_assert(__builtin_offsetof(RouteOwner, field_25C) == 0x25C, "actor path slot is retail +0x25C");
 _Static_assert(__builtin_offsetof(RouteOwner, field_268) == 0x268, "actor texture table slot is retail +0x268");
 _Static_assert(sizeof(RouteOwner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(RouteOwner_800F1010, field_158) == 0x158 && __builtin_offsetof(RouteOwner_800F1010, flags) == 0x188 &&
-                   __builtin_offsetof(RouteOwner_800F1010, field_208) == 0x208 && __builtin_offsetof(RouteOwner_800F1010, field_268) == 0x268,
+_Static_assert(__builtin_offsetof(RouteActorSetupRouteRouteOwner, field_158) == 0x158 && __builtin_offsetof(RouteActorSetupRouteRouteOwner, flags) == 0x188 &&
+                   __builtin_offsetof(RouteActorSetupRouteRouteOwner, field_208) == 0x208 && __builtin_offsetof(RouteActorSetupRouteRouteOwner, field_268) == 0x268,
                "the actor keeps its retail layout");
-_Static_assert(__builtin_offsetof(Fn800F13F0Object, path_25C) == 0x25C &&
-                   __builtin_offsetof(Fn800F13F0Object, packet_260) == 0x260,
+_Static_assert(__builtin_offsetof(RouteActorMessageHandlerObject, path_25C) == 0x25C &&
+                   __builtin_offsetof(RouteActorMessageHandlerObject, packet_260) == 0x260,
                "the actor's path and packet slots keep their retail offsets");
 _Static_assert(__builtin_offsetof(RouteTask, state_19) == 0x19, "task state stays at +0x19 (task.h)");
 _Static_assert(__builtin_offsetof(RouteTask, field_20) == 0x20, "task priority stays at +0x20 (task.h)");
 _Static_assert(__builtin_offsetof(RouteTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(RouteObject, saved_stack_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(RouteObject, direction_x) == 0x158, "actor +0x158 keeps its retail offset");
-_Static_assert(__builtin_offsetof(RouteObject, flags_188) == 0x188, "actor flags keep retail +0x188");
-_Static_assert(__builtin_offsetof(RouteObject, field_204) == 0x204, "actor +0x204 keeps its retail offset");
-_Static_assert(__builtin_offsetof(RouteObject, field_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(RouteObject, field_25C) == 0x25C, "actor path slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(RouteObject, field_268) == 0x268, "actor texture table slot is retail +0x268");
-_Static_assert(sizeof(RouteObject) <= 0x270, "the actor payload is 0x270 bytes");
 
 extern double __fabs(double);
-extern s32 fade_layer_object_shown(Fn800F1AD8Route *route);
+extern s32 fade_layer_object_shown(FieldActor *route);
 extern void *object_command_record_next(void *record, s16 value);
 extern void *command_record_find_key(void *record, s16 value);
 extern s32 route_points_morph_step(void *arg0);
 extern void route_task_release(RouteTask *);
-extern s32 actor_poll_sync_record(Fn800F1AD8Route *route);
-extern Fn800F0D5CTask *route_actor_task_spawn(void *owner, void (*callback)(void *));
-extern void rotation_length_vector(Vec3 *dst, Vec3 *rotation, f32 scale);
+extern s32 actor_poll_sync_record(FieldActor *route);
+extern RoutePathParticlesSpawnTask *route_actor_task_spawn(void *owner, void (*callback)(void *));
+extern void rotation_length_vector(Vec3f *dst, Vec3f *rotation, f32 scale);
 extern void rotation_turn_fixed_vector(void *arg0, void *arg1);
-extern void route_path_sample(Vec3 *, Vec3 *, Vec3 *, RouteData *, f32);
+extern void route_path_sample(Vec3f *, Vec3f *, Vec3f *, RouteData *, f32);
 extern void route_path_place_objects(void *arg0, void *arg1);
 extern void route_path_set_steps(void *arg0, f32 arg1);
 extern void route_path_fill_rotations(void *path, void *points, s32 count);
 extern void route_path_fill_scales(void *path, void *points, s32 count);
 extern void *route_path_build_from_curve_record(void *packet, s32 mode);
-extern void words_copy_block(void *payload, Fn800F0D5CObject *object, s32 size);
+extern void words_copy_block(void *payload, RoutePathParticlesSpawnObject *object, s32 size);
 extern void arena_free_list0_clone(void *resource);
 extern void *arena_allocate_counted_flagged_list0(s32 count, s32 size);
 extern void *arena_allocate_tracked(u32 size);
-extern void route_object_draw_plain_wrapped(RouteObject *);
+extern void route_object_draw_plain_wrapped(FieldActor *);
 extern s32 texture_cache_release_list(void *table, s32 force);
 extern void texture_cache_register_list(void *resource);
 extern s32 game_rand(void);
 
-void route_path_particles_spawn(void *owner, Fn800F0D5CObject *object);
-void route_path_update(RouteOwner *arg0);
-s32 route_actor_setup_route(RouteOwner_800F1010 *owner, RoutePacket *packet, int kind_wide);
+void route_path_particles_spawn(void *owner, RoutePathParticlesSpawnObject *object);
+void route_path_update(RouteOwner *route);
+s32 route_actor_setup_route(RouteActorSetupRouteRouteOwner *owner, RoutePacket *packet, int kind_wide);
 void route_sequence_match_packet(void *arg0, void *arg1);
 void route_sequence_snap_points(void *arg0, void *arg1);
-s32 route_actor_message_handler(Fn800F13F0Object *object, int kind_wide, int size_wide, Fn800F13F0Packet *packet);
+s32 route_actor_message_handler(RouteActorMessageHandlerObject *object, int kind_wide, int size_wide, RouteActorMessageHandlerPacket *packet);
 s32 route_setup_packets_dispatch(void *owner);
 void route_path_install_default(void *owner);
 void route_path_particle(RouteTask *task);
-void route_path_task(Fn800F1AD8Task *task);
+void route_path_task(RoutePathTaskTask *task);
 
 /* --- 0x800F0D5C: spawn a path object's particles on its timer --- */
 
@@ -296,12 +241,12 @@ void route_path_task(Fn800F1AD8Task *task);
  * Side effects: spawns tasks; writes the object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void route_path_particles_spawn(void *owner, Fn800F0D5CObject *object)
+void route_path_particles_spawn(void *owner, RoutePathParticlesSpawnObject *object)
 {
     s32 slots;
     s32 remaining;
     s16 base;
-    Fn800F0D5CTask *task;
+    RoutePathParticlesSpawnTask *task;
 
     if (object->flags_188 & 0x10) {
         object->timer_180--;
@@ -349,48 +294,48 @@ void route_path_particles_spawn(void *owner, Fn800F0D5CObject *object)
 /* Per-frame route path update (route_path_task): unless flag 1, flag 4 advances
    the phase +0x24C by +0x250 within [-1, 1], flag 8 runs one interpolation
    step, flag 2 applies the keyframes. */
-void route_path_update(RouteOwner *arg0) {
+void route_path_update(RouteOwner *route) {
     u32 *path;
-    u32 flags = arg0->flags;
+    u32 flags = route->flags;
 
     if ((flags & 1) == 0) {
-        path = (u32 *)HOST(arg0->field_25C);
+        path = (u32 *)HOST(route->field_25C);
 
         if (flags & 4) {
             f32 step;
 
-            route_path_set_steps(path, arg0->field_24C);
-            arg0->field_24C = arg0->field_24C + arg0->field_250;
-            step = arg0->field_250;
+            route_path_set_steps(path, route->field_24C);
+            route->field_24C = route->field_24C + route->field_250;
+            step = route->field_250;
 
             /* Wrap: 0 > step, -1 >= phase -> 1 + step; else 1 <= phase -> -1 + step. */
             if (0.0f > step) {
-                if (-1.0f >= arg0->field_24C) {
-                    arg0->field_24C = 1.0f + step;
+                if (-1.0f >= route->field_24C) {
+                    route->field_24C = 1.0f + step;
                 }
-            } else if (1.0f <= arg0->field_24C) {
-                arg0->field_24C = -1.0f + step;
+            } else if (1.0f <= route->field_24C) {
+                route->field_24C = -1.0f + step;
             }
         }
 
         if (flags & 8) {
             /* Interpolation finished: clear flag 8. */
-            if (route_points_morph_step(arg0) == 0) {
-                u32 next = arg0->flags;
+            if (route_points_morph_step(route) == 0) {
+                u32 next = route->flags;
 
                 next ^= 8;
-                arg0->flags = next;
+                route->flags = next;
             }
         }
 
         if (flags & 2) {
-            u32 *old = (u32 *)HOST(arg0->field_100);
+            u32 *old = (u32 *)HOST(route->field_100);
             u32 saved = old[0];
 
             /* Temporarily substitute +0x100's entries while route_path_place_objects runs (see the
                header: retail substitutes a stack pair). */
-            old[0] = *(u32 *)HOST(arg0->field_268);
-            route_path_place_objects(arg0, path);
+            old[0] = *(u32 *)HOST(route->field_268);
+            route_path_place_objects(route, path);
             old[0] = saved;
         }
     }
@@ -419,7 +364,7 @@ void route_path_update(RouteOwner *arg0) {
 /* Message kind 8 of route_actor_message_handler: applies a 7-word route setup packet
    (flags, counters, floats and a rotated vector at +0x158); returns 1, or 0
    when the size is not 7. The third parameter is the size in words. */
-s32 route_actor_setup_route(RouteOwner_800F1010 *owner, RoutePacket *packet, int kind_wide) {
+s32 route_actor_setup_route(RouteActorSetupRouteRouteOwner *owner, RoutePacket *packet, int kind_wide) {
     s16 kind = (s16)kind_wide; /* skies: narrowed on entry, as on PowerPC */
     s32 local[3];
     s16 value;
@@ -642,7 +587,7 @@ void route_sequence_snap_points(void *arg0, void *arg1) {
 /* route_path_build_from_curve_record reads the curve's {s16 points; s16 keyframes} header as halfwords and
  * the rest as words: it gets a copy whose first word has its halfwords in retail
  * order. */
-static void *curve_path(Fn800F13F0Packet *packet, int size_wide)
+static void *curve_path(RouteActorMessageHandlerPacket *packet, int size_wide)
 {
     s16 size = (s16)size_wide; /* skies: narrowed on entry, as on PowerPC */
     u32 copy[0x8000 / 4];
@@ -658,7 +603,7 @@ static void *curve_path(Fn800F13F0Packet *packet, int size_wide)
     return route_path_build_from_curve_record(copy, 1);
 }
 
-s32 route_actor_message_handler(Fn800F13F0Object *object, int kind_wide, int size_wide, Fn800F13F0Packet *packet)
+s32 route_actor_message_handler(RouteActorMessageHandlerObject *object, int kind_wide, int size_wide, RouteActorMessageHandlerPacket *packet)
 {
     s16 kind = (s16)kind_wide; s16 size = (s16)size_wide; /* skies: narrowed on entry, as on PowerPC */
     s32 result;
@@ -675,7 +620,7 @@ s32 route_actor_message_handler(Fn800F13F0Object *object, int kind_wide, int siz
     case 4:
         /* skies: the payload is in host order by words (model_data.c), so the s16
          * at retail +0 is the host halfword at +2. */
-        count = ((Fn800F13F0Header *)((u8 *)packet + 2))->count_00;
+        count = ((RouteActorMessageHandlerHeader *)((u8 *)packet + 2))->count_00;
         count = (count - 1) * 0x14 + 0x18;
         count /= 4;
         if (count != size) {
@@ -726,7 +671,7 @@ s32 route_actor_message_handler(Fn800F13F0Object *object, int kind_wide, int siz
         }
         break;
     case 8:
-        ret = ((s32 (*)(Fn800F13F0Object *, Fn800F13F0Packet *, s16))route_actor_setup_route)(object, packet, size);
+        ret = ((s32 (*)(RouteActorMessageHandlerObject *, RouteActorMessageHandlerPacket *, s16))route_actor_setup_route)(object, packet, size);
         break;
     default:
         ret = 0;
@@ -820,11 +765,11 @@ s32 route_setup_packets_dispatch(void *owner) {
    (rotation +0x44, 10 units apart) and installs it at +0x25C through
    route_path_build_from_curve_record. */
 void route_path_install_default(void *owner) {
-    Vec3 direction;
+    Vec3f direction;
     EffectRecord *record = arena_allocate_counted_flagged_list0(1, 0x40);
 
     if (record != 0) {
-        rotation_length_vector(&direction, (Vec3 *)((u8 *)owner + 0x44), 10.0f);
+        rotation_length_vector(&direction, (Vec3f *)((u8 *)owner + 0x44), 10.0f);
 
         record->kind = 5;
         record->count = 3;
@@ -907,74 +852,74 @@ void route_path_install_default(void *owner) {
  *   nondeterminism by bisecting state").
  */
 void route_path_particle(RouteTask *task) {
-    RouteObject *route = task->route_24;
+    FieldActor *route = task->route_24;
     RouteTask *parent = *(RouteTask **)((u8 *)task + 8);
-    RouteObject *owner;
+    FieldActor *owner;
     RouteData *path;
     if ((*(u8 *)((u8 *)parent + 0x18) & 0x40) == 0) {
         owner = parent->route_24;
-        path = (RouteData *)HOST(owner->field_25C);
+        path = (RouteData *)HOST(owner->slots_25C);
     } else
         task->state_19 = 0xFF;
     switch (task->state_19) {
     case 0: {
         f32 step;
         f32 frame;
-        if (0.0f != route->field_254)
-            route->velocity_x += route->field_254 * (3.0517578e-5f * game_rand());
-        step = route->velocity_x;
+        if (0.0f != route->progress_254)
+            route->velocity.x += route->progress_254 * (3.0517578e-5f * game_rand());
+        step = route->velocity.x;
         if (0.001f > (f32)__fabs(step))
             step = 0.1f;
-        route->field_250 = step;
+        route->fade_in_rate_250 = step;
         frame = 0.0f;
-        if (0.0f > route->field_250)
+        if (0.0f > route->fade_in_rate_250)
             frame = (f32)path->field_04 - 1.0f;
-        route->field_24C = frame;
-        if (0.0f != route->field_164 || 0.0f != route->field_258) {
-            route->field_164 += route->field_258 * (3.0517578e-5f * game_rand());
+        route->speed_24C = frame;
+        if (0.0f != route->height_164 || 0.0f != route->scale_258) {
+            route->height_164 += route->scale_258 * (3.0517578e-5f * game_rand());
             if (4.0f > 8.0f * (3.0517578e-5f * game_rand()))
-                route->field_164 = -route->field_164;
-            route->velocity_x = route->direction_x * route->field_164;
-            route->velocity_y = route->direction_y * route->field_164;
-            route->velocity_z = route->direction_z * route->field_164;
+                route->height_164 = -route->height_164;
+            route->velocity.x = route->direction_x * route->height_164;
+            route->velocity.y = route->direction_y * route->height_164;
+            route->velocity.z = route->direction_z * route->height_164;
         } else
-            route->velocity_x = route->velocity_y = route->velocity_z = 0.0f;
+            route->velocity.x = route->velocity.y = route->velocity.z = 0.0f;
         task->field_20 = -200.0f;
         task->state_19 = 1;
         break;
     }
     case 1:
-        if (owner->flags_188 & 2) {
+        if (owner->mode_188 & 2) {
             u32 *old;
             u32 saved;
-            route_path_sample(&route->position, (Vec3 *)((u8 *)route + 0x50),
-                        (Vec3 *)((u8 *)route + 0x1C), path, route->field_24C);
-            route->position.x += route->velocity_x;
-            route->position.y += route->velocity_y;
-            route->position.z += route->velocity_z;
+            route_path_sample(&route->offset, (Vec3f *)((u8 *)route + 0x50),
+                        (Vec3f *)((u8 *)route + 0x1C), path, route->speed_24C);
+            route->offset.x += route->velocity.x;
+            route->offset.y += route->velocity.y;
+            route->offset.z += route->velocity.z;
             /* Substitute +0x100's entries while route_object_draw_plain_wrapped runs (see the header:
                retail substitutes a stack pair). */
-            old = (u32 *)HOST(route->saved_stack_100);
+            old = (u32 *)HOST(route->resource_100);
             saved = old[0];
-            old[0] = *(u32 *)HOST(route->field_268) + route->field_208 * 12;
+            old[0] = *(u32 *)HOST(route->draw_268) + route->scroll_u * 12;
             route_object_draw_plain_wrapped(route);
             old[0] = saved;
         }
-        route->field_24C += route->field_250;
-        if (0.0f > route->field_250) {
-            if (0.0f > route->field_24C)
+        route->speed_24C += route->fade_in_rate_250;
+        if (0.0f > route->fade_in_rate_250) {
+            if (0.0f > route->speed_24C)
                 task->state_19 = 2;
-        } else if (((f32)path->field_04 - 1.0f) < route->field_24C)
+        } else if (((f32)path->field_04 - 1.0f) < route->speed_24C)
             task->state_19 = 2;
         break;
     case 2:
-        owner->field_204--;
+        owner->sound_a--;
     default:
-        route->saved_stack_100 = 0;
+        route->resource_100 = 0;
         *(GuestPtr *)((u8 *)route + 0xE4) = 0;
         *(GuestPtr *)((u8 *)route + 0xE8) = 0;
         *(GuestPtr *)((u8 *)route + 0x1C8) = 0;
-        route->field_25C = 0;
+        route->slots_25C = 0;
         route_task_release(task);
         break;
     case 0xFE:
@@ -985,7 +930,7 @@ void route_path_particle(RouteTask *task) {
 
 /* --- 0x800F1AD8: task of an object that follows a route path --- */
 
-static inline void step_sequence(Fn800F1AD8Task *task, Fn800F1AD8Route *route)
+static inline void step_sequence(RoutePathTaskTask *task, FieldActor *route)
 {
     switch (actor_poll_sync_record(route)) {
     case 0:
@@ -1010,49 +955,49 @@ static inline void step_sequence(Fn800F1AD8Task *task, Fn800F1AD8Route *route)
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void route_path_task(Fn800F1AD8Task *task)
+void route_path_task(RoutePathTaskTask *task)
 {
-    Fn800F1AD8Route *route = task->route_24;
+    FieldActor *route = task->route_24;
     void *resource;
 
     if (fade_layer_object_shown(route) != 0) {
-        route->flags_188 |= 2;
+        route->mode_188 |= 2;
     } else {
-        route->flags_188 &= ~2U;
+        route->mode_188 &= ~2U;
     }
     switch (task->state_19) {
     case 0:
-        resource = ((Fn800F1AD8Node *)skies_host_address(((Fn800F1AD8Scene *)skies_host_address(route->scene_1C8))->resource_20));
+        resource = ((RoutePathTaskNode *)skies_host_address(((RoutePathTaskScene *)skies_host_address(route->input))->resource_20));
         if (resource != 0) {
-            if (((Fn800F1AD8Node *)resource)->next_04 == 0) {
+            if (((RoutePathTaskNode *)resource)->next_04 == 0) {
                 resource = ((void *)skies_host_address(route->resource_100));
             }
         } else {
             resource = ((void *)skies_host_address(route->resource_100));
         }
-        route->table_268 = skies_guest_address(resource);
+        route->draw_268 = skies_guest_address(resource);
         if (resource != 0) {
             texture_cache_register_list(resource);
         }
-        route->field_16C = 1;
-        route->field_16E = 1;
-        route->field_250 = 0.0f;
-        route->field_254 = 0.0f;
-        route->field_24C = 0.0f;
-        route->buffer_25C = 0;
-        route->buffer_260 = 0;
+        route->enabled_16C = 1;
+        route->phase_16E = 1;
+        route->fade_in_rate_250 = 0.0f;
+        route->progress_254 = 0.0f;
+        route->speed_24C = 0.0f;
+        route->slots_25C = 0;
+        route->parent_payload_260 = 0;
         route_setup_packets_dispatch(route);
         step_sequence(task, route);
         if (task->state_19 == 0) {
-            if (route->buffer_25C != 0) {
+            if (route->slots_25C != 0) {
                 task->state_19 = 1;
             } else {
                 route_path_install_default(route);
-                task->state_19 = (route->buffer_25C != 0) ? 1 : 5;
+                task->state_19 = (route->slots_25C != 0) ? 1 : 5;
             }
         }
         task->depth_20 = -200.0f;
-        ((Fn800F1AD8Model *)skies_host_address(((Fn800F1AD8Scene *)skies_host_address(route->scene_1C8))->model_10))->flags_14 |= 1;
+        ((RoutePathTaskModel *)skies_host_address(((RoutePathTaskScene *)skies_host_address(route->input))->model_10))->flags_14 |= 1;
         break;
     case 1:
         route_path_update(route);
@@ -1061,14 +1006,14 @@ void route_path_task(Fn800F1AD8Task *task)
         break;
     case 2:
         step_sequence(task, route);
-        route->flags_188 &= ~2U;
+        route->mode_188 &= ~2U;
         break;
     case 3:
         task->state_19 = 4;
     case 4:
         route_path_update(route);
-        if ((route->flags_188 & 8) == 0) {
-            task->state_19 = route->next_state_20A;
+        if ((route->mode_188 & 8) == 0) {
+            task->state_19 = route->scroll_v;
         }
         if (task->state_19 != 2) {
             route_path_particles_spawn(task, route);
@@ -1078,14 +1023,14 @@ void route_path_task(Fn800F1AD8Task *task)
     case 0xFE:
         break;
     default:
-        if (route->table_268 != 0) {
-            texture_cache_release_list(((void *)skies_host_address(route->table_268)), 0);
+        if (route->draw_268 != 0) {
+            texture_cache_release_list(((void *)skies_host_address(route->draw_268)), 0);
         }
-        if (route->buffer_25C != 0) {
-            arena_free_list0_clone(((void *)skies_host_address(route->buffer_25C)));
+        if (route->slots_25C != 0) {
+            arena_free_list0_clone(((void *)skies_host_address(route->slots_25C)));
         }
-        if (route->buffer_260 != 0) {
-            arena_free_list0_clone(((void *)skies_host_address(route->buffer_260)));
+        if (route->parent_payload_260 != 0) {
+            arena_free_list0_clone(((void *)skies_host_address(route->parent_payload_260)));
         }
         route_task_release(task);
         break;

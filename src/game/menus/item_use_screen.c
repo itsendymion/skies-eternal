@@ -10,6 +10,7 @@
 #include "item_record.h"
 #include "character_record.h"
 #include "game_progress.h"
+#include "inventory_query_entry.h"
 
 typedef signed char s8;
 
@@ -20,21 +21,21 @@ typedef unsigned short u16;
 typedef unsigned int u32;
 typedef float f32;
 
-typedef struct Fn80181318Slot {
+typedef struct ItemUseScreenRunSlot {
     s8 flag_00;
     u8 pad_01[3];
     s16 kind_04;
     s16 item_06;
     u8 pad_08[8];
     GuestPtr handle_10;
-} Fn80181318Slot;
+} ItemUseScreenRunSlot;
 
-typedef struct Fn80181318Query {
+typedef struct ItemUseScreenRunQuery {
     u8 pad_00[0x10];
-    Fn80181318Slot slots_10[6];
-} Fn80181318Query;
+    ItemUseScreenRunSlot slots_10[6];
+} ItemUseScreenRunQuery;
 
-typedef struct Fn80181318Row {
+typedef struct ItemUseScreenRunRow {
     u8 pad_00[4];
     s32 value_04;
     u8 pad_08[0xC];
@@ -42,9 +43,9 @@ typedef struct Fn80181318Row {
     u8 pad_18[0x2C];
     s32 value_44;
     u8 pad_48[0x30];
-} Fn80181318Row;
+} ItemUseScreenRunRow;
 
-typedef struct Fn80181318Global {
+typedef struct ItemUseScreenRunGlobal {
     u8 pad_00[0xC];
     s8 count_0C;
     u8 pad_0D[3];
@@ -56,37 +57,37 @@ typedef struct Fn80181318Global {
     u8 pad_26C[0x88];
     u32 flags_2F4[6];
     s32 state_30C;
-} Fn80181318Global;
+} ItemUseScreenRunGlobal;
 
-typedef struct Fn801818ECQuery {
+typedef struct ItemUseScreenInputQuery {
     u8 pad_00[4];
     s32 status_04;
     u8 pad_08;
     s8 limit_09;
     u8 pad_0A[6];
     u8 flags_10[0x78];
-} Fn801818ECQuery;
+} ItemUseScreenInputQuery;
 
-typedef struct Fn801818ECFlag {
+typedef struct ItemUseScreenInputFlag {
     s8 value_00;
     u8 pad_01[0x13];
-} Fn801818ECFlag;
+} ItemUseScreenInputFlag;
 
-typedef struct Fn801818ECKind {
+typedef struct ItemUseScreenInputKind {
     s16 value_00;
     u8 pad_02[0x12];
-} Fn801818ECKind;
+} ItemUseScreenInputKind;
 
-typedef struct Fn801818ECEntry {
+typedef struct ItemUseScreenInputEntry {
     u8 pad_00[4];
     s32 index_04;
     u8 pad_08[0x0C];
     s32 row_14;
     u8 pad_18[0x2C];
     s32 column_44;
-} Fn801818ECEntry;
+} ItemUseScreenInputEntry;
 
-typedef struct Fn801818ECConfig {
+typedef struct ItemUseScreenInputConfig {
     u8 pad_000[0x7C];
     s32 slot_7C;
     u8 pad_080[0xEC];
@@ -97,9 +98,9 @@ typedef struct Fn801818ECConfig {
     s32 flag_35C;
     u8 pad_360[0x2C];
     s32 value_38C;
-} Fn801818ECConfig;
+} ItemUseScreenInputConfig;
 
-typedef struct Fn80181D94State {
+typedef struct ItemUseScreenResetSelectionState {
     u32 flags_00;
     u8 pad_04[0x10];
     u32 selected_14;
@@ -111,50 +112,40 @@ typedef struct Fn80181D94State {
     int query_result_4C;
     u8 pad_50[0x1C];
     u32 mode_6C;
-} Fn80181D94State;
+} ItemUseScreenResetSelectionState;
 
-typedef struct Fn80181D94Query {
-    int field_00;
-    int result_04;
-    u8 field_08;
-    u8 field_09;
-    s8 result_0A;
-    u8 field_0B;
-    u8 mode0_output[0x80];
-} Fn80181D94Query;
-
-typedef struct Fn80181D94Record {
+typedef struct ItemUseScreenResetSelectionRecord {
     u8 pad_00[0x74];
     float field_74;
-} Fn80181D94Record;
+} ItemUseScreenResetSelectionRecord;
 
-typedef struct Fn80181D94Config {
+typedef struct ItemUseScreenResetSelectionConfig {
     u8 pad_000[0x7C];
     u32 index_07C;
     u8 pad_080[0x2C8];
-    Fn80181D94State state_348;
-} Fn80181D94Config;
+    ItemUseScreenResetSelectionState state_348;
+} ItemUseScreenResetSelectionConfig;
 
-typedef struct Fn80181F58Query {
+typedef struct ItemUseScreenPlaceTargetsQuery {
     u8 bytes[0x88];
-} Fn80181F58Query;
+} ItemUseScreenPlaceTargetsQuery;
 
-typedef struct Fn80181F58Item {
+typedef struct ItemUseScreenPlaceTargetsItem {
     s16 value;
     u8 pad[0x12];
-} Fn80181F58Item;
+} ItemUseScreenPlaceTargetsItem;
 
-typedef struct Fn801825D8Row {
+typedef struct ItemUseScreenSlideTargetsInRow {
     u8 pad_00[4];
     s16 kind;
     s16 value;
     u8 pad_08[12];
-} Fn801825D8Row;
+} ItemUseScreenSlideTargetsInRow;
 
-typedef struct Fn801825D8Query {
+typedef struct ItemUseScreenSlideTargetsInQuery {
     u8 header[16];
-    Fn801825D8Row rows[6];
-} Fn801825D8Query;
+    ItemUseScreenSlideTargetsInRow rows[6];
+} ItemUseScreenSlideTargetsInQuery;
 
 typedef struct QueryResource {
     u32 value;
@@ -193,11 +184,11 @@ typedef struct ShipItemInfo {
     u8 pad_13[0x11];
 } ShipItemInfo;
 
-_Static_assert(sizeof(Fn80181318Slot) == 0x14, "a query row is retail 0x14 bytes");
-_Static_assert(__builtin_offsetof(Fn80181318Global, left_264) == 0x264, "node 0x95 is retail +0x264");
-_Static_assert(__builtin_offsetof(Fn80181318Global, flags_2F4) == 0x2F4, "the state words are retail +0x2F4");
-_Static_assert(__builtin_offsetof(Fn80181318Global, state_30C) == 0x30C, "the state word is retail +0x30C");
-_Static_assert(sizeof(Fn80181318Global) <= sizeof(MenuScreen), "the view stays within menu_screen_table");
+_Static_assert(sizeof(ItemUseScreenRunSlot) == 0x14, "a query row is retail 0x14 bytes");
+_Static_assert(__builtin_offsetof(ItemUseScreenRunGlobal, left_264) == 0x264, "node 0x95 is retail +0x264");
+_Static_assert(__builtin_offsetof(ItemUseScreenRunGlobal, flags_2F4) == 0x2F4, "the state words are retail +0x2F4");
+_Static_assert(__builtin_offsetof(ItemUseScreenRunGlobal, state_30C) == 0x30C, "the state word is retail +0x30C");
+_Static_assert(sizeof(ItemUseScreenRunGlobal) <= sizeof(MenuScreen), "the view stays within menu_screen_table");
 _Static_assert(sizeof(QueryResource) == 0x14, "query rows are 0x14 bytes (inventory_query_run)");
 
 extern ShipItemInfo ship_item_records[];
@@ -213,13 +204,13 @@ extern void field_menu_resolve_resource_slot(s32 slot);
 extern int field_menu_ship_max_hp(void);
 extern s32 field_menu_ship_target_available(void);
 extern void field_menu_set_help_text(void *value);
-extern Fn801818ECEntry *field_menu_build_current_query(Fn801818ECQuery *query);
+extern ItemUseScreenInputEntry *field_menu_build_current_query(ItemUseScreenInputQuery *query);
 extern void field_menu_release_node_boxes(void);
 extern s32 field_menu_any_node_box_busy(void);
 extern void field_menu_select_screen_record(s32 count);
 extern void menu_record_set_five_flags(u32 *flags, s8 arg1, s8 arg2, s8 arg3, s8 arg4, s8 arg5);
 extern s32 inventory_query_row_count(s32 selector, s8 row, s32 mode, s8 column);
-extern void inventory_query_run(Fn80181D94Query *entry, s8 selector, int value, int flags, int mode);
+extern void inventory_query_run(InventoryQueryEntry *entry, s8 selector, int value, int flags, int mode);
 extern void panel_record_set_position(PanelRecord *record, float x, float y);
 extern void panel_record_set_target(PanelRecord *record, float x, float y);
 extern s32 menu_mask_next_enabled(u32 mask, s32 step, s32 value, s32 minimum, s32 maximum);
@@ -244,7 +235,7 @@ int item_use_stat_value(int selector, int index);
 
 /* --- 0x80181318: run the item-use screen's state machine --- */
 
-#define SCREEN (*(Fn80181318Global *)(void *)&menu_screen_table)
+#define SCREEN (*(ItemUseScreenRunGlobal *)(void *)&menu_screen_table)
 
 #define HOLDER(address) ((SkiesTask *)HOST(address))
 
@@ -274,18 +265,18 @@ int item_use_stat_value(int selector, int index);
 /* menu_screen_table through this unit's view, and the node whose guest address a word holds. */
 
 static inline s32 fn_80181318_select(void) {
-    Fn80181318Query scan;
-    Fn80181318Row *config;
+    ItemUseScreenRunQuery scan;
+    ItemUseScreenRunRow *config;
     s32 result;
     s32 flag;
     s8 kind;
     s32 category;
 
-    config = ((Fn80181318Row *)&menu_page_records);
+    config = ((ItemUseScreenRunRow *)&menu_page_records);
     if (config[3].value_04 == 1) {
         result = 0;
     } else if (config[7].flag_14 == 0) {
-        ((void (*)(Fn80181318Query *, s32, s32, s32, s32))inventory_query_run)(&scan, (s8)((s8 *)&game_progress)[config[7].value_04 + 0x328], config[7].flag_14,
+        ((void (*)(ItemUseScreenRunQuery *, s32, s32, s32, s32))inventory_query_run)(&scan, (s8)((s8 *)&game_progress)[config[7].value_04 + 0x328], config[7].flag_14,
                     config[7].value_44, 0);
         category = scan.slots_10[config[7].value_04].item_06 - 0xF0;
         kind = item_records[category].effect;
@@ -336,15 +327,15 @@ static inline void fn_80181318_slide(void) {
 }
 
 s32 item_use_screen_run(void) {
-    Fn80181318Query query;
-    Fn80181318Row *config;
+    ItemUseScreenRunQuery query;
+    ItemUseScreenRunRow *config;
     s32 count;
-    Fn80181318Row *row;
+    ItemUseScreenRunRow *row;
     MenuPageRecord *record;
     s32 mode;
     s32 result;
 
-    config = ((Fn80181318Row *)&menu_page_records);
+    config = ((ItemUseScreenRunRow *)&menu_page_records);
     mode = config[3].value_04;
     switch (mode) {
     case 0:
@@ -363,10 +354,10 @@ s32 item_use_screen_run(void) {
         count = 7;
         break;
     }
-    row = &((Fn80181318Row *)&menu_page_records)[count];
+    row = &((ItemUseScreenRunRow *)&menu_page_records)[count];
     record = MENU_PAGE();
     if (mode == 1) {
-        ((void (*)(Fn80181318Query *, s32, s32, s32, s32))inventory_query_run)(&query, (s8)((s8 *)&game_progress)[config[1].value_04 + 0x328], record->lists[1].selected,
+        ((void (*)(ItemUseScreenRunQuery *, s32, s32, s32, s32))inventory_query_run)(&query, (s8)((s8 *)&game_progress)[config[1].value_04 + 0x328], record->lists[1].selected,
                     record->lists[4].selected, 1);
         if (record->lists[0].selected == 4) {
             field_menu_set_help_text(lbl_802F7208[query.slots_10[row->value_04].item_06]);
@@ -475,11 +466,11 @@ s32 item_use_screen_run(void) {
 
 #define ACTOR(address) ((SkiesTask *)HOST(address))
 
-#define QUERY_FLAGS(query) ((Fn801818ECFlag *)((u8 *)(query) + 0x10))
+#define QUERY_FLAGS(query) ((ItemUseScreenInputFlag *)((u8 *)(query) + 0x10))
 
-#define QUERY_KINDS(query) ((Fn801818ECKind *)((u8 *)(query) + 0x14))
+#define QUERY_KINDS(query) ((ItemUseScreenInputKind *)((u8 *)(query) + 0x14))
 
-#define QUERY_ITEMS(query) ((Fn801818ECKind *)((u8 *)(query) + 0x16))
+#define QUERY_ITEMS(query) ((ItemUseScreenInputKind *)((u8 *)(query) + 0x16))
 
 /*
  * Departure from the decomp: the screen
@@ -504,11 +495,11 @@ s32 item_use_screen_run(void) {
 
 s32 item_use_screen_input(void)
 {
-    Fn801818ECQuery query;
-    Fn801818ECQuery scan;
-    Fn801818ECConfig *config;
+    ItemUseScreenInputQuery query;
+    ItemUseScreenInputQuery scan;
+    ItemUseScreenInputConfig *config;
     MenuPageRecord *state;
-    Fn801818ECEntry *entry;
+    ItemUseScreenInputEntry *entry;
     GuestPtr *actors;
     s16 item;
     s32 result;
@@ -521,7 +512,7 @@ s32 item_use_screen_input(void)
     s32 category;
     s32 slot;
 
-    config = &(*(Fn801818ECConfig *)&menu_page_records);
+    config = &(*(ItemUseScreenInputConfig *)&menu_page_records);
     state = MENU_PAGE();
     entry = field_menu_build_current_query(&query);
     if (QUERY_FLAGS(&query)[entry->index_04].value_00 == 0) {
@@ -579,12 +570,12 @@ s32 item_use_screen_input(void)
 select:
     entry = field_menu_build_current_query(&query);
     item = QUERY_ITEMS(&query)[entry->index_04].value_00;
-    if ((*(Fn801818ECConfig *)&menu_page_records).mode_16C == 1) {
+    if ((*(ItemUseScreenInputConfig *)&menu_page_records).mode_16C == 1) {
         result = 0;
-    } else if ((*(Fn801818ECConfig *)&menu_page_records).flag_35C == 0) {
-        ((void (*)(Fn801818ECQuery *, s32, s32, s32, s32))inventory_query_run)(&scan, (s8)((s8 *)&game_progress)[(*(Fn801818ECConfig *)&menu_page_records).page_34C + 0x328], (*(Fn801818ECConfig *)&menu_page_records).flag_35C,
-                    (*(Fn801818ECConfig *)&menu_page_records).value_38C, 0);
-        category = QUERY_ITEMS(&scan)[(*(Fn801818ECConfig *)&menu_page_records).page_34C].value_00 - 0xF0;
+    } else if ((*(ItemUseScreenInputConfig *)&menu_page_records).flag_35C == 0) {
+        ((void (*)(ItemUseScreenInputQuery *, s32, s32, s32, s32))inventory_query_run)(&scan, (s8)((s8 *)&game_progress)[(*(ItemUseScreenInputConfig *)&menu_page_records).page_34C + 0x328], (*(ItemUseScreenInputConfig *)&menu_page_records).flag_35C,
+                    (*(ItemUseScreenInputConfig *)&menu_page_records).value_38C, 0);
+        category = QUERY_ITEMS(&scan)[(*(ItemUseScreenInputConfig *)&menu_page_records).page_34C].value_00 - 0xF0;
         kind = item_records[category].effect;
         if (kind < 0x4B) {
             if (kind == 0x35) {
@@ -633,7 +624,7 @@ select:
     item_use_screen_reset_selection();
     entry = field_menu_build_current_query(&query);
     selector = ((s8 *)&game_progress)[config->slot_7C + 0x328];
-    ((void (*)(Fn801818ECQuery *, s32, s32, s32, s32))inventory_query_run)(&query, selector, row, column, 0);
+    ((void (*)(ItemUseScreenInputQuery *, s32, s32, s32, s32))inventory_query_run)(&query, selector, row, column, 0);
     if (query.status_04 != -1) {
         entry->row_14 = row;
         if (query.limit_09 > column) {
@@ -681,32 +672,32 @@ void item_use_screen_reset_selection(void)
     GuestPtr *entries;
     int i;
     int selector;
-    Fn80181D94State *state;
-    Fn80181D94Query query;
+    ItemUseScreenResetSelectionState *state;
+    InventoryQueryEntry query;
     int j;
     int index;
     u32 mask;
 
-    state = &(*(Fn80181D94Config *)&menu_page_records).state_348;
+    state = &(*(ItemUseScreenResetSelectionConfig *)&menu_page_records).state_348;
     state->selected_14 = 0;
     state->mask_1C = 0;
     state->query_value_44 = 0;
 
-    selector = ((s8 *)&game_progress)[(*(Fn80181D94Config *)&menu_page_records).index_07C + 0x328];
+    selector = ((s8 *)&game_progress)[(*(ItemUseScreenResetSelectionConfig *)&menu_page_records).index_07C + 0x328];
 
     inventory_query_run(&query, selector, 0, 0, 0);
 
     entries = menu_screen_table.nodes_10;
-    ((Fn80181D94Record *)((u8 *)TASK_SLOT0(NODE(entries[0x34]))))->field_74 = -4000.0f;
-    ((Fn80181D94Record *)((u8 *)TASK_SLOT0(NODE(entries[0x35]))))->field_74 = -4000.0f;
-    ((Fn80181D94Record *)((u8 *)TASK_SLOT0(NODE(entries[0x36]))))->field_74 = -4000.0f;
-    ((Fn80181D94Record *)((u8 *)TASK_SLOT0(NODE(entries[0x37]))))->field_74 = -4000.0f;
-    ((Fn80181D94Record *)((u8 *)TASK_SLOT0(NODE(entries[0x38]))))->field_74 = -4000.0f;
-    ((Fn80181D94Record *)((u8 *)TASK_SLOT0(NODE(entries[0x39]))))->field_74 = -4000.0f;
+    ((ItemUseScreenResetSelectionRecord *)((u8 *)TASK_SLOT0(NODE(entries[0x34]))))->field_74 = -4000.0f;
+    ((ItemUseScreenResetSelectionRecord *)((u8 *)TASK_SLOT0(NODE(entries[0x35]))))->field_74 = -4000.0f;
+    ((ItemUseScreenResetSelectionRecord *)((u8 *)TASK_SLOT0(NODE(entries[0x36]))))->field_74 = -4000.0f;
+    ((ItemUseScreenResetSelectionRecord *)((u8 *)TASK_SLOT0(NODE(entries[0x37]))))->field_74 = -4000.0f;
+    ((ItemUseScreenResetSelectionRecord *)((u8 *)TASK_SLOT0(NODE(entries[0x38]))))->field_74 = -4000.0f;
+    ((ItemUseScreenResetSelectionRecord *)((u8 *)TASK_SLOT0(NODE(entries[0x39]))))->field_74 = -4000.0f;
 
     for (i = 0; i < 6; i++) {
         inventory_query_run(&query, selector, i, 0, 0);
-        if (query.result_04 != -1) {
+        if (query.result != -1) {
             state->selected_14 = i;
             state->query_value_44 = 0;
             break;
@@ -715,13 +706,13 @@ void item_use_screen_reset_selection(void)
 
     mask = 0;
     index = state->selected_14 + 0x34;
-    ((Fn80181D94Record *)((u8 *)TASK_SLOT0(NODE(entries[index]))))->field_74 += 150.0f;
-    ((Fn80181D94Record *)((u8 *)TASK_SLOT0(NODE(entries[index]))))->field_74 += 150.0f;
+    ((ItemUseScreenResetSelectionRecord *)((u8 *)TASK_SLOT0(NODE(entries[index]))))->field_74 += 150.0f;
+    ((ItemUseScreenResetSelectionRecord *)((u8 *)TASK_SLOT0(NODE(entries[index]))))->field_74 += 150.0f;
     state->query_result_4C = query.result_0A;
 
     for (j = 0; j < 6; j++) {
         inventory_query_run(&query, selector, j, 0, 0);
-        if (query.result_04 != -1) {
+        if (query.result != -1) {
             mask |= 1u << j;
         }
     }
@@ -753,7 +744,7 @@ void item_use_screen_reset_selection(void)
 
 void item_use_screen_place_targets(void)
 {
-    Fn80181F58Query entry;
+    ItemUseScreenPlaceTargetsQuery entry;
     int mode;
     s8 value;
     int category_index;
@@ -776,7 +767,7 @@ void item_use_screen_place_targets(void)
                 *(int *)(menu_page_records + 0x35C),
                 *(int *)(menu_page_records + 0x38C), 0);
             item_value =
-                ((Fn80181F58Item *)((u8 *)&entry + 0x16))
+                ((ItemUseScreenPlaceTargetsItem *)((u8 *)&entry + 0x16))
                     [*(int *)(menu_page_records + 0x34C)]
                         .value;
             category_index = item_value - 0xF0;
@@ -882,7 +873,7 @@ dispatch:
 
 void item_use_screen_slide_targets_out(void)
 {
-    Fn80181F58Query entry;
+    ItemUseScreenPlaceTargetsQuery entry;
     int mode;
     s8 value;
     int category_index;
@@ -905,7 +896,7 @@ void item_use_screen_slide_targets_out(void)
                 *(int *)(menu_page_records + 0x35C),
                 *(int *)(menu_page_records + 0x38C), 0);
             item_value =
-                ((Fn80181F58Item *)((u8 *)&entry + 0x16))
+                ((ItemUseScreenPlaceTargetsItem *)((u8 *)&entry + 0x16))
                     [*(int *)(menu_page_records + 0x34C)]
                         .value;
             category_index = item_value - 0xF0;
@@ -1010,8 +1001,8 @@ dispatch:
 
 void item_use_screen_slide_targets_in(void)
 {
-    Fn801825D8Query selected;
-    Fn801825D8Query entry;
+    ItemUseScreenSlideTargetsInQuery selected;
+    ItemUseScreenSlideTargetsInQuery entry;
     MenuPageRecord *selection;
     u8 *query_record;
     int mode;
@@ -1038,7 +1029,7 @@ void item_use_screen_slide_targets_in(void)
                 *(int *)(menu_page_records + 0x35C),
                 *(int *)(menu_page_records + 0x38C), 0);
             item_value =
-                ((Fn80181F58Item *)((u8 *)&entry + 0x16))
+                ((ItemUseScreenPlaceTargetsItem *)((u8 *)&entry + 0x16))
                     [*(int *)(menu_page_records + 0x34C)]
                         .value;
             category_index = item_value - 0xF0;
@@ -1175,8 +1166,8 @@ dispatch:
 
 void item_use_screen_setup_target_selection(void)
 {
-    Fn80181F58Query query2;
-    Fn80181F58Query query;
+    ItemUseScreenPlaceTargetsQuery query2;
+    ItemUseScreenPlaceTargetsQuery query;
     u8 *config_entry;
     u8 *config;
     int result;
@@ -1204,7 +1195,7 @@ void item_use_screen_setup_target_selection(void)
                 &query, (s8)((u8 *)&game_progress)[*(int *)(menu_page_records + 0x34C) + 0x328],
                 *(int *)(menu_page_records + 0x35C), *(int *)(menu_page_records + 0x38C), 0);
             item_value =
-                ((Fn80181F58Item *)((u8 *)&query + 0x16))[*(int *)(menu_page_records + 0x34C)]
+                ((ItemUseScreenPlaceTargetsItem *)((u8 *)&query + 0x16))[*(int *)(menu_page_records + 0x34C)]
                     .value;
             category_index = item_value - 0xF0;
             kind = item_records[category_index].effect;
@@ -1255,7 +1246,7 @@ dispatch:
                     state->lists[1].selected, state->lists[4].selected, 1);
         if (state->lists[0].selected == 4) {
             value =
-                ((Fn80181F58Item *)((u8 *)&query2 + 0x16))[*(int *)(config_entry + 4)].value;
+                ((ItemUseScreenPlaceTargetsItem *)((u8 *)&query2 + 0x16))[*(int *)(config_entry + 4)].value;
             field_menu_set_help_text(lbl_802F7208[value]);
         } else {
             field_menu_set_help_text(HOST(((QueryResource *)((u8 *)&query2 + 0x20))[*(int *)(config_entry + 4)]

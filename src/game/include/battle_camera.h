@@ -11,12 +11,10 @@
 #ifndef SKIES_BATTLE_CAMERA_H
 #define SKIES_BATTLE_CAMERA_H
 
+#include "vec3f.h"
+
 /* A position, direction or rotation as three floats. */
-typedef struct BattleVec3 {
-    float x;
-    float y;
-    float z;
-} BattleVec3;
+typedef Vec3f BattleVec3;
 
 /*
  * A camera action's work area (battle_command_sample_start and

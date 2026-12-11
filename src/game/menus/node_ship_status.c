@@ -14,65 +14,49 @@ typedef signed short s16;
 typedef signed int s32;
 typedef signed char s8;
 
-typedef struct Fn8018DEFCState {
-    float field_00;
-    float field_04;
-    u32 field_08;
-    u32 field_0C;
-    float field_10;
-    float field_14;
-    float field_18;
-    float field_1C;
-    char pad_20[0x18];
-    GuestPtr field_38;
-    GuestPtr field_3C;
-    char pad_40[4];
-    u32 field_44;
-} Fn8018DEFCState;
-
-typedef struct Fn8018E0A8Mode {
+typedef struct PanelLabelDrawMode {
     s32 mode_00;
-} Fn8018E0A8Mode;
+} PanelLabelDrawMode;
 
-typedef struct Fn8018E0A8Entry12 {
+typedef struct PanelLabelDrawEntry12 {
     char pad_00[8];
     void *text_08;
-} Fn8018E0A8Entry12;
+} PanelLabelDrawEntry12;
 
-typedef struct Fn8018E0A8Text3 {
+typedef struct PanelLabelDrawText3 {
     void *text_00;
     void *text_04;
     void *text_08;
-} Fn8018E0A8Text3;
+} PanelLabelDrawText3;
 
-typedef struct Fn8018E0A8Entry40 {
+typedef struct PanelLabelDrawEntry40 {
     GuestPtr text_00; /* const char * */
     char pad_04[0x24];
-} Fn8018E0A8Entry40;
+} PanelLabelDrawEntry40;
 
-typedef struct Fn8018E3D0Entry {
+typedef struct DiscoveryNamesPrintPageEntry {
     GuestPtr text_00; /* const char * */
     u8 pad_04[0x24];
-} Fn8018E3D0Entry;
+} DiscoveryNamesPrintPageEntry;
 
-typedef struct Fn8018E588Entry {
+typedef struct PanelLabelDrawListPageEntry {
     u32 field_00;
     u32 bitmap_04;
     const char *text_08;
-} Fn8018E588Entry;
+} PanelLabelDrawListPageEntry;
 
-typedef struct Fn8018E73CArgs {
+typedef struct MenuNodeDrawObjectMarkerArgs {
     f32 depth_00;
     s16 x_04;
     s16 y_06;
     f32 alpha_08;
     f32 rgb_0C;
-} Fn8018E73CArgs;
+} MenuNodeDrawObjectMarkerArgs;
 
 typedef struct {
     int value;
     u8 flag;
-} Unk8018E81C;
+} StatusEquipmentNodeInitUnk;
 
 typedef struct Choice {
     u32 type;
@@ -91,13 +75,13 @@ typedef struct State {
     s16 ids[8];
 } State;
 
-typedef struct Fn8018EB3CText {
+typedef struct ShipStatusDrawPanelText {
     u8 pad_00[0x14];
     f32 x_14;
     f32 y_18;
-} Fn8018EB3CText;
+} ShipStatusDrawPanelText;
 
-typedef struct Fn8018EB3CMenu {
+typedef struct ShipStatusDrawPanelMenu {
     u8 pad_00[0x2C];
     f32 x_2C;
     f32 y_30;
@@ -111,19 +95,19 @@ typedef struct Fn8018EB3CMenu {
     u8 pad_84[0x8C - 0x84];
     f32 width_8C;
     f32 extra_90;
-} Fn8018EB3CMenu;
+} ShipStatusDrawPanelMenu;
 
-typedef struct Fn8018EB3CRecord {
+typedef struct ShipStatusDrawPanelRecord {
     u8 pad_00[0x20];
     s32 value_20;
-} Fn8018EB3CRecord;
+} ShipStatusDrawPanelRecord;
 
-typedef struct Fn8018EECCOwner {
+typedef struct CrewStatPanelDrawOwner {
     u8 pad_00[0x8];
     s32 table_08;
-} Fn8018EECCOwner;
+} CrewStatPanelDrawOwner;
 
-typedef struct Fn8018F434Panel {
+typedef struct CrewStatPanelDrawPartPreviewPanel {
     u8 pad_00[0x2C];
     f32 x_2C;
     f32 y_30;
@@ -137,55 +121,55 @@ typedef struct Fn8018F434Panel {
     u8 pad_84[0x8];
     f32 offset_8C;
     f32 amount_90;
-} Fn8018F434Panel;
+} CrewStatPanelDrawPartPreviewPanel;
 
-typedef struct Fn8018F434Values {
+typedef struct CrewStatPanelDrawPartPreviewValues {
     u8 pad_00[0x4];
     s16 first_04;
     s16 second_06;
     s16 fourth_08;
     u8 pad_0A[0x10];
     s16 third_1A;
-} Fn8018F434Values;
+} CrewStatPanelDrawPartPreviewValues;
 
-typedef struct Fn8018F434Slots {
+typedef struct CrewStatPanelDrawPartPreviewSlots {
     s32 active;
     s32 preview;
-} Fn8018F434Slots;
+} CrewStatPanelDrawPartPreviewSlots;
 
-typedef struct Fn8018F434Snapshot {
+typedef struct CrewStatPanelDrawPartPreviewSnapshot {
     s16 first;
     s16 second;
     s16 fourth;
     s16 third;
-} Fn8018F434Snapshot;
+} CrewStatPanelDrawPartPreviewSnapshot;
 
-typedef struct Fn8018F434Entry {
+typedef struct CrewStatPanelDrawPartPreviewEntry {
     u8 pad_00[0x10];
     s32 slot_10;
-} Fn8018F434Entry;
+} CrewStatPanelDrawPartPreviewEntry;
 
-typedef struct Fn8018F434Window {
+typedef struct CrewStatPanelDrawPartPreviewWindow {
     u8 pad_00[0x24];
     MenuPayload *data_24;
-} Fn8018F434Window;
+} CrewStatPanelDrawPartPreviewWindow;
 
-typedef struct Fn8018F434Config {
+typedef struct CrewStatPanelDrawPartPreviewConfig {
     u8 pad_000[0x61C];
     s32 member_61C;
     u8 pad_620[0x74];
     s32 window_694;
-} Fn8018F434Config;
+} CrewStatPanelDrawPartPreviewConfig;
 
-typedef struct Fn8018FB9CPanel {
+typedef struct StatusDrawFourValueRowPanel {
     u8 pad_00[0x2C];
     f32 x_2C;
     f32 y_30;
     u8 pad_34[0x40];
     f32 depth_74;
-} Fn8018FB9CPanel;
+} StatusDrawFourValueRowPanel;
 
-typedef struct Fn8018FDACPayload {
+typedef struct ShipAccessoryDrawRowPayload {
     u8 pad_00[0x2C];
     f32 x_2C;
     f32 y_30;
@@ -199,9 +183,9 @@ typedef struct Fn8018FDACPayload {
     u8 pad_84[8];
     f32 width_8C;
     f32 height_90;
-} Fn8018FDACPayload;
+} ShipAccessoryDrawRowPayload;
 
-typedef struct Fn801900F8Panel {
+typedef struct ShipPartDrawStatColumnsPanel {
     u8 pad_00[4];
     s32 kind_04;
     u8 pad_08[0x24];
@@ -209,28 +193,28 @@ typedef struct Fn801900F8Panel {
     f32 y_30;
     u8 pad_34[0x40];
     f32 layer_74;
-} Fn801900F8Panel;
+} ShipPartDrawStatColumnsPanel;
 
-typedef struct Fn801900F8Equipment {
+typedef struct ShipPartDrawStatColumnsEquipment {
     u8 pad_00[0x14];
     s16 stat_14;
     s16 stat_16;
     s8 stat_18;
     s8 stat_19;
     u8 pad_1A[0xA];
-} Fn801900F8Equipment;
+} ShipPartDrawStatColumnsEquipment;
 
-typedef struct Fn801900F8Loadout {
+typedef struct ShipPartDrawStatColumnsLoadout {
     u8 pad_00[0x18];
     s16 equipment_18[5];
-} Fn801900F8Loadout;
+} ShipPartDrawStatColumnsLoadout;
 
-typedef struct Fn801900F8Config {
+typedef struct ShipPartDrawStatColumnsConfig {
     u8 pad_000[0x52C];
     s32 slot_52C;
-} Fn801900F8Config;
+} ShipPartDrawStatColumnsConfig;
 
-typedef struct Fn8019082CObject {
+typedef struct ShipPartDrawRowObject {
     s32 field_00;
     s32 field_04;
     u8 pad_08[0x24];
@@ -246,62 +230,40 @@ typedef struct Fn8019082CObject {
     u8 pad_84[8];
     f32 field_8C;
     f32 field_90;
-} Fn8019082CObject;
+} ShipPartDrawRowObject;
 
 typedef struct Equipment { char name[18]; s8 kind; u8 pad[17]; } Equipment;
 
 typedef struct Sprite { u8 pad[0x14]; f32 x; f32 y; } Sprite;
 
-typedef struct Fn80190C58Slots {
+typedef struct CrewStatPanelDrawShipPartPreviewSlots {
     u8 pad_00[0x22];
     s16 slots_22[1];
-} Fn80190C58Slots;
+} CrewStatPanelDrawShipPartPreviewSlots;
 
-typedef struct Fn801918C4Payload {
+typedef struct ShipStatusDrawLinePayload {
     char pad_00[0x2C];
     f32 x_2C;
     f32 y_30;
     char pad_34[0x40];
     f32 offset_74;
-} Fn801918C4Payload;
+} ShipStatusDrawLinePayload;
 
-typedef struct State_80191A04 {
-    float field_00;
-    float field_04;
-    u32 field_08;
-    u32 field_0C;
-    float field_10;
-    float field_14;
-    float field_18;
-    float field_1C;
-    GuestPtr field_20;
-    GuestPtr field_24;
-    char pad_28[4];
-    GuestPtr field_2C;
-    GuestPtr field_30;
-    char pad_34[0x10];
-    u32 field_44;
-} State_80191A04;
-
-_Static_assert(__builtin_offsetof(Fn8018DEFCState, field_38) == 0x38, "the second layer is retail +0x38 (MenuDraw)");
-_Static_assert(sizeof(Fn8018DEFCState) == sizeof(MenuDraw), "the draw state keeps its retail 0x48 bytes");
-_Static_assert(sizeof(Fn8018E0A8Entry40) == 0x28, "a discovery entry is 0x28 retail bytes");
-_Static_assert(sizeof(Fn8018E3D0Entry) == 0x28, "a discovery entry is 0x28 retail bytes");
+_Static_assert(sizeof(PanelLabelDrawEntry40) == 0x28, "a discovery entry is 0x28 retail bytes");
+_Static_assert(sizeof(DiscoveryNamesPrintPageEntry) == 0x28, "a discovery entry is 0x28 retail bytes");
 _Static_assert(sizeof(Data) == 0xC0, "the menu payload keeps its retail 0xC0 bytes");
-_Static_assert(sizeof(Fn8018EECCOwner) == 0x0C, "the choice record is 0x0C bytes");
-_Static_assert(sizeof(Fn8018F434Panel) == 0x94, "the panel view keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn8019082CObject, field_80) == 0x80, "the render-state flags are retail +0x80");
-_Static_assert(__builtin_offsetof(State_80191A04, field_2C) == 0x2C, "the third layer is retail +0x2C (MenuDraw)");
-_Static_assert(sizeof(State_80191A04) == sizeof(MenuDraw), "the draw state keeps its retail 0x48 bytes");
+_Static_assert(sizeof(CrewStatPanelDrawOwner) == 0x0C, "the choice record is 0x0C bytes");
+_Static_assert(sizeof(CrewStatPanelDrawPartPreviewPanel) == 0x94, "the panel view keeps retail offsets");
+_Static_assert(__builtin_offsetof(ShipPartDrawRowObject, field_80) == 0x80, "the render-state flags are retail +0x80");
 
 extern char lbl_802B45D8[];
-extern Fn801900F8Equipment ship_cannon_records[];
+extern ShipPartDrawStatColumnsEquipment ship_cannon_records[];
 extern const char ship_accessory_records[];
 extern void *lbl_802EB080[];
-extern Fn8018E0A8Entry12 panel_labels[];
+extern PanelLabelDrawEntry12 panel_labels[];
 extern char lbl_802EBB20[];
-extern Fn8018E0A8Entry40 discovery_entries[];
-extern Fn8018E0A8Text3 item_texts[];
+extern PanelLabelDrawEntry40 discovery_entries[];
+extern PanelLabelDrawText3 item_texts[];
 extern u8 menu_page_records[];
 extern void* field_menu_sprites0;
 extern void *field_menu_sprites2;
@@ -311,9 +273,9 @@ extern int reset_in_progress;
 extern const f32 lbl_8034B420;
 extern char lbl_8034B448[2];
 
-extern f32 marker_frame_draw_small(Fn8018E73CArgs *args);
-extern f32 marker_frame_draw_small_twin(Fn8018E73CArgs *args);
-extern f32 marker_frame_draw_large(Fn8018E73CArgs *args);
+extern f32 marker_frame_draw_small(MenuNodeDrawObjectMarkerArgs *args);
+extern f32 marker_frame_draw_small_twin(MenuNodeDrawObjectMarkerArgs *args);
+extern f32 marker_frame_draw_large(MenuNodeDrawObjectMarkerArgs *args);
 extern void screen_rectangle_draw_textured(s16 x0, s16 y0, s16 x1, s16 y1, void *texture, s16 frame, f32 opacity, f32 depth);
 extern void *actor_find_by_id(u32 id);
 extern s32 discovery_index_for_grid_position(s32 key);
@@ -334,9 +296,9 @@ extern s32 status_column_value_kind3(s32 index);
 extern s32 status_column_value_kind2(s32 index);
 extern void menu_node_draw_sprite_layers(MenuPayload *menu);
 extern void node_panel_record_step(PanelRecord *record);
-extern void menu_node_free_record(MenuPayload *arg0);
-extern void menu_draw_state_set_layer_entry(State_80191A04*, int, u32, int, int, int);
-extern void menu_draw_state_allocate_layers(Fn8018DEFCState* state, int first, int second, int third);
+extern void menu_node_free_record(MenuPayload *payload);
+extern void menu_draw_state_set_layer_entry(MenuDraw*, int, u32, int, int, int);
+extern void menu_draw_state_allocate_layers(MenuDraw* state, int first, int second, int third);
 extern void menu_draw_eight_digit_number(f32 x, f32 y, f32 depth, s32 value, u32 color, s32 mode);
 extern void panel_record_update_corners(PanelRecord *record);
 extern void sprite_group_draw_quads_state2_default(f32 depth, f32 left, void *resource, u32 flags_a, u32 flags_b, f32 scale, f32 amount, s32 mode);
@@ -356,7 +318,7 @@ extern s32 ship_stats_value_1a_capped_99(void *party, s8 *selection);
 extern s32 ship_stats_value_18_capped_99(void *party, s8 *selection);
 extern void render_texture_select_list(void *resource);
 
-void ship_status_setup_one_group_state(Fn8018DEFCState* state);
+void ship_status_setup_one_group_state(MenuDraw* state);
 void panel_label_node_set_word2(int *arg0, int arg1);
 void panel_label_node_set_index(int *arg0, int arg1);
 void panel_label_node_set_word1(int *arg0, int arg1);
@@ -366,20 +328,20 @@ void discovery_names_print_page(int x_wide, int y_wide, f32 scale);
 void panel_label_draw_list_page(int x_wide, int y_wide, f32 scale);
 f32 menu_node_draw_object_marker(MenuPayload *object);
 void menu_node_install_state_channels(void* object);
-void status_equipment_node_init(Unk8018E81C *arg0, int arg1, int arg2);
+void status_equipment_node_init(StatusEquipmentNodeInitUnk *inner, int arg1, int arg2);
 void status_equipment_panel_run(SkiesTask *object);
-void ship_status_draw_panel(Fn8018EB3CMenu *menu);
+void ship_status_draw_panel(ShipStatusDrawPanelMenu *menu);
 void crew_stat_panel_draw(MenuPayload *panel);
-void crew_stat_panel_draw_part_preview(Fn8018F434Panel *panel);
-void status_draw_four_value_row(Fn8018FB9CPanel *panel, s32 index);
-void ship_accessory_draw_row(Fn8018FDACPayload *self, s32 arg1);
-void ship_part_draw_stat_columns(Fn801900F8Panel *panel, s32 id);
-void ship_part_draw_row(Fn8019082CObject *self, s32 index);
-void crew_stat_panel_draw_ship_part_preview(Fn8018F434Panel *panel);
-void crew_stat_panel_draw_second(Fn8018F434Panel *panel);
-void ship_status_draw_line(Fn801918C4Payload *arg0);
-void ship_status_setup_state_by_mode(State_80191A04* state, u32 mode);
-void ship_status_setup_line_state(State_80191A04* state);
+void crew_stat_panel_draw_part_preview(CrewStatPanelDrawPartPreviewPanel *panel);
+void status_draw_four_value_row(StatusDrawFourValueRowPanel *panel, s32 index);
+void ship_accessory_draw_row(ShipAccessoryDrawRowPayload *self, s32 arg1);
+void ship_part_draw_stat_columns(ShipPartDrawStatColumnsPanel *panel, s32 id);
+void ship_part_draw_row(ShipPartDrawRowObject *self, s32 index);
+void crew_stat_panel_draw_ship_part_preview(CrewStatPanelDrawPartPreviewPanel *panel);
+void crew_stat_panel_draw_second(CrewStatPanelDrawPartPreviewPanel *panel);
+void ship_status_draw_line(ShipStatusDrawLinePayload *arg0);
+void ship_status_setup_state_by_mode(MenuDraw* state, u32 mode);
+void ship_status_setup_line_state(MenuDraw* state);
 
 /* --- 0x8018DEFC: set up a menu node's draw state with one sprite group in its second layer --- */
 
@@ -398,24 +360,24 @@ void ship_status_setup_line_state(State_80191A04* state);
  * pair defaults and clears +0x44.
  */
 
-void ship_status_setup_one_group_state(Fn8018DEFCState* state) {
+void ship_status_setup_one_group_state(MenuDraw* state) {
     u32 value;
 
-    state->field_00 = -3940.0f;
-    state->field_04 = 0.0f;
+    state->depth = -3940.0f;
+    state->auxiliary_04 = 0.0f;
     state->field_10 = 1.0f;
     state->field_14 = 1.0f;
     state->field_18 = 1.0f;
     state->field_1C = 0.0f;
-    state->field_08 = 1;
-    state->field_0C = 0;
+    state->mode = 1;
+    state->render_flags = 0;
 
     value = GUEST(sprite_file_find_group(field_menu_sprites3, 0x4A));
     menu_draw_state_allocate_layers(state, 0, 1, 0);
-    *(u32 *)HOST(state->field_38) = value;
-    ((MenuPair *)HOST(state->field_3C))->x = -24.0f;
-    ((MenuPair *)HOST(state->field_3C))->y = 0.0f;
-    state->field_44 = 0;
+    *(u32 *)HOST(state->second.groups) = value;
+    ((MenuPair *)HOST(state->second.offsets))->x = -24.0f;
+    ((MenuPair *)HOST(state->second.offsets))->y = 0.0f;
+    state->group = 0;
 }
 
 /* --- 0x8018DFAC: set word 2 of a label node's record --- */
@@ -559,12 +521,12 @@ void panel_label_draw(MenuPayload *panel, f32 scale)
     void *texture;
     s16 x;
     s16 y;
-    Fn8018E0A8Mode *mode;
+    PanelLabelDrawMode *mode;
     f32 previous;
 
     x = (s16)panel->panel.top_right_x;
     y = (s16)panel->panel.top_right_y;
-    mode = (Fn8018E0A8Mode *)HOST(panel->kind_data);
+    mode = (PanelLabelDrawMode *)HOST(panel->kind_data);
     previous = text_style_get_depth();
     text_style_set_depth(scale);
     text_colour_stack_push();
@@ -706,7 +668,7 @@ void discovery_names_print_page(int x_wide, int y_wide, f32 scale)
                 continue;
             }
             if (field_menu_list_entry_found(index, row, field_menu_list_columns())) {
-                text_add_debug_line(px, py, HOST(((Fn8018E3D0Entry *)&discovery_entries)[discovery_index_for_grid_position(index * field_menu_list_columns() + row)].text_00));
+                text_add_debug_line(px, py, HOST(((DiscoveryNamesPrintPageEntry *)&discovery_entries)[discovery_index_for_grid_position(index * field_menu_list_columns() + row)].text_00));
             } else {
                 text_style_set_colour(0x40201008);
                 text_add_debug_line(px, py, lbl_802B45D8);
@@ -773,7 +735,7 @@ void panel_label_draw_list_page(int x_wide, int y_wide, f32 scale)
         for (column = 0; column < 2; column++) {
             px = column_x;
             if (field_menu_list_entry_found(index = column + offset, row, field_menu_list_columns())) {
-                ((void (*)(int, int, const char *, ...))text_add_debug_line)(px, py, ((Fn8018E588Entry *)&panel_labels)[index * field_menu_list_columns() + row].text_08);
+                ((void (*)(int, int, const char *, ...))text_add_debug_line)(px, py, ((PanelLabelDrawListPageEntry *)&panel_labels)[index * field_menu_list_columns() + row].text_08);
             } else {
                 text_style_set_colour(0x40201008);
                 ((void (*)(int, int, const char *, ...))text_add_debug_line)(px, py, lbl_802B45D8);
@@ -819,7 +781,7 @@ void panel_label_draw_list_page(int x_wide, int y_wide, f32 scale)
  */
 f32 menu_node_draw_object_marker(MenuPayload *object)
 {
-    Fn8018E73CArgs args;
+    MenuNodeDrawObjectMarkerArgs args;
     s32 x;
     s32 y;
     s32 *state;
@@ -867,9 +829,9 @@ void menu_node_install_state_channels(void* object) {
  * Side effects: writes the field(s).
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void status_equipment_node_init(Unk8018E81C *arg0, int arg1, int arg2) {
-    arg0->value = (s8)arg1;
-    arg0->flag = arg2;
+void status_equipment_node_init(StatusEquipmentNodeInitUnk *inner, int arg1, int arg2) {
+    inner->value = (s8)arg1;
+    inner->flag = arg2;
 }
 
 /* --- 0x8018E82C: run a status/equipment panel node --- */
@@ -1042,15 +1004,15 @@ void status_equipment_panel_run(SkiesTask *object)
 
 __declspec(section ".sdata2") extern const char lbl_8034B42C[];
 
-void ship_status_draw_panel(Fn8018EB3CMenu *menu)
+void ship_status_draw_panel(ShipStatusDrawPanelMenu *menu)
 {
     s8 selection[0x18];
-    Fn8018EB3CText *text;
+    ShipStatusDrawPanelText *text;
     s16 x;
     s16 y;
     s32 text_x;
     void *party;
-    Fn8018EB3CRecord *record;
+    ShipStatusDrawPanelRecord *record;
     s32 text_y;
     f32 depth;
     f32 saved;
@@ -1062,7 +1024,7 @@ void ship_status_draw_panel(Fn8018EB3CMenu *menu)
     y = menu->y_30;
     depth = 30.0f + menu->base_74;
     party = HOST(menu_screen_table.ship_04);
-    record = (Fn8018EB3CRecord *)HOST(menu_screen_table.record_08);
+    record = (ShipStatusDrawPanelRecord *)HOST(menu_screen_table.record_08);
 
     text = sprite_file_find_group(field_menu_sprites3, 0x19);
     text_x = x + 0x1C;
@@ -1130,7 +1092,7 @@ void ship_status_draw_panel(Fn8018EB3CMenu *menu)
 
 void crew_stat_panel_draw(MenuPayload *panel) {
     s32 table;
-    Fn8018EB3CText *resource;
+    ShipStatusDrawPanelText *resource;
     s16 x;
     s16 y;
     f32 depth;
@@ -1138,7 +1100,7 @@ void crew_stat_panel_draw(MenuPayload *panel) {
     f32 scale;
     f32 saved;
 
-    table = ((Fn8018EECCOwner *)HOST(panel->kind_data))->table_08;
+    table = ((CrewStatPanelDrawOwner *)HOST(panel->kind_data))->table_08;
     x = (s16)panel->panel.top_right_x;
     y = (s16)panel->panel.top_right_y;
     depth = 20.0f + (10.0f + panel->draw.depth);
@@ -1206,7 +1168,7 @@ void crew_stat_panel_draw(MenuPayload *panel) {
 
 /* --- 0x8018F434: draw a crew stat panel with a part preview --- */
 
-#define WINDOW(k) ((Fn8018F434Window *)MENU_NODE(0x85 + (k)))
+#define WINDOW(k) ((CrewStatPanelDrawPartPreviewWindow *)MENU_NODE(0x85 + (k)))
 
 /*
  * Departure from the decomp: the screen table menu_screen_table keeps its retail layout (menu_payload.h), so the party
@@ -1233,7 +1195,7 @@ void crew_stat_panel_draw(MenuPayload *panel) {
 
 static inline s32 member_active_slot(void)
 {
-    return crew_role_shown_member((*(Fn8018F434Config *)&menu_page_records).member_61C);
+    return crew_role_shown_member((*(CrewStatPanelDrawPartPreviewConfig *)&menu_page_records).member_61C);
 }
 
 static inline void draw_value(s16 *value, int base_wide, f32 x, f32 y, f32 depth)
@@ -1248,21 +1210,21 @@ static inline void draw_value(s16 *value, int base_wide, f32 x, f32 y, f32 depth
     }
 }
 
-void crew_stat_panel_draw_part_preview(Fn8018F434Panel *panel)
+void crew_stat_panel_draw_part_preview(CrewStatPanelDrawPartPreviewPanel *panel)
 {
     s16 x;
     s16 y;
-    Fn8018F434Values *values;
-    Fn8018F434Slots slots;
-    Fn8018F434Snapshot old;
+    CrewStatPanelDrawPartPreviewValues *values;
+    CrewStatPanelDrawPartPreviewSlots slots;
+    CrewStatPanelDrawPartPreviewSnapshot old;
     f32 saved;
-    Fn8018EB3CText *resource;
+    ShipStatusDrawPanelText *resource;
     f32 depth;
     f32 amount;
     f32 scale;
 
-    values = (Fn8018F434Values *)HOST(menu_screen_table.record_08);
-    slots.preview = ((Fn8018F434Entry *)HOST(WINDOW((*(Fn8018F434Config *)&menu_page_records).window_694)->data_24->kind_data))->slot_10;
+    values = (CrewStatPanelDrawPartPreviewValues *)HOST(menu_screen_table.record_08);
+    slots.preview = ((CrewStatPanelDrawPartPreviewEntry *)HOST(WINDOW((*(CrewStatPanelDrawPartPreviewConfig *)&menu_page_records).window_694)->data_24->kind_data))->slot_10;
     slots.active = member_active_slot();
     old.first = values->first_04;
     old.second = values->second_06;
@@ -1349,7 +1311,7 @@ void crew_stat_panel_draw_part_preview(Fn8018F434Panel *panel)
  * Side effects: queues four numbers (menu_draw_eight_digit_number).
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void status_draw_four_value_row(Fn8018FB9CPanel *panel, s32 index)
+void status_draw_four_value_row(StatusDrawFourValueRowPanel *panel, s32 index)
 {
     s16 y;
     s16 x;
@@ -1380,7 +1342,7 @@ void status_draw_four_value_row(Fn8018FB9CPanel *panel, s32 index)
  *   field_menu_sprites3, and the name.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void ship_accessory_draw_row(Fn8018FDACPayload *self, s32 arg1)
+void ship_accessory_draw_row(ShipAccessoryDrawRowPayload *self, s32 arg1)
 {
     s16 x = (s16)self->x_2C;
     s16 y = (s16)self->y_30;
@@ -1390,7 +1352,7 @@ void ship_accessory_draw_row(Fn8018FDACPayload *self, s32 arg1)
     f32 scale;
 
     if (arg1 != -1) {
-        Fn8018EB3CText *resource = sprite_file_find_group(field_menu_sprites2, 0x42);
+        ShipStatusDrawPanelText *resource = sprite_file_find_group(field_menu_sprites2, 0x42);
 
         resource->x_14 = (f32)(x + 0x10);
         resource->y_18 = (f32)(y + 6);
@@ -1416,28 +1378,28 @@ void ship_accessory_draw_row(Fn8018FDACPayload *self, s32 arg1)
     text_style_set_depth(saved);
 
     {
-        Fn8018EB3CText *resource = sprite_file_find_group(field_menu_sprites3, 0x11);
+        ShipStatusDrawPanelText *resource = sprite_file_find_group(field_menu_sprites3, 0x11);
         resource->x_14 = (f32)(x + 4);
         resource->y_18 = (f32)(y + 0x1E);
         scale = self->depth_3C;
         sprite_group_emit_menu_fourth(resource, 10.0f + self->scale_74, self->z_78, self->data_80, self->data_7C, scale, self->width_8C + self->height_90);
     }
     {
-        Fn8018EB3CText *resource = sprite_file_find_group(field_menu_sprites3, 0x13);
+        ShipStatusDrawPanelText *resource = sprite_file_find_group(field_menu_sprites3, 0x13);
         resource->x_14 = (f32)(x + 0x4C);
         resource->y_18 = (f32)(y + 0x1E);
         scale = self->depth_3C;
         sprite_group_emit_menu_fourth(resource, 10.0f + self->scale_74, self->z_78, self->data_80, self->data_7C, scale, self->width_8C + self->height_90);
     }
     {
-        Fn8018EB3CText *resource = sprite_file_find_group(field_menu_sprites3, 0x15);
+        ShipStatusDrawPanelText *resource = sprite_file_find_group(field_menu_sprites3, 0x15);
         resource->x_14 = (f32)(x + 0x94);
         resource->y_18 = (f32)(y + 0x1E);
         scale = self->depth_3C;
         sprite_group_emit_menu_fourth(resource, 10.0f + self->scale_74, self->z_78, self->data_80, self->data_7C, scale, self->width_8C + self->height_90);
     }
     {
-        Fn8018EB3CText *resource = sprite_file_find_group(field_menu_sprites3, 0x16);
+        ShipStatusDrawPanelText *resource = sprite_file_find_group(field_menu_sprites3, 0x16);
         resource->x_14 = (f32)(x + 0xDC);
         resource->y_18 = (f32)(y + 0x1E);
         sprite_group_emit_menu_fourth(resource, 10.0f + self->scale_74, self->z_78, self->data_80, self->data_7C, self->depth_3C, self->width_8C + self->height_90);
@@ -1492,7 +1454,7 @@ static inline u32 fn_801900F8_color_low(s32 value, s32 other)
 }
 
 /* Unchanged values draw a dash, changed values a coloured number. */
-static inline void fn_801900F8_number(Fn801900F8Panel *panel, f32 x, f32 y, s32 value, u32 color)
+static inline void fn_801900F8_number(ShipPartDrawStatColumnsPanel *panel, f32 x, f32 y, s32 value, u32 color)
 {
     if (color == 0xFF201008) {
         ((void (*)(s32, s32, char *))text_queue_at_position)((s32)x, (s32)y, lbl_8034B448);
@@ -1502,14 +1464,14 @@ static inline void fn_801900F8_number(Fn801900F8Panel *panel, f32 x, f32 y, s32 
 }
 
 /* Draws the four stat columns of ship part `id` against the part in the current slot. */
-void ship_part_draw_stat_columns(Fn801900F8Panel *panel, s32 id)
+void ship_part_draw_stat_columns(ShipPartDrawStatColumnsPanel *panel, s32 id)
 {
     s16 x;
     s16 y;
     s32 highlight;
     s16 current;
-    Fn801900F8Loadout *loadout;
-    Fn801900F8Config *config;
+    ShipPartDrawStatColumnsLoadout *loadout;
+    ShipPartDrawStatColumnsConfig *config;
     f32 saved;
     s32 value;
     u32 color;
@@ -1517,8 +1479,8 @@ void ship_part_draw_stat_columns(Fn801900F8Panel *panel, s32 id)
     x = panel->x_2C;
     y = panel->y_30;
     highlight = 0;
-    loadout = (Fn801900F8Loadout *)HOST(menu_screen_table.ship_04);
-    config = &(*(Fn801900F8Config *)&menu_page_records);
+    loadout = (ShipPartDrawStatColumnsLoadout *)HOST(menu_screen_table.ship_04);
+    config = &(*(ShipPartDrawStatColumnsConfig *)&menu_page_records);
     switch (panel->kind_04) {
     case 0x70:
         x += 12;
@@ -1592,7 +1554,7 @@ void ship_part_draw_stat_columns(Fn801900F8Panel *panel, s32 id)
  * lbl_802EBB20. The four stat labels (0x10, 0x14, 0x19, 0x3C of field_menu_sprites3) follow.
  */
 
-void ship_part_draw_row(Fn8019082CObject *self, s32 index)
+void ship_part_draw_row(ShipPartDrawRowObject *self, s32 index)
 {
     f32 saved;
     s16 x = (s16)self->field_2C;
@@ -1709,14 +1671,14 @@ void ship_part_draw_row(Fn8019082CObject *self, s32 index)
  * values draw lbl_8034B448), then restores the slot and recomputes.
  */
 
-void crew_stat_panel_draw_ship_part_preview(Fn8018F434Panel *panel)
+void crew_stat_panel_draw_ship_part_preview(CrewStatPanelDrawPartPreviewPanel *panel)
 {
-    Fn80190C58Slots *slots;
-    Fn8018F434Values *values;
+    CrewStatPanelDrawShipPartPreviewSlots *slots;
+    CrewStatPanelDrawPartPreviewValues *values;
     s16 previous;
-    Fn801900F8Config *config;
-    Fn8018F434Snapshot old;
-    Fn8018EB3CText *resource;
+    ShipPartDrawStatColumnsConfig *config;
+    CrewStatPanelDrawPartPreviewSnapshot old;
+    ShipStatusDrawPanelText *resource;
     s32 selected;
     s16 x;
     s16 y;
@@ -1726,9 +1688,9 @@ void crew_stat_panel_draw_ship_part_preview(Fn8018F434Panel *panel)
     f32 depth;
     u32 color;
 
-    config = (Fn801900F8Config *)menu_page_records;
-    slots = (Fn80190C58Slots *)HOST(menu_screen_table.ship_04);
-    values = (Fn8018F434Values *)HOST(menu_screen_table.record_08);
+    config = (ShipPartDrawStatColumnsConfig *)menu_page_records;
+    slots = (CrewStatPanelDrawShipPartPreviewSlots *)HOST(menu_screen_table.ship_04);
+    values = (CrewStatPanelDrawPartPreviewValues *)HOST(menu_screen_table.record_08);
     selected = equipment_page_selected_id();
     old.first = values->first_04;
     old.second = values->second_06;
@@ -1846,16 +1808,16 @@ void crew_stat_panel_draw_ship_part_preview(Fn8018F434Panel *panel)
  * record's +0x04, +0x06, +0x1A and +0x08 with menu_draw_eight_digit_number in colour 0xFF201008.
  */
 
-void crew_stat_panel_draw_second(Fn8018F434Panel *panel) {
-    Fn8018F434Values *values;
-    Fn8018EB3CText *resource;
+void crew_stat_panel_draw_second(CrewStatPanelDrawPartPreviewPanel *panel) {
+    CrewStatPanelDrawPartPreviewValues *values;
+    ShipStatusDrawPanelText *resource;
     s16 x;
     s16 y;
     f32 depth;
     f32 amount;
     f32 scale;
 
-    values = (Fn8018F434Values *)HOST(menu_screen_table.record_08);
+    values = (CrewStatPanelDrawPartPreviewValues *)HOST(menu_screen_table.record_08);
     x = (s16)panel->x_2C;
     y = (s16)panel->y_30;
     depth = 20.0f + (10.0f + panel->layer_74);
@@ -1936,7 +1898,7 @@ __declspec(section ".sdata2") extern const char lbl_8034B44C[];
 __declspec(section ".sdata2") extern const char lbl_8034B450[];
 __declspec(section ".sdata2") extern const char lbl_8034B454[];
 
-void ship_status_draw_line(Fn801918C4Payload *arg0)
+void ship_status_draw_line(ShipStatusDrawLinePayload *arg0)
 {
     s16 x = (s16)arg0->x_2C;
     s16 y = (s16)arg0->y_30;
@@ -1984,74 +1946,74 @@ void ship_status_draw_line(Fn801918C4Payload *arg0)
 
 /* A layer's word array (guest addresses of sprite groups) and pair array. */
 
-void ship_status_setup_state_by_mode(State_80191A04* state, u32 mode)
+void ship_status_setup_state_by_mode(MenuDraw* state, u32 mode)
 {
-    state->field_00 = -6190.0f;
-    state->field_04 = 0.0f;
+    state->depth = -6190.0f;
+    state->auxiliary_04 = 0.0f;
     state->field_10 = 1.0f;
     state->field_14 = 0.0f;
     state->field_18 = 1.0f;
     state->field_1C = 0.0f;
-    state->field_08 = 0;
-    state->field_0C = 0;
+    state->mode = 0;
+    state->render_flags = 0;
     menu_draw_state_allocate_layers(state, 1, 1, 1);
 
     switch (mode) {
     case 1:
         menu_draw_state_set_layer_entry(state, 0, GUEST(sprite_file_find_group(field_menu_sprites3, 0x58)), 6, 0x1E, 2);
-        state->field_44 = GUEST(sprite_file_find_group(field_menu_sprites2, 4));
+        state->group = GUEST(sprite_file_find_group(field_menu_sprites2, 4));
         break;
     case 2:
         menu_draw_state_set_layer_entry(state, 0, GUEST(sprite_file_find_group(field_menu_sprites3, 4)), 8, 6, 2);
-        state->field_44 = GUEST(sprite_file_find_group(field_menu_sprites2, 4));
+        state->group = GUEST(sprite_file_find_group(field_menu_sprites2, 4));
         break;
     case 3:
         menu_draw_state_set_layer_entry(state, 0, GUEST(sprite_file_find_group(field_menu_sprites3, 0x58)), 6, 0x1E, 2);
-        state->field_44 = GUEST(sprite_file_find_group(field_menu_sprites2, 1));
+        state->group = GUEST(sprite_file_find_group(field_menu_sprites2, 1));
         break;
     case 4:
         menu_draw_state_set_layer_entry(state, 0, GUEST(sprite_file_find_group(field_menu_sprites3, 4)), 8, 6, 2);
-        state->field_44 = GUEST(sprite_file_find_group(field_menu_sprites2, 1));
+        state->group = GUEST(sprite_file_find_group(field_menu_sprites2, 1));
         break;
     case 15:
     case 16:
         menu_draw_state_set_layer_entry(state, 0, GUEST(sprite_file_find_group(field_menu_sprites3, 4)), 8, 6, 2);
-        state->field_44 = GUEST(sprite_file_find_group(field_menu_sprites2, 4));
+        state->group = GUEST(sprite_file_find_group(field_menu_sprites2, 4));
         break;
     case 5:
         menu_draw_state_set_layer_entry(state, 0, GUEST(sprite_file_find_group(field_menu_sprites3, 0x3B)), 6, 6, 2);
-        state->field_44 = GUEST(sprite_file_find_group(field_menu_sprites2, 4));
+        state->group = GUEST(sprite_file_find_group(field_menu_sprites2, 4));
         break;
     case 6:
         menu_draw_state_set_layer_entry(state, 0, GUEST(sprite_file_find_group(field_menu_sprites3, 0x3B)), 6, 6, 2);
-        state->field_44 = GUEST(sprite_file_find_group(field_menu_sprites2, 1));
+        state->group = GUEST(sprite_file_find_group(field_menu_sprites2, 1));
         break;
     case 7:
         menu_draw_state_set_layer_entry(state, 0, GUEST(sprite_file_find_group(field_menu_sprites3, 0x3B)), 0x12, 6, 2);
-        state->field_44 = GUEST(sprite_file_find_group(field_menu_sprites2, 1));
+        state->group = GUEST(sprite_file_find_group(field_menu_sprites2, 1));
         break;
     case 8:
     case 13:
     case 14:
         menu_draw_state_set_layer_entry(state, 0, GUEST(sprite_file_find_group(field_menu_sprites3, 4)), 6, 6, 2);
-        state->field_44 = GUEST(sprite_file_find_group(field_menu_sprites2, 1));
+        state->group = GUEST(sprite_file_find_group(field_menu_sprites2, 1));
         break;
     case 9:
         menu_draw_state_set_layer_entry(state, 0, GUEST(sprite_file_find_group(field_menu_sprites3, 0x3B)), 6, 6, 2);
-        state->field_44 = GUEST(sprite_file_find_group(field_menu_sprites2, 4));
+        state->group = GUEST(sprite_file_find_group(field_menu_sprites2, 4));
         break;
     case 10:
         menu_draw_state_set_layer_entry(state, 0, GUEST(sprite_file_find_group(field_menu_sprites3, 0x3B)), 6, 6, 2);
-        state->field_44 = GUEST(sprite_file_find_group(field_menu_sprites2, 4));
+        state->group = GUEST(sprite_file_find_group(field_menu_sprites2, 4));
         break;
     }
 
-    *WORDS(state->field_2C) = GUEST(sprite_file_find_group(field_menu_sprites0, 2));
-    PAIRS(state->field_30)->x = 0.0f;
-    PAIRS(state->field_30)->y = 0.0f;
-    WORDS(state->field_20)[0] = GUEST(sprite_file_find_group(field_menu_sprites2, 0x0A));
-    PAIRS(state->field_24)[0].x = 0.0f;
-    PAIRS(state->field_24)[0].y = 0.0f;
+    *WORDS(state->third.groups) = GUEST(sprite_file_find_group(field_menu_sprites0, 2));
+    PAIRS(state->third.offsets)->x = 0.0f;
+    PAIRS(state->third.offsets)->y = 0.0f;
+    WORDS(state->first.groups)[0] = GUEST(sprite_file_find_group(field_menu_sprites2, 0x0A));
+    PAIRS(state->first.offsets)[0].x = 0.0f;
+    PAIRS(state->first.offsets)[0].y = 0.0f;
 }
 
 /* --- 0x80191D78: set up the status line node's draw state --- */
@@ -2075,27 +2037,27 @@ void ship_status_setup_state_by_mode(State_80191A04* state, u32 mode)
 
 /* A layer's word array (guest addresses of sprite groups) and pair array. */
 
-void ship_status_setup_line_state(State_80191A04* state) {
-    state->field_00 = -7390.0f;
-    state->field_04 = 0.0f;
+void ship_status_setup_line_state(MenuDraw* state) {
+    state->depth = -7390.0f;
+    state->auxiliary_04 = 0.0f;
     state->field_10 = 1.0f;
     state->field_14 = 0.0f;
     state->field_18 = 1.0f;
     state->field_1C = 0.0f;
-    state->field_08 = 0;
-    state->field_0C = 0;
+    state->mode = 0;
+    state->render_flags = 0;
     menu_draw_state_allocate_layers(state, 2, 1, 1);
 
     menu_draw_state_set_layer_entry(state, 0, GUEST(sprite_file_find_group(field_menu_sprites3, 2)), 0x55, 0x1E, 2);
 
-    *WORDS(state->field_2C) = GUEST(sprite_file_find_group(field_menu_sprites0, 1));
-    PAIRS(state->field_30)->x = 0.0f;
-    PAIRS(state->field_30)->y = 0.0f;
-    WORDS(state->field_20)[0] = GUEST(sprite_file_find_group(field_menu_sprites2, 8));
-    PAIRS(state->field_24)[0].x = 0.0f;
-    PAIRS(state->field_24)[0].y = 0.0f;
-    WORDS(state->field_20)[1] = GUEST(sprite_file_find_group(field_menu_sprites2, 0x1E));
-    PAIRS(state->field_24)[1].x = 24.0f;
-    PAIRS(state->field_24)[1].y = -2.0f;
-    state->field_44 = GUEST(sprite_file_find_group(field_menu_sprites2, 1));
+    *WORDS(state->third.groups) = GUEST(sprite_file_find_group(field_menu_sprites0, 1));
+    PAIRS(state->third.offsets)->x = 0.0f;
+    PAIRS(state->third.offsets)->y = 0.0f;
+    WORDS(state->first.groups)[0] = GUEST(sprite_file_find_group(field_menu_sprites2, 8));
+    PAIRS(state->first.offsets)[0].x = 0.0f;
+    PAIRS(state->first.offsets)[0].y = 0.0f;
+    WORDS(state->first.groups)[1] = GUEST(sprite_file_find_group(field_menu_sprites2, 0x1E));
+    PAIRS(state->first.offsets)[1].x = 24.0f;
+    PAIRS(state->first.offsets)[1].y = -2.0f;
+    state->group = GUEST(sprite_file_find_group(field_menu_sprites2, 1));
 }

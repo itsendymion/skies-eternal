@@ -11,7 +11,7 @@ typedef signed int s32;
 typedef unsigned char u8;
 typedef double f64;
 
-typedef struct Unk8016AA9CArg {
+typedef struct SpriteGroupDrawSlot3UnkArg {
     void* list;
     f32 field04;
     f32 field08;
@@ -19,39 +19,39 @@ typedef struct Unk8016AA9CArg {
     u32 mode;
     f32 field14;
     f32 field18;
-} Unk8016AA9CArg;
+} SpriteGroupDrawSlot3UnkArg;
 
-typedef struct Unk8016AA9CHolder {
+typedef struct SpriteGroupDrawSlot3UnkHolder {
     int field00; /* the record count */
     GuestPtr field04; /* the records */
-} Unk8016AA9CHolder;
+} SpriteGroupDrawSlot3UnkHolder;
 
-typedef struct Unk8016AA9CDraw {
+typedef struct SpriteGroupDrawSlot3UnkDraw {
     unsigned char pad00[0x20];
     GuestPtr field20;
-} Unk8016AA9CDraw;
+} SpriteGroupDrawSlot3UnkDraw;
 
-typedef struct Fn8016AD08Nested {
+typedef struct ResourceSlotsReleaseModelsNested {
     u8 pad_00[0x20];
     GuestPtr resource_20;
-} Fn8016AD08Nested;
+} ResourceSlotsReleaseModelsNested;
 
-typedef struct Fn8016AD08Owner {
+typedef struct ResourceSlotsReleaseModelsOwner {
     u8 pad_00[4];
-    GuestPtr nested_04; /* Fn8016AD08Nested[] */
-} Fn8016AD08Owner;
+    GuestPtr nested_04; /* ResourceSlotsReleaseModelsNested[] */
+} ResourceSlotsReleaseModelsOwner;
 
-typedef struct Fn8016ADD4Model {
+typedef struct ResourceSlotLoadModelModel {
     unsigned char pad_00[0x20];
     GuestPtr model_20;
-} Fn8016ADD4Model;
+} ResourceSlotLoadModelModel;
 
-typedef struct Fn8016ADD4Resource {
+typedef struct ResourceSlotLoadModelResource {
     unsigned char pad_00[4];
-    GuestPtr owner_04; /* Fn8016ADD4Model[] */
-} Fn8016ADD4Resource;
+    GuestPtr owner_04; /* ResourceSlotLoadModelModel[] */
+} ResourceSlotLoadModelResource;
 
-typedef struct Fn8016AEBCState {
+typedef struct SailingPanelSlideStepState {
     u8 pad_00;
     s8 done_01;
     s8 kind_02;
@@ -65,27 +65,27 @@ typedef struct Fn8016AEBCState {
     f32 acceleration_3C;
     f32 limit_40;
     f32 velocity_44;
-} Fn8016AEBCState;
+} SailingPanelSlideStepState;
 
-typedef struct Fn8016AEBCNode {
+typedef struct SailingPanelSlideStepNode {
     u8 pad_00[0x24];
-    Fn8016AEBCState *state_24;
-} Fn8016AEBCNode;
+    SailingPanelSlideStepState *state_24;
+} SailingPanelSlideStepNode;
 
-_Static_assert(__builtin_offsetof(Unk8016AA9CHolder, field04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
-_Static_assert(__builtin_offsetof(Unk8016AA9CDraw, field20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn8016AD08Owner, nested_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn8016AD08Nested, resource_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn8016ADD4Resource, owner_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn8016ADD4Model, model_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
+_Static_assert(__builtin_offsetof(SpriteGroupDrawSlot3UnkHolder, field04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(SpriteGroupDrawSlot3UnkDraw, field20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
+_Static_assert(__builtin_offsetof(ResourceSlotsReleaseModelsOwner, nested_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(ResourceSlotsReleaseModelsNested, resource_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
+_Static_assert(__builtin_offsetof(ResourceSlotLoadModelResource, owner_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(ResourceSlotLoadModelModel, model_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
 
 extern const char lbl_802B4360[];
 extern signed char script_byte_variables[];
-extern Unk8016AA9CHolder* resource_slot0;
-extern Unk8016AA9CHolder* resource_slot1;
-extern Unk8016AA9CHolder* resource_slot2;
-extern Unk8016AA9CHolder* resource_slot3;
-extern Fn8016AEBCNode *altitude_panel_node;
+extern SpriteGroupDrawSlot3UnkHolder* resource_slot0;
+extern SpriteGroupDrawSlot3UnkHolder* resource_slot1;
+extern SpriteGroupDrawSlot3UnkHolder* resource_slot2;
+extern SpriteGroupDrawSlot3UnkHolder* resource_slot3;
+extern SailingPanelSlideStepNode *altitude_panel_node;
 
 extern f64 __fabs(f64 value);
 extern s32 interpolation_step_two_axis(f32 *interpolation);
@@ -98,16 +98,16 @@ extern void camera_angle_panel_create_task(int value);
 extern void sailing_panel_request_close(void);
 extern void sailing_panel_create_task(int value);
 extern void sprite_group_emit_to_ring_logo(void*, f32, f32, f32, f32, u32, u32, f32, f32, void*);
-extern Fn8016ADD4Resource *model_load_with_textures(char *name);
+extern ResourceSlotLoadModelResource *model_load_with_textures(char *name);
 extern void arena_free_list0_clone(void *resource);
 extern void texture_cache_release_list(void *resource, int mode);
 extern void texture_cache_register_list(void *model);
 extern int fn_8025CB24(char *destination, const char *format, ...);
 
-void sprite_group_draw_slot3(Unk8016AA9CArg* arg);
-void sprite_group_draw_slot2(Unk8016AA9CArg* arg);
-void sprite_group_draw_slot1(Unk8016AA9CArg* arg);
-void sprite_group_draw_slot0(Unk8016AA9CArg* arg);
+void sprite_group_draw_slot3(SpriteGroupDrawSlot3UnkArg* arg);
+void sprite_group_draw_slot2(SpriteGroupDrawSlot3UnkArg* arg);
+void sprite_group_draw_slot1(SpriteGroupDrawSlot3UnkArg* arg);
+void sprite_group_draw_slot0(SpriteGroupDrawSlot3UnkArg* arg);
 void sailing_panels_close_all(void);
 void sailing_panels_create_for_ship(void);
 void sailing_panels_load_model_for_ship(void);
@@ -133,9 +133,9 @@ s32 sailing_panel_slide_step(s32 result);
 
 /* A model file's first record (model_data.h): the texture list at +0x20. */
 
-void sprite_group_draw_slot3(Unk8016AA9CArg* arg) {
+void sprite_group_draw_slot3(SpriteGroupDrawSlot3UnkArg* arg) {
     f32 zero = 1.0f;
-    Unk8016AA9CDraw* draw = HOST(resource_slot3->field04);
+    SpriteGroupDrawSlot3UnkDraw* draw = HOST(resource_slot3->field04);
 
     sprite_group_emit_to_ring_logo(
         arg->list,
@@ -168,9 +168,9 @@ void sprite_group_draw_slot3(Unk8016AA9CArg* arg) {
 
 /* A model file's first record (model_data.h): the texture list at +0x20. */
 
-void sprite_group_draw_slot2(Unk8016AA9CArg* arg) {
+void sprite_group_draw_slot2(SpriteGroupDrawSlot3UnkArg* arg) {
     f32 zero = 1.0f;
-    Unk8016AA9CDraw* draw = HOST(resource_slot2->field04);
+    SpriteGroupDrawSlot3UnkDraw* draw = HOST(resource_slot2->field04);
 
     sprite_group_emit_to_ring_logo(
         arg->list,
@@ -208,10 +208,10 @@ void sprite_group_draw_slot2(Unk8016AA9CArg* arg) {
  * sprites through sprite_group_emit_to_ring_logo with the model of resource slot 1
  * (resource_slot1, loaded by resource_slot_load_model).
  */
-void sprite_group_draw_slot1(Unk8016AA9CArg* arg) {
+void sprite_group_draw_slot1(SpriteGroupDrawSlot3UnkArg* arg) {
     /* lbl_8034ABAC is 1.0f despite the local's name. */
     f32 zero = 1.0f;
-    Unk8016AA9CDraw* draw = HOST(resource_slot1->field04);
+    SpriteGroupDrawSlot3UnkDraw* draw = HOST(resource_slot1->field04);
 
     sprite_group_emit_to_ring_logo(
         arg->list,
@@ -248,10 +248,10 @@ void sprite_group_draw_slot1(Unk8016AA9CArg* arg) {
  * Sky HUD item draw callback (record visible_00 == 0): as sprite_group_draw_slot1
  * but with the model of resource slot 0 (resource_slot0).
  */
-void sprite_group_draw_slot0(Unk8016AA9CArg* arg) {
+void sprite_group_draw_slot0(SpriteGroupDrawSlot3UnkArg* arg) {
     /* lbl_8034ABAC is 1.0f despite the local's name. */
     f32 zero = 1.0f;
-    Unk8016AA9CDraw* draw = HOST(resource_slot0->field04);
+    SpriteGroupDrawSlot3UnkDraw* draw = HOST(resource_slot0->field04);
 
     sprite_group_emit_to_ring_logo(
         arg->list,
@@ -378,7 +378,7 @@ void sailing_panels_load_model_for_ship(void) {
 
 /* --- 0x8016AD08: release the four resource slots' models --- */
 
-#define MODEL_TEXTURES_8016AD08(model) HOST(((Fn8016AD08Nested *)HOST((model)->nested_04))->resource_20)
+#define MODEL_TEXTURES_8016AD08(model) HOST(((ResourceSlotsReleaseModelsNested *)HOST((model)->nested_04))->resource_20)
 
 /*
  * Departure from the decomp: the model files resource_slot0 .. resource_slot3 (resource_slot_load_model) keep their retail layout
@@ -400,31 +400,31 @@ void sailing_panels_load_model_for_ship(void) {
 /* The texture list of a model file's first record. */
 
 void resource_slots_release_models(void) {
-    if ((*(Fn8016AD08Owner * *)&resource_slot0) != 0) {
-        texture_cache_release_list(MODEL_TEXTURES_8016AD08((*(Fn8016AD08Owner * *)&resource_slot0)), 1);
-        arena_free_list0_clone((*(Fn8016AD08Owner * *)&resource_slot0));
-        (*(Fn8016AD08Owner * *)&resource_slot0) = 0;
+    if ((*(ResourceSlotsReleaseModelsOwner * *)&resource_slot0) != 0) {
+        texture_cache_release_list(MODEL_TEXTURES_8016AD08((*(ResourceSlotsReleaseModelsOwner * *)&resource_slot0)), 1);
+        arena_free_list0_clone((*(ResourceSlotsReleaseModelsOwner * *)&resource_slot0));
+        (*(ResourceSlotsReleaseModelsOwner * *)&resource_slot0) = 0;
     }
-    if ((*(Fn8016AD08Owner * *)&resource_slot1) != 0) {
-        texture_cache_release_list(MODEL_TEXTURES_8016AD08((*(Fn8016AD08Owner * *)&resource_slot1)), 1);
-        arena_free_list0_clone((*(Fn8016AD08Owner * *)&resource_slot1));
-        (*(Fn8016AD08Owner * *)&resource_slot1) = 0;
+    if ((*(ResourceSlotsReleaseModelsOwner * *)&resource_slot1) != 0) {
+        texture_cache_release_list(MODEL_TEXTURES_8016AD08((*(ResourceSlotsReleaseModelsOwner * *)&resource_slot1)), 1);
+        arena_free_list0_clone((*(ResourceSlotsReleaseModelsOwner * *)&resource_slot1));
+        (*(ResourceSlotsReleaseModelsOwner * *)&resource_slot1) = 0;
     }
-    if ((*(Fn8016AD08Owner * *)&resource_slot2) != 0) {
-        texture_cache_release_list(MODEL_TEXTURES_8016AD08((*(Fn8016AD08Owner * *)&resource_slot2)), 1);
-        arena_free_list0_clone((*(Fn8016AD08Owner * *)&resource_slot2));
-        (*(Fn8016AD08Owner * *)&resource_slot2) = 0;
+    if ((*(ResourceSlotsReleaseModelsOwner * *)&resource_slot2) != 0) {
+        texture_cache_release_list(MODEL_TEXTURES_8016AD08((*(ResourceSlotsReleaseModelsOwner * *)&resource_slot2)), 1);
+        arena_free_list0_clone((*(ResourceSlotsReleaseModelsOwner * *)&resource_slot2));
+        (*(ResourceSlotsReleaseModelsOwner * *)&resource_slot2) = 0;
     }
-    if ((*(Fn8016AD08Owner * *)&resource_slot3) != 0) {
-        texture_cache_release_list(MODEL_TEXTURES_8016AD08((*(Fn8016AD08Owner * *)&resource_slot3)), 1);
-        arena_free_list0_clone((*(Fn8016AD08Owner * *)&resource_slot3));
-        (*(Fn8016AD08Owner * *)&resource_slot3) = 0;
+    if ((*(ResourceSlotsReleaseModelsOwner * *)&resource_slot3) != 0) {
+        texture_cache_release_list(MODEL_TEXTURES_8016AD08((*(ResourceSlotsReleaseModelsOwner * *)&resource_slot3)), 1);
+        arena_free_list0_clone((*(ResourceSlotsReleaseModelsOwner * *)&resource_slot3));
+        (*(ResourceSlotsReleaseModelsOwner * *)&resource_slot3) = 0;
     }
 }
 
 /* --- 0x8016ADD4: load the model of one of four resource slots --- */
 
-#define MODEL_TEXTURES_8016ADD4(model) HOST(((Fn8016ADD4Model *)HOST((model)->owner_04))->model_20)
+#define MODEL_TEXTURES_8016ADD4(model) HOST(((ResourceSlotLoadModelModel *)HOST((model)->owner_04))->model_20)
 
 /*
  * Departure from the decomp: the model file model_load_with_textures returns keeps its retail layout with guest
@@ -456,20 +456,20 @@ void resource_slot_load_model(int mode_wide) {
 
     switch (mode) {
     case 0:
-        (*(Fn8016ADD4Resource * *)&resource_slot0) = model_load_with_textures(name);
-        texture_cache_register_list(MODEL_TEXTURES_8016ADD4((*(Fn8016ADD4Resource * *)&resource_slot0)));
+        (*(ResourceSlotLoadModelResource * *)&resource_slot0) = model_load_with_textures(name);
+        texture_cache_register_list(MODEL_TEXTURES_8016ADD4((*(ResourceSlotLoadModelResource * *)&resource_slot0)));
         break;
     case 1:
-        (*(Fn8016ADD4Resource * *)&resource_slot1) = model_load_with_textures(name);
-        texture_cache_register_list(MODEL_TEXTURES_8016ADD4((*(Fn8016ADD4Resource * *)&resource_slot1)));
+        (*(ResourceSlotLoadModelResource * *)&resource_slot1) = model_load_with_textures(name);
+        texture_cache_register_list(MODEL_TEXTURES_8016ADD4((*(ResourceSlotLoadModelResource * *)&resource_slot1)));
         break;
     case 2:
-        (*(Fn8016ADD4Resource * *)&resource_slot2) = model_load_with_textures(name);
-        texture_cache_register_list(MODEL_TEXTURES_8016ADD4((*(Fn8016ADD4Resource * *)&resource_slot2)));
+        (*(ResourceSlotLoadModelResource * *)&resource_slot2) = model_load_with_textures(name);
+        texture_cache_register_list(MODEL_TEXTURES_8016ADD4((*(ResourceSlotLoadModelResource * *)&resource_slot2)));
         break;
     case 3:
-        (*(Fn8016ADD4Resource * *)&resource_slot3) = model_load_with_textures(name);
-        texture_cache_register_list(MODEL_TEXTURES_8016ADD4((*(Fn8016ADD4Resource * *)&resource_slot3)));
+        (*(ResourceSlotLoadModelResource * *)&resource_slot3) = model_load_with_textures(name);
+        texture_cache_register_list(MODEL_TEXTURES_8016ADD4((*(ResourceSlotLoadModelResource * *)&resource_slot3)));
         break;
     }
 }
@@ -488,8 +488,8 @@ void resource_slot_load_model(int mode_wide) {
  */
 s32 sailing_panel_slide_step(s32 result)
 {
-    Fn8016AEBCNode *node;
-    Fn8016AEBCState *state;
+    SailingPanelSlideStepNode *node;
+    SailingPanelSlideStepState *state;
     s8 direction;
 
     node = altitude_panel_node;

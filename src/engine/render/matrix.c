@@ -12,6 +12,7 @@
  */
 
 #include "render_state.h"
+#include "vec3f.h"
 
 typedef signed int s32;
 typedef float f32;
@@ -21,12 +22,6 @@ typedef unsigned char u8;
 typedef struct Matrix34 {
     f32 value[3][4];
 } Matrix34;
-
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
 
 /* The stack: its current entry, its base, its capacity and its depth (from 1). */
 extern void *matrix_stack_top;
@@ -89,8 +84,8 @@ void render_matrix_transform_points(const void *matrix, const void *input, void 
 
 /* --- 0x80291BE4: transform a direction --- */
 
-void render_matrix_transform_direction(void *arg0, void *arg1, void *arg2) {
-    fn_80239194(arg0 != 0 ? arg0 : matrix_stack_top, arg1, arg2);
+void render_matrix_transform_direction(void *matrix, void *arg1, void *arg2) {
+    fn_80239194(matrix != 0 ? matrix : matrix_stack_top, arg1, arg2);
 }
 
 /* --- 0x80291C14: transform directions --- */

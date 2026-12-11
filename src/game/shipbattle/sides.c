@@ -13,6 +13,9 @@
 #include "magic_record.h"
 #include "item_record.h"
 #include "crew_record.h"
+#include "field_actor.h"
+#include "textured_vertex.h"
+#include "sprite.h"
 
 typedef signed short s16;
 typedef unsigned int u32;
@@ -23,15 +26,15 @@ typedef float f32;
 typedef signed char s8;
 typedef signed int s32;
 
-typedef struct Fn80158708Input {
+typedef struct ShipGaugeWindowCreateInput {
     int field_00;
     int field_04;
     s16 slot;
     int field_0c;
     int field_10;
-} Fn80158708Input;
+} ShipGaugeWindowCreateInput;
 
-typedef struct Fn80158708State {
+typedef struct ShipGaugeWindowCreateState {
     u32 flags;
     int field_04;
     int field_08;
@@ -75,9 +78,9 @@ typedef struct Fn80158708State {
     char pad_1d6[0x1e];
     SkiesTask *owner;    /* retail +0x1F4 */
     char tail_200[0x10];        /* retail +0x1F8..+0x203 */
-} Fn80158708State;
+} ShipGaugeWindowCreateState;
 
-typedef struct Fn8015887CPayload {
+typedef struct ShipGaugeWindowRunPayload {
     u32 flags;
     int field_04;
     char pad_08[0x04];
@@ -99,19 +102,14 @@ typedef struct Fn8015887CPayload {
     void *owner_1F8;            /* retail +0x1F4 */
     char pad_200[0x04];         /* retail +0x1F8 */
     s16 field_1FC;              /* retail +0x1FC */
-} Fn8015887CPayload;
+} ShipGaugeWindowRunPayload;
 
 typedef struct ResourceModel {
     unsigned char pad_00[0x20];
     GuestPtr model_20;
 } ResourceModel;
 
-typedef struct Resource {
-    unsigned char pad_00[4];
-    GuestPtr owner_04; /* ResourceModel[] */
-} Resource;
-
-typedef struct Fn80158BE8State {
+typedef struct ShipGaugeSlotFadeStepState {
     char pad_00[0x04];
     int field_04;
     char pad_08[0x3C];
@@ -138,9 +136,9 @@ typedef struct Fn80158BE8State {
     u8 field_1BA;
     char pad_1BB[0x35];
     u8 field_1F0;
-} Fn80158BE8State;
+} ShipGaugeSlotFadeStepState;
 
-typedef struct Fn80158DB4State {
+typedef struct ShipGaugeSlotValueStepState {
     char pad_00[0x04];
     int field_04;
     char pad_08[0x0A];
@@ -159,29 +157,29 @@ typedef struct Fn80158DB4State {
     float field_1E4;
     char pad_1E8[0x06];
     s16 field_1EE;
-} Fn80158DB4State;
+} ShipGaugeSlotValueStepState;
 
-typedef struct Fn80159020State {
+typedef struct ShipGaugePayloadUpdateState {
     char pad_00[0x0C];
     float value_0C;
-} Fn80159020State;
+} ShipGaugePayloadUpdateState;
 
-typedef struct Fn80159020Payload {
+typedef struct ShipGaugePayloadUpdatePayload {
     char pad_00[0x10];
     s16 index_10;
     s16 state_12;
-} Fn80159020Payload;
+} ShipGaugePayloadUpdatePayload;
 
-typedef struct Fn801590F4Record {
+typedef struct ShipGaugePayloadBuildRecordsRecord {
     char pad_00[0x1A];
     s16 state_1A;
     char pad_1C[0x02];
     s16 mode_1E;
     char pad_20[0x02];
     u8 value_22;
-} Fn801590F4Record;
+} ShipGaugePayloadBuildRecordsRecord;
 
-typedef struct Fn801590F4Payload {
+typedef struct ShipGaugePayloadBuildRecordsPayload {
     char pad_00[0x12];
     s16 state_12;
     char pad_14[0x28];
@@ -191,13 +189,13 @@ typedef struct Fn801590F4Payload {
     char pad_42[0x2A];
     s16 value_6C;
     char pad_6E[0x2E];
-} Fn801590F4Payload;
+} ShipGaugePayloadBuildRecordsPayload;
 
-typedef struct Fn80159610Context {
+typedef struct ShipGaugeWindowDrawPortraitsContext {
     u32 words[10];
-} Fn80159610Context;
+} ShipGaugeWindowDrawPortraitsContext;
 
-typedef struct Fn80159610Payload {
+typedef struct ShipGaugeWindowDrawPortraitsPayload {
     char pad_00[0x10];
     s16 field_10;
     char pad_12[0x60];
@@ -205,47 +203,20 @@ typedef struct Fn80159610Payload {
     GuestPtr resource_74;
     char pad_78[0x178];
     u8 alpha_1f0;
-} Fn80159610Payload;
+} ShipGaugeWindowDrawPortraitsPayload;
 
-typedef struct Fn80159610Packet {
-    f32 field_00;
-    f32 field_04;
-    f32 field_08;
-    f32 field_0C;
-    f32 field_10;
-    u32 color_14;
-    f32 field_18;
-    f32 field_1C;
-    f32 field_20;
-    f32 field_24;
-    f32 field_28;
-    u32 color_2C;
-    f32 field_30;
-    f32 field_34;
-    f32 field_38;
-    f32 field_3C;
-    f32 field_40;
-    u32 color_44;
-    f32 field_48;
-    f32 field_4C;
-    f32 field_50;
-    f32 field_54;
-    f32 field_58;
-    u32 color_5C;
-} Fn80159610Packet;
-
-typedef struct Fn8015983CCard {
+typedef struct ShipListRefreshNameRowsCard {
     s8 kind_00;
     u8 pad_01[0x0F];
-} Fn8015983CCard;
+} ShipListRefreshNameRowsCard;
 
-typedef struct Fn8015983CList {
+typedef struct ShipListRefreshNameRowsList {
     s16 count_00;
     u8 pad_02[0x0E];
-    Fn8015983CCard cards_10[8];
-} Fn8015983CList;
+    ShipListRefreshNameRowsCard cards_10[8];
+} ShipListRefreshNameRowsList;
 
-typedef struct Fn80159948Entry {
+typedef struct ShipSideClassifyCardEntry {
     s8 kind_00;
     u8 pad_01[3];
     s8 sub_04;
@@ -254,12 +225,12 @@ typedef struct Fn80159948Entry {
     s16 id_08;
     u8 pad_0A[2];
     s32 value_0C;
-} Fn80159948Entry;
+} ShipSideClassifyCardEntry;
 
-typedef struct Fn80159948Owner {
+typedef struct ShipSideClassifyCardOwner {
     u8 pad_00[8];
     s32 value_08;
-} Fn80159948Owner;
+} ShipSideClassifyCardOwner;
 
 typedef struct ResourceRecord
 {
@@ -275,20 +246,20 @@ typedef struct ResourceAmountEntry
     int pending;
 } ResourceAmountEntry;
 
-typedef struct Fn8015AB68Slot {
+typedef struct ShipCommandSummaryFromListSlot {
     s32 value;
     u8 pad_04[0x18];
-} Fn8015AB68Slot;
+} ShipCommandSummaryFromListSlot;
 
-typedef struct Fn8015AB68Result {
+typedef struct ShipCommandSummaryFromListResult {
     s32 result_00;
     s32 flag_04;
     s32 kind_08;
     u8 pad_0C[8];
-    Fn8015AB68Slot slots_14[4];
-} Fn8015AB68Result;
+    ShipCommandSummaryFromListSlot slots_14[4];
+} ShipCommandSummaryFromListResult;
 
-typedef struct Fn8015AB68Entry {
+typedef struct ShipCommandSummaryFromListEntry {
     u8 pad_00[0x10];
     s8 kind_10;
     u8 pad_11[3];
@@ -297,11 +268,11 @@ typedef struct Fn8015AB68Entry {
     s8 value_16;
     s8 flag_17;
     s16 id_18;
-} Fn8015AB68Entry;
+} ShipCommandSummaryFromListEntry;
 
-typedef struct Fn8015AB68List {
+typedef struct ShipCommandSummaryFromListList {
     s16 count_00;
-} Fn8015AB68List;
+} ShipCommandSummaryFromListList;
 
 typedef struct Entry {
     s8 type, side;
@@ -360,82 +331,76 @@ typedef struct TransitionObject {
     TransitionOwner *owner_24;
 } TransitionObject;
 
-typedef struct Fn8015BB58Slot {
+typedef struct ShipCutInTimelineStepSlot {
     s32 active_00;
     u8 pad_04[0x18];
-} Fn8015BB58Slot;
+} ShipCutInTimelineStepSlot;
 
-typedef struct Fn8015BB58Side {
+typedef struct ShipCutInTimelineStepSide {
     u8 pad_00[0x28];
-    Fn8015BB58Slot slots_28[4];
-} Fn8015BB58Side;
+    ShipCutInTimelineStepSlot slots_28[4];
+} ShipCutInTimelineStepSide;
 
-typedef struct Fn8015C1E4Actor {
+typedef struct ShipBattleSetupSidesActor {
     u8 pad_00[0x10];
     GuestPtr partner_10;
-} Fn8015C1E4Actor;
+} ShipBattleSetupSidesActor;
 
-typedef struct Fn8015C1E4Model {
+typedef struct ShipBattleSetupSidesModel {
     u8 pad_00[0x1E4];
     GuestPtr actor_1E4;
-} Fn8015C1E4Model;
+} ShipBattleSetupSidesModel;
 
-typedef struct Fn8015C1E4Object {
+typedef struct ShipBattleSetupSidesObject {
     u8 pad_00[0x24];
-    Fn8015C1E4Model *model_24;
-} Fn8015C1E4Object;
+    ShipBattleSetupSidesModel *model_24;
+} ShipBattleSetupSidesObject;
 
 typedef CrewEntry ResourceInfo;
 
-typedef struct Fn8015C644FormatState {
+typedef struct ShipRouteFileLoadFormatState {
     unsigned char pad_00[4];
     u32 value_04;
     s8 value_08;
-} Fn8015C644FormatState;
+} ShipRouteFileLoadFormatState;
 
-typedef struct Nested8015C6F0 {
+typedef struct ShipRouteObjectSubmitNested {
     char pad_00[8];
     unsigned int object_08 /* guest address: void * */;
-} Nested8015C6F0;
+} ShipRouteObjectSubmitNested;
 
-typedef struct Owner8015C6F0 {
+typedef struct ShipRouteObjectSubmitOwner {
     char pad_000[0x1D8];
-    unsigned int nested_1D8 /* guest address: Nested8015C6F0 * */;
-} Owner8015C6F0;
+    unsigned int nested_1D8 /* guest address: ShipRouteObjectSubmitNested * */;
+} ShipRouteObjectSubmitOwner;
 
-typedef struct RouteState8015C8B8 {
+typedef struct ShipRouteSelectPointerRouteState {
     char pad_000[0x260];
     unsigned int route_260 /* guest address: void * */;
-} RouteState8015C8B8;
+} ShipRouteSelectPointerRouteState;
 
-typedef struct RouteOwner8015C8B8 {
-    char pad_000[0x1D8];
-    unsigned int state_1D8 /* guest address: RouteState8015C8B8 * */;
-} RouteOwner8015C8B8;
-
-typedef struct Fn8015C8F4Owner {
+typedef struct ShipScriptCommand27SetFlag10Owner {
     char pad_00[0x1d8];
     unsigned int state /* guest address: u32 * */;
-} Fn8015C8F4Owner;
+} ShipScriptCommand27SetFlag10Owner;
 
-typedef struct Fn8015C928Owner {
+typedef struct ShipScriptCommand10SelectAnimationOwner {
     char pad_00[0x1d8];
     GuestPtr state;
-} Fn8015C928Owner;
+} ShipScriptCommand10SelectAnimationOwner;
 
-_Static_assert(__builtin_offsetof(Fn80158708State, slot_1d4) == 0x1D4, "the items keep retail layout");
-_Static_assert(__builtin_offsetof(Fn80158708State, owner) == 0x1F8, "battle_status_window_create_or_reset's host owner");
-_Static_assert(sizeof(Fn80158708State) == 0x210, "battle_status_window_create_or_reset's host window size");
-_Static_assert(__builtin_offsetof(Fn8015887CPayload, field_98) == 0x98, "retail +0x98");
-_Static_assert(__builtin_offsetof(Fn8015887CPayload, field_1E8) == 0x1E8, "retail +0x1E8");
-_Static_assert(__builtin_offsetof(Fn8015887CPayload, owner_1F8) == 0x1F8, "battle_status_window_create_or_reset's host owner");
-_Static_assert(__builtin_offsetof(Fn8015887CPayload, field_1FC) == 0x204, "retail +0x1FC after the host owner");
-_Static_assert(__builtin_offsetof(Resource, owner_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(ShipGaugeWindowCreateState, slot_1d4) == 0x1D4, "the items keep retail layout");
+_Static_assert(__builtin_offsetof(ShipGaugeWindowCreateState, owner) == 0x1F8, "battle_status_window_create_or_reset's host owner");
+_Static_assert(sizeof(ShipGaugeWindowCreateState) == 0x210, "battle_status_window_create_or_reset's host window size");
+_Static_assert(__builtin_offsetof(ShipGaugeWindowRunPayload, field_98) == 0x98, "retail +0x98");
+_Static_assert(__builtin_offsetof(ShipGaugeWindowRunPayload, field_1E8) == 0x1E8, "retail +0x1E8");
+_Static_assert(__builtin_offsetof(ShipGaugeWindowRunPayload, owner_1F8) == 0x1F8, "battle_status_window_create_or_reset's host owner");
+_Static_assert(__builtin_offsetof(ShipGaugeWindowRunPayload, field_1FC) == 0x204, "retail +0x1FC after the host owner");
 _Static_assert(__builtin_offsetof(ResourceModel, model_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn80159610Payload, alpha_1f0) == 0x1F0, "retail +0x1F0");
-_Static_assert(__builtin_offsetof(Fn80159948Entry, value_0C) == 0x0C, "the card's value word is retail +0x0C");
-_Static_assert(sizeof(Fn80159948Entry) == 0x10, "cards are 0x10 bytes (ship_list_refresh_name_rows)");
-_Static_assert(__builtin_offsetof(Fn80159948Owner, value_08) == 0x08, "the entry's value word is retail +0x08");
+_Static_assert(__builtin_offsetof(ShipGaugeWindowDrawPortraitsPayload, alpha_1f0) == 0x1F0, "retail +0x1F0");
+_Static_assert(__builtin_offsetof(ShipSideClassifyCardEntry, value_0C) == 0x0C, "the card's value word is retail +0x0C");
+_Static_assert(sizeof(ShipSideClassifyCardEntry) == 0x10, "cards are 0x10 bytes (ship_list_refresh_name_rows)");
+_Static_assert(__builtin_offsetof(ShipSideClassifyCardOwner, value_08) == 0x08, "the entry's value word is retail +0x08");
 _Static_assert(sizeof(Entry) == 0x10, "a packet entry is 0x10 retail bytes");
 _Static_assert(__builtin_offsetof(Packet, entries) == 0x10, "packet entries from +0x10");
 _Static_assert(sizeof(Output) == 0x84, "the output is the aux block's 0x84 retail bytes");
@@ -445,12 +410,12 @@ _Static_assert(sizeof(TransitionState) == 0x84, "the transition block's retail w
 _Static_assert(__builtin_offsetof(TransitionOwner, transition_1E4) == 0x1E4, "actor aux slot is retail +0x1E4");
 _Static_assert(sizeof(TransitionOwner) <= 0x270, "the actor payload is 0x270 bytes");
 _Static_assert(__builtin_offsetof(TransitionObject, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8015C1E4Actor, partner_10) == 0x10, "aux block partner word is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn8015C1E4Model, actor_1E4) == 0x1E4, "actor aux slot is retail +0x1E4");
-_Static_assert(sizeof(Fn8015C1E4Model) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8015C1E4Object, model_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8015C928Owner, state) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(sizeof(Fn8015C928Owner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipBattleSetupSidesActor, partner_10) == 0x10, "aux block partner word is retail +0x10");
+_Static_assert(__builtin_offsetof(ShipBattleSetupSidesModel, actor_1E4) == 0x1E4, "actor aux slot is retail +0x1E4");
+_Static_assert(sizeof(ShipBattleSetupSidesModel) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipBattleSetupSidesObject, model_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipScriptCommand10SelectAnimationOwner, state) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(sizeof(ShipScriptCommand10SelectAnimationOwner) <= 0x270, "the actor payload is 0x270 bytes");
 
 extern char ship_shared_model_file[];
 extern char ship_side_card_error[];
@@ -464,13 +429,13 @@ extern s8 ship_card_kinds[];
 extern ShipCommandPoolTail ship_command_pool_tail;
 extern void *ship_route_pointers[6];
 extern void *ship_gauge_window_tasks[];
-extern Fn80158708State *ship_display_slots[];
+extern ShipGaugeWindowCreateState *ship_display_slots[];
 extern char ship_list_name_rows[][0x18];
 extern ShipTableScore ship_side_entries[];
 extern CrewEntry ship_crew_entries[];
 extern Globals script_byte_variables;
 extern u32 event_flag_bits[];
-extern Fn8015C644FormatState party_route;
+extern ShipRouteFileLoadFormatState party_route;
 extern void *ship_gauge_texture_file;
 extern void *lbl_8034702C;
 extern void *ship_gauge_texture_list;
@@ -482,7 +447,7 @@ extern s32 lbl_80347044;
 extern void* ship_ai_rules;
 extern s32 ship_cut_in_started;
 extern void *ship_side_aux_blocks[2];
-extern Fn8015C1E4Object *ship_side_objects[];
+extern ShipBattleSetupSidesObject *ship_side_objects[];
 extern s32 ship_enemy_side_index;
 extern s32 ship_party_side_index;
 extern s32 ship_scoring_side;
@@ -537,14 +502,14 @@ extern void ship_display_slot_hide(int slot);
 extern void ship_display_slot_show(s16);
 extern void actor_apply_animation_offset(void* object);
 extern int draw_context_pop(int mode);
-extern int draw_context_push(const Fn80159610Context *context);
-extern void draw_context_init_default(Fn80159610Context *context);
+extern int draw_context_push(const ShipGaugeWindowDrawPortraitsContext *context);
+extern void draw_context_init_default(ShipGaugeWindowDrawPortraitsContext *context);
 extern void *file_load_whole(const char *text);
 extern int file_exists_on_disc(const char *text);
 extern SkiesLoader *loader_open_sync(const char *path);
 extern s32 loader_load_sync(SkiesLoader *loader);
 extern void loader_release(SkiesLoader *loader);
-extern Resource *model_load_with_textures(char *name);
+extern SpriteModel *model_load_with_textures(char *name);
 extern f32 screen_depth_map_range(f32 value);
 extern void debug_print_compiled_out(char *format, ...);
 extern void *words_copy_block(u8 *destination, u8 *source, u32 count);
@@ -556,7 +521,7 @@ extern void route_update_detailed_draw_and_advance(void* object);
 extern void route_update_simple_draw_and_animate(void* object);
 extern void route_object_restart_frame_animation(void* arg0, s16 arg1);
 extern void route_object_draw_plain_wrapped(void* object);
-extern void status_window_draw_layout(Fn8015887CPayload *payload, void *model, s16 index);
+extern void status_window_draw_layout(ShipGaugeWindowRunPayload *payload, void *model, s16 index);
 extern void status_window_select_texture(void *table, s16 index);
 extern int status_window_find_texture_by_prefix(void *table, const signed char *name);
 extern void task_run_scheduler_pass(void);
@@ -566,11 +531,11 @@ extern void texture_cache_register_list(void *resource);
 extern int fn_8025CB24(char *destination, const char *format, ...);
 extern int fn_8025EF88(const char *, const char *);
 extern double fn_802623AC(double value);
-extern void primitive_textured_strip_2d(Fn80159610Packet *packet, int mode, int flags);
+extern void primitive_textured_strip_2d(TexturedVertex *packet, int mode, int flags);
 extern void render_texture_select_list(void *resource);
 extern void *memset(void *dest, int value, skies_size_t count);
 
-void ship_gauge_window_create(Fn80158708Input *input);
+void ship_gauge_window_create(ShipGaugeWindowCreateInput *input);
 void ship_gauge_window_run(SkiesTask *object);
 void ship_gauge_window_effect_callback(void *object);
 void ship_gauge_windows_shutdown(void);
@@ -578,10 +543,10 @@ void ship_shared_model_load(void);
 void ship_gauge_slot_fade_step(SkiesTask *object);
 void ship_gauge_slot_value_step(SkiesTask *object);
 u8 ship_gauge_payload_update(SkiesTask *object);
-u8 ship_gauge_payload_build_records(Fn801590F4Payload *payload, int mode);
-void ship_gauge_window_draw_portraits(Fn80159610Payload *payload);
-void ship_list_refresh_name_rows(s32 mode, s32 index, Fn8015983CList *list, s32 flag);
-s32 ship_side_classify_card(s32 slot, Fn80159948Owner *owner, Fn80159948Entry *entry);
+u8 ship_gauge_payload_build_records(ShipGaugePayloadBuildRecordsPayload *payload, int mode);
+void ship_gauge_window_draw_portraits(ShipGaugeWindowDrawPortraitsPayload *payload);
+void ship_list_refresh_name_rows(s32 mode, s32 index, ShipListRefreshNameRowsList *list, s32 flag);
+s32 ship_side_classify_card(s32 slot, ShipSideClassifyCardOwner *owner, ShipSideClassifyCardEntry *entry);
 void string_centre_in_field(int width, char *destination, char *source);
 void *ship_command_card_display_record(s32 side, s8 *card);
 void ship_crew_subtract_hit(int mode);
@@ -592,7 +557,7 @@ void ship_display_slots_rebuild(void);
 void ship_cut_in_update_dispatch(void);
 s32 ship_id_1e4_to_index(u32 identifier);
 s32 ship_state_map_sparse(s32 value);
-void ship_command_summary_from_list(Fn8015AB68Result *out, Fn8015AB68List *list);
+void ship_command_summary_from_list(ShipCommandSummaryFromListResult *out, ShipCommandSummaryFromListList *list);
 void ship_command_packet_decode(Output *out, Packet *packet);
 void ship_command_transition_step(s32 mode);
 s32 ship_cut_in_timeline_step(s32 frame);
@@ -605,15 +570,15 @@ void ship_route_file_free(void);
 void ship_route_file_load(void);
 void ship_battle_distribute_results(void* object);
 void ship_battle_allocate_state(void* object);
-int ship_route_object_submit(Owner8015C6F0* owner);
-int ship_route_animation_start_first(Owner8015C6F0* owner);
-int ship_route_animation_start_second(Owner8015C6F0* owner);
-int ship_route_object_update_a(Owner8015C6F0* owner);
-int ship_route_object_update_b(Owner8015C6F0* owner);
-int ship_route_object_update_c(Owner8015C6F0* owner);
-void ship_route_select_pointer(RouteOwner8015C8B8 *owner, int route_id);
-int ship_script_command_27_set_flag_10(Fn8015C8F4Owner* owner, void* event);
-int ship_script_command_10_select_animation(Fn8015C928Owner* owner, void* event);
+int ship_route_object_submit(ShipRouteObjectSubmitOwner* owner);
+int ship_route_animation_start_first(ShipRouteObjectSubmitOwner* owner);
+int ship_route_animation_start_second(ShipRouteObjectSubmitOwner* owner);
+int ship_route_object_update_a(ShipRouteObjectSubmitOwner* owner);
+int ship_route_object_update_b(ShipRouteObjectSubmitOwner* owner);
+int ship_route_object_update_c(ShipRouteObjectSubmitOwner* owner);
+void ship_route_select_pointer(FieldActor *owner, int route_id);
+int ship_script_command_27_set_flag_10(ShipScriptCommand27SetFlag10Owner* owner, void* event);
+int ship_script_command_10_select_animation(ShipScriptCommand10SelectAnimationOwner* owner, void* event);
 
 /* --- 0x80158708: create a field status window, the ship battle gauge --- */
 
@@ -636,9 +601,9 @@ int ship_script_command_10_select_animation(Fn8015C928Owner* owner, void* event)
  * (ship_shared_model_load).
  */
 
-void ship_gauge_window_create(Fn80158708Input *input) {
+void ship_gauge_window_create(ShipGaugeWindowCreateInput *input) {
     SkiesTask *object = 0;
-    Fn80158708State *state;
+    ShipGaugeWindowCreateState *state;
     int value;
     float float_value;
     int int_value;
@@ -646,8 +611,8 @@ void ship_gauge_window_create(Fn80158708Input *input) {
 
     if (ship_display_slots[input->slot] == 0) {
         object = task_set_task(task_layer4, ship_gauge_window_effect_callback);
-        TASK_SLOT0(object) = arena_allocate_tracked(sizeof(Fn80158708State));
-        memset(((void *)TASK_SLOT0(object)), 0, sizeof(Fn80158708State));
+        TASK_SLOT0(object) = arena_allocate_tracked(sizeof(ShipGaugeWindowCreateState));
+        memset(((void *)TASK_SLOT0(object)), 0, sizeof(ShipGaugeWindowCreateState));
         ship_display_slots[input->slot] = ((void *)TASK_SLOT0(object));
     }
 
@@ -717,7 +682,7 @@ void ship_gauge_window_create(Fn80158708Input *input) {
 
 void ship_gauge_window_run(SkiesTask *object)
 {
-    Fn8015887CPayload *payload = ((Fn8015887CPayload *)TASK_SLOT0(object));
+    ShipGaugeWindowRunPayload *payload = ((ShipGaugeWindowRunPayload *)TASK_SLOT0(object));
     int has_resource = 1;
 
     if (lbl_8034702C == 0) {
@@ -874,13 +839,13 @@ void ship_gauge_windows_shutdown(void) {
 /* A model file's header (model_data.h): the records at +0x04. */
 
 void ship_shared_model_load(void) {
-    Resource *resource = model_load_with_textures(ship_shared_model_file);
+    SpriteModel *resource = model_load_with_textures(ship_shared_model_file);
     void *model;
 
-    (*(Resource * *)&ship_gauge_texture_file) = resource;
-    (*(Resource * *)&lbl_8034702C) = resource;
+    (*(SpriteModel * *)&ship_gauge_texture_file) = resource;
+    (*(SpriteModel * *)&lbl_8034702C) = resource;
 
-    model = HOST(((ResourceModel *)HOST(resource->owner_04))->model_20);
+    model = HOST(((ResourceModel *)HOST(resource->records_04))->model_20);
     ship_gauge_texture_list = model;
     lbl_80347034 = model;
     texture_cache_register_list(model);
@@ -908,7 +873,7 @@ void ship_shared_model_load(void) {
  */
 void ship_gauge_slot_fade_step(SkiesTask *object)
 {
-    Fn80158BE8State *state = ((Fn80158BE8State *)TASK_SLOT0(object));
+    ShipGaugeSlotFadeStepState *state = ((ShipGaugeSlotFadeStepState *)TASK_SLOT0(object));
 
     if (state->field_44 == 0) {
         state->field_1F0 = 0xFF;
@@ -963,7 +928,7 @@ void ship_gauge_slot_fade_step(SkiesTask *object)
  */
 void ship_gauge_slot_value_step(SkiesTask *object)
 {
-    Fn80158DB4State *state = ((Fn80158DB4State *)TASK_SLOT0(object));
+    ShipGaugeSlotValueStepState *state = ((ShipGaugeSlotValueStepState *)TASK_SLOT0(object));
 
     if (state->field_28 != state->field_34) {
         if (state->field_18 == 0) {
@@ -1048,8 +1013,8 @@ normalize:
  */
 u8 ship_gauge_payload_update(SkiesTask *object)
 {
-    Fn80159020Payload *payload = ((Fn80159020Payload *)TASK_SLOT0(object));
-    Fn80159020State *state;
+    ShipGaugePayloadUpdatePayload *payload = ((ShipGaugePayloadUpdatePayload *)TASK_SLOT0(object));
+    ShipGaugePayloadUpdateState *state;
     u8 result;
 
     if (payload->state_12 != 9) {
@@ -1061,13 +1026,13 @@ u8 ship_gauge_payload_update(SkiesTask *object)
         }
 
         if (result) {
-            state = ((Fn80159020State * *)&ship_display_slots)[payload->index_10];
+            state = ((ShipGaugePayloadUpdateState * *)&ship_display_slots)[payload->index_10];
 
             if (state != 0) {
                 state->value_0C = -2.0f;
             }
         } else {
-            state = ((Fn80159020State * *)&ship_display_slots)[payload->index_10];
+            state = ((ShipGaugePayloadUpdateState * *)&ship_display_slots)[payload->index_10];
 
             if (state != 0) {
                 state->value_0C = -1.1f;
@@ -1109,9 +1074,9 @@ u8 ship_gauge_payload_update(SkiesTask *object)
  * Side effects: writes the list at +0x9C.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-u8 ship_gauge_payload_build_records(Fn801590F4Payload *payload, int mode)
+u8 ship_gauge_payload_build_records(ShipGaugePayloadBuildRecordsPayload *payload, int mode)
 {
-    Fn801590F4Record *record = (Fn801590F4Record *)((char *)payload + 0x9C);
+    ShipGaugePayloadBuildRecordsRecord *record = (ShipGaugePayloadBuildRecordsRecord *)((char *)payload + 0x9C);
     int value = 0;
     u8 count = 0;
     u16 flags;
@@ -1173,10 +1138,10 @@ u8 ship_gauge_payload_build_records(Fn801590F4Payload *payload, int mode)
  */
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
-void ship_gauge_window_draw_portraits(Fn80159610Payload *payload)
+void ship_gauge_window_draw_portraits(ShipGaugeWindowDrawPortraitsPayload *payload)
 {
-    Fn80159610Context context;
-    Fn80159610Packet packet;
+    ShipGaugeWindowDrawPortraitsContext context;
+    TexturedVertex packet;
     f32 first_plus;
     f32 second_plus;
     f32 first;
@@ -1217,10 +1182,10 @@ void ship_gauge_window_draw_portraits(Fn80159610Payload *payload)
     value_a974 = 0.0f;
     value_a978 = 0.5019608f;
     color = (u32)payload->alpha_1f0 | 0xFFFFFF00;
-    packet.field_00 = first;
-    packet.field_04 = first_plus;
-    packet.field_0C = value_a974;
-    packet.field_10 = value_a974;
+    packet.x_00 = first;
+    packet.y_04 = first_plus;
+    packet.u_0C = value_a974;
+    packet.v_10 = value_a974;
     packet.field_18 = first;
     packet.field_1C = second_plus;
     packet.field_24 = value_a974;
@@ -1233,8 +1198,8 @@ void ship_gauge_window_draw_portraits(Fn80159610Payload *payload)
     packet.field_4C = second_plus;
     packet.field_54 = value_a978;
     packet.field_58 = value_a978;
-    packet.field_08 = alpha;
-    packet.color_14 = color;
+    packet.depth = alpha;
+    packet.color = color;
     packet.field_20 = alpha;
     packet.color_2C = color;
     packet.field_38 = alpha;
@@ -1248,12 +1213,12 @@ void ship_gauge_window_draw_portraits(Fn80159610Payload *payload)
     status_window_select_texture(lbl_80347034, (s16)name_index8);
     alpha = screen_depth_map_range(-1.5f);
     color = (u32)payload->alpha_1f0 | 0xDCDCDC00;
-    packet.field_08 = alpha;
+    packet.depth = alpha;
     packet.field_28 = lbl_8034A980;
     packet.field_3C = lbl_8034A980;
     packet.field_54 = lbl_8034A980;
     packet.field_58 = lbl_8034A980;
-    packet.color_14 = color;
+    packet.color = color;
     packet.field_20 = alpha;
     packet.color_2C = color;
     packet.field_38 = alpha;
@@ -1280,12 +1245,12 @@ void ship_gauge_window_draw_portraits(Fn80159610Payload *payload)
  * Side effects: writes the rows.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_list_refresh_name_rows(s32 mode, s32 index, Fn8015983CList *list, s32 flag)
+void ship_list_refresh_name_rows(s32 mode, s32 index, ShipListRefreshNameRowsList *list, s32 flag)
 {
     char (*names)[0x18] = ship_list_name_rows;
     s32 slot;
     s32 i = 0;
-    Fn8015983CCard *card = list->cards_10;
+    ShipListRefreshNameRowsCard *card = list->cards_10;
     s8 kind;
 
     slot = list->count_00 + index * 4;
@@ -1297,7 +1262,7 @@ void ship_list_refresh_name_rows(s32 mode, s32 index, Fn8015983CList *list, s32 
             string_centre_in_field(0x10, names[i], ship_command_card_display_record(index, card));
             ship_party_slot_set_hidden(slot, 0);
             ship_party_slot_set_label(slot, names[i]);
-            kind = ((s8 (*)(s8, Fn8015983CList *, Fn8015983CCard *))ship_side_classify_card)(slot, list, card);
+            kind = ((s8 (*)(s8, ShipListRefreshNameRowsList *, ShipListRefreshNameRowsCard *))ship_side_classify_card)(slot, list, card);
             if ((kind == 2 || kind == 0) && flag == 0) {
                 kind = -1;
             }
@@ -1342,7 +1307,7 @@ static inline s32 flag_result(int flag_wide)
     return -1;
 }
 
-s32 ship_side_classify_card(s32 slot, Fn80159948Owner *owner, Fn80159948Entry *entry)
+s32 ship_side_classify_card(s32 slot, ShipSideClassifyCardOwner *owner, ShipSideClassifyCardEntry *entry)
 {
     s8 flag;
     s8 sub;
@@ -2037,11 +2002,11 @@ s32 ship_state_map_sparse(s32 value)
  * Side effects: writes the summary.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_command_summary_from_list(Fn8015AB68Result *out, Fn8015AB68List *list)
+void ship_command_summary_from_list(ShipCommandSummaryFromListResult *out, ShipCommandSummaryFromListList *list)
 {
-    Fn8015AB68Entry *entry;
+    ShipCommandSummaryFromListEntry *entry;
     s32 i;
-    Fn8015AB68Slot *slots;
+    ShipCommandSummaryFromListSlot *slots;
     s8 sub;
     s32 result;
     u32 index;
@@ -2051,7 +2016,7 @@ void ship_command_summary_from_list(Fn8015AB68Result *out, Fn8015AB68List *list)
     slots = out->slots_14;
     out->flag_04 = 1;
     out->kind_08 = 6;
-    for (i = list->count_00 - 1, entry = (Fn8015AB68Entry *)((s8 (*)[0x10])list + i); i >= 0; entry = (Fn8015AB68Entry *)((s8 (*)[0x10])entry - 1), i--) {
+    for (i = list->count_00 - 1, entry = (ShipCommandSummaryFromListEntry *)((s8 (*)[0x10])list + i); i >= 0; entry = (ShipCommandSummaryFromListEntry *)((s8 (*)[0x10])entry - 1), i--) {
         switch (entry->kind_10) {
         case 4:
             sub = entry->sub_14;
@@ -2492,7 +2457,7 @@ void ship_command_transition_step(s32 mode)
 
 /* --- 0x8015BB58: step the two-sided cut-in timeline --- */
 
-static inline s32 any_slot_active(Fn8015BB58Side *side)
+static inline s32 any_slot_active(ShipCutInTimelineStepSide *side)
 {
     s32 active = 0;
 
@@ -2546,7 +2511,7 @@ s32 ship_cut_in_timeline_step(s32 frame)
         }
     } else if (frame >= ship_route_entry->value_10 && frame < ship_route_entry->value_14) {
         if (frame >= ship_route_entry->value_10 && frame < ship_route_entry->value_10 + 60 && message_window_is_showing() != 1) {
-            if (any_slot_active(((Fn8015BB58Side * *)&ship_side_aux_blocks)[1]) == 1 || (event_flag_bits[0x3A] & 1) ||
+            if (any_slot_active(((ShipCutInTimelineStepSide * *)&ship_side_aux_blocks)[1]) == 1 || (event_flag_bits[0x3A] & 1) ||
                 frame >= ship_route_entry->value_10 + 30) {
                 lbl_8034703C = 1;
             }
@@ -2557,7 +2522,7 @@ s32 ship_cut_in_timeline_step(s32 frame)
             lbl_80347040 = 0;
         }
         if ((((f32)frame >= (f32)ship_route_entry->value_14 - ship_battle_clock_rate - 10.0f && ship_side_entries[0].value_0C != 0) ||
-             any_slot_active(((Fn8015BB58Side * *)&ship_side_aux_blocks)[0]) == 1 || (event_flag_bits[0x3A] & 1)) &&
+             any_slot_active(((ShipCutInTimelineStepSide * *)&ship_side_aux_blocks)[0]) == 1 || (event_flag_bits[0x3A] & 1)) &&
             lbl_80347044 == 0) {
             event_flag_bits[0x3A] &= 0xFFFFFFFE;
             if (ship_party_side_index == 0) {
@@ -2588,7 +2553,7 @@ s32 ship_cut_in_timeline_step(s32 frame)
     } else if (frame >= ship_route_entry->value_18 &&
                frame < ship_route_entry->start + ship_route_entry->duration - 2) {
         if (frame >= ship_route_entry->value_18 && frame < ship_route_entry->value_18 + 60 && message_window_is_showing() != 1) {
-            if (any_slot_active(((Fn8015BB58Side * *)&ship_side_aux_blocks)[1]) == 1 || (event_flag_bits[0x3A] & 1) ||
+            if (any_slot_active(((ShipCutInTimelineStepSide * *)&ship_side_aux_blocks)[1]) == 1 || (event_flag_bits[0x3A] & 1) ||
                 frame >= ship_route_entry->value_18 + 30) {
                 lbl_8034703C = 1;
             }
@@ -2600,7 +2565,7 @@ s32 ship_cut_in_timeline_step(s32 frame)
         }
         if ((((f32)frame >= (f32)(ship_route_entry->start + ship_route_entry->duration) - 10.0f - ship_battle_clock_rate &&
               ship_side_entries[1].value_0C != 0) ||
-             any_slot_active(((Fn8015BB58Side * *)&ship_side_aux_blocks)[1]) == 1 || (event_flag_bits[0x3A] & 1)) &&
+             any_slot_active(((ShipCutInTimelineStepSide * *)&ship_side_aux_blocks)[1]) == 1 || (event_flag_bits[0x3A] & 1)) &&
             lbl_80347044 == 0) {
             event_flag_bits[0x3A] &= 0xFFFFFFFE;
             if (ship_enemy_side_index == 0) {
@@ -2656,7 +2621,7 @@ void ship_battle_setup_sides(void)
     s32 count;
     s32 i;
     s32 value;
-    Fn8015C1E4Object *object;
+    ShipBattleSetupSidesObject *object;
 
     ship_resolve_slot_after_play(ship_route_entry_index, 0);
     words_copy_block((u8 *)&ship_side_entries[0], (u8 *)&ship_battle_table->score_A24, 0x90);
@@ -2712,15 +2677,15 @@ void ship_battle_setup_sides(void)
     if (object == 0) {
         debug_print_compiled_out(ship_transition_error, first);
     }
-    ((Fn8015C1E4Actor * *)&ship_side_aux_blocks)[0] = (Fn8015C1E4Actor *)HOST(ship_side_objects[0]->model_24->actor_1E4);
+    ((ShipBattleSetupSidesActor * *)&ship_side_aux_blocks)[0] = (ShipBattleSetupSidesActor *)HOST(ship_side_objects[0]->model_24->actor_1E4);
     object = field_record_spawned_object(second);
     ship_side_objects[1] = object;
     if (object == 0) {
         debug_print_compiled_out(ship_transition_error, second);
     }
-    ((Fn8015C1E4Actor * *)&ship_side_aux_blocks)[1] = (Fn8015C1E4Actor *)HOST(ship_side_objects[1]->model_24->actor_1E4);
-    ((Fn8015C1E4Actor * *)&ship_side_aux_blocks)[0]->partner_10 = GUEST(ship_side_objects[1]);
-    ((Fn8015C1E4Actor * *)&ship_side_aux_blocks)[1]->partner_10 = GUEST(ship_side_objects[0]);
+    ((ShipBattleSetupSidesActor * *)&ship_side_aux_blocks)[1] = (ShipBattleSetupSidesActor *)HOST(ship_side_objects[1]->model_24->actor_1E4);
+    ((ShipBattleSetupSidesActor * *)&ship_side_aux_blocks)[0]->partner_10 = GUEST(ship_side_objects[1]);
+    ((ShipBattleSetupSidesActor * *)&ship_side_aux_blocks)[1]->partner_10 = GUEST(ship_side_objects[0]);
 }
 
 /* --- 0x8015C468: read one of two bytes of a match row --- */
@@ -2958,10 +2923,10 @@ void ship_battle_allocate_state(void* object) {
  * Side effects: as the callee.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-int ship_route_object_submit(Owner8015C6F0* owner) {
+int ship_route_object_submit(ShipRouteObjectSubmitOwner* owner) {
     if (owner != 0 && owner->nested_1D8 != 0 &&
-        ((Nested8015C6F0 *)skies_host_address(owner->nested_1D8))->object_08 != 0) {
-        actor_apply_animation_offset(((void *)skies_host_address(((Nested8015C6F0 *)skies_host_address(owner->nested_1D8))->object_08)));
+        ((ShipRouteObjectSubmitNested *)skies_host_address(owner->nested_1D8))->object_08 != 0) {
+        actor_apply_animation_offset(((void *)skies_host_address(((ShipRouteObjectSubmitNested *)skies_host_address(owner->nested_1D8))->object_08)));
         return 1;
     }
     return 0;
@@ -2979,10 +2944,10 @@ int ship_route_object_submit(Owner8015C6F0* owner) {
  * Side effects: as the callee.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-int ship_route_animation_start_first(Owner8015C6F0* owner) {
+int ship_route_animation_start_first(ShipRouteObjectSubmitOwner* owner) {
     if (owner != 0 && owner->nested_1D8 != 0 &&
-        ((Nested8015C6F0 *)skies_host_address(owner->nested_1D8))->object_08 != 0) {
-        route_update_detailed_draw_and_animate(((void *)skies_host_address(((Nested8015C6F0 *)skies_host_address(owner->nested_1D8))->object_08)));
+        ((ShipRouteObjectSubmitNested *)skies_host_address(owner->nested_1D8))->object_08 != 0) {
+        route_update_detailed_draw_and_animate(((void *)skies_host_address(((ShipRouteObjectSubmitNested *)skies_host_address(owner->nested_1D8))->object_08)));
         return 1;
     }
     return 0;
@@ -3000,10 +2965,10 @@ int ship_route_animation_start_first(Owner8015C6F0* owner) {
  * Side effects: as the callee.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-int ship_route_animation_start_second(Owner8015C6F0* owner) {
+int ship_route_animation_start_second(ShipRouteObjectSubmitOwner* owner) {
     if (owner != 0 && owner->nested_1D8 != 0 &&
-        ((Nested8015C6F0 *)skies_host_address(owner->nested_1D8))->object_08 != 0) {
-        route_update_detailed_draw_and_advance(((void *)skies_host_address(((Nested8015C6F0 *)skies_host_address(owner->nested_1D8))->object_08)));
+        ((ShipRouteObjectSubmitNested *)skies_host_address(owner->nested_1D8))->object_08 != 0) {
+        route_update_detailed_draw_and_advance(((void *)skies_host_address(((ShipRouteObjectSubmitNested *)skies_host_address(owner->nested_1D8))->object_08)));
         return 1;
     }
     return 0;
@@ -3021,10 +2986,10 @@ int ship_route_animation_start_second(Owner8015C6F0* owner) {
  * Side effects: as the callee.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-int ship_route_object_update_a(Owner8015C6F0* owner) {
+int ship_route_object_update_a(ShipRouteObjectSubmitOwner* owner) {
     if (owner != 0 && owner->nested_1D8 != 0 &&
-        ((Nested8015C6F0 *)skies_host_address(owner->nested_1D8))->object_08 != 0) {
-        route_object_draw_with_textures(((void *)skies_host_address(((Nested8015C6F0 *)skies_host_address(owner->nested_1D8))->object_08)));
+        ((ShipRouteObjectSubmitNested *)skies_host_address(owner->nested_1D8))->object_08 != 0) {
+        route_object_draw_with_textures(((void *)skies_host_address(((ShipRouteObjectSubmitNested *)skies_host_address(owner->nested_1D8))->object_08)));
         return 1;
     }
     return 0;
@@ -3042,10 +3007,10 @@ int ship_route_object_update_a(Owner8015C6F0* owner) {
  * Side effects: as the callee.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-int ship_route_object_update_b(Owner8015C6F0* owner) {
+int ship_route_object_update_b(ShipRouteObjectSubmitOwner* owner) {
     if (owner != 0 && owner->nested_1D8 != 0 &&
-        ((Nested8015C6F0 *)skies_host_address(owner->nested_1D8))->object_08 != 0) {
-        route_update_simple_draw_and_animate(((void *)skies_host_address(((Nested8015C6F0 *)skies_host_address(owner->nested_1D8))->object_08)));
+        ((ShipRouteObjectSubmitNested *)skies_host_address(owner->nested_1D8))->object_08 != 0) {
+        route_update_simple_draw_and_animate(((void *)skies_host_address(((ShipRouteObjectSubmitNested *)skies_host_address(owner->nested_1D8))->object_08)));
         return 1;
     }
     return 0;
@@ -3063,10 +3028,10 @@ int ship_route_object_update_b(Owner8015C6F0* owner) {
  * Side effects: as the callee.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-int ship_route_object_update_c(Owner8015C6F0* owner) {
+int ship_route_object_update_c(ShipRouteObjectSubmitOwner* owner) {
     if (owner != 0 && owner->nested_1D8 != 0 &&
-        ((Nested8015C6F0 *)skies_host_address(owner->nested_1D8))->object_08 != 0) {
-        route_object_draw_plain_wrapped(((void *)skies_host_address(((Nested8015C6F0 *)skies_host_address(owner->nested_1D8))->object_08)));
+        ((ShipRouteObjectSubmitNested *)skies_host_address(owner->nested_1D8))->object_08 != 0) {
+        route_object_draw_plain_wrapped(((void *)skies_host_address(((ShipRouteObjectSubmitNested *)skies_host_address(owner->nested_1D8))->object_08)));
         return 1;
     }
     return 0;
@@ -3083,8 +3048,8 @@ int ship_route_object_update_c(Owner8015C6F0* owner) {
  * Side effects: writes the state.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_route_select_pointer(RouteOwner8015C8B8 *owner, int route_id) {
-    RouteState8015C8B8 *state = ((RouteState8015C8B8 *)skies_host_address(owner->state_1D8));
+void ship_route_select_pointer(FieldActor *owner, int route_id) {
+    ShipRouteSelectPointerRouteState *state = ((ShipRouteSelectPointerRouteState *)skies_host_address(owner->node_1D8));
     void *route;
 
     if (state == 0) {
@@ -3118,7 +3083,7 @@ void ship_route_select_pointer(RouteOwner8015C8B8 *owner, int route_id) {
  * Side effects: writes the state.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-int ship_script_command_27_set_flag_10(Fn8015C8F4Owner* owner, void* event) {
+int ship_script_command_27_set_flag_10(ShipScriptCommand27SetFlag10Owner* owner, void* event) {
     u32* flags = ((u32 *)skies_host_address(owner->state));
 
     if (*(u32*)((char*)event + 0x1c) != 0) {
@@ -3171,7 +3136,7 @@ int ship_script_command_27_set_flag_10(Fn8015C8F4Owner* owner, void* event) {
  * Side effects: as the callee.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-int ship_script_command_10_select_animation(Fn8015C928Owner* owner, void* event) {
+int ship_script_command_10_select_animation(ShipScriptCommand10SelectAnimationOwner* owner, void* event) {
     GuestPtr* state = (GuestPtr*)HOST(owner->state);
     int value = *(int*)((char*)event + 0x1c);
 

@@ -3,6 +3,8 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef signed int s32;
 typedef signed short s16;
@@ -12,53 +14,39 @@ typedef unsigned char u8;
 typedef float f32;
 typedef signed char s8;
 
-typedef struct Fn80166138Inner {
-    u8 pad_000[0x170];
-    u16 route_170;
-    u16 route_172;
-    u8 pad_174[0x24];
-    s32 mode_198;
-} Fn80166138Inner;
-
-typedef struct Fn80166138Owner {
+typedef struct ActorPathMoveGoalAndMotionOwner {
     u8 pad_00[0x8];
     unsigned int inner_08 /* guest address: Fn80166138Inner * */;
     u8 pad_0C[0xE];
     s16 index_1A;
-} Fn80166138Owner;
+} ActorPathMoveGoalAndMotionOwner;
 
-typedef struct Fn80166138Entry {
+typedef struct ActorPathMoveGoalAndMotionEntry {
     u8 pad_00[0x2C];
     u32 mode_2C;
-} Fn80166138Entry;
+} ActorPathMoveGoalAndMotionEntry;
 
-typedef struct Fn80166138Candidate {
+typedef struct ActorPathMoveGoalAndMotionCandidate {
     u8 pad_00[0x1C];
     u32 count_1C;
-    Fn80166138Entry *entries_20;
-} Fn80166138Candidate;
+    ActorPathMoveGoalAndMotionEntry *entries_20;
+} ActorPathMoveGoalAndMotionCandidate;
 
-typedef struct Fn80166138Self {
+typedef struct ActorPathMoveGoalAndMotionSelf {
     u8 pad_000[0x1D8];
-    unsigned int owner_1D8 /* guest address: Fn80166138Owner * */;
-} Fn80166138Self;
+    unsigned int owner_1D8 /* guest address: ActorPathMoveGoalAndMotionOwner * */;
+} ActorPathMoveGoalAndMotionSelf;
 
-typedef struct Fn80166220Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn80166220Vec3;
-
-typedef struct Fn80166220Link {
+typedef struct ScriptCmdTurnToGoalLink {
     u8 pad_00[0x18];
     GuestPtr position_18;
     u8 pad_1C[4];
     GuestPtr angles_20;
-} Fn80166220Link;
+} ScriptCmdTurnToGoalLink;
 
-typedef struct Fn80166220Owner {
+typedef struct ScriptCmdTurnToGoalOwner {
     u8 pad_00[0x38];
-    Fn80166220Vec3 position_38;
+    Vec3f position_38;
     s32 angle_44[3];
     u8 pad_50[0x18];
     s32 speed_68[3];
@@ -72,80 +60,75 @@ typedef struct Fn80166220Owner {
     s32 active_198;
     u8 pad_19C[0x20];
     GuestPtr link_1BC;
-} Fn80166220Owner;
+} ScriptCmdTurnToGoalOwner;
 
-typedef struct Fn80166220Child {
+typedef struct ScriptCmdTurnToGoalChild {
     u8 pad_00[8];
     GuestPtr owner_08;
     u8 pad_0C[0xE];
     s16 index_1A;
     u8 pad_1C[4];
     f32 phase_20;
-} Fn80166220Child;
+} ScriptCmdTurnToGoalChild;
 
-typedef struct Fn80166220Root {
+typedef struct ScriptCmdTurnToGoalRoot {
     u8 pad_00[0x1D8];
     GuestPtr child_1D8;
-} Fn80166220Root;
+} ScriptCmdTurnToGoalRoot;
 
-typedef struct Fn80166220Record {
+typedef struct ScriptCmdTurnToGoalRecord {
     u8 pad_00[0x2C];
     u32 state_2C;
-} Fn80166220Record;
+} ScriptCmdTurnToGoalRecord;
 
-typedef struct Fn80166220Event {
+typedef struct ScriptCmdTurnToGoalEvent {
     u8 pad_00[0x1C];
     u32 count_1C;
-    Fn80166220Record *records_20;
-} Fn80166220Event;
+    ScriptCmdTurnToGoalRecord *records_20;
+} ScriptCmdTurnToGoalEvent;
 
-typedef struct Fn80166220Global {
+typedef struct ScriptCmdTurnToGoalGlobal {
     u8 pad_00[4];
     s32 route_id_04;
     s8 kind_08;
-} Fn80166220Global;
+} ScriptCmdTurnToGoalGlobal;
 
-typedef struct Fn8016645CInner {
+typedef struct ActorPathHasPointsLeftInner {
     char pad_00[0x1A];
     s16 limit_1A;
-} Fn8016645CInner;
+} ActorPathHasPointsLeftInner;
 
-typedef struct Fn8016645COwner {
-    char pad_00[0x1D8];
-    unsigned int inner_1D8 /* guest address: Fn8016645CInner * */;
-} Fn8016645COwner;
-
-typedef struct Fn8016645CCandidate {
+typedef struct ActorPathHasPointsLeftCandidate {
     char pad_00[0x1C];
     u32 value_1C;
     void *present_20;
-} Fn8016645CCandidate;
+} ActorPathHasPointsLeftCandidate;
 
-_Static_assert(__builtin_offsetof(Fn80166220Link, position_18) == 0x18, "the volume list header keeps its retail layout");
-_Static_assert(__builtin_offsetof(Fn80166220Link, angles_20) == 0x20, "the volume list header keeps its retail layout");
-_Static_assert(__builtin_offsetof(Fn80166220Owner, target_110) == 0x110, "actor +0x110 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80166220Owner, active_198) == 0x198, "actor +0x198 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80166220Owner, link_1BC) == 0x1BC, "actor volume list slot is retail +0x1BC");
-_Static_assert(sizeof(Fn80166220Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80166220Child, owner_08) == 0x08, "script state target is retail +0x08");
-_Static_assert(__builtin_offsetof(Fn80166220Child, phase_20) == 0x20, "script state +0x20 keeps its retail offset");
-_Static_assert(sizeof(Fn80166220Child) <= 0x320, "the script state is 0x320 bytes");
-_Static_assert(__builtin_offsetof(Fn80166220Root, child_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(ScriptCmdTurnToGoalLink, position_18) == 0x18, "the volume list header keeps its retail layout");
+_Static_assert(__builtin_offsetof(ScriptCmdTurnToGoalLink, angles_20) == 0x20, "the volume list header keeps its retail layout");
+_Static_assert(__builtin_offsetof(ScriptCmdTurnToGoalOwner, target_110) == 0x110, "actor +0x110 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ScriptCmdTurnToGoalOwner, active_198) == 0x198, "actor +0x198 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ScriptCmdTurnToGoalOwner, link_1BC) == 0x1BC, "actor volume list slot is retail +0x1BC");
+_Static_assert(sizeof(ScriptCmdTurnToGoalOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ScriptCmdTurnToGoalChild, owner_08) == 0x08, "script state target is retail +0x08");
+_Static_assert(__builtin_offsetof(ScriptCmdTurnToGoalChild, phase_20) == 0x20, "script state +0x20 keeps its retail offset");
+_Static_assert(sizeof(ScriptCmdTurnToGoalChild) <= 0x320, "the script state is 0x320 bytes");
+_Static_assert(__builtin_offsetof(ScriptCmdTurnToGoalRoot, child_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
 
-extern Fn80166220Global party_route;
+extern ScriptCmdTurnToGoalGlobal party_route;
 
-extern s32 script_cmd_move_velocity_goal(Fn80166138Self *self, Fn80166138Candidate *candidate);
-extern void actor_switch_motion(s32 index, Fn80166138Inner *inner, f32 value);
-extern void collision_list_update_world(Fn80166220Link *link);
+extern s32 script_cmd_move_velocity_goal(ActorPathMoveGoalAndMotionSelf *self, ActorPathMoveGoalAndMotionCandidate *candidate);
+extern void actor_switch_motion(s32 index, FieldActor *inner, f32 value);
+extern void collision_list_update_world(ScriptCmdTurnToGoalLink *link);
 
-s32 actor_path_move_goal_and_motion(Fn80166138Self *self, Fn80166138Candidate *candidate);
-s32 script_cmd_turn_to_goal(Fn80166220Root *root, Fn80166220Event *event);
-int actor_path_has_points_left(Fn8016645COwner *owner, Fn8016645CCandidate *candidate);
+s32 actor_path_move_goal_and_motion(ActorPathMoveGoalAndMotionSelf *self, ActorPathMoveGoalAndMotionCandidate *candidate);
+s32 script_cmd_turn_to_goal(ScriptCmdTurnToGoalRoot *root, ScriptCmdTurnToGoalEvent *event);
+int actor_path_has_points_left(FieldActor *owner, ActorPathHasPointsLeftCandidate *candidate);
 
 /* --- 0x80166138: move toward the velocity goal and switch motion --- */
 
-static inline s32 fn_80166138HasCandidate(Fn80166138Owner *owner,
-                                           Fn80166138Candidate *candidate) {
+static inline s32 fn_80166138HasCandidate(ActorPathMoveGoalAndMotionOwner *owner,
+                                           ActorPathMoveGoalAndMotionCandidate *candidate) {
     if (owner != 0 && candidate != 0 && candidate->entries_20 != 0 &&
         candidate->count_1C != 0 && candidate->count_1C > owner->index_1A) {
         return 1;
@@ -164,16 +147,16 @@ static inline s32 fn_80166138HasCandidate(Fn80166138Owner *owner,
  * Side effects: may switch the actor's motion.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 actor_path_move_goal_and_motion(Fn80166138Self *self, Fn80166138Candidate *candidate) {
-    Fn80166138Owner *owner = ((Fn80166138Owner *)skies_host_address(self->owner_1D8));
-    Fn80166138Inner *inner = ((Fn80166138Inner *)skies_host_address(owner->inner_08));
+s32 actor_path_move_goal_and_motion(ActorPathMoveGoalAndMotionSelf *self, ActorPathMoveGoalAndMotionCandidate *candidate) {
+    ActorPathMoveGoalAndMotionOwner *owner = ((ActorPathMoveGoalAndMotionOwner *)skies_host_address(self->owner_1D8));
+    FieldActor *inner = ((FieldActor *)skies_host_address(owner->inner_08));
     s32 result = script_cmd_move_velocity_goal(self, candidate);
 
-    if (fn_80166138HasCandidate(((Fn80166138Owner *)skies_host_address(self->owner_1D8)), candidate)) {
-        Fn80166138Entry *entry = candidate->entries_20 + owner->index_1A;
-        if (inner->route_170 != inner->route_172 && entry->mode_2C != 1 &&
+    if (fn_80166138HasCandidate(((ActorPathMoveGoalAndMotionOwner *)skies_host_address(self->owner_1D8)), candidate)) {
+        ActorPathMoveGoalAndMotionEntry *entry = candidate->entries_20 + owner->index_1A;
+        if (inner->field_170 != inner->requested_animation_172 && entry->mode_2C != 1 &&
             inner->mode_198 != 0) {
-            actor_switch_motion(inner->route_172, inner, 1.0f);
+            actor_switch_motion(inner->requested_animation_172, inner, 1.0f);
         }
     }
 
@@ -182,7 +165,7 @@ s32 actor_path_move_goal_and_motion(Fn80166138Self *self, Fn80166138Candidate *c
 
 /* --- 0x80166220: script command: turn the target toward its goal angles --- */
 
-#define LINK(owner) ((Fn80166220Link *)HOST((owner)->link_1BC))
+#define LINK(owner) ((ScriptCmdTurnToGoalLink *)HOST((owner)->link_1BC))
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 /*
@@ -197,7 +180,7 @@ s32 actor_path_move_goal_and_motion(Fn80166138Self *self, Fn80166138Candidate *c
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
-static inline s32 fn_80166220_step(Fn80166220Owner *owner, u32 axis)
+static inline s32 fn_80166220_step(ScriptCmdTurnToGoalOwner *owner, u32 axis)
 {
     s16 delta;
 
@@ -212,10 +195,10 @@ static inline s32 fn_80166220_step(Fn80166220Owner *owner, u32 axis)
     return 0;
 }
 
-static inline void fn_80166220_sync(Fn80166220Owner *owner)
+static inline void fn_80166220_sync(ScriptCmdTurnToGoalOwner *owner)
 {
-    Fn80166220Link *link;
-    Fn80166220Vec3 *position;
+    ScriptCmdTurnToGoalLink *link;
+    Vec3f *position;
     f32 x;
     f32 y;
     f32 z;
@@ -227,7 +210,7 @@ static inline void fn_80166220_sync(Fn80166220Owner *owner)
         return;
     }
     link = LINK(owner);
-    position = (Fn80166220Vec3 *)HOST(link->position_18);
+    position = (Vec3f *)HOST(link->position_18);
     x = owner->position_38.x;
     y = owner->position_38.y;
     z = owner->position_38.z;
@@ -240,7 +223,7 @@ static inline void fn_80166220_sync(Fn80166220Owner *owner)
     collision_list_update_world(LINK(owner));
 }
 
-static inline s32 fn_80166220_step_all(Fn80166220Owner *owner, s32 result)
+static inline s32 fn_80166220_step_all(ScriptCmdTurnToGoalOwner *owner, s32 result)
 {
     s32 i;
 
@@ -252,7 +235,7 @@ static inline s32 fn_80166220_step_all(Fn80166220Owner *owner, s32 result)
     return result;
 }
 
-static inline s32 fn_80166220_rotate(Fn80166220Owner *owner, f32 phase)
+static inline s32 fn_80166220_rotate(ScriptCmdTurnToGoalOwner *owner, f32 phase)
 {
     s32 result = 1;
 
@@ -275,22 +258,22 @@ static inline s32 fn_80166220_rotate(Fn80166220Owner *owner, f32 phase)
     return result;
 }
 
-s32 script_cmd_turn_to_goal(Fn80166220Root *root, Fn80166220Event *event)
+s32 script_cmd_turn_to_goal(ScriptCmdTurnToGoalRoot *root, ScriptCmdTurnToGoalEvent *event)
 {
     s32 result;
-    Fn80166220Child *child;
-    Fn80166220Owner *owner;
+    ScriptCmdTurnToGoalChild *child;
+    ScriptCmdTurnToGoalOwner *owner;
     s32 ready;
-    Fn80166220Record *record;
+    ScriptCmdTurnToGoalRecord *record;
 
-    child = (Fn80166220Child *)HOST(root->child_1D8);
+    child = (ScriptCmdTurnToGoalChild *)HOST(root->child_1D8);
     result = 1;
-    owner = (Fn80166220Owner *)HOST(child->owner_08);
+    owner = (ScriptCmdTurnToGoalOwner *)HOST(child->owner_08);
     if (owner != 0) {
         result = fn_80166220_rotate(owner, child->phase_20);
         result = result != 0;
         if (root->child_1D8 != 0 && event != 0 && event->records_20 != 0 && event->count_1C != 0 &&
-            event->count_1C > (u32)((Fn80166220Child *)HOST(root->child_1D8))->index_1A) {
+            event->count_1C > (u32)((ScriptCmdTurnToGoalChild *)HOST(root->child_1D8))->index_1A) {
             ready = 1;
         } else {
             ready = 0;
@@ -318,8 +301,8 @@ s32 script_cmd_turn_to_goal(Fn80166220Root *root, Fn80166220Event *event)
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int actor_path_has_points_left(Fn8016645COwner *owner, Fn8016645CCandidate *candidate) {
-    Fn8016645CInner *inner = ((Fn8016645CInner *)skies_host_address(owner->inner_1D8));
+int actor_path_has_points_left(FieldActor *owner, ActorPathHasPointsLeftCandidate *candidate) {
+    ActorPathHasPointsLeftInner *inner = ((ActorPathHasPointsLeftInner *)skies_host_address(owner->node_1D8));
 
     if (inner != 0 && candidate != 0 && candidate->present_20 != 0 &&
         candidate->value_1C != 0 && candidate->value_1C > inner->limit_1A) {

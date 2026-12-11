@@ -11,6 +11,7 @@
 
 #include "field_files.h"
 #include "field_script.h"
+#include "moonfish.h"
 #include "scripting.h"
 
 #include "lauxlib.h"
@@ -62,6 +63,8 @@ static void make_table(void) {
     define(0x18, "print_text", "T", ".", FS_SPECIAL_NONE);
     define(0x1E, "face", "XX", "on", FS_SPECIAL_NONE);
     define(0x20, "walk", "XXXX", "onnn", FS_SPECIAL_NONE);
+    define(0x21, "take_item", "X", "n", FS_SPECIAL_NONE);
+    define(0x22, "get_item_count", "X", "n", FS_SPECIAL_NONE);
     define(0x50, "track", "CXP(XXX)", "..n.nnn.", FS_SPECIAL_NONE);
     define(0x77, "create_objects", "#A", "nn", FS_SPECIAL_NONE);
     define(0x81, "later", "#B", "..", FS_SPECIAL_LATER);
@@ -449,6 +452,132 @@ static void test_errors(void) {
     expect_error("row", "function a() pairs_table({{1, 2}}) return end", "each row of pairs_table's table holds 3");
 }
 
+/*
+ * --quick-moonfish (moonfish.c): the change to a made-up scene shaped as the feeding
+ * scene's Lua is (the function and lines it looks for; everything else invented), which
+ * must still compile; and no change to one without those lines.
+ */
+static void test_moonfish(void) {
+    const char *scene =
+        "local text = require \"text/test\"\n"
+        "date(2002, 6, 14, 0)\n"
+        "function doc00_main01()\n"
+        "  ask(2, text.Ms001, unset)\n"
+        "  if var.answer == 0 then\n"
+        "    say(text.Ms002, 1)\n"
+        "    byte.b110 = byte.b110 + 1\n"
+        "    take_item(360)\n"
+        "    if byte.b110 == 6 then\n"
+        "      hama_change01()\n"
+        "    else\n"
+        "      hama_big01()\n"
+        "    end\n"
+        "    event_chk()\n"
+        "  else\n"
+        "    wait(1)\n"
+        "  end\n"
+        "  return\n"
+        "end\n"
+        "\n"
+        "function hama_change01()\n"
+        "  tbl.t80 = tbl.t80 + 0.46\n"
+        "  return\n"
+        "end\n"
+        "\n"
+        "function hama_big01()\n"
+        "  tbl.t80 = tbl.t80 + 0.46\n"
+        "  return\n"
+        "end\n"
+        "\n"
+        "function hama_iget()\n"
+        "  switch(byte.b110, 1, L1, default, L2)\n"
+        "  ::L1::\n"
+        "  wait(2)\n"
+        "  ::L2::\n"
+        "  return\n"
+        "end\n"
+        "\n"
+        "function event_chk()\n"
+        "  if flag(flags.f0245) == 0 and byte.b110 >= 2 then\n"
+        "    set(flags.f0245)\n"
+        "  end\n"
+        "  return\n"
+        "end\n";
+    FsMessages texts = {0};
+    add_text(&texts, "Ms001", "Feed?\\e");
+    /* Spaces as the disc's lines write them, byte 0x7F. */
+    add_text(&texts, "Ms002", "\\h(x)You\x7Fgave\x7Fthe\x7F'fish'\x7Fto the cat.\\c");
+    FsStrings strings = {0};
+    FsBuffer patched = {0}, bytes = {0};
+    char error[400];
+    int ok = skies_moonfish_patch(scene, strlen(scene), &texts, &patched, error, sizeof(error));
+    CHECK(ok, "moonfish: no change made: %s", error);
+    if (ok) {
+        const char *feed = strstr(patched.data, "    take_item(360)\n    qmf_feed()\n    qmf_say()\n");
+        CHECK(strstr(patched.data, "    say(text.Ms002, 1)\n    byte.b110") == NULL,
+              "moonfish: the line telling of the fish is still before the feeding");
+        CHECK(strstr(patched.data, "elseif byte.b250 == 5 then\n    say(text.qmf_gave6, 1)\n  else\n"
+                                   "    say(text.Ms002, 1)\n") != NULL,
+              "moonfish: qmf_say is not as expected:\n%s", patched.data);
+        FsMessage *three = fs_messages_find(&texts, "qmf_gave3");
+        const char *want = "\\h(x)You\x7Fgave\x7F" "3\x7F'fish'\x7Fto the cat.\\c";
+        CHECK(three != NULL && three->length == strlen(want) && memcmp(three->text, want, three->length) == 0 &&
+                  three->name != NULL && strcmp(three->name, "qmf_gave3") == 0,
+              "moonfish: the line for 3 fish is not made from the scene's line");
+        const char *gifts = strstr(patched.data, "\n    qmf_gifts()\n  else\n");
+        CHECK(feed != NULL && gifts != NULL && feed < gifts, "moonfish: the two calls are not in place:\n%s",
+              patched.data);
+        CHECK(strstr(patched.data, "event_chk()\n  else") == NULL, "moonfish: event_chk still called directly");
+        CHECK(strstr(patched.data, "function qmf_feed()") != NULL && strstr(patched.data, "function qmf_gifts()"),
+              "moonfish: the functions were not added");
+        CHECK(compile(patched.data, &texts, &strings, &bytes, error), "moonfish: the changed scene does not compile: %s",
+              error);
+        FsScript script;
+        CHECK(bytes.length == 0 || fs_decode(&script, &table, (const uint8_t *)bytes.data, (uint32_t)bytes.length),
+              "moonfish: the changed scene does not decode: %s", script.problem);
+        if (bytes.length != 0) {
+            fs_free(&script);
+        }
+        if (verbose) {
+            printf("%s", patched.data);
+        }
+    }
+
+    /* A line telling of the fish in other words: the rest is changed, the line stays. */
+    FsMessages other_texts = {0};
+    add_text(&other_texts, "Ms001", "Feed?\\e");
+    add_text(&other_texts, "Ms002", "Fed.\\e");
+    FsBuffer plain = {0};
+    CHECK(skies_moonfish_patch(scene, strlen(scene), &other_texts, &plain, error, sizeof(error)) &&
+              strstr(plain.data, "qmf_say") == NULL && strstr(plain.data, "qmf_feed()") != NULL &&
+              strstr(plain.data, "    say(text.Ms002, 1)\n    byte.b110") != NULL &&
+              fs_messages_find(&other_texts, "qmf_gave2") == NULL,
+          "moonfish: other words for the line should leave it and change the rest");
+    fs_buffer_free(&plain);
+    fs_messages_free(&other_texts);
+
+    /* Not the feeding as the disc has it: one line apart, a second feeding, no function. */
+    const char *others[] = {
+        "function doc00_main01()\n  byte.b110 = byte.b110 + 2\n  take_item(360)\n  event_chk()\nend\n",
+        "function doc00_main01()\n  byte.b110 = byte.b110 + 1\n  take_item(360)\n"
+        "  byte.b110 = byte.b110 + 1\n  take_item(360)\n  event_chk()\nend\n",
+        "function doc00_main01()\n  event_chk()\n  byte.b110 = byte.b110 + 1\n  take_item(360)\nend\n",
+        "function other()\n  byte.b110 = byte.b110 + 1\n  take_item(360)\n  event_chk()\nend\n",
+    };
+    for (size_t i = 0; i < sizeof(others) / sizeof(others[0]); i++) {
+        FsBuffer out = {0};
+        FsMessages none = {0};
+        CHECK(!skies_moonfish_patch(others[i], strlen(others[i]), &none, &out, error, sizeof(error)),
+              "moonfish: changed a scene it should have left (%zu)", i);
+        fs_buffer_free(&out);
+        fs_messages_free(&none);
+    }
+    fs_buffer_free(&patched);
+    fs_buffer_free(&bytes);
+    fs_strings_free(&strings);
+    fs_messages_free(&texts);
+}
+
 static void test_speakers(void) {
     char name[64];
     const char *with = "\\h(\x81\x73Old\x7FMan\x81\x74)Hi.";
@@ -471,6 +600,7 @@ int main(int argc, char **argv) {
     test_control_flow();
     test_odd_shapes();
     test_errors();
+    test_moonfish();
     skies_script_close(state);
     if (failures != 0) {
         printf("%d field script test%s failed\n", failures, failures == 1 ? "" : "s");

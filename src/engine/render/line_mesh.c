@@ -8,18 +8,13 @@
  * carry their address names.
  */
 
+#include "vec3f.h"
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef signed short s16;
 typedef signed int s32;
 typedef unsigned int u32;
 typedef float f32;
-
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
 
 typedef struct TexCoord {
     s16 s;
@@ -28,7 +23,7 @@ typedef struct TexCoord {
 
 /* The arrays a caller builds (host memory). */
 typedef struct LineMesh {
-    Vec3 *positions;
+    Vec3f *positions;
     u32 *colors;
     TexCoord *texcoords;
 } LineMesh;
@@ -58,14 +53,14 @@ static inline void GXTexCoord2f32(f32 s, f32 t)
     skies_fifo_f32((float)(t));
 }
 
-static inline void DrawVertexTextured(Vec3 *position, u32 *color, TexCoord *texcoord)
+static inline void DrawVertexTextured(Vec3f *position, u32 *color, TexCoord *texcoord)
 {
     GXPosition3f32(position->x, position->y, position->z);
     GXColor1u32(__rlwinm(*color, 8, 0, 31));
     GXTexCoord2f32(0.00390625f * texcoord->s, 0.00390625f * texcoord->t);
 }
 
-static inline void DrawVertex(Vec3 *position, u32 *color)
+static inline void DrawVertex(Vec3f *position, u32 *color)
 {
     GXPosition3f32(position->x, position->y, position->z);
     GXColor1u32(__rlwinm(*color, 8, 0, 31));
@@ -82,11 +77,11 @@ static inline void DrawVertex(Vec3 *position, u32 *color)
 void line_mesh_draw(LineMesh *mesh, s32 count, u32 flags)
 {
     s32 enabled;
-    Vec3 *positions;
+    Vec3f *positions;
     u32 *colors;
-    Vec3 *first_position;
+    Vec3f *first_position;
     TexCoord *texcoords;
-    Vec3 *second_position;
+    Vec3f *second_position;
     u32 *first_color;
     u32 *second_color;
     s32 i;
@@ -199,7 +194,7 @@ static inline void draw_strip_textured(LineMesh *mesh, s32 count, u32 flags)
     s32 hi;
     s32 index;
     s32 n;
-    Vec3 *positions;
+    Vec3f *positions;
     u32 *colors;
     TexCoord *texcoords;
 
@@ -231,9 +226,9 @@ static inline void draw_strip_textured(LineMesh *mesh, s32 count, u32 flags)
 static inline void draw_loop_textured(LineMesh *mesh, s32 count, u32 flags)
 {
     s32 remaining;
-    Vec3 *positions;
+    Vec3f *positions;
     u32 *colors;
-    Vec3 *first_position;
+    Vec3f *first_position;
     u32 *first_color;
     TexCoord *texcoords;
     TexCoord *first_texcoord;
@@ -269,7 +264,7 @@ static inline void draw_strip(LineMesh *mesh, s32 count, u32 flags)
     s32 lo;
     s32 index;
     s32 n;
-    Vec3 *positions;
+    Vec3f *positions;
     u32 *colors;
 
     lo = 0;
@@ -295,9 +290,9 @@ static inline void draw_strip(LineMesh *mesh, s32 count, u32 flags)
 
 static inline void draw_loop(LineMesh *mesh, s32 count, u32 flags)
 {
-    Vec3 *positions;
+    Vec3f *positions;
     u32 *colors;
-    Vec3 *first_position;
+    Vec3f *first_position;
     u32 *first_color;
 
     positions = mesh->positions;

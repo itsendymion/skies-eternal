@@ -13,26 +13,26 @@ typedef signed char s8;
 typedef unsigned short u16;
 typedef float f32;
 
-typedef struct Fn8017A040InitialEntry {
+typedef struct SettingsScreenRunPhasesInitialEntry {
     u8 pad_00[0x10];
     GuestPtr value_10; /* the help text */
-} Fn8017A040InitialEntry;
+} SettingsScreenRunPhasesInitialEntry;
 
 typedef int (*Fn8017A6A4Callback)(void);
 
-typedef struct Fn8017A6A4State {
+typedef struct SettingsScreenRefreshOptionsState {
     u32 flags_00;
     u32 pad_04[2];
     u32 flags_0C;
     unsigned char pad_10[0x3C];
     u32 field_4C;
-} Fn8017A6A4State;
+} SettingsScreenRefreshOptionsState;
 
-_Static_assert(sizeof(Fn8017A040InitialEntry) == 0x14, "an option entry is 0x14 retail bytes");
+_Static_assert(sizeof(SettingsScreenRunPhasesInitialEntry) == 0x14, "an option entry is 0x14 retail bytes");
 
 extern Fn8017A6A4Callback lbl_802E9418[];
 extern void (*lbl_802E9428[])(void);
-extern Fn8017A040InitialEntry settings_options[];
+extern SettingsScreenRunPhasesInitialEntry settings_options[];
 extern void *field_menu_sprites3;
 extern SkiesTask *field_menu_root;
 extern u32 lbl_80347110;
@@ -343,7 +343,7 @@ void settings_screen_refresh_options(void)
     int i;
     int index;
     u32 mask;
-    Fn8017A6A4State *state;
+    SettingsScreenRefreshOptionsState *state;
     u32 bit;
 
     state = ((void *)MENU_PAGE());

@@ -154,7 +154,7 @@ extern void fn_8024D25C(void);
 extern void fn_8024D294(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern void fn_8024DA9C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 extern void fn_8024DD6C(s32 arg0);
-extern void fn_8024E478(u8 arg0, u8 arg1, u16 count);
+extern void fn_8024E478(u8 arg0, u8 format, u16 count);
 extern void fn_8024FA9C(s32 arg0);
 extern void fn_8024FAE0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 extern void fn_8024FDD0(void *object, void *image, u16 width, u16 height, s32 format, s32 wrap_s, s32 wrap_t,
@@ -1234,8 +1234,8 @@ void text_style_set_scales(f32 arg0, f32 arg1) {
  * Sets the text template depth value (+0x0C), which the text renderer maps
  * through screen_depth_map_range; callers save/restore it with text_style_get_depth.
  */
-void text_style_set_depth(f32 arg0) {
-    text_style.pen_04.depth = arg0;
+void text_style_set_depth(f32 saved) {
+    text_style.pen_04.depth = saved;
 }
 
 /* --- 0x801E3344: the style's depth --- */
@@ -1248,8 +1248,8 @@ f32 text_style_get_depth(void) {
 /* --- 0x801E3354: set the style's colour --- */
 
 /* Sets the text template colour word (+0x00; default 0xFFC0C0C0). */
-void text_style_set_colour(s32 arg0) {
-    text_style.color_00 = arg0;
+void text_style_set_colour(s32 color) {
+    text_style.color_00 = color;
 }
 
 /* --- 0x801E3360: pop colours from the colour stack --- */

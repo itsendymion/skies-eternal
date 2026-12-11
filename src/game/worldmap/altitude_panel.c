@@ -16,14 +16,14 @@ typedef struct {
     float field_20;
     char pad_24[0xc];
     float field_30;
-} Fn8016B950Child;
+} AltitudePanelSnapSpringChild;
 
 typedef struct {
     char pad_0[0x24];
-    Fn8016B950Child *child;
-} Fn8016B950State;
+    AltitudePanelSnapSpringChild *child;
+} AltitudePanelSnapSpringState;
 
-typedef struct Fn8016B9C8State {
+typedef struct CameraAnglePanelStepState {
     u8 pad_00;
     s8 done_01;
     s8 kind_02;
@@ -41,18 +41,18 @@ typedef struct Fn8016B9C8State {
     s32 acceleration_44;
     s32 limit_48;
     s32 velocity_4C;
-} Fn8016B9C8State;
+} CameraAnglePanelStepState;
 
-typedef struct Fn8016B9C8Node {
+typedef struct CameraAnglePanelStepNode {
     u8 pad_00[0x24];
-    Fn8016B9C8State *state_24;
-} Fn8016B9C8Node;
+    CameraAnglePanelStepState *state_24;
+} CameraAnglePanelStepNode;
 
 extern unsigned char lbl_802E7160[];
 extern s32 camera_angle_panel_spin_step;
 extern unsigned char *altitude_panel_node;
 extern s32 camera_angle_panel_spin_angle;
-extern Fn8016B9C8Node *camera_angle_panel_node;
+extern CameraAnglePanelStepNode *camera_angle_panel_node;
 extern void *task_layer4;
 
 extern f64 __fabs(f64 value);
@@ -340,10 +340,10 @@ void altitude_panel_create_task(int value_wide) {
 
 /* Snaps the slide panel's spring: current (+0x30) and target (+0x20). */
 void altitude_panel_snap_spring(float field_30, float field_20) {
-    Fn8016B950State *state = (*(Fn8016B950State * *)&altitude_panel_node);
+    AltitudePanelSnapSpringState *state = (*(AltitudePanelSnapSpringState * *)&altitude_panel_node);
 
     if (state != 0) {
-        Fn8016B950Child *child = state->child;
+        AltitudePanelSnapSpringChild *child = state->child;
 
         child->field_30 = field_30;
         child->field_20 = field_20;
@@ -438,14 +438,14 @@ void altitude_panel_set_done(int value_wide) {
 
 /* --- 0x8016B9C8: step the camera angle panel --- */
 
-static inline void set_current(Fn8016B9C8Node *node, s32 value)
+static inline void set_current(CameraAnglePanelStepNode *node, s32 value)
 {
     if (node != 0) {
         node->state_24->current_24 = value;
     }
 }
 
-static inline void set_target(Fn8016B9C8Node *node, s32 value)
+static inline void set_target(CameraAnglePanelStepNode *node, s32 value)
 {
     if (node != 0) {
         node->state_24->target_20 = value;
@@ -467,8 +467,8 @@ static inline void set_target(Fn8016B9C8Node *node, s32 value)
  */
 s32 camera_angle_panel_step(void)
 {
-    Fn8016B9C8Node *node;
-    Fn8016B9C8State *state;
+    CameraAnglePanelStepNode *node;
+    CameraAnglePanelStepState *state;
     s32 result;
     s8 direction;
 

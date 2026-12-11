@@ -10,6 +10,7 @@
 
 #include "guest.h"
 #include "look_hooks.h"
+#include "scene_lights.h"
 
 typedef int s32;
 
@@ -40,13 +41,13 @@ typedef union PPCWGPipe {
     f32 f32;
 } PPCWGPipe;
 
-typedef struct Fn80231360Vertex {
+typedef struct ChunkDrawSendStripsVertex {
     f32 x;
     f32 y;
     f32 z;
     u8 pad_0c[0x0C];
     u32 color_18;
-} Fn80231360Vertex;
+} ChunkDrawSendStripsVertex;
 
 typedef struct GXColor {
     u8 r;
@@ -55,21 +56,11 @@ typedef struct GXColor {
     u8 a;
 } GXColor;
 
-typedef struct Fn8023152CLighting {
-    u8 pad_00[0x54];
-    s32 enable_54;
-    u8 pad_58[0x14];
-    f32 scale_6C;
-    f32 scale_70;
-    f32 scale_74;
-} Fn8023152CLighting;
-
 _Static_assert(sizeof(CallbackRecord) == 0x18, "a Ninja chunk model keeps its retail 0x18 bytes");
-_Static_assert(__builtin_offsetof(Fn8023152CLighting, scale_6C) == 0x6C, "scales at retail +0x6C");
 
 extern f32 back_light_params[];
 extern f32 chunk_draw_view_axis[];
-extern Fn8023152CLighting scene_lights;
+extern SceneLights scene_lights;
 extern u32 chunk_draw_back_lights[];
 extern CommandRecord draw_command_current;
 extern int chunk_draw_vertex_kind;
@@ -136,7 +127,7 @@ void chunk_draw_model_two_sided(void *arg);
 int chunk_draw_model_callback(CallbackRecord *arg);
 int draw_command_stream_walk(u32 *cursor, char *base);
 void draw_command_stream_run(s16 *stream, int kind_wide, void *context, s32 mode);
-void chunk_draw_send_strips(s16 *stream, Fn80231360Vertex *vertices, s32 count, f32 *normal);
+void chunk_draw_send_strips(s16 *stream, ChunkDrawSendStripsVertex *vertices, s32 count, f32 *normal);
 void chunk_draw_lighting_colours(GXColor *material, u8 *ambient);
 void chunk_draw_setup_translucent_tev(int arg0);
 void chunk_draw_lights_behind_camera(void);
@@ -424,10 +415,10 @@ static u32 tinted(u32 color, u32 tint)
  *   0xFFFFFF00 and 0xFFFFFFFF (docs/game/world-map.md, "How a wall fades"); in the port
  *   (2026-11-15) a tint set by --day-night darkened the walls at night ("Step 2 results").
  */
-void chunk_draw_send_strips(s16 *stream, Fn80231360Vertex *vertices, s32 count, f32 *normal)
+void chunk_draw_send_strips(s16 *stream, ChunkDrawSendStripsVertex *vertices, s32 count, f32 *normal)
 {
     u32 tint = skies_lit_model_tint;
-    Fn80231360Vertex *vertex;
+    ChunkDrawSendStripsVertex *vertex;
     s32 extra;
     s32 total;
     s16 length;
@@ -529,8 +520,8 @@ void chunk_draw_lighting_colours(GXColor *material, u8 *ambient)
     color = *material;
     fn_8024F9A8(5, color);
 
-    if (scene_lights.enable_54 == 1) {
-        r = (f32)ambient[0] * scene_lights.scale_6C;
+    if (scene_lights.enable == 1) {
+        r = (f32)ambient[0] * scene_lights.scale;
         g = (f32)ambient[1] * scene_lights.scale_70;
         b = (f32)ambient[2] * scene_lights.scale_74;
         if (r > 255.0f) {

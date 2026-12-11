@@ -31,6 +31,7 @@ add_library(skies_scripting STATIC
   src/features/scripting/program_check.c
   src/features/scripting/ship_api.c
   src/features/scripting/field_files.c
+  src/features/scripting/moonfish.c
   src/formats/enemy_program.c
   src/formats/field_script.c
   src/formats/field_compile.c

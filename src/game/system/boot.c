@@ -34,12 +34,12 @@ typedef struct BridgeArgumentRecord {
 
 typedef struct Color { unsigned char r, g, b, a; } Color;
 
-typedef struct Fn801DBCD4Vertex {
+typedef struct BootSetDepthStateAndQuadVertex {
     f32 x;
     f32 y;
     f32 z;
     u32 color;
-} Fn801DBCD4Vertex;
+} BootSetDepthStateAndQuadVertex;
 
 typedef struct RouteWarpMenuState {
     s32 previous_route_id_00;
@@ -70,7 +70,7 @@ extern char lbl_802C45A0[];
 extern char lbl_802C4628[];
 extern char lbl_802C4674[];
 extern u8 lbl_80302A00[];
-extern Fn801DBCD4Vertex coloured_strip_vertices[4];
+extern BootSetDepthStateAndQuadVertex coloured_strip_vertices[4];
 extern u8 event_flag_bits[];
 extern RouteWarpMenuState party_route;
 extern BridgeArgumentRecord main_fade_quad_colors;

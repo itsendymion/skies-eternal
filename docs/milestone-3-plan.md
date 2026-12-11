@@ -108,7 +108,8 @@ Improvements beyond retail, for once the port matches it:
   in the game, building the base needs items that enemies drop.
 - Faster ladders: a quick climb, and sliding down.
 - Faster door opening (asked 2026-10-09).
-- Feeding several Moonfish at once, instead of one at a time (asked 2026-10-12).
+- Feeding several Moonfish at once, instead of one at a time (asked 2026-10-12). Done
+  2026-12-11: `--quick-moonfish` (quick-move.md).
 - Easy texture replacement: the port can't ship up-rezzed textures, but players should
   be able to supply their own.
 - Lip sync in dialogue (asked 2026-11-10): there's no voice acting, but mouths that

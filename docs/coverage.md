@@ -131,7 +131,7 @@ bug.
 ## Confirming a function's doc comment
 
 Doc comments say how their description was confirmed (`Confirmed:` in the function
-comment, CLAUDE.md). About 150 still say "read from code" or "not seen in a run". With
+comment, AGENTS.md). About 150 still say "read from code" or "not seen in a run". With
 the index:
 
 1. `report.py <record> --show NAME`: a session and frame where it runs (or that none

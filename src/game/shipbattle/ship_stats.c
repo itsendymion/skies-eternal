@@ -24,20 +24,20 @@ typedef struct RecordValidity {
     s32 valid;
 } RecordValidity;
 
-typedef struct Fn8021ADA0Record {
+typedef struct ShipStatsMaximumHpRecord {
     u8 pad_00[0x14];
     s32 base_14;
     u8 pad_18[0x30];
     s32 rate_48;
     u8 pad_4C[0x18];
-} Fn8021ADA0Record;
+} ShipStatsMaximumHpRecord;
 
-typedef struct Fn8021AE68Output {
+typedef struct ShipStatsWeaponSlotFillOutput {
     s16 first;
     s16 second;
     s8 value_4;
     s8 value_5;
-} Fn8021AE68Output;
+} ShipStatsWeaponSlotFillOutput;
 
 typedef struct Item {
     short first, second;
@@ -54,7 +54,7 @@ typedef struct Stats {
     Item items[5];
 } Stats;
 
-extern Fn8021ADA0Record ship_presets[];
+extern ShipStatsMaximumHpRecord ship_presets[];
 extern Equipment ship_cannon_records[];
 extern Accessory ship_accessory_records[];
 extern u8 party_derived_stats[];
@@ -77,16 +77,16 @@ int ship_stats_weapon_range(int arg0, int arg1, s8 *arg2);
 s32 ship_stats_part_hit_value(void *arg0, void *arg1, s8 *arg2);
 s32 ship_stats_part_attack_value(void *arg0, void *arg1, s8 *arg2);
 s32 ship_stats_value_with_context(s8 *arg0, void *arg1);
-s32 ship_stats_reserved_zero(s8 *arg0, void *arg1, s32 result);
-s32 ship_stats_value_bonus_kind6(s8 *arg0, void *arg1);
-s32 ship_stats_value_1a_capped_99(s8 *arg0, void *arg1);
-s32 ship_stats_value_18_capped_99(s8 *arg0, void *arg1);
-s32 ship_stats_channel_value(s8 *arg0, void *arg1, s32 arg2);
-s32 ship_stats_value_bonus_kind4(s8 *arg0, void *arg1);
-s32 ship_stats_value_bonus_kind3(s8 *arg0, void *arg1);
-s32 ship_stats_value_bonus_kind2(s8 *arg0, void *arg1);
-s32 ship_stats_maximum_hp(s8 *arg0, void *arg1);
-void ship_stats_weapon_slot_fill(Fn8021AE68Output *arg0, s16 *arg1, s8 *arg2, s32 arg3);
+s32 ship_stats_reserved_zero(s8 *config, void *arg1, s32 result);
+s32 ship_stats_value_bonus_kind6(s8 *arg0, void *selectors);
+s32 ship_stats_value_1a_capped_99(s8 *party, void *arg1);
+s32 ship_stats_value_18_capped_99(s8 *party, void *arg1);
+s32 ship_stats_channel_value(s8 *arg0, void *selectors, s32 arg2);
+s32 ship_stats_value_bonus_kind4(s8 *arg0, void *selectors);
+s32 ship_stats_value_bonus_kind3(s8 *arg0, void *selectors);
+s32 ship_stats_value_bonus_kind2(s8 *arg0, void *selectors);
+s32 ship_stats_maximum_hp(s8 *arg0, void *selectors);
+void ship_stats_weapon_slot_fill(ShipStatsWeaponSlotFillOutput *arg0, s16 *arg1, s8 *arg2, s32 arg3);
 void ship_stats_fill_record(Stats *stats, s8 *ship, void *selectors);
 void ship_stats_selectors_apply_to(void *configuration, void *state);
 void ship_stats_selectors_apply_shared(void);
@@ -541,14 +541,14 @@ s32 ship_stats_value_with_context(s8 *arg0, void *arg1) {
  * Side effects: none.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-s32 ship_stats_reserved_zero(s8 *arg0, void *arg1, s32 result) {
+s32 ship_stats_reserved_zero(s8 *config, void *arg1, s32 result) {
     result = 0;
 
-    if ((arg0 != 0) && (arg1 != 0)) {
+    if ((config != 0) && (arg1 != 0)) {
         s32 valid = 0;
 
-        arg0 = (s8 *)(__INTPTR_TYPE__)(s32)arg0[0];
-        if (((s32)(__UINTPTR_TYPE__)arg0 >= 0) && ((s32)(__UINTPTR_TYPE__)arg0 < 5)) {
+        config = (s8 *)(__INTPTR_TYPE__)(s32)config[0];
+        if (((s32)(__UINTPTR_TYPE__)config >= 0) && ((s32)(__UINTPTR_TYPE__)config < 5)) {
             valid = 1;
         }
         if (valid != 0) {
@@ -572,10 +572,10 @@ s32 ship_stats_reserved_zero(s8 *arg0, void *arg1, s32 result) {
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 ship_stats_value_bonus_kind6(s8 *arg0, void *arg1) {
+s32 ship_stats_value_bonus_kind6(s8 *arg0, void *selectors) {
     s32 result = 0;
 
-    if ((arg0 != 0) && (arg1 != 0)) {
+    if ((arg0 != 0) && (selectors != 0)) {
         u8 *record;
         s32 valid;
         s32 index = arg0[0];
@@ -590,7 +590,7 @@ s32 ship_stats_value_bonus_kind6(s8 *arg0, void *arg1) {
         }
         if (record != 0) {
             s32 value = *(s16 *)(record + 0x22);
-            value += ship_stats_bonus_total(arg0, arg1, 6);
+            value += ship_stats_bonus_total(arg0, selectors, 6);
             value += arg0[1] * *(s16 *)(record + 0x56);
             result = 999;
             if (value < 999) {
@@ -614,13 +614,13 @@ s32 ship_stats_value_bonus_kind6(s8 *arg0, void *arg1) {
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 ship_stats_value_1a_capped_99(s8 *arg0, void *arg1) {
+s32 ship_stats_value_1a_capped_99(s8 *party, void *arg1) {
     s32 result = 0;
 
-    if ((arg0 != 0) && (arg1 != 0)) {
+    if ((party != 0) && (arg1 != 0)) {
         u8 *record;
         s32 valid;
-        s32 index = arg0[0];
+        s32 index = party[0];
 
         record = (u8 *)(__INTPTR_TYPE__)result;
         valid = result;
@@ -632,7 +632,7 @@ s32 ship_stats_value_1a_capped_99(s8 *arg0, void *arg1) {
         }
         if (record != 0) {
             s32 value = *(s16 *)(record + 0x1A);
-            value += arg0[1] * *(s16 *)(record + 0x4E);
+            value += party[1] * *(s16 *)(record + 0x4E);
             result = 99;
             if (value < 99) {
                 result = value;
@@ -655,13 +655,13 @@ s32 ship_stats_value_1a_capped_99(s8 *arg0, void *arg1) {
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 ship_stats_value_18_capped_99(s8 *arg0, void *arg1) {
+s32 ship_stats_value_18_capped_99(s8 *party, void *arg1) {
     s32 result = 0;
 
-    if ((arg0 != 0) && (arg1 != 0)) {
+    if ((party != 0) && (arg1 != 0)) {
         u8 *record;
         s32 valid;
-        s32 index = arg0[0];
+        s32 index = party[0];
 
         record = (u8 *)(__INTPTR_TYPE__)result;
         valid = result;
@@ -673,7 +673,7 @@ s32 ship_stats_value_18_capped_99(s8 *arg0, void *arg1) {
         }
         if (record != 0) {
             s32 value = *(s16 *)(record + 0x18);
-            value += arg0[1] * *(s16 *)(record + 0x4C);
+            value += party[1] * *(s16 *)(record + 0x4C);
             result = 99;
             if (value < 99) {
                 result = value;
@@ -697,10 +697,10 @@ s32 ship_stats_value_18_capped_99(s8 *arg0, void *arg1) {
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 ship_stats_channel_value(s8 *arg0, void *arg1, s32 arg2) {
+s32 ship_stats_channel_value(s8 *arg0, void *selectors, s32 arg2) {
     s32 result = 0;
 
-    if ((arg0 != 0) && (arg1 != 0)) {
+    if ((arg0 != 0) && (selectors != 0)) {
         RecordValidity state;
         s32 index = arg0[0];
 
@@ -743,7 +743,7 @@ s32 ship_stats_channel_value(s8 *arg0, void *arg1, s32 arg2) {
                         arg2 = 0x20;
                         break;
                 }
-                result += ship_stats_bonus_total(arg0, arg1, arg2);
+                result += ship_stats_bonus_total(arg0, selectors, arg2);
             }
         }
     }
@@ -764,10 +764,10 @@ s32 ship_stats_channel_value(s8 *arg0, void *arg1, s32 arg2) {
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 ship_stats_value_bonus_kind4(s8 *arg0, void *arg1) {
+s32 ship_stats_value_bonus_kind4(s8 *arg0, void *selectors) {
     s32 result = 0;
 
-    if ((arg0 != 0) && (arg1 != 0)) {
+    if ((arg0 != 0) && (selectors != 0)) {
         u8 *record = (u8 *)(__INTPTR_TYPE__)result;
         s32 valid = result;
         s32 index = arg0[0];
@@ -780,7 +780,7 @@ s32 ship_stats_value_bonus_kind4(s8 *arg0, void *arg1) {
         }
         if (record != 0) {
             s32 value = *(s16 *)(record + 0x20);
-            value += ship_stats_bonus_total(arg0, arg1, 4);
+            value += ship_stats_bonus_total(arg0, selectors, 4);
             value += arg0[1] * *(s16 *)(record + 0x54);
             result = 999;
             if (value < 999) {
@@ -805,10 +805,10 @@ s32 ship_stats_value_bonus_kind4(s8 *arg0, void *arg1) {
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 ship_stats_value_bonus_kind3(s8 *arg0, void *arg1) {
+s32 ship_stats_value_bonus_kind3(s8 *arg0, void *selectors) {
     s32 result = 0;
 
-    if ((arg0 != 0) && (arg1 != 0)) {
+    if ((arg0 != 0) && (selectors != 0)) {
         u8 *record = (u8 *)(__INTPTR_TYPE__)result;
         s32 valid = result;
         s32 index = arg0[0];
@@ -821,7 +821,7 @@ s32 ship_stats_value_bonus_kind3(s8 *arg0, void *arg1) {
         }
         if (record != 0) {
             s32 value = *(s16 *)(record + 0x1E);
-            value += ship_stats_bonus_total(arg0, arg1, 3);
+            value += ship_stats_bonus_total(arg0, selectors, 3);
             value += arg0[1] * *(s16 *)(record + 0x52);
             result = 999;
             if (value < 999) {
@@ -846,10 +846,10 @@ s32 ship_stats_value_bonus_kind3(s8 *arg0, void *arg1) {
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 ship_stats_value_bonus_kind2(s8 *arg0, void *arg1) {
+s32 ship_stats_value_bonus_kind2(s8 *arg0, void *selectors) {
     s32 result = 0;
 
-    if ((arg0 != 0) && (arg1 != 0)) {
+    if ((arg0 != 0) && (selectors != 0)) {
         u8 *record = (u8 *)(__INTPTR_TYPE__)result;
         s32 valid = result;
         s32 index = arg0[0];
@@ -862,7 +862,7 @@ s32 ship_stats_value_bonus_kind2(s8 *arg0, void *arg1) {
         }
         if (record != 0) {
             s32 value = *(s16 *)(record + 0x1C);
-            value += ship_stats_bonus_total(arg0, arg1, 2);
+            value += ship_stats_bonus_total(arg0, selectors, 2);
             value += arg0[1] * *(s16 *)(record + 0x50);
             result = 999;
             if (value < 999) {
@@ -884,7 +884,7 @@ static inline s32 get_capped_value(s8 *arg0, void *arg1)
     result = 0;
 
     if ((arg0 != 0) && (arg1 != 0)) {
-        Fn8021ADA0Record *record;
+        ShipStatsMaximumHpRecord *record;
         s32 valid;
         s32 index;
 
@@ -910,8 +910,8 @@ static inline s32 get_capped_value(s8 *arg0, void *arg1)
     return result;
 }
 
-s32 ship_stats_maximum_hp(s8 *arg0, void *arg1) {
-    return get_capped_value(arg0, arg1);
+s32 ship_stats_maximum_hp(s8 *arg0, void *selectors) {
+    return get_capped_value(arg0, selectors);
 }
 
 /* --- 0x8021AE68: fill an output from a ship weapon slot --- */
@@ -926,7 +926,7 @@ s32 ship_stats_maximum_hp(s8 *arg0, void *arg1) {
  * Side effects: writes the output.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_stats_weapon_slot_fill(Fn8021AE68Output *arg0, s16 *arg1, s8 *arg2, s32 arg3) {
+void ship_stats_weapon_slot_fill(ShipStatsWeaponSlotFillOutput *arg0, s16 *arg1, s8 *arg2, s32 arg3) {
     s32 value;
     s32 valid;
     s8 *record;

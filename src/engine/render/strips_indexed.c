@@ -13,6 +13,7 @@
  * their address names.
  */
 
+#include "vec3f.h"
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef signed short s16;
@@ -20,23 +21,19 @@ typedef signed int s32;
 typedef unsigned int u32;
 typedef float f32;
 
-typedef struct Vec3 {
-    f32 x, y, z;
-} Vec3;
-
 typedef struct PosClrVertex {
-    Vec3 pos;
+    Vec3f pos;
     u32 color;
 } PosClrVertex;
 
 typedef struct PosNrmVertex {
-    Vec3 pos;
-    Vec3 nrm;
+    Vec3f pos;
+    Vec3f nrm;
 } PosNrmVertex;
 
 typedef struct PosNrmClrVertex {
-    Vec3 pos;
-    Vec3 nrm;
+    Vec3f pos;
+    Vec3f nrm;
     u32 color;
 } PosNrmClrVertex;
 
@@ -1409,7 +1406,7 @@ void strips_indexed_normal_24_skipping(s16 *stream, const PosNrmVertex *vertices
  * Confirmed: read from the code and the decompiled source; not traced in a run; the GX
  *   calls are identified by their arguments
  */
-void strips_indexed_selfnormal_12_skipping(s16 *stream, const Vec3 *vertices, s32 header, s32 mode)
+void strips_indexed_selfnormal_12_skipping(s16 *stream, const Vec3f *vertices, s32 header, s32 mode)
 {
     u32 total;
     u32 cull;
@@ -1424,8 +1421,8 @@ void strips_indexed_selfnormal_12_skipping(s16 *stream, const Vec3 *vertices, s3
     extra = (header >> 14) & 3;
     header &= 0x3FFF;
     total = 0;
-    fn_8024DA00(9, vertices, sizeof(Vec3));
-    fn_8024DA00(10, vertices, sizeof(Vec3));
+    fn_8024DA00(9, vertices, sizeof(Vec3f));
+    fn_8024DA00(10, vertices, sizeof(Vec3f));
     do {
         count = *stream++;
         if (count < 0) {

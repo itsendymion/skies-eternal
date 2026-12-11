@@ -17,27 +17,27 @@ typedef unsigned int u32;
 typedef signed char s8;
 typedef signed short s16;
 
-typedef struct Fn801C8930Fallback {
+typedef struct ModelChunkSkipKnownHeaderFallback {
     u32 value_00;
-} Fn801C8930Fallback;
+} ModelChunkSkipKnownHeaderFallback;
 
-typedef struct Fn801C8930Object {
+typedef struct ModelChunkSkipKnownHeaderObject {
     int identifier_00;
     u32 value_04;
-    Fn801C8930Fallback fallback_08;
-} Fn801C8930Object;
+    ModelChunkSkipKnownHeaderFallback fallback_08;
+} ModelChunkSkipKnownHeaderObject;
 
-typedef struct Fn801C8A0CEntry {
+typedef struct ModelChunkFindNameEntry {
     s8 first_00;
     char pad_01[0x0F];
     s16 length_10;
     s16 suffixes_12;
     s8 suffix_14[0x04];
     s32 value_18;
-} Fn801C8A0CEntry;
+} ModelChunkFindNameEntry;
 
 extern u32 ninja_chunk_tags[];
-extern Fn801C8A0CEntry collision_volume_names[];
+extern ModelChunkFindNameEntry collision_volume_names[];
 extern u32 lbl_8030B454[];
 extern u32 lbl_803474C8;
 extern u32 lbl_803474CC;
@@ -48,7 +48,7 @@ extern s32 fn_8025EF88(const s8 *left, const s8 *right);
 
 void *model_chunk_vertex_data_offset(int token, u8 *base);
 void model_chunk_apply_pof0(u8 *chunk);
-void *model_chunk_skip_known_header(Fn801C8930Object *object);
+void *model_chunk_skip_known_header(ModelChunkSkipKnownHeaderObject *object);
 int model_chunk_skip_ninja_header(GuestPtr *handle);
 s32 model_chunk_find_name(s8 *name);
 void model_chunk_clear_slots(void);
@@ -176,7 +176,7 @@ static inline int identifier_is_known(int identifier) {
     return 0;
 }
 
-void *model_chunk_skip_known_header(Fn801C8930Object *object) {
+void *model_chunk_skip_known_header(ModelChunkSkipKnownHeaderObject *object) {
     if (object == 0) {
         return 0;
     }
@@ -204,7 +204,7 @@ void *model_chunk_skip_known_header(Fn801C8930Object *object) {
  */
 
 int model_chunk_skip_ninja_header(GuestPtr *handle) {
-    Fn801C8930Object *object = (Fn801C8930Object *)HOST(*handle);
+    ModelChunkSkipKnownHeaderObject *object = (ModelChunkSkipKnownHeaderObject *)HOST(*handle);
     int known;
 
     if (object == 0) {
@@ -223,7 +223,7 @@ int model_chunk_skip_ninja_header(GuestPtr *handle) {
 
 s32 model_chunk_find_name(s8 *name)
 {
-    Fn801C8A0CEntry *entry = collision_volume_names;
+    ModelChunkFindNameEntry *entry = collision_volume_names;
     s8 *cursor = name;
     s32 remaining = 0x37;
     s32 length;

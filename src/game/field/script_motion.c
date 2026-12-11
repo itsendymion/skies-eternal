@@ -3,6 +3,8 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef signed short s16;
 typedef signed int s32;
@@ -11,232 +13,215 @@ typedef unsigned int u32;
 typedef float f32;
 typedef unsigned short u16;
 
-typedef struct Fn801664A4Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn801664A4Vec3;
-
-typedef struct Fn801664A4Link {
+typedef struct ScriptCmdMoveVelocityGoalLink {
     u8 pad_00[0x18];
     GuestPtr position_18;
     u8 pad_1C[4];
     GuestPtr angles_20;
-} Fn801664A4Link;
+} ScriptCmdMoveVelocityGoalLink;
 
-typedef struct Fn801664A4Owner {
+typedef struct ScriptCmdMoveVelocityGoalOwner {
     u8 pad_00[0x38];
-    Fn801664A4Vec3 position_38;
+    Vec3f position_38;
     s32 angle_44[3];
     u8 pad_50[0xC];
-    Fn801664A4Vec3 velocity_5C;
+    Vec3f velocity_5C;
     u8 pad_68[0x9C];
-    Fn801664A4Vec3 target_104;
+    Vec3f target_104;
     u8 pad_110[0xA8];
     GuestPtr collision_1B8;
     GuestPtr link_1BC;
-} Fn801664A4Owner;
+} ScriptCmdMoveVelocityGoalOwner;
 
-typedef struct Fn801664A4Child {
+typedef struct ScriptCmdMoveVelocityGoalChild {
     u8 pad_00[8];
     GuestPtr owner_08;
     u8 pad_0C[0xE];
     s16 index_1A;
-} Fn801664A4Child;
+} ScriptCmdMoveVelocityGoalChild;
 
-typedef struct Fn801664A4Root {
+typedef struct ScriptCmdMoveVelocityGoalRoot {
     u8 pad_00[0x38];
-    Fn801664A4Vec3 position_38;
+    Vec3f position_38;
     u8 pad_44[0xC0];
-    Fn801664A4Vec3 target_104;
+    Vec3f target_104;
     u8 pad_110[0xC8];
     GuestPtr child_1D8;
-} Fn801664A4Root;
+} ScriptCmdMoveVelocityGoalRoot;
 
-typedef struct Fn801664A4Record {
+typedef struct ScriptCmdMoveVelocityGoalRecord {
     u8 pad_00[4];
     f32 speed_04;
     u8 pad_08[0x28];
-} Fn801664A4Record;
+} ScriptCmdMoveVelocityGoalRecord;
 
-typedef struct Fn801664A4Event {
+typedef struct ScriptCmdMoveVelocityGoalEvent {
     u8 pad_00[0x1C];
     u32 count_1C;
-    Fn801664A4Record *records_20;
-} Fn801664A4Event;
+    ScriptCmdMoveVelocityGoalRecord *records_20;
+} ScriptCmdMoveVelocityGoalEvent;
 
-typedef struct Fn8016679CEntry {
-    Fn801664A4Vec3 position;
+typedef struct ActorPathAimAtEntryEntry {
+    Vec3f position;
     u8 pad_0C[0x0C];
     f32 duration_18;
     u8 pad_1C[0x0C];
     u32 resource_28;
     u8 pad_2C[4];
-} Fn8016679CEntry;
+} ActorPathAimAtEntryEntry;
 
-typedef struct Fn8016679CCandidate {
+typedef struct ActorPathAimAtEntryCandidate {
     u8 pad_00[0x1C];
     u32 count_1C;
-    Fn8016679CEntry *entries_20;
-} Fn8016679CCandidate;
+    ActorPathAimAtEntryEntry *entries_20;
+} ActorPathAimAtEntryCandidate;
 
-typedef struct Fn8016679CState {
+typedef struct ActorPathAimAtEntryState {
     u8 pad_000[0x38];
-    Fn801664A4Vec3 position_038;
+    Vec3f position_038;
     u8 pad_044[0x18];
-    Fn801664A4Vec3 output_05C;
+    Vec3f output_05C;
     u8 pad_068[0x9C];
-    Fn801664A4Vec3 target_104;
+    Vec3f target_104;
     u8 pad_110[0x54];
     f32 field_164;
     u8 pad_168[0x50];
     unsigned int resource_1B8 /* guest address: void * */;
-} Fn8016679CState;
+} ActorPathAimAtEntryState;
 
-typedef struct Fn8016679COwner {
+typedef struct ActorPathAimAtEntryOwner {
     u8 pad_00[8];
-    unsigned int state_08 /* guest address: Fn8016679CState * */;
+    unsigned int state_08 /* guest address: ActorPathAimAtEntryState * */;
     u8 pad_0C[0x0E];
     signed short index_1A;
-} Fn8016679COwner;
+} ActorPathAimAtEntryOwner;
 
-typedef struct Fn8016679CSelf {
+typedef struct ActorPathAimAtEntrySelf {
     u8 pad_000[0x1D8];
-    unsigned int owner_1D8 /* guest address: Fn8016679COwner * */;
-} Fn8016679CSelf;
+    unsigned int owner_1D8 /* guest address: ActorPathAimAtEntryOwner * */;
+} ActorPathAimAtEntrySelf;
 
-typedef struct Fn801669BCRates {
+typedef struct ActorAngleDeltaUnwindStepRates {
     char pad_00[0x14];
     s32 values_14[1];
-} Fn801669BCRates;
+} ActorAngleDeltaUnwindStepRates;
 
-typedef struct Fn801669BCSub {
+typedef struct ActorAngleDeltaUnwindStepSub {
     char pad_00[0x2C];
-    unsigned int rates_2C /* guest address: Fn801669BCRates * */;
-} Fn801669BCSub;
+    unsigned int rates_2C /* guest address: ActorAngleDeltaUnwindStepRates * */;
+} ActorAngleDeltaUnwindStepSub;
 
-typedef struct Fn801669BCContext {
+typedef struct ActorAngleDeltaUnwindStepContext {
     char pad_00[0x60];
     s32 deltas_60[0x09];
-    unsigned int sub_84 /* guest address: Fn801669BCSub * */;
-} Fn801669BCContext;
+    unsigned int sub_84 /* guest address: ActorAngleDeltaUnwindStepSub * */;
+} ActorAngleDeltaUnwindStepContext;
 
-typedef struct Fn801669BCObject {
+typedef struct ActorAngleDeltaUnwindStepObject {
     char pad_00[0x1D8];
-    unsigned int context_1D8 /* guest address: Fn801669BCContext * */;
-} Fn801669BCObject;
+    unsigned int context_1D8 /* guest address: ActorAngleDeltaUnwindStepContext * */;
+} ActorAngleDeltaUnwindStepObject;
 
-typedef struct Fn80166A78Data {
+typedef struct ActorAngleStepToTargetData {
     char pad_00[0x68];
     s32 steps_68[0x2A];
     s32 targets_110[1];
-} Fn80166A78Data;
+} ActorAngleStepToTargetData;
 
-typedef struct Fn80166A78Context {
+typedef struct ActorAngleStepToTargetContext {
     char pad_00[0x08];
-    unsigned int data_08 /* guest address: Fn80166A78Data * */;
+    unsigned int data_08 /* guest address: ActorAngleStepToTargetData * */;
     char pad_0C[0x54 - 0x0C];
     s32 values_54[0x0C];
-    unsigned int sub_84 /* guest address: Fn801669BCSub * */;
-} Fn80166A78Context;
+    unsigned int sub_84 /* guest address: ActorAngleDeltaUnwindStepSub * */;
+} ActorAngleStepToTargetContext;
 
-typedef struct Fn80166B2CValues {
+typedef struct ActorAngleTurnArmValues {
     unsigned char pad_00[20];
     int current[3];
-} Fn80166B2CValues;
+} ActorAngleTurnArmValues;
 
-typedef struct Fn80166B2CValueOwner {
+typedef struct ActorAngleTurnArmValueOwner {
     unsigned char pad_00[44];
-    unsigned int values /* guest address: Fn80166B2CValues * */;
-} Fn80166B2CValueOwner;
+    unsigned int values /* guest address: ActorAngleTurnArmValues * */;
+} ActorAngleTurnArmValueOwner;
 
-typedef struct Fn80166B2CChannelState {
+typedef struct ActorAngleTurnArmChannelState {
     unsigned char pad_00[104];
     int step[3];
     unsigned char pad_74[156];
     int position[3];
-} Fn80166B2CChannelState;
+} ActorAngleTurnArmChannelState;
 
-typedef struct Fn80166B2CRuntime {
+typedef struct ActorAngleTurnArmRuntime {
     unsigned char pad_00[8];
-    unsigned int channels /* guest address: Fn80166B2CChannelState * */;
+    unsigned int channels /* guest address: ActorAngleTurnArmChannelState * */;
     unsigned char pad_0C[72];
     int active[3];
     unsigned char pad_60[36];
-    unsigned int value_owner /* guest address: Fn80166B2CValueOwner * */;
-} Fn80166B2CRuntime;
+    unsigned int value_owner /* guest address: ActorAngleTurnArmValueOwner * */;
+} ActorAngleTurnArmRuntime;
 
-typedef struct Fn80166B2CSelf {
+typedef struct ActorAngleTurnArmSelf {
     unsigned char pad_00[472];
-    unsigned int runtime /* guest address: Fn80166B2CRuntime * */;
-} Fn80166B2CSelf;
+    unsigned int runtime /* guest address: ActorAngleTurnArmRuntime * */;
+} ActorAngleTurnArmSelf;
 
-typedef struct Fn80166BA8Channels {
+typedef struct ActorLookAnglesClampChannels {
     u8 pad_00[0x44];
     s32 base_44[3];
     u8 pad_50[0x18];
     s32 speed_68[3];
     u8 pad_74[0x9C];
     s32 angle_110[3];
-} Fn80166BA8Channels;
+} ActorLookAnglesClampChannels;
 
-typedef struct Fn80166BA8Values {
+typedef struct ActorLookAnglesClampValues {
     u8 pad_00[0x14];
     s32 offset_14[3];
-} Fn80166BA8Values;
+} ActorLookAnglesClampValues;
 
-typedef struct Fn80166BA8Owner {
+typedef struct ActorLookAnglesClampOwner {
     u8 pad_00[0x2C];
-    unsigned int values_2C /* guest address: Fn80166BA8Values * */;
-} Fn80166BA8Owner;
+    unsigned int values_2C /* guest address: ActorLookAnglesClampValues * */;
+} ActorLookAnglesClampOwner;
 
-typedef struct Fn80166BA8Runtime {
+typedef struct ActorLookAnglesClampRuntime {
     u8 pad_00[0x8];
-    unsigned int channels_08 /* guest address: Fn80166BA8Channels * */;
+    unsigned int channels_08 /* guest address: ActorLookAnglesClampChannels * */;
     u8 pad_0C[0x48];
     s32 velocity_54[3];
     u8 pad_60[0x24];
-    unsigned int owner_84 /* guest address: Fn80166BA8Owner * */;
-} Fn80166BA8Runtime;
+    unsigned int owner_84 /* guest address: ActorLookAnglesClampOwner * */;
+} ActorLookAnglesClampRuntime;
 
-typedef struct Fn80166BA8Self {
-    u8 pad_000[0x1D8];
-    unsigned int runtime_1D8 /* guest address: Fn80166BA8Runtime * */;
-} Fn80166BA8Self;
-
-typedef struct Fn80166E14State {
+typedef struct AngleTripleSetStepsState {
     u8 pad_00[0x44];
     int current;
     u8 pad_48[0x20];
     int step;
     u8 pad_6C[0xA4];
     int target;
-} Fn80166E14State;
+} AngleTripleSetStepsState;
 
-typedef struct Fn80166EC4Vec3 {
-    float x;
-    float y;
-    float z;
-} Fn80166EC4Vec3;
-
-typedef struct Fn80166EC4Child {
+typedef struct ActorStepAnglesPublishChild {
     u8 pad_00[0x18];
     GuestPtr position_18;
     u8 pad_1C[4];
     GuestPtr values_20;
-} Fn80166EC4Child;
+} ActorStepAnglesPublishChild;
 
-typedef struct Fn80166EC4Owner {
+typedef struct ActorStepAnglesPublishOwner {
     u8 pad_00[0x38];
-    Fn80166EC4Vec3 position_38;
+    Vec3f position_38;
     u32 value_44;
     u32 value_48;
     u32 value_4C;
     u8 pad_50[0x16C];
     GuestPtr child_1BC;
-} Fn80166EC4Owner;
+} ActorStepAnglesPublishOwner;
 
-typedef struct Fn80167034State {
+typedef struct AngleStepMinimumState {
     u8 pad_000[0x44];
     int current[3];
     u8 pad_050[0x0C];
@@ -248,41 +233,41 @@ typedef struct Fn80167034State {
     int target[3];
     u8 pad_11C[0x74];
     f32 speed_190;
-} Fn80167034State;
+} AngleStepMinimumState;
 
-typedef struct Fn80167244Record {
+typedef struct NinjaTreeFindMaterialKeyRecord {
     s16 type;
     u8 pad_02[2];
     u32 field_04;
     u32 field_08;
     u32 field_0C;
-} Fn80167244Record;
+} NinjaTreeFindMaterialKeyRecord;
 
-typedef struct Fn80167244Owner {
+typedef struct NinjaTreeFindMaterialKeyOwner {
     u8 pad_00[4];
     GuestPtr cursor_04; /* the polygon list */
-} Fn80167244Owner;
+} NinjaTreeFindMaterialKeyOwner;
 
-typedef struct Fn80167244Node {
+typedef struct NinjaTreeFindMaterialKeyNode {
     u32 flags_00;
     GuestPtr owner_04; /* the model */
     u8 pad_08[0x24];
     GuestPtr child_2C; /* child */
     GuestPtr child_30; /* sibling */
-} Fn80167244Node;
+} NinjaTreeFindMaterialKeyNode;
 
-typedef struct Fn80167374Counters {
+typedef struct ActorAngleDeltasDiscardCounters {
     unsigned char pad_00[0x14];
     s32 first_14;
     s32 second_18;
-} Fn80167374Counters;
+} ActorAngleDeltasDiscardCounters;
 
-typedef struct Fn80167374Node {
+typedef struct ActorAngleDeltasDiscardNode {
     unsigned char pad_00[0x2C];
-    unsigned int counters_2C /* guest address: Fn80167374Counters * */;
-} Fn80167374Node;
+    unsigned int counters_2C /* guest address: ActorAngleDeltasDiscardCounters * */;
+} ActorAngleDeltasDiscardNode;
 
-typedef struct Fn80167374State {
+typedef struct ActorAngleDeltasDiscardState {
     unsigned char pad_00[0x54];
     s32 pending_54;
     s32 pending_58;
@@ -290,93 +275,93 @@ typedef struct Fn80167374State {
     s32 first_delta_60;
     s32 second_delta_64;
     unsigned char pad_68[0x1C];
-    unsigned int node_84 /* guest address: Fn80167374Node * */;
-} Fn80167374State;
+    unsigned int node_84 /* guest address: ActorAngleDeltasDiscardNode * */;
+} ActorAngleDeltasDiscardState;
 
-typedef struct Fn80167374Object {
+typedef struct ActorAngleDeltasDiscardObject {
     unsigned char pad_00[0x1D8];
-    unsigned int state_1D8 /* guest address: Fn80167374State * */;
-} Fn80167374Object;
+    unsigned int state_1D8 /* guest address: ActorAngleDeltasDiscardState * */;
+} ActorAngleDeltasDiscardObject;
 
-typedef struct Fn801673D8Object {
+typedef struct ActorSnapToNamedFloorObject {
     u8 pad_00[0x1B8];
     unsigned int field_1B8 /* guest address: void * */;
-} Fn801673D8Object;
+} ActorSnapToNamedFloorObject;
 
-typedef struct Vec80167428 {
+typedef struct ActorChainFindEntryVec {
     int x;
     int y;
     int z;
-} Vec80167428;
+} ActorChainFindEntryVec;
 
-typedef struct VecArray80167428 {
+typedef struct ActorChainFindEntryVecArray {
     GuestPtr items;
     u32 count;
-} VecArray80167428;
+} ActorChainFindEntryVecArray;
 
-typedef struct VecOwner80167428 {
+typedef struct ActorChainFindEntryVecOwner {
     u8 pad_000[0x20];
     GuestPtr array_020;
-} VecOwner80167428;
+} ActorChainFindEntryVecOwner;
 
-typedef struct Node80167428 {
+typedef struct ActorChainFindEntryNode {
     u8 pad_000[0x1C8];
     GuestPtr owner_1C8;
     u8 pad_1CC[4];
     GuestPtr next_1D0;
-} Node80167428;
+} ActorChainFindEntryNode;
 
-typedef struct Fn8016748CEntry {
+typedef struct ActorChainFindTextureNameEntry {
     GuestPtr name;
     u32 value_04;
     u32 value_08;
-} Fn8016748CEntry;
+} ActorChainFindTextureNameEntry;
 
-typedef struct Fn8016748CTable {
+typedef struct ActorChainFindTextureNameTable {
     GuestPtr entries;
     u32 count;
-} Fn8016748CTable;
+} ActorChainFindTextureNameTable;
 
-typedef struct Fn8016748CNode {
+typedef struct ActorChainFindTextureNameNode {
     u8 pad_000[0x100];
     GuestPtr table_100;
     u8 pad_104[0xCC];
     GuestPtr next_1D0;
-} Fn8016748CNode;
+} ActorChainFindTextureNameNode;
 
 typedef struct Entry80167578 Entry80167578;
 
-typedef struct EntryTable80167578 {
+typedef struct ActorChainChunkPayloadEntryTable {
     s32 count;
     GuestPtr entries[1];
-} EntryTable80167578;
+} ActorChainChunkPayloadEntryTable;
 
-typedef struct EntryOwner80167578 {
+typedef struct ActorChainChunkPayloadEntryOwner {
     u8 pad_000[0x14];
     GuestPtr table_014;
-} EntryOwner80167578;
+} ActorChainChunkPayloadEntryOwner;
 
-typedef struct Entry80167604 {
+typedef struct ActorChainChunkFirstWordEntry {
     GuestPtr value_000;
-} Entry80167604;
+} ActorChainChunkFirstWordEntry;
 
-typedef struct Fn80167690Output {
-    Fn801664A4Vec3 position;
+typedef struct ActorApplyAnimationOffsetOutput {
+    Vec3f position;
     s32 rotation[3];
     u8 pad_18[0x0C];
-} Fn80167690Output;
+} ActorApplyAnimationOffsetOutput;
 
-typedef struct Fn80167690Backup {
-    Fn801664A4Vec3 offset;
-    Fn801664A4Vec3 *saved_offset;
-    Fn80167690Output transform;
-} Fn80167690Backup;
+typedef struct ActorApplyAnimationOffsetBackup {
+    Vec3f offset;
+    Vec3f *saved_offset;
+    ActorApplyAnimationOffsetOutput transform;
+} ActorApplyAnimationOffsetBackup;
 
-typedef struct Fn80167690Object {
+typedef struct ActorApplyAnimationOffsetObject {
     u8 pad_000[0x38];
-    Fn80167690Output transform_38;
+    ActorApplyAnimationOffsetOutput transform_38;
     u8 pad_05C[0x58];
-    Fn801664A4Vec3 offset_B4;
+    Vec3f offset_B4;
     s32 turn_C0[3];
     u8 pad_0CC[0x18];
     GuestPtr animation_E4;
@@ -386,80 +371,80 @@ typedef struct Fn80167690Object {
     s16 phase_16E;
     u8 pad_170[0x1C];
     f32 frame_18C;
-} Fn80167690Object;
+} ActorApplyAnimationOffsetObject;
 
-_Static_assert(__builtin_offsetof(Fn801664A4Link, angles_20) == 0x20, "the volume list header keeps its retail layout");
-_Static_assert(__builtin_offsetof(Fn801664A4Owner, target_104) == 0x104, "actor +0x104 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801664A4Owner, link_1BC) == 0x1BC, "actor volume list slot is retail +0x1BC");
-_Static_assert(sizeof(Fn801664A4Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn801664A4Child, index_1A) == 0x1A, "script state +0x1A keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801664A4Root, child_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn80166EC4Child, values_20) == 0x20, "the volume list header keeps its retail layout");
-_Static_assert(__builtin_offsetof(Fn80166EC4Owner, child_1BC) == 0x1BC, "actor volume list slot is retail +0x1BC");
-_Static_assert(sizeof(Fn80166EC4Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80166EC4Child, position_18) == 0x18, "the volume list header keeps its retail layout");
-_Static_assert(sizeof(Fn80167244Node) == 0x34, "a Ninja object is 0x34 bytes");
-_Static_assert(sizeof(VecArray80167428) == 8, "the record's +0x20 list is 8 bytes");
-_Static_assert(__builtin_offsetof(VecOwner80167428, array_020) == 0x20, "record +0x20 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Node80167428, owner_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Node80167428, next_1D0) == 0x1D0, "actor next slot is retail +0x1D0");
-_Static_assert(sizeof(Node80167428) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn8016748CEntry) == 0xC, "texture name records are 12 bytes");
-_Static_assert(sizeof(Fn8016748CTable) == 8, "texture lists are 8 bytes");
-_Static_assert(__builtin_offsetof(Fn8016748CNode, table_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn8016748CNode, next_1D0) == 0x1D0, "actor next slot is retail +0x1D0");
-_Static_assert(sizeof(Fn8016748CNode) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(EntryTable80167578) == 8, "the record's +0x14 table is a count and 4-byte items");
-_Static_assert(__builtin_offsetof(EntryOwner80167578, table_014) == 0x14, "record +0x14 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80167690Object, animation_E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn80167690Object, context_E8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Fn80167690Object, mode_16C) == 0x16C, "actor +0x16C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80167690Object, frame_18C) == 0x18C, "actor frame is retail +0x18C");
-_Static_assert(sizeof(Fn80167690Object) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ScriptCmdMoveVelocityGoalLink, angles_20) == 0x20, "the volume list header keeps its retail layout");
+_Static_assert(__builtin_offsetof(ScriptCmdMoveVelocityGoalOwner, target_104) == 0x104, "actor +0x104 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ScriptCmdMoveVelocityGoalOwner, link_1BC) == 0x1BC, "actor volume list slot is retail +0x1BC");
+_Static_assert(sizeof(ScriptCmdMoveVelocityGoalOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ScriptCmdMoveVelocityGoalChild, index_1A) == 0x1A, "script state +0x1A keeps its retail offset");
+_Static_assert(__builtin_offsetof(ScriptCmdMoveVelocityGoalRoot, child_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(ActorStepAnglesPublishChild, values_20) == 0x20, "the volume list header keeps its retail layout");
+_Static_assert(__builtin_offsetof(ActorStepAnglesPublishOwner, child_1BC) == 0x1BC, "actor volume list slot is retail +0x1BC");
+_Static_assert(sizeof(ActorStepAnglesPublishOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ActorStepAnglesPublishChild, position_18) == 0x18, "the volume list header keeps its retail layout");
+_Static_assert(sizeof(NinjaTreeFindMaterialKeyNode) == 0x34, "a Ninja object is 0x34 bytes");
+_Static_assert(sizeof(ActorChainFindEntryVecArray) == 8, "the record's +0x20 list is 8 bytes");
+_Static_assert(__builtin_offsetof(ActorChainFindEntryVecOwner, array_020) == 0x20, "record +0x20 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ActorChainFindEntryNode, owner_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(ActorChainFindEntryNode, next_1D0) == 0x1D0, "actor next slot is retail +0x1D0");
+_Static_assert(sizeof(ActorChainFindEntryNode) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(ActorChainFindTextureNameEntry) == 0xC, "texture name records are 12 bytes");
+_Static_assert(sizeof(ActorChainFindTextureNameTable) == 8, "texture lists are 8 bytes");
+_Static_assert(__builtin_offsetof(ActorChainFindTextureNameNode, table_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(ActorChainFindTextureNameNode, next_1D0) == 0x1D0, "actor next slot is retail +0x1D0");
+_Static_assert(sizeof(ActorChainFindTextureNameNode) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(ActorChainChunkPayloadEntryTable) == 8, "the record's +0x14 table is a count and 4-byte items");
+_Static_assert(__builtin_offsetof(ActorChainChunkPayloadEntryOwner, table_014) == 0x14, "record +0x14 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ActorApplyAnimationOffsetObject, animation_E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(ActorApplyAnimationOffsetObject, context_E8) == 0x0E8, "actor animation slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(ActorApplyAnimationOffsetObject, mode_16C) == 0x16C, "actor +0x16C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ActorApplyAnimationOffsetObject, frame_18C) == 0x18C, "actor frame is retail +0x18C");
+_Static_assert(sizeof(ActorApplyAnimationOffsetObject) <= 0x270, "the actor payload is 0x270 bytes");
 
 extern f32 actor_path_aim_step[3];
 extern void *player_actor;
 extern const f32 lbl_8034AB00;
 
 extern s32 __abs(s32 value);
-extern void follower_sample_offset(Fn80167690Output *output, Fn80167690Object *object, void *context, f32 frame);
-extern Fn80167244Record *ninja_find_chunk_in_range(s16 *cursor, s16 minimum, s16 maximum);
+extern void follower_sample_offset(ActorApplyAnimationOffsetOutput *output, ActorApplyAnimationOffsetObject *object, void *context, f32 frame);
+extern NinjaTreeFindMaterialKeyRecord *ninja_find_chunk_in_range(s16 *cursor, s16 minimum, s16 maximum);
 extern void words_copy_block(void *destination, const void *source, s32 size);
-extern void route_object_draw_deferred_fog(Fn80167690Object *object);
-extern void direction_to_rotation(Fn801664A4Vec3 *vector, s32 rotation[3]);
+extern void route_object_draw_deferred_fog(ActorApplyAnimationOffsetObject *object);
+extern void direction_to_rotation(Vec3f *vector, s32 rotation[3]);
 extern void vector_rotate_by_angles(const void *input, void *output, s32 x, s32 y, s32 z);
-extern void collision_list_update_world(Fn801664A4Link *link);
-extern s32 ground_floor_position(Fn801664A4Vec3 *position, void *collision);
-extern void *ground_floor_named_mesh(Fn801664A4Vec3 *position, void *resource, s32 limit, int value);
+extern void collision_list_update_world(ScriptCmdMoveVelocityGoalLink *link);
+extern s32 ground_floor_position(Vec3f *position, void *collision);
+extern void *ground_floor_named_mesh(Vec3f *position, void *resource, s32 limit, int value);
 extern int fn_8025EF48(const char *left, const char *right, u32 count);
-extern f32 vector_dot_product(Fn801664A4Vec3 *first, Fn801664A4Vec3 *second);
+extern f32 vector_dot_product(Vec3f *first, Vec3f *second);
 extern void *memset(void *destination, int value, u32 size);
 extern unsigned int strlen(const char *string);
 
-s32 script_cmd_move_velocity_goal(Fn801664A4Root *root, Fn801664A4Event *event);
-void actor_path_aim_at_entry(Fn8016679CSelf *self, Fn8016679CCandidate *candidate);
-void points_to_rotation_checked(Fn801664A4Vec3 *arg0, Fn801664A4Vec3 *arg1, Fn801664A4Vec3 *arg2);
-s32 actor_angle_delta_unwind_step(Fn801669BCObject *object, s32 index);
-s32 actor_angle_step_to_target(Fn801669BCObject *object, s32 index);
-void actor_angle_turn_arm(Fn80166B2CSelf* self, int value, int channel);
-s32 actor_look_angles_clamp(Fn80166BA8Self *self, s32 *angles);
+s32 script_cmd_move_velocity_goal(ScriptCmdMoveVelocityGoalRoot *root, ScriptCmdMoveVelocityGoalEvent *event);
+void actor_path_aim_at_entry(ActorPathAimAtEntrySelf *self, ActorPathAimAtEntryCandidate *candidate);
+void points_to_rotation_checked(Vec3f *arg0, Vec3f *position, Vec3f *arg2);
+s32 actor_angle_delta_unwind_step(ActorAngleDeltaUnwindStepObject *object, s32 index);
+s32 actor_angle_step_to_target(ActorAngleDeltaUnwindStepObject *object, s32 index);
+void actor_angle_turn_arm(ActorAngleTurnArmSelf* self, int value, int channel);
+s32 actor_look_angles_clamp(FieldActor *self, s32 *angles);
 s32 rotation_max_difference_steps(s32 *rotation, s32 *target);
-void angle_triple_set_steps(Fn80166E14State *state, int value);
+void angle_triple_set_steps(AngleTripleSetStepsState *state, int value);
 int actor_step_angles_publish(u8 *state, float value);
-void angle_step_minimum(Fn80167034State *state, int *target, int value, f32 *previous_speed);
-void actor_sync_collision_list(Fn80166EC4Owner *owner);
-Fn80167244Node *ninja_tree_find_material_key(Fn80167244Node *node, u32 key);
-void actor_angle_deltas_discard(Fn80167374Object *object);
-int actor_snap_to_named_floor(Fn801673D8Object *object, unsigned int value);
-Vec80167428 *actor_chain_find_entry(Node80167428 *root, u32 index);
-Fn8016748CEntry *actor_chain_find_texture_name(Fn8016748CNode *root, const char **key);
-void *actor_chain_chunk_payload(Node80167428 *root, s32 index);
-void *actor_chain_chunk_first_word(Node80167428 *root, s32 index);
-void actor_apply_animation_offset(Fn80167690Object *object);
+void angle_step_minimum(AngleStepMinimumState *state, int *target, int value, f32 *previous_speed);
+void actor_sync_collision_list(ActorStepAnglesPublishOwner *owner);
+NinjaTreeFindMaterialKeyNode *ninja_tree_find_material_key(NinjaTreeFindMaterialKeyNode *node, u32 key);
+void actor_angle_deltas_discard(ActorAngleDeltasDiscardObject *object);
+int actor_snap_to_named_floor(ActorSnapToNamedFloorObject *object, unsigned int value);
+ActorChainFindEntryVec *actor_chain_find_entry(ActorChainFindEntryNode *root, u32 index);
+ActorChainFindTextureNameEntry *actor_chain_find_texture_name(ActorChainFindTextureNameNode *root, const char **key);
+void *actor_chain_chunk_payload(ActorChainFindEntryNode *root, s32 index);
+void *actor_chain_chunk_first_word(ActorChainFindEntryNode *root, s32 index);
+void actor_apply_animation_offset(ActorApplyAnimationOffsetObject *object);
 
 /* --- 0x801664A4: script command: move the target along its velocity until it reaches its goal --- */
 
-#define LINK(owner) ((Fn801664A4Link *)HOST((owner)->link_1BC))
+#define LINK(owner) ((ScriptCmdMoveVelocityGoalLink *)HOST((owner)->link_1BC))
 
 /*
  * Departure from the decomp: the actor (a 0x270-byte payload) and its
@@ -481,10 +466,10 @@ void actor_apply_animation_offset(Fn80167690Object *object);
  * and rotation to its volume list (collision_list_update_world).
  */
 
-static inline s32 fn_801664A4_settled2(Fn801664A4Owner *owner)
+static inline s32 fn_801664A4_settled2(ScriptCmdMoveVelocityGoalOwner *owner)
 {
-    Fn801664A4Vec3 delta;
-    Fn801664A4Vec3 velocity;
+    Vec3f delta;
+    Vec3f velocity;
     s32 settled;
 
     settled = 1;
@@ -502,10 +487,10 @@ static inline s32 fn_801664A4_settled2(Fn801664A4Owner *owner)
     return settled;
 }
 
-static inline s32 fn_801664A4_settled(Fn801664A4Owner *owner)
+static inline s32 fn_801664A4_settled(ScriptCmdMoveVelocityGoalOwner *owner)
 {
-    Fn801664A4Vec3 delta;
-    Fn801664A4Vec3 velocity;
+    Vec3f delta;
+    Vec3f velocity;
 
     if (&owner->velocity_5C != 0 && &owner->position_38 != 0 && &owner->target_104 != 0) {
         delta.x = owner->target_104.x - owner->position_38.x;
@@ -521,10 +506,10 @@ static inline s32 fn_801664A4_settled(Fn801664A4Owner *owner)
     return 1;
 }
 
-static inline void fn_801664A4_sync(Fn801664A4Owner *owner)
+static inline void fn_801664A4_sync(ScriptCmdMoveVelocityGoalOwner *owner)
 {
-    Fn801664A4Link *link;
-    Fn801664A4Vec3 *position;
+    ScriptCmdMoveVelocityGoalLink *link;
+    Vec3f *position;
     f32 x;
     f32 y;
     f32 z;
@@ -536,7 +521,7 @@ static inline void fn_801664A4_sync(Fn801664A4Owner *owner)
         return;
     }
     link = LINK(owner);
-    position = (Fn801664A4Vec3 *)HOST(link->position_18);
+    position = (Vec3f *)HOST(link->position_18);
     x = owner->position_38.x;
     y = owner->position_38.y;
     z = owner->position_38.z;
@@ -549,12 +534,12 @@ static inline void fn_801664A4_sync(Fn801664A4Owner *owner)
     collision_list_update_world(LINK(owner));
 }
 
-s32 script_cmd_move_velocity_goal(Fn801664A4Root *root, Fn801664A4Event *event)
+s32 script_cmd_move_velocity_goal(ScriptCmdMoveVelocityGoalRoot *root, ScriptCmdMoveVelocityGoalEvent *event)
 {
-    Fn801664A4Child *child;
-    Fn801664A4Owner *owner;
+    ScriptCmdMoveVelocityGoalChild *child;
+    ScriptCmdMoveVelocityGoalOwner *owner;
     s32 result;
-    Fn801664A4Record *record;
+    ScriptCmdMoveVelocityGoalRecord *record;
     s32 ready;
     s32 more;
     f32 x;
@@ -568,8 +553,8 @@ s32 script_cmd_move_velocity_goal(Fn801664A4Root *root, Fn801664A4Event *event)
     f32 vz;
 
     result = 2;
-    child = (Fn801664A4Child *)HOST(root->child_1D8);
-    owner = (Fn801664A4Owner *)HOST(child->owner_08);
+    child = (ScriptCmdMoveVelocityGoalChild *)HOST(root->child_1D8);
+    owner = (ScriptCmdMoveVelocityGoalOwner *)HOST(child->owner_08);
     if (owner != 0) {
         if (child != 0 && event != 0 && event->records_20 != 0 && event->count_1C != 0 && event->count_1C > (u32)child->index_1A) {
             ready = 1;
@@ -618,8 +603,8 @@ s32 script_cmd_move_velocity_goal(Fn801664A4Root *root, Fn801664A4Event *event)
 
 /* --- 0x8016679C: aim an actor at its current path entry --- */
 
-static inline s32 fn_8016679CHasCandidate(Fn8016679COwner *owner,
-                                          Fn8016679CCandidate *candidate) {
+static inline s32 fn_8016679CHasCandidate(ActorPathAimAtEntryOwner *owner,
+                                          ActorPathAimAtEntryCandidate *candidate) {
     if (owner != 0 && candidate != 0 && candidate->entries_20 != 0 &&
         candidate->count_1C != 0 && candidate->count_1C > owner->index_1A) {
         return 1;
@@ -638,10 +623,10 @@ static inline s32 fn_8016679CHasCandidate(Fn8016679COwner *owner,
  * Side effects: writes the state copy.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void actor_path_aim_at_entry(Fn8016679CSelf *self, Fn8016679CCandidate *candidate) {
-    Fn8016679CState *state = ((Fn8016679CState *)skies_host_address(((Fn8016679COwner *)skies_host_address(self->owner_1D8))->state_08));
-    Fn8016679CEntry *entry;
-    s32 valid = fn_8016679CHasCandidate(((Fn8016679COwner *)skies_host_address(self->owner_1D8)), candidate);
+void actor_path_aim_at_entry(ActorPathAimAtEntrySelf *self, ActorPathAimAtEntryCandidate *candidate) {
+    ActorPathAimAtEntryState *state = ((ActorPathAimAtEntryState *)skies_host_address(((ActorPathAimAtEntryOwner *)skies_host_address(self->owner_1D8))->state_08));
+    ActorPathAimAtEntryEntry *entry;
+    s32 valid = fn_8016679CHasCandidate(((ActorPathAimAtEntryOwner *)skies_host_address(self->owner_1D8)), candidate);
 
     if (valid != 0) {
         goto valid_candidate;
@@ -663,7 +648,7 @@ void actor_path_aim_at_entry(Fn8016679CSelf *self, Fn8016679CCandidate *candidat
     }
 
 valid_candidate:
-    entry = candidate->entries_20 + ((Fn8016679COwner *)skies_host_address(self->owner_1D8))->index_1A;
+    entry = candidate->entries_20 + ((ActorPathAimAtEntryOwner *)skies_host_address(self->owner_1D8))->index_1A;
 
     if (entry->resource_28 != 0x7FFFFFFF && state != 0 &&
         state->resource_1B8 != 0) {
@@ -682,8 +667,8 @@ valid_candidate:
 
     {
         s32 rotation[3];
-        Fn801664A4Vec3 transformed;
-        Fn801664A4Vec3 delta;
+        Vec3f transformed;
+        Vec3f delta;
 
         if (&state->position_038 != 0 && &state->target_104 != 0) {
             delta.x = state->target_104.x - state->position_038.x;
@@ -719,13 +704,13 @@ done:;
  * Side effects: writes the output.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void points_to_rotation_checked(Fn801664A4Vec3 *arg0, Fn801664A4Vec3 *arg1, Fn801664A4Vec3 *arg2) {
-    Fn801664A4Vec3 delta;
+void points_to_rotation_checked(Vec3f *arg0, Vec3f *position, Vec3f *arg2) {
+    Vec3f delta;
 
-    if (arg0 != 0 && arg1 != 0 && arg2 != 0) {
-        delta.x = arg1->x - arg0->x;
-        delta.y = arg1->y - arg0->y;
-        delta.z = arg1->z - arg0->z;
+    if (arg0 != 0 && position != 0 && arg2 != 0) {
+        delta.x = position->x - arg0->x;
+        delta.y = position->y - arg0->y;
+        delta.z = position->z - arg0->z;
         direction_to_rotation(&delta, arg2);
     }
 }
@@ -742,23 +727,23 @@ void points_to_rotation_checked(Fn801664A4Vec3 *arg0, Fn801664A4Vec3 *arg1, Fn80
  * Side effects: writes the link and the model's angles.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 actor_angle_delta_unwind_step(Fn801669BCObject *object, s32 index)
+s32 actor_angle_delta_unwind_step(ActorAngleDeltaUnwindStepObject *object, s32 index)
 {
-    Fn801669BCSub *sub;
-    Fn801669BCRates *rates;
+    ActorAngleDeltaUnwindStepSub *sub;
+    ActorAngleDeltaUnwindStepRates *rates;
     s32 delta;
     s32 remaining;
     s32 distance;
-    Fn801669BCContext *context;
+    ActorAngleDeltaUnwindStepContext *context;
 
-    context = ((Fn801669BCContext *)skies_host_address(object->context_1D8));
-    sub = ((Fn801669BCSub *)skies_host_address(context->sub_84));
+    context = ((ActorAngleDeltaUnwindStepContext *)skies_host_address(object->context_1D8));
+    sub = ((ActorAngleDeltaUnwindStepSub *)skies_host_address(context->sub_84));
 
     if (sub == 0) {
         return 1;
     }
     if (sub->rates_2C != 0) {
-        rates = ((Fn801669BCRates *)skies_host_address(sub->rates_2C));
+        rates = ((ActorAngleDeltaUnwindStepRates *)skies_host_address(sub->rates_2C));
         delta = context->deltas_60[index];
         if (delta == 0) {
             return 0;
@@ -804,24 +789,24 @@ static inline s32 abs_value(s32 value)
  * Side effects: writes the link and the model's angles.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 actor_angle_step_to_target(Fn801669BCObject *object, s32 index)
+s32 actor_angle_step_to_target(ActorAngleDeltaUnwindStepObject *object, s32 index)
 {
-    Fn80166A78Context *context;
-    Fn80166A78Data *data;
-    Fn801669BCRates *rates;
+    ActorAngleStepToTargetContext *context;
+    ActorAngleStepToTargetData *data;
+    ActorAngleDeltaUnwindStepRates *rates;
     s32 delta;
     s32 distance;
 
-    context = ((Fn80166A78Context *)skies_host_address(object->context_1D8));
-    data = ((Fn80166A78Data *)skies_host_address(context->data_08));
+    context = ((ActorAngleStepToTargetContext *)skies_host_address(object->context_1D8));
+    data = ((ActorAngleStepToTargetData *)skies_host_address(context->data_08));
     if (context->sub_84 == 0) {
         return 1;
     }
     if (context->values_54[index] == data->targets_110[index]) {
         return 1;
     }
-    if (((Fn801669BCSub *)skies_host_address(context->sub_84))->rates_2C != 0) {
-        rates = ((Fn801669BCRates *)skies_host_address(((Fn801669BCSub *)skies_host_address(context->sub_84))->rates_2C));
+    if (((ActorAngleDeltaUnwindStepSub *)skies_host_address(context->sub_84))->rates_2C != 0) {
+        rates = ((ActorAngleDeltaUnwindStepRates *)skies_host_address(((ActorAngleDeltaUnwindStepSub *)skies_host_address(context->sub_84))->rates_2C));
         delta = data->targets_110[index] - context->values_54[index];
         distance = abs_value(delta);
         if (distance > 0x2D8) {
@@ -847,17 +832,17 @@ s32 actor_angle_step_to_target(Fn801669BCObject *object, s32 index)
  * Side effects: writes the link and the state copy.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void actor_angle_turn_arm(Fn80166B2CSelf* self, int value, int channel)
+void actor_angle_turn_arm(ActorAngleTurnArmSelf* self, int value, int channel)
 {
-    Fn80166B2CRuntime* runtime = ((Fn80166B2CRuntime *)skies_host_address(self->runtime));
-    Fn80166B2CValueOwner* value_owner = ((Fn80166B2CValueOwner *)skies_host_address(runtime->value_owner));
-    Fn80166B2CChannelState* channels = ((Fn80166B2CChannelState *)skies_host_address(runtime->channels));
+    ActorAngleTurnArmRuntime* runtime = ((ActorAngleTurnArmRuntime *)skies_host_address(self->runtime));
+    ActorAngleTurnArmValueOwner* value_owner = ((ActorAngleTurnArmValueOwner *)skies_host_address(runtime->value_owner));
+    ActorAngleTurnArmChannelState* channels = ((ActorAngleTurnArmChannelState *)skies_host_address(runtime->channels));
     int difference;
     if (value_owner->values == 0) {
         return;
     }
 
-    difference = value - ((Fn80166B2CValues *)skies_host_address(value_owner->values))->current[channel];
+    difference = value - ((ActorAngleTurnArmValues *)skies_host_address(value_owner->values))->current[channel];
     value = difference & 0xFFFF;
     if (value > 0x8000) {
         value -= 0x10000;
@@ -874,7 +859,7 @@ void actor_angle_turn_arm(Fn80166B2CSelf* self, int value, int channel)
 
 /* --- 0x80166BA8: clamp look angles to the head limits and arm the turn --- */
 
-static inline void clamp_angles(Fn80166BA8Runtime *runtime, Fn80166BA8Channels *channels, Fn80166BA8Values *values, s32 *angles, s32 *limits)
+static inline void clamp_angles(ActorLookAnglesClampRuntime *runtime, ActorLookAnglesClampChannels *channels, ActorLookAnglesClampValues *values, s32 *angles, s32 *limits)
 {
     s32 i;
 
@@ -908,24 +893,24 @@ static inline void clamp_angles(Fn80166BA8Runtime *runtime, Fn80166BA8Channels *
  * Side effects: writes the angles, link and state copy.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 actor_look_angles_clamp(Fn80166BA8Self *self, s32 *angles)
+s32 actor_look_angles_clamp(FieldActor *self, s32 *angles)
 {
     s32 limits[3] = {90, 60, 30};
-    Fn80166BA8Runtime *runtime;
-    Fn80166BA8Owner *owner;
-    Fn80166BA8Channels *channels;
+    ActorLookAnglesClampRuntime *runtime;
+    ActorLookAnglesClampOwner *owner;
+    ActorLookAnglesClampChannels *channels;
 
     if (player_actor == 0) {
         return 0;
     }
-    runtime = ((Fn80166BA8Runtime *)skies_host_address(self->runtime_1D8));
-    channels = ((Fn80166BA8Channels *)skies_host_address(runtime->channels_08));
-    owner = ((Fn80166BA8Owner *)skies_host_address(runtime->owner_84));
+    runtime = ((ActorLookAnglesClampRuntime *)skies_host_address(self->node_1D8));
+    channels = ((ActorLookAnglesClampChannels *)skies_host_address(runtime->channels_08));
+    owner = ((ActorLookAnglesClampOwner *)skies_host_address(runtime->owner_84));
     if (owner == 0) {
         return 0;
     }
     if (owner->values_2C != 0) {
-        clamp_angles(runtime, channels, ((Fn80166BA8Values *)skies_host_address(owner->values_2C)), angles, limits);
+        clamp_angles(runtime, channels, ((ActorLookAnglesClampValues *)skies_host_address(owner->values_2C)), angles, limits);
         return 1;
     }
     return 0;
@@ -974,10 +959,10 @@ s32 rotation_max_difference_steps(s32 *rotation, s32 *target)
  * Side effects: writes the steps.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void angle_triple_set_steps(Fn80166E14State *state, int value) {
+void angle_triple_set_steps(AngleTripleSetStepsState *state, int value) {
     int step;
-    Fn80166E14State *primary;
-    Fn80166E14State *secondary;
+    AngleTripleSetStepsState *primary;
+    AngleTripleSetStepsState *secondary;
     unsigned int i;
     s16 divisor;
 
@@ -1008,14 +993,14 @@ void angle_triple_set_steps(Fn80166E14State *state, int value) {
             }
             primary->step = step;
         }
-        primary = (Fn80166E14State *)((u8 *)primary + 4);
-        secondary = (Fn80166E14State *)((u8 *)secondary + 4);
+        primary = (AngleTripleSetStepsState *)((u8 *)primary + 4);
+        secondary = (AngleTripleSetStepsState *)((u8 *)secondary + 4);
     }
 }
 
 /* --- 0x80166EC4: step an actor's angles toward their targets and publish its transform --- */
 
-#define CHILD_80166EC4(owner) ((Fn80166EC4Child *)HOST((owner)->child_1BC))
+#define CHILD_80166EC4(owner) ((ActorStepAnglesPublishChild *)HOST((owner)->child_1BC))
 
 /*
  * Departure from the decomp: the actor (a 0x270-byte payload) keeps its
@@ -1032,10 +1017,10 @@ void angle_triple_set_steps(Fn80166E14State *state, int value) {
  * the value at +0x190. Returns whether all three completed (1 for a null actor).
  */
 
-static inline void publish_transform(Fn80166EC4Owner *owner)
+static inline void publish_transform(ActorStepAnglesPublishOwner *owner)
 {
-    Fn80166EC4Child *child;
-    Fn80166EC4Vec3 *position;
+    ActorStepAnglesPublishChild *child;
+    Vec3f *position;
     float x;
     float y;
     float z;
@@ -1048,7 +1033,7 @@ static inline void publish_transform(Fn80166EC4Owner *owner)
     }
 
     child = CHILD_80166EC4(owner);
-    position = (Fn80166EC4Vec3 *)HOST(child->position_18);
+    position = (Vec3f *)HOST(child->position_18);
     x = owner->position_38.x;
     y = owner->position_38.y;
     z = owner->position_38.z;
@@ -1087,7 +1072,7 @@ int actor_step_angles_publish(u8 *state, float value) {
     int complete = 1;
     if (state != 0) {
         complete = update_angles(state);
-        publish_transform((Fn80166EC4Owner *)state);
+        publish_transform((ActorStepAnglesPublishOwner *)state);
         if (complete) *(float *)(state + 0x190) = value;
     }
     return complete;
@@ -1096,7 +1081,7 @@ int actor_step_angles_publish(u8 *state, float value) {
 /* --- 0x80167034: minimum per-frame step (0xB6) in the direction of the remaining s16 delta --- */
 
 /* Minimum per-frame step (0xB6) in the direction of the remaining s16 delta. */
-static inline int step_sign(Fn80167034State *state, unsigned int axis)
+static inline int step_sign(AngleStepMinimumState *state, unsigned int axis)
 {
     int step = 0;
 
@@ -1112,7 +1097,7 @@ static inline int step_sign(Fn80167034State *state, unsigned int axis)
 }
 
 /* Same computation as angle_triple_set_steps, inlined here by the retail compiler. */
-static inline void set_steps(Fn80167034State *state, int value)
+static inline void set_steps(AngleStepMinimumState *state, int value)
 {
     int i;
     s16 divisor;
@@ -1135,7 +1120,7 @@ static inline void set_steps(Fn80167034State *state, int value)
     }
 }
 
-void angle_step_minimum(Fn80167034State *state, int *target, int value, f32 *previous_speed)
+void angle_step_minimum(AngleStepMinimumState *state, int *target, int value, f32 *previous_speed)
 {
     if (state != 0) {
         memset(state->step, 0, 0xC);
@@ -1158,7 +1143,7 @@ void angle_step_minimum(Fn80167034State *state, int *target, int value, f32 *pre
 
 /* --- 0x801671C0: sync an actor's collision volume list to its position and rotation --- */
 
-#define CHILD_801671C0(owner) ((Fn80166EC4Child *)HOST((owner)->child_1BC))
+#define CHILD_801671C0(owner) ((ActorStepAnglesPublishChild *)HOST((owner)->child_1BC))
 
 /*
  * Departure from the decomp: the actor (a 0x270-byte payload) keeps its retail
@@ -1170,10 +1155,10 @@ void angle_step_minimum(Fn80167034State *state, int *target, int value, f32 *pre
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
-void actor_sync_collision_list(Fn80166EC4Owner *owner)
+void actor_sync_collision_list(ActorStepAnglesPublishOwner *owner)
 {
-    Fn80166EC4Child *child;
-    Fn80166EC4Vec3 *position;
+    ActorStepAnglesPublishChild *child;
+    Vec3f *position;
     float x;
     float y;
     float z;
@@ -1186,7 +1171,7 @@ void actor_sync_collision_list(Fn80166EC4Owner *owner)
     }
 
     child = CHILD_801671C0(owner);
-    position = (Fn80166EC4Vec3 *)HOST(child->position_18);
+    position = (Vec3f *)HOST(child->position_18);
     x = owner->position_38.x;
     y = owner->position_38.y;
     z = owner->position_38.z;
@@ -1223,15 +1208,15 @@ void actor_sync_collision_list(Fn80166EC4Owner *owner)
  * 16-bit units (model_data.c), so a native read gives the bytes as b2 b3 b0 b1;
  * swapping the bytes within each half gives retail's b3 b2 b1 b0. */
 
-Fn80167244Node *ninja_tree_find_material_key(Fn80167244Node *node, u32 key)
+NinjaTreeFindMaterialKeyNode *ninja_tree_find_material_key(NinjaTreeFindMaterialKeyNode *node, u32 key)
 {
-    Fn80167244Node *result = 0;
-    Fn80167244Record *record;
+    NinjaTreeFindMaterialKeyNode *result = 0;
+    NinjaTreeFindMaterialKeyRecord *record;
     u32 value;
 
     if (node != 0) {
         if (node->owner_04 != 0) {
-            Fn80167244Owner *model = (Fn80167244Owner *)HOST(node->owner_04);
+            NinjaTreeFindMaterialKeyOwner *model = (NinjaTreeFindMaterialKeyOwner *)HOST(node->owner_04);
             record = ninja_find_chunk_in_range((s16 *)HOST(model->cursor_04), 0x14, 0x17);
             if (record != 0) {
                 value = 0;
@@ -1255,10 +1240,10 @@ Fn80167244Node *ninja_tree_find_material_key(Fn80167244Node *node, u32 key)
         }
 
         if (result == 0 && node->child_30 != 0) {
-            result = ninja_tree_find_material_key((Fn80167244Node *)HOST(node->child_30), key);
+            result = ninja_tree_find_material_key((NinjaTreeFindMaterialKeyNode *)HOST(node->child_30), key);
         }
         if (result == 0 && node->child_2C != 0) {
-            result = ninja_tree_find_material_key((Fn80167244Node *)HOST(node->child_2C), key);
+            result = ninja_tree_find_material_key((NinjaTreeFindMaterialKeyNode *)HOST(node->child_2C), key);
         }
     }
 
@@ -1277,8 +1262,8 @@ Fn80167244Node *ninja_tree_find_material_key(Fn80167244Node *node, u32 key)
  * Side effects: writes the link and the model's angles.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void actor_angle_deltas_discard(Fn80167374Object *object) {
-    Fn80167374State *state = ((Fn80167374State *)skies_host_address(object->state_1D8));
+void actor_angle_deltas_discard(ActorAngleDeltasDiscardObject *object) {
+    ActorAngleDeltasDiscardState *state = ((ActorAngleDeltasDiscardState *)skies_host_address(object->state_1D8));
 
     if (state == 0) {
         return;
@@ -1286,12 +1271,12 @@ void actor_angle_deltas_discard(Fn80167374Object *object) {
     if (state->node_84 == 0) {
         return;
     }
-    if (((Fn80167374Node *)skies_host_address(state->node_84))->counters_2C == 0) {
+    if (((ActorAngleDeltasDiscardNode *)skies_host_address(state->node_84))->counters_2C == 0) {
         return;
     }
 
-    ((Fn80167374Counters *)skies_host_address(((Fn80167374Node *)skies_host_address(state->node_84))->counters_2C))->first_14 -= state->first_delta_60;
-    ((Fn80167374Counters *)skies_host_address(((Fn80167374Node *)skies_host_address(state->node_84))->counters_2C))->second_18 -= state->second_delta_64;
+    ((ActorAngleDeltasDiscardCounters *)skies_host_address(((ActorAngleDeltasDiscardNode *)skies_host_address(state->node_84))->counters_2C))->first_14 -= state->first_delta_60;
+    ((ActorAngleDeltasDiscardCounters *)skies_host_address(((ActorAngleDeltasDiscardNode *)skies_host_address(state->node_84))->counters_2C))->second_18 -= state->second_delta_64;
     state->pending_58 = 0;
     state->pending_54 = 0;
     state->second_delta_64 = 0;
@@ -1310,7 +1295,7 @@ void actor_angle_deltas_discard(Fn80167374Object *object) {
  * Side effects: may write the position.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int actor_snap_to_named_floor(Fn801673D8Object *object, unsigned int value) {
+int actor_snap_to_named_floor(ActorSnapToNamedFloorObject *object, unsigned int value) {
     if (object != 0 && object->field_1B8 != 0) {
         return ((int (*)(void *, void *, int, int))ground_floor_named_mesh)(
             (u8 *)object + 0x38,
@@ -1325,7 +1310,7 @@ int actor_snap_to_named_floor(Fn801673D8Object *object, unsigned int value) {
 
 /* --- 0x80167428: find an indexed 12-byte entry along an actor chain --- */
 
-#define ARRAY(node) ((VecArray80167428 *)HOST(((VecOwner80167428 *)HOST((node)->owner_1C8))->array_020))
+#define ARRAY(node) ((ActorChainFindEntryVecArray *)HOST(((ActorChainFindEntryVecOwner *)HOST((node)->owner_1C8))->array_020))
 
 /*
  * Departure from the decomp: the actor (a 0x270-byte payload) keeps its retail layout, so its
@@ -1340,20 +1325,20 @@ int actor_snap_to_named_floor(Fn801673D8Object *object, unsigned int value) {
  * whose record's +0x20 array holds that index, or 0.
  */
 
-Vec80167428 *actor_chain_find_entry(Node80167428 *root, u32 index)
+ActorChainFindEntryVec *actor_chain_find_entry(ActorChainFindEntryNode *root, u32 index)
 {
-    Node80167428 *node;
-    VecArray80167428 *array;
+    ActorChainFindEntryNode *node;
+    ActorChainFindEntryVecArray *array;
 
     array = ARRAY(root);
     if (index < array->count) {
-        return &((Vec80167428 *)HOST(array->items))[index];
+        return &((ActorChainFindEntryVec *)HOST(array->items))[index];
     }
 
-    for (node = (Node80167428 *)HOST(root->next_1D0); node != 0; node = (Node80167428 *)HOST(node->next_1D0)) {
+    for (node = (ActorChainFindEntryNode *)HOST(root->next_1D0); node != 0; node = (ActorChainFindEntryNode *)HOST(node->next_1D0)) {
         array = ARRAY(node);
         if (index < array->count) {
-            return &((Vec80167428 *)HOST(array->items))[index];
+            return &((ActorChainFindEntryVec *)HOST(array->items))[index];
         }
     }
 
@@ -1362,7 +1347,7 @@ Vec80167428 *actor_chain_find_entry(Node80167428 *root, u32 index)
 
 /* --- 0x8016748C: find a texture name in an actor chain's texture lists --- */
 
-#define TABLE_8016748C(node) ((Fn8016748CTable *)HOST((node)->table_100))
+#define TABLE_8016748C(node) ((ActorChainFindTextureNameTable *)HOST((node)->table_100))
 
 #define NAME(entry) ((const char *)HOST((entry)->name))
 
@@ -1384,22 +1369,22 @@ Vec80167428 *actor_chain_find_entry(Node80167428 *root, u32 index)
  * length), or null.
  */
 
-Fn8016748CEntry *actor_chain_find_texture_name(Fn8016748CNode *root, const char **key)
+ActorChainFindTextureNameEntry *actor_chain_find_texture_name(ActorChainFindTextureNameNode *root, const char **key)
 {
     u32 index;
-    Fn8016748CNode *node;
-    Fn8016748CEntry *entry;
+    ActorChainFindTextureNameNode *node;
+    ActorChainFindTextureNameEntry *entry;
 
     for (index = 0; index < TABLE_8016748C(root)->count; index++) {
-        entry = &((Fn8016748CEntry *)HOST(TABLE_8016748C(root)->entries))[index];
+        entry = &((ActorChainFindTextureNameEntry *)HOST(TABLE_8016748C(root)->entries))[index];
         if (fn_8025EF48(NAME(entry), KEY(key), strlen(NAME(entry))) == 0) {
             return entry;
         }
     }
 
-    for (node = (Fn8016748CNode *)HOST(root->next_1D0); node != 0; node = (Fn8016748CNode *)HOST(node->next_1D0)) {
+    for (node = (ActorChainFindTextureNameNode *)HOST(root->next_1D0); node != 0; node = (ActorChainFindTextureNameNode *)HOST(node->next_1D0)) {
         for (index = 0; index < TABLE_8016748C(node)->count; index++) {
-            entry = &((Fn8016748CEntry *)HOST(TABLE_8016748C(node)->entries))[index];
+            entry = &((ActorChainFindTextureNameEntry *)HOST(TABLE_8016748C(node)->entries))[index];
             if (fn_8025EF48(NAME(entry), KEY(key), strlen(NAME(entry))) == 0) {
                 return entry;
             }
@@ -1411,7 +1396,7 @@ Fn8016748CEntry *actor_chain_find_texture_name(Fn8016748CNode *root, const char 
 
 /* --- 0x80167578: find an indexed model chunk along an actor chain, return its payload --- */
 
-#define TABLE_80167578(node) ((EntryTable80167578 *)HOST(((EntryOwner80167578 *)HOST((node)->owner_1C8))->table_014))
+#define TABLE_80167578(node) ((ActorChainChunkPayloadEntryTable *)HOST(((ActorChainChunkPayloadEntryOwner *)HOST((node)->owner_1C8))->table_014))
 
 /*
  * Departure from the decomp: the actor (a 0x270-byte payload) keeps its retail layout, so its field record
@@ -1425,15 +1410,15 @@ Fn8016748CEntry *actor_chain_find_texture_name(Fn8016748CNode *root, const char 
  * along the +0x1D0 chain whose record's +0x14 table has one, or 0.
  */
 
-void *actor_chain_chunk_payload(Node80167428 *root, s32 index)
+void *actor_chain_chunk_payload(ActorChainFindEntryNode *root, s32 index)
 {
-    Node80167428 *node;
-    EntryTable80167578 *table;
+    ActorChainFindEntryNode *node;
+    ActorChainChunkPayloadEntryTable *table;
     Entry80167578 *entry;
 
     table = TABLE_80167578(root);
     if (table->count > index) {
-        table = (EntryTable80167578 *)((u8 *)table + index * 4);
+        table = (ActorChainChunkPayloadEntryTable *)((u8 *)table + index * 4);
         entry = (Entry80167578 *)HOST(table->entries[0]);
     } else {
         entry = 0;
@@ -1442,10 +1427,10 @@ void *actor_chain_chunk_payload(Node80167428 *root, s32 index)
         return (u8 *)entry + 8;
     }
 
-    for (node = (Node80167428 *)HOST(root->next_1D0); node != 0; node = (Node80167428 *)HOST(node->next_1D0)) {
+    for (node = (ActorChainFindEntryNode *)HOST(root->next_1D0); node != 0; node = (ActorChainFindEntryNode *)HOST(node->next_1D0)) {
         table = TABLE_80167578(node);
         if (table->count > index) {
-            table = (EntryTable80167578 *)((u8 *)table + index * 4);
+            table = (ActorChainChunkPayloadEntryTable *)((u8 *)table + index * 4);
             entry = (Entry80167578 *)HOST(table->entries[0]);
         } else {
             entry = 0;
@@ -1460,7 +1445,7 @@ void *actor_chain_chunk_payload(Node80167428 *root, s32 index)
 
 /* --- 0x80167604: find an indexed model chunk along an actor chain, return its first word --- */
 
-#define TABLE_80167604(node) ((EntryTable80167578 *)HOST(((EntryOwner80167578 *)HOST((node)->owner_1C8))->table_014))
+#define TABLE_80167604(node) ((ActorChainChunkPayloadEntryTable *)HOST(((ActorChainChunkPayloadEntryOwner *)HOST((node)->owner_1C8))->table_014))
 
 /*
  * Departure from the decomp: the actor (a 0x270-byte payload) keeps its retail layout, so its field record
@@ -1475,16 +1460,16 @@ void *actor_chain_chunk_payload(Node80167428 *root, s32 index)
  * actor along the +0x1D0 chain whose record's +0x14 table has one, or 0.
  */
 
-void *actor_chain_chunk_first_word(Node80167428 *root, s32 index)
+void *actor_chain_chunk_first_word(ActorChainFindEntryNode *root, s32 index)
 {
-    Node80167428 *node;
-    EntryTable80167578 *table;
-    Entry80167604 *entry;
+    ActorChainFindEntryNode *node;
+    ActorChainChunkPayloadEntryTable *table;
+    ActorChainChunkFirstWordEntry *entry;
 
     table = TABLE_80167604(root);
     if (table->count > index) {
-        table = (EntryTable80167578 *)((u8 *)table + index * 4);
-        entry = (Entry80167604 *)HOST(table->entries[0]);
+        table = (ActorChainChunkPayloadEntryTable *)((u8 *)table + index * 4);
+        entry = (ActorChainChunkFirstWordEntry *)HOST(table->entries[0]);
     } else {
         entry = 0;
     }
@@ -1492,11 +1477,11 @@ void *actor_chain_chunk_first_word(Node80167428 *root, s32 index)
         return HOST(entry->value_000);
     }
 
-    for (node = (Node80167428 *)HOST(root->next_1D0); node != 0; node = (Node80167428 *)HOST(node->next_1D0)) {
+    for (node = (ActorChainFindEntryNode *)HOST(root->next_1D0); node != 0; node = (ActorChainFindEntryNode *)HOST(node->next_1D0)) {
         table = TABLE_80167604(node);
         if (table->count > index) {
-            table = (EntryTable80167578 *)((u8 *)table + index * 4);
-            entry = (Entry80167604 *)HOST(table->entries[0]);
+            table = (ActorChainChunkPayloadEntryTable *)((u8 *)table + index * 4);
+            entry = (ActorChainChunkFirstWordEntry *)HOST(table->entries[0]);
         } else {
             entry = 0;
         }
@@ -1524,12 +1509,12 @@ void *actor_chain_chunk_first_word(Node80167428 *root, s32 index)
  * with mode 1 and phase 0, then restores everything it changed.
  */
 
-void actor_apply_animation_offset(Fn80167690Object *object)
+void actor_apply_animation_offset(ActorApplyAnimationOffsetObject *object)
 {
-    Fn80167690Output output;
-    Fn801664A4Vec3 offset;
-    Fn801664A4Vec3 *saved_offset;
-    Fn80167690Output saved;
+    ActorApplyAnimationOffsetOutput output;
+    Vec3f offset;
+    Vec3f *saved_offset;
+    ActorApplyAnimationOffsetOutput saved;
     f32 x;
     f32 y;
     f32 z;

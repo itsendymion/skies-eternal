@@ -47,7 +47,7 @@ void loader_step_all(s32 arg0);
 void loader_clear_pending_flag(void);
 void disc_change_to_root(void);
 s32 loader_cancel(SkiesLoader *arg0);
-void loader_release(SkiesLoader *arg0);
+void loader_release(SkiesLoader *loader);
 SkiesLoader *loader_open_stepped(const char *path);
 SkiesLoader *loader_open_sync(char *path);
 s32 loader_step_aklz(SkiesLoader *loader);
@@ -177,20 +177,20 @@ s32 loader_cancel(SkiesLoader *arg0) {
  * Closes a loader's DVD file, frees its chunk (+0x70) and header/window
  * (+0x78) buffers and then the loader itself.
  */
-void loader_release(SkiesLoader *arg0) {
-    fn_8023A8E0(arg0->file);
+void loader_release(SkiesLoader *loader) {
+    fn_8023A8E0(loader->file);
 
-    if (arg0->chunk != 0) {
-        arena_free_list0_clone(arg0->chunk);
-        arg0->chunk = 0;
+    if (loader->chunk != 0) {
+        arena_free_list0_clone(loader->chunk);
+        loader->chunk = 0;
     }
 
-    if (arg0->window != 0) {
-        arena_free_list0_clone(arg0->window);
-        arg0->window = 0;
+    if (loader->window != 0) {
+        arena_free_list0_clone(loader->window);
+        loader->window = 0;
     }
 
-    arena_free_list0_clone(arg0);
+    arena_free_list0_clone(loader);
 }
 
 /* --- 0x801C63EC: open a stepped file loader --- */

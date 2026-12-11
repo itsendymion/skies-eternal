@@ -14,39 +14,39 @@ typedef signed short s16;
 typedef signed int s32;
 typedef unsigned short u16;
 
-typedef struct Fn801720ECNode {
+typedef struct CardScreenInputStepNode {
     u8 pad_00[0x24];
     u8 *payload_24;
-} Fn801720ECNode;
+} CardScreenInputStepNode;
 
-typedef struct Fn801723A4View {
+typedef struct MemberWindowPageTaskView {
     u8 pad_00[0x08];
     s32 value_08;
     u8 pad_0C[0x04];
     s32 value_10;
-} Fn801723A4View;
+} MemberWindowPageTaskView;
 
-typedef struct Fn801723A4Panel {
+typedef struct MemberWindowPageTaskPanel {
     u8 pad_00[0x5C];
     u32 mask_5C;
-} Fn801723A4Panel;
+} MemberWindowPageTaskPanel;
 
-typedef struct Fn801723A4Payload {
+typedef struct MemberWindowPageTaskPayload {
     u8 pad_00[0xBC];
     GuestPtr view_BC;
-} Fn801723A4Payload;
+} MemberWindowPageTaskPayload;
 
-typedef struct Fn801723A4Node {
+typedef struct MemberWindowPageTaskNode {
     u8 pad_00[0x24];
-    Fn801723A4Payload *payload_24;
-} Fn801723A4Node;
+    MemberWindowPageTaskPayload *payload_24;
+} MemberWindowPageTaskNode;
 
-typedef struct Fn801723A4Config {
+typedef struct MemberWindowPageTaskConfig {
     u8 pad_000[0x61C];
     s32 member_61C;
-} Fn801723A4Config;
+} MemberWindowPageTaskConfig;
 
-typedef struct Fn801726B4Record {
+typedef struct MemberWindowPageAnimateRecord {
     u8 pad_00[0x04];
     f32 start_x_04;
     f32 start_y_08;
@@ -58,33 +58,33 @@ typedef struct Fn801726B4Record {
     u16 duration_42;
     u8 pad_44[0x48 - 0x44];
     u16 target_48;
-} Fn801726B4Record;
+} MemberWindowPageAnimateRecord;
 
-typedef struct Fn801726B4Payload {
+typedef struct MemberWindowPageAnimatePayload {
     u8 pad_00[0x08];
-    Fn801726B4Record record_08;
+    MemberWindowPageAnimateRecord record_08;
     u8 pad_54[0xBC - 0x54];
     GuestPtr view_BC;
-} Fn801726B4Payload;
+} MemberWindowPageAnimatePayload;
 
-typedef struct Fn801726B4Node {
+typedef struct MemberWindowPageAnimateNode {
     u8 pad_00[0x24];
-    Fn801726B4Payload *payload_24;
-} Fn801726B4Node;
+    MemberWindowPageAnimatePayload *payload_24;
+} MemberWindowPageAnimateNode;
 
-typedef struct Fn801726B4Config {
+typedef struct MemberWindowPageAnimateConfig {
     u8 pad_000[0x61C];
     u32 member_61C;
-} Fn801726B4Config;
+} MemberWindowPageAnimateConfig;
 
-typedef struct Fn80172B54Pair {
+typedef struct CardScreenFillSkillTablePair {
     s32 first;
     s32 second;
-} Fn80172B54Pair;
+} CardScreenFillSkillTablePair;
 
-_Static_assert(sizeof(Fn801723A4Payload) == 0xC0, "the menu payload keeps its retail 0xC0 bytes");
-_Static_assert(__builtin_offsetof(Fn801726B4Payload, record_08) == 0x08, "the box record is payload +0x08");
-_Static_assert(sizeof(Fn801726B4Payload) == 0xC0, "the menu payload keeps its retail 0xC0 bytes");
+_Static_assert(sizeof(MemberWindowPageTaskPayload) == 0xC0, "the menu payload keeps its retail 0xC0 bytes");
+_Static_assert(__builtin_offsetof(MemberWindowPageAnimatePayload, record_08) == 0x08, "the box record is payload +0x08");
+_Static_assert(sizeof(MemberWindowPageAnimatePayload) == 0xC0, "the menu payload keeps its retail 0xC0 bytes");
 
 extern u8 menu_page_records[];
 extern void *field_menu_sprites2;
@@ -93,13 +93,13 @@ extern u32 lbl_80347110;
 extern void *lbl_80347154;
 
 extern void field_sprite_group_queue(const void *source, int value, f32 first, f32 second, f32 third);
-extern void skill_table_copy_pairs(void *state, Fn80172B54Pair *source);
+extern void skill_table_copy_pairs(void *state, CardScreenFillSkillTablePair *source);
 extern void field_menu_resolve_resource_slot(int slot);
 extern s32 crew_role_off_duty_member(s32 member);
 extern s32 crew_role_shown_member(s32 member);
 extern void crew_snapshot_duty_states(s8 *flags);
 extern void *crew_member_description(s8 value);
-extern void field_menu_store_table_cell(Fn80172B54Pair *base, s32 row, s32 column, s32 value);
+extern void field_menu_store_table_cell(CardScreenFillSkillTablePair *base, s32 row, s32 column, s32 value);
 extern void field_menu_recompute_ship_stats(void);
 extern void field_menu_set_help_text(void *value);
 extern void field_menu_release_node_boxes_and_modes(void);
@@ -111,10 +111,10 @@ extern void panel_record_set_position(PanelRecord *record, float x, float y);
 extern void panel_record_set_target(PanelRecord *record, float x, float y);
 extern int menu_mask_next_enabled(u32 mask, int step, int value, int minimum, int maximum);
 extern int menu_input_fires(void *manager, int value);
-extern void panel_record_finish_animation(Fn801726B4Record *record);
-extern void panel_record_set_animation_state(Fn801726B4Record *record, s16 duration, s16 selector);
+extern void panel_record_finish_animation(MemberWindowPageAnimateRecord *record);
+extern void panel_record_set_animation_state(MemberWindowPageAnimateRecord *record, s16 duration, s16 selector);
 extern void panel_record_start_two_axis(PanelRecord *record, s16 duration, s16 sound, f32 target_x, f32 target_y);
-extern void panel_record_reset_to_lower(Fn801726B4Record *record);
+extern void panel_record_reset_to_lower(MemberWindowPageAnimateRecord *record);
 extern void *sprite_file_find_group(void *table, int index);
 extern void flag_425_clear(int slot);
 extern void flag_425_set(int slot);
@@ -281,7 +281,7 @@ int card_screen_state_step(void)
 
 /* --- 0x801720EC: card screen input step --- */
 
-#define ENTRY(id) ((Fn801720ECNode *)HOST(menu_screen_table.nodes_10[id]))
+#define ENTRY(id) ((CardScreenInputStepNode *)HOST(menu_screen_table.nodes_10[id]))
 
 /*
  * Departure from the decomp: the screen table
@@ -381,7 +381,7 @@ int card_screen_input_step(void)
 
 /* --- 0x801723A4: member window page task --- */
 
-#define TABLE_NODE_801723A4(k) ((Fn801723A4Node *)HOST(MENU_WORD(k)))
+#define TABLE_NODE_801723A4(k) ((MemberWindowPageTaskNode *)HOST(MENU_WORD(k)))
 
 /*
  * Departure from the decomp: the screen table
@@ -401,18 +401,18 @@ int card_screen_input_step(void)
 
 /* Word k of the table (node k - 4). */
 
-static inline Fn801723A4View *window_view(s32 index)
+static inline MemberWindowPageTaskView *window_view(s32 index)
 {
     return HOST(TABLE_NODE_801723A4(index)->payload_24->view_BC);
 }
 
 /* Refresh the four member windows and the current member record. */
-static inline void refresh_member(Fn801723A4Panel *panel)
+static inline void refresh_member(MemberWindowPageTaskPanel *panel)
 {
     MenuPageRecord *member = MENU_PAGE();
-    Fn801723A4Node *node = TABLE_NODE_801723A4(0x89);
-    Fn801723A4View *view = HOST(node->payload_24->view_BC);
-    Fn801723A4Config *config = &(*(Fn801723A4Config *)&menu_page_records);
+    MemberWindowPageTaskNode *node = TABLE_NODE_801723A4(0x89);
+    MemberWindowPageTaskView *view = HOST(node->payload_24->view_BC);
+    MemberWindowPageTaskConfig *config = &(*(MemberWindowPageTaskConfig *)&menu_page_records);
 
     view->value_10 = crew_role_shown_member(member->lists[4].selected);
     view = window_view(0x87);
@@ -433,7 +433,7 @@ static inline void refresh_member(Fn801723A4Panel *panel)
 
 static inline void refresh_panels(void)
 {
-    Fn801723A4Panel *panel = HOST(TABLE_NODE_801723A4(0x86)->payload_24->view_BC);
+    MemberWindowPageTaskPanel *panel = HOST(TABLE_NODE_801723A4(0x86)->payload_24->view_BC);
 
     refresh_member(panel);
 }
@@ -484,7 +484,7 @@ void member_window_page_task(void)
 
 /* --- 0x801726B4: animate the member window page open/closed --- */
 
-#define TABLE_NODE_801726B4(k) ((Fn801726B4Node *)HOST(MENU_WORD(k)))
+#define TABLE_NODE_801726B4(k) ((MemberWindowPageAnimateNode *)HOST(MENU_WORD(k)))
 
 /*
  * Departure from the decomp: the screen table menu_screen_table keeps its retail layout (menu_payload.h), so table word
@@ -518,10 +518,10 @@ void member_window_page_task(void)
 void member_window_page_animate(int member_wide, int mode_wide)
 {
     s8 member = (s8)member_wide; s8 mode = (s8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801726B4Config *config;
+    MemberWindowPageAnimateConfig *config;
     s16 target;
-    Fn801723A4Panel *panel;
-    Fn801726B4Record *record;
+    MemberWindowPageTaskPanel *panel;
+    MemberWindowPageAnimateRecord *record;
     f32 start0;
     f32 end0;
     f32 start1;
@@ -533,7 +533,7 @@ void member_window_page_animate(int member_wide, int mode_wide)
     f32 start4;
     f32 end4;
 
-    config = &(*(Fn801726B4Config *)&menu_page_records);
+    config = &(*(MemberWindowPageAnimateConfig *)&menu_page_records);
     panel = HOST(TABLE_NODE_801726B4(0x86)->payload_24->view_BC);
 
     switch (mode) {
@@ -571,29 +571,29 @@ void member_window_page_animate(int member_wide, int mode_wide)
 
     record = &TABLE_NODE_801726B4(0x89)->payload_24->record_08;
     panel_record_finish_animation(record);
-    ((void (*)(Fn801726B4Record *, u16, s16, f32, f32))panel_record_start_two_axis)(record, 6, target, start0, end0);
+    ((void (*)(MemberWindowPageAnimateRecord *, u16, s16, f32, f32))panel_record_start_two_axis)(record, 6, target, start0, end0);
     panel_record_set_animation_state(record, 0xA, 1);
 
     record = &TABLE_NODE_801726B4(0x87)->payload_24->record_08;
     panel_record_finish_animation(record);
-    ((void (*)(Fn801726B4Record *, u16, s16, f32, f32))panel_record_start_two_axis)(record, 6, -1, start1, end1);
+    ((void (*)(MemberWindowPageAnimateRecord *, u16, s16, f32, f32))panel_record_start_two_axis)(record, 6, -1, start1, end1);
     panel_record_set_animation_state(record, 0xA, 1);
 
     if (panel->mask_5C & (1 << config->member_61C)) {
         record = &TABLE_NODE_801726B4(0x8A)->payload_24->record_08;
         panel_record_finish_animation(record);
-        ((void (*)(Fn801726B4Record *, u16, s16, f32, f32))panel_record_start_two_axis)(record, 6, target, start2, end2);
+        ((void (*)(MemberWindowPageAnimateRecord *, u16, s16, f32, f32))panel_record_start_two_axis)(record, 6, target, start2, end2);
         panel_record_set_animation_state(record, 0xF, 2);
 
         record = &TABLE_NODE_801726B4(0x88)->payload_24->record_08;
         panel_record_finish_animation(record);
-        ((void (*)(Fn801726B4Record *, u16, s16, f32, f32))panel_record_start_two_axis)(record, 6, -1, start3, end3);
+        ((void (*)(MemberWindowPageAnimateRecord *, u16, s16, f32, f32))panel_record_start_two_axis)(record, 6, -1, start3, end3);
         panel_record_set_animation_state(record, 0xF, 2);
     }
 
     record = &TABLE_NODE_801726B4(0x64)->payload_24->record_08;
     panel_record_finish_animation(record);
-    ((void (*)(Fn801726B4Record *, u16, s16, f32, f32))panel_record_start_two_axis)(record, 6, -1, start4, end4);
+    ((void (*)(MemberWindowPageAnimateRecord *, u16, s16, f32, f32))panel_record_start_two_axis)(record, 6, -1, start4, end4);
     panel_record_set_animation_state(record, 0xF, 1);
 }
 
@@ -629,7 +629,7 @@ static inline void fn_801729d0_body(void)
 {
     MenuPageRecord *state = MENU_PAGE();
     u8 *config = menu_page_records;
-    u8 *payload = KIND_RECORD((Fn801720ECNode *)HOST(MENU_WORD(0x86)));
+    u8 *payload = KIND_RECORD((CardScreenInputStepNode *)HOST(MENU_WORD(0x86)));
     u8 *view;
     MenuPageRecord *child;
 
@@ -645,15 +645,15 @@ static inline void fn_801729d0_body(void)
     state->lists[4].selected = *(u32 *)(config + 0x61C);
     menu_record_set_five_flags(&state->lists[0].flags, 1, 0, 0, 0, 1);
     child = MENU_PAGE();
-    view = KIND_RECORD((Fn801720ECNode *)HOST(MENU_WORD(0x89)));
+    view = KIND_RECORD((CardScreenInputStepNode *)HOST(MENU_WORD(0x89)));
     *(s32 *)(view + 0x10) = crew_role_shown_member(child->lists[4].selected);
-    view = KIND_RECORD((Fn801720ECNode *)HOST(MENU_WORD(0x87)));
+    view = KIND_RECORD((CardScreenInputStepNode *)HOST(MENU_WORD(0x87)));
     *(s32 *)(view + 0x08) = crew_role_shown_member(child->lists[4].selected);
-    view = KIND_RECORD((Fn801720ECNode *)HOST(MENU_WORD(0x8A)));
+    view = KIND_RECORD((CardScreenInputStepNode *)HOST(MENU_WORD(0x8A)));
     *(s32 *)(view + 0x10) = crew_role_off_duty_member(child->lists[4].selected);
-    view = KIND_RECORD((Fn801720ECNode *)HOST(MENU_WORD(0x88)));
+    view = KIND_RECORD((CardScreenInputStepNode *)HOST(MENU_WORD(0x88)));
     *(s32 *)(view + 0x08) = crew_role_off_duty_member(child->lists[4].selected);
-    view = KIND_RECORD((Fn801720ECNode *)Fn80176D70Entry((s8)state->lists[0].selected, 0x89));
+    view = KIND_RECORD((CardScreenInputStepNode *)Fn80176D70Entry((s8)state->lists[0].selected, 0x89));
     field_menu_set_help_text(crew_member_description((s8)*(u32 *)(view + 0x10)));
 }
 
@@ -682,7 +682,7 @@ void card_screen_open_list_page(void)
 
 void card_screen_fill_skill_table(void)
 {
-    Fn80172B54Pair table[11];
+    CardScreenFillSkillTablePair table[11];
     void *state;
     s32 row;
     s32 column;

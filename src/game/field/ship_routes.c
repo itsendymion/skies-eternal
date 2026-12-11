@@ -3,6 +3,8 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef signed int s32;
 typedef signed char s8;
@@ -12,12 +14,6 @@ typedef unsigned int u32;
 typedef float f32;
 typedef double f64;
 typedef signed short s16;
-
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
 
 typedef struct PathData {
     s32 word_00;
@@ -66,7 +62,7 @@ typedef struct State {
     u8 pad_014[0x18];
     s32 field_02C;
     u8 pad_030[8];
-    Vec3 position_038;
+    Vec3f position_038;
     s32 angles_044[3];
     u8 pad_050[0x9C];
     s32 field_0EC;
@@ -85,9 +81,9 @@ typedef struct State {
     u8 pad_21D[0x0F];
     s32 saved_angles_22C[3];
     u8 pad_238[4];
-    Vec3 saved_position_23C;
+    Vec3f saved_position_23C;
     u8 pad_248[4];
-    Vec3 velocity_24C;
+    Vec3f velocity_24C;
     u8 pad_258[4];
     GuestPtr snapshot_25C;
     GuestPtr route_guard_260;
@@ -101,14 +97,14 @@ typedef struct Task {
     State *payload_24;
 } Task;
 
-typedef struct State_800FA9EC {
+typedef struct SignedCursorShipRouteTaskState {
     u8 pad_000[8];
     s32 enabled_008;
     f32 scalars_00C[2];
     u8 pad_014[0x18];
     s32 field_02C;
     u8 pad_030[8];
-    Vec3 position_038;
+    Vec3f position_038;
     s32 angles_044[3];
     u8 pad_050[0x9C];
     s32 field_0EC;
@@ -134,21 +130,21 @@ typedef struct State_800FA9EC {
     u8 pad_21D[0x0F];
     s32 saved_angles_22C[3];
     u8 pad_238[4];
-    Vec3 saved_position_23C;
+    Vec3f saved_position_23C;
     u8 pad_248[4];
-    Vec3 velocity_24C;
+    Vec3f velocity_24C;
     u8 pad_258[4];
     GuestPtr snapshot_25C;
-} State_800FA9EC;
+} SignedCursorShipRouteTaskState;
 
-typedef struct Task_800FA9EC {
+typedef struct SignedCursorShipRouteTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[6];
     f32 field_20;
-    State_800FA9EC *payload_24;
-} Task_800FA9EC;
+    SignedCursorShipRouteTaskState *payload_24;
+} SignedCursorShipRouteTaskTask;
 
 typedef struct OwnerLink3 {
     s32 value_00;
@@ -168,7 +164,7 @@ typedef struct OwnerRoot {
     GuestPtr link_00;
 } OwnerRoot;
 
-typedef struct Owner_800FB6F4 {
+typedef struct PursuerShipTaskOwner {
     u8 pad_00[4];
     u32 resource_04;
     u8 pad_08[8];
@@ -176,16 +172,16 @@ typedef struct Owner_800FB6F4 {
     u8 pad_14[8];
     GuestPtr auxiliary_1C;
     GuestPtr root_20;
-} Owner_800FB6F4;
+} PursuerShipTaskOwner;
 
-typedef struct State_800FB6F4 {
+typedef struct PursuerShipTaskState {
     u8 pad_000[8];
     s32 enabled_008;
     f32 scalars_00C[2];
     u8 pad_014[0x18];
     s32 field_02C;
     u8 pad_030[8];
-    Vec3 position_038;
+    Vec3f position_038;
     s32 angles_044[3];
     u8 pad_050[0x9C];
     s32 field_0EC;
@@ -204,20 +200,20 @@ typedef struct State_800FB6F4 {
     u8 pad_21D[0x0F];
     s32 saved_angles_22C[3];
     u8 pad_238[4];
-    Vec3 saved_position_23C;
+    Vec3f saved_position_23C;
     u8 pad_248[4];
-    Vec3 velocity_24C;
+    Vec3f velocity_24C;
     f32 field_258;
     GuestPtr snapshot_25C;
-} State_800FB6F4;
+} PursuerShipTaskState;
 
-typedef struct Task_800FB6F4 {
+typedef struct PursuerShipTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    State_800FB6F4 *payload_24;
-} Task_800FB6F4;
+    PursuerShipTaskState *payload_24;
+} PursuerShipTaskTask;
 
 typedef struct RouteEntry {
     u32 word_00;
@@ -226,23 +222,23 @@ typedef struct RouteEntry {
     u32 byte_index_0C;
 } RouteEntry;
 
-typedef struct Owner_800FC8EC {
+typedef struct RestartingShipRouteTaskOwner {
     u8 pad_00[0x10];
     GuestPtr table_10;
     u8 pad_14[8];
     GuestPtr auxiliary_1C;
     u8 pad_20[0x34];
     f32 field_54;
-} Owner_800FC8EC;
+} RestartingShipRouteTaskOwner;
 
-typedef struct State_800FD63C {
+typedef struct SixStateShipRouteTaskState {
     u8 pad_000[8];
     s32 enabled_008;
     f32 scalars_00C[2];
     u8 pad_014[0x18];
     s32 field_02C;
     u8 pad_030[8];
-    Vec3 position_038;
+    Vec3f position_038;
     s32 angles_044[3];
     u8 pad_050[0x9C];
     s32 field_0EC;
@@ -261,52 +257,43 @@ typedef struct State_800FD63C {
     u8 pad_21D[0x0F];
     s32 saved_angles_22C[3];
     u8 pad_238[4];
-    Vec3 saved_position_23C;
+    Vec3f saved_position_23C;
     u8 pad_248[4];
-    Vec3 velocity_24C;
+    Vec3f velocity_24C;
     u8 pad_258[4];
     GuestPtr snapshot_25C;
-} State_800FD63C;
+} SixStateShipRouteTaskState;
 
-typedef struct Task_800FD63C {
+typedef struct SixStateShipRouteTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    State_800FD63C *payload_24;
-} Task_800FD63C;
+    SixStateShipRouteTaskState *payload_24;
+} SixStateShipRouteTaskTask;
 
-typedef struct TableOwner800FE254 {
+typedef struct RouteCounterAdvanceInGroupTableOwner {
     unsigned char pad_00[0x10];
     unsigned int values_10 /* guest address: u32 * */;
-} TableOwner800FE254;
+} RouteCounterAdvanceInGroupTableOwner;
 
-typedef struct State800FE254 {
-    unsigned char pad_000[0x1C8];
-    unsigned int owner_1C8 /* guest address: TableOwner800FE254 * */;
-    unsigned char pad_1CC[0x44];
-    s32 current_210;
-    s32 direction_214;
-    s32 table_index_218;
-} State800FE254;
-
-typedef struct Fn800FE354Config {
+typedef struct FieldShipAimAtWaypointConfig {
     unsigned char pad_00[0x2C];
     u32 field_2C;
     s32 field_30;
     s32 field_34;
     unsigned char pad_38[0x04];
     s32 points_3C[1];
-} Fn800FE354Config;
+} FieldShipAimAtWaypointConfig;
 
-typedef struct Fn800FE354Owner {
+typedef struct FieldShipAimAtWaypointOwner {
     unsigned char pad_00[0x10];
     GuestPtr field_10;
-} Fn800FE354Owner;
+} FieldShipAimAtWaypointOwner;
 
-typedef struct Fn800FE354Obj {
+typedef struct FieldShipAimAtWaypointObj {
     unsigned char pad_00[0x38];
-    Vec3 position;
+    Vec3f position;
     s32 angle_44;
     s32 angle_48;
     s32 field_4C;
@@ -316,19 +303,19 @@ typedef struct Fn800FE354Obj {
     s32 angle_20C;
     s32 point_index_210;
     unsigned char pad_214[0x38];
-    Vec3 direction_24C;
-} Fn800FE354Obj;
+    Vec3f direction_24C;
+} FieldShipAimAtWaypointObj;
 
-typedef struct Fn800FE688Config {
+typedef struct PursuerSteerTowardShipConfig {
     unsigned char pad_00[0x2C];
     u32 field_2C;
     s32 field_30;
     s32 field_34;
-} Fn800FE688Config;
+} PursuerSteerTowardShipConfig;
 
-typedef struct Fn800FE688Obj {
+typedef struct PursuerSteerTowardShipObj {
     unsigned char pad_00[0x38];
-    Vec3 position;
+    Vec3f position;
     s32 angle_44;
     s32 angle_48;
     s32 field_4C;
@@ -337,12 +324,12 @@ typedef struct Fn800FE688Obj {
     unsigned char pad_1CC[0x40];
     s32 angle_20C;
     unsigned char pad_210[0x3C];
-    Vec3 direction_24C;
-} Fn800FE688Obj;
+    Vec3f direction_24C;
+} PursuerSteerTowardShipObj;
 
-typedef struct Fn800FEAF4Obj {
+typedef struct FieldShipSteerWaypointsObj {
     unsigned char pad_00[0x38];
-    Vec3 position;
+    Vec3f position;
     s32 angle_44;
     s32 angle_48;
     s32 field_4C;
@@ -352,8 +339,8 @@ typedef struct Fn800FEAF4Obj {
     s32 angle_20C;
     s32 waypoint_index;
     unsigned char pad_214[0x38];
-    Vec3 direction_24C;
-} Fn800FEAF4Obj;
+    Vec3f direction_24C;
+} FieldShipSteerWaypointsObj;
 
 _Static_assert(__builtin_offsetof(RouteTable, path_10) == 0x10, "parameter word 3 is at +0x10");
 _Static_assert(__builtin_offsetof(RouteTable, mode_24) == 0x24, "parameter word 8 is at +0x24");
@@ -373,69 +360,69 @@ _Static_assert(__builtin_offsetof(State, route_guard_260) == 0x260, "actor guard
 _Static_assert(sizeof(State) <= 0x270, "the actor payload is 0x270 bytes");
 _Static_assert(__builtin_offsetof(Task, state_19) == 0x19, "task state stays at +0x19 (task.h)");
 _Static_assert(__builtin_offsetof(Task, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(State_800FA9EC, field_0EC) == 0x0EC, "actor +0xEC keeps its retail offset");
-_Static_assert(__builtin_offsetof(State_800FA9EC, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(State_800FA9EC, id_17A) == 0x17A, "actor id stays at retail +0x17A");
-_Static_assert(__builtin_offsetof(State_800FA9EC, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(State_800FA9EC, handle_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
-_Static_assert(__builtin_offsetof(State_800FA9EC, owner_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(State_800FA9EC, saved_blob_1EC) == 0x1EC, "actor saved block is retail +0x1EC");
-_Static_assert(__builtin_offsetof(State_800FA9EC, cursor_1FE) == 0x1FE, "actor +0x1FE keeps its retail offset");
-_Static_assert(__builtin_offsetof(State_800FA9EC, waypoint_210) == 0x210, "actor +0x210 keeps its retail offset");
-_Static_assert(__builtin_offsetof(State_800FA9EC, saved_state_21C) == 0x21C, "actor +0x21C keeps its retail offset");
-_Static_assert(__builtin_offsetof(State_800FA9EC, velocity_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(State_800FA9EC, snapshot_25C) == 0x25C, "actor snapshot slot is retail +0x25C");
-_Static_assert(sizeof(State_800FA9EC) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Task_800FA9EC, state_19) == 0x19, "task state stays at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Task_800FA9EC, field_20) == 0x20, "task priority stays at +0x20 (task.h)");
-_Static_assert(__builtin_offsetof(Task_800FA9EC, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(SignedCursorShipRouteTaskState, field_0EC) == 0x0EC, "actor +0xEC keeps its retail offset");
+_Static_assert(__builtin_offsetof(SignedCursorShipRouteTaskState, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(SignedCursorShipRouteTaskState, id_17A) == 0x17A, "actor id stays at retail +0x17A");
+_Static_assert(__builtin_offsetof(SignedCursorShipRouteTaskState, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
+_Static_assert(__builtin_offsetof(SignedCursorShipRouteTaskState, handle_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
+_Static_assert(__builtin_offsetof(SignedCursorShipRouteTaskState, owner_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(SignedCursorShipRouteTaskState, saved_blob_1EC) == 0x1EC, "actor saved block is retail +0x1EC");
+_Static_assert(__builtin_offsetof(SignedCursorShipRouteTaskState, cursor_1FE) == 0x1FE, "actor +0x1FE keeps its retail offset");
+_Static_assert(__builtin_offsetof(SignedCursorShipRouteTaskState, waypoint_210) == 0x210, "actor +0x210 keeps its retail offset");
+_Static_assert(__builtin_offsetof(SignedCursorShipRouteTaskState, saved_state_21C) == 0x21C, "actor +0x21C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SignedCursorShipRouteTaskState, velocity_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SignedCursorShipRouteTaskState, snapshot_25C) == 0x25C, "actor snapshot slot is retail +0x25C");
+_Static_assert(sizeof(SignedCursorShipRouteTaskState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SignedCursorShipRouteTaskTask, state_19) == 0x19, "task state stays at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(SignedCursorShipRouteTaskTask, field_20) == 0x20, "task priority stays at +0x20 (task.h)");
+_Static_assert(__builtin_offsetof(SignedCursorShipRouteTaskTask, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(sizeof(OwnerLink2) == 0x10, "texture cache view ends at retail +0x10");
 _Static_assert(sizeof(OwnerLink1) == 0xC, "texture name records are 12 bytes");
-_Static_assert(__builtin_offsetof(Owner_800FB6F4, table_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Owner_800FB6F4, auxiliary_1C) == 0x1C, "record chunk list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Owner_800FB6F4, root_20) == 0x20, "record texture list is retail +0x20");
-_Static_assert(__builtin_offsetof(State_800FB6F4, field_0EC) == 0x0EC, "actor +0xEC keeps its retail offset");
-_Static_assert(__builtin_offsetof(State_800FB6F4, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(State_800FB6F4, handle_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
-_Static_assert(__builtin_offsetof(State_800FB6F4, owner_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(State_800FB6F4, saved_blob_1EC) == 0x1EC, "actor saved block is retail +0x1EC");
-_Static_assert(__builtin_offsetof(State_800FB6F4, waypoint_210) == 0x210, "actor +0x210 keeps its retail offset");
-_Static_assert(__builtin_offsetof(State_800FB6F4, saved_state_21C) == 0x21C, "actor +0x21C keeps its retail offset");
-_Static_assert(__builtin_offsetof(State_800FB6F4, velocity_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(State_800FB6F4, snapshot_25C) == 0x25C, "actor snapshot slot is retail +0x25C");
-_Static_assert(sizeof(State_800FB6F4) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Task_800FB6F4, state_19) == 0x19, "task state stays at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Task_800FB6F4, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Owner_800FC8EC, table_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Owner_800FC8EC, auxiliary_1C) == 0x1C, "record chunk list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Owner_800FC8EC, field_54) == 0x54, "record rotation y is retail +0x54");
-_Static_assert(__builtin_offsetof(State_800FD63C, field_0EC) == 0x0EC, "actor +0xEC keeps its retail offset");
-_Static_assert(__builtin_offsetof(State_800FD63C, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(State_800FD63C, handle_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
-_Static_assert(__builtin_offsetof(State_800FD63C, owner_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(State_800FD63C, saved_blob_1EC) == 0x1EC, "actor saved block is retail +0x1EC");
-_Static_assert(__builtin_offsetof(State_800FD63C, waypoint_210) == 0x210, "actor +0x210 keeps its retail offset");
-_Static_assert(__builtin_offsetof(State_800FD63C, saved_state_21C) == 0x21C, "actor +0x21C keeps its retail offset");
-_Static_assert(__builtin_offsetof(State_800FD63C, velocity_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(State_800FD63C, snapshot_25C) == 0x25C, "actor snapshot slot is retail +0x25C");
-_Static_assert(sizeof(State_800FD63C) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Task_800FD63C, state_19) == 0x19, "task state stays at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Task_800FD63C, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800FE354Owner, field_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn800FE354Obj, owner_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800FE354Obj, angle_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800FE354Obj, point_index_210) == 0x210, "actor +0x210 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800FE354Obj, direction_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(sizeof(Fn800FE354Obj) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800FE688Obj, owner_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800FE688Obj, angle_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800FE688Obj, direction_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(sizeof(Fn800FE688Obj) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800FEAF4Obj, owner_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800FEAF4Obj, angle_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800FEAF4Obj, waypoint_index) == 0x210, "actor +0x210 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800FEAF4Obj, direction_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(sizeof(Fn800FEAF4Obj) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(PursuerShipTaskOwner, table_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(PursuerShipTaskOwner, auxiliary_1C) == 0x1C, "record chunk list is retail +0x1C");
+_Static_assert(__builtin_offsetof(PursuerShipTaskOwner, root_20) == 0x20, "record texture list is retail +0x20");
+_Static_assert(__builtin_offsetof(PursuerShipTaskState, field_0EC) == 0x0EC, "actor +0xEC keeps its retail offset");
+_Static_assert(__builtin_offsetof(PursuerShipTaskState, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(PursuerShipTaskState, handle_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
+_Static_assert(__builtin_offsetof(PursuerShipTaskState, owner_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(PursuerShipTaskState, saved_blob_1EC) == 0x1EC, "actor saved block is retail +0x1EC");
+_Static_assert(__builtin_offsetof(PursuerShipTaskState, waypoint_210) == 0x210, "actor +0x210 keeps its retail offset");
+_Static_assert(__builtin_offsetof(PursuerShipTaskState, saved_state_21C) == 0x21C, "actor +0x21C keeps its retail offset");
+_Static_assert(__builtin_offsetof(PursuerShipTaskState, velocity_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(__builtin_offsetof(PursuerShipTaskState, snapshot_25C) == 0x25C, "actor snapshot slot is retail +0x25C");
+_Static_assert(sizeof(PursuerShipTaskState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(PursuerShipTaskTask, state_19) == 0x19, "task state stays at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(PursuerShipTaskTask, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(RestartingShipRouteTaskOwner, table_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(RestartingShipRouteTaskOwner, auxiliary_1C) == 0x1C, "record chunk list is retail +0x1C");
+_Static_assert(__builtin_offsetof(RestartingShipRouteTaskOwner, field_54) == 0x54, "record rotation y is retail +0x54");
+_Static_assert(__builtin_offsetof(SixStateShipRouteTaskState, field_0EC) == 0x0EC, "actor +0xEC keeps its retail offset");
+_Static_assert(__builtin_offsetof(SixStateShipRouteTaskState, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(SixStateShipRouteTaskState, handle_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
+_Static_assert(__builtin_offsetof(SixStateShipRouteTaskState, owner_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(SixStateShipRouteTaskState, saved_blob_1EC) == 0x1EC, "actor saved block is retail +0x1EC");
+_Static_assert(__builtin_offsetof(SixStateShipRouteTaskState, waypoint_210) == 0x210, "actor +0x210 keeps its retail offset");
+_Static_assert(__builtin_offsetof(SixStateShipRouteTaskState, saved_state_21C) == 0x21C, "actor +0x21C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SixStateShipRouteTaskState, velocity_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SixStateShipRouteTaskState, snapshot_25C) == 0x25C, "actor snapshot slot is retail +0x25C");
+_Static_assert(sizeof(SixStateShipRouteTaskState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SixStateShipRouteTaskTask, state_19) == 0x19, "task state stays at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(SixStateShipRouteTaskTask, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(FieldShipAimAtWaypointOwner, field_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(FieldShipAimAtWaypointObj, owner_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(FieldShipAimAtWaypointObj, angle_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(FieldShipAimAtWaypointObj, point_index_210) == 0x210, "actor +0x210 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FieldShipAimAtWaypointObj, direction_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(sizeof(FieldShipAimAtWaypointObj) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(PursuerSteerTowardShipObj, owner_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(PursuerSteerTowardShipObj, angle_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(PursuerSteerTowardShipObj, direction_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(sizeof(PursuerSteerTowardShipObj) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(FieldShipSteerWaypointsObj, owner_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(FieldShipSteerWaypointsObj, angle_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(FieldShipSteerWaypointsObj, waypoint_index) == 0x210, "actor +0x210 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FieldShipSteerWaypointsObj, direction_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(sizeof(FieldShipSteerWaypointsObj) <= 0x270, "the actor payload is 0x270 bytes");
 
 extern const char lbl_802B2270[];
 extern const char lbl_802B2290[];
@@ -451,12 +438,12 @@ extern void *pursuer_ship_marker_texture;
 extern s32 discovery_box_inside_flags;
 extern s32 pursuer_sound_timer;
 extern s32 pursuer_marker_phase;
-extern void (*field_ship_steer)(State_800FB6F4 *state);
+extern void (*field_ship_steer)(PursuerShipTaskState *state);
 extern u32 route_ship_contact_active;
 extern s32 pursuer_ship_marker_angle;
 extern s32 player_ship_placed;
 extern s32 player_input_diverted;
-extern State_800FB6F4 *player_actor;
+extern PursuerShipTaskState *player_actor;
 extern f32 view_near;
 extern const f32 lbl_80349AF0;
 
@@ -485,26 +472,26 @@ extern void light_bank2_to_view_space(void);
 extern f32 angle_cosine_16bit(s32 angle);
 extern f32 angle_sine_16bit(s32 angle);
 extern f32 math_signed_sqrt(double value);
-extern void render_matrix_transform_direction(s32 arg0, Vec3 *src, Vec3 *dst);
-extern f32 vector_dot_product(Vec3 *arg0, Vec3 *arg1);
-extern void render_matrix_rotate_about_axis(s32 arg0, Vec3 *axis, s32 angle);
-extern void render_matrix_set_identity(s32 arg0);
-extern f32 vector_normalise(Vec3 *vector);
+extern void render_matrix_transform_direction(s32 matrix, Vec3f *src, Vec3f *dst);
+extern f32 vector_dot_product(Vec3f *arg0, Vec3f *arg1);
+extern void render_matrix_rotate_about_axis(s32 matrix, Vec3f *axis, s32 angle);
+extern void render_matrix_set_identity(s32 matrix);
+extern f32 vector_normalise(Vec3f *vector);
 extern void render_matrix_pop(void);
 extern void render_matrix_push(void);
 extern void view_set_near_far(f32 first, f32 second);
 extern void *memcpy(void *destination, const void *source, u32 size);
 
 void guarded_ship_route_task(Task *task);
-void signed_cursor_ship_route_task(Task_800FA9EC *task);
-void pursuer_ship_task(Task_800FB6F4 *task);
-void restarting_ship_route_task(Task_800FB6F4 *task);
-void six_state_ship_route_task(Task_800FD63C *task);
-s32 route_counter_advance_in_group(State800FE254 *state);
-void field_ship_aim_at_waypoint(Fn800FE354Obj *obj);
-void pursuer_steer_toward_ship(Fn800FE688Obj *obj);
-void field_ship_steer_waypoints(Fn800FEAF4Obj *obj);
-void sound_category_nearest_distance(s32 arg0, f32 arg1);
+void signed_cursor_ship_route_task(SignedCursorShipRouteTaskTask *task);
+void pursuer_ship_task(PursuerShipTaskTask *task);
+void restarting_ship_route_task(PursuerShipTaskTask *task);
+void six_state_ship_route_task(SixStateShipRouteTaskTask *task);
+s32 route_counter_advance_in_group(FieldActor *state);
+void field_ship_aim_at_waypoint(FieldShipAimAtWaypointObj *obj);
+void pursuer_steer_toward_ship(PursuerSteerTowardShipObj *obj);
+void field_ship_steer_waypoints(FieldShipSteerWaypointsObj *obj);
+void sound_category_nearest_distance(s32 category, f32 arg1);
 
 /* --- 0x800F9D58: the guarded ship route task --- */
 
@@ -527,7 +514,7 @@ void sound_category_nearest_distance(s32 arg0, f32 arg1);
         if (target == 0) {                                                    \
             (blocked) = 1;                                                    \
         } else {                                                              \
-            Vec3 delta;                                                       \
+            Vec3f delta;                                                       \
             f32 other;                                                        \
             delta.x = (state)->position_038.x - target->position_038.x;       \
             if (delta.x < 0.0f) delta.x = -delta.x;                          \
@@ -672,7 +659,7 @@ void guarded_ship_route_task(Task *task)
 
     case 1: {
         RouteTable *table;
-        Vec3 direction;
+        Vec3f direction;
         f32 distance;
         f32 speed;
         f32 threshold;
@@ -742,7 +729,7 @@ void guarded_ship_route_task(Task *task)
 
     case 2: {
         RouteTable *table;
-        Vec3 direction;
+        Vec3f direction;
         f32 distance;
         f32 speed;
         s32 blocked;
@@ -783,7 +770,7 @@ void guarded_ship_route_task(Task *task)
 
     case 3: {
         RouteTable *table;
-        Vec3 direction;
+        Vec3f direction;
         f32 distance;
         f32 speed;
         f32 threshold;
@@ -879,11 +866,11 @@ done:
 #define UPDATE_PROXIMITY_800FA9EC(state, blocked)                                      \
     do {                                                                      \
         s32 category = (s32)TABLE(state)->path_10;                            \
-        State_800FA9EC *target = (*(State_800FA9EC * *)&player_actor);                                         \
+        SignedCursorShipRouteTaskState *target = (*(SignedCursorShipRouteTaskState * *)&player_actor);                                         \
         if (target == 0) {                                                    \
             (blocked) = 1;                                                    \
         } else {                                                              \
-            Vec3 delta;                                                       \
+            Vec3f delta;                                                       \
             f32 other;                                                        \
             delta.x = (state)->position_038.x - target->position_038.x;       \
             if (delta.x < 0.0f) delta.x = -delta.x;                          \
@@ -919,7 +906,7 @@ done:
  * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
- * State_800FA9EC 0 registers the texture list, creates the script state and restores the saved
+ * SignedCursorShipRouteTaskState 0 registers the texture list, creates the script state and restores the saved
  * block (manship_record_load) or starts on the path by its mode; states 1..4 accelerate, cap,
  * brake and idle along the path points while the player is near; 0xFF saves the
  * block and releases the textures. Its common tail decodes the signed route cursor
@@ -928,9 +915,9 @@ done:
  */
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
-void signed_cursor_ship_route_task(Task_800FA9EC *task)
+void signed_cursor_ship_route_task(SignedCursorShipRouteTaskTask *task)
 {
-    State_800FA9EC *state = task->payload_24;
+    SignedCursorShipRouteTaskState *state = task->payload_24;
 
     clip_planes_push();
     fog_near = view_near;
@@ -1009,7 +996,7 @@ void signed_cursor_ship_route_task(Task_800FA9EC *task)
 
     case 1: {
         RouteTable *table;
-        Vec3 direction;
+        Vec3f direction;
         f32 distance;
         f32 speed;
         f32 threshold;
@@ -1079,7 +1066,7 @@ void signed_cursor_ship_route_task(Task_800FA9EC *task)
 
     case 2: {
         RouteTable *table;
-        Vec3 direction;
+        Vec3f direction;
         f32 distance;
         f32 speed;
         s32 blocked;
@@ -1120,7 +1107,7 @@ void signed_cursor_ship_route_task(Task_800FA9EC *task)
 
     case 3: {
         RouteTable *table;
-        Vec3 direction;
+        Vec3f direction;
         f32 distance;
         f32 speed;
         f32 threshold;
@@ -1210,7 +1197,7 @@ common:
         used = !!used;
 
         if (used == 0) {
-            State_800FA9EC *target = (*(State_800FA9EC * *)&player_actor);
+            SignedCursorShipRouteTaskState *target = (*(SignedCursorShipRouteTaskState * *)&player_actor);
             f32 radius = (f32)(u32)route_words[cursor - 1];
 
             if (target == 0) {
@@ -1241,11 +1228,11 @@ done:
 #define UPDATE_PROXIMITY_800FB6F4(state, blocked)                                      \
     do {                                                                      \
         s32 category = (s32)TABLE(state)->path_10;                            \
-        State_800FB6F4 *target = player_actor;                                         \
+        PursuerShipTaskState *target = player_actor;                                         \
         if (target == 0) {                                                    \
             (blocked) = 1;                                                    \
         } else {                                                              \
-            Vec3 delta;                                                       \
+            Vec3f delta;                                                       \
             f32 other;                                                        \
             delta.x = (state)->position_038.x - target->position_038.x;       \
             if (delta.x < 0.0f) delta.x = -delta.x;                          \
@@ -1267,7 +1254,7 @@ done:
         }                                                                     \
     } while (0)
 
-#define OWNER_800FB6F4(state) ((Owner_800FB6F4 *)HOST((state)->owner_1C8))
+#define OWNER_800FB6F4(state) ((PursuerShipTaskOwner *)HOST((state)->owner_1C8))
 
 #define ABS_VALUE(value) ((value) < 0.0f ? -(value) : (value))
 
@@ -1300,7 +1287,7 @@ done:
  * Stops when the route's event flag is set. Near the route's end it switches the
  * movement hook to pursuer_steer_toward_ship, starts the record's script once in range, plays the
  * proximity sound and publishes the bearing and the texture's value; elsewhere it
- * uses field_ship_steer_waypoints. State_800FB6F4 0 registers the textures, creates the script state and
+ * uses field_ship_steer_waypoints. PursuerShipTaskState 0 registers the textures, creates the script state and
  * restores the saved block or starts on the path; states 1..3 move along the path; 5
  * waits for the player to leave; 0xFF saves the block (when there is one), releases
  * the textures and destroys the task.
@@ -1309,15 +1296,15 @@ done:
 /* The route table is a count-prefixed word array: words[0] is the index of
  * the last word, and the tail holds the route flag, trigger distances and
  * the end point. */
-static inline u32 *route_table_words(State_800FB6F4 *state)
+static inline u32 *route_table_words(PursuerShipTaskState *state)
 {
     return (u32 *)TABLE(state);
 }
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
-void pursuer_ship_task(Task_800FB6F4 *task)
+void pursuer_ship_task(PursuerShipTaskTask *task)
 {
-    State_800FB6F4 *state = task->payload_24;
+    PursuerShipTaskState *state = task->payload_24;
     u32 *words = route_table_words(state);
     u32 end_index = words[0];
     u32 route_word = words[end_index - 5];
@@ -1333,7 +1320,7 @@ void pursuer_ship_task(Task_800FB6F4 *task)
         task->state_19 = 0xFF;
     } else {
         f32 route_y;
-        Vec3 delta;
+        Vec3f delta;
         f32 other;
 
         if (player_actor == 0) {
@@ -1539,7 +1526,7 @@ void pursuer_ship_task(Task_800FB6F4 *task)
 
     case 1: {
         RouteTable *table;
-        Vec3 direction;
+        Vec3f direction;
         f32 distance;
         f32 speed;
         f32 threshold;
@@ -1609,7 +1596,7 @@ void pursuer_ship_task(Task_800FB6F4 *task)
 
     case 2: {
         RouteTable *table;
-        Vec3 direction;
+        Vec3f direction;
         f32 distance;
         f32 speed;
         s32 blocked;
@@ -1650,7 +1637,7 @@ void pursuer_ship_task(Task_800FB6F4 *task)
 
     case 3: {
         RouteTable *table;
-        Vec3 direction;
+        Vec3f direction;
         f32 distance;
         f32 speed;
         f32 threshold;
@@ -1758,11 +1745,11 @@ void pursuer_ship_task(Task_800FB6F4 *task)
 #define UPDATE_PROXIMITY_800FC8EC(state, blocked)                                      \
     do {                                                                      \
         s32 category = (s32)TABLE(state)->path_10;                            \
-        State_800FB6F4 *target = player_actor;                                         \
+        PursuerShipTaskState *target = player_actor;                                         \
         if (target == 0) {                                                    \
             (blocked) = 1;                                                    \
         } else {                                                              \
-            Vec3 delta;                                                       \
+            Vec3f delta;                                                       \
             f32 other;                                                        \
             delta.x = (state)->position_038.x - target->position_038.x;       \
             if (delta.x < 0.0f) delta.x = -delta.x;                          \
@@ -1784,7 +1771,7 @@ void pursuer_ship_task(Task_800FB6F4 *task)
         }                                                                     \
     } while (0)
 
-#define OWNER_800FC8EC(state) ((Owner_800FC8EC *)HOST((state)->owner_1C8))
+#define OWNER_800FC8EC(state) ((RestartingShipRouteTaskOwner *)HOST((state)->owner_1C8))
 
 /*
  * Departure from the decomp: the actor (the task's
@@ -1800,7 +1787,7 @@ void pursuer_ship_task(Task_800FB6F4 *task)
  * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
- * State_800FB6F4 0 registers the texture list, creates the script state and restores the saved
+ * PursuerShipTaskState 0 registers the texture list, creates the script state and restores the saved
  * block or starts on the path; states 1..3 accelerate, cruise and brake along the path
  * points while the player is near; at the route's end it marks the route bit and,
  * after a 30-tick window, restarts at the first point with the record's heading and
@@ -1809,9 +1796,9 @@ void pursuer_ship_task(Task_800FB6F4 *task)
  */
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
-void restarting_ship_route_task(Task_800FB6F4 *task)
+void restarting_ship_route_task(PursuerShipTaskTask *task)
 {
-    State_800FB6F4 *state = task->payload_24;
+    PursuerShipTaskState *state = task->payload_24;
     u32 table_index = state->table_index_218;
     u32 *table_words = (u32 *)TABLE(state);
     u32 entry_index = (table_words + table_index)[1];
@@ -1888,7 +1875,7 @@ void restarting_ship_route_task(Task_800FB6F4 *task)
 
     case 1: {
         RouteTable *table;
-        Vec3 direction;
+        Vec3f direction;
         f32 distance;
         f32 speed;
         f32 threshold;
@@ -1958,7 +1945,7 @@ void restarting_ship_route_task(Task_800FB6F4 *task)
 
     case 2: {
         RouteTable *table;
-        Vec3 direction;
+        Vec3f direction;
         f32 distance;
         f32 speed;
         s32 blocked;
@@ -1999,7 +1986,7 @@ void restarting_ship_route_task(Task_800FB6F4 *task)
 
     case 3: {
         RouteTable *table;
-        Vec3 direction;
+        Vec3f direction;
         f32 distance;
         f32 speed;
         f32 threshold;
@@ -2130,11 +2117,11 @@ done:
 #define UPDATE_PROXIMITY_800FD63C(state, blocked)                                      \
     do {                                                                      \
         s32 category = (s32)TABLE(state)->path_10;                            \
-        State_800FD63C *target = (*(State_800FD63C * *)&player_actor);                                         \
+        SixStateShipRouteTaskState *target = (*(SixStateShipRouteTaskState * *)&player_actor);                                         \
         if (target == 0) {                                                    \
             (blocked) = 1;                                                    \
         } else {                                                              \
-            Vec3 delta;                                                       \
+            Vec3f delta;                                                       \
             f32 other;                                                        \
             delta.x = (state)->position_038.x - target->position_038.x;       \
             if (delta.x < 0.0f) delta.x = -delta.x;                          \
@@ -2170,16 +2157,16 @@ done:
  * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
- * State_800FD63C 0 registers the texture list, creates the script state and restores the saved
+ * SixStateShipRouteTaskState 0 registers the texture list, creates the script state and restores the saved
  * block or starts on the path; states 1..4 advance the signed waypoint coordinates,
  * accelerate or cap the velocity and mirror the task state; 0xFF saves the block,
  * releases the textures and destroys the task.
  */
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
-void six_state_ship_route_task(Task_800FD63C *task)
+void six_state_ship_route_task(SixStateShipRouteTaskTask *task)
 {
-    State_800FD63C *state = task->payload_24;
+    SixStateShipRouteTaskState *state = task->payload_24;
 
     clip_planes_push();
     fog_near = view_near;
@@ -2260,7 +2247,7 @@ void six_state_ship_route_task(Task_800FD63C *task)
 
     case 1: {
         RouteTable *table;
-        Vec3 direction;
+        Vec3f direction;
         f32 distance;
         f32 speed;
         f32 threshold;
@@ -2330,7 +2317,7 @@ void six_state_ship_route_task(Task_800FD63C *task)
 
     case 2: {
         RouteTable *table;
-        Vec3 direction;
+        Vec3f direction;
         f32 distance;
         f32 speed;
         s32 blocked;
@@ -2371,7 +2358,7 @@ void six_state_ship_route_task(Task_800FD63C *task)
 
     case 3: {
         RouteTable *table;
-        Vec3 direction;
+        Vec3f direction;
         f32 distance;
         f32 speed;
         f32 threshold;
@@ -2472,49 +2459,49 @@ done:
  * Side effects: writes the counter.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 route_counter_advance_in_group(State800FE254 *state)
+s32 route_counter_advance_in_group(FieldActor *state)
 {
-    TableOwner800FE254 *owner;
+    RouteCounterAdvanceInGroupTableOwner *owner;
     u32 *values;
     s32 i;
     s32 base;
     s32 count;
     s32 next;
 
-    owner = ((TableOwner800FE254 *)skies_host_address(state->owner_1C8));
-    base = state->table_index_218 + 1;
+    owner = ((RouteCounterAdvanceInGroupTableOwner *)skies_host_address(state->input));
+    base = state->anim_frame_218 + 1;
     values = ((u32 *)skies_host_address(owner->values_10));
     count = values[base];
 
     if (values[9] == 1) {
-        if (state->direction_214 != 0) {
-            if (state->current_210 == 0) {
-                state->direction_214 = 0;
-                state->current_210 = 1;
+        if (state->direction != 0) {
+            if (state->delay_210 == 0) {
+                state->direction = 0;
+                state->delay_210 = 1;
             } else {
-                state->current_210--;
+                state->delay_210--;
             }
         } else {
-            next = state->current_210 + 1;
+            next = state->delay_210 + 1;
             if ((u32)next == values[14]) {
-                state->direction_214 = 1;
-                state->current_210--;
+                state->direction = 1;
+                state->delay_210--;
             } else {
-                state->current_210 = next;
+                state->delay_210 = next;
             }
         }
     } else {
-        next = state->current_210 + 1;
+        next = state->delay_210 + 1;
         if ((u32)next < values[14]) {
-            state->current_210 = next;
+            state->delay_210 = next;
         } else {
-            state->current_210 = 0;
+            state->delay_210 = 0;
         }
     }
 
     for (i = 0; i < count; i++) {
-        if ((u32)state->current_210 ==
-            ((u32 *)skies_host_address(((TableOwner800FE254 *)skies_host_address(state->owner_1C8))->values_10))[base + i + 1]) {
+        if ((u32)state->delay_210 ==
+            ((u32 *)skies_host_address(((RouteCounterAdvanceInGroupTableOwner *)skies_host_address(state->input))->values_10))[base + i + 1]) {
             return 1;
         }
     }
@@ -2523,7 +2510,7 @@ s32 route_counter_advance_in_group(State800FE254 *state)
 
 /* --- 0x800FE354: aim a ship at its current waypoint --- */
 
-#define CONFIG_800FE354(obj) ((Fn800FE354Config *)HOST(((Fn800FE354Owner *)HOST((obj)->owner_1C8))->field_10))
+#define CONFIG_800FE354(obj) ((FieldShipAimAtWaypointConfig *)HOST(((FieldShipAimAtWaypointOwner *)HOST((obj)->owner_1C8))->field_10))
 
 /*
  * Departure from the decomp: the actor (a
@@ -2542,9 +2529,9 @@ s32 route_counter_advance_in_group(State800FE254 *state)
  */
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
-void field_ship_aim_at_waypoint(Fn800FE354Obj *obj) {
-    Vec3 delta;
-    Vec3 axis;
+void field_ship_aim_at_waypoint(FieldShipAimAtWaypointObj *obj) {
+    Vec3f delta;
+    Vec3f axis;
     f32 length;
     f32 product;
     f32 angle_f;
@@ -2552,7 +2539,7 @@ void field_ship_aim_at_waypoint(Fn800FE354Obj *obj) {
     s32 neg_limit;
     s32 angle;
     s32 no_heading;
-    Fn800FE354Config *config;
+    FieldShipAimAtWaypointConfig *config;
     s32 *points;
     s32 offset;
 
@@ -2644,7 +2631,7 @@ void field_ship_aim_at_waypoint(Fn800FE354Obj *obj) {
 
 /* --- 0x800FE688: steer a pursuer toward the ship with a turn limit --- */
 
-#define CONFIG_800FE688(obj) ((Fn800FE688Config *)HOST(((Fn800FE354Owner *)HOST((obj)->owner_1C8))->field_10))
+#define CONFIG_800FE688(obj) ((PursuerSteerTowardShipConfig *)HOST(((FieldShipAimAtWaypointOwner *)HOST((obj)->owner_1C8))->field_10))
 
 /*
  * Departure from the decomp: the actor (a
@@ -2666,9 +2653,9 @@ void field_ship_aim_at_waypoint(Fn800FE354Obj *obj) {
 /* Mover callback (field_ship_route_saved_task/pursuer_ship_task): turns the heading +0x24C toward
    the player by at most the configured limit, moves the object, then eases
    pitch, sets yaw and filters bank. */
-void pursuer_steer_toward_ship(Fn800FE688Obj *obj) {
-    Vec3 delta;
-    Vec3 axis;
+void pursuer_steer_toward_ship(PursuerSteerTowardShipObj *obj) {
+    Vec3f delta;
+    Vec3f axis;
     f32 length;
     f32 product;
     f32 angle_f;
@@ -2685,10 +2672,10 @@ void pursuer_steer_toward_ship(Fn800FE688Obj *obj) {
     neg_limit = -limit;
 
     if ((*(u32 *)(((unsigned char *)&event_flag_bits) + 0x88) & 0x8000) == 0 &&
-        (*(Fn800FE688Obj * *)&player_actor) != 0 && player_ship_placed != 0) {
-        delta.x = (*(Fn800FE688Obj * *)&player_actor)->position.x - obj->position.x;
-        delta.y = (*(Fn800FE688Obj * *)&player_actor)->position.y - obj->position.y;
-        delta.z = (*(Fn800FE688Obj * *)&player_actor)->position.z - obj->position.z;
+        (*(PursuerSteerTowardShipObj * *)&player_actor) != 0 && player_ship_placed != 0) {
+        delta.x = (*(PursuerSteerTowardShipObj * *)&player_actor)->position.x - obj->position.x;
+        delta.y = (*(PursuerSteerTowardShipObj * *)&player_actor)->position.y - obj->position.y;
+        delta.z = (*(PursuerSteerTowardShipObj * *)&player_actor)->position.z - obj->position.z;
 
         axis.x = (obj->direction_24C.y * delta.z) -
                  (obj->direction_24C.z * delta.y);
@@ -2811,7 +2798,7 @@ void pursuer_steer_toward_ship(Fn800FE688Obj *obj) {
 
 /* --- 0x800FEAF4: steer a ship along its waypoints --- */
 
-#define CONFIG_800FEAF4(obj) ((Fn800FE688Config *)HOST(((Fn800FE354Owner *)HOST((obj)->owner_1C8))->field_10))
+#define CONFIG_800FEAF4(obj) ((PursuerSteerTowardShipConfig *)HOST(((FieldShipAimAtWaypointOwner *)HOST((obj)->owner_1C8))->field_10))
 
 /*
  * Departure from the decomp: the actor (a
@@ -2831,9 +2818,9 @@ void pursuer_steer_toward_ship(Fn800FE688Obj *obj) {
  */
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
-void field_ship_steer_waypoints(Fn800FEAF4Obj *obj) {
-    Vec3 delta;
-    Vec3 axis;
+void field_ship_steer_waypoints(FieldShipSteerWaypointsObj *obj) {
+    Vec3f delta;
+    Vec3f axis;
     f32 length;
     f32 product;
     f32 angle_f;
@@ -2843,7 +2830,7 @@ void field_ship_steer_waypoints(Fn800FEAF4Obj *obj) {
     s32 target_pitch;
     s32 difference;
     s32 no_heading;
-    Fn800FE688Config *config;
+    PursuerSteerTowardShipConfig *config;
     s32 *waypoints;
     s32 waypoint_component;
 
@@ -2980,8 +2967,8 @@ void field_ship_steer_waypoints(Fn800FEAF4Obj *obj) {
 /* Keeps the nearest distance per sound category: categories 3, 4 and 20..24
    map to sound_category_distances[0..6], which field_ambience_task reads and resets to 1000
    each frame. */
-void sound_category_nearest_distance(s32 arg0, f32 arg1) {
-    switch (arg0) {
+void sound_category_nearest_distance(s32 category, f32 arg1) {
+    switch (category) {
     case 3:
         if ((f32)sound_category_distances[0] < arg1) {
             arg1 = (f32)sound_category_distances[0];

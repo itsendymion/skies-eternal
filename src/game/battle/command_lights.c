@@ -18,12 +18,6 @@ typedef unsigned int u32;
 typedef float f32;
 typedef double f64;
 
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-
 typedef struct Color4 {
     u8 r;
     u8 g;
@@ -62,7 +56,7 @@ typedef struct Task {
     void *payload_24;
 } Task;
 
-typedef struct Fn8004E474Owner {
+typedef struct BattleExpandingRingTaskOwner {
     u8 pad_00[0x06];
     s16 flags_06;
     u8 pad_08[0x08];
@@ -70,17 +64,9 @@ typedef struct Fn8004E474Owner {
     u8 pad_12[0x02];
     s32 value_14;
     f32 rate_18;
-} Fn8004E474Owner;
+} BattleExpandingRingTaskOwner;
 
-typedef struct Fn8004E474Record {
-    u8 kind_00;
-    u8 pad_01[0x59];
-    u8 kind_5A;
-    u8 pad_5B[0x91];
-    s32 flags_EC;
-} Fn8004E474Record;
-
-typedef struct Fn8004E474Payload {
+typedef struct BattleExpandingRingTaskPayload {
     u16 frame_00;
     u8 pad_02[0x02];
     GuestPtr object_04;
@@ -92,27 +78,21 @@ typedef struct Fn8004E474Payload {
     f32 radius_28;
     GuestPtr owner_2C;
     u8 pad_30[0x1C];
-    Fn8004E474Record *record_4C;
-} Fn8004E474Payload;
+    BattleState *record_4C;
+} BattleExpandingRingTaskPayload;
 
-typedef struct Fn8004E474Node {
+typedef struct BattleExpandingRingTaskNode {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn8004E474Payload *payload_24;
-} Fn8004E474Node;
+    BattleExpandingRingTaskPayload *payload_24;
+} BattleExpandingRingTaskNode;
 
-typedef struct Entity {
-    s8 id;
-    u8 pad01[0x163];
-    f32 value;
-} Entity;
-
-typedef struct Owner_8004E7F0 {
+typedef struct BattleCameraPathEffectTaskOwner {
     u8 pad00[8];
     void *resource;
-} Owner_8004E7F0;
+} BattleCameraPathEffectTaskOwner;
 
 typedef struct Payload {
     u8 pad00[0x10];
@@ -178,10 +158,6 @@ typedef struct Work {
 } Work;
 
 typedef struct {
-    float x, y, z;
-} Vec3;
-
-typedef struct {
     u8 pad_00[0x14];
     s16 start_14;
     s16 finish_16;
@@ -189,8 +165,8 @@ typedef struct {
     s16 second_duration_1A;
     s16 resource_index_1C;
     u8 pad_1E[2];
-    Vec3 first_source_20;
-    Vec3 second_source_2C;
+    Vec3f first_source_20;
+    Vec3f second_source_2C;
     s16 jitter_start_38;
     s16 jitter_end_3A;
     float jitter_scale_3C;
@@ -201,35 +177,35 @@ typedef struct {
 
 typedef struct {
     u8 pad_00[0x0C];
-    Vec3 first_0C;
+    Vec3f first_0C;
     u8 pad_18[0x18];
-    Vec3 second_30;
-    Vec3 third_3C;
+    Vec3f second_30;
+    Vec3f third_3C;
 } EffectObject;
 
 typedef struct {
     s16 frame_00;
     s16 jitter_frame_02;
     u8 pad_04[4];
-    Vec3 first_step_08;
-    Vec3 second_step_14;
-    Vec3 third_step_20;
-    Vec3 first_value_2C;
-    Vec3 second_value_38;
-    Vec3 third_value_44;
-    Vec3 second_target_50;
-    Vec3 first_target_5C;
-    Vec3 third_target_68;
-    Vec3 third_default_74;
+    Vec3f first_step_08;
+    Vec3f second_step_14;
+    Vec3f third_step_20;
+    Vec3f first_value_2C;
+    Vec3f second_value_38;
+    Vec3f third_value_44;
+    Vec3f second_target_50;
+    Vec3f first_target_5C;
+    Vec3f third_target_68;
+    Vec3f third_default_74;
     u8 control_80;
     u8 pad_81[3];
     u32 control_flags_84;
     s16 resource_index_88;
     u8 pad_8A[2];
-    Vec3 control_third_8C;
+    Vec3f control_third_8C;
     u8 pad_98[0x18];
-    Vec3 control_first_B0;
-    Vec3 control_second_BC;
+    Vec3f control_first_B0;
+    Vec3f control_second_BC;
     u8 pad_C8[0x1C];
     int owns_resource_E4;
     u32 resource_state_E8;
@@ -242,11 +218,11 @@ typedef struct {
     u8 state_19;
     u8 pad_1A[0x0A];
     EffectWork *work_24;
-} Task_8004EEF0;
+} BattleCommandStageLightTaskTask;
 
 typedef struct {
     float values[3];
-} Vec3_8004F868;
+} BattleCommandPointLightTaskVec3;
 
 typedef struct {
     u8 pad_00[0x10];
@@ -257,10 +233,10 @@ typedef struct {
     s16 second_duration_1A;
     s16 argument_1C;
     u8 pad_1E[2];
-    Vec3_8004F868 source_20;
+    BattleCommandPointLightTaskVec3 source_20;
     s16 resource_index_2C;
     u8 pad_2E[2];
-    Vec3_8004F868 target_30;
+    BattleCommandPointLightTaskVec3 target_30;
     float base_first_3C;
     float base_second_40;
     s16 vector_jitter_start_44;
@@ -281,7 +257,7 @@ typedef struct {
     float second_ramp_68;
     s16 second_ramp_start_6C;
     s16 second_ramp_end_6E;
-} EffectConfig_8004F868;
+} BattleCommandPointLightTaskEffectConfig;
 
 typedef struct {
     u8 mode_00;
@@ -289,9 +265,9 @@ typedef struct {
     u32 flags_04;
     s16 resource_index_08;
     u8 pad_0A[2];
-    Vec3_8004F868 first_0C;
+    BattleCommandPointLightTaskVec3 first_0C;
     u8 pad_18[0x18];
-    Vec3_8004F868 second_30;
+    BattleCommandPointLightTaskVec3 second_30;
     u8 pad_3C[0x0C];
     float first_scalar_48;
     float second_scalar_4C;
@@ -304,43 +280,25 @@ typedef struct {
     GuestPtr context_04;
     GuestPtr transform_08;
     u8 pad_0C[4];
-    Vec3_8004F868 step_10;
-    Vec3_8004F868 source_1C;
-    Vec3_8004F868 current_28;
+    BattleCommandPointLightTaskVec3 step_10;
+    BattleCommandPointLightTaskVec3 source_1C;
+    BattleCommandPointLightTaskVec3 current_28;
     float base_first_34;
     float base_second_38;
     EffectControl control_3C;
     u8 pad_A0[8];
     GuestPtr config_A8;
-} EffectWork_8004F868;
+} BattleCommandPointLightTaskEffectWork;
 
 typedef struct {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    EffectWork_8004F868 *work_24;
-} Task_8004F868;
+    BattleCommandPointLightTaskEffectWork *work_24;
+} BattleCommandPointLightTaskTask;
 
-typedef struct Fn8004FF8CState {
-    s8 index_00;
-    u8 pad_01[3];
-    s8 alternate_index_04;
-    u8 pad_05[0xE7];
-    u32 status_EC;
-    u32 flags_F0;
-    u8 pad_F4[0x70];
-    f32 intensity_164;
-    u8 pad_168[0xA0];
-    f32 alternate_intensity_208;
-} Fn8004FF8CState;
-
-typedef struct Fn8004FF8CInner {
-    u8 pad_00[0x4C];
-    Fn8004FF8CState *state_4C;
-} Fn8004FF8CInner;
-
-typedef struct Fn8004FF8CResource {
+typedef struct BattleCommandCharaFadeTaskResource {
     u8 pad_00[6];
     s16 flags_06;
     u8 pad_08[8];
@@ -352,9 +310,9 @@ typedef struct Fn8004FF8CResource {
     s16 width_1A;
     s16 height_1C;
     u16 flags_1E;
-} Fn8004FF8CResource;
+} BattleCommandCharaFadeTaskResource;
 
-typedef struct Fn8004FF8CPayload {
+typedef struct BattleCommandCharaFadeTaskPayload {
     u16 timer_00;
     u8 pad_02[2];
     GuestPtr owner_04;
@@ -369,17 +327,17 @@ typedef struct Fn8004FF8CPayload {
     } selection;
     u8 pad_1E[2];
     GuestPtr resource_20;
-} Fn8004FF8CPayload;
+} BattleCommandCharaFadeTaskPayload;
 
-typedef struct Fn8004FF8CTask {
+typedef struct BattleCommandCharaFadeTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn8004FF8CPayload *payload_24;
-} Fn8004FF8CTask;
+    BattleCommandCharaFadeTaskPayload *payload_24;
+} BattleCommandCharaFadeTaskTask;
 
-typedef struct Fn800506B0State {
+typedef struct BattleCommandRanbuHaichiTaskState {
     s8 index_00;
     char pad_01[3];
     s8 index_04;
@@ -388,23 +346,23 @@ typedef struct Fn800506B0State {
     char pad_08[0xE4];
     u32 flags_EC;
     u32 flags_F0;
-} Fn800506B0State;
+} BattleCommandRanbuHaichiTaskState;
 
-typedef struct Fn800506B0Inner {
+typedef struct BattleCommandRanbuHaichiTaskInner {
     char pad_00[0x1C];
     Vec3f position_1C;
     char pad_28[4];
     u32 value_2C;
     char pad_30[0x1C];
-    Fn800506B0State *state_4C;
-} Fn800506B0Inner;
+    BattleCommandRanbuHaichiTaskState *state_4C;
+} BattleCommandRanbuHaichiTaskInner;
 
-typedef struct Fn800506B0Object {
+typedef struct BattleCommandRanbuHaichiTaskObject {
     char pad_00[0x24];
-    Fn800506B0Inner *inner_24;
-} Fn800506B0Object;
+    BattleCommandRanbuHaichiTaskInner *inner_24;
+} BattleCommandRanbuHaichiTaskObject;
 
-typedef struct Fn800506B0Target {
+typedef struct BattleCommandRanbuHaichiTaskTarget {
     char pad_00[6];
     s16 flags_06;
     char pad_08[8];
@@ -414,9 +372,9 @@ typedef struct Fn800506B0Target {
     f32 scale_20;
     Vec3f position_24;
     f32 scale_30;
-} Fn800506B0Target;
+} BattleCommandRanbuHaichiTaskTarget;
 
-typedef struct Fn800506B0Payload {
+typedef struct BattleCommandRanbuHaichiTaskPayload {
     u16 count_00;
     char pad_02[2];
     GuestPtr object_04;
@@ -427,41 +385,41 @@ typedef struct Fn800506B0Payload {
     int value_28;
     GuestPtr target_2C;
     s8 mode_30;
-} Fn800506B0Payload;
+} BattleCommandRanbuHaichiTaskPayload;
 
-typedef struct Fn800506B0Node {
+typedef struct BattleCommandRanbuHaichiTaskNode {
     char pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     char pad_1A[0xA];
-    Fn800506B0Payload *payload_24;
-} Fn800506B0Node;
+    BattleCommandRanbuHaichiTaskPayload *payload_24;
+} BattleCommandRanbuHaichiTaskNode;
 
-typedef struct Fn80050B88Config {
+typedef struct BattleCommandStageColorTaskConfig {
     u8 pad_00[0x10];
     s16 first_start_10;
     s16 first_duration_12;
     s16 second_start_14;
     s16 second_duration_16;
     f32 initial_18;
-} Fn80050B88Config;
+} BattleCommandStageColorTaskConfig;
 
-typedef struct Fn80050B88Payload {
+typedef struct BattleCommandStageColorTaskPayload {
     u16 frame_00;
     u8 pad_02[6];
     f32 step_08;
     GuestPtr config_0C;
-} Fn80050B88Payload;
+} BattleCommandStageColorTaskPayload;
 
-typedef struct Fn80050B88Task {
+typedef struct BattleCommandStageColorTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn80050B88Payload *payload_24;
-} Fn80050B88Task;
+    BattleCommandStageColorTaskPayload *payload_24;
+} BattleCommandStageColorTaskTask;
 
-typedef struct Fn80050DB0Data {
+typedef struct BattleCommandTimedActorSelectionTaskData {
     u8 pad_00[0x6];
     s16 flags_06;
     u8 pad_08[0x8];
@@ -473,63 +431,57 @@ typedef struct Fn80050DB0Data {
     u8 mode_18;
     u8 pad_19[0x3];
     u32 flags_1C;
-} Fn80050DB0Data;
+} BattleCommandTimedActorSelectionTaskData;
 
-typedef struct Fn80050DB0Payload {
+typedef struct BattleCommandTimedActorSelectionTaskPayload {
     s16 timer_00;
     u8 pad_02[0x2];
     void *owner_04;
-    Fn80050DB0Data *data_08;
-} Fn80050DB0Payload;
+    BattleCommandTimedActorSelectionTaskData *data_08;
+} BattleCommandTimedActorSelectionTaskPayload;
 
-typedef struct Fn80050DB0Node {
+typedef struct BattleCommandTimedActorSelectionTaskNode {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn80050DB0Payload *payload_24;
-} Fn80050DB0Node;
+    BattleCommandTimedActorSelectionTaskPayload *payload_24;
+} BattleCommandTimedActorSelectionTaskNode;
 
-typedef struct Fn80050DB0OwnerArg {
+typedef struct BattleCommandTimedActorSelectionTaskOwnerArg {
     u8 pad_00[0x38];
     void *value_30;
-} Fn80050DB0OwnerArg;
+} BattleCommandTimedActorSelectionTaskOwnerArg;
 
-typedef struct Fn80050DB0Inner {
+typedef struct BattleCommandTimedActorSelectionTaskInner {
     u8 pad_00[0x10];
     GuestPtr arg_10;
     u8 pad_14[0x38];
     void *context_4C;
-} Fn80050DB0Inner;
+} BattleCommandTimedActorSelectionTaskInner;
 
-typedef struct Fn80050DB0Owner {
+typedef struct BattleCommandTimedActorSelectionTaskOwner {
     u8 pad_00[0x24];
-    Fn80050DB0Inner *inner_24;
-} Fn80050DB0Owner;
+    BattleCommandTimedActorSelectionTaskInner *inner_24;
+} BattleCommandTimedActorSelectionTaskOwner;
 
-typedef struct Fn80050DB0Context {
-    s8 id_00;
-    u8 pad_01[0xEB];
-    u32 flags_EC;
-} Fn80050DB0Context;
-
-typedef struct Fn80050DB0ScratchContext {
+typedef struct BattleCommandTimedActorSelectionTaskScratchContext {
     u8 pad_00[0xEC];
     u32 flags_EC;
-} Fn80050DB0ScratchContext;
+} BattleCommandTimedActorSelectionTaskScratchContext;
 
-typedef struct Fn80050DB0Sequence {
+typedef struct BattleCommandTimedActorSelectionTaskSequence {
     u8 pad_00[0x8];
     u32 flags_08;
     u8 pad_0C[0xC];
     s32 status_18;
     float progress_1C;
-} Fn80050DB0Sequence;
+} BattleCommandTimedActorSelectionTaskSequence;
 
-_Static_assert(__builtin_offsetof(Fn8004E474Payload, probe_1C) == 0x1C, "the object shape keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn8004E474Payload, owner_2C) == 0x2C, "retail +0x2C");
-_Static_assert(__builtin_offsetof(Fn8004E474Payload, record_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn8004E474Node, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleExpandingRingTaskPayload, probe_1C) == 0x1C, "the object shape keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleExpandingRingTaskPayload, owner_2C) == 0x2C, "retail +0x2C");
+_Static_assert(__builtin_offsetof(BattleExpandingRingTaskPayload, record_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleExpandingRingTaskNode, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
 _Static_assert(__builtin_offsetof(Payload, position) == 0x1C, "the position is retail +0x1C of the model reference");
 _Static_assert(__builtin_offsetof(Payload, flags) == 0x3C, "retail +0x3C");
 _Static_assert(__builtin_offsetof(Payload, extension) == 0x50, "the work record is the battle object's host pointer at +0x50");
@@ -541,25 +493,23 @@ _Static_assert(__builtin_offsetof(Work, animation) == 0x88, "retail +0x88");
 _Static_assert(sizeof(Work) == 0xC4, "the work record is 0xC4 retail bytes (battle_command_start_camera_path_effect)");
 _Static_assert(sizeof(EffectWork) == 0xF0, "battle_command_stage_light_start allocates the payload at 0xF0 retail bytes");
 _Static_assert(__builtin_offsetof(EffectWork, control_80) == 0x80, "the payload keeps retail offsets");
-_Static_assert(__builtin_offsetof(Task_8004EEF0, work_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleCommandStageLightTaskTask, work_24) == 0x28, "slot 0 of the host task header (task.h)");
 _Static_assert(sizeof(EffectControl) == 0x64, "the light control block is 0x64 retail bytes");
-_Static_assert(sizeof(EffectWork_8004F868) == 0xAC, "battle_command_point_light_start allocates the payload at 0xAC retail bytes");
-_Static_assert(__builtin_offsetof(Task_8004F868, work_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(sizeof(Fn8004FF8CPayload) == 0x24, "battle_command_chara_fade_start allocates the payload at 0x24 retail bytes");
-_Static_assert(__builtin_offsetof(Fn8004FF8CState, alternate_intensity_208) == 0x208, "the battle state keeps retail layout");
-_Static_assert(__builtin_offsetof(Fn8004FF8CInner, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn8004FF8CTask, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(Fn800506B0Payload, mode_30) == 0x30, "the payload keeps retail offsets (battle_command_ranbu_haichi_start allocates 0x34)");
-_Static_assert(__builtin_offsetof(Fn800506B0Inner, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn800506B0Object, inner_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(Fn800506B0Node, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(sizeof(Fn80050B88Payload) == 0x10, "battle_command_stage_color_start allocates the payload at 0x10 retail bytes");
-_Static_assert(__builtin_offsetof(Fn80050B88Task, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(Fn80050DB0OwnerArg, value_30) == __builtin_offsetof(BattleResourceNode, table_38), "BattleResourceNode");
-_Static_assert(__builtin_offsetof(Fn80050DB0Inner, context_4C) == 0x50, "the battle state is host +0x50");
-_Static_assert(__builtin_offsetof(Fn80050DB0Owner, inner_24) == __builtin_offsetof(SkiesTask, slots),
+_Static_assert(sizeof(BattleCommandPointLightTaskEffectWork) == 0xAC, "battle_command_point_light_start allocates the payload at 0xAC retail bytes");
+_Static_assert(__builtin_offsetof(BattleCommandPointLightTaskTask, work_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(sizeof(BattleCommandCharaFadeTaskPayload) == 0x24, "battle_command_chara_fade_start allocates the payload at 0x24 retail bytes");
+_Static_assert(__builtin_offsetof(BattleCommandCharaFadeTaskTask, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleCommandRanbuHaichiTaskPayload, mode_30) == 0x30, "the payload keeps retail offsets (battle_command_ranbu_haichi_start allocates 0x34)");
+_Static_assert(__builtin_offsetof(BattleCommandRanbuHaichiTaskInner, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleCommandRanbuHaichiTaskObject, inner_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleCommandRanbuHaichiTaskNode, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(sizeof(BattleCommandStageColorTaskPayload) == 0x10, "battle_command_stage_color_start allocates the payload at 0x10 retail bytes");
+_Static_assert(__builtin_offsetof(BattleCommandStageColorTaskTask, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleCommandTimedActorSelectionTaskOwnerArg, value_30) == __builtin_offsetof(BattleResourceNode, table_38), "BattleResourceNode");
+_Static_assert(__builtin_offsetof(BattleCommandTimedActorSelectionTaskInner, context_4C) == 0x50, "the battle state is host +0x50");
+_Static_assert(__builtin_offsetof(BattleCommandTimedActorSelectionTaskOwner, inner_24) == __builtin_offsetof(SkiesTask, slots),
                "the battle object is slot 0 of the host task header");
-_Static_assert(__builtin_offsetof(Fn80050DB0Node, payload_24) == __builtin_offsetof(SkiesTask, slots),
+_Static_assert(__builtin_offsetof(BattleCommandTimedActorSelectionTaskNode, payload_24) == __builtin_offsetof(SkiesTask, slots),
                "the payload is slot 0 of the host task header");
 
 extern Vec3f battle_ring_origin;
@@ -574,9 +524,9 @@ extern Node *lbl_80347394;
 extern void battle_match_dispatch_list_nodes(void *object, s32 arg1, s32 arg2, void *arg3, void *arg4);
 extern void battle_match_dispatch_temporary_selectors(void *object, s32 arg1, s32 arg2, void *arg3);
 extern void battle_actors_clear_hidden_flag(s8 *indices, s8 mode, s32 count);
-extern void battle_actors_zero_speed_not_listed(s8 *indices);
-extern void battle_actors_limit_speed_overwrite(s8 id, s32 value);
-extern void battle_actor_stop(s16 id, s32 value);
+extern void battle_characters_unfade_not_listed(s8 *indices);
+extern void battle_characters_set_fade_near_eye(s8 id, s32 value);
+extern void battle_character_unfade(s16 id, s32 value);
 extern s32 battle_key_animation_step_two_stream(Animation *animation);
 extern void battle_camera_release_body(u8 kind, void *work);
 extern void battle_camera_install_body(u8 kind, void *work);
@@ -584,22 +534,22 @@ extern s32 battle_object_is_ma_model(SkiesTask *object);
 extern s32 battle_grid_scan_for_tile_with_fallback(SkiesTask *owner, s8 state_offset, s8 mode, s16 index, s16 width, s16 height);
 extern s8 battle_grid_character_at(void *, s32);
 extern s32 battle_point_xz_within_67_5(Vec3f *probe);
-extern void battle_character_finish_history_entry(Fn8004E474Record *record);
+extern void battle_character_finish_history_entry(BattleState *record);
 extern void battle_character_last_node_position(Node *node, Vec3f *out);
 extern s32 battle_characters_on_opposite_sides(s8 index, SkiesTask *owner);
 extern s32 battle_object_copy_registry_position(void *, void *);
 extern Node *battle_character_resolve_partner(Node *node);
 extern void battle_character_aim_at_last_node(const void *source, void *destination, void *context);
 extern void battle_object_local_to_world(Vec3f *in, Vec3f *out, Node *node);
-extern void battle_actor_effective_mode(Fn8004E474Node *node, s16 *x, s16 *y);
-extern void battle_object_prepare_update(Fn8004E474Node *node, s32 x, s32 y, s32 flag);
+extern void battle_actor_effective_mode(BattleExpandingRingTaskNode *node, s16 *x, s16 *y);
+extern void battle_object_prepare_update(BattleExpandingRingTaskNode *node, s32 x, s32 y, s32 flag);
 extern SkiesTask *battle_character_find_by_id_or_first(s8 index);
 extern void battle_actor_resolve_queued_actions_second(void *object);
 extern void battle_actor_apply_action_event(void *object, u8 index);
 extern void battle_availability_bit_clear_if_inactive(s32 id);
 extern s32 battle_draw_coloured_line(void *, void *, void *, void *);
 extern s32 battle_model_reference_draw_with_motion(void *, s32, void *, void *, f32);
-extern int battle_command_task_abort_check(EffectConfig_8004F868 *config, u8 *state);
+extern int battle_command_task_abort_check(BattleCommandPointLightTaskEffectConfig *config, u8 *state);
 extern s32 battle_effect_render_context_init(void *, f32, s32, void *);
 extern s32 battle_effect_attachment_matrix_free(s32, void *, s16, void *);
 extern s32 battle_effect_attachment_matrix_create(s32, void *, s16, void *);
@@ -611,7 +561,7 @@ extern void battle_light_registry_set_value(s16 index, int value);
 extern int battle_light_registry_get_value(s16 index);
 extern EffectObject *battle_descriptor_registry_entry(s16 index);
 extern void battle_effect_channels_apply(void *control);
-extern void battle_descriptor_registry_slot_init(s16 index, void *control, Task_8004EEF0 *task);
+extern void battle_descriptor_registry_slot_init(s16 index, void *control, BattleCommandStageLightTaskTask *task);
 extern s32 battle_model_record_read_chunk_value(void *, s32 *, u32, s32);
 extern void battle_mld_file_id_release(s32 resourceId);
 extern s32 battle_mld_add_reference(s32 count);
@@ -630,16 +580,16 @@ extern s32 render_texture_select_list(void *);
 extern void *memset(void *destination, int value, unsigned int size);
 
 void battle_command_draqma_hand_task(Task *task);
-void battle_expanding_ring_task(Fn8004E474Node *node);
+void battle_expanding_ring_task(BattleExpandingRingTaskNode *node);
 void battle_camera_path_effect_task(Node *task);
-void battle_command_stage_light_task(Task_8004EEF0 *task);
+void battle_command_stage_light_task(BattleCommandStageLightTaskTask *task);
 void vec3_interpolation_deltas( void *context, f32 *result, f32 *value, f32 *source, int count_wide, int mode_wide );
 void battle_command_light_default_vector(Vec3f* vector);
-void battle_command_point_light_task(Task_8004F868 *task);
-void battle_command_chara_fade_task(Fn8004FF8CTask *task);
+void battle_command_point_light_task(BattleCommandPointLightTaskTask *task);
+void battle_command_chara_fade_task(BattleCommandCharaFadeTaskTask *task);
 void battle_command_ranbu_haichi_task(void *arg0);
-void battle_command_stage_color_task(Fn80050B88Task *task);
-void battle_command_timed_actor_selection_task(Fn80050DB0Node *node);
+void battle_command_stage_color_task(BattleCommandStageColorTaskTask *task);
+void battle_command_timed_actor_selection_task(BattleCommandTimedActorSelectionTaskNode *node);
 void battle_field_bootstrap_state_reset(void);
 
 /* --- 0x8004DE48: per-frame handler of the "DRAQMA HAND" command task --- */
@@ -951,9 +901,9 @@ finish:
 
 /* --- 0x8004E474: per-frame handler of an expanding ring that selects the targets it reaches --- */
 
-#define OBJECT(payload) ((struct Fn8004E474Node *)HOST((payload)->object_04))
+#define OBJECT(payload) ((struct BattleExpandingRingTaskNode *)HOST((payload)->object_04))
 
-#define PARAMS(payload) ((Fn8004E474Owner *)HOST((payload)->owner_2C))
+#define PARAMS(payload) ((BattleExpandingRingTaskOwner *)HOST((payload)->owner_2C))
 
 /*
  * Departure from the decomp: the payload keeps the retail object shape
@@ -974,10 +924,10 @@ finish:
  * (battle_state + 0x1CC).
  */
 
-void battle_expanding_ring_task(Fn8004E474Node *node)
+void battle_expanding_ring_task(BattleExpandingRingTaskNode *node)
 {
-    Fn8004E474Payload *payload;
-    Fn8004E474Record *record;
+    BattleExpandingRingTaskPayload *payload;
+    BattleState *record;
     Vec3f origin;
     s16 i;
     s8 kind;
@@ -1013,24 +963,24 @@ void battle_expanding_ring_task(Fn8004E474Node *node)
             node->state_19 = 250;
         }
         for (i = 0; i < 12; i++) {
-            Fn8004E474Node *other = (Fn8004E474Node *)battle_character_tasks[i];
+            BattleExpandingRingTaskNode *other = (BattleExpandingRingTaskNode *)battle_character_tasks[i];
             if (other != 0) {
-                Fn8004E474Record *target;
+                BattleState *target;
                 origin = battle_ring_origin;
                 target = other->payload_24->record_4C;
-                if (((s32 (*)(u8, Fn8004E474Node *))battle_characters_on_opposite_sides)(target->kind_00, OBJECT(payload)) != 0) {
+                if (((s32 (*)(u8, BattleExpandingRingTaskNode *))battle_characters_on_opposite_sides)(target->slot_unsigned, OBJECT(payload)) != 0) {
                     if (battle_distance_3d(&origin, &other->payload_24->probe_1C) < payload->radius_28) {
                         for (j = 0; j < 12; j++) {
                             kind = payload->kinds_08[j];
                             if (kind < 0) {
-                                payload->kinds_08[j] = target->kind_00;
-                                record->kind_5A = target->kind_00;
+                                payload->kinds_08[j] = target->slot_unsigned;
+                                record->byte_5A = target->slot_unsigned;
                                 record->flags_EC |= 0x80;
                                 battle_object_prepare_update(OBJECT(payload), payload->x_16, payload->y_18, PARAMS(payload)->value_14 >= 0);
                                 record->flags_EC &= ~0x80;
                                 break;
                             }
-                            if (kind == (s8)target->kind_00) {
+                            if (kind == (s8)target->slot_unsigned) {
                                 break;
                             }
                         }
@@ -1147,14 +1097,14 @@ void battle_camera_path_effect_task(Node *task) {
             variant = 0;
         }
         streamIndex = variant * 2;
-        if (((s32 (*)(void *, void *, s16, s32))battle_model_record_read_chunk_value)(((Owner_8004E7F0 *)HOST(payload->owner))->resource, &work->animation.first, streamIndex, 0) == 0) {
+        if (((s32 (*)(void *, void *, s16, s32))battle_model_record_read_chunk_value)(((BattleCameraPathEffectTaskOwner *)HOST(payload->owner))->resource, &work->animation.first, streamIndex, 0) == 0) {
             task->state = 250;
             return;
         }
         {
             /* skies: unprototyped battle_model_record_read_chunk_value() dropped */
 
-            if (((s32 (*)(void *, void *, s16, s32))battle_model_record_read_chunk_value)(((Owner_8004E7F0 *)HOST(payload->owner))->resource, &work->animation.second,
+            if (((s32 (*)(void *, void *, s16, s32))battle_model_record_read_chunk_value)(((BattleCameraPathEffectTaskOwner *)HOST(payload->owner))->resource, &work->animation.second,
                             (s16)streamIndex + 1, 0) == 0) {
                 task->state = 250;
                 return;
@@ -1201,12 +1151,12 @@ void battle_camera_path_effect_task(Node *task) {
         case 1:
         case 3:
         case 5:
-            work->id = ((Entity *)battle_character_resolve_partner(WORK_ORIGIN(work))->payload->extension)->id;
+            work->id = ((BattleState *)battle_character_resolve_partner(WORK_ORIGIN(work))->payload->extension)->slot;
             break;
         case 0:
         case 4:
         case 6:
-            work->id = ((Entity *)WORK_ORIGIN(work)->payload->extension)->id;
+            work->id = ((BattleState *)WORK_ORIGIN(work)->payload->extension)->slot;
             break;
         case 2:
             work->id = -1;
@@ -1252,21 +1202,21 @@ void battle_camera_path_effect_task(Node *task) {
             direction_angles_from_a_to_b(&work->delta, &work->second, &work->first);
         }
         if (!(battle_state.flags & 0x20000)) {
-            battle_actors_limit_speed_overwrite((s8)work->id, -1);
-            battle_actor_stop(work->id, 0);
+            battle_characters_set_fade_near_eye((s8)work->id, -1);
+            battle_character_unfade(work->id, 0);
             if (WORK_CONFIG(work)->flags & 0x20) {
                 switch (WORK_CONFIG(work)->mode) {
                 case 0:
                 case 4:
                 case 6:
-                    ((Entity *)WORK_ORIGIN(work)->payload->extension)->value = 0.0f;
+                    ((BattleState *)WORK_ORIGIN(work)->payload->extension)->fade = 0.0f;
                     break;
                 case 1:
                 case 3:
                 case 5: {
                     Node *parent = battle_character_resolve_partner(WORK_ORIGIN(work));
 
-                    ((Entity *)parent->payload->extension)->value = 0.0f;
+                    ((BattleState *)parent->payload->extension)->fade = 0.0f;
                     break;
                 }
                 case 2:
@@ -1280,7 +1230,7 @@ void battle_camera_path_effect_task(Node *task) {
         task->state = 5;
     case 5:
         if (lbl_80347394 == 0) {
-            battle_availability_bit_clear_if_inactive(((Entity *)WORK_ORIGIN(work)->payload->extension)->id);
+            battle_availability_bit_clear_if_inactive(((BattleState *)WORK_ORIGIN(work)->payload->extension)->slot);
         }
         battle_mld_file_id_release(WORK_CONFIG(work)->resourceId);
         battle_camera_release_body(1, work);
@@ -1297,7 +1247,7 @@ void battle_camera_path_effect_task(Node *task) {
 
     work->frame++;
     if (work->frame < WORK_CONFIG(work)->end && lbl_80347394 == 0) {
-        battle_slot_wait_bits |= 1U << ((Entity *)WORK_ORIGIN(work)->payload->extension)->id;
+        battle_slot_wait_bits |= 1U << ((BattleState *)WORK_ORIGIN(work)->payload->extension)->slot;
     }
     battle_command_task_abort_check(WORK_CONFIG(work), &task->state);
 }
@@ -1322,7 +1272,7 @@ void battle_camera_path_effect_task(Node *task) {
  * each frame.
  */
 
-void battle_command_stage_light_task(Task_8004EEF0 *task)
+void battle_command_stage_light_task(BattleCommandStageLightTaskTask *task)
 {
     EffectWork *work = task->work_24;
     EffectConfig *config = (EffectConfig *)HOST(work->config_EC);
@@ -1363,15 +1313,15 @@ void battle_command_stage_light_task(Task_8004EEF0 *task)
                 battle_light_registry_set_value(index, 1);
                 object = battle_descriptor_registry_entry(index);
                 if (config->first_duration_18 != 0) {
-                    ((void (*)(EffectObject *, Vec3 *, Vec3 *, const Vec3 *, s16, signed char))vec3_interpolation_deltas)(object, &work->second_step_14,
+                    ((void (*)(EffectObject *, Vec3f *, Vec3f *, const Vec3f *, s16, signed char))vec3_interpolation_deltas)(object, &work->second_step_14,
                                 &work->second_value_38,
                                 &config->second_source_2C,
                                 config->first_duration_18, 0);
-                    ((void (*)(EffectObject *, Vec3 *, Vec3 *, const Vec3 *, s16, signed char))vec3_interpolation_deltas)(object, &work->first_step_08,
+                    ((void (*)(EffectObject *, Vec3f *, Vec3f *, const Vec3f *, s16, signed char))vec3_interpolation_deltas)(object, &work->first_step_08,
                                 &work->first_value_2C,
                                 &config->first_source_20,
                                 config->first_duration_18, 1);
-                    ((void (*)(EffectObject *, Vec3 *, Vec3 *, const Vec3 *, s16, signed char))vec3_interpolation_deltas)(object, &work->third_step_20,
+                    ((void (*)(EffectObject *, Vec3f *, Vec3f *, const Vec3f *, s16, signed char))vec3_interpolation_deltas)(object, &work->third_step_20,
                                 &work->third_value_44, &work->third_default_74,
                                 config->first_duration_18, 2);
                 } else {
@@ -1393,15 +1343,15 @@ void battle_command_stage_light_task(Task_8004EEF0 *task)
             work->owns_resource_E4 = 0;
             battle_descriptor_registry_slot_init(index, &work->control_80, task);
             if (config->first_duration_18 != 0) {
-                ((void (*)(EffectObject *, Vec3 *, Vec3 *, const Vec3 *, s16, signed char))vec3_interpolation_deltas)(0, &work->second_step_14,
+                ((void (*)(EffectObject *, Vec3f *, Vec3f *, const Vec3f *, s16, signed char))vec3_interpolation_deltas)(0, &work->second_step_14,
                             &work->second_value_38,
                             &config->second_source_2C,
                             config->first_duration_18, 0);
-                ((void (*)(EffectObject *, Vec3 *, Vec3 *, const Vec3 *, s16, signed char))vec3_interpolation_deltas)(0, &work->first_step_08,
+                ((void (*)(EffectObject *, Vec3f *, Vec3f *, const Vec3f *, s16, signed char))vec3_interpolation_deltas)(0, &work->first_step_08,
                             &work->first_value_2C,
                             &config->first_source_20,
                             config->first_duration_18, 1);
-                ((void (*)(EffectObject *, Vec3 *, Vec3 *, const Vec3 *, s16, signed char))vec3_interpolation_deltas)(0, &work->third_step_20,
+                ((void (*)(EffectObject *, Vec3f *, Vec3f *, const Vec3f *, s16, signed char))vec3_interpolation_deltas)(0, &work->third_step_20,
                             &work->third_value_44, &work->third_default_74,
                             config->first_duration_18, 2);
             } else {
@@ -1440,23 +1390,23 @@ void battle_command_stage_light_task(Task_8004EEF0 *task)
             if (config->second_duration_1A != 0) {
                 object = battle_descriptor_registry_entry(index);
                 if (battle_light_registry_slot_is_free(index) == 0) {
-                    ((void (*)(EffectObject *, Vec3 *, Vec3 *, const Vec3 *, s16, signed char))vec3_interpolation_deltas)(object, &work->second_step_14,
+                    ((void (*)(EffectObject *, Vec3f *, Vec3f *, const Vec3f *, s16, signed char))vec3_interpolation_deltas)(object, &work->second_step_14,
                                 &work->second_value_38, &work->first_target_5C,
                                 config->second_duration_1A, 4);
-                    ((void (*)(EffectObject *, Vec3 *, Vec3 *, const Vec3 *, s16, signed char))vec3_interpolation_deltas)(object, &work->first_step_08,
+                    ((void (*)(EffectObject *, Vec3f *, Vec3f *, const Vec3f *, s16, signed char))vec3_interpolation_deltas)(object, &work->first_step_08,
                                 &work->first_value_2C, &work->second_target_50,
                                 config->second_duration_1A, 4);
-                    ((void (*)(EffectObject *, Vec3 *, Vec3 *, const Vec3 *, s16, signed char))vec3_interpolation_deltas)(object, &work->third_step_20,
+                    ((void (*)(EffectObject *, Vec3f *, Vec3f *, const Vec3f *, s16, signed char))vec3_interpolation_deltas)(object, &work->third_step_20,
                                 &work->third_value_44, &work->third_target_68,
                                 config->second_duration_1A, 4);
                 } else {
-                    ((void (*)(EffectObject *, Vec3 *, Vec3 *, const Vec3 *, s16, signed char))vec3_interpolation_deltas)(0, &work->second_step_14,
+                    ((void (*)(EffectObject *, Vec3f *, Vec3f *, const Vec3f *, s16, signed char))vec3_interpolation_deltas)(0, &work->second_step_14,
                                 &work->second_value_38, &config->second_source_2C,
                                 config->second_duration_1A, 4);
-                    ((void (*)(EffectObject *, Vec3 *, Vec3 *, const Vec3 *, s16, signed char))vec3_interpolation_deltas)(0, &work->first_step_08,
+                    ((void (*)(EffectObject *, Vec3f *, Vec3f *, const Vec3f *, s16, signed char))vec3_interpolation_deltas)(0, &work->first_step_08,
                                 &work->first_value_2C, &config->first_source_20,
                                 config->second_duration_1A, 4);
-                    ((void (*)(EffectObject *, Vec3 *, Vec3 *, const Vec3 *, s16, signed char))vec3_interpolation_deltas)(0, &work->third_step_20,
+                    ((void (*)(EffectObject *, Vec3f *, Vec3f *, const Vec3f *, s16, signed char))vec3_interpolation_deltas)(0, &work->third_step_20,
                                 &work->third_value_44, &work->third_default_74,
                                 config->second_duration_1A, 4);
                 }
@@ -1631,10 +1581,10 @@ void battle_command_light_default_vector(Vec3f* vector) {
  */
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
-void battle_command_point_light_task(Task_8004F868 *task)
+void battle_command_point_light_task(BattleCommandPointLightTaskTask *task)
 {
-    EffectWork_8004F868 *work = task->work_24;
-    EffectConfig_8004F868 *config = (EffectConfig_8004F868 *)HOST(work->config_A8);
+    BattleCommandPointLightTaskEffectWork *work = task->work_24;
+    BattleCommandPointLightTaskEffectConfig *config = (BattleCommandPointLightTaskEffectConfig *)HOST(work->config_A8);
     void *handle;
     s16 index = config->resource_index_2C;
 
@@ -1853,15 +1803,15 @@ prepare_control:
  * frame.
  */
 
-void battle_command_chara_fade_task(Fn8004FF8CTask *task)
+void battle_command_chara_fade_task(BattleCommandCharaFadeTaskTask *task)
 {
-    Fn8004FF8CTask *self;
-    Fn8004FF8CPayload *payload;
-    Fn8004FF8CState *owner_state;
+    BattleCommandCharaFadeTaskTask *self;
+    BattleCommandCharaFadeTaskPayload *payload;
+    BattleState *owner_state;
     f32 amount;
     s16 i;
     s16 selected_count;
-	Fn8004FF8CState *state;
+	BattleState *state;
 	s8 suppress_fade;
 
     self = task;
@@ -1869,19 +1819,19 @@ void battle_command_chara_fade_task(Fn8004FF8CTask *task)
     amount = 0.0f;
     selected_count = 0;
     suppress_fade = 0;
-    owner_state = ((Fn8004FF8CInner *)TASK_SLOT0((SkiesTask *)HOST(payload->owner_04)))->state_4C;
+    owner_state = ((BattleObject *)TASK_SLOT0((SkiesTask *)HOST(payload->owner_04)))->state;
 
-    if ((owner_state->status_EC & 0x00400000) != 0) {
+    if ((owner_state->flags_EC & 0x00400000) != 0) {
         if (self->state_19 == 0) {
             battle_mld_add_reference(1);
         }
         self->state_19 = 0xFA;
     }
 
-    if ((((Fn8004FF8CResource *)HOST(payload->resource_20))->flags_1E & 0x8000) != 0) {
+    if ((((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->flags_1E & 0x8000) != 0) {
         if ((battle_state.flags & 0x08000000) != 0 &&
-            payload->timer_00 >= ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_out_start_10 +
-                                     ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_out_duration_12) {
+            payload->timer_00 >= ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_out_start_10 +
+                                     ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_out_duration_12) {
             self->state_19 = 0xFA;
         }
         if ((battle_state.flags & 0x04000000) != 0) {
@@ -1901,61 +1851,61 @@ void battle_command_chara_fade_task(Fn8004FF8CTask *task)
 
         for (i = 0; i < 14; i++) {
             if (((SkiesTask * *)&battle_character_tasks)[i] != 0 && battle_object_is_ma_model(((SkiesTask * *)&battle_character_tasks)[i]) == 0) {
-                state = ((Fn8004FF8CInner *)TASK_SLOT0(((SkiesTask * *)&battle_character_tasks)[i]))->state_4C;
-                switch (((Fn8004FF8CResource *)HOST(payload->resource_20))->selector_18) {
+                state = ((BattleObject *)TASK_SLOT0(((SkiesTask * *)&battle_character_tasks)[i]))->state;
+                switch (((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->selector_18) {
                 case 14:
-                    if (owner_state->alternate_index_04 != owner_state->index_00 &&
-                        state->index_00 == owner_state->alternate_index_04) {
-                        payload->selection.list.ids_10[selected_count++] = state->index_00;
+                    if (owner_state->secondary_04 != owner_state->slot &&
+                        state->slot == owner_state->secondary_04) {
+                        payload->selection.list.ids_10[selected_count++] = state->slot;
                     }
                     break;
                 case 0:
                 case 6:
-                    if (state->index_00 != owner_state->index_00 &&
-                        battle_characters_on_opposite_sides(state->index_00, ((SkiesTask *)HOST(payload->owner_04))) == 0) {
-                        payload->selection.list.ids_10[selected_count++] = state->index_00;
+                    if (state->slot != owner_state->slot &&
+                        battle_characters_on_opposite_sides(state->slot, ((SkiesTask *)HOST(payload->owner_04))) == 0) {
+                        payload->selection.list.ids_10[selected_count++] = state->slot;
                     }
                     break;
                 case 1:
                 case 7:
-                    if (battle_characters_on_opposite_sides(state->index_00, ((SkiesTask *)HOST(payload->owner_04))) != 0) {
-                        payload->selection.list.ids_10[selected_count++] = state->index_00;
+                    if (battle_characters_on_opposite_sides(state->slot, ((SkiesTask *)HOST(payload->owner_04))) != 0) {
+                        payload->selection.list.ids_10[selected_count++] = state->slot;
                     }
                     break;
                 case 2:
                 case 8:
                 case 12:
-                    if (state->index_00 != owner_state->index_00 &&
-                        state->index_00 != owner_state->alternate_index_04 &&
-                        battle_grid_scan_for_tile_with_fallback(((SkiesTask *)HOST(payload->owner_04)), 1, 2, state->index_00,
-                                    ((Fn8004FF8CResource *)HOST(payload->resource_20))->width_1A,
-                                    ((Fn8004FF8CResource *)HOST(payload->resource_20))->height_1C) == 0) {
-                        payload->selection.list.ids_10[selected_count++] = state->index_00;
+                    if (state->slot != owner_state->slot &&
+                        state->slot != owner_state->secondary_04 &&
+                        battle_grid_scan_for_tile_with_fallback(((SkiesTask *)HOST(payload->owner_04)), 1, 2, state->slot,
+                                    ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->width_1A,
+                                    ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->height_1C) == 0) {
+                        payload->selection.list.ids_10[selected_count++] = state->slot;
                     }
                     break;
                 case 3:
                 case 9:
                 case 13:
-                    if (state->index_00 != owner_state->index_00 &&
-                        state->index_00 != owner_state->alternate_index_04 &&
-                        battle_grid_scan_for_tile_with_fallback(((SkiesTask *)HOST(payload->owner_04)), 1, 1, state->index_00,
-                                    ((Fn8004FF8CResource *)HOST(payload->resource_20))->width_1A,
-                                    ((Fn8004FF8CResource *)HOST(payload->resource_20))->height_1C) == 0) {
-                        payload->selection.list.ids_10[selected_count++] = state->index_00;
+                    if (state->slot != owner_state->slot &&
+                        state->slot != owner_state->secondary_04 &&
+                        battle_grid_scan_for_tile_with_fallback(((SkiesTask *)HOST(payload->owner_04)), 1, 1, state->slot,
+                                    ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->width_1A,
+                                    ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->height_1C) == 0) {
+                        payload->selection.list.ids_10[selected_count++] = state->slot;
                     }
                     break;
                 case 4:
                 case 10:
-                    if (battle_grid_scan_for_tile_with_fallback(((SkiesTask *)HOST(payload->owner_04)), 0, 0, state->index_00,
-                                    ((Fn8004FF8CResource *)HOST(payload->resource_20))->width_1A,
-                                    ((Fn8004FF8CResource *)HOST(payload->resource_20))->height_1C) != 0) {
-                        payload->selection.list.ids_10[selected_count++] = state->index_00;
+                    if (battle_grid_scan_for_tile_with_fallback(((SkiesTask *)HOST(payload->owner_04)), 0, 0, state->slot,
+                                    ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->width_1A,
+                                    ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->height_1C) != 0) {
+                        payload->selection.list.ids_10[selected_count++] = state->slot;
                     }
                     break;
 				case 5:
 				case 11:
-					if (state->index_00 == owner_state->index_00) {
-						payload->selection.list.ids_10[selected_count++] = owner_state->index_00;
+					if (state->slot == owner_state->slot) {
+						payload->selection.list.ids_10[selected_count++] = owner_state->slot;
 					}
 					break;
                 default:
@@ -1968,54 +1918,54 @@ void battle_command_chara_fade_task(Fn8004FF8CTask *task)
         /* fall through */
 
     case 1:
-        if ((((Fn8004FF8CResource *)HOST(payload->resource_20))->flags_1E & 0x20) != 0 &&
-            ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_out_start_10 <= ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_in_start_14 &&
-            ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_out_start_10 == payload->timer_00) {
-            owner_state->intensity_164 = 0.0f;
+        if ((((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->flags_1E & 0x20) != 0 &&
+            ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_out_start_10 <= ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_in_start_14 &&
+            ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_out_start_10 == payload->timer_00) {
+            owner_state->fade = 0.0f;
         }
 
-        if (payload->timer_00 >= ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_in_start_14 &&
-            ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_in_duration_16 != 0) {
-            ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_in_duration_16 = 1;
-            if (payload->timer_00 == ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_in_start_14) {
+        if (payload->timer_00 >= ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_in_start_14 &&
+            ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_in_duration_16 != 0) {
+            ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_in_duration_16 = 1;
+            if (payload->timer_00 == ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_in_start_14) {
                 payload->fade_in_step_08 =
-                    1.0f / ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_in_duration_16;
+                    1.0f / ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_in_duration_16;
             }
-            if (payload->timer_00 < ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_in_start_14 +
-                                      ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_in_duration_16) {
+            if (payload->timer_00 < ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_in_start_14 +
+                                      ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_in_duration_16) {
                 amount = payload->fade_in_step_08;
             }
-        } else if (payload->timer_00 >= ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_out_start_10 &&
-                   ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_out_duration_12 != 0 &&
+        } else if (payload->timer_00 >= ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_out_start_10 &&
+                   ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_out_duration_12 != 0 &&
                    suppress_fade == 0) {
-            if (payload->timer_00 == ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_out_start_10) {
+            if (payload->timer_00 == ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_out_start_10) {
                 payload->fade_out_step_0C =
-                    -1.0f / ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_out_duration_12;
-                if ((((Fn8004FF8CResource *)HOST(payload->resource_20))->flags_06 & 0x4000) != 0) {
-                    battle_actors_zero_speed_not_listed(payload->selection.list.ids_10);
+                    -1.0f / ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_out_duration_12;
+                if ((((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->flags_06 & 0x4000) != 0) {
+                    battle_characters_unfade_not_listed(payload->selection.list.ids_10);
                 }
             }
-            if (payload->timer_00 < ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_out_start_10 +
-                                      ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_out_duration_12) {
+            if (payload->timer_00 < ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_out_start_10 +
+                                      ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_out_duration_12) {
                 amount = payload->fade_out_step_0C;
             }
         }
 
-        if (payload->timer_00 >= ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_out_start_10 +
-                                     ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_out_duration_12 &&
-            payload->timer_00 >= ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_in_start_14 +
-                                     ((Fn8004FF8CResource *)HOST(payload->resource_20))->fade_in_duration_16) {
+        if (payload->timer_00 >= ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_out_start_10 +
+                                     ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_out_duration_12 &&
+            payload->timer_00 >= ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_in_start_14 +
+                                     ((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->fade_in_duration_16) {
             self->state_19 = 0xFA;
             battle_actors_clear_hidden_flag(payload->selection.list.ids_10, 1,
                         payload->selection.list.count_1D);
         }
 
-        switch (((Fn8004FF8CResource *)HOST(payload->resource_20))->selector_18) {
+        switch (((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->selector_18) {
         case 12:
         case 13:
-          if (owner_state->index_00 != owner_state->alternate_index_04) {
-            SkiesTask *object = battle_character_find_by_id_or_first(owner_state->alternate_index_04);
-            ((Fn8004FF8CInner *)TASK_SLOT0(object))->state_4C->intensity_164 = 0.0f;
+          if (owner_state->slot != owner_state->secondary_04) {
+            SkiesTask *object = battle_character_find_by_id_or_first(owner_state->secondary_04);
+            ((BattleObject *)TASK_SLOT0(object))->state->fade = 0.0f;
           }
           break;
         }
@@ -2027,25 +1977,25 @@ void battle_command_chara_fade_task(Fn8004FF8CTask *task)
                     s16 j;
                     f32 *intensity;
 
-                    state = ((Fn8004FF8CInner *)TASK_SLOT0(((SkiesTask * *)&battle_character_tasks)[i]))->state_4C;
-                    switch (((Fn8004FF8CResource *)HOST(payload->resource_20))->selector_18) {
+                    state = ((BattleObject *)TASK_SLOT0(((SkiesTask * *)&battle_character_tasks)[i]))->state;
+                    switch (((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20))->selector_18) {
                     case 6:
                     case 7:
                     case 8:
                     case 9:
                     case 10:
                     case 11:
-                        intensity = &state->alternate_intensity_208;
+                        intensity = &state->value_208;
                         break;
                     default:
-                        intensity = &state->intensity_164;
+                        intensity = &state->fade;
                         break;
                     }
 					if (*intensity > 0.0f) {
 						*intensity = 0.0f;
                     }
                     for (j = 0; j < (s8)payload->selection.list.count_1D; j++) {
-                        if (payload->selection.list.ids_10[j] == state->index_00) {
+                        if (payload->selection.list.ids_10[j] == state->slot) {
                             *intensity += amount;
                             state->flags_F0 |= 0x80000000;
                         }
@@ -2072,17 +2022,17 @@ void battle_command_chara_fade_task(Fn8004FF8CTask *task)
     }
 
     payload->timer_00++;
-    battle_command_task_abort_check(((Fn8004FF8CResource *)HOST(payload->resource_20)), &self->state_19);
+    battle_command_task_abort_check(((BattleCommandCharaFadeTaskResource *)HOST(payload->resource_20)), &self->state_19);
 }
 #pragma STDC FP_CONTRACT OFF
 
 /* --- 0x800506B0: per-frame handler of the "RANBU HAICHI" command task --- */
 
-#define OBJECT_04(p) ((Fn800506B0Object *)HOST((p)->object_04))
+#define OBJECT_04(p) ((BattleCommandRanbuHaichiTaskObject *)HOST((p)->object_04))
 
-#define OBJECT_08(p) ((Fn800506B0Object *)HOST((p)->object_08))
+#define OBJECT_08(p) ((BattleCommandRanbuHaichiTaskObject *)HOST((p)->object_08))
 
-#define TARGET_2C(p) ((Fn800506B0Target *)HOST((p)->target_2C))
+#define TARGET_2C(p) ((BattleCommandRanbuHaichiTaskTarget *)HOST((p)->target_2C))
 
 /*
  * Departure from the decomp: the command payload (allocated 0x34 retail bytes by battle_command_ranbu_haichi_start)
@@ -2101,10 +2051,10 @@ void battle_command_chara_fade_task(Fn8004FF8CTask *task)
  */
 
 void battle_command_ranbu_haichi_task(void *arg0) {
-    Fn800506B0Node *node = arg0;
-    Fn800506B0Payload *payload = node->payload_24;
-    Fn800506B0State *state;
-    Fn800506B0State *stateB;
+    BattleCommandRanbuHaichiTaskNode *node = arg0;
+    BattleCommandRanbuHaichiTaskPayload *payload = node->payload_24;
+    BattleCommandRanbuHaichiTaskState *state;
+    BattleCommandRanbuHaichiTaskState *stateB;
     int angles[3];
     Vec3f delta;
 
@@ -2144,7 +2094,7 @@ void battle_command_ranbu_haichi_task(void *arg0) {
         switch (payload->mode_30) {
         case 0:
         case 2: {
-            payload->object_08 = GUEST(((Fn800506B0Object * (*)(Fn800506B0Object *))battle_character_resolve_partner)(OBJECT_04(payload)));
+            payload->object_08 = GUEST(((BattleCommandRanbuHaichiTaskObject * (*)(BattleCommandRanbuHaichiTaskObject *))battle_character_resolve_partner)(OBJECT_04(payload)));
             stateB = OBJECT_08(payload)->inner_24->state_4C;
             battle_vector_copy(&OBJECT_08(payload)->inner_24->position_1C,
                         &payload->saved_18);
@@ -2253,10 +2203,10 @@ advance:
  * frame.
  */
 
-void battle_command_stage_color_task(Fn80050B88Task *task)
+void battle_command_stage_color_task(BattleCommandStageColorTaskTask *task)
 {
-    Fn80050B88Payload *payload = task->payload_24;
-    Fn80050B88Config *config = (Fn80050B88Config *)HOST(payload->config_0C);
+    BattleCommandStageColorTaskPayload *payload = task->payload_24;
+    BattleCommandStageColorTaskConfig *config = (BattleCommandStageColorTaskConfig *)HOST(payload->config_0C);
 
     switch (task->state_19) {
     case 0:
@@ -2346,17 +2296,17 @@ void battle_command_stage_color_task(Fn80050B88Task *task)
  * task through battle_command_task_abort_check or the shared command flags.
  */
 
-void battle_command_timed_actor_selection_task(Fn80050DB0Node *node)
+void battle_command_timed_actor_selection_task(BattleCommandTimedActorSelectionTaskNode *node)
 {
-    Fn80050DB0Owner *entry;
-    Fn80050DB0Payload *payload = node->payload_24;
+    BattleCommandTimedActorSelectionTaskOwner *entry;
+    BattleCommandTimedActorSelectionTaskPayload *payload = node->payload_24;
     s8 i;
-    Fn80050DB0Context *entry_context;
-    Fn80050DB0Context *owner_context;
+    BattleState *entry_context;
+    BattleState *owner_context;
     s32 matched;
 
-    owner_context = (Fn80050DB0Context *)
-        ((Fn80050DB0Owner *)payload->owner_04)->inner_24->context_4C;
+    owner_context = (BattleState *)
+        ((BattleCommandTimedActorSelectionTaskOwner *)payload->owner_04)->inner_24->context_4C;
 
     switch (node->state_19) {
     case 0:
@@ -2373,39 +2323,39 @@ void battle_command_timed_actor_selection_task(Fn80050DB0Node *node)
     case 3:
     case 4:
         for (i = 0; i < 12; i++) {
-            entry = ((Fn80050DB0Owner * *)&battle_character_tasks)[i];
+            entry = ((BattleCommandTimedActorSelectionTaskOwner * *)&battle_character_tasks)[i];
 
             if (entry == 0) {
                 continue;
             }
             matched = 0;
-            entry_context = (Fn80050DB0Context *)entry->inner_24->context_4C;
+            entry_context = (BattleState *)entry->inner_24->context_4C;
             switch (payload->data_08->selector_16) {
             case 0:
-                if (battle_characters_on_opposite_sides(entry_context->id_00,
+                if (battle_characters_on_opposite_sides(entry_context->slot,
                                 node->payload_24->owner_04) == 0) {
                     matched = 1;
                 }
                 break;
             case 1:
-                if (battle_characters_on_opposite_sides(entry_context->id_00,
+                if (battle_characters_on_opposite_sides(entry_context->slot,
                                 node->payload_24->owner_04) != 0) {
                     matched = 1;
                 }
                 break;
             case 2:
-                if (entry_context->id_00 == owner_context->id_00) {
+                if (entry_context->slot == owner_context->slot) {
                     matched = 1;
                 }
                 break;
             case 3:
-                if (entry_context->id_00 == *((s8 *)owner_context + 4)) {
+                if (entry_context->slot == *((s8 *)owner_context + 4)) {
                     matched = 1;
                 }
                 break;
             case 4:
-                if (entry_context->id_00 == payload->data_08->value_17 &&
-                    owner_context->id_00 != payload->data_08->value_17) {
+                if (entry_context->slot == payload->data_08->value_17 &&
+                    owner_context->slot != payload->data_08->value_17) {
                     matched = 1;
                 }
                 break;
@@ -2414,12 +2364,12 @@ void battle_command_timed_actor_selection_task(Fn80050DB0Node *node)
             }
             if (matched != 0) {
                 if (node->state_19 == 3 || node->state_19 == 5) {
-                    Fn80050DB0Data *data = payload->data_08;
+                    BattleCommandTimedActorSelectionTaskData *data = payload->data_08;
 
                     if ((data->flags_1C & 0x20000000u) != 0) {
                         battle_match_dispatch_temporary_selectors(entry, data->second_12,
                                     (s16)(data->first_14 + 0x12C),
-                                    ((Fn80050DB0OwnerArg *)HOST(((Fn80050DB0Owner *)payload->owner_04)
+                                    ((BattleCommandTimedActorSelectionTaskOwnerArg *)HOST(((BattleCommandTimedActorSelectionTaskOwner *)payload->owner_04)
                                         ->inner_24->arg_10))->value_30);
                     } else if ((data->flags_1C & 0x8000u) != 0) {
                         if ((data->flags_1C & 0x10u) != 0) {
@@ -2440,7 +2390,7 @@ void battle_command_timed_actor_selection_task(Fn80050DB0Node *node)
                         (node->state_19 == 3 || node->state_19 == 5)) {
                         node->state_19 = 5;
                     } else {
-                        battle_actor_apply_action_event(owner_context, entry_context->id_00);
+                        battle_actor_apply_action_event(owner_context, entry_context->slot);
                         if ((payload->data_08->flags_1C & 0x100u) != 0) {
                             battle_actor_resolve_queued_actions_second(entry);
                         }

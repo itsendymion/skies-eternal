@@ -20,6 +20,7 @@
 #include "guest.h"
 #include "sprite.h"
 #include "sprite_quads.h"
+#include "sprite_line_record.h"
 
 typedef unsigned int u32;
 
@@ -45,36 +46,12 @@ typedef struct LineRecord {
     LinePoint second;
 } LineRecord;
 
-typedef struct BoxRecord {
-    int kind;
-    float first;
-    int enabled;
-    int value;
-    float x0;
-    float x1;
-    float x2;
-    float x3;
-    float y0;
-    float y1;
-    float y2;
-    float y3;
-} BoxRecord;
-
 typedef struct FlatRecordVertex {
     f32 x;
     f32 y;
     f32 depth;
     u32 color;
 } FlatRecordVertex;
-
-typedef struct FlatRecord {
-    u32 kind;
-    f32 depth;
-    s32 enabled;
-    u32 color;
-    f32 x[4];
-    f32 y[4];
-} FlatRecord;
 
 typedef struct PlainSpriteTail {
     u8 pad_00[0x34];
@@ -314,7 +291,6 @@ typedef struct InterpolationRecord {
     s32 delay;
 } InterpolationRecord;
 
-_Static_assert(sizeof(FlatRecord) == 0x30, "a triangle or box record is 0x30 bytes");
 _Static_assert(sizeof(TextureName) == 0xC, "texture name records are 12 bytes");
 _Static_assert(sizeof(TextureSlot) == 0x10, "the cache slot's texture word is at +0xC");
 _Static_assert(sizeof(ListName) == 0xC, "name records are 12 bytes");
@@ -343,8 +319,8 @@ extern void sprite_rect_empty_stub(void);
 extern void sprite_rect_begin(int value);
 
 void sprite_fill_line( LineRecord* record, u32 color, f32 depth, f32 first_x, f32 second_x, f32 first_y, f32 second_y, f32 first_z, f32 second_z );
-void sprite_fill_box(BoxRecord *record, int value, float first, float x, float y, float width, float height);
-f32 sprite_draw_flat_shape(FlatRecord *record);
+void sprite_fill_box(SpriteLineRecord *record, int value, float first, float x, float y, float width, float height);
+f32 sprite_draw_flat_shape(SpriteLineRecord *record);
 void plain_sprite_set_offset(PlainSpriteTail* record, f32 field_44, f32 field_48);
 void plain_sprite_set_placement( PlainSpriteFields* record, f32 value_08, f32 value_34, f32 value_38, f32 value_3c, f32 value_40, f32 value_44, f32 value_48 );
 void plain_sprite_draw(void *owner, PlainSprite *record);
@@ -392,23 +368,23 @@ void sprite_fill_line(
 
 /* --- 0x801D78A8: fill a box record --- */
 
-void sprite_fill_box(BoxRecord *record, int value, float first,
+void sprite_fill_box(SpriteLineRecord *record, int value, float first,
                  float x, float y, float width, float height) {
     float right = x + width;
     float bottom = y + height;
 
     record->kind = 4;
-    record->first = first;
+    record->depth = first;
     record->enabled = 1;
-    record->value = value;
-    record->x0 = x;
-    record->y0 = y;
-    record->x1 = right;
-    record->y1 = y;
-    record->x2 = right;
-    record->y2 = bottom;
-    record->x3 = x;
-    record->y3 = bottom;
+    record->color_s32 = value;
+    record->x_10[0] = x;
+    record->y_20[0] = y;
+    record->x_10[1] = right;
+    record->y_20[1] = y;
+    record->x_10[2] = right;
+    record->y_20[2] = bottom;
+    record->x_10[3] = x;
+    record->y_20[3] = bottom;
 }
 
 /* --- 0x801D78EC: draw a flat-coloured triangle or quad record --- */
@@ -443,17 +419,17 @@ void sprite_fill_box(BoxRecord *record, int value, float first,
  *   pointer, so colour and coordinates were read 4 bytes late (PR #76;
  *   docs/lessons-learned.md "Open every screen a new scene offers before calling it done").
  */
-f32 sprite_draw_flat_shape(FlatRecord *record) {
+f32 sprite_draw_flat_shape(SpriteLineRecord *record) {
     static const int order[2][4] = {{0, 1, 2, 0}, {0, 3, 1, 2}};
     FlatRecordVertex vertices[4];
     f32 depth = screen_depth_map_range(record->depth);
-    s32 count = record->kind == 3 ? 3 : 4;
-    const int *corners = order[record->kind == 3 ? 0 : 1];
+    s32 count = record->kind_u32 == 3 ? 3 : 4;
+    const int *corners = order[record->kind_u32 == 3 ? 0 : 1];
     s32 i;
 
     for (i = 0; i < count; i++) {
-        vertices[i].x = record->x[corners[i]];
-        vertices[i].y = record->y[corners[i]];
+        vertices[i].x = record->x_10[corners[i]];
+        vertices[i].y = record->y_20[corners[i]];
         vertices[i].depth = depth;
         vertices[i].color = record->color;
     }

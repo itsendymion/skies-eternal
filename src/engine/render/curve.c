@@ -9,14 +9,11 @@
  */
 
 #include "msl_sqrtf.h"
+#include "vec3f.h"
 
 typedef signed int s32;
 typedef float f32;
 typedef double f64;
-
-typedef struct Vec3 {
-    f32 x, y, z;
-} Vec3;
 
 typedef struct CurveShape {
     void *field_00;
@@ -37,7 +34,7 @@ s32 curve_binomial_coefficient(s32 n, s32 k);
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 
-void curve_bezier_any_degree(const Vec3 *points, Vec3 *out, CurveShape *curve, f32 t)
+void curve_bezier_any_degree(const Vec3f *points, Vec3f *out, CurveShape *curve, f32 t)
 {
     s32 n;
     s32 i;
@@ -122,7 +119,7 @@ float math_fractional_part(float value) {
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 /* Catmull-Rom interpolation of four Vec3 control points at parameter t. */
 
-void curve_catmull_rom(const Vec3 *points, Vec3 *out, Vec3 *unused, f32 t)
+void curve_catmull_rom(const Vec3f *points, Vec3f *out, Vec3f *unused, f32 t)
 {
     f32 t2 = t * t;
     f32 t3 = t2 * t;

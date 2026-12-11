@@ -6,6 +6,8 @@
 #include "guest.h"
 #include "anim_texture.h"
 #include "pad_record.h"
+#include "vec3f.h"
+#include "route_path.h"
 
 typedef signed short s16;
 
@@ -16,75 +18,58 @@ typedef unsigned int u32;
 typedef float f32;
 typedef signed char s8;
 
-typedef struct Vec3f {
-    float x;
-    float y;
-    float z;
-} Vec3f;
-
-typedef struct Vec3f_800C3C78 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f_800C3C78;
-
-typedef struct Fn800C3C78Camera {
+typedef struct CameraKind9UpdateCamera {
     u8 pad_00[0x0C];
-    Vec3f_800C3C78 transform_0C;
+    Vec3f transform_0C;
     u8 pad_18[0x24 - 0x18];
-    Vec3f_800C3C78 position_24;
+    Vec3f position_24;
     u8 pad_30[0x4C - 0x30];
-    Vec3f_800C3C78 target_4C;
+    Vec3f target_4C;
     u8 pad_58[0x64 - 0x58];
-    Vec3f_800C3C78 eye_64;
+    Vec3f eye_64;
     u8 pad_70[0x94 - 0x70];
-    Vec3f_800C3C78 side_94;
-    Vec3f_800C3C78 forward_A0;
-    Vec3f_800C3C78 base_AC;
-} Fn800C3C78Camera;
+    Vec3f side_94;
+    Vec3f forward_A0;
+    Vec3f base_AC;
+} CameraKind9UpdateCamera;
 
-typedef struct Fn800C3C78State {
+typedef struct CameraKind9UpdateState {
     u32 words[12];
-} Fn800C3C78State;
+} CameraKind9UpdateState;
 
-typedef struct Fn800C3F80Resource {
+typedef struct CameraKind9SetupResource {
     u8 pad_00[0x14];
     s16 flags_14;
-} Fn800C3F80Resource;
+} CameraKind9SetupResource;
 
-typedef struct Fn800C3F80Config {
+typedef struct CameraKind9SetupConfig {
     u8 pad_00[2];
     s16 flags_02;
     u8 pad_04[0x48];
     f32 spread_4C;
     f32 height_50;
-} Fn800C3F80Config;
+} CameraKind9SetupConfig;
 
-typedef struct Fn800C3F80Object {
+typedef struct CameraKind9SetupObject {
     u8 pad_00[2];
     s16 flags_02;
     u8 pad_04[8];
-    Vec3f_800C3C78 position_0C;
+    Vec3f position_0C;
     u8 pad_18[0x0C];
-    Vec3f_800C3C78 front_24;
+    Vec3f front_24;
     u8 pad_30[0x1C];
-    Vec3f_800C3C78 corner_4C;
+    Vec3f corner_4C;
     u8 pad_58[0x0C];
-    Vec3f_800C3C78 back_64;
+    Vec3f back_64;
     u8 pad_70[0x24];
-    Vec3f_800C3C78 angles_94;
-    Vec3f_800C3C78 direction_A0;
-    Vec3f_800C3C78 base_AC;
+    Vec3f angles_94;
+    Vec3f direction_A0;
+    Vec3f base_AC;
     f32 spread_B8;
     f32 height_BC;
     u8 pad_C0[0x48];
     GuestPtr resource_108;
-} Fn800C3F80Object;
-
-typedef struct Path {
-    u8 pad_00[4];
-    u32 count_04;
-} Path;
+} CameraKind9SetupObject;
 
 typedef struct Object {
     u8 pad_00[0x0C];
@@ -113,7 +98,7 @@ typedef struct Object {
     float frame_step_124;
 } Object;
 
-typedef struct Fn800C47BCObject {
+typedef struct CameraKind6UpdateObject {
     u32 type_00;
     u32 flags_04;
     u32 owner_08;
@@ -133,9 +118,9 @@ typedef struct Fn800C47BCObject {
     float rotation_scale_CC;
     u32 state_D0[2];
     s32 angle_offset_D8;
-} Fn800C47BCObject;
+} CameraKind6UpdateObject;
 
-typedef struct Fn800C4B18Object {
+typedef struct CameraKind5UpdateObject {
     u32 type_00;
     u32 flags_04;
     u32 owner_08;
@@ -147,9 +132,9 @@ typedef struct Fn800C4B18Object {
     u32 transform_40[3];
     u32 basis_4C[21];
     u32 output_A0;
-} Fn800C4B18Object;
+} CameraKind5UpdateObject;
 
-typedef struct Fn800C5108Object {
+typedef struct CameraKind3UpdateObject {
     u32 type_00;
     u32 flags_04;
     u32 owner_08;
@@ -164,23 +149,23 @@ typedef struct Fn800C5108Object {
     u32 state_64[15];
     Vec3f transform_result_A0;
     Vec3f world_offset_AC;
-} Fn800C5108Object;
+} CameraKind3UpdateObject;
 
-typedef struct Fn800C5940Step {
+typedef struct CameraKind13SetupStep {
     s32 first;
     s32 second;
-} Fn800C5940Step;
+} CameraKind13SetupStep;
 
-_Static_assert(__builtin_offsetof(Fn800C3F80Object, height_BC) == 0xBC, "the camera state keeps its retail offsets");
-_Static_assert(__builtin_offsetof(Fn800C3F80Object, resource_108) == 0x108, "the main resource is retail +0x108 (camera_state.h)");
-_Static_assert(sizeof(Fn800C3F80Object) <= 0x330, "the camera state is 0x330 bytes");
+_Static_assert(__builtin_offsetof(CameraKind9SetupObject, height_BC) == 0xBC, "the camera state keeps its retail offsets");
+_Static_assert(__builtin_offsetof(CameraKind9SetupObject, resource_108) == 0x108, "the main resource is retail +0x108 (camera_state.h)");
+_Static_assert(sizeof(CameraKind9SetupObject) <= 0x330, "the camera state is 0x330 bytes");
 _Static_assert(__builtin_offsetof(Object, angle_offset_D8) == 0xD8, "the camera state keeps its retail offsets");
 _Static_assert(__builtin_offsetof(Object, path_110) == 0x110, "the first path is retail +0x110 (camera_state.h)");
 _Static_assert(__builtin_offsetof(Object, path_11C) == 0x11C, "the second path is retail +0x11C (camera_state.h)");
 _Static_assert(__builtin_offsetof(Object, frame_step_124) == 0x124, "the camera state keeps its retail offsets");
 _Static_assert(sizeof(Object) <= 0x330, "the camera state is 0x330 bytes");
 
-extern Vec3f_800C3C78 lbl_802B13D0;
+extern Vec3f lbl_802B13D0;
 extern u16 worldmap_camera_view_steps[];
 extern s32 worldmap_view_angle_offsets[];
 extern s32 angle_undefined_flags[];
@@ -194,13 +179,13 @@ extern const float lbl_803490C8;
 
 extern void camera_rotation_from_points(s32 rotation[3], Vec3f *first, Vec3f *second);
 extern float camera_points_distance(Vec3f *first, Vec3f *second);
-extern void camera_follower_ease_toward(Vec3f_800C3C78 *target, Vec3f_800C3C78 *base);
+extern void camera_follower_ease_toward(Vec3f *target, Vec3f *base);
 extern s32 angle_step_toward_scaled(s32 value, s32 current, s32 minimum, s32 maximum);
 extern s32 camera_node_can_stand(Vec3f *position, void *path);
 extern void vector_step_toward(Vec3f *current, Vec3f *target, float first, float second);
 extern void camera_gaze_point(void *output, void *object);
 extern int player_ground_yaw(void);
-extern void camera_basis_from_player(Vec3f_800C3C78 *side, Vec3f_800C3C78 *forward);
+extern void camera_basis_from_player(Vec3f *side, Vec3f *forward);
 extern void camera_tracked_actor_pose(void *transform, void *result);
 extern void camera_reference_copy(void *vector, void *rotation);
 extern void camera_motion_state_init(void *object, s32 first, s32 second);
@@ -210,36 +195,36 @@ extern float player_variant_camera_value(void);
 extern s32 actor_has_script_target(u8 *state);
 extern void matrix_transform_point(Vec3f *destination, const Vec3f *source, s32 transform);
 extern void rotation_length_vector(void *output, void *input, float scale);
-extern void rotation_scaled_fixed_vector(Vec3f_800C3C78 *destination, s32 rotation[3], s32 z, f32 scale);
-extern s32 rotation_roll_of_vector(Vec3f_800C3C78 *source, s32 rotation[3]);
+extern void rotation_scaled_fixed_vector(Vec3f *destination, s32 rotation[3], s32 z, f32 scale);
+extern s32 rotation_roll_of_vector(Vec3f *source, s32 rotation[3]);
 extern s32 angle_yaw_of_xz(float x, float z);
-extern void angle_pitch_and_yaw_of_vector(s32 rotation[3], Vec3f_800C3C78 *vector);
-extern void motion_drive_targets_from_path(Path *path, Vec3f *current, float frame, Vec3f *next);
+extern void angle_pitch_and_yaw_of_vector(s32 rotation[3], Vec3f *vector);
+extern void motion_drive_targets_from_path(RoutePath *path, Vec3f *current, float frame, Vec3f *next);
 extern void texcoord_clear_tree_flags(void *object);
-extern s32 ground_probe_segment(Vec3f_800C3C78 *from, Vec3f_800C3C78 *to, Vec3f_800C3C78 *result, Fn800C3C78State *state);
-extern void ground_probe_state_init(s32 first, s32 second, Fn800C3C78State *state);
+extern s32 ground_probe_segment(Vec3f *from, Vec3f *to, Vec3f *result, CameraKind9UpdateState *state);
+extern void ground_probe_state_init(s32 first, s32 second, CameraKind9UpdateState *state);
 extern void camera_rotation_from_basis(s32 *transform, Vec3f *position, Vec3f *basis, void *output);
-extern void geometry_three_point_normal(Vec3f_800C3C78 *a, Vec3f_800C3C78 *b, Vec3f_800C3C78 *c, Vec3f_800C3C78 *normal);
+extern void geometry_three_point_normal(Vec3f *a, Vec3f *b, Vec3f *c, Vec3f *normal);
 extern float math_signed_sqrt(double value);
 extern float render_math_angle_function(s32 value);
 
 void camera_kind11_setup(u8 *object, u8 *config);
 void camera_kind10_update(u8 *object);
 void camera_kind10_setup(u8 *object, u8 *config);
-void camera_kind9_update(Fn800C3C78Camera *camera);
-void camera_kind9_setup(Fn800C3F80Object *object, Fn800C3F80Config *config);
+void camera_kind9_update(CameraKind9UpdateCamera *camera);
+void camera_kind9_setup(CameraKind9SetupObject *object, CameraKind9SetupConfig *config);
 void camera_kind8_update(u8 *object);
 void camera_kind8_setup(u8 *object, u8 *config);
 void camera_kind7_update_paths(Object *object);
 void camera_kind7_setup(u8 *object, u8 *config);
-void camera_kind6_update(Fn800C47BCObject *object);
+void camera_kind6_update(CameraKind6UpdateObject *object);
 void camera_kind6_setup(u8 *object, u8 *config);
-void camera_kind5_update(Fn800C4B18Object *object);
+void camera_kind5_update(CameraKind5UpdateObject *object);
 void camera_kind5_setup(u8 *object, u8 *config);
 void camera_kind4_checked_point(Vec3f *output, u8 *object);
 void camera_kind4_update(u8 *object);
 void camera_kind4_setup(u8 *object, u8 *config);
-void camera_kind3_update(Fn800C5108Object *object);
+void camera_kind3_update(CameraKind3UpdateObject *object);
 void camera_kind3_setup(u8 *object, u8 *config);
 void camera_kind2_update(u8 *object);
 void camera_kind2_setup(u8 *object, u8 *config);
@@ -495,14 +480,14 @@ void camera_kind10_setup(u8 *object, u8 *config) {
  * Confirmed: read from the code and the decompiled source; not traced in a run; which
  *   scenes use this kind is not worked out
  */
-void camera_kind9_update(Fn800C3C78Camera *camera)
+void camera_kind9_update(CameraKind9UpdateCamera *camera)
 {
-    Fn800C3C78State state;
-    Vec3f_800C3C78 eye_delta;
-    Vec3f_800C3C78 target_delta;
-    Vec3f_800C3C78 normal;
+    CameraKind9UpdateState state;
+    Vec3f eye_delta;
+    Vec3f target_delta;
+    Vec3f normal;
     s32 rotation[3];
-    Vec3f_800C3C78 up = lbl_802B13D0;
+    Vec3f up = lbl_802B13D0;
     f32 eye_distance;
     f32 target_distance;
     f32 angle_span;
@@ -570,12 +555,12 @@ void camera_kind9_update(Fn800C3C78Camera *camera)
  */
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
-void camera_kind9_setup(Fn800C3F80Object *object, Fn800C3F80Config *config) {
-    Fn800C3F80Resource *resource;
+void camera_kind9_setup(CameraKind9SetupObject *object, CameraKind9SetupConfig *config) {
+    CameraKind9SetupResource *resource;
     s32 mode;
-    Fn800C3F80Object *target;
+    CameraKind9SetupObject *target;
 
-    resource = (Fn800C3F80Resource *)HOST(object->resource_108);
+    resource = (CameraKind9SetupResource *)HOST(object->resource_108);
     if (resource != 0) {
         resource->flags_14 |= 0x8000;
     }
@@ -770,7 +755,7 @@ void camera_kind8_setup(u8 *object, u8 *config) {
 
 /* --- 0x800C43A0: camera kind 7 update along two paths --- */
 
-#define PATH(slot) ((Path *)HOST(slot))
+#define PATH(slot) ((RoutePath *)HOST(slot))
 
 /*
  * Departure from the decomp: the
@@ -803,7 +788,7 @@ void camera_kind7_update_paths(Object *object) {
             object->path_110 = 0;
         } else {
             object->frame_114 = object->frame_114 + object->frame_step_118;
-            max_frame = (float)(PATH(object->path_110)->count_04 - 1);
+            max_frame = (float)(PATH(object->path_110)->count - 1);
             if (object->frame_114 > max_frame) {
                 object->frame_114 = max_frame;
                 object->frame_step_118 = 0.0f;
@@ -826,7 +811,7 @@ void camera_kind7_update_paths(Object *object) {
             object->path_11C = 0;
         } else {
             object->frame_120 = object->frame_120 + object->frame_step_124;
-            max_frame = (float)(PATH(object->path_11C)->count_04 - 1);
+            max_frame = (float)(PATH(object->path_11C)->count - 1);
             if (object->frame_120 > max_frame) {
                 object->frame_120 = max_frame;
                 object->frame_step_124 = 0.0f;
@@ -980,7 +965,7 @@ void camera_kind7_setup(u8 *object, u8 *config)
  * Confirmed: read from the code and the decompiled source; not traced in a run; which
  *   scenes use this kind is not worked out
  */
-void camera_kind6_update(Fn800C47BCObject *object)
+void camera_kind6_update(CameraKind6UpdateObject *object)
 {
     Vec3f position;
     s32 rotation[3];
@@ -1138,7 +1123,7 @@ void camera_kind6_setup(u8 *object, u8 *config)
  * Confirmed: read from the code and the decompiled source; not traced in a run; which
  *   scenes use this kind is not worked out
  */
-void camera_kind5_update(Fn800C4B18Object *object)
+void camera_kind5_update(CameraKind5UpdateObject *object)
 {
     camera_tracked_actor_pose(&object->position_0C, 0);
 
@@ -1407,7 +1392,7 @@ void camera_kind4_setup(u8 *object, u8 *config)
  * Confirmed: read from the code and the decompiled source; not traced in a run; which
  *   scenes use this kind is not worked out
  */
-void camera_kind3_update(Fn800C5108Object *object)
+void camera_kind3_update(CameraKind3UpdateObject *object)
 {
     camera_tracked_actor_pose(&object->position_0C, 0);
     camera_follower_ease_toward(&object->position_0C, &object->world_offset_AC);
@@ -1899,8 +1884,8 @@ void camera_kind13_setup(u8 *object, u8 *config) {
     camera_tracked_actor_pose(object + 0x0C, object + 0x40);
 
     *(s32 *)(object + 0x3C) = *(s32 *)(object + 0x44);
-    *(s32 *)(object + 0x40) = ((const Fn800C5940Step *)&worldmap_view_angle_offsets)[*(s16 *)(object + 0x8)].first;
-    *(s32 *)(object + 0x44) += ((const Fn800C5940Step *)&worldmap_view_angle_offsets)[*(s16 *)(object + 0x8)].second;
+    *(s32 *)(object + 0x40) = ((const CameraKind13SetupStep *)&worldmap_view_angle_offsets)[*(s16 *)(object + 0x8)].first;
+    *(s32 *)(object + 0x44) += ((const CameraKind13SetupStep *)&worldmap_view_angle_offsets)[*(s16 *)(object + 0x8)].second;
 
     *(s32 *)(object + 0x70) = *(s32 *)(object + 0x40);
     *(s32 *)(object + 0x74) = *(s32 *)(object + 0x44);

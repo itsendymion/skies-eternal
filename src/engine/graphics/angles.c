@@ -12,6 +12,7 @@
  */
 
 #include "render_state.h"
+#include "vec3f.h"
 
 typedef float f32;
 typedef signed int s32;
@@ -19,17 +20,11 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
 
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-
 typedef f32 Matrix4x4[4][4];
 
-typedef struct Matrix4x4_801DD460 {
+typedef struct RotationTurnFixedVectorMatrix4x4 {
     float values[4][4];
-} Matrix4x4_801DD460;
+} RotationTurnFixedVectorMatrix4x4;
 
 extern char lbl_802C4698[];
 extern const float rotation_fixed_vector[3];
@@ -317,7 +312,7 @@ void rotation_turn_fixed_pair_reversed(Vec3f *destination_a, Vec3f *destination_
 
 void rotation_turn_fixed_vector(void* destination, const s32* rotation)
 {
-    Matrix4x4_801DD460 matrix;
+    RotationTurnFixedVectorMatrix4x4 matrix;
 
     render_matrix_set_identity(&matrix);
     render_matrix_rotate_yxz(&matrix, rotation[0], rotation[1], rotation[2]);

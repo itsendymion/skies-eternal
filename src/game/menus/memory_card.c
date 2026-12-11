@@ -6,6 +6,7 @@
 #include "CARDTypes.h"
 #include "guest.h"
 #include "game_progress.h"
+#include "eight_byte_entry.h"
 
 typedef signed char s8;
 
@@ -20,7 +21,7 @@ typedef void (*Fn801A2500Callback)(void);
 
 typedef struct {
   void *slot[2];
-} Fn801A2500ResourceTable;
+} MemoryCardMountAndCheckResourceTable;
 
 typedef struct {
     s32 slots[2];
@@ -30,16 +31,16 @@ typedef struct {
     void *slots[2];
 } ResourceSlots;
 
-typedef struct Fn801A28F4SlotState {
+typedef struct MemoryCardPollBothSlotsSlotState {
     s32 *status_slot;
     s32 *state_slot;
     void **resource_slot;
-} Fn801A28F4SlotState;
+} MemoryCardPollBothSlotsSlotState;
 
 typedef struct {
     void* slot0;
     void* slot1;
-} ResourceSlots_801A2C58;
+} MemoryCardSlot1DetachedResourceSlots;
 
 typedef struct {
     s32 slot0;
@@ -49,12 +50,12 @@ typedef struct {
 typedef struct {
     unsigned char pad00[0x1C];
     f32 ratio;
-} Fn801A2D20Payload;
+} SaveObjectSetProgressPayload;
 
 typedef struct {
     unsigned char pad00[0x24];
-    Fn801A2D20Payload* payload;
-} Fn801A2D20Object;
+    SaveObjectSetProgressPayload* payload;
+} SaveObjectSetProgressObject;
 
 typedef struct {
   int unknown0, blocks, free_slots, count, channel;
@@ -129,44 +130,39 @@ typedef struct {
   u32 field_38;
 } FileHeader;
 
-typedef struct Fn801A3A10Entry {
+typedef struct MemoryCardPrivateStateEntry {
     u8 pad_00[0x0C];
     s32 offset_0C;
     s32 flags_10;
     u8 pad_14[0x3C];
-} Fn801A3A10Entry;
+} MemoryCardPrivateStateEntry;
 
-typedef struct Fn801A3A10FileInfo {
+typedef struct MemoryCardPrivateStateFileInfo {
     s32 channel;
     s32 file_number;
     u8 pad_08[0x0C];
-} Fn801A3A10FileInfo;
+} MemoryCardPrivateStateFileInfo;
 
-typedef struct Fn801A3A10Data {
+typedef struct MemoryCardPrivateStateData {
     u8 pad_00[0x01];
     u8 mode_01;
     u8 pad_02[0x264 - 0x02];
     s32 base_264;
-} Fn801A3A10Data;
+} MemoryCardPrivateStateData;
 
-typedef struct Fn801A3B30Image {
+typedef struct MemoryCardWriteSaveImage {
     u8 pad_00[8];
     GuestPtr data_08;
-} Fn801A3B30Image;
+} MemoryCardWriteSaveImage;
 
-typedef struct Fn801A3B30Palette {
-    GuestPtr texture_00;
-    GuestPtr palette_04;
-} Fn801A3B30Palette;
-
-typedef struct Fn801A3B30Progress {
+typedef struct MemoryCardWriteSaveProgress {
     u8 pad_00[0x0C];
     u32 transferred_0C;
     u32 total_10;
     u8 pad_14[0x3C];
-} Fn801A3B30Progress;
+} MemoryCardWriteSaveProgress;
 
-typedef struct Fn801A3B30Stat {
+typedef struct MemoryCardWriteSaveStat {
     u8 pad_00[0x2E];
     u8 bannerFormat;
     u8 pad_2F;
@@ -175,42 +171,42 @@ typedef struct Fn801A3B30Stat {
     u16 iconSpeed;
     u32 commentAddr;
     u8 pad_3C[0x30];
-} Fn801A3B30Stat;
+} MemoryCardWriteSaveStat;
 
-typedef struct Fn801A3B30Descriptor {
+typedef struct MemoryCardWriteSaveDescriptor {
     u8 *buffer_00;
     char name_04[0x18];
-} Fn801A3B30Descriptor;
+} MemoryCardWriteSaveDescriptor;
 
 typedef SkiesTask Fn801A3B30Object;
 
 typedef struct {
     char pad[0x268];
     int value;
-} Unk801A4060Inner;
+} MemoryCardClearSavePhaseUnkInner;
 
 typedef struct {
     char pad[0x24];
-    Unk801A4060Inner *inner;
-} Unk801A4060;
+    MemoryCardClearSavePhaseUnkInner *inner;
+} MemoryCardClearSavePhaseUnk;
 
-typedef struct Fn801A4070Descriptor {
+typedef struct MemoryCardStartReadDescriptor {
     void *buffer_00;
     char name_04[0x10];
     s32 mode_14;
     s32 channel_18;
     u8 pad_1C[0x0C];
-} Fn801A4070Descriptor;
+} MemoryCardStartReadDescriptor;
 
-typedef struct Fn801A4070Progress {
+typedef struct MemoryCardStartReadProgress {
     u8 pad_00[0x50];
-} Fn801A4070Progress;
+} MemoryCardStartReadProgress;
 
 typedef struct {
     void *inner;
-} Unk801A41C0;
+} MemoryCardFreeDescriptorBufferUnk;
 
-typedef struct Fn801A41ECState {
+typedef struct SaveBufferPrepareWriteState {
   void *allocation;
   char name[0x10];
   u32 mode;
@@ -218,7 +214,7 @@ typedef struct Fn801A41ECState {
   u32 reserved;
   u16 header_halfword;
   u8 header_bytes[6];
-} Fn801A41ECState;
+} SaveBufferPrepareWriteState;
 
 typedef struct SavedSelection {
   u16 first;
@@ -226,7 +222,7 @@ typedef struct SavedSelection {
   u8 trailing[4];
 } SavedSelection;
 
-typedef struct Fn801A456CResource {
+typedef struct SaveBuildImageFromGameResource {
     u8 pad_00[0x10];
     u8 field_10[0x16A0];
     u32 field_16B0;
@@ -250,15 +246,15 @@ typedef struct Fn801A456CResource {
     u8 field_30C8[0x120];
     u8 pad_31E8[0x02];
     s16 field_31EA;
-} Fn801A456CResource;
+} SaveBuildImageFromGameResource;
 
-typedef struct Fn801A456CRouteState {
+typedef struct SaveBuildImageFromGameRouteState {
     u8 pad_00[0x04];
     u32 field_04;
     u8 field_08;
-} Fn801A456CRouteState;
+} SaveBuildImageFromGameRouteState;
 
-typedef struct Fn801A456CTransform {
+typedef struct SaveBuildImageFromGameTransform {
     u8 pad_00[0x38];
     f32 field_38;
     f32 field_3C;
@@ -273,19 +269,19 @@ typedef struct Fn801A456CTransform {
     u32 field_60;
     u32 field_64;
     u32 field_68;
-} Fn801A456CTransform;
+} SaveBuildImageFromGameTransform;
 
 typedef struct {
     unsigned char pad_0[0xC];
     int field_C;
     int field_10;
     unsigned char pad_14[0x3C];
-} Fn801A471CRecord;
+} MemoryCardClearTransferCountersRecord;
 
 typedef struct {
     void *slot0;
     void *slot1;
-} ResourceSlots_801A473C;
+} SaveMenuTeardownResourceSlots;
 
 typedef struct Loader {
     unsigned char pad_00[0x54];
@@ -294,16 +290,16 @@ typedef struct Loader {
 
 typedef struct { int slot0; int slot1; } ChannelFlags;
 
-typedef struct Fn801A49E0File {
+typedef struct SaveMenuRelocateTplFile {
     u32 version;
     u32 count;
     GuestPtr records;
-} Fn801A49E0File;
+} SaveMenuRelocateTplFile;
 
-typedef struct Fn801A49E0Record {
+typedef struct SaveMenuRelocateTplRecord {
     GuestPtr texture;
     GuestPtr palette;
-} Fn801A49E0Record;
+} SaveMenuRelocateTplRecord;
 
 _Static_assert(__builtin_offsetof(Task, flags) == 0x18, "task flags are at host +0x18 (task.h)");
 _Static_assert(__builtin_offsetof(Task, state) == 0x28, "task slot 0 is at host +0x28 (task.h)");
@@ -325,11 +321,11 @@ extern u8 character_records[];
 extern u8 ship_presets[];
 extern char lbl_802EBDD0[];
 extern FileHeader lbl_803080F8;
-extern Fn801A3A10FileInfo lbl_80308164;
+extern MemoryCardPrivateStateFileInfo lbl_80308164;
 extern char lbl_80308178[];
 extern u8 lbl_80308198[0x0C];
 extern u8 card_transfer_descriptor[];
-extern Fn801A3A10Entry lbl_803081CC[];
+extern MemoryCardPrivateStateEntry lbl_803081CC[];
 extern int saved_pose_values[];
 extern float saved_pose_coords[];
 extern u8 field_persistent_state[];
@@ -392,15 +388,15 @@ extern s32 fn_80249008(s32 index);
 extern s32 fn_80249850(s32 index, CARDCallback callback);
 extern int fn_80249B18(int, char *, CardInfo *);
 extern int fn_80249C90(CardInfo *);
-extern s32 fn_80249E1C(s32 channel, const char *name, s32 size, Fn801A3A10FileInfo *file_info, void *callback);
-extern s32 fn_8024A324(Fn801A3A10FileInfo *file_info, void *buffer, s32 length, s32 offset, void *callback);
+extern s32 fn_80249E1C(s32 channel, const char *name, s32 size, MemoryCardPrivateStateFileInfo *file_info, void *callback);
+extern s32 fn_8024A324(MemoryCardPrivateStateFileInfo *file_info, void *buffer, s32 length, s32 offset, void *callback);
 extern int fn_8024A46C(CardInfo *, void *, int, int);
-extern s32 fn_8024A6D4(Fn801A3A10FileInfo *file_info, void *buffer, s32 length, s32 offset, void *callback);
+extern s32 fn_8024A6D4(MemoryCardPrivateStateFileInfo *file_info, void *buffer, s32 length, s32 offset, void *callback);
 extern s32 fn_8024A88C(s32 channel, const char *name, void *callback);
 extern s32 fn_8024AB94(s32 arg0, s32 arg1, FileHeader *arg2);
 extern s32 fn_8024AE34(s32 channel, s32 file_number, void *stat);
 extern s32 fn_8024B18C(s32 channel, s32 file_number, s32 attributes);
-extern Fn801A3B30Palette *tpl_get_image(void *resource, s32 index);
+extern EightByteEntry *tpl_get_image(void *resource, s32 index);
 extern void tpl_release_palette(void *record);
 extern void *fn_80252EB8(void *owner, const char *path, void *resource, void (*callback)(int));
 extern void *fn_80252FF0(void *owner, const char *path);
@@ -423,7 +419,7 @@ s32 memory_card_poll_both_slots(s32 *out_changed);
 void memory_card_reset_poll_state(void);
 void memory_card_slot1_detached(void);
 void memory_card_slot0_detached(void);
-void save_object_set_progress(Fn801A2D20Object* object, u32 numerator, u32 denominator);
+void save_object_set_progress(SaveObjectSetProgressObject* object, u32 numerator, u32 denominator);
 void memory_card_scan_slot(Task *task);
 NewObject *memory_card_create_scan_task(SkiesTask *owner);
 s32 memory_card_service_channel(void);
@@ -434,20 +430,20 @@ s32 memory_card_find_skies_save(s32 arg0, char *arg1, s32 *arg2);
 void save_file_name_for_index(int index_wide, char* path);
 s32 memory_card_private_state(s32 channel, SkiesTask *object);
 s32 memory_card_write_save(Fn801A3B30Object *object, s32 *output);
-void memory_card_clear_save_phase(Unk801A4060 *arg0);
+void memory_card_clear_save_phase(MemoryCardClearSavePhaseUnk *arg0);
 s32 memory_card_start_read(Fn801A3B30Object *object);
-void memory_card_free_descriptor_buffer(Unk801A41C0 *arg0);
+void memory_card_free_descriptor_buffer(MemoryCardFreeDescriptorBufferUnk *arg0);
 void *save_buffer_prepare_write(void *data, int channel, const char *path);
 void save_restore_game_from_image(u8 *state);
 extern void skies_load_where_saved_arm(const u8 *image);
 extern void skies_load_where_saved_stamp(u8 *image);
-Fn801A456CResource *save_build_image_from_game(void);
+SaveBuildImageFromGameResource *save_build_image_from_game(void);
 u32 save_checksum_words(const u32* data, u32 size);
 void memory_card_clear_transfer_counters(int index);
 void save_menu_teardown(void);
 void save_menu_load_resident_files(void *menu);
 void save_menu_release_resident_callback(void *block);
-void save_menu_relocate_tpl(Fn801A49E0File *texture_palette);
+void save_menu_relocate_tpl(SaveMenuRelocateTplFile *texture_palette);
 SkiesTask *save_display_backdrop_create(void *parent);
 
 /* --- 0x801A2424: format a memory card slot's label --- */
@@ -494,13 +490,13 @@ void memory_card_format_slot_label(s32 slot, s32 index, s8 *out, s32 width)
 /* --- 0x801A2500: mount a memory card and check it --- */
 
 static inline void unmount_channel(s32 index) {
-  if ((*(Fn801A2500ResourceTable *)&lbl_8034718C).slot[index]) {
+  if ((*(MemoryCardMountAndCheckResourceTable *)&lbl_8034718C).slot[index]) {
     s32 unmount_status;
     reset_button_track();
     unmount_status = fn_80249008(index);
     if (unmount_status == 0 || unmount_status == -3) {
-      arena_free_list0_clone((*(Fn801A2500ResourceTable *)&lbl_8034718C).slot[index]);
-      (*(Fn801A2500ResourceTable *)&lbl_8034718C).slot[index] = 0;
+      arena_free_list0_clone((*(MemoryCardMountAndCheckResourceTable *)&lbl_8034718C).slot[index]);
+      (*(MemoryCardMountAndCheckResourceTable *)&lbl_8034718C).slot[index] = 0;
     }
   }
 }
@@ -526,9 +522,9 @@ static inline s32 wait_status(s32 index) {
  */
 s32 memory_card_mount_and_check(s32 index, s32 *out) {
   s32 stack_result, status, result;
-  if (!(*(Fn801A2500ResourceTable *)&lbl_8034718C).slot[index])
-    (*(Fn801A2500ResourceTable *)&lbl_8034718C).slot[index] = arena_allocate_tracked(0xA000);
-  fn_80248DCC(index, (*(Fn801A2500ResourceTable *)&lbl_8034718C).slot[index],
+  if (!(*(MemoryCardMountAndCheckResourceTable *)&lbl_8034718C).slot[index])
+    (*(MemoryCardMountAndCheckResourceTable *)&lbl_8034718C).slot[index] = arena_allocate_tracked(0xA000);
+  fn_80248DCC(index, (*(MemoryCardMountAndCheckResourceTable *)&lbl_8034718C).slot[index],
               index == 0 ? memory_card_slot0_detached : memory_card_slot1_detached, 0);
   status = wait_status(index);
   switch (status) {
@@ -571,9 +567,9 @@ s32 memory_card_format_step(s32 index, s32 *result) {
   s32 success = 0;
   switch (lbl_80347180) {
   case 0:
-    if (!(*(Fn801A2500ResourceTable *)&lbl_8034718C).slot[index])
-      (*(Fn801A2500ResourceTable *)&lbl_8034718C).slot[index] = arena_allocate_tracked(0xA000);
-    fn_80248DCC(index, (*(Fn801A2500ResourceTable *)&lbl_8034718C).slot[index],
+    if (!(*(MemoryCardMountAndCheckResourceTable *)&lbl_8034718C).slot[index])
+      (*(MemoryCardMountAndCheckResourceTable *)&lbl_8034718C).slot[index] = arena_allocate_tracked(0xA000);
+    fn_80248DCC(index, (*(MemoryCardMountAndCheckResourceTable *)&lbl_8034718C).slot[index],
                 index == 0 ? memory_card_slot0_detached : memory_card_slot1_detached, 0);
     status = wait_status(index);
     switch (status) {
@@ -727,7 +723,7 @@ s32 memory_card_poll_both_slots(s32 *out_changed)
     u32 mask;
     s32 index;
     u32 pending_mask;
-    Fn801A28F4SlotState slots;
+    MemoryCardPollBothSlotsSlotState slots;
 
     pending_mask = 0;
     index = 0;
@@ -869,15 +865,15 @@ void memory_card_reset_poll_state(void) {
  * work area when unmount reports 0 or -3, then clears the channel word.
  */
 void memory_card_slot1_detached(void) {
-    if ((*(ResourceSlots_801A2C58 *)&lbl_8034718C).slot1 != 0) {
+    if ((*(MemoryCardSlot1DetachedResourceSlots *)&lbl_8034718C).slot1 != 0) {
         s32 status;
 
         reset_button_track();
         status = fn_80249008(1);
         /* ready / no card */
         if (status == 0 || status == -3) {
-            arena_free_list0_clone((*(ResourceSlots_801A2C58 *)&lbl_8034718C).slot1);
-            (*(ResourceSlots_801A2C58 *)&lbl_8034718C).slot1 = 0;
+            arena_free_list0_clone((*(MemoryCardSlot1DetachedResourceSlots *)&lbl_8034718C).slot1);
+            (*(MemoryCardSlot1DetachedResourceSlots *)&lbl_8034718C).slot1 = 0;
         }
     }
 
@@ -920,8 +916,8 @@ void memory_card_slot0_detached(void) {
  * Confirmed: read from the code and the decompiled source; not
  *   traced in a run
  */
-void save_object_set_progress(Fn801A2D20Object* object, u32 numerator, u32 denominator) {
-    ((Fn801A2D20Payload *)TASK_SLOT0(object))->ratio = (f32)numerator / (f32)denominator;
+void save_object_set_progress(SaveObjectSetProgressObject* object, u32 numerator, u32 denominator) {
+    ((SaveObjectSetProgressPayload *)TASK_SLOT0(object))->ratio = (f32)numerator / (f32)denominator;
 }
 
 /* --- 0x801A2D60: save menu memory-card slot scan --- */
@@ -1283,25 +1279,25 @@ s32 memory_card_service_channel(void) {
  *   traced in a run
  */
 void memory_card_unmount_both(void) {
-    if ((*(ResourceSlots_801A2C58 *)&lbl_8034718C).slot0 != 0) {
+    if ((*(MemoryCardSlot1DetachedResourceSlots *)&lbl_8034718C).slot0 != 0) {
         s32 status;
 
         reset_button_track();
         status = fn_80249008(0);
         if (status == 0 || status == -3) {
-            arena_free_list0_clone((*(ResourceSlots_801A2C58 *)&lbl_8034718C).slot0);
-            (*(ResourceSlots_801A2C58 *)&lbl_8034718C).slot0 = 0;
+            arena_free_list0_clone((*(MemoryCardSlot1DetachedResourceSlots *)&lbl_8034718C).slot0);
+            (*(MemoryCardSlot1DetachedResourceSlots *)&lbl_8034718C).slot0 = 0;
         }
     }
 
-    if ((*(ResourceSlots_801A2C58 *)&lbl_8034718C).slot1 != 0) {
+    if ((*(MemoryCardSlot1DetachedResourceSlots *)&lbl_8034718C).slot1 != 0) {
         s32 status;
 
         reset_button_track();
         status = fn_80249008(1);
         if (status == 0 || status == -3) {
-            arena_free_list0_clone((*(ResourceSlots_801A2C58 *)&lbl_8034718C).slot1);
-            (*(ResourceSlots_801A2C58 *)&lbl_8034718C).slot1 = 0;
+            arena_free_list0_clone((*(MemoryCardSlot1DetachedResourceSlots *)&lbl_8034718C).slot1);
+            (*(MemoryCardSlot1DetachedResourceSlots *)&lbl_8034718C).slot1 = 0;
         }
     }
 }
@@ -1493,16 +1489,16 @@ s32 memory_card_private_state(s32 channel, SkiesTask *object)
 {
     s32 result;
     s32 status;
-    Fn801A3A10Entry *entry = &lbl_803081CC[channel];
+    MemoryCardPrivateStateEntry *entry = &lbl_803081CC[channel];
 
     entry->flags_10 = 0x6000;
-    if (((Fn801A3A10Data *)TASK_SLOT0(object))->mode_01 == 0) {
+    if (((MemoryCardPrivateStateData *)TASK_SLOT0(object))->mode_01 == 0) {
         entry->flags_10 += 0x2000;
     }
-    entry->offset_0C = fn_802470A8(channel) - ((Fn801A3A10Data *)TASK_SLOT0(object))->base_264;
+    entry->offset_0C = fn_802470A8(channel) - ((MemoryCardPrivateStateData *)TASK_SLOT0(object))->base_264;
     result = fn_80245960(channel);
     if (result == 0) {
-        if (((Fn801A3A10Data *)TASK_SLOT0(object))->mode_01 == 0) {
+        if (((MemoryCardPrivateStateData *)TASK_SLOT0(object))->mode_01 == 0) {
             do {
                 result = fn_8024AE34(channel, lbl_80308164.file_number, ((u8 *)&lbl_803080F8));
             } while (result == -1);
@@ -1524,7 +1520,7 @@ s32 memory_card_private_state(s32 channel, SkiesTask *object)
 
 #define STATE(object) CARD_MENU(object)
 
-#define DESCRIPTOR(object) ((Fn801A3B30Descriptor *)HOST(STATE(object)->descriptor_258))
+#define DESCRIPTOR(object) ((MemoryCardWriteSaveDescriptor *)HOST(STATE(object)->descriptor_258))
 
 #define CARD_STAT_BANNER_MASK 0x03
 
@@ -1595,7 +1591,7 @@ static inline void unmount_channel_801A3B30(s32 channel)
     }
 }
 
-static inline void set_metadata(Fn801A3B30Stat *stat)
+static inline void set_metadata(MemoryCardWriteSaveStat *stat)
 {
     CARDSetCommentAddress(stat, 0);
     CARDSetIconAddress(stat, 0x40);
@@ -1613,7 +1609,7 @@ static inline s32 fetch_status(s32 channel)
 
     do {
         reset_button_track();
-        result = fn_8024AB94(channel, file_number, &(*(Fn801A3B30Stat *)&lbl_803080F8));
+        result = fn_8024AB94(channel, file_number, &(*(MemoryCardWriteSaveStat *)&lbl_803080F8));
     } while (result == -1);
     return result;
 }
@@ -1623,7 +1619,7 @@ static inline s32 finish_transfer(s32 channel, Fn801A3B30Object *object)
 {
     s32 result;
     s32 status;
-    Fn801A3B30Progress *entry = &((Fn801A3B30Progress *)&lbl_803081CC)[channel];
+    MemoryCardWriteSaveProgress *entry = &((MemoryCardWriteSaveProgress *)&lbl_803081CC)[channel];
 
     entry->total_10 = 0x6000;
     if (!STATE(object)->mode_01) {
@@ -1634,7 +1630,7 @@ static inline s32 finish_transfer(s32 channel, Fn801A3B30Object *object)
     if (result == 0) {
         if (!STATE(object)->mode_01) {
             do {
-                result = fn_8024AE34(channel, lbl_80308164.file_number, &(*(Fn801A3B30Stat *)&lbl_803080F8));
+                result = fn_8024AE34(channel, lbl_80308164.file_number, &(*(MemoryCardWriteSaveStat *)&lbl_803080F8));
             } while (result == -1);
         }
         fn_80249C90(&lbl_80308164);
@@ -1731,20 +1727,20 @@ static s32 save_step(Fn801A3B30Object *object, s32 *output)
         break;
 
     case 6: {
-        Fn801A3B30Palette *palette;
+        EightByteEntry *palette;
 
         fn_8025F120(buffer, lbl_802B4984);
         memory_card_format_slot_label(STATE(object)->slot_07 + 1, *(u16 *)(buffer + 0x4628), buffer + 0x20, 0x20);
         if (memory_card_banner_tpl) {
             palette = tpl_get_image(memory_card_banner_tpl, 0);
-            memcpy(buffer + 0x40, HOST(((Fn801A3B30Image *)HOST(palette->texture_00))->data_08), 0xC00);
-            memcpy(buffer + 0xC40, HOST(((Fn801A3B30Image *)HOST(palette->palette_04))->data_08), 0x200);
+            memcpy(buffer + 0x40, HOST(((MemoryCardWriteSaveImage *)HOST(palette->first_00))->data_08), 0xC00);
+            memcpy(buffer + 0xC40, HOST(((MemoryCardWriteSaveImage *)HOST(palette->second_04))->data_08), 0x200);
         }
         if (memory_card_icon_tpl) {
             palette = tpl_get_image(memory_card_icon_tpl, 0);
-            memcpy(buffer + 0xE40, HOST(((Fn801A3B30Image *)HOST(palette->texture_00))->data_08), 0x400);
-            memcpy(buffer + 0x1240, HOST(((Fn801A3B30Image *)HOST(palette->palette_04))->data_08), 0x200);
-            set_metadata(&(*(Fn801A3B30Stat *)&lbl_803080F8));
+            memcpy(buffer + 0xE40, HOST(((MemoryCardWriteSaveImage *)HOST(palette->first_00))->data_08), 0x400);
+            memcpy(buffer + 0x1240, HOST(((MemoryCardWriteSaveImage *)HOST(palette->second_04))->data_08), 0x200);
+            set_metadata(&(*(MemoryCardWriteSaveStat *)&lbl_803080F8));
         }
         STATE(object)->phase_268 = 7;
         break;
@@ -1764,7 +1760,7 @@ static s32 save_step(Fn801A3B30Object *object, s32 *output)
     case 8:
         status = finish_transfer(channel, object);
         STATE(object)->progress_1C =
-            (f32)((Fn801A3B30Progress *)&lbl_803081CC)[channel].transferred_0C / (f32)((Fn801A3B30Progress *)&lbl_803081CC)[channel].total_10;
+            (f32)((MemoryCardWriteSaveProgress *)&lbl_803081CC)[channel].transferred_0C / (f32)((MemoryCardWriteSaveProgress *)&lbl_803081CC)[channel].total_10;
         if (status == 0) {
             STATE(object)->phase_268 = 9;
             done = 1;
@@ -1823,8 +1819,8 @@ s32 memory_card_write_save(Fn801A3B30Object *object, s32 *output)
 /* --- 0x801A4060: clears the save state record's phase word (+0x268, see memory_card_write_save) --- */
 
 /* Clears the save state record's phase word (+0x268, see memory_card_write_save). */
-void memory_card_clear_save_phase(Unk801A4060 *arg0) {
-    ((Unk801A4060Inner *)TASK_SLOT0(arg0))->value = 0;
+void memory_card_clear_save_phase(MemoryCardClearSavePhaseUnk *arg0) {
+    ((MemoryCardClearSavePhaseUnkInner *)TASK_SLOT0(arg0))->value = 0;
 }
 
 /* --- 0x801A4070: start reading a save file --- */
@@ -1861,22 +1857,22 @@ s32 memory_card_start_read(Fn801A3B30Object *object)
     fn_8025CB24(suffix, lbl_8034B6A0, skies_save_files_number(STATE(object)->slot_07)); /* skies: --save-files page */
     fn_8025F120(lbl_80308178, lbl_802B4978);
     fn_8025F0B0(lbl_80308178, suffix);
-    (*(Fn801A4070Descriptor *)&card_transfer_descriptor).mode_14 = 3;
-    (*(Fn801A4070Descriptor *)&card_transfer_descriptor).channel_18 = STATE(object)->channel_04;
-    fn_8025F120((*(Fn801A4070Descriptor *)&card_transfer_descriptor).name_04, lbl_80308178);
-    (*(Fn801A4070Descriptor *)&card_transfer_descriptor).buffer_00 = arena_allocate_tracked(0x6000);
-    STATE(object)->descriptor_258 = GUEST(&(*(Fn801A4070Descriptor *)&card_transfer_descriptor));
+    (*(MemoryCardStartReadDescriptor *)&card_transfer_descriptor).mode_14 = 3;
+    (*(MemoryCardStartReadDescriptor *)&card_transfer_descriptor).channel_18 = STATE(object)->channel_04;
+    fn_8025F120((*(MemoryCardStartReadDescriptor *)&card_transfer_descriptor).name_04, lbl_80308178);
+    (*(MemoryCardStartReadDescriptor *)&card_transfer_descriptor).buffer_00 = arena_allocate_tracked(0x6000);
+    STATE(object)->descriptor_258 = GUEST(&(*(MemoryCardStartReadDescriptor *)&card_transfer_descriptor));
     if (((s32 (*)(u8, s32 *))memory_card_mount_and_check)(STATE(object)->channel_04, &status) == 0) {
         return 0;
     }
     do {
-        status = ((s32 (*)(u8, char *, Fn801A3A10FileInfo *))fn_80249B18)(STATE(object)->channel_04, lbl_80308178, &lbl_80308164);
+        status = ((s32 (*)(u8, char *, MemoryCardPrivateStateFileInfo *))fn_80249B18)(STATE(object)->channel_04, lbl_80308178, &lbl_80308164);
     } while (status == -1);
     if (status != 0) {
         return 0;
     }
     STATE(object)->transferred_264 = ((s32 (*)(u8))fn_802470A8)(STATE(object)->channel_04);
-    status = fn_8024A324(&lbl_80308164, (*(Fn801A4070Descriptor *)&card_transfer_descriptor).buffer_00, 0x6000, 0, (void *)0);
+    status = fn_8024A324(&lbl_80308164, (*(MemoryCardStartReadDescriptor *)&card_transfer_descriptor).buffer_00, 0x6000, 0, (void *)0);
     if (status != -1 && status != 0) {
         return 0;
     }
@@ -1888,7 +1884,7 @@ s32 memory_card_start_read(Fn801A3B30Object *object)
 /* Frees the descriptor's data buffer (first word) if present; the pointer
  * is not cleared.
  */
-void memory_card_free_descriptor_buffer(Unk801A41C0 *arg0) {
+void memory_card_free_descriptor_buffer(MemoryCardFreeDescriptorBufferUnk *arg0) {
     void *inner = arg0->inner;
 
     if (inner != 0) {
@@ -1923,10 +1919,10 @@ static inline u32 checksum_words(const void *buffer, u32 bytes) {
  *   traced in a run
  */
 void *save_buffer_prepare_write(void *data, int channel, const char *path) {
-  Fn801A41ECState *state;
+  SaveBufferPrepareWriteState *state;
   u32 checksum;
 
-  state = &(*(Fn801A41ECState *)&card_transfer_descriptor);
+  state = &(*(SaveBufferPrepareWriteState *)&card_transfer_descriptor);
 
   state->header_halfword = (*(SavedSelection *)&lbl_80308198).first;
   state->header_bytes[0] = (*(SavedSelection *)&lbl_80308198).values[0];
@@ -2055,27 +2051,27 @@ void save_restore_game_from_image(u8 *state) {
  *   written in host order and src/formats/save_data.c's width map converts it to retail order
  *   at the card. +0x1700..+0x236F zero in every port and Dolphin save read (2026-11-20).
  */
-Fn801A456CResource *save_build_image_from_game(void) {
-    Fn801A456CResource *resource;
+SaveBuildImageFromGameResource *save_build_image_from_game(void) {
+    SaveBuildImageFromGameResource *resource;
 
     resource = arena_allocate_counted_flagged_list0(1, 0x3200);
     words_copy_block(resource, ((u8 *)&lbl_802EBDD0), 0x10);
     resource->field_31EA = ((s8 *)&script_byte_variables)[0x32];
     words_copy_block(resource->field_10, ((u8 *)&game_progress), 0x16A0);
-    resource->field_16B0 = (*(Fn801A456CRouteState *)&party_route).field_04;
-    resource->field_16B4 = (*(Fn801A456CRouteState *)&party_route).field_08;
-    resource->field_16E8 = (*(Fn801A456CTransform *)&field_persistent_state).field_38;
-    resource->field_16EC = (*(Fn801A456CTransform *)&field_persistent_state).field_3C;
-    resource->field_16F0 = (*(Fn801A456CTransform *)&field_persistent_state).field_40;
-    resource->field_16F4 = (*(Fn801A456CTransform *)&field_persistent_state).field_44;
-    resource->field_16F8 = (*(Fn801A456CTransform *)&field_persistent_state).field_48;
-    resource->field_16FC = (*(Fn801A456CTransform *)&field_persistent_state).field_4C;
-    resource->field_1704 = (*(Fn801A456CTransform *)&field_persistent_state).field_54;
-    resource->field_1708 = (*(Fn801A456CTransform *)&field_persistent_state).field_58;
-    resource->field_170C = (*(Fn801A456CTransform *)&field_persistent_state).field_5C;
-    resource->field_1710 = (*(Fn801A456CTransform *)&field_persistent_state).field_60;
-    resource->field_1714 = (*(Fn801A456CTransform *)&field_persistent_state).field_64;
-    resource->field_1718 = (*(Fn801A456CTransform *)&field_persistent_state).field_68;
+    resource->field_16B0 = (*(SaveBuildImageFromGameRouteState *)&party_route).field_04;
+    resource->field_16B4 = (*(SaveBuildImageFromGameRouteState *)&party_route).field_08;
+    resource->field_16E8 = (*(SaveBuildImageFromGameTransform *)&field_persistent_state).field_38;
+    resource->field_16EC = (*(SaveBuildImageFromGameTransform *)&field_persistent_state).field_3C;
+    resource->field_16F0 = (*(SaveBuildImageFromGameTransform *)&field_persistent_state).field_40;
+    resource->field_16F4 = (*(SaveBuildImageFromGameTransform *)&field_persistent_state).field_44;
+    resource->field_16F8 = (*(SaveBuildImageFromGameTransform *)&field_persistent_state).field_48;
+    resource->field_16FC = (*(SaveBuildImageFromGameTransform *)&field_persistent_state).field_4C;
+    resource->field_1704 = (*(SaveBuildImageFromGameTransform *)&field_persistent_state).field_54;
+    resource->field_1708 = (*(SaveBuildImageFromGameTransform *)&field_persistent_state).field_58;
+    resource->field_170C = (*(SaveBuildImageFromGameTransform *)&field_persistent_state).field_5C;
+    resource->field_1710 = (*(SaveBuildImageFromGameTransform *)&field_persistent_state).field_60;
+    resource->field_1714 = (*(SaveBuildImageFromGameTransform *)&field_persistent_state).field_64;
+    resource->field_1718 = (*(SaveBuildImageFromGameTransform *)&field_persistent_state).field_68;
     words_copy_block(resource->field_2370, event_flag_bits, 0xD58);
     words_copy_block(resource->field_30C8, ((s8 *)&script_byte_variables), 0x120);
     skies_load_where_saved_stamp((u8 *)resource); /* skies: --load-where-saved (decision 0033) */
@@ -2125,7 +2121,7 @@ u32 save_checksum_words(const u32* data, u32 size) {
  *   traced in a run
  */
 void memory_card_clear_transfer_counters(int index) {
-    Fn801A471CRecord *record = &((Fn801A471CRecord *)&lbl_803081CC)[index];
+    MemoryCardClearTransferCountersRecord *record = &((MemoryCardClearTransferCountersRecord *)&lbl_803081CC)[index];
 
     record->field_C = 0;
     record->field_10 = 0;
@@ -2137,7 +2133,7 @@ void memory_card_clear_transfer_counters(int index) {
  * unmounting) and releases the two resident files loaded by save_menu_load_resident_files.
  */
 void save_menu_teardown(void) {
-    void **slot = &(*(ResourceSlots_801A473C *)&lbl_8034718C).slot0;
+    void **slot = &(*(SaveMenuTeardownResourceSlots *)&lbl_8034718C).slot0;
     s32 i;
 
     for (i = 0; i < 2; i++, slot++) {
@@ -2189,9 +2185,9 @@ static inline void load_resident(void **slot, const char *name)
 
 void save_menu_load_resident_files(void *menu)
 {
-    (*(ResourceSlots_801A473C *)&lbl_8034718C).slot0 = 0;
+    (*(SaveMenuTeardownResourceSlots *)&lbl_8034718C).slot0 = 0;
     (*(ChannelFlags *)&lbl_80347184).slot0 = 0;
-    (*(ResourceSlots_801A473C *)&lbl_8034718C).slot1 = 0;
+    (*(SaveMenuTeardownResourceSlots *)&lbl_8034718C).slot1 = 0;
     (*(ChannelFlags *)&lbl_80347184).slot1 = 0;
 
     load_resident(&memory_card_banner_tpl, lbl_802B49A0);
@@ -2245,9 +2241,9 @@ static void relocate_data(u8 *file, u8 *object, u8 *flag) {
     }
 }
 
-void save_menu_relocate_tpl(Fn801A49E0File *texture_palette) {
+void save_menu_relocate_tpl(SaveMenuRelocateTplFile *texture_palette) {
     u8 *file = (u8 *)texture_palette;
-    Fn801A49E0Record *records;
+    SaveMenuRelocateTplRecord *records;
     u16 i;
 
     texture_palette->version = big_endian(&texture_palette->version);

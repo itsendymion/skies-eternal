@@ -14,6 +14,7 @@
 
 #include "model_data.h"
 #include "guest.h"
+#include "vec3f.h"
 
 typedef signed char s8;
 
@@ -24,10 +25,10 @@ typedef signed short s16;
 typedef signed int s32;
 typedef float f32;
 
-typedef struct Fn8022E734Records {
+typedef struct ChunkEditFindNextChunkRecords {
     GuestPtr primary_00;        /* vertex list: 32-bit words */
     GuestPtr secondary_04;      /* polygon list: 16-bit units */
-} Fn8022E734Records;
+} ChunkEditFindNextChunkRecords;
 
 typedef struct NinjaModel {
     u8 pad_00[4];
@@ -40,27 +41,21 @@ typedef struct NinjaNode {
     GuestPtr sibling_30;
 } NinjaNode;
 
-typedef struct Fn8022FDA0Input {
+typedef struct ChunkEditWaveVerticesInput {
     u32 field_00;
     GuestPtr data_04;
-} Fn8022FDA0Input;
+} ChunkEditWaveVerticesInput;
 
-typedef struct Fn8022FDA0Descriptor {
+typedef struct ChunkEditWaveVerticesDescriptor {
     s16 kind;
     s16 count;
     s16 field_04;
     u8 pad_06[2];
     f32 *values;
-    Fn8022FDA0Input *owner;
-} Fn8022FDA0Descriptor;
+    ChunkEditWaveVerticesInput *owner;
+} ChunkEditWaveVerticesDescriptor;
 
-typedef struct Fn8022FDA0Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn8022FDA0Vec3;
-
-typedef struct Fn8022FDA0Payload {
+typedef struct ChunkEditWaveVerticesPayload {
     f32 field_00;
     f32 center_y_04;
     f32 center_z_08;
@@ -78,40 +73,40 @@ typedef struct Fn8022FDA0Payload {
     f32 upper_34;
     f32 limit_x_38;
     f32 limit_z_3C;
-} Fn8022FDA0Payload;
+} ChunkEditWaveVerticesPayload;
 
-typedef struct Fn802300F0Input {
+typedef struct ChunkEditReadVertexPositionInput {
     u8 pad_00[4];
     void *data_04;
-} Fn802300F0Input;
+} ChunkEditReadVertexPositionInput;
 
-typedef struct Fn802300F0Descriptor {
+typedef struct ChunkEditReadVertexPositionDescriptor {
     s16 kind;
     s16 count;
     s16 field_04;
     u8 pad_06[2];
     f32 *values;
-} Fn802300F0Descriptor;
+} ChunkEditReadVertexPositionDescriptor;
 
-typedef struct Fn802301A0Input {
+typedef struct ChunkEditDescribeVertexChunkInput {
     u8 pad_00[4];
     GuestPtr data_04;
-} Fn802301A0Input;
+} ChunkEditDescribeVertexChunkInput;
 
-typedef struct Fn802301A0Descriptor {
+typedef struct ChunkEditDescribeVertexChunkDescriptor {
     s16 kind;
     s16 count;
     s16 field_04;
     u8 pad_06[2];
     void* values;
-} Fn802301A0Descriptor;
+} ChunkEditDescribeVertexChunkDescriptor;
 
-typedef struct Fn80230280Payload {
+typedef struct ChunkEditCopyVertexPositionsPayload {
     u8 pad_00[0x20];
     GuestPtr points_20;
-} Fn80230280Payload;
+} ChunkEditCopyVertexPositionsPayload;
 
-typedef struct Fn80230634Path {
+typedef struct ChunkEditMeasureVertexDistancesPath {
     f32 x_00;
     f32 y_04;
     f32 z_08;
@@ -119,9 +114,9 @@ typedef struct Fn80230634Path {
     GuestPtr distances_14;
     u8 pad_18[0x0C];
     s8 mode_24;
-} Fn80230634Path;
+} ChunkEditMeasureVertexDistancesPath;
 
-typedef struct Fn80230E48Object {
+typedef struct ChunkEditTestVertexBandsObject {
     f32 x;
     u8 pad_04[4];
     f32 z;
@@ -134,15 +129,15 @@ typedef struct Fn80230E48Object {
     f32 y_upper;
     f32 x_limit;
     f32 z_limit;
-} Fn80230E48Object;
+} ChunkEditTestVertexBandsObject;
 
-_Static_assert(sizeof(Fn8022E734Records) == 8, "the chunk model keeps retail layout");
+_Static_assert(sizeof(ChunkEditFindNextChunkRecords) == 8, "the chunk model keeps retail layout");
 _Static_assert(sizeof(NinjaModel) == 8, "the Ninja object's model word is at retail +0x04");
 _Static_assert(__builtin_offsetof(NinjaNode, child_2c) == 0x2C, "child at retail +0x2C");
 _Static_assert(__builtin_offsetof(NinjaNode, sibling_30) == 0x30, "sibling at retail +0x30");
-_Static_assert(__builtin_offsetof(Fn8022FDA0Payload, mode_25) == 0x25 && __builtin_offsetof(Fn8022FDA0Payload, limit_z_3C) == 0x3C, "the path record keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn80230634Path, mode_24) == 0x24, "the path record keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn80230E48Object, y_lower) == 0x30 && __builtin_offsetof(Fn80230E48Object, z_limit) == 0x3C, "the path record keeps retail offsets");
+_Static_assert(__builtin_offsetof(ChunkEditWaveVerticesPayload, mode_25) == 0x25 && __builtin_offsetof(ChunkEditWaveVerticesPayload, limit_z_3C) == 0x3C, "the path record keeps retail offsets");
+_Static_assert(__builtin_offsetof(ChunkEditMeasureVertexDistancesPath, mode_24) == 0x24, "the path record keeps retail offsets");
+_Static_assert(__builtin_offsetof(ChunkEditTestVertexBandsObject, y_lower) == 0x30 && __builtin_offsetof(ChunkEditTestVertexBandsObject, z_limit) == 0x3C, "the path record keeps retail offsets");
 
 extern u8 vertex_chunk_stride_words[];
 extern const u8 lbl_8034C750;
@@ -170,17 +165,17 @@ void chunk_edit_strip_header_bits(void *object, int value, int mode_wide);
 void chunk_edit_set_texture_flag_file(void *object, int size);
 void chunk_edit_set_texture_flag_tree(NinjaNode *node, s32 value);
 void chunk_edit_set_texture_flag_object(void *object, int value);
-int chunk_edit_wave_vertices(Fn8022FDA0Input *target, Fn8022FDA0Payload *payload, f32 value);
-s32 chunk_edit_read_vertex_position(Fn8022FDA0Vec3 *out, const Fn802300F0Input *input, int index_wide);
-s32 chunk_edit_describe_vertex_chunk(const Fn802301A0Input* input, Fn802301A0Descriptor* descriptor);
-int chunk_edit_copy_vertex_positions(Fn802301A0Input *input, Fn80230280Payload *payload);
-s32 chunk_edit_measure_vertex_distances(const Fn802301A0Input *input, Fn80230634Path *path);
+int chunk_edit_wave_vertices(ChunkEditWaveVerticesInput *target, ChunkEditWaveVerticesPayload *payload, f32 value);
+s32 chunk_edit_read_vertex_position(Vec3f *out, const ChunkEditReadVertexPositionInput *input, int index_wide);
+s32 chunk_edit_describe_vertex_chunk(const ChunkEditDescribeVertexChunkInput* input, ChunkEditDescribeVertexChunkDescriptor* descriptor);
+int chunk_edit_copy_vertex_positions(ChunkEditDescribeVertexChunkInput *input, ChunkEditCopyVertexPositionsPayload *payload);
+s32 chunk_edit_measure_vertex_distances(const ChunkEditDescribeVertexChunkInput *input, ChunkEditMeasureVertexDistancesPath *path);
 void *chunk_edit_first_drawable_forward(void *target, void *payload, int mode);
 void *chunk_edit_first_drawable_chunk(u8 *target, u8 *payload, u8 *result);
 void chunk_edit_scroll_strip_texcoords(s16 *cursor, s16 *offset);
 s32 chunk_edit_find_nth_chunk(int kind_wide, NinjaModel *input, u16 **out, int remaining_wide);
 s32 chunk_edit_find_chunk(int kind_wide, NinjaModel *input, s16 **out);
-int chunk_edit_test_vertex_bands(Fn80230E48Object* object, int index, f32 value);
+int chunk_edit_test_vertex_bands(ChunkEditTestVertexBandsObject* object, int index, f32 value);
 
 /* --- 0x8022E258: count, save or restore the selected material words of a Ninja object's polygon list --- */
 
@@ -478,7 +473,7 @@ s32 chunk_edit_find_next_chunk(int kind_wide, NinjaModel *input, s16 **out, s16 
     s8 restart = (s8)restart_wide;
     u8 lo = (u8)lo_wide;
     u8 hi = (u8)hi_wide;
-    Fn8022E734Records *records;
+    ChunkEditFindNextChunkRecords *records;
     s16 *record;
     s16 code;
     u16 count;
@@ -915,7 +910,7 @@ void chunk_edit_set_texture_flag_object(void *object, int value)
  * limits. Body as the accepted chunk_edit_test_vertex_bands source; `u16 index` (instead of
  * `int index` + `(u16)` casts) also matches chunk_edit_test_vertex_bands standalone.
  */
-static inline int vertex_valid(Fn8022FDA0Payload *object, int index_wide, f32 value) {
+static inline int vertex_valid(ChunkEditWaveVerticesPayload *object, int index_wide, f32 value) {
     u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     int result = 1;
 
@@ -924,20 +919,20 @@ static inline int vertex_valid(Fn8022FDA0Payload *object, int index_wide, f32 va
     }
     if (object->table_20 != 0) {
         if (object->lower_30 != object->upper_34) {
-            if (object->lower_30 > ((Fn8022FDA0Vec3 *)HOST(object->table_20))[index].y ||
-                object->upper_34 < ((Fn8022FDA0Vec3 *)HOST(object->table_20))[index].y) {
+            if (object->lower_30 > ((Vec3f *)HOST(object->table_20))[index].y ||
+                object->upper_34 < ((Vec3f *)HOST(object->table_20))[index].y) {
                 result = 0;
             }
         }
         if (object->limit_x_38 != object->limit_z_3C) {
-            f32 difference = object->field_00 - ((Fn8022FDA0Vec3 *)HOST(object->table_20))[index].x;
+            f32 difference = object->field_00 - ((Vec3f *)HOST(object->table_20))[index].x;
             if (difference < 0.0f) {
                 difference = -1.0f * difference;
             }
             if (difference > object->limit_x_38) {
                 result = 0;
             }
-            difference = object->center_z_08 - ((Fn8022FDA0Vec3 *)HOST(object->table_20))[index].z;
+            difference = object->center_z_08 - ((Vec3f *)HOST(object->table_20))[index].z;
             if (difference < 0.0f) {
                 difference = -1.0f * difference;
             }
@@ -950,7 +945,7 @@ static inline int vertex_valid(Fn8022FDA0Payload *object, int index_wide, f32 va
 }
 
 /* Writes one XYZ point into the stream (stride from the kind table, as chunk_edit_read_vertex_position reads it). */
-static inline void set_point(Fn8022FDA0Descriptor *descriptor, int index_wide,
+static inline void set_point(ChunkEditWaveVerticesDescriptor *descriptor, int index_wide,
                              f32 x, f32 y, f32 z) {
     u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     f32 *point = descriptor->values;
@@ -967,11 +962,11 @@ static inline s32 degrees_to_angle(f32 degrees) {
     return (s32)degrees;
 }
 
-int chunk_edit_wave_vertices(Fn8022FDA0Input *target,
-                Fn8022FDA0Payload *payload,
+int chunk_edit_wave_vertices(ChunkEditWaveVerticesInput *target,
+                ChunkEditWaveVerticesPayload *payload,
                 f32 value)
 {
-    Fn8022FDA0Descriptor descriptor;
+    ChunkEditWaveVerticesDescriptor descriptor;
     u16 index;
     f32 weight;
 
@@ -1008,7 +1003,7 @@ int chunk_edit_wave_vertices(Fn8022FDA0Input *target,
                 sample += value;
                 sine = angle_sine_16bit(degrees_to_angle(sample * payload->phase_0C));
                 if (payload->table_20 != 0) {
-                    Fn8022FDA0Vec3 *table = HOST(payload->table_20);
+                    Vec3f *table = HOST(payload->table_20);
                     switch (payload->mode_25) {
                     default:
                         x = table[index].x;
@@ -1032,7 +1027,7 @@ int chunk_edit_wave_vertices(Fn8022FDA0Input *target,
                 }
             } else {
                 if (payload->table_20 != 0) {
-                    Fn8022FDA0Vec3 *table = HOST(payload->table_20);
+                    Vec3f *table = HOST(payload->table_20);
                     x = table[index].x;
                     y = table[index].y;
                     z = table[index].z;
@@ -1050,9 +1045,9 @@ int chunk_edit_wave_vertices(Fn8022FDA0Input *target,
 
 /* --- 0x802300F0: read one vertex position of a Ninja object --- */
 
-s32 chunk_edit_read_vertex_position(Fn8022FDA0Vec3 *out, const Fn802300F0Input *input, int index_wide)
+s32 chunk_edit_read_vertex_position(Vec3f *out, const ChunkEditReadVertexPositionInput *input, int index_wide)
 { s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn802300F0Descriptor descriptor;
+    ChunkEditReadVertexPositionDescriptor descriptor;
     const f32 *point;
 
     if (chunk_edit_describe_vertex_chunk(input, &descriptor) == 0) {
@@ -1086,8 +1081,8 @@ s32 chunk_edit_read_vertex_position(Fn8022FDA0Vec3 *out, const Fn802300F0Input *
  * else 1.
  */
 
-s32 chunk_edit_describe_vertex_chunk(const Fn802301A0Input* input,
-                Fn802301A0Descriptor* descriptor) {
+s32 chunk_edit_describe_vertex_chunk(const ChunkEditDescribeVertexChunkInput* input,
+                ChunkEditDescribeVertexChunkDescriptor* descriptor) {
     u16 kind;
     s16* cursor;
 
@@ -1138,7 +1133,7 @@ s32 chunk_edit_describe_vertex_chunk(const Fn802301A0Input* input,
  * allocated Vec3 array at payload->points_20. Returns 1 when the points were copied, else 0.
  * Retail reads cursor, tag and count unassigned when points_20 is already set on entry.
  */
-int chunk_edit_copy_vertex_positions(Fn802301A0Input *input, Fn80230280Payload *payload) {
+int chunk_edit_copy_vertex_positions(ChunkEditDescribeVertexChunkInput *input, ChunkEditCopyVertexPositionsPayload *payload) {
     s16 *cursor = 0;
     u16 kind;
     s16 tag = 0x20;
@@ -1174,9 +1169,9 @@ int chunk_edit_copy_vertex_positions(Fn802301A0Input *input, Fn80230280Payload *
     for (index = 0; index < count; index++) {
         u8 stride = vertex_chunk_stride_words[(u8)tag - 0x20];
 
-        ((Fn8022FDA0Vec3 *)HOST(payload->points_20))[index].x = *point++;
-        ((Fn8022FDA0Vec3 *)HOST(payload->points_20))[index].y = *point++;
-        ((Fn8022FDA0Vec3 *)HOST(payload->points_20))[index].z = *point++;
+        ((Vec3f *)HOST(payload->points_20))[index].x = *point++;
+        ((Vec3f *)HOST(payload->points_20))[index].y = *point++;
+        ((Vec3f *)HOST(payload->points_20))[index].z = *point++;
         point += stride - 3;
     }
 
@@ -1207,7 +1202,7 @@ int chunk_edit_copy_vertex_positions(Fn802301A0Input *input, Fn80230280Payload *
  * distance from the origin (math_signed_sqrt). Returns 1.
  */
 
-s32 chunk_edit_measure_vertex_distances(const Fn802301A0Input *input, Fn80230634Path *path) {
+s32 chunk_edit_measure_vertex_distances(const ChunkEditDescribeVertexChunkInput *input, ChunkEditMeasureVertexDistancesPath *path) {
     u16 i;
     s16 count = 0;
     s16 kind = 0x20;
@@ -1513,7 +1508,7 @@ void chunk_edit_scroll_strip_texcoords(s16 *cursor, s16 *offset)
 s32 chunk_edit_find_nth_chunk(int kind_wide, NinjaModel *input, u16 **out, int remaining_wide) {
     u8 kind = (u8)kind_wide; u16 remaining = (u16)remaining_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 c;
-    Fn8022E734Records *records;
+    ChunkEditFindNextChunkRecords *records;
     u16 *record;
     u16 code;
     u16 count;
@@ -1605,7 +1600,7 @@ s32 chunk_edit_find_nth_chunk(int kind_wide, NinjaModel *input, u16 **out, int r
 
 s32 chunk_edit_find_chunk(int kind_wide, NinjaModel *input, s16 **out) {
     u8 kind = (u8)kind_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn8022E734Records *records;
+    ChunkEditFindNextChunkRecords *records;
     s16 *record;
     s16 code;
     s32 swapped;
@@ -1684,7 +1679,7 @@ s32 chunk_edit_find_chunk(int kind_wide, NinjaModel *input, s16 **out) {
  * limits of the record's origin (when they differ); else 0.
  */
 
-int chunk_edit_test_vertex_bands(Fn80230E48Object* object, int index, f32 value) {
+int chunk_edit_test_vertex_bands(ChunkEditTestVertexBandsObject* object, int index, f32 value) {
     int result = 1;
 
     if (value < object->lower || value > object->upper) {
@@ -1692,20 +1687,20 @@ int chunk_edit_test_vertex_bands(Fn80230E48Object* object, int index, f32 value)
     }
     if (object->points != 0) {
         if (object->y_lower != object->y_upper) {
-            if (object->y_lower > ((Fn8022FDA0Vec3 *)HOST(object->points))[(u16)index].y ||
-                object->y_upper < ((Fn8022FDA0Vec3 *)HOST(object->points))[(u16)index].y) {
+            if (object->y_lower > ((Vec3f *)HOST(object->points))[(u16)index].y ||
+                object->y_upper < ((Vec3f *)HOST(object->points))[(u16)index].y) {
                 result = 0;
             }
         }
         if (object->x_limit != object->z_limit) {
-            f32 difference = object->x - ((Fn8022FDA0Vec3 *)HOST(object->points))[(u16)index].x;
+            f32 difference = object->x - ((Vec3f *)HOST(object->points))[(u16)index].x;
             if (difference < 0.0f) {
                 difference = -1.0f * difference;
             }
             if (difference > object->x_limit) {
                 result = 0;
             }
-            difference = object->z - ((Fn8022FDA0Vec3 *)HOST(object->points))[(u16)index].z;
+            difference = object->z - ((Vec3f *)HOST(object->points))[(u16)index].z;
             if (difference < 0.0f) {
                 difference = -1.0f * difference;
             }

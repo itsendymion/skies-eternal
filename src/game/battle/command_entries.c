@@ -19,58 +19,56 @@ typedef signed int s32;
 typedef float f32;
 typedef unsigned short u16;
 
-typedef struct Fn80033050Vec3 { float x; float y; float z; } Fn80033050Vec3;
+typedef struct BattleDrawQuadRecordColor { u8 red; u8 green; u8 blue; u8 alpha; } BattleDrawQuadRecordColor;
 
-typedef struct Fn80033050Color { u8 red; u8 green; u8 blue; u8 alpha; } Fn80033050Color;
-
-typedef struct Fn80033050Input {
+typedef struct BattleDrawQuadRecordInput {
     u8 pad_00[4];
-    Fn80033050Vec3 positions[4];
+    Vec3f positions[4];
     s16 index_34;
     u8 pad_36[6];
-    Fn80033050Color colors[4];
+    BattleDrawQuadRecordColor colors[4];
     s16 texcoords[8];
     void *resource;
-} Fn80033050Input;
+} BattleDrawQuadRecordInput;
 
-typedef struct Fn80033050Record {
+typedef struct BattleDrawQuadRecordRecord {
     float x; float y; float z; float u; float v; u32 color;
-} Fn80033050Record;
+} BattleDrawQuadRecordRecord;
 
 typedef struct {
     u8 pad0[0x34];
     s16 field_34;
     u8 pad36[0x26];
     void *field_5c;
-} fn_8003316C_obj;
+} BattleRibbonSubmitSegmentObj;
 
 typedef struct {
     u32 field_0;
     u32 field_4;
-} fn_800331B0_obj;
+} BattleDrawRecordInitConstantsObj;
 
-typedef struct Fn800331CCQuad {
+typedef struct BattleDrawScreenQuadAtDepthQuad {
     f32 xy[4][2];
     u8 pad_20[8];
     u8 color[4][4];
     f32 uv[4][2];
-} Fn800331CCQuad;
+} BattleDrawScreenQuadAtDepthQuad;
 
-typedef struct Fn800331CCColorVertex {
+typedef struct BattleDrawScreenQuadAtDepthColorVertex {
     f32 x;
     f32 y;
     f32 z;
     u32 color;
-} Fn800331CCColorVertex;
+} BattleDrawScreenQuadAtDepthColorVertex;
 
-typedef struct Fn800331CCTexVertex {
+typedef struct BattleDrawScreenQuadAtDepthTexVertex {
     f32 x;
     f32 y;
     f32 z;
     f32 u;
     f32 v;
     u32 color;
-} Fn800331CCTexVertex;
+} BattleDrawScreenQuadAtDepthTexVertex;
 
 typedef struct {
     f32 x0;
@@ -95,9 +93,9 @@ typedef struct {
     f32 v2;
     f32 u3;
     f32 v3;
-} Fn800333A0Source;
+} BattleDrawTexturedPacketAtDepthSource;
 
-typedef struct Fn800334B8Quad {
+typedef struct BattleDrawQuadQuad {
     s16 x0;
     s16 y0;
     s16 x1;
@@ -117,23 +115,23 @@ typedef struct Fn800334B8Quad {
     s16 u3;
     s16 v3;
     void *resource;
-} Fn800334B8Quad;
+} BattleDrawQuadQuad;
 
-typedef struct Fn800339B0Preset {
+typedef struct BattlePresetCopyEightPreset {
     s16 values[8];
-} Fn800339B0Preset;
+} BattlePresetCopyEightPreset;
 
 typedef struct { s32 x,y,z; } Angles;
 
 typedef struct {
     u32 header;
-    Fn80033050Vec3 position, direction;
+    Vec3f position, direction;
     u32 field1C,field20,field24;
     float width,height;
     s32 roll;
     s16 count;
     u16 field36,field38,field3A;
-    Fn80033050Color colors[4];
+    BattleDrawQuadRecordColor colors[4];
     void *owner;
 } Packet;
 
@@ -141,25 +139,25 @@ typedef struct { float u,v; } UV;
 
 typedef struct { UV vertex[4]; } TextureCoords;
 
-typedef struct Fn80033CF8Carrier {
+typedef struct BattleDrawRecordQuadCarrier {
     f32 *vertices;
     u32 *colors;
     u16 *uv;
     int count;
-} Fn80033CF8Carrier;
+} BattleDrawRecordQuadCarrier;
 
-typedef struct Fn80033EA0Aux {
+typedef struct BattleEffectStateUpdateColoursAux {
     u16 values[8];
-} Fn80033EA0Aux;
+} BattleEffectStateUpdateColoursAux;
 
-typedef struct Fn80033EA0Carrier {
+typedef struct BattleEffectStateUpdateColoursCarrier {
     f32 *state;
     u32 *colors;
-    Fn80033EA0Aux *aux;
+    BattleEffectStateUpdateColoursAux *aux;
     int count;
-} Fn80033EA0Carrier;
+} BattleEffectStateUpdateColoursCarrier;
 
-typedef struct Fn80033EA0Source {
+typedef struct BattleEffectStateUpdateColoursSource {
     u8 pad0[4];
     f32 vector0[3];
     f32 vector1[3];
@@ -168,15 +166,9 @@ typedef struct Fn80033EA0Source {
     u8 color1[4];
     u8 color2[4];
     u8 color3[4];
-} Fn80033EA0Source;
+} BattleEffectStateUpdateColoursSource;
 
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-
-typedef struct Fn800342BCObject {
+typedef struct BattleModelReferenceDrawObject {
     GuestPtr resource_00;
     u8 pad_04[0x18];
     f32 position_1c[3];
@@ -184,18 +176,18 @@ typedef struct Fn800342BCObject {
     f32 scale_34[3];
     u8 pad_40[4];
     u8 mode_44;
-} Fn800342BCObject;
+} BattleModelReferenceDrawObject;
 
-typedef struct Fn8003440CRecord {
+typedef struct BattleModelReferenceDrawBlendedRecord {
     u32 words[3];
-} Fn8003440CRecord;
+} BattleModelReferenceDrawBlendedRecord;
 
-typedef struct Fn8003440CTable {
+typedef struct BattleModelReferenceDrawBlendedTable {
     GuestPtr entries;
     u32 count;
-} Fn8003440CTable;
+} BattleModelReferenceDrawBlendedTable;
 
-typedef struct Fn8003440CObject {
+typedef struct BattleModelReferenceDrawBlendedObject {
     GuestPtr resource_00;
     u8 pad_04[4];
     GuestPtr table_08;
@@ -205,9 +197,9 @@ typedef struct Fn8003440CObject {
     f32 scale_34[3];
     u8 pad_40[4];
     u8 mode_44;
-} Fn8003440CObject;
+} BattleModelReferenceDrawBlendedObject;
 
-typedef struct Fn80034690Object {
+typedef struct BattleDrawFullscreenFadeObject {
     u8 pad_00[0x10];
     f32 alpha_10;
     f32 x_14;
@@ -217,11 +209,11 @@ typedef struct Fn80034690Object {
     s16 mode_24;
     s16 width_26;
     s16 height_28;
-} Fn80034690Object;
+} BattleDrawFullscreenFadeObject;
 
-typedef struct Fn80034690Context {
+typedef struct BattleDrawFullscreenFadeContext {
     u32 words[10];
-} Fn80034690Context;
+} BattleDrawFullscreenFadeContext;
 
 typedef struct Model {
     GuestPtr model;
@@ -255,13 +247,13 @@ typedef struct Quad {
     u8 reserved_stack_tail[8];
 } Quad;
 
-typedef struct Fn80034AF0Entry {
+typedef struct BattleModelReferenceDrawAttachedEntry {
     u32 field_00;
     u32 field_04;
     u32 field_08;
-} Fn80034AF0Entry;
+} BattleModelReferenceDrawAttachedEntry;
 
-typedef struct Fn80034AF0Packet {
+typedef struct BattleModelReferenceDrawAttachedPacket {
     GuestPtr resource_00;
     u32 field_04;
     GuestPtr table_08;
@@ -271,18 +263,18 @@ typedef struct Fn80034AF0Packet {
     Vec3f scale_34;
     u8 pad_40[4];
     u8 mode_44;
-} Fn80034AF0Packet;
+} BattleModelReferenceDrawAttachedPacket;
 
-typedef struct EntryTable800354DC {
+typedef struct BattleTextureListSelectClampedEntryTable {
     GuestPtr entries_00;
     u32 count_04;
-} EntryTable800354DC;
+} BattleTextureListSelectClampedEntryTable;
 
-typedef struct Fn80035518Source {
+typedef struct BattleEffectQuadBuildSource {
     Vec3f *positions_00;
     u32 *colors_04;
     s16 *texcoords_08;
-} Fn80035518Source;
+} BattleEffectQuadBuildSource;
 
 typedef BattleResourceEntry Fn8003598CEntry;
 
@@ -297,40 +289,40 @@ typedef struct Entry {
     } payload;
 } Entry;
 
-typedef struct Fn80035FC0Header {
+typedef struct BattleResourceLoadTableFileHeader {
     u8 bytes_00[0x10];
-} Fn80035FC0Header;
+} BattleResourceLoadTableFileHeader;
 
-typedef struct Fn8003617C {
+typedef struct BattleCommandAllocatePayloadRecord {
     s16 field_00;
     s16 field_02;
     char pad_04[4];
     s32 size_08;
     GuestPtr payload_0C;
-} Fn8003617C;
+} BattleCommandAllocatePayloadRecord;
 
-typedef struct Fn800364F4Entry {
+typedef struct Records16CountThroughSentinelEntry {
     s16 value;
     unsigned char payload[0xE];
-} Fn800364F4Entry;
+} Records16CountThroughSentinelEntry;
 
 typedef void (*Fn80036794Callback)(void);
 
-typedef struct Fn80036794Entry {
+typedef struct BattleCommandTableFindHandlerEntry {
     s16 field_00; /* command index */
     s16 field_02; /* command group (3 or 5 in the known tables) */
     char pad_04[0x24];
     Fn80036794Callback callback_28;
-} Fn80036794Entry;
+} BattleCommandTableFindHandlerEntry;
 
 typedef int (*Fn800367E8Callback)(void *first, void *second);
 
-typedef struct Fn800367E8Entry {
+typedef struct BattleMatchDispatchGroup3HandlerEntry {
     s16 field_00;
     s16 field_02;
     char pad_04[0x24];
     Fn800367E8Callback callback_28;
-} Fn800367E8Entry;
+} BattleMatchDispatchGroup3HandlerEntry;
 
 typedef struct Resource {
     char pad_00[0x0C];
@@ -357,78 +349,78 @@ typedef struct Node {
     Payload *payload_24;
 } Node;
 
-typedef struct Fn80036914Payload {
+typedef struct BattleCommandFpFadeFpStartPayload {
     GuestPtr context_00;
     GuestPtr resource_04;
     char pad_08[8];
-} Fn80036914Payload;
+} BattleCommandFpFadeFpStartPayload;
 
-typedef struct Fn80036914Node {
+typedef struct BattleCommandFpFadeFpStartNode {
     char pad_00[0x24];
-    Fn80036914Payload *payload_24;
-} Fn80036914Node;
+    BattleCommandFpFadeFpStartPayload *payload_24;
+} BattleCommandFpFadeFpStartNode;
 
-typedef struct ResourceValue_80036A38 {
+typedef struct BattleCommandMotPlayFpStartResourceValue {
     s16 value_00;
     char pad_02[0x0E];
     s16 value_10;
     s16 value_12;
     s16 value_14;
-} ResourceValue_80036A38;
+} BattleCommandMotPlayFpStartResourceValue;
 
-typedef struct Payload_80036A38 {
+typedef struct BattleCommandMotPlayFpStartPayload {
     GuestPtr context_00;
     s16 value_04;
     s16 value_06;
     s16 value_08;
     s16 value_0A;
     char pad_0C[8];
-} Payload_80036A38;
+} BattleCommandMotPlayFpStartPayload;
 
-typedef struct Node_80036A38 {
+typedef struct BattleCommandMotPlayFpStartNode {
     char pad_00[0x24];
-    Payload_80036A38 *payload_24;
-} Node_80036A38;
+    BattleCommandMotPlayFpStartPayload *payload_24;
+} BattleCommandMotPlayFpStartNode;
 
-typedef struct ResourceValue_80036AE4 {
+typedef struct BattleCommandFpDamageFpStartResourceValue {
     s16 value_00;
     char pad_02[0x0E];
     s16 value_10;
     s16 value_12;
-} ResourceValue_80036AE4;
+} BattleCommandFpDamageFpStartResourceValue;
 
-typedef struct Payload_80036AE4 {
+typedef struct BattleCommandFpDamageFpStartPayload {
     GuestPtr context_00;
     char pad_04[8];
     s16 value_0C;
     s16 value_0E;
     s16 value_10;
     char pad_12[2];
-} Payload_80036AE4;
+} BattleCommandFpDamageFpStartPayload;
 
-typedef struct Node_80036AE4 {
+typedef struct BattleCommandFpDamageFpStartNode {
     char pad_00[0x24];
-    Payload_80036AE4 *payload_24;
-} Node_80036AE4;
+    BattleCommandFpDamageFpStartPayload *payload_24;
+} BattleCommandFpDamageFpStartNode;
 
-typedef struct ResourceValue_80036C1C {
+typedef struct BattleCommandFpFloatFpStartResourceValue {
     char pad_00[0x10];
     s16 value_10;
-} ResourceValue_80036C1C;
+} BattleCommandFpFloatFpStartResourceValue;
 
-typedef struct Payload_80036C1C {
+typedef struct BattleCommandFpFloatFpStartPayload {
     GuestPtr context_00;
     char pad_04[4];
     s16 value_08;
     char pad_0A[2];
-} Payload_80036C1C;
+} BattleCommandFpFloatFpStartPayload;
 
-typedef struct Node_80036C1C {
+typedef struct BattleCommandFpFloatFpStartNode {
     char pad_00[0x24];
-    Payload_80036C1C *payload_24;
-} Node_80036C1C;
+    BattleCommandFpFloatFpStartPayload *payload_24;
+} BattleCommandFpFloatFpStartNode;
 
-typedef struct Payload_80036CB0 {
+typedef struct BattleCommandFpDropFpStartPayload {
     GuestPtr context_00;
     char pad_04[8];
     s16 value_0C;
@@ -436,14 +428,14 @@ typedef struct Payload_80036CB0 {
     s16 value_10;
     s16 value_12;
     char pad_14[4];
-} Payload_80036CB0;
+} BattleCommandFpDropFpStartPayload;
 
-typedef struct Node_80036CB0 {
+typedef struct BattleCommandFpDropFpStartNode {
     char pad_00[0x24];
-    Payload_80036CB0 *payload_24;
-} Node_80036CB0;
+    BattleCommandFpDropFpStartPayload *payload_24;
+} BattleCommandFpDropFpStartNode;
 
-typedef struct ResourceValue_80036D5C {
+typedef struct BattleCommandFpAttackFpStartResourceValue {
     s16 value_00;
     char pad_02[0x0E];
     float value_10;
@@ -453,9 +445,9 @@ typedef struct ResourceValue_80036D5C {
     char pad_1A[2];
     float value_1C;
     s16 value_20;
-} ResourceValue_80036D5C;
+} BattleCommandFpAttackFpStartResourceValue;
 
-typedef struct Payload_80036D5C {
+typedef struct BattleCommandFpAttackFpStartPayload {
     GuestPtr context_00;
     char pad_04[0x70];
     float value_74;
@@ -467,22 +459,22 @@ typedef struct Payload_80036D5C {
     char pad_86[0x18];
     s16 value_9E;
     char pad_A0[4];
-} Payload_80036D5C;
+} BattleCommandFpAttackFpStartPayload;
 
-typedef struct Node_80036D5C {
+typedef struct BattleCommandFpAttackFpStartNode {
     char pad_00[0x24];
-    Payload_80036D5C *payload_24;
-} Node_80036D5C;
+    BattleCommandFpAttackFpStartPayload *payload_24;
+} BattleCommandFpAttackFpStartNode;
 
-typedef struct ResourceValue_80036E18 {
+typedef struct BattleCommandPubAngFpStartResourceValue {
     s16 value_00;
     char pad_02[0x22];
     float value_24;
     float value_28;
     float value_2C;
-} ResourceValue_80036E18;
+} BattleCommandPubAngFpStartResourceValue;
 
-typedef struct Payload_80036E18 {
+typedef struct BattleCommandPubAngFpStartPayload {
     GuestPtr context_00;
     char pad_04[0x20];
     float value_24;
@@ -491,22 +483,22 @@ typedef struct Payload_80036E18 {
     char pad_30[0x50];
     s16 value_80;
     char pad_82[0x16];
-} Payload_80036E18;
+} BattleCommandPubAngFpStartPayload;
 
-typedef struct Node_80036E18 {
+typedef struct BattleCommandPubAngFpStartNode {
     char pad_00[0x24];
-    Payload_80036E18 *payload_24;
-} Node_80036E18;
+    BattleCommandPubAngFpStartPayload *payload_24;
+} BattleCommandPubAngFpStartNode;
 
-typedef struct ResourceValue_80036EC4 {
+typedef struct BattleCommandInitPosFpStartResourceValue {
     s16 value_00;
     char pad_02[0x0E];
     float value_10;
     float value_14;
     float value_18;
-} ResourceValue_80036EC4;
+} BattleCommandInitPosFpStartResourceValue;
 
-typedef struct Payload_80036EC4 {
+typedef struct BattleCommandInitPosFpStartPayload {
     GuestPtr context_00;
     char pad_04[0x10];
     float value_14;
@@ -515,22 +507,22 @@ typedef struct Payload_80036EC4 {
     char pad_20[0x60];
     s16 value_80;
     char pad_82[0x16];
-} Payload_80036EC4;
+} BattleCommandInitPosFpStartPayload;
 
-typedef struct Node_80036EC4 {
+typedef struct BattleCommandInitPosFpStartNode {
     char pad_00[0x24];
-    Payload_80036EC4 *payload_24;
-} Node_80036EC4;
+    BattleCommandInitPosFpStartPayload *payload_24;
+} BattleCommandInitPosFpStartNode;
 
-typedef struct ResourceValue_80036F70 {
+typedef struct BattleCommandSetAng2FpStartResourceValue {
     s16 value_00;
     char pad_02[0x2E];
     float value_30;
     float value_34;
     float value_38;
-} ResourceValue_80036F70;
+} BattleCommandSetAng2FpStartResourceValue;
 
-typedef struct Payload_80036F70 {
+typedef struct BattleCommandSetAng2FpStartPayload {
     GuestPtr context_00;
     char pad_04[0x38];
     float value_3C;
@@ -539,21 +531,21 @@ typedef struct Payload_80036F70 {
     char pad_48[0x38];
     s16 value_80;
     char pad_82[0x16];
-} Payload_80036F70;
+} BattleCommandSetAng2FpStartPayload;
 
-typedef struct Node_80036F70 {
+typedef struct BattleCommandSetAng2FpStartNode {
     char pad_00[0x24];
-    Payload_80036F70 *payload_24;
-} Node_80036F70;
+    BattleCommandSetAng2FpStartPayload *payload_24;
+} BattleCommandSetAng2FpStartNode;
 
-typedef struct ResourceValue_800370C8 {
+typedef struct BattleCommandBoundFpStartResourceValue {
     s16 value_00;
     char pad_02[0x0E];
     float value_10;
     float value_14;
-} ResourceValue_800370C8;
+} BattleCommandBoundFpStartResourceValue;
 
-typedef struct Payload_800370C8 {
+typedef struct BattleCommandBoundFpStartPayload {
     GuestPtr context_00;
     char pad_04[0x60];
     float value_64;
@@ -561,14 +553,14 @@ typedef struct Payload_800370C8 {
     char pad_6C[0x14];
     s16 value_80;
     char pad_82[0x16];
-} Payload_800370C8;
+} BattleCommandBoundFpStartPayload;
 
-typedef struct Node_800370C8 {
+typedef struct BattleCommandBoundFpStartNode {
     char pad_00[0x24];
-    Payload_800370C8 *payload_24;
-} Node_800370C8;
+    BattleCommandBoundFpStartPayload *payload_24;
+} BattleCommandBoundFpStartNode;
 
-typedef struct ResourceValue_8003716C {
+typedef struct BattleCommandSetPosFpStartResourceValue {
     s16 value_00;
     char pad_02[0x0E];
     float value_10;
@@ -582,9 +574,9 @@ typedef struct ResourceValue_8003716C {
     float value_30;
     float value_34;
     float value_38;
-} ResourceValue_8003716C;
+} BattleCommandSetPosFpStartResourceValue;
 
-typedef struct Payload_8003716C {
+typedef struct BattleCommandSetPosFpStartPayload {
     GuestPtr context_00;
     char pad_04[4];
     float value_08;
@@ -602,28 +594,28 @@ typedef struct Payload_8003716C {
     char pad_48[0x38];
     s16 value_80;
     char pad_82[0x16];
-} Payload_8003716C;
+} BattleCommandSetPosFpStartPayload;
 
-typedef struct Node_8003716C {
+typedef struct BattleCommandSetPosFpStartNode {
     char pad_00[0x24];
-    Payload_8003716C *payload_24;
-} Node_8003716C;
+    BattleCommandSetPosFpStartPayload *payload_24;
+} BattleCommandSetPosFpStartNode;
 
-typedef struct Fn80037250Node {
+typedef struct BattleCommandSampleStartNode {
     char pad_00[0x24];
     BattleCameraBody *payload_24;
-} Fn80037250Node;
+} BattleCommandSampleStartNode;
 
 typedef s32 (*Fn8003732CCallback)(void*, void*);
 
-typedef struct Fn8003732CEntry {
+typedef struct BattleCommandDispatchGroup5Entry {
     s16 field_00;
     s16 field_02;
     char pad_04[0x24];
     Fn8003732CCallback callback_28;
-} Fn8003732CEntry;
+} BattleCommandDispatchGroup5Entry;
 
-typedef struct Fn80037918Inner {
+typedef struct BattleFieldTransitionStartInner {
     u8 kind_00;
     u8 pad_01[5];
     s16 mode_06;
@@ -631,111 +623,111 @@ typedef struct Fn80037918Inner {
     u8 pad_0A[0x132];
     u8 first_13C[0xC];
     u8 second_148[0xC];
-} Fn80037918Inner;
+} BattleFieldTransitionStartInner;
 
-typedef struct Fn80037918State {
+typedef struct BattleFieldTransitionStartState {
     u8 pad_00[0x4C];
-    Fn80037918Inner *inner_4C;
-} Fn80037918State;
+    BattleFieldTransitionStartInner *inner_4C;
+} BattleFieldTransitionStartState;
 
-typedef struct Fn80037918Payload {
+typedef struct BattleFieldTransitionStartPayload {
     u8 pad_00[8];
     SkiesTask *owner_08;
-} Fn80037918Payload;
+} BattleFieldTransitionStartPayload;
 
-typedef struct Fn80037918Task {
+typedef struct BattleFieldTransitionStartTask {
     u8 pad_00[0x24];
-    Fn80037918Payload *payload_24;
-} Fn80037918Task;
+    BattleFieldTransitionStartPayload *payload_24;
+} BattleFieldTransitionStartTask;
 
-typedef struct Fn80037918Header {
+typedef struct BattleFieldTransitionStartHeader {
     u32 words_00[0x19];
-} Fn80037918Header;
+} BattleFieldTransitionStartHeader;
 
-typedef struct Fn80037918Save {
-    Fn80037918Header header_00;
+typedef struct BattleFieldTransitionStartSave {
+    BattleFieldTransitionStartHeader header_00;
     u8 first_64[12][0xC];
     u8 second_F4[12][0xC];
-} Fn80037918Save;
+} BattleFieldTransitionStartSave;
 
-typedef struct Fn80037AF0Stats {
+typedef struct BattleFieldTransitionTaskStats {
     u8 pad_00[4];
     u32 count_04;
-} Fn80037AF0Stats;
+} BattleFieldTransitionTaskStats;
 
-typedef struct Fn80037AF0Actor {
+typedef struct BattleFieldTransitionTaskActor {
     s8 index_00;
     u8 pad_01[0x5B];
     GuestPtr stats_5C;
     u8 pad_60[8];
     f32 limit_68;
-} Fn80037AF0Actor;
+} BattleFieldTransitionTaskActor;
 
-typedef struct Fn80037AF0State {
+typedef struct BattleFieldTransitionTaskState {
     u8 pad_00[0x4C];
-    Fn80037AF0Actor *actor_4C;
-} Fn80037AF0State;
+    BattleFieldTransitionTaskActor *actor_4C;
+} BattleFieldTransitionTaskState;
 
-typedef struct Fn80037AF0Payload {
+typedef struct BattleFieldTransitionTaskPayload {
     s16 counter_00;
     s16 timer_02;
     u8 pad_04[4];
     SkiesTask *owner_08;
-} Fn80037AF0Payload;
+} BattleFieldTransitionTaskPayload;
 
-typedef struct Fn80037AF0Task {
+typedef struct BattleFieldTransitionTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn80037AF0Payload *payload_24;
-} Fn80037AF0Task;
+    BattleFieldTransitionTaskPayload *payload_24;
+} BattleFieldTransitionTaskTask;
 
-_Static_assert(__builtin_offsetof(Fn800342BCObject, mode_44) == 0x44, "the model reference keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn8003440CObject, mode_44) == 0x44, "the model reference keeps retail offsets");
-_Static_assert(sizeof(Fn8003440CTable) == 8, "the texture list keeps its retail layout");
+_Static_assert(__builtin_offsetof(BattleModelReferenceDrawObject, mode_44) == 0x44, "the model reference keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleModelReferenceDrawBlendedObject, mode_44) == 0x44, "the model reference keeps retail offsets");
+_Static_assert(sizeof(BattleModelReferenceDrawBlendedTable) == 8, "the texture list keeps its retail layout");
 _Static_assert(__builtin_offsetof(Model, rx) == 0x28, "the model reference keeps retail offsets");
 _Static_assert(__builtin_offsetof(Model, config) == 0x44, "the model reference keeps retail offsets");
 _Static_assert(sizeof(Input) == 0x20, "the input block keeps retail layout");
-_Static_assert(__builtin_offsetof(Fn80034AF0Packet, mode_44) == 0x44, "the model reference keeps retail offsets");
-_Static_assert(sizeof(Fn8003440CTable) == 8, "the texture list header is 8 retail bytes");
-_Static_assert(__builtin_offsetof(Fn8003440CObject, position_1c) == 0x1C, "the model reference keeps retail offsets");
-_Static_assert(sizeof(Fn8003440CTable) == 8, "the texture list is 8 retail bytes");
-_Static_assert(sizeof(EntryTable800354DC) == 8, "a texture list is {entries, count}");
+_Static_assert(__builtin_offsetof(BattleModelReferenceDrawAttachedPacket, mode_44) == 0x44, "the model reference keeps retail offsets");
+_Static_assert(sizeof(BattleModelReferenceDrawBlendedTable) == 8, "the texture list header is 8 retail bytes");
+_Static_assert(__builtin_offsetof(BattleModelReferenceDrawBlendedObject, position_1c) == 0x1C, "the model reference keeps retail offsets");
+_Static_assert(sizeof(BattleModelReferenceDrawBlendedTable) == 8, "the texture list is 8 retail bytes");
+_Static_assert(sizeof(BattleTextureListSelectClampedEntryTable) == 8, "a texture list is {entries, count}");
 _Static_assert(sizeof(Entry) == 0x10, "a resource entry is 0x10 bytes");
 _Static_assert(sizeof(Payload) == 0x8, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Fn80036914Payload) == 0x10, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Payload_80036A38) == 0x14, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Payload_80036AE4) == 0x14, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Payload_80036C1C) == 0xC, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Payload_80036CB0) == 0x18, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Payload_80036D5C) == 0xA4, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Payload_80036E18) == 0x98, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Payload_80036EC4) == 0x98, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Payload_80036F70) == 0x98, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Payload_800370C8) == 0x98, "the payload keeps its retail layout and size");
-_Static_assert(sizeof(Payload_8003716C) == 0x98, "the payload keeps its retail layout and size");
-_Static_assert(__builtin_offsetof(Fn80037918Payload, owner_08) == 8, "battle_field_transition_task's host view of the payload");
-_Static_assert(__builtin_offsetof(Fn80037918State, inner_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn80037918Task, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(sizeof(Fn80037918Save) == 0x184, "the workspace snapshot keeps its retail size");
-_Static_assert(__builtin_offsetof(Fn80037AF0Actor, stats_5C) == 0x5C, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn80037AF0Actor, limit_68) == 0x68, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn80037AF0State, actor_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(sizeof(BattleCommandFpFadeFpStartPayload) == 0x10, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandMotPlayFpStartPayload) == 0x14, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandFpDamageFpStartPayload) == 0x14, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandFpFloatFpStartPayload) == 0xC, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandFpDropFpStartPayload) == 0x18, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandFpAttackFpStartPayload) == 0xA4, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandPubAngFpStartPayload) == 0x98, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandInitPosFpStartPayload) == 0x98, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandSetAng2FpStartPayload) == 0x98, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandBoundFpStartPayload) == 0x98, "the payload keeps its retail layout and size");
+_Static_assert(sizeof(BattleCommandSetPosFpStartPayload) == 0x98, "the payload keeps its retail layout and size");
+_Static_assert(__builtin_offsetof(BattleFieldTransitionStartPayload, owner_08) == 8, "battle_field_transition_task's host view of the payload");
+_Static_assert(__builtin_offsetof(BattleFieldTransitionStartState, inner_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleFieldTransitionStartTask, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(sizeof(BattleFieldTransitionStartSave) == 0x184, "the workspace snapshot keeps its retail size");
+_Static_assert(__builtin_offsetof(BattleFieldTransitionTaskActor, stats_5C) == 0x5C, "the battle state keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleFieldTransitionTaskActor, limit_68) == 0x68, "the battle state keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleFieldTransitionTaskState, actor_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
 
 extern u32 battle_axis_marker_colors[4];
 extern int battle_quad_strip_order[4];
-extern Fn800339B0Preset battle_rectangle_presets[];
+extern BattlePresetCopyEightPreset battle_rectangle_presets[];
 extern TextureCoords battle_rectangle_uvs[];
-extern Fn800367E8Entry effect_commands_group3[];
-extern Fn8003732CEntry effect_commands_group5[];
+extern BattleMatchDispatchGroup3HandlerEntry effect_commands_group3[];
+extern BattleCommandDispatchGroup5Entry effect_commands_group5[];
 extern void *battle_character_tasks[];
 extern BattleCameraGlobals battle_camera_globals;
 extern BattleGlobals battle_state;
 extern float camera_projection[];
 extern void *battle_secondary_render_flags;
 extern int render_submit_flags;
-extern Fn80037918Save *battle_workspace_snapshot;
+extern BattleFieldTransitionStartSave *battle_workspace_snapshot;
 extern s32 current_battle_phase;
 extern s32 screen_fading;
 extern f32 fade_level;
@@ -749,18 +741,18 @@ extern s32 battle_frame_counter_phase(void);
 extern void battle_gauge_step_animator(void);
 extern void battle_gauge_request_snap(void);
 extern void battle_two_pass_advance_counter(void);
-extern s32 battle_two_pass_fill_sizes(Fn80034690Context *, s32 *);
+extern s32 battle_two_pass_fill_sizes(BattleDrawFullscreenFadeContext *, s32 *);
 extern s32 battle_two_pass_enabled(void);
 extern void battle_slots_reset_from_snapshot(void);
 extern Node *battle_task_node_create(void (*callback)(void));
-extern Fn80036914Node *battle_task_node_create_counted(void (*callback)(void));
+extern BattleCommandFpFadeFpStartNode *battle_task_node_create_counted(void (*callback)(void));
 extern void battle_resource_id_format_name(int arg0, void* arg1);
 extern int battle_command_params_apply_to_actor(void *resource, void *value);
-extern void battle_effect_render_context_init(Fn80034690Context *context, u32 flags, void *config, float alpha);
+extern void battle_effect_render_context_init(BattleDrawFullscreenFadeContext *context, u32 flags, void *config, float alpha);
 extern u8 battle_parse_save_command_name(char *name, s32 *key);
 extern void battle_command_system_camera_task(void);
 extern void battle_vector_copy_words(const u32 *source, u32 *destination);
-extern void battle_point_transform_optional(Fn80033050Vec3 *,Fn80033050Vec3 *,void *);
+extern void battle_point_transform_optional(Vec3f *,Vec3f *,void *);
 extern void battle_vec3_copy(f32 *src, f32 *dst);
 extern void arena_allocate_filled(void *out, int size, int value);
 extern void battle_command_fp_fade_task(void);
@@ -778,17 +770,17 @@ extern void battle_command_set_ang2_task(void);
 extern void battle_command_set_ang1_task(void);
 extern void battle_command_bound_task(void);
 extern void battle_command_set_pos_task(void);
-extern Fn80037918Header *battle_descriptor_registry_entry(s16 index);
+extern BattleFieldTransitionStartHeader *battle_descriptor_registry_entry(s16 index);
 extern void battle_resource_directory_prefix(void* arg0, void* arg1);
 extern s32 battle_resources_ready(void);
 extern void *battle_record_table_find_named_payload(char *name);
-extern void battle_vector_copy(Fn80033050Vec3 *,Fn80033050Vec3 *);
-extern void direction_angles_from_a_to_b(Angles *,Fn80033050Vec3 *,Fn80033050Vec3 *);
+extern void battle_vector_copy(Vec3f *,Vec3f *);
+extern void direction_angles_from_a_to_b(Angles *,Vec3f *,Vec3f *);
 extern void ninja_records_copy_first_word(void* arg0, void* arg1, s16 arg2, int arg3);
-extern void battle_model_reference_fill(void* arg0, void* arg1, void* arg2, int arg3, int arg4);
+extern void battle_model_reference_fill(void* path, void* arg1, void* arg2, int arg3, int arg4);
 extern void draw_context_pop(s32);
-extern s32 draw_context_push(Fn80034690Context *);
-extern void draw_context_init_default(Fn80034690Context *);
+extern s32 draw_context_push(BattleDrawFullscreenFadeContext *);
+extern void draw_context_init_default(BattleDrawFullscreenFadeContext *);
 extern void fade_start_from_black(f32 value);
 extern void fade_start_to_black(f32 value);
 extern void fade_request_step_flag(void);
@@ -796,10 +788,10 @@ extern void fade_restart(void);
 extern s32 file_load_into_buffer_waiting(void *owner, void *buffer, s32 size);
 extern void stepped_loader_release_forward(void *owner);
 extern void *file_open_forward(const char *path);
-extern void effect_draw_depth_textured_strip(void *resource, int texture, Fn800331CCTexVertex *vertices, s32 count, s32 mode, s32 flags);
-extern void effect_draw_depth_coloured_strip(Fn800331CCColorVertex *vertices, s32 count, s32 mode, s32 flags);
-extern void effect_draw_coloured_strip(Fn800331CCColorVertex *points, s32 count, s32 flag, s32 flags);
-extern void effect_draw_textured_strip(void *resource, int index, Fn80033050Record *records, int count, int flag, int flags);
+extern void effect_draw_depth_textured_strip(void *resource, int texture, BattleDrawScreenQuadAtDepthTexVertex *vertices, s32 count, s32 mode, s32 flags);
+extern void effect_draw_depth_coloured_strip(BattleDrawScreenQuadAtDepthColorVertex *vertices, s32 count, s32 mode, s32 flags);
+extern void effect_draw_coloured_strip(BattleDrawScreenQuadAtDepthColorVertex *points, s32 count, s32 flag, s32 flags);
+extern void effect_draw_textured_strip(void *resource, int index, BattleDrawQuadRecordRecord *records, int count, int flag, int flags);
 extern void render_command_run_08000000(void *arg0, void *arg1, void *arg2, float value, void *global);
 extern void render_command_run_04000000(void *arg0, void *arg1, void *arg2, float value, void *global);
 extern void render_command_run_02000000(void *arg0, void *arg1, void *arg2, float value, void *global);
@@ -826,7 +818,7 @@ extern void viewport_unproject_point(f32 x, f32 y, f32 z, f32 *out);
 extern void arena_free_list0_clone(void *allocation);
 extern void *arena_allocate_counted_flagged_list0(u32 size, int kind);
 extern Fn8003598CEntry *arena_allocate_tracked(s32 size);
-extern Fn80037918Task *task_set_task(void *pool, void (*callback)(void));
+extern BattleFieldTransitionStartTask *task_set_task(void *pool, void (*callback)(void));
 extern void light_bank1_to_view_space(void);
 extern void primitive_draw_lines_3d(Vec3f *vertices, int count);
 extern void primitive_end_lines_2d(void);
@@ -834,13 +826,13 @@ extern void primitive_setup_lines(u32 color, int enabled, f32 intensity);
 extern void primitive_textured_strip_3d(void *vertices, s32 count, s32 blend);
 extern void light_bank2_to_view_space(void);
 extern void primitive_coloured_strip_2d(void *vertices, s32 count, s32 blend);
-extern void primitive_textured_strip_2d(Fn800331CCTexVertex *vertices, int count, int mode);
+extern void primitive_textured_strip_2d(BattleDrawScreenQuadAtDepthTexVertex *vertices, int count, int mode);
 extern void render_matrix_multiply(void *destination, void *source);
 extern void render_matrix_rotate_zyx(void *,s32,s32,s32);
 extern void render_matrix_rotate_yxz(void *,s32,s32,s32);
 extern void render_matrix_scale(s32 matrix, f32 x, f32 y, f32 z);
 extern void render_matrix_translate(void *,float,float,float);
-extern void render_matrix_set_identity(s32 arg0);
+extern void render_matrix_set_identity(s32 matrix);
 extern void render_matrix_pop(void);
 extern int render_matrix_push(void);
 extern void motion_set_unwrapped_blend(int value);
@@ -850,35 +842,35 @@ extern void render_texture_select_list(void *resource);
 extern void *memcpy(void *destination, const void *source, u32 length);
 extern void *memset(void *, int, u32);
 
-void battle_draw_quad_record(Fn80033050Input *input);
-void battle_ribbon_submit_segment(fn_8003316C_obj *obj);
-void battle_draw_record_init_constants(fn_800331B0_obj *obj);
-void battle_draw_screen_quad_at_depth(Fn800331CCQuad *quad, int mode_wide, f32 depth);
-void battle_draw_textured_packet_at_depth(Fn800333A0Source *source, f32 depth);
-void battle_draw_quad(Fn800334B8Quad *quad);
+void battle_draw_quad_record(BattleDrawQuadRecordInput *input);
+void battle_ribbon_submit_segment(BattleRibbonSubmitSegmentObj *obj);
+void battle_draw_record_init_constants(BattleDrawRecordInitConstantsObj *obj);
+void battle_draw_screen_quad_at_depth(BattleDrawScreenQuadAtDepthQuad *quad, int mode_wide, f32 depth);
+void battle_draw_textured_packet_at_depth(BattleDrawTexturedPacketAtDepthSource *source, f32 depth);
+void battle_draw_quad(BattleDrawQuadQuad *quad);
 void battle_draw_flat_rectangle(int left_wide, int top_wide, int right_wide, int bottom_wide, u32 color, f32 scale, f32 depth);
-void battle_preset_copy_eight(Fn800339B0Preset *destination, int preset_index_wide);
+void battle_preset_copy_eight(BattlePresetCopyEightPreset *destination, int preset_index_wide);
 void battle_draw_camera_facing_quad(Packet *packet,int index_wide,void *transform,s32 mode);
 void battle_draw_record_quad(u8 *source);
-void battle_effect_state_update_colours(Fn80033EA0Carrier *carrier, Fn80033EA0Source *source, f32 delta_x, f32 delta_z, int mode_wide);
+void battle_effect_state_update_colours(BattleEffectStateUpdateColoursCarrier *carrier, BattleEffectStateUpdateColoursSource *source, f32 delta_x, f32 delta_z, int mode_wide);
 void battle_draw_axis_marker(Vec3f *center, int source_index, int radius);
-void battle_model_reference_draw(Fn800342BCObject *object);
-void battle_model_reference_draw_blended(Fn8003440CObject *object, int index_wide, void *matrix, void *value0, void *value1, f32 amount);
-void battle_draw_fullscreen_fade(Fn80034690Object *object);
+void battle_model_reference_draw(BattleModelReferenceDrawObject *object);
+void battle_model_reference_draw_blended(BattleModelReferenceDrawBlendedObject *object, int index_wide, void *matrix, void *value0, void *value1, f32 amount);
+void battle_draw_fullscreen_fade(BattleDrawFullscreenFadeObject *object);
 void battle_command_screen_effect(Input *object);
-void battle_model_reference_draw_attached(Fn80034AF0Packet *packet, int index_wide, void *matrix, void *value0, void *value1, s32 apply_matrix, f32 amount);
-void battle_model_reference_draw_with_motion(Fn8003440CObject *object, int index_wide, void *matrix, void *value0, f32 amount);
-void battle_texture_list_copy_entry(Fn8003440CTable *dst, int dst_index_wide, Fn8003440CTable *src, int src_index_wide);
+void battle_model_reference_draw_attached(BattleModelReferenceDrawAttachedPacket *packet, int index_wide, void *matrix, void *value0, void *value1, s32 apply_matrix, f32 amount);
+void battle_model_reference_draw_with_motion(BattleModelReferenceDrawBlendedObject *object, int index_wide, void *matrix, void *value0, f32 amount);
+void battle_texture_list_copy_entry(BattleModelReferenceDrawBlendedTable *dst, int dst_index_wide, BattleModelReferenceDrawBlendedTable *src, int src_index_wide);
 void battle_model_dispatch_op1(void *arg0, int mode);
 void battle_model_dispatch_op2(void *arg0, void *arg1, int mode, float scale);
-void battle_model_dispatch_op2_scalar(void *arg0, void *arg1, float value, int mode);
+void battle_model_dispatch_op2_scalar(void *owner, void *arg1, float value, int mode);
 void battle_model_dispatch_animation(void *arg0, void *arg1, float value, int mode);
 void battle_model_dispatch_op2_scalar_alt(void *arg0, void *arg1, float value, int mode);
-void battle_model_dispatch_op3_scalar(void *arg0, void *arg1, void *arg2, float value, int mode);
-void battle_model_dispatch_op3_scalar_alt(void *arg0, void *arg1, void *arg2, float value, int mode);
-void battle_texture_list_select_clamped(EntryTable800354DC *table, int index_wide);
-void battle_effect_quad_build(void *resource, int index_wide, Fn80035518Source *source, s32 textured, s32 flags);
-void battle_draw_source_quad(void *resource, int index_wide, Fn80035518Source *source, s32 textured);
+void battle_model_dispatch_op3_scalar(void *owner, void *arg1, void *arg2, float value, int mode);
+void battle_model_dispatch_op3_scalar_alt(void *owner, void *arg1, void *arg2, float value, int mode);
+void battle_texture_list_select_clamped(BattleTextureListSelectClampedEntryTable *table, int index_wide);
+void battle_effect_quad_build(void *resource, int index_wide, BattleEffectQuadBuildSource *source, s32 textured, s32 flags);
+void battle_draw_source_quad(void *resource, int index_wide, BattleEffectQuadBuildSource *source, s32 textured);
 int battle_render_get_submit_flags(void);
 void battle_render_set_submit_flags(int value);
 int battle_render_get_secondary_mode(void);
@@ -888,9 +880,9 @@ Fn8003598CEntry *battle_resource_append_table(Fn8003598CEntry *first, Fn8003598C
 Fn8003598CEntry* battle_resource_unpack_file(Fn8003598CEntry* input);
 void battle_resource_load_character_table(char *name, Entry **output);
 void battle_resource_load_table_file(const char *path, Fn8003598CEntry **out, u32 flags);
-s32 battle_command_allocate_payload(Fn8003617C *self);
+s32 battle_command_allocate_payload(BattleCommandAllocatePayloadRecord *self);
 int battle_entry_status_or_create(void *entry);
-s16 records16_count_through_sentinel(Fn800364F4Entry* entries);
+s16 records16_count_through_sentinel(Records16CountThroughSentinelEntry* entries);
 int battle_model_reference_load_by_id(int arg0, void* arg1);
 void battle_actor_apply_record_selection(void* arg0, int arg1);
 int battle_table_first_null_slot(void);
@@ -983,7 +975,7 @@ void battle_command_damage_set_hook(void);
 void battle_command_set_command_hook(void);
 void battle_command_set_pause_hook(void);
 void battle_command_set_pause_ex_hook(void);
-Fn80036794Callback battle_command_table_find_handler(u32 key, Fn80036794Entry* entries, int terminator_wide);
+Fn80036794Callback battle_command_table_find_handler(u32 key, BattleCommandTableFindHandlerEntry* entries, int terminator_wide);
 int battle_match_dispatch_group3_handler(u32 key, void *first, void *second);
 int battle_command_nomdamage_fp_start(Resource *resource, SkiesTask *context);
 int battle_command_fp_fade_fp_start(Resource *resource, SkiesTask *context);
@@ -1021,9 +1013,9 @@ void battle_command_bound_fp_hook(void);
 void battle_command_set_pos_fp_hook(void);
 void battle_command_sample_hook(void);
 s32 battle_command_dispatch_group5(u32 key, void* arg1, void* arg2);
-s32 battle_command_allocate_payload_second(Fn8003617C* self);
+s32 battle_command_allocate_payload_second(BattleCommandAllocatePayloadRecord* self);
 void battle_field_transition_start(SkiesTask *object);
-void battle_field_transition_task(Fn80037AF0Task *task);
+void battle_field_transition_task(BattleFieldTransitionTaskTask *task);
 
 /* --- 0x80033050: submit a textured, coloured quad from a draw record --- */
 
@@ -1038,11 +1030,11 @@ void battle_field_transition_task(Fn80037AF0Task *task);
  * Side effects: draws.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void battle_draw_quad_record(Fn80033050Input *input) {
-    Fn80033050Record records[4];
+void battle_draw_quad_record(BattleDrawQuadRecordInput *input) {
+    BattleDrawQuadRecordRecord records[4];
     int indices[4];
     int i;
-    Fn80033050Record *record = records;
+    BattleDrawQuadRecordRecord *record = records;
     int *table;
 
     table = battle_quad_strip_order;
@@ -1093,7 +1085,7 @@ void battle_draw_quad_record(Fn80033050Input *input) {
  *   emitter found in the third round of the colour hunt (the ribbon drew yellow);
  *   docs/lessons/argb-colour-producers.md.
  */
-void battle_ribbon_submit_segment(fn_8003316C_obj *obj) {
+void battle_ribbon_submit_segment(BattleRibbonSubmitSegmentObj *obj) {
     void *range[4];
     unsigned int colors[4];
     const u8 *bytes = (u8 *)obj + 0x3C;
@@ -1121,7 +1113,7 @@ void battle_ribbon_submit_segment(fn_8003316C_obj *obj) {
  * Side effects: writes the record.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void battle_draw_record_init_constants(fn_800331B0_obj *obj) {
+void battle_draw_record_init_constants(BattleDrawRecordInitConstantsObj *obj) {
     obj->field_0 = 0x00F00F00;
     obj->field_4 = 0x94062000;
 }
@@ -1133,16 +1125,16 @@ void battle_draw_record_init_constants(fn_800331B0_obj *obj) {
    Mode 2 draws untextured coloured vertices; any other mode draws textured
    vertices after binding texture id 99998. Blending is requested for mode 1
    or when any corner's first colour byte is below 0xFF. */
-void battle_draw_screen_quad_at_depth(Fn800331CCQuad *quad, int mode_wide, f32 depth)
+void battle_draw_screen_quad_at_depth(BattleDrawScreenQuadAtDepthQuad *quad, int mode_wide, f32 depth)
 { s8 mode = (s8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
     s32 blend = 0;
     f32 z;
     s32 i;
-    Fn800331CCColorVertex *vertex;
-    Fn800331CCTexVertex *tex;
+    BattleDrawScreenQuadAtDepthColorVertex *vertex;
+    BattleDrawScreenQuadAtDepthTexVertex *tex;
     f32 point[3];
-    Fn800331CCColorVertex plain[4];
-    Fn800331CCTexVertex textured[4];
+    BattleDrawScreenQuadAtDepthColorVertex plain[4];
+    BattleDrawScreenQuadAtDepthTexVertex textured[4];
 
     z = -1.0f / depth;
     if (z > -1.1f) {
@@ -1204,8 +1196,8 @@ void battle_draw_screen_quad_at_depth(Fn800331CCQuad *quad, int mode_wide, f32 d
  * Side effects: draws.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void battle_draw_textured_packet_at_depth(Fn800333A0Source *source, f32 depth) {
-    Fn800331CCTexVertex vertices[4];
+void battle_draw_textured_packet_at_depth(BattleDrawTexturedPacketAtDepthSource *source, f32 depth) {
+    BattleDrawScreenQuadAtDepthTexVertex vertices[4];
 
     render_texture_select_list(&default_texture_list);
     ((void (*)(void *))render_texture_bind_by_key)((void *)0x1869E);
@@ -1262,7 +1254,7 @@ static inline s32 get_draw_flags(void)
  * Side effects: draws.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void battle_draw_quad(Fn800334B8Quad *quad)
+void battle_draw_quad(BattleDrawQuadQuad *quad)
 {
     f32 depth;
 
@@ -1272,7 +1264,7 @@ void battle_draw_quad(Fn800334B8Quad *quad)
         depth = 99.98f;
     }
     if (quad->resource != 0) {
-        Fn800331CCTexVertex vertices[4];
+        BattleDrawScreenQuadAtDepthTexVertex vertices[4];
 
         vertices[0].x = (f32)quad->x0;
         vertices[0].y = (f32)quad->y0;
@@ -1300,7 +1292,7 @@ void battle_draw_quad(Fn800334B8Quad *quad)
         vertices[3].color = PACK_COLOR(quad->color3);
         effect_draw_depth_textured_strip(quad->resource, quad->texture, vertices, 4, 1, get_draw_flags());
     } else {
-        Fn800331CCColorVertex vertices[4];
+        BattleDrawScreenQuadAtDepthColorVertex vertices[4];
 
         vertices[0].x = (f32)quad->x0;
         vertices[0].y = (f32)quad->y0;
@@ -1327,7 +1319,7 @@ void battle_draw_quad(Fn800334B8Quad *quad)
 /* Draws a flat-coloured rectangle scaled from integer screen bounds. */
 void battle_draw_flat_rectangle(int left_wide, int top_wide, int right_wide, int bottom_wide, u32 color, f32 scale, f32 depth)
 { s16 left = (s16)left_wide; s16 top = (s16)top_wide; s16 right = (s16)right_wide; s16 bottom = (s16)bottom_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn800331CCColorVertex vertices[4];
+    BattleDrawScreenQuadAtDepthColorVertex vertices[4];
     f32 z;
     f32 x0;
     f32 y0;
@@ -1365,8 +1357,8 @@ void battle_draw_flat_rectangle(int left_wide, int top_wide, int right_wide, int
  * Side effects: writes the destination.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void battle_preset_copy_eight(Fn800339B0Preset *destination, int preset_index_wide) { s16 preset_index = (s16)preset_index_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn800339B0Preset *source;
+void battle_preset_copy_eight(BattlePresetCopyEightPreset *destination, int preset_index_wide) { s16 preset_index = (s16)preset_index_wide; /* skies: narrowed on entry, as on PowerPC */
+    BattlePresetCopyEightPreset *source;
     int i;
 
     if (preset_index >= 4) {
@@ -1386,9 +1378,9 @@ void battle_preset_copy_eight(Fn800339B0Preset *destination, int preset_index_wi
    135, 225, 315 degrees) and submits it with effect_draw_textured_strip. */
 void battle_draw_camera_facing_quad(Packet *packet,int index_wide,void *transform,s32 mode) { s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     float depth;
-    Fn80033050Vec3 position;
+    Vec3f position;
     Angles angles;
-    Fn80033050Record records[4];
+    BattleDrawQuadRecordRecord records[4];
     float width,height;
     s16 uv_index;
     TextureCoords *uv;
@@ -1478,7 +1470,7 @@ void battle_draw_camera_facing_quad(Packet *packet,int index_wide,void *transfor
 void battle_draw_record_quad(u8 *source)
 {
     int textured = 0;
-    Fn80033CF8Carrier *carrier;
+    BattleDrawRecordQuadCarrier *carrier;
     f32 half_x;
     f32 half_z;
     u32 texture = *(u32 *)(source + 0x4C);
@@ -1486,7 +1478,7 @@ void battle_draw_record_quad(u8 *source)
     if (texture != 0) {
         textured = 1;
     }
-    carrier = arena_allocate_counted_flagged_list0(sizeof(Fn80033CF8Carrier), 1);
+    carrier = arena_allocate_counted_flagged_list0(sizeof(BattleDrawRecordQuadCarrier), 1);
     carrier->vertices = arena_allocate_counted_flagged_list0(48, 1);
     carrier->colors = arena_allocate_counted_flagged_list0(16, 1);
     carrier->uv = arena_allocate_counted_flagged_list0(16, 1);
@@ -1499,14 +1491,14 @@ void battle_draw_record_quad(u8 *source)
     light_bank2_to_view_space();
     switch (*source) {
     case 2:
-        ((void (*)(Fn80033CF8Carrier *, u8 *, f32, f32, u8))battle_effect_state_update_colours)(carrier, source, half_x, half_z, 2);
+        ((void (*)(BattleDrawRecordQuadCarrier *, u8 *, f32, f32, u8))battle_effect_state_update_colours)(carrier, source, half_x, half_z, 2);
         battle_draw_source_quad(HOST(texture), *(s16 *)(source + 0x34), carrier, textured);
     case 0:
-        ((void (*)(Fn80033CF8Carrier *, u8 *, f32, f32, u8))battle_effect_state_update_colours)(carrier, source, half_x, half_z, 0);
+        ((void (*)(BattleDrawRecordQuadCarrier *, u8 *, f32, f32, u8))battle_effect_state_update_colours)(carrier, source, half_x, half_z, 0);
         battle_draw_source_quad(HOST(texture), *(s16 *)(source + 0x34), carrier, textured);
         break;
     case 1:
-        ((void (*)(Fn80033CF8Carrier *, u8 *, f32, f32, u8))battle_effect_state_update_colours)(carrier, source, half_x, half_z, 1);
+        ((void (*)(BattleDrawRecordQuadCarrier *, u8 *, f32, f32, u8))battle_effect_state_update_colours)(carrier, source, half_x, half_z, 1);
         battle_draw_source_quad(HOST(texture), *(s16 *)(source + 0x34), carrier, textured);
         break;
     }
@@ -1530,7 +1522,7 @@ void battle_draw_record_quad(u8 *source)
  * Side effects: writes the state.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void battle_effect_state_update_colours(Fn80033EA0Carrier *carrier, Fn80033EA0Source *source,
+void battle_effect_state_update_colours(BattleEffectStateUpdateColoursCarrier *carrier, BattleEffectStateUpdateColoursSource *source,
                  f32 delta_x, f32 delta_z, int mode_wide) { u8 mode = (u8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
     battle_vec3_copy(source->vector0, carrier->state);
     switch (mode) {
@@ -1681,7 +1673,7 @@ void battle_draw_axis_marker(Vec3f *center, int source_index, int radius) {
  * +0x44 selects (2, 4, 1 or 0) with battle_secondary_render_flags; then restores the matrix.
  */
 
-void battle_model_reference_draw(Fn800342BCObject *object)
+void battle_model_reference_draw(BattleModelReferenceDrawObject *object)
 {
     s32 angle_x;
     s32 angle_y;
@@ -1740,7 +1732,7 @@ void battle_model_reference_draw(Fn800342BCObject *object)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-void battle_model_reference_draw_blended(Fn8003440CObject *object, int index_wide, void *matrix,
+void battle_model_reference_draw_blended(BattleModelReferenceDrawBlendedObject *object, int index_wide, void *matrix,
                  void *value0, void *value1, f32 amount) {
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     void *handle;
@@ -1759,10 +1751,10 @@ void battle_model_reference_draw_blended(Fn8003440CObject *object, int index_wid
                 object->scale_34[2]);
 
     if (index >= 0) {
-        if ((u16)index < ((Fn8003440CTable *)HOST(object->table_08))->count) {
-            Fn8003440CTable *table = (Fn8003440CTable *)HOST(object->table_08);
-            Fn8003440CRecord *entries = (Fn8003440CRecord *)HOST(table->entries);
-            Fn8003440CRecord temporary;
+        if ((u16)index < ((BattleModelReferenceDrawBlendedTable *)HOST(object->table_08))->count) {
+            BattleModelReferenceDrawBlendedTable *table = (BattleModelReferenceDrawBlendedTable *)HOST(object->table_08);
+            BattleModelReferenceDrawBlendedRecord *entries = (BattleModelReferenceDrawBlendedRecord *)HOST(table->entries);
+            BattleModelReferenceDrawBlendedRecord temporary;
 
             temporary = entries[0];
             entries[0] = entries[(u16)index];
@@ -1808,10 +1800,10 @@ void battle_model_reference_draw_blended(Fn8003440CObject *object, int index_wid
     render_matrix_pop();
 
     if (index >= 0) {
-        if ((u16)index < ((Fn8003440CTable *)HOST(object->table_08))->count) {
-            Fn8003440CTable *table = (Fn8003440CTable *)HOST(object->table_08);
-            Fn8003440CRecord *entries = (Fn8003440CRecord *)HOST(table->entries);
-            Fn8003440CRecord temporary;
+        if ((u16)index < ((BattleModelReferenceDrawBlendedTable *)HOST(object->table_08))->count) {
+            BattleModelReferenceDrawBlendedTable *table = (BattleModelReferenceDrawBlendedTable *)HOST(object->table_08);
+            BattleModelReferenceDrawBlendedRecord *entries = (BattleModelReferenceDrawBlendedRecord *)HOST(table->entries);
+            BattleModelReferenceDrawBlendedRecord temporary;
 
             temporary = entries[0];
             entries[0] = entries[(u16)index];
@@ -1832,11 +1824,11 @@ void battle_model_reference_draw_blended(Fn8003440CObject *object, int index_wid
  * Side effects: draws.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void battle_draw_fullscreen_fade(Fn80034690Object *object)
+void battle_draw_fullscreen_fade(BattleDrawFullscreenFadeObject *object)
 {
     s32 first;
-    Fn80034690Context context;
-    Fn800331CCQuad quad;
+    BattleDrawFullscreenFadeContext context;
+    BattleDrawScreenQuadAtDepthQuad quad;
     s32 handled;
     s16 i;
 
@@ -1935,7 +1927,7 @@ void battle_draw_fullscreen_fade(Fn80034690Object *object)
  */
 void battle_command_screen_effect(Input *object)
 {
-    Fn80034690Context context;
+    BattleDrawFullscreenFadeContext context;
     Quad quad;
     s16 i;
 
@@ -2024,12 +2016,12 @@ void battle_command_screen_effect(Input *object)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-void battle_model_reference_draw_attached(Fn80034AF0Packet *packet, int index_wide, void *matrix,
+void battle_model_reference_draw_attached(BattleModelReferenceDrawAttachedPacket *packet, int index_wide, void *matrix,
                  void *value0, void *value1, s32 apply_matrix, f32 amount) {
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     u32 rotation[3];
     Vec3f position;
-    Fn80034AF0Entry saved;
+    BattleModelReferenceDrawAttachedEntry saved;
 
     render_matrix_push();
     light_bank1_to_view_space();
@@ -2054,9 +2046,9 @@ void battle_model_reference_draw_attached(Fn80034AF0Packet *packet, int index_wi
                 packet->scale_34.z);
 
     if (index >= 0) {
-        if ((u16)index < ((Fn8003440CTable *)HOST(packet->table_08))->count) {
-            Fn8003440CTable *table = (Fn8003440CTable *)HOST(packet->table_08);
-            Fn80034AF0Entry *entries = (Fn80034AF0Entry *)HOST(table->entries);
+        if ((u16)index < ((BattleModelReferenceDrawBlendedTable *)HOST(packet->table_08))->count) {
+            BattleModelReferenceDrawBlendedTable *table = (BattleModelReferenceDrawBlendedTable *)HOST(packet->table_08);
+            BattleModelReferenceDrawAttachedEntry *entries = (BattleModelReferenceDrawAttachedEntry *)HOST(table->entries);
 
             saved = entries[0];
             entries[0] = entries[(u16)index];
@@ -2098,9 +2090,9 @@ void battle_model_reference_draw_attached(Fn80034AF0Packet *packet, int index_wi
     render_matrix_pop();
 
     if (index >= 0) {
-        if ((u16)index < ((Fn8003440CTable *)HOST(packet->table_08))->count) {
-            Fn8003440CTable *table = (Fn8003440CTable *)HOST(packet->table_08);
-            Fn80034AF0Entry *entries = (Fn80034AF0Entry *)HOST(table->entries);
+        if ((u16)index < ((BattleModelReferenceDrawBlendedTable *)HOST(packet->table_08))->count) {
+            BattleModelReferenceDrawBlendedTable *table = (BattleModelReferenceDrawBlendedTable *)HOST(packet->table_08);
+            BattleModelReferenceDrawAttachedEntry *entries = (BattleModelReferenceDrawAttachedEntry *)HOST(table->entries);
 
             saved = entries[0];
             entries[0] = entries[(u16)index];
@@ -2130,7 +2122,7 @@ void battle_model_reference_draw_attached(Fn80034AF0Packet *packet, int index_wi
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-void battle_model_reference_draw_with_motion(Fn8003440CObject *object, int index_wide, void *matrix,
+void battle_model_reference_draw_with_motion(BattleModelReferenceDrawBlendedObject *object, int index_wide, void *matrix,
                  void *value0, f32 amount) {
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     void *handle;
@@ -2149,10 +2141,10 @@ void battle_model_reference_draw_with_motion(Fn8003440CObject *object, int index
                 object->scale_34[2]);
 
     if (index >= 0) {
-        if ((u16)index < ((Fn8003440CTable *)HOST(object->table_08))->count) {
-            Fn8003440CTable *table = (Fn8003440CTable *)HOST(object->table_08);
-            Fn8003440CRecord *entries = (Fn8003440CRecord *)HOST(table->entries);
-            Fn8003440CRecord temporary;
+        if ((u16)index < ((BattleModelReferenceDrawBlendedTable *)HOST(object->table_08))->count) {
+            BattleModelReferenceDrawBlendedTable *table = (BattleModelReferenceDrawBlendedTable *)HOST(object->table_08);
+            BattleModelReferenceDrawBlendedRecord *entries = (BattleModelReferenceDrawBlendedRecord *)HOST(table->entries);
+            BattleModelReferenceDrawBlendedRecord temporary;
 
             temporary = entries[0];
             entries[0] = entries[(u16)index];
@@ -2198,10 +2190,10 @@ void battle_model_reference_draw_with_motion(Fn8003440CObject *object, int index
     render_matrix_pop();
 
     if (index >= 0) {
-        if ((u16)index < ((Fn8003440CTable *)HOST(object->table_08))->count) {
-            Fn8003440CTable *table = (Fn8003440CTable *)HOST(object->table_08);
-            Fn8003440CRecord *entries = (Fn8003440CRecord *)HOST(table->entries);
-            Fn8003440CRecord temporary;
+        if ((u16)index < ((BattleModelReferenceDrawBlendedTable *)HOST(object->table_08))->count) {
+            BattleModelReferenceDrawBlendedTable *table = (BattleModelReferenceDrawBlendedTable *)HOST(object->table_08);
+            BattleModelReferenceDrawBlendedRecord *entries = (BattleModelReferenceDrawBlendedRecord *)HOST(table->entries);
+            BattleModelReferenceDrawBlendedRecord temporary;
 
             temporary = entries[0];
             entries[0] = entries[(u16)index];
@@ -2230,8 +2222,8 @@ void battle_model_reference_draw_with_motion(Fn8003440CObject *object, int index
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-void battle_texture_list_copy_entry(Fn8003440CTable *dst, int dst_index_wide,
-                 Fn8003440CTable *src, int src_index_wide) {
+void battle_texture_list_copy_entry(BattleModelReferenceDrawBlendedTable *dst, int dst_index_wide,
+                 BattleModelReferenceDrawBlendedTable *src, int src_index_wide) {
     /* skies: narrowed on entry, as on PowerPC */
     u16 dst_index = (u16)dst_index_wide;
     u16 src_index = (u16)src_index_wide;
@@ -2241,7 +2233,7 @@ void battle_texture_list_copy_entry(Fn8003440CTable *dst, int dst_index_wide,
     if (src_index >= src->count) {
         return;
     }
-    ((Fn8003440CRecord *)HOST(dst->entries))[dst_index] = ((Fn8003440CRecord *)HOST(src->entries))[src_index];
+    ((BattleModelReferenceDrawBlendedRecord *)HOST(dst->entries))[dst_index] = ((BattleModelReferenceDrawBlendedRecord *)HOST(src->entries))[src_index];
 }
 
 /* --- 0x80035140: dispatch a one-pointer model operation by mode --- */
@@ -2314,19 +2306,19 @@ void battle_model_dispatch_op2(void *arg0, void *arg1, int mode, float scale) {
  * Side effects: as the helper.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void battle_model_dispatch_op2_scalar(void *arg0, void *arg1, float value, int mode) {
+void battle_model_dispatch_op2_scalar(void *owner, void *arg1, float value, int mode) {
     switch ((u8)mode) {
     case 2:
-        ((void (*)(void *, void *, float, void *))render_command_run_00400000)(arg0, arg1, value, battle_secondary_render_flags);
+        ((void (*)(void *, void *, float, void *))render_command_run_00400000)(owner, arg1, value, battle_secondary_render_flags);
         break;
     case 4:
-        ((void (*)(void *, void *, float, void *))render_command_run_00800000)(arg0, arg1, value, battle_secondary_render_flags);
+        ((void (*)(void *, void *, float, void *))render_command_run_00800000)(owner, arg1, value, battle_secondary_render_flags);
         break;
     case 1:
-        ((void (*)(void *, void *, float, void *))render_command_run_00100000)(arg0, arg1, value, battle_secondary_render_flags);
+        ((void (*)(void *, void *, float, void *))render_command_run_00100000)(owner, arg1, value, battle_secondary_render_flags);
         break;
     case 0:
-        ((void (*)(void *, void *, float, void *))render_command_run_00200000)(arg0, arg1, value, battle_secondary_render_flags);
+        ((void (*)(void *, void *, float, void *))render_command_run_00200000)(owner, arg1, value, battle_secondary_render_flags);
         break;
     }
 }
@@ -2410,19 +2402,19 @@ void battle_model_dispatch_op2_scalar_alt(void *arg0, void *arg1, float value, i
  * Side effects: as the helper.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void battle_model_dispatch_op3_scalar(void *arg0, void *arg1, void *arg2, float value, int mode) {
+void battle_model_dispatch_op3_scalar(void *owner, void *arg1, void *arg2, float value, int mode) {
     switch ((u8)mode) {
     case 2:
-        render_command_run_00040000(arg0, arg1, arg2, value, battle_secondary_render_flags);
+        render_command_run_00040000(owner, arg1, arg2, value, battle_secondary_render_flags);
         break;
     case 4:
-        render_command_run_00080000(arg0, arg1, arg2, value, battle_secondary_render_flags);
+        render_command_run_00080000(owner, arg1, arg2, value, battle_secondary_render_flags);
         break;
     case 1:
-        render_command_run_00010000(arg0, arg1, arg2, value, battle_secondary_render_flags);
+        render_command_run_00010000(owner, arg1, arg2, value, battle_secondary_render_flags);
         break;
     case 0:
-        render_command_run_00020000(arg0, arg1, arg2, value, battle_secondary_render_flags);
+        render_command_run_00020000(owner, arg1, arg2, value, battle_secondary_render_flags);
         break;
     }
 }
@@ -2439,19 +2431,19 @@ void battle_model_dispatch_op3_scalar(void *arg0, void *arg1, void *arg2, float 
  * Side effects: as the helper.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void battle_model_dispatch_op3_scalar_alt(void *arg0, void *arg1, void *arg2, float value, int mode) {
+void battle_model_dispatch_op3_scalar_alt(void *owner, void *arg1, void *arg2, float value, int mode) {
     switch ((u8)mode) {
     case 2:
-        render_command_run_04000000(arg0, arg1, arg2, value, battle_secondary_render_flags);
+        render_command_run_04000000(owner, arg1, arg2, value, battle_secondary_render_flags);
         break;
     case 4:
-        render_command_run_08000000(arg0, arg1, arg2, value, battle_secondary_render_flags);
+        render_command_run_08000000(owner, arg1, arg2, value, battle_secondary_render_flags);
         break;
     case 1:
-        render_command_run_01000000(arg0, arg1, arg2, value, battle_secondary_render_flags);
+        render_command_run_01000000(owner, arg1, arg2, value, battle_secondary_render_flags);
         break;
     case 0:
-        render_command_run_02000000(arg0, arg1, arg2, value, battle_secondary_render_flags);
+        render_command_run_02000000(owner, arg1, arg2, value, battle_secondary_render_flags);
         break;
     }
 }
@@ -2473,7 +2465,7 @@ void battle_model_dispatch_op3_scalar_alt(void *arg0, void *arg1, void *arg2, fl
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-void battle_texture_list_select_clamped(EntryTable800354DC *table, int index_wide)
+void battle_texture_list_select_clamped(BattleTextureListSelectClampedEntryTable *table, int index_wide)
 {
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     if (table->count_04 <= (u16)index) {
@@ -2484,7 +2476,7 @@ void battle_texture_list_select_clamped(EntryTable800354DC *table, int index_wid
 
 /* --- 0x80035518: effect quad builder (packed ARGB colour words) --- */
 
-static inline void set_record(Fn800331CCTexVertex *record, Fn80035518Source *source, s32 slot)
+static inline void set_record(BattleDrawScreenQuadAtDepthTexVertex *record, BattleEffectQuadBuildSource *source, s32 slot)
 {
     s32 texcoord = slot * 2;
 
@@ -2496,15 +2488,15 @@ static inline void set_record(Fn800331CCTexVertex *record, Fn80035518Source *sou
     record->color = source->colors_04[slot];
 }
 
-void battle_effect_quad_build(void *resource, int index_wide, Fn80035518Source *source, s32 textured, s32 flags)
+void battle_effect_quad_build(void *resource, int index_wide, BattleEffectQuadBuildSource *source, s32 textured, s32 flags)
 { s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     s32 indices[4] = { 0, 3, 1, 2 };
-    Fn800331CCColorVertex points[4];
-    Fn800331CCTexVertex records[4];
+    BattleDrawScreenQuadAtDepthColorVertex points[4];
+    BattleDrawScreenQuadAtDepthTexVertex records[4];
     s32 i;
 
     if (textured != 0) {
-        Fn800331CCTexVertex *record = records;
+        BattleDrawScreenQuadAtDepthTexVertex *record = records;
 
         for (i = 0; i < 4; i++) {
             set_record(record, source, indices[i]);
@@ -2513,7 +2505,7 @@ void battle_effect_quad_build(void *resource, int index_wide, Fn80035518Source *
         effect_draw_textured_strip(resource, index, records, 4, 1, flags);
     } else {
         for (i = 0; i < 4; i++) {
-            Fn800331CCColorVertex *point = &points[i];
+            BattleDrawScreenQuadAtDepthColorVertex *point = &points[i];
             s32 slot = indices[i];
 
             point->x = source->positions_00[slot].x;
@@ -2537,15 +2529,15 @@ void battle_effect_quad_build(void *resource, int index_wide, Fn80035518Source *
  * Side effects: draws.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void battle_draw_source_quad(void *resource, int index_wide, Fn80035518Source *source, s32 textured)
+void battle_draw_source_quad(void *resource, int index_wide, BattleEffectQuadBuildSource *source, s32 textured)
 { s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     s32 indices[4] = { 0, 3, 1, 2 };
-    Fn800331CCColorVertex points[4];
-    Fn800331CCTexVertex records[4];
+    BattleDrawScreenQuadAtDepthColorVertex points[4];
+    BattleDrawScreenQuadAtDepthTexVertex records[4];
     s32 i;
 
     if (textured != 0) {
-        Fn800331CCTexVertex *record = records;
+        BattleDrawScreenQuadAtDepthTexVertex *record = records;
 
         for (i = 0; i < 4; i++) {
             set_record(record, source, indices[i]);
@@ -2554,7 +2546,7 @@ void battle_draw_source_quad(void *resource, int index_wide, Fn80035518Source *s
         effect_draw_textured_strip(resource, index, records, 4, 1, render_submit_flags);
     } else {
         for (i = 0; i < 4; i++) {
-            Fn800331CCColorVertex *point = &points[i];
+            BattleDrawScreenQuadAtDepthColorVertex *point = &points[i];
             s32 slot = indices[i];
 
             point->x = source->positions_00[slot].x;
@@ -3003,7 +2995,7 @@ void battle_resource_load_table_file(const char *path, Fn8003598CEntry **out, u3
     Fn8003598CEntry *table;
     Fn8003598CEntry *old;
     void *file;
-    Fn80035FC0Header header;
+    BattleResourceLoadTableFileHeader header;
     u32 size;
 
     old = *out;
@@ -3040,7 +3032,7 @@ void battle_resource_load_table_file(const char *path, Fn8003598CEntry **out, u3
  * (arena_allocate_filled), stores it and the size (+0x08) and returns 1; any other key returns 0.
  */
 
-s32 battle_command_allocate_payload(Fn8003617C *self) {
+s32 battle_command_allocate_payload(BattleCommandAllocatePayloadRecord *self) {
     u32 key = ((u32)self->field_02 << 16) | (u32)self->field_00;
     s32 size;
     void *payload;
@@ -3352,7 +3344,7 @@ int battle_entry_status_or_create(void *entry) {
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s16 records16_count_through_sentinel(Fn800364F4Entry* entries)
+s16 records16_count_through_sentinel(Records16CountThroughSentinelEntry* entries)
 {
     s16 count = 0;
 
@@ -3427,8 +3419,8 @@ void battle_actor_apply_record_selection(void* arg0, int arg1) {
     inner = (u8*)((SkiesTask*)arg0)->slots[0];
     object = (u8*)BATTLE_OBJECT_STATE(inner);
     ninja_records_copy_first_word(
-        ((BattleResourceNode*)HOST(((BattleObject*)inner)->ref_00.handle_10))->records_30,
-        HOST(((BattleState*)object)->model_154),
+        ((BattleResourceNode*)HOST(((BattleObject*)inner)->ref.resource_node))->records_30,
+        HOST(((BattleState*)object)->model),
         *(s16*)(inner + 0x14),
         arg1);
 
@@ -4118,8 +4110,8 @@ void battle_command_set_pause_ex_hook(void) {
  * Side effects: none.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-Fn80036794Callback battle_command_table_find_handler(u32 key, Fn80036794Entry* entries, int terminator_wide) { s16 terminator = (s16)terminator_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn80036794Entry* current;
+Fn80036794Callback battle_command_table_find_handler(u32 key, BattleCommandTableFindHandlerEntry* entries, int terminator_wide) { s16 terminator = (s16)terminator_wide; /* skies: narrowed on entry, as on PowerPC */
+    BattleCommandTableFindHandlerEntry* current;
     s16 first;
     int index;
 
@@ -4161,11 +4153,11 @@ Fn80036794Callback battle_command_table_find_handler(u32 key, Fn80036794Entry* e
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline Fn800367E8Callback find_callback(u32 key, Fn800367E8Entry *entries, int terminator_wide)
+static inline Fn800367E8Callback find_callback(u32 key, BattleMatchDispatchGroup3HandlerEntry *entries, int terminator_wide)
 {
     s16 terminator = (s16)terminator_wide; /* skies: narrowed on entry, as on PowerPC */
     s16 first;
-    Fn800367E8Entry *current;
+    BattleMatchDispatchGroup3HandlerEntry *current;
     int index;
 
     current = entries;
@@ -4257,8 +4249,8 @@ int battle_command_fp_fade_fp_start(Resource *resource,
     void *resource_value = HOST(resource->value_0C);
 
     if (battle_command_params_apply_to_actor(resource_value, ((ContextInner *)TASK_SLOT0(context))->value_4C) != 0) {
-        Fn80036914Node *node = battle_task_node_create_counted(battle_command_fp_fade_task);
-        Fn80036914Payload *payload;
+        BattleCommandFpFadeFpStartNode *node = battle_task_node_create_counted(battle_command_fp_fade_task);
+        BattleCommandFpFadeFpStartPayload *payload;
 
         arena_allocate_filled(&node->payload_24, 0x10, 0);
         payload = node->payload_24;
@@ -4341,11 +4333,11 @@ int battle_command_init_dir_fp_start(Resource *resource, SkiesTask *context) {
  *   "The next families: few retire").
  */
 int battle_command_mot_play_fp_start(Resource *resource, SkiesTask *context) {
-    ResourceValue_80036A38 *resource_value = (ResourceValue_80036A38 *)HOST(resource->value_0C);
+    BattleCommandMotPlayFpStartResourceValue *resource_value = (BattleCommandMotPlayFpStartResourceValue *)HOST(resource->value_0C);
 
     if (battle_command_params_apply_to_actor(resource_value, ((ContextInner *)TASK_SLOT0(context))->value_4C) != 0) {
-        Node_80036A38 *node = battle_task_node_create(battle_cut_publish_mode_task);
-        Payload_80036A38 *payload;
+        BattleCommandMotPlayFpStartNode *node = battle_task_node_create(battle_cut_publish_mode_task);
+        BattleCommandMotPlayFpStartPayload *payload;
 
         arena_allocate_filled(&node->payload_24, 0x14, 0);
         payload = node->payload_24;
@@ -4381,11 +4373,11 @@ int battle_command_mot_play_fp_start(Resource *resource, SkiesTask *context) {
 /* Queues a compatible resource as a callback payload. */
 
 int battle_command_fp_damage_fp_start(Resource *resource, SkiesTask *context) {
-    ResourceValue_80036AE4 *resource_value = (ResourceValue_80036AE4 *)HOST(resource->value_0C);
+    BattleCommandFpDamageFpStartResourceValue *resource_value = (BattleCommandFpDamageFpStartResourceValue *)HOST(resource->value_0C);
 
     if (battle_command_params_apply_to_actor(resource_value, ((ContextInner *)TASK_SLOT0(context))->value_4C) != 0) {
-        Node_80036AE4 *node = battle_task_node_create(battle_command_fp_damage_task);
-        Payload_80036AE4 *payload;
+        BattleCommandFpDamageFpStartNode *node = battle_task_node_create(battle_command_fp_damage_task);
+        BattleCommandFpDamageFpStartPayload *payload;
 
         arena_allocate_filled(&node->payload_24, 0x14, 0);
         payload = node->payload_24;
@@ -4453,11 +4445,11 @@ int battle_command_fp_wait_fp_start(Resource *resource, SkiesTask *context) {
  */
 
 int battle_command_fp_float_fp_start(Resource *resource, SkiesTask *context) {
-    ResourceValue_80036C1C *resource_value = (ResourceValue_80036C1C *)HOST(resource->value_0C);
+    BattleCommandFpFloatFpStartResourceValue *resource_value = (BattleCommandFpFloatFpStartResourceValue *)HOST(resource->value_0C);
 
     if (battle_command_params_apply_to_actor(resource_value, ((ContextInner *)TASK_SLOT0(context))->value_4C) != 0) {
-        Node_80036C1C *node = battle_task_node_create(battle_command_fp_float_task);
-        Payload_80036C1C *payload;
+        BattleCommandFpFloatFpStartNode *node = battle_task_node_create(battle_command_fp_float_task);
+        BattleCommandFpFloatFpStartPayload *payload;
 
         arena_allocate_filled(&node->payload_24, 0x0C, 0);
         payload = node->payload_24;
@@ -4490,11 +4482,11 @@ int battle_command_fp_float_fp_start(Resource *resource, SkiesTask *context) {
 /* Queues a compatible resource as a callback payload. */
 
 int battle_command_fp_drop_fp_start(Resource *resource, SkiesTask *context) {
-    ResourceValue_80036A38 *resource_value = (ResourceValue_80036A38 *)HOST(resource->value_0C);
+    BattleCommandMotPlayFpStartResourceValue *resource_value = (BattleCommandMotPlayFpStartResourceValue *)HOST(resource->value_0C);
 
     if (battle_command_params_apply_to_actor(resource_value, ((ContextInner *)TASK_SLOT0(context))->value_4C) != 0) {
-        Node_80036CB0 *node = battle_task_node_create(battle_cut_sweep_camera_task);
-        Payload_80036CB0 *payload;
+        BattleCommandFpDropFpStartNode *node = battle_task_node_create(battle_cut_sweep_camera_task);
+        BattleCommandFpDropFpStartPayload *payload;
 
         arena_allocate_filled(&node->payload_24, 0x18, 0);
         payload = node->payload_24;
@@ -4530,11 +4522,11 @@ int battle_command_fp_drop_fp_start(Resource *resource, SkiesTask *context) {
 /* Queues a compatible resource as a callback payload. */
 
 int battle_command_fp_attack_fp_start(Resource *resource, SkiesTask *context) {
-    ResourceValue_80036D5C *resource_value = (ResourceValue_80036D5C *)HOST(resource->value_0C);
+    BattleCommandFpAttackFpStartResourceValue *resource_value = (BattleCommandFpAttackFpStartResourceValue *)HOST(resource->value_0C);
 
     if (battle_command_params_apply_to_actor(resource_value, ((ContextInner *)TASK_SLOT0(context))->value_4C) != 0) {
-        Node_80036D5C *node = battle_task_node_create(battle_cut_carry_actor_task);
-        Payload_80036D5C *payload;
+        BattleCommandFpAttackFpStartNode *node = battle_task_node_create(battle_cut_carry_actor_task);
+        BattleCommandFpAttackFpStartPayload *payload;
 
         arena_allocate_filled(&node->payload_24, 0xA4, 0);
         payload = node->payload_24;
@@ -4572,11 +4564,11 @@ int battle_command_fp_attack_fp_start(Resource *resource, SkiesTask *context) {
 /* Queues a compatible resource as a callback payload. */
 
 int battle_command_pub_ang_fp_start(Resource *resource, SkiesTask *context) {
-    ResourceValue_80036E18 *resource_value = (ResourceValue_80036E18 *)HOST(resource->value_0C);
+    BattleCommandPubAngFpStartResourceValue *resource_value = (BattleCommandPubAngFpStartResourceValue *)HOST(resource->value_0C);
 
     if (battle_command_params_apply_to_actor(resource_value, ((ContextInner *)TASK_SLOT0(context))->value_4C) != 0) {
-        Node_80036E18 *node = battle_task_node_create(battle_command_pub_ang_task);
-        Payload_80036E18 *payload;
+        BattleCommandPubAngFpStartNode *node = battle_task_node_create(battle_command_pub_ang_task);
+        BattleCommandPubAngFpStartPayload *payload;
 
         arena_allocate_filled(&node->payload_24, 0x98, 0);
         payload = node->payload_24;
@@ -4612,11 +4604,11 @@ int battle_command_pub_ang_fp_start(Resource *resource, SkiesTask *context) {
 /* Queues a compatible resource as a callback payload. */
 
 int battle_command_init_pos_fp_start(Resource *resource, SkiesTask *context) {
-    ResourceValue_80036EC4 *resource_value = (ResourceValue_80036EC4 *)HOST(resource->value_0C);
+    BattleCommandInitPosFpStartResourceValue *resource_value = (BattleCommandInitPosFpStartResourceValue *)HOST(resource->value_0C);
 
     if (battle_command_params_apply_to_actor(resource_value, ((ContextInner *)TASK_SLOT0(context))->value_4C) != 0) {
-        Node_80036EC4 *node = battle_task_node_create(battle_command_init_pos_task);
-        Payload_80036EC4 *payload;
+        BattleCommandInitPosFpStartNode *node = battle_task_node_create(battle_command_init_pos_task);
+        BattleCommandInitPosFpStartPayload *payload;
 
         arena_allocate_filled(&node->payload_24, 0x98, 0);
         payload = node->payload_24;
@@ -4652,11 +4644,11 @@ int battle_command_init_pos_fp_start(Resource *resource, SkiesTask *context) {
 /* Queues a compatible resource as a callback payload. */
 
 int battle_command_set_ang2_fp_start(Resource *resource, SkiesTask *context) {
-    ResourceValue_80036F70 *resource_value = (ResourceValue_80036F70 *)HOST(resource->value_0C);
+    BattleCommandSetAng2FpStartResourceValue *resource_value = (BattleCommandSetAng2FpStartResourceValue *)HOST(resource->value_0C);
 
     if (battle_command_params_apply_to_actor(resource_value, ((ContextInner *)TASK_SLOT0(context))->value_4C) != 0) {
-        Node_80036F70 *node = battle_task_node_create(battle_command_set_ang2_task);
-        Payload_80036F70 *payload;
+        BattleCommandSetAng2FpStartNode *node = battle_task_node_create(battle_command_set_ang2_task);
+        BattleCommandSetAng2FpStartPayload *payload;
 
         arena_allocate_filled(&node->payload_24, 0x98, 0);
         payload = node->payload_24;
@@ -4692,11 +4684,11 @@ int battle_command_set_ang2_fp_start(Resource *resource, SkiesTask *context) {
 /* Queues a compatible resource as a callback payload. */
 
 int battle_command_set_ang1_fp_start(Resource *resource, SkiesTask *context) {
-    ResourceValue_80036F70 *resource_value = (ResourceValue_80036F70 *)HOST(resource->value_0C);
+    BattleCommandSetAng2FpStartResourceValue *resource_value = (BattleCommandSetAng2FpStartResourceValue *)HOST(resource->value_0C);
 
     if (battle_command_params_apply_to_actor(resource_value, ((ContextInner *)TASK_SLOT0(context))->value_4C) != 0) {
-        Node_80036F70 *node = battle_task_node_create(battle_command_set_ang1_task);
-        Payload_80036F70 *payload;
+        BattleCommandSetAng2FpStartNode *node = battle_task_node_create(battle_command_set_ang1_task);
+        BattleCommandSetAng2FpStartPayload *payload;
 
         arena_allocate_filled(&node->payload_24, 0x98, 0);
         payload = node->payload_24;
@@ -4731,11 +4723,11 @@ int battle_command_set_ang1_fp_start(Resource *resource, SkiesTask *context) {
 /* Queues a compatible resource as a callback payload. */
 
 int battle_command_bound_fp_start(Resource *resource, SkiesTask *context) {
-    ResourceValue_800370C8 *resource_value = (ResourceValue_800370C8 *)HOST(resource->value_0C);
+    BattleCommandBoundFpStartResourceValue *resource_value = (BattleCommandBoundFpStartResourceValue *)HOST(resource->value_0C);
 
     if (battle_command_params_apply_to_actor(resource_value, ((ContextInner *)TASK_SLOT0(context))->value_4C) != 0) {
-        Node_800370C8 *node = battle_task_node_create(battle_command_bound_task);
-        Payload_800370C8 *payload;
+        BattleCommandBoundFpStartNode *node = battle_task_node_create(battle_command_bound_task);
+        BattleCommandBoundFpStartPayload *payload;
 
         arena_allocate_filled(&node->payload_24, 0x98, 0);
         payload = node->payload_24;
@@ -4770,11 +4762,11 @@ int battle_command_bound_fp_start(Resource *resource, SkiesTask *context) {
 /* Queues a compatible resource as a callback payload. */
 
 int battle_command_set_pos_fp_start(Resource *resource, SkiesTask *context) {
-    ResourceValue_8003716C *resource_value = (ResourceValue_8003716C *)HOST(resource->value_0C);
+    BattleCommandSetPosFpStartResourceValue *resource_value = (BattleCommandSetPosFpStartResourceValue *)HOST(resource->value_0C);
 
     if (battle_command_params_apply_to_actor(resource_value, ((ContextInner *)TASK_SLOT0(context))->value_4C) != 0) {
-        Node_8003716C *node = battle_task_node_create(battle_command_set_pos_task);
-        Payload_8003716C *payload;
+        BattleCommandSetPosFpStartNode *node = battle_task_node_create(battle_command_set_pos_task);
+        BattleCommandSetPosFpStartPayload *payload;
 
         arena_allocate_filled(&node->payload_24, 0x98, 0);
         payload = node->payload_24;
@@ -4818,7 +4810,7 @@ int battle_command_sample_start(Resource *resource,
     void *resource_value = HOST(resource->value_0C);
 
     if (battle_command_params_apply_to_actor(resource_value, ((ContextInner *)TASK_SLOT0(context))->value_4C) != 0) {
-        Fn80037250Node *node = battle_task_node_create_counted(battle_command_system_camera_task);
+        BattleCommandSampleStartNode *node = battle_task_node_create_counted(battle_command_system_camera_task);
         BattleCameraBody *payload;
 
         arena_allocate_filled(&node->payload_24, 0x17C, 0);
@@ -4964,7 +4956,7 @@ void battle_command_sample_hook(void) {
 
 #define DISPATCH_CASE(value)                                                   \
     case value: {                                                              \
-        Fn8003732CCallback callback = ((Fn8003732CCallback (*)(u32, Fn8003732CEntry *, int))battle_command_table_find_handler)(key, effect_commands_group5, 0x13);    \
+        Fn8003732CCallback callback = ((Fn8003732CCallback (*)(u32, BattleCommandDispatchGroup5Entry *, int))battle_command_table_find_handler)(key, effect_commands_group5, 0x13);    \
         s32 callbackResult;                                                    \
         if (callback != 0) {                                                   \
             callbackResult = callback(arg1, arg2);                             \
@@ -5037,7 +5029,7 @@ s32 battle_command_dispatch_group5(u32 key, void* arg1, void* arg2) {
  * (arena_allocate_filled), stores it and the size (+0x08) and returns 1; any other key returns 0.
  */
 
-s32 battle_command_allocate_payload_second(Fn8003617C* self) {
+s32 battle_command_allocate_payload_second(BattleCommandAllocatePayloadRecord* self) {
     u32 key = ((u32)self->field_02 << 16) | (u32)self->field_00;
     s32 size;
     void *payload;
@@ -5115,7 +5107,7 @@ s32 battle_command_allocate_payload_second(Fn8003617C* self) {
 /*
  * Departure from the decomp: the transition task's payload is private to this unit and its
  * callback battle_field_transition_task (decision 0010), which keeps the host view {counter, timer,
- * owner task at host +0x08}: allocated at sizeof(Fn80037918Payload) (0x10) instead
+ * owner task at host +0x08}: allocated at sizeof(BattleFieldTransitionStartPayload) (0x10) instead
  * of retail 0xC, which the 8-byte owner pointer at +0x08 overran. The battle
  * object's state is its host pointer at +0x50 and the task's slot 0 is at host
  * +0x28, where the decomp's views put them.
@@ -5135,11 +5127,11 @@ s32 battle_command_allocate_payload_second(Fn8003617C* self) {
 static inline void restore_all(void)
 {
     s16 i;
-    Fn80037918Inner *inner;
+    BattleFieldTransitionStartInner *inner;
 
     for (i = 0; i < 12; i++) {
         if (((SkiesTask * *)&battle_character_tasks)[i] != 0) {
-            inner = ((Fn80037918State *)TASK_SLOT0(((SkiesTask * *)&battle_character_tasks)[i]))->inner_4C;
+            inner = ((BattleFieldTransitionStartState *)TASK_SLOT0(((SkiesTask * *)&battle_character_tasks)[i]))->inner_4C;
             battle_vector_copy(inner->first_13C, battle_workspace_snapshot->first_64[i]);
             battle_vector_copy_words(inner->second_148, battle_workspace_snapshot->second_F4[i]);
         }
@@ -5158,10 +5150,10 @@ static inline void clear_flags(void)
 
 void battle_field_transition_start(SkiesTask *object)
 {
-    Fn80037918Inner *inner;
-    Fn80037918Task *task;
+    BattleFieldTransitionStartInner *inner;
+    BattleFieldTransitionStartTask *task;
 
-    inner = ((Fn80037918State *)TASK_SLOT0(object))->inner_4C;
+    inner = ((BattleFieldTransitionStartState *)TASK_SLOT0(object))->inner_4C;
     if (battle_slot_status_bits(inner->kind_00, 0x400000) != 0) {
         clear_flags();
     } else if (inner->mode_06 == 0x18) {
@@ -5192,7 +5184,7 @@ void battle_field_transition_start(SkiesTask *object)
         case 0x3B:
             clear_flags();
             task = task_set_task(task_layer4, battle_field_transition_task);
-            arena_allocate_filled(&task->payload_24, sizeof(Fn80037918Payload), 0);
+            arena_allocate_filled(&task->payload_24, sizeof(BattleFieldTransitionStartPayload), 0);
             task->payload_24->owner_08 = object;
             if (battle_workspace_snapshot != 0) {
                 arena_free_list0_clone(battle_workspace_snapshot);
@@ -5236,13 +5228,13 @@ static inline void fn_80037AF0_clear_flags(void)
     battle_state.command_flags &= ~0x10;
 }
 
-void battle_field_transition_task(Fn80037AF0Task *task)
+void battle_field_transition_task(BattleFieldTransitionTaskTask *task)
 {
-    Fn80037AF0Payload *payload;
-    Fn80037AF0Actor *actor;
+    BattleFieldTransitionTaskPayload *payload;
+    BattleFieldTransitionTaskActor *actor;
 
     payload = task->payload_24;
-    actor = ((Fn80037AF0State *)TASK_SLOT0(task->payload_24->owner_08))->actor_4C;
+    actor = ((BattleFieldTransitionTaskState *)TASK_SLOT0(task->payload_24->owner_08))->actor_4C;
     switch (task->state_19) {
     case 0:
         if (payload->counter_00 >= 5) {
@@ -5256,7 +5248,7 @@ void battle_field_transition_task(Fn80037AF0Task *task)
             task->state_19 = 2;
         } else if (battle_character_is_acting(actor->index_00, task->payload_24->owner_08) == 0 ||
                    (battle_state.command_flags & 0x10) ||
-                   actor->limit_68 > 2.0f * (((f32)((Fn80037AF0Stats *)HOST(actor->stats_5C))->count_04 - 1.0f) / 3.0f)) {
+                   actor->limit_68 > 2.0f * (((f32)((BattleFieldTransitionTaskStats *)HOST(actor->stats_5C))->count_04 - 1.0f) / 3.0f)) {
             task->state_19 = 7;
         }
         break;
@@ -5279,7 +5271,7 @@ void battle_field_transition_task(Fn80037AF0Task *task)
                 payload->timer_02 = 0;
                 task->state_19 = 4;
                 battle_state.command_flags |= 0x40;
-                actor->limit_68 = (f32)((Fn80037AF0Stats *)HOST(actor->stats_5C))->count_04 - 1.0f;
+                actor->limit_68 = (f32)((BattleFieldTransitionTaskStats *)HOST(actor->stats_5C))->count_04 - 1.0f;
                 battle_gauge_request_snap();
                 switch (battle_frame_counter_phase()) {
                 case 3:

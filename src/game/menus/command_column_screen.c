@@ -5,6 +5,7 @@
 #include "menu_payload.h"
 #include "menu_page.h"
 #include "game_progress.h"
+#include "field_menu_sprites2.h"
 
 typedef unsigned char u8;
 
@@ -13,37 +14,31 @@ typedef signed char s8;
 typedef signed short s16;
 typedef signed int s32;
 
-typedef struct ResourceOffsetTable {
-    u8 *base;
-    u32 count;
-    u32 *offsets;
-} ResourceOffsetTable;
-
-typedef struct Fn801786C0Payload {
+typedef struct CommandColumnRunSelectionPayload {
     u32 field_00;
     u8 pad_04[0x70];
     float field_74;
-} Fn801786C0Payload;
+} CommandColumnRunSelectionPayload;
 
-typedef struct Fn801786C0Config {
+typedef struct CommandColumnRunSelectionConfig {
     u8 pad_00[0x7C];
     int index_7C;
-} Fn801786C0Config;
+} CommandColumnRunSelectionConfig;
 
-typedef struct Fn801786C0Result {
+typedef struct CommandColumnRunSelectionResult {
     u8 pad_00[0x10];
     GuestPtr value_10; /* the help text */
-} Fn801786C0Result;
+} CommandColumnRunSelectionResult;
 
-typedef struct Fn801786C0Query {
+typedef struct CommandColumnRunSelectionQuery {
     int field_00;
     int field_04;
     u8 field_08;
     u8 pad_09[7];
-    Fn801786C0Result results[6];
-} Fn801786C0Query;
+    CommandColumnRunSelectionResult results[6];
+} CommandColumnRunSelectionQuery;
 
-typedef struct Fn80178BC8Item {
+typedef struct CommandColumnRebuildPageItem {
     u8 flags;
     s8 kind;
     u8 pad_02[2];
@@ -53,61 +48,61 @@ typedef struct Fn80178BC8Item {
     s16 value_0a;
     GuestPtr definition;
     GuestPtr record_10; /* the help text */
-} Fn80178BC8Item;
+} CommandColumnRebuildPageItem;
 
-typedef struct Fn80178BC8Menu {
+typedef struct CommandColumnRebuildPageMenu {
     s32 selected;
     s32 category;
     u8 selector;
     u8 status;
     u8 field_0a;
     u8 pad_0b[5];
-    Fn80178BC8Item items_10[6];
-} Fn80178BC8Menu;
+    CommandColumnRebuildPageItem items_10[6];
+} CommandColumnRebuildPageMenu;
 
-typedef struct Fn80179388Config {
+typedef struct CommandColumnMarkNodesReadyConfig {
     u8 pad_00[0x7C];
     u32 index_7C;
     u8 pad_80[0xEC];
     u32 index_16C;
-} Fn80179388Config;
+} CommandColumnMarkNodesReadyConfig;
 
-typedef struct Fn80179554Row {
+typedef struct CommandColumnResetForMemberRow {
     u8 state;
     s8 count;
     u8 unknown_02[2];
     short cost, id, value, priority;
     GuestPtr entry; /* const void * */
     u32 metadata;
-} Fn80179554Row;
+} CommandColumnResetForMemberRow;
 
-typedef struct Fn80179554Query {
+typedef struct CommandColumnResetForMemberQuery {
     int field_00;
     int result_04;
     u8 field_08;
     u8 field_09;
     s8 result_0A;
     u8 unknown_0B[5];
-    Fn80179554Row rows[6];
-} Fn80179554Query;
+    CommandColumnResetForMemberRow rows[6];
+} CommandColumnResetForMemberQuery;
 
-typedef struct Fn80179554Record {
+typedef struct CommandColumnResetForMemberRecord {
     u8 pad_00[0x74];
     float field_74;
-} Fn80179554Record;
+} CommandColumnResetForMemberRecord;
 
-typedef struct Fn80179554Config {
+typedef struct CommandColumnResetForMemberConfig {
     u8 pad_00[0x7C];
     u32 index_7C;
-} Fn80179554Config;
+} CommandColumnResetForMemberConfig;
 
-_Static_assert(sizeof(Fn801786C0Result) == 0x14, "a query row is 0x14 retail bytes");
-_Static_assert(sizeof(Fn80178BC8Item) == 0x14, "a query row is 0x14 retail bytes");
-_Static_assert(sizeof(Fn80179554Row) == 0x14, "a query row is 0x14 retail bytes");
-_Static_assert(sizeof(Fn80179554Query) == 0x88, "the query is 0x88 retail bytes");
+_Static_assert(sizeof(CommandColumnRunSelectionResult) == 0x14, "a query row is 0x14 retail bytes");
+_Static_assert(sizeof(CommandColumnRebuildPageItem) == 0x14, "a query row is 0x14 retail bytes");
+_Static_assert(sizeof(CommandColumnResetForMemberRow) == 0x14, "a query row is 0x14 retail bytes");
+_Static_assert(sizeof(CommandColumnResetForMemberQuery) == 0x88, "the query is 0x88 retail bytes");
 
 extern u8 menu_page_records[];
-extern ResourceOffsetTable *field_menu_sprites2;
+extern FieldMenuSprites2 *field_menu_sprites2;
 extern SkiesTask *field_menu_root;
 extern u32 lbl_80347110;
 extern void *lbl_80347154;
@@ -124,8 +119,8 @@ extern void field_menu_release_node_boxes(void);
 extern int field_menu_any_node_box_busy(void);
 extern void field_menu_select_screen_record(int value);
 extern void menu_record_set_five_flags(void *record, int first, int second, int third, int fourth, int fifth);
-extern int inventory_query_row_count(s8 arg0, s8 arg1, int mode, s8 arg3);
-extern void inventory_query_run(void *entry, s8 arg1, int arg2, int arg3, int mode);
+extern int inventory_query_row_count(s8 arg0, s8 selected, int mode, s8 arg3);
+extern void inventory_query_run(void *entry, s8 selector, int arg2, int selected, int mode);
 extern void panel_record_set_position(PanelRecord *record, float x, float y);
 extern void panel_record_set_target(PanelRecord *record, float x, float y);
 extern int menu_mask_next_enabled(u32 mask, int step, int value, int minimum, int maximum);
@@ -134,7 +129,7 @@ extern void panel_record_finish_animation(PanelRecord *record);
 extern void panel_record_set_animation_state(PanelRecord *record, int state, int delay);
 extern void panel_record_start_two_axis(PanelRecord *record, int duration, int sound, float target_x, float target_y);
 extern void panel_record_reset_to_upper(PanelRecord *record);
-extern void *sprite_file_find_group(ResourceOffsetTable *table, u32 index);
+extern void *sprite_file_find_group(FieldMenuSprites2 *table, u32 index);
 
 int command_column_run_phases(void);
 void command_column_queue_markers(void);
@@ -386,21 +381,21 @@ void command_column_queue_markers(void)
 
 int command_column_run_selection(void)
 {
-    Fn801786C0Query query;
+    CommandColumnRunSelectionQuery query;
     MenuPageRecord *state;
     int count;
 
     state = MENU_PAGE();
     count = inventory_query_row_count(
-        (s8)((u8 *)&game_progress)[(*(Fn801786C0Config *)&menu_page_records).index_7C + 0x328],
+        (s8)((u8 *)&game_progress)[(*(CommandColumnRunSelectionConfig *)&menu_page_records).index_7C + 0x328],
         (s8)state->lists[1].selected, 1, (s8)state->lists[4].selected);
 
-    ((Fn801786C0Payload *)TASK_SLOT0(NODE(0x62)))->field_00 = 1;
+    ((CommandColumnRunSelectionPayload *)TASK_SLOT0(NODE(0x62)))->field_00 = 1;
     ((void (*)(u32 *, s8, s8, s8, s8, s8))menu_record_set_five_flags)(&state->lists[0].flags, 1, 1, 0, 0, 0);
 
     inventory_query_run(
         &query,
-        (s8)((u8 *)&game_progress)[(*(Fn801786C0Config *)&menu_page_records).index_7C + 0x328],
+        (s8)((u8 *)&game_progress)[(*(CommandColumnRunSelectionConfig *)&menu_page_records).index_7C + 0x328],
         state->lists[1].selected,
         state->lists[4].selected,
         1);
@@ -408,7 +403,7 @@ int command_column_run_selection(void)
 
     switch (state->mode) {
     case 6:
-        ((Fn801786C0Payload *)TASK_SLOT0(NODE(0x62)))->field_00 = 0;
+        ((CommandColumnRunSelectionPayload *)TASK_SLOT0(NODE(0x62)))->field_00 = 0;
         ((int (*)(void))command_column_run_page_switch)();
         state->lists[0].selected = 0;
         goto done;
@@ -496,11 +491,11 @@ update_second:
         int index;
 
         index = state->lists[1].previous + 0x3B;
-        ((Fn801786C0Payload *)TASK_SLOT0(NODE(index)))->field_74 -= 150.0f;
-        ((Fn801786C0Payload *)TASK_SLOT0(NODE(index)))->field_74 -= 150.0f;
+        ((CommandColumnRunSelectionPayload *)TASK_SLOT0(NODE(index)))->field_74 -= 150.0f;
+        ((CommandColumnRunSelectionPayload *)TASK_SLOT0(NODE(index)))->field_74 -= 150.0f;
         index = state->lists[1].selected + 0x3B;
-        ((Fn801786C0Payload *)TASK_SLOT0(NODE(index)))->field_74 += 150.0f;
-        ((Fn801786C0Payload *)TASK_SLOT0(NODE(index)))->field_74 += 150.0f;
+        ((CommandColumnRunSelectionPayload *)TASK_SLOT0(NODE(index)))->field_74 += 150.0f;
+        ((CommandColumnRunSelectionPayload *)TASK_SLOT0(NODE(index)))->field_74 += 150.0f;
     }
     goto done;
 
@@ -615,7 +610,7 @@ void command_column_rebuild_page(void)
     PanelRecord *entry;
     s32 i;
     PanelRecord *record;
-    Fn80178BC8Menu menu;
+    CommandColumnRebuildPageMenu menu;
 
     global = menu_page_records;
     state = MENU_PAGE();
@@ -893,11 +888,11 @@ void command_column_set_option_records(void)
 
 void command_column_mark_nodes_ready(void)
 {
-    Fn80179388Config *config;
+    CommandColumnMarkNodesReadyConfig *config;
     MenuPageRecord *state;
     int i;
 
-    config = &(*(Fn80179388Config *)&menu_page_records);
+    config = &(*(CommandColumnMarkNodesReadyConfig *)&menu_page_records);
     state = MENU_PAGE();
     field_menu_release_node_boxes_and_modes();
 
@@ -945,16 +940,16 @@ void command_column_mark_nodes_ready(void)
 
 void command_column_reset_for_member(void)
 {
-    Fn80179554Config *config;
+    CommandColumnResetForMemberConfig *config;
     GuestPtr *entries;
     int i;
-    Fn80179554Query query;
+    CommandColumnResetForMemberQuery query;
     int j;
     int index;
     u32 mask;
     int selector;
     MenuPageRecord *state;
-    config = &(*(Fn80179554Config *)&menu_page_records);
+    config = &(*(CommandColumnResetForMemberConfig *)&menu_page_records);
 
     state = MENU_PAGE();
     state->lists[1].selected = 0;
@@ -967,12 +962,12 @@ void command_column_reset_for_member(void)
                 state->lists[4].selected, 1);
 
     entries = menu_screen_table.nodes_10;
-    ((Fn80179554Record *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x3B))))->field_74 = -4000.0f;
-    ((Fn80179554Record *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x3C))))->field_74 = -4000.0f;
-    ((Fn80179554Record *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x3D))))->field_74 = -4000.0f;
-    ((Fn80179554Record *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x3E))))->field_74 = -4000.0f;
-    ((Fn80179554Record *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x3F))))->field_74 = -4000.0f;
-    ((Fn80179554Record *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x40))))->field_74 = -4000.0f;
+    ((CommandColumnResetForMemberRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x3B))))->field_74 = -4000.0f;
+    ((CommandColumnResetForMemberRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x3C))))->field_74 = -4000.0f;
+    ((CommandColumnResetForMemberRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x3D))))->field_74 = -4000.0f;
+    ((CommandColumnResetForMemberRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x3E))))->field_74 = -4000.0f;
+    ((CommandColumnResetForMemberRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x3F))))->field_74 = -4000.0f;
+    ((CommandColumnResetForMemberRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x40))))->field_74 = -4000.0f;
 
     for (i = 0; i < 6; i++) {
         inventory_query_run(&query, selector, i, 0, 1);
@@ -985,8 +980,8 @@ void command_column_reset_for_member(void)
 
     mask = 0;
     index = state->lists[1].selected + 0x3B;
-    ((Fn80179554Record *)((u8 *)TASK_SLOT0(ENTRY(entries, index))))->field_74 += 150.0f;
-    ((Fn80179554Record *)((u8 *)TASK_SLOT0(ENTRY(entries, index))))->field_74 += 150.0f;
+    ((CommandColumnResetForMemberRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, index))))->field_74 += 150.0f;
+    ((CommandColumnResetForMemberRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, index))))->field_74 += 150.0f;
     state->lists[4].enabled = query.result_0A;
 
     for (j = 0; j < 6; j++) {

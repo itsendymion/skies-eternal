@@ -9,6 +9,7 @@
 #include "battle_command.h"
 #include "task.h"
 #include "game_progress.h"
+#include "battle_object.h"
 
 typedef signed char s8;
 typedef signed short s16;
@@ -17,18 +18,18 @@ typedef unsigned char u8;
 typedef unsigned int u32;
 typedef float f32;
 
-typedef struct Fn80010584EffectBytes {
+typedef struct BattleRollCrossSideStatusEffectBytes {
     s8 result;
     s8 coefficient;
     s8 threshold;
-} Fn80010584EffectBytes;
+} BattleRollCrossSideStatusEffectBytes;
 
-typedef struct Fn80010584Child {
+typedef struct BattleRollCrossSideStatusChild {
     u8 pad_00[0x58];
-    Fn80010584EffectBytes effect;
-} Fn80010584Child;
+    BattleRollCrossSideStatusEffectBytes effect;
+} BattleRollCrossSideStatusChild;
 
-typedef struct Fn80010584Record {
+typedef struct BattleRollCrossSideStatusRecord {
     u8 pad_00[0x14];
     s32 value_14;
     u8 pad_18[4];
@@ -41,56 +42,51 @@ typedef struct Fn80010584Record {
     s16 value_B6;
     u8 pad_B8[0x58];
     GuestPtr child_110;
-} Fn80010584Record;
+} BattleRollCrossSideStatusRecord;
 
-typedef struct Fn80010584Item {
+typedef struct BattleRollCrossSideStatusItem {
     u8 pad_00[0x15];
     s8 effect_15;
     u8 pad_16[0xA];
-} Fn80010584Item;
+} BattleRollCrossSideStatusItem;
 
-typedef struct Fn80010584Effect {
+typedef struct BattleRollCrossSideStatusEffect {
     u8 pad_00[0x11];
-    Fn80010584EffectBytes effect;
-} Fn80010584Effect;
+    BattleRollCrossSideStatusEffectBytes effect;
+} BattleRollCrossSideStatusEffect;
 
-typedef struct Fn800108ECData {
+typedef struct BattleRollScaledAmountData {
     unsigned char pad_00[0x1C];
     s32 flags_1C;
     unsigned char pad_20[8];
     s16 values_28[6];
-} Fn800108ECData;
+} BattleRollScaledAmountData;
 
-typedef struct Fn80010A40Sub {
+typedef struct BattleAttackPowerAndHitSub {
     u8 pad_00[0x17];
     s8 level_17;
-} Fn80010A40Sub;
+} BattleAttackPowerAndHitSub;
 
-typedef struct Fn80010A40Item {
+typedef struct BattleAttackPowerAndHitItem {
     u8 pad_00[0x1A];
     s16 bonus_1A;
     u8 pad_1C[0x06];
-} Fn80010A40Item;
+} BattleAttackPowerAndHitItem;
 
-typedef struct Fn800110C8Link {
+typedef struct BattleActorsClearHiddenFlagLink {
     u8 pad_00[0x4C];
     void* field_4C;
-} Fn800110C8Link;
+} BattleActorsClearHiddenFlagLink;
 
-typedef struct Fn800110C8Object {
-    u8 pad_00[0xF0];
-    u32 flags_F0;
-} Fn800110C8Object;
+_Static_assert(sizeof(BattleRollCrossSideStatusRecord) == 0x114, "a battle member is 0x114 bytes (battle_data.h)");
+_Static_assert(__builtin_offsetof(BattleActorsClearHiddenFlagLink, field_4C) == 0x50, "the battle object's state at host +0x50 (battle_object.h)");
 
-_Static_assert(sizeof(Fn80010584Record) == 0x114, "a battle member is 0x114 bytes (battle_data.h)");
-_Static_assert(__builtin_offsetof(Fn800110C8Link, field_4C) == 0x50, "the battle object's state at host +0x50 (battle_object.h)");
-
-extern Fn80010584Item weapon_records[];
-extern Fn80010584Effect battle_status_effects[];
-extern Fn80010A40Item vyse_titles[];
+extern BattleRollCrossSideStatusItem weapon_records[];
+extern BattleRollCrossSideStatusEffect battle_status_effects[];
+extern BattleAttackPowerAndHitItem vyse_titles[];
 extern BattleCommandRecord battle_command_records[];
 extern BattleSetup battle_setup;
-extern Fn80010584Record *battle_members[];
+extern BattleRollCrossSideStatusRecord *battle_members[];
 extern u8 party_derived_stats[];
 extern int battle_initiative;
 extern BattleParty *party_spirit;
@@ -102,7 +98,7 @@ extern s8 party_work_out_vyse_title(void);
 extern s32 game_rand(void);
 
 s8 battle_roll_cross_side_status(int index_wide, int target_index_wide, s32 unused_value);
-s16 battle_roll_scaled_amount(s32 angle, s32 mode, Fn800108ECData *unused, Fn800108ECData *target);
+s16 battle_roll_scaled_amount(s32 angle, s32 mode, BattleRollScaledAmountData *unused, BattleRollScaledAmountData *target);
 s16 battle_attack_power_and_hit(int attacker_wide, int target_wide, s32 kind, s32 mode);
 int battle_predicate_true(void);
 int battle_roll_hit_between_records(int arg0_wide, int arg1_wide);
@@ -141,8 +137,8 @@ static inline s32 exceeds(int amount_wide, int limit_wide) {
     return amount > limit ? 1 : 0;
 }
 
-static inline s32 effect_succeeds(Fn80010584Record *source, Fn80010584Record *target,
-                                  Fn80010584EffectBytes *effect)
+static inline s32 effect_succeeds(BattleRollCrossSideStatusRecord *source, BattleRollCrossSideStatusRecord *target,
+                                  BattleRollCrossSideStatusEffectBytes *effect)
 {
     s16 coefficient;
     s32 limit;
@@ -174,10 +170,10 @@ s8 battle_roll_cross_side_status(int index_wide, int target_index_wide, s32 unus
     /* skies: narrowed on entry, as on PowerPC */
     s16 index = (s16)index_wide;
     s16 target_index = (s16)target_index_wide;
-    Fn80010584Record *source;
-    Fn80010584Record *target;
+    BattleRollCrossSideStatusRecord *source;
+    BattleRollCrossSideStatusRecord *target;
     s32 value;
-    Fn80010584Child *child;
+    BattleRollCrossSideStatusChild *child;
     s8 slot;
 
     value = -1;
@@ -201,7 +197,7 @@ s8 battle_roll_cross_side_status(int index_wide, int target_index_wide, s32 unus
         s16 chance;
         s16 scaled;
 
-        child = (Fn80010584Child *)HOST(source->child_110);
+        child = (BattleRollCrossSideStatusChild *)HOST(source->child_110);
         value = child->effect.result;
         slot = value;
         if (slot != -1) {
@@ -252,8 +248,8 @@ s8 battle_roll_cross_side_status(int index_wide, int target_index_wide, s32 unus
  * Side effects: draws random numbers.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s16 battle_roll_scaled_amount(s32 angle, s32 mode, Fn800108ECData *unused,
-                Fn800108ECData *target)
+s16 battle_roll_scaled_amount(s32 angle, s32 mode, BattleRollScaledAmountData *unused,
+                BattleRollScaledAmountData *target)
 {
     f32 value;
     f32 variation;
@@ -340,7 +336,7 @@ s16 battle_attack_power_and_hit(int attacker_wide, int target_wide, s32 kind, s3
     if (attacker < 4) {
         level = actors[attacker]->field_100;
     } else {
-        level = ((Fn80010A40Sub *)HOST(self->config))->level_17;
+        level = ((BattleAttackPowerAndHitSub *)HOST(self->config))->level_17;
     }
     result = battle_roll_scaled_amount((s16)power, (s16)level, self, other);
     if (mode == 2 && result == 0) {
@@ -607,9 +603,9 @@ void battle_actors_clear_hidden_flag(s8 *encoded_list, int mode_wide, s32 overri
             entry = 0;
         }
         if (entry != 0) {
-            Fn800110C8Object* object;
+            BattleState* object;
 
-            object = (Fn800110C8Object*)((Fn800110C8Link*)((void *)TASK_SLOT0(entry)))->field_4C;
+            object = (BattleState*)((BattleActorsClearHiddenFlagLink*)((void *)TASK_SLOT0(entry)))->field_4C;
             object->flags_F0 &= ~0x80000000U;
         }
     }

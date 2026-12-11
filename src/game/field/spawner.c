@@ -3,6 +3,9 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
+#include "field_message_queue.h"
+#include "field_actor.h"
 
 typedef unsigned short u16;
 
@@ -13,13 +16,7 @@ typedef signed short s16;
 typedef unsigned char u8;
 typedef signed char s8;
 
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-
-typedef struct Fn800CAF6CObject {
+typedef struct FallingParticleMoveObject {
     char pad_000[0x38];
     f32 x_038;
     f32 y_03c;
@@ -46,9 +43,9 @@ typedef struct Fn800CAF6CObject {
     GuestPtr pending_1b8;
     char pad_1bc[0x90];
     f32 field_24c;
-} Fn800CAF6CObject;
+} FallingParticleMoveObject;
 
-typedef struct Fn800CB1D0Object {
+typedef struct ParticleGridMoveDrawObject {
     char pad_000[0x38];
     f32 x_038;
     f32 y_03c;
@@ -79,38 +76,36 @@ typedef struct Fn800CB1D0Object {
     char pad_250[0x0C];
     GuestPtr field_25c;
     GuestPtr field_260;
-} Fn800CB1D0Object;
+} ParticleGridMoveDrawObject;
 
-typedef struct Vec { float x,y,z; } Vec;
-
-typedef struct Entry { Vec velocity; int countdown; } Entry;
+typedef struct Entry { Vec3f velocity; int countdown; } Entry;
 
 typedef struct Owner {
-    u8 pad[0x5C]; Vec velocity;
+    u8 pad[0x5C]; Vec3f velocity;
     u8 pad68[0x118]; int countdown;
     u8 pad184[0x78]; short count,field1FE,interval,duration,batch;
     u8 pad206[0x4E]; float scale;
     u8 pad258[4]; unsigned int entries /* guest address: Entry * */; unsigned int positions /* guest address: Vec * */;
 } Owner;
 
-typedef struct Fn800CB610Source {
+typedef struct SpawnerCmdSequenceSource {
     s16 field_2;
     s16 field_0;
-} Fn800CB610Source;
+} SpawnerCmdSequenceSource;
 
-typedef struct Fn800CB610Dest {
+typedef struct SpawnerCmdSequenceDest {
     u8 pad0[0x260];
     GuestPtr field_260;
-} Fn800CB610Dest;
+} SpawnerCmdSequenceDest;
 
-typedef struct Fn800CB650Dest {
+typedef struct SpawnerCmdKindFallingParticleDest {
     u8 pad0[0x1ed];
     u8 field_1ed;
     u8 pad1ee[0x7a];
     GuestPtr field_268;
-} Fn800CB650Dest;
+} SpawnerCmdKindFallingParticleDest;
 
-typedef struct Fn800CB68CSource {
+typedef struct SpawnerCommandTimingSource {
     u8 pad0[0x14];
     s16 field_16;
     s16 field_14;
@@ -118,9 +113,9 @@ typedef struct Fn800CB68CSource {
     s16 field_18;
     u16 field_1e;
     s16 field_1c;
-} Fn800CB68CSource;
+} SpawnerCommandTimingSource;
 
-typedef struct Fn800CB68CDest {
+typedef struct SpawnerCommandTimingDest {
     u8 pad0[0x1ec];
     u8 field_1ec;
     u8 pad1ed[0x1];
@@ -135,16 +130,16 @@ typedef struct Fn800CB68CDest {
     u16 field_22c;
     u8 pad22e[0x36];
     GuestPtr field_264;
-} Fn800CB68CDest;
+} SpawnerCommandTimingDest;
 
-typedef struct Fn800CB6D0Motion {
+typedef struct ParticleGridAllocateSphereMotion {
     f32 velocity[3];
     s32 countdown_0C;
-} Fn800CB6D0Motion;
+} ParticleGridAllocateSphereMotion;
 
-typedef struct Fn800CB6D0Actor {
+typedef struct ParticleGridAllocateSphereActor {
     u8 pad_000[0x38];
-    Vec3 position_038;
+    Vec3f position_038;
     u8 pad_044[0x13C];
     s32 count_180;
     u8 pad_184[0x78];
@@ -154,34 +149,34 @@ typedef struct Fn800CB6D0Actor {
     u8 pad_202[0x4E];
     f32 scale_250;
     u8 pad_254[8];
-    unsigned int motions_25C /* guest address: Fn800CB6D0Motion * */;
+    unsigned int motions_25C /* guest address: ParticleGridAllocateSphereMotion * */;
     unsigned int positions_260 /* guest address: Vec3 * */;
-} Fn800CB6D0Actor;
+} ParticleGridAllocateSphereActor;
 
-typedef struct Fn800CB90CSpec {
+typedef struct SpawnedFallingParticleTaskSpec {
     f32 base_00;
     f32 range_04;
     f32 x_08;
     f32 z_0C;
     u16 id_12; /* skies: retail +0x12, at host +0x10 in the host-order word */
     s16 count_10; /* skies: retail +0x10, at host +0x12 */
-} Fn800CB90CSpec;
+} SpawnedFallingParticleTaskSpec;
 
-typedef struct Fn800CB90CEntry {
+typedef struct SpawnedFallingParticleTaskEntry {
     u32 value_00;
-} Fn800CB90CEntry;
+} SpawnedFallingParticleTaskEntry;
 
-typedef struct Fn800CB90CList {
+typedef struct SpawnedFallingParticleTaskList {
     u32 count_00;
     GuestPtr entries_04[1];
-} Fn800CB90CList;
+} SpawnedFallingParticleTaskList;
 
-typedef struct Fn800CB90CNode {
+typedef struct SpawnedFallingParticleTaskNode {
     u8 pad_00[0x14];
     GuestPtr list_14;
-} Fn800CB90CNode;
+} SpawnedFallingParticleTaskNode;
 
-typedef struct Fn800CB90CActor {
+typedef struct SpawnedFallingParticleTaskActor {
     u8 pad_000[0x1C];
     f32 timer_01C;
     u8 pad_020[0x18];
@@ -207,32 +202,32 @@ typedef struct Fn800CB90CActor {
     f32 value_24C;
     u8 pad_250[0x18];
     GuestPtr spec_268;
-} Fn800CB90CActor;
+} SpawnedFallingParticleTaskActor;
 
-typedef struct Fn800CB90COwner {
+typedef struct SpawnedFallingParticleTaskOwner {
     u8 pad_000[0x202];
     s16 count_202;
     u8 pad_204[0x28];
     u16 flags_22C;
-} Fn800CB90COwner;
+} SpawnedFallingParticleTaskOwner;
 
-typedef struct Fn800CB90CParent {
+typedef struct SpawnedFallingParticleTaskParent {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 pad_19[0x0B];
-    Fn800CB90COwner *owner_24;
-} Fn800CB90CParent;
+    SpawnedFallingParticleTaskOwner *owner_24;
+} SpawnedFallingParticleTaskParent;
 
-typedef struct Fn800CB90CTask {
+typedef struct SpawnedFallingParticleTaskTask {
     u8 pad_00[0x08];
-    Fn800CB90CParent *parent_08;
+    SpawnedFallingParticleTaskParent *parent_08;
     u8 pad_10[0x09];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800CB90CActor *actor_24;
-} Fn800CB90CTask;
+    SpawnedFallingParticleTaskActor *actor_24;
+} SpawnedFallingParticleTaskTask;
 
-typedef struct Fn800CBBBCSpec {
+typedef struct SpawnedParticleGridTaskSpec {
     f32 base_00;
     f32 range_04;
     f32 value_08;
@@ -244,9 +239,9 @@ typedef struct Fn800CBBBCSpec {
     s16 count_18;
     s16 value_1E;
     s16 value_1C;
-} Fn800CBBBCSpec;
+} SpawnedParticleGridTaskSpec;
 
-typedef struct Fn800CBBBCActor {
+typedef struct SpawnedParticleGridTaskActor {
     u8 pad_000[0x1C];
     f32 timer_01C;
     u8 pad_020[0x18];
@@ -284,25 +279,25 @@ typedef struct Fn800CBBBCActor {
     GuestPtr motion_25C;
     u8 pad_260[8];
     GuestPtr spec_268;
-} Fn800CBBBCActor;
+} SpawnedParticleGridTaskActor;
 
-typedef struct Fn800CBBBCTask {
+typedef struct SpawnedParticleGridTaskTask {
     u8 pad_00[0x08];
-    Fn800CB90CParent *parent_08;
+    SpawnedFallingParticleTaskParent *parent_08;
     u8 pad_10[0x09];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800CBBBCActor *actor_24;
-} Fn800CBBBCTask;
+    SpawnedParticleGridTaskActor *actor_24;
+} SpawnedParticleGridTaskTask;
 
-typedef struct Fn800CBE98Spec {
+typedef struct SpawnedParticleTaskSpec {
     f32 base_00;
     f32 range_04;
     u16 id_0A; /* skies: retail +0x0A, at host +0x08 in the host-order word */
     s16 count_08; /* skies: retail +0x08, at host +0x0A */
-} Fn800CBE98Spec;
+} SpawnedParticleTaskSpec;
 
-typedef struct Fn800CBE98Actor {
+typedef struct SpawnedParticleTaskActor {
     u8 pad_000[0x1C];
     f32 timer_01C;
     u8 pad_020[0x18];
@@ -321,31 +316,31 @@ typedef struct Fn800CBE98Actor {
     GuestPtr node_1C8;
     u8 pad_1CC[0x9C];
     GuestPtr spec_268;
-} Fn800CBE98Actor;
+} SpawnedParticleTaskActor;
 
-typedef struct Fn800CBE98Task {
+typedef struct SpawnedParticleTaskTask {
     u8 pad_00[0x08];
-    Fn800CB90CParent *parent_08;
+    SpawnedFallingParticleTaskParent *parent_08;
     u8 pad_10[0x09];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800CBE98Actor *actor_24;
-} Fn800CBE98Task;
+    SpawnedParticleTaskActor *actor_24;
+} SpawnedParticleTaskTask;
 
-typedef struct Fn800CC114Config {
+typedef struct SpawnedParticleRandomizeConfig {
     f32 field_00;
     f32 field_04;
     f32 field_08;
     f32 field_0C;
     f32 field_10;
-} Fn800CC114Config;
+} SpawnedParticleRandomizeConfig;
 
-typedef struct Fn800CC114Object {
+typedef struct SpawnedParticleRandomizeObject {
     u8 pad_000[0x264];
-    unsigned int config_264 /* guest address: Fn800CC114Config * */;
-} Fn800CC114Object;
+    unsigned int config_264 /* guest address: SpawnedParticleRandomizeConfig * */;
+} SpawnedParticleRandomizeObject;
 
-typedef struct Fn800CC114Output {
+typedef struct SpawnedParticleRandomizeOutput {
     u8 pad_00[0x38];
     f32 field_38;
     u8 pad_3C[0x04];
@@ -359,44 +354,44 @@ typedef struct Fn800CC114Output {
     u8 pad_5C[0x64];
     s32 field_C0;
     s32 field_C4;
-} Fn800CC114Output;
+} SpawnedParticleRandomizeOutput;
 
-typedef struct Fn800CC3D4Entry {
+typedef struct SpawnerBurstAdvanceEntry {
     u16 duration_02;
     u16 value_00;
     u8 pad_04[4];
-} Fn800CC3D4Entry;
+} SpawnerBurstAdvanceEntry;
 
-typedef struct Fn800CC3D4Sequence {
+typedef struct SpawnerBurstAdvanceSequence {
     s16 mode_02;
     s16 count_00;
-    Fn800CC3D4Entry entries_04[1];
-} Fn800CC3D4Sequence;
+    SpawnerBurstAdvanceEntry entries_04[1];
+} SpawnerBurstAdvanceSequence;
 
-typedef struct Fn800CC3D4Owner {
+typedef struct SpawnerBurstAdvanceOwner {
     u8 pad_000[0x180];
     s32 field_180;
     u8 pad_184[0x78];
     s16 field_1FC;
-} Fn800CC3D4Owner;
+} SpawnerBurstAdvanceOwner;
 
-typedef struct Fn800CC4F0Entry {
+typedef struct SpawnerEmitParticlesEntry {
     s16 pad_00[2];
     s16 range_06;
     s16 base_04;
-} Fn800CC4F0Entry;
+} SpawnerEmitParticlesEntry;
 
-typedef struct Fn800CC4F0Config {
+typedef struct SpawnerEmitParticlesConfig {
     u8 pad_00[4];
-    Fn800CC4F0Entry entries_04[1];
-} Fn800CC4F0Config;
+    SpawnerEmitParticlesEntry entries_04[1];
+} SpawnerEmitParticlesConfig;
 
-typedef struct Fn800CC4F0Owner {
+typedef struct SpawnerEmitParticlesOwner {
     u8 pad_00[0x19];
     s8 state_19;
-} Fn800CC4F0Owner;
+} SpawnerEmitParticlesOwner;
 
-typedef struct Fn800CC4F0Object {
+typedef struct SpawnerEmitParticlesObject {
     u8 pad_000[0x180];
     s32 timer_180;
     u8 pad_184[0x69];
@@ -411,106 +406,76 @@ typedef struct Fn800CC4F0Object {
     s16 limit_204;
     u8 pad_206[0x5A];
     GuestPtr config_260;
-} Fn800CC4F0Object;
+} SpawnerEmitParticlesObject;
 
-typedef struct Fn800CC4F0Slot {
+typedef struct SpawnerEmitParticlesSlot {
     u8 pad_00[0x24];
     void *data_24;
-} Fn800CC4F0Slot;
+} SpawnerEmitParticlesSlot;
 
-typedef struct Fn800CC770Route Fn800CC770Route;
-typedef struct Fn800CC770Task {
+typedef struct ParticleSpawnerTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800CC770Route *route_24;
-} Fn800CC770Task;
+    FieldActor *route_24;
+} ParticleSpawnerTaskTask;
 
-typedef struct Fn800CC770Sequence {
+typedef struct ParticleSpawnerTaskSequence {
     u8 pad_00[0x04];
     u16 duration_06;
     u16 value_04;
-} Fn800CC770Sequence;
+} ParticleSpawnerTaskSequence;
 
-typedef struct Fn800CC770Route {
-    u8 pad_00[0x5C];
-    f32 value_5C;
-    u8 pad_60[0x04];
-    f32 value_64;
-    u8 pad_68[0x118];
-    s32 value_180;
-    u8 pad_184[0x68];
-    s8 active_1EC;
-    s8 mode_1ED;
-    s8 minimum_1EE;
-    s8 maximum_1EF;
-    u8 pad_1F0[0x0C];
-    s16 sequence_index_1FC;
-    u8 pad_1FE[0x2E];
-    u16 flags_22C;
-    u8 pad_22E[0x32];
-    GuestPtr sequence_260;
-} Fn800CC770Route;
-
-typedef struct Fn800CC9ECRecord {
+typedef struct FieldRecordFindLowestFromRecord {
     u32 kind_00;
     u32 id_04;
     u32 value_08;
     u32 value_0C;
-} Fn800CC9ECRecord;
-
-typedef struct Fn800CC9ECTable {
-    Fn800CC9ECRecord *records_00;
-    u32 value_04;
-    s16 value_08;
-    s16 count_0A;
-    s16 value_0C;
-    s16 value_0E;
-} Fn800CC9ECTable;
+} FieldRecordFindLowestFromRecord;
 
 typedef int (*Fn800CCAE4Predicate)(
-    Fn800CC9ECRecord *record, void *context);
+    FieldRecordFindLowestFromRecord *record, void *context);
 
-typedef struct Fn800CCCA4Table {
-    Fn800CC9ECRecord *records_00;
+typedef struct FieldRecordRemoveTable {
+    FieldRecordFindLowestFromRecord *records_00;
     u32 value_04;
     short value_08;
     short count_0A;
     short value_0C;
     short value_0E;
-} Fn800CCCA4Table;
+} FieldRecordRemoveTable;
 
-typedef struct Fn800CCF68Record {
+typedef struct FieldRecordRemoveByKindRecord {
     u32 value_00;
     u32 value_04;
     u32 value_08;
     u32 value_0C;
-} Fn800CCF68Record;
+} FieldRecordRemoveByKindRecord;
 
-typedef struct Fn800CCF68Table {
-    Fn800CCF68Record *records_00;
+typedef struct FieldRecordRemoveByKindTable {
+    FieldRecordRemoveByKindRecord *records_00;
     u32 value_04;
     short value_08;
     short count_0A;
     short value_0C;
     short value_0E;
-} Fn800CCF68Table;
+} FieldRecordRemoveByKindTable;
 
-typedef struct Fn800CD0B8Record {
+typedef struct FieldMessagePostRecord {
     u32 field_00;
     u32 field_04;
     u32 field_08;
     u32 field_0C;
-} Fn800CD0B8Record;
+} FieldMessagePostRecord;
 
-typedef struct Fn800CD0B8Table {
-    Fn800CD0B8Record *records_00;
+typedef struct FieldMessagePostTable {
+    FieldMessagePostRecord *records_00;
     u32 value_04;
     s16 capacity_08;
     s16 write_index_0A;
     s16 base_index_0C;
     s16 end_index_0E;
-} Fn800CD0B8Table;
+} FieldMessagePostTable;
 
 typedef struct {
     void *resource_00;
@@ -519,112 +484,109 @@ typedef struct {
     u16 value_0A;
     u16 value_0C;
     u16 value_0E;
-} Fn800CD11CState;
+} FieldRecordTableFreeState;
 
-typedef struct Fn800CD16CTable {
-    Fn800CD0B8Record *records_00;
+typedef struct FieldMessageMergePendingTable {
+    FieldMessagePostRecord *records_00;
     GuestPtr pending_records_04;
     s16 capacity_08;
     s16 write_index_0A;
     s16 pending_count_0C;
     s16 end_index_0E;
-} Fn800CD16CTable;
+} FieldMessageMergePendingTable;
 
-_Static_assert(__builtin_offsetof(Fn800CAF6CObject, pending_1b8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(__builtin_offsetof(Fn800CAF6CObject, field_24c) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(sizeof(Fn800CAF6CObject) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800CB1D0Object, field_0e4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn800CB1D0Object, pending_1b8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(__builtin_offsetof(Fn800CB1D0Object, field_1fc) == 0x1FC, "actor +0x1FC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800CB1D0Object, field_23c) == 0x23C, "actor +0x23C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800CB1D0Object, field_25c) == 0x25C, "actor +0x25C slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn800CB1D0Object, field_260) == 0x260, "actor +0x260 slot is retail +0x260");
-_Static_assert(sizeof(Fn800CB1D0Object) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800CB610Dest, field_260) == 0x260, "actor per-kind slot is retail +0x260");
-_Static_assert(sizeof(Fn800CB610Dest) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800CB650Dest, field_1ed) == 0x1ED, "actor +0x1ED keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800CB650Dest, field_268) == 0x268, "actor per-kind slot is retail +0x268");
-_Static_assert(sizeof(Fn800CB650Dest) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800CB68CSource, field_14) == 0x16 && __builtin_offsetof(Fn800CB68CSource, field_1e) == 0x1C,
+_Static_assert(__builtin_offsetof(FallingParticleMoveObject, pending_1b8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(__builtin_offsetof(FallingParticleMoveObject, field_24c) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(sizeof(FallingParticleMoveObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ParticleGridMoveDrawObject, field_0e4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(ParticleGridMoveDrawObject, pending_1b8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(__builtin_offsetof(ParticleGridMoveDrawObject, field_1fc) == 0x1FC, "actor +0x1FC keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleGridMoveDrawObject, field_23c) == 0x23C, "actor +0x23C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleGridMoveDrawObject, field_25c) == 0x25C, "actor +0x25C slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(ParticleGridMoveDrawObject, field_260) == 0x260, "actor +0x260 slot is retail +0x260");
+_Static_assert(sizeof(ParticleGridMoveDrawObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SpawnerCmdSequenceDest, field_260) == 0x260, "actor per-kind slot is retail +0x260");
+_Static_assert(sizeof(SpawnerCmdSequenceDest) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SpawnerCmdKindFallingParticleDest, field_1ed) == 0x1ED, "actor +0x1ED keeps its retail offset");
+_Static_assert(__builtin_offsetof(SpawnerCmdKindFallingParticleDest, field_268) == 0x268, "actor per-kind slot is retail +0x268");
+_Static_assert(sizeof(SpawnerCmdKindFallingParticleDest) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SpawnerCommandTimingSource, field_14) == 0x16 && __builtin_offsetof(SpawnerCommandTimingSource, field_1e) == 0x1C,
                "retail halfwords sit at offset ^ 2 in the host-order payload");
-_Static_assert(__builtin_offsetof(Fn800CB68CDest, field_22c) == 0x22C, "actor +0x22C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800CB68CDest, field_264) == 0x264, "actor +0x264 slot is retail +0x264");
-_Static_assert(sizeof(Fn800CB68CDest) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800CB90CNode, list_14) == 0x14, "record model list is retail +0x14");
-_Static_assert(__builtin_offsetof(Fn800CB90CActor, value_0E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn800CB90CActor, count_180) == 0x180, "actor +0x180 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800CB90CActor, handle_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(__builtin_offsetof(Fn800CB90CActor, node_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800CB90CActor, value_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800CB90CActor, spec_268) == 0x268, "actor +0x268 slot is retail +0x268");
-_Static_assert(sizeof(Fn800CB90CActor) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800CB90CParent, flags_18) == 0x18, "task flags stay at +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800CB90CParent, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800CB90CTask, parent_08) == 0x08, "task parent is at host +0x08 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800CB90CTask, state_19) == 0x19, "task state stays at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800CB90CTask, actor_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800CBBBCSpec, count_18) == 0x1A && __builtin_offsetof(Fn800CBBBCSpec, value_1E) == 0x1C,
+_Static_assert(__builtin_offsetof(SpawnerCommandTimingDest, field_22c) == 0x22C, "actor +0x22C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SpawnerCommandTimingDest, field_264) == 0x264, "actor +0x264 slot is retail +0x264");
+_Static_assert(sizeof(SpawnerCommandTimingDest) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SpawnedFallingParticleTaskNode, list_14) == 0x14, "record model list is retail +0x14");
+_Static_assert(__builtin_offsetof(SpawnedFallingParticleTaskActor, value_0E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(SpawnedFallingParticleTaskActor, count_180) == 0x180, "actor +0x180 keeps its retail offset");
+_Static_assert(__builtin_offsetof(SpawnedFallingParticleTaskActor, handle_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(__builtin_offsetof(SpawnedFallingParticleTaskActor, node_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(SpawnedFallingParticleTaskActor, value_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SpawnedFallingParticleTaskActor, spec_268) == 0x268, "actor +0x268 slot is retail +0x268");
+_Static_assert(sizeof(SpawnedFallingParticleTaskActor) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SpawnedFallingParticleTaskParent, flags_18) == 0x18, "task flags stay at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(SpawnedFallingParticleTaskParent, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(SpawnedFallingParticleTaskTask, parent_08) == 0x08, "task parent is at host +0x08 (task.h)");
+_Static_assert(__builtin_offsetof(SpawnedFallingParticleTaskTask, state_19) == 0x19, "task state stays at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(SpawnedFallingParticleTaskTask, actor_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(SpawnedParticleGridTaskSpec, count_18) == 0x1A && __builtin_offsetof(SpawnedParticleGridTaskSpec, value_1E) == 0x1C,
                "the key-4 spec's retail halfwords sit at offset ^ 2 in host order");
-_Static_assert(__builtin_offsetof(Fn800CBBBCActor, value_0E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn800CBBBCActor, count_180) == 0x180, "actor +0x180 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800CBBBCActor, handle_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(__builtin_offsetof(Fn800CBBBCActor, node_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800CBBBCActor, count_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800CBBBCActor, resource_23C) == 0x23C, "actor +0x23C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800CBBBCActor, motion_25C) == 0x25C, "actor +0x25C slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn800CBBBCActor, spec_268) == 0x268, "actor +0x268 slot is retail +0x268");
-_Static_assert(sizeof(Fn800CBBBCActor) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800CBBBCTask, parent_08) == 0x08, "task parent is at host +0x08 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800CBBBCTask, state_19) == 0x19, "task state stays at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800CBBBCTask, actor_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800CBE98Actor, value_0E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn800CBE98Actor, count_180) == 0x180, "actor +0x180 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800CBE98Actor, handle_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(__builtin_offsetof(Fn800CBE98Actor, node_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800CBE98Actor, spec_268) == 0x268, "actor +0x268 slot is retail +0x268");
-_Static_assert(sizeof(Fn800CBE98Actor) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800CBE98Task, parent_08) == 0x08, "task parent is at host +0x08 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800CBE98Task, state_19) == 0x19, "task state stays at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800CBE98Task, actor_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800CC3D4Sequence, count_00) == 0x02 &&
-                   __builtin_offsetof(Fn800CC3D4Sequence, entries_04) == 0x04 && sizeof(Fn800CC3D4Entry) == 8,
+_Static_assert(__builtin_offsetof(SpawnedParticleGridTaskActor, value_0E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(SpawnedParticleGridTaskActor, count_180) == 0x180, "actor +0x180 keeps its retail offset");
+_Static_assert(__builtin_offsetof(SpawnedParticleGridTaskActor, handle_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(__builtin_offsetof(SpawnedParticleGridTaskActor, node_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(SpawnedParticleGridTaskActor, count_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
+_Static_assert(__builtin_offsetof(SpawnedParticleGridTaskActor, resource_23C) == 0x23C, "actor +0x23C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SpawnedParticleGridTaskActor, motion_25C) == 0x25C, "actor +0x25C slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(SpawnedParticleGridTaskActor, spec_268) == 0x268, "actor +0x268 slot is retail +0x268");
+_Static_assert(sizeof(SpawnedParticleGridTaskActor) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SpawnedParticleGridTaskTask, parent_08) == 0x08, "task parent is at host +0x08 (task.h)");
+_Static_assert(__builtin_offsetof(SpawnedParticleGridTaskTask, state_19) == 0x19, "task state stays at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(SpawnedParticleGridTaskTask, actor_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(SpawnedParticleTaskActor, value_0E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(SpawnedParticleTaskActor, count_180) == 0x180, "actor +0x180 keeps its retail offset");
+_Static_assert(__builtin_offsetof(SpawnedParticleTaskActor, handle_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(__builtin_offsetof(SpawnedParticleTaskActor, node_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(SpawnedParticleTaskActor, spec_268) == 0x268, "actor +0x268 slot is retail +0x268");
+_Static_assert(sizeof(SpawnedParticleTaskActor) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SpawnedParticleTaskTask, parent_08) == 0x08, "task parent is at host +0x08 (task.h)");
+_Static_assert(__builtin_offsetof(SpawnedParticleTaskTask, state_19) == 0x19, "task state stays at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(SpawnedParticleTaskTask, actor_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(SpawnerBurstAdvanceSequence, count_00) == 0x02 &&
+                   __builtin_offsetof(SpawnerBurstAdvanceSequence, entries_04) == 0x04 && sizeof(SpawnerBurstAdvanceEntry) == 8,
                "retail halfwords sit at offset ^ 2 in the host-order sequence");
-_Static_assert(__builtin_offsetof(Fn800CC3D4Owner, field_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800CC4F0Entry, base_04) == 0x06, "retail halfword +0x04 sits at host +0x06");
-_Static_assert(__builtin_offsetof(Fn800CC4F0Object, limit_204) == 0x204, "actor +0x204 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800CC4F0Object, config_260) == 0x260, "actor +0x260 slot is retail +0x260");
-_Static_assert(sizeof(Fn800CC4F0Object) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800CC4F0Slot, data_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800CC770Task, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800CC770Sequence, value_04) == 0x06, "retail halfword +0x04 sits at host +0x06");
-_Static_assert(__builtin_offsetof(Fn800CC770Route, flags_22C) == 0x22C, "actor +0x22C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800CC770Route, sequence_260) == 0x260, "actor +0x260 slot is retail +0x260");
-_Static_assert(sizeof(Fn800CC770Route) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn800CD0B8Record) == 0x10, "a queue record is 0x10 bytes");
+_Static_assert(__builtin_offsetof(SpawnerBurstAdvanceOwner, field_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
+_Static_assert(__builtin_offsetof(SpawnerEmitParticlesEntry, base_04) == 0x06, "retail halfword +0x04 sits at host +0x06");
+_Static_assert(__builtin_offsetof(SpawnerEmitParticlesObject, limit_204) == 0x204, "actor +0x204 keeps its retail offset");
+_Static_assert(__builtin_offsetof(SpawnerEmitParticlesObject, config_260) == 0x260, "actor +0x260 slot is retail +0x260");
+_Static_assert(sizeof(SpawnerEmitParticlesObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SpawnerEmitParticlesSlot, data_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ParticleSpawnerTaskTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ParticleSpawnerTaskSequence, value_04) == 0x06, "retail halfword +0x04 sits at host +0x06");
+_Static_assert(sizeof(FieldMessagePostRecord) == 0x10, "a queue record is 0x10 bytes");
 
 extern char particle_spawner_commands[];
-extern Fn800CC9ECTable field_message_queue;
+extern FieldMessageQueue field_message_queue;
 extern int field_record_scan_count;
 extern const f32 lbl_803492A0;
 
 extern s32 angle_difference_wrapped(s32 angle, s32 offset);
-extern void route_task_release_models(Fn800CC770Task *task);
-extern s32 object_textures_register(Fn800CC770Route *route);
-extern int fade_layer_object_shown(Fn800CAF6CObject *object);
-extern void object_commands_dispatch(Fn800CC770Task *task, void *resource, s32 mode);
-extern void route_task_release(Fn800CB90CTask *task);
-extern s32 actor_poll_sync_record(Fn800CC770Route *route);
-extern Fn800CC4F0Slot *route_actor_task_spawn(Fn800CC4F0Owner *owner, void *callback);
-extern void rotation_length_vector(Vec3 *destination, const s32 rotation[3], f32 scale);
-extern void rotation_scaled_fixed_vector(Vec *,const int *,int,float);
-extern void angle_pitch_and_yaw_of_vector(int *,const Vec *);
+extern void route_task_release_models(ParticleSpawnerTaskTask *task);
+extern s32 object_textures_register(FieldActor *route);
+extern int fade_layer_object_shown(FallingParticleMoveObject *object);
+extern void object_commands_dispatch(ParticleSpawnerTaskTask *task, void *resource, s32 mode);
+extern void route_task_release(SpawnedFallingParticleTaskTask *task);
+extern s32 actor_poll_sync_record(FieldActor *route);
+extern SpawnerEmitParticlesSlot *route_actor_task_spawn(SpawnerEmitParticlesOwner *owner, void *callback);
+extern void rotation_length_vector(Vec3f *destination, const s32 rotation[3], f32 scale);
+extern void rotation_scaled_fixed_vector(Vec3f *,const int *,int,float);
+extern void angle_pitch_and_yaw_of_vector(int *,const Vec3f *);
 extern void words_copy_block(void *destination, void *source, s32 size);
 extern void arena_free_list0(void *);
 extern void arena_free_list0_clone(void *value);
-extern Fn800CD0B8Record *arena_allocate_counted_list0(int count, u32 size);
+extern FieldMessagePostRecord *arena_allocate_counted_list0(int count, u32 size);
 extern void *arena_allocate_tracked(s32 size);
-extern void route_object_draw_plain_wrapped(Fn800CAF6CObject *object);
-extern int ground_floor_position(Vec3 *position, void *collision);
+extern void route_object_draw_plain_wrapped(FallingParticleMoveObject *object);
+extern int ground_floor_position(Vec3f *position, void *collision);
 extern void *ground_probe_state_new(s32 arg0, s32 arg1, s32 arg2);
 extern int game_rand(void);
 extern void light_bank1_to_view_space(void);
@@ -638,27 +600,27 @@ extern void primitive_draw_points(void *value, s16 state, f32 amount);
 extern void primitive_end_points(void);
 extern void primitive_begin_points_or_lines(u32 value);
 
-void falling_particle_move(Fn800CAF6CObject *object);
-void particle_grid_move_draw(Fn800CB1D0Object *object);
+void falling_particle_move(FallingParticleMoveObject *object);
+void particle_grid_move_draw(ParticleGridMoveDrawObject *object);
 void particle_grid_move_and_release(Owner *owner);
-s32 spawner_cmd_sequence(void *arg0, Fn800CB610Dest *dest, Fn800CB610Source *source, int index_wide);
-s32 spawner_cmd_kind_falling_particle(void *arg0, Fn800CB650Dest *dest, Fn800CB610Source *source, s32 length);
-s32 spawner_cmd_kind_particle_grid(void *arg0, Fn800CB650Dest *dest, Fn800CB610Source *source, s32 length);
-s32 spawner_cmd_kind_particle(void *arg0, Fn800CB650Dest *dest, Fn800CB610Source *source, s32 length);
-s32 spawner_command_timing(void *arg0, Fn800CB68CDest *dest, Fn800CB68CSource *source, s32 length);
-void particle_grid_allocate_sphere(Fn800CB6D0Actor *actor);
-void spawned_falling_particle_task(Fn800CB90CTask *task);
-void spawned_particle_grid_task(Fn800CBBBCTask *task);
-void spawned_particle_task(Fn800CBE98Task *task);
-void spawned_particle_randomize(Fn800CC114Object *object, Fn800CC114Output *output);
-s32 spawner_burst_advance(Fn800CC3D4Owner *owner, Fn800CC3D4Sequence *sequence);
-void spawner_emit_particles(Fn800CC4F0Owner *owner, Fn800CC4F0Object *object);
-void particle_spawner_task(Fn800CC770Task *task);
-Fn800CC9ECRecord *field_record_find_lowest_from(u32 kind, u32 id, u32 minimum);
-Fn800CC9ECRecord *field_record_find_lowest(u32 kind, u32 id);
-Fn800CC9ECRecord *field_record_find_matching_below( Fn800CCAE4Predicate predicate, void *context, u32 maximum);
-Fn800CC9ECRecord *field_record_find_matching( Fn800CCAE4Predicate predicate, void *context);
-Fn800CC9ECRecord *field_record_find_first(u32 kind, u32 id);
+s32 spawner_cmd_sequence(void *arg0, SpawnerCmdSequenceDest *dest, SpawnerCmdSequenceSource *source, int index_wide);
+s32 spawner_cmd_kind_falling_particle(void *arg0, SpawnerCmdKindFallingParticleDest *dest, SpawnerCmdSequenceSource *source, s32 length);
+s32 spawner_cmd_kind_particle_grid(void *arg0, SpawnerCmdKindFallingParticleDest *dest, SpawnerCmdSequenceSource *source, s32 length);
+s32 spawner_cmd_kind_particle(void *arg0, SpawnerCmdKindFallingParticleDest *dest, SpawnerCmdSequenceSource *source, s32 length);
+s32 spawner_command_timing(void *arg0, SpawnerCommandTimingDest *dest, SpawnerCommandTimingSource *source, s32 length);
+void particle_grid_allocate_sphere(ParticleGridAllocateSphereActor *actor);
+void spawned_falling_particle_task(SpawnedFallingParticleTaskTask *task);
+void spawned_particle_grid_task(SpawnedParticleGridTaskTask *task);
+void spawned_particle_task(SpawnedParticleTaskTask *task);
+void spawned_particle_randomize(SpawnedParticleRandomizeObject *object, SpawnedParticleRandomizeOutput *output);
+s32 spawner_burst_advance(SpawnerBurstAdvanceOwner *owner, SpawnerBurstAdvanceSequence *sequence);
+void spawner_emit_particles(SpawnerEmitParticlesOwner *owner, SpawnerEmitParticlesObject *object);
+void particle_spawner_task(ParticleSpawnerTaskTask *task);
+FieldRecordFindLowestFromRecord *field_record_find_lowest_from(u32 kind, u32 id, u32 minimum);
+FieldRecordFindLowestFromRecord *field_record_find_lowest(u32 kind, u32 id);
+FieldRecordFindLowestFromRecord *field_record_find_matching_below( Fn800CCAE4Predicate predicate, void *context, u32 maximum);
+FieldRecordFindLowestFromRecord *field_record_find_matching( Fn800CCAE4Predicate predicate, void *context);
+FieldRecordFindLowestFromRecord *field_record_find_first(u32 kind, u32 id);
 int field_record_remove(u32 kind, u32 id, u32 value);
 int field_record_remove_by_kind_id(u32 kind, u32 id);
 int field_record_remove_by_kind(u32 value);
@@ -685,9 +647,9 @@ void field_message_queue_allocate(int capacity);
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
 
-void falling_particle_move(Fn800CAF6CObject *object)
+void falling_particle_move(FallingParticleMoveObject *object)
 {
-    Vec3 direction;
+    Vec3f direction;
     s32 angle;
     s32 other_angle;
     s32 other_angle_abs;
@@ -786,8 +748,8 @@ void falling_particle_move(Fn800CAF6CObject *object)
  * when it has a motion table, and its model when it has one (route_object_draw_plain_wrapped).
  */
 
-void particle_grid_move_draw(Fn800CB1D0Object *object) {
-    Vec3 position;
+void particle_grid_move_draw(ParticleGridMoveDrawObject *object) {
+    Vec3f position;
 
     object->x_038 += object->field_05c;
     object->y_03c += object->field_060;
@@ -850,14 +812,14 @@ void particle_grid_move_and_release(Owner *owner)
 {
     int rotation[3];
     Entry *cursor,*last;
-    Vec *position;
+    Vec3f *position;
     int remaining;
     Entry *first;
     int number;
     float scale;
     remaining=owner->count;
     cursor=((Entry *)skies_host_address(owner->entries));
-    position=((Vec *)skies_host_address(owner->positions));
+    position=((Vec3f *)skies_host_address(owner->positions));
     if(remaining>0) {
         float x=owner->velocity.x,y=owner->velocity.y,z=owner->velocity.z;
         do {
@@ -942,7 +904,7 @@ void particle_grid_move_and_release(Owner *owner)
  * Side effects: writes the object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 spawner_cmd_sequence(void *arg0, Fn800CB610Dest *dest, Fn800CB610Source *source, int index_wide) {
+s32 spawner_cmd_sequence(void *arg0, SpawnerCmdSequenceDest *dest, SpawnerCmdSequenceSource *source, int index_wide) {
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     s32 result = 0;
     s32 value = (((source->field_0 - 1) << 3) + 12) / 4;
@@ -969,7 +931,7 @@ s32 spawner_cmd_sequence(void *arg0, Fn800CB610Dest *dest, Fn800CB610Source *sou
  * Side effects: writes the kind byte at +0x1ED and the payload's guest address at +0x268.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 spawner_cmd_kind_falling_particle(void *arg0, Fn800CB650Dest *dest, Fn800CB610Source *source, s32 length) {
+s32 spawner_cmd_kind_falling_particle(void *arg0, SpawnerCmdKindFallingParticleDest *dest, SpawnerCmdSequenceSource *source, s32 length) {
     s32 result;
 
     dest->field_1ed = 2;
@@ -990,7 +952,7 @@ s32 spawner_cmd_kind_falling_particle(void *arg0, Fn800CB650Dest *dest, Fn800CB6
  * Side effects: writes the kind byte at +0x1ED and the payload's guest address at +0x268.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 spawner_cmd_kind_particle_grid(void *arg0, Fn800CB650Dest *dest, Fn800CB610Source *source, s32 length) {
+s32 spawner_cmd_kind_particle_grid(void *arg0, SpawnerCmdKindFallingParticleDest *dest, SpawnerCmdSequenceSource *source, s32 length) {
     s32 result;
 
     dest->field_1ed = 1;
@@ -1011,7 +973,7 @@ s32 spawner_cmd_kind_particle_grid(void *arg0, Fn800CB650Dest *dest, Fn800CB610S
  * Side effects: writes the kind byte at +0x1ED and the payload's guest address at +0x268.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 spawner_cmd_kind_particle(void *arg0, Fn800CB650Dest *dest, Fn800CB610Source *source, s32 length) {
+s32 spawner_cmd_kind_particle(void *arg0, SpawnerCmdKindFallingParticleDest *dest, SpawnerCmdSequenceSource *source, s32 length) {
     s32 result;
 
     dest->field_1ed = 0;
@@ -1046,7 +1008,7 @@ s32 spawner_cmd_kind_particle(void *arg0, Fn800CB650Dest *dest, Fn800CB610Source
 
 /* Spawner command key 2: copies the spawn timing and capacity fields used
  * by spawner_emit_particles from the payload and clears the active byte +0x1EC. */
-s32 spawner_command_timing(void *arg0, Fn800CB68CDest *dest, Fn800CB68CSource *source, s32 length) {
+s32 spawner_command_timing(void *arg0, SpawnerCommandTimingDest *dest, SpawnerCommandTimingSource *source, s32 length) {
     s32 zero;
     s32 result;
 
@@ -1079,15 +1041,15 @@ s32 spawner_command_timing(void *arg0, Fn800CB68CDest *dest, Fn800CB68CSource *s
  * Side effects: allocates; writes the actor.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void particle_grid_allocate_sphere(Fn800CB6D0Actor *actor)
+void particle_grid_allocate_sphere(ParticleGridAllocateSphereActor *actor)
 {
     s32 rotation[3];
     s32 count;
     s32 rings;
     s32 total;
     s32 i;
-    Fn800CB6D0Motion *motion;
-    Vec3 *position;
+    ParticleGridAllocateSphereMotion *motion;
+    Vec3f *position;
     s32 step_z;
     s32 angle;
     s32 step_ring;
@@ -1111,10 +1073,10 @@ void particle_grid_allocate_sphere(Fn800CB6D0Actor *actor)
     total = (s16)total;
     scale = actor->scale_250 / (f32)rings;
     step = scale;
-    motion = arena_allocate_tracked(total * sizeof(Fn800CB6D0Motion) + total * sizeof(Vec3));
+    motion = arena_allocate_tracked(total * sizeof(ParticleGridAllocateSphereMotion) + total * sizeof(Vec3f));
     if (motion != 0) {
         actor->motions_25C = skies_guest_address(motion);
-        position = (Vec3 *)(motion + total);
+        position = (Vec3f *)(motion + total);
         actor->positions_260 = skies_guest_address(position);
         step_z = 0x10000 / count;
         base_x = actor->position_038.x;
@@ -1188,13 +1150,13 @@ static double order_sdata2(void)
 /* Task for spawn kind 2 (spawner_emit_particles): the actor is a copy of the spawner
  * and spec_268 its key-5 payload. State 0 sets up from the spec, 1 moves
  * for count frames, 2 fades the timer to -1, anything else releases. */
-void spawned_falling_particle_task(Fn800CB90CTask *task)
+void spawned_falling_particle_task(SpawnedFallingParticleTaskTask *task)
 {
-    Fn800CB90CActor *actor;
-    Fn800CB90CSpec *spec;
-    Fn800CB90COwner *owner;
-    Fn800CB90CList *list;
-    Fn800CB90CEntry *entry;
+    SpawnedFallingParticleTaskActor *actor;
+    SpawnedFallingParticleTaskSpec *spec;
+    SpawnedFallingParticleTaskOwner *owner;
+    SpawnedFallingParticleTaskList *list;
+    SpawnedFallingParticleTaskEntry *entry;
     s32 index;
 
     actor = task->actor_24;
@@ -1207,7 +1169,7 @@ void spawned_falling_particle_task(Fn800CB90CTask *task)
     switch (task->state_19) {
     /* setup: random base + range * rand() / 32768 */
     case 0:
-        spec = (Fn800CB90CSpec *)HOST(actor->spec_268);
+        spec = (SpawnedFallingParticleTaskSpec *)HOST(actor->spec_268);
         actor->value_15C = actor->value_060 = spec->base_00 + spec->range_04 * (3.0517578e-5f * game_rand());
         actor->value_158 = spec->x_08;
         actor->value_160 = spec->z_0C;
@@ -1219,11 +1181,11 @@ void spawned_falling_particle_task(Fn800CB90CTask *task)
         } else {
             actor->handle_1B8 = 0;
         }
-        list = (Fn800CB90CList *)HOST(((Fn800CB90CNode *)HOST(actor->node_1C8))->list_14);
+        list = (SpawnedFallingParticleTaskList *)HOST(((SpawnedFallingParticleTaskNode *)HOST(actor->node_1C8))->list_14);
         if (list->count_00 > 1) {
             index = (s32)((0.2f + list->count_00) * (3.0517578e-5f * game_rand()));
             if ((s32)list->count_00 > index) {
-                entry = (Fn800CB90CEntry *)HOST(list->entries_04[index]);
+                entry = (SpawnedFallingParticleTaskEntry *)HOST(list->entries_04[index]);
             } else {
                 entry = 0;
             }
@@ -1314,13 +1276,13 @@ static f32 order_fade_step(void) { return 1.0f / 30.0f; }
 /* Task for spawn kind 1 (spawner_emit_particles): a particle grid actor built by
  * particle_grid_allocate_sphere from the key-4 spec at +0x268. State 1 runs until the first
  * particle countdown starts, state 2 until count_1FC reaches 0. */
-void spawned_particle_grid_task(Fn800CBBBCTask *task)
+void spawned_particle_grid_task(SpawnedParticleGridTaskTask *task)
 {
-    Fn800CBBBCActor *actor;
-    Fn800CBBBCSpec *spec;
-    Fn800CB90COwner *owner;
-    Fn800CB90CList *list;
-    Fn800CB90CEntry *entry;
+    SpawnedParticleGridTaskActor *actor;
+    SpawnedParticleGridTaskSpec *spec;
+    SpawnedFallingParticleTaskOwner *owner;
+    SpawnedFallingParticleTaskList *list;
+    SpawnedFallingParticleTaskEntry *entry;
     s32 index;
 
     actor = task->actor_24;
@@ -1332,7 +1294,7 @@ void spawned_particle_grid_task(Fn800CBBBCTask *task)
     }
     switch (task->state_19) {
     case 0:
-        spec = (Fn800CBBBCSpec *)HOST(actor->spec_268);
+        spec = (SpawnedParticleGridTaskSpec *)HOST(actor->spec_268);
         actor->value_060 = spec->base_00 + spec->range_04 * (3.0517578e-5f * game_rand());
         actor->value_250 = spec->value_08;
         actor->value_24C = spec->value_0C;
@@ -1344,11 +1306,11 @@ void spawned_particle_grid_task(Fn800CBBBCTask *task)
         actor->value_204 = spec->value_1E;
         /* allocates motion_25C/positions_260; may leave them null */
         particle_grid_allocate_sphere(actor);
-        list = (Fn800CB90CList *)HOST(((Fn800CB90CNode *)HOST(actor->node_1C8))->list_14);
+        list = (SpawnedFallingParticleTaskList *)HOST(((SpawnedFallingParticleTaskNode *)HOST(actor->node_1C8))->list_14);
         if (list->count_00 > 1) {
             index = (s32)((0.2f + list->count_00) * (3.0517578e-5f * game_rand()));
             if ((s32)list->count_00 > index) {
-                entry = (Fn800CB90CEntry *)HOST(list->entries_04[index]);
+                entry = (SpawnedFallingParticleTaskEntry *)HOST(list->entries_04[index]);
             } else {
                 entry = 0;
             }
@@ -1370,7 +1332,7 @@ void spawned_particle_grid_task(Fn800CBBBCTask *task)
         particle_grid_move_and_release(actor);
         particle_grid_move_draw(actor);
         /* no null check on motion_25C (see PORTING) */
-        if (((Fn800CB6D0Motion *)HOST(actor->motion_25C))->countdown_0C > 0) {
+        if (((ParticleGridAllocateSphereMotion *)HOST(actor->motion_25C))->countdown_0C > 0) {
             task->state_19 = 2;
         }
         actor->anchor_104[0] = actor->position_038[0];
@@ -1433,13 +1395,13 @@ void spawned_particle_grid_task(Fn800CBBBCTask *task)
  * drops the spawner's live count, frees the volume and ends the task.
  */
 
-void spawned_particle_task(Fn800CBE98Task *task)
+void spawned_particle_task(SpawnedParticleTaskTask *task)
 {
-    Fn800CBE98Actor *actor;
-    Fn800CBE98Spec *spec;
-    Fn800CB90COwner *owner;
-    Fn800CB90CList *list;
-    Fn800CB90CEntry *entry;
+    SpawnedParticleTaskActor *actor;
+    SpawnedParticleTaskSpec *spec;
+    SpawnedFallingParticleTaskOwner *owner;
+    SpawnedFallingParticleTaskList *list;
+    SpawnedFallingParticleTaskEntry *entry;
     s32 index;
 
     actor = task->actor_24;
@@ -1451,7 +1413,7 @@ void spawned_particle_task(Fn800CBE98Task *task)
     }
     switch (task->state_19) {
     case 0:
-        spec = (Fn800CBE98Spec *)HOST(actor->spec_268);
+        spec = (SpawnedParticleTaskSpec *)HOST(actor->spec_268);
         actor->value_060 = spec->base_00 + spec->range_04 * (3.0517578e-5f * game_rand());
         actor->count_180 = spec->count_08;
         if ((owner->flags_22C & 1) != 0) {
@@ -1459,11 +1421,11 @@ void spawned_particle_task(Fn800CBE98Task *task)
         } else {
             actor->handle_1B8 = 0;
         }
-        list = (Fn800CB90CList *)HOST(((Fn800CB90CNode *)HOST(actor->node_1C8))->list_14);
+        list = (SpawnedFallingParticleTaskList *)HOST(((SpawnedFallingParticleTaskNode *)HOST(actor->node_1C8))->list_14);
         if (list->count_00 > 1) {
             index = (s32)((0.2f + list->count_00) * (3.0517578e-5f * game_rand()));
             if ((s32)list->count_00 > index) {
-                entry = (Fn800CB90CEntry *)HOST(list->entries_04[index]);
+                entry = (SpawnedFallingParticleTaskEntry *)HOST(list->entries_04[index]);
             } else {
                 entry = 0;
             }
@@ -1525,8 +1487,8 @@ void spawned_particle_task(Fn800CBE98Task *task)
  * Side effects: writes the particle; draws random numbers.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void spawned_particle_randomize(Fn800CC114Object *object, Fn800CC114Output *output) {
-    Fn800CC114Config *config = ((Fn800CC114Config *)skies_host_address(object->config_264));
+void spawned_particle_randomize(SpawnedParticleRandomizeObject *object, SpawnedParticleRandomizeOutput *output) {
+    SpawnedParticleRandomizeConfig *config = ((SpawnedParticleRandomizeConfig *)skies_host_address(object->config_264));
     s32 angle = (s32)(65536.0f *
                       (3.0517578e-5f * (f32)game_rand()));
     f32 radius;
@@ -1590,10 +1552,10 @@ void spawned_particle_randomize(Fn800CC114Object *object, Fn800CC114Output *outp
 
 /* skies: retail {s16 count; s16 mode} at +0x00/+0x02 are at host +0x02/+0x00. */
 
-s32 spawner_burst_advance(Fn800CC3D4Owner *owner, Fn800CC3D4Sequence *sequence) {
+s32 spawner_burst_advance(SpawnerBurstAdvanceOwner *owner, SpawnerBurstAdvanceSequence *sequence) {
     s32 result = 1;
     s16 index;
-    Fn800CC3D4Entry *entry;
+    SpawnerBurstAdvanceEntry *entry;
 
     owner->field_1FC++;
     index = owner->field_1FC;
@@ -1650,12 +1612,12 @@ s32 spawner_burst_advance(Fn800CC3D4Owner *owner, Fn800CC3D4Sequence *sequence) 
 /* skies: host order by words; retail +0x04 (base) and +0x06 (range) are at host
  * +0x06 and +0x04. */
 
-void spawner_emit_particles(Fn800CC4F0Owner *owner, Fn800CC4F0Object *object)
+void spawner_emit_particles(SpawnerEmitParticlesOwner *owner, SpawnerEmitParticlesObject *object)
 {
     s32 count;
     s32 room;
-    Fn800CC4F0Slot *slot;
-    Fn800CC4F0Entry *entry;
+    SpawnerEmitParticlesSlot *slot;
+    SpawnerEmitParticlesEntry *entry;
 
     object->timer_180--;
     if (object->timer_180 > 0) {
@@ -1663,7 +1625,7 @@ void spawner_emit_particles(Fn800CC4F0Owner *owner, Fn800CC4F0Object *object)
     }
     if (fade_layer_object_shown(object) != 0) {
         if (object->config_260 != 0) {
-            entry = ((Fn800CC4F0Config *)HOST(object->config_260))->entries_04;
+            entry = ((SpawnerEmitParticlesConfig *)HOST(object->config_260))->entries_04;
             entry = &entry[object->index_1FC];
             count = entry->base_04 + (s32)((f32)entry->range_06 * (3.0517578e-5f * (f32)game_rand()));
         } else {
@@ -1693,7 +1655,7 @@ void spawner_emit_particles(Fn800CC4F0Owner *owner, Fn800CC4F0Object *object)
         }
     }
     if (object->config_260 != 0) {
-        if (spawner_burst_advance(object, (Fn800CC4F0Config *)HOST(object->config_260)) == 0) {
+        if (spawner_burst_advance(object, (SpawnerEmitParticlesConfig *)HOST(object->config_260)) == 0) {
             owner->state_19 = 3;
         }
     } else {
@@ -1724,25 +1686,25 @@ void spawner_emit_particles(Fn800CC4F0Owner *owner, Fn800CC4F0Object *object)
 
 /* skies: entry 0's word in host order (spawner_burst_advance's {u16 value; u16 duration}). */
 
-void particle_spawner_task(Fn800CC770Task *task) {
-    Fn800CC770Route *route = task->route_24;
-    Fn800CC770Sequence *sequence;
+void particle_spawner_task(ParticleSpawnerTaskTask *task) {
+    FieldActor *route = task->route_24;
+    ParticleSpawnerTaskSequence *sequence;
     s32 result;
 
     switch (task->state_19) {
     case 0:
         object_textures_register(route);
-        route->active_1EC = 1;
-        route->mode_1ED = 3;
+        route->enabled_1EC = 1;
+        route->threshold = 3;
         object_commands_dispatch(task, particle_spawner_commands, 5);
-        if (route->active_1EC != 1 && route->mode_1ED != 3) {
-            route->value_64 = 0.0f;
-            route->value_5C = 0.0f;
+        if (route->enabled_1EC != 1 && route->threshold != 3) {
+            route->velocity.z = 0.0f;
+            route->velocity.x = 0.0f;
             result = actor_poll_sync_record(route);
             switch (result) {
             case 0:
                 task->state_19 =
-                    ((route->flags_22C & 2) != 0) ? 1 : 3;
+                    ((route->slot_count_22C & 2) != 0) ? 1 : 3;
                 break;
             case 1:
                 task->state_19 = 1;
@@ -1758,19 +1720,19 @@ void particle_spawner_task(Fn800CC770Task *task) {
         }
         break;
     case 1:
-        sequence = (Fn800CC770Sequence *)HOST(route->sequence_260);
+        sequence = (ParticleSpawnerTaskSequence *)HOST(route->parent_payload_260);
         if (sequence != 0) {
-            route->sequence_index_1FC = 0;
-            route->value_180 = sequence->value_04;
+            route->delay = 0;
+            route->timer = sequence->value_04;
             if (sequence->duration_06 != 0) {
-                route->value_180 +=
+                route->timer +=
                     (s32)(sequence->duration_06 *
                           (3.0517578e-5f * game_rand()));
             }
         } else {
-            route->value_180 =
-                route->minimum_1EE +
-                (s32)(route->maximum_1EF *
+            route->timer =
+                route->branch +
+                (s32)(route->enabled_1EF *
                       (3.0517578e-5f * game_rand()));
         }
         task->state_19 = 2;
@@ -1808,16 +1770,16 @@ void particle_spawner_task(Fn800CC770Task *task) {
  * Side effects: writes the scan counter field_record_scan_count.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-Fn800CC9ECRecord *field_record_find_lowest_from(u32 kind, u32 id, u32 minimum) {
-    Fn800CC9ECRecord *record;
-    Fn800CC9ECRecord *result = 0;
+FieldRecordFindLowestFromRecord *field_record_find_lowest_from(u32 kind, u32 id, u32 minimum) {
+    FieldRecordFindLowestFromRecord *record;
+    FieldRecordFindLowestFromRecord *result = 0;
     u32 bestValue = 0xFFFF;
     s16 count;
 
     field_record_scan_count = 0;
     count = field_message_queue.count_0A;
 
-    for (record = field_message_queue.records_00;
+    for (record = ((FieldRecordFindLowestFromRecord *)field_message_queue.records);
          field_record_scan_count < count;
          record++) {
         if (kind == record->kind_00 && id == record->id_04) {
@@ -1846,16 +1808,16 @@ Fn800CC9ECRecord *field_record_find_lowest_from(u32 kind, u32 id, u32 minimum) {
  * Side effects: writes the scan counter.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-Fn800CC9ECRecord *field_record_find_lowest(u32 kind, u32 id) {
-    Fn800CC9ECRecord *record;
-    Fn800CC9ECRecord *result = 0;
+FieldRecordFindLowestFromRecord *field_record_find_lowest(u32 kind, u32 id) {
+    FieldRecordFindLowestFromRecord *record;
+    FieldRecordFindLowestFromRecord *result = 0;
     u32 bestValue = 0xFFFF;
     s16 count;
 
     field_record_scan_count = 0;
     count = field_message_queue.count_0A;
 
-    for (record = field_message_queue.records_00;
+    for (record = ((FieldRecordFindLowestFromRecord *)field_message_queue.records);
          field_record_scan_count < count;
          record++) {
         if (kind == record->kind_00 && id == record->id_04) {
@@ -1884,16 +1846,16 @@ Fn800CC9ECRecord *field_record_find_lowest(u32 kind, u32 id) {
  * Side effects: writes the scan counter.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-Fn800CC9ECRecord *field_record_find_matching_below(
+FieldRecordFindLowestFromRecord *field_record_find_matching_below(
     Fn800CCAE4Predicate predicate, void *context, u32 maximum) {
-    Fn800CC9ECRecord *record;
-    Fn800CC9ECRecord *result = 0;
+    FieldRecordFindLowestFromRecord *record;
+    FieldRecordFindLowestFromRecord *result = 0;
 
     if (predicate != 0 && context != 0) {
-        Fn800CC9ECTable *table = &field_message_queue;
+        FieldMessageQueue *table = &field_message_queue;
 
         field_record_scan_count = 0;
-        record = table->records_00;
+        record = ((FieldRecordFindLowestFromRecord *)table->records);
 
         while (field_record_scan_count < table->count_0A) {
             if (predicate(record, context) != 0) {
@@ -1924,17 +1886,17 @@ Fn800CC9ECRecord *field_record_find_matching_below(
  * Side effects: writes the scan counter.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-Fn800CC9ECRecord *field_record_find_matching(
+FieldRecordFindLowestFromRecord *field_record_find_matching(
     Fn800CCAE4Predicate predicate, void *context) {
-    Fn800CC9ECRecord *record;
-    Fn800CC9ECRecord *result = 0;
+    FieldRecordFindLowestFromRecord *record;
+    FieldRecordFindLowestFromRecord *result = 0;
     u32 bestValue = 0xFFFF;
 
     if (predicate != 0 && context != 0) {
-        Fn800CC9ECTable *table = &field_message_queue;
+        FieldMessageQueue *table = &field_message_queue;
 
         field_record_scan_count = 0;
-        record = table->records_00;
+        record = ((FieldRecordFindLowestFromRecord *)table->records);
 
         while (field_record_scan_count < table->count_0A) {
             if (predicate(record, context) != 0) {
@@ -1965,8 +1927,8 @@ Fn800CC9ECRecord *field_record_find_matching(
  * Side effects: writes the scan counter.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-Fn800CC9ECRecord *field_record_find_first(u32 kind, u32 id) {
-    Fn800CC9ECRecord *record = field_message_queue.records_00;
+FieldRecordFindLowestFromRecord *field_record_find_first(u32 kind, u32 id) {
+    FieldRecordFindLowestFromRecord *record = ((FieldRecordFindLowestFromRecord *)field_message_queue.records);
 
     field_record_scan_count = 0;
 
@@ -1994,25 +1956,25 @@ Fn800CC9ECRecord *field_record_find_first(u32 kind, u32 id) {
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 int field_record_remove(u32 kind, u32 id, u32 value) {
-    Fn800CC9ECRecord *record;
-    int count = (*(Fn800CCCA4Table *)&field_message_queue).count_0A;
+    FieldRecordFindLowestFromRecord *record;
+    int count = (*(FieldRecordRemoveTable *)&field_message_queue).count_0A;
 
-    for (record = (*(Fn800CCCA4Table *)&field_message_queue).records_00; count > 0;
+    for (record = (*(FieldRecordRemoveTable *)&field_message_queue).records_00; count > 0;
          record++, count--) {
         if (kind == record->kind_00 && id == record->id_04 &&
             value == record->value_08) {
             int remaining = --count;
 
             while (remaining-- > 0) {
-                Fn800CC9ECRecord *source = record + 1;
+                FieldRecordFindLowestFromRecord *source = record + 1;
 
                 *record = *source;
                 record = source;
             }
 
-            (*(Fn800CCCA4Table *)&field_message_queue).count_0A = (*(Fn800CCCA4Table *)&field_message_queue).count_0A - 1;
-            (*(Fn800CCCA4Table *)&field_message_queue).value_0E =
-                (*(Fn800CCCA4Table *)&field_message_queue).count_0A + (*(Fn800CCCA4Table *)&field_message_queue).value_0C;
+            (*(FieldRecordRemoveTable *)&field_message_queue).count_0A = (*(FieldRecordRemoveTable *)&field_message_queue).count_0A - 1;
+            (*(FieldRecordRemoveTable *)&field_message_queue).value_0E =
+                (*(FieldRecordRemoveTable *)&field_message_queue).count_0A + (*(FieldRecordRemoveTable *)&field_message_queue).value_0C;
             return 1;
         }
     }
@@ -2032,24 +1994,24 @@ int field_record_remove(u32 kind, u32 id, u32 value) {
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 int field_record_remove_by_kind_id(u32 kind, u32 id) {
-    Fn800CC9ECRecord *record;
-    int count = (*(Fn800CCCA4Table *)&field_message_queue).count_0A;
+    FieldRecordFindLowestFromRecord *record;
+    int count = (*(FieldRecordRemoveTable *)&field_message_queue).count_0A;
 
-    for (record = (*(Fn800CCCA4Table *)&field_message_queue).records_00; count > 0;
+    for (record = (*(FieldRecordRemoveTable *)&field_message_queue).records_00; count > 0;
          record++, count--) {
         if (kind == record->kind_00 && id == record->id_04) {
             int remaining = --count;
 
             while (remaining-- > 0) {
-                Fn800CC9ECRecord *source = record + 1;
+                FieldRecordFindLowestFromRecord *source = record + 1;
 
                 *record = *source;
                 record = source;
             }
 
-            (*(Fn800CCCA4Table *)&field_message_queue).count_0A = (*(Fn800CCCA4Table *)&field_message_queue).count_0A - 1;
-            (*(Fn800CCCA4Table *)&field_message_queue).value_0E =
-                (*(Fn800CCCA4Table *)&field_message_queue).count_0A + (*(Fn800CCCA4Table *)&field_message_queue).value_0C;
+            (*(FieldRecordRemoveTable *)&field_message_queue).count_0A = (*(FieldRecordRemoveTable *)&field_message_queue).count_0A - 1;
+            (*(FieldRecordRemoveTable *)&field_message_queue).value_0E =
+                (*(FieldRecordRemoveTable *)&field_message_queue).count_0A + (*(FieldRecordRemoveTable *)&field_message_queue).value_0C;
             return 1;
         }
     }
@@ -2069,24 +2031,24 @@ int field_record_remove_by_kind_id(u32 kind, u32 id) {
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 int field_record_remove_by_kind(u32 value) {
-    Fn800CCF68Record *record;
-    int count = (*(Fn800CCF68Table *)&field_message_queue).count_0A;
+    FieldRecordRemoveByKindRecord *record;
+    int count = (*(FieldRecordRemoveByKindTable *)&field_message_queue).count_0A;
 
-    for (record = (*(Fn800CCF68Table *)&field_message_queue).records_00; count > 0;
+    for (record = (*(FieldRecordRemoveByKindTable *)&field_message_queue).records_00; count > 0;
          record++, count--) {
         if (value == record->value_00) {
             int remaining = --count;
 
             while (remaining-- > 0) {
-                Fn800CCF68Record *source = record + 1;
+                FieldRecordRemoveByKindRecord *source = record + 1;
 
                 *record = *source;
                 record = source;
             }
 
-            (*(Fn800CCF68Table *)&field_message_queue).count_0A = (*(Fn800CCF68Table *)&field_message_queue).count_0A - 1;
-            (*(Fn800CCF68Table *)&field_message_queue).value_0E =
-                (*(Fn800CCF68Table *)&field_message_queue).count_0A + (*(Fn800CCF68Table *)&field_message_queue).value_0C;
+            (*(FieldRecordRemoveByKindTable *)&field_message_queue).count_0A = (*(FieldRecordRemoveByKindTable *)&field_message_queue).count_0A - 1;
+            (*(FieldRecordRemoveByKindTable *)&field_message_queue).value_0E =
+                (*(FieldRecordRemoveByKindTable *)&field_message_queue).count_0A + (*(FieldRecordRemoveByKindTable *)&field_message_queue).value_0C;
             return 1;
         }
     }
@@ -2097,17 +2059,17 @@ int field_record_remove_by_kind(u32 value) {
 /* --- 0x800CD0B8: post a message to the field message queue --- */
 
 int field_message_post(u32 field0, u32 field4, u32 field8, u32 fieldC) {
-    if ((*(Fn800CD0B8Table *)&field_message_queue).end_index_0E < (*(Fn800CD0B8Table *)&field_message_queue).capacity_08) {
-        Fn800CD0B8Record *record =
-            &(*(Fn800CD0B8Table *)&field_message_queue).records_00[(*(Fn800CD0B8Table *)&field_message_queue).write_index_0A];
+    if ((*(FieldMessagePostTable *)&field_message_queue).end_index_0E < (*(FieldMessagePostTable *)&field_message_queue).capacity_08) {
+        FieldMessagePostRecord *record =
+            &(*(FieldMessagePostTable *)&field_message_queue).records_00[(*(FieldMessagePostTable *)&field_message_queue).write_index_0A];
 
         record->field_00 = field0;
         record->field_04 = field4;
         record->field_08 = field8;
         record->field_0C = fieldC;
-        (*(Fn800CD0B8Table *)&field_message_queue).write_index_0A++;
-        (*(Fn800CD0B8Table *)&field_message_queue).end_index_0E =
-            (*(Fn800CD0B8Table *)&field_message_queue).write_index_0A + (*(Fn800CD0B8Table *)&field_message_queue).base_index_0C;
+        (*(FieldMessagePostTable *)&field_message_queue).write_index_0A++;
+        (*(FieldMessagePostTable *)&field_message_queue).end_index_0E =
+            (*(FieldMessagePostTable *)&field_message_queue).write_index_0A + (*(FieldMessagePostTable *)&field_message_queue).base_index_0C;
         return 1;
     }
 
@@ -2126,15 +2088,15 @@ int field_message_post(u32 field0, u32 field4, u32 field8, u32 fieldC) {
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 void field_record_table_free(void) {
-    if ((*(Fn800CD11CState *)&field_message_queue).resource_00 != 0) {
-        arena_free_list0((*(Fn800CD11CState *)&field_message_queue).resource_00);
+    if ((*(FieldRecordTableFreeState *)&field_message_queue).resource_00 != 0) {
+        arena_free_list0((*(FieldRecordTableFreeState *)&field_message_queue).resource_00);
     }
 
-    (*(Fn800CD11CState *)&field_message_queue).resource_00 = 0;
-    (*(Fn800CD11CState *)&field_message_queue).value_0E = 0;
-    (*(Fn800CD11CState *)&field_message_queue).value_0C = 0;
-    (*(Fn800CD11CState *)&field_message_queue).value_0A = 0;
-    (*(Fn800CD11CState *)&field_message_queue).value_08 = 0;
+    (*(FieldRecordTableFreeState *)&field_message_queue).resource_00 = 0;
+    (*(FieldRecordTableFreeState *)&field_message_queue).value_0E = 0;
+    (*(FieldRecordTableFreeState *)&field_message_queue).value_0C = 0;
+    (*(FieldRecordTableFreeState *)&field_message_queue).value_0A = 0;
+    (*(FieldRecordTableFreeState *)&field_message_queue).value_08 = 0;
 }
 
 /* --- 0x800CD16C: merge the field message queue's pending records --- */
@@ -2154,13 +2116,13 @@ void field_record_table_free(void) {
  */
 
 void field_message_merge_pending(void) {
-    int count = (*(Fn800CD16CTable *)&field_message_queue).pending_count_0C;
+    int count = (*(FieldMessageMergePendingTable *)&field_message_queue).pending_count_0C;
 
     if ((s16)count != 0) {
-        Fn800CD0B8Record *destination =
-            &(*(Fn800CD16CTable *)&field_message_queue).records_00[(*(Fn800CD16CTable *)&field_message_queue).write_index_0A];
-        Fn800CD0B8Record *source =
-            (Fn800CD0B8Record *)HOST((*(Fn800CD16CTable *)&field_message_queue).pending_records_04);
+        FieldMessagePostRecord *destination =
+            &(*(FieldMessageMergePendingTable *)&field_message_queue).records_00[(*(FieldMessageMergePendingTable *)&field_message_queue).write_index_0A];
+        FieldMessagePostRecord *source =
+            (FieldMessagePostRecord *)HOST((*(FieldMessageMergePendingTable *)&field_message_queue).pending_records_04);
         int remaining = count;
 
         do {
@@ -2169,11 +2131,11 @@ void field_message_merge_pending(void) {
             destination++;
         } while (--remaining > 0);
 
-        (*(Fn800CD16CTable *)&field_message_queue).write_index_0A +=
-            (*(Fn800CD16CTable *)&field_message_queue).pending_count_0C;
-        (*(Fn800CD16CTable *)&field_message_queue).pending_count_0C = 0;
-        (*(Fn800CD16CTable *)&field_message_queue).end_index_0E =
-            (*(Fn800CD16CTable *)&field_message_queue).write_index_0A;
+        (*(FieldMessageMergePendingTable *)&field_message_queue).write_index_0A +=
+            (*(FieldMessageMergePendingTable *)&field_message_queue).pending_count_0C;
+        (*(FieldMessageMergePendingTable *)&field_message_queue).pending_count_0C = 0;
+        (*(FieldMessageMergePendingTable *)&field_message_queue).end_index_0E =
+            (*(FieldMessageMergePendingTable *)&field_message_queue).write_index_0A;
     }
 }
 
@@ -2197,18 +2159,18 @@ void field_message_merge_pending(void) {
  */
 
 void field_message_queue_allocate(int capacity) {
-    (*(Fn800CD16CTable *)&field_message_queue).records_00 =
-        arena_allocate_counted_list0((s16)capacity * 2, sizeof(Fn800CD0B8Record));
+    (*(FieldMessageMergePendingTable *)&field_message_queue).records_00 =
+        arena_allocate_counted_list0((s16)capacity * 2, sizeof(FieldMessagePostRecord));
 
-    if ((*(Fn800CD16CTable *)&field_message_queue).records_00 != 0) {
-        (*(Fn800CD16CTable *)&field_message_queue).capacity_08 = capacity;
-        (*(Fn800CD16CTable *)&field_message_queue).pending_records_04 =
-            GUEST(&(*(Fn800CD16CTable *)&field_message_queue).records_00[(s16)capacity]);
+    if ((*(FieldMessageMergePendingTable *)&field_message_queue).records_00 != 0) {
+        (*(FieldMessageMergePendingTable *)&field_message_queue).capacity_08 = capacity;
+        (*(FieldMessageMergePendingTable *)&field_message_queue).pending_records_04 =
+            GUEST(&(*(FieldMessageMergePendingTable *)&field_message_queue).records_00[(s16)capacity]);
     } else {
-        (*(Fn800CD16CTable *)&field_message_queue).capacity_08 = 0;
+        (*(FieldMessageMergePendingTable *)&field_message_queue).capacity_08 = 0;
     }
 
-    (*(Fn800CD16CTable *)&field_message_queue).write_index_0A = 0;
-    (*(Fn800CD16CTable *)&field_message_queue).pending_count_0C = 0;
-    (*(Fn800CD16CTable *)&field_message_queue).end_index_0E = 0;
+    (*(FieldMessageMergePendingTable *)&field_message_queue).write_index_0A = 0;
+    (*(FieldMessageMergePendingTable *)&field_message_queue).pending_count_0C = 0;
+    (*(FieldMessageMergePendingTable *)&field_message_queue).end_index_0E = 0;
 }

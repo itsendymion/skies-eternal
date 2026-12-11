@@ -1,3 +1,5 @@
+#include "field_script_state.h"
+#include "coloured_vertex.h"
 typedef unsigned int u32;
 typedef unsigned short u16;
 typedef unsigned char u8;
@@ -10,21 +12,9 @@ typedef struct MainView {
     u8 enabled_18;
 } MainView;
 
-typedef struct MainGlobals {
-    u8 pad_000[0xC64];
-    float phase_C64;
-} MainGlobals;
-
-typedef struct MainVertex {
-    float x;
-    float y;
-    float z;
-    u32 color;
-} MainVertex;
-
-extern MainVertex fade_quad[4];   /* full-screen fade quad */
+extern ColouredVertex fade_quad[4];   /* full-screen fade quad */
 extern u32 main_fade_quad_colors[4];          /* its four corner colours */
-extern MainGlobals field_script_state;
+extern FieldScriptState field_script_state;
 extern int boot_first_session;
 extern int reset_in_progress;             /* frame loop: skip the game update when set */
 extern int card_write_in_progress;
@@ -45,7 +35,7 @@ extern int fn_8023F774(void);
 extern void render_note_frame_start(int);
 extern void fn_8025228C(u32 field, float left, float top, float width, float height, float near, float far);
 extern void render_set_clear_colour(int, int, int);
-extern void primitive_coloured_strip_2d(MainVertex *vertices, int count, int blend);
+extern void primitive_coloured_strip_2d(ColouredVertex *vertices, int count, int blend);
 extern void controller_read_pads(void);
 extern void controller_update_directions(void);
 extern void pad_rows_update(void);
@@ -111,7 +101,7 @@ void skies_game_main(void)
                 deferred_frame_reset(1);
                 main_mode_dispatch();
                 deferred_replay_sorted(1);
-                if (main_mode == 6 && field_script_state.phase_C64 < -1.023f) {
+                if (main_mode == 6 && field_script_state.phase < -1.023f) {
                     script_fade_overlay_draw();
                 }
                 if (deferred_callback != 0) {
@@ -129,7 +119,7 @@ void skies_game_main(void)
                     message_window_draw();
                     text_draw_queued_records();
                 }
-                if (main_mode == 6 && field_script_state.phase_C64 >= -1.023f) {
+                if (main_mode == 6 && field_script_state.phase >= -1.023f) {
                     script_fade_overlay_draw();
                 }
                 fade_flush_quads();

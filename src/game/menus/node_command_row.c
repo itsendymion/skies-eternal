@@ -8,6 +8,7 @@
 #include "menu_page.h"
 #include "character_record.h"
 #include "game_progress.h"
+#include "sprite.h"
 
 typedef signed char s8;
 
@@ -42,12 +43,12 @@ typedef struct Resource {
 
 typedef unsigned int u32; typedef struct Pair { float a,b; } Pair;
 
-typedef struct Fn80187E68Pair {
+typedef struct CommandRowSetupTwoLayerStatePair {
     float first_00;
     float second_04;
-} Fn80187E68Pair;
+} CommandRowSetupTwoLayerStatePair;
 
-typedef struct Fn80187E68State {
+typedef struct CommandRowSetupTwoLayerStateState {
     float field_00;
     float field_04;
     u32 field_08;
@@ -63,18 +64,18 @@ typedef struct Fn80187E68State {
     GuestPtr field_30;
     char pad_34[0x10];
     u32 field_44;
-} Fn80187E68State;
+} CommandRowSetupTwoLayerStateState;
 
-typedef struct Fn80187F30Object {
+typedef struct CommandRowBindSelectionRecordObject {
     unsigned char pad00[0x1C];
     s32 firstIndex;
     s32 secondIndex;
-} Fn80187F30Object;
+} CommandRowBindSelectionRecordObject;
 
-typedef struct Fn80187F30State {
-    GuestPtr object; /* Fn80187F30Object * */
+typedef struct CommandRowBindSelectionRecordState {
+    GuestPtr object; /* CommandRowBindSelectionRecordObject * */
     s8 index;
-} Fn80187F30State;
+} CommandRowBindSelectionRecordState;
 
 typedef struct Item {
     short x;
@@ -84,7 +85,7 @@ typedef struct Item {
     s8 kind;
 } Item;
 
-typedef struct State_80188098 {
+typedef struct CommandRowSlotMarkersState {
     float first;
     float scale;
     u32 arg8;
@@ -93,13 +94,7 @@ typedef struct State_80188098 {
     float b;
     float offset;
     float amount;
-} State_80188098;
-
-typedef struct Resource_80188098 {
-    char pad[0x14];
-    float x;
-    float y;
-} Resource_80188098;
+} CommandRowSlotMarkersState;
 
 typedef struct Selection {
     u8 pad_00[0x14];
@@ -116,16 +111,16 @@ typedef struct Object {
     float x_2C;
     float y_30;
     u8 pad_34[0x40];
-    State_80188098 state_74;
+    CommandRowSlotMarkersState state_74;
     u8 pad_94[0x28];
     GuestPtr menu_BC; /* Menu * */
 } Object;
 
 _Static_assert(sizeof(PartyOwner) == 0x0C, "the output record is 0x0C retail bytes (menu_output_record_init)");
 _Static_assert(__builtin_offsetof(Resource, x) == 0x14, "a sprite group's origin is +0x14 (sprite.h)");
-_Static_assert(sizeof(Fn80187E68State) == 0x48, "the draw state keeps its retail 0x48 bytes");
-_Static_assert(sizeof(Fn80187F30State) == 0x08, "the selection record is 0x08 retail bytes (field_menu_create_node_5f)");
-_Static_assert(sizeof(State_80188098) == 0x20, "the draw state's head keeps its retail offsets (MenuDraw)");
+_Static_assert(sizeof(CommandRowSetupTwoLayerStateState) == 0x48, "the draw state keeps its retail 0x48 bytes");
+_Static_assert(sizeof(CommandRowBindSelectionRecordState) == 0x08, "the selection record is 0x08 retail bytes (field_menu_create_node_5f)");
+_Static_assert(sizeof(CommandRowSlotMarkersState) == 0x20, "the draw state's head keeps its retail offsets (MenuDraw)");
 _Static_assert(sizeof(Menu) == 0x08, "the kind's record is 0x08 retail bytes (field_menu_create_node_5f)");
 _Static_assert(__builtin_offsetof(Object, menu_BC) == 0xBC, "the kind's record is payload +0xBC");
 _Static_assert(sizeof(Object) == 0xC0, "the menu payload keeps its retail 0xC0 bytes");
@@ -144,11 +139,11 @@ extern void panel_record_set_position(PanelRecord *record, f32 arg1, f32 arg2);
 extern void panel_record_set_target(PanelRecord *record, f32 arg1, f32 arg2);
 extern void menu_node_draw_sprite_layers(MenuPayload *menu);
 extern void node_panel_record_step(PanelRecord *record);
-extern void menu_node_free_record(MenuPayload *arg0);
+extern void menu_node_free_record(MenuPayload *payload);
 extern void menu_draw_state_allocate_layers(MenuDraw*,int,int,int);
 extern void panel_record_update_corners(PanelRecord *record);
 extern void sprite_group_draw_quads_state2_default(Resource *resource, f32 depth, f32 scale, f32 rgb, f32 alpha, u32 arg0, u32 arg1, int flag);
-extern void sprite_group_emit_menu_fourth(Resource_80188098 *,float,float,float,float,u32,u32);
+extern void sprite_group_emit_menu_fourth(SpriteGroup *,float,float,float,float,u32,u32);
 extern Resource *sprite_file_find_group(void *table, int index);
 extern void text_style_set_depth(f32 depth);
 extern f32 text_style_get_depth(void);
@@ -159,13 +154,13 @@ extern s8 moon_stones_owned_mask(void);
 
 void command_row_draw_member_icons(MenuPayload *state);
 void command_row_setup_three_layer_state(MenuDraw* s,float value);
-void command_row_setup_two_layer_state(Fn80187E68State* state);
-void command_row_bind_selection_record(Fn80187F30State *state, Fn80187F30Object *object);
+void command_row_setup_two_layer_state(CommandRowSetupTwoLayerStateState* state);
+void command_row_bind_selection_record(CommandRowBindSelectionRecordState *state, CommandRowBindSelectionRecordObject *object);
 int moon_stones_owned_mask_byte(void* object);
 void command_row_marker_node_task(SkiesTask *arg0);
 void command_row_slot_markers(Object *object);
-void command_row_draw_slot_marker(Item *item, State_80188098 *state);
-void command_row_setup_marker_state(Fn80187E68State* state);
+void command_row_draw_slot_marker(Item *item, CommandRowSlotMarkersState *state);
+void command_row_setup_marker_state(CommandRowSetupTwoLayerStateState* state);
 void command_row_list_cursor_callback(SkiesTask *arg0);
 
 /* --- 0x8018796C: draw the party member icons --- */
@@ -327,7 +322,7 @@ void command_row_setup_three_layer_state(MenuDraw* s,float value) {
 
 /* --- 0x80187E68: set up a two-layer menu draw state --- */
 
-#define PAIRS_80187E68(address) ((Fn80187E68Pair *)HOST(address))
+#define PAIRS_80187E68(address) ((CommandRowSetupTwoLayerStatePair *)HOST(address))
 
 /*
  * Departure from the decomp: the
@@ -344,7 +339,7 @@ void command_row_setup_three_layer_state(MenuDraw* s,float value) {
  * offsets, and group 4 at +0x44.
  */
 
-void command_row_setup_two_layer_state(Fn80187E68State* state) {
+void command_row_setup_two_layer_state(CommandRowSetupTwoLayerStateState* state) {
     state->field_00 = -6190.0f;
     state->field_04 = 0.0f;
     state->field_10 = 1.0f;
@@ -366,7 +361,7 @@ void command_row_setup_two_layer_state(Fn80187E68State* state) {
 
 /* --- 0x80187F30: bind the selection record of the node 0x5F kind --- */
 
-#define OBJECT(state) ((Fn80187F30Object *)HOST((state)->object))
+#define OBJECT(state) ((CommandRowBindSelectionRecordObject *)HOST((state)->object))
 
 /*
  * Departure from the decomp: the record is the 0x08-byte block field_menu_create_node_5f allocates at the payload's +0xBC
@@ -381,7 +376,7 @@ void command_row_setup_two_layer_state(Fn80187E68State* state) {
  * sign-extended mask to the object's +0x1C and +0x20.
  */
 
-void command_row_bind_selection_record(Fn80187F30State *state, Fn80187F30Object *object) {
+void command_row_bind_selection_record(CommandRowBindSelectionRecordState *state, CommandRowBindSelectionRecordObject *object) {
     state->index = moon_stones_owned_mask();
     state->object = GUEST(object);
     OBJECT(state)->firstIndex = state->index;
@@ -478,10 +473,10 @@ void command_row_slot_markers(Object *object)
     short x = (int)object->x_2C;
     short y = object->y_30;
     short slot;
-    State_80188098 *state = &object->state_74;
+    CommandRowSlotMarkersState *state = &object->state_74;
     Menu *menu = (Menu *)HOST(object->menu_BC);
     int slot_x = x;
-    Resource_80188098 *resource;
+    SpriteGroup *resource;
 
     for (slot = 0; slot < 6; slot++) {
         if (slot_enabled(menu->enabled_04, slot) == 1) {
@@ -503,13 +498,13 @@ void command_row_slot_markers(Object *object)
     }
 
     resource = sprite_file_find_group(field_menu_sprites2, 0x44);
-    resource->x = x + SELECTION(menu)->selected_14 * 48 + 14;
-    resource->y = y + 17;
+    resource->origin_x_14 = x + SELECTION(menu)->selected_14 * 48 + 14;
+    resource->origin_y_18 = y + 17;
     sprite_group_draw_quads_state2_default(resource, -4000.0f, state->scale, 1.0f, 1.0f, state->argC, state->arg8, 1);
 
     resource = sprite_file_find_group(field_menu_sprites2, 0x43);
-    resource->x = x + SELECTION(menu)->selected_14 * 48 + 54;
-    resource->y = y + 17;
+    resource->origin_x_14 = x + SELECTION(menu)->selected_14 * 48 + 54;
+    resource->origin_y_18 = y + 17;
     sprite_group_draw_quads_state2_default(resource, -4000.0f, state->scale, 1.0f, 1.0f, state->argC, state->arg8, 1);
 }
 
@@ -529,11 +524,11 @@ void command_row_slot_markers(Object *object)
  * +0x18 + +0x1C.
  */
 
-void command_row_draw_slot_marker(Item *item, State_80188098 *state)
+void command_row_draw_slot_marker(Item *item, CommandRowSlotMarkersState *state)
 {
     short x=item->x, y=item->y;
     float scale, depth;
-    Resource_80188098 *back,*front;
+    SpriteGroup *back,*front;
     depth=item->depth;
     scale=item->scale;
     /* The caller supplies the six menu slots, 0 through 5. */
@@ -563,17 +558,17 @@ void command_row_draw_slot_marker(Item *item, State_80188098 *state)
         front = sprite_file_find_group(field_menu_sprites2,0x39);
         break;
     }
-    front->x=x+28;
-    front->y=y+6;
+    front->origin_x_14=x+28;
+    front->origin_y_18=y+6;
     sprite_group_draw_quads_state2_default(front,depth,state->scale,scale,state->offset+state->amount,state->argC,state->arg8,1);
-    back->x=x+30;
-    back->y=y+30;
+    back->origin_x_14=x+30;
+    back->origin_y_18=y+30;
     sprite_group_emit_menu_fourth(back,depth,state->scale,scale,state->offset+state->amount,state->argC,state->arg8);
 }
 
 /* --- 0x801884C4: set up a two-layer menu draw state --- */
 
-#define PAIRS_801884C4(address) ((Fn80187E68Pair *)HOST(address))
+#define PAIRS_801884C4(address) ((CommandRowSetupTwoLayerStatePair *)HOST(address))
 
 /*
  * Departure from the decomp: the
@@ -590,7 +585,7 @@ void command_row_draw_slot_marker(Item *item, State_80188098 *state)
  * offsets, and group 1 at +0x44.
  */
 
-void command_row_setup_marker_state(Fn80187E68State* state) {
+void command_row_setup_marker_state(CommandRowSetupTwoLayerStateState* state) {
     state->field_00=-6790.0f; state->field_04=0.0f;
     state->field_10=1.0f; state->field_14=0.0f;
     state->field_18=1.0f; state->field_1C=0.0f;

@@ -15,12 +15,12 @@ typedef unsigned int u32;
 typedef unsigned char u8;
 typedef float f32;
 
-typedef struct Fn80219D78Pair {
+typedef struct AudioSystemStartPair {
     void *(*first)(u32 size);
     void (*second)(void *block);
-} Fn80219D78Pair;
+} AudioSystemStartPair;
 
-typedef struct Fn80219D78Reverb {
+typedef struct AudioSystemStartReverb {
     u8 pad_000[0x1C4];
     u8 enabled_1C4;
     u8 pad_1C5[3];
@@ -30,23 +30,23 @@ typedef struct Fn80219D78Reverb {
     f32 value_1D4;
     f32 value_1D8;
     f32 value_1DC;
-} Fn80219D78Reverb;
+} AudioSystemStartReverb;
 
-typedef struct Fn80219D78Chorus {
+typedef struct AudioSystemStartChorus {
     u8 pad_00[0x90];
     s32 value_90;
     s32 value_94;
     s32 value_98;
-} Fn80219D78Chorus;
+} AudioSystemStartChorus;
 
-_Static_assert(sizeof(Fn80219D78Reverb) == 0x1E0, "reverb keeps its retail size");
-_Static_assert(sizeof(Fn80219D78Chorus) == 0x9C, "chorus keeps its retail size");
+_Static_assert(sizeof(AudioSystemStartReverb) == 0x1E0, "reverb keeps its retail size");
+_Static_assert(sizeof(AudioSystemStartChorus) == 0x9C, "chorus keeps its retail size");
 
 extern char lbl_802D6730[];
 extern u8 audio_stream_right_names[];
 extern AudioStreamPool audio_stream_pool;
-extern Fn80219D78Chorus chorus_aux;
-extern Fn80219D78Reverb reverb_hi_aux;
+extern AudioSystemStartChorus chorus_aux;
+extern AudioSystemStartReverb reverb_hi_aux;
 extern SoundEffectSlot sound_effect_slots[6];
 extern SoundTrack sound_tracks[11];
 extern u8 aram_alloc_stack[];
@@ -82,7 +82,7 @@ extern void fn_80270A98(u32 handle);
 extern void fn_8027BA84(void);
 extern s32 fn_8028134C(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5);
 extern void fn_80281464(void);
-extern void fn_802843E8(Fn80219D78Pair *pair);
+extern void fn_802843E8(AudioSystemStartPair *pair);
 extern void fn_80285610(void);
 extern void fn_802856C4(void *reverb);
 extern void fn_80285704(void *record);
@@ -184,7 +184,7 @@ void audio_system_shutdown(void)
  */
 void audio_system_start(void)
 {
-    Fn80219D78Pair pair = { audio_system_allocate_hook, audio_system_free_hook };
+    AudioSystemStartPair pair = { audio_system_allocate_hook, audio_system_free_hook };
     u32 n;
     s32 i;
     AudioStream *stream;

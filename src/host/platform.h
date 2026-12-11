@@ -483,14 +483,16 @@ void skies_save_files_import_from(const char *path);
 int skies_save_files_import(void);
 
 /* Quick moves (src/features/quickmove/quick_move.c, docs/quick-move.md): --quick-ladders,
- * --quick-doors and --quick-diving, each off by default. Enable before the game starts;
+ * --quick-doors, --quick-diving and --quick-moonfish, each off by default. Enable before the game starts;
  * the game's hooks ask the getters and the helpers there. */
 void skies_quick_ladders_enable(void);
 void skies_quick_doors_enable(void);
 void skies_quick_diving_enable(void);
+void skies_quick_moonfish_enable(void);
 int skies_quick_ladders(void);
 int skies_quick_doors(void);
 int skies_quick_diving(void);
+int skies_quick_moonfish(void);
 /* --quick-doors: the player started script entry `number` (script_entry_select_number). */
 void skies_quick_door_entry(unsigned int number);
 /* --quick-doors: a script command that swings a door, fades or warps has started (the

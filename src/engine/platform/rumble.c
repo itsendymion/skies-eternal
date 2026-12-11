@@ -1,3 +1,4 @@
+#include "rumble_state.h"
 /*
  * rumble: the rumble motor of pad 0.
  *
@@ -12,17 +13,7 @@ typedef unsigned char u8;
 typedef unsigned int u32;
 
 /* The pad-0 rumble state (rumble_state). */
-typedef struct RumbleState {
-    s32 available_00;
-    s32 motor_on_04;
-    s32 pulse_08;
-    s32 flag_0C;
-    u32 start_tick_10;
-    u32 duration_ticks_14;
-    s32 level_18;
-} RumbleState;
-
-extern RumbleState rumble_state;
+extern RumbleStateData rumble_state;
 
 extern u32 OSGetTick(void);
 extern void fn_80240BF8(void *channel, s32 command);
@@ -38,19 +29,19 @@ s32 rumble_channel_available(s32 channel);
    state (rumble_state); returns -2 when rumble is unavailable. */
 s32 rumble_stop_and_clear(void *channel)
 {
-    if (rumble_state.available_00 == 0) {
+    if (rumble_state.available == 0) {
         return -2;
     }
 
-    if (rumble_state.motor_on_04 != 0) {
+    if (rumble_state.motor_on != 0) {
         fn_80240BF8(channel, 0);
-        rumble_state.motor_on_04 = 0;
-        rumble_state.duration_ticks_14 = 0;
-        rumble_state.pulse_08 = 0;
+        rumble_state.motor_on = 0;
+        rumble_state.duration_ticks = 0;
+        rumble_state.pulse = 0;
         rumble_state.flag_0C = 0;
-        rumble_state.start_tick_10 = 0;
-        rumble_state.duration_ticks_14 = 0;
-        rumble_state.level_18 = 0;
+        rumble_state.start_tick = 0;
+        rumble_state.duration_ticks = 0;
+        rumble_state.level = 0;
     }
 
     return 0;
@@ -64,14 +55,14 @@ s32 rumble_stop_and_clear(void *channel)
    fn_80240BF8) and clears the state, any other level starts it. */
 s32 rumble_apply_packet(void *channel, s8 *input)
 {
-    RumbleState *state = &rumble_state;
+    RumbleStateData *state = &rumble_state;
     s32 sign;
     s32 value;
     s8 raw;
     s32 magnitude;
     s32 ready;
 
-    if (state->available_00 == 0) {
+    if (state->available == 0) {
         return -2;
     }
     raw = input[2];
@@ -79,32 +70,32 @@ s32 rumble_apply_packet(void *channel, s8 *input)
     sign = value >> 31;
     magnitude = sign ^ value;
     magnitude -= sign;
-    if (magnitude != state->level_18) {
+    if (magnitude != state->level) {
         if (raw == 0) {
-            ready = state->motor_on_04 != 0;
+            ready = state->motor_on != 0;
         } else {
             ready = 1;
         }
         if (ready) {
             rumble_state.flag_0C = (u8)input[1] & 1;
-            rumble_state.start_tick_10 = OSGetTick();
-            state->level_18 = magnitude;
+            rumble_state.start_tick = OSGetTick();
+            state->level = magnitude;
             if (magnitude >= 8) {
-                state->level_18 = 7;
+                state->level = 7;
             }
-            if (state->level_18 == 0) {
+            if (state->level == 0) {
                 fn_80240BF8(channel, 0);
                 rumble_state.flag_0C = 0;
-                rumble_state.motor_on_04 = 0;
-                rumble_state.duration_ticks_14 = 0;
-                rumble_state.pulse_08 = 0;
-                rumble_state.start_tick_10 = 0;
-                rumble_state.duration_ticks_14 = 0;
-                state->level_18 = 0;
-                rumble_state.motor_on_04 = 0;
+                rumble_state.motor_on = 0;
+                rumble_state.duration_ticks = 0;
+                rumble_state.pulse = 0;
+                rumble_state.start_tick = 0;
+                rumble_state.duration_ticks = 0;
+                state->level = 0;
+                rumble_state.motor_on = 0;
             } else {
                 fn_80240BF8(channel, 1);
-                rumble_state.motor_on_04 = 1;
+                rumble_state.motor_on = 1;
             }
             return 0;
         }
@@ -122,13 +113,13 @@ s32 rumble_set_duration(void *channel, s32 durationSteps) {
     u32 timerTicksPerMillisecond;
     u32 durationMilliseconds;
 
-    if (rumble_state.available_00 == 0) {
+    if (rumble_state.available == 0) {
         return -2;
     }
 
     timerTicksPerMillisecond = (SKIES_BUS_CLOCK / 4) / 1000;
     durationMilliseconds = (durationSteps + 1) * 250;
-    rumble_state.duration_ticks_14 =
+    rumble_state.duration_ticks =
         durationMilliseconds * timerTicksPerMillisecond;
     return 0;
 }
@@ -138,5 +129,5 @@ s32 rumble_set_duration(void *channel, s32 durationSteps) {
 /* Returns the rumble-available word for pad channel 0, and 0 for any other
    channel. */
 s32 rumble_channel_available(s32 channel) {
-    return channel == 0 ? rumble_state.available_00 : 0;
+    return channel == 0 ? rumble_state.available : 0;
 }

@@ -3,6 +3,7 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
 
 typedef signed int s32;
 typedef float f32;
@@ -10,12 +11,6 @@ typedef unsigned char u8;
 typedef signed short s16;
 typedef unsigned short u16;
 typedef unsigned int u32;
-
-typedef struct Fn801C7A2CRecord {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn801C7A2CRecord;
 
 typedef struct Payload {
     GuestPtr geometry;
@@ -25,11 +20,11 @@ typedef struct Payload {
 typedef struct Node {
     u32 flags;
     GuestPtr payload;
-    Fn801C7A2CRecord position;
+    Vec3f position;
     s32 rotation_x;
     s32 rotation_y;
     s32 rotation_z;
-    Fn801C7A2CRecord scale;
+    Vec3f scale;
     GuestPtr child;
     GuestPtr next;
 } Node;
@@ -44,22 +39,22 @@ typedef struct Header {
 
 typedef struct Sphere {
     s32 kind;
-    Fn801C7A2CRecord center;
+    Vec3f center;
     f32 radius;
     u8 pad_14[0x10];
 } Sphere;
 
 typedef struct Capsule {
     s32 kind;
-    Fn801C7A2CRecord first;
-    Fn801C7A2CRecord second;
+    Vec3f first;
+    Vec3f second;
     f32 radius;
     u8 pad_20[0x1C];
 } Capsule;
 
 typedef struct Box {
     s32 kind;
-    Fn801C7A2CRecord corners[8];
+    Vec3f corners[8];
     u8 pad_64[0x60];
 } Box;
 
@@ -68,13 +63,13 @@ _Static_assert(sizeof(Node) == 0x34, "Ninja objects keep their retail 0x34 bytes
 
 extern double __fabs(double value);
 extern s32 ninja_count_vertices(void *geometry);
-extern s32 ninja_gather_distinct_positions(Fn801C7A2CRecord *points, void *geometry, s32 count);
-extern s32 ninja_copy_positions(Fn801C7A2CRecord *points, void *geometry, s32 count);
+extern s32 ninja_gather_distinct_positions(Vec3f *points, void *geometry, s32 count);
+extern s32 ninja_copy_positions(Vec3f *points, void *geometry, s32 count);
 extern s16 *ninja_find_chunk_in_range(s16 *attributes, s16 minimum, s16 maximum);
 extern void *arena_allocate_counted_flagged_list0(s32 heap, s32 size);
 extern void light_bank1_to_view_space(void);
 extern void light_bank2_to_view_space(void);
-extern void render_matrix_transform_point(void *matrix, Fn801C7A2CRecord *in, Fn801C7A2CRecord *out);
+extern void render_matrix_transform_point(void *matrix, Vec3f *in, Vec3f *out);
 extern void render_matrix_rotate_zyx(void *matrix, s32 x, s32 y, s32 z);
 extern void render_matrix_scale(void *matrix, f32 x, f32 y, f32 z);
 extern void render_matrix_translate(void *matrix, f32 x, f32 y, f32 z);
@@ -85,7 +80,7 @@ extern void render_matrix_pop(void);
 extern void render_matrix_push(void);
 extern void *memset(void *destination, s32 value, u32 size);
 
-void box_corners_sort_twin(Fn801C7A2CRecord *records);
+void box_corners_sort_twin(Vec3f *records);
 void *collision_list_from_tree(Node *parent);
 
 /* --- 0x801C7A2C: sort a box's eight corners into the canonical order (twin) --- */
@@ -107,9 +102,9 @@ void *collision_list_from_tree(Node *parent);
  * Side effects: reorders the points.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void box_corners_sort_twin(Fn801C7A2CRecord *records)
+void box_corners_sort_twin(Vec3f *records)
 {
-    Fn801C7A2CRecord temp[7];
+    Vec3f temp[7];
     s32 i;
     s32 j;
 
@@ -170,7 +165,7 @@ void box_corners_sort_twin(Fn801C7A2CRecord *records)
  * list.
  */
 
-static inline void fn_801C7D0C_box(Box *box, Fn801C7A2CRecord *points)
+static inline void fn_801C7D0C_box(Box *box, Vec3f *points)
 {
     s32 i;
 
@@ -189,9 +184,9 @@ void *collision_list_from_tree(Node *parent)
     s32 one;
     s32 two;
     Node *node;
-    Fn801C7A2CRecord center;
-    Fn801C7A2CRecord points[9];
-    Fn801C7A2CRecord endpoint;
+    Vec3f center;
+    Vec3f points[9];
+    Vec3f endpoint;
     u8 *cursor;
     s16 *attribute;
     u32 kind;

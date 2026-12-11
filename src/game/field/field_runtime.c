@@ -7,6 +7,10 @@
 #include "pad_record.h"
 #include "character_record.h"
 #include "game_progress.h"
+#include "vec3f.h"
+#include "field_actor.h"
+#include "field_queued_sprite_groups.h"
+#include "field_lookup.h"
 
 typedef signed int s32;
 typedef float f32;
@@ -16,23 +20,14 @@ typedef signed short s16;
 typedef unsigned short u16;
 typedef signed char s8;
 typedef double f64;
-struct RouteObject;
 
-typedef struct Fn800FF218Effect {
-    char pad_00[0x1C];
-    f32 scale_1C;
-    f32 rate_20;
-    f32 offset_24;
-    s32 kind_28;
-} Fn800FF218Effect;
-
-typedef struct Fn800FF348Entry {
+typedef struct FieldSpriteGroupQueueEntry {
     u8 payload[0x1C];
     f32 first;
     f32 second;
     f32 third;
     s32 value;
-} Fn800FF348Entry;
+} FieldSpriteGroupQueueEntry;
 
 typedef struct RouteWarpSubState {
     u8 pad_00[0x28];
@@ -50,10 +45,10 @@ typedef struct RouteWarpState {
     unsigned int sub_1B8 /* guest address: RouteWarpSubState * */;
 } RouteWarpState;
 
-typedef struct RouteWarpSubState_800FF908 {
+typedef struct WarpSavePlayerPoseRouteWarpSubState {
     u8 pad_00[0x2A];
     u16 value_2A;
-} RouteWarpSubState_800FF908;
+} WarpSavePlayerPoseRouteWarpSubState;
 
 typedef struct RouteWarpMenuState {
     s32 previous_route_id_00;
@@ -62,11 +57,11 @@ typedef struct RouteWarpMenuState {
     u8 pad_09[0xB];
 } RouteWarpMenuState;
 
-typedef struct RouteWarpMenuState_800FFB24 {
+typedef struct RouteWarpMenuRouteWarpMenuState {
     s32 previous_route_id_00;
     s32 route_id_04;
     u8 route_letter_08;
-} RouteWarpMenuState_800FFB24;
+} RouteWarpMenuRouteWarpMenuState;
 
 typedef struct RouteInput {
     s8 letter_down_00;
@@ -93,22 +88,16 @@ typedef struct RouteLookup {
 
 typedef struct RouteWarpMenuState_80100150 RouteWarpMenuState_80100150;
 
-typedef struct RouteWarpParserRuntime {
-    s32 pad_00;
-    void *block_04;
-    void* pending_08;
-} RouteWarpParserRuntime;
-
-typedef struct Fn801004C4Record {
+typedef struct WarpHeadNameParseRecord {
     s32 first_00;
     s32 second_04;
     s8 letter_08;
-} Fn801004C4Record;
+} WarpHeadNameParseRecord;
 
 typedef struct {
     u32 count;
     GuestPtr entries;
-} Fn801005F8Table;
+} FieldRecordFindKeyTable;
 
 typedef struct RouteTask {
     u8 pad_00[0x19];
@@ -117,16 +106,10 @@ typedef struct RouteTask {
     void* route_24;
 } RouteTask;
 
-typedef struct RouteObject RouteObject;
 typedef struct RouteCleanupTask {
     u8 pad_00[0x24];
-    RouteObject* route_24;
+    FieldActor* route_24;
 } RouteCleanupTask;
-
-typedef struct RouteInitial {
-    u8 pad_00[0x100];
-    GuestPtr field_100;
-} RouteInitial;
 
 typedef struct RouteBackref {
     u8 pad_00[0x38];
@@ -134,35 +117,12 @@ typedef struct RouteBackref {
     u8 active_3C;
 } RouteBackref;
 
-typedef struct RouteObject {
-    u8 pad_00[0x100];
-    GuestPtr field_100;
-    u8 pad_104[0xB8];
-    GuestPtr resource_1BC;
-    u8 pad_1C0[0x8];
-    GuestPtr backref_1C8;
-} RouteObject;
-
-typedef struct RouteObject_8010085C RouteObject_8010085C;
-typedef struct RouteTask_8010085C {
+typedef struct MapDrawModHandlerRouteTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    RouteObject_8010085C* route_24;
-} RouteTask_8010085C;
-
-typedef struct RouteObject_8010085C {
-    u8 pad_00[0x1BC];
-    GuestPtr resource_1BC;
-    u8 pad_1C0[0x8];
-    GuestPtr backref_1C8;
-} RouteObject_8010085C;
-
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
+    FieldActor* route_24;
+} MapDrawModHandlerRouteTask;
 
 typedef struct RoutePath {
     u8 pad_00[0x4];
@@ -180,7 +140,7 @@ typedef struct RouteNameBlock {
     char name_24[1];
 } RouteNameBlock;
 
-typedef struct RouteObject_8010092C {
+typedef struct FieldRouteDefaultHandlerRouteObject {
     u8 pad_00[0xB4];
     Vec3f vec_B4;
     Vec3f vec_C0;
@@ -194,48 +154,48 @@ typedef struct RouteObject_8010092C {
     GuestPtr resource_1BC;
     u8 pad_1C0[0x8];
     GuestPtr name_block_1C8;
-} RouteObject_8010092C;
+} FieldRouteDefaultHandlerRouteObject;
 
-typedef struct RouteTask_8010092C {
+typedef struct FieldRouteDefaultHandlerRouteTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    RouteObject_8010092C* route_24;
-} RouteTask_8010092C;
+    FieldRouteDefaultHandlerRouteObject* route_24;
+} FieldRouteDefaultHandlerRouteTask;
 
-typedef struct RouteBackref_80100AA4 {
+typedef struct StageDefaultHandlerRouteBackref {
     u8 pad_00[0x38];
-    unsigned int task_38 /* guest address: RouteTask_8010085C * */;
+    unsigned int task_38 /* guest address: MapDrawModHandlerRouteTask * */;
     u8 active_3C;
-} RouteBackref_80100AA4;
+} StageDefaultHandlerRouteBackref;
 
-typedef struct RouteObject_80100AA4 {
+typedef struct StageDefaultHandlerRouteObject {
     u8 pad_00[0x1BC];
     unsigned int resource_1BC /* guest address: void * */;
     u8 pad_1C0[0x8];
-    unsigned int backref_1C8 /* guest address: RouteBackref_80100AA4 * */;
-} RouteObject_80100AA4;
+    unsigned int backref_1C8 /* guest address: StageDefaultHandlerRouteBackref * */;
+} StageDefaultHandlerRouteObject;
 
-typedef struct RouteTask_80100AA4 {
+typedef struct StageDefaultHandlerRouteTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    RouteObject_80100AA4* route_24;
-} RouteTask_80100AA4;
+    StageDefaultHandlerRouteObject* route_24;
+} StageDefaultHandlerRouteTask;
 
-typedef struct RouteTask_80100B74 {
+typedef struct RouteTaskReleaseRouteTask {
     u8 pad_00[0x24];
-    RouteObject_80100AA4* route_24;
-} RouteTask_80100B74;
+    StageDefaultHandlerRouteObject* route_24;
+} RouteTaskReleaseRouteTask;
 
-typedef struct RouteObject_80100BF8 RouteObject_80100BF8;
-typedef struct RouteTask_80100BF8 {
+typedef struct SpawnedTaskInitObjectRouteObject SpawnedTaskInitObjectRouteObject;
+typedef struct SpawnedTaskInitObjectRouteTask {
     void* callback_00;
     u8 pad_04[0x20];
-    RouteObject_80100BF8* route_24;
-} RouteTask_80100BF8;
+    SpawnedTaskInitObjectRouteObject* route_24;
+} SpawnedTaskInitObjectRouteTask;
 
-typedef struct RouteObject_80100BF8 {
+typedef struct SpawnedTaskInitObjectRouteObject {
     u8 pad_000[0x4];
     u32 field_004;
     u8 pad_008[0x24];
@@ -264,7 +224,7 @@ typedef struct RouteObject_80100BF8 {
     u32 field_17C;
     u8 pad_180[0x48];
     GuestPtr backref_1C8;
-} RouteObject_80100BF8;
+} SpawnedTaskInitObjectRouteObject;
 
 typedef struct RouteBackrefOption {
     s32 count_00;
@@ -279,7 +239,7 @@ typedef struct RouteBackrefResource {
     GuestPtr field_04;
 } RouteBackrefResource;
 
-typedef struct RouteBackref_80100BF8 {
+typedef struct SpawnedTaskInitObjectRouteBackref {
     u8 pad_00[0x4];
     u32 field_04;
     u8 pad_08[0x8];
@@ -299,29 +259,29 @@ typedef struct RouteBackref_80100BF8 {
     float field_5C;
     float field_60;
     float field_64;
-} RouteBackref_80100BF8;
+} SpawnedTaskInitObjectRouteBackref;
 
 typedef struct RouteTask_80100E10 RouteTask_80100E10;
 
 typedef struct RouteBackref_80100E10 RouteBackref_80100E10;
 
-typedef struct RouteObject_80100E68 {
+typedef struct FieldRecordSpawnObjectRouteObject {
     u8 pad_000[0x1CC];
     GuestPtr owner_1CC;
-} RouteObject_80100E68;
+} FieldRecordSpawnObjectRouteObject;
 
-typedef struct RouteTask_80100E68 {
+typedef struct FieldRecordSpawnObjectRouteTask {
     void *callback_00;
     u8 pad_04[0x20];
-    RouteObject_80100E68 *route_24;
-} RouteTask_80100E68;
+    FieldRecordSpawnObjectRouteObject *route_24;
+} FieldRecordSpawnObjectRouteTask;
 
-typedef struct RouteRecord_80100E68 {
+typedef struct FieldRecordSpawnObjectRouteRecord {
     u8 pad_00[4];
     u32 number_04;
     u8 pad_08[0x1C];
     s8 name_24[0x44];
-} RouteRecord_80100E68;
+} FieldRecordSpawnObjectRouteRecord;
 
 typedef struct RouteOwner {
     u8 pad_00[4];
@@ -335,37 +295,37 @@ typedef struct RouteScript {
 
 typedef struct RouteBackrefTable RouteBackrefTable;
 
-typedef struct Fn80101158State {
+typedef struct FieldModeTeardownState {
     char pad_00[0x0C];
     GuestPtr field_0C;
     GuestPtr field_10;
-} Fn80101158State;
+} FieldModeTeardownState;
 
-typedef struct Fn80101264State {
+typedef struct FieldModeSetupState {
     s32 field_00;
     s32 route_id_04;
     s8 route_letter_08;
     u8 pad_09[0xB];
-} Fn80101264State;
+} FieldModeSetupState;
 
-typedef struct Fn801015ACStage {
+typedef struct StageHandlerFindStage {
     s32 kind_00;
     s32 number_04;
     s8 variant_08;
     u8 pad_09[0xB];
-} Fn801015ACStage;
+} StageHandlerFindStage;
 
-typedef struct Fn801015ACFlags {
+typedef struct StageHandlerFindFlags {
     u8 pad_00[0xC8];
     u32 flags_C8;
-} Fn801015ACFlags;
+} StageHandlerFindFlags;
 
-typedef struct Fn801015ACOptions {
+typedef struct StageHandlerFindOptions {
     u8 pad_00[6];
     u8 slot_06;
     u8 pad_07[0x11];
     s8 busy_18;
-} Fn801015ACOptions;
+} StageHandlerFindOptions;
 
 typedef struct QueryParams {
     s8 enabled;
@@ -389,17 +349,6 @@ typedef struct RouteCompanion {
     u16 route_id;
 } RouteCompanion;
 
-typedef struct Route {
-    u8 pad_00[0x38];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad_44[4];
-    s32 index;
-    u8 pad_4C[0x16C];
-    GuestPtr companion;
-} Route;
-
 typedef struct GlobalFlags {
     u8 pad_00[0x88];
     s32 flags;
@@ -411,40 +360,30 @@ _Static_assert(__builtin_offsetof(RouteTask, route_24) == 0x28, "task slot 0 is 
 _Static_assert(__builtin_offsetof(RouteCleanupTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(__builtin_offsetof(RouteBackref, task_38) == 0x38, "record task slot is retail +0x38");
 _Static_assert(__builtin_offsetof(RouteBackref, active_3C) == 0x3C, "record active byte is retail +0x3C");
-_Static_assert(__builtin_offsetof(RouteInitial, field_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(RouteObject, field_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(RouteObject, resource_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
-_Static_assert(__builtin_offsetof(RouteObject, backref_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(RouteObject) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(RouteTask_8010085C, state_19) == 0x19, "task state stays at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(RouteTask_8010085C, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(RouteObject_8010085C, resource_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
-_Static_assert(__builtin_offsetof(RouteObject_8010085C, backref_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(RouteObject_8010085C) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(RouteTask_8010092C, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(RouteObject_8010092C, path_E8) == 0x0E8, "actor path slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(RouteObject_8010092C, frame_18C) == 0x18C, "actor frame is retail +0x18C");
-_Static_assert(__builtin_offsetof(RouteObject_8010092C, resource_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
-_Static_assert(__builtin_offsetof(RouteObject_8010092C, name_block_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(RouteObject_8010092C) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(RouteTask_80100BF8, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(RouteObject_80100BF8, field_004) == 0x004, "actor +0x04 keeps its retail offset");
-_Static_assert(__builtin_offsetof(RouteObject_80100BF8, field_02C) == 0x02C, "actor +0x2C keeps its retail offset");
-_Static_assert(__builtin_offsetof(RouteObject_80100BF8, field_0E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(RouteObject_80100BF8, field_0E8) == 0x0E8, "actor motion slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(RouteObject_80100BF8, field_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(RouteObject_80100BF8, field_17C) == 0x17C, "actor +0x17C keeps its retail offset");
-_Static_assert(__builtin_offsetof(RouteObject_80100BF8, backref_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(RouteObject_80100BF8) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(RouteBackref_80100BF8) == 0x68, "field records are 0x68 bytes");
-_Static_assert(sizeof(RouteRecord_80100E68) == 0x68, "field records are 0x68 bytes");
-_Static_assert(__builtin_offsetof(RouteObject_80100E68, owner_1CC) == 0x1CC, "actor owner slot is retail +0x1CC");
-_Static_assert(sizeof(RouteObject_80100E68) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(RouteTask_80100E68, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(sizeof(Fn80101158State) == 0x14, "the stage state keeps its retail 0x14 bytes");
+_Static_assert(__builtin_offsetof(MapDrawModHandlerRouteTask, state_19) == 0x19, "task state stays at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(MapDrawModHandlerRouteTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(FieldRouteDefaultHandlerRouteTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(FieldRouteDefaultHandlerRouteObject, path_E8) == 0x0E8, "actor path slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(FieldRouteDefaultHandlerRouteObject, frame_18C) == 0x18C, "actor frame is retail +0x18C");
+_Static_assert(__builtin_offsetof(FieldRouteDefaultHandlerRouteObject, resource_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
+_Static_assert(__builtin_offsetof(FieldRouteDefaultHandlerRouteObject, name_block_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(FieldRouteDefaultHandlerRouteObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SpawnedTaskInitObjectRouteTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(SpawnedTaskInitObjectRouteObject, field_004) == 0x004, "actor +0x04 keeps its retail offset");
+_Static_assert(__builtin_offsetof(SpawnedTaskInitObjectRouteObject, field_02C) == 0x02C, "actor +0x2C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SpawnedTaskInitObjectRouteObject, field_0E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(SpawnedTaskInitObjectRouteObject, field_0E8) == 0x0E8, "actor motion slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(SpawnedTaskInitObjectRouteObject, field_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(SpawnedTaskInitObjectRouteObject, field_17C) == 0x17C, "actor +0x17C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SpawnedTaskInitObjectRouteObject, backref_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(SpawnedTaskInitObjectRouteObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(SpawnedTaskInitObjectRouteBackref) == 0x68, "field records are 0x68 bytes");
+_Static_assert(sizeof(FieldRecordSpawnObjectRouteRecord) == 0x68, "field records are 0x68 bytes");
+_Static_assert(__builtin_offsetof(FieldRecordSpawnObjectRouteObject, owner_1CC) == 0x1CC, "actor owner slot is retail +0x1CC");
+_Static_assert(sizeof(FieldRecordSpawnObjectRouteObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(FieldRecordSpawnObjectRouteTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(FieldModeTeardownState) == 0x14, "the stage state keeps its retail 0x14 bytes");
 _Static_assert(sizeof(RuntimeWork) == 0x14, "the stage state keeps its retail 0x14 bytes");
-_Static_assert(__builtin_offsetof(Route, companion) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(sizeof(Route) <= 0x270, "the actor payload is 0x270 bytes");
 
 extern char lbl_802B2308[];
 extern char lbl_802B2328[];
@@ -468,7 +407,7 @@ extern u8 field_stage_path[];
 extern s32 saved_pose_values[];
 extern f32 saved_pose_coords[];
 extern char field_persistent_state[];
-extern Fn801015ACOptions script_byte_variables;
+extern StageHandlerFindOptions script_byte_variables;
 extern u32 event_flag_bits[];
 extern RouteInput pad_button_hold_frames[];
 extern RouteWarpMenuState party_route;
@@ -534,9 +473,9 @@ extern void encounter_transition_set_render_state(void);
 extern s32 encounter_scheduler_step(void);
 extern void encounter_files_release(void);
 extern void encounter_files_load(void);
-extern void route_task_release_models(RouteTask_8010092C *task);
-extern void object_textures_register(RouteObject_8010092C* route);
-extern void* field_record_model_textures(void** out, RouteBackref_80100BF8* backref, s32 index);
+extern void route_task_release_models(FieldRouteDefaultHandlerRouteTask *task);
+extern void object_textures_register(FieldRouteDefaultHandlerRouteObject* route);
+extern void* field_record_model_textures(void** out, SpawnedTaskInitObjectRouteBackref* backref, s32 index);
 extern s32 board_tiles_pending(void);
 extern s32 world_cell_files_ready(void);
 extern void world_cell_files_request(void);
@@ -545,7 +484,7 @@ extern s32 stage_is_open_sky(void);
 extern void field_record_table_free(void);
 extern void field_message_merge_pending(void);
 extern void field_message_queue_allocate(s32 arg0);
-extern int fade_layer_object_shown(struct RouteObject *object);
+extern int fade_layer_object_shown(struct FieldActor *object);
 extern void fade_layer_set_target_id(int value);
 extern void fade_layer_set_floats(float first, float second);
 extern void fade_layer_set_colour(void *arg0);
@@ -556,7 +495,7 @@ extern void fade_layer_reset(void);
 extern void minimap_toggle_on_start(void);
 extern void minimap_clear_dirty_flags(void);
 extern void field_owner_table_reset(void);
-extern RouteWarpParserRuntime* field_data_find_node(char *path);
+extern LookupNode* field_data_find_node(char *path);
 extern void field_data_registry_drain(void);
 extern void field_data_table_reset(void);
 extern void field_data_release_path(char* path);
@@ -576,7 +515,7 @@ extern void ship_route_transition_release(void);
 extern void ship_route_transition_task_create(void);
 extern s32 ship_shared_object_finalise_when_ready(void);
 extern void ship_route_warp_load(void);
-extern void ship_crew_entry_register(RouteTask_80100BF8* task);
+extern void ship_crew_entry_register(SpawnedTaskInitObjectRouteTask* task);
 extern void ship_battle_clock_step(void);
 extern void ship_route_mode_select_and_update(void);
 extern void ship_route_timeline_frame(void);
@@ -603,9 +542,9 @@ extern void fade_request_step_flag(void);
 extern void fade_restart_with_idle_dimmer(void);
 extern void file_path_join_or_split(char* path, char* parent, char* basename);
 extern s32 file_exists_on_disc(char *text);
-extern void sprite_group_draw_quads_state_default(Fn800FF218Effect *effect, s32 a, s32 b, s32 c, f32 scale, f32 x, f32 y, f32 offset);
-extern void sprite_group_draw_quads_state2_default(Fn800FF218Effect *effect, s32 a, s32 b, s32 c, f32 scale, f32 x, f32 y, f32 offset);
-extern void sprite_group_emit_menu_fourth(Fn800FF218Effect *effect, s32 a, s32 b, f32 scale, f32 x, f32 y, f32 offset);
+extern void sprite_group_draw_quads_state_default(FieldQueuedSpriteGroups *effect, s32 a, s32 b, s32 c, f32 scale, f32 x, f32 y, f32 offset);
+extern void sprite_group_draw_quads_state2_default(FieldQueuedSpriteGroups *effect, s32 a, s32 b, s32 c, f32 scale, f32 x, f32 y, f32 offset);
+extern void sprite_group_emit_menu_fourth(FieldQueuedSpriteGroups *effect, s32 a, s32 b, f32 scale, f32 x, f32 y, f32 offset);
 extern s32 rumble_stop_and_clear(s32);
 extern s32 rumble_apply_packet(s32, s8 *);
 extern s32 rumble_channel_available(s32 value);
@@ -625,9 +564,9 @@ extern void arena_free_all_list1(void);
 extern void arena_free_all_list0(void);
 extern void text_queue_at_position(s32 arg0, s32 arg1, char *text);
 extern void text_reset_display_state(void);
-extern void route_object_draw_plain_wrapped(RouteObject_8010092C* route);
-extern void route_object_draw_deferred_state(RouteObject* route);
-extern void route_object_draw_deferred_fog(RouteObject_8010085C* route);
+extern void route_object_draw_plain_wrapped(FieldRouteDefaultHandlerRouteObject* route);
+extern void route_object_draw_deferred_state(FieldActor* route);
+extern void route_object_draw_deferred_fog(FieldActor* route);
 extern void actor_draw_init_float_records(void);
 extern void motion_drive_targets_from_path(RoutePath* path, Vec3f* current, f32 frame, Vec3f* next);
 extern void party_refresh_summary(void);
@@ -654,7 +593,7 @@ extern void sound_track_release_until(s32);
 extern void sound_bank_load_and_wait(char *text);
 extern void collision_list_update_world(RouteResource* resource);
 extern void collision_list_unlink(void* resource);
-extern void collision_list_build_attach(RouteBackref_80100BF8* backref, RouteObject_80100BF8* route);
+extern void collision_list_build_attach(SpawnedTaskInitObjectRouteBackref* backref, SpawnedTaskInitObjectRouteObject* route);
 extern void collision_pools_release(void);
 extern void collision_pool_table_reset(void);
 extern void task_release(void *arg0);
@@ -704,23 +643,23 @@ void warp_request_stage_unparsed(char* route_name);
 s32 named_file_take_if_loaded(char *path);
 void field_data_unload_base_name(char* path);
 void* named_file_request(char* route);
-void warp_head_name_parse(Fn801004C4Record *record, s8 *cursor);
-void* field_record_find_key(Fn801005F8Table* table, u32 key);
-void* field_record_find_id(Fn801005F8Table* table, u32 key);
+void warp_head_name_parse(WarpHeadNameParseRecord *record, s8 *cursor);
+void* field_record_find_key(FieldRecordFindKeyTable* table, u32 key);
+void* field_record_find_id(FieldRecordFindKeyTable* table, u32 key);
 void* stage_block_find_or_allocate(u32 entry_id, u32 size);
-int route_object_shown(RouteObject *object);
+int route_object_shown(FieldActor *object);
 void route_object_fade_set_floats(float first, float second);
 void route_object_fade_set_colour(void *arg0);
 void route_object_fade_set_mode(int arg0_wide);
 void route_object_fade_set_active(int arg0_wide);
 void plain_route_object_task(RouteTask* task);
-void map_draw_mod_handler(RouteTask_8010085C* task);
-void field_route_default_handler(RouteTask_8010092C* task);
-void stage_default_handler(RouteTask_80100AA4* task);
-void route_task_release(RouteTask_80100B74* task);
-RouteTask_80100BF8* spawned_task_init_object(RouteTask_80100BF8* task, int selector_wide, RouteBackref_80100BF8* backref);
+void map_draw_mod_handler(MapDrawModHandlerRouteTask* task);
+void field_route_default_handler(FieldRouteDefaultHandlerRouteTask* task);
+void stage_default_handler(StageDefaultHandlerRouteTask* task);
+void route_task_release(RouteTaskReleaseRouteTask* task);
+SpawnedTaskInitObjectRouteTask* spawned_task_init_object(SpawnedTaskInitObjectRouteTask* task, int selector_wide, SpawnedTaskInitObjectRouteBackref* backref);
 RouteTask_80100E10* route_task_spawn_with_object(void* allocator, void* kind, int selector_wide, RouteBackref_80100E10* backref);
-RouteTask_80100E68 *field_record_spawn_object(RouteTask_80100E68 *task, void *allocator, s32 selector, RouteOwner *owner);
+FieldRecordSpawnObjectRouteTask *field_record_spawn_object(FieldRecordSpawnObjectRouteTask *task, void *allocator, s32 selector, RouteOwner *owner);
 RouteTask_80100E10* route_script_spawn_into(RouteTask_80100E10* task, s32 selector, RouteBackrefTable* table);
 RouteTask_80100E10* route_script_spawn_new(void* allocator, s32 selector, RouteBackrefTable* table);
 int sound_bank_mode_get(void);
@@ -749,27 +688,27 @@ void field_queued_sprites_draw(void)
 {
     s32 i;
     char *entry;
-    Fn800FF218Effect *effect;
+    FieldQueuedSpriteGroups *effect;
 
     if (reset_in_progress != 0) {
         return;
     }
     field_quads_sort_and_draw();
-    if ((*(char * *)&field_queued_menu_nodes) == 0 || (*(Fn800FF218Effect * *)&field_queued_sprite_groups) == 0) {
+    if ((*(char * *)&field_queued_menu_nodes) == 0 || (*(FieldQueuedSpriteGroups * *)&field_queued_sprite_groups) == 0) {
         return;
     }
     entry = (*(char * *)&field_queued_menu_nodes);
     for (i = 0; i < (*(s32 *)&field_queued_menu_node_count); entry += 0xC0, i++) {
         menu_node_draw_sprite_layers(entry);
     }
-    effect = (*(Fn800FF218Effect * *)&field_queued_sprite_groups);
+    effect = (*(FieldQueuedSpriteGroups * *)&field_queued_sprite_groups);
     for (i = 0; i < (*(s32 *)&field_queued_sprite_group_count); effect++, i++) {
-        if (effect->kind_28 == 0) {
-            sprite_group_draw_quads_state2_default(effect, 0, 0, 1, effect->scale_1C, 0.0f, 1.0f, effect->offset_24);
-        } else if (effect->kind_28 == 1) {
-            sprite_group_draw_quads_state_default(effect, 0, 0, 1, effect->scale_1C, 0.0f, effect->rate_20, effect->offset_24);
+        if (effect->kind == 0) {
+            sprite_group_draw_quads_state2_default(effect, 0, 0, 1, effect->scale, 0.0f, 1.0f, effect->offset);
+        } else if (effect->kind == 1) {
+            sprite_group_draw_quads_state_default(effect, 0, 0, 1, effect->scale, 0.0f, effect->rate, effect->offset);
         } else {
-            sprite_group_emit_menu_fourth(effect, 0, 1, effect->scale_1C, 0.0f, 1.0f, effect->offset_24);
+            sprite_group_emit_menu_fourth(effect, 0, 1, effect->scale, 0.0f, 1.0f, effect->offset);
         }
     }
     (*(s32 *)&field_queued_menu_node_count) = 0;
@@ -791,10 +730,10 @@ void field_queued_sprites_draw(void)
 void field_sprite_group_queue(const void *source, s32 value,
                  f32 first, f32 second, f32 third)
 {
-    Fn800FF348Entry *entry;
+    FieldSpriteGroupQueueEntry *entry;
 
-    if (reset_in_progress == 0 && (*(Fn800FF348Entry * *)&field_queued_sprite_groups) != 0) {
-        entry = &(*(Fn800FF348Entry * *)&field_queued_sprite_groups)[(*(s32 *)&field_queued_sprite_group_count)];
+    if (reset_in_progress == 0 && (*(FieldSpriteGroupQueueEntry * *)&field_queued_sprite_groups) != 0) {
+        entry = &(*(FieldSpriteGroupQueueEntry * *)&field_queued_sprite_groups)[(*(s32 *)&field_queued_sprite_group_count)];
         memcpy(entry, source, 0x1C);
         entry->first = first;
         entry->second = second;
@@ -1095,7 +1034,7 @@ void warp_save_player_pose(void) {
         saved_pose_values[1] = state->values_44[1];
         saved_pose_values[2] = state->values_44[2];
         if (state->sub_1B8 != 0) {
-            saved_pose_floors[0] = ((RouteWarpSubState_800FF908 *)skies_host_address(state->sub_1B8))->value_2A;
+            saved_pose_floors[0] = ((WarpSavePlayerPoseRouteWarpSubState *)skies_host_address(state->sub_1B8))->value_2A;
         } else {
             saved_pose_floors[0] = -1;
         }
@@ -1108,7 +1047,7 @@ void warp_save_player_pose(void) {
         saved_pose_values[4] = state->values_44[1];
         saved_pose_values[5] = state->values_44[2];
         if (state->sub_1B8 != 0) {
-            saved_pose_floors[1] = ((RouteWarpSubState_800FF908 *)skies_host_address(state->sub_1B8))->value_2A;
+            saved_pose_floors[1] = ((WarpSavePlayerPoseRouteWarpSubState *)skies_host_address(state->sub_1B8))->value_2A;
         } else {
             saved_pose_floors[1] = -1;
         }
@@ -1221,12 +1160,12 @@ s32 route_warp_menu(void) {
     controller = pad_record_table[active_pad_index];
     if ((controller->pressed & 0x1000) != 0) {
         fn_8025CB24(text, messages + 0x5C, field_directory,
-                    (*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04, *(s8 *)&(*(RouteWarpMenuState_800FFB24 *)&party_route).route_letter_08);
+                    (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04, *(s8 *)&(*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_letter_08);
         if (file_exists_on_disc(text) != 1) {
             found = 0;
         } else {
             fn_8025CB24(text, messages + 0x6C, field_directory,
-                        (*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04, *(s8 *)&(*(RouteWarpMenuState_800FFB24 *)&party_route).route_letter_08);
+                        (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04, *(s8 *)&(*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_letter_08);
             if (file_exists_on_disc(text) != 1) {
                 found = 0;
             } else {
@@ -1235,7 +1174,7 @@ s32 route_warp_menu(void) {
         }
 
         if (found == 1) {
-            if ((*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04 >= 500 && (*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04 < 600) {
+            if ((*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04 >= 500 && (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04 < 600) {
                 sound_bank_load_and_wait(messages + 0x7C);
             }
 
@@ -1294,46 +1233,46 @@ s32 route_warp_menu(void) {
         sound_effect_play(0xE, 1, 3);
     }
 
-    (*(RouteWarpMenuState_800FFB24 *)&party_route).previous_route_id_00 = (*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04;
+    (*(RouteWarpMenuRouteWarpMenuState *)&party_route).previous_route_id_00 = (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04;
     controller = pad_record_table[active_pad_index];
     if ((controller->pressed & 0x200) != 0) {
-        (*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04 = 0;
-        (*(RouteWarpMenuState_800FFB24 *)&party_route).route_letter_08 = 'a';
+        (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04 = 0;
+        (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_letter_08 = 'a';
     }
 
     if ((controller->pressed & 0x40) != 0 ||
         pad_button_hold_frames[active_pad_index].route_page_up_06 > 10) {
-        (*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04 += 100;
+        (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04 += 100;
     }
     if ((controller->pressed & 0x20) != 0 ||
         pad_button_hold_frames[active_pad_index].route_page_down_05 > 10) {
-        (*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04 -= 100;
+        (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04 -= 100;
     }
     if (pad_button_hold_frames[active_pad_index].route_up_03 > 25) {
-        (*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04 += 5;
+        (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04 += 5;
     } else if ((controller->pressed & 8) != 0 ||
                pad_button_hold_frames[active_pad_index].route_up_03 > 10) {
-        (*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04++;
+        (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04++;
     }
     if (pad_button_hold_frames[active_pad_index].route_down_02 > 25) {
-        (*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04 -= 5;
+        (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04 -= 5;
     } else if ((controller->pressed & 4) != 0 ||
                pad_button_hold_frames[active_pad_index].route_down_02 > 10) {
-        (*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04--;
+        (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04--;
     }
 
-    if ((*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04 < 0) {
-        (*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04 += 600;
-    } else if ((*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04 > 599) {
-        (*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04 -= 599;
+    if ((*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04 < 0) {
+        (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04 += 600;
+    } else if ((*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04 > 599) {
+        (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04 -= 599;
     }
 
-    if ((s8)(*(RouteWarpMenuState_800FFB24 *)&party_route).route_letter_08 < 'a' ||
-        (s8)(*(RouteWarpMenuState_800FFB24 *)&party_route).route_letter_08 > 'z') {
-        (*(RouteWarpMenuState_800FFB24 *)&party_route).route_letter_08 = 'a';
+    if ((s8)(*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_letter_08 < 'a' ||
+        (s8)(*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_letter_08 > 'z') {
+        (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_letter_08 = 'a';
     }
 
-    found = (s8)((*(RouteWarpMenuState_800FFB24 *)&party_route).route_letter_08 - 'a');
+    found = (s8)((*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_letter_08 - 'a');
     if (pad_button_hold_frames[active_pad_index].letter_up_01 > 25) {
         found += 5;
     } else if ((controller->pressed & 2) != 0 ||
@@ -1352,17 +1291,17 @@ s32 route_warp_menu(void) {
     } else if ((s8)found > 25) {
         found = (s8)(found - 26);
     }
-    (*(RouteWarpMenuState_800FFB24 *)&party_route).route_letter_08 = (u8)(found + 'a');
-    (*(RouteWarpMenuState_800FFB24 *)&party_route).previous_route_id_00 = (*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04;
+    (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_letter_08 = (u8)(found + 'a');
+    (*(RouteWarpMenuRouteWarpMenuState *)&party_route).previous_route_id_00 = (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04;
 
     debug_text_set_glyph_size(0x10);
-    debug_format_lines(0xA000A, messages + 0x90, (*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04,
-                *(s8 *)&(*(RouteWarpMenuState_800FFB24 *)&party_route).route_letter_08);
+    debug_format_lines(0xA000A, messages + 0x90, (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04,
+                *(s8 *)&(*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_letter_08);
 
     found = 0;
     lookup_count = warp_menu_entry_count();
-    route_letter = (s8)(*(RouteWarpMenuState_800FFB24 *)&party_route).route_letter_08;
-    route_id = (*(RouteWarpMenuState_800FFB24 *)&party_route).route_id_04;
+    route_letter = (s8)(*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_letter_08;
+    route_id = (*(RouteWarpMenuRouteWarpMenuState *)&party_route).route_id_04;
     lookup = route_names;
     for (lookup_index = 0; (s16)lookup_index < lookup_count; lookup_index++) {
         match = &lookup[lookup_index];
@@ -1510,7 +1449,7 @@ void warp_request_stage_unparsed(char* route_name) {
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 s32 named_file_take_if_loaded(char *path) {
-    RouteWarpParserRuntime* parser;
+    LookupNode* parser;
 
     parser = field_data_find_node(path);
     if (parser == 0) {
@@ -1584,7 +1523,7 @@ void* named_file_request(char* route) {
  * Side effects: writes the record.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void warp_head_name_parse(Fn801004C4Record *record, s8 *cursor)
+void warp_head_name_parse(WarpHeadNameParseRecord *record, s8 *cursor)
 {
     s8 *messages = ((s8 *)&lbl_802B2308);
     s8 *text = cursor;
@@ -1623,7 +1562,7 @@ void warp_head_name_parse(Fn801004C4Record *record, s8 *cursor)
 
 /* Linear search of the 0x68-byte map entries for the id word at +0x04 equal
    to (u16)key; returns the entry or null. */
-void* field_record_find_key(Fn801005F8Table* table, u32 key) {
+void* field_record_find_key(FieldRecordFindKeyTable* table, u32 key) {
     s32 count = table->count;
     u32 target = (u16)key;
     u8* entry = HOST(table->entries);
@@ -1655,7 +1594,7 @@ void* field_record_find_key(Fn801005F8Table* table, u32 key) {
 
 /* Finds the map entry whose +0x00 id equals (u16)key: tries entries[key]
    first, then a linear search. Only runs when key < count. */
-void* field_record_find_id(Fn801005F8Table* table, u32 key) {
+void* field_record_find_id(FieldRecordFindKeyTable* table, u32 key) {
     s32 count = table->count;
     u32 target = (unsigned short)key;
 
@@ -1729,7 +1668,7 @@ void* stage_block_find_or_allocate(u32 entry_id, u32 size) {
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int route_object_shown(RouteObject *object) {
+int route_object_shown(FieldActor *object) {
     return fade_layer_object_shown(object);
 }
 
@@ -1810,40 +1749,40 @@ void route_object_fade_set_active(int arg0_wide) {
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 void plain_route_object_task(RouteTask* task) {
-    RouteInitial* initial_route;
-    RouteObject* route;
+    FieldActor* initial_route;
+    FieldActor* route;
     RouteBackref* backref;
 
-    initial_route = (RouteInitial*)task->route_24;
+    initial_route = (FieldActor*)task->route_24;
     switch (task->state_19) {
     case 0:
     case 0xFE:
-        if (initial_route->field_100 != 0) {
-            texture_cache_register_list(HOST(initial_route->field_100));
+        if (initial_route->resource_100 != 0) {
+            texture_cache_register_list(HOST(initial_route->resource_100));
         }
         task->state_19 = 1;
         break;
     case 1:
-        route_object_draw_deferred_state((RouteObject*)initial_route);
+        route_object_draw_deferred_state((FieldActor*)initial_route);
         break;
     case 0xFF:
-        if (initial_route->field_100 != 0) {
-            texture_cache_release_list(HOST(initial_route->field_100), 0);
+        if (initial_route->resource_100 != 0) {
+            texture_cache_release_list(HOST(initial_route->resource_100), 0);
         }
 
         route = ((RouteCleanupTask*)task)->route_24;
-        if (route->resource_1BC != 0) {
-            collision_list_unlink(HOST(route->resource_1BC));
-            arena_free_list0(HOST(route->resource_1BC));
-            route->resource_1BC = 0;
+        if (route->resource != 0) {
+            collision_list_unlink(HOST(route->resource));
+            arena_free_list0(HOST(route->resource));
+            route->resource = 0;
         }
 
         task_flag_finished_set(task);
 
-        backref = (RouteBackref *)HOST(route->backref_1C8);
+        backref = (RouteBackref *)HOST(route->input);
         if (backref != 0 && backref->task_38 == GUEST(task)) {
             backref->task_38 = 0;
-            ((RouteBackref *)HOST(route->backref_1C8))->active_3C = 0;
+            ((RouteBackref *)HOST(route->input))->active_3C = 0;
         }
         break;
     }
@@ -1868,8 +1807,8 @@ void plain_route_object_task(RouteTask* task) {
 
 /* "mapDrawMod" handler (lbl_802E2888): runs route_object_draw_deferred_fog each frame in
    state 1 and releases the route task in state 0xFF. */
-void map_draw_mod_handler(RouteTask_8010085C* task) {
-    RouteObject_8010085C* route;
+void map_draw_mod_handler(MapDrawModHandlerRouteTask* task) {
+    FieldActor* route;
     RouteBackref* backref;
 
     route = task->route_24;
@@ -1883,18 +1822,18 @@ void map_draw_mod_handler(RouteTask_8010085C* task) {
         break;
     /* Same release sequence as route_task_release. */
     case 0xFF:
-        if (route->resource_1BC != 0) {
-            collision_list_unlink(HOST(route->resource_1BC));
-            arena_free_list0(HOST(route->resource_1BC));
-            route->resource_1BC = 0;
+        if (route->resource != 0) {
+            collision_list_unlink(HOST(route->resource));
+            arena_free_list0(HOST(route->resource));
+            route->resource = 0;
         }
 
         task_flag_finished_set(task);
 
-        backref = (RouteBackref *)HOST(route->backref_1C8);
+        backref = (RouteBackref *)HOST(route->input);
         if (backref != 0 && backref->task_38 == GUEST(task)) {
             backref->task_38 = 0;
-            ((RouteBackref *)HOST(route->backref_1C8))->active_3C = 0;
+            ((RouteBackref *)HOST(route->input))->active_3C = 0;
         }
         break;
     }
@@ -1920,8 +1859,8 @@ void map_draw_mod_handler(RouteTask_8010085C* task) {
  * 0xFF releases the task (route_task_release_models).
  */
 
-void field_route_default_handler(RouteTask_8010092C* task) {
-    RouteObject_8010092C* route;
+void field_route_default_handler(FieldRouteDefaultHandlerRouteTask* task) {
+    FieldRouteDefaultHandlerRouteObject* route;
     s32 state;
     f32 zero;
 
@@ -1992,9 +1931,9 @@ done:
 
 /* Default stage handler (stage_handler_find fallback): waits for the player, then
    idles; state 0xFF releases the task as route_task_release. */
-void stage_default_handler(RouteTask_80100AA4* task) {
-    RouteObject_80100AA4* route;
-    RouteBackref_80100AA4* backref;
+void stage_default_handler(StageDefaultHandlerRouteTask* task) {
+    StageDefaultHandlerRouteObject* route;
+    StageDefaultHandlerRouteBackref* backref;
     s32 state;
 
     state = task->state_19;
@@ -2038,10 +1977,10 @@ cleanup:
 
     task_flag_finished_set(task);
 
-    backref = ((RouteBackref_80100AA4 *)skies_host_address(route->backref_1C8));
-    if (backref != 0 && ((RouteTask_80100AA4 *)skies_host_address(backref->task_38)) == task) {
+    backref = ((StageDefaultHandlerRouteBackref *)skies_host_address(route->backref_1C8));
+    if (backref != 0 && ((StageDefaultHandlerRouteTask *)skies_host_address(backref->task_38)) == task) {
         backref->task_38 = 0;
-        ((RouteBackref_80100AA4 *)skies_host_address(route->backref_1C8))->active_3C = 0;
+        ((StageDefaultHandlerRouteBackref *)skies_host_address(route->backref_1C8))->active_3C = 0;
     }
 
 done:
@@ -2052,9 +1991,9 @@ done:
 
 /* Common route task release: frees the route resource at +0x1BC, flags the
    task for removal and clears the back-reference if it points here. */
-void route_task_release(RouteTask_80100B74* task) {
-    RouteObject_80100AA4* route;
-    RouteBackref_80100AA4* backref;
+void route_task_release(RouteTaskReleaseRouteTask* task) {
+    StageDefaultHandlerRouteObject* route;
+    StageDefaultHandlerRouteBackref* backref;
 
     route = task->route_24;
     if (route->resource_1BC != 0) {
@@ -2066,10 +2005,10 @@ void route_task_release(RouteTask_80100B74* task) {
     /* Sets task flag 0x40 (remove). */
     task_flag_finished_set(task);
 
-    backref = ((RouteBackref_80100AA4 *)skies_host_address(route->backref_1C8));
-    if (backref != 0 && ((RouteTask_80100B74 *)skies_host_address(backref->task_38)) == task) {
+    backref = ((StageDefaultHandlerRouteBackref *)skies_host_address(route->backref_1C8));
+    if (backref != 0 && ((RouteTaskReleaseRouteTask *)skies_host_address(backref->task_38)) == task) {
         backref->task_38 = 0;
-        ((RouteBackref_80100AA4 *)skies_host_address(route->backref_1C8))->active_3C = 0;
+        ((StageDefaultHandlerRouteBackref *)skies_host_address(route->backref_1C8))->active_3C = 0;
     }
 }
 
@@ -2118,9 +2057,9 @@ void route_task_release(RouteTask_80100B74* task) {
  *   parameter words were surveyed over every map file of the disc on the Mac.
  */
 
-RouteTask_80100BF8* spawned_task_init_object(RouteTask_80100BF8* task, int selector_wide, RouteBackref_80100BF8* backref) {
+SpawnedTaskInitObjectRouteTask* spawned_task_init_object(SpawnedTaskInitObjectRouteTask* task, int selector_wide, SpawnedTaskInitObjectRouteBackref* backref) {
     u16 selector = (u16)selector_wide; /* skies: narrowed on entry, as on PowerPC */
-    RouteObject_80100BF8* route = task->route_24;
+    SpawnedTaskInitObjectRouteObject* route = task->route_24;
     RouteBackrefOption* option;
     RouteBackrefResource* resource;
     u32 value;
@@ -2281,10 +2220,10 @@ static inline u32 name_word(const s8 *name)
 }
 
 /* Same body as the accepted route_task_spawn_with_object, inlined four times in retail. */
-static inline RouteTask_80100E68 *spawn_task(void *allocator, void *kind, s32 selector,
-                                    RouteRecord_80100E68 *record)
+static inline FieldRecordSpawnObjectRouteTask *spawn_task(void *allocator, void *kind, s32 selector,
+                                    FieldRecordSpawnObjectRouteRecord *record)
 {
-    RouteTask_80100E68 *task;
+    FieldRecordSpawnObjectRouteTask *task;
 
     if ((task = route_actor_task_spawn(allocator, kind)) != 0) {
         spawned_task_init_object(task, selector, record);
@@ -2292,11 +2231,11 @@ static inline RouteTask_80100E68 *spawn_task(void *allocator, void *kind, s32 se
     return task;
 }
 
-RouteTask_80100E68 *field_record_spawn_object(RouteTask_80100E68 *task, void *allocator, s32 selector, RouteOwner *owner)
+FieldRecordSpawnObjectRouteTask *field_record_spawn_object(FieldRecordSpawnObjectRouteTask *task, void *allocator, s32 selector, RouteOwner *owner)
 {
-    RouteRecord_80100E68 *record = &((RouteRecord_80100E68 *)HOST(owner->records_04))[selector];
+    FieldRecordSpawnObjectRouteRecord *record = &((FieldRecordSpawnObjectRouteRecord *)HOST(owner->records_04))[selector];
     void (*handler)(void);
-    RouteTask_80100E68 *result;
+    FieldRecordSpawnObjectRouteTask *result;
 
     if (name_word(record->name_24) == 0x636F6D6D) {
         return 0;
@@ -2334,7 +2273,7 @@ RouteTask_80100E68 *field_record_spawn_object(RouteTask_80100E68 *task, void *al
 
     result->route_24->owner_1CC = GUEST(owner);
     if (record->number_04 >= 0xC6D4 && record->number_04 <= 0xC737) {
-        (*(RouteObject_80100E68 * *)&player_actor) = result->route_24;
+        (*(FieldRecordSpawnObjectRouteObject * *)&player_actor) = result->route_24;
     }
     return result;
 }
@@ -2424,14 +2363,14 @@ void field_mode_teardown(void) {
     task_release(field_route_task);
     field_route_task = 0;
 
-    if ((*(Fn80101158State *)&party_route).field_10 != 0) {
-        field_data_teardown(HOST((*(Fn80101158State *)&party_route).field_10));
-        (*(Fn80101158State *)&party_route).field_10 = 0;
+    if ((*(FieldModeTeardownState *)&party_route).field_10 != 0) {
+        field_data_teardown(HOST((*(FieldModeTeardownState *)&party_route).field_10));
+        (*(FieldModeTeardownState *)&party_route).field_10 = 0;
     }
 
     /* Unlike +0x10, +0x0C is torn down without a null test. */
-    field_data_teardown(HOST((*(Fn80101158State *)&party_route).field_0C));
-    (*(Fn80101158State *)&party_route).field_0C = 0;
+    field_data_teardown(HOST((*(FieldModeTeardownState *)&party_route).field_0C));
+    (*(FieldModeTeardownState *)&party_route).field_0C = 0;
     encounter_files_release();
 
     if ((signed char)field_stage_path[1] != 0) {
@@ -2512,16 +2451,16 @@ void field_mode_setup(void) {
     fade_restart_with_idle_dimmer();
     stage_class_from_table();
 
-    if ((*(Fn80101264State *)&party_route).route_id_04 == 0x63) {
-        (*(Fn80101264State *)&party_route).route_letter_08 = ((u8 *)&script_byte_variables)[6] + 0x61;
+    if ((*(FieldModeSetupState *)&party_route).route_id_04 == 0x63) {
+        (*(FieldModeSetupState *)&party_route).route_letter_08 = ((u8 *)&script_byte_variables)[6] + 0x61;
     }
 
     fn_8025CB24(
         (char *)field_stage_path,
         lbl_802B2364,
         field_directory,
-        (*(Fn80101264State *)&party_route).route_id_04,
-        (*(Fn80101264State *)&party_route).route_letter_08);
+        (*(FieldModeSetupState *)&party_route).route_id_04,
+        (*(FieldModeSetupState *)&party_route).route_letter_08);
 
     stage_file_path[0] = 0;
     lbl_8030A3D4[0] = 0;
@@ -2683,10 +2622,10 @@ s32 stage_handler_find(void)
     char name[0x10];
     s32 result;
 
-    if (((*(Fn801015ACStage *)&party_route).kind_00 != 0x83 || (*(Fn801015ACStage *)&party_route).variant_08 != 'e') && field_after_battle == 1) {
+    if (((*(StageHandlerFindStage *)&party_route).kind_00 != 0x83 || (*(StageHandlerFindStage *)&party_route).variant_08 != 'e') && field_after_battle == 1) {
         script_set_variable15(10000);
     }
-    if ((field_after_battle == 1 || field_after_ship_battle == 1) && ((*(Fn801015ACFlags *)&event_flag_bits).flags_C8 & 0x200) == 0 && script_byte_variables.busy_18 == 0) {
+    if ((field_after_battle == 1 || field_after_ship_battle == 1) && ((*(StageHandlerFindFlags *)&event_flag_bits).flags_C8 & 0x200) == 0 && script_byte_variables.busy_18 == 0) {
         battle_results_begin();
         task_run_scheduler_pass();
         task_run_scheduler_pass();
@@ -2709,13 +2648,13 @@ s32 stage_handler_find(void)
     }
     field_route_handler = field_route_default_handler;
     if (((s8 *)&stage_file_path)[0] == 0) {
-        fn_8025CB24(name, lbl_802B2440, (*(Fn801015ACStage *)&party_route).number_04);
+        fn_8025CB24(name, lbl_802B2440, (*(StageHandlerFindStage *)&party_route).number_04);
         field_route_task = route_actor_task_spawn(task_layer2, select_handler(name));
-        if ((*(Fn801015ACStage *)&party_route).number_04 == 99) {
-            (*(Fn801015ACStage *)&party_route).variant_08 = script_byte_variables.slot_06 + 'a';
+        if ((*(StageHandlerFindStage *)&party_route).number_04 == 99) {
+            (*(StageHandlerFindStage *)&party_route).variant_08 = script_byte_variables.slot_06 + 'a';
             map_cell_clear_last_row();
         }
-        fn_8025CB24(((s8 *)&stage_file_path), lbl_802B2374, field_directory, (*(Fn801015ACStage *)&party_route).number_04, (*(Fn801015ACStage *)&party_route).variant_08);
+        fn_8025CB24(((s8 *)&stage_file_path), lbl_802B2374, field_directory, (*(StageHandlerFindStage *)&party_route).number_04, (*(StageHandlerFindStage *)&party_route).variant_08);
         stage_file_request = field_data_request(((s8 *)&stage_file_path), 0);
     } else {
         stage_file_request = 0;
@@ -2905,11 +2844,11 @@ void field_mode_machine(void) {
         if (entity_count > 0) {
             skies_capture_frame_kept(); /* src/engine/graphics/fn_80226D14.c */
             has_route = 1;
-            player_resume_x = (*(Route * *)&player_actor)->x;
-            player_resume_y = (*(Route * *)&player_actor)->y;
-            player_resume_z = (*(Route * *)&player_actor)->z;
-            player_resume_heading = (*(Route * *)&player_actor)->index;
-            player_resume_route_id = ((RouteCompanion *)HOST((*(Route * *)&player_actor)->companion))->route_id;
+            player_resume_x = (*(FieldActor * *)&player_actor)->position.x;
+            player_resume_y = (*(FieldActor * *)&player_actor)->position.y;
+            player_resume_z = (*(FieldActor * *)&player_actor)->position.z;
+            player_resume_heading = (*(FieldActor * *)&player_actor)->angle;
+            player_resume_route_id = ((RouteCompanion *)HOST((*(FieldActor * *)&player_actor)->collision))->route_id;
         } else {
             has_route = 0;
         }
@@ -3065,7 +3004,7 @@ retry_final_cleanup:
         task_run_scheduler_pass();
         task_run_scheduler_pass();
         sound_bank_load_and_wait(lbl_802B244C);
-        (*(Route * *)&player_actor) = NULL;
+        (*(FieldActor * *)&player_actor) = NULL;
         debug_battle_mode = 0;
         field_stage_requested = 1;
         main_mode_enter(7);

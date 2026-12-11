@@ -7,6 +7,7 @@
 #include "widescreen_pin.h" /* skies: --widescreen edge pins */
 #include "panel_record.h"
 #include "pad_record.h"
+#include "save_menu_global.h"
 
 typedef unsigned char u8;
 
@@ -17,78 +18,78 @@ typedef unsigned short u16;
 typedef signed short s16;
 struct Fn801A6554Owner;
 
-typedef struct Fn8019E248Object {
+typedef struct CardMenuTaskObject {
     u8 pad_00[0x19];
     u8 state_19;
-} Fn8019E248Object;
+} CardMenuTaskObject;
 
-typedef void (*Fn8019E248Handler)(Fn8019E248Object *object);
+typedef void (*Fn8019E248Handler)(CardMenuTaskObject *object);
 
-typedef struct Fn8019E294Data {
+typedef struct CardMenuStateCloseData {
     u8 field_00;
     u8 field_01;
     u8 pad_02[8];
     u8 field_0A;
-} Fn8019E294Data;
+} CardMenuStateCloseData;
 
-typedef struct Fn8019E294Object {
+typedef struct CardMenuStateCloseObject {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 pad_19[0x0B];
-    Fn8019E294Data *data_24;
-} Fn8019E294Object;
+    CardMenuStateCloseData *data_24;
+} CardMenuStateCloseObject;
 
-typedef struct Fn8019E294Global {
+typedef struct CardMenuStateCloseGlobal {
     u8 pad_00[0x84];
     u32 flags_84;
-} Fn8019E294Global;
+} CardMenuStateCloseGlobal;
 
-typedef struct Fn8019E3A8Object {
+typedef struct CardMenuStateFadeOutObject {
     u8 padding_00[0x19];
     u8 state_19;
-} Fn8019E3A8Object;
+} CardMenuStateFadeOutObject;
 
-typedef struct State8019E3E0 {
+typedef struct CardMenuStateWaitDisplaysState {
     u8 pad0[0x19];
     u8 state;
-} State8019E3E0;
+} CardMenuStateWaitDisplaysState;
 
-typedef struct DisplayLoopState8019E448 {
+typedef struct CardMenuStartDisplayMovesDisplayLoopState {
     int index;
-} DisplayLoopState8019E448;
+} CardMenuStartDisplayMovesDisplayLoopState;
 
-typedef struct Fn8019E5F0Object {
+typedef struct CardMenuWaitAOrBObject {
     u8 pad_00[0x19];
     u8 state;
-} Fn8019E5F0Object;
+} CardMenuWaitAOrBObject;
 
-typedef struct Fn8019E650Child {
+typedef struct CardMenuStateFormattingChild {
     unsigned char pad_00[0x04];
     u8 index_04;
-} Fn8019E650Child;
+} CardMenuStateFormattingChild;
 
-typedef struct Fn8019E650 {
+typedef struct CardMenuStateFormattingRecord {
     unsigned char pad_00[0x19];
     u8 state_19;
     unsigned char pad_1a[0x0a];
-    Fn8019E650Child *child_24;
-} Fn8019E650;
+    CardMenuStateFormattingChild *child_24;
+} CardMenuStateFormattingRecord;
 
-typedef struct Fn8019EE4CInterpolator {
+typedef struct CardMenuTimedMessageInterpolator {
     u8 pad_00[0x28];
     void *value_28;
-} Fn8019EE4CInterpolator;
+} CardMenuTimedMessageInterpolator;
 
-typedef struct Fn8019F28CObject {
+typedef struct CardMenuReturnFromSlotListObject {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
     CardMenu *payload_24;
-} Fn8019F28CObject;
+} CardMenuReturnFromSlotListObject;
 
-typedef struct Fn8019F44CResource {
+typedef struct CardMenuWaitReadAndRestoreResource {
     void *inner;
-} Fn8019F44CResource;
+} CardMenuWaitReadAndRestoreResource;
 
 typedef struct ChildState {
     u8 pad_00;
@@ -102,27 +103,27 @@ typedef struct Actor {
     ChildState *child;
 } Actor;
 
-typedef struct Fn8019F930Target {
+typedef struct CardMenuConfirmSaveOrLoadTarget {
     u8 pad_00[0x54];
     u16 field_54;
-} Fn8019F930Target;
+} CardMenuConfirmSaveOrLoadTarget;
 
-typedef struct Fn8019F930Object {
+typedef struct CardMenuConfirmSaveOrLoadObject {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
     CardMenu *payload_24;
     void *field_28;
-} Fn8019F930Object;
+} CardMenuConfirmSaveOrLoadObject;
 
-typedef struct Actor_8019FDB0 {
+typedef struct CardMenuOpenQuestionActor {
     u8 pad_00[0x19];
     u8 state;
     u8 pad_1A[0xA];
     CardMenu *child;
-} Actor_8019FDB0;
+} CardMenuOpenQuestionActor;
 
-typedef struct Fn801A0214Payload {
+typedef struct CardMenuProbeWhenSettledPayload {
     u8 pad_00[4];
     u8 mode_04;
     u8 pad_05[4];
@@ -133,14 +134,14 @@ typedef struct Fn801A0214Payload {
     GuestPtr interpolator_210;
     u8 pad_214[0x48];
     int slot_25C[16];
-} Fn801A0214Payload;
+} CardMenuProbeWhenSettledPayload;
 
-typedef struct Fn801A0214Object {
+typedef struct CardMenuProbeWhenSettledObject {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn801A0214Payload *payload_24;
-} Fn801A0214Object;
+    CardMenuProbeWhenSettledPayload *payload_24;
+} CardMenuProbeWhenSettledObject;
 
 typedef struct TableEntry {
     u8 resource;
@@ -193,7 +194,7 @@ typedef struct Object {
     OwnerData *owner;
 } Object;
 
-typedef struct Fn801A0C3CState {
+typedef struct CardMenuActOnScanState {
     u8 pad_00[1];
     u8 state_01;
     u8 pad_02[2];
@@ -209,16 +210,16 @@ typedef struct Fn801A0C3CState {
     u8 pad_254[8];
     int slot_25C[4];
     u8 field_26C;
-} Fn801A0C3CState;
+} CardMenuActOnScanState;
 
-typedef struct Fn801A0C3CObject {
+typedef struct CardMenuActOnScanObject {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn801A0C3CState *state;
-} Fn801A0C3CObject;
+    CardMenuActOnScanState *state;
+} CardMenuActOnScanObject;
 
-typedef struct Fn801A0E7CPayload {
+typedef struct CardMenuProbeThenScanPayload {
     u8 pad_00[4];
     u8 mode_04;
     u8 state_05;
@@ -234,16 +235,16 @@ typedef struct Fn801A0E7CPayload {
     GuestPtr field_24C;
     u8 pad_250[0x0C];
     int slot_25C[16];
-} Fn801A0E7CPayload;
+} CardMenuProbeThenScanPayload;
 
-typedef struct Fn801A0E7CObject {
+typedef struct CardMenuProbeThenScanObject {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn801A0E7CPayload *payload_24;
-} Fn801A0E7CObject;
+    CardMenuProbeThenScanPayload *payload_24;
+} CardMenuProbeThenScanObject;
 
-typedef struct Fn801A0FD8Payload {
+typedef struct SaveMenuCardProbePayload {
     u8 pad_00[4];
     u8 mode_04;
     u8 pad_05[4];
@@ -257,16 +258,16 @@ typedef struct Fn801A0FD8Payload {
     GuestPtr interpolator_21C;
     u8 pad_220[0x3C];
     int slot_25C[16];
-} Fn801A0FD8Payload;
+} SaveMenuCardProbePayload;
 
-typedef struct Fn801A0FD8Object {
+typedef struct SaveMenuCardProbeObject {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn801A0FD8Payload *payload_24;
-} Fn801A0FD8Object;
+    SaveMenuCardProbePayload *payload_24;
+} SaveMenuCardProbeObject;
 
-typedef struct Fn801A11B0Inner {
+typedef struct CardMenuChooseChannelInner {
     u8 mode;
     u8 type;
     u8 state;
@@ -280,23 +281,16 @@ typedef struct Fn801A11B0Inner {
     u8 pad_220[0x3C];
     s32 resource_a;
     s32 resource_b;
-} Fn801A11B0Inner;
+} CardMenuChooseChannelInner;
 
-typedef struct Fn801A11B0Object {
+typedef struct CardMenuChooseChannelObject {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn801A11B0Inner *inner_24;
-} Fn801A11B0Object;
+    CardMenuChooseChannelInner *inner_24;
+} CardMenuChooseChannelObject;
 
-typedef struct Fn801A11B0Global {
-    u8 pad_00[0x14];
-    u32 field_14;
-    u8 pad_18[0x4C];
-    u32 field_64;
-} Fn801A11B0Global;
-
-typedef struct Fn801A1494Inner {
+typedef struct CardMenuStateProbeCardsInner {
     u8 mode;
     u8 type;
     u8 state;
@@ -304,16 +298,16 @@ typedef struct Fn801A1494Inner {
     u8 pad_04[0x258];
     s32 resource_a;
     s32 resource_b;
-} Fn801A1494Inner;
+} CardMenuStateProbeCardsInner;
 
-typedef struct Fn801A1494Object {
+typedef struct CardMenuStateProbeCardsObject {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn801A1494Inner *inner_24;
-} Fn801A1494Object;
+    CardMenuStateProbeCardsInner *inner_24;
+} CardMenuStateProbeCardsObject;
 
-typedef struct Fn801A15CCRecord {
+typedef struct CardMenuBuildChannelScreenRecord {
     u8 pad_00[0x04];
     f32 field_04;
     f32 field_08;
@@ -325,9 +319,9 @@ typedef struct Fn801A15CCRecord {
     u16 field_42;
     u8 pad_44[0x04];
     u16 field_48;
-} Fn801A15CCRecord;
+} CardMenuBuildChannelScreenRecord;
 
-typedef struct Fn801A15CCInner {
+typedef struct CardMenuBuildChannelScreenInner {
     u8 mode;
     u8 type;
     u8 state;
@@ -342,38 +336,31 @@ typedef struct Fn801A15CCInner {
     u8 pad_220[0x3c];
     s32 resource_a;
     s32 resource_b;
-} Fn801A15CCInner;
+} CardMenuBuildChannelScreenInner;
 
-typedef struct Fn801A15CCObject {
+typedef struct CardMenuBuildChannelScreenObject {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1a[0x0a];
-    Fn801A15CCInner *inner_24;
-} Fn801A15CCObject;
+    CardMenuBuildChannelScreenInner *inner_24;
+} CardMenuBuildChannelScreenObject;
 
-typedef struct Fn801A15CCGlobal {
-    u8 pad_00[0x14];
-    u32 field_14;
-    u8 pad_18[0x4c];
-    u32 field_64;
-} Fn801A15CCGlobal;
-
-typedef struct Fn801A1834Inner {
+typedef struct CardMenuStateLoadResourcesInner {
     u8 command;
     u8 mode;
     u8 pad_02[0x0E];
     u16 value_10;
     u8 pad_12[0x1F6];
     GuestPtr resource_208;
-} Fn801A1834Inner;
+} CardMenuStateLoadResourcesInner;
 
-typedef struct Fn801A1834Object {
+typedef struct CardMenuStateLoadResourcesObject {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn801A1834Inner *inner_24;
+    CardMenuStateLoadResourcesInner *inner_24;
     void *resource_28;
-} Fn801A1834Object;
+} CardMenuStateLoadResourcesObject;
 
 typedef struct Record {
     f32 origin;
@@ -413,44 +400,44 @@ typedef struct Task {
     State *state;
 } Task;
 
-typedef struct Fn801A1B98Value {
+typedef struct CardMenuShowSlotRowsValue {
     u8 pad_00[0x08];
     f32 x_08;
     u8 pad_0C[0x04];
     f32 y_10;
-} Fn801A1B98Value;
+} CardMenuShowSlotRowsValue;
 
-typedef struct Fn801A1B98Part {
+typedef struct CardMenuShowSlotRowsPart {
     u8 pad_00[0x30];
-    Fn801A1B98Value *value_28;
-} Fn801A1B98Part;
+    CardMenuShowSlotRowsValue *value_28;
+} CardMenuShowSlotRowsPart;
 
-typedef struct Fn801A1B98Payload {
+typedef struct CardMenuShowSlotRowsPayload {
     u8 pad_00[0x06];
     u8 count_06;
     u8 selected_07;
     u8 pad_08[0x204];
-    GuestPtr parts_20C[20]; /* Fn801A1B98Part, the display tasks (retail's view: 20 words) */
-} Fn801A1B98Payload;
+    GuestPtr parts_20C[20]; /* CardMenuShowSlotRowsPart, the display tasks (retail's view: 20 words) */
+} CardMenuShowSlotRowsPayload;
 
-typedef struct Fn801A1B98Object {
+typedef struct CardMenuShowSlotRowsObject {
     u8 pad_00[0x24];
-    Fn801A1B98Payload *payload_24;
-} Fn801A1B98Object;
+    CardMenuShowSlotRowsPayload *payload_24;
+} CardMenuShowSlotRowsObject;
 
 typedef struct DateStamp {
     u16 year;
     u8 month, day, hours, minutes, seconds, day_of_week, reserved;
 } DateStamp;
 
-typedef struct Fn801A1FBCInner {
+typedef struct CardMenuDrawModeSpritesInner {
     u8 pad_00[6];
     u8 mode;
     u8 pad_07[0x11];
     f32 field_18;
-} Fn801A1FBCInner;
+} CardMenuDrawModeSpritesInner;
 
-typedef struct Fn801A1FBCEvent {
+typedef struct CardMenuDrawModeSpritesEvent {
     void *resource;
     void *owner;
     u32 extra;
@@ -463,26 +450,26 @@ typedef struct Fn801A1FBCEvent {
     f32 field_24;
     u16 field_28;
     u16 field_2A;
-} Fn801A1FBCEvent;
+} CardMenuDrawModeSpritesEvent;
 
-_Static_assert(__builtin_offsetof(Fn8019F28CObject, state_19) == __builtin_offsetof(SkiesTask, state),
+_Static_assert(__builtin_offsetof(CardMenuReturnFromSlotListObject, state_19) == __builtin_offsetof(SkiesTask, state),
                "the task state is host +0x19");
-_Static_assert(__builtin_offsetof(Fn8019F28CObject, payload_24) == __builtin_offsetof(SkiesTask, slots),
+_Static_assert(__builtin_offsetof(CardMenuReturnFromSlotListObject, payload_24) == __builtin_offsetof(SkiesTask, slots),
                "the payload is task slot 0, host +0x28");
-_Static_assert(__builtin_offsetof(Fn8019F930Object, state_19) == __builtin_offsetof(SkiesTask, state),
+_Static_assert(__builtin_offsetof(CardMenuConfirmSaveOrLoadObject, state_19) == __builtin_offsetof(SkiesTask, state),
                "the task state is host +0x19");
-_Static_assert(__builtin_offsetof(Fn8019F930Object, payload_24) == __builtin_offsetof(SkiesTask, slots),
+_Static_assert(__builtin_offsetof(CardMenuConfirmSaveOrLoadObject, payload_24) == __builtin_offsetof(SkiesTask, slots),
                "the payload_8019F930 is task slot 0, host +0x28");
-_Static_assert(__builtin_offsetof(Fn8019F930Object, field_28) == __builtin_offsetof(SkiesTask, slots) + 8,
+_Static_assert(__builtin_offsetof(CardMenuConfirmSaveOrLoadObject, field_28) == __builtin_offsetof(SkiesTask, slots) + 8,
                "the image is task slot 1, host +0x30");
-_Static_assert(__builtin_offsetof(Actor_8019FDB0, state) == __builtin_offsetof(SkiesTask, state),
+_Static_assert(__builtin_offsetof(CardMenuOpenQuestionActor, state) == __builtin_offsetof(SkiesTask, state),
                "the task state is host +0x19");
-_Static_assert(__builtin_offsetof(Actor_8019FDB0, child) == __builtin_offsetof(SkiesTask, slots),
+_Static_assert(__builtin_offsetof(CardMenuOpenQuestionActor, child) == __builtin_offsetof(SkiesTask, slots),
                "the payload is task slot 0, host +0x28");
-_Static_assert(__builtin_offsetof(Fn801A0214Payload, value_18) == 0x18, "the window scale is retail +0x18");
-_Static_assert(__builtin_offsetof(Fn801A0214Payload, interpolator_210) == 0x210, "display 1 is retail +0x210");
-_Static_assert(__builtin_offsetof(Fn801A0214Payload, slot_25C) == 0x25C, "the channel results are retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn801A0214Object, payload_24) == __builtin_offsetof(SkiesTask, slots), "the payload is task slot 0");
+_Static_assert(__builtin_offsetof(CardMenuProbeWhenSettledPayload, value_18) == 0x18, "the window scale is retail +0x18");
+_Static_assert(__builtin_offsetof(CardMenuProbeWhenSettledPayload, interpolator_210) == 0x210, "display 1 is retail +0x210");
+_Static_assert(__builtin_offsetof(CardMenuProbeWhenSettledPayload, slot_25C) == 0x25C, "the channel results are retail +0x25C");
+_Static_assert(__builtin_offsetof(CardMenuProbeWhenSettledObject, payload_24) == __builtin_offsetof(SkiesTask, slots), "the payload is task slot 0");
 _Static_assert(sizeof(SelectionRecord) == 0x2C, "a slot record is 0x2C bytes");
 _Static_assert(__builtin_offsetof(SelectionRecord, kind) == 0x20, "a slot record's kind is +0x20");
 _Static_assert(sizeof(SavedSelection) == 0x0C, "lbl_80308198 is 0x0C bytes");
@@ -492,36 +479,36 @@ _Static_assert(__builtin_offsetof(Payload, resources) == 0x20C, "the task words 
 _Static_assert(__builtin_offsetof(Payload, slots) == 0x25C, "the channel results are retail +0x25C");
 _Static_assert(__builtin_offsetof(Object, payload) == __builtin_offsetof(SkiesTask, slots), "the payload is task slot 0");
 _Static_assert(__builtin_offsetof(Object, owner) == __builtin_offsetof(SkiesTask, slots) + 8, "the save image is task slot 1");
-_Static_assert(__builtin_offsetof(Fn801A0C3CState, field_14) == 0x14, "the slot count is retail +0x14");
-_Static_assert(__builtin_offsetof(Fn801A0C3CState, interpolator_210) == 0x210, "display 1 is retail +0x210");
-_Static_assert(__builtin_offsetof(Fn801A0C3CState, field_250) == 0x250, "the scan flag is retail +0x250");
-_Static_assert(__builtin_offsetof(Fn801A0C3CState, slot_25C) == 0x25C, "the channel results are retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn801A0C3CState, field_26C) == 0x26C, "the byte is retail +0x26C");
-_Static_assert(__builtin_offsetof(Fn801A0C3CObject, state) == __builtin_offsetof(SkiesTask, slots), "the payload is task slot 0");
-_Static_assert(__builtin_offsetof(Fn801A0E7CPayload, value_18) == 0x18, "the window scale is retail +0x18");
-_Static_assert(__builtin_offsetof(Fn801A0E7CPayload, interpolator_210) == 0x210, "display 1 is retail +0x210");
-_Static_assert(__builtin_offsetof(Fn801A0E7CPayload, field_24C) == 0x24C, "the scan task is retail +0x24C");
-_Static_assert(__builtin_offsetof(Fn801A0E7CPayload, slot_25C) == 0x25C, "the channel results are retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn801A0E7CObject, payload_24) == __builtin_offsetof(SkiesTask, slots), "the payload is task slot 0");
-_Static_assert(__builtin_offsetof(Fn801A0FD8Payload, value_1C) == 0x1C, "the progress is retail +0x1C");
-_Static_assert(__builtin_offsetof(Fn801A0FD8Payload, interpolator_210) == 0x210, "display 1 is retail +0x210");
-_Static_assert(__builtin_offsetof(Fn801A0FD8Payload, interpolator_21C) == 0x21C, "display 4 is retail +0x21C");
-_Static_assert(__builtin_offsetof(Fn801A0FD8Payload, slot_25C) == 0x25C, "the channel results are retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn801A0FD8Object, payload_24) == __builtin_offsetof(SkiesTask, slots), "the payload is task slot 0");
-_Static_assert(__builtin_offsetof(Fn801A11B0Inner, value_18) == 0x18, "the window scale is retail +0x18");
-_Static_assert(__builtin_offsetof(Fn801A11B0Inner, left_218) == 0x218, "display 3 is retail +0x218");
-_Static_assert(__builtin_offsetof(Fn801A11B0Inner, right_21C) == 0x21C, "display 4 is retail +0x21C");
-_Static_assert(__builtin_offsetof(Fn801A11B0Inner, resource_a) == 0x25C, "channel 0's result is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn801A11B0Inner, resource_b) == 0x260, "channel 1's result is retail +0x260");
-_Static_assert(__builtin_offsetof(Fn801A11B0Object, inner_24) == __builtin_offsetof(SkiesTask, slots), "the payload is task slot 0");
-_Static_assert(__builtin_offsetof(Fn801A15CCInner, resource_20c) == 0x20C, "display 0 is retail +0x20C");
-_Static_assert(__builtin_offsetof(Fn801A15CCInner, resource_21c) == 0x21C, "display 4 is retail +0x21C");
-_Static_assert(__builtin_offsetof(Fn801A15CCInner, resource_a) == 0x25C, "channel 0's result is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn801A15CCInner, resource_b) == 0x260, "channel 1's result is retail +0x260");
-_Static_assert(__builtin_offsetof(Fn801A15CCObject, inner_24) == __builtin_offsetof(SkiesTask, slots), "the payload is task slot 0");
-_Static_assert(__builtin_offsetof(Fn801A1834Inner, resource_208) == __builtin_offsetof(CardMenu, backdrop_208),
+_Static_assert(__builtin_offsetof(CardMenuActOnScanState, field_14) == 0x14, "the slot count is retail +0x14");
+_Static_assert(__builtin_offsetof(CardMenuActOnScanState, interpolator_210) == 0x210, "display 1 is retail +0x210");
+_Static_assert(__builtin_offsetof(CardMenuActOnScanState, field_250) == 0x250, "the scan flag is retail +0x250");
+_Static_assert(__builtin_offsetof(CardMenuActOnScanState, slot_25C) == 0x25C, "the channel results are retail +0x25C");
+_Static_assert(__builtin_offsetof(CardMenuActOnScanState, field_26C) == 0x26C, "the byte is retail +0x26C");
+_Static_assert(__builtin_offsetof(CardMenuActOnScanObject, state) == __builtin_offsetof(SkiesTask, slots), "the payload is task slot 0");
+_Static_assert(__builtin_offsetof(CardMenuProbeThenScanPayload, value_18) == 0x18, "the window scale is retail +0x18");
+_Static_assert(__builtin_offsetof(CardMenuProbeThenScanPayload, interpolator_210) == 0x210, "display 1 is retail +0x210");
+_Static_assert(__builtin_offsetof(CardMenuProbeThenScanPayload, field_24C) == 0x24C, "the scan task is retail +0x24C");
+_Static_assert(__builtin_offsetof(CardMenuProbeThenScanPayload, slot_25C) == 0x25C, "the channel results are retail +0x25C");
+_Static_assert(__builtin_offsetof(CardMenuProbeThenScanObject, payload_24) == __builtin_offsetof(SkiesTask, slots), "the payload is task slot 0");
+_Static_assert(__builtin_offsetof(SaveMenuCardProbePayload, value_1C) == 0x1C, "the progress is retail +0x1C");
+_Static_assert(__builtin_offsetof(SaveMenuCardProbePayload, interpolator_210) == 0x210, "display 1 is retail +0x210");
+_Static_assert(__builtin_offsetof(SaveMenuCardProbePayload, interpolator_21C) == 0x21C, "display 4 is retail +0x21C");
+_Static_assert(__builtin_offsetof(SaveMenuCardProbePayload, slot_25C) == 0x25C, "the channel results are retail +0x25C");
+_Static_assert(__builtin_offsetof(SaveMenuCardProbeObject, payload_24) == __builtin_offsetof(SkiesTask, slots), "the payload is task slot 0");
+_Static_assert(__builtin_offsetof(CardMenuChooseChannelInner, value_18) == 0x18, "the window scale is retail +0x18");
+_Static_assert(__builtin_offsetof(CardMenuChooseChannelInner, left_218) == 0x218, "display 3 is retail +0x218");
+_Static_assert(__builtin_offsetof(CardMenuChooseChannelInner, right_21C) == 0x21C, "display 4 is retail +0x21C");
+_Static_assert(__builtin_offsetof(CardMenuChooseChannelInner, resource_a) == 0x25C, "channel 0's result is retail +0x25C");
+_Static_assert(__builtin_offsetof(CardMenuChooseChannelInner, resource_b) == 0x260, "channel 1's result is retail +0x260");
+_Static_assert(__builtin_offsetof(CardMenuChooseChannelObject, inner_24) == __builtin_offsetof(SkiesTask, slots), "the payload is task slot 0");
+_Static_assert(__builtin_offsetof(CardMenuBuildChannelScreenInner, resource_20c) == 0x20C, "display 0 is retail +0x20C");
+_Static_assert(__builtin_offsetof(CardMenuBuildChannelScreenInner, resource_21c) == 0x21C, "display 4 is retail +0x21C");
+_Static_assert(__builtin_offsetof(CardMenuBuildChannelScreenInner, resource_a) == 0x25C, "channel 0's result is retail +0x25C");
+_Static_assert(__builtin_offsetof(CardMenuBuildChannelScreenInner, resource_b) == 0x260, "channel 1's result is retail +0x260");
+_Static_assert(__builtin_offsetof(CardMenuBuildChannelScreenObject, inner_24) == __builtin_offsetof(SkiesTask, slots), "the payload is task slot 0");
+_Static_assert(__builtin_offsetof(CardMenuStateLoadResourcesInner, resource_208) == __builtin_offsetof(CardMenu, backdrop_208),
                "the backdrop task is retail +0x208 (card_menu.h)");
-_Static_assert(__builtin_offsetof(Fn801A1834Object, inner_24) == __builtin_offsetof(SkiesTask, slots[0]),
+_Static_assert(__builtin_offsetof(CardMenuStateLoadResourcesObject, inner_24) == __builtin_offsetof(SkiesTask, slots[0]),
                "the payload is task slot 0 (task.h)");
 _Static_assert(__builtin_offsetof(Resource, record) == __builtin_offsetof(SkiesTask, slots[1]),
                "a row's panel record is its task's slot 1 (task.h)");
@@ -531,21 +518,21 @@ _Static_assert(__builtin_offsetof(State, resources) == __builtin_offsetof(CardMe
                "the rows are displays 7..13, retail +0x228 (card_menu.h)");
 _Static_assert(__builtin_offsetof(Task, state) == __builtin_offsetof(SkiesTask, slots[0]),
                "the payload is task slot 0 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801A1B98Part, value_28) == __builtin_offsetof(SkiesTask, slots[1]),
+_Static_assert(__builtin_offsetof(CardMenuShowSlotRowsPart, value_28) == __builtin_offsetof(SkiesTask, slots[1]),
                "a row's panel record is its task's slot 1 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801A1B98Payload, parts_20C) == __builtin_offsetof(CardMenu, displays_20C),
+_Static_assert(__builtin_offsetof(CardMenuShowSlotRowsPayload, parts_20C) == __builtin_offsetof(CardMenu, displays_20C),
                "display k is retail +0x20C + 4k (card_menu.h)");
-_Static_assert(__builtin_offsetof(Fn801A1B98Object, payload_24) == __builtin_offsetof(SkiesTask, slots[0]),
+_Static_assert(__builtin_offsetof(CardMenuShowSlotRowsObject, payload_24) == __builtin_offsetof(SkiesTask, slots[0]),
                "the payload is task slot 0 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801A1FBCEvent, field_0C) == 0x14, "the event's floats follow a 32-bit colour source (menu_sprites_draw_list_scaled_rotated)");
+_Static_assert(__builtin_offsetof(CardMenuDrawModeSpritesEvent, field_0C) == 0x14, "the event's floats follow a 32-bit colour source (menu_sprites_draw_list_scaled_rotated)");
 
 extern const f32 lbl_802B4920[];
 extern const u8 lbl_802B494C[][6];
 extern Fn8019E248Handler lbl_802EBD30[];
 extern char lbl_80308178[];
 extern SavedSelection lbl_80308198;
-extern Fn801A11B0Global lbl_803081CC;
-extern Fn8019E294Global event_flag_bits;
+extern SaveMenuGlobal lbl_803081CC;
+extern CardMenuStateCloseGlobal event_flag_bits;
 extern u32 card_menu_result;
 extern s32 screen_fading;
 extern void *default_texture_list;
@@ -559,8 +546,8 @@ extern int date_stamp_compare(DateStamp *, DateStamp *);
 extern s32 memory_card_format_step(u8 index, s32 *result);
 extern void memory_card_reset_format_state(void);
 extern int memory_card_probe_status(u8 mode);
-extern void save_object_set_progress(Fn8019F28CObject *object, u32 arg0, u32 arg1);
-extern void *memory_card_create_scan_task(Fn801A0E7CObject *object);
+extern void save_object_set_progress(CardMenuReturnFromSlotListObject *object, u32 arg0, u32 arg1);
+extern void *memory_card_create_scan_task(CardMenuProbeThenScanObject *object);
 extern void save_file_name_for_index(u16 index, char *path);
 /* --save-files (src/features/saves/save_files.c, decision 0032): no card question, and
  * L and R turn the save list's pages. */
@@ -573,34 +560,34 @@ extern void skies_save_files_set_list_shown(void);
 extern int skies_save_files_flip(void);
 extern void memory_card_scan_slot(SkiesTask *task);
 extern void skies_card_menu_trace_state(int state);
-extern s32 memory_card_private_state(u8 mode, Fn8019F28CObject *object);
-extern int memory_card_write_save(Fn8019E248Object *object, s32 *result);
-extern void memory_card_clear_save_phase(Fn8019F28CObject *object);
-extern int memory_card_start_read(Fn8019F28CObject *object);
+extern s32 memory_card_private_state(u8 mode, CardMenuReturnFromSlotListObject *object);
+extern int memory_card_write_save(CardMenuTaskObject *object, s32 *result);
+extern void memory_card_clear_save_phase(CardMenuReturnFromSlotListObject *object);
+extern int memory_card_start_read(CardMenuReturnFromSlotListObject *object);
 extern void memory_card_free_descriptor_buffer(void *resource);
 extern void *save_buffer_prepare_write(void *object, u8 index, char *path);
 extern void save_restore_game_from_image(void *data);
 extern s32 save_checksum_words(const void *data, u32 size);
 extern void memory_card_clear_transfer_counters(int index);
-extern void save_menu_teardown(Fn8019E294Object *object);
-extern void save_menu_load_resident_files(Fn801A1834Inner *inner);
-extern void *save_display_backdrop_create(Fn801A1834Object *object);
-extern void save_display_fade_create(Fn8019E5F0Object *object, int mode);
-extern SkiesTask *save_display_create_task(Fn801A15CCObject *owner);
-extern SkiesTask *save_display_create_sibling_task(Fn801A15CCObject *owner);
-extern Fn801A1B98Part *save_display_slot_row_create(Fn801A1B98Object *object, u8 kind);
-extern void *save_display_create_titled_box_task(Fn8019E248Object *owner, u16 selector);
-extern SkiesTask *save_display_create_choice_box_task(Fn801A15CCObject *owner, u16 selector);
-extern SkiesTask *save_display_create_three_item_task(Fn801A15CCObject *owner, u16 selector);
+extern void save_menu_teardown(CardMenuStateCloseObject *object);
+extern void save_menu_load_resident_files(CardMenuStateLoadResourcesInner *inner);
+extern void *save_display_backdrop_create(CardMenuStateLoadResourcesObject *object);
+extern void save_display_fade_create(CardMenuWaitAOrBObject *object, int mode);
+extern SkiesTask *save_display_create_task(CardMenuBuildChannelScreenObject *owner);
+extern SkiesTask *save_display_create_sibling_task(CardMenuBuildChannelScreenObject *owner);
+extern CardMenuShowSlotRowsPart *save_display_slot_row_create(CardMenuShowSlotRowsObject *object, u8 kind);
+extern void *save_display_create_titled_box_task(CardMenuTaskObject *owner, u16 selector);
+extern SkiesTask *save_display_create_choice_box_task(CardMenuBuildChannelScreenObject *owner, u16 selector);
+extern SkiesTask *save_display_create_three_item_task(CardMenuBuildChannelScreenObject *owner, u16 selector);
 extern void card_menu_set_help_text(void *object, int index);
-extern void card_menu_finish_animations(State8019E3E0*);
+extern void card_menu_finish_animations(CardMenuStateWaitDisplaysState*);
 extern int card_menu_any_display_animating(struct Fn801A6554Owner *owner);
-extern void card_menu_close_displays(Fn8019E248Object *object);
+extern void card_menu_close_displays(CardMenuTaskObject *object);
 extern void card_menu_close_display(Actor *actor, int slot);
 extern void save_display_draw_blinking_cursor(void *resource);
-extern void card_menu_free_location_file(Fn8019E294Object *object);
-extern void card_menu_load_location_file(Fn801A1834Object *object);
-extern void card_menu_build_save_image(Fn801A1834Object *object);
+extern void card_menu_free_location_file(CardMenuStateCloseObject *object);
+extern void card_menu_load_location_file(CardMenuStateLoadResourcesObject *object);
+extern void card_menu_build_save_image(CardMenuStateLoadResourcesObject *object);
 extern void save_menu_release_shared_resources(void);
 extern void save_menu_load_shared_resources(void);
 extern s32 memory_card_map_status(s32 value);
@@ -614,7 +601,7 @@ extern void panel_record_start_two_axis(PanelRecord *record, u16 duration, u16 s
 extern int panel_record_start_if_target_changed(PanelRecord *record, u16 duration, u16 sound, f32 target);
 extern void panel_record_start_transition(PanelRecord *record, u16 duration, u16 sound, f32 target);
 extern void panel_record_start_y_move(PanelRecord *record, int duration, int sound, f32 target);
-extern void menu_sprites_draw_list_scaled_rotated(Fn801A1FBCEvent *event);
+extern void menu_sprites_draw_list_scaled_rotated(CardMenuDrawModeSpritesEvent *event);
 extern void menu_restore_field_view(void);
 extern void menu_save_field_view(void);
 extern void fade_start_from_black(f32 value);
@@ -625,46 +612,46 @@ extern void *sprite_file_find_group(void *table, u32 index);
 extern void words_copy_block(void *source, void *destination, s32 size);
 extern CardMenu *arena_allocate_counted_flagged_list0(s32 count, s32 size);
 extern SkiesTask *task_create_after_parent(SkiesTask *parent, void (*callback)(SkiesTask *task));
-extern void capture_release_texture(Fn8019E294Data *data);
+extern void capture_release_texture(CardMenuStateCloseData *data);
 extern void capture_find_or_setup_texture(s32 value);
 extern int play_time_read(void);
 
-void card_menu_task(Fn8019E248Object *object);
-void card_menu_state_close(Fn8019E294Object *object);
-void card_menu_drop_backdrop_and_close(Fn8019E248Object *object);
-void card_menu_state_fade_out(Fn8019E3A8Object *object);
-void card_menu_state_wait_displays(State8019E3E0* state);
-void card_menu_start_display_moves(Fn8019E248Object *object);
-void card_menu_wait_a_or_b(Fn8019E5F0Object *object);
-void card_menu_state_formatting(Fn8019E650 *self);
-void card_menu_format_question(Fn8019E248Object *actor);
-void card_menu_open_question_handler(Fn8019E248Object *actor);
-void card_menu_slot_list(Fn8019E248Object *object);
-void card_menu_state_settle_then_choose(Fn8019E248Object *self);
-void card_menu_timed_message(Fn8019E248Object *object);
-void card_menu_wait_save_written(Fn8019E248Object *object);
-void card_menu_return_from_slot_list(Fn8019F28CObject *object);
-void card_menu_wait_read_and_restore(Fn8019F28CObject *object);
-void card_menu_start_load_or_write(Fn8019F28CObject *object);
+void card_menu_task(CardMenuTaskObject *object);
+void card_menu_state_close(CardMenuStateCloseObject *object);
+void card_menu_drop_backdrop_and_close(CardMenuTaskObject *object);
+void card_menu_state_fade_out(CardMenuStateFadeOutObject *object);
+void card_menu_state_wait_displays(CardMenuStateWaitDisplaysState* state);
+void card_menu_start_display_moves(CardMenuTaskObject *object);
+void card_menu_wait_a_or_b(CardMenuWaitAOrBObject *object);
+void card_menu_state_formatting(CardMenuStateFormattingRecord *self);
+void card_menu_format_question(CardMenuTaskObject *actor);
+void card_menu_open_question_handler(CardMenuTaskObject *actor);
+void card_menu_slot_list(CardMenuTaskObject *object);
+void card_menu_state_settle_then_choose(CardMenuTaskObject *self);
+void card_menu_timed_message(CardMenuTaskObject *object);
+void card_menu_wait_save_written(CardMenuTaskObject *object);
+void card_menu_return_from_slot_list(CardMenuReturnFromSlotListObject *object);
+void card_menu_wait_read_and_restore(CardMenuReturnFromSlotListObject *object);
+void card_menu_start_load_or_write(CardMenuReturnFromSlotListObject *object);
 void card_menu_state_close_lists_then_choose(Actor *actor);
-void card_menu_confirm_save_or_load(Fn8019F930Object *object);
-void card_menu_open_question(Actor_8019FDB0 *actor);
-void card_menu_close_question(Actor_8019FDB0 *actor);
-void card_menu_move_displays_by_channel(Actor_8019FDB0 *actor);
-void card_menu_wait_message_until_a(Fn8019F28CObject *object);
-void card_menu_probe_when_settled(Fn801A0214Object *object);
+void card_menu_confirm_save_or_load(CardMenuConfirmSaveOrLoadObject *object);
+void card_menu_open_question(CardMenuOpenQuestionActor *actor);
+void card_menu_close_question(CardMenuOpenQuestionActor *actor);
+void card_menu_move_displays_by_channel(CardMenuOpenQuestionActor *actor);
+void card_menu_wait_message_until_a(CardMenuReturnFromSlotListObject *object);
+void card_menu_probe_when_settled(CardMenuProbeWhenSettledObject *object);
 void card_menu_probe_then_slot_choice(Object *object);
-void card_menu_probe_until_settled(Fn801A0214Object *object);
-void card_menu_act_on_scan(Fn801A0C3CObject *object);
-void card_menu_probe_then_scan(Fn801A0E7CObject *object);
-void save_menu_card_probe(Fn801A0FD8Object *object);
-void card_menu_choose_channel(Fn801A11B0Object *object);
-void card_menu_state_probe_cards(Fn801A1494Object *object);
-void card_menu_build_channel_screen(Fn801A15CCObject *object);
-void card_menu_state_load_resources(Fn801A1834Object *object);
+void card_menu_probe_until_settled(CardMenuProbeWhenSettledObject *object);
+void card_menu_act_on_scan(CardMenuActOnScanObject *object);
+void card_menu_probe_then_scan(CardMenuProbeThenScanObject *object);
+void save_menu_card_probe(SaveMenuCardProbeObject *object);
+void card_menu_choose_channel(CardMenuChooseChannelObject *object);
+void card_menu_state_probe_cards(CardMenuStateProbeCardsObject *object);
+void card_menu_build_channel_screen(CardMenuBuildChannelScreenObject *object);
+void card_menu_state_load_resources(CardMenuStateLoadResourcesObject *object);
 void save_menu_state0(void *object);
 void card_menu_move_slot_cursor(Task *task, int mode_wide);
-void card_menu_show_slot_rows(Fn801A1B98Object *object, int mode_wide);
+void card_menu_show_slot_rows(CardMenuShowSlotRowsObject *object, int mode_wide);
 void card_menu_file_list_entry(SkiesTask *task);
 void card_menu_draw_mode_sprites(SkiesTask *object);
 void card_menu_highlight_slot_buttons(SkiesTask *object);
@@ -686,7 +673,7 @@ SkiesTask *card_menu_open_to_load(SkiesTask *owner, s32 value);
  * Confirmed: traced in runs (2026-11-20, SKIES_CARD_MENU_TRACE): a card-mode save walks
  *   0-1-2-3-4-5-6-7-8-9, 0x0E-0x0F-0x11-0x14-0x15-0x16-8-9, then B 0x0C-0x0D-4, B 0x1C-0x1D-0x1E-0x1F-0x20
  */
-void card_menu_task(Fn8019E248Object *object) {
+void card_menu_task(CardMenuTaskObject *object) {
     if (reset_in_progress != 0) {
         object->state_19 = 0x1F;
     }
@@ -715,9 +702,9 @@ void card_menu_task(Fn8019E248Object *object) {
  *   the field view (menu_restore_field_view); sets task flag 0x40.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void card_menu_state_close(Fn8019E294Object *object)
+void card_menu_state_close(CardMenuStateCloseObject *object)
 {
-    Fn8019E294Data *data;
+    CardMenuStateCloseData *data;
 
     save_menu_teardown(object);
     save_menu_release_shared_resources();
@@ -759,7 +746,7 @@ void card_menu_state_close(Fn8019E294Object *object)
  * nonzero it does nothing.
  */
 
-void card_menu_drop_backdrop_and_close(Fn8019E248Object *object) {
+void card_menu_drop_backdrop_and_close(CardMenuTaskObject *object) {
     if (screen_fading == 0) {
         SkiesTask *resource = (SkiesTask *)HOST(CARD_MENU(object)->backdrop_208);
 
@@ -785,7 +772,7 @@ void card_menu_drop_backdrop_and_close(Fn8019E248Object *object) {
  * Side effects: fade_start_to_black(lbl_8034B638); state 0x1F.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void card_menu_state_fade_out(Fn8019E3A8Object *object) {
+void card_menu_state_fade_out(CardMenuStateFadeOutObject *object) {
     fade_start_to_black(8.0f);
     object->state_19 = 0x1F;
 }
@@ -802,7 +789,7 @@ void card_menu_state_fade_out(Fn8019E3A8Object *object) {
  * Side effects: may finish the animations at once (card_menu_finish_animations); writes the state.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void card_menu_state_wait_displays(State8019E3E0* state) {
+void card_menu_state_wait_displays(CardMenuStateWaitDisplaysState* state) {
     if (card_menu_any_display_animating((struct Fn801A6554Owner *)state) == 0) {
         state->state = 0x1E;
         return;
@@ -833,10 +820,10 @@ void card_menu_state_wait_displays(State8019E3E0* state) {
  * move through panel_record_start_transition and mark 0. The menu moves to state 0x1D.
  */
 
-void card_menu_start_display_moves(Fn8019E248Object *object) {
+void card_menu_start_display_moves(CardMenuTaskObject *object) {
     if (card_menu_any_display_animating(object) == 0) {
         CardMenu *menu = CARD_MENU(object);
-        DisplayLoopState8019E448 display;
+        CardMenuStartDisplayMovesDisplayLoopState display;
         const u8 (*table)[6];
 
         panel_record_start_two_axis(CARD_MENU_DISPLAY_VALUE(menu, 0), 6, 5,
@@ -887,7 +874,7 @@ void card_menu_start_display_moves(Fn8019E248Object *object) {
  * moves the menu to state 12.
  */
 
-void card_menu_wait_a_or_b(Fn8019E5F0Object *object)
+void card_menu_wait_a_or_b(CardMenuWaitAOrBObject *object)
 {
     save_display_draw_blinking_cursor(CARD_MENU_DISPLAY(CARD_MENU(object), 0));
 
@@ -911,7 +898,7 @@ void card_menu_wait_a_or_b(Fn8019E5F0Object *object)
  *   0x15 or 3 and moves to state 0x1B.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void card_menu_state_formatting(Fn8019E650 *self) {
+void card_menu_state_formatting(CardMenuStateFormattingRecord *self) {
     s32 result;
     u8 slot;
 
@@ -956,7 +943,7 @@ void card_menu_state_formatting(Fn8019E650 *self) {
  * 0), shows message 0x16 and moves to state 0x1A, and on No moves to state 0x0C.
  */
 
-void card_menu_format_question(Fn8019E248Object *actor)
+void card_menu_format_question(CardMenuTaskObject *actor)
 {
     CardMenu *menu = CARD_MENU(actor);
     int done = 0;
@@ -1035,7 +1022,7 @@ void card_menu_format_question(Fn8019E248Object *actor)
  * 0x14 by the cursor (+0x08) and moves to state 0x19.
  */
 
-void card_menu_open_question_handler(Fn8019E248Object *actor) {
+void card_menu_open_question_handler(CardMenuTaskObject *actor) {
     CardMenu *menu = CARD_MENU(actor);
     int result;
     int value;
@@ -1050,7 +1037,7 @@ void card_menu_open_question_handler(Fn8019E248Object *actor) {
                     -240.0f);
         ((void (*)(void *, u16, short))panel_record_set_animation_state)(CARD_MENU_DISPLAY_VALUE(menu, 6), 0x1A, 0);
         menu_sound_play(3);
-        ((void (*)(Fn8019E248Object *, u8))card_menu_set_help_text)(actor, 4);
+        ((void (*)(CardMenuTaskObject *, u8))card_menu_set_help_text)(actor, 4);
         actor->state_19 = 0x17;
         return;
     }
@@ -1116,9 +1103,9 @@ void card_menu_open_question_handler(Fn8019E248Object *actor) {
  * flag 0x400 moves to state 0x1E.
  */
 
-void card_menu_slot_list(Fn8019E248Object *object) {
+void card_menu_slot_list(CardMenuTaskObject *object) {
     CardMenu *menu;
-    DisplayLoopState8019E448 display;
+    CardMenuStartDisplayMovesDisplayLoopState display;
     int result;
 
     if (card_menu_any_display_animating(object) != 0) {
@@ -1145,7 +1132,7 @@ void card_menu_slot_list(Fn8019E248Object *object) {
         panel_record_set_animation_state(CARD_MENU_DISPLAY_VALUE(menu, 1), 0x0F, 0);
 
         if (menu->result_25C[menu->channel_04] == 2) {
-            DisplayLoopState8019E448 secondary_display;
+            CardMenuStartDisplayMovesDisplayLoopState secondary_display;
 
             menu_sound_play(2);
             for (secondary_display.index = 0; secondary_display.index < 7;
@@ -1191,7 +1178,7 @@ void card_menu_slot_list(Fn8019E248Object *object) {
  * Side effects: sets the help text and the state.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void card_menu_state_settle_then_choose(Fn8019E248Object *self) {
+void card_menu_state_settle_then_choose(CardMenuTaskObject *self) {
     if (card_menu_any_display_animating(self) == 0 || (pad_record_table[0]->pressed & 0x200) != 0) {
         card_menu_set_help_text(self, 5);
         self->state_19 = 8;
@@ -1220,7 +1207,7 @@ void card_menu_state_settle_then_choose(Fn8019E248Object *self) {
  * to, plays sound 3 and sets state 0x0B.
  */
 
-void card_menu_timed_message(Fn8019E248Object *object) {
+void card_menu_timed_message(CardMenuTaskObject *object) {
     CardMenu *menu;
     u8 index;
 
@@ -1235,7 +1222,7 @@ void card_menu_timed_message(Fn8019E248Object *object) {
 
     if (menu->counter_0C == 0 ||
         (pad_record_table[0]->pressed & 0x300) != 0) {
-        ((int (*)(Fn8019E248Object *, u32))card_menu_show_slot_rows)(object, 1);
+        ((int (*)(CardMenuTaskObject *, u32))card_menu_show_slot_rows)(object, 1);
         save_display_fade_create(object, 1);
         panel_record_start_if_target_changed(CARD_MENU_DISPLAY_VALUE(menu, 1), 6, 4, -330.0f);
         panel_record_set_animation_state(CARD_MENU_DISPLAY_VALUE(menu, 1), 0x0F, 0);
@@ -1289,7 +1276,7 @@ void card_menu_timed_message(Fn8019E248Object *object) {
  * On -1 it does nothing.
  */
 
-void card_menu_wait_save_written(Fn8019E248Object *object) {
+void card_menu_wait_save_written(CardMenuTaskObject *object) {
     CardMenu *menu;
     s32 result;
 
@@ -1358,8 +1345,8 @@ void card_menu_wait_save_written(Fn8019E248Object *object) {
  * 0x1C.
  */
 
-void card_menu_return_from_slot_list(Fn8019F28CObject *object) {
-    DisplayLoopState8019E448 display;
+void card_menu_return_from_slot_list(CardMenuReturnFromSlotListObject *object) {
+    CardMenuStartDisplayMovesDisplayLoopState display;
     const u8 (*table)[6];
 
     if (card_menu_any_display_animating(object) != 0) {
@@ -1442,7 +1429,7 @@ void card_menu_return_from_slot_list(Fn8019F28CObject *object) {
 
 /* save_buffer_prepare_write's descriptor (card_transfer_descriptor) at its host layout: the allocation first. */
 
-void card_menu_wait_read_and_restore(Fn8019F28CObject *object) {
+void card_menu_wait_read_and_restore(CardMenuReturnFromSlotListObject *object) {
     int finish = 0;
     int special = 0;
     int result;
@@ -1455,7 +1442,7 @@ void card_menu_wait_read_and_restore(Fn8019F28CObject *object) {
                          object->payload_24->channel_04 * 0x50 + 0x10));
 
     if (result == 0) {
-        u8 *base = (u8 *)((Fn8019F44CResource *)HOST(object->payload_24->descriptor_258))->inner +
+        u8 *base = (u8 *)((CardMenuWaitReadAndRestoreResource *)HOST(object->payload_24->descriptor_258))->inner +
                    0x1440;
         u32 checksum = save_checksum_words(base, 0x31FC);
 
@@ -1468,7 +1455,7 @@ void card_menu_wait_read_and_restore(Fn8019F28CObject *object) {
             save_restore_game_from_image(base);
             object->payload_24->loaded_0A = 1;
             object->payload_24->counter_0C = 10;
-            ((void (*)(Fn8019F28CObject *, u8))card_menu_set_help_text)(object, 0x10);
+            ((void (*)(CardMenuReturnFromSlotListObject *, u8))card_menu_set_help_text)(object, 0x10);
             menu_sound_play(0x0D);
             panel_record_start_transition(CARD_MENU_DISPLAY_VALUE(object->payload_24, 5), 6, 5,
                         -240.0f);
@@ -1494,7 +1481,7 @@ void card_menu_wait_read_and_restore(Fn8019F28CObject *object) {
         object->payload_24->busy_09 = 0;
         memory_card_free_descriptor_buffer(HOST(object->payload_24->descriptor_258));
         object->payload_24->descriptor_258 = 0;
-        ((void (*)(Fn8019F28CObject *, u8))card_menu_set_help_text)(object, 0x28);
+        ((void (*)(CardMenuReturnFromSlotListObject *, u8))card_menu_set_help_text)(object, 0x28);
         menu_sound_play(3);
         panel_record_start_if_target_changed(CARD_MENU_DISPLAY_VALUE(object->payload_24, 1), 6, 4,
                     -330.0f);
@@ -1537,14 +1524,14 @@ void card_menu_wait_read_and_restore(Fn8019F28CObject *object) {
 
 /* save_buffer_prepare_write's descriptor (card_transfer_descriptor) at its host layout: the allocation first. */
 
-void card_menu_start_load_or_write(Fn8019F28CObject *object) {
+void card_menu_start_load_or_write(CardMenuReturnFromSlotListObject *object) {
     if (card_menu_any_display_animating(object) == 0) {
         if (object->payload_24->mode_01 == 1) {
             if (memory_card_start_read(object) == 0) {
                 object->payload_24->busy_09 = 0;
                 memory_card_free_descriptor_buffer(HOST(object->payload_24->descriptor_258));
                 object->payload_24->descriptor_258 = 0;
-                ((void (*)(Fn8019F28CObject *, u8))card_menu_set_help_text)(object, 0x28);
+                ((void (*)(CardMenuReturnFromSlotListObject *, u8))card_menu_set_help_text)(object, 0x28);
                 menu_sound_play(3);
                 panel_record_start_if_target_changed(CARD_MENU_DISPLAY_VALUE(object->payload_24, 1),
                             6, 4, -330.0f);
@@ -1631,7 +1618,7 @@ void card_menu_state_close_lists_then_choose(Actor *actor) {
 
 /* A display task's slot 1 (the panel record panel_record_set_animation_state and friends animate). */
 
-void card_menu_confirm_save_or_load(Fn8019F930Object *object) {
+void card_menu_confirm_save_or_load(CardMenuConfirmSaveOrLoadObject *object) {
     u8 index;
     u32 value;
 
@@ -1689,7 +1676,7 @@ void card_menu_confirm_save_or_load(Fn8019F930Object *object) {
                         0);
                     save_display_fade_create(object, 0);
                     CARD_MENU_DISPLAY(object->payload_24, 1)->state = 1;
-                    ((Fn8019F930Target *)DISPLAY_VALUE(1))->field_54 =
+                    ((CardMenuConfirmSaveOrLoadTarget *)DISPLAY_VALUE(1))->field_54 =
                         1;
                     object->payload_24->progress_1C = 0.0f;
                     panel_record_start_transition(
@@ -1721,7 +1708,7 @@ void card_menu_confirm_save_or_load(Fn8019F930Object *object) {
                     memory_card_clear_transfer_counters(object->payload_24->channel_04);
                     save_display_fade_create(object, 0);
                     CARD_MENU_DISPLAY(object->payload_24, 1)->state = 1;
-                    ((Fn8019F930Target *)DISPLAY_VALUE(1))->field_54 =
+                    ((CardMenuConfirmSaveOrLoadTarget *)DISPLAY_VALUE(1))->field_54 =
                         0;
                     object->payload_24->progress_1C = 0.0f;
                     panel_record_start_transition(
@@ -1778,7 +1765,7 @@ void card_menu_confirm_save_or_load(Fn8019F930Object *object) {
  * display 6 as 0x15 when it is 1 (0x14 otherwise) and goes to state 0x0F.
  */
 
-void card_menu_open_question(Actor_8019FDB0 *actor) {
+void card_menu_open_question(CardMenuOpenQuestionActor *actor) {
     int value;
 
     if (card_menu_any_display_animating(actor) == 0 || (pad_record_table[0]->pressed & 0x100) != 0) {
@@ -1815,7 +1802,7 @@ void card_menu_open_question(Actor_8019FDB0 *actor) {
  * and displays 7 to 13 when display 7 is set (card_menu_close_display), and goes to state 4.
  */
 
-void card_menu_close_question(Actor_8019FDB0 *actor) {
+void card_menu_close_question(CardMenuOpenQuestionActor *actor) {
     int update = 0;
     int slot;
 
@@ -1828,13 +1815,13 @@ void card_menu_close_question(Actor_8019FDB0 *actor) {
 
     if (update != 0) {
         if (actor->child->displays_20C[5] != 0) {
-            ((void (*)(Actor_8019FDB0 *, u16))card_menu_close_display)(actor, 5);
-            ((void (*)(Actor_8019FDB0 *, u16))card_menu_close_display)(actor, 6);
+            ((void (*)(CardMenuOpenQuestionActor *, u16))card_menu_close_display)(actor, 5);
+            ((void (*)(CardMenuOpenQuestionActor *, u16))card_menu_close_display)(actor, 6);
         }
 
         if (actor->child->displays_20C[7] != 0) {
             for (slot = 0; slot < 7; slot++) {
-                ((void (*)(Actor_8019FDB0 *, u16))card_menu_close_display)(actor, slot + 7);
+                ((void (*)(CardMenuOpenQuestionActor *, u16))card_menu_close_display)(actor, slot + 7);
             }
         }
         actor->state = 4;
@@ -1860,7 +1847,7 @@ void card_menu_close_question(Actor_8019FDB0 *actor) {
  * a channel of 2 or more does nothing.
  */
 
-void card_menu_move_displays_by_channel(Actor_8019FDB0 *actor) {
+void card_menu_move_displays_by_channel(CardMenuOpenQuestionActor *actor) {
     CardMenu *child = actor->child;
 
     if (child->channel_04 < 2) {
@@ -1900,8 +1887,8 @@ void card_menu_move_displays_by_channel(Actor_8019FDB0 *actor) {
  * state 0x0C.
  */
 
-void card_menu_wait_message_until_a(Fn8019F28CObject *object) {
-    DisplayLoopState8019E448 display;
+void card_menu_wait_message_until_a(CardMenuReturnFromSlotListObject *object) {
+    CardMenuStartDisplayMovesDisplayLoopState display;
     const u8 (*table)[6];
     int result;
 
@@ -1987,7 +1974,7 @@ void card_menu_wait_message_until_a(Fn8019F28CObject *object) {
 
 /* A display task's panel record: slot 1, retail +0x28. */
 
-void card_menu_probe_when_settled(Fn801A0214Object *object) {
+void card_menu_probe_when_settled(CardMenuProbeWhenSettledObject *object) {
     int i;
     u8 index;
 
@@ -2030,7 +2017,7 @@ void card_menu_probe_when_settled(Fn801A0214Object *object) {
 
 #define REMOVE_EXTRA_RESOURCES_801A038C() \
     do { \
-        DisplayLoopState8019E448 remove; \
+        CardMenuStartDisplayMovesDisplayLoopState remove; \
         remove.index = 0; \
         for (; remove.index < 7; remove.index++) { \
             int resource_index = remove.index + 7; \
@@ -2043,7 +2030,7 @@ void card_menu_probe_when_settled(Fn801A0214Object *object) {
 
 #define ANIMATE_TABLE_801A038C(skip_selected) \
     do { \
-        DisplayLoopState8019E448 display; \
+        CardMenuStartDisplayMovesDisplayLoopState display; \
         const u8 (*table)[6]; \
         display.index = 0; \
         table = lbl_802B494C; \
@@ -2131,7 +2118,7 @@ void card_menu_probe_when_settled(Fn801A0214Object *object) {
  */
 static void save_files_scan_page(Object *object)
 {
-    SkiesTask *scan = memory_card_create_scan_task((Fn801A0E7CObject *)object);
+    SkiesTask *scan = memory_card_create_scan_task((CardMenuProbeThenScanObject *)object);
     int steps;
 
     object->payload->resources[16] = GUEST(scan);
@@ -2276,7 +2263,7 @@ void card_menu_probe_then_slot_choice(Object *object)
 
 /* A display task's panel record: slot 1, retail +0x28. */
 
-void card_menu_probe_until_settled(Fn801A0214Object *object) {
+void card_menu_probe_until_settled(CardMenuProbeWhenSettledObject *object) {
     int result;
     u8 index;
 
@@ -2334,7 +2321,7 @@ void card_menu_probe_until_settled(Fn801A0214Object *object) {
 
 /* A display task's panel record: slot 1, retail +0x28. */
 
-void card_menu_act_on_scan(Fn801A0C3CObject *object) {
+void card_menu_act_on_scan(CardMenuActOnScanObject *object) {
     int index;
 
     if (object->state->field_250 != 0) {
@@ -2409,7 +2396,7 @@ void card_menu_act_on_scan(Fn801A0C3CObject *object) {
 
 /* A display task's panel record: slot 1, retail +0x28. */
 
-void card_menu_probe_then_scan(Fn801A0E7CObject *object) {
+void card_menu_probe_then_scan(CardMenuProbeThenScanObject *object) {
     int result;
     u8 index;
 
@@ -2490,7 +2477,7 @@ void card_menu_probe_then_scan(Fn801A0E7CObject *object) {
  *   override batches made and the fourth caught (PR #46; docs/lessons/task-slot-offsets.md
  *   "Slot 1 taken for slot 0").
  */
-void save_menu_card_probe(Fn801A0FD8Object *object) {
+void save_menu_card_probe(SaveMenuCardProbeObject *object) {
     int result;
     u8 index;
 
@@ -2525,7 +2512,7 @@ void save_menu_card_probe(Fn801A0FD8Object *object) {
                         0);
         }
         ((SkiesTask *)HOST(object->payload_24->interpolator_210))->state = 1;
-        ((Fn8019F930Target *)DISPLAY_RECORD(object->payload_24->interpolator_210))
+        ((CardMenuConfirmSaveOrLoadTarget *)DISPLAY_RECORD(object->payload_24->interpolator_210))
             ->field_54 = 1;
         object->payload_24->value_1C = 0.0f;
         panel_record_start_transition(DISPLAY_RECORD(object->payload_24->interpolator_210), 6, 4,
@@ -2570,7 +2557,7 @@ void save_menu_card_probe(Fn801A0FD8Object *object) {
 
 /* A display task's panel record: slot 1, retail +0x28. */
 
-static inline u8 select_value(Fn801A11B0Inner *inner)
+static inline u8 select_value(CardMenuChooseChannelInner *inner)
 {
     u8 value = 11;
 
@@ -2580,7 +2567,7 @@ static inline u8 select_value(Fn801A11B0Inner *inner)
     return value;
 }
 
-void card_menu_choose_channel(Fn801A11B0Object *object)
+void card_menu_choose_channel(CardMenuChooseChannelObject *object)
 {
     int value;
     u32 flags;
@@ -2664,7 +2651,7 @@ void card_menu_choose_channel(Fn801A11B0Object *object)
 
 /* --- 0x801A1494: card menu state: look for memory cards --- */
 
-static inline int select_value_801A1494(Fn801A1494Inner *inner) {
+static inline int select_value_801A1494(CardMenuStateProbeCardsInner *inner) {
     int value = 11;
 
     if (inner->type == 0) {
@@ -2686,7 +2673,7 @@ static inline int select_value_801A1494(Fn801A1494Inner *inner) {
  *   results and count, sets the help text and the state.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void card_menu_state_probe_cards(Fn801A1494Object *object) {
+void card_menu_state_probe_cards(CardMenuStateProbeCardsObject *object) {
     int value;
 
     if (card_menu_any_display_animating(object) == 0 || (pad_record_table[0]->pressed & 0x100) != 0) {
@@ -2747,7 +2734,7 @@ void card_menu_state_probe_cards(Fn801A1494Object *object) {
 
 /* A display task's panel record: slot 1, retail +0x28. */
 
-void card_menu_build_channel_screen(Fn801A15CCObject *object) {
+void card_menu_build_channel_screen(CardMenuBuildChannelScreenObject *object) {
     int action;
 
     if (screen_fading == 0) {
@@ -2757,21 +2744,21 @@ void card_menu_build_channel_screen(Fn801A15CCObject *object) {
         ((void (*)(s16 *, s16, s16))panel_record_set_animation_state)((s16 *)DISPLAY_RECORD(object->inner_24->resource_20c), 15, 0);
 
         object->inner_24->resource_214 = GUEST(save_display_create_three_item_task(object, object->inner_24->type == 1));
-        ((void (*)(Fn801A15CCRecord *, u16, s16, f32))panel_record_start_transition)(DISPLAY_RECORD(object->inner_24->resource_214), 6, -1,
+        ((void (*)(CardMenuBuildChannelScreenRecord *, u16, s16, f32))panel_record_start_transition)(DISPLAY_RECORD(object->inner_24->resource_214), 6, -1,
                     -8.0f);
         ((void (*)(s16 *, s16, s16))panel_record_set_animation_state)((s16 *)DISPLAY_RECORD(object->inner_24->resource_214), 15, 0);
 
         object->inner_24->resource_218 = GUEST(save_display_create_choice_box_task(object, 0));
-        ((void (*)(Fn801A15CCRecord *, u16, s16, f32))panel_record_start_transition)(DISPLAY_RECORD(object->inner_24->resource_218), 6, 4, -8.0f);
+        ((void (*)(CardMenuBuildChannelScreenRecord *, u16, s16, f32))panel_record_start_transition)(DISPLAY_RECORD(object->inner_24->resource_218), 6, 4, -8.0f);
         ((void (*)(s16 *, s16, s16))panel_record_set_animation_state)((s16 *)DISPLAY_RECORD(object->inner_24->resource_218), 15, 2);
 
         object->inner_24->resource_21c = GUEST(save_display_create_choice_box_task(object, 1));
-        ((void (*)(Fn801A15CCRecord *, u16, s16, f32))panel_record_start_transition)(DISPLAY_RECORD(object->inner_24->resource_21c), 6, 4, -8.0f);
+        ((void (*)(CardMenuBuildChannelScreenRecord *, u16, s16, f32))panel_record_start_transition)(DISPLAY_RECORD(object->inner_24->resource_21c), 6, 4, -8.0f);
         ((void (*)(s16 *, s16, s16))panel_record_set_animation_state)((s16 *)DISPLAY_RECORD(object->inner_24->resource_21c), 15, 4);
 
         object->inner_24->resource_210 = GUEST(save_display_create_task(object));
 
-        if ((*(Fn801A15CCGlobal *)&lbl_803081CC).field_14 == 0 && (*(Fn801A15CCGlobal *)&lbl_803081CC).field_64 == 0) {
+        if ((*(SaveMenuGlobal *)&lbl_803081CC).field_14 == 0 && (*(SaveMenuGlobal *)&lbl_803081CC).field_64 == 0) {
             object->inner_24->resource_a = ((s32 (*)(s32))memory_card_probe_status)(0);
             object->inner_24->resource_b = ((s32 (*)(s32))memory_card_probe_status)(1);
             object->inner_24->previous_state = object->inner_24->state;
@@ -2818,8 +2805,8 @@ void card_menu_build_channel_screen(Fn801A15CCObject *object) {
  * fade_restart_with_idle_dimmer, fade_set_black_now, then a fade from black, fade_start_from_black) and moves to state 2.
  */
 
-void card_menu_state_load_resources(Fn801A1834Object *object) {
-    Fn801A1834Inner *inner = object->inner_24;
+void card_menu_state_load_resources(CardMenuStateLoadResourcesObject *object) {
+    CardMenuStateLoadResourcesInner *inner = object->inner_24;
 
     if (inner->mode == 1 && screen_fading != 0) {
         return;
@@ -2994,7 +2981,7 @@ void card_menu_move_slot_cursor(Task *task, int mode_wide)
 
 /* --- 0x801A1B98: show the card menu's slot rows --- */
 
-#define PART(object, k) ((Fn801A1B98Part *)HOST((object)->payload_24->parts_20C[k]))
+#define PART(object, k) ((CardMenuShowSlotRowsPart *)HOST((object)->payload_24->parts_20C[k]))
 
 /*
  * Departure from the decomp: the rows
@@ -3017,7 +3004,7 @@ void card_menu_move_slot_cursor(Task *task, int mode_wide)
 
 /* Display k's task. */
 
-void card_menu_show_slot_rows(Fn801A1B98Object *object, int mode_wide)
+void card_menu_show_slot_rows(CardMenuShowSlotRowsObject *object, int mode_wide)
 {
     u8 mode = (u8)mode_wide; /* narrowed on entry, as on PowerPC */
     int offset = 4 - object->payload_24->count_06;
@@ -3030,7 +3017,7 @@ void card_menu_show_slot_rows(Fn801A1B98Object *object, int mode_wide)
                 object->payload_24->parts_20C[lbl_802B494C[i][0]] = GUEST(save_display_slot_row_create(object, lbl_802B494C[i][1]));
                 PART(object, lbl_802B494C[i][0])->value_28->x_08 = PART(object, lbl_802B494C[i][0])->value_28->y_10 = position[i];
             }
-            ((void (*)(Fn801A1B98Value *, u16, s16, f32))panel_record_start_transition)(PART(object, lbl_802B494C[i][0])->value_28, 6, 4, 336.0f);
+            ((void (*)(CardMenuShowSlotRowsValue *, u16, s16, f32))panel_record_start_transition)(PART(object, lbl_802B494C[i][0])->value_28, 6, 4, 336.0f);
             panel_record_set_animation_state(PART(object, lbl_802B494C[i][0])->value_28, 15, lbl_802B494C[i][2]);
         }
     } else {
@@ -3042,7 +3029,7 @@ void card_menu_show_slot_rows(Fn801A1B98Object *object, int mode_wide)
                     object->payload_24->parts_20C[lbl_802B494C[i][0]] = GUEST(save_display_slot_row_create(object, lbl_802B494C[i][1]));
                     PART(object, lbl_802B494C[i][0])->value_28->x_08 = PART(object, lbl_802B494C[i][0])->value_28->y_10 = position[i];
                 }
-                ((void (*)(Fn801A1B98Value *, u16, s16, f32))panel_record_start_transition)(PART(object, lbl_802B494C[i][0])->value_28, 6, 4, 336.0f);
+                ((void (*)(CardMenuShowSlotRowsValue *, u16, s16, f32))panel_record_start_transition)(PART(object, lbl_802B494C[i][0])->value_28, 6, 4, 336.0f);
                 panel_record_set_animation_state(PART(object, lbl_802B494C[i][0])->value_28, 15, lbl_802B494C[i][4]);
             }
         }
@@ -3147,19 +3134,19 @@ void card_menu_file_list_entry(SkiesTask *task) {
  */
 
 void card_menu_draw_mode_sprites(SkiesTask *object) {
-    Fn801A1FBCEvent event;
+    CardMenuDrawModeSpritesEvent event;
     f32 zero;
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT); /* skies: --widescreen edge pin */
 
     zero = 1.0f;
     event.owner = RESOURCE_ROOT_WORD(0x0C);
     event.field_18 = zero;
-    event.field_1C = ((Fn801A1FBCInner *)TASK_SLOT0(object))->field_18;
+    event.field_1C = ((CardMenuDrawModeSpritesInner *)TASK_SLOT0(object))->field_18;
     event.field_20 = zero;
     event.field_24 = zero;
     event.field_28 = 1;
 
-    if (((Fn801A1FBCInner *)TASK_SLOT0(object))->mode != 0) {
+    if (((CardMenuDrawModeSpritesInner *)TASK_SLOT0(object))->mode != 0) {
         event.resource = sprite_file_find_group(RESOURCE_ROOT_WORD(0x14), 0x0F);
         event.field_0C = 480.0f;
         event.field_10 = 40.0f;
@@ -3168,7 +3155,7 @@ void card_menu_draw_mode_sprites(SkiesTask *object) {
         menu_sprites_draw_list_scaled_rotated(&event);
     }
 
-    if (((Fn801A1FBCInner *)TASK_SLOT0(object))->mode != 4) {
+    if (((CardMenuDrawModeSpritesInner *)TASK_SLOT0(object))->mode != 4) {
         event.resource = sprite_file_find_group(RESOURCE_ROOT_WORD(0x14), 0x10);
         event.field_0C = 480.0f;
         event.field_10 = 360.0f;

@@ -3,6 +3,8 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef signed short s16;
 
@@ -14,7 +16,7 @@ typedef unsigned int u32;
 typedef signed char s8;
 typedef double f64;
 
-typedef struct Fn800F1DB4Object {
+typedef struct RouteActorBeginHeightMoveObject {
     char pad_00[0x44];
     s32 x_44;
     s32 y_48;
@@ -32,13 +34,7 @@ typedef struct Fn800F1DB4Object {
     s32 target_z_118;
     char pad_11C[0x74];
     f32 speed_190;
-} Fn800F1DB4Object;
-
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
+} RouteActorBeginHeightMoveObject;
 
 typedef struct CollisionState {
     u32 words[9];
@@ -55,7 +51,7 @@ typedef struct RouteResource {
 
 typedef struct RouteOwner {
     u8 pad_000[0x38];
-    Vec3 position_38;
+    Vec3f position_38;
     u8 pad_044[0x174];
     GuestPtr collision_1B8;
     GuestPtr resource_1BC;
@@ -65,10 +61,6 @@ typedef struct CollisionGuard {
     CollisionState *collision;
     s32 ok;
 } CollisionGuard;
-
-typedef struct Vec3_800F2270 {
-    float x, y, z;
-} Vec3_800F2270;
 
 typedef struct Angles {
     int x, y, z;
@@ -84,48 +76,41 @@ typedef struct Controller {
     u8 pad_00[0x10];
     unsigned int parameters /* guest address: Parameters * */;
     u8 pad_14[0x30];
-    Vec3_800F2270 position;
+    Vec3f position;
 } Controller;
 
-typedef struct Owner {
-    u8 pad_00[0x38];
-    Vec3_800F2270 position;
-    u8 pad_44[0x184];
-    unsigned int controller /* guest address: Controller * */;
-} Owner;
-
 typedef struct Offsets {
-    Vec3_800F2270 first[4];
-    Vec3_800F2270 second[4];
+    Vec3f first[4];
+    Vec3f second[4];
 } Offsets;
 
-typedef struct Fn800F2464AnimList {
+typedef struct WanderingActorMachineAnimList {
     s32 count;
     GuestPtr entries[1];
-} Fn800F2464AnimList;
+} WanderingActorMachineAnimList;
 
-typedef struct Fn800F2464State {
+typedef struct WanderingActorMachineState {
     u8 pad_00[0x28];
     s32 mode_28;
     u8 pad_2C[0x0C];
     u32 busy_38;
-} Fn800F2464State;
+} WanderingActorMachineState;
 
-typedef struct Fn800F2464Controller {
+typedef struct WanderingActorMachineController {
     u8 pad_00[0x10];
     GuestPtr state_10;
     u8 pad_14[0x08];
     GuestPtr anims_1C;
     u8 pad_20[0x24];
-    Vec3 point_44;
-} Fn800F2464Controller;
+    Vec3f point_44;
+} WanderingActorMachineController;
 
-typedef struct Fn800F2464Object {
+typedef struct WanderingActorMachineObject {
     u8 pad_000[0x38];
-    Vec3 position_38;
+    Vec3f position_38;
     s32 rotation_44[3];
     u8 pad_050[0x0C];
-    Vec3 velocity_5C;
+    Vec3f velocity_5C;
     u8 pad_068[0x04];
     s32 turn_6C;
     u8 pad_070[0x78];
@@ -133,7 +118,7 @@ typedef struct Fn800F2464Object {
     u8 pad_0EC[0x04];
     u32 previous_value_F0;
     u8 pad_0F4[0x10];
-    Vec3 waypoint_104;
+    Vec3f waypoint_104;
     s32 target_rotation_110[3];
     u8 pad_11C[0x48];
     f32 speed_164;
@@ -164,99 +149,99 @@ typedef struct Fn800F2464Object {
     u8 return_state_21D;
     u8 pad_21E[0x36];
     f32 value_254;
-} Fn800F2464Object;
+} WanderingActorMachineObject;
 
-typedef struct Angles_800F34B0 {
+typedef struct RouteActorProbeAllowsAngles {
     s32 x;
     s32 y;
     s32 z;
-} Angles_800F34B0;
+} RouteActorProbeAllowsAngles;
 
-typedef struct Fn800F34B0Parameters {
+typedef struct RouteActorProbeAllowsParameters {
     u8 pad_00[0x2C];
     u32 scale_2C;
-} Fn800F34B0Parameters;
+} RouteActorProbeAllowsParameters;
 
-typedef struct Fn800F34B0Controller {
+typedef struct RouteActorProbeAllowsController {
     u8 pad_00[0x10];
-    unsigned int parameters_10 /* guest address: Fn800F34B0Parameters * */;
+    unsigned int parameters_10 /* guest address: RouteActorProbeAllowsParameters * */;
     u8 pad_14[0x30];
-    Vec3 position_44;
-} Fn800F34B0Controller;
+    Vec3f position_44;
+} RouteActorProbeAllowsController;
 
-typedef struct Fn800F34B0Owner {
+typedef struct RouteActorProbeAllowsOwner {
     u8 pad_000[0x38];
-    Vec3 position_38;
+    Vec3f position_38;
     u8 pad_044[0x120];
     f32 speed_164;
     u8 pad_168[0x60];
-    unsigned int controller_1C8 /* guest address: Fn800F34B0Controller * */;
-} Fn800F34B0Owner;
+    unsigned int controller_1C8 /* guest address: RouteActorProbeAllowsController * */;
+} RouteActorProbeAllowsOwner;
 
 typedef struct RouteState { u8 gap_00[0x2C]; u32 distance; u8 gap_30[8]; u32 service; } RouteState;
 
 typedef struct RouteTable { u32 count; u32 entries[1]; } RouteTable;
 
-typedef struct Controller_800F374C {
+typedef struct ShuttleActorMachineController {
     u8 gap_00[0x10]; unsigned int state /* guest address: RouteState * */;
     u8 gap_14[8]; unsigned int table /* guest address: RouteTable * */;
-    u8 gap_20[0x24]; Vec3 position;
-} Controller_800F374C;
+    u8 gap_20[0x24]; Vec3f position;
+} ShuttleActorMachineController;
 
-typedef struct Owner_800F374C {
-    u8 gap_00[0x38]; Vec3 position; Angles_800F34B0 rotation;
-    u8 gap_50[0xC]; Vec3 velocity;
+typedef struct ShuttleActorMachineOwner {
+    u8 gap_00[0x38]; Vec3f position; RouteActorProbeAllowsAngles rotation;
+    u8 gap_50[0xC]; Vec3f velocity;
     u8 gap_68[4]; s32 angular_step;
     u8 gap_70[0x78]; u32 selected_value;
     u8 gap_EC[4]; u32 previous_value;
-    u8 gap_F4[0x10]; Vec3 target; Angles_800F34B0 target_rotation;
+    u8 gap_F4[0x10]; Vec3f target; RouteActorProbeAllowsAngles target_rotation;
     u8 gap_11C[0x48]; f32 speed; s16 state;
     u8 gap_16A[6]; u16 selected; u16 requested;
     u8 gap_174[0xC]; s32 wait;
     u8 gap_184[8]; f32 progress; f32 rate;
     u8 gap_194[4]; s32 ready; s32 phase; f32 previous_progress; f32 elapsed;
     u8 gap_1A8[0x10]; unsigned int collision /* guest address: void * */; unsigned int resource /* guest address: void * */;
-    u8 gap_1C0[8]; unsigned int controller /* guest address: Controller_800F374C * */;
+    u8 gap_1C0[8]; unsigned int controller /* guest address: ShuttleActorMachineController * */;
     u8 gap_1CC[0x32]; s16 timer;
     u8 gap_200[0x1C]; u8 idle_id; u8 mode;
     u8 gap_21E[0x36]; f32 turn_rate;
-} Owner_800F374C;
+} ShuttleActorMachineOwner;
 
-typedef struct Fn800F4BE8Entity {
+typedef struct RouteActorPickOpenDirectionEntity {
     u8 pad_000[0x164];
     f32 field_164;
     u8 pad_168[0x1C8 - 0x168];
     unsigned int inner_1C8 /* guest address: void * */;
-} Fn800F4BE8Entity;
+} RouteActorPickOpenDirectionEntity;
 
-typedef struct Fn800F5064RouteTable {
+typedef struct RoamingActorChooseMoveRouteTable {
     u32 count_00;
     GuestPtr routes_04[1];
-} Fn800F5064RouteTable;
+} RoamingActorChooseMoveRouteTable;
 
-typedef struct Fn800F5064Settings {
+typedef struct RoamingActorChooseMoveSettings {
     u8 pad_00[0x2C];
     u32 radius_2C;
-} Fn800F5064Settings;
+} RoamingActorChooseMoveSettings;
 
-typedef struct Fn800F5064Controller {
+typedef struct RoamingActorChooseMoveController {
     u8 pad_00[0x10];
     GuestPtr settings_10;
     u8 pad_14[8];
     GuestPtr table_1C;
     u8 pad_20[0x24];
-    Vec3 target_44;
-} Fn800F5064Controller;
+    Vec3f target_44;
+} RoamingActorChooseMoveController;
 
-typedef struct Fn800F5064Owner {
+typedef struct RoamingActorChooseMoveOwner {
     u8 pad_000[0x38];
-    Vec3 position_38;
+    Vec3f position_38;
     u8 pad_044[0x18];
     f32 velocity_x_5C;
     f32 velocity_y_60;
     f32 velocity_z_64;
     u8 pad_068[0x9C];
-    Vec3 previous_104;
+    Vec3f previous_104;
     u8 pad_110[0x54];
     f32 radius_164;
     s16 state_168;
@@ -270,17 +255,17 @@ typedef struct Fn800F5064Owner {
     s32 heading_218;
     u8 pad_21C;
     u8 turn_21D;
-} Fn800F5064Owner;
+} RoamingActorChooseMoveOwner;
 
-typedef struct Fn800F5704Owner {
+typedef struct RouteActorChooseMoveOwner {
     u8 pad_000[0x38];
-    Vec3 position_38;
+    Vec3f position_38;
     u8 pad_044[0x18];
     f32 velocity_x_5C;
     f32 velocity_y_60;
     f32 velocity_z_64;
     u8 pad_068[0x9C];
-    Vec3 previous_104;
+    Vec3f previous_104;
     u8 pad_110[0x58];
     s16 state_168;
     u8 pad_16A[6];
@@ -293,17 +278,17 @@ typedef struct Fn800F5704Owner {
     s32 heading_218;
     u8 pad_21C;
     u8 turn_21D;
-} Fn800F5704Owner;
+} RouteActorChooseMoveOwner;
 
-typedef struct Fn800F5C6COwner {
+typedef struct RouteActorChooseMoveRetreatOwner {
     u8 pad_000[0x38];
-    Vec3 position_38;
+    Vec3f position_38;
     u8 pad_044[0x18];
     f32 velocity_x_5C;
     f32 velocity_y_60;
     f32 velocity_z_64;
     u8 pad_068[0x9C];
-    Vec3 previous_104;
+    Vec3f previous_104;
     u8 pad_110[0x54];
     f32 radius_164;
     s16 state_168;
@@ -318,30 +303,30 @@ typedef struct Fn800F5C6COwner {
     s32 heading_218;
     u8 pad_21C;
     u8 turn_21D;
-} Fn800F5C6COwner;
+} RouteActorChooseMoveRetreatOwner;
 
-typedef struct Fn800F642CState {
+typedef struct RoamingActorMachineState {
     u8 pad_00[0x38];
     u32 busy_38;
-} Fn800F642CState;
+} RoamingActorMachineState;
 
-typedef struct Fn800F642CController {
+typedef struct RoamingActorMachineController {
     u8 pad_00[0x10];
     GuestPtr state_10;
     u8 pad_14[0x08];
     GuestPtr anims_1C;
-} Fn800F642CController;
+} RoamingActorMachineController;
 
-typedef struct Fn800F642CObject {
+typedef struct RoamingActorMachineObject {
     u8 pad_000[0x38];
-    Vec3 position_38;
+    Vec3f position_38;
     s32 rotation_44[3];
     u8 pad_050[0x0C];
-    Vec3 velocity_5C;
+    Vec3f velocity_5C;
     u8 pad_068[0x04];
     s32 turn_6C;
     u8 pad_070[0x94];
-    Vec3 saved_104;
+    Vec3f saved_104;
     s32 target_rotation_110[3];
     u8 pad_11C[0x48];
     f32 speed_164;
@@ -368,33 +353,33 @@ typedef struct Fn800F642CObject {
     u8 return_state_21D;
     u8 pad_21E[0x36];
     f32 value_254;
-} Fn800F642CObject;
+} RoamingActorMachineObject;
 
-typedef struct Fn800F7438Vector {
+typedef struct NpcWalkerChooseNextVector {
     f32 x_00;
     f32 y_04;
     f32 z_08;
-} Fn800F7438Vector;
+} NpcWalkerChooseNextVector;
 
-typedef struct Fn800F7438Record {
+typedef struct NpcWalkerChooseNextRecord {
     u8 pad_00[0x2C];
     u32 range_2C;
     u8 pad_30[8];
     u32 word_38;
-} Fn800F7438Record;
+} NpcWalkerChooseNextRecord;
 
-typedef struct Fn800F7438Controller {
+typedef struct NpcWalkerChooseNextController {
     u8 pad_00[0x10];
-    unsigned int record_10 /* guest address: Fn800F7438Record * */;
+    unsigned int record_10 /* guest address: NpcWalkerChooseNextRecord * */;
     u8 pad_14[8];
     unsigned int list_1C /* guest address: u32 * */;
     u8 pad_20[0x24];
-    Fn800F7438Vector position_44;
-} Fn800F7438Controller;
+    NpcWalkerChooseNextVector position_44;
+} NpcWalkerChooseNextController;
 
-typedef struct Fn800F7438Route {
+typedef struct NpcWalkerChooseNextRoute {
     u8 pad_000[0x38];
-    Fn800F7438Vector position_38;
+    NpcWalkerChooseNextVector position_38;
     u8 pad_044[4];
     u32 word_48;
     u8 pad_04C[0x10];
@@ -420,32 +405,32 @@ typedef struct Fn800F7438Route {
     f32 f_1A0;
     f32 f_1A4;
     u8 pad_1A8[0x20];
-    unsigned int controller_1C8 /* guest address: Fn800F7438Controller * */;
+    unsigned int controller_1C8 /* guest address: NpcWalkerChooseNextController * */;
     u8 pad_1CC[0x4C];
     u32 word_218;
     u8 kind_21C;
     u8 pad_21D[0x37];
     f32 f_254;
-} Fn800F7438Route;
+} NpcWalkerChooseNextRoute;
 
-typedef struct Fn800F78C0Record {
+typedef struct StandingActorIdleLoopRecord {
     u8 pad_00[0x38];
     u32 word_38;
-} Fn800F78C0Record;
+} StandingActorIdleLoopRecord;
 
-typedef struct Fn800F78C0List {
+typedef struct StandingActorIdleLoopList {
     s32 count_00;
     GuestPtr items_04[1];
-} Fn800F78C0List;
+} StandingActorIdleLoopList;
 
-typedef struct Fn800F78C0Controller {
+typedef struct StandingActorIdleLoopController {
     u8 pad_00[0x10];
     GuestPtr record_10;
     u8 pad_14[8];
     GuestPtr list_1C;
-} Fn800F78C0Controller;
+} StandingActorIdleLoopController;
 
-typedef struct Fn800F78C0Route {
+typedef struct StandingActorIdleLoopRoute {
     u8 pad_000[0xE8];
     u32 current_E8;
     u8 pad_0EC[4];
@@ -469,26 +454,26 @@ typedef struct Fn800F78C0Route {
     GuestPtr controller_1C8;
     u8 pad_1CC[0x50];
     u8 kind_21C;
-} Fn800F78C0Route;
+} StandingActorIdleLoopRoute;
 
-typedef struct RouteEntry800F7D6C {
+typedef struct NpcWalkerStateFromModeRouteEntry {
     u8 pad_00[0x18];
     s16 value_18;
-} RouteEntry800F7D6C;
+} NpcWalkerStateFromModeRouteEntry;
 
-typedef struct RouteState800F7D6C {
+typedef struct NpcWalkerStateFromModeRouteState {
     u8 pad_00[0x28];
     u32 state_28;
     u8 pad_2C[0x04];
     u32 frames_30;
-} RouteState800F7D6C;
+} NpcWalkerStateFromModeRouteState;
 
-typedef struct RouteController800F7D6C {
+typedef struct NpcWalkerStateFromModeRouteController {
     u8 pad_00[0x10];
-    unsigned int state_10 /* guest address: RouteState800F7D6C * */;
-} RouteController800F7D6C;
+    unsigned int state_10 /* guest address: NpcWalkerStateFromModeRouteState * */;
+} NpcWalkerStateFromModeRouteController;
 
-typedef struct RouteObject800F7D6C {
+typedef struct NpcWalkerStateFromModeRouteObject {
     u8 pad_000[0x164];
     f32 value_164;
     s16 half_168;
@@ -497,23 +482,23 @@ typedef struct RouteObject800F7D6C {
     u8 pad_174[0x1C];
     f32 value_190;
     u8 pad_194[0x34];
-    unsigned int controller_1C8 /* guest address: RouteController800F7D6C * */;
+    unsigned int controller_1C8 /* guest address: NpcWalkerStateFromModeRouteController * */;
     u8 pad_1CC[0x0C];
-    unsigned int entry_1D8 /* guest address: RouteEntry800F7D6C * */;
+    unsigned int entry_1D8 /* guest address: NpcWalkerStateFromModeRouteEntry * */;
     u8 pad_1DC[0x40];
     u8 byte_21C;
     u8 pad_21D[0x37];
     f32 value_254;
-} RouteObject800F7D6C;
+} NpcWalkerStateFromModeRouteObject;
 
-typedef struct Fn800F816CState {
+typedef struct NpcWalkerScriptHandlerState {
     char pad_00[0x19];
     u8 value_19;
     char pad_1A[0x0A];
     void *inner_24;
-} Fn800F816CState;
+} NpcWalkerScriptHandlerState;
 
-typedef struct RouteObject800F81B8 {
+typedef struct RoutePickNextStateRouteObject {
     u8 pad_000[0x164];
     f32 value_164;
     u16 half_168;
@@ -521,8 +506,8 @@ typedef struct RouteObject800F81B8 {
     u16 half_170;
     u16 half_172;
     u8 pad_174[0x54];
-    unsigned int controller_1C8 /* guest address: RouteController800F7D6C * */;
-} RouteObject800F81B8;
+    unsigned int controller_1C8 /* guest address: NpcWalkerStateFromModeRouteController * */;
+} RoutePickNextStateRouteObject;
 
 typedef struct RouteRecord RouteRecord;
 typedef struct RouteTask {
@@ -553,7 +538,7 @@ typedef struct RouteRecord {
     u8 pad_000[0x1C];
     f32 field_01C;
     u8 pad_020[0x18];
-    Vec3 pos_038;
+    Vec3f pos_038;
     u32 rot_044[3];
     u8 pad_050[0x120];
     u16 index_170;
@@ -563,53 +548,29 @@ typedef struct RouteRecord {
     GuestPtr controller_1C8;
 } RouteRecord;
 
-typedef struct Fn800F87A0Settings {
+typedef struct NpcWalkerTaskSettings {
     s32 count_00;
     s32 kind_04;
     u8 pad_08[8];
     s32 value_10;
-} Fn800F87A0Settings;
+} NpcWalkerTaskSettings;
 
-typedef struct Fn800F87A0Container {
+typedef struct NpcWalkerTaskContainer {
     u8 pad_00[0x10];
-    unsigned int settings_10 /* guest address: Fn800F87A0Settings * */;
-} Fn800F87A0Container;
+    unsigned int settings_10 /* guest address: NpcWalkerTaskSettings * */;
+} NpcWalkerTaskContainer;
 
-typedef struct Fn800F87A0Resource {
+typedef struct NpcWalkerTaskResource {
     u8 pad_00[4];
     unsigned int handle_04 /* guest address: void * */;
-} Fn800F87A0Resource;
+} NpcWalkerTaskResource;
 
-typedef struct Fn800F87A0Route {
-    u8 pad_000[4];
-    s32 field_004;
-    u8 pad_008[0x6C];
-    s16 field_074;
-    u8 pad_076[0x8A];
-    unsigned int resource_100 /* guest address: Fn800F87A0Resource * */;
-    u8 pad_104[0x6C];
-    u16 level_170;
-    s16 field_172;
-    u8 pad_174[2];
-    u16 flags_176;
-    u8 pad_178[0x18];
-    f32 speed_190;
-    u8 pad_194[0x14];
-    f32 field_1A8;
-    u8 pad_1AC[0x0C];
-    unsigned int handle_1B8 /* guest address: void * */;
-    u8 pad_1BC[0x0C];
-    unsigned int container_1C8 /* guest address: Fn800F87A0Container * */;
-    u8 pad_1CC[0x50];
-    u8 level_21C;
-} Fn800F87A0Route;
-
-typedef struct Fn800F87A0Task {
+typedef struct NpcWalkerTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800F87A0Route *route_24;
-} Fn800F87A0Task;
+    FieldActor *route_24;
+} NpcWalkerTaskTask;
 
 typedef struct PathData {
     s32 word_00;
@@ -622,7 +583,7 @@ typedef struct PathData {
     s32 points_3C[1];
 } PathData;
 
-typedef struct RouteTable_800F8A50 {
+typedef struct FieldShipRouteSavedTaskRouteTable {
     s32 word_00;
     u8 pad_04[0x0C];
     u32 path_10;
@@ -632,7 +593,7 @@ typedef struct RouteTable_800F8A50 {
     u8 pad_2C[0x0C];
     u32 base_38;
     s32 points_3C[1];
-} RouteTable_800F8A50;
+} FieldShipRouteSavedTaskRouteTable;
 
 typedef struct Auxiliary {
     s32 count_00;
@@ -658,7 +619,7 @@ typedef struct OwnerRoot {
     GuestPtr link_00;
 } OwnerRoot;
 
-typedef struct Owner_800F8A50 {
+typedef struct FieldShipRouteSavedTaskOwner {
     u8 pad_00[4];
     u32 resource_04;
     u8 pad_08[8];
@@ -666,7 +627,7 @@ typedef struct Owner_800F8A50 {
     u8 pad_14[8];
     GuestPtr auxiliary_1C;
     GuestPtr root_20;
-} Owner_800F8A50;
+} FieldShipRouteSavedTaskOwner;
 
 typedef struct RouteGuard {
     s32 word_00;
@@ -679,7 +640,7 @@ typedef struct State {
     u8 pad_014[0x18];
     s32 field_02C;
     u8 pad_030[8];
-    Vec3 position_038;
+    Vec3f position_038;
     s32 angles_044[3];
     u8 pad_050[0x9C];
     s32 field_0EC;
@@ -703,9 +664,9 @@ typedef struct State {
     u8 pad_21D[0x0F];
     s32 saved_angles_22C[3];
     u8 pad_238[4];
-    Vec3 saved_position_23C;
+    Vec3f saved_position_23C;
     u8 pad_248[4];
-    Vec3 velocity_24C;
+    Vec3f velocity_24C;
     f32 field_258;
     GuestPtr snapshot_25C;
     GuestPtr route_guard_260;
@@ -723,54 +684,54 @@ _Static_assert(__builtin_offsetof(RouteResource, rotation_20) == 0x20, "the volu
 _Static_assert(__builtin_offsetof(RouteOwner, collision_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
 _Static_assert(__builtin_offsetof(RouteOwner, resource_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
 _Static_assert(sizeof(RouteOwner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800F2464Controller, state_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn800F2464Controller, anims_1C) == 0x1C, "record chunk list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Fn800F2464Controller, point_44) == 0x44, "record position is retail +0x44");
-_Static_assert(__builtin_offsetof(Fn800F2464Object, anim_value_E8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Fn800F2464Object, previous_value_F0) == 0x0F0, "actor previous animation is retail +0xF0");
-_Static_assert(__builtin_offsetof(Fn800F2464Object, collision_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(__builtin_offsetof(Fn800F2464Object, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800F2464Object, timer_1FE) == 0x1FE, "actor +0x1FE keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800F2464Object, idle_anim_21C) == 0x21C, "actor +0x21C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800F2464Object, value_254) == 0x254, "actor +0x254 keeps its retail offset");
-_Static_assert(sizeof(Fn800F2464Object) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800F5064Controller, settings_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn800F5064Controller, table_1C) == 0x1C, "record chunk list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Fn800F5064Controller, target_44) == 0x44, "record position is retail +0x44");
-_Static_assert(__builtin_offsetof(Fn800F5064Owner, radius_164) == 0x164, "actor +0x164 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800F5064Owner, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800F5064Owner, wait_1FE) == 0x1FE, "actor +0x1FE keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800F5064Owner, heading_218) == 0x218, "actor +0x218 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800F5064Owner, turn_21D) == 0x21D, "actor +0x21D keeps its retail offset");
-_Static_assert(sizeof(Fn800F5064Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800F5704Owner, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800F5704Owner, wait_1FE) == 0x1FE, "actor +0x1FE keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800F5704Owner, heading_218) == 0x218, "actor +0x218 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800F5704Owner, turn_21D) == 0x21D, "actor +0x21D keeps its retail offset");
-_Static_assert(sizeof(Fn800F5704Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800F5C6COwner, radius_164) == 0x164, "actor +0x164 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800F5C6COwner, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800F5C6COwner, wait_1FE) == 0x1FE, "actor +0x1FE keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800F5C6COwner, heading_218) == 0x218, "actor +0x218 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800F5C6COwner, turn_21D) == 0x21D, "actor +0x21D keeps its retail offset");
-_Static_assert(sizeof(Fn800F5C6COwner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800F642CController, state_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn800F642CController, anims_1C) == 0x1C, "record chunk list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Fn800F642CObject, speed_164) == 0x164, "actor +0x164 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800F642CObject, collision_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(__builtin_offsetof(Fn800F642CObject, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800F642CObject, timer_1FE) == 0x1FE, "actor +0x1FE keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800F642CObject, target_218) == 0x218, "actor +0x218 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800F642CObject, idle_anim_21C) == 0x21C, "actor +0x21C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800F642CObject, value_254) == 0x254, "actor +0x254 keeps its retail offset");
-_Static_assert(sizeof(Fn800F642CObject) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800F78C0Controller, record_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn800F78C0Controller, list_1C) == 0x1C, "record chunk list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Fn800F78C0Route, current_E8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Fn800F78C0Route, target_F0) == 0x0F0, "actor previous animation is retail +0xF0");
-_Static_assert(__builtin_offsetof(Fn800F78C0Route, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800F78C0Route, kind_21C) == 0x21C, "actor +0x21C keeps its retail offset");
-_Static_assert(sizeof(Fn800F78C0Route) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(WanderingActorMachineController, state_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(WanderingActorMachineController, anims_1C) == 0x1C, "record chunk list is retail +0x1C");
+_Static_assert(__builtin_offsetof(WanderingActorMachineController, point_44) == 0x44, "record position is retail +0x44");
+_Static_assert(__builtin_offsetof(WanderingActorMachineObject, anim_value_E8) == 0x0E8, "actor animation slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(WanderingActorMachineObject, previous_value_F0) == 0x0F0, "actor previous animation is retail +0xF0");
+_Static_assert(__builtin_offsetof(WanderingActorMachineObject, collision_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(__builtin_offsetof(WanderingActorMachineObject, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(WanderingActorMachineObject, timer_1FE) == 0x1FE, "actor +0x1FE keeps its retail offset");
+_Static_assert(__builtin_offsetof(WanderingActorMachineObject, idle_anim_21C) == 0x21C, "actor +0x21C keeps its retail offset");
+_Static_assert(__builtin_offsetof(WanderingActorMachineObject, value_254) == 0x254, "actor +0x254 keeps its retail offset");
+_Static_assert(sizeof(WanderingActorMachineObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(RoamingActorChooseMoveController, settings_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(RoamingActorChooseMoveController, table_1C) == 0x1C, "record chunk list is retail +0x1C");
+_Static_assert(__builtin_offsetof(RoamingActorChooseMoveController, target_44) == 0x44, "record position is retail +0x44");
+_Static_assert(__builtin_offsetof(RoamingActorChooseMoveOwner, radius_164) == 0x164, "actor +0x164 keeps its retail offset");
+_Static_assert(__builtin_offsetof(RoamingActorChooseMoveOwner, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(RoamingActorChooseMoveOwner, wait_1FE) == 0x1FE, "actor +0x1FE keeps its retail offset");
+_Static_assert(__builtin_offsetof(RoamingActorChooseMoveOwner, heading_218) == 0x218, "actor +0x218 keeps its retail offset");
+_Static_assert(__builtin_offsetof(RoamingActorChooseMoveOwner, turn_21D) == 0x21D, "actor +0x21D keeps its retail offset");
+_Static_assert(sizeof(RoamingActorChooseMoveOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(RouteActorChooseMoveOwner, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(RouteActorChooseMoveOwner, wait_1FE) == 0x1FE, "actor +0x1FE keeps its retail offset");
+_Static_assert(__builtin_offsetof(RouteActorChooseMoveOwner, heading_218) == 0x218, "actor +0x218 keeps its retail offset");
+_Static_assert(__builtin_offsetof(RouteActorChooseMoveOwner, turn_21D) == 0x21D, "actor +0x21D keeps its retail offset");
+_Static_assert(sizeof(RouteActorChooseMoveOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(RouteActorChooseMoveRetreatOwner, radius_164) == 0x164, "actor +0x164 keeps its retail offset");
+_Static_assert(__builtin_offsetof(RouteActorChooseMoveRetreatOwner, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(RouteActorChooseMoveRetreatOwner, wait_1FE) == 0x1FE, "actor +0x1FE keeps its retail offset");
+_Static_assert(__builtin_offsetof(RouteActorChooseMoveRetreatOwner, heading_218) == 0x218, "actor +0x218 keeps its retail offset");
+_Static_assert(__builtin_offsetof(RouteActorChooseMoveRetreatOwner, turn_21D) == 0x21D, "actor +0x21D keeps its retail offset");
+_Static_assert(sizeof(RouteActorChooseMoveRetreatOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(RoamingActorMachineController, state_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(RoamingActorMachineController, anims_1C) == 0x1C, "record chunk list is retail +0x1C");
+_Static_assert(__builtin_offsetof(RoamingActorMachineObject, speed_164) == 0x164, "actor +0x164 keeps its retail offset");
+_Static_assert(__builtin_offsetof(RoamingActorMachineObject, collision_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(__builtin_offsetof(RoamingActorMachineObject, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(RoamingActorMachineObject, timer_1FE) == 0x1FE, "actor +0x1FE keeps its retail offset");
+_Static_assert(__builtin_offsetof(RoamingActorMachineObject, target_218) == 0x218, "actor +0x218 keeps its retail offset");
+_Static_assert(__builtin_offsetof(RoamingActorMachineObject, idle_anim_21C) == 0x21C, "actor +0x21C keeps its retail offset");
+_Static_assert(__builtin_offsetof(RoamingActorMachineObject, value_254) == 0x254, "actor +0x254 keeps its retail offset");
+_Static_assert(sizeof(RoamingActorMachineObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(StandingActorIdleLoopController, record_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(StandingActorIdleLoopController, list_1C) == 0x1C, "record chunk list is retail +0x1C");
+_Static_assert(__builtin_offsetof(StandingActorIdleLoopRoute, current_E8) == 0x0E8, "actor animation slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(StandingActorIdleLoopRoute, target_F0) == 0x0F0, "actor previous animation is retail +0xF0");
+_Static_assert(__builtin_offsetof(StandingActorIdleLoopRoute, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(StandingActorIdleLoopRoute, kind_21C) == 0x21C, "actor +0x21C keeps its retail offset");
+_Static_assert(sizeof(StandingActorIdleLoopRoute) <= 0x270, "the actor payload is 0x270 bytes");
 _Static_assert(__builtin_offsetof(RouteMirror, rot_20) == 0x20, "the volume list header keeps its retail offsets");
 _Static_assert(__builtin_offsetof(RouteTask, state_19) == 0x19, "task state stays at +0x19 (task.h)");
 _Static_assert(__builtin_offsetof(RouteTask, record_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
@@ -779,14 +740,14 @@ _Static_assert(__builtin_offsetof(RouteRecord, index_170) == 0x170, "actor +0x17
 _Static_assert(__builtin_offsetof(RouteRecord, mirror_1BC) == 0x1BC, "actor descriptor slot is retail +0x1BC");
 _Static_assert(__builtin_offsetof(RouteRecord, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
 _Static_assert(sizeof(RouteRecord) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(RouteTable_800F8A50, path_10) == 0x10, "parameter word 3 is at +0x10");
-_Static_assert(__builtin_offsetof(RouteTable_800F8A50, mode_24) == 0x24, "parameter word 8 is at +0x24");
-_Static_assert(__builtin_offsetof(RouteTable_800F8A50, points_3C) == 0x3C, "parameter points start at +0x3C");
+_Static_assert(__builtin_offsetof(FieldShipRouteSavedTaskRouteTable, path_10) == 0x10, "parameter word 3 is at +0x10");
+_Static_assert(__builtin_offsetof(FieldShipRouteSavedTaskRouteTable, mode_24) == 0x24, "parameter word 8 is at +0x24");
+_Static_assert(__builtin_offsetof(FieldShipRouteSavedTaskRouteTable, points_3C) == 0x3C, "parameter points start at +0x3C");
 _Static_assert(sizeof(OwnerLink2) == 0x10, "texture cache view ends at retail +0x10");
 _Static_assert(sizeof(OwnerLink1) == 0xC, "texture name records are 12 bytes");
-_Static_assert(__builtin_offsetof(Owner_800F8A50, table_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Owner_800F8A50, auxiliary_1C) == 0x1C, "record chunk list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Owner_800F8A50, root_20) == 0x20, "record texture list is retail +0x20");
+_Static_assert(__builtin_offsetof(FieldShipRouteSavedTaskOwner, table_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(FieldShipRouteSavedTaskOwner, auxiliary_1C) == 0x1C, "record chunk list is retail +0x1C");
+_Static_assert(__builtin_offsetof(FieldShipRouteSavedTaskOwner, root_20) == 0x20, "record texture list is retail +0x20");
 _Static_assert(__builtin_offsetof(State, field_0EC) == 0x0EC, "actor +0xEC keeps its retail offset");
 _Static_assert(__builtin_offsetof(State, resource_100) == 0x100, "actor texture list slot is retail +0x100");
 _Static_assert(__builtin_offsetof(State, id_17A) == 0x17A, "actor id stays at retail +0x17A");
@@ -802,15 +763,15 @@ _Static_assert(__builtin_offsetof(Task, flags_18) == 0x18, "task flags stay at +
 _Static_assert(__builtin_offsetof(Task, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 
 extern const Offsets lbl_802B21B0;
-extern const Vec3_800F2270 lbl_802B2210;
-extern Vec3 lbl_802B221C;
-extern const Vec3 lbl_802B2228;
+extern const Vec3f lbl_802B2210;
+extern Vec3f lbl_802B221C;
+extern const Vec3f lbl_802B2228;
 extern const char lbl_802B2238[];
 extern const char lbl_802B2250[];
-extern Vec3 roaming_actor_probe_step;
+extern Vec3f roaming_actor_probe_step;
 extern u32 roaming_actor_walk_angles[3];
-extern Vec3 route_actor_move_probe_step;
-extern Vec3 route_actor_offset_vector;
+extern Vec3f route_actor_move_probe_step;
+extern Vec3f route_actor_offset_vector;
 extern u32 event_flag_bits[];
 extern f32 fog_near;
 extern f32 fog_far;
@@ -836,46 +797,46 @@ extern void field_ship_aim_at_waypoint(State *state);
 extern void pursuer_steer_toward_ship(State *state);
 extern void field_ship_steer_waypoints(State *state);
 extern void sound_category_nearest_distance(s32 type, f32 distance);
-extern void route_task_release(Fn800F87A0Task *task);
-extern void object_param_block_set_defaults(s32 type, Fn800F87A0Route *route);
-extern void follower_place_beside_ship(Fn800F2464Object *object);
+extern void route_task_release(NpcWalkerTaskTask *task);
+extern void object_param_block_set_defaults(s32 type, FieldActor *route);
+extern void follower_place_beside_ship(WanderingActorMachineObject *object);
 extern s32 script_actor_step(RouteRecord *record);
-extern void script_handler_install(Fn800F87A0Route *route, s32 slot, void (*callback)(void));
-extern void actor_script_state_free(Fn800F87A0Route *route);
-extern void actor_script_state_create(Fn800F87A0Task *task);
+extern void script_handler_install(FieldActor *route, s32 slot, void (*callback)(void));
+extern void actor_script_state_free(FieldActor *route);
+extern void actor_script_state_create(NpcWalkerTaskTask *task);
 extern s32 actor_poll_sync_record(State *state);
-extern void menu_rotate_length_vector(u32 *arg0, Vec3 *velocity, f32 speed);
-extern s32 point_is_behind_direction_xz(Vec3 *position, Vec3 *target, Vec3 *velocity);
-extern s32 points_within_xz_distance(Vec3 *position, Vec3 *target, f32 range);
-extern void record_rotation_between_points(Vec3 *position, Vec3 *target, s32 *rotation);
-extern void record_rotate_point_by_angles(Vec3 *scale, Vec3 *out, s32 x, s32 y, s32 z);
-extern f32 points_distance_xz(Vec3 *,Vec3 *);
-extern f32 points_distance(Vec3 *from, Vec3 *to);
-extern void matrix_transform_point_checked(void *matrix, Vec3 *input, Vec3 *output);
-extern void actor_record_rotation_angles(Owner *, Angles *);
-extern void route_object_draw_by_state(Fn800F2464Object *object);
-extern void route_object_clear_draw_state(Fn800F2464Object *object);
-extern void actor_record_motion_restart(Fn800F2464Object *object, u32 index);
-extern f32 route_table_value_fraction_twin(Fn800F78C0Route *route, s32 id);
-extern u32 actor_record_motion_entry(Fn800F2464Object *object, u32 index);
-extern void actor_publish_collision_transform(Fn800F2464Object *object);
-extern s32 controller_table_nonempty(Fn800F2464Object *object);
-extern int route_parameter_count_at_least(Owner *, u32);
+extern void menu_rotate_length_vector(u32 *arg0, Vec3f *velocity, f32 speed);
+extern s32 point_is_behind_direction_xz(Vec3f *position, Vec3f *target, Vec3f *velocity);
+extern s32 points_within_xz_distance(Vec3f *position, Vec3f *target, f32 range);
+extern void record_rotation_between_points(Vec3f *position, Vec3f *target, s32 *rotation);
+extern void record_rotate_point_by_angles(Vec3f *scale, Vec3f *out, s32 x, s32 y, s32 z);
+extern f32 points_distance_xz(Vec3f *,Vec3f *);
+extern f32 points_distance(Vec3f *from, Vec3f *to);
+extern void matrix_transform_point_checked(void *matrix, Vec3f *input, Vec3f *output);
+extern void actor_record_rotation_angles(FieldActor *, Angles *);
+extern void route_object_draw_by_state(WanderingActorMachineObject *object);
+extern void route_object_clear_draw_state(WanderingActorMachineObject *object);
+extern void actor_record_motion_restart(WanderingActorMachineObject *object, u32 index);
+extern f32 route_table_value_fraction_twin(StandingActorIdleLoopRoute *route, s32 id);
+extern u32 actor_record_motion_entry(WanderingActorMachineObject *object, u32 index);
+extern void actor_publish_collision_transform(WanderingActorMachineObject *object);
+extern s32 controller_table_nonempty(WanderingActorMachineObject *object);
+extern int route_parameter_count_at_least(FieldActor *, u32);
 extern void clip_planes_pop(void);
 extern void clip_planes_push(void);
 extern void debug_print_compiled_out(const char *format, ...);
 extern void arena_free_list0(void *handle);
-extern void route_object_draw_with_textures(Fn800F2464Object *object);
-extern void route_object_draw_plain_wrapped(Fn800F2464Object *object);
+extern void route_object_draw_with_textures(WanderingActorMachineObject *object);
+extern void route_object_draw_plain_wrapped(WanderingActorMachineObject *object);
 extern void *script_entry_select_number(u32 value);
 extern s32 script_entry_test_number(u32 value);
 extern void sound_effect_play(s32 first, s32 second, s32 third);
 extern void collision_list_update_world(RouteResource *resource);
 extern void collision_list_unlink(void *resource);
 extern RouteResource *collision_list_find_touching(u32 flags, RouteResource *resource);
-extern s32 ground_floor_position(Vec3 *position, CollisionState *collision);
+extern s32 ground_floor_position(Vec3f *position, CollisionState *collision);
 extern void *ground_probe_state_new(s32 first, s32 second, s32 kind);
-extern void texture_cache_release_list(Fn800F87A0Resource *resource, s32 mode);
+extern void texture_cache_release_list(NpcWalkerTaskResource *resource, s32 mode);
 extern void *texture_cache_register_list(void *handle);
 extern int fn_8025A1A4(float value);
 extern int game_rand(void);
@@ -883,35 +844,35 @@ extern f64 fn_802629B0(double first, double second);
 extern f32 angle_cosine_16bit(s32 angle);
 extern f32 angle_sine_16bit(s32 angle);
 extern f32 math_signed_sqrt(double value);
-extern void render_matrix_transform_direction(void *, Vec3_800F2270 *, Vec3_800F2270 *);
+extern void render_matrix_transform_direction(void *, Vec3f *, Vec3f *);
 extern void render_matrix_rotate_zyx(void *matrix, u32 x, u32 y, u32 z);
 extern void render_matrix_rotate_y(void *matrix, s32 angle);
 extern void render_matrix_scale(void *, float, float, float);
-extern f32 vector_length(Vec3 *vector);
+extern f32 vector_length(Vec3f *vector);
 extern void render_matrix_set_identity(void *matrix);
-extern f32 vector_normalise(Vec3 *vector);
+extern f32 vector_normalise(Vec3f *vector);
 extern void view_set_near_far(f32 first, f32 second);
 extern void *memcpy(void *destination, const void *source, u32 size);
 
-void route_actor_begin_height_move(Fn800F1DB4Object *object, int target_wide, s32 speed, f32 *previous);
-s32 route_actor_probe_move(RouteOwner *owner, Vec3 *position, Vec3 *direction);
-void route_actor_corner_point(Owner *owner, int index_wide, Vec3_800F2270 *output);
-void wandering_actor_machine(Fn800F2464Object *arg);
-s32 route_actor_probe_allows(Fn800F34B0Owner *owner, int direction_wide);
-void shuttle_actor_machine(Owner_800F374C *arg);
-u8 route_actor_pick_open_direction(Fn800F4BE8Entity *entity, int index_wide, int tolerance_wide);
-u8 route_actor_pick_open_direction_adjacent(Fn800F4BE8Entity *entity, int index_wide);
-u16 roaming_actor_choose_move(Fn800F5064Owner *owner, s32 force);
-u16 route_actor_choose_move(Fn800F5704Owner *owner, s32 force);
-u16 route_actor_choose_move_retreat(Fn800F5C6COwner *owner, s32 force);
-void roaming_actor_machine(Fn800F642CObject *arg);
-void npc_walker_choose_next(Fn800F7438Route *route);
-void standing_actor_idle_loop(Fn800F78C0Route *route);
-s32 npc_walker_state_from_mode(RouteObject800F7D6C *route);
-int npc_walker_script_handler(Fn800F816CState *state);
-s32 route_pick_next_state(RouteObject800F81B8 *route);
+void route_actor_begin_height_move(RouteActorBeginHeightMoveObject *object, int target_wide, s32 speed, f32 *previous);
+s32 route_actor_probe_move(RouteOwner *owner, Vec3f *position, Vec3f *direction);
+void route_actor_corner_point(FieldActor *owner, int index_wide, Vec3f *output);
+void wandering_actor_machine(WanderingActorMachineObject *arg);
+s32 route_actor_probe_allows(RouteActorProbeAllowsOwner *owner, int direction_wide);
+void shuttle_actor_machine(ShuttleActorMachineOwner *arg);
+u8 route_actor_pick_open_direction(RouteActorPickOpenDirectionEntity *entity, int index_wide, int tolerance_wide);
+u8 route_actor_pick_open_direction_adjacent(RouteActorPickOpenDirectionEntity *entity, int index_wide);
+u16 roaming_actor_choose_move(RoamingActorChooseMoveOwner *owner, s32 force);
+u16 route_actor_choose_move(RouteActorChooseMoveOwner *owner, s32 force);
+u16 route_actor_choose_move_retreat(RouteActorChooseMoveRetreatOwner *owner, s32 force);
+void roaming_actor_machine(RoamingActorMachineObject *arg);
+void npc_walker_choose_next(NpcWalkerChooseNextRoute *route);
+void standing_actor_idle_loop(StandingActorIdleLoopRoute *route);
+s32 npc_walker_state_from_mode(NpcWalkerStateFromModeRouteObject *route);
+int npc_walker_script_handler(NpcWalkerScriptHandlerState *state);
+s32 route_pick_next_state(RoutePickNextStateRouteObject *route);
 void field_npc_route_driver(RouteTask *task);
-void npc_walker_task(Fn800F87A0Task *task);
+void npc_walker_task(NpcWalkerTaskTask *task);
 void field_ship_route_saved_task(Task *task);
 
 /* --- 0x800F1DB4: start an actor moving to a height --- */
@@ -927,7 +888,7 @@ void field_ship_route_saved_task(Task *task);
  * Side effects: writes the object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void route_actor_begin_height_move(Fn800F1DB4Object *object, int target_wide, s32 speed, f32 *previous)
+void route_actor_begin_height_move(RouteActorBeginHeightMoveObject *object, int target_wide, s32 speed, f32 *previous)
 { s16 target = (s16)target_wide; /* skies: narrowed on entry, as on PowerPC */
     s32 step;
     s16 delta;
@@ -984,13 +945,13 @@ void route_actor_begin_height_move(Fn800F1DB4Object *object, int target_wide, s3
  * ground_floor_position and returns 1 when all are free. Restores everything before returning.
  */
 
-s32 route_actor_probe_move(RouteOwner *owner, Vec3 *position, Vec3 *direction) {
+s32 route_actor_probe_move(RouteOwner *owner, Vec3f *position, Vec3f *direction) {
     u8 matrix[0x4C];
     CollisionState saved_collision;
-    Vec3 candidate;
-    Vec3 transformed;
-    Vec3 offset;
-    Vec3 search = lbl_802B2228;
+    Vec3f candidate;
+    Vec3f transformed;
+    Vec3f offset;
+    Vec3f search = lbl_802B2228;
     f32 saved_x;
     f32 saved_y;
     f32 saved_z;
@@ -1006,9 +967,9 @@ s32 route_actor_probe_move(RouteOwner *owner, Vec3 *position, Vec3 *direction) {
     CollisionState *snapshot_collision = COLLISION(owner);
     saved_collision = *snapshot_collision;
     }
-    saved_x = ((Vec3 *)HOST(RESOURCE(owner)->position_18))->x;
-    saved_y = ((Vec3 *)HOST(RESOURCE(owner)->position_18))->y;
-    saved_z = ((Vec3 *)HOST(RESOURCE(owner)->position_18))->z;
+    saved_x = ((Vec3f *)HOST(RESOURCE(owner)->position_18))->x;
+    saved_y = ((Vec3f *)HOST(RESOURCE(owner)->position_18))->y;
+    saved_z = ((Vec3f *)HOST(RESOURCE(owner)->position_18))->z;
     saved_rx = ((u32 *)HOST(RESOURCE(owner)->rotation_20))[0];
     saved_ry = ((u32 *)HOST(RESOURCE(owner)->rotation_20))[1];
     saved_rz = ((u32 *)HOST(RESOURCE(owner)->rotation_20))[2];
@@ -1022,9 +983,9 @@ s32 route_actor_probe_move(RouteOwner *owner, Vec3 *position, Vec3 *direction) {
     candidate.y = owner->position_38.y + offset.y;
     candidate.z = owner->position_38.z + offset.z;
 
-    ((Vec3 *)HOST(RESOURCE(owner)->position_18))->x = candidate.x;
-    ((Vec3 *)HOST(RESOURCE(owner)->position_18))->y = candidate.y;
-    ((Vec3 *)HOST(RESOURCE(owner)->position_18))->z = candidate.z;
+    ((Vec3f *)HOST(RESOURCE(owner)->position_18))->x = candidate.x;
+    ((Vec3f *)HOST(RESOURCE(owner)->position_18))->y = candidate.y;
+    ((Vec3f *)HOST(RESOURCE(owner)->position_18))->z = candidate.z;
     ((u32 *)HOST(RESOURCE(owner)->rotation_20))[0] = *(u32 *)&position->x;
     ((u32 *)HOST(RESOURCE(owner)->rotation_20))[1] = *(u32 *)&position->y;
     ((u32 *)HOST(RESOURCE(owner)->rotation_20))[2] = *(u32 *)&position->z;
@@ -1091,9 +1052,9 @@ s32 route_actor_probe_move(RouteOwner *owner, Vec3 *position, Vec3 *direction) {
     }
 
     *COLLISION(owner) = saved_collision;
-    ((Vec3 *)HOST(RESOURCE(owner)->position_18))->x = saved_x;
-    ((Vec3 *)HOST(RESOURCE(owner)->position_18))->y = saved_y;
-    ((Vec3 *)HOST(RESOURCE(owner)->position_18))->z = saved_z;
+    ((Vec3f *)HOST(RESOURCE(owner)->position_18))->x = saved_x;
+    ((Vec3f *)HOST(RESOURCE(owner)->position_18))->y = saved_y;
+    ((Vec3f *)HOST(RESOURCE(owner)->position_18))->z = saved_z;
     ((u32 *)HOST(RESOURCE(owner)->rotation_20))[0] = saved_rx;
     ((u32 *)HOST(RESOURCE(owner)->rotation_20))[1] = saved_ry;
     ((u32 *)HOST(RESOURCE(owner)->rotation_20))[2] = saved_rz;
@@ -1116,18 +1077,18 @@ s32 route_actor_probe_move(RouteOwner *owner, Vec3 *position, Vec3 *direction) {
  * Side effects: writes the output.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void route_actor_corner_point(Owner *owner, int index_wide, Vec3_800F2270 *output)
+void route_actor_corner_point(FieldActor *owner, int index_wide, Vec3f *output)
 { u8 index = (u8)index_wide; /* skies: narrowed on entry, as on PowerPC */
     /* Retail reserves 0x40 bytes here. The matrix operations use three rows;
      * retain the fourth row as matching-only stack storage. */
     float matrix[4][4];
-    Vec3_800F2270 offset;
+    Vec3f offset;
     Angles angles;
     float scale;
     if (owner == 0) {
         return;
     }
-    scale = 4.0f * (float)((Parameters *)skies_host_address(((Controller *)skies_host_address(owner->controller))->parameters))->scale;
+    scale = 4.0f * (float)((Parameters *)skies_host_address(((Controller *)skies_host_address(owner->input))->parameters))->scale;
     if (!route_parameter_count_at_least(owner, 14)) {
         output->x = owner->position.x;
         output->y = owner->position.y;
@@ -1135,7 +1096,7 @@ void route_actor_corner_point(Owner *owner, int index_wide, Vec3_800F2270 *outpu
         return;
     }
     index %= 4;
-    switch (((Parameters *)skies_host_address(((Controller *)skies_host_address(owner->controller))->parameters))->kind) {
+    switch (((Parameters *)skies_host_address(((Controller *)skies_host_address(owner->input))->parameters))->kind) {
     case 5:
     case 6:
         offset = lbl_802B21B0.second[index];
@@ -1153,18 +1114,18 @@ void route_actor_corner_point(Owner *owner, int index_wide, Vec3_800F2270 *outpu
     render_matrix_rotate_zyx(matrix, angles.x, angles.y, angles.z);
     render_matrix_scale(matrix, scale, scale, scale);
     render_matrix_transform_direction(matrix, &offset, &offset);
-    output->x = ((Controller *)skies_host_address(owner->controller))->position.x + offset.x;
-    output->y = ((Controller *)skies_host_address(owner->controller))->position.y + offset.y;
-    output->z = ((Controller *)skies_host_address(owner->controller))->position.z + offset.z;
+    output->x = ((Controller *)skies_host_address(owner->input))->position.x + offset.x;
+    output->y = ((Controller *)skies_host_address(owner->input))->position.y + offset.y;
+    output->z = ((Controller *)skies_host_address(owner->input))->position.z + offset.z;
 }
 
 /* --- 0x800F2464: a wandering route actor's state machine --- */
 
-#define CONTROLLER_800F2464(object) ((Fn800F2464Controller *)HOST((object)->controller_1C8))
+#define CONTROLLER_800F2464(object) ((WanderingActorMachineController *)HOST((object)->controller_1C8))
 
-#define STATE_800F2464(controller) ((Fn800F2464State *)HOST((controller)->state_10))
+#define STATE_800F2464(controller) ((WanderingActorMachineState *)HOST((controller)->state_10))
 
-#define ANIMS_800F2464(controller) ((Fn800F2464AnimList *)HOST((controller)->anims_1C))
+#define ANIMS_800F2464(controller) ((WanderingActorMachineAnimList *)HOST((controller)->anims_1C))
 
 #define TICK(field) \
     do { \
@@ -1196,7 +1157,7 @@ void route_actor_corner_point(Owner *owner, int index_wide, Vec3_800F2270 *outpu
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline s32 is_ready(Fn800F2464Object *object)
+static inline s32 is_ready(WanderingActorMachineObject *object)
 {
     s32 ready = 0;
 
@@ -1206,7 +1167,7 @@ static inline s32 is_ready(Fn800F2464Object *object)
     return ready;
 }
 
-static inline void play_idle(Fn800F2464Object *object)
+static inline void play_idle(WanderingActorMachineObject *object)
 {
     if (object != 0) {
         follower_place_beside_ship(object);
@@ -1214,7 +1175,7 @@ static inline void play_idle(Fn800F2464Object *object)
     }
 }
 
-static inline void play_move(Fn800F2464Object *object)
+static inline void play_move(WanderingActorMachineObject *object)
 {
     if (object != 0) {
         follower_place_beside_ship(object);
@@ -1222,7 +1183,7 @@ static inline void play_move(Fn800F2464Object *object)
     }
 }
 
-static inline void animate(Fn800F2464Object *object)
+static inline void animate(WanderingActorMachineObject *object)
 {
     if (object != 0) {
         if (route_parameter_count_at_least(object, 14) != 0 && STATE_800F2464(CONTROLLER_800F2464(object))->busy_38 == 0) {
@@ -1233,7 +1194,7 @@ static inline void animate(Fn800F2464Object *object)
     }
 }
 
-static inline void set_anim(Fn800F2464Object *object, int anim)
+static inline void set_anim(WanderingActorMachineObject *object, int anim)
 {
     if (object != 0 && anim != object->anim_170 && object != 0) {
         object->anim_170 = anim;
@@ -1241,7 +1202,7 @@ static inline void set_anim(Fn800F2464Object *object, int anim)
     }
 }
 
-static inline void set_idle_anim(Fn800F2464Object *object, int anim_wide)
+static inline void set_idle_anim(WanderingActorMachineObject *object, int anim_wide)
 {
     u8 anim = (u8)anim_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object != 0 && anim != object->anim_170 && object != 0) {
@@ -1250,7 +1211,7 @@ static inline void set_idle_anim(Fn800F2464Object *object, int anim_wide)
     }
 }
 
-static inline u8 idle_anim(Fn800F2464Object *object)
+static inline u8 idle_anim(WanderingActorMachineObject *object)
 {
     u8 anim = 1;
 
@@ -1260,14 +1221,14 @@ static inline u8 idle_anim(Fn800F2464Object *object)
     return anim;
 }
 
-static inline void collide(Vec3 *position, void *collision)
+static inline void collide(Vec3f *position, void *collision)
 {
     if (position != 0 && collision != 0) {
         ground_floor_position(position, collision);
     }
 }
 
-static inline void advance_rotation(Fn800F2464Object *object, s32 *done)
+static inline void advance_rotation(WanderingActorMachineObject *object, s32 *done)
 {
     if (object != 0) {
         s16 remaining;
@@ -1285,7 +1246,7 @@ static inline void advance_rotation(Fn800F2464Object *object, s32 *done)
     actor_publish_collision_transform(object);
 }
 
-static inline void slow_turn(Fn800F2464Object *object)
+static inline void slow_turn(WanderingActorMachineObject *object)
 {
     if (object != 0 && object->turn_6C != 0) {
         s32 turn = object->turn_6C;
@@ -1298,7 +1259,7 @@ static inline void slow_turn(Fn800F2464Object *object)
     }
 }
 
-static inline void start_anim(Fn800F2464Object *object, int anim_wide)
+static inline void start_anim(WanderingActorMachineObject *object, int anim_wide)
 {
     u16 anim = (u16)anim_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object != 0) {
@@ -1307,7 +1268,7 @@ static inline void start_anim(Fn800F2464Object *object, int anim_wide)
     }
 }
 
-static inline void stop_with_anim(Fn800F2464Object *object, int anim_wide)
+static inline void stop_with_anim(WanderingActorMachineObject *object, int anim_wide)
 {
     u8 anim = (u8)anim_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object != 0) {
@@ -1320,7 +1281,7 @@ static inline void stop_with_anim(Fn800F2464Object *object, int anim_wide)
     }
 }
 
-static inline void follow_rotation(Fn800F2464Object *object)
+static inline void follow_rotation(WanderingActorMachineObject *object)
 {
     if (object != 0 && object->rotation_44 != 0) {
         menu_rotate_length_vector((u32 *)object->rotation_44, &object->velocity_5C, object->speed_164);
@@ -1328,7 +1289,7 @@ static inline void follow_rotation(Fn800F2464Object *object)
     }
 }
 
-static inline s32 move_toward(Fn800F2464Object *object, f32 speed, s32 *rotation)
+static inline s32 move_toward(WanderingActorMachineObject *object, f32 speed, s32 *rotation)
 {
     s32 moved = 0;
 
@@ -1341,7 +1302,7 @@ static inline s32 move_toward(Fn800F2464Object *object, f32 speed, s32 *rotation
     return moved;
 }
 
-static inline void try_turn(Fn800F2464Object *object, s32 direction, int steps_wide, s32 *turned)
+static inline void try_turn(WanderingActorMachineObject *object, s32 direction, int steps_wide, s32 *turned)
 {
     u8 steps = (u8)steps_wide; /* skies: narrowed on entry, as on PowerPC */
     *turned = 0;
@@ -1358,7 +1319,7 @@ static inline void try_turn(Fn800F2464Object *object, s32 direction, int steps_w
     }
 }
 
-static inline void turn_step(Fn800F2464Object *object, int steps_wide, s32 *turned)
+static inline void turn_step(WanderingActorMachineObject *object, int steps_wide, s32 *turned)
 {
     u8 steps = (u8)steps_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object != 0 && route_parameter_count_at_least(object, 14) != 0) {
@@ -1381,7 +1342,7 @@ static inline void turn_step(Fn800F2464Object *object, int steps_wide, s32 *turn
     }
 }
 
-static inline void reset_anim(Fn800F2464Object *object, int anim_wide)
+static inline void reset_anim(WanderingActorMachineObject *object, int anim_wide)
 {
     u8 anim = (u8)anim_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object != 0) {
@@ -1406,29 +1367,29 @@ static inline void reset_anim(Fn800F2464Object *object, int anim_wide)
     }
 }
 
-static inline void face_waypoint(Fn800F2464Object *object, int waypoint_wide)
+static inline void face_waypoint(WanderingActorMachineObject *object, int waypoint_wide)
 {
     u8 waypoint = (u8)waypoint_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object != 0) {
         s32 rotation[3];
 
-        ((void (*)(Fn800F2464Object *, u8, Vec3 *))route_actor_corner_point)(object, waypoint, &object->waypoint_104);
+        ((void (*)(WanderingActorMachineObject *, u8, Vec3f *))route_actor_corner_point)(object, waypoint, &object->waypoint_104);
         record_rotation_between_points(&object->position_38, &object->waypoint_104, rotation);
         route_actor_begin_height_move(object, rotation[1], 0x888, &object->value_254);
     }
 }
 
-static inline u8 next_waypoint(Fn800F2464Object *object, int waypoint_wide)
+static inline u8 next_waypoint(WanderingActorMachineObject *object, int waypoint_wide)
 {
     char waypoint = (char)waypoint_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 next = 4;
 
     if (object != 0) {
-        Vec3 target;
+        Vec3f target;
         u8 candidate = waypoint + 1;
 
         candidate %= 4;
-        ((void (*)(Fn800F2464Object *, u8, Vec3 *))route_actor_corner_point)(object, candidate, &target);
+        ((void (*)(WanderingActorMachineObject *, u8, Vec3f *))route_actor_corner_point)(object, candidate, &target);
         if (points_within_xz_distance(&object->position_38, &target, object->speed_164 * 0.5f) == 0) {
             next = candidate;
         } else {
@@ -1438,7 +1399,7 @@ static inline u8 next_waypoint(Fn800F2464Object *object, int waypoint_wide)
     return next;
 }
 
-static inline void turn_update(Fn800F2464Object *object, s32 *done, f32 previous)
+static inline void turn_update(WanderingActorMachineObject *object, s32 *done, f32 previous)
 {
     if (object != 0) {
         advance_rotation(object, done);
@@ -1450,12 +1411,12 @@ static inline void turn_update(Fn800F2464Object *object, s32 *done, f32 previous
     }
 }
 
-void wandering_actor_machine(Fn800F2464Object *arg)
+void wandering_actor_machine(WanderingActorMachineObject *arg)
 {
-    Fn800F2464Object *object = arg;
+    WanderingActorMachineObject *object = arg;
     f32 previous;
     s32 moved;
-    Fn800F2464Controller *controller;
+    WanderingActorMachineController *controller;
 
     if (object == 0) {
         return;
@@ -1469,7 +1430,7 @@ void wandering_actor_machine(Fn800F2464Object *arg)
         }
         start_anim(object, object->next_anim_172 & 0xFF);
         object->return_state_21D = 0;
-        ((void (*)(Fn800F2464Object *, u8, Vec3 *))route_actor_corner_point)(object, object->return_state_21D, &object->waypoint_104);
+        ((void (*)(WanderingActorMachineObject *, u8, Vec3f *))route_actor_corner_point)(object, object->return_state_21D, &object->waypoint_104);
         object->timer_1FE = 90;
         object->state_168 = 1;
     case 1: {
@@ -1773,7 +1734,7 @@ void wandering_actor_machine(Fn800F2464Object *arg)
 /* --- 0x800F34B0: nonzero when the collision probe lets the owner move along the angles --- */
 
 /* Nonzero when the collision probe lets the owner move along the angles. */
-static inline s32 move_toward_800F34B0(const Fn800F34B0Owner *owner, f32 speed, Angles_800F34B0 *angles)
+static inline s32 move_toward_800F34B0(const RouteActorProbeAllowsOwner *owner, f32 speed, RouteActorProbeAllowsAngles *angles)
 {
     s32 moved = 0;
 
@@ -1787,11 +1748,11 @@ static inline s32 move_toward_800F34B0(const Fn800F34B0Owner *owner, f32 speed, 
 }
 
 /* Sets *moved when the owner can step in the given quarter-turn direction. */
-static inline void try_move(const Fn800F34B0Owner *owner, int direction_wide, s32 *moved)
+static inline void try_move(const RouteActorProbeAllowsOwner *owner, int direction_wide, s32 *moved)
 { u8 direction = (u8)direction_wide; /* skies: narrowed on entry, as on PowerPC */
     *moved = 0;
     if (owner != 0 && owner->controller_1C8 != 0) {
-        Angles_800F34B0 angles;
+        RouteActorProbeAllowsAngles angles;
 
         actor_record_rotation_angles(owner, &angles);
         angles.y += direction << 15;
@@ -1802,9 +1763,9 @@ static inline void try_move(const Fn800F34B0Owner *owner, int direction_wide, s3
 }
 
 /* Point at the given distance from the controller along the angles. */
-static inline void offset_point(Vec3 *out, Fn800F34B0Controller *controller, Angles_800F34B0 *angles, f32 distance)
+static inline void offset_point(Vec3f *out, RouteActorProbeAllowsController *controller, RouteActorProbeAllowsAngles *angles, f32 distance)
 {
-    Vec3 offset;
+    Vec3f offset;
 
     if (angles != 0) {
         route_actor_offset_vector.z = distance;
@@ -1818,9 +1779,9 @@ static inline void offset_point(Vec3 *out, Fn800F34B0Controller *controller, Ang
 /* Picks the fallback direction: the opposite of a straight move (0 -> 1,
  * otherwise 0) when the owner is not yet within half a step of that
  * direction's goal point, else the original direction; 2 without an owner. */
-static inline s32 pick_next(Fn800F34B0Owner *owner, int direction_wide, Vec3 *target_out)
+static inline s32 pick_next(RouteActorProbeAllowsOwner *owner, int direction_wide, Vec3f *target_out)
 { u8 direction = (u8)direction_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn800F34B0Controller *controller;
+    RouteActorProbeAllowsController *controller;
     s32 result = 2;
 
     if (owner != 0) {
@@ -1833,15 +1794,15 @@ static inline s32 pick_next(Fn800F34B0Owner *owner, int direction_wide, Vec3 *ta
                 target_out->y = owner->position_38.y;
                 target_out->z = owner->position_38.z;
             } else if (next == 1) {
-                target_out->x = ((Fn800F34B0Controller *)skies_host_address(owner->controller_1C8))->position_44.x;
-                target_out->y = ((Fn800F34B0Controller *)skies_host_address(owner->controller_1C8))->position_44.y;
-                target_out->z = ((Fn800F34B0Controller *)skies_host_address(owner->controller_1C8))->position_44.z;
+                target_out->x = ((RouteActorProbeAllowsController *)skies_host_address(owner->controller_1C8))->position_44.x;
+                target_out->y = ((RouteActorProbeAllowsController *)skies_host_address(owner->controller_1C8))->position_44.y;
+                target_out->z = ((RouteActorProbeAllowsController *)skies_host_address(owner->controller_1C8))->position_44.z;
             } else {
-                Angles_800F34B0 angles;
+                RouteActorProbeAllowsAngles angles;
 
                 actor_record_rotation_angles(owner, &angles);
-                controller = ((Fn800F34B0Controller *)skies_host_address(owner->controller_1C8));
-                offset_point(target_out, controller, &angles, (f32)((Fn800F34B0Parameters *)skies_host_address(controller->parameters_10))->scale_2C * 4.0f);
+                controller = ((RouteActorProbeAllowsController *)skies_host_address(owner->controller_1C8));
+                offset_point(target_out, controller, &angles, (f32)((RouteActorProbeAllowsParameters *)skies_host_address(controller->parameters_10))->scale_2C * 4.0f);
             }
         }
         if (points_within_xz_distance(&owner->position_38, target_out, owner->speed_164 / 2.0f) == 0) {
@@ -1853,7 +1814,7 @@ static inline s32 pick_next(Fn800F34B0Owner *owner, int direction_wide, Vec3 *ta
     return result;
 }
 
-s32 route_actor_probe_allows(Fn800F34B0Owner *owner, int direction_wide)
+s32 route_actor_probe_allows(RouteActorProbeAllowsOwner *owner, int direction_wide)
 { u8 direction = (u8)direction_wide; /* skies: narrowed on entry, as on PowerPC */
     s32 result = 2;
 
@@ -1864,7 +1825,7 @@ s32 route_actor_probe_allows(Fn800F34B0Owner *owner, int direction_wide)
         if (moved) {
             result = direction;
         } else if ((f32)(s32)game_rand() * 3.0517578e-05f < 0.5f) {
-            Vec3 target;
+            Vec3f target;
             s32 next = pick_next(owner, direction, &target);
 
             try_move(owner, next, &moved);
@@ -1888,86 +1849,86 @@ s32 route_actor_probe_allows(Fn800F34B0Owner *owner, int direction_wide)
  * prototype; case 6 keeps the s32 result and applies it through turn_to(). 3 differ, exact size.
  * Flags: GC/1.3 -fp_contract on -use_lmw_stmw on -opt nopropagation. */
 
-static inline void set_selection(Owner_800F374C *o,int id_wide) { u8 id = (u8)id_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline void set_selection(ShuttleActorMachineOwner *o,int id_wide) { u8 id = (u8)id_wide; /* skies: narrowed on entry, as on PowerPC */
     if(o != 0 && id != o->selected) {
         if(o != 0) { o->selected=id; actor_record_motion_restart(o,o->selected); }
     }
 }
-static inline void apply_selection(Owner_800F374C *o,int id_wide) { u16 id = (u16)id_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline void apply_selection(ShuttleActorMachineOwner *o,int id_wide) { u16 id = (u16)id_wide; /* skies: narrowed on entry, as on PowerPC */
     if(o != 0) { o->selected=id; actor_record_motion_restart(o,o->selected); }
 }
-static inline s32 path_clear(Owner_800F374C *o,Angles_800F34B0 *angles,f32 speed) {
+static inline s32 path_clear(ShuttleActorMachineOwner *o,RouteActorProbeAllowsAngles *angles,f32 speed) {
     s32 clear=0;
     if(o!=0) { route_actor_move_probe_step.z=speed; if(route_actor_probe_move(o,angles,&route_actor_move_probe_step)) clear=1; }
     return clear;
 }
-static inline void update_collision(Vec3 *position,void *collision) {
+static inline void update_collision(Vec3f *position,void *collision) {
     if(position!=0 && collision!=0) ground_floor_position(position,collision);
 }
-static inline void clear_velocity(Owner_800F374C *o) {
+static inline void clear_velocity(ShuttleActorMachineOwner *o) {
     if(o != 0) { o->velocity.x=0.0f; o->velocity.y=0.0f; o->velocity.z=0.0f; }
 }
-static inline void stop_and_select(Owner_800F374C *o,int id_wide) { u8 id = (u8)id_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline void stop_and_select(ShuttleActorMachineOwner *o,int id_wide) { u8 id = (u8)id_wide; /* skies: narrowed on entry, as on PowerPC */
     if(o != 0) {
         o->velocity.x=0.0f; o->velocity.y=0.0f; o->velocity.z=0.0f;
         set_selection(o,id);
     }
 }
-static inline void service(Owner_800F374C *o) {
+static inline void service(ShuttleActorMachineOwner *o) {
     if(o != 0) {
-        if(route_parameter_count_at_least(o,14) && ((RouteState *)skies_host_address(((Controller_800F374C *)skies_host_address(o->controller))->state))->service==0) {
+        if(route_parameter_count_at_least(o,14) && ((RouteState *)skies_host_address(((ShuttleActorMachineController *)skies_host_address(o->controller))->state))->service==0) {
             if(o != 0) { follower_place_beside_ship(o); route_object_draw_with_textures(o); }
         } else if(o != 0) { follower_place_beside_ship(o); route_object_draw_by_state(o); }
     }
 }
-static inline void tick(Owner_800F374C *o) {
+static inline void tick(ShuttleActorMachineOwner *o) {
     s16 t=o->timer;
     if(t>0) --t;
     o->timer=t;
 }
-static inline void offset_point_800F374C(Vec3 *out,Owner_800F374C *o,Angles_800F34B0 *angles) {
-    Controller_800F374C *c=((Controller_800F374C *)skies_host_address(o->controller));
+static inline void offset_point_800F374C(Vec3f *out,ShuttleActorMachineOwner *o,RouteActorProbeAllowsAngles *angles) {
+    ShuttleActorMachineController *c=((ShuttleActorMachineController *)skies_host_address(o->controller));
     f32 distance=4.0f*(f32)((RouteState *)skies_host_address(c->state))->distance;
-    Vec3 offset;
+    Vec3f offset;
     if(angles != 0) {
         route_actor_offset_vector.z=distance;
         record_rotate_point_by_angles(&route_actor_offset_vector,&offset,angles->x,angles->y,angles->z);
         out->x=c->position.x+offset.x; out->y=0.0f; out->z=c->position.z+offset.z;
     }
 }
-static inline void make_target(Owner_800F374C *o,int mode_wide,Vec3 *out) { char mode = (char)mode_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline void make_target(ShuttleActorMachineOwner *o,int mode_wide,Vec3f *out) { char mode = (char)mode_wide; /* skies: narrowed on entry, as on PowerPC */
     if(o != 0) {
         if(!route_parameter_count_at_least(o,14)) {
             out->x=o->position.x; out->y=o->position.y; out->z=o->position.z;
         } else if(mode==1) {
-            out->x=((Controller_800F374C *)skies_host_address(o->controller))->position.x; out->y=((Controller_800F374C *)skies_host_address(o->controller))->position.y; out->z=((Controller_800F374C *)skies_host_address(o->controller))->position.z;
+            out->x=((ShuttleActorMachineController *)skies_host_address(o->controller))->position.x; out->y=((ShuttleActorMachineController *)skies_host_address(o->controller))->position.y; out->z=((ShuttleActorMachineController *)skies_host_address(o->controller))->position.z;
         } else {
-            Angles_800F34B0 angles;
+            RouteActorProbeAllowsAngles angles;
             actor_record_rotation_angles(o,&angles);
             offset_point_800F374C(out,o,&angles);
         }
     }
 }
-static inline void reset_target(Owner_800F374C *o) {
+static inline void reset_target(ShuttleActorMachineOwner *o) {
     char mode=o->mode;
     if(o!=0) make_target(o,mode,&o->target);
 }
-static inline s32 heading_clear(Owner_800F374C *o,int mode_wide) { u8 mode = (u8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
-    Angles_800F34B0 angles;
+static inline s32 heading_clear(ShuttleActorMachineOwner *o,int mode_wide) { u8 mode = (u8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
+    RouteActorProbeAllowsAngles angles;
     actor_record_rotation_angles(o,&angles); angles.y+=(u32)mode<<15;
     return path_clear(o,&angles,o->speed);
 }
-static inline s32 route_ready(Owner_800F374C *o) {
+static inline s32 route_ready(ShuttleActorMachineOwner *o) {
     s32 ready=0; u8 mode=o->mode;
     if(o!=0 && o->controller!=0) {
         if(heading_clear(o,mode)) ready=1;
     }
     return ready;
 }
-static inline u8 next_side(Owner_800F374C *o,int mode_wide) { char mode = (char)mode_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline u8 next_side(ShuttleActorMachineOwner *o,int mode_wide) { char mode = (char)mode_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 chosen=2;
     if(o!=0) {
-        Vec3 target;
+        Vec3f target;
         u8 next=!mode;
         make_target(o,next,&target);
         if(points_within_xz_distance(&o->position,&target,o->speed*0.5f)==0) chosen=next;
@@ -1975,21 +1936,21 @@ static inline u8 next_side(Owner_800F374C *o,int mode_wide) { char mode = (char)
     }
     return chosen;
 }
-static inline void face_controller(const Owner_800F374C *o,Angles_800F34B0 *angles) {
-    if(o!=0 && o->controller!=0 && angles!=0) record_rotation_between_points(&o->position,&((Controller_800F374C *)skies_host_address(o->controller))->position,angles);
+static inline void face_controller(const ShuttleActorMachineOwner *o,RouteActorProbeAllowsAngles *angles) {
+    if(o!=0 && o->controller!=0 && angles!=0) record_rotation_between_points(&o->position,&((ShuttleActorMachineController *)skies_host_address(o->controller))->position,angles);
 }
-static inline void face_side(Owner_800F374C *o,int mode_wide) { char mode = (char)mode_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline void face_side(ShuttleActorMachineOwner *o,int mode_wide) { char mode = (char)mode_wide; /* skies: narrowed on entry, as on PowerPC */
     if(o!=0 && o->controller!=0) {
-        Angles_800F34B0 angles;
+        RouteActorProbeAllowsAngles angles;
         if(mode==1) {
             face_controller(o,&angles);
         } else {
-            Vec3 target; make_target(o,mode,&target); record_rotation_between_points(&o->position,&target,&angles);
+            Vec3f target; make_target(o,mode,&target); record_rotation_between_points(&o->position,&target,&angles);
         }
         route_actor_begin_height_move(o,angles.y,0x888,&o->turn_rate);
     }
 }
-static inline u8 random_selection(Owner_800F374C *o,s32 first) {
+static inline u8 random_selection(ShuttleActorMachineOwner *o,s32 first) {
     u8 id; u8 *list; s32 last; u32 count; u8 result;
     u8 choices[5];
     result=0;
@@ -1998,12 +1959,12 @@ static inline u8 random_selection(Owner_800F374C *o,s32 first) {
         if(controller_table_nonempty(o)) {
             count=0;
             if(controller_table_nonempty(o)) {
-                s32 limit=(s32)(((RouteTable *)skies_host_address(((Controller_800F374C *)skies_host_address(o->controller))->table))->count-first);
+                s32 limit=(s32)(((RouteTable *)skies_host_address(((ShuttleActorMachineController *)skies_host_address(o->controller))->table))->count-first);
                 s32 available=limit>5 ? 5 : limit;
                 if(available>0) {
                     last=available+first-1; list=choices;
                     for(id=first,count=0;id<=last;id++) {
-                        if(((RouteTable *)skies_host_address(((Controller_800F374C *)skies_host_address(o->controller))->table))->entries[id]!=0) list[count++]=id;
+                        if(((RouteTable *)skies_host_address(((ShuttleActorMachineController *)skies_host_address(o->controller))->table))->entries[id]!=0) list[count++]=id;
                     }
                 }
             }
@@ -2012,7 +1973,7 @@ static inline u8 random_selection(Owner_800F374C *o,s32 first) {
     }
     return result;
 }
-static inline void turn_to(Owner_800F374C *o,int chosen_wide,int lost_wide) { u8 chosen = (u8)chosen_wide; s16 lost = (s16)lost_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline void turn_to(ShuttleActorMachineOwner *o,int chosen_wide,int lost_wide) { u8 chosen = (u8)chosen_wide; s16 lost = (s16)lost_wide; /* skies: narrowed on entry, as on PowerPC */
     if(chosen==2) o->state=lost;
     else if(o->mode==chosen) { o->timer=90; o->state=1; }
     else { set_selection(o,(u8)o->requested); o->mode=chosen; o->state=8; }
@@ -2028,7 +1989,7 @@ static inline void turn_to(Owner_800F374C *o,int chosen_wide,int lost_wide) { u8
  *   runs out, or on arriving back at side 0) it stops for a random selection from the
  *   controller's table, entries 40..44 on the way and 45..49 on arrival. Which actors in
  *   the game are given this behaviour has not been identified.
- * In: arg, the actor (Owner_800F374C). Reads its state (+0x168), side (`mode`, +0x21D), timer,
+ * In: arg, the actor (ShuttleActorMachineOwner). Reads its state (+0x168), side (`mode`, +0x21D), timer,
  *   speed, turn rate, `ready` flag and requested selection, and through `controller`
  *   (+0x1C8) the controller position, the walk distance and the selection table.
  * Out: none.
@@ -2045,8 +2006,8 @@ static inline void turn_to(Owner_800F374C *o,int chosen_wide,int lost_wide) { u8
  *   retail in three register choices and performs the same operations in the same order.
  *   The exact source replaces it when the decomp pin moves.
  */
-void shuttle_actor_machine(Owner_800F374C *arg) {
-    Owner_800F374C *o=arg;
+void shuttle_actor_machine(ShuttleActorMachineOwner *arg) {
+    ShuttleActorMachineOwner *o=arg;
     f32 rate;
     if(o==0) return;
     switch(o->state) {
@@ -2082,8 +2043,8 @@ void shuttle_actor_machine(Owner_800F374C *arg) {
                 if(o->mode==0) o->mode=1;
                 else {
                     o->mode=0;
-                    if(points_within_xz_distance(&o->position,&((Controller_800F374C *)skies_host_address(o->controller))->position,o->speed*0.5f)) {
-                        o->position.x=((Controller_800F374C *)skies_host_address(o->controller))->position.x; o->position.y=((Controller_800F374C *)skies_host_address(o->controller))->position.y; o->position.z=((Controller_800F374C *)skies_host_address(o->controller))->position.z;
+                    if(points_within_xz_distance(&o->position,&((ShuttleActorMachineController *)skies_host_address(o->controller))->position,o->speed*0.5f)) {
+                        o->position.x=((ShuttleActorMachineController *)skies_host_address(o->controller))->position.x; o->position.y=((ShuttleActorMachineController *)skies_host_address(o->controller))->position.y; o->position.z=((ShuttleActorMachineController *)skies_host_address(o->controller))->position.z;
                     }
                 }
                 o->state=8;
@@ -2135,7 +2096,7 @@ void shuttle_actor_machine(Owner_800F374C *arg) {
             }
             if(o!=0) {
                 if(o->previous_value==o->selected_value) o->progress=o->previous_progress;
-                else if(!route_parameter_count_at_least(o,14) || ((RouteState *)skies_host_address(((Controller_800F374C *)skies_host_address(o->controller))->state))->service!=0) route_object_clear_draw_state(o);
+                else if(!route_parameter_count_at_least(o,14) || ((RouteState *)skies_host_address(((ShuttleActorMachineController *)skies_host_address(o->controller))->state))->service!=0) route_object_clear_draw_state(o);
             }
         }
         o->timer=90; o->state=8;
@@ -2168,7 +2129,7 @@ void shuttle_actor_machine(Owner_800F374C *arg) {
             u8 id;
             reset_target(o);
             points_distance_xz(&o->position,&o->target);
-            if(o->mode==0 && points_within_xz_distance(&o->position,&((Controller_800F374C *)skies_host_address(o->controller))->position,o->speed*0.5f)) {
+            if(o->mode==0 && points_within_xz_distance(&o->position,&((ShuttleActorMachineController *)skies_host_address(o->controller))->position,o->speed*0.5f)) {
                 id=random_selection(o,45);
                 if(id==0) o->state=1;
                 else { set_selection(o,id); o->state=6; }
@@ -2188,7 +2149,7 @@ void shuttle_actor_machine(Owner_800F374C *arg) {
 
 /* --- 0x800F4BE8: pick a random open direction near one of eight --- */
 
-static inline s32 fn_800F4BE8_probe(Fn800F4BE8Entity *entity, Angles_800F34B0 *angles, f32 value)
+static inline s32 fn_800F4BE8_probe(RouteActorPickOpenDirectionEntity *entity, RouteActorProbeAllowsAngles *angles, f32 value)
 {
     s32 ok = 0;
 
@@ -2257,10 +2218,10 @@ static inline u8 fn_800F4BE8_choose(int index_wide, int tolerance_wide)
     return picked;
 }
 
-static inline s32 fn_800F4BE8_face(Fn800F4BE8Entity *entity, int octant_wide)
+static inline s32 fn_800F4BE8_face(RouteActorPickOpenDirectionEntity *entity, int octant_wide)
 { u8 octant = (u8)octant_wide; /* skies: narrowed on entry, as on PowerPC */
     s32 ok = 0;
-    Angles_800F34B0 angles;
+    RouteActorProbeAllowsAngles angles;
 
     if (entity != 0 && entity->inner_1C8 != 0) {
         actor_record_rotation_angles(entity, &angles);
@@ -2282,7 +2243,7 @@ static inline s32 fn_800F4BE8_face(Fn800F4BE8Entity *entity, int octant_wide)
  * Side effects: draws random numbers.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-u8 route_actor_pick_open_direction(Fn800F4BE8Entity *entity, int index_wide, int tolerance_wide)
+u8 route_actor_pick_open_direction(RouteActorPickOpenDirectionEntity *entity, int index_wide, int tolerance_wide)
 { u8 index = (u8)index_wide; u8 tolerance = (u8)tolerance_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 picked;
     u8 result = 8;
@@ -2299,7 +2260,7 @@ u8 route_actor_pick_open_direction(Fn800F4BE8Entity *entity, int index_wide, int
 
 /* --- 0x800F4E08: pick a random open direction next to one of eight --- */
 
-static inline s32 fn_800F4E08_probe(Fn800F4BE8Entity *entity, Angles_800F34B0 *angles, f32 value)
+static inline s32 fn_800F4E08_probe(RouteActorPickOpenDirectionEntity *entity, RouteActorProbeAllowsAngles *angles, f32 value)
 {
     s32 ok = 0;
 
@@ -2351,7 +2312,7 @@ static inline void fn_800F4E08_collect(u8 *slots, u8 *candidates, int index_wide
  * Side effects: draws random numbers.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-u8 route_actor_pick_open_direction_adjacent(Fn800F4BE8Entity *entity, int index_wide)
+u8 route_actor_pick_open_direction_adjacent(RouteActorPickOpenDirectionEntity *entity, int index_wide)
 { u8 index = (u8)index_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 slots[8];
     u8 candidates[8];
@@ -2360,7 +2321,7 @@ u8 route_actor_pick_open_direction_adjacent(Fn800F4BE8Entity *entity, int index_
     u32 pick;
     s32 ok;
     u8 result = 8;
-    Angles_800F34B0 angles;
+    RouteActorProbeAllowsAngles angles;
 
     if (entity != 0 && entity->inner_1C8 != 0 && index < 8) {
         slots[0] = 0;
@@ -2401,11 +2362,11 @@ u8 route_actor_pick_open_direction_adjacent(Fn800F4BE8Entity *entity, int index_
 
 /* --- 0x800F5064: choose a roaming route actor's next move --- */
 
-#define CONTROLLER_800F5064(owner) ((Fn800F5064Controller *)HOST((owner)->controller_1C8))
+#define CONTROLLER_800F5064(owner) ((RoamingActorChooseMoveController *)HOST((owner)->controller_1C8))
 
-#define SETTINGS_800F5064(controller) ((Fn800F5064Settings *)HOST((controller)->settings_10))
+#define SETTINGS_800F5064(controller) ((RoamingActorChooseMoveSettings *)HOST((controller)->settings_10))
 
-#define TABLE_800F5064(controller) ((Fn800F5064RouteTable *)HOST((controller)->table_1C))
+#define TABLE_800F5064(controller) ((RoamingActorChooseMoveRouteTable *)HOST((controller)->table_1C))
 
 /*
  * Departure from the decomp: the
@@ -2429,13 +2390,13 @@ u8 route_actor_pick_open_direction_adjacent(Fn800F4BE8Entity *entity, int index_
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline void fn_800F5064_collect_routes(Fn800F5064Owner *owner, u8 *routes, u32 *count)
+static inline void fn_800F5064_collect_routes(RoamingActorChooseMoveOwner *owner, u8 *routes, u32 *count)
 {
     s32 limit;
     s32 available;
     u8 index;
     s32 last;
-    Fn800F5064Controller *controller;
+    RoamingActorChooseMoveController *controller;
     u8 *cursor;
     u32 found;
 
@@ -2457,7 +2418,7 @@ static inline void fn_800F5064_collect_routes(Fn800F5064Owner *owner, u8 *routes
     *count = found;
 }
 
-static inline u8 fn_800F5064_random_route(Fn800F5064Owner *owner)
+static inline u8 fn_800F5064_random_route(RoamingActorChooseMoveOwner *owner)
 {
     u8 routes[8];
     u32 count;
@@ -2473,23 +2434,23 @@ static inline u8 fn_800F5064_random_route(Fn800F5064Owner *owner)
     return route;
 }
 
-static inline void fn_800F5064_store_route(Fn800F5064Owner *owner, int route_wide)
+static inline void fn_800F5064_store_route(RoamingActorChooseMoveOwner *owner, int route_wide)
 {
     u16 route = (u16)route_wide; /* skies: narrowed on entry, as on PowerPC */
     if (owner != 0) {
         owner->route_170 = route;
-        ((void (*)(Fn800F5064Owner *, u16))actor_record_motion_restart)(owner, owner->route_170);
+        ((void (*)(RoamingActorChooseMoveOwner *, u16))actor_record_motion_restart)(owner, owner->route_170);
     }
 }
 
-static inline void fn_800F5064_set_route(Fn800F5064Owner *owner, s32 route)
+static inline void fn_800F5064_set_route(RoamingActorChooseMoveOwner *owner, s32 route)
 {
     if (owner != 0 && route != owner->route_170) {
         fn_800F5064_store_route(owner, route);
     }
 }
 
-static inline void fn_800F5064_restart(Fn800F5064Owner *owner, int route_wide)
+static inline void fn_800F5064_restart(RoamingActorChooseMoveOwner *owner, int route_wide)
 {
     u16 route = (u16)route_wide; /* skies: narrowed on entry, as on PowerPC */
     if (owner != 0) {
@@ -2503,7 +2464,7 @@ static inline void fn_800F5064_restart(Fn800F5064Owner *owner, int route_wide)
     }
 }
 
-static inline s32 fn_800F5064_outside(Fn800F5064Owner *owner)
+static inline s32 fn_800F5064_outside(RoamingActorChooseMoveOwner *owner)
 {
     struct RouteLimitQuery {
         s32 ready;
@@ -2529,9 +2490,9 @@ static inline s32 fn_800F5064_outside(Fn800F5064Owner *owner)
     return query.chase;
 }
 
-static inline u8 fn_800F5064_sector(Fn800F5064Owner *owner, s32 angle)
+static inline u8 fn_800F5064_sector(RoamingActorChooseMoveOwner *owner, s32 angle)
 {
-    Angles_800F34B0 angles;
+    RouteActorProbeAllowsAngles angles;
     s32 sector;
     u8 result;
 
@@ -2547,17 +2508,17 @@ static inline u8 fn_800F5064_sector(Fn800F5064Owner *owner, s32 angle)
     return result;
 }
 
-static inline void fn_800F5064_direction(Fn800F5064Owner *owner, Fn800F5064Controller *controller,
-                                         Angles_800F34B0 *angles)
+static inline void fn_800F5064_direction(RoamingActorChooseMoveOwner *owner, RoamingActorChooseMoveController *controller,
+                                         RouteActorProbeAllowsAngles *angles)
 {
     if (owner != 0 && controller != 0 && angles != 0) {
         record_rotation_between_points(&owner->position_38, &controller->target_44, angles);
     }
 }
 
-static inline u8 fn_800F5064_target_sector(Fn800F5064Owner *owner, Fn800F5064Controller *controller)
+static inline u8 fn_800F5064_target_sector(RoamingActorChooseMoveOwner *owner, RoamingActorChooseMoveController *controller)
 {
-    Angles_800F34B0 angles;
+    RouteActorProbeAllowsAngles angles;
     s32 angle;
     u8 result;
 
@@ -2570,10 +2531,10 @@ static inline u8 fn_800F5064_target_sector(Fn800F5064Owner *owner, Fn800F5064Con
     return result;
 }
 
-static inline s32 fn_800F5064_sector_angle(Fn800F5064Owner *owner, int sector_wide)
+static inline s32 fn_800F5064_sector_angle(RoamingActorChooseMoveOwner *owner, int sector_wide)
 {
     u8 sector = (u8)sector_wide; /* skies: narrowed on entry, as on PowerPC */
-    Angles_800F34B0 angles;
+    RouteActorProbeAllowsAngles angles;
     s32 result;
 
     result = 0;
@@ -2585,7 +2546,7 @@ static inline s32 fn_800F5064_sector_angle(Fn800F5064Owner *owner, int sector_wi
     return result;
 }
 
-static inline u16 fn_800F5064_turn(Fn800F5064Owner *owner, s32 choice, int mode_wide)
+static inline u16 fn_800F5064_turn(RoamingActorChooseMoveOwner *owner, s32 choice, int mode_wide)
 {
     u8 mode = (u8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
     struct TurnState {
@@ -2609,14 +2570,14 @@ static inline u16 fn_800F5064_turn(Fn800F5064Owner *owner, s32 choice, int mode_
     return turn.state;
 }
 
-static inline void fn_800F5064_look(Fn800F5064Owner *owner, Angles_800F34B0 *angles)
+static inline void fn_800F5064_look(RoamingActorChooseMoveOwner *owner, RouteActorProbeAllowsAngles *angles)
 {
     if (owner != 0 && owner->controller_1C8 != 0 && angles != 0) {
         record_rotation_between_points(&owner->position_38, &CONTROLLER_800F5064(owner)->target_44, angles);
     }
 }
 
-static inline s32 fn_800F5064_chase_target(Fn800F5064Owner *owner)
+static inline s32 fn_800F5064_chase_target(RoamingActorChooseMoveOwner *owner)
 {
     s32 result;
 
@@ -2627,19 +2588,19 @@ static inline s32 fn_800F5064_chase_target(Fn800F5064Owner *owner)
     return result;
 }
 
-static inline s32 fn_800F5064_retreat_target(Fn800F5064Owner *owner)
+static inline s32 fn_800F5064_retreat_target(RoamingActorChooseMoveOwner *owner)
 {
     /* skies: unprototyped route_actor_pick_open_direction_adjacent() dropped */
     s32 result;
 
     result = 8;
     if (owner != 0 && owner->controller_1C8 != 0) {
-        result = ((u8 (*)(Fn800F5064Owner *, u8))route_actor_pick_open_direction_adjacent)(owner, fn_800F5064_target_sector(owner, CONTROLLER_800F5064(owner)));
+        result = ((u8 (*)(RoamingActorChooseMoveOwner *, u8))route_actor_pick_open_direction_adjacent)(owner, fn_800F5064_target_sector(owner, CONTROLLER_800F5064(owner)));
     }
     return result;
 }
 
-static inline u8 fn_800F5064_wander(Fn800F5064Owner *owner)
+static inline u8 fn_800F5064_wander(RoamingActorChooseMoveOwner *owner)
 {
     u8 route;
 
@@ -2650,10 +2611,10 @@ static inline u8 fn_800F5064_wander(Fn800F5064Owner *owner)
     return route;
 }
 
-u16 roaming_actor_choose_move(Fn800F5064Owner *owner, s32 force)
+u16 roaming_actor_choose_move(RoamingActorChooseMoveOwner *owner, s32 force)
 {
     f32 distance;
-    Angles_800F34B0 angles;
+    RouteActorProbeAllowsAngles angles;
     u8 route;
     s32 chase;
     u16 result;
@@ -2704,11 +2665,11 @@ u16 roaming_actor_choose_move(Fn800F5064Owner *owner, s32 force)
 
 /* --- 0x800F5704: choose a route actor's next move --- */
 
-#define CONTROLLER_800F5704(owner) ((Fn800F5064Controller *)HOST((owner)->controller_1C8))
+#define CONTROLLER_800F5704(owner) ((RoamingActorChooseMoveController *)HOST((owner)->controller_1C8))
 
-#define SETTINGS_800F5704(controller) ((Fn800F5064Settings *)HOST((controller)->settings_10))
+#define SETTINGS_800F5704(controller) ((RoamingActorChooseMoveSettings *)HOST((controller)->settings_10))
 
-#define TABLE_800F5704(controller) ((Fn800F5064RouteTable *)HOST((controller)->table_1C))
+#define TABLE_800F5704(controller) ((RoamingActorChooseMoveRouteTable *)HOST((controller)->table_1C))
 
 /*
  * Departure from the decomp: the
@@ -2730,13 +2691,13 @@ u16 roaming_actor_choose_move(Fn800F5064Owner *owner, s32 force)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline void fn_800F5704_collect_routes(Fn800F5704Owner *owner, u8 *routes, u32 *count)
+static inline void fn_800F5704_collect_routes(RouteActorChooseMoveOwner *owner, u8 *routes, u32 *count)
 {
     s32 limit;
     s32 available;
     u8 index;
     s32 last;
-    Fn800F5064Controller *controller;
+    RoamingActorChooseMoveController *controller;
     u8 *cursor;
     u32 found;
 
@@ -2758,7 +2719,7 @@ static inline void fn_800F5704_collect_routes(Fn800F5704Owner *owner, u8 *routes
     *count = found;
 }
 
-static inline u8 fn_800F5704_random_route(Fn800F5704Owner *owner)
+static inline u8 fn_800F5704_random_route(RouteActorChooseMoveOwner *owner)
 {
     u8 routes[8];
     u32 count;
@@ -2774,23 +2735,23 @@ static inline u8 fn_800F5704_random_route(Fn800F5704Owner *owner)
     return route;
 }
 
-static inline void fn_800F5704_store_route(Fn800F5704Owner *owner, int route_wide)
+static inline void fn_800F5704_store_route(RouteActorChooseMoveOwner *owner, int route_wide)
 {
     u16 route = (u16)route_wide; /* skies: narrowed on entry, as on PowerPC */
     if (owner != 0) {
         owner->route_170 = route;
-        ((void (*)(Fn800F5704Owner *, u16))actor_record_motion_restart)(owner, owner->route_170);
+        ((void (*)(RouteActorChooseMoveOwner *, u16))actor_record_motion_restart)(owner, owner->route_170);
     }
 }
 
-static inline void fn_800F5704_set_route(Fn800F5704Owner *owner, s32 route)
+static inline void fn_800F5704_set_route(RouteActorChooseMoveOwner *owner, s32 route)
 {
     if (owner != 0 && route != owner->route_170) {
         fn_800F5704_store_route(owner, route);
     }
 }
 
-static inline void fn_800F5704_restart(Fn800F5704Owner *owner, int route_wide)
+static inline void fn_800F5704_restart(RouteActorChooseMoveOwner *owner, int route_wide)
 {
     u16 route = (u16)route_wide; /* skies: narrowed on entry, as on PowerPC */
     if (owner != 0) {
@@ -2804,7 +2765,7 @@ static inline void fn_800F5704_restart(Fn800F5704Owner *owner, int route_wide)
     }
 }
 
-static inline s32 fn_800F5704_outside(Fn800F5704Owner *owner)
+static inline s32 fn_800F5704_outside(RouteActorChooseMoveOwner *owner)
 {
     struct RouteLimitQuery {
         s32 ready;
@@ -2830,9 +2791,9 @@ static inline s32 fn_800F5704_outside(Fn800F5704Owner *owner)
     return query.chase;
 }
 
-static inline u8 fn_800F5704_sector(Fn800F5704Owner *owner, s32 angle)
+static inline u8 fn_800F5704_sector(RouteActorChooseMoveOwner *owner, s32 angle)
 {
-    Angles_800F34B0 angles;
+    RouteActorProbeAllowsAngles angles;
     s32 sector;
     u8 result;
 
@@ -2848,17 +2809,17 @@ static inline u8 fn_800F5704_sector(Fn800F5704Owner *owner, s32 angle)
     return result;
 }
 
-static inline void fn_800F5704_direction(Fn800F5704Owner *owner, Fn800F5064Controller *controller,
-                                         Angles_800F34B0 *angles)
+static inline void fn_800F5704_direction(RouteActorChooseMoveOwner *owner, RoamingActorChooseMoveController *controller,
+                                         RouteActorProbeAllowsAngles *angles)
 {
     if (owner != 0 && controller != 0 && angles != 0) {
         record_rotation_between_points(&owner->position_38, &controller->target_44, angles);
     }
 }
 
-static inline u8 fn_800F5704_target_sector(Fn800F5704Owner *owner, Fn800F5064Controller *controller)
+static inline u8 fn_800F5704_target_sector(RouteActorChooseMoveOwner *owner, RoamingActorChooseMoveController *controller)
 {
-    Angles_800F34B0 angles;
+    RouteActorProbeAllowsAngles angles;
     s32 angle;
     u8 result;
 
@@ -2871,10 +2832,10 @@ static inline u8 fn_800F5704_target_sector(Fn800F5704Owner *owner, Fn800F5064Con
     return result;
 }
 
-static inline s32 fn_800F5704_sector_angle(Fn800F5704Owner *owner, int sector_wide)
+static inline s32 fn_800F5704_sector_angle(RouteActorChooseMoveOwner *owner, int sector_wide)
 {
     u8 sector = (u8)sector_wide; /* skies: narrowed on entry, as on PowerPC */
-    Angles_800F34B0 angles;
+    RouteActorProbeAllowsAngles angles;
     s32 result;
 
     result = 0;
@@ -2886,7 +2847,7 @@ static inline s32 fn_800F5704_sector_angle(Fn800F5704Owner *owner, int sector_wi
     return result;
 }
 
-static inline u16 fn_800F5704_turn(Fn800F5704Owner *owner, s32 choice, int mode_wide)
+static inline u16 fn_800F5704_turn(RouteActorChooseMoveOwner *owner, s32 choice, int mode_wide)
 {
     u8 mode = (u8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
     struct TurnState {
@@ -2910,7 +2871,7 @@ static inline u16 fn_800F5704_turn(Fn800F5704Owner *owner, s32 choice, int mode_
     return turn.state;
 }
 
-static inline s32 fn_800F5704_chase_target(Fn800F5704Owner *owner)
+static inline s32 fn_800F5704_chase_target(RouteActorChooseMoveOwner *owner)
 {
     s32 result;
 
@@ -2921,7 +2882,7 @@ static inline s32 fn_800F5704_chase_target(Fn800F5704Owner *owner)
     return result;
 }
 
-static inline u8 fn_800F5704_wander(Fn800F5704Owner *owner)
+static inline u8 fn_800F5704_wander(RouteActorChooseMoveOwner *owner)
 {
     u8 route;
 
@@ -2932,7 +2893,7 @@ static inline u8 fn_800F5704_wander(Fn800F5704Owner *owner)
     return route;
 }
 
-u16 route_actor_choose_move(Fn800F5704Owner *owner, s32 force)
+u16 route_actor_choose_move(RouteActorChooseMoveOwner *owner, s32 force)
 {
     f32 distance;
     u8 route;
@@ -2954,7 +2915,7 @@ u16 route_actor_choose_move(Fn800F5704Owner *owner, s32 force)
             if (chase != 0) {
                 result = fn_800F5704_turn(owner, fn_800F5704_chase_target(owner), 9);
             } else {
-                result = fn_800F5704_turn(owner, ((u8 (*)(Fn800F5704Owner *, u8))route_actor_pick_open_direction_adjacent)(owner, fn_800F5704_sector(owner, owner->heading_218)), 2);
+                result = fn_800F5704_turn(owner, ((u8 (*)(RouteActorChooseMoveOwner *, u8))route_actor_pick_open_direction_adjacent)(owner, fn_800F5704_sector(owner, owner->heading_218)), 2);
             }
         } else {
             result = owner->state_168;
@@ -2965,11 +2926,11 @@ u16 route_actor_choose_move(Fn800F5704Owner *owner, s32 force)
 
 /* --- 0x800F5C6C: choose a route actor's next move, with the retreat roll --- */
 
-#define CONTROLLER_800F5C6C(owner) ((Fn800F5064Controller *)HOST((owner)->controller_1C8))
+#define CONTROLLER_800F5C6C(owner) ((RoamingActorChooseMoveController *)HOST((owner)->controller_1C8))
 
-#define SETTINGS_800F5C6C(controller) ((Fn800F5064Settings *)HOST((controller)->settings_10))
+#define SETTINGS_800F5C6C(controller) ((RoamingActorChooseMoveSettings *)HOST((controller)->settings_10))
 
-#define TABLE_800F5C6C(controller) ((Fn800F5064RouteTable *)HOST((controller)->table_1C))
+#define TABLE_800F5C6C(controller) ((RoamingActorChooseMoveRouteTable *)HOST((controller)->table_1C))
 
 /*
  * Departure from the decomp: the
@@ -2994,13 +2955,13 @@ u16 route_actor_choose_move(Fn800F5704Owner *owner, s32 force)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline void fn_800F5C6C_collect_routes(Fn800F5C6COwner *owner, u8 *routes, u32 *count)
+static inline void fn_800F5C6C_collect_routes(RouteActorChooseMoveRetreatOwner *owner, u8 *routes, u32 *count)
 {
     s32 limit;
     s32 available;
     u8 index;
     s32 last;
-    Fn800F5064Controller *controller;
+    RoamingActorChooseMoveController *controller;
     u8 *cursor;
     u32 found;
 
@@ -3022,7 +2983,7 @@ static inline void fn_800F5C6C_collect_routes(Fn800F5C6COwner *owner, u8 *routes
     *count = found;
 }
 
-static inline u8 fn_800F5C6C_random_route(Fn800F5C6COwner *owner)
+static inline u8 fn_800F5C6C_random_route(RouteActorChooseMoveRetreatOwner *owner)
 {
     u8 routes[8];
     u32 count;
@@ -3038,23 +2999,23 @@ static inline u8 fn_800F5C6C_random_route(Fn800F5C6COwner *owner)
     return route;
 }
 
-static inline void fn_800F5C6C_store_route(Fn800F5C6COwner *owner, int route_wide)
+static inline void fn_800F5C6C_store_route(RouteActorChooseMoveRetreatOwner *owner, int route_wide)
 {
     u16 route = (u16)route_wide; /* skies: narrowed on entry, as on PowerPC */
     if (owner != 0) {
         owner->route_170 = route;
-        ((void (*)(Fn800F5C6COwner *, u16))actor_record_motion_restart)(owner, owner->route_170);
+        ((void (*)(RouteActorChooseMoveRetreatOwner *, u16))actor_record_motion_restart)(owner, owner->route_170);
     }
 }
 
-static inline void fn_800F5C6C_set_route(Fn800F5C6COwner *owner, s32 route)
+static inline void fn_800F5C6C_set_route(RouteActorChooseMoveRetreatOwner *owner, s32 route)
 {
     if (owner != 0 && route != owner->route_170) {
         fn_800F5C6C_store_route(owner, route);
     }
 }
 
-static inline void fn_800F5C6C_restart(Fn800F5C6COwner *owner, int route_wide)
+static inline void fn_800F5C6C_restart(RouteActorChooseMoveRetreatOwner *owner, int route_wide)
 {
     u16 route = (u16)route_wide; /* skies: narrowed on entry, as on PowerPC */
     if (owner != 0) {
@@ -3068,7 +3029,7 @@ static inline void fn_800F5C6C_restart(Fn800F5C6COwner *owner, int route_wide)
     }
 }
 
-static inline s32 fn_800F5C6C_outside(Fn800F5C6COwner *owner)
+static inline s32 fn_800F5C6C_outside(RouteActorChooseMoveRetreatOwner *owner)
 {
     struct RouteLimitQuery {
         s32 ready;
@@ -3094,9 +3055,9 @@ static inline s32 fn_800F5C6C_outside(Fn800F5C6COwner *owner)
     return query.chase;
 }
 
-static inline u8 fn_800F5C6C_sector(Fn800F5C6COwner *owner, s32 angle)
+static inline u8 fn_800F5C6C_sector(RouteActorChooseMoveRetreatOwner *owner, s32 angle)
 {
-    Angles_800F34B0 angles;
+    RouteActorProbeAllowsAngles angles;
     s32 sector;
     u8 result;
 
@@ -3112,17 +3073,17 @@ static inline u8 fn_800F5C6C_sector(Fn800F5C6COwner *owner, s32 angle)
     return result;
 }
 
-static inline void fn_800F5C6C_direction(Fn800F5C6COwner *owner, Fn800F5064Controller *controller,
-                                         Angles_800F34B0 *angles)
+static inline void fn_800F5C6C_direction(RouteActorChooseMoveRetreatOwner *owner, RoamingActorChooseMoveController *controller,
+                                         RouteActorProbeAllowsAngles *angles)
 {
     if (owner != 0 && controller != 0 && angles != 0) {
         record_rotation_between_points(&owner->position_38, &controller->target_44, angles);
     }
 }
 
-static inline u8 fn_800F5C6C_target_sector(Fn800F5C6COwner *owner, Fn800F5064Controller *controller)
+static inline u8 fn_800F5C6C_target_sector(RouteActorChooseMoveRetreatOwner *owner, RoamingActorChooseMoveController *controller)
 {
-    Angles_800F34B0 angles;
+    RouteActorProbeAllowsAngles angles;
     s32 angle;
     u8 result;
 
@@ -3135,10 +3096,10 @@ static inline u8 fn_800F5C6C_target_sector(Fn800F5C6COwner *owner, Fn800F5064Con
     return result;
 }
 
-static inline s32 fn_800F5C6C_sector_angle(Fn800F5C6COwner *owner, int sector_wide)
+static inline s32 fn_800F5C6C_sector_angle(RouteActorChooseMoveRetreatOwner *owner, int sector_wide)
 {
     u8 sector = (u8)sector_wide; /* skies: narrowed on entry, as on PowerPC */
-    Angles_800F34B0 angles;
+    RouteActorProbeAllowsAngles angles;
     s32 result;
 
     result = 0;
@@ -3150,7 +3111,7 @@ static inline s32 fn_800F5C6C_sector_angle(Fn800F5C6COwner *owner, int sector_wi
     return result;
 }
 
-static inline u16 fn_800F5C6C_turn(Fn800F5C6COwner *owner, s32 choice, int mode_wide)
+static inline u16 fn_800F5C6C_turn(RouteActorChooseMoveRetreatOwner *owner, s32 choice, int mode_wide)
 {
     u8 mode = (u8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
     struct TurnState {
@@ -3174,7 +3135,7 @@ static inline u16 fn_800F5C6C_turn(Fn800F5C6COwner *owner, s32 choice, int mode_
     return turn.state;
 }
 
-static inline s32 fn_800F5C6C_chase_target(Fn800F5C6COwner *owner)
+static inline s32 fn_800F5C6C_chase_target(RouteActorChooseMoveRetreatOwner *owner)
 {
     s32 result;
 
@@ -3185,19 +3146,19 @@ static inline s32 fn_800F5C6C_chase_target(Fn800F5C6COwner *owner)
     return result;
 }
 
-static inline s32 fn_800F5C6C_retreat_target(Fn800F5C6COwner *owner)
+static inline s32 fn_800F5C6C_retreat_target(RouteActorChooseMoveRetreatOwner *owner)
 {
     /* skies: unprototyped route_actor_pick_open_direction_adjacent() dropped */
     s32 result;
 
     result = 8;
     if (owner != 0 && owner->controller_1C8 != 0) {
-        result = ((u8 (*)(Fn800F5C6COwner *, u8))route_actor_pick_open_direction_adjacent)(owner, fn_800F5C6C_target_sector(owner, CONTROLLER_800F5C6C(owner)));
+        result = ((u8 (*)(RouteActorChooseMoveRetreatOwner *, u8))route_actor_pick_open_direction_adjacent)(owner, fn_800F5C6C_target_sector(owner, CONTROLLER_800F5C6C(owner)));
     }
     return result;
 }
 
-static inline s32 fn_800F5C6C_has_extra_route(Fn800F5C6COwner *owner)
+static inline s32 fn_800F5C6C_has_extra_route(RouteActorChooseMoveRetreatOwner *owner)
 {
     s32 found;
     s32 limit;
@@ -3222,12 +3183,12 @@ static inline s32 fn_800F5C6C_has_extra_route(Fn800F5C6COwner *owner)
     return found;
 }
 
-static inline s32 fn_800F5C6C_retreat_roll(Fn800F5C6COwner *owner)
+static inline s32 fn_800F5C6C_retreat_roll(RouteActorChooseMoveRetreatOwner *owner)
 {
     return 1.0f / 32768.0f * game_rand() < 0.5f && fn_800F5C6C_has_extra_route(owner) != 0;
 }
 
-static inline u8 fn_800F5C6C_wander(Fn800F5C6COwner *owner)
+static inline u8 fn_800F5C6C_wander(RouteActorChooseMoveRetreatOwner *owner)
 {
     u8 route;
 
@@ -3238,7 +3199,7 @@ static inline u8 fn_800F5C6C_wander(Fn800F5C6COwner *owner)
     return route;
 }
 
-u16 route_actor_choose_move_retreat(Fn800F5C6COwner *owner, s32 force)
+u16 route_actor_choose_move_retreat(RouteActorChooseMoveRetreatOwner *owner, s32 force)
 {
     f32 distance;
     u8 route;
@@ -3272,7 +3233,7 @@ u16 route_actor_choose_move_retreat(Fn800F5C6COwner *owner, s32 force)
             }
         }
         if (force != 0 || distance >= 16.0f) {
-            result = fn_800F5C6C_turn(owner, ((u8 (*)(Fn800F5C6COwner *, u8))route_actor_pick_open_direction_adjacent)(owner, fn_800F5C6C_sector(owner, owner->heading_218)), 2);
+            result = fn_800F5C6C_turn(owner, ((u8 (*)(RouteActorChooseMoveRetreatOwner *, u8))route_actor_pick_open_direction_adjacent)(owner, fn_800F5C6C_sector(owner, owner->heading_218)), 2);
             return result;
         }
         result = owner->state_168;
@@ -3282,11 +3243,11 @@ u16 route_actor_choose_move_retreat(Fn800F5C6COwner *owner, s32 force)
 
 /* --- 0x800F642C: a roaming route actor's state machine --- */
 
-#define CONTROLLER_800F642C(object) ((Fn800F642CController *)HOST((object)->controller_1C8))
+#define CONTROLLER_800F642C(object) ((RoamingActorMachineController *)HOST((object)->controller_1C8))
 
-#define STATE_800F642C(controller) ((Fn800F642CState *)HOST((controller)->state_10))
+#define STATE_800F642C(controller) ((RoamingActorMachineState *)HOST((controller)->state_10))
 
-#define ANIMS_800F642C(controller) ((Fn800F2464AnimList *)HOST((controller)->anims_1C))
+#define ANIMS_800F642C(controller) ((WanderingActorMachineAnimList *)HOST((controller)->anims_1C))
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 /*
@@ -3306,7 +3267,7 @@ u16 route_actor_choose_move_retreat(Fn800F5C6COwner *owner, s32 force)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline s32 is_ready_800F642C(Fn800F642CObject *object)
+static inline s32 is_ready_800F642C(RoamingActorMachineObject *object)
 {
     s32 ready = 0;
 
@@ -3316,7 +3277,7 @@ static inline s32 is_ready_800F642C(Fn800F642CObject *object)
     return ready;
 }
 
-static inline void play_idle_800F642C(Fn800F642CObject *object)
+static inline void play_idle_800F642C(RoamingActorMachineObject *object)
 {
     if (object != 0) {
         follower_place_beside_ship(object);
@@ -3324,7 +3285,7 @@ static inline void play_idle_800F642C(Fn800F642CObject *object)
     }
 }
 
-static inline void play_move_800F642C(Fn800F642CObject *object)
+static inline void play_move_800F642C(RoamingActorMachineObject *object)
 {
     if (object != 0) {
         follower_place_beside_ship(object);
@@ -3332,7 +3293,7 @@ static inline void play_move_800F642C(Fn800F642CObject *object)
     }
 }
 
-static inline void animate_800F642C(Fn800F642CObject *object)
+static inline void animate_800F642C(RoamingActorMachineObject *object)
 {
     if (object != 0) {
         if (route_parameter_count_at_least(object, 14) != 0 && STATE_800F642C(CONTROLLER_800F642C(object))->busy_38 == 0) {
@@ -3343,7 +3304,7 @@ static inline void animate_800F642C(Fn800F642CObject *object)
     }
 }
 
-static inline void set_anim_800F642C(Fn800F642CObject *object, int anim_wide)
+static inline void set_anim_800F642C(RoamingActorMachineObject *object, int anim_wide)
 {
     u8 anim = (u8)anim_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object != 0 && anim != object->anim_170 && object != 0) {
@@ -3352,7 +3313,7 @@ static inline void set_anim_800F642C(Fn800F642CObject *object, int anim_wide)
     }
 }
 
-static inline void set_velocity(Fn800F642CObject *object, u32 *direction)
+static inline void set_velocity(RoamingActorMachineObject *object, u32 *direction)
 {
     if (object != 0 && direction != 0) {
         menu_rotate_length_vector(direction, &object->velocity_5C, object->speed_164);
@@ -3360,7 +3321,7 @@ static inline void set_velocity(Fn800F642CObject *object, u32 *direction)
     }
 }
 
-static inline void aim(Fn800F642CObject *object, u32 target)
+static inline void aim(RoamingActorMachineObject *object, u32 target)
 {
     if (object != 0) {
         roaming_actor_walk_angles[1] = target;
@@ -3368,7 +3329,7 @@ static inline void aim(Fn800F642CObject *object, u32 target)
     }
 }
 
-static inline u8 idle_anim_800F642C(Fn800F642CObject *object)
+static inline u8 idle_anim_800F642C(RoamingActorMachineObject *object)
 {
     u8 anim = 1;
 
@@ -3378,7 +3339,7 @@ static inline u8 idle_anim_800F642C(Fn800F642CObject *object)
     return anim;
 }
 
-static inline void halt(Fn800F642CObject *object)
+static inline void halt(RoamingActorMachineObject *object)
 {
     if (object != 0) {
         set_anim_800F642C(object, idle_anim_800F642C(object));
@@ -3393,7 +3354,7 @@ static inline void halt(Fn800F642CObject *object)
     }
 }
 
-static inline void turn_to_800F642C(Fn800F642CObject *object, u32 target)
+static inline void turn_to_800F642C(RoamingActorMachineObject *object, u32 target)
 {
     if (object != 0) {
         route_actor_begin_height_move(object, target, 0x888, &object->value_254);
@@ -3401,14 +3362,14 @@ static inline void turn_to_800F642C(Fn800F642CObject *object, u32 target)
     }
 }
 
-static inline void save_position(Fn800F642CObject *object)
+static inline void save_position(RoamingActorMachineObject *object)
 {
     object->saved_104.x = object->position_38.x;
     object->saved_104.y = object->position_38.y;
     object->saved_104.z = object->position_38.z;
 }
 
-static inline void count_down(Fn800F642CObject *object)
+static inline void count_down(RoamingActorMachineObject *object)
 {
     if (object != 0) {
         s32 timer;
@@ -3425,7 +3386,7 @@ static inline void count_down(Fn800F642CObject *object)
     }
 }
 
-static inline void advance_rotation_800F642C(Fn800F642CObject *object, s32 *done)
+static inline void advance_rotation_800F642C(RoamingActorMachineObject *object, s32 *done)
 {
     if (object != 0) {
         s16 remaining;
@@ -3443,7 +3404,7 @@ static inline void advance_rotation_800F642C(Fn800F642CObject *object, s32 *done
     actor_publish_collision_transform(object);
 }
 
-static inline void slow_turn_800F642C(Fn800F642CObject *object)
+static inline void slow_turn_800F642C(RoamingActorMachineObject *object)
 {
     if (object != 0 && object->turn_6C != 0) {
         s32 turn = object->turn_6C;
@@ -3456,9 +3417,9 @@ static inline void slow_turn_800F642C(Fn800F642CObject *object)
     }
 }
 
-void roaming_actor_machine(Fn800F642CObject *arg)
+void roaming_actor_machine(RoamingActorMachineObject *arg)
 {
-    Fn800F642CObject *object = arg;
+    RoamingActorMachineObject *object = arg;
     f32 previous;
     s32 moved;
 
@@ -3508,7 +3469,7 @@ void roaming_actor_machine(Fn800F642CObject *arg)
             }
         }
 
-        object->state_168 = ((s16 (*)(Fn800F642CObject *, s32))route_actor_choose_move_retreat)(object, moved == 0);
+        object->state_168 = ((s16 (*)(RoamingActorMachineObject *, s32))route_actor_choose_move_retreat)(object, moved == 0);
         if (moved != 0 && object->state_168 != 3 && object->state_168 != 6) {
             save_position(object);
         }
@@ -3535,7 +3496,7 @@ void roaming_actor_machine(Fn800F642CObject *arg)
         TICK(object->timer_1FE);
         animate_800F642C(object);
         if (object->active_198 != 0) {
-            object->state_168 = ((s16 (*)(Fn800F642CObject *, s32))route_actor_choose_move_retreat)(object, 1);
+            object->state_168 = ((s16 (*)(RoamingActorMachineObject *, s32))route_actor_choose_move_retreat)(object, 1);
             if (object->state_168 != 4) {
                 object->timer_1FE = 90;
             }
@@ -3593,7 +3554,7 @@ void roaming_actor_machine(Fn800F642CObject *arg)
             }
         }
 
-        object->state_168 = ((s16 (*)(Fn800F642CObject *, s32))route_actor_choose_move)(object, moved == 0);
+        object->state_168 = ((s16 (*)(RoamingActorMachineObject *, s32))route_actor_choose_move)(object, moved == 0);
         if (moved != 0 && object->state_168 != 10 && object->state_168 != 13) {
             save_position(object);
         }
@@ -3615,7 +3576,7 @@ void roaming_actor_machine(Fn800F642CObject *arg)
         TICK(object->timer_1FE);
         animate_800F642C(object);
         if (object->active_198 != 0) {
-            object->state_168 = ((s16 (*)(Fn800F642CObject *, s32))route_actor_choose_move)(object, 1);
+            object->state_168 = ((s16 (*)(RoamingActorMachineObject *, s32))route_actor_choose_move)(object, 1);
             if (object->state_168 != 11) {
                 object->timer_1FE = 90;
             }
@@ -3649,7 +3610,7 @@ void roaming_actor_machine(Fn800F642CObject *arg)
             }
         }
 
-        object->state_168 = ((s16 (*)(Fn800F642CObject *, s32))roaming_actor_choose_move)(object, moved == 0);
+        object->state_168 = ((s16 (*)(RoamingActorMachineObject *, s32))roaming_actor_choose_move)(object, moved == 0);
         if (moved != 0 && object->state_168 != 15 && object->state_168 != 18) {
             save_position(object);
         }
@@ -3671,7 +3632,7 @@ void roaming_actor_machine(Fn800F642CObject *arg)
         TICK(object->timer_1FE);
         animate_800F642C(object);
         if (object->active_198 != 0) {
-            object->state_168 = ((s16 (*)(Fn800F642CObject *, s32))roaming_actor_choose_move)(object, 1);
+            object->state_168 = ((s16 (*)(RoamingActorMachineObject *, s32))roaming_actor_choose_move)(object, 1);
             if (object->state_168 != 16) {
                 object->timer_1FE = 90;
             }
@@ -3689,7 +3650,7 @@ void roaming_actor_machine(Fn800F642CObject *arg)
                 s32 available = limit > 5 ? 5 : limit;
                 if (available > 0) {
                     u8 *list;
-                    Fn800F642CController *controller;
+                    RoamingActorMachineController *controller;
                     s32 last;
                     u8 index;
 
@@ -3713,7 +3674,7 @@ void roaming_actor_machine(Fn800F642CObject *arg)
     case 20:
         animate_800F642C(object);
         if (object->active_198 != 0) {
-            object->state_168 = ((s16 (*)(Fn800F642CObject *, s32))route_actor_choose_move_retreat)(object, 1);
+            object->state_168 = ((s16 (*)(RoamingActorMachineObject *, s32))route_actor_choose_move_retreat)(object, 1);
         }
         break;
     case 21:
@@ -3733,7 +3694,7 @@ void roaming_actor_machine(Fn800F642CObject *arg)
 
 /* --- 0x800F7438: choose what a walking NPC does next --- */
 
-static inline u8 fn_800F7438_current_kind(Fn800F7438Route *route)
+static inline u8 fn_800F7438_current_kind(NpcWalkerChooseNextRoute *route)
 {
     u8 kind;
     kind = 1;
@@ -3744,18 +3705,18 @@ static inline u8 fn_800F7438_current_kind(Fn800F7438Route *route)
     return kind;
 }
 
-static inline void fn_800F7438_restore(Fn800F7438Route *route)
+static inline void fn_800F7438_restore(NpcWalkerChooseNextRoute *route)
 {
     if (route != 0) {
         if (route->target_F0 == route->current_E8) {
             route->f_18C = route->f_1A0;
-        } else if (route_parameter_count_at_least(route, 0xE) == 0 || ((Fn800F7438Record *)skies_host_address(((Fn800F7438Controller *)skies_host_address(route->controller_1C8))->record_10))->word_38 != 0) {
+        } else if (route_parameter_count_at_least(route, 0xE) == 0 || ((NpcWalkerChooseNextRecord *)skies_host_address(((NpcWalkerChooseNextController *)skies_host_address(route->controller_1C8))->record_10))->word_38 != 0) {
             route_object_clear_draw_state(route);
         }
     }
 }
 
-static inline void fn_800F7438_resume(Fn800F7438Route *route)
+static inline void fn_800F7438_resume(NpcWalkerChooseNextRoute *route)
 {
     u8 kind;
 
@@ -3773,7 +3734,7 @@ static inline void fn_800F7438_resume(Fn800F7438Route *route)
     }
 }
 
-static inline void fn_800F7438_stop(Fn800F7438Route *route)
+static inline void fn_800F7438_stop(NpcWalkerChooseNextRoute *route)
 {
     if (route != 0) {
         route->f_5C = 0.0f;
@@ -3783,7 +3744,7 @@ static inline void fn_800F7438_stop(Fn800F7438Route *route)
     }
 }
 
-static inline void fn_800F7438_reset(Fn800F7438Route *route)
+static inline void fn_800F7438_reset(NpcWalkerChooseNextRoute *route)
 {
     if (route != 0) {
         fn_800F7438_resume(route);
@@ -3791,7 +3752,7 @@ static inline void fn_800F7438_reset(Fn800F7438Route *route)
     }
 }
 
-static inline s32 fn_800F7438_in_range(Fn800F7438Route *route)
+static inline s32 fn_800F7438_in_range(NpcWalkerChooseNextRoute *route)
 {
     struct RouteLimitQuery {
         s32 ready;
@@ -3803,13 +3764,13 @@ static inline s32 fn_800F7438_in_range(Fn800F7438Route *route)
         query.chase = 0;
         query.ready = 0;
         if (route_parameter_count_at_least(route, 0xE) != 0) {
-            if (0.0f != 4.0f * (f32)((Fn800F7438Record *)skies_host_address(((Fn800F7438Controller *)skies_host_address(route->controller_1C8))->record_10))->range_2C) {
+            if (0.0f != 4.0f * (f32)((NpcWalkerChooseNextRecord *)skies_host_address(((NpcWalkerChooseNextController *)skies_host_address(route->controller_1C8))->record_10))->range_2C) {
                 query.ready = 1;
             }
         }
         if (query.ready != 0) {
-            if (points_distance(&route->position_38, &((Fn800F7438Controller *)skies_host_address(route->controller_1C8))->position_44) >=
-                4.0f * (f32)((Fn800F7438Record *)skies_host_address(((Fn800F7438Controller *)skies_host_address(route->controller_1C8))->record_10))->range_2C) {
+            if (points_distance(&route->position_38, &((NpcWalkerChooseNextController *)skies_host_address(route->controller_1C8))->position_44) >=
+                4.0f * (f32)((NpcWalkerChooseNextRecord *)skies_host_address(((NpcWalkerChooseNextController *)skies_host_address(route->controller_1C8))->record_10))->range_2C) {
                 query.chase = 1;
             }
         }
@@ -3817,7 +3778,7 @@ static inline s32 fn_800F7438_in_range(Fn800F7438Route *route)
     return query.chase;
 }
 
-static inline s32 fn_800F7438_random_pick(Fn800F7438Route *route)
+static inline s32 fn_800F7438_random_pick(NpcWalkerChooseNextRoute *route)
 {
     s32 hit;
     s32 any;
@@ -3830,14 +3791,14 @@ static inline s32 fn_800F7438_random_pick(Fn800F7438Route *route)
     if (hit) {
         any = 0;
         if (controller_table_nonempty(route) != 0) {
-            available = (s32)((u32 *)skies_host_address(((Fn800F7438Controller *)skies_host_address(route->controller_1C8))->list_1C))[0] - 0x2D;
+            available = (s32)((u32 *)skies_host_address(((NpcWalkerChooseNextController *)skies_host_address(route->controller_1C8))->list_1C))[0] - 0x2D;
             limit = available > 5 ? 5 : available;
             if (limit > 0) {
                 bound = limit + 0x2C;
                 i = 0x2D;
                 any = 0;
                 while (i <= bound) {
-                    if (((u32 *)skies_host_address(((Fn800F7438Controller *)skies_host_address(route->controller_1C8))->list_1C))[i + 1] != 0) {
+                    if (((u32 *)skies_host_address(((NpcWalkerChooseNextController *)skies_host_address(route->controller_1C8))->list_1C))[i + 1] != 0) {
                         any = 1;
                         break;
                     }
@@ -3861,7 +3822,7 @@ static inline s32 fn_800F7438_random_pick(Fn800F7438Route *route)
  * Side effects: writes the object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void npc_walker_choose_next(Fn800F7438Route *route)
+void npc_walker_choose_next(NpcWalkerChooseNextRoute *route)
 {
     if (route == 0) {
         return;
@@ -3892,11 +3853,11 @@ void npc_walker_choose_next(Fn800F7438Route *route)
 
 /* --- 0x800F78C0: a standing route actor's idle loop --- */
 
-#define CONTROLLER_800F78C0(route) ((Fn800F78C0Controller *)HOST((route)->controller_1C8))
+#define CONTROLLER_800F78C0(route) ((StandingActorIdleLoopController *)HOST((route)->controller_1C8))
 
-#define RECORD(controller) ((Fn800F78C0Record *)HOST((controller)->record_10))
+#define RECORD(controller) ((StandingActorIdleLoopRecord *)HOST((controller)->record_10))
 
-#define LIST_800F78C0(controller) ((Fn800F78C0List *)HOST((controller)->list_1C))
+#define LIST_800F78C0(controller) ((StandingActorIdleLoopList *)HOST((controller)->list_1C))
 
 /*
  * Departure from the decomp: the
@@ -3917,7 +3878,7 @@ void npc_walker_choose_next(Fn800F7438Route *route)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline u8 current_kind(Fn800F78C0Route *route)
+static inline u8 current_kind(StandingActorIdleLoopRoute *route)
 {
     u8 kind = 1;
 
@@ -3927,7 +3888,7 @@ static inline u8 current_kind(Fn800F78C0Route *route)
     return kind;
 }
 
-static inline s32 is_ready_800F78C0(Fn800F78C0Route *route)
+static inline s32 is_ready_800F78C0(StandingActorIdleLoopRoute *route)
 {
     s32 ready = 0;
 
@@ -3937,7 +3898,7 @@ static inline s32 is_ready_800F78C0(Fn800F78C0Route *route)
     return ready;
 }
 
-static inline void refresh(Fn800F78C0Route *route)
+static inline void refresh(StandingActorIdleLoopRoute *route)
 {
     if (route != 0) {
         if (route_parameter_count_at_least(route, 0xE) != 0 && RECORD(CONTROLLER_800F78C0(route))->word_38 == 0) {
@@ -3954,7 +3915,7 @@ static inline void refresh(Fn800F78C0Route *route)
     }
 }
 
-static inline void restore(Fn800F78C0Route *route)
+static inline void restore(StandingActorIdleLoopRoute *route)
 {
     if (route != 0) {
         if (route->target_F0 == route->current_E8) {
@@ -3965,7 +3926,7 @@ static inline void restore(Fn800F78C0Route *route)
     }
 }
 
-static inline void set_kind(Fn800F78C0Route *route, int kind_wide)
+static inline void set_kind(StandingActorIdleLoopRoute *route, int kind_wide)
 {
     u8 kind = (u8)kind_wide; /* skies: narrowed on entry, as on PowerPC */
     if (route != 0) {
@@ -3974,7 +3935,7 @@ static inline void set_kind(Fn800F78C0Route *route, int kind_wide)
     }
 }
 
-static inline void resume(Fn800F78C0Route *route)
+static inline void resume(StandingActorIdleLoopRoute *route)
 {
     u8 kind;
 
@@ -3992,7 +3953,7 @@ static inline void resume(Fn800F78C0Route *route)
     }
 }
 
-void standing_actor_idle_loop(Fn800F78C0Route *route)
+void standing_actor_idle_loop(StandingActorIdleLoopRoute *route)
 {
     u8 chosen;
 
@@ -4034,7 +3995,7 @@ void standing_actor_idle_loop(Fn800F78C0Route *route)
                     s32 available = limit > 5 ? 5 : limit;
                     if (available > 0) {
                         u8 *list;
-                        Fn800F78C0Controller *controller;
+                        StandingActorIdleLoopController *controller;
                         s32 last;
                         u8 index;
 
@@ -4091,7 +4052,7 @@ void standing_actor_idle_loop(Fn800F78C0Route *route)
  * Side effects: writes the object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 npc_walker_state_from_mode(RouteObject800F7D6C *route) {
+s32 npc_walker_state_from_mode(NpcWalkerStateFromModeRouteObject *route) {
     s32 ready;
     s32 result;
 
@@ -4110,7 +4071,7 @@ s32 npc_walker_state_from_mode(RouteObject800F7D6C *route) {
         s32 value;
 
         if (route->entry_1D8 != 0) {
-            value = ((RouteEntry800F7D6C *)skies_host_address(route->entry_1D8))->value_18;
+            value = ((NpcWalkerStateFromModeRouteEntry *)skies_host_address(route->entry_1D8))->value_18;
         } else {
             value = -1;
         }
@@ -4120,7 +4081,7 @@ s32 npc_walker_state_from_mode(RouteObject800F7D6C *route) {
             }
         }
 
-        switch (((RouteState800F7D6C *)skies_host_address(((RouteController800F7D6C *)skies_host_address(route->controller_1C8))->state_10))->state_28) {
+        switch (((NpcWalkerStateFromModeRouteState *)skies_host_address(((NpcWalkerStateFromModeRouteController *)skies_host_address(route->controller_1C8))->state_10))->state_28) {
         case 0:
             if (route != 0) {
                 if (route->half_168 != 6) {
@@ -4137,7 +4098,7 @@ s32 npc_walker_state_from_mode(RouteObject800F7D6C *route) {
                 f32 value = 0.0f;
 
                 if (route_parameter_count_at_least(route, 14) != 0) {
-                    value = 0.01f * (f32)((RouteState800F7D6C *)skies_host_address(((RouteController800F7D6C *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
+                    value = 0.01f * (f32)((NpcWalkerStateFromModeRouteState *)skies_host_address(((NpcWalkerStateFromModeRouteController *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
                 }
                 route->value_164 = value;
                 route->half_172 = 20;
@@ -4150,7 +4111,7 @@ s32 npc_walker_state_from_mode(RouteObject800F7D6C *route) {
                 f32 value = 0.0f;
 
                 if (route_parameter_count_at_least(route, 14) != 0) {
-                    value = 0.01f * (f32)((RouteState800F7D6C *)skies_host_address(((RouteController800F7D6C *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
+                    value = 0.01f * (f32)((NpcWalkerStateFromModeRouteState *)skies_host_address(((NpcWalkerStateFromModeRouteController *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
                 }
                 route->value_164 = value;
                 route->half_172 = 30;
@@ -4168,7 +4129,7 @@ s32 npc_walker_state_from_mode(RouteObject800F7D6C *route) {
                 f32 value = 0.0f;
 
                 if (route_parameter_count_at_least(route, 14) != 0) {
-                    value = 0.01f * (f32)((RouteState800F7D6C *)skies_host_address(((RouteController800F7D6C *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
+                    value = 0.01f * (f32)((NpcWalkerStateFromModeRouteState *)skies_host_address(((NpcWalkerStateFromModeRouteController *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
                 }
                 route->value_164 = value;
                 route->half_172 = 20;
@@ -4186,7 +4147,7 @@ s32 npc_walker_state_from_mode(RouteObject800F7D6C *route) {
                 f32 value = 0.0f;
 
                 if (route_parameter_count_at_least(route, 14) != 0) {
-                    value = 0.01f * (f32)((RouteState800F7D6C *)skies_host_address(((RouteController800F7D6C *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
+                    value = 0.01f * (f32)((NpcWalkerStateFromModeRouteState *)skies_host_address(((NpcWalkerStateFromModeRouteController *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
                 }
                 route->value_164 = value;
                 route->half_172 = 30;
@@ -4205,7 +4166,7 @@ s32 npc_walker_state_from_mode(RouteObject800F7D6C *route) {
                 f32 value = 0.0f;
 
                 if (route_parameter_count_at_least(route, 14) != 0) {
-                    value = 0.01f * (f32)((RouteState800F7D6C *)skies_host_address(((RouteController800F7D6C *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
+                    value = 0.01f * (f32)((NpcWalkerStateFromModeRouteState *)skies_host_address(((NpcWalkerStateFromModeRouteController *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
                 }
                 route->value_164 = value;
                 route->half_172 = 20;
@@ -4224,7 +4185,7 @@ s32 npc_walker_state_from_mode(RouteObject800F7D6C *route) {
                 f32 value = 0.0f;
 
                 if (route_parameter_count_at_least(route, 14) != 0) {
-                    value = 0.01f * (f32)((RouteState800F7D6C *)skies_host_address(((RouteController800F7D6C *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
+                    value = 0.01f * (f32)((NpcWalkerStateFromModeRouteState *)skies_host_address(((NpcWalkerStateFromModeRouteController *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
                 }
                 route->value_164 = value;
                 route->half_172 = 30;
@@ -4254,7 +4215,7 @@ s32 npc_walker_state_from_mode(RouteObject800F7D6C *route) {
  * Side effects: writes the task state.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int npc_walker_script_handler(Fn800F816CState *state) {
+int npc_walker_script_handler(NpcWalkerScriptHandlerState *state) {
     int value = 10;
 
     if (state != 0) {
@@ -4271,13 +4232,13 @@ int npc_walker_script_handler(Fn800F816CState *state) {
 /* Picks the route's next state from its controller record mode (+0x28):
    0/default -> 2, 1..4 -> 3..6, 5/7 -> 7, 6/8 -> 8. Sets the rate +0x164
    and timer +0x172. Returns 10 without a valid record (npc_walker_task). */
-s32 route_pick_next_state(RouteObject800F81B8 *route) {
+s32 route_pick_next_state(RoutePickNextStateRouteObject *route) {
     s32 result = 10;
 
     if (route != 0) {
         /* The record's first word must be at least 14. */
         if (route_parameter_count_at_least(route, 14) != 0) {
-            switch (((RouteState800F7D6C *)skies_host_address(((RouteController800F7D6C *)skies_host_address(route->controller_1C8))->state_10))->state_28) {
+            switch (((NpcWalkerStateFromModeRouteState *)skies_host_address(((NpcWalkerStateFromModeRouteController *)skies_host_address(route->controller_1C8))->state_10))->state_28) {
             case 0:
                 if (route != 0) {
                     route->half_168 = 0;
@@ -4292,7 +4253,7 @@ s32 route_pick_next_state(RouteObject800F81B8 *route) {
                     f32 value = 0.0f;
 
                     if (route_parameter_count_at_least(route, 14) != 0) {
-                        value = 0.01f * (f32)((RouteState800F7D6C *)skies_host_address(((RouteController800F7D6C *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
+                        value = 0.01f * (f32)((NpcWalkerStateFromModeRouteState *)skies_host_address(((NpcWalkerStateFromModeRouteController *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
                     }
                     route->value_164 = value;
                     route->half_172 = 20;
@@ -4307,7 +4268,7 @@ s32 route_pick_next_state(RouteObject800F81B8 *route) {
                     f32 value = 0.0f;
 
                     if (route_parameter_count_at_least(route, 14) != 0) {
-                        value = 0.01f * (f32)((RouteState800F7D6C *)skies_host_address(((RouteController800F7D6C *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
+                        value = 0.01f * (f32)((NpcWalkerStateFromModeRouteState *)skies_host_address(((NpcWalkerStateFromModeRouteController *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
                     }
                     route->value_164 = value;
                     route->half_172 = 30;
@@ -4322,7 +4283,7 @@ s32 route_pick_next_state(RouteObject800F81B8 *route) {
                     f32 value = 0.0f;
 
                     if (route_parameter_count_at_least(route, 14) != 0) {
-                        value = 0.01f * (f32)((RouteState800F7D6C *)skies_host_address(((RouteController800F7D6C *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
+                        value = 0.01f * (f32)((NpcWalkerStateFromModeRouteState *)skies_host_address(((NpcWalkerStateFromModeRouteController *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
                     }
                     route->value_164 = value;
                     route->half_172 = 20;
@@ -4337,7 +4298,7 @@ s32 route_pick_next_state(RouteObject800F81B8 *route) {
                     f32 value = 0.0f;
 
                     if (route_parameter_count_at_least(route, 14) != 0) {
-                        value = 0.01f * (f32)((RouteState800F7D6C *)skies_host_address(((RouteController800F7D6C *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
+                        value = 0.01f * (f32)((NpcWalkerStateFromModeRouteState *)skies_host_address(((NpcWalkerStateFromModeRouteController *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
                     }
                     route->value_164 = value;
                     route->half_172 = 30;
@@ -4353,7 +4314,7 @@ s32 route_pick_next_state(RouteObject800F81B8 *route) {
                     f32 value = 0.0f;
 
                     if (route_parameter_count_at_least(route, 14) != 0) {
-                        value = 0.01f * (f32)((RouteState800F7D6C *)skies_host_address(((RouteController800F7D6C *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
+                        value = 0.01f * (f32)((NpcWalkerStateFromModeRouteState *)skies_host_address(((NpcWalkerStateFromModeRouteController *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
                     }
                     route->value_164 = value;
                     route->half_172 = 20;
@@ -4369,7 +4330,7 @@ s32 route_pick_next_state(RouteObject800F81B8 *route) {
                     f32 value = 0.0f;
 
                     if (route_parameter_count_at_least(route, 14) != 0) {
-                        value = 0.01f * (f32)((RouteState800F7D6C *)skies_host_address(((RouteController800F7D6C *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
+                        value = 0.01f * (f32)((NpcWalkerStateFromModeRouteState *)skies_host_address(((NpcWalkerStateFromModeRouteController *)skies_host_address(route->controller_1C8))->state_10))->frames_30;
                     }
                     route->value_164 = value;
                     route->half_172 = 30;
@@ -4508,36 +4469,36 @@ void field_npc_route_driver(RouteTask *task) {
     }
 
     if (record->mirror_1BC != 0) {
-        ((Vec3 *)HOST(MIRROR(record)->pos_18))->x = record->pos_038.x;
-        ((Vec3 *)HOST(MIRROR(record)->pos_18))->y = record->pos_038.y;
-        ((Vec3 *)HOST(MIRROR(record)->pos_18))->z = record->pos_038.z;
-        *(u32 *)&((Vec3 *)HOST(MIRROR(record)->rot_20))->x = record->rot_044[0];
-        *(u32 *)&((Vec3 *)HOST(MIRROR(record)->rot_20))->y = record->rot_044[1];
-        *(u32 *)&((Vec3 *)HOST(MIRROR(record)->rot_20))->z = record->rot_044[2];
+        ((Vec3f *)HOST(MIRROR(record)->pos_18))->x = record->pos_038.x;
+        ((Vec3f *)HOST(MIRROR(record)->pos_18))->y = record->pos_038.y;
+        ((Vec3f *)HOST(MIRROR(record)->pos_18))->z = record->pos_038.z;
+        *(u32 *)&((Vec3f *)HOST(MIRROR(record)->rot_20))->x = record->rot_044[0];
+        *(u32 *)&((Vec3f *)HOST(MIRROR(record)->rot_20))->y = record->rot_044[1];
+        *(u32 *)&((Vec3f *)HOST(MIRROR(record)->rot_20))->z = record->rot_044[2];
         collision_list_update_world(MIRROR(record));
     }
 }
 
 /* --- 0x800F87A0: task of an NPC that walks about its home --- */
 
-static inline void set_level(Fn800F87A0Route *route, int level_wide) { u8 level = (u8)level_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline void set_level(FieldActor *route, int level_wide) { u8 level = (u8)level_wide; /* skies: narrowed on entry, as on PowerPC */
     if (route != 0) {
-        route->level_21C = level;
+        route->alpha_21C = level;
     }
 }
 
-static inline u8 get_level(Fn800F87A0Route *route) {
+static inline u8 get_level(FieldActor *route) {
     u8 level = 1;
     if (route != 0) {
-        level = route->level_21C;
+        level = route->alpha_21C;
     }
     return level;
 }
 
-static inline void apply_level(Fn800F87A0Route *route, int level_wide) { u8 level = (u8)level_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline void apply_level(FieldActor *route, int level_wide) { u8 level = (u8)level_wide; /* skies: narrowed on entry, as on PowerPC */
     if (route != 0) {
-        route->level_170 = level;
-        actor_record_motion_restart(route, route->level_170);
+        route->field_170 = level;
+        actor_record_motion_restart(route, route->field_170);
     }
 }
 
@@ -4552,15 +4513,15 @@ static inline void apply_level(Fn800F87A0Route *route, int level_wide) { u8 leve
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void npc_walker_task(Fn800F87A0Task *task) {
-    Fn800F87A0Route *route;
+void npc_walker_task(NpcWalkerTaskTask *task) {
+    FieldActor *route;
     s32 saved = object_draw_cull_off;
     s32 kind;
     void *handle;
     s32 ready;
-    Fn800F87A0Settings *settings;
+    NpcWalkerTaskSettings *settings;
     s32 value;
-    Fn800F87A0Resource *resource;
+    NpcWalkerTaskResource *resource;
 
     object_draw_cull_off = 1;
     route = task->route_24;
@@ -4568,26 +4529,26 @@ void npc_walker_task(Fn800F87A0Task *task) {
     case 0:
         kind = 0;
         if (route_parameter_count_at_least(route, 0xE) != 0) {
-            kind = ((Fn800F87A0Settings *)skies_host_address(((Fn800F87A0Container *)skies_host_address(route->container_1C8))->settings_10))->kind_04;
+            kind = ((NpcWalkerTaskSettings *)skies_host_address(((NpcWalkerTaskContainer *)skies_host_address(route->input))->settings_10))->kind_04;
         }
         handle = ground_probe_state_new(0xFFFF, kind & 0xFFFF, 2);
-        route->handle_1B8 = skies_guest_address(handle);
+        route->collision = skies_guest_address(handle);
         if (handle == 0) {
             return;
         }
-        if (route->resource_100 != 0 && ((Fn800F87A0Resource *)skies_host_address(route->resource_100))->handle_04 != 0) {
-            texture_cache_register_list(((Fn800F87A0Resource *)skies_host_address(route->resource_100)));
+        if (route->resource_100 != 0 && ((NpcWalkerTaskResource *)skies_host_address(route->resource_100))->handle_04 != 0) {
+            texture_cache_register_list(((NpcWalkerTaskResource *)skies_host_address(route->resource_100)));
         }
         task->state_19 = 1;
     case 1:
         object_param_block_set_defaults(0, route);
-        route->field_074 = 5;
-        route->field_004 = 0;
+        route->mode_74 = 5;
+        route->mode = 0;
         set_level(route, 10);
         apply_level(route, get_level(route));
-        route->speed_190 = route_table_value_fraction_twin(route, 0xC);
-        route->field_1A8 = 0.33333334f;
-        route->field_172 = 0;
+        route->step_190 = route_table_value_fraction_twin(route, 0xC);
+        route->blend_step = 0.33333334f;
+        route->requested_animation_172_s16 = 0;
         ready = route != 0 && controller_table_nonempty(route) != 0 && route_parameter_count_at_least(route, 0xE) != 0;
         if (ready == 0) {
             task->state_19 = 10;
@@ -4597,14 +4558,14 @@ void npc_walker_task(Fn800F87A0Task *task) {
             script_handler_install(route, 0xD, npc_walker_script_handler);
             field_npc_route_driver(task);
         }
-        settings = ((Fn800F87A0Settings *)skies_host_address(((Fn800F87A0Container *)skies_host_address(route->container_1C8))->settings_10));
+        settings = ((NpcWalkerTaskSettings *)skies_host_address(((NpcWalkerTaskContainer *)skies_host_address(route->input))->settings_10));
         if (settings->count_00 > 3) {
             value = settings->value_10;
         } else {
             value = 0;
         }
         if (value >= 0) {
-            route->flags_176 |= 0x1000;
+            route->draw |= 0x1000;
         }
         break;
     default:
@@ -4623,12 +4584,12 @@ void npc_walker_task(Fn800F87A0Task *task) {
     case 0xB:
     case 0xFF:
         actor_script_state_free(route);
-        resource = ((Fn800F87A0Resource *)skies_host_address(route->resource_100));
+        resource = ((NpcWalkerTaskResource *)skies_host_address(route->resource_100));
         if (resource != 0 && resource->handle_04 != 0) {
             texture_cache_release_list(resource, 0);
         }
-        arena_free_list0(((void *)skies_host_address(route->handle_1B8)));
-        route->handle_1B8 = 0;
+        arena_free_list0(((void *)skies_host_address(route->collision)));
+        route->collision = 0;
         route_task_release(task);
         break;
     case 0xFE:
@@ -4639,9 +4600,9 @@ void npc_walker_task(Fn800F87A0Task *task) {
 
 /* --- 0x800F8A50: the field ship route task that leaves its saved state behind --- */
 
-#define OWNER(state) ((Owner_800F8A50 *)HOST((state)->owner_1C8))
+#define OWNER(state) ((FieldShipRouteSavedTaskOwner *)HOST((state)->owner_1C8))
 
-#define TABLE_800F8A50(state) ((RouteTable_800F8A50 *)HOST(OWNER(state)->table_10))
+#define TABLE_800F8A50(state) ((FieldShipRouteSavedTaskRouteTable *)HOST(OWNER(state)->table_10))
 
 #define HANDLE(state) HOST((state)->handle_1BC)
 
@@ -4658,7 +4619,7 @@ void npc_walker_task(Fn800F87A0Task *task) {
         if (target == 0) {                                                    \
             (blocked) = 1;                                                    \
         } else {                                                              \
-            Vec3 delta;                                                       \
+            Vec3f delta;                                                       \
             f32 other;                                                        \
             delta.x = (state)->position_038.x - target->position_038.x;       \
             if (delta.x < 0.0f) delta.x = -delta.x;                          \
@@ -4717,7 +4678,7 @@ void npc_walker_task(Fn800F87A0Task *task) {
 static inline void route_check_leave(Task *task, State *state, State *target, u32 *words)
 {
     u32 end = words[0];
-    Vec3 delta;
+    Vec3f delta;
     f32 other;
 
     delta.x = (f32)(s32)words[end - 2];
@@ -4783,7 +4744,7 @@ void field_ship_route_saved_task(Task *task)
             (event_flag_bits[34] & 0x8000) == 0) {
             u32 *words = route_words(state);
             u32 end_index = words[0];
-            Vec3 route_delta;
+            Vec3f route_delta;
             f32 route_height;
             f32 other;
 
@@ -4900,7 +4861,7 @@ void field_ship_route_saved_task(Task *task)
 
     switch (task->state_19) {
     case 0: {
-        RouteTable_800F8A50 *table;
+        FieldShipRouteSavedTaskRouteTable *table;
         u32 *cursor;
         u32 *words;
         u32 cursor_value;
@@ -4981,8 +4942,8 @@ void field_ship_route_saved_task(Task *task)
     }
 
     case 1: {
-        RouteTable_800F8A50 *table;
-        Vec3 direction;
+        FieldShipRouteSavedTaskRouteTable *table;
+        Vec3f direction;
         f32 distance;
         f32 speed;
         f32 threshold;
@@ -5051,8 +5012,8 @@ void field_ship_route_saved_task(Task *task)
     }
 
     case 2: {
-        RouteTable_800F8A50 *table;
-        Vec3 direction;
+        FieldShipRouteSavedTaskRouteTable *table;
+        Vec3f direction;
         f32 distance;
         f32 speed;
         s32 blocked;
@@ -5092,8 +5053,8 @@ void field_ship_route_saved_task(Task *task)
     }
 
     case 3: {
-        RouteTable_800F8A50 *table;
-        Vec3 direction;
+        FieldShipRouteSavedTaskRouteTable *table;
+        Vec3f direction;
         f32 distance;
         f32 speed;
         f32 threshold;

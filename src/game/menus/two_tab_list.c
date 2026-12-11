@@ -4,6 +4,7 @@
 
 #include "menu_payload.h"
 #include "menu_page.h"
+#include "field_menu_sprites2.h"
 
 typedef unsigned char u8;
 
@@ -12,20 +13,14 @@ typedef signed short s16;
 typedef float f32;
 typedef unsigned short u16;
 
-typedef struct Fn80192888State {
+typedef struct ShipEquipmentRemoveFromInventoryState {
     u8 pad_00[0x18];
     s16 first_18[5];
     s16 second_22[3];
-} Fn80192888State;
-
-typedef struct ResourceOffsetTable {
-    u8 *base;
-    u32 count;
-    u32 *offsets;
-} ResourceOffsetTable;
+} ShipEquipmentRemoveFromInventoryState;
 
 extern u8 menu_page_records[];
-extern ResourceOffsetTable *field_menu_sprites2;
+extern FieldMenuSprites2 *field_menu_sprites2;
 extern SkiesTask *field_menu_root;
 extern u32 lbl_80347110;
 extern void *lbl_80347154;
@@ -46,7 +41,7 @@ extern void panel_record_finish_animation(PanelRecord *record);
 extern void panel_record_set_animation_state(PanelRecord *record, int state, int delay);
 extern void panel_record_start_two_axis(PanelRecord *record, int duration, int sound, float target_x, float target_y);
 extern void panel_record_reset_to_lower(PanelRecord *record);
-extern void *sprite_file_find_group(ResourceOffsetTable *table, u32 index);
+extern void *sprite_file_find_group(FieldMenuSprites2 *table, u32 index);
 extern u32 item_description_text(s16 value);
 
 int two_tab_list_run(void);
@@ -85,7 +80,7 @@ void two_tab_list_place_state0_records(void);
 
 int two_tab_list_run(void)
 {
-    Fn80192888State *table;
+    ShipEquipmentRemoveFromInventoryState *table;
     u8 *global;
     int result;
     MenuPageRecord *state;
@@ -93,7 +88,7 @@ int two_tab_list_run(void)
 
     global = MENU_BYTES;
     state = MENU_PAGE();
-    table = (Fn80192888State *)MENU_AT(4);
+    table = (ShipEquipmentRemoveFromInventoryState *)MENU_AT(4);
 
     switch (*(u32 *)(global + 0x320)) {
     case 0:
@@ -296,7 +291,7 @@ int two_tab_list_input(void)
 {
     int j; /* second loop index: its own web, ranked first */
     u8 *config;
-    Fn80192888State *table;
+    ShipEquipmentRemoveFromInventoryState *table;
     PanelRecord *record;
     int value;
     int base;
@@ -305,7 +300,7 @@ int two_tab_list_input(void)
     int i;
     int index;
 
-    table = (Fn80192888State *)HOST(menu_screen_table.ship_04);
+    table = (ShipEquipmentRemoveFromInventoryState *)HOST(menu_screen_table.ship_04);
     config = menu_page_records;
     state = MENU_PAGE();
 

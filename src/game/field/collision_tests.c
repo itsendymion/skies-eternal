@@ -3,6 +3,9 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
+#include "collision_volume_list.h"
+#include "route_object.h"
 
 typedef signed char s8;
 typedef unsigned char u8;
@@ -12,19 +15,19 @@ typedef signed int s32;
 typedef unsigned int u32;
 typedef float f32;
 
-typedef struct Fn80222C80Node {
+typedef struct CollisionListBuildAttachNode {
     u32 flags_00;
     u8 pad_04[0x28];
     GuestPtr child_2C;
     GuestPtr next_30;
-} Fn80222C80Node;
+} CollisionListBuildAttachNode;
 
-typedef struct Fn80222C80Model {
+typedef struct CollisionListBuildAttachModel {
     u8 pad_00[0x08];
-    Fn80222C80Node root_08;
-} Fn80222C80Model;
+    CollisionListBuildAttachNode root_08;
+} CollisionListBuildAttachModel;
 
-typedef struct Fn80222C80Resource {
+typedef struct CollisionListBuildAttachResource {
     u8 pad_00[0x04];
     GuestPtr owner_04;
     u32 id_08;
@@ -35,14 +38,14 @@ typedef struct Fn80222C80Resource {
     GuestPtr position_18;
     GuestPtr scale_1C;
     GuestPtr rotation_20;
-} Fn80222C80Resource;
+} CollisionListBuildAttachResource;
 
-typedef struct Fn80222C80Bridge {
+typedef struct CollisionListBuildAttachBridge {
     u32 object_00;
     GuestPtr tag_04;
-} Fn80222C80Bridge;
+} CollisionListBuildAttachBridge;
 
-typedef struct Fn80222C80Source {
+typedef struct CollisionListBuildAttachSource {
     u8 pad_00[0x04];
     u32 id_04;
     u8 pad_08[0x0C];
@@ -51,61 +54,28 @@ typedef struct Fn80222C80Source {
     s8 name_24[0x20];
     u8 position_44[0x18];
     u8 rotation_5C[0x0C];
-} Fn80222C80Source;
-
-typedef struct Fn80222C80Owner {
-    u8 pad_000[0x38];
-    u8 position_38[0x0C];
-    u8 rotation_44[0x0C];
-    u8 scale_50[0x94];
-    GuestPtr model_E4;
-    u8 pad_0E8[0xD4];
-    GuestPtr resource_1BC;
-} Fn80222C80Owner;
+} CollisionListBuildAttachSource;
 
 typedef s32 (*NodeCallback80222E00)(void *self, void *other);
 
-typedef struct Node8022300C Node8022300C;
-typedef s32 (*NodeCallback8022300C)(Node8022300C *, Node8022300C *);
+typedef struct CollisionListTouchNotifyNode CollisionListTouchNotifyNode;
+typedef s32 (*NodeCallback8022300C)(CollisionListTouchNotifyNode *, CollisionListTouchNotifyNode *);
 
-typedef struct Node8022300C {
+typedef struct CollisionListTouchNotifyNode {
     unsigned int callback_00 /* guest address: NodeCallback8022300C */;
     unsigned char pad_04[0x10];
     s16 status_14;
     unsigned char pad_16[0x1A];
-    unsigned int next_30 /* guest address: Node8022300C * */;
-} Node8022300C;
+    unsigned int next_30 /* guest address: CollisionListTouchNotifyNode * */;
+} CollisionListTouchNotifyNode;
 
-typedef struct Node80223104 {
-    unsigned char pad_00[0x12];
-    u16 id_12;
-    s16 status_14;
-    unsigned char pad_16[0x1A];
-    unsigned int next_30 /* guest address: struct Node80223104 * */;
-} Node80223104;
-
-typedef struct Node80223194 {
-    unsigned char pad_00[0x10];
-    u16 mask_10;
-    u16 id_12;
-    s16 status_14;
-    unsigned char pad_16[0x1A];
-    unsigned int next_30 /* guest address: struct Node80223194 * */;
-} Node80223194;
-
-typedef struct Vec3f80223324 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f80223324;
-
-typedef struct Vec3i80223324 {
+typedef struct PathObjectApplyFrameVec3i {
     s32 x;
     s32 y;
     s32 z;
-} Vec3i80223324;
+} PathObjectApplyFrameVec3i;
 
-typedef struct Object80223324 {
+typedef struct PathObjectApplyFrameObject {
     unsigned char pad_00[6];
     u16 flags_06;
     unsigned char pad_08[4];
@@ -113,18 +83,18 @@ typedef struct Object80223324 {
     f32 frame_10;
     unsigned char pad_14[0x14];
     unsigned int position_28 /* guest address: Vec3f80223324 * */;
-    unsigned int rotation_2C /* guest address: Vec3i80223324 * */;
+    unsigned int rotation_2C /* guest address: PathObjectApplyFrameVec3i * */;
     unsigned char pad_30[0x24];
-    Vec3f80223324 cached_position_54;
-    Vec3i80223324 cached_rotation_60;
-} Object80223324;
+    Vec3f cached_position_54;
+    PathObjectApplyFrameVec3i cached_rotation_60;
+} PathObjectApplyFrameObject;
 
-typedef struct Link802233EC {
+typedef struct PoolResourceSetMatricesLink {
     GuestPtr value_00;
     s16 kind_04;
-} Link802233EC;
+} PoolResourceSetMatricesLink;
 
-typedef struct Object802233EC {
+typedef struct PoolResourceSetMatricesObject {
     unsigned char pad_00[8];
     GuestPtr link_08;
     unsigned char pad_0C[0x10];
@@ -133,9 +103,9 @@ typedef struct Object802233EC {
     GuestPtr rotation_24;
     GuestPtr position2_28;
     GuestPtr rotation2_2C;
-} Object802233EC;
+} PoolResourceSetMatricesObject;
 
-typedef struct Object802234D4 {
+typedef struct PoolResourceMovedObject {
     unsigned char pad_00[6];
     unsigned short flags_06;
     GuestPtr link_08;
@@ -146,23 +116,23 @@ typedef struct Object802234D4 {
     GuestPtr position2_28;
     GuestPtr rotation2_2C;
     unsigned char pad_30[0x24];
-    Vec3f80223324 cached_position_54;
-    Vec3i80223324 cached_rotation_60;
-} Object802234D4;
+    Vec3f cached_position_54;
+    PathObjectApplyFrameVec3i cached_rotation_60;
+} PoolResourceMovedObject;
 
-typedef struct Transform80223628 {
+typedef struct ResourceCarryPointTwoTransform {
     unsigned char pad_00[0x1C];
     GuestPtr translation_1C;
     GuestPtr scale_20;
     GuestPtr rotation_24;
     GuestPtr translation2_28;
     GuestPtr rotation2_2C;
-    Vec3f80223324 translation_30;
-    Vec3f80223324 scale_3C;
+    Vec3f translation_30;
+    Vec3f scale_3C;
     s32 rotation_48[3];
-    Vec3f80223324 translation2_54;
+    Vec3f translation2_54;
     s32 rotation2_60[3];
-} Transform80223628;
+} ResourceCarryPointTwoTransform;
 
 typedef struct TransformResource {
     u8 pad_00[6];
@@ -180,44 +150,44 @@ typedef struct TransformResource {
 
 typedef struct Vec3u { u32 x, y, z; } Vec3u;
 
-typedef struct Object { char pad_00[0x1C]; unsigned int s0 /* guest address: Vec3f80223324 * */; unsigned int s1 /* guest address: Vec3f80223324 * */; unsigned int s2 /* guest address: Vec3u * */; char pad_28[8]; Vec3f80223324 v0; Vec3f80223324 v1; Vec3u v2; } Object;
+typedef struct Object { char pad_00[0x1C]; unsigned int s0 /* guest address: Vec3f80223324 * */; unsigned int s1 /* guest address: Vec3f80223324 * */; unsigned int s2 /* guest address: Vec3u * */; char pad_28[8]; Vec3f v0; Vec3f v1; Vec3u v2; } Object;
 
-typedef struct Object_802239A4 { char pad_00[0x1C]; GuestPtr s0; GuestPtr s1; GuestPtr s2; GuestPtr s3; GuestPtr s4; Vec3f80223324 v0; Vec3f80223324 v1; Vec3u v2; Vec3f80223324 v3; Vec3u v4; } Object_802239A4;
+typedef struct ResourceCacheTransformsObject { char pad_00[0x1C]; GuestPtr s0; GuestPtr s1; GuestPtr s2; GuestPtr s3; GuestPtr s4; Vec3f v0; Vec3f v1; Vec3u v2; Vec3f v3; Vec3u v4; } ResourceCacheTransformsObject;
 
-typedef struct CollisionResource80223A34 {
+typedef struct GroundResourceSetLinksCollisionResource {
     u8 pad_00[0x6C];
     s16 links_6C[0x10];
     s16 link_count_8C;
     u16 selector_8E;
-} CollisionResource80223A34;
+} GroundResourceSetLinksCollisionResource;
 
-typedef struct CollisionPoolEntry80223A34 {
+typedef struct GroundResourceSetLinksCollisionPoolEntry {
     GuestPtr resources_00;
     u8 pad_04[4];
     u16 selector_08;
     s16 count_0A;
     u8 pad_0C[4];
-} CollisionPoolEntry80223A34;
+} GroundResourceSetLinksCollisionPoolEntry;
 
-typedef struct CollisionSpec80223A34 {
+typedef struct GroundResourceSetLinksCollisionSpec {
     u16 selector_00;
     s16 link_count_02;
     u16 links_04[1];
-} CollisionSpec80223A34;
+} GroundResourceSetLinksCollisionSpec;
 
-typedef struct CollisionObject80223B88 {
+typedef struct GroundPoolRegisterCollisionObject {
     u32 tag_00;
     u32 index_04;
     u8 pad_08[8];
     u8 data_10[1];
-} CollisionObject80223B88;
+} GroundPoolRegisterCollisionObject;
 
-typedef struct ObjectList80223B88 {
+typedef struct GroundPoolRegisterObjectList {
     u32 count;
     GuestPtr objects[1];
-} ObjectList80223B88;
+} GroundPoolRegisterObjectList;
 
-typedef struct InputRecord80223B88 {
+typedef struct GroundPoolRegisterInputRecord {
     u8 pad_00[4];
     u32 selector_04;
     u8 pad_08[0x10];
@@ -226,20 +196,20 @@ typedef struct InputRecord80223B88 {
     f32 position_44[3];
     f32 angle_50[3];
     f32 extent_5C[3];
-} InputRecord80223B88;
+} GroundPoolRegisterInputRecord;
 
-typedef struct Input80223B88 {
+typedef struct GroundPoolRegisterInput {
     s32 count;
     GuestPtr records;
-} Input80223B88;
+} GroundPoolRegisterInput;
 
-typedef struct Entry80223B88 {
+typedef struct GroundPoolRegisterEntry {
     GuestPtr data_00;
     s16 kind_04;
     s16 index_06;
-} Entry80223B88;
+} GroundPoolRegisterEntry;
 
-typedef struct Resource80223B88 {
+typedef struct GroundPoolRegisterResource {
     s32 index_00;
     s16 first_04;
     s16 field_06;
@@ -261,45 +231,45 @@ typedef struct Resource80223B88 {
     s16 links_6C[0x10];
     s16 link_count_8C;
     u16 selector_8E;
-} Resource80223B88;
+} GroundPoolRegisterResource;
 
-typedef struct PoolEntry80223B88 {
+typedef struct GroundPoolRegisterPoolEntry {
     GuestPtr resources_00;
     GuestPtr allocation_04;
     u16 selector_08;
     s16 count_0A;
     s16 entry_count_0C;
     s16 field_0E;
-} PoolEntry80223B88;
+} GroundPoolRegisterPoolEntry;
 
-typedef struct GroundRecord80224040 {
+typedef struct GroundLinksWireGroundRecord {
     u32 id_00;
     s32 number_04;
     GuestPtr links_08;
     u8 pad_0C[0xC];
     GuestPtr data_18;
     u8 pad_1C[0x4C];
-} GroundRecord80224040;
+} GroundLinksWireGroundRecord;
 
-typedef struct GroundBlock80224040 {
+typedef struct GroundLinksWireGroundBlock {
     s32 count_00;
     GuestPtr records_04;
-} GroundBlock80224040;
+} GroundLinksWireGroundBlock;
 
-typedef struct GroundSpec80224040 {
+typedef struct GroundLinksWireGroundSpec {
     u16 number_00;
     s16 link_count_02;
     u16 links_04[16];
-} GroundSpec80224040;
+} GroundLinksWireGroundSpec;
 
-typedef struct Fn802241B0Record {
+typedef struct GroundPoolScanHeightsRecord {
     GuestPtr allocation_00;
     u8 pad_04[4];
     u16 selector_08;
     s16 resource_count_0A;
-} Fn802241B0Record;
+} GroundPoolScanHeightsRecord;
 
-typedef struct Fn802241B0Result {
+typedef struct GroundPoolScanHeightsResult {
     f32 x_00;
     f32 y_04;
     f32 z_08;
@@ -313,36 +283,36 @@ typedef struct Fn802241B0Result {
     u16 lower_resource_1E;
     u16 upper_pool_20;
     u16 upper_resource_22;
-} Fn802241B0Result;
+} GroundPoolScanHeightsResult;
 
-typedef struct Fn802241B0State {
+typedef struct GroundPoolScanHeightsState {
     u8 pad_00[0x24];
     u16 selector_24;
     u8 pad_26[0x0A];
     u16 flags_30;
     s16 value_32;
-} Fn802241B0State;
+} GroundPoolScanHeightsState;
 
-typedef struct Fn802241B0Resource {
+typedef struct GroundPoolScanHeightsResource {
     u8 pad_00[0x8E];
     u16 selector_8E;
-} Fn802241B0Resource;
+} GroundPoolScanHeightsResource;
 
-typedef struct Fn8022436CRecord {
+typedef struct GroundHeightsAboveBelowRecord {
     GuestPtr allocation_00;
     u8 pad_04[4];
     u16 selector_08;
     u8 pad_0A[6];
-} Fn8022436CRecord;
+} GroundHeightsAboveBelowRecord;
 
-typedef struct Fn8022436CResult {
+typedef struct GroundHeightsAboveBelowResult {
     u8 pad_00[0x14];
     s16 status_14;
     s16 status_16;
     u8 pad_18[0x0C];
-} Fn8022436CResult;
+} GroundHeightsAboveBelowResult;
 
-typedef struct Fn8022445CResult {
+typedef struct GroundFloorInPoolResult {
     f32 x_00;
     f32 y_04;
     f32 z_08;
@@ -352,9 +322,9 @@ typedef struct Fn8022445CResult {
     u16 pool_selector_14;
     u16 resource_selector_16;
     u16 pad_18;
-} Fn8022445CResult;
+} GroundFloorInPoolResult;
 
-typedef struct Fn8022445CState {
+typedef struct GroundFloorInPoolState {
     f32 x_00;
     f32 y_04;
     f32 z_08;
@@ -363,62 +333,62 @@ typedef struct Fn8022445CState {
     u8 pad_26[0x0A];
     u16 flags_30;
     s16 value_32;
-} Fn8022445CState;
+} GroundFloorInPoolState;
 
-typedef struct Fn80224588Result {
+typedef struct GroundHeightsBelowResult {
     u8 pad_00[0x10];
     s16 status_10;
     u8 pad_12[0x06];
-} Fn80224588Result;
+} GroundHeightsBelowResult;
 
-typedef struct CollisionPoolEntry80224674 {
+typedef struct GroundProbePoolSegmentCollisionPoolEntry {
     GuestPtr resources_00;
     u8 pad_04[6];
     s16 count_0A;
     u8 pad_0C[4];
-} CollisionPoolEntry80224674;
+} GroundProbePoolSegmentCollisionPoolEntry;
 
-typedef struct CollisionRef80224674 {
+typedef struct GroundProbePoolSegmentCollisionRef {
     u8 pad_00[0x2A];
     u16 resource_selector_2A;
     u8 pad_2C[2];
     s16 slot_2E;
-} CollisionRef80224674;
+} GroundProbePoolSegmentCollisionRef;
 
-typedef struct State80224768 {
+typedef struct GroundProbeNodeTreeState {
     u8 pad_00[0x24];
     u16 selector_24;
-} State80224768;
+} GroundProbeNodeTreeState;
 
-typedef struct State80224884 {
+typedef struct GroundProbePoolStateState {
     u8 pad_00[0x2A];
     u16 selector_2A;
     u8 pad_2C[2];
     s16 resource_index_2E;
     u16 flags_30;
-} State80224884;
+} GroundProbePoolStateState;
 
-typedef struct Resource80224884 {
+typedef struct GroundProbePoolStateResource {
     u8 pad_00[0x6C];
     s16 child_indices_6C[16];
     s16 child_count_8C;
     u16 selector_8E;
-} Resource80224884;
+} GroundProbePoolStateResource;
 
-typedef struct PoolEntry80224884 {
+typedef struct GroundProbePoolStatePoolEntry {
     GuestPtr allocation_00;
     u8 pad_04[4];
     u16 selector_08;
     s16 resource_count_0A;
     u32 field_0C;
-} PoolEntry80224884;
+} GroundProbePoolStatePoolEntry;
 
-typedef struct Vec3Pair802249CC {
-    Vec3f80223324 first;
-    Vec3f80223324 second;
-} Vec3Pair802249CC;
+typedef struct GroundProbeLinkedVec3Pair {
+    Vec3f first;
+    Vec3f second;
+} GroundProbeLinkedVec3Pair;
 
-typedef struct CollisionState802249CC {
+typedef struct GroundProbeLinkedCollisionState {
     u8 pad_00[0x28];
     u16 pool_selector_28;
     u16 resource_selector_2A;
@@ -426,24 +396,24 @@ typedef struct CollisionState802249CC {
     s16 resource_index_2E;
     u16 flags_30;
     u16 pad_32;
-} CollisionState802249CC;
+} GroundProbeLinkedCollisionState;
 
-typedef struct CollisionPoolScan80224D08 {
-    Fn8022436CRecord *entry;
+typedef struct GroundProbeSegmentCollisionPoolScan {
+    GroundHeightsAboveBelowRecord *entry;
     s32 active;
-} CollisionPoolScan80224D08;
+} GroundProbeSegmentCollisionPoolScan;
 
-typedef struct State80224F28 {
+typedef struct GroundTestPositionState {
     u8 pad_00[0x24];
     u16 selector_24;
     u8 pad_26[0x0A];
     u16 flags_30;
-} State80224F28;
+} GroundTestPositionState;
 
-typedef struct CollisionState802250E4 {
-    Vec3f80223324 position_00;
-    Vec3f80223324 normal_0C;
-    Vec3f80223324 offset_18;
+typedef struct GroundProbeNearestCollisionState {
+    Vec3f position_00;
+    Vec3f normal_0C;
+    Vec3f offset_18;
     u16 selector_24;
     u8 pad_26[4];
     u16 resource_selector_2A;
@@ -451,9 +421,9 @@ typedef struct CollisionState802250E4 {
     s16 slot_2E;
     u16 flags_30;
     s16 value_32;
-} CollisionState802250E4;
+} GroundProbeNearestCollisionState;
 
-typedef struct Fn802258BCRecord {
+typedef struct GroundProbeStateNewRecord {
     u8 pad_00[0x24];
     s16 field_24;
     s16 field_26;
@@ -462,33 +432,33 @@ typedef struct Fn802258BCRecord {
     s16 field_2C;
     s16 field_2E;
     s16 field_30;
-} Fn802258BCRecord;
+} GroundProbeStateNewRecord;
 
-typedef struct CollisionRef80225958 {
+typedef struct CollisionReferenceResolveCollisionRef {
     u8 pad_00[0x28];
     u16 pool_selector_28;
     u16 resource_selector_2A;
     s16 pool_index_2C;
     s16 slot_2E;
-} CollisionRef80225958;
+} CollisionReferenceResolveCollisionRef;
 
-typedef struct CollisionResource80225CAC {
+typedef struct CollisionResourceSelectEntryCollisionResource {
     s32 base_00;
     s16 index_04;
     u8 pad_06[2];
     GuestPtr cursor_08;
     u8 pad_0C[0x82];
     u16 selector_8E;
-} CollisionResource80225CAC;
+} CollisionResourceSelectEntryCollisionResource;
 
-typedef struct CollisionPoolEntry80225CAC {
+typedef struct CollisionResourceSelectEntryCollisionPoolEntry {
     GuestPtr resources_00;
     GuestPtr data_04;
     u16 selector_08;
     s16 count_0A;
     s16 limit_0C;
     u8 pad_0E[2];
-} CollisionPoolEntry80225CAC;
+} CollisionResourceSelectEntryCollisionPoolEntry;
 
 typedef struct RecordPoolEntry {
     GuestPtr allocation_00;
@@ -498,83 +468,80 @@ typedef struct RecordPoolEntry {
     u32 field_0C;
 } RecordPoolEntry;
 
-typedef struct Fn80225FDCSlot {
+typedef struct CollisionPoolTableResetSlot {
     u32 handle_00;
     u8 pad_04[4];
     u16 id_08;
     u8 pad_0A[6];
-} Fn80225FDCSlot;
+} CollisionPoolTableResetSlot;
 
-_Static_assert(sizeof(Fn80222C80Node) == 0x34, "Ninja objects keep their retail 0x34 bytes");
-_Static_assert(sizeof(Fn80222C80Resource) == 0x24, "the volume list header keeps its retail offsets");
-_Static_assert(__builtin_offsetof(Fn80222C80Resource, id_12) == 0x12, "the id is the retail key's low half, at +0x12");
-_Static_assert(sizeof(Fn80222C80Bridge) == 0x8, "chunk lists keep their retail layout");
-_Static_assert(sizeof(Fn80222C80Source) == 0x68, "model records are 0x68 bytes");
-_Static_assert(__builtin_offsetof(Fn80222C80Owner, model_E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn80222C80Owner, resource_1BC) == 0x1BC, "actor volume list slot is retail +0x1BC");
-_Static_assert(sizeof(Fn80222C80Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Link802233EC) == 0x8, "pool entries keep their retail 8 bytes");
-_Static_assert(sizeof(Object802233EC) == 0x30, "the resource fields up to +0x30 keep their retail offsets");
-_Static_assert(sizeof(Object802234D4) == 0x6C, "the resource keeps its retail offsets");
-_Static_assert(sizeof(Transform80223628) == 0x6C, "the resource keeps its retail offsets");
+_Static_assert(sizeof(CollisionListBuildAttachNode) == 0x34, "Ninja objects keep their retail 0x34 bytes");
+_Static_assert(sizeof(CollisionListBuildAttachResource) == 0x24, "the volume list header keeps its retail offsets");
+_Static_assert(__builtin_offsetof(CollisionListBuildAttachResource, id_12) == 0x12, "the id is the retail key's low half, at +0x12");
+_Static_assert(sizeof(CollisionListBuildAttachBridge) == 0x8, "chunk lists keep their retail layout");
+_Static_assert(sizeof(CollisionListBuildAttachSource) == 0x68, "model records are 0x68 bytes");
+_Static_assert(sizeof(PoolResourceSetMatricesLink) == 0x8, "pool entries keep their retail 8 bytes");
+_Static_assert(sizeof(PoolResourceSetMatricesObject) == 0x30, "the resource fields up to +0x30 keep their retail offsets");
+_Static_assert(sizeof(PoolResourceMovedObject) == 0x6C, "the resource keeps its retail offsets");
+_Static_assert(sizeof(ResourceCarryPointTwoTransform) == 0x6C, "the resource keeps its retail offsets");
 _Static_assert(sizeof(TransformResource) == 0x34, "the resource and the reference keep their retail offsets");
-_Static_assert(sizeof(Object_802239A4) == 0x6C, "the resource keeps its retail offsets");
-_Static_assert(sizeof(CollisionResource80223A34) == 0x90, "pool resources keep their retail 0x90 bytes");
-_Static_assert(sizeof(CollisionPoolEntry80223A34) == 0x10, "pool table entries keep their retail 0x10 bytes");
-_Static_assert(sizeof(InputRecord80223B88) == 0x68, "model records are 0x68 bytes");
-_Static_assert(sizeof(Entry80223B88) == 0x8, "pool entries keep their retail 8 bytes");
-_Static_assert(sizeof(Resource80223B88) == 0x90, "pool resources keep their retail 0x90 bytes");
-_Static_assert(sizeof(PoolEntry80223B88) == 0x10, "pool table entries keep their retail 0x10 bytes");
-_Static_assert(sizeof(GroundRecord80224040) == 0x68, "model records are 0x68 bytes");
-_Static_assert(sizeof(Fn802241B0State) == 0x34, "collision states are 0x34 bytes");
-_Static_assert(sizeof(Fn802241B0Resource) == 0x90, "pool resources keep their retail 0x90 bytes");
-_Static_assert(sizeof(Fn8022436CRecord) == 0x10, "pool table entries keep their retail 0x10 bytes");
-_Static_assert(sizeof(Fn8022445CState) == 0x34, "collision states are 0x34 bytes");
-_Static_assert(sizeof(CollisionPoolEntry80224674) == 0x10, "pool table entries keep their retail 0x10 bytes");
-_Static_assert(sizeof(Resource80224884) == 0x90, "pool resources keep their retail 0x90 bytes");
-_Static_assert(sizeof(PoolEntry80224884) == 0x10, "pool table entries keep their retail 0x10 bytes");
-_Static_assert(sizeof(CollisionResource80225CAC) == 0x90, "pool resources keep their retail 0x90 bytes");
-_Static_assert(sizeof(CollisionPoolEntry80225CAC) == 0x10, "pool table entries keep their retail 0x10 bytes");
+_Static_assert(sizeof(ResourceCacheTransformsObject) == 0x6C, "the resource keeps its retail offsets");
+_Static_assert(sizeof(GroundResourceSetLinksCollisionResource) == 0x90, "pool resources keep their retail 0x90 bytes");
+_Static_assert(sizeof(GroundResourceSetLinksCollisionPoolEntry) == 0x10, "pool table entries keep their retail 0x10 bytes");
+_Static_assert(sizeof(GroundPoolRegisterInputRecord) == 0x68, "model records are 0x68 bytes");
+_Static_assert(sizeof(GroundPoolRegisterEntry) == 0x8, "pool entries keep their retail 8 bytes");
+_Static_assert(sizeof(GroundPoolRegisterResource) == 0x90, "pool resources keep their retail 0x90 bytes");
+_Static_assert(sizeof(GroundPoolRegisterPoolEntry) == 0x10, "pool table entries keep their retail 0x10 bytes");
+_Static_assert(sizeof(GroundLinksWireGroundRecord) == 0x68, "model records are 0x68 bytes");
+_Static_assert(sizeof(GroundPoolScanHeightsState) == 0x34, "collision states are 0x34 bytes");
+_Static_assert(sizeof(GroundPoolScanHeightsResource) == 0x90, "pool resources keep their retail 0x90 bytes");
+_Static_assert(sizeof(GroundHeightsAboveBelowRecord) == 0x10, "pool table entries keep their retail 0x10 bytes");
+_Static_assert(sizeof(GroundFloorInPoolState) == 0x34, "collision states are 0x34 bytes");
+_Static_assert(sizeof(GroundProbePoolSegmentCollisionPoolEntry) == 0x10, "pool table entries keep their retail 0x10 bytes");
+_Static_assert(sizeof(GroundProbePoolStateResource) == 0x90, "pool resources keep their retail 0x90 bytes");
+_Static_assert(sizeof(GroundProbePoolStatePoolEntry) == 0x10, "pool table entries keep their retail 0x10 bytes");
+_Static_assert(sizeof(CollisionResourceSelectEntryCollisionResource) == 0x90, "pool resources keep their retail 0x90 bytes");
+_Static_assert(sizeof(CollisionResourceSelectEntryCollisionPoolEntry) == 0x10, "pool table entries keep their retail 0x10 bytes");
 _Static_assert(sizeof(RecordPoolEntry) == 0x10, "pool table entries keep their retail 0x10 bytes");
 
 extern char lbl_802D95D4[];
 extern const char lbl_802D95EC[];
 extern char lbl_802D9608[];
 extern u16 ground_attribute_ones_codes[10];
-extern Fn80225FDCSlot collision_pool_slots[];
+extern CollisionPoolTableResetSlot collision_pool_slots[];
 extern s32 lbl_803474C0;
 extern s32 lbl_803474C4;
 extern void *collision_volume_list;
 extern s16 collision_pools_registered;
 extern s16 collision_pool_count;
-extern CollisionPoolEntry80223A34 *collision_pool_table;
+extern GroundResourceSetLinksCollisionPoolEntry *collision_pool_table;
 extern f32 lbl_8034C5B0;
 
-extern Fn80222C80Resource *collision_list_from_tree(Fn80222C80Node *root);
-extern s32 triangle_plane_height_at(f32 x, f32 z, Fn802241B0State *state, f32 *value);
+extern CollisionListBuildAttachResource *collision_list_from_tree(CollisionListBuildAttachNode *root);
+extern s32 triangle_plane_height_at(f32 x, f32 z, GroundPoolScanHeightsState *state, f32 *value);
 extern u32 model_chunk_find_name(s8 *name);
-extern s32 model_probe_map_point(Vec3f80223324 *output, Vec3f80223324 *input, void *node, s16 *selector);
+extern s32 model_probe_map_point(Vec3f *output, Vec3f *input, void *node, s16 *selector);
 extern void model_probe_store_matrices(void *value);
-extern s32 model_probe_segment(void *arg0, void *arg1, void *arg2, void *arg3);
+extern s32 model_probe_segment(void *point_out, void *segment, void *arg2, void *hit_out);
 extern s32 model_probe_triangle_at_or_below(void *arg0, void *value, void *state);
 extern s32 model_probe_triangle_under(void *arg0, void *value, void *state);
 extern s32 ground_grid_nearest_triangle(void *arg0, void *value, void *state);
 extern s32 ground_grid_triangle_at_or_below(void *arg0, void *value, void *state);
 extern s32 ground_grid_triangle_under(void *arg0, void *value, void *state);
-extern u32 model_file_chunk_word4(CollisionObject80223B88 *object);
+extern u32 model_file_chunk_word4(GroundPoolRegisterCollisionObject *object);
 extern s32 model_file_chunk_kind_and_word4(void *tag);
-extern s32 model_file_chunk_kind(CollisionObject80223B88 *object);
+extern s32 model_file_chunk_kind(GroundPoolRegisterCollisionObject *object);
 extern void debug_print_compiled_out(char *format, ...);
 extern void arena_free_list0_clone(void *memory);
 extern void *arena_allocate_tracked(u32 size);
-extern void motion_drive_targets_from_path(void *path, f32 frame, Vec3f80223324 *current, Vec3i80223324 *next);
-extern void collision_list_update_world(Fn80222C80Resource *resource);
+extern void motion_drive_targets_from_path(void *path, f32 frame, Vec3f *current, PathObjectApplyFrameVec3i *next);
+extern void collision_list_update_world(CollisionListBuildAttachResource *resource);
 extern void collision_sorted_list_empty(void);
-extern void collision_sorted_node_insert(Fn80222C80Resource *resource);
+extern void collision_sorted_node_insert(CollisionListBuildAttachResource *resource);
 extern s32 collision_lists_touch(void *source, void *candidate);
 extern void light_bank1_to_view_space(void);
 extern void light_bank2_to_view_space(void);
-extern void render_matrix_transform_point(void *matrix, Vec3f80223324 *input, Vec3f80223324 *output);
+extern void render_matrix_transform_point(void *matrix, Vec3f *input, Vec3f *output);
 extern s32 render_matrix_invert(void *matrix);
 extern void render_matrix_rotate_yxz(void *matrix, s32 x, s32 y, s32 z);
 extern void render_matrix_scale(void *matrix, f32 x, f32 y, f32 z);
@@ -583,45 +550,45 @@ extern void render_matrix_set_identity(void *matrix);
 extern void render_matrix_pop(void);
 extern void render_matrix_push(void);
 
-Fn80222C80Resource *collision_list_build_attach(Fn80222C80Source *source, Fn80222C80Owner *owner);
+CollisionListBuildAttachResource *collision_list_build_attach(CollisionListBuildAttachSource *source, RouteObject *owner);
 void *collision_list_find_touching(int mask_wide, void *source);
 void *collision_list_notify_next(void *source, void *after);
-Node8022300C *collision_list_touch_notify(Node8022300C *source);
-Node80223104 *collision_list_find_touching_id(int id_wide, Node80223104 *excluded);
-Node80223194 *collision_list_find_touching_mask(int mask_wide, Node80223194 *excluded);
+CollisionListTouchNotifyNode *collision_list_touch_notify(CollisionListTouchNotifyNode *source);
+RouteResourceNode *collision_list_find_touching_id(int id_wide, RouteResourceNode *excluded);
+RouteResourceNode *collision_list_find_touching_mask(int mask_wide, RouteResourceNode *excluded);
 s32 ground_attribute_code_from_decimal(int value_wide);
-void path_object_apply_frame(Object80223324 *object);
-void pool_resource_set_matrices(Object802233EC *object);
-void pool_resource_moved(Object802234D4 *object);
-void resource_carry_point_two(Vec3f80223324 *destination, Vec3f80223324 *source, Transform80223628 *transform);
-s32 resource_carry_point(Vec3f80223324 *destination, Vec3f80223324 *source, TransformResource *resource, TransformResource *value);
+void path_object_apply_frame(PathObjectApplyFrameObject *object);
+void pool_resource_set_matrices(PoolResourceSetMatricesObject *object);
+void pool_resource_moved(PoolResourceMovedObject *object);
+void resource_carry_point_two(Vec3f *destination, Vec3f *source, ResourceCarryPointTwoTransform *transform);
+s32 resource_carry_point(Vec3f *destination, Vec3f *source, TransformResource *resource, TransformResource *value);
 void *resource_carry_point_resolved(void *destination, void *source, void *value);
 void pool_resource_snapshot_pose(Object *o);
-void resource_cache_transforms(Object_802239A4 *o);
-CollisionResource80223A34 *ground_resource_set_links(u32 pool_selector, CollisionSpec80223A34 *spec);
-s16 ground_pool_register(u32 selector, Input80223B88 *input);
+void resource_cache_transforms(ResourceCacheTransformsObject *o);
+GroundResourceSetLinksCollisionResource *ground_resource_set_links(u32 pool_selector, GroundResourceSetLinksCollisionSpec *spec);
+s16 ground_pool_register(u32 selector, GroundPoolRegisterInput *input);
 s32 collision_chunk_listed_earlier(u8 *record, u32 value, s32 record_count, s32 value_count);
-s16 ground_links_wire(s32 pool, GroundBlock80224040 *block);
-void ground_pool_scan_heights(Fn802241B0Record *record, Fn802241B0Result *result, s32 count);
-s32 ground_heights_above_below(u32 selector, Fn8022436CResult *result, s32 count);
-void ground_floor_in_pool(Fn802241B0Record *record, Fn8022445CResult *result, s32 count);
-s32 ground_heights_below(u32 selector, Fn80224588Result *result, s32 count);
-s32 ground_probe_pool_segment(Vec3f80223324 *out, CollisionRef80224674 *ref, Vec3f80223324 *point, CollisionPoolEntry80224674 *entry);
-s32 ground_probe_node_tree(void *arg0, State80224768 *state, void *arg2, Object802233EC *resource);
-s32 ground_probe_pool_state(void *arg0, State80224884 *state, void *arg2, PoolEntry80224884 *entry);
-s32 ground_probe_linked(void *context, Vec3f80223324 *first, Vec3f80223324 *second, CollisionState802249CC *state);
-s32 ground_probe_segment(void *context, Vec3f80223324 *first, Vec3f80223324 *second, CollisionState802249CC *state);
-s32 ground_test_position(Object802233EC *resource, void *arg1, State80224F28 *state);
-s32 ground_probe_nearest(CollisionPoolEntry80224674 *entry, Vec3f80223324 *point, CollisionState802250E4 *state);
-s32 ground_floor_pool_position(PoolEntry80224884 *entry, void *position, State80224884 *state);
-int ground_floor_position(void *position, CollisionState802249CC *state);
-s32 ground_floor_named_mesh(void *position, CollisionState802249CC *state, u32 pool_selector, int resource_selector_wide);
-Fn802258BCRecord* ground_probe_state_new(int first, int second, int third);
-void ground_probe_state_init(int first_wide, int second_wide, Fn802258BCRecord* record);
-Fn802241B0Resource *collision_reference_resolve(CollisionRef80225958 *ref);
-Fn802241B0Resource *collision_resource_find(u32 pool_selector, int resource_selector_wide);
-CollisionResource80225CAC *collision_resource_select_entry(u32 pool_selector, int resource_selector_wide, int offset_wide);
-s16 collision_pool_find(Fn8022436CRecord* records, int count_wide, int selector_wide);
+s16 ground_links_wire(s32 pool, GroundLinksWireGroundBlock *block);
+void ground_pool_scan_heights(GroundPoolScanHeightsRecord *record, GroundPoolScanHeightsResult *result, s32 count);
+s32 ground_heights_above_below(u32 selector, GroundHeightsAboveBelowResult *result, s32 count);
+void ground_floor_in_pool(GroundPoolScanHeightsRecord *record, GroundFloorInPoolResult *result, s32 count);
+s32 ground_heights_below(u32 selector, GroundHeightsBelowResult *result, s32 count);
+s32 ground_probe_pool_segment(Vec3f *out, GroundProbePoolSegmentCollisionRef *ref, Vec3f *point, GroundProbePoolSegmentCollisionPoolEntry *entry);
+s32 ground_probe_node_tree(void *arg0, GroundProbeNodeTreeState *state, void *arg2, PoolResourceSetMatricesObject *resource);
+s32 ground_probe_pool_state(void *context, GroundProbePoolStateState *state, void *first, GroundProbePoolStatePoolEntry *entry);
+s32 ground_probe_linked(void *context, Vec3f *first, Vec3f *second, GroundProbeLinkedCollisionState *state);
+s32 ground_probe_segment(void *context, Vec3f *first, Vec3f *second, GroundProbeLinkedCollisionState *state);
+s32 ground_test_position(PoolResourceSetMatricesObject *resource, void *arg1, GroundTestPositionState *state);
+s32 ground_probe_nearest(GroundProbePoolSegmentCollisionPoolEntry *entry, Vec3f *point, GroundProbeNearestCollisionState *state);
+s32 ground_floor_pool_position(GroundProbePoolStatePoolEntry *entry, void *position, GroundProbePoolStateState *state);
+int ground_floor_position(void *position, GroundProbeLinkedCollisionState *state);
+s32 ground_floor_named_mesh(void *position, GroundProbeLinkedCollisionState *state, u32 pool_selector, int resource_selector_wide);
+GroundProbeStateNewRecord* ground_probe_state_new(int first, int second, int third);
+void ground_probe_state_init(int first_wide, int second_wide, GroundProbeStateNewRecord* record);
+GroundPoolScanHeightsResource *collision_reference_resolve(CollisionReferenceResolveCollisionRef *ref);
+GroundPoolScanHeightsResource *collision_resource_find(u32 pool_selector, int resource_selector_wide);
+CollisionResourceSelectEntryCollisionResource *collision_resource_select_entry(u32 pool_selector, int resource_selector_wide, int offset_wide);
+s16 collision_pool_find(GroundHeightsAboveBelowRecord* records, int count_wide, int selector_wide);
 void collision_pools_release(void);
 s16 collision_pool_release(int selector_wide);
 void collision_pool_table_reset(void);
@@ -661,7 +628,7 @@ void collision_pool_table_reset(void);
  * flag 8. Returns the list or 0.
  */
 
-static inline void set_node_flags(Fn80222C80Node *n, u32 clear, u32 set) {
+static inline void set_node_flags(CollisionListBuildAttachNode *n, u32 clear, u32 set) {
     n->flags_00 &= ~clear;
     n->flags_00 |= set;
 }
@@ -686,15 +653,15 @@ static inline void set_node_flags(Fn80222C80Node *n, u32 clear, u32 set) {
  *   others read as halves must be stored as halves"; docs/game/field-collision.md "Object
  *   volumes").
  */
-Fn80222C80Resource *collision_list_build_attach(Fn80222C80Source *source, Fn80222C80Owner *owner) {
+CollisionListBuildAttachResource *collision_list_build_attach(CollisionListBuildAttachSource *source, RouteObject *owner) {
     u32 key;
-    Fn80222C80Resource *resource;
-    Fn80222C80Model *model;
+    CollisionListBuildAttachResource *resource;
+    CollisionListBuildAttachModel *model;
     s32 depth;
-    Fn80222C80Node *node;
+    CollisionListBuildAttachNode *node;
 
     if (owner != 0) {
-        owner->resource_1BC = 0;
+        owner->resource = 0;
     }
     key = model_chunk_find_name(source->name_24);
     if (key == 0xFFFFFFFFU || (key >> 16) == 0) {
@@ -702,19 +669,19 @@ Fn80222C80Resource *collision_list_build_attach(Fn80222C80Source *source, Fn8022
     }
     resource = 0;
     if (owner != 0) {
-        if (owner->model_E4 != 0) {
-            model = (Fn80222C80Model *)HOST(owner->model_E4);
+        if (owner->model != 0) {
+            model = (CollisionListBuildAttachModel *)HOST(owner->model);
             resource = collision_list_from_tree(&model->root_08);
-            owner->resource_1BC = GUEST(resource);
-            if (owner->resource_1BC != 0) {
-                resource->position_18 = GUEST(owner->position_38);
-                resource->scale_1C = GUEST(owner->scale_50);
-                resource->rotation_20 = GUEST(owner->rotation_44);
+            owner->resource = GUEST(resource);
+            if (owner->resource != 0) {
+                resource->position_18 = GUEST(owner->position);
+                resource->scale_1C = GUEST(owner->scale);
+                resource->rotation_20 = GUEST(owner->rotation);
             }
         }
     } else {
-        if (((Fn80222C80Bridge *)HOST(source->bridge_14))->object_00 != 0) {
-            model = (Fn80222C80Model *)HOST((u32)model_file_chunk_kind_and_word4(HOST(((Fn80222C80Bridge *)HOST(source->bridge_14))->tag_04)));
+        if (((CollisionListBuildAttachBridge *)HOST(source->bridge_14))->object_00 != 0) {
+            model = (CollisionListBuildAttachModel *)HOST((u32)model_file_chunk_kind_and_word4(HOST(((CollisionListBuildAttachBridge *)HOST(source->bridge_14))->tag_04)));
             if (model != 0) {
                 resource = collision_list_from_tree(&model->root_08);
                 if (resource != 0) {
@@ -736,10 +703,10 @@ Fn80222C80Resource *collision_list_build_attach(Fn80222C80Source *source, Fn8022
         collision_list_update_world(resource);
         collision_sorted_node_insert(resource);
         depth = 0;
-        for (node = &model->root_08; depth != 1 && node != 0; node = (Fn80222C80Node *)HOST(node->child_2C)) {
+        for (node = &model->root_08; depth != 1 && node != 0; node = (CollisionListBuildAttachNode *)HOST(node->child_2C)) {
             depth++;
         }
-        for (; node != 0; node = (Fn80222C80Node *)HOST(node->next_30)) {
+        for (; node != 0; node = (CollisionListBuildAttachNode *)HOST(node->next_30)) {
             set_node_flags(node, 0, 8);
         }
     }
@@ -898,9 +865,9 @@ void *collision_list_notify_next(void *source, void *after)
  * Side effects: writes both status words; runs callbacks.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-Node8022300C *collision_list_touch_notify(Node8022300C *source)
+CollisionListTouchNotifyNode *collision_list_touch_notify(CollisionListTouchNotifyNode *source)
 {
-    Node8022300C *candidate = (*(Node8022300C * *)&collision_volume_list);
+    CollisionListTouchNotifyNode *candidate = (*(CollisionListTouchNotifyNode * *)&collision_volume_list);
 
     while (candidate != 0) {
         if (candidate != source && candidate->status_14 >= 0 &&
@@ -922,7 +889,7 @@ Node8022300C *collision_list_touch_notify(Node8022300C *source)
             }
             return candidate;
         }
-        candidate = ((Node8022300C *)skies_host_address(candidate->next_30));
+        candidate = ((CollisionListTouchNotifyNode *)skies_host_address(candidate->next_30));
     }
     return 0;
 }
@@ -938,16 +905,16 @@ Node8022300C *collision_list_touch_notify(Node8022300C *source)
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-Node80223104 *collision_list_find_touching_id(int id_wide, Node80223104 *excluded)
+RouteResourceNode *collision_list_find_touching_id(int id_wide, RouteResourceNode *excluded)
 { u16 id = (u16)id_wide; /* skies: narrowed on entry, as on PowerPC */
-    Node80223104 *candidate = (*(Node80223104 * *)&collision_volume_list);
+    RouteResourceNode *candidate = (*(RouteResourceNode * *)&collision_volume_list);
 
     while (candidate != 0) {
-        if (candidate != excluded && candidate->status_14 >= 0 &&
+        if (candidate != excluded && candidate->status >= 0 &&
             id == candidate->id_12 && collision_lists_touch(excluded, candidate) == 1) {
             return candidate;
         }
-        candidate = ((struct Node80223104 *)skies_host_address(candidate->next_30));
+        candidate = ((struct RouteResourceNode *)skies_host_address(candidate->next));
     }
     return 0;
 }
@@ -964,17 +931,17 @@ Node80223104 *collision_list_find_touching_id(int id_wide, Node80223104 *exclude
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-Node80223194 *collision_list_find_touching_mask(int mask_wide, Node80223194 *excluded)
+RouteResourceNode *collision_list_find_touching_mask(int mask_wide, RouteResourceNode *excluded)
 { u16 mask = (u16)mask_wide; /* skies: narrowed on entry, as on PowerPC */
-    Node80223194 *candidate = (*(Node80223194 * *)&collision_volume_list);
+    RouteResourceNode *candidate = (*(RouteResourceNode * *)&collision_volume_list);
 
     while (candidate != 0) {
-        if (candidate != excluded && candidate->status_14 >= 0 &&
-            mask == (mask & candidate->mask_10) &&
+        if (candidate != excluded && candidate->status >= 0 &&
+            mask == (mask & candidate->mask) &&
             collision_lists_touch(excluded, candidate) == 1) {
             return candidate;
         }
-        candidate = ((struct Node80223194 *)skies_host_address(candidate->next_30));
+        candidate = ((struct RouteResourceNode *)skies_host_address(candidate->next));
     }
     return 0;
 }
@@ -1039,21 +1006,21 @@ s32 ground_attribute_code_from_decimal(int value_wide)
  * Side effects: writes the pose and the flag.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void path_object_apply_frame(Object80223324 *object)
+void path_object_apply_frame(PathObjectApplyFrameObject *object)
 {
     if (object->path_0C != 0) {
         f32 frame = object->frame_10;
 
-        motion_drive_targets_from_path(((void *)skies_host_address(object->path_0C)), frame, ((Vec3f80223324 *)skies_host_address(object->position_28)),
-                    ((Vec3i80223324 *)skies_host_address(object->rotation_2C)));
+        motion_drive_targets_from_path(((void *)skies_host_address(object->path_0C)), frame, ((Vec3f *)skies_host_address(object->position_28)),
+                    ((PathObjectApplyFrameVec3i *)skies_host_address(object->rotation_2C)));
 
-        if (((Vec3f80223324 *)skies_host_address(object->position_28))->x != object->cached_position_54.x ||
-            ((Vec3f80223324 *)skies_host_address(object->position_28))->y != object->cached_position_54.y ||
-            ((Vec3f80223324 *)skies_host_address(object->position_28))->z != object->cached_position_54.z) {
+        if (((Vec3f *)skies_host_address(object->position_28))->x != object->cached_position_54.x ||
+            ((Vec3f *)skies_host_address(object->position_28))->y != object->cached_position_54.y ||
+            ((Vec3f *)skies_host_address(object->position_28))->z != object->cached_position_54.z) {
             object->flags_06 |= 2;
-        } else if (((Vec3i80223324 *)skies_host_address(object->rotation_2C))->x != object->cached_rotation_60.x ||
-                   ((Vec3i80223324 *)skies_host_address(object->rotation_2C))->y != object->cached_rotation_60.y ||
-                   ((Vec3i80223324 *)skies_host_address(object->rotation_2C))->z != object->cached_rotation_60.z) {
+        } else if (((PathObjectApplyFrameVec3i *)skies_host_address(object->rotation_2C))->x != object->cached_rotation_60.x ||
+                   ((PathObjectApplyFrameVec3i *)skies_host_address(object->rotation_2C))->y != object->cached_rotation_60.y ||
+                   ((PathObjectApplyFrameVec3i *)skies_host_address(object->rotation_2C))->z != object->cached_rotation_60.z) {
             object->flags_06 |= 2;
         }
     }
@@ -1088,25 +1055,25 @@ void path_object_apply_frame(Object80223324 *object)
  *   (commit fe36d57; docs/lessons-learned.md, "Decide per object whether it is retail-layout or
  *   host-layout"). Read from code.
  */
-void pool_resource_set_matrices(Object802233EC *object)
+void pool_resource_set_matrices(PoolResourceSetMatricesObject *object)
 {
-    Link802233EC *link = (Link802233EC *)HOST(object->link_08);
+    PoolResourceSetMatricesLink *link = (PoolResourceSetMatricesLink *)HOST(object->link_08);
 
     if (link != 0 && link->kind_04 == 2) {
         render_matrix_push();
         light_bank1_to_view_space();
         light_bank2_to_view_space();
         render_matrix_set_identity(0);
-        render_matrix_translate(0, ((Vec3f80223324 *)HOST(object->position_1C))->x, ((Vec3f80223324 *)HOST(object->position_1C))->y,
-                    ((Vec3f80223324 *)HOST(object->position_1C))->z);
-        render_matrix_rotate_yxz(0, ((Vec3i80223324 *)HOST(object->rotation_24))->x, ((Vec3i80223324 *)HOST(object->rotation_24))->y,
-                    ((Vec3i80223324 *)HOST(object->rotation_24))->z);
-        render_matrix_scale(0, ((Vec3f80223324 *)HOST(object->scale_20))->x, ((Vec3f80223324 *)HOST(object->scale_20))->y,
-                    ((Vec3f80223324 *)HOST(object->scale_20))->z);
-        render_matrix_translate(0, ((Vec3f80223324 *)HOST(object->position2_28))->x, ((Vec3f80223324 *)HOST(object->position2_28))->y,
-                    ((Vec3f80223324 *)HOST(object->position2_28))->z);
-        render_matrix_rotate_yxz(0, ((Vec3i80223324 *)HOST(object->rotation2_2C))->x, ((Vec3i80223324 *)HOST(object->rotation2_2C))->y,
-                    ((Vec3i80223324 *)HOST(object->rotation2_2C))->z);
+        render_matrix_translate(0, ((Vec3f *)HOST(object->position_1C))->x, ((Vec3f *)HOST(object->position_1C))->y,
+                    ((Vec3f *)HOST(object->position_1C))->z);
+        render_matrix_rotate_yxz(0, ((PathObjectApplyFrameVec3i *)HOST(object->rotation_24))->x, ((PathObjectApplyFrameVec3i *)HOST(object->rotation_24))->y,
+                    ((PathObjectApplyFrameVec3i *)HOST(object->rotation_24))->z);
+        render_matrix_scale(0, ((Vec3f *)HOST(object->scale_20))->x, ((Vec3f *)HOST(object->scale_20))->y,
+                    ((Vec3f *)HOST(object->scale_20))->z);
+        render_matrix_translate(0, ((Vec3f *)HOST(object->position2_28))->x, ((Vec3f *)HOST(object->position2_28))->y,
+                    ((Vec3f *)HOST(object->position2_28))->z);
+        render_matrix_rotate_yxz(0, ((PathObjectApplyFrameVec3i *)HOST(object->rotation2_2C))->x, ((PathObjectApplyFrameVec3i *)HOST(object->rotation2_2C))->y,
+                    ((PathObjectApplyFrameVec3i *)HOST(object->rotation2_2C))->z);
         model_probe_store_matrices(HOST(link->value_00));
         render_matrix_pop();
     }
@@ -1130,30 +1097,30 @@ void pool_resource_set_matrices(Object802233EC *object)
  * cleared.
  */
 
-void pool_resource_moved(Object802234D4 *object)
+void pool_resource_moved(PoolResourceMovedObject *object)
 {
-    Link802233EC *link;
+    PoolResourceSetMatricesLink *link;
 
     if (object->flags_06 == 0) {
         return;
     }
 
-    link = (Link802233EC *)HOST(object->link_08);
+    link = (PoolResourceSetMatricesLink *)HOST(object->link_08);
     if (link != 0 && (object->flags_06 & 4) != 0 && link->kind_04 == 2) {
         render_matrix_push();
         light_bank1_to_view_space();
         light_bank2_to_view_space();
         render_matrix_set_identity(0);
-        render_matrix_translate(0, ((Vec3f80223324 *)HOST(object->position_1C))->x, ((Vec3f80223324 *)HOST(object->position_1C))->y,
-                    ((Vec3f80223324 *)HOST(object->position_1C))->z);
-        render_matrix_rotate_yxz(0, ((Vec3i80223324 *)HOST(object->rotation_24))->x, ((Vec3i80223324 *)HOST(object->rotation_24))->y,
-                    ((Vec3i80223324 *)HOST(object->rotation_24))->z);
-        render_matrix_scale(0, ((Vec3f80223324 *)HOST(object->scale_20))->x, ((Vec3f80223324 *)HOST(object->scale_20))->y,
-                    ((Vec3f80223324 *)HOST(object->scale_20))->z);
-        render_matrix_translate(0, ((Vec3f80223324 *)HOST(object->position2_28))->x, ((Vec3f80223324 *)HOST(object->position2_28))->y,
-                    ((Vec3f80223324 *)HOST(object->position2_28))->z);
-        render_matrix_rotate_yxz(0, ((Vec3i80223324 *)HOST(object->rotation2_2C))->x, ((Vec3i80223324 *)HOST(object->rotation2_2C))->y,
-                    ((Vec3i80223324 *)HOST(object->rotation2_2C))->z);
+        render_matrix_translate(0, ((Vec3f *)HOST(object->position_1C))->x, ((Vec3f *)HOST(object->position_1C))->y,
+                    ((Vec3f *)HOST(object->position_1C))->z);
+        render_matrix_rotate_yxz(0, ((PathObjectApplyFrameVec3i *)HOST(object->rotation_24))->x, ((PathObjectApplyFrameVec3i *)HOST(object->rotation_24))->y,
+                    ((PathObjectApplyFrameVec3i *)HOST(object->rotation_24))->z);
+        render_matrix_scale(0, ((Vec3f *)HOST(object->scale_20))->x, ((Vec3f *)HOST(object->scale_20))->y,
+                    ((Vec3f *)HOST(object->scale_20))->z);
+        render_matrix_translate(0, ((Vec3f *)HOST(object->position2_28))->x, ((Vec3f *)HOST(object->position2_28))->y,
+                    ((Vec3f *)HOST(object->position2_28))->z);
+        render_matrix_rotate_yxz(0, ((PathObjectApplyFrameVec3i *)HOST(object->rotation2_2C))->x, ((PathObjectApplyFrameVec3i *)HOST(object->rotation2_2C))->y,
+                    ((PathObjectApplyFrameVec3i *)HOST(object->rotation2_2C))->z);
         model_probe_store_matrices(HOST(link->value_00));
         render_matrix_pop();
     }
@@ -1164,14 +1131,14 @@ void pool_resource_moved(Object802234D4 *object)
 
     if ((object->flags_06 & 2) != 0) {
         {
-            Vec3f80223324 *source = (Vec3f80223324 *)HOST(object->position2_28);
+            Vec3f *source = (Vec3f *)HOST(object->position2_28);
 
             object->cached_position_54.x = source->x;
             object->cached_position_54.y = source->y;
             object->cached_position_54.z = source->z;
         }
         {
-            Vec3i80223324 *source = (Vec3i80223324 *)HOST(object->rotation2_2C);
+            PathObjectApplyFrameVec3i *source = (PathObjectApplyFrameVec3i *)HOST(object->rotation2_2C);
 
             object->cached_rotation_60.x = source->x;
             object->cached_rotation_60.y = source->y;
@@ -1195,11 +1162,11 @@ void pool_resource_moved(Object802234D4 *object)
  * maps the result into the destination.
  */
 
-void resource_carry_point_two(Vec3f80223324 *destination,
-                 Vec3f80223324 *source,
-                 Transform80223628 *transform)
+void resource_carry_point_two(Vec3f *destination,
+                 Vec3f *source,
+                 ResourceCarryPointTwoTransform *transform)
 {
-    Vec3f80223324 transformed;
+    Vec3f transformed;
     unsigned char matrix[0x40];
 
     render_matrix_set_identity(matrix);
@@ -1218,16 +1185,16 @@ void resource_carry_point_two(Vec3f80223324 *destination,
     render_matrix_transform_point(matrix, source, &transformed);
 
     render_matrix_set_identity(matrix);
-    render_matrix_translate(matrix, ((Vec3f80223324 *)HOST(transform->translation_1C))->x,
-                ((Vec3f80223324 *)HOST(transform->translation_1C))->y,
-                ((Vec3f80223324 *)HOST(transform->translation_1C))->z);
+    render_matrix_translate(matrix, ((Vec3f *)HOST(transform->translation_1C))->x,
+                ((Vec3f *)HOST(transform->translation_1C))->y,
+                ((Vec3f *)HOST(transform->translation_1C))->z);
     render_matrix_rotate_yxz(matrix, ((s32 *)HOST(transform->rotation_24))[0],
                 ((s32 *)HOST(transform->rotation_24))[1], ((s32 *)HOST(transform->rotation_24))[2]);
-    render_matrix_scale(matrix, ((Vec3f80223324 *)HOST(transform->scale_20))->x,
-                ((Vec3f80223324 *)HOST(transform->scale_20))->y, ((Vec3f80223324 *)HOST(transform->scale_20))->z);
-    render_matrix_translate(matrix, ((Vec3f80223324 *)HOST(transform->translation2_28))->x,
-                ((Vec3f80223324 *)HOST(transform->translation2_28))->y,
-                ((Vec3f80223324 *)HOST(transform->translation2_28))->z);
+    render_matrix_scale(matrix, ((Vec3f *)HOST(transform->scale_20))->x,
+                ((Vec3f *)HOST(transform->scale_20))->y, ((Vec3f *)HOST(transform->scale_20))->z);
+    render_matrix_translate(matrix, ((Vec3f *)HOST(transform->translation2_28))->x,
+                ((Vec3f *)HOST(transform->translation2_28))->y,
+                ((Vec3f *)HOST(transform->translation2_28))->z);
     render_matrix_rotate_yxz(matrix, ((s32 *)HOST(transform->rotation2_2C))[0],
                 ((s32 *)HOST(transform->rotation2_2C))[1], ((s32 *)HOST(transform->rotation2_2C))[2]);
     render_matrix_transform_point(matrix, &transformed, destination);
@@ -1252,10 +1219,10 @@ void resource_carry_point_two(Vec3f80223324 *destination,
  * when it mapped the point.
  */
 
-s32 resource_carry_point(Vec3f80223324 *destination, Vec3f80223324 *source,
+s32 resource_carry_point(Vec3f *destination, Vec3f *source,
                 TransformResource *resource, TransformResource *value)
 {
-    Link802233EC *link;
+    PoolResourceSetMatricesLink *link;
     s16 selector[26];
     s32 result = 0;
 
@@ -1266,7 +1233,7 @@ s32 resource_carry_point(Vec3f80223324 *destination, Vec3f80223324 *source,
     }
 
     if (resource->flags_06 != 0) {
-        link = (Link802233EC *)HOST(resource->link_08);
+        link = (PoolResourceSetMatricesLink *)HOST(resource->link_08);
         if (link != 0) {
             if ((resource->flags_06 & 4) != 0 && link->kind_04 == 2) {
                 selector[25] = value->selector_32;
@@ -1275,16 +1242,16 @@ s32 resource_carry_point(Vec3f80223324 *destination, Vec3f80223324 *source,
                 light_bank1_to_view_space();
                 light_bank2_to_view_space();
                 render_matrix_set_identity(0);
-                render_matrix_translate(0, ((Vec3f80223324 *)HOST(resource->position_1C))->x,
-                            ((Vec3f80223324 *)HOST(resource->position_1C))->y, ((Vec3f80223324 *)HOST(resource->position_1C))->z);
-                render_matrix_rotate_yxz(0, ((Vec3i80223324 *)HOST(resource->rotation_24))->x,
-                            ((Vec3i80223324 *)HOST(resource->rotation_24))->y, ((Vec3i80223324 *)HOST(resource->rotation_24))->z);
-                render_matrix_scale(0, ((Vec3f80223324 *)HOST(resource->scale_20))->x,
-                            ((Vec3f80223324 *)HOST(resource->scale_20))->y, ((Vec3f80223324 *)HOST(resource->scale_20))->z);
-                render_matrix_translate(0, ((Vec3f80223324 *)HOST(resource->position2_28))->x,
-                            ((Vec3f80223324 *)HOST(resource->position2_28))->y, ((Vec3f80223324 *)HOST(resource->position2_28))->z);
-                render_matrix_rotate_yxz(0, ((Vec3i80223324 *)HOST(resource->rotation2_2C))->x,
-                            ((Vec3i80223324 *)HOST(resource->rotation2_2C))->y, ((Vec3i80223324 *)HOST(resource->rotation2_2C))->z);
+                render_matrix_translate(0, ((Vec3f *)HOST(resource->position_1C))->x,
+                            ((Vec3f *)HOST(resource->position_1C))->y, ((Vec3f *)HOST(resource->position_1C))->z);
+                render_matrix_rotate_yxz(0, ((PathObjectApplyFrameVec3i *)HOST(resource->rotation_24))->x,
+                            ((PathObjectApplyFrameVec3i *)HOST(resource->rotation_24))->y, ((PathObjectApplyFrameVec3i *)HOST(resource->rotation_24))->z);
+                render_matrix_scale(0, ((Vec3f *)HOST(resource->scale_20))->x,
+                            ((Vec3f *)HOST(resource->scale_20))->y, ((Vec3f *)HOST(resource->scale_20))->z);
+                render_matrix_translate(0, ((Vec3f *)HOST(resource->position2_28))->x,
+                            ((Vec3f *)HOST(resource->position2_28))->y, ((Vec3f *)HOST(resource->position2_28))->z);
+                render_matrix_rotate_yxz(0, ((PathObjectApplyFrameVec3i *)HOST(resource->rotation2_2C))->x,
+                            ((PathObjectApplyFrameVec3i *)HOST(resource->rotation2_2C))->y, ((PathObjectApplyFrameVec3i *)HOST(resource->rotation2_2C))->z);
                 model_probe_map_point(destination, source, HOST(link->value_00), selector);
                 render_matrix_pop();
                 result = 1;
@@ -1332,8 +1299,8 @@ void *resource_carry_point_resolved(void *destination, void *source, void *value
  */
 void pool_resource_snapshot_pose(Object *o)
 {
-    { Vec3f80223324 *s = ((Vec3f80223324 *)skies_host_address(o->s0)); o->v0.x=s->x; o->v0.y=s->y; o->v0.z=s->z; }
-    { Vec3f80223324 *s = ((Vec3f80223324 *)skies_host_address(o->s1)); o->v1.x=s->x; o->v1.y=s->y; o->v1.z=s->z; }
+    { Vec3f *s = ((Vec3f *)skies_host_address(o->s0)); o->v0.x=s->x; o->v0.y=s->y; o->v0.z=s->z; }
+    { Vec3f *s = ((Vec3f *)skies_host_address(o->s1)); o->v1.x=s->x; o->v1.y=s->y; o->v1.z=s->z; }
     { Vec3u *s = ((Vec3u *)skies_host_address(o->s2)); o->v2.x=s->x; o->v2.y=s->y; o->v2.z=s->z; }
 }
 
@@ -1351,11 +1318,11 @@ void pool_resource_snapshot_pose(Object *o)
  * its cache at +0x30.
  */
 
-void resource_cache_transforms(Object_802239A4 *o)
+void resource_cache_transforms(ResourceCacheTransformsObject *o)
 {
-    Vec3f80223324 *s0=(Vec3f80223324 *)HOST(o->s0); o->v0.x=s0->x; o->v0.y=s0->y; o->v0.z=s0->z;
-    { Vec3f80223324 *s=(Vec3f80223324 *)HOST(o->s1); o->v1.x=s->x; o->v1.y=s->y; o->v1.z=s->z; }
-    { Vec3f80223324 *s=(Vec3f80223324 *)HOST(o->s3); o->v3.x=s->x; o->v3.y=s->y; o->v3.z=s->z; }
+    Vec3f *s0=(Vec3f *)HOST(o->s0); o->v0.x=s0->x; o->v0.y=s0->y; o->v0.z=s0->z;
+    { Vec3f *s=(Vec3f *)HOST(o->s1); o->v1.x=s->x; o->v1.y=s->y; o->v1.z=s->z; }
+    { Vec3f *s=(Vec3f *)HOST(o->s3); o->v3.x=s->x; o->v3.y=s->y; o->v3.z=s->z; }
     { Vec3u *s=(Vec3u *)HOST(o->s2); o->v2.x=s->x; o->v2.y=s->y; o->v2.z=s->z; }
     { Vec3u *s=(Vec3u *)HOST(o->s4); o->v4.x=s->x; o->v4.y=s->y; o->v4.z=s->z; }
 }
@@ -1378,7 +1345,7 @@ void resource_cache_transforms(Object_802239A4 *o)
  * set, and the resource returned.
  */
 
-static inline s16 fn_80223A34_find_ground(CollisionResource80223A34 *resource, s32 count, CollisionSpec80223A34 *spec)
+static inline s16 fn_80223A34_find_ground(GroundResourceSetLinksCollisionResource *resource, s32 count, GroundResourceSetLinksCollisionSpec *spec)
 {
     s32 slot;
     u16 ground;
@@ -1392,7 +1359,7 @@ static inline s16 fn_80223A34_find_ground(CollisionResource80223A34 *resource, s
     return -1;
 }
 
-static inline s16 fn_80223A34_find_link(CollisionResource80223A34 *resource, s32 count, CollisionSpec80223A34 *spec, s32 index)
+static inline s16 fn_80223A34_find_link(GroundResourceSetLinksCollisionResource *resource, s32 count, GroundResourceSetLinksCollisionSpec *spec, s32 index)
 {
     u16 link;
     s32 slot;
@@ -1406,11 +1373,11 @@ static inline s16 fn_80223A34_find_link(CollisionResource80223A34 *resource, s32
     return -1;
 }
 
-CollisionResource80223A34 *ground_resource_set_links(u32 pool_selector, CollisionSpec80223A34 *spec)
+GroundResourceSetLinksCollisionResource *ground_resource_set_links(u32 pool_selector, GroundResourceSetLinksCollisionSpec *spec)
 {
-    CollisionPoolEntry80223A34 *entry;
+    GroundResourceSetLinksCollisionPoolEntry *entry;
     s32 i;
-    CollisionResource80223A34 *resource;
+    GroundResourceSetLinksCollisionResource *resource;
     s32 slot;
     s16 link;
 
@@ -1419,14 +1386,14 @@ CollisionResource80223A34 *ground_resource_set_links(u32 pool_selector, Collisio
         return 0;
     }
     entry = &collision_pool_table[slot];
-    slot = fn_80223A34_find_ground((CollisionResource80223A34 *)HOST(entry->resources_00), entry->count_0A, spec);
+    slot = fn_80223A34_find_ground((GroundResourceSetLinksCollisionResource *)HOST(entry->resources_00), entry->count_0A, spec);
     if (slot < 0) {
         debug_print_compiled_out("False Ground No:%d");
         return 0;
     }
-    resource = &((CollisionResource80223A34 *)HOST(entry->resources_00))[slot];
+    resource = &((GroundResourceSetLinksCollisionResource *)HOST(entry->resources_00))[slot];
     for (i = 0; i < spec->link_count_02; i++) {
-        link = fn_80223A34_find_link((CollisionResource80223A34 *)HOST(entry->resources_00), entry->count_0A, spec, i);
+        link = fn_80223A34_find_link((GroundResourceSetLinksCollisionResource *)HOST(entry->resources_00), entry->count_0A, spec, i);
         resource->links_6C[i] = link;
         if (link < 0) {
             debug_print_compiled_out("False GrdLink (%d:%d)", spec->selector_00, spec->links_04[i]);
@@ -1468,13 +1435,13 @@ CollisionResource80223A34 *ground_resource_set_links(u32 pool_selector, Collisio
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline s16 register_pool(PoolEntry80223B88 *registration)
+static inline s16 register_pool(GroundPoolRegisterPoolEntry *registration)
 {
     s32 first_empty;
-    PoolEntry80223B88 *entry;
+    GroundPoolRegisterPoolEntry *entry;
     s32 i;
     first_empty = -1;
-    entry = (*(PoolEntry80223B88 * *)&collision_pool_table);
+    entry = (*(GroundPoolRegisterPoolEntry * *)&collision_pool_table);
     for (i = 0; i < collision_pool_count; entry++, i++) {
         if (entry->resources_00 != 0) {
             if (registration->selector_08 == entry->selector_08) {
@@ -1485,7 +1452,7 @@ static inline s16 register_pool(PoolEntry80223B88 *registration)
         }
     }
     if (first_empty != -1) {
-        (*(PoolEntry80223B88 * *)&collision_pool_table)[first_empty] = *registration;
+        (*(GroundPoolRegisterPoolEntry * *)&collision_pool_table)[first_empty] = *registration;
         collision_pools_registered++;
     }
     return first_empty;
@@ -1495,29 +1462,29 @@ static inline void *allocate_records(int unique_wide, s32 other, int rows_wide)
 {
     s16 unique = (s16)unique_wide; s16 rows = (s16)rows_wide; /* skies: narrowed on entry, as on PowerPC */
     u32 size;
-    size = unique * sizeof(Entry80223B88);
+    size = unique * sizeof(GroundPoolRegisterEntry);
     size += other * 0x1Cu;
-    size += rows * sizeof(Resource80223B88);
+    size += rows * sizeof(GroundPoolRegisterResource);
     return arena_allocate_tracked(size);
 }
 
-static inline void fill_pool(PoolEntry80223B88 *pool, u32 selector, Input80223B88 *input,
-                             InputRecord80223B88 *base, Entry80223B88 *allocation, int rows_wide, int unique_wide,
+static inline void fill_pool(GroundPoolRegisterPoolEntry *pool, u32 selector, GroundPoolRegisterInput *input,
+                             GroundPoolRegisterInputRecord *base, GroundPoolRegisterEntry *allocation, int rows_wide, int unique_wide,
                              s32 other)
 {
     s16 rows = (s16)rows_wide; s16 unique = (s16)unique_wide; /* skies: narrowed on entry, as on PowerPC */
-    Resource80223B88 *output;
+    GroundPoolRegisterResource *output;
     s32 nonnull;
     s32 j;
     s32 i;
     s16 index;
-    Entry80223B88 *cursor;
-    Entry80223B88 *scratch;
-    InputRecord80223B88 *record;
+    GroundPoolRegisterEntry *cursor;
+    GroundPoolRegisterEntry *scratch;
+    GroundPoolRegisterInputRecord *record;
     GuestPtr *object;
-    ObjectList80223B88 *list;
+    GroundPoolRegisterObjectList *list;
     s32 type;
-    output = (Resource80223B88 *)((u8 *)&allocation[unique] + other * 0x1C);
+    output = (GroundPoolRegisterResource *)((u8 *)&allocation[unique] + other * 0x1C);
     pool->count_0A = rows;
     pool->allocation_04 = GUEST(allocation);
     pool->resources_00 = GUEST(output);
@@ -1527,18 +1494,18 @@ static inline void fill_pool(PoolEntry80223B88 *pool, u32 selector, Input80223B8
     pool->selector_08 = selector;
     record = base;
     for (i = 0, scratch = allocation; i < input->count; record++, i++) {
-        list = (ObjectList80223B88 *)HOST(record->list_18);
+        list = (GroundPoolRegisterObjectList *)HOST(record->list_18);
         if (list->count != 0) {
             nonnull = 0;
             cursor = scratch;
             for (j = 0, object = list->objects; j < (s32)list->count; object++, j++) {
                 if (*object != 0) {
                     nonnull++;
-                    if (model_file_chunk_word4((CollisionObject80223B88 *)HOST(*object)) == 0xFFFFFFFF) {
-                        CollisionObject80223B88 *current;
+                    if (model_file_chunk_word4((GroundPoolRegisterCollisionObject *)HOST(*object)) == 0xFFFFFFFF) {
+                        GroundPoolRegisterCollisionObject *current;
                         s16 kind;
-                        type = model_file_chunk_kind((CollisionObject80223B88 *)HOST(*object));
-                        current = (CollisionObject80223B88 *)HOST(*object);
+                        type = model_file_chunk_kind((GroundPoolRegisterCollisionObject *)HOST(*object));
+                        current = (GroundPoolRegisterCollisionObject *)HOST(*object);
                         current->index_04 = 0x80000000 | index;
                         cursor->data_00 = GUEST(current->data_10);
                         cursor->index_06 = index;
@@ -1554,7 +1521,7 @@ static inline void fill_pool(PoolEntry80223B88 *pool, u32 selector, Input80223B8
                 }
             }
             if (nonnull != 0) {
-                u16 first = model_file_chunk_word4((CollisionObject80223B88 *)HOST(list->objects[0]));
+                u16 first = model_file_chunk_word4((GroundPoolRegisterCollisionObject *)HOST(list->objects[0]));
                 output->first_04 = first;
                 output->index_00 = (s16)first;
                 output->field_06 = 0;
@@ -1587,45 +1554,45 @@ static inline void fill_pool(PoolEntry80223B88 *pool, u32 selector, Input80223B8
     }
 }
 
-s16 ground_pool_register(u32 selector, Input80223B88 *input)
+s16 ground_pool_register(u32 selector, GroundPoolRegisterInput *input)
 {
-    PoolEntry80223B88 registration;
+    GroundPoolRegisterPoolEntry registration;
     void *memory;
     s16 type;
     s16 result;
-    Entry80223B88 *allocation;
+    GroundPoolRegisterEntry *allocation;
     s32 i;
     s32 nonnull_count;
-    ObjectList80223B88 *list;
+    GroundPoolRegisterObjectList *list;
     GuestPtr *object;
     s32 j;
     s32 special_count;
-    InputRecord80223B88 *record;
-    InputRecord80223B88 *base;
+    GroundPoolRegisterInputRecord *record;
+    GroundPoolRegisterInputRecord *base;
     s16 group_count;
     s16 unique_count;
     group_count = 0;
     unique_count = 0;
     special_count = 0;
 
-    base = (InputRecord80223B88 *)HOST(input->records);
+    base = (GroundPoolRegisterInputRecord *)HOST(input->records);
     record = base;
     for (i = 0; i < input->count; record++, i++) {
-        list = (ObjectList80223B88 *)HOST(record->list_18);
+        list = (GroundPoolRegisterObjectList *)HOST(record->list_18);
         if (list->count != 0) {
             object = list->objects;
             nonnull_count = 0;
             for (j = 0; j < (s32)list->count; object++, j++) {
                 if (*object != 0) {
                     nonnull_count++;
-                    if (((s32 (*)(InputRecord80223B88 *, GuestPtr, s32, s32))collision_chunk_listed_earlier)(base, *object, i + 1, j) == 0) {
+                    if (((s32 (*)(GroundPoolRegisterInputRecord *, GuestPtr, s32, s32))collision_chunk_listed_earlier)(base, *object, i + 1, j) == 0) {
                         unique_count++;
-                        type = model_file_chunk_kind((CollisionObject80223B88 *)HOST(*object));
+                        type = model_file_chunk_kind((GroundPoolRegisterCollisionObject *)HOST(*object));
                         if (type != 5 && type != 7) {
                             debug_print_compiled_out(lbl_802D95EC, base->selector_04, j);
                         } else {
                             special_count++;
-                            ((CollisionObject80223B88 *)HOST(*object))->index_04 = 0xFFFFFFFF;
+                            ((GroundPoolRegisterCollisionObject *)HOST(*object))->index_04 = 0xFFFFFFFF;
                         }
                     }
                 }
@@ -1726,13 +1693,13 @@ s32 collision_chunk_listed_earlier(u8 *record, u32 value,
 
 /* Looks a record up by id: ids are normally their own index, otherwise the
    whole table is scanned. Ids at or beyond the record count are never found. */
-static inline GroundRecord80224040 *find_record(GroundBlock80224040 *block, u32 id)
+static inline GroundLinksWireGroundRecord *find_record(GroundLinksWireGroundBlock *block, u32 id)
 {
-    GroundRecord80224040 *records;
+    GroundLinksWireGroundRecord *records;
     s32 count;
 
     if (block->count_00 > id) {
-        records = (GroundRecord80224040 *)HOST(block->records_04);
+        records = (GroundLinksWireGroundRecord *)HOST(block->records_04);
         if (id != records[id].id_00) {
             for (count = block->count_00; count > 0; count--) {
                 if (id == records->id_00) {
@@ -1748,20 +1715,20 @@ static inline GroundRecord80224040 *find_record(GroundBlock80224040 *block, u32 
     return 0;
 }
 
-s16 ground_links_wire(s32 pool, GroundBlock80224040 *block)
+s16 ground_links_wire(s32 pool, GroundLinksWireGroundBlock *block)
 {
-    GroundRecord80224040 *record;
+    GroundLinksWireGroundRecord *record;
     u32 *links;
     u32 id;
     u32 *ids;
     s16 result;
     s32 i;
     s32 j;
-    GroundSpec80224040 spec;
-    GroundRecord80224040 *records;
+    GroundLinksWireGroundSpec spec;
+    GroundLinksWireGroundRecord *records;
 
     result = ground_pool_register(pool, block);
-    records = (GroundRecord80224040 *)HOST(block->records_04);
+    records = (GroundLinksWireGroundRecord *)HOST(block->records_04);
     if (result >= 0) {
         record = records;
         for (i = 0; i < block->count_00; record++, i++) {
@@ -1777,7 +1744,7 @@ s16 ground_links_wire(s32 pool, GroundBlock80224040 *block)
             ids = &links[1];
             j = 0;
             do {
-                GroundRecord80224040 *target;
+                GroundLinksWireGroundRecord *target;
 
                 id = *ids;
                 target = find_record(block, id);
@@ -1817,12 +1784,12 @@ s16 ground_links_wire(s32 pool, GroundBlock80224040 *block)
  * pool selector.
  */
 
-void ground_pool_scan_heights(Fn802241B0Record *record, Fn802241B0Result *result,
+void ground_pool_scan_heights(GroundPoolScanHeightsRecord *record, GroundPoolScanHeightsResult *result,
                  s32 count)
 {
-    Fn802241B0Resource *resource;
-    Fn802241B0Result *current;
-    Fn802241B0State state;
+    GroundPoolScanHeightsResource *resource;
+    GroundPoolScanHeightsResult *current;
+    GroundPoolScanHeightsState state;
     s32 upper_valid;
     s32 lower_valid;
     s32 resource_count;
@@ -1836,7 +1803,7 @@ void ground_pool_scan_heights(Fn802241B0Record *record, Fn802241B0Result *result
 
     do {
         lower_valid = current->lower_valid_14;
-        resource = (Fn802241B0Resource *)HOST(record->allocation_00);
+        resource = (GroundPoolScanHeightsResource *)HOST(record->allocation_00);
         if (lower_valid != 0) {
             lower_distance = current->lower_value_0C - current->y_04;
         }
@@ -1888,11 +1855,11 @@ void ground_pool_scan_heights(Fn802241B0Record *record, Fn802241B0Result *result
                     }
                 }
             }
-            resource = (Fn802241B0Resource *)((u8 *)resource + 0x90);
+            resource = (GroundPoolScanHeightsResource *)((u8 *)resource + 0x90);
             resource_count--;
         }
         count--;
-        current = (Fn802241B0Result *)((u8 *)current + 0x24);
+        current = (GroundPoolScanHeightsResult *)((u8 *)current + 0x24);
     } while (count > 0);
 }
 
@@ -1913,12 +1880,12 @@ void ground_pool_scan_heights(Fn802241B0Record *record, Fn802241B0Result *result
  * selector. Returns 1 when a pool was queried.
  */
 
-s32 ground_heights_above_below(u32 selector, Fn8022436CResult *result, s32 count)
+s32 ground_heights_above_below(u32 selector, GroundHeightsAboveBelowResult *result, s32 count)
 {
-    Fn8022436CRecord *record;
+    GroundHeightsAboveBelowRecord *record;
     s32 active;
     s32 found;
-    Fn8022436CResult *cursor;
+    GroundHeightsAboveBelowResult *cursor;
     s32 remaining;
 
     cursor = result;
@@ -1935,7 +1902,7 @@ s32 ground_heights_above_below(u32 selector, Fn8022436CResult *result, s32 count
     } while (remaining > 0);
 
     selector = (u16)selector;
-    record = (*(Fn8022436CRecord * *)&collision_pool_table);
+    record = (*(GroundHeightsAboveBelowRecord * *)&collision_pool_table);
     active = collision_pools_registered;
     found = 0;
 
@@ -1998,12 +1965,12 @@ s32 ground_heights_above_below(u32 selector, Fn8022436CResult *result, s32 count
  *   writes (PR #49; docs/lessons-learned.md "A callee that copies a whole record overruns a
  *   caller's shorter local").
  */
-void ground_floor_in_pool(Fn802241B0Record *record, Fn8022445CResult *result,
+void ground_floor_in_pool(GroundPoolScanHeightsRecord *record, GroundFloorInPoolResult *result,
                  s32 count)
 {
-    Fn802241B0Resource *resource;
-    Fn8022445CResult *current;
-    Fn8022445CState state;
+    GroundPoolScanHeightsResource *resource;
+    GroundFloorInPoolResult *current;
+    GroundFloorInPoolState state;
     s32 result_valid;
     s32 resource_count;
     u16 pool_selector;
@@ -2015,7 +1982,7 @@ void ground_floor_in_pool(Fn802241B0Record *record, Fn8022445CResult *result,
     current = result;
 
     do {
-        resource = (Fn802241B0Resource *)HOST(record->allocation_00);
+        resource = (GroundPoolScanHeightsResource *)HOST(record->allocation_00);
         result_valid = current->valid_10;
         if (result_valid != 0) {
             best_distance = current->y_04 - current->value_0C;
@@ -2044,10 +2011,10 @@ void ground_floor_in_pool(Fn802241B0Record *record, Fn8022445CResult *result,
                     current->pool_selector_14 = pool_selector;
                 }
             }
-            resource = (Fn802241B0Resource *)((u8 *)resource + 0x90);
+            resource = (GroundPoolScanHeightsResource *)((u8 *)resource + 0x90);
             resource_count--;
         }
-        current = (Fn8022445CResult *)((u8 *)current + 0x18);
+        current = (GroundFloorInPoolResult *)((u8 *)current + 0x18);
         count--;
     } while (count > 0);
 }
@@ -2068,10 +2035,10 @@ void ground_floor_in_pool(Fn802241B0Record *record, Fn8022445CResult *result,
  * selector. Returns 1 when a pool was queried.
  */
 
-s32 ground_heights_below(u32 selector, Fn80224588Result *result, s32 count)
+s32 ground_heights_below(u32 selector, GroundHeightsBelowResult *result, s32 count)
 {
-    Fn80224588Result *cursor;
-    Fn8022436CRecord *record;
+    GroundHeightsBelowResult *cursor;
+    GroundHeightsAboveBelowRecord *record;
     s32 active;
     s32 found;
     s32 remaining;
@@ -2088,7 +2055,7 @@ s32 ground_heights_below(u32 selector, Fn80224588Result *result, s32 count)
     } while (remaining > 0);
 
     selector = (u16)selector;
-    record = (*(Fn8022436CRecord * *)&collision_pool_table);
+    record = (*(GroundHeightsAboveBelowRecord * *)&collision_pool_table);
     active = collision_pools_registered;
     found = 0;
 
@@ -2133,10 +2100,10 @@ s32 ground_heights_below(u32 selector, Fn80224588Result *result, s32 count)
  * resource's result.
  */
 
-s32 ground_probe_pool_segment(Vec3f80223324 *out, CollisionRef80224674 *ref, Vec3f80223324 *point, CollisionPoolEntry80224674 *entry)
+s32 ground_probe_pool_segment(Vec3f *out, GroundProbePoolSegmentCollisionRef *ref, Vec3f *point, GroundProbePoolSegmentCollisionPoolEntry *entry)
 {
-    Fn802241B0Resource *resource = (Fn802241B0Resource *)HOST(entry->resources_00);
-    Vec3f80223324 hit;
+    GroundPoolScanHeightsResource *resource = (GroundPoolScanHeightsResource *)HOST(entry->resources_00);
+    Vec3f hit;
     f32 best;
     f32 distance;
     f32 dx;
@@ -2184,13 +2151,13 @@ s32 ground_probe_pool_segment(Vec3f80223324 *out, CollisionRef80224674 *ref, Vec
  * triangle selector (ground_attribute_code_from_decimal). Anything else returns 0.
  */
 
-s32 ground_probe_node_tree(void *arg0, State80224768 *state, void *arg2,
-                Object802233EC *resource)
+s32 ground_probe_node_tree(void *arg0, GroundProbeNodeTreeState *state, void *arg2,
+                PoolResourceSetMatricesObject *resource)
 {
-    Link802233EC *link;
+    PoolResourceSetMatricesLink *link;
     s32 result;
 
-    link = (Link802233EC *)HOST(resource->link_08);
+    link = (PoolResourceSetMatricesLink *)HOST(resource->link_08);
     if (link == 0) {
         return 0;
     }
@@ -2200,16 +2167,16 @@ s32 ground_probe_node_tree(void *arg0, State80224768 *state, void *arg2,
         light_bank1_to_view_space();
         light_bank2_to_view_space();
         render_matrix_set_identity(0);
-        render_matrix_translate(0, ((Vec3f80223324 *)HOST(resource->position_1C))->x,
-                    ((Vec3f80223324 *)HOST(resource->position_1C))->y, ((Vec3f80223324 *)HOST(resource->position_1C))->z);
-        render_matrix_rotate_yxz(0, ((Vec3i80223324 *)HOST(resource->rotation_24))->x,
-                    ((Vec3i80223324 *)HOST(resource->rotation_24))->y, ((Vec3i80223324 *)HOST(resource->rotation_24))->z);
-        render_matrix_scale(0, ((Vec3f80223324 *)HOST(resource->scale_20))->x,
-                    ((Vec3f80223324 *)HOST(resource->scale_20))->y, ((Vec3f80223324 *)HOST(resource->scale_20))->z);
-        render_matrix_translate(0, ((Vec3f80223324 *)HOST(resource->position2_28))->x,
-                    ((Vec3f80223324 *)HOST(resource->position2_28))->y, ((Vec3f80223324 *)HOST(resource->position2_28))->z);
-        render_matrix_rotate_yxz(0, ((Vec3i80223324 *)HOST(resource->rotation2_2C))->x,
-                    ((Vec3i80223324 *)HOST(resource->rotation2_2C))->y, ((Vec3i80223324 *)HOST(resource->rotation2_2C))->z);
+        render_matrix_translate(0, ((Vec3f *)HOST(resource->position_1C))->x,
+                    ((Vec3f *)HOST(resource->position_1C))->y, ((Vec3f *)HOST(resource->position_1C))->z);
+        render_matrix_rotate_yxz(0, ((PathObjectApplyFrameVec3i *)HOST(resource->rotation_24))->x,
+                    ((PathObjectApplyFrameVec3i *)HOST(resource->rotation_24))->y, ((PathObjectApplyFrameVec3i *)HOST(resource->rotation_24))->z);
+        render_matrix_scale(0, ((Vec3f *)HOST(resource->scale_20))->x,
+                    ((Vec3f *)HOST(resource->scale_20))->y, ((Vec3f *)HOST(resource->scale_20))->z);
+        render_matrix_translate(0, ((Vec3f *)HOST(resource->position2_28))->x,
+                    ((Vec3f *)HOST(resource->position2_28))->y, ((Vec3f *)HOST(resource->position2_28))->z);
+        render_matrix_rotate_yxz(0, ((PathObjectApplyFrameVec3i *)HOST(resource->rotation2_2C))->x,
+                    ((PathObjectApplyFrameVec3i *)HOST(resource->rotation2_2C))->y, ((PathObjectApplyFrameVec3i *)HOST(resource->rotation2_2C))->z);
         result = model_probe_segment(arg0, arg2, HOST(link->value_00), state);
         render_matrix_pop();
         if (result != 0) {
@@ -2239,10 +2206,10 @@ s32 ground_probe_node_tree(void *arg0, State80224768 *state, void *arg2,
  * state's resource.
  */
 
-s32 ground_probe_pool_state(void *arg0, State80224884 *state, void *arg2,
-                PoolEntry80224884 *entry)
+s32 ground_probe_pool_state(void *context, GroundProbePoolStateState *state, void *first,
+                GroundProbePoolStatePoolEntry *entry)
 {
-    Resource80224884 *resource;
+    GroundProbePoolStateResource *resource;
     s32 result;
     s32 index;
     s16 selected_index;
@@ -2251,13 +2218,13 @@ s32 ground_probe_pool_state(void *arg0, State80224884 *state, void *arg2,
     s32 child;
 
     if (state->selector_2A == 0xFFFF) {
-        result = ground_probe_pool_segment(arg0, state, arg2, entry);
+        result = ground_probe_pool_segment(context, state, first, entry);
     } else {
         if (state->resource_index_2E < 0) {
-            Resource80224884 *cursor;
+            GroundProbePoolStateResource *cursor;
 
             index = 0;
-            cursor = (Resource80224884 *)HOST(entry->allocation_00);
+            cursor = (GroundProbePoolStateResource *)HOST(entry->allocation_00);
             for (; index < entry->resource_count_0A; index++) {
                 if (cursor->selector_8E == state->selector_2A) {
                     resolved_index = (s16)index;
@@ -2274,8 +2241,8 @@ s32 ground_probe_pool_state(void *arg0, State80224884 *state, void *arg2,
         if (selected_index < 0) {
             result = 0;
         } else {
-            resource = &((Resource80224884 *)HOST(entry->allocation_00))[selected_index];
-            result = ground_probe_node_tree(arg0, state, arg2, resource);
+            resource = &((GroundProbePoolStateResource *)HOST(entry->allocation_00))[selected_index];
+            result = ground_probe_node_tree(context, state, first, resource);
         }
 
         if (result == 0 && state->resource_index_2E >= 0 &&
@@ -2283,10 +2250,10 @@ s32 ground_probe_pool_state(void *arg0, State80224884 *state, void *arg2,
             child = 0;
             while (child < resource->child_count_8C) {
                 child_index = resource->child_indices_6C[child];
-                result = ground_probe_node_tree(arg0, state, arg2,
-                                     &((Resource80224884 *)HOST(entry->allocation_00))[child_index]);
+                result = ground_probe_node_tree(context, state, first,
+                                     &((GroundProbePoolStateResource *)HOST(entry->allocation_00))[child_index]);
                 if (result != 0) {
-                    state->selector_2A = ((Resource80224884 *)HOST(entry->allocation_00))[child_index].selector_8E;
+                    state->selector_2A = ((GroundProbePoolStateResource *)HOST(entry->allocation_00))[child_index].selector_8E;
                     state->resource_index_2E = child_index;
                     break;
                 }
@@ -2323,10 +2290,10 @@ s32 ground_probe_pool_state(void *arg0, State80224884 *state, void *arg2,
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline s16 fn_802249CC_find(CollisionPoolEntry80223A34 *entry, int selector_wide)
+static inline s16 fn_802249CC_find(GroundResourceSetLinksCollisionPoolEntry *entry, int selector_wide)
 {
     u16 selector = (u16)selector_wide; /* skies: narrowed on entry, as on PowerPC */
-    CollisionResource80223A34 *resource = (CollisionResource80223A34 *)HOST(entry->resources_00);
+    GroundResourceSetLinksCollisionResource *resource = (GroundResourceSetLinksCollisionResource *)HOST(entry->resources_00);
     s32 count = entry->count_0A;
     s32 slot;
 
@@ -2338,9 +2305,9 @@ static inline s16 fn_802249CC_find(CollisionPoolEntry80223A34 *entry, int select
     return -1;
 }
 
-static inline s32 fn_802249CC_resolve(void *context, CollisionState802249CC *local,
-                                      Vec3f80223324 *positions,
-                                      CollisionPoolEntry80223A34 *entry)
+static inline s32 fn_802249CC_resolve(void *context, GroundProbeLinkedCollisionState *local,
+                                      Vec3f *positions,
+                                      GroundResourceSetLinksCollisionPoolEntry *entry)
 {
     s32 result = 0;
 
@@ -2348,15 +2315,15 @@ static inline s32 fn_802249CC_resolve(void *context, CollisionState802249CC *loc
         local->resource_index_2E = fn_802249CC_find(entry, local->resource_selector_2A);
     }
     if (local->resource_index_2E >= 0) {
-        CollisionResource80223A34 *base = &((CollisionResource80223A34 *)HOST(entry->resources_00))[local->resource_index_2E];
+        GroundResourceSetLinksCollisionResource *base = &((GroundResourceSetLinksCollisionResource *)HOST(entry->resources_00))[local->resource_index_2E];
         s16 link;
         s32 n;
 
         for (n = 0; n < base->link_count_8C; n++) {
             link = base->links_6C[n];
-            result = ground_probe_node_tree(context, local, positions, &((CollisionResource80223A34 *)HOST(entry->resources_00))[link]);
+            result = ground_probe_node_tree(context, local, positions, &((GroundResourceSetLinksCollisionResource *)HOST(entry->resources_00))[link]);
             if (result != 0) {
-                local->resource_selector_2A = ((CollisionResource80223A34 *)HOST(entry->resources_00))[link].selector_8E;
+                local->resource_selector_2A = ((GroundResourceSetLinksCollisionResource *)HOST(entry->resources_00))[link].selector_8E;
                 local->resource_index_2E = link;
                 break;
             }
@@ -2365,12 +2332,12 @@ static inline s32 fn_802249CC_resolve(void *context, CollisionState802249CC *loc
     return result;
 }
 
-s32 ground_probe_linked(void *context, Vec3f80223324 *first,
-                Vec3f80223324 *second, CollisionState802249CC *state)
+s32 ground_probe_linked(void *context, Vec3f *first,
+                Vec3f *second, GroundProbeLinkedCollisionState *state)
 {
-    CollisionState802249CC local;
-    Vec3Pair802249CC positions;
-    CollisionPoolEntry80223A34 *entry;
+    GroundProbeLinkedCollisionState local;
+    GroundProbeLinkedVec3Pair positions;
+    GroundResourceSetLinksCollisionPoolEntry *entry;
     s32 active;
     s32 index;
     s32 result = context != 0; /* retail: r3, the first argument */
@@ -2433,12 +2400,12 @@ s32 ground_probe_linked(void *context, Vec3f80223324 *first,
  * the result returned.
  */
 
-s32 ground_probe_segment(void *context, Vec3f80223324 *first,
-                Vec3f80223324 *second, CollisionState802249CC *state)
+s32 ground_probe_segment(void *context, Vec3f *first,
+                Vec3f *second, GroundProbeLinkedCollisionState *state)
 {
-    CollisionState802249CC local;
-    Vec3Pair802249CC positions;
-    CollisionPoolScan80224D08 scan;
+    GroundProbeLinkedCollisionState local;
+    GroundProbeLinkedVec3Pair positions;
+    GroundProbeSegmentCollisionPoolScan scan;
     s32 index;
     s16 invalid;
     s32 result;
@@ -2451,7 +2418,7 @@ s32 ground_probe_segment(void *context, Vec3f80223324 *first,
     positions.second.x = second->x;
     positions.second.y = second->y;
     positions.second.z = second->z;
-    scan.entry = (*(Fn8022436CRecord * *)&collision_pool_table);
+    scan.entry = (*(GroundHeightsAboveBelowRecord * *)&collision_pool_table);
     scan.active = collision_pools_registered;
 
     if (local.pool_selector_28 == 0xFFFF) {
@@ -2490,7 +2457,7 @@ s32 ground_probe_segment(void *context, Vec3f80223324 *first,
         } while (scan.active > 0);
     } else {
         result = ground_probe_pool_state(context, &local, &positions.first,
-                            &(*(Fn8022436CRecord * *)&collision_pool_table)[local.pool_index_2C]);
+                            &(*(GroundHeightsAboveBelowRecord * *)&collision_pool_table)[local.pool_index_2C]);
     }
 
     if (result != 0) {
@@ -2516,13 +2483,13 @@ s32 ground_probe_segment(void *context, Vec3f80223324 *first,
  * model_probe_triangle_at_or_below. A hit advances the state's triangle selector (ground_attribute_code_from_decimal).
  */
 
-s32 ground_test_position(Object802233EC *resource, void *arg1,
-                State80224F28 *state)
+s32 ground_test_position(PoolResourceSetMatricesObject *resource, void *arg1,
+                GroundTestPositionState *state)
 {
-    Link802233EC *link;
+    PoolResourceSetMatricesLink *link;
     s32 result;
 
-    link = (Link802233EC *)HOST(resource->link_08);
+    link = (PoolResourceSetMatricesLink *)HOST(resource->link_08);
     if (link == 0) {
         return 0;
     }
@@ -2531,16 +2498,16 @@ s32 ground_test_position(Object802233EC *resource, void *arg1,
     light_bank1_to_view_space();
     light_bank2_to_view_space();
     render_matrix_set_identity(0);
-    render_matrix_translate(0, ((Vec3f80223324 *)HOST(resource->position_1C))->x,
-                ((Vec3f80223324 *)HOST(resource->position_1C))->y, ((Vec3f80223324 *)HOST(resource->position_1C))->z);
-    render_matrix_rotate_yxz(0, ((Vec3i80223324 *)HOST(resource->rotation_24))->x,
-                ((Vec3i80223324 *)HOST(resource->rotation_24))->y, ((Vec3i80223324 *)HOST(resource->rotation_24))->z);
-    render_matrix_scale(0, ((Vec3f80223324 *)HOST(resource->scale_20))->x,
-                ((Vec3f80223324 *)HOST(resource->scale_20))->y, ((Vec3f80223324 *)HOST(resource->scale_20))->z);
-    render_matrix_translate(0, ((Vec3f80223324 *)HOST(resource->position2_28))->x,
-                ((Vec3f80223324 *)HOST(resource->position2_28))->y, ((Vec3f80223324 *)HOST(resource->position2_28))->z);
-    render_matrix_rotate_yxz(0, ((Vec3i80223324 *)HOST(resource->rotation2_2C))->x,
-                ((Vec3i80223324 *)HOST(resource->rotation2_2C))->y, ((Vec3i80223324 *)HOST(resource->rotation2_2C))->z);
+    render_matrix_translate(0, ((Vec3f *)HOST(resource->position_1C))->x,
+                ((Vec3f *)HOST(resource->position_1C))->y, ((Vec3f *)HOST(resource->position_1C))->z);
+    render_matrix_rotate_yxz(0, ((PathObjectApplyFrameVec3i *)HOST(resource->rotation_24))->x,
+                ((PathObjectApplyFrameVec3i *)HOST(resource->rotation_24))->y, ((PathObjectApplyFrameVec3i *)HOST(resource->rotation_24))->z);
+    render_matrix_scale(0, ((Vec3f *)HOST(resource->scale_20))->x,
+                ((Vec3f *)HOST(resource->scale_20))->y, ((Vec3f *)HOST(resource->scale_20))->z);
+    render_matrix_translate(0, ((Vec3f *)HOST(resource->position2_28))->x,
+                ((Vec3f *)HOST(resource->position2_28))->y, ((Vec3f *)HOST(resource->position2_28))->z);
+    render_matrix_rotate_yxz(0, ((PathObjectApplyFrameVec3i *)HOST(resource->rotation2_2C))->x,
+                ((PathObjectApplyFrameVec3i *)HOST(resource->rotation2_2C))->y, ((PathObjectApplyFrameVec3i *)HOST(resource->rotation2_2C))->z);
 
     switch (link->kind_04) {
     case 1:
@@ -2589,13 +2556,13 @@ s32 ground_test_position(Object802233EC *resource, void *arg1,
  * the first resource hit wins and sets the point's y. Returns whether one hit.
  */
 
-s32 ground_probe_nearest(CollisionPoolEntry80224674 *entry, Vec3f80223324 *point, CollisionState802250E4 *state)
+s32 ground_probe_nearest(GroundProbePoolSegmentCollisionPoolEntry *entry, Vec3f *point, GroundProbeNearestCollisionState *state)
 {
-    Fn802241B0Resource *resource = (Fn802241B0Resource *)HOST(entry->resources_00);
+    GroundPoolScanHeightsResource *resource = (GroundPoolScanHeightsResource *)HOST(entry->resources_00);
     s32 result = 0;
     s32 slot;
-    CollisionState802250E4 work;
-    Vec3f80223324 probe;
+    GroundProbeNearestCollisionState work;
+    Vec3f probe;
     f32 height;
     f32 best;
     f32 delta;
@@ -2689,10 +2656,10 @@ s32 ground_probe_nearest(CollisionPoolEntry80224674 *entry, Vec3f80223324 *point
  *   docs/lessons/pathfinding-collision.md; docs/game/field-collision.md "Meshes and their
  *   neighbours").
  */
-s32 ground_floor_pool_position(PoolEntry80224884 *entry, void *position,
-                State80224884 *state)
+s32 ground_floor_pool_position(GroundProbePoolStatePoolEntry *entry, void *position,
+                GroundProbePoolStateState *state)
 {
-    Resource80224884 *resource;
+    GroundProbePoolStateResource *resource;
     s32 result;
     s32 index;
     s16 selected_index;
@@ -2704,10 +2671,10 @@ s32 ground_floor_pool_position(PoolEntry80224884 *entry, void *position,
         return ground_probe_nearest(entry, position, state);
     } else {
         if (state->resource_index_2E < 0) {
-            Resource80224884 *cursor;
+            GroundProbePoolStateResource *cursor;
 
             index = 0;
-            cursor = (Resource80224884 *)HOST(entry->allocation_00);
+            cursor = (GroundProbePoolStateResource *)HOST(entry->allocation_00);
             for (; index < entry->resource_count_0A; index++) {
                 if (cursor->selector_8E == state->selector_2A) {
                     resolved_index = (s16)index;
@@ -2724,7 +2691,7 @@ s32 ground_floor_pool_position(PoolEntry80224884 *entry, void *position,
         if (selected_index < 0) {
             result = 0;
         } else {
-            resource = &((Resource80224884 *)HOST(entry->allocation_00))[selected_index];
+            resource = &((GroundProbePoolStateResource *)HOST(entry->allocation_00))[selected_index];
             result = ground_test_position(resource, position, state);
         }
 
@@ -2735,10 +2702,10 @@ s32 ground_floor_pool_position(PoolEntry80224884 *entry, void *position,
                 while (child < resource->child_count_8C) {
                     child_index = resource->child_indices_6C[child];
                     result = ground_test_position(
-                        &((Resource80224884 *)HOST(entry->allocation_00))[child_index], position, state);
+                        &((GroundProbePoolStateResource *)HOST(entry->allocation_00))[child_index], position, state);
                     if (result != 0) {
                         state->selector_2A =
-                            ((Resource80224884 *)HOST(entry->allocation_00))[child_index].selector_8E;
+                            ((GroundProbePoolStateResource *)HOST(entry->allocation_00))[child_index].selector_8E;
                         state->resource_index_2E = child_index;
                         break;
                     }
@@ -2756,7 +2723,7 @@ s32 ground_floor_pool_position(PoolEntry80224884 *entry, void *position,
         }
 
     collision_found:
-        return ((s32 (*)(State80224884 *, void *, float, float))triangle_plane_height_at)(state, (u8 *)position + 4,
+        return ((s32 (*)(GroundProbePoolStateState *, void *, float, float))triangle_plane_height_at)(state, (u8 *)position + 4,
                            *(float *)position,
                            *(float *)((u8 *)position + 8));
     }
@@ -2797,18 +2764,18 @@ s32 ground_floor_pool_position(PoolEntry80224884 *entry, void *position,
  *   it answered with the ground under the bridge; carrying the player's selectors fixed it
  *   (PR #87; docs/lessons/pathfinding-collision.md; docs/game/field-collision.md).
  */
-int ground_floor_position(void *position, CollisionState802249CC *state)
+int ground_floor_position(void *position, GroundProbeLinkedCollisionState *state)
 {
     s16 invalid;
-    CollisionState802249CC local;
+    GroundProbeLinkedCollisionState local;
     int active;
-    Fn8022436CRecord *entry;
+    GroundHeightsAboveBelowRecord *entry;
     s16 index;
     int result;
 
     index = 0;
     local = *state;
-    entry = (*(Fn8022436CRecord * *)&collision_pool_table);
+    entry = (*(GroundHeightsAboveBelowRecord * *)&collision_pool_table);
     active = collision_pools_registered;
     if (local.pool_selector_28 == 0xFFFF) {
         result = 0;
@@ -2877,15 +2844,15 @@ int ground_floor_position(void *position, CollisionState802249CC *state)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline s16 find_resource_index(PoolEntry80224884 *entry,
+static inline s16 find_resource_index(GroundProbePoolStatePoolEntry *entry,
                                       int resource_selector_wide)
 {
     u16 resource_selector = (u16)resource_selector_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn802241B0Resource *cursor;
+    GroundPoolScanHeightsResource *cursor;
     s32 index;
 
     index = 0;
-    cursor = (Fn802241B0Resource *)HOST(entry->allocation_00);
+    cursor = (GroundPoolScanHeightsResource *)HOST(entry->allocation_00);
     for (; index < entry->resource_count_0A; index++) {
         if (cursor->selector_8E == resource_selector) {
             return (s16)index;
@@ -2914,13 +2881,13 @@ static inline s16 find_resource_index(PoolEntry80224884 *entry,
  *   #46; docs/lessons-learned.md "A callee that copies a whole record overruns a caller's
  *   shorter local"; docs/game/world-map.md "What stops the ship").
  */
-s32 ground_floor_named_mesh(void *position, CollisionState802249CC *state,
+s32 ground_floor_named_mesh(void *position, GroundProbeLinkedCollisionState *state,
                 u32 pool_selector, int resource_selector_wide)
 {
     u16 resource_selector = (u16)resource_selector_wide; /* skies: narrowed on entry, as on PowerPC */
-    CollisionState802249CC local;
-    PoolEntry80224884 *entry;
-    Fn802241B0Resource *allocation;
+    GroundProbeLinkedCollisionState local;
+    GroundProbePoolStatePoolEntry *entry;
+    GroundPoolScanHeightsResource *allocation;
     s16 pool_index;
     s16 resource_index;
     s32 result;
@@ -2929,12 +2896,12 @@ s32 ground_floor_named_mesh(void *position, CollisionState802249CC *state,
     result = 0;
     pool_index = 0;
     local.flags_30 = state->flags_30;
-    entry = (*(PoolEntry80224884 * *)&collision_pool_table);
+    entry = (*(GroundProbePoolStatePoolEntry * *)&collision_pool_table);
     active = collision_pools_registered;
 
     if ((u16)pool_selector == 0xFFFF) {
         do {
-            allocation = (Fn802241B0Resource *)HOST(entry->allocation_00);
+            allocation = (GroundPoolScanHeightsResource *)HOST(entry->allocation_00);
             if (allocation != 0) {
                 resource_index = find_resource_index(entry,
                                                       resource_selector);
@@ -2953,7 +2920,7 @@ s32 ground_floor_named_mesh(void *position, CollisionState802249CC *state,
         } while (active > 0);
     } else {
         do {
-            allocation = (Fn802241B0Resource *)HOST(entry->allocation_00);
+            allocation = (GroundPoolScanHeightsResource *)HOST(entry->allocation_00);
             if (allocation != 0 &&
                 (u16)pool_selector == entry->selector_08) {
                 resource_index = find_resource_index(entry,
@@ -2970,7 +2937,7 @@ s32 ground_floor_named_mesh(void *position, CollisionState802249CC *state,
     }
 
     if (result != 0) {
-        ((s32 (*)(CollisionState802249CC *, void *, float, float))triangle_plane_height_at)(&local, (u8 *)position + 4,
+        ((s32 (*)(GroundProbeLinkedCollisionState *, void *, float, float))triangle_plane_height_at)(&local, (u8 *)position + 4,
                     *(float *)position,
                     *(float *)((u8 *)position + 8));
         *state = local;
@@ -2994,8 +2961,8 @@ s32 ground_floor_named_mesh(void *position, CollisionState802249CC *state,
  * Side effects: allocates.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-Fn802258BCRecord* ground_probe_state_new(int first, int second, int third) {
-    Fn802258BCRecord* record = arena_allocate_tracked(0x34);
+GroundProbeStateNewRecord* ground_probe_state_new(int first, int second, int third) {
+    GroundProbeStateNewRecord* record = arena_allocate_tracked(0x34);
 
     if (record != 0) {
         record->field_26 = 0;
@@ -3021,7 +2988,7 @@ Fn802258BCRecord* ground_probe_state_new(int first, int second, int third) {
  * Side effects: writes the record.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void ground_probe_state_init(int first_wide, int second_wide, Fn802258BCRecord* record) { s16 first = (s16)first_wide; s16 second = (s16)second_wide; /* skies: narrowed on entry, as on PowerPC */
+void ground_probe_state_init(int first_wide, int second_wide, GroundProbeStateNewRecord* record) { s16 first = (s16)first_wide; s16 second = (s16)second_wide; /* skies: narrowed on entry, as on PowerPC */
     record->field_26 = 0;
     record->field_24 = 0;
     record->field_2A = second;
@@ -3052,13 +3019,13 @@ void ground_probe_state_init(int first_wide, int second_wide, Fn802258BCRecord* 
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline s16 fn_80225958_find(CollisionPoolEntry80223A34 *entry, int selector_wide)
+static inline s16 fn_80225958_find(GroundResourceSetLinksCollisionPoolEntry *entry, int selector_wide)
 {
     u16 selector = (u16)selector_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn802241B0Resource *resource;
+    GroundPoolScanHeightsResource *resource;
     s32 slot;
 
-    resource = (Fn802241B0Resource *)HOST(entry->resources_00);
+    resource = (GroundPoolScanHeightsResource *)HOST(entry->resources_00);
     for (slot = 0; slot < entry->count_0A; resource++, slot++) {
         if (resource->selector_8E == selector) {
             return slot;
@@ -3067,11 +3034,11 @@ static inline s16 fn_80225958_find(CollisionPoolEntry80223A34 *entry, int select
     return -1;
 }
 
-Fn802241B0Resource *collision_reference_resolve(CollisionRef80225958 *ref)
+GroundPoolScanHeightsResource *collision_reference_resolve(CollisionReferenceResolveCollisionRef *ref)
 {
-    CollisionPoolEntry80223A34 *table = collision_pool_table;
-    CollisionPoolEntry80223A34 *entry = table;
-    Fn802241B0Resource *resource = 0;
+    GroundResourceSetLinksCollisionPoolEntry *table = collision_pool_table;
+    GroundResourceSetLinksCollisionPoolEntry *entry = table;
+    GroundPoolScanHeightsResource *resource = 0;
     u16 selector;
     s16 index;
     s32 pool;
@@ -3083,14 +3050,14 @@ Fn802241B0Resource *collision_reference_resolve(CollisionRef80225958 *ref)
         entry += index;
         if (entry->resources_00 != 0 && entry->selector_08 == ref->pool_selector_28) {
             if (ref->slot_2E >= 0) {
-                resource = &((Fn802241B0Resource *)HOST(entry->resources_00))[ref->slot_2E];
+                resource = &((GroundPoolScanHeightsResource *)HOST(entry->resources_00))[ref->slot_2E];
                 if (resource->selector_8E != ref->resource_selector_2A) {
                     resource = 0;
                 }
             } else {
                 slot = fn_80225958_find(entry, ref->resource_selector_2A);
                 if (slot >= 0) {
-                    resource = &((Fn802241B0Resource *)HOST(entry->resources_00))[slot];
+                    resource = &((GroundPoolScanHeightsResource *)HOST(entry->resources_00))[slot];
                     ref->slot_2E = slot;
                 }
             }
@@ -3105,7 +3072,7 @@ Fn802241B0Resource *collision_reference_resolve(CollisionRef80225958 *ref)
                 entry += pool;
                 slot = fn_80225958_find(entry, selector);
                 if (slot >= 0) {
-                    resource = &((Fn802241B0Resource *)HOST(entry->resources_00))[slot];
+                    resource = &((GroundPoolScanHeightsResource *)HOST(entry->resources_00))[slot];
                     ref->pool_index_2C = pool;
                     ref->slot_2E = slot;
                 }
@@ -3115,7 +3082,7 @@ Fn802241B0Resource *collision_reference_resolve(CollisionRef80225958 *ref)
                 if (entry->resources_00 != 0) {
                     slot = fn_80225958_find(entry, selector);
                     if (slot >= 0) {
-                        resource = &((Fn802241B0Resource *)HOST(entry->resources_00))[slot];
+                        resource = &((GroundPoolScanHeightsResource *)HOST(entry->resources_00))[slot];
                         ref->pool_selector_28 = entry->selector_08;
                         ref->pool_index_2C = i;
                         ref->slot_2E = slot;
@@ -3147,13 +3114,13 @@ Fn802241B0Resource *collision_reference_resolve(CollisionRef80225958 *ref)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline s16 fn_80225B74_find(CollisionPoolEntry80223A34 *entry, int selector_wide)
+static inline s16 fn_80225B74_find(GroundResourceSetLinksCollisionPoolEntry *entry, int selector_wide)
 {
     u16 selector = (u16)selector_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn802241B0Resource *resource;
+    GroundPoolScanHeightsResource *resource;
     s32 slot;
 
-    resource = (Fn802241B0Resource *)HOST(entry->resources_00);
+    resource = (GroundPoolScanHeightsResource *)HOST(entry->resources_00);
     for (slot = 0; slot < entry->count_0A; resource++, slot++) {
         if (resource->selector_8E == selector) {
             return slot;
@@ -3162,10 +3129,10 @@ static inline s16 fn_80225B74_find(CollisionPoolEntry80223A34 *entry, int select
     return -1;
 }
 
-Fn802241B0Resource *collision_resource_find(u32 pool_selector, int resource_selector_wide)
+GroundPoolScanHeightsResource *collision_resource_find(u32 pool_selector, int resource_selector_wide)
 {
     u16 resource_selector = (u16)resource_selector_wide; /* skies: narrowed on entry, as on PowerPC */
-    CollisionPoolEntry80223A34 *entry = collision_pool_table;
+    GroundResourceSetLinksCollisionPoolEntry *entry = collision_pool_table;
     s32 slot;
     s32 i;
 
@@ -3175,7 +3142,7 @@ Fn802241B0Resource *collision_resource_find(u32 pool_selector, int resource_sele
             entry += slot;
             slot = fn_80225B74_find(entry, resource_selector);
             if (slot >= 0) {
-                return &((Fn802241B0Resource *)HOST(entry->resources_00))[slot];
+                return &((GroundPoolScanHeightsResource *)HOST(entry->resources_00))[slot];
             }
         }
     } else {
@@ -3183,7 +3150,7 @@ Fn802241B0Resource *collision_resource_find(u32 pool_selector, int resource_sele
             if (entry->resources_00 != 0) {
                 slot = fn_80225B74_find(entry, resource_selector);
                 if (slot >= 0) {
-                    return &((Fn802241B0Resource *)HOST(entry->resources_00))[slot];
+                    return &((GroundPoolScanHeightsResource *)HOST(entry->resources_00))[slot];
                 }
             }
             entry++;
@@ -3213,13 +3180,13 @@ Fn802241B0Resource *collision_resource_find(u32 pool_selector, int resource_sele
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline s16 fn_80225CAC_find(CollisionPoolEntry80225CAC *entry, int selector_wide)
+static inline s16 fn_80225CAC_find(CollisionResourceSelectEntryCollisionPoolEntry *entry, int selector_wide)
 {
     u16 selector = (u16)selector_wide; /* skies: narrowed on entry, as on PowerPC */
-    CollisionResource80225CAC *resource;
+    CollisionResourceSelectEntryCollisionResource *resource;
     s32 slot;
 
-    resource = (CollisionResource80225CAC *)HOST(entry->resources_00);
+    resource = (CollisionResourceSelectEntryCollisionResource *)HOST(entry->resources_00);
     for (slot = 0; slot < entry->count_0A; resource++, slot++) {
         if (resource->selector_8E == selector) {
             return slot;
@@ -3228,13 +3195,13 @@ static inline s16 fn_80225CAC_find(CollisionPoolEntry80225CAC *entry, int select
     return -1;
 }
 
-CollisionResource80225CAC *collision_resource_select_entry(u32 pool_selector, int resource_selector_wide, int offset_wide)
+CollisionResourceSelectEntryCollisionResource *collision_resource_select_entry(u32 pool_selector, int resource_selector_wide, int offset_wide)
 {
     /* skies: narrowed on entry, as on PowerPC */
     u16 resource_selector = (u16)resource_selector_wide;
     s16 offset = (s16)offset_wide;
-    CollisionPoolEntry80225CAC *entry = (*(CollisionPoolEntry80225CAC * *)&collision_pool_table);
-    CollisionResource80225CAC *resource = 0;
+    CollisionResourceSelectEntryCollisionPoolEntry *entry = (*(CollisionResourceSelectEntryCollisionPoolEntry * *)&collision_pool_table);
+    CollisionResourceSelectEntryCollisionResource *resource = 0;
     s32 slot;
     s32 i;
     s32 index;
@@ -3245,7 +3212,7 @@ CollisionResource80225CAC *collision_resource_select_entry(u32 pool_selector, in
             entry += slot;
             slot = fn_80225CAC_find(entry, resource_selector);
             if (slot >= 0) {
-                resource = &((CollisionResource80225CAC *)HOST(entry->resources_00))[slot];
+                resource = &((CollisionResourceSelectEntryCollisionResource *)HOST(entry->resources_00))[slot];
             }
         }
     } else {
@@ -3253,7 +3220,7 @@ CollisionResource80225CAC *collision_resource_select_entry(u32 pool_selector, in
             if (entry->resources_00 != 0) {
                 slot = fn_80225CAC_find(entry, resource_selector);
                 if (slot >= 0) {
-                    resource = &((CollisionResource80225CAC *)HOST(entry->resources_00))[slot];
+                    resource = &((CollisionResourceSelectEntryCollisionResource *)HOST(entry->resources_00))[slot];
                     break;
                 }
             }
@@ -3296,7 +3263,7 @@ CollisionResource80225CAC *collision_resource_select_entry(u32 pool_selector, in
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-s16 collision_pool_find(Fn8022436CRecord* records, int count_wide, int selector_wide) {
+s16 collision_pool_find(GroundHeightsAboveBelowRecord* records, int count_wide, int selector_wide) {
     s16 count = (s16)count_wide; u16 selector = (u16)selector_wide; /* skies: narrowed on entry, as on PowerPC */
     int index;
 
@@ -3401,11 +3368,11 @@ static inline void reset_pool_table(void)
 
     lbl_803474C4 = 0;
     lbl_803474C0 = 0;
-    (*(Fn80225FDCSlot * *)&collision_pool_table) = collision_pool_slots;
+    (*(CollisionPoolTableResetSlot * *)&collision_pool_table) = collision_pool_slots;
     collision_pool_count = 8;
     for (i = 0; i < collision_pool_count; i++) {
-        (*(Fn80225FDCSlot * *)&collision_pool_table)[i].handle_00 = 0;
-        (*(Fn80225FDCSlot * *)&collision_pool_table)[i].id_08 = 0xFFFF;
+        (*(CollisionPoolTableResetSlot * *)&collision_pool_table)[i].handle_00 = 0;
+        (*(CollisionPoolTableResetSlot * *)&collision_pool_table)[i].id_08 = 0xFFFF;
     }
     collision_pools_registered = 0;
     collision_sorted_list_empty();

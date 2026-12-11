@@ -2,33 +2,26 @@
  * triangle_height: the height of a triangle under a point, and what uses it..
  */
 
+#include "vec3f.h"
 typedef float f32;
 typedef signed short s16;
 typedef signed int s32;
 
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-
 typedef struct Triangle {
-    Vec3 vertices[3];
+    Vec3f vertices[3];
 } Triangle;
 
-typedef struct Face801C81DC {
+typedef struct FacePointInTriangleFace {
     s16 index[4];
-} Face801C81DC;
-
-typedef struct Vec3_801C82C8 { float x; float y; float z; } Vec3_801C82C8;
+} FacePointInTriangleFace;
 
 extern const f32 lbl_8034BC28;
 
-extern void geometry_triangle_normal(const Triangle *triangle, Vec3 *normal);
+extern void geometry_triangle_normal(const Triangle *triangle, Vec3f *normal);
 
 int triangle_plane_height_at(const Triangle *triangle, f32 *out_y, f32 x, f32 z);
-s32 face_point_in_triangle(f32 x, f32 y, const Face801C81DC *face, const Vec3 *vertices);
-int point_in_quad_xy(float x, float y, const Face801C81DC *face, const Vec3_801C82C8 *vertices);
+s32 face_point_in_triangle(f32 x, f32 y, const FacePointInTriangleFace *face, const Vec3f *vertices);
+int point_in_quad_xy(float x, float y, const FacePointInTriangleFace *face, const Vec3f *vertices);
 
 /* --- 0x801C812C: height of a triangle's plane at x, z --- */
 
@@ -43,7 +36,7 @@ int point_in_quad_xy(float x, float y, const Face801C81DC *face, const Vec3_801C
  */
 #pragma STDC FP_CONTRACT ON /* skies: on */
 int triangle_plane_height_at(const Triangle *triangle, f32 *out_y, f32 x, f32 z) {
-    Vec3 normal;
+    Vec3f normal;
     f32 numerator;
 
     geometry_triangle_normal(triangle, &normal);
@@ -60,12 +53,12 @@ int triangle_plane_height_at(const Triangle *triangle, f32 *out_y, f32 x, f32 z)
 
 /* --- 0x801C81DC: face point-in-triangle test --- */
 
-s32 face_point_in_triangle(f32 x, f32 y, const Face801C81DC *face, const Vec3 *vertices)
+s32 face_point_in_triangle(f32 x, f32 y, const FacePointInTriangleFace *face, const Vec3f *vertices)
 {
-    const Vec3 *a = &vertices[face->index[0]];
-    const Vec3 *b = &vertices[face->index[1]];
-    const Vec3 *c;
-    const Vec3 *d;
+    const Vec3f *a = &vertices[face->index[0]];
+    const Vec3f *b = &vertices[face->index[1]];
+    const Vec3f *c;
+    const Vec3f *d;
     f32 bz;
     f32 by;
     f32 cz;
@@ -113,7 +106,7 @@ s32 face_point_in_triangle(f32 x, f32 y, const Face801C81DC *face, const Vec3 *v
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int point_in_quad_xy(float x, float y, const Face801C81DC *face, const Vec3_801C82C8 *vertices)
+int point_in_quad_xy(float x, float y, const FacePointInTriangleFace *face, const Vec3f *vertices)
 {
     float by;
     float bx;

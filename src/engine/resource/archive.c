@@ -43,7 +43,7 @@ extern struct Fn801CC1B4Owner *file_request_queue_read(const char *path);
 extern void *file_load_whole(const char *path);
 
 s32 archive_total_size(Archive *archive);
-s32 archive_member_size(s32 *arg0, s32 arg1);
+s32 archive_member_size(s32 *archive, s32 arg1);
 void *archive_member_data(void *arg0, s32 arg1);
 int archive_read_completed(struct ResourceState *state);
 struct Fn801CC1B4Owner *archive_queue_read(const char *path);
@@ -106,8 +106,8 @@ s32 archive_total_size(Archive *archive)
  * Returns the data size of archive directory record arg1 (0x20-byte records
  * from +0x08, size at record +0x18).
  */
-s32 archive_member_size(s32 *arg0, s32 arg1) {
-    return arg0[arg1 * 8 + 8];
+s32 archive_member_size(s32 *archive, s32 arg1) {
+    return archive[arg1 * 8 + 8];
 }
 
 /* --- 0x801E4984: the address of an archive member's data --- */

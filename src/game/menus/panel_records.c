@@ -6,6 +6,8 @@
 #include "task.h"
 #include "resource_root.h"
 #include "panel_record.h"
+#include "vec3f.h"
+#include "sprite.h"
 
 typedef unsigned char u8;
 
@@ -21,37 +23,25 @@ typedef struct ResourcePair {
     u8 second;
 } ResourcePair;
 
-typedef struct Fn801C3A90Inner {
+typedef struct ShopReleaseChildTaskSlotInner {
     char pad0[0x1f8];
     GuestPtr slots[19];
-} Fn801C3A90Inner;
+} ShopReleaseChildTaskSlotInner;
 
-typedef struct Vec3_801C3BFC {
-    float x;
-    float y;
-    float z;
-} Vec3_801C3BFC;
-
-typedef struct Fn801C3C40List {
-    void *sources;
-    void *models;
-    u32 count;
-} Fn801C3C40List;
-
-typedef struct Fn801C3C40Draw {
-    Fn801C3C40List *list;
+typedef struct MenuDrawNumberSpritesDraw {
+    SpriteGroup *list;
     f32 z;
     f32 rgb;
     f32 alpha;
     void *resource;
     u32 color_source;
     u16 flags;
-} Fn801C3C40Draw;
+} MenuDrawNumberSpritesDraw;
 
-typedef struct Fn801C3C40Glyph {
+typedef struct MenuDrawNumberSpritesGlyph {
     u16 slot;
     u16 index;
-} Fn801C3C40Glyph;
+} MenuDrawNumberSpritesGlyph;
 
 typedef struct EventDescriptor {
     float first;
@@ -64,17 +54,17 @@ typedef struct EventDescriptor {
     u32 *callback_template;
 } EventDescriptor;
 
-_Static_assert(__builtin_offsetof(Fn801C3A90Inner, slots) == 0x1F8, "the state's task words start at +0x1F8");
+_Static_assert(__builtin_offsetof(ShopReleaseChildTaskSlotInner, slots) == 0x1F8, "the state's task words start at +0x1F8");
 
 extern u32 lbl_802C39D0[5];
-extern const Fn801C3C40Glyph lbl_802C39E4[];
+extern const MenuDrawNumberSpritesGlyph lbl_802C39E4[];
 extern ResourcePair lbl_802C3AB0[];
 extern unsigned char menu_texture_list;
 extern char lbl_8034BBD0[8];
 
 extern void sprite_draw_record(void *sprite, int frame, int mode, float depth);
-extern void menu_sprites_draw_list_at(Fn801C3C40Draw *draw, f32 *position);
-extern Fn801C3C40List *sprite_file_find_group(void *resource, s32 index);
+extern void menu_sprites_draw_list_at(MenuDrawNumberSpritesDraw *draw, f32 *position);
+extern SpriteGroup *sprite_file_find_group(void *resource, s32 index);
 extern float screen_depth_map_range(float value);
 extern void text_queue_number(s32 x, s32 y, s32 mode, u32 packed);
 extern void text_queue_at_position(s32 x, s32 y, char *text);
@@ -671,7 +661,7 @@ void panel_record_empty_stub(void) {
 
 void shop_release_child_task_slot(SkiesTask *owner, int index_wide) {
     u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801C3A90Inner *inner = (Fn801C3A90Inner *)owner->slots[0];
+    ShopReleaseChildTaskSlotInner *inner = (ShopReleaseChildTaskSlotInner *)owner->slots[0];
     void *resource = HOST(inner->slots[index]);
 
     if (resource != 0) {
@@ -724,12 +714,12 @@ void menu_draw_mode_number(s32 mode, u32 packed, f32 x, f32 y)
  */
 void menu_draw_number_sprites_at(void *object, int first, int second,
                  float x, float y, float z, float value) {
-    Vec3_801C3BFC vector;
+    Vec3f vector;
 
     vector.x = x;
     vector.y = y;
     vector.z = z;
-    ((void (*)(Vec3_801C3BFC *, void *, int, int, float))menu_draw_number_sprites)(&vector, object, first, second, value);
+    ((void (*)(Vec3f *, void *, int, int, float))menu_draw_number_sprites)(&vector, object, first, second, value);
 }
 
 /* --- 0x801C3C40: draw a number in digit sprites --- */
@@ -758,7 +748,7 @@ void menu_draw_number_sprites_at(void *object, int first, int second,
 void menu_draw_number_sprites(f32 rgb, f32 *origin, u32 flags, int count_wide, u32 value)
 {
     u16 count = (u16)count_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801C3C40Draw draw;
+    MenuDrawNumberSpritesDraw draw;
     u8 digits[10];
     f32 position[2];
     u8 *digit;
@@ -768,7 +758,7 @@ void menu_draw_number_sprites(f32 rgb, f32 *origin, u32 flags, int count_wide, u
     s32 visible;
     u32 i;
     u32 kind;
-    const Fn801C3C40Glyph *glyph;
+    const MenuDrawNumberSpritesGlyph *glyph;
 
     draw.flags = 1;
     draw.rgb = rgb;

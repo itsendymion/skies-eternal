@@ -14,6 +14,8 @@
 #include "crew_record.h"
 #include "character_record.h"
 #include "game_progress.h"
+#include "field_script_state.h"
+#include "field_actor.h"
 
 typedef unsigned char u8;
 typedef unsigned int u32;
@@ -23,7 +25,7 @@ typedef signed char s8;
 typedef unsigned short u16;
 typedef signed short s16;
 
-typedef struct Fn8013360CArg {
+typedef struct ShipMenuPanelDrawStateIconsArg {
     void *list;
     f32 field04;
     f32 field08;
@@ -31,15 +33,15 @@ typedef struct Fn8013360CArg {
     u32 mode;
     f32 field14;
     f32 field18;
-} Fn8013360CArg;
+} ShipMenuPanelDrawStateIconsArg;
 
-typedef struct Fn8013360CObject {
+typedef struct ShipMenuPanelDrawStateIconsObject {
     u8 pad00[0x14];
     f32 field14;
     f32 field18;
-} Fn8013360CObject;
+} ShipMenuPanelDrawStateIconsObject;
 
-typedef struct Fn80133750Payload {
+typedef struct ShipMenuPanelDrawNumbersPayload {
     u8 pad00[4];
     s8 field04;
     u8 pad05[3];
@@ -48,51 +50,51 @@ typedef struct Fn80133750Payload {
     s32 field10;
     s32 field14;
     GuestPtr field18; /* the party stats record */
-} Fn80133750Payload;
+} ShipMenuPanelDrawNumbersPayload;
 
-typedef struct Fn80133750State {
+typedef struct ShipMenuPanelDrawNumbersState {
     u8 pad00[0x24];
-    Fn80133750Payload *field24;
-} Fn80133750State;
+    ShipMenuPanelDrawNumbersPayload *field24;
+} ShipMenuPanelDrawNumbersState;
 
-typedef struct Fn80133750Arg {
+typedef struct ShipMenuPanelDrawNumbersArg {
     signed short x;
     signed short y;
     s32 value;
     f32 scale;
     f32 zero;
     s32 color;
-} Fn80133750Arg;
+} ShipMenuPanelDrawNumbersArg;
 
-typedef struct Fn80133900Child {
+typedef struct ShipResultsPanelDrawChild {
     u8 pad00[4];
     f32 base_04;
     u8 pad08[4];
     f32 height_0C;
     u8 pad10[4];
     u32 color_14;
-} Fn80133900Child;
+} ShipResultsPanelDrawChild;
 
-typedef struct Fn80133900Object {
+typedef struct ShipResultsPanelDrawObject {
     u8 pad00[4];
-    GuestPtr child_04; /* Fn80133900Child[] */
-} Fn80133900Object;
+    GuestPtr child_04; /* ShipResultsPanelDrawChild[] */
+} ShipResultsPanelDrawObject;
 
-typedef struct Fn80133900Record {
+typedef struct ShipResultsPanelDrawRecord {
     GuestPtr object;
-} Fn80133900Record;
+} ShipResultsPanelDrawRecord;
 
-typedef struct Fn80133900Progress {
+typedef struct ShipResultsPanelDrawProgress {
     u8 pad00[0x10];
     s32 current_10;
     s32 total_14;
-} Fn80133900Progress;
+} ShipResultsPanelDrawProgress;
 
-typedef struct Fn80133900State {
+typedef struct ShipResultsPanelDrawState {
     u8 pad00[0x24];
-    Fn80133900Progress *progress_24;
-    Fn80133900Record *records_28;
-} Fn80133900State;
+    ShipResultsPanelDrawProgress *progress_24;
+    ShipResultsPanelDrawRecord *records_28;
+} ShipResultsPanelDrawState;
 
 typedef struct DigitModel {
     u8 pad_00[0x14];
@@ -126,48 +128,48 @@ typedef struct SpriteDraw {
     f32 field_18;
 } SpriteDraw;
 
-typedef struct Fn80134754Cell {
+typedef struct ShipSummaryRestoreListsCell {
     s16 value_00;
     u8 flag_02;
     u8 pad_03;
-} Fn80134754Cell;
+} ShipSummaryRestoreListsCell;
 
-typedef struct Fn80134754Source {
+typedef struct ShipSummaryRestoreListsSource {
     u8 pad_00[0x0E];
-    Fn80134754Cell grid_0E[10][8];
-    Fn80134754Cell extra_14E[5][6];
-} Fn80134754Source;
+    ShipSummaryRestoreListsCell grid_0E[10][8];
+    ShipSummaryRestoreListsCell extra_14E[5][6];
+} ShipSummaryRestoreListsSource;
 
-typedef struct Fn80134754State {
+typedef struct ShipSummaryRestoreListsState {
     u8 pad_00[0x3EC];
-    Fn80134754Cell grid_3EC[10][8];
+    ShipSummaryRestoreListsCell grid_3EC[10][8];
     u8 pad_52C[0x66C - 0x52C];
-    Fn80134754Cell extra_66C[5][6];
-} Fn80134754State;
+    ShipSummaryRestoreListsCell extra_66C[5][6];
+} ShipSummaryRestoreListsState;
 
-typedef struct Fn80134754Game {
+typedef struct ShipSummaryRestoreListsGame {
     u8 pad_00[0x328];
-    Fn80134754State state_328;
-} Fn80134754Game;
+    ShipSummaryRestoreListsState state_328;
+} ShipSummaryRestoreListsGame;
 
-typedef struct Fn80134900Slot {
+typedef struct ShipSummaryWriteBackPartySlot {
     char pad_00[0x0B];
     s8 kind_0B;
     char pad_0C[0x02];
     u8 value_0E;
     char pad_0F[0x0D];
-} Fn80134900Slot;
+} ShipSummaryWriteBackPartySlot;
 
-typedef struct Fn80134900State {
+typedef struct ShipSummaryWriteBackPartyState {
     char pad_00[0x1C6];
-    Fn80134900Slot slots_1C6[4];
+    ShipSummaryWriteBackPartySlot slots_1C6[4];
     char pad_236[0x02];
     s32 field_238;
     char pad_23C[0x14];
     s32 value_250;
-} Fn80134900State;
+} ShipSummaryWriteBackPartyState;
 
-typedef struct Fn80134A3CPart {
+typedef struct ShipRecordInitFromTemplatePart {
     u8 raw_00[0x12];
     s16 level_12;
     s8 kind_14;
@@ -180,9 +182,9 @@ typedef struct Fn80134A3CPart {
     s8 flag_1F;
     s8 flag_20;
     u8 pad_21;
-} Fn80134A3CPart;
+} ShipRecordInitFromTemplatePart;
 
-typedef struct Fn80134A3CCard {
+typedef struct ShipRecordInitFromTemplateCard {
     u8 raw_00[0x11];
     s8 id_11;
     u8 pad_12[2];
@@ -209,14 +211,14 @@ typedef struct Fn80134A3CCard {
     s16 extra_4A[7];
     s32 exp_58;
     s32 next_5C;
-    Fn80134A3CPart parts_60[5];
-} Fn80134A3CCard;
+    ShipRecordInitFromTemplatePart parts_60[5];
+} ShipRecordInitFromTemplateCard;
 
-typedef struct Fn80134A3CTable {
+typedef struct ShipRecordInitFromTemplateTable {
     const u8 *entries_00[4];
-} Fn80134A3CTable;
+} ShipRecordInitFromTemplateTable;
 
-typedef struct Fn80134C24Destination {
+typedef struct ShipDescriptorInitDestination {
     u8 text[0x11];
     s16 status;
     s8 result_a;
@@ -228,9 +230,9 @@ typedef struct Fn80134C24Destination {
     u8 value_e;
     u8 value_f;
     u8 value_g;
-} Fn80134C24Destination;
+} ShipDescriptorInitDestination;
 
-typedef struct Fn80134D1CInfo {
+typedef struct ShipWeaponInfoFillInfo {
     char name_00[0x11];
     char pad_11[0x01];
     s16 id_12;
@@ -243,9 +245,9 @@ typedef struct Fn80134D1CInfo {
     s8 range_1E;
     s8 cost_1F;
     s8 flag_20;
-} Fn80134D1CInfo;
+} ShipWeaponInfoFillInfo;
 
-typedef struct Fn80134D1CEquipment {
+typedef struct ShipWeaponInfoFillEquipment {
     char name_00[0x11];
     s8 mask_11;
     s8 kind_12;
@@ -256,18 +258,18 @@ typedef struct Fn80134D1CEquipment {
     s8 cost_19;
     u8 bonus_1A[4];
     u8 pad_1E[6];
-} Fn80134D1CEquipment;
+} ShipWeaponInfoFillEquipment;
 
-typedef struct Fn80134D1CMember {
+typedef struct ShipWeaponInfoFillMember {
     char pad_00[0x18];
     s16 ids_18[5];
-} Fn80134D1CMember;
+} ShipWeaponInfoFillMember;
 
-typedef struct Fn80134E7CPart {
+typedef struct ShipPartyShipInitFromConfigPart {
     u8 raw_00[0x22];
-} Fn80134E7CPart;
+} ShipPartyShipInitFromConfigPart;
 
-typedef struct Fn80134E7CCard {
+typedef struct ShipPartyShipInitFromConfigCard {
     u8 raw_00[0x11];
     s8 id_11;
     u8 pad_12[2];
@@ -288,57 +290,57 @@ typedef struct Fn80134E7CCard {
     s16 extra_48[8];
     u32 flags_58;
     s32 next_5C;
-    Fn80134E7CPart parts_60[5];
-} Fn80134E7CCard;
+    ShipPartyShipInitFromConfigPart parts_60[5];
+} ShipPartyShipInitFromConfigCard;
 
-typedef struct Fn8013506CSummary {
+typedef struct ShipSummarySnapshotSummary {
     s8 head_00[4];
     s16 level_04;
     s16 hp_06;
     s16 mp_08;
     s16 zero_0A;
     s16 mpMax_0C;
-    Fn80134754Cell grid_0E[10][8];
-    Fn80134754Cell extra_14E[5][6];
-} Fn8013506CSummary;
+    ShipSummaryRestoreListsCell grid_0E[10][8];
+    ShipSummaryRestoreListsCell extra_14E[5][6];
+} ShipSummarySnapshotSummary;
 
-typedef struct Fn8013506CState {
+typedef struct ShipSummarySnapshotState {
     u8 head_00[4];
     u8 pad_04[0x1C];
     s16 level_20;
     u8 pad_22[0x3EC - 0x22];
-    Fn80134754Cell grid_3EC[10][8];
+    ShipSummaryRestoreListsCell grid_3EC[10][8];
     u8 pad_52C[0x66C - 0x52C];
-    Fn80134754Cell extra_66C[5][6];
-} Fn8013506CState;
+    ShipSummaryRestoreListsCell extra_66C[5][6];
+} ShipSummarySnapshotState;
 
-typedef struct Fn8013506CGame {
+typedef struct ShipSummarySnapshotGame {
     u8 pad_00[0x328];
-    Fn8013506CState state_328;
-    u8 pad_A0C[0x1568 - 0x328 - sizeof(Fn8013506CState)];
+    ShipSummarySnapshotState state_328;
+    u8 pad_A0C[0x1568 - 0x328 - sizeof(ShipSummarySnapshotState)];
     s8 party_1568[0x138];
-} Fn8013506CGame;
+} ShipSummarySnapshotGame;
 
-typedef struct Fn8013506CConfig {
+typedef struct ShipSummarySnapshotConfig {
     u8 pad_00[0x2D0];
     s16 hpBase_2D0;
     s16 mpBase_2D2;
-} Fn8013506CConfig;
+} ShipSummarySnapshotConfig;
 
-typedef struct Fn80135290Output {
+typedef struct ShipSummaryMemberCopyOutput {
     u8 pad_00[0x0B];
     s8 record_index;
     u8 fields_0C[0x0C];
     s16 value_18;
     s16 value_1A;
-} Fn80135290Output;
+} ShipSummaryMemberCopyOutput;
 
-typedef struct Fn801353A8Selection {
+typedef struct ShipSummaryRefreshRecordsSelection {
     s32 value;
     void *config;
-} Fn801353A8Selection;
+} ShipSummaryRefreshRecordsSelection;
 
-typedef struct Fn801355A4State {
+typedef struct ShipResourceTransferTaskState {
     u8 pad0[0x19];
     u8 state;
     u8 pad1[2];
@@ -346,24 +348,24 @@ typedef struct Fn801355A4State {
     u8 pad2[7];
     void *slot_a;
     void *slot_b;
-} Fn801355A4State;
+} ShipResourceTransferTaskState;
 
-typedef struct Fn801355A4CallState {
+typedef struct ShipResourceTransferTaskCallState {
     void *slot;
     s32 doubled_count;
-} Fn801355A4CallState;
+} ShipResourceTransferTaskCallState;
 
 typedef struct PartyEntry { s16 kind; s16 value; } PartyEntry;
 
-typedef struct Fn80131658Command {
+typedef struct ShipChoiceGridSetSlotAndRowCommand {
     s8 row;
     s8 column;
     s8 slot;
     s8 value;
     s8 row_value;
-} Fn80131658Command;
+} ShipChoiceGridSetSlotAndRowCommand;
 
-typedef struct Fn80135EBCState {
+typedef struct ShipTargetCursorMoveState {
     u8 pad_00[2];
     s8 mode;
     u8 pad_03[1];
@@ -371,9 +373,9 @@ typedef struct Fn80135EBCState {
     u8 pad_05[3];
     s8 current;
     s8 next;
-} Fn80135EBCState;
+} ShipTargetCursorMoveState;
 
-typedef struct Fn80136320Menu {
+typedef struct ShipTargetCursorMoveVariantMenu {
     s8 pad_00[2];
     s8 column_02;
     s8 pad_03;
@@ -381,15 +383,15 @@ typedef struct Fn80136320Menu {
     s8 pad_05[3];
     s8 cursor_08;
     s8 last_09;
-} Fn80136320Menu;
+} ShipTargetCursorMoveVariantMenu;
 
-typedef struct Fn801370B0Record {
+typedef struct ShipOptionMenuNavigateRecord {
     u8 pad_00[0x0C];
     u32 buttons_0C;
     u8 pad_10[0x14];
-} Fn801370B0Record;
+} ShipOptionMenuNavigateRecord;
 
-typedef struct Fn801370B0Menu {
+typedef struct ShipOptionMenuNavigateMenu {
     u8 pad_00[6];
     s8 page_06;
     s8 cursor_07;
@@ -398,14 +400,14 @@ typedef struct Fn801370B0Menu {
     u8 pad_0B[5];
     s8 slots_10[6];
     s16 value_16;
-} Fn801370B0Menu;
+} ShipOptionMenuNavigateMenu;
 
-typedef struct Fn801370B0Query {
+typedef struct ShipOptionMenuNavigateQuery {
     u8 *state;
     s32 enabled;
-} Fn801370B0Query;
+} ShipOptionMenuNavigateQuery;
 
-typedef struct MenuState801377C0 {
+typedef struct ShipCommandMenuOptionMenuState {
     u8 pad_00;
     s8 state;
     s8 player;
@@ -419,22 +421,22 @@ typedef struct MenuState801377C0 {
     s8 values[6];
     s16 amount;
     s16 costs[4];
-} MenuState801377C0;
+} ShipCommandMenuOptionMenuState;
 
-typedef struct Availability801377C0 {
+typedef struct ShipCommandMenuOptionAvailability {
     u8 pad_00[0x58];
     u32 mask;
-} Availability801377C0;
+} ShipCommandMenuOptionAvailability;
 
-typedef struct SelectionRequest801377C0 {
+typedef struct ShipCommandMenuOptionSelectionRequest {
     s8 value;
     s8 player;
     s8 mode;
     s8 first;
     s8 second;
-} SelectionRequest801377C0;
+} ShipCommandMenuOptionSelectionRequest;
 
-typedef struct Fn80138114Menu {
+typedef struct ShipCommandMenuPickSlotKind6Menu {
     u8 pad_00;
     s8 state_01;
     s8 column_02;
@@ -442,17 +444,17 @@ typedef struct Fn80138114Menu {
     s8 selected_08;
     u8 pad_09;
     s8 flag_0A;
-} Fn80138114Menu;
+} ShipCommandMenuPickSlotKind6Menu;
 
-typedef struct Fn8013841CInput {
+typedef struct ShipPartyGridCursorStepInput {
     u32 current_00;
     u32 previous_04;
     u32 pressed_08;
     u32 repeat_0C;
     u8 pad_10[0x14];
-} Fn8013841CInput;
+} ShipPartyGridCursorStepInput;
 
-typedef struct Fn8013841CCursor {
+typedef struct ShipPartyGridCursorStepCursor {
     u8 pad_00[2];
     s8 member_02;
     u8 pad_03[2];
@@ -464,24 +466,24 @@ typedef struct Fn8013841CCursor {
     u8 pad_0B[5];
     s8 slots_10[6];
     s16 value_16;
-} Fn8013841CCursor;
+} ShipPartyGridCursorStepCursor;
 
 typedef struct {
     char pad[2];
     s16 value;
-} Unk80138920;
+} ShipSkillCompareCostUnk;
 
-typedef struct Fn80138930Entry {
+typedef struct ShipSkillCollectLearnedSortedEntry {
     u8 index_00;
     u8 pad_01;
     s16 value_02;
-} Fn80138930Entry;
+} ShipSkillCollectLearnedSortedEntry;
 
-typedef struct Fn80138ADCSlot {
+typedef struct ShipSkillMenuBuildRowsSlot {
     s16 id;
     s8 count;
     u8 pad_3;
-} Fn80138ADCSlot;
+} ShipSkillMenuBuildRowsSlot;
 
 typedef struct SkillMenu {
     u8 pad_00;
@@ -509,7 +511,7 @@ typedef struct Item {
 typedef struct {
     u8 pad;
     u8 value;
-} Unk80139A94;
+} ShipCommandPageEnter4Unk;
 
 typedef struct Payload {
     u8 unknown_00;
@@ -526,43 +528,43 @@ typedef struct Payload {
 
 typedef struct SelectionKind { s16 kind, unknown; } SelectionKind;
 
-typedef struct Fn8013A818Member {
+typedef struct ShipPartyMemberShowNameMember {
     char pad_00[0x04];
     s8 slot_04;
-} Fn8013A818Member;
+} ShipPartyMemberShowNameMember;
 
-typedef struct Fn8013A818Row {
+typedef struct ShipPartyMemberShowNameRow {
     char pad_00[0x12];
     s16 id_12;
     char pad_14[0x0E];
-} Fn8013A818Row;
+} ShipPartyMemberShowNameRow;
 
-typedef struct Fn8013A8FCMember {
+typedef struct ShipMenuFillMemberListsMember {
     u8 pad_00[0x14];
     s8 kind_14;
     u8 pad_15[0x0A];
     s8 level_1F;
     s8 bonus_20;
     u8 pad_21;
-} Fn8013A8FCMember;
+} ShipMenuFillMemberListsMember;
 
-typedef struct Fn8013A8FCRoster {
+typedef struct ShipMenuFillMemberListsRoster {
     u8 pad_00[0x11];
     s8 rank_11;
     u8 pad_12[0x4E];
-    Fn8013A8FCMember members_60[5];
-} Fn8013A8FCRoster;
+    ShipMenuFillMemberListsMember members_60[5];
+} ShipMenuFillMemberListsRoster;
 
-typedef struct Fn8013A8FCParty {
+typedef struct ShipMenuFillMemberListsParty {
     s8 order_000[4];
     u8 pad_004[0x234];
-    Fn8013A8FCRoster roster_238;
-} Fn8013A8FCParty;
+    ShipMenuFillMemberListsRoster roster_238;
+} ShipMenuFillMemberListsParty;
 
-typedef struct Fn8013A8FCRecord {
+typedef struct ShipMenuFillMemberListsRecord {
     s16 state_00;
     u8 pad_02[2];
-} Fn8013A8FCRecord;
+} ShipMenuFillMemberListsRecord;
 
 typedef struct Menu {
     u8 pad_00;
@@ -579,7 +581,7 @@ typedef struct Menu {
     s16 spent_18[4];
 } Menu;
 
-typedef struct Input_8013AD9C {
+typedef struct ShipCommandMenuSpecialMoveInput {
     u32 currentButtons;
     u32 previousButtons;
     u32 pressedButtons;
@@ -589,9 +591,9 @@ typedef struct Input_8013AD9C {
     u32 analogY;
     u32 triggerLeft;
     u32 triggerRight;
-} Input_8013AD9C;
+} ShipCommandMenuSpecialMoveInput;
 
-typedef struct Fn8013D430Menu {
+typedef struct ShipCommandMenuPickSlotKind3Menu {
     u8 pad_00;
     s8 state_01;
     s8 column_02;
@@ -601,15 +603,9 @@ typedef struct Fn8013D430Menu {
     s8 flag_0A;
     u8 pad_0B[0xB];
     s16 sound_16;
-} Fn8013D430Menu;
+} ShipCommandMenuPickSlotKind3Menu;
 
-typedef struct Descriptor {
-    u8 unknown[0x11];
-    u8 flags;
-    u8 tail[0x12];
-} Descriptor;
-
-typedef struct Fn8013DC34Menu {
+typedef struct ShipItemMenuCursorStepMenu {
     u8 pad_00[5];
     s8 mode_05;
     s8 page_06;
@@ -618,9 +614,9 @@ typedef struct Fn8013DC34Menu {
     s8 flag_0A;
     u8 pad_0B[5];
     s8 slots_10[6];
-} Fn8013DC34Menu;
+} ShipItemMenuCursorStepMenu;
 
-typedef struct Fn8013ED9CMenu {
+typedef struct ShipCommandMenuItemMenu {
     u8 pad_00;
     s8 state_01;
     s8 column_02;
@@ -633,53 +629,53 @@ typedef struct Fn8013ED9CMenu {
     s8 flag_0A;
     u8 pad_0B[5];
     s8 slots_10[6];
-} Fn8013ED9CMenu;
+} ShipCommandMenuItemMenu;
 
 typedef struct {
     char pad;
     s8 value;
-} Unk8013F664;
+} ShipCommandPageUpdate0Unk;
 
 typedef struct Command {s8 row,column,slot;s8 value,row_value;} Command;
 
-typedef struct Fn8014093CRecord {
+typedef struct ShipCommandRecordsDecodeRecord {
     s16 type;
     s16 value;
-} Fn8014093CRecord;
+} ShipCommandRecordsDecodeRecord;
 
-typedef struct Fn80140A14Menu {
+typedef struct ShipPartyColumnOpenPageMenu {
     u8 pad_00[2];
     s8 column_02;
     u8 pad_03[0x13];
     s16 sound_16;
-} Fn80140A14Menu;
+} ShipPartyColumnOpenPageMenu;
 
-typedef struct Fn80140A14Items {
+typedef struct ShipPartyColumnOpenPageItems {
     s32 first;
     s32 second;
     s32 third;
-} Fn80140A14Items;
+} ShipPartyColumnOpenPageItems;
 
-typedef struct Fn80141390State {
+typedef struct ShipCommandListCursorStepState {
     u8 pad_00[3];
     s8 selection_03;
     u8 pad_04[7];
     s8 moving_0B;
-} Fn80141390State;
+} ShipCommandListCursorStepState;
 
-typedef struct Fn801415C4State {
+typedef struct ShipCommandColumnCountdownStepState {
     u8 pad_00[2];
     s8 count_02;
-} Fn801415C4State;
+} ShipCommandColumnCountdownStepState;
 
-typedef struct Fn80141610Task {
+typedef struct ShipCommandEntryMenuTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1a[0x0A];
     void *list_24;
     void *entry_28;
-} Fn80141610Task;
+} ShipCommandEntryMenuTask;
 
 /*
  * The ship battle's menu record ship_battle_menu (0x20 bytes, .bss, retail layout): the
@@ -710,12 +706,12 @@ typedef struct ShipBattleMenu {
     s16 value_1e;
 } ShipBattleMenu;
 
-typedef struct Fn80141610Flags {
+typedef struct ShipCommandEntryMenuFlags {
     u8 pad_00[0x84];
     u32 flags_84;
     u8 pad_88[0x74];
     u32 flags_fc;
-} Fn80141610Flags;
+} ShipCommandEntryMenuFlags;
 
 
 typedef struct PartyRowTask {
@@ -728,135 +724,135 @@ typedef struct PartyRowTask {
     PartyEntry *slot_b;
 } PartyRowTask;
 
-typedef struct Handle80142F88 {
+typedef struct ShipPartyMenuCloseHandle {
     s32 state_00;
-} Handle80142F88;
+} ShipPartyMenuCloseHandle;
 
-typedef struct RecordEntry8014359C {
+typedef struct ShipEnemyCannonShotRecordEntry {
     u8 pad_00[0x2C];
     s16 state_2C;
     u8 pad_2E[0x10];
-} RecordEntry8014359C;
+} ShipEnemyCannonShotRecordEntry;
 
-typedef struct Fn80143734Result {
+typedef struct ShipEnemyFillPlayRecordResult {
     s16 kind_00;
     s16 owner_02;
     s16 skill_04;
     s16 target_06;
-} Fn80143734Result;
+} ShipEnemyFillPlayRecordResult;
 
-typedef struct Fn80143928Entry {
+typedef struct ShipPartyPlayCardEntry {
     u8 pad_000[0x126];
     s16 value_126;
-} Fn80143928Entry;
+} ShipPartyPlayCardEntry;
 
-typedef struct Fn80143928Result {
+typedef struct ShipPartyPlayCardResult {
     u8 pad_00[7];
     s8 state_07;
-} Fn80143928Result;
+} ShipPartyPlayCardResult;
 
-typedef struct Fn80143928Target {
+typedef struct ShipPartyPlayCardTarget {
     u8 pad_00[0x5C];
     u32 flags_5C;
-} Fn80143928Target;
+} ShipPartyPlayCardTarget;
 
-typedef struct Fn80143928Slot {
+typedef struct ShipPartyPlayCardSlot {
     s16 id_00;
     s8 count_02;
     u8 pad_03;
-} Fn80143928Slot;
+} ShipPartyPlayCardSlot;
 
-typedef struct Fn80143928Party {
+typedef struct ShipPartyPlayCardParty {
     u8 pad_000[6];
     s16 value_06;
     s16 value_08;
     u8 pad_00A[4];
-    Fn80143928Slot items_00E[0x50];
-    Fn80143928Slot spells_14E[0x1E];
+    ShipPartyPlayCardSlot items_00E[0x50];
+    ShipPartyPlayCardSlot spells_14E[0x1E];
     u8 pad_1C6[0x0E];
     struct {
         u8 count_00;
         u8 pad_01[0x1B];
     } uses_1D4[1];
-} Fn80143928Party;
+} ShipPartyPlayCardParty;
 
-typedef struct Fn80143928Spell {
+typedef struct ShipPartyPlayCardSpell {
     u8 pad_00[0x12];
     u8 kind_12;
     u8 pad_13;
     s8 chance_14;
     u8 pad_15[0x0F];
-} Fn80143928Spell;
+} ShipPartyPlayCardSpell;
 
-typedef struct Fn80143928Class {
+typedef struct ShipPartyPlayCardClass {
     u8 pad_00[6];
     s16 bonus_06;
     u8 pad_08[0x70];
-} Fn80143928Class;
+} ShipPartyPlayCardClass;
 
-typedef struct Fn8014419CGauge {
+typedef struct ShipApplySlotScoreGauge {
     u8 pad_00[0x14];
     s32 max_14;
     s32 current_18;
-} Fn8014419CGauge;
+} ShipApplySlotScoreGauge;
 
-typedef struct Fn8014419CParty {
+typedef struct ShipApplySlotScoreParty {
     u8 pad_00[6];
     s16 max_06;
     s16 current_08;
-} Fn8014419CParty;
+} ShipApplySlotScoreParty;
 
-typedef struct Fn80144400Seed {
+typedef struct ShipDealNextCardSeed {
     s8 kind_00;
     s8 slot_01;
     s8 index_02;
     s8 id_03;
     s8 last_04;
-} Fn80144400Seed;
+} ShipDealNextCardSeed;
 
-typedef struct Fn80144400SeedTable {
+typedef struct ShipDealNextCardSeedTable {
     u8 pad_00[0x14];
-    Fn80144400Seed seeds_14[4];
-} Fn80144400SeedTable;
+    ShipDealNextCardSeed seeds_14[4];
+} ShipDealNextCardSeedTable;
 
-typedef struct Fn80144400SlotTable {
+typedef struct ShipDealNextCardSlotTable {
     u8 pad_000[0x328];
     u8 values_328[0x16A0 - 0x328];
-} Fn80144400SlotTable;
+} ShipDealNextCardSlotTable;
 
-typedef struct Fn80144400Unit {
+typedef struct ShipDealNextCardUnit {
     u8 type_00;
     u8 kind_01;
     u8 pad_02[0x20];
-} Fn80144400Unit;
+} ShipDealNextCardUnit;
 
-typedef struct Fn80144400Gauge {
+typedef struct ShipDealNextCardGauge {
     u8 pad_00[0x74];
-    Fn80144400Unit units_74[5];
-} Fn80144400Gauge;
+    ShipDealNextCardUnit units_74[5];
+} ShipDealNextCardGauge;
 
-typedef struct Fn80144400Party {
+typedef struct ShipDealNextCardParty {
     u8 pad_000[0x0E];
-    Fn80143928Slot items_00E[0x50];
-    Fn80143928Slot spells_14E[0x1E];
-} Fn80144400Party;
+    ShipPartyPlayCardSlot items_00E[0x50];
+    ShipPartyPlayCardSlot spells_14E[0x1E];
+} ShipDealNextCardParty;
 
-typedef struct Fn80144400Spell {
+typedef struct ShipDealNextCardSpell {
     u8 pad_00[0x12];
     u8 cost_12;
     u8 pad_13[0x0B];
     u8 kind_1E;
     u8 pad_1F[5];
-} Fn80144400Spell;
+} ShipDealNextCardSpell;
 
-typedef struct Fn801447A0Entry {
+typedef struct ShipBattleEndRoundEntry {
     s16 value_00;
     u8 pad_02[2];
     s16 extra_04;
     u8 pad_06[0x22 - 6];
-} Fn801447A0Entry;
+} ShipBattleEndRoundEntry;
 
-typedef struct Fn801447A0Gauge {
+typedef struct ShipBattleEndRoundGauge {
     u8 pad_00[0x1C];
     s16 attack_1C;
     u8 pad_1E[2];
@@ -864,18 +860,18 @@ typedef struct Fn801447A0Gauge {
     u8 pad_22[0x1E];
     s16 speed_40;
     u8 pad_42[0x34];
-    Fn801447A0Entry entries_76[5];
-} Fn801447A0Gauge;
+    ShipBattleEndRoundEntry entries_76[5];
+} ShipBattleEndRoundGauge;
 
-typedef struct Fn801447A0Party {
+typedef struct ShipBattleEndRoundParty {
     u8 pad_00[6];
     s16 max_06;
     s16 current_08;
     u8 pad_0A[2];
     s16 gain_0C;
-} Fn801447A0Party;
+} ShipBattleEndRoundParty;
 
-typedef struct Fn80144A7CState {
+typedef struct ShipTimedEffectsStepState {
     unsigned char pad_00[0x1C];
     s16 value_1C;
     s16 delta_1E;
@@ -916,7 +912,7 @@ typedef struct Fn80144A7CState {
     s16 delta_100;
     s16 value_102;
     s16 delta_104;
-} Fn80144A7CState;
+} ShipTimedEffectsStepState;
 
 typedef struct RewardItem {
     s16 id;
@@ -952,52 +948,52 @@ typedef struct Values {
     s16 total, spent;
 } Values;
 
-typedef struct Fn80145844Rule {
+typedef struct ShipAiEvaluateRuleRule {
     s16 kind_00;
     s16 value_02;
     s16 pass_04[4];
     s16 fail_0C[4];
-} Fn80145844Rule;
+} ShipAiEvaluateRuleRule;
 
-typedef struct Fn80145844Stats {
+typedef struct ShipAiEvaluateRuleStats {
     u8 pad_00[8];
     s16 level_08;
-} Fn80145844Stats;
+} ShipAiEvaluateRuleStats;
 
-typedef struct Fn80145CA4Record {
+typedef struct ShipStatusCounterPositiveRecord {
     u8 pad_00[0x50];
     s16 field_50;
     s16 field_52;
     s16 field_54;
     s16 field_56;
-} Fn80145CA4Record;
+} ShipStatusCounterPositiveRecord;
 
 typedef struct Value {
     char pad_00[0x24];
     s16 value_24;
 } Value;
 
-typedef struct Fn80145E0CStats {
+typedef struct ShipRollCardMissStats {
     u8 pad_00[0x40];
     s16 defense_40;
-} Fn80145E0CStats;
+} ShipRollCardMissStats;
 
-typedef struct Fn80146828Effect {
+typedef struct ShipCardEffectAccumulateDamageEffect {
     u8 pad_00[0x1C];
     s16 power_1C;
     s8 category_1E;
     s8 magic_1F;
     u8 pad_20[4];
-} Fn80146828Effect;
+} ShipCardEffectAccumulateDamageEffect;
 
-typedef struct Fn80146828Skill {
+typedef struct ShipCardEffectAccumulateDamageSkill {
     s16 power_00;
     u8 pad_02[7];
     s8 cost_09;
     u8 pad_0A[0x18];
-} Fn80146828Skill;
+} ShipCardEffectAccumulateDamageSkill;
 
-typedef struct Fn80146828Stats {
+typedef struct ShipCardEffectAccumulateDamageStats {
     u8 pad_00[0x1C];
     s16 defense_1C;
     u8 pad_1E[2];
@@ -1005,39 +1001,39 @@ typedef struct Fn80146828Stats {
     u8 pad_22[0x22];
     s16 power_44;
     u8 pad_46[0x30];
-    Fn80146828Skill skills_76[5];
-} Fn80146828Stats;
+    ShipCardEffectAccumulateDamageSkill skills_76[5];
+} ShipCardEffectAccumulateDamageStats;
 
-typedef struct Fn80146828Member {
+typedef struct ShipCardEffectAccumulateDamageMember {
     u8 pad_00[0x48];
     s16 attack_bonus_48;
     s16 magic_bonus_4A;
     s16 defense_bonus_4C;
     u8 pad_4E[0x2A];
-} Fn80146828Member;
+} ShipCardEffectAccumulateDamageMember;
 
 typedef struct CategoryStats { u8 pad00[0x28]; s16 modifiers[6]; } CategoryStats;
 
-typedef struct Fn80147054Side {
+typedef struct ShipCardApplyStatSide {
     char pad_00[0x56];
     s16 stat_56;
-} Fn80147054Side;
+} ShipCardApplyStatSide;
 
-typedef struct Fn80147054Action {
+typedef struct ShipCardApplyStatAction {
     s8 kind_00;
     s8 target_01;
     char pad_02[0x05];
     s8 state_07;
     s16 id_08;
-} Fn80147054Action;
+} ShipCardApplyStatAction;
 
-typedef struct Fn80147054Skill {
+typedef struct ShipCardApplyStatSkill {
     char pad_00[0x13];
     s8 level_13;
     char pad_14[0x10];
-} Fn80147054Skill;
+} ShipCardApplyStatSkill;
 
-typedef struct Fn80147184Player {
+typedef struct ShipCardApplySpiritCostPlayer {
     u8 pad_00[0x1C];
     s16 hp_1C;
     s16 hpBoost_1E;
@@ -1060,32 +1056,32 @@ typedef struct Fn80147184Player {
     u8 pad_E0[0x1E];
     s16 luck_FE;
     s16 luckBoost_100;
-} Fn80147184Player;
+} ShipCardApplySpiritCostPlayer;
 
-typedef struct Fn80147600Card {
+typedef struct ShipCardApplyPoolDoublingCard {
     s8 kind_00;
     s8 side_01;
     u8 pad_02[5];
     u8 playable_07;
     s16 id_08;
-} Fn80147600Card;
+} ShipCardApplyPoolDoublingCard;
 
-typedef struct Fn80147600Player {
+typedef struct ShipCardApplyPoolDoublingPlayer {
     u8 pad_00[0x24];
     s16 pool_24;
     s16 reserve_26;
     u8 pad_28[0x2A];
     s16 last_52;
     s16 blocked_54;
-} Fn80147600Player;
+} ShipCardApplyPoolDoublingPlayer;
 
-typedef struct Fn80147600Spell {
+typedef struct ShipCardApplyPoolDoublingSpell {
     u8 pad_00[0x13];
     s8 cost_13;
     u8 pad_14[0x10];
-} Fn80147600Spell;
+} ShipCardApplyPoolDoublingSpell;
 
-typedef struct Fn801477A8Values {
+typedef struct ShipCardApplyWeakeningValues {
     u8 pad_00[0x1C];
     s16 value_1C;
     s16 delta_1E;
@@ -1123,12 +1119,12 @@ typedef struct Fn801477A8Values {
     s16 delta_100;
     s16 value_102;
     s16 delta_104;
-} Fn801477A8Values;
+} ShipCardApplyWeakeningValues;
 
-typedef struct Fn80147CC8Side {
+typedef struct ShipCardScoreClashSide {
     char pad_00[0x24];
     s16 strength_24;
-} Fn80147CC8Side;
+} ShipCardScoreClashSide;
 
 typedef struct RouteWarpMenuState {
     s32 previous_route_id_00;
@@ -1143,101 +1139,77 @@ typedef struct ModeStateArray {
 
 typedef CrewEntry Fn80147EACFound;
 
-typedef struct Fn80147EACGlobal {
-    char pad_0000[0x15D8];
-    s32 field_15D8;
-    s32 field_15DC;
-    s32 field_15E0;
-    s32 field_15E4;
-    s32 field_15E8;
-    s32 field_15EC;
-    s32 field_15F0;
-    s32 field_15F4;
-    s32 field_15F8;
-    s32 field_15FC;
-    s32 field_1600;
-    s32 field_1604;
-    s32 field_1608;
-    s32 field_160C;
-    s32 field_1610;
-} Fn80147EACGlobal;
-
 typedef struct {
     char pad_0[0x8];
     int value;
-} Fn80148108Child;
+} ShipSceneControllerClearFlagChild;
 
 typedef struct {
     char pad_0[0x24];
-    Fn80148108Child *child;
-} Fn80148108State;
+    ShipSceneControllerClearFlagChild *child;
+} ShipSceneControllerClearFlagState;
 
-typedef struct BattleState {
-    char pad_00[0x1614];
-    s32 value_1614;
-} BattleState;
-
-typedef struct Fn801481D0State {
+typedef struct ShipPartyMenuEnterOnceState {
     char pad_000[0x102];
     unsigned char flag_102;
-} Fn801481D0State;
+} ShipPartyMenuEnterOnceState;
 
-typedef struct Fn80148228Path {
+typedef struct ShipSceneBindCameraPathShipsPath {
     char pad_000[0x24];
     char name[1];
-} Fn80148228Path;
+} ShipSceneBindCameraPathShipsPath;
 
-typedef struct Fn80148228ShipData {
+typedef struct ShipSceneBindCameraPathShipsShipData {
     char pad_000[0xE8];
     GuestPtr motion;
     char pad_0EC[0xDC];
     GuestPtr path;
-} Fn80148228ShipData;
+} ShipSceneBindCameraPathShipsShipData;
 
-typedef struct Fn80148228Ship {
+typedef struct ShipSceneBindCameraPathShipsShip {
     char pad_000[0x24];
-    Fn80148228ShipData *data;
-} Fn80148228Ship;
+    ShipSceneBindCameraPathShipsShipData *data;
+} ShipSceneBindCameraPathShipsShip;
 
-typedef struct Fn80148228StateInner {
+typedef struct ShipSceneBindCameraPathShipsStateInner {
     GuestPtr ship_a;
     GuestPtr ship_b;
-} Fn80148228StateInner;
+} ShipSceneBindCameraPathShipsStateInner;
 
-typedef struct Fn80148228State {
+typedef struct ShipSceneBindCameraPathShipsState {
     char pad_000[0x24];
-    Fn80148228StateInner *inner;
-} Fn80148228State;
+    ShipSceneBindCameraPathShipsStateInner *inner;
+} ShipSceneBindCameraPathShipsState;
 
-typedef struct Fn8014836CAux {
+typedef struct ShipLinkToRouteAux {
     char pad_000[0x84];
     GuestPtr linked_ship;
-} Fn8014836CAux;
+} ShipLinkToRouteAux;
 
-typedef struct Fn8014836CShipData {
+typedef struct ShipLinkToRouteShipData {
     char pad_000[0xE8];
     GuestPtr motion;
     char pad_0EC[0xF8];
     GuestPtr aux;
-} Fn8014836CShipData;
+} ShipLinkToRouteShipData;
 
-typedef struct Fn8014836CShip {
+typedef struct ShipLinkToRouteShip {
     char pad_000[0x24];
-    Fn8014836CShipData *data;
-} Fn8014836CShip;
+    ShipLinkToRouteShipData *data;
+} ShipLinkToRouteShip;
 
-typedef struct Fn80148464Entry {
+typedef struct ShipScriptCopyBytePairsEntry {
     u16 first;
     u16 second;
-} Fn80148464Entry;
+} ShipScriptCopyBytePairsEntry;
 
-typedef struct Fn80148464Values {
+typedef struct ShipScriptCopyBytePairsValues {
     s32 index;
     u8 first[8];
     u8 second[8];
-} Fn80148464Values;
+} ShipScriptCopyBytePairsValues;
 
-typedef struct Fn80148954Values {
+typedef struct ShipScriptPublishParameterRecordValues {
     u32 record_index;
     s32 delta;
     s32 value_08;
@@ -1257,7 +1229,7 @@ typedef struct Fn80148954Values {
     f32 value_38;
     u16 value_3c;
     u16 value_3e;
-} Fn80148954Values;
+} ShipScriptPublishParameterRecordValues;
 
 typedef struct LinkOwner {
     char pad0[0x4];
@@ -1284,75 +1256,64 @@ typedef struct LoopClearState {
     s32 offset;
 } LoopClearState;
 
-typedef struct Fn801491CCEntry {
+typedef struct ShipSequenceTaskEntry {
     u32 offset;
     u32 index;
-} Fn801491CCEntry;
+} ShipSequenceTaskEntry;
 
-typedef struct Fn801491CCList {
+typedef struct ShipSequenceTaskList {
     s32 count;
     u32 value_04;
-    Fn801491CCEntry entries[1];
-} Fn801491CCList;
+    ShipSequenceTaskEntry entries[1];
+} ShipSequenceTaskList;
 
-typedef struct Fn801491CCGroup {
+typedef struct ShipSequenceTaskGroup {
     u8 pad_00[0x04];
     u32 value_04;
     u8 pad_08[0x08];
     GuestPtr list_10;
-} Fn801491CCGroup;
+} ShipSequenceTaskGroup;
 
-typedef struct Fn801491CCChild {
-    u8 pad_000[0x1C8];
-    GuestPtr group_1C8;
-    GuestPtr resource_1CC;
-    u8 pad_1D0[0x2C];
-    s16 index_1FC;
-    u16 limit_1FE;
-    u8 pad_200[0x6C];
-    u8 payload_26C;
-} Fn801491CCChild;
-
-typedef struct Fn801491CCObject {
+typedef struct ShipSequenceTaskObject {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn801491CCChild *child_24;
-} Fn801491CCObject;
+    FieldActor *child_24;
+} ShipSequenceTaskObject;
 
-typedef struct Fn801491CCRecordPayload {
+typedef struct ShipSequenceTaskRecordPayload {
     s32 mode_00;
     s32 value_04;
-} Fn801491CCRecordPayload;
+} ShipSequenceTaskRecordPayload;
 
-typedef struct Fn801491CCRecord {
+typedef struct ShipSequenceTaskRecord {
     u32 kind_00;
     u32 id_04;
     u32 packed_08;
     GuestPtr payload_0C;
-} Fn801491CCRecord;
+} ShipSequenceTaskRecord;
 
 typedef void (*Fn801493ECCallback)(void);
 
-typedef struct Fn801493ECCallbackPair {
+typedef struct ShipActorCreateScriptStateCallbackPair {
     GuestPtr primary;
     GuestPtr secondary;
-} Fn801493ECCallbackPair;
+} ShipActorCreateScriptStateCallbackPair;
 
-typedef struct Fn801493ECModel {
+typedef struct ShipActorCreateScriptStateModel {
     u8 pad_00[0x14];
     u32 x_14;
     u32 y_18;
     u32 z_1C;
-} Fn801493ECModel;
+} ShipActorCreateScriptStateModel;
 
-typedef struct Fn801493ECResource {
+typedef struct ShipActorCreateScriptStateResource {
     u8 pad_00[0x2C];
     GuestPtr model_2C;
-} Fn801493ECResource;
+} ShipActorCreateScriptStateResource;
 
-typedef struct Fn801493ECData {
+typedef struct ShipActorCreateScriptStateData {
     u32 flags_00;
     GuestPtr owner_04;
     u32 word_08;
@@ -1397,20 +1358,20 @@ typedef struct Fn801493ECData {
     u8 pad_1A0[4];
     u8 block_1A4[0xBC];
     GuestPtr callbacks_260[48];
-} Fn801493ECData;
+} ShipActorCreateScriptStateData;
 
-typedef struct Fn801493ECRoute {
+typedef struct ShipActorCreateScriptStateRoute {
     u8 pad_00[0x2A];
     u16 id_2A;
-} Fn801493ECRoute;
+} ShipActorCreateScriptStateRoute;
 
-typedef struct Fn801493ECSource {
+typedef struct ShipActorCreateScriptStateSource {
     u8 pad_00[0x20];
     GuestPtr resource_20;
     char name_24[1];
-} Fn801493ECSource;
+} ShipActorCreateScriptStateSource;
 
-typedef struct Fn801493ECOwner {
+typedef struct ShipActorCreateScriptStateOwner {
     u8 pad_000[0xE4];
     GuestPtr value_E4;
     u8 pad_0E8[0x92];
@@ -1421,64 +1382,64 @@ typedef struct Fn801493ECOwner {
     GuestPtr source_1C8;
     u8 pad_1CC[0xC];
     GuestPtr data_1D8;
-} Fn801493ECOwner;
+} ShipActorCreateScriptStateOwner;
 
-typedef struct Fn801497CCEntry {
+typedef struct ShipSequenceStartShipsEntry {
     u32 resource_id;
     u32 route_id;
-} Fn801497CCEntry;
+} ShipSequenceStartShipsEntry;
 
-typedef struct Fn801497CCList {
+typedef struct ShipSequenceStartShipsList {
     s32 count;
     u32 state;
-    Fn801497CCEntry entries[1];
-} Fn801497CCList;
+    ShipSequenceStartShipsEntry entries[1];
+} ShipSequenceStartShipsList;
 
-typedef struct Fn801497CCGroup {
+typedef struct ShipSequenceStartShipsGroup {
     u8 pad_00[0x10];
     GuestPtr list_10;
-} Fn801497CCGroup;
+} ShipSequenceStartShipsGroup;
 
-typedef struct Fn801497CCResource {
+typedef struct ShipSequenceStartShipsResource {
     u8 pad_00[0x1D8];
     GuestPtr state_1D8;
     u8 pad_1DC[0x1F];
     u8 handled_1FB;
     u8 pad_1FC[0x70];
     u8 ready_26C;
-} Fn801497CCResource;
+} ShipSequenceStartShipsResource;
 
-typedef struct Fn801497CCShip {
+typedef struct ShipSequenceStartShipsShip {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn801497CCResource *resource_24;
-} Fn801497CCShip;
+    ShipSequenceStartShipsResource *resource_24;
+} ShipSequenceStartShipsShip;
 
-typedef struct Fn801497CCOwner {
+typedef struct ShipSequenceStartShipsOwner {
     u8 pad_000[0x1C8];
     GuestPtr group_1C8;
     u8 pad_1CC[0x10];
     u32 route_base_1DC;
     u8 pad_1E0[0x1C];
     s16 current_1FC;
-} Fn801497CCOwner;
+} ShipSequenceStartShipsOwner;
 
-typedef struct Fn80149870Resource {
+typedef struct ShipSequenceAdvanceShipsResource {
     u8 pad_00[0x1FA];
     u8 handled_1FA;
     u8 pad_1FB[0x71];
     u8 ready_26C;
-} Fn80149870Resource;
+} ShipSequenceAdvanceShipsResource;
 
-typedef struct Fn80149870Ship {
+typedef struct ShipSequenceAdvanceShipsShip {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn80149870Resource *resource_24;
-} Fn80149870Ship;
+    ShipSequenceAdvanceShipsResource *resource_24;
+} ShipSequenceAdvanceShipsShip;
 
-typedef struct Fn80149870Owner {
+typedef struct ShipSequenceAdvanceShipsOwner {
     u8 pad_000[0x1C8];
     GuestPtr group_1C8;
     u8 pad_1CC[0x10];
@@ -1486,73 +1447,68 @@ typedef struct Fn80149870Owner {
     u8 pad_1E0[0x1C];
     s16 current_1FC;
     s16 limit_1FE;
-} Fn80149870Owner;
+} ShipSequenceAdvanceShipsOwner;
 
-_Static_assert(__builtin_offsetof(Fn80133750Payload, field18) == 0x18, "the stats record is payload word 6 (ship_menu_panel_set_stats_record)");
-_Static_assert(__builtin_offsetof(Fn80133900State, records_28) == 0x30, "retail +0x28 is task slot 1, host +0x30 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80133900Object, child_04) == 0x04, "a sprite group's entries word is retail +0x04 (sprite.h)");
-_Static_assert(__builtin_offsetof(Fn80133900Child, color_14) == 0x14, "an entry's colour is retail +0x14 (sprite.h)");
+_Static_assert(__builtin_offsetof(ShipMenuPanelDrawNumbersPayload, field18) == 0x18, "the stats record is payload word 6 (ship_menu_panel_set_stats_record)");
+_Static_assert(__builtin_offsetof(ShipResultsPanelDrawState, records_28) == 0x30, "retail +0x28 is task slot 1, host +0x30 (task.h)");
+_Static_assert(__builtin_offsetof(ShipResultsPanelDrawObject, child_04) == 0x04, "a sprite group's entries word is retail +0x04 (sprite.h)");
+_Static_assert(__builtin_offsetof(ShipResultsPanelDrawChild, color_14) == 0x14, "an entry's colour is retail +0x14 (sprite.h)");
 _Static_assert(__builtin_offsetof(DigitSprite, model_04) == 0x04, "a sprite group's entries word is retail +0x04 (sprite.h)");
 _Static_assert(__builtin_offsetof(DigitSprite, x_14) == 0x14, "a sprite group's origin is retail +0x14 (sprite.h)");
 _Static_assert(__builtin_offsetof(ShipBattleMenu, points) == 0x16, "the menu state keeps its retail layout");
 _Static_assert(sizeof(ShipBattleMenu) == 0x20, "the menu state keeps its retail layout");
 _Static_assert(__builtin_offsetof(ShipBattleMenu, task) == 0x0C, "the task keeps its retail offset");
-_Static_assert(__builtin_offsetof(RecordEntry8014359C, state_2C) == 0x2C, "the row status is retail +0x2C");
-_Static_assert(__builtin_offsetof(Fn80148228ShipData, motion) == 0xE8, "actor motion slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Fn80148228ShipData, path) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn80148228ShipData) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80148228Ship, data) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80148228State, inner) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8014836CAux, linked_ship) == 0x84, "aux block linked ship is retail +0x84");
-_Static_assert(__builtin_offsetof(Fn8014836CShipData, motion) == 0xE8, "actor motion slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Fn8014836CShipData, aux) == 0x1E4, "actor aux slot is retail +0x1E4");
-_Static_assert(sizeof(Fn8014836CShipData) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8014836CShip, data) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801491CCGroup, list_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn801491CCChild, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn801491CCChild, resource_1CC) == 0x1CC, "actor owner slot is retail +0x1CC");
-_Static_assert(__builtin_offsetof(Fn801491CCChild, index_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801491CCChild, payload_26C) == 0x26C, "actor busy byte is retail +0x26C");
-_Static_assert(sizeof(Fn801491CCChild) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn801491CCObject, flags_18) == 0x18, "task flags at +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801491CCObject, state_19) == 0x19, "task state at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801491CCObject, child_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(sizeof(Fn801491CCRecord) == 0x10, "a queue record is 0x10 bytes");
-_Static_assert(__builtin_offsetof(Fn801493ECResource, model_2C) == 0x2C, "Ninja objects keep their retail layout");
-_Static_assert(sizeof(Fn801493ECCallbackPair) == 8, "actor_message_table pairs are two retail words");
-_Static_assert(__builtin_offsetof(Fn801493ECData, owner_04) == 0x04, "script state task slot is retail +0x04");
-_Static_assert(__builtin_offsetof(Fn801493ECData, resource_84) == 0x84, "script state resource slots are retail +0x84");
-_Static_assert(__builtin_offsetof(Fn801493ECData, word_D8) == 0xD8, "script state +0xD8 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801493ECData, scale_19C) == 0x19C, "script state +0x19C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801493ECData, block_1A4) == 0x1A4, "script state messages are retail +0x1A4");
-_Static_assert(__builtin_offsetof(Fn801493ECData, callbacks_260) == 0x260, "script state callbacks are retail +0x260");
-_Static_assert(sizeof(Fn801493ECData) == 0x320, "the script state is 0x320 bytes");
-_Static_assert(__builtin_offsetof(Fn801493ECSource, name_24) == 0x24, "record name is retail +0x24");
-_Static_assert(__builtin_offsetof(Fn801493ECOwner, value_E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn801493ECOwner, id_17A) == 0x17A, "actor id is retail +0x17A");
-_Static_assert(__builtin_offsetof(Fn801493ECOwner, route_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(__builtin_offsetof(Fn801493ECOwner, source_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn801493ECOwner, data_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(sizeof(Fn801493ECOwner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn801497CCGroup, list_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn801497CCResource, state_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn801497CCResource, handled_1FB) == 0x1FB, "actor +0x1FB keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801497CCResource, ready_26C) == 0x26C, "actor busy byte is retail +0x26C");
-_Static_assert(sizeof(Fn801497CCResource) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn801497CCShip, state_19) == 0x19, "task state at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801497CCShip, resource_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801497CCOwner, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn801497CCOwner, route_base_1DC) == 0x1DC, "actor route base is retail +0x1DC");
-_Static_assert(__builtin_offsetof(Fn801497CCOwner, current_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
-_Static_assert(sizeof(Fn801497CCOwner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80149870Resource, ready_26C) == 0x26C, "actor busy byte is retail +0x26C");
-_Static_assert(sizeof(Fn80149870Resource) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80149870Ship, state_19) == 0x19, "task state at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80149870Ship, resource_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80149870Owner, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn80149870Owner, route_base_1DC) == 0x1DC, "actor route base is retail +0x1DC");
-_Static_assert(__builtin_offsetof(Fn80149870Owner, limit_1FE) == 0x1FE, "actor +0x1FE keeps its retail offset");
-_Static_assert(sizeof(Fn80149870Owner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipEnemyCannonShotRecordEntry, state_2C) == 0x2C, "the row status is retail +0x2C");
+_Static_assert(__builtin_offsetof(ShipSceneBindCameraPathShipsShipData, motion) == 0xE8, "actor motion slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(ShipSceneBindCameraPathShipsShipData, path) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(ShipSceneBindCameraPathShipsShipData) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipSceneBindCameraPathShipsShip, data) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipSceneBindCameraPathShipsState, inner) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipLinkToRouteAux, linked_ship) == 0x84, "aux block linked ship is retail +0x84");
+_Static_assert(__builtin_offsetof(ShipLinkToRouteShipData, motion) == 0xE8, "actor motion slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(ShipLinkToRouteShipData, aux) == 0x1E4, "actor aux slot is retail +0x1E4");
+_Static_assert(sizeof(ShipLinkToRouteShipData) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipLinkToRouteShip, data) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipSequenceTaskGroup, list_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(ShipSequenceTaskObject, flags_18) == 0x18, "task flags at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(ShipSequenceTaskObject, state_19) == 0x19, "task state at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(ShipSequenceTaskObject, child_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(ShipSequenceTaskRecord) == 0x10, "a queue record is 0x10 bytes");
+_Static_assert(__builtin_offsetof(ShipActorCreateScriptStateResource, model_2C) == 0x2C, "Ninja objects keep their retail layout");
+_Static_assert(sizeof(ShipActorCreateScriptStateCallbackPair) == 8, "actor_message_table pairs are two retail words");
+_Static_assert(__builtin_offsetof(ShipActorCreateScriptStateData, owner_04) == 0x04, "script state task slot is retail +0x04");
+_Static_assert(__builtin_offsetof(ShipActorCreateScriptStateData, resource_84) == 0x84, "script state resource slots are retail +0x84");
+_Static_assert(__builtin_offsetof(ShipActorCreateScriptStateData, word_D8) == 0xD8, "script state +0xD8 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipActorCreateScriptStateData, scale_19C) == 0x19C, "script state +0x19C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipActorCreateScriptStateData, block_1A4) == 0x1A4, "script state messages are retail +0x1A4");
+_Static_assert(__builtin_offsetof(ShipActorCreateScriptStateData, callbacks_260) == 0x260, "script state callbacks are retail +0x260");
+_Static_assert(sizeof(ShipActorCreateScriptStateData) == 0x320, "the script state is 0x320 bytes");
+_Static_assert(__builtin_offsetof(ShipActorCreateScriptStateSource, name_24) == 0x24, "record name is retail +0x24");
+_Static_assert(__builtin_offsetof(ShipActorCreateScriptStateOwner, value_E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(ShipActorCreateScriptStateOwner, id_17A) == 0x17A, "actor id is retail +0x17A");
+_Static_assert(__builtin_offsetof(ShipActorCreateScriptStateOwner, route_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(__builtin_offsetof(ShipActorCreateScriptStateOwner, source_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(ShipActorCreateScriptStateOwner, data_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(sizeof(ShipActorCreateScriptStateOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipSequenceStartShipsGroup, list_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(ShipSequenceStartShipsResource, state_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(ShipSequenceStartShipsResource, handled_1FB) == 0x1FB, "actor +0x1FB keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipSequenceStartShipsResource, ready_26C) == 0x26C, "actor busy byte is retail +0x26C");
+_Static_assert(sizeof(ShipSequenceStartShipsResource) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipSequenceStartShipsShip, state_19) == 0x19, "task state at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(ShipSequenceStartShipsShip, resource_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipSequenceStartShipsOwner, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(ShipSequenceStartShipsOwner, route_base_1DC) == 0x1DC, "actor route base is retail +0x1DC");
+_Static_assert(__builtin_offsetof(ShipSequenceStartShipsOwner, current_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
+_Static_assert(sizeof(ShipSequenceStartShipsOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipSequenceAdvanceShipsResource, ready_26C) == 0x26C, "actor busy byte is retail +0x26C");
+_Static_assert(sizeof(ShipSequenceAdvanceShipsResource) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipSequenceAdvanceShipsShip, state_19) == 0x19, "task state at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(ShipSequenceAdvanceShipsShip, resource_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipSequenceAdvanceShipsOwner, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(ShipSequenceAdvanceShipsOwner, route_base_1DC) == 0x1DC, "actor route base is retail +0x1DC");
+_Static_assert(__builtin_offsetof(ShipSequenceAdvanceShipsOwner, limit_1FE) == 0x1FE, "actor +0x1FE keeps its retail offset");
+_Static_assert(sizeof(ShipSequenceAdvanceShipsOwner) <= 0x270, "the actor payload is 0x270 bytes");
 
 extern char ship_menu_strings[];
 extern char ship_route_strings[];
@@ -1561,10 +1517,10 @@ extern char ship_script_byte_pairs_error[];
 extern char ship_route_selection_message[];
 extern char ship_route_entries_error[];
 extern char ship_route_entries_error2[];
-extern const Fn801493ECCallbackPair actor_message_table[];
+extern const ShipActorCreateScriptStateCallbackPair actor_message_table[];
 extern const EnemyShip ship_templates[];
-extern const Fn80134D1CEquipment ship_cannon_records[];
-extern Descriptor ship_item_records[];
+extern const ShipWeaponInfoFillEquipment ship_cannon_records[];
+extern ItemRecord ship_item_records[];
 extern s32 (*ship_command_page_handlers[8])(ShipBattleMenu *menu);
 extern s32 (*ship_command_update_handlers[8])(ShipBattleMenu *menu);
 extern void (*ship_command_type_callbacks[])(int);
@@ -1577,19 +1533,19 @@ extern char *ship_part_descriptions[];
 extern char *ship_item_descriptions[];
 extern char *lbl_802F7208[];
 extern void *lbl_802F7298[];
-extern Fn80134A3CTable ship_record_part_tables[];
+extern ShipRecordInitFromTemplateTable ship_record_part_tables[];
 extern u8 ship_side_record_table[];
-extern Fn80134900State shared_party_record;
+extern ShipSummaryWriteBackPartyState shared_party_record;
 extern ShipBattleMenu ship_battle_menu;
 extern RewardResult battle_result;
-extern Fn80131658Command ship_command_window[];
+extern ShipChoiceGridSetSlotAndRowCommand ship_command_window[];
 extern CrewEntry ship_crew_entries[];
 extern ShipRoute ship_route_table[];
-extern Input_8013AD9C lbl_8030A6D4[];
-extern Fn8013506CConfig party_derived_stats;
-extern Fn80147EACGlobal field_script_state;
-extern Fn801481D0State script_byte_variables;
-extern Fn80141610Flags event_flag_bits;
+extern ShipCommandMenuSpecialMoveInput lbl_8030A6D4[];
+extern ShipSummarySnapshotConfig party_derived_stats;
+extern FieldScriptState field_script_state;
+extern ShipPartyMenuEnterOnceState script_byte_variables;
+extern ShipCommandEntryMenuFlags event_flag_bits;
 extern RouteWarpMenuState party_route;
 extern ModeStateArray main_mode_states;
 extern void *ship_hud_sprites0;
@@ -1600,7 +1556,7 @@ extern s32 ship_menu_published_second;
 extern s32 ship_menu_published_first;
 extern s32 ship_menu_selection_second;
 extern s32 ship_menu_selection_first;
-extern Handle80142F88 *ship_party_menu_caller;
+extern ShipPartyMenuCloseHandle *ship_party_menu_caller;
 extern s32 lbl_80346F78;
 extern s32 ship_route_pending;
 extern GuestPtr *ship_shared_table;
@@ -1612,7 +1568,7 @@ extern s32 lbl_80347290;
 extern char ship_party_menu_handle;
 extern u32 ship_round_limit;
 extern s32 ship_crew_entry_count;
-extern Fn80148108State *ship_scene_camera;
+extern ShipSceneControllerClearFlagState *ship_scene_camera;
 extern ShipRouteRecord *ship_route_entry;
 extern ShipRoute *ship_selected_route;
 extern s32 ship_route_entry_index;
@@ -1635,8 +1591,8 @@ extern char lbl_8034A690[2];
 
 extern int __cntlzw(u32 value);
 extern void camera_view_request_start(int);
-extern int attached_child_state_code(Fn801497CCResource *resource);
-extern Fn801491CCRecord *field_record_find_lowest(s32 kind, u32 id);
+extern int attached_child_state_code(ShipSequenceStartShipsResource *resource);
+extern ShipSequenceTaskRecord *field_record_find_lowest(s32 kind, u32 id);
 extern s32 gate_id_block(u16 id);
 extern u16 route_id_tens_digit(u16 id);
 extern u16 gate_id_hundreds(u16 id);
@@ -1644,7 +1600,7 @@ extern s32 route_gate_id_valid(u16 id);
 extern void warp_save_player_pose(void);
 extern void warp_request_by_name(const char *route_name);
 extern void warp_request_stage_unparsed(char *route_name);
-extern Fn80148228Ship *field_record_spawned_object(unsigned int id);
+extern ShipSceneBindCameraPathShipsShip *field_record_spawned_object(unsigned int id);
 extern void *field_index_get(u32 key);
 extern PartyEntry *ship_weighted_record_slot_base(void);
 extern s32 ship_weighted_state_boundary_test(void);
@@ -1653,7 +1609,7 @@ extern void ship_weighted_clock_pause(void);
 extern void ship_weighted_clock_reset(void);
 extern void ship_clock_route_entry(void);
 extern Fn80147EACFound *ship_crew_entry_find(s32 arg0);
-extern void ship_draw_sprite_group_context_f4(Fn8013360CArg *arg0);
+extern void ship_draw_sprite_group_context_f4(ShipMenuPanelDrawStateIconsArg *arg0);
 extern void ship_status_gauge_set_target(s32 value);
 extern void ship_status_gauge_set_current(s32 value);
 extern void ship_status_gauge_set_maximum(s32 value);
@@ -1703,9 +1659,9 @@ extern void ship_grid_panel_set_byte_03(s8 kind);
 extern void ship_grid_panel_set_byte_02(s32 value);
 extern void ship_choice_grid_set_cell_value(int row, int column, int value);
 extern void ship_choice_grid_set_slot(int, int, s32);
-extern void ship_choice_grid_set_slot_and_row(Fn80131658Command *command);
+extern void ship_choice_grid_set_slot_and_row(ShipChoiceGridSetSlotAndRowCommand *command);
 extern void ship_choice_grid_show_or_hide(s32 mode);
-extern void ship_menu_panel_store_item_codes(Fn80140A14Items *items);
+extern void ship_menu_panel_store_item_codes(ShipPartyColumnOpenPageItems *items);
 extern void ship_menu_panel_set_stats_record(const void *stats);
 extern void ship_menu_panel_set_word5(s32 value);
 extern void ship_menu_panel_set_word4(s32 value);
@@ -1723,8 +1679,8 @@ extern void ship_display_slots_hide_all(void);
 extern void ship_display_slots_rebuild(void);
 extern s32 ship_match_row_byte_3f_or_57(s32 arg0, s32 arg1);
 extern s32 ship_match_row_byte_3a_or_52(s32 arg0, s32 arg1);
-extern void actor_script_state_free(Fn801491CCChild *child);
-extern Fn801493ECResource *ninja_tree_find_material_key(void *value, u32 mask);
+extern void actor_script_state_free(FieldActor *child);
+extern ShipActorCreateScriptStateResource *ninja_tree_find_material_key(void *value, u32 mask);
 extern void *model_chunk_skip_known_header(void *value);
 extern void packed_colour_scale_bytes(u32 color, u8 *bytes, f32 rgb, f32 alpha);
 extern void *sprite_file_find_group(void *arg0, s32 arg1);
@@ -1756,10 +1712,10 @@ extern s32 ship_stats_selector_id_valid(s32 value);
 extern s32 ship_stats_weapon_id_valid(s32 id);
 extern s32 ship_stats_equipment_slot_valid(s32 slot);
 extern void ship_stats_active_selectors(s8 *selectors);
-extern s32 ship_stats_weapon_cost(Fn80134D1CMember *member, void *party, const Fn80134D1CEquipment *equipment);
-extern s32 ship_stats_weapon_range(Fn80134D1CMember *member, void *party, const Fn80134D1CEquipment *equipment);
-extern s32 ship_stats_part_hit_value(Fn80134D1CMember *member, void *party, const Fn80134D1CEquipment *equipment);
-extern s32 ship_stats_part_attack_value(Fn80134D1CMember *member, void *party, const Fn80134D1CEquipment *equipment);
+extern s32 ship_stats_weapon_cost(ShipWeaponInfoFillMember *member, void *party, const ShipWeaponInfoFillEquipment *equipment);
+extern s32 ship_stats_weapon_range(ShipWeaponInfoFillMember *member, void *party, const ShipWeaponInfoFillEquipment *equipment);
+extern s32 ship_stats_part_hit_value(ShipWeaponInfoFillMember *member, void *party, const ShipWeaponInfoFillEquipment *equipment);
+extern s32 ship_stats_part_attack_value(ShipWeaponInfoFillMember *member, void *party, const ShipWeaponInfoFillEquipment *equipment);
 extern s32 ship_stats_reserved_zero(s8 *state, s8 *selectors);
 extern s32 ship_stats_value_bonus_kind6(s8 *state, s8 *selectors);
 extern s32 ship_stats_value_1a_capped_99(s8 *party, void *selectors);
@@ -1769,7 +1725,7 @@ extern s32 ship_stats_value_bonus_kind4(s8 *state, s8 *selectors);
 extern s32 ship_stats_value_bonus_kind3(s8 *state, s8 *selectors);
 extern s32 ship_stats_value_bonus_kind2(s8 *state, s8 *selectors);
 extern s32 ship_stats_maximum_hp(s8 *state, s8 *selectors);
-extern Fn80141610Task *task_create_payload_after_current(void *pool, void (*callback)(void), s32 priority);
+extern ShipCommandEntryMenuTask *task_create_payload_after_current(void *pool, void (*callback)(void), s32 priority);
 extern void texture_cache_register_list(void *resource);
 extern int fn_8025CB24(char *destination, const char *format, ...);
 extern void game_qsort(void *base, u32 count, u32 size, s32 (*compare)(const void *, const void *));
@@ -1784,24 +1740,24 @@ void ship_menu_panel_draw_numbers(void);
 void ship_results_panel_draw(void);
 void ship_draw_right_aligned_number(NumberDisplay *display, s32 spacing);
 void *ship_menu_digit_resource(int index_wide);
-void ship_summary_restore_lists(Fn80134754Source *source);
+void ship_summary_restore_lists(ShipSummaryRestoreListsSource *source);
 void ship_summary_write_back_party(void);
-void ship_record_init_from_template(Fn80134A3CCard *card, s32 id);
-void ship_descriptor_init(Fn80134C24Destination *destination, const EnemyShipWeapon *source, const u8 *text);
-void ship_weapon_info_fill(Fn80134D1CInfo *info, Fn80134D1CMember *member, void *party, s32 slot);
-void ship_party_ship_init_from_config(Fn80134E7CCard *card);
-void ship_summary_snapshot(Fn8013506CSummary *summary);
-void ship_summary_member_copy(Fn80135290Output *output, s32 index, s32 value);
+void ship_record_init_from_template(ShipRecordInitFromTemplateCard *card, s32 id);
+void ship_descriptor_init(ShipDescriptorInitDestination *destination, const EnemyShipWeapon *source, const u8 *text);
+void ship_weapon_info_fill(ShipWeaponInfoFillInfo *info, ShipWeaponInfoFillMember *member, void *party, s32 slot);
+void ship_party_ship_init_from_config(ShipPartyShipInitFromConfigCard *card);
+void ship_summary_snapshot(ShipSummarySnapshotSummary *summary);
+void ship_summary_member_copy(ShipSummaryMemberCopyOutput *output, s32 index, s32 value);
 void ship_summary_refresh_records(void);
 void ship_summary_refresh_with_values(int count, int *values);
 u8 *ship_side_records(void);
 u8 *ship_party_record(void);
-void ship_resource_transfer_task(Fn801355A4State *arg0);
+void ship_resource_transfer_task(ShipResourceTransferTaskState *arg0);
 s32 ship_command_row_available(s32 target, s32 row, s32 kind, s32 member, s32 count);
 int ship_command_selection_adjust_endpoint(int first, int row, int column, int fallback);
-void ship_target_cursor_move(Fn80135EBCState *state);
+void ship_target_cursor_move(ShipTargetCursorMoveState *state);
 int ship_command_columns_init_range(int first, int row, int column, int last_row, int mode);
-void ship_target_cursor_move_variant(Fn80136320Menu *menu);
+void ship_target_cursor_move_variant(ShipTargetCursorMoveVariantMenu *menu);
 int ship_party_row_cursor_step(int current, int column, int kind, int member, int marker);
 void ship_party_slot_move_to_reserve(s32 index, s32 target);
 void ship_command_record_placement(s32 row, s32 column, s32 kind, s32 value, s32 extra, s32 last);
@@ -1809,36 +1765,36 @@ int ship_party_selection_copy(s8 *output);
 s32 ship_option_can_choose(s8 *list, s32 index, s32 budget);
 void ship_option_record_placement(void *first, void *second, s8 *values, int index);
 int ship_option_select_and_navigate(int current, int column, s8 *values, int index);
-void ship_option_menu_navigate(Fn801370B0Menu *menu);
+void ship_option_menu_navigate(ShipOptionMenuNavigateMenu *menu);
 s32 ship_option_page_collect(s8 *output, s32 page);
 void ship_option_page_publish(s32 context, int page_wide, s8 *slots);
-s32 ship_command_menu_option(MenuState801377C0 *data);
+s32 ship_command_menu_option(ShipCommandMenuOptionMenuState *data);
 int ship_command_page_enter_7(unsigned char *arg0);
 void ship_command_record_kind6(int arg0, int arg1);
-s32 ship_command_menu_pick_slot_kind6(Fn80138114Menu *menu);
+s32 ship_command_menu_pick_slot_kind6(ShipCommandMenuPickSlotKind6Menu *menu);
 int ship_command_page_enter_5(unsigned char *arg0);
 void ship_command_record_kind5(int arg0, int arg1, int arg2);
-void ship_party_grid_cursor_step(Fn8013841CCursor *cursor, s32 unused, s32 arg2);
+void ship_party_grid_cursor_step(ShipPartyGridCursorStepCursor *cursor, s32 unused, s32 arg2);
 int ship_state_map_six(int value);
 int ship_state_validate_six(int value);
-s32 ship_skill_compare_cost(Unk80138920 *arg0, Unk80138920 *arg1);
+s32 ship_skill_compare_cost(ShipSkillCompareCostUnk *arg0, ShipSkillCompareCostUnk *arg1);
 s32 ship_skill_collect_learned_sorted(u8 *out, s8 *mask, s32 kind);
 void ship_skill_menu_build_rows(s32 context, s32 sign, s8 *slots);
 s32 ship_command_menu_skill(SkillMenu *menu);
-s32 ship_command_page_enter_4(Unk80139A94 *arg0);
+s32 ship_command_page_enter_4(ShipCommandPageEnter4Unk *arg0);
 s32 ship_command_menu_special_target(Payload *payload);
-s32 ship_command_page_enter_6(Unk80139A94 *arg0);
+s32 ship_command_page_enter_6(ShipCommandPageEnter4Unk *arg0);
 void ship_command_entry_clear(s32 arg0);
 void ship_command_record_kind4_range(int first, int second, int value, int mode);
 s32 ship_command_bound_selection(s32 slot, s32 start, s32 value, s32 adjustment, s32 budget);
 int ship_command_adjust_value_by_pad(int first, int second, int value, int mode);
-void ship_party_member_show_name(Fn8013A818Member *member);
+void ship_party_member_show_name(ShipPartyMemberShowNameMember *member);
 void ship_menu_fill_member_lists(s32 limit);
 s32 ship_command_menu_special_move(Menu *menu);
-s32 ship_command_page_enter_3(Unk80139A94 *arg0);
+s32 ship_command_page_enter_3(ShipCommandPageEnter4Unk *arg0);
 void ship_command_record_kind3(int arg0, int arg1);
-s32 ship_command_menu_pick_slot_kind3(Fn8013D430Menu *menu);
-s32 ship_command_page_enter_2(Unk80139A94 *arg0);
+s32 ship_command_menu_pick_slot_kind3(ShipCommandMenuPickSlotKind3Menu *menu);
+s32 ship_command_page_enter_2(ShipCommandPageEnter4Unk *arg0);
 s32 ship_item_usable_index(s32 mode, Item *items, s32 index);
 void ship_item_record_placement(void *column, void *row, s32 kind, s8 *values, s32 index);
 s32 ship_item_list_mode_find_usable(s32 value, s32 arg1);
@@ -1846,18 +1802,18 @@ s32 ship_item_list_mode_step(s32 value);
 s32 ship_item_list_mode_first_usable(void);
 int ship_item_page_wrap(int arg0, int index);
 s32 ship_item_page_step(s32 first, s32 value);
-void ship_item_menu_cursor_step(Fn8013DC34Menu *menu);
+void ship_item_menu_cursor_step(ShipItemMenuCursorStepMenu *menu);
 s32 ship_item_page_collect(s8 *output, s32 mode, s32 page);
 void ship_item_menu_build_rows(s32 mode, int page_wide, s8 *slots);
 s32 ship_item_page_count(s32 mode);
 s32 ship_item_count_usable(s32 mode);
 s32 ship_item_lists_available_flags(void);
 void ship_item_menu_publish(s32 arg0, s32 arg1, s32 arg2, void *arg3);
-s32 ship_command_menu_item(Fn8013ED9CMenu *menu);
-s32 ship_command_page_enter_1(Unk80139A94 *arg0);
+s32 ship_command_menu_item(ShipCommandMenuItemMenu *menu);
+s32 ship_command_page_enter_1(ShipCommandPageEnter4Unk *arg0);
 void ship_command_record_kind0(int arg0, int arg1);
-s32 ship_command_page_update_0(Unk8013F664 *arg0);
-s32 ship_command_page_enter_0(Unk80139A94 *arg0);
+s32 ship_command_page_update_0(ShipCommandPageUpdate0Unk *arg0);
+s32 ship_command_page_enter_0(ShipCommandPageEnter4Unk *arg0);
 void ship_command_slot_clear(s32 arg0);
 void ship_command_column_apply_and_replay(u8 *state);
 void ship_command_availability_mask(s32 row, s32 selection);
@@ -1870,21 +1826,21 @@ void ship_command_window_mark_target_cells(void);
 void ship_command_window_init(s32 column_count, s32 row_count);
 void ship_command_menu_open_at_first_free(s32 kind);
 void ship_command_records_decode(void *arg0, s32 arg1, u32 *arg2, u32 *arg3);
-void ship_party_column_open_page(Fn80140A14Menu *menu);
+void ship_party_column_open_page(ShipPartyColumnOpenPageMenu *menu);
 s32 ship_member4_second_kind_available(void);
 s32 ship_value_meets_threshold(s32 arg0);
 int ship_slots_either_positive(void);
 s32 ship_command_list_clamp_cursor(s32 count, s32 step);
 s32 ship_list_cursor_step(s32 value);
-int ship_command_list_cursor_step(Fn80141390State *state);
-void ship_command_column_countdown_step(Fn801415C4State *state);
+int ship_command_list_cursor_step(ShipCommandListCursorStepState *state);
+void ship_command_column_countdown_step(ShipCommandColumnCountdownStepState *state);
 void ship_command_entry_menu(void);
 void ship_party_menu_drop_list_task(void);
 void ship_party_menu_rows(void);
 void ship_state_pair_publish(u32 first, u32 second);
 void ship_menu_record_reset(void);
 void ship_party_menu_close(void);
-void ship_party_menu_open(Handle80142F88 *handle);
+void ship_party_menu_open(ShipPartyMenuCloseHandle *handle);
 void ship_party_menu_reset(void);
 int ship_bonus_condition_flag_42d(void);
 int ship_bonus_condition_flag_42e(void);
@@ -1903,7 +1859,7 @@ s32 ship_apply_slot_score(s32 slot, s32 side);
 void ship_deal_next_card(ShipTableCard *card, s32 slot);
 void ship_round_pull_pending_records(void);
 void ship_battle_end_round(void);
-void ship_timed_effects_step(Fn80144A7CState *state, int mode);
+void ship_timed_effects_step(ShipTimedEffectsStepState *state, int mode);
 void ship_resolve_slot_after_play(s32 slot, s32 side);
 void ship_clock_update_callback_empty(void);
 void ship_battle_apply_result(void);
@@ -1930,9 +1886,9 @@ void ship_record_apply_extent_delta(void *unused, int index);
 void ship_record_add_selector_amount(s8* selector, s32 index, s32 amount);
 void ship_selector_table_destination(s8 *selector, s32 index);
 void ship_card_effect_store_deficit(s8* selector, s32 index);
-void ship_card_apply_stat(Fn80147054Action *action);
+void ship_card_apply_stat(ShipCardApplyStatAction *action);
 void ship_card_apply_spirit_cost(s8 *card);
-void ship_card_apply_pool_doubling(Fn80147600Card *card);
+void ship_card_apply_pool_doubling(ShipCardApplyPoolDoublingCard *card);
 void ship_card_apply_weakening(s8 *record);
 void ship_card_effect_15_empty(void);
 s16 ship_card_score_clash(ShipTableRow *object);
@@ -1955,11 +1911,11 @@ void ship_clock_resume(void);
 void ship_party_menu_enter_once(void);
 void ship_scene_bind_camera_path_ships(unsigned int ship_id_a, unsigned int ship_id_b);
 void ship_link_to_route(u32 first_id, u32 second_id);
-void ship_script_copy_byte_pairs(Fn80148464Values *values);
+void ship_script_copy_byte_pairs(ShipScriptCopyBytePairsValues *values);
 void ship_route_commit_selection(void);
 void ship_route_selection_begin(s32 value);
 void ship_script_place_enemy_action(s32 index, s32 kind, s32 mode, s32 value, s32 extent);
-void ship_script_publish_parameter_record(Fn80148954Values *values);
+void ship_script_publish_parameter_record(ShipScriptPublishParameterRecordValues *values);
 void ship_route_entries_allocate(s32 index);
 void ship_route_entry_init_state(s32 value);
 void ship_route_entries_free(void);
@@ -1970,10 +1926,10 @@ void ship_node_destroy_chain(CleanupNode *obj);
 void ship_shared_table_release(void);
 void ship_shared_table_allocate(void);
 void ship_shared_table_release_finished(void);
-void ship_sequence_task(Fn801491CCObject *object);
+void ship_sequence_task(ShipSequenceTaskObject *object);
 s32 ship_actor_create_script_state(SkiesTask *task);
-void ship_sequence_start_ships(Fn801497CCOwner *owner);
-s32 ship_sequence_advance_ships(Fn80149870Owner *owner, s32 arg1);
+void ship_sequence_start_ships(ShipSequenceStartShipsOwner *owner);
+s32 ship_sequence_advance_ships(ShipSequenceAdvanceShipsOwner *owner, s32 arg1);
 
 /* --- 0x8013360C: draw up to three state icons of the menu panel --- */
 
@@ -1992,7 +1948,7 @@ void ship_menu_panel_draw_state_icons(void) {
     s32 coordinate;
     s32 i;
     s32 state;
-    Fn8013360CArg arg;
+    ShipMenuPanelDrawStateIconsArg arg;
 
     coordinate = 0x86;
     object_offset = 0;
@@ -2016,8 +1972,8 @@ void ship_menu_panel_draw_state_icons(void) {
         }
 
         if (arg.list != 0) {
-            ((Fn8013360CObject *)arg.list)->field14 = (f32)coordinate;
-            ((Fn8013360CObject *)arg.list)->field18 = 258.0f;
+            ((ShipMenuPanelDrawStateIconsObject *)arg.list)->field14 = (f32)coordinate;
+            ((ShipMenuPanelDrawStateIconsObject *)arg.list)->field18 = 258.0f;
             arg.field04 = -1.298f;
             arg.field08 = 1.0f;
             arg.flags = 0;
@@ -2049,12 +2005,12 @@ void ship_menu_panel_draw_state_icons(void) {
  */
 
 void ship_menu_panel_draw_numbers(void) {
-    Fn80133750Arg arg;
+    ShipMenuPanelDrawNumbersArg arg;
     f32 saved;
 
     arg.x = 0x37;
     arg.y = 0xC6;
-    arg.value = (*(Fn80133750State * *)&ship_menu_panel)->field24->field04;
+    arg.value = (*(ShipMenuPanelDrawNumbersState * *)&ship_menu_panel)->field24->field04;
     arg.scale = -1.2989999f;
     arg.zero = 1.0f;
     arg.color = -0x373738;
@@ -2062,7 +2018,7 @@ void ship_menu_panel_draw_numbers(void) {
 
     arg.x = 0x70;
     arg.y = 0xC6;
-    arg.value = (*(Fn80133750State * *)&ship_menu_panel)->field24->field08;
+    arg.value = (*(ShipMenuPanelDrawNumbersState * *)&ship_menu_panel)->field24->field08;
     arg.scale = -1.2989999f;
     arg.zero = 1.0f;
     arg.color = -0x373738;
@@ -2070,7 +2026,7 @@ void ship_menu_panel_draw_numbers(void) {
 
     arg.x = 0x94;
     arg.y = 0xC6;
-    arg.value = (*(Fn80133750State * *)&ship_menu_panel)->field24->field0C;
+    arg.value = (*(ShipMenuPanelDrawNumbersState * *)&ship_menu_panel)->field24->field0C;
     arg.scale = -1.2989999f;
     arg.zero = 1.0f;
     arg.color = -0x373738;
@@ -2078,18 +2034,18 @@ void ship_menu_panel_draw_numbers(void) {
 
     arg.x = 0x67;
     arg.y = 0xFF;
-    arg.value = (*(Fn80133750State * *)&ship_menu_panel)->field24->field10;
+    arg.value = (*(ShipMenuPanelDrawNumbersState * *)&ship_menu_panel)->field24->field10;
     arg.scale = -1.2989999f;
     arg.zero = 1.0f;
     arg.color = -0x373738;
     ship_draw_right_aligned_number(&arg, 0xC);
 
-    if ((*(Fn80133750State * *)&ship_menu_panel)->field24->field18 != 0) {
+    if ((*(ShipMenuPanelDrawNumbersState * *)&ship_menu_panel)->field24->field18 != 0) {
         saved = text_style_get_depth();
         text_style_set_depth(-1.2989999f);
         text_colour_stack_push();
         text_style_set_colour(-0x373738);
-        text_queue_at_position(0x15, 0xE1, HOST((*(Fn80133750State * *)&ship_menu_panel)->field24->field18));
+        text_queue_at_position(0x15, 0xE1, HOST((*(ShipMenuPanelDrawNumbersState * *)&ship_menu_panel)->field24->field18));
         text_colour_stack_pop(1);
         text_style_set_depth(saved);
     }
@@ -2097,7 +2053,7 @@ void ship_menu_panel_draw_numbers(void) {
 
 /* --- 0x80133900: draw the results panel's groups and gauge --- */
 
-#define CHILD(list) ((Fn80133900Child *)HOST(((Fn80133900Object *)(list))->child_04))
+#define CHILD(list) ((ShipResultsPanelDrawChild *)HOST(((ShipResultsPanelDrawObject *)(list))->child_04))
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 /*
@@ -2122,16 +2078,16 @@ static inline u32 fn_80133900_pack(const u8 *bytes)
 void ship_results_panel_draw(void)
 {
     u8 bytes[4];
-    Fn8013360CArg arg;
-    Fn80133900Object *object;
-    Fn80133900Progress *progress;
+    ShipMenuPanelDrawStateIconsArg arg;
+    ShipResultsPanelDrawObject *object;
+    ShipResultsPanelDrawProgress *progress;
     f32 ratio;
     s32 offset;
     s32 i;
 
     for (i = 0, offset = 0; i < 11; i++, offset += 4) {
         if (i >= 0 && i < 7) {
-            arg.list = HOST(*(GuestPtr *)((u8 *)(*(Fn80133900State * *)&ship_menu_panel)->records_28 + offset));
+            arg.list = HOST(*(GuestPtr *)((u8 *)(*(ShipResultsPanelDrawState * *)&ship_menu_panel)->records_28 + offset));
             arg.field04 = 0.0001f * (f32)i + -1.3f;
             arg.field08 = 1.0f;
             arg.flags = 0;
@@ -2139,9 +2095,9 @@ void ship_results_panel_draw(void)
             arg.field14 = 1.0f;
             arg.field18 = 1.0f;
         } else if (i == 10) {
-            progress = (*(Fn80133900State * *)&ship_menu_panel)->progress_24;
+            progress = (*(ShipResultsPanelDrawState * *)&ship_menu_panel)->progress_24;
             ratio = (f32)progress->current_10 / (f32)progress->total_14;
-            arg.list = HOST(*(GuestPtr *)((u8 *)(*(Fn80133900State * *)&ship_menu_panel)->records_28 + offset));
+            arg.list = HOST(*(GuestPtr *)((u8 *)(*(ShipResultsPanelDrawState * *)&ship_menu_panel)->records_28 + offset));
             object = arg.list;
             CHILD(object)->height_0C = 80.0f * ratio + CHILD(object)->base_04;
             packed_colour_scale_bytes(CHILD(arg.list)->color_14, bytes, 1.0f, 1.0f);
@@ -2164,7 +2120,7 @@ void ship_results_panel_draw(void)
             arg.field14 = 1.0f;
             arg.field18 = 1.0f;
         } else {
-            arg.list = HOST(*(GuestPtr *)((u8 *)(*(Fn80133900State * *)&ship_menu_panel)->records_28 + offset));
+            arg.list = HOST(*(GuestPtr *)((u8 *)(*(ShipResultsPanelDrawState * *)&ship_menu_panel)->records_28 + offset));
             arg.field04 = 0.0001f * (f32)i + -1.3f;
             arg.field08 = 1.0f;
             arg.flags = 0;
@@ -2354,16 +2310,16 @@ void *ship_menu_digit_resource(int index_wide)
  * Side effects: writes game_progress.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_summary_restore_lists(Fn80134754Source *source)
+void ship_summary_restore_lists(ShipSummaryRestoreListsSource *source)
 {
-    Fn80134754State *state;
+    ShipSummaryRestoreListsState *state;
     s32 i;
     s32 j;
 
     if (source == 0) {
         return;
     }
-    state = &(*(Fn80134754Game *)&game_progress).state_328;
+    state = &(*(ShipSummaryRestoreListsGame *)&game_progress).state_328;
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 8; j++) {
             state->grid_3EC[i][j].value_00 = source->grid_0E[i][j].value_00;
@@ -2392,8 +2348,8 @@ void ship_summary_restore_lists(Fn80134754Source *source)
  */
 void ship_summary_write_back_party(void)
 {
-    Fn80134900State *state = &shared_party_record;
-    Fn80134900Slot *slot;
+    ShipSummaryWriteBackPartyState *state = &shared_party_record;
+    ShipSummaryWriteBackPartySlot *slot;
     s8 *record;
     s32 i;
 
@@ -2421,7 +2377,7 @@ void ship_summary_write_back_party(void)
 
 /* Ship template table (.rodata; const as in accepted ship_apply_slot_score). */
 
-static inline void clear_part(Fn80134A3CPart *part)
+static inline void clear_part(ShipRecordInitFromTemplatePart *part)
 {
     if (part != 0) {
         memset(part, 0, 0x11);
@@ -2438,7 +2394,7 @@ static inline void clear_part(Fn80134A3CPart *part)
     }
 }
 
-static inline void init_parts(Fn80134A3CPart *parts, const EnemyShipWeapon *sources, const u8 **entries)
+static inline void init_parts(ShipRecordInitFromTemplatePart *parts, const EnemyShipWeapon *sources, const u8 **entries)
 {
     s32 i;
 
@@ -2465,7 +2421,7 @@ static inline void init_parts(Fn80134A3CPart *parts, const EnemyShipWeapon *sour
  * Side effects: writes the record.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_record_init_from_template(Fn80134A3CCard *card, s32 id)
+void ship_record_init_from_template(ShipRecordInitFromTemplateCard *card, s32 id)
 {
     const EnemyShip *source;
     s32 value;
@@ -2532,7 +2488,7 @@ void ship_record_init_from_template(Fn80134A3CCard *card, s32 id)
  * Side effects: writes the descriptor.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_descriptor_init(Fn80134C24Destination *destination,
+void ship_descriptor_init(ShipDescriptorInitDestination *destination,
                  const EnemyShipWeapon *source,
                  const u8 *text)
 {
@@ -2592,9 +2548,9 @@ void ship_descriptor_init(Fn80134C24Destination *destination,
  * Side effects: writes the card.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_weapon_info_fill(Fn80134D1CInfo *info, Fn80134D1CMember *member, void *party, s32 slot)
+void ship_weapon_info_fill(ShipWeaponInfoFillInfo *info, ShipWeaponInfoFillMember *member, void *party, s32 slot)
 {
-    const Fn80134D1CEquipment *equipment;
+    const ShipWeaponInfoFillEquipment *equipment;
     s16 id;
 
     if (info == 0) {
@@ -2631,7 +2587,7 @@ void ship_weapon_info_fill(Fn80134D1CInfo *info, Fn80134D1CMember *member, void 
 
 /* --- 0x80134E7C: initialise the party ship's stats from the active configuration --- */
 
-static inline void initialize_base_stats(Fn80134E7CCard *card, s8 *state, s8 *selectors)
+static inline void initialize_base_stats(ShipPartyShipInitFromConfigCard *card, s8 *state, s8 *selectors)
 {
     words_copy_block(card, state + 2, 0x11);
     card->id_11 = state[0];
@@ -2645,10 +2601,10 @@ static inline void initialize_base_stats(Fn80134E7CCard *card, s8 *state, s8 *se
     card->defenseBonus_26 = 0;
 }
 
-static inline void initialize_remaining_fields(Fn80134E7CCard *card, s8 *state, s8 *selectors)
+static inline void initialize_remaining_fields(ShipPartyShipInitFromConfigCard *card, s8 *state, s8 *selectors)
 {
     s8 *sel;
-    Fn80134E7CPart *part;
+    ShipPartyShipInitFromConfigPart *part;
     s32 n;
     u32 bit;
     s32 value;
@@ -2690,7 +2646,7 @@ static inline void initialize_remaining_fields(Fn80134E7CCard *card, s8 *state, 
  * Side effects: writes the record.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_party_ship_init_from_config(Fn80134E7CCard *card)
+void ship_party_ship_init_from_config(ShipPartyShipInitFromConfigCard *card)
 {
     s32 i;
     u8 *cursor;
@@ -2731,11 +2687,11 @@ void ship_party_ship_init_from_config(Fn80134E7CCard *card)
  * Side effects: writes the summary.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_summary_snapshot(Fn8013506CSummary *summary)
+void ship_summary_snapshot(ShipSummarySnapshotSummary *summary)
 {
     s8 selectors[0x18];
     s8 *party;
-    Fn8013506CState *state;
+    ShipSummarySnapshotState *state;
     s32 value;
     u32 i;
     s32 j;
@@ -2743,9 +2699,9 @@ void ship_summary_snapshot(Fn8013506CSummary *summary)
     if (summary == 0) {
         return;
     }
-    party = (s8 *)&(*(Fn8013506CGame *)&game_progress) + 0x1568;
-    state = &(*(Fn8013506CGame *)&game_progress).state_328;
-    if ((*(Fn8013506CGame *)&game_progress).party_1568[0] < 0) {
+    party = (s8 *)&(*(ShipSummarySnapshotGame *)&game_progress) + 0x1568;
+    state = &(*(ShipSummarySnapshotGame *)&game_progress).state_328;
+    if ((*(ShipSummarySnapshotGame *)&game_progress).party_1568[0] < 0) {
         party = 0;
     }
     ship_stats_active_selectors(selectors);
@@ -2753,7 +2709,7 @@ void ship_summary_snapshot(Fn8013506CSummary *summary)
     summary->head_00[1] = state->head_00[1];
     summary->head_00[2] = state->head_00[2];
     summary->head_00[3] = state->head_00[3];
-    summary->level_04 = (*(Fn8013506CGame *)&game_progress).state_328.level_20;
+    summary->level_04 = (*(ShipSummarySnapshotGame *)&game_progress).state_328.level_20;
     summary->hp_06 = party_derived_stats.hpBase_2D0;
     summary->hp_06 += ship_stats_value_18_capped_99(party, selectors);
     if (summary->hp_06 >= 0x63) {
@@ -2792,7 +2748,7 @@ void ship_summary_snapshot(Fn8013506CSummary *summary)
  * Side effects: writes the output.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_summary_member_copy(Fn80135290Output *output, s32 index, s32 value)
+void ship_summary_member_copy(ShipSummaryMemberCopyOutput *output, s32 index, s32 value)
 {
     s32 record_index;
     u8 *record;
@@ -2847,7 +2803,7 @@ void ship_summary_member_copy(Fn80135290Output *output, s32 index, s32 value)
  */
 void ship_summary_refresh_records(void)
 {
-    Fn801353A8Selection selection;
+    ShipSummaryRefreshRecordsSelection selection;
     s32 index;
     u8 *records;
     u8 *state;
@@ -2979,7 +2935,7 @@ u8 *ship_party_record(void) {
  * Side effects: writes the task.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_resource_transfer_task(Fn801355A4State *arg0)
+void ship_resource_transfer_task(ShipResourceTransferTaskState *arg0)
 {
     u32 high_b[8];
     u32 high_a[8];
@@ -2989,7 +2945,7 @@ void ship_resource_transfer_task(Fn801355A4State *arg0)
     s32 count;
     u32 timer;
     u8 *base;
-    Fn801355A4CallState call_state;
+    ShipResourceTransferTaskCallState call_state;
 
     if (arg0 == 0) {
         return;
@@ -3270,12 +3226,12 @@ static inline s32 party_count_80135BE8(void)
  */
 int ship_command_selection_adjust_endpoint(int first, int row, int column, int fallback)
 {
-    Fn80131658Command mark_result;
-    Fn80131658Command clear_initial_first;
-    Fn80131658Command clear_initial_last;
-    Fn80131658Command clear_current_first;
-    Fn80131658Command clear_current_last;
-    Fn80131658Command mark_initial;
+    ShipChoiceGridSetSlotAndRowCommand mark_result;
+    ShipChoiceGridSetSlotAndRowCommand clear_initial_first;
+    ShipChoiceGridSetSlotAndRowCommand clear_initial_last;
+    ShipChoiceGridSetSlotAndRowCommand clear_current_first;
+    ShipChoiceGridSetSlotAndRowCommand clear_current_last;
+    ShipChoiceGridSetSlotAndRowCommand mark_initial;
     int value;
     int flags;
     int mode;
@@ -3368,7 +3324,7 @@ int ship_command_selection_adjust_endpoint(int first, int row, int column, int f
 
 /* --- 0x80135EBC: move the target cursor --- */
 
-static inline void mark_current(Fn80131658Command *command, int row_wide, int column)
+static inline void mark_current(ShipChoiceGridSetSlotAndRowCommand *command, int row_wide, int column)
 { s8 row = (s8)row_wide; /* skies: narrowed on entry, as on PowerPC */
     command->row = row;
     command->column = column;
@@ -3394,13 +3350,13 @@ static inline void mark_current(Fn80131658Command *command, int row_wide, int co
  * Side effects: writes the state and cells.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_target_cursor_move(Fn80135EBCState *state)
+void ship_target_cursor_move(ShipTargetCursorMoveState *state)
 {
-    Fn80131658Command final_command;
-    Fn80131658Command first_command;
-    Fn80131658Command second_command;
-    Fn80131658Command third_command;
-    Fn80131658Command fourth_command;
+    ShipChoiceGridSetSlotAndRowCommand final_command;
+    ShipChoiceGridSetSlotAndRowCommand first_command;
+    ShipChoiceGridSetSlotAndRowCommand second_command;
+    ShipChoiceGridSetSlotAndRowCommand third_command;
+    ShipChoiceGridSetSlotAndRowCommand fourth_command;
     s32 current;
     s32 column;
     s32 next;
@@ -3530,10 +3486,10 @@ void ship_target_cursor_move(Fn80135EBCState *state)
  * Confirmed: read from the decompiled source; not traced in a run
  */
 int ship_command_columns_init_range(int first, int row, int column, int last_row, int mode) {
-    Fn80131658Command fourth_command;
-    Fn80131658Command first_command;
-    Fn80131658Command second_command;
-    Fn80131658Command third_command;
+    ShipChoiceGridSetSlotAndRowCommand fourth_command;
+    ShipChoiceGridSetSlotAndRowCommand first_command;
+    ShipChoiceGridSetSlotAndRowCommand second_command;
+    ShipChoiceGridSetSlotAndRowCommand third_command;
     int result;
     int value;
     int current;
@@ -3602,7 +3558,7 @@ int ship_command_columns_init_range(int first, int row, int column, int last_row
 
 /* Item-menu cursor state: rows cursor_08..last_09 of column_02 are marked. */
 
-static inline void set_mark(Fn80131658Command *command, int row_wide, s32 column, int slot_wide, int value_wide, int row_value_wide)
+static inline void set_mark(ShipChoiceGridSetSlotAndRowCommand *command, int row_wide, s32 column, int slot_wide, int value_wide, int row_value_wide)
 { s8 row = (s8)row_wide; s8 slot = (s8)slot_wide; s8 value = (s8)value_wide; s8 row_value = (s8)row_value_wide; /* skies: narrowed on entry, as on PowerPC */
     command->row = row;
     command->column = (s8)column;
@@ -3623,11 +3579,11 @@ static inline void set_mark(Fn80131658Command *command, int row_wide, s32 column
  * Side effects: writes the menu and cells.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_target_cursor_move_variant(Fn80136320Menu *menu)
+void ship_target_cursor_move_variant(ShipTargetCursorMoveVariantMenu *menu)
 {
-    Fn80131658Command mark;
-    Fn80131658Command clear_first;
-    Fn80131658Command clear_last;
+    ShipChoiceGridSetSlotAndRowCommand mark;
+    ShipChoiceGridSetSlotAndRowCommand clear_first;
+    ShipChoiceGridSetSlotAndRowCommand clear_last;
     s32 row;
     s32 column;
     s32 last;
@@ -3809,9 +3765,9 @@ static inline int input_direction(void)
  */
 int ship_party_row_cursor_step(int current, int column, int kind, int member, int marker)
 {
-    Fn80131658Command mark_result;
-    Fn80131658Command clear_first;
-    Fn80131658Command clear_last;
+    ShipChoiceGridSetSlotAndRowCommand mark_result;
+    ShipChoiceGridSetSlotAndRowCommand clear_first;
+    ShipChoiceGridSetSlotAndRowCommand clear_last;
     int result;
     int count;
 
@@ -3846,19 +3802,19 @@ int ship_party_row_cursor_step(int current, int column, int kind, int member, in
 /* --- 0x80136848: move a party slot's kind-4 command into a reserve slot --- */
 
 /* Accepted ship_command_slot_clear body: clear slot `slot` (-4..3) to -1. */
-static inline void clear_slot(s32 arg0) {
+static inline void clear_slot(s32 target) {
     s32 offset;
     s32 value;
 
-    if (arg0 < -4) {
+    if (target < -4) {
         return;
     }
 
-    if (arg0 >= 4) {
+    if (target >= 4) {
         return;
     }
 
-    offset = arg0 * 5;
+    offset = target * 5;
     value = -1;
     ((s8 *)&ship_command_window)[offset + 0x14] = value;
     ((s8 *)&ship_command_window)[offset + 0x15] = value;
@@ -4253,7 +4209,7 @@ int ship_option_select_and_navigate(int current, int column, s8 *values, int ind
 
 static inline s32 fn_801370B0_item_enabled(s32 index)
 {
-    Fn801370B0Query query;
+    ShipOptionMenuNavigateQuery query;
     s32 valid;
 
     query.enabled = 0;
@@ -4281,7 +4237,7 @@ static inline s32 wrap_slot(s32 cursor)
     return cursor;
 }
 
-static inline s32 find_slot(Fn801370B0Menu *menu, s32 cursor, s32 step)
+static inline s32 find_slot(ShipOptionMenuNavigateMenu *menu, s32 cursor, s32 step)
 {
     s32 i;
 
@@ -4294,7 +4250,7 @@ static inline s32 find_slot(Fn801370B0Menu *menu, s32 cursor, s32 step)
     return cursor;
 }
 
-static inline s32 next_cursor(Fn801370B0Menu *menu)
+static inline s32 next_cursor(ShipOptionMenuNavigateMenu *menu)
 {
     s32 direction;
     s32 cursor;
@@ -4302,10 +4258,10 @@ static inline s32 next_cursor(Fn801370B0Menu *menu)
 
     direction = 0;
     cursor = menu->cursor_07;
-    if ((((Fn801370B0Record *)&lbl_8030A6D4)[active_pad_index].buttons_0C & 8) != 0) {
+    if ((((ShipOptionMenuNavigateRecord *)&lbl_8030A6D4)[active_pad_index].buttons_0C & 8) != 0) {
         direction = -1;
     }
-    if ((((Fn801370B0Record *)&lbl_8030A6D4)[active_pad_index].buttons_0C & 4) != 0) {
+    if ((((ShipOptionMenuNavigateRecord *)&lbl_8030A6D4)[active_pad_index].buttons_0C & 4) != 0) {
         direction++;
     }
     cursor = wrap_slot(cursor + direction);
@@ -4317,7 +4273,7 @@ static inline s32 next_cursor(Fn801370B0Menu *menu)
     return cursor;
 }
 
-static inline s32 next_page(Fn801370B0Menu *menu)
+static inline s32 next_page(ShipOptionMenuNavigateMenu *menu)
 {
     s32 direction;
     s32 current;
@@ -4329,10 +4285,10 @@ static inline s32 next_page(Fn801370B0Menu *menu)
 
     direction = 0;
     current = menu->page_06;
-    if ((((Fn801370B0Record *)&lbl_8030A6D4)[active_pad_index].buttons_0C & 1) != 0) {
+    if ((((ShipOptionMenuNavigateRecord *)&lbl_8030A6D4)[active_pad_index].buttons_0C & 1) != 0) {
         direction = -1;
     }
-    if ((((Fn801370B0Record *)&lbl_8030A6D4)[active_pad_index].buttons_0C & 2) != 0) {
+    if ((((ShipOptionMenuNavigateRecord *)&lbl_8030A6D4)[active_pad_index].buttons_0C & 2) != 0) {
         direction++;
     }
     count = 0;
@@ -4367,7 +4323,7 @@ static inline s32 next_page(Fn801370B0Menu *menu)
  * Side effects: writes the menu.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_option_menu_navigate(Fn801370B0Menu *menu)
+void ship_option_menu_navigate(ShipOptionMenuNavigateMenu *menu)
 {
     s32 cursor;
     s32 page;
@@ -4425,7 +4381,7 @@ s32 ship_option_page_collect(s8 *output, s32 page)
         remaining = page * 6;
         index = 0;
         while (index < 0x16 && remaining > 0) {
-            Fn801370B0Query query;
+            ShipOptionMenuNavigateQuery query;
 
             query.enabled = 0;
             query.state = ship_party_record() + 0x238;
@@ -4447,7 +4403,7 @@ s32 ship_option_page_collect(s8 *output, s32 page)
 
         count = 0;
         while (index < 0x16 && count < 6) {
-            Fn801370B0Query query;
+            ShipOptionMenuNavigateQuery query;
 
             query.enabled = 0;
             query.state = ship_party_record() + 0x238;
@@ -4590,11 +4546,11 @@ static inline s32 option_valid(s32 value)
 
 static inline s32 option_owned(s32 value)
 {
-    Availability801377C0 *availability;
+    ShipCommandMenuOptionAvailability *availability;
     s32 owned;
 
     owned = 0;
-    availability = (Availability801377C0 *)(ship_party_record() + 0x238);
+    availability = (ShipCommandMenuOptionAvailability *)(ship_party_record() + 0x238);
     if (availability != 0) {
         if (option_valid(value) != 0) {
             owned = (availability->mask & (1 << value)) != 0;
@@ -4632,7 +4588,7 @@ static inline s32 page_count(void)
     return pages;
 }
 
-static inline s32 selection_owned(MenuState801377C0 *data)
+static inline s32 selection_owned(ShipCommandMenuOptionMenuState *data)
 {
     s32 available;
     s32 value;
@@ -4658,7 +4614,7 @@ static inline s32 definition_cost(CrewRecord *definition)
     return cost;
 }
 
-static inline s32 selection_cost(MenuState801377C0 *data)
+static inline s32 selection_cost(ShipCommandMenuOptionMenuState *data)
 {
     CrewRecord *definitions;
     s32 cost;
@@ -4695,7 +4651,7 @@ static inline s32 party_size(void)
     return party_count_801377C0();
 }
 
-static inline void hide_details(MenuState801377C0 *data)
+static inline void hide_details(ShipCommandMenuOptionMenuState *data)
 {
     if (data != 0) {
         data->active = 0;
@@ -4703,7 +4659,7 @@ static inline void hide_details(MenuState801377C0 *data)
     ship_name_caption_set_hidden(1);
 }
 
-static inline void show_details(MenuState801377C0 *data)
+static inline void show_details(ShipCommandMenuOptionMenuState *data)
 {
     s32 slot;
     s32 side;
@@ -4732,7 +4688,7 @@ static inline void show_details(MenuState801377C0 *data)
     ship_name_caption_set_hidden(0);
 }
 
-static inline s32 close_details(MenuState801377C0 *data)
+static inline s32 close_details(ShipCommandMenuOptionMenuState *data)
 {
     s32 closed;
 
@@ -4745,7 +4701,7 @@ static inline s32 close_details(MenuState801377C0 *data)
     return closed;
 }
 
-static inline s32 first_target(MenuState801377C0 *data, s32 option)
+static inline s32 first_target(ShipCommandMenuOptionMenuState *data, s32 option)
 {
     s32 count;
     s32 player;
@@ -4766,12 +4722,12 @@ static inline s32 first_target(MenuState801377C0 *data, s32 option)
     return value;
 }
 
-static inline void set_first_target(MenuState801377C0 *data, s32 option)
+static inline void set_first_target(ShipCommandMenuOptionMenuState *data, s32 option)
 {
     data->opponent = first_target(data, option);
 }
 
-static inline void show_list(MenuState801377C0 *data)
+static inline void show_list(ShipCommandMenuOptionMenuState *data)
 {
     s32 selected;
     s32 page;
@@ -4789,10 +4745,10 @@ static inline void show_list(MenuState801377C0 *data)
     ship_option_page_publish(amount, page, data->values);
 }
 
-static inline void reset_targets(MenuState801377C0 *data, s32 count)
+static inline void reset_targets(ShipCommandMenuOptionMenuState *data, s32 count)
 {
-    SelectionRequest801377C0 secondary;
-    SelectionRequest801377C0 primary;
+    ShipCommandMenuOptionSelectionRequest secondary;
+    ShipCommandMenuOptionSelectionRequest primary;
 
     if (data != 0) {
         s32 player;
@@ -4817,7 +4773,7 @@ static inline void reset_targets(MenuState801377C0 *data, s32 count)
     }
 }
 
-static inline void clear_targets(MenuState801377C0 *data)
+static inline void clear_targets(ShipCommandMenuOptionMenuState *data)
 {
     s32 count;
 
@@ -4836,7 +4792,7 @@ static inline void clear_targets(MenuState801377C0 *data)
  * Side effects: writes the menu and window.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-s32 ship_command_menu_option(MenuState801377C0 *data)
+s32 ship_command_menu_option(ShipCommandMenuOptionMenuState *data)
 {
     PadRecord *input;
     s32 option;
@@ -4971,7 +4927,7 @@ void ship_command_record_kind6(int arg0, int arg1) {
 
 /* --- 0x80138114: command menu: pick a party slot (kind 6) --- */
 
-static inline s32 first_free_slot(Fn80138114Menu *menu)
+static inline s32 first_free_slot(ShipCommandMenuPickSlotKind6Menu *menu)
 {
     s32 count;
     s32 slot;
@@ -5009,11 +4965,11 @@ static inline s32 first_free_slot(Fn80138114Menu *menu)
  * Side effects: writes the menu and window.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-s32 ship_command_menu_pick_slot_kind6(Fn80138114Menu *menu)
+s32 ship_command_menu_pick_slot_kind6(ShipCommandMenuPickSlotKind6Menu *menu)
 {
     s32 result;
-    Fn80131658Command clear_first;
-    Fn80131658Command clear_last;
+    ShipChoiceGridSetSlotAndRowCommand clear_first;
+    ShipChoiceGridSetSlotAndRowCommand clear_last;
 
     result = 0;
     switch (menu->state_01) {
@@ -5125,7 +5081,7 @@ static inline s8 *member_mask(s32 member)
     return mask;
 }
 
-static inline void move_column(Fn8013841CCursor *cursor, u32 repeat)
+static inline void move_column(ShipPartyGridCursorStepCursor *cursor, u32 repeat)
 {
     s32 column_step;
     s32 column;
@@ -5236,7 +5192,7 @@ static inline void move_column(Fn8013841CCursor *cursor, u32 repeat)
  * Side effects: writes the cursor.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_party_grid_cursor_step(Fn8013841CCursor *cursor, s32 unused, s32 arg2)
+void ship_party_grid_cursor_step(ShipPartyGridCursorStepCursor *cursor, s32 unused, s32 arg2)
 {
     s32 found;
     s32 t;
@@ -5250,7 +5206,7 @@ void ship_party_grid_cursor_step(Fn8013841CCursor *cursor, s32 unused, s32 arg2)
     if (cursor == 0) {
         return;
     }
-    repeat = ((Fn8013841CInput *)&lbl_8030A6D4)[active_pad_index].repeat_0C;
+    repeat = ((ShipPartyGridCursorStepInput *)&lbl_8030A6D4)[active_pad_index].repeat_0C;
     current = cursor->row_07;
     row_step = 0;
     if (repeat & 8) {
@@ -5389,7 +5345,7 @@ int ship_state_validate_six(int value) {
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 ship_skill_compare_cost(Unk80138920 *arg0, Unk80138920 *arg1) {
+s32 ship_skill_compare_cost(ShipSkillCompareCostUnk *arg0, ShipSkillCompareCostUnk *arg1) {
     s32 rhs = arg1->value;
     s32 lhs = arg0->value;
 
@@ -5410,8 +5366,8 @@ s32 ship_skill_compare_cost(Unk80138920 *arg0, Unk80138920 *arg1) {
  */
 s32 ship_skill_collect_learned_sorted(u8 *out, s8 *mask, s32 kind)
 {
-    Fn80138930Entry list[6];
-    Fn80138930Entry *entry;
+    ShipSkillCollectLearnedSortedEntry list[6];
+    ShipSkillCollectLearnedSortedEntry *entry;
     s32 count;
     s32 i;
     s32 found;
@@ -5475,16 +5431,16 @@ static inline s32 get_slot_80138ADC(s8 *slots, s32 index) {
 
 static inline s32 valid_entry_80138ADC(s32 index) { return index >= 0 && index < 0x24; }
 
-static inline Fn80138ADCSlot *get_items(void) {
-    Fn80138ADCSlot *items = 0;
+static inline ShipSkillMenuBuildRowsSlot *get_items(void) {
+    ShipSkillMenuBuildRowsSlot *items = 0;
     u8 *base = ship_party_record();
-    if (base != 0) items = (Fn80138ADCSlot *)(base + 0x14E);
+    if (base != 0) items = (ShipSkillMenuBuildRowsSlot *)(base + 0x14E);
     return items;
 }
 
 static inline s32 has_special(void) {
     s32 found = 0;
-    Fn80138ADCSlot *items = get_items();
+    ShipSkillMenuBuildRowsSlot *items = get_items();
     s32 i;
     if (items != 0) {
         for (i = 0; i < 30; i++) {
@@ -5863,8 +5819,8 @@ s32 ship_command_menu_skill(SkillMenu *menu)
     s32 result;
     s8 scan[6];
     s8 found[6];
-    Fn80131658Command clear_first;
-    Fn80131658Command clear_last;
+    ShipChoiceGridSetSlotAndRowCommand clear_first;
+    ShipChoiceGridSetSlotAndRowCommand clear_last;
 
     result = 0;
     switch (menu->state_01) {
@@ -6001,7 +5957,7 @@ s32 ship_command_menu_skill(SkillMenu *menu)
  * Side effects: writes the page.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 ship_command_page_enter_4(Unk80139A94 *arg0) {
+s32 ship_command_page_enter_4(ShipCommandPageEnter4Unk *arg0) {
     arg0->value = 0;
 
     return 2;
@@ -6140,8 +6096,8 @@ static inline void update_selection(Payload *payload)
 
 static inline void clear_markers(Payload *payload)
 {
-    Fn80131658Command clear_last;
-    Fn80131658Command clear_first;
+    ShipChoiceGridSetSlotAndRowCommand clear_last;
+    ShipChoiceGridSetSlotAndRowCommand clear_first;
     s32 column;
     s32 selected;
 
@@ -6296,7 +6252,7 @@ s32 ship_command_menu_special_target(Payload *payload)
  * Side effects: writes the page.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 ship_command_page_enter_6(Unk80139A94 *arg0) {
+s32 ship_command_page_enter_6(ShipCommandPageEnter4Unk *arg0) {
     arg0->value = 0;
 
     return 2;
@@ -6357,10 +6313,10 @@ void ship_command_record_kind4_range(int first, int second, int value, int mode)
     int state_mode;
     int valid;
     int command_value;
-    Fn80131658Command mode1_second_command;
-    Fn80131658Command mode2_second_command;
-    Fn80131658Command mode1_first_command;
-    Fn80131658Command mode2_first_command;
+    ShipChoiceGridSetSlotAndRowCommand mode1_second_command;
+    ShipChoiceGridSetSlotAndRowCommand mode2_second_command;
+    ShipChoiceGridSetSlotAndRowCommand mode1_first_command;
+    ShipChoiceGridSetSlotAndRowCommand mode2_first_command;
 
     ship_command_record_placement(first, second, 4, value, -1, mode);
     state = (s8 *)(ship_party_record() + 0x238);
@@ -6584,9 +6540,9 @@ int ship_command_adjust_value_by_pad(int first, int second, int value, int mode)
  * Side effects: writes the label.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_party_member_show_name(Fn8013A818Member *member)
+void ship_party_member_show_name(ShipPartyMemberShowNameMember *member)
 {
-    Fn8013A818Row *rows;
+    ShipPartyMemberShowNameRow *rows;
     s32 flag;
     s32 slot;
     char *text = 0;
@@ -6594,7 +6550,7 @@ void ship_party_member_show_name(Fn8013A818Member *member)
     s32 found;
     s32 index;
 
-    rows = (Fn8013A818Row *)(ship_party_record() + 0x298);
+    rows = (ShipPartyMemberShowNameRow *)(ship_party_record() + 0x298);
     if (member != 0 && rows != 0) {
         slot = member->slot_04;
         flag = slot >= 3;
@@ -6620,7 +6576,7 @@ void ship_party_member_show_name(Fn8013A818Member *member)
 static inline s32 party_count_8013A8FC(void)
 {
     s32 count = 0;
-    Fn8013A8FCParty *party = ((Fn8013A8FCParty * (*)(void))ship_party_record)();
+    ShipMenuFillMemberListsParty *party = ((ShipMenuFillMemberListsParty * (*)(void))ship_party_record)();
     if (party != 0) {
         for (count = 0; count < 4; count++) {
             if (party->order_000[count] < 0) {
@@ -6635,7 +6591,7 @@ static inline s32 member_selected(s32 index)
 {
     s32 selected = 0;
     s32 count = party_count_8013A8FC();
-    if (index >= 0 && index < count && ((Fn8013A8FCRecord * (*)(void))ship_weighted_record_slot_base)()[index].state_00 == 2) {
+    if (index >= 0 && index < count && ((ShipMenuFillMemberListsRecord * (*)(void))ship_weighted_record_slot_base)()[index].state_00 == 2) {
         selected = 1;
     }
     return selected;
@@ -6655,7 +6611,7 @@ static inline s32 any_selected(void)
     return found;
 }
 
-static inline void initialize_8013A8FC(Fn8013A8FCMember **entries, s8 *values, s8 *types, s8 *flags)
+static inline void initialize_8013A8FC(ShipMenuFillMemberListsMember **entries, s8 *values, s8 *types, s8 *flags)
 {
     s32 i;
     if (entries == 0) {
@@ -6678,7 +6634,7 @@ static inline void initialize_8013A8FC(Fn8013A8FCMember **entries, s8 *values, s
     }
 }
 
-static inline s32 member_valid(Fn8013A8FCRoster *roster, s32 index)
+static inline s32 member_valid(ShipMenuFillMemberListsRoster *roster, s32 index)
 {
     s32 valid = 0;
     if (roster != 0 && index >= 0 && index < 5 && roster->members_60[index].kind_14 >= 0) {
@@ -6687,7 +6643,7 @@ static inline s32 member_valid(Fn8013A8FCRoster *roster, s32 index)
     return valid;
 }
 
-static inline s32 member_kind(Fn8013A8FCRoster *roster, s32 index)
+static inline s32 member_kind(ShipMenuFillMemberListsRoster *roster, s32 index)
 {
     s32 kind = 4;
     if (member_valid(roster, index)) {
@@ -6696,7 +6652,7 @@ static inline s32 member_kind(Fn8013A8FCRoster *roster, s32 index)
     return kind;
 }
 
-static inline s32 get_value_8013A8FC(Fn8013A8FCMember *member)
+static inline s32 get_value_8013A8FC(ShipMenuFillMemberListsMember *member)
 {
     s32 value = 100;
     if (member) {
@@ -6708,7 +6664,7 @@ static inline s32 get_value_8013A8FC(Fn8013A8FCMember *member)
 static inline s32 rank_ready(void)
 {
     s32 ready = 0;
-    Fn8013A8FCRoster *roster = &((Fn8013A8FCParty * (*)(void))ship_party_record)()->roster_238;
+    ShipMenuFillMemberListsRoster *roster = &((ShipMenuFillMemberListsParty * (*)(void))ship_party_record)()->roster_238;
     if (roster != 0 && roster->rank_11 >= 2) {
         ready = 1;
     }
@@ -6746,16 +6702,16 @@ void ship_menu_fill_member_lists(s32 limit)
     s8 values[6];
     s8 types[6];
     s8 flags[6];
-    Fn8013A8FCMember *members;
-    Fn8013A8FCMember *member;
+    ShipMenuFillMemberListsMember *members;
+    ShipMenuFillMemberListsMember *member;
     s32 found;
-    Fn8013A8FCMember *entries[6];
-    Fn8013A8FCRoster *roster;
-    Fn8013A8FCParty *party;
+    ShipMenuFillMemberListsMember *entries[6];
+    ShipMenuFillMemberListsRoster *roster;
+    ShipMenuFillMemberListsParty *party;
     s32 mask;
     s32 type;
 
-    party = ((Fn8013A8FCParty * (*)(void))ship_party_record)();
+    party = ((ShipMenuFillMemberListsParty * (*)(void))ship_party_record)();
     roster = &party->roster_238;
     members = party->roster_238.members_60;
     found = any_selected();
@@ -6815,7 +6771,7 @@ void ship_menu_fill_member_lists(s32 limit)
 static inline s32 party_count_8013AD9C(void)
 {
     s32 count = 0;
-    Fn8013A8FCParty *party = ((Fn8013A8FCParty * (*)(void))ship_party_record)();
+    ShipMenuFillMemberListsParty *party = ((ShipMenuFillMemberListsParty * (*)(void))ship_party_record)();
     if (party != 0) {
         for (count = 0; count < 4; count++) {
             if (party->order_000[count] < 0) {
@@ -6829,9 +6785,9 @@ static inline s32 party_count_8013AD9C(void)
 static inline s32 member_kind_8013AD9C(s32 index)
 {
     s32 kind;
-    Fn8013A8FCRoster *roster;
+    ShipMenuFillMemberListsRoster *roster;
 
-    roster = &((Fn8013A8FCParty * (*)(void))ship_party_record)()->roster_238;
+    roster = &((ShipMenuFillMemberListsParty * (*)(void))ship_party_record)()->roster_238;
     kind = 4;
     if (member_valid(roster, index)) {
         kind = roster->members_60[index].kind_14;
@@ -6839,7 +6795,7 @@ static inline s32 member_kind_8013AD9C(s32 index)
     return kind;
 }
 
-static inline s32 get_value_8013AD9C(Fn8013A8FCMember *member)
+static inline s32 get_value_8013AD9C(ShipMenuFillMemberListsMember *member)
 {
     s32 value = 100;
     if (member) {
@@ -6851,7 +6807,7 @@ static inline s32 get_value_8013AD9C(Fn8013A8FCMember *member)
 static inline s32 member_cost_8013AD9C(s32 index)
 {
     s32 cost = 100;
-    Fn8013A8FCParty *party = ((Fn8013A8FCParty * (*)(void))ship_party_record)();
+    ShipMenuFillMemberListsParty *party = ((ShipMenuFillMemberListsParty * (*)(void))ship_party_record)();
     if (member_valid(&party->roster_238, index)) {
         cost = get_value_8013AD9C(&party->roster_238.members_60[index]);
     }
@@ -6906,7 +6862,7 @@ static inline s32 member_selected_8013AD9C(s32 index)
 {
     s32 selected = 0;
     s32 count = party_count_8013AD9C();
-    if (index >= 0 && index < count && ((Fn8013A8FCRecord * (*)(void))ship_weighted_record_slot_base)()[index].state_00 == 2) {
+    if (index >= 0 && index < count && ((ShipMenuFillMemberListsRecord * (*)(void))ship_weighted_record_slot_base)()[index].state_00 == 2) {
         selected = 1;
     }
     return selected;
@@ -6919,7 +6875,7 @@ static inline s32 menu_kind(Menu *menu)
 
 static inline s32 menu_member_valid(Menu *menu)
 {
-    return member_valid(&((Fn8013A8FCParty * (*)(void))ship_party_record)()->roster_238, menu->slot_04);
+    return member_valid(&((ShipMenuFillMemberListsParty * (*)(void))ship_party_record)()->roster_238, menu->slot_04);
 }
 
 static inline s32 slot_valid(s32 slot)
@@ -6939,12 +6895,12 @@ static inline s32 search_free_slot(Menu *menu)
     s32 value;
     s32 member;
     s32 column;
-    Fn8013A8FCParty *party;
+    ShipMenuFillMemberListsParty *party;
 
     member = menu->slot_04;
     count = 0;
     column = menu->column_02;
-    party = ((Fn8013A8FCParty * (*)(void))ship_party_record)();
+    party = ((ShipMenuFillMemberListsParty * (*)(void))ship_party_record)();
     if (party != 0) {
         for (count = 0; count < 4; count++) {
             if (party->order_000[count] < 0) {
@@ -7046,8 +7002,8 @@ static inline void set_help(Menu *menu, s32 hidden)
 
 static inline void clear_row(s32 row, s32 column)
 {
-    Fn80131658Command last;
-    Fn80131658Command first;
+    ShipChoiceGridSetSlotAndRowCommand last;
+    ShipChoiceGridSetSlotAndRowCommand first;
 
     first.row = row;
     first.column = column;
@@ -7065,7 +7021,7 @@ static inline void clear_row(s32 row, s32 column)
 
 static inline void send_command(int row_wide, s32 column, s32 slot, s32 value, s32 row_value)
 { s8 row = (s8)row_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn80131658Command command;
+    ShipChoiceGridSetSlotAndRowCommand command;
 
     command.row = row;
     command.column = column;
@@ -7156,7 +7112,7 @@ static inline s32 is_usable(s32 slot)
 {
     s32 usable = 0;
 
-    if (member_valid(&((Fn8013A8FCParty * (*)(void))ship_party_record)()->roster_238, slot)) {
+    if (member_valid(&((ShipMenuFillMemberListsParty * (*)(void))ship_party_record)()->roster_238, slot)) {
         if (!already_used_8013AD9C(slot)) {
             usable = 1;
         }
@@ -7262,7 +7218,7 @@ static inline s32 next_member(s32 slot, s32 direction)
     step = step < 1 ? step : 1;
     if (step != 0) {
         for (i = 0; i < 4; i++) {
-            Fn8013A8FCRoster *roster = &((Fn8013A8FCParty * (*)(void))ship_party_record)()->roster_238;
+            ShipMenuFillMemberListsRoster *roster = &((ShipMenuFillMemberListsParty * (*)(void))ship_party_record)()->roster_238;
             if (member_valid(roster, index)) {
                 break;
             }
@@ -7600,7 +7556,7 @@ s32 ship_command_menu_special_move(Menu *menu)
         break;
     }
     }
-    ((Fn8013A8FCParty * (*)(void))ship_party_record)();
+    ((ShipMenuFillMemberListsParty * (*)(void))ship_party_record)();
     return result;
 }
 
@@ -7617,7 +7573,7 @@ s32 ship_command_menu_special_move(Menu *menu)
  * Side effects: writes the page.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 ship_command_page_enter_3(Unk80139A94 *arg0) {
+s32 ship_command_page_enter_3(ShipCommandPageEnter4Unk *arg0) {
     arg0->value = 0;
 
     return 2;
@@ -7642,7 +7598,7 @@ void ship_command_record_kind3(int arg0, int arg1) {
 
 /* --- 0x8013D430: command menu: pick a party slot (kind 3) --- */
 
-static inline s32 first_free_slot_8013D430(Fn8013D430Menu *menu)
+static inline s32 first_free_slot_8013D430(ShipCommandMenuPickSlotKind3Menu *menu)
 {
     s32 count;
     s32 slot;
@@ -7679,11 +7635,11 @@ static inline s32 first_free_slot_8013D430(Fn8013D430Menu *menu)
  * Side effects: writes the menu and window.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-s32 ship_command_menu_pick_slot_kind3(Fn8013D430Menu *menu)
+s32 ship_command_menu_pick_slot_kind3(ShipCommandMenuPickSlotKind3Menu *menu)
 {
     s32 result;
-    Fn80131658Command clear_first;
-    Fn80131658Command clear_last;
+    ShipChoiceGridSetSlotAndRowCommand clear_first;
+    ShipChoiceGridSetSlotAndRowCommand clear_last;
 
     result = 0;
     switch (menu->state_01) {
@@ -7764,7 +7720,7 @@ s32 ship_command_menu_pick_slot_kind3(Fn8013D430Menu *menu)
  * Side effects: writes the page.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 ship_command_page_enter_2(Unk80139A94 *arg0) {
+s32 ship_command_page_enter_2(ShipCommandPageEnter4Unk *arg0) {
     arg0->value = 0;
 
     return 2;
@@ -7822,7 +7778,7 @@ static inline s32 available(s32 mode, Item *items, s32 index) {
 static inline s32 allowed_first(s32 id) {
     s32 enabled = 0;
     if (id >= 0x1E0 && id <= 0x1FD) {
-        if (ship_item_records[(u32)(id - 0x1E0)].flags & 1)
+        if (ship_item_records[(u32)(id - 0x1E0)].usable & 1)
             enabled = 1;
     }
     return enabled;
@@ -8006,7 +7962,7 @@ s32 ship_item_list_mode_find_usable(s32 value, s32 arg1) {
  *   such functions (docs/lessons-learned.md, "Host runtime and aurora"; 2026-11-16).
  */
 s32 ship_item_list_mode_step(s32 value) {
-    Input_8013AD9C *inputs;
+    ShipCommandMenuSpecialMoveInput *inputs;
     s32 direction;
     u32 flags;
 
@@ -8080,7 +8036,7 @@ int ship_item_page_wrap(int arg0, int index) {
 s32 ship_item_page_step(s32 first, s32 value) {
     s32 direction;
     u32 flags;
-    Input_8013AD9C *inputs;
+    ShipCommandMenuSpecialMoveInput *inputs;
 
     inputs = lbl_8030A6D4;
     flags = inputs[active_pad_index].directionFlags;
@@ -8097,7 +8053,7 @@ s32 ship_item_page_step(s32 first, s32 value) {
 
 /* --- 0x8013DC34: step the item menu's cursor --- */
 
-static inline s32 menu_find_slot(Fn8013DC34Menu *menu, s32 cursor, s32 direction)
+static inline s32 menu_find_slot(ShipItemMenuCursorStepMenu *menu, s32 cursor, s32 direction)
 {
     s32 step;
     s32 i;
@@ -8137,7 +8093,7 @@ static inline s32 menu_find_slot(Fn8013DC34Menu *menu, s32 cursor, s32 direction
  * Side effects: writes the menu.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_item_menu_cursor_step(Fn8013DC34Menu *menu)
+void ship_item_menu_cursor_step(ShipItemMenuCursorStepMenu *menu)
 {
     s32 cursor;
     s32 base;
@@ -8296,7 +8252,7 @@ static inline s32 available_8013E0BC(s32 mode, Item *items, s32 index) {
     }
     return count;
 }
-static inline void initialize_8013E0BC(Descriptor **entries, s8 *values, s8 *types, s8 *flags) {
+static inline void initialize_8013E0BC(ItemRecord **entries, s8 *values, s8 *types, s8 *flags) {
     s32 i;
     if (entries == 0)
         return;
@@ -8347,7 +8303,7 @@ static inline s32 get_type(s32 mode) {
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
 void ship_item_menu_build_rows(s32 mode, int page_wide, s8 *slots) { s8 page = (s8)page_wide; /* skies: narrowed on entry, as on PowerPC */
-    Descriptor *entries[6];
+    ItemRecord *entries[6];
     s8 amounts[6];
     s8 types[6];
     s8 flags[6];
@@ -8362,7 +8318,7 @@ void ship_item_menu_build_rows(s32 mode, int page_wide, s8 *slots) { s8 page = (
             if (id >= 0) {
                 switch (mode) {
                 case 0: entries[i] = &ship_item_records[id - 0x1E0]; break;
-                case 1: entries[i] = (Descriptor *)&item_records[id - 0xF0]; break;
+                case 1: entries[i] = (ItemRecord *)&item_records[id - 0xF0]; break;
                 }
                 types[i] = get_type(mode);
                 amounts[i] = available_8013E0BC(mode, items, index);
@@ -8747,7 +8703,7 @@ static inline s32 slot_item(s32 mode, s8 *slots, s32 index) {
     return id;
 }
 
-static inline void set_active_8013ED9C(Fn8013ED9CMenu *menu, s32 active) {
+static inline void set_active_8013ED9C(ShipCommandMenuItemMenu *menu, s32 active) {
     if (menu != 0)
         menu->flag_0A = active;
     ship_name_caption_set_hidden(!active);
@@ -8778,7 +8734,7 @@ static inline s32 first_free(s32 column, s32 kind, s32 count) {
     return slot;
 }
 
-static inline s32 first_free_slot_8013ED9C(Fn8013ED9CMenu *menu, s32 kind) {
+static inline s32 first_free_slot_8013ED9C(ShipCommandMenuItemMenu *menu, s32 kind) {
     s32 count;
     s32 slot;
     s32 column;
@@ -8827,12 +8783,12 @@ static inline void show_description(s32 mode, s8 *slots, s32 cursor) {
     ship_name_caption_set_text(text);
 }
 
-static inline void describe(Fn8013ED9CMenu *menu) {
+static inline void describe(ShipCommandMenuItemMenu *menu) {
     if (menu != 0)
         show_description(menu->mode_05, menu->slots_10, menu->cursor_07);
 }
 
-static inline s32 close_description(Fn8013ED9CMenu *menu) {
+static inline s32 close_description(ShipCommandMenuItemMenu *menu) {
     s32 closed = 0;
     if (pad_record_table[0]->pressed & 0xF0F) {
         set_active_8013ED9C(menu, 0);
@@ -8843,8 +8799,8 @@ static inline s32 close_description(Fn8013ED9CMenu *menu) {
 }
 
 static inline void clear_cells(s32 column, s32 selected) {
-    Fn80131658Command clear_last;
-    Fn80131658Command clear_first;
+    ShipChoiceGridSetSlotAndRowCommand clear_last;
+    ShipChoiceGridSetSlotAndRowCommand clear_first;
 
     clear_first.row = selected;
     clear_first.column = column;
@@ -8858,7 +8814,7 @@ static inline void clear_cells(s32 column, s32 selected) {
     ship_choice_grid_set_slot_and_row(&clear_last);
 }
 
-static inline void clear_selection(Fn8013ED9CMenu *menu, s32 count) {
+static inline void clear_selection(ShipCommandMenuItemMenu *menu, s32 count) {
     if (menu != 0) {
         s32 column = menu->column_02;
         clear_cells(column, menu->selected_08);
@@ -8876,7 +8832,7 @@ static inline void clear_selection(Fn8013ED9CMenu *menu, s32 count) {
  * Side effects: writes the menu and window.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-s32 ship_command_menu_item(Fn8013ED9CMenu *menu) {
+s32 ship_command_menu_item(ShipCommandMenuItemMenu *menu) {
     s32 result;
     result = 0;
     switch (menu->state_01) {
@@ -8971,7 +8927,7 @@ s32 ship_command_menu_item(Fn8013ED9CMenu *menu) {
  * Side effects: writes the page.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 ship_command_page_enter_1(Unk80139A94 *arg0) {
+s32 ship_command_page_enter_1(ShipCommandPageEnter4Unk *arg0) {
     arg0->value = 0;
 
     return 2;
@@ -9008,7 +8964,7 @@ void ship_command_record_kind0(int arg0, int arg1) {
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 ship_command_page_update_0(Unk8013F664 *arg0) {
+s32 ship_command_page_update_0(ShipCommandPageUpdate0Unk *arg0) {
     s32 value = arg0->value;
     s32 result = 0;
 
@@ -9041,7 +8997,7 @@ s32 ship_command_page_update_0(Unk8013F664 *arg0) {
  * Side effects: writes the page.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 ship_command_page_enter_0(Unk80139A94 *arg0) {
+s32 ship_command_page_enter_0(ShipCommandPageEnter4Unk *arg0) {
     arg0->value = 0;
 
     return 2;
@@ -9237,8 +9193,8 @@ static inline int selected_mode(int value) {
 static inline void replay_command(int column, int mode, int limit) {
     int command_value;
     int row;
-    Fn80131658Command second;
-    Fn80131658Command first;
+    ShipChoiceGridSetSlotAndRowCommand second;
+    ShipChoiceGridSetSlotAndRowCommand first;
 
     switch (mode) {
     case 1:
@@ -9706,7 +9662,7 @@ void ship_command_window_mark_target_cells(void)
  */
 void ship_command_window_init(s32 column_count, s32 row_count)
 {
-    Fn80131658Command command;
+    ShipChoiceGridSetSlotAndRowCommand command;
     s32 column, index, slot, row;
 
     ship_grid_panel_set_mode((s8)row_count);
@@ -9794,7 +9750,7 @@ void ship_command_menu_open_at_first_free(s32 kind)
 void ship_command_records_decode(void *arg0, s32 arg1, u32 *arg2, u32 *arg3)
 {
     s32 enabled;
-    Fn8014093CRecord *record;
+    ShipCommandRecordsDecodeRecord *record;
     u32 *out0;
     u32 *out1;
     s32 index;
@@ -9818,7 +9774,7 @@ void ship_command_records_decode(void *arg0, s32 arg1, u32 *arg2, u32 *arg3)
         return;
     }
 
-    record = (Fn8014093CRecord *)arg0;
+    record = (ShipCommandRecordsDecodeRecord *)arg0;
     out0 = arg2;
     out1 = arg3;
     index = 0;
@@ -9967,7 +9923,7 @@ static inline int multiple_members(void) {
     return result;
 }
 
-static inline void fill_items(Fn80140A14Items *items)
+static inline void fill_items(ShipPartyColumnOpenPageItems *items)
 {
     if (items != 0) {
         items->first = -1;
@@ -9988,13 +9944,13 @@ static inline void fill_items(Fn80140A14Items *items)
     }
 }
 
-void ship_party_column_open_page(Fn80140A14Menu *menu)
+void ship_party_column_open_page(ShipPartyColumnOpenPageMenu *menu)
 {
     s8 *state;
     s32 column;
     s32 sound;
     s32 offset;
-    Fn80140A14Items items;
+    ShipPartyColumnOpenPageItems items;
 
     state = (s8 *)ship_party_record();
     column = menu->column_02;
@@ -10191,7 +10147,7 @@ s32 ship_command_list_clamp_cursor(s32 count, s32 step)
  * down +1, falling back to left -1 / right +1; clamped by ship_command_list_clamp_cursor.
  */
 s32 ship_list_cursor_step(s32 value) {
-    Input_8013AD9C *inputs;
+    ShipCommandMenuSpecialMoveInput *inputs;
     s32 direction;
     u32 flags;
 
@@ -10235,7 +10191,7 @@ s32 ship_list_cursor_step(s32 value) {
  * Side effects: writes the list state.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-int ship_command_list_cursor_step(Fn80141390State *state) {
+int ship_command_list_cursor_step(ShipCommandListCursorStepState *state) {
     int result;
 
     result = 9;
@@ -10280,7 +10236,7 @@ int ship_command_list_cursor_step(Fn80141390State *state) {
  * Side effects: writes the state.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_command_column_countdown_step(Fn801415C4State *state) {
+void ship_command_column_countdown_step(ShipCommandColumnCountdownStepState *state) {
     if (state != 0 && state->count_02 > 0) {
         state->count_02--;
         ship_command_column_apply_and_replay(state);
@@ -10501,7 +10457,7 @@ static inline PartyEntry *current_entry(void)
     return entry;
 }
 
-static inline void end_task(Fn80141610Task *task)
+static inline void end_task(ShipCommandEntryMenuTask *task)
 {
     if (task != 0) {
         task->list_24 = 0;
@@ -10513,12 +10469,12 @@ static inline void end_task(Fn80141610Task *task)
 static inline void release_task(ShipBattleMenu *menu)
 {
     if (menu != 0 && menu->task != 0) {
-        end_task((Fn80141610Task *)HOST(menu->task));
+        end_task((ShipCommandEntryMenuTask *)HOST(menu->task));
         menu->task = 0;
     }
 }
 
-static inline void bind_task(Fn80141610Task *task, void *list, void *entry)
+static inline void bind_task(ShipCommandEntryMenuTask *task, void *list, void *entry)
 {
     if (task != 0) {
         task->list_24 = list;
@@ -10533,14 +10489,14 @@ static inline void attach_task(ShipBattleMenu *menu)
 
     if (menu != 0 && list != 0 && entry != 0) {
         if (menu->task == 0) {
-            Fn80141610Task *task = task_create_payload_after_current(window_task_layer, ship_resource_transfer_task, 8);
+            ShipCommandEntryMenuTask *task = task_create_payload_after_current(window_task_layer, ship_resource_transfer_task, 8);
             menu->task = GUEST(task);
             if (task != 0) {
                 task->state_19 = 0;
             }
         }
         if (menu->task != 0) {
-            bind_task((Fn80141610Task *)HOST(menu->task), list, entry);
+            bind_task((ShipCommandEntryMenuTask *)HOST(menu->task), list, entry);
         }
     }
 }
@@ -10803,7 +10759,7 @@ static inline void show_status(ShipBattleMenu *menu)
     s8 *stats;
     s8 *entry;
     s32 member;
-    Fn80140A14Items items;
+    ShipPartyColumnOpenPageItems items;
 
     member = menu->member;
     party = ship_party_record();
@@ -11167,7 +11123,7 @@ void ship_party_menu_drop_list_task(void) {
 
 /* Party record table entry (4 bytes). */
 
-/* Task state driven by ship_resource_transfer_task (same layout as its Fn801355A4State). */
+/* Task state driven by ship_resource_transfer_task (same layout as its ShipResourceTransferTaskState). */
 
 static inline PartyEntry *get_record(s32 index) {
     PartyEntry *record = 0;
@@ -11385,7 +11341,7 @@ void ship_party_menu_close(void) {
 /* The menu state keeps its retail layout (config/data_layouts.json): the task at +0x0C
  * is a guest address. */
 
-void ship_party_menu_open(Handle80142F88 *handle) {
+void ship_party_menu_open(ShipPartyMenuCloseHandle *handle) {
     ShipBattleMenu *state;
     SkiesTask *resource;
 
@@ -11434,7 +11390,7 @@ void ship_party_menu_open(Handle80142F88 *handle) {
 /*
  * Departure from the decomp: the handle
  * ship_party_menu_caller is a pointer global (ship_party_menu_close and ship_party_menu_open declare it
- * `Handle80142F88 *`; host layout), so it is cleared as a pointer instead of through
+ * `ShipPartyMenuCloseHandle *`; host layout), so it is cleared as a pointer instead of through
  * the low half of an int. The state ship_battle_menu keeps its retail layout
  * (config/data_layouts.json), so its task at +0x0C, a guest address, is cleared as the
  * word it is.
@@ -11755,16 +11711,16 @@ extern void skies_ship_script_disc_chose(s32 turn, s32 round, const s16 *play);
 
 void ship_enemy_fill_play_record(s8 *card, s32 slot)
 {
-    Fn80143734Result *result;
+    ShipEnemyFillPlayRecordResult *result;
     ShipTableScore *scores;
     s32 i;
     s32 count;
 
     /* skies: --scripts, the route's Lua script plays the round; --check-scripts compares
      * it with the disc's rule (src/features/scripting/ship_hook.c, decision 0023) */
-    result = (Fn80143734Result *)skies_ship_script_play(ship_rule_turn, slot);
+    result = (ShipEnemyFillPlayRecordResult *)skies_ship_script_play(ship_rule_turn, slot);
     if (result == 0) {
-        result = (Fn80143734Result *)ship_ai_evaluate_rule(ship_rule_turn, slot);
+        result = (ShipEnemyFillPlayRecordResult *)ship_ai_evaluate_rule(ship_rule_turn, slot);
         skies_ship_script_disc_chose(ship_rule_turn, slot, (s16 *)result);
     }
     switch (result->kind_00) {
@@ -11839,7 +11795,7 @@ void ship_enemy_fill_play_record(s8 *card, s32 slot)
 
 void ship_party_play_card(s32 slot)
 {
-    Fn80143928Party *party;
+    ShipPartyPlayCardParty *party;
     ShipTableCard *card;
     ShipTableScore *block;
     s32 limit;
@@ -11848,7 +11804,7 @@ void ship_party_play_card(s32 slot)
     ShipTablePlay *output;
     ShipBattleTable *table;
     s32 cost;
-    Fn80143928Slot *slots;
+    ShipPartyPlayCardSlot *slots;
 
     extra = 0;
     card = &ship_battle_table->rows[slot].sides[0];
@@ -11860,7 +11816,7 @@ void ship_party_play_card(s32 slot)
     switch (card->kind_00) {
     case 6:
         cost = ship_battle_table->scores_124[slot].value_02;
-        extra = ((Fn80143928Class *)&party_derived_stats)[card->element_03].bonus_06 * 2;
+        extra = ((ShipPartyPlayCardClass *)&party_derived_stats)[card->element_03].bonus_06 * 2;
         if (party->value_06 < party->value_08 + cost + extra) {
             extra = party->value_06 - party->value_08 - cost;
         }
@@ -11942,7 +11898,7 @@ void ship_party_play_card(s32 slot)
             break;
         case 1: {
             s32 index = output->value_08 - 0x1E0;
-            if (((Fn80143928Spell *)&ship_item_records)[index].chance_14 > game_rand() % 100) {
+            if (((ShipPartyPlayCardSpell *)&ship_item_records)[index].chance_14 > game_rand() % 100) {
                 slots = party->spells_14E;
                 i = 0;
                 do {
@@ -11956,9 +11912,9 @@ void ship_party_play_card(s32 slot)
                     i++;
                 } while (i < 0x1E);
             }
-            if ((limit & 2) && (((Fn80143928Spell *)&ship_item_records)[index].kind_12 == 0x6A ||
-                                ((Fn80143928Spell *)&ship_item_records)[index].kind_12 == 0x6B ||
-                                ((Fn80143928Spell *)&ship_item_records)[index].kind_12 == 0x74)) {
+            if ((limit & 2) && (((ShipPartyPlayCardSpell *)&ship_item_records)[index].kind_12 == 0x6A ||
+                                ((ShipPartyPlayCardSpell *)&ship_item_records)[index].kind_12 == 0x6B ||
+                                ((ShipPartyPlayCardSpell *)&ship_item_records)[index].kind_12 == 0x74)) {
                 output->state_07 = 4;
             }
             break;
@@ -11983,7 +11939,7 @@ void ship_party_play_card(s32 slot)
         }
         case 7:
             ship_battle_table->scores_124[slot].value_02 -= (s32)crew_records[card->value_0C].ship_sp;
-            ((Fn80143928Target *)HOST(ship_battle_table->party_ship))->flags_5C |= 1 << card->value_0C;
+            ((ShipPartyPlayCardTarget *)HOST(ship_battle_table->party_ship))->flags_5C |= 1 << card->value_0C;
             break;
         }
         break;
@@ -12130,12 +12086,12 @@ static inline void apply_ship(const EnemyShip *ship)
 s32 ship_apply_slot_score(s32 slot, s32 side)
 {
     s32 index;
-    Fn8014419CGauge *player;
-    Fn8014419CGauge *enemy;
-    Fn8014419CParty *party;
+    ShipApplySlotScoreGauge *player;
+    ShipApplySlotScoreGauge *enemy;
+    ShipApplySlotScoreParty *party;
 
-    player = (Fn8014419CGauge *)HOST(ship_battle_table->party_ship);
-    enemy = (Fn8014419CGauge *)HOST(ship_battle_table->enemy_ship);
+    player = (ShipApplySlotScoreGauge *)HOST(ship_battle_table->party_ship);
+    enemy = (ShipApplySlotScoreGauge *)HOST(ship_battle_table->enemy_ship);
     if (side == 0) {
         player->current_18 += ship_battle_table->scores_124[slot].value_08;
         enemy->current_18 -= ship_battle_table->scores_5A4[slot].value_0C;
@@ -12193,22 +12149,22 @@ s32 ship_apply_slot_score(s32 slot, s32 side)
 
 void ship_deal_next_card(ShipTableCard *card, s32 slot)
 {
-    Fn80144400Party *party;
+    ShipDealNextCardParty *party;
     s32 i;
     ShipTableScore *record;
     s32 count;
-    const Fn80144400Spell *spell;
+    const ShipDealNextCardSpell *spell;
     const ItemRecord *item;
 
     party = ship_party_record();
-    card->kind_00 = (*(Fn80144400SeedTable *)&ship_command_window).seeds_14[slot].kind_00;
+    card->kind_00 = (*(ShipDealNextCardSeedTable *)&ship_command_window).seeds_14[slot].kind_00;
     card->byte_01 = 0;
-    card->slot_02 = (*(Fn80144400SeedTable *)&ship_command_window).seeds_14[slot].slot_01;
-    card->element_03 = (*(Fn80144400SlotTable *)&game_progress).values_328[card->slot_02];
-    card->index_06 = (*(Fn80144400SeedTable *)&ship_command_window).seeds_14[slot].index_02;
-    card->value_0C = (*(Fn80144400SeedTable *)&ship_command_window).seeds_14[slot].id_03;
-    card->target_08 = (*(Fn80144400SeedTable *)&ship_command_window).seeds_14[slot].last_04;
-    card->type_05 = ((Fn80144400Gauge *)HOST(ship_battle_table->party_ship))->units_74[card->index_06].type_00;
+    card->slot_02 = (*(ShipDealNextCardSeedTable *)&ship_command_window).seeds_14[slot].slot_01;
+    card->element_03 = (*(ShipDealNextCardSlotTable *)&game_progress).values_328[card->slot_02];
+    card->index_06 = (*(ShipDealNextCardSeedTable *)&ship_command_window).seeds_14[slot].index_02;
+    card->value_0C = (*(ShipDealNextCardSeedTable *)&ship_command_window).seeds_14[slot].id_03;
+    card->target_08 = (*(ShipDealNextCardSeedTable *)&ship_command_window).seeds_14[slot].last_04;
+    card->type_05 = ((ShipDealNextCardGauge *)HOST(ship_battle_table->party_ship))->units_74[card->index_06].type_00;
     card->value_14 = 0;
 
     record = &ship_battle_table->scores_124[slot];
@@ -12225,7 +12181,7 @@ void ship_deal_next_card(ShipTableCard *card, s32 slot)
     case 3:
         break;
     case 4:
-        card->byte_09 = ((Fn80144400Gauge *)HOST(ship_battle_table->party_ship))->units_74[card->index_06].kind_01;
+        card->byte_09 = ((ShipDealNextCardGauge *)HOST(ship_battle_table->party_ship))->units_74[card->index_06].kind_01;
         card->value_14 = 0x6B;
         break;
     case 5:
@@ -12234,7 +12190,7 @@ void ship_deal_next_card(ShipTableCard *card, s32 slot)
         break;
     case 1:
         card->value_0C = party->spells_14E[card->index_06].id_00;
-        spell = ((const Fn80144400Spell *)&ship_item_records);
+        spell = ((const ShipDealNextCardSpell *)&ship_item_records);
         spell += card->value_0C - 0x1E0;
         card->byte_09 = spell->kind_1E;
         card->value_14 = spell->cost_12;
@@ -12303,7 +12259,7 @@ void ship_round_pull_pending_records(void)
  * gauge values by 1.5); runs ship_timed_effects_step on both sides and clears both flag bytes.
  */
 
-static inline void weaken_gauge(Fn801447A0Gauge *gauge)
+static inline void weaken_gauge(ShipBattleEndRoundGauge *gauge)
 {
     s32 i;
 
@@ -12320,7 +12276,7 @@ static inline void weaken_gauge(Fn801447A0Gauge *gauge)
 
 void ship_battle_end_round(void)
 {
-    Fn801447A0Party *party;
+    ShipBattleEndRoundParty *party;
     u8 *block;
     u8 flags;
 
@@ -12335,10 +12291,10 @@ void ship_battle_end_round(void)
         party->current_08 = party->max_06;
     }
     if (ship_battle_table->party_effects & 1) {
-        weaken_gauge((Fn801447A0Gauge *)HOST(ship_battle_table->party_ship));
+        weaken_gauge((ShipBattleEndRoundGauge *)HOST(ship_battle_table->party_ship));
     }
     if (ship_battle_table->enemy_effects & 1) {
-        weaken_gauge((Fn801447A0Gauge *)HOST(ship_battle_table->enemy_ship));
+        weaken_gauge((ShipBattleEndRoundGauge *)HOST(ship_battle_table->enemy_ship));
     }
     ship_timed_effects_step((u8 *)party + 0x238, 0);
     ship_timed_effects_step(block, 1);
@@ -12357,7 +12313,7 @@ void ship_battle_end_round(void)
  * Side effects: writes the record.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_timed_effects_step(Fn80144A7CState *state, int mode)
+void ship_timed_effects_step(ShipTimedEffectsStepState *state, int mode)
 {
     s16 *flags;
 
@@ -12994,10 +12950,10 @@ static inline s32 element_kind(s32 value)
  */
 s16 *ship_ai_evaluate_rule(s32 slot, s32 target)
 {
-    Fn80145844Rule (*rules)[4];
-    Fn80145844Rule *rule;
+    ShipAiEvaluateRuleRule (*rules)[4];
+    ShipAiEvaluateRuleRule *rule;
     ShipBattleTable *table;
-    Fn8014419CGauge *member;
+    ShipApplySlotScoreGauge *member;
     s32 matched;
     s32 value;
     s32 kind;
@@ -13022,19 +12978,19 @@ s16 *ship_ai_evaluate_rule(s32 slot, s32 target)
         matched = 1;
         break;
     case 0:
-        member = (Fn8014419CGauge *)HOST(ship_battle_table->party_ship);
+        member = (ShipApplySlotScoreGauge *)HOST(ship_battle_table->party_ship);
         if (member->current_18 * 100 / member->max_14 <= value) {
             matched = 1;
         }
         break;
     case 1:
-        member = (Fn8014419CGauge *)HOST(ship_battle_table->enemy_ship);
+        member = (ShipApplySlotScoreGauge *)HOST(ship_battle_table->enemy_ship);
         if (member->current_18 * 100 / member->max_14 <= value) {
             matched = 1;
         }
         break;
     case 2:
-        if (((Fn80145844Stats * (*)(void))ship_party_record)()->level_08 <= value) {
+        if (((ShipAiEvaluateRuleStats * (*)(void))ship_party_record)()->level_08 <= value) {
             matched = 1;
         }
         break;
@@ -13176,12 +13132,12 @@ s16 *ship_ai_evaluate_rule(s32 slot, s32 target)
 int ship_status_counter_positive(int mode, int index, int kind)
 {
     int result = 0;
-    Fn80145CA4Record *record;
+    ShipStatusCounterPositiveRecord *record;
 
     if (mode == 0) {
-        record = (Fn80145CA4Record *)(ship_party_record() + 0x238);
+        record = (ShipStatusCounterPositiveRecord *)(ship_party_record() + 0x238);
     } else {
-        record = (Fn80145CA4Record *)(ship_side_records() + index * 0x10C);
+        record = (ShipStatusCounterPositiveRecord *)(ship_side_records() + index * 0x10C);
     }
 
     switch (kind) {
@@ -13255,11 +13211,11 @@ s32 ship_roll_card_miss(ShipTablePlay *action, s32 index)
 
     if (action->side_01 == 0) {
         rate = *(s16 *)((u8 *)HOST(ship_battle_table->party_ship) + action->byte_05 * 0x22 + 0x7A);
-        defense = ((Fn80145E0CStats *)HOST(ship_battle_table->enemy_ship))->defense_40;
+        defense = ((ShipRollCardMissStats *)HOST(ship_battle_table->enemy_ship))->defense_40;
         power = ship_battle_table->rows[index].value_08;
     } else {
         rate = ship_templates[action->byte_03].weapons[action->byte_05].hit;
-        defense = ((Fn80145E0CStats *)HOST(ship_battle_table->party_ship))->defense_40;
+        defense = ((ShipRollCardMissStats *)HOST(ship_battle_table->party_ship))->defense_40;
         power = ship_battle_table->rows[index].value_06;
     }
     if (rate == -1) {
@@ -13720,8 +13676,8 @@ void ship_card_effect_boost_gauge(s8* arg0) {
 
 void ship_card_effect_accumulate_damage(s8 *selector, s32 index)
 {
-    Fn80146828Stats *self;
-    Fn80146828Stats *other;
+    ShipCardEffectAccumulateDamageStats *self;
+    ShipCardEffectAccumulateDamageStats *other;
     s8 side;
     s32 element;
     s32 power;
@@ -13734,12 +13690,12 @@ void ship_card_effect_accumulate_damage(s8 *selector, s32 index)
     ship_party_record();
     side = selector[1];
     if (side == 0) {
-        self = (Fn80146828Stats *)HOST(ship_battle_table->party_ship);
-        other = (Fn80146828Stats *)HOST(ship_battle_table->enemy_ship);
+        self = (ShipCardEffectAccumulateDamageStats *)HOST(ship_battle_table->party_ship);
+        other = (ShipCardEffectAccumulateDamageStats *)HOST(ship_battle_table->enemy_ship);
         element = ship_battle_table->rows[index].sides[1].element_03;
     } else {
-        self = (Fn80146828Stats *)HOST(ship_battle_table->enemy_ship);
-        other = (Fn80146828Stats *)HOST(ship_battle_table->party_ship);
+        self = (ShipCardEffectAccumulateDamageStats *)HOST(ship_battle_table->enemy_ship);
+        other = (ShipCardEffectAccumulateDamageStats *)HOST(ship_battle_table->party_ship);
         element = ship_battle_table->rows[index].sides[0].element_03;
     }
 
@@ -13767,7 +13723,7 @@ void ship_card_effect_accumulate_damage(s8 *selector, s32 index)
             }
             power = self->skills_76[selector[5]].power_00;
             if (selector[4] != 1 && selector[4] != 2) {
-                power += ((Fn80146828Member *)&party_derived_stats)[selector[3]].attack_bonus_48;
+                power += ((ShipCardEffectAccumulateDamageMember *)&party_derived_stats)[selector[3]].attack_bonus_48;
             }
             category = selector[6];
             defense = other->defense_1C;
@@ -13778,7 +13734,7 @@ void ship_card_effect_accumulate_damage(s8 *selector, s32 index)
             category = selector[6];
             power = ship_templates[selector[3]].weapons[selector[5]].attack;
             defense = other->defense_1C;
-            defense += ((Fn80146828Member *)&party_derived_stats)[element].defense_bonus_4C;
+            defense += ((ShipCardEffectAccumulateDamageMember *)&party_derived_stats)[element].defense_bonus_4C;
         }
         if (selector[7] == 2) {
             defense = 0;
@@ -13795,13 +13751,13 @@ void ship_card_effect_accumulate_damage(s8 *selector, s32 index)
             defense = other->spirit_20;
             category = magic_records[*(s16 *)(selector + 8)].element;
             power = magic_records[*(s16 *)(selector + 8)].ship_power;
-            power += ((Fn80146828Member *)&party_derived_stats)[selector[3]].magic_bonus_4A;
+            power += ((ShipCardEffectAccumulateDamageMember *)&party_derived_stats)[selector[3]].magic_bonus_4A;
         } else {
             power = magic_records[*(s16 *)(selector + 8)].ship_power;
             power += self->power_44;
             category = magic_records[*(s16 *)(selector + 8)].element;
             defense = other->spirit_20;
-            defense += ((Fn80146828Member *)&party_derived_stats)[element].defense_bonus_4C;
+            defense += ((ShipCardEffectAccumulateDamageMember *)&party_derived_stats)[element].defense_bonus_4C;
         }
         break;
     case 1:
@@ -13809,9 +13765,9 @@ void ship_card_effect_accumulate_damage(s8 *selector, s32 index)
             return;
         }
         id = *(s16 *)(selector + 8) - 0x1E0;
-        power = ((Fn80146828Effect *)&ship_item_records)[id].power_1C;
-        category = ((Fn80146828Effect *)&ship_item_records)[id].category_1E;
-        if (((Fn80146828Effect *)&ship_item_records)[id].magic_1F != 0) {
+        power = ((ShipCardEffectAccumulateDamageEffect *)&ship_item_records)[id].power_1C;
+        category = ((ShipCardEffectAccumulateDamageEffect *)&ship_item_records)[id].category_1E;
+        if (((ShipCardEffectAccumulateDamageEffect *)&ship_item_records)[id].magic_1F != 0) {
             defense = other->spirit_20;
         } else {
             defense = other->defense_1C;
@@ -14043,20 +13999,20 @@ void ship_card_effect_store_deficit(s8* selector, s32 index) {
  * the play when it is already higher) and set flag bit 8.
  */
 
-void ship_card_apply_stat(Fn80147054Action *action)
+void ship_card_apply_stat(ShipCardApplyStatAction *action)
 {
     ShipBattleTable *row;
-    Fn80147054Side *side;
+    ShipCardApplyStatSide *side;
     s16 *flags;
     s32 index;
 
     if (action->target_01 == 0) {
         row = ship_battle_table;
-        side = (Fn80147054Side *)HOST(row->enemy_ship);
+        side = (ShipCardApplyStatSide *)HOST(row->enemy_ship);
         flags = &row->enemy_status;
     } else {
         row = ship_battle_table;
-        side = (Fn80147054Side *)HOST(row->party_ship);
+        side = (ShipCardApplyStatSide *)HOST(row->party_ship);
         flags = &row->party_status;
     }
     switch (action->kind_00) {
@@ -14084,12 +14040,12 @@ void ship_card_apply_stat(Fn80147054Action *action)
         return;
     case 1:
         index = action->id_08 - 0x1E0;
-        if (side->stat_56 > ((const Fn80147054Skill *)&ship_item_records)[index].level_13) {
+        if (side->stat_56 > ((const ShipCardApplyStatSkill *)&ship_item_records)[index].level_13) {
             action->state_07 = 0;
             return;
         }
         action->state_07 = 1;
-        side->stat_56 = ((const Fn80147054Skill *)&ship_item_records)[index].level_13;
+        side->stat_56 = ((const ShipCardApplyStatSkill *)&ship_item_records)[index].level_13;
         *flags |= 8;
         return;
     }
@@ -14111,7 +14067,7 @@ void ship_card_apply_stat(Fn80147054Action *action)
  * flag bit 1.
  */
 
-static inline void fn_80147184_boost(Fn80147184Player *player)
+static inline void fn_80147184_boost(ShipCardApplySpiritCostPlayer *player)
 {
     player->hpBoost_1E = player->hp_1C / 2;
     player->hp_1C = player->hp_1C + player->hpBoost_1E;
@@ -14129,15 +14085,15 @@ static inline void fn_80147184_boost(Fn80147184Player *player)
 
 void ship_card_apply_spirit_cost(s8 *card)
 {
-    Fn80147184Player *player;
+    ShipCardApplySpiritCostPlayer *player;
     s16 *flags;
     s32 item;
 
     if (card[1] == 0) {
-        player = (Fn80147184Player *)HOST(ship_battle_table->party_ship);
+        player = (ShipCardApplySpiritCostPlayer *)HOST(ship_battle_table->party_ship);
         flags = &ship_battle_table->party_status;
     } else {
-        player = (Fn80147184Player *)HOST(ship_battle_table->enemy_ship);
+        player = (ShipCardApplySpiritCostPlayer *)HOST(ship_battle_table->enemy_ship);
         flags = &ship_battle_table->enemy_status;
     }
     if (*flags & 4) {
@@ -14215,17 +14171,17 @@ void ship_card_apply_spirit_cost(s8 *card)
  * flag bit 2.
  */
 
-void ship_card_apply_pool_doubling(Fn80147600Card *card)
+void ship_card_apply_pool_doubling(ShipCardApplyPoolDoublingCard *card)
 {
-    Fn80147600Player *player;
+    ShipCardApplyPoolDoublingPlayer *player;
     s16 *flags;
     s32 index;
 
     if (card->side_01 == 0) {
-        player = (Fn80147600Player *)HOST(ship_battle_table->party_ship);
+        player = (ShipCardApplyPoolDoublingPlayer *)HOST(ship_battle_table->party_ship);
         flags = &ship_battle_table->party_status;
     } else {
-        player = (Fn80147600Player *)HOST(ship_battle_table->enemy_ship);
+        player = (ShipCardApplyPoolDoublingPlayer *)HOST(ship_battle_table->enemy_ship);
         flags = &ship_battle_table->enemy_status;
     }
     if (*flags & 4) {
@@ -14256,7 +14212,7 @@ void ship_card_apply_pool_doubling(Fn80147600Card *card)
             card->playable_07 = 0;
             return;
         }
-        if (player->last_52 > ((Fn80147600Spell *)&ship_item_records)[index].cost_13) {
+        if (player->last_52 > ((ShipCardApplyPoolDoublingSpell *)&ship_item_records)[index].cost_13) {
             card->playable_07 = 0;
             return;
         }
@@ -14264,7 +14220,7 @@ void ship_card_apply_pool_doubling(Fn80147600Card *card)
             player->reserve_26 = player->pool_24;
             player->pool_24 = player->pool_24 + player->reserve_26;
         }
-        player->last_52 = ((Fn80147600Spell *)&ship_item_records)[index].cost_13;
+        player->last_52 = ((ShipCardApplyPoolDoublingSpell *)&ship_item_records)[index].cost_13;
         *flags |= 2;
         card->playable_07 = 1;
         return;
@@ -14298,16 +14254,16 @@ void ship_card_apply_pool_doubling(Fn80147600Card *card)
 
 void ship_card_apply_weakening(s8 *record)
 {
-    Fn801477A8Values *values;
+    ShipCardApplyWeakeningValues *values;
     s16 *flags;
     s32 limit;
     const s8 *entry;
 
     if (record[1] == 0) {
-        values = (Fn801477A8Values *)HOST(ship_battle_table->enemy_ship);
+        values = (ShipCardApplyWeakeningValues *)HOST(ship_battle_table->enemy_ship);
         flags = &ship_battle_table->enemy_status;
     } else {
-        values = (Fn801477A8Values *)HOST(ship_battle_table->party_ship);
+        values = (ShipCardApplyWeakeningValues *)HOST(ship_battle_table->party_ship);
         flags = &ship_battle_table->party_status;
     }
 
@@ -14457,8 +14413,8 @@ s16 ship_card_score_clash(ShipTableRow *object)
         if (row->party_effects & 0x8) {
             result = 1;
         } else {
-            left = ((Fn80147CC8Side *)HOST(row->party_ship))->strength_24;
-            right = ((Fn80147CC8Side *)HOST(row->enemy_ship))->strength_24;
+            left = ((ShipCardScoreClashSide *)HOST(row->party_ship))->strength_24;
+            right = ((ShipCardScoreClashSide *)HOST(row->enemy_ship))->strength_24;
             range = (left + right) / 4 + 1;
             right_draw = game_rand() % range; /* retail draws the right side's first */
             left_draw = game_rand() % range;
@@ -14748,10 +14704,10 @@ s32 ship_card_kind_result_code(s32 arg0, s32 arg1) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 void ship_scene_controller_clear_flag(void) {
-    Fn80148108State *state = ship_scene_camera;
+    ShipSceneControllerClearFlagState *state = ship_scene_camera;
 
     if (state != 0) {
-        ((Fn80148108Child *)TASK_SLOT0(state))->value = 0;
+        ((ShipSceneControllerClearFlagChild *)TASK_SLOT0(state))->value = 0;
     }
 }
 
@@ -14771,10 +14727,10 @@ void ship_scene_controller_clear_flag(void) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 void ship_scene_controller_set_flag_and_request(void) {
-    Fn80148108State *state = ship_scene_camera;
+    ShipSceneControllerClearFlagState *state = ship_scene_camera;
 
     if (state != 0) {
-        ((Fn80148108Child *)TASK_SLOT0(state))->value = 1;
+        ((ShipSceneControllerClearFlagChild *)TASK_SLOT0(state))->value = 1;
     }
 
     camera_view_request_start(0);
@@ -14792,7 +14748,7 @@ void ship_scene_controller_set_flag_and_request(void) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 void ship_state_store_float_as_int(void) {
-    (*(BattleState *)&field_script_state).value_1614 = (s32)ship_battle_clock;
+    (*(FieldScriptState *)&field_script_state).value_1614 = (s32)ship_battle_clock;
 }
 
 /* --- 0x80148188: empty one-argument script command (third) --- */
@@ -14901,36 +14857,36 @@ void ship_party_menu_enter_once(void) {
  */
 void ship_scene_bind_camera_path_ships(unsigned int ship_id_a, unsigned int ship_id_b) {
     char *base = ship_route_strings;
-    Fn80148228Ship *ship;
+    ShipSceneBindCameraPathShipsShip *ship;
 
     if (ship_id_b != 0x7FFFFFFFU) {
         ship = field_record_spawned_object(ship_id_b);
-        (*(Fn80148228State * *)&ship_scene_camera)->inner->ship_b = GUEST(ship);
+        (*(ShipSceneBindCameraPathShipsState * *)&ship_scene_camera)->inner->ship_b = GUEST(ship);
         if (ship == 0) {
             /* "Camera Path Is Not Found %d"; the report is a stub and ship stays null */
             debug_print_compiled_out(base + 0x34, ship_id_b);
         }
 
         /* base + 0x50 = "sb_croot" */
-        if (fn_8025EF88(((Fn80148228Path *)HOST(((Fn80148228Ship *)HOST((*(Fn80148228State * *)&ship_scene_camera)->inner->ship_b))->data->path))->name, base + 0x50) != 0) {
+        if (fn_8025EF88(((ShipSceneBindCameraPathShipsPath *)HOST(((ShipSceneBindCameraPathShipsShip *)HOST((*(ShipSceneBindCameraPathShipsState * *)&ship_scene_camera)->inner->ship_b))->data->path))->name, base + 0x50) != 0) {
             /* "Not Camera Path %d - %s" */
-            debug_print_compiled_out(base + 0x5C, ship_id_b, ((Fn80148228Path *)HOST(((Fn80148228Ship *)HOST((*(Fn80148228State * *)&ship_scene_camera)->inner->ship_b))->data->path))->name);
+            debug_print_compiled_out(base + 0x5C, ship_id_b, ((ShipSceneBindCameraPathShipsPath *)HOST(((ShipSceneBindCameraPathShipsShip *)HOST((*(ShipSceneBindCameraPathShipsState * *)&ship_scene_camera)->inner->ship_b))->data->path))->name);
         }
 
-        if (((Fn80148228Ship *)HOST((*(Fn80148228State * *)&ship_scene_camera)->inner->ship_b))->data->motion == 0) {
+        if (((ShipSceneBindCameraPathShipsShip *)HOST((*(ShipSceneBindCameraPathShipsState * *)&ship_scene_camera)->inner->ship_b))->data->motion == 0) {
             /* "Camera Path Motion Is Nothing %d" */
             debug_print_compiled_out(base + 0x74, ship_id_b);
         }
     } else {
-        (*(Fn80148228State * *)&ship_scene_camera)->inner->ship_b = 0;
+        (*(ShipSceneBindCameraPathShipsState * *)&ship_scene_camera)->inner->ship_b = 0;
     }
 
     if (ship_id_a != 0x7FFFFFFFU) {
         ship = field_record_spawned_object(ship_id_a);
-        (*(Fn80148228State * *)&ship_scene_camera)->inner->ship_a = GUEST(ship);
+        (*(ShipSceneBindCameraPathShipsState * *)&ship_scene_camera)->inner->ship_a = GUEST(ship);
         /* retail clears the slot when the lookup succeeds */
         if (ship != 0) {
-            (*(Fn80148228State * *)&ship_scene_camera)->inner->ship_a = 0;
+            (*(ShipSceneBindCameraPathShipsState * *)&ship_scene_camera)->inner->ship_a = 0;
         }
     }
 }
@@ -14966,8 +14922,8 @@ void ship_scene_bind_camera_path_ships(unsigned int ship_id_a, unsigned int ship
 void ship_link_to_route(u32 first_id, u32 second_id)
 {
     char *base = ship_route_strings;
-    Fn8014836CShip *linked_ship;
-    Fn8014836CShip *ship;
+    ShipLinkToRouteShip *linked_ship;
+    ShipLinkToRouteShip *ship;
 
     linked_ship = field_record_spawned_object(second_id);
     if (linked_ship == 0) {
@@ -14979,12 +14935,12 @@ void ship_link_to_route(u32 first_id, u32 second_id)
         if (ship == 0) {
             debug_print_compiled_out(base + 0xB0, (u16)first_id);
         }
-        ((Fn8014836CAux *)HOST(ship->data->aux))->linked_ship = GUEST(linked_ship);
+        ((ShipLinkToRouteAux *)HOST(ship->data->aux))->linked_ship = GUEST(linked_ship);
         ship_entry_register_value((u16)first_id, linked_ship->data);
     } else {
-        (*(Fn80148228State * *)&ship_scene_camera)->inner->ship_b = GUEST(linked_ship);
-        (*(Fn80148228State * *)&ship_scene_camera)->inner->ship_a = 0;
-        if (((Fn8014836CShip *)HOST((*(Fn80148228State * *)&ship_scene_camera)->inner->ship_b))->data->motion == 0) {
+        (*(ShipSceneBindCameraPathShipsState * *)&ship_scene_camera)->inner->ship_b = GUEST(linked_ship);
+        (*(ShipSceneBindCameraPathShipsState * *)&ship_scene_camera)->inner->ship_a = 0;
+        if (((ShipLinkToRouteShip *)HOST((*(ShipSceneBindCameraPathShipsState * *)&ship_scene_camera)->inner->ship_b))->data->motion == 0) {
             debug_print_compiled_out(base + 0x74, second_id);
         }
     }
@@ -15001,7 +14957,7 @@ void ship_link_to_route(u32 first_id, u32 second_id)
  * Side effects: writes the table.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_script_copy_byte_pairs(Fn80148464Values *values)
+void ship_script_copy_byte_pairs(ShipScriptCopyBytePairsValues *values)
 {
     s32 i;
 
@@ -15010,8 +14966,8 @@ void ship_script_copy_byte_pairs(Fn80148464Values *values)
     }
 
     for (i = 0; i < 8; i++) {
-        (*(Fn80148464Entry * *)&ship_scene_buffer)[values->index + i].first = values->second[i];
-        (*(Fn80148464Entry * *)&ship_scene_buffer)[values->index + i].second = values->first[i];
+        (*(ShipScriptCopyBytePairsEntry * *)&ship_scene_buffer)[values->index + i].first = values->second[i];
+        (*(ShipScriptCopyBytePairsEntry * *)&ship_scene_buffer)[values->index + i].second = values->first[i];
     }
 }
 
@@ -15144,7 +15100,7 @@ void ship_script_place_enemy_action(s32 index, s32 kind, s32 mode, s32 value, s3
  * Side effects: writes the table.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_script_publish_parameter_record(Fn80148954Values *values)
+void ship_script_publish_parameter_record(ShipScriptPublishParameterRecordValues *values)
 {
     u32 record_index;
     s32 delta;
@@ -15555,16 +15511,16 @@ void ship_shared_table_release_finished(void)
  * 0xFE stay dormant; states 4 and 0xFF reset child routes and release the resources.
  */
 
-static inline void initialize_sequence_bounds(Fn801491CCChild *child) {
-    Fn801491CCList *list;
-    Fn801491CCEntry *entry;
+static inline void initialize_sequence_bounds(FieldActor *child) {
+    ShipSequenceTaskList *list;
+    ShipSequenceTaskEntry *entry;
     u32 max;
     s32 limit;
     s32 i;
 
     max = 0;
-    child->index_1FC = 0;
-    list = (Fn801491CCList *)HOST(((Fn801491CCGroup *)HOST(child->group_1C8))->list_10);
+    child->delay = 0;
+    list = (ShipSequenceTaskList *)HOST(((ShipSequenceTaskGroup *)HOST(child->input))->list_10);
     entry = list->entries;
     limit = list->count - 1;
     i = 1;
@@ -15574,23 +15530,23 @@ static inline void initialize_sequence_bounds(Fn801491CCChild *child) {
         }
         entry++;
     }
-    child->limit_1FE = max + 1;
+    child->timer_1FE_u16 = max + 1;
 }
 
-static inline s32 query_state(Fn801491CCChild *child) {
-    Fn801491CCGroup *group;
-    Fn801491CCRecord *record;
-    Fn801491CCRecordPayload *payload;
+static inline s32 query_state(FieldActor *child) {
+    ShipSequenceTaskGroup *group;
+    ShipSequenceTaskRecord *record;
+    ShipSequenceTaskRecordPayload *payload;
     s32 result;
     if (child == 0)
         goto fail;
-    group = (Fn801491CCGroup *)HOST(child->group_1C8);
+    group = (ShipSequenceTaskGroup *)HOST(child->input);
     if (group == 0)
         goto fail;
     record = field_record_find_lowest(9, group->value_04 & 0xFFFF);
     if (record == 0)
         goto fail;
-    payload = (Fn801491CCRecordPayload *)HOST(record->payload_0C);
+    payload = (ShipSequenceTaskRecordPayload *)HOST(record->payload_0C);
     payload->mode_00 = 2;
     result = record->packed_08 >> 16;
     if (result < 3)
@@ -15599,14 +15555,14 @@ static inline s32 query_state(Fn801491CCChild *child) {
 fail:
     return 0;
 }
-void ship_sequence_task(Fn801491CCObject *object) {
-    Fn801491CCObject *self = object;
-    Fn801491CCChild *child = self->child_24;
+void ship_sequence_task(ShipSequenceTaskObject *object) {
+    ShipSequenceTaskObject *self = object;
+    FieldActor *child = self->child_24;
     switch (self->state_19) {
     case 0:
         initialize_sequence_bounds(self->child_24);
         ship_actor_create_script_state(self);
-        child->payload_26C = 1;
+        child->marker_26C = 1;
         self->state_19 = 1;
     case 1: {
         s32 state = query_state(child);
@@ -15644,9 +15600,9 @@ void ship_sequence_task(Fn801491CCObject *object) {
 
 /* --- 0x801493EC: create an actor's script state, the "sb_geff" twin of actor_script_state_create --- */
 
-#define SOURCE(owner) ((Fn801493ECSource *)HOST((owner)->source_1C8))
+#define SOURCE(owner) ((ShipActorCreateScriptStateSource *)HOST((owner)->source_1C8))
 
-#define RESOURCE(word) ((Fn801493ECResource *)HOST(word))
+#define RESOURCE(word) ((ShipActorCreateScriptStateResource *)HOST(word))
 
 /*
  * Departure from the decomp: the actor (a 0x270-byte payload) and its script
@@ -15670,13 +15626,13 @@ void ship_sequence_task(Fn801491CCObject *object) {
 
 s32 ship_actor_create_script_state(SkiesTask *task)
 {
-    Fn801493ECOwner *owner;
-    Fn801493ECData *data;
+    ShipActorCreateScriptStateOwner *owner;
+    ShipActorCreateScriptStateData *data;
     u16 id;
     s16 value;
     s32 i;
 
-    owner = ((Fn801493ECOwner *)TASK_SLOT0(task));
+    owner = ((ShipActorCreateScriptStateOwner *)TASK_SLOT0(task));
     if (owner->data_1D8 != 0) {
         debug_print_compiled_out("ERROR:sb_geff_scptTskInit twice call!! #%d (%s)", owner->id_17A, SOURCE(owner)->name_24);
     }
@@ -15686,7 +15642,7 @@ s32 ship_actor_create_script_state(SkiesTask *task)
             return 0;
         }
     }
-    data = (Fn801493ECData *)HOST(owner->data_1D8);
+    data = (ShipActorCreateScriptStateData *)HOST(owner->data_1D8);
     data->owner_04 = GUEST(task);
     for (i = 0; i < 47; i++) {
         data->callbacks_260[i] = actor_message_table[i].primary;
@@ -15716,7 +15672,7 @@ s32 ship_actor_create_script_state(SkiesTask *task)
         texture_cache_register_list(HOST(SOURCE(owner)->resource_20));
     }
     if (owner->route_1B8 != 0) {
-        id = ((Fn801493ECRoute *)HOST(owner->route_1B8))->id_2A;
+        id = ((ShipActorCreateScriptStateRoute *)HOST(owner->route_1B8))->id_2A;
         if (id == 0xFFFF) {
             id = owner->id_17A;
         }
@@ -15752,9 +15708,9 @@ s32 ship_actor_create_script_state(SkiesTask *task)
     data->half_0C = 0;
     words_clear_block(data->block_1A4, 0xBC);
     if (data->resource_84 != 0 && RESOURCE(data->resource_84)->model_2C != 0) {
-        data->x_48 = ((Fn801493ECModel *)HOST(RESOURCE(data->resource_84)->model_2C))->x_14;
-        data->y_4C = ((Fn801493ECModel *)HOST(RESOURCE(data->resource_84)->model_2C))->y_18;
-        data->z_50 = ((Fn801493ECModel *)HOST(RESOURCE(data->resource_84)->model_2C))->z_1C;
+        data->x_48 = ((ShipActorCreateScriptStateModel *)HOST(RESOURCE(data->resource_84)->model_2C))->x_14;
+        data->y_4C = ((ShipActorCreateScriptStateModel *)HOST(RESOURCE(data->resource_84)->model_2C))->y_18;
+        data->z_50 = ((ShipActorCreateScriptStateModel *)HOST(RESOURCE(data->resource_84)->model_2C))->z_1C;
     }
     return 1;
 }
@@ -15777,17 +15733,17 @@ s32 ship_actor_create_script_state(SkiesTask *task)
  * (+0x1FB) and moved to state 1.
  */
 
-void ship_sequence_start_ships(Fn801497CCOwner *owner)
+void ship_sequence_start_ships(ShipSequenceStartShipsOwner *owner)
 {
-    Fn801497CCList *list;
-    Fn801497CCShip *ship;
+    ShipSequenceStartShipsList *list;
+    ShipSequenceStartShipsShip *ship;
     u8 one;
     s32 limit;
-    Fn801497CCEntry *entry;
+    ShipSequenceStartShipsEntry *entry;
     s32 i;
     u32 route_base;
 
-    list = (Fn801497CCList *)HOST(((Fn801497CCGroup *)HOST(owner->group_1C8))->list_10);
+    list = (ShipSequenceStartShipsList *)HOST(((ShipSequenceStartShipsGroup *)HOST(owner->group_1C8))->list_10);
     if (list != 0) {
         route_base = owner->route_base_1DC;
         entry = list->entries;
@@ -15826,17 +15782,17 @@ void ship_sequence_start_ships(Fn801497CCOwner *owner)
  * list's state word is 0; otherwise advances the step and returns 1.
  */
 
-s32 ship_sequence_advance_ships(Fn80149870Owner *owner, s32 arg1) {
+s32 ship_sequence_advance_ships(ShipSequenceAdvanceShipsOwner *owner, s32 arg1) {
     s32 limit;
-    Fn801497CCEntry *entry;
+    ShipSequenceStartShipsEntry *entry;
     u32 route_base;
-    Fn801497CCList *list;
+    ShipSequenceStartShipsList *list;
     s32 i;
-    Fn80149870Ship *ship;
-    Fn80149870Resource *resource;
+    ShipSequenceAdvanceShipsShip *ship;
+    ShipSequenceAdvanceShipsResource *resource;
     u32 active;
 
-    list = (Fn801497CCList *)HOST(((Fn801497CCGroup *)HOST(owner->group_1C8))->list_10);
+    list = (ShipSequenceStartShipsList *)HOST(((ShipSequenceStartShipsGroup *)HOST(owner->group_1C8))->list_10);
     if (list == 0) {
         return 0;
     }

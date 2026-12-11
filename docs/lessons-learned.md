@@ -3430,6 +3430,26 @@ port's copy, or an entry in [docs/functions/](functions/README.md).
   it. Check a detached worktree's submodules too before removing it: aurora commits made
   in a worktree live in that worktree's own module clone until pushed to the fork
   (itsendymion/aurora).
+- **A field's name comes from what consumes it, not from the note of the function that
+  sets it.** The battle character state's float at +0x164 was "speed" in five functions'
+  markers and names (`fn_80011160`, `fn_80011208`, `fn_80011370`, `fn_80011394`,
+  `fn_80011400`: "limit a speed by the nearest actor", "stops one actor (speed 0)"), all
+  from the decompiled source of `fn_80011208`, which only writes it. Merging the record's 89
+  per-function views into one type (2026-12-10) put every use of +0x164 side by side: two
+  other views called it alpha and intensity, command tasks step it between -1 and 0, and
+  its one reader is the character draw, which hands it to `fn_80018B80` and skips the
+  clip draws at -1. It is the character's fade, and the five functions fade the
+  characters the camera's eye comes near and draw them in full again; they are renamed
+  (`battle_camera_fade_characters_near_eye`, `battle_character_unfade`, ...). Before
+  naming a field, list every use of its offset across the record's views and find the
+  reader.
+- **A per-function view can be reused for another record in the same function.**
+  `fn_8008DC1C`'s view of the battle state (`id_02`) was also cast onto a grid piece's
+  slot 0 (`battle_piece_tasks[...]`, whose +0x02 is the piece's kind): merging the view
+  into BattleState by its name would have called a piece a character state. Merge a view
+  only where each use is traced back to where the record lives (here: the character list
+  and `fn_800215EC`, then slot 0, then +0x50), and read the uses that are
+  not.
 - **A hand-written copy of a raw-offset read keeps retail's number of loads: count the
   dereferences against the decomp.** Opening Options from the field menu crashed
   (2026-11-18, Endymion's play session 38, frame ~42,165: EXC_BAD_ACCESS at 0x15 in
@@ -3713,6 +3733,17 @@ port's copy, or an entry in [docs/functions/](functions/README.md).
   side at the join) found most of this in a minute; its first version turned top and bottom
   joins the wrong way, which made every vertical join look false until a crop was checked
   against the original.
+
+- **A merged type must keep the names it already has, and the size its views had.**
+  Extending the field actor's type from 219 more views (2026-12-11), a new member at
+  +0x100 was named `resource`, the name the header already gave +0x1BC; the old member
+  became `resource_`, and three functions that said `->resource`
+  (player_collision_list_touches, trigger_object_step, landing_spot_find) compiled and
+  read +0x100. In the pass before, a type built only from the members in use came out
+  smaller than its views, and eight functions that step a pointer or copy the record
+  changed (controller_choose_active_pad stepped 11 bytes instead of 12). Both built
+  cleanly; `samecode.py --asm` showed them (`movl 444(%rax)` against `movl 256(%rax)`).
+  Take the snapshot with `--keep-ir` so `compare --diff @fn` can show the line.
 
 ## Build, CI and generated files
 

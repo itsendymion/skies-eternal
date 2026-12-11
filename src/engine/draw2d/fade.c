@@ -17,6 +17,7 @@ typedef float f32;
 typedef unsigned char u8;
 
 #include "pad_record.h"
+#include "coloured_vertex.h"
 
 typedef struct FadeRecord {
     f32 opacity;
@@ -24,19 +25,12 @@ typedef struct FadeRecord {
     f32 depth;
 } FadeRecord;
 
-typedef struct FadeVertex {
-    f32 x;
-    f32 y;
-    f32 z;
-    u32 color;
-} FadeVertex;
-
 typedef struct FadeTask {
     char pad_00[0x18];
     u8 flags_18;
 } FadeTask;
 
-extern FadeVertex fade_quad_vertices[];
+extern ColouredVertex fade_quad_vertices[];
 extern FadeRecord fade_quads[4];
 extern f32 idle_dimmer_rate;
 extern f32 idle_dimmer_level;
@@ -60,7 +54,7 @@ extern void draw_context_pop(int arg);
 extern int draw_context_push(const void *state);
 extern f32 screen_depth_map_range(f32 depth);
 extern void *task_create_after_parent(void *arg0, void (*arg1)(void));
-extern void primitive_coloured_strip_2d(FadeVertex *vertices, int count, int blend);
+extern void primitive_coloured_strip_2d(ColouredVertex *vertices, int count, int blend);
 
 void idle_dimmer_reset_counter(void);
 void idle_dimmer_task(void);
@@ -252,7 +246,7 @@ void fade_flush_quads(void)
             color = record->color & 0x00FFFFFF;
             z = screen_depth_map_range(record->depth);
             for (i = 0; i < 4; i++) {
-                fade_quad_vertices[i].z = z;
+                fade_quad_vertices[i].position.z = z;
                 fade_quad_vertices[i].color = color;
             }
             if (1.0f == record->opacity) {
@@ -465,21 +459,21 @@ void fade_reset_to_black(void) {
     fade_task_kill_requested = 0;
     color = 0xFF000000;
     fade_colour = color;
-    fade_quad_vertices[0].x = no_level;
-    fade_quad_vertices[0].y = no_level;
-    fade_quad_vertices[0].z = z;
+    fade_quad_vertices[0].position.x = no_level;
+    fade_quad_vertices[0].position.y = no_level;
+    fade_quad_vertices[0].position.z = z;
     fade_quad_vertices[0].color = color;
-    fade_quad_vertices[1].x = no_level;
-    fade_quad_vertices[1].y = screen_height;
-    fade_quad_vertices[1].z = z;
+    fade_quad_vertices[1].position.x = no_level;
+    fade_quad_vertices[1].position.y = screen_height;
+    fade_quad_vertices[1].position.z = z;
     fade_quad_vertices[1].color = color;
-    fade_quad_vertices[2].x = screen_width;
-    fade_quad_vertices[2].y = no_level;
-    fade_quad_vertices[2].z = z;
+    fade_quad_vertices[2].position.x = screen_width;
+    fade_quad_vertices[2].position.y = no_level;
+    fade_quad_vertices[2].position.z = z;
     fade_quad_vertices[2].color = color;
-    fade_quad_vertices[3].x = screen_width;
-    fade_quad_vertices[3].y = screen_height;
-    fade_quad_vertices[3].z = z;
+    fade_quad_vertices[3].position.x = screen_width;
+    fade_quad_vertices[3].position.y = screen_height;
+    fade_quad_vertices[3].position.z = z;
     fade_quad_vertices[3].color = color;
     fade_quad_count = 0;
     task_create_after_parent(task_layer0, fade_task);

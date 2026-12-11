@@ -3,6 +3,8 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef float f32;
 typedef signed int s32;
@@ -11,46 +13,22 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 typedef signed short s16;
 
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-
-typedef struct Fn801C5AB4Vector {
+typedef struct ActorRecordRotationAnglesVector {
     s32 x;
     s32 y;
     s32 z;
-} Fn801C5AB4Vector;
+} ActorRecordRotationAnglesVector;
 
-typedef struct RouteObject801C5B98 {
-    char pad_000[0x19C];
-    int field_19C;
-} RouteObject801C5B98;
-
-typedef struct Fn801C5BD4State {
-    char pad_0[0x198];
-    int field_198;
-    int field_19c;
-    char pad_1a0[4];
-    f32 field_1a4;
-} Fn801C5BD4State;
-
-typedef struct Fn801C5C80Controller {
+typedef struct RouteTableValueFractionController {
     char pad_00[0x10];
     unsigned int table /* guest address: s32 * */;
-} Fn801C5C80Controller;
+} RouteTableValueFractionController;
 
-typedef struct Fn801C5C80Route {
-    char pad_00[0x1c8];
-    unsigned int controller /* guest address: Fn801C5C80Controller * */;
-} Fn801C5C80Route;
-
-typedef struct Fn801C5DECU32Vector {
+typedef struct ActorPublishCollisionTransformU32Vector {
     u32 x;
     u32 y;
     u32 z;
-} Fn801C5DECU32Vector;
+} ActorPublishCollisionTransformU32Vector;
 
 typedef struct ValueAt12 {
     char pad00[0x12];
@@ -68,39 +46,29 @@ typedef struct RouteController {
     unsigned int entry_10 /* guest address: RouteEntry * */;
 } RouteController;
 
-typedef struct RouteObject {
-    char pad_00[0x1C8];
-    unsigned int controller_1C8 /* guest address: RouteController * */;
-} RouteObject;
-
 typedef struct CountRecord {
     u32 count;
 } CountRecord;
 
-typedef struct RouteController_801C5F40 {
+typedef struct ControllerTableHasIndexRouteController {
     char pad_00[0x1C];
     unsigned int record_1C /* guest address: CountRecord * */;
-} RouteController_801C5F40;
+} ControllerTableHasIndexRouteController;
 
 typedef struct ActiveRecord {
     u32 pad_00;
     u32 active;
 } ActiveRecord;
 
-typedef struct RouteController_801C5FC0 {
+typedef struct RouteControllerRecord20ActiveRouteController {
     char pad_00[0x20];
     unsigned int record_20 /* guest address: ActiveRecord * */;
-} RouteController_801C5FC0;
+} RouteControllerRecord20ActiveRouteController;
 
-typedef struct RouteObject_801C5FFC {
-    char pad_00[0x100];
-    unsigned int record_100 /* guest address: ActiveRecord * */;
-} RouteObject_801C5FFC;
-
-typedef struct RouteController_801C602C {
+typedef struct RouteParameterCountAboveRouteController {
     char pad_00[0x10];
     unsigned int record_10 /* guest address: CountRecord * */;
-} RouteController_801C602C;
+} RouteParameterCountAboveRouteController;
 
 typedef struct RouteController_801C60A4 RouteController_801C60A4;
 
@@ -108,41 +76,41 @@ extern s16 lbl_80347548;
 extern f32 lbl_8034BBE0;
 extern f32 lbl_8034BBF8;
 
-extern void scene_light_direction_angles(Vec3f *arg0, Vec3f *arg1);
-extern void route_object_draw_blended(RouteObject801C5B98 *route);
-extern void route_object_draw_with_textures(RouteObject801C5B98 *route);
+extern void scene_light_direction_angles(Vec3f *delta, Vec3f *arg1);
+extern void route_object_draw_blended(FieldActor *route);
+extern void route_object_draw_with_textures(FieldActor *route);
 extern void collision_list_update_world(void *publisher);
-extern void render_matrix_transform_point(void *arg0, Vec3f *arg1, Vec3f *arg2);
+extern void render_matrix_transform_point(void *matrix, Vec3f *arg1, Vec3f *arg2);
 extern f32 vector_dot_product(Vec3f *arg0, Vec3f *arg1);
-extern void render_matrix_rotate_zyx(void *arg0, u32 arg1, u32 arg2, u32 arg3);
+extern void render_matrix_rotate_zyx(void *matrix, u32 arg1, u32 arg2, u32 arg3);
 extern f32 vector_length(Vec3f *arg0);
-extern void render_matrix_set_identity(void *arg0);
+extern void render_matrix_set_identity(void *matrix);
 
 s32 point_is_behind_direction_xz(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2);
 s32 points_within_xz_distance(Vec3f *arg0, Vec3f *arg1, f32 arg2);
 void record_rotation_between_points(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2);
-void record_rotate_point_by_angles(Vec3f *arg0, Vec3f *arg1, u32 arg2, u32 arg3, u32 arg4);
+void record_rotate_point_by_angles(Vec3f *arg0, Vec3f *offset, u32 arg2, u32 arg3, u32 arg4);
 f32 points_distance_xz(const Vec3f *left, const Vec3f *right);
 f32 points_distance(const Vec3f *left, const Vec3f *right);
 void matrix_transform_point_checked(void *object, const Vec3f *value, void *context);
-void actor_record_rotation_angles(void *object, Fn801C5AB4Vector *output);
+void actor_record_rotation_angles(void *object, ActorRecordRotationAnglesVector *output);
 void actor_record_position(void *object, Vec3f *output);
-void route_object_draw_by_state(RouteObject801C5B98 *route);
-void route_object_clear_draw_state(Fn801C5BD4State *state);
+void route_object_draw_by_state(FieldActor *route);
+void route_object_clear_draw_state(FieldActor *state);
 void actor_record_motion_restart(char *route, u32 index);
-f32 route_table_value_fraction(Fn801C5C80Route *route, u32 index);
-f32 route_table_value_fraction_twin(Fn801C5C80Route *route, u32 index);
+f32 route_table_value_fraction(FieldActor *route, u32 index);
+f32 route_table_value_fraction_twin(FieldActor *route, u32 index);
 u32 actor_record_motion_entry(void *route, u32 index);
 void actor_publish_collision_transform(void *route);
 int collision_callback_id_is_one(void *unused, ValueAt12 *item);
-s32 route_entry_condition_mode(RouteObject *route);
-s32 controller_table_has_index(RouteObject *route, u32 value);
-s32 controller_table_nonempty(RouteObject *route);
-s32 route_controller_record20_active(RouteObject *route);
-s32 route_record100_active(RouteObject_801C5FFC *route);
-s32 route_parameter_count_above(RouteObject *route, u32 threshold);
-s32 route_parameter_count_at_least(RouteObject *route, u32 threshold);
-s32 route_has_controller(RouteObject *route);
+s32 route_entry_condition_mode(FieldActor *route);
+s32 controller_table_has_index(FieldActor *route, u32 value);
+s32 controller_table_nonempty(FieldActor *route);
+s32 route_controller_record20_active(FieldActor *route);
+s32 route_record100_active(FieldActor *route);
+s32 route_parameter_count_above(FieldActor *route, u32 threshold);
+s32 route_parameter_count_at_least(FieldActor *route, u32 threshold);
+s32 route_has_controller(FieldActor *route);
 f32 fade_value_add_clamped(f32 value, f32 delta);
 
 /* --- 0x801C5758: whether a point lies behind a direction, seen from above --- */
@@ -240,19 +208,19 @@ void record_rotation_between_points(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
  * Side effects: writes the output; nothing when either pointer is null.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void record_rotate_point_by_angles(Vec3f *arg0, Vec3f *arg1, u32 arg2, u32 arg3, u32 arg4) {
+void record_rotate_point_by_angles(Vec3f *arg0, Vec3f *offset, u32 arg2, u32 arg3, u32 arg4) {
     u8 matrix[0x3C];
     Vec3f input;
 
-    if (arg0 != 0 && arg1 != 0) {
+    if (arg0 != 0 && offset != 0) {
         render_matrix_set_identity(matrix);
         render_matrix_rotate_zyx(matrix, arg2, arg3, arg4);
 
-        if (matrix != 0 && arg0 != 0 && arg1 != 0) {
+        if (matrix != 0 && arg0 != 0 && offset != 0) {
             input.x = arg0->x;
             input.y = arg0->y;
             input.z = arg0->z;
-            render_matrix_transform_point(matrix, &input, arg1);
+            render_matrix_transform_point(matrix, &input, offset);
         }
     }
 }
@@ -352,7 +320,7 @@ void matrix_transform_point_checked(void *object, const Vec3f *value, void *cont
  * angles; nothing without an actor, record or output.
  */
 
-void actor_record_rotation_angles(void *object, Fn801C5AB4Vector *output) {
+void actor_record_rotation_angles(void *object, ActorRecordRotationAnglesVector *output) {
     s32 valid = object != 0 && INNER(object) != 0;
 
     if (!valid) {
@@ -407,9 +375,9 @@ void actor_record_position(void *object, Vec3f *output) {
  * Side effects: draws.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void route_object_draw_by_state(RouteObject801C5B98 *route) {
+void route_object_draw_by_state(FieldActor *route) {
     if (route != 0) {
-        if (route->field_19C != 0) {
+        if (route->done_19C != 0) {
             route_object_draw_with_textures(route);
         } else {
             route_object_draw_blended(route);
@@ -432,14 +400,14 @@ void route_object_draw_by_state(RouteObject801C5B98 *route) {
  * Side effects: writes the object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void route_object_clear_draw_state(Fn801C5BD4State *state) {
+void route_object_clear_draw_state(FieldActor *state) {
     if (state == 0) {
         return;
     }
 
-    state->field_1a4 = lbl_8034BBE0;
-    state->field_198 = 0;
-    state->field_19c = 0;
+    state->blend = lbl_8034BBE0;
+    state->mode_198 = 0;
+    state->done_19C = 0;
 }
 
 /* --- 0x801C5BF4: restart an actor's motion with an entry of its record's motion list --- */
@@ -524,16 +492,16 @@ void actor_record_motion_restart(char *route, u32 index) {
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-f32 route_table_value_fraction(Fn801C5C80Route *route, u32 index) {
+f32 route_table_value_fraction(FieldActor *route, u32 index) {
     f32 result;
-    Fn801C5C80Controller *controller;
+    RouteTableValueFractionController *controller;
     s32 *table;
     s32 valid;
 
     result = lbl_8034BBE0;
     valid = 0;
     if (route != 0) {
-        controller = ((Fn801C5C80Controller *)skies_host_address(route->controller));
+        controller = ((RouteTableValueFractionController *)skies_host_address(route->input));
         if (controller != 0) {
             table = ((s32 *)skies_host_address(controller->table));
             if (table != 0 && (u32)table[0] > index) {
@@ -543,7 +511,7 @@ f32 route_table_value_fraction(Fn801C5C80Route *route, u32 index) {
     }
 
     if (valid != 0) {
-        controller = ((Fn801C5C80Controller *)skies_host_address(route->controller));
+        controller = ((RouteTableValueFractionController *)skies_host_address(route->input));
         table = ((s32 *)skies_host_address(controller->table));
         result = (f32)table[index + 1] / 100.0f;
     }
@@ -562,16 +530,16 @@ f32 route_table_value_fraction(Fn801C5C80Route *route, u32 index) {
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-f32 route_table_value_fraction_twin(Fn801C5C80Route *route, u32 index) {
+f32 route_table_value_fraction_twin(FieldActor *route, u32 index) {
     f32 result;
-    Fn801C5C80Controller *controller;
+    RouteTableValueFractionController *controller;
     s32 *table;
     s32 valid;
 
     result = lbl_8034BBE0;
     valid = 0;
     if (route != 0) {
-        controller = ((Fn801C5C80Controller *)skies_host_address(route->controller));
+        controller = ((RouteTableValueFractionController *)skies_host_address(route->input));
         if (controller != 0) {
             table = ((s32 *)skies_host_address(controller->table));
             if (table != 0 && (u32)table[0] > index) {
@@ -581,7 +549,7 @@ f32 route_table_value_fraction_twin(Fn801C5C80Route *route, u32 index) {
     }
 
     if (valid != 0) {
-        controller = ((Fn801C5C80Controller *)skies_host_address(route->controller));
+        controller = ((RouteTableValueFractionController *)skies_host_address(route->input));
         table = ((s32 *)skies_host_address(controller->table));
         result = (f32)table[index + 1] / 100.0f;
     }
@@ -640,13 +608,13 @@ u32 actor_record_motion_entry(void *route, u32 index) {
     ((Vec3f *)((char *)(route) + 0x38))
 
 #define ROUTE_U32_VECTOR(route) \
-    ((Fn801C5DECU32Vector *)((char *)(route) + 0x44))
+    ((ActorPublishCollisionTransformU32Vector *)((char *)(route) + 0x44))
 
 #define PUBLISHED_F32_VECTOR(route) \
     ((Vec3f *)HOST(*(GuestPtr *)((char *)PUBLISHER(route) + 0x18)))
 
 #define PUBLISHED_U32_VECTOR(route) \
-    ((Fn801C5DECU32Vector *)HOST(*(GuestPtr *)((char *)PUBLISHER(route) + 0x20)))
+    ((ActorPublishCollisionTransformU32Vector *)HOST(*(GuestPtr *)((char *)PUBLISHER(route) + 0x20)))
 
 /*
  * Departure from the decomp: the actor (a 0x270-byte payload) keeps its retail layout,
@@ -702,7 +670,7 @@ int collision_callback_id_is_one(void *unused, ValueAt12 *item) {
  * count of at least 8): 0 and unknown modes pass, 1 requires lbl_80347548 == 1,
  * 2 requires lbl_80347548 == 0.
  */
-s32 route_entry_condition_mode(RouteObject *route) {
+s32 route_entry_condition_mode(FieldActor *route) {
     s32 valid;
     s32 result;
     RouteController *controller;
@@ -711,7 +679,7 @@ s32 route_entry_condition_mode(RouteObject *route) {
     result = 0;
     valid = 0;
     if (route != 0) {
-        controller = ((RouteController *)skies_host_address(route->controller_1C8));
+        controller = ((RouteController *)skies_host_address(route->input));
         if (controller != 0) {
             entry = ((RouteEntry *)skies_host_address(controller->entry_10));
             if (entry != 0 && entry->count >= 8) {
@@ -721,7 +689,7 @@ s32 route_entry_condition_mode(RouteObject *route) {
     }
 
     if (valid != 0) {
-        entry = ((RouteEntry *)skies_host_address(((RouteController *)skies_host_address(route->controller_1C8))->entry_10));
+        entry = ((RouteEntry *)skies_host_address(((RouteController *)skies_host_address(route->input))->entry_10));
         switch (entry->mode) {
             case 0:
                 result = 1;
@@ -751,15 +719,15 @@ s32 route_entry_condition_mode(RouteObject *route) {
  * Returns 1 when `value` indexes the controller's +0x1C table (count nonzero
  * and greater than value).
  */
-s32 controller_table_has_index(RouteObject *route, u32 value) {
+s32 controller_table_has_index(FieldActor *route, u32 value) {
     s32 result;
-    RouteController_801C5F40 *controller;
+    ControllerTableHasIndexRouteController *controller;
     CountRecord *record;
     u32 count;
 
     result = 0;
     if (route != 0) {
-        controller = ((RouteController_801C5F40 *)skies_host_address(route->controller_1C8));
+        controller = ((ControllerTableHasIndexRouteController *)skies_host_address(route->input));
         if (controller != 0) {
             record = ((CountRecord *)skies_host_address(controller->record_1C));
             if (record != 0) {
@@ -777,14 +745,14 @@ s32 controller_table_has_index(RouteObject *route, u32 value) {
 /* --- 0x801C5F84: returns 1 when the controller's +0x1C table exists and is non-empty --- */
 
 /* Returns 1 when the controller's +0x1C table exists and is non-empty. */
-s32 controller_table_nonempty(RouteObject *route) {
+s32 controller_table_nonempty(FieldActor *route) {
     s32 result;
-    RouteController_801C5F40 *controller;
+    ControllerTableHasIndexRouteController *controller;
     CountRecord *record;
 
     result = 0;
     if (route != 0) {
-        controller = ((RouteController_801C5F40 *)skies_host_address(route->controller_1C8));
+        controller = ((ControllerTableHasIndexRouteController *)skies_host_address(route->input));
         if (controller != 0) {
             record = ((CountRecord *)skies_host_address(controller->record_1C));
             if (record != 0) {
@@ -813,14 +781,14 @@ s32 controller_table_nonempty(RouteObject *route) {
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 route_controller_record20_active(RouteObject *route) {
+s32 route_controller_record20_active(FieldActor *route) {
     s32 result;
-    RouteController_801C5FC0 *controller;
+    RouteControllerRecord20ActiveRouteController *controller;
     ActiveRecord *record;
 
     result = 0;
     if (route != 0) {
-        controller = ((RouteController_801C5FC0 *)skies_host_address(route->controller_1C8));
+        controller = ((RouteControllerRecord20ActiveRouteController *)skies_host_address(route->input));
         if (controller != 0) {
             record = ((ActiveRecord *)skies_host_address(controller->record_20));
             if (record != 0) {
@@ -849,13 +817,13 @@ s32 route_controller_record20_active(RouteObject *route) {
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 route_record100_active(RouteObject_801C5FFC *route) {
+s32 route_record100_active(FieldActor *route) {
     s32 result;
     ActiveRecord *record;
 
     result = 0;
     if (route != 0) {
-        record = ((ActiveRecord *)skies_host_address(route->record_100));
+        record = ((ActiveRecord *)skies_host_address(route->resource_100));
         if (record != 0) {
             if (record->active != 0) {
                 result = 1;
@@ -881,14 +849,14 @@ s32 route_record100_active(RouteObject_801C5FFC *route) {
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 route_parameter_count_above(RouteObject *route, u32 threshold) {
+s32 route_parameter_count_above(FieldActor *route, u32 threshold) {
     s32 result;
-    RouteController_801C602C *controller;
+    RouteParameterCountAboveRouteController *controller;
     CountRecord *record;
 
     result = 0;
     if (route != 0) {
-        controller = ((RouteController_801C602C *)skies_host_address(route->controller_1C8));
+        controller = ((RouteParameterCountAboveRouteController *)skies_host_address(route->input));
         if (controller != 0) {
             record = ((CountRecord *)skies_host_address(controller->record_10));
             if (record != 0) {
@@ -917,14 +885,14 @@ s32 route_parameter_count_above(RouteObject *route, u32 threshold) {
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 route_parameter_count_at_least(RouteObject *route, u32 threshold) {
+s32 route_parameter_count_at_least(FieldActor *route, u32 threshold) {
     s32 result;
-    RouteController_801C602C *controller;
+    RouteParameterCountAboveRouteController *controller;
     CountRecord *record;
 
     result = 0;
     if (route != 0) {
-        controller = ((RouteController_801C602C *)skies_host_address(route->controller_1C8));
+        controller = ((RouteParameterCountAboveRouteController *)skies_host_address(route->input));
         if (controller != 0) {
             record = ((CountRecord *)skies_host_address(controller->record_10));
             if (record != 0) {
@@ -941,12 +909,12 @@ s32 route_parameter_count_at_least(RouteObject *route, u32 threshold) {
 /* --- 0x801C60A4: returns 1 when the route is non-null and has a controller at +0x1C8 --- */
 
 /* Returns 1 when the route is non-null and has a controller at +0x1C8. */
-s32 route_has_controller(RouteObject *route) {
+s32 route_has_controller(FieldActor *route) {
     s32 result;
 
     result = 0;
     if (route != 0) {
-        if (route->controller_1C8 != 0) {
+        if (route->input != 0) {
             result = 1;
         }
     }

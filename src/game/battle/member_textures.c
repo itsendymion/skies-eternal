@@ -18,43 +18,33 @@ typedef unsigned int u32;
 typedef unsigned short u16;
 typedef unsigned int skies_size_t;
 
-typedef struct Fn80015A58Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn80015A58Vec3;
-
-typedef struct Fn80015C30Entry {
+typedef struct BattleTextureFindByPrefixEntry {
     GuestPtr text;
     char pad_04[8];
-} Fn80015C30Entry;
+} BattleTextureFindByPrefixEntry;
 
-typedef struct Fn80015C30Table {
+typedef struct BattleTextureFindByPrefixTable {
     GuestPtr entries;
     u32 count;
-} Fn80015C30Table;
+} BattleTextureFindByPrefixTable;
 
-typedef struct Fn80015CFCEntry {
+typedef struct BattleTextureFindTkOrTxEntry {
     GuestPtr name_00;
     u32 type_04;
     u32 flags_08;
-} Fn80015CFCEntry;
+} BattleTextureFindTkOrTxEntry;
 
-typedef struct Fn80015CFCList {
+typedef struct BattleTextureFindTkOrTxList {
     GuestPtr entries_00;
     u32 count_04;
-} Fn80015CFCList;
+} BattleTextureFindTkOrTxList;
 
-typedef struct Fn80015EC8Color {
+typedef struct BattleAreaQueryTriangleColor {
     u8 red;
     u8 green;
     u8 blue;
     u8 alpha;
-} Fn80015EC8Color;
-
-typedef struct Vec {
-    float x, y, z;
-} Vec;
+} BattleAreaQueryTriangleColor;
 
 typedef struct State {
     s8 id;
@@ -65,148 +55,87 @@ typedef struct Middle {
     State *state;
 } Middle;
 
-typedef struct Fn80016234State {
+typedef struct BattleGridScanForTileAtSideState {
     s8 tile_00;
     u8 pad_01[3];
     s8 tile_04;
-} Fn80016234State;
+} BattleGridScanForTileAtSideState;
 
-typedef struct Fn80016234Middle {
+typedef struct BattleGridScanForTileAtSideMiddle {
     u8 pad_00[0x4C];
-    Fn80016234State *state_4C;
-} Fn80016234Middle;
+    BattleGridScanForTileAtSideState *state_4C;
+} BattleGridScanForTileAtSideMiddle;
 
-typedef struct Fn800163A4Cell {
+typedef struct BattleGridScanForTileWithFallbackCell {
     s8 kind_00;
     u8 pad_01[3];
     s8 alternate_04;
-} Fn800163A4Cell;
+} BattleGridScanForTileWithFallbackCell;
 
-typedef struct Fn800163A4Inner {
+typedef struct BattleGridScanForTileWithFallbackInner {
     u8 pad_00[0x4C];
-    Fn800163A4Cell *cell_4C;
-} Fn800163A4Inner;
+    BattleGridScanForTileWithFallbackCell *cell_4C;
+} BattleGridScanForTileWithFallbackInner;
 
-typedef struct Fn80016580Object {
-    s8 index_00;
-    u8 pad_01[0x43];
-    u32 flags_44;
-    u8 pad_48[0x08];
-    u32 flags_50;
-    u8 pad_54[0x188];
-    GuestPtr resource_1DC;
-} Fn80016580Object;
-
-typedef struct Fn80016580Middle {
-    u8 pad_00[0x4C];
-    Fn80016580Object *object_4C;
-} Fn80016580Middle;
-
-typedef struct Fn80016580State {
+typedef struct BattleOpeningStatusTaskState {
     s16 timer_00;
     u8 pad_02[0x02];
     u32 flags_04;
-} Fn80016580State;
+} BattleOpeningStatusTaskState;
 
-typedef struct Fn80016580Task {
+typedef struct BattleOpeningStatusTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn80016580State *state_24;
-} Fn80016580Task;
+    BattleOpeningStatusTaskState *state_24;
+} BattleOpeningStatusTaskTask;
 
-typedef struct Fn800168D8Object {
-    s8 index_00;
-} Fn800168D8Object;
-
-typedef struct Fn800168D8Inner {
-    char pad_00[0x4C];
-    Fn800168D8Object *object_4C;
-} Fn800168D8Inner;
-
-typedef struct Fn800168D8Payload {
+typedef struct BattleQueueEndOfTurnTaskPayload {
     char pad_00[4];
     void *value_04;
     u8 group_08;
-} Fn800168D8Payload;
+} BattleQueueEndOfTurnTaskPayload;
 
-typedef struct Fn800168D8Node {
+typedef struct BattleQueueEndOfTurnTaskNode {
     char pad_00[0x24];
-    Fn800168D8Payload *payload_24;
-} Fn800168D8Node;
+    BattleQueueEndOfTurnTaskPayload *payload_24;
+} BattleQueueEndOfTurnTaskNode;
 
-typedef struct Fn80016A18State {
-    s8 index_00;
-    char pad_01[0x43];
-    s32 flags_44;
-} Fn80016A18State;
-
-typedef struct Fn80016A18Middle {
-    char pad_00[0x4C];
-    Fn80016A18State *state_4C;
-} Fn80016A18Middle;
-
-typedef struct Fn80016B20Inner {
-    char pad_00[0x4C];
-    Fn800168D8Object *state_4C;
-} Fn80016B20Inner;
-
-typedef struct Fn80016C54Inner {
-    u8 pad_00[0x4C];
-    Fn800168D8Object *state_4C;
-} Fn80016C54Inner;
-
-typedef struct Fn80016C54Object {
+typedef struct BattleEndOfTurnDrainTaskObject {
     u8 pad_00[0x04];
     u32 flags_04;
-} Fn80016C54Object;
+} BattleEndOfTurnDrainTaskObject;
 
-typedef struct Fn80016C54Payload {
+typedef struct BattleEndOfTurnDrainTaskPayload {
     s16 timer_00;
     u8 pad_02[0x02];
-    Fn80016C54Object *object_04;
+    BattleEndOfTurnDrainTaskObject *object_04;
     u8 side_08;
-} Fn80016C54Payload;
+} BattleEndOfTurnDrainTaskPayload;
 
-typedef struct Fn80016C54Task {
+typedef struct BattleEndOfTurnDrainTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn80016C54Payload *payload_24;
-} Fn80016C54Task;
+    BattleEndOfTurnDrainTaskPayload *payload_24;
+} BattleEndOfTurnDrainTaskTask;
 
-typedef struct Fn80017018Entry {
+typedef struct BattleCharacterSetScaleFromRecordEntry {
     char pad_00[0x0E];
     s16 value_0E;
     char pad_10[0x08];
-} Fn80017018Entry;
+} BattleCharacterSetScaleFromRecordEntry;
 
-typedef struct Fn80017018State {
-    char pad_00[0x02];
-    s16 kind_02;
-    char pad_04[0xD8];
-    GuestPtr table_DC;
-} Fn80017018State;
-
-typedef struct Fn80017018Inner {
-    char pad_00[0x34];
-    f32 value_34;
-    f32 value_38;
-    f32 value_3C;
-    char pad_40[0x0C];
-    Fn80017018State *state_4C;
-} Fn80017018Inner;
-
-typedef struct Fn8001712CRecord {
+typedef struct BattleCharacterRecordSizeRecord {
     char pad_00[0x0E];
     s16 value_0E;
     f32 value_10;
     f32 value_14;
-} Fn8001712CRecord;
+} BattleCharacterRecordSizeRecord;
 
-typedef struct Fn8001712CState {
+typedef struct BattleCharacterRecordSizeState {
     u8 id;
     char pad_01[0xDB];
     GuestPtr table_DC;
@@ -216,96 +145,32 @@ typedef struct Fn8001712CState {
     f32 field_130;
     char pad_134[0x28];
     char field_15C[1];
-} Fn8001712CState;
+} BattleCharacterRecordSizeState;
 
-typedef struct Fn8001712CInner {
+typedef struct BattleCharacterRecordSizeInner {
     char pad_00[0x4C];
-    Fn8001712CState *state_4C;
-} Fn8001712CInner;
+    BattleCharacterRecordSizeState *state_4C;
+} BattleCharacterRecordSizeInner;
 
-typedef struct Fn800171F0State {
-    char pad_00[0xEC];
-    u32 flags_EC;
-} Fn800171F0State;
-
-typedef struct Fn800171F0Owner {
-    char pad_00[0x1C];
-    Fn80015A58Vec3 vector_1C;
-    char pad_28[0x24];
-    Fn800171F0State *state_4C;
-} Fn800171F0Owner;
-
-typedef struct Fn800171F0Object {
+typedef struct BattlePairDistanceTransformObject {
     char pad_00[0x24];
-    Fn800171F0Owner *owner_24;
-} Fn800171F0Object;
-
-typedef struct Fn80017324State {
-    u8 index_00;
-    char pad_01[0xEB];
-    u32 flags_EC;
-} Fn80017324State;
-
-typedef struct Fn80017324Inner {
-    char pad_00[0x10];
-    GuestPtr path_10;           /* the registry node */
-    char pad_14[0x38];
-    Fn80017324State *state_4C;
-} Fn80017324Inner;
-
-typedef struct Fn80017430Actor {
-    s8 state_00;
-    u8 pad_01[3];
-    s8 state_04;
-    u8 pad_05[0xE7];
-    s32 flags_EC;
-    s32 flags_F0;
-} Fn80017430Actor;
-
-typedef struct Fn80017430Inner {
-    u8 pad_00[0x10];
-    GuestPtr path_10;           /* the registry node */
-    u8 pad_14[0x38];
-    Fn80017430Actor *actor_4C;
-} Fn80017430Inner;
-
-typedef struct Fn800176DCData {
-    s8 index;
-} Fn800176DCData;
-
-typedef struct Fn800176DCInner {
-    char pad_00[0x10];
-    GuestPtr path_10;           /* the registry node */
-    char pad_14[0x38];
-    Fn800176DCData *data_4C;
-} Fn800176DCInner;
-
-typedef struct Fn80017778State {
-    char pad_00[0xF0];
-    u32 flags_F0;
-} Fn80017778State;
-
-typedef struct Fn80017778Inner {
-    char pad_00[0x4C];
-    Fn80017778State *state_4C;
-} Fn80017778Inner;
+    BattleObject *owner_24;
+} BattlePairDistanceTransformObject;
 
 typedef struct Entry { char fields_00[0xE]; s16 height; char fields_10[8]; } Entry;
 
 typedef struct Node { char fields[0x34]; } Node;
 
-typedef struct State_800177C0 { char fields_00[0xDC]; GuestPtr entries; char fields_E0[0x74]; GuestPtr nodes; } State_800177C0;
+typedef struct Inner { char fields_00[0x10]; GuestPtr path; s16 count; char fields_16[6]; Vec3f position; char fields_28[0x24]; BattleState *state; } Inner;
 
-typedef struct Inner { char fields_00[0x10]; GuestPtr path; s16 count; char fields_16[6]; Vec position; char fields_28[0x24]; State_800177C0 *state; } Inner;
-
-typedef struct Object_800177C0 { char fields_00[0x24]; Inner *inner; } Object_800177C0;
+typedef struct BattleCharacterHeightAbovePositionObject { char fields_00[0x24]; Inner *inner; } BattleCharacterHeightAbovePositionObject;
 
 typedef struct {
     unsigned char unk0;
     char pad1[0xeb];
     unsigned int unkEC;
     unsigned int unkF0;
-} Unk80017A14;
+} BattleActorClassifyStateRecordUnk;
 
 typedef struct {
     char pad0[0x12];
@@ -316,21 +181,21 @@ typedef struct {
     float vec_f8[3];
     char pad104[0x30];
     int flag_134;
-} State80017A7C;
+} BattleCharacterHandlerOriginThenDrawState;
 
 typedef struct {
     char pad0[0x1c];
     float vec_1c[3];
     char pad28[0x24];
-    State80017A7C *state;
-} Inner80017A7C;
+    BattleCharacterHandlerOriginThenDrawState *state;
+} BattleCharacterHandlerOriginThenDrawInner;
 
 typedef struct {
     char pad0[0x24];
-    Inner80017A7C *inner;
-} Obj80017A7C;
+    BattleCharacterHandlerOriginThenDrawInner *inner;
+} BattleCharacterHandlerOriginThenDrawObj;
 
-typedef struct Fn80017B18State {
+typedef struct BattleCharacterTurnStartTaskState {
     s8 id_00;
     u8 pad_01[5];
     s16 kind_06;
@@ -344,50 +209,40 @@ typedef struct Fn80017B18State {
     u8 pad_F4[0x40];
     s32 flag_134;
     s16 wait_138;
-} Fn80017B18State;
+} BattleCharacterTurnStartTaskState;
 
-typedef struct Fn80017B18Route {
+typedef struct BattleCharacterTurnStartTaskRoute {
     u8 pad_00[0x30];
     void *path_30;
-} Fn80017B18Route;
+} BattleCharacterTurnStartTaskRoute;
 
-typedef struct Fn80017B18Middle {
+typedef struct BattleCharacterTurnStartTaskMiddle {
     u8 pad_00[0x10];
     GuestPtr route_10;
     u8 pad_14[0x38];
-    Fn80017B18State *state_4C;
-} Fn80017B18Middle;
+    BattleCharacterTurnStartTaskState *state_4C;
+} BattleCharacterTurnStartTaskMiddle;
 
-typedef struct Fn80017B18Object {
+typedef struct BattleCharacterTurnStartTaskObject {
     u8 pad_00[0x24];
-    Fn80017B18Middle *middle_24;
-} Fn80017B18Object;
+    BattleCharacterTurnStartTaskMiddle *middle_24;
+} BattleCharacterTurnStartTaskObject;
 
-_Static_assert(sizeof(Fn80015C30Entry) == 0xC, "texture entries are 0xC retail bytes");
-_Static_assert(sizeof(Fn80015C30Table) == 8, "the texture list is 8 retail bytes");
-_Static_assert(sizeof(Fn80015CFCEntry) == 0xC, "texture entries are 0xC retail bytes");
-_Static_assert(sizeof(Fn80015CFCList) == 8, "the texture list is 8 retail bytes");
-_Static_assert(__builtin_offsetof(Fn80016580Object, resource_1DC) == 0x1DC, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn80016580Middle, object_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(sizeof(Fn800168D8Payload) == 0x18, "the payload's host view is 0x18 bytes");
-_Static_assert(__builtin_offsetof(Fn800168D8Inner, object_4C) == 0x50, "the battle state is host +0x50");
-_Static_assert(__builtin_offsetof(Fn800168D8Node, payload_24) == __builtin_offsetof(SkiesTask, slots),
+_Static_assert(sizeof(BattleTextureFindByPrefixEntry) == 0xC, "texture entries are 0xC retail bytes");
+_Static_assert(sizeof(BattleTextureFindByPrefixTable) == 8, "the texture list is 8 retail bytes");
+_Static_assert(sizeof(BattleTextureFindTkOrTxEntry) == 0xC, "texture entries are 0xC retail bytes");
+_Static_assert(sizeof(BattleTextureFindTkOrTxList) == 8, "the texture list is 8 retail bytes");
+_Static_assert(sizeof(BattleQueueEndOfTurnTaskPayload) == 0x18, "the payload's host view is 0x18 bytes");
+_Static_assert(__builtin_offsetof(BattleQueueEndOfTurnTaskNode, payload_24) == __builtin_offsetof(SkiesTask, slots),
                "the payload is slot 0 of the host task header");
-_Static_assert(__builtin_offsetof(Fn80016C54Inner, state_4C) == 0x50, "the battle state is host +0x50");
-_Static_assert(sizeof(Fn80017018Entry) == 0x18, "the .std records are 0x18 bytes");
-_Static_assert(__builtin_offsetof(Fn80017018State, table_DC) == 0xDC, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn80017018Inner, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(sizeof(Fn8001712CRecord) == 0x18, "the .std records are 0x18 bytes");
-_Static_assert(__builtin_offsetof(Fn8001712CState, field_128) == 0x128 && __builtin_offsetof(Fn8001712CState, field_15C) == 0x15C, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn8001712CInner, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn80017324Inner, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn80017430Inner, actor_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn800176DCInner, data_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(State_800177C0, nodes) == 0x154, "the battle state keeps retail offsets");
+_Static_assert(sizeof(BattleCharacterSetScaleFromRecordEntry) == 0x18, "the .std records are 0x18 bytes");
+_Static_assert(sizeof(BattleCharacterRecordSizeRecord) == 0x18, "the .std records are 0x18 bytes");
+_Static_assert(__builtin_offsetof(BattleCharacterRecordSizeState, field_128) == 0x128 && __builtin_offsetof(BattleCharacterRecordSizeState, field_15C) == 0x15C, "the battle state keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleCharacterRecordSizeInner, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
 _Static_assert(__builtin_offsetof(Inner, count) == 0x14 && __builtin_offsetof(Inner, position) == 0x1C, "the model reference keeps retail offsets");
 _Static_assert(__builtin_offsetof(Inner, state) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Object_800177C0, inner) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(__builtin_offsetof(Fn80017B18Middle, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleCharacterHeightAbovePositionObject, inner) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(__builtin_offsetof(BattleCharacterTurnStartTaskMiddle, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
 
 extern SkiesBattleMember *battle_members[];
 extern SkiesTask *battle_character_tasks[];
@@ -400,19 +255,19 @@ extern s16 battle_action_id_range_group(s16 value);
 extern void battle_match_dispatch_list_nodes(void *actor, s32 first, s32 second, void *third, void *list);
 extern int battle_slot_status_bits(int value, int mask);
 extern void battle_slot_group_reconcile_capabilities(u8 group);
-extern void battle_character_draw_for_record(Obj80017A7C *obj, int value);
-extern int battle_grid_collect_triangle(Fn80015A58Vec3 *a, Fn80015A58Vec3 *b, Fn80015A58Vec3 *c, s8 *output);
-extern s8 battle_grid_character_at(Vec *, int);
-extern int battle_point_xz_within_67_5(Vec *);
-extern void battle_actor_route_dispatch(Fn80017B18Object *object);
+extern void battle_character_draw_for_record(BattleCharacterHandlerOriginThenDrawObj *obj, int value);
+extern int battle_grid_collect_triangle(Vec3f *a, Vec3f *b, Vec3f *c, s8 *output);
+extern s8 battle_grid_character_at(Vec3f *, int);
+extern int battle_point_xz_within_67_5(Vec3f *);
+extern void battle_actor_route_dispatch(BattleCharacterTurnStartTaskObject *object);
 extern int battle_characters_on_opposite_sides(int, SkiesTask *);
-extern s32 battle_record_find_entry_30032(Fn80017B18Object *object, void *path);
-extern void battle_character_angle_and_scaled_vector(Fn80015A58Vec3 *arg0, Fn80015A58Vec3 *arg1, Fn800171F0Object *arg2, Fn80015A58Vec3 *arg3);
-extern void battle_object_local_to_world(Fn80015A58Vec3 *input, Fn80015A58Vec3 *output, void *object);
-extern void battle_character_copy_position(Fn80015A58Vec3 *destination, int tile);
-extern s32 battle_actor_move_finished(Fn80017B18Object *object);
-extern s32 battle_actor_choose_record_for_motion(Fn80017B18Object *object, s16 kind, s16 *out, s16 value);
-extern s16 battle_actor_find_record_with_callback(Fn80017018Inner *inner, int arg1, int arg2, int arg3);
+extern s32 battle_record_find_entry_30032(BattleCharacterTurnStartTaskObject *object, void *path);
+extern void battle_character_angle_and_scaled_vector(Vec3f *transform, Vec3f *arg1, BattlePairDistanceTransformObject *arg2, Vec3f *position);
+extern void battle_object_local_to_world(Vec3f *input, Vec3f *output, void *object);
+extern void battle_character_copy_position(Vec3f *destination, int tile);
+extern s32 battle_actor_move_finished(BattleCharacterTurnStartTaskObject *object);
+extern s32 battle_actor_choose_record_for_motion(BattleCharacterTurnStartTaskObject *object, s16 kind, s16 *out, s16 value);
+extern s16 battle_actor_find_record_with_callback(BattleObject *inner, int arg1, int arg2, int arg3);
 extern s32 battle_actor_id_is_current(s16 id);
 extern s8 battle_name_classify_six_pairs(const char *value);
 extern void battle_character_switch_event_by_id(s8 index, s16 event, s8 argument);
@@ -424,53 +279,53 @@ extern void battle_status_window_reset_forward(void);
 extern void battle_status_window_set_step_gated(u8 index, s32 state);
 extern void battle_status_window_show_or_hide_gated(u8 index, s32 state);
 extern void battle_wait_fallback_hook_empty(void);
-extern void battle_draw_coloured_line(const Fn80015A58Vec3 *first, const Fn80015A58Vec3 *second, const Fn80015EC8Color *color_a, const Fn80015EC8Color *color_b);
-extern Fn800168D8Node *battle_task_node_create_counted(void (*callback)(void));
-extern void battle_spread_to_xz_direction(Fn80015A58Vec3 *out, f32 value);
+extern void battle_draw_coloured_line(const Vec3f *first, const Vec3f *second, const BattleAreaQueryTriangleColor *color_a, const BattleAreaQueryTriangleColor *color_b);
+extern BattleQueueEndOfTurnTaskNode *battle_task_node_create_counted(void (*callback)(void));
+extern void battle_spread_to_xz_direction(Vec3f *out, f32 value);
 extern void arena_allocate_filled(void *out, int size, int value);
 extern s32 battle_registry_resources_loaded(void);
-extern void battle_vector_copy(Fn80015A58Vec3 *source, Fn80015A58Vec3 *destination);
+extern void battle_vector_copy(Vec3f *source, Vec3f *destination);
 extern f32 battle_distance_3d(f32 *arg0, f32 *arg1);
 extern void battle_chain_sum_first_children(s16, Node *, float *);
-extern s32 battle_character_restart_looping_motion(Fn80017B18Object *object);
+extern s32 battle_character_restart_looping_motion(BattleCharacterTurnStartTaskObject *object);
 extern s32 battle_slot_is_able(u8 index);
 extern s32 battle_slot_payload_pointer(s32 index);
 extern void sound_effect_play(s32 a, s32 b, s32 c);
-extern int chunk_edit_read_vertex_position(Vec *, Node *, int);
+extern int chunk_edit_read_vertex_position(Vec3f *, Node *, int);
 extern int game_rand(void);
-extern void curve_catmull_rom(Fn80015A58Vec3 *samples, Fn80015A58Vec3 *out, Fn80015A58Vec3 *scratch, f32 t);
+extern void curve_catmull_rom(Vec3f *samples, Vec3f *out, Vec3f *scratch, f32 t);
 extern void *memset(void *dest, int value, skies_size_t count);
 extern unsigned int strlen(const signed char *text);
 
-void keyframe_ring_sample_by_angle(Fn80015A58Vec3 *keys, int count_wide, Fn80015A58Vec3 *out, f32 angle);
+void keyframe_ring_sample_by_angle(Vec3f *keys, int count_wide, Vec3f *out, f32 angle);
 void *battle_member_find_secondary_texture(int index_wide, s16 *result_out);
-s16 battle_texture_find_by_prefix(Fn80015C30Table *table, signed char *text);
-s16 battle_texture_find_tk_or_tx(Fn80015CFCList *list);
-int battle_area_query_dispatch(void *arg0, int value_wide, int arg2_wide, int arg3_wide, int arg4_wide, int mode_wide, float spread);
+s16 battle_texture_find_by_prefix(BattleTextureFindByPrefixTable *table, signed char *text);
+s16 battle_texture_find_tk_or_tx(BattleTextureFindTkOrTxList *list);
+int battle_area_query_dispatch(void *owner, int value_wide, int arg2_wide, int arg3_wide, int arg4_wide, int mode_wide, float spread);
 int battle_area_query_triangle(void *object, s8 *targets, int debug_wide, f32 spread);
 void battle_area_query_lanes(SkiesTask *object, s8 *output, int width_wide, int mode_wide);
 s32 battle_grid_scan_for_tile_at_side(SkiesTask *object, int side_wide, int wanted_wide, int width_wide, int height_wide);
 s32 battle_grid_scan_for_tile_with_fallback(SkiesTask *object, int alternate_wide, int mode_wide, int target_wide, int width_wide, int height_wide);
-void battle_opening_status_task(Fn80016580Task *task);
+void battle_opening_status_task(BattleOpeningStatusTaskTask *task);
 s32 battle_queue_end_of_turn_task(s32 mask, void *value, int group_wide);
 s32 battle_slots_any_state_above_reference(int mode_wide);
 s32 battle_slots_any_masked_state_set(int mode_wide);
-void battle_end_of_turn_drain_task(Fn80016C54Task *task);
-void battle_end_of_turn_regeneration_task(Fn80016C54Task *task);
+void battle_end_of_turn_drain_task(BattleEndOfTurnDrainTaskTask *task);
+void battle_end_of_turn_regeneration_task(BattleEndOfTurnDrainTaskTask *task);
 int battle_character_set_scale_from_record(int id_wide);
 int battle_character_record_size(int index_wide, f32 *output);
-void battle_pair_distance_transform(int first_index_wide, int second_index_wide, Fn80015A58Vec3 *first_output, Fn80015A58Vec3 *second_output);
+void battle_pair_distance_transform(int first_index_wide, int second_index_wide, Vec3f *first_output, Vec3f *second_output);
 void battle_frame_end_hook_empty(void);
 int battle_character_pick_random_by_class(int mode_arg);
 void battle_party_start_turn_poses(int selected_wide);
 s8 battle_character_find_by_class(int value_wide);
 void battle_characters_clear_control_flag(void);
-float battle_character_height_above_position(int id_wide, Vec *output);
+float battle_character_height_above_position(int id_wide, Vec3f *output);
 int battle_character_exists_s8(int value_wide);
 int battle_character_exists(int value);
-int battle_actor_classify_state_record(Unk80017A14 *arg);
-void battle_character_handler_origin_then_draw(Obj80017A7C *obj);
-void battle_character_turn_start_task(Fn80017B18Object *object);
+int battle_actor_classify_state_record(BattleActorClassifyStateRecordUnk *arg);
+void battle_character_handler_origin_then_draw(BattleCharacterHandlerOriginThenDrawObj *obj);
+void battle_character_turn_start_task(BattleCharacterTurnStartTaskObject *object);
 
 /* --- 0x80015A58: sample a ring of keyframe vectors by angle --- */
 
@@ -484,10 +339,10 @@ void battle_character_turn_start_task(Fn80017B18Object *object);
  * Side effects: writes the output.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void keyframe_ring_sample_by_angle(Fn80015A58Vec3 *keys, int count_wide, Fn80015A58Vec3 *out, f32 angle)
+void keyframe_ring_sample_by_angle(Vec3f *keys, int count_wide, Vec3f *out, f32 angle)
 { s16 count = (s16)count_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn80015A58Vec3 scratch;
-    Fn80015A58Vec3 samples[4];
+    Vec3f scratch;
+    Vec3f samples[4];
     s32 step;
     s16 position;
     s16 remainder;
@@ -555,20 +410,20 @@ void *battle_member_find_secondary_texture(int index_wide, s16 *result_out)
         object = battle_character_find_by_id_or_first(0);
     }
 
-    source = HOST(((BattleObject *)((SkiesTask *)object)->slots[0])->ref_00.secondary_48);
+    source = HOST(((BattleObject *)((SkiesTask *)object)->slots[0])->ref.secondary_48);
     if (source == 0) {
         return 0;
     }
 
     result = battle_texture_find_by_prefix(source, lbl_80348260);
     if (result < 0) {
-        source = HOST(((BattleObject *)((SkiesTask *)object)->slots[0])->ref_00.secondary_48);
+        source = HOST(((BattleObject *)((SkiesTask *)object)->slots[0])->ref.secondary_48);
         result = battle_texture_find_by_prefix(source, lbl_80348264);
     }
 
     if (result >= 0) {
         *result_out = result;
-        return HOST(((BattleObject *)((SkiesTask *)object)->slots[0])->ref_00.secondary_48);
+        return HOST(((BattleObject *)((SkiesTask *)object)->slots[0])->ref.secondary_48);
     }
 
     return 0;
@@ -591,7 +446,7 @@ void *battle_member_find_secondary_texture(int index_wide, s16 *result_out)
  * list, no entries or no match.
  */
 
-s16 battle_texture_find_by_prefix(Fn80015C30Table *table, signed char *text)
+s16 battle_texture_find_by_prefix(BattleTextureFindByPrefixTable *table, signed char *text)
 {
     s16 text_index;
     s16 text_length;
@@ -604,7 +459,7 @@ s16 battle_texture_find_by_prefix(Fn80015C30Table *table, signed char *text)
     text_length = strlen(text);
 
     for (table_index = 0; table_index < table->count; table_index++) {
-        signed char *candidate = (signed char *)HOST(((Fn80015C30Entry *)HOST(table->entries))[table_index].text);
+        signed char *candidate = (signed char *)HOST(((BattleTextureFindByPrefixEntry *)HOST(table->entries))[table_index].text);
 
         text_index = 0;
         while (text_index < text_length) {
@@ -639,12 +494,12 @@ s16 battle_texture_find_by_prefix(Fn80015C30Table *table, signed char *text)
  * case), or -1.
  */
 
-s16 battle_texture_find_tk_or_tx(Fn80015CFCList *list)
+s16 battle_texture_find_tk_or_tx(BattleTextureFindTkOrTxList *list)
 {
     s16 index;
 
     for (index = 0; index < list->count_04; index++) {
-        signed char *name = (signed char *)HOST(((Fn80015CFCEntry *)HOST(list->entries_00))[index].name_00);
+        signed char *name = (signed char *)HOST(((BattleTextureFindTkOrTxEntry *)HOST(list->entries_00))[index].name_00);
 
         if ((name[0] == 't' || name[0] == 'T') &&
             (name[1] == 'k' || name[1] == 'K' ||
@@ -668,7 +523,7 @@ s16 battle_texture_find_tk_or_tx(Fn80015CFCList *list)
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-int battle_area_query_dispatch(void *arg0, int value_wide, int arg2_wide, int arg3_wide, int arg4_wide, int mode_wide, float spread)
+int battle_area_query_dispatch(void *owner, int value_wide, int arg2_wide, int arg3_wide, int arg4_wide, int mode_wide, float spread)
 { s16 value = (s16)value_wide; s16 arg2 = (s16)arg2_wide; s16 arg3 = (s16)arg3_wide; s16 arg4 = (s16)arg4_wide; s16 mode = (s16)mode_wide; /* skies: narrowed on entry, as on PowerPC */
     s8 values[14];
     s8 index;
@@ -679,14 +534,14 @@ int battle_area_query_dispatch(void *arg0, int value_wide, int arg2_wide, int ar
 
     switch (mode) {
     case 0:
-        battle_area_query_lanes(arg0, values, arg2, 2);
+        battle_area_query_lanes(owner, values, arg2, 2);
         break;
     case 1:
-        return battle_grid_scan_for_tile_at_side(arg0, 0, value, arg3, arg4);
+        return battle_grid_scan_for_tile_at_side(owner, 0, value, arg3, arg4);
     case 2:
-        return battle_grid_scan_for_tile_at_side(arg0, 1, value, arg3, arg4);
+        return battle_grid_scan_for_tile_at_side(owner, 1, value, arg3, arg4);
     case 3:
-        battle_area_query_triangle(arg0, values, 0, spread);
+        battle_area_query_triangle(owner, values, 0, spread);
         break;
     default:
         break;
@@ -716,13 +571,13 @@ int battle_area_query_dispatch(void *arg0, int value_wide, int arg2_wide, int ar
 int battle_area_query_triangle(void *object, s8 *targets, int debug_wide, f32 spread)
 { s8 debug = (s8)debug_wide; /* skies: narrowed on entry, as on PowerPC */
     int found;
-    Fn80015A58Vec3 corners[2];
-    Fn80015A58Vec3 screen[2];
-    Fn80015A58Vec3 extent;
-    Fn80015A58Vec3 apex;
-    Fn80015A58Vec3 origin = { 0.0f, 0.0f, 0.0f };
-    Fn80015EC8Color color_a;
-    Fn80015EC8Color color_b;
+    Vec3f corners[2];
+    Vec3f screen[2];
+    Vec3f extent;
+    Vec3f apex;
+    Vec3f origin = { 0.0f, 0.0f, 0.0f };
+    BattleAreaQueryTriangleColor color_a;
+    BattleAreaQueryTriangleColor color_b;
 
     battle_spread_to_xz_direction(&extent, spread);
     extent.x = 270.0f * extent.x;
@@ -766,7 +621,7 @@ int battle_area_query_triangle(void *object, s8 *targets, int debug_wide, f32 sp
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
 void battle_area_query_lanes(SkiesTask *object, s8 *output, int width_wide, int mode_wide) { s16 width = (s16)width_wide; s8 mode = (s8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
-    Vec offset, world, position;
+    Vec3f offset, world, position;
     s16 lane, i;
     s16 remaining;
     s8 id;
@@ -828,15 +683,15 @@ void battle_area_query_lanes(SkiesTask *object, s8 *output, int width_wide, int 
  */
 s32 battle_grid_scan_for_tile_at_side(SkiesTask *object, int side_wide, int wanted_wide, int width_wide, int height_wide)
 { s8 side = (s8)side_wide; s16 wanted = (s16)wanted_wide; s16 width = (s16)width_wide; s16 height = (s16)height_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn80015A58Vec3 position;
-    Fn80016234State *state;
+    Vec3f position;
+    BattleGridScanForTileAtSideState *state;
     s32 tile;
     f32 start_x;
     s8 column;
     s8 row;
     s8 id;
 
-    state = ((Fn80016234Middle *)TASK_SLOT0(object))->state_4C;
+    state = ((BattleGridScanForTileAtSideMiddle *)TASK_SLOT0(object))->state_4C;
     if (side) {
         tile = state->tile_04;
     } else {
@@ -876,15 +731,15 @@ s32 battle_grid_scan_for_tile_at_side(SkiesTask *object, int side_wide, int want
  */
 s32 battle_grid_scan_for_tile_with_fallback(SkiesTask *object, int alternate_wide, int mode_wide, int target_wide, int width_wide, int height_wide)
 { s8 alternate = (s8)alternate_wide; s8 mode = (s8)mode_wide; s16 target = (s16)target_wide; s16 width = (s16)width_wide; s16 height = (s16)height_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn80015A58Vec3 position;
-    Fn800163A4Cell *cell;
+    Vec3f position;
+    BattleGridScanForTileWithFallbackCell *cell;
     s32 kind;
     s8 id;
     s8 column;
     s8 row;
     f32 left;
 
-    cell = ((Fn800163A4Inner *)TASK_SLOT0(object))->cell_4C;
+    cell = ((BattleGridScanForTileWithFallbackInner *)TASK_SLOT0(object))->cell_4C;
     kind = (s8)cell->kind_00;
     if (kind == target) {
         return 0;
@@ -946,11 +801,11 @@ s32 battle_grid_scan_for_tile_with_fallback(SkiesTask *object, int alternate_wid
  * decrements the live command count (battle_state +0x1C4).
  */
 
-void battle_opening_status_task(Fn80016580Task *task)
+void battle_opening_status_task(BattleOpeningStatusTaskTask *task)
 {
-    Fn80016580State *state;
+    BattleOpeningStatusTaskState *state;
     SkiesTask *root;
-    Fn80016580Object *object;
+    BattleState *object;
     s32 index;
 
     state = task->state_24;
@@ -1052,13 +907,13 @@ void battle_opening_status_task(Fn80016580Task *task)
         while ((s8)index < 12) {
             root = battle_character_find_by_id(index);
             if (root != 0) {
-                object = ((Fn80016580Middle *)TASK_SLOT0(root))->object_4C;
+                object = ((BattleObject *)TASK_SLOT0(root))->state;
                 if ((object->flags_50 & 0x01000000) == 0) {
                     root = battle_character_find_by_id(index);
                     if (root != 0) {
-                        object = ((Fn80016580Middle *)TASK_SLOT0(root))->object_4C;
-                        if (object->resource_1DC != 0) {
-                            object->flags_44 = battle_members[object->index_00]->status;
+                        object = ((BattleObject *)TASK_SLOT0(root))->state;
+                        if (object->owner_1DC != 0) {
+                            object->member_status = battle_members[object->slot]->status;
                         }
                     }
                 }
@@ -1116,29 +971,29 @@ s32 battle_queue_end_of_turn_task(s32 mask, void *value, int group_wide)
         SkiesTask *root = battle_character_find_by_id(start);
 
         if (root != 0) {
-            Fn800168D8Object *object = ((Fn800168D8Inner *)TASK_SLOT0(root))->object_4C;
+            BattleState *object = ((BattleObject *)TASK_SLOT0(root))->state;
 
-            if (object->index_00 < 12) {
-                matched = battle_members[object->index_00]->status & mask;
+            if (object->slot < 12) {
+                matched = battle_members[object->slot]->status & mask;
             } else {
                 matched = 0;
             }
 
             if (matched != 0) {
-                Fn800168D8Node *node;
-                Fn800168D8Payload *payload;
+                BattleQueueEndOfTurnTaskNode *node;
+                BattleQueueEndOfTurnTaskPayload *payload;
 
                 switch (mask) {
                 case 0x00000080:
                     node = battle_task_node_create_counted(battle_end_of_turn_drain_task);
-                    arena_allocate_filled(&node->payload_24, sizeof(Fn800168D8Payload), 0);
+                    arena_allocate_filled(&node->payload_24, sizeof(BattleQueueEndOfTurnTaskPayload), 0);
                     payload = node->payload_24;
                     payload->group_08 = group;
                     payload->value_04 = value;
                     return 1;
                 case 0x00040000:
                     node = battle_task_node_create_counted(battle_end_of_turn_regeneration_task);
-                    arena_allocate_filled(&node->payload_24, sizeof(Fn800168D8Payload), 0);
+                    arena_allocate_filled(&node->payload_24, sizeof(BattleQueueEndOfTurnTaskPayload), 0);
                     payload = node->payload_24;
                     payload->group_08 = group;
                     payload->value_04 = value;
@@ -1195,10 +1050,10 @@ s32 battle_slots_any_state_above_reference(int mode_wide)
         SkiesTask *root = battle_character_find_by_id(start);
 
         if (root != 0) {
-            Fn80016A18State *state = ((Fn80016A18Middle *)TASK_SLOT0(root))->state_4C;
+            BattleState *state = ((BattleObject *)TASK_SLOT0(root))->state;
 
-            if ((state->flags_44 & 0x00044E80) >
-                (battle_members[state->index_00]->status & 0x00044E80)) {
+            if ((state->member_status & 0x00044E80) >
+                (battle_members[state->slot]->status & 0x00044E80)) {
                 return 1;
             }
         }
@@ -1250,18 +1105,18 @@ s32 battle_slots_any_masked_state_set(int mode_wide)
         SkiesTask *root = battle_character_find_by_id(start);
 
         if (root != 0) {
-            Fn800168D8Object *state = ((Fn80016B20Inner *)TASK_SLOT0(root))->state_4C;
+            BattleState *state = ((BattleObject *)TASK_SLOT0(root))->state;
 
-            if (state->index_00 < 12) {
-                value = battle_members[state->index_00]->status & 0x80;
+            if (state->slot < 12) {
+                value = battle_members[state->slot]->status & 0x80;
             } else {
                 value = 0;
             }
             if (value != 0) {
                 return 1;
             }
-            if (state->index_00 < 12) {
-                value = battle_members[state->index_00]->status & 0x40000;
+            if (state->slot < 12) {
+                value = battle_members[state->slot]->status & 0x40000;
             } else {
                 value = 0;
             }
@@ -1293,12 +1148,12 @@ s32 battle_slots_any_masked_state_set(int mode_wide)
  * pending count.
  */
 
-void battle_end_of_turn_drain_task(Fn80016C54Task *task) {
-    Fn80016C54Payload *payload = task->payload_24;
+void battle_end_of_turn_drain_task(BattleEndOfTurnDrainTaskTask *task) {
+    BattleEndOfTurnDrainTaskPayload *payload = task->payload_24;
     s8 end;
     s32 start;
     SkiesTask *root;
-    Fn800168D8Object *state;
+    BattleState *state;
     s32 start_temp;
     s8 end_temp;
     s32 value;
@@ -1326,9 +1181,9 @@ void battle_end_of_turn_drain_task(Fn80016C54Task *task) {
             root = battle_character_find_by_id(start);
 
             if (root != 0) {
-                state = ((Fn80016C54Inner *)TASK_SLOT0(root))->state_4C;
+                state = ((BattleObject *)TASK_SLOT0(root))->state;
 
-                index = state->index_00;
+                index = state->slot;
                 if (index < 12) {
                     record = battle_members[index];
                     value = record->status;
@@ -1337,15 +1192,15 @@ void battle_end_of_turn_drain_task(Fn80016C54Task *task) {
                     value = 0;
                 }
                 if (value != 0) {
-                    battle_status_window_show_or_hide_gated(state->index_00, 1);
-                    battle_status_window_set_step_gated(state->index_00, 8);
-                    amount = battle_slot_payload_pointer(state->index_00);
+                    battle_status_window_show_or_hide_gated(state->slot, 1);
+                    battle_status_window_set_step_gated(state->slot, 8);
+                    amount = battle_slot_payload_pointer(state->slot);
                     clamped = amount;
                     if (amount < 0) {
                         clamped = 0;
                     }
-                    battle_status_window_set_pending_step(state->index_00, (s16)-clamped);
-                    battle_status_window_set_mask_gated(state->index_00, 1);
+                    battle_status_window_set_pending_step(state->slot, (s16)-clamped);
+                    battle_status_window_set_mask_gated(state->slot, 1);
                     battle_match_dispatch_list_nodes(root, 0x1E, 0x14, HOST(battle_state.damage_entries), HOST(battle_state.damage_match_tree));
                 }
             }
@@ -1388,11 +1243,11 @@ void battle_end_of_turn_drain_task(Fn80016C54Task *task) {
  * pending count.
  */
 
-void battle_end_of_turn_regeneration_task(Fn80016C54Task *task) {
+void battle_end_of_turn_regeneration_task(BattleEndOfTurnDrainTaskTask *task) {
     s32 start;
     SkiesTask *root;
-    Fn800168D8Object *state;
-    Fn80016C54Payload *payload = task->payload_24;
+    BattleState *state;
+    BattleEndOfTurnDrainTaskPayload *payload = task->payload_24;
     s8 end;
     s32 start_temp;
     s8 end_temp;
@@ -1420,17 +1275,17 @@ void battle_end_of_turn_regeneration_task(Fn80016C54Task *task) {
             root = battle_character_find_by_id(start);
 
             if (root != 0) {
-                state = ((Fn80016C54Inner *)TASK_SLOT0(root))->state_4C;
+                state = ((BattleObject *)TASK_SLOT0(root))->state;
 
-                if (state->index_00 < 12) {
-                    value = battle_members[state->index_00]->status & 0x40000;
+                if (state->slot < 12) {
+                    value = battle_members[state->slot]->status & 0x40000;
                 } else {
                     value = 0;
                 }
                 if (value != 0) {
-                    battle_status_window_show_or_hide_gated(state->index_00, 1);
-                    battle_status_window_set_step_gated(state->index_00, 8);
-                    index = state->index_00;
+                    battle_status_window_show_or_hide_gated(state->slot, 1);
+                    battle_status_window_set_step_gated(state->slot, 8);
+                    index = state->slot;
                     amount = 0;
                     if (battle_slot_is_able(index) != 0) {
                         amount = battle_members[index]->state;
@@ -1439,8 +1294,8 @@ void battle_end_of_turn_regeneration_task(Fn80016C54Task *task) {
                     if (amount < 0) {
                         clamped = 0;
                     }
-                    battle_status_window_set_pending_step(state->index_00, clamped);
-                    battle_status_window_set_mask_gated(state->index_00, 0x100);
+                    battle_status_window_set_pending_step(state->slot, clamped);
+                    battle_status_window_set_mask_gated(state->slot, 0x100);
                     battle_match_dispatch_list_nodes(root, 0x1F, -1, HOST(battle_state.common_entries), HOST(battle_state.common_match_tree));
                 }
             }
@@ -1487,8 +1342,8 @@ void battle_end_of_turn_regeneration_task(Fn80016C54Task *task) {
 int battle_character_set_scale_from_record(int id_wide) {
     u8 id = (u8)id_wide; /* skies: narrowed on entry, as on PowerPC */
     SkiesTask *object = ((SkiesTask * (*)(u8))battle_character_find_by_id_or_first)(id);
-    Fn80017018Inner *inner;
-    Fn80017018State *state;
+    BattleObject *inner;
+    BattleState *state;
     s16 index;
     s16 value;
     f32 result;
@@ -1497,30 +1352,30 @@ int battle_character_set_scale_from_record(int id_wide) {
         return 0;
     }
 
-    inner = ((Fn80017018Inner *)TASK_SLOT0(object));
-    state = inner->state_4C;
+    inner = ((BattleObject *)TASK_SLOT0(object));
+    state = inner->state;
     index = battle_actor_find_record_with_callback(inner, 1, -1, 1);
     if (index < 0) {
         return 0;
     }
 
-    if (battle_action_id_range_group(state->kind_02) == 0xE9) {
+    if (battle_action_id_range_group(state->id_02) == 0xE9) {
         result = 0.8f;
-        ((Fn80017018Inner *)TASK_SLOT0(object))->value_34 = result;
-        ((Fn80017018Inner *)TASK_SLOT0(object))->value_38 = result;
-        ((Fn80017018Inner *)TASK_SLOT0(object))->value_3C = result;
+        ((BattleObject *)TASK_SLOT0(object))->ref.scale[0] = result;
+        ((BattleObject *)TASK_SLOT0(object))->ref.scale[1] = result;
+        ((BattleObject *)TASK_SLOT0(object))->ref.scale[2] = result;
         return 1;
     }
 
-    value = ((Fn80017018Entry *)HOST(state->table_DC))[index].value_0E;
+    value = ((BattleCharacterSetScaleFromRecordEntry *)HOST(state->records))[index].value_0E;
     if (value == 0) {
         return 0;
     }
 
     result = 1.0f + 0.1f * (f32)value;
-    ((Fn80017018Inner *)TASK_SLOT0(object))->value_34 = result;
-    ((Fn80017018Inner *)TASK_SLOT0(object))->value_38 = result;
-    ((Fn80017018Inner *)TASK_SLOT0(object))->value_3C = result;
+    ((BattleObject *)TASK_SLOT0(object))->ref.scale[0] = result;
+    ((BattleObject *)TASK_SLOT0(object))->ref.scale[1] = result;
+    ((BattleObject *)TASK_SLOT0(object))->ref.scale[2] = result;
     return 1;
 }
 #pragma STDC FP_CONTRACT OFF
@@ -1545,8 +1400,8 @@ int battle_character_set_scale_from_record(int id_wide) {
 int battle_character_record_size(int index_wide, f32 *output) {
     u8 index = (u8)index_wide; /* skies: narrowed on entry, as on PowerPC */
     SkiesTask *object = ((SkiesTask * (*)(u8))battle_character_find_by_id_or_first)(index);
-    Fn8001712CInner *inner;
-    Fn8001712CState *state;
+    BattleCharacterRecordSizeInner *inner;
+    BattleCharacterRecordSizeState *state;
     s16 record_index;
     s16 value;
     f32 converted;
@@ -1555,14 +1410,14 @@ int battle_character_record_size(int index_wide, f32 *output) {
         return 0;
     }
 
-    inner = ((Fn8001712CInner *)TASK_SLOT0(object));
+    inner = ((BattleCharacterRecordSizeInner *)TASK_SLOT0(object));
     state = inner->state_4C;
     record_index = battle_actor_find_record_with_callback(inner, 0, -1, 1);
     if (record_index < 0) {
         return 0;
     }
 
-    value = ((Fn8001712CRecord *)HOST(state->table_DC))[record_index].value_0E;
+    value = ((BattleCharacterRecordSizeRecord *)HOST(state->table_DC))[record_index].value_0E;
     if (value == 0) {
         return 0;
     }
@@ -1584,20 +1439,20 @@ int battle_character_record_size(int index_wide, f32 *output) {
  * Side effects: writes the outputs.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void battle_pair_distance_transform(int first_index_wide, int second_index_wide, Fn80015A58Vec3 *first_output,
-                 Fn80015A58Vec3 *second_output)
+void battle_pair_distance_transform(int first_index_wide, int second_index_wide, Vec3f *first_output,
+                 Vec3f *second_output)
 { u8 first_index = (u8)first_index_wide; u8 second_index = (u8)second_index_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn800171F0Object *first = ((Fn800171F0Object * (*)(int))battle_character_find_by_id_or_first)(first_index);
-    Fn800171F0Object *second = ((Fn800171F0Object * (*)(int))battle_character_find_by_id_or_first)(second_index);
-    Fn80015A58Vec3 first_position;
-    Fn80015A58Vec3 second_position;
-    Fn80015A58Vec3 transform;
+    BattlePairDistanceTransformObject *first = ((BattlePairDistanceTransformObject * (*)(int))battle_character_find_by_id_or_first)(first_index);
+    BattlePairDistanceTransformObject *second = ((BattlePairDistanceTransformObject * (*)(int))battle_character_find_by_id_or_first)(second_index);
+    Vec3f first_position;
+    Vec3f second_position;
+    Vec3f transform;
     f32 distance;
 
-    battle_vector_copy(&first->owner_24->vector_1C, &first_position);
-    battle_vector_copy(&second->owner_24->vector_1C, &second_position);
+    battle_vector_copy(&first->owner_24->ref.position, &first_position);
+    battle_vector_copy(&second->owner_24->ref.position, &second_position);
     distance = battle_distance_3d(&first_position.x, &second_position.x);
-    if (first->owner_24->state_4C->flags_EC & 0x00200000) {
+    if (first->owner_24->state->flags_EC & 0x00200000) {
         distance += 22.5f;
     } else {
         distance += 7.5f;
@@ -1605,10 +1460,10 @@ void battle_pair_distance_transform(int first_index_wide, int second_index_wide,
     transform.x = distance;
     transform.y = 0.0f;
     battle_character_angle_and_scaled_vector(&transform, first_output, second,
-                &first->owner_24->vector_1C);
+                &first->owner_24->ref.position);
 
     distance = battle_distance_3d(&first_position.x, &second_position.x);
-    if (second->owner_24->state_4C->flags_EC & 0x00200000) {
+    if (second->owner_24->state->flags_EC & 0x00200000) {
         distance += 22.5f;
     } else {
         distance += 7.5f;
@@ -1616,7 +1471,7 @@ void battle_pair_distance_transform(int first_index_wide, int second_index_wide,
     transform.x = distance;
     transform.y = 0.0f;
     battle_character_angle_and_scaled_vector(&transform, second_output, first,
-                &second->owner_24->vector_1C);
+                &second->owner_24->ref.position);
 }
 
 /* --- 0x80017320: empty hook at the end of the battle frame --- */
@@ -1659,7 +1514,7 @@ int battle_character_pick_random_by_class(int mode_arg)
 
     while ((s8)result < 0) {
         int object_index = category;
-        Fn80017324Inner *inner;
+        BattleObject *inner;
         s8 index;
         SkiesTask **entries = battle_character_tasks;
 
@@ -1667,10 +1522,10 @@ int battle_character_pick_random_by_class(int mode_arg)
             SkiesTask *object = *entries;
 
             if (object != 0) {
-                inner = ((Fn80017324Inner *)TASK_SLOT0(object));
+                inner = ((BattleObject *)TASK_SLOT0(object));
 
-                if (object_index == battle_name_classify_six_pairs(((BattleResourceNode *)HOST(inner->path_10))->name_10)) {
-                    object_index = inner->state_4C->index_00;
+                if (object_index == battle_name_classify_six_pairs(((BattleResourceNode *)HOST(inner->ref.resource_node))->name_10)) {
+                    object_index = inner->state->slot_unsigned;
                     goto object_found;
                 }
             }
@@ -1687,7 +1542,7 @@ int battle_character_pick_random_by_class(int mode_arg)
             } else {
                 SkiesTask *object = ((SkiesTask * (*)(int))battle_character_find_by_id_or_first)(object_index);
 
-                if ((((Fn80017324Inner *)TASK_SLOT0(object))->state_4C->flags_EC & 0x100) == 0) {
+                if ((((BattleObject *)TASK_SLOT0(object))->state->flags_EC & 0x100) == 0) {
                     result = object_index;
                 }
             }
@@ -1731,10 +1586,10 @@ static inline s8 find_slot(int position_wide) {
         SkiesTask *entry = ((SkiesTask * *)&battle_character_tasks)[i];
 
         if (entry != 0) {
-            Fn80017430Inner *inner = ((Fn80017430Inner *)TASK_SLOT0(entry));
+            BattleObject *inner = ((BattleObject *)TASK_SLOT0(entry));
 
-            if (position == battle_name_classify_six_pairs(((BattleResourceNode *)HOST(inner->path_10))->name_10)) {
-                return inner->actor_4C->state_00;
+            if (position == battle_name_classify_six_pairs(((BattleResourceNode *)HOST(inner->ref.resource_node))->name_10)) {
+                return inner->state->slot;
             }
         }
     }
@@ -1769,15 +1624,15 @@ void battle_party_start_turn_poses(int selected_wide) {
     s32 all_clear = no_slot_flagged();
 
     for (position = 0; position < 6; position++) {
-        Fn80017430Actor *actor;
+        BattleState *actor;
         s8 kind;
 
         slot = find_slot(position);
         if (slot < 0) {
             continue;
         }
-        actor = ((Fn80017430Inner *)TASK_SLOT0(((SkiesTask * (*)(s8))battle_character_find_by_id_or_first)(slot)))->actor_4C;
-        actor->state_04 = actor->state_00;
+        actor = ((BattleObject *)TASK_SLOT0(((SkiesTask * (*)(s8))battle_character_find_by_id_or_first)(slot)))->state;
+        actor->secondary_04 = actor->slot;
         if (slot != selected) {
             actor->flags_F0 |= 0x8000;
         } else {
@@ -1830,10 +1685,10 @@ s8 battle_character_find_by_class(int value_wide)
         SkiesTask *object = ((SkiesTask * *)&battle_character_tasks)[index];
 
         if (object != 0) {
-            Fn800176DCInner *inner = ((Fn800176DCInner *)TASK_SLOT0(object));
+            BattleObject *inner = ((BattleObject *)TASK_SLOT0(object));
 
-            if (value == battle_name_classify_six_pairs(((BattleResourceNode *)HOST(inner->path_10))->name_10)) {
-                return inner->data_4C->index;
+            if (value == battle_name_classify_six_pairs(((BattleResourceNode *)HOST(inner->ref.resource_node))->name_10)) {
+                return inner->state->slot;
             }
         }
     }
@@ -1859,7 +1714,7 @@ void battle_characters_clear_control_flag(void) {
         SkiesTask *object = ((SkiesTask * *)&battle_character_tasks)[index];
 
         if (object != 0) {
-            ((Fn80017778Inner *)TASK_SLOT0(object))->state_4C->flags_F0 &= ~0x00400000;
+            ((BattleObject *)TASK_SLOT0(object))->state->flags_F0 &= ~0x00400000;
         }
     }
 }
@@ -1894,31 +1749,31 @@ void battle_characters_clear_control_flag(void) {
 
 static inline int lookup_height(int id_wide, float *output) {
     s8 id = (s8)id_wide; /* skies: narrowed on entry, as on PowerPC */
-    Object_800177C0 *object = battle_character_find_by_id_or_first(id);
+    BattleCharacterHeightAbovePositionObject *object = battle_character_find_by_id_or_first(id);
     Inner *inner;
-    State_800177C0 *state;
+    BattleState *state;
     s16 index, value;
     if (object == 0) return 0;
     inner = object->inner;
     state = inner->state;
     index = battle_actor_find_record_with_callback(inner, 0, -1, 1);
     if (index < 0) return 0;
-    value = ((Entry *)HOST(state->entries))[index].height;
+    value = ((Entry *)HOST(state->records))[index].height;
     if (value == 0) return 0;
     *output = 0.25f * (15.0f * (float)value);
     return 1;
 }
 
-float battle_character_height_above_position(int id_wide, Vec *output) {
+float battle_character_height_above_position(int id_wide, Vec3f *output) {
     unsigned char id = (unsigned char)id_wide; /* skies: narrowed on entry, as on PowerPC */
     float height = 0.0f;
-    Object_800177C0 *object = battle_character_find_by_id_or_first(id);
-    State_800177C0 *state;
+    BattleCharacterHeightAbovePositionObject *object = battle_character_find_by_id_or_first(id);
+    BattleState *state;
     Node *node;
     s16 i;
     int j;
     float base;
-    Vec vertex;
+    Vec3f vertex;
     if (PATH_HEIGHT(object->inner) != 0.0f) {
         height = PATH_HEIGHT(object->inner);
     } else {
@@ -1931,10 +1786,10 @@ float battle_character_height_above_position(int id_wide, Vec *output) {
             }
             state = object->inner->state;
             for (i = 0; i < object->inner->count; i++) {
-                node = &((Node *)HOST(state->nodes))[i];
+                node = &((Node *)HOST(state->model))[i];
                 j = 0;
                 base = 0.0f;
-                battle_chain_sum_first_children(i, HOST(state->nodes), &base);
+                battle_chain_sum_first_children(i, HOST(state->model), &base);
                 while (chunk_edit_read_vertex_position(&vertex, node, j)) {
                     if (base + vertex.y > height) height = base + vertex.y;
                     j++;
@@ -1985,7 +1840,7 @@ int battle_character_exists(int value) {
 
 /* Classifies an actor state record: 1 when +0xF0 has 0x800, 2 when the
    battle actor mask has 0x400 and +0xEC has 8, else 0. */
-int battle_actor_classify_state_record(Unk80017A14 *arg) {
+int battle_actor_classify_state_record(BattleActorClassifyStateRecordUnk *arg) {
     if (arg->unkF0 & 0x800) {
         return 1;
     }
@@ -2010,9 +1865,9 @@ int battle_actor_classify_state_record(Unk80017A14 *arg) {
  * Side effects: writes the object; draws.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void battle_character_handler_origin_then_draw(Obj80017A7C *obj) {
-    Inner80017A7C *inner = ((Inner80017A7C *)TASK_SLOT0(obj));
-    State80017A7C *state = inner->state;
+void battle_character_handler_origin_then_draw(BattleCharacterHandlerOriginThenDrawObj *obj) {
+    BattleCharacterHandlerOriginThenDrawInner *inner = ((BattleCharacterHandlerOriginThenDrawInner *)TASK_SLOT0(obj));
+    BattleCharacterHandlerOriginThenDrawState *state = inner->state;
 
     switch (state->state_12) {
     /* state_12: handler phase */
@@ -2046,9 +1901,9 @@ void battle_character_handler_origin_then_draw(Obj80017A7C *obj) {
  * +0x134). Draws the character (battle_character_draw_for_record) in every state but 1.
  */
 
-void battle_character_turn_start_task(Fn80017B18Object *object)
+void battle_character_turn_start_task(BattleCharacterTurnStartTaskObject *object)
 {
-    Fn80017B18State *state;
+    BattleCharacterTurnStartTaskState *state;
     s32 ready;
     s16 slot;
 
@@ -2105,7 +1960,7 @@ void battle_character_turn_start_task(Fn80017B18Object *object)
     case 1:
         break;
     default:
-        ((void (*)(Fn80017B18Object *, s16))battle_character_draw_for_record)(object, state->target_E4);
+        ((void (*)(BattleCharacterTurnStartTaskObject *, s16))battle_character_draw_for_record)(object, state->target_E4);
         break;
     }
 }

@@ -9,6 +9,7 @@
 #include "menu_page.h"
 #include "character_record.h"
 #include "game_progress.h"
+#include "node_command_list.h"
 
 typedef unsigned int u32;
 
@@ -18,44 +19,20 @@ typedef signed int s32;
 typedef unsigned char u8;
 typedef float f32;
 
-typedef struct Fn8018873CState {
-    float field_00;
-    float field_04;
-    u32 field_08;
-    u32 field_0C;
-    float field_10;
-    float field_14;
-    float field_18;
-    float field_1C;
-    char pad_20[0x18];
-    GuestPtr field_38;
-    GuestPtr field_3C;
-    char pad_40[4];
-    u32 field_44;
-} Fn8018873CState;
-
 typedef struct Child {
     s8 kind_00;
     u8 pad_01[2];
     u8 flag_03;
 } Child;
 
-typedef struct Fn80188A18Item {
+typedef struct CommandListDrawItemsItem {
     u8 pad_00[5];
     s8 count_05;
     u8 highlight_06;
     s8 element_07;
     s32 id_08;
     GuestPtr label_0C;
-} Fn80188A18Item;
-
-typedef struct Fn80188A18List {
-    s8 mode_00;
-    s8 sub_mode_01;
-    s8 byte_02;
-    u8 ready_03;
-    u8 pad_04[0x60];
-} Fn80188A18List;
+} CommandListDrawItemsItem;
 
 typedef struct State {
     float field_00;
@@ -79,13 +56,13 @@ typedef struct Kind {
     s8 value;
 } Kind;
 
-typedef struct State_801895C0 {
+typedef struct CommandListSetupTwoEntryStateState {
     float field_00, field_04; u32 field_08, field_0C;
     float field_10, field_14, field_18, field_1C;
     GuestPtr field_20; GuestPtr field_24; char pad_28[0x1C]; u32 field_44;
-} State_801895C0;
+} CommandListSetupTwoEntryStateState;
 
-typedef struct Fn80189788Object {
+typedef struct CommandListSetupOneEntryStateObject {
     float field_00;
     float field_04;
     u32 field_08;
@@ -98,7 +75,7 @@ typedef struct Fn80189788Object {
     GuestPtr field_24; /* float[] */
     u8 pad_28[0x1C];
     u32 field_44;
-} Fn80189788Object;
+} CommandListSetupOneEntryStateObject;
 
 typedef struct Descriptor {
     u8 byte_00;
@@ -107,41 +84,39 @@ typedef struct Descriptor {
     s8 byte_03;
 } Descriptor;
 
-typedef struct Fn80189958Query {
+typedef struct CommandListEntryFillQuery {
     u8 bytes[0x88];
-} Fn80189958Query;
+} CommandListEntryFillQuery;
 
-typedef struct Fn80189958Descriptor {
+typedef struct CommandListEntryFillDescriptor {
     u8 bytes[0x64];
-} Fn80189958Descriptor;
+} CommandListEntryFillDescriptor;
 
-typedef struct Child_80189B70 {
+typedef struct HelpTextNodeCallbackChild {
     s32 pad_00;
     GuestPtr text_04; /* char * */
-} Child_80189B70;
+} HelpTextNodeCallbackChild;
 
-typedef struct Fn80189EA0Sub {
+typedef struct OptionRowDrawSub {
     s32 index;
-} Fn80189EA0Sub;
+} OptionRowDrawSub;
 
-typedef struct Fn80189EA0Entry {
+typedef struct OptionRowDrawEntry {
     char pad00[0x04];
     GuestPtr field04; /* the label */
     GuestPtr field08; /* the choices */
     GuestPtr field0C;
     char pad10[0x04];
-} Fn80189EA0Entry;
+} OptionRowDrawEntry;
 
-_Static_assert(sizeof(Fn8018873CState) == 0x48, "the draw state keeps its retail 0x48 bytes");
-_Static_assert(sizeof(Fn80188A18Item) == 0x10, "list items are 0x10 bytes");
-_Static_assert(sizeof(Fn80188A18List) == 0x64, "the list state is 0x64 bytes");
+_Static_assert(sizeof(CommandListDrawItemsItem) == 0x10, "list items are 0x10 bytes");
 _Static_assert(sizeof(State) == 0x48, "the draw state keeps its retail 0x48 bytes");
-_Static_assert(sizeof(State_801895C0) == 0x48, "the draw state keeps its retail 0x48 bytes");
-_Static_assert(sizeof(Fn80189788Object) == 0x48, "the draw state keeps its retail 0x48 bytes");
-_Static_assert(sizeof(Child_80189B70) == 0x08, "the kind's record is 0x08 retail bytes (field_menu_create_node_60)");
-_Static_assert(sizeof(Fn80189EA0Entry) == 0x14, "an option entry is 0x14 retail bytes");
+_Static_assert(sizeof(CommandListSetupTwoEntryStateState) == 0x48, "the draw state keeps its retail 0x48 bytes");
+_Static_assert(sizeof(CommandListSetupOneEntryStateObject) == 0x48, "the draw state keeps its retail 0x48 bytes");
+_Static_assert(sizeof(HelpTextNodeCallbackChild) == 0x08, "the kind's record is 0x08 retail bytes (field_menu_create_node_60)");
+_Static_assert(sizeof(OptionRowDrawEntry) == 0x14, "an option entry is 0x14 retail bytes");
 
-extern Fn80189EA0Entry settings_options[];
+extern OptionRowDrawEntry settings_options[];
 extern char lbl_802EBB34[];
 extern char lbl_802EBB48[];
 extern char lbl_802EBB54[];
@@ -160,11 +135,11 @@ extern const float lbl_8034B348;
 extern s32 field_menu_option_display_byte(s8 arg0);
 extern s32 field_menu_classify_ship_item(s32 id);
 extern void field_menu_tint_icon_by_member(s8 member, u8 *icon);
-extern void inventory_query_run(Fn80189958Query *entry, int arg1, int arg2, int arg3, int mode);
+extern void inventory_query_run(CommandListEntryFillQuery *entry, int selector, int arg2, int selected, int mode);
 extern void menu_node_draw_sprite_layers(MenuPayload *menu);
 extern void node_panel_record_step(PanelRecord *record);
 extern void menu_node_free_record(void *payload);
-extern void menu_draw_state_allocate_layers(Fn8018873CState* state, int first, int second, int third);
+extern void menu_draw_state_allocate_layers(MenuDraw* state, int first, int second, int third);
 extern void panel_record_update_corners(PanelRecord *record);
 extern void sprite_group_draw_quads_state2_default(void *list, u32 state_flags, u32 mode, u32 flags, f32 depth, f32 auxiliary, f32 rgb, f32 alpha);
 extern void *sprite_file_find_group(void* owner, int size);
@@ -176,16 +151,16 @@ extern void text_style_set_colour(s32 color);
 extern void text_colour_stack_pop(s32 amount);
 extern void text_colour_stack_push(void);
 
-void command_list_setup_one_layer_state(Fn8018873CState* state);
+void command_list_setup_one_layer_state(MenuDraw* state);
 void command_list_node_callback(SkiesTask *arg0);
 void command_list_draw_items(void *payload);
 void command_list_setup_two_entry_state_by_kind(Kind* kind, State* state, int slot_wide, float value);
-void command_list_setup_two_entry_state(void* unused, State_801895C0* state, float value);
-void command_list_setup_two_entry_state_variant(void* context, State_801895C0* state, float value, int source_variant_wide, int layout_variant_wide);
-void command_list_setup_one_entry_state(void *unused, Fn80189788Object *object, float value);
+void command_list_setup_two_entry_state(void* unused, CommandListSetupTwoEntryStateState* state, float value);
+void command_list_setup_two_entry_state_variant(void* context, CommandListSetupTwoEntryStateState* state, float value, int source_variant_wide, int layout_variant_wide);
+void command_list_setup_one_entry_state(void *unused, CommandListSetupOneEntryStateObject *object, float value);
 void command_list_setup_two_layer_state(State* state, float value);
 void command_list_entry_init(Descriptor* descriptor, int byte_02_wide, int byte_01_wide, int byte_00_wide, int variant_wide);
-void command_list_entry_fill(Fn80189958Descriptor *descriptor, void *work, int arg1_wide, int arg2, int mode_wide, int arg3);
+void command_list_entry_fill(CommandListEntryFillDescriptor *descriptor, void *work, int arg1_wide, int arg2, int mode_wide, int arg3);
 int weapon_wielder_element_colour(int selector, u32 *out);
 void help_text_node_callback(SkiesTask *arg0);
 void help_text_setup_two_layer_state(State* state);
@@ -217,24 +192,24 @@ void option_row_setup_two_layer_state(State* state, int variant_wide);
  * clears +0x44.
  */
 
-void command_list_setup_one_layer_state(Fn8018873CState* state) {
+void command_list_setup_one_layer_state(MenuDraw* state) {
     u32 value;
 
-    state->field_00 = -3700.0f;
-    state->field_04 = 0.0f;
+    state->depth = -3700.0f;
+    state->auxiliary_04 = 0.0f;
     state->field_10 = 1.0f;
     state->field_14 = 1.0f;
     state->field_18 = 1.0f;
     state->field_1C = 0.0f;
-    state->field_08 = 1;
-    state->field_0C = 0;
+    state->mode = 1;
+    state->render_flags = 0;
 
     value = GROUP(field_menu_sprites3, 0x4D);
     menu_draw_state_allocate_layers(state, 0, 1, 0);
-    *WORDS(state->field_38) = value;
-    PAIRS_8018873C(state->field_3C)->x = 16.0f;
-    PAIRS_8018873C(state->field_3C)->y = 12.0f;
-    state->field_44 = 0;
+    *WORDS(state->second.groups) = value;
+    PAIRS_8018873C(state->second.offsets)->x = 16.0f;
+    PAIRS_8018873C(state->second.offsets)->y = 12.0f;
+    state->group = 0;
 }
 
 /* --- 0x801887EC: command-menu list node callback --- */
@@ -418,8 +393,8 @@ static SpriteGroup *fn_80188A18_weapon(s32 type, s32 id, u32 fallback)
 void command_list_draw_items(void *payload)
 {
     MenuPayload *menu = payload;
-    Fn80188A18List *list = (Fn80188A18List *)HOST(menu->kind_data);
-    Fn80188A18Item *item;
+    NodeCommandList *list = (NodeCommandList *)HOST(menu->kind_data);
+    CommandListDrawItemsItem *item;
     SpriteGroup *icon;
     u8 work[0x80];
     s32 count = 0;
@@ -432,18 +407,18 @@ void command_list_draw_items(void *payload)
     f32 alpha;
     u32 value;
 
-    if (list->mode_00 == 0) {
+    if (list->mode == 0) {
         count = (s16)menu_page_records[0x38C / 4];
-    } else if (list->mode_00 > 0 && list->mode_00 < 5) {
+    } else if (list->mode > 0 && list->mode < 5) {
         MenuPageRecord *member = MENU_PAGE();
 
         count = (s16) member->lists[4].selected;
     }
 
-    if (list->sub_mode_01 == -1) {
-        list->ready_03 = 0;
+    if (list->sub_mode == -1) {
+        list->ready = 0;
     } else {
-        ((void (*)(void *, void *, s8, s32, u8, s32))command_list_entry_fill)(list, work, list->byte_02, list->sub_mode_01, (u8)list->mode_00, (s8)count);
+        ((void (*)(void *, void *, s8, s32, u8, s32))command_list_entry_fill)(list, work, list->byte_02, list->sub_mode, (u8)list->mode, (s8)count);
     }
 
     x0 = s16sat(menu->panel.top_right_x);
@@ -452,7 +427,7 @@ void command_list_draw_items(void *payload)
     saved = text_style_get_depth();
     text_style_set_depth(menu->draw.depth);
 
-    item = (Fn80188A18Item *)list;
+    item = (CommandListDrawItemsItem *)list;
     rows = 0;
     for (i = 0; i < 6; i++) {
         if (item[i].label_0C != 0) {
@@ -471,9 +446,9 @@ void command_list_draw_items(void *payload)
         }
 
         icon = 0;
-        switch (list->mode_00) {
+        switch (list->mode) {
         case 1:
-            switch (list->sub_mode_01) {
+            switch (list->sub_mode) {
             case 1:
                 icon = fn_80188A18_icon(0x35);
                 break;
@@ -497,7 +472,7 @@ void command_list_draw_items(void *payload)
 
         case 0:
         case 3:
-            switch (list->sub_mode_01) {
+            switch (list->sub_mode) {
             case 1:
                 switch (item->element_07) {
                 case 1:
@@ -567,7 +542,7 @@ void command_list_draw_items(void *payload)
             break;
 
         case 2:
-            icon = fn_80188A18_icon(list->sub_mode_01 == 1 ? 0x3B : 0x3A);
+            icon = fn_80188A18_icon(list->sub_mode == 1 ? 0x3B : 0x3A);
             break;
 
         case 4:
@@ -587,7 +562,7 @@ void command_list_draw_items(void *payload)
         }
         ((void * (*)(s32, s32, const char *))text_queue_at_position)((s16)(x0 + 0x34), (s16)y, (const char *)HOST(item->label_0C));
 
-        if (list->mode_00 >= 0 && list->mode_00 < 5) {
+        if (list->mode >= 0 && list->mode < 5) {
             if (item->count_05 == -1) {
                 icon = fn_80188A18_icon(0x4F);
                 icon->origin_x_14 = (f32)(x0 + 0x104);
@@ -738,7 +713,7 @@ void command_list_setup_two_entry_state_by_kind(Kind* kind, State* state, int sl
  * offset pairs and clears +0x44.
  */
 
-void command_list_setup_two_entry_state(void* unused, State_801895C0* state, float value) {
+void command_list_setup_two_entry_state(void* unused, CommandListSetupTwoEntryStateState* state, float value) {
     state->field_00=-4000.0f; state->field_04=0.0f;
     state->field_10=1.0f; state->field_14=value;
     state->field_18=1.0f; state->field_1C=0.0f;
@@ -774,7 +749,7 @@ void command_list_setup_two_entry_state(void* unused, State_801895C0* state, flo
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-void command_list_setup_two_entry_state_variant(void* context, State_801895C0* state, float value,
+void command_list_setup_two_entry_state_variant(void* context, CommandListSetupTwoEntryStateState* state, float value,
                  int source_variant_wide, int layout_variant_wide) {
     /* skies: narrowed on entry, as on PowerPC */
     signed char source_variant = (signed char)source_variant_wide;
@@ -815,7 +790,7 @@ void command_list_setup_two_entry_state_variant(void* context, State_801895C0* s
  * offset pair and clears +0x44.
  */
 
-void command_list_setup_one_entry_state(void *unused, Fn80189788Object *object, float value)
+void command_list_setup_one_entry_state(void *unused, CommandListSetupOneEntryStateObject *object, float value)
 {
     void *resource;
 
@@ -913,10 +888,10 @@ void command_list_entry_init(Descriptor* descriptor, int byte_02_wide, int byte_
  * Side effects: runs inventory_query_run; writes the entry and its found byte (+3).
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void command_list_entry_fill(Fn80189958Descriptor *descriptor, void *work, int arg1_wide,
+void command_list_entry_fill(CommandListEntryFillDescriptor *descriptor, void *work, int arg1_wide,
                  int arg2, int mode_wide, int arg3)
 { s8 arg1 = (s8)arg1_wide; u8 mode = (u8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn80189958Query query;
+    CommandListEntryFillQuery query;
     u8 *source;
     u8 *destination;
 
@@ -1033,7 +1008,7 @@ int weapon_wielder_element_colour(int selector, u32 *out)
  */
 
 void help_text_node_callback(SkiesTask *arg0) {
-    Child_80189B70 *child;
+    HelpTextNodeCallbackChild *child;
     f32 saved;
     s16 y;
     s16 x;
@@ -1055,7 +1030,7 @@ void help_text_node_callback(SkiesTask *arg0) {
         if (MENU_PAYLOAD(self)->shown == 1) {
             menu_node_draw_sprite_layers(MENU_PAYLOAD(self));
             payload = MENU_PAYLOAD(self);
-            child = (Child_80189B70 *)HOST(payload->kind_data);
+            child = (HelpTextNodeCallbackChild *)HOST(payload->kind_data);
             if (child->text_04 != 0) {
                 x = (s16)payload->panel.top_right_x;
                 y = (s16)payload->panel.top_right_y;
@@ -1194,7 +1169,7 @@ void option_row_draw(MenuPayload *arg0) {
     MenuPayload *payload = arg0;
     s16 y;
     s16 x;
-    Fn80189EA0Sub *sub = (Fn80189EA0Sub *)HOST(payload->kind_data);
+    OptionRowDrawSub *sub = (OptionRowDrawSub *)HOST(payload->kind_data);
     f32 saved;
     x = (s16)payload->panel.top_right_x;
     y = (s16)payload->panel.top_right_y;

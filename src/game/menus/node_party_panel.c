@@ -23,7 +23,7 @@ typedef struct Pair {
 
 
 
-typedef struct Fn8016EF10Entry {
+typedef struct PartyPanelDrawMemberEntry {
     u8 pad_00[0x0B];
     u8 field_0B;
     u8 pad_0C[0x01];
@@ -32,22 +32,22 @@ typedef struct Fn8016EF10Entry {
     u8 pad_0F[0x09];
     s16 field_18;
     s16 field_1A;
-} Fn8016EF10Entry;
+} PartyPanelDrawMemberEntry;
 
-typedef struct Fn8016EF10Child {
+typedef struct PartyPanelDrawMemberChild {
     u8 pad_00[0x05];
     u8 index_05;
     u8 pad_06[0x02];
-    GuestPtr entry_08; /* Fn8016EF10Entry * */
+    GuestPtr entry_08; /* PartyPanelDrawMemberEntry * */
     s8 value_0C;
     u8 pad_0D[0x03];
     s32 value_10;
     s32 value_14;
     s32 value_18;
     s32 value_1C;
-} Fn8016EF10Child;
+} PartyPanelDrawMemberChild;
 
-typedef struct State_8016F0D4 {
+typedef struct PartyPanelInitMemberRecordState {
     float value_00;
     char pad_04;
     s8 index_05;
@@ -59,17 +59,17 @@ typedef struct State_8016F0D4 {
     int field_14;
     int field_18;
     int field_1C;
-} State_8016F0D4;
+} PartyPanelInitMemberRecordState;
 
 typedef struct {
     u8 first;
     u8 second;
     char pad[2];
     float value;
-} Unk8016F128;
+} ModeLabelNodeInitUnk;
 
-_Static_assert(sizeof(Fn8016EF10Child) == 0x20, "the member panel record is 0x20 retail bytes (field_menu_create_member_nodes)");
-_Static_assert(sizeof(State_8016F0D4) == 0x20, "the member panel record is 0x20 retail bytes (field_menu_create_member_nodes)");
+_Static_assert(sizeof(PartyPanelDrawMemberChild) == 0x20, "the member panel record is 0x20 retail bytes (field_menu_create_member_nodes)");
+_Static_assert(sizeof(PartyPanelInitMemberRecordState) == 0x20, "the member panel record is 0x20 retail bytes (field_menu_create_member_nodes)");
 
 extern void *lbl_802E8FD0[];
 extern void* field_menu_sprites0;
@@ -87,7 +87,7 @@ extern void *sprite_file_find_group(void *table, u32 index);
 extern void *text_queue_at_position(s16 x, s16 y, const void *text);
 extern void *text_add_debug_line(s16 x, s16 y, const char *format, ...);
 extern void text_style_set_depth(f32 value);
-extern f32 text_style_get_depth(Fn8016EF10Entry *entry, u8 index);
+extern f32 text_style_get_depth(PartyPanelDrawMemberEntry *entry, u8 index);
 extern void text_style_set_colour(s32 value);
 extern void text_colour_stack_pop(s32 value);
 extern void text_colour_stack_push(void);
@@ -95,8 +95,8 @@ extern void text_colour_stack_push(void);
 void party_panel_setup_typed_state(MenuDraw* state, int type_wide, float value, int layout_index_wide);
 void party_panel_node_callback(SkiesTask *node);
 void party_panel_draw_member(MenuPayload *arg0);
-void party_panel_init_member_record(State_8016F0D4 *state, int index_wide, float value);
-void mode_label_node_init(Unk8016F128 *arg0, int arg1, int arg2, float arg3);
+void party_panel_init_member_record(PartyPanelInitMemberRecordState *state, int index_wide, float value);
+void mode_label_node_init(ModeLabelNodeInitUnk *inner, int arg1, int arg2, float arg3);
 void mode_label_node_task(SkiesTask *arg0);
 void party_panel_setup_state_by_variant(MenuDraw* state, int variant_wide, float value);
 void party_panel_draw_mode_label(u8 *arg0);
@@ -280,15 +280,15 @@ __declspec(section ".sdata2") extern const char lbl_8034AD20[];
 
 void party_panel_draw_member(MenuPayload *arg0)
 {
-    Fn8016EF10Child *child = (Fn8016EF10Child *)HOST(arg0->kind_data);
-    Fn8016EF10Entry *entry;
+    PartyPanelDrawMemberChild *child = (PartyPanelDrawMemberChild *)HOST(arg0->kind_data);
+    PartyPanelDrawMemberEntry *entry;
     u8 index;
     s16 x;
     s16 y;
     f32 saved;
 
     index = child->index_05;
-    entry = (Fn8016EF10Entry *)(((u8 *)&game_progress) + (s8)index * 0x5C);
+    entry = (PartyPanelDrawMemberEntry *)(((u8 *)&game_progress) + (s8)index * 0x5C);
     child->entry_08 = GUEST(entry);
     child->value_0C = entry->field_0B;
     child->value_10 = entry->field_18;
@@ -337,7 +337,7 @@ void party_panel_draw_member(MenuPayload *arg0)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-void party_panel_init_member_record(State_8016F0D4 *state, int index_wide, float value) {
+void party_panel_init_member_record(PartyPanelInitMemberRecordState *state, int index_wide, float value) {
     s8 index = (s8)index_wide; /* skies: narrowed on entry, as on PowerPC */
     CharacterRecord *entry;
 
@@ -367,10 +367,10 @@ void party_panel_init_member_record(State_8016F0D4 *state, int index_wide, float
  * Side effects: writes the field(s).
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void mode_label_node_init(Unk8016F128 *arg0, int arg1, int arg2, float arg3) {
-    arg0->first = arg1;
-    arg0->second = arg2;
-    arg0->value = arg3;
+void mode_label_node_init(ModeLabelNodeInitUnk *inner, int arg1, int arg2, float arg3) {
+    inner->first = arg1;
+    inner->second = arg2;
+    inner->value = arg3;
 }
 
 /* --- 0x8016F138: run a mode label node --- */

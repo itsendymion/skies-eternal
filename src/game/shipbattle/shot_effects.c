@@ -10,6 +10,9 @@
 #pragma STDC FP_CONTRACT OFF
 #include "task.h"
 #include "route_owner.h"
+#include "vec3f.h"
+#include "field_actor.h"
+#include "source_entry.h"
 
 typedef signed char s8;
 typedef signed int s32;
@@ -19,12 +22,6 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 typedef double f64;
 typedef signed short s16;
-
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
 
 typedef struct Transform {
     Vec3f position;
@@ -66,7 +63,7 @@ typedef struct ReferenceState {
     s32 current;
 } ReferenceState;
 
-typedef struct Fn801213F0State {
+typedef struct ShipCannonEffectRouteSetupState {
     u32 flags_00;
     u8 pad_04[4];
     s32 duration_08;
@@ -81,35 +78,35 @@ typedef struct Fn801213F0State {
     void *target_64;
     void *resource_68;
     void *resource_6C;
-} Fn801213F0State;
+} ShipCannonEffectRouteSetupState;
 
-typedef struct Fn801213F0PathRecord {
+typedef struct ShipCannonEffectRouteSetupPathRecord {
     u8 pad_00[0x10];
     s32 duration_10;
     u8 pad_14[8];
-} Fn801213F0PathRecord;
+} ShipCannonEffectRouteSetupPathRecord;
 
-typedef struct Fn801213F0Route {
+typedef struct ShipCannonEffectRouteSetupRoute {
     u8 pad_00[0x10];
     GuestPtr root_10;
-    Fn801213F0PathRecord records[1];
-} Fn801213F0Route;
+    ShipCannonEffectRouteSetupPathRecord records[1];
+} ShipCannonEffectRouteSetupRoute;
 
-typedef struct Fn801213F0NodeLink {
+typedef struct ShipCannonEffectRouteSetupNodeLink {
     u8 pad_00[0x10];
     GuestPtr object_10;
-} Fn801213F0NodeLink;
+} ShipCannonEffectRouteSetupNodeLink;
 
-typedef struct Fn801213F0Node {
+typedef struct ShipCannonEffectRouteSetupNode {
     u8 pad_00[0x38];
     Vec3f position_38;
     u8 pad_44[0x136];
     u16 identifier_17A;
     u8 pad_17C[0x4C];
     GuestPtr link_1C8;
-} Fn801213F0Node;
+} ShipCannonEffectRouteSetupNode;
 
-typedef struct Fn801213F0Owner {
+typedef struct ShipCannonEffectRouteSetupOwner {
     u8 pad_00[0x38];
     Vec3f position_38;
     u8 pad_44[0x1A0];
@@ -122,26 +119,26 @@ typedef struct Fn801213F0Owner {
     u8 pad_1F1[0x3B];
     u16 id_22C;
     u16 id_22E;
-} Fn801213F0Owner;
+} ShipCannonEffectRouteSetupOwner;
 
-typedef struct Fn80121680Transform {
+typedef struct ShipShotTransitionTaskTransform {
     u8 pad_00[0x38];
     Vec3f position_38;
     s32 rotation_44[3];
-} Fn80121680Transform;
+} ShipShotTransitionTaskTransform;
 
-typedef struct Fn80121680Counter {
+typedef struct ShipShotTransitionTaskCounter {
     u8 pad_00[0x14];
     s32 count_14;
     s32 count_18;
-} Fn80121680Counter;
+} ShipShotTransitionTaskCounter;
 
-typedef struct Fn80121680Actor {
+typedef struct ShipShotTransitionTaskActor {
     u8 pad_00[0x1EF];
     u8 active_1EF;
-} Fn80121680Actor;
+} ShipShotTransitionTaskActor;
 
-typedef struct Fn80121680State {
+typedef struct ShipShotTransitionTaskState {
     u32 flags_00;
     s32 counter_04;
     s32 duration_08;
@@ -153,51 +150,39 @@ typedef struct Fn80121680State {
     u8 pad_30[0x18];
     Vec3f current_48;
     u8 pad_54[8];
-    Fn80121680Transform *source_5C;
-    Fn80121680Counter *counter_60;
+    ShipShotTransitionTaskTransform *source_5C;
+    ShipShotTransitionTaskCounter *counter_60;
     u8 pad_64[4];
-    Fn80121680Transform *output_68;
-    Fn80121680Transform *target_6C;
-    Fn80121680Actor *actor_70;
-} Fn80121680State;
+    ShipShotTransitionTaskTransform *output_68;
+    ShipShotTransitionTaskTransform *target_6C;
+    ShipShotTransitionTaskActor *actor_70;
+} ShipShotTransitionTaskState;
 
-typedef struct Fn80121680Owner {
-    u8 pad_00[0x25C];
-    unsigned int state_25C /* guest address: Fn80121680State * */;
-} Fn80121680Owner;
-
-typedef struct Fn80121680ReadyState {
+typedef struct ShipShotTransitionTaskReadyState {
     u8 pad_00[0x19];
     u8 state_19;
-} Fn80121680ReadyState;
+} ShipShotTransitionTaskReadyState;
 
-typedef struct Fn80121680ReadyChild {
+typedef struct ShipShotTransitionTaskReadyChild {
     u8 pad_00[4];
-    unsigned int state /* guest address: Fn80121680ReadyState * */;
-} Fn80121680ReadyChild;
+    unsigned int state /* guest address: ShipShotTransitionTaskReadyState * */;
+} ShipShotTransitionTaskReadyChild;
 
-typedef struct Fn80121680Context {
-    u8 pad_00[0x1D8];
-    unsigned int child_1D8 /* guest address: Fn80121680ReadyChild * */;
-} Fn80121680Context;
-
-typedef struct Fn80121680Matrix {
+typedef struct ShipShotTransitionTaskMatrix {
     f32 values[4][4];
-} Fn80121680Matrix;
+} ShipShotTransitionTaskMatrix;
 
-typedef struct Fn80121918Owner Fn80121918Owner;
-typedef struct Fn80121918Task {
+typedef struct ShipShotTama01RouteTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A;
     u8 timer_1B;
     u8 pad_1C[0x08];
-    Fn80121918Owner *owner_24;
-} Fn80121918Task;
+    FieldActor *owner_24;
+} ShipShotTama01RouteTaskTask;
 
-typedef struct Fn80121918Owner Fn80121918Owner;
-typedef struct Fn80121918State {
+typedef struct ShipShotTama01RouteTaskState {
     s32 flags_00;
     u8 pad_04[0x08];
     s32 value_0C;
@@ -206,24 +191,10 @@ typedef struct Fn80121918State {
     void *resource_30;
     u8 pad_40[0x30];
     void *pointers_70[5];
-    Fn80121918Owner *owner_7C;
-} Fn80121918State;
+    FieldActor *owner_7C;
+} ShipShotTama01RouteTaskState;
 
-typedef struct Fn80121918Owner {
-    u8 pad_000[0x1EC];
-    s8 byte_1EC;
-    u8 pad_1ED[0x04];
-    s8 byte_1F1;
-    u8 pad_1F2[0x08];
-    s8 byte_1FA;
-    s8 byte_1FB;
-    u8 pad_1FC[0x60];
-    GuestPtr state_25C;
-    u8 pad_260[0x0C];
-    u8 byte_26C;
-} Fn80121918Owner;
-
-typedef struct EffectState_80121B24 {
+typedef struct ShipShotTama01PlaceEffectState {
     u32 flags;
     char unknown_004[4];
     s32 sample_index;
@@ -248,63 +219,63 @@ typedef struct EffectState_80121B24 {
     void *anchor_88;            /* retail +0x74 */
     s32 *identifier;            /* retail +0x78: the target's parameter list +0x3C */
     void *owner_98;             /* retail +0x7C */
-} EffectState_80121B24;
+} ShipShotTama01PlaceEffectState;
 
 typedef f32 Fn801222A8Matrix[4][4];
 
-typedef struct Fn801222A8Input {
+typedef struct ShipObjectScreenExtentInput {
     char pad_00[0x38];
     Vec3f bounds_38;
-} Fn801222A8Input;
+} ShipObjectScreenExtentInput;
 
-typedef struct Fn801222A8Output {
+typedef struct ShipObjectScreenExtentOutput {
     char pad_00[0x14];
     f32 x_14;
     f32 y_18;
     f32 z_1C;
-} Fn801222A8Output;
+} ShipObjectScreenExtentOutput;
 
-typedef struct Fn8012239CModel {
+typedef struct ShipCannonEffectAnchorSetupModel {
     u8 pad_00[0x38];
     u8 body_38[0x0C];
     s32 rotation_44[3];
-} Fn8012239CModel;
+} ShipCannonEffectAnchorSetupModel;
 
-typedef struct Fn8012239CTarget {
+typedef struct ShipCannonEffectAnchorSetupTarget {
     u8 pad_00[0x38];
     Vec3f position_38;
     u8 pad_44[0x136];
     u16 kind_17A;
     u8 pad_17C[0x4C];
     GuestPtr link_1C8;
-} Fn8012239CTarget;
+} ShipCannonEffectAnchorSetupTarget;
 
-typedef struct Fn8012239CTargetLink {
+typedef struct ShipCannonEffectAnchorSetupTargetLink {
     u8 pad_00[0x10];
     GuestPtr frame_10;
-} Fn8012239CTargetLink;
+} ShipCannonEffectAnchorSetupTargetLink;
 
-typedef struct Fn8012239CAnchor {
+typedef struct ShipCannonEffectAnchorSetupAnchor {
     u8 pad_00[0x10];
     s32 flag_10;
-} Fn8012239CAnchor;
+} ShipCannonEffectAnchorSetupAnchor;
 
-typedef struct Fn8012239CContext {
+typedef struct ShipCannonEffectAnchorSetupContext {
     u8 pad_00[0x10];
     GuestPtr slot_10;
     u8 pad_14[0x54];
-    Fn8012239CAnchor anchor_68;
-} Fn8012239CContext;
+    ShipCannonEffectAnchorSetupAnchor anchor_68;
+} ShipCannonEffectAnchorSetupContext;
 
-typedef struct Fn8012239COwner {
+typedef struct ShipCannonEffectAnchorSetupOwner {
     u8 pad_00[0x1E4];
     GuestPtr context_1E4;
     u8 pad_1E8[0x44];
     u16 id_22C;
     u16 id_22E;
-} Fn8012239COwner;
+} ShipCannonEffectAnchorSetupOwner;
 
-typedef struct Fn8012239CObject {
+typedef struct ShipCannonEffectAnchorSetupObject {
     u32 flags_00;
     u8 pad_04[4];
     s32 level_08;
@@ -317,15 +288,15 @@ typedef struct Fn8012239CObject {
     u8 pad_44[0x20];
     u16 id_64;
     u16 id_66;
-    Fn8012239CTarget *target_68;
-    Fn8012239CModel *model_6C;
-    Fn8012239CModel *model_70;
-    Fn8012239CAnchor *anchor_74;
+    ShipCannonEffectAnchorSetupTarget *target_68;
+    ShipCannonEffectAnchorSetupModel *model_6C;
+    ShipCannonEffectAnchorSetupModel *model_70;
+    ShipCannonEffectAnchorSetupAnchor *anchor_74;
     void *frame_78;
-} Fn8012239CObject;
+} ShipCannonEffectAnchorSetupObject;
 
-typedef struct Fn80122508Owner Fn80122508Owner;
-typedef struct Fn80122508State {
+typedef struct ShipShotTama01StepOwner ShipShotTama01StepOwner;
+typedef struct ShipShotTama01StepState {
     u32 flags_00;
     s32 counter_04;
     s32 duration_08;
@@ -342,38 +313,38 @@ typedef struct Fn80122508State {
     u8 pad_68[4];
     u16 identifier_64;
     u16 identifier_66;
-    Fn80121680Transform *transform_68;
-    Fn80121680Transform *output_6C;
-    Fn80121680Transform *target_70;
-    Fn80121680Counter *counter_74;
+    ShipShotTransitionTaskTransform *transform_68;
+    ShipShotTransitionTaskTransform *output_6C;
+    ShipShotTransitionTaskTransform *target_70;
+    ShipShotTransitionTaskCounter *counter_74;
     void *frame_78;
-    Fn80122508Owner *owner_7C;
-} Fn80122508State;
+    ShipShotTama01StepOwner *owner_7C;
+} ShipShotTama01StepState;
 
-typedef struct Fn80122508Owner {
+typedef struct ShipShotTama01StepOwner {
     u8 pad_000[0x1EF];
     u8 active_1EF;
     u8 pad_1F0[0x6C];
     GuestPtr state_25C;
-} Fn80122508Owner;
+} ShipShotTama01StepOwner;
 
-typedef struct Fn80122508ReadyChild {
+typedef struct ShipShotTama01StepReadyChild {
     u8 pad_00[4];
     GuestPtr state;
-} Fn80122508ReadyChild;
+} ShipShotTama01StepReadyChild;
 
-typedef struct Fn80122508Context {
+typedef struct ShipShotTama01StepContext {
     u8 pad_000[0x1D8];
     GuestPtr child_1D8;
-} Fn80122508Context;
+} ShipShotTama01StepContext;
 
-typedef struct Fn80122778Entry {
+typedef struct ShipPadVibrationPatternStepEntry {
     u8 unk0;
     u8 unk1;
     u16 duration;
-} Fn80122778Entry;
+} ShipPadVibrationPatternStepEntry;
 
-typedef struct Fn80122778State {
+typedef struct ShipPadVibrationPatternStepState {
     s32 handle;
     u32 counter;
     u16 entry_index;
@@ -386,23 +357,17 @@ typedef struct Fn80122778State {
     u8 active1;
     u8 unk18;
     u8 pad19[3];
-    Fn80122778Entry entries[31]; /* zero duration = end sentinel */
-} Fn80122778State;
+    ShipPadVibrationPatternStepEntry entries[31]; /* zero duration = end sentinel */
+} ShipPadVibrationPatternStepState;
 
-typedef struct Fn80122778Obj {
+typedef struct ShipPadVibrationPatternStepObj {
     u8 pad0[0x18];
     u8 flags18;
     u8 pad19[0xB];
-    Fn80122778State *state;
-} Fn80122778Obj;
+    ShipPadVibrationPatternStepState *state;
+} ShipPadVibrationPatternStepObj;
 
-typedef struct Fn801228A0SourceEntry {
-    u32 unk0;
-    u32 unk1;
-    u32 duration;
-} Fn801228A0SourceEntry;
-
-typedef struct Fn801228A0State {
+typedef struct ShipHandleSequenceTaskCreateState {
     s32 handle;
     u32 counter;
     u16 entry_index;
@@ -415,78 +380,63 @@ typedef struct Fn801228A0State {
     u8 active1;
     u8 unk18;
     u8 pad19[3];
-    Fn80122778Entry entries[31];
-} Fn801228A0State;
+    ShipPadVibrationPatternStepEntry entries[31];
+} ShipHandleSequenceTaskCreateState;
 
-typedef struct Fn801228A0Object {
+typedef struct ShipHandleSequenceTaskCreateObject {
     u8 pad0[0x18];
     u8 flags18;
     u8 pad19[0xB];
-    Fn801228A0State *state;
-} Fn801228A0Object;
+    ShipHandleSequenceTaskCreateState *state;
+} ShipHandleSequenceTaskCreateObject;
 
-typedef struct Fn80122A00Init {
+typedef struct ShipPadVibrationPatternStartInit {
     void *handle;
-    Fn801228A0SourceEntry *entries;
-    Fn801228A0State *state;
-} Fn80122A00Init;
+    SourceEntry *entries;
+    ShipHandleSequenceTaskCreateState *state;
+} ShipPadVibrationPatternStartInit;
 
-typedef struct Fn80122A00Obj {
+typedef struct ShipPadVibrationPatternStartObj {
     u8 pad0[0x24];
-    Fn80122A00Init *init;
-    Fn801228A0State *state;
-} Fn80122A00Obj;
+    ShipPadVibrationPatternStartInit *init;
+    ShipHandleSequenceTaskCreateState *state;
+} ShipPadVibrationPatternStartObj;
 
-typedef struct Fn80122B34Owner Fn80122B34Owner;
-typedef struct Fn80122B34Task {
+typedef struct ShipPadVibrationScriptTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A;
     u8 timer_1B;
     u8 pad_1C[0x24 - 0x1C];
-    Fn80122B34Owner *owner_24;
-} Fn80122B34Task;
+    FieldActor *owner_24;
+} ShipPadVibrationScriptTaskTask;
 
 typedef struct AnimationState { u8 pad0[10]; unsigned short count; } AnimationState;
 
-typedef struct Fn80122B34Data {
+typedef struct ShipPadVibrationScriptTaskData {
     void *handle;
     void *entries;
     AnimationState *state;
-    Fn80122B34Task *task;
-} Fn80122B34Data;
+    ShipPadVibrationScriptTaskTask *task;
+} ShipPadVibrationScriptTaskData;
 
 typedef struct Script { u8 pad0[0x24]; u32 handle; u8 entries[1]; } Script;
 
 typedef struct ScriptOwner { u8 pad0[0x10]; GuestPtr script; } ScriptOwner;
 
-typedef struct Fn80122B34Sub {
+typedef struct ShipPadVibrationScriptTaskSub {
     u8 pad_000[0x1A0];
     s32 field_1A0;
-} Fn80122B34Sub;
+} ShipPadVibrationScriptTaskSub;
 
-typedef struct Fn80122B34Owner {
-    u8 pad_000[0x1C8];
-    GuestPtr script_owner;
-    u8 pad_1CC[12];
-    GuestPtr sub_1D8;
-    u8 pad_1DC[0x1FA - 0x1DC];
-    s8 byte_1FA;
-    s8 byte_1FB;
-    u8 pad_1FC[0x25C - 0x1FC];
-    GuestPtr data_25C;
-    u8 pad_260[0x26C - 0x260];
-    u8 byte_26C;
-} Fn80122B34Owner;
-
-typedef struct Fn80122D5CEntry {
+typedef struct ShipPadVibrationTaskStepEntry {
     u8 first;
     u8 second;
     u16 duration;
-} Fn80122D5CEntry;
+} ShipPadVibrationTaskStepEntry;
 
-typedef struct Fn80122D5CState {
+typedef struct ShipPadVibrationTaskStepState {
     s32 handle;
     u32 counter;
     u16 entry_index;
@@ -499,30 +449,30 @@ typedef struct Fn80122D5CState {
     u8 active_second;
     u8 value18;
     u8 pad19[3];
-    Fn80122D5CEntry entries[31];
-} Fn80122D5CState;
+    ShipPadVibrationTaskStepEntry entries[31];
+} ShipPadVibrationTaskStepState;
 
-typedef struct Fn80122D5COwner {
+typedef struct ShipPadVibrationTaskStepOwner {
     u8 pad0[0x19];
     u8 state;
-} Fn80122D5COwner;
+} ShipPadVibrationTaskStepOwner;
 
-typedef struct Fn80122D5CInit {
+typedef struct ShipPadVibrationTaskStepInit {
     void *handle;
     void *entries;
-    Fn80122D5CState *state;
-    Fn80122D5COwner *owner;
-} Fn80122D5CInit;
+    ShipPadVibrationTaskStepState *state;
+    ShipPadVibrationTaskStepOwner *owner;
+} ShipPadVibrationTaskStepInit;
 
-typedef struct Fn80122D5CObject {
+typedef struct ShipPadVibrationTaskStepObject {
     u8 pad0[0x18];
     u8 flags;
     u8 pad19[0xB];
-    Fn80122D5CInit *init;
-    Fn80122D5CState *state;
-} Fn80122D5CObject;
+    ShipPadVibrationTaskStepInit *init;
+    ShipPadVibrationTaskStepState *state;
+} ShipPadVibrationTaskStepObject;
 
-typedef struct Fn80122ED8Trail {
+typedef struct ShipRopeTrailResetTrail {
     Vec3f points_000[50];
     Vec3f copies_258[50];
     Vec3f colors_4B0[50];
@@ -532,38 +482,38 @@ typedef struct Fn80122ED8Trail {
     u8 pad_72C[0x10];
     GuestPtr start_object_73C;
     GuestPtr end_object_740;
-} Fn80122ED8Trail;
+} ShipRopeTrailResetTrail;
 
-typedef struct Fn80122ED8Spec {
+typedef struct ShipRopeTrailResetSpec {
     u8 pad_00[0x28];
     s32 start_mode_28;
     f32 start_offset_2C[4];
     s32 end_mode_3C;
     f32 end_offset_40[4];
-} Fn80122ED8Spec;
+} ShipRopeTrailResetSpec;
 
-typedef struct Fn80122ED8Subsystem {
+typedef struct ShipRopeTrailResetSubsystem {
     u8 pad_00[0x10];
     GuestPtr spec_10;
-} Fn80122ED8Subsystem;
+} ShipRopeTrailResetSubsystem;
 
-typedef struct Fn80122ED8Data {
+typedef struct ShipRopeTrailResetData {
     u8 pad_000[0x1C8];
     GuestPtr subsystem_1C8;
     u8 pad_1CC[0x90];
     GuestPtr trail_25C;
-} Fn80122ED8Data;
+} ShipRopeTrailResetData;
 
-typedef struct Vertex80123074 {
+typedef struct ShipDrawRibbonVertex {
     f32 x;
     f32 y;
     f32 z;
     f32 u;
     f32 v;
     u32 color;
-} Vertex80123074;
+} ShipDrawRibbonVertex;
 
-typedef struct Fn801231F8Trail {
+typedef struct ShipRopeTrailStepTrail {
     Vec3f points_000[50];
     Vec3f copies_258[50];
     Vec3f velocities_4B0[50];
@@ -574,9 +524,9 @@ typedef struct Fn801231F8Trail {
     f32 spacing_738;
     GuestPtr start_object_73C;
     GuestPtr end_object_740;
-} Fn801231F8Trail;
+} ShipRopeTrailStepTrail;
 
-typedef struct Fn801231F8Spec {
+typedef struct ShipRopeTrailStepSpec {
     u8 pad_00[0x24];
     u32 start_key_24;
     s32 start_mode_28;
@@ -589,14 +539,14 @@ typedef struct Fn801231F8Spec {
     f32 color_54;
     f32 color_58;
     u8 pad_5C[0x0C];
-} Fn801231F8Spec;
+} ShipRopeTrailStepSpec;
 
-typedef struct Fn801231F8Root {
+typedef struct ShipRopeTrailStepRoot {
     u8 pad_00[0x24];
     void *root_24;
-} Fn801231F8Root;
+} ShipRopeTrailStepRoot;
 
-typedef struct Fn801231F8Data {
+typedef struct ShipRopeTrailStepData {
     u8 pad_000[0x54];
     f32 spacing_54;
     u8 pad_058[0xA8];
@@ -605,9 +555,9 @@ typedef struct Fn801231F8Data {
     GuestPtr subsystem_1C8;
     u8 pad_1CC[0x90];
     GuestPtr trail_25C;
-} Fn801231F8Data;
+} ShipRopeTrailStepData;
 
-typedef struct Fn801237ECTrail {
+typedef struct ShipRopeTrailInitTrail {
     Vec3f points_000[50];
     Vec3f copies_258[50];
     Vec3f colors_4B0[50];
@@ -618,14 +568,14 @@ typedef struct Fn801237ECTrail {
     f32 length_738;
     GuestPtr object_73C;
     GuestPtr object_740;
-} Fn801237ECTrail;
+} ShipRopeTrailInitTrail;
 
-typedef struct Fn801237ECController {
+typedef struct ShipRopeTrailInitController {
     u8 pad_00[0x20];
     u32 value_20;
-} Fn801237ECController;
+} ShipRopeTrailInitController;
 
-typedef struct Fn801237ECOwner {
+typedef struct ShipRopeTrailInitOwner {
     u8 pad_000[0x54];
     f32 length_54;
     u8 pad_058[0xA8];
@@ -637,9 +587,9 @@ typedef struct Fn801237ECOwner {
     s32 id_210;
     u8 pad_214[0x48];
     GuestPtr trail_25C;
-} Fn801237ECOwner;
+} ShipRopeTrailInitOwner;
 
-typedef struct Fn80123A44Inner {
+typedef struct ShipRouteResourceTaskInner {
     u32 kind_00;
     u8 pad_04[0x20];
     u32 value_24;
@@ -650,99 +600,62 @@ typedef struct Fn80123A44Inner {
     f32 value_50;
     f32 value_54;
     f32 value_58;
-} Fn80123A44Inner;
+} ShipRouteResourceTaskInner;
 
-typedef struct Fn80123A44Subsystem {
+typedef struct ShipRouteResourceTaskSubsystem {
     u8 pad_00[0x10];
-    unsigned int inner_10 /* guest address: Fn80123A44Inner * */;
-} Fn80123A44Subsystem;
+    unsigned int inner_10 /* guest address: ShipRouteResourceTaskInner * */;
+} ShipRouteResourceTaskSubsystem;
 
-typedef struct Fn80123A44Data {
-    u8 pad_000[0x1C8];
-    unsigned int subsystem_1C8 /* guest address: Fn80123A44Subsystem * */;
-    u8 pad_1CC[0x40];
-    u32 value_20C;
-    u32 value_210;
-    u8 pad_214[0x48];
-    u32 value_25C;
-    u8 pad_260[0x0C];
-    u8 flag_26C;
-} Fn80123A44Data;
-
-typedef struct Fn80123A44Task {
+typedef struct ShipRouteResourceTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn80123A44Data *data_24;
-} Fn80123A44Task;
+    FieldActor *data_24;
+} ShipRouteResourceTaskTask;
 
 typedef SkiesTask Task80123CBC;
 
-typedef struct Fn80123F30Stream {
+typedef struct ShipEscortTaskStream {
     s32 kind;
     u8 pad_004[0x38];
     u32 value_03c;
-} Fn80123F30Stream;
+} ShipEscortTaskStream;
 
-typedef struct Fn80123F30StreamOwner {
+typedef struct ShipEscortTaskStreamOwner {
     u8 pad_000[0x10];
     GuestPtr stream;
-} Fn80123F30StreamOwner;
+} ShipEscortTaskStreamOwner;
 
-typedef struct Fn80123F30ResourceData {
+typedef struct ShipEscortTaskResourceData {
     u8 pad_000[0x17a];
     u16 id;
     u8 pad_17c[0xc0];
     GuestPtr object_23c;
-} Fn80123F30ResourceData;
+} ShipEscortTaskResourceData;
 
-typedef struct Fn80123F30Resource {
+typedef struct ShipEscortTaskResource {
     u8 pad_000[0x24];
-    Fn80123F30ResourceData *data;
-} Fn80123F30Resource;
+    ShipEscortTaskResourceData *data;
+} ShipEscortTaskResource;
 
-typedef struct Fn80123F30Work {
+typedef struct ShipEscortTaskWork {
     s32 active;
     void *object_004;
-} Fn80123F30Work;
+} ShipEscortTaskWork;
 
-typedef struct Fn80123F30Context {
-    u8 pad_000[0x100];
-    GuestPtr resource_100;
-    u8 pad_104[0x76];
-    u16 id_17a;
-    u8 pad_17c[0x4c];
-    GuestPtr stream_owner_1c8;
-    u8 pad_1cc[0x1c];
-    GuestPtr resource_1e8;
-    u8 pad_1ec[0x50];
-    GuestPtr work_23c;
-} Fn80123F30Context;
-
-typedef struct Fn80123F30Self {
+typedef struct ShipEscortTaskSelf {
     u8 pad_000[0x19];
     u8 state_19;
     u8 pad_01a[0xa];
-    Fn80123F30Context *context_24;
-} Fn80123F30Self;
-
-typedef struct Context {
-    u8 pad00[0xE8];
-    unsigned int animation /* guest address: void * */;
-    u8 padEC[0x14];
-    unsigned int resource /* guest address: void * */;
-    u8 pad104[0xE0];
-    unsigned int aux /* guest address: u8 * */;
-    u8 pad1E8[0x54];
-    unsigned int work /* guest address: u8 * */;
-    u8 pad240[0x30];
-} Context;
+    FieldActor *context_24;
+} ShipEscortTaskSelf;
 
 typedef struct Task {
     u8 pad00[0x19];
     u8 phase;
     u8 pad1A[10];
-    Context *context;
+    FieldActor *context;
 } Task;
 
 typedef struct Outer {
@@ -750,21 +663,21 @@ typedef struct Outer {
     GuestPtr inner_23C;
 } Outer;
 
-typedef struct Fn801243ECState {
+typedef struct ShipEffectIdentifierClassifyState {
     char pad_0[0xC0];
     s8 flag; /* shared selection mirrored by ship_selector_update_work_record */
-} Fn801243ECState;
+} ShipEffectIdentifierClassifyState;
 
-typedef struct Fn80124428Object {
+typedef struct ShipSpecValueMatchFlagObject {
     u8 pad_000[0x18C];
     f32 value_18C;
-} Fn80124428Object;
+} ShipSpecValueMatchFlagObject;
 
-typedef struct Fn80124428Spec {
+typedef struct ShipSpecValueMatchFlagSpec {
     u8 pad_00[4];
     s8 kind_04;
     s8 sub_05;
-} Fn80124428Spec;
+} ShipSpecValueMatchFlagSpec;
 
 _Static_assert(__builtin_offsetof(EffectState, sample_index) == 0x08, "duration at +0x08 (ship_cannon_effect_route_setup duration_08)");
 _Static_assert(__builtin_offsetof(EffectState, side) == 0x0C, "side at +0x0C (sb_tama00_route_task value_0C)");
@@ -775,131 +688,115 @@ _Static_assert(__builtin_offsetof(EffectState, range) == 0x58, "range in the fre
 _Static_assert(__builtin_offsetof(EffectState, node_60) == 0x60, "node at host +0x60 (ship_cannon_effect_route_setup node_5C, ship_shot_transition_task source_5C)");
 _Static_assert(__builtin_offsetof(EffectState, identifier) == 0x70, "target at host +0x70 (ship_cannon_effect_route_setup target_64)");
 _Static_assert(sizeof(EffectState) <= 0x90, "the effect state is 0x90 host bytes (sb_tama00_route_task)");
-_Static_assert(sizeof(Fn801213F0PathRecord) == 0x1C, "aux block records are 0x1C retail bytes");
-_Static_assert(__builtin_offsetof(Fn801213F0Route, records) == 0x14, "aux block records are retail +0x14");
-_Static_assert(__builtin_offsetof(Fn801213F0NodeLink, object_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn801213F0Node, identifier_17A) == 0x17A, "actor id is retail +0x17A");
-_Static_assert(__builtin_offsetof(Fn801213F0Node, link_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn801213F0Node) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn801213F0Owner, route_1E4) == 0x1E4, "actor +0x1E4 slot is retail +0x1E4");
-_Static_assert(__builtin_offsetof(Fn801213F0Owner, mode_1ED) == 0x1ED, "actor +0x1ED keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801213F0Owner, randomize_1F0) == 0x1F0, "actor +0x1F0 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801213F0Owner, id_22E) == 0x22E, "actor +0x22E keeps its retail offset");
-_Static_assert(sizeof(Fn801213F0Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80121918Task, state_19) == 0x19, "task state at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80121918Task, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80121918State, body_30) == 0x30, "body at host +0x30 (ship_cannon_effect_anchor_setup body_2C)");
-_Static_assert(__builtin_offsetof(Fn80121918State, resource_30) == 0x38, "resource at host +0x38, after the body");
-_Static_assert(__builtin_offsetof(Fn80121918State, pointers_70) == 0x70, "target..frame at host +0x70..+0x97 (ship_cannon_effect_anchor_setup)");
-_Static_assert(__builtin_offsetof(Fn80121918State, owner_7C) == 0x98, "owner at host +0x98 (ship_shot_tama01_step owner_7C)");
-_Static_assert(sizeof(Fn80121918State) == 0xA0, "the effect state is 0xA0 host bytes");
-_Static_assert(__builtin_offsetof(Fn80121918Owner, byte_1EC) == 0x1EC, "actor +0x1EC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80121918Owner, byte_1FB) == 0x1FB, "actor +0x1FB keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80121918Owner, state_25C) == 0x25C, "actor effect state slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn80121918Owner, byte_26C) == 0x26C, "actor busy byte is retail +0x26C");
-_Static_assert(__builtin_offsetof(EffectState_80121B24, current_x) == 0x20, "current at +0x20 (ship_shot_tama01_step current_20)");
-_Static_assert(__builtin_offsetof(EffectState_80121B24, body_30) == 0x30, "body at host +0x30 (ship_cannon_effect_anchor_setup body_2C)");
-_Static_assert(__builtin_offsetof(EffectState_80121B24, output) == 0x40, "output at host +0x40 (ship_cannon_effect_anchor_setup angles_38)");
-_Static_assert(__builtin_offsetof(EffectState_80121B24, range) == 0x58, "range in the host words after the output");
-_Static_assert(__builtin_offsetof(EffectState_80121B24, bounds) == 0x60, "bounds in the host words after the output");
-_Static_assert(__builtin_offsetof(EffectState_80121B24, id_6C) == 0x6C, "ids at host +0x6C (ship_cannon_effect_anchor_setup id_64)");
-_Static_assert(__builtin_offsetof(EffectState_80121B24, target_70) == 0x70, "target at host +0x70 (ship_cannon_effect_anchor_setup target_68)");
-_Static_assert(__builtin_offsetof(EffectState_80121B24, identifier) == 0x90, "frame at host +0x90 (ship_cannon_effect_anchor_setup frame_78)");
-_Static_assert(sizeof(EffectState_80121B24) == 0xA0, "the effect state is 0xA0 host bytes (ship_shot_tama01_route_task)");
-_Static_assert(__builtin_offsetof(Fn8012239CTarget, kind_17A) == 0x17A, "actor id is retail +0x17A");
-_Static_assert(__builtin_offsetof(Fn8012239CTarget, link_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn8012239CTarget) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8012239CTargetLink, frame_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn8012239CContext, anchor_68) == 0x68, "aux block +0x68 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8012239COwner, context_1E4) == 0x1E4, "actor +0x1E4 slot is retail +0x1E4");
-_Static_assert(__builtin_offsetof(Fn8012239COwner, id_22C) == 0x22C, "actor +0x22C keeps its retail offset");
-_Static_assert(sizeof(Fn8012239COwner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8012239CObject, position_14) == 0x14, "effect position at +0x14");
-_Static_assert(__builtin_offsetof(Fn8012239CObject, body_2C) == 0x30, "effect body at host +0x30");
-_Static_assert(__builtin_offsetof(Fn8012239CObject, angles_38) == 0x40, "effect angles at host +0x40");
-_Static_assert(__builtin_offsetof(Fn8012239CObject, id_64) == 0x6C, "effect ids at host +0x6C");
-_Static_assert(__builtin_offsetof(Fn8012239CObject, target_68) == 0x70, "effect target at host +0x70");
-_Static_assert(__builtin_offsetof(Fn8012239CObject, anchor_74) == 0x88, "effect anchor at host +0x88");
-_Static_assert(__builtin_offsetof(Fn8012239CObject, frame_78) == 0x90, "effect frame at host +0x90");
-_Static_assert(__builtin_offsetof(Fn80122508State, start_14) == 0x14, "start at +0x14 (ship_cannon_effect_anchor_setup position_14)");
-_Static_assert(__builtin_offsetof(Fn80122508State, current_20) == 0x20, "current at +0x20 (ship_shot_tama01_place)");
-_Static_assert(__builtin_offsetof(Fn80122508State, end_38) == 0x40, "end at host +0x40 (ship_cannon_effect_anchor_setup angles_38)");
-_Static_assert(__builtin_offsetof(Fn80122508State, identifier_64) == 0x6C, "ids at host +0x6C (ship_cannon_effect_anchor_setup id_64)");
-_Static_assert(__builtin_offsetof(Fn80122508State, transform_68) == 0x70, "target at host +0x70 (ship_cannon_effect_anchor_setup target_68)");
-_Static_assert(__builtin_offsetof(Fn80122508State, counter_74) == 0x88, "anchor at host +0x88 (ship_cannon_effect_anchor_setup anchor_74)");
-_Static_assert(__builtin_offsetof(Fn80122508State, owner_7C) == 0x98, "owner at host +0x98 (ship_shot_tama01_route_task owner_7C)");
-_Static_assert(sizeof(Fn80122508State) == 0xA0, "the effect state is 0xA0 host bytes (ship_shot_tama01_route_task)");
-_Static_assert(__builtin_offsetof(Fn80122508Owner, active_1EF) == 0x1EF, "actor +0x1EF keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80122508Owner, state_25C) == 0x25C, "actor effect state slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn80122778State, counter) == 0x04, "pattern counter at +0x04");
-_Static_assert(__builtin_offsetof(Fn80122778State, entry_count) == 0x0A, "entry count at +0x0A, as ship_pad_vibration_script_task polls it");
-_Static_assert(__builtin_offsetof(Fn80122778State, unk14) == 0x14, "rumble packet at +0x14");
-_Static_assert(__builtin_offsetof(Fn80122778State, entries) == 0x1C, "entries from +0x1C");
-_Static_assert(sizeof(Fn80122778State) == 0x98, "the pattern state is 0x98 bytes");
-_Static_assert(__builtin_offsetof(Fn80122778Obj, state) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801228A0State, counter) == 0x04, "pattern counter at +0x04");
-_Static_assert(__builtin_offsetof(Fn801228A0State, entry_count) == 0x0A, "entry count at +0x0A, as ship_pad_vibration_script_task polls it");
-_Static_assert(__builtin_offsetof(Fn801228A0State, unk14) == 0x14, "rumble packet at +0x14");
-_Static_assert(__builtin_offsetof(Fn801228A0State, entries) == 0x1C, "entries from +0x1C");
-_Static_assert(sizeof(Fn801228A0State) == 0x98, "the pattern state is 0x98 bytes");
-_Static_assert(__builtin_offsetof(Fn80122A00Init, state) == 0x10, "pattern state at host +0x10 of ship_pad_vibration_script_task's data");
-_Static_assert(__builtin_offsetof(Fn80122A00Obj, init) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(ShipCannonEffectRouteSetupPathRecord) == 0x1C, "aux block records are 0x1C retail bytes");
+_Static_assert(__builtin_offsetof(ShipCannonEffectRouteSetupRoute, records) == 0x14, "aux block records are retail +0x14");
+_Static_assert(__builtin_offsetof(ShipCannonEffectRouteSetupNodeLink, object_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(ShipCannonEffectRouteSetupNode, identifier_17A) == 0x17A, "actor id is retail +0x17A");
+_Static_assert(__builtin_offsetof(ShipCannonEffectRouteSetupNode, link_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(ShipCannonEffectRouteSetupNode) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipCannonEffectRouteSetupOwner, route_1E4) == 0x1E4, "actor +0x1E4 slot is retail +0x1E4");
+_Static_assert(__builtin_offsetof(ShipCannonEffectRouteSetupOwner, mode_1ED) == 0x1ED, "actor +0x1ED keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipCannonEffectRouteSetupOwner, randomize_1F0) == 0x1F0, "actor +0x1F0 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipCannonEffectRouteSetupOwner, id_22E) == 0x22E, "actor +0x22E keeps its retail offset");
+_Static_assert(sizeof(ShipCannonEffectRouteSetupOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipShotTama01RouteTaskTask, state_19) == 0x19, "task state at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(ShipShotTama01RouteTaskTask, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipShotTama01RouteTaskState, body_30) == 0x30, "body at host +0x30 (ship_cannon_effect_anchor_setup body_2C)");
+_Static_assert(__builtin_offsetof(ShipShotTama01RouteTaskState, resource_30) == 0x38, "resource at host +0x38, after the body");
+_Static_assert(__builtin_offsetof(ShipShotTama01RouteTaskState, pointers_70) == 0x70, "target..frame at host +0x70..+0x97 (ship_cannon_effect_anchor_setup)");
+_Static_assert(__builtin_offsetof(ShipShotTama01RouteTaskState, owner_7C) == 0x98, "owner at host +0x98 (ship_shot_tama01_step owner_7C)");
+_Static_assert(sizeof(ShipShotTama01RouteTaskState) == 0xA0, "the effect state is 0xA0 host bytes");
+_Static_assert(__builtin_offsetof(ShipShotTama01PlaceEffectState, current_x) == 0x20, "current at +0x20 (ship_shot_tama01_step current_20)");
+_Static_assert(__builtin_offsetof(ShipShotTama01PlaceEffectState, body_30) == 0x30, "body at host +0x30 (ship_cannon_effect_anchor_setup body_2C)");
+_Static_assert(__builtin_offsetof(ShipShotTama01PlaceEffectState, output) == 0x40, "output at host +0x40 (ship_cannon_effect_anchor_setup angles_38)");
+_Static_assert(__builtin_offsetof(ShipShotTama01PlaceEffectState, range) == 0x58, "range in the host words after the output");
+_Static_assert(__builtin_offsetof(ShipShotTama01PlaceEffectState, bounds) == 0x60, "bounds in the host words after the output");
+_Static_assert(__builtin_offsetof(ShipShotTama01PlaceEffectState, id_6C) == 0x6C, "ids at host +0x6C (ship_cannon_effect_anchor_setup id_64)");
+_Static_assert(__builtin_offsetof(ShipShotTama01PlaceEffectState, target_70) == 0x70, "target at host +0x70 (ship_cannon_effect_anchor_setup target_68)");
+_Static_assert(__builtin_offsetof(ShipShotTama01PlaceEffectState, identifier) == 0x90, "frame at host +0x90 (ship_cannon_effect_anchor_setup frame_78)");
+_Static_assert(sizeof(ShipShotTama01PlaceEffectState) == 0xA0, "the effect state is 0xA0 host bytes (ship_shot_tama01_route_task)");
+_Static_assert(__builtin_offsetof(ShipCannonEffectAnchorSetupTarget, kind_17A) == 0x17A, "actor id is retail +0x17A");
+_Static_assert(__builtin_offsetof(ShipCannonEffectAnchorSetupTarget, link_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(ShipCannonEffectAnchorSetupTarget) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipCannonEffectAnchorSetupTargetLink, frame_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(ShipCannonEffectAnchorSetupContext, anchor_68) == 0x68, "aux block +0x68 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipCannonEffectAnchorSetupOwner, context_1E4) == 0x1E4, "actor +0x1E4 slot is retail +0x1E4");
+_Static_assert(__builtin_offsetof(ShipCannonEffectAnchorSetupOwner, id_22C) == 0x22C, "actor +0x22C keeps its retail offset");
+_Static_assert(sizeof(ShipCannonEffectAnchorSetupOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipCannonEffectAnchorSetupObject, position_14) == 0x14, "effect position at +0x14");
+_Static_assert(__builtin_offsetof(ShipCannonEffectAnchorSetupObject, body_2C) == 0x30, "effect body at host +0x30");
+_Static_assert(__builtin_offsetof(ShipCannonEffectAnchorSetupObject, angles_38) == 0x40, "effect angles at host +0x40");
+_Static_assert(__builtin_offsetof(ShipCannonEffectAnchorSetupObject, id_64) == 0x6C, "effect ids at host +0x6C");
+_Static_assert(__builtin_offsetof(ShipCannonEffectAnchorSetupObject, target_68) == 0x70, "effect target at host +0x70");
+_Static_assert(__builtin_offsetof(ShipCannonEffectAnchorSetupObject, anchor_74) == 0x88, "effect anchor at host +0x88");
+_Static_assert(__builtin_offsetof(ShipCannonEffectAnchorSetupObject, frame_78) == 0x90, "effect frame at host +0x90");
+_Static_assert(__builtin_offsetof(ShipShotTama01StepState, start_14) == 0x14, "start at +0x14 (ship_cannon_effect_anchor_setup position_14)");
+_Static_assert(__builtin_offsetof(ShipShotTama01StepState, current_20) == 0x20, "current at +0x20 (ship_shot_tama01_place)");
+_Static_assert(__builtin_offsetof(ShipShotTama01StepState, end_38) == 0x40, "end at host +0x40 (ship_cannon_effect_anchor_setup angles_38)");
+_Static_assert(__builtin_offsetof(ShipShotTama01StepState, identifier_64) == 0x6C, "ids at host +0x6C (ship_cannon_effect_anchor_setup id_64)");
+_Static_assert(__builtin_offsetof(ShipShotTama01StepState, transform_68) == 0x70, "target at host +0x70 (ship_cannon_effect_anchor_setup target_68)");
+_Static_assert(__builtin_offsetof(ShipShotTama01StepState, counter_74) == 0x88, "anchor at host +0x88 (ship_cannon_effect_anchor_setup anchor_74)");
+_Static_assert(__builtin_offsetof(ShipShotTama01StepState, owner_7C) == 0x98, "owner at host +0x98 (ship_shot_tama01_route_task owner_7C)");
+_Static_assert(sizeof(ShipShotTama01StepState) == 0xA0, "the effect state is 0xA0 host bytes (ship_shot_tama01_route_task)");
+_Static_assert(__builtin_offsetof(ShipShotTama01StepOwner, active_1EF) == 0x1EF, "actor +0x1EF keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipShotTama01StepOwner, state_25C) == 0x25C, "actor effect state slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(ShipPadVibrationPatternStepState, counter) == 0x04, "pattern counter at +0x04");
+_Static_assert(__builtin_offsetof(ShipPadVibrationPatternStepState, entry_count) == 0x0A, "entry count at +0x0A, as ship_pad_vibration_script_task polls it");
+_Static_assert(__builtin_offsetof(ShipPadVibrationPatternStepState, unk14) == 0x14, "rumble packet at +0x14");
+_Static_assert(__builtin_offsetof(ShipPadVibrationPatternStepState, entries) == 0x1C, "entries from +0x1C");
+_Static_assert(sizeof(ShipPadVibrationPatternStepState) == 0x98, "the pattern state is 0x98 bytes");
+_Static_assert(__builtin_offsetof(ShipPadVibrationPatternStepObj, state) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipHandleSequenceTaskCreateState, counter) == 0x04, "pattern counter at +0x04");
+_Static_assert(__builtin_offsetof(ShipHandleSequenceTaskCreateState, entry_count) == 0x0A, "entry count at +0x0A, as ship_pad_vibration_script_task polls it");
+_Static_assert(__builtin_offsetof(ShipHandleSequenceTaskCreateState, unk14) == 0x14, "rumble packet at +0x14");
+_Static_assert(__builtin_offsetof(ShipHandleSequenceTaskCreateState, entries) == 0x1C, "entries from +0x1C");
+_Static_assert(sizeof(ShipHandleSequenceTaskCreateState) == 0x98, "the pattern state is 0x98 bytes");
+_Static_assert(__builtin_offsetof(ShipPadVibrationPatternStartInit, state) == 0x10, "pattern state at host +0x10 of ship_pad_vibration_script_task's data");
+_Static_assert(__builtin_offsetof(ShipPadVibrationPatternStartObj, init) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(__builtin_offsetof(AnimationState, count) == 0x0A, "pattern entry count at +0x0A (ship_handle_sequence_task_create)");
-_Static_assert(__builtin_offsetof(Fn80122B34Data, state) == 0x10, "pattern state at host +0x10 (ship_pad_vibration_pattern_start)");
-_Static_assert(__builtin_offsetof(Fn80122B34Data, task) == 0x18, "owner task at host +0x18 (ship_pad_vibration_task_step)");
-_Static_assert(sizeof(Fn80122B34Data) == 0x20, "the vibration data is 0x20 host bytes");
+_Static_assert(__builtin_offsetof(ShipPadVibrationScriptTaskData, state) == 0x10, "pattern state at host +0x10 (ship_pad_vibration_pattern_start)");
+_Static_assert(__builtin_offsetof(ShipPadVibrationScriptTaskData, task) == 0x18, "owner task at host +0x18 (ship_pad_vibration_task_step)");
+_Static_assert(sizeof(ShipPadVibrationScriptTaskData) == 0x20, "the vibration data is 0x20 host bytes");
 _Static_assert(__builtin_offsetof(Script, entries) == 0x28, "parameter list entries start at retail +0x28");
 _Static_assert(__builtin_offsetof(ScriptOwner, script) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn80122B34Task, flags_18) == 0x18, "task flags at +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80122B34Task, state_19) == 0x19, "task state at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80122B34Task, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80122B34Owner, script_owner) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn80122B34Owner, sub_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn80122B34Owner, byte_1FB) == 0x1FB, "actor +0x1FB keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80122B34Owner, data_25C) == 0x25C, "actor vibration data slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn80122B34Owner, byte_26C) == 0x26C, "actor busy byte is retail +0x26C");
-_Static_assert(sizeof(Fn80122B34Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80122D5CState, counter) == 0x04, "pattern counter at +0x04");
-_Static_assert(__builtin_offsetof(Fn80122D5CState, entry_count) == 0x0A, "entry count at +0x0A, as ship_pad_vibration_script_task polls it");
-_Static_assert(__builtin_offsetof(Fn80122D5CState, value14) == 0x14, "rumble packet at +0x14");
-_Static_assert(__builtin_offsetof(Fn80122D5CState, entries) == 0x1C, "entries from +0x1C");
-_Static_assert(sizeof(Fn80122D5CState) == 0x98, "the pattern state is 0x98 bytes");
-_Static_assert(__builtin_offsetof(Fn80122D5CInit, owner) == 0x18, "owner task at host +0x18 of ship_pad_vibration_script_task's data");
-_Static_assert(__builtin_offsetof(Fn80122D5CObject, init) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80122ED8Trail, start_object_73C) == 0x73C, "trail start object is retail +0x73C");
-_Static_assert(sizeof(Fn80122ED8Trail) == 0x744, "the trail is 0x744 bytes (ship_route_resource_task)");
-_Static_assert(__builtin_offsetof(Fn80122ED8Data, subsystem_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn80122ED8Data, trail_25C) == 0x25C, "actor trail slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn801231F8Trail, start_object_73C) == 0x73C, "trail start object is retail +0x73C");
-_Static_assert(sizeof(Fn801231F8Trail) == 0x744, "the trail is 0x744 bytes (ship_route_resource_task)");
-_Static_assert(__builtin_offsetof(Fn801231F8Root, root_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801231F8Data, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn801231F8Data, subsystem_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn801231F8Data, trail_25C) == 0x25C, "actor trail slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn801237ECTrail, object_73C) == 0x73C, "trail start object is retail +0x73C");
-_Static_assert(sizeof(Fn801237ECTrail) == 0x744, "the trail is 0x744 bytes (ship_route_resource_task)");
-_Static_assert(__builtin_offsetof(Fn801237ECOwner, value_100) == 0x100, "actor +0x100 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801237ECOwner, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn801237ECOwner, id_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801237ECOwner, trail_25C) == 0x25C, "actor trail slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn80123F30StreamOwner, stream) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn80123F30ResourceData, object_23c) == 0x23C, "leader actor work slot is retail +0x23C");
-_Static_assert(sizeof(Fn80123F30ResourceData) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80123F30Resource, data) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80123F30Context, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn80123F30Context, id_17a) == 0x17A, "actor id is retail +0x17A");
-_Static_assert(__builtin_offsetof(Fn80123F30Context, stream_owner_1c8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn80123F30Context, resource_1e8) == 0x1E8, "actor leader slot is retail +0x1E8");
-_Static_assert(__builtin_offsetof(Fn80123F30Context, work_23c) == 0x23C, "actor work slot is retail +0x23C");
-_Static_assert(sizeof(Fn80123F30Context) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80123F30Self, state_19) == 0x19, "task state at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80123F30Self, context_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipPadVibrationScriptTaskTask, flags_18) == 0x18, "task flags at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(ShipPadVibrationScriptTaskTask, state_19) == 0x19, "task state at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(ShipPadVibrationScriptTaskTask, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipPadVibrationTaskStepState, counter) == 0x04, "pattern counter at +0x04");
+_Static_assert(__builtin_offsetof(ShipPadVibrationTaskStepState, entry_count) == 0x0A, "entry count at +0x0A, as ship_pad_vibration_script_task polls it");
+_Static_assert(__builtin_offsetof(ShipPadVibrationTaskStepState, value14) == 0x14, "rumble packet at +0x14");
+_Static_assert(__builtin_offsetof(ShipPadVibrationTaskStepState, entries) == 0x1C, "entries from +0x1C");
+_Static_assert(sizeof(ShipPadVibrationTaskStepState) == 0x98, "the pattern state is 0x98 bytes");
+_Static_assert(__builtin_offsetof(ShipPadVibrationTaskStepInit, owner) == 0x18, "owner task at host +0x18 of ship_pad_vibration_script_task's data");
+_Static_assert(__builtin_offsetof(ShipPadVibrationTaskStepObject, init) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipRopeTrailResetTrail, start_object_73C) == 0x73C, "trail start object is retail +0x73C");
+_Static_assert(sizeof(ShipRopeTrailResetTrail) == 0x744, "the trail is 0x744 bytes (ship_route_resource_task)");
+_Static_assert(__builtin_offsetof(ShipRopeTrailResetData, subsystem_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(ShipRopeTrailResetData, trail_25C) == 0x25C, "actor trail slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(ShipRopeTrailStepTrail, start_object_73C) == 0x73C, "trail start object is retail +0x73C");
+_Static_assert(sizeof(ShipRopeTrailStepTrail) == 0x744, "the trail is 0x744 bytes (ship_route_resource_task)");
+_Static_assert(__builtin_offsetof(ShipRopeTrailStepRoot, root_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipRopeTrailStepData, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(ShipRopeTrailStepData, subsystem_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(ShipRopeTrailStepData, trail_25C) == 0x25C, "actor trail slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(ShipRopeTrailInitTrail, object_73C) == 0x73C, "trail start object is retail +0x73C");
+_Static_assert(sizeof(ShipRopeTrailInitTrail) == 0x744, "the trail is 0x744 bytes (ship_route_resource_task)");
+_Static_assert(__builtin_offsetof(ShipRopeTrailInitOwner, value_100) == 0x100, "actor +0x100 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipRopeTrailInitOwner, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(ShipRopeTrailInitOwner, id_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipRopeTrailInitOwner, trail_25C) == 0x25C, "actor trail slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(ShipEscortTaskStreamOwner, stream) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(ShipEscortTaskResourceData, object_23c) == 0x23C, "leader actor work slot is retail +0x23C");
+_Static_assert(sizeof(ShipEscortTaskResourceData) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipEscortTaskResource, data) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipEscortTaskSelf, state_19) == 0x19, "task state at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(ShipEscortTaskSelf, context_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(__builtin_offsetof(Outer, inner_23C) == 0x23C, "actor work slot is retail +0x23C");
 
 extern const char ship_vibration_diagnostic[];
 extern const char ship_vibration_source_name[];
 extern Vec3f ship_ribbon_direction;
-extern Fn801243ECState script_byte_variables;
+extern ShipEffectIdentifierClassifyState script_byte_variables;
 extern u8 party_route[];
 extern f32 projection_state[];
 extern void* lbl_80346EC0;
@@ -918,12 +815,12 @@ extern double __fabs(double value);
 extern void *actor_node_pose_sample_at(void *object, s32 mode, f32 *first, s32 first_mode, f32 *second, s32 *second_mode, u32 final_mode);
 extern void ship_battle_transition_hook_stub(void);
 extern s32 rumble_active_controller(void);
-extern void route_task_release(Fn80123A44Task *task);
-extern Fn801231F8Root *field_record_spawned_object(u32 key);
+extern void route_task_release(ShipRouteResourceTaskTask *task);
+extern ShipRopeTrailStepRoot *field_record_spawned_object(u32 key);
 extern f32 points_distance_or_zero(const Vec3f *left, const Vec3f *right);
 extern void point_difference(Vec3f *out, const Vec3f *left, const Vec3f *right);
 extern void diagnostic_print_disabled(s32 color, ...);
-extern s32 fade_wipe_build_params(Fn80122B34Owner *owner, Fn80122B34Data *data);
+extern s32 fade_wipe_build_params(FieldActor *owner, ShipPadVibrationScriptTaskData *data);
 extern void fade_wipe_draw_step(SkiesTask *node);
 extern void vec3_lerp_points(Vec3f *out, f32 t, Vec3f *start, Vec3f *end);
 extern void ship_path_sample_forward(TransformSample *out, s32 index, f32 sample);
@@ -934,22 +831,22 @@ extern void ship_record_reset(void* object);
 extern s32 ship_hit_cells_get_selector(s32 side);
 extern void ship_side_gather_bounds(s32 side, Bounds *bounds);
 extern void ship_owner_bind_matrices(int, void *, void *);
-extern void ship_route_owner_register(int, Context *, void *, void (*)(void));
+extern void ship_route_owner_register(int, FieldActor *, void *, void (*)(void));
 extern s32 ship_entry_index_by_id(u16 id);
-extern void ship_context_build_matrix(void *destination, Fn80123F30Context *context, void *position_offset, void *rotation_offset, void *callback);
-extern void ship_context_apply_position_rotation(void *, Context *);
-extern void ship_actor_sample_animation_into(Context *, Context *);
-extern void ship_actor_draw_static(Fn80123F30Context *context, void *nested);
-extern void ship_actor_draw_animated(Fn80123F30Context *, void *);
+extern void ship_context_build_matrix(void *destination, FieldActor *context, void *position_offset, void *rotation_offset, void *callback);
+extern void ship_context_apply_position_rotation(void *, FieldActor *);
+extern void ship_actor_sample_animation_into(FieldActor *, FieldActor *);
+extern void ship_actor_draw_static(FieldActor *context, void *nested);
+extern void ship_actor_draw_animated(FieldActor *, void *);
 extern void ship_lane_sample_with_facing(void *state, s32 index, double duration);
 extern void ship_lane_table_sample(TransformSample *out, s32 index, f32 sample);
-extern s32 script_actor_step(Fn80121918Owner *owner);
-extern void script_handler_install(Fn80121918Owner *owner, s32 id, void *callback);
-extern void actor_script_state_free(Fn80122B34Owner *owner);
-extern s32 actor_script_state_create(Fn80121918Task *task);
-extern Fn80121680Context *actor_script_target(Fn80121680Owner *owner);
+extern s32 script_actor_step(FieldActor *owner);
+extern void script_handler_install(FieldActor *owner, s32 id, void *callback);
+extern void actor_script_state_free(FieldActor *owner);
+extern s32 actor_script_state_create(ShipShotTama01RouteTaskTask *task);
+extern FieldActor *actor_script_target(FieldActor *owner);
 extern void *actor_find_by_id(u32 id);
-extern s32 actor_poll_sync_record(Fn80123A44Data *data);
+extern s32 actor_poll_sync_record(FieldActor *data);
 extern void card_menu_open_to_save(void *target, s32 value);
 extern void fade_start_from_black(f32 value);
 extern void fade_start_to_black(f32 value);
@@ -965,13 +862,13 @@ extern void arena_free_list0_clone(void *resource);
 extern void *arena_allocate_counted_list0(s32 heap, u32 size);
 extern void *arena_allocate_counted_flagged_list0(u32 count, u32 size);
 extern void* arena_allocate_tracked(int size);
-extern void actor_switch_motion(s32 target, Fn80123F30Context *context, f32 phase);
+extern void actor_switch_motion(s32 target, FieldActor *context, f32 phase);
 extern void script_request_queue(u16 identifier);
 extern void script_request_queue_tag1(u16 id);
 extern void sound_sequences_apply_levels(void);
 extern void sound_sequences_scale_master(s32 value);
 extern void task_release(void* ptr);
-extern Fn801228A0Object *task_create_payload_after_parent(void *allocator, void *callback, s32 size);
+extern ShipHandleSequenceTaskCreateObject *task_create_payload_after_parent(void *allocator, void *callback, s32 size);
 extern void* task_create_after_parent(void* arg0, void (*arg1)(void));
 extern void task_set_index_limit(s32 value);
 extern void texture_cache_release_list(void *resource, s32 mode);
@@ -981,7 +878,7 @@ extern u32 game_rand(void);
 extern int fn_8025EF48(const char *, const char *, u32);
 extern double fn_802622D8(double value);
 extern double fn_80262840(double value);
-extern void primitive_textured_strip_3d(Vertex80123074 *vertices, s32 count, s32 mode);
+extern void primitive_textured_strip_3d(ShipDrawRibbonVertex *vertices, s32 count, s32 mode);
 extern void render_matrix_transform_direction(Fn801222A8Matrix matrix, const Vec3f *source, Vec3f *destination);
 extern void render_matrix_copy_current_out(Fn801222A8Matrix matrix);
 extern void render_matrix_get_translation(f32 matrix[12], Vec3f *output);
@@ -997,37 +894,37 @@ extern void *memset(void *dst, s32 value, u32 size);
 
 void ship_shot_tama00_place(EffectState *state, ReferenceState *reference);
 int ship_shot_tama00_callback_true(void);
-void ship_cannon_effect_route_setup(Fn801213F0State *state, Fn801213F0Owner *owner);
-s32 ship_shot_transition_task(Fn80121680Owner *owner);
-void ship_shot_tama01_route_task(Fn80121918Task *task);
+void ship_cannon_effect_route_setup(ShipCannonEffectRouteSetupState *state, ShipCannonEffectRouteSetupOwner *owner);
+s32 ship_shot_transition_task(FieldActor *owner);
+void ship_shot_tama01_route_task(ShipShotTama01RouteTaskTask *task);
 int ship_shot_tama01_callback_true(void);
-void ship_shot_tama01_place(EffectState_80121B24 *state, ReferenceState *reference);
-void ship_object_screen_extent(Fn801222A8Output *output, Fn801222A8Input *input);
-void ship_cannon_effect_anchor_setup(Fn8012239CObject *object, Fn8012239COwner *owner);
-s32 ship_shot_tama01_step(Fn80122508Owner *owner);
+void ship_shot_tama01_place(ShipShotTama01PlaceEffectState *state, ReferenceState *reference);
+void ship_object_screen_extent(ShipObjectScreenExtentOutput *output, ShipObjectScreenExtentInput *input);
+void ship_cannon_effect_anchor_setup(ShipCannonEffectAnchorSetupObject *object, ShipCannonEffectAnchorSetupOwner *owner);
+s32 ship_shot_tama01_step(ShipShotTama01StepOwner *owner);
 int ship_pad_vibration_callback_13_true(void);
 int ship_pad_vibration_callback_0_true(void);
-void ship_pad_vibration_pattern_step(Fn80122778Obj *obj);
-Fn801228A0Object *ship_handle_sequence_task_create(s32 handle, Fn801228A0SourceEntry *source);
-Fn80122A00Obj *ship_pad_vibration_pattern_start(void *unused, Fn80122A00Init *init);
-void ship_pad_vibration_script_task(Fn80122B34Task *task);
-void ship_pad_vibration_task_step(Fn80122D5CObject *object);
-void ship_rope_trail_reset(Fn80122ED8Data *data);
+void ship_pad_vibration_pattern_step(ShipPadVibrationPatternStepObj *obj);
+ShipHandleSequenceTaskCreateObject *ship_handle_sequence_task_create(s32 handle, SourceEntry *source);
+ShipPadVibrationPatternStartObj *ship_pad_vibration_pattern_start(void *unused, ShipPadVibrationPatternStartInit *init);
+void ship_pad_vibration_script_task(ShipPadVibrationScriptTaskTask *task);
+void ship_pad_vibration_task_step(ShipPadVibrationTaskStepObject *object);
+void ship_rope_trail_reset(ShipRopeTrailResetData *data);
 void ship_draw_ribbon(Vec3f *points, s32 count, f32 u0, f32 v0, f32 u1, f32 v1);
-void ship_rope_trail_step(Fn801231F8Data *data);
-void ship_rope_trail_init(Fn801237ECOwner *owner);
-void ship_route_resource_task(Fn80123A44Task *task);
+void ship_rope_trail_step(ShipRopeTrailStepData *data);
+void ship_rope_trail_init(ShipRopeTrailInitOwner *owner);
+void ship_route_resource_task(ShipRouteResourceTaskTask *task);
 void ship_field_to_battle_transition_task(Task80123CBC *task);
 void ship_route_transition_request_fixed(void);
 void ship_route_transition_request_stored(void);
 void ship_route_transition_release(void);
 void ship_route_transition_task_create(void);
-void ship_escort_task(Fn80123F30Self *self);
+void ship_escort_task(ShipEscortTaskSelf *self);
 void ship_actor_task_work_block(Task *task);
 void ship_route_callback_copy_transform(void *object);
 void ship_escort_reinit_route(Outer* object);
 int ship_effect_identifier_classify(int value);
-void ship_spec_value_match_flag(f32 value, Fn80124428Object *object, Fn80124428Spec *spec);
+void ship_spec_value_match_flag(f32 value, ShipSpecValueMatchFlagObject *object, ShipSpecValueMatchFlagSpec *spec);
 
 /* --- 0x80120C64: "sb_tama00" effect placement --- */
 
@@ -1356,9 +1253,9 @@ int ship_shot_tama00_callback_true(void) {
  *   docs/lessons/first-ship-battle.md "The first turn"); behaviour from
  *   the decompiled source.
  */
-void ship_cannon_effect_route_setup(Fn801213F0State *state, Fn801213F0Owner *owner) {
-    Fn801213F0Node *node;
-    Fn801213F0Route *route;
+void ship_cannon_effect_route_setup(ShipCannonEffectRouteSetupState *state, ShipCannonEffectRouteSetupOwner *owner) {
+    ShipCannonEffectRouteSetupNode *node;
+    ShipCannonEffectRouteSetupRoute *route;
     u16 id_low;
     s32 duration;
     s32 mode;
@@ -1411,7 +1308,7 @@ void ship_cannon_effect_route_setup(Fn801213F0State *state, Fn801213F0Owner *own
     state->path_60 = &route->records[mode];
     node = ((void *)TASK_SLOT0((SkiesTask *)HOST(route->root_10)));
     state->node_5C = node;
-    state->target_64 = (u8 *)HOST(((Fn801213F0NodeLink *)HOST(node->link_1C8))->object_10) + 0x3C;
+    state->target_64 = (u8 *)HOST(((ShipCannonEffectRouteSetupNodeLink *)HOST(node->link_1C8))->object_10) + 0x3C;
 
     duration = (s32)(0.1f * points_distance_or_zero(&node->position_38,
                                                 position) +
@@ -1461,18 +1358,18 @@ void ship_cannon_effect_route_setup(Fn801213F0State *state, Fn801213F0Owner *own
  * Side effects: writes the task.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 ship_shot_transition_task(Fn80121680Owner *owner) {
-    Fn80121680Context *context;
-    Fn80121680State *state;
-    Fn80121680Transform *end;
-    Fn80121680Counter *counter;
+s32 ship_shot_transition_task(FieldActor *owner) {
+    FieldActor *context;
+    ShipShotTransitionTaskState *state;
+    ShipShotTransitionTaskTransform *end;
+    ShipShotTransitionTaskCounter *counter;
 
     context = actor_script_target(owner);
-    if (((Fn80121680ReadyState *)skies_host_address(((Fn80121680ReadyChild *)skies_host_address(context->child_1D8))->state))->state_19 != 2) {
+    if (((ShipShotTransitionTaskReadyState *)skies_host_address(((ShipShotTransitionTaskReadyChild *)skies_host_address(context->node_1D8))->state))->state_19 != 2) {
         return 0;
     }
 
-    state = ((Fn80121680State *)skies_host_address(owner->state_25C));
+    state = ((ShipShotTransitionTaskState *)skies_host_address(owner->slots_25C));
     if (state == 0) {
         return 0;
     }
@@ -1482,7 +1379,7 @@ s32 ship_shot_transition_task(Fn80121680Owner *owner) {
         return 0;
     }
 
-    end = (Fn80121680Transform *)&state->end_24;
+    end = (ShipShotTransitionTaskTransform *)&state->end_24;
     counter = state->counter_60;
     state->counter_04++;
     if ((state->flags_00 & 2) != 0) {
@@ -1491,10 +1388,10 @@ s32 ship_shot_transition_task(Fn80121680Owner *owner) {
         }
 
         {
-            Fn80121680Matrix matrix;
+            ShipShotTransitionTaskMatrix matrix;
             end = state->source_5C;
             {
-                Fn80121680Transform *target = state->target_6C;
+                ShipShotTransitionTaskTransform *target = state->target_6C;
 
                 render_matrix_set_identity(&matrix);
                 render_matrix_translate(&matrix, end->position_38.x,
@@ -1518,9 +1415,9 @@ s32 ship_shot_transition_task(Fn80121680Owner *owner) {
                 script_request_queue(state->identifier_14);
                 script_request_queue_tag1(state->identifier_16);
                 {
-                    Fn80121680Matrix matrix;
-                    Fn80121680Transform *source;
-                    Fn80121680Transform *target;
+                    ShipShotTransitionTaskMatrix matrix;
+                    ShipShotTransitionTaskTransform *source;
+                    ShipShotTransitionTaskTransform *target;
 
                     source = state->source_5C;
                     target = state->target_6C;
@@ -1588,9 +1485,9 @@ s32 ship_shot_transition_task(Fn80121680Owner *owner) {
  * pointer (retail +0x2C) at host +0x30, so this unit's resource (retail +0x30) is at
  * host +0x38, and the owner (retail +0x7C) after the frame pointer at host +0x90. */
 
-void ship_shot_tama01_route_task(Fn80121918Task *task) {
-    Fn80121918Owner *owner = task->owner_24;
-    Fn80121918State *state = HOST(owner->state_25C);
+void ship_shot_tama01_route_task(ShipShotTama01RouteTaskTask *task) {
+    FieldActor *owner = task->owner_24;
+    ShipShotTama01RouteTaskState *state = HOST(owner->slots_25C);
     s32 mode;
 
     if ((task->flags_18 & 0x20) != 0) {
@@ -1601,12 +1498,12 @@ void ship_shot_tama01_route_task(Fn80121918Task *task) {
     switch (mode) {
     case 0:
         task->timer_1B = 0xFA;
-        owner->byte_26C = 1;
-        state = arena_allocate_counted_list0(1, sizeof(Fn80121918State));
-        memset(state, 0, sizeof(Fn80121918State));
-        state->value_0C = owner->byte_1F1;
-        owner->state_25C = GUEST(state);
-        owner->byte_1FA = 0;
+        owner->marker_26C = 1;
+        state = arena_allocate_counted_list0(1, sizeof(ShipShotTama01RouteTaskState));
+        memset(state, 0, sizeof(ShipShotTama01RouteTaskState));
+        state->value_0C = owner->secondary;
+        owner->slots_25C = GUEST(state);
+        owner->pending = 0;
         actor_script_state_create(task);
         script_handler_install(owner, 0, ship_shot_tama01_callback_true);
         script_handler_install(owner, 0x0D, ship_shot_tama01_callback_true);
@@ -1614,20 +1511,20 @@ void ship_shot_tama01_route_task(Fn80121918Task *task) {
         break;
     case 1:
         script_actor_step(owner);
-        if (owner->byte_1FB == 1) {
-            memset(state, 0, sizeof(Fn80121918State));
-            owner->byte_1FB = 0;
+        if (owner->active == 1) {
+            memset(state, 0, sizeof(ShipShotTama01RouteTaskState));
+            owner->active = 0;
         }
-        if (owner->byte_1EC != 0) {
-            owner->byte_1FA = 1;
+        if (owner->enabled_1EC != 0) {
+            owner->pending = 1;
             task->state_19 = 2;
-            state->value_0C = owner->byte_1F1;
+            state->value_0C = owner->secondary;
         }
         break;
     case 2:
-        if (owner->byte_1FA == 1) {
+        if (owner->pending == 1) {
             state->owner_7C = owner;
-            owner->byte_1FA = 0;
+            owner->pending = 0;
         }
         script_actor_step(owner);
         ship_shot_tama01_step(owner);
@@ -1636,8 +1533,8 @@ void ship_shot_tama01_route_task(Fn80121918Task *task) {
                 arena_free_list0(state->resource_30);
                 state->resource_30 = 0;
             }
-            owner->byte_1EC = 0;
-            owner->byte_1FB = 1;
+            owner->enabled_1EC = 0;
+            owner->active = 1;
             task->state_19 = 1;
         }
         break;
@@ -1649,9 +1546,9 @@ void ship_shot_tama01_route_task(Fn80121918Task *task) {
                 arena_free_list0(state->resource_30);
                 state->resource_30 = 0;
             }
-            if (owner->state_25C != 0) {
-                arena_free_list0(HOST(owner->state_25C));
-                owner->state_25C = 0;
+            if (owner->slots_25C != 0) {
+                arena_free_list0(HOST(owner->slots_25C));
+                owner->slots_25C = 0;
             }
         }
         task->flags_18 |= 0x40;
@@ -1705,7 +1602,7 @@ int ship_shot_tama01_callback_true(void) {
  * then each host pointer takes 8 bytes. Retail keeps range at +0x5C and bounds at
  * +0x60; on the host they take the free words after the output rotation. */
 
-void ship_shot_tama01_place(EffectState_80121B24 *state, ReferenceState *reference)
+void ship_shot_tama01_place(ShipShotTama01PlaceEffectState *state, ReferenceState *reference)
 {
     s32 rotation[3];
     Vec3f direction;
@@ -1957,7 +1854,7 @@ void ship_shot_tama01_place(EffectState_80121B24 *state, ReferenceState *referen
  * Side effects: writes the output.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_object_screen_extent(Fn801222A8Output *output, Fn801222A8Input *input)
+void ship_object_screen_extent(ShipObjectScreenExtentOutput *output, ShipObjectScreenExtentInput *input)
 {
     Fn801222A8Matrix matrix;
     Vec3f projected;
@@ -2028,17 +1925,17 @@ void ship_object_screen_extent(Fn801222A8Output *output, Fn801222A8Input *input)
  *   (it read the anchor at +0x6C) (PR #91; docs/lessons/first-ship-battle.md "The first
  *   turn").
  */
-void ship_cannon_effect_anchor_setup(Fn8012239CObject *object, Fn8012239COwner *owner)
+void ship_cannon_effect_anchor_setup(ShipCannonEffectAnchorSetupObject *object, ShipCannonEffectAnchorSetupOwner *owner)
 {
     u16 id;
-    Fn8012239CTarget *target;
+    ShipCannonEffectAnchorSetupTarget *target;
     s32 level;
     Vec3f *position;
     Vec3f *angles;
-    Fn8012239CContext *context;
-    Fn8012239CModel *model;
+    ShipCannonEffectAnchorSetupContext *context;
+    ShipCannonEffectAnchorSetupModel *model;
     Vec3f delta;
-    Fn8012239CAnchor *anchor;
+    ShipCannonEffectAnchorSetupAnchor *anchor;
 
     context = HOST(owner->context_1E4);
     if (context == 0) {
@@ -2065,9 +1962,9 @@ void ship_cannon_effect_anchor_setup(Fn8012239CObject *object, Fn8012239COwner *
     if (anchor->flag_10 != 0) {
         object->flags_00 |= 1;
     }
-    target = ((Fn8012239CTarget *)TASK_SLOT0((SkiesTask *)HOST(context->slot_10)));
+    target = ((ShipCannonEffectAnchorSetupTarget *)TASK_SLOT0((SkiesTask *)HOST(context->slot_10)));
     object->target_68 = target;
-    object->frame_78 = (u8 *)HOST(((Fn8012239CTargetLink *)HOST(target->link_1C8))->frame_10) + 0x3C;
+    object->frame_78 = (u8 *)HOST(((ShipCannonEffectAnchorSetupTargetLink *)HOST(target->link_1C8))->frame_10) + 0x3C;
     ship_object_screen_extent(object, owner);
     position = &object->position_14;
     level = (s32)(0.2f * points_distance_or_zero(&target->position_38, position) + 1.0f);
@@ -2113,12 +2010,12 @@ void ship_cannon_effect_anchor_setup(Fn8012239CObject *object, Fn8012239COwner *
  * +0x38, the end/angles at host +0x40, range and bounds (ship_shot_tama01_place) at host +0x58
  * and +0x60, then the ids and six host pointers from host +0x6C. */
 
-s32 ship_shot_tama01_step(Fn80122508Owner *owner) {
-    Fn80122508Context *context;
-    Fn80122508State *state;
+s32 ship_shot_tama01_step(ShipShotTama01StepOwner *owner) {
+    ShipShotTama01StepContext *context;
+    ShipShotTama01StepState *state;
 
     context = actor_script_target(owner);
-    if (((Fn80121680ReadyState *)HOST(((Fn80122508ReadyChild *)HOST(context->child_1D8))->state))->state_19 != 2) {
+    if (((ShipShotTransitionTaskReadyState *)HOST(((ShipShotTama01StepReadyChild *)HOST(context->child_1D8))->state))->state_19 != 2) {
         return 0;
     }
 
@@ -2140,9 +2037,9 @@ s32 ship_shot_tama01_step(Fn80122508Owner *owner) {
         }
 
         {
-            Fn80121680Matrix matrix;
-            Fn80121680Transform *transform = state->transform_68;
-            Fn80121680Transform *target = state->target_70;
+            ShipShotTransitionTaskMatrix matrix;
+            ShipShotTransitionTaskTransform *transform = state->transform_68;
+            ShipShotTransitionTaskTransform *target = state->target_70;
 
             render_matrix_set_identity(&matrix);
             render_matrix_translate(&matrix, transform->position_38.x,
@@ -2155,7 +2052,7 @@ s32 ship_shot_tama01_step(Fn80122508Owner *owner) {
         }
     } else {
         f32 t;
-        Fn80121680Counter *counter = state->counter_74;
+        ShipShotTransitionTaskCounter *counter = state->counter_74;
 
         t = (f32)state->counter_04 / (f32)state->duration_08;
         vec3_lerp_points(&state->output_6C->position_38, t,
@@ -2171,9 +2068,9 @@ s32 ship_shot_tama01_step(Fn80122508Owner *owner) {
                 script_request_queue_tag1(state->identifier_66);
 
                 {
-                    Fn80121680Matrix matrix;
-                    Fn80121680Transform *transform = state->transform_68;
-                    Fn80121680Transform *target = state->target_70;
+                    ShipShotTransitionTaskMatrix matrix;
+                    ShipShotTransitionTaskTransform *transform = state->transform_68;
+                    ShipShotTransitionTaskTransform *target = state->target_70;
 
                     render_matrix_set_identity(&matrix);
                     render_matrix_translate(&matrix, transform->position_38.x,
@@ -2246,8 +2143,8 @@ int ship_pad_vibration_callback_0_true(void) {
  * then stops the motor, frees the state and kills the task.
  */
 
-void ship_pad_vibration_pattern_step(Fn80122778Obj *obj) {
-    Fn80122778State *state = obj->state;
+void ship_pad_vibration_pattern_step(ShipPadVibrationPatternStepObj *obj) {
+    ShipPadVibrationPatternStepState *state = obj->state;
     u32 counter;
     u32 duration;
 
@@ -2292,12 +2189,12 @@ void ship_pad_vibration_pattern_step(Fn80122778Obj *obj) {
  * Side effects: allocates.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-Fn801228A0Object *ship_handle_sequence_task_create(s32 handle, Fn801228A0SourceEntry *source) {
-    Fn801228A0Object *object;
+ShipHandleSequenceTaskCreateObject *ship_handle_sequence_task_create(s32 handle, SourceEntry *source) {
+    ShipHandleSequenceTaskCreateObject *object;
     void *raw_state;
     s32 i;
-    Fn801228A0State *state;
-    Fn80122778Entry *destination;
+    ShipHandleSequenceTaskCreateState *state;
+    ShipPadVibrationPatternStepEntry *destination;
 
     if (rumble_channel_available(handle) == 0) {
         return 0;
@@ -2321,9 +2218,9 @@ Fn801228A0Object *ship_handle_sequence_task_create(s32 handle, Fn801228A0SourceE
     state->loop_count = 0;
     state->counter = 0;
     for (i = 0, destination = state->entries; i < 31; i++) {
-        destination->unk0 = source->unk0;
-        destination->unk1 = source->unk1;
-        destination->duration = source->duration;
+        destination->unk0 = source->unk_00;
+        destination->unk1 = source->unk1_04;
+        destination->duration = source->duration_08;
         if (destination->duration == 0) {
             state->loop_limit = (s8)destination->unk1;
             state->entry_count = i + 1;
@@ -2370,12 +2267,12 @@ Fn801228A0Object *ship_handle_sequence_task_create(s32 handle, Fn801228A0SourceE
  * or the task cannot be created.
  */
 
-Fn80122A00Obj *ship_pad_vibration_pattern_start(void *unused, Fn80122A00Init *init) {
-    Fn80122A00Obj *obj;
+ShipPadVibrationPatternStartObj *ship_pad_vibration_pattern_start(void *unused, ShipPadVibrationPatternStartInit *init) {
+    ShipPadVibrationPatternStartObj *obj;
     s32 i;
-    Fn801228A0SourceEntry *src;
-    Fn801228A0State *state;
-    Fn80122778Entry *dst;
+    SourceEntry *src;
+    ShipHandleSequenceTaskCreateState *state;
+    ShipPadVibrationPatternStepEntry *dst;
 
     if (rumble_channel_available((s32)(__INTPTR_TYPE__)init->handle) == 0) { /* rumble not available */
         return 0;
@@ -2399,9 +2296,9 @@ Fn80122A00Obj *ship_pad_vibration_pattern_start(void *unused, Fn80122A00Init *in
     state->counter = 0;
 
     for (; i < 31; i++) {
-        dst->unk0 = src->unk0;
-        dst->unk1 = src->unk1;
-        dst->duration = src->duration;
+        dst->unk0 = src->unk_00;
+        dst->unk1 = src->unk1_04;
+        dst->duration = src->duration_08;
         src++;
         if (dst->duration == 0) {
             state->entry_count = i + 1;
@@ -2453,14 +2350,14 @@ Fn80122A00Obj *ship_pad_vibration_pattern_start(void *unused, Fn80122A00Init *in
  * and sets the kill flag.
  */
 
-void ship_pad_vibration_script_task(Fn80122B34Task *task) {
-    Fn80122B34Owner *owner;
-    Fn80122B34Data *data;
+void ship_pad_vibration_script_task(ShipPadVibrationScriptTaskTask *task) {
+    FieldActor *owner;
+    ShipPadVibrationScriptTaskData *data;
     SkiesTask *node;
     s32 state;
 
     owner = task->owner_24;
-    data = HOST(owner->data_25C);
+    data = HOST(owner->slots_25C);
 
     if ((task->flags_18 & 0x20) != 0) {
         task->state_19 = 0xFF;
@@ -2499,41 +2396,41 @@ state_2_dispatch:
 
 state_0:
         task->timer_1B = 0xFA;
-        owner->byte_26C = 1;
-        data = arena_allocate_counted_list0(1, sizeof(Fn80122B34Data));
-        memset(data, 0, sizeof(Fn80122B34Data));
+        owner->marker_26C = 1;
+        data = arena_allocate_counted_list0(1, sizeof(ShipPadVibrationScriptTaskData));
+        memset(data, 0, sizeof(ShipPadVibrationScriptTaskData));
         if ((data->state = (AnimationState *)arena_allocate_counted_list0(1, 0x98)) == 0) {
             if (data != 0) arena_free_list0(data);
             goto done;
         }
-        owner->data_25C = GUEST(data);
+        owner->slots_25C = GUEST(data);
         data->task = task;
-        owner->byte_1FA = 0;
+        owner->pending = 0;
         actor_script_state_create(task);
         script_handler_install(owner, 0, ship_pad_vibration_callback_0_true);
         script_handler_install(owner, 0x0D, ship_pad_vibration_callback_13_true);
-        ((Fn80122B34Sub *)HOST(owner->sub_1D8))->field_1A0 = 0;
+        ((ShipPadVibrationScriptTaskSub *)HOST(owner->node_1D8))->field_1A0 = 0;
         task->state_19 = 1;
         goto done;
 state_1:
         script_actor_step(owner);
-        if (owner->byte_1FB == 1) {
-            owner->byte_1FB = 0;
+        if (owner->active == 1) {
+            owner->active = 0;
         }
         goto done;
 state_2:
-        if (owner->byte_1FA == 1) {
-            u8 *cursor = (u8 *)HOST(((ScriptOwner *)HOST(owner->script_owner))->script);
+        if (owner->pending == 1) {
+            u8 *cursor = (u8 *)HOST(((ScriptOwner *)HOST(owner->input))->script);
             data->handle = (void *)(__UINTPTR_TYPE__)((Script *)cursor)->handle;
             cursor = ((Script *)cursor)->entries;
             data->entries = cursor;
             if ((s32)(__INTPTR_TYPE__)data->handle >= 100) data->handle = (void *)(__INTPTR_TYPE__)active_pad_index;
             ship_pad_vibration_pattern_start(task, data);
-            owner->byte_1FA = 0;
+            owner->pending = 0;
         }
         if (script_actor_step(owner) == 0 && data->state->count == 0) {
             task->state_19 = 1;
-            owner->byte_1FB = 1;
+            owner->active = 1;
         }
         goto done;
 state_ff:
@@ -2541,9 +2438,9 @@ state_ff:
             arena_free_list0(data->state);
             data->state = 0;
         }
-        if (owner->data_25C != 0) {
-            arena_free_list0(HOST(owner->data_25C));
-            owner->data_25C = 0;
+        if (owner->slots_25C != 0) {
+            arena_free_list0(HOST(owner->slots_25C));
+            owner->slots_25C = 0;
         }
         actor_script_state_free(owner);
         task->flags_18 |= 0x40;
@@ -2574,10 +2471,10 @@ done:
  * clearing the entry count when the pattern ends.
  */
 
-void ship_pad_vibration_task_step(Fn80122D5CObject *object)
+void ship_pad_vibration_task_step(ShipPadVibrationTaskStepObject *object)
 {
-    Fn80122D5CState *state = object->state;
-    Fn80122D5CInit *init = object->init;
+    ShipPadVibrationTaskStepState *state = object->state;
+    ShipPadVibrationTaskStepInit *init = object->init;
     u32 index;
     u32 current_index;
     u32 counter;
@@ -2641,10 +2538,10 @@ void ship_pad_vibration_task_step(Fn80122D5CObject *object)
  * and clears the colours.
  */
 
-void ship_rope_trail_reset(Fn80122ED8Data *data)
+void ship_rope_trail_reset(ShipRopeTrailResetData *data)
 {
-    Fn80122ED8Spec *spec;
-    Fn80122ED8Trail *trail;
+    ShipRopeTrailResetSpec *spec;
+    ShipRopeTrailResetTrail *trail;
     Vec3f *start;
     Vec3f *end;
     f32 dx;
@@ -2657,7 +2554,7 @@ void ship_rope_trail_reset(Fn80122ED8Data *data)
     s32 i;
 
     trail = HOST(data->trail_25C);
-    spec = HOST(((Fn80122ED8Subsystem *)HOST(data->subsystem_1C8))->spec_10);
+    spec = HOST(((ShipRopeTrailResetSubsystem *)HOST(data->subsystem_1C8))->spec_10);
     start = &trail->start_708;
     end = &trail->end_720;
     actor_node_pose_sample_at(HOST(trail->start_object_73C), spec->start_mode_28, &start->x, 0,
@@ -2699,7 +2596,7 @@ void ship_rope_trail_reset(Fn80122ED8Data *data)
  */
 void ship_draw_ribbon(Vec3f *points, s32 count, f32 u0, f32 v0, f32 u1, f32 v1)
 {
-    Vertex80123074 vertices[4];
+    ShipDrawRibbonVertex vertices[4];
     Vec3f axis;
     Vec3f start;
     Vec3f end;
@@ -2856,10 +2753,10 @@ static inline f32 vec_length(const Vec3f *v)
     return sqrtf((f32)squared);
 }
 
-void ship_rope_trail_step(Fn801231F8Data *data)
+void ship_rope_trail_step(ShipRopeTrailStepData *data)
 {
-    Fn801231F8Spec *spec;
-    Fn801231F8Trail *trail;
+    ShipRopeTrailStepSpec *spec;
+    ShipRopeTrailStepTrail *trail;
     Vec3f *copies;
     Vec3f *velocities;
     Vec3f *start;
@@ -2879,7 +2776,7 @@ void ship_rope_trail_step(Fn801231F8Data *data)
     s32 k;
 
     trail = HOST(data->trail_25C);
-    spec = HOST(((Fn80122ED8Subsystem *)HOST(data->subsystem_1C8))->spec_10);
+    spec = HOST(((ShipRopeTrailResetSubsystem *)HOST(data->subsystem_1C8))->spec_10);
     spacing = data->spacing_54;
     copies = trail->copies_258;
     velocities = trail->velocities_4B0;
@@ -2962,12 +2859,12 @@ void ship_rope_trail_step(Fn801231F8Data *data)
  * in the actor's +0x54) and copies the record's +0x20 word into the actor's +0x100.
  */
 
-void ship_rope_trail_init(Fn801237ECOwner *owner)
+void ship_rope_trail_init(ShipRopeTrailInitOwner *owner)
 {
     Vec3f *point;
     Vec3f *copy;
     Vec3f *color;
-    Fn801237ECTrail *trail = HOST(owner->trail_25C);
+    ShipRopeTrailInitTrail *trail = HOST(owner->trail_25C);
     f32 angle = 0.0f;
     s32 i;
     Vec3f delta;
@@ -3004,7 +2901,7 @@ void ship_rope_trail_init(Fn801237ECOwner *owner)
     subtract_point(delta_view, &trail->points_000[1], &trail->points_000[0]);
     trail->length_738 = vec_length(delta_view);
     owner->length_54 = trail->length_738;
-    owner->value_100 = ((Fn801237ECController *)HOST(owner->controller_1C8))->value_20;
+    owner->value_100 = ((ShipRopeTrailInitController *)HOST(owner->controller_1C8))->value_20;
 }
 #pragma STDC FP_CONTRACT OFF
 
@@ -3020,26 +2917,26 @@ void ship_rope_trail_init(Fn801237ECOwner *owner)
  * Side effects: allocates and frees.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_route_resource_task(Fn80123A44Task *task)
+void ship_route_resource_task(ShipRouteResourceTaskTask *task)
 {
-    Fn80123A44Data *data = task->data_24;
-    Fn80123A44Inner *inner;
+    FieldActor *data = task->data_24;
+    ShipRouteResourceTaskInner *inner;
 
     switch (task->state_19) {
     case 0:
     case 0xFE:
-        data->value_25C = (u32)skies_guest_address(arena_allocate_counted_list0(1, 0x744));
+        data->slots_25C = (u32)skies_guest_address(arena_allocate_counted_list0(1, 0x744));
         ship_rope_trail_init(data);
         lbl_803473AC = 0;
-        data->flag_26C = 1;
+        data->marker_26C = 1;
         actor_script_state_create(task);
-        inner = ((Fn80123A44Inner *)skies_host_address(((Fn80123A44Subsystem *)skies_host_address(data->subsystem_1C8))->inner_10));
+        inner = ((ShipRouteResourceTaskInner *)skies_host_address(((ShipRouteResourceTaskSubsystem *)skies_host_address(data->input))->inner_10));
         if (inner->kind_00 < 0x16) {
             task->state_19 = 4;
             break;
         }
-        data->value_20C = inner->value_24;
-        data->value_210 = ((Fn80123A44Inner *)skies_host_address(((Fn80123A44Subsystem *)skies_host_address(data->subsystem_1C8))->inner_10))->value_38;
+        data->angle_20C_u32 = inner->value_24;
+        data->delay_210_u32 = ((ShipRouteResourceTaskInner *)skies_host_address(((ShipRouteResourceTaskSubsystem *)skies_host_address(data->input))->inner_10))->value_38;
         task->state_19 = 1;
     case 1:
         task->state_19 = 2;
@@ -3063,22 +2960,22 @@ void ship_route_resource_task(Fn80123A44Task *task)
     case 3:
     case 0xFF:
         actor_script_state_free(data);
-        if (data->value_25C != 0) {
-            arena_free_list0((void *)skies_host_address(data->value_25C));
-            data->value_25C = 0;
+        if (data->slots_25C != 0) {
+            arena_free_list0((void *)skies_host_address(data->slots_25C));
+            data->slots_25C = 0;
         }
         route_task_release(task);
         break;
     case 4: {
-        Fn80123A44Subsystem *subsystem = ((Fn80123A44Subsystem *)skies_host_address(data->subsystem_1C8));
-        Fn80123A44Inner *inner4 = ((Fn80123A44Inner *)skies_host_address(subsystem->inner_10));
+        ShipRouteResourceTaskSubsystem *subsystem = ((ShipRouteResourceTaskSubsystem *)skies_host_address(data->input));
+        ShipRouteResourceTaskInner *inner4 = ((ShipRouteResourceTaskInner *)skies_host_address(subsystem->inner_10));
 
         if (inner4->kind_00 < 0x16) {
             break;
         }
         task->state_19 = 1;
-        data->value_20C = ((Fn80123A44Inner *)skies_host_address(((Fn80123A44Subsystem *)skies_host_address(data->subsystem_1C8))->inner_10))->value_24;
-        data->value_210 = ((Fn80123A44Inner *)skies_host_address(((Fn80123A44Subsystem *)skies_host_address(data->subsystem_1C8))->inner_10))->value_38;
+        data->angle_20C_u32 = ((ShipRouteResourceTaskInner *)skies_host_address(((ShipRouteResourceTaskSubsystem *)skies_host_address(data->input))->inner_10))->value_24;
+        data->delay_210_u32 = ((ShipRouteResourceTaskInner *)skies_host_address(((ShipRouteResourceTaskSubsystem *)skies_host_address(data->input))->inner_10))->value_38;
         inner4->value_4c = 0.06f;
         inner4->value_50 = 0.0f;
         inner4->value_54 = 0.75f;
@@ -3286,12 +3183,12 @@ void ship_route_transition_task_create(void) {
  * and the script state, releases the texture list and the task.
  */
 
-void ship_escort_task(Fn80123F30Self *self)
+void ship_escort_task(ShipEscortTaskSelf *self)
 {
-    Fn80123F30Context *context;
-    Fn80123F30Stream *stream;
-    Fn80123F30Resource *resource;
-    Fn80123F30Work *work;
+    FieldActor *context;
+    ShipEscortTaskStream *stream;
+    ShipEscortTaskResource *resource;
+    ShipEscortTaskWork *work;
     u8 callback[0x40];
 
     context = self->context_24;
@@ -3304,25 +3201,25 @@ void ship_escort_task(Fn80123F30Self *self)
         return;
 
     case 1:
-        stream = HOST(((Fn80123F30StreamOwner *)HOST(context->stream_owner_1c8))->stream);
+        stream = HOST(((ShipEscortTaskStreamOwner *)HOST(context->input))->stream);
         resource = field_record_spawned_object(stream->kind > 14 ? stream->value_03c : 0);
-        context->resource_1e8 = GUEST(resource);
+        context->leader_1E8 = GUEST(resource);
         if (resource == 0) {
-            debug_print_compiled_out("Leader Ship Is Nothing %d", context->id_17a);
+            debug_print_compiled_out("Leader Ship Is Nothing %d", context->id_17A);
         }
 
         self->state_19 = 2;
-        if (fn_8025EF48((char *)HOST(*(GuestPtr *)((u8 *)((Fn80123F30Resource *)HOST(context->resource_1e8))->data + 0x1C8)) + 0x24, "sb_enemy", 8) != 0) {
-            debug_print_compiled_out("Leader Ship Is Miss Match %s", (char *)HOST(*(GuestPtr *)((u8 *)((Fn80123F30Resource *)HOST(context->resource_1e8))->data + 0x1C8)) + 0x24);
+        if (fn_8025EF48((char *)HOST(*(GuestPtr *)((u8 *)((ShipEscortTaskResource *)HOST(context->leader_1E8))->data + 0x1C8)) + 0x24, "sb_enemy", 8) != 0) {
+            debug_print_compiled_out("Leader Ship Is Miss Match %s", (char *)HOST(*(GuestPtr *)((u8 *)((ShipEscortTaskResource *)HOST(context->leader_1E8))->data + 0x1C8)) + 0x24);
         }
         work = arena_allocate_counted_flagged_list0(1, 8);
         memset(work, 0, 8);
-        context->work_23c = GUEST(work);
-        work->object_004 = HOST(((Fn80123F30Resource *)HOST(context->resource_1e8))->data->object_23c);
+        context->work = GUEST(work);
+        work->object_004 = HOST(((ShipEscortTaskResource *)HOST(context->leader_1E8))->data->object_23c);
 
         /* fall through */
     case 2:
-        work = HOST(context->work_23c);
+        work = HOST(context->work);
         ship_context_build_matrix((u8 *)work->object_004 + 0xb0,
                     context, 0, 0, callback);
         if (script_actor_step(self->context_24) != 0) {
@@ -3336,7 +3233,7 @@ void ship_escort_task(Fn80123F30Self *self)
         return;
 
     case 0xff:
-        arena_free_list0_clone(HOST(context->work_23c));
+        arena_free_list0_clone(HOST(context->work));
         actor_script_state_free(self->context_24);
         if (context->resource_100 != 0) {
             texture_cache_release_list(HOST(context->resource_100), 0);
@@ -3362,15 +3259,15 @@ void ship_escort_task(Fn80123F30Self *self)
  */
 void ship_actor_task_work_block(Task *task)
 {
-    Context *state = task->context;
+    FieldActor *state = task->context;
     u8 *work;
-    Context transform;
+    FieldActor transform;
     SkiesRouteVec3 difference;
     switch (task->phase) {
     case 0:
     case 254:
-        texture_cache_register_list(((void *)skies_host_address(state->resource)));
-        state->aux = skies_guest_address(arena_allocate_counted_flagged_list0(1, 0x88));
+        texture_cache_register_list(((void *)skies_host_address(state->resource_100)));
+        state->model_1E4 = skies_guest_address(arena_allocate_counted_flagged_list0(1, 0x88));
         work = arena_allocate_counted_flagged_list0(1, 0xAF0);
         memset(work, 0, 0xAF0);
         state->work = skies_guest_address(work);
@@ -3387,9 +3284,9 @@ void ship_actor_task_work_block(Task *task)
             ship_owner_apply_transform_and_action(work + 0xB0, task);
             break;
         }
-        if (!*(u32 *)(((u8 *)skies_host_address(state->aux)) + 0x84))
+        if (!*(u32 *)(((u8 *)skies_host_address(state->model_1E4)) + 0x84))
             break;
-        if (state->animation)
+        if (state->current_E8)
             ship_actor_draw_animated(state, work + 0x70);
         else
             ship_actor_draw_static(state, work + 0x70);
@@ -3405,7 +3302,7 @@ void ship_actor_task_work_block(Task *task)
         *(float *)(work + 0x6C) = vector_length(&difference);
         render_matrix_set_identity(work + 0xB0);
         ship_context_apply_position_rotation(work + 0xB0, state);
-        if (state->animation) {
+        if (state->current_E8) {
             ship_actor_sample_animation_into(state, &transform);
             ship_context_apply_position_rotation(work + 0xB0, &transform);
         }
@@ -3416,10 +3313,10 @@ void ship_actor_task_work_block(Task *task)
     case 255:
         arena_free_list0_clone(((u8 *)skies_host_address(state->work)));
         state->work = 0;
-        arena_free_list0_clone(((u8 *)skies_host_address(state->aux)));
+        arena_free_list0_clone(((u8 *)skies_host_address(state->model_1E4)));
         actor_script_state_free(task->context);
-        if (state->resource)
-            texture_cache_release_list(((void *)skies_host_address(state->resource)), 0);
+        if (state->resource_100)
+            texture_cache_release_list(((void *)skies_host_address(state->resource_100)), 0);
         route_task_release(task);
         break;
     }
@@ -3527,7 +3424,7 @@ int ship_effect_identifier_classify(int value) {
  * Side effects: writes the slot record.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_spec_value_match_flag(f32 value, Fn80124428Object *object, Fn80124428Spec *spec)
+void ship_spec_value_match_flag(f32 value, ShipSpecValueMatchFlagObject *object, ShipSpecValueMatchFlagSpec *spec)
 {
     s16 i;
     SkiesRouteOwner *slot;

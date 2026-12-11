@@ -6,6 +6,7 @@
 #include "guest.h"
 #include "menu_page.h"
 #include "pad_record.h"
+#include "discovery_archive.h"
 
 typedef signed char s8;
 
@@ -15,65 +16,59 @@ typedef unsigned char u8;
 typedef unsigned int u32;
 typedef float f32;
 
-typedef struct Fn80185C00Header {
+typedef struct MuralScreenRunHeader {
     u8 pad_00[0x20];
     GuestPtr model_20; /* texture list */
-} Fn80185C00Header;
+} MuralScreenRunHeader;
 
-typedef struct Fn80185C00Resource {
+typedef struct MuralScreenRunResource {
     u8 pad_00[4];
-    GuestPtr header_04; /* Fn80185C00Header * */
-} Fn80185C00Resource;
+    GuestPtr header_04; /* MuralScreenRunHeader * */
+} MuralScreenRunResource;
 
-typedef struct Fn80186348Inner {
+typedef struct MuralScreenReleaseResourcesInner {
     char pad_0[0x20];
     GuestPtr field_20; /* texture list */
-} Fn80186348Inner;
+} MuralScreenReleaseResourcesInner;
 
-typedef struct Fn80186348Outer {
+typedef struct MuralScreenReleaseResourcesOuter {
     char pad_0[4];
-    GuestPtr field_4; /* Fn80186348Inner * */
-} Fn80186348Outer;
+    GuestPtr field_4; /* MuralScreenReleaseResourcesInner * */
+} MuralScreenReleaseResourcesOuter;
 
-typedef struct Fn801863E8Record {
+typedef struct MuralScreenDrawHeaderRecord {
     char pad_00[0x14];
     f32 x_14;
-} Fn801863E8Record;
+} MuralScreenDrawHeaderRecord;
 
-typedef struct Fn801863E8Texture {
+typedef struct MuralScreenDrawHeaderTexture {
     char pad_00[0x20];
     GuestPtr data_20; /* texture list */
-} Fn801863E8Texture;
+} MuralScreenDrawHeaderTexture;
 
-typedef struct Fn801863E8Owner {
+typedef struct MuralScreenDrawHeaderOwner {
     char pad_00[4];
-    GuestPtr texture_04; /* Fn801863E8Texture * */
-} Fn801863E8Owner;
+    GuestPtr texture_04; /* MuralScreenDrawHeaderTexture * */
+} MuralScreenDrawHeaderOwner;
 
-typedef struct Fn801866B4Archive {
-    char pad_00[4];
-    signed short count_04;
-    char pad_06[2];
-} Fn801866B4Archive;
-
-typedef struct Fn801866B4ResourceOwner {
+typedef struct MuralScreenLoadArchiveResourceOwner {
     char pad_00[0x20];
     GuestPtr model_20; /* texture list */
-} Fn801866B4ResourceOwner;
+} MuralScreenLoadArchiveResourceOwner;
 
-typedef struct Fn801866B4Resource {
+typedef struct MuralScreenLoadArchiveResource {
     char pad_00[4];
-    GuestPtr owner_04; /* Fn801866B4ResourceOwner * */
-} Fn801866B4Resource;
+    GuestPtr owner_04; /* MuralScreenLoadArchiveResourceOwner * */
+} MuralScreenLoadArchiveResource;
 
-_Static_assert(__builtin_offsetof(Fn80185C00Header, model_20) == 0x20, "texture list at record +0x20 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn80185C00Resource, header_04) == 0x04, "records word at file +0x04 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn80186348Inner, field_20) == 0x20, "texture list at record +0x20 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn80186348Outer, field_4) == 0x04, "records word at file +0x04 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn801863E8Texture, data_20) == 0x20, "texture list at record +0x20 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn801863E8Owner, texture_04) == 0x04, "records word at file +0x04 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn801866B4ResourceOwner, model_20) == 0x20, "texture list at record +0x20 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn801866B4Resource, owner_04) == 0x04, "records word at file +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(MuralScreenRunHeader, model_20) == 0x20, "texture list at record +0x20 (model_data.h)");
+_Static_assert(__builtin_offsetof(MuralScreenRunResource, header_04) == 0x04, "records word at file +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(MuralScreenReleaseResourcesInner, field_20) == 0x20, "texture list at record +0x20 (model_data.h)");
+_Static_assert(__builtin_offsetof(MuralScreenReleaseResourcesOuter, field_4) == 0x04, "records word at file +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(MuralScreenDrawHeaderTexture, data_20) == 0x20, "texture list at record +0x20 (model_data.h)");
+_Static_assert(__builtin_offsetof(MuralScreenDrawHeaderOwner, texture_04) == 0x04, "records word at file +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(MuralScreenLoadArchiveResourceOwner, model_20) == 0x20, "texture list at record +0x20 (model_data.h)");
+_Static_assert(__builtin_offsetof(MuralScreenLoadArchiveResource, owner_04) == 0x04, "records word at file +0x04 (model_data.h)");
 
 extern const s32 lbl_802B4450[11];
 extern const s32 lbl_802B447C[];
@@ -81,13 +76,13 @@ extern const char lbl_802B4494[];
 extern char lbl_802B44A8[];
 extern u8 script_byte_variables[];
 extern u8 event_flag_bits[];
-extern Fn80185C00Resource *lbl_803470D0;
+extern MuralScreenRunResource *lbl_803470D0;
 extern s16 lbl_803470D4;
 extern s16 lbl_803470D6;
 extern void *lbl_803470D8;
 extern void *lbl_803470DC;
 extern void *lbl_803470E0;
-extern Fn80186348Outer *lbl_803470E4;
+extern MuralScreenReleaseResourcesOuter *lbl_803470E4;
 extern u8 *field_menu_root;
 extern u32 lbl_80347110;
 extern void *lbl_80347154;
@@ -108,10 +103,10 @@ extern void sprite_group_emit_to_ring_state2(void *group, u32 state_flags, u32 s
 extern void *sprite_file_find_group(void *table, u32 index);
 extern void sprite_file_release_table(void *arg0);
 extern void sprite_file_index(void *arg0, void *arg1);
-extern Fn801866B4Resource *model_load_register_textures(void *arg0);
-extern Fn80185C00Resource *model_load_with_textures(char *path);
+extern MuralScreenLoadArchiveResource *model_load_register_textures(void *arg0);
+extern MuralScreenRunResource *model_load_with_textures(char *path);
 extern void words_copy_block(void *dst, void *src, s32 size);
-extern Fn801866B4Archive *arena_allocate_or_move_list0(Fn801866B4Archive *archive, s32 size);
+extern DiscoveryArchive *arena_allocate_or_move_list0(DiscoveryArchive *archive, s32 size);
 extern void arena_free_list0_clone(void *resource);
 extern void *arena_allocate_tracked(s32 size);
 extern void text_style_set_depth(f32 scale);
@@ -119,10 +114,10 @@ extern f32 text_style_get_depth(void);
 extern void text_style_set_colour(s32 color);
 extern void text_colour_stack_pop(s32 mode);
 extern void text_colour_stack_push(void);
-extern s32 archive_total_size(Fn801866B4Archive *archive);
-extern s32 archive_member_size(Fn801866B4Archive *archive, s32 index);
-extern void *archive_member_data(Fn801866B4Archive *archive, s32 index);
-extern Fn801866B4Archive *archive_load_whole(char *path);
+extern s32 archive_total_size(DiscoveryArchive *archive);
+extern s32 archive_member_size(DiscoveryArchive *archive, s32 index);
+extern void *archive_member_data(DiscoveryArchive *archive, s32 index);
+extern DiscoveryArchive *archive_load_whole(char *path);
 extern void sound_effect_play(s32 first, s32 second, s32 third);
 extern void texture_cache_release_list(void *model, s32 mode);
 extern void texture_cache_register_list(void *model);
@@ -137,7 +132,7 @@ void mural_screen_load_archive(void);
 
 /* --- 0x80185C00: mural/record screen state machine --- */
 
-#define MODEL(resource) HOST(((Fn80185C00Header *)HOST((resource)->header_04))->model_20)
+#define MODEL(resource) HOST(((MuralScreenRunHeader *)HOST((resource)->header_04))->model_20)
 
 /*
  * Departure from the decomp: the model
@@ -399,7 +394,7 @@ void mural_screen_release_resources(void) {
     }
 
     if (lbl_803470E4 != 0) {
-        texture_cache_release_list(HOST(((Fn80186348Inner *)HOST(lbl_803470E4->field_4))->field_20), 0);
+        texture_cache_release_list(HOST(((MuralScreenReleaseResourcesInner *)HOST(lbl_803470E4->field_4))->field_20), 0);
         arena_free_list0_clone(lbl_803470E4);
         lbl_803470E4 = 0;
     }
@@ -412,7 +407,7 @@ void mural_screen_release_resources(void) {
 
 /* --- 0x801863E8: draw the mural screen's header resources --- */
 
-#define TEXTURES(owner) HOST(((Fn801863E8Texture *)HOST((owner)->texture_04))->data_20)
+#define TEXTURES(owner) HOST(((MuralScreenDrawHeaderTexture *)HOST((owner)->texture_04))->data_20)
 
 /*
  * Departure from the decomp: the
@@ -444,7 +439,7 @@ void mural_screen_draw_header(int x_offset_wide, s32 member, s32 mode)
     s32 textured[11];
     f32 depth;
     f32 saved;
-    Fn801863E8Record *record;
+    MuralScreenDrawHeaderRecord *record;
     s32 i;
 
     offset = x_offset;
@@ -472,7 +467,7 @@ void mural_screen_draw_header(int x_offset_wide, s32 member, s32 mode)
     text_style_set_colour(0xFF201008);
 
     for (i = 0; i < 6; i++) {
-        record = (Fn801863E8Record *)sprite_file_find_group(lbl_803470DC, ids[i]);
+        record = (MuralScreenDrawHeaderRecord *)sprite_file_find_group(lbl_803470DC, ids[i]);
         record->x_14 = (f32)((s32)record->x_14 + offset);
         if (textured[ids[i]] == 0) {
             if (mode > 1 || (mode <= 1 && ids[i] != 9 && ids[i] != 10)) {
@@ -481,7 +476,7 @@ void mural_screen_draw_header(int x_offset_wide, s32 member, s32 mode)
         } else {
             shop_set_entry_texture_record(record, 0x5D);
             sprite_group_emit_to_ring_state2(record, 0, 0, 1.0f, 1.0f, depth, 0.0f, 1.0f, 1.0f,
-                        TEXTURES((*(Fn801863E8Owner * *)&lbl_803470E4)));
+                        TEXTURES((*(MuralScreenDrawHeaderOwner * *)&lbl_803470E4)));
         }
         record->x_14 = (f32)((s32)record->x_14 - offset);
         depth += 0.010000001f;
@@ -489,7 +484,7 @@ void mural_screen_draw_header(int x_offset_wide, s32 member, s32 mode)
 
     shop_panel_draw_indexed_variant((s16)(offset + 0x134), 0xC1, (s16)member);
     wanted_list_draw_poster_text((s16)(offset + 0x14E), 0x8A, (s16)(offset + 0x203), 0xA9, (s16)member);
-    screen_rectangle_draw_textured((s16)(offset + 0x2A), 0xA1, (s16)(offset + 0x12A), 0x1A1, TEXTURES((*(Fn801863E8Owner * *)&lbl_803470D0)), 0,
+    screen_rectangle_draw_textured((s16)(offset + 0x2A), 0xA1, (s16)(offset + 0x12A), 0x1A1, TEXTURES((*(MuralScreenDrawHeaderOwner * *)&lbl_803470D0)), 0,
                 1.0f, depth);
     text_style_set_depth(lbl_8034B280);
     text_colour_stack_pop(1);
@@ -515,7 +510,7 @@ void mural_screen_draw_header(int x_offset_wide, s32 member, s32 mode)
  */
 
 void mural_screen_load_archive(void) {
-    Fn801866B4Archive *archive;
+    DiscoveryArchive *archive;
     void *copy;
     void *entry;
     void *first_entry;
@@ -523,25 +518,25 @@ void mural_screen_load_archive(void) {
     s32 end;
 
     archive = archive_load_whole(lbl_802B44A8);
-    (*(Fn801866B4Archive * *)&lbl_803470E0) = archive;
+    (*(DiscoveryArchive * *)&lbl_803470E0) = archive;
 
     first = archive_member_size(archive, 2);
-    end = archive_total_size((*(Fn801866B4Archive * *)&lbl_803470E0));
+    end = archive_total_size((*(DiscoveryArchive * *)&lbl_803470E0));
 
     copy = arena_allocate_tracked(first);
-    entry = archive_member_data((*(Fn801866B4Archive * *)&lbl_803470E0), 2);
+    entry = archive_member_data((*(DiscoveryArchive * *)&lbl_803470E0), 2);
     words_copy_block(copy, entry, first);
 
-    (*(Fn801866B4Archive * *)&lbl_803470E0) = arena_allocate_or_move_list0((*(Fn801866B4Archive * *)&lbl_803470E0), end - first);
+    (*(DiscoveryArchive * *)&lbl_803470E0) = arena_allocate_or_move_list0((*(DiscoveryArchive * *)&lbl_803470E0), end - first);
 
-    (*(Fn801866B4Resource * *)&lbl_803470E4) = model_load_register_textures(copy);
-    texture_cache_register_list(HOST(((Fn801866B4ResourceOwner *)HOST((*(Fn801866B4Resource * *)&lbl_803470E4)->owner_04))->model_20));
+    (*(MuralScreenLoadArchiveResource * *)&lbl_803470E4) = model_load_register_textures(copy);
+    texture_cache_register_list(HOST(((MuralScreenLoadArchiveResourceOwner *)HOST((*(MuralScreenLoadArchiveResource * *)&lbl_803470E4)->owner_04))->model_20));
 
     lbl_803470DC = arena_allocate_tracked(0x14);
-    first_entry = archive_member_data((*(Fn801866B4Archive * *)&lbl_803470E0), 0);
+    first_entry = archive_member_data((*(DiscoveryArchive * *)&lbl_803470E0), 0);
     sprite_file_index(lbl_803470DC, first_entry);
 
     lbl_803470D8 = arena_allocate_tracked(0x14);
-    entry = archive_member_data((*(Fn801866B4Archive * *)&lbl_803470E0), 1);
+    entry = archive_member_data((*(DiscoveryArchive * *)&lbl_803470E0), 1);
     sprite_file_index(lbl_803470D8, entry);
 }

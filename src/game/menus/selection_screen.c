@@ -6,6 +6,7 @@
 #include "menu_page.h"
 #include "character_record.h"
 #include "game_progress.h"
+#include "field_menu_sprites2.h"
 
 typedef signed char s8;
 
@@ -34,31 +35,31 @@ typedef struct Query {
     Row rows[6];
 } Query;
 
-typedef struct Fn801759F0Config {
+typedef struct SelectionScreenRunPhasesConfig {
     u8 pad_000[0x7C];
     int selector_07C;
     u8 pad_080[0xEC];
     int selector_16C;
     u8 pad_170[0x254];
     int index_3C4;
-} Fn801759F0Config;
+} SelectionScreenRunPhasesConfig;
 
-typedef struct Fn801759F0SelectorTable {
+typedef struct SelectionScreenRunPhasesSelectorTable {
     u8 pad_000[0x328];
     s8 selectors_328[1];
-} Fn801759F0SelectorTable;
+} SelectionScreenRunPhasesSelectorTable;
 
-typedef struct Fn801759F0Payload {
+typedef struct SelectionScreenRunPhasesPayload {
     u8 pad_00[0xBC];
     GuestPtr field_BC;
-} Fn801759F0Payload;
+} SelectionScreenRunPhasesPayload;
 
-typedef struct Fn801759F0Node {
+typedef struct SelectionScreenRunPhasesNode {
     u8 pad_00[0x24];
-    Fn801759F0Payload *payload_24;
-} Fn801759F0Node;
+    SelectionScreenRunPhasesPayload *payload_24;
+} SelectionScreenRunPhasesNode;
 
-typedef struct Fn801759F0QueryRow {
+typedef struct SelectionScreenRunPhasesQueryRow {
     u8 field_00;
     u8 field_01;
     u8 field_02;
@@ -72,9 +73,9 @@ typedef struct Fn801759F0QueryRow {
     u8 field_0B;
     u32 field_0C;
     u32 value_10;
-} Fn801759F0QueryRow;
+} SelectionScreenRunPhasesQueryRow;
 
-typedef struct Fn801759F0Query {
+typedef struct SelectionScreenRunPhasesQuery {
     int field_00;
     int field_04;
     u8 field_08;
@@ -82,23 +83,17 @@ typedef struct Fn801759F0Query {
     u8 field_0A;
     u8 field_0B;
     u32 field_0C;
-    Fn801759F0QueryRow rows[6];
-} Fn801759F0Query;
+    SelectionScreenRunPhasesQueryRow rows[6];
+} SelectionScreenRunPhasesQuery;
 
-typedef struct ResourceOffsetTable {
-    u8 *base;
-    unsigned int count;
-    unsigned int *offsets;
-} ResourceOffsetTable;
-
-typedef struct Fn80175EE8Config {
+typedef struct SelectionScreenNavigateConfig {
     u32 fields_00_78[31];
     int field_7C;
     u32 fields_80_3C0[209];
     int field_3C4;
-} Fn80175EE8Config;
+} SelectionScreenNavigateConfig;
 
-typedef struct Fn80175EE8UiNode {
+typedef struct SelectionScreenNavigateUiNode {
     u32 field_00;
     u32 field_04;
     u32 field_08;
@@ -109,38 +104,38 @@ typedef struct Fn80175EE8UiNode {
     u32 field_1C;
     u32 field_20;
     int *payload_24;
-} Fn80175EE8UiNode;
+} SelectionScreenNavigateUiNode;
 
-typedef struct Fn801763B8Config {
+typedef struct SelectionScreenOpenEmptyPageConfig {
     u8 pad_00[0x3C4];
     int index_3C4;
-} Fn801763B8Config;
+} SelectionScreenOpenEmptyPageConfig;
 
-typedef struct Fn80176B3CPayload {
+typedef struct SelectionScreenSetupSixEntryDisplayPayload {
     u8 pad_00[0x74];
     float field_74;
-} Fn80176B3CPayload;
+} SelectionScreenSetupSixEntryDisplayPayload;
 
-typedef struct Fn80176B3CEntry {
+typedef struct SelectionScreenSetupSixEntryDisplayEntry {
     int field_00;
     int field_04;
     u8 field_08;
     u8 pad_09;
     s8 field_0A;
     u8 pad_0B[0x85];
-} Fn80176B3CEntry;
+} SelectionScreenSetupSixEntryDisplayEntry;
 
-typedef struct Fn80176B3CRecord {
+typedef struct SelectionScreenSetupSixEntryDisplayRecord {
     u8 pad_00[0x0F];
     s8 field_0F;
-} Fn80176B3CRecord;
+} SelectionScreenSetupSixEntryDisplayRecord;
 
-_Static_assert(sizeof(Fn801759F0Payload) == 0xC0, "the menu payload keeps its retail 0xC0 bytes");
-_Static_assert(sizeof(Fn801759F0QueryRow) == 0x14, "query rows are 0x14 bytes (inventory_query_equipment_rows)");
-_Static_assert(__builtin_offsetof(Fn801759F0Query, rows) == 0x10, "the rows start at query +0x10");
+_Static_assert(sizeof(SelectionScreenRunPhasesPayload) == 0xC0, "the menu payload keeps its retail 0xC0 bytes");
+_Static_assert(sizeof(SelectionScreenRunPhasesQueryRow) == 0x14, "query rows are 0x14 bytes (inventory_query_equipment_rows)");
+_Static_assert(__builtin_offsetof(SelectionScreenRunPhasesQuery, rows) == 0x10, "the rows start at query +0x10");
 
 extern u8 menu_page_records[];
-extern ResourceOffsetTable *field_menu_sprites2;
+extern FieldMenuSprites2 *field_menu_sprites2;
 extern SkiesTask *field_menu_root;
 extern int lbl_80347110;
 extern int lbl_80347128;
@@ -159,7 +154,7 @@ extern int field_menu_any_node_box_busy(void);
 extern void field_menu_select_screen_record(int);
 extern void menu_record_set_five_flags(void *record, int arg1, int arg2, int arg3, int arg4, int arg5);
 extern void selection_screen_commit_stub(void);
-extern int inventory_query_page_count(s8 arg0, s8 arg1, int mode, s8 arg3);
+extern int inventory_query_page_count(s8 selector, s8 selected, int mode, s8 arg3);
 extern int inventory_query_row_count(s8, s8, int, int);
 extern void inventory_query_run(Query *query, s8 selector, int value, int flags, int mode);
 extern void panel_record_set_position(PanelRecord *record, float x, float y);
@@ -169,7 +164,7 @@ extern int menu_input_fires(void *, int);
 extern void panel_record_set_animation_state(PanelRecord *record, int state, int delay);
 extern void panel_record_start_two_axis(PanelRecord *record, int duration, int sound, f32 target_x, f32 target_y);
 extern void sprite_group_draw_quads_state2_default(void *resource, s32 a, s32 b, s32 c, f32 first, f32 second, f32 third, f32 fourth);
-extern void *sprite_file_find_group(ResourceOffsetTable *table, u32 index);
+extern void *sprite_file_find_group(FieldMenuSprites2 *table, u32 index);
 extern void party_refresh_summary(void);
 
 void selection_screen_commit_row(void);
@@ -312,7 +307,7 @@ static inline u8 *Fn801759F0Entry(u32 index, u32 offset)
 int selection_screen_run_phases(void)
 {
     u8 *record = MENU_PAGE_BYTES();
-    Fn801759F0Config *settings = &(*(Fn801759F0Config *)&menu_page_records);
+    SelectionScreenRunPhasesConfig *settings = &(*(SelectionScreenRunPhasesConfig *)&menu_page_records);
     u8 *global = MENU_BYTES;
     int result;
 
@@ -320,7 +315,7 @@ int selection_screen_run_phases(void)
     case 0:
     case 1:
     {
-        Fn801759F0Query query;
+        SelectionScreenRunPhasesQuery query;
         int value;
         const s8 *table;
         int index;
@@ -329,8 +324,8 @@ int selection_screen_run_phases(void)
         selection_screen_setup_six_entry_display();
         selection_screen_mark_nodes_ready();
         index = settings->index_3C4;
-        descriptor = HOST(((Fn801759F0Node *)HOST(MENU_WORD(index + 0x47)))->payload_24->field_BC);
-        table = (*(Fn801759F0SelectorTable *)&game_progress).selectors_328;
+        descriptor = HOST(((SelectionScreenRunPhasesNode *)HOST(MENU_WORD(index + 0x47)))->payload_24->field_BC);
+        table = (*(SelectionScreenRunPhasesSelectorTable *)&game_progress).selectors_328;
         value = table[settings->selector_07C];
 
         command_list_entry_init(descriptor, (s8)value, (s8)(index + 1), 3, 0);
@@ -387,12 +382,12 @@ int selection_screen_run_phases(void)
         u32 index;
         void *record3;
 
-        index = (*(Fn801759F0Config *)&menu_page_records).selector_07C;
+        index = (*(SelectionScreenRunPhasesConfig *)&menu_page_records).selector_07C;
         record = Fn801759F0Entry(index, 4);
         record = MENU_PAYLOAD_BYTES(record) + 8;
         panel_record_start_two_axis(record, 6, 4, -348.0f, 61.0f);
         panel_record_set_animation_state(record, 15, 0);
-        index = (*(Fn801759F0Config *)&menu_page_records).selector_16C;
+        index = (*(SelectionScreenRunPhasesConfig *)&menu_page_records).selector_16C;
         record3 = Fn801759F0Entry(index, 0x23);
         record3 = (void *)(MENU_PAYLOAD_BYTES(record3) + 8);
         panel_record_start_two_axis(record3, 6, 4, -348.0f, 125.0f);
@@ -486,7 +481,7 @@ void selection_screen_place_effect_pair(void)
 
 /* --- 0x80175EE8: selection record navigation --- */
 
-#define NODE_19C ((Fn80175EE8UiNode *)MENU_NODE(0x63))
+#define NODE_19C ((SelectionScreenNavigateUiNode *)MENU_NODE(0x63))
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 /*
@@ -515,14 +510,14 @@ void selection_screen_place_effect_pair(void)
 int selection_screen_navigate(void)
 {
     const s8 *selectors;
-    Fn80175EE8Config *config;
+    SelectionScreenNavigateConfig *config;
     int selector;
     MenuPageRecord *record;
     int count;
     int value_count;
-    Fn801759F0Query entry;
+    SelectionScreenRunPhasesQuery entry;
 
-    config = &(*(Fn80175EE8Config *)&menu_page_records);
+    config = &(*(SelectionScreenNavigateConfig *)&menu_page_records);
     record = (MenuPageRecord *)MENU_PAGE();
     selectors = ((s8 *)&game_progress) + 0x328;
     selector = selectors[config->field_7C];
@@ -727,7 +722,7 @@ void selection_screen_open_empty_page(void)
     panel_record_start_two_axis(record, 6, 4, 328.0f, 204.0f);
     panel_record_set_animation_state(record, 0xF, 1);
 
-    index = (*(Fn801763B8Config *)&menu_page_records).index_3C4 + 0x43;
+    index = (*(SelectionScreenOpenEmptyPageConfig *)&menu_page_records).index_3C4 + 0x43;
     record = ((u8 *)TASK_SLOT0(TABLE_ENTRY_801763B8(index))) + 8;
     panel_record_start_two_axis(record, 6, -1, 328.0f, 204.0f);
     panel_record_set_animation_state(record, 0xF, 1);
@@ -780,7 +775,7 @@ void selection_screen_close_page(void)
     panel_record_start_two_axis(record, 6, -1, 668.0f, 204.0f);
     panel_record_set_animation_state(record, 0x0F, 1);
 
-    index = (*(Fn801763B8Config *)&menu_page_records).index_3C4 + 0x43;
+    index = (*(SelectionScreenOpenEmptyPageConfig *)&menu_page_records).index_3C4 + 0x43;
     record = ((u8 *)TASK_SLOT0(TABLE_ENTRY_801764E4(index))) + 8;
     panel_record_start_two_axis(record, 6, -1, 668.0f, 204.0f);
     panel_record_set_animation_state(record, 0x0F, 1);
@@ -824,7 +819,7 @@ void selection_screen_setup_animation_records(void)
     panel_record_start_two_axis(record, 6, 4, 328.0f, 204.0f);
     panel_record_set_animation_state(record, 0xF, 1);
 
-    index = (*(Fn801763B8Config *)&menu_page_records).index_3C4 + 0x43;
+    index = (*(SelectionScreenOpenEmptyPageConfig *)&menu_page_records).index_3C4 + 0x43;
     record = ((u8 *)TASK_SLOT0(NODE(index))) + 8;
     panel_record_start_two_axis(record, 6, -1, 328.0f, 204.0f);
     panel_record_set_animation_state(record, 0xF, 1);
@@ -978,9 +973,9 @@ void selection_screen_mark_nodes_ready(void)
 
 /* Node k of the table from word 4 on. */
 
-static inline Fn80176B3CPayload *Fn80176B3CPayloadAt(SkiesTask *node)
+static inline SelectionScreenSetupSixEntryDisplayPayload *Fn80176B3CPayloadAt(SkiesTask *node)
 {
-    return ((Fn80176B3CPayload *)TASK_SLOT0(node));
+    return ((SelectionScreenSetupSixEntryDisplayPayload *)TASK_SLOT0(node));
 }
 
 void selection_screen_setup_six_entry_display(void)
@@ -993,8 +988,8 @@ void selection_screen_setup_six_entry_display(void)
     u32 mask;
     u32 flags;
     SkiesTask *node;
-    Fn80176B3CPayload *payload;
-    Fn80176B3CEntry entry;
+    SelectionScreenSetupSixEntryDisplayPayload *payload;
+    SelectionScreenSetupSixEntryDisplayEntry entry;
 
     config = menu_page_records;
     state = MENU_PAGE();
@@ -1038,7 +1033,7 @@ void selection_screen_setup_six_entry_display(void)
 
 flags_done:
     state->lists[1].selected =
-        ((Fn80176B3CRecord *)
+        ((SelectionScreenSetupSixEntryDisplayRecord *)
              (((u8 *)&game_progress) +
               ((s8)((u8 *)&game_progress)[*(u32 *)(config + 0x7C) + 0x328] *
                0x5C)))

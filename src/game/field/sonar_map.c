@@ -5,6 +5,11 @@
 #include "guest.h"
 #include "pad_record.h"
 #include "game_progress.h"
+#include "vec3f.h"
+#include "field_actor.h"
+#include "field_script_state.h"
+#include "sonar_map_data.h"
+#include "sonar_map_markers.h"
 
 typedef signed char s8;
 typedef signed short s16;
@@ -14,89 +19,64 @@ typedef unsigned int u32;
 typedef float f32;
 typedef unsigned short u16;
 
-typedef struct Fn800EAAACOwner Fn800EAAACOwner;
-typedef struct Fn800EAAACTask {
+typedef struct EsahaitiTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800EAAACOwner *owner_24;
-} Fn800EAAACTask;
+    FieldActor *owner_24;
+} EsahaitiTaskTask;
 
-typedef struct Fn800EAAACStream {
+typedef struct EsahaitiTaskStream {
     u8 pad_00[0x24];
     u32 flag;
-} Fn800EAAACStream;
+} EsahaitiTaskStream;
 
-typedef struct Fn800EAAACOwnerData {
+typedef struct EsahaitiTaskOwnerData {
     u8 pad_00[0x10];
-    unsigned int stream /* guest address: Fn800EAAACStream * */;
+    unsigned int stream /* guest address: EsahaitiTaskStream * */;
     u8 pad_14[0x0c];
     unsigned int resource_20 /* guest address: void * */;
-} Fn800EAAACOwnerData;
+} EsahaitiTaskOwnerData;
 
-typedef struct Fn800EAAACOwner {
-    u8 pad_000[0x1C8];
-    unsigned int data_1C8 /* guest address: Fn800EAAACOwnerData * */;
-    u8 pad_1CC[0x21];
-    s8 byte_1ED;
-    u8 pad_1EE[0x0E];
-    s16 field_1FC;
-    s16 field_1FE;
-    s16 field_200;
-    s16 field_202;
-    s16 field_204;
-    s16 field_206;
-    s16 field_208;
-    u8 pad_20A[0x42];
-    f32 field_24C;
-    f32 field_250;
-} Fn800EAAACOwner;
-
-typedef struct Fn800EAAACControl {
+typedef struct EsahaitiTaskControl {
     u8 field_00;
     u8 flags_01;
     s8 level_02;
     u8 field_03;
     u8 field_04;
-} Fn800EAAACControl;
+} EsahaitiTaskControl;
 
-typedef struct Fn800EAAACTable {
+typedef struct EsahaitiTaskTable {
     s16 values[5];
-} Fn800EAAACTable;
+} EsahaitiTaskTable;
 
-typedef struct Fn800EAAACConfig {
+typedef struct EsahaitiTaskConfig {
     u8 pad_000[0x14c];
-    Fn800EAAACTable table0;
+    EsahaitiTaskTable table0;
     u8 pad_156[2];
-    Fn800EAAACTable table1;
+    EsahaitiTaskTable table1;
     u8 pad_162[2];
-    Fn800EAAACTable table2;
-} Fn800EAAACConfig;
+    EsahaitiTaskTable table2;
+} EsahaitiTaskConfig;
 
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-
-typedef struct Fn800EAE2CNode {
+typedef struct EsahaitiProximityStepNode {
     u8 pad_00[0x24];
     s32 id_24;
     u32 rate_28;
-} Fn800EAE2CNode;
+} EsahaitiProximityStepNode;
 
-typedef struct Fn800EAE2CInner {
+typedef struct EsahaitiProximityStepInner {
     u8 pad_00[0x10];
-    unsigned int node_10 /* guest address: Fn800EAE2CNode * */;
+    unsigned int node_10 /* guest address: EsahaitiProximityStepNode * */;
     u8 pad_14[0xC];
     unsigned int model_20 /* guest address: void * */;
-} Fn800EAE2CInner;
+} EsahaitiProximityStepInner;
 
-typedef struct Fn800EAE2CRoute {
+typedef struct EsahaitiProximityStepRoute {
     u8 pad_000[0x38];
     Vec3f position_38;
     u8 pad_044[0x184];
-    unsigned int inner_1C8 /* guest address: Fn800EAE2CInner * */;
+    unsigned int inner_1C8 /* guest address: EsahaitiProximityStepInner * */;
     u8 pad_1CC[0x30];
     s16 level_1FC;
     u8 pad_1FE[2];
@@ -109,14 +89,14 @@ typedef struct Fn800EAE2CRoute {
     u8 pad_240[0xC];
     f32 distance_24C;
     f32 scale_250;
-} Fn800EAE2CRoute;
+} EsahaitiProximityStepRoute;
 
-typedef struct Fn800EAE2CObject {
+typedef struct EsahaitiProximityStepObject {
     u8 pad_00[0x38];
     Vec3f position_38;
-} Fn800EAE2CObject;
+} EsahaitiProximityStepObject;
 
-typedef struct Fn800EAE2CEffect {
+typedef struct EsahaitiProximityStepEffect {
     f32 scale_00;
     f32 scale_04;
     u8 pad_08[4];
@@ -125,19 +105,14 @@ typedef struct Fn800EAE2CEffect {
     u32 zero_14;
     void *model_18;
     s16 *frames_1C;
-} Fn800EAE2CEffect;
+} EsahaitiProximityStepEffect;
 
-typedef struct Fn800EAE2CGlobal {
-    u8 pad_0000[0x15C8];
-    s32 paused_15C8;
-} Fn800EAE2CGlobal;
-
-typedef struct Fn800EB460Task {
+typedef struct ScriptedSceneExitTaskTask {
     char pad_00[0x19];
     u8 state_19;
     char pad_1A[0x0A];
     void *object_24;
-} Fn800EB460Task;
+} ScriptedSceneExitTaskTask;
 
 typedef struct RuntimeObject {
     u8 pad_00[0x19];
@@ -183,73 +158,73 @@ typedef struct SelectionState {
     s16 selected_74;
 } SelectionState;
 
-typedef struct Fn800EB754Owner {
+typedef struct SonarMapTaskStepOwner {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
-} Fn800EB754Owner;
+} SonarMapTaskStepOwner;
 
-typedef struct Fn800EB754Tween {
+typedef struct SonarMapTaskStepTween {
     u8 pad_00[0x50];
-} Fn800EB754Tween;
+} SonarMapTaskStepTween;
 
-typedef struct Fn800EB754Slot {
+typedef struct SonarMapTaskStepSlot {
     u8 active_00;
     u8 pad_01;
     u16 value_02;
-} Fn800EB754Slot;
+} SonarMapTaskStepSlot;
 
-typedef struct Fn800EB754State {
+typedef struct SonarMapTaskStepState {
     u8 pad_00[0x0A];
     s16 active_0A;
     u8 pad_0C[0x2058 - 0x0C];
-    Fn800EB754Tween tweens_2058[8][9];
+    SonarMapTaskStepTween tweens_2058[8][9];
     u8 pad_36D8[0x4C38 - 0x36D8];
-    Fn800EB754Slot slots_4C38[8][9];
-} Fn800EB754State;
+    SonarMapTaskStepSlot slots_4C38[8][9];
+} SonarMapTaskStepState;
 
-typedef struct Fn800EB754Resource {
+typedef struct SonarMapTaskStepResource {
     u8 pad_00[0x20];
     GuestPtr table_20;
-} Fn800EB754Resource;
+} SonarMapTaskStepResource;
 
-typedef struct Fn800EB754Handle {
+typedef struct SonarMapTaskStepHandle {
     u8 pad_00[4];
-    GuestPtr resource_04; /* Fn800EB754Resource[] */
-} Fn800EB754Handle;
+    GuestPtr resource_04; /* SonarMapTaskStepResource[] */
+} SonarMapTaskStepHandle;
 
-typedef struct Fn800EB90CObject {
+typedef struct SonarMapLockModeObject {
     u32 flags_00;
     u8 pad_04[0x4C];
-} Fn800EB90CObject;
+} SonarMapLockModeObject;
 
-typedef struct Fn800EB90CCell {
+typedef struct SonarMapLockModeCell {
     u8 flag_00;
     u8 pad_01;
     u16 timer_02;
-} Fn800EB90CCell;
+} SonarMapLockModeCell;
 
-typedef struct Fn800EB90CState {
+typedef struct SonarMapLockModeState {
     u8 pad_0000[0x0A];
     s16 active_0A;
     s16 mode_0C;
     u8 pad_000E[0x1C86];
     s16 counter_1C94;
     s16 timer_1C96;
-    Fn800EB90CObject cursor_1C98;
-    Fn800EB90CObject frame_1CE8;
-    Fn800EB90CObject items_1D38[10];
-    Fn800EB90CObject grid_2058[8][9];
+    SonarMapLockModeObject cursor_1C98;
+    SonarMapLockModeObject frame_1CE8;
+    SonarMapLockModeObject items_1D38[10];
+    SonarMapLockModeObject grid_2058[8][9];
     u8 pad_36D8[0x1560];
-    Fn800EB90CCell cells_4C38[8][9];
-} Fn800EB90CState;
+    SonarMapLockModeCell cells_4C38[8][9];
+} SonarMapLockModeState;
 
-typedef struct Fn800EB90COwner {
+typedef struct SonarMapLockModeOwner {
     u8 pad_00[0x19];
     u8 state_19;
-} Fn800EB90COwner;
+} SonarMapLockModeOwner;
 
-typedef struct Fn800EB90CSelection {
+typedef struct SonarMapLockModeSelection {
     u8 pad_00[2];
     s16 result_02;
     u8 pad_04[4];
@@ -258,21 +233,14 @@ typedef struct Fn800EB90CSelection {
     u16 count_14;
     u16 index_16;
     u16 slots_18[1];
-} Fn800EB90CSelection;
+} SonarMapLockModeSelection;
 
-typedef struct Fn800EB90CCamera {
-    u8 pad_00[0x38];
-    f32 x_38;
-    f32 y_3C;
-    f32 z_40;
-} Fn800EB90CCamera;
-
-typedef struct Fn800EB90CHud {
+typedef struct SonarMapLockModeHud {
     u8 pad_00[0x2A];
     u8 count_2A;
-} Fn800EB90CHud;
+} SonarMapLockModeHud;
 
-typedef struct Fn800EBD20State {
+typedef struct SonarMapSetupState {
     u32 mode_00;
     u8 pad_04[0x4];
     s16 value_08;
@@ -281,12 +249,12 @@ typedef struct Fn800EBD20State {
     u8 pad_0E[0x1C96 - 0x0E];
     s16 selection_1C96;
     u8 vector_1C98[0x50];
-    Fn800EB90CObject scalar_1CE8;
+    SonarMapLockModeObject scalar_1CE8;
     u8 pad_1D38[0x4C38 - 0x1D38];
     u8 slots_4C38[0x120];
-} Fn800EBD20State;
+} SonarMapSetupState;
 
-typedef struct Fn800EBD20Grid {
+typedef struct SonarMapSetupGrid {
     s16 ready_00;
     u8 pad_02[0x12];
     s16 value_14;
@@ -294,16 +262,16 @@ typedef struct Fn800EBD20Grid {
     u8 cells_2C[8][9];
     s16 value_74;
     u8 pad_76[2];
-} Fn800EBD20Grid;
+} SonarMapSetupGrid;
 
-typedef struct Fn800EBD20Marker {
+typedef struct SonarMapSetupMarker {
     s16 shown_00;
     u8 pad_02[2];
     s32 row_04;
     s32 column_08;
-} Fn800EBD20Marker;
+} SonarMapSetupMarker;
 
-typedef struct Fn800EC040Grid {
+typedef struct SonarMapCursorExploreGrid {
     s16 ready_00;
     u8 pad_02[2];
     s16 row_04;
@@ -312,42 +280,29 @@ typedef struct Fn800EC040Grid {
     u8 cells_2C[8][9];
     s16 value_74;
     u8 pad_76[2];
-} Fn800EC040Grid;
+} SonarMapCursorExploreGrid;
 
-typedef struct Fn800EC040Marker {
+typedef struct SonarMapCursorExploreMarker {
     u16 shown_00;
     s32 row_04;
     s32 column_08;
-} Fn800EC040Marker;
+} SonarMapCursorExploreMarker;
 
-typedef struct Fn800EC210Marker {
-    u16 shown_00;
-    u8 pad_02[2];
-    s32 row_04;
-    s32 column_08;
-} Fn800EC210Marker;
-
-typedef struct Fn800EC210State {
-    u8 pad_0000[0x1C94];
-    s16 ping_1C94;
-    s16 selection_1C96;
-} Fn800EC210State;
-
-typedef struct Fn800EC3ECInput {
+typedef struct SonarMapCursorFromPositionInput {
     char pad_00[0x38];
     f32 horizontal_38;
     char pad_3C[0x4];
     f32 vertical_40;
-} Fn800EC3ECInput;
+} SonarMapCursorFromPositionInput;
 
-typedef struct Fn800EC3ECSelection {
+typedef struct SonarMapCursorFromPositionSelection {
     char pad_00[0x4];
     s16 horizontal_04;
     s16 vertical_06;
     char pad_08[0x70];
-} Fn800EC3ECSelection;
+} SonarMapCursorFromPositionSelection;
 
-typedef struct Fn800EC488Sprite {
+typedef struct SonarMapLayoutSpritesSprite {
     s16 shown_00;
     u8 pad_02[0xA];
     f32 value_0C;
@@ -362,42 +317,42 @@ typedef struct Fn800EC488Sprite {
     f32 v1_40;
     f32 x_44;
     f32 y_48;
-} Fn800EC488Sprite;
+} SonarMapLayoutSpritesSprite;
 
-typedef struct Fn800EC488Sprites {
-    Fn800EC488Sprite frame_000;
-    Fn800EC488Sprite cursor_04C;
-    Fn800EC488Sprite marker_098;
-    Fn800EC488Sprite items_0E4[10];
-    Fn800EC488Sprite panel_3DC;
-    Fn800EC488Sprite labels_428[10];
-    Fn800EC488Sprite cells_720[8][9];
-} Fn800EC488Sprites;
+typedef struct SonarMapLayoutSpritesSprites {
+    SonarMapLayoutSpritesSprite frame_000;
+    SonarMapLayoutSpritesSprite cursor_04C;
+    SonarMapLayoutSpritesSprite marker_098;
+    SonarMapLayoutSpritesSprite items_0E4[10];
+    SonarMapLayoutSpritesSprite panel_3DC;
+    SonarMapLayoutSpritesSprite labels_428[10];
+    SonarMapLayoutSpritesSprite cells_720[8][9];
+} SonarMapLayoutSpritesSprites;
 
-typedef struct Fn800EC488Tween {
+typedef struct SonarMapLayoutSpritesTween {
     u32 flags_00;
     u8 pad_04[0x30];
     f32 x_34;
     f32 y_38;
     u8 pad_3C[0x14];
-} Fn800EC488Tween;
+} SonarMapLayoutSpritesTween;
 
-typedef struct Fn800EC488Slot {
+typedef struct SonarMapLayoutSpritesSlot {
     u8 active_00;
     u8 pad_01[3];
-} Fn800EC488Slot;
+} SonarMapLayoutSpritesSlot;
 
-typedef struct Fn800EC488State {
+typedef struct SonarMapLayoutSpritesState {
     u8 pad_0000[0x1C98];
-    Fn800EC488Tween vector_1C98;
-    Fn800EC488Tween scalar_1CE8;
-    Fn800EC488Tween items_1D38[10];
-    Fn800EC488Tween cells_2058[8][9];
-    Fn800EC488Sprite overlays_36D8[8][9];
-    Fn800EC488Slot slots_4C38[8][9];
-} Fn800EC488State;
+    SonarMapLayoutSpritesTween vector_1C98;
+    SonarMapLayoutSpritesTween scalar_1CE8;
+    SonarMapLayoutSpritesTween items_1D38[10];
+    SonarMapLayoutSpritesTween cells_2058[8][9];
+    SonarMapLayoutSpritesSprite overlays_36D8[8][9];
+    SonarMapLayoutSpritesSlot slots_4C38[8][9];
+} SonarMapLayoutSpritesState;
 
-typedef struct Fn800EC488Grid {
+typedef struct SonarMapLayoutSpritesGrid {
     s16 ready_00;
     u8 pad_02[2];
     s16 horizontal_04;
@@ -409,14 +364,9 @@ typedef struct Fn800EC488Grid {
     u8 cells_2C[8][9];
     s16 value_74;
     u8 pad_76[2];
-} Fn800EC488Grid;
+} SonarMapLayoutSpritesGrid;
 
-typedef struct Fn800EC488Clock {
-    u8 pad_00[0x48];
-    s32 tick_48;
-} Fn800EC488Clock;
-
-typedef struct Fn800ECC5CRecord {
+typedef struct SonarMapSpritesSetupRecord {
     s16 kind_00;
     u8 pad_02[0x0A];
     f32 value_0C;
@@ -425,46 +375,40 @@ typedef struct Fn800ECC5CRecord {
     u8 pad_20[4];
     u32 color_24;
     u8 pad_28[0x24];
-} Fn800ECC5CRecord;
+} SonarMapSpritesSetupRecord;
 
-typedef struct Fn800ECC5CPanel {
-    Fn800ECC5CRecord frame_000;
-    Fn800ECC5CRecord footer_04C;
-    Fn800ECC5CRecord header_098;
-    Fn800ECC5CRecord tabs_0E4[10];
-    Fn800ECC5CRecord cursor_3DC;
-    Fn800ECC5CRecord rows_428[9];
+typedef struct SonarMapSpritesSetupPanel {
+    SonarMapSpritesSetupRecord frame_000;
+    SonarMapSpritesSetupRecord footer_04C;
+    SonarMapSpritesSetupRecord header_098;
+    SonarMapSpritesSetupRecord tabs_0E4[10];
+    SonarMapSpritesSetupRecord cursor_3DC;
+    SonarMapSpritesSetupRecord rows_428[9];
     u8 pad_6D4[0x4C];
-    Fn800ECC5CRecord cells_720[8][9];
-} Fn800ECC5CPanel;
+    SonarMapSpritesSetupRecord cells_720[8][9];
+} SonarMapSpritesSetupPanel;
 
-typedef struct Fn800ECC5CState {
+typedef struct SonarMapSpritesSetupState {
     u8 pad_0000[0x1D38];
-    Fn800EB754Tween row_tweens_1D38[9];
+    SonarMapTaskStepTween row_tweens_1D38[9];
     u8 pad_2008[0x50];
-    Fn800EB754Tween cell_tweens_2058[8][9];
-    Fn800ECC5CRecord icons_36D8[8][9];
-} Fn800ECC5CState;
+    SonarMapTaskStepTween cell_tweens_2058[8][9];
+    SonarMapSpritesSetupRecord icons_36D8[8][9];
+} SonarMapSpritesSetupState;
 
-typedef struct Fn800ECC5CRect {
+typedef struct SonarMapSpritesSetupRect {
     s16 x;
     s16 y;
     s16 width;
     s16 height;
-} Fn800ECC5CRect;
+} SonarMapSpritesSetupRect;
 
-typedef struct Fn800ECC5CSelection {
+typedef struct SonarMapSpritesSetupSelection {
     u8 pad_00[0x14];
     u16 count_14;
-} Fn800ECC5CSelection;
+} SonarMapSpritesSetupSelection;
 
-typedef struct Fn800ED360State {
-    u8 pad_00[0x0A];
-    s16 active_0A;
-    s16 mode_0C;
-} Fn800ED360State;
-
-typedef struct Fn800ED360Selection {
+typedef struct SonarMapModeDispatchSelection {
     s16 active_00;
     u8 pad_02[0x02];
     s16 horizontal_04;
@@ -472,7 +416,7 @@ typedef struct Fn800ED360Selection {
     u8 pad_08[0x24];
     u8 table_2C[8][9];
     s16 saved_74;
-} Fn800ED360Selection;
+} SonarMapModeDispatchSelection;
 
 typedef struct CellState {
     s8 flags_00;
@@ -499,33 +443,33 @@ typedef struct SceneState {
     struct { u8 flags; u8 pad; u16 delay; } pending[8][9];
 } SceneState;
 
-_Static_assert(__builtin_offsetof(Fn800EB754Handle, resource_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn800EB754Resource, table_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
+_Static_assert(__builtin_offsetof(SonarMapTaskStepHandle, resource_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(SonarMapTaskStepResource, table_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
 
-extern Fn800EAAACConfig lbl_802B1B50;
+extern EsahaitiTaskConfig lbl_802B1B50;
 extern char lbl_802B1CC0[];
 extern f32 sonar_map_column_edges[8];
 extern f32 sonar_map_row_bounds[9];
 extern s16 sonar_map_sprite_rects[][4];
-extern Fn800EC040Marker sonar_map_markers[];
+extern SonarMapCursorExploreMarker sonar_map_markers[];
 extern u8 sonar_map_blocked_cells[][9];
 extern s16 sonar_map_cell_event_flags[8][9];
 extern u32 sonar_map_bar_colours[10];
-extern Fn800EC040Grid sonar_map_grid;
-extern Fn800EAE2CGlobal field_script_state;
-extern Fn800EB90CHud script_byte_variables;
+extern SonarMapCursorExploreGrid sonar_map_grid;
+extern FieldScriptState field_script_state;
+extern SonarMapLockModeHud script_byte_variables;
 extern u32 event_flag_bits[];
 extern s32 scene_exit_fade_frames;
 extern void *sonar_pulse_sound;
 extern void *lbl_80346DE4;
 extern u16 sonar_map_open;
-extern Fn800EB754Handle *sonar_map_model;
+extern SonarMapTaskStepHandle *sonar_map_model;
 extern void *sonar_map_sprite_data;
 extern RuntimeData *sonar_map_data;
-extern Fn800EB90COwner *sonar_map_task;
+extern SonarMapLockModeOwner *sonar_map_task;
 extern s32 fade_wipe_drawing;
 extern s32 player_script_held;
-extern Fn800EAAACOwner *player_actor;
+extern FieldActor *player_actor;
 extern void *task_layer4;
 extern s32 reset_in_progress;
 extern u32 esahaiti_proximity_initialized;
@@ -539,23 +483,23 @@ extern const char lbl_8034989C[7];
 
 extern void sprite_draw_record(void *sprite, s32 frame, s32 mode, f32 depth);
 extern void field_mode_request_leave_flagged(void);
-extern void route_task_release(Fn800EAAACTask *task);
-extern s32 script_actor_step(Fn800EAAACOwner *owner);
-extern void actor_script_state_free(Fn800EAAACOwner *owner);
-extern void actor_script_state_create(Fn800EAAACTask *task);
+extern void route_task_release(EsahaitiTaskTask *task);
+extern s32 script_actor_step(FieldActor *owner);
+extern void actor_script_state_free(FieldActor *owner);
+extern void actor_script_state_create(EsahaitiTaskTask *task);
 extern void fade_start_to_black(f32 value);
 extern s32 disc_error_read_latch(void);
 extern void rumble_apply_packet(s32 channel, void *packet);
 extern s32 rumble_set_duration(s32 channel, s32 duration_steps);
 extern void controller_choose_active_pad(void);
-extern void plain_sprite_set_offset(Fn800EC488Sprite *sprite, f32 x, f32 y);
-extern void plain_sprite_set_rectangle(Fn800EC488Sprite *sprite, f32 u0, f32 v0, f32 u1, f32 v1);
-extern void plain_sprite_set_placement(Fn800ECC5CRecord *record, f32 depth, f32 x, f32 y, f32 width, f32 height, f32 left, f32 top);
-extern void plain_sprite_draw(void *table, Fn800EC488Sprite *sprite);
-extern void stepped_values_advance_four(Fn800EB90CObject *object);
+extern void plain_sprite_set_offset(SonarMapLayoutSpritesSprite *sprite, f32 x, f32 y);
+extern void plain_sprite_set_rectangle(SonarMapLayoutSpritesSprite *sprite, f32 u0, f32 v0, f32 u1, f32 v1);
+extern void plain_sprite_set_placement(SonarMapSpritesSetupRecord *record, f32 depth, f32 x, f32 y, f32 width, f32 height, f32 left, f32 top);
+extern void plain_sprite_draw(void *table, SonarMapLayoutSpritesSprite *sprite);
+extern void stepped_values_advance_four(SonarMapLockModeObject *object);
 extern void stepped_values_start_four( Interpolation4Record *record, u32 duration, s32 delay, f32 start_x, f32 start_y, f32 start_z, f32 start_w, f32 end_x, f32 end_y, f32 end_z, f32 end_w );
-extern void stepped_values_start_one(Fn800EB754Tween *, u32, s32, f32, f32);
-extern Fn800EB754Handle *model_load_with_textures(char *name);
+extern void stepped_values_start_one(SonarMapTaskStepTween *, u32, s32, f32, f32);
+extern SonarMapTaskStepHandle *model_load_with_textures(char *name);
 extern f32 screen_depth_map_range(f32 value);
 extern void arena_free_list0_clone(void *);
 extern void *arena_allocate_tracked(s32 size);
@@ -570,16 +514,16 @@ extern s32 game_rand(void);
 extern f32 geometry_points_distance(Vec3f *from, Vec3f *to);
 extern void *memset(void *dst, s32 value, u32 size);
 
-void esahaiti_task(Fn800EAAACTask *task);
-s32 esahaiti_proximity_step(Fn800EAE2CObject *object, Fn800EAE2CRoute *route);
-void scripted_scene_exit_task(Fn800EB460Task *task);
+void esahaiti_task(EsahaitiTaskTask *task);
+s32 esahaiti_proximity_step(EsahaitiProximityStepObject *object, EsahaitiProximityStepRoute *route);
+void scripted_scene_exit_task(ScriptedSceneExitTaskTask *task);
 s32 selection_screen_dispatch(s32 value);
 void sonar_map_task_step(void);
 s32 sonar_map_lock_mode(void);
 void sonar_map_setup(void);
 s16 sonar_map_cursor_explore(void);
 void sonar_map_mark_around_cursor(void);
-s16 sonar_map_cursor_from_position(Fn800EC3ECInput *input);
+s16 sonar_map_cursor_from_position(SonarMapCursorFromPositionInput *input);
 void sonar_map_layout_sprites(void);
 void sonar_map_sprites_setup(void);
 void sonar_map_mode_dispatch(void);
@@ -588,14 +532,14 @@ void sonar_map_cell_start_transition(int horizontal_wide, int vertical_wide, u32
 /* --- 0x800EAAAC: task of an "esahaiti" spot that signals when the player is near --- */
 
 /* Index 0..4: +0x24C below 2, 4, 7 or 10 times +0x250. */
-static inline s16 threshold_index(Fn800EAAACOwner *owner) {
-    if (owner->field_24C < 2.0f * owner->field_250)
+static inline s16 threshold_index(FieldActor *owner) {
+    if (owner->speed_24C < 2.0f * owner->fade_in_rate_250)
         return 0;
-    if (owner->field_24C < 4.0f * owner->field_250)
+    if (owner->speed_24C < 4.0f * owner->fade_in_rate_250)
         return 1;
-    if (owner->field_24C < 7.0f * owner->field_250)
+    if (owner->speed_24C < 7.0f * owner->fade_in_rate_250)
         return 2;
-    if (owner->field_24C < 10.0f * owner->field_250)
+    if (owner->speed_24C < 10.0f * owner->fade_in_rate_250)
         return 3;
     return 4;
 }
@@ -615,12 +559,12 @@ static inline s16 threshold_index(Fn800EAAACOwner *owner) {
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void esahaiti_task(Fn800EAAACTask *task) {
-    Fn800EAAACOwner *owner;
-    Fn800EAAACTable table0;
-    Fn800EAAACTable table1;
-    Fn800EAAACTable table2;
-    Fn800EAAACControl control;
+void esahaiti_task(EsahaitiTaskTask *task) {
+    FieldActor *owner;
+    EsahaitiTaskTable table0;
+    EsahaitiTaskTable table1;
+    EsahaitiTaskTable table2;
+    EsahaitiTaskControl control;
     s16 index0;
     s16 index1;
     s16 index2;
@@ -640,16 +584,16 @@ void esahaiti_task(Fn800EAAACTask *task) {
     case 0xFE:
         actor_script_state_create(task);
         task->state_19 = 1;
-        owner->field_1FC = 0;
-        owner->field_1FE = 0;
-        owner->field_200 = 0;
-        owner->field_202 = 0;
-        owner->byte_1ED = 0;
-        owner->field_204 = 0;
-        owner->field_206 = 0;
-        owner->field_208 = 0;
-        if (((Fn800EAAACOwnerData *)skies_host_address(owner->data_1C8))->resource_20 != 0) {
-            texture_cache_register_list(((void *)skies_host_address(((Fn800EAAACOwnerData *)skies_host_address(owner->data_1C8))->resource_20)));
+        owner->delay = 0;
+        owner->timer_1FE = 0;
+        owner->delay_200 = 0;
+        owner->blend_202 = 0;
+        owner->threshold = 0;
+        owner->sound_a = 0;
+        owner->sound_b = 0;
+        owner->scroll_u = 0;
+        if (((EsahaitiTaskOwnerData *)skies_host_address(owner->input))->resource_20 != 0) {
+            texture_cache_register_list(((void *)skies_host_address(((EsahaitiTaskOwnerData *)skies_host_address(owner->input))->resource_20)));
         }
         /* fall through */
     case 1:
@@ -659,18 +603,18 @@ void esahaiti_task(Fn800EAAACTask *task) {
         script_actor_step(owner);
         esahaiti_proximity_step(player_actor, owner);
         /* 45-frame start-up delay; pinned at 45 below. */
-        if (owner->field_208++ < 45) {
+        if (owner->scroll_u++ < 45) {
             break;
         }
         if ((*(u32 *)(((u8 *)&event_flag_bits) + 0x88) & 0x10) != 0 && player_script_held == 0) {
             /* Event flag bit in the event_flag_bits bit array. */
-            flag = ((Fn800EAAACStream *)skies_host_address(((Fn800EAAACOwnerData *)skies_host_address(owner->data_1C8))->stream))->flag + 0xA00;
+            flag = ((EsahaitiTaskStream *)skies_host_address(((EsahaitiTaskOwnerData *)skies_host_address(owner->input))->stream))->flag + 0xA00;
             {
                 u32 active = ((u32 *)((u8 *)&event_flag_bits))[flag >> 5] & (1U << (flag & 31));
                 active = (u32)(-active | active) >> 31;
                 if (active == 0) {
-                    if (owner->field_204 == 0 &&
-                        owner->field_24C < 10.0f * owner->field_250) {
+                    if (owner->sound_a == 0 &&
+                        owner->speed_24C < 10.0f * owner->fade_in_rate_250) {
                         control.field_00 = 0;
                         control.flags_01 = 1;
                         index0 = threshold_index(owner);
@@ -681,13 +625,13 @@ void esahaiti_task(Fn800EAAACTask *task) {
                     }
 
                     index2 = threshold_index(owner);
-                    if (owner->field_204++ >= table1.values[index2]) {
-                        owner->field_204 = 0;
+                    if (owner->sound_a++ >= table1.values[index2]) {
+                        owner->sound_a = 0;
                     }
                 }
             }
         }
-        owner->field_208 = 45;
+        owner->scroll_u = 45;
         break;
     case 2:
     case 0xFF:
@@ -703,8 +647,8 @@ void esahaiti_task(Fn800EAAACTask *task) {
 
 /* --- 0x800EAE2C: alert level of an "esahaiti" spot by distance --- */
 
-static inline void fn_800EAE2C_alarm(Fn800EAE2CRoute *route, s32 limit, s32 modulo, s32 bonus) {
-    if (route->timer_202 > limit - route->delay_206 && field_script_state.paused_15C8 == 0 &&
+static inline void fn_800EAE2C_alarm(EsahaitiProximityStepRoute *route, s32 limit, s32 modulo, s32 bonus) {
+    if (route->timer_202 > limit - route->delay_206 && field_script_state.paused == 0 &&
         player_script_held == 0) {
         route->handle_23C = sound_effect_play(0, 1, 0x26);
         route->timer_202 = 0;
@@ -726,8 +670,8 @@ static inline void fn_800EAE2C_alarm(Fn800EAE2CRoute *route, s32 limit, s32 modu
  * Side effects: draws; plays sounds; writes globals.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 esahaiti_proximity_step(Fn800EAE2CObject *object, Fn800EAE2CRoute *route) {
-    Fn800EAE2CEffect effect;
+s32 esahaiti_proximity_step(EsahaitiProximityStepObject *object, EsahaitiProximityStepRoute *route) {
+    EsahaitiProximityStepEffect effect;
     s16 limits[15] = {6, 6, 6, 6, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3};
     s16 frames[15][10] = {
         {0x54, 0x54, 0, 0, 0, 0, 0x53, 0x53, 0, 0},
@@ -748,7 +692,7 @@ s32 esahaiti_proximity_step(Fn800EAE2CObject *object, Fn800EAE2CRoute *route) {
     };
     Vec3f from;
     Vec3f to;
-    Fn800EAE2CNode *node;
+    EsahaitiProximityStepNode *node;
     u32 bit;
     s32 flagged;
     f32 scale;
@@ -761,7 +705,7 @@ s32 esahaiti_proximity_step(Fn800EAE2CObject *object, Fn800EAE2CRoute *route) {
         event_flag_bits[0x22] &= ~0x80;
         esahaiti_proximity_initialized = 1;
     }
-    node = ((Fn800EAE2CNode *)skies_host_address(((Fn800EAE2CInner *)skies_host_address(route->inner_1C8))->node_10));
+    node = ((EsahaitiProximityStepNode *)skies_host_address(((EsahaitiProximityStepInner *)skies_host_address(route->inner_1C8))->node_10));
     bit = node->id_24 + 0xA00;
     flagged = event_flag_bits[bit >> 5] & (1 << (bit & 0x1F));
     flagged = flagged != 0;
@@ -782,7 +726,7 @@ s32 esahaiti_proximity_step(Fn800EAE2CObject *object, Fn800EAE2CRoute *route) {
         ((u8 *)&game_progress)[0xB4D] = 1;
         event_flag_bits[0x22] |= 0x80;
         effect.zero_14 = 0;
-        effect.model_18 = ((void *)skies_host_address(((Fn800EAE2CInner *)skies_host_address(route->inner_1C8))->model_20));
+        effect.model_18 = ((void *)skies_host_address(((EsahaitiProximityStepInner *)skies_host_address(route->inner_1C8))->model_20));
         effect.speed_0C = 0.5f;
         effect.speed_10 = 0.5f;
         effect.scale_00 = 48.0f;
@@ -800,7 +744,7 @@ s32 esahaiti_proximity_step(Fn800EAE2CObject *object, Fn800EAE2CRoute *route) {
         if (player_script_held == 0) {
             sprite_draw_record(&effect, 0, 0x21, screen_depth_map_range(-1.5f));
         }
-        if (route->timer_202 > 30 - route->delay_206 && field_script_state.paused_15C8 == 0 &&
+        if (route->timer_202 > 30 - route->delay_206 && field_script_state.paused == 0 &&
             player_script_held == 0) {
             route->handle_23C = sound_effect_play(0, 1, 0x26);
             route->timer_202 = 0;
@@ -818,7 +762,7 @@ s32 esahaiti_proximity_step(Fn800EAE2CObject *object, Fn800EAE2CRoute *route) {
     } else {
         return 0;
     }
-    if (field_script_state.paused_15C8 == 0) {
+    if (field_script_state.paused == 0) {
         route->timer_202++;
     } else {
         route->timer_202 = 0;
@@ -838,7 +782,7 @@ s32 esahaiti_proximity_step(Fn800EAE2CObject *object, Fn800EAE2CRoute *route) {
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void scripted_scene_exit_task(Fn800EB460Task *task)
+void scripted_scene_exit_task(ScriptedSceneExitTaskTask *task)
 {
     void *object = task->object_24;
 
@@ -940,7 +884,7 @@ s32 selection_screen_dispatch(s32 value) {
 
 /* --- 0x800EB754: step the sonar map screen's task --- */
 
-#define MODEL_TEXTURES_800EB754(model) HOST(((Fn800EB754Resource *)HOST((model)->resource_04))->table_20)
+#define MODEL_TEXTURES_800EB754(model) HOST(((SonarMapTaskStepResource *)HOST((model)->resource_04))->table_20)
 
 /*
  * Departure from the decomp: the model
@@ -970,10 +914,10 @@ static inline void fn_800EB754_reset(void)
 
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 9; j++) {
-            if ((*(Fn800EB754State * *)&sonar_map_data)->slots_4C38[i][j].active_00 != 0) {
-                (*(Fn800EB754State * *)&sonar_map_data)->slots_4C38[i][j].active_00 = 0;
-                (*(Fn800EB754State * *)&sonar_map_data)->slots_4C38[i][j].value_02 = 0;
-                stepped_values_start_one(&(*(Fn800EB754State * *)&sonar_map_data)->tweens_2058[i][j], 1, 0, 0.8f, 0.8f);
+            if ((*(SonarMapTaskStepState * *)&sonar_map_data)->slots_4C38[i][j].active_00 != 0) {
+                (*(SonarMapTaskStepState * *)&sonar_map_data)->slots_4C38[i][j].active_00 = 0;
+                (*(SonarMapTaskStepState * *)&sonar_map_data)->slots_4C38[i][j].value_02 = 0;
+                stepped_values_start_one(&(*(SonarMapTaskStepState * *)&sonar_map_data)->tweens_2058[i][j], 1, 0, 0.8f, 0.8f);
             }
         }
     }
@@ -984,12 +928,12 @@ void sonar_map_task_step(void)
     s16 result;
 
     (*(s16 *)&sonar_map_open) = 0;
-    switch ((*(Fn800EB754Owner * *)&sonar_map_task)->state_19) {
+    switch ((*(SonarMapTaskStepOwner * *)&sonar_map_task)->state_19) {
     case 0:
     case 0xFE:
         sonar_map_setup();
         sonar_map_sprites_setup();
-        (*(Fn800EB754Owner * *)&sonar_map_task)->state_19 = 1;
+        (*(SonarMapTaskStepOwner * *)&sonar_map_task)->state_19 = 1;
         (*(s16 *)&sonar_map_open) = 1;
         break;
     case 1:
@@ -998,13 +942,13 @@ void sonar_map_task_step(void)
         result = ((s16 (*)(void))sonar_map_lock_mode)();
         if (result != 2) {
             if (result == 4) {
-                (*(Fn800EB754Owner * *)&sonar_map_task)->state_19 = 3;
+                (*(SonarMapTaskStepOwner * *)&sonar_map_task)->state_19 = 3;
             }
         }
         (*(s16 *)&sonar_map_open) = 1;
         break;
     case 3:
-        (*(Fn800EB754State * *)&sonar_map_data)->active_0A = 0;
+        (*(SonarMapTaskStepState * *)&sonar_map_data)->active_0A = 0;
         fn_800EB754_reset();
         if (sonar_map_model != 0) {
             texture_cache_release_list(MODEL_TEXTURES_800EB754(sonar_map_model), 1);
@@ -1012,18 +956,18 @@ void sonar_map_task_step(void)
             sonar_map_model = 0;
         }
         (*(s16 *)&sonar_map_open) = 1;
-        (*(Fn800EB754Owner * *)&sonar_map_task)->state_19 = 4;
+        (*(SonarMapTaskStepOwner * *)&sonar_map_task)->state_19 = 4;
         break;
     case 4:
     case 0xFF:
-        (*(Fn800EB754Owner * *)&sonar_map_task)->flags_18 |= 0x40;
+        (*(SonarMapTaskStepOwner * *)&sonar_map_task)->flags_18 |= 0x40;
         break;
     }
 }
 
 /* --- 0x800EB90C: lock in the chosen mode --- */
 
-static inline s16 any_selected(Fn800EB90CState *state)
+static inline s16 any_selected(SonarMapLockModeState *state)
 {
     s16 row;
     s16 column;
@@ -1048,11 +992,11 @@ static inline void tick_cells(void)
 
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 9; j++) {
-            if ((*(Fn800EB90CState * *)&sonar_map_data)->cells_4C38[i][j].timer_02 != 0) {
-                (*(Fn800EB90CState * *)&sonar_map_data)->cells_4C38[i][j].timer_02--;
+            if ((*(SonarMapLockModeState * *)&sonar_map_data)->cells_4C38[i][j].timer_02 != 0) {
+                (*(SonarMapLockModeState * *)&sonar_map_data)->cells_4C38[i][j].timer_02--;
             } else {
-                (*(Fn800EB90CState * *)&sonar_map_data)->cells_4C38[i][j].flag_00 = 0;
-                (*(Fn800EB90CState * *)&sonar_map_data)->cells_4C38[i][j].timer_02 = 0;
+                (*(SonarMapLockModeState * *)&sonar_map_data)->cells_4C38[i][j].flag_00 = 0;
+                (*(SonarMapLockModeState * *)&sonar_map_data)->cells_4C38[i][j].timer_02 = 0;
             }
         }
     }
@@ -1061,13 +1005,13 @@ static inline void tick_cells(void)
 /* Lock in the chosen mode; -1 (nothing chosen) falls back to mode 3. */
 static inline void commit_mode(int selected_wide)
 { s16 selected = (s16)selected_wide; /* skies: narrowed on entry, as on PowerPC */
-    (*(Fn800EB90CState * *)&sonar_map_data)->active_0A = 1;
+    (*(SonarMapLockModeState * *)&sonar_map_data)->active_0A = 1;
     sonar_map_task->state_19 = 2;
     script_entry_select_name(lbl_8034983C);
     if (selected == -1) {
-        (*(Fn800EB90CState * *)&sonar_map_data)->mode_0C = 3;
+        (*(SonarMapLockModeState * *)&sonar_map_data)->mode_0C = 3;
     } else {
-        (*(Fn800EB90CState * *)&sonar_map_data)->mode_0C = selected;
+        (*(SonarMapLockModeState * *)&sonar_map_data)->mode_0C = selected;
     }
 }
 
@@ -1083,27 +1027,27 @@ s32 sonar_map_lock_mode(void)
         return 4;
     }
     result = 2;
-    (*(Fn800EB90CSelection *)&sonar_map_grid).result_02 = sonar_map_cursor_from_position((*(Fn800EB90CCamera * *)&player_actor));
+    (*(SonarMapLockModeSelection *)&sonar_map_grid).result_02 = sonar_map_cursor_from_position((*(FieldActor * *)&player_actor));
     if (sonar_map_task->state_19 != 2) {
         if (pad_record_table[0]->pressed & 0x200) {
-            if ((*(Fn800EB90CSelection *)&sonar_map_grid).count_14 != 0) {
-                found = any_selected((*(Fn800EB90CState * *)&sonar_map_data));
+            if ((*(SonarMapLockModeSelection *)&sonar_map_grid).count_14 != 0) {
+                found = any_selected((*(SonarMapLockModeState * *)&sonar_map_data));
                 if (found == 0) {
                     sonar_pulse_sound = ((void * (*)(s32, int, int))sound_effect_play)(0xE, 5, 2);
-                    (*(Fn800EB90CSelection *)&sonar_map_grid).slots_18[(*(Fn800EB90CSelection *)&sonar_map_grid).index_16] = (*(Fn800EB90CSelection *)&sonar_map_grid).result_02;
-                    (*(Fn800EB90CSelection *)&sonar_map_grid).index_16++;
-                    (*(Fn800EB90CSelection *)&sonar_map_grid).count_14--;
-                    script_byte_variables.count_2A = (*(Fn800EB90CSelection *)&sonar_map_grid).count_14;
-                    ((void (*)(f32, f32, Fn800EB90CObject *, s32, s32))stepped_values_start_one)(1.0f, 0.0f,
-                                &(*(Fn800EB90CState * *)&sonar_map_data)->items_1D38[(*(Fn800EB90CSelection *)&sonar_map_grid).count_14], 0xF, 0);
+                    (*(SonarMapLockModeSelection *)&sonar_map_grid).slots_18[(*(SonarMapLockModeSelection *)&sonar_map_grid).index_16] = (*(SonarMapLockModeSelection *)&sonar_map_grid).result_02;
+                    (*(SonarMapLockModeSelection *)&sonar_map_grid).index_16++;
+                    (*(SonarMapLockModeSelection *)&sonar_map_grid).count_14--;
+                    script_byte_variables.count_2A = (*(SonarMapLockModeSelection *)&sonar_map_grid).count_14;
+                    ((void (*)(f32, f32, SonarMapLockModeObject *, s32, s32))stepped_values_start_one)(1.0f, 0.0f,
+                                &(*(SonarMapLockModeState * *)&sonar_map_data)->items_1D38[(*(SonarMapLockModeSelection *)&sonar_map_grid).count_14], 0xF, 0);
                     sonar_map_mark_around_cursor();
                     script_entry_select_name(lbl_80349834);
                 }
             }
         } else if (pad_record_table[0]->pressed & 0x100) {
-            if ((*(Fn800EB90CState * *)&sonar_map_data)->cursor_1C98.flags_00 & 1) {
+            if ((*(SonarMapLockModeState * *)&sonar_map_data)->cursor_1C98.flags_00 & 1) {
                 found = 1;
-            } else if ((*(Fn800EB90CState * *)&sonar_map_data)->active_0A == 1) {
+            } else if ((*(SonarMapLockModeState * *)&sonar_map_data)->active_0A == 1) {
                 found = 1;
             } else {
                 found = 0;
@@ -1119,30 +1063,30 @@ s32 sonar_map_lock_mode(void)
             }
         }
     }
-    stepped_values_advance_four(&(*(Fn800EB90CState * *)&sonar_map_data)->cursor_1C98);
-    stepped_values_advance_four(&(*(Fn800EB90CState * *)&sonar_map_data)->frame_1CE8);
+    stepped_values_advance_four(&(*(SonarMapLockModeState * *)&sonar_map_data)->cursor_1C98);
+    stepped_values_advance_four(&(*(SonarMapLockModeState * *)&sonar_map_data)->frame_1CE8);
     for (row = 0; row < 10; row++) {
-        stepped_values_advance_four(&(*(Fn800EB90CState * *)&sonar_map_data)->items_1D38[row]);
+        stepped_values_advance_four(&(*(SonarMapLockModeState * *)&sonar_map_data)->items_1D38[row]);
     }
     for (row = 0; row < 8; row++) {
         for (column = 0; column < 9; column++) {
-            stepped_values_advance_four(&(*(Fn800EB90CState * *)&sonar_map_data)->grid_2058[row][column]);
+            stepped_values_advance_four(&(*(SonarMapLockModeState * *)&sonar_map_data)->grid_2058[row][column]);
         }
     }
     tick_cells();
-    (*(Fn800EB90CSelection *)&sonar_map_grid).depth_08 = (*(Fn800EB90CCamera * *)&player_actor)->x_38;
-    (*(Fn800EB90CSelection *)&sonar_map_grid).depth_08 = (*(Fn800EB90CCamera * *)&player_actor)->y_3C;
-    (*(Fn800EB90CSelection *)&sonar_map_grid).depth_08 = (*(Fn800EB90CCamera * *)&player_actor)->z_40;
+    (*(SonarMapLockModeSelection *)&sonar_map_grid).depth_08 = (*(FieldActor * *)&player_actor)->position.x;
+    (*(SonarMapLockModeSelection *)&sonar_map_grid).depth_08 = (*(FieldActor * *)&player_actor)->position.y;
+    (*(SonarMapLockModeSelection *)&sonar_map_grid).depth_08 = (*(FieldActor * *)&player_actor)->position.z;
     sonar_map_layout_sprites();
-    if ((*(Fn800EB90CState * *)&sonar_map_data)->counter_1C94 > 0) {
-        (*(Fn800EB90CState * *)&sonar_map_data)->counter_1C94--;
+    if ((*(SonarMapLockModeState * *)&sonar_map_data)->counter_1C94 > 0) {
+        (*(SonarMapLockModeState * *)&sonar_map_data)->counter_1C94--;
     }
-    if ((*(Fn800EB90CState * *)&sonar_map_data)->timer_1C96 >= 0) {
-        if ((*(Fn800EB90CState * *)&sonar_map_data)->timer_1C96 == 0) {
-            (*(Fn800EB90CState * *)&sonar_map_data)->timer_1C96 = -1;
+    if ((*(SonarMapLockModeState * *)&sonar_map_data)->timer_1C96 >= 0) {
+        if ((*(SonarMapLockModeState * *)&sonar_map_data)->timer_1C96 == 0) {
+            (*(SonarMapLockModeState * *)&sonar_map_data)->timer_1C96 = -1;
             lbl_80346DE4 = ((void * (*)(s32, int, int))sound_effect_play)(0xE, 5, 3);
         } else {
-            (*(Fn800EB90CState * *)&sonar_map_data)->timer_1C96--;
+            (*(SonarMapLockModeState * *)&sonar_map_data)->timer_1C96--;
         }
     }
     return result;
@@ -1150,7 +1094,7 @@ s32 sonar_map_lock_mode(void)
 
 /* --- 0x800EBD20: set up the sonar map --- */
 
-#define MODEL_TEXTURES_800EBD20(model) HOST(((Fn800EB754Resource *)HOST((model)->resource_04))->table_20)
+#define MODEL_TEXTURES_800EBD20(model) HOST(((SonarMapTaskStepResource *)HOST((model)->resource_04))->table_20)
 
 /*
  * Departure from the decomp: the model file
@@ -1197,54 +1141,54 @@ void sonar_map_setup(void)
 
     sonar_map_model = model_load_with_textures(lbl_802B1CC0);
     texture_cache_register_list(MODEL_TEXTURES_800EBD20(sonar_map_model));
-    if ((*(Fn800EBD20State * *)&sonar_map_data)->mode_00 == 0) {
-        memset(&(*(Fn800EBD20Grid *)&sonar_map_grid), 0, sizeof(Fn800EBD20Grid));
+    if ((*(SonarMapSetupState * *)&sonar_map_data)->mode_00 == 0) {
+        memset(&(*(SonarMapSetupGrid *)&sonar_map_grid), 0, sizeof(SonarMapSetupGrid));
         for (i = 0; i < 8; i++) {
             for (j = 0; j < 9; j++) {
                 if (sonar_map_cell_event_flags[i][j] != -1 && event_flag(sonar_map_cell_event_flags[i][j])) {
-                    (*(Fn800EBD20Grid *)&sonar_map_grid).cells_2C[i][j] |= 1;
+                    (*(SonarMapSetupGrid *)&sonar_map_grid).cells_2C[i][j] |= 1;
                 }
             }
         }
-        (*(Fn800EBD20Grid *)&sonar_map_grid).value_14 = (s8)((u8 *)&script_byte_variables)[0x2A];
+        (*(SonarMapSetupGrid *)&sonar_map_grid).value_14 = (s8)((u8 *)&script_byte_variables)[0x2A];
         story = event_flag_bits[0x33];
         if (!event_flag(0x679)) {
-            ((Fn800EBD20Marker *)&sonar_map_markers)[0].shown_00 = 0;
+            ((SonarMapSetupMarker *)&sonar_map_markers)[0].shown_00 = 0;
         } else {
-            ((Fn800EBD20Marker *)&sonar_map_markers)[0].shown_00 = 1;
-            (*(Fn800EBD20Grid *)&sonar_map_grid).cells_2C[((Fn800EBD20Marker *)&sonar_map_markers)[0].row_04][((Fn800EBD20Marker *)&sonar_map_markers)[0].column_08] |= 0x41;
+            ((SonarMapSetupMarker *)&sonar_map_markers)[0].shown_00 = 1;
+            (*(SonarMapSetupGrid *)&sonar_map_grid).cells_2C[((SonarMapSetupMarker *)&sonar_map_markers)[0].row_04][((SonarMapSetupMarker *)&sonar_map_markers)[0].column_08] |= 0x41;
         }
         if (!(story & 0x04000000)) {
-            ((Fn800EBD20Marker *)&sonar_map_markers)[1].shown_00 = 0;
+            ((SonarMapSetupMarker *)&sonar_map_markers)[1].shown_00 = 0;
         } else {
-            ((Fn800EBD20Marker *)&sonar_map_markers)[1].shown_00 = 1;
-            (*(Fn800EBD20Grid *)&sonar_map_grid).cells_2C[((Fn800EBD20Marker *)&sonar_map_markers)[1].row_04][((Fn800EBD20Marker *)&sonar_map_markers)[1].column_08] |= 0x41;
+            ((SonarMapSetupMarker *)&sonar_map_markers)[1].shown_00 = 1;
+            (*(SonarMapSetupGrid *)&sonar_map_grid).cells_2C[((SonarMapSetupMarker *)&sonar_map_markers)[1].row_04][((SonarMapSetupMarker *)&sonar_map_markers)[1].column_08] |= 0x41;
         }
         if (!(story & 0x08000000)) {
-            ((Fn800EBD20Marker *)&sonar_map_markers)[2].shown_00 = 0;
+            ((SonarMapSetupMarker *)&sonar_map_markers)[2].shown_00 = 0;
         } else {
-            ((Fn800EBD20Marker *)&sonar_map_markers)[2].shown_00 = 1;
-            (*(Fn800EBD20Grid *)&sonar_map_grid).cells_2C[((Fn800EBD20Marker *)&sonar_map_markers)[2].row_04][((Fn800EBD20Marker *)&sonar_map_markers)[2].column_08] |= 0x41;
+            ((SonarMapSetupMarker *)&sonar_map_markers)[2].shown_00 = 1;
+            (*(SonarMapSetupGrid *)&sonar_map_grid).cells_2C[((SonarMapSetupMarker *)&sonar_map_markers)[2].row_04][((SonarMapSetupMarker *)&sonar_map_markers)[2].column_08] |= 0x41;
         }
-        stepped_values_start_four((*(Fn800EBD20State * *)&sonar_map_data)->vector_1C98, 15, 0, 200.0f, -224.0f, 0.0f, 0.0f, 0.0f, -224.0f, 0.0f, 0.0f);
-    } else if ((*(Fn800EBD20State * *)&sonar_map_data)->mode_00 == 1) {
-        stepped_values_start_four((*(Fn800EBD20State * *)&sonar_map_data)->vector_1C98, 15, 0, 200.0f, -224.0f, 0.0f, 0.0f, 0.0f, -224.0f, 0.0f, 0.0f);
+        stepped_values_start_four((*(SonarMapSetupState * *)&sonar_map_data)->vector_1C98, 15, 0, 200.0f, -224.0f, 0.0f, 0.0f, 0.0f, -224.0f, 0.0f, 0.0f);
+    } else if ((*(SonarMapSetupState * *)&sonar_map_data)->mode_00 == 1) {
+        stepped_values_start_four((*(SonarMapSetupState * *)&sonar_map_data)->vector_1C98, 15, 0, 200.0f, -224.0f, 0.0f, 0.0f, 0.0f, -224.0f, 0.0f, 0.0f);
     }
-    (*(Fn800EBD20State * *)&sonar_map_data)->mode_00 = 2;
-    (*(Fn800EBD20State * *)&sonar_map_data)->value_08 = 0;
-    (*(Fn800EBD20State * *)&sonar_map_data)->active_0A = (*(Fn800EBD20Grid *)&sonar_map_grid).value_74;
-    (*(Fn800EBD20State * *)&sonar_map_data)->cursor_0C = -1;
-    (*(Fn800EBD20State * *)&sonar_map_data)->selection_1C96 = -1;
-    stepped_values_start_one(&(*(Fn800EBD20State * *)&sonar_map_data)->scalar_1CE8, 15, 0, 1.0f, 0.25f);
-    (*(Fn800EBD20State * *)&sonar_map_data)->scalar_1CE8.flags_00 |= 2;
-    (*(Fn800EBD20State * *)&sonar_map_data)->scalar_1CE8.flags_00 |= 4;
-    memset((*(Fn800EBD20State * *)&sonar_map_data)->slots_4C38, 0, 0x120);
-    (*(Fn800EBD20Grid *)&sonar_map_grid).ready_00 = 1;
+    (*(SonarMapSetupState * *)&sonar_map_data)->mode_00 = 2;
+    (*(SonarMapSetupState * *)&sonar_map_data)->value_08 = 0;
+    (*(SonarMapSetupState * *)&sonar_map_data)->active_0A = (*(SonarMapSetupGrid *)&sonar_map_grid).value_74;
+    (*(SonarMapSetupState * *)&sonar_map_data)->cursor_0C = -1;
+    (*(SonarMapSetupState * *)&sonar_map_data)->selection_1C96 = -1;
+    stepped_values_start_one(&(*(SonarMapSetupState * *)&sonar_map_data)->scalar_1CE8, 15, 0, 1.0f, 0.25f);
+    (*(SonarMapSetupState * *)&sonar_map_data)->scalar_1CE8.flags_00 |= 2;
+    (*(SonarMapSetupState * *)&sonar_map_data)->scalar_1CE8.flags_00 |= 4;
+    memset((*(SonarMapSetupState * *)&sonar_map_data)->slots_4C38, 0, 0x120);
+    (*(SonarMapSetupGrid *)&sonar_map_grid).ready_00 = 1;
 }
 
 /* --- 0x800EC040: reveal the sonar map cell under the cursor --- */
 
-static inline s16 is_open(Fn800EC040Grid *grid)
+static inline s16 is_open(SonarMapCursorExploreGrid *grid)
 {
     u32 differs = sonar_map_blocked_cells[grid->row_04][grid->column_06];
 
@@ -1265,9 +1209,9 @@ static inline s16 is_open(Fn800EC040Grid *grid)
  */
 s16 sonar_map_cursor_explore(void)
 {
-    Fn800EC040Grid *grid = &sonar_map_grid;
+    SonarMapCursorExploreGrid *grid = &sonar_map_grid;
     s16 found = -1;
-    Fn800EC040Marker *marker;
+    SonarMapCursorExploreMarker *marker;
     s16 row;
     s16 column;
     s16 i;
@@ -1324,8 +1268,8 @@ s16 sonar_map_cursor_explore(void)
  */
 void sonar_map_mark_around_cursor(void)
 {
-    Fn800EC040Grid *grid;
-    Fn800EC210Marker *marker;
+    SonarMapCursorExploreGrid *grid;
+    SonarMapMarkers *marker;
     s16 i;
     s16 j;
     s16 k;
@@ -1341,12 +1285,12 @@ void sonar_map_mark_around_cursor(void)
             continue;
         }
         for (j = 0; j < 3; j++) {
-            marker = ((Fn800EC210Marker *)&sonar_map_markers);
+            marker = ((SonarMapMarkers *)&sonar_map_markers);
             column = j + (grid->column_06 - 1);
             for (k = 0; k < 3; k++) {
-                if (row == marker->row_04 && column == marker->column_08 && marker->shown_00 == 0) {
+                if (row == marker->row && column == marker->column && marker->shown == 0) {
                     near = 1;
-                    (*(Fn800EC210State * *)&sonar_map_data)->selection_1C96 = 0x5B;
+                    (*(SonarMapData * *)&sonar_map_data)->selection = 0x5B;
                 }
                 marker++;
             }
@@ -1373,7 +1317,7 @@ void sonar_map_mark_around_cursor(void)
             }
         }
     }
-    (*(Fn800EC210State * *)&sonar_map_data)->ping_1C94 = 0x5B;
+    (*(SonarMapData * *)&sonar_map_data)->ping = 0x5B;
 }
 
 /* --- 0x800EC3EC: find the sonar map cell of a position --- */
@@ -1387,7 +1331,7 @@ void sonar_map_mark_around_cursor(void)
  * Side effects: writes the cursor (sonar_map_grid +4, +6).
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s16 sonar_map_cursor_from_position(Fn800EC3ECInput *input)
+s16 sonar_map_cursor_from_position(SonarMapCursorFromPositionInput *input)
 {
     s16 horizontal;
     s16 vertical;
@@ -1410,14 +1354,14 @@ s16 sonar_map_cursor_from_position(Fn800EC3ECInput *input)
         vertical++;
     }
 
-    (*(Fn800EC3ECSelection *)&sonar_map_grid).horizontal_04 = horizontal;
-    (*(Fn800EC3ECSelection *)&sonar_map_grid).vertical_06 = vertical;
+    (*(SonarMapCursorFromPositionSelection *)&sonar_map_grid).horizontal_04 = horizontal;
+    (*(SonarMapCursorFromPositionSelection *)&sonar_map_grid).vertical_06 = vertical;
     return horizontal + vertical * 8;
 }
 
 /* --- 0x800EC488: lay out the sonar map screen's sprites --- */
 
-#define MODEL_TEXTURES_800EC488(model) HOST(((Fn800EB754Resource *)HOST((model)->resource_04))->table_20)
+#define MODEL_TEXTURES_800EC488(model) HOST(((SonarMapTaskStepResource *)HOST((model)->resource_04))->table_20)
 
 /*
  * Departure from the decomp: the
@@ -1443,14 +1387,14 @@ s16 sonar_map_cursor_from_position(Fn800EC3ECInput *input)
 
 /* The texture list of a model file's first record. */
 
-static inline void fn_800EC488_uv(Fn800EC488Sprite *sprite, s16 *rect)
+static inline void fn_800EC488_uv(SonarMapLayoutSpritesSprite *sprite, s16 *rect)
 {
     plain_sprite_set_rectangle(sprite, rect[0], rect[1], rect[2], rect[3]);
 }
 
 /* Picks the cell icon from its flags (2, 1, 4, otherwise the plain icon),
    colours flag-0x40 cells 0xFFFF0000; returns 0 for an empty cell. */
-static inline s32 fn_800EC488_cell_icon(Fn800EC488Sprite *sprite, int flags_wide)
+static inline s32 fn_800EC488_cell_icon(SonarMapLayoutSpritesSprite *sprite, int flags_wide)
 {
     s8 flags = (s8)flags_wide; /* skies: narrowed on entry, as on PowerPC */
     if (flags != 0) {
@@ -1473,9 +1417,9 @@ static inline s32 fn_800EC488_cell_icon(Fn800EC488Sprite *sprite, int flags_wide
 
 /* Positions a sprite relative to the map origin tween and binds the map
    texture table. */
-static inline void fn_800EC488_place(Fn800EC488Sprite *sprite, f32 x, f32 y)
+static inline void fn_800EC488_place(SonarMapLayoutSpritesSprite *sprite, f32 x, f32 y)
 {
-    plain_sprite_set_offset(sprite, x + (*(Fn800EC488State * *)&sonar_map_data)->vector_1C98.x_34, y + (*(Fn800EC488State * *)&sonar_map_data)->vector_1C98.y_38);
+    plain_sprite_set_offset(sprite, x + (*(SonarMapLayoutSpritesState * *)&sonar_map_data)->vector_1C98.x_34, y + (*(SonarMapLayoutSpritesState * *)&sonar_map_data)->vector_1C98.y_38);
     plain_sprite_draw(MODEL_TEXTURES_800EC488(sonar_map_model), sprite);
 }
 
@@ -1487,57 +1431,57 @@ static inline void fn_800EC488_place(Fn800EC488Sprite *sprite, f32 x, f32 y)
    selection marker. `i` doubles as the horizontal cell index. */
 void sonar_map_layout_sprites(void)
 {
-    Fn800EC488Sprite *sprite;
+    SonarMapLayoutSpritesSprite *sprite;
     s16 i;
     s16 vertical;
 
-    fn_800EC488_place(&(*(Fn800EC488Sprites * *)&sonar_map_sprite_data)->frame_000, 448.0f, 256.0f);
-    if ((*(Fn800EC488Grid *)&sonar_map_grid).value_14 == 0) {
-        (*(Fn800EC488Sprites * *)&sonar_map_sprite_data)->panel_3DC.color_24 = 0xFFFF0000;
+    fn_800EC488_place(&(*(SonarMapLayoutSpritesSprites * *)&sonar_map_sprite_data)->frame_000, 448.0f, 256.0f);
+    if ((*(SonarMapLayoutSpritesGrid *)&sonar_map_grid).value_14 == 0) {
+        (*(SonarMapLayoutSpritesSprites * *)&sonar_map_sprite_data)->panel_3DC.color_24 = 0xFFFF0000;
     }
-    fn_800EC488_place(&(*(Fn800EC488Sprites * *)&sonar_map_sprite_data)->panel_3DC, 485.0f, 434.0f);
+    fn_800EC488_place(&(*(SonarMapLayoutSpritesSprites * *)&sonar_map_sprite_data)->panel_3DC, 485.0f, 434.0f);
 
     for (i = 0; i < 10; i++) {
-        (*(Fn800EC488Sprites * *)&sonar_map_sprite_data)->labels_428[i].value_1C = (*(Fn800EC488State * *)&sonar_map_data)->items_1D38[i].x_34;
-        fn_800EC488_place(&(*(Fn800EC488Sprites * *)&sonar_map_sprite_data)->labels_428[i], (f32)(i * 8 + 0x20B), 437.0f);
+        (*(SonarMapLayoutSpritesSprites * *)&sonar_map_sprite_data)->labels_428[i].value_1C = (*(SonarMapLayoutSpritesState * *)&sonar_map_data)->items_1D38[i].x_34;
+        fn_800EC488_place(&(*(SonarMapLayoutSpritesSprites * *)&sonar_map_sprite_data)->labels_428[i], (f32)(i * 8 + 0x20B), 437.0f);
     }
 
     for (i = 0; i < 10; i++) {
-        if (i < (*(Fn800EC488Grid *)&sonar_map_grid).count_16) {
-            (*(Fn800EC488Sprites * *)&sonar_map_sprite_data)->items_0E4[i].shown_00 = 1;
-            (*(Fn800EC488Sprites * *)&sonar_map_sprite_data)->items_0E4[i].x_44 = ((*(Fn800EC488Grid *)&sonar_map_grid).entries_18[i] % 8) * 18 + 0x1C8;
-            (*(Fn800EC488Sprites * *)&sonar_map_sprite_data)->items_0E4[i].y_48 = ((*(Fn800EC488Grid *)&sonar_map_grid).entries_18[i] / 8) * 18 + 0xFA;
+        if (i < (*(SonarMapLayoutSpritesGrid *)&sonar_map_grid).count_16) {
+            (*(SonarMapLayoutSpritesSprites * *)&sonar_map_sprite_data)->items_0E4[i].shown_00 = 1;
+            (*(SonarMapLayoutSpritesSprites * *)&sonar_map_sprite_data)->items_0E4[i].x_44 = ((*(SonarMapLayoutSpritesGrid *)&sonar_map_grid).entries_18[i] % 8) * 18 + 0x1C8;
+            (*(SonarMapLayoutSpritesSprites * *)&sonar_map_sprite_data)->items_0E4[i].y_48 = ((*(SonarMapLayoutSpritesGrid *)&sonar_map_grid).entries_18[i] / 8) * 18 + 0xFA;
         }
-        sprite = &(*(Fn800EC488Sprites * *)&sonar_map_sprite_data)->items_0E4[i];
-        sprite->x_44 += (*(Fn800EC488State * *)&sonar_map_data)->vector_1C98.x_34;
-        sprite->y_48 += (*(Fn800EC488State * *)&sonar_map_data)->vector_1C98.y_38;
+        sprite = &(*(SonarMapLayoutSpritesSprites * *)&sonar_map_sprite_data)->items_0E4[i];
+        sprite->x_44 += (*(SonarMapLayoutSpritesState * *)&sonar_map_data)->vector_1C98.x_34;
+        sprite->y_48 += (*(SonarMapLayoutSpritesState * *)&sonar_map_data)->vector_1C98.y_38;
         plain_sprite_draw(MODEL_TEXTURES_800EC488(sonar_map_model), sprite);
     }
 
     for (i = 0; i < 8; i++) {
         for (vertical = 0; vertical < 9; vertical++) {
             if (sonar_map_blocked_cells[i][vertical] != 0x80) {
-                if (fn_800EC488_cell_icon(&(*(Fn800EC488Sprites * *)&sonar_map_sprite_data)->cells_720[i][vertical],
-                                          (*(Fn800EC488Grid *)&sonar_map_grid).cells_2C[i][vertical]) == 1) {
-                    (*(Fn800EC488Sprites * *)&sonar_map_sprite_data)->cells_720[i][vertical].value_1C =
-                        (*(Fn800EC488State * *)&sonar_map_data)->cells_2058[i][vertical].x_34;
-                    fn_800EC488_place(&(*(Fn800EC488Sprites * *)&sonar_map_sprite_data)->cells_720[i][vertical], (f32)(i * 18 + 0x1DC),
+                if (fn_800EC488_cell_icon(&(*(SonarMapLayoutSpritesSprites * *)&sonar_map_sprite_data)->cells_720[i][vertical],
+                                          (*(SonarMapLayoutSpritesGrid *)&sonar_map_grid).cells_2C[i][vertical]) == 1) {
+                    (*(SonarMapLayoutSpritesSprites * *)&sonar_map_sprite_data)->cells_720[i][vertical].value_1C =
+                        (*(SonarMapLayoutSpritesState * *)&sonar_map_data)->cells_2058[i][vertical].x_34;
+                    fn_800EC488_place(&(*(SonarMapLayoutSpritesSprites * *)&sonar_map_sprite_data)->cells_720[i][vertical], (f32)(i * 18 + 0x1DC),
                                       (f32)(vertical * 18 + 0x10E));
                 }
-                if ((*(Fn800EC488State * *)&sonar_map_data)->slots_4C38[i][vertical].active_00 != 0) {
-                    fn_800EC488_place(&(*(Fn800EC488State * *)&sonar_map_data)->overlays_36D8[i][vertical], (f32)(i * 18 + 0x1DC),
+                if ((*(SonarMapLayoutSpritesState * *)&sonar_map_data)->slots_4C38[i][vertical].active_00 != 0) {
+                    fn_800EC488_place(&(*(SonarMapLayoutSpritesState * *)&sonar_map_data)->overlays_36D8[i][vertical], (f32)(i * 18 + 0x1DC),
                                       (f32)(vertical * 18 + 0x10E));
                 }
             }
         }
     }
 
-    (*(Fn800EC488Sprites * *)&sonar_map_sprite_data)->cursor_04C.value_0C = 0xFFFF - (*(Fn800EC488Clock * *)&player_actor)->tick_48 % 0xFFFF;
-    fn_800EC488_place(&(*(Fn800EC488Sprites * *)&sonar_map_sprite_data)->cursor_04C, (f32)((*(Fn800EC488Grid *)&sonar_map_grid).horizontal_04 * 18 + 0x1DC),
-                      (f32)((*(Fn800EC488Grid *)&sonar_map_grid).vertical_06 * 18 + 0x10E));
-    (*(Fn800EC488Sprites * *)&sonar_map_sprite_data)->marker_098.value_1C = (*(Fn800EC488State * *)&sonar_map_data)->scalar_1CE8.x_34;
-    fn_800EC488_place(&(*(Fn800EC488Sprites * *)&sonar_map_sprite_data)->marker_098, (f32)((*(Fn800EC488Grid *)&sonar_map_grid).horizontal_04 * 18 + 0x1C8),
-                      (f32)((*(Fn800EC488Grid *)&sonar_map_grid).vertical_06 * 18 + 0xFA));
+    (*(SonarMapLayoutSpritesSprites * *)&sonar_map_sprite_data)->cursor_04C.value_0C = 0xFFFF - (*(FieldActor * *)&player_actor)->angle % 0xFFFF;
+    fn_800EC488_place(&(*(SonarMapLayoutSpritesSprites * *)&sonar_map_sprite_data)->cursor_04C, (f32)((*(SonarMapLayoutSpritesGrid *)&sonar_map_grid).horizontal_04 * 18 + 0x1DC),
+                      (f32)((*(SonarMapLayoutSpritesGrid *)&sonar_map_grid).vertical_06 * 18 + 0x10E));
+    (*(SonarMapLayoutSpritesSprites * *)&sonar_map_sprite_data)->marker_098.value_1C = (*(SonarMapLayoutSpritesState * *)&sonar_map_data)->scalar_1CE8.x_34;
+    fn_800EC488_place(&(*(SonarMapLayoutSpritesSprites * *)&sonar_map_sprite_data)->marker_098, (f32)((*(SonarMapLayoutSpritesGrid *)&sonar_map_grid).horizontal_04 * 18 + 0x1C8),
+                      (f32)((*(SonarMapLayoutSpritesGrid *)&sonar_map_grid).vertical_06 * 18 + 0xFA));
 }
 
 /* --- 0x800ECC5C: lay out the sonar map screen's sprites --- */
@@ -1559,56 +1503,56 @@ void sonar_map_sprites_setup(void)
     s16 column;
 
     depth = -8.0f;
-    plain_sprite_set_placement(&(*(Fn800ECC5CPanel * *)&sonar_map_sprite_data)->frame_000, depth, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[8].x, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[8].y,
-                ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[8].width, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[8].height, 448.0f, 256.0f);
-    (*(Fn800ECC5CPanel * *)&sonar_map_sprite_data)->frame_000.alpha_1C = 0.8f;
+    plain_sprite_set_placement(&(*(SonarMapSpritesSetupPanel * *)&sonar_map_sprite_data)->frame_000, depth, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[8].x, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[8].y,
+                ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[8].width, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[8].height, 448.0f, 256.0f);
+    (*(SonarMapSpritesSetupPanel * *)&sonar_map_sprite_data)->frame_000.alpha_1C = 0.8f;
     for (row = 0; row < 8; row++) {
         for (column = 0; column < 9; column++) {
             depth += 0.02f;
-            plain_sprite_set_placement(&(*(Fn800ECC5CState * *)&sonar_map_data)->icons_36D8[row][column], depth, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[3].x, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[3].y,
-                        ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[3].width, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[3].height, 476.0f, 270.0f);
-            (*(Fn800ECC5CState * *)&sonar_map_data)->icons_36D8[row][column].alpha_1C = 0.0f;
+            plain_sprite_set_placement(&(*(SonarMapSpritesSetupState * *)&sonar_map_data)->icons_36D8[row][column], depth, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[3].x, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[3].y,
+                        ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[3].width, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[3].height, 476.0f, 270.0f);
+            (*(SonarMapSpritesSetupState * *)&sonar_map_data)->icons_36D8[row][column].alpha_1C = 0.0f;
         }
     }
     for (row = 0; row < 8; row++) {
         for (column = 0; column < 9; column++) {
             depth += 0.02f;
-            plain_sprite_set_placement(&(*(Fn800ECC5CPanel * *)&sonar_map_sprite_data)->cells_720[row][column], depth, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[3].x, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[3].y,
-                        ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[3].width, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[3].height, 476.0f, 270.0f);
-            stepped_values_start_one(&(*(Fn800ECC5CState * *)&sonar_map_data)->cell_tweens_2058[row][column], 1, 0, 0.8f, 0.8f);
+            plain_sprite_set_placement(&(*(SonarMapSpritesSetupPanel * *)&sonar_map_sprite_data)->cells_720[row][column], depth, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[3].x, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[3].y,
+                        ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[3].width, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[3].height, 476.0f, 270.0f);
+            stepped_values_start_one(&(*(SonarMapSpritesSetupState * *)&sonar_map_data)->cell_tweens_2058[row][column], 1, 0, 0.8f, 0.8f);
         }
     }
     for (row = 0; row < 10; row++) {
         depth += 0.02f;
-        plain_sprite_set_placement(&(*(Fn800ECC5CPanel * *)&sonar_map_sprite_data)->tabs_0E4[row], depth, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[1].x, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[1].y,
-                    ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[1].width, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[1].height, 474.0f, 268.0f);
-        (*(Fn800ECC5CPanel * *)&sonar_map_sprite_data)->tabs_0E4[row].kind_00 = 0;
-        (*(Fn800ECC5CPanel * *)&sonar_map_sprite_data)->tabs_0E4[row].alpha_1C = 0.8f;
+        plain_sprite_set_placement(&(*(SonarMapSpritesSetupPanel * *)&sonar_map_sprite_data)->tabs_0E4[row], depth, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[1].x, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[1].y,
+                    ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[1].width, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[1].height, 474.0f, 268.0f);
+        (*(SonarMapSpritesSetupPanel * *)&sonar_map_sprite_data)->tabs_0E4[row].kind_00 = 0;
+        (*(SonarMapSpritesSetupPanel * *)&sonar_map_sprite_data)->tabs_0E4[row].alpha_1C = 0.8f;
     }
     depth += 0.02f;
-    plain_sprite_set_placement(&(*(Fn800ECC5CPanel * *)&sonar_map_sprite_data)->header_098, depth, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[0].x, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[0].y,
-                ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[0].width, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[0].height, 474.0f, 268.0f);
-    (*(Fn800ECC5CPanel * *)&sonar_map_sprite_data)->header_098.alpha_1C = 0.8f;
+    plain_sprite_set_placement(&(*(SonarMapSpritesSetupPanel * *)&sonar_map_sprite_data)->header_098, depth, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[0].x, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[0].y,
+                ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[0].width, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[0].height, 474.0f, 268.0f);
+    (*(SonarMapSpritesSetupPanel * *)&sonar_map_sprite_data)->header_098.alpha_1C = 0.8f;
     depth += 0.02f;
-    plain_sprite_set_placement(&(*(Fn800ECC5CPanel * *)&sonar_map_sprite_data)->cursor_3DC, depth, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[9].x, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[9].y,
-                ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[9].width, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[9].height, 485.0f, 434.0f);
+    plain_sprite_set_placement(&(*(SonarMapSpritesSetupPanel * *)&sonar_map_sprite_data)->cursor_3DC, depth, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[9].x, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[9].y,
+                ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[9].width, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[9].height, 485.0f, 434.0f);
     column = 0;
     for (row = 9; row >= 0; row--, column++) {
         depth += 0.02f;
-        plain_sprite_set_placement(&(*(Fn800ECC5CPanel * *)&sonar_map_sprite_data)->rows_428[column], depth, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[7].x, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[7].y,
-                    ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[7].width, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[7].height, (f32)(row * 8 + 523), 437.0f);
-        (*(Fn800ECC5CPanel * *)&sonar_map_sprite_data)->tabs_0E4[row].kind_00 = 0;
-        (*(Fn800ECC5CPanel * *)&sonar_map_sprite_data)->tabs_0E4[row].alpha_1C = 0.8f;
-        (*(Fn800ECC5CPanel * *)&sonar_map_sprite_data)->rows_428[column].color_24 = sonar_map_bar_colours[column];
-        if (column < (*(Fn800ECC5CSelection *)&sonar_map_grid).count_14) {
-            stepped_values_start_one(&(*(Fn800ECC5CState * *)&sonar_map_data)->row_tweens_1D38[column], 1, 0, 1.0f, 1.0f);
+        plain_sprite_set_placement(&(*(SonarMapSpritesSetupPanel * *)&sonar_map_sprite_data)->rows_428[column], depth, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[7].x, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[7].y,
+                    ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[7].width, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[7].height, (f32)(row * 8 + 523), 437.0f);
+        (*(SonarMapSpritesSetupPanel * *)&sonar_map_sprite_data)->tabs_0E4[row].kind_00 = 0;
+        (*(SonarMapSpritesSetupPanel * *)&sonar_map_sprite_data)->tabs_0E4[row].alpha_1C = 0.8f;
+        (*(SonarMapSpritesSetupPanel * *)&sonar_map_sprite_data)->rows_428[column].color_24 = sonar_map_bar_colours[column];
+        if (column < (*(SonarMapSpritesSetupSelection *)&sonar_map_grid).count_14) {
+            stepped_values_start_one(&(*(SonarMapSpritesSetupState * *)&sonar_map_data)->row_tweens_1D38[column], 1, 0, 1.0f, 1.0f);
         } else {
-            stepped_values_start_one(&(*(Fn800ECC5CState * *)&sonar_map_data)->row_tweens_1D38[column], 1, 0, 0.0f, 0.0f);
+            stepped_values_start_one(&(*(SonarMapSpritesSetupState * *)&sonar_map_data)->row_tweens_1D38[column], 1, 0, 0.0f, 0.0f);
         }
     }
-    plain_sprite_set_placement(&(*(Fn800ECC5CPanel * *)&sonar_map_sprite_data)->footer_04C, -3.0f, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[4].x, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[4].y,
-                ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[4].width, ((Fn800ECC5CRect *)&sonar_map_sprite_rects)[4].height, 476.0f, 270.0f);
-    (*(Fn800ECC5CPanel * *)&sonar_map_sprite_data)->footer_04C.alpha_1C = 0.8f;
+    plain_sprite_set_placement(&(*(SonarMapSpritesSetupPanel * *)&sonar_map_sprite_data)->footer_04C, -3.0f, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[4].x, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[4].y,
+                ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[4].width, ((SonarMapSpritesSetupRect *)&sonar_map_sprite_rects)[4].height, 476.0f, 270.0f);
+    (*(SonarMapSpritesSetupPanel * *)&sonar_map_sprite_data)->footer_04C.alpha_1C = 0.8f;
 }
 
 /* --- 0x800ED360: act on the sonar map's current mode --- */
@@ -1618,9 +1562,9 @@ static inline void MarkSelection(void)
     s16 horizontal;
     s16 vertical;
 
-    horizontal = (*(Fn800ED360Selection *)&sonar_map_grid).horizontal_04;
-    vertical = (*(Fn800ED360Selection *)&sonar_map_grid).vertical_06;
-    (*(Fn800ED360Selection *)&sonar_map_grid).table_2C[horizontal][vertical] |= 0x40;
+    horizontal = (*(SonarMapModeDispatchSelection *)&sonar_map_grid).horizontal_04;
+    vertical = (*(SonarMapModeDispatchSelection *)&sonar_map_grid).vertical_06;
+    (*(SonarMapModeDispatchSelection *)&sonar_map_grid).table_2C[horizontal][vertical] |= 0x40;
 }
 
 /*
@@ -1635,40 +1579,40 @@ static inline void MarkSelection(void)
  */
 void sonar_map_mode_dispatch(void)
 {
-    if ((*(Fn800ED360State * *)&sonar_map_data)->active_0A != 0 &&
+    if ((*(SonarMapData * *)&sonar_map_data)->active != 0 &&
         ((*(u32 *)(((u8 *)&event_flag_bits) + 0xCC)) & 0x80000000U) == 0) {
-        switch ((*(Fn800ED360State * *)&sonar_map_data)->mode_0C) {
+        switch ((*(SonarMapData * *)&sonar_map_data)->cursor_0C) {
         case 0:
             script_entry_select_name(lbl_80349884);
-            if ((*(Fn800ED360State * *)&sonar_map_data) != 0 && (*(Fn800ED360Selection *)&sonar_map_grid).active_00 != 0) {
-                (*(Fn800ED360Selection *)&sonar_map_grid).saved_74 = (*(Fn800ED360State * *)&sonar_map_data)->active_0A;
+            if ((*(SonarMapData * *)&sonar_map_data) != 0 && (*(SonarMapModeDispatchSelection *)&sonar_map_grid).active_00 != 0) {
+                (*(SonarMapModeDispatchSelection *)&sonar_map_grid).saved_74 = (*(SonarMapData * *)&sonar_map_data)->active;
                 sonar_map_task->state_19 = 3;
-                (*(Fn800ED360Selection *)&sonar_map_grid).active_00 = 0;
+                (*(SonarMapModeDispatchSelection *)&sonar_map_grid).active_00 = 0;
             }
-            (*(Fn800ED360State * *)&sonar_map_data)->mode_0C = -1;
+            (*(SonarMapData * *)&sonar_map_data)->cursor_0C = -1;
             MarkSelection();
             break;
         case 1:
             script_entry_select_name(lbl_8034988C);
-            (*(Fn800ED360State * *)&sonar_map_data)->mode_0C = -1;
+            (*(SonarMapData * *)&sonar_map_data)->cursor_0C = -1;
             MarkSelection();
             break;
         case 2:
             script_entry_select_name(lbl_80349894);
-            (*(Fn800ED360State * *)&sonar_map_data)->mode_0C = -1;
+            (*(SonarMapData * *)&sonar_map_data)->cursor_0C = -1;
             MarkSelection();
             break;
         case 3:
             script_entry_select_name(lbl_8034989C);
-            if ((*(Fn800ED360State * *)&sonar_map_data) != 0 && (*(Fn800ED360Selection *)&sonar_map_grid).active_00 != 0) {
-                (*(Fn800ED360Selection *)&sonar_map_grid).saved_74 = (*(Fn800ED360State * *)&sonar_map_data)->active_0A;
+            if ((*(SonarMapData * *)&sonar_map_data) != 0 && (*(SonarMapModeDispatchSelection *)&sonar_map_grid).active_00 != 0) {
+                (*(SonarMapModeDispatchSelection *)&sonar_map_grid).saved_74 = (*(SonarMapData * *)&sonar_map_data)->active;
                 sonar_map_task->state_19 = 3;
-                (*(Fn800ED360Selection *)&sonar_map_grid).active_00 = 0;
+                (*(SonarMapModeDispatchSelection *)&sonar_map_grid).active_00 = 0;
             }
-            (*(Fn800ED360State * *)&sonar_map_data)->mode_0C = -1;
+            (*(SonarMapData * *)&sonar_map_data)->cursor_0C = -1;
             break;
         default:
-            (*(Fn800ED360State * *)&sonar_map_data)->active_0A = 0;
+            (*(SonarMapData * *)&sonar_map_data)->active = 0;
             sonar_map_task->state_19 = 1;
             break;
         }
@@ -1690,19 +1634,19 @@ static inline void start_cell_transition(int horizontal_wide, int vertical_wide,
     low_flags = (u8)flags;
     raw_flags = flags;
 
-    if ((low_flags & 4) != 0 && ((*(Fn800ED360Selection *)&sonar_map_grid).table_2C[horizontal][vertical] & 4) != 0) {
+    if ((low_flags & 4) != 0 && ((*(SonarMapModeDispatchSelection *)&sonar_map_grid).table_2C[horizontal][vertical] & 4) != 0) {
         return;
     }
-    if ((low_flags & 8) != 0 && ((*(Fn800ED360Selection *)&sonar_map_grid).table_2C[horizontal][vertical] & 8) != 0) {
+    if ((low_flags & 8) != 0 && ((*(SonarMapModeDispatchSelection *)&sonar_map_grid).table_2C[horizontal][vertical] & 8) != 0) {
         return;
     }
-    if ((low_flags & 2) != 0 && ((*(Fn800ED360Selection *)&sonar_map_grid).table_2C[horizontal][vertical] & 2) != 0) {
+    if ((low_flags & 2) != 0 && ((*(SonarMapModeDispatchSelection *)&sonar_map_grid).table_2C[horizontal][vertical] & 2) != 0) {
         return;
     }
 
     x = horizontal;
     y = vertical;
-    (*(SceneState * *)&sonar_map_data)->pending[x][y].flags = (*(Fn800ED360Selection *)&sonar_map_grid).table_2C[x][y];
+    (*(SceneState * *)&sonar_map_data)->pending[x][y].flags = (*(SonarMapModeDispatchSelection *)&sonar_map_grid).table_2C[x][y];
     (*(SceneState * *)&sonar_map_data)->pending[x][y].delay = delay + 16;
     cell = &(*(SceneState * *)&sonar_map_data)->cells[x][y];
     cell_flags = (*(SceneState * *)&sonar_map_data)->pending[x][y].flags;
@@ -1740,7 +1684,7 @@ static inline void start_cell_transition(int horizontal_wide, int vertical_wide,
 
     (*(SceneState * *)&sonar_map_data)->cells[x][y].field_1C = 0.8f;
     transition = &(*(SceneState * *)&sonar_map_data)->transitions[x][y];
-    (*(Fn800ED360Selection *)&sonar_map_grid).table_2C[x][y] |= raw_flags;
+    (*(SonarMapModeDispatchSelection *)&sonar_map_grid).table_2C[x][y] |= raw_flags;
     stepped_values_start_one(transition, 16, (u16)delay, 0.0f, 0.8f);
 }
 
@@ -1776,7 +1720,7 @@ s16 sonar_map_sprite_rects[10][4] = {
     {0x40, 0xC0, 0x78, 0x0E},
 };
 
-Fn800EC040Marker sonar_map_markers[3] = {
+SonarMapCursorExploreMarker sonar_map_markers[3] = {
     {0, 4, 7},
     {0, 1, 4},
     {0, 7, 3},

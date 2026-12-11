@@ -54,7 +54,7 @@ typedef struct DrawArg {
     f32 scale_y_18;
 } DrawArg;
 
-typedef struct Payload_80131A04 {
+typedef struct ShipGridPanelDrawCellsPayload {
     unsigned char pad_00[2];
     s8 hide_markers_02;
     s8 row_03;
@@ -64,15 +64,15 @@ typedef struct Payload_80131A04 {
     s8 markers_89[8][4];
     unsigned char pad_A9[5];
     s8 table_select_AE;
-} Payload_80131A04;
+} ShipGridPanelDrawCellsPayload;
 
-typedef struct State_80131A04 {
+typedef struct ShipGridPanelDrawCellsState {
     unsigned char pad_00[0x24];
-    Payload_80131A04 *payload_24;
+    ShipGridPanelDrawCellsPayload *payload_24;
     Resource **resources_28;
-} State_80131A04;
+} ShipGridPanelDrawCellsState;
 
-typedef struct Fn80132128Arg {
+typedef struct ShipGridPanelDrawTwoEntriesArg {
     void *list;
     f32 field_04;
     f32 field_08;
@@ -80,18 +80,18 @@ typedef struct Fn80132128Arg {
     u32 mode;
     f32 field_14;
     f32 field_18;
-} Fn80132128Arg;
+} ShipGridPanelDrawTwoEntriesArg;
 
-typedef struct Fn80132128State {
+typedef struct ShipGridPanelDrawTwoEntriesState {
     unsigned char pad_00[0x30];
     void **resources_28;
-} Fn80132128State;
+} ShipGridPanelDrawTwoEntriesState;
 
 typedef struct {
     char unknown_00[0x24];
     s8 *data;
     void **resources;
-} State_801321DC;
+} ShipGridPanelResetSlotsState;
 
 typedef struct {
     s8 first, second, third, value;
@@ -241,8 +241,8 @@ void ship_grid_panel_draw_cells(void)
     s8 layer;
 
     {
-        State_80131A04 *state = (*(State_80131A04 * *)&ship_choice_grid);
-        Payload_80131A04 *payload = state->payload_24;
+        ShipGridPanelDrawCellsState *state = (*(ShipGridPanelDrawCellsState * *)&ship_choice_grid);
+        ShipGridPanelDrawCellsPayload *payload = state->payload_24;
         Resource **resources = state->resources_28;
 
         base_x = 0.0001f *
@@ -252,11 +252,11 @@ void ship_grid_panel_draw_cells(void)
             (0.54f * payload->direction_08) / 15.0f;
     }
 
-    if ((*(State_80131A04 * *)&ship_choice_grid)->payload_24->phase_04 < 0.16f ||
-        0.7f < (*(State_80131A04 * *)&ship_choice_grid)->payload_24->phase_04) {
-        (*(State_80131A04 * *)&ship_choice_grid)->payload_24->direction_08 *= -1;
-        (*(State_80131A04 * *)&ship_choice_grid)->payload_24->phase_04 +=
-            (0.54f * (*(State_80131A04 * *)&ship_choice_grid)->payload_24->direction_08) /
+    if ((*(ShipGridPanelDrawCellsState * *)&ship_choice_grid)->payload_24->phase_04 < 0.16f ||
+        0.7f < (*(ShipGridPanelDrawCellsState * *)&ship_choice_grid)->payload_24->phase_04) {
+        (*(ShipGridPanelDrawCellsState * *)&ship_choice_grid)->payload_24->direction_08 *= -1;
+        (*(ShipGridPanelDrawCellsState * *)&ship_choice_grid)->payload_24->phase_04 +=
+            (0.54f * (*(ShipGridPanelDrawCellsState * *)&ship_choice_grid)->payload_24->direction_08) /
             15.0f;
     }
 
@@ -264,10 +264,10 @@ void ship_grid_panel_draw_cells(void)
 
     for (row = 0; row < 8; row++) {
         for (column = 0; column < 4; column++) {
-            s8 marker = (*(State_80131A04 * *)&ship_choice_grid)->payload_24->markers_89[row][column];
+            s8 marker = (*(ShipGridPanelDrawCellsState * *)&ship_choice_grid)->payload_24->markers_89[row][column];
 
             for (layer = 0; layer < 4; layer++) {
-                s8 cell = (*(State_80131A04 * *)&ship_choice_grid)->payload_24->cells_09[row][column][layer];
+                s8 cell = (*(ShipGridPanelDrawCellsState * *)&ship_choice_grid)->payload_24->cells_09[row][column][layer];
                 Resource *resource;
 
                 if (cell == -1) {
@@ -337,7 +337,7 @@ void ship_grid_panel_draw_cells(void)
                     break;
                 case 0:
                     color = 0xB4808040;
-                    phase = (*(State_80131A04 * *)&ship_choice_grid)->payload_24->phase_04;
+                    phase = (*(ShipGridPanelDrawCellsState * *)&ship_choice_grid)->payload_24->phase_04;
                     break;
                 default:
                     color = 2;
@@ -360,10 +360,10 @@ void ship_grid_panel_draw_cells(void)
         }
     }
 
-    if ((*(State_80131A04 * *)&ship_choice_grid)->payload_24->hide_markers_02 == 0) {
+    if ((*(ShipGridPanelDrawCellsState * *)&ship_choice_grid)->payload_24->hide_markers_02 == 0) {
         Resource *resource;
 
-        if ((*(State_80131A04 * *)&ship_choice_grid)->payload_24->table_select_AE == 3) {
+        if ((*(ShipGridPanelDrawCellsState * *)&ship_choice_grid)->payload_24->table_select_AE == 3) {
             resource = sprite_file_find_group(ship_hud_sprites2, 0x6F);
         } else {
             resource = sprite_file_find_group(ship_hud_sprites3, 0x6F);
@@ -374,7 +374,7 @@ void ship_grid_panel_draw_cells(void)
 
             resource->x_14 = 235.0f;
             resource->y_18 =
-                (f32)((*(State_80131A04 * *)&ship_choice_grid)->payload_24->row_03 * 25 + 114);
+                (f32)((*(ShipGridPanelDrawCellsState * *)&ship_choice_grid)->payload_24->row_03 * 25 + 114);
             arg.resource_00 = resource;
             arg.x_04 = depth;
             arg.y_08 = one;
@@ -386,9 +386,9 @@ void ship_grid_panel_draw_cells(void)
         }
 
         {
-            f32 phase = (*(State_80131A04 * *)&ship_choice_grid)->payload_24->phase_04;
+            f32 phase = (*(ShipGridPanelDrawCellsState * *)&ship_choice_grid)->payload_24->phase_04;
 
-            if ((*(State_80131A04 * *)&ship_choice_grid)->payload_24->table_select_AE == 3) {
+            if ((*(ShipGridPanelDrawCellsState * *)&ship_choice_grid)->payload_24->table_select_AE == 3) {
                 resource = sprite_file_find_group(ship_hud_sprites2, 0x70);
             } else {
                 resource = sprite_file_find_group(ship_hud_sprites3, 0x70);
@@ -400,7 +400,7 @@ void ship_grid_panel_draw_cells(void)
 
                 resource->x_14 = 230.0f;
                 resource->y_18 =
-                    (f32)((*(State_80131A04 * *)&ship_choice_grid)->payload_24->row_03 * 25 + 109);
+                    (f32)((*(ShipGridPanelDrawCellsState * *)&ship_choice_grid)->payload_24->row_03 * 25 + 109);
                 arg.resource_00 = resource;
                 arg.x_04 = depth;
                 arg.y_08 = one;
@@ -428,10 +428,10 @@ void ship_grid_panel_draw_cells(void)
  */
 void ship_grid_panel_draw_two_entries(void) {
     s32 i;
-    Fn80132128Arg arg;
+    ShipGridPanelDrawTwoEntriesArg arg;
 
     for (i = 0; i < 2; i++) {
-        arg.list = (*(Fn80132128State * *)&ship_choice_grid)->resources_28[i];
+        arg.list = (*(ShipGridPanelDrawTwoEntriesState * *)&ship_choice_grid)->resources_28[i];
         arg.field_04 = -1.2f;
         arg.field_08 = 1.0f;
         arg.flags = 0;
@@ -446,16 +446,16 @@ void ship_grid_panel_draw_two_entries(void) {
 
 /* Reset grid slots, command defaults, and the selected resource pair. */
 static inline void set_command(Defaults *command) {
-    (*(State_801321DC * *)&ship_choice_grid)->data[0xa9] = command->first;
-    (*(State_801321DC * *)&ship_choice_grid)->data[0xaa] = command->second;
-    (*(State_801321DC * *)&ship_choice_grid)->data[0xab] = command->third;
-    (*(State_801321DC * *)&ship_choice_grid)->data[0xac] = command->value;
+    (*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->data[0xa9] = command->first;
+    (*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->data[0xaa] = command->second;
+    (*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->data[0xab] = command->third;
+    (*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->data[0xac] = command->value;
 }
 static inline void set_slot(SlotCommand *command) {
     s8 row = command->row, column = command->column, slot = command->slot;
-    Table *table = (Table *)(*(State_801321DC * *)&ship_choice_grid)->data;
+    Table *table = (Table *)(*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->data;
     table->slots[row][column][slot] = command->value;
-    table = (Table *)(*(State_801321DC * *)&ship_choice_grid)->data;
+    table = (Table *)(*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->data;
     table->rows[row][column] = command->row_value;
 }
 
@@ -474,26 +474,26 @@ void ship_grid_panel_reset_slots(void) {
                 slot_command.row_value = -1;
                 set_slot(&slot_command);
             }
-    (*(State_801321DC * *)&ship_choice_grid)->data[2] = 0;
-    (*(State_801321DC * *)&ship_choice_grid)->data[3] = 0;
-    *(float *)((*(State_801321DC * *)&ship_choice_grid)->data + 4) = 0.7f;
-    (*(State_801321DC * *)&ship_choice_grid)->data[8] = -1;
-    (*(State_801321DC * *)&ship_choice_grid)->data[0x29] = 0;
-    (*(State_801321DC * *)&ship_choice_grid)->data[0x91] = 0;
-    (*(State_801321DC * *)&ship_choice_grid)->data[0xd] = 4;
-    (*(State_801321DC * *)&ship_choice_grid)->data[0x8a] = 1;
-    (*(State_801321DC * *)&ship_choice_grid)->data[0x21] = 10;
-    (*(State_801321DC * *)&ship_choice_grid)->data[0x8f] = 2;
+    (*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->data[2] = 0;
+    (*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->data[3] = 0;
+    *(float *)((*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->data + 4) = 0.7f;
+    (*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->data[8] = -1;
+    (*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->data[0x29] = 0;
+    (*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->data[0x91] = 0;
+    (*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->data[0xd] = 4;
+    (*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->data[0x8a] = 1;
+    (*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->data[0x21] = 10;
+    (*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->data[0x8f] = 2;
     command->first = command->second = command->third = 0;
     command->value = -1;
     set_command(command);
-    (*(State_801321DC * *)&ship_choice_grid)->data[0xad] = 0;
-    if (((*(State_801321DC * *)&ship_choice_grid)->data[0xae] = party_derived_stats[0x2d4]) == 3) {
-        (*(State_801321DC * *)&ship_choice_grid)->resources[0] = sprite_file_find_group(ship_hud_sprites2, 0x52);
-        (*(State_801321DC * *)&ship_choice_grid)->resources[1] = sprite_file_find_group(ship_hud_sprites2, 0x53);
+    (*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->data[0xad] = 0;
+    if (((*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->data[0xae] = party_derived_stats[0x2d4]) == 3) {
+        (*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->resources[0] = sprite_file_find_group(ship_hud_sprites2, 0x52);
+        (*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->resources[1] = sprite_file_find_group(ship_hud_sprites2, 0x53);
     } else {
-        (*(State_801321DC * *)&ship_choice_grid)->resources[0] = sprite_file_find_group(ship_hud_sprites3, 0x52);
-        (*(State_801321DC * *)&ship_choice_grid)->resources[1] = sprite_file_find_group(ship_hud_sprites3, 0x53);
+        (*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->resources[0] = sprite_file_find_group(ship_hud_sprites3, 0x52);
+        (*(ShipGridPanelResetSlotsState * *)&ship_choice_grid)->resources[1] = sprite_file_find_group(ship_hud_sprites3, 0x53);
     }
 }
 

@@ -17,37 +17,21 @@ typedef signed short s16;
 typedef float f32;
 typedef signed char s8;
 
-typedef struct Fn80186908Pair {
+typedef struct ItemPanelSetupOneGroupStatePair {
     float first_00;
     float second_04;
-} Fn80186908Pair;
+} ItemPanelSetupOneGroupStatePair;
 
-typedef struct Fn80186908State {
-    float field_00;
-    float field_04;
-    u32 field_08;
-    u32 field_0C;
-    float field_10;
-    float field_14;
-    float field_18;
-    float field_1C;
-    char pad_20[0x18];
-    GuestPtr field_38;
-    GuestPtr field_3C;
-    char pad_40[4];
-    u32 field_44;
-} Fn80186908State;
-
-typedef struct Fn801869B8Pair {
+typedef struct SkillTableCopyPairsPair {
     s32 first;
     s32 second;
-} Fn801869B8Pair;
+} SkillTableCopyPairsPair;
 
-typedef struct Fn801869B8State {
-    Fn801869B8Pair entries[11];
+typedef struct SkillTableCopyPairsState {
+    SkillTableCopyPairsPair entries[11];
     u32 mask_first;
     u32 mask_second;
-} Fn801869B8State;
+} SkillTableCopyPairsState;
 
 typedef struct Child {
     s32 pad_00;
@@ -65,10 +49,10 @@ typedef struct OutputRecord {
     GuestPtr descriptor; /* unsigned char (*)[0x2C] */
 } OutputRecord;
 
-typedef struct Fn80186E4CChild {
+typedef struct ItemPanelRunNodeChild {
     char state0;
     signed char state1;
-} Fn80186E4CChild;
+} ItemPanelRunNodeChild;
 
 typedef struct Sprite {
     u8 pad_00[0x14];
@@ -99,14 +83,11 @@ typedef struct DisplayState {
     GuestPtr entry_08;
 } DisplayState;
 
-typedef enum Bool80186F58 {
+typedef enum ItemPanelDrawBool {
     FALSE_80186F58,
     TRUE_80186F58
-} Bool80186F58;
+} ItemPanelDrawBool;
 
-_Static_assert(__builtin_offsetof(Fn80186908State, field_38) == 0x38, "the second layer is retail +0x38 (MenuDraw)");
-_Static_assert(__builtin_offsetof(Fn80186908State, field_44) == 0x44, "the draw group is retail +0x44 (MenuDraw)");
-_Static_assert(sizeof(Fn80186908State) == 0x48, "the draw state keeps its retail 0x48 bytes");
 _Static_assert(sizeof(OutputRecord) == 0x0C, "the output record is 0x0C retail bytes");
 _Static_assert(sizeof(Resource) == 0x1C, "a sprite group is 0x1C bytes (sprite.h)");
 _Static_assert(sizeof(Entry) == 0x2C, "a descriptor row of lbl_803072E8 is 0x2C bytes");
@@ -137,11 +118,11 @@ extern void panel_record_set_target(PanelRecord *record, float arg1, float arg2)
 extern void menu_node_draw_sprite_layers(void *payload);
 extern void node_panel_record_step(PanelRecord *payload);
 extern void menu_node_free_record(void *payload);
-extern void menu_draw_state_allocate_layers(Fn80186908State* state, int first, int second, int third);
+extern void menu_draw_state_allocate_layers(MenuDraw* state, int first, int second, int third);
 extern void menu_draw_eight_digit_number(s32 value, u32 color, s8 style, f32 x, f32 y, f32 depth);
 extern void panel_record_update_corners(PanelRecord *payload);
 extern void sprite_group_draw_quads_state2_default(Resource *resource, f32 depth, f32 scale, f32 scale_x, f32 scale_y, u32 arg0, u32 arg1, s32 flag);
-extern void sprite_group_emit_menu_fourth(Resource *resource, f32 depth, f32 scale, f32 scale_x, f32 scale_y, u32 arg0, u32 arg1);
+extern void sprite_group_emit_menu_fourth(Resource *resource, f32 depth, f32 scale, f32 scale_x, f32 scale_y, u32 arg0, u32 amount);
 extern void* sprite_file_find_group(void* owner, u32 index);
 extern void *text_queue_at_position(s16 x, s16 y, const char *text);
 extern void text_style_set_depth(f32 value);
@@ -151,8 +132,8 @@ extern void text_colour_stack_pop(s32 amount);
 extern void text_colour_stack_push(void);
 
 void item_panel_run_type_66_node(SkiesTask *arg0);
-void item_panel_setup_one_group_state(Fn80186908State* state);
-void skill_table_copy_pairs(Fn801869B8State *state, Fn801869B8Pair *source);
+void item_panel_setup_one_group_state(MenuDraw* state);
+void skill_table_copy_pairs(SkillTableCopyPairsState *state, SkillTableCopyPairsPair *source);
 void item_panel_run_list_node(SkiesTask *arg0);
 void item_panel_draw_crew_roles(int x_wide, int y_wide, s32 entries[][2]);
 void item_panel_setup_grouped_state(MenuDraw* s);
@@ -232,24 +213,24 @@ void item_panel_run_type_66_node(SkiesTask *arg0) {
  * the second layer's word 0 with the pair (lbl_8034B2A0, lbl_8034B2A4) and clears +0x44.
  */
 
-void item_panel_setup_one_group_state(Fn80186908State* state) {
+void item_panel_setup_one_group_state(MenuDraw* state) {
     u32 value;
 
-    state->field_00 = -3940.0f;
-    state->field_04 = 0.0f;
+    state->depth = -3940.0f;
+    state->auxiliary_04 = 0.0f;
     state->field_10 = 1.0f;
     state->field_14 = 1.0f;
     state->field_18 = 1.0f;
     state->field_1C = 0.0f;
-    state->field_08 = 1;
-    state->field_0C = 0;
+    state->mode = 1;
+    state->render_flags = 0;
 
     value = GUEST(sprite_file_find_group(field_menu_sprites3, 0x4C));
     menu_draw_state_allocate_layers(state, 0, 1, 0);
-    *(u32*)HOST(state->field_38) = value;
-    ((Fn80186908Pair*)HOST(state->field_3C))->first_00 = 36.0f;
-    ((Fn80186908Pair*)HOST(state->field_3C))->second_04 = 31.0f;
-    state->field_44 = 0;
+    *(u32*)HOST(state->second.groups) = value;
+    ((ItemPanelSetupOneGroupStatePair*)HOST(state->second.offsets))->first_00 = 36.0f;
+    ((ItemPanelSetupOneGroupStatePair*)HOST(state->second.offsets))->second_04 = 31.0f;
+    state->group = 0;
 }
 
 /* --- 0x801869B8: copy a skill table and mark its filled entries --- */
@@ -264,7 +245,7 @@ void item_panel_setup_one_group_state(Fn80186908State* state) {
  * Side effects: writes the table and the masks.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void skill_table_copy_pairs(Fn801869B8State *state, Fn801869B8Pair *source) {
+void skill_table_copy_pairs(SkillTableCopyPairsState *state, SkillTableCopyPairsPair *source) {
     s32 i;
     u32 bit;
 
@@ -490,8 +471,8 @@ void menu_output_record_init(OutputRecord* output, int value_wide, int index_wid
 void item_panel_run_node(SkiesTask *arg0) {
     SkiesTask *self = arg0;
     PanelRecord *panel = &MENU_PAYLOAD(self)->panel;
-    Fn80186E4CChild *child =
-        (Fn80186E4CChild *)HOST(MENU_PAYLOAD(self)->kind_data);
+    ItemPanelRunNodeChild *child =
+        (ItemPanelRunNodeChild *)HOST(MENU_PAYLOAD(self)->kind_data);
 
     if (reset_in_progress != 0) {
         self->state = 0xff;
@@ -570,7 +551,7 @@ void item_panel_draw(MenuPayload *payload)
     Resource *icon = 0;
     Resource *frame;
     s16 member;
-    Bool80186F58 found;
+    ItemPanelDrawBool found;
     CharacterRecord *record;
     s16 x = payload->panel.top_right_x;
     s16 y = payload->panel.top_right_y;

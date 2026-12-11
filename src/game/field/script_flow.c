@@ -9,6 +9,8 @@
 #include "magic_record.h"
 #include "item_record.h"
 #include "game_progress.h"
+#include "vec3f.h"
+#include "field_puzzle_message_block.h"
 
 typedef signed char s8;
 typedef unsigned char u8;
@@ -18,23 +20,14 @@ typedef unsigned int u32;
 typedef float f32;
 typedef unsigned short u16;
 
-typedef struct Fn801F5468Sub {
+typedef struct ScriptCmdParticleRequestSub {
     char pad_00[0x1C];
     GuestPtr field_1C; /* vertices */
     GuestPtr field_20; /* particles */
     char pad_24[0x64];
-} Fn801F5468Sub;
+} ScriptCmdParticleRequestSub;
 
-typedef struct Fn801F5468Obj {
-    u32 kind;
-    char pad_04[0x14];
-    u16 count;
-    char pad_1A[0x2];
-    GuestPtr sub;
-    char pad_20[0x24];
-} Fn801F5468Obj;
-
-typedef struct Fn801F5468State {
+typedef struct ScriptCmdParticleRequestState {
     char pad_00[0x8];
     s32 field_08;
     char pad_0C[0x4];
@@ -46,38 +39,38 @@ typedef struct Fn801F5468State {
     s32 field_28;
     s32 field_2C;
     unsigned int obj /* guest address: Fn801F5468Obj * */;
-} Fn801F5468State;
+} ScriptCmdParticleRequestState;
 
-typedef struct Fn801F570CState {
+typedef struct ScriptCmdWaitTicksState {
     char pad_0[0x4];
     s32 field_04;
     char pad_8[0x14];
     GuestPtr cursor;
-} Fn801F570CState;
+} ScriptCmdWaitTicksState;
 
-typedef struct Fn801F57F8State {
+typedef struct ScriptCmdRegisterPayloadState {
     char pad_0[0x1c];
     GuestPtr cursor;
-} Fn801F57F8State;
+} ScriptCmdRegisterPayloadState;
 
 typedef struct ParserState {
     u8 pad_00[0x1C];
     GuestPtr cursor_1C;
 } ParserState;
 
-typedef struct Fn801F5BB4State {
+typedef struct ScriptCmdEndTickState {
     u8 pad_00[4];
     int field_04;
     u8 pad_08[0x14];
     GuestPtr cursor_1C;
-} Fn801F5BB4State;
+} ScriptCmdEndTickState;
 
-typedef struct ParserState801F5BD0 {
+typedef struct ScriptCmdReturnParserState {
     u32 fields_00[7];
     u32 cursor;
-} ParserState801F5BD0;
+} ScriptCmdReturnParserState;
 
-typedef struct BattleRouteState801F5BD0 {
+typedef struct ScriptCmdReturnBattleRouteState {
     unsigned char pad_0000[0xA];
     s16 field_000A;
     unsigned char pad_000C[0x1868];
@@ -85,7 +78,7 @@ typedef struct BattleRouteState801F5BD0 {
     unsigned char pad_1878[2];
     s16 return_depth_187A;
     u32 return_cursors[0x21];
-} BattleRouteState801F5BD0;
+} ScriptCmdReturnBattleRouteState;
 
 typedef struct BattleRouteState {
     u8 pad_0000[0x187A];
@@ -93,20 +86,20 @@ typedef struct BattleRouteState {
     GuestPtr return_cursors_187C[0x21];
 } BattleRouteState;
 
-typedef struct Fn801F5CCCStream {
+typedef struct ScriptCmdGotoStream {
     u8 padding_00[0x1C];
     GuestPtr cursor_1C;
-} Fn801F5CCCStream;
+} ScriptCmdGotoStream;
 
-typedef struct BattleRouteState_801F5D08 {
+typedef struct ScriptCmdSetRouteFloatBattleRouteState {
     u8 pad_0000[0x1674];
     f32 values_1674[1];
-} BattleRouteState_801F5D08;
+} ScriptCmdSetRouteFloatBattleRouteState;
 
-typedef struct BattleRouteState_801F5D7C {
+typedef struct ScriptCmdSetBattleSettingBattleRouteState {
     u8 pad_0000[0x1544];
     s32 values_1544[2];
-} BattleRouteState_801F5D7C;
+} ScriptCmdSetBattleSettingBattleRouteState;
 
 typedef struct StreamState {
     unsigned char pad[0x1C];
@@ -119,22 +112,22 @@ typedef struct ScriptVariables {
     f32 values_1674[1];
 } ScriptVariables;
 
-typedef struct Fn801F6EC8Entry {
+typedef struct ScriptSlotFindByIdEntry {
     s32 active;
     s32 identifier;
-} Fn801F6EC8Entry;
+} ScriptSlotFindByIdEntry;
 
-typedef struct Fn801F6EC8Global {
+typedef struct ScriptSlotFindByIdGlobal {
     u8 pad_00[0x18];
-    Fn801F6EC8Entry entries[0x100];
-} Fn801F6EC8Global;
+    ScriptSlotFindByIdEntry entries[0x100];
+} ScriptSlotFindByIdGlobal;
 
-typedef struct Fn801F6FC8Global {
+typedef struct ScriptSlotReserveGlobal {
     u8 pad_00[0x18];
-    Fn801F6EC8Entry slots[0x100];
-} Fn801F6FC8Global;
+    ScriptSlotFindByIdEntry slots[0x100];
+} ScriptSlotReserveGlobal;
 
-typedef struct Fn801F72F8Scene {
+typedef struct FieldScriptSceneTeardownScene {
     GuestPtr model_00;
     u8 pad_04[4];
     s16 cursor_08;
@@ -157,73 +150,67 @@ typedef struct Fn801F72F8Scene {
     s32 mask_15D0;
     u8 pad_15D4[0x191C - 0x15D4];
     s32 flag_191C;
-} Fn801F72F8Scene;
+} FieldScriptSceneTeardownScene;
 
-typedef struct Fn801F72F8Runtime {
+typedef struct FieldScriptSceneTeardownRuntime {
     u8 pad_00[0x80];
     u32 flags_80;
     u32 flags_84;
     u32 flags_88;
     u8 pad_8C[0xE8 - 0x8C];
     s32 counters_E8[6];
-} Fn801F72F8Runtime;
+} FieldScriptSceneTeardownRuntime;
 
-typedef struct Fn801F72F8State {
+typedef struct FieldScriptSceneTeardownState {
     u8 pad_00[0x80];
     u8 slots_80[128];
-} Fn801F72F8State;
+} FieldScriptSceneTeardownState;
 
-typedef struct Fn801F7500Pair {
+typedef struct ScriptCameraPathFreePair {
     void *first;
     void *second;
-} Fn801F7500Pair;
+} ScriptCameraPathFreePair;
 
-typedef struct Fn801F7500Object {
+typedef struct ScriptCameraPathFreeObject {
     u32 count;
     u32 field_04;
     void *field_08;
     void **field_0C;
-    Fn801F7500Pair *field_10;
+    ScriptCameraPathFreePair *field_10;
     void **field_14;
-    Fn801F7500Pair *field_18;
+    ScriptCameraPathFreePair *field_18;
     void *field_1C;
-} Fn801F7500Object;
+} ScriptCameraPathFreeObject;
 
-typedef struct Fn801F773CVector {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn801F773CVector;
+typedef struct ScriptCameraPathAdvancePair {
+    Vec3f *vectors[2];
+} ScriptCameraPathAdvancePair;
 
-typedef struct Fn801F773CPair {
-    Fn801F773CVector *vectors[2];
-} Fn801F773CPair;
-
-typedef struct Fn801F773CState {
+typedef struct ScriptCameraPathAdvanceState {
     u32 count;
     u32 index;
     s32 *times;
-    Fn801F773CVector **first;
-    Fn801F773CPair *second;
-    Fn801F773CVector **third;
-    Fn801F773CPair *fourth;
+    Vec3f **first;
+    ScriptCameraPathAdvancePair *second;
+    Vec3f **third;
+    ScriptCameraPathAdvancePair *fourth;
     f32 *angles;
-} Fn801F773CState;
+} ScriptCameraPathAdvanceState;
 
-typedef struct Fn801F773CGlobal {
+typedef struct ScriptCameraPathAdvanceGlobal {
     u8 pad_0000[0x18FC];
-    Fn801F773CVector vector_18FC;
+    Vec3f vector_18FC;
     s32 angles_1908[3];
     GuestPtr state_1914;
     s32 time_1918;
-} Fn801F773CGlobal;
+} ScriptCameraPathAdvanceGlobal;
 
-typedef struct Fn801F7958Pair {
+typedef struct FieldScriptRuntimeInitPair {
     s32 field_00;
     s32 field_04;
-} Fn801F7958Pair;
+} FieldScriptRuntimeInitPair;
 
-typedef struct Fn801F7958Global {
+typedef struct FieldScriptRuntimeInitGlobal {
     u32 field_00;
     GuestPtr field_04;
     u8 pad_08[2];
@@ -231,7 +218,7 @@ typedef struct Fn801F7958Global {
     u32 field_0C;
     GuestPtr field_10;
     GuestPtr field_14;
-    Fn801F7958Pair slots[0x100];
+    FieldScriptRuntimeInitPair slots[0x100];
     u32 field_818;
     u8 pad_81C[0x1058];
     u32 field_1874;
@@ -239,12 +226,12 @@ typedef struct Fn801F7958Global {
     u16 field_187A;
     u8 pad_187C_tail[0x98];
     GuestPtr field_1914;
-} Fn801F7958Global;
+} FieldScriptRuntimeInitGlobal;
 
-typedef struct BattleRouteState_801F7B04 {
+typedef struct ScriptSetVariable15BattleRouteState {
     u8 pad_0000[0x1580];
     s32 field_1580;
-} BattleRouteState_801F7B04;
+} ScriptSetVariable15BattleRouteState;
 
 typedef struct State {
     u8 pad_00[4];
@@ -255,25 +242,24 @@ typedef struct State {
     GuestPtr name;
 } State;
 
-typedef struct Fn801F7C18State {
+typedef struct ScriptCmdDispatchResourceState {
     u8 pad_00[0x1c];
     GuestPtr cursor_1C;
-} Fn801F7C18State;
+} ScriptCmdDispatchResourceState;
 
-_Static_assert(sizeof(Fn801F5468Sub) == 0x88, "the effect state is 0x88 retail bytes");
-_Static_assert(sizeof(Fn801F5468Obj) == 0x44, "the request block is 0x44 retail bytes");
-_Static_assert(sizeof(Fn801F570CState) == 0x20, "the task record cursor is at +0x1C");
-_Static_assert(sizeof(Fn801F57F8State) == 0x20, "the task record cursor is at +0x1C");
+_Static_assert(sizeof(ScriptCmdParticleRequestSub) == 0x88, "the effect state is 0x88 retail bytes");
+_Static_assert(sizeof(ScriptCmdWaitTicksState) == 0x20, "the task record cursor is at +0x1C");
+_Static_assert(sizeof(ScriptCmdRegisterPayloadState) == 0x20, "the task record cursor is at +0x1C");
 _Static_assert(sizeof(ParserState) == 0x20, "the task record cursor is at +0x1C");
-_Static_assert(sizeof(Fn801F5BB4State) == 0x20, "the task record cursor is at +0x1C");
+_Static_assert(sizeof(ScriptCmdEndTickState) == 0x20, "the task record cursor is at +0x1C");
 _Static_assert(sizeof(BattleRouteState) == 0x1900, "the return stack ends at field_script_state+0x1900");
-_Static_assert(sizeof(Fn801F5CCCStream) == 0x20, "the task record cursor is at +0x1C");
+_Static_assert(sizeof(ScriptCmdGotoStream) == 0x20, "the task record cursor is at +0x1C");
 _Static_assert(sizeof(StreamState) == 0x20, "the task record cursor is at +0x1C");
-_Static_assert(sizeof(Fn801F72F8Scene) == 0x1920, "field_script_state is 0x1920 bytes");
-_Static_assert(sizeof(Fn801F773CGlobal) == 0x191C, "the camera fields end at field_script_state+0x191C");
-_Static_assert(sizeof(Fn801F7958Global) == 0x1918, "the runtime fields end at field_script_state+0x1918");
+_Static_assert(sizeof(FieldScriptSceneTeardownScene) == 0x1920, "field_script_state is 0x1920 bytes");
+_Static_assert(sizeof(ScriptCameraPathAdvanceGlobal) == 0x191C, "the camera fields end at field_script_state+0x191C");
+_Static_assert(sizeof(FieldScriptRuntimeInitGlobal) == 0x1918, "the runtime fields end at field_script_state+0x1918");
 _Static_assert(sizeof(State) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn801F7C18State) == 0x20, "the task record cursor is at +0x1C");
+_Static_assert(sizeof(ScriptCmdDispatchResourceState) == 0x20, "the task record cursor is at +0x1C");
 
 extern char growth_file_name[];
 extern char lbl_802D46A0[];
@@ -286,7 +272,7 @@ extern char lbl_802D47A4[];
 extern u8 ship_item_records[];
 extern u8 party_derived_stats[];
 extern s16 field_script_state[];
-extern Fn801F72F8State script_byte_variables;
+extern FieldScriptSceneTeardownState script_byte_variables;
 extern u32 event_flag_bits[];
 extern u8 growth_file[];
 extern char *sound_file_path_prefix;
@@ -317,7 +303,7 @@ extern void party_work_out_vyse_title(void);
 extern void party_refresh_summary(void);
 extern void party_member_reset_from_growth(s32 index);
 extern void inventory_take_item(int value);
-extern void inventory_add_to_list(s32 arg0, s32 arg1);
+extern void inventory_add_to_list(s32 arg0, s32 mode);
 extern void inventory_take_category0(int arg0);
 extern void inventory_add_category0(s32 arg0);
 extern void party_store_reset(void* ptr);
@@ -332,13 +318,13 @@ extern void cupil_change_form(s32 arg0);
 extern s32 inventory_owned_count(s32 arg0);
 extern s32 moonberry_owned_count(void);
 extern s32 resource_group_ids_all_status_one(s32 arg0);
-extern void script_command_post_object(Fn801F5468State *state, s32 arg1, s32 arg2, s32 arg3, s32 arg4, Fn801F5468Obj *obj);
+extern void script_command_post_object(ScriptCmdParticleRequestState *state, s32 arg1, s32 identifier, s32 arg3, s32 next_id, FieldPuzzleMessageBlock *obj);
 extern s32 script_call_queue_deferred(s32 arg0, u8 *arg1);
 extern void script_rumble_state_reset(void);
-extern void bezier_cubic_evaluate(f32 first, f32 second, Fn801F773CVector *a, Fn801F773CVector *b, Fn801F773CVector *c, Fn801F773CVector *d, Fn801F773CVector *out);
-extern void points_to_rotation(Fn801F773CVector *first, Fn801F773CVector *second, s32 *out);
+extern void bezier_cubic_evaluate(f32 first, f32 second, Vec3f *a, Vec3f *b, Vec3f *c, Vec3f *d, Vec3f *out);
+extern void points_to_rotation(Vec3f *first, Vec3f *second, s32 *out);
 extern int sound_track_none_loading(void *unused_path);
-extern void sound_track_start_loading(void *arg0);
+extern void sound_track_start_loading(void *path);
 extern void audio_stream_pump_queue(const char *path);
 extern void ship_stats_selectors_apply_shared(void);
 extern void ship_stats_entry_state_reset(void);
@@ -350,19 +336,19 @@ extern void *memcpy(void *destination, const void *source, u32 size);
 extern void *memset(void *destination, s32 value, u32 size);
 extern __SIZE_TYPE__ strlen(const char *str);
 
-s32 script_cmd_particle_request(u32 flags, Fn801F5468State *state);
-s32 script_cmd_wait_ticks(u32 flags, Fn801F570CState *state);
-s32 script_cmd_register_payload(u32 flags, Fn801F57F8State *state);
+s32 script_cmd_particle_request(u32 flags, ScriptCmdParticleRequestState *state);
+s32 script_cmd_wait_ticks(u32 flags, ScriptCmdWaitTicksState *state);
+s32 script_cmd_register_payload(u32 flags, ScriptCmdRegisterPayloadState *state);
 int script_cmd_16_stub(void);
 s32 script_cmd_take_item(s32 arg0, u8* arg1);
 s32 script_cmd_add_item(s32 arg0, u8* arg1);
 s32 script_cmd_flag_toggle(u32 unused, ParserState* state);
 s32 script_cmd_flag_clear(u32 unused, ParserState* state);
 s32 script_cmd_flag_set(u32 unused, ParserState* state);
-int script_cmd_end_tick(void* unused, Fn801F5BB4State* state);
-int script_cmd_return(void *unused, ParserState801F5BD0 *state);
+int script_cmd_end_tick(void* unused, ScriptCmdEndTickState* state);
+int script_cmd_return(void *unused, ScriptCmdReturnParserState *state);
 int script_cmd_call(void* unused, ParserState* state);
-int script_cmd_goto(void *unused, Fn801F5CCCStream *stream);
+int script_cmd_goto(void *unused, ScriptCmdGotoStream *stream);
 s32 script_cmd_set_route_float(u32 unused, ParserState* state);
 s32 script_cmd_set_battle_setting(u32 unused, ParserState* state);
 s32 script_cmd_set_indexed_byte(u32 unused, ParserState* state);
@@ -380,7 +366,7 @@ void script_camera_path_advance(void);
 s32 field_script_runtime_init(void);
 void script_set_variable15(s32 value);
 s32 script_cmd_wait_resource(u32 flags, State *state);
-s32 script_cmd_dispatch_resource(u32 flags, Fn801F7C18State *state);
+s32 script_cmd_dispatch_resource(u32 flags, ScriptCmdDispatchResourceState *state);
 int script_cmd_release_transition(u32 flags, ParserState *state);
 
 /* --- 0x801F5468: script command 175: particle-effect request --- */
@@ -418,19 +404,19 @@ int script_cmd_release_transition(u32 flags, ParserState *state);
  *   retail layout the event plays frame-aligned with Dolphin from the same save (PR #71;
  *   docs/lessons-learned.md "Play the game to find crashes no route reaches").
  */
-s32 script_cmd_particle_request(u32 flags, Fn801F5468State *state) {
+s32 script_cmd_particle_request(u32 flags, ScriptCmdParticleRequestState *state) {
     u32 local_flags;
-    Fn801F5468Obj *obj;
+    FieldPuzzleMessageBlock *obj;
     s32 value;
     u16 count;
-    Fn801F5468Sub *sub;
+    ScriptCmdParticleRequestSub *sub;
     u8 *cursor;
     char *strings;
     void *alloc;
 
     local_flags = flags & 0xffff;
     strings = lbl_802D46A0;
-    obj = ((Fn801F5468Obj *)skies_host_address(state->obj));
+    obj = ((FieldPuzzleMessageBlock *)skies_host_address(state->obj));
 
     if (local_flags & 1) {
         cursor = ((u8 *)skies_host_address(state->cursor)) + 4;
@@ -446,8 +432,8 @@ s32 script_cmd_particle_request(u32 flags, Fn801F5468State *state) {
         } else {
             value = ppc_fctiwz(script_eval_expression(&cursor));
         }
-        obj->count = value;
-        count = obj->count;
+        obj->identifier = value;
+        count = obj->identifier;
 
         if (lbl_8034C160 == *(f32 *)cursor) {
             cursor += 4;
@@ -480,8 +466,8 @@ s32 script_cmd_particle_request(u32 flags, Fn801F5468State *state) {
             if (state->retry++ >= 5) {
                 debug_print_compiled_out(strings + 0x6C, strings + 0x5C, 0x98);
             }
-        } else if (obj->kind == 2) {
-            sub = (Fn801F5468Sub *)skies_host_address(obj->sub);
+        } else if (obj->field_00 == 2) {
+            sub = (ScriptCmdParticleRequestSub *)skies_host_address(obj->sub);
             if (sub->field_1C != 0) {
                 arena_free_list0(skies_host_address(sub->field_1C));
                 sub->field_1C = 0;
@@ -498,7 +484,7 @@ s32 script_cmd_particle_request(u32 flags, Fn801F5468State *state) {
     }
 
     if (local_flags & 8) {
-        sub = (Fn801F5468Sub *)skies_host_address(obj->sub);
+        sub = (ScriptCmdParticleRequestSub *)skies_host_address(obj->sub);
         if (sub->field_1C != 0) {
             arena_free_list0(skies_host_address(sub->field_1C));
             sub->field_1C = 0;
@@ -538,7 +524,7 @@ s32 script_cmd_particle_request(u32 flags, Fn801F5468State *state) {
  * Waits N ticks: stores N in script_wait_tick_count and clears the record flags
  * (blocking); each tick counts script_wait_tick_elapsed up and finishes at N.
  */
-s32 script_cmd_wait_ticks(u32 flags, Fn801F570CState *state) {
+s32 script_cmd_wait_ticks(u32 flags, ScriptCmdWaitTicksState *state) {
     u32 local_flags;
     u8 *cursor;
     s32 count;
@@ -601,7 +587,7 @@ s32 script_cmd_wait_ticks(u32 flags, Fn801F570CState *state) {
  * Reads a value and an inline byte payload, then registers them in the
  * 0x180-entry lazy buffer (script_call_queue_deferred); logs "scptWWW: No Empty LazyBuffer".
  */
-s32 script_cmd_register_payload(u32 flags, Fn801F57F8State *state) {
+s32 script_cmd_register_payload(u32 flags, ScriptCmdRegisterPayloadState *state) {
     u8 *cursor;
     s32 value;
     u32 count;
@@ -875,7 +861,7 @@ s32 script_cmd_flag_set(u32 unused, ParserState* state) {
  * Clears the record flags and consumes the command word, which ends this
  * tick's command chain (a one-tick yield).
  */
-int script_cmd_end_tick(void* unused, Fn801F5BB4State* state) {
+int script_cmd_end_tick(void* unused, ScriptCmdEndTickState* state) {
     u8* cursor = (u8*)HOST(state->cursor_1C);
 
     state->field_04 = 0; /* record flags word */
@@ -895,9 +881,9 @@ int script_cmd_end_tick(void* unused, Fn801F5BB4State* state) {
  * Side effects: writes the cursor and the call depth.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int script_cmd_return(void *unused, ParserState801F5BD0 *state)
+int script_cmd_return(void *unused, ScriptCmdReturnParserState *state)
 {
-    BattleRouteState801F5BD0 *route = &(*(BattleRouteState801F5BD0 *)&field_script_state);
+    ScriptCmdReturnBattleRouteState *route = &(*(ScriptCmdReturnBattleRouteState *)&field_script_state);
     u32 cursor = state->cursor;
 
     if (route->return_depth_187A <= 0) {
@@ -970,7 +956,7 @@ int script_cmd_call(void* unused, ParserState* state)
  * offset's address plus the offset with its low two bits cleared. Returns 0.
  */
 
-int script_cmd_goto(void *unused, Fn801F5CCCStream *stream) {
+int script_cmd_goto(void *unused, ScriptCmdGotoStream *stream) {
     u8 *cursor;
     u32 value;
 
@@ -1009,7 +995,7 @@ s32 script_cmd_set_route_float(u32 unused, ParserState* state)
     cursor = (u8*)HOST(state->cursor_1C);
     cursor += 4;
     index = (s16)(*(u32*)cursor - 0x40000000);
-    (*(BattleRouteState_801F5D08 *)&field_script_state).values_1674[index] = script_eval_expression(&cursor);
+    (*(ScriptCmdSetRouteFloatBattleRouteState *)&field_script_state).values_1674[index] = script_eval_expression(&cursor);
     state->cursor_1C = GUEST(cursor);
 
     return 0;
@@ -1042,28 +1028,28 @@ s32 script_cmd_set_battle_setting(u32 unused, ParserState* state)
     encoded = *(f32*)cursor;
     index = (s16)(*(u32*)cursor - 0x50000000);
 
-    (*(BattleRouteState_801F5D7C *)&field_script_state).values_1544[index] =
+    (*(ScriptCmdSetBattleSettingBattleRouteState *)&field_script_state).values_1544[index] =
         3.4028235e38f == encoded
             ? (cursor += 4, 0x7FFFFFFF)
             : ppc_fctiwz(script_eval_expression(&cursor));
 
     switch (index) {
     case 1:
-        if ((*(BattleRouteState_801F5D7C *)&field_script_state).values_1544[index] > 255) {
-            (*(BattleRouteState_801F5D7C *)&field_script_state).values_1544[index] = 255;
-        } else if ((*(BattleRouteState_801F5D7C *)&field_script_state).values_1544[index] < 0) {
-            (*(BattleRouteState_801F5D7C *)&field_script_state).values_1544[index] = 0;
+        if ((*(ScriptCmdSetBattleSettingBattleRouteState *)&field_script_state).values_1544[index] > 255) {
+            (*(ScriptCmdSetBattleSettingBattleRouteState *)&field_script_state).values_1544[index] = 255;
+        } else if ((*(ScriptCmdSetBattleSettingBattleRouteState *)&field_script_state).values_1544[index] < 0) {
+            (*(ScriptCmdSetBattleSettingBattleRouteState *)&field_script_state).values_1544[index] = 0;
         }
-        game_progress.value_348 = (*(BattleRouteState_801F5D7C *)&field_script_state).values_1544[index];
+        game_progress.value_348 = (*(ScriptCmdSetBattleSettingBattleRouteState *)&field_script_state).values_1544[index];
         party_work_out_vyse_title();
         break;
     case 0:
-        if ((*(BattleRouteState_801F5D7C *)&field_script_state).values_1544[index] > 99999999) {
-            (*(BattleRouteState_801F5D7C *)&field_script_state).values_1544[index] = 99999999;
-        } else if ((*(BattleRouteState_801F5D7C *)&field_script_state).values_1544[index] < 0) {
-            (*(BattleRouteState_801F5D7C *)&field_script_state).values_1544[index] = 0;
+        if ((*(ScriptCmdSetBattleSettingBattleRouteState *)&field_script_state).values_1544[index] > 99999999) {
+            (*(ScriptCmdSetBattleSettingBattleRouteState *)&field_script_state).values_1544[index] = 99999999;
+        } else if ((*(ScriptCmdSetBattleSettingBattleRouteState *)&field_script_state).values_1544[index] < 0) {
+            (*(ScriptCmdSetBattleSettingBattleRouteState *)&field_script_state).values_1544[index] = 0;
         }
-        game_progress.gold = (*(BattleRouteState_801F5D7C *)&field_script_state).values_1544[index];
+        game_progress.gold = (*(ScriptCmdSetBattleSettingBattleRouteState *)&field_script_state).values_1544[index];
         break;
     }
 
@@ -1516,7 +1502,7 @@ s16 script_slot_find_by_id(s32 identifier)
     s32 index;
 
     for (index = 0; index < 0x100; index++) {
-        if ((*(Fn801F6EC8Global *)&field_script_state).entries[index].identifier == identifier) {
+        if ((*(ScriptSlotFindByIdGlobal *)&field_script_state).entries[index].identifier == identifier) {
             return (s16)index;
         }
     }
@@ -1540,16 +1526,16 @@ s16 script_slot_reserve(s32 identifier)
     s32 index;
 
     for (index = 0; index < 0x100; index++) {
-        if ((*(Fn801F6FC8Global *)&field_script_state).slots[index].active != 0 &&
-            (*(Fn801F6FC8Global *)&field_script_state).slots[index].identifier == identifier) {
+        if ((*(ScriptSlotReserveGlobal *)&field_script_state).slots[index].active != 0 &&
+            (*(ScriptSlotReserveGlobal *)&field_script_state).slots[index].identifier == identifier) {
             return -1;
         }
     }
 
     for (index = 0; index < 0x100; index++) {
-        if ((*(Fn801F6FC8Global *)&field_script_state).slots[index].active == 0) {
-            (*(Fn801F6FC8Global *)&field_script_state).slots[index].active = 1;
-            (*(Fn801F6FC8Global *)&field_script_state).slots[index].identifier = identifier;
+        if ((*(ScriptSlotReserveGlobal *)&field_script_state).slots[index].active == 0) {
+            (*(ScriptSlotReserveGlobal *)&field_script_state).slots[index].active = 1;
+            (*(ScriptSlotReserveGlobal *)&field_script_state).slots[index].identifier = identifier;
             return (s16)index;
         }
     }
@@ -1574,6 +1560,8 @@ s16 script_slot_reserve(s32 identifier)
  * With --scripts, a script that has Lua loads from it instead (decision 0024): the disc's
  * file is still read, then skies_field_script_compiled's bytes, in the disc's format, take
  * the staging block's place, in a block of their own rounded size.
+ * With --quick-moonfish, skies_field_script_patched's bytes then take their place the same
+ * way for Doc's feeding scene (docs/quick-move.md).
  *
  * Releases the previous body, then reads the package named `path` into a staging block
  * of its rounded size (a size of 0 is reported). The count at +8 goes to +0x824; when
@@ -1627,6 +1615,16 @@ s32 field_script_load(const char *path)
         /* --scripts: the script's Lua, compiled, in place of the disc's bytes (decision
          * 0024, field_hook.c); the disc's file was still read, so the load takes as long. */
         compiled = skies_field_script_compiled(path, &length);
+        if (compiled != 0) {
+            arena_free_list0(cursor);
+            aligned_size = (length + 0x1F) & ~0x1F;
+            cursor = arena_allocate_counted_list0(1, aligned_size);
+            memset(cursor, 0, aligned_size);
+            memcpy(cursor, compiled, length);
+        }
+        /* --quick-moonfish: a built-in change to the bytes about to load (Doc's feeding
+         * scene, docs/quick-move.md), placed the same way. */
+        compiled = skies_field_script_patched(path, cursor, &length);
         if (compiled != 0) {
             arena_free_list0(cursor);
             aligned_size = (length + 0x1F) & ~0x1F;
@@ -1697,45 +1695,45 @@ s32 field_script_scene_teardown(void)
     screen_transition_release_and_clear();
     script_rumble_state_reset();
     script_camera_path_free();
-    (*(Fn801F72F8Scene *)&field_script_state).flag_191C = 0;
-    if ((*(Fn801F72F8Scene *)&field_script_state).model_00 != 0) {
-        arena_free_list0(HOST((*(Fn801F72F8Scene *)&field_script_state).model_00));
-        (*(Fn801F72F8Scene *)&field_script_state).model_00 = 0;
+    (*(FieldScriptSceneTeardownScene *)&field_script_state).flag_191C = 0;
+    if ((*(FieldScriptSceneTeardownScene *)&field_script_state).model_00 != 0) {
+        arena_free_list0(HOST((*(FieldScriptSceneTeardownScene *)&field_script_state).model_00));
+        (*(FieldScriptSceneTeardownScene *)&field_script_state).model_00 = 0;
     }
-    if ((*(Fn801F72F8Scene *)&field_script_state).model_820 != 0) {
-        arena_free_list0(HOST((*(Fn801F72F8Scene *)&field_script_state).model_820));
-        (*(Fn801F72F8Scene *)&field_script_state).model_820 = 0;
+    if ((*(FieldScriptSceneTeardownScene *)&field_script_state).model_820 != 0) {
+        arena_free_list0(HOST((*(FieldScriptSceneTeardownScene *)&field_script_state).model_820));
+        (*(FieldScriptSceneTeardownScene *)&field_script_state).model_820 = 0;
     }
-    (*(Fn801F72F8Scene *)&field_script_state).state_824 = 0;
-    (*(Fn801F72F8Scene *)&field_script_state).cursor_08 = 0;
-    (*(Fn801F72F8Scene *)&field_script_state).cursor_0A = 0;
-    if ((*(Fn801F72F8Scene *)&field_script_state).model_10 != 0) {
-        arena_free_list0(HOST((*(Fn801F72F8Scene *)&field_script_state).model_10));
-        (*(Fn801F72F8Scene *)&field_script_state).model_10 = 0;
+    (*(FieldScriptSceneTeardownScene *)&field_script_state).state_824 = 0;
+    (*(FieldScriptSceneTeardownScene *)&field_script_state).cursor_08 = 0;
+    (*(FieldScriptSceneTeardownScene *)&field_script_state).cursor_0A = 0;
+    if ((*(FieldScriptSceneTeardownScene *)&field_script_state).model_10 != 0) {
+        arena_free_list0(HOST((*(FieldScriptSceneTeardownScene *)&field_script_state).model_10));
+        (*(FieldScriptSceneTeardownScene *)&field_script_state).model_10 = 0;
     }
-    (*(Fn801F72F8Scene *)&field_script_state).level_1548 = game_progress.value_348;
+    (*(FieldScriptSceneTeardownScene *)&field_script_state).level_1548 = game_progress.value_348;
     if (field_left_for_stage != 0) {
-        (*(Fn801F72F8Scene *)&field_script_state).mask_156C = 0xFFFF;
-        (*(Fn801F72F8Scene *)&field_script_state).mask_15D0 = 0xFFFE;
-        (*(Fn801F72F8Scene *)&field_script_state).zero_1578 = 0;
-        (*(Fn801F72F8Scene *)&field_script_state).zero_1574 = 0;
-        (*(Fn801F72F8Scene *)&field_script_state).zero_1570 = 0;
-        (*(Fn801F72F8Scene *)&field_script_state).zero_1568 = 0;
-        (*(Fn801F72F8Scene *)&field_script_state).zero_1564 = 0;
-        (*(Fn801F72F8Runtime *)&event_flag_bits).counters_E8[0] = 0;
-        (*(Fn801F72F8Runtime *)&event_flag_bits).counters_E8[1] = 0;
-        (*(Fn801F72F8Runtime *)&event_flag_bits).counters_E8[2] = 0;
-        (*(Fn801F72F8Runtime *)&event_flag_bits).counters_E8[3] = 0;
-        (*(Fn801F72F8Runtime *)&event_flag_bits).counters_E8[4] = 0;
-        (*(Fn801F72F8Runtime *)&event_flag_bits).counters_E8[5] = 0;
-        (*(Fn801F72F8Runtime *)&event_flag_bits).flags_80 &= 0xFFFFFFFD;
-        (*(Fn801F72F8Runtime *)&event_flag_bits).flags_84 &= ~0x80000000;
-        (*(Fn801F72F8Runtime *)&event_flag_bits).flags_88 &= 0xFFFFFFFE;
-        (*(Fn801F72F8Runtime *)&event_flag_bits).flags_88 &= 0xFFFFFFFD;
-        (*(Fn801F72F8Runtime *)&event_flag_bits).flags_88 &= ~0x80000000;
-        (*(Fn801F72F8Runtime *)&event_flag_bits).flags_88 &= 0xFFFFFFFB;
-        (*(Fn801F72F8Runtime *)&event_flag_bits).flags_88 &= 0xFFFFDFFF;
-        (*(Fn801F72F8Runtime *)&event_flag_bits).flags_88 &= 0xFFFDFFFF;
+        (*(FieldScriptSceneTeardownScene *)&field_script_state).mask_156C = 0xFFFF;
+        (*(FieldScriptSceneTeardownScene *)&field_script_state).mask_15D0 = 0xFFFE;
+        (*(FieldScriptSceneTeardownScene *)&field_script_state).zero_1578 = 0;
+        (*(FieldScriptSceneTeardownScene *)&field_script_state).zero_1574 = 0;
+        (*(FieldScriptSceneTeardownScene *)&field_script_state).zero_1570 = 0;
+        (*(FieldScriptSceneTeardownScene *)&field_script_state).zero_1568 = 0;
+        (*(FieldScriptSceneTeardownScene *)&field_script_state).zero_1564 = 0;
+        (*(FieldScriptSceneTeardownRuntime *)&event_flag_bits).counters_E8[0] = 0;
+        (*(FieldScriptSceneTeardownRuntime *)&event_flag_bits).counters_E8[1] = 0;
+        (*(FieldScriptSceneTeardownRuntime *)&event_flag_bits).counters_E8[2] = 0;
+        (*(FieldScriptSceneTeardownRuntime *)&event_flag_bits).counters_E8[3] = 0;
+        (*(FieldScriptSceneTeardownRuntime *)&event_flag_bits).counters_E8[4] = 0;
+        (*(FieldScriptSceneTeardownRuntime *)&event_flag_bits).counters_E8[5] = 0;
+        (*(FieldScriptSceneTeardownRuntime *)&event_flag_bits).flags_80 &= 0xFFFFFFFD;
+        (*(FieldScriptSceneTeardownRuntime *)&event_flag_bits).flags_84 &= ~0x80000000;
+        (*(FieldScriptSceneTeardownRuntime *)&event_flag_bits).flags_88 &= 0xFFFFFFFE;
+        (*(FieldScriptSceneTeardownRuntime *)&event_flag_bits).flags_88 &= 0xFFFFFFFD;
+        (*(FieldScriptSceneTeardownRuntime *)&event_flag_bits).flags_88 &= ~0x80000000;
+        (*(FieldScriptSceneTeardownRuntime *)&event_flag_bits).flags_88 &= 0xFFFFFFFB;
+        (*(FieldScriptSceneTeardownRuntime *)&event_flag_bits).flags_88 &= 0xFFFFDFFF;
+        (*(FieldScriptSceneTeardownRuntime *)&event_flag_bits).flags_88 &= 0xFFFDFFFF;
         slots = script_byte_variables.slots_80;
         for (i = 0; i < 128; i++) {
             *slots++ = 0;
@@ -1764,8 +1762,8 @@ s32 field_script_scene_teardown(void)
 
 void script_camera_path_free(void)
 {
-    Fn801F7500Object *object =
-        (Fn801F7500Object *)HOST(*(GuestPtr *)(((u8 *)&field_script_state) + 0x1914));
+    ScriptCameraPathFreeObject *object =
+        (ScriptCameraPathFreeObject *)HOST(*(GuestPtr *)(((u8 *)&field_script_state) + 0x1914));
     u32 index;
 
     if (object != 0) {
@@ -1857,12 +1855,12 @@ void script_camera_path_free(void)
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
 void script_camera_path_advance(void)
 {
-    Fn801F773CGlobal *global;
-    Fn801F773CState *state;
-    Fn801F773CVector local;
+    ScriptCameraPathAdvanceGlobal *global;
+    ScriptCameraPathAdvanceState *state;
+    Vec3f local;
 
-    global = &(*(Fn801F773CGlobal *)&field_script_state);
-    state = (Fn801F773CState *)HOST(global->state_1914);
+    global = &(*(ScriptCameraPathAdvanceGlobal *)&field_script_state);
+    state = (ScriptCameraPathAdvanceState *)HOST(global->state_1914);
     if (state == 0) {
         return;
     }
@@ -1881,7 +1879,7 @@ void script_camera_path_advance(void)
                 state->second[state->index].vectors[0],
                 state->second[state->index].vectors[1],
                 state->first[state->index + 1],
-                &(*(Fn801F773CGlobal *)&field_script_state).vector_18FC);
+                &(*(ScriptCameraPathAdvanceGlobal *)&field_script_state).vector_18FC);
     bezier_cubic_evaluate((f32)global->time_1918,
                 (f32)state->times[state->index],
                 state->third[state->index],
@@ -1889,10 +1887,10 @@ void script_camera_path_advance(void)
                 state->fourth[state->index].vectors[1],
                 state->third[state->index + 1],
                 &local);
-    points_to_rotation(&local, &(*(Fn801F773CGlobal *)&field_script_state).vector_18FC,
-                (*(Fn801F773CGlobal *)&field_script_state).angles_1908);
+    points_to_rotation(&local, &(*(ScriptCameraPathAdvanceGlobal *)&field_script_state).vector_18FC,
+                (*(ScriptCameraPathAdvanceGlobal *)&field_script_state).angles_1908);
 
-    (*(Fn801F773CGlobal *)&field_script_state).angles_1908[2] =
+    (*(ScriptCameraPathAdvanceGlobal *)&field_script_state).angles_1908[2] =
         (s32)(lbl_8034C188 *
               (state->angles[state->index] +
                (((f32)global->time_1918 - 0.0f) /
@@ -1927,37 +1925,37 @@ void script_camera_path_advance(void)
 s32 field_script_runtime_init(void)
 {
     s32 index;
-    Fn801F7958Global *state;
+    FieldScriptRuntimeInitGlobal *state;
     char *strings = lbl_802D4720;
 
-    (*(Fn801F7958Global *)&field_script_state).field_818 = 0xC;
-    (*(Fn801F7958Global *)&field_script_state).field_00 = 0;
-    (*(Fn801F7958Global *)&field_script_state).field_04 = GUEST(&(*(Fn801F7958Global *)&field_script_state).field_818);
-    (*(Fn801F7958Global *)&field_script_state).field_1874 = 0;
-    (*(Fn801F7958Global *)&field_script_state).field_187A = 0;
-    (*(Fn801F7958Global *)&field_script_state).field_1878 = 0x20;
-    (*(Fn801F7958Global *)&field_script_state).field_1914 = 0;
-    (*(Fn801F7958Global *)&field_script_state).field_0A = 0;
+    (*(FieldScriptRuntimeInitGlobal *)&field_script_state).field_818 = 0xC;
+    (*(FieldScriptRuntimeInitGlobal *)&field_script_state).field_00 = 0;
+    (*(FieldScriptRuntimeInitGlobal *)&field_script_state).field_04 = GUEST(&(*(FieldScriptRuntimeInitGlobal *)&field_script_state).field_818);
+    (*(FieldScriptRuntimeInitGlobal *)&field_script_state).field_1874 = 0;
+    (*(FieldScriptRuntimeInitGlobal *)&field_script_state).field_187A = 0;
+    (*(FieldScriptRuntimeInitGlobal *)&field_script_state).field_1878 = 0x20;
+    (*(FieldScriptRuntimeInitGlobal *)&field_script_state).field_1914 = 0;
+    (*(FieldScriptRuntimeInitGlobal *)&field_script_state).field_0A = 0;
 
-    if ((*(Fn801F7958Global *)&field_script_state).field_10 != 0) {
+    if ((*(FieldScriptRuntimeInitGlobal *)&field_script_state).field_10 != 0) {
         debug_print_compiled_out(strings + 0xA4);
     }
 
-    (*(Fn801F7958Global *)&field_script_state).field_0C = 0x180;
-    (*(Fn801F7958Global *)&field_script_state).field_10 = GUEST(arena_allocate_counted_list0(1, 0x4E00));
-    if ((*(Fn801F7958Global *)&field_script_state).field_10 == 0) {
+    (*(FieldScriptRuntimeInitGlobal *)&field_script_state).field_0C = 0x180;
+    (*(FieldScriptRuntimeInitGlobal *)&field_script_state).field_10 = GUEST(arena_allocate_counted_list0(1, 0x4E00));
+    if ((*(FieldScriptRuntimeInitGlobal *)&field_script_state).field_10 == 0) {
         debug_print_compiled_out(strings + 0xC8);
     }
 
-    (*(Fn801F7958Global *)&field_script_state).field_14 = GUEST(arena_allocate_counted_list0(1, 0xC00));
-    if ((*(Fn801F7958Global *)&field_script_state).field_14 == 0) {
+    (*(FieldScriptRuntimeInitGlobal *)&field_script_state).field_14 = GUEST(arena_allocate_counted_list0(1, 0xC00));
+    if ((*(FieldScriptRuntimeInitGlobal *)&field_script_state).field_14 == 0) {
         debug_print_compiled_out(strings + 0xE8);
     }
 
-    memset(HOST((*(Fn801F7958Global *)&field_script_state).field_10), 0, 0x4E00);
-    memset(HOST((*(Fn801F7958Global *)&field_script_state).field_14), 0, 0xC00);
+    memset(HOST((*(FieldScriptRuntimeInitGlobal *)&field_script_state).field_10), 0, 0x4E00);
+    memset(HOST((*(FieldScriptRuntimeInitGlobal *)&field_script_state).field_14), 0, 0xC00);
 
-    state = &(*(Fn801F7958Global *)&field_script_state);
+    state = &(*(FieldScriptRuntimeInitGlobal *)&field_script_state);
     for (index = 0; index < 0x100; index++) {
         state->slots[index].field_04 = 0;
         state->slots[index].field_00 = 0;
@@ -1980,7 +1978,7 @@ s32 field_script_runtime_init(void)
  *   scripts use it for has not been seen in a run
  */
 void script_set_variable15(s32 value) {
-    (*(BattleRouteState_801F7B04 *)&field_script_state).field_1580 = value;
+    (*(ScriptSetVariable15BattleRouteState *)&field_script_state).field_1580 = value;
 }
 
 /* --- 0x801F7B14: script command: wait for a named resource --- */
@@ -2061,7 +2059,7 @@ s32 script_cmd_wait_resource(u32 flags, State *state)
  * block, passes it to sound_track_start_loading and frees it. It returns flag bit 3.
  */
 
-s32 script_cmd_dispatch_resource(u32 flags, Fn801F7C18State *state)
+s32 script_cmd_dispatch_resource(u32 flags, ScriptCmdDispatchResourceState *state)
 {
     u16 masked_flags;
     u8 *base;

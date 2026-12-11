@@ -10,6 +10,7 @@
  */
 
 #include "msl_sqrtf.h"
+#include "vec3f.h"
 
 typedef unsigned int u32;
 typedef signed int s32;
@@ -20,38 +21,32 @@ typedef struct Vec2 {
     f32 y;
 } Vec2;
 
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-
 typedef float Point[3];
 
 typedef struct Sphere {
-    Vec3 center;
+    Vec3f center;
     f32 radius;
 } Sphere;
 
 /* A segment with a radius. */
 typedef struct Capsule {
-    Vec3 start;
-    Vec3 end;
+    Vec3f start;
+    Vec3f end;
     f32 radius;
 } Capsule;
 
 typedef struct Line {
-    Vec3 point;
-    Vec3 direction;
+    Vec3f point;
+    Vec3f direction;
 } Line;
 
 typedef struct Plane {
-    Vec3 point;
-    Vec3 normal;
+    Vec3f point;
+    Vec3f normal;
 } Plane;
 
 typedef struct Triangle {
-    Vec3 vertices[3];
+    Vec3f vertices[3];
 } Triangle;
 
 /* A box's faces as corner numbers, each face's neighbours, and the order to walk a face's edges. */
@@ -80,18 +75,18 @@ extern const f32 lbl_8034D040;
 extern const f32 lbl_8034D080;
 
 extern double __fabs(double value);
-extern s32 geometry_boxes_overlap_aligned(const Vec3 *, const Vec3 *, const Vec3 *, const Vec3 *);
+extern s32 geometry_boxes_overlap_aligned(const Vec3f *, const Vec3f *, const Vec3f *, const Vec3f *);
 extern f32 math_signed_reciprocal_sqrt(double value);
 extern void *block_copy_words(void *dst, const void *src, u32 count);
 
 s32 geometry_triangles_overlap_2d(const Vec2 *a, const Vec2 *b);
-f32 geometry_point_line_distance(const Vec3 *point, const Line *line, Vec3 *out);
-f32 geometry_points_distance(const Vec3 *first, const Vec3 *second);
-f32 geometry_point_plane_distance(const Vec3 *point, const Plane *plane, Vec3 *out);
+f32 geometry_point_line_distance(const Vec3f *point, const Line *line, Vec3f *out);
+f32 geometry_points_distance(const Vec3f *first, const Vec3f *second);
+f32 geometry_point_plane_distance(const Vec3f *point, const Plane *plane, Vec3f *out);
 f32 geometry_planes_meeting_line(const Plane *first, const Plane *second, Line *out);
-void geometry_bounds_of_eight_points(const Vec3 *points, Vec3 *minimum, Vec3 *maximum);
-void geometry_bounds_of_capsule(const Capsule *capsule, Vec3 *lower, Vec3 *upper);
-void geometry_bounds_of_sphere(const Sphere *sphere, Vec3 *minimum, Vec3 *maximum);
+void geometry_bounds_of_eight_points(const Vec3f *points, Vec3f *minimum, Vec3f *maximum);
+void geometry_bounds_of_capsule(const Capsule *capsule, Vec3f *lower, Vec3f *upper);
+void geometry_bounds_of_sphere(const Sphere *sphere, Vec3f *minimum, Vec3f *maximum);
 int geometry_directions_parallel(const f32 *a, const f32 *b);
 int geometry_planes_perpendicular(const Plane *first, const Plane *second);
 int geometry_planes_parallel(const Plane *first, const Plane *second);
@@ -99,8 +94,8 @@ int geometry_planes_parallel(const Plane *first, const Plane *second);
 /* --- 0x8028BBCC: whether two axis-aligned boxes overlap --- */
 
 s32 geometry_boxes_overlap_aligned(
-    const Vec3 *minimumA, const Vec3 *maximumA,
-    const Vec3 *minimumB, const Vec3 *maximumB)
+    const Vec3f *minimumA, const Vec3f *maximumA,
+    const Vec3f *minimumB, const Vec3f *maximumB)
 {
     if (maximumA->x < minimumB->x) {
         return 0;
@@ -124,7 +119,7 @@ s32 geometry_boxes_overlap_aligned(
 
 /* Tests two quads (four Vec3 corners each) for overlap in the three axis planes:
    bit 4 = xy, bit 2 = xz, bit 1 = yz, each through the 2D quad test geometry_triangles_overlap_2d. */
-u32 geometry_quads_overlap_planes(const Vec3 *__restrict first, const Vec3 *__restrict second) {
+u32 geometry_quads_overlap_planes(const Vec3f *__restrict first, const Vec3f *__restrict second) {
     Vec2 first_plane[4];
     Vec2 second_plane[4];
     u32 result = 0;
@@ -174,7 +169,7 @@ u32 geometry_quads_overlap_planes(const Vec3 *__restrict first, const Vec3 *__re
    crosses or when geometry_triangles_overlap_2d reports one projected quad inside the other; the quads overlap when all
    three planes do. The xz test uses the function's own working set; the xy and yz tests each run in
    a block with their own copy of it. */
-s32 geometry_quads_intersect(const Vec3 *__restrict first, const Vec3 *__restrict second)
+s32 geometry_quads_intersect(const Vec3f *__restrict first, const Vec3f *__restrict second)
 {
     Vec2 flat_first[4];
     Vec2 flat_second[4];
@@ -621,7 +616,7 @@ s32 geometry_triangles_overlap_2d(const Vec2 *a, const Vec2 *b)
 
 /* --- 0x8028DAE4: whether two boxes intersect --- */
 
-static inline void get_face(Vec3 *quad, const Point *points, const s32 *face)
+static inline void get_face(Vec3f *quad, const Point *points, const s32 *face)
 {
     quad[0].x = points[face[0]][0];
     quad[0].y = points[face[0]][1];
@@ -641,19 +636,19 @@ s32 geometry_boxes_intersect(const Point *__restrict first, const Point *__restr
 {
     s32 i, j;
     s32 mask = 0;
-    Vec3 minimumA, maximumA, minimumB, maximumB;
-    geometry_bounds_of_eight_points((const Vec3 *)first, &minimumA, &maximumA);
-    geometry_bounds_of_eight_points((const Vec3 *)second, &minimumB, &maximumB);
+    Vec3f minimumA, maximumA, minimumB, maximumB;
+    geometry_bounds_of_eight_points((const Vec3f *)first, &minimumA, &maximumA);
+    geometry_bounds_of_eight_points((const Vec3f *)second, &minimumB, &maximumB);
     if (geometry_boxes_overlap_aligned(&minimumA, &maximumA, &minimumB, &maximumB)) {
         s32 faces[6][4] = {
             {0,1,2,3}, {4,5,6,7}, {0,3,7,4},
             {2,1,5,6}, {0,4,5,1}, {3,2,6,7}
         };
         for (i = 0; i < 6; ++i) {
-            Vec3 quadA[4];
+            Vec3f quadA[4];
             get_face(quadA, first, faces[i]);
             for (j = 0; j < 6; ++j) {
-                Vec3 quadB[4];
+                Vec3f quadB[4];
                 get_face(quadB, second, faces[j]);
                 if (geometry_quads_intersect(quadA, quadB)) return 1;
                 mask |= geometry_quads_overlap_planes(quadA, quadB);
@@ -677,22 +672,22 @@ s32 geometry_boxes_intersect(const Point *__restrict first, const Point *__restr
 /* Distance between two points from separately rounded component squares. */
 #define DISTANCE(result,offset,p,q) do { (offset).x=((p).x-(q).x)*((p).x-(q).x); (offset).y=((p).y-(q).y)*((p).y-(q).y); (offset).z=((p).z-(q).z)*((p).z-(q).z); (result)=sqrtf((offset).x+(offset).y+(offset).z); } while (0)
 
-int geometry_box_capsule_intersect(const Vec3 *points, const Capsule *capsule)
+int geometry_box_capsule_intersect(const Vec3f *points, const Capsule *capsule)
 {
     const EdgeCycle *cycle_source=&box_topology.cycle;
     const BoxTopology *topology=&box_topology;
-    Vec3 box_min, box_max, capsule_min, capsule_max;
+    Vec3f box_min, box_max, capsule_min, capsule_max;
     geometry_bounds_of_eight_points(points,&box_min,&box_max);
     geometry_bounds_of_capsule(capsule,&capsule_min,&capsule_max);
     if (geometry_boxes_overlap_aligned(&box_min,&box_max,&capsule_min,&capsule_max)) {
         FaceTable faces=topology->faces;
-        Vec3 normals[6];
+        Vec3f normals[6];
         FaceTable adjacent=topology->adjacent;
         int start_outside=1, end_outside=1;
         int start_near=0, end_near=0, start_aligned=0, end_aligned=0;
         float start_sum=0.0f, end_sum=0.0f;
         float length;
-        Vec3 axis;
+        Vec3f axis;
         float inverse;
         int face;
         length=geometry_points_distance(&capsule->start,&capsule->end);
@@ -700,10 +695,10 @@ int geometry_box_capsule_intersect(const Vec3 *points, const Capsule *capsule)
         inverse=1.0f/sqrtf(DOT(axis,axis));
         SCALE(axis,axis,inverse);
         for (face=0;face<6;face++) {
-            const Vec3 *a=&points[faces.index[face][0]];
-            const Vec3 *c=&points[faces.index[face][2]];
-            const Vec3 *b=&points[faces.index[face][1]];
-            Vec3 *n=&normals[face];
+            const Vec3f *a=&points[faces.index[face][0]];
+            const Vec3f *c=&points[faces.index[face][2]];
+            const Vec3f *b=&points[faces.index[face][1]];
+            Vec3f *n=&normals[face];
             float inverse;
             n->x=-((b->y-a->y)*(c->z-a->z)-(b->z-a->z)*(c->y-a->y));
             n->y=-((b->z-a->z)*(c->x-a->x)-(b->x-a->x)*(c->z-a->z));
@@ -714,15 +709,15 @@ int geometry_box_capsule_intersect(const Vec3 *points, const Capsule *capsule)
             n->z*=inverse;
         }
         for (face=0;face<6;face++) {
-            const Vec3 *normal=&normals[face];
+            const Vec3f *normal=&normals[face];
             double magnitude;
             int face_valid=1, inside_hits=0, end_hits=0, aligned_edges=0;
             magnitude=__fabs(DOT(axis,*normal));
             if ((float)magnitude>0.025f) {
-                Vec3 point;
+                Vec3f point;
                 float plane_constant, parameter;
-                Vec3 hit;
-                Vec3 start_offset, end_offset;
+                Vec3f hit;
+                Vec3f start_offset, end_offset;
                 float start_distance, end_distance;
                 float start_x, start_y, start_z;
                 double error;
@@ -750,7 +745,7 @@ int geometry_box_capsule_intersect(const Vec3 *points, const Capsule *capsule)
                     int next=cycle.index[edge+1];
                     float start_y, start_x, start_z;
                     float end_x, end_y, end_z;
-                    Vec3 direction, from_start, closest;
+                    Vec3f direction, from_start, closest;
                     float dx, dy, dz;
                     float t, inverse;
                     float error_x, error_y, error_z;
@@ -786,24 +781,24 @@ int geometry_box_capsule_intersect(const Vec3 *points, const Capsule *capsule)
                         aligned_edges++;
                     } else {
                         float start_gap, end_gap, edge_length, near, reach;
-                        Vec3 start_offset, end_offset, edge_offset;
+                        Vec3f start_offset, end_offset, edge_offset;
                         face_valid=0;
                         DISTANCE(start_gap,start_offset,points[faces.index[face][first]],closest);
                         DISTANCE(end_gap,end_offset,points[faces.index[face][next]],closest);
                         {
-                            const Vec3 *end_point=&points[faces.index[face][next]];
-                            const Vec3 *start_point=&points[faces.index[face][first]];
+                            const Vec3f *end_point=&points[faces.index[face][next]];
+                            const Vec3f *start_point=&points[faces.index[face][first]];
                             DISTANCE(edge_length,edge_offset,*start_point,*end_point);
                         }
                         near=start_distance<end_distance ? start_distance : end_distance;
                         reach=sqrtf(capsule->radius*capsule->radius-near*near);
                         if (edge_length+0.025f>=start_gap+end_gap-0.025f) {
-                            Vec3 hit_offset;
+                            Vec3f hit_offset;
                             float hit_gap;
                             DISTANCE(hit_gap,hit_offset,hit,closest);
                             if (hit_gap<reach) inside_hits++;
                         } else {
-                            Vec3 start_offset, end_offset;
+                            Vec3f start_offset, end_offset;
                             float start_reach, end_reach;
                             DISTANCE(start_reach,start_offset,points[faces.index[face][first]],hit);
                             DISTANCE(end_reach,end_offset,points[faces.index[face][next]],hit);
@@ -814,14 +809,14 @@ int geometry_box_capsule_intersect(const Vec3 *points, const Capsule *capsule)
                 if (face_valid || inside_hits+aligned_edges==4 || end_hits+aligned_edges==4) return 1;
             }
             {
-                Vec3 point;
+                Vec3f point;
                 float plane_constant;
                 float start_parameter, end_parameter;
-                Vec3 start_projected, end_projected;
-                Vec3 start_delta, end_delta;
+                Vec3f start_projected, end_projected;
+                Vec3f start_delta, end_delta;
                 float start_inverse, end_inverse;
                 float gap;
-                Vec3 start_offset, end_offset;
+                Vec3f start_offset, end_offset;
                 COPY(point,points[faces.index[face][0]]);
                 plane_constant=-DOT(*normal,point);
                 start_parameter=-(plane_constant+DOT(capsule->start,*normal))/DOT(*normal,*normal);
@@ -890,25 +885,25 @@ static inline float vector_length_squared(float x, float y, float z)
     return length;
 }
 
-int geometry_box_sphere_intersect(const Vec3 *points, const Sphere *sphere)
+int geometry_box_sphere_intersect(const Vec3f *points, const Sphere *sphere)
 {
     /* Face tables share a view; the edge walk is copied inside the face test. */
     const BoxTopology *topology=&box_topology;
     const EdgeCycle *cycle_source=&box_topology.cycle;
-    Vec3 box_min, box_max, sphere_min, sphere_max;
+    Vec3f box_min, box_max, sphere_min, sphere_max;
     geometry_bounds_of_eight_points(points,&box_min,&box_max);
     geometry_bounds_of_sphere(sphere,&sphere_min,&sphere_max);
     if (geometry_boxes_overlap_aligned(&box_min,&box_max,&sphere_min,&sphere_max)) {
         FaceTable faces=topology->faces;
-        Vec3 normals[6];
+        Vec3f normals[6];
         FaceTable adjacent=topology->adjacent;
         int all_inside=1;
         int face;
         for (face=0;face<6;face++) {
-            const Vec3 *a=&points[faces.index[face][0]];
-            const Vec3 *c=&points[faces.index[face][2]];
-            const Vec3 *b=&points[faces.index[face][1]];
-            Vec3 *n=&normals[face];
+            const Vec3f *a=&points[faces.index[face][0]];
+            const Vec3f *c=&points[faces.index[face][2]];
+            const Vec3f *b=&points[faces.index[face][1]];
+            Vec3f *n=&normals[face];
             float inverse;
             n->x=-((b->y-a->y)*(c->z-a->z)-(b->z-a->z)*(c->y-a->y));
             n->y=-((b->z-a->z)*(c->x-a->x)-(b->x-a->x)*(c->z-a->z));
@@ -919,11 +914,11 @@ int geometry_box_sphere_intersect(const Vec3 *points, const Sphere *sphere)
             n->z*=inverse;
         }
         for (face=0;face<6;face++) {
-            const Vec3 *normal=&normals[face];
-            Vec3 point;
+            const Vec3f *normal=&normals[face];
+            Vec3f point;
             float plane_constant, parameter;
-            Vec3 projected;
-            Vec3 plane_offset;
+            Vec3f projected;
+            Vec3f plane_offset;
             float plane_distance;
             float center_x, center_y, center_z;
             int face_valid=1, edge;
@@ -945,7 +940,7 @@ int geometry_box_sphere_intersect(const Vec3 *points, const Sphere *sphere)
                 int first=cycle.index[edge];
                 float start_y, start_x, start_z;
                 float end_x, end_y, end_z;
-                Vec3 direction, from_start, closest;
+                Vec3f direction, from_start, closest;
                 float dx, dy, dz;
                 float t, inverse;
                 start_y=points[faces.index[face][first]].y;
@@ -989,7 +984,7 @@ int geometry_box_sphere_intersect(const Vec3 *points, const Sphere *sphere)
             }
             if (face_valid) return 1;
             {
-                Vec3 delta;
+                Vec3f delta;
                 float inverse;
                 SUB(delta,projected,sphere->center);
                 inverse=1.0f/sqrtf(DOT(delta,delta));
@@ -1208,7 +1203,7 @@ int geometry_sphere_capsule_intersect(const Sphere *sphere, const Capsule *segme
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 
 int geometry_spheres_intersect(const Sphere *first, const Sphere *second) {
-    Vec3 difference;
+    Vec3f difference;
     f32 radius;
 
     difference.x = second->center.x - first->center.x;
@@ -1226,7 +1221,7 @@ int geometry_spheres_intersect(const Sphere *first, const Sphere *second) {
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 
-static inline void normalize(Vec3 *v)
+static inline void normalize(Vec3f *v)
 {
     f32 x2 = v->x * v->x;
     f32 y2 = v->y * v->y;
@@ -1271,14 +1266,14 @@ static inline f32 intersection_parameter(const Line *first, const Line *intersec
 }
 
 #pragma optimization_level 3
-f32 geometry_closest_points_of_lines(const Line *first, const Line *second, Vec3 *out_first, Vec3 *out_second)
+f32 geometry_closest_points_of_lines(const Line *first, const Line *second, Vec3f *out_first, Vec3f *out_second)
 {
     Line first_plane;
     Line second_plane;
     Line intersection;
-    Vec3 parallel_point;
-    Vec3 first_point;
-    Vec3 second_point;
+    Vec3f parallel_point;
+    Vec3f first_point;
+    Vec3f second_point;
     f32 parameter;
     f32 distance;
 
@@ -1333,9 +1328,9 @@ f32 geometry_closest_points_of_lines(const Line *first, const Line *second, Vec3
 /* --- 0x8028FD98: the distance between two parallel planes --- */
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
-f32 geometry_parallel_planes_distance(const Plane *first, const Plane *second, Vec3 *out)
+f32 geometry_parallel_planes_distance(const Plane *first, const Plane *second, Vec3f *out)
 {
-    Vec3 point;
+    Vec3f point;
     f32 plane_term;
     f32 point_term;
     f32 vector_term;
@@ -1380,7 +1375,7 @@ static inline f32 length_squared(f32 x, f32 y, f32 z)
 }
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
-f32 geometry_point_line_distance(const Vec3 *point, const Line *line, Vec3 *out)
+f32 geometry_point_line_distance(const Vec3f *point, const Line *line, Vec3f *out)
 {
     f32 t;
     f32 distance;
@@ -1428,7 +1423,7 @@ f32 geometry_point_line_distance(const Vec3 *point, const Line *line, Vec3 *out)
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 
-f32 geometry_points_distance(const Vec3 *first, const Vec3 *second)
+f32 geometry_points_distance(const Vec3f *first, const Vec3f *second)
 {
     f32 dx = first->x - second->x;
     f32 dy = first->y - second->y;
@@ -1453,7 +1448,7 @@ f32 geometry_points_distance(const Vec3 *first, const Vec3 *second)
    normal. When `out` is non-null it receives the projection of the point
    onto the plane. math_signed_reciprocal_sqrt returns the reciprocal square root of the
    squared normal length. */
-f32 geometry_point_plane_distance(const Vec3 *point, const Plane *plane, Vec3 *out)
+f32 geometry_point_plane_distance(const Vec3f *point, const Plane *plane, Vec3f *out)
 {
     f32 plane_term;
     f32 distance;
@@ -1499,7 +1494,7 @@ f32 geometry_point_plane_distance(const Vec3 *point, const Plane *plane, Vec3 *o
    plane's reference point). Returns 0 when a line was produced. */
 f32 geometry_planes_meeting_line(const Plane *first, const Plane *second, Line *out)
 {
-    Vec3 point;
+    Vec3f point;
     f32 first_term;
     f32 second_term;
     f32 line_term;
@@ -1560,7 +1555,7 @@ f32 geometry_planes_meeting_line(const Plane *first, const Plane *second, Line *
 
 /* --- 0x80290428: the bounds of eight points --- */
 
-void geometry_bounds_of_eight_points(const Vec3 *points, Vec3 *minimum, Vec3 *maximum) {
+void geometry_bounds_of_eight_points(const Vec3f *points, Vec3f *minimum, Vec3f *maximum) {
     int i;
 
     minimum->x = points[0].x;
@@ -1596,7 +1591,7 @@ void geometry_bounds_of_eight_points(const Vec3 *points, Vec3 *minimum, Vec3 *ma
 
 /* Axis-aligned bounds of a capsule: both end points are expanded by the
    radius and the per-axis minimum and maximum are written out. */
-void geometry_bounds_of_capsule(const Capsule *capsule, Vec3 *lower, Vec3 *upper)
+void geometry_bounds_of_capsule(const Capsule *capsule, Vec3f *lower, Vec3f *upper)
 {
     f32 start_low_x = capsule->start.x - capsule->radius;
     f32 start_low_y = capsule->start.y - capsule->radius;
@@ -1623,10 +1618,10 @@ void geometry_bounds_of_capsule(const Capsule *capsule, Vec3 *lower, Vec3 *upper
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 
-void geometry_triangle_normal(const Triangle *triangle, Vec3 *normal) {
-    const Vec3 *v0 = &triangle->vertices[0];
-    const Vec3 *v1 = &triangle->vertices[1];
-    const Vec3 *v2 = &triangle->vertices[2];
+void geometry_triangle_normal(const Triangle *triangle, Vec3f *normal) {
+    const Vec3f *v0 = &triangle->vertices[0];
+    const Vec3f *v1 = &triangle->vertices[1];
+    const Vec3f *v2 = &triangle->vertices[2];
 
     normal->x = (v1->y - v0->y) * (v2->z - v0->z) -
                 (v1->z - v0->z) * (v2->y - v0->y);
@@ -1643,7 +1638,7 @@ void geometry_triangle_normal(const Triangle *triangle, Vec3 *normal) {
 
 /* Unnormalised triangle normal: (v1 - v0) x (v2 - v0). Same arithmetic as
    geometry_triangle_normal, which takes the three vertices as one Triangle. */
-void geometry_three_point_normal(const Vec3 *v0, const Vec3 *v1, const Vec3 *v2, Vec3 *normal) {
+void geometry_three_point_normal(const Vec3f *v0, const Vec3f *v1, const Vec3f *v2, Vec3f *normal) {
     normal->x = (v1->y - v0->y) * (v2->z - v0->z) -
                 (v1->z - v0->z) * (v2->y - v0->y);
     normal->y = (v1->z - v0->z) * (v2->x - v0->x) -
@@ -1655,7 +1650,7 @@ void geometry_three_point_normal(const Vec3 *v0, const Vec3 *v1, const Vec3 *v2,
 
 /* --- 0x80290708: the bounds of a sphere --- */
 
-void geometry_bounds_of_sphere(const Sphere *sphere, Vec3 *minimum, Vec3 *maximum) {
+void geometry_bounds_of_sphere(const Sphere *sphere, Vec3f *minimum, Vec3f *maximum) {
     minimum->x = sphere->center.x - sphere->radius;
     minimum->y = sphere->center.y - sphere->radius;
     minimum->z = sphere->center.z - sphere->radius;

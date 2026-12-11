@@ -17,14 +17,14 @@ typedef unsigned short u16;
 typedef unsigned int u32;
 typedef float f32;
 
-typedef struct Fn801B7624Visual {
+typedef struct ShopItemTransactionMenuVisual {
     u8 pad_00[0x52];
     u16 field_52;
     u8 pad_54[0x02];
     s16 field_56;
-} Fn801B7624Visual;
+} ShopItemTransactionMenuVisual;
 
-typedef struct Fn801B7624Cursor {
+typedef struct ShopItemTransactionMenuCursor {
     u8 pad_00[0x14];
     s16 field_14;
     u8 pad_16[0x02];
@@ -32,72 +32,72 @@ typedef struct Fn801B7624Cursor {
     u16 row_1a;
     u16 category_1c;
     u8 mode_1e;
-} Fn801B7624Cursor;
+} ShopItemTransactionMenuCursor;
 
-typedef struct Fn801B7624Extra {
+typedef struct ShopItemTransactionMenuExtra {
     u8 pad_00[0x0A];
     u16 field_0a;
     u16 field_0c;
-} Fn801B7624Extra;
+} ShopItemTransactionMenuExtra;
 
-typedef struct Fn801B7624Object {
+typedef struct ShopItemTransactionMenuObject {
     u8 pad_00[0x19];
     u8 field_19;
     u8 pad_1a[0x0A];
     u8 *flag_24;
-    Fn801B7624Visual *visual_28;
+    ShopItemTransactionMenuVisual *visual_28;
     u8 pad_2c[0x04];
-    Fn801B7624Cursor *cursor_30;
+    ShopItemTransactionMenuCursor *cursor_30;
     u8 pad_34[0x04];
-    Fn801B7624Extra *extra_38;
-} Fn801B7624Object;
+    ShopItemTransactionMenuExtra *extra_38;
+} ShopItemTransactionMenuObject;
 
-typedef struct Fn801B7624ItemList {
+typedef struct ShopItemTransactionMenuItemList {
     u32 count;
     u32 items[0x50];
-} Fn801B7624ItemList;
+} ShopItemTransactionMenuItemList;
 
-typedef struct Fn801B7624Lists {
-    Fn801B7624ItemList lists[5];
-} Fn801B7624Lists;
+typedef struct ShopItemTransactionMenuLists {
+    ShopItemTransactionMenuItemList lists[5];
+} ShopItemTransactionMenuLists;
 
-typedef struct Fn801B7624Tables {
+typedef struct ShopItemTransactionMenuTables {
     u8 pad_000[0x34C];
     s32 bonus_34c;
     u8 pad_350[0x04];
     u32 tables_354[4][0x50];
-} Fn801B7624Tables;
+} ShopItemTransactionMenuTables;
 
-typedef struct Fn801B8E68State {
+typedef struct ShopPayOutPendingGoldState {
     u8 pad_000[0x11C];
     s32 pending_11C;
     u8 pad_120[4];
     u32 limit_124;
-} Fn801B8E68State;
+} ShopPayOutPendingGoldState;
 
 typedef struct ValueTable {
     GuestPtr words[0x6CC / 4];
 } ValueTable;
 
-typedef struct Fn801B9810Item {
+typedef struct ShopListSellableItemsItem {
     s16 id_00;
     s8 needed_02;
     s8 pad_03;
-} Fn801B9810Item;
+} ShopListSellableItemsItem;
 
-_Static_assert(__builtin_offsetof(Fn801B7624Object, visual_28) == 0x30, "a child's visual is task slot 1 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801B7624Object, extra_38) == 0x50, "a child's +0x38 is task slot 5 (task.h)");
-_Static_assert(sizeof(Fn801B9810Item) == 4, "an item record is 4 retail bytes");
+_Static_assert(__builtin_offsetof(ShopItemTransactionMenuObject, visual_28) == 0x30, "a child's visual is task slot 1 (task.h)");
+_Static_assert(__builtin_offsetof(ShopItemTransactionMenuObject, extra_38) == 0x50, "a child's +0x38 is task slot 5 (task.h)");
+_Static_assert(sizeof(ShopListSellableItemsItem) == 4, "an item record is 4 retail bytes");
 
 extern SkiesTask *shop_screen_task;
 
 extern void list_window_draw_quantity_label(SkiesTask *root, u32 mode, f32 y);
-extern void list_cursor_reset_display_position(Fn801B7624Object *object);
-extern Fn801B7624Object *shop_item_detail_panel_create(SkiesTask *root);
-extern Fn801B7624Object *shop_create_item_list_panel(SkiesTask *root);
-extern Fn801B7624Object *shop_price_panel_create(SkiesTask *root, u16 selector);
+extern void list_cursor_reset_display_position(ShopItemTransactionMenuObject *object);
+extern ShopItemTransactionMenuObject *shop_item_detail_panel_create(SkiesTask *root);
+extern ShopItemTransactionMenuObject *shop_create_item_list_panel(SkiesTask *root);
+extern ShopItemTransactionMenuObject *shop_price_panel_create(SkiesTask *root, u16 selector);
 extern s32 shop_comparison_kind(s32 value);
-extern Fn801B7624Object *shop_text_window_create(SkiesTask *root, f32 value);
+extern ShopItemTransactionMenuObject *shop_text_window_create(SkiesTask *root, f32 value);
 extern void shop_set_description_text(void *value);
 extern void shop_counter_set_step(SkiesTask *root);
 extern void menu_sound_play_replacing(s32 sound);
@@ -108,10 +108,10 @@ extern void inventory_remove_count(s16 id, s32 mode);
 extern void shop_init_entry_table(void);
 extern s32 shop_any_child_visual_active(SkiesTask *root);
 extern void shop_release_child_visuals(SkiesTask *root);
-extern void panel_record_set_animation_state(Fn801B7624Visual *visual, u16 duration, u16 selector);
-extern s32 panel_record_is_animating(Fn801B7624Visual *visual);
-extern void panel_record_start_two_axis(Fn801B7624Visual *visual, u16 duration, s16 target, f32 x, f32 y);
-extern void panel_record_start_transition(Fn801B7624Visual *visual, u16 duration, s16 target, f32 value);
+extern void panel_record_set_animation_state(ShopItemTransactionMenuVisual *visual, u16 duration, u16 selector);
+extern s32 panel_record_is_animating(ShopItemTransactionMenuVisual *visual);
+extern void panel_record_start_two_axis(ShopItemTransactionMenuVisual *visual, u16 duration, s16 target, f32 x, f32 y);
+extern void panel_record_start_transition(ShopItemTransactionMenuVisual *visual, u16 duration, s16 target, f32 value);
 extern void shop_release_child_task_slot(SkiesTask *root, s32 index);
 extern s32 inventory_owned_count(s32 value);
 extern s32 item_price_scale(s32 value);
@@ -128,12 +128,12 @@ s32 shop_transaction_cursor_item(void *object);
 s32 shop_has_items(void);
 u16 shop_item_count_by_category(u32 arg0);
 s32 shop_list_buy_back_items(GuestPtr *out);
-s32 shop_list_sellable_items(Fn801B9810Item *items, GuestPtr *out, u32 count);
+s32 shop_list_sellable_items(ShopListSellableItemsItem *items, GuestPtr *out, u32 count);
 u16 shop_equipped_count(s32 id);
 
 /* --- 0x801B7624: the shop's item transaction menu --- */
 
-#define OBJECT(word) ((Fn801B7624Object *)HOST(word))
+#define OBJECT(word) ((ShopItemTransactionMenuObject *)HOST(word))
 
 /*
  * Departure from the decomp: the
@@ -168,19 +168,19 @@ static inline u16 fn_801B7624_item_count(int category_wide)
 
     switch (category) {
     case 0:
-        count = ((Fn801B7624Lists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[3].count;
+        count = ((ShopItemTransactionMenuLists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[3].count;
         break;
     case 1:
-        count = ((Fn801B7624Lists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[0].count;
+        count = ((ShopItemTransactionMenuLists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[0].count;
         break;
     case 2:
-        count = ((Fn801B7624Lists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[1].count;
+        count = ((ShopItemTransactionMenuLists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[1].count;
         break;
     case 3:
-        count = ((Fn801B7624Lists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[2].count;
+        count = ((ShopItemTransactionMenuLists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[2].count;
         break;
     case 4:
-        count = ((Fn801B7624Lists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[4].count;
+        count = ((ShopItemTransactionMenuLists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[4].count;
         break;
     default:
         count = 0;
@@ -202,27 +202,27 @@ static inline u32 fn_801B7624_total_items(void)
 {
     u32 total;
 
-    total = ((Fn801B7624Lists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[3].count;
-    total += ((Fn801B7624Lists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[0].count;
-    total += ((Fn801B7624Lists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[1].count;
-    total += ((Fn801B7624Lists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[2].count;
-    total += ((Fn801B7624Lists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[4].count;
+    total = ((ShopItemTransactionMenuLists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[3].count;
+    total += ((ShopItemTransactionMenuLists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[0].count;
+    total += ((ShopItemTransactionMenuLists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[1].count;
+    total += ((ShopItemTransactionMenuLists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[2].count;
+    total += ((ShopItemTransactionMenuLists *)SHOP_ITEM_LISTS(shop_screen_task))->lists[4].count;
     return total;
 }
 
 static inline void fn_801B7624_load_lists(SkiesTask *root)
 {
-    ((Fn801B7624Lists *)root->slots[3])->lists[3].count = shop_list_sellable_items((*(Fn801B7624Tables *)&game_progress).tables_354[3], ((Fn801B7624Lists *)root->slots[3])->lists[3].items, 0x50);
-    ((Fn801B7624Lists *)root->slots[3])->lists[0].count = shop_list_sellable_items((*(Fn801B7624Tables *)&game_progress).tables_354[0], ((Fn801B7624Lists *)root->slots[3])->lists[0].items, 0x50);
-    ((Fn801B7624Lists *)root->slots[3])->lists[1].count = shop_list_sellable_items((*(Fn801B7624Tables *)&game_progress).tables_354[1], ((Fn801B7624Lists *)root->slots[3])->lists[1].items, 0x50);
-    ((Fn801B7624Lists *)root->slots[3])->lists[2].count = shop_list_sellable_items((*(Fn801B7624Tables *)&game_progress).tables_354[2], ((Fn801B7624Lists *)root->slots[3])->lists[2].items, 0x50);
-    ((Fn801B7624Lists *)root->slots[3])->lists[4].count = shop_list_buy_back_items(((Fn801B7624Lists *)root->slots[3])->lists[4].items);
+    ((ShopItemTransactionMenuLists *)root->slots[3])->lists[3].count = shop_list_sellable_items((*(ShopItemTransactionMenuTables *)&game_progress).tables_354[3], ((ShopItemTransactionMenuLists *)root->slots[3])->lists[3].items, 0x50);
+    ((ShopItemTransactionMenuLists *)root->slots[3])->lists[0].count = shop_list_sellable_items((*(ShopItemTransactionMenuTables *)&game_progress).tables_354[0], ((ShopItemTransactionMenuLists *)root->slots[3])->lists[0].items, 0x50);
+    ((ShopItemTransactionMenuLists *)root->slots[3])->lists[1].count = shop_list_sellable_items((*(ShopItemTransactionMenuTables *)&game_progress).tables_354[1], ((ShopItemTransactionMenuLists *)root->slots[3])->lists[1].items, 0x50);
+    ((ShopItemTransactionMenuLists *)root->slots[3])->lists[2].count = shop_list_sellable_items((*(ShopItemTransactionMenuTables *)&game_progress).tables_354[2], ((ShopItemTransactionMenuLists *)root->slots[3])->lists[2].items, 0x50);
+    ((ShopItemTransactionMenuLists *)root->slots[3])->lists[4].count = shop_list_buy_back_items(((ShopItemTransactionMenuLists *)root->slots[3])->lists[4].items);
 }
 
 static inline void fn_801B7624_update_money(SkiesTask *root)
 {
     SHOP_STATE(shop_screen_task)->price_11C = ((u32 (*)(s32, s16 *, u16))shop_sell_count_step)(0, &SHOP_STATE(root)->quantity_04, shop_transaction_cursor_item(root));
-    SHOP_STATE(shop_screen_task)->balance_120 = SHOP_STATE(shop_screen_task)->price_11C + (*(Fn801B7624Tables *)&game_progress).bonus_34c;
+    SHOP_STATE(shop_screen_task)->balance_120 = SHOP_STATE(shop_screen_task)->price_11C + (*(ShopItemTransactionMenuTables *)&game_progress).bonus_34c;
     if (SHOP_STATE(shop_screen_task)->balance_120 >= 99999999) {
         SHOP_STATE(shop_screen_task)->balance_120 = 999999999;
     }
@@ -230,10 +230,10 @@ static inline void fn_801B7624_update_money(SkiesTask *root)
 
 void shop_item_transaction_menu(SkiesTask *root)
 {
-    Fn801B7624Object *list;
+    ShopItemTransactionMenuObject *list;
     u16 count;
     u16 page;
-    Fn801B7624Object *browser;
+    ShopItemTransactionMenuObject *browser;
     u16 row;
 
     switch (SHOP_STATE(root)->mode_03) {
@@ -293,7 +293,7 @@ void shop_item_transaction_menu(SkiesTask *root)
             break;
         }
         if (menu_input_fires(0, 4) != 0) {
-            Fn801B7624Cursor *cursor = OBJECT(SHOP_STATE(root)->tasks_1F8[8])->cursor_30;
+            ShopItemTransactionMenuCursor *cursor = OBJECT(SHOP_STATE(root)->tasks_1F8[8])->cursor_30;
             u16 last;
 
             if (fn_801B7624_item_count(cursor->category_1c) == 0) {
@@ -339,7 +339,7 @@ void shop_item_transaction_menu(SkiesTask *root)
         break;
     case 5:
         if (shop_any_child_visual_active(root) == 0 || (pad_record_table[0]->pressed & 0x100) != 0) {
-            Fn801B7624Object *object;
+            ShopItemTransactionMenuObject *object;
 
             shop_release_child_visuals(root);
             SHOP_STATE(root)->mode_03 = 6;
@@ -372,7 +372,7 @@ void shop_item_transaction_menu(SkiesTask *root)
             goto moved;
         }
         if (menu_input_fires(0, 5) != 0) {
-            Fn801B7624Cursor *cursor = OBJECT(SHOP_STATE(root)->tasks_1F8[8])->cursor_30;
+            ShopItemTransactionMenuCursor *cursor = OBJECT(SHOP_STATE(root)->tasks_1F8[8])->cursor_30;
             u16 last;
 
             count = fn_801B7624_item_count(cursor->category_1c);
@@ -395,7 +395,7 @@ void shop_item_transaction_menu(SkiesTask *root)
                 menu_sound_play(4);
             }
         } else if (menu_input_fires(0, 6) != 0) {
-            Fn801B7624Cursor *cursor = list->cursor_30;
+            ShopItemTransactionMenuCursor *cursor = list->cursor_30;
 
             if (cursor->page_18 == 0) {
                 cursor->page_18 = fn_801B7624_page_count(OBJECT(SHOP_STATE(root)->tasks_1F8[8])->cursor_30->category_1c) - 1;
@@ -496,7 +496,7 @@ void shop_item_transaction_menu(SkiesTask *root)
         break;
     case 10:
         if (shop_any_child_visual_active(root) == 0 || menu_input_fires(0, 1) != 0) {
-            Fn801B7624Object *object;
+            ShopItemTransactionMenuObject *object;
 
             shop_release_child_visuals(root);
             object = OBJECT(SHOP_STATE(root)->tasks_1F8[8]);
@@ -515,7 +515,7 @@ void shop_item_transaction_menu(SkiesTask *root)
             inventory_remove_count(SHOP_STATE(root)->item_06, SHOP_STATE(root)->quantity_04 & 0xFF);
             fn_801B7624_load_lists(root);
             if ((s16)shop_transaction_cursor_item(root) == -1) {
-                Fn801B7624Cursor *cursor = OBJECT(SHOP_STATE(root)->tasks_1F8[8])->cursor_30;
+                ShopItemTransactionMenuCursor *cursor = OBJECT(SHOP_STATE(root)->tasks_1F8[8])->cursor_30;
 
                 if (cursor->row_1a == 0) {
                     if (cursor->page_18 != 0) {
@@ -579,7 +579,7 @@ void shop_item_transaction_menu(SkiesTask *root)
 
 /* --- 0x801B8E68: pay the pending gold into the party's purse --- */
 
-static inline u32 get_pending(Fn801B8E68State *state)
+static inline u32 get_pending(ShopPayOutPendingGoldState *state)
 {
     return state->pending_11C;
 }
@@ -601,32 +601,32 @@ void shop_pay_out_pending_gold(SkiesTask *object)
     u32 limit;
     s32 threshold = 0x05F5E0FF;
 
-    pending = get_pending(((Fn801B8E68State *)TASK_SLOT0(object)));
+    pending = get_pending(((ShopPayOutPendingGoldState *)TASK_SLOT0(object)));
     if (pending == 0) {
         return;
     }
 
     if ((pad_record_table[0]->pressed & 0x100) != 0) {
         *(s32 *)(((u8 *)&game_progress) + 0x34C) += pending;
-        ((Fn801B8E68State *)TASK_SLOT0(object))->pending_11C = 0;
+        ((ShopPayOutPendingGoldState *)TASK_SLOT0(object))->pending_11C = 0;
         if (*(s32 *)(((u8 *)&game_progress) + 0x34C) >= threshold) {
             *(s32 *)(((u8 *)&game_progress) + 0x34C) = threshold;
         }
         return;
     }
 
-    limit = ((Fn801B8E68State *)TASK_SLOT0(object))->limit_124;
+    limit = ((ShopPayOutPendingGoldState *)TASK_SLOT0(object))->limit_124;
     if (pending <= limit) {
         *(s32 *)(((u8 *)&game_progress) + 0x34C) += pending;
-        ((Fn801B8E68State *)TASK_SLOT0(object))->pending_11C = 0;
+        ((ShopPayOutPendingGoldState *)TASK_SLOT0(object))->pending_11C = 0;
         if (*(s32 *)(((u8 *)&game_progress) + 0x34C) >= threshold) {
             *(s32 *)(((u8 *)&game_progress) + 0x34C) = threshold;
         }
         return;
     }
 
-    ((Fn801B8E68State *)TASK_SLOT0(object))->pending_11C = pending - limit;
-    *(s32 *)(((u8 *)&game_progress) + 0x34C) += ((Fn801B8E68State *)TASK_SLOT0(object))->limit_124;
+    ((ShopPayOutPendingGoldState *)TASK_SLOT0(object))->pending_11C = pending - limit;
+    *(s32 *)(((u8 *)&game_progress) + 0x34C) += ((ShopPayOutPendingGoldState *)TASK_SLOT0(object))->limit_124;
     if (*(s32 *)(((u8 *)&game_progress) + 0x34C) >= threshold) {
         *(s32 *)(((u8 *)&game_progress) + 0x34C) = threshold;
     }
@@ -1096,7 +1096,7 @@ s32 shop_list_buy_back_items(GuestPtr *out)
  * (scale * factor / 100), and returns the number appended.
  */
 
-s32 shop_list_sellable_items(Fn801B9810Item *items, GuestPtr *out, u32 count)
+s32 shop_list_sellable_items(ShopListSellableItemsItem *items, GuestPtr *out, u32 count)
 {
     u32 n;
     GuestPtr *p;

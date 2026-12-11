@@ -5,6 +5,8 @@
 #include "guest.h"
 #include "task.h"
 #include "effect_quad.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef signed int s32;
 typedef unsigned char u8;
@@ -16,13 +18,7 @@ typedef signed short s16;
 
 #define EFFECT_SIZE 0x54
 
-typedef struct Fn8019CCB8Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn8019CCB8Vec3;
-
-typedef struct Fn8019CCB8Spec {
+typedef struct PlayerWakeSpritesSpec {
     f32 chance_00;
     f32 distance_04;
     f32 band_08;
@@ -35,19 +31,19 @@ typedef struct Fn8019CCB8Spec {
     f32 scale_x_24;
     f32 scale_y_28;
     f32 fade_2C;
-} Fn8019CCB8Spec;
+} PlayerWakeSpritesSpec;
 
-typedef struct Fn8019CCB8Parameters {
+typedef struct PlayerWakeSpritesParameters {
     u32 option_count_00;
-    Fn8019CCB8Spec spec_04;
-} Fn8019CCB8Parameters;
+    PlayerWakeSpritesSpec spec_04;
+} PlayerWakeSpritesParameters;
 
-typedef struct Fn8019CCB8Controller {
+typedef struct PlayerWakeSpritesController {
     u8 pad_00[0x10];
     GuestPtr parameters_10;
-} Fn8019CCB8Controller;
+} PlayerWakeSpritesController;
 
-typedef struct Fn8019CCB8Route {
+typedef struct PlayerWakeSpritesRoute {
     u8 pad_00[0xE4];
     GuestPtr model_E4;
     u8 pad_E8[0x18];
@@ -58,25 +54,14 @@ typedef struct Fn8019CCB8Route {
     s32 sound_20C;
     u8 pad_210[0x2C];
     u32 handle_23C;
-} Fn8019CCB8Route;
+} PlayerWakeSpritesRoute;
 
-typedef struct Fn8019CCB8Collision {
+typedef struct PlayerWakeSpritesCollision {
     u8 pad_00[0x24];
     u16 flags_24;
-} Fn8019CCB8Collision;
+} PlayerWakeSpritesCollision;
 
-typedef struct Fn8019CCB8Entity {
-    u8 pad_00[0x38];
-    Fn8019CCB8Vec3 position_38;
-    u8 pad_44[4];
-    s32 angle_48;
-    u8 pad_4C[0xB8];
-    Fn8019CCB8Vec3 target_104;
-    u8 pad_110[0xA8];
-    GuestPtr collision_1B8;
-} Fn8019CCB8Entity;
-
-typedef struct Fn8019CCB8Effect {
+typedef struct PlayerWakeSpritesEffect {
     void *resource_00;
     void *model_04;
     f32 x_08;
@@ -95,24 +80,24 @@ typedef struct Fn8019CCB8Effect {
     s32 life_48;
     s32 *sound_4C;
     s32 side_50;
-} Fn8019CCB8Effect;
+} PlayerWakeSpritesEffect;
 
-typedef struct Fn8019CCB8Task {
+typedef struct PlayerWakeSpritesTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[6];
     f32 depth_20;
     void *record_24;
-} Fn8019CCB8Task;
+} PlayerWakeSpritesTask;
 
-typedef struct Fn8019D168Context {
+typedef struct SwingingSpriteStepContext {
     u32 words_00[2];
     u32 flags_08;
     f32 value_0C;
     u32 words_10[6];
-} Fn8019D168Context;
+} SwingingSpriteStepContext;
 
-typedef struct Fn8019D168Child {
+typedef struct SwingingSpriteStepChild {
     void *resource_00;
     void *model_04;
     f32 field_08;
@@ -134,32 +119,32 @@ typedef struct Fn8019D168Child {
     s32 field_48;
     s32 *field_4C;
     s32 field_50;
-} Fn8019D168Child;
+} SwingingSpriteStepChild;
 
-typedef struct Fn8019D168Task {
+typedef struct SwingingSpriteStepTask {
     u8 pad_00[0x08];
-    struct Fn8019D168Task *parent_08;
+    struct SwingingSpriteStepTask *parent_08;
     u8 pad_10[0x08];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn8019D168Child *child_24;
-} Fn8019D168Task;
+    SwingingSpriteStepChild *child_24;
+} SwingingSpriteStepTask;
 
-typedef struct Fn8019D330Spec {
+typedef struct FieldRippleTaskSpec {
     u32 option_count_00;
     f32 chance_04;
     f32 distance_08;
-} Fn8019D330Spec;
+} FieldRippleTaskSpec;
 
-typedef struct Fn8019D330Controller {
+typedef struct FieldRippleTaskController {
     u8 pad_00[0x10];
     GuestPtr spec_10;
     u8 pad_14[0x0C];
     GuestPtr resource_20;
-} Fn8019D330Controller;
+} FieldRippleTaskController;
 
-typedef struct Fn8019D330Route {
+typedef struct FieldRippleTaskRoute {
     u8 pad_00[0x1C8];
     GuestPtr controller_1C8;
     u8 pad_1CC[0x40];
@@ -167,57 +152,48 @@ typedef struct Fn8019D330Route {
     s32 spawned_210;
     u8 pad_214[0x28];
     s32 handle_23C;
-} Fn8019D330Route;
+} FieldRippleTaskRoute;
 
-typedef struct Fn8019D330Entity {
-    u8 pad_00[0x38];
-    Fn8019CCB8Vec3 position_38;
-    u8 pad_44[0xC0];
-    Fn8019CCB8Vec3 target_104;
-    u8 pad_110[0xA8];
-    GuestPtr collision_1B8;
-} Fn8019D330Entity;
-
-typedef struct Fn8019D330Effect {
+typedef struct FieldRippleTaskEffect {
     EffectQuad quad_00;
     s32 life_88;
-} Fn8019D330Effect;
+} FieldRippleTaskEffect;
 
-typedef struct Fn8019D330Task {
+typedef struct FieldRippleTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
     void *record_24;
-} Fn8019D330Task;
+} FieldRippleTaskTask;
 
-typedef struct Fn8019D598Child {
+typedef struct FieldRippleChildChild {
     EffectQuad quad_00;
     s32 counter_88;
-} Fn8019D598Child;
+} FieldRippleChildChild;
 
-typedef struct Fn8019D598Task Fn8019D598Task;
-typedef struct Fn8019D598Task {
+typedef struct FieldRippleChildTask FieldRippleChildTask;
+typedef struct FieldRippleChildTask {
     u8 pad_00[0x08];
-    Fn8019D598Task *parent_08;
+    FieldRippleChildTask *parent_08;
     u8 pad_0C[0x8];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn8019D598Child *child_24;
-} Fn8019D598Task;
+    FieldRippleChildChild *child_24;
+} FieldRippleChildTask;
 
-typedef struct Fn8019D678Header {
-    Fn8019CCB8Vec3 *points_00;
+typedef struct ShipWakeTrailTaskHeader {
+    Vec3f *points_00;
     u32 *colors_04;
     void *extra_08;
     s32 count_0C;
-} Fn8019D678Header;
+} ShipWakeTrailTaskHeader;
 
-typedef struct Fn8019D678Trail {
-    Fn8019CCB8Vec3 points_000[0x30];
+typedef struct ShipWakeTrailTaskTrail {
+    Vec3f points_000[0x30];
     u32 colors_240[0x30];
     u8 extra_300[0xC0];
-    Fn8019D678Header header_3C0;
+    ShipWakeTrailTaskHeader header_3C0;
     f32 x_3D0[0x19];
     f32 x2_434[0x19];
     f32 z_498[0x19];
@@ -225,151 +201,120 @@ typedef struct Fn8019D678Trail {
     f32 speed_560[0x19];
     f32 speed2_5C4[0x19];
     s32 index_628;
-} Fn8019D678Trail;
+} ShipWakeTrailTaskTrail;
 
-typedef struct Fn8019D678Inner {
+typedef struct ShipWakeTrailTaskInner {
     u8 pad_00[0x20];
     unsigned int model_20 /* guest address: void * */;
-} Fn8019D678Inner;
+} ShipWakeTrailTaskInner;
 
-typedef struct Fn8019D678Route {
+typedef struct ShipWakeTrailTaskRoute {
     u8 pad_000[0x1C8];
-    unsigned int inner_1C8 /* guest address: Fn8019D678Inner * */;
+    unsigned int inner_1C8 /* guest address: ShipWakeTrailTaskInner * */;
     u8 pad_1CC[0x90];
-    unsigned int trail_25C /* guest address: Fn8019D678Trail * */;
-} Fn8019D678Route;
+    unsigned int trail_25C /* guest address: ShipWakeTrailTaskTrail * */;
+} ShipWakeTrailTaskRoute;
 
-typedef struct Fn8019D678Task {
+typedef struct ShipWakeTrailTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn8019D678Route *route_24;
-} Fn8019D678Task;
+    ShipWakeTrailTaskRoute *route_24;
+} ShipWakeTrailTaskTask;
 
-typedef struct Fn8019D678Ship {
-    u8 pad_00[0x38];
-    Fn8019CCB8Vec3 position_38;
-    u8 pad_44[0x4];
-    s32 angle_48;
-    u8 pad_4C[0xB8];
-    Fn8019CCB8Vec3 target_104;
-} Fn8019D678Ship;
-
-typedef struct Fn8019DBA8Object {
+typedef struct ShipWakeTrailBuildObject {
     float *vertices;
     u32 *codes;
     s16 *indices;
     u32 unknown_0c;
-} Fn8019DBA8Object;
+} ShipWakeTrailBuildObject;
 
-typedef struct Fn8019DF70Model {
+typedef struct EventFlagMotionTaskModel {
     u32 kind_00;
     u8 pad_04[0x20];
     s32 id_24;
-} Fn8019DF70Model;
+} EventFlagMotionTaskModel;
 
-typedef struct Fn8019DF70Controller {
+typedef struct EventFlagMotionTaskController {
     u8 pad_00[0x10];
     GuestPtr model_10;
-} Fn8019DF70Controller;
+} EventFlagMotionTaskController;
 
-typedef struct Fn8019DF70Object {
-    u8 pad_000[0x4C];
-    s32 value_04C;
-    u8 pad_050[0x98];
-    GuestPtr handle_0E8;
-    u8 pad_0EC[0xA0];
-    f32 value_18C;
-    f32 value_190;
-    u8 pad_194[0x34];
-    GuestPtr controller_1C8;
-} Fn8019DF70Object;
-
-typedef struct Fn8019DF70Task {
+typedef struct EventFlagMotionTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn8019DF70Object *object_24;
-} Fn8019DF70Task;
+    FieldActor *object_24;
+} EventFlagMotionTaskTask;
 
-_Static_assert(__builtin_offsetof(Fn8019CCB8Controller, parameters_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn8019CCB8Route, model_E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn8019CCB8Route, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn8019CCB8Route, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn8019CCB8Route, sound_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8019CCB8Route, handle_23C) == 0x23C, "actor +0x23C keeps its retail offset");
-_Static_assert(sizeof(Fn8019CCB8Route) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8019CCB8Entity, target_104) == 0x104, "actor +0x104 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8019CCB8Entity, collision_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(sizeof(Fn8019CCB8Entity) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8019CCB8Task, depth_20) == 0x20, "task priority is at host +0x20 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8019CCB8Task, record_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(sizeof(Fn8019CCB8Effect) <= 2 * EFFECT_SIZE, "task_create_payload_after_parent gives a payload twice its retail size");
-_Static_assert(__builtin_offsetof(Fn8019D168Child, field_08) == 0x10, "the sprite record is model_draw_posed_plain's host view");
-_Static_assert(__builtin_offsetof(Fn8019D168Child, field_4C) == 0x58, "the sprite record is player_wake_sprites's host view");
-_Static_assert(__builtin_offsetof(Fn8019D168Task, flags_18) == 0x18, "task flags are at host +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8019D168Task, child_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8019D330Controller, spec_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn8019D330Controller, resource_20) == 0x20, "record texture list is retail +0x20");
-_Static_assert(__builtin_offsetof(Fn8019D330Route, controller_1C8) == 0x1C8, "actor field record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn8019D330Route, sound_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8019D330Route, handle_23C) == 0x23C, "actor +0x23C keeps its retail offset");
-_Static_assert(sizeof(Fn8019D330Route) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8019D330Entity, target_104) == 0x104, "actor +0x104 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8019D330Entity, collision_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(sizeof(Fn8019D330Entity) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8019D330Effect, life_88) == 0x98, "the lifetime follows the host quad (field_ripple_child)");
-_Static_assert(sizeof(Fn8019D330Effect) <= 2 * 0x8C, "fits task_create_payload_after_parent's room for a 0x8C-byte payload");
-_Static_assert(__builtin_offsetof(Fn8019D330Task, state_19) == __builtin_offsetof(SkiesTask, state), "task state is +0x19");
-_Static_assert(__builtin_offsetof(Fn8019D330Task, record_24) == __builtin_offsetof(SkiesTask, slots), "task slot 0 is host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8019D598Child, counter_88) == 0x98, "the lifetime follows the host quad (retail +0x88)");
-_Static_assert(__builtin_offsetof(Fn8019D598Task, parent_08) == __builtin_offsetof(SkiesTask, parent), "task parent is host +0x08");
-_Static_assert(__builtin_offsetof(Fn8019D598Task, flags_18) == __builtin_offsetof(SkiesTask, flags), "task flags are +0x18");
-_Static_assert(__builtin_offsetof(Fn8019D598Task, child_24) == __builtin_offsetof(SkiesTask, slots), "task slot 0 is host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8019DF70Controller, model_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn8019DF70Object, handle_0E8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Fn8019DF70Object, value_18C) == 0x18C, "actor +0x18C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8019DF70Object, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn8019DF70Object) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8019DF70Task, object_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(PlayerWakeSpritesController, parameters_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(PlayerWakeSpritesRoute, model_E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(PlayerWakeSpritesRoute, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(PlayerWakeSpritesRoute, controller_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(PlayerWakeSpritesRoute, sound_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(PlayerWakeSpritesRoute, handle_23C) == 0x23C, "actor +0x23C keeps its retail offset");
+_Static_assert(sizeof(PlayerWakeSpritesRoute) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(PlayerWakeSpritesTask, depth_20) == 0x20, "task priority is at host +0x20 (task.h)");
+_Static_assert(__builtin_offsetof(PlayerWakeSpritesTask, record_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(PlayerWakeSpritesEffect) <= 2 * EFFECT_SIZE, "task_create_payload_after_parent gives a payload twice its retail size");
+_Static_assert(__builtin_offsetof(SwingingSpriteStepChild, field_08) == 0x10, "the sprite record is model_draw_posed_plain's host view");
+_Static_assert(__builtin_offsetof(SwingingSpriteStepChild, field_4C) == 0x58, "the sprite record is player_wake_sprites's host view");
+_Static_assert(__builtin_offsetof(SwingingSpriteStepTask, flags_18) == 0x18, "task flags are at host +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(SwingingSpriteStepTask, child_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(FieldRippleTaskController, spec_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(FieldRippleTaskController, resource_20) == 0x20, "record texture list is retail +0x20");
+_Static_assert(__builtin_offsetof(FieldRippleTaskRoute, controller_1C8) == 0x1C8, "actor field record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(FieldRippleTaskRoute, sound_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(FieldRippleTaskRoute, handle_23C) == 0x23C, "actor +0x23C keeps its retail offset");
+_Static_assert(sizeof(FieldRippleTaskRoute) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(FieldRippleTaskEffect, life_88) == 0x98, "the lifetime follows the host quad (field_ripple_child)");
+_Static_assert(sizeof(FieldRippleTaskEffect) <= 2 * 0x8C, "fits task_create_payload_after_parent's room for a 0x8C-byte payload");
+_Static_assert(__builtin_offsetof(FieldRippleTaskTask, state_19) == __builtin_offsetof(SkiesTask, state), "task state is +0x19");
+_Static_assert(__builtin_offsetof(FieldRippleTaskTask, record_24) == __builtin_offsetof(SkiesTask, slots), "task slot 0 is host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(FieldRippleChildChild, counter_88) == 0x98, "the lifetime follows the host quad (retail +0x88)");
+_Static_assert(__builtin_offsetof(FieldRippleChildTask, parent_08) == __builtin_offsetof(SkiesTask, parent), "task parent is host +0x08");
+_Static_assert(__builtin_offsetof(FieldRippleChildTask, flags_18) == __builtin_offsetof(SkiesTask, flags), "task flags are +0x18");
+_Static_assert(__builtin_offsetof(FieldRippleChildTask, child_24) == __builtin_offsetof(SkiesTask, slots), "task slot 0 is host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(EventFlagMotionTaskController, model_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(EventFlagMotionTaskTask, object_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 
 extern const char lbl_802B48E8[];
 extern const char lbl_802B4904[];
-extern Fn8019D168Context field_draw_context_template;
+extern SwingingSpriteStepContext field_draw_context_template;
 extern const float wake_segment_max_widths[24];
 extern u32 event_flag_bits[];
 extern int heap_current_index;
 extern const f32 ship_wake_trail_lead;
 extern const f32 wake_trail_speed_scale;
 extern f32 ship_wake_speed;
-extern Fn8019CCB8Entity *player_actor;
+extern FieldActor *player_actor;
 extern const float lbl_8034B630;
 
 extern void heap_free(int heap, void *memory);
 extern void *heap_allocate_zeroed(int heap, u32 size);
-extern void model_draw_posed_plain(Fn8019D168Child *child);
-extern void effect_quad_draw(int mode, Fn8019D598Child *child);
+extern void model_draw_posed_plain(SwingingSpriteStepChild *child);
+extern void effect_quad_draw(int mode, FieldRippleChildChild *child);
 extern void effect_quad_init(EffectQuad *quad);
-extern void route_task_release_models(Fn8019DF70Task *task);
-extern void object_textures_register(Fn8019DF70Object *object);
-extern s32 fade_layer_object_shown(Fn8019DF70Object *object);
-extern void route_task_release(Fn8019CCB8Task *task);
-extern s32 script_actor_step(Fn8019DF70Object *object);
-extern void actor_script_state_free(Fn8019DF70Object *object);
-extern void actor_script_state_create(Fn8019DF70Task *task);
+extern void route_task_release_models(EventFlagMotionTaskTask *task);
+extern void object_textures_register(FieldActor *object);
+extern s32 fade_layer_object_shown(FieldActor *object);
+extern void route_task_release(PlayerWakeSpritesTask *task);
+extern s32 script_actor_step(FieldActor *object);
+extern void actor_script_state_free(FieldActor *object);
+extern void actor_script_state_create(EventFlagMotionTaskTask *task);
 extern void *model_chunk_skip_known_header(void *model);
 extern void draw_context_pop(void *destination);
-extern void draw_context_push(Fn8019D168Context *context);
+extern void draw_context_push(SwingingSpriteStepContext *context);
 extern void debug_print_compiled_out(const char *format, ...);
 extern void arena_free_list0(void *resource);
 extern void *arena_allocate_list0(u32 size);
-extern void route_object_draw_with_textures(Fn8019DF70Object *object);
-extern void route_object_draw_plain_wrapped(Fn8019DF70Object *object);
-extern void actor_switch_motion(s32 arg0, Fn8019DF70Object *object, f32 value);
+extern void route_object_draw_with_textures(FieldActor *object);
+extern void route_object_draw_plain_wrapped(FieldActor *object);
+extern void actor_switch_motion(s32 arg0, FieldActor *object, f32 value);
 extern void sound_request_stop_by_id(s32 handle);
 extern s32 sound_effect_play(s32 first, s32 second, s32 third);
-extern s32 ground_floor_position(Fn8019CCB8Vec3 *position, Fn8019CCB8Collision *collision);
-extern Fn8019CCB8Task *task_create_payload_after_parent(Fn8019CCB8Task *parent, void *callback, s32 payload_size);
+extern s32 ground_floor_position(Vec3f *position, PlayerWakeSpritesCollision *collision);
+extern PlayerWakeSpritesTask *task_create_payload_after_parent(PlayerWakeSpritesTask *parent, void *callback, s32 payload_size);
 extern void texture_cache_release_list(void *resource, s32 mode);
 extern void texture_cache_register_list(void *resource);
 extern s32 game_rand(void);
@@ -386,18 +331,18 @@ extern void render_texture_select_list(void *model);
 extern void block_copy_words(void *destination, const void *source, s32 word_count);
 extern void *memcpy(void *destination, const void *source, u32 size);
 
-void player_wake_sprites(Fn8019CCB8Task *task);
-void swinging_sprite_step(Fn8019D168Task *task);
-void field_ripple_task(Fn8019D330Task *task);
-void field_ripple_child(Fn8019D598Task *task);
-void ship_wake_trail_task(Fn8019D678Task *task);
-void ship_wake_trail_build(Fn8019DBA8Object *object, float *first, float *second, float *limit);
-void event_flag_motion_task(Fn8019DF70Task *task);
+void player_wake_sprites(PlayerWakeSpritesTask *task);
+void swinging_sprite_step(SwingingSpriteStepTask *task);
+void field_ripple_task(FieldRippleTaskTask *task);
+void field_ripple_child(FieldRippleChildTask *task);
+void ship_wake_trail_task(ShipWakeTrailTaskTask *task);
+void ship_wake_trail_build(ShipWakeTrailBuildObject *object, float *first, float *second, float *limit);
+void event_flag_motion_task(EventFlagMotionTaskTask *task);
 
 /* --- 0x8019CCB8: wake sprites behind the player --- */
 
 #define PARAMETERS(route) \
-    ((Fn8019CCB8Parameters *)HOST(((Fn8019CCB8Controller *)HOST((route)->controller_1C8))->parameters_10))
+    ((PlayerWakeSpritesParameters *)HOST(((PlayerWakeSpritesController *)HOST((route)->controller_1C8))->parameters_10))
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 /*
@@ -437,13 +382,13 @@ void event_flag_motion_task(Fn8019DF70Task *task);
  * Confirmed: read from code; it wrote the sprites' records inside the 0x80-byte host task header,
  *   found by the layoutcheck heap sweep and fixed in PR #41 (docs/lessons/actor-slot-width.md).
  */
-void player_wake_sprites(Fn8019CCB8Task *task)
+void player_wake_sprites(PlayerWakeSpritesTask *task)
 {
-    Fn8019CCB8Spec *spec;
-    Fn8019CCB8Route *route = task->record_24;
-    Fn8019CCB8Task *child;
-    Fn8019CCB8Effect *effect;
-    Fn8019CCB8Vec3 position;
+    PlayerWakeSpritesSpec *spec;
+    PlayerWakeSpritesRoute *route = task->record_24;
+    PlayerWakeSpritesTask *child;
+    PlayerWakeSpritesEffect *effect;
+    Vec3f position;
     f32 distance;
     f32 dx;
     f32 dy;
@@ -469,33 +414,33 @@ void player_wake_sprites(Fn8019CCB8Task *task)
         task->state_19++;
         /* fall through */
     case 1:
-        dx = player_actor->position_38.x - player_actor->target_104.x;
-        dy = player_actor->position_38.z - player_actor->target_104.z;
+        dx = player_actor->position.x - player_actor->target.x;
+        dy = player_actor->position.z - player_actor->target.z;
         distance = math_signed_sqrt(dx * dx + dy * dy);
-        flags = ((Fn8019CCB8Collision *)HOST(player_actor->collision_1B8))->flags_24;
+        flags = ((PlayerWakeSpritesCollision *)HOST(player_actor->collision))->flags_24;
         kind = (flags & 0x7F00) >> 8;
         if (((flags & 0xFF00) >> 8) != 0 && kind == spec->kind_0C) {
             base_x = spec->scale_x_24;
             scale_x = (1.0f - base_x) * (3.0517578e-5f * (f32)game_rand()) + base_x;
             base_y = spec->scale_y_28;
             scale_y = (1.0f - base_y) * (3.0517578e-5f * (f32)game_rand()) + base_y;
-            memcpy(&position, &player_actor->position_38, sizeof(position));
-            ground_floor_position(&position, (Fn8019CCB8Collision *)HOST(player_actor->collision_1B8));
-            if (!(player_actor->position_38.y < position.y) &&
-                !(player_actor->position_38.y > position.y + spec->band_08) &&
+            memcpy(&position, &player_actor->position, sizeof(position));
+            ground_floor_position(&position, (PlayerWakeSpritesCollision *)HOST(player_actor->collision));
+            if (!(player_actor->position.y < position.y) &&
+                !(player_actor->position.y > position.y + spec->band_08) &&
                 distance > spec->distance_04 &&
                 3.0517578e-5f * (f32)game_rand() < spec->chance_00) {
                 child = task_create_payload_after_parent(task, swinging_sprite_step, EFFECT_SIZE);
                 if (child != 0) {
-                    effect = (Fn8019CCB8Effect *)SKIES_TASK_PAYLOAD(child);
+                    effect = (PlayerWakeSpritesEffect *)SKIES_TASK_PAYLOAD(child);
                     child->record_24 = effect;
-                    effect->angle_18 = player_actor->angle_48;
-                    effect->velocity_x_2C = spec->speed_18 * -angle_cosine_16bit(player_actor->angle_48);
-                    effect->velocity_z_34 = spec->speed_18 * angle_sine_16bit(player_actor->angle_48);
+                    effect->angle_18 = player_actor->angle;
+                    effect->velocity_x_2C = spec->speed_18 * -angle_cosine_16bit(player_actor->angle);
+                    effect->velocity_z_34 = spec->speed_18 * angle_sine_16bit(player_actor->angle);
                     effect->turn_40 = spec->turn_10;
-                    effect->x_08 = scale_x * (effect->velocity_x_2C * spec->spread_1C) + player_actor->position_38.x;
+                    effect->x_08 = scale_x * (effect->velocity_x_2C * spec->spread_1C) + player_actor->position.x;
                     effect->y_0C = position.y;
-                    effect->z_10 = scale_x * (effect->velocity_z_34 * spec->spread_1C) + player_actor->position_38.z;
+                    effect->z_10 = scale_x * (effect->velocity_z_34 * spec->spread_1C) + player_actor->position.z;
                     effect->resource_00 = HOST(route->resource_100);
                     effect->model_04 = model_chunk_skip_known_header(HOST(route->model_E4));
                     effect->life_48 = spec->life_14;
@@ -507,15 +452,15 @@ void player_wake_sprites(Fn8019CCB8Task *task)
                 }
                 child = task_create_payload_after_parent(task, swinging_sprite_step, EFFECT_SIZE);
                 if (child != 0) {
-                    effect = (Fn8019CCB8Effect *)SKIES_TASK_PAYLOAD(child);
+                    effect = (PlayerWakeSpritesEffect *)SKIES_TASK_PAYLOAD(child);
                     child->record_24 = effect;
-                    effect->angle_18 = player_actor->angle_48;
-                    effect->velocity_x_2C = spec->speed_18 * angle_cosine_16bit(player_actor->angle_48);
-                    effect->velocity_z_34 = spec->speed_18 * -angle_sine_16bit(player_actor->angle_48);
+                    effect->angle_18 = player_actor->angle;
+                    effect->velocity_x_2C = spec->speed_18 * angle_cosine_16bit(player_actor->angle);
+                    effect->velocity_z_34 = spec->speed_18 * -angle_sine_16bit(player_actor->angle);
                     effect->turn_40 = -spec->turn_10;
-                    effect->x_08 = scale_x * (effect->velocity_x_2C * spec->spread_1C) + player_actor->position_38.x;
+                    effect->x_08 = scale_x * (effect->velocity_x_2C * spec->spread_1C) + player_actor->position.x;
                     effect->y_0C = position.y;
-                    effect->z_10 = scale_x * (effect->velocity_z_34 * spec->spread_1C) + player_actor->position_38.z;
+                    effect->z_10 = scale_x * (effect->velocity_z_34 * spec->spread_1C) + player_actor->position.z;
                     effect->resource_00 = HOST(route->resource_100);
                     effect->model_04 = model_chunk_skip_known_header(HOST(route->model_E4));
                     effect->life_48 = spec->life_14;
@@ -571,9 +516,9 @@ void player_wake_sprites(Fn8019CCB8Task *task)
  * its life down to 0xFF, which sets the kill flag.
  */
 
-void swinging_sprite_step(Fn8019D168Task *task) {
-    Fn8019D168Child *child;
-    Fn8019D168Context context;
+void swinging_sprite_step(SwingingSpriteStepTask *task) {
+    SwingingSpriteStepChild *child;
+    SwingingSpriteStepContext context;
 
     child = task->child_24;
     if ((task->parent_08->flags_18 & 0x40) != 0) {
@@ -617,7 +562,7 @@ void swinging_sprite_step(Fn8019D168Task *task) {
 
 /* --- 0x8019D330: field ripple task --- */
 
-#define CONTROLLER(route) ((Fn8019D330Controller *)HOST((route)->controller_1C8))
+#define CONTROLLER(route) ((FieldRippleTaskController *)HOST((route)->controller_1C8))
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 /*
@@ -647,22 +592,22 @@ void swinging_sprite_step(Fn8019D168Task *task) {
  * (sound_effect_play(8, 5, 0x10)) once; an idle frame stops it.
  */
 
-void field_ripple_task(Fn8019D330Task *task)
+void field_ripple_task(FieldRippleTaskTask *task)
 {
-    Fn8019D330Route *route;
-    Fn8019D330Effect *effect;
-    Fn8019D330Spec *spec;
-    Fn8019D330Controller *controller;
-    Fn8019D330Task *child;
-    Fn8019CCB8Vec3 position;
+    FieldRippleTaskRoute *route;
+    FieldRippleTaskEffect *effect;
+    FieldRippleTaskSpec *spec;
+    FieldRippleTaskController *controller;
+    FieldRippleTaskTask *child;
+    Vec3f position;
     f32 distance;
     f32 dx;
     f32 dy;
 
     route = task->record_24;
     controller = CONTROLLER(route);
-    spec = (Fn8019D330Spec *)HOST(controller->spec_10);
-    if ((*(Fn8019D330Entity * *)&player_actor) == 0) {
+    spec = (FieldRippleTaskSpec *)HOST(controller->spec_10);
+    if ((*(FieldActor * *)&player_actor) == 0) {
         return;
     }
     switch (task->state_19) {
@@ -670,26 +615,26 @@ void field_ripple_task(Fn8019D330Task *task)
         if (controller->resource_20 != 0) {
             texture_cache_register_list(HOST(controller->resource_20));
         }
-        if (((Fn8019D330Spec *)HOST(CONTROLLER(route)->spec_10))->option_count_00 < 4) {
+        if (((FieldRippleTaskSpec *)HOST(CONTROLLER(route)->spec_10))->option_count_00 < 4) {
             debug_print_compiled_out(lbl_802B4904);
         }
         task->state_19++;
         /* fall through */
     case 1:
-        dx = (*(Fn8019D330Entity * *)&player_actor)->position_38.x - (*(Fn8019D330Entity * *)&player_actor)->target_104.x;
-        dy = (*(Fn8019D330Entity * *)&player_actor)->position_38.z - (*(Fn8019D330Entity * *)&player_actor)->target_104.z;
+        dx = (*(FieldActor * *)&player_actor)->position.x - (*(FieldActor * *)&player_actor)->target.x;
+        dy = (*(FieldActor * *)&player_actor)->position.z - (*(FieldActor * *)&player_actor)->target.z;
         distance = math_signed_sqrt(dx * dx + dy * dy);
-        memcpy(&position, &(*(Fn8019D330Entity * *)&player_actor)->position_38, sizeof(position));
-        ground_floor_position(&position, HOST((*(Fn8019D330Entity * *)&player_actor)->collision_1B8));
+        memcpy(&position, &(*(FieldActor * *)&player_actor)->position, sizeof(position));
+        ground_floor_position(&position, HOST((*(FieldActor * *)&player_actor)->collision));
         if (distance > spec->distance_08) {
             if (3.0517578e-5f * (f32)game_rand() > spec->chance_04) {
                 child = task_create_payload_after_parent(task, field_ripple_child, 0x8C);
                 if (child != 0) {
                     route->spawned_210 = 1;
-                    effect = (Fn8019D330Effect *)SKIES_TASK_PAYLOAD(child);
+                    effect = (FieldRippleTaskEffect *)SKIES_TASK_PAYLOAD(child);
                     child->record_24 = effect;
                     effect_quad_init(&effect->quad_00);
-                    memcpy(&effect->quad_00.translate_64, &(*(Fn8019D330Entity * *)&player_actor)->position_38, sizeof(position));
+                    memcpy(&effect->quad_00.translate_64, &(*(FieldActor * *)&player_actor)->position, sizeof(position));
                     effect->quad_00.rotation_74 = 0x4000;
                     effect->quad_00.scale_7C.z = 0.0f;
                     effect->quad_00.scale_7C.y = 0.0f;
@@ -744,8 +689,8 @@ void field_ripple_task(Fn8019D330Task *task)
  * down, moving to state 0xFF at 0; state 0xFF ends the task.
  */
 
-void field_ripple_child(Fn8019D598Task *task) {
-    Fn8019D598Child *child;
+void field_ripple_child(FieldRippleChildTask *task) {
+    FieldRippleChildChild *child;
 
     child = task->child_24;
     if ((task->parent_08->flags_18 & 0x40) != 0) {
@@ -784,9 +729,9 @@ void field_ripple_child(Fn8019D598Task *task) {
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void ship_wake_trail_task(Fn8019D678Task *task) {
-    Fn8019D678Route *route;
-    Fn8019D678Trail *trail;
+void ship_wake_trail_task(ShipWakeTrailTaskTask *task) {
+    ShipWakeTrailTaskRoute *route;
+    ShipWakeTrailTaskTrail *trail;
     f32 dx;
     f32 dz;
     f32 speed;
@@ -798,13 +743,13 @@ void ship_wake_trail_task(Fn8019D678Task *task) {
     s32 i;
 
     route = task->route_24;
-    if ((*(Fn8019D678Ship * *)&player_actor) == 0) {
+    if ((*(FieldActor * *)&player_actor) == 0) {
         return;
     }
     switch (task->state_19) {
     case 0:
-        texture_cache_register_list(((void *)skies_host_address(((Fn8019D678Inner *)skies_host_address(route->inner_1C8))->model_20)));
-        trail = arena_allocate_list0(sizeof(Fn8019D678Trail));
+        texture_cache_register_list(((void *)skies_host_address(((ShipWakeTrailTaskInner *)skies_host_address(route->inner_1C8))->model_20)));
+        trail = arena_allocate_list0(sizeof(ShipWakeTrailTaskTrail));
         route->trail_25C = skies_guest_address(trail);
         trail->header_3C0.points_00 = trail->points_000;
         trail->header_3C0.colors_04 = trail->colors_240;
@@ -818,17 +763,17 @@ void ship_wake_trail_task(Fn8019D678Task *task) {
         task->state_19++;
         /* fall through */
     case 1:
-        sine = ship_wake_trail_lead * angle_sine_16bit((*(Fn8019D678Ship * *)&player_actor)->angle_48);
-        cosine = ship_wake_trail_lead * angle_cosine_16bit((*(Fn8019D678Ship * *)&player_actor)->angle_48);
-        dx = (*(Fn8019D678Ship * *)&player_actor)->position_38.x - (*(Fn8019D678Ship * *)&player_actor)->target_104.x;
-        dz = (*(Fn8019D678Ship * *)&player_actor)->position_38.z - (*(Fn8019D678Ship * *)&player_actor)->target_104.z;
+        sine = ship_wake_trail_lead * angle_sine_16bit((*(FieldActor * *)&player_actor)->angle);
+        cosine = ship_wake_trail_lead * angle_cosine_16bit((*(FieldActor * *)&player_actor)->angle);
+        dx = (*(FieldActor * *)&player_actor)->position.x - (*(FieldActor * *)&player_actor)->target.x;
+        dz = (*(FieldActor * *)&player_actor)->position.z - (*(FieldActor * *)&player_actor)->target.z;
         if (ship_wake_speed > 1.0f) {
             stopped = 0;
         } else {
             stopped = 1;
         }
         ship_wake_speed = math_signed_sqrt(dx * dx + dz * dz);
-        trail = ((Fn8019D678Trail *)skies_host_address(route->trail_25C));
+        trail = ((ShipWakeTrailTaskTrail *)skies_host_address(route->trail_25C));
         if (ship_wake_speed > 1.0f) {
             if (trail->index_628 > 0) {
                 trail->index_628--;
@@ -844,10 +789,10 @@ void ship_wake_trail_task(Fn8019D678Task *task) {
                 trail->speed_560[trail->index_628] = speed;
                 trail->speed2_5C4[trail->index_628] = speed;
             }
-            x = (*(Fn8019D678Ship * *)&player_actor)->position_38.x + sine;
+            x = (*(FieldActor * *)&player_actor)->position.x + sine;
             trail->x_3D0[trail->index_628] = x;
             trail->x2_434[trail->index_628] = x;
-            z = (*(Fn8019D678Ship * *)&player_actor)->position_38.z + cosine;
+            z = (*(FieldActor * *)&player_actor)->position.z + cosine;
             trail->z_498[trail->index_628] = z;
             trail->z2_4FC[trail->index_628] = z;
         } else if (stopped == 0) {
@@ -859,25 +804,25 @@ void ship_wake_trail_task(Fn8019D678Task *task) {
             speed = 0.0f;
             trail->speed_560[trail->index_628] = speed;
             trail->speed2_5C4[trail->index_628] = speed;
-            x = (*(Fn8019D678Ship * *)&player_actor)->position_38.x + sine;
+            x = (*(FieldActor * *)&player_actor)->position.x + sine;
             trail->x_3D0[trail->index_628] = x;
             trail->x2_434[trail->index_628] = x;
-            z = (*(Fn8019D678Ship * *)&player_actor)->position_38.z + cosine;
+            z = (*(FieldActor * *)&player_actor)->position.z + cosine;
             trail->z_498[trail->index_628] = z;
             trail->z2_4FC[trail->index_628] = z;
         }
         render_set_clamped_wrap(0);
         render_set_mirrored_wrap(0);
-        render_texture_select_list(((void *)skies_host_address(((Fn8019D678Inner *)skies_host_address(route->inner_1C8))->model_20)));
+        render_texture_select_list(((void *)skies_host_address(((ShipWakeTrailTaskInner *)skies_host_address(route->inner_1C8))->model_20)));
         render_texture_bind_current_list(0);
         ship_wake_trail_build(&trail->header_3C0, &trail->x_3D0[trail->index_628], &trail->z_498[trail->index_628],
                     &trail->speed_560[trail->index_628]);
         break;
     case 0xFF:
-        if (((Fn8019D678Inner *)skies_host_address(route->inner_1C8))->model_20 != 0) {
-            texture_cache_release_list(((void *)skies_host_address(((Fn8019D678Inner *)skies_host_address(route->inner_1C8))->model_20)), 0);
+        if (((ShipWakeTrailTaskInner *)skies_host_address(route->inner_1C8))->model_20 != 0) {
+            texture_cache_release_list(((void *)skies_host_address(((ShipWakeTrailTaskInner *)skies_host_address(route->inner_1C8))->model_20)), 0);
         }
-        arena_free_list0(((Fn8019D678Trail *)skies_host_address(route->trail_25C)));
+        arena_free_list0(((ShipWakeTrailTaskTrail *)skies_host_address(route->trail_25C)));
         route_task_release(task);
         break;
     }
@@ -898,9 +843,9 @@ void ship_wake_trail_task(Fn8019D678Task *task) {
  * Side effects: draws.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void ship_wake_trail_build(Fn8019DBA8Object *object, float *first, float *second,
+void ship_wake_trail_build(ShipWakeTrailBuildObject *object, float *first, float *second,
                  float *limit) {
-    Fn8019DBA8Object *obj = object;
+    ShipWakeTrailBuildObject *obj = object;
     float value;
     int i;
     void *memory;
@@ -951,7 +896,7 @@ void ship_wake_trail_build(Fn8019DBA8Object *object, float *first, float *second
             float t;
             u32 code;
         };
-        Fn8019DBA8Object *source;
+        ShipWakeTrailBuildObject *source;
         struct Output *out;
 
         out = (struct Output *)memory;
@@ -997,11 +942,11 @@ void ship_wake_trail_build(Fn8019DBA8Object *object, float *first, float *second
 
 /* True when the object's model (kind 9 or later, id below 0x180) has its
    event flag 0x800 + id set. */
-static inline s32 model_flag_set(Fn8019DF70Object *object)
+static inline s32 model_flag_set(FieldActor *object)
 {
     s32 set = 0;
-    Fn8019DF70Controller *controller = (Fn8019DF70Controller *)HOST(object->controller_1C8);
-    Fn8019DF70Model *model = controller != 0 ? (Fn8019DF70Model *)HOST(controller->model_10) : 0;
+    EventFlagMotionTaskController *controller = (EventFlagMotionTaskController *)HOST(object->input);
+    EventFlagMotionTaskModel *model = controller != 0 ? (EventFlagMotionTaskModel *)HOST(controller->model_10) : 0;
 
     if (controller != 0 && model != 0 && model->kind_00 >= 9 &&
         model->id_24 < 0x180) {
@@ -1018,7 +963,7 @@ static inline s32 model_flag_set(Fn8019DF70Object *object)
 
 /* State 0: picks state 3 (flag set, actor_switch_motion(-1.0)) or 1 (actor_switch_motion(1.0)),
    or 5 when the object has no +0xE8 handle after object_textures_register. */
-static inline void start_approach(Fn8019DF70Task *task, Fn8019DF70Object *object)
+static inline void start_approach(EventFlagMotionTaskTask *task, FieldActor *object)
 {
     u8 next = 1;
 
@@ -1028,9 +973,9 @@ static inline void start_approach(Fn8019DF70Task *task, Fn8019DF70Object *object
     } else {
         actor_switch_motion(0, object, 1.0f);
     }
-    object->value_190 = lbl_8034B630;
+    object->step_190 = lbl_8034B630;
     object_textures_register(object);
-    if (object->handle_0E8 == 0) {
+    if (object->current_E8 == 0) {
         next = 5;
     }
     task->state_19 = next;
@@ -1060,9 +1005,9 @@ static inline void start_approach(Fn8019DF70Task *task, Fn8019DF70Object *object
  *   #46; docs/lessons-learned.md "Find a field object's difference by dumping every actor in
  *   both").
  */
-void event_flag_motion_task(Fn8019DF70Task *task)
+void event_flag_motion_task(EventFlagMotionTaskTask *task)
 {
-    Fn8019DF70Object *object = task->object_24;
+    FieldActor *object = task->object_24;
 
     fade_layer_object_shown(object);
     switch (task->state_19) {
@@ -1076,7 +1021,7 @@ void event_flag_motion_task(Fn8019DF70Task *task)
         }
         if (model_flag_set(object)) {
             actor_switch_motion(0, object, -1.0f);
-            object->value_190 = lbl_8034B630;
+            object->step_190 = lbl_8034B630;
             task->state_19 = 3;
         }
         route_object_draw_with_textures(object);
@@ -1086,15 +1031,15 @@ void event_flag_motion_task(Fn8019DF70Task *task)
             break;
         }
         if (!model_flag_set(object)) {
-            object->value_18C = lbl_8034B630;
-            object->value_190 = lbl_8034B630;
+            object->frame = lbl_8034B630;
+            object->step_190 = lbl_8034B630;
             task->state_19 = 1;
         }
         route_object_draw_with_textures(object);
         break;
     case 5:
         route_object_draw_plain_wrapped(object);
-        object->value_04C += 0x100;
+        object->field_4C_s32 += 0x100;
         break;
     case 4:
     default:

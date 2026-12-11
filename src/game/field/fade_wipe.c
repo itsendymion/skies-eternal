@@ -7,6 +7,10 @@
 #include "guest.h"
 #include "screen_fx.h"
 #include "render_state.h"
+#include "vec3f.h"
+#include "field_actor.h"
+#include "field_puzzle_message_block.h"
+#include "coloured_vertex.h"
 
 typedef signed int s32;
 
@@ -19,12 +23,12 @@ typedef int s32;
 typedef unsigned short u16;
 typedef double f64;
 
-typedef struct Vec2f8011AEE4 {
+typedef struct BsplinePoint2dVec2f {
     f32 x;
     f32 y;
-} Vec2f8011AEE4;
+} BsplinePoint2dVec2f;
 
-typedef struct Fn8011B298View {
+typedef struct FadeWipeBuildParamsView {
     f32 depth_00;
     u32 fog_04;
     u32 width_08;
@@ -32,29 +36,24 @@ typedef struct Fn8011B298View {
     u32 clip_10;
     s32 left_14;
     s32 top_18;
-} Fn8011B298View;
+} FadeWipeBuildParamsView;
 
-typedef struct Fn8011B298Frame {
+typedef struct FadeWipeBuildParamsFrame {
     u8 pad_00[0x24];
     u32 enabled_24;
     u32 mode_28;
     u32 blend_2C;
     s32 first_30;
     s32 second_34;
-    Fn8011B298View view_38;
-} Fn8011B298Frame;
+    FadeWipeBuildParamsView view_38;
+} FadeWipeBuildParamsFrame;
 
-typedef struct Fn8011B298Link {
+typedef struct FadeWipeBuildParamsLink {
     u8 pad_00[0x10];
-    unsigned int frame_10 /* guest address: Fn8011B298Frame * */;
-} Fn8011B298Link;
+    unsigned int frame_10 /* guest address: FadeWipeBuildParamsFrame * */;
+} FadeWipeBuildParamsLink;
 
-typedef struct Fn8011B298Object {
-    u8 pad_000[0x1C8];
-    unsigned int link_1C8 /* guest address: Fn8011B298Link * */;
-} Fn8011B298Object;
-
-typedef struct Fn8011B298Params {
+typedef struct FadeWipeBuildParamsParams {
     u32 flags_00;
     s32 field_04;
     s32 first_08;
@@ -70,47 +69,29 @@ typedef struct Fn8011B298Params {
     f32 field_2C;
     f32 screen_width_30;
     f32 screen_height_34;
-} Fn8011B298Params;
+} FadeWipeBuildParamsParams;
 
-typedef struct Fn8011B448Owner Fn8011B448Owner;
-typedef struct Fn8011B448Task {
+typedef struct FadeWipeTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A;
     u8 timer_1B;
     u8 pad_1C[0x24 - 0x1C];
-    Fn8011B448Owner *owner_24;
-} Fn8011B448Task;
+    FieldActor *owner_24;
+} FadeWipeTaskTask;
 
-typedef struct Fn8011B448Data {
-    u8 pad_00[0x98];
-} Fn8011B448Data;
-
-typedef struct Fn8011B448Node {
+typedef struct FadeWipeTaskNode {
     u8 pad_00[0x24];
-    Fn8011B448Data *data_24;
-} Fn8011B448Node;
+    FieldPuzzleMessageBlock *data_24;
+} FadeWipeTaskNode;
 
-typedef struct Fn8011B448Sub {
+typedef struct FadeWipeTaskSub {
     u8 pad_000[0x1A0];
     s32 field_1A0;
-} Fn8011B448Sub;
+} FadeWipeTaskSub;
 
-typedef struct Fn8011B448Owner {
-    u8 pad_000[0x1D8];
-    GuestPtr sub_1D8;
-    u8 pad_1DC[0x1FA - 0x1DC];
-    s8 byte_1FA;
-    s8 byte_1FB;
-    u8 pad_1FC[0x25C - 0x1FC];
-    GuestPtr data_25C;
-    u8 pad_260[0x26C - 0x260];
-    u8 byte_26C;
-    u8 pad_26D[3];
-} Fn8011B448Owner;
-
-typedef struct Fn8011B624Record {
+typedef struct FadeWipeResetQuadRecord {
     u8 pad_00[0x20];
     f32 field_20;
     u8 pad_24[0x14];
@@ -138,9 +119,9 @@ typedef struct Fn8011B624Record {
     f32 field_8C;
     f32 field_90;
     u32 field_94;
-} Fn8011B624Record;
+} FadeWipeResetQuadRecord;
 
-typedef struct Fn8011B6E0Data {
+typedef struct FadeWipeUpdateBoundsData {
     u32 flags_00;
     s32 width_04;
     u8 pad_08[4];
@@ -161,9 +142,9 @@ typedef struct Fn8011B6E0Data {
     u8 pad_70[0x10];
     f32 field_80;
     f32 field_84;
-} Fn8011B6E0Data;
+} FadeWipeUpdateBoundsData;
 
-typedef struct Fn8011B820Data {
+typedef struct FadeWipeDrawData {
     u32 flags_00;
     s32 frame_04;
     s32 timer_08;
@@ -180,25 +161,25 @@ typedef struct Fn8011B820Data {
     u32 color_7C;
     u8 pad_80[0x14];
     u32 color_94;
-} Fn8011B820Data;
+} FadeWipeDrawData;
 
-typedef struct Fn8011B820Owner {
+typedef struct FadeWipeDrawOwner {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 pad_19[0x0B];
-    Fn8011B820Data *data_24;
-} Fn8011B820Owner;
+    FadeWipeDrawData *data_24;
+} FadeWipeDrawOwner;
 
-typedef struct Fn8011B820Context {
+typedef struct FadeWipeDrawContext {
     u32 words[10];
-} Fn8011B820Context;
+} FadeWipeDrawContext;
 
-typedef struct Obj8011BAA4 {
+typedef struct FadeWipeDrawStepObj {
     char pad_00[0x18];
     u8 flags_18;
-} Obj8011BAA4;
+} FadeWipeDrawStepObj;
 
-typedef struct Fn8011BAE8Input {
+typedef struct LightLocusBuildParamsInput {
     u8 pad_00[0x24];
     u32 resource_24;
     u32 resource_28;
@@ -221,23 +202,23 @@ typedef struct Fn8011BAE8Input {
     u32 flag_74;
     f32 value_78;
     u32 flag_7C;
-} Fn8011BAE8Input;
+} LightLocusBuildParamsInput;
 
-typedef struct Fn8011BAE8Holder {
+typedef struct LightLocusBuildParamsHolder {
     u8 pad_00[0x10];
-    unsigned int input_10 /* guest address: Fn8011BAE8Input * */;
-} Fn8011BAE8Holder;
+    unsigned int input_10 /* guest address: LightLocusBuildParamsInput * */;
+} LightLocusBuildParamsHolder;
 
-typedef struct Fn8011BAE8Owner {
+typedef struct LightLocusBuildParamsOwner {
     u8 pad_000[0x17A];
     u16 value_17A;
     u8 pad_17C[0x1C8 - 0x17C];
-    unsigned int holder_1C8 /* guest address: Fn8011BAE8Holder * */;
+    unsigned int holder_1C8 /* guest address: LightLocusBuildParamsHolder * */;
     u8 pad_1CC[0x1DC - 0x1CC];
     s32 value_1DC;
-} Fn8011BAE8Owner;
+} LightLocusBuildParamsOwner;
 
-typedef struct Fn8011BAE8Output {
+typedef struct LightLocusBuildParamsOutput {
     u32 flags_00;
     u16 value_04;
     u16 value_06;
@@ -252,13 +233,9 @@ typedef struct Fn8011BAE8Output {
     u8 value_12;
     u8 value_13;
     f32 value_14;
-} Fn8011BAE8Output;
-
-typedef struct Vec3 { f32 x, y, z; } Vec3;
+} LightLocusBuildParamsOutput;
 
 typedef struct Mtx44 { f32 m[4][4]; } Mtx44;
-
-typedef struct Vertex { f32 x, y, z; u32 color; } Vertex;
 
 typedef struct TrailData {
     u32 flags_00;
@@ -269,15 +246,15 @@ typedef struct TrailData {
     u8 start_a_0c, start_r_0d, start_g_0e, start_b_0f;
     u8 end_a_10, end_r_11, end_g_12, end_b_13;
     f32 depth_14;
-    Vec3 *position_18;
-    Vec2f8011AEE4 current_1c;
-    Vec2f8011AEE4 *points_24;
-    Vec3 *world_points_28;
+    Vec3f *position_18;
+    BsplinePoint2dVec2f current_1c;
+    BsplinePoint2dVec2f *points_24;
+    Vec3f *world_points_28;
     f32 previous_length_2c;
 } TrailData;
 
 typedef struct QuadStrip {
-    Vec2f8011AEE4 *points;
+    BsplinePoint2dVec2f *points;
     u32 *colors;
 } QuadStrip;
 
@@ -290,50 +267,32 @@ typedef struct ActiveSub {
     s32 mode_1a0;
 } ActiveSub;
 
-typedef struct Active {
-    u8 pad_000[0x38];
-    Vec3 position_038;
-    u8 pad_044[0xb4 - 0x44];
-    Vec3 velocity_0b4;
-    u8 pad_0c0[0x1d8 - 0xc0];
-    unsigned int sub_1d8 /* guest address: ActiveSub * */;
-} Active;
-
-typedef struct Owner {
-    u8 pad_000[0x17a];
-    u16 value_17a;
-    u8 pad_17c[0x1dc - 0x17c];
-    s32 value_1dc;
-    u8 pad_1e0[0x25c - 0x1e0];
-    unsigned int data_25c /* guest address: TrailData * */;
-} Owner;
-
-typedef struct Fn8011C858Owner Fn8011C858Owner;
-typedef struct Fn8011C858Task {
+typedef struct LightLocusTaskOwner LightLocusTaskOwner;
+typedef struct LightLocusTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A;
     u8 timer_1B;
     u8 pad_1C[0x24 - 0x1C];
-    Fn8011C858Owner *owner_24;
-} Fn8011C858Task;
+    LightLocusTaskOwner *owner_24;
+} LightLocusTaskTask;
 
-typedef struct Fn8011C858Clock {
+typedef struct LightLocusTaskClock {
     u32 frame_00;
-} Fn8011C858Clock;
+} LightLocusTaskClock;
 
-typedef struct Fn8011C858ClockHolder {
+typedef struct LightLocusTaskClockHolder {
     u8 pad_00[0x10];
     GuestPtr clock_10;
-} Fn8011C858ClockHolder;
+} LightLocusTaskClockHolder;
 
-typedef struct Fn8011C858Sub {
+typedef struct LightLocusTaskSub {
     u8 pad_000[0x1A0];
     u32 field_1A0;
-} Fn8011C858Sub;
+} LightLocusTaskSub;
 
-typedef struct Fn8011C858Data {
+typedef struct LightLocusTaskData {
     u32 flags_00;
     u16 value_04;
     u16 value_06;
@@ -353,9 +312,9 @@ typedef struct Fn8011C858Data {
     void *field_24;
     void *field_28;
     float previous_length_2C;
-} Fn8011C858Data;
+} LightLocusTaskData;
 
-typedef struct Fn8011C858Owner {
+typedef struct LightLocusTaskOwner {
     u8 pad_000[0x1C8];
     GuestPtr clock_holder_1C8;
     u8 pad_1CC[0x1D8 - 0x1CC];
@@ -366,11 +325,11 @@ typedef struct Fn8011C858Owner {
     GuestPtr data_25C;
     u8 pad_260[0x26C - 0x260];
     u8 byte_26C;
-} Fn8011C858Owner;
+} LightLocusTaskOwner;
 
 typedef ScreenFxRecord Fn8011CA68Data;
 
-typedef struct Fn8011CA68Clock {
+typedef struct ScreenEffectSnapshotParamsClock {
     u8 pad_00[0x24];
     u32 frame_24;
     u32 frame_28;
@@ -387,148 +346,147 @@ typedef struct Fn8011CA68Clock {
     u32 value_54;
     u32 value_58;
     u32 flag_5C;
-} Fn8011CA68Clock;
+} ScreenEffectSnapshotParamsClock;
 
-typedef struct Fn8011CA68Owner {
+typedef struct ScreenEffectSnapshotParamsOwner {
     u8 pad_000[0x1C8];
     GuestPtr clock_holder_1C8;
-} Fn8011CA68Owner;
+} ScreenEffectSnapshotParamsOwner;
 
-typedef struct Fn8011CC74Owner Fn8011CC74Owner;
-typedef struct Fn8011CC74Task {
+typedef struct ScreenFx1HandlerOwner ScreenFx1HandlerOwner;
+typedef struct ScreenFx1HandlerTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A;
     u8 timer_1B;
     u8 pad_1C[0x24 - 0x1C];
-    Fn8011CC74Owner *owner_24;
-} Fn8011CC74Task;
+    ScreenFx1HandlerOwner *owner_24;
+} ScreenFx1HandlerTask;
 
-typedef struct Fn8011CC74ClockHolder {
+typedef struct ScreenFx1HandlerClockHolder {
     u8 pad_00[0x10];
-    unsigned int clock_10 /* guest address: Fn8011C858Clock * */;
-} Fn8011CC74ClockHolder;
+    unsigned int clock_10 /* guest address: LightLocusTaskClock * */;
+} ScreenFx1HandlerClockHolder;
 
-typedef struct Fn8011CC74Owner {
+typedef struct ScreenFx1HandlerOwner {
     u8 pad_000[0x1C8];
-    unsigned int clock_holder_1C8 /* guest address: Fn8011CC74ClockHolder * */;
+    unsigned int clock_holder_1C8 /* guest address: ScreenFx1HandlerClockHolder * */;
     u8 pad_1CC[0x1D8 - 0x1CC];
-    unsigned int sub_1D8 /* guest address: Fn8011C858Sub * */;
+    unsigned int sub_1D8 /* guest address: LightLocusTaskSub * */;
     u8 pad_1DC[0x1FA - 0x1DC];
     s8 byte_1FA;
     u8 pad_1FB[0x25C - 0x1FB];
-    unsigned int data_25C /* guest address: Fn8011CC74Data * */;
+    unsigned int data_25C /* guest address: ScreenFx1HandlerData * */;
     u8 pad_260[0x264 - 0x260];
-    unsigned int node_264 /* guest address: Fn8011CC74Node * */;
+    unsigned int node_264 /* guest address: ScreenFx1HandlerNode * */;
     u8 pad_268[0x26C - 0x268];
     u8 byte_26C;
-} Fn8011CC74Owner;
+} ScreenFx1HandlerOwner;
 
-typedef struct Fn8011CC74Data {
+typedef struct ScreenFx1HandlerData {
     u32 field_00;
     u32 field_04;
     u8 pad_08[0x90 - 0x08];
-} Fn8011CC74Data;
+} ScreenFx1HandlerData;
 
-typedef struct Fn8011CC74Node {
+typedef struct ScreenFx1HandlerNode {
     u8 pad_00[0x24];
-    Fn8011CC74Data *data_24;
-    Fn8011CC74Owner *owner_28;
-    Fn8011CC74Task *task_2C;
-} Fn8011CC74Node;
+    ScreenFx1HandlerData *data_24;
+    ScreenFx1HandlerOwner *owner_28;
+    ScreenFx1HandlerTask *task_2C;
+} ScreenFx1HandlerNode;
 
-typedef struct Fn8011CE6CVertex {
+typedef struct ScreenFx1OverlayStepVertex {
     f32 x;
     f32 y;
     f32 z;
     f32 u;
     f32 v;
     u32 color;
-} Fn8011CE6CVertex;
+} ScreenFx1OverlayStepVertex;
 
-typedef struct Fn8011CE6CSource {
+typedef struct ScreenFx1OverlayStepSource {
     u8 pad_00[0x19];
     u8 kind_19;
-} Fn8011CE6CSource;
+} ScreenFx1OverlayStepSource;
 
-typedef struct Fn8011CE6COwner {
+typedef struct ScreenFx1OverlayStepOwner {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 pad_19[0x0B];
     Fn8011CA68Data *data_24;
     u8 pad_28[0x04];
-    Fn8011CE6CSource *source_2C;
-} Fn8011CE6COwner;
+    ScreenFx1OverlayStepSource *source_2C;
+} ScreenFx1OverlayStepOwner;
 
-typedef struct Vertex_8011D2D8 {
+typedef struct ScreenFx1DrawCaptureVertex {
     float x, y, z, u, v;
     u32 color;
-} Vertex_8011D2D8;
+} ScreenFx1DrawCaptureVertex;
 
-typedef struct Task_8011D2D8 {
+typedef struct ScreenFx1DrawCaptureTask {
     unsigned char fields_00[0x24];
     Fn8011CA68Data *data;
-} Task_8011D2D8;
+} ScreenFx1DrawCaptureTask;
 
-typedef struct Fn8011D548Vertex {
-    Vec3 position;
+typedef struct FieldQuadsSortAndDrawVertex {
+    Vec3f position;
     u8 pad_0C[8];
     u32 color_14;
-} Fn8011D548Vertex;
+} FieldQuadsSortAndDrawVertex;
 
-typedef struct Fn8011D548Entry {
-    Fn8011D548Vertex vertices[4];
+typedef struct FieldQuadsSortAndDrawEntry {
+    FieldQuadsSortAndDrawVertex vertices[4];
     void *source_60;
-} Fn8011D548Entry;
+} FieldQuadsSortAndDrawEntry;
 
-_Static_assert(sizeof(Fn8011B448Owner) == 0x270, "the actor keeps its retail 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8011C858Task, state_19) == 0x19, "task state at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8011C858Task, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8011C858Data, position_18) == 0x18, "trail position at +0x18 (light_locus_draw_trail)");
-_Static_assert(__builtin_offsetof(Fn8011C858Data, field_24) == 0x28, "trail points at host +0x28 (light_locus_draw_trail points_24)");
-_Static_assert(__builtin_offsetof(Fn8011C858Data, field_28) == 0x30, "trail world points at host +0x30 (light_locus_draw_trail world_points_28)");
-_Static_assert(sizeof(Fn8011C858Data) == 0x40, "the trail data is 0x40 host bytes (retail 0x30)");
-_Static_assert(__builtin_offsetof(Fn8011C858Owner, clock_holder_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn8011C858Owner, sub_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn8011C858Owner, data_25C) == 0x25C, "actor trail data slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn8011C858Owner, byte_26C) == 0x26C, "actor busy byte is retail +0x26C");
-_Static_assert(__builtin_offsetof(struct Fn8011C858ClockHolder, clock_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(struct Fn8011CA68Owner, clock_holder_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(struct Fn8011CA68Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8011CE6COwner, data_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8011CE6COwner, source_2C) == 0x38, "task slot 2 is host +0x38 (task.h)");
-_Static_assert(__builtin_offsetof(Task_8011D2D8, data) == 0x28, "task slot 0 is host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(LightLocusTaskTask, state_19) == 0x19, "task state at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(LightLocusTaskTask, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(LightLocusTaskData, position_18) == 0x18, "trail position at +0x18 (light_locus_draw_trail)");
+_Static_assert(__builtin_offsetof(LightLocusTaskData, field_24) == 0x28, "trail points at host +0x28 (light_locus_draw_trail points_24)");
+_Static_assert(__builtin_offsetof(LightLocusTaskData, field_28) == 0x30, "trail world points at host +0x30 (light_locus_draw_trail world_points_28)");
+_Static_assert(sizeof(LightLocusTaskData) == 0x40, "the trail data is 0x40 host bytes (retail 0x30)");
+_Static_assert(__builtin_offsetof(LightLocusTaskOwner, clock_holder_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(LightLocusTaskOwner, sub_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(LightLocusTaskOwner, data_25C) == 0x25C, "actor trail data slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(LightLocusTaskOwner, byte_26C) == 0x26C, "actor busy byte is retail +0x26C");
+_Static_assert(__builtin_offsetof(struct LightLocusTaskClockHolder, clock_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(struct ScreenEffectSnapshotParamsOwner, clock_holder_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(struct ScreenEffectSnapshotParamsOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ScreenFx1OverlayStepOwner, data_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ScreenFx1OverlayStepOwner, source_2C) == 0x38, "task slot 2 is host +0x38 (task.h)");
+_Static_assert(__builtin_offsetof(ScreenFx1DrawCaptureTask, data) == 0x28, "task slot 0 is host +0x28 (task.h)");
 
 extern s16 lbl_802B31E8[];
-extern Vertex field_quad_vertices[];
+extern ColouredVertex field_quad_vertices[];
 extern u8 field_quad_sort_swap[];
 extern void *fade_wipe_node;
 extern s32 fade_wipe_drawing;
-extern Fn8011D548Entry *streak_quads;
+extern FieldQuadsSortAndDrawEntry *streak_quads;
 extern s32 streak_quad_count;
 extern void *task_layer6;
 extern const f32 text_draw_depth;
 extern const char lbl_80349F30[];
 
-extern void effect_blend_mode_apply(Fn8011B820Context *context, s32 mode, u8 *value);
+extern void effect_blend_mode_apply(FadeWipeDrawContext *context, s32 mode, u8 *value);
 extern f32 bspline_basis(s32 index, s32 degree, void *knots, void *weights, f32 position);
-extern s32 script_actor_step(Fn8011B448Owner *owner);
-extern void script_handler_install(Fn8011B448Owner *owner, s32 id, void (*callback)(void));
-extern void actor_script_state_free(Fn8011B448Owner *owner);
-extern s32 actor_script_state_create(Fn8011C858Task *task);
-extern Active *actor_script_target(Owner *owner);
+extern s32 script_actor_step(FieldActor *owner);
+extern void script_handler_install(FieldActor *owner, s32 id, void (*callback)(void));
+extern void actor_script_state_free(FieldActor *owner);
+extern s32 actor_script_state_create(LightLocusTaskTask *task);
+extern FieldActor *actor_script_target(FieldActor *owner);
 extern void *actor_find_by_id(u16 value);
 extern void pose_link_end(void *model);
 extern void pose_link_start(void *resource, u32 value0, u32 value1, f32 *vector, f32 *converted);
 extern s32 draw_context_pop(s32 mode);
-extern void draw_context_push(Fn8011B820Context *context);
-extern void draw_context_init_default(Fn8011B820Context *context);
+extern void draw_context_push(FadeWipeDrawContext *context);
+extern void draw_context_init_default(FadeWipeDrawContext *context);
 extern f32 screen_depth_map_range(f32 depth);
-extern void viewport_unproject_point(f32 x, f32 y, f32 z, Vec3 *out);
+extern void viewport_unproject_point(f32 x, f32 y, f32 z, Vec3f *out);
 extern void arena_free_list0(void *resource);
-extern Fn8011B448Data *arena_allocate_counted_list0(s32 heap, s32 size);
-extern Fn8011B448Node *task_create_payload_after_parent(void *allocator, void *callback, s32 size);
+extern FieldPuzzleMessageBlock *arena_allocate_counted_list0(s32 heap, s32 size);
+extern FadeWipeTaskNode *task_create_payload_after_parent(void *allocator, void *callback, s32 size);
 extern void capture_copy_frame(void);
 extern void *texture_cache_create_empty(int, int, int, int);
 extern int texture_cache_next_serial(void);
@@ -541,13 +499,13 @@ extern void primitive_coloured_strip_3d(void *buffer, s32 count, s32 mode);
 extern void primitive_textured_strip_3d(void *entries, s32 count, s32 mode);
 extern void light_bank2_to_view_space(void);
 extern void debug_text_set_glyph_size(s32 value);
-extern void primitive_coloured_strip_2d(Vertex *vertices, s32 count, s32 mode);
+extern void primitive_coloured_strip_2d(ColouredVertex *vertices, s32 count, s32 mode);
 extern void primitive_textured_strip_2d(void *vertices, s32 count, s32 mode);
 extern f32 math_signed_sqrt(f64 value);
-extern void render_matrix_transform_direction(Mtx44 *matrix, const Vec3 *input, Vec3 *output);
+extern void render_matrix_transform_direction(Mtx44 *matrix, const Vec3f *input, Vec3f *output);
 extern void render_matrix_copy_current_out(Mtx44 *matrix);
-extern void render_matrix_get_translation(Mtx44 *matrix, Vec3 *output);
-extern void render_matrix_project_to_screen(void *camera, const Vec3 *input, Vec2f8011AEE4 *output);
+extern void render_matrix_get_translation(Mtx44 *matrix, Vec3f *output);
+extern void render_matrix_project_to_screen(void *camera, const Vec3f *input, BsplinePoint2dVec2f *output);
 extern void render_matrix_set_identity(s32 matrix);
 extern void render_matrix_pop(void);
 extern void render_matrix_push(void);
@@ -566,30 +524,30 @@ extern void *memcpy(void *destination, const void *source, u32 size);
 extern void *memset(void *destination, int value, unsigned int size);
 extern char *strchr(const char *string, int character);
 
-void bspline_point_2d(Vec2f8011AEE4 *points, s32 count, void *knots, Vec2f8011AEE4 *out, f32 t);
+void bspline_point_2d(BsplinePoint2dVec2f *points, s32 count, void *knots, BsplinePoint2dVec2f *out, f32 t);
 void bspline_value_1d(f32 *points, s32 count, s32 order, f32 *out, f32 t);
 int debug_format_lines(int arg0, const char *format, ...);
 void diagnostic_print_disabled(int arg0, ...);
 int fade_wipe_callback13_stub(void);
 int fade_wipe_callback0_stub(void);
-s32 fade_wipe_build_params(Fn8011B298Object *object, Fn8011B298Params *params);
-void fade_wipe_task(Fn8011B448Task *task);
-void fade_wipe_reset_quad(Fn8011B624Record *record);
-void fade_wipe_update_bounds(Fn8011B6E0Data *data);
+s32 fade_wipe_build_params(FieldActor *object, FadeWipeBuildParamsParams *params);
+void fade_wipe_task(FadeWipeTaskTask *task);
+void fade_wipe_reset_quad(FadeWipeResetQuadRecord *record);
+void fade_wipe_update_bounds(FadeWipeUpdateBoundsData *data);
 void fade_wipe_draw(void);
-void fade_wipe_draw_step(Obj8011BAA4 *obj);
+void fade_wipe_draw_step(FadeWipeDrawStepObj *obj);
 void fade_wipe_clear_globals(void);
 int light_locus_callback13_stub(void);
-void light_locus_build_params(Fn8011BAE8Owner *owner, Fn8011BAE8Output *out);
-s32 light_locus_draw_trail(Owner *owner, s32 unused);
-void light_locus_task(Fn8011C858Task *task);
-void screen_effect_snapshot_params(Fn8011CA68Owner *owner, Fn8011CA68Data *data);
+void light_locus_build_params(LightLocusBuildParamsOwner *owner, LightLocusBuildParamsOutput *out);
+s32 light_locus_draw_trail(FieldActor *owner, s32 unused);
+void light_locus_task(LightLocusTaskTask *task);
+void screen_effect_snapshot_params(ScreenEffectSnapshotParamsOwner *owner, Fn8011CA68Data *data);
 int screen_fx1_callback13_stub(void);
-void screen_fx1_handler(Fn8011CC74Task *task);
+void screen_fx1_handler(ScreenFx1HandlerTask *task);
 int screen_fx1_callback0_stub(void);
-void screen_fx1_overlay_step(Fn8011CE6COwner *owner);
+void screen_fx1_overlay_step(ScreenFx1OverlayStepOwner *owner);
 void screen_fx1_capture(Fn8011CA68Data *texture);
-void screen_fx1_draw_capture(Task_8011D2D8 *task);
+void screen_fx1_draw_capture(ScreenFx1DrawCaptureTask *task);
 void field_quads_sort_and_draw(void);
 
 /* --- 0x8011AEE4: evaluate a 2D B-spline --- */
@@ -606,7 +564,7 @@ void field_quads_sort_and_draw(void);
  * Side effects: writes out.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void bspline_point_2d(Vec2f8011AEE4 *points, s32 count, void *knots, Vec2f8011AEE4 *out, f32 t)
+void bspline_point_2d(BsplinePoint2dVec2f *points, s32 count, void *knots, BsplinePoint2dVec2f *out, f32 t)
 {
     f32 position;
     f32 sum_x;
@@ -615,7 +573,7 @@ void bspline_point_2d(Vec2f8011AEE4 *points, s32 count, void *knots, Vec2f8011AE
     s32 last;
     void *table;
     s32 i;
-    Vec2f8011AEE4 *cursor;
+    BsplinePoint2dVec2f *cursor;
 
     table = knots;
     out->x = 0.0f;
@@ -776,19 +734,19 @@ int fade_wipe_callback0_stub(void) {
  * Side effects: writes params.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 fade_wipe_build_params(Fn8011B298Object *object, Fn8011B298Params *params)
+s32 fade_wipe_build_params(FieldActor *object, FadeWipeBuildParamsParams *params)
 {
-    Fn8011B298Frame *frame;
+    FadeWipeBuildParamsFrame *frame;
     u32 mode;
     u32 blend;
-    Fn8011B298View *view;
+    FadeWipeBuildParamsView *view;
 
     params->field_04 = 0;
     params->field_28 = 0.0f;
     params->field_2C = 0.0f;
     params->screen_width_30 = 640.0f;
     params->screen_height_34 = 480.0f;
-    frame = ((Fn8011B298Frame *)skies_host_address(((Fn8011B298Link *)skies_host_address(object->link_1C8))->frame_10));
+    frame = ((FadeWipeBuildParamsFrame *)skies_host_address(((FadeWipeBuildParamsLink *)skies_host_address(object->input))->frame_10));
     params->flags_00 = 0x80000000;
     if (frame->enabled_24 != 0) {
         params->flags_00 |= 1;
@@ -833,7 +791,7 @@ s32 fade_wipe_build_params(Fn8011B298Object *object, Fn8011B298Params *params)
     }
     params->left_24 = view->left_14;
     params->top_26 = view->top_18;
-    ((void (*)(Fn8011B298Params *, Fn8011B298Params *, Fn8011B298View *))fade_wipe_reset_quad)(params, params, view);
+    ((void (*)(FadeWipeBuildParamsParams *, FadeWipeBuildParamsParams *, FadeWipeBuildParamsView *))fade_wipe_reset_quad)(params, params, view);
     return 1;
 }
 
@@ -848,14 +806,14 @@ s32 fade_wipe_build_params(Fn8011B298Object *object, Fn8011B298Params *params)
  * Decision 0008; Decision 0009.
  */
 
-void fade_wipe_task(Fn8011B448Task *task) {
-    Fn8011B448Owner *owner;
-    Fn8011B448Data *data;
-    Fn8011B448Node *node;
+void fade_wipe_task(FadeWipeTaskTask *task) {
+    FieldActor *owner;
+    FieldPuzzleMessageBlock *data;
+    FadeWipeTaskNode *node;
     s32 state;
 
     owner = task->owner_24;
-    data = (Fn8011B448Data *)HOST(owner->data_25C);
+    data = (FieldPuzzleMessageBlock *)HOST(owner->slots_25C);
 
     if ((task->flags_18 & 0x20) != 0) {
         task->state_19 = 0xFF;
@@ -894,26 +852,26 @@ state_2_dispatch:
 
 state_0:
         task->timer_1B = 0xFA;
-        owner->byte_26C = 1;
+        owner->marker_26C = 1;
         data = arena_allocate_counted_list0(1, 0x98);
         memset(data, 0, 0x98);
-        owner->data_25C = GUEST(data);
-        owner->byte_1FA = 0;
+        owner->slots_25C = GUEST(data);
+        owner->pending = 0;
         actor_script_state_create(task);
         script_handler_install(owner, 0, fade_wipe_callback0_stub);
         script_handler_install(owner, 0x0D, fade_wipe_callback13_stub);
-        ((Fn8011B448Sub *)HOST(owner->sub_1D8))->field_1A0 = 0;
+        ((FadeWipeTaskSub *)HOST(owner->node_1D8))->field_1A0 = 0;
         task->state_19 = 1;
         goto done;
 state_1:
         script_actor_step(owner);
-        if (owner->byte_1FB == 1) {
+        if (owner->active == 1) {
             memset(data, 0, 0x98);
-            owner->byte_1FB = 0;
+            owner->active = 0;
         }
         goto done;
 state_2:
-        if (owner->byte_1FA == 1) {
+        if (owner->pending == 1) {
             if (fade_wipe_build_params(owner, data) == 0) {
                 goto done;
             }
@@ -922,14 +880,14 @@ state_2:
                 fade_wipe_drawing = 1;
                 node->data_24 = data;
             }
-            owner->byte_1FA = 0;
+            owner->pending = 0;
         }
         script_actor_step(owner);
         goto done;
 state_ff:
-        if (owner->data_25C != 0) {
-            arena_free_list0(HOST(owner->data_25C));
-            owner->data_25C = 0;
+        if (owner->slots_25C != 0) {
+            arena_free_list0(HOST(owner->slots_25C));
+            owner->slots_25C = 0;
         }
         actor_script_state_free(owner);
         task->flags_18 |= 0x40;
@@ -951,7 +909,7 @@ done:
  * Side effects: writes the record.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void fade_wipe_reset_quad(Fn8011B624Record *record) {
+void fade_wipe_reset_quad(FadeWipeResetQuadRecord *record) {
     f32 scale_x = projection_state.width;
     f32 value_x = scale_x * 0.0009765625f;
     f32 value_y = projection_state.height * 0.001953125f;
@@ -995,7 +953,7 @@ void fade_wipe_reset_quad(Fn8011B624Record *record) {
  * Side effects: writes the quad's corners.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void fade_wipe_update_bounds(Fn8011B6E0Data *data) {
+void fade_wipe_update_bounds(FadeWipeUpdateBoundsData *data) {
     f32 ratio;
     f32 sample;
     f32 scale_x;
@@ -1047,10 +1005,10 @@ void fade_wipe_update_bounds(Fn8011B6E0Data *data) {
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 void fade_wipe_draw(void) {
-    Fn8011B820Owner *owner;
-    Fn8011B820Data *data;
-    Fn8011B820Context context_active;
-    Fn8011B820Context context_terminal;
+    FadeWipeDrawOwner *owner;
+    FadeWipeDrawData *data;
+    FadeWipeDrawContext context_active;
+    FadeWipeDrawContext context_terminal;
     f32 sample;
     f32 ratio;
     u32 color;
@@ -1059,13 +1017,13 @@ void fade_wipe_draw(void) {
     s32 frame;
 
     if (fade_wipe_drawing != 0) {
-        if ((*(Fn8011B820Owner * *)&fade_wipe_node) == 0) {
+        if ((*(FadeWipeDrawOwner * *)&fade_wipe_node) == 0) {
             return;
         }
 
         render_set_blend_side(0, 8);
         render_set_blend_side(1, 6);
-        owner = (*(Fn8011B820Owner * *)&fade_wipe_node);
+        owner = (*(FadeWipeDrawOwner * *)&fade_wipe_node);
         data = owner->data_24;
 
         if ((data->flags_00 & 0x80000000) != 0) {
@@ -1132,16 +1090,16 @@ void fade_wipe_draw(void) {
         data->frame_04 = frame + 1;
         if (frame >= data->limit_0C) {
             fade_wipe_drawing = 0;
-            (*(Fn8011B820Owner * *)&fade_wipe_node) = 0;
+            (*(FadeWipeDrawOwner * *)&fade_wipe_node) = 0;
             owner->flags_18 |= 0x40;
         }
         return;
     }
 
-    owner = (*(Fn8011B820Owner * *)&fade_wipe_node);
+    owner = (*(FadeWipeDrawOwner * *)&fade_wipe_node);
     if (owner != 0) {
         fade_wipe_drawing = 0;
-        (*(Fn8011B820Owner * *)&fade_wipe_node) = 0;
+        (*(FadeWipeDrawOwner * *)&fade_wipe_node) = 0;
         owner->flags_18 |= 0x40;
     }
 }
@@ -1151,11 +1109,11 @@ void fade_wipe_draw(void) {
 /* Per-frame callback of the Eff_FadeWipe draw task (created by fade_wipe_task):
    publishes the task as the payload fade_wipe_draw draws and retires it on a
    kill request. */
-void fade_wipe_draw_step(Obj8011BAA4 *obj) {
-    (*(Obj8011BAA4 * *)&fade_wipe_node) = obj; /* active fade-wipe task */
+void fade_wipe_draw_step(FadeWipeDrawStepObj *obj) {
+    (*(FadeWipeDrawStepObj * *)&fade_wipe_node) = obj; /* active fade-wipe task */
     if ((obj->flags_18 & 0x20) != 0) { /* kill requested */
         fade_wipe_drawing = 0; /* renderer inactive */
-        (*(Obj8011BAA4 * *)&fade_wipe_node) = 0;
+        (*(FadeWipeDrawStepObj * *)&fade_wipe_node) = 0;
         obj->flags_18 |= 0x40; /* task finished */
     }
 }
@@ -1198,46 +1156,46 @@ int light_locus_callback13_stub(void) {
  * Side effects: writes out; pose_link_start.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void light_locus_build_params(Fn8011BAE8Owner *owner, Fn8011BAE8Output *out) {
+void light_locus_build_params(LightLocusBuildParamsOwner *owner, LightLocusBuildParamsOutput *out) {
     s16 addend;
     f32 scale;
     f32 vector[3];
     f32 converted[3];
-    Fn8011BAE8Input *input;
+    LightLocusBuildParamsInput *input;
     void *resource;
 
     addend = owner->value_1DC;
     out->flags_00 = 0;
-    if (((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10))->flag_38 != 0)
+    if (((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10))->flag_38 != 0)
         out->flags_00 |= 1;
-    if (((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10))->flag_3C != 0)
+    if (((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10))->flag_3C != 0)
         out->flags_00 |= 2;
-    if (((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10))->flag_40 != 0)
+    if (((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10))->flag_40 != 0)
         out->flags_00 |= 0x10;
-    if (((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10))->flag_74 != 0)
+    if (((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10))->flag_74 != 0)
         out->flags_00 |= 0x20;
-    if (((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10))->flag_7C != 0)
+    if (((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10))->flag_7C != 0)
         out->flags_00 |= 0x40;
     out->flags_00 |= 0x100;
 
-    out->value_04 = ((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10))->value_4C;
-    out->value_06 = ((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10))->value_50;
+    out->value_04 = ((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10))->value_4C;
+    out->value_06 = ((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10))->value_50;
     if (out->value_06 == 0)
         out->value_06 = 1;
-    out->value_08 = ((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10))->value_44;
+    out->value_08 = ((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10))->value_44;
     scale = 0.005493164f;
-    out->value_0A = ((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10))->value_48;
-    out->value_0C = ((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10))->value_60;
-    out->value_0D = ((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10))->value_54;
-    out->value_0E = ((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10))->value_58;
-    out->value_0F = ((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10))->value_5C;
-    out->value_10 = ((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10))->value_70;
-    out->value_11 = ((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10))->value_64;
-    out->value_12 = ((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10))->value_68;
-    out->value_13 = ((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10))->value_6C;
-    out->value_14 = ((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10))->value_78;
+    out->value_0A = ((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10))->value_48;
+    out->value_0C = ((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10))->value_60;
+    out->value_0D = ((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10))->value_54;
+    out->value_0E = ((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10))->value_58;
+    out->value_0F = ((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10))->value_5C;
+    out->value_10 = ((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10))->value_70;
+    out->value_11 = ((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10))->value_64;
+    out->value_12 = ((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10))->value_68;
+    out->value_13 = ((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10))->value_6C;
+    out->value_14 = ((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10))->value_78;
 
-    input = ((Fn8011BAE8Input *)skies_host_address(((Fn8011BAE8Holder *)skies_host_address(owner->holder_1C8))->input_10));
+    input = ((LightLocusBuildParamsInput *)skies_host_address(((LightLocusBuildParamsHolder *)skies_host_address(owner->holder_1C8))->input_10));
     vector[0] = input->vec_2C[0];
     vector[1] = input->vec_2C[1];
     vector[2] = input->vec_2C[2];
@@ -1254,18 +1212,18 @@ void light_locus_build_params(Fn8011BAE8Owner *owner, Fn8011BAE8Output *out) {
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 
-static inline void add_velocity(Vec3 *a, const Vec3 *b)
+static inline void add_velocity(Vec3f *a, const Vec3f *b)
 {
     a->x += b->x;
     a->y += b->y;
     a->z += b->z;
 }
 
-static inline void set_vertex(Vertex *vertex, const QuadStrip *strip, s32 index, f32 z)
+static inline void set_vertex(ColouredVertex *vertex, const QuadStrip *strip, s32 index, f32 z)
 {
-    vertex->x = strip->points[index].x;
-    vertex->y = strip->points[index].y;
-    vertex->z = z;
+    vertex->position.x = strip->points[index].x;
+    vertex->position.y = strip->points[index].y;
+    vertex->position.z = z;
     vertex->color = fn_8025A1A4((f32)strip->colors[index]);
 }
 
@@ -1287,27 +1245,27 @@ static inline f32 view_depth(f32 z)
  *   link.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 light_locus_draw_trail(Owner *owner, s32 unused)
+s32 light_locus_draw_trail(FieldActor *owner, s32 unused)
 {
-    Fn8011B820Context context;
+    FadeWipeDrawContext context;
     Mtx44 view;
     Mtx44 draw_view;
-    Vertex vertices[4];
-    Vec2f8011AEE4 quad[4];
-    Vec3 translation;
-    Vec3 transformed;
+    ColouredVertex vertices[4];
+    BsplinePoint2dVec2f quad[4];
+    Vec3f translation;
+    Vec3f transformed;
     u32 colors[4];
-    Vec3 offset;
-    Vec3 projected;
+    Vec3f offset;
+    Vec3f projected;
     QuadStrip strip;
     s32 i;
     TrailData *data;
     u8 start_a, start_r, start_g, start_b;
     u8 end_a, end_r, end_g, end_b;
     ActiveSub *sub;
-    Vec2f8011AEE4 *second;
-    Vec2f8011AEE4 *first;
-    Active *active;
+    BsplinePoint2dVec2f *second;
+    BsplinePoint2dVec2f *first;
+    FieldActor *active;
     f32 start_width;
     f32 neg_width;
     f32 delta_g, delta_r, delta_b, delta_a;
@@ -1315,8 +1273,8 @@ s32 light_locus_draw_trail(Owner *owner, s32 unused)
     f32 depth;
 
     active = actor_script_target(owner);
-    sub = ((ActiveSub *)skies_host_address(active->sub_1d8));
-    data = ((TrailData *)skies_host_address(owner->data_25c));
+    sub = ((ActiveSub *)skies_host_address(active->node_1D8));
+    data = ((TrailData *)skies_host_address(owner->slots_25C));
     if (((Task *)skies_host_address(sub->task_004))->state_19 == 1) {
         if (data != 0 && (data->flags_00 & 0x100) != 0) {
             if (data->points_24 != 0) {
@@ -1328,7 +1286,7 @@ s32 light_locus_draw_trail(Owner *owner, s32 unused)
                 data->world_points_28 = 0;
             }
             data->flags_00 &= 0xFFFFFEFF;
-            pose_link_end(actor_find_by_id(owner->value_17a + owner->value_1dc));
+            pose_link_end(actor_find_by_id(owner->id_17A + owner->cleanup_gate));
         }
         return 0;
     }
@@ -1341,8 +1299,8 @@ s32 light_locus_draw_trail(Owner *owner, s32 unused)
         return 0;
     }
 
-    data->position_18 = &active->position_038;
-    add_velocity(data->position_18, &active->velocity_0b4);
+    data->position_18 = &active->position;
+    add_velocity(data->position_18, &active->offset);
 
     render_matrix_copy_current_out(&view);
     render_matrix_transform_direction(&view, data->position_18, &transformed);
@@ -1518,9 +1476,9 @@ s32 light_locus_draw_trail(Owner *owner, s32 unused)
  * frees the arrays, the data and the script state.
  */
 
-void light_locus_task(Fn8011C858Task *task) {
-    Fn8011C858Owner *owner;
-    Fn8011C858Data *data;
+void light_locus_task(LightLocusTaskTask *task) {
+    LightLocusTaskOwner *owner;
+    LightLocusTaskData *data;
     s32 state;
 
     owner = task->owner_24;
@@ -1559,7 +1517,7 @@ state_high:
 
 state_4:
     if (owner != 0) {
-        if (((Fn8011C858Clock *)HOST(((Fn8011C858ClockHolder *)HOST(owner->clock_holder_1C8))->clock_10))->frame_00 >= 0x1FU) {
+        if (((LightLocusTaskClock *)HOST(((LightLocusTaskClockHolder *)HOST(owner->clock_holder_1C8))->clock_10))->frame_00 >= 0x1FU) {
             task->state_19 = 0;
         }
     }
@@ -1568,18 +1526,18 @@ state_4:
 state_0:
     task->timer_1B = 0xFA;
     owner->byte_26C = 1;
-    if (((Fn8011C858Clock *)HOST(((Fn8011C858ClockHolder *)HOST(owner->clock_holder_1C8))->clock_10))->frame_00 < 0x1FU) {
+    if (((LightLocusTaskClock *)HOST(((LightLocusTaskClockHolder *)HOST(owner->clock_holder_1C8))->clock_10))->frame_00 < 0x1FU) {
         task->state_19 = 4;
         goto done;
     }
-    data = arena_allocate_counted_list0(1, sizeof(Fn8011C858Data));
+    data = arena_allocate_counted_list0(1, sizeof(LightLocusTaskData));
     data->field_24 = 0;
     data->field_28 = 0;
     owner->data_25C = GUEST(data);
     owner->byte_1FA = 0;
     actor_script_state_create(task);
     script_handler_install(owner, 0x0D, light_locus_callback13_stub);
-    ((Fn8011C858Sub *)HOST(owner->sub_1D8))->field_1A0 = 0;
+    ((LightLocusTaskSub *)HOST(owner->sub_1D8))->field_1A0 = 0;
     task->state_19 = 1;
     goto done;
 
@@ -1626,7 +1584,7 @@ done:
 
 /* --- 0x8011CA68: snapshot a screen-effect actor's field record parameters into its 0x90-byte render record --- */
 
-#define CLOCK(owner) ((Fn8011CA68Clock *)HOST(((Fn8011C858ClockHolder *)HOST((owner)->clock_holder_1C8))->clock_10))
+#define CLOCK(owner) ((ScreenEffectSnapshotParamsClock *)HOST(((LightLocusTaskClockHolder *)HOST((owner)->clock_holder_1C8))->clock_10))
 
 /*
  * Departure from the decomp: the owner (a 0x270-byte actor
@@ -1641,10 +1599,10 @@ done:
 
 /* The field record's parameter list: actor +0x1C8, then record +0x10. */
 
-void screen_effect_snapshot_params(Fn8011CA68Owner *owner, Fn8011CA68Data *data)
+void screen_effect_snapshot_params(ScreenEffectSnapshotParamsOwner *owner, Fn8011CA68Data *data)
 {
     float one;
-    Fn8011CA68Clock *clock;
+    ScreenEffectSnapshotParamsClock *clock;
     u8 value_4C;
     u8 value_40;
     u8 value_44;
@@ -1716,14 +1674,14 @@ int screen_fx1_callback13_stub(void) {
    waits for owner clock frame 0x17, allocates the 0x90-byte render record,
    starts the full-screen overlay draw task screen_fx1_overlay_step when the owner's
    latch is set, and frees everything in state 0xFF. */
-void screen_fx1_handler(Fn8011CC74Task *task) {
-    Fn8011CC74Owner *owner;
-    Fn8011CC74Data *data;
-    Fn8011CC74Node *node;
+void screen_fx1_handler(ScreenFx1HandlerTask *task) {
+    ScreenFx1HandlerOwner *owner;
+    ScreenFx1HandlerData *data;
+    ScreenFx1HandlerNode *node;
     s32 state;
 
     owner = task->owner_24;
-    data = ((Fn8011CC74Data *)skies_host_address(owner->data_25C));
+    data = ((ScreenFx1HandlerData *)skies_host_address(owner->data_25C));
 
     if ((task->flags_18 & 0x20) != 0) {
         task->state_19 = 0xFF;
@@ -1733,7 +1691,7 @@ void screen_fx1_handler(Fn8011CC74Task *task) {
     switch (state) {
     case 4: /* wait for the owner clock */
         if (owner != 0) {
-            if (((Fn8011C858Clock *)skies_host_address(((Fn8011CC74ClockHolder *)skies_host_address(owner->clock_holder_1C8))->clock_10))->frame_00 >= 0x17U) {
+            if (((LightLocusTaskClock *)skies_host_address(((ScreenFx1HandlerClockHolder *)skies_host_address(owner->clock_holder_1C8))->clock_10))->frame_00 >= 0x17U) {
                 task->state_19 = 0;
             }
         }
@@ -1741,7 +1699,7 @@ void screen_fx1_handler(Fn8011CC74Task *task) {
     case 0:
         task->timer_1B = 0xFA;
         owner->byte_26C = 1;
-        if (((Fn8011C858Clock *)skies_host_address(((Fn8011CC74ClockHolder *)skies_host_address(owner->clock_holder_1C8))->clock_10))->frame_00 < 0x17U) { /* too early: wait in state 4 */
+        if (((LightLocusTaskClock *)skies_host_address(((ScreenFx1HandlerClockHolder *)skies_host_address(owner->clock_holder_1C8))->clock_10))->frame_00 < 0x17U) { /* too early: wait in state 4 */
             task->state_19 = 4;
             break;
         }
@@ -1750,7 +1708,7 @@ void screen_fx1_handler(Fn8011CC74Task *task) {
         actor_script_state_create(task); /* script task record init */
         script_handler_install(owner, 0, screen_fx1_callback0_stub);
         script_handler_install(owner, 0x0D, screen_fx1_callback13_stub); /* route 13 -> slot-47 hook */
-        ((Fn8011C858Sub *)skies_host_address(owner->sub_1D8))->field_1A0 = 0;
+        ((LightLocusTaskSub *)skies_host_address(owner->sub_1D8))->field_1A0 = 0;
         task->state_19 = 1;
         break;
     case 1:
@@ -1779,7 +1737,7 @@ void screen_fx1_handler(Fn8011CC74Task *task) {
         break;
     case 0xFF: /* teardown */
         if (owner->data_25C != 0) {
-            arena_free_list0(((Fn8011CC74Data *)skies_host_address(owner->data_25C)));
+            arena_free_list0(((ScreenFx1HandlerData *)skies_host_address(owner->data_25C)));
             owner->data_25C = 0;
         }
         actor_script_state_free(owner);
@@ -1816,9 +1774,9 @@ int screen_fx1_callback0_stub(void) {
  * and flags the task for removal.
  */
 
-void screen_fx1_overlay_step(Fn8011CE6COwner *owner) {
-    Fn8011CE6CVertex vertices[4];
-    Fn8011B820Context context;
+void screen_fx1_overlay_step(ScreenFx1OverlayStepOwner *owner) {
+    ScreenFx1OverlayStepVertex vertices[4];
+    FadeWipeDrawContext context;
     u8 value = 0xFF;
     Fn8011CA68Data *data;
     f32 depth;
@@ -1997,10 +1955,10 @@ void screen_fx1_capture(Fn8011CA68Data *texture)
  * of flag 2 and the blend mode of flag 4.
  */
 
-void screen_fx1_draw_capture(Task_8011D2D8 *task)
+void screen_fx1_draw_capture(ScreenFx1DrawCaptureTask *task)
 {
-    Vertex_8011D2D8 vertices[4];
-    Fn8011B820Context context;
+    ScreenFx1DrawCaptureVertex vertices[4];
+    FadeWipeDrawContext context;
     Fn8011CA68Data *data = task->data;
     if ((data->status_04 & 1) == 0) {
         if ((data->buffer_24 = GUEST(((void * (*)(int, int))arena_allocate_counted_list0)(1, data->height_0E * data->width_0C * 2))) == 0)
@@ -2077,9 +2035,9 @@ void field_quads_sort_and_draw(void)
 {
     s32 i;
     s32 j;
-    Fn8011D548Entry *entry;
-    Fn8011D548Entry *second;
-    Vec3 out;
+    FieldQuadsSortAndDrawEntry *entry;
+    FieldQuadsSortAndDrawEntry *second;
+    Vec3f out;
 
     if (streak_quad_count == 0 || streak_quads == 0) {
         return;
@@ -2102,9 +2060,9 @@ void field_quads_sort_and_draw(void)
                     second = &streak_quads[j];
 
                     if (entry->vertices[0].position.z > second->vertices[0].position.z) {
-                        memcpy(field_quad_sort_swap, entry, sizeof(Fn8011D548Entry));
-                        memcpy(entry, second, sizeof(Fn8011D548Entry));
-                        memcpy(second, field_quad_sort_swap, sizeof(Fn8011D548Entry));
+                        memcpy(field_quad_sort_swap, entry, sizeof(FieldQuadsSortAndDrawEntry));
+                        memcpy(entry, second, sizeof(FieldQuadsSortAndDrawEntry));
+                        memcpy(second, field_quad_sort_swap, sizeof(FieldQuadsSortAndDrawEntry));
                     }
                 }
             }
@@ -2124,9 +2082,9 @@ void field_quads_sort_and_draw(void)
             primitive_textured_strip_3d(entry, 4, 1);
         } else {
             for (j = 0; j < 4; j++) {
-                field_quad_vertices[j].x = entry->vertices[j].position.x;
-                field_quad_vertices[j].y = entry->vertices[j].position.y;
-                field_quad_vertices[j].z = entry->vertices[j].position.z;
+                field_quad_vertices[j].position.x = entry->vertices[j].position.x;
+                field_quad_vertices[j].position.y = entry->vertices[j].position.y;
+                field_quad_vertices[j].position.z = entry->vertices[j].position.z;
                 field_quad_vertices[j].color = entry->vertices[j].color_14;
             }
             primitive_coloured_strip_3d(field_quad_vertices, 4, 1);

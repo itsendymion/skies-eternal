@@ -4,6 +4,8 @@
 
 #include "guest.h"
 #include "main_mode.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef signed int s32;
 typedef unsigned char u8;
@@ -18,12 +20,6 @@ typedef struct Vec2 {
     f32 x;
     f32 y;
 } Vec2;
-
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
 
 typedef union FloatOrInt {
     f32 f;
@@ -71,9 +67,9 @@ typedef struct Object {
     char pad_000[0x1C];
     f32 scale_01C;
     char pad_020[0x18];
-    Vec3 vector_038;
+    Vec3f vector_038;
     RawVec3 vector_044;
-    Vec3 vector_050;
+    Vec3f vector_050;
     char pad_05C[0x88];
     u32 handle_0E4;
     GuestPtr resource_0E8;
@@ -92,7 +88,7 @@ typedef struct Object {
     char pad_1CC[0x0C];
     GuestPtr payload_1D8;
     char pad_1DC[0x30];
-    Vec3 vector_20C;
+    Vec3f vector_20C;
     s32 count_218;
     char pad_21C;
     u8 state_21D;
@@ -107,11 +103,11 @@ typedef struct Object {
 } Object;
 
 typedef struct Record {
-    Vec3 position_00;
+    Vec3f position_00;
     f32 vector_0C_x;
     f32 vector_0C_y;
     FloatOrInt vector_0C_z;
-    Vec3 position_18;
+    Vec3f position_18;
     char pad_24[4];
     s32 table_index_28;
     u8 intensity_2C;
@@ -135,13 +131,13 @@ typedef struct RenderParams {
     void *projected_1C;
 } RenderParams;
 
-typedef struct Fn800A4924Rotation {
+typedef struct TrailParticleChildTaskRotation {
     s32 x;
     s32 y;
     s32 z;
-} Fn800A4924Rotation;
+} TrailParticleChildTaskRotation;
 
-typedef struct Fn800A4924Config {
+typedef struct TrailParticleChildTaskConfig {
     s32 count_00;
     u8 pad_04[0x0C];
     u32 value_10;
@@ -166,37 +162,37 @@ typedef struct Fn800A4924Config {
     f32 gravity_88;
     u32 no_floor_8c;
     u32 scale_90;
-    Vec3 scale_94;
+    Vec3f scale_94;
     f32 spin_a0;
     u32 random_rotation_a4;
     s32 rotation_a8[3];
     s32 rotation_step_b4[3];
     u8 pad_c0[0x208];
     u32 color_2c8[3];
-} Fn800A4924Config;
+} TrailParticleChildTaskConfig;
 
-typedef struct Fn800A4924Holder {
+typedef struct TrailParticleChildTaskHolder {
     u8 pad_00[0x10];
     GuestPtr config_10;
-} Fn800A4924Holder;
+} TrailParticleChildTaskHolder;
 
-typedef struct Fn800A4924Relation {
+typedef struct TrailParticleChildTaskRelation {
     u8 pad_000[0x1A0];
     s32 mode_1a0;
-} Fn800A4924Relation;
+} TrailParticleChildTaskRelation;
 
-typedef struct Fn800A4924Particle {
-    Vec3 position;
-    Fn800A4924Rotation rotation;
-    Vec3 scale;
+typedef struct TrailParticleChildTaskParticle {
+    Vec3f position;
+    TrailParticleChildTaskRotation rotation;
+    Vec3f scale;
     s32 delay_24;
     s32 frame_28;
     u8 alpha_2c;
     u8 pad_2d[0x03];
     f32 value_30;
-} Fn800A4924Particle;
+} TrailParticleChildTaskParticle;
 
-typedef struct Fn800A4924Strand {
+typedef struct TrailParticleChildTaskStrand {
     u8 pad_00[0x04];
     s32 done_04;
     s32 count_08;
@@ -205,22 +201,22 @@ typedef struct Fn800A4924Strand {
     s32 age_14;
     f32 floor_18;
     f32 radius_1c;
-    Vec3 velocity_20;
+    Vec3f velocity_20;
     u8 pad_2c[0x0C];
     f32 lift_38;
     u8 pad_3c[0x0C];
     u8 alpha_48;
     u8 pad_49[0x03];
-} Fn800A4924Strand;
+} TrailParticleChildTaskStrand;
 
-typedef struct Fn800A4924Object {
+typedef struct TrailParticleChildTaskObject {
     u8 pad_000[0x18];
     u32 flags_18;
     f32 fade_1c;
     f32 color_20[3];
     u32 value_2c;
     u8 pad_030[0x20];
-    Vec3 scale_50;
+    Vec3f scale_50;
     u8 pad_05c[0x88];
     u32 handle_e4;
     u8 pad_0e8[0x18];
@@ -238,7 +234,7 @@ typedef struct Fn800A4924Object {
     u8 pad_1ed[0x19];
     s16 strand_count_206;
     u8 pad_208[0x04];
-    Fn800A4924Rotation rotation_20c;
+    TrailParticleChildTaskRotation rotation_20c;
     s32 anim_frames_218;
     u8 alpha_21c;
     u8 pad_21d;
@@ -251,18 +247,18 @@ typedef struct Fn800A4924Object {
     u8 pad_236[0x02];
     u16 value_238;
     u8 pad_23a[0x12];
-    Vec3 position_24c;
+    Vec3f position_24c;
     f32 radius_258;
     GuestPtr context_25c;
     GuestPtr strands_260;
     GuestPtr particles_264;
     GuestPtr draw_268;
-} Fn800A4924Object;
+} TrailParticleChildTaskObject;
 
-typedef struct Fn800A4924Task Fn800A4924Task;
-typedef struct Fn800A4924Task {
+typedef struct TrailParticleChildTaskTask TrailParticleChildTaskTask;
+typedef struct TrailParticleChildTaskTask {
     u8 pad_00[0x08];
-    Fn800A4924Task *parent_08;
+    TrailParticleChildTaskTask *parent_08;
     u8 pad_10[0x08];
     u8 flags_18;
     u8 state_19;
@@ -270,13 +266,13 @@ typedef struct Fn800A4924Task {
     u8 kind_1b;
     u8 pad_1c[0x04];
     f32 depth_20;
-    Fn800A4924Object *object_24;
-} Fn800A4924Task;
+    TrailParticleChildTaskObject *object_24;
+} TrailParticleChildTaskTask;
 
-typedef struct Fn800A4924Context {
+typedef struct TrailParticleChildTaskContext {
     u8 pad_00[0x24];
     u32 value_24;
-} Fn800A4924Context;
+} TrailParticleChildTaskContext;
 
 typedef struct TrailColour {
     u8 a;
@@ -286,12 +282,12 @@ typedef struct TrailColour {
 } TrailColour;
 
 typedef struct TrailPoint {
-    Vec3 position;
+    Vec3f position;
     u8 pad_0C[0x08];
 } TrailPoint;
 
 typedef struct TrailPacket {
-    Vec3 *positions_00;
+    Vec3f *positions_00;
     u32 *colours_04; /* packed ARGB words */
     void *extra_08;
     s32 count_0C;
@@ -311,7 +307,7 @@ typedef struct Trail {
     s32 limit_0C;
     s32 frame_10;
     u8 pad_14[0x08];
-    Vec3 velocity_1C;
+    Vec3f velocity_1C;
     f32 lift_28;
     f32 spread_2C;
     TrailColour colour_30;
@@ -345,7 +341,7 @@ typedef struct Relation {
     s32 mode_1A0;
 } Relation;
 
-typedef struct Object_800A619C {
+typedef struct SparkTrailChildTaskObject {
     u8 pad_000[0x2C];
     u32 value_2C;
     u8 pad_030[0x198];
@@ -357,7 +353,7 @@ typedef struct Object_800A619C {
     u8 pad_1ED[0x19];
     s16 trail_count_206;
     u8 pad_208[0x04];
-    Fn800A4924Rotation rotation_20C;
+    TrailParticleChildTaskRotation rotation_20C;
     u8 pad_218[0x04];
     u8 alpha_21C;
     u8 pad_21D[0x15];
@@ -366,12 +362,12 @@ typedef struct Object_800A619C {
     u8 pad_236[0x02];
     u16 value_238;
     u8 pad_23A[0x12];
-    Vec3 position_24C;
+    Vec3f position_24C;
     f32 floor_258;
     GuestPtr resource_25C;
     GuestPtr trails_260;
     GuestPtr particles_264;
-} Object_800A619C;
+} SparkTrailChildTaskObject;
 
 typedef struct Task Task;
 typedef struct Task {
@@ -384,7 +380,7 @@ typedef struct Task {
     u8 kind_1B;
     u8 pad_1C[0x04];
     f32 depth_20;
-    Object_800A619C *object_24;
+    SparkTrailChildTaskObject *object_24;
 } Task;
 
 typedef struct RenderContext {
@@ -413,27 +409,27 @@ typedef struct Entry {
     u32 rotation_start_88;
     u32 rotation_end_8C;
     f32 distance_90;
-    Vec3 motion_step_94;
-    Fn800A4924Rotation rotation_step_A0;
-    Vec3 color_step_AC;
-    Vec3 color2_step_B8;
+    Vec3f motion_step_94;
+    TrailParticleChildTaskRotation rotation_step_A0;
+    Vec3f color_step_AC;
+    Vec3f color2_step_B8;
     u32 mode_x_C4;
     u32 mode_y_C8;
 } Entry;
 
-typedef struct Context_800A6F30 {
+typedef struct ModelEffectPlaceParticleContext {
     u8 pad_00[0x10];
     GuestPtr entry_10;
-} Context_800A6F30;
+} ModelEffectPlaceParticleContext;
 
-typedef struct Object_800A6F30 Object_800A6F30;
-typedef struct Task_800A6F30 {
+typedef struct ModelEffectPlaceParticleObject ModelEffectPlaceParticleObject;
+typedef struct ModelEffectPlaceParticleTask {
     u8 pad_00[0x24];
-    Object_800A6F30 *owner_24;
-} Task_800A6F30;
+    ModelEffectPlaceParticleObject *owner_24;
+} ModelEffectPlaceParticleTask;
 
 typedef struct Work {
-    Task_800A6F30 *source_task_00;
+    ModelEffectPlaceParticleTask *source_task_00;
     s32 loop_04;
     void *cached_08;
     s32 count_0C;
@@ -443,14 +439,14 @@ typedef struct Work {
     s32 index_1C;
 } Work;
 
-typedef struct Object_800A6F30 {
+typedef struct ModelEffectPlaceParticleObject {
     u8 pad_000[0x1C];
     f32 scale_01C;
     u8 pad_020[0x38 - 0x20];
-    Vec3 position_038;
-    Fn800A4924Rotation rotation_044;
-    Vec3 color_050;
-    Vec3 scale_05C;
+    Vec3f position_038;
+    TrailParticleChildTaskRotation rotation_044;
+    Vec3f color_050;
+    Vec3f scale_05C;
     u8 pad_068[0xE4 - 0x68];
     GuestPtr handle_0E4;
     GuestPtr animation_0E8;
@@ -461,23 +457,23 @@ typedef struct Object_800A6F30 {
     u8 pad_190[0x1C8 - 0x190];
     GuestPtr context_1C8;
     u8 pad_1CC[0x20C - 0x1CC];
-    Fn800A4924Rotation orientation_20C;
+    TrailParticleChildTaskRotation orientation_20C;
     u8 pad_218[0x24C - 0x218];
-    Vec3 position_24C;
-} Object_800A6F30;
+    Vec3f position_24C;
+} ModelEffectPlaceParticleObject;
 
-typedef struct Fn800A6F30Constants {
+typedef struct ModelEffectPlaceParticleConstants {
     u8 pad_000[0x9C];
-    Vec3 motion_9C;
-    Vec3 scale_A8;
-    Fn800A4924Rotation rotation_B4;
-    Vec3 anim_position_C0;
-    Fn800A4924Rotation anim_rotation_CC;
-    Vec3 anim_scale_D8;
-    Vec3 forward_E4;
-} Fn800A6F30Constants;
+    Vec3f motion_9C;
+    Vec3f scale_A8;
+    TrailParticleChildTaskRotation rotation_B4;
+    Vec3f anim_position_C0;
+    TrailParticleChildTaskRotation anim_rotation_CC;
+    Vec3f anim_scale_D8;
+    Vec3f forward_E4;
+} ModelEffectPlaceParticleConstants;
 
-typedef struct Record_800A7860 { s32 resource, duration; } Record_800A7860;
+typedef struct GeometryEffectPlaceParticleRecord { s32 resource, duration; } GeometryEffectPlaceParticleRecord;
 
 typedef struct GeometryConfig {
     u8 pad_00[0x24];
@@ -490,22 +486,22 @@ typedef struct GeometryConfig {
     u32 scale_start, scale_length, scale2_start, scale2_length;
     u32 rotate_start, rotate_end;
     f32 distance;
-    Vec3 movement;
-    Fn800A4924Rotation rotation;
+    Vec3f movement;
+    TrailParticleChildTaskRotation rotation;
     u8 pad_88[0xC];
-    Vec3 scale_delta, scale2_delta;
+    Vec3f scale_delta, scale2_delta;
     u32 first, second;
 } GeometryConfig;
 
 typedef struct Holder { u8 pad[0x10]; GuestPtr entry; } Holder;
 
-typedef struct Object_800A7860 {
+typedef struct GeometryEffectPlaceParticleObject {
     u8 pad_00[0x1C];
     f32 opacity;
     u8 pad_20[0x18];
-    Vec3 position;
-    Fn800A4924Rotation angles;
-    Vec3 scale;
+    Vec3f position;
+    TrailParticleChildTaskRotation angles;
+    Vec3f scale;
     u8 pad_5C[0x88];
     GuestPtr handle;
     u8 pad_E8[0x18];
@@ -513,37 +509,37 @@ typedef struct Object_800A7860 {
     u8 pad_104[0xC4];
     GuestPtr holder;
     u8 pad_1CC[0x40];
-    Fn800A4924Rotation orientation;
+    TrailParticleChildTaskRotation orientation;
     u8 pad_218[0x34];
-    Vec3 origin;
-} Object_800A7860;
+    Vec3f origin;
+} GeometryEffectPlaceParticleObject;
 
-typedef struct Task_800A7860 { u8 pad[0x24]; Object_800A7860 *owner; } Task_800A7860;
+typedef struct GeometryEffectPlaceParticleTask { u8 pad[0x24]; GeometryEffectPlaceParticleObject *owner; } GeometryEffectPlaceParticleTask;
 
 typedef struct State {
-    Task_800A7860 *task;
+    GeometryEffectPlaceParticleTask *task;
     s32 repeat;
     void *cached;
     s32 count;
-    Record_800A7860 *records;
+    GeometryEffectPlaceParticleRecord *records;
     u32 tick;
     s32 remaining, index;
 } State;
 
-typedef struct Fn800A7860Constants {
+typedef struct GeometryEffectPlaceParticleConstants {
     u8 pad_00[0x78];
-    Vec3 movement_78;
-    Fn800A4924Rotation rotation_84;
-    Vec3 translated_90;
-} Fn800A7860Constants;
+    Vec3f movement_78;
+    TrailParticleChildTaskRotation rotation_84;
+    Vec3f translated_90;
+} GeometryEffectPlaceParticleConstants;
 
 typedef struct Node {
     u8 pad_00[0x18];
     u8 flags_18;
 } Node;
 
-typedef struct Object_800A816C Object_800A816C;
-typedef struct Task_800A816C {
+typedef struct ParticleEffectTaskObject ParticleEffectTaskObject;
+typedef struct ParticleEffectTaskTask {
     u8 pad_00[0x08];
     Node *node_08;
     u8 pad_10[0x18 - 0x10];
@@ -553,10 +549,10 @@ typedef struct Task_800A816C {
     u8 timer_1B;
     u8 pad_1C[4];
     f32 projected_20;
-    Object_800A816C *owner_24;
-} Task_800A816C;
+    ParticleEffectTaskObject *owner_24;
+} ParticleEffectTaskTask;
 
-typedef struct Entry_800A816C {
+typedef struct ParticleEffectTaskEntry {
     s32 kind_00;
     u8 pad_04[0x10 - 0x04];
     s32 value_10;
@@ -575,25 +571,25 @@ typedef struct Entry_800A816C {
     s32 delta_y_C8;
     u8 pad_CC[4];
     f32 speed_D0;
-} Entry_800A816C;
+} ParticleEffectTaskEntry;
 
-typedef struct Payload_800A816C {
+typedef struct ParticleEffectTaskPayload {
     u8 pad_000[0x1A0];
     u32 active_1A0;
-} Payload_800A816C;
+} ParticleEffectTaskPayload;
 
 typedef struct ResourceData {
     u8 pad_00[8];
     GuestPtr data_08;
 } ResourceData;
 
-typedef struct Resource_800A816C {
+typedef struct ParticleEffectTaskResource {
     GuestPtr inner_00;
     u32 count_04;
-} Resource_800A816C;
+} ParticleEffectTaskResource;
 
-typedef struct Work_800A816C {
-    Task_800A816C *source_task_00;
+typedef struct ParticleEffectTaskWork {
+    ParticleEffectTaskTask *source_task_00;
     s32 field_04;
     void *cached_08;
     s32 count_0C;
@@ -603,9 +599,9 @@ typedef struct Work_800A816C {
     s32 index_1C;
     f32 x_20;
     f32 y_24;
-} Work_800A816C;
+} ParticleEffectTaskWork;
 
-typedef struct Object_800A816C {
+typedef struct ParticleEffectTaskObject {
     u8 pad_000[0x18];
     u32 flags_018;
     f32 scale_01C;
@@ -613,9 +609,9 @@ typedef struct Object_800A816C {
     u32 context_value_02C;
     s32 field_030;
     s32 field_034;
-    Vec3 vector_038;
-    Fn800A4924Rotation vector_044;
-    Vec3 vector_050;
+    Vec3f vector_038;
+    TrailParticleChildTaskRotation vector_044;
+    Vec3f vector_050;
     f32 scale_x_05C;
     f32 scale_y_060;
     u8 pad_064[0xE4 - 0x64];
@@ -638,7 +634,7 @@ typedef struct Object_800A816C {
     u8 pad_1DC[0x208 - 0x1DC];
     s16 angle_x_208;
     s16 angle_y_20A;
-    Fn800A4924Rotation vector_20C;
+    TrailParticleChildTaskRotation vector_20C;
     u8 pad_218[5];
     u8 state_21D;
     u8 pad_21E[0x232 - 0x21E];
@@ -649,9 +645,9 @@ typedef struct Object_800A816C {
     GuestPtr parent_task_25C;
     GuestPtr work_260;
     GuestPtr list_264;
-} Object_800A816C;
+} ParticleEffectTaskObject;
 
-typedef struct RenderParams_800A816C {
+typedef struct ParticleEffectTaskRenderParams {
     f32 x_00;
     f32 y_04;
     u16 table_value_08;
@@ -663,12 +659,12 @@ typedef struct RenderParams_800A816C {
     s16 angle_x_18;
     s16 angle_y_1A;
     void *resource_1C;
-} RenderParams_800A816C;
+} ParticleEffectTaskRenderParams;
 
-typedef struct Resource_800A8A80 {
+typedef struct GeometryParticleChildTaskResource {
     GuestPtr data;
     u32 payload;
-} Resource_800A8A80;
+} GeometryParticleChildTaskResource;
 
 typedef struct Input {
     u8 gap_0[36];
@@ -690,11 +686,11 @@ typedef struct Mid {
     GuestPtr input;
 } Mid;
 
-typedef struct Task_800A8A80 Task_800A8A80;
+typedef struct GeometryParticleChildTaskTask GeometryParticleChildTaskTask;
 typedef struct Owner Owner;
-typedef struct Task_800A8A80 {
+typedef struct GeometryParticleChildTaskTask {
     u8 gap_0[8];
-    Task_800A8A80 *parent;
+    GeometryParticleChildTaskTask *parent;
     u8 gap_10[8];
     u8 flags;
     u8 state;
@@ -702,12 +698,12 @@ typedef struct Task_800A8A80 {
     u8 type;
     u8 gap_1C[8];
     Owner *owner;
-} Task_800A8A80;
+} GeometryParticleChildTaskTask;
 
 typedef struct Storage {
-    Task_800A8A80 *source;
+    GeometryParticleChildTaskTask *source;
     u8 gap_4[4];
-    Resource_800A8A80 *resource;
+    GeometryParticleChildTaskResource *resource;
     s32 count;
     void *table;
     u32 frame;
@@ -753,56 +749,56 @@ typedef struct Render {
     u8 alpha;
     u8 gap15[3];
     u16 width, height;
-    Resource_800A8A80 *resource;
+    GeometryParticleChildTaskResource *resource;
 } Render;
 
-typedef struct Fn800A8FE0Model {
+typedef struct Smoke2ChildParticleTaskModel {
     u32 pad_00;
     u32 value_04;
     u32 flag_08;
-} Fn800A8FE0Model;
+} Smoke2ChildParticleTaskModel;
 
-typedef struct Fn800A8FE0ModelRef {
+typedef struct Smoke2ChildParticleTaskModelRef {
     GuestPtr model_00;
     u32 resource_04;
-} Fn800A8FE0ModelRef;
+} Smoke2ChildParticleTaskModelRef;
 
-typedef struct Fn800A8FE0Payload {
+typedef struct Smoke2ChildParticleTaskPayload {
     u8 pad_000[0x1A0];
     s32 active_1A0;
-} Fn800A8FE0Payload;
+} Smoke2ChildParticleTaskPayload;
 
 typedef struct Metadata { u8 pad_00[0x44]; s32 tracking_44; } Metadata;
 
-typedef struct Node_800A8FE0 { u8 pad_00[0x10]; GuestPtr metadata_10; } Node_800A8FE0;
+typedef struct Smoke2ChildParticleTaskNode { u8 pad_00[0x10]; GuestPtr metadata_10; } Smoke2ChildParticleTaskNode;
 
-typedef struct Fn800A8FE0Parent {
+typedef struct Smoke2ChildParticleTaskParent {
     u8 pad_000[0x50];
-    Vec3 color_050;
+    Vec3f color_050;
     u8 pad_05C[0x1C8 - 0x5C];
     GuestPtr node_1C8;
     u8 pad_1CC[0xC];
     GuestPtr payload_1D8;
     u8 pad_1DC[0x30];
-    Fn800A4924Rotation rotation_20C;
+    TrailParticleChildTaskRotation rotation_20C;
     u8 pad_218[0x34];
-    Vec3 origin_24C;
+    Vec3f origin_24C;
     u8 pad_258[0xC];
     GuestPtr field_264;
-} Fn800A8FE0Parent;
+} Smoke2ChildParticleTaskParent;
 
-typedef struct Fn800A8FE0Owner {
+typedef struct Smoke2ChildParticleTaskOwner {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 pad_19[0x24 - 0x19];
-    Fn800A8FE0Parent *parent_24;
-} Fn800A8FE0Owner;
+    Smoke2ChildParticleTaskParent *parent_24;
+} Smoke2ChildParticleTaskOwner;
 
-typedef struct Fn800A8FE0Work {
+typedef struct Smoke2ChildParticleTaskWork {
     GuestPtr reference_00;
     GuestPtr origin_04;
     GuestPtr rotation_08;
-    Vec3 offset_0C;
+    Vec3f offset_0C;
     u8 pad_18[0x24 - 0x18];
     f32 velocity_24;
     u8 pad_28[4];
@@ -824,16 +820,16 @@ typedef struct Fn800A8FE0Work {
     s32 frame_68;
     s32 delay_6C;
     s32 frame_index_70;
-} Fn800A8FE0Work;
+} Smoke2ChildParticleTaskWork;
 
-typedef struct Fn800A8FE0Object {
+typedef struct Smoke2ChildParticleTaskObject {
     u8 pad_000[0x18];
     u32 flags_018;
     f32 scale_01C;
     u8 pad_020[0x18];
-    Vec3 position_038;
-    Vec3 previous_044;
-    Vec3 color_050;
+    Vec3f position_038;
+    Vec3f previous_044;
+    Vec3f color_050;
     u8 pad_05C[0x88];
     GuestPtr field_0E4;
     u8 pad_0E8[0x18];
@@ -845,20 +841,20 @@ typedef struct Fn800A8FE0Object {
     u8 pad_178[0xC];
     s32 fixed_184;
     u8 pad_188[0x84];
-    Fn800A4924Rotation rotation_20C;
+    TrailParticleChildTaskRotation rotation_20C;
     u8 pad_218[0x20];
     u16 index_238;
     u8 pad_23A[0x12];
-    Vec3 origin_24C;
+    Vec3f origin_24C;
     u8 pad_258[4];
     s32 field_25C;
     GuestPtr work_260;
     s32 field_264;
-} Fn800A8FE0Object;
+} Smoke2ChildParticleTaskObject;
 
-typedef struct Fn800A8FE0Task {
+typedef struct Smoke2ChildParticleTaskTask {
     u8 pad_00[8];
-    Fn800A8FE0Owner *owner_08;
+    Smoke2ChildParticleTaskOwner *owner_08;
     u8 pad_10[0x18 - 0x10];
     u8 flags_18;
     u8 state_19;
@@ -866,28 +862,28 @@ typedef struct Fn800A8FE0Task {
     u8 kind_1B;
     u8 pad_1C[4];
     f32 depth_20;
-    Fn800A8FE0Object *object_24;
-} Fn800A8FE0Task;
+    Smoke2ChildParticleTaskObject *object_24;
+} Smoke2ChildParticleTaskTask;
 
-typedef struct Fn800A9708Parent {
+typedef struct ParticleBurstChildTaskParent {
     u8 pad_000[0x50];
-    Vec3 color_050;
+    Vec3f color_050;
     u8 pad_05C[0x1D8 - 0x5C];
     GuestPtr payload_1D8;
-} Fn800A9708Parent;
+} ParticleBurstChildTaskParent;
 
-typedef struct Fn800A9708Owner {
+typedef struct ParticleBurstChildTaskOwner {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 pad_19[0x24 - 0x19];
-    Fn800A9708Parent *parent_24;
-} Fn800A9708Owner;
+    ParticleBurstChildTaskParent *parent_24;
+} ParticleBurstChildTaskOwner;
 
-typedef struct Fn800A9708Work {
+typedef struct ParticleBurstChildTaskWork {
     GuestPtr reference_00;
     GuestPtr origin_04;
     GuestPtr rotation_08;
-    Vec3 offset_0C;
+    Vec3f offset_0C;
     u8 pad_18[0x24 - 0x18];
     f32 velocity_24;
     u8 pad_28[4];
@@ -908,15 +904,15 @@ typedef struct Fn800A9708Work {
     s32 frame_68;
     s32 delay_6C;
     s32 frame_index_70;
-} Fn800A9708Work;
+} ParticleBurstChildTaskWork;
 
-typedef struct Fn800A9708Object {
+typedef struct ParticleBurstChildTaskObject {
     u8 pad_000[0x1C];
     f32 scale_01C;
     u8 pad_020[0x38 - 0x20];
-    Vec3 position_038;
-    Vec3 previous_044;
-    Vec3 color_050;
+    Vec3f position_038;
+    Vec3f previous_044;
+    Vec3f color_050;
     u8 pad_05C[0x100 - 0x5C];
     GuestPtr model_100;
     u8 pad_104[0x176 - 0x104];
@@ -925,27 +921,27 @@ typedef struct Fn800A9708Object {
     s32 field_25C;
     GuestPtr work_260;
     s32 field_264;
-} Fn800A9708Object;
+} ParticleBurstChildTaskObject;
 
-typedef struct Fn800A9708Task {
+typedef struct ParticleBurstChildTaskTask {
     u8 pad_00[8];
-    Fn800A9708Owner *owner_08;
+    ParticleBurstChildTaskOwner *owner_08;
     u8 pad_10[0x18 - 0x10];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A;
     u8 kind_1B;
     u8 pad_1C[8];
-    Fn800A9708Object *object_24;
-} Fn800A9708Task;
+    ParticleBurstChildTaskObject *object_24;
+} ParticleBurstChildTaskTask;
 
-typedef struct Fn800A9D24KeyVertex {
+typedef struct FullscreenQuadEffectTaskKeyVertex {
     f32 s;
     f32 t;
     u32 color[3];
-} Fn800A9D24KeyVertex;
+} FullscreenQuadEffectTaskKeyVertex;
 
-typedef struct Fn800A9D24Config {
+typedef struct FullscreenQuadEffectTaskConfig {
     u32 count_00;
     u8 pad_04[0x10];
     u32 flags_14;
@@ -964,43 +960,43 @@ typedef struct Fn800A9D24Config {
     s32 scroll_u_4c;
     s32 scroll_v_50;
     u32 depth_54;
-    Fn800A9D24KeyVertex start[4];
+    FullscreenQuadEffectTaskKeyVertex start[4];
     u32 delay_a8;
     u32 blend_frames_ac;
     s32 scroll_u_end_b0;
     s32 scroll_v_end_b4;
-    Fn800A9D24KeyVertex end[4];
-} Fn800A9D24Config;
+    FullscreenQuadEffectTaskKeyVertex end[4];
+} FullscreenQuadEffectTaskConfig;
 
-typedef struct Fn800A9D24ModelInner {
+typedef struct FullscreenQuadEffectTaskModelInner {
     u8 pad_00[0x08];
     u32 field_08;
-} Fn800A9D24ModelInner;
+} FullscreenQuadEffectTaskModelInner;
 
-typedef struct Fn800A9D24Vertex {
+typedef struct FullscreenQuadEffectTaskVertex {
     f32 s;
     f32 t;
     u8 color[4];
-} Fn800A9D24Vertex;
+} FullscreenQuadEffectTaskVertex;
 
-typedef struct Fn800A9D24Data {
+typedef struct FullscreenQuadEffectTaskData {
     u8 pad_00[0x08];
     u16 frame_08;
     u8 alpha_0a;
     u8 pad_0b;
-    Fn800A9D24Vertex vertices[4];
+    FullscreenQuadEffectTaskVertex vertices[4];
     s16 scroll_u_3c;
     s16 scroll_v_3e;
-    Resource_800A816C *texture_40;
-} Fn800A9D24Data;
+    ParticleEffectTaskResource *texture_40;
+} FullscreenQuadEffectTaskData;
 
-typedef struct Fn800A9D24Context {
+typedef struct FullscreenQuadEffectTaskContext {
     u8 pad_00[0x24];
     u32 value_24;
     u8 pad_28[0x04];
-} Fn800A9D24Context;
+} FullscreenQuadEffectTaskContext;
 
-typedef struct Fn800A9D24Owner {
+typedef struct FullscreenQuadEffectTaskOwner {
     u8 pad_000[0x1C];
     f32 fade_1c;
     u8 pad_020[0x0C];
@@ -1040,9 +1036,9 @@ typedef struct Fn800A9D24Owner {
     u32 field_264;
     u8 pad_268[0x04];
     u8 field_26c;
-} Fn800A9D24Owner;
+} FullscreenQuadEffectTaskOwner;
 
-typedef struct Fn800A9D24Task {
+typedef struct FullscreenQuadEffectTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
@@ -1050,10 +1046,10 @@ typedef struct Fn800A9D24Task {
     u8 kind_1b;
     u8 pad_1c[0x04];
     f32 depth_20;
-    Fn800A9D24Owner *owner_24;
-} Fn800A9D24Task;
+    FullscreenQuadEffectTaskOwner *owner_24;
+} FullscreenQuadEffectTaskTask;
 
-typedef struct Fn800AB280Input {
+typedef struct TrailBurstEmitterTaskInput {
     u32 frame_00;
     u8 pad_04[0x20];
     u8 transform_24[0x20];
@@ -1068,24 +1064,24 @@ typedef struct Fn800AB280Input {
     u8 pad_84[0x3C];
     s32 period_C0;
     u32 bursts_C4;
-} Fn800AB280Input;
+} TrailBurstEmitterTaskInput;
 
-typedef struct Fn800AB280Mid {
+typedef struct TrailBurstEmitterTaskMid {
     u8 pad_00[0x10];
     GuestPtr input_10;
-} Fn800AB280Mid;
+} TrailBurstEmitterTaskMid;
 
-typedef struct Fn800AB280Model {
+typedef struct TrailBurstEmitterTaskModel {
     u8 pad_00[8];
     u32 data_08;
-} Fn800AB280Model;
+} TrailBurstEmitterTaskModel;
 
-typedef struct Fn800AB280Resource {
+typedef struct TrailBurstEmitterTaskResource {
     GuestPtr model_00;
     u32 count_04;
-} Fn800AB280Resource;
+} TrailBurstEmitterTaskResource;
 
-typedef struct Fn800AB280RecordTask {
+typedef struct TrailBurstEmitterTaskRecordTask {
     u8 pad_000[0x178];
     s32 mode_178;
     u8 pad_17C[0x24];
@@ -1094,9 +1090,9 @@ typedef struct Fn800AB280RecordTask {
     GuestPtr callback_260;
     u8 pad_264[0xB8];
     GuestPtr callback_31C;
-} Fn800AB280RecordTask;
+} TrailBurstEmitterTaskRecordTask;
 
-typedef struct Fn800AB280Owner {
+typedef struct TrailBurstEmitterTaskOwner {
     u8 pad_000[0x100];
     GuestPtr resource_100;
     u8 pad_104[0x68];
@@ -1130,9 +1126,9 @@ typedef struct Fn800AB280Owner {
     GuestPtr field_264;
     u8 pad_268[4];
     u8 field_26C;
-} Fn800AB280Owner;
+} TrailBurstEmitterTaskOwner;
 
-typedef struct Fn800AB280Object {
+typedef struct TrailBurstEmitterTaskObject {
     u8 pad_00[0x0C];
     void *field_0C;
     u8 flags_18;
@@ -1140,32 +1136,32 @@ typedef struct Fn800AB280Object {
     u8 pad_1A;
     u8 kind_1B;
     u8 pad_1C[8];
-    Fn800AB280Owner *owner_24;
-} Fn800AB280Object;
+    TrailBurstEmitterTaskOwner *owner_24;
+} TrailBurstEmitterTaskObject;
 
-typedef struct Fn800AB280Timing {
+typedef struct TrailBurstEmitterTaskTiming {
     u8 pad_00[4];
     s32 phase_04;
     u8 pad_08[8];
-} Fn800AB280Timing;
+} TrailBurstEmitterTaskTiming;
 
-typedef struct Fn800AB834Input {
+typedef struct SparkTrailChildAcquireInput {
     u8 pad_00[0x48];
     s32 count_48;
     u8 pad_4C[0x0C];
     s32 value_58;
-} Fn800AB834Input;
+} SparkTrailChildAcquireInput;
 
-typedef struct Fn800AB834Mid {
+typedef struct SparkTrailChildAcquireMid {
     u8 pad_00[0x10];
-    unsigned int input_10 /* guest address: Fn800AB834Input * */;
-} Fn800AB834Mid;
+    unsigned int input_10 /* guest address: SparkTrailChildAcquireInput * */;
+} SparkTrailChildAcquireMid;
 
-typedef struct Fn800AB834Owner {
+typedef struct SparkTrailChildAcquireOwner {
     u8 pad_000[0x178];
     u16 value_178;
     u8 pad_17A[0x1C8 - 0x17A];
-    unsigned int mid_1C8 /* guest address: Fn800AB834Mid * */;
+    unsigned int mid_1C8 /* guest address: SparkTrailChildAcquireMid * */;
     u8 pad_1CC[0x204 - 0x1CC];
     s16 value_204;
     u16 value_206;
@@ -1176,17 +1172,17 @@ typedef struct Fn800AB834Owner {
     u8 pad_23A[0x260 - 0x23A];
     unsigned int storage_260 /* guest address: void * */;
     unsigned int children_264 /* guest address: void * */;
-} Fn800AB834Owner;
+} SparkTrailChildAcquireOwner;
 
-typedef struct Fn800AB834Object {
+typedef struct SparkTrailChildAcquireObject {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800AB834Owner *owner_24;
-} Fn800AB834Object;
+    SparkTrailChildAcquireOwner *owner_24;
+} SparkTrailChildAcquireObject;
 
-typedef struct Fn800AB934Owner Fn800AB934Owner;
-typedef struct Fn800AB934Task {
+typedef struct SparkTrailEmitterTaskOwner SparkTrailEmitterTaskOwner;
+typedef struct SparkTrailEmitterTaskTask {
     u8 pad_00[0x0c];
     void *nodes_0c;
     u8 pad_10[0x0];
@@ -1195,10 +1191,10 @@ typedef struct Fn800AB934Task {
     u8 pad_1a;
     u8 timer_1b;
     u8 pad_1c[0x24 - 0x1c];
-    Fn800AB934Owner *owner_24;
-} Fn800AB934Task;
+    SparkTrailEmitterTaskOwner *owner_24;
+} SparkTrailEmitterTaskTask;
 
-typedef struct Fn800AB934Settings {
+typedef struct SparkTrailEmitterTaskSettings {
     u32 frame_00;
     u8 pad_04[0x44 - 0x04];
     s32 value_44;
@@ -1209,14 +1205,14 @@ typedef struct Fn800AB934Settings {
     u8 pad_60[0x14];
     s32 value_74;
     u32 value_78;
-} Fn800AB934Settings;
+} SparkTrailEmitterTaskSettings;
 
-typedef struct Fn800AB934Context {
+typedef struct SparkTrailEmitterTaskContext {
     u8 pad_00[0x10];
-    unsigned int settings_10 /* guest address: Fn800AB934Settings * */;
-} Fn800AB934Context;
+    unsigned int settings_10 /* guest address: SparkTrailEmitterTaskSettings * */;
+} SparkTrailEmitterTaskContext;
 
-typedef struct Fn800AB934Sub {
+typedef struct SparkTrailEmitterTaskSub {
     u8 pad_000[0x178];
     s32 state_178;
     u8 pad_17c[0x24];
@@ -1225,18 +1221,18 @@ typedef struct Fn800AB934Sub {
     unsigned int callback_260 /* guest address: void (*)(void) */;
     u8 pad_264[0xB8];
     unsigned int callback_31c /* guest address: void (*)(void) */;
-} Fn800AB934Sub;
+} SparkTrailEmitterTaskSub;
 
-typedef struct Fn800AB934Owner {
+typedef struct SparkTrailEmitterTaskOwner {
     u8 pad_000[0x16c];
     u16 field_16c;
     u8 pad_16e[0x170 - 0x16e];
     u16 field_170;
     u16 field_172;
     u8 pad_174[0x1c8 - 0x174];
-    unsigned int context_1c8 /* guest address: Fn800AB934Context * */;
+    unsigned int context_1c8 /* guest address: SparkTrailEmitterTaskContext * */;
     u8 pad_1cc[0x0c];
-    unsigned int sub_1d8 /* guest address: Fn800AB934Sub * */;
+    unsigned int sub_1d8 /* guest address: SparkTrailEmitterTaskSub * */;
     u8 pad_1dc[0x1fa - 0x1dc];
     s8 pending_1fa;
     s8 active_1fb;
@@ -1253,12 +1249,12 @@ typedef struct Fn800AB934Owner {
     unsigned int field_264 /* guest address: void * */;
     u8 pad_268[4];
     u8 field_26c;
-} Fn800AB934Owner;
+} SparkTrailEmitterTaskOwner;
 
-typedef struct Fn800AB934Menu {
+typedef struct SparkTrailEmitterTaskMenu {
     s32 previous_00;
     s32 value_04;
-} Fn800AB934Menu;
+} SparkTrailEmitterTaskMenu;
 
 typedef struct {
     u8 pad[0x1fb];
@@ -1272,7 +1268,7 @@ typedef struct {
     ChildFlagRecord *field_24;
 } ParentFlagRecord;
 
-typedef struct Fn800ABEB4Descriptor {
+typedef struct EffectOwnerResetSpawnDescriptor {
     u8 pad_00[0x2C];
     float value_2c;
     float value_30;
@@ -1281,14 +1277,14 @@ typedef struct Fn800ABEB4Descriptor {
     u32 value_3c;
     u32 value_40;
     u32 mode_44;
-} Fn800ABEB4Descriptor;
+} EffectOwnerResetSpawnDescriptor;
 
-typedef struct Fn800ABEB4Mid {
+typedef struct EffectOwnerResetSpawnMid {
     u8 pad_00[0x10];
-    unsigned int desc_10 /* guest address: Fn800ABEB4Descriptor * */;
-} Fn800ABEB4Mid;
+    unsigned int desc_10 /* guest address: EffectOwnerResetSpawnDescriptor * */;
+} EffectOwnerResetSpawnMid;
 
-typedef struct Fn800ABEB4Self {
+typedef struct EffectOwnerResetSpawnSelf {
     u8 pad_000[0xB4];
     float value_b4;
     float value_b8;
@@ -1301,7 +1297,7 @@ typedef struct Fn800ABEB4Self {
     u8 pad_0e8[0x84];
     u16 field_16c;
     u8 pad_16e[0x5A];
-    unsigned int mid_1c8 /* guest address: Fn800ABEB4Mid * */;
+    unsigned int mid_1c8 /* guest address: EffectOwnerResetSpawnMid * */;
     u8 pad_1cc[0x2E];
     u8 field_1fa;
     u8 field_1fb;
@@ -1316,9 +1312,9 @@ typedef struct Fn800ABEB4Self {
     unsigned int field_25c /* guest address: void * */;
     u8 pad_260[0x4];
     unsigned int field_264 /* guest address: void * */;
-} Fn800ABEB4Self;
+} EffectOwnerResetSpawnSelf;
 
-typedef struct Fn800ABFD4Input {
+typedef struct ModelParticleEmitterTaskInput {
     u32 frame_00;
     u8 pad_04[0x0C];
     s32 flags_10;
@@ -1331,11 +1327,11 @@ typedef struct Fn800ABFD4Input {
     u32 value_5C;
     u8 pad_60[0x70];
     f32 sound_D0;
-} Fn800ABFD4Input;
+} ModelParticleEmitterTaskInput;
 
-typedef struct Fn800ABFD4Object Fn800ABFD4Object;
-typedef struct Fn800ABFD4Record {
-    Fn800ABFD4Object *self_00;
+typedef struct ModelParticleEmitterTaskObject ModelParticleEmitterTaskObject;
+typedef struct ModelParticleEmitterTaskRecord {
+    ModelParticleEmitterTaskObject *self_00;
     u32 value_04;
     void *resource_08;
     u32 entry_0C;
@@ -1345,16 +1341,16 @@ typedef struct Fn800ABFD4Record {
     s32 field_1C;
     f32 x_20;
     f32 y_24;
-} Fn800ABFD4Record;
+} ModelParticleEmitterTaskRecord;
 
-typedef struct Fn800ABFD4RecordTask {
+typedef struct ModelParticleEmitterTaskRecordTask {
     u8 pad_000[0x178];
     s32 mode_178;
     u8 pad_17C[0x24];
     u32 field_1A0;
-} Fn800ABFD4RecordTask;
+} ModelParticleEmitterTaskRecordTask;
 
-typedef struct Fn800ABFD4Owner {
+typedef struct ModelParticleEmitterTaskOwner {
     u8 pad_000[0x50];
     f32 x_50;
     f32 y_54;
@@ -1387,9 +1383,9 @@ typedef struct Fn800ABFD4Owner {
     GuestPtr field_264;
     u8 pad_268[4];
     u8 field_26C;
-} Fn800ABFD4Owner;
+} ModelParticleEmitterTaskOwner;
 
-typedef struct Fn800ABFD4Object {
+typedef struct ModelParticleEmitterTaskObject {
     u8 pad_00[0x0C];
     void *field_0C;
     u8 flags_18;
@@ -1398,8 +1394,8 @@ typedef struct Fn800ABFD4Object {
     u8 kind_1B;
     u8 pad_1C[4];
     f32 priority_20;
-    Fn800ABFD4Owner *owner_24;
-} Fn800ABFD4Object;
+    ModelParticleEmitterTaskOwner *owner_24;
+} ModelParticleEmitterTaskObject;
 
 typedef struct Inner {
     unsigned char pad0[0x19];
@@ -1407,27 +1403,27 @@ typedef struct Inner {
 } Inner;
 
 typedef struct Container Container;
-typedef struct Owner_800AC44C {
+typedef struct EmitterInnerStartOwner {
     unsigned char pad0[0x19];
     u8 state;
     unsigned char pad1[0xA];
     struct Container *container;
-} Owner_800AC44C;
+} EmitterInnerStartOwner;
 
 typedef struct Container {
     unsigned char pad0[0x25C];
     unsigned int inner /* guest address: Inner * */;
 } Container;
 
-typedef struct Fn800AC474Input {
+typedef struct GeometryParticleEmitterTaskInput {
     u32 frame_00;
     u8 pad_04[0x34];
     u32 value_38;
-} Fn800AC474Input;
+} GeometryParticleEmitterTaskInput;
 
-typedef struct Fn800AC474Object Fn800AC474Object;
-typedef struct Fn800AC474Record {
-    Fn800AC474Object *self_00;
+typedef struct GeometryParticleEmitterTaskObject GeometryParticleEmitterTaskObject;
+typedef struct GeometryParticleEmitterTaskRecord {
+    GeometryParticleEmitterTaskObject *self_00;
     u32 value_04;
     void *resource_08;
     u32 entry_0C;
@@ -1437,14 +1433,14 @@ typedef struct Fn800AC474Record {
     s32 field_1C;
     f32 x_20;
     f32 y_24;
-} Fn800AC474Record;
+} GeometryParticleEmitterTaskRecord;
 
-typedef struct Fn800AC474RecordTask {
+typedef struct GeometryParticleEmitterTaskRecordTask {
     u8 pad_000[0x1A0];
     u32 field_1A0;
-} Fn800AC474RecordTask;
+} GeometryParticleEmitterTaskRecordTask;
 
-typedef struct Fn800AC474Owner {
+typedef struct GeometryParticleEmitterTaskOwner {
     u8 pad_000[0x50];
     f32 x_50;
     f32 y_54;
@@ -1471,9 +1467,9 @@ typedef struct Fn800AC474Owner {
     GuestPtr field_264;
     u8 pad_268[4];
     u8 field_26C;
-} Fn800AC474Owner;
+} GeometryParticleEmitterTaskOwner;
 
-typedef struct Fn800AC474Object {
+typedef struct GeometryParticleEmitterTaskObject {
     u8 pad_00[0x0C];
     void *field_0C;
     u8 flags_18;
@@ -1481,10 +1477,10 @@ typedef struct Fn800AC474Object {
     u8 pad_1A;
     u8 kind_1B;
     u8 pad_1C[8];
-    Fn800AC474Owner *owner_24;
-} Fn800AC474Object;
+    GeometryParticleEmitterTaskOwner *owner_24;
+} GeometryParticleEmitterTaskObject;
 
-typedef struct Fn800AC728Input {
+typedef struct SmokeEmitterSetupInput {
     u8 pad_00[0x2C];
     f32 x_2C;
     f32 y_30;
@@ -1512,15 +1508,15 @@ typedef struct Fn800AC728Input {
     f32 value_88;
     u32 value_8C;
     u32 delay_90;
-} Fn800AC728Input;
+} SmokeEmitterSetupInput;
 
-typedef struct Fn800AC728Entry {
+typedef struct SmokeEmitterSetupEntry {
     u8 pad_00[0x10];
     s32 value_10;
     u8 pad_14[4];
-} Fn800AC728Entry;
+} SmokeEmitterSetupEntry;
 
-typedef struct Fn800AC728Owner {
+typedef struct SmokeEmitterSetupOwner {
     u8 pad_000[0xB4];
     f32 x_B4;
     f32 y_B8;
@@ -1548,14 +1544,14 @@ typedef struct Fn800AC728Owner {
     u8 pad_234[2];
     u16 count_236;
     u8 pad_238[0x14];
-    Vec3 position_24C;
+    Vec3f position_24C;
     f32 value_258;
     GuestPtr entries_25C;
     u8 pad_260[4];
     GuestPtr field_264;
-} Fn800AC728Owner;
+} SmokeEmitterSetupOwner;
 
-typedef struct Fn800AC728Record {
+typedef struct SmokeEmitterSetupRecord {
     GuestPtr counter_00;
     GuestPtr position_04;
     GuestPtr values_08;
@@ -1581,7 +1577,7 @@ typedef struct Fn800AC728Record {
     s32 field_70;
     f32 value_74;
     f32 value_78;
-} Fn800AC728Record;
+} SmokeEmitterSetupRecord;
 
 typedef struct Settings {
     u32 frame_00;
@@ -1596,10 +1592,10 @@ typedef struct Settings {
     u32 delay_090;
 } Settings;
 
-typedef struct Container_800ACBC8 {
+typedef struct SmokeEmitterTaskContainer {
     u8 pad_00[0x10];
     GuestPtr settings_10;
-} Container_800ACBC8;
+} SmokeEmitterTaskContainer;
 
 typedef struct RecordTask {
     u8 pad_000[0x178];
@@ -1609,7 +1605,7 @@ typedef struct RecordTask {
 } RecordTask;
 
 typedef struct SpawnSlot {
-    Vec3 offset_00;
+    Vec3f offset_00;
     u32 value_0C;
     s32 countdown_10;
     u32 value_14;
@@ -1630,8 +1626,8 @@ typedef struct Holder7C {
     u8 pad_70[0x7C - 0x70];
 } Holder7C;
 
-typedef struct Owner_800ACBC8 Owner_800ACBC8;
-typedef struct Task_800ACBC8 {
+typedef struct SmokeEmitterTaskOwner SmokeEmitterTaskOwner;
+typedef struct SmokeEmitterTaskTask {
     u8 pad_00[0x0C];
     void *link_0C;
     u8 flags_18;
@@ -1640,17 +1636,17 @@ typedef struct Task_800ACBC8 {
     u8 priority_1B;
     u8 pad_1C[4];
     f32 value_20;
-    Owner_800ACBC8 *owner_24;
-} Task_800ACBC8;
+    SmokeEmitterTaskOwner *owner_24;
+} SmokeEmitterTaskTask;
 
 typedef struct ResourceInner {
     u8 pad_00[8];
     u32 field_08;
 } ResourceInner;
 
-typedef struct Owner_800ACBC8 {
+typedef struct SmokeEmitterTaskOwner {
     u8 pad_000[0x38];
-    Vec3 child_position_038;
+    Vec3f child_position_038;
     u32 child_values_044[3];
     u8 pad_050[0x100 - 0x50];
     GuestPtr resource_100;
@@ -1670,7 +1666,7 @@ typedef struct Owner_800ACBC8 {
     s8 active_1FB;
     s16 delay_1FC;
     u8 pad_1FE[0x20C - 0x1FE];
-    Vec3 direction_20C;
+    Vec3f direction_20C;
     u8 pad_218[4];
     u8 mode_21C;
     u8 pad_21D[0x22C - 0x21D];
@@ -1682,7 +1678,7 @@ typedef struct Owner_800ACBC8 {
     u16 resource_count_236;
     u16 resource_index_238;
     u8 pad_23A[0x24C - 0x23A];
-    Vec3 position_24C;
+    Vec3f position_24C;
     f32 random_scale_258;
     /* emitter: the spawn slot array; spawned child: the emitter task that created it */
     GuestPtr link_25C;
@@ -1690,33 +1686,31 @@ typedef struct Owner_800ACBC8 {
     GuestPtr resource_list_264;
     u8 pad_268[4];
     u8 marker_26C;
-} Owner_800ACBC8;
+} SmokeEmitterTaskOwner;
 
-typedef struct Fn800AD300Leaf {
+typedef struct ParticleBurstCallback13Leaf {
     unsigned char pad0[0x6C];
     unsigned int value_6c;
-} Fn800AD300Leaf;
+} ParticleBurstCallback13Leaf;
 
-typedef struct Fn800AD300Mid {
+typedef struct ParticleBurstCallback13Mid {
     unsigned char pad0[0x10];
-    unsigned int leaf_10 /* guest address: Fn800AD300Leaf * */;
-} Fn800AD300Mid;
+    unsigned int leaf_10 /* guest address: ParticleBurstCallback13Leaf * */;
+} ParticleBurstCallback13Mid;
 
-typedef struct Fn800AD300Owner {
+typedef struct ParticleBurstCallback13Owner {
     unsigned char pad0[0x1C8];
-    unsigned int mid_1c8 /* guest address: Fn800AD300Mid * */;
+    unsigned int mid_1c8 /* guest address: ParticleBurstCallback13Mid * */;
     unsigned char pad1[0x30];
     unsigned short value_1fc;
-} Fn800AD300Owner;
+} ParticleBurstCallback13Owner;
 
-typedef struct Fn800AD300Obj {
+typedef struct ParticleBurstCallback13Obj {
     unsigned char pad0[0x19];
     unsigned char flag_19;
     unsigned char pad1[0x0A];
-    Fn800AD300Owner *owner_24;
-} Fn800AD300Obj;
-
-typedef struct Vec3_800AD330 { float x, y, z; } Vec3_800AD330;
+    ParticleBurstCallback13Owner *owner_24;
+} ParticleBurstCallback13Obj;
 
 typedef struct Angles { int x, y, z; } Angles;
 
@@ -1728,23 +1722,23 @@ typedef struct Attachment { u32 first; GuestPtr task; } Attachment;
 
 typedef struct Effect { u32 first; GuestPtr origin; GuestPtr angles; u8 tail[0x70]; } Effect;
 
-typedef struct Entry_800AD330 { Vec3_800AD330 offset; u32 word0C; int countdown; u32 word14; } Entry_800AD330;
+typedef struct ParticleBurstSpawnChildrenEntry { Vec3f offset; u32 word0C; int countdown; u32 word14; } ParticleBurstSpawnChildrenEntry;
 
-typedef struct Owner_800AD330 {
-    u8 pad00[0x38]; Vec3_800AD330 position; Angles rotation;
-    u8 pad50[0x64]; Vec3_800AD330 offset; Angles offset_rotation;
+typedef struct ParticleBurstSpawnChildrenOwner {
+    u8 pad00[0x38]; Vec3f position; Angles rotation;
+    u8 pad50[0x64]; Vec3f offset; Angles offset_rotation;
     u8 padCC[0xAA]; s16 variant; u16 id;
     u8 pad17A[0x4E]; GuestPtr controller;
     u8 pad1CC[0xC]; GuestPtr attachment;
     u8 pad1DC[0x30]; Angles result_angles;
     u8 pad218[0x14]; u16 count, cooldown;
-    u8 pad230[0x1C]; Vec3_800AD330 result_position; float radius;
+    u8 pad230[0x1C]; Vec3f result_position; float radius;
     GuestPtr resource; GuestPtr effect;
-} Owner_800AD330;
+} ParticleBurstSpawnChildrenOwner;
 
-typedef struct Task_800AD330 { u8 pad00[0x19]; u8 state; u8 pad1A[10]; Owner_800AD330 *data; } Task_800AD330;
+typedef struct ParticleBurstSpawnChildrenTask { u8 pad00[0x19]; u8 state; u8 pad1A[10]; ParticleBurstSpawnChildrenOwner *data; } ParticleBurstSpawnChildrenTask;
 
-typedef struct Fn800AD588State {
+typedef struct ParticleBurstStateCopyJitteredState {
     u32 field_00;
     u32 field_04;
     u32 field_08;
@@ -1770,9 +1764,9 @@ typedef struct Fn800AD588State {
     u32 field_70;
     f32 field_74;
     f32 field_78;
-} Fn800AD588State;
+} ParticleBurstStateCopyJitteredState;
 
-typedef struct Fn800AD6D8Input {
+typedef struct ParticleBurstEmitterSetupInput {
     u8 pad_00[0x24];
     f32 scale_24;
     u32 count_28;
@@ -1793,9 +1787,9 @@ typedef struct Fn800AD6D8Input {
     f32 value_64;
     u32 value_68;
     u32 value_6C;
-} Fn800AD6D8Input;
+} ParticleBurstEmitterSetupInput;
 
-typedef struct Fn800AD6D8Owner {
+typedef struct ParticleBurstEmitterSetupOwner {
     u8 pad_000[0x38];
     f32 x_38;
     f32 y_3C;
@@ -1819,12 +1813,12 @@ typedef struct Fn800AD6D8Owner {
     u16 value_230;
     u16 counter_232;
     u8 pad_234[0x24C - 0x234];
-    Vec3 position_24C;
+    Vec3f position_24C;
     f32 value_258;
     GuestPtr entries_25C;
-} Fn800AD6D8Owner;
+} ParticleBurstEmitterSetupOwner;
 
-typedef struct Fn800AD6D8Record {
+typedef struct ParticleBurstEmitterSetupRecord {
     GuestPtr counter_00;
     GuestPtr position_04;
     GuestPtr values_08;
@@ -1850,32 +1844,32 @@ typedef struct Fn800AD6D8Record {
     s32 field_70;
     f32 value_74;
     f32 value_78;
-} Fn800AD6D8Record;
+} ParticleBurstEmitterSetupRecord;
 
-typedef struct Fn800ADA60Input {
+typedef struct ParticleBurstEmitterTaskInput {
     u32 frame_00;
     u8 pad_04[0x14];
     u32 flags_18;
     u8 pad_1C[0x50];
     u32 delay_6C;
-} Fn800ADA60Input;
+} ParticleBurstEmitterTaskInput;
 
-typedef struct Fn800ADA60Entry {
-    Vec3 offset_00;
+typedef struct ParticleBurstEmitterTaskEntry {
+    Vec3f offset_00;
     u8 pad_0C[4];
     s32 timer_10;
     u8 pad_14[4];
-} Fn800ADA60Entry;
+} ParticleBurstEmitterTaskEntry;
 
-typedef struct Fn800ADA60Record {
+typedef struct ParticleBurstEmitterTaskRecord {
     u8 pad_00[4];
     GuestPtr origin_04;
     GuestPtr target_08;
-} Fn800ADA60Record;
+} ParticleBurstEmitterTaskRecord;
 
-typedef struct Fn800ADA60Owner {
+typedef struct ParticleBurstEmitterTaskOwner {
     u8 pad_000[0x38];
-    Vec3 position_38;
+    Vec3f position_38;
     u32 rotation_44;
     u32 rotation_48;
     u32 rotation_4C;
@@ -1894,23 +1888,23 @@ typedef struct Fn800ADA60Owner {
     s8 active_1FB;
     s16 delay_1FC;
     u8 pad_1FE[0x0E];
-    Vec3 target_20C;
+    Vec3f target_20C;
     u8 pad_218[0x14];
     u16 count_22C;
     u16 timer_22E;
     u16 spread_230;
     u16 count_232;
     u8 pad_234[0x18];
-    Vec3 origin_24C;
+    Vec3f origin_24C;
     f32 radius_258;
     GuestPtr entries_25C;
     GuestPtr record_260;
     GuestPtr field_264;
     u8 pad_268[4];
     u8 field_26C;
-} Fn800ADA60Owner;
+} ParticleBurstEmitterTaskOwner;
 
-typedef struct Fn800ADA60Object {
+typedef struct ParticleBurstEmitterTaskObject {
     u8 pad_00[0x0C];
     void *field_0C;
     u8 flags_18;
@@ -1918,79 +1912,65 @@ typedef struct Fn800ADA60Object {
     u8 pad_1A;
     u8 kind_1B;
     u8 pad_1C[8];
-    Fn800ADA60Owner *owner_24;
-} Fn800ADA60Object;
+    ParticleBurstEmitterTaskOwner *owner_24;
+} ParticleBurstEmitterTaskObject;
 
-typedef struct Fn800ADED0Record {
+typedef struct EffectAttachUpdateRecord {
     char pad_00[0x24];
     char field_24[0x20];
     s32 field_44;
-} Fn800ADED0Record;
+} EffectAttachUpdateRecord;
 
-typedef struct Fn800ADED0Container {
+typedef struct EffectAttachUpdateContainer {
     char pad_00[0x10];
-    unsigned int record_10 /* guest address: Fn800ADED0Record * */;
-} Fn800ADED0Container;
+    unsigned int record_10 /* guest address: EffectAttachUpdateRecord * */;
+} EffectAttachUpdateContainer;
 
-typedef struct Fn800ADED0Root {
-    char pad_000[0x16c];
-    s16 field_16c;
-    char pad_16e[0x5a];
-    unsigned int container_1c8 /* guest address: Fn800ADED0Container * */;
-    char pad_1cc[0x2e];
-    s8 flag_1fa;
-} Fn800ADED0Root;
-
-typedef struct Fn800ADED0Child {
+typedef struct EffectAttachUpdateChild {
     char pad_000[0x178];
     s32 state_178;
-} Fn800ADED0Child;
+} EffectAttachUpdateChild;
 
-typedef struct Fn800ADF98Container {
+typedef struct EffectAttachApplyIfFixedContainer {
     char pad_00[0x10];
-    unsigned int record /* guest address: Fn800ADED0Record * */;
-} Fn800ADF98Container;
+    unsigned int record /* guest address: EffectAttachUpdateRecord * */;
+} EffectAttachApplyIfFixedContainer;
 
-typedef struct Fn800ADF98Owner {
-    char pad_00[0x1c8];
-    unsigned int container /* guest address: Fn800ADF98Container * */;
-} Fn800ADF98Owner;
-
-typedef struct Fn800AE000Input {
+typedef struct SoundFadeEffectTaskInput {
     u32 count_00;
-} Fn800AE000Input;
+} SoundFadeEffectTaskInput;
 
-typedef struct Fn800AE000RouteInput {
+typedef struct SoundFadeEffectTaskRouteInput {
     s32 count_00;
     u8 pad_04[0x20];
     f32 rate_24;
     u32 duration_28;
-} Fn800AE000RouteInput;
+} SoundFadeEffectTaskRouteInput;
 
-typedef struct Fn800AE000Entry {
+typedef struct SoundFadeEffectTaskEntry {
     u8 pad_00[4];
     u32 length_04;
-} Fn800AE000Entry;
+} SoundFadeEffectTaskEntry;
 
-typedef struct Fn800AE000List {
+typedef struct SoundFadeEffectTaskList {
     s32 count_00;
     GuestPtr first_04;
     GuestPtr second_08;
-} Fn800AE000List;
+} SoundFadeEffectTaskList;
 
-typedef struct Fn800AE000Mid {
+typedef struct SoundFadeEffectTaskMid {
     u8 pad_00[0x10];
     GuestPtr input_10;
     u8 pad_14[8];
     GuestPtr list_1C;
-} Fn800AE000Mid;
+} SoundFadeEffectTaskMid;
 
-typedef struct Fn800AE000Route {
+typedef struct SoundFadeEffectTaskRoute {
     u8 pad_000[0x1C8];
     GuestPtr mid_1C8;
-} Fn800AE000Route;
+} SoundFadeEffectTaskRoute;
 
-typedef struct Fn800AE000Owner {
+typedef struct SoundFadeEffectTaskOwner {
     u8 pad_000[0x170];
     u16 phase_170;
     u8 pad_172[8];
@@ -2003,14 +1983,14 @@ typedef struct Fn800AE000Owner {
     f32 timer_24C;
     u8 pad_250[0x1C];
     u8 field_26C;
-} Fn800AE000Owner;
+} SoundFadeEffectTaskOwner;
 
-typedef struct Fn800AE000Object {
+typedef struct SoundFadeEffectTaskObject {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800AE000Owner *owner_24;
-} Fn800AE000Object;
+    SoundFadeEffectTaskOwner *owner_24;
+} SoundFadeEffectTaskObject;
 
 _Static_assert(__builtin_offsetof(Object, handle_0E4) == 0x0E4, "actor model slot is retail +0xE4");
 _Static_assert(__builtin_offsetof(Object, resource_0E8) == 0x0E8, "actor animation slot is retail +0xE8");
@@ -2024,36 +2004,36 @@ _Static_assert(__builtin_offsetof(Object, active_222) == 0x222, "actor +0x222 ke
 _Static_assert(__builtin_offsetof(Object, params_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
 _Static_assert(sizeof(Object) <= 0x270, "the actor payload is 0x270 bytes");
 _Static_assert(__builtin_offsetof(RenderParams, projected_1C) == 0x20, "effect_sprite_draw_facing reads the texture list as a host pointer at +0x20");
-_Static_assert(__builtin_offsetof(Fn800A4924Config, color_2c8) == 0x2C8, "parameter words keep their retail offsets");
-_Static_assert(__builtin_offsetof(Fn800A4924Object, handle_e4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn800A4924Object, value_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn800A4924Object, draw_176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A4924Object, holder_1c8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800A4924Object, relation_1d8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn800A4924Object, floor_1ec) == 0x1EC, "actor +0x1EC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A4924Object, rotation_20c) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A4924Object, children_232) == 0x232, "actor +0x232 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A4924Object, position_24c) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A4924Object, context_25c) == 0x25C, "actor per-kind slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn800A4924Object, draw_268) == 0x268, "actor per-kind slot is retail +0x268");
-_Static_assert(sizeof(Fn800A4924Object) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn800A4924Particle) == 0x34, "particles are retail 0x34 bytes");
-_Static_assert(__builtin_offsetof(Fn800A4924Relation, mode_1a0) == 0x1A0, "script state +0x1A0 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A4924Task, flags_18) == 0x18, "the task flags stay at retail +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A4924Task, state_19) == 0x19, "the task state stays at retail +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A4924Task, kind_1b) == 0x1B, "the task byte stays at retail +0x1B (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A4924Task, depth_20) == 0x20, "the task priority stays at retail +0x20 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A4924Task, object_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Object_800A619C, value_2C) == 0x02C, "actor +0x2C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Object_800A619C, holder_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Object_800A619C, relation_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Object_800A619C, floor_1EC) == 0x1EC, "actor +0x1EC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Object_800A619C, rotation_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Object_800A619C, children_232) == 0x232, "actor +0x232 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Object_800A619C, position_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Object_800A619C, resource_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Object_800A619C, particles_264) == 0x264, "actor per-kind slot is retail +0x264");
-_Static_assert(sizeof(Object_800A619C) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskConfig, color_2c8) == 0x2C8, "parameter words keep their retail offsets");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskObject, handle_e4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskObject, value_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskObject, draw_176) == 0x176, "actor +0x176 keeps its retail offset");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskObject, holder_1c8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskObject, relation_1d8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskObject, floor_1ec) == 0x1EC, "actor +0x1EC keeps its retail offset");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskObject, rotation_20c) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskObject, children_232) == 0x232, "actor +0x232 keeps its retail offset");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskObject, position_24c) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskObject, context_25c) == 0x25C, "actor per-kind slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskObject, draw_268) == 0x268, "actor per-kind slot is retail +0x268");
+_Static_assert(sizeof(TrailParticleChildTaskObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(TrailParticleChildTaskParticle) == 0x34, "particles are retail 0x34 bytes");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskRelation, mode_1a0) == 0x1A0, "script state +0x1A0 keeps its retail offset");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskTask, flags_18) == 0x18, "the task flags stay at retail +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskTask, state_19) == 0x19, "the task state stays at retail +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskTask, kind_1b) == 0x1B, "the task byte stays at retail +0x1B (task.h)");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskTask, depth_20) == 0x20, "the task priority stays at retail +0x20 (task.h)");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskTask, object_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(SparkTrailChildTaskObject, value_2C) == 0x02C, "actor +0x2C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SparkTrailChildTaskObject, holder_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(SparkTrailChildTaskObject, relation_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(SparkTrailChildTaskObject, floor_1EC) == 0x1EC, "actor +0x1EC keeps its retail offset");
+_Static_assert(__builtin_offsetof(SparkTrailChildTaskObject, rotation_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SparkTrailChildTaskObject, children_232) == 0x232, "actor +0x232 keeps its retail offset");
+_Static_assert(__builtin_offsetof(SparkTrailChildTaskObject, position_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SparkTrailChildTaskObject, resource_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(SparkTrailChildTaskObject, particles_264) == 0x264, "actor per-kind slot is retail +0x264");
+_Static_assert(sizeof(SparkTrailChildTaskObject) <= 0x270, "the actor payload is 0x270 bytes");
 _Static_assert(__builtin_offsetof(Relation, mode_1A0) == 0x1A0, "script state +0x1A0 keeps its retail offset");
 _Static_assert(sizeof(Trail) <= 0x80, "spark_trail_child_acquire allocates 0x80 bytes per trail");
 _Static_assert(__builtin_offsetof(Task, flags_18) == 0x18, "the task flags stay at retail +0x18 (task.h)");
@@ -2061,48 +2041,48 @@ _Static_assert(__builtin_offsetof(Task, state_19) == 0x19, "the task state stays
 _Static_assert(__builtin_offsetof(Task, kind_1B) == 0x1B, "the task byte stays at retail +0x1B (task.h)");
 _Static_assert(__builtin_offsetof(Task, depth_20) == 0x20, "the task priority stays at retail +0x20 (task.h)");
 _Static_assert(__builtin_offsetof(Task, object_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Task_800A6F30, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Object_800A6F30, handle_0E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Object_800A6F30, animation_0E8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Object_800A6F30, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Object_800A6F30, frame_18C) == 0x18C, "actor +0x18C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Object_800A6F30, context_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Object_800A6F30, position_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(sizeof(Object_800A6F30) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Object_800A7860, handle) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Object_800A7860, resource) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Object_800A7860, holder) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Object_800A7860, orientation) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Object_800A7860, origin) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(sizeof(Object_800A7860) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Task_800A7860, owner) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Task_800A816C, flags_18) == 0x18, "the task flags stay at retail +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Task_800A816C, state_19) == 0x19, "the task state stays at retail +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Task_800A816C, timer_1B) == 0x1B, "the task byte stays at retail +0x1B (task.h)");
-_Static_assert(__builtin_offsetof(Task_800A816C, projected_20) == 0x20, "the task priority stays at retail +0x20 (task.h)");
-_Static_assert(__builtin_offsetof(Task_800A816C, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ModelEffectPlaceParticleTask, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ModelEffectPlaceParticleObject, handle_0E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(ModelEffectPlaceParticleObject, animation_0E8) == 0x0E8, "actor animation slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(ModelEffectPlaceParticleObject, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(ModelEffectPlaceParticleObject, frame_18C) == 0x18C, "actor +0x18C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ModelEffectPlaceParticleObject, context_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(ModelEffectPlaceParticleObject, position_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(sizeof(ModelEffectPlaceParticleObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(GeometryEffectPlaceParticleObject, handle) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(GeometryEffectPlaceParticleObject, resource) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(GeometryEffectPlaceParticleObject, holder) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(GeometryEffectPlaceParticleObject, orientation) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(GeometryEffectPlaceParticleObject, origin) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(sizeof(GeometryEffectPlaceParticleObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(GeometryEffectPlaceParticleTask, owner) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskTask, flags_18) == 0x18, "the task flags stay at retail +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskTask, state_19) == 0x19, "the task state stays at retail +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskTask, timer_1B) == 0x1B, "the task byte stays at retail +0x1B (task.h)");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskTask, projected_20) == 0x20, "the task priority stays at retail +0x20 (task.h)");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskTask, owner_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(__builtin_offsetof(Node, flags_18) == 0x18, "the task flags stay at retail +0x18 (task.h)");
-_Static_assert(sizeof(Resource_800A816C) == 8, "a texture list is two retail words");
-_Static_assert(__builtin_offsetof(Object_800A816C, context_value_02C) == 0x02C, "actor +0x2C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Object_800A816C, handle_0E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Object_800A816C, resource_0E8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Object_800A816C, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Object_800A816C, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Object_800A816C, value_19C) == 0x19C, "actor +0x19C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Object_800A816C, context_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Object_800A816C, payload_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Object_800A816C, angle_x_208) == 0x208, "actor +0x208 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Object_800A816C, state_21D) == 0x21D, "actor +0x21D keeps its retail offset");
-_Static_assert(__builtin_offsetof(Object_800A816C, refs_232) == 0x232, "actor +0x232 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Object_800A816C, field_238) == 0x238, "actor +0x238 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Object_800A816C, parent_task_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Object_800A816C, list_264) == 0x264, "actor per-kind slot is retail +0x264");
-_Static_assert(sizeof(Object_800A816C) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Payload_800A816C, active_1A0) == 0x1A0, "script state +0x1A0 keeps its retail offset");
-_Static_assert(__builtin_offsetof(RenderParams_800A816C, resource_1C) == 0x20, "effect_sprite_draw_facing reads the texture list as a host pointer at +0x20");
-_Static_assert(__builtin_offsetof(Task_800A8A80, flags) == 0x18, "the task flags stay at retail +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Task_800A8A80, type) == 0x1B, "the task byte stays at retail +0x1B (task.h)");
-_Static_assert(__builtin_offsetof(Task_800A8A80, owner) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(ParticleEffectTaskResource) == 8, "a texture list is two retail words");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskObject, context_value_02C) == 0x02C, "actor +0x2C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskObject, handle_0E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskObject, resource_0E8) == 0x0E8, "actor animation slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskObject, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskObject, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskObject, value_19C) == 0x19C, "actor +0x19C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskObject, context_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskObject, payload_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskObject, angle_x_208) == 0x208, "actor +0x208 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskObject, state_21D) == 0x21D, "actor +0x21D keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskObject, refs_232) == 0x232, "actor +0x232 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskObject, field_238) == 0x238, "actor +0x238 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskObject, parent_task_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskObject, list_264) == 0x264, "actor per-kind slot is retail +0x264");
+_Static_assert(sizeof(ParticleEffectTaskObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskPayload, active_1A0) == 0x1A0, "script state +0x1A0 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleEffectTaskRenderParams, resource_1C) == 0x20, "effect_sprite_draw_facing reads the texture list as a host pointer at +0x20");
+_Static_assert(__builtin_offsetof(GeometryParticleChildTaskTask, flags) == 0x18, "the task flags stay at retail +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(GeometryParticleChildTaskTask, type) == 0x1B, "the task byte stays at retail +0x1B (task.h)");
+_Static_assert(__builtin_offsetof(GeometryParticleChildTaskTask, owner) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(__builtin_offsetof(Owner, context_value) == 0x2C, "actor +0x2C keeps its retail offset");
 _Static_assert(__builtin_offsetof(Owner, object) == 0xE4, "actor model slot is retail +0xE4");
 _Static_assert(__builtin_offsetof(Owner, resource) == 0x100, "actor texture list slot is retail +0x100");
@@ -2115,305 +2095,305 @@ _Static_assert(__builtin_offsetof(Owner, aux) == 0x25C, "actor per-kind slot is 
 _Static_assert(__builtin_offsetof(Owner, children) == 0x264, "actor per-kind slot is retail +0x264");
 _Static_assert(sizeof(Owner) <= 0x270, "the actor payload is 0x270 bytes");
 _Static_assert(__builtin_offsetof(Render, resource) == 0x20, "effect_sprite_draw_facing reads the texture list as a host pointer at +0x20");
-_Static_assert(sizeof(Fn800A8FE0ModelRef) == 0x08, "a texture list is {entries, count} in retail words");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Payload, active_1A0) == 0x1A0, "script state +0x1A0 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Node_800A8FE0, metadata_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Parent, node_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Parent, payload_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Parent, rotation_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Parent, origin_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Parent, field_264) == 0x264, "actor per-kind slot is retail +0x264");
-_Static_assert(sizeof(Fn800A8FE0Parent) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Owner, flags_18) == 0x18, "task flags at +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Owner, parent_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Work, offset_0C) == 0x0C, "the spawn record keeps its retail layout (smoke_emitter_setup)");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Work, cached_5C) == 0x5C, "the spawn record keeps its retail layout (smoke_emitter_setup)");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Work, frames_64) == 0x64, "the spawn record keeps its retail layout (smoke_emitter_setup)");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Work, frame_index_70) == 0x70, "the spawn record keeps its retail layout (smoke_emitter_setup)");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Object, field_0E4) == 0xE4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Object, model_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Object, mode_16E) == 0x16E, "actor +0x16E keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Object, fixed_184) == 0x184, "actor +0x184 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Object, rotation_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Object, index_238) == 0x238, "actor +0x238 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Object, origin_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Object, work_260) == 0x260, "actor per-kind slot is retail +0x260");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Object, field_264) == 0x264, "actor per-kind slot is retail +0x264");
-_Static_assert(sizeof(Fn800A8FE0Object) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Task, flags_18) == 0x18, "task flags at +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Task, kind_1B) == 0x1B, "task kind at +0x1B (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Task, depth_20) == 0x20, "task priority at +0x20 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A8FE0Task, object_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A9708Parent, payload_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(sizeof(Fn800A9708Parent) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A9708Owner, flags_18) == 0x18, "task flags at +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A9708Owner, parent_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A9708Work, offset_0C) == 0x0C, "the spawn record keeps its retail layout (particle_burst_emitter_setup)");
-_Static_assert(__builtin_offsetof(Fn800A9708Work, cached_5C) == 0x5C, "the spawn record keeps its retail layout (particle_burst_emitter_setup)");
-_Static_assert(__builtin_offsetof(Fn800A9708Work, frames_64) == 0x64, "the spawn record keeps its retail layout (particle_burst_emitter_setup)");
-_Static_assert(__builtin_offsetof(Fn800A9708Work, frame_index_70) == 0x70, "the spawn record keeps its retail layout (particle_burst_emitter_setup)");
-_Static_assert(__builtin_offsetof(Fn800A9708Object, model_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn800A9708Object, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A9708Object, work_260) == 0x260, "actor per-kind slot is retail +0x260");
-_Static_assert(__builtin_offsetof(Fn800A9708Object, field_264) == 0x264, "actor per-kind slot is retail +0x264");
-_Static_assert(sizeof(Fn800A9708Object) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A9708Task, flags_18) == 0x18, "task flags at +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A9708Task, kind_1B) == 0x1B, "task kind at +0x1B (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A9708Task, object_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A4924Holder, config_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(sizeof(Resource_800A816C) == 0x08, "a texture list is {entries, count} in retail words");
-_Static_assert(__builtin_offsetof(Fn800A9D24Data, texture_40) == 0x40, "effect_quad_draw_fullscreen reads the texture list at +0x40");
-_Static_assert(__builtin_offsetof(Fn800A9D24Owner, value_2c) == 0x2C, "actor +0x2C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A9D24Owner, texture_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn800A9D24Owner, draw_176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A9D24Owner, holder_1c8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800A9D24Owner, relation_1d8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn800A9D24Owner, restart_1fa) == 0x1FA, "actor +0x1FA keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A9D24Owner, anim_frame_218) == 0x218, "actor +0x218 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A9D24Owner, anim_delay_234) == 0x234, "actor +0x234 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800A9D24Owner, data_25c) == 0x25C, "actor per-kind slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn800A9D24Owner, field_26c) == 0x26C, "actor +0x26C keeps its retail offset");
-_Static_assert(sizeof(Fn800A9D24Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800A9D24Task, flags_18) == 0x18, "task flags at +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A9D24Task, depth_20) == 0x20, "task priority at +0x20 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800A9D24Task, owner_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800AB280Mid, input_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(sizeof(Fn800AB280Resource) == 0x08, "a texture list is {entries, count} in retail words");
-_Static_assert(__builtin_offsetof(Fn800AB280RecordTask, field_1A0) == 0x1A0, "script state +0x1A0 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AB280RecordTask, callback_260) == 0x260, "script state callbacks start at retail +0x260");
-_Static_assert(__builtin_offsetof(Fn800AB280RecordTask, callback_31C) == 0x31C, "script state slot-47 hook is retail +0x31C");
-_Static_assert(sizeof(Fn800AB280RecordTask) <= 0x320, "the script state is 0x320 bytes");
-_Static_assert(__builtin_offsetof(Fn800AB280Owner, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn800AB280Owner, value_178) == 0x178, "actor +0x178 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AB280Owner, mid_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800AB280Owner, record_task_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn800AB280Owner, pending_1FA) == 0x1FA, "actor +0x1FA keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AB280Owner, lead_204) == 0x204, "actor +0x204 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AB280Owner, wait_22E) == 0x22E, "actor +0x22E keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AB280Owner, slot_238) == 0x238, "actor +0x238 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AB280Owner, parent_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn800AB280Owner, record_260) == 0x260, "actor per-kind slot is retail +0x260");
-_Static_assert(__builtin_offsetof(Fn800AB280Owner, field_264) == 0x264, "actor per-kind slot is retail +0x264");
-_Static_assert(__builtin_offsetof(Fn800AB280Owner, field_26C) == 0x26C, "actor +0x26C keeps its retail offset");
-_Static_assert(sizeof(Fn800AB280Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(struct Fn800AB280Object, field_0C) == 0x10, "task link (retail +0x0C) is host +0x10 (task.h)");
-_Static_assert(__builtin_offsetof(struct Fn800AB280Object, flags_18) == 0x18, "task flags at +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(struct Fn800AB280Object, kind_1B) == 0x1B, "task kind at +0x1B (task.h)");
-_Static_assert(__builtin_offsetof(struct Fn800AB280Object, owner_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800ABFD4Record, resource_08) == 0x10, "particle_effect_task reads the cached texture list at host +0x10");
-_Static_assert(__builtin_offsetof(Fn800ABFD4Record, entry_10) == 0x20, "particle_effect_task reads the frame table at host +0x20");
-_Static_assert(__builtin_offsetof(Fn800ABFD4Record, y_24) == 0x38, "particle_effect_task reads the work's last float at host +0x38");
-_Static_assert(__builtin_offsetof(Fn800ABFD4RecordTask, field_1A0) == 0x1A0, "script state +0x1A0 keeps its retail offset");
-_Static_assert(__builtin_offsetof(struct Fn800ABFD4Owner, x_50) == 0x50, "actor +0x50 keeps its retail offset");
-_Static_assert(__builtin_offsetof(struct Fn800ABFD4Owner, value_178) == 0x178, "actor +0x178 keeps its retail offset");
-_Static_assert(__builtin_offsetof(struct Fn800ABFD4Owner, mid_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(struct Fn800ABFD4Owner, record_task_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(struct Fn800ABFD4Owner, pending_1FA) == 0x1FA, "actor +0x1FA keeps its retail offset");
-_Static_assert(__builtin_offsetof(struct Fn800ABFD4Owner, field_21C) == 0x21C, "actor +0x21C keeps its retail offset");
-_Static_assert(__builtin_offsetof(struct Fn800ABFD4Owner, slot_238) == 0x238, "actor +0x238 keeps its retail offset");
-_Static_assert(__builtin_offsetof(struct Fn800ABFD4Owner, resource_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(struct Fn800ABFD4Owner, record_260) == 0x260, "actor per-kind slot is retail +0x260");
-_Static_assert(__builtin_offsetof(struct Fn800ABFD4Owner, field_264) == 0x264, "actor per-kind slot is retail +0x264");
-_Static_assert(__builtin_offsetof(struct Fn800ABFD4Owner, field_26C) == 0x26C, "actor +0x26C keeps its retail offset");
-_Static_assert(sizeof(struct Fn800ABFD4Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(struct Fn800ABFD4Object, field_0C) == 0x10, "task link (retail +0x0C) is host +0x10 (task.h)");
-_Static_assert(__builtin_offsetof(struct Fn800ABFD4Object, flags_18) == 0x18, "task flags at +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(struct Fn800ABFD4Object, priority_20) == 0x20, "task priority at +0x20 (task.h)");
-_Static_assert(__builtin_offsetof(struct Fn800ABFD4Object, owner_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800AC474Record, resource_08) == 0x10, "geometry_particle_child_task reads the cached texture list at host +0x10");
-_Static_assert(__builtin_offsetof(Fn800AC474Record, entry_10) == 0x20, "geometry_particle_child_task reads the frame table at host +0x20");
-_Static_assert(__builtin_offsetof(Fn800AC474Record, y_24) == 0x38, "geometry_particle_child_task reads the storage's last float at host +0x38");
-_Static_assert(__builtin_offsetof(Fn800AC474RecordTask, field_1A0) == 0x1A0, "script state +0x1A0 keeps its retail offset");
-_Static_assert(__builtin_offsetof(struct Fn800AC474Owner, x_50) == 0x50, "actor +0x50 keeps its retail offset");
-_Static_assert(__builtin_offsetof(struct Fn800AC474Owner, value_178) == 0x178, "actor +0x178 keeps its retail offset");
-_Static_assert(__builtin_offsetof(struct Fn800AC474Owner, mid_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(struct Fn800AC474Owner, record_task_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(struct Fn800AC474Owner, pending_1FA) == 0x1FA, "actor +0x1FA keeps its retail offset");
-_Static_assert(__builtin_offsetof(struct Fn800AC474Owner, field_21C) == 0x21C, "actor +0x21C keeps its retail offset");
-_Static_assert(__builtin_offsetof(struct Fn800AC474Owner, count_232) == 0x232, "actor +0x232 keeps its retail offset");
-_Static_assert(__builtin_offsetof(struct Fn800AC474Owner, child_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(struct Fn800AC474Owner, record_260) == 0x260, "actor per-kind slot is retail +0x260");
-_Static_assert(__builtin_offsetof(struct Fn800AC474Owner, field_264) == 0x264, "actor per-kind slot is retail +0x264");
-_Static_assert(__builtin_offsetof(struct Fn800AC474Owner, field_26C) == 0x26C, "actor +0x26C keeps its retail offset");
-_Static_assert(sizeof(struct Fn800AC474Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(struct Fn800AC474Object, field_0C) == 0x10, "task link (retail +0x0C) is host +0x10 (task.h)");
-_Static_assert(__builtin_offsetof(struct Fn800AC474Object, flags_18) == 0x18, "task flags at +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(struct Fn800AC474Object, kind_1B) == 0x1B, "task kind at +0x1B (task.h)");
-_Static_assert(__builtin_offsetof(struct Fn800AC474Object, owner_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800AC728Owner, x_B4) == 0xB4, "actor +0xB4 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AC728Owner, texture_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn800AC728Owner, field_16C) == 0x16C, "actor +0x16C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AC728Owner, mid_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800AC728Owner, pending_1FA) == 0x1FA, "actor +0x1FA keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AC728Owner, value_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AC728Owner, count_22C) == 0x22C, "actor +0x22C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AC728Owner, count_236) == 0x236, "actor +0x236 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AC728Owner, position_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AC728Owner, entries_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn800AC728Owner, field_264) == 0x264, "actor per-kind slot is retail +0x264");
-_Static_assert(sizeof(Fn800AC728Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800AC728Record, values_08) == 0x08, "the spawn record keeps its retail layout");
-_Static_assert(__builtin_offsetof(Fn800AC728Record, x_24) == 0x24, "the spawn record keeps its retail layout");
-_Static_assert(__builtin_offsetof(Fn800AC728Record, resource_5C) == 0x5C, "the spawn record keeps its retail layout");
-_Static_assert(__builtin_offsetof(Fn800AC728Record, entry_64) == 0x64, "the spawn record keeps its retail layout");
-_Static_assert(sizeof(Fn800AC728Record) == 0x7C, "smoke_emitter_task allocates the spawn record at 0x7C bytes");
-_Static_assert(__builtin_offsetof(Container_800ACBC8, settings_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(sizeof(Smoke2ChildParticleTaskModelRef) == 0x08, "a texture list is {entries, count} in retail words");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskPayload, active_1A0) == 0x1A0, "script state +0x1A0 keeps its retail offset");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskNode, metadata_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskParent, node_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskParent, payload_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskParent, rotation_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskParent, origin_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskParent, field_264) == 0x264, "actor per-kind slot is retail +0x264");
+_Static_assert(sizeof(Smoke2ChildParticleTaskParent) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskOwner, flags_18) == 0x18, "task flags at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskOwner, parent_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskWork, offset_0C) == 0x0C, "the spawn record keeps its retail layout (smoke_emitter_setup)");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskWork, cached_5C) == 0x5C, "the spawn record keeps its retail layout (smoke_emitter_setup)");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskWork, frames_64) == 0x64, "the spawn record keeps its retail layout (smoke_emitter_setup)");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskWork, frame_index_70) == 0x70, "the spawn record keeps its retail layout (smoke_emitter_setup)");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskObject, field_0E4) == 0xE4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskObject, model_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskObject, mode_16E) == 0x16E, "actor +0x16E keeps its retail offset");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskObject, fixed_184) == 0x184, "actor +0x184 keeps its retail offset");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskObject, rotation_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskObject, index_238) == 0x238, "actor +0x238 keeps its retail offset");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskObject, origin_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskObject, work_260) == 0x260, "actor per-kind slot is retail +0x260");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskObject, field_264) == 0x264, "actor per-kind slot is retail +0x264");
+_Static_assert(sizeof(Smoke2ChildParticleTaskObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskTask, flags_18) == 0x18, "task flags at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskTask, kind_1B) == 0x1B, "task kind at +0x1B (task.h)");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskTask, depth_20) == 0x20, "task priority at +0x20 (task.h)");
+_Static_assert(__builtin_offsetof(Smoke2ChildParticleTaskTask, object_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ParticleBurstChildTaskParent, payload_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(sizeof(ParticleBurstChildTaskParent) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ParticleBurstChildTaskOwner, flags_18) == 0x18, "task flags at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(ParticleBurstChildTaskOwner, parent_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ParticleBurstChildTaskWork, offset_0C) == 0x0C, "the spawn record keeps its retail layout (particle_burst_emitter_setup)");
+_Static_assert(__builtin_offsetof(ParticleBurstChildTaskWork, cached_5C) == 0x5C, "the spawn record keeps its retail layout (particle_burst_emitter_setup)");
+_Static_assert(__builtin_offsetof(ParticleBurstChildTaskWork, frames_64) == 0x64, "the spawn record keeps its retail layout (particle_burst_emitter_setup)");
+_Static_assert(__builtin_offsetof(ParticleBurstChildTaskWork, frame_index_70) == 0x70, "the spawn record keeps its retail layout (particle_burst_emitter_setup)");
+_Static_assert(__builtin_offsetof(ParticleBurstChildTaskObject, model_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(ParticleBurstChildTaskObject, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleBurstChildTaskObject, work_260) == 0x260, "actor per-kind slot is retail +0x260");
+_Static_assert(__builtin_offsetof(ParticleBurstChildTaskObject, field_264) == 0x264, "actor per-kind slot is retail +0x264");
+_Static_assert(sizeof(ParticleBurstChildTaskObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ParticleBurstChildTaskTask, flags_18) == 0x18, "task flags at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(ParticleBurstChildTaskTask, kind_1B) == 0x1B, "task kind at +0x1B (task.h)");
+_Static_assert(__builtin_offsetof(ParticleBurstChildTaskTask, object_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(TrailParticleChildTaskHolder, config_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(sizeof(ParticleEffectTaskResource) == 0x08, "a texture list is {entries, count} in retail words");
+_Static_assert(__builtin_offsetof(FullscreenQuadEffectTaskData, texture_40) == 0x40, "effect_quad_draw_fullscreen reads the texture list at +0x40");
+_Static_assert(__builtin_offsetof(FullscreenQuadEffectTaskOwner, value_2c) == 0x2C, "actor +0x2C keeps its retail offset");
+_Static_assert(__builtin_offsetof(FullscreenQuadEffectTaskOwner, texture_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(FullscreenQuadEffectTaskOwner, draw_176) == 0x176, "actor +0x176 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FullscreenQuadEffectTaskOwner, holder_1c8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(FullscreenQuadEffectTaskOwner, relation_1d8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(FullscreenQuadEffectTaskOwner, restart_1fa) == 0x1FA, "actor +0x1FA keeps its retail offset");
+_Static_assert(__builtin_offsetof(FullscreenQuadEffectTaskOwner, anim_frame_218) == 0x218, "actor +0x218 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FullscreenQuadEffectTaskOwner, anim_delay_234) == 0x234, "actor +0x234 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FullscreenQuadEffectTaskOwner, data_25c) == 0x25C, "actor per-kind slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(FullscreenQuadEffectTaskOwner, field_26c) == 0x26C, "actor +0x26C keeps its retail offset");
+_Static_assert(sizeof(FullscreenQuadEffectTaskOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(FullscreenQuadEffectTaskTask, flags_18) == 0x18, "task flags at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(FullscreenQuadEffectTaskTask, depth_20) == 0x20, "task priority at +0x20 (task.h)");
+_Static_assert(__builtin_offsetof(FullscreenQuadEffectTaskTask, owner_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(TrailBurstEmitterTaskMid, input_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(sizeof(TrailBurstEmitterTaskResource) == 0x08, "a texture list is {entries, count} in retail words");
+_Static_assert(__builtin_offsetof(TrailBurstEmitterTaskRecordTask, field_1A0) == 0x1A0, "script state +0x1A0 keeps its retail offset");
+_Static_assert(__builtin_offsetof(TrailBurstEmitterTaskRecordTask, callback_260) == 0x260, "script state callbacks start at retail +0x260");
+_Static_assert(__builtin_offsetof(TrailBurstEmitterTaskRecordTask, callback_31C) == 0x31C, "script state slot-47 hook is retail +0x31C");
+_Static_assert(sizeof(TrailBurstEmitterTaskRecordTask) <= 0x320, "the script state is 0x320 bytes");
+_Static_assert(__builtin_offsetof(TrailBurstEmitterTaskOwner, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(TrailBurstEmitterTaskOwner, value_178) == 0x178, "actor +0x178 keeps its retail offset");
+_Static_assert(__builtin_offsetof(TrailBurstEmitterTaskOwner, mid_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(TrailBurstEmitterTaskOwner, record_task_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(TrailBurstEmitterTaskOwner, pending_1FA) == 0x1FA, "actor +0x1FA keeps its retail offset");
+_Static_assert(__builtin_offsetof(TrailBurstEmitterTaskOwner, lead_204) == 0x204, "actor +0x204 keeps its retail offset");
+_Static_assert(__builtin_offsetof(TrailBurstEmitterTaskOwner, wait_22E) == 0x22E, "actor +0x22E keeps its retail offset");
+_Static_assert(__builtin_offsetof(TrailBurstEmitterTaskOwner, slot_238) == 0x238, "actor +0x238 keeps its retail offset");
+_Static_assert(__builtin_offsetof(TrailBurstEmitterTaskOwner, parent_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(TrailBurstEmitterTaskOwner, record_260) == 0x260, "actor per-kind slot is retail +0x260");
+_Static_assert(__builtin_offsetof(TrailBurstEmitterTaskOwner, field_264) == 0x264, "actor per-kind slot is retail +0x264");
+_Static_assert(__builtin_offsetof(TrailBurstEmitterTaskOwner, field_26C) == 0x26C, "actor +0x26C keeps its retail offset");
+_Static_assert(sizeof(TrailBurstEmitterTaskOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(struct TrailBurstEmitterTaskObject, field_0C) == 0x10, "task link (retail +0x0C) is host +0x10 (task.h)");
+_Static_assert(__builtin_offsetof(struct TrailBurstEmitterTaskObject, flags_18) == 0x18, "task flags at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(struct TrailBurstEmitterTaskObject, kind_1B) == 0x1B, "task kind at +0x1B (task.h)");
+_Static_assert(__builtin_offsetof(struct TrailBurstEmitterTaskObject, owner_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ModelParticleEmitterTaskRecord, resource_08) == 0x10, "particle_effect_task reads the cached texture list at host +0x10");
+_Static_assert(__builtin_offsetof(ModelParticleEmitterTaskRecord, entry_10) == 0x20, "particle_effect_task reads the frame table at host +0x20");
+_Static_assert(__builtin_offsetof(ModelParticleEmitterTaskRecord, y_24) == 0x38, "particle_effect_task reads the work's last float at host +0x38");
+_Static_assert(__builtin_offsetof(ModelParticleEmitterTaskRecordTask, field_1A0) == 0x1A0, "script state +0x1A0 keeps its retail offset");
+_Static_assert(__builtin_offsetof(struct ModelParticleEmitterTaskOwner, x_50) == 0x50, "actor +0x50 keeps its retail offset");
+_Static_assert(__builtin_offsetof(struct ModelParticleEmitterTaskOwner, value_178) == 0x178, "actor +0x178 keeps its retail offset");
+_Static_assert(__builtin_offsetof(struct ModelParticleEmitterTaskOwner, mid_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(struct ModelParticleEmitterTaskOwner, record_task_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(struct ModelParticleEmitterTaskOwner, pending_1FA) == 0x1FA, "actor +0x1FA keeps its retail offset");
+_Static_assert(__builtin_offsetof(struct ModelParticleEmitterTaskOwner, field_21C) == 0x21C, "actor +0x21C keeps its retail offset");
+_Static_assert(__builtin_offsetof(struct ModelParticleEmitterTaskOwner, slot_238) == 0x238, "actor +0x238 keeps its retail offset");
+_Static_assert(__builtin_offsetof(struct ModelParticleEmitterTaskOwner, resource_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(struct ModelParticleEmitterTaskOwner, record_260) == 0x260, "actor per-kind slot is retail +0x260");
+_Static_assert(__builtin_offsetof(struct ModelParticleEmitterTaskOwner, field_264) == 0x264, "actor per-kind slot is retail +0x264");
+_Static_assert(__builtin_offsetof(struct ModelParticleEmitterTaskOwner, field_26C) == 0x26C, "actor +0x26C keeps its retail offset");
+_Static_assert(sizeof(struct ModelParticleEmitterTaskOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(struct ModelParticleEmitterTaskObject, field_0C) == 0x10, "task link (retail +0x0C) is host +0x10 (task.h)");
+_Static_assert(__builtin_offsetof(struct ModelParticleEmitterTaskObject, flags_18) == 0x18, "task flags at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(struct ModelParticleEmitterTaskObject, priority_20) == 0x20, "task priority at +0x20 (task.h)");
+_Static_assert(__builtin_offsetof(struct ModelParticleEmitterTaskObject, owner_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(GeometryParticleEmitterTaskRecord, resource_08) == 0x10, "geometry_particle_child_task reads the cached texture list at host +0x10");
+_Static_assert(__builtin_offsetof(GeometryParticleEmitterTaskRecord, entry_10) == 0x20, "geometry_particle_child_task reads the frame table at host +0x20");
+_Static_assert(__builtin_offsetof(GeometryParticleEmitterTaskRecord, y_24) == 0x38, "geometry_particle_child_task reads the storage's last float at host +0x38");
+_Static_assert(__builtin_offsetof(GeometryParticleEmitterTaskRecordTask, field_1A0) == 0x1A0, "script state +0x1A0 keeps its retail offset");
+_Static_assert(__builtin_offsetof(struct GeometryParticleEmitterTaskOwner, x_50) == 0x50, "actor +0x50 keeps its retail offset");
+_Static_assert(__builtin_offsetof(struct GeometryParticleEmitterTaskOwner, value_178) == 0x178, "actor +0x178 keeps its retail offset");
+_Static_assert(__builtin_offsetof(struct GeometryParticleEmitterTaskOwner, mid_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(struct GeometryParticleEmitterTaskOwner, record_task_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(struct GeometryParticleEmitterTaskOwner, pending_1FA) == 0x1FA, "actor +0x1FA keeps its retail offset");
+_Static_assert(__builtin_offsetof(struct GeometryParticleEmitterTaskOwner, field_21C) == 0x21C, "actor +0x21C keeps its retail offset");
+_Static_assert(__builtin_offsetof(struct GeometryParticleEmitterTaskOwner, count_232) == 0x232, "actor +0x232 keeps its retail offset");
+_Static_assert(__builtin_offsetof(struct GeometryParticleEmitterTaskOwner, child_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(struct GeometryParticleEmitterTaskOwner, record_260) == 0x260, "actor per-kind slot is retail +0x260");
+_Static_assert(__builtin_offsetof(struct GeometryParticleEmitterTaskOwner, field_264) == 0x264, "actor per-kind slot is retail +0x264");
+_Static_assert(__builtin_offsetof(struct GeometryParticleEmitterTaskOwner, field_26C) == 0x26C, "actor +0x26C keeps its retail offset");
+_Static_assert(sizeof(struct GeometryParticleEmitterTaskOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(struct GeometryParticleEmitterTaskObject, field_0C) == 0x10, "task link (retail +0x0C) is host +0x10 (task.h)");
+_Static_assert(__builtin_offsetof(struct GeometryParticleEmitterTaskObject, flags_18) == 0x18, "task flags at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(struct GeometryParticleEmitterTaskObject, kind_1B) == 0x1B, "task kind at +0x1B (task.h)");
+_Static_assert(__builtin_offsetof(struct GeometryParticleEmitterTaskObject, owner_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(SmokeEmitterSetupOwner, x_B4) == 0xB4, "actor +0xB4 keeps its retail offset");
+_Static_assert(__builtin_offsetof(SmokeEmitterSetupOwner, texture_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(SmokeEmitterSetupOwner, field_16C) == 0x16C, "actor +0x16C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SmokeEmitterSetupOwner, mid_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(SmokeEmitterSetupOwner, pending_1FA) == 0x1FA, "actor +0x1FA keeps its retail offset");
+_Static_assert(__builtin_offsetof(SmokeEmitterSetupOwner, value_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SmokeEmitterSetupOwner, count_22C) == 0x22C, "actor +0x22C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SmokeEmitterSetupOwner, count_236) == 0x236, "actor +0x236 keeps its retail offset");
+_Static_assert(__builtin_offsetof(SmokeEmitterSetupOwner, position_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SmokeEmitterSetupOwner, entries_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(SmokeEmitterSetupOwner, field_264) == 0x264, "actor per-kind slot is retail +0x264");
+_Static_assert(sizeof(SmokeEmitterSetupOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SmokeEmitterSetupRecord, values_08) == 0x08, "the spawn record keeps its retail layout");
+_Static_assert(__builtin_offsetof(SmokeEmitterSetupRecord, x_24) == 0x24, "the spawn record keeps its retail layout");
+_Static_assert(__builtin_offsetof(SmokeEmitterSetupRecord, resource_5C) == 0x5C, "the spawn record keeps its retail layout");
+_Static_assert(__builtin_offsetof(SmokeEmitterSetupRecord, entry_64) == 0x64, "the spawn record keeps its retail layout");
+_Static_assert(sizeof(SmokeEmitterSetupRecord) == 0x7C, "smoke_emitter_task allocates the spawn record at 0x7C bytes");
+_Static_assert(__builtin_offsetof(SmokeEmitterTaskContainer, settings_10) == 0x10, "record parameter list is retail +0x10");
 _Static_assert(__builtin_offsetof(RecordTask, ready_1A0) == 0x1A0, "script state +0x1A0 keeps its retail offset");
 _Static_assert(__builtin_offsetof(Holder7C, direction_08) == 0x08, "the spawn record keeps its retail layout (smoke_emitter_setup)");
 _Static_assert(__builtin_offsetof(Holder7C, base_24) == 0x24, "the spawn record keeps its retail layout (smoke_emitter_setup)");
 _Static_assert(__builtin_offsetof(Holder7C, value_68) == 0x68, "the spawn record keeps its retail layout (smoke_emitter_setup)");
 _Static_assert(sizeof(Holder7C) == 0x7C, "the spawn record is 0x7C bytes, as retail allocates it");
-_Static_assert(__builtin_offsetof(Task_800ACBC8, link_0C) == 0x10, "task link (retail +0x0C) is host +0x10 (task.h)");
-_Static_assert(__builtin_offsetof(Task_800ACBC8, flags_18) == 0x18, "task flags at +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Task_800ACBC8, priority_1B) == 0x1B, "task byte at +0x1B (task.h)");
-_Static_assert(__builtin_offsetof(Task_800ACBC8, value_20) == 0x20, "task priority at +0x20 (task.h)");
-_Static_assert(__builtin_offsetof(Task_800ACBC8, owner_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Owner_800ACBC8, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Owner_800ACBC8, child_kind_178) == 0x178, "actor +0x178 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Owner_800ACBC8, container_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Owner_800ACBC8, record_task_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Owner_800ACBC8, pending_1FA) == 0x1FA, "actor +0x1FA keeps its retail offset");
-_Static_assert(__builtin_offsetof(Owner_800ACBC8, direction_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Owner_800ACBC8, slot_count_22C) == 0x22C, "actor +0x22C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Owner_800ACBC8, position_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Owner_800ACBC8, link_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Owner_800ACBC8, holder_260) == 0x260, "actor per-kind slot is retail +0x260");
-_Static_assert(__builtin_offsetof(Owner_800ACBC8, resource_list_264) == 0x264, "actor per-kind slot is retail +0x264");
-_Static_assert(__builtin_offsetof(Owner_800ACBC8, marker_26C) == 0x26C, "actor +0x26C keeps its retail offset");
-_Static_assert(sizeof(Owner_800ACBC8) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SmokeEmitterTaskTask, link_0C) == 0x10, "task link (retail +0x0C) is host +0x10 (task.h)");
+_Static_assert(__builtin_offsetof(SmokeEmitterTaskTask, flags_18) == 0x18, "task flags at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(SmokeEmitterTaskTask, priority_1B) == 0x1B, "task byte at +0x1B (task.h)");
+_Static_assert(__builtin_offsetof(SmokeEmitterTaskTask, value_20) == 0x20, "task priority at +0x20 (task.h)");
+_Static_assert(__builtin_offsetof(SmokeEmitterTaskTask, owner_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(SmokeEmitterTaskOwner, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(SmokeEmitterTaskOwner, child_kind_178) == 0x178, "actor +0x178 keeps its retail offset");
+_Static_assert(__builtin_offsetof(SmokeEmitterTaskOwner, container_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(SmokeEmitterTaskOwner, record_task_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(SmokeEmitterTaskOwner, pending_1FA) == 0x1FA, "actor +0x1FA keeps its retail offset");
+_Static_assert(__builtin_offsetof(SmokeEmitterTaskOwner, direction_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SmokeEmitterTaskOwner, slot_count_22C) == 0x22C, "actor +0x22C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SmokeEmitterTaskOwner, position_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SmokeEmitterTaskOwner, link_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(SmokeEmitterTaskOwner, holder_260) == 0x260, "actor per-kind slot is retail +0x260");
+_Static_assert(__builtin_offsetof(SmokeEmitterTaskOwner, resource_list_264) == 0x264, "actor per-kind slot is retail +0x264");
+_Static_assert(__builtin_offsetof(SmokeEmitterTaskOwner, marker_26C) == 0x26C, "actor +0x26C keeps its retail offset");
+_Static_assert(sizeof(SmokeEmitterTaskOwner) <= 0x270, "the actor payload is 0x270 bytes");
 _Static_assert(__builtin_offsetof(Controller, parameters) == 0x10, "record parameter list is retail +0x10");
 _Static_assert(__builtin_offsetof(Attachment, task) == 0x04, "script state task slot is retail +0x04");
 _Static_assert(sizeof(Effect) == 0x7C, "the spawn record keeps its retail 0x7C layout (particle_burst_emitter_setup)");
-_Static_assert(__builtin_offsetof(Owner_800AD330, offset) == 0xB4, "actor +0xB4 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Owner_800AD330, variant) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Owner_800AD330, controller) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Owner_800AD330, attachment) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Owner_800AD330, result_angles) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Owner_800AD330, count) == 0x22C, "actor +0x22C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Owner_800AD330, result_position) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Owner_800AD330, resource) == 0x25C, "actor per-kind slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Owner_800AD330, effect) == 0x260, "actor per-kind slot is retail +0x260");
-_Static_assert(sizeof(Owner_800AD330) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Task_800AD330, state) == 0x19, "task state at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Task_800AD330, data) == 0x28, "task slot 0 is host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800AD6D8Owner, mid_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800AD6D8Owner, pending_1FA) == 0x1FA, "actor +0x1FA keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AD6D8Owner, value_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AD6D8Owner, count_22C) == 0x22C, "actor +0x22C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AD6D8Owner, position_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AD6D8Owner, entries_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
-_Static_assert(sizeof(Fn800AD6D8Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800AD6D8Record, values_08) == 0x08, "the spawn record keeps its retail layout");
-_Static_assert(__builtin_offsetof(Fn800AD6D8Record, x_24) == 0x24, "the spawn record keeps its retail layout");
-_Static_assert(__builtin_offsetof(Fn800AD6D8Record, resource_5C) == 0x5C, "the spawn record keeps its retail layout");
-_Static_assert(__builtin_offsetof(Fn800AD6D8Record, entry_64) == 0x64, "the spawn record keeps its retail layout");
-_Static_assert(sizeof(Fn800AD6D8Record) == 0x7C, "particle_burst_emitter_task allocates the spawn record at 0x7C bytes");
-_Static_assert(__builtin_offsetof(Fn800ADA60Record, target_08) == 0x08, "the spawn record keeps its retail layout (particle_burst_emitter_setup)");
-_Static_assert(__builtin_offsetof(Fn800ADA60Owner, field_176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800ADA60Owner, mid_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800ADA60Owner, record_task_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
-_Static_assert(__builtin_offsetof(Fn800ADA60Owner, pending_1FA) == 0x1FA, "actor +0x1FA keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800ADA60Owner, target_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800ADA60Owner, count_22C) == 0x22C, "actor +0x22C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800ADA60Owner, origin_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800ADA60Owner, entries_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn800ADA60Owner, record_260) == 0x260, "actor per-kind slot is retail +0x260");
-_Static_assert(__builtin_offsetof(Fn800ADA60Owner, field_264) == 0x264, "actor per-kind slot is retail +0x264");
-_Static_assert(__builtin_offsetof(Fn800ADA60Owner, field_26C) == 0x26C, "actor +0x26C keeps its retail offset");
-_Static_assert(sizeof(Fn800ADA60Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800ADA60Object, field_0C) == 0x10, "task link (retail +0x0C) is host +0x10 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800ADA60Object, flags_18) == 0x18, "task flags at +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800ADA60Object, owner_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800AE000List, second_08) == 0x08, "chunk list entries are retail words");
-_Static_assert(__builtin_offsetof(Fn800AE000Mid, input_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn800AE000Mid, list_1C) == 0x1C, "record chunk list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Fn800AE000Route, mid_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn800AE000Route) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800AE000Owner, identifier_17A) == 0x17A, "actor +0x17A keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AE000Owner, mid_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800AE000Owner, active_1FB) == 0x1FB, "actor +0x1FB keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AE000Owner, timer_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800AE000Owner, field_26C) == 0x26C, "actor +0x26C keeps its retail offset");
-_Static_assert(sizeof(Fn800AE000Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800AE000Object, state_19) == 0x19, "task state at +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800AE000Object, owner_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ParticleBurstSpawnChildrenOwner, offset) == 0xB4, "actor +0xB4 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleBurstSpawnChildrenOwner, variant) == 0x176, "actor +0x176 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleBurstSpawnChildrenOwner, controller) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(ParticleBurstSpawnChildrenOwner, attachment) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(ParticleBurstSpawnChildrenOwner, result_angles) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleBurstSpawnChildrenOwner, count) == 0x22C, "actor +0x22C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleBurstSpawnChildrenOwner, result_position) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleBurstSpawnChildrenOwner, resource) == 0x25C, "actor per-kind slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(ParticleBurstSpawnChildrenOwner, effect) == 0x260, "actor per-kind slot is retail +0x260");
+_Static_assert(sizeof(ParticleBurstSpawnChildrenOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ParticleBurstSpawnChildrenTask, state) == 0x19, "task state at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(ParticleBurstSpawnChildrenTask, data) == 0x28, "task slot 0 is host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterSetupOwner, mid_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterSetupOwner, pending_1FA) == 0x1FA, "actor +0x1FA keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterSetupOwner, value_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterSetupOwner, count_22C) == 0x22C, "actor +0x22C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterSetupOwner, position_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterSetupOwner, entries_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
+_Static_assert(sizeof(ParticleBurstEmitterSetupOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterSetupRecord, values_08) == 0x08, "the spawn record keeps its retail layout");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterSetupRecord, x_24) == 0x24, "the spawn record keeps its retail layout");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterSetupRecord, resource_5C) == 0x5C, "the spawn record keeps its retail layout");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterSetupRecord, entry_64) == 0x64, "the spawn record keeps its retail layout");
+_Static_assert(sizeof(ParticleBurstEmitterSetupRecord) == 0x7C, "particle_burst_emitter_task allocates the spawn record at 0x7C bytes");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterTaskRecord, target_08) == 0x08, "the spawn record keeps its retail layout (particle_burst_emitter_setup)");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterTaskOwner, field_176) == 0x176, "actor +0x176 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterTaskOwner, mid_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterTaskOwner, record_task_1D8) == 0x1D8, "actor script state slot is retail +0x1D8");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterTaskOwner, pending_1FA) == 0x1FA, "actor +0x1FA keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterTaskOwner, target_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterTaskOwner, count_22C) == 0x22C, "actor +0x22C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterTaskOwner, origin_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterTaskOwner, entries_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterTaskOwner, record_260) == 0x260, "actor per-kind slot is retail +0x260");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterTaskOwner, field_264) == 0x264, "actor per-kind slot is retail +0x264");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterTaskOwner, field_26C) == 0x26C, "actor +0x26C keeps its retail offset");
+_Static_assert(sizeof(ParticleBurstEmitterTaskOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterTaskObject, field_0C) == 0x10, "task link (retail +0x0C) is host +0x10 (task.h)");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterTaskObject, flags_18) == 0x18, "task flags at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(ParticleBurstEmitterTaskObject, owner_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(SoundFadeEffectTaskList, second_08) == 0x08, "chunk list entries are retail words");
+_Static_assert(__builtin_offsetof(SoundFadeEffectTaskMid, input_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(SoundFadeEffectTaskMid, list_1C) == 0x1C, "record chunk list is retail +0x1C");
+_Static_assert(__builtin_offsetof(SoundFadeEffectTaskRoute, mid_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(SoundFadeEffectTaskRoute) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SoundFadeEffectTaskOwner, identifier_17A) == 0x17A, "actor +0x17A keeps its retail offset");
+_Static_assert(__builtin_offsetof(SoundFadeEffectTaskOwner, mid_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(SoundFadeEffectTaskOwner, active_1FB) == 0x1FB, "actor +0x1FB keeps its retail offset");
+_Static_assert(__builtin_offsetof(SoundFadeEffectTaskOwner, timer_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(__builtin_offsetof(SoundFadeEffectTaskOwner, field_26C) == 0x26C, "actor +0x26C keeps its retail offset");
+_Static_assert(sizeof(SoundFadeEffectTaskOwner) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SoundFadeEffectTaskObject, state_19) == 0x19, "task state at +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(SoundFadeEffectTaskObject, owner_24) == 0x28, "task slot 0 is host +0x28 (task.h)");
 
-extern Fn800A6F30Constants lbl_802B0FD0;
-extern const Vec3_800AD330 lbl_802B0FDC;
-extern Vec3 lbl_802B0FE8;
-extern Vec3 lbl_802B0FF4;
-extern Vec3 lbl_802B1018;
-extern Vec3 lbl_802B103C;
+extern ModelEffectPlaceParticleConstants lbl_802B0FD0;
+extern const Vec3f lbl_802B0FDC;
+extern Vec3f lbl_802B0FE8;
+extern Vec3f lbl_802B0FF4;
+extern Vec3f lbl_802B1018;
+extern Vec3f lbl_802B103C;
 extern const char lbl_802B10FC[];
 extern f32 camera_view[3];
 extern s32 party_route[];
 extern s32 object_draw_cull_off;
 
 extern double __fabs(double value);
-extern void *route_chain_list_word(Fn800A4924Object *object, s32 index);
+extern void *route_chain_list_word(TrailParticleChildTaskObject *object, s32 index);
 extern void camera_request_set_opt2000_values_scalar(u16 identifier, f32 rate, s8 enabled);
 extern void camera_request_set_opt1000_values_scalar(u16 identifier, f32 rate, s8 value);
 extern void camera_view_request_start(u8 value);
 extern void camera_request_set_kind15(void);
 extern void texcoord_translate_tree_forward(void *handle, s16 x, s16 y, s32 mode);
 extern void *model_uv_table_build(void *arg0);
-extern void effect_chunk_select(Object_800A816C *object, s32 mode);
-extern void effect_motion_start(Object_800A816C *object, s32 mode, f32 speed);
-extern Fn800AB280Object *effect_child_spawn(Fn800AB280Object *self, void (*callback)(void), u16 value, Fn800AB280Mid *mid);
+extern void effect_chunk_select(ParticleEffectTaskObject *object, s32 mode);
+extern void effect_motion_start(ParticleEffectTaskObject *object, s32 mode, f32 speed);
+extern TrailBurstEmitterTaskObject *effect_child_spawn(TrailBurstEmitterTaskObject *self, void (*callback)(void), u16 value, TrailBurstEmitterTaskMid *mid);
 extern void effect_object_draw_offset(Object *object, s32 index, u32 resource);
-extern void effect_attach_record_apply(Fn800AB280Owner *owner, void *transform);
-extern f32 model_extent_scaled(s32 kind, void *model, Vec3 *scale);
+extern void effect_attach_record_apply(TrailBurstEmitterTaskOwner *owner, void *transform);
+extern f32 model_extent_scaled(s32 kind, void *model, Vec3f *scale);
 extern f32 byte_offset_from_255_scaled(u8 value);
-extern Fn800AB834Object *slot_list_find_finished(void *children, s32 count);
+extern SparkTrailChildAcquireObject *slot_list_find_finished(void *children, s32 count);
 extern void effect_particles_run(void *field);
-extern void effect_task_clear_callback(Fn800A4924Task *task);
+extern void effect_task_clear_callback(TrailParticleChildTaskTask *task);
 extern void slot_list_free(void *slots, u16 count);
 extern void slot_list_clear_slot(void *particles, u16 value);
-extern s32 slot_list_insert(void *slots, Fn800AB280Object *child, u16 count);
+extern s32 slot_list_insert(void *slots, TrailBurstEmitterTaskObject *child, u16 count);
 extern void *slot_list_allocate(s32 count);
 extern void effect_blend_mode_apply(void *params, s32 mode, u8 *value);
-extern void attached_actor_pose(Fn800AB280Owner *owner);
+extern void attached_actor_pose(TrailBurstEmitterTaskOwner *owner);
 extern f32 effect_progress_curve(f32 scale, s32 numerator, s32 denominator, u32 packed);
-extern void effect_object_resolve_placement(Fn800AB280Owner *owner);
+extern void effect_object_resolve_placement(TrailBurstEmitterTaskOwner *owner);
 extern s32 pair_table_second_word(void *frames, s32 frame, s32 count);
 extern void *pair_table_first_word(void *table, s32 index, s32 count);
-extern void point_push_from_origin(Vec3 *point, Vec3 *origin, f32 distance);
-extern void point_on_horizontal_circle(Fn800AC728Entry *out, Vec3 *base, f32 scale, s32 angle);
-extern void point_rotate_about_xz(Vec3 *, Vec3 *, s32);
-extern void matrix_rotation_angles_yxz(void *matrix, Fn800A4924Rotation *rotation);
+extern void point_push_from_origin(Vec3f *point, Vec3f *origin, f32 distance);
+extern void point_on_horizontal_circle(SmokeEmitterSetupEntry *out, Vec3f *base, f32 scale, s32 angle);
+extern void point_rotate_about_xz(Vec3f *, Vec3f *, s32);
+extern void matrix_rotation_angles_yxz(void *matrix, TrailParticleChildTaskRotation *rotation);
 extern void matrix_rotation_angles_zyx(s32 mode, void *vector);
 extern void camera_angles_copy_masked(Record *record, void *vector, s32 mode);
 extern void *effect_parameter_address(void *owner, s32 type);
-extern u32 effect_param_pairs_count(Fn800ABFD4Owner *owner, s32 type);
-extern void *object_texture_list(Object_800A816C *object);
-extern void effect_quad_draw_fullscreen(f32 depth, Fn800A9D24Data *data, s32 triangle, s32 flags, s32 masked);
-extern void effect_sprite_draw_facing(RenderParams *params, Record *record, s32 resource, Vec3 *vector, s32 arg4, s32 arg5);
-extern void fade_layer_object_shown(Fn800A8FE0Parent *);
-extern void route_task_release(Fn800A9D24Task *task);
-extern s32 script_actor_step(Fn800A9D24Owner *owner);
-extern void script_handler_install(Fn800A9D24Owner *owner, s32 route, void *callback);
-extern void actor_script_state_free(Fn800A9D24Owner *owner);
-extern void actor_script_state_create(Fn800A9D24Task *task);
-extern Object_800A816C *actor_script_target(Object_800A816C *object);
+extern u32 effect_param_pairs_count(ModelParticleEmitterTaskOwner *owner, s32 type);
+extern void *object_texture_list(ParticleEffectTaskObject *object);
+extern void effect_quad_draw_fullscreen(f32 depth, FullscreenQuadEffectTaskData *data, s32 triangle, s32 flags, s32 masked);
+extern void effect_sprite_draw_facing(RenderParams *params, Record *record, s32 resource, Vec3f *vector, s32 arg4, s32 arg5);
+extern void fade_layer_object_shown(Smoke2ChildParticleTaskParent *);
+extern void route_task_release(FullscreenQuadEffectTaskTask *task);
+extern s32 script_actor_step(FullscreenQuadEffectTaskOwner *owner);
+extern void script_handler_install(FullscreenQuadEffectTaskOwner *owner, s32 route, void *callback);
+extern void actor_script_state_free(FullscreenQuadEffectTaskOwner *owner);
+extern void actor_script_state_create(FullscreenQuadEffectTaskTask *task);
+extern ParticleEffectTaskObject *actor_script_target(ParticleEffectTaskObject *object);
 extern void matrix_to_rotation_angles(void *, Angles *);
-extern s8 ground_snap_point_surface_id(Vec3 *position);
-extern void route_object_refresh_chain_word(s32 mode, Fn800A4924Object *object);
-extern void actor_route_animation(f32 value, s32 mode, Fn800A4924Object *object);
+extern s8 ground_snap_point_surface_id(Vec3f *position);
+extern void route_object_refresh_chain_word(s32 mode, TrailParticleChildTaskObject *object);
+extern void actor_route_animation(f32 value, s32 mode, TrailParticleChildTaskObject *object);
 extern void *model_chunk_skip_known_header(void *handle);
 extern void draw_context_pop(s32 mode);
 extern s32 draw_context_push(void *);
-extern void draw_context_init_default(Fn800A4924Context *context);
+extern void draw_context_init_default(TrailParticleChildTaskContext *context);
 extern void effect_submit_line_packet(TrailPacket *packet, s32 count, s32 type, s32 flags);
 extern void debug_print_compiled_out(const char *, ...);
 extern void arena_free_list0(void *pointer);
 extern void *arena_allocate_counted_list0(s32 heap, u32 size);
 extern void route_object_draw_animated_model(Owner *, void *, void *);
-extern void motion_sample_first_node(void *animation, Vec3 *position, Fn800A4924Rotation *rotation, Vec3 *scale, f32 frame);
+extern void motion_sample_first_node(void *animation, Vec3f *position, TrailParticleChildTaskRotation *rotation, Vec3f *scale, f32 frame);
 extern void texcoord_clear_tree_flags(void *handle);
 extern void texcoord_table_free(void *resource);
-extern void direction_to_rotation(Vec3 *vector, Fn800A4924Rotation *angles);
+extern void direction_to_rotation(Vec3f *vector, TrailParticleChildTaskRotation *angles);
 extern void texture_cache_release_list(void *resource, s32 mode);
-extern void *texture_cache_register_list(Resource_800A816C *model);
+extern void *texture_cache_register_list(ParticleEffectTaskResource *model);
 extern s32 game_rand(void);
 extern double fn_8026216C(double value);
 extern f64 fn_802629F0(f64 x, f64 y);
@@ -2422,8 +2402,8 @@ extern void light_bank2_to_view_space(void);
 extern f32 angle_cosine_16bit(s32 angle);
 extern f32 angle_sine_16bit(s32 angle);
 extern f32 math_signed_sqrt(double value);
-extern void render_matrix_transform_point(void *matrix, Vec3 *input, Vec3 *output);
-extern void render_matrix_project_to_screen(void *matrix, const Vec3 *input, Vec2 *output);
+extern void render_matrix_transform_point(void *matrix, Vec3f *input, Vec3f *output);
+extern void render_matrix_project_to_screen(void *matrix, const Vec3f *input, Vec2 *output);
 extern void render_matrix_rotate_zyx(void *matrix, s32 x, s32 y, s32 z);
 extern void render_matrix_rotate_yxz(void *matrix, s32 x, s32 y, s32 z);
 extern void render_matrix_copy(void *destination, void *source);
@@ -2438,34 +2418,34 @@ extern void render_texture_bind_current_list(void *resource);
 extern void render_texture_select_list(void *resource);
 
 void effect_particle_draw(Object *object, void *owner, Record *record);
-void trail_particle_child_task(Fn800A4924Task *task);
+void trail_particle_child_task(TrailParticleChildTaskTask *task);
 void spark_trail_child_task(Task *task);
-void model_effect_place_particle(Object_800A6F30 *object, Work *work);
-void geometry_effect_place_particle(Object_800A7860 *object, State *state);
-void particle_effect_task(Task_800A816C *task);
-void geometry_particle_child_task(Task_800A8A80 *self);
-void smoke2_child_particle_task(Fn800A8FE0Task *task);
-void particle_burst_child_task(Fn800A9708Task *task);
-void fullscreen_quad_effect_task(Fn800A9D24Task *task);
-void trail_burst_emitter_task(Fn800AB280Object *self);
-void spark_trail_child_acquire(Fn800AB834Object *self);
-void spark_trail_emitter_task(Fn800AB934Task *self);
+void model_effect_place_particle(ModelEffectPlaceParticleObject *object, Work *work);
+void geometry_effect_place_particle(GeometryEffectPlaceParticleObject *object, State *state);
+void particle_effect_task(ParticleEffectTaskTask *task);
+void geometry_particle_child_task(GeometryParticleChildTaskTask *self);
+void smoke2_child_particle_task(Smoke2ChildParticleTaskTask *task);
+void particle_burst_child_task(ParticleBurstChildTaskTask *task);
+void fullscreen_quad_effect_task(FullscreenQuadEffectTaskTask *task);
+void trail_burst_emitter_task(TrailBurstEmitterTaskObject *self);
+void spark_trail_child_acquire(SparkTrailChildAcquireObject *self);
+void spark_trail_emitter_task(SparkTrailEmitterTaskTask *self);
 void particle_emitter_callback13(ParentFlagRecord *arg0);
 void effect_callback0_empty(void);
-void effect_owner_reset_spawn(Fn800ABEB4Self *self);
-void model_particle_emitter_task(Fn800ABFD4Object *self);
-void emitter_inner_start(Owner_800AC44C *owner);
-void geometry_particle_emitter_task(Fn800AC474Object *self);
-void smoke_emitter_setup(Fn800AC728Owner *owner, Fn800AC728Record *record);
-void smoke_emitter_task(Task_800ACBC8 *task);
-void particle_burst_callback13(Fn800AD300Obj *obj);
-void particle_burst_spawn_children(Owner_800AD330 *owner);
-void particle_burst_state_copy_jittered(Fn800AD588State *src, Fn800AD588State *dst);
-void particle_burst_emitter_setup(Fn800AD6D8Owner *owner, Fn800AD6D8Record *record);
-void particle_burst_emitter_task(Fn800ADA60Object *self);
-void effect_attach_update(Fn800ADED0Root *root, Fn800ADED0Child *child);
-void effect_attach_apply_if_fixed(Fn800ADF98Owner *owner);
-void sound_fade_effect_task(Fn800AE000Object *self);
+void effect_owner_reset_spawn(EffectOwnerResetSpawnSelf *self);
+void model_particle_emitter_task(ModelParticleEmitterTaskObject *self);
+void emitter_inner_start(EmitterInnerStartOwner *owner);
+void geometry_particle_emitter_task(GeometryParticleEmitterTaskObject *self);
+void smoke_emitter_setup(SmokeEmitterSetupOwner *owner, SmokeEmitterSetupRecord *record);
+void smoke_emitter_task(SmokeEmitterTaskTask *task);
+void particle_burst_callback13(ParticleBurstCallback13Obj *obj);
+void particle_burst_spawn_children(ParticleBurstSpawnChildrenOwner *owner);
+void particle_burst_state_copy_jittered(ParticleBurstStateCopyJitteredState *src, ParticleBurstStateCopyJitteredState *dst);
+void particle_burst_emitter_setup(ParticleBurstEmitterSetupOwner *owner, ParticleBurstEmitterSetupRecord *record);
+void particle_burst_emitter_task(ParticleBurstEmitterTaskObject *self);
+void effect_attach_update(FieldActor *root, EffectAttachUpdateChild *child);
+void effect_attach_apply_if_fixed(FieldActor *owner);
+void sound_fade_effect_task(SoundFadeEffectTaskObject *self);
 
 /* --- 0x800A432C: draw one particle of an effect object --- */
 
@@ -2587,7 +2567,7 @@ void effect_particle_draw(Object *object, void *owner, Record *record)
             }
         }
     } else {
-        Vec3 saved_038 = object->vector_038;
+        Vec3f saved_038 = object->vector_038;
         RawVec3 saved_044 = object->vector_044;
         f32 threshold;
         s32 saved_global;
@@ -2603,7 +2583,7 @@ void effect_particle_draw(Object *object, void *owner, Record *record)
             render_matrix_current_rotate_euler(&object->vector_044, 1);
         } else {
             render_matrix_current_rotate_euler(&object->vector_20C, 0);
-            render_matrix_current_rotate_euler((Vec3 *)&record->vector_0C_x, 0);
+            render_matrix_current_rotate_euler((Vec3f *)&record->vector_0C_x, 0);
         }
         matrix_rotation_angles_zyx(0, &object->vector_044);
         render_matrix_pop();
@@ -2677,7 +2657,7 @@ done:
 
 /* --- 0x800A4924: trail-particle child effect task --- */
 
-#define CONFIG_800A4924(object) ((Fn800A4924Config *)HOST(((Fn800A4924Holder *)HOST((object)->holder_1c8))->config_10))
+#define CONFIG_800A4924(object) ((TrailParticleChildTaskConfig *)HOST(((TrailParticleChildTaskHolder *)HOST((object)->holder_1c8))->config_10))
 
 /*
  * Departure from the decomp: the
@@ -2714,7 +2694,7 @@ static inline f64 fabs(f64 value)
     return __fabs(value);
 }
 
-static inline s32 fn_800A4924_plain(Fn800A4924Object *object)
+static inline s32 fn_800A4924_plain(TrailParticleChildTaskObject *object)
 {
     s32 plain = 0;
 
@@ -2743,14 +2723,14 @@ static inline s32 fn_800A4924_battle_scene(void)
     return scene;
 }
 
-static inline void fn_800A4924_copy_placement(Fn800A4924Object *object, Fn800A4924Object *source)
+static inline void fn_800A4924_copy_placement(TrailParticleChildTaskObject *object, TrailParticleChildTaskObject *source)
 {
     object->position_24c = source->position_24c;
     object->rotation_20c = source->rotation_20c;
 }
 
-static inline void fn_800A4924_emit(Fn800A4924Object *object, Fn800A4924Particle *particles,
-                                    Fn800A4924Particle *draw, s32 count)
+static inline void fn_800A4924_emit(TrailParticleChildTaskObject *object, TrailParticleChildTaskParticle *particles,
+                                    TrailParticleChildTaskParticle *draw, s32 count)
 {
     f32 alpha_step;
     s32 i;
@@ -2787,41 +2767,41 @@ static inline void fn_800A4924_emit(Fn800A4924Object *object, Fn800A4924Particle
  *   context freed each frame the soak runs on (lessons-learned.md, "A port-made block in
  *   the game heap dies with the scene").
  */
-void trail_particle_child_task(Fn800A4924Task *task)
+void trail_particle_child_task(TrailParticleChildTaskTask *task)
 {
-    Fn800A4924Config *config;
-    Fn800A4924Particle *draw;
-    Fn800A4924Particle *particles;
-    Fn800A4924Strand *strand;
+    TrailParticleChildTaskConfig *config;
+    TrailParticleChildTaskParticle *draw;
+    TrailParticleChildTaskParticle *particles;
+    TrailParticleChildTaskStrand *strand;
     s32 i;
-    Fn800A4924Particle *target;
-    Fn800A4924Particle *particle;
+    TrailParticleChildTaskParticle *target;
+    TrailParticleChildTaskParticle *particle;
     s32 j;
-    Fn800A4924Particle *first;
+    TrailParticleChildTaskParticle *first;
     s32 count;
     s32 base;
-    Fn800A4924Strand *strands;
-    Fn800A4924Task *parent;
-    Fn800A4924Object *object;
-    Fn800A4924Object *source;
+    TrailParticleChildTaskStrand *strands;
+    TrailParticleChildTaskTask *parent;
+    TrailParticleChildTaskObject *object;
+    TrailParticleChildTaskObject *source;
     s32 done;
     s32 anim_frames;
     void *frames;
 
-    Vec3 direction = {0.0f, 0.0f, 1.0f};
-    Vec3 offset = {0.0f, 0.0f, 0.0f};
+    Vec3f direction = {0.0f, 0.0f, 1.0f};
+    Vec3f offset = {0.0f, 0.0f, 0.0f};
     f32 matrix[4][4];
     u8 out[4];
     done = 0;
     object = task->object_24;
     parent = task->parent_08;
     config = CONFIG_800A4924(object);
-    strands = (Fn800A4924Strand *)HOST(object->strands_260);
+    strands = (TrailParticleChildTaskStrand *)HOST(object->strands_260);
     if (parent->flags_18 & 0x40) {
         task->state_19 = 0xFF;
     } else {
         source = parent->object_24;
-        anim_frames = ((s32 (*)(Fn800A4924Object *, s32))effect_param_pairs_count)(source, 0x31);
+        anim_frames = ((s32 (*)(TrailParticleChildTaskObject *, s32))effect_param_pairs_count)(source, 0x31);
         object->anim_frames_218 = anim_frames;
         frames = effect_parameter_address(source, 0x31);
         object->plain_222 = fn_800A4924_plain(source);
@@ -2834,7 +2814,7 @@ void trail_particle_child_task(Fn800A4924Task *task)
     default:
         break;
     case 0: {
-        Fn800A4924Particle *buffer;
+        TrailParticleChildTaskParticle *buffer;
         s32 n;
         s32 segment;
         f32 floor;
@@ -2977,11 +2957,11 @@ void trail_particle_child_task(Fn800A4924Task *task)
         break;
     }
     case 1: {
-        Fn800A4924Context *context = 0;
+        TrailParticleChildTaskContext *context = 0;
 
-        draw = (Fn800A4924Particle *)HOST(object->draw_268);
-        particles = (Fn800A4924Particle *)HOST(object->particles_264);
-        strand = (Fn800A4924Strand *)HOST(object->strands_260);
+        draw = (TrailParticleChildTaskParticle *)HOST(object->draw_268);
+        particles = (TrailParticleChildTaskParticle *)HOST(object->particles_264);
+        strand = (TrailParticleChildTaskStrand *)HOST(object->strands_260);
         if (config->follow_44 <= -1) {
             fn_800A4924_copy_placement(object, source);
         }
@@ -3010,7 +2990,7 @@ void trail_particle_child_task(Fn800A4924Task *task)
                     if (strand->count_08 <= 0) {
                         strand->done_04 = 1;
                     } else {
-                        Fn800A4924Particle *p = first;
+                        TrailParticleChildTaskParticle *p = first;
 
                         strand->age_14++;
                         for (j = 0; j < strand->count_08; p++) {
@@ -3098,7 +3078,7 @@ void trail_particle_child_task(Fn800A4924Task *task)
                         target->value_30 = first->value_30;
                         target->rotation = first->rotation;
                         target->scale = first->scale;
-                        if ((source->relation_1d8 != 0 ? ((Fn800A4924Relation *)HOST(source->relation_1d8))->mode_1a0 : 1) == 0) {
+                        if ((source->relation_1d8 != 0 ? ((TrailParticleChildTaskRelation *)HOST(source->relation_1d8))->mode_1a0 : 1) == 0) {
                             object->radius_258 = strand->radius_1c;
                             object->fade_1c = byte_offset_from_255_scaled(strand->alpha_48);
                             effect_particle_draw(object, source, target);
@@ -3135,8 +3115,8 @@ void trail_particle_child_task(Fn800A4924Task *task)
         }
         slot_list_clear_slot(HOST(source->particles_264), object->value_238);
     case 0xFF:
-        particles = (Fn800A4924Particle *)HOST(object->particles_264);
-        strands = (Fn800A4924Strand *)HOST(object->strands_260);
+        particles = (TrailParticleChildTaskParticle *)HOST(object->particles_264);
+        strands = (TrailParticleChildTaskStrand *)HOST(object->strands_260);
 
         if (object->draw_268 != 0) {
             fn_800A4924_release(HOST(object->draw_268));
@@ -3207,12 +3187,12 @@ static inline s32 battle_scene(void)
     return scene;
 }
 
-static inline Config *object_config(Object_800A619C *object)
+static inline Config *object_config(SparkTrailChildTaskObject *object)
 {
-    return (Config *)HOST(((Fn800A4924Holder *)HOST(object->holder_1C8))->config_10);
+    return (Config *)HOST(((TrailParticleChildTaskHolder *)HOST(object->holder_1C8))->config_10);
 }
 
-static inline void copy_placement(Object_800A619C *object, Object_800A619C *source)
+static inline void copy_placement(SparkTrailChildTaskObject *object, SparkTrailChildTaskObject *source)
 {
     object->position_24C = source->position_24C;
     object->rotation_20C = source->rotation_20C;
@@ -3244,8 +3224,8 @@ void spark_trail_child_task(Task *task)
 {
     Trail *trail;
     s32 k;
-    Object_800A619C *object;
-    Object_800A619C *source;
+    SparkTrailChildTaskObject *object;
+    SparkTrailChildTaskObject *source;
     Task *parent;
     Trail *trails;
     TrailResource *resource;
@@ -3260,8 +3240,8 @@ void spark_trail_child_task(Task *task)
     f32 matrix2[4][4];
     f32 matrix[4][4];
     RenderContext context;
-    Vec3 direction;
-    Vec3 offset = {0.0f, 0.0f, 0.0f};
+    Vec3f direction;
+    Vec3f offset = {0.0f, 0.0f, 0.0f};
 
     done = 0;
     object = task->object_24;
@@ -3291,7 +3271,7 @@ void spark_trail_child_task(Task *task)
         resource = (TrailResource *)cursor;
         resource->packet_00 = (TrailPacket *)(cursor + sizeof(TrailResource));
         cursor += sizeof(TrailResource) + sizeof(TrailPacket);
-        resource->packet_00->positions_00 = (Vec3 *)cursor;
+        resource->packet_00->positions_00 = (Vec3f *)cursor;
         cursor += (object->segments_234 + 1) * 12;
         resource->packet_00->colours_04 = (u32 *)cursor;
         cursor += (object->segments_234 + 1) * 8;
@@ -3330,7 +3310,7 @@ void spark_trail_child_task(Task *task)
         render_matrix_rotate_zyx(matrix, object->rotation_20C.x, object->rotation_20C.y, object->rotation_20C.z);
         if (!battle_scene()) {
             offset = object->position_24C;
-            object->floor_1EC = ((s32 (*)(Vec3 *))ground_snap_point_surface_id)(&offset);
+            object->floor_1EC = ((s32 (*)(Vec3f *))ground_snap_point_surface_id)(&offset);
             object->floor_258 = offset.y;
         }
         trail = trails;
@@ -3413,7 +3393,7 @@ void spark_trail_child_task(Task *task)
                         }
                         if (count > 1) {
                             TrailPoint *point = points;
-                            Vec3 *position = resource->packet_00->positions_00;
+                            Vec3f *position = resource->packet_00->positions_00;
                             u32 *colour = resource->packet_00->colours_04;
 
                             for (j = 0; j < count; j++) {
@@ -3491,7 +3471,7 @@ void spark_trail_child_task(Task *task)
                     }
                     if (count > 1) {
                         TrailPoint *point = points;
-                        Vec3 *position = resource->packet_00->positions_00;
+                        Vec3f *position = resource->packet_00->positions_00;
                         u32 *colour = resource->packet_00->colours_04;
 
                         for (j = 0; j < count; j++) {
@@ -3573,7 +3553,7 @@ void spark_trail_child_task(Task *task)
 
 /* --- 0x800A6F30: place one particle of a model effect --- */
 
-#define ENTRY_800A6F30(object) ((Entry *)HOST(((Context_800A6F30 *)HOST((object)->context_1C8))->entry_10))
+#define ENTRY_800A6F30(object) ((Entry *)HOST(((ModelEffectPlaceParticleContext *)HOST((object)->context_1C8))->entry_10))
 
 /*
  * Departure from the decomp: the
@@ -3602,31 +3582,31 @@ void spark_trail_child_task(Task *task)
  */
 
 /* True unless the source effect is in handle mode 1 with a live handle. */
-static inline s32 UsesDirectPath(Object_800A6F30 *object, Work *work)
+static inline s32 UsesDirectPath(ModelEffectPlaceParticleObject *object, Work *work)
 {
     return ENTRY_800A6F30(work->source_task_00->owner_24)->render_mode_48 == 0 ||
            (ENTRY_800A6F30(work->source_task_00->owner_24)->render_mode_48 == 1 &&
             object->handle_0E4 == 0);
 }
 
-void model_effect_place_particle(Object_800A6F30 *object, Work *work)
+void model_effect_place_particle(ModelEffectPlaceParticleObject *object, Work *work)
 {
-    Fn800A6F30Constants *constants = &lbl_802B0FD0;
+    ModelEffectPlaceParticleConstants *constants = &lbl_802B0FD0;
     f32 matrix[0x10];
-    Vec3 motion = constants->motion_9C;
-    Vec3 origin;
-    Vec3 delta;
-    Vec3 scale = constants->scale_A8;
-    Fn800A4924Rotation rotation = constants->rotation_B4;
-    Fn800A4924Rotation angles;
-    Vec3 anim_position;
-    Fn800A4924Rotation anim_rotation;
-    Vec3 anim_scale;
-    Vec3 transformed;
+    Vec3f motion = constants->motion_9C;
+    Vec3f origin;
+    Vec3f delta;
+    Vec3f scale = constants->scale_A8;
+    TrailParticleChildTaskRotation rotation = constants->rotation_B4;
+    TrailParticleChildTaskRotation angles;
+    Vec3f anim_position;
+    TrailParticleChildTaskRotation anim_rotation;
+    Vec3f anim_scale;
+    Vec3f transformed;
     s32 orientation_x;
     s32 orientation_y;
     s32 orientation_z;
-    Object_800A6F30 *source;
+    ModelEffectPlaceParticleObject *source;
     f32 distance;
     u32 start;
     u32 fade_start;
@@ -3851,15 +3831,15 @@ void model_effect_place_particle(Object_800A6F30 *object, Work *work)
  * distance, applies the movement, scale, fade and rotation schedules, steps the
  * frame animation and transforms the movement into world space.
  */
-void geometry_effect_place_particle(Object_800A7860 *object, State *state) {
-    Fn800A7860Constants *constants = &(*(Fn800A7860Constants *)&lbl_802B0FD0);
-    Vec3 movement = constants->movement_78;
-    Vec3 origin;
-    Vec3 difference;
-    Fn800A4924Rotation rotation = constants->rotation_84;
-    Fn800A4924Rotation direction;
+void geometry_effect_place_particle(GeometryEffectPlaceParticleObject *object, State *state) {
+    GeometryEffectPlaceParticleConstants *constants = &(*(GeometryEffectPlaceParticleConstants *)&lbl_802B0FD0);
+    Vec3f movement = constants->movement_78;
+    Vec3f origin;
+    Vec3f difference;
+    TrailParticleChildTaskRotation rotation = constants->rotation_84;
+    TrailParticleChildTaskRotation direction;
     s32 x, y, z;
-    Object_800A7860 *source;
+    GeometryEffectPlaceParticleObject *source;
     f32 distance;
     u8 matrix[0x40];
     source = state->task->owner;
@@ -3871,9 +3851,9 @@ void geometry_effect_place_particle(Object_800A7860 *object, State *state) {
     x = source->orientation.x;
     y = source->orientation.y;
     z = source->orientation.z;
-    origin.x = (*(Vec3 *)&camera_view).x;
-    origin.y = (*(Vec3 *)&camera_view).y;
-    origin.z = (*(Vec3 *)&camera_view).z;
+    origin.x = (*(Vec3f *)&camera_view).x;
+    origin.y = (*(Vec3f *)&camera_view).y;
+    origin.z = (*(Vec3f *)&camera_view).z;
     point_push_from_origin(&object->position, &origin, -distance);
     difference.x = origin.x - source->origin.x;
     difference.y = origin.y - source->origin.y;
@@ -3985,7 +3965,7 @@ void geometry_effect_place_particle(Object_800A7860 *object, State *state) {
         }
     }
     {
-        Vec3 translated = constants->translated_90;
+        Vec3f translated = constants->translated_90;
         render_matrix_set_identity(matrix);
         direction_to_rotation(&difference, &direction);
         render_matrix_rotate_zyx(matrix, x, y, z);
@@ -4002,11 +3982,11 @@ void geometry_effect_place_particle(Object_800A7860 *object, State *state) {
 
 /* --- 0x800A816C: particle effect task --- */
 
-#define ENTRY_800A816C(object) ((Entry_800A816C *)HOST(((Context_800A6F30 *)HOST((object)->context_1C8))->entry_10))
+#define ENTRY_800A816C(object) ((ParticleEffectTaskEntry *)HOST(((ModelEffectPlaceParticleContext *)HOST((object)->context_1C8))->entry_10))
 
-#define RESOURCE_0E8(object) ((Resource_800A816C *)HOST((object)->resource_0E8))
+#define RESOURCE_0E8(object) ((ParticleEffectTaskResource *)HOST((object)->resource_0E8))
 
-#define TEXTURES_800A816C(object) ((Resource_800A816C *)HOST((object)->resource_100))
+#define TEXTURES_800A816C(object) ((ParticleEffectTaskResource *)HOST((object)->resource_100))
 
 /*
  * Departure from the decomp: the particle and its source effect (0x270-byte actor payloads) keep their retail
@@ -4052,10 +4032,10 @@ void geometry_effect_place_particle(Object_800A7860 *object, State *state) {
  * Confirmed: compared with Dolphin: the effect tasks' per-frame state here agreed exactly once
  *   the port's frame N was matched to Dolphin's N+1 (docs/lessons/align-by-content.md).
  */
-void particle_effect_task(Task_800A816C *task)
+void particle_effect_task(ParticleEffectTaskTask *task)
 {
-    Object_800A816C *object = task->owner_24;
-    Work_800A816C *work = (Work_800A816C *)HOST(object->work_260);
+    ParticleEffectTaskObject *object = task->owner_24;
+    ParticleEffectTaskWork *work = (ParticleEffectTaskWork *)HOST(object->work_260);
 
     if ((task->node_08->flags_18 & 0x40) != 0) {
         task->state_19 = 0xFF;
@@ -4107,19 +4087,19 @@ void particle_effect_task(Task_800A816C *task)
         }
         model_effect_place_particle(object, work);
         if ((ENTRY_800A816C(object)->kind_00 > 3 ? ENTRY_800A816C(object)->value_10 : 0) == 0) {
-            Vec3 projected;
+            Vec3f projected;
             render_matrix_transform_point(0, &object->vector_038, &projected);
             task->projected_20 = -200.0f + projected.z;
         }
         if ((work->source_task_00->owner_24->payload_1D8 != 0
-                 ? (s32)((Payload_800A816C *)HOST(work->source_task_00->owner_24->payload_1D8))->active_1A0
+                 ? (s32)((ParticleEffectTaskPayload *)HOST(work->source_task_00->owner_24->payload_1D8))->active_1A0
                  : 1) == 0) {
             s32 render_path = ENTRY_800A816C(work->source_task_00->owner_24)->render_mode_48 == 0 ||
                               (ENTRY_800A816C(work->source_task_00->owner_24)->render_mode_48 == 1 &&
                                object->handle_0E4 == 0);
             if (render_path) {
                 if (object->resource_100 != 0) {
-                    RenderParams_800A816C *render;
+                    ParticleEffectTaskRenderParams *render;
                     RenderContext context;
 
                     object->angle_x_208 +=
@@ -4135,7 +4115,7 @@ void particle_effect_task(Task_800A816C *task)
                     if (object->angle_y_20A > 255)
                         object->angle_y_20A -= 510;
 
-                    render = arena_allocate_counted_list0(1, sizeof(RenderParams_800A816C));
+                    render = arena_allocate_counted_list0(1, sizeof(ParticleEffectTaskRenderParams));
                     render->x_00 = object->vector_050.x;
                     render->y_04 = object->vector_050.y;
                     if (0.0f != object->scale_x_05C)
@@ -4163,10 +4143,10 @@ void particle_effect_task(Task_800A816C *task)
                     draw_context_push(&context);
                     render_set_clamped_wrap(0);
                     if ((ENTRY_800A816C(object)->flags_18 & 0x80000) != 0) {
-                        ((void (*)(RenderParams_800A816C *, Vec3 *, u32, Vec3 *, u16, s32))effect_sprite_draw_facing)(render, &object->vector_038, (u32)object->vector_044.z,
+                        ((void (*)(ParticleEffectTaskRenderParams *, Vec3f *, u32, Vec3f *, u16, s32))effect_sprite_draw_facing)(render, &object->vector_038, (u32)object->vector_044.z,
                                     &object->vector_050, object->flags_176, 1);
                     } else {
-                        ((void (*)(RenderParams_800A816C *, Vec3 *, u32, Vec3 *, u16, s32))effect_sprite_draw_facing)(render, &object->vector_038, (u32)object->vector_044.z,
+                        ((void (*)(ParticleEffectTaskRenderParams *, Vec3f *, u32, Vec3f *, u16, s32))effect_sprite_draw_facing)(render, &object->vector_038, (u32)object->vector_044.z,
                                     &object->vector_050, object->flags_176, 0);
                     }
 
@@ -4267,7 +4247,7 @@ void particle_effect_task(Task_800A816C *task)
             }
         }
         {
-            Object_800A816C *peer = actor_script_target(work->source_task_00->owner_24);
+            ParticleEffectTaskObject *peer = actor_script_target(work->source_task_00->owner_24);
             peer->frame_18C = object->frame_18C;
             peer->step_190 = object->step_190;
             peer->value_19C = object->value_19C;
@@ -4299,7 +4279,7 @@ void particle_effect_task(Task_800A816C *task)
 
 /* --- 0x800A8A80: geometry particle child effect task --- */
 
-#define TEXTURES_800A8A80(o) ((Resource_800A8A80 *)HOST((o)->resource))
+#define TEXTURES_800A8A80(o) ((GeometryParticleChildTaskResource *)HOST((o)->resource))
 
 /*
  * Departure from the decomp: the
@@ -4342,7 +4322,7 @@ static inline void attach(Owner *o, Storage *s)
     if (s->resource)
         o->resource = GUEST(s->resource);
     else {
-        o->resource = GUEST(((Resource_800A8A80 * (*)(Owner *))object_texture_list)(o));
+        o->resource = GUEST(((GeometryParticleChildTaskResource * (*)(Owner *))object_texture_list)(o));
         s->resource = TEXTURES_800A8A80(o);
     }
     if (o->resource)
@@ -4389,7 +4369,7 @@ static inline void place(Owner *o, Storage *s, f32 *matrix)
     o->rotation[1] = y;
     o->rotation[2] = z;
 }
-void geometry_particle_child_task(Task_800A8A80 *self)
+void geometry_particle_child_task(GeometryParticleChildTaskTask *self)
 {
     Owner *o = self->owner;
     Storage *s = (Storage *)HOST(o->storage);
@@ -4488,7 +4468,7 @@ void geometry_particle_child_task(Task_800A8A80 *self)
 
 /* --- 0x800A8FE0: eff_smoke2 child particle task --- */
 
-#define TEXTURES_800A8FE0(object) ((Fn800A8FE0ModelRef *)HOST((object)->model_100))
+#define TEXTURES_800A8FE0(object) ((Smoke2ChildParticleTaskModelRef *)HOST((object)->model_100))
 
 #define REFERENCE(work) (*(u16 *)HOST((work)->reference_00))
 
@@ -4534,15 +4514,15 @@ static double order_unsigned_bias(void) { return 4503599627370496.0; }
  * transform, fades its scale in and out, draws it when on screen, moves it
  * (radial push, vertical wave, orbit), animates texture frames and releases
  * itself when its lifetime ends. */
-void smoke2_child_particle_task(Fn800A8FE0Task *task)
+void smoke2_child_particle_task(Smoke2ChildParticleTaskTask *task)
 {
-    Fn800A8FE0Object *object = task->object_24;
-    Fn800A8FE0Parent *parent;
-    Fn800A8FE0Work *work = (Fn800A8FE0Work *)HOST(object->work_260);
-    Fn800A8FE0Owner *owner = task->owner_08;
+    Smoke2ChildParticleTaskObject *object = task->object_24;
+    Smoke2ChildParticleTaskParent *parent;
+    Smoke2ChildParticleTaskWork *work = (Smoke2ChildParticleTaskWork *)HOST(object->work_260);
+    Smoke2ChildParticleTaskOwner *owner = task->owner_08;
     f32 matrix[0x10];
-    Vec3 transformed;
-    Vec3 origin;
+    Vec3f transformed;
+    Vec3f origin;
     Vec2 screen;
     s32 active;
     f32 step;
@@ -4590,7 +4570,7 @@ void smoke2_child_particle_task(Fn800A8FE0Task *task)
         object->mode_16E = 1;
         task->state_19 = 1;
     case 1:
-        if (((Metadata *)HOST(((Node_800A8FE0 *)HOST(parent->node_1C8))->metadata_10))->tracking_44 <= -1) {
+        if (((Metadata *)HOST(((Smoke2ChildParticleTaskNode *)HOST(parent->node_1C8))->metadata_10))->tracking_44 <= -1) {
             object->origin_24C.x = parent->origin_24C.x;
             object->origin_24C.y = parent->origin_24C.y;
             object->origin_24C.z = parent->origin_24C.z;
@@ -4624,7 +4604,7 @@ void smoke2_child_particle_task(Fn800A8FE0Task *task)
         }
 
         if (parent->payload_1D8 != 0) {
-            active = ((Fn800A8FE0Payload *)HOST(parent->payload_1D8))->active_1A0;
+            active = ((Smoke2ChildParticleTaskPayload *)HOST(parent->payload_1D8))->active_1A0;
         } else {
             active = 1;
         }
@@ -4716,11 +4696,11 @@ void smoke2_child_particle_task(Fn800A8FE0Task *task)
 
 /* --- 0x800A9708: particle burst child effect task --- */
 
-#define TEXTURES_800A9708(object) ((Fn800A8FE0ModelRef *)HOST((object)->model_100))
+#define TEXTURES_800A9708(object) ((Smoke2ChildParticleTaskModelRef *)HOST((object)->model_100))
 
-#define ORIGIN(work) ((Vec3 *)HOST((work)->origin_04))
+#define ORIGIN(work) ((Vec3f *)HOST((work)->origin_04))
 
-#define ROTATION(work) ((Fn800A4924Rotation *)HOST((work)->rotation_08))
+#define ROTATION(work) ((TrailParticleChildTaskRotation *)HOST((work)->rotation_08))
 
 /*
  * Departure from the decomp: the
@@ -4752,14 +4732,14 @@ void smoke2_child_particle_task(Fn800A8FE0Task *task)
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
 
-void particle_burst_child_task(Fn800A9708Task *task)
+void particle_burst_child_task(ParticleBurstChildTaskTask *task)
 {
-    Fn800A9708Object *object = task->object_24;
-    Fn800A9708Parent *parent;
-    Fn800A9708Work *work = (Fn800A9708Work *)HOST(object->work_260);
-    Fn800A9708Owner *owner = task->owner_08;
+    ParticleBurstChildTaskObject *object = task->object_24;
+    ParticleBurstChildTaskParent *parent;
+    ParticleBurstChildTaskWork *work = (ParticleBurstChildTaskWork *)HOST(object->work_260);
+    ParticleBurstChildTaskOwner *owner = task->owner_08;
     f32 matrix[0x10];
-    Vec3 origin;
+    Vec3f origin;
     s32 active;
     f32 step;
 
@@ -4782,7 +4762,7 @@ void particle_burst_child_task(Fn800A9708Task *task)
         if (work->cached_5C != 0) {
             object->model_100 = work->cached_5C;
         } else {
-            object->model_100 = GUEST(((Fn800A8FE0ModelRef * (*)(Fn800A9708Object *))object_texture_list)(object));
+            object->model_100 = GUEST(((Smoke2ChildParticleTaskModelRef * (*)(ParticleBurstChildTaskObject *))object_texture_list)(object));
             work->cached_5C = object->model_100;
         }
         if (object->model_100 != 0) {
@@ -4820,7 +4800,7 @@ void particle_burst_child_task(Fn800A9708Task *task)
         }
 
         if (parent->payload_1D8 != 0) {
-            active = ((Fn800A8FE0Payload *)HOST(parent->payload_1D8))->active_1A0;
+            active = ((Smoke2ChildParticleTaskPayload *)HOST(parent->payload_1D8))->active_1A0;
         } else {
             active = 1;
         }
@@ -4884,7 +4864,7 @@ void particle_burst_child_task(Fn800A9708Task *task)
             REFERENCE(work) = 0;
         }
     case 0xFF:
-        if (object->model_100 != 0 && ((Fn800A8FE0Model *)HOST(TEXTURES_800A9708(object)->model_00))->flag_08 != 0) {
+        if (object->model_100 != 0 && ((Smoke2ChildParticleTaskModel *)HOST(TEXTURES_800A9708(object)->model_00))->flag_08 != 0) {
             texture_cache_release_list(TEXTURES_800A9708(object), 0);
         }
         if (work != 0) {
@@ -4903,11 +4883,11 @@ void particle_burst_child_task(Fn800A9708Task *task)
 /* --- 0x800A9D24: full-screen textured quad effect task --- */
 
 #define CONFIG_800A9D24(owner) \
-    ((Fn800A9D24Config *)HOST(((Fn800A4924Holder *)HOST((owner)->holder_1c8))->config_10))
+    ((FullscreenQuadEffectTaskConfig *)HOST(((TrailParticleChildTaskHolder *)HOST((owner)->holder_1c8))->config_10))
 
-#define TEXTURES_800A9D24(owner) ((Resource_800A816C *)HOST((owner)->texture_100))
+#define TEXTURES_800A9D24(owner) ((ParticleEffectTaskResource *)HOST((owner)->texture_100))
 
-#define RELATION(owner) ((Fn800A4924Relation *)HOST((owner)->relation_1d8))
+#define RELATION(owner) ((TrailParticleChildTaskRelation *)HOST((owner)->relation_1d8))
 
 /*
  * Departure from the decomp: the
@@ -4947,7 +4927,7 @@ enum { ARGB_B = 0, ARGB_G = 1, ARGB_R = 2, ARGB_A = 3 };
 
 /* The draw data keeps effect_quad_draw_fullscreen's host view: the texture list at host +0x40. */
 
-static inline void fn_800A9D24_restart(Fn800A9D24Owner *owner)
+static inline void fn_800A9D24_restart(FullscreenQuadEffectTaskOwner *owner)
 {
     owner->done_1fb = 0;
     owner->restart_1fa = 1;
@@ -4978,10 +4958,10 @@ static inline void fn_800A9D24_restart(Fn800A9D24Owner *owner)
  *   the corner colours were written by significance), PR #12; docs/lessons-learned.md, "A
  *   colour built as bytes".
  */
-void fullscreen_quad_effect_task(Fn800A9D24Task *task)
+void fullscreen_quad_effect_task(FullscreenQuadEffectTaskTask *task)
 {
-    Fn800A9D24Owner *owner;
-    Fn800A9D24Data *data;
+    FullscreenQuadEffectTaskOwner *owner;
+    FullscreenQuadEffectTaskData *data;
 
     owner = task->owner_24;
     owner->field_172 = 0;
@@ -4999,8 +4979,8 @@ void fullscreen_quad_effect_task(Fn800A9D24Task *task)
         }
         fn_800A9D24_restart(owner);
         /* Retail allocates 0x44 bytes; the host view (effect_quad_draw_fullscreen) is larger. */
-        owner->data_25c = GUEST(arena_allocate_counted_list0(1, sizeof(Fn800A9D24Data)));
-        owner->texture_100 = GUEST(((Resource_800A816C * (*)(Fn800A9D24Owner *))object_texture_list)(owner));
+        owner->data_25c = GUEST(arena_allocate_counted_list0(1, sizeof(FullscreenQuadEffectTaskData)));
+        owner->texture_100 = GUEST(((ParticleEffectTaskResource * (*)(FullscreenQuadEffectTaskOwner *))object_texture_list)(owner));
         if (owner->texture_100 != 0) {
             texture_cache_register_list(TEXTURES_800A9D24(owner));
         }
@@ -5017,20 +4997,20 @@ void fullscreen_quad_effect_task(Fn800A9D24Task *task)
         break;
     case 2: {
         u8 shade;
-        Fn800A9D24Context context;
+        FullscreenQuadEffectTaskContext context;
         f32 depth;
         s32 triangle;
         s16 scroll_u;
         s16 scroll_v;
 
-        data = (Fn800A9D24Data *)HOST(owner->data_25c);
+        data = (FullscreenQuadEffectTaskData *)HOST(owner->data_25c);
         if (owner->restart_1fa == 1) {
             fn_800A9D24_restart(owner);
             owner->restart_1fa = 0;
         }
         {
             s32 frame = owner->frame_1fc;
-            Fn800A9D24Config *config = CONFIG_800A9D24(owner);
+            FullscreenQuadEffectTaskConfig *config = CONFIG_800A9D24(owner);
             u32 fade_in = config->fade_in_40;
 
             if (frame < fade_in) {
@@ -5051,21 +5031,21 @@ void fullscreen_quad_effect_task(Fn800A9D24Task *task)
             }
         }
         if (owner->texture_100 != 0) {
-            if (owner->anim_delay_234 == 0 && owner->anim_frame_218 < ((s32 (*)(Fn800A9D24Owner *, s32))effect_param_pairs_count)(owner, 0x41)) {
+            if (owner->anim_delay_234 == 0 && owner->anim_frame_218 < ((s32 (*)(FullscreenQuadEffectTaskOwner *, s32))effect_param_pairs_count)(owner, 0x41)) {
                 owner->anim_frame_218++;
-                if (owner->anim_frame_218 == ((s32 (*)(Fn800A9D24Owner *, s32))effect_param_pairs_count)(owner, 0x41) &&
+                if (owner->anim_frame_218 == ((s32 (*)(FullscreenQuadEffectTaskOwner *, s32))effect_param_pairs_count)(owner, 0x41) &&
                     CONFIG_800A9D24(owner)->loop_34 == 1) {
                     owner->anim_frame_218 = 0;
                 }
-                if (owner->anim_frame_218 < ((s32 (*)(Fn800A9D24Owner *, s32))effect_param_pairs_count)(owner, 0x41)) {
+                if (owner->anim_frame_218 < ((s32 (*)(FullscreenQuadEffectTaskOwner *, s32))effect_param_pairs_count)(owner, 0x41)) {
                     owner->anim_delay_234 = (u32)(__UINTPTR_TYPE__)((void * (*)(void *, s32, s32))pair_table_second_word)(effect_parameter_address(owner, 0x41), owner->anim_frame_218,
-                                                             ((s32 (*)(Fn800A9D24Owner *, s32))effect_param_pairs_count)(owner, 0x41)) - 1;
+                                                             ((s32 (*)(FullscreenQuadEffectTaskOwner *, s32))effect_param_pairs_count)(owner, 0x41)) - 1;
                 }
-            } else if (owner->anim_frame_218 != ((s32 (*)(Fn800A9D24Owner *, s32))effect_param_pairs_count)(owner, 0x41)) {
+            } else if (owner->anim_frame_218 != ((s32 (*)(FullscreenQuadEffectTaskOwner *, s32))effect_param_pairs_count)(owner, 0x41)) {
                 owner->anim_delay_234--;
             }
-            if (owner->anim_frame_218 == ((s32 (*)(Fn800A9D24Owner *, s32))effect_param_pairs_count)(owner, 0x41) && owner->anim_frame_218 > 0) {
-                owner->anim_frame_218 = ((s32 (*)(Fn800A9D24Owner *, s32))effect_param_pairs_count)(owner, 0x41) - 1;
+            if (owner->anim_frame_218 == ((s32 (*)(FullscreenQuadEffectTaskOwner *, s32))effect_param_pairs_count)(owner, 0x41) && owner->anim_frame_218 > 0) {
+                owner->anim_frame_218 = ((s32 (*)(FullscreenQuadEffectTaskOwner *, s32))effect_param_pairs_count)(owner, 0x41) - 1;
             }
         }
 
@@ -5232,10 +5212,10 @@ void fullscreen_quad_effect_task(Fn800A9D24Task *task)
         } else {
             data->texture_40 = 0;
         }
-        data->frame_08 = (u32)(__UINTPTR_TYPE__)pair_table_first_word(effect_parameter_address(owner, 0x41), owner->anim_frame_218, ((s32 (*)(Fn800A9D24Owner *, s32))effect_param_pairs_count)(owner, 0x41));
+        data->frame_08 = (u32)(__UINTPTR_TYPE__)pair_table_first_word(effect_parameter_address(owner, 0x41), owner->anim_frame_218, ((s32 (*)(FullscreenQuadEffectTaskOwner *, s32))effect_param_pairs_count)(owner, 0x41));
         data->scroll_u_3c = owner->scroll_u_208;
         {
-            Fn800A9D24Config *config = CONFIG_800A9D24(owner);
+            FullscreenQuadEffectTaskConfig *config = CONFIG_800A9D24(owner);
             u32 flags;
 
             if ((s32)config->count_00 > 4) {
@@ -5329,10 +5309,10 @@ void fullscreen_quad_effect_task(Fn800A9D24Task *task)
     }
     case 3:
     case 0xFF:
-        data = (Fn800A9D24Data *)HOST(owner->data_25c);
+        data = (FullscreenQuadEffectTaskData *)HOST(owner->data_25c);
         actor_script_state_free(owner);
         if (owner->texture_100 != 0 &&
-            ((Fn800A9D24ModelInner *)HOST(TEXTURES_800A9D24(owner)->inner_00))->field_08 != 0) {
+            ((FullscreenQuadEffectTaskModelInner *)HOST(TEXTURES_800A9D24(owner)->inner_00))->field_08 != 0) {
             texture_cache_release_list(TEXTURES_800A9D24(owner), 0);
         }
         if (data != 0) {
@@ -5355,11 +5335,11 @@ void fullscreen_quad_effect_task(Fn800A9D24Task *task)
 
 /* --- 0x800AB280: trail particle burst emitter task --- */
 
-#define MID_800AB280(owner) ((Fn800AB280Mid *)HOST((owner)->mid_1C8))
+#define MID_800AB280(owner) ((TrailBurstEmitterTaskMid *)HOST((owner)->mid_1C8))
 
-#define INPUT_800AB280(owner) ((Fn800AB280Input *)HOST(MID_800AB280(owner)->input_10))
+#define INPUT_800AB280(owner) ((TrailBurstEmitterTaskInput *)HOST(MID_800AB280(owner)->input_10))
 
-#define RESOURCE_800AB280(owner) ((Fn800AB280Resource *)HOST((owner)->resource_100))
+#define RESOURCE_800AB280(owner) ((TrailBurstEmitterTaskResource *)HOST((owner)->resource_100))
 
 /*
  * Departure from the decomp: the
@@ -5389,9 +5369,9 @@ void fullscreen_quad_effect_task(Fn800A9D24Task *task)
  * for frame 50. Every pass ends in effect_particles_run(link).
  */
 
-static inline void start_cycle(Fn800AB280Owner *owner)
+static inline void start_cycle(TrailBurstEmitterTaskOwner *owner)
 {
-    Fn800AB280Input *input;
+    TrailBurstEmitterTaskInput *input;
     s32 period;
     s32 slots;
 
@@ -5411,10 +5391,10 @@ static inline void start_cycle(Fn800AB280Owner *owner)
     owner->slots_236 = slots;
 }
 
-static inline void spawn_burst(Fn800AB280Object *self)
+static inline void spawn_burst(TrailBurstEmitterTaskObject *self)
 {
-    Fn800AB280Object *child;
-    Fn800AB280Owner *source = self->owner_24;
+    TrailBurstEmitterTaskObject *child;
+    TrailBurstEmitterTaskOwner *source = self->owner_24;
     s32 burst;
 
     burst = INPUT_800AB280(source)->burst_64;
@@ -5441,9 +5421,9 @@ static inline void spawn_burst(Fn800AB280Object *self)
    single burst for period 0) is reached, then waits for all children to end
    before returning to state 1. States 3/0xFF release everything; state 4
    waits for frame 50. The bare "case 5" keeps retail's compare tree. */
-void trail_burst_emitter_task(Fn800AB280Object *self)
+void trail_burst_emitter_task(TrailBurstEmitterTaskObject *self)
 {
-    Fn800AB280Owner *owner = self->owner_24;
+    TrailBurstEmitterTaskOwner *owner = self->owner_24;
 
     owner->field_172 = 0;
     owner->field_170 = 0;
@@ -5452,8 +5432,8 @@ void trail_burst_emitter_task(Fn800AB280Object *self)
     }
     switch (self->state_19) {
     case 0: {
-        Fn800AB280Input *input;
-        Fn800AB280RecordTask *task;
+        TrailBurstEmitterTaskInput *input;
+        TrailBurstEmitterTaskRecordTask *task;
 
         self->kind_1B = 0xFA;
         owner->field_26C = 1;
@@ -5463,7 +5443,7 @@ void trail_burst_emitter_task(Fn800AB280Object *self)
         }
         start_cycle(owner);
         actor_script_state_create(self);
-        task = (Fn800AB280RecordTask *)HOST(owner->record_task_1D8);
+        task = (TrailBurstEmitterTaskRecordTask *)HOST(owner->record_task_1D8);
         if (task != 0) {
             task->field_1A0 = 0;
             task->callback_260 = GUEST((void *)effect_callback0_empty);
@@ -5473,7 +5453,7 @@ void trail_burst_emitter_task(Fn800AB280Object *self)
         if ((s32)(f32)__fabs((f32)input->mode_44) == 1) {
             effect_attach_record_apply(owner, input->transform_24);
         }
-        owner->resource_100 = GUEST(((Fn800AB280Resource * (*)(Fn800AB280Owner *))object_texture_list)(owner));
+        owner->resource_100 = GUEST(((TrailBurstEmitterTaskResource * (*)(TrailBurstEmitterTaskOwner *))object_texture_list)(owner));
         if (owner->resource_100 != 0) {
             texture_cache_register_list(RESOURCE_800AB280(owner));
         }
@@ -5482,7 +5462,7 @@ void trail_burst_emitter_task(Fn800AB280Object *self)
     case 1: {
         s32 blocked = 0;
 
-        if ((*(Fn800AB280Timing *)&party_route).phase_04 >= 500 && (*(Fn800AB280Timing *)&party_route).phase_04 < 600) {
+        if ((*(TrailBurstEmitterTaskTiming *)&party_route).phase_04 >= 500 && (*(TrailBurstEmitterTaskTiming *)&party_route).phase_04 < 600) {
             blocked = 1;
         }
         blocked = blocked != 0;
@@ -5493,10 +5473,10 @@ void trail_burst_emitter_task(Fn800AB280Object *self)
         break;
     }
     case 2: {
-        Fn800AB280RecordTask *task = (Fn800AB280RecordTask *)HOST(owner->record_task_1D8);
+        TrailBurstEmitterTaskRecordTask *task = (TrailBurstEmitterTaskRecordTask *)HOST(owner->record_task_1D8);
 
         if (owner->pending_1FA != 0) {
-            Fn800AB280Input *input = INPUT_800AB280(owner);
+            TrailBurstEmitterTaskInput *input = INPUT_800AB280(owner);
             s32 mode = (s32)(f32)__fabs((f32)input->mode_44);
 
             if (mode == 1) {
@@ -5546,7 +5526,7 @@ void trail_burst_emitter_task(Fn800AB280Object *self)
         actor_script_state_free(owner);
         slot_list_free(HOST(owner->field_264), owner->slots_236);
         if (owner->resource_100 != 0 &&
-            ((Fn800AB280Model *)HOST(RESOURCE_800AB280(owner)->model_00))->data_08 != 0) {
+            ((TrailBurstEmitterTaskModel *)HOST(RESOURCE_800AB280(owner)->model_00))->data_08 != 0) {
             texture_cache_release_list(RESOURCE_800AB280(owner), 0);
         }
         owner->field_264 = 0;
@@ -5578,9 +5558,9 @@ void trail_burst_emitter_task(Fn800AB280Object *self)
  * Side effects: may spawn and allocate.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void spark_trail_child_acquire(Fn800AB834Object *self) {
-    Fn800AB834Object *child;
-    Fn800AB834Owner *owner;
+void spark_trail_child_acquire(SparkTrailChildAcquireObject *self) {
+    SparkTrailChildAcquireObject *child;
+    SparkTrailChildAcquireOwner *owner;
     s32 count;
     void *storage;
 
@@ -5589,13 +5569,13 @@ void spark_trail_child_acquire(Fn800AB834Object *self) {
     if (child != 0) {
         child->state_19 = 6;
     } else {
-        count = ((Fn800AB834Input *)skies_host_address(((Fn800AB834Mid *)skies_host_address(owner->mid_1C8))->input_10))->count_48;
+        count = ((SparkTrailChildAcquireInput *)skies_host_address(((SparkTrailChildAcquireMid *)skies_host_address(owner->mid_1C8))->input_10))->count_48;
         if (count <= 0) {
             count = 1;
         }
 
-        child = ((Fn800AB834Object * (*)(Fn800AB834Object *, void (*)(void), int, Fn800AB834Mid *))effect_child_spawn)(self, spark_trail_child_task, owner->value_178,
-                            ((Fn800AB834Mid *)skies_host_address(owner->mid_1C8)));
+        child = ((SparkTrailChildAcquireObject * (*)(SparkTrailChildAcquireObject *, void (*)(void), int, SparkTrailChildAcquireMid *))effect_child_spawn)(self, spark_trail_child_task, owner->value_178,
+                            ((SparkTrailChildAcquireMid *)skies_host_address(owner->mid_1C8)));
         storage = arena_allocate_counted_list0(1, count << 7);
         child->owner_24->storage_260 = skies_guest_address(storage);
         child->owner_24->value_238 =
@@ -5604,7 +5584,7 @@ void spark_trail_child_acquire(Fn800AB834Object *self) {
     }
 
     child->owner_24->value_234 = owner->value_234;
-    child->owner_24->value_204 = ((Fn800AB834Input *)skies_host_address(((Fn800AB834Mid *)skies_host_address(owner->mid_1C8))->input_10))->value_58;
+    child->owner_24->value_204 = ((SparkTrailChildAcquireInput *)skies_host_address(((SparkTrailChildAcquireMid *)skies_host_address(owner->mid_1C8))->input_10))->value_58;
     if (child->owner_24->value_204 < 0) {
         child->owner_24->value_204 = 0;
     }
@@ -5612,19 +5592,19 @@ void spark_trail_child_acquire(Fn800AB834Object *self) {
 
 /* --- 0x800AB934: task of a spark trail emitter --- */
 
-static inline void reset_slots(Fn800AB934Owner *owner)
+static inline void reset_slots(SparkTrailEmitterTaskOwner *owner)
 {
     s32 period;
     s32 count;
-    Fn800AB934Settings *settings;
+    SparkTrailEmitterTaskSettings *settings;
 
     owner->active_1fb = 0;
     owner->pending_1fa = 1;
     owner->field_232 = 0;
     owner->timer_22e = 0;
-    owner->field_234 = ((Fn800AB934Settings *)skies_host_address(((Fn800AB934Context *)skies_host_address(owner->context_1c8))->settings_10))->value_54 + 2;
+    owner->field_234 = ((SparkTrailEmitterTaskSettings *)skies_host_address(((SparkTrailEmitterTaskContext *)skies_host_address(owner->context_1c8))->settings_10))->value_54 + 2;
     owner->delay_1fc = 0;
-    settings = ((Fn800AB934Settings *)skies_host_address(((Fn800AB934Context *)skies_host_address(owner->context_1c8))->settings_10));
+    settings = ((SparkTrailEmitterTaskSettings *)skies_host_address(((SparkTrailEmitterTaskContext *)skies_host_address(owner->context_1c8))->settings_10));
     period = settings->value_74;
     if (period <= 0)
         period = 1;
@@ -5638,10 +5618,10 @@ static inline void reset_slots(Fn800AB934Owner *owner)
 static inline int in_menu_range(void)
 {
     int found;
-    Fn800AB934Menu *menu;
+    SparkTrailEmitterTaskMenu *menu;
 
     found = 0;
-    menu = (Fn800AB934Menu *)((u8 *)&party_route);
+    menu = (SparkTrailEmitterTaskMenu *)((u8 *)&party_route);
     if (menu->value_04 >= 500 && menu->value_04 < 600)
         found = 1;
     return found ? 1 : 0;
@@ -5658,10 +5638,10 @@ static inline int in_menu_range(void)
  * Side effects: spawns children; frees its slot list at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void spark_trail_emitter_task(Fn800AB934Task *self)
+void spark_trail_emitter_task(SparkTrailEmitterTaskTask *self)
 {
-    Fn800AB934Sub *sub;
-    Fn800AB934Owner *owner;
+    SparkTrailEmitterTaskSub *sub;
+    SparkTrailEmitterTaskOwner *owner;
 
     owner = self->owner_24;
     owner->field_172 = 0;
@@ -5673,22 +5653,22 @@ void spark_trail_emitter_task(Fn800AB934Task *self)
 
     switch (self->state_19) {
     case 0: {
-        Fn800AB934Settings *settings;
+        SparkTrailEmitterTaskSettings *settings;
         self->timer_1b = 0xFA;
         owner->field_26c = 1;
-        if (((Fn800AB934Settings *)skies_host_address(((Fn800AB934Context *)skies_host_address(owner->context_1c8))->settings_10))->frame_00 < 32) {
+        if (((SparkTrailEmitterTaskSettings *)skies_host_address(((SparkTrailEmitterTaskContext *)skies_host_address(owner->context_1c8))->settings_10))->frame_00 < 32) {
             self->state_19 = 4;
             break;
         }
         reset_slots(owner);
         actor_script_state_create(self);
-        sub = ((Fn800AB934Sub *)skies_host_address(owner->sub_1d8));
+        sub = ((SparkTrailEmitterTaskSub *)skies_host_address(owner->sub_1d8));
         if (sub != 0) {
             sub->field_1a0 = 0;
             sub->callback_260 = skies_guest_address(effect_callback0_empty);
             sub->callback_31c = skies_guest_address(particle_emitter_callback13);
         }
-        settings = ((Fn800AB934Settings *)skies_host_address(((Fn800AB934Context *)skies_host_address(owner->context_1c8))->settings_10));
+        settings = ((SparkTrailEmitterTaskSettings *)skies_host_address(((SparkTrailEmitterTaskContext *)skies_host_address(owner->context_1c8))->settings_10));
         if ((s32)(f32)__fabs((f32)settings->value_44) == 1)
             effect_attach_record_apply(owner, (u8 *)settings + 0x24);
         self->state_19 = 1;
@@ -5701,15 +5681,15 @@ void spark_trail_emitter_task(Fn800AB934Task *self)
             owner->active_1fb = 0;
         break;
     case 2: {
-        sub = ((Fn800AB934Sub *)skies_host_address(owner->sub_1d8));
+        sub = ((SparkTrailEmitterTaskSub *)skies_host_address(owner->sub_1d8));
         if (owner->pending_1fa != 0) {
-            Fn800AB934Settings *settings;
+            SparkTrailEmitterTaskSettings *settings;
             s32 mode;
-            settings = ((Fn800AB934Settings *)skies_host_address(((Fn800AB934Context *)skies_host_address(owner->context_1c8))->settings_10));
+            settings = ((SparkTrailEmitterTaskSettings *)skies_host_address(((SparkTrailEmitterTaskContext *)skies_host_address(owner->context_1c8))->settings_10));
             if ((s32)(f32)__fabs((f32)settings->value_44) == 1)
                 effect_attach_record_apply(owner, (u8 *)settings + 0x24);
             slot_list_free(((void *)skies_host_address(owner->field_264)), owner->count_236);
-            settings = ((Fn800AB934Settings *)skies_host_address(((Fn800AB934Context *)skies_host_address(owner->context_1c8))->settings_10));
+            settings = ((SparkTrailEmitterTaskSettings *)skies_host_address(((SparkTrailEmitterTaskContext *)skies_host_address(owner->context_1c8))->settings_10));
             mode = (s32)(f32)__fabs((f32)settings->value_44);
             if (mode == 1) {
                 effect_attach_record_apply(owner, (u8 *)settings + 0x24);
@@ -5722,7 +5702,7 @@ void spark_trail_emitter_task(Fn800AB934Task *self)
                 owner->field_16c = 0;
             }
             reset_slots(owner);
-            owner->field_230 = ((Fn800AB934Settings *)skies_host_address(((Fn800AB934Context *)skies_host_address(owner->context_1c8))->settings_10))->value_74;
+            owner->field_230 = ((SparkTrailEmitterTaskSettings *)skies_host_address(((SparkTrailEmitterTaskContext *)skies_host_address(owner->context_1c8))->settings_10))->value_74;
             owner->pending_1fa = 0;
         }
         script_actor_step(owner);
@@ -5740,7 +5720,7 @@ void spark_trail_emitter_task(Fn800AB934Task *self)
             u32 limit;
             spark_trail_child_acquire(self);
             owner->delay_1fc++;
-            limit = ((Fn800AB934Settings *)skies_host_address(((Fn800AB934Context *)skies_host_address(owner->context_1c8))->settings_10))->value_78;
+            limit = ((SparkTrailEmitterTaskSettings *)skies_host_address(((SparkTrailEmitterTaskContext *)skies_host_address(owner->context_1c8))->settings_10))->value_78;
             if ((owner->delay_1fc >= (s16)limit && limit != 0) ||
                 (owner->field_230 == 0 && owner->delay_1fc == 1)) {
                 owner->active_1fb = 1;
@@ -5760,7 +5740,7 @@ void spark_trail_emitter_task(Fn800AB934Task *self)
         route_task_release(self);
         break;
     case 4:
-        if (((Fn800AB934Settings *)skies_host_address(((Fn800AB934Context *)skies_host_address(owner->context_1c8))->settings_10))->frame_00 >= 32)
+        if (((SparkTrailEmitterTaskSettings *)skies_host_address(((SparkTrailEmitterTaskContext *)skies_host_address(owner->context_1c8))->settings_10))->frame_00 >= 32)
             self->state_19 = 0;
         break;
     case 5:
@@ -5791,19 +5771,19 @@ void effect_callback0_empty(void) {
 /* Resets an effect owner's spawn state: counters, offset position/angles from
  * the descriptor (mode 1 = attached), an 8-slot child list and the record
  * block at +0x25C. */
-void effect_owner_reset_spawn(Fn800ABEB4Self *self) {
+void effect_owner_reset_spawn(EffectOwnerResetSpawnSelf *self) {
     self->field_1fb = 0;
     self->field_1fa = 1;
     self->field_232 = 0;
     self->field_21c = 0;
 
-    if (((Fn800ABEB4Descriptor *)skies_host_address(((Fn800ABEB4Mid *)skies_host_address(self->mid_1c8))->desc_10))->mode_44 == 1) {
-        self->value_b4 = ((Fn800ABEB4Descriptor *)skies_host_address(((Fn800ABEB4Mid *)skies_host_address(self->mid_1c8))->desc_10))->value_2c;
-        self->value_b8 = ((Fn800ABEB4Descriptor *)skies_host_address(((Fn800ABEB4Mid *)skies_host_address(self->mid_1c8))->desc_10))->value_30;
-        self->value_bc = ((Fn800ABEB4Descriptor *)skies_host_address(((Fn800ABEB4Mid *)skies_host_address(self->mid_1c8))->desc_10))->value_34;
-        self->value_c0 = ((Fn800ABEB4Descriptor *)skies_host_address(((Fn800ABEB4Mid *)skies_host_address(self->mid_1c8))->desc_10))->value_38;
-        self->value_c4 = ((Fn800ABEB4Descriptor *)skies_host_address(((Fn800ABEB4Mid *)skies_host_address(self->mid_1c8))->desc_10))->value_3c;
-        self->value_c8 = ((Fn800ABEB4Descriptor *)skies_host_address(((Fn800ABEB4Mid *)skies_host_address(self->mid_1c8))->desc_10))->value_40;
+    if (((EffectOwnerResetSpawnDescriptor *)skies_host_address(((EffectOwnerResetSpawnMid *)skies_host_address(self->mid_1c8))->desc_10))->mode_44 == 1) {
+        self->value_b4 = ((EffectOwnerResetSpawnDescriptor *)skies_host_address(((EffectOwnerResetSpawnMid *)skies_host_address(self->mid_1c8))->desc_10))->value_2c;
+        self->value_b8 = ((EffectOwnerResetSpawnDescriptor *)skies_host_address(((EffectOwnerResetSpawnMid *)skies_host_address(self->mid_1c8))->desc_10))->value_30;
+        self->value_bc = ((EffectOwnerResetSpawnDescriptor *)skies_host_address(((EffectOwnerResetSpawnMid *)skies_host_address(self->mid_1c8))->desc_10))->value_34;
+        self->value_c0 = ((EffectOwnerResetSpawnDescriptor *)skies_host_address(((EffectOwnerResetSpawnMid *)skies_host_address(self->mid_1c8))->desc_10))->value_38;
+        self->value_c4 = ((EffectOwnerResetSpawnDescriptor *)skies_host_address(((EffectOwnerResetSpawnMid *)skies_host_address(self->mid_1c8))->desc_10))->value_3c;
+        self->value_c8 = ((EffectOwnerResetSpawnDescriptor *)skies_host_address(((EffectOwnerResetSpawnMid *)skies_host_address(self->mid_1c8))->desc_10))->value_40;
         self->field_16c = 1;
     } else {
         self->value_bc = 0.0f;
@@ -5830,9 +5810,9 @@ void effect_owner_reset_spawn(Fn800ABEB4Self *self) {
 /* --- 0x800ABFD4: model/sprite particle emitter task --- */
 
 #define INPUT_800ABFD4(owner) \
-    ((Fn800ABFD4Input *)HOST(((Fn800AB280Mid *)HOST((owner)->mid_1C8))->input_10))
+    ((ModelParticleEmitterTaskInput *)HOST(((TrailBurstEmitterTaskMid *)HOST((owner)->mid_1C8))->input_10))
 
-#define RECORD_TASK(owner) ((Fn800ABFD4RecordTask *)HOST((owner)->record_task_1D8))
+#define RECORD_TASK(owner) ((ModelParticleEmitterTaskRecordTask *)HOST((owner)->record_task_1D8))
 
 /*
  * Departure from the decomp: the
@@ -5868,8 +5848,8 @@ void effect_owner_reset_spawn(Fn800ABEB4Self *self) {
 
 /* The child's work record in particle_effect_task's (and model_effect_place_particle's) host view. */
 
-static inline void setup_record(Fn800ABFD4Object *self, Fn800ABFD4Record *record) {
-    Fn800ABFD4Owner *owner;
+static inline void setup_record(ModelParticleEmitterTaskObject *self, ModelParticleEmitterTaskRecord *record) {
+    ModelParticleEmitterTaskOwner *owner;
 
     owner = self->owner_24;
 
@@ -5887,10 +5867,10 @@ static inline void setup_record(Fn800ABFD4Object *self, Fn800ABFD4Record *record
     }
 }
 
-void model_particle_emitter_task(Fn800ABFD4Object *self)
+void model_particle_emitter_task(ModelParticleEmitterTaskObject *self)
 {
-    Fn800ABFD4Owner *owner = self->owner_24;
-    Fn800ABFD4Object *child;
+    ModelParticleEmitterTaskOwner *owner = self->owner_24;
+    ModelParticleEmitterTaskObject *child;
 
     owner->field_172 = 0;
     owner->field_170 = 0;
@@ -5902,7 +5882,7 @@ void model_particle_emitter_task(Fn800ABFD4Object *self)
     }
     switch (self->state_19) {
     case 0: {
-        Fn800ABFD4Input *input;
+        ModelParticleEmitterTaskInput *input;
         self->kind_1B = 0xFA;
         owner->field_26C = 1;
         effect_owner_reset_spawn(owner);
@@ -5926,7 +5906,7 @@ void model_particle_emitter_task(Fn800ABFD4Object *self)
             owner->field_264 = 0;
             sound = INPUT_800ABFD4(owner)->sound_D0;
             if (route_chain_list_word(owner, 0) != 0) {
-                ((void (*)(s32, Fn800ABFD4Owner *, f32))actor_route_animation)(0, owner, sound);
+                ((void (*)(s32, ModelParticleEmitterTaskOwner *, f32))actor_route_animation)(0, owner, sound);
             }
             if (route_chain_list_word(owner, 1) != 0) {
                 route_object_refresh_chain_word(1, owner);
@@ -5939,8 +5919,8 @@ void model_particle_emitter_task(Fn800ABFD4Object *self)
         script_actor_step(owner);
         break;
     case 2: {
-        Fn800ABFD4Input *input = INPUT_800ABFD4(owner);
-        Fn800ABFD4RecordTask *task = RECORD_TASK(owner);
+        ModelParticleEmitterTaskInput *input = INPUT_800ABFD4(owner);
+        ModelParticleEmitterTaskRecordTask *task = RECORD_TASK(owner);
         s32 mode = (s32)(f32)__fabs((f32)input->mode_44);
         if (mode == 1) {
             effect_attach_record_apply(owner, input->transform_24);
@@ -5955,16 +5935,16 @@ void model_particle_emitter_task(Fn800ABFD4Object *self)
         script_actor_step(owner);
         effect_object_resolve_placement(owner);
         if (owner->pending_1FA == 1) {
-            Fn800ABFD4Record *record;
+            ModelParticleEmitterTaskRecord *record;
             s32 flags;
             effect_owner_reset_spawn(owner);
             child = effect_child_spawn(self, particle_effect_task, owner->value_178,
-                                (Fn800AB280Mid *)HOST(owner->mid_1C8));
+                                (TrailBurstEmitterTaskMid *)HOST(owner->mid_1C8));
             /* Retail allocates the record's 0x2C bytes; its host view is larger. */
-            child->owner_24->record_260 = GUEST(arena_allocate_counted_list0(1, sizeof(Fn800ABFD4Record)));
+            child->owner_24->record_260 = GUEST(arena_allocate_counted_list0(1, sizeof(ModelParticleEmitterTaskRecord)));
             /* The child's +0x25C holds this emitter task (GUEST(self)). */
             child->owner_24->resource_25C = GUEST(self);
-            record = (Fn800ABFD4Record *)HOST(child->owner_24->record_260);
+            record = (ModelParticleEmitterTaskRecord *)HOST(child->owner_24->record_260);
             child->owner_24->slot_238 = slot_list_insert(HOST(owner->field_264), child, owner->slots_236);
             setup_record(self, record);
             owner->pending_1FA = 0;
@@ -6021,7 +6001,7 @@ void model_particle_emitter_task(Fn800ABFD4Object *self)
  * Side effects: writes both states.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void emitter_inner_start(Owner_800AC44C *owner) {
+void emitter_inner_start(EmitterInnerStartOwner *owner) {
     Inner *inner;
     owner->state = 1;
     inner = ((Inner *)skies_host_address(owner->container->inner));
@@ -6033,7 +6013,7 @@ void emitter_inner_start(Owner_800AC44C *owner) {
 /* --- 0x800AC474: geometry particle emitter task --- */
 
 #define INPUT_800AC474(owner) \
-    ((Fn800AC474Input *)HOST(((Fn800AB280Mid *)HOST((owner)->mid_1C8))->input_10))
+    ((GeometryParticleEmitterTaskInput *)HOST(((TrailBurstEmitterTaskMid *)HOST((owner)->mid_1C8))->input_10))
 
 /*
  * Departure from the decomp: the owner
@@ -6066,12 +6046,12 @@ void emitter_inner_start(Owner_800AC44C *owner) {
 
 /* The child's storage record in geometry_particle_child_task's host view. */
 
-static inline void setup_record_800AC474(Fn800AC474Object *self, Fn800AC474Object *child) {
-    Fn800AC474Record *record;
-    Fn800AC474Owner *owner;
+static inline void setup_record_800AC474(GeometryParticleEmitterTaskObject *self, GeometryParticleEmitterTaskObject *child) {
+    GeometryParticleEmitterTaskRecord *record;
+    GeometryParticleEmitterTaskOwner *owner;
 
     owner = self->owner_24;
-    record = (Fn800AC474Record *)HOST(child->owner_24->record_260);
+    record = (GeometryParticleEmitterTaskRecord *)HOST(child->owner_24->record_260);
 
     if (owner != 0 && record != 0) {
         record->self_00 = self;
@@ -6087,9 +6067,9 @@ static inline void setup_record_800AC474(Fn800AC474Object *self, Fn800AC474Objec
     }
 }
 
-void geometry_particle_emitter_task(Fn800AC474Object *self) {
-    Fn800AC474Owner *owner = self->owner_24;
-    Fn800AC474Object *child;
+void geometry_particle_emitter_task(GeometryParticleEmitterTaskObject *self) {
+    GeometryParticleEmitterTaskOwner *owner = self->owner_24;
+    GeometryParticleEmitterTaskObject *child;
 
     owner->field_172 = 0;
     owner->field_170 = 0;
@@ -6113,7 +6093,7 @@ void geometry_particle_emitter_task(Fn800AC474Object *self) {
         script_handler_install(owner, 0, effect_callback0_empty);
         script_handler_install(owner, 0xD, emitter_inner_start);
         if (owner->record_task_1D8 != 0) {
-            ((Fn800AC474RecordTask *)HOST(owner->record_task_1D8))->field_1A0 = 0;
+            ((GeometryParticleEmitterTaskRecordTask *)HOST(owner->record_task_1D8))->field_1A0 = 0;
         }
         self->state_19 = 1;
         /* fallthrough */
@@ -6127,9 +6107,9 @@ void geometry_particle_emitter_task(Fn800AC474Object *self) {
         effect_object_resolve_placement(owner);
         if (owner->pending_1FA == 1) {
             child = effect_child_spawn(self, geometry_particle_child_task, owner->value_178,
-                                (Fn800AB280Mid *)HOST(owner->mid_1C8));
+                                (TrailBurstEmitterTaskMid *)HOST(owner->mid_1C8));
             /* Retail allocates the record's 0x2C bytes; its host view is larger. */
-            child->owner_24->record_260 = GUEST(arena_allocate_counted_list0(1, sizeof(Fn800AC474Record)));
+            child->owner_24->record_260 = GUEST(arena_allocate_counted_list0(1, sizeof(GeometryParticleEmitterTaskRecord)));
             child->owner_24->child_25C = GUEST(self);
             setup_record_800AC474(self, child);
             owner->child_25C = GUEST(child);
@@ -6167,7 +6147,7 @@ void geometry_particle_emitter_task(Fn800AC474Object *self) {
 /* --- 0x800AC728: set up a smoke emitter and its spawn record --- */
 
 #define INPUT_800AC728(owner) \
-    ((Fn800AC728Input *)HOST(((Fn800AB280Mid *)HOST((owner)->mid_1C8))->input_10))
+    ((SmokeEmitterSetupInput *)HOST(((TrailBurstEmitterTaskMid *)HOST((owner)->mid_1C8))->input_10))
 
 /*
  * Departure from the decomp: the owner (a 0x270-byte actor payload) keeps its retail layout, so its
@@ -6192,10 +6172,10 @@ void geometry_particle_emitter_task(Fn800AC474Object *self) {
  * in mode 1 and sizes the particle list from the lifetime and child delay.
  */
 
-void smoke_emitter_setup(Fn800AC728Owner *owner, Fn800AC728Record *record)
+void smoke_emitter_setup(SmokeEmitterSetupOwner *owner, SmokeEmitterSetupRecord *record)
 {
     f32 scale = INPUT_800AC728(owner)->scale_48;
-    Fn800AC728Entry *entry;
+    SmokeEmitterSetupEntry *entry;
     s32 mode;
     s32 i;
     s32 angle;
@@ -6206,7 +6186,7 @@ void smoke_emitter_setup(Fn800AC728Owner *owner, Fn800AC728Record *record)
     if (owner->count_22C != 0) {
         owner->entries_25C = GUEST(arena_allocate_counted_list0(1, owner->count_22C * 0x18));
     }
-    entry = (Fn800AC728Entry *)HOST(owner->entries_25C);
+    entry = (SmokeEmitterSetupEntry *)HOST(owner->entries_25C);
     mode = INPUT_800AC728(owner)->spread_mode_50;
     owner->value_258 = INPUT_800AC728(owner)->value_54;
     owner->value_22E = INPUT_800AC728(owner)->value_80;
@@ -6245,7 +6225,7 @@ void smoke_emitter_setup(Fn800AC728Owner *owner, Fn800AC728Record *record)
     owner->active_1FB = 0;
     owner->pending_1FA = 0;
     for (i = 0, angle = 0; i < owner->count_22C; entry++, i++) {
-        Vec3 base = lbl_802B0FF4;
+        Vec3f base = lbl_802B0FF4;
         if (i == 0) {
             entry->value_10 = 0;
         } else {
@@ -6279,11 +6259,11 @@ void smoke_emitter_setup(Fn800AC728Owner *owner, Fn800AC728Record *record)
 
 /* --- 0x800ACBC8: smoke emitter task --- */
 
-#define CONTAINER(owner) ((Container_800ACBC8 *)HOST((owner)->container_1C8))
+#define CONTAINER(owner) ((SmokeEmitterTaskContainer *)HOST((owner)->container_1C8))
 
 #define SETTINGS(owner) ((Settings *)HOST(CONTAINER(owner)->settings_10))
 
-#define RESOURCE_800ACBC8(owner) ((Resource_800A816C *)HOST((owner)->resource_100))
+#define RESOURCE_800ACBC8(owner) ((ParticleEffectTaskResource *)HOST((owner)->resource_100))
 
 #define HOLDER(owner) ((Holder7C *)HOST((owner)->holder_260))
 
@@ -6324,7 +6304,7 @@ void smoke_emitter_setup(Fn800AC728Owner *owner, Fn800AC728Record *record)
 static inline void release_allocation(void *allocation) {
     if (allocation != 0) arena_free_list0(allocation);
 }
-static inline void clear_slots(Owner_800ACBC8 *owner) {
+static inline void clear_slots(SmokeEmitterTaskOwner *owner) {
     if (owner->link_25C != 0) {
         arena_free_list0(HOST(owner->link_25C));
         owner->link_25C = 0;
@@ -6338,7 +6318,7 @@ static inline void clear_slots(Owner_800ACBC8 *owner) {
  * for every slot whose countdown reached zero), states 3/0xFF release
  * everything and state 4 waits for the frame threshold.
  */
-void smoke_emitter_task(Task_800ACBC8 *task) {
+void smoke_emitter_task(SmokeEmitterTaskTask *task) {
     Holder7C *child_holder;
     RecordTask *record_task;
     f32 saved_x;
@@ -6348,8 +6328,8 @@ void smoke_emitter_task(Task_800ACBC8 *task) {
     u32 saved_48;
     u32 saved_4C;
     SpawnSlot *spawn_slot;
-    Owner_800ACBC8 *owner;
-    Task_800ACBC8 *child;
+    SmokeEmitterTaskOwner *owner;
+    SmokeEmitterTaskTask *child;
     SpawnSlot *slots;
     Holder7C *holder;
     s32 spawn_index;
@@ -6478,7 +6458,7 @@ void smoke_emitter_task(Task_800ACBC8 *task) {
                 child->value_20 = -200.0f;
                 if (SETTINGS(owner)->optional_mode_050 == 1) {
                     f32 scale = SETTINGS(owner)->scale_048;
-                    Vec3 base = lbl_802B0FE8;
+                    Vec3f base = lbl_802B0FE8;
                     s32 angle = (s32)(360.0f *
                                       ((1.0f / 32768.0f) * (f32)game_rand()));
                     point_on_horizontal_circle(&spawn_slot->offset_00, &base, scale, angle);
@@ -6546,12 +6526,12 @@ void smoke_emitter_task(Task_800ACBC8 *task) {
 
 /* Route callback slot 13 of the particle burst task (particle_burst_emitter_task): loads
  * owner +0x1FC from input word +0x6C (0xFFFF when zero) and sets state 1. */
-void particle_burst_callback13(Fn800AD300Obj *obj) {
-    Fn800AD300Owner *owner = obj->owner_24;
+void particle_burst_callback13(ParticleBurstCallback13Obj *obj) {
+    ParticleBurstCallback13Owner *owner = obj->owner_24;
     unsigned int value = (unsigned int)-1;
     unsigned int next;
 
-    if ((next = ((Fn800AD300Leaf *)skies_host_address(((Fn800AD300Mid *)skies_host_address(owner->mid_1c8))->leaf_10))->value_6c) != 0) {
+    if ((next = ((ParticleBurstCallback13Leaf *)skies_host_address(((ParticleBurstCallback13Mid *)skies_host_address(owner->mid_1c8))->leaf_10))->value_6c) != 0) {
         value = next;
     }
 
@@ -6590,27 +6570,27 @@ void particle_burst_callback13(Fn800AD300Obj *obj) {
  * other slots count down.
  */
 
-void particle_burst_spawn_children(Owner_800AD330 *owner)
+void particle_burst_spawn_children(ParticleBurstSpawnChildrenOwner *owner)
 {
     float matrix[4][4];
-    Vec3_800AD330 point;
-    Task_800AD330 *child;
-    Entry_800AD330 *entry;
-    Task_800AD330 *emitter;
-    Entry_800AD330 *base;
+    Vec3f point;
+    ParticleBurstSpawnChildrenTask *child;
+    ParticleBurstSpawnChildrenEntry *entry;
+    ParticleBurstSpawnChildrenTask *emitter;
+    ParticleBurstSpawnChildrenEntry *base;
     Effect *effect;
     int i;
 
     i = 0;
     if (owner->attachment != 0) {
-        emitter = (Task_800AD330 *)HOST(((Attachment *)HOST(owner->attachment))->task);
+        emitter = (ParticleBurstSpawnChildrenTask *)HOST(((Attachment *)HOST(owner->attachment))->task);
     } else {
         return;
     }
     if (emitter == 0) {
         return;
     }
-    base = (Entry_800AD330 *)HOST(emitter->data->resource);
+    base = (ParticleBurstSpawnChildrenEntry *)HOST(emitter->data->resource);
     effect = EFFECT(emitter->data);
     if (emitter->state != 1) {
         entry = base;
@@ -6661,7 +6641,7 @@ void particle_burst_spawn_children(Owner_800AD330 *owner)
  * Side effects: writes the destination; draws random numbers.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void particle_burst_state_copy_jittered(Fn800AD588State *src, Fn800AD588State *dst) {
+void particle_burst_state_copy_jittered(ParticleBurstStateCopyJitteredState *src, ParticleBurstStateCopyJitteredState *dst) {
     dst->field_24 = src->field_24;
     dst->field_28 = src->field_28;
     dst->field_2c = src->field_2c;
@@ -6694,7 +6674,7 @@ void particle_burst_state_copy_jittered(Fn800AD588State *src, Fn800AD588State *d
 /* --- 0x800AD6D8: set up a particle burst emitter and its spawn record --- */
 
 #define INPUT_800AD6D8(owner) \
-    ((Fn800AD6D8Input *)HOST(((Fn800AB280Mid *)HOST((owner)->mid_1C8))->input_10))
+    ((ParticleBurstEmitterSetupInput *)HOST(((TrailBurstEmitterTaskMid *)HOST((owner)->mid_1C8))->input_10))
 
 /*
  * Departure from the decomp: the owner (a 0x270-byte actor payload) keeps its retail layout, so
@@ -6718,9 +6698,9 @@ void particle_burst_state_copy_jittered(Fn800AD588State *src, Fn800AD588State *d
  * random angles (mode 1).
  */
 
-void particle_burst_emitter_setup(Fn800AD6D8Owner *owner, Fn800AD6D8Record *record) {
+void particle_burst_emitter_setup(ParticleBurstEmitterSetupOwner *owner, ParticleBurstEmitterSetupRecord *record) {
     f32 scale = INPUT_800AD6D8(owner)->scale_24;
-    Fn800AC728Entry *entries;
+    SmokeEmitterSetupEntry *entries;
     s32 mode;
     s32 i;
     s32 angle;
@@ -6729,7 +6709,7 @@ void particle_burst_emitter_setup(Fn800AD6D8Owner *owner, Fn800AD6D8Record *reco
     if (owner->count_22C != 0) {
         owner->entries_25C = GUEST(arena_allocate_counted_list0(1, owner->count_22C * 0x18));
     }
-    entries = (Fn800AC728Entry *)HOST(owner->entries_25C);
+    entries = (SmokeEmitterSetupEntry *)HOST(owner->entries_25C);
     mode = INPUT_800AD6D8(owner)->mode_2C;
     owner->value_258 = INPUT_800AD6D8(owner)->value_30;
     owner->value_22E = INPUT_800AD6D8(owner)->value_5C;
@@ -6771,7 +6751,7 @@ void particle_burst_emitter_setup(Fn800AD6D8Owner *owner, Fn800AD6D8Record *reco
     owner->active_1FB = 0;
     owner->pending_1FA = 0;
     for (i = 0, angle = 0; i < owner->count_22C; i++) {
-        Vec3 base = (*(Vec3 *)&lbl_802B0FD0);
+        Vec3f base = (*(Vec3f *)&lbl_802B0FD0);
         entries[i].value_10 = (s32)((f32)owner->value_230 * (3.0517578125e-05f * (f32)game_rand()));
         if (mode == 1) {
             point_on_horizontal_circle(&entries[i], &base, scale, (s32)(360.0f * (3.0517578125e-05f * (f32)game_rand())));
@@ -6784,11 +6764,11 @@ void particle_burst_emitter_setup(Fn800AD6D8Owner *owner, Fn800AD6D8Record *reco
 
 /* --- 0x800ADA60: particle burst emitter task --- */
 
-#define MID_800ADA60(owner) ((Fn800AB280Mid *)HOST((owner)->mid_1C8))
+#define MID_800ADA60(owner) ((TrailBurstEmitterTaskMid *)HOST((owner)->mid_1C8))
 
-#define INPUT_800ADA60(owner) ((Fn800ADA60Input *)HOST(MID_800ADA60(owner)->input_10))
+#define INPUT_800ADA60(owner) ((ParticleBurstEmitterTaskInput *)HOST(MID_800ADA60(owner)->input_10))
 
-#define RECORD(owner) ((Fn800ADA60Record *)HOST((owner)->record_260))
+#define RECORD(owner) ((ParticleBurstEmitterTaskRecord *)HOST((owner)->record_260))
 
 /*
  * Departure from the decomp: the owner and
@@ -6816,12 +6796,12 @@ void particle_burst_emitter_setup(Fn800AD6D8Owner *owner, Fn800AD6D8Record *reco
  * task. Every pass ends in effect_particles_run(link).
  */
 
-static inline void fn_800ADA60_spawn(Fn800ADA60Object *self, Fn800ADA60Owner *owner, Fn800ADA60Entry *entry, Fn800ADA60Record *record)
+static inline void fn_800ADA60_spawn(ParticleBurstEmitterTaskObject *self, ParticleBurstEmitterTaskOwner *owner, ParticleBurstEmitterTaskEntry *entry, ParticleBurstEmitterTaskRecord *record)
 {
     u32 rotation_z;
     u32 rotation_y;
     u32 rotation_x;
-    Fn800ADA60Object *child;
+    ParticleBurstEmitterTaskObject *child;
     f32 z;
     f32 y;
     f32 x;
@@ -6855,9 +6835,9 @@ static inline void fn_800ADA60_spawn(Fn800ADA60Object *self, Fn800ADA60Owner *ow
     owner->rotation_4C = rotation_z;
 }
 
-void particle_burst_emitter_task(Fn800ADA60Object *self)
+void particle_burst_emitter_task(ParticleBurstEmitterTaskObject *self)
 {
-    Fn800ADA60Owner *owner = self->owner_24;
+    ParticleBurstEmitterTaskOwner *owner = self->owner_24;
 
     owner->field_172 = 0;
     owner->field_170 = 0;
@@ -6869,7 +6849,7 @@ void particle_burst_emitter_task(Fn800ADA60Object *self)
     }
     switch (self->state_19) {
     case 0: {
-        Fn800ADA60Record *record;
+        ParticleBurstEmitterTaskRecord *record;
         self->kind_1B = 0xFA;
         owner->field_26C = 1;
         if (INPUT_800ADA60(owner)->frame_00 < 0x1C) {
@@ -6883,7 +6863,7 @@ void particle_burst_emitter_task(Fn800ADA60Object *self)
         script_handler_install(owner, 0, particle_burst_spawn_children);
         script_handler_install(owner, 0xD, particle_burst_callback13);
         if (owner->record_task_1D8 != 0) {
-            ((Fn800AC474RecordTask *)HOST(owner->record_task_1D8))->field_1A0 = 0;
+            ((GeometryParticleEmitterTaskRecordTask *)HOST(owner->record_task_1D8))->field_1A0 = 0;
         }
         self->state_19 = 1;
         /* fallthrough */
@@ -6894,8 +6874,8 @@ void particle_burst_emitter_task(Fn800ADA60Object *self)
         }
         break;
     case 2: {
-        Fn800ADA60Entry *entry = (Fn800ADA60Entry *)HOST(owner->entries_25C);
-        Fn800ADA60Record *record = RECORD(owner);
+        ParticleBurstEmitterTaskEntry *entry = (ParticleBurstEmitterTaskEntry *)HOST(owner->entries_25C);
+        ParticleBurstEmitterTaskRecord *record = RECORD(owner);
         if (owner->delay_1FC > 0) {
             owner->delay_1FC--;
         } else if (owner->delay_1FC == 0) {
@@ -6933,7 +6913,7 @@ void particle_burst_emitter_task(Fn800ADA60Object *self)
     }
     case 3:
     case 0xFF: {
-        Fn800ADA60Record *record;
+        ParticleBurstEmitterTaskRecord *record;
         actor_script_state_free(owner);
         record = RECORD(owner);
         if (owner->entries_25C != 0) {
@@ -6971,8 +6951,8 @@ void particle_burst_emitter_task(Fn800ADA60Object *self)
  * Side effects: writes the owner and link.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void effect_attach_update(Fn800ADED0Root *root, Fn800ADED0Child *child) {
-    Fn800ADED0Record *record = ((Fn800ADED0Record *)skies_host_address(((Fn800ADED0Container *)skies_host_address(root->container_1c8))->record_10));
+void effect_attach_update(FieldActor *root, EffectAttachUpdateChild *child) {
+    EffectAttachUpdateRecord *record = ((EffectAttachUpdateRecord *)skies_host_address(((EffectAttachUpdateContainer *)skies_host_address(root->input))->record_10));
     float absolute = __fabs((float)record->field_44);
     s32 value = (s32)absolute;
 
@@ -6982,12 +6962,12 @@ void effect_attach_update(Fn800ADED0Root *root, Fn800ADED0Child *child) {
         s32 state = child->state_178;
 
         if (state == 1 || state == 3) {
-            if (root->flag_1fa == 0) {
+            if (root->pending == 0) {
                 child->state_178 = 2;
                 attached_actor_pose(root);
             }
             child->state_178 = 0;
-            root->field_16c = 0;
+            root->enabled_16C = 0;
         }
     }
 }
@@ -7003,8 +6983,8 @@ void effect_attach_update(Fn800ADED0Root *root, Fn800ADED0Child *child) {
  * Side effects: writes the owner and link.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void effect_attach_apply_if_fixed(Fn800ADF98Owner *owner) {
-    Fn800ADED0Record *record = ((Fn800ADED0Record *)skies_host_address(((Fn800ADF98Container *)skies_host_address(owner->container))->record));
+void effect_attach_apply_if_fixed(FieldActor *owner) {
+    EffectAttachUpdateRecord *record = ((EffectAttachUpdateRecord *)skies_host_address(((EffectAttachApplyIfFixedContainer *)skies_host_address(owner->input))->record));
     float absolute = __fabs((float)record->field_44);
 
     if ((s32)absolute == 1) {
@@ -7014,14 +6994,14 @@ void effect_attach_apply_if_fixed(Fn800ADF98Owner *owner) {
 
 /* --- 0x800AE000: script-driven sound fade effect task --- */
 
-#define MID_800AE000(actor) ((Fn800AE000Mid *)HOST((actor)->mid_1C8))
+#define MID_800AE000(actor) ((SoundFadeEffectTaskMid *)HOST((actor)->mid_1C8))
 
-#define INPUT_800AE000(actor) ((Fn800AE000Input *)HOST(MID_800AE000(actor)->input_10))
+#define INPUT_800AE000(actor) ((SoundFadeEffectTaskInput *)HOST(MID_800AE000(actor)->input_10))
 
-#define LIST_800AE000(actor) ((Fn800AE000List *)HOST(MID_800AE000(actor)->list_1C))
+#define LIST_800AE000(actor) ((SoundFadeEffectTaskList *)HOST(MID_800AE000(actor)->list_1C))
 
 #define ROUTE_INPUT(route) \
-    ((Fn800AE000RouteInput *)HOST(((Fn800AB280Mid *)HOST((route)->mid_1C8))->input_10))
+    ((SoundFadeEffectTaskRouteInput *)HOST(((TrailBurstEmitterTaskMid *)HOST((route)->mid_1C8))->input_10))
 
 /*
  * Departure from the decomp: the
@@ -7043,14 +7023,14 @@ void effect_attach_apply_if_fixed(Fn800ADF98Owner *owner) {
  * 3/0xFF free the script state and the task.
  */
 
-void sound_fade_effect_task(Fn800AE000Object *self)
+void sound_fade_effect_task(SoundFadeEffectTaskObject *self)
 {
-    Fn800AE000Owner *owner = self->owner_24;
-    Fn800AE000Route *route;
-    Fn800AE000List *list;
-    Fn800AE000Entry *first;
-    Fn800AE000Entry *second;
-    Fn800AE000RouteInput *input;
+    SoundFadeEffectTaskOwner *owner = self->owner_24;
+    SoundFadeEffectTaskRoute *route;
+    SoundFadeEffectTaskList *list;
+    SoundFadeEffectTaskEntry *first;
+    SoundFadeEffectTaskEntry *second;
+    SoundFadeEffectTaskRouteInput *input;
     u32 first_length;
     u32 second_length;
     u32 duration;
@@ -7083,7 +7063,7 @@ void sound_fade_effect_task(Fn800AE000Object *self)
         break;
     case 2:
         script_actor_step(owner);
-        first = LIST_800AE000(owner)->count_00 > 0 ? (Fn800AE000Entry *)HOST(LIST_800AE000(owner)->first_04) : 0;
+        first = LIST_800AE000(owner)->count_00 > 0 ? (SoundFadeEffectTaskEntry *)HOST(LIST_800AE000(owner)->first_04) : 0;
         if (first == 0 || (LIST_800AE000(owner)->count_00 > 1 ? LIST_800AE000(owner)->second_08 : 0) == 0) {
             self->state_19 = 1;
             break;
@@ -7096,9 +7076,9 @@ void sound_fade_effect_task(Fn800AE000Object *self)
             camera_request_set_opt1000_values_scalar(owner->identifier_17A, rate, 0);
             camera_request_set_opt2000_values_scalar(owner->identifier_17A, rate, 1);
             list = LIST_800AE000(owner);
-            first = list->count_00 > 0 ? (Fn800AE000Entry *)HOST(list->first_04) : 0;
+            first = list->count_00 > 0 ? (SoundFadeEffectTaskEntry *)HOST(list->first_04) : 0;
             first_length = first->length_04;
-            second = list->count_00 > 1 ? (Fn800AE000Entry *)HOST(list->second_08) : 0;
+            second = list->count_00 > 1 ? (SoundFadeEffectTaskEntry *)HOST(list->second_08) : 0;
             second_length = second->length_04;
             input = ROUTE_INPUT(route);
             duration = input->count_00 > 9 ? input->duration_28 : 0;

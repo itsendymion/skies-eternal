@@ -76,6 +76,15 @@ switch from perspective to orthographic, or at `GXCopyDisp` for a frame with no 
 presets load a projection only when it changes, so a frame starts in the projection the
 last one ended with. Offscreen passes (the battle-intro swirl's capture) are never inked.
 
+The pass waits for the frame's first draw under a perspective projection, as the real
+clouds and god rays do, not just a perspective projection being loaded. Nasrad's upper
+city starts a frame with a 2D quad before any 3D (the projection left over from the last
+frame is perspective, so the frame "had 3D" from its first switch): the ink ran on the
+empty frame at that switch, the scene was drawn over it, and those frames (5200 and 5480
+of the session 30 replay) had no outlines at all. Found by the painterly prototype's
+captures (branch claude/project-thread-tybruk), which missed the same frames and the
+Dark Rift's; a trace of frame 5200 showed the pass running before the scene.
+
 A post pass that copies the frame and draws it back runs before its first switch to 2D,
 so the pass also runs before a colour `GXCopyTex` of the whole frame (90% of the EFB
 or more; `skies_cel_shade_before_copy`, called from GXCopyTex's adapter in

@@ -13,6 +13,9 @@
 #include "widescreen_pin.h" /* skies: --widescreen edge pins */
 #include "main_mode.h"
 #include "pad_record.h"
+#include "vec3f.h"
+#include "camera_view.h"
+#include "sprite.h"
 
 typedef signed int s32;
 
@@ -23,143 +26,129 @@ typedef float f32;
 typedef unsigned short u16;
 typedef signed short s16;
 
-typedef struct Fn80228C50Slot {
+typedef struct TitleMovieStateAdvanceOrLeaveSlot {
     u32 flags_00;
     u8 pad_04[0x30];
     f32 value_34;
     u8 pad_38[0x18];
-} Fn80228C50Slot;
+} TitleMovieStateAdvanceOrLeaveSlot;
 
-typedef struct Fn80228C50Holder {
+typedef struct TitleMovieStateAdvanceOrLeaveHolder {
     u8 pad_00[0x20];
     GuestPtr resource_20;
-} Fn80228C50Holder;
+} TitleMovieStateAdvanceOrLeaveHolder;
 
-typedef struct Fn80228C50Owner {
+typedef struct TitleMovieStateAdvanceOrLeaveOwner {
     u8 pad_00[4];
     GuestPtr holder_04;
-} Fn80228C50Owner;
+} TitleMovieStateAdvanceOrLeaveOwner;
 
-typedef struct Fn80228C50MainState {
+typedef struct TitleMovieStateAdvanceOrLeaveMainState {
     u8 pad_000[0x18];
     s8 kind_18;
     u8 pad_019[0x10F];
-    Fn80228C50Slot slots_128[5];
+    TitleMovieStateAdvanceOrLeaveSlot slots_128[5];
     u8 pad_2B8[0xA4];
-    Fn80228C50Owner *owner_35C;
-} Fn80228C50MainState;
+    TitleMovieStateAdvanceOrLeaveOwner *owner_35C;
+} TitleMovieStateAdvanceOrLeaveMainState;
 
-typedef struct Fn80228E00Resource {
+typedef struct TitleMovieStateRunMenuResource {
     u8 pad_00[0x20];
     GuestPtr field_20;
-} Fn80228E00Resource;
+} TitleMovieStateRunMenuResource;
 
-typedef struct Fn80228E00Holder {
+typedef struct TitleMovieStateRunMenuHolder {
     u8 pad_00[4];
     GuestPtr resource;
-} Fn80228E00Holder;
+} TitleMovieStateRunMenuHolder;
 
-typedef struct Fn80228E00Slot {
+typedef struct TitleMovieStateRunMenuSlot {
     u8 pad_00[0x34];
     f32 value_34;
     u8 pad_38[0x18];
-} Fn80228E00Slot;
+} TitleMovieStateRunMenuSlot;
 
-typedef struct Fn80228E00Root {
+typedef struct TitleMovieStateRunMenuRoot {
     u8 pad_00[0x18];
     s8 result_18;
     u8 pad_19[0xF3];
     u32 field_10C;
     u8 pad_110[0x18];
-    Fn80228E00Slot slots_128[5];
+    TitleMovieStateRunMenuSlot slots_128[5];
     u8 pad_2B8[0xA4];
-    Fn80228E00Holder *holder;
-} Fn80228E00Root;
+    TitleMovieStateRunMenuHolder *holder;
+} TitleMovieStateRunMenuRoot;
 
-typedef struct Fn80229124Holder {
+typedef struct TitleMovieStateFadeListHolder {
     u8 pad_00[4];
     GuestPtr resource_04;
-} Fn80229124Holder;
+} TitleMovieStateFadeListHolder;
 
-typedef struct Fn80229124Root {
+typedef struct TitleMovieStateFadeListRoot {
     u8 pad_000[0x18];
     u8 state_18;
     u8 pad_019[0x10F];
-    Fn80228C50Slot slots_128[5];
+    TitleMovieStateAdvanceOrLeaveSlot slots_128[5];
     u8 pad_2B8[0xA4];
-    Fn80229124Holder *holder_35C;
-} Fn80229124Root;
+    TitleMovieStateFadeListHolder *holder_35C;
+} TitleMovieStateFadeListRoot;
 
-typedef struct Fn80229124List {
+typedef struct TitleMovieStateFadeListList {
     u8 pad_00[0x1C];
-} Fn80229124List;
+} TitleMovieStateFadeListList;
 
-typedef struct Fn80229124Screen {
+typedef struct TitleMovieStateFadeListScreen {
     u8 pad_000[0x138];
-    Fn80229124List list_138;
+    TitleMovieStateFadeListList list_138;
     u8 pad_154[0xD4];
-    Fn80229124List list_228;
+    TitleMovieStateFadeListList list_228;
     u8 pad_244[0x2B4];
-    Fn80229124List list_4F8;
-} Fn80229124Screen;
+    TitleMovieStateFadeListList list_4F8;
+} TitleMovieStateFadeListScreen;
 
-typedef struct Fn802293E0Root {
+typedef struct TitleMovieStateRestartMusicRoot {
     u8 pad_000[0x18];
     u8 pad_018[0x110];
-    Fn80228C50Slot slots_128[5];
+    TitleMovieStateAdvanceOrLeaveSlot slots_128[5];
     u8 pad_2B8[0xA4];
-    Fn80229124Holder *holder_35C;
-} Fn802293E0Root;
+    TitleMovieStateFadeListHolder *holder_35C;
+} TitleMovieStateRestartMusicRoot;
 
-typedef struct Fn802295D0Root {
+typedef struct TitleStartFadeListRoot {
     u8 pad_000[0x128];
-    Fn80228C50Slot slots_128[5];
+    TitleMovieStateAdvanceOrLeaveSlot slots_128[5];
     u8 pad_2B8[0xA4];
-    Fn80229124Holder *holder_35C;
-} Fn802295D0Root;
+    TitleMovieStateFadeListHolder *holder_35C;
+} TitleStartFadeListRoot;
 
-typedef struct Fn802295D0List {
+typedef struct TitleStartFadeListList {
     u8 pad_00[0x14];
     f32 limit_14;
-} Fn802295D0List;
+} TitleStartFadeListList;
 
-typedef struct Fn8022975CResource {
+typedef struct TitleSubmitSpriteResource {
     char pad_00[0x20];
     GuestPtr field_20;
-} Fn8022975CResource;
+} TitleSubmitSpriteResource;
 
-typedef struct Fn8022975CHolder {
+typedef struct TitleSubmitSpriteHolder {
     char pad_00[0x4];
     GuestPtr resource;
-} Fn8022975CHolder;
+} TitleSubmitSpriteHolder;
 
-typedef struct Fn8022975CRoot {
+typedef struct TitleSubmitSpriteRoot {
     char pad_00[0x35c];
-    Fn8022975CHolder *holder;
-} Fn8022975CRoot;
+    TitleSubmitSpriteHolder *holder;
+} TitleSubmitSpriteRoot;
 
-typedef struct Fn802297C4Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn802297C4Vec3;
-
-typedef struct Fn802297C4Color {
+typedef struct TitleDrawCycleSceneColor {
     f32 r;
     f32 g;
     f32 b;
     f32 a;
-} Fn802297C4Color;
+} TitleDrawCycleSceneColor;
 
-typedef struct Fn802297C4Camera {
-    Fn802297C4Vec3 origin_00;
-    Fn802297C4Vec3 offset_0C;
-    s16 angle_18;
-    s16 sound_1A;
-    u32 mode_1C;
-} Fn802297C4Camera;
-
-typedef struct Fn802297C4VectorTween {
+typedef struct TitleDrawCycleSceneVectorTween {
     u32 active;
     f32 start[4];
     f32 end[4];
@@ -168,9 +157,9 @@ typedef struct Fn802297C4VectorTween {
     u32 duration;
     u32 elapsed;
     s32 delay;
-} Fn802297C4VectorTween;
+} TitleDrawCycleSceneVectorTween;
 
-typedef struct Fn802297C4ScalarTween {
+typedef struct TitleDrawCycleSceneScalarTween {
     u32 active;
     f32 start;
     u8 pad_08[0xC];
@@ -183,64 +172,64 @@ typedef struct Fn802297C4ScalarTween {
     u32 duration;
     u32 elapsed;
     s32 delay;
-} Fn802297C4ScalarTween;
+} TitleDrawCycleSceneScalarTween;
 
-typedef struct Fn802297C4TweenPair {
-    Fn802297C4VectorTween vector;
-    Fn802297C4ScalarTween scalar;
-} Fn802297C4TweenPair;
+typedef struct TitleDrawCycleSceneTweenPair {
+    TitleDrawCycleSceneVectorTween vector;
+    TitleDrawCycleSceneScalarTween scalar;
+} TitleDrawCycleSceneTweenPair;
 
-typedef struct Fn802297C4Mesh {
+typedef struct TitleDrawCycleSceneMesh {
     u8 pad_00[8];
     u8 data_08[1];
-} Fn802297C4Mesh;
+} TitleDrawCycleSceneMesh;
 
-typedef struct Fn802297C4Model {
+typedef struct TitleDrawCycleSceneModel {
     GuestPtr mesh_00;
     u8 pad_04[4];
     u8 texture_08[1];
-} Fn802297C4Model;
+} TitleDrawCycleSceneModel;
 
-typedef struct Fn802297C4ModelHolder {
+typedef struct TitleDrawCycleSceneModelHolder {
     u8 pad_00[4];
     GuestPtr model_04;
-} Fn802297C4ModelHolder;
+} TitleDrawCycleSceneModelHolder;
 
-typedef struct Fn802297C4Entry {
+typedef struct TitleDrawCycleSceneEntry {
     u8 pad_00[0x14];
     GuestPtr holder_14;
     u8 pad_18[0x2C];
-    Fn802297C4Vec3 position_44;
+    Vec3f position_44;
     u8 pad_50[0x18];
-} Fn802297C4Entry;
+} TitleDrawCycleSceneEntry;
 
-typedef struct Fn802297C4EntryTable {
+typedef struct TitleDrawCycleSceneEntryTable {
     u8 pad_00[4];
     GuestPtr entries_04;
-} Fn802297C4EntryTable;
+} TitleDrawCycleSceneEntryTable;
 
-typedef struct Fn802297C4Placement {
-    Fn802297C4Vec3 rotation_00;
-    Fn802297C4Vec3 position_0C;
+typedef struct TitleDrawCycleScenePlacement {
+    Vec3f rotation_00;
+    Vec3f position_0C;
     u8 pad_18[4];
-} Fn802297C4Placement;
+} TitleDrawCycleScenePlacement;
 
-typedef struct Fn802297C4Root {
+typedef struct TitleDrawCycleSceneRoot {
     u8 pad_000[0x40];
-    Fn802297C4Placement placements_040[3];
+    TitleDrawCycleScenePlacement placements_040[3];
     u8 pad_094[0x34];
-    Fn802297C4Vec3 eye_0C8;
+    Vec3f eye_0C8;
     f32 zoom_0D4;
     f32 lift_0D8;
-    Fn802297C4Vec3 target_0DC;
+    Vec3f target_0DC;
     u8 pad_0E8[0xE];
     u16 selected_0F6;
     u8 kinds_0F8[8];
     f32 fade_100;
     u8 pad_104[0x1B4];
-    Fn802297C4TweenPair tweens_2B8;
-    Fn802297C4EntryTable *table_358;
-} Fn802297C4Root;
+    TitleDrawCycleSceneTweenPair tweens_2B8;
+    TitleDrawCycleSceneEntryTable *table_358;
+} TitleDrawCycleSceneRoot;
 
 typedef struct ScalarTween {
     u32 active;
@@ -260,7 +249,7 @@ typedef struct ScalarTween {
 } ScalarTween;
 
 typedef struct TweenPair {
-    Fn802297C4VectorTween vector;
+    TitleDrawCycleSceneVectorTween vector;
     ScalarTween scalar;
 } TweenPair;
 
@@ -277,37 +266,32 @@ typedef struct CycleState {
     TweenPair tweens;
 } CycleState;
 
-typedef struct Fn80229D74ModelOwner {
+typedef struct TitleScreenTeardownModelOwner {
     u8 pad_00[0x20];
     GuestPtr model_20;
-} Fn80229D74ModelOwner;
+} TitleScreenTeardownModelOwner;
 
-typedef struct Fn80229D74Resource {
+typedef struct TitleScreenTeardownResource {
     u8 pad_00[0x04];
     GuestPtr field_04;
-} Fn80229D74Resource;
+} TitleScreenTeardownResource;
 
-typedef struct Fn80229D74ArrayEntry {
+typedef struct TitleScreenTeardownArrayEntry {
     u8 pad_00[0x14];
     GuestPtr resource_14;
     u8 pad_18[0x50];
-} Fn80229D74ArrayEntry;
+} TitleScreenTeardownArrayEntry;
 
-typedef struct Fn80229D74MainState {
+typedef struct TitleScreenTeardownMainState {
     u8 pad_00[0x358];
-    Fn80229D74Resource *list_358;
-    Fn80229D74Resource *single_35c;
-} Fn80229D74MainState;
+    TitleScreenTeardownResource *list_358;
+    TitleScreenTeardownResource *single_35c;
+} TitleScreenTeardownMainState;
 
 typedef struct TextureOwner {
     u8 pad_00[0x20];
     GuestPtr textures_20;
 } TextureOwner;
-
-typedef struct SingleResource {
-    u8 pad_00[4];
-    GuestPtr owner_04;
-} SingleResource;
 
 typedef struct Model {
     GuestPtr mesh_00;
@@ -323,7 +307,7 @@ typedef struct Entry {
 
 typedef struct TitleScene {
     u8 pad_00[4];
-    Fn802297C4Placement placements_04[3];
+    TitleDrawCycleScenePlacement placements_04[3];
     u8 pad_58[0x34];
 } TitleScene;
 
@@ -343,8 +327,8 @@ typedef struct TitleCycle {
 } TitleCycle;
 
 typedef struct TitleAnimation {
-    Fn802297C4ScalarTween slots[5];
-    Fn802297C4TweenPair tweens;
+    TitleDrawCycleSceneScalarTween slots[5];
+    TitleDrawCycleSceneTweenPair tweens;
 } TitleAnimation;
 
 typedef struct TitleState {
@@ -361,53 +345,53 @@ typedef struct TitleState {
     s8 page_38;
     u8 pad_39[3];
     TitleScene scene_3C;
-    Fn802297C4Vec3 eye_C8;
+    Vec3f eye_C8;
     f32 zoom_D4;
     f32 lift_D8;
-    Fn802297C4Vec3 target_DC;
-    Fn802297C4Vec3 scale_E8;
+    Vec3f target_DC;
+    Vec3f scale_E8;
     TitleCycle cycle_F4;
     TitleAnimation animation_128;
-    Fn802297C4EntryTable *table_358;
-    SingleResource *single_35C;
+    TitleDrawCycleSceneEntryTable *table_358;
+    SpriteModel *single_35C;
 } TitleState;
 
-typedef struct Inner8022A2E4 {
+typedef struct TitleReleaseBootModelsInner {
     char pad_00[0x20];
     GuestPtr value_20;
-} Inner8022A2E4;
+} TitleReleaseBootModelsInner;
 
-typedef struct Object8022A2E4 {
+typedef struct TitleReleaseBootModelsObject {
     char pad_00[4];
     GuestPtr inner_04;
-} Object8022A2E4;
+} TitleReleaseBootModelsObject;
 
-typedef struct Fn8022A38CResource {
+typedef struct TitleBootScreenWaitLoadResource {
     u8 pad_00[0x04];
     GuestPtr owner_04;
-} Fn8022A38CResource;
+} TitleBootScreenWaitLoadResource;
 
-typedef struct Fn8022A38CTransform {
+typedef struct TitleBootScreenWaitLoadTransform {
     u8 pad_00[0x14];
     f32 field_14;
-} Fn8022A38CTransform;
+} TitleBootScreenWaitLoadTransform;
 
-_Static_assert(sizeof(Fn80228C50Holder) == 0x24, "the model record's texture list word is at +0x20");
-_Static_assert(sizeof(Fn80228C50Owner) == 8, "the model file's record word is at +0x4");
-_Static_assert(sizeof(Fn80228E00Resource) == 0x24, "the model record's texture list word is at +0x20");
-_Static_assert(sizeof(Fn80228E00Holder) == 8, "the model file's record word is at +0x4");
-_Static_assert(sizeof(Fn80229124Holder) == 8, "the model file's record word is at +0x4");
-_Static_assert(sizeof(Fn8022975CResource) == 0x24, "the model record's texture list word is at +0x20");
-_Static_assert(sizeof(Fn8022975CHolder) == 8, "the model file's record word is at +0x4");
-_Static_assert(sizeof(Fn802297C4Entry) == 0x68, "model records are 0x68 bytes");
-_Static_assert(sizeof(Fn80229D74ModelOwner) == 0x24, "the model record's texture list word is at +0x20");
-_Static_assert(sizeof(Fn80229D74Resource) == 8, "the record word and the first list item are at +0x4");
-_Static_assert(sizeof(Fn80229D74ArrayEntry) == 0x68, "model records are 0x68 bytes");
+_Static_assert(sizeof(TitleMovieStateAdvanceOrLeaveHolder) == 0x24, "the model record's texture list word is at +0x20");
+_Static_assert(sizeof(TitleMovieStateAdvanceOrLeaveOwner) == 8, "the model file's record word is at +0x4");
+_Static_assert(sizeof(TitleMovieStateRunMenuResource) == 0x24, "the model record's texture list word is at +0x20");
+_Static_assert(sizeof(TitleMovieStateRunMenuHolder) == 8, "the model file's record word is at +0x4");
+_Static_assert(sizeof(TitleMovieStateFadeListHolder) == 8, "the model file's record word is at +0x4");
+_Static_assert(sizeof(TitleSubmitSpriteResource) == 0x24, "the model record's texture list word is at +0x20");
+_Static_assert(sizeof(TitleSubmitSpriteHolder) == 8, "the model file's record word is at +0x4");
+_Static_assert(sizeof(TitleDrawCycleSceneEntry) == 0x68, "model records are 0x68 bytes");
+_Static_assert(sizeof(TitleScreenTeardownModelOwner) == 0x24, "the model record's texture list word is at +0x20");
+_Static_assert(sizeof(TitleScreenTeardownResource) == 8, "the record word and the first list item are at +0x4");
+_Static_assert(sizeof(TitleScreenTeardownArrayEntry) == 0x68, "model records are 0x68 bytes");
 _Static_assert(sizeof(TextureOwner) == 0x24, "the model record's texture list word is at +0x20");
 _Static_assert(sizeof(Entry) == 0x68, "model records are 0x68 bytes");
-_Static_assert(sizeof(Inner8022A2E4) == 0x24, "the model record's texture list word is at +0x20");
-_Static_assert(sizeof(Object8022A2E4) == 8, "the model file's record word is at +0x4");
-_Static_assert(sizeof(Fn8022A38CResource) == 8, "the model file's record word is at +0x4");
+_Static_assert(sizeof(TitleReleaseBootModelsInner) == 0x24, "the model record's texture list word is at +0x20");
+_Static_assert(sizeof(TitleReleaseBootModelsObject) == 8, "the model file's record word is at +0x4");
+_Static_assert(sizeof(TitleBootScreenWaitLoadResource) == 8, "the model file's record word is at +0x4");
 
 extern u8 lbl_802D96CC[];
 extern const char lbl_802D96D8[];
@@ -416,15 +400,15 @@ extern char lbl_802D9730[];
 extern char lbl_802D973C[];
 extern char lbl_802D9750[];
 extern u8 title_sprite_data[];
-extern Fn802295D0List lbl_802F8C50;
-extern Fn8022A38CTransform lbl_802F8FE8;
-extern Fn8022A38CTransform lbl_802F9038;
+extern TitleStartFadeListList lbl_802F8C50;
+extern TitleBootScreenWaitLoadTransform lbl_802F8FE8;
+extern TitleBootScreenWaitLoadTransform lbl_802F9038;
 extern char boot_screen_quad[];
 extern f32 lbl_802F915C[][5];
 extern void (*lbl_802F91AC[])(void);
 extern u8 field_persistent_state[];
 extern u32 event_flag_bits[];
-extern Fn802297C4Camera camera_view;
+extern CameraView camera_view;
 extern char lbl_803165A0[];
 extern float fog_near;
 extern float fog_far;
@@ -444,9 +428,9 @@ extern s32 lbl_8034783C;
 extern u32 lbl_80347840;
 extern u32 title_stream_start_tick;
 extern s32 lbl_80347848;
-extern Fn80228C50MainState *lbl_8034784C;
-extern Object8022A2E4 *lbl_80347850;
-extern Fn8022A38CResource* lbl_80347854;
+extern TitleMovieStateAdvanceOrLeaveMainState *lbl_8034784C;
+extern TitleReleaseBootModelsObject *lbl_80347850;
+extern TitleBootScreenWaitLoadResource* lbl_80347854;
 extern s32 lbl_80347858;
 extern float lbl_8034C6A0;
 
@@ -469,19 +453,19 @@ extern void render_flags_clear_extra(void);
 extern void render_flags_set_extra(int value);
 extern void disc_error_clear_latch(void);
 extern s32 disc_error_read_latch(void);
-extern void sprite_group_emit_to_ring_logo(void *text, f32 value0, f32 value1, f32 value2, f32 value3, s32 arg1, u32 arg2, f32 value4, f32 value5, void *resource);
+extern void sprite_group_emit_to_ring_logo(void *text, f32 value0, f32 value1, f32 value2, f32 value3, s32 arg1, u32 mode, f32 value4, f32 value5, void *resource);
 extern void controller_store_flag_word(s32 value);
-extern void stepped_values_advance_four(Fn80228C50Slot *slot);
-extern void stepped_values_start_four(Fn802297C4VectorTween *, u32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
-extern void stepped_values_start_one(Fn80228C50Slot *record, u32 duration, s32 delay, f32 first, f32 second);
+extern void stepped_values_advance_four(TitleMovieStateAdvanceOrLeaveSlot *slot);
+extern void stepped_values_start_four(TitleDrawCycleSceneVectorTween *, u32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
+extern void stepped_values_start_one(TitleMovieStateAdvanceOrLeaveSlot *record, u32 duration, s32 delay, f32 first, f32 second);
 extern void startup_task_make(void);
 extern s32 startup_sequence_result(void);
 extern void title_menu_request_end(void);
 extern void title_menu_make_task(void);
 extern s32 title_menu_choice(void);
 extern void scene_light_set_defaults(void);
-extern Fn802297C4EntryTable *model_file_load_and_relocate(const char *name);
-extern SingleResource *model_load_with_textures(const char *name);
+extern TitleDrawCycleSceneEntryTable *model_file_load_and_relocate(const char *name);
+extern SpriteModel *model_load_with_textures(const char *name);
 extern void boot_store_three_words(u32 red, u32 green, u32 blue);
 extern void main_mode_enter(s32 arg0);
 extern void* words_clear_block(void *dst, s32 size);
@@ -514,13 +498,13 @@ extern void camera_set_default_projection(void);
 extern void camera_reset_module(void);
 extern void light_bank1_to_view_space(void);
 extern void chunk_cpu_draw_tree_effect(void *mesh);
-extern void chunk_cpu_set_four_values(Fn802297C4Color *color);
+extern void chunk_cpu_set_four_values(TitleDrawCycleSceneColor *color);
 extern void chunk_cpu_set_forced_strip_flags(s32 first, s32 second);
 extern void chunk_cpu_set_control_flags(s32 value);
 extern void light_bank2_to_view_space(void);
 extern void render_camera_clear_view_slot(void);
 extern void render_camera_set_defaults(char* arg0);
-extern void primitive_coloured_strip_2d(char* arg0, s32 arg1, s32 arg2);
+extern void primitive_coloured_strip_2d(char* vertices, s32 arg1, s32 arg2);
 extern void render_matrix_rotate_zyx(void *matrix, s32 x, s32 y, s32 z);
 extern void render_matrix_scale(s32 matrix, f32 x, f32 y, f32 z);
 extern void render_matrix_translate(void *matrix, f32 x, f32 y, f32 z);
@@ -701,20 +685,20 @@ static inline void update_items(void)
 static inline void draw_panels(void)
 {
     u8 *table = title_sprite_data;
-    Fn80228C50Slot *slots;
+    TitleMovieStateAdvanceOrLeaveSlot *slots;
     int skies_pin;
 
     title_draw_cycle_scene();
     slots = lbl_8034784C->slots_128;
     update_items();
     sprite_group_emit_to_ring_logo(table + 0x138, 1.0f, 1.0f, 99.99f, 0.0f, 0, 0,
-                1.0f, slots[0].value_34, HOST(((Fn80228C50Holder *)HOST(lbl_8034784C->owner_35C->holder_04))->resource_20));
+                1.0f, slots[0].value_34, HOST(((TitleMovieStateAdvanceOrLeaveHolder *)HOST(lbl_8034784C->owner_35C->holder_04))->resource_20));
     /* skies: --widescreen, the copyright line goes to the wide frame's bottom right. Retail
      * then draws a third list, +0x4F8 ("Licensed by Nintendo"); the port leaves it out
      * (docs/title-logo.md). */
     skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT);
     sprite_group_emit_to_ring_logo(table + 0x228, 1.0f, 1.0f, 100.04f, 0.0f, 0, 0,
-                1.0f, slots[4].value_34, HOST(((Fn80228C50Holder *)HOST(lbl_8034784C->owner_35C->holder_04))->resource_20));
+                1.0f, slots[4].value_34, HOST(((TitleMovieStateAdvanceOrLeaveHolder *)HOST(lbl_8034784C->owner_35C->holder_04))->resource_20));
     skies_widescreen_pin(skies_pin);
 }
 
@@ -780,24 +764,24 @@ void title_movie_state_advance_or_leave(void)
 
 static inline void draw_panels_80228E00(void) {
     u8 *base;
-    Fn80228E00Slot *slots;
+    TitleMovieStateRunMenuSlot *slots;
     int skies_pin;
 
     base = title_sprite_data;
     title_draw_cycle_scene();
-    slots = (*(Fn80228E00Root * *)&lbl_8034784C)->slots_128;
+    slots = (*(TitleMovieStateRunMenuRoot * *)&lbl_8034784C)->slots_128;
     update_items();
 
     sprite_group_emit_to_ring_logo(base + 0x138, 1.0f, 1.0f, 99.99f, 0.0f,
                 0, 0, 1.0f, slots[0].value_34,
-                HOST(((Fn80228E00Resource *)HOST((*(Fn80228E00Root * *)&lbl_8034784C)->holder->resource))->field_20));
+                HOST(((TitleMovieStateRunMenuResource *)HOST((*(TitleMovieStateRunMenuRoot * *)&lbl_8034784C)->holder->resource))->field_20));
     /* skies: --widescreen, the copyright line goes to the wide frame's bottom right. Retail
      * then draws a third list, +0x4F8 ("Licensed by Nintendo"); the port leaves it out
      * (docs/title-logo.md). */
     skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT);
     sprite_group_emit_to_ring_logo(base + 0x228, 1.0f, 1.0f, 100.04f, 0.0f,
                 0, 0, 1.0f, slots[4].value_34,
-                HOST(((Fn80228E00Resource *)HOST((*(Fn80228E00Root * *)&lbl_8034784C)->holder->resource))->field_20));
+                HOST(((TitleMovieStateRunMenuResource *)HOST((*(TitleMovieStateRunMenuRoot * *)&lbl_8034784C)->holder->resource))->field_20));
     skies_widescreen_pin(skies_pin);
 
 }
@@ -842,7 +826,7 @@ void title_movie_state_run_menu(void) {
         task_run_scheduler_pass();
         task_run_scheduler_pass();
         task_run_scheduler_pass();
-        (*(Fn80228E00Root * *)&lbl_8034784C)->result_18 = 0x77;
+        (*(TitleMovieStateRunMenuRoot * *)&lbl_8034784C)->result_18 = 0x77;
         return;
     }
 
@@ -864,7 +848,7 @@ void title_movie_state_run_menu(void) {
     }
 
     result = (s8)title_menu_choice();
-    (*(Fn80228E00Root * *)&lbl_8034784C)->result_18 = result;
+    (*(TitleMovieStateRunMenuRoot * *)&lbl_8034784C)->result_18 = result;
     if (result >= 0) {
         main_mode_states[MAIN_MODE_TITLE] = 0xD;
         fade_clear_now();
@@ -877,8 +861,8 @@ void title_movie_state_run_menu(void) {
         if (ready != 0) {
             sound_handle_stop_fading(title_stream_handle, 0x1A);
         }
-    } else if ((*(Fn80228E00Root * *)&lbl_8034784C)->result_18 == -2) {
-        (*(Fn80228E00Root * *)&lbl_8034784C)->field_10C = 0;
+    } else if ((*(TitleMovieStateRunMenuRoot * *)&lbl_8034784C)->result_18 == -2) {
+        (*(TitleMovieStateRunMenuRoot * *)&lbl_8034784C)->field_10C = 0;
     }
 }
 
@@ -913,23 +897,23 @@ static inline s32 fn_80229124_stream_active(void)
 
 static inline void draw_panels_80229124(void)
 {
-    Fn80229124Screen *screen = &(*(Fn80229124Screen *)&title_sprite_data);
-    Fn80228C50Slot *slots;
+    TitleMovieStateFadeListScreen *screen = &(*(TitleMovieStateFadeListScreen *)&title_sprite_data);
+    TitleMovieStateAdvanceOrLeaveSlot *slots;
     int skies_pin;
 
     title_draw_cycle_scene();
-    slots = (*(Fn80229124Root * *)&lbl_8034784C)->slots_128;
+    slots = (*(TitleMovieStateFadeListRoot * *)&lbl_8034784C)->slots_128;
     update_items();
     sprite_group_emit_to_ring_logo(&screen->list_138, 1.0f, 1.0f, 99.99f, 0.0f, 0, 0,
                 1.0f, slots[0].value_34,
-                HOST(((Fn80228E00Resource *)HOST((*(Fn80229124Root * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
+                HOST(((TitleMovieStateRunMenuResource *)HOST((*(TitleMovieStateFadeListRoot * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
     /* skies: --widescreen, the copyright line goes to the wide frame's bottom right. Retail
      * then draws a third list, +0x4F8 ("Licensed by Nintendo"); the port leaves it out
      * (docs/title-logo.md). */
     skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT);
     sprite_group_emit_to_ring_logo(&screen->list_228, 1.0f, 1.0f, 100.04f, 0.0f, 0, 0,
                 1.0f, slots[4].value_34,
-                HOST(((Fn80228E00Resource *)HOST((*(Fn80229124Root * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
+                HOST(((TitleMovieStateRunMenuResource *)HOST((*(TitleMovieStateFadeListRoot * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
     skies_widescreen_pin(skies_pin);
 }
 
@@ -966,7 +950,7 @@ void title_movie_state_fade_list(void)
         if (fn_80229124_stream_active() != 0) {
             sound_handle_stop_fading(title_stream_handle, 0x1A);
         }
-        (*(Fn80229124Root * *)&lbl_8034784C)->state_18 = 0x77;
+        (*(TitleMovieStateFadeListRoot * *)&lbl_8034784C)->state_18 = 0x77;
     } else if (pad_record_table[0]->pressed & 0x1000) {
         main_mode_states[MAIN_MODE_TITLE] = 0xC;
         title_menu_make_task();
@@ -1011,23 +995,23 @@ void title_movie_state_fade_list(void)
 
 static inline void draw_panels_802293E0(void)
 {
-    Fn80229124Screen *screen = &(*(Fn80229124Screen *)&title_sprite_data);
-    Fn80228C50Slot *slots;
+    TitleMovieStateFadeListScreen *screen = &(*(TitleMovieStateFadeListScreen *)&title_sprite_data);
+    TitleMovieStateAdvanceOrLeaveSlot *slots;
     int skies_pin;
 
     title_draw_cycle_scene();
-    slots = (*(Fn802293E0Root * *)&lbl_8034784C)->slots_128;
+    slots = (*(TitleMovieStateRestartMusicRoot * *)&lbl_8034784C)->slots_128;
     update_items();
     sprite_group_emit_to_ring_logo(&screen->list_138, 1.0f, 1.0f, 99.99f, 0.0f, 0, 0,
                 1.0f, slots[0].value_34,
-                HOST(((Fn80228E00Resource *)HOST((*(Fn802293E0Root * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
+                HOST(((TitleMovieStateRunMenuResource *)HOST((*(TitleMovieStateRestartMusicRoot * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
     /* skies: --widescreen, the copyright line goes to the wide frame's bottom right. Retail
      * then draws a third list, +0x4F8 ("Licensed by Nintendo"); the port leaves it out
      * (docs/title-logo.md). */
     skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT);
     sprite_group_emit_to_ring_logo(&screen->list_228, 1.0f, 1.0f, 100.04f, 0.0f, 0, 0,
                 1.0f, slots[4].value_34,
-                HOST(((Fn80228E00Resource *)HOST((*(Fn802293E0Root * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
+                HOST(((TitleMovieStateRunMenuResource *)HOST((*(TitleMovieStateRestartMusicRoot * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
     skies_widescreen_pin(skies_pin);
 }
 
@@ -1090,24 +1074,24 @@ void title_movie_state_restart_music(void)
 s32 title_start_fade_list(void)
 {
     s32 started = 0;
-    Fn802295D0Root *root;
+    TitleStartFadeListRoot *root;
     s32 count;
     s32 i;
 
     lbl_802F8C50.limit_14 = 172.0f;
     sprite_group_emit_to_ring_logo(&lbl_802F8C50, 1.0f, 1.0f, 99.99f, 0.0f, 0, 0,
-                1.0f, (*(Fn802295D0Root * *)&lbl_8034784C)->slots_128[2].value_34,
-                HOST(((Fn80228E00Resource *)HOST((*(Fn802295D0Root * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
+                1.0f, (*(TitleStartFadeListRoot * *)&lbl_8034784C)->slots_128[2].value_34,
+                HOST(((TitleMovieStateRunMenuResource *)HOST((*(TitleStartFadeListRoot * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
 
     if ((pad_record_table[0]->pressed & 0x1000) != 0) {
         for (i = 0; i < 5; i++) {
-            if (((*(Fn802295D0Root * *)&lbl_8034784C)->slots_128[i].flags_00 & 1) != 0) {
-                (*(Fn802295D0Root * *)&lbl_8034784C)->slots_128[i].flags_00 |= 0x80;
+            if (((*(TitleStartFadeListRoot * *)&lbl_8034784C)->slots_128[i].flags_00 & 1) != 0) {
+                (*(TitleStartFadeListRoot * *)&lbl_8034784C)->slots_128[i].flags_00 |= 0x80;
             }
         }
     }
 
-    root = (*(Fn802295D0Root * *)&lbl_8034784C);
+    root = (*(TitleStartFadeListRoot * *)&lbl_8034784C);
     count = 0;
     for (i = 0; i < 5; i++) {
         if ((root->slots_128[i].flags_00 & 1) != 0) {
@@ -1118,7 +1102,7 @@ s32 title_start_fade_list(void)
     if (count == 0) {
         stepped_values_start_one(&root->slots_128[2], 30, 20, 1.0f, 0.0f);
         started = 1;
-        (*(Fn802295D0Root * *)&lbl_8034784C)->slots_128[2].flags_00 |= 6;
+        (*(TitleStartFadeListRoot * *)&lbl_8034784C)->slots_128[2].flags_00 |= 6;
     }
 
     return started;
@@ -1142,7 +1126,7 @@ f32 title_submit_sprite(void *list, f32 first, f32 second, f32 third, f32 fourth
                  u32 flags, u32 mode) {
     sprite_group_emit_to_ring_logo(list, 1.0f, 1.0f, first, second, flags, mode,
                 third, fourth,
-                HOST(((Fn8022975CResource *)HOST((*(Fn8022975CRoot * *)&lbl_8034784C)->holder->resource))->field_20));
+                HOST(((TitleSubmitSpriteResource *)HOST((*(TitleSubmitSpriteRoot * *)&lbl_8034784C)->holder->resource))->field_20));
     return 0.05f + first;
 }
 
@@ -1168,30 +1152,30 @@ f32 title_submit_sprite(void *list, f32 first, f32 second, f32 third, f32 fourth
  */
 
 /* The first model of a record's model list (+0x14). */
-static inline Fn802297C4Model *model_of(Fn802297C4Entry *entry)
+static inline TitleDrawCycleSceneModel *model_of(TitleDrawCycleSceneEntry *entry)
 {
-    return HOST(((Fn802297C4ModelHolder *)HOST(entry->holder_14))->model_04);
+    return HOST(((TitleDrawCycleSceneModelHolder *)HOST(entry->holder_14))->model_04);
 }
 
 void title_draw_cycle_scene(void)
 {
-    Fn802297C4Color base = { 0.0f, 0.0f, 0.0f, 0.0f };
-    Fn802297C4Color dim = { 0.0f, 0.0f, 0.0f, 0.0f };
-    Fn802297C4Color lit = { 0.0f, 0.0f, 0.0f, 0.0f };
+    TitleDrawCycleSceneColor base = { 0.0f, 0.0f, 0.0f, 0.0f };
+    TitleDrawCycleSceneColor dim = { 0.0f, 0.0f, 0.0f, 0.0f };
+    TitleDrawCycleSceneColor lit = { 0.0f, 0.0f, 0.0f, 0.0f };
     u8 *texture;
     u8 *mesh_data;
-    Fn802297C4Entry *entries;
-    Fn802297C4Entry *entry;
+    TitleDrawCycleSceneEntry *entries;
+    TitleDrawCycleSceneEntry *entry;
     u8 *data;
-    Fn802297C4TweenPair *tweens;
+    TitleDrawCycleSceneTweenPair *tweens;
     s32 i;
     s32 offset;
 
-    title_day_night_cycle((*(Fn802297C4Root * *)&lbl_8034784C));
+    title_day_night_cycle((*(TitleDrawCycleSceneRoot * *)&lbl_8034784C));
     chunk_cpu_set_control_flags(0xB28);
-    camera_view.origin_00.x = 0.0f;
-    camera_view.origin_00.y = -15.63f;
-    camera_view.origin_00.z = 584.51f;
+    camera_view.position.x = 0.0f;
+    camera_view.position.y = -15.63f;
+    camera_view.position.z = 584.51f;
     camera_view.offset_0C.x = 0.0f;
     camera_view.offset_0C.y = -6.0f;
     camera_view.offset_0C.z = 1.0f;
@@ -1201,17 +1185,17 @@ void title_draw_cycle_scene(void)
         render_matrix_push();
         light_bank1_to_view_space();
         light_bank2_to_view_space();
-        entry = &((Fn802297C4Entry *)HOST((*(Fn802297C4Root * *)&lbl_8034784C)->table_358->entries_04))[(*(Fn802297C4Root * *)&lbl_8034784C)->kinds_0F8[i]];
+        entry = &((TitleDrawCycleSceneEntry *)HOST((*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->table_358->entries_04))[(*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->kinds_0F8[i]];
         texture = model_of(entry)->texture_08;
-        mesh_data = ((Fn802297C4Mesh *)HOST(model_of(entry)->mesh_00))->data_08;
+        mesh_data = ((TitleDrawCycleSceneMesh *)HOST(model_of(entry)->mesh_00))->data_08;
         render_camera_clear_view_slot();
         render_matrix_translate(0, entry->position_44.x, entry->position_44.y, entry->position_44.z + 1.0f);
         render_texture_select_list(texture);
-        if (i == (*(Fn802297C4Root * *)&lbl_8034784C)->selected_0F6) {
+        if (i == (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->selected_0F6) {
             chunk_cpu_set_forced_strip_flags(-1, 0x900);
             render_set_blend_side(0, 10);
             render_set_blend_side(1, 10);
-            lit.r = (*(Fn802297C4Root * *)&lbl_8034784C)->fade_100;
+            lit.r = (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->fade_100;
             chunk_cpu_set_four_values(&lit);
         } else {
             chunk_cpu_set_forced_strip_flags(-0x801, 0x100);
@@ -1227,48 +1211,48 @@ void title_draw_cycle_scene(void)
     chunk_cpu_set_four_values(&base);
     render_set_blend_side(0, 8);
     render_set_blend_side(1, 6);
-    (*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[0].position_0C.z += 1.0f;
-    (*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[1].position_0C.z += 1.0f;
-    (*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[2].position_0C.z += 1.0f;
+    (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->placements_040[0].position_0C.z += 1.0f;
+    (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->placements_040[1].position_0C.z += 1.0f;
+    (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->placements_040[2].position_0C.z += 1.0f;
     if (disc_error_read_latch() != 0) {
-        (*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[0].position_0C.z = -700.0f;
-        (*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[1].position_0C.z = -3100.0f;
-        (*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[2].position_0C.z = -5500.0f;
+        (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->placements_040[0].position_0C.z = -700.0f;
+        (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->placements_040[1].position_0C.z = -3100.0f;
+        (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->placements_040[2].position_0C.z = -5500.0f;
         disc_error_clear_latch();
     }
-    tweens = &(*(Fn802297C4Root * *)&lbl_8034784C)->tweens_2B8;
+    tweens = &(*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->tweens_2B8;
     stepped_values_advance_four(&tweens->vector);
-    (*(Fn802297C4Root * *)&lbl_8034784C)->lift_0D8 = tweens->vector.current[0];
-    (*(Fn802297C4Root * *)&lbl_8034784C)->target_0DC.x = tweens->vector.current[1];
-    (*(Fn802297C4Root * *)&lbl_8034784C)->target_0DC.y = tweens->vector.current[2];
-    (*(Fn802297C4Root * *)&lbl_8034784C)->target_0DC.z = tweens->vector.current[3];
+    (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->lift_0D8 = tweens->vector.current[0];
+    (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->target_0DC.x = tweens->vector.current[1];
+    (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->target_0DC.y = tweens->vector.current[2];
+    (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->target_0DC.z = tweens->vector.current[3];
     stepped_values_advance_four(&tweens->scalar);
-    (*(Fn802297C4Root * *)&lbl_8034784C)->zoom_0D4 = tweens->scalar.current;
-    simple_light2_set_direction((*(Fn802297C4Root * *)&lbl_8034784C)->eye_0C8.x, (*(Fn802297C4Root * *)&lbl_8034784C)->eye_0C8.y, (*(Fn802297C4Root * *)&lbl_8034784C)->eye_0C8.z);
-    simple_light2_set_gains((*(Fn802297C4Root * *)&lbl_8034784C)->zoom_0D4, (*(Fn802297C4Root * *)&lbl_8034784C)->lift_0D8);
-    simple_light2_set_colour((*(Fn802297C4Root * *)&lbl_8034784C)->target_0DC.x, (*(Fn802297C4Root * *)&lbl_8034784C)->target_0DC.y, (*(Fn802297C4Root * *)&lbl_8034784C)->target_0DC.z);
-    camera_view.origin_00.x = 0.0f;
-    camera_view.origin_00.y = -113.63f;
-    camera_view.origin_00.z = 376.51f;
+    (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->zoom_0D4 = tweens->scalar.current;
+    simple_light2_set_direction((*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->eye_0C8.x, (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->eye_0C8.y, (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->eye_0C8.z);
+    simple_light2_set_gains((*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->zoom_0D4, (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->lift_0D8);
+    simple_light2_set_colour((*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->target_0DC.x, (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->target_0DC.y, (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->target_0DC.z);
+    camera_view.position.x = 0.0f;
+    camera_view.position.y = -113.63f;
+    camera_view.position.z = 376.51f;
     camera_view.offset_0C.x = 0.0f;
     camera_view.offset_0C.y = 29.03f;
     camera_view.offset_0C.z = -574.0f;
-    camera_view.sound_1A = 0x2AAA;
-    camera_view.mode_1C = 2;
+    camera_view.angle_1A = 0x2AAA;
+    camera_view.mode = 2;
     camera_reset_view_from_eye(&camera_view);
     render_set_depth_test(1, 7, 0);
     render_matrix_push();
     light_bank1_to_view_space();
     light_bank2_to_view_space();
-    entries = (Fn802297C4Entry *)HOST((*(Fn802297C4Root * *)&lbl_8034784C)->table_358->entries_04);
+    entries = (TitleDrawCycleSceneEntry *)HOST((*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->table_358->entries_04);
     for (i = 0; i < 3; i++) {
         render_camera_clear_view_slot();
-        render_matrix_translate(0, (*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[i].position_0C.x, (*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[i].position_0C.y,
-                    (*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[i].position_0C.z);
-        render_matrix_rotate_zyx(0, (s32)(*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[i].rotation_00.x, (s32)(*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[i].rotation_00.y,
-                    (s32)(*(Fn802297C4Root * *)&lbl_8034784C)->placements_040[i].rotation_00.z);
+        render_matrix_translate(0, (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->placements_040[i].position_0C.x, (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->placements_040[i].position_0C.y,
+                    (*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->placements_040[i].position_0C.z);
+        render_matrix_rotate_zyx(0, (s32)(*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->placements_040[i].rotation_00.x, (s32)(*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->placements_040[i].rotation_00.y,
+                    (s32)(*(TitleDrawCycleSceneRoot * *)&lbl_8034784C)->placements_040[i].rotation_00.z);
         render_matrix_scale(0, 1.0f, 1.0f, 1.0f);
-        data = ((Fn802297C4Mesh *)HOST(model_of(entries)->mesh_00))->data_08;
+        data = ((TitleDrawCycleSceneMesh *)HOST(model_of(entries)->mesh_00))->data_08;
         render_texture_select_list(model_of(entries)->texture_08);
         chunk_cpu_draw_tree_effect(data);
     }
@@ -1349,24 +1333,24 @@ void title_screen_teardown(void) {
     task_run_scheduler_pass();
     task_run_scheduler_pass();
 
-    if ((*(Fn80229D74MainState * *)&lbl_8034784C)->single_35c != 0) {
+    if ((*(TitleScreenTeardownMainState * *)&lbl_8034784C)->single_35c != 0) {
         texture_cache_release_list(
-            HOST(((Fn80229D74ModelOwner *)HOST((*(Fn80229D74MainState * *)&lbl_8034784C)->single_35c->field_04))->model_20),
+            HOST(((TitleScreenTeardownModelOwner *)HOST((*(TitleScreenTeardownMainState * *)&lbl_8034784C)->single_35c->field_04))->model_20),
             1);
-        arena_free_list0_clone((*(Fn80229D74MainState * *)&lbl_8034784C)->single_35c);
-        (*(Fn80229D74MainState * *)&lbl_8034784C)->single_35c = 0;
+        arena_free_list0_clone((*(TitleScreenTeardownMainState * *)&lbl_8034784C)->single_35c);
+        (*(TitleScreenTeardownMainState * *)&lbl_8034784C)->single_35c = 0;
     }
 
     for (i = 0; i < 5; i++) {
         texture_cache_release_list(
-            (u8 *)HOST(((Fn80229D74Resource *)HOST(
-                ((Fn80229D74ArrayEntry *)HOST((*(Fn80229D74MainState * *)&lbl_8034784C)->list_358->field_04))[i]
+            (u8 *)HOST(((TitleScreenTeardownResource *)HOST(
+                ((TitleScreenTeardownArrayEntry *)HOST((*(TitleScreenTeardownMainState * *)&lbl_8034784C)->list_358->field_04))[i]
                     .resource_14))->field_04) + 8,
             1);
     }
 
-    arena_free_list0_clone((*(Fn80229D74MainState * *)&lbl_8034784C)->list_358);
-    (*(Fn80229D74MainState * *)&lbl_8034784C)->list_358 = 0;
+    arena_free_list0_clone((*(TitleScreenTeardownMainState * *)&lbl_8034784C)->list_358);
+    (*(TitleScreenTeardownMainState * *)&lbl_8034784C)->list_358 = 0;
 
     fade_request_step_flag();
     task_run_scheduler_pass();
@@ -1416,7 +1400,7 @@ void title_screen_teardown(void) {
  */
 void title_screen_setup(void)
 {
-    Fn802297C4TweenPair *tweens;
+    TitleDrawCycleSceneTweenPair *tweens;
     u32 handle;
     s32 i;
 
@@ -1434,7 +1418,7 @@ void title_screen_setup(void)
     memset(&(*(TitleState * *)&lbl_8034784C)->cycle_F4, 0, sizeof(TitleCycle));
     (*(TitleState * *)&lbl_8034784C)->table_358 = model_file_load_and_relocate("/title/title0.mld");
     for (i = 0; i < 5; i++) {
-        texture_cache_register_list(((Model *)HOST(((Fn802297C4ModelHolder *)HOST(
+        texture_cache_register_list(((Model *)HOST(((TitleDrawCycleSceneModelHolder *)HOST(
             ((Entry *)HOST((*(TitleState * *)&lbl_8034784C)->table_358->entries_04))[i].holder_14))->model_04))->textures_08);
     }
 
@@ -1495,7 +1479,7 @@ void title_screen_setup(void)
 
     camera_set_default_projection();
     (*(TitleState * *)&lbl_8034784C)->single_35C = model_load_with_textures("/title/ts900000.mld");
-    texture_cache_register_list(HOST(((TextureOwner *)HOST((*(TitleState * *)&lbl_8034784C)->single_35C->owner_04))->textures_20));
+    texture_cache_register_list(HOST(((TextureOwner *)HOST((*(TitleState * *)&lbl_8034784C)->single_35C->records_04))->textures_20));
     sound_bank_load_and_wait("/sound/m5000000.mlt");
     handle = audio_stream_request_mode1(1, 0xAC44, 2, 0, 0, 0, "/sound/m02s.p16", 0x3C000);
     title_stream_handle = handle;
@@ -1550,11 +1534,11 @@ void title_release_boot_models(void) {
     u32 next;
     u32 state;
 
-    texture_cache_release_list(HOST(((Inner8022A2E4 *)HOST((*(Object8022A2E4 * *)&lbl_80347854)->inner_04))->value_20), 1);
-    arena_free_list0_clone((*(Object8022A2E4 * *)&lbl_80347854));
-    (*(Object8022A2E4 * *)&lbl_80347854) = 0;
+    texture_cache_release_list(HOST(((TitleReleaseBootModelsInner *)HOST((*(TitleReleaseBootModelsObject * *)&lbl_80347854)->inner_04))->value_20), 1);
+    arena_free_list0_clone((*(TitleReleaseBootModelsObject * *)&lbl_80347854));
+    (*(TitleReleaseBootModelsObject * *)&lbl_80347854) = 0;
 
-    texture_cache_release_list(HOST(((Inner8022A2E4 *)HOST(lbl_80347850->inner_04))->value_20), 1);
+    texture_cache_release_list(HOST(((TitleReleaseBootModelsInner *)HOST(lbl_80347850->inner_04))->value_20), 1);
     arena_free_list0_clone(lbl_80347850);
     lbl_80347850 = 0;
 
@@ -1590,7 +1574,7 @@ void title_enter_state6(void) {
  */
 
 void title_boot_screen_wait_load(void) {
-    Fn8022A38CTransform* transform;
+    TitleBootScreenWaitLoadTransform* transform;
     s32 ready;
     s32 zero;
     f32 value;
@@ -1602,7 +1586,7 @@ void title_boot_screen_wait_load(void) {
     transform = &lbl_802F9038;
     value = 1.0f;
     transform->field_14 = 37.0f;
-    ((void (*)(Fn8022A38CTransform *, s32, s32, void *, f32, f32, f32, f32, f32, f32))sprite_group_emit_to_ring_logo)(transform, 0, 0, HOST(((Fn80229D74ModelOwner *)HOST(lbl_80347854->owner_04))->model_20),
+    ((void (*)(TitleBootScreenWaitLoadTransform *, s32, s32, void *, f32, f32, f32, f32, f32, f32))sprite_group_emit_to_ring_logo)(transform, 0, 0, HOST(((TitleScreenTeardownModelOwner *)HOST(lbl_80347854->owner_04))->model_20),
                 1.1f, value, -1000.0f, 0.0f, value,
                 value);
 
@@ -1634,7 +1618,7 @@ void title_boot_screen_wait_load(void) {
  */
 
 void title_boot_screen_wait_timer(void) {
-    Fn8022A38CTransform* transform;
+    TitleBootScreenWaitLoadTransform* transform;
     s32 ready;
     s32 zero;
     f32 value;
@@ -1646,7 +1630,7 @@ void title_boot_screen_wait_timer(void) {
     transform = &lbl_802F8FE8;
     value = 1.0f;
     transform->field_14 = 140.0f;
-    ((void (*)(Fn8022A38CTransform *, s32, s32, void *, f32, f32, f32, f32, f32, f32))sprite_group_emit_to_ring_logo)(transform, 0, 0, HOST(((Fn80229D74ModelOwner *)HOST(lbl_80347854->owner_04))->model_20),
+    ((void (*)(TitleBootScreenWaitLoadTransform *, s32, s32, void *, f32, f32, f32, f32, f32, f32))sprite_group_emit_to_ring_logo)(transform, 0, 0, HOST(((TitleScreenTeardownModelOwner *)HOST(lbl_80347854->owner_04))->model_20),
                 1.1f, value, -1000.0f, 0.0f, value, value);
 
     draw_context_pop(lbl_803165A0);
@@ -1681,16 +1665,16 @@ void title_boot_screen_wait_timer(void) {
  * "/title/warning.mld"), register their textures, reset the fade and enter
  * state 3 with the title_front_fade_screen phase/counter cleared. */
 void title_state2_load_boot_models(void) {
-    Fn8022A38CResource* resource;
+    TitleBootScreenWaitLoadResource* resource;
     s32 zero;
 
     resource = model_load_with_textures(lbl_802D973C);
     lbl_80347854 = resource;
-    texture_cache_register_list(HOST(((Fn80229D74ModelOwner*)HOST(resource->owner_04))->model_20));
+    texture_cache_register_list(HOST(((TitleScreenTeardownModelOwner*)HOST(resource->owner_04))->model_20));
 
     resource = model_load_with_textures(lbl_802D9750);
-    (*(Fn8022A38CResource* *)&lbl_80347850) = resource;
-    texture_cache_register_list(HOST(((Fn80229D74ModelOwner*)HOST(resource->owner_04))->model_20));
+    (*(TitleBootScreenWaitLoadResource* *)&lbl_80347850) = resource;
+    texture_cache_register_list(HOST(((TitleScreenTeardownModelOwner*)HOST(resource->owner_04))->model_20));
 
     boot_store_three_words(0xFF000000, 0xFF000000, 0xFF000000);
     fade_restart_with_idle_dimmer();

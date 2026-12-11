@@ -42,6 +42,7 @@ flags; with every option at its first value, the game plays as the console did.
 | | Quick ladders | `--quick-ladders` |
 | | Quick doors (only under play.sh's `--fast --pace`) | `--quick-doors` |
 | | Quick diving | `--quick-diving` |
+| | Feed several Moonfish at once | `--quick-moonfish` |
 | | Fast-forward while held (L1/LB or Tab): Off, 2x, 3x, 4x | `--fast-forward <n>` |
 | | Battle speed: As written, 2x, 3x, 4x | `--battle-speed <n>` |
 | | Camera control: Off, On, Inverted tilt | `--camera-control[=inverted]` |

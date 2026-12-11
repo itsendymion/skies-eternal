@@ -12,11 +12,11 @@ typedef unsigned char u8;
 typedef unsigned int u32;
 typedef float f32;
 
-typedef struct Fn801739B8Record {
+typedef struct SearchSlotScreenStepRecord {
     u8 pad_00[0x14];
     f32 x_14;
     f32 y_18;
-} Fn801739B8Record;
+} SearchSlotScreenStepRecord;
 
 extern int lbl_803470C0;
 extern u8 *field_menu_sprites2;
@@ -132,7 +132,7 @@ s32 search_slot_screen_step(void)
     PanelRecord *position;
     u8 *menu;
     s32 result;
-    Fn801739B8Record *sprite;
+    SearchSlotScreenStepRecord *sprite;
     s32 index;
     char name[0x30];
 

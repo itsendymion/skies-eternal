@@ -3,6 +3,8 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef unsigned char u8;
 typedef signed char s8;
@@ -12,7 +14,7 @@ typedef unsigned int u32;
 typedef unsigned short u16;
 typedef float f32;
 
-typedef struct Fn80127BC0Record {
+typedef struct ShipSelectorUpdateWorkRecordRecord {
     u8 pad_00[4];
     s8 mode_04;
     u8 field_05;
@@ -34,20 +36,20 @@ typedef struct Fn80127BC0Record {
     s32 value_60;
     s32 value_64;
     s32 value_68;
-} Fn80127BC0Record;
+} ShipSelectorUpdateWorkRecordRecord;
 
-typedef struct Fn80127BC0Node {
-    Fn80127BC0Record *record_00;
+typedef struct ShipSelectorUpdateWorkRecordNode {
+    ShipSelectorUpdateWorkRecordRecord *record_00;
     void *transform_04;
     void *buffer_08;
-} Fn80127BC0Node;
+} ShipSelectorUpdateWorkRecordNode;
 
-typedef struct Fn80127BC0State {
+typedef struct ShipSelectorUpdateWorkRecordState {
     u8 pad_000[0x23C];
     GuestPtr node_23C;
-} Fn80127BC0State;
+} ShipSelectorUpdateWorkRecordState;
 
-typedef struct Fn80127BC0Sample {
+typedef struct ShipSelectorUpdateWorkRecordSample {
     float x;
     float y;
     float z;
@@ -55,9 +57,9 @@ typedef struct Fn80127BC0Sample {
     s32 angle_y;
     s32 angle_z;
     u8 pad_18[0x10];
-} Fn80127BC0Sample;
+} ShipSelectorUpdateWorkRecordSample;
 
-typedef struct Fn80127E24State {
+typedef struct ShipSelectorRecordSettleState {
     u8 pad_00[0x24];
     u32 flags_24;
     u8 pad_28[0x10];
@@ -70,11 +72,7 @@ typedef struct Fn80127E24State {
     u32 value_60;
     u32 value_64;
     u32 value_68;
-} Fn80127E24State;
-
-typedef struct Vec3 {
-    f32 x, y, z;
-} Vec3;
+} ShipSelectorRecordSettleState;
 
 typedef struct Object {
     u8 pad00[4];
@@ -96,52 +94,41 @@ typedef struct Slot {
     Transform *transform;
 } Slot;
 
-typedef struct Route {
-    u8 pad00[0x38];
-    Vec3 position38;
-    u8 pad44[0xBC];
-    unsigned int model100 /* guest address: void * */;
-    u8 pad104[0xE0];
-    unsigned int allocation1E4 /* guest address: void * */;
-    u8 pad1E8[0x54];
-    unsigned int slot23C /* guest address: Slot * */;
-} Route;
-
 typedef struct Task {
     u8 pad00[0x19];
     u8 state19;
     u8 pad1A[0xA];
-    Route *route24;
+    FieldActor *route24;
 } Task;
 
-_Static_assert(__builtin_offsetof(Fn80127BC0Node, buffer_08) == 2 * sizeof(void *), "work slot motion is its third host pointer (ship_selector_create_work_slot)");
-_Static_assert(__builtin_offsetof(Fn80127BC0State, node_23C) == 0x23C, "actor work slot is retail +0x23C");
+_Static_assert(__builtin_offsetof(ShipSelectorUpdateWorkRecordNode, buffer_08) == 2 * sizeof(void *), "work slot motion is its third host pointer (ship_selector_create_work_slot)");
+_Static_assert(__builtin_offsetof(ShipSelectorUpdateWorkRecordState, node_23C) == 0x23C, "actor work slot is retail +0x23C");
 
 extern u8 script_byte_variables[];
 extern u32 lbl_80346EC8;
 extern s32 ship_route_entry_index;
 
 extern void route_task_release(Task *);
-extern void ship_spec_value_match_flag(Route *, Object *, Task *);
-extern void ship_selector_event_probe_and_toggle(Route *, Object *);
-extern void ship_selector_event_apply_mode(Route *, Object *);
-extern void ship_selector_draw_actor(Route *, Slot *);
-extern void ship_selector_update(Route *, Slot *);
+extern void ship_spec_value_match_flag(FieldActor *, Object *, Task *);
+extern void ship_selector_event_probe_and_toggle(FieldActor *, Object *);
+extern void ship_selector_event_apply_mode(FieldActor *, Object *);
+extern void ship_selector_draw_actor(FieldActor *, Slot *);
+extern void ship_selector_update(FieldActor *, Slot *);
 extern void ship_selector_resources_free(Slot *);
-extern Slot *ship_selector_create_work_slot(Route *);
-extern void ship_selector_dispatch_updates(Route *, void *, Object *);
-extern void matrix_transform_copy_to_object(Route *, void *, u8);
+extern Slot *ship_selector_create_work_slot(FieldActor *);
+extern void ship_selector_dispatch_updates(FieldActor *, void *, Object *);
+extern void matrix_transform_copy_to_object(FieldActor *, void *, u8);
 extern void ship_selector_route_callback(void);
-extern void ship_path_sample_forward(Fn80127BC0Sample *output, s32 mode, float angle);
+extern void ship_path_sample_forward(ShipSelectorUpdateWorkRecordSample *output, s32 mode, float angle);
 extern void ship_route_record_set_byte_07(u8 *object, u8 value);
 extern int ship_positions_within_10_then_sample(void *unused, float first_angle, float second_angle);
 extern void ship_route_slot_route_callback(void);
 extern void ship_owner_bind_matrices(s32, void *, void *);
-extern void ship_route_owner_register(s32, Route *, void *, void (*)(void));
-extern void ship_context_apply_position_rotation(void *, Route *);
-extern s32 script_actor_step(Route *);
-extern void script_handler_install(Route *, s32, void (*)(void));
-extern void actor_script_state_free(Route *);
+extern void ship_route_owner_register(s32, FieldActor *, void *, void (*)(void));
+extern void ship_context_apply_position_rotation(void *, FieldActor *);
+extern s32 script_actor_step(FieldActor *);
+extern void script_handler_install(FieldActor *, s32, void (*)(void));
+extern void actor_script_state_free(FieldActor *);
 extern void actor_script_state_create(Task *);
 extern void arena_free_list0_clone(void *);
 extern void *arena_allocate_counted_flagged_list0(s32, s32);
@@ -150,8 +137,8 @@ extern void texture_cache_release_list(void *, s32);
 extern void texture_cache_register_list(void *);
 extern void render_matrix_set_identity(void *);
 
-void ship_selector_update_work_record(Fn80127BC0State *state);
-void ship_selector_record_settle(Fn80127E24State *state, Fn80127E24State *nested, u32 mask);
+void ship_selector_update_work_record(ShipSelectorUpdateWorkRecordState *state);
+void ship_selector_record_settle(ShipSelectorRecordSettleState *state, ShipSelectorRecordSettleState *nested, u32 mask);
 void ship_route_slot_task(Task *task);
 
 /* --- 0x80127BC0: update a selector object's work-slot record --- */
@@ -172,10 +159,10 @@ void ship_route_slot_task(Task *task);
  * (+0x17), mirrored into script_byte_variables[0xC0].
  */
 
-void ship_selector_update_work_record(Fn80127BC0State *state) {
-    Fn80127BC0Node *node = HOST(state->node_23C);
-    Fn80127BC0Record *record = node->record_00;
-    Fn80127BC0Sample sample;
+void ship_selector_update_work_record(ShipSelectorUpdateWorkRecordState *state) {
+    ShipSelectorUpdateWorkRecordNode *node = HOST(state->node_23C);
+    ShipSelectorUpdateWorkRecordRecord *record = node->record_00;
+    ShipSelectorUpdateWorkRecordSample sample;
 
     if (node->buffer_08 != 0) {
         *(s32 *)node->buffer_08 = 0;
@@ -266,8 +253,8 @@ void ship_selector_update_work_record(Fn80127BC0State *state) {
  * Side effects: writes the record.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_selector_record_settle(Fn80127E24State *state,
-                 Fn80127E24State *nested,
+void ship_selector_record_settle(ShipSelectorRecordSettleState *state,
+                 ShipSelectorRecordSettleState *nested,
                  u32 mask) {
     ship_path_sample_forward(state->transform_38, 1, 0.0f);
 
@@ -311,7 +298,7 @@ void ship_selector_record_settle(Fn80127E24State *state,
  */
 void ship_route_slot_task(Task *task)
 {
-    Route *route;
+    FieldActor *route;
     Slot *slot;
     Transform *transform;
     void *destination;
@@ -320,19 +307,19 @@ void ship_route_slot_task(Task *task)
     switch (task->state19) {
     case 0:
     case 0xFE:
-        texture_cache_register_list(((void *)skies_host_address(route->model100)));
-        route->allocation1E4 = skies_guest_address(arena_allocate_counted_flagged_list0(1, 0x88));
+        texture_cache_register_list(((void *)skies_host_address(route->resource_100)));
+        route->model_1E4 = skies_guest_address(arena_allocate_counted_flagged_list0(1, 0x88));
         actor_script_state_create(task);
         script_handler_install(route, 1, ship_route_slot_route_callback);
         slot = ship_selector_create_work_slot(route);
-        route->slot23C = skies_guest_address(slot);
+        route->work = skies_guest_address(slot);
         transform = slot->transform;
         ship_route_owner_register(1, route, transform->matrix80, ship_selector_route_callback);
         ship_owner_bind_matrices(1, transform, transform->matrix40);
         task->state19 = 1;
         break;
     case 1:
-        slot = ((Slot *)skies_host_address(route->slot23C));
+        slot = ((Slot *)skies_host_address(route->work));
         transform = slot->transform;
         object = slot->object;
         if (script_actor_step(task->route24) != 0) {
@@ -344,7 +331,7 @@ void ship_route_slot_task(Task *task)
         destination = transform->matrix80;
         ship_selector_event_apply_mode(route, object);
         ship_selector_draw_actor(route, slot);
-        ship_path_sample_forward(&route->position38, 1, 0.0f);
+        ship_path_sample_forward(&route->position, 1, 0.0f);
         ship_selector_dispatch_updates(route, destination, object);
         ship_selector_update(route, slot);
         ship_spec_value_match_flag(route, object, task);
@@ -354,14 +341,14 @@ void ship_route_slot_task(Task *task)
             transform->countdownA70--;
         break;
     case 0xFF:
-        ship_selector_resources_free(((Slot *)skies_host_address(route->slot23C)));
-        route->slot23C = 0;
-        arena_free_list0_clone(((void *)skies_host_address(route->allocation1E4)));
-        route->allocation1E4 = 0;
+        ship_selector_resources_free(((Slot *)skies_host_address(route->work)));
+        route->work = 0;
+        arena_free_list0_clone(((void *)skies_host_address(route->model_1E4)));
+        route->model_1E4 = 0;
         lbl_80346EC8 = 0;
         actor_script_state_free(task->route24);
-        if (route->model100 != 0)
-            texture_cache_release_list(((void *)skies_host_address(route->model100)), 0);
+        if (route->resource_100 != 0)
+            texture_cache_release_list(((void *)skies_host_address(route->resource_100)), 0);
         route_task_release(task);
         break;
     }

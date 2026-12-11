@@ -19,17 +19,12 @@
  */
 
 #include "render_light.h"
+#include "vec3f.h"
 
 typedef unsigned char u8;
 typedef signed int s32;
 typedef unsigned int u32;
 typedef float f32;
-
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
 
 extern u32 light_bank1_masks[]; /* the first bank's mask bits by light */
 extern u32 light_bank2_masks[]; /* the second bank's */

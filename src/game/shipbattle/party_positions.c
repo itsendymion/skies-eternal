@@ -6,6 +6,9 @@
 #include "route_owner.h"
 #include "ship_route.h"
 #include "task.h"
+#include "field_script_state.h"
+#include "ship_combo_queue.h"
+#include "ship_multi_se_state.h"
 
 typedef signed int s32;
 typedef unsigned char u8;
@@ -16,55 +19,55 @@ typedef signed char s8;
 typedef unsigned short u16;
 typedef unsigned int skies_size_t;
 
-typedef struct Fn801541D8State {
+typedef struct ShipPartyAveragePositionState {
     char pad_000[0x44];
     f32 field_044;
     f32 field_048;
     f32 field_04c;
-} Fn801541D8State;
+} ShipPartyAveragePositionState;
 
-typedef struct Fn801541D8Object {
+typedef struct ShipPartyAveragePositionObject {
     char pad_000[0x1c8];
     GuestPtr state;
-} Fn801541D8Object;
+} ShipPartyAveragePositionObject;
 
-typedef struct Fn8015432CState {
+typedef struct ShipPickSlotFacingFarthestState {
     char pad_000[0x54];
     f32 field_054;
-} Fn8015432CState;
+} ShipPickSlotFacingFarthestState;
 
-typedef struct Fn80154404Child {
+typedef struct ShipRecordsClearPendingFlagsChild {
     u8 pad_000[0x1EC];
     u8 state_1EC;
-} Fn80154404Child;
+} ShipRecordsClearPendingFlagsChild;
 
-typedef struct Fn801545ACResource {
+typedef struct ShipOwnerMarkOutputPendingResource {
     u8 pad_00[0x1EC];
     u8 dirty_1EC;
-} Fn801545ACResource;
+} ShipOwnerMarkOutputPendingResource;
 
-typedef struct Fn801545ECNode {
+typedef struct ShipSideGatherBoundsNode {
     s32 type;
     char pad_004[0x44];
     u32 value_048;
     u32 value_04C;
-} Fn801545ECNode;
+} ShipSideGatherBoundsNode;
 
-typedef struct Fn801545ECState {
+typedef struct ShipSideGatherBoundsState {
     char pad_000[0x10];
     GuestPtr node;
     char pad_014[0x30];
     f32 value_044;
     f32 value_048;
     f32 value_04C;
-} Fn801545ECState;
+} ShipSideGatherBoundsState;
 
-typedef struct Fn801545ECObject {
+typedef struct ShipSideGatherBoundsObject {
     char pad_000[0x1C8];
     GuestPtr state;
-} Fn801545ECObject;
+} ShipSideGatherBoundsObject;
 
-typedef struct Fn801545ECOutput {
+typedef struct ShipSideGatherBoundsOutput {
     f32 value_000;
     f32 value_004;
     f32 value_008;
@@ -86,38 +89,31 @@ typedef struct Fn801545ECOutput {
     f32 value_048;
     f32 value_04C;
     f32 value_050;
-} Fn801545ECOutput;
+} ShipSideGatherBoundsOutput;
 
-typedef struct Fn80154B6CSlot {
+typedef struct ShipCombinationQueueStepSlot {
     s32 active;
     s16 value;
     s16 timer;
-} Fn80154B6CSlot;
+} ShipCombinationQueueStepSlot;
 
-typedef struct Fn80154B6CState {
+typedef struct ShipCombinationQueueStepState {
     char pad_000[0x10];
     u32 count;
     char pad_014[0x174];
-    Fn80154B6CSlot slots[10];
-} Fn80154B6CState;
-
-typedef struct Fn80154B6CGlobal {
-    char pad_000[0x82C];
-    s32 field_82c;
-} Fn80154B6CGlobal;
-
-typedef struct State { s32 active; u8 unknown[2]; s16 counter; } State;
+    ShipCombinationQueueStepSlot slots[10];
+} ShipCombinationQueueStepState;
 
 typedef struct Triplet { s32 first; s32 second; s32 timer; } Triplet;
 
 typedef struct Pair { s32 first; s32 second; } Pair;
 
-typedef struct Fn80154CC4Pool {
+typedef struct ShipCombinationStartPool {
     Triplet records[44];
     s8 input[72][3];
     s8 rows[24][3];
     s8 selection[72][2];
-} Fn80154CC4Pool;
+} ShipCombinationStartPool;
 
 typedef struct { s8 first; s8 second; u16 timer; } Entry;
 
@@ -130,31 +126,31 @@ typedef struct {
     u32 field_10;
     Entry entries[31];
     Pair pairs[31];
-} State_80154E54;
+} ShipTimedQueueMergeTrackState;
 
-typedef struct Fn8015519CEntry {
+typedef struct ShipCombinationStartInputQueueEntry {
     u8 kind_00;
     u8 level_01;
     u16 id_02;
-} Fn8015519CEntry;
+} ShipCombinationStartInputQueueEntry;
 
-typedef struct Fn8015519CPair {
+typedef struct ShipCombinationStartInputQueuePair {
     s32 first_00;
     s32 second_04;
-} Fn8015519CPair;
+} ShipCombinationStartInputQueuePair;
 
-typedef struct Fn8015519CState {
+typedef struct ShipCombinationStartInputQueueState {
     s32 count_00;
     char pad_04[0x10];
-    Fn8015519CEntry entries_14[0x1F];
-    Fn8015519CPair pairs_90[0x1F];
-} Fn8015519CState;
+    ShipCombinationStartInputQueueEntry entries_14[0x1F];
+    ShipCombinationStartInputQueuePair pairs_90[0x1F];
+} ShipCombinationStartInputQueueState;
 
-typedef struct Fn8015519CSource {
+typedef struct ShipCombinationStartInputQueueSource {
     char pad_00[0x24];
-    Fn8015519CEntry entries_24[0x1F];
-    Fn8015519CPair pairs_A0[0x1F];
-} Fn8015519CSource;
+    ShipCombinationStartInputQueueEntry entries_24[0x1F];
+    ShipCombinationStartInputQueuePair pairs_A0[0x1F];
+} ShipCombinationStartInputQueueSource;
 
 typedef struct InputTriplet {
     u32 first;
@@ -200,13 +196,13 @@ typedef struct Owner {
     Payload *payload;
 } Owner;
 
-typedef struct Fn80155438Entry {
+typedef struct ShipRumbleSequenceStepEntry {
     u8 first;
     u8 second;
     u16 duration;
-} Fn80155438Entry;
+} ShipRumbleSequenceStepEntry;
 
-typedef struct Fn80155438State {
+typedef struct ShipRumbleSequenceStepState {
     s32 handle;
     u32 counter;
     u16 entry_index;
@@ -221,18 +217,18 @@ typedef struct Fn80155438State {
     u8 active1;
     u8 unk20;
     u8 pad21[3];
-    Fn80155438Entry entries[31];
+    ShipRumbleSequenceStepEntry entries[31];
     InputPair pairs[31];
-} Fn80155438State;
+} ShipRumbleSequenceStepState;
 
-typedef struct Fn80155438Obj {
+typedef struct ShipRumbleSequenceStepObj {
     u8 pad0[0x18];
     u8 flags18;
     u8 pad19[0xB];
-    Fn80155438State *state;
-} Fn80155438Obj;
+    ShipRumbleSequenceStepState *state;
+} ShipRumbleSequenceStepObj;
 
-typedef struct Fn80155438Global {
+typedef struct ShipRumbleSequenceStepGlobal {
     u32 field00;
     u16 field04;
     u16 field06;
@@ -240,9 +236,9 @@ typedef struct Fn80155438Global {
     u16 field0C;
     u16 field0E;
     u8 pad10[4];
-    Fn80155438Entry entries[31];
+    ShipRumbleSequenceStepEntry entries[31];
     InputPair pairs[31];
-} Fn80155438Global;
+} ShipRumbleSequenceStepGlobal;
 
 typedef struct QueueState {
     u32 field_00;
@@ -255,7 +251,7 @@ typedef struct QueueState {
     QueueEntry entries[31];
 } QueueState;
 
-typedef struct Payload_80155624 {
+typedef struct ShipTimedQueueTakeIntoPayloadPayload {
     u8 pad_00[4];
     u32 field_04;
     u16 index;
@@ -265,106 +261,93 @@ typedef struct Payload_80155624 {
     u8 pad_20[4];
     QueueEntry entries[31];
     u8 pad_A0[0x98];
-} Payload_80155624;
+} ShipTimedQueueTakeIntoPayloadPayload;
 
-typedef struct Fn80155848Entry {
+typedef struct ShipAssociationReapplyEntry {
     s32 active;
     s32 firstValue;
     s32 secondValue;
     s32 thirdValue;
     s32 thirdIndex;
-} Fn80155848Entry;
+} ShipAssociationReapplyEntry;
 
-typedef struct Fn801558B0Input {
+typedef struct ShipScriptStoreAssociationInput {
     s32 index;
     s32 words[4];
-} Fn801558B0Input;
+} ShipScriptStoreAssociationInput;
 
-typedef struct Fn801558B0Entry {
+typedef struct ShipScriptStoreAssociationEntry {
     s32 active;
     s32 words[4];
-} Fn801558B0Entry;
+} ShipScriptStoreAssociationEntry;
 
 typedef void (*Fn801559BCHandler)(s32 count, u32 *values);
 
-typedef struct Fn801559BCRecord {
+typedef struct ShipScriptFloatCommandDispatchRecord {
     u32 words[128];
-} Fn801559BCRecord;
+} ShipScriptFloatCommandDispatchRecord;
 
 typedef struct {
     int field_0;
     void *field_4;
-} Fn80155AB4Entry;
+} ShipPcmStreamTakeAndStartEntry;
 
 typedef struct {
     int words[5];
     char byte_14;
-} SoundPath80155B78;
+} ShipPcmStreamPrepareSoundPath;
 
-typedef struct Fn80155CD8Entry {
+typedef struct ShipPcmStreamReleaseCurrentEntry {
     int field_0;
     void *handle;
-} Fn80155CD8Entry;
-
-typedef struct {
-    char pad[0xC];
-    void *field_C;
-} State80155D74;
-
-typedef struct {
-    int field_0;
-    int field_4;
-    int field_8;
-    void *field_C;
-    char field_10[0x80];
-} State80155DB4;
+} ShipPcmStreamReleaseCurrentEntry;
 
 typedef union {
     int words[5];
     char bytes[20];
-} SoundPath80155E60;
+} ShipSoundBankSelectSoundPath;
 
-typedef struct Callback80156588 {
+typedef struct ShipOwnerUpdateFrameCallback {
     char pad_0[0x4];
     void *arg;
     void (*callback)(void *);
-} Callback80156588;
+} ShipOwnerUpdateFrameCallback;
 
-_Static_assert(__builtin_offsetof(Fn801541D8State, field_04c) == 0x4C, "record position z is retail +0x4C");
-_Static_assert(sizeof(Fn801541D8State) <= 0x68, "field records are 0x68 bytes");
-_Static_assert(__builtin_offsetof(Fn801541D8Object, state) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn801541D8Object) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8015432CState, field_054) == 0x54, "record +0x54 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801545ECNode, value_048) == 0x48, "parameter word 17 is retail +0x48");
-_Static_assert(__builtin_offsetof(Fn801545ECState, node) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn801545ECState, value_044) == 0x44, "record position is retail +0x44");
-_Static_assert(__builtin_offsetof(Fn801545ECObject, state) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn801545ECObject) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80154CC4Pool, input) == 0x210, "input map at pool +0x210");
-_Static_assert(__builtin_offsetof(Fn80154CC4Pool, rows) == 0x2E8, "row map at pool +0x2E8");
-_Static_assert(__builtin_offsetof(Fn80154CC4Pool, selection) == 0x330, "selection map at pool +0x330");
-_Static_assert(sizeof(Fn80154CC4Pool) == 0x3C0, "the pool is ship_combination_pool's 0x3C0 bytes");
-_Static_assert(__builtin_offsetof(Fn80155438State, counter) == 0x04, "pattern counter at +0x04 (ship_timed_queue_task_create field_04)");
-_Static_assert(__builtin_offsetof(Fn80155438State, entry_index) == 0x08, "entry index at +0x08 (ship_timed_queue_take_into_payload index)");
-_Static_assert(__builtin_offsetof(Fn80155438State, unk1C) == 0x1C, "rumble packet at +0x1C (ship_timed_queue_task_create active)");
-_Static_assert(__builtin_offsetof(Fn80155438State, entries) == 0x24, "entries from +0x24 (ship_timed_queue_task_create, ship_timed_queue_take_into_payload)");
-_Static_assert(__builtin_offsetof(Fn80155438State, pairs) == 0xA0, "pairs from +0xA0 (ship_timed_queue_task_create)");
-_Static_assert(sizeof(Fn80155438State) <= 0x198, "the rumble payload is 0x198 bytes (ship_timed_queue_task_create)");
-_Static_assert(__builtin_offsetof(Fn80155438Obj, state) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShipPartyAveragePositionState, field_04c) == 0x4C, "record position z is retail +0x4C");
+_Static_assert(sizeof(ShipPartyAveragePositionState) <= 0x68, "field records are 0x68 bytes");
+_Static_assert(__builtin_offsetof(ShipPartyAveragePositionObject, state) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(ShipPartyAveragePositionObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipPickSlotFacingFarthestState, field_054) == 0x54, "record +0x54 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ShipSideGatherBoundsNode, value_048) == 0x48, "parameter word 17 is retail +0x48");
+_Static_assert(__builtin_offsetof(ShipSideGatherBoundsState, node) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(ShipSideGatherBoundsState, value_044) == 0x44, "record position is retail +0x44");
+_Static_assert(__builtin_offsetof(ShipSideGatherBoundsObject, state) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(ShipSideGatherBoundsObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(ShipCombinationStartPool, input) == 0x210, "input map at pool +0x210");
+_Static_assert(__builtin_offsetof(ShipCombinationStartPool, rows) == 0x2E8, "row map at pool +0x2E8");
+_Static_assert(__builtin_offsetof(ShipCombinationStartPool, selection) == 0x330, "selection map at pool +0x330");
+_Static_assert(sizeof(ShipCombinationStartPool) == 0x3C0, "the pool is ship_combination_pool's 0x3C0 bytes");
+_Static_assert(__builtin_offsetof(ShipRumbleSequenceStepState, counter) == 0x04, "pattern counter at +0x04 (ship_timed_queue_task_create field_04)");
+_Static_assert(__builtin_offsetof(ShipRumbleSequenceStepState, entry_index) == 0x08, "entry index at +0x08 (ship_timed_queue_take_into_payload index)");
+_Static_assert(__builtin_offsetof(ShipRumbleSequenceStepState, unk1C) == 0x1C, "rumble packet at +0x1C (ship_timed_queue_task_create active)");
+_Static_assert(__builtin_offsetof(ShipRumbleSequenceStepState, entries) == 0x24, "entries from +0x24 (ship_timed_queue_task_create, ship_timed_queue_take_into_payload)");
+_Static_assert(__builtin_offsetof(ShipRumbleSequenceStepState, pairs) == 0xA0, "pairs from +0xA0 (ship_timed_queue_task_create)");
+_Static_assert(sizeof(ShipRumbleSequenceStepState) <= 0x198, "the rumble payload is 0x198 bytes (ship_timed_queue_task_create)");
+_Static_assert(__builtin_offsetof(ShipRumbleSequenceStepObj, state) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 
 extern char ship_party_position_error[];
-extern const Fn801559BCRecord ship_float_command_records;
-extern SoundPath80155E60 ship_sound_bank_path;
-extern SoundPath80155B78 ship_pcm_stream_path;
+extern const ShipScriptFloatCommandDispatchRecord ship_float_command_records;
+extern ShipSoundBankSelectSoundPath ship_sound_bank_path;
+extern ShipPcmStreamPrepareSoundPath ship_pcm_stream_path;
 extern char ship_se_prepare_miss_message[];
 extern char ship_se_preparing_message[];
 extern char ship_pcm_handle_error[];
 extern char ship_multi_se_prepare_miss[];
-extern const Fn80154CC4Pool ship_combination_pool;
+extern const ShipCombinationStartPool ship_combination_pool;
 extern Fn801559BCHandler ship_script_float_handlers[4];
 extern ShipRoute ship_live_route_table[];
 extern ShipRoute ship_route_table[];
-extern Fn80154B6CGlobal field_script_state;
+extern FieldScriptState field_script_state;
 extern u8 event_flag_bits[];
 extern void* ship_camera_table_entries;
 extern void* ship_auto_camera_table;
@@ -379,8 +362,8 @@ extern void* ship_combo_queue;
 extern void *ship_associations;
 extern int ship_pcm_stream_take_index;
 extern int ship_pcm_stream_prepare_index;
-extern Fn80155AB4Entry ship_pcm_streams[];
-extern State80155DB4 *ship_multi_se_state;
+extern ShipPcmStreamTakeAndStartEntry ship_pcm_streams[];
+extern ShipMultiSeState *ship_multi_se_state;
 extern void *ship_first_diagnostic;
 extern int lbl_8034700C;
 extern int ship_route_sources_applied;
@@ -434,22 +417,22 @@ extern s32 rumble_channel_available(s32 value);
 extern void arena_free_list0(void *resource);
 extern void arena_free_list0_clone(void* object);
 extern void *arena_allocate_counted_list0(s32 heap, u32 size);
-extern State80155DB4 *arena_allocate_counted_flagged_list0(int heap, int size);
+extern ShipMultiSeState *arena_allocate_counted_flagged_list0(int heap, int size);
 extern void* arena_allocate_tracked(unsigned int size);
 extern f32 script_eval_expression(u8 **cursor);
 extern s32 rumble_default_channel(void);
-extern void *audio_stream_request_mode1_large(int, int, int, int, int, int, SoundPath80155B78 *);
+extern void *audio_stream_request_mode1_large(int, int, int, int, int, int, ShipPcmStreamPrepareSoundPath *);
 extern int audio_stream_always_ready(void *);
 extern void audio_stream_start_by_handle(void *);
 extern int sound_track_none_loading(void *);
-extern void sound_track_start_loading(SoundPath80155E60 *);
+extern void sound_track_start_loading(ShipSoundBankSelectSoundPath *);
 extern void sound_handle_stop(unsigned int handle);
 extern void *sound_effect_play_kind15(s8, s8);
 extern void sound_request_stop_by_id(void *);
 extern u8 *sound_effect_play(int, int, int);
 extern Owner *task_create_payload_after_parent(void *owner, void (*callback)(Owner *), u32 size);
 extern void fn_8025CCF8(char *, ...);
-extern void fn_8025F120(char *, SoundPath80155E60 *);
+extern void fn_8025F120(char *, ShipSoundBankSelectSoundPath *);
 extern void *memcpy(void *dest, const void *src, skies_size_t count);
 extern void* memset(void* destination, int value, unsigned int length);
 
@@ -457,7 +440,7 @@ void ship_party_average_position(s32 index);
 s32 ship_pick_slot_facing_farthest(s32 side, s32 target);
 void ship_records_clear_pending_flags(void);
 void ship_owner_mark_output_pending(s32 index, s32 slot);
-void ship_side_gather_bounds(s32 side, Fn801545ECOutput *output);
+void ship_side_gather_bounds(s32 side, ShipSideGatherBoundsOutput *output);
 void ship_timed_queue_free(void);
 void ship_timed_queue_allocate(void);
 void ship_combination_queue_step(void);
@@ -466,11 +449,11 @@ void ship_combination_start(s32 index);
 void ship_timed_queue_merge_track(Triplet *triplets, Pair *pairs);
 void ship_combination_start_input_queue(const void *first, const void *second);
 Owner *ship_timed_queue_task_create(void *owner, const InputTriplet *triplets, const InputPair *pairs);
-void ship_rumble_sequence_step(Fn80155438Obj *obj);
-void ship_timed_queue_take_into_payload(Payload_80155624 *payload);
+void ship_rumble_sequence_step(ShipRumbleSequenceStepObj *obj);
+void ship_timed_queue_take_into_payload(ShipTimedQueueTakeIntoPayloadPayload *payload);
 void ship_table_record_refresh_bytes(s32 table_index, s32 record_index);
 void ship_association_reapply(s32 index);
-void ship_script_store_association(Fn801558B0Input *input);
+void ship_script_store_association(ShipScriptStoreAssociationInput *input);
 void ship_association_array_free(void);
 void ship_association_array_allocate(void);
 void ship_script_configure_camera_table(int value);
@@ -503,7 +486,7 @@ void ship_owner_bind_matrices(int index, void *arg1, void *arg2);
 
 /* --- 0x801541D8: average the four party actors' positions --- */
 
-#define RECORD(context) ((Fn801541D8State *)HOST(((Fn801541D8Object *)(context))->state))
+#define RECORD(context) ((ShipPartyAveragePositionState *)HOST(((ShipPartyAveragePositionObject *)(context))->state))
 
 /*
  * Departure from the decomp: each actor (a 0x270-byte payload) keeps its retail layout, so its field record slot
@@ -577,7 +560,7 @@ s32 ship_pick_slot_facing_farthest(s32 side, s32 target) {
     s32 difference;
     s32 angle;
     f32 best;
-    Fn801541D8Object *object;
+    ShipPartyAveragePositionObject *object;
     f32 absolute;
     SkiesRouteOwner **table;
 
@@ -585,9 +568,9 @@ s32 ship_pick_slot_facing_farthest(s32 side, s32 target) {
     best = 0.0f;
     table = route_owners;
     for (i = 0; i < 8; i++) {
-        object = (Fn801541D8Object *)table[side]->output[i].context;
+        object = (ShipPartyAveragePositionObject *)table[side]->output[i].context;
         if (object != 0) {
-            angle = (s32)(182.04445f * ((Fn8015432CState *)HOST(object->state))->field_054);
+            angle = (s32)(182.04445f * ((ShipPickSlotFacingFarthestState *)HOST(object->state))->field_054);
             angle &= 0xffff;
             if (angle >= 0x8000) {
                 angle = -(0x10000 - angle);
@@ -608,7 +591,7 @@ s32 ship_pick_slot_facing_farthest(s32 side, s32 target) {
 
 /* --- 0x80154404: clear the pending flags of every output and input record --- */
 
-#define CHILD(record) ((Fn80154404Child *)(record).context)
+#define CHILD(record) ((ShipRecordsClearPendingFlagsChild *)(record).context)
 
 /*
  * Departure from the decomp: the route owners route_owners have one host layout (route_owner.h).
@@ -668,20 +651,20 @@ void ship_records_clear_pending_flags(void)
 
 void ship_owner_mark_output_pending(s32 index, s32 slot)
 {
-    if ((Fn801545ACResource *)route_owners[index]->output[slot].context == 0) {
+    if ((ShipOwnerMarkOutputPendingResource *)route_owners[index]->output[slot].context == 0) {
         return;
     }
     route_owners[index]->output[slot].pending = 1;
-    ((Fn801545ACResource *)route_owners[index]->output[slot].context)->dirty_1EC = 1;
+    ((ShipOwnerMarkOutputPendingResource *)route_owners[index]->output[slot].context)->dirty_1EC = 1;
 }
 
 /* --- 0x801545EC: gather a battle side's ship bounds and parameters --- */
 
-#define STATE(object) ((Fn801545ECState *)HOST((object)->state))
+#define STATE(object) ((ShipSideGatherBoundsState *)HOST((object)->state))
 
-#define NODE(object) ((Fn801545ECNode *)HOST(STATE(object)->node))
+#define NODE(object) ((ShipSideGatherBoundsNode *)HOST(STATE(object)->node))
 
-#define OBJECT(record) ((Fn801545ECObject *)(record).context)
+#define OBJECT(record) ((ShipSideGatherBoundsObject *)(record).context)
 
 /*
  * Departure from the decomp: the ships (0x270-byte actor payloads) keep their retail layout, so their
@@ -696,7 +679,7 @@ void ship_owner_mark_output_pending(s32 index, s32 slot)
  * Decision 0008 and Decision 0009 (actor layout); Decision 0010 (private payloads).
  */
 
-void ship_side_gather_bounds(s32 side, Fn801545ECOutput *output)
+void ship_side_gather_bounds(s32 side, ShipSideGatherBoundsOutput *output)
 {
     SkiesRouteOwner *root = route_owners[side];
     s32 type;
@@ -893,10 +876,10 @@ void ship_timed_queue_allocate(void) {
  * Confirmed: read from the code; not traced in a run
  */
 void ship_combination_queue_step(void) {
-    Fn80154B6CState *state = (*(Fn80154B6CState * *)&ship_combo_queue);
+    ShipCombinationQueueStepState *state = (*(ShipCombinationQueueStepState * *)&ship_combo_queue);
     s32 i;
-    Fn80154B6CSlot *slot;
-    Fn80154B6CGlobal *global;
+    ShipCombinationQueueStepSlot *slot;
+    FieldScriptState *global;
 
     if (state == 0) {
         return;
@@ -911,8 +894,8 @@ void ship_combination_queue_step(void) {
             if (slot->timer < 0) {
                 if (rumble_channel_available(rumble_default_channel()) != 0) {
                     ship_combination_start(slot->value);
-                    if (global->field_82c != 0) {
-                        global->field_82c = 4;
+                    if (global->mode != 0) {
+                        global->mode = 4;
                     }
                 }
                 slot->active = 0;
@@ -939,8 +922,8 @@ void ship_combination_queue_step(void) {
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 void ship_combination_queue_add(s32 value, s32 timer) {
-    Fn80154B6CState *state = (*(Fn80154B6CState * *)&ship_combo_queue);
-    Fn80154B6CSlot *slot;
+    ShipCombinationQueueStepState *state = (*(ShipCombinationQueueStepState * *)&ship_combo_queue);
+    ShipCombinationQueueStepSlot *slot;
     s32 i;
 
     if (state == 0) {
@@ -959,12 +942,12 @@ void ship_combination_queue_add(s32 value, s32 timer) {
             }
             slot->active = 1;
             slot->value = value;
-            if ((*(Fn80154B6CState * *)&ship_combo_queue)->count != 0) {
-                slot->timer = (*(Fn80154B6CState * *)&ship_combo_queue)->count + timer;
+            if ((*(ShipCombinationQueueStepState * *)&ship_combo_queue)->count != 0) {
+                slot->timer = (*(ShipCombinationQueueStepState * *)&ship_combo_queue)->count + timer;
             } else {
                 slot->timer = timer;
             }
-            (*(Fn80154B6CState * *)&ship_combo_queue)->count++;
+            (*(ShipCombinationQueueStepState * *)&ship_combo_queue)->count++;
             return;
         }
     }
@@ -1043,14 +1026,14 @@ void ship_combination_start(s32 index)
     pairs[3].first = 0;
     pairs[3].second = 0;
 
-    if ((*(State * *)&ship_combo_queue)->active == 0) {
-        (*(State * *)&ship_combo_queue)->active = 1;
+    if ((*(ShipComboQueue * *)&ship_combo_queue)->count_00 == 0) {
+        (*(ShipComboQueue * *)&ship_combo_queue)->count_00 = 1;
         ship_combination_start_input_queue(triplets, pairs);
     } else {
-        if ((*(State * *)&ship_combo_queue)->counter == 0) {
+        if ((*(ShipComboQueue * *)&ship_combo_queue)->counter == 0) {
             ship_timed_queue_merge_track(triplets, pairs);
         }
-        (*(State * *)&ship_combo_queue)->counter++;
+        (*(ShipComboQueue * *)&ship_combo_queue)->counter++;
     }
 }
 
@@ -1098,10 +1081,10 @@ void ship_timed_queue_merge_track(Triplet *triplets, Pair *pairs)
     u16 index;
     u16 elapsed;
 
-    elapsed = (*(State_80154E54 * *)&ship_combo_queue)->elapsed;
-    index = (*(State_80154E54 * *)&ship_combo_queue)->index;
+    elapsed = (*(ShipTimedQueueMergeTrackState * *)&ship_combo_queue)->elapsed;
+    index = (*(ShipTimedQueueMergeTrackState * *)&ship_combo_queue)->index;
     destination = local;
-    source = (*(State_80154E54 * *)&ship_combo_queue)->entries;
+    source = (*(ShipTimedQueueMergeTrackState * *)&ship_combo_queue)->entries;
     for (i = 0; i < 31; i++, source++, destination++) {
         if (source->timer == 0) {
             destination->first = 0;
@@ -1117,8 +1100,8 @@ void ship_timed_queue_merge_track(Triplet *triplets, Pair *pairs)
         destination->timer = 0;
     }
     source = &local[index];
-    destination = (*(State_80154E54 * *)&ship_combo_queue)->entries;
-    pair_destination = (*(State_80154E54 * *)&ship_combo_queue)->pairs;
+    destination = (*(ShipTimedQueueMergeTrackState * *)&ship_combo_queue)->entries;
+    pair_destination = (*(ShipTimedQueueMergeTrackState * *)&ship_combo_queue)->pairs;
     source->timer -= elapsed;
     if (source->timer == 0) source = &local[index + 1];
     for (i = 0; i < 31; i++, destination++, pair_destination++) {
@@ -1163,8 +1146,8 @@ void ship_timed_queue_merge_track(Triplet *triplets, Pair *pairs)
         }
         *destination = *source;
     }
-    destination = (*(State_80154E54 * *)&ship_combo_queue)->entries;
-    pair_destination = (*(State_80154E54 * *)&ship_combo_queue)->pairs;
+    destination = (*(ShipTimedQueueMergeTrackState * *)&ship_combo_queue)->entries;
+    pair_destination = (*(ShipTimedQueueMergeTrackState * *)&ship_combo_queue)->pairs;
     source = destination + 1;
     pair_source = pair_destination + 1;
     for (i = 0; i < 31; i++) {
@@ -1211,16 +1194,16 @@ void ship_timed_queue_merge_track(Triplet *triplets, Pair *pairs)
  */
 void ship_combination_start_input_queue(const void *first, const void *second)
 {
-    Fn8015519CEntry *entry = (*(Fn8015519CState * *)&ship_combo_queue)->entries_14;
-    Fn8015519CPair *pair = (*(Fn8015519CState * *)&ship_combo_queue)->pairs_90;
-    Fn8015519CPair *source_pair;
-    Fn8015519CEntry *source_entry;
-    Fn8015519CSource *source;
+    ShipCombinationStartInputQueueEntry *entry = (*(ShipCombinationStartInputQueueState * *)&ship_combo_queue)->entries_14;
+    ShipCombinationStartInputQueuePair *pair = (*(ShipCombinationStartInputQueueState * *)&ship_combo_queue)->pairs_90;
+    ShipCombinationStartInputQueuePair *source_pair;
+    ShipCombinationStartInputQueueEntry *source_entry;
+    ShipCombinationStartInputQueueSource *source;
     s32 i;
     s32 unused;
 
     if (*(u32 *)(event_flag_bits + 0x88) & 0x10) {
-        source = ((Fn8015519CSource *)TASK_SLOT0(((SkiesTask * (*)(void *, const void *, const void *))ship_timed_queue_task_create)((void *)(long)((s32 (*)(Fn8015519CEntry *, s32, Fn8015519CPair *))rumble_default_channel)(entry, unused, pair), first, second)));
+        source = ((ShipCombinationStartInputQueueSource *)TASK_SLOT0(((SkiesTask * (*)(void *, const void *, const void *))ship_timed_queue_task_create)((void *)(long)((s32 (*)(ShipCombinationStartInputQueueEntry *, s32, ShipCombinationStartInputQueuePair *))rumble_default_channel)(entry, unused, pair), first, second)));
         source_entry = source->entries_24;
         source_pair = source->pairs_A0;
         for (i = 0; i < 0x1F; i++) {
@@ -1238,8 +1221,8 @@ void ship_combination_start_input_queue(const void *first, const void *second)
             source_pair++;
         }
     } else {
-        Fn8015519CEntry *clear = (*(Fn8015519CState * *)&ship_combo_queue)->entries_14;
-        Fn8015519CPair *zero = (*(Fn8015519CState * *)&ship_combo_queue)->pairs_90;
+        ShipCombinationStartInputQueueEntry *clear = (*(ShipCombinationStartInputQueueState * *)&ship_combo_queue)->entries_14;
+        ShipCombinationStartInputQueuePair *zero = (*(ShipCombinationStartInputQueueState * *)&ship_combo_queue)->pairs_90;
 
         for (i = 0; i < 0x1F; i++, clear++, zero++) {
             clear->kind_00 = 0;
@@ -1248,7 +1231,7 @@ void ship_combination_start_input_queue(const void *first, const void *second)
             zero->first_00 = 0;
             zero->second_04 = 0;
         }
-        (*(Fn8015519CState * *)&ship_combo_queue)->count_00 = 0;
+        (*(ShipCombinationStartInputQueueState * *)&ship_combo_queue)->count_00 = 0;
     }
 }
 
@@ -1348,12 +1331,12 @@ Owner *ship_timed_queue_task_create(void *owner, const InputTriplet *triplets,
  * payload, kills the task and clears the shared queue's entries.
  */
 
-void ship_rumble_sequence_step(Fn80155438Obj *obj) {
-    Fn80155438State *state = obj->state;
+void ship_rumble_sequence_step(ShipRumbleSequenceStepObj *obj) {
+    ShipRumbleSequenceStepState *state = obj->state;
     u32 counter;
     u32 duration;
     s32 i;
-    Fn80155438Entry *entry;
+    ShipRumbleSequenceStepEntry *entry;
     InputPair *pair;
 
     ship_timed_queue_take_into_payload(state);
@@ -1387,8 +1370,8 @@ void ship_rumble_sequence_step(Fn80155438Obj *obj) {
                     obj->state = 0;
                 }
                 obj->flags18 |= 0x40;
-                entry = (*(Fn80155438Global * *)&ship_combo_queue)->entries;
-                pair = (*(Fn80155438Global * *)&ship_combo_queue)->pairs;
+                entry = (*(ShipRumbleSequenceStepGlobal * *)&ship_combo_queue)->entries;
+                pair = (*(ShipRumbleSequenceStepGlobal * *)&ship_combo_queue)->pairs;
                 for (i = 31; i != 0; i--) {
                     entry->first = 0;
                     entry->second = 0;
@@ -1398,7 +1381,7 @@ void ship_rumble_sequence_step(Fn80155438Obj *obj) {
                     entry++;
                     pair++;
                 }
-                (*(Fn80155438Global * *)&ship_combo_queue)->field00 = 0;
+                (*(ShipRumbleSequenceStepGlobal * *)&ship_combo_queue)->field00 = 0;
                 return;
             }
             state->entry_index = 0;
@@ -1425,7 +1408,7 @@ void ship_rumble_sequence_step(Fn80155438Obj *obj) {
  * Side effects: writes the payload and queue.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_timed_queue_take_into_payload(Payload_80155624 *payload) {
+void ship_timed_queue_take_into_payload(ShipTimedQueueTakeIntoPayloadPayload *payload) {
     u32 field_04;
     u16 index;
     s32 i;
@@ -1517,7 +1500,7 @@ void ship_table_record_refresh_bytes(s32 table_index, s32 record_index) {
  */
 void ship_association_reapply(s32 index)
 {
-    Fn80155848Entry *entry = &(*(Fn80155848Entry * *)&ship_associations)[index];
+    ShipAssociationReapplyEntry *entry = &(*(ShipAssociationReapplyEntry * *)&ship_associations)[index];
 
     if (entry->active != 0) {
         ship_link_to_route(0, entry->firstValue);
@@ -1539,8 +1522,8 @@ void ship_association_reapply(s32 index)
  * Side effects: writes ship_associations.
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
-void ship_script_store_association(Fn801558B0Input *input) {
-    Fn801558B0Entry *entry = &(*(Fn801558B0Entry * *)&ship_associations)[input->index];
+void ship_script_store_association(ShipScriptStoreAssociationInput *input) {
+    ShipScriptStoreAssociationEntry *entry = &(*(ShipScriptStoreAssociationEntry * *)&ship_associations)[input->index];
 
     entry->words[0] = input->words[0];
     entry->words[1] = input->words[1];
@@ -1639,7 +1622,7 @@ void ship_script_configure_basic_camera(int value) {
 void ship_script_float_command_dispatch(u8 *cursor)
 {
     u8 *startCursor;
-    Fn801559BCRecord record;
+    ShipScriptFloatCommandDispatchRecord record;
     s32 i;
     s32 count;
 
@@ -1692,7 +1675,7 @@ void ship_record20_clear(void *dest) {
 /* Takes the prepared PCM stream for sound `arg0` from the one-entry ring and
  * starts it; returns its handle, or 0 on a sequence mismatch. */
 void *ship_pcm_stream_take_and_start(int arg0) {
-    Fn80155AB4Entry *entry = &ship_pcm_streams[ship_pcm_stream_take_index];
+    ShipPcmStreamTakeAndStartEntry *entry = &ship_pcm_streams[ship_pcm_stream_take_index];
 
     if (entry->field_0 != arg0) {
         /* "SE preparation sequence miss %d" */
@@ -1724,8 +1707,8 @@ void *ship_pcm_stream_take_and_start(int arg0) {
 /* Prepares the PCM stream "/SOUND/f71000NNs.p04" (NN = arg0 % 100) in the
  * one-entry ring, replacing any previous handle. Returns 1 on success. */
 int ship_pcm_stream_prepare(int arg0) {
-    SoundPath80155B78 path;
-    Fn80155AB4Entry *entry = &ship_pcm_streams[ship_pcm_stream_prepare_index];
+    ShipPcmStreamPrepareSoundPath path;
+    ShipPcmStreamTakeAndStartEntry *entry = &ship_pcm_streams[ship_pcm_stream_prepare_index];
 
     path.words[0] = ship_pcm_stream_path.words[0];
     path.words[1] = ship_pcm_stream_path.words[1];
@@ -1773,7 +1756,7 @@ int ship_pcm_stream_prepare(int arg0) {
  */
 int ship_pcm_stream_release_current(void)
 {
-    Fn80155CD8Entry *entry = &((Fn80155CD8Entry *)&ship_pcm_streams)[ship_pcm_stream_prepare_index];
+    ShipPcmStreamReleaseCurrentEntry *entry = &((ShipPcmStreamReleaseCurrentEntry *)&ship_pcm_streams)[ship_pcm_stream_prepare_index];
 
     if (entry->handle != 0) {
         sound_request_stop_by_id(entry->handle);
@@ -1808,7 +1791,7 @@ void ship_sound_hook_shutdown_empty(void) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 void ship_pcm_stream_slot_reset(void) {
-    Fn80155AB4Entry *entry;
+    ShipPcmStreamTakeAndStartEntry *entry;
 
     memset(ship_pcm_streams, 0, sizeof(ship_pcm_streams[0]));
     ship_pcm_stream_prepare_index = 0;
@@ -1822,7 +1805,7 @@ void ship_pcm_stream_slot_reset(void) {
 
 /* Stops and clears the multi-SE handle (ship_multi_se_state->field_C). */
 void ship_multi_se_stop(void) {
-    State80155D74 *state = (*(State80155D74 * *)&ship_multi_se_state);
+    ShipMultiSeState *state = (*(ShipMultiSeState * *)&ship_multi_se_state);
     void *field_C = state->field_C;
 
     if (field_C != 0) {
@@ -1836,17 +1819,17 @@ void ship_multi_se_stop(void) {
 /* Starts multi-SE `arg1` from bank `arg0` once the bank has finished
  * loading. Returns the handle, or 0 on a bank mismatch or while loading. */
 void *ship_multi_se_start(int arg0, int arg1) {
-    State80155DB4 *state = ship_multi_se_state;
+    ShipMultiSeState *state = ship_multi_se_state;
 
-    if (state->field_0 != arg0) {
+    if (state->field_00 != arg0) {
         /* "MLT SE preparation miss Bank=%d No=%d" */
         ship_diagnostic_record(ship_multi_se_prepare_miss, arg0, arg1);
         return 0;
     }
 
-    if (state->field_8 != 0) {
-        if (sound_track_none_loading(&state->field_10) != 0) {
-            state->field_8 = 0;
+    if (state->field_08 != 0) {
+        if (sound_track_none_loading(&state->field_10_18) != 0) {
+            state->field_08 = 0;
         } else {
             return 0;
         }
@@ -1872,12 +1855,12 @@ void *ship_multi_se_start(int arg0, int arg1) {
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
 void ship_sound_bank_select(int arg0, int arg1) {
-    SoundPath80155E60 path = ship_sound_bank_path;
-    State80155DB4 *state = ship_multi_se_state;
+    ShipSoundBankSelectSoundPath path = ship_sound_bank_path;
+    ShipMultiSeState *state = ship_multi_se_state;
 
-    if (state->field_0 != arg0 || state->field_4 != arg1) {
-        state->field_0 = arg0;
-        state->field_4 = arg1;
+    if (state->field_00 != arg0 || state->field_04 != arg1) {
+        state->field_00 = arg0;
+        state->field_04 = arg1;
 
         /* Template "/SOUND/F3000012.mlt": byte 8 = group digit, 13..14 = number % 100. */
         path.bytes[8] = arg0 + '0';
@@ -1885,9 +1868,9 @@ void ship_sound_bank_select(int arg0, int arg1) {
         path.bytes[14] = (arg1 % 10) + '0';
 
         sound_track_start_loading(&path);
-        fn_8025F120(state->field_10, &path);
+        fn_8025F120(state->field_10_18, &path);
         /* Load pending; ship_multi_se_start waits for it before playing. */
-        state->field_8 = 1;
+        state->field_08 = 1;
     }
 }
 
@@ -1916,15 +1899,15 @@ void ship_sound_bank_free_state(void) {
  * Confirmed: the decompiled source, which titles it so; not traced in a run
  */
 void ship_sound_bank_allocate_state(void) {
-    State80155DB4 *state;
+    ShipMultiSeState *state;
 
     ship_multi_se_state = arena_allocate_counted_flagged_list0(1, 0x90);
     ((void * (*)(void *, int, skies_size_t))memset)(ship_multi_se_state, 0, 0x90);
 
     state = ship_multi_se_state;
-    state->field_4 = -1;
-    state->field_0 = -1;
-    state->field_8 = 0;
+    state->field_04 = -1;
+    state->field_00 = -1;
+    state->field_08 = 0;
 }
 
 /* --- 0x80155FD0: stops an effect slot's sound handle through sound_handle_stop --- */
@@ -2307,7 +2290,7 @@ void ship_owner_update_frame(void) {
     s32 index0;
     s32 count1;
     s32 index1;
-    Callback80156588 *callback;
+    ShipOwnerUpdateFrameCallback *callback;
 
     if (ship_resource_slots_refresh() == 1) {
         ship_party_average_position(0);
@@ -2333,12 +2316,12 @@ void ship_owner_update_frame(void) {
     ship_round_phase = ship_round_counter % ship_rounds_per_turn;
 
     /* Owner +0x08 is the callback and +0x04 its argument (ship_route_owner_register). */
-    callback = ((Callback80156588 * *)&route_owners)[0];
+    callback = ((ShipOwnerUpdateFrameCallback * *)&route_owners)[0];
     if (callback->callback != 0) {
         callback->callback(callback->arg);
     }
 
-    callback = ((Callback80156588 * *)&route_owners)[1];
+    callback = ((ShipOwnerUpdateFrameCallback * *)&route_owners)[1];
     if (callback->callback != 0) {
         callback->callback(callback->arg);
     }

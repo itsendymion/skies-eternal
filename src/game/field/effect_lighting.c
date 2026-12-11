@@ -6,6 +6,12 @@
 #include "render_state.h"
 #include "guest.h"
 #include "task.h"
+#include "vec3f.h"
+#include "effect_transition_buffers.h"
+#include "effect_transition_draw_context.h"
+#include "effect_transition_command_cursor.h"
+#include "effect_transition_next_vertex_record.h"
+#include "effect_transition_scatter_params.h"
 
 typedef signed short s16;
 
@@ -16,22 +22,17 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 typedef double f64;
 
-typedef struct Fn80097CECResource {
-    unsigned char pad_00[8];
-    u32 flags_08;
-} Fn80097CECResource;
-
-typedef struct Fn80097CECTableEntry {
+typedef struct EffectTransitionDriverTableEntry {
     GuestPtr value_00;
     u32 value_04;
-} Fn80097CECTableEntry;
+} EffectTransitionDriverTableEntry;
 
-typedef struct Fn80097CECOutput {
+typedef struct EffectTransitionDriverOutput {
     unsigned char pad_00[8];
     f32 value_08;
-} Fn80097CECOutput;
+} EffectTransitionDriverOutput;
 
-typedef struct Fn80097CECRecord {
+typedef struct EffectTransitionDriverRecord {
     unsigned char pad_00[8];
     GuestPtr output_08;
     unsigned char pad_0C[0x80];
@@ -39,26 +40,9 @@ typedef struct Fn80097CECRecord {
     f32 y_90;
     f32 value_94;
     unsigned char pad_98[0x1C];
-} Fn80097CECRecord;
+} EffectTransitionDriverRecord;
 
-typedef struct Fn80097CECOwner {
-    unsigned char pad_0000[0xBB08];
-    s32 field_BB08;
-    GuestPtr field_BB0C;
-    s32 field_BB10;
-    s32 count_BB14;
-    GuestPtr records_BB18;
-} Fn80097CECOwner;
-
-typedef struct Fn80098084Command {
-    s16 delay_00;
-    s16 kind_02;
-    s16 slot_04;
-    s16 value_06;
-    GuestPtr data_08;
-} Fn80098084Command;
-
-typedef struct Fn80098084Shape {
+typedef struct EffectCommandStreamRunShape {
     u8 pad_00[4];
     u32 first_04;
     u32 second_08;
@@ -67,26 +51,26 @@ typedef struct Fn80098084Shape {
     u16 count_12;
     u8 pad_14[2];
     u8 points_16[1];
-} Fn80098084Shape;
+} EffectCommandStreamRunShape;
 
-typedef struct Fn80098084Mesh {
+typedef struct EffectCommandStreamRunMesh {
     u32 header_00;
     u8 pad_04[4];
     u8 vertices_08[1];
-} Fn80098084Mesh;
+} EffectCommandStreamRunMesh;
 
-typedef struct Fn80098084Model {
+typedef struct EffectCommandStreamRunModel {
     GuestPtr mesh_00;
     GuestPtr shape_04;
-} Fn80098084Model;
+} EffectCommandStreamRunModel;
 
-typedef struct Fn80098084Source {
+typedef struct EffectCommandStreamRunSource {
     u8 pad_00[4];
     GuestPtr model_04;
     u8 pad_08[0x2C];
-} Fn80098084Source;
+} EffectCommandStreamRunSource;
 
-typedef struct Fn80098084Instance {
+typedef struct EffectCommandStreamRunInstance {
     u16 state_00;
     s16 index_02;
     GuestPtr source_04;
@@ -95,12 +79,12 @@ typedef struct Fn80098084Instance {
     s16 index_AC;
     u8 pad_AE[2];
     f32 speed_B0;
-} Fn80098084Instance;
+} EffectCommandStreamRunInstance;
 
-typedef struct Fn80098084Record {
+typedef struct EffectCommandStreamRunRecord {
     u32 active_00;
-    Fn80098084Source source_04;
-    Fn80098084Model model_38;
+    EffectCommandStreamRunSource source_04;
+    EffectCommandStreamRunModel model_38;
     u8 pad_40[0x10];
     GuestPtr mesh_50;
     GuestPtr shape_54;
@@ -109,79 +93,59 @@ typedef struct Fn80098084Record {
     s32 count_BB08;
     GuestPtr instances_BB0C;
     u8 pad_BB10[0x0C];
-} Fn80098084Record;
+} EffectCommandStreamRunRecord;
 
-typedef struct Fn80098084Batch {
+typedef struct EffectCommandStreamRunBatch {
     u8 pad_00[4];
-    Fn80098084Source source_04;
-    Fn80098084Model model_38;
+    EffectCommandStreamRunSource source_04;
+    EffectCommandStreamRunModel model_38;
     u8 pad_40[0x10];
     GuestPtr mesh_50;
     GuestPtr shape_54;
     u8 mesh_data_58[0xA0];
     u8 shape_data_F8[0x88];
-} Fn80098084Batch;
+} EffectCommandStreamRunBatch;
 
-typedef struct Fn80098084Vec2 {
+typedef struct EffectCommandStreamRunVec2 {
     f32 x;
     f32 y;
     u8 pad_08[0x10];
     f32 scale_18;
-} Fn80098084Vec2;
+} EffectCommandStreamRunVec2;
 
 typedef u8 Fn800986C8SourceRecord[0x180];
 
 typedef u8 Fn800986C8DestinationRecord[0xB4];
 
-typedef struct Fn8009877CSourceRecord {
+typedef struct EffectVertexRecordsBuildSourceRecord {
     f32 values[6];
-} Fn8009877CSourceRecord;
+} EffectVertexRecordsBuildSourceRecord;
 
-typedef struct Fn8009877CSourceHeader {
+typedef struct EffectVertexRecordsBuildSourceHeader {
     u32 header_00;
     u32 count_04;
-    Fn8009877CSourceRecord records[];
-} Fn8009877CSourceHeader;
+    EffectVertexRecordsBuildSourceRecord records[];
+} EffectVertexRecordsBuildSourceHeader;
 
-typedef struct Fn8009877CSourceContainer {
+typedef struct EffectVertexRecordsBuildSourceContainer {
     GuestPtr header;
-} Fn8009877CSourceContainer;
+} EffectVertexRecordsBuildSourceContainer;
 
-typedef struct Fn8009877CRecord {
-    u16 state_00;
-    u8 pad_02[0x06];
-    GuestPtr source_08;
-    u8 pad_0C[0x80];
-    f32 value_8C;
-    f32 value_90;
-    f32 value_94;
-    f32 value_98;
-    f32 value_9C;
-    f32 value_A0;
-    u8 pad_A4[0x10];
-} Fn8009877CRecord;
-
-typedef struct Fn8009877CContext {
+typedef struct EffectVertexRecordsBuildContext {
     u8 pad_00[0x08];
     GuestPtr source_08;
     u8 pad_0C[0xBB10 - 0x0C];
     s32 argument_BB10;
     s32 count_BB14;
     GuestPtr records_BB18;
-} Fn8009877CContext;
+} EffectVertexRecordsBuildContext;
 
-typedef struct Fn8009884CVec2 {
+typedef struct EffectRecordsApplyImpulseVec2 {
     f32 x;
     f32 y;
-} Fn8009884CVec2;
+} EffectRecordsApplyImpulseVec2;
 
-typedef struct Fn8009884CVec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn8009884CVec3;
-
-typedef struct Fn8009884CRecord {
+typedef struct EffectRecordsApplyImpulseRecord {
     u16 state_00;
     u8 pad_02[0x0A];
     s32 flag_0C;
@@ -207,7 +171,7 @@ typedef struct Fn8009884CRecord {
     f32 direction_x_8C;
     f32 direction_y_90;
     u8 pad_94[0x20];
-} Fn8009884CRecord;
+} EffectRecordsApplyImpulseRecord;
 
 typedef struct MotionRecord {
     u8 pad00[2];
@@ -223,7 +187,7 @@ typedef struct {
     f32 velocity_04;
     f32 speed_08;
     f32 limit_0C;
-} Fn80098C58Spring;
+} EffectSpringsRandomiseSpring;
 
 typedef struct {
     s32 enabled_00;
@@ -234,21 +198,21 @@ typedef struct {
     f32 speed_scale_14;
     f32 speed_base_18;
     u8 pad_1C[0x04];
-} Fn80098C58Config;
+} EffectSpringsRandomiseConfig;
 
 typedef struct {
     s16 active_00;
     u8 pad_02[0x0A];
-    Fn80098C58Spring springs_0C[8];
+    EffectSpringsRandomiseSpring springs_0C[8];
     u8 pad_8C[0x28];
-} Fn80098C58Record;
+} EffectSpringsRandomiseRecord;
 
-typedef struct Fn80098DA4Shape {
+typedef struct EffectModelDrawPiecesShape {
     u8 pad_00[0x10];
     u16 flags_10;
-} Fn80098DA4Shape;
+} EffectModelDrawPiecesShape;
 
-typedef struct Fn80098DA4Piece {
+typedef struct EffectModelDrawPiecesPiece {
     s16 active_00;
     s16 mode_02;
     GuestPtr object_04;
@@ -260,26 +224,18 @@ typedef struct Fn80098DA4Piece {
     f32 scale_A4;
     f32 alpha_A8;
     u8 pad_AC[8];
-} Fn80098DA4Piece;
-
-typedef struct Fn80098DA4Root {
-    u8 pad_00[0x54];
-    GuestPtr shape_54;
-    u8 pad_58[0xBB08 - 0x58];
-    s32 count_BB08;
-    GuestPtr pieces_BB0C;
-} Fn80098DA4Root;
+} EffectModelDrawPiecesPiece;
 
 typedef struct {
     s16 active_00;
     s16 delay_02;
     u8 pad_04[0x08];
-    Fn80098C58Spring springs_0C[8];
+    EffectSpringsRandomiseSpring springs_0C[8];
     f32 positions_8C[8];
     u8 pad_AC[0x08];
-} Fn80099078Record;
+} EffectSpringsStepRecord;
 
-typedef struct Fn800991ACRecord {
+typedef struct MagnitudeWithSignRecord {
     s16 active;
     s16 delay;
     unsigned char pad_004[0x88];
@@ -290,23 +246,13 @@ typedef struct Fn800991ACRecord {
     s16 age_AC;
     unsigned char pad_0AE[2];
     f32 growth_B0;
-} Fn800991ACRecord;
+} MagnitudeWithSignRecord;
 
-typedef struct Fn800991ACConfig {
-    f32 target_speed;
-    f32 angular_rate;
-    f32 deceleration;
-    f32 lift_rate;
-    f32 range;
-    unsigned char pad_014[8];
-    s16 ramp_duration;
-} Fn800991ACConfig;
-
-typedef struct Fn8009944CVertex {
+typedef struct EffectStripsSplitVertex {
     float values[6];
-} Fn8009944CVertex;
+} EffectStripsSplitVertex;
 
-typedef struct Fn8009944CContext {
+typedef struct EffectStripsSplitContext {
     int active_00;
     char pad_04[0x4C];
     GuestPtr vertex_buffer_50;
@@ -323,29 +269,29 @@ typedef struct Fn8009944CContext {
     char pad_176[2];
     float average_x_178;
     float average_y_17C;
-} Fn8009944CContext;
+} EffectStripsSplitContext;
 
-typedef struct Fn8009944CModel {
+typedef struct EffectStripsSplitModel {
     GuestPtr vertices_00;
     GuestPtr indices_04;
-} Fn8009944CModel;
+} EffectStripsSplitModel;
 
-typedef struct Fn8009944COwner {
+typedef struct EffectStripsSplitOwner {
     u32 unknown_00;
     GuestPtr model_04;
-} Fn8009944COwner;
+} EffectStripsSplitOwner;
 
-typedef struct Fn800996D8Context {
+typedef struct EffectBatchRecentreContext {
     u8 pad_000[0x15C];
     GuestPtr records_15C;
     u8 pad_160[0x18];
     f32 average_178;
     f32 average_17C;
-} Fn800996D8Context;
+} EffectBatchRecentreContext;
 
-typedef struct Fn80099830Record {
+typedef struct EffectTransitionBuffersAllocateRecord {
     u8 bytes[0xB4];
-} Fn80099830Record;
+} EffectTransitionBuffersAllocateRecord;
 
 typedef struct {
     float x, z;
@@ -358,21 +304,21 @@ typedef struct {
     int lower, upper;
 } BlendResource;
 
-typedef struct Fn800998F4Record {
+typedef struct FldCloud2LayerRecord {
     u8 pad_00[0x10];
     GuestPtr list_10;
-} Fn800998F4Record;
+} FldCloud2LayerRecord;
 
-typedef struct Fn800998F4Handle {
+typedef struct FldCloud2LayerHandle {
     u8 pad_00[0x0C];
     GuestPtr model_0C;
-} Fn800998F4Handle;
+} FldCloud2LayerHandle;
 
-typedef struct Fn800998F4Model {
+typedef struct FldCloud2LayerModel {
     GuestPtr vertices_00;
-} Fn800998F4Model;
+} FldCloud2LayerModel;
 
-typedef struct Fn800998F4Object {
+typedef struct FldCloud2LayerObject {
     u8 pad_000[0x2C];
     s32 field_2C;
     u8 pad_030[0x08];
@@ -392,9 +338,9 @@ typedef struct Fn800998F4Object {
     f32 scroll_z_250;
     f32 offset_x_254;
     f32 rate_x_258;
-} Fn800998F4Object;
+} FldCloud2LayerObject;
 
-typedef struct Fn80099F28Object {
+typedef struct FldColorsky2DomeObject {
     u8 pad_000[0x38];
     f32 x_38;
     f32 y_3C;
@@ -409,9 +355,9 @@ typedef struct Fn80099F28Object {
     u16 flags_176;
     u8 pad_178[0x50];
     GuestPtr record_1C8;
-} Fn80099F28Object;
+} FldColorsky2DomeObject;
 
-typedef struct Fn8009A700Object {
+typedef struct FldColorskyDomeObject {
     u8 pad_000[0x2C];
     s32 field_2C;
     u8 pad_030[0x08];
@@ -428,70 +374,64 @@ typedef struct Fn8009A700Object {
     u16 flags_176;
     u8 pad_178[0x50];
     GuestPtr record_1C8;
-} Fn8009A700Object;
+} FldColorskyDomeObject;
 
-typedef struct Fn8009B3F4Entry {
+typedef struct EffectValueTrackStepEntry {
     s32 duration;
     f32 value;
-} Fn8009B3F4Entry;
+} EffectValueTrackStepEntry;
 
-typedef struct Fn8009B3F4Table {
+typedef struct EffectValueTrackStepTable {
     s16 count;
     s16 flags;
-} Fn8009B3F4Table;
+} EffectValueTrackStepTable;
 
-typedef struct Fn8009B61CRecord {
+typedef struct LightEffectSetAnimRangeRecord {
     s16 second;
     s16 first;
-} Fn8009B61CRecord;
+} LightEffectSetAnimRangeRecord;
 
-_Static_assert(sizeof(Fn80097CECRecord) == 0xB4, "records keep their retail 0xB4 bytes");
-_Static_assert(sizeof(Fn80097CECOwner) == 0xBB1C, "the effect record keeps its retail 0xBB1C bytes");
-_Static_assert(sizeof(Fn80098084Command) == 0x0C, "commands keep their retail 0xC bytes");
-_Static_assert(sizeof(Fn80098084Source) == 0x34, "the object keeps its retail NJS_OBJECT layout");
-_Static_assert(sizeof(Fn80098084Instance) == 0xB4, "instances keep their retail 0xB4 bytes");
-_Static_assert(sizeof(Fn80098084Record) == 0xBB1C, "the record keeps its retail 0xBB1C bytes (effect_transition_buffers_allocate)");
-_Static_assert(sizeof(Fn80098084Batch) == 0x180, "batches keep their retail 0x180 bytes (effect_instances_attach)");
-_Static_assert(__builtin_offsetof(Fn80098084Record, model_38) == 0x38, "model at retail +0x38");
-_Static_assert(__builtin_offsetof(Fn80098084Record, shape_54) == 0x54, "polygon list at retail +0x54");
-_Static_assert(__builtin_offsetof(Fn80098084Record, instances_BB0C) == 0xBB0C, "instances at retail +0xBB0C");
-_Static_assert(sizeof(Fn8009877CRecord) == 0xB4, "records keep their retail 0xB4 bytes");
-_Static_assert(sizeof(Fn8009877CContext) == 0xBB1C, "the effect record keeps its retail 0xBB1C bytes");
-_Static_assert(sizeof(Fn80098DA4Piece) == 0xB4, "pieces keep their retail 0xB4 bytes");
-_Static_assert(__builtin_offsetof(Fn80098DA4Piece, object_04) == 0x04, "object at retail +0x04");
-_Static_assert(__builtin_offsetof(Fn80098DA4Piece, alpha_A8) == 0xA8, "alpha at retail +0xA8");
-_Static_assert(__builtin_offsetof(Fn80098DA4Root, shape_54) == 0x54, "shape at retail +0x54");
-_Static_assert(__builtin_offsetof(Fn80098DA4Root, count_BB08) == 0xBB08, "count at retail +0xBB08");
-_Static_assert(__builtin_offsetof(Fn80098DA4Root, pieces_BB0C) == 0xBB0C, "pieces at retail +0xBB0C");
-_Static_assert(sizeof(Fn8009944CContext) == 0x180, "batches keep their retail 0x180 bytes");
-_Static_assert(__builtin_offsetof(Fn8009944CContext, vertex_cursor_158) == 0x158, "cursors at retail +0x158");
-_Static_assert(sizeof(Fn800996D8Context) == 0x180, "batches keep their retail 0x180 bytes");
-_Static_assert(__builtin_offsetof(Fn800998F4Object, x_38) == 0x38, "actor position is retail +0x38");
-_Static_assert(__builtin_offsetof(Fn800998F4Object, handle_E4) == 0xE4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn800998F4Object, textures_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn800998F4Object, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800998F4Object, record_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800998F4Object, scroll_x_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(sizeof(Fn800998F4Object) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80099F28Object, rotation_48) == 0x48, "actor +0x48 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80099F28Object, handle_E4) == 0xE4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn80099F28Object, textures_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn80099F28Object, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80099F28Object, record_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn80099F28Object) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8009A700Object, scale_50) == 0x50, "actor scale is retail +0x50");
-_Static_assert(__builtin_offsetof(Fn8009A700Object, handle_E4) == 0xE4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn8009A700Object, textures_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn8009A700Object, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8009A700Object, record_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn8009A700Object) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(EffectTransitionDriverRecord) == 0xB4, "records keep their retail 0xB4 bytes");
+_Static_assert(sizeof(EffectCommandStreamRunSource) == 0x34, "the object keeps its retail NJS_OBJECT layout");
+_Static_assert(sizeof(EffectCommandStreamRunInstance) == 0xB4, "instances keep their retail 0xB4 bytes");
+_Static_assert(sizeof(EffectCommandStreamRunRecord) == 0xBB1C, "the record keeps its retail 0xBB1C bytes (effect_transition_buffers_allocate)");
+_Static_assert(sizeof(EffectCommandStreamRunBatch) == 0x180, "batches keep their retail 0x180 bytes (effect_instances_attach)");
+_Static_assert(__builtin_offsetof(EffectCommandStreamRunRecord, model_38) == 0x38, "model at retail +0x38");
+_Static_assert(__builtin_offsetof(EffectCommandStreamRunRecord, shape_54) == 0x54, "polygon list at retail +0x54");
+_Static_assert(__builtin_offsetof(EffectCommandStreamRunRecord, instances_BB0C) == 0xBB0C, "instances at retail +0xBB0C");
+_Static_assert(sizeof(EffectVertexRecordsBuildContext) == 0xBB1C, "the effect record keeps its retail 0xBB1C bytes");
+_Static_assert(sizeof(EffectModelDrawPiecesPiece) == 0xB4, "pieces keep their retail 0xB4 bytes");
+_Static_assert(__builtin_offsetof(EffectModelDrawPiecesPiece, object_04) == 0x04, "object at retail +0x04");
+_Static_assert(__builtin_offsetof(EffectModelDrawPiecesPiece, alpha_A8) == 0xA8, "alpha at retail +0xA8");
+_Static_assert(sizeof(EffectStripsSplitContext) == 0x180, "batches keep their retail 0x180 bytes");
+_Static_assert(__builtin_offsetof(EffectStripsSplitContext, vertex_cursor_158) == 0x158, "cursors at retail +0x158");
+_Static_assert(sizeof(EffectBatchRecentreContext) == 0x180, "batches keep their retail 0x180 bytes");
+_Static_assert(__builtin_offsetof(FldCloud2LayerObject, x_38) == 0x38, "actor position is retail +0x38");
+_Static_assert(__builtin_offsetof(FldCloud2LayerObject, handle_E4) == 0xE4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(FldCloud2LayerObject, textures_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(FldCloud2LayerObject, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FldCloud2LayerObject, record_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(FldCloud2LayerObject, scroll_x_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(sizeof(FldCloud2LayerObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(FldColorsky2DomeObject, rotation_48) == 0x48, "actor +0x48 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FldColorsky2DomeObject, handle_E4) == 0xE4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(FldColorsky2DomeObject, textures_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(FldColorsky2DomeObject, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FldColorsky2DomeObject, record_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(FldColorsky2DomeObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(FldColorskyDomeObject, scale_50) == 0x50, "actor scale is retail +0x50");
+_Static_assert(__builtin_offsetof(FldColorskyDomeObject, handle_E4) == 0xE4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(FldColorskyDomeObject, textures_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(FldColorskyDomeObject, flags_176) == 0x176, "actor +0x176 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FldColorskyDomeObject, record_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(FldColorskyDomeObject) <= 0x270, "the actor payload is 0x270 bytes");
 
-extern Fn80097CECTableEntry effect_transition_patterns[];
-extern Fn80097CECTableEntry random_battle_transition_patterns[];
+extern EffectTransitionDriverTableEntry effect_transition_patterns[];
+extern EffectTransitionDriverTableEntry random_battle_transition_patterns[];
 extern float colorsky_sample_offsets[5][2];
 extern float colorsky_open_sky_offsets[][2];
-extern Fn80098084Source effect_template_object;
-extern Fn80097CECResource effect_transition_draw_context;
+extern EffectCommandStreamRunSource effect_template_object;
+extern EffectTransitionDrawContext effect_transition_draw_context;
 extern unsigned char effect_transition_camera[];
 extern u8 field_script_state[];
 extern u8 event_flag_bits[];
@@ -507,16 +447,16 @@ extern s32 effect_transition_command_delay;
 extern void *effect_transition_command_cursor;
 extern void *effect_transition_root_instance;
 extern s32 effect_transition_instance_count;
-extern Fn80098084Instance *effect_transition_next_instance;
-extern Fn80099830Record *effect_transition_instances;
+extern EffectCommandStreamRunInstance *effect_transition_next_instance;
+extern EffectTransitionBuffersAllocateRecord *effect_transition_instances;
 extern void *effect_transition_instance_buffer;
 extern s16 strip_chunk_length;
 extern f32 effect_transition_progress;
-extern Fn80098084Batch *effect_transition_next_batch;
+extern EffectCommandStreamRunBatch *effect_transition_next_batch;
 extern void *effect_transition_batch_buffer;
-extern Fn8009877CRecord *effect_transition_next_vertex_record;
+extern EffectTransitionNextVertexRecord *effect_transition_next_vertex_record;
 extern void *effect_transition_vertex_records;
-extern Fn80097CECOwner *effect_transition_buffers;
+extern EffectTransitionBuffers *effect_transition_buffers;
 extern float colorsky_vertical_scale;
 extern u32 *colorsky_high_colour;
 extern u32 (*colorsky_sample_colours)[3];
@@ -566,7 +506,7 @@ extern void render_camera_set_defaults(void *data);
 extern f32 angle_cosine_16bit(s32 angle);
 extern float math_round_toward_zero(float);
 extern f32 angle_sine_16bit(s32 angle);
-extern void render_matrix_transform_point(s32 matrix, Fn8009884CVec3 *source, Fn8009884CVec3 *destination);
+extern void render_matrix_transform_point(s32 matrix, Vec3f *source, Vec3f *destination);
 extern void render_matrix_rotate_zyx(s32 matrix, s32 x, s32 y, s32 z);
 extern void render_matrix_rotate_yxz(void *matrix, s32 x, s32 y, s32 z);
 extern void render_matrix_scale(void *matrix, f32 x, f32 y, f32 z);
@@ -583,24 +523,24 @@ extern void *memset(void *destination, int value, __SIZE_TYPE__ size);
 s32 effect_transition_driver(s32 selection);
 void effect_command_stream_run(void);
 void effect_instances_attach(u8 *context, Fn800986C8SourceRecord *source, s32 count);
-s32 effect_vertex_records_build(Fn8009877CContext *context, s32 argument);
-void effect_records_apply_impulse(Fn8009884CRecord *record, s32 count, Fn8009884CVec2 *input);
+s32 effect_vertex_records_build(EffectVertexRecordsBuildContext *context, s32 argument);
+void effect_records_apply_impulse(EffectRecordsApplyImpulseRecord *record, s32 count, EffectRecordsApplyImpulseVec2 *input);
 void effect_records_advance_angle(MotionRecord *records, s32 count, f32 *config);
-void effect_springs_randomise(Fn80098C58Record *records, s32 count, Fn80098C58Config *configs);
+void effect_springs_randomise(EffectSpringsRandomiseRecord *records, s32 count, EffectSpringsRandomiseConfig *configs);
 void effect_model_draw_pieces(void *self);
-void effect_springs_step(Fn80099078Record *record, s32 count);
-void magnitude_with_sign(Fn800991ACRecord *record, s32 count);
-int effect_strips_split(Fn8009944CContext *out, Fn8009944COwner *owner);
-void effect_batch_recentre(Fn800996D8Context *context);
+void effect_springs_step(EffectSpringsStepRecord *record, s32 count);
+void magnitude_with_sign(MagnitudeWithSignRecord *record, s32 count);
+int effect_strips_split(EffectStripsSplitContext *out, EffectStripsSplitOwner *owner);
+void effect_batch_recentre(EffectBatchRecentreContext *context);
 void effect_transition_buffers_allocate(void);
 void fld_cloud2_layer(SkiesTask *task);
 void fld_colorsky2_dome(SkiesTask *task);
 void fld_colorsky_dome(SkiesTask *task);
 int effect_value_track_step(u8 *object);
 int effect_value_track_step_twin(u8 *object);
-int light_effect_attach_first_keys(void *unused, u8 *object, Fn8009B3F4Table *record, int index_wide);
-int light_effect_attach_second_keys(void *unused, u8 *object, Fn8009B3F4Table *record, int index_wide);
-int light_effect_set_anim_range(void *unused, u8 *object, Fn8009B61CRecord *record, s32 length);
+int light_effect_attach_first_keys(void *unused, u8 *object, EffectValueTrackStepTable *record, int index_wide);
+int light_effect_attach_second_keys(void *unused, u8 *object, EffectValueTrackStepTable *record, int index_wide);
+int light_effect_set_anim_range(void *unused, u8 *object, LightEffectSetAnimRangeRecord *record, s32 length);
 
 /* --- 0x80097CEC: staged effect transition driver --- */
 
@@ -634,7 +574,7 @@ int light_effect_set_anim_range(void *unused, u8 *object, Fn8009B61CRecord *reco
 
 static inline s32 fn_80097CEC_body(s32 selection)
 {
-    Fn80097CECTableEntry *entry;
+    EffectTransitionDriverTableEntry *entry;
 
     switch (effect_transition_stage) {
     case 0:
@@ -662,24 +602,24 @@ static inline s32 fn_80097CEC_body(s32 selection)
         effect_transition_buffers_allocate();
         /* fall through */
     case 1: {
-        Fn80097CECOwner *owner;
+        EffectTransitionBuffers *owner;
 
         draw_context_push(&effect_transition_draw_context);
         effect_command_stream_run();
         effect_springs_step(effect_transition_root_instance, 1);
         owner = effect_transition_buffers;
-        if (owner->field_BB08 != 0) {
+        if (owner->count != 0) {
             s32 count = owner->count_BB14;
 
             if (count != 0) {
-                Fn80097CECRecord *record = (Fn80097CECRecord *)HOST(owner->records_BB18);
+                EffectTransitionDriverRecord *record = (EffectTransitionDriverRecord *)HOST(owner->records);
 
                 switch (owner->field_BB10) {
                 case 0: {
                     f32 divisor = 30.0f;
 
                     while (count > 0) {
-                        Fn80097CECOutput *output = (Fn80097CECOutput *)HOST(record->output_08);
+                        EffectTransitionDriverOutput *output = (EffectTransitionDriverOutput *)HOST(record->output_08);
                         f32 x = record->x_8C / divisor;
                         f32 y = record->y_90 / divisor;
                         f32 scale = effect_transition_progress;
@@ -694,9 +634,9 @@ static inline s32 fn_80097CEC_body(s32 selection)
                 }
             }
             if (effect_transition_scatter_params != 0) {
-                magnitude_with_sign(HOST(owner->field_BB0C), owner->field_BB08);
+                magnitude_with_sign(HOST(owner->pieces), owner->count);
             }
-            effect_springs_step(HOST(owner->field_BB0C), owner->field_BB08);
+            effect_springs_step(HOST(owner->pieces), owner->count);
         }
         effect_model_draw_pieces(effect_transition_root_instance);
         draw_context_pop(0);
@@ -769,24 +709,24 @@ s32 effect_transition_driver(s32 selection)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline Fn80098084Model *fn_80098084_model(Fn80098084Source *source)
+static inline EffectCommandStreamRunModel *fn_80098084_model(EffectCommandStreamRunSource *source)
 {
-    return (Fn80098084Model *)HOST(source->model_04);
+    return (EffectCommandStreamRunModel *)HOST(source->model_04);
 }
 
-static inline Fn80098084Mesh *fn_80098084_mesh(GuestPtr mesh)
+static inline EffectCommandStreamRunMesh *fn_80098084_mesh(GuestPtr mesh)
 {
-    return (Fn80098084Mesh *)HOST(mesh);
+    return (EffectCommandStreamRunMesh *)HOST(mesh);
 }
 
-static inline Fn80098084Shape *fn_80098084_shape(GuestPtr shape)
+static inline EffectCommandStreamRunShape *fn_80098084_shape(GuestPtr shape)
 {
-    return (Fn80098084Shape *)HOST(shape);
+    return (EffectCommandStreamRunShape *)HOST(shape);
 }
 
-static inline Fn80098084Instance *fn_80098084_instances(Fn80098084Record *record)
+static inline EffectCommandStreamRunInstance *fn_80098084_instances(EffectCommandStreamRunRecord *record)
 {
-    return (Fn80098084Instance *)HOST(record->instances_BB0C);
+    return (EffectCommandStreamRunInstance *)HOST(record->instances_BB0C);
 }
 
 /* A material colour in a polygon list: two 16-bit units in host order, the high
@@ -799,17 +739,17 @@ static inline void fn_80098084_colour(u32 *slot, u32 value)
     units[1] = (u16)value;
 }
 
-static inline Fn80098084Source *fn_80098084_source(s32 index)
+static inline EffectCommandStreamRunSource *fn_80098084_source(s32 index)
 {
     if (index < 0) {
         return &effect_template_object;
     }
-    return &(*(Fn80098084Record * *)&effect_transition_buffers)[index].source_04;
+    return &(*(EffectCommandStreamRunRecord * *)&effect_transition_buffers)[index].source_04;
 }
 
-static inline void fn_80098084_attach_instance(Fn80098084Record *record, Fn80098084Source *source)
+static inline void fn_80098084_attach_instance(EffectCommandStreamRunRecord *record, EffectCommandStreamRunSource *source)
 {
-    Fn80098084Instance *instance;
+    EffectCommandStreamRunInstance *instance;
 
     instance = effect_transition_next_instance;
     record->active_00 = 1;
@@ -817,21 +757,21 @@ static inline void fn_80098084_attach_instance(Fn80098084Record *record, Fn80098
     record->instances_BB0C = GUEST(instance);
     effect_transition_next_instance++;
     effect_transition_instance_count++;
-    memset(instance, 0, sizeof(Fn80098084Instance));
+    memset(instance, 0, sizeof(EffectCommandStreamRunInstance));
     instance->source_04 = GUEST(source);
     instance->state_00 = 1;
-    fn_80232E94(instance, sizeof(Fn80098084Instance));
+    fn_80232E94(instance, sizeof(EffectCommandStreamRunInstance));
 }
 
-static inline void fn_80098084_bind_shared(Fn80098084Record *record, s32 index)
+static inline void fn_80098084_bind_shared(EffectCommandStreamRunRecord *record, s32 index)
 {
-    Fn80098084Source *source;
-    Fn80098084Model *model;
+    EffectCommandStreamRunSource *source;
+    EffectCommandStreamRunModel *model;
 
     if (index < 0) {
         source = &effect_template_object;
     } else {
-        source = &(*(Fn80098084Record * *)&effect_transition_buffers)[index].source_04;
+        source = &(*(EffectCommandStreamRunRecord * *)&effect_transition_buffers)[index].source_04;
     }
     model = fn_80098084_model(source);
     fn_80098084_attach_instance(record, source);
@@ -839,10 +779,10 @@ static inline void fn_80098084_bind_shared(Fn80098084Record *record, s32 index)
     record->shape_54 = model->shape_04;
 }
 
-static inline void fn_80098084_clone_batches(Fn80098084Source *source)
+static inline void fn_80098084_clone_batches(EffectCommandStreamRunSource *source)
 {
-    Fn80098084Model *model;
-    Fn80098084Batch *batch;
+    EffectCommandStreamRunModel *model;
+    EffectCommandStreamRunBatch *batch;
     s32 i;
 
     batch = effect_transition_next_batch;
@@ -851,7 +791,7 @@ static inline void fn_80098084_clone_batches(Fn80098084Source *source)
         batch->shape_54 = GUEST(batch->shape_data_F8);
         batch->source_04.model_04 = GUEST(&batch->model_38);
         model = fn_80098084_model(source);
-        memcpy(&batch->source_04, source, sizeof(Fn80098084Source));
+        memcpy(&batch->source_04, source, sizeof(EffectCommandStreamRunSource));
         memcpy(&batch->model_38, model, 0x18);
         memcpy(fn_80098084_shape(batch->shape_54), fn_80098084_shape(model->shape_04), 0x18);
         memcpy(fn_80098084_mesh(batch->mesh_50), fn_80098084_mesh(model->mesh_00), 0x20);
@@ -862,15 +802,15 @@ static inline void fn_80098084_clone_batches(Fn80098084Source *source)
     }
 }
 
-static inline void fn_80098084_spawn_batches(Fn80098084Record *record, s32 index)
+static inline void fn_80098084_spawn_batches(EffectCommandStreamRunRecord *record, s32 index)
 {
-    Fn80098084Source *source;
+    EffectCommandStreamRunSource *source;
     s32 count;
 
     if (index < 0) {
         source = &effect_template_object;
     } else {
-        source = &(*(Fn80098084Record * *)&effect_transition_buffers)[index].source_04;
+        source = &(*(EffectCommandStreamRunRecord * *)&effect_transition_buffers)[index].source_04;
     }
     fn_80098084_clone_batches(source);
     count = effect_strips_split(effect_transition_next_batch, source);
@@ -878,11 +818,11 @@ static inline void fn_80098084_spawn_batches(Fn80098084Record *record, s32 index
     effect_transition_next_batch += count;
 }
 
-static inline void fn_80098084_scatter_speed(Fn80098084Record *record, Fn80098084Vec2 *input, int index_wide)
+static inline void fn_80098084_scatter_speed(EffectCommandStreamRunRecord *record, EffectCommandStreamRunVec2 *input, int index_wide)
 {
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     s32 count;
-    Fn80098084Instance *instance;
+    EffectCommandStreamRunInstance *instance;
     s32 i;
 
     count = record->count_BB08;
@@ -899,15 +839,15 @@ void effect_command_stream_run(void)
 {
     s16 delay;
     void *data;
-    Fn80098084Record *record;
-    Fn80098084Source *source;
-    Fn80098084Model *model;
-    Fn80098084Mesh *mesh;
-    Fn80098084Shape *shape;
+    EffectCommandStreamRunRecord *record;
+    EffectCommandStreamRunSource *source;
+    EffectCommandStreamRunModel *model;
+    EffectCommandStreamRunMesh *mesh;
+    EffectCommandStreamRunShape *shape;
     s32 i;
-    Fn80098084Instance *entry;
-    Fn80098084Instance *instance;
-    Fn80098084Command *command;
+    EffectCommandStreamRunInstance *entry;
+    EffectCommandStreamRunInstance *instance;
+    EffectTransitionCommandCursor *command;
     s16 kind;
     s16 slot;
     s16 value;
@@ -915,7 +855,7 @@ void effect_command_stream_run(void)
     s32 count;
     f32 speed;
 
-    if ((*(Fn80098084Command * *)&effect_transition_command_cursor) == 0) {
+    if ((*(EffectTransitionCommandCursor * *)&effect_transition_command_cursor) == 0) {
         return;
     }
     if (effect_transition_command_delay != 0) {
@@ -925,17 +865,17 @@ void effect_command_stream_run(void)
         return;
     }
     do {
-        command = (*(Fn80098084Command * *)&effect_transition_command_cursor);
-        slot = command->slot_04;
-        kind = command->kind_02;
+        command = (*(EffectTransitionCommandCursor * *)&effect_transition_command_cursor);
+        slot = command->slot;
+        kind = command->kind;
         value = command->value_06;
-        delay = command->delay_00;
+        delay = command->delay;
         data = HOST(command->data_08);
-        (*(Fn80098084Command * *)&effect_transition_command_cursor) = command + 1;
-        record = &(*(Fn80098084Record * *)&effect_transition_buffers)[slot];
+        (*(EffectTransitionCommandCursor * *)&effect_transition_command_cursor) = command + 1;
+        record = &(*(EffectCommandStreamRunRecord * *)&effect_transition_buffers)[slot];
         switch (kind) {
         case 0:
-            (*(Fn80098084Command * *)&effect_transition_command_cursor) = 0;
+            (*(EffectTransitionCommandCursor * *)&effect_transition_command_cursor) = 0;
             return;
         case 7:
             *(*(u16 * *)&effect_transition_root_instance) = 0;
@@ -946,7 +886,7 @@ void effect_command_stream_run(void)
             record->shape_54 = GUEST(record->shape_data_9518);
             record->source_04.model_04 = GUEST(&record->model_38);
             model = fn_80098084_model(source);
-            memcpy(&record->source_04, source, sizeof(Fn80098084Source));
+            memcpy(&record->source_04, source, sizeof(EffectCommandStreamRunSource));
             memcpy(&record->model_38, model, 0x18);
             memcpy(fn_80098084_shape(record->shape_54), fn_80098084_shape(model->shape_04), 0x18);
             memcpy(fn_80098084_mesh(record->mesh_50), fn_80098084_mesh(model->mesh_00), 0x20);
@@ -967,10 +907,10 @@ void effect_command_stream_run(void)
             record->instances_BB0C = GUEST(instance);
             effect_transition_next_instance++;
             effect_transition_instance_count++;
-            memset(instance, 0, sizeof(Fn80098084Instance));
+            memset(instance, 0, sizeof(EffectCommandStreamRunInstance));
             instance->source_04 = GUEST(&record->source_04);
             instance->state_00 = 1;
-            fn_80232E94(instance, sizeof(Fn80098084Instance));
+            fn_80232E94(instance, sizeof(EffectCommandStreamRunInstance));
             shape = fn_80098084_shape(record->shape_54);
             shape->flags_10 |= 0x400;
             fn_80098084_colour(&shape->first_04, -1);
@@ -1107,22 +1047,22 @@ void effect_instances_attach(u8 *context,
  * returns the count.
  */
 
-s32 effect_vertex_records_build(Fn8009877CContext *context, s32 argument) {
-    Fn8009877CRecord *record = effect_transition_next_vertex_record;
-    Fn8009877CSourceHeader *source;
+s32 effect_vertex_records_build(EffectVertexRecordsBuildContext *context, s32 argument) {
+    EffectTransitionNextVertexRecord *record = effect_transition_next_vertex_record;
+    EffectVertexRecordsBuildSourceHeader *source;
     s32 count;
-    Fn8009877CSourceRecord *source_record;
+    EffectVertexRecordsBuildSourceRecord *source_record;
     s32 index = 0;
 
     context->argument_BB10 = argument;
-    source = (Fn8009877CSourceHeader *)HOST(((Fn8009877CSourceContainer *)HOST(context->source_08))->header);
+    source = (EffectVertexRecordsBuildSourceHeader *)HOST(((EffectVertexRecordsBuildSourceContainer *)HOST(context->source_08))->header);
     count = (s16)(source->count_04 >> 16);
     source_record = source->records;
 
     while (index < count) {
         memset(record, 0, sizeof(*record));
         record->state_00 = 1;
-        record->source_08 = GUEST(source_record);
+        record->source = GUEST(source_record);
         record->value_8C = source_record->values[0];
         record->value_90 = source_record->values[1];
         record->value_94 = source_record->values[2];
@@ -1155,10 +1095,10 @@ s32 effect_vertex_records_build(Fn8009877CContext *context, s32 argument) {
  * Side effects: writes the records.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void effect_records_apply_impulse(Fn8009884CRecord *record, s32 count, Fn8009884CVec2 *input)
+void effect_records_apply_impulse(EffectRecordsApplyImpulseRecord *record, s32 count, EffectRecordsApplyImpulseVec2 *input)
 {
-    Fn8009884CVec3 vector;
-    Fn8009884CVec3 result;
+    Vec3f vector;
+    Vec3f result;
     f32 factor;
     f32 scale;
     f32 product;
@@ -1284,13 +1224,13 @@ void effect_records_advance_angle(MotionRecord *records, s32 count, f32 *config)
  * Side effects: writes the records; draws random numbers.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void effect_springs_randomise(Fn80098C58Record *records, s32 count, Fn80098C58Config *configs)
+void effect_springs_randomise(EffectSpringsRandomiseRecord *records, s32 count, EffectSpringsRandomiseConfig *configs)
 {
     s32 i;
     s32 j;
-    Fn80098C58Spring *spring;
-    Fn80098C58Config *table;
-    Fn80098C58Config *config;
+    EffectSpringsRandomiseSpring *spring;
+    EffectSpringsRandomiseConfig *table;
+    EffectSpringsRandomiseConfig *config;
 
     table = configs;
     for (i = 0; i < count; i++, records++) {
@@ -1369,10 +1309,10 @@ static s32 s16sat(f32 value)
 
 void effect_model_draw_pieces(void *self)
 {
-    Fn80098DA4Piece *object = self;
-    Fn80098DA4Root *root = (*(Fn80098DA4Root * *)&effect_transition_buffers);
-    Fn80098DA4Shape *shape;
-    Fn80098DA4Piece *piece;
+    EffectModelDrawPiecesPiece *object = self;
+    EffectTransitionBuffers *root = (*(EffectTransitionBuffers * *)&effect_transition_buffers);
+    EffectModelDrawPiecesShape *shape;
+    EffectModelDrawPiecesPiece *piece;
     f32 color[4];
     f32 scale;
     s32 i;
@@ -1392,8 +1332,8 @@ void effect_model_draw_pieces(void *self)
     }
     render_texture_select_list(default_texture_list);
 
-    if (root->shape_54 != 0) {
-        shape = (Fn80098DA4Shape *)HOST(root->shape_54);
+    if (root->shape != 0) {
+        shape = (EffectModelDrawPiecesShape *)HOST(root->shape);
         if ((shape->flags_10 & 0x800) != 0) {
             color[0] = object->alpha_A8;
             color[1] = 1.0f;
@@ -1403,9 +1343,9 @@ void effect_model_draw_pieces(void *self)
         }
     }
 
-    if (root->count_BB08 != 0) {
-        piece = (Fn80098DA4Piece *)HOST(root->pieces_BB0C);
-        for (i = 0; i < root->count_BB08; i++, piece++) {
+    if (root->count != 0) {
+        piece = (EffectModelDrawPiecesPiece *)HOST(root->pieces);
+        for (i = 0; i < root->count; i++, piece++) {
             if (piece->active_00 == 0) {
                 continue;
             }
@@ -1457,11 +1397,11 @@ static inline f64 fabs(f64 value)
  * Side effects: writes the records.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void effect_springs_step(Fn80099078Record *record, s32 count)
+void effect_springs_step(EffectSpringsStepRecord *record, s32 count)
 {
     s32 i;
     s32 j;
-    Fn80098C58Spring *spring;
+    EffectSpringsRandomiseSpring *spring;
     f32 *position;
 
     for (i = 0; i < count; i++, record++) {
@@ -1504,16 +1444,16 @@ static inline f32 fn_800991AC_signed(f32 magnitude, f32 direction)
     return result;
 }
 
-void magnitude_with_sign(Fn800991ACRecord *record, s32 count)
+void magnitude_with_sign(MagnitudeWithSignRecord *record, s32 count)
 {
-    f32 target_speed = (*(Fn800991ACConfig * *)&effect_transition_scatter_params)->target_speed;
-    f32 angular_rate = (*(Fn800991ACConfig * *)&effect_transition_scatter_params)->angular_rate;
-    f32 deceleration = (*(Fn800991ACConfig * *)&effect_transition_scatter_params)->deceleration;
-    f32 lift_rate = (*(Fn800991ACConfig * *)&effect_transition_scatter_params)->lift_rate;
-    f32 range = (*(Fn800991ACConfig * *)&effect_transition_scatter_params)->range;
+    f32 target_speed = (*(EffectTransitionScatterParams * *)&effect_transition_scatter_params)->target_speed;
+    f32 angular_rate = (*(EffectTransitionScatterParams * *)&effect_transition_scatter_params)->angular_rate;
+    f32 deceleration = (*(EffectTransitionScatterParams * *)&effect_transition_scatter_params)->deceleration;
+    f32 lift_rate = (*(EffectTransitionScatterParams * *)&effect_transition_scatter_params)->lift_rate;
+    f32 range = (*(EffectTransitionScatterParams * *)&effect_transition_scatter_params)->range;
     s32 angle_index;
     s32 i;
-    s32 ramp_duration = (*(Fn800991ACConfig * *)&effect_transition_scatter_params)->ramp_duration;
+    s32 ramp_duration = (*(EffectTransitionScatterParams * *)&effect_transition_scatter_params)->ramp_duration;
 
     for (i = 0; i < count; i++, record++) {
         if (record->delay > 0) {
@@ -1600,7 +1540,7 @@ static inline void put_unit(GuestPtr *cursor, int value_wide) {
     *cursor += sizeof(u16);
 }
 
-static inline void begin_strip(Fn8009944CContext *out, int winding) {
+static inline void begin_strip(EffectStripsSplitContext *out, int winding) {
     out->vertex_cursor_158 = out->vertex_buffer_50 + 8;
     out->vertex_base_15C = out->vertex_cursor_158;
     out->index_cursor_164 = out->index_buffer_54 + 0x16;
@@ -1612,7 +1552,7 @@ static inline void begin_strip(Fn8009944CContext *out, int winding) {
     out->winding_174 = winding;
 }
 
-static inline void end_strip(Fn8009944CContext *out) {
+static inline void end_strip(EffectStripsSplitContext *out) {
     char *vertex_buffer = HOST(out->vertex_buffer_50);
     char *index_buffer = HOST(out->index_buffer_54);
     s16 count;
@@ -1640,8 +1580,8 @@ static inline void end_strip(Fn8009944CContext *out) {
  * vertices each, filling consecutive output contexts. Returns the number of contexts written,
  * stopping at 0x600.
  */
-int effect_strips_split(Fn8009944CContext *out, Fn8009944COwner *owner) {
-    Fn8009944CVertex *vertices;
+int effect_strips_split(EffectStripsSplitContext *out, EffectStripsSplitOwner *owner) {
+    EffectStripsSplitVertex *vertices;
     u16 *cursor;
     u16 *start;
     u16 *input;
@@ -1653,7 +1593,7 @@ int effect_strips_split(Fn8009944CContext *out, Fn8009944COwner *owner) {
     int chunks;
     int winding;
     s16 index;
-    Fn8009944CModel *model;
+    EffectStripsSplitModel *model;
     char *indices;
     int raw;
     int length;
@@ -1663,7 +1603,7 @@ int effect_strips_split(Fn8009944CContext *out, Fn8009944COwner *owner) {
     emitted = 0;
     model = HOST(owner->model_04);
     indices = HOST(model->indices_04);
-    vertices = (Fn8009944CVertex *)((char *)HOST(model->vertices_00) + 8);
+    vertices = (EffectStripsSplitVertex *)((char *)HOST(model->vertices_00) + 8);
     strips = *(u16 *)(indices + 0x14);
     cursor = (u16 *)(indices + 0x16);
     for (strip = 0; strip < strips; strip++) {
@@ -1697,8 +1637,8 @@ int effect_strips_split(Fn8009944CContext *out, Fn8009944COwner *owner) {
                 put_unit(&out->index_cursor_164, first);
                 put_unit(&out->index_cursor_164, second);
                 out->index_count_170++;
-                memcpy(HOST(out->vertex_cursor_158), &vertices[(s16)vertex], sizeof(Fn8009944CVertex));
-                out->vertex_cursor_158 += sizeof(Fn8009944CVertex);
+                memcpy(HOST(out->vertex_cursor_158), &vertices[(s16)vertex], sizeof(EffectStripsSplitVertex));
+                out->vertex_cursor_158 += sizeof(EffectStripsSplitVertex);
                 out->vertex_count_168++;
                 winding = -winding;
                 index++;
@@ -1731,20 +1671,20 @@ int effect_strips_split(Fn8009944CContext *out, Fn8009944COwner *owner) {
  * subtracts the means from every vertex and stores them at +0x178/+0x17C.
  */
 
-void effect_batch_recentre(Fn800996D8Context *context) {
+void effect_batch_recentre(EffectBatchRecentreContext *context) {
     f32 sum_x;
     f32 sum_y;
     f32 average_x;
     f32 average_y;
     s32 count;
-    Fn8009877CSourceRecord *base;
-    Fn8009877CSourceRecord *record;
+    EffectVertexRecordsBuildSourceRecord *base;
+    EffectVertexRecordsBuildSourceRecord *record;
     s32 remaining;
     s32 index;
 
     sum_y = (sum_x = 0.0f);
     count = strip_chunk_length;
-    base = (Fn8009877CSourceRecord *)HOST(context->records_15C);
+    base = (EffectVertexRecordsBuildSourceRecord *)HOST(context->records_15C);
     record = base;
     remaining = count;
     while (remaining > 0) {
@@ -1798,13 +1738,13 @@ void effect_transition_buffers_allocate(void) {
 
     (*(void * *)&effect_transition_next_batch) = effect_transition_batch_buffer;
     allocation = arena_allocate_tracked(0x43969);
-    (*(Fn80099830Record * *)&effect_transition_instance_buffer) = allocation;
+    (*(EffectTransitionBuffersAllocateRecord * *)&effect_transition_instance_buffer) = allocation;
     ((void * (*)(void *, int, u32))memset)(allocation, 0, 0x43969);
 
     (*(u32 *)&effect_transition_instance_count) = 0;
     effect_transition_instances =
-        ((*(Fn80099830Record * *)&effect_transition_root_instance) = (*(Fn80099830Record * *)&effect_transition_instance_buffer), &(*(Fn80099830Record * *)&effect_transition_instance_buffer)[1]);
-    (*(Fn80099830Record * *)&effect_transition_next_instance) = effect_transition_instances;
+        ((*(EffectTransitionBuffersAllocateRecord * *)&effect_transition_root_instance) = (*(EffectTransitionBuffersAllocateRecord * *)&effect_transition_instance_buffer), &(*(EffectTransitionBuffersAllocateRecord * *)&effect_transition_instance_buffer)[1]);
+    (*(EffectTransitionBuffersAllocateRecord * *)&effect_transition_next_instance) = effect_transition_instances;
     effect_transition_scatter_params = 0;
 }
 
@@ -1816,10 +1756,10 @@ void effect_transition_buffers_allocate(void) {
 
 #define INT_FIELD(p, o) FIELD(int, p, o)
 
-#define LIST_800998F4(object) ((u8 *)HOST(((Fn800998F4Record *)HOST((object)->record_1C8))->list_10))
+#define LIST_800998F4(object) ((u8 *)HOST(((FldCloud2LayerRecord *)HOST((object)->record_1C8))->list_10))
 
 #define VERTICES_800998F4(object) \
-    ((u8 *)HOST(((Fn800998F4Model *)HOST(((Fn800998F4Handle *)HOST((object)->handle_E4))->model_0C))->vertices_00))
+    ((u8 *)HOST(((FldCloud2LayerModel *)HOST(((FldCloud2LayerHandle *)HOST((object)->handle_E4))->model_0C))->vertices_00))
 
 /*
  * Departure from the decomp: the task has the host
@@ -1856,7 +1796,7 @@ void effect_transition_buffers_allocate(void) {
 
 /* A Ninja chunk model: the vertex list first. */
 
-static inline void update_render_depth(SkiesTask *task, Fn800998F4Object *object) {
+static inline void update_render_depth(SkiesTask *task, FldCloud2LayerObject *object) {
     if (object->y_3C > -250.0f) {
         int crossed = 0;
         if ((object->y_3C > 0.0f &&
@@ -1867,7 +1807,7 @@ static inline void update_render_depth(SkiesTask *task, Fn800998F4Object *object
         task->priority = crossed ? -245.0f : -10000.0f;
     }
 }
-static inline void draw_blended_object(Fn800998F4Object *object) {
+static inline void draw_blended_object(FldCloud2LayerObject *object) {
     material_set_draw_parameters(7, 0, 0, 7, 0, 1);
     route_object_draw_plain_wrapped(object);
     material_set_draw_parameters(4, 0, 0, 7, 0, 1);
@@ -1888,7 +1828,7 @@ static inline void draw_blended_object(Fn800998F4Object *object) {
  *   ~31000; fixed with the family in PR #46 (docs/lessons/task-slot-offsets.md).
  */
 void fld_cloud2_layer(SkiesTask *task) {
-    Fn800998F4Object *object = (Fn800998F4Object *)task->slots[0];
+    FldCloud2LayerObject *object = (FldCloud2LayerObject *)task->slots[0];
     BlendResource *resource;
     float total, x, z, weight, dx, dz;
     ColorSample accumulated;
@@ -2015,10 +1955,10 @@ void fld_cloud2_layer(SkiesTask *task) {
 
 /* --- 0x80099F28: fldColorsky2: a sky dome coloured from seven sample points, with the ambient colour --- */
 
-#define LIST_80099F28(object) ((u8 *)HOST(((Fn800998F4Record *)HOST((object)->record_1C8))->list_10))
+#define LIST_80099F28(object) ((u8 *)HOST(((FldCloud2LayerRecord *)HOST((object)->record_1C8))->list_10))
 
 #define VERTICES_80099F28(object) \
-    ((u8 *)HOST(((Fn800998F4Model *)HOST(((Fn800998F4Handle *)HOST((object)->handle_E4))->model_0C))->vertices_00))
+    ((u8 *)HOST(((FldCloud2LayerModel *)HOST(((FldCloud2LayerHandle *)HOST((object)->handle_E4))->model_0C))->vertices_00))
 
 /*
  * Departure from the decomp: the task has the host header (task.h), so its
@@ -2071,7 +2011,7 @@ void fld_cloud2_layer(SkiesTask *task) {
  *   ASan clean (docs/lessons/task-slot-offsets.md).
  */
 void fld_colorsky2_dome(SkiesTask *task) {
-    Fn80099F28Object *object = (Fn80099F28Object *)task->slots[0];
+    FldColorsky2DomeObject *object = (FldColorsky2DomeObject *)task->slots[0];
     float colors[5][3];
     float weights[7];
     u8 rgb[3];
@@ -2216,10 +2156,10 @@ void fld_colorsky2_dome(SkiesTask *task) {
 
 /* --- 0x8009A700: fldColorsky: the world map's sky dome and fog colour, from seven regional colours --- */
 
-#define LIST_8009A700(object) ((u8 *)HOST(((Fn800998F4Record *)HOST((object)->record_1C8))->list_10))
+#define LIST_8009A700(object) ((u8 *)HOST(((FldCloud2LayerRecord *)HOST((object)->record_1C8))->list_10))
 
 #define VERTICES_8009A700(object) \
-    ((u8 *)HOST(((Fn800998F4Model *)HOST(((Fn800998F4Handle *)HOST((object)->handle_E4))->model_0C))->vertices_00))
+    ((u8 *)HOST(((FldCloud2LayerModel *)HOST(((FldCloud2LayerHandle *)HOST((object)->handle_E4))->model_0C))->vertices_00))
 
 /*
  * Departure from the decomp: the task has the host header (task.h),
@@ -2267,7 +2207,7 @@ void fld_colorsky2_dome(SkiesTask *task) {
  *   family in PR #46 (docs/lessons/task-slot-offsets.md).
  */
 void fld_colorsky_dome(SkiesTask *task) {
-    Fn8009A700Object *object = (Fn8009A700Object *)task->slots[0];
+    FldColorskyDomeObject *object = (FldColorskyDomeObject *)task->slots[0];
     u8 *list;
     float colors[5][3];
     float weights[7];
@@ -2516,8 +2456,8 @@ void fld_colorsky_dome(SkiesTask *task) {
 int effect_value_track_step(u8 *object)
 {
     u8 *value = (u8 *)HOST(*(GuestPtr *)(object + 0x25C));
-    Fn8009B3F4Table *table;
-    Fn8009B3F4Entry *entry;
+    EffectValueTrackStepTable *table;
+    EffectValueTrackStepEntry *entry;
     s16 index;
     int active = 1;
 
@@ -2528,10 +2468,10 @@ int effect_value_track_step(u8 *object)
 
     if (*(s32 *)(object + 0x20C) <= 0) {
         index = *(s16 *)(object + 0x202);
-        table = (Fn8009B3F4Table *)HOST(*(GuestPtr *)(object + 0x260));
+        table = (EffectValueTrackStepTable *)HOST(*(GuestPtr *)(object + 0x260));
         index += 1;
         *(s16 *)(object + 0x202) = index;
-        entry = (Fn8009B3F4Entry *)((u8 *)table + 8);
+        entry = (EffectValueTrackStepEntry *)((u8 *)table + 8);
 
         if (table->count <= *(s16 *)(object + 0x202)) {
             if ((table->flags & 1) == 0) {
@@ -2575,8 +2515,8 @@ int effect_value_track_step(u8 *object)
 int effect_value_track_step_twin(u8 *object)
 {
     u8 *value = (u8 *)HOST(*(GuestPtr *)(object + 0x25C));
-    Fn8009B3F4Table *table;
-    Fn8009B3F4Entry *entry;
+    EffectValueTrackStepTable *table;
+    EffectValueTrackStepEntry *entry;
     s16 index;
     int active = 1;
 
@@ -2587,10 +2527,10 @@ int effect_value_track_step_twin(u8 *object)
 
     if (*(s32 *)(object + 0x210) <= 0) {
         index = *(s16 *)(object + 0x204);
-        table = (Fn8009B3F4Table *)HOST(*(GuestPtr *)(object + 0x264));
+        table = (EffectValueTrackStepTable *)HOST(*(GuestPtr *)(object + 0x264));
         index += 1;
         *(s16 *)(object + 0x204) = index;
-        entry = (Fn8009B3F4Entry *)((u8 *)table + 8);
+        entry = (EffectValueTrackStepEntry *)((u8 *)table + 8);
 
         if (table->count <= *(s16 *)(object + 0x204)) {
             if ((table->flags & 1) == 0) {
@@ -2633,7 +2573,7 @@ int effect_value_track_step_twin(u8 *object)
 /* skies: the header word in host order; retail +0x00 (flags) is at host +0x02 and
  * retail +0x02 (count) at host +0x00. */
 
-int light_effect_attach_first_keys(void *unused, u8 *object, Fn8009B3F4Table *record,
+int light_effect_attach_first_keys(void *unused, u8 *object, EffectValueTrackStepTable *record,
                  int index_wide) {
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     int result = 0;
@@ -2672,7 +2612,7 @@ int light_effect_attach_first_keys(void *unused, u8 *object, Fn8009B3F4Table *re
 /* skies: the header word in host order; retail +0x00 (flags) is at host +0x02 and
  * retail +0x02 (count) at host +0x00. */
 
-int light_effect_attach_second_keys(void *unused, u8 *object, Fn8009B3F4Table *record,
+int light_effect_attach_second_keys(void *unused, u8 *object, EffectValueTrackStepTable *record,
                  int index_wide) {
     s16 index = (s16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     int result = 0;
@@ -2709,7 +2649,7 @@ int light_effect_attach_second_keys(void *unused, u8 *object, Fn8009B3F4Table *r
 /* skies: one payload word in host order; retail +0x00 (first) is at host +0x02 and
  * retail +0x02 (second) at host +0x00. */
 
-int light_effect_set_anim_range(void *unused, u8 *object, Fn8009B61CRecord *record, s32 length)
+int light_effect_set_anim_range(void *unused, u8 *object, LightEffectSetAnimRangeRecord *record, s32 length)
 {
     texcoord_clear_tree_flags(HOST(*(GuestPtr *)(object + 0xE4)));
 

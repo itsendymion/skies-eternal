@@ -652,7 +652,7 @@ void deferred_replay_field_lists(void)
  * size. Restores the default range.
  */
 
-void deferred_record_model(GuestPtr arg0, f32 *vector) {
+void deferred_record_model(GuestPtr handle, f32 *vector) {
     s32 size;
     void *list; /* display-list arena cursor the list is recorded into */
     s32 state;
@@ -686,7 +686,7 @@ void deferred_record_model(GuestPtr arg0, f32 *vector) {
         light_bank1_to_view_space();
         light_bank2_to_view_space();
         deferred_open_recording(list, state, 1);
-        shadow_volume_draw_tree(HOST(arg0));
+        shadow_volume_draw_tree(HOST(handle));
         size = (s32)display_list_close_recording();
         render_matrix_pop();
         draw_pass = 1;

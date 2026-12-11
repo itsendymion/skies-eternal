@@ -3,6 +3,8 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
+#include "field_script_state.h"
 
 typedef unsigned char u8;
 typedef signed short s16;
@@ -10,36 +12,6 @@ typedef signed int s32;
 typedef float f32;
 typedef unsigned int u32;
 typedef unsigned short u16;
-
-typedef struct Fn80211EB0Global {
-    u8 pad_0000[0x828];
-    s32 handle;
-    s32 mode;
-    f32 amount;
-    s32 integer;
-    u8 pad_0838[0x412];
-    u8 mode_byte;
-    u8 timer;
-} Fn80211EB0Global;
-
-typedef struct Fn80212084Global {
-    u8 pad_0000[0x828];
-    s32 handle;
-    s32 field_082C;
-    f32 field_0830;
-    s32 field_0834;
-    u8 pad_0838[0x10];
-    u8 buffer_0848[0x400];
-    u8 enabled_0C48;
-    u8 enabled_0C49;
-    u8 field_0C4A;
-    u8 field_0C4B;
-    u8 field_0C4C;
-} Fn80212084Global;
-
-typedef struct Vec3 {
-    f32 x, y, z;
-} Vec3;
 
 typedef struct Record {
     s32 active, flags;
@@ -83,7 +55,7 @@ typedef struct Global {
     u8 pad17a8[0xd2];
     s16 wait;
     u8 pad187c[0x80];
-    Vec3 position;
+    Vec3f position;
     u8 context[8];
     s32 sceneValue;
 } Global;
@@ -167,7 +139,7 @@ _Static_assert(sizeof(ScriptGlobal) == 0x187C, "the return depth is field_script
 extern const char lbl_802D66B0[];
 extern const char lbl_802D6704[];
 extern Descriptor script_opcode_table[];
-extern Fn80211EB0Global field_script_state;
+extern FieldScriptState field_script_state;
 extern struct { u8 pad[0x4e]; u8 bytes[8]; } script_byte_variables;
 extern struct { u8 pad[0x88]; u32 flags; } event_flag_bits;
 extern struct { u8 pad[0x50]; f32 value; } live_camera;
@@ -193,7 +165,7 @@ extern void event_flags_count_set(void);
 extern s32 script_command_parse(GuestPtr *, s32);
 extern void script_light_tracks_step(void);
 extern void script_rumble_advance(void);
-extern s32 camera_submit_request(Vec3 *, void *, const SceneInput *);
+extern s32 camera_submit_request(Vec3f *, void *, const SceneInput *);
 extern s32 fn_8025EF88(const char *, const char *);
 extern void *memset(void *destination, s32 value, u32 size);
 extern s32 strlen(const char *);
@@ -297,7 +269,7 @@ int rumble_default_channel(void) {
  */
 void script_rumble_state_reset(void)
 {
-    Fn80212084Global *global;
+    FieldScriptState *global;
     s32 handle;
 
     if (rumble_channel_available((*(s32 *)&active_pad_index)) != 0) {
@@ -305,17 +277,17 @@ void script_rumble_state_reset(void)
     } else {
         handle = -1;
     }
-    global = &(*(Fn80212084Global *)&field_script_state);
+    global = &(*(FieldScriptState *)&field_script_state);
     global->handle = handle;
-    memset(global->buffer_0848, 0, 0x400);
+    memset(global->buffer, 0, 0x400);
     rumble_stop_and_clear(global->handle);
-    (*(Fn80212084Global *)&field_script_state).field_0830 = (*(Fn80212084Global *)&field_script_state).field_082C = 0;
-    (*(Fn80212084Global *)&field_script_state).field_0834 = 0;
-    (*(Fn80212084Global *)&field_script_state).enabled_0C48 = 1;
-    (*(Fn80212084Global *)&field_script_state).enabled_0C49 = 1;
-    (*(Fn80212084Global *)&field_script_state).field_0C4C = 0;
-    (*(Fn80212084Global *)&field_script_state).field_0C4B = 0;
-    (*(Fn80212084Global *)&field_script_state).field_0C4A = 0;
+    (*(FieldScriptState *)&field_script_state).amount = (*(FieldScriptState *)&field_script_state).mode = 0;
+    (*(FieldScriptState *)&field_script_state).integer = 0;
+    (*(FieldScriptState *)&field_script_state).enabled = 1;
+    (*(FieldScriptState *)&field_script_state).enabled_C49 = 1;
+    (*(FieldScriptState *)&field_script_state).extra = 0;
+    (*(FieldScriptState *)&field_script_state).timer = 0;
+    (*(FieldScriptState *)&field_script_state).mode_byte = 0;
 }
 
 /* --- 0x80212130: field script runtime tick --- */

@@ -1,6 +1,6 @@
 /*
- * Quick moves (docs/quick-move.md): --quick-ladders, --quick-doors and --quick-diving,
- * each off by default, so with none of them the game plays as retail does and a
+ * Quick moves (docs/quick-move.md): --quick-ladders, --quick-doors, --quick-diving and
+ * --quick-moonfish, each off by default, so with none of them the game plays as retail does and a
  * recorded session replays exactly.
  *
  * The game calls these from the places it would otherwise run at retail speed, each
@@ -20,6 +20,7 @@
 static int ladders;
 static int doors;
 static int diving;
+static int moonfish;
 
 /* How many retail frames of a ladder's rung motion one frame plays (--quick-ladders). */
 #define LADDER_FACTOR 2
@@ -27,6 +28,7 @@ static int diving;
 void skies_quick_ladders_enable(void) { ladders = 1; }
 void skies_quick_doors_enable(void) { doors = 1; }
 void skies_quick_diving_enable(void) { diving = 1; }
+void skies_quick_moonfish_enable(void) { moonfish = 1; }
 
 /* SKIES_QUICK_FROM=<frame>: for testing, the options take effect only from that presented
  * frame, so a recorded session replays as played up to the stretch under test. */
@@ -51,6 +53,8 @@ static int active(int option) {
 int skies_quick_ladders(void) { return active(ladders); }
 int skies_quick_doors(void) { return active(doors); }
 int skies_quick_diving(void) { return active(diving); }
+/* --quick-moonfish changes Doc's feeding scene as it loads (src/features/scripting/moonfish.c). */
+int skies_quick_moonfish(void) { return active(moonfish); }
 
 /*
  * --quick-ladders: after the player's draw has stepped a ladder motion's frame (+0x18C)

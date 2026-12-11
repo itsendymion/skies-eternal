@@ -71,6 +71,56 @@ fields"). Three kinds of name are involved, and each is its own pass:
    Where a merged type changes the type spelling `config/retail_data.json` records for a
    symbol's layout (`"source"`), the regenerated file goes in the same commit; its ops
    do not change.
+6. **Two readings of one member share an anonymous union (2026-12-10).** Retail reads
+   some members two ways: the battle state's slot byte signed in most functions and
+   unsigned in others, a position as a vector here and as three floats there. Casting at
+   the use would change the unoptimised code the same-code check compares, so the shared
+   type keeps both (`union { signed char slot; unsigned char slot_unsigned; };`,
+   `union { Vec3f position; float position_xyz[3]; };`) and a view merges onto the one
+   of its own type. `viewmerge.py` and `fieldname.py` take an anonymous union's members
+   as the struct's own. A 32-bit member read with the other signedness merges onto the
+   one member where `samecode.py --asm` shows the same code. The three-float vector every
+   unit declared for itself is one type, `Vec3f` (`vec3f.h`).
+7. **Which views are a record is shown by tracing, not by shape.** The battle character
+   pass (2026-12-10: 89 views into `BattleState`, 85 into `BattleObject`) followed each
+   view back to where the record lives: the character list (`battle_character_tasks`,
+   `battle_character_find_by_id`), the task's slot 0, the object's +0x50. A view with a
+   use that was not traced was read before merging; one was a grid piece
+   (docs/lessons-learned.md, "Working at scale"). `taskviews.py --only` rewrites the
+   task views so shown and leaves the other two-member views alone.
+8. **A global's record gets its type from the views cast onto it (2026-12-10).**
+   `globalviews.py` traces every view a source casts onto a global, onto what it points
+   at, or declares it as; `globalmerge.py` builds the shared type
+   (`src/game/include/<global>.h`) from what those views declare and merges them. The
+   type keeps every declared member, the largest view's size (a function that steps a
+   pointer or copies the record depends on it: the first run dropped unused members and
+   changed eight functions) and the names the views gave; a member is named for its
+   offset only where they gave none or disagree. The first run merged 49 globals' views
+   (the player's actor 56, the battle cut record 21, the field script state 12, the live
+   camera 10). A merge that changes a symbol's ops in `config/retail_data.json`, or that
+   would rename an SDK type (`GXRenderModeObj`), is taken back. The layout tools place an
+   anonymous union member as the record's own (libclang gives it no field).
+9. **Views that pass a pointer to one another are one record (2026-12-11).**
+   `viewflow.py` groups the views by typed pointers: a cast from one view's pointer to
+   another's, and one function's parameter or result declared with different views in
+   different sources. `familymerge.py` builds or extends the shared type from a group
+   (the field actor, `FieldActor`, took 130 more views this way; 55 other groups 221).
+   A view whose size differs from the shared type's is left when a pointer to it is
+   indexed, stepped or added to, or when it is copied (`viewmerge.py` checks), because
+   that code uses the size. A header's existing member names are reserved before any
+   new member is named: a new member once took an old one's name and three functions
+   read the wrong offset, which only the same-code check showed
+   (docs/lessons-learned.md).
+10. **A view only one function uses is named for the function (2026-12-11).** The
+   decomp named it for the function's address (`Fn80011400Object`); `viewrename.py`
+   puts the function's name there (`BattleCharacterUnfadeObject`), for every address
+   `config/names.json` names. 5,399 types. It says whose view it is, not what the record
+   is; a later merge gives the record its own name.
+11. **The decomp's view types take the same names (2026-12-11).** `decomp_names.py`
+   renames the view types a decomp source declares for a function's address by the
+   rule of point 10, with the functions and globals, so the released decomp reads
+   `BattleCharacterUnfadeObject` too (9,539 types at decomp fa7dac7e). The shared
+   types of points 5 to 9 are the port's: the decomp keeps one view per function.
 
 **Rules:** as in 0022, a naming commit changes nothing else and passes
 `samecode.py --asm` with zero differences; `datalayout.py check`, `layoutcheck.py

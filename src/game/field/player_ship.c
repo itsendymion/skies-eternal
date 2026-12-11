@@ -6,6 +6,9 @@
 #include "task.h"
 #include "pad_record.h"
 #include "game_progress.h"
+#include "vec3f.h"
+#include "field_actor.h"
+#include "field_persistent_state.h"
 
 typedef unsigned char u8;
 
@@ -17,22 +20,13 @@ typedef unsigned int u32;
 typedef signed short s16;
 typedef double f64;
 
-typedef struct Fn800CE2B4Entry {
+typedef struct FieldShipBridgeScriptStartEntry {
     f32 value_00;
     int field_04;
     unsigned int flags_08;
     int field_0C;
     GuestPtr objects_10[4];
-} Fn800CE2B4Entry;
-
-typedef struct Fn800CE2B4Context {
-    u8 pad_00[0x38];
-    f32 x_38;
-    f32 y_3C;
-    f32 z_40;
-    u8 pad_44[4];
-    unsigned int angle_48;
-} Fn800CE2B4Context;
+} FieldShipBridgeScriptStartEntry;
 
 typedef struct Entry {
     unsigned char pad[0x10];
@@ -40,22 +34,16 @@ typedef struct Entry {
     unsigned char tail[0xC];
 } Entry;
 
-typedef struct Fn800CE4E8Position {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn800CE4E8Position;
-
-typedef struct Fn800CE4E8Candidate {
+typedef struct ShipBarrierHeightOffsetCandidate {
     unsigned char pad_00[0x24];
     u16 flags_24;
-} Fn800CE4E8Candidate;
+} ShipBarrierHeightOffsetCandidate;
 
-typedef struct Fn800CE4E8Entry {
+typedef struct ShipBarrierHeightOffsetEntry {
     f32 value_00;
     u32 flags_04;
     unsigned char pad_08[0x18];
-} Fn800CE4E8Entry;
+} ShipBarrierHeightOffsetEntry;
 
 typedef struct HitXZ {
     f32 x;
@@ -63,13 +51,13 @@ typedef struct HitXZ {
 } HitXZ;
 
 typedef struct CollisionCore {
-    Fn800CE4E8Position first;
-    Fn800CE4E8Position second;
+    Vec3f first;
+    Vec3f second;
 } CollisionCore;
 
 typedef struct CollisionState {
     CollisionCore segment;
-    Fn800CE4E8Position third_point;
+    Vec3f third_point;
     u16 candidate_flags_24;
     u16 pad_26;
     u32 pool_selector_28;
@@ -87,88 +75,74 @@ typedef struct MotionState {
 } MotionState;
 
 typedef struct Line3 {
-    Fn800CE4E8Position start;
-    Fn800CE4E8Position delta;
+    Vec3f start;
+    Vec3f delta;
 } Line3;
 
-typedef struct Fn800CF554Output {
+typedef struct ShipSteerBarrierDispatchOutput {
     f32 x;
     f32 unused_04;
     f32 z;
-} Fn800CF554Output;
+} ShipSteerBarrierDispatchOutput;
 
-typedef struct Fn800CF554Input {
+typedef struct ShipSteerBarrierDispatchInput {
     f32 unused_00;
     f32 value;
-} Fn800CF554Input;
+} ShipSteerBarrierDispatchInput;
 
-typedef struct Fn800CF554State {
+typedef struct ShipSteerBarrierDispatchState {
     unsigned char pad_00[0x5C];
     f32 value_5C;
     unsigned char pad_60[0x4];
     f32 value_64;
-} Fn800CF554State;
+} ShipSteerBarrierDispatchState;
 
-typedef struct Fn800CF554Flags {
+typedef struct ShipSteerBarrierDispatchFlags {
     unsigned char pad_00[0x24];
     u16 flags;
-} Fn800CF554Flags;
+} ShipSteerBarrierDispatchFlags;
 
-typedef struct Fn800CF6A8Value {
+typedef struct FieldShipClimbRateEasedValue {
     unsigned char pad_00[4];
     f32 value_04;
-} Fn800CF6A8Value;
+} FieldShipClimbRateEasedValue;
 
-typedef struct Fn800CF6A8Entry {
+typedef struct FieldShipClimbRateEasedEntry {
     u32 unused_00;
     u32 flags_04;
-} Fn800CF6A8Entry;
+} FieldShipClimbRateEasedEntry;
 
-typedef struct Fn800CF8F8State {
-    char pad0[0x38];
-    f32 x;
-    f32 y;
-    f32 z;
-    char pad44[0x4];
-    u32 value;
-} Fn800CF8F8State;
-
-typedef struct Fn800CF944State {
-    char pad0[0x1BC];
-    unsigned int callback_state /* guest address: void * */;
-} Fn800CF944State;
-
-typedef struct Fn800CF988State {
+typedef struct ShipVerticalSpeedStepState {
     char pad0[0x44];
     u32 field_44;
     char pad48[0x18];
     f32 field_60;
-} Fn800CF988State;
+} ShipVerticalSpeedStepState;
 
-typedef struct Fn800CF988Input {
+typedef struct ShipVerticalSpeedStepInput {
     char pad0[0x8];
     f32 field_08;
     char pad0C[0x4];
     f32 field_10;
-} Fn800CF988Input;
+} ShipVerticalSpeedStepInput;
 
-typedef struct Fn800CFAB8State {
+typedef struct ShipReverseSpeedStepState {
     char pad_000[0x44];
     u32 field_044;
     char pad_048[0x24];
     u32 field_06C;
     char pad_070[0xF4];
     f32 field_164;
-} Fn800CFAB8State;
+} ShipReverseSpeedStepState;
 
-typedef struct Fn800CFAB8Input {
+typedef struct ShipReverseSpeedStepInput {
     char pad_000[0x8];
     f32 field_008;
     f32 field_00C;
     f32 field_010;
-} Fn800CFAB8Input;
+} ShipReverseSpeedStepInput;
 
-typedef struct Fn800CFBF4State {
+typedef struct ShipForwardSpeedStepState {
     unsigned char pad_000[0x44];
     s32 angle_044;
     s32 timer_048;
@@ -176,27 +150,27 @@ typedef struct Fn800CFBF4State {
     s32 angle_06C;
     unsigned char pad_070[0xF4];
     f32 value_164;
-} Fn800CFBF4State;
+} ShipForwardSpeedStepState;
 
-typedef struct Fn800CFBF4Packet {
+typedef struct ShipForwardSpeedStepPacket {
     unsigned char pad_000[0x08];
     f32 limit_008;
     f32 delta_00C;
     f32 angle_010;
     f32 value_014;
-} Fn800CFBF4Packet;
+} ShipForwardSpeedStepPacket;
 
-typedef struct Fn800CFDF0Steering {
+typedef struct FieldShipSteeringStepSteering {
     s16 mode_00;
     u8 pad_02[0x0A];
     f32 turn_0C;
     f32 climb_10;
     f32 value_14;
-} Fn800CFDF0Steering;
+} FieldShipSteeringStepSteering;
 
-typedef struct Fn800CFDF0Ship {
+typedef struct FieldShipSteeringStepShip {
     u8 pad_000[0x38];
-    Fn800CE4E8Position position_38;
+    Vec3f position_38;
     s32 angle_44;
     s32 heading_48;
     u8 pad_04C[0x20];
@@ -205,16 +179,16 @@ typedef struct Fn800CFDF0Ship {
     GuestPtr collision_1B8;
     u8 pad_1BC[0xA0];
     GuestPtr steering_25C;
-} Fn800CFDF0Ship;
+} FieldShipSteeringStepShip;
 
-typedef struct Fn800D07F8Resource {
+typedef struct PlayerGroundAgainstCollisionResource {
     u8 pad_000[0x24];
     u16 flags;
     u8 pad_026[0x0A];
     u16 status;
-} Fn800D07F8Resource;
+} PlayerGroundAgainstCollisionResource;
 
-typedef struct Fn800D07F8State {
+typedef struct PlayerGroundAgainstCollisionState {
     u8 pad_000[0x38];
     f32 field_038;
     f32 field_03C;
@@ -225,9 +199,9 @@ typedef struct Fn800D07F8State {
     GuestPtr resource_1B8;
     u8 pad_1BC[0xA0];
     GuestPtr vector_25C;
-} Fn800D07F8State;
+} PlayerGroundAgainstCollisionState;
 
-typedef struct Fn800D0970Entry {
+typedef struct FieldShipWindSoundEntry {
     f32 value_00;
     s32 field_04;
     s16 sound_08;
@@ -235,48 +209,48 @@ typedef struct Fn800D0970Entry {
     s32 field_0C;
     GuestPtr objects_10;
     u32 objects_14[3];
-} Fn800D0970Entry;
+} FieldShipWindSoundEntry;
 
-typedef struct Fn800D0970Owner {
+typedef struct FieldShipWindSoundOwner {
     u8 pad_00[0x18];
     s16 period_18;
-} Fn800D0970Owner;
+} FieldShipWindSoundOwner;
 
-typedef struct Fn800D0970Sound {
+typedef struct FieldShipWindSoundSound {
     s16 active_00;
     u8 pad_02[2];
     f32 volume_04;
     u8 pad_08[0x28 - 0x08];
-    Fn800D0970Owner *owner_20;
+    FieldShipWindSoundOwner *owner_20;
     s16 *counter_24;
     s32 timer_28;
     u8 pad_3C[0x04];
-} Fn800D0970Sound;
+} FieldShipWindSoundSound;
 
-typedef struct Fn800D0970State {
+typedef struct FieldShipWindSoundState {
     u8 pad_000[0x38];
-    Fn800CE4E8Position position_38;
+    Vec3f position_38;
     u8 pad_044[0x5C - 0x44];
-    Fn800CE4E8Position motion_5C;
+    Vec3f motion_5C;
     u8 pad_068[0x104 - 0x68];
-    Fn800CE4E8Position previous_104;
+    Vec3f previous_104;
     u8 pad_110[0x164 - 0x110];
     f32 speed_164;
     u8 pad_168[0x248 - 0x168];
     u32 handle_248;
-} Fn800D0970State;
+} FieldShipWindSoundState;
 
-typedef struct Fn800D0970Route {
+typedef struct FieldShipWindSoundRoute {
     u8 pad_00[6];
     s8 index_06;
-} Fn800D0970Route;
+} FieldShipWindSoundRoute;
 
-typedef struct Fn800D0CC8_ElementResource {
+typedef struct ActorEntryTableDrawElementResource {
     char pad_00[0x4];
     u32 count;
-} Fn800D0CC8_ElementResource;
+} ActorEntryTableDrawElementResource;
 
-typedef struct Fn800D0CC8_Element {
+typedef struct ActorEntryTableDrawElement {
     s16 active;
     s16 type;
     f32 value_04;
@@ -289,41 +263,16 @@ typedef struct Fn800D0CC8_Element {
     void *value_20;
     void *value_24;
     char pad_28[0x4];
-} Fn800D0CC8_Element;
+} ActorEntryTableDrawElement;
 
-typedef struct Fn800D0CC8_Data {
+typedef struct ActorEntryTableDrawData {
     s16 mode;
     s16 count;
     char pad_04[0x14];
-    Fn800D0CC8_Element elements[1];
-} Fn800D0CC8_Data;
+    ActorEntryTableDrawElement elements[1];
+} ActorEntryTableDrawData;
 
-typedef struct Fn800D0CC8_Object {
-    char pad_000[0x1C];
-    f32 field_01C;
-    char pad_020[0x24];
-    u32 field_044;
-    char pad_048[0x4];
-    u32 field_04C;
-    char pad_050[0x94];
-    u32 field_0E4;
-    u32 field_0E8;
-    u32 field_0EC;
-    char pad_0F0[0x10];
-    u32 field_100;
-    char pad_104[0x72];
-    unsigned short field_176;
-    char pad_178[0x14];
-    f32 field_18C;
-    f32 field_190;
-    char pad_194[0x18];
-    u32 field_1AC;
-    u32 field_1B0;
-    char pad_1B4[0xA8];
-    GuestPtr data;
-} Fn800D0CC8_Object;
-
-typedef struct fn_800D0E78_Element {
+typedef struct ActorEntryTableUpdateElement {
     s16 field_00;
     s16 field_02;
     char pad_04[0x4];
@@ -335,9 +284,9 @@ typedef struct fn_800D0E78_Element {
     void *field_20;
     void *field_24;
     char pad_28[0x4];
-} fn_800D0E78_Element;
+} ActorEntryTableUpdateElement;
 
-typedef struct fn_800D0E78_Data {
+typedef struct ActorEntryTableUpdateData {
     s16 field_00;
     s16 field_02;
     char pad_04[0x4];
@@ -345,10 +294,10 @@ typedef struct fn_800D0E78_Data {
     f32 field_0C;
     f32 field_10;
     f32 field_14;
-    fn_800D0E78_Element elements[1];
-} fn_800D0E78_Data;
+    ActorEntryTableUpdateElement elements[1];
+} ActorEntryTableUpdateData;
 
-typedef struct fn_800D0E78_Obj {
+typedef struct ActorEntryTableUpdateObj {
     char pad_000[0x4C];
     s32 field_04C;
     char pad_050[0x10C];
@@ -357,23 +306,23 @@ typedef struct fn_800D0E78_Obj {
     f32 field_164;
     char pad_168[0xF4];
     GuestPtr field_25C;
-} fn_800D0E78_Obj;
+} ActorEntryTableUpdateObj;
 
-typedef struct Fn800D1018Actor {
+typedef struct RouteCallbackCopyHeadingActor {
     unsigned char pad_000[0xC0];
     int angle_0C0;
-} Fn800D1018Actor;
+} RouteCallbackCopyHeadingActor;
 
-typedef struct fn_800D1028_Data {
+typedef struct FieldShipMotionInitData {
     u16 field_00;
     char pad_02[0x6];
     f32 field_08;
     f32 field_0C;
     f32 field_10;
     f32 field_14;
-} fn_800D1028_Data;
+} FieldShipMotionInitData;
 
-typedef struct fn_800D1028_Obj {
+typedef struct FieldShipMotionInitObj {
     char pad_000[0x38];
     f32 field_038;
     f32 field_03C;
@@ -397,19 +346,19 @@ typedef struct fn_800D1028_Obj {
     char pad_168[0x4];
     u16 field_16C;
     char pad_16E[0xEE];
-    unsigned int field_25C /* guest address: fn_800D1028_Data * */;
-} fn_800D1028_Obj;
+    unsigned int field_25C /* guest address: FieldShipMotionInitData * */;
+} FieldShipMotionInitObj;
 
-typedef struct fn_800D1268_Entry {
+typedef struct ActorEntryTableReleaseEntry {
     char pad_00[0x8];
     void *model_08;
     char pad_0C[0x14];
     void *heap_20;
     void *resource_24;
     char pad_28[0x4];
-} fn_800D1268_Entry;
+} ActorEntryTableReleaseEntry;
 
-typedef struct fn_800D1268_Obj {
+typedef struct ActorEntryTableReleaseObj {
     char pad_000[0x1AC];
     u32 field_1AC;
     u32 field_1B0;
@@ -417,37 +366,37 @@ typedef struct fn_800D1268_Obj {
     s32 count_218;
     char pad_21C[0x40];
     unsigned int entries_25C /* guest address: void * */;
-} fn_800D1268_Obj;
+} ActorEntryTableReleaseObj;
 
-typedef struct Fn800D1324Owner {
+typedef struct ActorEntryTableBuildOwner {
     u8 pad_000[0x1C8];
-    unsigned int backref_1C8 /* guest address: Fn800D1324Backref * */;
+    unsigned int backref_1C8 /* guest address: ActorEntryTableBuildBackref * */;
     u8 pad_1CC[0x4C];
     s32 count_218;
     u8 pad_21C[0x40];
     unsigned int entries_25C /* guest address: void * */;
-} Fn800D1324Owner;
+} ActorEntryTableBuildOwner;
 
-typedef struct Fn800D1324Backref {
+typedef struct ActorEntryTableBuildBackref {
     u8 pad_00[0x10];
-    unsigned int types_10 /* guest address: Fn800D1324TypeList * */;
+    unsigned int types_10 /* guest address: ActorEntryTableBuildTypeList * */;
     unsigned int list_14 /* guest address: void * */;
     u8 pad_18[0x4];
-    unsigned int values_1C /* guest address: Fn800D1324ValueList * */;
-} Fn800D1324Backref;
+    unsigned int values_1C /* guest address: ActorEntryTableBuildValueList * */;
+} ActorEntryTableBuildBackref;
 
-typedef struct Fn800D1324TypeList {
+typedef struct ActorEntryTableBuildTypeList {
     s32 count_00;
     u8 pad_04[0x20];
     s32 types_24[1];
-} Fn800D1324TypeList;
+} ActorEntryTableBuildTypeList;
 
-typedef struct Fn800D1324ValueList {
+typedef struct ActorEntryTableBuildValueList {
     s32 count_00;
     s32 values_04[1];
-} Fn800D1324ValueList;
+} ActorEntryTableBuildValueList;
 
-typedef struct Fn800D1324Entry {
+typedef struct ActorEntryTableBuildEntry {
     s16 state_00;
     s16 type_02;
     float field_04;
@@ -460,9 +409,9 @@ typedef struct Fn800D1324Entry {
     void *field_20;
     void *field_24;
     u8 pad_28[0x4];
-} Fn800D1324Entry;
+} ActorEntryTableBuildEntry;
 
-typedef struct Fn800D1324Header {
+typedef struct ActorEntryTableBuildHeader {
     s16 field_00;
     s16 count_02;
     s32 mode_04;
@@ -470,52 +419,26 @@ typedef struct Fn800D1324Header {
     float field_0C;
     float field_10;
     float field_14;
-    Fn800D1324Entry entries_18[1];
-} Fn800D1324Header;
+    ActorEntryTableBuildEntry entries_18[1];
+} ActorEntryTableBuildHeader;
 
-typedef struct Fn800D1324Point {
+typedef struct ActorEntryTableBuildPoint {
     s16 x;
     s16 y;
-} Fn800D1324Point;
+} ActorEntryTableBuildPoint;
 
-typedef struct Fn800D1630Route {
-    u8 pad_000[0x38];
-    Fn800CE4E8Position position_038;
-    s32 field_044;
-    s32 field_048;
-    s32 field_04C;
-    u8 pad_050[0x10];
-    f32 field_060;
-    u8 pad_064[0xA0];
-    f32 field_104;
-    f32 field_108;
-    f32 field_10C;
-    u8 pad_110[0x54];
-    f32 field_164;
-} Fn800D1630Route;
-
-typedef struct Fn800D1630Task {
+typedef struct FieldShipRouteUpdateTask {
     u8 pad_00[0x24];
-    Fn800D1630Route *route_24;
-} Fn800D1630Task;
+    FieldActor *route_24;
+} FieldShipRouteUpdateTask;
 
-typedef struct Fn800D1630Transform {
-    u8 pad_00[0x54];
-    f32 field_054;
-    f32 field_058;
-    f32 field_05C;
-    u32 field_060;
-    u32 field_064;
-    u32 field_068;
-} Fn800D1630Transform;
-
-typedef struct Fn800D1630MenuState {
+typedef struct FieldShipRouteUpdateMenuState {
     s32 field_00;
     s32 field_04;
     u8 pad_08[0xC];
-} Fn800D1630MenuState;
+} FieldShipRouteUpdateMenuState;
 
-typedef struct Fn800D1A34Route {
+typedef struct PlayerShipScriptedStepRoute {
     u8 pad_000[0x38];
     f32 field_038;
     f32 field_03C;
@@ -533,14 +456,14 @@ typedef struct Fn800D1A34Route {
     f32 field_10C;
     u8 pad_110[0x54];
     f32 field_164;
-} Fn800D1A34Route;
+} PlayerShipScriptedStepRoute;
 
-typedef struct Fn800D1A34Task {
+typedef struct PlayerShipScriptedStepTask {
     u8 pad_00[0x24];
-    Fn800D1A34Route *route_24;
-} Fn800D1A34Task;
+    PlayerShipScriptedStepRoute *route_24;
+} PlayerShipScriptedStepTask;
 
-typedef struct Fn800D1B5CRender {
+typedef struct FieldShipActorSetupRender {
     u8 pad_00[0x8];
     u32 field_08;
     u8 pad_0C[4];
@@ -550,14 +473,14 @@ typedef struct Fn800D1B5CRender {
     GuestPtr position_18;
     u8 pad_1C[4];
     GuestPtr angles_20;
-} Fn800D1B5CRender;
+} FieldShipActorSetupRender;
 
-typedef struct Fn800D1B5CModel {
+typedef struct FieldShipActorSetupModel {
     u8 pad_00[4];
     u32 field_04;
-} Fn800D1B5CModel;
+} FieldShipActorSetupModel;
 
-typedef struct Fn800D1B5CRoute {
+typedef struct FieldShipActorSetupRoute {
     u8 pad_000[0xC];
     f32 field_00C;
     f32 field_010;
@@ -601,113 +524,79 @@ typedef struct Fn800D1B5CRoute {
     u32 field_248;
     u8 pad_24C[0x10];
     GuestPtr player_model_25C;
-} Fn800D1B5CRoute;
+} FieldShipActorSetupRoute;
 
-typedef struct Fn800D1B5CTask {
+typedef struct FieldShipActorSetupTask {
     u8 pad_00[0x24];
-    Fn800D1B5CRoute *route_24;
-} Fn800D1B5CTask;
+    FieldShipActorSetupRoute *route_24;
+} FieldShipActorSetupTask;
 
-typedef struct Fn800D1B5CShip {
+typedef struct FieldShipActorSetupShip {
     f32 value_00;
     s32 field_04;
     u32 flags_08;
     s32 field_0C;
     GuestPtr names_10[4];
-} Fn800D1B5CShip;
+} FieldShipActorSetupShip;
 
-typedef struct Fn800D1B5CFrame {
-    u8 pad_00[0x64];
-    u32 field_64;
-} Fn800D1B5CFrame;
-
-typedef struct Fn800D1B5CSight {
+typedef struct FieldShipActorSetupSight {
     u8 pad_00[0x8];
     s32 field_08;
-} Fn800D1B5CSight;
+} FieldShipActorSetupSight;
 
-typedef struct Fn800D1E58Route {
-    u8 pad_000[0x38];
-    f32 field_038;
-    f32 field_03C;
-    f32 field_040;
-    u32 field_044;
-    u32 field_048;
-    u8 pad_04C[0xB8];
-    f32 field_104;
-    f32 field_108;
-    f32 field_10C;
-    u8 pad_110[0x66];
-    u16 field_176;
-    u8 pad_178[0x4C];
-    GuestPtr field_1C4;
-    u8 pad_1C8[0x80];
-    u32 field_248;
-} Fn800D1E58Route;
-
-typedef struct Fn800D1E58Task {
+typedef struct PlayerShipTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[6];
     f32 field_20;
-    Fn800D1E58Route *route_24;
-} Fn800D1E58Task;
+    FieldActor *route_24;
+} PlayerShipTaskTask;
 
-typedef struct Fn800D1E58Flags {
+typedef struct PlayerShipTaskFlags {
     u8 pad_00[0x88];
     u32 flags_88;
-} Fn800D1E58Flags;
+} PlayerShipTaskFlags;
 
-_Static_assert(sizeof(Fn800CE2B4Entry) == 0x20, "a ship record is 0x20 bytes (config/data_layouts.json)");
+_Static_assert(sizeof(FieldShipBridgeScriptStartEntry) == 0x20, "a ship record is 0x20 bytes (config/data_layouts.json)");
 _Static_assert(sizeof(Entry) == 0x20, "a ship record is 0x20 bytes (config/data_layouts.json)");
-_Static_assert(__builtin_offsetof(Fn800CFDF0Ship, position_38) == 0x38, "position at retail +0x38");
-_Static_assert(__builtin_offsetof(Fn800CFDF0Ship, bank_6C) == 0x6C, "angle at retail +0x6C");
-_Static_assert(__builtin_offsetof(Fn800CFDF0Ship, collision_1B8) == 0x1B8, "collision slot at retail +0x1B8");
-_Static_assert(__builtin_offsetof(Fn800CFDF0Ship, steering_25C) == 0x25C, "steering slot at retail +0x25C");
-_Static_assert(sizeof(Fn800CFDF0Ship) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D07F8State, field_164) == 0x164, "actor +0x164 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D07F8State, resource_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(__builtin_offsetof(Fn800D07F8State, vector_25C) == 0x25C, "actor +0x25C slot is retail +0x25C");
-_Static_assert(sizeof(Fn800D07F8State) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn800D0970Entry) == 0x20, "a ship record is 0x20 bytes (config/data_layouts.json)");
-_Static_assert(__builtin_offsetof(Fn800D0970Sound, owner_20) == 0x28, "the entry's resource is host +0x28 (actor_entry_table_build)");
-_Static_assert(__builtin_offsetof(Fn800D0970Sound, timer_28) == 0x38, "the entry's timer is host +0x38 (actor_entry_table_build)");
-_Static_assert(sizeof(Fn800D0970Sound) == 0x40, "entries keep actor_entry_table_build's host view");
-_Static_assert(__builtin_offsetof(Fn800D0970State, speed_164) == 0x164, "actor +0x164 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D0970State, handle_248) == 0x248, "actor +0x248 keeps its retail offset");
-_Static_assert(sizeof(Fn800D0970State) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn800D0CC8_Element) == 0x40, "entries keep actor_entry_table_build's host view");
-_Static_assert(__builtin_offsetof(Fn800D0CC8_Object, field_0E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn800D0CC8_Object, field_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn800D0CC8_Object, field_1AC) == 0x1AC, "actor resource slot is retail +0x1AC");
-_Static_assert(__builtin_offsetof(Fn800D0CC8_Object, field_1B0) == 0x1B0, "actor animation slot is retail +0x1B0");
-_Static_assert(__builtin_offsetof(Fn800D0CC8_Object, data) == 0x25C, "actor entry table slot is retail +0x25C");
-_Static_assert(sizeof(Fn800D0CC8_Object) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(fn_800D0E78_Element) == 0x40, "entries keep actor_entry_table_build's host view");
-_Static_assert(__builtin_offsetof(fn_800D0E78_Obj, field_164) == 0x164, "actor +0x164 keeps its retail offset");
-_Static_assert(__builtin_offsetof(fn_800D0E78_Obj, field_25C) == 0x25C, "actor entry table slot is retail +0x25C");
-_Static_assert(sizeof(fn_800D0E78_Obj) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(Fn800D1018Actor) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D1B5CRender, field_08) == 0x08, "render object +0x08 is a u32 (collision_list_new_box)");
-_Static_assert(__builtin_offsetof(Fn800D1B5CRender, angles_20) == 0x20, "the volume list header keeps its retail offsets (collision_list_new_box)");
-_Static_assert(__builtin_offsetof(Fn800D1B5CModel, field_04) == 0x04, "record key is retail +0x04");
-_Static_assert(__builtin_offsetof(Fn800D1B5CRoute, field_168) == 0x168, "actor +0x168 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D1B5CRoute, field_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(__builtin_offsetof(Fn800D1B5CRoute, render_1C0) == 0x1C0, "actor render slot is retail +0x1C0");
-_Static_assert(__builtin_offsetof(Fn800D1B5CRoute, field_1C4) == 0x1C4, "actor selection slot is retail +0x1C4");
-_Static_assert(__builtin_offsetof(Fn800D1B5CRoute, model_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn800D1B5CRoute, field_248) == 0x248, "actor sound handle is retail +0x248");
-_Static_assert(__builtin_offsetof(Fn800D1B5CRoute, player_model_25C) == 0x25C, "actor entry table slot is retail +0x25C");
-_Static_assert(sizeof(Fn800D1B5CRoute) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D1B5CTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(sizeof(Fn800D1B5CShip) == 0x20, "a ship record is 0x20 bytes (config/data_layouts.json)");
-_Static_assert(__builtin_offsetof(Fn800D1E58Route, field_176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800D1E58Route, field_1C4) == 0x1C4, "actor selection slot is retail +0x1C4");
-_Static_assert(__builtin_offsetof(Fn800D1E58Route, field_248) == 0x248, "actor sound handle is retail +0x248");
-_Static_assert(sizeof(Fn800D1E58Route) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800D1E58Task, state_19) == 0x19, "task state is +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D1E58Task, field_20) == 0x20, "task priority is +0x20 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D1E58Task, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(FieldShipSteeringStepShip, position_38) == 0x38, "position at retail +0x38");
+_Static_assert(__builtin_offsetof(FieldShipSteeringStepShip, bank_6C) == 0x6C, "angle at retail +0x6C");
+_Static_assert(__builtin_offsetof(FieldShipSteeringStepShip, collision_1B8) == 0x1B8, "collision slot at retail +0x1B8");
+_Static_assert(__builtin_offsetof(FieldShipSteeringStepShip, steering_25C) == 0x25C, "steering slot at retail +0x25C");
+_Static_assert(sizeof(FieldShipSteeringStepShip) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(PlayerGroundAgainstCollisionState, field_164) == 0x164, "actor +0x164 keeps its retail offset");
+_Static_assert(__builtin_offsetof(PlayerGroundAgainstCollisionState, resource_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(__builtin_offsetof(PlayerGroundAgainstCollisionState, vector_25C) == 0x25C, "actor +0x25C slot is retail +0x25C");
+_Static_assert(sizeof(PlayerGroundAgainstCollisionState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(FieldShipWindSoundEntry) == 0x20, "a ship record is 0x20 bytes (config/data_layouts.json)");
+_Static_assert(__builtin_offsetof(FieldShipWindSoundSound, owner_20) == 0x28, "the entry's resource is host +0x28 (actor_entry_table_build)");
+_Static_assert(__builtin_offsetof(FieldShipWindSoundSound, timer_28) == 0x38, "the entry's timer is host +0x38 (actor_entry_table_build)");
+_Static_assert(sizeof(FieldShipWindSoundSound) == 0x40, "entries keep actor_entry_table_build's host view");
+_Static_assert(__builtin_offsetof(FieldShipWindSoundState, speed_164) == 0x164, "actor +0x164 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FieldShipWindSoundState, handle_248) == 0x248, "actor +0x248 keeps its retail offset");
+_Static_assert(sizeof(FieldShipWindSoundState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(ActorEntryTableDrawElement) == 0x40, "entries keep actor_entry_table_build's host view");
+_Static_assert(sizeof(ActorEntryTableUpdateElement) == 0x40, "entries keep actor_entry_table_build's host view");
+_Static_assert(__builtin_offsetof(ActorEntryTableUpdateObj, field_164) == 0x164, "actor +0x164 keeps its retail offset");
+_Static_assert(__builtin_offsetof(ActorEntryTableUpdateObj, field_25C) == 0x25C, "actor entry table slot is retail +0x25C");
+_Static_assert(sizeof(ActorEntryTableUpdateObj) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(RouteCallbackCopyHeadingActor) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(FieldShipActorSetupRender, field_08) == 0x08, "render object +0x08 is a u32 (collision_list_new_box)");
+_Static_assert(__builtin_offsetof(FieldShipActorSetupRender, angles_20) == 0x20, "the volume list header keeps its retail offsets (collision_list_new_box)");
+_Static_assert(__builtin_offsetof(FieldShipActorSetupModel, field_04) == 0x04, "record key is retail +0x04");
+_Static_assert(__builtin_offsetof(FieldShipActorSetupRoute, field_168) == 0x168, "actor +0x168 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FieldShipActorSetupRoute, field_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(__builtin_offsetof(FieldShipActorSetupRoute, render_1C0) == 0x1C0, "actor render slot is retail +0x1C0");
+_Static_assert(__builtin_offsetof(FieldShipActorSetupRoute, field_1C4) == 0x1C4, "actor selection slot is retail +0x1C4");
+_Static_assert(__builtin_offsetof(FieldShipActorSetupRoute, model_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(FieldShipActorSetupRoute, field_248) == 0x248, "actor sound handle is retail +0x248");
+_Static_assert(__builtin_offsetof(FieldShipActorSetupRoute, player_model_25C) == 0x25C, "actor entry table slot is retail +0x25C");
+_Static_assert(sizeof(FieldShipActorSetupRoute) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(FieldShipActorSetupTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(FieldShipActorSetupShip) == 0x20, "a ship record is 0x20 bytes (config/data_layouts.json)");
+_Static_assert(__builtin_offsetof(PlayerShipTaskTask, state_19) == 0x19, "task state is +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(PlayerShipTaskTask, field_20) == 0x20, "task priority is +0x20 (task.h)");
+_Static_assert(__builtin_offsetof(PlayerShipTaskTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 
 extern char lbl_802B14D8[];
 extern char lbl_802B14E4[];
@@ -716,18 +605,18 @@ extern char lbl_802B14FC[];
 extern char lbl_802B1508[];
 extern char lbl_802B1514[];
 extern char lbl_802B1520[];
-extern const Fn800CE4E8Position lbl_802B152C;
+extern const Vec3f lbl_802B152C;
 extern char lbl_802B1538[];
 extern char lbl_802B1550[];
 extern char lbl_802B1568[];
 extern f32 ship_push_velocity[3];
 extern f32 ship_collision_offset[3];
-extern Fn800CE2B4Entry bridge_ship_records[];
-extern Fn800CE4E8Position ship_barrier_normal;
+extern FieldShipBridgeScriptStartEntry bridge_ship_records[];
+extern Vec3f ship_barrier_normal;
 extern f32 world_map_warp_position[3];
 extern u8 player_floor_probe_offsets[];
 extern u32 floor_mesh_id_pair[];
-extern Fn800D1630Transform field_persistent_state;
+extern FieldPersistentState field_persistent_state;
 extern u8 field_script_state[];
 extern s8 script_byte_variables[];
 extern u32 event_flag_bits[];
@@ -745,8 +634,8 @@ extern u16 floor_encounter_zone;
 extern f32 encounter_move_amount;
 extern s32 player_input_diverted;
 extern s32 player_is_ship;
-extern Fn800CE2B4Context *player_actor;
-extern Fn800D1E58Task *player_task;
+extern FieldActor *player_actor;
+extern PlayerShipTaskTask *player_task;
 extern char uv_manager;
 extern u32 lbl_8034753C;
 extern s32 active_pad_index;
@@ -757,25 +646,25 @@ extern u32 angle_ease_toward(s32 arg0, u32 arg1, f32 arg2);
 extern s32 angle_difference_wrapped(s32 value, s32 offset);
 extern void camera_task_request_shutdown(void);
 extern void field_camera_task_create(void);
-extern void *field_record_model_textures(void **out, Fn800D1324Backref *backref, s32 index);
+extern void *field_record_model_textures(void **out, ActorEntryTableBuildBackref *backref, s32 index);
 extern s32 field_mode11_not_two(void);
 extern s32 encounter_scene_task_start(s32 value);
 extern void selection_screen_dispatch(int arg0);
 extern void warp_request_stage(void *arg0);
-extern void route_task_release(Fn800D1E58Task *task);
-extern s32 field_ship_may_hold(Fn800D1630Route *route);
-extern s32 collision_push_floor_open(s32, Fn800CE4E8Position *, f32, CollisionState *);
-extern s32 collision_push_scan(Fn800CE4E8Position *, Fn800CE4E8Position *, Fn800CE4E8Position *, CollisionState *);
-extern s32 collision_push_scan_swapped(Fn800CE4E8Position *, Fn800CE4E8Position *, Fn800CE4E8Position *, CollisionState *);
-extern void field_ship_push_axes(Fn800CE4E8Position *position, Fn800D1630Route *route);
-extern void field_ship_settle_position(Fn800D1630Route *route, Fn800CE4E8Position *current, Fn800CE4E8Position *target);
-extern void field_ship_push_out_volumes(Fn800D1630Route *route);
-extern s32 player_scan_touch_volumes(Fn800D1630Route *route);
-extern void player_apply_route_command(Fn800D1630Route *route);
-extern s32 script_actor_step(Fn800D1630Route *route);
-extern void script_handler_install(Fn800D1B5CRoute *route, s32 kind, void *callback);
-extern void actor_script_state_free(Fn800D1E58Route *route);
-extern void actor_script_state_create(Fn800D1B5CTask *task);
+extern void route_task_release(PlayerShipTaskTask *task);
+extern s32 field_ship_may_hold(FieldActor *route);
+extern s32 collision_push_floor_open(s32, Vec3f *, f32, CollisionState *);
+extern s32 collision_push_scan(Vec3f *, Vec3f *, Vec3f *, CollisionState *);
+extern s32 collision_push_scan_swapped(Vec3f *, Vec3f *, Vec3f *, CollisionState *);
+extern void field_ship_push_axes(Vec3f *position, FieldActor *route);
+extern void field_ship_settle_position(FieldActor *route, Vec3f *current, Vec3f *target);
+extern void field_ship_push_out_volumes(FieldActor *route);
+extern s32 player_scan_touch_volumes(FieldActor *route);
+extern void player_apply_route_command(FieldActor *route);
+extern s32 script_actor_step(FieldActor *route);
+extern void script_handler_install(FieldShipActorSetupRoute *route, s32 kind, void *callback);
+extern void actor_script_state_free(FieldActor *route);
+extern void actor_script_state_create(FieldShipActorSetupTask *task);
 extern void sailing_panels_close_all(void);
 extern void sailing_panels_create_for_ship(s8 value);
 extern void altitude_panel_snap_spring(f32 first, f32 second);
@@ -788,24 +677,24 @@ extern void camera_angle_panel_set_second_target(u32 value);
 extern void camera_angle_panel_set_first_target(u32 value);
 extern void camera_angle_panel_set_step_kind(s32 value);
 extern void camera_angle_panel_set_done(s32 value);
-extern void world_map_reveal_cells_under_ship(Fn800CE4E8Position *position);
+extern void world_map_reveal_cells_under_ship(Vec3f *position);
 extern f32 controller_stick_magnitude(s32 index, s32 dead_zone);
 extern s32 controller_stick_angle(s32 index, s32 dead_zone);
 extern void debug_print_compiled_out(char *format, ...);
-extern void matrix_transform_point(Fn800CE4E8Position *, Fn800CE4E8Position *, s32);
-extern void rotation_length_vector(Fn800CE4E8Position *output, const s32 rotation[3], f32 angle);
+extern void matrix_transform_point(Vec3f *, Vec3f *, s32);
+extern void rotation_length_vector(Vec3f *output, const s32 rotation[3], f32 angle);
 extern s32 angle_yaw_of_xz(f32 x, f32 z);
 extern void texture_slot_free_allocation(void *resource);
 extern void *texture_slot_allocate_placeholder(void);
 extern void texture_slot_release(void *heap, void *resource);
-extern void *texture_slot_acquire(void *manager, void *key, void *resource, void *other, Fn800D1324Point *point);
+extern void *texture_slot_acquire(void *manager, void *key, void *resource, void *other, ActorEntryTableBuildPoint *point);
 extern void words_copy_block(void *destination, const void *source, s32 size);
 extern void arena_free_list0_clone(void *resource);
 extern void *arena_allocate_tracked(s32 size);
-extern void route_object_draw_with_textures(Fn800D0CC8_Object *object);
-extern void route_object_draw_scroll_slot(Fn800D0CC8_Object *object);
-extern void route_object_draw_plain_wrapped(Fn800D0CC8_Object *object);
-extern void route_object_draw_deferred_fog(Fn800D0CC8_Object *object);
+extern void route_object_draw_with_textures(FieldActor *object);
+extern void route_object_draw_scroll_slot(FieldActor *object);
+extern void route_object_draw_plain_wrapped(FieldActor *object);
+extern void route_object_draw_deferred_fog(FieldActor *object);
 extern void hierarchy_level_set_rotation_y(u8 *arg0, s32 arg1, s32 arg2);
 extern void hierarchy_level_set_rotation_x(u8 *arg0, s32 arg1, s32 arg2);
 extern void hierarchy_level_mask_flags(void *arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -814,50 +703,50 @@ extern u32 sound_handle_is_playing(u32 handle);
 extern void sound_request_stop_by_id(u32 handle);
 extern void *sound_effect_play(s32 priority, s8 index, s8 variant);
 extern int ship_stats_active_selectors(void *arg0);
-extern int ship_stats_maximum_hp(void *arg0, void *arg1);
-extern Fn800D1B5CRender *collision_list_new_box(const void *vertices);
-extern void collision_list_update_world(Fn800D1B5CRender *render);
-extern s32 collision_lists_touch(void *arg0, void *arg1);
-extern s32 ground_floor_position(Fn800CE4E8Position *, CollisionState *);
-extern void *ground_floor_named_mesh( Fn800CE4E8Position *vector, Fn800D07F8Resource *resource, s32 limit, u16 value );
+extern int ship_stats_maximum_hp(void *arg0, void *selectors);
+extern FieldShipActorSetupRender *collision_list_new_box(const void *vertices);
+extern void collision_list_update_world(FieldShipActorSetupRender *render);
+extern s32 collision_lists_touch(void *arg0, void *candidate);
+extern s32 ground_floor_position(Vec3f *, CollisionState *);
+extern void *ground_floor_named_mesh( Vec3f *vector, PlayerGroundAgainstCollisionResource *resource, s32 limit, u16 value );
 extern void *ground_probe_state_new(u32 first, u32 second, s32 kind);
 extern void texture_cache_release_list(void *model, s32 value);
 extern void texture_cache_register_list(void *model);
 extern int game_rand(void);
-extern f32 geometry_point_line_distance(Fn800CE4E8Position *, Line3 *, Fn800CE4E8Position *);
+extern f32 geometry_point_line_distance(Vec3f *, Line3 *, Vec3f *);
 extern f32 angle_cosine_16bit(s32);
 extern f32 angle_sine_16bit(s32);
 extern f32 math_signed_sqrt(double);
-extern f32 vector_normalise(Fn800CE4E8Position *);
+extern f32 vector_normalise(Vec3f *);
 
 void field_ship_bridge_script_start(void);
 int field_ship_has_bridge_script(void);
-f32 ship_barrier_height_offset(Fn800CE4E8Position *position, Fn800CE4E8Candidate *candidate);
-s32 ship_steer_off_barrier(Fn800CE4E8Position *position, MotionState *motion, CollisionState *source_state);
-s32 ship_steer_off_barrier_near(Fn800CE4E8Position *position, MotionState *motion, CollisionState *source_state);
-void ship_steer_barrier_dispatch(Fn800CF554Output *output, Fn800CF554Input *input, Fn800CF554State *state, Fn800CF554Flags *flags);
-void field_ship_climb_rate_eased(Fn800CF6A8Value *value, Fn800CF6A8Value *amount);
-void push_vector_add_capped(Fn800CE4E8Position *out, const Fn800CE4E8Position *add, f32 magnitude);
+f32 ship_barrier_height_offset(Vec3f *position, ShipBarrierHeightOffsetCandidate *candidate);
+s32 ship_steer_off_barrier(Vec3f *position, MotionState *motion, CollisionState *source_state);
+s32 ship_steer_off_barrier_near(Vec3f *position, MotionState *motion, CollisionState *source_state);
+void ship_steer_barrier_dispatch(ShipSteerBarrierDispatchOutput *output, ShipSteerBarrierDispatchInput *input, ShipSteerBarrierDispatchState *state, ShipSteerBarrierDispatchFlags *flags);
+void field_ship_climb_rate_eased(FieldShipClimbRateEasedValue *value, FieldShipClimbRateEasedValue *amount);
+void push_vector_add_capped(Vec3f *out, const Vec3f *add, f32 magnitude);
 void ship_push_add(void* object, float magnitude);
-void player_ship_route_place(Fn800CE4E8Position *vector, u32 *value);
+void player_ship_route_place(Vec3f *vector, u32 *value);
 s32 player_collision_list_touches(void *arg0);
-f32 ship_vertical_speed_step(Fn800CE4E8Position *out, Fn800CF988State *state, f32 step_scale, Fn800CF988Input *input);
-f32 ship_reverse_speed_step(Fn800CE4E8Position *output, Fn800CFAB8State *state, f32 step_scale, Fn800CFAB8Input *input);
-f32 ship_forward_speed_step(Fn800CE4E8Position *output, Fn800CFBF4State *state, Fn800CFBF4Packet *packet, f32 rate);
+f32 ship_vertical_speed_step(Vec3f *out, ShipVerticalSpeedStepState *state, f32 step_scale, ShipVerticalSpeedStepInput *input);
+f32 ship_reverse_speed_step(Vec3f *output, ShipReverseSpeedStepState *state, f32 step_scale, ShipReverseSpeedStepInput *input);
+f32 ship_forward_speed_step(Vec3f *output, ShipForwardSpeedStepState *state, ShipForwardSpeedStepPacket *packet, f32 rate);
 void field_ship_steering_step(void *object);
-void *player_ground_against_collision(Fn800D07F8State *state);
-void field_ship_wind_sound(Fn800D0970State *state, Fn800D0970Sound *sound);
-void actor_entry_table_draw(Fn800D0CC8_Object *object);
-void actor_entry_table_update(fn_800D0E78_Obj *obj);
-void *route_callback_copy_heading(SkiesTask *task, Fn800D1018Actor *source);
-int field_ship_motion_init(fn_800D1028_Obj *obj);
-void field_ship_motion_step_sway(fn_800D1028_Obj *obj);
-void actor_entry_table_release(fn_800D1268_Obj *obj);
-void actor_entry_table_build(Fn800D1324Owner *owner);
-void field_ship_route_update(Fn800D1630Task *task);
-void player_ship_scripted_step(Fn800D1A34Task *task);
-s32 field_ship_actor_setup(Fn800D1B5CTask *task);
-void player_ship_task(Fn800D1E58Task *task);
+void *player_ground_against_collision(PlayerGroundAgainstCollisionState *state);
+void field_ship_wind_sound(FieldShipWindSoundState *state, FieldShipWindSoundSound *sound);
+void actor_entry_table_draw(FieldActor *object);
+void actor_entry_table_update(ActorEntryTableUpdateObj *obj);
+void *route_callback_copy_heading(SkiesTask *task, RouteCallbackCopyHeadingActor *source);
+int field_ship_motion_init(FieldShipMotionInitObj *obj);
+void field_ship_motion_step_sway(FieldShipMotionInitObj *obj);
+void actor_entry_table_release(ActorEntryTableReleaseObj *obj);
+void actor_entry_table_build(ActorEntryTableBuildOwner *owner);
+void field_ship_route_update(FieldShipRouteUpdateTask *task);
+void player_ship_scripted_step(PlayerShipScriptedStepTask *task);
+s32 field_ship_actor_setup(FieldShipActorSetupTask *task);
+void player_ship_task(PlayerShipTaskTask *task);
 
 /* --- 0x800CE2B4: start the ship's bridge script (To Bridge) --- */
 
@@ -907,7 +796,7 @@ static f32 lbl_802E1130_800CE2B4[9] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f
 void field_ship_bridge_script_start(void)
 {
     u8 local[0x14];
-    Fn800CE2B4Entry *entry = &bridge_ship_records[(s8)((u8 *)&script_byte_variables)[6]];
+    FieldShipBridgeScriptStartEntry *entry = &bridge_ship_records[(s8)((u8 *)&script_byte_variables)[6]];
     int kind = 0;
     int result;
     int count;
@@ -948,10 +837,10 @@ void field_ship_bridge_script_start(void)
         }
     }
 
-    *(f32 *)(field_script_state + 0x1774) = player_actor->x_38;
-    *(f32 *)(field_script_state + 0x1778) = player_actor->y_3C;
-    *(f32 *)(field_script_state + 0x177C) = player_actor->z_40;
-    *(f32 *)(field_script_state + 0x1780) = 0.005493164f * (f32)(int)(player_actor->angle_48 & 0xFFFF);
+    *(f32 *)(field_script_state + 0x1774) = player_actor->position.x;
+    *(f32 *)(field_script_state + 0x1778) = player_actor->position.y;
+    *(f32 *)(field_script_state + 0x177C) = player_actor->position.z;
+    *(f32 *)(field_script_state + 0x1780) = 0.005493164f * (f32)(int)(player_actor->angle_u32 & 0xFFFF);
     warp_request_stage(HOST(entry->objects_10[kind]));
     script_set_variable15(30000);
     selection_screen_dispatch(3);
@@ -1000,17 +889,17 @@ int field_ship_has_bridge_script(void) {
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-f32 ship_barrier_height_offset(Fn800CE4E8Position *position,
-                Fn800CE4E8Candidate *candidate)
+f32 ship_barrier_height_offset(Vec3f *position,
+                ShipBarrierHeightOffsetCandidate *candidate)
 {
-    Fn800CE4E8Entry *entry;
+    ShipBarrierHeightOffsetEntry *entry;
     u16 flags;
     s32 type;
     f32 result;
 
     result = 0.0f;
     flags = candidate->flags_24;
-    entry = &((Fn800CE4E8Entry *)&bridge_ship_records)[script_byte_variables[6]];
+    entry = &((ShipBarrierHeightOffsetEntry *)&bridge_ship_records)[script_byte_variables[6]];
     if ((flags & 0x8000) == 0) {
         return result;
     }
@@ -1089,23 +978,23 @@ type_zero:
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
-s32 ship_steer_off_barrier(Fn800CE4E8Position *position, MotionState *motion, CollisionState *source_state) {
+s32 ship_steer_off_barrier(Vec3f *position, MotionState *motion, CollisionState *source_state) {
     CollisionState state;
-    Fn800CE4E8Position hits[3];
+    Vec3f hits[3];
     CollisionCore current_core;
     CollisionCore previous_core;
-    Fn800CE4E8Position initial_hits[2];
+    Vec3f initial_hits[2];
     CollisionCore initial_core;
     Line3 line;
     Line3 best_line;
-    Fn800CE4E8Position upper;
-    Fn800CE4E8Position lower;
-    Fn800CE4E8Position closest;
+    Vec3f upper;
+    Vec3f lower;
+    Vec3f closest;
     s32 initial_active[2];
     s32 previous_active;
     s32 current_active;
     s32 old_active;
-    Fn800CE4E8Position *hit_result;
+    Vec3f *hit_result;
     s32 found = 0;
     s32 angle;
     s32 count;
@@ -1301,23 +1190,23 @@ s32 ship_steer_off_barrier(Fn800CE4E8Position *position, MotionState *motion, Co
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
-s32 ship_steer_off_barrier_near(Fn800CE4E8Position *position, MotionState *motion, CollisionState *source_state) {
+s32 ship_steer_off_barrier_near(Vec3f *position, MotionState *motion, CollisionState *source_state) {
     CollisionState state;
-    Fn800CE4E8Position hits[3];
+    Vec3f hits[3];
     CollisionCore current_core;
     CollisionCore previous_core;
-    Fn800CE4E8Position initial_hits[2];
+    Vec3f initial_hits[2];
     CollisionCore initial_core;
     Line3 line;
     Line3 best_line;
-    Fn800CE4E8Position upper;
-    Fn800CE4E8Position lower;
-    Fn800CE4E8Position closest;
+    Vec3f upper;
+    Vec3f lower;
+    Vec3f closest;
     s32 initial_active[2];
     s32 previous_active;
     s32 current_active;
     s32 old_active;
-    Fn800CE4E8Position *hit_result;
+    Vec3f *hit_result;
     s32 found = 0;
     s32 angle;
     s32 count;
@@ -1515,8 +1404,8 @@ s32 ship_steer_off_barrier_near(Fn800CE4E8Position *position, MotionState *motio
  * Side effects: writes the movement and push velocity; sets ship_barrier_distance on a push.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void ship_steer_barrier_dispatch(Fn800CF554Output *output, Fn800CF554Input *input,
-                 Fn800CF554State *state, Fn800CF554Flags *flags) {
+void ship_steer_barrier_dispatch(ShipSteerBarrierDispatchOutput *output, ShipSteerBarrierDispatchInput *input,
+                 ShipSteerBarrierDispatchState *state, ShipSteerBarrierDispatchFlags *flags) {
     s32 result = 0;
 
     if (150.0f >= input->value) {
@@ -1578,7 +1467,7 @@ void ship_steer_barrier_dispatch(Fn800CF554Output *output, Fn800CF554Input *inpu
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 
-void field_ship_climb_rate_eased(Fn800CF6A8Value *value, Fn800CF6A8Value *amount) {
+void field_ship_climb_rate_eased(FieldShipClimbRateEasedValue *value, FieldShipClimbRateEasedValue *amount) {
     if (0.0f < value->value_04) {
         if (380.0f < amount->value_04) {
             f32 factor = amount->value_04 - 380.0f;
@@ -1587,7 +1476,7 @@ void field_ship_climb_rate_eased(Fn800CF6A8Value *value, Fn800CF6A8Value *amount
             return;
         }
 
-        if ((((Fn800CF6A8Entry *)&bridge_ship_records)[(s8)script_byte_variables[6] * 4].flags_04 & 0x10) != 0) {
+        if ((((FieldShipClimbRateEasedEntry *)&bridge_ship_records)[(s8)script_byte_variables[6] * 4].flags_04 & 0x10) != 0) {
             return;
         }
         if (130.0f < amount->value_04) {
@@ -1604,7 +1493,7 @@ void field_ship_climb_rate_eased(Fn800CF6A8Value *value, Fn800CF6A8Value *amount
             return;
         }
 
-        if ((((Fn800CF6A8Entry *)&bridge_ship_records)[(s8)script_byte_variables[6] * 4].flags_04 & 0x20) != 0) {
+        if ((((FieldShipClimbRateEasedEntry *)&bridge_ship_records)[(s8)script_byte_variables[6] * 4].flags_04 & 0x20) != 0) {
             return;
         }
         if (-130.0f > amount->value_04) {
@@ -1630,7 +1519,7 @@ void field_ship_climb_rate_eased(Fn800CF6A8Value *value, Fn800CF6A8Value *amount
  * Side effects: writes the vector.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void push_vector_add_capped(Fn800CE4E8Position *out, const Fn800CE4E8Position *add, f32 magnitude) {
+void push_vector_add_capped(Vec3f *out, const Vec3f *add, f32 magnitude) {
     f32 x = out->x + add->x;
     f32 y = out->y + add->y;
     f32 z = out->z + add->z;
@@ -1678,21 +1567,21 @@ void ship_push_add(void* object, float magnitude) {
 
 /* Places the player ship route (player_actor): optional position into
  * +0x38..+0x40 and optional Y angle into +0x48. Used by map_exit_route_task. */
-void player_ship_route_place(Fn800CE4E8Position *vector, u32 *value) {
-    Fn800CF8F8State *state = (*(Fn800CF8F8State * *)&player_actor);
+void player_ship_route_place(Vec3f *vector, u32 *value) {
+    FieldActor *state = (*(FieldActor * *)&player_actor);
 
     if (state == 0) {
         return;
     }
 
     if (vector != 0) {
-        state->x = vector->x;
-        (*(Fn800CF8F8State * *)&player_actor)->y = vector->y;
-        (*(Fn800CF8F8State * *)&player_actor)->z = vector->z;
+        state->position.x = vector->x;
+        (*(FieldActor * *)&player_actor)->position.y = vector->y;
+        (*(FieldActor * *)&player_actor)->position.z = vector->z;
     }
 
     if (value != 0) {
-        (*(Fn800CF8F8State * *)&player_actor)->value = *value;
+        (*(FieldActor * *)&player_actor)->angle_u32 = *value;
     }
 }
 
@@ -1701,11 +1590,11 @@ void player_ship_route_place(Fn800CE4E8Position *vector, u32 *value) {
 /* Returns collision_lists_touch(list, player +0x1BC): non-zero when the object's
  * list matches the player's. 0 without a player or player list. */
 s32 player_collision_list_touches(void *arg0) {
-    Fn800CF944State *state = (*(Fn800CF944State * *)&player_actor);
+    FieldActor *state = (*(FieldActor * *)&player_actor);
     s32 result = 0;
 
     if (state != 0) {
-        void *callback_state = ((void *)skies_host_address(state->callback_state));
+        void *callback_state = ((void *)skies_host_address(state->resource));
 
         if (callback_state != 0) {
             result = collision_lists_touch(arg0, callback_state);
@@ -1729,8 +1618,8 @@ s32 player_collision_list_touches(void *arg0) {
  * Side effects: writes the ship and the output (y only).
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-f32 ship_vertical_speed_step(Fn800CE4E8Position *out, Fn800CF988State *state,
-                 f32 step_scale, Fn800CF988Input *input) {
+f32 ship_vertical_speed_step(Vec3f *out, ShipVerticalSpeedStepState *state,
+                 f32 step_scale, ShipVerticalSpeedStepInput *input) {
     f32 value;
 
     state->field_44 = angle_ease_toward(0, state->field_44, 4.0f);
@@ -1804,8 +1693,8 @@ f32 ship_vertical_speed_step(Fn800CE4E8Position *out, Fn800CF988State *state,
  * Side effects: writes the ship and the output.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-f32 ship_reverse_speed_step(Fn800CE4E8Position *output, Fn800CFAB8State *state,
-                 f32 step_scale, Fn800CFAB8Input *input) {
+f32 ship_reverse_speed_step(Vec3f *output, ShipReverseSpeedStepState *state,
+                 f32 step_scale, ShipReverseSpeedStepInput *input) {
     f32 value;
     f32 scale;
 
@@ -1859,9 +1748,9 @@ f32 ship_reverse_speed_step(Fn800CE4E8Position *output, Fn800CFAB8State *state,
  * Side effects: writes the ship, the record and the output.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-f32 ship_forward_speed_step(Fn800CE4E8Position *output,
-                Fn800CFBF4State *state,
-                Fn800CFBF4Packet *packet,
+f32 ship_forward_speed_step(Vec3f *output,
+                ShipForwardSpeedStepState *state,
+                ShipForwardSpeedStepPacket *packet,
                 f32 rate) {
     f32 value;
     f32 adjustment;
@@ -1963,7 +1852,7 @@ static s32 fn_800CFDF0_ease(s32 target, s32 current)
 }
 
 /* Turns the ship by the steering block's turn step. */
-static void fn_800CFDF0_turn(Fn800CFDF0Ship *ship, Fn800CFDF0Steering *steering)
+static void fn_800CFDF0_turn(FieldShipSteeringStepShip *ship, FieldShipSteeringStepSteering *steering)
 {
     ship->heading_48 = ship->heading_48 - (s32)steering->turn_0C;
     ship->bank_6C = fn_800CFDF0_ease((s32)(4.0f * -steering->turn_0C), ship->bank_6C);
@@ -1985,9 +1874,9 @@ static void fn_800CFDF0_turn(Fn800CFDF0Ship *ship, Fn800CFDF0Steering *steering)
  */
 void field_ship_steering_step(void *object)
 {
-    Fn800CFDF0Ship *ship = object;
-    Fn800CE4E8Position v = lbl_802B152C;
-    Fn800CFDF0Steering *s = (Fn800CFDF0Steering *)HOST(ship->steering_25C);
+    FieldShipSteeringStepShip *ship = object;
+    Vec3f v = lbl_802B152C;
+    FieldShipSteeringStepSteering *s = (FieldShipSteeringStepSteering *)HOST(ship->steering_25C);
     PadRecord *pad;
     f32 magnitude;
     f32 trigger = 0.0f;
@@ -2070,15 +1959,15 @@ void field_ship_steering_step(void *object)
             fn_800CFDF0_turn(ship, s);
             break;
         case 3:
-            ((f32 (*)(Fn800CE4E8Position *, void *, void *, f32))ship_reverse_speed_step)(&v, ship, s, -magnitude);
+            ((f32 (*)(Vec3f *, void *, void *, f32))ship_reverse_speed_step)(&v, ship, s, -magnitude);
             break;
         case 4:
-            ((f32 (*)(Fn800CE4E8Position *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, magnitude);
+            ((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, magnitude);
             ship->bank_6C = fn_800CFDF0_ease(0, ship->bank_6C);
             break;
         case 5:
             fn_800CFDF0_turn(ship, s);
-            ((f32 (*)(Fn800CE4E8Position *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, magnitude);
+            ((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, magnitude);
             break;
         default:
             ship->angle_44 = fn_800CFDF0_ease(0, ship->angle_44);
@@ -2089,12 +1978,12 @@ void field_ship_steering_step(void *object)
 
     case 3:
         if (desired == 3) {
-            ((f32 (*)(Fn800CE4E8Position *, void *, void *, f32))ship_reverse_speed_step)(&v, ship, s, -magnitude);
+            ((f32 (*)(Vec3f *, void *, void *, f32))ship_reverse_speed_step)(&v, ship, s, -magnitude);
         } else {
             if (desired == 0) {
                 magnitude = 0.0f;
             }
-            if (((f32 (*)(Fn800CE4E8Position *, void *, void *, f32))ship_reverse_speed_step)(&v, ship, s, magnitude) == 0.0f) {
+            if (((f32 (*)(Vec3f *, void *, void *, f32))ship_reverse_speed_step)(&v, ship, s, magnitude) == 0.0f) {
                 s->mode_00 = 0;
             }
         }
@@ -2103,25 +1992,25 @@ void field_ship_steering_step(void *object)
     case 4:
         if (desired == 4) {
             ship->bank_6C = fn_800CFDF0_ease(0, ship->bank_6C);
-            ((f32 (*)(Fn800CE4E8Position *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, 0.0f);
+            ((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, 0.0f);
         } else if (desired == 1 || desired == 3) {
             s->climb_10 = 0.0f;
             ship->bank_6C = fn_800CFDF0_ease(0, ship->bank_6C);
-            if (((f32 (*)(Fn800CE4E8Position *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, magnitude) == 0.0f) {
+            if (((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, magnitude) == 0.0f) {
                 s->mode_00 = 0;
             }
         } else if (desired == 2) {
             fn_800CFDF0_turn(ship, s);
-            if (((f32 (*)(Fn800CE4E8Position *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, 0.0f) == 0.0f) {
+            if (((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, 0.0f) == 0.0f) {
                 s->mode_00 = 2;
             }
         } else if (desired == 5) {
             fn_800CFDF0_turn(ship, s);
-            ((f32 (*)(Fn800CE4E8Position *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, magnitude);
+            ((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, magnitude);
             s->mode_00 = 5;
         } else {
             ship->bank_6C = fn_800CFDF0_ease(0, ship->bank_6C);
-            if (((f32 (*)(Fn800CE4E8Position *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, 0.0f) == 0.0f) {
+            if (((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, 0.0f) == 0.0f) {
                 s->mode_00 = 0;
             }
         }
@@ -2130,26 +2019,26 @@ void field_ship_steering_step(void *object)
     case 5:
         if (desired == 5) {
             fn_800CFDF0_turn(ship, s);
-            ((f32 (*)(Fn800CE4E8Position *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, magnitude);
+            ((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, magnitude);
         } else if (desired == 1 || desired == 3) {
             s->climb_10 = 0.0f;
             ship->bank_6C = fn_800CFDF0_ease(0, ship->bank_6C);
             fn_800CFDF0_turn(ship, s);
-            if (((f32 (*)(Fn800CE4E8Position *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, magnitude) == 0.0f) {
+            if (((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, magnitude) == 0.0f) {
                 s->mode_00 = 0;
             }
         } else if (desired == 2) {
             fn_800CFDF0_turn(ship, s);
-            if (((f32 (*)(Fn800CE4E8Position *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, 0.0f) == 0.0f) {
+            if (((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, 0.0f) == 0.0f) {
                 s->mode_00 = 2;
             }
         } else if (desired == 4) {
             ship->bank_6C = fn_800CFDF0_ease(0, ship->bank_6C);
-            ((f32 (*)(Fn800CE4E8Position *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, 0.0f);
+            ((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, 0.0f);
             s->mode_00 = 4;
         } else {
             ship->bank_6C = fn_800CFDF0_ease(0, ship->bank_6C);
-            if (((f32 (*)(Fn800CE4E8Position *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, 0.0f) == 0.0f) {
+            if (((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, 0.0f) == 0.0f) {
                 s->mode_00 = 0;
             }
         }
@@ -2185,7 +2074,7 @@ void field_ship_steering_step(void *object)
 
 /* --- 0x800D07F8: ground the player against its collision --- */
 
-#define COLLISION(state) ((Fn800D07F8Resource *)HOST((state)->resource_1B8))
+#define COLLISION(state) ((PlayerGroundAgainstCollisionResource *)HOST((state)->resource_1B8))
 
 /*
  * Departure from the decomp: the actor (a 0x270-byte payload) keeps its retail layout, so its collision (+0x1B8)
@@ -2203,8 +2092,8 @@ void field_ship_steering_step(void *object)
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
 
-void *player_ground_against_collision(Fn800D07F8State *state) {
-    Fn800CE4E8Position vector;
+void *player_ground_against_collision(PlayerGroundAgainstCollisionState *state) {
+    Vec3f vector;
     void *result = 0;
 
     if (state->resource_1B8 != 0) {
@@ -2221,7 +2110,7 @@ void *player_ground_against_collision(Fn800D07F8State *state) {
         COLLISION(state)->status = 4;
 
         if (result != 0) {
-            Fn800D07F8Resource *resource = COLLISION(state);
+            PlayerGroundAgainstCollisionResource *resource = COLLISION(state);
             u16 flags = resource->flags & 0xF;
 
             ship_ground_height = vector.y;
@@ -2249,7 +2138,7 @@ void *player_ground_against_collision(Fn800D07F8State *state) {
         absolute = (f32)absolute_double;
 
         if (0.0f < absolute) {
-            absolute /= ((Fn800CE4E8Position *)HOST(state->vector_25C))->z;
+            absolute /= ((Vec3f *)HOST(state->vector_25C))->z;
             encounter_move_amount += 1.7f * absolute;
         }
     }
@@ -2316,7 +2205,7 @@ static inline f32 length3(f32 x, f32 y, f32 z) { return math_signed_sqrt(x * x +
  * Confirmed: read from code; Dolphin's records hold sound/variant -1/-1, 5/5 or 5/10 (PR
  *   #46; docs/lessons/world-map-ship-nan.md, "Evidence"). Not recorded as heard in a run.
  */
-void field_ship_wind_sound(Fn800D0970State *state, Fn800D0970Sound *sound)
+void field_ship_wind_sound(FieldShipWindSoundState *state, FieldShipWindSoundSound *sound)
 {
     f32 target;
     f32 speed;
@@ -2325,7 +2214,7 @@ void field_ship_wind_sound(Fn800D0970State *state, Fn800D0970Sound *sound)
     f32 drift;
     s32 difference;
     s16 active;
-    Fn800D0970Owner *owner;
+    FieldShipWindSoundOwner *owner;
     s16 *counter;
 
     if ((owner = sound->owner_20) == 0 || (counter = sound->counter_24) == 0) {
@@ -2390,7 +2279,7 @@ void field_ship_wind_sound(Fn800D0970State *state, Fn800D0970Sound *sound)
     }
     sound->active_00 = active;
     if (sound->active_00 != 0) {
-        Fn800D0970Entry *entry = &((Fn800D0970Entry *)&bridge_ship_records)[(s8)((u8 *)&script_byte_variables)[6]];
+        FieldShipWindSoundEntry *entry = &((FieldShipWindSoundEntry *)&bridge_ship_records)[(s8)((u8 *)&script_byte_variables)[6]];
         if (entry->sound_08 < 0) {
             return;
         }
@@ -2434,12 +2323,12 @@ void field_ship_wind_sound(Fn800D0970State *state, Fn800D0970Sound *sound)
  * draws its model unlit and unrotated (route_object_draw_deferred_fog with lbl_8034753C set).
  */
 
-void actor_entry_table_draw(Fn800D0CC8_Object *object) {
-    Fn800D0CC8_Data *data;
-    Fn800D0CC8_Element *element;
+void actor_entry_table_draw(FieldActor *object) {
+    ActorEntryTableDrawData *data;
+    ActorEntryTableDrawElement *element;
     s32 count;
 
-    data = (Fn800D0CC8_Data *)HOST(object->data);
+    data = (ActorEntryTableDrawData *)HOST(object->slots_25C);
     count = data->count;
     element = data->elements;
 
@@ -2447,17 +2336,17 @@ void actor_entry_table_draw(Fn800D0CC8_Object *object) {
         if (element->active != 0) {
             switch (element->type) {
         case 0:
-            object->field_100 = GUEST(element->value_08);
-            object->field_0E4 = GUEST(element->value_0C);
-            object->field_0E8 = element->resource_10;
-            object->field_0EC = element->value_14;
-            object->field_18C = element->value_18;
-            object->field_190 = element->value_1C;
+            object->resource_100 = GUEST(element->value_08);
+            object->model_E4 = GUEST(element->value_0C);
+            object->current_E8 = element->resource_10;
+            object->secondary_EC = element->value_14;
+            object->frame = element->value_18;
+            object->step_190 = element->value_1C;
             route_object_draw_with_textures(object);
-            element->value_18 = object->field_18C;
+            element->value_18 = object->frame;
 
             if (element->resource_10 != 0) {
-                u32 frames = ((Fn800D0CC8_ElementResource *)HOST(element->resource_10))->count - 1;
+                u32 frames = ((ActorEntryTableDrawElementResource *)HOST(element->resource_10))->count - 1;
                 f32 step = (f32)frames;
 
                 if (element->value_18 > step) {
@@ -2469,25 +2358,25 @@ void actor_entry_table_draw(Fn800D0CC8_Object *object) {
         case 1:
         case 2:
         case 5:
-            object->field_100 = GUEST(element->value_08);
-            object->field_0E4 = GUEST(element->value_0C);
+            object->resource_100 = GUEST(element->value_08);
+            object->model_E4 = GUEST(element->value_0C);
             route_object_draw_plain_wrapped(object);
             break;
 
         case 3: {
-            f32 saved = object->field_01C;
+            f32 saved = object->fade;
 
-            object->field_01C = element->value_04;
-            object->field_1AC = GUEST(element->value_20);
-            object->field_1B0 = GUEST(element->value_24);
-            object->field_176 |= 0x4000;
+            object->fade = element->value_04;
+            object->resource_1AC = GUEST(element->value_20);
+            object->anim = GUEST(element->value_24);
+            object->draw |= 0x4000;
             route_object_draw_scroll_slot(object);
             {
-                u32 flags = object->field_176;
+                u32 flags = object->draw;
                 flags &= ~0x4000;
-                object->field_176 = (unsigned short)flags;
+                object->draw = (unsigned short)flags;
             }
-            object->field_01C = saved;
+            object->fade = saved;
             break;
         }
 
@@ -2495,22 +2384,22 @@ void actor_entry_table_draw(Fn800D0CC8_Object *object) {
             u32 saved_04C;
             u32 saved_044;
 
-            saved_044 = object->field_044;
-            saved_04C = object->field_04C;
+            saved_044 = object->field_44;
+            saved_04C = object->field_4C;
 
-            object->field_04C = 0;
-            object->field_044 = 0;
+            object->field_4C = 0;
+            object->field_44 = 0;
             {
                 u32 saved_global = lbl_8034753C;
 
             lbl_8034753C = 1;
-            object->field_100 = 0;
-            object->field_0E4 = GUEST(element->value_0C);
+            object->resource_100 = 0;
+            object->model_E4 = GUEST(element->value_0C);
             route_object_draw_deferred_fog(object);
             lbl_8034753C = saved_global;
             }
-            object->field_044 = saved_044;
-            object->field_04C = saved_04C;
+            object->field_44 = saved_044;
+            object->field_4C = saved_04C;
             break;
         }
 
@@ -2525,7 +2414,7 @@ void actor_entry_table_draw(Fn800D0CC8_Object *object) {
 
 /* --- 0x800D0E78: update an actor's entry table --- */
 
-#define TABLE(obj) ((fn_800D0E78_Data *)HOST((obj)->field_25C))
+#define TABLE(obj) ((ActorEntryTableUpdateData *)HOST((obj)->field_25C))
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 /*
@@ -2549,9 +2438,9 @@ void actor_entry_table_draw(Fn800D0CC8_Object *object) {
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
 
-void actor_entry_table_update(fn_800D0E78_Obj *obj) {
-    fn_800D0E78_Data *data;
-    fn_800D0E78_Element *element;
+void actor_entry_table_update(ActorEntryTableUpdateObj *obj) {
+    ActorEntryTableUpdateData *data;
+    ActorEntryTableUpdateElement *element;
     s32 count;
     s32 current;
 
@@ -2564,7 +2453,7 @@ void actor_entry_table_update(fn_800D0E78_Obj *obj) {
     do {
         switch (element->field_02) {
         case 0: {
-            fn_800D0E78_Data *case_data = TABLE(obj);
+            ActorEntryTableUpdateData *case_data = TABLE(obj);
 
             if (0.0f < obj->field_164) {
                 element->field_1C = obj->field_164 / case_data->field_08 + 0.2f;
@@ -2646,8 +2535,8 @@ void actor_entry_table_update(fn_800D0E78_Obj *obj) {
  * Confirmed: crashed at ~34500 reading the actor at raw +0x24; fixed in PR #46
  *   (docs/lessons/task-slot-offsets.md).
  */
-void *route_callback_copy_heading(SkiesTask *task, Fn800D1018Actor *source) {
-    Fn800D1018Actor *target = (Fn800D1018Actor *)task->slots[0];
+void *route_callback_copy_heading(SkiesTask *task, RouteCallbackCopyHeadingActor *source) {
+    RouteCallbackCopyHeadingActor *target = (RouteCallbackCopyHeadingActor *)task->slots[0];
 
     target->angle_0C0 = source->angle_0C0;
     return task;
@@ -2663,14 +2552,14 @@ static const f32 lbl_803492FC_800D1028 = 1.0f;
 
 static const f32 lbl_803492F8_800D1028 = 0.3f;
 
-int field_ship_motion_init(fn_800D1028_Obj *obj) {
+int field_ship_motion_init(FieldShipMotionInitObj *obj) {
     u32 saved_048;
     u32 angle;
-    fn_800D1028_Data *data;
+    FieldShipMotionInitData *data;
     f32 zero;
     f32 value;
 
-    data = ((fn_800D1028_Data *)skies_host_address(obj->field_25C));
+    data = ((FieldShipMotionInitData *)skies_host_address(obj->field_25C));
     zero = lbl_80349310_800D1028;
     data->field_00 = 0;
     value = lbl_80349350_800D1028;
@@ -2733,14 +2622,14 @@ static const f32 lbl_803492FC_800D1174 = 1.0f;
 
 static const f32 lbl_803492F8_800D1174 = 0.3f;
 
-void field_ship_motion_step_sway(fn_800D1028_Obj *obj) {
+void field_ship_motion_step_sway(FieldShipMotionInitObj *obj) {
     u32 saved_048;
     u32 angle;
-    fn_800D1028_Data *data;
+    FieldShipMotionInitData *data;
     f32 zero;
     f32 value;
 
-    data = ((fn_800D1028_Data *)skies_host_address(obj->field_25C));
+    data = ((FieldShipMotionInitData *)skies_host_address(obj->field_25C));
     saved_048 = obj->field_048;
     obj->field_048 = saved_048 + obj->field_06C;
     obj->field_16C = 1;
@@ -2789,14 +2678,14 @@ void field_ship_motion_step_sway(fn_800D1028_Obj *obj) {
  * Side effects: frees.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void actor_entry_table_release(fn_800D1268_Obj *obj) {
+void actor_entry_table_release(ActorEntryTableReleaseObj *obj) {
     s32 count;
 
     if ((count = obj->count_218) > 0) {
         void *base = ((void *)skies_host_address(obj->entries_25C));
 
         if (base != 0) {
-            fn_800D1268_Entry *entry = (fn_800D1268_Entry *)((u8 *)base + 0x18);
+            ActorEntryTableReleaseEntry *entry = (ActorEntryTableReleaseEntry *)((u8 *)base + 0x18);
 
             do {
                 if (entry->heap_20 != 0) {
@@ -2833,26 +2722,26 @@ void actor_entry_table_release(fn_800D1268_Obj *obj) {
  * Side effects: allocates; writes the owner.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void actor_entry_table_build(Fn800D1324Owner *owner) {
+void actor_entry_table_build(ActorEntryTableBuildOwner *owner) {
     s32 count;
     s32 i;
     s32 type_count;
     s32 value_count;
     s32 value_index;
-    Fn800D1324Backref *backref;
-    Fn800D1324Header *header;
-    Fn800D1324Entry *entry;
-    Fn800D1324TypeList *types;
-    Fn800D1324ValueList *values;
+    ActorEntryTableBuildBackref *backref;
+    ActorEntryTableBuildHeader *header;
+    ActorEntryTableBuildEntry *entry;
+    ActorEntryTableBuildTypeList *types;
+    ActorEntryTableBuildValueList *values;
     s32 *type_cursor;
     s32 *value_cursor;
 
     owner->entries_25C = 0;
-    backref = ((Fn800D1324Backref *)skies_host_address(owner->backref_1C8));
+    backref = ((ActorEntryTableBuildBackref *)skies_host_address(owner->backref_1C8));
     count = *(s32 *)((void *)skies_host_address(backref->list_14));
 
     if (count > 0) {
-        header = arena_allocate_tracked(((count - 1) * sizeof(Fn800D1324Entry)) + sizeof(Fn800D1324Header));
+        header = arena_allocate_tracked(((count - 1) * sizeof(ActorEntryTableBuildEntry)) + sizeof(ActorEntryTableBuildHeader));
         if (header != 0) {
             header->field_00 = 0;
             header->count_02 = count;
@@ -2862,8 +2751,8 @@ void actor_entry_table_build(Fn800D1324Owner *owner) {
             header->field_10 = 0.0f;
             header->field_0C = 0.0f;
 
-            types = ((Fn800D1324TypeList *)skies_host_address(backref->types_10));
-            values = ((Fn800D1324ValueList *)skies_host_address(backref->values_1C));
+            types = ((ActorEntryTableBuildTypeList *)skies_host_address(backref->types_10));
+            values = ((ActorEntryTableBuildValueList *)skies_host_address(backref->values_1C));
             type_count = types->count_00;
             type_cursor = types->types_24;
             value_count = values->count_00;
@@ -2929,7 +2818,7 @@ void actor_entry_table_build(Fn800D1324Owner *owner) {
                         entry->field_24 = 0;
                         break;
                     case 3: {
-                        Fn800D1324Point point;
+                        ActorEntryTableBuildPoint point;
 
                         entry->state_00 = 0;
                         entry->field_04 = -1.0f;
@@ -2975,31 +2864,31 @@ void actor_entry_table_build(Fn800D1324Owner *owner) {
 
 /* --- 0x800D1630: ship route update per frame --- */
 
-void field_ship_route_update(Fn800D1630Task *task) {
+void field_ship_route_update(FieldShipRouteUpdateTask *task) {
     s32 mode;
-    Fn800CE4E8Position target;
-    Fn800CE4E8Position initial;
+    Vec3f target;
+    Vec3f initial;
     s32 previous;
-    Fn800D1630Route *route = task->route_24;
+    FieldActor *route = task->route_24;
 
-    altitude_panel_set_target(route->position_038.y);
+    altitude_panel_set_target(route->position.y);
     camera_angle_panel_set_first_target(*(u32 *)((u8 *)route + 0x6C));
-    camera_angle_panel_set_second_target(route->field_048);
+    camera_angle_panel_set_second_target(route->angle);
 
     player_script_held = 1;
     player_control_locked = 1;
 
     if (script_actor_step(route) == 0) {
-        previous = route->field_048;
+        previous = route->angle;
         player_apply_route_command(route);
-        if (previous != route->field_048) {
-            camera_angle_panel_set_second_channel(route->field_048, route->field_048);
+        if (previous != route->angle) {
+            camera_angle_panel_set_second_channel(route->angle, route->angle);
         }
         field_ship_motion_step_sway(route);
 
-        target.x = route->position_038.x;
-        target.y = route->position_038.y;
-        target.z = route->position_038.z;
+        target.x = route->position.x;
+        target.y = route->position.y;
+        target.z = route->position.z;
 
         if (player_input_diverted != 1) {
             PadRecord *controller = pad_record_table[active_pad_index];
@@ -3022,13 +2911,13 @@ void field_ship_route_update(Fn800D1630Task *task) {
                 player_control_locked = 0;
             }
 
-            world_map_reveal_cells_under_ship(&route->position_038);
+            world_map_reveal_cells_under_ship(&route->position);
             field_ship_steering_step(route);
-            initial.x = route->position_038.x;
-            initial.y = route->position_038.y;
-            initial.z = route->position_038.z;
-            field_ship_push_axes(&route->position_038, route);
-            field_ship_settle_position(route, &route->position_038, &target);
+            initial.x = route->position.x;
+            initial.y = route->position.y;
+            initial.z = route->position.z;
+            field_ship_push_axes(&route->position, route);
+            field_ship_settle_position(route, &route->position, &target);
             field_ship_push_out_volumes(route);
 
             if (field_ship_may_hold(route) != 0) {
@@ -3036,19 +2925,19 @@ void field_ship_route_update(Fn800D1630Task *task) {
                 ship_collision_offset[1] *= 0.5f;
                 ship_collision_offset[2] *= 0.5f;
 
-                if (initial.x == route->position_038.x &&
-                    initial.y == route->position_038.y &&
-                    initial.z == route->position_038.z) {
+                if (initial.x == route->position.x &&
+                    initial.y == route->position.y &&
+                    initial.z == route->position.z) {
                     /* Keep the collision-adjusted position unchanged. */
                 } else {
-                    ship_collision_offset[0] += route->position_038.x - initial.x;
-                    ship_collision_offset[1] += route->position_038.y - initial.y;
-                    ship_collision_offset[2] += route->position_038.z - initial.z;
+                    ship_collision_offset[0] += route->position.x - initial.x;
+                    ship_collision_offset[1] += route->position.y - initial.y;
+                    ship_collision_offset[2] += route->position.z - initial.z;
                 }
             } else {
-                route->position_038.x = target.x;
-                route->position_038.y = target.y;
-                route->position_038.z = target.z;
+                route->position.x = target.x;
+                route->position.y = target.y;
+                route->position.z = target.z;
             }
 
             player_ground_against_collision(route);
@@ -3056,57 +2945,57 @@ void field_ship_route_update(Fn800D1630Task *task) {
                 player_scan_touch_volumes(route);
             }
         } else {
-            route->field_060 = 0.0f;
-            route->field_164 = 0.0f;
+            route->velocity.y = 0.0f;
+            route->height_164 = 0.0f;
         }
 
-        if ((*(Fn800D1630MenuState *)&party_route).field_04 == 0x63) {
+        if ((*(FieldShipRouteUpdateMenuState *)&party_route).field_04 == 0x63) {
             f32 difference;
             f32 x;
             f32 z;
 
-            x = route->position_038.x;
+            x = route->position.x;
             difference = x - (-8400.0f);
             if (difference < 0.0f) {
-                route->position_038.x = 8400.0f + difference;
+                route->position.x = 8400.0f + difference;
                 target.x = 8400.0f + target.x - (-8400.0f);
             } else {
                 difference = x - 8400.0f;
                 if (difference > 0.0f) {
-                    route->position_038.x = -8400.0f + difference;
+                    route->position.x = -8400.0f + difference;
                     target.x = -8400.0f + target.x - 8400.0f;
                 }
             }
 
-            z = route->position_038.z;
+            z = route->position.z;
             difference = z - (-7200.0f);
             if (difference < 0.0f) {
-                route->position_038.z = 7200.0f + difference;
+                route->position.z = 7200.0f + difference;
                 target.z = 7200.0f + target.z - (-7200.0f);
             } else {
                 difference = z - 7200.0f;
                 if (difference > 0.0f) {
-                    route->position_038.z = -7200.0f + difference;
+                    route->position.z = -7200.0f + difference;
                     target.z = -7200.0f + target.z - 7200.0f;
                 }
             }
         }
 
-        field_persistent_state.field_054 = route->position_038.x;
-        field_persistent_state.field_058 = route->position_038.y;
-        field_persistent_state.field_05C = route->position_038.z;
-        field_persistent_state.field_060 = route->field_044;
-        field_persistent_state.field_064 = route->field_048;
-        field_persistent_state.field_068 = route->field_04C;
-        route->field_104 = target.x;
-        route->field_108 = target.y;
-        route->field_10C = target.z;
+        field_persistent_state.field_54 = route->position.x;
+        field_persistent_state.field_58 = route->position.y;
+        field_persistent_state.field_5C = route->position.z;
+        field_persistent_state.field_60 = route->field_44_s32;
+        field_persistent_state.field_64 = route->angle;
+        field_persistent_state.field_68 = route->field_4C_s32;
+        route->target.x = target.x;
+        route->target.y = target.y;
+        route->target.z = target.z;
     } else {
-        route->field_104 = route->position_038.x;
-        route->field_108 = route->position_038.y;
-        route->field_10C = route->position_038.z;
-        route->field_060 = 0.0f;
-        route->field_164 = 0.0f;
+        route->target.x = route->position.x;
+        route->target.y = route->position.y;
+        route->target.z = route->position.z;
+        route->velocity.y = 0.0f;
+        route->height_164 = 0.0f;
     }
 
     if (ship_push_fed == 0) {
@@ -3130,9 +3019,9 @@ void field_ship_route_update(Fn800D1630Task *task) {
  * Side effects: writes the ship and globals.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void player_ship_scripted_step(Fn800D1A34Task *task) {
+void player_ship_scripted_step(PlayerShipScriptedStepTask *task) {
     s32 previous;
-    Fn800D1A34Route *route = task->route_24;
+    PlayerShipScriptedStepRoute *route = task->route_24;
 
     altitude_panel_set_target(route->field_03C);
     camera_angle_panel_set_first_target(route->field_06C);
@@ -3149,12 +3038,12 @@ void player_ship_scripted_step(Fn800D1A34Task *task) {
         }
         field_ship_motion_step_sway(route);
 
-        field_persistent_state.field_054 = route->field_038;
-        field_persistent_state.field_058 = route->field_03C;
-        field_persistent_state.field_05C = route->field_040;
-        field_persistent_state.field_060 = route->field_044;
-        field_persistent_state.field_064 = route->field_048;
-        field_persistent_state.field_068 = route->field_04C;
+        field_persistent_state.field_54 = route->field_038;
+        field_persistent_state.field_58 = route->field_03C;
+        field_persistent_state.field_5C = route->field_040;
+        field_persistent_state.field_60 = route->field_044;
+        field_persistent_state.field_64 = route->field_048;
+        field_persistent_state.field_68 = route->field_04C;
     }
 
     route->field_104 = route->field_038;
@@ -3186,7 +3075,7 @@ static f32 field_ship_collision_box[8][3] = {
 
 static f32 ship_initial_floor_samples[9] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 
-#define RENDER(route) ((Fn800D1B5CRender *)HOST((route)->render_1C0))
+#define RENDER(route) ((FieldShipActorSetupRender *)HOST((route)->render_1C0))
 
 /*
  * Override for src/matching/fn_800D1B5C.c (initialise the player ship's actor), from
@@ -3226,9 +3115,9 @@ static f32 ship_initial_floor_samples[9] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
  * Confirmed: the ship draws and sways as in Dolphin, frame for frame from 34520 to 35200,
  *   once bridge_ship_records was read at retail layout (PR #46; docs/lessons/world-map-ship-nan.md).
  */
-s32 field_ship_actor_setup(Fn800D1B5CTask *task) {
-    Fn800D1B5CRoute *route = task->route_24;
-    Fn800D1B5CShip *ship;
+s32 field_ship_actor_setup(FieldShipActorSetupTask *task) {
+    FieldShipActorSetupRoute *route = task->route_24;
+    FieldShipActorSetupShip *ship;
     s32 index;
 
     player_input_diverted = 0;
@@ -3246,7 +3135,7 @@ s32 field_ship_actor_setup(Fn800D1B5CTask *task) {
         debug_print_compiled_out(lbl_802B1550, index);
         return 0;
     }
-    ship = &((Fn800D1B5CShip *)&bridge_ship_records)[index];
+    ship = &((FieldShipActorSetupShip *)&bridge_ship_records)[index];
 
     if (world_map_warp_pending != 0) {
         route->x_038 = world_map_warp_position[0];
@@ -3256,7 +3145,7 @@ s32 field_ship_actor_setup(Fn800D1B5CTask *task) {
     }
     route->field_04C = 0;
     route->field_044 = 0;
-    route->field_048 = (*(Fn800D1B5CFrame *)&field_persistent_state).field_64;
+    route->field_048 = (*(FieldPersistentState *)&field_persistent_state).field_64;
     field_camera_task_create();
     sailing_panels_create_for_ship((ship->field_04 >> 4) & 1);
     route->field_1B8 = GUEST(ground_probe_state_new(0xFFFF, 0xFFFF, 4));
@@ -3264,7 +3153,7 @@ s32 field_ship_actor_setup(Fn800D1B5CTask *task) {
     route->render_1C0 = GUEST(collision_list_new_box(field_ship_collision_box));
     RENDER(route)->field_10 = 0x8000;
     RENDER(route)->field_12 = 0x2F;
-    RENDER(route)->field_08 = ((Fn800D1B5CModel *)HOST(route->model_1C8))->field_04;
+    RENDER(route)->field_08 = ((FieldShipActorSetupModel *)HOST(route->model_1C8))->field_04;
     ((f32 *)HOST(RENDER(route)->position_18))[0] = route->x_038;
     ((f32 *)HOST(RENDER(route)->position_18))[1] = route->y_03C;
     ((f32 *)HOST(RENDER(route)->position_18))[2] = route->z_040;
@@ -3301,7 +3190,7 @@ s32 field_ship_actor_setup(Fn800D1B5CTask *task) {
     route->field_248 = 0;
     worldmap_camera_view = 0;
     route->field_168 = 0;
-    (*(Fn800D1B5CSight *)&floor_mesh_id_pair).field_08 = -1;
+    (*(FieldShipActorSetupSight *)&floor_mesh_id_pair).field_08 = -1;
     route->field_1C4 = GUEST(arena_allocate_tracked(0x18));
     route->field_02C = 1;
     route->field_00C = -1000.0f;
@@ -3332,11 +3221,11 @@ s32 field_ship_actor_setup(Fn800D1B5CTask *task) {
 
 extern void *skies_events_ship; /* src/devtools/events.c */
 
-void player_ship_task(Fn800D1E58Task *task) {
-    Fn800D1E58Route *route = task->route_24;
+void player_ship_task(PlayerShipTaskTask *task) {
+    FieldActor *route = task->route_24;
 
     player_task = task;
-    (*(Fn800D1E58Route * *)&player_actor) = route;
+    (*(FieldActor * *)&player_actor) = route;
     skies_events_ship = route; /* skies: --trace-events (the player is the ship) */
 
     switch (task->state_19) {
@@ -3354,32 +3243,32 @@ void player_ship_task(Fn800D1E58Task *task) {
         if (script_actor_step(route) == 0) {
             player_apply_route_command(route);
         }
-        if (3.4028235e38f == route->field_038 ||
-            3.4028235e38f == route->field_03C ||
-            3.4028235e38f == route->field_040) {
+        if (3.4028235e38f == route->position.x ||
+            3.4028235e38f == route->position.y ||
+            3.4028235e38f == route->position.z) {
             break;
         }
         player_ship_placed = 1;
-        route->field_104 = route->field_038;
-        route->field_108 = route->field_03C;
-        route->field_10C = route->field_040;
-        if (((*(Fn800D1E58Flags *)&event_flag_bits).flags_88 & 0x20000) == 0) {
+        route->target.x = route->position.x;
+        route->target.y = route->position.y;
+        route->target.z = route->position.z;
+        if (((*(PlayerShipTaskFlags *)&event_flag_bits).flags_88 & 0x20000) == 0) {
             altitude_panel_set_done(0);
             altitude_panel_set_step_kind(0);
             camera_angle_panel_set_done(0);
             camera_angle_panel_set_step_kind(2);
         }
-        altitude_panel_snap_spring(route->field_03C, route->field_03C);
+        altitude_panel_snap_spring(route->position.y, route->position.y);
         camera_angle_panel_set_first_channel(0, 0);
-        camera_angle_panel_set_second_channel(route->field_048, route->field_048);
+        camera_angle_panel_set_second_channel(route->angle_u32, route->angle_u32);
         task->state_19 = 2;
         break;
     case 2:
-        if (((*(Fn800D1E58Flags *)&event_flag_bits).flags_88 & 0x10000) != 0) {
+        if (((*(PlayerShipTaskFlags *)&event_flag_bits).flags_88 & 0x10000) != 0) {
             task->state_19 = 3;
         }
         player_ship_scripted_step(task);
-        route->field_176 |= 0x1000;
+        route->draw |= 0x1000;
         break;
     case 3:
         field_ship_route_update(task);
@@ -3393,7 +3282,7 @@ void player_ship_task(Fn800D1E58Task *task) {
         actor_script_state_free(task->route_24);
         sailing_panels_close_all();
         camera_task_request_shutdown();
-        arena_free_list0_clone(HOST(route->field_1C4));
+        arena_free_list0_clone(HOST(route->container_1C4));
         actor_entry_table_release(route);
         route_task_release(task);
         skies_events_ship = 0; /* skies: --trace-events */

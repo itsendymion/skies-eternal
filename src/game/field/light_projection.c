@@ -3,6 +3,7 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
 
 typedef unsigned short u16;
 
@@ -13,44 +14,44 @@ typedef signed short s16;
 typedef float f32;
 typedef signed char s8;
 
-typedef union Fn8009B6B8Word {
+typedef union EffectCmdVertexProjectionWord {
     u32 word;
     float value;
-} Fn8009B6B8Word;
+} EffectCmdVertexProjectionWord;
 
-typedef struct Fn8009B6B8Pair {
-    Fn8009B6B8Word first;
-    Fn8009B6B8Word second;
-} Fn8009B6B8Pair;
+typedef struct EffectCmdVertexProjectionPair {
+    EffectCmdVertexProjectionWord first;
+    EffectCmdVertexProjectionWord second;
+} EffectCmdVertexProjectionPair;
 
-typedef struct Fn8009B6B8Value {
+typedef struct EffectCmdVertexProjectionValue {
     u16 field_00;
     u8 pad_02[2];
-    Fn8009B6B8Pair field_04;
-    Fn8009B6B8Pair field_0C;
-    Fn8009B6B8Pair field_14;
+    EffectCmdVertexProjectionPair field_04;
+    EffectCmdVertexProjectionPair field_0C;
+    EffectCmdVertexProjectionPair field_14;
     u32 field_1C;
     u32 field_20;
-    Fn8009B6B8Pair field_24;
-    Fn8009B6B8Pair field_2C;
-    Fn8009B6B8Pair field_34;
-    Fn8009B6B8Pair field_3C;
+    EffectCmdVertexProjectionPair field_24;
+    EffectCmdVertexProjectionPair field_2C;
+    EffectCmdVertexProjectionPair field_34;
+    EffectCmdVertexProjectionPair field_3C;
     u32 field_44;
-} Fn8009B6B8Value;
+} EffectCmdVertexProjectionValue;
 
-typedef struct Fn8009B6B8Record {
-    Fn8009B6B8Pair field_00;
-    Fn8009B6B8Pair field_08;
-    Fn8009B6B8Pair field_10;
-    Fn8009B6B8Pair field_18;
-    Fn8009B6B8Pair field_20;
-    Fn8009B6B8Pair field_28;
-    Fn8009B6B8Pair field_30;
+typedef struct EffectCmdVertexProjectionRecord {
+    EffectCmdVertexProjectionPair field_00;
+    EffectCmdVertexProjectionPair field_08;
+    EffectCmdVertexProjectionPair field_10;
+    EffectCmdVertexProjectionPair field_18;
+    EffectCmdVertexProjectionPair field_20;
+    EffectCmdVertexProjectionPair field_28;
+    EffectCmdVertexProjectionPair field_30;
     u32 field_38;
     u32 field_3C;
-} Fn8009B6B8Record;
+} EffectCmdVertexProjectionRecord;
 
-typedef struct Fn8009B8F0Value {
+typedef struct LightEffectRecordCreateValue {
     u16 field_00;
     u16 field_02;
     float field_04;
@@ -69,33 +70,33 @@ typedef struct Fn8009B8F0Value {
     float field_38;
     float field_3C;
     float field_40;
-} Fn8009B8F0Value;
+} LightEffectRecordCreateValue;
 
-typedef struct Fn8009B9B0Object Fn8009B9B0Object;
-typedef struct Fn8009B9B0Task {
+typedef struct LightEffectTaskObject LightEffectTaskObject;
+typedef struct LightEffectTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn8009B9B0Object *object_24;
-} Fn8009B9B0Task;
+    LightEffectTaskObject *object_24;
+} LightEffectTaskTask;
 
-typedef struct Fn8009B9B0Value {
+typedef struct LightEffectTaskValue {
     u16 kind_00;
     u8 pad_02[2];
     f32 field_04;
     u8 pad_08[0x1C];
     f32 field_24;
     f32 field_28;
-} Fn8009B9B0Value;
+} LightEffectTaskValue;
 
-typedef struct Fn8009B9B0Entry {
+typedef struct LightEffectTaskEntry {
     u8 pad_00[4];
     f32 field_04;
     u32 field_08;
     f32 field_0C;
-} Fn8009B9B0Entry;
+} LightEffectTaskEntry;
 
-typedef struct Fn8009B9B0Object {
+typedef struct LightEffectTaskObject {
     u8 pad_000[0xE4];
     GuestPtr field_E4;
     u8 pad_0E8[0xA0];
@@ -117,15 +118,9 @@ typedef struct Fn8009B9B0Object {
     GuestPtr value_25C;
     GuestPtr entry_260;
     GuestPtr entry_264;
-} Fn8009B9B0Object;
+} LightEffectTaskObject;
 
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-
-typedef struct Fn8009BED8Config {
+typedef struct SlidingObjectTaskConfig {
     u32 kind_00;
     u8 pad_04[0x20];
     u32 argument_24;
@@ -133,25 +128,25 @@ typedef struct Fn8009BED8Config {
     s32 y_2C;
     s32 z_30;
     u32 duration_34;
-} Fn8009BED8Config;
+} SlidingObjectTaskConfig;
 
-typedef struct Fn8009BED8Resource {
+typedef struct SlidingObjectTaskResource {
     u8 pad_00[0x10];
     GuestPtr config_10;
     u8 pad_14[0x30];
-    Vec3 base_44;
-} Fn8009BED8Resource;
+    Vec3f base_44;
+} SlidingObjectTaskResource;
 
-typedef struct Fn8009BED8Attach {
+typedef struct SlidingObjectTaskAttach {
     u8 pad_00[0x14];
     s16 field_14;
     u8 pad_16[2];
     GuestPtr target_18;
-} Fn8009BED8Attach;
+} SlidingObjectTaskAttach;
 
-typedef struct Fn8009BED8Object {
+typedef struct SlidingObjectTaskObject {
     u8 pad_000[0x38];
-    Vec3 position_38;
+    Vec3f position_38;
     u32 rotation_44;
     u32 rotation_48;
     u32 rotation_4C;
@@ -161,30 +156,30 @@ typedef struct Fn8009BED8Object {
     GuestPtr attach_1BC;
     u8 pad_1C0[8];
     GuestPtr resource_1C8;
-} Fn8009BED8Object;
+} SlidingObjectTaskObject;
 
-typedef struct Fn8009BED8Task {
+typedef struct SlidingObjectTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn8009BED8Object *object_24;
-} Fn8009BED8Task;
+    SlidingObjectTaskObject *object_24;
+} SlidingObjectTaskTask;
 
-typedef struct Fn8009BED8Record {
+typedef struct SlidingObjectTaskRecord {
     u8 pad_00[8];
     u32 state_08;
-} Fn8009BED8Record;
+} SlidingObjectTaskRecord;
 
-typedef struct Fn8009C3D0Route Fn8009C3D0Route;
-typedef struct Fn8009C3D0Task { u8 pad_00[0x19]; u8 state_19; u8 pad_1A[0xA]; Fn8009C3D0Route *route_24; } Fn8009C3D0Task;
+typedef struct RouteCallbackTaskRoute RouteCallbackTaskRoute;
+typedef struct RouteCallbackTaskTask { u8 pad_00[0x19]; u8 state_19; u8 pad_1A[0xA]; RouteCallbackTaskRoute *route_24; } RouteCallbackTaskTask;
 
-typedef struct Fn8009C3D0Route { u8 pad_00[0x1BC]; GuestPtr callback_1BC; u8 pad_1C0[8]; GuestPtr group_1C8; } Fn8009C3D0Route;
+typedef struct RouteCallbackTaskRoute { u8 pad_00[0x1BC]; GuestPtr callback_1BC; u8 pad_1C0[8]; GuestPtr group_1C8; } RouteCallbackTaskRoute;
 
-typedef struct Fn8009C3D0Group { u8 pad_00[0x10]; GuestPtr data_10; } Fn8009C3D0Group;
+typedef struct RouteCallbackTaskGroup { u8 pad_00[0x10]; GuestPtr data_10; } RouteCallbackTaskGroup;
 
-typedef struct Fn8009C3D0Data { u32 field_00; u8 pad_04[0x24]; u32 field_28; u32 field_2C; } Fn8009C3D0Data;
+typedef struct RouteCallbackTaskData { u32 field_00; u8 pad_04[0x24]; u32 field_28; u32 field_2C; } RouteCallbackTaskData;
 
-typedef struct Fn8009C3D0Callback { u32 callback_00; u8 pad_04[0x10]; s16 flags_14; } Fn8009C3D0Callback;
+typedef struct RouteCallbackTaskCallback { u32 callback_00; u8 pad_04[0x10]; s16 flags_14; } RouteCallbackTaskCallback;
 
 typedef struct Vec3i { s32 x, y, z; } Vec3i;
 
@@ -221,7 +216,7 @@ typedef struct ActorAttributes {
 
 typedef struct Actor {
     u8 pad_000[0x38];
-    Vec3 position;
+    Vec3f position;
     u8 pad_044[0x174];
     GuestPtr attributes;
 } Actor;
@@ -233,31 +228,31 @@ typedef struct World {
     s8 region;
 } World;
 
-_Static_assert(__builtin_offsetof(Fn8009B9B0Task, state_19) == 0x19, "the task state stays at retail +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8009B9B0Task, object_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8009B9B0Object, field_E4) == 0xE4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn8009B9B0Object, flags_188) == 0x188, "actor +0x188 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8009B9B0Object, mode_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8009B9B0Object, duration_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8009B9B0Object, value_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8009B9B0Object, value_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn8009B9B0Object, entry_260) == 0x260, "actor per-kind slot is retail +0x260");
-_Static_assert(__builtin_offsetof(Fn8009B9B0Object, entry_264) == 0x264, "actor per-kind slot is retail +0x264");
-_Static_assert(sizeof(Fn8009B9B0Object) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8009BED8Resource, base_44) == 0x44, "record position is retail +0x44");
-_Static_assert(__builtin_offsetof(Fn8009BED8Attach, target_18) == 0x18, "the volume list header keeps its retail offsets");
-_Static_assert(__builtin_offsetof(Fn8009BED8Object, timer_180) == 0x180, "actor +0x180 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn8009BED8Object, attach_1BC) == 0x1BC, "actor attachment slot is retail +0x1BC");
-_Static_assert(__builtin_offsetof(Fn8009BED8Object, resource_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn8009BED8Object) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8009BED8Task, state_19) == 0x19, "the task state stays at retail +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8009BED8Task, object_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8009C3D0Task, state_19) == 0x19, "the task state stays at retail +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8009C3D0Task, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn8009C3D0Route, callback_1BC) == 0x1BC, "actor volume list slot is retail +0x1BC");
-_Static_assert(__builtin_offsetof(Fn8009C3D0Route, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn8009C3D0Route) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn8009C3D0Callback, flags_14) == 0x14, "the volume list header keeps its retail offsets");
+_Static_assert(__builtin_offsetof(LightEffectTaskTask, state_19) == 0x19, "the task state stays at retail +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(LightEffectTaskTask, object_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(LightEffectTaskObject, field_E4) == 0xE4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(LightEffectTaskObject, flags_188) == 0x188, "actor +0x188 keeps its retail offset");
+_Static_assert(__builtin_offsetof(LightEffectTaskObject, mode_1FC) == 0x1FC, "actor +0x1FC keeps its retail offset");
+_Static_assert(__builtin_offsetof(LightEffectTaskObject, duration_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(LightEffectTaskObject, value_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(__builtin_offsetof(LightEffectTaskObject, value_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
+_Static_assert(__builtin_offsetof(LightEffectTaskObject, entry_260) == 0x260, "actor per-kind slot is retail +0x260");
+_Static_assert(__builtin_offsetof(LightEffectTaskObject, entry_264) == 0x264, "actor per-kind slot is retail +0x264");
+_Static_assert(sizeof(LightEffectTaskObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SlidingObjectTaskResource, base_44) == 0x44, "record position is retail +0x44");
+_Static_assert(__builtin_offsetof(SlidingObjectTaskAttach, target_18) == 0x18, "the volume list header keeps its retail offsets");
+_Static_assert(__builtin_offsetof(SlidingObjectTaskObject, timer_180) == 0x180, "actor +0x180 keeps its retail offset");
+_Static_assert(__builtin_offsetof(SlidingObjectTaskObject, attach_1BC) == 0x1BC, "actor attachment slot is retail +0x1BC");
+_Static_assert(__builtin_offsetof(SlidingObjectTaskObject, resource_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(SlidingObjectTaskObject) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(SlidingObjectTaskTask, state_19) == 0x19, "the task state stays at retail +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(SlidingObjectTaskTask, object_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(RouteCallbackTaskTask, state_19) == 0x19, "the task state stays at retail +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(RouteCallbackTaskTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(RouteCallbackTaskRoute, callback_1BC) == 0x1BC, "actor volume list slot is retail +0x1BC");
+_Static_assert(__builtin_offsetof(RouteCallbackTaskRoute, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(RouteCallbackTaskRoute) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(RouteCallbackTaskCallback, flags_14) == 0x14, "the volume list header keeps its retail offsets");
 _Static_assert(sizeof(AmbientState) == 0x48, "the sound state is a 0x48-byte block");
 _Static_assert(__builtin_offsetof(AmbientPayload, resource) == 0x1C8, "actor record slot is retail +0x1C8");
 _Static_assert(__builtin_offsetof(AmbientPayload, state) == 0x25C, "actor per-kind slot is retail +0x25C");
@@ -288,56 +283,56 @@ extern u16 floor_encounter_zone;
 extern Actor *player_actor;
 extern const s8 lbl_80348D28[8];
 
-extern void world_position_to_cell(const Vec3 *input, Vec3i *output);
-extern int effect_value_track_step(Fn8009B9B0Object *object);
-extern int effect_value_track_step_twin(Fn8009B9B0Object *object);
+extern void world_position_to_cell(const Vec3f *input, Vec3i *output);
+extern int effect_value_track_step(LightEffectTaskObject *object);
+extern int effect_value_track_step_twin(LightEffectTaskObject *object);
 extern void ambient_levels_six_sources(void);
 extern void ambient_levels_three_sources(void);
 extern void fish_point_popups_draw(void);
-extern void route_task_release_models(Fn8009B9B0Task *task);
-extern int object_textures_register(Fn8009B9B0Object *object);
-extern Fn8009BED8Record *field_record_find_first(s32 kind, u32 argument);
+extern void route_task_release_models(LightEffectTaskTask *task);
+extern int object_textures_register(LightEffectTaskObject *object);
+extern SlidingObjectTaskRecord *field_record_find_first(s32 kind, u32 argument);
 extern int field_record_remove_by_kind_id(u32 kind, u32 id);
 extern int field_message_post(u32 kind, u32 id, u32 value, u32 callback);
-extern int fade_layer_object_shown(Fn8009B9B0Object *object);
-extern int object_commands_dispatch(Fn8009B9B0Task *task, void *resource, int mode);
-extern s32 route_object_shown(Fn8009BED8Object *object);
-extern void route_task_release(Fn8009C3D0Task *task);
-extern int actor_poll_sync_record(Fn8009B9B0Object *object);
+extern int fade_layer_object_shown(LightEffectTaskObject *object);
+extern int object_commands_dispatch(LightEffectTaskTask *task, void *resource, int mode);
+extern s32 route_object_shown(SlidingObjectTaskObject *object);
+extern void route_task_release(RouteCallbackTaskTask *task);
+extern int actor_poll_sync_record(LightEffectTaskObject *object);
 extern void camera_angle_panel_set_step_kind(s32 value);
 extern void *model_chunk_skip_known_header(void *value);
 extern void debug_print_compiled_out(char *format, ...);
-extern void vertex_set_free(Fn8009B9B0Value *value);
-extern Fn8009B6B8Value *vertex_set_build(void *value);
-extern void vertex_set_advance_wave(Fn8009B9B0Value *value);
-extern void vertex_set_run_second_projection(Fn8009B6B8Value *value);
-extern void vertex_set_run_projection(Fn8009B6B8Value *value);
+extern void vertex_set_free(LightEffectTaskValue *value);
+extern EffectCmdVertexProjectionValue *vertex_set_build(void *value);
+extern void vertex_set_advance_wave(LightEffectTaskValue *value);
+extern void vertex_set_run_second_projection(EffectCmdVertexProjectionValue *value);
+extern void vertex_set_run_projection(EffectCmdVertexProjectionValue *value);
 extern void arena_free_list0_clone(void *resource);
 extern void *arena_allocate_tracked(s32 size);
-extern void route_object_draw_plain_wrapped(Fn8009B9B0Object *object);
+extern void route_object_draw_plain_wrapped(LightEffectTaskObject *object);
 extern void texcoord_translate_tree(void *object, int first, int second, int mode);
 extern void sound_handle_fade_volume(u32 object, s8 value, s16 mode);
 extern void sound_request_stop_by_id(u32 handle);
 extern u32 sound_effect_play(s32 priority, s8 index, s8 variant);
-extern void collision_list_update_world(Fn8009BED8Attach *attach);
+extern void collision_list_update_world(SlidingObjectTaskAttach *attach);
 extern void fn_8024DA8C(void);
 extern void light_bank1_to_view_space(void);
 extern void light_bank2_to_view_space(void);
 extern void debug_text_set_colour(s32 value);
 extern void debug_text_set_glyph_size(s32 value);
-extern void render_matrix_transform_point(void *matrix, Vec3 *in, Vec3 *out);
+extern void render_matrix_transform_point(void *matrix, Vec3f *in, Vec3f *out);
 extern void render_matrix_rotate_zyx(void *matrix, u32 x, u32 y, u32 z);
 extern void render_matrix_set_identity(void *matrix);
 extern void render_matrix_pop(void);
 extern void render_matrix_push(void);
 extern void *memset(void *dst, s32 value, u32 size);
 
-int effect_cmd_vertex_projection(void *unused, u8 *object, Fn8009B6B8Record *record, s32 length);
-int effect_cmd_vertex_second_projection(void *unused, u8 *object, Fn8009B6B8Record *record, s32 length);
+int effect_cmd_vertex_projection(void *unused, u8 *object, EffectCmdVertexProjectionRecord *record, s32 length);
+int effect_cmd_vertex_second_projection(void *unused, u8 *object, EffectCmdVertexProjectionRecord *record, s32 length);
 void light_effect_record_create(u8 *object);
-void light_effect_task(Fn8009B9B0Task *task);
-void sliding_object_task(Fn8009BED8Task *task);
-void route_callback_task(Fn8009C3D0Task *task);
+void light_effect_task(LightEffectTaskTask *task);
+void sliding_object_task(SlidingObjectTaskTask *task);
+void route_callback_task(RouteCallbackTaskTask *task);
 int route_callback_bit14(void *arg0, u8 *arg1);
 void field_ambience_task(AmbientTask *task);
 void ambience_handler_none(void);
@@ -375,10 +370,10 @@ void ambience_handler_none(void);
  * Side effects: writes the object; may allocate.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int effect_cmd_vertex_projection(void *unused, u8 *object, Fn8009B6B8Record *record, s32 length)
+int effect_cmd_vertex_projection(void *unused, u8 *object, EffectCmdVertexProjectionRecord *record, s32 length)
 {
     int result = 0;
-    Fn8009B6B8Value *value = (Fn8009B6B8Value *)HOST(*(GuestPtr *)(object + 0x25C));
+    EffectCmdVertexProjectionValue *value = (EffectCmdVertexProjectionValue *)HOST(*(GuestPtr *)(object + 0x25C));
 
     if (value == 0) {
         value = vertex_set_build(model_chunk_skip_known_header(HOST(*(GuestPtr *)(object + 0xE4))));
@@ -420,10 +415,10 @@ int effect_cmd_vertex_projection(void *unused, u8 *object, Fn8009B6B8Record *rec
  * Side effects: may allocate the vertex set; writes the record; sets flag 2 at +0x188.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int effect_cmd_vertex_second_projection(void *unused, u8 *object, Fn8009B6B8Record *record, s32 length)
+int effect_cmd_vertex_second_projection(void *unused, u8 *object, EffectCmdVertexProjectionRecord *record, s32 length)
 {
     int result = 0;
-    Fn8009B6B8Value *value = (Fn8009B6B8Value *)HOST(*(GuestPtr *)(object + 0x25C));
+    EffectCmdVertexProjectionValue *value = (EffectCmdVertexProjectionValue *)HOST(*(GuestPtr *)(object + 0x25C));
 
     if (value == 0) {
         value = vertex_set_build(model_chunk_skip_known_header(HOST(*(GuestPtr *)(object + 0xE4))));
@@ -468,7 +463,7 @@ int effect_cmd_vertex_second_projection(void *unused, u8 *object, Fn8009B6B8Reco
 
 void light_effect_record_create(u8 *object)
 {
-    Fn8009B8F0Value *value = vertex_set_build(model_chunk_skip_known_header(HOST(*(GuestPtr *)(object + 0xE4))));
+    LightEffectRecordCreateValue *value = vertex_set_build(model_chunk_skip_known_header(HOST(*(GuestPtr *)(object + 0xE4))));
 
     if (value != 0) {
         *(GuestPtr *)(object + 0x25C) = GUEST(value);
@@ -496,11 +491,11 @@ void light_effect_record_create(u8 *object)
 
 /* --- 0x8009B9B0: light/projection effect task --- */
 
-#define VALUE(object) ((Fn8009B9B0Value *)HOST((object)->value_25C))
+#define VALUE(object) ((LightEffectTaskValue *)HOST((object)->value_25C))
 
 #define LOAD_ENTRY(object, entry_field, resource_field, index_field, duration_field, value_field, flag) \
     do { \
-        entry = (Fn8009B9B0Entry *)HOST((object)->entry_field); \
+        entry = (LightEffectTaskEntry *)HOST((object)->entry_field); \
         if (entry != 0 && (object)->value_25C != 0) { \
             (object)->flags_188 |= (flag); \
             VALUE(object)->resource_field = entry->field_04; \
@@ -545,13 +540,13 @@ void light_effect_record_create(u8 *object)
  * record and the task (route_task_release_models).
  */
 
-void light_effect_task(Fn8009B9B0Task *task)
+void light_effect_task(LightEffectTaskTask *task)
 {
-    Fn8009B9B0Object *object = task->object_24;
+    LightEffectTaskObject *object = task->object_24;
     u32 result;
     u32 flags;
     u32 state_result;
-    Fn8009B9B0Entry *entry;
+    LightEffectTaskEntry *entry;
 
     switch (task->state_19) {
     case 0:
@@ -644,9 +639,9 @@ void light_effect_task(Fn8009B9B0Task *task)
 
 /* --- 0x8009BED8: sliding field object driven by a switch record --- */
 
-#define RESOURCE(object) ((Fn8009BED8Resource *)HOST((object)->resource_1C8))
+#define RESOURCE(object) ((SlidingObjectTaskResource *)HOST((object)->resource_1C8))
 
-#define ATTACH(object) ((Fn8009BED8Attach *)HOST((object)->attach_1BC))
+#define ATTACH(object) ((SlidingObjectTaskAttach *)HOST((object)->attach_1BC))
 
 /*
  * Departure from the decomp: the object (a 0x270-byte actor payload) keeps its retail layout, so its
@@ -665,7 +660,7 @@ void light_effect_task(Fn8009B9B0Task *task)
  * object's position. Any other state frees the task (route_task_release_models).
  */
 
-static inline void place_object(Fn8009BED8Object *object, Vec3 *offset, Vec3 *rotated)
+static inline void place_object(SlidingObjectTaskObject *object, Vec3f *offset, Vec3f *rotated)
 {
     render_matrix_push();
     light_bank1_to_view_space();
@@ -679,31 +674,31 @@ static inline void place_object(Fn8009BED8Object *object, Vec3 *offset, Vec3 *ro
     object->position_38.z = RESOURCE(object)->base_44.z + rotated->z;
 }
 
-static inline void sync_attach(Fn8009BED8Object *object)
+static inline void sync_attach(SlidingObjectTaskObject *object)
 {
     if (object->attach_1BC != 0) {
-        ((Vec3 *)HOST(ATTACH(object)->target_18))->x = object->position_38.x;
-        ((Vec3 *)HOST(ATTACH(object)->target_18))->y = object->position_38.y;
-        ((Vec3 *)HOST(ATTACH(object)->target_18))->z = object->position_38.z;
+        ((Vec3f *)HOST(ATTACH(object)->target_18))->x = object->position_38.x;
+        ((Vec3f *)HOST(ATTACH(object)->target_18))->y = object->position_38.y;
+        ((Vec3f *)HOST(ATTACH(object)->target_18))->z = object->position_38.z;
         collision_list_update_world(ATTACH(object));
         ATTACH(object)->field_14 = 0;
     }
 }
 
-void sliding_object_task(Fn8009BED8Task *task)
+void sliding_object_task(SlidingObjectTaskTask *task)
 {
-    Fn8009BED8Object *object = task->object_24;
-    Fn8009BED8Config *config;
-    Fn8009BED8Record *record;
-    Vec3 rotated;
-    Vec3 offset;
+    SlidingObjectTaskObject *object = task->object_24;
+    SlidingObjectTaskConfig *config;
+    SlidingObjectTaskRecord *record;
+    Vec3f rotated;
+    Vec3f offset;
     f32 total;
     f32 ratio;
 
     if (task->state_19 != 0 && task->state_19 != 5 && route_object_shown(object) == 0) {
         return;
     }
-    config = (Fn8009BED8Config *)HOST(RESOURCE(object)->config_10);
+    config = (SlidingObjectTaskConfig *)HOST(RESOURCE(object)->config_10);
     if (config->kind_00 >= 0xD) {
         record = field_record_find_first(2, config->argument_24);
         if (record == 0) {
@@ -777,9 +772,9 @@ void sliding_object_task(Fn8009BED8Task *task)
 
 /* --- 0x8009C3D0: route callback task --- */
 
-#define DATA(route) ((Fn8009C3D0Data *)HOST(((Fn8009C3D0Group *)HOST((route)->group_1C8))->data_10))
+#define DATA(route) ((RouteCallbackTaskData *)HOST(((RouteCallbackTaskGroup *)HOST((route)->group_1C8))->data_10))
 
-#define CALLBACK(route) ((Fn8009C3D0Callback *)HOST((route)->callback_1BC))
+#define CALLBACK(route) ((RouteCallbackTaskCallback *)HOST((route)->callback_1BC))
 
 /*
  * Departure from the decomp: the route object (a
@@ -798,10 +793,10 @@ void sliding_object_task(Fn8009BED8Task *task)
  * states to route_task_release; state 0xFE is idle.
  */
 
-void route_callback_task(Fn8009C3D0Task *task)
+void route_callback_task(RouteCallbackTaskTask *task)
 {
-    Fn8009C3D0Route *route = task->route_24;
-    Fn8009C3D0Data *data;
+    RouteCallbackTaskRoute *route = task->route_24;
+    RouteCallbackTaskData *data;
     switch (task->state_19) {
     case 0:
         data = DATA(route);
@@ -816,7 +811,7 @@ void route_callback_task(Fn8009C3D0Task *task)
         break;
     case 1:
         {
-            Fn8009C3D0Callback *callback = CALLBACK(route);
+            RouteCallbackTaskCallback *callback = CALLBACK(route);
             if ((callback->flags_14 & 0x4000) != 0) {
                 data = DATA(route);
                 field_message_post(2, data->field_2C, 0, data->field_28);
@@ -831,7 +826,7 @@ void route_callback_task(Fn8009C3D0Task *task)
         task->state_19 = 3;
     case 3:
         {
-            Fn8009C3D0Callback *callback = CALLBACK(route);
+            RouteCallbackTaskCallback *callback = CALLBACK(route);
             if ((callback->flags_14 & 0x4000) == 0) task->state_19 = 1;
             callback->flags_14 = 0;
         }

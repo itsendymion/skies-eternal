@@ -5,6 +5,7 @@
 #include "menu_payload.h"
 #include "menu_page.h"
 #include "game_progress.h"
+#include "field_menu_sprites2.h"
 
 typedef unsigned char u8;
 
@@ -12,13 +13,7 @@ typedef unsigned int u32;
 typedef signed char s8;
 typedef float f32;
 
-typedef struct ResourceOffsetTable {
-    u8 *base;
-    u32 count;
-    u32 *offsets;
-} ResourceOffsetTable;
-
-typedef struct Fn80177348QueryEntry {
+typedef struct SelectionEditorRunTwoModeQueryEntry {
     int field_00;
     int field_04;
     u8 field_08;
@@ -27,36 +22,36 @@ typedef struct Fn80177348QueryEntry {
     GuestPtr field_0C; /* the help text */
     s8 field_10;
     u8 unknown_11[3];
-} Fn80177348QueryEntry;
+} SelectionEditorRunTwoModeQueryEntry;
 
-typedef struct Fn80177348Payload {
+typedef struct SelectionEditorRunTwoModePayload {
     u32 field_00;
     u8 unknown_04[0x70];
     float field_74;
-} Fn80177348Payload;
+} SelectionEditorRunTwoModePayload;
 
-typedef struct Fn80177348Config {
+typedef struct SelectionEditorRunTwoModeConfig {
     u8 unknown_00[0x7C];
     int offset_7C;
-} Fn80177348Config;
+} SelectionEditorRunTwoModeConfig;
 
-typedef struct Fn80177348SelectorTable {
+typedef struct SelectionEditorRunTwoModeSelectorTable {
     u8 unknown_00[0x328];
     s8 entries[1];
-} Fn80177348SelectorTable;
+} SelectionEditorRunTwoModeSelectorTable;
 
-typedef struct Fn80177348RecordHolder {
+typedef struct SelectionEditorRunTwoModeRecordHolder {
     MenuPageRecord *record_00;
-} Fn80177348RecordHolder;
+} SelectionEditorRunTwoModeRecordHolder;
 
-typedef struct Fn80177D7CConfig {
+typedef struct SelectionEditorMarkNodesReadyConfig {
     u8 pad_00[0x7C];
     u32 index_7C;
     u8 pad_80[0xEC];
     u32 index_16C;
-} Fn80177D7CConfig;
+} SelectionEditorMarkNodesReadyConfig;
 
-typedef struct Fn80177EFCQuery {
+typedef struct SelectionEditorSetupOptionStateQuery {
     int field_00;
     int result_04;
     u8 field_08;
@@ -64,22 +59,22 @@ typedef struct Fn80177EFCQuery {
     s8 result_0A;
     u8 field_0B;
     u8 mode0_output[0x80];
-} Fn80177EFCQuery;
+} SelectionEditorSetupOptionStateQuery;
 
-typedef struct Fn80177EFCRecord {
+typedef struct SelectionEditorSetupOptionStateRecord {
     u8 pad_00[0x74];
     float field_74;
-} Fn80177EFCRecord;
+} SelectionEditorSetupOptionStateRecord;
 
-typedef struct Fn80177EFCConfig {
+typedef struct SelectionEditorSetupOptionStateConfig {
     u8 pad_00[0x7C];
     u32 index_7C;
-} Fn80177EFCConfig;
+} SelectionEditorSetupOptionStateConfig;
 
-_Static_assert(sizeof(Fn80177348QueryEntry) == 0x14, "the query entries keep their retail 0x14-byte stride");
+_Static_assert(sizeof(SelectionEditorRunTwoModeQueryEntry) == 0x14, "the query entries keep their retail 0x14-byte stride");
 
 extern u8 menu_page_records[];
-extern ResourceOffsetTable *field_menu_sprites2;
+extern FieldMenuSprites2 *field_menu_sprites2;
 extern SkiesTask *field_menu_root;
 extern u32 lbl_80347110;
 extern void *lbl_80347154;
@@ -90,15 +85,15 @@ extern void inventory_sort_with_toggle(int arg0, int arg1);
 extern void inventory_sort_flip_order(int arg0);
 extern s8 field_menu_count_set_bits(u32 value);
 extern void field_menu_set_help_text(void *value);
-extern int field_menu_refresh_query(Fn80177348QueryEntry *entry);
+extern int field_menu_refresh_query(SelectionEditorRunTwoModeQueryEntry *entry);
 extern void field_menu_release_node_boxes_and_modes(void);
 extern void field_menu_release_node_boxes(void);
 extern int field_menu_any_node_box_busy(void);
 extern void field_menu_select_screen_record(int index);
 extern void menu_record_set_five_flags(u32 *flags, s8 arg1, s8 arg2, s8 arg3, s8 arg4, s8 arg5);
-extern int inventory_query_page_count(s8 arg0, s8 arg1, int mode, s8 arg3);
-extern int inventory_query_row_count(s8 arg0, s8 arg1, int mode, s8 arg3);
-extern void inventory_query_run(Fn80177348QueryEntry *entry, s8 selector, int value, int flags, int mode);
+extern int inventory_query_page_count(s8 selector, s8 selected, int mode, s8 arg3);
+extern int inventory_query_row_count(s8 arg0, s8 selected, int mode, s8 arg3);
+extern void inventory_query_run(SelectionEditorRunTwoModeQueryEntry *entry, s8 selector, int value, int flags, int mode);
 extern void panel_record_set_position(PanelRecord *record, float x, float y);
 extern void panel_record_set_target(PanelRecord *record, float x, float y);
 extern int menu_mask_next_enabled(u32 mask, int step, int value, int minimum, int maximum);
@@ -106,7 +101,7 @@ extern int menu_input_fires(void *manager, int slot);
 extern void panel_record_set_animation_state(PanelRecord *record, int state, int delay);
 extern void panel_record_start_two_axis(PanelRecord *record, int duration, int sound, float target_x, float target_y);
 extern void panel_record_reset_to_upper(PanelRecord *record);
-extern void *sprite_file_find_group(ResourceOffsetTable *table, u32 index);
+extern void *sprite_file_find_group(FieldMenuSprites2 *table, u32 index);
 
 int selection_editor_run_phases(void);
 void selection_editor_place_markers(void);
@@ -377,11 +372,11 @@ int selection_editor_run_two_mode(void)
     MenuPageRecord *record;
     int field_04_limit;
     int field_44_limit;
-    Fn80177348QueryEntry entries[7];
+    SelectionEditorRunTwoModeQueryEntry entries[7];
 
     config = menu_page_records;
     record = MENU_PAGE();
-    selectors = (*(Fn80177348SelectorTable *)&game_progress).entries;
+    selectors = (*(SelectionEditorRunTwoModeSelectorTable *)&game_progress).entries;
     selector = selectors[*(int *)(config + 0x7C)];
     field_04_limit = inventory_query_row_count(
         selector, (s8)record->lists[1].selected, 0,
@@ -401,7 +396,7 @@ int selection_editor_run_two_mode(void)
                     record->lists[1].selected,
                     record->lists[4].selected, 0);
         field_menu_set_help_text(HOST(entries[record->lists[0].selected + 1].field_0C));
-        ((Fn80177348Payload *)TASK_SLOT0(TABLE_WORD_80177348(0x65)))->field_00 = 1;
+        ((SelectionEditorRunTwoModePayload *)TASK_SLOT0(TABLE_WORD_80177348(0x65)))->field_00 = 1;
         menu_record_set_five_flags((u32 *)record, 1, 0, 0, 0, 1);
 
         if (menu_input_fires(lbl_80347154, 5) != 0) {
@@ -410,7 +405,7 @@ int selection_editor_run_two_mode(void)
             if (record->lists[0].selected < field_04_limit) {
                 goto compare_field_04;
             }
-            ((Fn80177348Payload *)TASK_SLOT0(TABLE_WORD_80177348(0x65)))->field_00 = 0;
+            ((SelectionEditorRunTwoModePayload *)TASK_SLOT0(TABLE_WORD_80177348(0x65)))->field_00 = 0;
             record->lists[0].selected = 0;
             field_menu_resolve_resource_slot(0);
             record->mode = 0;
@@ -423,7 +418,7 @@ int selection_editor_run_two_mode(void)
             if (record->lists[0].selected >= 0) {
                 goto compare_field_04;
             }
-            ((Fn80177348Payload *)TASK_SLOT0(TABLE_WORD_80177348(0x65)))->field_00 = 0;
+            ((SelectionEditorRunTwoModePayload *)TASK_SLOT0(TABLE_WORD_80177348(0x65)))->field_00 = 0;
             record->lists[0].selected = field_04_limit - 1;
             field_menu_resolve_resource_slot(0);
             record->mode = 0;
@@ -466,7 +461,7 @@ int selection_editor_run_two_mode(void)
 
     case 0:
         field_menu_set_help_text(0);
-        ((Fn80177348Payload *)TASK_SLOT0(TABLE_WORD_80177348(0x65)))->field_00 = 0;
+        ((SelectionEditorRunTwoModePayload *)TASK_SLOT0(TABLE_WORD_80177348(0x65)))->field_00 = 0;
         record->mode = 0;
         menu_record_set_five_flags((u32 *)record, 0, 1, 0, 0, 0);
 
@@ -547,11 +542,11 @@ compare_field_14:
         table = &MENU_WORD(4);
 
         index = record->lists[1].previous + 0x34;
-        ((Fn80177348Payload *)TASK_SLOT0((SkiesTask *)HOST(table[index])))->field_74 -= 150.0f;
-        ((Fn80177348Payload *)TASK_SLOT0((SkiesTask *)HOST(table[index])))->field_74 -= 150.0f;
+        ((SelectionEditorRunTwoModePayload *)TASK_SLOT0((SkiesTask *)HOST(table[index])))->field_74 -= 150.0f;
+        ((SelectionEditorRunTwoModePayload *)TASK_SLOT0((SkiesTask *)HOST(table[index])))->field_74 -= 150.0f;
         index = record->lists[1].selected + 0x34;
-        ((Fn80177348Payload *)TASK_SLOT0((SkiesTask *)HOST(table[index])))->field_74 += 150.0f;
-        ((Fn80177348Payload *)TASK_SLOT0((SkiesTask *)HOST(table[index])))->field_74 += 150.0f;
+        ((SelectionEditorRunTwoModePayload *)TASK_SLOT0((SkiesTask *)HOST(table[index])))->field_74 += 150.0f;
+        ((SelectionEditorRunTwoModePayload *)TASK_SLOT0((SkiesTask *)HOST(table[index])))->field_74 += 150.0f;
     }
     goto return_zero;
 
@@ -780,8 +775,8 @@ void selection_editor_mark_nodes_ready(void)
     state = MENU_PAGE();
     field_menu_release_node_boxes_and_modes();
 
-    *(u32 *)((u8 *)TASK_SLOT0(TABLE_WORD_80177D7C((*(Fn80177D7CConfig *)&menu_page_records).index_7C + 4))) = 1;
-    *(u32 *)((u8 *)TASK_SLOT0(TABLE_WORD_80177D7C((*(Fn80177D7CConfig *)&menu_page_records).index_16C + 0x23))) = 1;
+    *(u32 *)((u8 *)TASK_SLOT0(TABLE_WORD_80177D7C((*(SelectionEditorMarkNodesReadyConfig *)&menu_page_records).index_7C + 4))) = 1;
+    *(u32 *)((u8 *)TASK_SLOT0(TABLE_WORD_80177D7C((*(SelectionEditorMarkNodesReadyConfig *)&menu_page_records).index_16C + 0x23))) = 1;
     *(u32 *)((u8 *)TASK_SLOT0(TABLE_WORD_80177D7C(0x37))) = 1;
 
     for (i = 0; i < 6; i++) {
@@ -819,7 +814,7 @@ void selection_editor_setup_option_state(void)
     int i;
     int selector;
     MenuPageRecord *state;
-    Fn80177EFCQuery query;
+    SelectionEditorSetupOptionStateQuery query;
     int j;
     int index;
     u32 mask;
@@ -829,18 +824,18 @@ void selection_editor_setup_option_state(void)
     state->lists[1].enabled = 0;
     state->lists[4].selected = 0;
 
-    selector = ((s8 *)&game_progress)[(*(Fn80177EFCConfig *)&menu_page_records).index_7C + 0x328];
+    selector = ((s8 *)&game_progress)[(*(SelectionEditorSetupOptionStateConfig *)&menu_page_records).index_7C + 0x328];
 
     inventory_query_run(&query, selector, state->lists[1].selected,
                 state->lists[4].selected, 0);
 
     entries = menu_screen_table.nodes_10;
-    ((Fn80177EFCRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x34))))->field_74 = -4000.0f;
-    ((Fn80177EFCRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x35))))->field_74 = -4000.0f;
-    ((Fn80177EFCRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x36))))->field_74 = -4000.0f;
-    ((Fn80177EFCRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x37))))->field_74 = -4000.0f;
-    ((Fn80177EFCRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x38))))->field_74 = -4000.0f;
-    ((Fn80177EFCRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x39))))->field_74 = -4000.0f;
+    ((SelectionEditorSetupOptionStateRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x34))))->field_74 = -4000.0f;
+    ((SelectionEditorSetupOptionStateRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x35))))->field_74 = -4000.0f;
+    ((SelectionEditorSetupOptionStateRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x36))))->field_74 = -4000.0f;
+    ((SelectionEditorSetupOptionStateRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x37))))->field_74 = -4000.0f;
+    ((SelectionEditorSetupOptionStateRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x38))))->field_74 = -4000.0f;
+    ((SelectionEditorSetupOptionStateRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, 0x39))))->field_74 = -4000.0f;
 
     for (i = 0; i < 6; i++) {
         inventory_query_run(&query, selector, i, 0, 0);
@@ -853,8 +848,8 @@ void selection_editor_setup_option_state(void)
 
     mask = 0;
     index = state->lists[1].selected + 0x34;
-    ((Fn80177EFCRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, index))))->field_74 += 150.0f;
-    ((Fn80177EFCRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, index))))->field_74 += 150.0f;
+    ((SelectionEditorSetupOptionStateRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, index))))->field_74 += 150.0f;
+    ((SelectionEditorSetupOptionStateRecord *)((u8 *)TASK_SLOT0(ENTRY(entries, index))))->field_74 += 150.0f;
     state->lists[4].enabled = query.result_0A;
 
     for (j = 0; j < 6; j++) {

@@ -22,104 +22,33 @@ typedef signed short s16;
 typedef unsigned short u16;
 typedef double f64;
 
-typedef BattleVec3 Vec3f;
 
-typedef struct Fn80011208State {
-    s8 index_00;
-    char pad_01[0xEB];
-    u32 flags_EC;
-    u32 flags_F0;
-    char pad_F4[0x70];
-    f32 value_164;
-} Fn80011208State;
-
-typedef struct Fn80011208Middle {
-    char pad_00[0x1C];
-    Vec3f position_1C;
-    char pad_28[0x24];
-    Fn80011208State *state_4C;
-} Fn80011208Middle;
-
-typedef struct Fn80011400Object {
-    char pad0[0x50];
-    u32 flags50;
-    char pad54[0x9C];
-    u32 flagsF0;
-    char padF4[0x70];
-    float value164;
-    char pad168[0x84];
-    u32 flags1EC;
-} Fn80011400Object;
-
-typedef struct Fn80011400Child {
-    char pad0[0x4C];
-    Fn80011400Object *object;
-} Fn80011400Child;
-
-typedef struct Fn800114ACState {
-    char pad_00[0xEC];
-    u32 flags_EC;
-    char pad_F0[0x4C];
-    Vec3f position_13C;
-    char pad_148[0x14];
-    f32 radius_15C;
-} Fn800114ACState;
-
-typedef struct Fn800114ACMiddle {
-    char pad_00[0x10];
-    GuestPtr probe_10;          /* the registry node */
-    char pad_14[0x08];
-    Vec3f position_1C;
-    char pad_28[0x24];
-    Fn800114ACState *state_4C;
-} Fn800114ACMiddle;
-
-typedef struct Fn800114ACEntry {
+typedef struct BattleCharactersBoundingSquareEntry {
     char pad_00[0x24];
-    Fn800114ACMiddle *middle_24;
-} Fn800114ACEntry;
+    BattleObject *middle_24;
+} BattleCharactersBoundingSquareEntry;
 
-typedef struct Vec3f_80011694 {
-    float x;
-    float y;
-    float z;
-} Vec3f_80011694;
-
-typedef struct Fn80011694State {
-    s8 index_00;
-    char pad_01[0xEB];
-    u32 flags_EC;
-    u32 flags_F0;
-    char pad_F4[0x68];
-    float radius_15C;
-} Fn80011694State;
-
-typedef struct Fn80011694Middle {
-    char pad_00[0x4C];
-    Fn80011694State *state_4C;
-} Fn80011694Middle;
-
-typedef struct { Vec3f_80011694 origin, direction; } Ray;
+typedef struct { Vec3f origin, direction; } Ray;
 
 typedef struct { int x, y, z; } Angles;
 
-typedef struct Fn80011984Key {
+typedef struct BattleKeyAnimationStepOneStreamKey {
     u32 time;
-    Vec3f_80011694 value;
-} Fn80011984Key;
+    Vec3f value;
+} BattleKeyAnimationStepOneStreamKey;
 
-typedef struct Fn80011984Keys {
+typedef struct BattleKeyAnimationStepOneStreamKeys {
     GuestPtr keys;
     char pad_04[4];
     u32 count;
-} Fn80011984Keys;
+} BattleKeyAnimationStepOneStreamKeys;
 
-typedef struct Fn80011984Animation {
+typedef struct BattleKeyAnimationStepOneStreamAnimation {
     GuestPtr keys;
     u32 duration;
-} Fn80011984Animation;
+} BattleKeyAnimationStepOneStreamAnimation;
 
-typedef struct Fn80011984State {
+typedef struct BattleKeyAnimationStepOneStreamState {
     GuestPtr animation;
     u32 value_04;
     u32 duration_08;
@@ -127,8 +56,8 @@ typedef struct Fn80011984State {
     float value_10;
     float step_14;
     float time_18;
-    Vec3f_80011694 value_1C;
-} Fn80011984State;
+    Vec3f value_1C;
+} BattleKeyAnimationStepOneStreamState;
 
 typedef struct Key {
     u32 time;
@@ -160,7 +89,7 @@ typedef struct Animation {
     float second_value[3];
 } Animation;
 
-typedef struct State800121D8 {
+typedef struct BattleCameraOverviewModeState {
     s8 mode_00;
     s8 previous_mode_01;
     s16 selected_02;
@@ -171,46 +100,46 @@ typedef struct State800121D8 {
     u8 index_2E;
     u8 pad_2F;
     s16 substate_30;
-} State800121D8;
+} BattleCameraOverviewModeState;
 
-typedef struct Inner800121D8 {
+typedef struct BattleCameraOverviewModeInner {
     u8 pad_00[0x20];
     Vec3f current_20;
     Vec3f context_2C;
     Vec3f previous_38;
     u8 pad_44[0x24];
     u32 flags_68;
-    State800121D8 *state_6C;
-} Inner800121D8;
+    BattleCameraOverviewModeState *state_6C;
+} BattleCameraOverviewModeInner;
 
-typedef struct Object800121D8 {
+typedef struct BattleCameraOverviewModeObject {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 lifecycle_19;
     u8 pad_1A[0xA];
-    Inner800121D8 *inner_24;
-} Object800121D8;
+    BattleCameraOverviewModeInner *inner_24;
+} BattleCameraOverviewModeObject;
 
-typedef struct ActorData800121D8 {
+typedef struct BattleCameraOverviewModeActorData {
     u8 pad_00[0xF0];
     u32 flags_F0;
     u8 pad_F4[0x70];
     f32 value_164;
     u8 pad_168[0x84];
     u32 flags_1EC;
-} ActorData800121D8;
+} BattleCameraOverviewModeActorData;
 
-typedef struct ActorBody800121D8 {
+typedef struct BattleCameraOverviewModeActorBody {
     u8 pad_00[0x4C];
-    ActorData800121D8 *data_4C;
-} ActorBody800121D8;
+    BattleCameraOverviewModeActorData *data_4C;
+} BattleCameraOverviewModeActorBody;
 
-typedef struct ActorLoop800121D8 {
+typedef struct BattleCameraOverviewModeActorLoop {
     s8 index;
     SkiesTask **position;
-} ActorLoop800121D8;
+} BattleCameraOverviewModeActorLoop;
 
-typedef struct Fn800125A8Work {
+typedef struct BattleCameraTargetModeWork {
     u8 pad_00[2];
     s16 target_02;
     s16 other_04;
@@ -223,9 +152,9 @@ typedef struct Fn800125A8Work {
     s16 frames_2C;
     u8 pad_2E[2];
     s16 state_30;
-} Fn800125A8Work;
+} BattleCameraTargetModeWork;
 
-typedef struct Fn800125A8Camera {
+typedef struct BattleCameraTargetModeCamera {
     u8 pad_00[0x20];
     Vec3f eye_20;
     Vec3f orientation_2C;
@@ -233,22 +162,8 @@ typedef struct Fn800125A8Camera {
     Vec3f target_eye_44;
     Vec3f target_look_50;
     u8 pad_5C[0x10];
-    Fn800125A8Work *work_6C;
-} Fn800125A8Camera;
-
-typedef struct Fn800125A8ActorData {
-    u8 pad_000[0xF0];
-    u32 flags_F0;
-    u8 pad_0F4[0x70];
-    f32 value_164;
-    u8 pad_168[0x84];
-    u32 flags_1EC;
-} Fn800125A8ActorData;
-
-typedef struct Fn800125A8ActorBody {
-    u8 pad_00[0x4C];
-    Fn800125A8ActorData *data_4C;
-} Fn800125A8ActorBody;
+    BattleCameraTargetModeWork *work_6C;
+} BattleCameraTargetModeCamera;
 
 typedef struct State { u8 reserved[2]; s16 primary, secondary; u8 reserved6[0x29]; s8 mode; s16 stage; } State;
 
@@ -256,20 +171,16 @@ typedef struct Work { u8 reserved[0x20]; Vec3f current; u32 context[3]; Vec3f pr
 
 typedef struct Action { u8 reserved[0x30]; void *context; } Action;
 
-typedef struct Data { u8 reserved[6]; s16 type, subtype; u8 reservedA[0xE6]; u32 flags; u8 reservedF4[0x70]; f32 value; u8 reserved168[0x84]; u32 flags1EC; } Data;
-
-typedef struct Body { u8 reserved[0x10]; GuestPtr action; u8 reserved14[0x38]; Data *data; } Body;
-
-typedef struct Actor { u8 reserved[0x24]; Body *body; } Actor;
+typedef struct Actor { u8 reserved[0x24]; BattleObject *body; } Actor;
 
 typedef struct ActorLoop { s8 index; Actor **position; } ActorLoop;
 
-typedef struct FlagRecord800136DC {
+typedef struct BattleCameraTargetTaskFlagRecord {
     u8 pad_00[0x20];
     u32 flags_20;
-} FlagRecord800136DC;
+} BattleCameraTargetTaskFlagRecord;
 
-typedef struct Fn80013FD0State {
+typedef struct BattleCameraIdleDriftState {
     char pad_00[8];
     f32 value_08;
     f32 step_0c;
@@ -278,42 +189,42 @@ typedef struct Fn80013FD0State {
     char pad_2e[2];
     s16 mode_30;
     u32 flags_34;
-} Fn80013FD0State;
+} BattleCameraIdleDriftState;
 
-typedef struct Fn80013FD0Inner {
+typedef struct BattleCameraIdleDriftInner {
     char pad_00[0x20];
     Vec3f vector_20;
     u32 context_2c[3];
     Vec3f vector_38;
     char pad_44[0x28];
-    Fn80013FD0State *state_6c;
-} Fn80013FD0Inner;
+    BattleCameraIdleDriftState *state_6c;
+} BattleCameraIdleDriftInner;
 
-typedef struct Fn800143A0State {
+typedef struct BattleCameraSetupSequenceStepState {
     char pad_00[0x30];
     s16 state_30;
-} Fn800143A0State;
+} BattleCameraSetupSequenceStepState;
 
-typedef struct Fn800143A0Inner {
+typedef struct BattleCameraSetupSequenceStepInner {
     char pad_00[0x20];
     Vec3f current_20;
     Vec3f context_2C;
     Vec3f previous_38;
     char pad_44[0x28];
-    Fn800143A0State *state_6C;
-} Fn800143A0Inner;
+    BattleCameraSetupSequenceStepState *state_6C;
+} BattleCameraSetupSequenceStepInner;
 
-typedef struct Fn80014784Payload {
+typedef struct BattleCameraCreateTargetTaskPayload {
     u8 pad_00[0x6C];
     void *field_6C;
-} Fn80014784Payload;
+} BattleCameraCreateTargetTaskPayload;
 
-typedef struct Fn80014784Node {
+typedef struct BattleCameraCreateTargetTaskNode {
     u8 pad_00[0x24];
-    Fn80014784Payload *payload_24;
-} Fn80014784Node;
+    BattleCameraCreateTargetTaskPayload *payload_24;
+} BattleCameraCreateTargetTaskNode;
 
-typedef struct Fn80014808Camera {
+typedef struct BattleCameraApplyViewWithShakeCamera {
     Vec3f position_00;
     Vec3f direction_0C;
     s16 angle_18;
@@ -323,39 +234,30 @@ typedef struct Fn80014808Camera {
     s32 pitch_30;
     s32 roll_34;
     Vec3f target_38;
-} Fn80014808Camera;
+} BattleCameraApplyViewWithShakeCamera;
 
-typedef struct Fn800149ACObject {
+typedef struct BattleCameraApplyBodyObject {
     u8 pad_00[0x68];
     u32 flags_68;
-} Fn800149ACObject;
+} BattleCameraApplyBodyObject;
 
-typedef struct Fn80014BA8Object {
-    s8 index_00;
-} Fn80014BA8Object;
-
-typedef struct Fn80014BA8Child {
-    u8 pad_00[0x4C];
-    Fn80014BA8Object *object_4C;
-} Fn80014BA8Child;
-
-typedef struct Fn80014D1CEntry {
+typedef struct BattleCharacterSwapTextureEntry {
     GuestPtr name_00;
     u32 words_04[2];
-} Fn80014D1CEntry;
+} BattleCharacterSwapTextureEntry;
 
-typedef struct Fn80014D1CTable {
+typedef struct BattleCharacterSwapTextureTable {
     GuestPtr entries_00;
     u32 count_04;
-} Fn80014D1CTable;
+} BattleCharacterSwapTextureTable;
 
-typedef struct Fn80014D1CRecord {
+typedef struct BattleCharacterSwapTextureRecord {
     u8 pad_00[0x0E];
     s16 value_0E;
     u8 pad_10[8];
-} Fn80014D1CRecord;
+} BattleCharacterSwapTextureRecord;
 
-typedef struct Fn80014D1CState {
+typedef struct BattleCharacterSwapTextureState {
     s8 id_00;
     u8 pad_01[0xDB];
     GuestPtr records_DC;
@@ -363,216 +265,117 @@ typedef struct Fn80014D1CState {
     s16 current_E4;
     u8 pad_E6[0x1AE];
     s16 slot_294;
-} Fn80014D1CState;
+} BattleCharacterSwapTextureState;
 
-typedef struct Fn80014D1CMiddle {
+typedef struct BattleCharacterSwapTextureMiddle {
     u8 pad_00[8];
     GuestPtr names_08;
     u8 pad_0C[0x3C];
     GuestPtr table_48;
-    Fn80014D1CState *state_4C;
-} Fn80014D1CMiddle;
+    BattleCharacterSwapTextureState *state_4C;
+} BattleCharacterSwapTextureMiddle;
 
-typedef struct Fn80014EC4Object {
-    u8 pad_00[0x134];
-    u32 field_134;
-} Fn80014EC4Object;
-
-typedef struct Fn80014EC4Child {
-    u8 pad_00[0x4C];
-    Fn80014EC4Object *object_4C;
-} Fn80014EC4Child;
-
-typedef struct Fn80014EC4Input {
+typedef struct BattleInputSelectedObjectReadyInput {
     s8 index_00;
     u8 pad_01[0x47];
     s8 selected_48;
-} Fn80014EC4Input;
+} BattleInputSelectedObjectReadyInput;
 
-typedef struct Index80014F50 {
+typedef struct BattleObjectSlotActiveIndex {
     s8 slot_00;
-} Index80014F50;
+} BattleObjectSlotActiveIndex;
 
-typedef struct State80014F50 {
+typedef struct BattleObjectSlotActiveState {
     char pad_00[0x4C];
-    Index80014F50 *index_4C;
-} State80014F50;
+    BattleObjectSlotActiveIndex *index_4C;
+} BattleObjectSlotActiveState;
 
-typedef struct UnknownSubSub {
-    char pad0[0x50];
-    u32 flags;
-} UnknownSubSub;
-
-typedef struct UnknownSub {
-    char pad0[0x4c];
-    UnknownSubSub *sub;
-} UnknownSub;
-
-typedef union Fn80015020Index {
+typedef union BattleSlotDispatchMissingCapabilitiesIndex {
     u8 raw;
     s8 signed_value;
-} Fn80015020Index;
+} BattleSlotDispatchMissingCapabilitiesIndex;
 
-typedef struct Fn80015020Object {
-    Fn80015020Index index_00;
+typedef struct BattleSlotDispatchMissingCapabilitiesObject {
+    BattleSlotDispatchMissingCapabilitiesIndex index_00;
     u8 pad_01[0x43];
     u32 flags_44;
-} Fn80015020Object;
+} BattleSlotDispatchMissingCapabilitiesObject;
 
-typedef struct Fn80015020Child {
+typedef struct BattleSlotDispatchMissingCapabilitiesChild {
     u8 pad_00[0x4C];
-    Fn80015020Object *object_4C;
-} Fn80015020Child;
+    BattleSlotDispatchMissingCapabilitiesObject *object_4C;
+} BattleSlotDispatchMissingCapabilitiesChild;
 
-typedef struct Fn80015138Object {
-    s8 index_00;
-    u8 pad_01[0x43];
-    u32 flags_44;
-} Fn80015138Object;
-
-typedef struct Fn80015138Child {
-    u8 pad_00[0x4C];
-    Fn80015138Object *object_4C;
-} Fn80015138Child;
-
-typedef struct Fn800152A0Object {
-    s8 index_00;
-    u8 pad_01[0x43];
-    u32 field_44;
-    u8 pad_48[0x8];
-    u32 flags_50;
-    u8 pad_54[0x188];
-    GuestPtr field_1DC;
-} Fn800152A0Object;
-
-typedef struct Fn800152A0Child {
-    u8 pad_00[0x4C];
-    Fn800152A0Object *object_4C;
-} Fn800152A0Child;
-
-typedef struct Fn80015344Object {
-    s8 index_00;
-    u8 pad_01[0x43];
-    u32 field_44;
-    u8 pad_48[0x194];
-    GuestPtr field_1DC;
-} Fn80015344Object;
-
-typedef struct Fn80015344State {
-    u8 pad_00[0x4C];
-    Fn80015344Object *object_4C;
-} Fn80015344State;
-
-typedef struct Fn800153E0Entry {
+typedef struct BattleRouteKeyClassifyEntry {
     int key;
     int value;
-} Fn800153E0Entry;
+} BattleRouteKeyClassifyEntry;
 
-typedef struct Fn800154BCInner {
+typedef struct BattleObjectIsMaModelInner {
     s8 magic0;
     s8 magic1;
     u8 padE;
     s8 magic3;
-} Fn800154BCInner;
+} BattleObjectIsMaModelInner;
 
-typedef struct Fn800154BCMiddle {
+typedef struct BattleObjectIsMaModelMiddle {
     u8 pad0[0x10];
     GuestPtr inner;             /* the registry node */
-} Fn800154BCMiddle;
+} BattleObjectIsMaModelMiddle;
 
-typedef struct Fn800154BCRoot {
+typedef struct BattleObjectIsMaModelRoot {
     u8 pad0[0x24];
-    Fn800154BCMiddle* middle;
-} Fn800154BCRoot;
+    BattleObjectIsMaModelMiddle* middle;
+} BattleObjectIsMaModelRoot;
 
-typedef struct Fn8001552CObject {
-    unsigned char pad0[0xEC];
-    u32 flags;
-} Fn8001552CObject;
-
-typedef struct Fn80015580Inner {
-    char pad_0[0xEC];
-    u32 flags;
-} Fn80015580Inner;
-
-typedef struct Fn80015580Middle {
-    char pad_0[0x4C];
-    Fn80015580Inner *inner;
-} Fn80015580Middle;
-
-typedef struct Fn80015580Task {
+typedef struct BattleCameraRequestMode11Task {
     char pad_0[0x24];
     void *payload;
-} Fn80015580Task;
+} BattleCameraRequestMode11Task;
 
-typedef struct Fn80015640Task {
+typedef struct BattleCameraMode11TaskTask {
     char pad_0[0x18];
     u8 flags;
     u8 state;
-} Fn80015640Task;
+} BattleCameraMode11TaskTask;
 
-typedef struct Fn80015728Inner {
-    char pad_0[0x6];
-    s16 type;
-    char pad_8[0x48];
-    u32 flags;
-    char pad_54[0xE0];
-    s32 state;
-} Fn80015728Inner;
-
-typedef struct Fn80015728Middle {
-    char pad_0[0x4C];
-    Fn80015728Inner *inner;
-} Fn80015728Middle;
-
-typedef struct Fn80015880Value {
+typedef struct BattleCharacterPlacementPointsValue {
     char pad_00[0x0C];
     char value_0C;
-} Fn80015880Value;
+} BattleCharacterPlacementPointsValue;
 
-typedef struct Fn80015880Inner {
-    char pad_00[0x10];
-    GuestPtr value_10;          /* the registry node */
-} Fn80015880Inner;
-
-typedef struct Fn80015880Object {
+typedef struct BattleCharacterPlacementPointsObject {
     char pad_00[0x24];
-    Fn80015880Inner *inner_24;
-} Fn80015880Object;
+    BattleObject *inner_24;
+} BattleCharacterPlacementPointsObject;
 
-_Static_assert(__builtin_offsetof(Fn800114ACMiddle, position_1C) == 0x1C, "the model reference keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn800114ACMiddle, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn800114ACEntry, middle_24) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(sizeof(Fn80011984State) == 0x28, "the record keeps its retail 0x28 bytes");
-_Static_assert(sizeof(Fn80011984Animation) == 8, "the stream is 8 retail bytes");
-_Static_assert(sizeof(Fn80011984Keys) == 0xC, "the key table is 0xC retail bytes");
-_Static_assert(sizeof(Fn80011984Key) == 0x10, "keys are 0x10 retail bytes");
+_Static_assert(__builtin_offsetof(BattleCharactersBoundingSquareEntry, middle_24) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(sizeof(BattleKeyAnimationStepOneStreamState) == 0x28, "the record keeps its retail 0x28 bytes");
+_Static_assert(sizeof(BattleKeyAnimationStepOneStreamAnimation) == 8, "the stream is 8 retail bytes");
+_Static_assert(sizeof(BattleKeyAnimationStepOneStreamKeys) == 0xC, "the key table is 0xC retail bytes");
+_Static_assert(sizeof(BattleKeyAnimationStepOneStreamKey) == 0x10, "keys are 0x10 retail bytes");
 _Static_assert(sizeof(Animation) == 0x34, "the record keeps its retail 0x34 bytes");
 _Static_assert(sizeof(KeyStream) == 8, "the stream is 8 retail bytes");
 _Static_assert(sizeof(KeyTable) == 0xC, "the key table is 0xC retail bytes");
 _Static_assert(sizeof(Key) == 0x10, "keys are 0x10 retail bytes");
-_Static_assert(__builtin_offsetof(Inner800121D8, state_6C) == 0x70, "the work pointer where battle_camera_create_target_task and battle_camera_target_mode put it");
-_Static_assert(__builtin_offsetof(ActorBody800121D8, data_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn800125A8Camera, target_look_50) == 0x50, "camera vectors at retail offsets");
-_Static_assert(__builtin_offsetof(Fn800125A8Camera, work_6C) == 0x70, "the work pointer where battle_camera_target_task and battle_camera_create_target_task put it");
-_Static_assert(__builtin_offsetof(Fn800125A8Work, state_30) == 0x30, "work block at retail offsets");
-_Static_assert(__builtin_offsetof(Fn800125A8ActorData, flags_1EC) == 0x1EC, "actor data at retail offsets");
-_Static_assert(__builtin_offsetof(Body, data) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleCameraOverviewModeInner, state_6C) == 0x70, "the work pointer where battle_camera_create_target_task and battle_camera_target_mode put it");
+_Static_assert(__builtin_offsetof(BattleCameraOverviewModeActorBody, data_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleCameraTargetModeCamera, target_look_50) == 0x50, "camera vectors at retail offsets");
+_Static_assert(__builtin_offsetof(BattleCameraTargetModeCamera, work_6C) == 0x70, "the work pointer where battle_camera_target_task and battle_camera_create_target_task put it");
+_Static_assert(__builtin_offsetof(BattleCameraTargetModeWork, state_30) == 0x30, "work block at retail offsets");
 _Static_assert(__builtin_offsetof(Actor, body) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(__builtin_offsetof(Fn80014784Payload, field_6C) == 0x70, "the work pointer where battle_camera_target_task and battle_camera_target_mode read it");
-_Static_assert(__builtin_offsetof(Fn80014784Node, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(sizeof(Fn80014D1CEntry) == 0xC && sizeof(Fn80014D1CTable) == 8, "texture lists keep retail layout");
-_Static_assert(__builtin_offsetof(Fn80014D1CState, slot_294) == 0x294, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn80014D1CMiddle, table_48) == 0x48, "the model reference keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn80014D1CMiddle, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn800152A0Object, field_1DC) == 0x1DC, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn80015344Object, field_1DC) == 0x1DC, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn800154BCRoot, middle) == 0x28, "task slot 0 is at host +0x28");
-_Static_assert(__builtin_offsetof(Fn80015880Object, inner_24) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(__builtin_offsetof(BattleCameraCreateTargetTaskPayload, field_6C) == 0x70, "the work pointer where battle_camera_target_task and battle_camera_target_mode read it");
+_Static_assert(__builtin_offsetof(BattleCameraCreateTargetTaskNode, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(sizeof(BattleCharacterSwapTextureEntry) == 0xC && sizeof(BattleCharacterSwapTextureTable) == 8, "texture lists keep retail layout");
+_Static_assert(__builtin_offsetof(BattleCharacterSwapTextureState, slot_294) == 0x294, "the battle state keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleCharacterSwapTextureMiddle, table_48) == 0x48, "the model reference keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleCharacterSwapTextureMiddle, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleObjectIsMaModelRoot, middle) == 0x28, "task slot 0 is at host +0x28");
+_Static_assert(__builtin_offsetof(BattleCharacterPlacementPointsObject, inner_24) == 0x28, "task slot 0 is at host +0x28");
 
-extern const Fn800153E0Entry battle_route_key_values[];
-extern const Fn800153E0Entry battle_route_key_steps[];
-extern Vec3f_80011694 battle_placement_points[62];
+extern const BattleRouteKeyClassifyEntry battle_route_key_values[];
+extern const BattleRouteKeyClassifyEntry battle_route_key_steps[];
+extern Vec3f battle_placement_points[62];
 extern BattleSlotMotion battle_slots[];
 extern SkiesBattleMember *battle_members[];
 extern SkiesTask *battle_character_tasks[];
@@ -594,18 +397,18 @@ extern void *task_layer4;
 extern const f32 lbl_80348238;
 
 extern int battle_match_table_count(void *,int,int,s16,s16);
-extern void keyframe_ring_sample_by_angle(Vec3f_80011694 *values, s16 count, Vec3f_80011694 *output, float angle);
+extern void keyframe_ring_sample_by_angle(Vec3f *values, s16 count, Vec3f *output, float angle);
 extern void battle_opening_status_task(void);
 extern int battle_slots_any_state_above_reference(int);
 extern int battle_slots_any_masked_state_set(int);
 extern u8 battle_character_pick_random_by_class(int value);
 extern void battle_party_start_turn_poses(u8 index);
 extern int battle_character_exists(int);
-extern s8 battle_actor_classify_state_record(Fn80014D1CState *state);
+extern s8 battle_actor_classify_state_record(BattleCharacterSwapTextureState *state);
 extern void battle_character_start_queued_action(SkiesTask *);
 extern int battle_selection_pair_resolved(s16 *, s16 *);
 extern void battle_selection_pair(s16 *primary, s16 *secondary);
-extern void battle_object_local_to_world(Vec3f_80011694 *input, Vec3f_80011694 *output, Fn80015880Object *object);
+extern void battle_object_local_to_world(Vec3f *input, Vec3f *output, BattleCharacterPlacementPointsObject *object);
 extern int battle_name_classify_six_pairs(char *probe);
 extern SkiesTask *battle_character_find_by_id(int index);
 extern void* battle_character_find_by_id_or_first(int index);
@@ -616,8 +419,8 @@ extern void battle_slots_refresh_unless_suppressed(void);
 extern void battle_status_window_reset_forward(void);
 extern void battle_status_window_set_step_gated(s32 value, s32 state);
 extern void battle_status_window_show_or_hide_gated(s32 value, s32 state);
-extern void battle_texture_list_copy_entry(Fn80014D1CTable *dst, u16 dst_index, Fn80014D1CTable *src, u16 src_index);
-extern Object800121D8 *battle_task_node_create_counted(void (*)(void));
+extern void battle_texture_list_copy_entry(BattleCharacterSwapTextureTable *dst, u16 dst_index, BattleCharacterSwapTextureTable *src, u16 src_index);
+extern BattleCameraOverviewModeObject *battle_task_node_create_counted(void (*)(void));
 extern void battle_stv_start_next_load(void);
 extern void battle_camera_action_start_task(int,int);
 extern void battle_camera_capture_current_and_previous(Vec3f *current, Vec3f *previous, void *source, f32 value);
@@ -625,79 +428,79 @@ extern void battle_member_apply_model_records(s8 index);
 extern void battle_random_camera_angle(f32 *);
 extern void battle_vector_subtract(Vec3f *from, Vec3f *to, Vec3f *out);
 extern float u16_scale_to_float_wrapped(int);
-extern void battle_vector_copy_words(const void *, Vec3f_80011694 *);
+extern void battle_vector_copy_words(const void *, Vec3f *);
 extern void vector_z_rotate_by_mode(Vec3f *, s8, f32, f32, f32);
 extern int arena_allocate_filled(void **, int, int);
 extern s32 battle_resources_ready(void);
 extern void battle_resources_finish_cleanup(void);
 extern int battle_mld_all_released(void);
 extern int battle_selector_next_usable(void);
-extern void battle_vector_subtract_second(const Vec3f_80011694 *, const Vec3f_80011694 *, Vec3f_80011694 *);
+extern void battle_vector_subtract_second(const Vec3f *, const Vec3f *, Vec3f *);
 extern void battle_vector_add(Vec3f *add, Vec3f *target);
 extern void battle_vector_copy(f32 *source, f32 *destination);
 extern f32 battle_distance_3d(f32 *first, f32 *second);
-extern void direction_angles_from_a_to_b(Angles *, const Vec3f_80011694 *, const Vec3f_80011694 *);
+extern void direction_angles_from_a_to_b(Angles *, const Vec3f *, const Vec3f *);
 extern s32 battle_slot_is_able(s8 index);
 /* skies: --live-battles' follow camera (src/features/live_battle/live_battle.c); 0 leaves the view alone */
 extern int skies_live_battle_camera(float *eye, float *look);
 extern void rotation_turn_fixed_pair(Vec3f *destination_a, Vec3f *destination_b, const s32 *rotation);
 extern void rotation_turn_fixed_vector(Vec3f *destination, const s32 *rotation);
-extern void arena_free_list0_clone(State800121D8 *state);
+extern void arena_free_list0_clone(BattleCameraOverviewModeState *state);
 extern void *arena_allocate_tracked(int size);
-extern Fn80014784Node *task_set_task(void *pool, void (*callback)(void));
-extern void camera_reset_view_from_eye(Fn80014808Camera *camera);
+extern BattleCameraCreateTargetTaskNode *task_set_task(void *pool, void (*callback)(void));
+extern void camera_reset_view_from_eye(BattleCameraApplyViewWithShakeCamera *camera);
 extern s32 camera_negated_angle_between(const Vec3f *direction, const Vec3f *source);
 extern int game_rand(void);
 extern void light_bank1_to_view_space(void);
 extern void light_bank2_to_view_space(void);
 extern void render_camera_set_defaults(void *object);
-extern float geometry_point_line_distance(Vec3f_80011694 *, Ray *, Vec3f_80011694 *);
+extern float geometry_point_line_distance(Vec3f *, Ray *, Vec3f *);
 extern void debug_text_set_colour(u32);
 extern void debug_text_set_glyph_size(int);
 extern void render_matrix_copy_current_out(void *matrix);
 extern void *memset(void *dst, int value, unsigned int size);
 
-void battle_actors_zero_speed_not_listed(u8 *arg0);
-void battle_camera_proximity_speed_limit(s32 arg0, s32 arg1, s32 arg2);
-void battle_actors_limit_speed_overwrite(s32 arg0, s32 arg1);
-void battle_actors_stop_all(int arg0_wide);
-int battle_actor_stop(int arg0, int arg1);
+void battle_characters_unfade_not_listed(u8 *slots);
+void battle_camera_fade_characters_near_eye(s32 first_slot, s32 second_slot, s32 keep_lower);
+void battle_characters_set_fade_near_eye(s32 first_slot, s32 second_slot);
+void battle_characters_unfade_all(int include_flagged_wide);
+int battle_character_unfade(int slot, int force);
 f32 battle_characters_bounding_square(Vec3f *output, f32 *width_output, f32 *depth_output, int use_state_position_wide);
-float battle_camera_nearest_candidate_radius(Vec3f_80011694 *arg0, int arg1_wide, Vec3f_80011694 *arg2, s8 *arg3);
-int battle_camera_projected_distance(Vec3f_80011694 *point, Vec3f_80011694 *other, float *output, Vec3f_80011694 *reference);
-int battle_key_animation_step_one_stream(Fn80011984State *state);
+float battle_camera_nearest_candidate_radius(Vec3f *arg0, int arg1_wide, Vec3f *arg2, s8 *arg3);
+int battle_camera_projected_distance(Vec3f *point, Vec3f *other, float *output, Vec3f *reference);
+int battle_key_animation_step_one_stream(BattleKeyAnimationStepOneStreamState *state);
 int battle_key_animation_step_two_stream(Animation *animation);
-int battle_camera_axis_boundary_adjust(Vec3f_80011694 *point, float *result, int axis_wide);
+int battle_camera_axis_boundary_adjust(Vec3f *point, float *result, int axis_wide);
 void battle_camera_shake_set_angles(float *value);
 void battle_camera_shake_set_offset(float *value);
 void battle_camera_copy_state_64(void* object);
 void battle_camera_copy_target(float *arg0);
 void battle_camera_copy_eye(float *arg0);
 s32 battle_mode_result_code(void);
-void battle_camera_overview_mode(Object800121D8 *object);
+void battle_camera_overview_mode(BattleCameraOverviewModeObject *object);
 void battle_camera_target_mode(void *object);
 int battle_object_test_state_bit21(int index_wide);
 void battle_camera_select_behaviour(SkiesTask *owner);
 void battle_camera_vector_step_and_forward(Vec3f *current, Vec3f *delta, void *context, f32 y, f32 z);
 f32 battle_camera_extent_selector_1(Vec3f *destination, f32 *magnitude);
 f32 battle_camera_extent_selector_0(Vec3f *destination, f32 *magnitude);
-void battle_camera_target_task(Object800121D8 *object);
+void battle_camera_target_task(BattleCameraOverviewModeObject *object);
 void battle_mode_history_and_colours(int mode_wide, int update_wide);
 void battle_camera_idle_drift(SkiesTask *object);
 void battle_camera_setup_sequence_step(SkiesTask *object);
-void battle_camera_overview(Object800121D8 *object);
+void battle_camera_overview(BattleCameraOverviewModeObject *object);
 void battle_camera_create_target_task(void);
-void battle_camera_apply_view_with_shake(Fn80014808Camera *camera, void *matrix);
+void battle_camera_apply_view_with_shake(BattleCameraApplyViewWithShakeCamera *camera, void *matrix);
 void battle_camera_apply_body(void);
 int battle_camera_release_body(int selector_wide, void *object);
-void battle_camera_install_body(int selector_wide, Fn800149ACObject *object);
+void battle_camera_install_body(int selector_wide, BattleCameraApplyBodyObject *object);
 void battle_objects_dispatch_missing_capabilities(void);
 unsigned int battle_slot_status_bits(int index_wide, unsigned int mask);
 int battle_test_action_modes_in_mode7(void *arg0);
 void battle_actor_mask_clear_low(void);
 void battle_actor_mask_set_low(void);
 void battle_character_swap_texture(SkiesTask *object, int value_wide);
-int battle_input_selected_object_ready(Fn80014EC4Input *input);
+int battle_input_selected_object_ready(BattleInputSelectedObjectReadyInput *input);
 int battle_object_slot_active(SkiesTask *object);
 void battle_slot_group_dispatch_capabilities(int arg0_wide);
 void battle_slot_dispatch_missing_capabilities(s32 index);
@@ -707,80 +510,89 @@ void battle_member_copy_colour(int index_wide);
 int record_present_and_above_one(u32 *arg0);
 int battle_route_key_classify(int selector, int key);
 int battle_item_mapped_value(int value_wide);
-int battle_object_is_ma_model(Fn800154BCRoot* root);
-s32 battle_object_mode_from_status_bits(Fn8001552CObject *object);
+int battle_object_is_ma_model(BattleObjectIsMaModelRoot* root);
+s32 battle_object_mode_from_status_bits(BattleState *object);
 void battle_pending_flag_task_start_unless_blocked(void);
 void battle_camera_request_mode11(void);
-void battle_camera_mode11_task(Fn80015640Task *task);
+void battle_camera_mode11_task(BattleCameraMode11TaskTask *task);
 s32 battle_pending_flag_task_allowed(void);
 s32 name_is_ma1_or_ma2(const s8 *data);
-int battle_character_placement_points(int index_wide, Vec3f_80011694 *first_output, Vec3f_80011694 *second_output, float angle);
+int battle_character_placement_points(int index_wide, Vec3f *first_output, Vec3f *second_output, float angle);
 
-/* --- 0x80011160: zero the speed of the actors not in a list --- */
+/* --- 0x80011160: draw in full the characters not in a list --- */
 
 /*
+ * battle_characters_unfade_not_listed: draw in full the characters not in a list.
+ *
+ * Game: gives every battle character whose slot is not among the twelve listed a fade of 0
+ *   (drawn in full), undoing what battle_camera_fade_characters_near_eye left on it.
+ * In: slots, twelve slot bytes.
+ * Out: none.
+ * Side effects: the fade (+0x164) of the characters not listed.
+ * Confirmed: read from the code; +0x164 is the fade battle_character_push_draw_context takes
+ *   (0 drawn in full, -1 not drawn). Not traced in a run.
+ *
  * Departure from the decomp: the battle task keeps its battle object at slot 0, host +0x28 (task.h),
  * where the decomp reads retail +0x24, and the object keeps its state as a host
  * pointer at +0x50 (battle_object.h), where the decomp reads retail +0x4C.
  * Port rule: preserve retail ABI and data assumptions (see
  * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
- *
- * Zeroes the value at +0x164 (speed) of every indexed actor whose state index is not
- * in the 12-byte list arg0.
  */
-
-/* Zeroes the value at +0x164 (speed) of every indexed actor whose state
-   index is not in the 12-byte list `arg0`. */
-void battle_actors_zero_speed_not_listed(u8 *arg0) {
+void battle_characters_unfade_not_listed(u8 *slots) {
     s8 i;
 
     for (i = 0; i < 12; i++) {
-        u8 *entry = ((u8 * (*)(s8))battle_character_find_by_id)(i);
+        SkiesTask *entry = ((SkiesTask * (*)(s8))battle_character_find_by_id)(i);
 
         if (entry != 0) {
             s8 j = 0;
-            u8 *obj = *(u8 **)(*(u8 **)(entry + 0x28) + 0x50);
+            BattleState *state = ((BattleObject *)TASK_SLOT0(entry))->state;
 
             while (j < 12) {
-                if ((s8)obj[0] == (s8)arg0[j]) {
+                if ((s8)state->slot_unsigned == (s8)slots[j]) {
                     break;
                 }
                 j++;
             }
 
             if (j == 12) {
-                *(float *)(obj + 0x164) = 0.0f;
+                state->fade = 0.0f;
             }
         }
     }
 }
 
-/* --- 0x80011208: limit a speed by the nearest actor --- */
+/* --- 0x80011208: fade the characters near the camera's eye --- */
 
 /*
- * battle_camera_proximity_speed_limit: limit a speed by the nearest actor.
+ * battle_camera_fade_characters_near_eye: fade the characters near the camera's eye.
  *
- * Game: measures the horizontal distance from the reference position to each of the 13 actors but
- *   the two excluded and limits the speed by the nearest.
- * In: as the decompiled source.
- * Out: as the decompiled source.
- * Side effects: none.
- * Confirmed: the decompiled source, which titles it so; not traced in a run
+ * Game: measures the distance from the camera's eye (at each character's own height) to each of
+ *   the 13 characters but the two excepted and those flagged 0x80000000 at +0xF0. Outside the
+ *   character's radius (11.25 units, 22.5 with flag 0x00200000 at +0xEC) plus 7.5 units it is
+ *   drawn in full; inside, its fade falls to -1 (not drawn) three times as fast as the distance
+ *   closes, so a character the camera passes through thins out and is gone before it fills the view.
+ * In: first_slot and second_slot, the two characters left alone (-1 for none); keep_lower, 1 to
+ *   lower a fade only, else a character out of range also goes back to 0.
+ * Out: none.
+ * Side effects: the characters' fade (+0x164).
+ * Confirmed: read from the code; +0x164 is the fade battle_character_push_draw_context takes
+ *   (0 drawn in full, -1 not drawn). The decompiled source titles it a speed limit. Not traced in a run.
  */
-void battle_camera_proximity_speed_limit(s32 arg0, s32 arg1, s32 arg2)
+void battle_camera_fade_characters_near_eye(s32 first_slot, s32 second_slot, s32 keep_lower)
 {
     Vec3f position;
 
     battle_vector_copy(&battle_camera_globals.eye.x, &position.x);
     {
         SkiesTask **entries = ((SkiesTask * *)&battle_character_tasks);
-        signed char mode = (s8)arg2;
+        signed char keep_lower_only = (s8)keep_lower;
         s8 i;
 
         for (i = 0; i < 13; i++) {
             SkiesTask *object = entries[i];
-            Fn80011208Middle *middle;
-            Fn80011208State *state;
+            BattleObject *middle;
+            BattleState *state;
             f32 distance;
             f32 radius;
             f32 proposed;
@@ -789,18 +601,18 @@ void battle_camera_proximity_speed_limit(s32 arg0, s32 arg1, s32 arg2)
             if (object == 0) {
                 continue;
             }
-            middle = ((Fn80011208Middle *)TASK_SLOT0(object));
-            state = middle->state_4C;
+            middle = ((BattleObject *)TASK_SLOT0(object));
+            state = middle->state;
             if ((state->flags_F0 & 0x80000000) != 0) {
                 continue;
             }
-            if ((s8)state->index_00 == (s8)arg0 ||
-                (s8)state->index_00 == (s8)arg1) {
+            if ((s8)state->slot == (s8)first_slot ||
+                (s8)state->slot == (s8)second_slot) {
                 continue;
             }
 
-            position.y = middle->position_1C.y;
-            distance = battle_distance_3d(&position.x, &middle->position_1C.x);
+            position.y = middle->ref.position.y;
+            distance = battle_distance_3d(&position.x, &middle->ref.position.x);
             radius = 7.5f;
             if ((state->flags_EC & 0x00200000) != 0) {
                 radius *= 3.0f;
@@ -815,7 +627,7 @@ void battle_camera_proximity_speed_limit(s32 arg0, s32 arg1, s32 arg2)
             scale = -(1.0f - distance);
             if (scale < 0.0f) {
                 f32 limit = 3.0f * scale;
-                proposed = state->value_164;
+                proposed = state->fade;
                 if (proposed > limit) {
                     proposed = limit;
                 }
@@ -826,25 +638,36 @@ void battle_camera_proximity_speed_limit(s32 arg0, s32 arg1, s32 arg2)
                 proposed = 0.0f;
             }
 
-            if (mode != 1) {
-                state->value_164 = proposed;
-            } else if (state->value_164 > proposed) {
-                state->value_164 = proposed;
+            if (keep_lower_only != 1) {
+                state->fade = proposed;
+            } else if (state->fade > proposed) {
+                state->fade = proposed;
             }
         }
     }
 }
 
-/* --- 0x80011370: speed limit near actors, overwrite mode (battle_camera_proximity_speed_limit mode 0) --- */
+/* --- 0x80011370: fade the characters near the camera's eye and restore those out of range --- */
 
-/* Speed limit near actors, overwrite mode (battle_camera_proximity_speed_limit mode 0). */
-void battle_actors_limit_speed_overwrite(s32 arg0, s32 arg1) {
-    battle_camera_proximity_speed_limit(arg0, arg1, 0);
+/* Fades the characters near the camera's eye but the two named, and draws those out of range in
+   full again (battle_camera_fade_characters_near_eye with keep_lower 0). */
+void battle_characters_set_fade_near_eye(s32 first_slot, s32 second_slot) {
+    battle_camera_fade_characters_near_eye(first_slot, second_slot, 0);
 }
 
-/* --- 0x80011394: stop every actor --- */
+/* --- 0x80011394: draw every character in full --- */
 
 /*
+ * battle_characters_unfade_all: draw every character in full.
+ *
+ * Game: gives every character of battle_character_tasks a fade of 0 and sets flag 0x20000000 at
+ *   +0x1EC. Characters flagged 0x80000000 at +0xF0 are skipped unless include_flagged is set.
+ * In: include_flagged.
+ * Out: none.
+ * Side effects: the characters' fade (+0x164) and +0x1EC flags.
+ * Confirmed: read from the code; +0x164 is the fade battle_character_push_draw_context takes.
+ *   Not traced in a run.
+ *
  * Departure from the decomp: the battle task keeps
  * its battle object at slot 0, host +0x28 (task.h), where the decomp reads retail
  * +0x24, and the object keeps its state as a host pointer at +0x50 (battle_object.h),
@@ -852,66 +675,69 @@ void battle_actors_limit_speed_overwrite(s32 arg0, s32 arg1) {
  * Port rule: preserve retail ABI and data assumptions (see
  * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
  *
- * Stops every actor in battle_character_tasks (speed 0, flag 0x20000000 at +0x1EC). Actors
- * flagged 0x80000000 at +0xF0 are skipped unless arg0 is set.
- *
  * Its 8- and 16-bit parameters are taken as int and narrowed on entry, as the PowerPC
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
-
-/* Stops every actor in battle_character_tasks (speed 0, flag 0x20000000 at +0x1EC).
-   Actors flagged 0x80000000 at +0xF0 are skipped unless arg0 is set. */
-void battle_actors_stop_all(int arg0_wide) {
-    s8 arg0 = (s8)arg0_wide; /* skies: narrowed on entry, as on PowerPC */
+void battle_characters_unfade_all(int include_flagged_wide) {
+    s8 include_flagged = (s8)include_flagged_wide; /* skies: narrowed on entry, as on PowerPC */
     float value = 0.0f;
     s8 i;
 
     for (i = 0; i < 14; i++) {
-        unsigned char *entry = ((void * *)&battle_character_tasks)[i];
+        SkiesTask *entry = ((SkiesTask * *)&battle_character_tasks)[i];
         if (entry != 0) {
-            unsigned char *obj = *(unsigned char **)(*(unsigned char **)(entry + 0x28) + 0x50);
+            BattleState *state = ((BattleObject *)TASK_SLOT0(entry))->state;
 
-            if ((*(u32 *)(obj + 0xF0) & 0x80000000u) || (arg0 != 0)) {
-                if (arg0 == 0) {
+            if ((state->flags_F0 & 0x80000000u) || (include_flagged != 0)) {
+                if (include_flagged == 0) {
                     continue;
                 }
             }
 
-            *(float *)(obj + 0x164) = value;
-            *(u32 *)(obj + 0x1EC) |= 0x20000000;
+            state->fade = value;
+            state->flags_1EC |= 0x20000000;
         }
     }
 }
 
-/* --- 0x80011400: stops one actor (speed 0, flag 0x20000000) --- */
+/* --- 0x80011400: draw one character in full --- */
 
-/* Stops one actor (speed 0, flag 0x20000000). Returns 1 only when an
-   unflagged actor was stopped; flag 0x40000 at +0x50 blocks the stop. */
-int battle_actor_stop(int arg0, int arg1) {
-    SkiesTask *entry = battle_character_find_by_id((s8)arg0);
+/*
+ * battle_character_unfade: draw one character in full.
+ *
+ * Game: gives the slot's character a fade of 0 and sets flag 0x20000000 at +0x1EC. Flag 0x40000
+ *   at +0x50 blocks it; a character flagged 0x80000000 at +0xF0 is done only with force.
+ * In: slot; force.
+ * Out: 1 only when an unflagged character was done.
+ * Side effects: the character's fade (+0x164) and +0x1EC flags.
+ * Confirmed: read from the code; +0x164 is the fade battle_character_push_draw_context takes.
+ *   Not traced in a run.
+ */
+int battle_character_unfade(int slot, int force) {
+    SkiesTask *entry = battle_character_find_by_id((s8)slot);
 
     if (entry == 0) {
         return 0;
     } else {
-        Fn80011400Object *obj = ((Fn80011400Child *)TASK_SLOT0(entry))->object;
+        BattleState *state = ((BattleObject *)TASK_SLOT0(entry))->state;
 
-        if (obj->flags50 & 0x40000) {
+        if (state->flags_50 & 0x40000) {
             return 0;
         }
 
-        if (obj->flagsF0 & 0x80000000u) {
-            if ((s8)arg1 != 0) {
+        if (state->flags_F0 & 0x80000000u) {
+            if ((s8)force != 0) {
                 int ret = 0;
 
-                obj->value164 = 0.0f;
-                obj->flags1EC |= 0x20000000;
+                state->fade = 0.0f;
+                state->flags_1EC |= 0x20000000;
                 return ret;
             }
             return 0;
         }
 
-        obj->value164 = 0.0f;
-        obj->flags1EC |= 0x20000000;
+        state->fade = 0.0f;
+        state->flags_1EC |= 0x20000000;
         return 1;
     }
 }
@@ -948,29 +774,29 @@ f32 battle_characters_bounding_square(Vec3f *output, f32 *width_output, f32 *dep
     f32 min_x;
     f32 max_z;
     f32 max_radius;
-    Fn800114ACEntry *entry;
-    Fn800114ACState *state;
-    Fn800114ACMiddle *middle;
+    BattleCharactersBoundingSquareEntry *entry;
+    BattleState *state;
+    BattleObject *middle;
     s16 index;
 
     max_z = max_x = -500.0f;
     min_z = min_x = 500.0f;
     max_radius = 0.0f;
     for (index = 0; index < 12; index++) {
-        entry = ((Fn800114ACEntry * *)&battle_character_tasks)[index];
+        entry = ((BattleCharactersBoundingSquareEntry * *)&battle_character_tasks)[index];
 
         if (entry != 0) {
-            state = entry->middle_24->state_4C;
+            state = entry->middle_24->state;
 
             if ((state->flags_EC & 0x100) == 0 ||
-                (s8)battle_name_classify_six_pairs(((BattleResourceNode *)HOST(entry->middle_24->probe_10))->name_10) >= 0) {
+                (s8)battle_name_classify_six_pairs(((BattleResourceNode *)HOST(entry->middle_24->ref.resource_node))->name_10) >= 0) {
                 Vec3f position;
                 f32 radius;
 
                 middle = entry->middle_24;
 
                 if (use_state_position == 0) {
-                    battle_vector_copy(&middle->position_1C, &position);
+                    battle_vector_copy(&middle->ref.position, &position);
                 } else {
                     battle_vector_copy(&state->position_13C, &position);
                 }
@@ -993,8 +819,8 @@ f32 battle_characters_bounding_square(Vec3f *output, f32 *width_output, f32 *dep
                 if (position.z - radius < min_z) {
                     min_z = position.z - radius;
                 }
-                if (max_radius < state->radius_15C) {
-                    max_radius = state->radius_15C;
+                if (max_radius < state->height) {
+                    max_radius = state->height;
                 }
             }
         }
@@ -1040,7 +866,7 @@ f32 battle_characters_bounding_square(Vec3f *output, f32 *width_output, f32 *dep
  * Side effects: draws a random number.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-float battle_camera_nearest_candidate_radius(Vec3f_80011694 *arg0, int arg1_wide, Vec3f_80011694 *arg2, s8 *arg3)
+float battle_camera_nearest_candidate_radius(Vec3f *arg0, int arg1_wide, Vec3f *arg2, s8 *arg3)
 { s16 arg1 = (s16)arg1_wide; /* skies: narrowed on entry, as on PowerPC */
     float total = 0.0f;
     float best = 0.0f;
@@ -1052,12 +878,12 @@ float battle_camera_nearest_candidate_radius(Vec3f_80011694 *arg0, int arg1_wide
         SkiesTask *entry = ((SkiesTask * *)&battle_character_tasks)[i];
 
         if (entry != 0) {
-            Fn80011694Middle *middle = ((Fn80011694Middle *)TASK_SLOT0(entry));
-            Fn80011694State *state = middle->state_4C;
+            BattleObject *middle = ((BattleObject *)TASK_SLOT0(entry));
+            BattleState *state = middle->state;
 
             if ((state->flags_F0 & 0x80000000u) == 0 &&
-                state->index_00 != arg1 &&
-                battle_camera_projected_distance(arg0, (Vec3f_80011694 *)((char *)middle + 0x1C),
+                state->slot != arg1 &&
+                battle_camera_projected_distance(arg0, (Vec3f *)((char *)middle + 0x1C),
                              &distance, arg2) != 0) {
                 float adjustment = 7.5f;
 
@@ -1066,9 +892,9 @@ float battle_camera_nearest_candidate_radius(Vec3f_80011694 *arg0, int arg1_wide
                 }
                 distance -= adjustment;
                 total += distance;
-                if (best <= state->radius_15C) {
-                    *arg3 = state->index_00;
-                    best = state->radius_15C;
+                if (best <= state->height) {
+                    *arg3 = state->slot;
+                    best = state->height;
                 }
             }
         }
@@ -1083,7 +909,7 @@ float battle_camera_nearest_candidate_radius(Vec3f_80011694 *arg0, int arg1_wide
 
 /* --- 0x800117EC: project a point on the reference ray and test its angle --- */
 
-static inline void copy_vector(const Vec3f_80011694 *source, Vec3f_80011694 *dest) {
+static inline void copy_vector(const Vec3f *source, Vec3f *dest) {
     float x = source->x;
     float y = source->y;
     float z = source->z;
@@ -1102,17 +928,17 @@ static inline void copy_vector(const Vec3f_80011694 *source, Vec3f_80011694 *des
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-int battle_camera_projected_distance(Vec3f_80011694 *point, Vec3f_80011694 *other, float *output, Vec3f_80011694 *reference)
+int battle_camera_projected_distance(Vec3f *point, Vec3f *other, float *output, Vec3f *reference)
 {
     Ray ray;
-    Vec3f_80011694 target, nearest, base, delta;
+    Vec3f target, nearest, base, delta;
     Angles other_angle, point_angle;
     float distance, projection, angle;
 
     if (reference != 0) {
         battle_vector_copy(reference, &base);
     } else {
-        battle_vector_copy((Vec3f_80011694 *)&battle_camera_globals.eye, &base);
+        battle_vector_copy((Vec3f *)&battle_camera_globals.eye, &base);
     }
     base.y = point->y;
     copy_vector(&base, &ray.origin);
@@ -1161,20 +987,20 @@ int battle_camera_projected_distance(Vec3f_80011694 *point, Vec3f_80011694 *othe
  * else 0.
  */
 
-int battle_key_animation_step_one_stream(Fn80011984State *state)
+int battle_key_animation_step_one_stream(BattleKeyAnimationStepOneStreamState *state)
 {
-    Fn80011984Keys *key_info;
-    Fn80011984Key *keys;
+    BattleKeyAnimationStepOneStreamKeys *key_info;
+    BattleKeyAnimationStepOneStreamKey *keys;
     int result = 0;
 
-    state->duration_08 = ((Fn80011984Animation *)HOST(state->animation))->duration;
+    state->duration_08 = ((BattleKeyAnimationStepOneStreamAnimation *)HOST(state->animation))->duration;
     state->time_18 += state->step_14;
     if (state->time_18 >= (float)state->duration_08) {
         return 1;
     }
 
-    key_info = (Fn80011984Keys *)HOST(((Fn80011984Animation *)HOST(state->animation))->keys);
-    keys = (Fn80011984Key *)HOST(key_info->keys);
+    key_info = (BattleKeyAnimationStepOneStreamKeys *)HOST(((BattleKeyAnimationStepOneStreamAnimation *)HOST(state->animation))->keys);
+    keys = (BattleKeyAnimationStepOneStreamKey *)HOST(key_info->keys);
     while (key_info->count > state->index_0C) {
         if (state->time_18 == (float)keys[state->index_0C].time) {
             battle_vector_copy(&keys[state->index_0C].value.x, &state->value_1C.x);
@@ -1301,9 +1127,9 @@ int battle_key_animation_step_two_stream(Animation *animation) {
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-int battle_camera_axis_boundary_adjust(Vec3f_80011694 *point, float *result, int axis_wide)
+int battle_camera_axis_boundary_adjust(Vec3f *point, float *result, int axis_wide)
 { u8 axis = (u8)axis_wide; /* skies: narrowed on entry, as on PowerPC */
-    Vec3f_80011694 origin, direction, projected, rotation;
+    Vec3f origin, direction, projected, rotation;
     float coordinate;
     float distance;
     float adjustment;
@@ -1509,10 +1335,10 @@ static inline int RestoreCameraHeight(f32 distance, Vec3f *position, f32 *height
     }
     return 0;
 }
-void battle_camera_overview_mode(Object800121D8 *object) {
-    Inner800121D8 *inner = object->inner_24;
-    State800121D8 *state = inner->state_6C;
-    ActorLoop800121D8 actors;
+void battle_camera_overview_mode(BattleCameraOverviewModeObject *object) {
+    BattleCameraOverviewModeInner *inner = object->inner_24;
+    BattleCameraOverviewModeState *state = inner->state_6C;
+    BattleCameraOverviewModeActorLoop actors;
     switch (state->substate_30) {
     case 0: {
         Vec3f vector;
@@ -1540,7 +1366,7 @@ void battle_camera_overview_mode(Object800121D8 *object) {
         actors.position = &battle_character_tasks[actors.index];
         for (; actors.index < 14; actors.position++, actors.index++) {
             if (*actors.position) {
-                ActorData800121D8 *data = ((ActorBody800121D8 *)TASK_SLOT0(*actors.position))->data_4C;
+                BattleCameraOverviewModeActorData *data = ((BattleCameraOverviewModeActorBody *)TASK_SLOT0(*actors.position))->data_4C;
                 if (!(data->flags_F0 & 0x80000000)) {
                     data->value_164 = 0.0f;
                     data->flags_1EC |= 0x20000000U;
@@ -1548,7 +1374,7 @@ void battle_camera_overview_mode(Object800121D8 *object) {
             }
         }
         break;
-    case 3: battle_camera_proximity_speed_limit(-1, -1, 0); break;
+    case 3: battle_camera_fade_characters_near_eye(-1, -1, 0); break;
     case 4:
         if (!(battle_state.flags & 0x80000000)) {
             if (battle_state.flags & 0x200) return;
@@ -1557,7 +1383,7 @@ void battle_camera_overview_mode(Object800121D8 *object) {
         break;
     case 5:
         if (!(battle_state.flags & 0x80000000)) {
-            Object800121D8 *task = battle_task_node_create_counted(battle_opening_status_task);
+            BattleCameraOverviewModeObject *task = battle_task_node_create_counted(battle_opening_status_task);
             arena_allocate_filled(&task->inner_24, 8, 0);
             state->substate_30 = 2;
         }
@@ -1577,7 +1403,7 @@ void battle_camera_overview_mode(Object800121D8 *object) {
         actors.position = &battle_character_tasks[actors.index];
         for (; actors.index < 14; actors.position++, actors.index++) {
         if (*actors.position) {
-            ActorData800121D8 *data = ((ActorBody800121D8 *)TASK_SLOT0(*actors.position))->data_4C;
+            BattleCameraOverviewModeActorData *data = ((BattleCameraOverviewModeActorBody *)TASK_SLOT0(*actors.position))->data_4C;
             data->value_164 = 0.0f;
             data->flags_1EC |= 0x20000000U;
         }
@@ -1668,10 +1494,10 @@ static void fn_800125A8_reset_actors(void)
         SkiesTask *actor = ((SkiesTask * *)&battle_character_tasks)[i];
 
         if (actor != 0) {
-            Fn800125A8ActorData *data = ((Fn800125A8ActorBody *)actor->slots[0])->data_4C;
+            BattleState *data = ((BattleObject *)actor->slots[0])->state;
 
             if ((data->flags_F0 & 0x80000000u) == 0) {
-                data->value_164 = 0.0f;
+                data->fade = 0.0f;
                 data->flags_1EC |= 0x20000000u;
             }
         }
@@ -1697,8 +1523,8 @@ static void fn_800125A8_reset_actors(void)
  */
 void battle_camera_target_mode(void *object)
 {
-    Fn800125A8Camera *camera = ((SkiesTask *)object)->slots[0];
-    Fn800125A8Work *work = camera->work_6C;
+    BattleCameraTargetModeCamera *camera = ((SkiesTask *)object)->slots[0];
+    BattleCameraTargetModeWork *work = camera->work_6C;
     PadRecord *pad = pad_record_table[0];
     Vec3f bounds;
     Vec3f scratch;
@@ -1866,7 +1692,7 @@ void battle_camera_target_mode(void *object)
             work->yaw_08 = 0.0f;
             fn_800125A8_reset_actors();
         }
-        battle_camera_proximity_speed_limit((s8)target, -1, 0);
+        battle_camera_fade_characters_near_eye((s8)target, -1, 0);
         if (battle_party_left_to_act != 0) {
             work->state_30 = 1;
         }
@@ -1967,7 +1793,7 @@ void battle_camera_select_behaviour(SkiesTask *owner) {
     Work *work = ((Work *)TASK_SLOT0(owner));
     State *state = work->state;
     Actor *actor;
-    Data *data;
+    BattleState *data;
     s8 mode;
     int changed = battle_selection_pair_resolved(&primary, &secondary);
     if (primary != state->primary) {
@@ -1975,14 +1801,14 @@ void battle_camera_select_behaviour(SkiesTask *owner) {
         else state->stage = 0;
     }
     actor = ((Actor * (*)(s8))battle_character_find_by_id_or_first)((s8)primary);
-    data = actor->body->data;
-    switch (data->type) {
+    data = actor->body->state;
+    switch (data->event) {
     case 6: mode=0; break;
     case 4: case 8: case 9: mode=2; break;
     case 5: case 10: mode=3; break;
     case 2: case 7: case 12: mode=4; break;
     case 29: {
-        u32 supported = battle_route_key_classify(29,data->subtype);
+        u32 supported = battle_route_key_classify(29,data->event_alternate);
         if (supported) mode=1;
         else mode=5;
         break;
@@ -1990,9 +1816,9 @@ void battle_camera_select_behaviour(SkiesTask *owner) {
     default: mode=1; break;
     }
     if (mode != state->mode) {
-        switch(data->type) {
+        switch(data->event) {
         case 30:
-            switch(data->subtype) {
+            switch(data->event_alternate) {
             case 36: case 37:
                 if (state->primary != primary) state->stage=0;
                 break;
@@ -2013,10 +1839,10 @@ void battle_camera_select_behaviour(SkiesTask *owner) {
         actors.position=&((Actor * *)&battle_character_tasks)[actors.index];
         for (; actors.index<14; actors.position++,actors.index++) {
             if (*actors.position) {
-                Data *entry=(*actors.position)->body->data;
-                if (!(entry->flags & 0x80000000U)) {
-                    entry->value=0.0f;
-                    entry->flags1EC |= 0x20000000U;
+                BattleState *entry=(*actors.position)->body->state;
+                if (!(entry->flags_F0 & 0x80000000U)) {
+                    entry->fade=0.0f;
+                    entry->flags_1EC |= 0x20000000U;
                 }
             }
         }
@@ -2027,7 +1853,7 @@ void battle_camera_select_behaviour(SkiesTask *owner) {
     }
     /* fall through */
     case 1:
-        if (!(data->flags & 0x02000000U)) state->stage=2;
+        if (!(data->flags_F0 & 0x02000000U)) state->stage=2;
         break;
     }
     mode=state->mode;
@@ -2057,7 +1883,7 @@ void battle_camera_select_behaviour(SkiesTask *owner) {
     case 2:
         switch(state->stage) {
         case 2:
-            if ((s16)battle_match_table_count(((BattleResourceNode *)HOST(actor->body->action))->table_38,4,-1,42,3)==0) battle_camera_action_start_task((s8)primary,0);
+            if ((s16)battle_match_table_count(((BattleResourceNode *)HOST(actor->body->ref.resource_node))->table_38,4,-1,42,3)==0) battle_camera_action_start_task((s8)primary,0);
             state->stage=3;
             break;
         case 3:
@@ -2071,7 +1897,7 @@ void battle_camera_select_behaviour(SkiesTask *owner) {
     case 3:
         switch(state->stage) {
         case 2:
-            if ((s16)battle_match_table_count(((BattleResourceNode *)HOST(actor->body->action))->table_38,5,-1,42,3)==0) battle_camera_action_start_task((s8)primary,0);
+            if ((s16)battle_match_table_count(((BattleResourceNode *)HOST(actor->body->ref.resource_node))->table_38,5,-1,42,3)==0) battle_camera_action_start_task((s8)primary,0);
             state->stage=3;
             break;
         case 3:
@@ -2084,7 +1910,7 @@ void battle_camera_select_behaviour(SkiesTask *owner) {
     case 5:
         switch(state->stage) {
         case 2:
-            if ((s16)battle_match_table_count(((BattleResourceNode *)HOST(actor->body->action))->table_38,data->type,data->subtype,46,3)) {
+            if ((s16)battle_match_table_count(((BattleResourceNode *)HOST(actor->body->ref.resource_node))->table_38,data->event,data->event_alternate,46,3)) {
                 state->stage=4;
                 break;
             }
@@ -2210,20 +2036,20 @@ f32 battle_camera_extent_selector_0(Vec3f *destination, f32 *magnitude) {
  * body when no primary body runs.
  */
 
-void battle_camera_target_task(Object800121D8 *object)
+void battle_camera_target_task(BattleCameraOverviewModeObject *object)
 {
-    ActorLoop800121D8 actors;
-    Inner800121D8 *inner = object->inner_24;
-    State800121D8 *state = inner->state_6C;
+    BattleCameraOverviewModeActorLoop actors;
+    BattleCameraOverviewModeInner *inner = object->inner_24;
+    BattleCameraOverviewModeState *state = inner->state_6C;
 
     switch (object->lifecycle_19) {
     case 0: {
         s8 i;
         object->lifecycle_19 = 1;
         for (i = 0; i < 4; i++) {
-            ((FlagRecord800136DC *)&lbl_8030A6D4)[i].flags_20 &= 0x7FFFFFFFU;
+            ((BattleCameraTargetTaskFlagRecord *)&lbl_8030A6D4)[i].flags_20 &= 0x7FFFFFFFU;
             if (i == 2) {
-                ((FlagRecord800136DC *)&lbl_8030A6D4)[i].flags_20 |= 0x80000000U;
+                ((BattleCameraTargetTaskFlagRecord *)&lbl_8030A6D4)[i].flags_20 |= 0x80000000U;
             }
         }
         break;
@@ -2271,7 +2097,7 @@ void battle_camera_target_task(Object800121D8 *object)
             {
             Vec3f *working;
             Vec3f *previous_again;
-            Inner800121D8 *case_inner;
+            BattleCameraOverviewModeInner *case_inner;
             case_inner = object->inner_24;
             state = case_inner->state_6C;
             switch (state->substate_30) {
@@ -2308,7 +2134,7 @@ void battle_camera_target_task(Object800121D8 *object)
                 break;
             }
             case 1:
-                battle_camera_proximity_speed_limit(-1, -1, 0);
+                battle_camera_fade_characters_near_eye(-1, -1, 0);
                 break;
             }
             {
@@ -2336,7 +2162,7 @@ void battle_camera_target_task(Object800121D8 *object)
                      actors.position++, actors.index++) {
                     SkiesTask *actor = *actors.position;
                     if (actor != 0) {
-                        ActorData800121D8 *data = ((ActorBody800121D8 *)TASK_SLOT0(actor))->data_4C;
+                        BattleCameraOverviewModeActorData *data = ((BattleCameraOverviewModeActorBody *)TASK_SLOT0(actor))->data_4C;
                         if (!(data->flags_F0 & 0x80000000U)) {
                             data->value_164 = 0.0f;
                             data->flags_1EC |= 0x20000000U;
@@ -2344,7 +2170,7 @@ void battle_camera_target_task(Object800121D8 *object)
                     }
                 }
             }
-            battle_camera_proximity_speed_limit(-1, -1, 0);
+            battle_camera_fade_characters_near_eye(-1, -1, 0);
             break;
         case 7:
             if (!(battle_camera_globals.flags & 0x08000000U)) {
@@ -2359,7 +2185,7 @@ void battle_camera_target_task(Object800121D8 *object)
                      actors.position++, actors.index++) {
                     SkiesTask *actor = *actors.position;
                     if (actor != 0) {
-                        ActorData800121D8 *data = ((ActorBody800121D8 *)TASK_SLOT0(actor))->data_4C;
+                        BattleCameraOverviewModeActorData *data = ((BattleCameraOverviewModeActorBody *)TASK_SLOT0(actor))->data_4C;
                         if (!(data->flags_F0 & 0x80000000U)) {
                             data->value_164 = 0.0f;
                             data->flags_1EC |= 0x20000000U;
@@ -2367,13 +2193,13 @@ void battle_camera_target_task(Object800121D8 *object)
                     }
                 }
             }
-            battle_camera_proximity_speed_limit(-1, -1, 1);
+            battle_camera_fade_characters_near_eye(-1, -1, 1);
             battle_slots_refresh_unless_suppressed();
             break;
         case 2:
             battle_camera_select_behaviour(object);
             if (battle_camera_globals.primary == 0) {
-                battle_camera_proximity_speed_limit(-1, -1, 0);
+                battle_camera_fade_characters_near_eye(-1, -1, 0);
             }
             break;
         case 5:
@@ -2398,7 +2224,7 @@ void battle_camera_target_task(Object800121D8 *object)
                          actors.position++, actors.index++) {
                         SkiesTask *actor = *actors.position;
                         if (actor != 0) {
-                            ActorData800121D8 *data = ((ActorBody800121D8 *)TASK_SLOT0(actor))->data_4C;
+                            BattleCameraOverviewModeActorData *data = ((BattleCameraOverviewModeActorBody *)TASK_SLOT0(actor))->data_4C;
                             data->value_164 = 0.0f;
                             data->flags_1EC |= 0x20000000U;
                         }
@@ -2406,7 +2232,7 @@ void battle_camera_target_task(Object800121D8 *object)
                 }
                 /* fall through */
             case 2:
-                battle_camera_proximity_speed_limit(state->index_2E, -1, 1);
+                battle_camera_fade_characters_near_eye(state->index_2E, -1, 1);
                 break;
             }
             battle_vector_copy(&battle_camera_globals.eye, &inner->current_20);
@@ -2423,7 +2249,7 @@ void battle_camera_target_task(Object800121D8 *object)
             case 1:
                 break;
             }
-            battle_camera_proximity_speed_limit(-1, -1, 0);
+            battle_camera_fade_characters_near_eye(-1, -1, 0);
             break;
         case 9:
             battle_camera_overview_mode(object);
@@ -2434,7 +2260,7 @@ void battle_camera_target_task(Object800121D8 *object)
                 battle_vector_copy(&battle_camera_globals.eye, &inner->current_20);
                 battle_vector_copy(&battle_camera_globals.target, &inner->previous_38);
                 battle_vector_copy_words(battle_camera_globals.angles, (u32 *)&inner->context_2C);
-                battle_camera_proximity_speed_limit(-1, -1, 0);
+                battle_camera_fade_characters_near_eye(-1, -1, 0);
                 battle_status_window_reset_forward();
                 break;
             default:
@@ -2552,8 +2378,8 @@ void battle_mode_history_and_colours(int mode_wide, int update_wide)
  */
 
 void battle_camera_idle_drift(SkiesTask *object) {
-    Fn80013FD0Inner *inner = ((Fn80013FD0Inner *)TASK_SLOT0(object));
-    Fn80013FD0State *state = inner->state_6c;
+    BattleCameraIdleDriftInner *inner = ((BattleCameraIdleDriftInner *)TASK_SLOT0(object));
+    BattleCameraIdleDriftState *state = inner->state_6c;
 
     if (state->mode_30 != 0) {
         if ((battle_camera_globals.flags & 0x80000000U) != 0) {
@@ -2681,8 +2507,8 @@ void battle_camera_idle_drift(SkiesTask *object) {
  * Confirmed: read from the decompiled source; not traced in a run
  */
 void battle_camera_setup_sequence_step(SkiesTask *object) {
-    Fn800143A0Inner *inner = ((Fn800143A0Inner *)TASK_SLOT0(object));
-    Fn800143A0State *state = inner->state_6C;
+    BattleCameraSetupSequenceStepInner *inner = ((BattleCameraSetupSequenceStepInner *)TASK_SLOT0(object));
+    BattleCameraSetupSequenceStepState *state = inner->state_6C;
 
     switch (state->state_30) {
     case 0: {
@@ -2696,7 +2522,7 @@ void battle_camera_setup_sequence_step(SkiesTask *object) {
         ((void (*)(int, int))battle_camera_install_body)(2, 0);
         source = battle_character_find_by_id_or_first((s8)index);
         battle_status_window_reset_forward();
-        battle_actor_stop((s16)index, 1);
+        battle_character_unfade((s16)index, 1);
         battle_camera_capture_current_and_previous(&inner->current_20, &inner->previous_38, source,
                     0.0f);
         direction_angles_from_a_to_b(&inner->context_2C, &inner->previous_38,
@@ -2704,7 +2530,7 @@ void battle_camera_setup_sequence_step(SkiesTask *object) {
         state->state_30 = 1;
     }
     case 1:
-        battle_camera_proximity_speed_limit(-1, -1, 0);
+        battle_camera_fade_characters_near_eye(-1, -1, 0);
         break;
     }
 }
@@ -2746,10 +2572,10 @@ void battle_camera_setup_sequence_step(SkiesTask *object) {
  *   (call #163) was the first difference, caused upstream by battle_reaction_mode_pick
  *   (docs/lessons/battle-rng-divergence.md).
  */
-void battle_camera_overview(Object800121D8 *object) {
-    Inner800121D8 *inner = object->inner_24;
-    State800121D8 *state = inner->state_6C;
-    ActorLoop800121D8 actors;
+void battle_camera_overview(BattleCameraOverviewModeObject *object) {
+    BattleCameraOverviewModeInner *inner = object->inner_24;
+    BattleCameraOverviewModeState *state = inner->state_6C;
+    BattleCameraOverviewModeActorLoop actors;
     f32 distance;
     f32 height;
 
@@ -2792,12 +2618,12 @@ void battle_camera_overview(Object800121D8 *object) {
         actors.position = &battle_character_tasks[actors.index];
         for (; actors.index < 14; actors.position++, actors.index++) {
             if (*actors.position) {
-                ActorData800121D8 *data = ((ActorBody800121D8 *)TASK_SLOT0(*actors.position))->data_4C;
+                BattleCameraOverviewModeActorData *data = ((BattleCameraOverviewModeActorBody *)TASK_SLOT0(*actors.position))->data_4C;
                 data->value_164 = 0.0f;
                 data->flags_1EC |= 0x20000000U;
             }
         }
-        battle_camera_proximity_speed_limit(-1, -1, 0);
+        battle_camera_fade_characters_near_eye(-1, -1, 0);
         distance = state->distance_0C;
         height = state->height_08;
         battle_camera_globals.body.id_112 = 11;
@@ -2810,12 +2636,12 @@ void battle_camera_overview(Object800121D8 *object) {
         actors.position = &battle_character_tasks[actors.index];
         for (; actors.index < 14; actors.position++, actors.index++) {
             if (*actors.position) {
-                ActorData800121D8 *data = ((ActorBody800121D8 *)TASK_SLOT0(*actors.position))->data_4C;
+                BattleCameraOverviewModeActorData *data = ((BattleCameraOverviewModeActorBody *)TASK_SLOT0(*actors.position))->data_4C;
                 data->value_164 = 0.0f;
                 data->flags_1EC |= 0x20000000U;
             }
         }
-        battle_camera_proximity_speed_limit(-1, -1, 0);
+        battle_camera_fade_characters_near_eye(-1, -1, 0);
         break;
     }
 }
@@ -2827,7 +2653,7 @@ void battle_camera_overview(Object800121D8 *object) {
  * battle_camera_target_task) holds its work record as a host pointer after `u8 pad[0x6C]`, at
  * host +0x70, as battle_camera_target_task, battle_camera_overview, battle_camera_overview_mode and battle_camera_target_mode read it; the
  * decomp allocated and cleared 0x70 retail bytes, which that pointer overran. The
- * body is allocated and cleared at sizeof(Fn80014784Payload) (0x78). Its first 0x6C
+ * body is allocated and cleared at sizeof(BattleCameraCreateTargetTaskPayload) (0x78). Its first 0x6C
  * bytes keep the retail camera-body layout (battle_camera_apply_body copies them from the
  * primary body).
  * Port rule: preserve retail ABI and data assumptions (see
@@ -2841,11 +2667,11 @@ void battle_camera_overview(Object800121D8 *object) {
 void battle_camera_create_target_task(void)
 {
     if (lbl_80347394 == 0) {
-        Fn80014784Node *node = task_set_task(task_layer4, battle_camera_target_task);
+        BattleCameraCreateTargetTaskNode *node = task_set_task(task_layer4, battle_camera_target_task);
 
         if (node != 0) {
-            node->payload_24 = arena_allocate_tracked(sizeof(Fn80014784Payload));
-            memset(node->payload_24, 0, sizeof(Fn80014784Payload));
+            node->payload_24 = arena_allocate_tracked(sizeof(BattleCameraCreateTargetTaskPayload));
+            memset(node->payload_24, 0, sizeof(BattleCameraCreateTargetTaskPayload));
             arena_allocate_filled(&node->payload_24->field_6C, 0x38, 0);
             battle_camera_install_body(0, node->payload_24);
         }
@@ -2872,7 +2698,7 @@ void battle_camera_create_target_task(void)
  *   which leaves them alone without --live-battles); the turn from an eye and a look-at is
  *   direction_angles_from_a_to_b's, as the overview camera makes it (battle_camera_overview_mode).
  */
-void battle_camera_apply_view_with_shake(Fn80014808Camera *camera, void *matrix)
+void battle_camera_apply_view_with_shake(BattleCameraApplyViewWithShakeCamera *camera, void *matrix)
 {
     Vec3f axes[2];
     Vec3f eye;
@@ -2886,7 +2712,7 @@ void battle_camera_apply_view_with_shake(Fn80014808Camera *camera, void *matrix)
     rotation[2] = camera->roll_34;
     /* skies: --live-battles' follow camera may place the eye (src/features/live_battle). */
     if (skies_live_battle_camera(&eye.x, &look.x) != 0) {
-        direction_angles_from_a_to_b((Angles *)rotation, (const Vec3f_80011694 *)&look, (const Vec3f_80011694 *)&eye);
+        direction_angles_from_a_to_b((Angles *)rotation, (const Vec3f *)&look, (const Vec3f *)&eye);
         rotation[2] = 0;
     }
     eye.x += battle_camera_globals.shake_offset.x;
@@ -2935,14 +2761,14 @@ void battle_camera_apply_body(void)
     BattleCameraGlobals *globals = &battle_camera_globals;
 
     if (globals->primary != 0) {
-        battle_camera_apply_view_with_shake((Fn800149ACObject *)HOST(globals->primary), globals);
-        if (((Fn800149ACObject *)HOST(globals->primary))->flags_68 & 0x04000000) {
+        battle_camera_apply_view_with_shake((BattleCameraApplyBodyObject *)HOST(globals->primary), globals);
+        if (((BattleCameraApplyBodyObject *)HOST(globals->primary))->flags_68 & 0x04000000) {
             if (battle_camera_globals.secondary != 0) {
-                *(Fn800149ACObject *)HOST(battle_camera_globals.secondary) = *(Fn800149ACObject *)HOST(globals->primary);
+                *(BattleCameraApplyBodyObject *)HOST(battle_camera_globals.secondary) = *(BattleCameraApplyBodyObject *)HOST(globals->primary);
             }
         }
     } else if (globals->secondary != 0) {
-        battle_camera_apply_view_with_shake((Fn800149ACObject *)HOST(globals->secondary), globals);
+        battle_camera_apply_view_with_shake((BattleCameraApplyBodyObject *)HOST(globals->secondary), globals);
     }
 }
 
@@ -3006,7 +2832,7 @@ int battle_camera_release_body(int selector_wide, void *object)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-void battle_camera_install_body(int selector_wide, Fn800149ACObject *object)
+void battle_camera_install_body(int selector_wide, BattleCameraApplyBodyObject *object)
 {
     u8 selector = (u8)selector_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object != 0) {
@@ -3016,20 +2842,20 @@ void battle_camera_install_body(int selector_wide, Fn800149ACObject *object)
     switch (selector) {
     case 0:
         if (battle_camera_globals.secondary != 0) {
-            ((Fn800149ACObject *)HOST(battle_camera_globals.secondary))->flags_68 |= 0x20000000U;
+            ((BattleCameraApplyBodyObject *)HOST(battle_camera_globals.secondary))->flags_68 |= 0x20000000U;
         }
         battle_camera_globals.secondary = GUEST(object);
         break;
     case 1:
         if (battle_camera_globals.primary != 0) {
-            ((Fn800149ACObject *)HOST(battle_camera_globals.primary))->flags_68 |= 0x20000000U;
+            ((BattleCameraApplyBodyObject *)HOST(battle_camera_globals.primary))->flags_68 |= 0x20000000U;
         }
         battle_camera_globals.primary = GUEST(object);
         memset(&battle_camera_globals.body, 0, sizeof(battle_camera_globals.body));
         break;
     case 2:
         if (battle_camera_globals.primary != 0) {
-            ((Fn800149ACObject *)HOST(battle_camera_globals.primary))->flags_68 |= 0x20000000U;
+            ((BattleCameraApplyBodyObject *)HOST(battle_camera_globals.primary))->flags_68 |= 0x20000000U;
         }
         break;
     }
@@ -3054,7 +2880,7 @@ void battle_objects_dispatch_missing_capabilities(void)
         SkiesTask *root = battle_character_find_by_id(index);
 
         if (root != 0) {
-            s8 object_index = ((Fn80014BA8Child *)TASK_SLOT0(root))->object_4C->index_00;
+            s8 object_index = ((BattleObject *)TASK_SLOT0(root))->state->slot;
             u32 flags = battle_members[object_index]->status;
             u16 mask = 0;
 
@@ -3175,7 +3001,7 @@ void battle_actor_mask_set_low(void) {
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline s32 fn_80014D1C_has_choices(Fn80014D1CTable *table)
+static inline s32 fn_80014D1C_has_choices(BattleCharacterSwapTextureTable *table)
 {
     if (table == 0) {
         return 0;
@@ -3189,12 +3015,12 @@ static inline s32 fn_80014D1C_has_choices(Fn80014D1CTable *table)
     return 1;
 }
 
-static inline s16 fn_80014D1C_find(Fn80014D1CTable *names)
+static inline s16 fn_80014D1C_find(BattleCharacterSwapTextureTable *names)
 {
     s16 i;
 
     for (i = 0; i < names->count_04; i++) {
-        s8 *name = HOST(((Fn80014D1CEntry *)HOST(names->entries_00))[i].name_00);
+        s8 *name = HOST(((BattleCharacterSwapTextureEntry *)HOST(names->entries_00))[i].name_00);
 
         if ((name[0] == 't' || name[0] == 'T') &&
             (name[1] == 'k' || name[1] == 'K' ||
@@ -3208,10 +3034,10 @@ static inline s16 fn_80014D1C_find(Fn80014D1CTable *names)
 void battle_character_swap_texture(SkiesTask *object, int value_wide)
 {
     s16 value = (s16)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn80014D1CMiddle *middle;
-    Fn80014D1CState *state;
-    Fn80014D1CTable *table;
-    Fn80014D1CTable *names;
+    BattleCharacterSwapTextureMiddle *middle;
+    BattleCharacterSwapTextureState *state;
+    BattleCharacterSwapTextureTable *table;
+    BattleCharacterSwapTextureTable *names;
     s32 locked;
     s16 index;
     s16 slot;
@@ -3219,7 +3045,7 @@ void battle_character_swap_texture(SkiesTask *object, int value_wide)
     if (value >= 12) {
         return;
     }
-    middle = ((Fn80014D1CMiddle *)TASK_SLOT0(object));
+    middle = ((BattleCharacterSwapTextureMiddle *)TASK_SLOT0(object));
     state = middle->state_4C;
     if (battle_actor_classify_state_record(state) == 2) {
         return;
@@ -3234,7 +3060,7 @@ void battle_character_swap_texture(SkiesTask *object, int value_wide)
         return;
     }
     if (value < 0) {
-        slot = ((Fn80014D1CRecord *)HOST(state->records_DC))[state->current_E4].value_0E;
+        slot = ((BattleCharacterSwapTextureRecord *)HOST(state->records_DC))[state->current_E4].value_0E;
     } else {
         slot = value;
     }
@@ -3264,7 +3090,7 @@ void battle_character_swap_texture(SkiesTask *object, int value_wide)
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-int battle_input_selected_object_ready(Fn80014EC4Input *input)
+int battle_input_selected_object_ready(BattleInputSelectedObjectReadyInput *input)
 {
     SkiesTask *root;
     int result;
@@ -3275,7 +3101,7 @@ int battle_input_selected_object_ready(Fn80014EC4Input *input)
         } else {
             root = battle_character_find_by_id(input->selected_48);
             if (root != 0) {
-                result = ((Fn80014EC4Child *)TASK_SLOT0(root))->object_4C->field_134 != 0;
+                result = ((BattleObject *)TASK_SLOT0(root))->state->action_ended != 0;
             } else {
                 result = 1;
             }
@@ -3299,7 +3125,7 @@ int battle_input_selected_object_ready(Fn80014EC4Input *input)
  * Confirmed: read from the decompiled source; not traced in a run
  */
 int battle_object_slot_active(SkiesTask *object) {
-    switch (battle_slots[((State80014F50 *)TASK_SLOT0(object))->index_4C->slot_00].kind_08) {
+    switch (battle_slots[((BattleObjectSlotActiveState *)TASK_SLOT0(object))->index_4C->slot_00].kind_08) {
     case 0:
         return 0;
     default:
@@ -3341,7 +3167,7 @@ void battle_slot_group_dispatch_capabilities(int arg0_wide) { unsigned char arg0
     while ((signed char)start < end) {
         SkiesTask *obj = battle_character_find_by_id(start);
 
-        if (obj != 0 && !(((UnknownSub *)TASK_SLOT0(obj))->sub->flags & 0x1000000)) {
+        if (obj != 0 && !(((BattleObject *)TASK_SLOT0(obj))->state->flags_50 & 0x1000000)) {
             battle_slot_dispatch_missing_capabilities(start);
         }
 
@@ -3363,8 +3189,8 @@ void battle_slot_group_dispatch_capabilities(int arg0_wide) { unsigned char arg0
 void battle_slot_dispatch_missing_capabilities(s32 index)
 {
     SkiesTask *root;
-    Fn80015020Child *child;
-    Fn80015020Object *object;
+    BattleSlotDispatchMissingCapabilitiesChild *child;
+    BattleSlotDispatchMissingCapabilitiesObject *object;
     u32 flags;
     u16 mask = 0;
 
@@ -3373,7 +3199,7 @@ void battle_slot_dispatch_missing_capabilities(s32 index)
         return;
     }
 
-    child = ((Fn80015020Child *)TASK_SLOT0(root));
+    child = ((BattleSlotDispatchMissingCapabilitiesChild *)TASK_SLOT0(root));
     object = child->object_4C;
     flags = object->flags_44;
     flags &= ~battle_members[object->index_00.signed_value]->status;
@@ -3428,7 +3254,7 @@ void battle_slot_dispatch_missing_capabilities(s32 index)
 void battle_slot_group_reconcile_capabilities(int group_wide)
 { u8 group = (u8)group_wide; /* skies: narrowed on entry, as on PowerPC */
     int start;
-    Fn80015138Object *object;
+    BattleState *object;
     u16 mask;
     s8 end;
     u32 record_flags;
@@ -3450,36 +3276,36 @@ void battle_slot_group_reconcile_capabilities(int group_wide)
         SkiesTask *root = battle_character_find_by_id(start);
 
         if (root != 0) {
-            object = ((Fn80015138Child *)TASK_SLOT0(root))->object_4C;
-            record_flags = battle_members[object->index_00]->status;
+            object = ((BattleObject *)TASK_SLOT0(root))->state;
+            record_flags = battle_members[object->slot]->status;
             mask = 0;
 
-            object->flags_44 &= 0x00044E80;
-            object->flags_44 &= ~(record_flags & 0x00044E80);
+            object->member_status &= 0x00044E80;
+            object->member_status &= ~(record_flags & 0x00044E80);
 
-            if (object->flags_44 & 0x00000080) {
+            if (object->member_status & 0x00000080) {
                 mask |= 0x0001;
             }
-            if (object->flags_44 & 0x00000200) {
+            if (object->member_status & 0x00000200) {
                 mask |= 0x0020;
             }
-            if (object->flags_44 & 0x00000400) {
+            if (object->member_status & 0x00000400) {
                 mask |= 0x0008;
             }
-            if (object->flags_44 & 0x00000800) {
+            if (object->member_status & 0x00000800) {
                 mask |= 0x0010;
             }
-            if (object->flags_44 & 0x00004000) {
+            if (object->member_status & 0x00004000) {
                 mask |= 0x0004;
             }
-            if (object->flags_44 & 0x00040000) {
+            if (object->member_status & 0x00040000) {
                 mask |= 0x0100;
             }
 
             if (mask != 0) {
-                ((void (*)(u8, s32))battle_status_window_show_or_hide_gated)(object->index_00, 1);
-                ((void (*)(u8, s32))battle_status_window_set_step_gated)(object->index_00, 8);
-                battle_status_window_clear_or_latch_mask(object->index_00, mask, 1);
+                ((void (*)(u8, s32))battle_status_window_show_or_hide_gated)(object->slot, 1);
+                ((void (*)(u8, s32))battle_status_window_set_step_gated)(object->slot, 8);
+                battle_status_window_clear_or_latch_mask(object->slot, mask, 1);
             }
         }
 
@@ -3509,13 +3335,13 @@ void battle_members_copy_colours(void)
     for (index = 0; index < 12; index++) {
         SkiesTask *root = ((SkiesTask * (*)(s8))battle_character_find_by_id)(index);
 
-        if (root != 0 && !(((Fn800152A0Child *)TASK_SLOT0(root))->object_4C->flags_50 & 0x01000000)) {
+        if (root != 0 && !(((BattleObject *)TASK_SLOT0(root))->state->flags_50 & 0x01000000)) {
             root = ((SkiesTask * (*)(s8))battle_character_find_by_id)(index);
             if (root != 0) {
-                Fn800152A0Object *object = ((Fn800152A0Child *)TASK_SLOT0(root))->object_4C;
+                BattleState *object = ((BattleObject *)TASK_SLOT0(root))->state;
 
-                if (object->field_1DC != 0) {
-                    object->field_44 = battle_members[object->index_00]->status;
+                if (object->owner_1DC != 0) {
+                    object->member_status = battle_members[object->slot]->status;
                 }
             }
         }
@@ -3545,10 +3371,10 @@ void battle_member_copy_colour(int index_wide)
     SkiesTask *root = ((SkiesTask * (*)(s8))battle_character_find_by_id)(index);
 
     if (root != 0) {
-        Fn80015344Object *object = ((Fn80015344State *)TASK_SLOT0(root))->object_4C;
+        BattleState *object = ((BattleObject *)TASK_SLOT0(root))->state;
 
-        if (object->field_1DC != 0) {
-            object->field_44 = battle_members[object->index_00]->status;
+        if (object->owner_1DC != 0) {
+            object->member_status = battle_members[object->slot]->status;
         }
     }
 }
@@ -3681,15 +3507,15 @@ int battle_item_mapped_value(int value_wide) { s16 value = (s16)value_wide; /* s
 /* Returns 1 when the object's header name (+0x24 -> +0x10 -> +0xC) matches
    [Mm][Aa]?[12] (byte +0xE ignored); 0 otherwise or for a null root. */
 
-int battle_object_is_ma_model(Fn800154BCRoot* root) {
-    Fn800154BCInner* inner;
+int battle_object_is_ma_model(BattleObjectIsMaModelRoot* root) {
+    BattleObjectIsMaModelInner* inner;
     s8 value;
 
     if (root == 0) {
         return 0;
     }
 
-    inner = (Fn800154BCInner *)((BattleResourceNode *)HOST(root->middle->inner))->name_10;
+    inner = (BattleObjectIsMaModelInner *)((BattleResourceNode *)HOST(root->middle->inner))->name_10;
     value = inner->magic0;
     if (value == 'M') {
         goto check_second;
@@ -3734,8 +3560,8 @@ fail:
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 battle_object_mode_from_status_bits(Fn8001552CObject *object) {
-    u32 flags = object->flags;
+s32 battle_object_mode_from_status_bits(BattleState *object) {
+    u32 flags = object->flags_EC;
 
     if (flags & 0x20) {
         return 1;
@@ -3775,7 +3601,7 @@ void battle_camera_request_mode11(void) {
             SkiesTask *entry = ((SkiesTask * *)&battle_character_tasks)[i];
 
             if (entry != 0) {
-                u32 flags = ((Fn80015580Middle *)TASK_SLOT0(entry))->inner->flags;
+                u32 flags = ((BattleObject *)TASK_SLOT0(entry))->state->flags_EC;
 
                 if ((flags & 0x00100000) != 0 || (flags & 0x00000008) != 0) {
                     count++;
@@ -3784,7 +3610,7 @@ void battle_camera_request_mode11(void) {
         }
 
         if (count != 0) {
-            Fn80015580Task *task = task_set_task(task_layer4, battle_camera_mode11_task);
+            BattleCameraRequestMode11Task *task = task_set_task(task_layer4, battle_camera_mode11_task);
 
             arena_allocate_filled(&task->payload, 0x10, 0);
             battle_camera_globals.flags |= 0x10000000;
@@ -3797,7 +3623,7 @@ void battle_camera_request_mode11(void) {
 /* Task callback spawned by battle_camera_request_mode11. State 1 clears pending flags
    0x00100000/0x8 on the first 12 registry entries and advances each flagged
    entry with battle_character_start_queued_action, then falls into state 2, which finishes the task. */
-void battle_camera_mode11_task(Fn80015640Task *task) {
+void battle_camera_mode11_task(BattleCameraMode11TaskTask *task) {
     switch (task->state) {
     case 0:
         /* +0x19: task state; the first frame only advances */
@@ -3811,16 +3637,16 @@ void battle_camera_mode11_task(Fn80015640Task *task) {
             SkiesTask *entry = ((SkiesTask * *)&battle_character_tasks)[i];
 
             if (entry != 0) {
-                Fn80015580Middle *middle = ((Fn80015580Middle *)TASK_SLOT0(entry));
+                BattleObject *middle = ((BattleObject *)TASK_SLOT0(entry));
                 u32 flags;
-                Fn80015580Inner *inner;
+                BattleState *inner;
 
-                inner = middle->inner;
-                flags = inner->flags;
+                inner = middle->state;
+                flags = inner->flags_EC;
 
                 if ((flags & 0x00100000) != 0 || (flags & 0x00000008) != 0) {
-                    inner->flags &= ~0x00100000;
-                    inner->flags &= ~0x00000008;
+                    inner->flags_EC &= ~0x00100000;
+                    inner->flags_EC &= ~0x00000008;
                     battle_character_start_queued_action(entry);
                 }
             }
@@ -3850,7 +3676,7 @@ void battle_camera_mode11_task(Fn80015640Task *task) {
  */
 s32 battle_pending_flag_task_allowed(void) {
     s32 type;
-    Fn80015728Inner *inner;
+    BattleState *inner;
     signed char i;
 
     if (battle_resources_ready() == 0) {
@@ -3873,13 +3699,13 @@ s32 battle_pending_flag_task_allowed(void) {
         SkiesTask *entry = ((SkiesTask * *)&battle_character_tasks)[i];
 
         if (entry != 0) {
-            inner = ((Fn80015728Middle *)TASK_SLOT0(entry))->inner;
-            type = inner->type;
+            inner = ((BattleObject *)TASK_SLOT0(entry))->state;
+            type = inner->event;
 
-            if (type == 0xE && inner->state != 1) {
+            if (type == 0xE && inner->action_ended != 1) {
                 return 0;
             }
-            if ((inner->flags & 0x40000000) != 0 && type != 0xE) {
+            if ((inner->flags_50 & 0x40000000) != 0 && type != 0xE) {
                 return 0;
             }
         }
@@ -3932,16 +3758,16 @@ s32 name_is_ma1_or_ma2(const s8 *data)
 
 /* 62 points (0x2E8 bytes), declared with their type so the table is swapped. */
 
-int battle_character_placement_points(int index_wide, Vec3f_80011694 *first_output, Vec3f_80011694 *second_output, float angle)
+int battle_character_placement_points(int index_wide, Vec3f *first_output, Vec3f *second_output, float angle)
 {
     s8 index = (s8)index_wide; /* skies: narrowed on entry, as on PowerPC */
     unsigned char *table = (unsigned char *)battle_placement_points;
-    Fn80015880Object *object = ((Fn80015880Object * (*)(s8))battle_character_find_by_id_or_first)(index);
-    Vec3f_80011694 first;
-    Vec3f_80011694 second;
+    BattleCharacterPlacementPointsObject *object = ((BattleCharacterPlacementPointsObject * (*)(s8))battle_character_find_by_id_or_first)(index);
+    Vec3f first;
+    Vec3f second;
     s8 category;
 
-    category = ((s8 (*)(const char *))battle_name_classify_six_pairs)(((BattleResourceNode *)HOST(object->inner_24->value_10))->name_10);
+    category = ((s8 (*)(const char *))battle_name_classify_six_pairs)(((BattleResourceNode *)HOST(object->inner_24->ref.resource_node))->name_10);
 
     if (category < 0) {
         return 0;
@@ -3949,28 +3775,28 @@ int battle_character_placement_points(int index_wide, Vec3f_80011694 *first_outp
 
     switch (category) {
     default:
-        keyframe_ring_sample_by_angle((Vec3f_80011694 *)(table + 0x90), 4, &first, angle);
-        keyframe_ring_sample_by_angle((Vec3f_80011694 *)(table + 0xC0), 4, &second, angle);
+        keyframe_ring_sample_by_angle((Vec3f *)(table + 0x90), 4, &first, angle);
+        keyframe_ring_sample_by_angle((Vec3f *)(table + 0xC0), 4, &second, angle);
         break;
     case 1:
-        keyframe_ring_sample_by_angle((Vec3f_80011694 *)(table + 0xF0), 5, &first, angle);
-        keyframe_ring_sample_by_angle((Vec3f_80011694 *)(table + 0x12C), 5, &second, angle);
+        keyframe_ring_sample_by_angle((Vec3f *)(table + 0xF0), 5, &first, angle);
+        keyframe_ring_sample_by_angle((Vec3f *)(table + 0x12C), 5, &second, angle);
         break;
     case 2:
-        keyframe_ring_sample_by_angle((Vec3f_80011694 *)(table + 0x168), 4, &first, angle);
-        keyframe_ring_sample_by_angle((Vec3f_80011694 *)(table + 0x198), 4, &second, angle);
+        keyframe_ring_sample_by_angle((Vec3f *)(table + 0x168), 4, &first, angle);
+        keyframe_ring_sample_by_angle((Vec3f *)(table + 0x198), 4, &second, angle);
         break;
     case 3:
-        keyframe_ring_sample_by_angle((Vec3f_80011694 *)(table + 0x1C8), 4, &first, angle);
-        keyframe_ring_sample_by_angle((Vec3f_80011694 *)(table + 0x1F8), 4, &second, angle);
+        keyframe_ring_sample_by_angle((Vec3f *)(table + 0x1C8), 4, &first, angle);
+        keyframe_ring_sample_by_angle((Vec3f *)(table + 0x1F8), 4, &second, angle);
         break;
     case 4:
-        keyframe_ring_sample_by_angle((Vec3f_80011694 *)(table + 0x228), 4, &first, angle);
-        keyframe_ring_sample_by_angle((Vec3f_80011694 *)(table + 0x258), 4, &second, angle);
+        keyframe_ring_sample_by_angle((Vec3f *)(table + 0x228), 4, &first, angle);
+        keyframe_ring_sample_by_angle((Vec3f *)(table + 0x258), 4, &second, angle);
         break;
     case 5:
-        keyframe_ring_sample_by_angle((Vec3f_80011694 *)(table + 0x288), 4, &first, angle);
-        keyframe_ring_sample_by_angle((Vec3f_80011694 *)(table + 0x2B8), 4, &second, angle);
+        keyframe_ring_sample_by_angle((Vec3f *)(table + 0x288), 4, &first, angle);
+        keyframe_ring_sample_by_angle((Vec3f *)(table + 0x2B8), 4, &second, angle);
         break;
     }
 

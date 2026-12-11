@@ -6,6 +6,7 @@
 #include "task.h"
 #include "menu_page.h"
 #include "game_progress.h"
+#include "field_menu_sprites2.h"
 
 typedef signed char s8;
 
@@ -27,12 +28,6 @@ typedef struct ScreenGlobals {
     u32 state_2F4[0x10];
 } ScreenGlobals;
 
-typedef struct ResourceOffsetTable {
-    u8 *base;
-    u32 count;
-    u32 *offsets;
-} ResourceOffsetTable;
-
 typedef struct Config {
     u8 unknown00[0x7C];
     s32 slot;
@@ -48,14 +43,14 @@ typedef struct Entry {
     u8 *payload;
 } Entry;
 
-typedef struct Fn801719D0State {
+typedef struct CharacterScreenActivateNodesState {
     u32 active;
-} Fn801719D0State;
+} CharacterScreenActivateNodesState;
 
-typedef struct Fn801719D0Selection {
+typedef struct CharacterScreenActivateNodesSelection {
     u8 pad_00[0x7C];
     u32 index_7C;
-} Fn801719D0Selection;
+} CharacterScreenActivateNodesSelection;
 
 _Static_assert(__builtin_offsetof(ScreenGlobals, nodes_10) == 0x10, "node 0 is retail +0x10 (menu_payload.h)");
 _Static_assert(__builtin_offsetof(ScreenGlobals, state_2F4) == 0x2F4, "the state words are retail +0x2F4");
@@ -63,7 +58,7 @@ _Static_assert(sizeof(ScreenGlobals) <= sizeof(MenuScreen), "menu_screen_table i
 _Static_assert(sizeof(Payload) == 0xC0, "the menu payload keeps its retail 0xC0 bytes");
 
 extern u8 menu_page_records[];
-extern ResourceOffsetTable *field_menu_sprites2;
+extern FieldMenuSprites2 *field_menu_sprites2;
 extern u8 *field_menu_root;
 extern u32 lbl_80347110;
 extern void *lbl_80347154;
@@ -92,7 +87,7 @@ extern void panel_record_finish_animation(PanelRecord *record);
 extern void panel_record_set_animation_state(PanelRecord *record, s16 state, u16 delay);
 extern void panel_record_start_two_axis(PanelRecord *record, u16 duration, s16 sound, f32 target_x, f32 target_y);
 extern void panel_record_reset_to_upper(PanelRecord *record);
-extern void *sprite_file_find_group(ResourceOffsetTable *table, u32 index);
+extern void *sprite_file_find_group(FieldMenuSprites2 *table, u32 index);
 
 int character_screen_controller(void);
 void character_screen_place_cursors(void);
@@ -1317,18 +1312,18 @@ void character_screen_activate_nodes(void) {
     int i;
 
     field_menu_release_node_boxes_and_modes();
-    ((Fn801719D0State *)TASK_SLOT0(NODE_WORD_801719D0((*(Fn801719D0Selection *)&menu_page_records).index_7C + 4)))->active = 1;
+    ((CharacterScreenActivateNodesState *)TASK_SLOT0(NODE_WORD_801719D0((*(CharacterScreenActivateNodesSelection *)&menu_page_records).index_7C + 4)))->active = 1;
     for (i = 0; i < (s8)*(u8 *)(MENU_BYTES + 0x0C); i++) {
-        ((Fn801719D0State *)TASK_SLOT0(NODE_WORD_801719D0(i + 4)))->active = 1;
+        ((CharacterScreenActivateNodesState *)TASK_SLOT0(NODE_WORD_801719D0(i + 4)))->active = 1;
     }
     for (i = 0; i < 4; i++) {
-        ((Fn801719D0State *)TASK_SLOT0(NODE_WORD_801719D0(i + 0x23)))->active = 1;
+        ((CharacterScreenActivateNodesState *)TASK_SLOT0(NODE_WORD_801719D0(i + 0x23)))->active = 1;
     }
     for (i = 0; i < 15; i++) {
-        ((Fn801719D0State *)TASK_SLOT0(NODE_WORD_801719D0(i + 0x27)))->active = 1;
+        ((CharacterScreenActivateNodesState *)TASK_SLOT0(NODE_WORD_801719D0(i + 0x27)))->active = 1;
     }
     if (field_menu_feature_always_on()) {
-        ((Fn801719D0State *)TASK_SLOT0(NODE_WORD_801719D0(0x36)))->active = 1;
+        ((CharacterScreenActivateNodesState *)TASK_SLOT0(NODE_WORD_801719D0(0x36)))->active = 1;
     }
 }
 

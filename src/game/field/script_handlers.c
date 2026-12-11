@@ -3,6 +3,8 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef signed int s32;
 
@@ -12,71 +14,57 @@ typedef unsigned char u8;
 typedef float f32;
 typedef int s32;
 
-typedef struct RouteRecord8010A55C RouteRecord8010A55C;
-typedef struct RouteTask8010A55C {
+typedef struct Modifi2HandlerTaskRouteTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    RouteRecord8010A55C* record_24;
-} RouteTask8010A55C;
+    FieldActor* record_24;
+} Modifi2HandlerTaskRouteTask;
 
-typedef struct RouteTime8010A55C {
+typedef struct Modifi2HandlerTaskRouteTime {
     u8 pad_00[0x04];
     u32 frames_04;
-} RouteTime8010A55C;
+} Modifi2HandlerTaskRouteTime;
 
-typedef struct RouteRecord8010A55C {
-    u8 pad_000[0x0E8];
-    unsigned int time_E8 /* guest address: RouteTime8010A55C * */;
-    u8 pad_0EC[0x084];
-    u16 half_170;
-    u16 half_172;
-    u8 pad_174[0x018];
-    f32 value_18C;
-    f32 value_190;
-    u8 pad_194[0x004];
-    u32 word_198;
-} RouteRecord8010A55C;
-
-typedef struct RouteRecord8010A740 RouteRecord8010A740;
-typedef struct RouteTask8010A740 {
+typedef struct ModifiHandlerTaskRouteRecord ModifiHandlerTaskRouteRecord;
+typedef struct ModifiHandlerTaskRouteTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    RouteRecord8010A740* record_24;
-} RouteTask8010A740;
+    ModifiHandlerTaskRouteRecord* record_24;
+} ModifiHandlerTaskRouteTask;
 
-typedef struct RouteRecord8010A740 {
+typedef struct ModifiHandlerTaskRouteRecord {
     u8 pad_000[0x170];
     u16 half_170;
     u16 half_172;
     u8 pad_174[0x018];
     f32 value_18C;
     f32 value_190;
-} RouteRecord8010A740;
+} ModifiHandlerTaskRouteRecord;
 
-typedef struct RouteObject8010A834 RouteObject8010A834;
-typedef struct RouteTask8010A834 {
+typedef struct FldMoon2TaskRouteObject FldMoon2TaskRouteObject;
+typedef struct FldMoon2TaskRouteTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x06];
     f32 value_20;
-    RouteObject8010A834* route_24;
-} RouteTask8010A834;
+    FldMoon2TaskRouteObject* route_24;
+} FldMoon2TaskRouteTask;
 
-typedef struct RouteObject8010A834 {
+typedef struct FldMoon2TaskRouteObject {
     u8 pad_000[0x1C8];
-    unsigned int group_1C8 /* guest address: RouteGroup8010A834 * */;
-} RouteObject8010A834;
+    unsigned int group_1C8 /* guest address: FldMoon2TaskRouteGroup * */;
+} FldMoon2TaskRouteObject;
 
-typedef struct RouteGroup8010A834 {
+typedef struct FldMoon2TaskRouteGroup {
     u8 pad_00[0x10];
-    unsigned int option_10 /* guest address: MoonOption8010A834 * */;
+    unsigned int option_10 /* guest address: FldMoon2TaskMoonOption * */;
     u8 pad_14[0x0C];
     unsigned int model_20 /* guest address: void * */;
-} RouteGroup8010A834;
+} FldMoon2TaskRouteGroup;
 
-typedef struct MoonOption8010A834 {
+typedef struct FldMoon2TaskMoonOption {
     u32 option_00;
     f32 x_04;
     f32 z_08;
@@ -85,16 +73,9 @@ typedef struct MoonOption8010A834 {
     f32 scale_14;
     f32 alpha_18;
     u32 mode_1C;
-} MoonOption8010A834;
+} FldMoon2TaskMoonOption;
 
-typedef struct RouteGlobals8010A834 {
-    u8 pad_00[0x38];
-    f32 x_38;
-    u8 pad_3C[0x04];
-    f32 z_40;
-} RouteGlobals8010A834;
-
-typedef struct MoonRender8010A834 {
+typedef struct FldMoon2TaskMoonRender {
     void* model_00;
     u8 pad_04[0x54];
     u32* colors_58;
@@ -105,24 +86,24 @@ typedef struct MoonRender8010A834 {
     u8 pad_70[0x0C];
     f32 angle_7C;
     f32 angle_80;
-} MoonRender8010A834;
+} FldMoon2TaskMoonRender;
 
-typedef struct RenderContext8010A834 {
+typedef struct FldMoon2TaskRenderContext {
     u8 pad_00[0x08];
     u32 flags_08;
     u8 pad_0C[0x10];
     u32 kind_1C;
     u32 mode_20;
     u8 pad_24[0x04];
-} RenderContext8010A834;
+} FldMoon2TaskRenderContext;
 
-typedef struct Record8010AB60 Record8010AB60;
-typedef struct Obj8010AB60 {
+typedef struct AttachedModelCopyRouteStateRecord AttachedModelCopyRouteStateRecord;
+typedef struct AttachedModelCopyRouteStateObj {
     char pad_00[0x24];
-    struct Record8010AB60 *record_24;
-} Obj8010AB60;
+    struct AttachedModelCopyRouteStateRecord *record_24;
+} AttachedModelCopyRouteStateObj;
 
-typedef struct Record8010AB60 {
+typedef struct AttachedModelCopyRouteStateRecord {
     char pad_00[0x38];
     float src_38;
     float src_3c;
@@ -143,26 +124,23 @@ typedef struct Record8010AB60 {
     float value_24c;
     float value_250;
     float value_254;
-} Record8010AB60;
+} AttachedModelCopyRouteStateRecord;
 
-typedef struct Record8010ABD4 Record8010ABD4;
-typedef struct Obj8010ABD4 {
+typedef struct MotscptCallback13Record MotscptCallback13Record;
+typedef struct MotscptCallback13Obj {
     char pad_00[0x24];
-    struct Record8010ABD4 *record_24;
-} Obj8010ABD4;
+    struct MotscptCallback13Record *record_24;
+} MotscptCallback13Obj;
 
-typedef struct Record8010ABD4 {
+typedef struct MotscptCallback13Record {
     char pad_00[0xe8];
     u32 word_e8;
     char pad_ec[0xa0];
     float value_18c;
     float value_190;
-} Record8010ABD4;
+} MotscptCallback13Record;
 
-typedef struct Vec { float x, y, z;
-} Vec;
-
-typedef union Rotation { Vec vector; struct { int x, y, z; } angles;
+typedef union Rotation { Vec3f vector; struct { int x, y, z; } angles;
 } Rotation;
 
 typedef struct Attachment { u8 pad[0x178]; int mode, id, index;
@@ -172,9 +150,9 @@ typedef struct Pair { u8 pad[0x18]; GuestPtr position; GuestPtr field1C; GuestPt
 } Pair;
 
 typedef struct Owner {
-    u8 pad[0x38]; Vec position; Rotation rotation;
-    Vec scale;
-    u8 pad5C[0x58]; Vec offset;
+    u8 pad[0x38]; Vec3f position; Rotation rotation;
+    Vec3f scale;
+    u8 pad5C[0x58]; Vec3f offset;
     Rotation offset_rotation;
     u8 padCC[0x1C];
     GuestPtr animation;
@@ -187,32 +165,32 @@ typedef struct Owner {
     u8 pad1DC[0x30];
     Rotation world_rotation;
     u8 pad218[0x34];
-    Vec world_position;
+    Vec3f world_position;
 } Owner;
 
-typedef struct ModelInner8010AE90 {
+typedef struct AttachedModelRouteTaskModelInner {
     u8 pad_00[0x08];
     GuestPtr value_08;
-} ModelInner8010AE90;
+} AttachedModelRouteTaskModelInner;
 
-typedef struct Model8010AE90 {
+typedef struct AttachedModelRouteTaskModel {
     GuestPtr inner_00;
     unsigned int value_04;
-} Model8010AE90;
+} AttachedModelRouteTaskModel;
 
-typedef struct Pair8010AE90 {
+typedef struct AttachedModelRouteTaskPair {
     u8 pad_00[0x24];
     GuestPtr position_24;
     GuestPtr rotation_28;
-} Pair8010AE90;
+} AttachedModelRouteTaskPair;
 
-typedef struct Record8010AE90 {
+typedef struct AttachedModelRouteTaskRecord {
     u8 pad_00[0x38];
-    Vec position_38;
-    Vec rotation_44;
+    Vec3f position_38;
+    Vec3f rotation_44;
     u8 pad_50[0x64];
-    Vec vector_b4;
-    Vec vector_c0;
+    Vec3f vector_b4;
+    Vec3f vector_c0;
     u8 pad_cc[0x34];
     GuestPtr model_100;
     u8 pad_104[0x6C];
@@ -224,17 +202,17 @@ typedef struct Record8010AE90 {
     u8 pad_194[0x28];
     GuestPtr pair_1BC;
     u8 pad_1C0[0x4C];
-    Vec vector_20C;
+    Vec3f vector_20C;
     u8 pad_218[0x34];
-    Vec vector_24C;
-} Record8010AE90;
+    Vec3f vector_24C;
+} AttachedModelRouteTaskRecord;
 
-typedef struct Task8010AE90 {
+typedef struct AttachedModelRouteTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x0A];
-    Record8010AE90 *record_24;
-} Task8010AE90;
+    AttachedModelRouteTaskRecord *record_24;
+} AttachedModelRouteTaskTask;
 
 typedef struct RouteRecord RouteRecord;
 typedef struct RouteTask {
@@ -299,19 +277,19 @@ _Static_assert(__builtin_offsetof(Owner, attachment) == 0x1D8, "actor script sta
 _Static_assert(__builtin_offsetof(Owner, world_rotation) == 0x20C, "actor +0x20C keeps its retail offset");
 _Static_assert(__builtin_offsetof(Owner, world_position) == 0x24C, "actor +0x24C keeps its retail offset");
 _Static_assert(sizeof(Owner) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(sizeof(ModelInner8010AE90) == 0xC, "texture entries are 12 bytes");
-_Static_assert(sizeof(Model8010AE90) == 8, "texture lists are 8 bytes");
-_Static_assert(__builtin_offsetof(Pair8010AE90, rotation_28) == 0x28, "the volume list header keeps its retail offsets");
-_Static_assert(__builtin_offsetof(Record8010AE90, vector_c0) == 0x0C0, "actor +0xC0 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Record8010AE90, model_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Record8010AE90, half_170) == 0x170, "actor +0x170 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Record8010AE90, value_190) == 0x190, "actor +0x190 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Record8010AE90, pair_1BC) == 0x1BC, "actor model descriptor is retail +0x1BC");
-_Static_assert(__builtin_offsetof(Record8010AE90, vector_20C) == 0x20C, "actor +0x20C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Record8010AE90, vector_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(sizeof(Record8010AE90) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Task8010AE90, state_19) == 0x19, "task state is +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Task8010AE90, record_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(AttachedModelRouteTaskModelInner) == 0xC, "texture entries are 12 bytes");
+_Static_assert(sizeof(AttachedModelRouteTaskModel) == 8, "texture lists are 8 bytes");
+_Static_assert(__builtin_offsetof(AttachedModelRouteTaskPair, rotation_28) == 0x28, "the volume list header keeps its retail offsets");
+_Static_assert(__builtin_offsetof(AttachedModelRouteTaskRecord, vector_c0) == 0x0C0, "actor +0xC0 keeps its retail offset");
+_Static_assert(__builtin_offsetof(AttachedModelRouteTaskRecord, model_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(AttachedModelRouteTaskRecord, half_170) == 0x170, "actor +0x170 keeps its retail offset");
+_Static_assert(__builtin_offsetof(AttachedModelRouteTaskRecord, value_190) == 0x190, "actor +0x190 keeps its retail offset");
+_Static_assert(__builtin_offsetof(AttachedModelRouteTaskRecord, pair_1BC) == 0x1BC, "actor model descriptor is retail +0x1BC");
+_Static_assert(__builtin_offsetof(AttachedModelRouteTaskRecord, vector_20C) == 0x20C, "actor +0x20C keeps its retail offset");
+_Static_assert(__builtin_offsetof(AttachedModelRouteTaskRecord, vector_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(sizeof(AttachedModelRouteTaskRecord) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(AttachedModelRouteTaskTask, state_19) == 0x19, "task state is +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(AttachedModelRouteTaskTask, record_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(__builtin_offsetof(RouteTask, value_20) == 0x20, "task priority is +0x20 (task.h)");
 _Static_assert(__builtin_offsetof(RouteTask, record_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(sizeof(RouteResource) == 8, "texture lists are 8 bytes");
@@ -323,38 +301,38 @@ _Static_assert(sizeof(RouteRecord) <= 0x270, "the actor payload is 0x270 bytes")
 _Static_assert(__builtin_offsetof(RouteObject, option_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
 
 extern char lbl_802B3058[];
-extern MoonRender8010A834 field_moon_render_state;
+extern FldMoon2TaskMoonRender field_moon_render_state;
 extern RouteWarpMenuState party_route;
 extern f32 fog_near;
 extern f32 fog_far;
 extern s32 player_ship_placed;
-extern RouteGlobals8010A834* player_actor;
+extern FieldActor* player_actor;
 extern f32 view_near;
 extern f32 lbl_80349C70;
 
-extern void effect_quad_draw(s32 arg0, MoonRender8010A834* render);
-extern void effect_quad_init(MoonRender8010A834* render);
-extern void actor_node_pose_sample(Owner *, int, Vec *, Rotation *);
+extern void effect_quad_draw(s32 arg0, FldMoon2TaskMoonRender* render);
+extern void effect_quad_init(FldMoon2TaskMoonRender* render);
+extern void actor_node_pose_sample(Owner *, int, Vec3f *, Rotation *);
 extern void matrix_rotation_angles_yxz(int, Rotation *);
-extern s32 fade_layer_object_shown(RouteRecord8010A55C* record);
-extern void route_task_release(RouteTask8010A55C* task);
-extern s32 modifi_callback13(RouteTask8010A55C* task, RouteRecord8010A55C* src);
-extern void ship_route_select_pointer(RouteRecord8010A55C* record, s32 id);
-extern s32 script_actor_step(RouteRecord8010A55C* record);
-extern void script_handler_install(RouteRecord8010A55C* record, s32 id, void* callback);
-extern void actor_script_state_free(RouteRecord8010A55C* record);
-extern void actor_script_state_create(RouteTask8010A55C* task);
+extern s32 fade_layer_object_shown(FieldActor* record);
+extern void route_task_release(Modifi2HandlerTaskRouteTask* task);
+extern s32 modifi_callback13(Modifi2HandlerTaskRouteTask* task, FieldActor* src);
+extern void ship_route_select_pointer(FieldActor* record, s32 id);
+extern s32 script_actor_step(FieldActor* record);
+extern void script_handler_install(FieldActor* record, s32 id, void* callback);
+extern void actor_script_state_free(FieldActor* record);
+extern void actor_script_state_create(Modifi2HandlerTaskRouteTask* task);
 extern Owner *actor_script_target(Owner *root);
 extern Owner *actor_find_by_id(unsigned int id);
-extern void actor_apply_animation_offset(RouteRecord8010A55C* record);
+extern void actor_apply_animation_offset(FieldActor* record);
 extern void clip_planes_pop(void);
 extern void clip_planes_push(void);
 extern void draw_context_pop(s32 arg0);
-extern void draw_context_push(RenderContext8010A834* context);
-extern void draw_context_init_default(RenderContext8010A834* context);
+extern void draw_context_push(FldMoon2TaskRenderContext* context);
+extern void draw_context_init_default(FldMoon2TaskRenderContext* context);
 extern void debug_print_compiled_out(char* format, ...);
-extern void route_object_draw_animated_model(Record8010AE90 *record, s32 value, void *resource);
-extern unsigned short motion_sample_first_node(void *, Vec *, Rotation *, Vec *, float);
+extern void route_object_draw_animated_model(AttachedModelRouteTaskRecord *record, s32 value, void *resource);
+extern unsigned short motion_sample_first_node(void *, Vec3f *, Rotation *, Vec3f *, float);
 extern void collision_list_update_world(Pair *);
 extern void texture_cache_release_list(void* model, s32 value);
 extern void texture_cache_register_list(void* model);
@@ -364,23 +342,23 @@ extern void light_bank2_to_view_space(void);
 extern f32 angle_cosine_16bit(s32 angle);
 extern f32 angle_sine_16bit(s32 angle);
 extern f32 math_signed_sqrt(double value);
-extern void render_matrix_transform_point(int, Vec *, Vec *);
+extern void render_matrix_transform_point(int, Vec3f *, Vec3f *);
 extern void render_matrix_rotate_yxz(int, int, int, int);
 extern void render_matrix_set_identity(int);
 extern void render_matrix_pop(void);
 extern void render_matrix_push(void);
 extern void render_matrix_current_rotate_euler(Rotation *, int);
-extern void render_matrix_current_translate(Vec *);
+extern void render_matrix_current_translate(Vec3f *);
 extern void render_set_depth_test(s32 arg0, s32 arg1, s32 arg2);
 extern void view_set_near_far(f32 arg0, f32 arg1);
 
-void modifi2_handler_task(RouteTask8010A55C* task);
-void modifi_handler_task(RouteTask8010A740* task);
-void fld_moon2_task(RouteTask8010A834* task);
-s32 attached_model_copy_route_state(Obj8010AB60 *obj, Record8010AB60 *src);
-s32 motscpt_callback13(Obj8010ABD4 *obj, Record8010ABD4 *src);
+void modifi2_handler_task(Modifi2HandlerTaskRouteTask* task);
+void modifi_handler_task(ModifiHandlerTaskRouteTask* task);
+void fld_moon2_task(FldMoon2TaskRouteTask* task);
+s32 attached_model_copy_route_state(AttachedModelCopyRouteStateObj *obj, AttachedModelCopyRouteStateRecord *src);
+s32 motscpt_callback13(MotscptCallback13Obj *obj, MotscptCallback13Record *src);
 void attached_model_place(Owner *owner);
-void attached_model_route_task(Task8010AE90 *task);
+void attached_model_route_task(AttachedModelRouteTaskTask *task);
 void motscpt_route_task(RouteTask* task);
 void doorwall_handler_task(void* object);
 
@@ -390,9 +368,9 @@ void doorwall_handler_task(void* object);
  * "modifi2" handler (lbl_802E2888): script-driven route object that advances its
  * motion frame each tick and sets +0x198 when the motion wraps.
  */
-void modifi2_handler_task(RouteTask8010A55C* task) {
-    RouteRecord8010A55C* record;
-    RouteRecord8010A55C* initRecord;
+void modifi2_handler_task(Modifi2HandlerTaskRouteTask* task) {
+    FieldActor* record;
+    FieldActor* initRecord;
     s32 state;
     f32 zero;
 
@@ -408,10 +386,10 @@ void modifi2_handler_task(RouteTask8010A55C* task) {
         ship_route_select_pointer(record, 5);
         initRecord = task->record_24;
         zero = 0.0f;
-        initRecord->half_172 = 0;
-        initRecord->half_170 = 0;
-        initRecord->value_190 = zero;
-        initRecord->value_18C = zero;
+        initRecord->requested_animation_172 = 0;
+        initRecord->field_170 = 0;
+        initRecord->step_190 = zero;
+        initRecord->frame = zero;
         task->state_19 = 1;
         /* fall through */
     case 1:
@@ -421,30 +399,30 @@ void modifi2_handler_task(RouteTask8010A55C* task) {
         if (fade_layer_object_shown(record) == 1) {
             actor_apply_animation_offset(record);
         }
-        if (record->time_E8 != 0) {
+        if (record->current_E8 != 0) {
             zero = 0.0f;
-            record->value_18C += record->value_190;
+            record->frame += record->step_190;
             /* Negative rate: wrap forward by the frame count. */
-            if (zero > record->value_190) {
-                if (!(zero > record->value_18C)) {
+            if (zero > record->step_190) {
+                if (!(zero > record->frame)) {
                     break;
                 }
-                record->word_198 = 1;
+                record->mode_198_u32 = 1;
                 do {
-                    record->value_18C = (f32)((RouteTime8010A55C *)skies_host_address(record->time_E8))->frames_04 + record->value_18C;
-                } while (record->value_18C < zero);
+                    record->frame = (f32)((Modifi2HandlerTaskRouteTime *)skies_host_address(record->current_E8))->frames_04 + record->frame;
+                } while (record->frame < zero);
             } else {
                 /* Positive rate: end reached past the last frame (frames - 1.0). */
-                if (!(record->value_18C > (f32)((RouteTime8010A55C *)skies_host_address(record->time_E8))->frames_04 - 1.0f)) {
+                if (!(record->frame > (f32)((Modifi2HandlerTaskRouteTime *)skies_host_address(record->current_E8))->frames_04 - 1.0f)) {
                     break;
                 }
-                record->word_198 = 1;
-                if (record->value_18C >= (f32)((RouteTime8010A55C *)skies_host_address(record->time_E8))->frames_04) {
-                    record->value_18C = zero;
+                record->mode_198_u32 = 1;
+                if (record->frame >= (f32)((Modifi2HandlerTaskRouteTime *)skies_host_address(record->current_E8))->frames_04) {
+                    record->frame = zero;
                 }
             }
         } else {
-            record->word_198 = 1;
+            record->mode_198_u32 = 1;
         }
         break;
     case 2:
@@ -462,9 +440,9 @@ void modifi2_handler_task(RouteTask8010A55C* task) {
  * "modifi" handler (lbl_802E2888): the "modifi2" setup and step without the
  * motion frame advance.
  */
-void modifi_handler_task(RouteTask8010A740* task) {
-    RouteRecord8010A740* record;
-    RouteRecord8010A740* initRecord;
+void modifi_handler_task(ModifiHandlerTaskRouteTask* task) {
+    ModifiHandlerTaskRouteRecord* record;
+    ModifiHandlerTaskRouteRecord* initRecord;
     s32 state;
     f32 zero;
 
@@ -510,11 +488,11 @@ void modifi_handler_task(RouteTask8010A740* task) {
  * "fldMoon2" handler (lbl_802E2888): draw the shared quad field_moon_render_state as a moon
  * that rises and fades in as the player nears the option point.
  */
-void fld_moon2_task(RouteTask8010A834* task) {
-    RouteObject8010A834* route;
-    MoonRender8010A834* render;
-    MoonOption8010A834* option;
-    RenderContext8010A834 context;
+void fld_moon2_task(FldMoon2TaskRouteTask* task) {
+    FldMoon2TaskRouteObject* route;
+    FldMoon2TaskMoonRender* render;
+    FldMoon2TaskMoonOption* option;
+    FldMoon2TaskRenderContext context;
     f32 scaledDistance;
     f32 dx;
     f32 dz;
@@ -525,7 +503,7 @@ void fld_moon2_task(RouteTask8010A834* task) {
 
     route = task->route_24;
     render = &field_moon_render_state;
-    option = ((MoonOption8010A834 *)skies_host_address(((RouteGroup8010A834 *)skies_host_address(route->group_1C8))->option_10));
+    option = ((FldMoon2TaskMoonOption *)skies_host_address(((FldMoon2TaskRouteGroup *)skies_host_address(route->group_1C8))->option_10));
 
     if (player_actor == 0) {
         return;
@@ -540,7 +518,7 @@ void fld_moon2_task(RouteTask8010A834* task) {
         if (option->option_00 < 7) {
             debug_print_compiled_out(lbl_802B3058);
         }
-        texture_cache_register_list(((void *)skies_host_address(((RouteGroup8010A834 *)skies_host_address(route->group_1C8))->model_20)));
+        texture_cache_register_list(((void *)skies_host_address(((FldMoon2TaskRouteGroup *)skies_host_address(route->group_1C8))->model_20)));
         effect_quad_init(render);
         /* -20000.0f */
         task->value_20 = -20000.0f;
@@ -550,10 +528,10 @@ void fld_moon2_task(RouteTask8010A834* task) {
     case 1:
         render->angle_80 = option->angle_0C;
         render->angle_7C = option->angle_0C;
-        render->model_00 = ((void *)skies_host_address(((RouteGroup8010A834 *)skies_host_address(route->group_1C8))->model_20));
+        render->model_00 = ((void *)skies_host_address(((FldMoon2TaskRouteGroup *)skies_host_address(route->group_1C8))->model_20));
 
-        dx = option->x_04 - player_actor->x_38;
-        dz = option->z_08 - player_actor->z_40;
+        dx = option->x_04 - player_actor->position.x;
+        dz = option->z_08 - player_actor->position.z;
         /* Wrap across the world: x by 16800 beyond +-8400, z by 14400 beyond +-7200. */
         if (dx > 8400.0f) {
             dx -= 16800.0f;
@@ -577,10 +555,10 @@ void fld_moon2_task(RouteTask8010A834* task) {
         angle = (s32)(16384.0f * (option->distance_10 - distance) /
                       option->distance_10);
         render->y_68 = 2000.0f * angle_sine_16bit(angle);
-        render->x_64 = player_actor->x_38 +
+        render->x_64 = player_actor->position.x +
                        (option->scale_14 / option->distance_10) *
                            (dx * angle_cosine_16bit(angle));
-        render->z_6C = player_actor->z_40 +
+        render->z_6C = player_actor->position.z +
                        (option->scale_14 / option->distance_10) *
                            (dz * angle_cosine_16bit(angle));
 
@@ -615,8 +593,8 @@ void fld_moon2_task(RouteTask8010A834* task) {
         break;
 
     case 0xFF:
-        if (((RouteGroup8010A834 *)skies_host_address(route->group_1C8))->model_20 != 0) {
-            texture_cache_release_list(((void *)skies_host_address(((RouteGroup8010A834 *)skies_host_address(route->group_1C8))->model_20)), 0);
+        if (((FldMoon2TaskRouteGroup *)skies_host_address(route->group_1C8))->model_20 != 0) {
+            texture_cache_release_list(((void *)skies_host_address(((FldMoon2TaskRouteGroup *)skies_host_address(route->group_1C8))->model_20)), 0);
         }
         route_task_release(task);
         break;
@@ -636,7 +614,7 @@ void fld_moon2_task(RouteTask8010A834* task) {
  * Side effects: writes the record.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 attached_model_copy_route_state(Obj8010AB60 *obj, Record8010AB60 *src) {
+s32 attached_model_copy_route_state(AttachedModelCopyRouteStateObj *obj, AttachedModelCopyRouteStateRecord *src) {
     obj->record_24->value_18c = src->value_18c;
     obj->record_24->value_190 = src->value_190;
     obj->record_24->word_e8 = src->word_e8;
@@ -655,7 +633,7 @@ s32 attached_model_copy_route_state(Obj8010AB60 *obj, Record8010AB60 *src) {
  * Route callback 13 installed by motscpt_route_task ("motscpt"): copy the motion frame,
  * rate and motion pointer from src (same body as modifi_callback13).
  */
-s32 motscpt_callback13(Obj8010ABD4 *obj, Record8010ABD4 *src) {
+s32 motscpt_callback13(MotscptCallback13Obj *obj, MotscptCallback13Record *src) {
     obj->record_24->value_18c = src->value_18c;
     obj->record_24->value_190 = src->value_190;
     obj->record_24->word_e8 = src->word_e8;
@@ -685,7 +663,7 @@ s32 motscpt_callback13(Obj8010ABD4 *obj, Record8010ABD4 *src) {
  * actor's own position and rotation.
  */
 
-static inline void copy_vector(Vec *to, const Vec *from)
+static inline void copy_vector(Vec3f *to, const Vec3f *from)
 {
     float y, x, z;
 
@@ -699,14 +677,14 @@ static inline void copy_vector(Vec *to, const Vec *from)
 
 void attached_model_place(Owner *owner)
 {
-    Vec position, scale, saved_position;
+    Vec3f position, scale, saved_position;
     Rotation rotation;
-    Vec saved_rotation;
+    Vec3f saved_rotation;
     /* The snapshots are accessed through pointers, which keeps them on the stack. */
-    Vec *saved_position_view = &saved_position;
-    Vec *saved_rotation_view = &saved_rotation;
-    Vec origin = {0.0f, 0.0f, 0.0f};
-    Vec attachment_position;
+    Vec3f *saved_position_view = &saved_position;
+    Vec3f *saved_rotation_view = &saved_rotation;
+    Vec3f origin = {0.0f, 0.0f, 0.0f};
+    Vec3f attachment_position;
     Rotation attachment_rotation;
     Attachment *attachment = (Attachment *)HOST(owner->attachment);
     Owner *parent;
@@ -760,8 +738,8 @@ void attached_model_place(Owner *owner)
         matrix_rotation_angles_yxz(0, &rotation);
         render_matrix_pop();
     }
-    copy_vector((Vec *)HOST(PAIR_8010AC00(owner)->position), &position);
-    copy_vector((Vec *)HOST(PAIR_8010AC00(owner)->rotation), &rotation.vector);
+    copy_vector((Vec3f *)HOST(PAIR_8010AC00(owner)->position), &position);
+    copy_vector((Vec3f *)HOST(PAIR_8010AC00(owner)->rotation), &rotation.vector);
     collision_list_update_world(PAIR_8010AC00(owner));
     copy_vector(&owner->position, saved_position_view);
     copy_vector(&owner->rotation.vector, saved_rotation_view);
@@ -769,7 +747,7 @@ void attached_model_place(Owner *owner)
 
 /* --- 0x8010AE90: route task for an attached model --- */
 
-#define PAIR_8010AE90(record) ((Pair8010AE90 *)HOST((record)->pair_1BC))
+#define PAIR_8010AE90(record) ((AttachedModelRouteTaskPair *)HOST((record)->pair_1BC))
 
 /*
  * Departure from the decomp: the
@@ -803,10 +781,10 @@ void attached_model_place(Owner *owner)
  * session past the scene: it matches Dolphin at frames 3,000 to 8,400.
  */
 
-void attached_model_route_task(Task8010AE90 *task) {
-    Record8010AE90 *initRecord;
-    Record8010AE90 *record;
-    Model8010AE90 *model;
+void attached_model_route_task(AttachedModelRouteTaskTask *task) {
+    AttachedModelRouteTaskRecord *initRecord;
+    AttachedModelRouteTaskRecord *record;
+    AttachedModelRouteTaskModel *model;
     float zero;
     float x;
     float y;
@@ -851,7 +829,7 @@ void attached_model_route_task(Task8010AE90 *task) {
             break;
         }
         if (fade_layer_object_shown(record) == 1) {
-            model = (Model8010AE90 *)HOST(record->model_100);
+            model = (AttachedModelRouteTaskModel *)HOST(record->model_100);
             if (model != 0) {
                 route_object_draw_animated_model(record, 0, (void *)(__UINTPTR_TYPE__)model->value_04);
             } else {
@@ -865,8 +843,8 @@ void attached_model_route_task(Task8010AE90 *task) {
     case 2:
     case 0xFF:
         actor_script_state_free(record);
-        model = (Model8010AE90 *)HOST(record->model_100);
-        if (model != 0 && ((ModelInner8010AE90 *)HOST(model->inner_00))->value_08 != 0) {
+        model = (AttachedModelRouteTaskModel *)HOST(record->model_100);
+        if (model != 0 && ((AttachedModelRouteTaskModelInner *)HOST(model->inner_00))->value_08 != 0) {
             texture_cache_release_list(model, 0);
         }
         route_task_release(task);

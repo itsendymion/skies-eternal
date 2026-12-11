@@ -389,6 +389,15 @@ triggers. The overview camera (`fn_80014474`) frames everyone from their extents
 picks its angle at random, from the same random numbers the battle uses for damage,
 which is why a camera difference can change a fight.
 
+A character the camera comes close to thins out and vanishes instead of filling the view.
+Each character's state holds a fade (+0x164): 0 draws it in full, -1 not at all, and the
+draw (`fn_80018B80`) takes it every frame. The camera actions call `fn_80011208` with the
+one or two characters the shot is about, and it sets everyone else's fade from the
+distance to the camera's eye: nothing beyond the character's radius (11.25 units, 22.5 for
+the large ones) plus 7.5 units, then down to -1 three times as fast as the distance
+closes. `fn_80011400` and `fn_80011394` put one character or all of them back to 0. Read
+from the code (2026-12-10); not yet watched in a run.
+
 In boss fights a music task watches everyone's HP and moves the music between even,
 danger and winning ([audio.md](audio.md)).
 

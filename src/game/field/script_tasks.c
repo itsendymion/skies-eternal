@@ -3,6 +3,7 @@
  */
 
 #include "guest.h"
+#include "field_script_state.h"
 
 typedef unsigned char u8;
 typedef signed int s32;
@@ -12,44 +13,34 @@ typedef signed short s16;
 typedef unsigned short u16;
 typedef signed char s8;
 
-typedef struct Fn80210338Global {
+typedef struct ScriptFadeOverlayDrawGlobal {
     u8 pad_0000[0xC5C];
     s32 enabled;
     u32 flags;
     float value;
-} Fn80210338Global;
+} ScriptFadeOverlayDrawGlobal;
 
-typedef struct Fn80210390Record {
+typedef struct ScriptFadeQuadDrawRecord {
     f32 first;
     f32 second;
     f32 depth;
     u32 flags;
-} Fn80210390Record;
+} ScriptFadeQuadDrawRecord;
 
-typedef struct Fn80210450Entry {
+typedef struct ScriptEntrySelectNameEntry {
     u32 packedOffset;
     char name[0x10];
-} Fn80210450Entry;
+} ScriptEntrySelectNameEntry;
 
-typedef struct Fn80210450Global {
+typedef struct ScriptEntryTestNumberGlobal {
     GuestPtr base;
     GuestPtr selected;
     u8 pad_0008[0x818];
     GuestPtr entries;
     u32 entryCount;
-    u8 pad_0828[0x104C];
-    s32 initialized;
-} Fn80210450Global;
+} ScriptEntryTestNumberGlobal;
 
-typedef struct Fn8021067CGlobal {
-    GuestPtr base;
-    GuestPtr selected;
-    u8 pad_0008[0x818];
-    GuestPtr entries;
-    u32 entryCount;
-} Fn8021067CGlobal;
-
-typedef struct Fn802107A4Object {
+typedef struct ScriptObjectPostTag0dObject {
     u32 field_00;
     u8 pad_04[4];
     u16 field_08;
@@ -59,9 +50,9 @@ typedef struct Fn802107A4Object {
     u8 pad_14[4];
     u16 identifier;
     u8 pad_1A[0x2A];
-} Fn802107A4Object;
+} ScriptObjectPostTag0dObject;
 
-typedef struct Fn802107A4Destination {
+typedef struct ScriptObjectPostTag0dDestination {
     u8 pad_00[8];
     u32 handle;
     GuestPtr object_0C;
@@ -71,14 +62,9 @@ typedef struct Fn802107A4Destination {
     u32 taggedId;
     GuestPtr object_2C;
     GuestPtr object_30;
-} Fn802107A4Destination;
+} ScriptObjectPostTag0dDestination;
 
-typedef struct Fn802107A4Global {
-    u8 pad_00[8];
-    s16 nextId;
-} Fn802107A4Global;
-
-typedef struct Fn80210860Object {
+typedef struct ScriptSlotObjectPostObject {
     u32 field_00;
     u8 pad_04[4];
     u16 field_08;
@@ -90,7 +76,7 @@ typedef struct Fn80210860Object {
     u8 pad_1A[2];
     u32 slot;
     u8 pad_20[0x24];
-} Fn80210860Object;
+} ScriptSlotObjectPostObject;
 
 typedef struct ScptTaskRecord {
     s32 active;
@@ -105,13 +91,6 @@ typedef struct ScptTaskRecord {
     u8 pad_2C[4];
     GuestPtr object;
 } ScptTaskRecord;
-
-typedef struct ScptTaskGlobal {
-    u8 pad_00[0x0A];
-    s16 activeCount;
-    u8 pad_0C[4];
-    GuestPtr records;
-} ScptTaskGlobal;
 
 typedef struct ScptTaskCallbackEntry {
     u32 flags;
@@ -140,26 +119,21 @@ typedef struct ScptTaskLookup {
     ScptEntity *entity;
 } ScptTaskLookup;
 
-typedef struct Fn80210CE4Record {
+typedef struct ScriptTasksDestroyBulkRecord {
     s32 active;
     u8 pad_04[0x14];
     u32 callbackIndex;
     u8 pad_1C[0x18];
-} Fn80210CE4Record;
+} ScriptTasksDestroyBulkRecord;
 
-typedef struct Fn80210CE4Global {
-    u8 pad_00[0x10];
-    GuestPtr records;
-} Fn80210CE4Global;
-
-typedef struct Fn80210CE4CallbackEntry {
+typedef struct ScriptTasksDestroyBulkCallbackEntry {
     u32 flags;
     u16 kind;
     u8 pad_06[2];
     void *handler;
-} Fn80210CE4CallbackEntry;
+} ScriptTasksDestroyBulkCallbackEntry;
 
-typedef struct Fn80210D7CRecord {
+typedef struct ScriptTaskDestructByIdRecord {
     s32 active;
     u8 pad_04[0x1C];
     u32 type;
@@ -167,9 +141,9 @@ typedef struct Fn80210D7CRecord {
     u32 value;
     u8 pad_2C[4];
     GuestPtr object;
-} Fn80210D7CRecord;
+} ScriptTaskDestructByIdRecord;
 
-typedef struct Fn80210EA4Record {
+typedef struct ScriptTasksDestroyKindRecord {
     s32 active;
     u8 pad_04[0x14];
     u32 callbackIndex;
@@ -177,19 +151,19 @@ typedef struct Fn80210EA4Record {
     u32 type;
     u32 identifier;
     u8 pad_28[0x0C];
-} Fn80210EA4Record;
+} ScriptTasksDestroyKindRecord;
 
-typedef struct Fn80210EA4Lookup {
+typedef struct ScriptTasksDestroyKindLookup {
     u8 pad_00[0x24];
     void *entity;
-} Fn80210EA4Lookup;
+} ScriptTasksDestroyKindLookup;
 
-typedef struct Fn80210F74Object {
+typedef struct ScriptTaskRecordInsertObject {
     u32 field_00;
     u32 recordIndex;
-} Fn80210F74Object;
+} ScriptTaskRecordInsertObject;
 
-typedef struct Fn80210F74Record {
+typedef struct ScriptTaskRecordInsertRecord {
     s32 active;
     u32 field_04;
     u32 field_08;
@@ -203,17 +177,17 @@ typedef struct Fn80210F74Record {
     u32 field_28;
     u32 field_2C;
     u32 field_30;
-} Fn80210F74Record;
+} ScriptTaskRecordInsertRecord;
 
-typedef struct Fn80211058Object {
+typedef struct ScriptCommandPostObjectObject {
     u8 pad_00[8];
     u16 field_08;
     u8 pad_0A[2];
     u32 field_0C;
     u32 field_10;
-} Fn80211058Object;
+} ScriptCommandPostObjectObject;
 
-typedef struct Fn80211058Destination {
+typedef struct ScriptCommandPostObjectDestination {
     u8 pad_00[8];
     u32 handle;
     GuestPtr object_0C;
@@ -223,11 +197,11 @@ typedef struct Fn80211058Destination {
     u32 taggedId;
     GuestPtr object_2C;
     u8 pad_30[4];
-} Fn80211058Destination;
+} ScriptCommandPostObjectDestination;
 
 typedef struct Fn802110E8Object Fn802110E8Object;
 
-typedef struct Fn80211298Record {
+typedef struct ScriptCommandParseRecord {
     s32 active;
     s32 flags;
     u32 field_08;
@@ -242,27 +216,18 @@ typedef struct Fn80211298Record {
     u32 field_28;
     u32 field_2C;
     u32 field_30;
-} Fn80211298Record;
+} ScriptCommandParseRecord;
 
-typedef s16 (*Fn80211298Decoder)(s32 mode, Fn80211298Record *record);
+typedef s16 (*Fn80211298Decoder)(s32 mode, ScriptCommandParseRecord *record);
 
-typedef struct Fn80211298Descriptor {
+typedef struct ScriptCommandParseDescriptor {
     s32 flags;
     u16 field_04;
     u16 field_06;
     Fn80211298Decoder decode;
-} Fn80211298Descriptor;
-
-typedef struct Fn80211298Global {
-    u8 unknown_00[0xA];
-    s16 recordCount;
-    u8 unknown_0C[4];
-    GuestPtr records;
-} Fn80211298Global;
+} ScriptCommandParseDescriptor;
 
 typedef struct Entry { s32 value_0; GuestPtr payload_4; } Entry;
-
-typedef struct Globals { u8 pad_0[0x14]; GuestPtr entries_14; } Globals;
 
 typedef struct TrackKey {
     f32 x0, y0, z0;
@@ -284,19 +249,19 @@ typedef struct TrackGlobals {
     f32 fixedStart[7][3];
 } TrackGlobals;
 
-typedef struct Fn80211D90Key {
+typedef struct ScriptRumbleAdvanceKey {
     u8 first_00;
     s8 second_01;
     u16 duration_02;
-} Fn80211D90Key;
+} ScriptRumbleAdvanceKey;
 
-typedef struct Fn80211D90Target {
+typedef struct ScriptRumbleAdvanceTarget {
     u8 pad_00[0x02];
     u8 first_02;
     u8 second_03;
-} Fn80211D90Target;
+} ScriptRumbleAdvanceTarget;
 
-typedef struct Fn80211D90State {
+typedef struct ScriptRumbleAdvanceState {
     u8 pad_000[0x828];
     s32 handle_828;
     s32 status_82C;
@@ -307,15 +272,14 @@ typedef struct Fn80211D90State {
     u16 step_842;
     u32 loops_844;
     u8 keys_848[0x400];
-    Fn80211D90Target target_C48;
-} Fn80211D90State;
+    ScriptRumbleAdvanceTarget target_C48;
+} ScriptRumbleAdvanceState;
 
-_Static_assert(sizeof(Fn80210450Entry) == 0x14, "an entry is 0x14 bytes");
-_Static_assert(sizeof(Fn80210450Global) == 0x1878, "the guard word is field_script_state+0x1874");
-_Static_assert(sizeof(Fn8021067CGlobal) == 0x828, "the entry count is field_script_state+0x824");
-_Static_assert(sizeof(Fn802107A4Object) == 0x44, "the posted object is 0x44 bytes");
-_Static_assert(sizeof(Fn802107A4Destination) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn80210860Object) == 0x44, "the posted object is 0x44 bytes");
+_Static_assert(sizeof(ScriptEntrySelectNameEntry) == 0x14, "an entry is 0x14 bytes");
+_Static_assert(sizeof(ScriptEntryTestNumberGlobal) == 0x828, "the entry count is field_script_state+0x824");
+_Static_assert(sizeof(ScriptObjectPostTag0dObject) == 0x44, "the posted object is 0x44 bytes");
+_Static_assert(sizeof(ScriptObjectPostTag0dDestination) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptSlotObjectPostObject) == 0x44, "the posted object is 0x44 bytes");
 _Static_assert(sizeof(ScptTaskRecord) == 0x34, "a task record is 0x34 bytes");
 _Static_assert(sizeof(ScptTaskTarget) <= 0x270, "the actor payload is 0x270 bytes");
 _Static_assert(__builtin_offsetof(ScptTaskLink, target) == 0x08, "script state target is retail +0x08");
@@ -325,22 +289,21 @@ _Static_assert(sizeof(ScptEntity) <= 0x270, "the actor payload is 0x270 bytes");
 _Static_assert(__builtin_offsetof(ScptTaskTarget, state) == 0x168, "actor +0x168 keeps its retail offset");
 _Static_assert(__builtin_offsetof(ScptTaskLink, target) == 0x08, "script state target actor is retail +0x08");
 _Static_assert(__builtin_offsetof(ScptTaskLookup, entity) == 0x28, "task slot 0 is host +0x28 (task.h)");
-_Static_assert(sizeof(Fn80210CE4Record) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn80210D7CRecord) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn80210EA4Record) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn80210F74Record) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn80211058Destination) == 0x34, "a task record is 0x34 bytes");
-_Static_assert(sizeof(Fn80211298Record) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptTasksDestroyBulkRecord) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptTaskDestructByIdRecord) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptTasksDestroyKindRecord) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptTaskRecordInsertRecord) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptCommandPostObjectDestination) == 0x34, "a task record is 0x34 bytes");
+_Static_assert(sizeof(ScriptCommandParseRecord) == 0x34, "a task record is 0x34 bytes");
 _Static_assert(sizeof(Entry) == 8, "a lazy entry is 8 bytes");
-_Static_assert(sizeof(Globals) == 0x18, "the lazy buffer is field_script_state+0x14");
-_Static_assert(sizeof(Fn80211D90State) == 0xC4C, "the rumble target is field_script_state+0xC48");
+_Static_assert(sizeof(ScriptRumbleAdvanceState) == 0xC4C, "the rumble target is field_script_state+0xC48");
 
 extern char lbl_802D6670[];
 extern char lbl_802D6694[];
 extern char lbl_802D66B0[];
 extern char lbl_802D66E4[];
 extern ScptTaskCallbackEntry script_opcode_table[];
-extern Fn802107A4Global field_script_state;
+extern FieldScriptState field_script_state;
 extern ScptEntity *player_actor;
 extern const char lbl_8034C2D4[];
 
@@ -349,7 +312,7 @@ extern int field_message_post(u32 type, u32 identifier, u32 taggedId, u32 object
 extern ScptTaskLookup *field_index_spawned_object(u32 identifier);
 extern void *actor_find_by_id(u32 id);
 extern void rumble_stop_and_clear(s32 handle);
-extern void rumble_apply_packet(s32 handle, Fn80211D90Target *target);
+extern void rumble_apply_packet(s32 handle, ScriptRumbleAdvanceTarget *target);
 extern void scene_light_set_numbered(s32 track, s32 identifier, f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, f32 x2, f32 y2);
 extern void scene_light_set_directional(s32 identifier, f32 first, f32 second, f32 third, f32 fourth, f32 fifth, f32 sixth);
 extern void scene_light_set_colour(s32 identifier, f32 first, f32 second, f32 third);
@@ -364,7 +327,7 @@ extern s16 script_slot_reserve(u32 identifier);
 extern s32 fn_8025CB24(char *destination, const char *format, ...);
 extern s32 game_rand(void);
 extern s32 fn_8025EF88(const char *left, const char *right);
-extern void primitive_draw_coloured_strip_2d(Fn80210390Record *records, s32 count);
+extern void primitive_draw_coloured_strip_2d(ScriptFadeQuadDrawRecord *records, s32 count);
 extern void primitive_end_coloured_strip_2d(void);
 extern void primitive_begin_coloured_strip_2d(s32 value);
 extern void render_set_blend_side(s32 index, s32 value);
@@ -377,16 +340,16 @@ void *script_entry_select_number(u32 value);
 extern void skies_quick_door_entry(unsigned int number);
 extern void skies_event_entry(unsigned int number);
 s32 script_entry_test_number(u32 value);
-Fn802107A4Object *script_object_post_tag0d(Fn802107A4Destination *destination, u32 identifier);
-Fn80210860Object *script_slot_object_post(Fn802107A4Destination *destination, u32 identifier);
+ScriptObjectPostTag0dObject *script_object_post_tag0d(ScriptObjectPostTag0dDestination *destination, u32 identifier);
+ScriptSlotObjectPostObject *script_slot_object_post(ScriptObjectPostTag0dDestination *destination, u32 identifier);
 void script_task_destruct_detach(s32 index, ScptEntity *owner);
 void script_task_destruct(s32 index);
 void script_tasks_destroy_bulk(void *unused);
 void script_task_destruct_by_id(u32 identifier);
 void script_tasks_destroy_kind(u32 identifier, s32 kind);
-int script_task_record_insert(Fn80210F74Record *source);
-void script_command_post_object(Fn80211058Destination *destination, u32 type, u32 identifier, u32 tag, u32 instance, Fn80211058Object *object);
-void script_command_post_object_unlinked(Fn80211058Destination *destination, u32 type, u32 identifier, u32 tag, u32 instance, Fn802110E8Object *object);
+int script_task_record_insert(ScriptTaskRecordInsertRecord *source);
+void script_command_post_object(ScriptCommandPostObjectDestination *destination, u32 type, u32 identifier, u32 tag, u32 instance, ScriptCommandPostObjectObject *object);
+void script_command_post_object_unlinked(ScriptCommandPostObjectDestination *destination, u32 type, u32 identifier, u32 tag, u32 instance, Fn802110E8Object *object);
 int script_task_uses_callback(u32 callbackIndex);
 s32 script_command_parse(GuestPtr *cursor, s32 continueParsing);
 s32 script_call_queue_deferred(s32 value, void *payload);
@@ -406,9 +369,9 @@ void script_rumble_advance(void);
  */
 void script_fade_overlay_draw(void)
 {
-    if ((*(Fn80210338Global *)&field_script_state).enabled != 0 &&
-        ((*(Fn80210338Global *)&field_script_state).flags & 0xFF000000) != 0) {
-        script_fade_quad_draw(&(*(Fn80210338Global *)&field_script_state).flags, (*(Fn80210338Global *)&field_script_state).value,
+    if ((*(ScriptFadeOverlayDrawGlobal *)&field_script_state).enabled != 0 &&
+        ((*(ScriptFadeOverlayDrawGlobal *)&field_script_state).flags & 0xFF000000) != 0) {
+        script_fade_quad_draw(&(*(ScriptFadeOverlayDrawGlobal *)&field_script_state).flags, (*(ScriptFadeOverlayDrawGlobal *)&field_script_state).value,
                     0.0f, 640.0f, 0.0f,
                     480.0f);
     }
@@ -429,7 +392,7 @@ void script_fade_overlay_draw(void)
 void script_fade_quad_draw(u32 *flags, f32 value, f32 first0, f32 first1,
                  f32 second0, f32 second1)
 {
-    Fn80210390Record records[4];
+    ScriptFadeQuadDrawRecord records[4];
     f32 depth = screen_depth_map_range(value);
 
     records[0].first = first0;
@@ -487,19 +450,19 @@ static inline void *FindEntry(const char *name)
     nameLength = strlen(name);
     index = 0;
     byteOffset = index;
-    while (index < (*(Fn80210450Global *)&field_script_state).entryCount) {
+    while (index < (*(FieldScriptState *)&field_script_state).entryCount) {
         if (fn_8025EF88(name,
-                        (char *)HOST((*(Fn80210450Global *)&field_script_state).entries) + byteOffset + 4) == 0) {
+                        (char *)HOST((*(FieldScriptState *)&field_script_state).entries) + byteOffset + 4) == 0) {
             s32 entryLength =
-                strlen((char *)HOST((*(Fn80210450Global *)&field_script_state).entries) + byteOffset + 4);
+                strlen((char *)HOST((*(FieldScriptState *)&field_script_state).entries) + byteOffset + 4);
 
             if (entryLength == nameLength) {
-                return (u8 *)HOST((*(Fn80210450Global *)&field_script_state).base) +
-                       (((Fn80210450Entry *)HOST((*(Fn80210450Global *)&field_script_state).entries))[index].packedOffset &
+                return (u8 *)HOST((*(FieldScriptState *)&field_script_state).base) +
+                       (((ScriptEntrySelectNameEntry *)HOST((*(FieldScriptState *)&field_script_state).entries))[index].packedOffset &
                         0xFFFFFFFC);
             }
         }
-        byteOffset += sizeof(Fn80210450Entry);
+        byteOffset += sizeof(ScriptEntrySelectNameEntry);
         index++;
     }
 
@@ -510,17 +473,17 @@ void *script_entry_select_name(const char *name)
 {
     void *result;
 
-    if ((*(Fn80210450Global *)&field_script_state).initialized == 1) {
+    if ((*(FieldScriptState *)&field_script_state).initialized_s32 == 1) {
         return 0;
     }
 
-    (*(Fn80210450Global *)&field_script_state).initialized = 1;
+    (*(FieldScriptState *)&field_script_state).initialized_s32 = 1;
     result = FindEntry(name);
     if (result == 0) {
         return 0;
     }
 
-    (*(Fn80210450Global *)&field_script_state).selected = GUEST(result);
+    (*(FieldScriptState *)&field_script_state).selected = GUEST(result);
     return result;
 }
 
@@ -561,18 +524,18 @@ void *script_entry_select_number(u32 value)
     char name[0x18];
     void *result;
 
-    if ((*(Fn80210450Global *)&field_script_state).initialized == 1) {
+    if ((*(FieldScriptState *)&field_script_state).initialized_s32 == 1) {
         return 0;
     }
 
     fn_8025CB24(name, lbl_8034C2D4, value);
-    (*(Fn80210450Global *)&field_script_state).initialized = 1;
+    (*(FieldScriptState *)&field_script_state).initialized_s32 = 1;
     result = FindEntry(name);
     if (result == 0) {
         return 0;
     }
 
-    (*(Fn80210450Global *)&field_script_state).selected = GUEST(result);
+    (*(FieldScriptState *)&field_script_state).selected = GUEST(result);
     skies_quick_door_entry(value); /* skies: --quick-doors (src/features/quickmove) */
     skies_event_entry(value); /* skies: --trace-events and the pilot (src/devtools/events.c) */
     return result;
@@ -639,11 +602,11 @@ s32 script_entry_test_number(u32 value)
  * object.
  */
 
-Fn802107A4Object *script_object_post_tag0d(Fn802107A4Destination *destination,
+ScriptObjectPostTag0dObject *script_object_post_tag0d(ScriptObjectPostTag0dDestination *destination,
                               u32 identifier)
 {
     u32 taggedId;
-    Fn802107A4Object *object;
+    ScriptObjectPostTag0dObject *object;
 
     object = arena_allocate_counted_list0(1, 0x44);
 
@@ -654,7 +617,7 @@ Fn802107A4Object *script_object_post_tag0d(Fn802107A4Destination *destination,
     destination->object_30 = GUEST(object);
     object->identifier = identifier;
     object->field_00 = 0;
-    taggedId = (u16)field_script_state.nextId | 0x000D0000;
+    taggedId = (u16)field_script_state.next_id | 0x000D0000;
     object->field_08 = 0;
     object->field_0C = 0;
     object->field_10 = 0;
@@ -666,7 +629,7 @@ Fn802107A4Object *script_object_post_tag0d(Fn802107A4Destination *destination,
     destination->taggedId = taggedId;
     destination->object_2C = GUEST(object);
     destination->object_0C = GUEST(object);
-    field_script_state.nextId++;
+    field_script_state.next_id++;
     return object;
 }
 
@@ -695,10 +658,10 @@ Fn802107A4Object *script_object_post_tag0d(Fn802107A4Destination *destination,
  * instance counter; with neither it logs and returns the partly set-up object.
  */
 
-Fn80210860Object *script_slot_object_post(Fn802107A4Destination *destination,
+ScriptSlotObjectPostObject *script_slot_object_post(ScriptObjectPostTag0dDestination *destination,
                               u32 identifier)
 {
-    Fn80210860Object *object;
+    ScriptSlotObjectPostObject *object;
     u32 taggedId;
     s32 slot;
 
@@ -713,7 +676,7 @@ Fn80210860Object *script_slot_object_post(Fn802107A4Destination *destination,
                 debug_print_compiled_out(lbl_802D6670, identifier);
             }
             object->slot = (u16)slot;
-            taggedId = (u16)field_script_state.nextId | 0x00020000;
+            taggedId = (u16)field_script_state.next_id | 0x00020000;
             object->field_08 = 0;
             object->field_0C = 0;
             object->field_10 = 0;
@@ -724,12 +687,12 @@ Fn80210860Object *script_slot_object_post(Fn802107A4Destination *destination,
             destination->taggedId = taggedId;
             destination->object_2C = GUEST(object);
             destination->object_0C = GUEST(object);
-            field_script_state.nextId++;
+            field_script_state.next_id++;
         } else {
             slot = script_slot_find_by_id(identifier);
             if (slot != -1) {
                 object->slot = (u16)slot;
-                taggedId = (u16)field_script_state.nextId | 0x00020000;
+                taggedId = (u16)field_script_state.next_id | 0x00020000;
                 object->field_08 = 0;
                 object->field_0C = 0;
                 object->field_10 = 0;
@@ -740,7 +703,7 @@ Fn80210860Object *script_slot_object_post(Fn802107A4Destination *destination,
                 destination->taggedId = taggedId;
                 destination->object_2C = GUEST(object);
                 destination->object_0C = GUEST(object);
-                field_script_state.nextId++;
+                field_script_state.next_id++;
             } else {
                 debug_print_compiled_out(lbl_802D6694);
             }
@@ -781,7 +744,7 @@ static inline void DestructRecord(int index_wide)
 {
     u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     if (index < 0x100) {
-        ScptTaskRecord *record = &((ScptTaskRecord *)HOST((*(ScptTaskGlobal *)&field_script_state).records))[index];
+        ScptTaskRecord *record = &((ScptTaskRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index];
 
         if (record->type != 0 || record->value != 0) {
             field_record_remove(record->type, record->identifier, record->value);
@@ -793,8 +756,8 @@ static inline void DestructRecord(int index_wide)
             arena_free_list0(HOST(record->object));
             record->object = 0;
         }
-        if ((*(ScptTaskGlobal *)&field_script_state).activeCount >= 1) {
-            (*(ScptTaskGlobal *)&field_script_state).activeCount--;
+        if ((*(FieldScriptState *)&field_script_state).mode_0A >= 1) {
+            (*(FieldScriptState *)&field_script_state).mode_0A--;
         }
     } else {
         debug_print_compiled_out(lbl_802D66B0, index);
@@ -804,11 +767,11 @@ static inline void DestructRecord(int index_wide)
 /* Send message 8 to the task, detach the owner's target, release the slot. */
 void script_task_destruct_detach(s32 index, ScptEntity *owner)
 {
-    if (script_opcode_table[((ScptTaskRecord *)HOST((*(ScptTaskGlobal *)&field_script_state).records))[index].callbackIndex]
-            .handler(8, &((ScptTaskRecord *)HOST((*(ScptTaskGlobal *)&field_script_state).records))[index]) != 1) {
+    if (script_opcode_table[((ScptTaskRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index].callbackIndex]
+            .handler(8, &((ScptTaskRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index]) != 1) {
         return;
     }
-    if (((ScptTaskRecord *)HOST((*(ScptTaskGlobal *)&field_script_state).records))[index].mode == 1 && owner != 0 &&
+    if (((ScptTaskRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index].mode == 1 && owner != 0 &&
         owner->link != 0 && LINK(owner)->target != 0) {
         ((ScptTaskTarget *)HOST(LINK(owner)->target))->state = 0;
     }
@@ -850,20 +813,20 @@ void script_task_destruct(s32 index)
     ScptEntity *entity;
     ScptTaskLookup *lookup;
 
-    if (script_opcode_table[((ScptTaskRecord *)HOST((*(ScptTaskGlobal *)&field_script_state).records))[index].callbackIndex]
-            .handler(8, &((ScptTaskRecord *)HOST((*(ScptTaskGlobal *)&field_script_state).records))[index]) != 1) {
+    if (script_opcode_table[((ScptTaskRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index].callbackIndex]
+            .handler(8, &((ScptTaskRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index]) != 1) {
         return;
     }
-    if (((ScptTaskRecord *)HOST((*(ScptTaskGlobal *)&field_script_state).records))[index].mode == 1) {
-        if ((u16)((ScptTaskRecord *)HOST((*(ScptTaskGlobal *)&field_script_state).records))[index].identifier == 0xFFFF) {
+    if (((ScptTaskRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index].mode == 1) {
+        if ((u16)((ScptTaskRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index].identifier == 0xFFFF) {
             entity = player_actor;
         } else {
-            lookup = field_index_spawned_object(((ScptTaskRecord *)HOST((*(ScptTaskGlobal *)&field_script_state).records))[index].identifier);
+            lookup = field_index_spawned_object(((ScptTaskRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index].identifier);
             if (lookup != 0) {
                 entity = lookup->entity;
             } else {
                 debug_print_compiled_out(lbl_802D66E4,
-                            ((ScptTaskRecord *)HOST((*(ScptTaskGlobal *)&field_script_state).records))[index].identifier);
+                            ((ScptTaskRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index].identifier);
             }
         }
         if (entity != 0 && entity->link != 0 &&
@@ -898,15 +861,15 @@ void script_tasks_destroy_bulk(void *unused)
     byteOffset = 0;
     index = 0;
     do {
-        Fn80210CE4Record *record =
-            (Fn80210CE4Record *)((u8 *)HOST((*(Fn80210CE4Global *)&field_script_state).records) + byteOffset);
+        ScriptTasksDestroyBulkRecord *record =
+            (ScriptTasksDestroyBulkRecord *)((u8 *)HOST((*(FieldScriptState *)&field_script_state).records) + byteOffset);
 
         if (record->active == 1 &&
-            ((Fn80210CE4CallbackEntry *)&script_opcode_table)[record->callbackIndex].kind == 0xFFFE) {
+            ((ScriptTasksDestroyBulkCallbackEntry *)&script_opcode_table)[record->callbackIndex].kind == 0xFFFE) {
             script_task_destruct(index);
         }
         index++;
-        byteOffset += sizeof(Fn80210CE4Record);
+        byteOffset += sizeof(ScriptTasksDestroyBulkRecord);
     } while (index < 0x180);
 }
 
@@ -935,7 +898,7 @@ static inline void DestructRecord_80210D7C(int index_wide)
 {
     u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     if (index < 0x100) {
-        Fn80210D7CRecord *record = &((Fn80210D7CRecord *)HOST((*(ScptTaskGlobal *)&field_script_state).records))[index];
+        ScriptTaskDestructByIdRecord *record = &((ScriptTaskDestructByIdRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index];
 
         if (record->type != 0 || record->value != 0) {
             field_record_remove(record->type, record->identifier, record->value);
@@ -947,8 +910,8 @@ static inline void DestructRecord_80210D7C(int index_wide)
             arena_free_list0(HOST(record->object));
             record->object = 0;
         }
-        if ((*(ScptTaskGlobal *)&field_script_state).activeCount >= 1) {
-            (*(ScptTaskGlobal *)&field_script_state).activeCount--;
+        if ((*(FieldScriptState *)&field_script_state).mode_0A >= 1) {
+            (*(FieldScriptState *)&field_script_state).mode_0A--;
         }
     } else {
         debug_print_compiled_out(lbl_802D66B0, index);
@@ -960,19 +923,19 @@ void script_task_destruct_by_id(u32 identifier)
     u32 byteOffset;
     s32 index;
 
-    if ((*(ScptTaskGlobal *)&field_script_state).records != 0 && actor_find_by_id((u16)identifier) != 0) {
+    if ((*(FieldScriptState *)&field_script_state).records != 0 && actor_find_by_id((u16)identifier) != 0) {
         index = 0;
         byteOffset = 0;
         do {
-            Fn80210D7CRecord *record =
-                (Fn80210D7CRecord *)((u8 *)HOST((*(ScptTaskGlobal *)&field_script_state).records) + byteOffset);
+            ScriptTaskDestructByIdRecord *record =
+                (ScriptTaskDestructByIdRecord *)((u8 *)HOST((*(FieldScriptState *)&field_script_state).records) + byteOffset);
 
             if ((record->type == 6 || record->type == 9) &&
                 (u16)identifier == (u16)record->identifier) {
                 DestructRecord_80210D7C(index);
             }
             index++;
-            byteOffset += sizeof(Fn80210D7CRecord);
+            byteOffset += sizeof(ScriptTaskDestructByIdRecord);
         } while (index < 0x180);
     }
 }
@@ -1003,7 +966,7 @@ void script_tasks_destroy_kind(u32 identifier, s32 kind)
     if ((u16)identifier == 0xFFFF) {
         entity = (*(void * *)&player_actor);
     } else {
-        Fn80210EA4Lookup *lookup = field_index_spawned_object(identifier);
+        ScriptTasksDestroyKindLookup *lookup = field_index_spawned_object(identifier);
 
         if (lookup != 0) {
             entity = lookup->entity;
@@ -1011,22 +974,22 @@ void script_tasks_destroy_kind(u32 identifier, s32 kind)
     }
 
     if (entity != 0) {
-        Fn80210CE4Global *global = &(*(Fn80210CE4Global *)&field_script_state);
+        FieldScriptState *global = &(*(FieldScriptState *)&field_script_state);
 
         index = 0;
         byteOffset = 0;
         do {
-            Fn80210EA4Record *record =
-                (Fn80210EA4Record *)((u8 *)HOST(global->records) +
+            ScriptTasksDestroyKindRecord *record =
+                (ScriptTasksDestroyKindRecord *)((u8 *)HOST(global->records) +
                                      byteOffset);
 
             if ((record->type == 6 || record->type == 9) &&
                 (u16)identifier == (u16)record->identifier &&
-                ((Fn80210CE4CallbackEntry *)&script_opcode_table)[record->callbackIndex].kind == kind) {
+                ((ScriptTasksDestroyBulkCallbackEntry *)&script_opcode_table)[record->callbackIndex].kind == kind) {
                 script_task_destruct(index);
             }
             index++;
-            byteOffset += sizeof(Fn80210EA4Record);
+            byteOffset += sizeof(ScriptTasksDestroyKindRecord);
         } while (index < 0x180);
     }
 }
@@ -1057,17 +1020,17 @@ void script_tasks_destroy_kind(u32 identifier, s32 kind)
  * Confirmed: it copied a record with type 0 and a null cursor built by script_request_queue's old view
  *   (the Pirate's Grave crash, PR #71, docs/lessons-learned.md). Read from code.
  */
-int script_task_record_insert(Fn80210F74Record *source)
+int script_task_record_insert(ScriptTaskRecordInsertRecord *source)
 {
     s32 index;
 
     for (index = 0; index < 0x180; index++) {
-        if (((Fn80210F74Record *)HOST((*(ScptTaskGlobal *)&field_script_state).records))[index].active == 0) {
-            ((Fn80210F74Record *)HOST((*(ScptTaskGlobal *)&field_script_state).records))[index] = *source;
-            ((Fn80210F74Record *)HOST((*(ScptTaskGlobal *)&field_script_state).records))[index].recordIndex = index;
-            (*(ScptTaskGlobal *)&field_script_state).activeCount++;
+        if (((ScriptTaskRecordInsertRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index].active == 0) {
+            ((ScriptTaskRecordInsertRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index] = *source;
+            ((ScriptTaskRecordInsertRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index].recordIndex = index;
+            (*(FieldScriptState *)&field_script_state).mode_0A++;
             if (source->object != 0) {
-                ((Fn80210F74Object *)HOST(source->object))->recordIndex = index;
+                ((ScriptTaskRecordInsertObject *)HOST(source->object))->recordIndex = index;
             }
             return 1;
         }
@@ -1095,9 +1058,9 @@ int script_task_record_insert(Fn80210F74Record *source)
  * mirrors the object at +0x0C and increments field_script_state's instance counter.
  */
 
-void script_command_post_object(Fn80211058Destination *destination, u32 type,
+void script_command_post_object(ScriptCommandPostObjectDestination *destination, u32 type,
                  u32 identifier, u32 tag, u32 instance,
-                 Fn80211058Object *object)
+                 ScriptCommandPostObjectObject *object)
 {
     instance = (tag << 16) | (u16)instance;
     object->field_08 = 0;
@@ -1110,7 +1073,7 @@ void script_command_post_object(Fn80211058Destination *destination, u32 type,
     destination->taggedId = instance;
     destination->object_2C = GUEST(object);
     destination->object_0C = GUEST(object);
-    field_script_state.nextId++;
+    field_script_state.next_id++;
 }
 
 /* --- 0x802110E8: post a script command's object and fill its task record, leaving the link clear --- */
@@ -1133,7 +1096,7 @@ void script_command_post_object(Fn80211058Destination *destination, u32 type,
  * bits) and increments field_script_state's instance counter.
  */
 
-void script_command_post_object_unlinked(Fn80211058Destination *destination, u32 type,
+void script_command_post_object_unlinked(ScriptCommandPostObjectDestination *destination, u32 type,
                  u32 identifier, u32 tag, u32 instance,
                  Fn802110E8Object *object)
 {
@@ -1145,7 +1108,7 @@ void script_command_post_object_unlinked(Fn80211058Destination *destination, u32
     destination->identifier = (u16)identifier;
     destination->taggedId = instance;
     destination->object_2C = GUEST(object);
-    field_script_state.nextId++;
+    field_script_state.next_id++;
 }
 
 /* --- 0x8021116C: test whether an active task uses a callback --- */
@@ -1167,8 +1130,8 @@ int script_task_uses_callback(u32 callbackIndex)
     u32 index;
 
     for (index = 0; index < 0x180; index++) {
-        if (((Fn80210CE4Record *)HOST((*(Fn80210CE4Global *)&field_script_state).records))[index].active != 0 &&
-            ((Fn80210CE4Record *)HOST((*(Fn80210CE4Global *)&field_script_state).records))[index].callbackIndex == callbackIndex) {
+        if (((ScriptTasksDestroyBulkRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index].active != 0 &&
+            ((ScriptTasksDestroyBulkRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index].callbackIndex == callbackIndex) {
             return 1;
         }
     }
@@ -1197,17 +1160,17 @@ int script_task_uses_callback(u32 callbackIndex)
  * unless continueParsing is set. It always returns 1.
  */
 
-static inline void InsertRecord(Fn80211298Record *source)
+static inline void InsertRecord(ScriptCommandParseRecord *source)
 {
     s32 index;
 
     for (index = 0; index < 0x180; index++) {
-        if (((Fn80211298Record *)HOST((*(Fn80211298Global *)&field_script_state).records))[index].active == 0) {
-            ((Fn80211298Record *)HOST((*(Fn80211298Global *)&field_script_state).records))[index] = *source;
-            ((Fn80211298Record *)HOST((*(Fn80211298Global *)&field_script_state).records))[index].field_14 = index;
-            (*(Fn80211298Global *)&field_script_state).recordCount++;
+        if (((ScriptCommandParseRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index].active == 0) {
+            ((ScriptCommandParseRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index] = *source;
+            ((ScriptCommandParseRecord *)HOST((*(FieldScriptState *)&field_script_state).records))[index].field_14 = index;
+            (*(FieldScriptState *)&field_script_state).mode_0A++;
             if (source->link != 0) {
-                ((Fn80210F74Object *)HOST(source->link))->recordIndex = index;
+                ((ScriptTaskRecordInsertObject *)HOST(source->link))->recordIndex = index;
             }
             break;
         }
@@ -1216,11 +1179,11 @@ static inline void InsertRecord(Fn80211298Record *source)
 
 s32 script_command_parse(GuestPtr *cursor, s32 continueParsing)
 {
-    Fn80211298Record record;
+    ScriptCommandParseRecord record;
     s16 decoded;
     u32 *position;
 
-    if ((*(Fn80211298Global *)&field_script_state).recordCount > 0x180) {
+    if ((*(FieldScriptState *)&field_script_state).mode_0A > 0x180) {
         return 1;
     }
 
@@ -1249,9 +1212,9 @@ s32 script_command_parse(GuestPtr *cursor, s32 continueParsing)
     }
 
     record.type = *position;
-    record.flags |= ((Fn80211298Descriptor *)&script_opcode_table)[record.type].flags;
-    record.field_12 = ((Fn80211298Descriptor *)&script_opcode_table)[record.type].field_04;
-    decoded = ((Fn80211298Descriptor *)&script_opcode_table)[record.type].decode(1, &record);
+    record.flags |= ((ScriptCommandParseDescriptor *)&script_opcode_table)[record.type].flags;
+    record.field_12 = ((ScriptCommandParseDescriptor *)&script_opcode_table)[record.type].field_04;
+    decoded = ((ScriptCommandParseDescriptor *)&script_opcode_table)[record.type].decode(1, &record);
     *cursor = record.cursor;
 
     if (decoded == 1) {
@@ -1284,9 +1247,9 @@ s32 script_call_queue_deferred(s32 value, void *payload)
 {
     s32 index;
     for (index = 0; index < 0x180; index++) {
-        if (((Entry *)HOST((*(Globals *)&field_script_state).entries_14))[index].payload_4 == 0) {
-            ((Entry *)HOST((*(Globals *)&field_script_state).entries_14))[index].value_0 = value;
-            ((Entry *)HOST((*(Globals *)&field_script_state).entries_14))[index].payload_4 = GUEST(payload);
+        if (((Entry *)HOST((*(FieldScriptState *)&field_script_state).pending_14))[index].payload_4 == 0) {
+            ((Entry *)HOST((*(FieldScriptState *)&field_script_state).pending_14))[index].value_0 = value;
+            ((Entry *)HOST((*(FieldScriptState *)&field_script_state).pending_14))[index].payload_4 = GUEST(payload);
             return 1;
         }
     }
@@ -1506,14 +1469,14 @@ void script_light_tracks_step(void)
 
 void script_rumble_advance(void)
 {
-    Fn80211D90State *state;
+    ScriptRumbleAdvanceState *state;
     u32 frame;
     u32 offset;
     u32 step;
     u8 *durations;
     u8 *seconds;
 
-    state = &(*(Fn80211D90State *)&field_script_state);
+    state = &(*(ScriptRumbleAdvanceState *)&field_script_state);
     durations = state->keys_848 + 2;
     seconds = state->keys_848 + 1;
     step = state->step_842;
@@ -1538,11 +1501,11 @@ void script_rumble_advance(void)
         state->loops_844++;
         if (state->loops_844 >= state->limit_838) {
             rumble_stop_and_clear(state->handle_828);
-            (*(Fn80211D90State *)&field_script_state).status_82C = 4;
+            (*(ScriptRumbleAdvanceState *)&field_script_state).status_82C = 4;
             return;
         }
         state->step_842 = 0;
     }
-    rumble_apply_packet((*(Fn80211D90State *)&field_script_state).handle_828, &(*(Fn80211D90State *)&field_script_state).target_C48);
+    rumble_apply_packet((*(ScriptRumbleAdvanceState *)&field_script_state).handle_828, &(*(ScriptRumbleAdvanceState *)&field_script_state).target_C48);
     state->frame_83C = 0;
 }

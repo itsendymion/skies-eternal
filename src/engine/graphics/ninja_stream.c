@@ -18,13 +18,13 @@ typedef union Scalar {
     s32 bits;
 } Scalar;
 
-typedef struct Fn801DFB7CRecord {
+typedef struct VertexSetCopyPositionsRecord {
     u8 *source;
     float *destination;
     s32 count;
-} Fn801DFB7CRecord;
+} VertexSetCopyPositionsRecord;
 
-s32 ninja_vertex_stride_words(s32 arg0);
+s32 ninja_vertex_stride_words(s32 type);
 void *ninja_find_first_vertex_chunk(void *arg0);
 int ninja_count_vertices(u16 *node);
 s32 ninja_gather_distinct_positions(Scalar *output, u8 *data, s32 limit);
@@ -41,46 +41,46 @@ void* ninja_find_first_chunk(void* input, int target_wide);
  * Kinds 0x00 and 0xFF return 0x80000000 (header-only record; 0xFF ends
  * the stream); unknown kinds return 0.
  */
-s32 ninja_vertex_stride_words(s32 arg0) {
-    if (arg0 == 0x29) {
+s32 ninja_vertex_stride_words(s32 type) {
+    if (type == 0x29) {
         goto ret6;
     }
 
-    if (arg0 >= 0x29) {
+    if (type >= 0x29) {
         goto high;
     }
 
-    if (arg0 == 0x22) {
+    if (type == 0x22) {
         goto ret3;
     }
 
-    if (arg0 >= 0x22) {
+    if (type >= 0x22) {
         goto ret4_low;
     }
 
-    if (arg0 == 0) {
+    if (type == 0) {
         goto ret_min;
     }
 
     goto ret0;
 
 high:
-    if (arg0 >= 0x33) {
+    if (type >= 0x33) {
         goto high2;
     }
 
-    if (arg0 == 0x30) {
+    if (type == 0x30) {
         goto ret4_high;
     }
 
-    if (arg0 >= 0x30) {
+    if (type >= 0x30) {
         goto ret5;
     }
 
     goto ret7;
 
 high2:
-    if (arg0 == 0xff) {
+    if (type == 0xff) {
         goto ret_min;
     }
 

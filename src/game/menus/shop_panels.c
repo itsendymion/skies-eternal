@@ -9,6 +9,8 @@
 #include "resource_root.h"
 #include "panel_record.h"
 #include "game_progress.h"
+#include "vec3f.h"
+#include "sprite.h"
 
 typedef signed short s16;
 
@@ -19,27 +21,18 @@ typedef signed int s32;
 typedef float f32;
 typedef signed char s8;
 
-typedef struct Fn801AB9D0Child {
+typedef struct ShopCreateBackdropTaskChild {
     char pad_00[4];
     char field_04;
-} Fn801AB9D0Child;
-
-typedef struct List {
-  GuestPtr sources, models;
-  u32 count;
-} List;
+} ShopCreateBackdropTaskChild;
 
 typedef struct Draw {
-  List *list;
+  SpriteGroup *list;
   float z, rgb, alpha;
   void *resource;
   u32 color_source;
   u16 flags;
 } Draw;
-
-typedef struct Resources {
-  void *slots[10];
-} Resources;
 
 typedef struct Object {
   u8 pad0[8];
@@ -48,32 +41,32 @@ typedef struct Object {
   u8 flags, phase;
 } Object;
 
-typedef struct Fn801ABD40Payload24 {
+typedef struct ShopLabelWindowTaskPayload24 {
     u8 mode;
-} Fn801ABD40Payload24;
+} ShopLabelWindowTaskPayload24;
 
-typedef struct Fn801ABD40Payload28 {
+typedef struct ShopLabelWindowTaskPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
     char pad_0c[0x4a];
     u16 field_56;
-} Fn801ABD40Payload28;
+} ShopLabelWindowTaskPayload28;
 
-typedef struct Fn801ABD40 {
+typedef struct ShopLabelWindowTaskRecord {
     char pad_00[0x18];
     u8 flags18;
     u8 state19;
     char pad_1a[0xa];
-    Fn801ABD40Payload24 *payload24;
-    Fn801ABD40Payload28 *payload28;
-} Fn801ABD40;
+    ShopLabelWindowTaskPayload24 *payload24;
+    ShopLabelWindowTaskPayload28 *payload28;
+} ShopLabelWindowTaskRecord;
 
-typedef struct Fn801ABE90Payload24 {
+typedef struct ShopLabelWindowCreatePayload24 {
     u8 field_00;
-} Fn801ABE90Payload24;
+} ShopLabelWindowCreatePayload24;
 
-typedef struct Fn801ABE90Payload28 {
+typedef struct ShopLabelWindowCreatePayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -87,31 +80,31 @@ typedef struct Fn801ABE90Payload28 {
     f32 field_38;
     u8 pad_3c[0x04];
     u8 field_40;
-} Fn801ABE90Payload28;
+} ShopLabelWindowCreatePayload28;
 
-typedef struct Fn801ABE90Task {
+typedef struct ShopLabelWindowCreateTask {
     u8 pad_00[0x24];
-    Fn801ABE90Payload24 *payload_24;
-    Fn801ABE90Payload28 *payload_28;
+    ShopLabelWindowCreatePayload24 *payload_24;
+    ShopLabelWindowCreatePayload28 *payload_28;
     u32 field_2c;
-} Fn801ABE90Task;
+} ShopLabelWindowCreateTask;
 
-typedef struct Fn801ABF70Payload28 {
+typedef struct ShopIconWindowTaskPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
-} Fn801ABF70Payload28;
+} ShopIconWindowTaskPayload28;
 
-typedef struct Fn801ABF70Task {
+typedef struct ShopIconWindowTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1a[0x0a];
-    Fn801ABD40Payload24 *payload_24;
-    Fn801ABF70Payload28 *payload_28;
-} Fn801ABF70Task;
+    ShopLabelWindowTaskPayload24 *payload_24;
+    ShopIconWindowTaskPayload28 *payload_28;
+} ShopIconWindowTaskTask;
 
-typedef struct Fn801AC16CPayload28 {
+typedef struct DiscoveryDetailWindowTaskPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -124,19 +117,19 @@ typedef struct Fn801AC16CPayload28 {
     f32 field_38;
     u8 pad_3c[0x10];
     void *field_4c;
-} Fn801AC16CPayload28;
+} DiscoveryDetailWindowTaskPayload28;
 
-typedef struct Fn801AC16CTask {
+typedef struct DiscoveryDetailWindowTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1a[0x0a];
-    Fn801ABD40Payload24 *payload_24;
-    Fn801AC16CPayload28 *payload_28;
+    ShopLabelWindowTaskPayload24 *payload_24;
+    DiscoveryDetailWindowTaskPayload28 *payload_28;
     s32 field_2c;
-} Fn801AC16CTask;
+} DiscoveryDetailWindowTaskTask;
 
-typedef struct Fn801AC2E4Payload28 {
+typedef struct DiscoveryDetailCreateWindowTaskPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -155,23 +148,23 @@ typedef struct Fn801AC2E4Payload28 {
     u8 field_40;
     u8 pad_41[0x0b];
     void *field_4c;
-} Fn801AC2E4Payload28;
+} DiscoveryDetailCreateWindowTaskPayload28;
 
-typedef struct Fn801AC2E4Task {
+typedef struct DiscoveryDetailCreateWindowTaskTask {
     u8 pad_00[0x24];
-    Fn801ABD40Payload24 *payload_24;
-    Fn801AC2E4Payload28 *payload_28;
+    ShopLabelWindowTaskPayload24 *payload_24;
+    DiscoveryDetailCreateWindowTaskPayload28 *payload_28;
     u32 field_2c;
-} Fn801AC2E4Task;
+} DiscoveryDetailCreateWindowTaskTask;
 
-typedef struct Fn801AC2E4Entry {
+typedef struct DiscoveryDetailCreateWindowTaskEntry {
     GuestPtr field_00;
     GuestPtr field_04;
     GuestPtr field_08;
     u8 pad_0c[0x1c];
-} Fn801AC2E4Entry;
+} DiscoveryDetailCreateWindowTaskEntry;
 
-typedef struct Fn801AC48CPayload30 {
+typedef struct ShopWantedListWindowTaskPayload30 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -184,119 +177,119 @@ typedef struct Fn801AC48CPayload30 {
     u8 pad_1c[0x02];
     u8 field_1e;
     u8 field_1f;
-} Fn801AC48CPayload30;
+} ShopWantedListWindowTaskPayload30;
 
-typedef struct Fn801AC48CTask {
+typedef struct ShopWantedListWindowTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1a[0x0a];
-    Fn801ABD40Payload24 *payload_24;
-    Fn801ABE90Payload28 *payload_28;
+    ShopLabelWindowTaskPayload24 *payload_24;
+    ShopLabelWindowCreatePayload28 *payload_28;
     u32 field_2c;
-    Fn801AC48CPayload30 *payload_30;
-} Fn801AC48CTask;
+    ShopWantedListWindowTaskPayload30 *payload_30;
+} ShopWantedListWindowTaskTask;
 
-typedef struct Fn801AC678Payload38 {
+typedef struct DiscoveryListWindowTaskPayload38 {
     f32 field_00;
     f32 field_04;
     u16 field_08;
-} Fn801AC678Payload38;
+} DiscoveryListWindowTaskPayload38;
 
-typedef struct Fn801AC678Task {
+typedef struct DiscoveryListWindowTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1a[0x0a];
-    Fn801ABD40Payload24 *payload_24;
-    Fn801ABE90Payload28 *payload_28;
+    ShopLabelWindowTaskPayload24 *payload_24;
+    ShopLabelWindowCreatePayload28 *payload_28;
     u32 field_2c;
-    Fn801AC48CPayload30 *payload_30;
+    ShopWantedListWindowTaskPayload30 *payload_30;
     u8 pad_34[0x04];
-    Fn801AC678Payload38 *payload_38;
-} Fn801AC678Task;
+    DiscoveryListWindowTaskPayload38 *payload_38;
+} DiscoveryListWindowTaskTask;
 
-typedef struct Fn801AC678State {
+typedef struct DiscoveryListWindowTaskState {
     u8 pad_00[0x04];
     u16 field_04;
     u16 field_06;
-} Fn801AC678State;
+} DiscoveryListWindowTaskState;
 
-typedef struct Fn801AC87CPayload24 {
+typedef struct DiscoveryListDrawPagePayload24 {
     u8 pad_00[0x08];
     u32 field_08;
-} Fn801AC87CPayload24;
+} DiscoveryListDrawPagePayload24;
 
-typedef struct Fn801AC87CPayload28 {
+typedef struct DiscoveryListDrawPagePayload28 {
     f32 field_00;
     f32 x_04;
     f32 y_08;
-} Fn801AC87CPayload28;
+} DiscoveryListDrawPagePayload28;
 
-typedef struct Fn801AC87CPayload30 {
+typedef struct DiscoveryListDrawPagePayload30 {
     u8 pad_00[0x18];
     u16 page_18;
-} Fn801AC87CPayload30;
+} DiscoveryListDrawPagePayload30;
 
-typedef struct Fn801AC87CTask {
+typedef struct DiscoveryListDrawPageTask {
     u8 pad_00[0x24];
-    Fn801AC87CPayload24 *payload_24;
-    Fn801AC87CPayload28 *payload_28;
+    DiscoveryListDrawPagePayload24 *payload_24;
+    DiscoveryListDrawPagePayload28 *payload_28;
     u8 pad_2c[0x04];
-    Fn801AC87CPayload30 *payload_30;
-} Fn801AC87CTask;
+    DiscoveryListDrawPagePayload30 *payload_30;
+} DiscoveryListDrawPageTask;
 
-typedef struct Fn801AC87CSlot {
+typedef struct DiscoveryListDrawPageSlot {
     s8 kind_00;
     s8 flag_01;
     s16 index_02;
     u8 pad_04[0x02];
-} Fn801AC87CSlot;
+} DiscoveryListDrawPageSlot;
 
-typedef struct Fn801AC87CState {
+typedef struct DiscoveryListDrawPageState {
     u8 pad_00[0x06];
     u16 count_06;
-    Fn801AC87CSlot slots_08[1];
-} Fn801AC87CState;
+    DiscoveryListDrawPageSlot slots_08[1];
+} DiscoveryListDrawPageState;
 
-typedef struct Fn801AC87CEntry {
+typedef struct DiscoveryListDrawPageEntry {
     u8 pad_00[0x04];
     GuestPtr text_04;
     u8 pad_08[0x20];
-} Fn801AC87CEntry;
+} DiscoveryListDrawPageEntry;
 
-typedef struct Fn801ACC00Payload24 {
+typedef struct ShopWantedListWindowCreatePayload24 {
     u8 field_00;
     u8 pad_01[0x07];
     u32 field_08;
-} Fn801ACC00Payload24;
+} ShopWantedListWindowCreatePayload24;
 
-typedef struct Fn801ACC00Payload30 {
+typedef struct ShopWantedListWindowCreatePayload30 {
     u8 pad_00[0x18];
     u16 field_18;
     u16 field_1a;
     u8 pad_1c[0x02];
     u8 field_1e;
     u8 field_1f;
-} Fn801ACC00Payload30;
+} ShopWantedListWindowCreatePayload30;
 
-typedef struct Fn801ACC00Task {
+typedef struct ShopWantedListWindowCreateTask {
     u8 pad_00[0x24];
-    Fn801ACC00Payload24 *payload_24;
-    Fn801ABE90Payload28 *payload_28;
+    ShopWantedListWindowCreatePayload24 *payload_24;
+    ShopLabelWindowCreatePayload28 *payload_28;
     u32 field_2c;
-    Fn801ACC00Payload30 *payload_30;
+    ShopWantedListWindowCreatePayload30 *payload_30;
     u8 pad_34[0x04];
     void *payload_38;
-} Fn801ACC00Task;
+} ShopWantedListWindowCreateTask;
 
-typedef struct Fn801ACE70Payload24 {
+typedef struct ShopEquipmentComparisonTaskPayload24 {
     u8 mode;
     u8 pad_01[0x0f];
     u32 field_10;
-} Fn801ACE70Payload24;
+} ShopEquipmentComparisonTaskPayload24;
 
-typedef struct Fn801ACE70Payload28 {
+typedef struct ShopEquipmentComparisonTaskPayload28 {
     f32 field_00;
     u8 pad_04[0x20];
     f32 field_24;
@@ -304,24 +297,24 @@ typedef struct Fn801ACE70Payload28 {
     f32 field_34;
     u8 pad_38[0x1c];
     u16 field_54;
-} Fn801ACE70Payload28;
+} ShopEquipmentComparisonTaskPayload28;
 
-typedef struct Fn801ACE70Object {
+typedef struct ShopEquipmentComparisonTaskObject {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1a[0x0a];
-    Fn801ACE70Payload24 *payload_24;
-    Fn801ACE70Payload28 *payload_28;
-    Fn801ACE70Payload28 *payload_2c;
-} Fn801ACE70Object;
+    ShopEquipmentComparisonTaskPayload24 *payload_24;
+    ShopEquipmentComparisonTaskPayload28 *payload_28;
+    ShopEquipmentComparisonTaskPayload28 *payload_2c;
+} ShopEquipmentComparisonTaskObject;
 
-typedef struct Fn801ACE70TableEntry {
+typedef struct ShopEquipmentComparisonTaskTableEntry {
     void *field_00;
     void *field_04;
-} Fn801ACE70TableEntry;
+} ShopEquipmentComparisonTaskTableEntry;
 
-typedef struct Fn801AD00CPayload28 {
+typedef struct ShopEquipmentComparisonCreatePayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -337,58 +330,58 @@ typedef struct Fn801AD00CPayload28 {
     u16 field_52;
     u16 field_54;
     u16 field_56;
-} Fn801AD00CPayload28;
+} ShopEquipmentComparisonCreatePayload28;
 
-typedef struct Fn801AD00CTask {
+typedef struct ShopEquipmentComparisonCreateTask {
     u8 pad_00[0x24];
-    Fn801ABD40Payload24 *payload_24;
-    Fn801AD00CPayload28 *payload_28;
-    Fn801AD00CPayload28 *payload_2c;
-} Fn801AD00CTask;
+    ShopLabelWindowTaskPayload24 *payload_24;
+    ShopEquipmentComparisonCreatePayload28 *payload_28;
+    ShopEquipmentComparisonCreatePayload28 *payload_2c;
+} ShopEquipmentComparisonCreateTask;
 
-typedef struct Fn801AD1D4Stats {
+typedef struct ShopDrawEquipmentComparisonStats {
     s16 id;
     s16 category;
     s16 element;
     s16 values[8];
     s16 tail;
-} Fn801AD1D4Stats;
+} ShopDrawEquipmentComparisonStats;
 
-typedef struct Fn801AD1D4MemberBlock {
-    Fn801AD1D4Stats stats;
+typedef struct ShopDrawEquipmentComparisonMemberBlock {
+    ShopDrawEquipmentComparisonStats stats;
     u32 colors[7];
-} Fn801AD1D4MemberBlock;
+} ShopDrawEquipmentComparisonMemberBlock;
 
-typedef struct Fn801AD1D4Member {
+typedef struct ShopDrawEquipmentComparisonMember {
     u8 pad_00[0x04];
-    Fn801AD1D4Stats equip[2];
-    Fn801AD1D4MemberBlock blocks[2];
-} Fn801AD1D4Member;
+    ShopDrawEquipmentComparisonStats equip[2];
+    ShopDrawEquipmentComparisonMemberBlock blocks[2];
+} ShopDrawEquipmentComparisonMember;
 
-typedef struct Fn801AD1D4ShipBlock {
-    Fn801AD1D4Stats stats;
+typedef struct ShopDrawEquipmentComparisonShipBlock {
+    ShopDrawEquipmentComparisonStats stats;
     u32 colors[8];
     u8 pad_38[0x04];
-} Fn801AD1D4ShipBlock;
+} ShopDrawEquipmentComparisonShipBlock;
 
-typedef struct Fn801AD1D4Ship {
-    Fn801AD1D4ShipBlock blocks[2];
-    Fn801AD1D4Stats equip[2];
-} Fn801AD1D4Ship;
+typedef struct ShopDrawEquipmentComparisonShip {
+    ShopDrawEquipmentComparisonShipBlock blocks[2];
+    ShopDrawEquipmentComparisonStats equip[2];
+} ShopDrawEquipmentComparisonShip;
 
-typedef struct Fn801AD1D4Roster {
-    Fn801AD1D4Member members[4];
-    Fn801AD1D4Ship ships[1];
-} Fn801AD1D4Roster;
+typedef struct ShopDrawEquipmentComparisonRoster {
+    ShopDrawEquipmentComparisonMember members[4];
+    ShopDrawEquipmentComparisonShip ships[1];
+} ShopDrawEquipmentComparisonRoster;
 
-typedef struct Fn801AD1D4Payload24 {
+typedef struct ShopDrawEquipmentComparisonPayload24 {
     u8 pad_00[0x08];
     u32 blink_08;
     u32 timer_0c;
     u32 compare_10;
-} Fn801AD1D4Payload24;
+} ShopDrawEquipmentComparisonPayload24;
 
-typedef struct Fn801AD1D4Payload28 {
+typedef struct ShopDrawEquipmentComparisonPayload28 {
     f32 field_00;
     f32 x_04;
     f32 y_08;
@@ -398,22 +391,22 @@ typedef struct Fn801AD1D4Payload28 {
     u8 pad_2c[0x28];
     u16 page_54;
     u16 member_56;
-} Fn801AD1D4Payload28;
+} ShopDrawEquipmentComparisonPayload28;
 
-typedef struct Fn801AD1D4Payload2C {
+typedef struct ShopDrawEquipmentComparisonPayload2C {
     u8 pad_00[0x04];
     f32 x_04;
     f32 y_08;
     u8 pad_0c[0x28];
     f32 alpha_34;
-} Fn801AD1D4Payload2C;
+} ShopDrawEquipmentComparisonPayload2C;
 
-typedef struct Fn801AD1D4Task {
+typedef struct ShopDrawEquipmentComparisonTask {
     u8 pad_00[0x24];
-    Fn801AD1D4Payload24 *payload_24;
-    Fn801AD1D4Payload28 *payload_28;
-    Fn801AD1D4Payload2C *payload_2c;
-} Fn801AD1D4Task;
+    ShopDrawEquipmentComparisonPayload24 *payload_24;
+    ShopDrawEquipmentComparisonPayload28 *payload_28;
+    ShopDrawEquipmentComparisonPayload2C *payload_2c;
+} ShopDrawEquipmentComparisonTask;
 
 typedef struct MenuItem {
     u16 table;
@@ -430,14 +423,14 @@ typedef struct Position {
     f32 y;
 } Position;
 
-typedef struct Fn801AFAA4Task Fn801AFAA4Task;
-typedef struct Fn801AFAA4Payload24 {
+typedef struct ShopDrawTitledModeBoxTask ShopDrawTitledModeBoxTask;
+typedef struct ShopDrawTitledModeBoxPayload24 {
     u8 mode;
     char pad_01[0x47];
-    void (*callback)(Fn801AFAA4Task *);
-} Fn801AFAA4Payload24;
+    void (*callback)(ShopDrawTitledModeBoxTask *);
+} ShopDrawTitledModeBoxPayload24;
 
-typedef struct Fn801AFAA4Payload28 {
+typedef struct ShopDrawTitledModeBoxPayload28 {
     f32 field_00;
     char pad_04[0x20];
     f32 field_24;
@@ -447,29 +440,29 @@ typedef struct Fn801AFAA4Payload28 {
     f32 field_34;
     char pad_38[0x1c];
     u16 field_54;
-} Fn801AFAA4Payload28;
+} ShopDrawTitledModeBoxPayload28;
 
-typedef struct Fn801AFAA4Task {
+typedef struct ShopDrawTitledModeBoxTask {
     char pad_00[0x18];
     u8 flags18;
     u8 state19;
     char pad_1a[0xa];
-    Fn801AFAA4Payload24 *payload24;
-    Fn801AFAA4Payload28 *payload28;
-} Fn801AFAA4Task;
+    ShopDrawTitledModeBoxPayload24 *payload24;
+    ShopDrawTitledModeBoxPayload28 *payload28;
+} ShopDrawTitledModeBoxTask;
 
-typedef struct Fn801AFAA4TableEntry {
+typedef struct ShopDrawTitledModeBoxTableEntry {
     GuestPtr field_00;
     unsigned int field_04;
-} Fn801AFAA4TableEntry;
+} ShopDrawTitledModeBoxTableEntry;
 
-typedef struct Fn801AFBE8Payload24 {
+typedef struct ShopTitledModeBoxCreatePayload24 {
     u8 mode;
     char pad_01[0x47];
     void (*callback_48)(void);
-} Fn801AFBE8Payload24;
+} ShopTitledModeBoxCreatePayload24;
 
-typedef struct Fn801AFBE8Payload28 {
+typedef struct ShopTitledModeBoxCreatePayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -484,24 +477,24 @@ typedef struct Fn801AFBE8Payload28 {
     u16 field_52;
     u16 field_54;
     u16 field_56;
-} Fn801AFBE8Payload28;
+} ShopTitledModeBoxCreatePayload28;
 
-typedef struct Fn801AFBE8 {
+typedef struct ShopTitledModeBoxCreateRecord {
     char pad_00[0x24];
-    Fn801AFBE8Payload24 *payload24;
-    Fn801AFBE8Payload28 *payload28;
+    ShopTitledModeBoxCreatePayload24 *payload24;
+    ShopTitledModeBoxCreatePayload28 *payload28;
     s32 field_2c;
-} Fn801AFBE8;
+} ShopTitledModeBoxCreateRecord;
 
-typedef struct Fn801AFD34Stats {
+typedef struct ShopDrawShipItemStatsStats {
     s16 id;
     s16 category;
     s16 unknown;
     s16 values[8];
     s16 tail;
-} Fn801AFD34Stats;
+} ShopDrawShipItemStatsStats;
 
-typedef struct Fn801AFD34Payload28 {
+typedef struct ShopDrawShipItemStatsPayload28 {
     f32 field_00;
     u8 pad_04[0x20];
     f32 x_24;
@@ -510,35 +503,35 @@ typedef struct Fn801AFD34Payload28 {
     f32 alpha_34;
     u8 pad_38[0x1e];
     u16 member_56;
-} Fn801AFD34Payload28;
+} ShopDrawShipItemStatsPayload28;
 
-typedef struct Fn801B02F4Task Fn801B02F4Task;
-typedef struct Fn801B02F4Payload24 {
+typedef struct ShopDrawSelectionPanelTask ShopDrawSelectionPanelTask;
+typedef struct ShopDrawSelectionPanelPayload24 {
     u8 mode;
     char pad_01[5];
     u16 selection;
     char pad_08[0x40];
-    void (*callback)(Fn801B02F4Task *);
-} Fn801B02F4Payload24;
+    void (*callback)(ShopDrawSelectionPanelTask *);
+} ShopDrawSelectionPanelPayload24;
 
-typedef struct Fn801B02F4Task {
+typedef struct ShopDrawSelectionPanelTask {
     char pad_00[0x18];
     u8 flags18;
     u8 state19;
     char pad_1a[0xa];
-    Fn801B02F4Payload24 *payload24;
-    Fn801AFAA4Payload28 *payload28;
-} Fn801B02F4Task;
+    ShopDrawSelectionPanelPayload24 *payload24;
+    ShopDrawTitledModeBoxPayload28 *payload28;
+} ShopDrawSelectionPanelTask;
 
-typedef struct Fn801B0470Payload24 {
+typedef struct ShopSelectionPanelCreatePayload24 {
     u8 field_00;
     u8 pad_01[0x05];
     u16 field_06;
     u8 pad_08[0x40];
     void (*field_48)(void);
-} Fn801B0470Payload24;
+} ShopSelectionPanelCreatePayload24;
 
-typedef struct Fn801B0470Payload28 {
+typedef struct ShopSelectionPanelCreatePayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -554,29 +547,29 @@ typedef struct Fn801B0470Payload28 {
     u8 pad_50[0x02];
     u16 field_52;
     u16 field_54;
-} Fn801B0470Payload28;
+} ShopSelectionPanelCreatePayload28;
 
-typedef struct Fn801B0470Task {
+typedef struct ShopSelectionPanelCreateTask {
     u8 pad_00[0x24];
-    Fn801B0470Payload24 *payload24;
-    Fn801B0470Payload28 *payload28;
+    ShopSelectionPanelCreatePayload24 *payload24;
+    ShopSelectionPanelCreatePayload28 *payload28;
     s32 field_2c;
-} Fn801B0470Task;
+} ShopSelectionPanelCreateTask;
 
-typedef struct Fn801B0470Table {
+typedef struct ShopSelectionPanelCreateTable {
     u8 pad_00[0x18];
     void *field_18;
-} Fn801B0470Table;
+} ShopSelectionPanelCreateTable;
 
-typedef struct Fn801B057CPayload24 {
+typedef struct ShopCreateMemberStatusPanelPayload24 {
     u8 field_00;
     u8 pad_01[0x05];
     s16 field_06;
     u8 pad_08[0x40];
     void (*draw_48)(void *);
-} Fn801B057CPayload24;
+} ShopCreateMemberStatusPanelPayload24;
 
-typedef struct Fn801B057CPayload28 {
+typedef struct ShopCreateMemberStatusPanelPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -593,22 +586,22 @@ typedef struct Fn801B057CPayload28 {
     u16 field_52;
     u16 kind_54;
     u16 member_56;
-} Fn801B057CPayload28;
+} ShopCreateMemberStatusPanelPayload28;
 
-typedef struct Fn801B057CTask {
+typedef struct ShopCreateMemberStatusPanelTask {
     u8 pad_00[0x24];
-    Fn801B057CPayload24 *payload24;
-    Fn801B057CPayload28 *payload28;
-} Fn801B057CTask;
+    ShopCreateMemberStatusPanelPayload24 *payload24;
+    ShopCreateMemberStatusPanelPayload28 *payload28;
+} ShopCreateMemberStatusPanelTask;
 
-typedef struct Fn801B06CCTask {
+typedef struct ShopCreateMemberStatusPanelAlphaTask {
     u8 pad_00[0x24];
-    Fn801B057CPayload24 *payload24;
-    Fn801B057CPayload28 *payload28;
+    ShopCreateMemberStatusPanelPayload24 *payload24;
+    ShopCreateMemberStatusPanelPayload28 *payload28;
     void *field_2c;
-} Fn801B06CCTask;
+} ShopCreateMemberStatusPanelAlphaTask;
 
-typedef struct Fn801B0838Payload28 {
+typedef struct ShopDrawMemberLevelHpMpPayload28 {
     u8 pad_00[0x24];
     f32 x_24;
     f32 y_28;
@@ -617,17 +610,17 @@ typedef struct Fn801B0838Payload28 {
     u8 pad_50[4];
     u16 kind_54;
     u16 member_56;
-} Fn801B0838Payload28;
+} ShopDrawMemberLevelHpMpPayload28;
 
-typedef struct Fn801B0B2CPayload {
+typedef struct ShopDrawPanelCaptionPayload {
     unsigned char pad_00[0x24];
     f32 field_24;
     f32 field_28;
     unsigned char pad_2c[0x20];
     void *field_4c;
-} Fn801B0B2CPayload;
+} ShopDrawPanelCaptionPayload;
 
-typedef struct Fn801B0B9CPayload28 {
+typedef struct ShopDrawOptionListPanelPayload28 {
     f32 field_00;
     u8 pad_04[0x20];
     f32 field_24;
@@ -636,32 +629,32 @@ typedef struct Fn801B0B9CPayload28 {
     u8 pad_30[4];
     f32 field_34;
     f32 field_38;
-} Fn801B0B9CPayload28;
+} ShopDrawOptionListPanelPayload28;
 
-typedef struct Fn801B0B9CPayload30 {
+typedef struct ShopDrawOptionListPanelPayload30 {
     u8 pad_00[0x18];
     u16 field_18;
-} Fn801B0B9CPayload30;
+} ShopDrawOptionListPanelPayload30;
 
-typedef struct Fn801B0B9CTask {
+typedef struct ShopDrawOptionListPanelTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1a[0x0a];
-    Fn801ABD40Payload24 *payload_24;
-    Fn801B0B9CPayload28 *payload_28;
+    ShopLabelWindowTaskPayload24 *payload_24;
+    ShopDrawOptionListPanelPayload28 *payload_28;
     u8 pad_2c[4];
-    Fn801B0B9CPayload30 *payload_30;
+    ShopDrawOptionListPanelPayload30 *payload_30;
     u8 pad_34[4];
-    Fn801AC678Payload38 *payload_38;
-} Fn801B0B9CTask;
+    DiscoveryListWindowTaskPayload38 *payload_38;
+} ShopDrawOptionListPanelTask;
 
 typedef struct MenuPoolList {
     GuestPtr items;
     s32 count;
 } MenuPoolList;
 
-typedef struct Fn801B0DF8Payload28 {
+typedef struct ShopOptionListPanelCreatePayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -675,42 +668,42 @@ typedef struct Fn801B0DF8Payload28 {
     u8 pad_41[0x11];
     u16 field_52;
     u16 field_54;
-} Fn801B0DF8Payload28;
+} ShopOptionListPanelCreatePayload28;
 
-typedef struct Fn801B0DF8Payload38 {
+typedef struct ShopOptionListPanelCreatePayload38 {
     u8 pad_00[0x08];
     u16 field_08;
     u16 field_0a;
-} Fn801B0DF8Payload38;
+} ShopOptionListPanelCreatePayload38;
 
-typedef struct Fn801B0DF8Task {
+typedef struct ShopOptionListPanelCreateTask {
     u8 pad_00[0x24];
-    Fn801ABD40Payload24 *payload24;
-    Fn801B0DF8Payload28 *payload28;
+    ShopLabelWindowTaskPayload24 *payload24;
+    ShopOptionListPanelCreatePayload28 *payload28;
     void *field_2c;
     void *payload30;
     u8 pad_34[0x04];
-    Fn801B0DF8Payload38 *payload38;
-} Fn801B0DF8Task;
+    ShopOptionListPanelCreatePayload38 *payload38;
+} ShopOptionListPanelCreateTask;
 
-typedef struct Fn801B0F1CPayload28 {
+typedef struct ShopItemCountLineTaskPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
     u8 pad_0c[0x40];
     void *field_4c;
-} Fn801B0F1CPayload28;
+} ShopItemCountLineTaskPayload28;
 
-typedef struct Fn801B0F1CTask {
+typedef struct ShopItemCountLineTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1a[0x0a];
-    Fn801ABD40Payload24 *payload_24;
-    Fn801B0F1CPayload28 *payload_28;
-} Fn801B0F1CTask;
+    ShopLabelWindowTaskPayload24 *payload_24;
+    ShopItemCountLineTaskPayload28 *payload_28;
+} ShopItemCountLineTaskTask;
 
-typedef struct Fn801B1104Payload28 {
+typedef struct ShopItemCountLineCreatePayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -724,14 +717,14 @@ typedef struct Fn801B1104Payload28 {
     u8 pad_50[0x2];
     u16 field_52;
     u16 field_54;
-} Fn801B1104Payload28;
+} ShopItemCountLineCreatePayload28;
 
-typedef struct Fn801B1104Task {
+typedef struct ShopItemCountLineCreateTask {
     u8 pad_00[0x24];
-    Fn801ABD40Payload24 *payload24;
-    Fn801B1104Payload28 *payload28;
+    ShopLabelWindowTaskPayload24 *payload24;
+    ShopItemCountLineCreatePayload28 *payload28;
     void *field_2c;
-} Fn801B1104Task;
+} ShopItemCountLineCreateTask;
 
 typedef struct Payload24 {
     u8 mode_00;
@@ -784,15 +777,15 @@ typedef struct StateB {
     s16 field_16;
 } StateB;
 
-typedef struct Fn801B1A78Payload28 Fn801B1A78Payload28;
-typedef struct Fn801B1A78Task {
+typedef struct ShopItemDetailPanelCreatePayload28 ShopItemDetailPanelCreatePayload28;
+typedef struct ShopItemDetailPanelCreateTask {
     u8 pad_00[0x24];
-    Fn801ABD40Payload24 *payload24;
-    Fn801B1A78Payload28 *payload28;
+    ShopLabelWindowTaskPayload24 *payload24;
+    ShopItemDetailPanelCreatePayload28 *payload28;
     void *field_2c;
-} Fn801B1A78Task;
+} ShopItemDetailPanelCreateTask;
 
-typedef struct Fn801B1A78Payload28 {
+typedef struct ShopItemDetailPanelCreatePayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -804,9 +797,9 @@ typedef struct Fn801B1A78Payload28 {
     u8 pad_3c[0x16];
     u16 field_52;
     u16 field_54;
-} Fn801B1A78Payload28;
+} ShopItemDetailPanelCreatePayload28;
 
-typedef struct Fn801B1B3CPayload28 {
+typedef struct ShopDrawFiveRowPanelPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -818,9 +811,9 @@ typedef struct Fn801B1B3CPayload28 {
     u8 pad_24[0x10];
     f32 field_34;
     f32 field_38;
-} Fn801B1B3CPayload28;
+} ShopDrawFiveRowPanelPayload28;
 
-typedef struct Fn801B1B3CPayload30 {
+typedef struct ShopDrawFiveRowPanelPayload30 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -833,9 +826,9 @@ typedef struct Fn801B1B3CPayload30 {
     u16 field_1c;
     u8 field_1e;
     u8 field_1f;
-} Fn801B1B3CPayload30;
+} ShopDrawFiveRowPanelPayload30;
 
-typedef struct Fn801B1B3CPayload38 {
+typedef struct ShopDrawFiveRowPanelPayload38 {
     f32 field_00;
     f32 field_04;
     u16 field_08;
@@ -846,22 +839,22 @@ typedef struct Fn801B1B3CPayload38 {
     u16 field_12;
     u16 field_14;
     u16 field_16;
-} Fn801B1B3CPayload38;
+} ShopDrawFiveRowPanelPayload38;
 
-typedef struct Fn801B1B3CTask {
+typedef struct ShopDrawFiveRowPanelTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1a[0x0a];
-    Fn801ABD40Payload24 *payload_24;
-    Fn801B1B3CPayload28 *payload_28;
+    ShopLabelWindowTaskPayload24 *payload_24;
+    ShopDrawFiveRowPanelPayload28 *payload_28;
     u32 field_2c;
-    Fn801B1B3CPayload30 *payload_30;
+    ShopDrawFiveRowPanelPayload30 *payload_30;
     u8 pad_34[0x04];
-    Fn801B1B3CPayload38 *payload_38;
-} Fn801B1B3CTask;
+    ShopDrawFiveRowPanelPayload38 *payload_38;
+} ShopDrawFiveRowPanelTask;
 
-typedef struct Fn801B1EA0Layout {
+typedef struct ShopDrawItemListPageLayout {
     f32 alpha_00;
     f32 x_04;
     f32 y_08;
@@ -870,28 +863,28 @@ typedef struct Fn801B1EA0Layout {
     f32 offset_y_20;
     u8 pad_24[0x32];
     u16 hide_56;
-} Fn801B1EA0Layout;
+} ShopDrawItemListPageLayout;
 
-typedef struct Fn801B1EA0Cursor {
+typedef struct ShopDrawItemListPageCursor {
     u8 pad_00[0x18];
     u16 page_18;
     u8 pad_1A[2];
     u16 kind_1C;
-} Fn801B1EA0Cursor;
+} ShopDrawItemListPageCursor;
 
-typedef struct Fn801B1EA0Record {
+typedef struct ShopDrawItemListPageRecord {
     s16 id_00;
     s8 level_02;
-} Fn801B1EA0Record;
+} ShopDrawItemListPageRecord;
 
-typedef struct Fn801B1EA0Task {
+typedef struct ShopDrawItemListPageTask {
     u8 pad_00[0x30];
-    Fn801B1EA0Layout *layout_28;
+    ShopDrawItemListPageLayout *layout_28;
     u8 pad_2C[4];
-    Fn801B1EA0Cursor *cursor_30;
-} Fn801B1EA0Task;
+    ShopDrawItemListPageCursor *cursor_30;
+} ShopDrawItemListPageTask;
 
-typedef struct Fn801B2310Payload28 {
+typedef struct ShopCreateItemListPanelPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -930,9 +923,9 @@ typedef struct Fn801B2310Payload28 {
     u8 field_53;
     u16 field_54;
     u16 field_56;
-} Fn801B2310Payload28;
+} ShopCreateItemListPanelPayload28;
 
-typedef struct Fn801B2310Payload30 {
+typedef struct ShopCreateItemListPanelPayload30 {
     u32 field_00;
     u32 field_04;
     u32 field_08;
@@ -944,11 +937,11 @@ typedef struct Fn801B2310Payload30 {
     u16 field_1c;
     u8 field_1e;
     u8 field_1f;
-} Fn801B2310Payload30;
+} ShopCreateItemListPanelPayload30;
 
-typedef struct Fn801B2310Task {
+typedef struct ShopCreateItemListPanelTask {
     void *callback_00;
-    struct Fn801B2310Task *parent_08;
+    struct ShopCreateItemListPanelTask *parent_08;
     void *link_10;
     u8 flags_18;
     u8 state_19;
@@ -957,15 +950,15 @@ typedef struct Fn801B2310Task {
     u32 field_1c;
     f32 value_20;
     u32 unused_24;
-    Fn801ABD40Payload24 *payload24;
-    Fn801B2310Payload28 *payload28;
+    ShopLabelWindowTaskPayload24 *payload24;
+    ShopCreateItemListPanelPayload28 *payload28;
     void *field_2c;
-    Fn801B2310Payload30 *payload30;
+    ShopCreateItemListPanelPayload30 *payload30;
     void *field_34;
-    Fn801B1B3CPayload38 *payload38;
-} Fn801B2310Task;
+    ShopDrawFiveRowPanelPayload38 *payload38;
+} ShopCreateItemListPanelTask;
 
-typedef struct Fn801B2430Payload28 {
+typedef struct ShopDrawPricePanelPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -979,24 +972,18 @@ typedef struct Fn801B2430Payload28 {
     f32 field_38;
     u8 pad_3c[0x10];
     void *field_4c;
-} Fn801B2430Payload28;
+} ShopDrawPricePanelPayload28;
 
-typedef struct Fn801B2430Task {
+typedef struct ShopDrawPricePanelTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1a[0x0a];
-    Fn801ABD40Payload24 *payload24;
-    Fn801B2430Payload28 *payload28;
-} Fn801B2430Task;
+    ShopLabelWindowTaskPayload24 *payload24;
+    ShopDrawPricePanelPayload28 *payload28;
+} ShopDrawPricePanelTask;
 
-typedef struct Fn801B2430Vector {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn801B2430Vector;
-
-typedef struct Fn801B2678Payload28 {
+typedef struct ShopPricePanelCreatePayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -1009,16 +996,16 @@ typedef struct Fn801B2678Payload28 {
     void *field_4c;
     u8 pad_50[0x04];
     u16 field_54;
-} Fn801B2678Payload28;
+} ShopPricePanelCreatePayload28;
 
-typedef struct Fn801B2678Task {
+typedef struct ShopPricePanelCreateTask {
     u8 pad_00[0x24];
-    Fn801ABD40Payload24 *payload24;
-    Fn801B2678Payload28 *payload28;
+    ShopLabelWindowTaskPayload24 *payload24;
+    ShopPricePanelCreatePayload28 *payload28;
     void *field_2c;
-} Fn801B2678Task;
+} ShopPricePanelCreateTask;
 
-typedef struct Fn801B277CPayload24 {
+typedef struct ShopStatComparisonTaskPayload24 {
     u8 mode;
     u8 field_01;
     u8 field_02;
@@ -1028,9 +1015,9 @@ typedef struct Fn801B277CPayload24 {
     u32 field_08;
     u32 field_0c;
     u32 field_10;
-} Fn801B277CPayload24;
+} ShopStatComparisonTaskPayload24;
 
-typedef struct Fn801B277CPayload28 {
+typedef struct ShopStatComparisonTaskPayload28 {
     u32 field_00;
     u32 field_04;
     u32 field_08;
@@ -1056,9 +1043,9 @@ typedef struct Fn801B277CPayload28 {
     u16 field_52;
     u16 field_54;
     u16 field_56;
-} Fn801B277CPayload28;
+} ShopStatComparisonTaskPayload28;
 
-typedef struct Fn801B277C {
+typedef struct ShopStatComparisonTaskRecord {
     u32 field_00;
     u32 field_04;
     u32 field_08;
@@ -1068,9 +1055,9 @@ typedef struct Fn801B277C {
     u8 flags18;
     u8 state19;
     u8 field_1a[0x0a];
-    Fn801B277CPayload24 *payload24;
-    Fn801B277CPayload28 *payload28;
-} Fn801B277C;
+    ShopStatComparisonTaskPayload24 *payload24;
+    ShopStatComparisonTaskPayload28 *payload28;
+} ShopStatComparisonTaskRecord;
 
 typedef struct MenuPayload {
     f32 scale_00;
@@ -1120,7 +1107,7 @@ typedef struct GameConfig {
     u8 pad_07[0x119];
 } GameConfig;
 
-typedef struct Fn801B42F8Payload {
+typedef struct ShopDrawComparisonSlotsPayload {
     u8 pad_00[0x24];
     f32 x_24;
     f32 y_28;
@@ -1128,9 +1115,9 @@ typedef struct Fn801B42F8Payload {
     f32 alpha_34;
     u8 pad_38[0x1E];
     u16 selector_56;
-} Fn801B42F8Payload;
+} ShopDrawComparisonSlotsPayload;
 
-typedef struct Fn801B42F8Row {
+typedef struct ShopDrawComparisonSlotsRow {
     u8 pad_00[8];
     s16 value_08;
     s16 value_0A;
@@ -1139,7 +1126,7 @@ typedef struct Fn801B42F8Row {
     u8 pad_10[4];
     s16 value_14;
     u8 pad_16[0x92];
-} Fn801B42F8Row;
+} ShopDrawComparisonSlotsRow;
 
 typedef struct Payload {
     u8 pad0[0x24];
@@ -1150,13 +1137,13 @@ typedef struct Payload {
     u16 selector;
 } Payload;
 
-typedef struct Stats_801B49B0 {
+typedef struct ShopDrawShipCannonStatRowsStats {
     u8 pad_00[6];
     s16 values[10];
     u8 pad_1A[0x8E];
-} Stats_801B49B0;
+} ShopDrawShipCannonStatRowsStats;
 
-typedef struct Payload_801B49B0 {
+typedef struct ShopDrawShipCannonStatRowsPayload {
     u8 pad0[0x24];
     float x;
     float y;
@@ -1165,18 +1152,18 @@ typedef struct Payload_801B49B0 {
     u8 pad38[0x1E];
     u16 selector;
     u8 pad58[0x290];
-    Stats_801B49B0 stats[4];
-} Payload_801B49B0;
+    ShopDrawShipCannonStatRowsStats stats[4];
+} ShopDrawShipCannonStatRowsPayload;
 
-typedef struct Fn801B4F78Stats {
+typedef struct ShopDrawShipPartDeltasStats {
     s16 id_00;
     s16 category_02;
     s16 unknown_04;
     s16 values_06[8];
     s16 tail_16;
-} Fn801B4F78Stats;
+} ShopDrawShipPartDeltasStats;
 
-typedef struct Fn801B54D4Payload24 {
+typedef struct ShopStatComparisonCreatePayload24 {
     u8 mode;
     u8 pad_01[3];
     u16 field_04;
@@ -1184,9 +1171,9 @@ typedef struct Fn801B54D4Payload24 {
     s32 field_08;
     s32 field_0c;
     s32 field_10;
-} Fn801B54D4Payload24;
+} ShopStatComparisonCreatePayload24;
 
-typedef struct Fn801B54D4Payload28 {
+typedef struct ShopStatComparisonCreatePayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -1200,45 +1187,45 @@ typedef struct Fn801B54D4Payload28 {
     u8 pad_41[0x11];
     u16 field_52;
     u16 field_54;
-} Fn801B54D4Payload28;
+} ShopStatComparisonCreatePayload28;
 
-typedef struct Fn801B54D4Task {
+typedef struct ShopStatComparisonCreateTask {
     u8 pad_00[0x24];
-    Fn801B54D4Payload24 *payload24;
-    Fn801B54D4Payload28 *payload28;
-    Fn801B54D4Payload28 *payload2c;
+    ShopStatComparisonCreatePayload24 *payload24;
+    ShopStatComparisonCreatePayload28 *payload28;
+    ShopStatComparisonCreatePayload28 *payload2c;
     u8 pad_30[0x0c];
     void *payload3c;
-} Fn801B54D4Task;
+} ShopStatComparisonCreateTask;
 
-typedef struct Fn801B571CPayload24 {
+typedef struct ShopStatComparisonSetItemPayload24 {
     u8 pad_00[0x10];
     s32 field_10;
-} Fn801B571CPayload24;
+} ShopStatComparisonSetItemPayload24;
 
-typedef struct Fn801B571CPayload28 {
+typedef struct ShopStatComparisonSetItemPayload28 {
     u8 pad_00[0x52];
     u16 field_52;
     u8 pad_54[2];
     u16 field_56;
-} Fn801B571CPayload28;
+} ShopStatComparisonSetItemPayload28;
 
-typedef struct Fn801B571CState {
+typedef struct ShopStatComparisonSetItemState {
     u8 pad_00[0x24];
-    Fn801B571CPayload24 *payload24;
-    Fn801B571CPayload28 *payload28;
-} Fn801B571CState;
+    ShopStatComparisonSetItemPayload24 *payload24;
+    ShopStatComparisonSetItemPayload28 *payload28;
+} ShopStatComparisonSetItemState;
 
-typedef struct Fn801B58E0Window {
+typedef struct ShopPagedItemListTaskWindow {
     f32 depth_00;
     f32 x_04;
     f32 y_08;
     u8 pad_0C[0x10];
     f32 width_1C;
     f32 height_20;
-} Fn801B58E0Window;
+} ShopPagedItemListTaskWindow;
 
-typedef struct Fn801B58E0Cursor {
+typedef struct ShopPagedItemListTaskCursor {
     f32 x_00;
     f32 y_04;
     f32 offset_x_08;
@@ -1250,34 +1237,34 @@ typedef struct Fn801B58E0Cursor {
     u8 pad_1A[4];
     u8 frame_1E;
     u8 flags_1F;
-} Fn801B58E0Cursor;
+} ShopPagedItemListTaskCursor;
 
-typedef struct Fn801B58E0Task {
+typedef struct ShopPagedItemListTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0xA];
     Payload24 *mode_24;
-    Fn801B58E0Window *window_28;
+    ShopPagedItemListTaskWindow *window_28;
     u8 pad_2C[4];
-    Fn801B58E0Cursor *cursor_30;
+    ShopPagedItemListTaskCursor *cursor_30;
     u8 pad_34[4];
     Position *anchor_38;
-} Fn801B58E0Task;
+} ShopPagedItemListTaskTask;
 
-typedef struct Fn801B58E0Item {
+typedef struct ShopPagedItemListTaskItem {
     s8 disabled_00;
     u8 pad_01;
     s16 id_02;
     u8 pad_04[2];
-} Fn801B58E0Item;
+} ShopPagedItemListTaskItem;
 
-typedef struct Fn801B58E0List {
+typedef struct ShopPagedItemListTaskList {
     u8 pad_00[8];
-    Fn801B58E0Item items_08[][6];
-} Fn801B58E0List;
+    ShopPagedItemListTaskItem items_08[][6];
+} ShopPagedItemListTaskList;
 
-typedef struct Fn801B5D68Payload38 {
+typedef struct MenuPanelDrawAnchorMarkerPayload38 {
     f32 field_00;
     f32 field_04;
     u16 field_08;
@@ -1286,71 +1273,71 @@ typedef struct Fn801B5D68Payload38 {
     u16 field_0e;
     u32 field_10;
     f32 field_14;
-} Fn801B5D68Payload38;
+} MenuPanelDrawAnchorMarkerPayload38;
 
-typedef struct Fn801B5D68Task {
+typedef struct MenuPanelDrawAnchorMarkerTask {
     u8 pad_00[0x30];
-    Fn801B2310Payload28 *payload28;
+    ShopCreateItemListPanelPayload28 *payload28;
     u8 pad_2c[0x14];
-    Fn801B5D68Payload38 *payload38;
-} Fn801B5D68Task;
+    MenuPanelDrawAnchorMarkerPayload38 *payload38;
+} MenuPanelDrawAnchorMarkerTask;
 
-typedef struct Fn801B5D68Entry {
+typedef struct MenuPanelDrawAnchorMarkerEntry {
     void *field_00;
     u16 field_04;
     u16 field_06;
     u8 field_08[8];
-} Fn801B5D68Entry;
+} MenuPanelDrawAnchorMarkerEntry;
 
-typedef struct Fn801B5EA8Payload28 {
+typedef struct ShopEquipmentDetailWindowTaskPayload28 {
     f32 field_00;
     f32 field_04;
-} Fn801B5EA8Payload28;
+} ShopEquipmentDetailWindowTaskPayload28;
 
-typedef struct Fn801B5EA8Task {
+typedef struct ShopEquipmentDetailWindowTaskTask {
     char pad_00[0x18];
     u8 flags18;
     u8 state19;
     char pad_1a[0xa];
-    Fn801ABD40Payload24 *payload24;
-    Fn801B5EA8Payload28 *payload28;
-} Fn801B5EA8Task;
+    ShopLabelWindowTaskPayload24 *payload24;
+    ShopEquipmentDetailWindowTaskPayload28 *payload28;
+} ShopEquipmentDetailWindowTaskTask;
 
-typedef struct Fn801B5FA8Payload28 {
+typedef struct ShopTextWindowTaskPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
     char pad_0c[0x40];
     void *field_4c;
-} Fn801B5FA8Payload28;
+} ShopTextWindowTaskPayload28;
 
-typedef struct Fn801B5FA8Task {
+typedef struct ShopTextWindowTaskTask {
     char pad_00[0x18];
     u8 flags18;
     u8 state19;
     char pad_1a[0xa];
-    Fn801ABD40Payload24 *payload24;
-    Fn801B5FA8Payload28 *payload28;
-} Fn801B5FA8Task;
+    ShopLabelWindowTaskPayload24 *payload24;
+    ShopTextWindowTaskPayload28 *payload28;
+} ShopTextWindowTaskTask;
 
-typedef struct Fn801B60E8Vertex {
+typedef struct MenuDrawCursorTriangleVertex {
     f32 x;
     f32 y;
     f32 z;
     u32 color;
-} Fn801B60E8Vertex;
+} MenuDrawCursorTriangleVertex;
 
-typedef struct Fn801B60E8Triangle {
-    Fn801B60E8Vertex vertices[3];
-} Fn801B60E8Triangle;
+typedef struct MenuDrawCursorTriangleTriangle {
+    MenuDrawCursorTriangleVertex vertices[3];
+} MenuDrawCursorTriangleTriangle;
 
-typedef struct Fn801B60E8Position {
+typedef struct MenuDrawCursorTrianglePosition {
     u8 pad_00[4];
     f32 x_04;
     f32 y_08;
-} Fn801B60E8Position;
+} MenuDrawCursorTrianglePosition;
 
-typedef struct Fn801B6240Payload28 {
+typedef struct ShopEquipmentDetailWindowCreatePayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -1363,19 +1350,19 @@ typedef struct Fn801B6240Payload28 {
     f32 field_34;
     char pad_38[0x8];
     u8 field_40;
-} Fn801B6240Payload28;
+} ShopEquipmentDetailWindowCreatePayload28;
 
-typedef struct Fn801B6240Task {
+typedef struct ShopEquipmentDetailWindowCreateTask {
     char pad_00[0x18];
     u8 flags18;
     u8 state19;
     char pad_1a[0xa];
-    Fn801ABD40Payload24 *payload24;
-    Fn801B6240Payload28 *payload28;
+    ShopLabelWindowTaskPayload24 *payload24;
+    ShopEquipmentDetailWindowCreatePayload28 *payload28;
     s32 field_2c;
-} Fn801B6240Task;
+} ShopEquipmentDetailWindowCreateTask;
 
-typedef struct Fn801B6320Payload28 {
+typedef struct ShopTextWindowCreatePayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -1388,36 +1375,36 @@ typedef struct Fn801B6320Payload28 {
     f32 field_34;
     u8 pad_38[0x08];
     u8 field_40;
-} Fn801B6320Payload28;
+} ShopTextWindowCreatePayload28;
 
-typedef struct Fn801B6320Task {
+typedef struct ShopTextWindowCreateTask {
     u8 pad_00[0x24];
-    Fn801ABD40Payload24 *payload24;
-    Fn801B6320Payload28 *payload28;
+    ShopLabelWindowTaskPayload24 *payload24;
+    ShopTextWindowCreatePayload28 *payload28;
     s32 field_2c;
-} Fn801B6320Task;
+} ShopTextWindowCreateTask;
 
-typedef struct Fn801B6400Target {
+typedef struct ShopSetDescriptionTextTarget {
     char pad_0[0x4c];
     void *value;
-} Fn801B6400Target;
+} ShopSetDescriptionTextTarget;
 
-typedef struct Fn801B6400Node {
+typedef struct ShopSetDescriptionTextNode {
     char pad_0[0x30];
-    Fn801B6400Target *target;
-} Fn801B6400Node;
+    ShopSetDescriptionTextTarget *target;
+} ShopSetDescriptionTextNode;
 
-typedef struct Fn801B6420Pair {
+typedef struct ShopDescriptionWindowTaskPair {
     void *data;
     void *extra;
-} Fn801B6420Pair;
+} ShopDescriptionWindowTaskPair;
 
-typedef struct Fn801B6420DataEntry {
+typedef struct ShopDescriptionWindowTaskDataEntry {
     void *data;
     f32 offset;
-} Fn801B6420DataEntry;
+} ShopDescriptionWindowTaskDataEntry;
 
-typedef struct Fn801B6420Payload28 {
+typedef struct ShopDescriptionWindowTaskPayload28 {
     f32 field_00;
     char pad_04[0x20];
     f32 field_24;
@@ -1430,18 +1417,18 @@ typedef struct Fn801B6420Payload28 {
     char pad_50[0x4];
     u16 field_54;
     u16 field_56;
-} Fn801B6420Payload28;
+} ShopDescriptionWindowTaskPayload28;
 
-typedef struct Fn801B6420 {
+typedef struct ShopDescriptionWindowTaskRecord {
     char pad_00[0x18];
     u8 flags18;
     u8 state19;
     char pad_1a[0xa];
-    Fn801ABD40Payload24 *payload24;
-    Fn801B6420Payload28 *payload28;
-} Fn801B6420;
+    ShopLabelWindowTaskPayload24 *payload24;
+    ShopDescriptionWindowTaskPayload28 *payload28;
+} ShopDescriptionWindowTaskRecord;
 
-typedef struct Fn801B65CCPayload28 {
+typedef struct ShopDescriptionWindowCreatePayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -1459,19 +1446,19 @@ typedef struct Fn801B65CCPayload28 {
     char pad_50[0x4];
     u16 field_54;
     u16 field_56;
-} Fn801B65CCPayload28;
+} ShopDescriptionWindowCreatePayload28;
 
-typedef struct Fn801B65CC {
+typedef struct ShopDescriptionWindowCreateRecord {
     char pad_00[0x18];
     u8 flags18;
     u8 state19;
     char pad_1a[0xa];
-    Fn801ABD40Payload24 *payload24;
-    Fn801B65CCPayload28 *payload28;
+    ShopLabelWindowTaskPayload24 *payload24;
+    ShopDescriptionWindowCreatePayload28 *payload28;
     s32 field_2c;
-} Fn801B65CC;
+} ShopDescriptionWindowCreateRecord;
 
-typedef struct Fn801B6838Payload28 {
+typedef struct ShopCreateDetailWindowPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -1492,32 +1479,32 @@ typedef struct Fn801B6838Payload28 {
     char unknown_50[0x4];
     u16 field_54;
     u16 field_56;
-} Fn801B6838Payload28;
+} ShopCreateDetailWindowPayload28;
 
-typedef struct Fn801B6838 {
+typedef struct ShopCreateDetailWindowRecord {
     char unknown_00[0x18];
     u8 flags18;
     u8 state19;
     char unknown_1a[0xa];
-    Fn801ABD40Payload24 *payload24;
-    Fn801B6838Payload28 *payload28;
+    ShopLabelWindowTaskPayload24 *payload24;
+    ShopCreateDetailWindowPayload28 *payload28;
     s32 field_2c;
-} Fn801B6838;
+} ShopCreateDetailWindowRecord;
 
-typedef struct Fn801B6838Entry {
+typedef struct ShopCreateDetailWindowEntry {
     char unknown_00[0x4];
     void *field_04;
     char unknown_08[0x60];
-} Fn801B6838Entry;
+} ShopCreateDetailWindowEntry;
 
-typedef struct Fn801B6838Messages {
+typedef struct ShopCreateDetailWindowMessages {
     void *detail_00;
     void *available_04;
     void *ranked_08;
     void *low_0C;
-} Fn801B6838Messages;
+} ShopCreateDetailWindowMessages;
 
-typedef struct Fn801B6950Payload28 {
+typedef struct ShopGoldWindowTaskPayload28 {
     f32 field_00;
     f32 field_04;
     f32 field_08;
@@ -1538,17 +1525,17 @@ typedef struct Fn801B6950Payload28 {
     char unknown_50[4];
     u16 field_54;
     u16 field_56;
-} Fn801B6950Payload28;
+} ShopGoldWindowTaskPayload28;
 
-typedef struct Fn801B6950 {
+typedef struct ShopGoldWindowTaskRecord {
     char unknown_00[0x18];
     u8 flags18;
     u8 state19;
     char unknown_1a[0xa];
-    Fn801ABD40Payload24 *payload24;
-    Fn801B6950Payload28 *payload28;
+    ShopLabelWindowTaskPayload24 *payload24;
+    ShopGoldWindowTaskPayload28 *payload28;
     s32 field_2c;
-} Fn801B6950;
+} ShopGoldWindowTaskRecord;
 
 typedef struct Context {
     float depth;
@@ -1576,17 +1563,17 @@ typedef struct Packet {
     u16 flags;
 } Packet;
 
-typedef struct Fn801B6E5CTask {
+typedef struct ShopDrawEquipmentDetailTextTask {
     char pad_00[0x30];
-    Fn801ABD40Payload28 *payload28;
-} Fn801B6E5CTask;
+    ShopLabelWindowTaskPayload28 *payload28;
+} ShopDrawEquipmentDetailTextTask;
 
-typedef struct Fn801B71E8Pair {
+typedef struct ShopPanelDrawIndexedVariantPair {
     void *first;
     void *second;
-} Fn801B71E8Pair;
+} ShopPanelDrawIndexedVariantPair;
 
-typedef struct Fn801B737CFlags {
+typedef struct MenuDrawEightEntryColumnFlags {
     u32 pad_00;
     u32 flags_04;
     u8 pad_08[0x10];
@@ -1598,70 +1585,69 @@ typedef struct Fn801B737CFlags {
     u32 flags_168;
     u32 pad_16C;
     u32 flags_170;
-} Fn801B737CFlags;
+} MenuDrawEightEntryColumnFlags;
 
-typedef struct Fn801B737COptions {
+typedef struct MenuDrawEightEntryColumnOptions {
     u8 pad_00[0x64];
     s8 seen_64[5];
     s8 level_69;
-} Fn801B737COptions;
+} MenuDrawEightEntryColumnOptions;
 
-typedef struct Fn801B737CPosition {
+typedef struct MenuDrawEightEntryColumnPosition {
     f32 pad_00;
     f32 x_04;
     f32 y_08;
-} Fn801B737CPosition;
+} MenuDrawEightEntryColumnPosition;
 
-typedef struct Fn801B737CMenu {
+typedef struct MenuDrawEightEntryColumnMenu {
     u8 pad_00[0x30];
-    Fn801B737CPosition *position_28;
-} Fn801B737CMenu;
+    MenuDrawEightEntryColumnPosition *position_28;
+} MenuDrawEightEntryColumnMenu;
 
-_Static_assert(__builtin_offsetof(List, count) == 0x08, "a sprite group's count is retail +0x08 (sprite.h)");
 _Static_assert(__builtin_offsetof(Object, flags) == 0x18, "task flags are at host +0x18 (task.h)");
-_Static_assert(sizeof(Fn801AC2E4Entry) == 0x28, "a discovery entry is 0x28 retail bytes");
-_Static_assert(__builtin_offsetof(Fn801AC87CTask, payload_30) == 0x40, "the task's slot 3 is host +0x40 (task.h)");
-_Static_assert(sizeof(Fn801AC87CEntry) == 0x28, "a discovery entry is 0x28 retail bytes");
+_Static_assert(sizeof(DiscoveryDetailCreateWindowTaskEntry) == 0x28, "a discovery entry is 0x28 retail bytes");
+_Static_assert(__builtin_offsetof(DiscoveryListDrawPageTask, payload_30) == 0x40, "the task's slot 3 is host +0x40 (task.h)");
+_Static_assert(sizeof(DiscoveryListDrawPageEntry) == 0x28, "a discovery entry is 0x28 retail bytes");
 _Static_assert(sizeof(MenuItem) == 0x14, "a menu item keeps its retail 0x14 bytes");
-_Static_assert(sizeof(Fn801AD1D4Member) == 0x9C, "a roster member is 0x9C retail bytes");
-_Static_assert(__builtin_offsetof(Fn801AD1D4Roster, ships) == 0x270, "the roster's ship is retail +0x270");
-_Static_assert(__builtin_offsetof(Fn801AD1D4Task, payload_24) == 0x28, "payload 0 is task slot 0 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801AD1D4Task, payload_2c) == 0x38, "payload 2 is task slot 2 (task.h)");
-_Static_assert(sizeof(Fn801AFAA4TableEntry) == 8, "an item list pair keeps its retail 8 bytes");
-_Static_assert(__builtin_offsetof(Fn801AFD34Payload28, alpha_34) == 0x34, "alpha is the record's +0x34");
-_Static_assert(__builtin_offsetof(Fn801AFD34Payload28, member_56) == 0x56, "the member index is the record's +0x56");
-_Static_assert(sizeof(Fn801AFAA4TableEntry) == 8, "an entry keeps its retail 8 bytes");
-_Static_assert(__builtin_offsetof(Fn801B057CTask, payload24) == __builtin_offsetof(SkiesTask, slots[0]), "the menu block is task slot 0 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801B057CTask, payload28) == __builtin_offsetof(SkiesTask, slots[1]), "the panel block is task slot 1 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801B06CCTask, payload24) == __builtin_offsetof(SkiesTask, slots[0]), "the menu block is task slot 0 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801B06CCTask, payload28) == __builtin_offsetof(SkiesTask, slots[1]), "the panel block is task slot 1 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801B06CCTask, field_2c) == __builtin_offsetof(SkiesTask, slots[2]), "retail +0x2C is task slot 2 (task.h)");
+_Static_assert(sizeof(ShopDrawEquipmentComparisonMember) == 0x9C, "a roster member is 0x9C retail bytes");
+_Static_assert(__builtin_offsetof(ShopDrawEquipmentComparisonRoster, ships) == 0x270, "the roster's ship is retail +0x270");
+_Static_assert(__builtin_offsetof(ShopDrawEquipmentComparisonTask, payload_24) == 0x28, "payload 0 is task slot 0 (task.h)");
+_Static_assert(__builtin_offsetof(ShopDrawEquipmentComparisonTask, payload_2c) == 0x38, "payload 2 is task slot 2 (task.h)");
+_Static_assert(sizeof(ShopDrawTitledModeBoxTableEntry) == 8, "an item list pair keeps its retail 8 bytes");
+_Static_assert(__builtin_offsetof(ShopDrawShipItemStatsPayload28, alpha_34) == 0x34, "alpha is the record's +0x34");
+_Static_assert(__builtin_offsetof(ShopDrawShipItemStatsPayload28, member_56) == 0x56, "the member index is the record's +0x56");
+_Static_assert(sizeof(ShopDrawTitledModeBoxTableEntry) == 8, "an entry keeps its retail 8 bytes");
+_Static_assert(__builtin_offsetof(ShopCreateMemberStatusPanelTask, payload24) == __builtin_offsetof(SkiesTask, slots[0]), "the menu block is task slot 0 (task.h)");
+_Static_assert(__builtin_offsetof(ShopCreateMemberStatusPanelTask, payload28) == __builtin_offsetof(SkiesTask, slots[1]), "the panel block is task slot 1 (task.h)");
+_Static_assert(__builtin_offsetof(ShopCreateMemberStatusPanelAlphaTask, payload24) == __builtin_offsetof(SkiesTask, slots[0]), "the menu block is task slot 0 (task.h)");
+_Static_assert(__builtin_offsetof(ShopCreateMemberStatusPanelAlphaTask, payload28) == __builtin_offsetof(SkiesTask, slots[1]), "the panel block is task slot 1 (task.h)");
+_Static_assert(__builtin_offsetof(ShopCreateMemberStatusPanelAlphaTask, field_2c) == __builtin_offsetof(SkiesTask, slots[2]), "retail +0x2C is task slot 2 (task.h)");
 _Static_assert(sizeof(MenuPoolList) == 8, "a pool list keeps its retail 8 bytes");
-_Static_assert(__builtin_offsetof(Fn801B0B9CTask, payload_24) == 0x28, "payload 0 is task slot 0");
-_Static_assert(__builtin_offsetof(Fn801B0B9CTask, payload_28) == 0x30, "payload 1 is task slot 1");
-_Static_assert(__builtin_offsetof(Fn801B0B9CTask, payload_30) == 0x40, "payload 3 is task slot 3");
-_Static_assert(__builtin_offsetof(Fn801B0B9CTask, payload_38) == 0x50, "payload 5 is task slot 5");
+_Static_assert(__builtin_offsetof(ShopDrawOptionListPanelTask, payload_24) == 0x28, "payload 0 is task slot 0");
+_Static_assert(__builtin_offsetof(ShopDrawOptionListPanelTask, payload_28) == 0x30, "payload 1 is task slot 1");
+_Static_assert(__builtin_offsetof(ShopDrawOptionListPanelTask, payload_30) == 0x40, "payload 3 is task slot 3");
+_Static_assert(__builtin_offsetof(ShopDrawOptionListPanelTask, payload_38) == 0x50, "payload 5 is task slot 5");
 _Static_assert(__builtin_offsetof(Task, payload_24) == 0x28, "payload 0 is task slot 0 (task.h)");
 _Static_assert(__builtin_offsetof(Task, payload_28) == 0x30, "payload 1 is task slot 1 (task.h)");
 _Static_assert(__builtin_offsetof(Payload28, display_mode_52) == 0x52, "the display mode is retail +0x52");
 _Static_assert(sizeof(StateA) == 0x14 && sizeof(StateB) == 0x18, "the detail records shop_fill_equipment_stats and shop_fill_ship_part_stats fill");
-_Static_assert(__builtin_offsetof(Fn801B1EA0Task, layout_28) == __builtin_offsetof(SkiesTask, slots[1]), "the layout is task slot 1 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801B1EA0Task, cursor_30) == __builtin_offsetof(SkiesTask, slots[3]), "the cursor is task slot 3 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801B2310Task, flags_18) == 0x18, "task flags are at host +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801B2310Task, payload24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801B2310Task, payload38) == 0x50, "task slot 5 is at host +0x50 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801B2430Task, payload24) == __builtin_offsetof(SkiesTask, slots[0]), "the menu block is task slot 0 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801B2430Task, payload28) == __builtin_offsetof(SkiesTask, slots[1]), "the panel block is task slot 1 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801B42F8Payload, selector_56) == 0x56, "the selected id is the record's +0x56");
-_Static_assert(sizeof(Fn801B42F8Row) == 0xA8, "a row is 0xA8 bytes");
-_Static_assert(sizeof(Fn801B60E8Vertex) == 0x10, "a coloured vertex is 16 bytes");
-_Static_assert(__builtin_offsetof(Fn801B6400Node, target) == __builtin_offsetof(SkiesTask, slots[1]), "a child's visual is task slot 1 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801B6838, payload24) == 0x28, "the mode block is task slot 0 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801B6838, payload28) == 0x30, "the window record is task slot 1 (task.h)");
-_Static_assert(sizeof(Fn801B6838Entry) == 0x70, "a shop record is 0x70 host bytes");
-_Static_assert(sizeof(Fn801B6838Messages) == 0x20, "a message record is four host pointers, as in shop_item_exchange_menu");
-_Static_assert(__builtin_offsetof(Fn801ABD40Payload28, field_56) == 0x56, "the selected item is the panel's +0x56");
-_Static_assert(__builtin_offsetof(Fn801B6E5CTask, payload28) == 0x30, "the panel record is task slot 1 (task.h)");
+_Static_assert(__builtin_offsetof(ShopDrawItemListPageTask, layout_28) == __builtin_offsetof(SkiesTask, slots[1]), "the layout is task slot 1 (task.h)");
+_Static_assert(__builtin_offsetof(ShopDrawItemListPageTask, cursor_30) == __builtin_offsetof(SkiesTask, slots[3]), "the cursor is task slot 3 (task.h)");
+_Static_assert(__builtin_offsetof(ShopCreateItemListPanelTask, flags_18) == 0x18, "task flags are at host +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(ShopCreateItemListPanelTask, payload24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(ShopCreateItemListPanelTask, payload38) == 0x50, "task slot 5 is at host +0x50 (task.h)");
+_Static_assert(__builtin_offsetof(ShopDrawPricePanelTask, payload24) == __builtin_offsetof(SkiesTask, slots[0]), "the menu block is task slot 0 (task.h)");
+_Static_assert(__builtin_offsetof(ShopDrawPricePanelTask, payload28) == __builtin_offsetof(SkiesTask, slots[1]), "the panel block is task slot 1 (task.h)");
+_Static_assert(__builtin_offsetof(ShopDrawComparisonSlotsPayload, selector_56) == 0x56, "the selected id is the record's +0x56");
+_Static_assert(sizeof(ShopDrawComparisonSlotsRow) == 0xA8, "a row is 0xA8 bytes");
+_Static_assert(sizeof(MenuDrawCursorTriangleVertex) == 0x10, "a coloured vertex is 16 bytes");
+_Static_assert(__builtin_offsetof(ShopSetDescriptionTextNode, target) == __builtin_offsetof(SkiesTask, slots[1]), "a child's visual is task slot 1 (task.h)");
+_Static_assert(__builtin_offsetof(ShopCreateDetailWindowRecord, payload24) == 0x28, "the mode block is task slot 0 (task.h)");
+_Static_assert(__builtin_offsetof(ShopCreateDetailWindowRecord, payload28) == 0x30, "the window record is task slot 1 (task.h)");
+_Static_assert(sizeof(ShopCreateDetailWindowEntry) == 0x70, "a shop record is 0x70 host bytes");
+_Static_assert(sizeof(ShopCreateDetailWindowMessages) == 0x20, "a message record is four host pointers, as in shop_item_exchange_menu");
+_Static_assert(__builtin_offsetof(ShopLabelWindowTaskPayload28, field_56) == 0x56, "the selected item is the panel's +0x56");
+_Static_assert(__builtin_offsetof(ShopDrawEquipmentDetailTextTask, payload28) == 0x30, "the panel record is task slot 1 (task.h)");
 
 extern char lbl_802B6A18[];
 extern char lbl_802B6A64[];
@@ -1670,17 +1656,17 @@ extern const u16 lbl_802B6B00[];
 extern char lbl_802B6B0C[];
 extern char lbl_802B6B5C[];
 extern char lbl_802B6D8C[];
-extern Fn801B6420Pair lbl_802B6DA0[];
+extern ShopDescriptionWindowTaskPair lbl_802B6DA0[];
 extern char lbl_802B6DD0[];
 extern char lbl_802B6DF8[];
 extern char lbl_802B6E48[];
 extern char lbl_802B6EE8[];
-extern Fn801B5D68Entry lbl_802B73A4[];
+extern MenuPanelDrawAnchorMarkerEntry lbl_802B73A4[];
 extern char lbl_802B7720[];
 extern char lbl_802B77AC[];
-extern Fn801AFAA4TableEntry lbl_802B79E4[];
-extern Fn801ACE70TableEntry lbl_802B7B64[];
-extern Fn801ACE70TableEntry lbl_802B7B94[];
+extern ShopDrawTitledModeBoxTableEntry lbl_802B79E4[];
+extern ShopEquipmentComparisonTaskTableEntry lbl_802B7B64[];
+extern ShopEquipmentComparisonTaskTableEntry lbl_802B7B94[];
 extern char lbl_802B7BC4[];
 extern char lbl_802B7C00[];
 extern char lbl_802B7C14[];
@@ -1695,18 +1681,18 @@ extern char lbl_802B8F80[];
 extern char lbl_802B8F94[];
 extern const Item0 weapon_records[];
 extern const Item5 ship_cannon_records[];
-extern Fn801B0470Table lbl_802EBF60;
+extern ShopSelectionPanelCreateTable lbl_802EBF60;
 extern char *lbl_802EBF7C[];
 extern void *lbl_802EBFBC[];
-extern Fn801B71E8Pair lbl_802EBFDC[];
-extern Fn801B6420DataEntry lbl_802EC01C[];
+extern ShopPanelDrawIndexedVariantPair lbl_802EBFDC[];
+extern ShopDescriptionWindowTaskDataEntry lbl_802EC01C[];
 extern void *lbl_802EC04C[];
-extern Fn801B6838Entry shop_records[];
-extern Fn801B6838Messages lbl_802ED218[];
-extern Fn801AC2E4Entry discovery_entries[];
+extern ShopCreateDetailWindowEntry shop_records[];
+extern ShopCreateDetailWindowMessages lbl_802ED218[];
+extern DiscoveryDetailCreateWindowTaskEntry discovery_entries[];
 extern char party_derived_stats[];
 extern s8 script_byte_variables[];
-extern Fn801B737CFlags event_flag_bits;
+extern MenuDrawEightEntryColumnFlags event_flag_bits;
 extern void *lbl_80346810[];
 extern u32 lbl_80347198;
 extern SkiesTask *shop_screen_task;
@@ -1739,33 +1725,33 @@ extern s16 ship_slot_part_status(s16,s16);
 extern void shop_preview_ship_part(s32 id, int slot);
 extern void shop_preview_member_equipment(s16 id, u16 member);
 extern char *item_data_row_or_blank(int id);
-extern s32 shop_fill_ship_part_stats(Fn801AFD34Stats *stats, s32 id);
+extern s32 shop_fill_ship_part_stats(ShopDrawShipItemStatsStats *stats, s32 id);
 extern s32 shop_fill_equipment_stats(StateA *state, s32 id);
-extern void panel_record_finish_animation(Fn801B571CPayload28 *payload);
-extern void panel_record_step(Fn801ABD40Payload28 *payload);
+extern void panel_record_finish_animation(ShopStatComparisonSetItemPayload28 *payload);
+extern void panel_record_step(ShopLabelWindowTaskPayload28 *payload);
 extern void panel_record_set_animation_state(PanelRecord *record, int state, int delay);
-extern s32 panel_record_is_animating(Fn801B571CPayload28 *payload);
-extern void panel_record_update_corners(Fn801ABE90Payload28 *payload);
+extern s32 panel_record_is_animating(ShopStatComparisonSetItemPayload28 *payload);
+extern void panel_record_update_corners(ShopLabelWindowCreatePayload28 *payload);
 extern void panel_record_start_transition(PanelRecord *record, s32 duration, s32 sound, f32 target);
-extern void panel_record_reset_to_lower(Fn801ABE90Payload28 *payload);
-extern void panel_record_reset_to_upper(Fn801B6838Payload28 *payload);
-extern void panel_record_empty_stub(Fn801ABD40 *self);
+extern void panel_record_reset_to_lower(ShopLabelWindowCreatePayload28 *payload);
+extern void panel_record_reset_to_upper(ShopCreateDetailWindowPayload28 *payload);
+extern void panel_record_empty_stub(ShopLabelWindowTaskRecord *self);
 extern void menu_draw_mode_number(s32 value, u32 format, f32 x, f32 y);
 extern void menu_draw_number_sprites(f32 rgb, f32 *origin, u32 flags, int count_wide, u32 value);
 extern void menu_draw_sprite_with_texture_table(f32 arg0, f32 arg1, f32 arg2);
 extern void menu_sprites_draw_list_at_origin(Draw *);
-extern void menu_sprites_draw_placed_list(void *arg0, void *arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5, void *arg6, int arg7);
-extern void menu_sprites_draw_run( void *arg0, void *arg1, void *arg2, f32 arg3, f32 arg4, f32 arg5, void *arg6);
+extern void menu_sprites_draw_placed_list(void *renderer, void *arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5, void *arg6, int arg7);
+extern void menu_sprites_draw_run( void *renderer, void *arg1, void *arg2, f32 arg3, f32 arg4, f32 arg5, void *arg6);
 extern void menu_sprites_draw_list_state(void *,void *,int,float,float,float,float,float);
 extern void menu_sprites_draw_list_at_state(Draw *, float *);
-extern List *sprite_file_find_group(void *, int);
+extern SpriteGroup *sprite_file_find_group(void *, int);
 extern f32 screen_depth_map_range(f32 value);
-extern Fn801AB9D0Child *arena_allocate_counted_flagged_list0(int heap, int size);
+extern ShopCreateBackdropTaskChild *arena_allocate_counted_flagged_list0(int heap, int size);
 extern void *text_queue_number(s32 x, s32 y, u32 value, u32 packed);
 extern void *text_queue_at_position(s32 x, s32 y, const char *text);
-extern void text_style_set_depth(f32 arg0);
+extern void text_style_set_depth(f32 saved);
 extern f32 text_style_get_depth(void);
-extern void text_style_set_colour(s32 arg0);
+extern void text_style_set_colour(s32 color);
 extern void text_colour_stack_pop(s32 arg0);
 extern void text_colour_stack_push(void);
 extern s32 equipment_check_usable(s32 member, s16 id);
@@ -1775,80 +1761,80 @@ extern void *item_data_row(int value);
 extern s32 item_category(int id);
 extern s8 moon_stones_owned_mask(void);
 extern SkiesTask *task_create_at_head(void *, void (*)(SkiesTask *));
-extern Fn801ABE90Task *task_create_after_parent( void *owner, void (*callback)(Fn801ABE90Task *) );
+extern ShopLabelWindowCreateTask *task_create_after_parent( void *owner, void (*callback)(ShopLabelWindowCreateTask *) );
 extern char *fn_8025F120(char *dst, const char *src);
-extern void primitive_coloured_strip_2d(const Fn801B60E8Vertex *vertices, s32 count, s32 enabled);
+extern void primitive_coloured_strip_2d(const MenuDrawCursorTriangleVertex *vertices, s32 count, s32 enabled);
 extern f32 angle_cosine_16bit(s32 angle);
 extern f32 angle_sine_16bit(u16 value);
 
 SkiesTask *shop_create_backdrop_task(void *arg0);
 void shop_backdrop_task(Object *object);
-void shop_label_window_task(Fn801ABD40 *self);
-Fn801ABE90Task *shop_label_window_create(void *owner);
-void shop_icon_window_task(Fn801ABF70Task *self);
-Fn801ABE90Task *shop_icon_window_create(void *owner);
-void discovery_detail_window_task(Fn801AC16CTask *self);
-Fn801AC2E4Task *discovery_detail_create_window_task(void *owner);
-void shop_wanted_list_window_task(Fn801AC48CTask *self);
-void discovery_list_window_task(Fn801AC678Task *self);
-void discovery_list_draw_page(Fn801AC87CTask *self);
-Fn801ACC00Task *shop_wanted_list_window_create(void *owner, int value_wide);
-Fn801ACC00Task *discovery_list_window_create(void *owner, int value_wide);
-void shop_equipment_comparison_task(Fn801ACE70Object *self);
-Fn801AD00CTask *shop_equipment_comparison_create(void *owner, int mode_wide, int selector_wide);
-void shop_draw_equipment_comparison(Fn801AD1D4Task *self);
-void shop_draw_titled_mode_box(Fn801AFAA4Task *self);
-Fn801AFBE8 *shop_titled_mode_box_create(void *owner, int index_wide, int flag_wide, f32 value);
+void shop_label_window_task(ShopLabelWindowTaskRecord *self);
+ShopLabelWindowCreateTask *shop_label_window_create(void *owner);
+void shop_icon_window_task(ShopIconWindowTaskTask *self);
+ShopLabelWindowCreateTask *shop_icon_window_create(void *owner);
+void discovery_detail_window_task(DiscoveryDetailWindowTaskTask *self);
+DiscoveryDetailCreateWindowTaskTask *discovery_detail_create_window_task(void *owner);
+void shop_wanted_list_window_task(ShopWantedListWindowTaskTask *self);
+void discovery_list_window_task(DiscoveryListWindowTaskTask *self);
+void discovery_list_draw_page(DiscoveryListDrawPageTask *self);
+ShopWantedListWindowCreateTask *shop_wanted_list_window_create(void *owner, int value_wide);
+ShopWantedListWindowCreateTask *discovery_list_window_create(void *owner, int value_wide);
+void shop_equipment_comparison_task(ShopEquipmentComparisonTaskObject *self);
+ShopEquipmentComparisonCreateTask *shop_equipment_comparison_create(void *owner, int mode_wide, int selector_wide);
+void shop_draw_equipment_comparison(ShopDrawEquipmentComparisonTask *self);
+void shop_draw_titled_mode_box(ShopDrawTitledModeBoxTask *self);
+ShopTitledModeBoxCreateRecord *shop_titled_mode_box_create(void *owner, int index_wide, int flag_wide, f32 value);
 void shop_draw_ship_item_stats(SkiesTask *self);
 void shop_draw_ship_part_stats(SkiesTask *self);
-void shop_draw_selection_panel(Fn801B02F4Task *self);
-Fn801B0470Task *shop_selection_panel_create(void *owner);
-Fn801B057CTask *shop_create_member_status_panel(void *owner, int kind_wide, int member_wide);
-Fn801B06CCTask *shop_create_member_status_panel_alpha(void *owner, int kind_wide, int member_wide, f32 value);
+void shop_draw_selection_panel(ShopDrawSelectionPanelTask *self);
+ShopSelectionPanelCreateTask *shop_selection_panel_create(void *owner);
+ShopCreateMemberStatusPanelTask *shop_create_member_status_panel(void *owner, int kind_wide, int member_wide);
+ShopCreateMemberStatusPanelAlphaTask *shop_create_member_status_panel_alpha(void *owner, int kind_wide, int member_wide, f32 value);
 void shop_draw_member_level_hp_mp(SkiesTask *self);
 void shop_draw_panel_caption(SkiesTask *self);
-void shop_draw_option_list_panel(Fn801B0B9CTask *self);
-Fn801B0DF8Task *shop_option_list_panel_create(Fn801B0DF8Task *parent);
-void shop_item_count_line_task(Fn801B0F1CTask *self);
-Fn801B1104Task *shop_item_count_line_create(Fn801B1104Task *parent);
+void shop_draw_option_list_panel(ShopDrawOptionListPanelTask *self);
+ShopOptionListPanelCreateTask *shop_option_list_panel_create(ShopOptionListPanelCreateTask *parent);
+void shop_item_count_line_task(ShopItemCountLineTaskTask *self);
+ShopItemCountLineCreateTask *shop_item_count_line_create(ShopItemCountLineCreateTask *parent);
 void shop_item_detail_panel(Task *task);
-Fn801B1A78Task *shop_item_detail_panel_create(Fn801B1A78Task *parent);
-void shop_draw_five_row_panel(Fn801B1B3CTask *self);
-void shop_draw_item_list_page(Fn801B1EA0Task *task);
-Fn801B2310Task *shop_create_item_list_panel(Fn801B2310Task *parent);
-void shop_draw_price_panel(Fn801B2430Task *self);
-Fn801B2678Task *shop_price_panel_create(Fn801B2678Task *parent, int selector_wide);
-void shop_stat_comparison_task(Fn801B277C *self);
+ShopItemDetailPanelCreateTask *shop_item_detail_panel_create(ShopItemDetailPanelCreateTask *parent);
+void shop_draw_five_row_panel(ShopDrawFiveRowPanelTask *self);
+void shop_draw_item_list_page(ShopDrawItemListPageTask *task);
+ShopCreateItemListPanelTask *shop_create_item_list_panel(ShopCreateItemListPanelTask *parent);
+void shop_draw_price_panel(ShopDrawPricePanelTask *self);
+ShopPricePanelCreateTask *shop_price_panel_create(ShopPricePanelCreateTask *parent, int selector_wide);
+void shop_stat_comparison_task(ShopStatComparisonTaskRecord *self);
 void shop_stat_comparison_page(MenuTask *task);
 void shop_draw_comparison_slots(SkiesTask *owner);
 void shop_draw_ship_accessory_rows(SkiesTask *task);
 void shop_draw_ship_cannon_stat_rows(SkiesTask *task);
 void shop_draw_ship_cannon_rows(SkiesTask *task);
 void shop_draw_ship_part_deltas(s32 x, s32 y, int current_wide, int candidate_wide);
-Fn801B54D4Task *shop_stat_comparison_create(Fn801B54D4Task *parent);
+ShopStatComparisonCreateTask *shop_stat_comparison_create(ShopStatComparisonCreateTask *parent);
 void shop_point_detail_window_at_item(SkiesTask *self, int value_wide);
-void shop_stat_comparison_set_item(Fn801B571CState *self, int value_wide);
+void shop_stat_comparison_set_item(ShopStatComparisonSetItemState *self, int value_wide);
 s32 shop_comparison_kind(int value_wide);
-void shop_paged_item_list_task(Fn801B58E0Task *self);
-Fn801B2310Task *shop_create_selection_panel(Fn801B2310Task *parent);
-void menu_panel_draw_anchor_marker(Fn801B5D68Task *self);
-void shop_equipment_detail_window_task(Fn801B5EA8Task *self);
-void shop_text_window_task(Fn801B5FA8Task *self);
+void shop_paged_item_list_task(ShopPagedItemListTaskTask *self);
+ShopCreateItemListPanelTask *shop_create_selection_panel(ShopCreateItemListPanelTask *parent);
+void menu_panel_draw_anchor_marker(MenuPanelDrawAnchorMarkerTask *self);
+void shop_equipment_detail_window_task(ShopEquipmentDetailWindowTaskTask *self);
+void shop_text_window_task(ShopTextWindowTaskTask *self);
 void menu_draw_cursor_triangle(SkiesTask *object);
-Fn801B6240Task *shop_equipment_detail_window_create(void *owner, f32 value);
-Fn801B6320Task *shop_text_window_create(void *parent, f32 value);
+ShopEquipmentDetailWindowCreateTask *shop_equipment_detail_window_create(void *owner, f32 value);
+ShopTextWindowCreateTask *shop_text_window_create(void *parent, f32 value);
 void shop_set_description_text(void *value);
-void shop_description_window_task(Fn801B6420 *self);
-Fn801B65CC *shop_description_window_create(void *owner, int index_wide, f32 value);
-void shop_detail_window_task(Fn801B5FA8Task *self);
-Fn801B6838 *shop_create_detail_window(void *owner);
-void shop_gold_window_task(Fn801B6950 *self);
-Fn801B6950 *shop_gold_window_create(void *arg0);
+void shop_description_window_task(ShopDescriptionWindowTaskRecord *self);
+ShopDescriptionWindowCreateRecord *shop_description_window_create(void *owner, int index_wide, f32 value);
+void shop_detail_window_task(ShopTextWindowTaskTask *self);
+ShopCreateDetailWindowRecord *shop_create_detail_window(void *owner);
+void shop_gold_window_task(ShopGoldWindowTaskRecord *self);
+ShopGoldWindowTaskRecord *shop_gold_window_create(void *arg0);
 void menu_draw_item_icon(Context *context, float *xy, int id, int mode, int dx, int dy, float alpha);
-void shop_draw_equipment_detail_text(Fn801B6E5CTask *task);
+void shop_draw_equipment_detail_text(ShopDrawEquipmentDetailTextTask *task);
 void shop_panel_draw_indexed_variant(int x_wide, int y_wide, int index_wide);
 void wanted_list_draw_poster_text(int x_wide, int y_wide, s32 arg2, s32 arg3, int index_wide);
-void menu_draw_eight_entry_column(Fn801B737CMenu *menu);
+void menu_draw_eight_entry_column(MenuDrawEightEntryColumnMenu *menu);
 
 /* --- 0x801AB9D0: creates the tiled backdrop task (callback shop_backdrop_task) with a 6-byte payload --- */
 
@@ -1859,7 +1845,7 @@ SkiesTask *shop_create_backdrop_task(void *arg0) {
     SkiesTask *obj = task_create_at_head(arg0, shop_backdrop_task);
 
     TASK_SLOT0(obj) = arena_allocate_counted_flagged_list0(1, 6);
-    ((Fn801AB9D0Child *)TASK_SLOT0(obj))->field_04 = *(s16 *)(party_derived_stats + 0x2D0);
+    ((ShopCreateBackdropTaskChild *)TASK_SLOT0(obj))->field_04 = *(s16 *)(party_derived_stats + 0x2D0);
     return obj;
 }
 
@@ -1908,10 +1894,10 @@ void shop_backdrop_task(Object *object) {
     float depth = -10100.0f;
     Draw draw;
     int y, x;
-    draw.list = sprite_file_find_group((*(Resources *)&lbl_803082D0).slots[6], 0);
+    draw.list = sprite_file_find_group((*(ResourceRoot *)&lbl_803082D0).slots[6], 0);
     draw.z = -10100.0f;
     draw.rgb = draw.alpha = 1.0f;
-    draw.resource = (*(Resources *)&lbl_803082D0).slots[3];
+    draw.resource = (*(ResourceRoot *)&lbl_803082D0).slots[3];
     draw.flags = 1;
     draw.color_source = 0;
     /* --widescreen: the tiles stretch across the wide frame, the overlays follow it
@@ -1928,32 +1914,32 @@ void shop_backdrop_task(Object *object) {
       }
     }
     skies_widescreen_backdrop(2);
-    draw.list = sprite_file_find_group((*(Resources *)&lbl_803082D0).slots[5], 0);
+    draw.list = sprite_file_find_group((*(ResourceRoot *)&lbl_803082D0).slots[5], 0);
     depth += 0.05f;
     draw.z = depth;
     draw.flags = 3;
-    draw.resource = (*(Resources *)&lbl_803082D0).slots[3];
+    draw.resource = (*(ResourceRoot *)&lbl_803082D0).slots[3];
     menu_sprites_draw_list_at_origin(&draw);
     draw.flags = 1;
-    draw.resource = (*(Resources *)&lbl_803082D0).slots[2];
-    draw.list = sprite_file_find_group((*(Resources *)&lbl_803082D0).slots[7], 0);
+    draw.resource = (*(ResourceRoot *)&lbl_803082D0).slots[2];
+    draw.list = sprite_file_find_group((*(ResourceRoot *)&lbl_803082D0).slots[7], 0);
     depth += 0.05f;
     draw.z = depth;
     menu_sprites_draw_list_at_origin(&draw);
-    depth += 0.05f * (float)sprite_file_find_group((*(Resources *)&lbl_803082D0).slots[7], 0)->count;
+    depth += 0.05f * (float)sprite_file_find_group((*(ResourceRoot *)&lbl_803082D0).slots[7], 0)->count_08;
     draw.z = depth;
-    draw.list = sprite_file_find_group((*(Resources *)&lbl_803082D0).slots[7], 3);
+    draw.list = sprite_file_find_group((*(ResourceRoot *)&lbl_803082D0).slots[7], 3);
     menu_sprites_draw_list_at_origin(&draw);
-    depth += 0.05f * (float)sprite_file_find_group((*(Resources *)&lbl_803082D0).slots[7], 3)->count;
+    depth += 0.05f * (float)sprite_file_find_group((*(ResourceRoot *)&lbl_803082D0).slots[7], 3)->count_08;
     draw.z = depth;
-    draw.list = sprite_file_find_group((*(Resources *)&lbl_803082D0).slots[7], 1);
+    draw.list = sprite_file_find_group((*(ResourceRoot *)&lbl_803082D0).slots[7], 1);
     menu_sprites_draw_list_at_origin(&draw);
     draw.z = depth +
-             0.05f * (float)sprite_file_find_group((*(Resources *)&lbl_803082D0).slots[7], 1)->count;
-    draw.list = sprite_file_find_group((*(Resources *)&lbl_803082D0).slots[7], 2);
+             0.05f * (float)sprite_file_find_group((*(ResourceRoot *)&lbl_803082D0).slots[7], 1)->count_08;
+    draw.list = sprite_file_find_group((*(ResourceRoot *)&lbl_803082D0).slots[7], 2);
     menu_sprites_draw_list_at_origin(&draw);
-    draw.resource = (*(Resources *)&lbl_803082D0).slots[2];
-    draw.list = sprite_file_find_group((*(Resources *)&lbl_803082D0).slots[8], 13);
+    draw.resource = (*(ResourceRoot *)&lbl_803082D0).slots[2];
+    draw.list = sprite_file_find_group((*(ResourceRoot *)&lbl_803082D0).slots[8], 13);
     menu_sprites_draw_list_at_origin(&draw);
     skies_widescreen_backdrop(0);
     if (object->parent->flags & 0x40)
@@ -1981,7 +1967,7 @@ void shop_backdrop_task(Object *object) {
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-void shop_label_window_task(Fn801ABD40 *self) {
+void shop_label_window_task(ShopLabelWindowTaskRecord *self) {
     f32 saved;
     s32 x;
     s32 y;
@@ -2037,8 +2023,8 @@ void shop_label_window_task(Fn801ABD40 *self) {
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-Fn801ABE90Task *shop_label_window_create(void *owner) {
-    Fn801ABE90Task *task = task_create_after_parent(owner, shop_label_window_task);
+ShopLabelWindowCreateTask *shop_label_window_create(void *owner) {
+    ShopLabelWindowCreateTask *task = task_create_after_parent(owner, shop_label_window_task);
 
     task->payload_24 = arena_allocate_counted_flagged_list0(1, 0x58);
     task->payload_28 = arena_allocate_counted_flagged_list0(1, 0x6c);
@@ -2074,7 +2060,7 @@ Fn801ABE90Task *shop_label_window_create(void *owner) {
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-void shop_icon_window_task(Fn801ABF70Task *self) {
+void shop_icon_window_task(ShopIconWindowTaskTask *self) {
     f32 saved;
 
     switch (self->state_19) {
@@ -2126,8 +2112,8 @@ void shop_icon_window_task(Fn801ABF70Task *self) {
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-Fn801ABE90Task *shop_icon_window_create(void *owner) {
-    Fn801ABE90Task *task = task_create_after_parent(owner, shop_icon_window_task);
+ShopLabelWindowCreateTask *shop_icon_window_create(void *owner) {
+    ShopLabelWindowCreateTask *task = task_create_after_parent(owner, shop_icon_window_task);
 
     task->payload_24 = arena_allocate_counted_flagged_list0(1, 0x58);
     task->payload_28 = arena_allocate_counted_flagged_list0(1, 0x6c);
@@ -2162,8 +2148,8 @@ Fn801ABE90Task *shop_icon_window_create(void *owner) {
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-void discovery_detail_window_task(Fn801AC16CTask *self) {
-    Fn801AC16CPayload28 *payload;
+void discovery_detail_window_task(DiscoveryDetailWindowTaskTask *self) {
+    DiscoveryDetailWindowTaskPayload28 *payload;
     f32 saved;
     s32 x;
     s32 y;
@@ -2236,8 +2222,8 @@ void discovery_detail_window_task(Fn801AC16CTask *self) {
  * window's position and size floats and initialises its box (panel_record_reset_to_lower, panel_record_update_corners).
  */
 
-Fn801AC2E4Task *discovery_detail_create_window_task(void *owner) {
-    Fn801AC2E4Task *task = task_create_after_parent(owner, discovery_detail_window_task);
+DiscoveryDetailCreateWindowTaskTask *discovery_detail_create_window_task(void *owner) {
+    DiscoveryDetailCreateWindowTaskTask *task = task_create_after_parent(owner, discovery_detail_window_task);
     s8 category;
 
     task->payload_24 = arena_allocate_counted_flagged_list0(1, 0x58);
@@ -2298,9 +2284,9 @@ Fn801AC2E4Task *discovery_detail_create_window_task(void *owner) {
  *   in a run
  */
 #pragma STDC FP_CONTRACT ON /* skies: on */
-void shop_wanted_list_window_task(Fn801AC48CTask *self) {
-    Fn801AC48CPayload30 *state;
-    Fn801ABE90Payload28 *payload;
+void shop_wanted_list_window_task(ShopWantedListWindowTaskTask *self) {
+    ShopWantedListWindowTaskPayload30 *state;
+    ShopLabelWindowCreatePayload28 *payload;
     void *renderer;
     f32 saved;
 
@@ -2369,9 +2355,9 @@ void shop_wanted_list_window_task(Fn801AC48CTask *self) {
 /* --- 0x801AC678: discovery list window task --- */
 
 #pragma STDC FP_CONTRACT ON /* skies: on */
-void discovery_list_window_task(Fn801AC678Task *self) {
-    Fn801AC48CPayload30 *state;
-    Fn801ABE90Payload28 *payload;
+void discovery_list_window_task(DiscoveryListWindowTaskTask *self) {
+    ShopWantedListWindowTaskPayload30 *state;
+    ShopLabelWindowCreatePayload28 *payload;
     void *renderer;
     f32 saved;
 
@@ -2393,7 +2379,7 @@ void discovery_list_window_task(Fn801AC678Task *self) {
             1.0f,
             &self->payload_28->field_04);
 
-        if (((Fn801AC678State *)shop_screen_task->slots[2])->field_06 != 0) {
+        if (((DiscoveryListWindowTaskState *)shop_screen_task->slots[2])->field_06 != 0) {
             state = self->payload_30;
             payload = self->payload_28;
             if ((state->field_1f & 1) != 0 && state->field_1e != 0xff) {
@@ -2421,7 +2407,7 @@ void discovery_list_window_task(Fn801AC678Task *self) {
             }
         }
 
-        if (((Fn801AC678State *)shop_screen_task->slots[2])->field_04 != 0) {
+        if (((DiscoveryListWindowTaskState *)shop_screen_task->slots[2])->field_04 != 0) {
             self->payload_38->field_08 = 2;
             self->payload_38->field_00 = self->payload_28->field_04;
             self->payload_38->field_04 = self->payload_28->field_08;
@@ -2481,22 +2467,22 @@ void discovery_list_window_task(Fn801AC678Task *self) {
  *   discovery_list_window_task, shop_paged_item_list_task, discovery_list_build_sorted and discovery_list_build_sorted_stage were wrong against until the task
  *   header views (PR #54, docs/lessons/layout-transforms-task-views.md).
  */
-void discovery_list_draw_page(Fn801AC87CTask *self)
+void discovery_list_draw_page(DiscoveryListDrawPageTask *self)
 {
     s32 index;
     s32 i;
 
     if (self->payload_24->field_08 == 0) {
-        if (((Fn801AC87CState *)shop_screen_task->slots[2])->count_06 == 0) {
+        if (((DiscoveryListDrawPageState *)shop_screen_task->slots[2])->count_06 == 0) {
             text_style_set_colour(0xff201008);
             text_queue_at_position((s32)(40.0f + self->payload_28->x_04),
                         (s32)(12.0f + self->payload_28->y_08), lbl_802EC04C[11]);
         } else {
             for (i = 0; i < 6; i++) {
-                index = ((Fn801AC87CState *)shop_screen_task->slots[2])->slots_08[i + self->payload_30->page_18 * 6].index_02;
+                index = ((DiscoveryListDrawPageState *)shop_screen_task->slots[2])->slots_08[i + self->payload_30->page_18 * 6].index_02;
                 if (index != -1) {
-                    if (((Fn801AC87CState *)shop_screen_task->slots[2])->slots_08[i + self->payload_30->page_18 * 6].flag_01 != 0 ||
-                        ((Fn801AC87CState *)shop_screen_task->slots[2])->slots_08[i + self->payload_30->page_18 * 6].kind_00 == 3) {
+                    if (((DiscoveryListDrawPageState *)shop_screen_task->slots[2])->slots_08[i + self->payload_30->page_18 * 6].flag_01 != 0 ||
+                        ((DiscoveryListDrawPageState *)shop_screen_task->slots[2])->slots_08[i + self->payload_30->page_18 * 6].kind_00 == 3) {
                         text_style_set_colour(0x40201008);
                     } else {
                         text_style_set_colour(0xff201008);
@@ -2511,18 +2497,18 @@ void discovery_list_draw_page(Fn801AC87CTask *self)
             }
         }
     } else {
-        if (((Fn801AC87CState *)shop_screen_task->slots[2])->count_06 == 0) {
+        if (((DiscoveryListDrawPageState *)shop_screen_task->slots[2])->count_06 == 0) {
             text_style_set_colour(0xff201008);
             text_queue_at_position((s32)(40.0f + self->payload_28->x_04),
                         (s32)(12.0f + self->payload_28->y_08), lbl_802EC04C[12]);
         } else {
             text_style_set_colour(0xff201008);
             for (i = 0; i < 6; i++) {
-                index = ((Fn801AC87CState *)shop_screen_task->slots[2])->slots_08[i + self->payload_30->page_18 * 6].index_02;
+                index = ((DiscoveryListDrawPageState *)shop_screen_task->slots[2])->slots_08[i + self->payload_30->page_18 * 6].index_02;
                 if (index != -1) {
                     text_queue_at_position((s32)(16.0f + self->payload_28->x_04),
                                 (s32)((12.0f + self->payload_28->y_08) + (f32)(i * 0x18)),
-                                HOST(((Fn801AC87CEntry *)&discovery_entries)[index].text_04));
+                                HOST(((DiscoveryListDrawPageEntry *)&discovery_entries)[index].text_04));
                     text_queue_number((s32)(288.0f + self->payload_28->x_04),
                                 (s32)((12.0f + self->payload_28->y_08) + (f32)(i * 0x18)),
                                 discovery_entry_text(index, 1), 0xc008);
@@ -2545,8 +2531,8 @@ void discovery_list_draw_page(Fn801AC87CTask *self)
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-Fn801ACC00Task *shop_wanted_list_window_create(void *owner, int value_wide) { u16 value = (u16)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801ACC00Task *task = task_create_after_parent(owner, shop_wanted_list_window_task);
+ShopWantedListWindowCreateTask *shop_wanted_list_window_create(void *owner, int value_wide) { u16 value = (u16)value_wide; /* skies: narrowed on entry, as on PowerPC */
+    ShopWantedListWindowCreateTask *task = task_create_after_parent(owner, shop_wanted_list_window_task);
 
     task->payload_24 = arena_allocate_counted_flagged_list0(1, 0x58);
     task->payload_28 = arena_allocate_counted_flagged_list0(1, 0x6c);
@@ -2588,8 +2574,8 @@ Fn801ACC00Task *shop_wanted_list_window_create(void *owner, int value_wide) { u1
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-Fn801ACC00Task *discovery_list_window_create(void *owner, int value_wide) { u16 value = (u16)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801ACC00Task *task = task_create_after_parent(owner, discovery_list_window_task);
+ShopWantedListWindowCreateTask *discovery_list_window_create(void *owner, int value_wide) { u16 value = (u16)value_wide; /* skies: narrowed on entry, as on PowerPC */
+    ShopWantedListWindowCreateTask *task = task_create_after_parent(owner, discovery_list_window_task);
 
     task->payload_24 = arena_allocate_counted_flagged_list0(1, 0x58);
     task->payload_28 = arena_allocate_counted_flagged_list0(1, 0x6c);
@@ -2637,9 +2623,9 @@ Fn801ACC00Task *discovery_list_window_create(void *owner, int value_wide) { u16 
  *   the right pin from the 2026-11-15 trace of the s35 replay's ship parts shop
  *   (docs/widescreen.md, "Edge pinning: who draws what"); not yet seen pinned in a capture.
  */
-void shop_equipment_comparison_task(Fn801ACE70Object *self) {
+void shop_equipment_comparison_task(ShopEquipmentComparisonTaskObject *self) {
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT); /* skies: --widescreen edge pin */
-    Fn801ACE70Payload28 *payload;
+    ShopEquipmentComparisonTaskPayload28 *payload;
     f32 saved;
 
     switch (self->state_19) {
@@ -2712,8 +2698,8 @@ void shop_equipment_comparison_task(Fn801ACE70Object *self) {
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-Fn801AD00CTask *shop_equipment_comparison_create(void *owner, int mode_wide, int selector_wide) { u8 mode = (u8)mode_wide; u16 selector = (u16)selector_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801AD00CTask *task = task_create_after_parent(owner, shop_equipment_comparison_task);
+ShopEquipmentComparisonCreateTask *shop_equipment_comparison_create(void *owner, int mode_wide, int selector_wide) { u8 mode = (u8)mode_wide; u16 selector = (u16)selector_wide; /* skies: narrowed on entry, as on PowerPC */
+    ShopEquipmentComparisonCreateTask *task = task_create_after_parent(owner, shop_equipment_comparison_task);
     u8 index = mode;
 
     task->payload_24 = arena_allocate_counted_flagged_list0(1, 0x58);
@@ -2778,7 +2764,7 @@ Fn801AD00CTask *shop_equipment_comparison_create(void *owner, int mode_wide, int
 
 #define stat_columns_24B4 ((const s16 (*)[4])(lbl_802B6A18 + 0x24B4))
 
-#define SHOP_ROSTER ((Fn801AD1D4Roster *)shop_screen_task->slots[1])
+#define SHOP_ROSTER ((ShopDrawEquipmentComparisonRoster *)shop_screen_task->slots[1])
 
 #define SHOP_FLAG(m) (((const u8 *)SHOP_STATE(shop_screen_task))[0x0C + (m)])
 
@@ -2846,7 +2832,7 @@ static inline void DrawTintedNumber(int x_wide, int y_wide, s32 value, u32 color
 }
 
 /* Draws a member stat row: all seven values at the lower offset row. */
-static inline void DrawMemberStats(const Fn801AD1D4Stats *stats, f32 x, f32 y)
+static inline void DrawMemberStats(const ShopDrawEquipmentComparisonStats *stats, f32 x, f32 y)
 {
     STAT_AT(x + stat_positions_2434[7].x, y + stat_positions_2434[7].y, stats->values[0], 0xc004);
     STAT_AT(x + stat_positions_2434[8].x, y + stat_positions_2434[8].y, stats->values[1], 0xc004);
@@ -2858,7 +2844,7 @@ static inline void DrawMemberStats(const Fn801AD1D4Stats *stats, f32 x, f32 y)
 }
 
 /* Draws the seven stat values of one block tinted by the other block's colours. */
-static inline void DrawMemberTinted(const Fn801AD1D4Member *member, s32 shown, s32 tint, int x_wide, int y_wide)
+static inline void DrawMemberTinted(const ShopDrawEquipmentComparisonMember *member, s32 shown, s32 tint, int x_wide, int y_wide)
 {
     s16 x = (s16)x_wide;
     s16 y = (s16)y_wide;
@@ -2908,7 +2894,7 @@ static inline void DrawMemberDiffs(s16 *diffs, int x_wide, int y_wide)
 }
 
 /* Ship stat row: values 1, 2, 4 and 7 in the ship column layout. */
-static inline void DrawShipStats(const Fn801AD1D4Stats *stats, int x_wide, int y_wide)
+static inline void DrawShipStats(const ShopDrawEquipmentComparisonStats *stats, int x_wide, int y_wide)
 {
     s16 x = (s16)x_wide;
     s16 y = (s16)y_wide;
@@ -2920,7 +2906,7 @@ static inline void DrawShipStats(const Fn801AD1D4Stats *stats, int x_wide, int y
 }
 
 /* Ship equipment row: values 0, 3, 5 and 6 in the equipment column layout. */
-static inline void DrawShipEquipStats(const Fn801AD1D4Stats *stats, int x_wide, int y_wide)
+static inline void DrawShipEquipStats(const ShopDrawEquipmentComparisonStats *stats, int x_wide, int y_wide)
 {
     s16 x = (s16)x_wide;
     s16 y = (s16)y_wide;
@@ -2932,7 +2918,7 @@ static inline void DrawShipEquipStats(const Fn801AD1D4Stats *stats, int x_wide, 
 }
 
 /* Draws a ship stat row tinted by the other block's colours. */
-static inline void DrawShipTinted(const Fn801AD1D4Ship *ship, s32 shown, s32 tint, int x_wide, int y_wide)
+static inline void DrawShipTinted(const ShopDrawEquipmentComparisonShip *ship, s32 shown, s32 tint, int x_wide, int y_wide)
 {
     s16 x = (s16)x_wide;
     s16 y = (s16)y_wide;
@@ -2944,7 +2930,7 @@ static inline void DrawShipTinted(const Fn801AD1D4Ship *ship, s32 shown, s32 tin
 }
 
 /* Draws the second equipment row tinted by the first block's colours. */
-static inline void DrawShipEquipTinted(const Fn801AD1D4Ship *ship, int x_wide, int y_wide)
+static inline void DrawShipEquipTinted(const ShopDrawEquipmentComparisonShip *ship, int x_wide, int y_wide)
 {
     s16 x = (s16)x_wide;
     s16 y = (s16)y_wide;
@@ -2956,7 +2942,7 @@ static inline void DrawShipEquipTinted(const Fn801AD1D4Ship *ship, int x_wide, i
 }
 
 /* Blinking selection cursor shared by the pages that accept input. */
-static inline void DrawCursor(Fn801AD1D4Task *self)
+static inline void DrawCursor(ShopDrawEquipmentComparisonTask *self)
 {
     f32 arrow[2];
 
@@ -2974,14 +2960,14 @@ static inline void DrawCursor(Fn801AD1D4Task *self)
     self->payload_24->blink_08 = self->payload_24->timer_0c >> 1;
 }
 
-void shop_draw_equipment_comparison(Fn801AD1D4Task *self)
+void shop_draw_equipment_comparison(ShopDrawEquipmentComparisonTask *self)
 {
     s16 diffs0[7];
     s16 diffs1[7];
-    Fn801AD1D4Payload2C *p2c;
-    Fn801AD1D4Member *member;
-    Fn801AD1D4Ship *ships;
-    Fn801AD1D4Ship *ship;
+    ShopDrawEquipmentComparisonPayload2C *p2c;
+    ShopDrawEquipmentComparisonMember *member;
+    ShopDrawEquipmentComparisonShip *ships;
+    ShopDrawEquipmentComparisonShip *ship;
     s16 x;
     s16 y;
     s16 sy;
@@ -3205,9 +3191,9 @@ void shop_draw_equipment_comparison(Fn801AD1D4Task *self)
  *   (docs/widescreen.md, "Edge pinning: who draws what"); not yet seen pinned in a
  *   capture.
  */
-void shop_draw_titled_mode_box(Fn801AFAA4Task *self) {
+void shop_draw_titled_mode_box(ShopDrawTitledModeBoxTask *self) {
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_LEFT); /* skies: --widescreen edge pin */
-    void (*callback)(Fn801AFAA4Task *);
+    void (*callback)(ShopDrawTitledModeBoxTask *);
     f32 saved;
 
     switch (self->state19) {
@@ -3269,8 +3255,8 @@ void shop_draw_titled_mode_box(Fn801AFAA4Task *self) {
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-Fn801AFBE8 *shop_titled_mode_box_create(void *owner, int index_wide, int flag_wide, f32 value) { u16 index = (u16)index_wide; u16 flag = (u16)flag_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801AFBE8 *self;
+ShopTitledModeBoxCreateRecord *shop_titled_mode_box_create(void *owner, int index_wide, int flag_wide, f32 value) { u16 index = (u16)index_wide; u16 flag = (u16)flag_wide; /* skies: narrowed on entry, as on PowerPC */
+    ShopTitledModeBoxCreateRecord *self;
 
     self = task_create_after_parent(owner, shop_draw_titled_mode_box);
     self->payload24 = arena_allocate_counted_flagged_list0(1, 0x58);
@@ -3300,7 +3286,7 @@ Fn801AFBE8 *shop_titled_mode_box_create(void *owner, int index_wide, int flag_wi
 
 /* --- 0x801AFD34: draw a ship item's name and stats in a selection panel --- */
 
-#define PAYLOAD28_801AFD34(task) ((Fn801AFD34Payload28 *)(task)->slots[1])
+#define PAYLOAD28_801AFD34(task) ((ShopDrawShipItemStatsPayload28 *)(task)->slots[1])
 
 /*
  * Departure from the decomp: the panel is a task with the host header (task.h), and the draw
@@ -3328,8 +3314,8 @@ Fn801AFBE8 *shop_titled_mode_box_create(void *owner, int index_wide, int flag_wi
 /* The window record: task slot 1 (retail +0x28, host +0x30; task.h). */
 
 void shop_draw_ship_item_stats(SkiesTask *self) {
-    Fn801AFD34Stats stats;
-    Fn801AFD34Payload28 *payload;
+    ShopDrawShipItemStatsStats stats;
+    ShopDrawShipItemStatsPayload28 *payload;
     s16 id = ((s16 *)(((u8 *)&game_progress) + 0x158A))[PAYLOAD28_801AFD34(self)->member_56];
     s16 x;
     s32 y;
@@ -3361,7 +3347,7 @@ void shop_draw_ship_item_stats(SkiesTask *self) {
 
 /* --- 0x801B0014: draw a ship part's name and stats in a selection panel --- */
 
-#define PAYLOAD28_801B0014(task) ((Fn801AFD34Payload28 *)(task)->slots[1])
+#define PAYLOAD28_801B0014(task) ((ShopDrawShipItemStatsPayload28 *)(task)->slots[1])
 
 /*
  * Departure from the decomp: the panel is a task with the host header (task.h), and the draw
@@ -3389,8 +3375,8 @@ void shop_draw_ship_item_stats(SkiesTask *self) {
 /* The window record: task slot 1 (retail +0x28, host +0x30; task.h). */
 
 void shop_draw_ship_part_stats(SkiesTask *self) {
-    Fn801AFD34Stats stats;
-    Fn801AFD34Payload28 *payload;
+    ShopDrawShipItemStatsStats stats;
+    ShopDrawShipItemStatsPayload28 *payload;
     s16 id = ((s16 *)(((u8 *)&game_progress) + 0x1580))[PAYLOAD28_801B0014(self)->member_56];
     s16 x;
     s32 y;
@@ -3427,7 +3413,7 @@ void shop_draw_ship_part_stats(SkiesTask *self) {
  * list table at lbl_802B6A18 + 0xE7C (the tail of lbl_802B7888) keeps retail layout in
  * the retail image, {item list, count} pairs of 32-bit words whose list words are
  * retail addresses, which are guest addresses (config/data_layouts.json); the decomp's
- * `Fn801AFAA4TableEntry { void *; void *; }` read them as 8-byte host pointers at a
+ * `ShopDrawTitledModeBoxTableEntry { void *; void *; }` read them as 8-byte host pointers at a
  * 16-byte stride. They are read as GuestPtr and u32 and converted with HOST().
  * menu_sprites_draw_run is declared with its definition's parameter list, in its order (entries,
  * items, count, origin, z, scales), as porting rules asks of a host build.
@@ -3459,14 +3445,14 @@ void shop_draw_ship_part_stats(SkiesTask *self) {
  *   (docs/widescreen.md, "Edge pinning: who draws what"); not yet seen pinned in a
  *   capture.
  */
-void shop_draw_selection_panel(Fn801B02F4Task *self) {
+void shop_draw_selection_panel(ShopDrawSelectionPanelTask *self) {
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_LEFT); /* skies: --widescreen edge pin */
-    void (*callback)(Fn801B02F4Task *);
+    void (*callback)(ShopDrawSelectionPanelTask *);
     f32 saved;
     char *resources = lbl_802B6A18;
-    Fn801AFAA4TableEntry *entries;
-    Fn801B02F4Payload24 *menu;
-    Fn801AFAA4Payload28 *panel;
+    ShopDrawTitledModeBoxTableEntry *entries;
+    ShopDrawSelectionPanelPayload24 *menu;
+    ShopDrawTitledModeBoxPayload28 *panel;
 
     switch (self->state19) {
     case 0:
@@ -3482,7 +3468,7 @@ void shop_draw_selection_panel(Fn801B02F4Task *self) {
             self->payload28->field_00, self->payload28->field_34, 1.0f,
             &self->payload28->field_24, self->payload24->selection);
 
-        entries = (Fn801AFAA4TableEntry *)(resources + 0xE7C);
+        entries = (ShopDrawTitledModeBoxTableEntry *)(resources + 0xE7C);
         menu = self->payload24;
         panel = self->payload28;
         ((s32 (*)(void *, const void *, s32, f32 *, f32, f32, f32))menu_sprites_draw_run)(
@@ -3533,8 +3519,8 @@ void shop_draw_selection_panel(Fn801B02F4Task *self) {
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-Fn801B0470Task *shop_selection_panel_create(void *owner) {
-    Fn801B0470Task *task;
+ShopSelectionPanelCreateTask *shop_selection_panel_create(void *owner) {
+    ShopSelectionPanelCreateTask *task;
 
     task = task_create_after_parent(owner, shop_draw_selection_panel);
     task->payload24 = arena_allocate_counted_flagged_list0(1, 0x58);
@@ -3582,8 +3568,8 @@ Fn801B0470Task *shop_selection_panel_create(void *owner) {
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-Fn801B057CTask *shop_create_member_status_panel(void *owner, int kind_wide, int member_wide) { u16 kind = (u16)kind_wide; u16 member = (u16)member_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801B057CTask *task;
+ShopCreateMemberStatusPanelTask *shop_create_member_status_panel(void *owner, int kind_wide, int member_wide) { u16 kind = (u16)kind_wide; u16 member = (u16)member_wide; /* skies: narrowed on entry, as on PowerPC */
+    ShopCreateMemberStatusPanelTask *task;
 
     task = task_create_after_parent(owner, shop_draw_selection_panel);
     task->payload24 = arena_allocate_counted_flagged_list0(1, 0x58);
@@ -3632,8 +3618,8 @@ Fn801B057CTask *shop_create_member_status_panel(void *owner, int kind_wide, int 
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-Fn801B06CCTask *shop_create_member_status_panel_alpha(void *owner, int kind_wide, int member_wide, f32 value) { u16 kind = (u16)kind_wide; u16 member = (u16)member_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801B06CCTask *task;
+ShopCreateMemberStatusPanelAlphaTask *shop_create_member_status_panel_alpha(void *owner, int kind_wide, int member_wide, f32 value) { u16 kind = (u16)kind_wide; u16 member = (u16)member_wide; /* skies: narrowed on entry, as on PowerPC */
+    ShopCreateMemberStatusPanelAlphaTask *task;
 
     task = task_create_after_parent(owner, shop_draw_selection_panel);
     task->payload24 = arena_allocate_counted_flagged_list0(1, 0x58);
@@ -3660,7 +3646,7 @@ Fn801B06CCTask *shop_create_member_status_panel_alpha(void *owner, int kind_wide
 
 /* --- 0x801B0838: draw a party member's level, HP and MP in a selection panel --- */
 
-#define PAYLOAD28_801B0838(task) ((Fn801B0838Payload28 *)(task)->slots[1])
+#define PAYLOAD28_801B0838(task) ((ShopDrawMemberLevelHpMpPayload28 *)(task)->slots[1])
 
 /*
  * Departure from the decomp: the panel is a task with the host header (task.h), and the draw
@@ -3733,7 +3719,7 @@ void shop_draw_member_level_hp_mp(SkiesTask *self) {
  */
 
 void shop_draw_panel_caption(SkiesTask *self) {
-    Fn801B0B2CPayload *payload;
+    ShopDrawPanelCaptionPayload *payload;
 
     text_style_set_colour(0xff201008);
     payload = self->slots[1]; /* skies: slot 1, host +0x30 (task.h) */
@@ -3773,7 +3759,7 @@ void shop_draw_panel_caption(SkiesTask *self) {
 
 /* The decomp's task view lands on the host slots (task.h): slot k at host +0x28 + 8k. */
 
-static inline f32 entry_row(Fn801B0B9CTask *self, Fn801B0B9CPayload28 *payload, u32 index) {
+static inline f32 entry_row(ShopDrawOptionListPanelTask *self, ShopDrawOptionListPanelPayload28 *payload, u32 index) {
     if (index == self->payload_30->field_18) {
         return payload->field_34;
     }
@@ -3783,7 +3769,7 @@ static inline f32 entry_row(Fn801B0B9CTask *self, Fn801B0B9CPayload28 *payload, 
 /* Option list panel: draws the header items, then each of the six option lists
  * whose bit is set in moon_stones_owned_mask's mask (unselected rows at field_34 - 0.5).
  * No visible list draws a notice text; two or more place the row cursor. */
-void shop_draw_option_list_panel(Fn801B0B9CTask *self) {
+void shop_draw_option_list_panel(ShopDrawOptionListPanelTask *self) {
     f32 saved;
     const MenuPoolList *entry;
     u32 index;
@@ -3859,8 +3845,8 @@ void shop_draw_option_list_panel(Fn801B0B9CTask *self) {
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-Fn801B0DF8Task *shop_option_list_panel_create(Fn801B0DF8Task *parent) {
-    Fn801B0DF8Task *task;
+ShopOptionListPanelCreateTask *shop_option_list_panel_create(ShopOptionListPanelCreateTask *parent) {
+    ShopOptionListPanelCreateTask *task;
 
     task = task_create_after_parent(parent, shop_draw_option_list_panel);
     task->payload24 = arena_allocate_counted_flagged_list0(1, 0x58);
@@ -3907,9 +3893,9 @@ Fn801B0DF8Task *shop_option_list_panel_create(Fn801B0DF8Task *parent) {
  *   the left pin from the 2026-11-15 trace of the s35 replay's ship parts shop
  *   (docs/widescreen.md, "Edge pinning: who draws what"); not yet seen pinned in a capture.
  */
-void shop_item_count_line_task(Fn801B0F1CTask *self) {
+void shop_item_count_line_task(ShopItemCountLineTaskTask *self) {
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_LEFT); /* skies: --widescreen edge pin */
-    Fn801B0F1CPayload28 *payload;
+    ShopItemCountLineTaskPayload28 *payload;
     f32 saved;
 
     switch (self->state_19) {
@@ -3980,8 +3966,8 @@ void shop_item_count_line_task(Fn801B0F1CTask *self) {
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-Fn801B1104Task *shop_item_count_line_create(Fn801B1104Task *parent) {
-    Fn801B1104Task *task;
+ShopItemCountLineCreateTask *shop_item_count_line_create(ShopItemCountLineCreateTask *parent) {
+    ShopItemCountLineCreateTask *task;
 
     task = task_create_after_parent(parent, shop_item_count_line_task);
     task->payload24 = arena_allocate_counted_flagged_list0(1, 0x58);
@@ -4208,8 +4194,8 @@ void shop_item_detail_panel(Task *task)
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-Fn801B1A78Task *shop_item_detail_panel_create(Fn801B1A78Task *parent) {
-    Fn801B1A78Task *task;
+ShopItemDetailPanelCreateTask *shop_item_detail_panel_create(ShopItemDetailPanelCreateTask *parent) {
+    ShopItemDetailPanelCreateTask *task;
 
     task = task_create_after_parent(parent, shop_item_detail_panel);
     task->payload24 = arena_allocate_counted_flagged_list0(1, 0x58);
@@ -4248,7 +4234,7 @@ static const f32 lbl_8034B878_801B1B3C = 1.0f;
  * item list table at lbl_802B6A18 + 0x8EC (the tail of lbl_802B72C8) keeps retail
  * layout in the retail image, five {item list, count} pairs of 32-bit words whose list
  * words are retail addresses, which are guest addresses (config/data_layouts.json);
- * the decomp's `Fn801AFAA4TableEntry { void *; void *; }` read them as 8-byte host pointers
+ * the decomp's `ShopDrawTitledModeBoxTableEntry { void *; void *; }` read them as 8-byte host pointers
  * at a 16-byte stride. They are read as GuestPtr and u32 and converted with HOST().
  * menu_sprites_draw_run is declared with its definition's parameter list, in its order (entries,
  * items, count, origin, z, scales), as porting rules asks of a host build.
@@ -4284,14 +4270,14 @@ static const f32 lbl_8034B878_801B1B3C = 1.0f;
  *   right pin from captures of Erinn's shop (Buy and Sell; shop replay 3540-4690)
  *   at 4:3, 16:9, 21:9 and 32:9 (2026-11-24, docs/widescreen.md).
  */
-void shop_draw_five_row_panel(Fn801B1B3CTask *self) {
+void shop_draw_five_row_panel(ShopDrawFiveRowPanelTask *self) {
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT); /* skies: --widescreen edge pin */
-    Fn801B1B3CPayload30 *state;
-    Fn801B1B3CPayload28 *payload;
+    ShopDrawFiveRowPanelPayload30 *state;
+    ShopDrawFiveRowPanelPayload28 *payload;
     void *renderer;
     const char *base;
-    const Fn801AFAA4TableEntry *entries;
-    const Fn801AFAA4TableEntry *loop_entries;
+    const ShopDrawTitledModeBoxTableEntry *entries;
+    const ShopDrawTitledModeBoxTableEntry *loop_entries;
     f32 row_spacing;
     f32 row_position;
     s32 index;
@@ -4324,7 +4310,7 @@ void shop_draw_five_row_panel(Fn801B1B3CTask *self) {
         row_position = self->payload_28->field_00 + lbl_8034B998_801B1B3C;
         if (shop_has_items() != 0) {
             state = self->payload_30;
-            entries = (const Fn801AFAA4TableEntry *)(base + 0x8ec);
+            entries = (const ShopDrawTitledModeBoxTableEntry *)(base + 0x8ec);
             ((s32 (*)(void *, const void *, s32, f32 *, f32, f32, f32))menu_sprites_draw_run)(
                 renderer,
                 HOST(entries[state->field_1c].field_00),
@@ -4335,7 +4321,7 @@ void shop_draw_five_row_panel(Fn801B1B3CTask *self) {
                 lbl_8034B878_801B1B3C);
 
             row_spacing = lbl_8034B99C_801B1B3C;
-            loop_entries = (const Fn801AFAA4TableEntry *)(base + 0x8ec);
+            loop_entries = (const ShopDrawTitledModeBoxTableEntry *)(base + 0x8ec);
             row_position -= row_spacing;
             for (index = 0; index < 5; index++) {
                 if (self->payload_30->field_1c != index && shop_item_count_by_category((u16)index) != 0) {
@@ -4422,7 +4408,7 @@ void shop_draw_five_row_panel(Fn801B1B3CTask *self) {
 
 /* --- 0x801B1EA0: draw a page of the shop item lists --- */
 
-#define RECORD(word) ((Fn801B1EA0Record *)HOST(word))
+#define RECORD(word) ((ShopDrawItemListPageRecord *)HOST(word))
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 /*
@@ -4465,7 +4451,7 @@ void shop_draw_five_row_panel(Fn801B1B3CTask *self) {
  *   fixed in PR #85 (docs/coverage.md, "Auditing what hasn't run"); earlier, PR #54's task
  *   header views fixed the decomp unit's slot reads (docs/lessons/layout-transforms-task-views.md).
  */
-void shop_draw_item_list_page(Fn801B1EA0Task *task)
+void shop_draw_item_list_page(ShopDrawItemListPageTask *task)
 {
     u32 shown;
     GuestPtr *entry;
@@ -4477,8 +4463,8 @@ void shop_draw_item_list_page(Fn801B1EA0Task *task)
     u32 known;
     s16 id;
     GuestPtr *list;
-    Fn801B1EA0Layout *layout;
-    Fn801B1EA0Record *record;
+    ShopDrawItemListPageLayout *layout;
+    ShopDrawItemListPageRecord *record;
     u32 rest;
     u32 first;
     f32 saved;
@@ -4597,8 +4583,8 @@ void shop_draw_item_list_page(Fn801B1EA0Task *task)
  *   scheduler's words (docs/lessons/task-header-views.md); override since the milestone 2
  *   import (PR #44). Read from code.
  */
-Fn801B2310Task *shop_create_item_list_panel(Fn801B2310Task *parent) {
-    Fn801B2310Task *task;
+ShopCreateItemListPanelTask *shop_create_item_list_panel(ShopCreateItemListPanelTask *parent) {
+    ShopCreateItemListPanelTask *task;
 
     task = task_create_after_parent(parent, shop_draw_five_row_panel);
     task->payload24 = arena_allocate_counted_flagged_list0(1, 0x58);
@@ -4684,10 +4670,10 @@ static const f32 lbl_8034B878_801B2430 = 1.0f;
  *   left pin from captures of Erinn's shop (Buy and Sell; shop replay 3540-4690) at
  *   4:3, 16:9, 21:9 and 32:9 (2026-11-24, docs/widescreen.md).
  */
-void shop_draw_price_panel(Fn801B2430Task *self) {
+void shop_draw_price_panel(ShopDrawPricePanelTask *self) {
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_LEFT); /* skies: --widescreen edge pin */
     f32 saved;
-    Fn801B2430Vector vector;
+    Vec3f vector;
 
     if (reset_in_progress != 0) {
         self->state_19 = 0xff;
@@ -4761,8 +4747,8 @@ void shop_draw_price_panel(Fn801B2430Task *self) {
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-Fn801B2678Task *shop_price_panel_create(Fn801B2678Task *parent, int selector_wide) { u16 selector = (u16)selector_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801B2678Task *task;
+ShopPricePanelCreateTask *shop_price_panel_create(ShopPricePanelCreateTask *parent, int selector_wide) { u16 selector = (u16)selector_wide; /* skies: narrowed on entry, as on PowerPC */
+    ShopPricePanelCreateTask *task;
 
     task = task_create_after_parent(parent, shop_draw_price_panel);
     task->payload24 = arena_allocate_counted_flagged_list0(1, 0x58);
@@ -4806,7 +4792,7 @@ Fn801B2678Task *shop_price_panel_create(Fn801B2678Task *parent, int selector_wid
  *   the left pin from captures of Erinn's shop (Buy and Sell; shop replay 3540-4690) at 4:3,
  *   16:9, 21:9 and 32:9 (2026-11-24, docs/widescreen.md).
  */
-void shop_stat_comparison_task(Fn801B277C *self) {
+void shop_stat_comparison_task(ShopStatComparisonTaskRecord *self) {
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_LEFT); /* skies: --widescreen edge pin */
     if (reset_in_progress != 0) {
         self->state19 = 0xff;
@@ -5222,15 +5208,15 @@ static inline s16 get_id(s32 index)
     return ((s16 *)((u8 *)SHOP_STATE(shop_screen_task)))[index];
 }
 
-static inline void draw_values(Fn801B42F8Payload *p, s32 i)
+static inline void draw_values(ShopDrawComparisonSlotsPayload *p, s32 i)
 {
     s16 x;
     s32 y;
-    Fn801B42F8Row *row;
+    ShopDrawComparisonSlotsRow *row;
 
     x = p->x_24;
     y = (s32)(60.0f + p->y_28 + (f32)(i * 24));
-    row = (Fn801B42F8Row *)(((u8 *)shop_screen_task->slots[1]) + i * 0xA8 + 0x2E8);
+    row = (ShopDrawComparisonSlotsRow *)(((u8 *)shop_screen_task->slots[1]) + i * 0xA8 + 0x2E8);
     text_queue_number((s16)(x + ((const s16 *)&lbl_802B8ECC)[0]), y, row->value_08, 0xC004);
     text_queue_number((s16)(x + ((const s16 *)&lbl_802B8ECC)[1]), y, row->value_0A, 0xC004);
     text_queue_number((s16)(x + ((const s16 *)&lbl_802B8ECC)[2]), y, row->value_0E, 0xC004);
@@ -5239,7 +5225,7 @@ static inline void draw_values(Fn801B42F8Payload *p, s32 i)
 
 void shop_draw_comparison_slots(SkiesTask *owner)
 {
-    Fn801B42F8Payload *p = owner->slots[1]; /* skies: slot 1, host +0x30 (task.h) */
+    ShopDrawComparisonSlotsPayload *p = owner->slots[1]; /* skies: slot 1, host +0x30 (task.h) */
     s32 i;
     s16 id;
 
@@ -5333,7 +5319,7 @@ static inline s16 get_id_801B49B0(int index)
     return ((s16 *)((u8 *)SHOP_STATE(shop_screen_task)))[index];
 }
 
-static inline void draw_stats_801B49B0(Stats_801B49B0 *stats, int x_wide, int y)
+static inline void draw_stats_801B49B0(ShopDrawShipCannonStatRowsStats *stats, int x_wide, int y)
 { s16 x = (s16)x_wide; /* skies: narrowed on entry, as on PowerPC */
     ((void (*)(s16, int, int, int))text_queue_number)(x + lbl_802B8EBC[0][0], y, stats->values[0], 0xC004);
     ((void (*)(s16, int, int, int))text_queue_number)(x + lbl_802B8EBC[0][1], y, stats->values[3], 0xC004);
@@ -5355,7 +5341,7 @@ static inline void draw_stats_801B49B0(Stats_801B49B0 *stats, int x_wide, int y)
  */
 void shop_draw_ship_cannon_stat_rows(SkiesTask *task)
 {
-    Payload_801B49B0 *p = ((Payload_801B49B0 *)task->slots[1]);
+    ShopDrawShipCannonStatRowsPayload *p = ((ShopDrawShipCannonStatRowsPayload *)task->slots[1]);
     int i;
     int label;
     u32 color;
@@ -5371,7 +5357,7 @@ void shop_draw_ship_cannon_stat_rows(SkiesTask *task)
             label = -1;
             alpha = p->alpha;
             text_style_set_colour(color);
-            draw_stats_801B49B0(&((Payload_801B49B0 *)shop_screen_task->slots[1])->stats[i], (s16)p->x,
+            draw_stats_801B49B0(&((ShopDrawShipCannonStatRowsPayload *)shop_screen_task->slots[1])->stats[i], (s16)p->x,
                        (int)(60.0f + p->y + (float)(i * 24)));
             break;
         case 1:
@@ -5386,7 +5372,7 @@ void shop_draw_ship_cannon_stat_rows(SkiesTask *task)
             break;
         }
         text_style_set_colour(color);
-        ((void (*)(Payload_801B49B0 *, float *, s16, int, int, s16, float))menu_draw_item_icon)(p, &p->x, get_id_801B49B0(i * 5 + 0x6C), -1, 16,
+        ((void (*)(ShopDrawShipCannonStatRowsPayload *, float *, s16, int, int, s16, float))menu_draw_item_icon)(p, &p->x, get_id_801B49B0(i * 5 + 0x6C), -1, 16,
                     (s16)(60 + i * 25), alpha);
         text_queue_at_position((int)(44.0f + p->x),
                     (int)(60.0f + p->y + (float)(i * 25)),
@@ -5491,8 +5477,8 @@ static inline void draw_delta(int x_wide, s32 offset, s32 y, int delta_wide, s32
  */
 void shop_draw_ship_part_deltas(s32 x, s32 y, int current_wide, int candidate_wide)
 { s16 current = (s16)current_wide; s16 candidate = (s16)candidate_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801B4F78Stats after;
-    Fn801B4F78Stats before;
+    ShopDrawShipPartDeltasStats after;
+    ShopDrawShipPartDeltasStats before;
     s16 delta_0;
     s16 delta_1;
     s16 delta_2;
@@ -5547,8 +5533,8 @@ void shop_draw_ship_part_deltas(s32 x, s32 y, int current_wide, int candidate_wi
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-Fn801B54D4Task *shop_stat_comparison_create(Fn801B54D4Task *parent) {
-    Fn801B54D4Task *task;
+ShopStatComparisonCreateTask *shop_stat_comparison_create(ShopStatComparisonCreateTask *parent) {
+    ShopStatComparisonCreateTask *task;
 
     task = task_create_after_parent(parent, shop_stat_comparison_task);
     task->payload24 = arena_allocate_counted_flagged_list0(1, 0x58);
@@ -5667,7 +5653,7 @@ void shop_point_detail_window_at_item(SkiesTask *self, int value_wide) {
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-void shop_stat_comparison_set_item(Fn801B571CState *self, int value_wide) { u16 value = (u16)value_wide; /* skies: narrowed on entry, as on PowerPC */
+void shop_stat_comparison_set_item(ShopStatComparisonSetItemState *self, int value_wide) { u16 value = (u16)value_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 category;
 
     if (panel_record_is_animating(self->payload28) != 0) {
@@ -5762,11 +5748,11 @@ s32 shop_comparison_kind(int value_wide) { s16 value = (s16)value_wide; /* skies
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 
-static inline void draw_window_cursor(Fn801B58E0Task *self)
+static inline void draw_window_cursor(ShopPagedItemListTaskTask *self)
 {
     char *frame;
-    Fn801B58E0Window *window;
-    Fn801B58E0Cursor *cursor;
+    ShopPagedItemListTaskWindow *window;
+    ShopPagedItemListTaskCursor *cursor;
         panel_record_step(self->window_28);
         frame = ((char *)&lbl_803082D0) + 8;
         ((s32 (*)(void *, void *, s32, void *, f32, f32, f32))menu_sprites_draw_run)(frame, lbl_802B6E48, 4, &self->window_28->x_04,
@@ -5803,13 +5789,13 @@ static inline void draw_window_cursor(Fn801B58E0Task *self)
  *   right pin from captures of Erinn's shop (Buy and Sell; shop replay 3540-4690)
  *   at 4:3, 16:9, 21:9 and 32:9 (2026-11-24, docs/widescreen.md).
  */
-void shop_paged_item_list_task(Fn801B58E0Task *self)
+void shop_paged_item_list_task(ShopPagedItemListTaskTask *self)
 {
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT); /* skies: --widescreen edge pin */
     f32 saved;
     u32 i;
-    Fn801B58E0Item *item;
-    Fn801B58E0Window *text;
+    ShopPagedItemListTaskItem *item;
+    ShopPagedItemListTaskWindow *text;
 
     if (reset_in_progress != 0) {
         self->state_19 = 0xFF;
@@ -5828,7 +5814,7 @@ void shop_paged_item_list_task(Fn801B58E0Task *self)
         text_colour_stack_push();
         text_style_set_colour(0xFF201008);
         text_style_set_depth(-27.5f + self->window_28->depth_00);
-        item = ((Fn801B58E0List *)shop_screen_task->slots[2])->items_08[self->cursor_30->page_18];
+        item = ((ShopPagedItemListTaskList *)shop_screen_task->slots[2])->items_08[self->cursor_30->page_18];
         for (i = 0; i < 6; i++) {
             if (item->id_02 != -1) {
                 if (item->disabled_00 == 0) {
@@ -5895,8 +5881,8 @@ void shop_paged_item_list_task(Fn801B58E0Task *self)
  *   scheduler's words (docs/lessons/task-header-views.md); override since the milestone 2
  *   import (PR #44). Read from code.
  */
-Fn801B2310Task *shop_create_selection_panel(Fn801B2310Task *parent) {
-    Fn801B2310Task *task;
+ShopCreateItemListPanelTask *shop_create_selection_panel(ShopCreateItemListPanelTask *parent) {
+    ShopCreateItemListPanelTask *task;
 
     task = task_create_after_parent(parent, shop_paged_item_list_task);
     task->payload24 = arena_allocate_counted_flagged_list0(1, 0x58);
@@ -5928,7 +5914,7 @@ Fn801B2310Task *shop_create_selection_panel(Fn801B2310Task *parent) {
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 
-void menu_panel_draw_anchor_marker(Fn801B5D68Task *self) {
+void menu_panel_draw_anchor_marker(MenuPanelDrawAnchorMarkerTask *self) {
     if (self->payload38 == 0) {
         return;
     }
@@ -5979,7 +5965,7 @@ void menu_panel_draw_anchor_marker(Fn801B5D68Task *self) {
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-void shop_equipment_detail_window_task(Fn801B5EA8Task *self) {
+void shop_equipment_detail_window_task(ShopEquipmentDetailWindowTaskTask *self) {
     f32 saved;
 
     switch (self->state19) {
@@ -6037,7 +6023,7 @@ void shop_equipment_detail_window_task(Fn801B5EA8Task *self) {
 #define SHOP_BOX_SPAN_LEFT 64.0f
 #define SHOP_BOX_SPAN_RIGHT 576.0f
 
-void shop_text_window_task(Fn801B5FA8Task *self) {
+void shop_text_window_task(ShopTextWindowTaskTask *self) {
     f32 saved;
     int skies_pin;
 
@@ -6116,14 +6102,14 @@ void shop_text_window_task(Fn801B5FA8Task *self) {
  */
 void menu_draw_cursor_triangle(SkiesTask *object)
 {
-    Fn801B60E8Triangle triangle = {
+    MenuDrawCursorTriangleTriangle triangle = {
         {
             { 0.0f, 0.0f, 0.0f, 0xFF201008 },
             { 24.0f, 0.0f, 0.0f, 0xFF201008 },
             { 12.0f, 20.0f, 0.0f, 0xFF201008 },
         },
     };
-    Fn801B60E8Position *position;
+    MenuDrawCursorTrianglePosition *position;
     f32 depth;
     s32 i;
     int skies_pin;
@@ -6131,7 +6117,7 @@ void menu_draw_cursor_triangle(SkiesTask *object)
     depth = screen_depth_map_range(-0.1f);
     position = object->slots[1]; /* skies: slot 1, host +0x30 (task.h) */
     for (i = 0; i < 3; i++) {
-        Fn801B60E8Vertex *vertex = &triangle.vertices[i];
+        MenuDrawCursorTriangleVertex *vertex = &triangle.vertices[i];
 
         vertex->x = vertex->x + 18.0f + 264.0f + position->x_04;
         vertex->y = vertex->y + 16.0f + 48.0f + position->y_08;
@@ -6157,8 +6143,8 @@ void menu_draw_cursor_triangle(SkiesTask *object)
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-Fn801B6240Task *shop_equipment_detail_window_create(void *owner, f32 value) {
-    Fn801B6240Task *task;
+ShopEquipmentDetailWindowCreateTask *shop_equipment_detail_window_create(void *owner, f32 value) {
+    ShopEquipmentDetailWindowCreateTask *task;
 
     task = task_create_after_parent(owner, shop_equipment_detail_window_task);
     task->payload24 = arena_allocate_counted_flagged_list0(1, 0x58);
@@ -6192,8 +6178,8 @@ Fn801B6240Task *shop_equipment_detail_window_create(void *owner, f32 value) {
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-Fn801B6320Task *shop_text_window_create(void *parent, f32 value) {
-    Fn801B6320Task *task;
+ShopTextWindowCreateTask *shop_text_window_create(void *parent, f32 value) {
+    ShopTextWindowCreateTask *task;
 
     task = task_create_after_parent(parent, shop_text_window_task);
     task->payload24 = arena_allocate_counted_flagged_list0(1, 0x58);
@@ -6239,7 +6225,7 @@ Fn801B6320Task *shop_text_window_create(void *parent, f32 value) {
  * when that window exists.
  */
 void shop_set_description_text(void *value) {
-    Fn801B6400Node *node = HOST(SHOP_STATE(shop_screen_task)->tasks_1F8[7]);
+    ShopSetDescriptionTextNode *node = HOST(SHOP_STATE(shop_screen_task)->tasks_1F8[7]);
 
     if (node == 0) {
         return;
@@ -6282,9 +6268,9 @@ void shop_set_description_text(void *value) {
  *   left pin from captures of Erinn's shop (Buy and Sell; shop replay 3540-4690) at
  *   4:3, 16:9, 21:9 and 32:9 (2026-11-24, docs/widescreen.md).
  */
-void shop_description_window_task(Fn801B6420 *self) {
+void shop_description_window_task(ShopDescriptionWindowTaskRecord *self) {
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_LEFT); /* skies: --widescreen edge pin */
-    Fn801B6420Payload28 *payload;
+    ShopDescriptionWindowTaskPayload28 *payload;
     f32 saved;
     s32 x;
     s32 y;
@@ -6357,8 +6343,8 @@ void shop_description_window_task(Fn801B6420 *self) {
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-Fn801B65CC *shop_description_window_create(void *owner, int index_wide, f32 value) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801B65CC *self;
+ShopDescriptionWindowCreateRecord *shop_description_window_create(void *owner, int index_wide, f32 value) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
+    ShopDescriptionWindowCreateRecord *self;
 
     self = task_create_after_parent(owner, shop_description_window_task);
     self->payload24 = arena_allocate_counted_flagged_list0(1, 0x58);
@@ -6401,7 +6387,7 @@ Fn801B65CC *shop_description_window_create(void *owner, int index_wide, f32 valu
  *   the left pin from captures of Erinn's shop (Buy and Sell; shop replay 3540-4690) at 4:3,
  *   16:9, 21:9 and 32:9 (2026-11-24, docs/widescreen.md).
  */
-void shop_detail_window_task(Fn801B5FA8Task *self) {
+void shop_detail_window_task(ShopTextWindowTaskTask *self) {
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_LEFT); /* skies: --widescreen edge pin */
     f32 saved;
     s32 x;
@@ -6474,8 +6460,8 @@ void shop_detail_window_task(Fn801B5FA8Task *self) {
 
 /* A record of lbl_802ED218: four text pointers, as shop_item_exchange_menu's Messages. */
 
-Fn801B6838 *shop_create_detail_window(void *owner) {
-    Fn801B6838 *self;
+ShopCreateDetailWindowRecord *shop_create_detail_window(void *owner) {
+    ShopCreateDetailWindowRecord *self;
 
     self = task_create_after_parent(owner, (void *)shop_detail_window_task);
     self->payload24 = arena_allocate_counted_flagged_list0(1, 0x58);
@@ -6519,9 +6505,9 @@ Fn801B6838 *shop_create_detail_window(void *owner) {
  *   the left pin from captures of Erinn's shop (Buy and Sell; shop replay 3540-4690) at 4:3,
  *   16:9, 21:9 and 32:9 (2026-11-24, docs/widescreen.md).
  */
-void shop_gold_window_task(Fn801B6950 *self) {
+void shop_gold_window_task(ShopGoldWindowTaskRecord *self) {
     const int skies_pin = skies_widescreen_pin(SKIES_PIN_LEFT); /* skies: --widescreen edge pin */
-    Fn801B2430Vector vector;
+    Vec3f vector;
     f32 saved;
 
     if (reset_in_progress != 0) {
@@ -6559,7 +6545,7 @@ void shop_gold_window_task(Fn801B6950 *self) {
         vector.x = 182.0f + self->payload28->field_04;
         vector.y = 14.0f + self->payload28->field_08;
         vector.z = -4432.5f;
-        ((void (*)(Fn801B2430Vector *, s32, s32, void *, f32))menu_draw_number_sprites)(&vector, 0, 8, *(void **)(((u8 *)&game_progress) + 0x34c),
+        ((void (*)(Vec3f *, s32, s32, void *, f32))menu_draw_number_sprites)(&vector, 0, 8, *(void **)(((u8 *)&game_progress) + 0x34c),
                     self->payload28->field_34);
         break;
     case 0xff:
@@ -6583,8 +6569,8 @@ void shop_gold_window_task(Fn801B6950 *self) {
  * Confirmed: read from the code and the decompiled source; not traced
  *   in a run
  */
-Fn801B6950 *shop_gold_window_create(void *arg0) {
-    Fn801B6950 *self;
+ShopGoldWindowTaskRecord *shop_gold_window_create(void *arg0) {
+    ShopGoldWindowTaskRecord *self;
 
     self = task_create_after_parent(arg0, shop_gold_window_task);
     self->payload24 = arena_allocate_counted_flagged_list0(1, 0x58);
@@ -6716,7 +6702,7 @@ static inline void *table_attachment(int index_wide)
  * Confirmed: read from code; found by the never-run audit and fixed in PR #85 (docs/coverage.md):
  *   the decomp read all three tables past the end of lbl_802EBF60 on the host.
  */
-void shop_draw_equipment_detail_text(Fn801B6E5CTask *task) {
+void shop_draw_equipment_detail_text(ShopDrawEquipmentDetailTextTask *task) {
     char data[0x20];
 
     task->payload28->field_56 = lbl_80347198;
@@ -6898,7 +6884,7 @@ void wanted_list_draw_poster_text(int x_wide, int y_wide, s32 arg2, s32 arg3, in
 
 /* --- 0x801B737C: draw the eight-entry menu column --- */
 
-void menu_draw_eight_entry_column(Fn801B737CMenu *menu)
+void menu_draw_eight_entry_column(MenuDrawEightEntryColumnMenu *menu)
 {
     char name[0x20];
     s32 i;
@@ -6936,9 +6922,9 @@ void menu_draw_eight_entry_column(Fn801B737CMenu *menu)
             }
             break;
         case 5:
-            if ((event_flag_bits.flags_30 & 0x10000) || (*(Fn801B737COptions *)&script_byte_variables).level_69 > 0) {
+            if ((event_flag_bits.flags_30 & 0x10000) || (*(MenuDrawEightEntryColumnOptions *)&script_byte_variables).level_69 > 0) {
                 enabled = 1;
-                if ((*(Fn801B737COptions *)&script_byte_variables).level_69 > 1) {
+                if ((*(MenuDrawEightEntryColumnOptions *)&script_byte_variables).level_69 > 1) {
                     fn_8025F120(name, lbl_802B8F70);
                 } else {
                     fn_8025F120(name, lbl_802EBF7C[i]);
@@ -6967,8 +6953,8 @@ void menu_draw_eight_entry_column(Fn801B737CMenu *menu)
             text_queue_at_position((s32)(16.0f + menu->position_28->x_04),
                         (s32)((12.0f + menu->position_28->y_08) + (f32)(i * 0x18)), name);
         }
-        if ((*(Fn801B737COptions *)&script_byte_variables).seen_64[i] == 0 && enabled == 1) {
-            (*(Fn801B737COptions *)&script_byte_variables).seen_64[i] = 1;
+        if ((*(MenuDrawEightEntryColumnOptions *)&script_byte_variables).seen_64[i] == 0 && enabled == 1) {
+            (*(MenuDrawEightEntryColumnOptions *)&script_byte_variables).seen_64[i] = 1;
         }
     }
 }

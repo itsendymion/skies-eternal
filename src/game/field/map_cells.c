@@ -6,6 +6,9 @@
 #include "request_queue.h"
 #include "task.h"
 #include "pad_record.h"
+#include "vec3f.h"
+#include "field_actor.h"
+#include "route_init_object.h"
 
 typedef signed int s32;
 
@@ -18,52 +21,38 @@ typedef int s32;
 typedef signed char s8;
 typedef double f64;
 
-typedef struct Fn800C6890Route Fn800C6890Route;
-typedef struct Fn800C6890Task {
+typedef struct FieldObjectFlashSequenceTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn800C6890Route *route_24;
-} Fn800C6890Task;
+    FieldActor *route_24;
+} FieldObjectFlashSequenceTask;
 
-typedef struct Fn800C6890Route {
-    u8 pad_00[0x1C];
-    f32 value_1C;
-    u8 pad_20[0xC4];
-    u32 value_E4;
-    u8 pad_E8[0x80];
-    s16 index_168;
-    u8 pad_16A[0x16];
-    s32 count_180;
-    u8 pad_184[0x44];
-    GuestPtr group_1C8;
-} Fn800C6890Route;
-
-typedef struct Fn800C6890Group {
+typedef struct FieldObjectFlashSequenceGroup {
     u8 pad_00[0x14];
     GuestPtr list_14;
-} Fn800C6890Group;
+} FieldObjectFlashSequenceGroup;
 
-typedef struct Fn800C6890Entry {
+typedef struct FieldObjectFlashSequenceEntry {
     u32 value_00;
-} Fn800C6890Entry;
+} FieldObjectFlashSequenceEntry;
 
-typedef struct Fn800C6890Table {
+typedef struct FieldObjectFlashSequenceTable {
     f32 values[13];
-} Fn800C6890Table;
+} FieldObjectFlashSequenceTable;
 
-typedef struct Fn800C69CCBlock {
+typedef struct FieldObjectSpawnFlashesBlock {
     f32 value_38;
     f32 value_3C;
     u8 pad_40[0x10];
     f32 value_50;
     f32 value_54;
     f32 value_58;
-} Fn800C69CCBlock;
+} FieldObjectSpawnFlashesBlock;
 
-typedef struct Fn800C69CCRoute {
+typedef struct FieldObjectSpawnFlashesRoute {
     u8 pad_00[0x38];
-    Fn800C69CCBlock block_38;
+    FieldObjectSpawnFlashesBlock block_38;
     u8 pad_5C[0xA4];
     GuestPtr resource_100;
     u8 pad_104[0x64];
@@ -74,23 +63,19 @@ typedef struct Fn800C69CCRoute {
     s32 count_180;
     u8 pad_184[0x44];
     GuestPtr group_1C8;
-} Fn800C69CCRoute;
+} FieldObjectSpawnFlashesRoute;
 
-typedef struct Fn800C69CCObject {
+typedef struct FieldObjectSpawnFlashesObject {
     u8 pad_00[0x19];
     u8 status_19;
     u8 pad_1A[0xA];
-    Fn800C69CCRoute *route_24;
-} Fn800C69CCObject;
+    FieldObjectSpawnFlashesRoute *route_24;
+} FieldObjectSpawnFlashesObject;
 
-typedef struct Fn800C69CCGlobal {
+typedef struct FieldObjectSpawnFlashesGlobal {
     u8 pad_00[0x38];
-    Fn800C69CCBlock block_38;
-} Fn800C69CCGlobal;
-
-typedef struct Vec {
-    float x, y, z;
-} Vec;
+    FieldObjectSpawnFlashesBlock block_38;
+} FieldObjectSpawnFlashesGlobal;
 
 typedef struct Grid {
     int x, y, z;
@@ -109,55 +94,15 @@ typedef struct Motion {
     GuestPtr frames;
 } Motion;
 
-typedef struct Route {
-    u8 pad0[8];
-    int flags8;
-    float speed, weight;
-    u8 pad14[0x18];
-    int flags2C;
-    u8 pad30[8];
-    Vec position;
-    u8 pad44[0xA0];
-    GuestPtr renderObject;
-    GuestPtr alternate;
-    int frame;
-    u8 padF0[0x10];
-    GuestPtr resource;
-    Vec saved;
-    u8 pad110[0x5A];
-    u8 column, row;
-    u8 pad16C[2];
-    unsigned short mode;
-    u8 pad170[6];
-    unsigned short flags176;
-    u8 pad178[0x50];
-    GuestPtr motion;
-    u8 pad1CC[0x20];
-    u8 acquired;
-    u8 pad1ED[0x73];
-    GuestPtr status;
-} Route;
-
 typedef struct Task {
     u8 pad0[0x19];
     u8 state;
     u8 pad1A[6];
     float timer;
-    Route *route;
+    FieldActor *route;
 } Task;
 
-typedef struct World {
-    u8 pad0[0x38];
-    Vec position;
-} World;
-
-typedef struct Fn800C6E68Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn800C6E68Vec3;
-
-typedef struct Fn800C6E68Route {
+typedef struct SphereRidingObjectTaskRoute {
     u8 pad_000[8];
     u32 field_008;
     f32 field_00C;
@@ -178,23 +123,16 @@ typedef struct Fn800C6E68Route {
     u16 field_16E;
     u8 pad_170[6];
     u16 field_176;
-} Fn800C6E68Route;
+} SphereRidingObjectTaskRoute;
 
-typedef struct Fn800C6E68Task {
+typedef struct SphereRidingObjectTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn800C6E68Route *route_24;
-} Fn800C6E68Task;
+    SphereRidingObjectTaskRoute *route_24;
+} SphereRidingObjectTaskTask;
 
-typedef struct Fn800C6E68Global {
-    u8 pad_00[0x38];
-    f32 field_038;
-    f32 field_03C;
-    f32 field_040;
-} Fn800C6E68Global;
-
-typedef struct Fn800C7058Route {
+typedef struct ScrollingFloorFollowerTaskRoute {
     u8 pad_000[0x2C];
     u32 field_02C;
     u8 pad_030[8];
@@ -212,35 +150,24 @@ typedef struct Fn800C7058Route {
     u8 pad_178[0xD4];
     f32 field_24C;
     f32 field_250;
-} Fn800C7058Route;
+} ScrollingFloorFollowerTaskRoute;
 
-typedef struct Fn800C7058Task {
+typedef struct ScrollingFloorFollowerTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn800C7058Route *route_24;
-} Fn800C7058Task;
+    ScrollingFloorFollowerTaskRoute *route_24;
+} ScrollingFloorFollowerTaskTask;
 
-typedef struct Fn800C7058Global {
-    u8 pad_000[0x38];
-    f32 field_038;
-    u8 pad_03C[4];
-    f32 field_040;
-    u8 pad_044[0xC0];
-    f32 field_104;
-    u8 pad_108[4];
-    f32 field_10C;
-} Fn800C7058Global;
-
-typedef struct Fn800C7230Route Fn800C7230Route;
-typedef struct Fn800C7230Task {
+typedef struct PlayerCentredObjectTaskRoute PlayerCentredObjectTaskRoute;
+typedef struct PlayerCentredObjectTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn800C7230Route *route_24;
-} Fn800C7230Task;
+    PlayerCentredObjectTaskRoute *route_24;
+} PlayerCentredObjectTaskTask;
 
-typedef struct Fn800C7230Route {
+typedef struct PlayerCentredObjectTaskRoute {
     u8 pad_000[0x8];
     u32 field_008;
     u8 pad_00C[0x0C];
@@ -255,23 +182,23 @@ typedef struct Fn800C7230Route {
     unsigned int resource_100 /* guest address: void * */;
     u8 pad_104[0x72];
     u16 field_176;
-} Fn800C7230Route;
+} PlayerCentredObjectTaskRoute;
 
-typedef struct Route_800C7398 {
+typedef struct MapCellSceneryTaskRoute {
     u8 pad0[8];
     int flags8;
     float speed, weight;
     u8 pad14[0x18];
     int flags2C;
     u8 pad30[8];
-    Vec position;
+    Vec3f position;
     u8 pad44[0xA0];
     GuestPtr renderObject;
     GuestPtr alternate;
     int frame;
     u8 padF0[0x10];
     GuestPtr resource;
-    Vec saved;
+    Vec3f saved;
     u8 pad110[0x5A];
     u8 column, row;
     u8 pad16C[0xA];
@@ -282,48 +209,48 @@ typedef struct Route_800C7398 {
     u8 acquired;
     u8 pad1ED[0x73];
     GuestPtr status;
-} Route_800C7398;
+} MapCellSceneryTaskRoute;
 
-typedef struct Task_800C7398 {
+typedef struct MapCellSceneryTaskTask {
     u8 pad0[0x19];
     u8 state;
     u8 pad1A[6];
     float timer;
-    Route_800C7398 *route;
-} Task_800C7398;
+    MapCellSceneryTaskRoute *route;
+} MapCellSceneryTaskTask;
 
-typedef struct Route_800C7744 {
+typedef struct MapCellRelativeObjectTaskRoute {
     u8 pad0[0x38];
-    Vec position;
+    Vec3f position;
     u8 pad44[0xC0];
-    Vec saved;
+    Vec3f saved;
     u8 pad110[0x5A];
     u8 column, row;
     u8 pad16C[0xF4];
     unsigned int status /* guest address: int * */;
-} Route_800C7744;
+} MapCellRelativeObjectTaskRoute;
 
-typedef struct Task_800C7744 {
+typedef struct MapCellRelativeObjectTaskTask {
     u8 pad0[0x19];
     u8 state;
     u8 pad1A[0xA];
-    Route_800C7744 *route;
-} Task_800C7744;
+    MapCellRelativeObjectTaskRoute *route;
+} MapCellRelativeObjectTaskTask;
 
-typedef struct Route_800C79C4 {
+typedef struct MapCellFollowerDelayedRoute {
     u8 pad0[8];
     int flags8;
     float speed, weight;
     u8 pad14[0x18];
     int flags2C;
     u8 pad30[8];
-    Vec position;
+    Vec3f position;
     u8 pad44[0xA4];
     GuestPtr alternate;
     int frame;
     u8 padF0[0x10];
     GuestPtr resource;
-    Vec saved;
+    Vec3f saved;
     u8 pad110[0x5A];
     u8 column, row;
     u8 pad16C[0xA];
@@ -334,32 +261,32 @@ typedef struct Route_800C79C4 {
     u8 acquired;
     u8 pad1ED[0x73];
     GuestPtr status;
-} Route_800C79C4;
+} MapCellFollowerDelayedRoute;
 
-typedef struct Task_800C79C4 {
+typedef struct MapCellFollowerDelayedTask {
     u8 pad0[0x19];
     u8 state;
     u8 pad1A[6];
     float timer;
-    Route_800C79C4 *route;
-} Task_800C79C4;
+    MapCellFollowerDelayedRoute *route;
+} MapCellFollowerDelayedTask;
 
-typedef struct Fn800C7F64Step {
+typedef struct WorldCellFilesRequestStep {
     s32 x_00;
     s32 y_04;
     s32 z_08;
-} Fn800C7F64Step;
+} WorldCellFilesRequestStep;
 
-typedef struct Fn800C7F64Rule {
+typedef struct WorldCellFilesRequestRule {
     const char *key_00;
     s32 flag_04;
-} Fn800C7F64Rule;
+} WorldCellFilesRequestRule;
 
-typedef struct Fn800C81F0Resource {
+typedef struct MapCellLoaderTaskResource {
     s32 count_00;
-} Fn800C81F0Resource;
+} MapCellLoaderTaskResource;
 
-typedef struct Fn800C81F0Payload {
+typedef struct MapCellLoaderTaskPayload {
     u8 previous_00;
     u8 pad_01[3];
     s32 x_04;
@@ -370,41 +297,41 @@ typedef struct Fn800C81F0Payload {
     GuestPtr tasks_18;
     s32 stopping_1C;
     s32 word_20;
-} Fn800C81F0Payload;
+} MapCellLoaderTaskPayload;
 
-typedef struct Fn800C81F0Task {
+typedef struct MapCellLoaderTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800C81F0Payload *payload_24;
-} Fn800C81F0Task;
+    MapCellLoaderTaskPayload *payload_24;
+} MapCellLoaderTaskTask;
 
-typedef struct Fn800C86ECTask Fn800C86ECTask;
-typedef void (*Fn800C86ECCallback)(Fn800C86ECTask* task);
+typedef struct MapCellRunObjectsTask MapCellRunObjectsTask;
+typedef void (*Fn800C86ECCallback)(MapCellRunObjectsTask* task);
 
-typedef struct Fn800C86ECTask {
+typedef struct MapCellRunObjectsTask {
     SkiesTask header;
-} Fn800C86ECTask;
+} MapCellRunObjectsTask;
 
-typedef struct Fn800C86ECCount {
+typedef struct MapCellRunObjectsCount {
     u32 count_00;
-} Fn800C86ECCount;
+} MapCellRunObjectsCount;
 
-typedef struct Fn800C86ECState {
+typedef struct MapCellRunObjectsState {
     u8 pad_00[0x10];
     GuestPtr count_10;
     u8 pad_14[0x04];
     GuestPtr tasks_18;
-} Fn800C86ECState;
+} MapCellRunObjectsState;
 
-typedef struct Fn800C879CMode Fn800C879CMode;
-typedef struct Fn800C879CManager {
+typedef struct MapCellSpawnBatchMode MapCellSpawnBatchMode;
+typedef struct MapCellSpawnBatchManager {
     u8 pad_00[0x24];
-    Fn800C879CMode *mode_24;
-} Fn800C879CManager;
+    MapCellSpawnBatchMode *mode_24;
+} MapCellSpawnBatchManager;
 
-typedef struct Fn800C879CMode {
+typedef struct MapCellSpawnBatchMode {
     u8 pad_00[0x4];
     s32 value_04;
     u8 pad_08[0x4];
@@ -414,65 +341,51 @@ typedef struct Fn800C879CMode {
     GuestPtr tasks_18;
     u8 pad_1C[0x4];
     s32 next_20;
-} Fn800C879CMode;
+} MapCellSpawnBatchMode;
 
-typedef struct Fn800C879CRoute Fn800C879CRoute;
-typedef struct Fn800C879CTask {
+typedef struct MapCellSpawnBatchTask {
     u8 pad_00[0x24];
-    Fn800C879CRoute *route_24;
-} Fn800C879CTask;
+    RouteInitObject *route_24;
+} MapCellSpawnBatchTask;
 
-typedef struct Fn800C879CRoute {
-    u8 pad_000[0x104];
-    f32 value_104;
-    u8 pad_108[0x4];
-    f32 value_10C;
-    u8 pad_110[0x5a];
-    u8 value_16A;
-    u8 value_16B;
-    u8 pad_16C[0xf0];
-    GuestPtr value_25C;
-    GuestPtr value_260;
-} Fn800C879CRoute;
-
-typedef struct Fn800C8998Payload {
+typedef struct MapCellGridTaskPayload {
     u8 previous_00;
     u8 pad_01[3];
     s32 x_04;
     s32 y_08;
     s32 z_0C;
     u8 pad_10[0x14];
-} Fn800C8998Payload;
+} MapCellGridTaskPayload;
 
-typedef struct Fn800C8998Task {
+typedef struct MapCellGridTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800C8998Payload *payload_24;
-} Fn800C8998Task;
+    MapCellGridTaskPayload *payload_24;
+} MapCellGridTaskTask;
 
-typedef struct Fn800C8998Entry {
+typedef struct MapCellGridTaskEntry {
     const char *name_00;
     s32 index_04;
-} Fn800C8998Entry;
+} MapCellGridTaskEntry;
 
-typedef struct Fn800C8998Runtime {
+typedef struct MapCellGridTaskRuntime {
     u8 pad_00[0x88];
     u32 flags_88;
-} Fn800C8998Runtime;
+} MapCellGridTaskRuntime;
 
-typedef struct Fn800C8C54Position {
+typedef struct MapCellOffsetClassifyPosition {
     f32 x_00;
     u8 pad_04[4];
     f32 z_08;
-} Fn800C8C54Position;
+} MapCellOffsetClassifyPosition;
 
-typedef struct Fn800C8C54State {
+typedef struct MapCellOffsetClassifyState {
     s32 x_00;
     u8 pad_04[4];
     s32 z_08;
-} Fn800C8C54State;
+} MapCellOffsetClassifyState;
 
 typedef struct RouteWarpMenuState {
     s32 previous_route_id_00;
@@ -481,78 +394,63 @@ typedef struct RouteWarpMenuState {
     u8 pad_09[0xB];
 } RouteWarpMenuState;
 
-typedef struct Fn800C9070State {
+typedef struct RouteManagerCreateState {
     char pad_00[0x24];
     unsigned char *slots;
-} Fn800C9070State;
+} RouteManagerCreateState;
 
-typedef struct Fn800C9144Task {
+typedef struct RouteManagerTaskTask {
     char pad_00[0x18];
     u8 flags_18;
     u8 state_19;
-} Fn800C9144Task;
+} RouteManagerTaskTask;
 
-_Static_assert(__builtin_offsetof(Fn800C6890Task, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800C6890Route, value_E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn800C6890Route, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn800C6890Route) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800C6890Group, list_14) == 0x14, "record model list is retail +0x14");
-_Static_assert(__builtin_offsetof(Fn800C69CCRoute, resource_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn800C69CCRoute, count_180) == 0x180, "actor +0x180 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800C69CCRoute, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(sizeof(Fn800C69CCRoute) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800C69CCObject, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Route, renderObject) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Route, alternate) == 0x0E8, "actor motion slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Route, resource) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Route, flags176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route, motion) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Route, acquired) == 0x1EC, "actor +0x1EC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route, status) == 0x260, "actor +0x260 slot is retail +0x260");
-_Static_assert(sizeof(Route) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(FieldObjectFlashSequenceTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(FieldObjectFlashSequenceGroup, list_14) == 0x14, "record model list is retail +0x14");
+_Static_assert(__builtin_offsetof(FieldObjectSpawnFlashesRoute, resource_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(FieldObjectSpawnFlashesRoute, count_180) == 0x180, "actor +0x180 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FieldObjectSpawnFlashesRoute, group_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(sizeof(FieldObjectSpawnFlashesRoute) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(FieldObjectSpawnFlashesObject, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(__builtin_offsetof(Task, timer) == 0x20, "task +0x20 keeps its retail offset (task.h)");
 _Static_assert(__builtin_offsetof(Task, route) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 _Static_assert(__builtin_offsetof(Motion, setup) == 0x10, "record parameter list is retail +0x10");
 _Static_assert(__builtin_offsetof(Motion, frames) == 0x1C, "record chunk list is retail +0x1C");
-_Static_assert(__builtin_offsetof(Route_800C7398, renderObject) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Route_800C7398, alternate) == 0x0E8, "actor motion slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Route_800C7398, frame) == 0x0EC, "actor +0xEC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route_800C7398, resource) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Route_800C7398, flags176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route_800C7398, motion) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Route_800C7398, acquired) == 0x1EC, "actor +0x1EC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route_800C7398, status) == 0x260, "actor +0x260 slot is retail +0x260");
-_Static_assert(sizeof(Route_800C7398) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Task_800C7398, timer) == 0x20, "task +0x20 keeps its retail offset (task.h)");
-_Static_assert(__builtin_offsetof(Task_800C7398, route) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Route_800C79C4, alternate) == 0x0E8, "actor motion slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Route_800C79C4, frame) == 0x0EC, "actor +0xEC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route_800C79C4, resource) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Route_800C79C4, flags176) == 0x176, "actor +0x176 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route_800C79C4, motion) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Route_800C79C4, acquired) == 0x1EC, "actor +0x1EC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Route_800C79C4, status) == 0x260, "actor +0x260 slot is retail +0x260");
-_Static_assert(sizeof(Route_800C79C4) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Task_800C79C4, timer) == 0x20, "task +0x20 keeps its retail offset (task.h)");
-_Static_assert(__builtin_offsetof(Task_800C79C4, route) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(sizeof(Fn800C81F0Payload) == 0x24, "the map-cell payload is map_cell_grid_task's 0x24 bytes");
-_Static_assert(__builtin_offsetof(Fn800C81F0Task, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800C86ECState, tasks_18) == 0x18, "the map-cell payload keeps its retail offsets");
-_Static_assert(sizeof(Fn800C879CMode) == 0x24, "the map-cell payload is 0x24 bytes");
-_Static_assert(__builtin_offsetof(Fn800C879CManager, mode_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800C879CTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800C879CRoute, value_16B) == 0x16B, "actor +0x16B keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn800C879CRoute, value_25C) == 0x25C, "actor +0x25C slot is retail +0x25C");
-_Static_assert(__builtin_offsetof(Fn800C879CRoute, value_260) == 0x260, "actor +0x260 slot is retail +0x260");
-_Static_assert(sizeof(Fn800C879CRoute) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn800C9144Task, flags_18) == 0x18, "task flags stay at +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(MapCellSceneryTaskRoute, renderObject) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(MapCellSceneryTaskRoute, alternate) == 0x0E8, "actor motion slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(MapCellSceneryTaskRoute, frame) == 0x0EC, "actor +0xEC keeps its retail offset");
+_Static_assert(__builtin_offsetof(MapCellSceneryTaskRoute, resource) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(MapCellSceneryTaskRoute, flags176) == 0x176, "actor +0x176 keeps its retail offset");
+_Static_assert(__builtin_offsetof(MapCellSceneryTaskRoute, motion) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(MapCellSceneryTaskRoute, acquired) == 0x1EC, "actor +0x1EC keeps its retail offset");
+_Static_assert(__builtin_offsetof(MapCellSceneryTaskRoute, status) == 0x260, "actor +0x260 slot is retail +0x260");
+_Static_assert(sizeof(MapCellSceneryTaskRoute) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(MapCellSceneryTaskTask, timer) == 0x20, "task +0x20 keeps its retail offset (task.h)");
+_Static_assert(__builtin_offsetof(MapCellSceneryTaskTask, route) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(MapCellFollowerDelayedRoute, alternate) == 0x0E8, "actor motion slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(MapCellFollowerDelayedRoute, frame) == 0x0EC, "actor +0xEC keeps its retail offset");
+_Static_assert(__builtin_offsetof(MapCellFollowerDelayedRoute, resource) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(MapCellFollowerDelayedRoute, flags176) == 0x176, "actor +0x176 keeps its retail offset");
+_Static_assert(__builtin_offsetof(MapCellFollowerDelayedRoute, motion) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(MapCellFollowerDelayedRoute, acquired) == 0x1EC, "actor +0x1EC keeps its retail offset");
+_Static_assert(__builtin_offsetof(MapCellFollowerDelayedRoute, status) == 0x260, "actor +0x260 slot is retail +0x260");
+_Static_assert(sizeof(MapCellFollowerDelayedRoute) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(MapCellFollowerDelayedTask, timer) == 0x20, "task +0x20 keeps its retail offset (task.h)");
+_Static_assert(__builtin_offsetof(MapCellFollowerDelayedTask, route) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(MapCellLoaderTaskPayload) == 0x24, "the map-cell payload is map_cell_grid_task's 0x24 bytes");
+_Static_assert(__builtin_offsetof(MapCellLoaderTaskTask, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(MapCellRunObjectsState, tasks_18) == 0x18, "the map-cell payload keeps its retail offsets");
+_Static_assert(sizeof(MapCellSpawnBatchMode) == 0x24, "the map-cell payload is 0x24 bytes");
+_Static_assert(__builtin_offsetof(MapCellSpawnBatchManager, mode_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(MapCellSpawnBatchTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(RouteManagerTaskTask, flags_18) == 0x18, "task flags stay at +0x18 (task.h)");
 
 extern const char lbl_802B1410[];
 extern const char lbl_802B141C[];
 extern const char lbl_802B142C[];
 extern char lbl_802B1448[];
-extern Fn800C7F64Rule world_cell_variant_rules[];
-extern Fn800C6890Table flash_sequence_fades[4];
+extern WorldCellFilesRequestRule world_cell_variant_rules[];
+extern FieldObjectFlashSequenceTable flash_sequence_fades[4];
 extern void *world_cell_file_requests[][7];
 extern char world_cell_file_names[6][7][0x10];
 extern u8 world_cell_load_status[6][7];
@@ -562,7 +460,7 @@ extern u8 world_map_warp_position[];
 extern u8 saved_pose_coords[];
 extern u8 scene_lights[];
 extern u8 script_byte_variables[];
-extern Fn800C8998Runtime event_flag_bits;
+extern MapCellGridTaskRuntime event_flag_bits;
 extern s32 party_route[];
 extern float fog_near;
 extern float fog_far;
@@ -575,7 +473,7 @@ extern f32 lbl_80346D64[2];
 extern unsigned char *route_manager;
 extern s32 player_ship_placed;
 extern s32 world_map_warp_pending;
-extern World *player_actor;
+extern FieldActor *player_actor;
 extern s32 player_footprint_points;
 extern char *field_directory;
 extern void (*field_route_handler)(void *object);
@@ -597,16 +495,16 @@ extern void route_object_fade_set_colour(s32 value);
 extern void route_object_fade_set_mode(s32 value);
 extern void route_object_fade_set_active(s32 value);
 extern void field_route_default_handler(void *object);
-extern void route_task_release(Fn800C6890Task *task);
-extern void route_script_spawn_into(Fn800C879CTask *task, u32 selector, void *table);
+extern void route_task_release(FieldObjectFlashSequenceTask *task);
+extern void route_script_spawn_into(MapCellSpawnBatchTask *task, u32 selector, void *table);
 extern void field_data_drop_node(void *resource);
 extern void field_data_drop_node_twin(void *resource);
 extern void field_data_register_mode1(s32 first, void *second, void *third);
 extern void *field_data_take_result(void *handle);
 extern void *field_data_request(char *path, s32 priority);
 extern void *actor_find_by_id(u32 id);
-extern void route_motion_record_init(Fn800C879CRoute *route);
-extern Fn800C69CCObject *route_actor_task_spawn(void *allocator, void (*kind)(void));
+extern void route_motion_record_init(RouteInitObject *route);
+extern FieldObjectSpawnFlashesObject *route_actor_task_spawn(void *allocator, void (*kind)(void));
 extern void clip_planes_pop(void);
 extern void clip_planes_push(void);
 extern void clip_planes_set(f32 x, f32 y);
@@ -620,12 +518,12 @@ extern void scene_light_save_set(void);
 extern void scene_light_set_ambient(f32 x, f32 y, f32 z);
 extern void scene_light_set_first_ambient(float, float, float);
 extern void *model_load_register_textures(void *value);
-extern Fn800C81F0Resource *model_load_with_textures(char *name);
-extern Fn800C81F0Resource *model_load_take_background(void *handle);
+extern MapCellLoaderTaskResource *model_load_with_textures(char *name);
+extern MapCellLoaderTaskResource *model_load_take_background(void *handle);
 extern s32 model_load_background_status(void *handle);
 extern s32 model_load_background_flag(void);
 extern void model_load_cancel_background(void *handle);
-extern void *model_load_start_background(Fn800C81F0Task *task, char *name);
+extern void *model_load_start_background(MapCellLoaderTaskTask *task, char *name);
 extern void debug_print_compiled_out(const char *format, ...);
 extern void words_copy_block(void *destination, const void *source, s32 length);
 extern void arena_free_list0_clone(void *resource);
@@ -634,14 +532,14 @@ extern void skies_map_objects_publish(void *file);
 extern void skies_map_objects_release(void *file);
 extern void *arena_allocate_counted_flagged_list0(s32 value, u32 size);
 extern void *arena_allocate_tracked(u32 size);
-extern void route_object_draw_with_textures(Route *);
-extern void route_object_draw_plain_wrapped(Fn800C6890Route *route);
-extern void actor_draw_node_tree(Route *);
+extern void route_object_draw_with_textures(FieldActor *);
+extern void route_object_draw_plain_wrapped(FieldActor *route);
+extern void actor_draw_node_tree(FieldActor *);
 extern void texcoord_translate_tree(void *, int, int, int);
-extern int task_release(Fn800C8998Task *task);
-extern Fn800C8998Task *task_create_after_parent(Fn800C8998Task *parent, void *callback);
-extern Fn800C9070State *task_set_task(void *arg0, void (*arg1)(void *));
-extern void task_queue_by_priority(Fn800C86ECTask* task);
+extern int task_release(MapCellGridTaskTask *task);
+extern MapCellGridTaskTask *task_create_after_parent(MapCellGridTaskTask *parent, void *callback);
+extern RouteManagerCreateState *task_set_task(void *arg0, void (*arg1)(void *));
+extern void task_queue_by_priority(MapCellRunObjectsTask* task);
 extern void texture_cache_release_archive(void *resource, s32 flag);
 extern void texture_cache_release_list(void *resource, s32 mode);
 extern void texture_cache_register_list(void *resource);
@@ -650,35 +548,35 @@ extern int fn_8025EF48(const char *left, const char *right, u32 count);
 extern void fn_8025F120(void *destination, const char *source);
 extern f32 math_round_toward_zero(f32 value);
 extern f32 math_signed_sqrt(double value);
-extern f32 vector_squared_length(const Fn800C6E68Vec3 *vector);
+extern f32 vector_squared_length(const Vec3f *vector);
 extern void view_set_near_far(float, float);
 extern void material_set_draw_parameters(int,int,int,int,int,int);
 extern u32 strlen(const char *text);
 
 void field_object_flash_sequence(void *arg0);
-void field_object_spawn_flashes(Fn800C69CCObject *object);
+void field_object_spawn_flashes(FieldObjectSpawnFlashesObject *object);
 void map_cell_follower_task(Task *task);
-void sphere_riding_object_task(Fn800C6E68Task *task);
+void sphere_riding_object_task(SphereRidingObjectTaskTask *task);
 void map_cell_follower_delayed_a(void* object);
 void map_cell_follower_delayed_b(void* object);
 void scrolling_floor_follower_task_a(void* object);
 void scrolling_floor_follower_task_b(void* object);
-void scrolling_floor_follower_task(Fn800C7058Task *task);
-void player_centred_object_task(Fn800C7230Task *task);
+void scrolling_floor_follower_task(ScrollingFloorFollowerTaskTask *task);
+void player_centred_object_task(PlayerCentredObjectTaskTask *task);
 void route_task_release_forward(void *task);
-void map_cell_scenery_task(Task_800C7398 *task);
-void map_cell_relative_object_task(Task_800C7744 *task);
-void map_cell_follower_delayed(Task_800C79C4 *task);
+void map_cell_scenery_task(MapCellSceneryTaskTask *task);
+void map_cell_relative_object_task(MapCellRelativeObjectTaskTask *task);
+void map_cell_follower_delayed(MapCellFollowerDelayedTask *task);
 s32 board_tiles_pending(void);
 s32 world_cell_files_ready(void);
 void world_cell_files_request(void);
 void board_tile_load_callback(void *unused, RequestResult *object);
-void map_cell_loader_task(Fn800C81F0Task *task);
-s32 map_cell_run_objects(Fn800C86ECState* state, s32 expire_negative);
-s32 map_cell_spawn_batch(Fn800C879CManager *manager, u32 selector);
+void map_cell_loader_task(MapCellLoaderTaskTask *task);
+s32 map_cell_run_objects(MapCellRunObjectsState* state, s32 expire_negative);
+s32 map_cell_spawn_batch(MapCellSpawnBatchManager *manager, u32 selector);
 void map_cell_clear_last_row(void);
-void map_cell_grid_task(Fn800C8998Task *task);
-s32 map_cell_offset_classify(Fn800C8C54Position *position, Fn800C8C54State *state);
+void map_cell_grid_task(MapCellGridTaskTask *task);
+s32 map_cell_offset_classify(MapCellOffsetClassifyPosition *position, MapCellOffsetClassifyState *state);
 s32 stage_is_open_sky(void);
 void world_map_warp_to_position(float x, float y, float z);
 s32 named_route_load(s32 index);
@@ -686,7 +584,7 @@ void named_route_unload(s32 index);
 s32 named_route_start_load(const char *name, int index_wide);
 void route_manager_request_end(void);
 void route_manager_create(void);
-void route_manager_task(Fn800C9144Task *task);
+void route_manager_task(RouteManagerTaskTask *task);
 
 /* --- 0x800C6890: a field object's flash sequence --- */
 
@@ -708,26 +606,26 @@ void route_manager_task(Fn800C9144Task *task);
 
 void field_object_flash_sequence(void *arg0)
 {
-    Fn800C6890Task *task = (Fn800C6890Task *)arg0;
-    Fn800C6890Route *route;
+    FieldObjectFlashSequenceTask *task = (FieldObjectFlashSequenceTask *)arg0;
+    FieldActor *route;
     s32 i;
 
     route = task->route_24;
     switch (task->state_19) {
     case 0:
     {
-        Fn800C6890Table *table = flash_sequence_fades;
+        FieldObjectFlashSequenceTable *table = flash_sequence_fades;
 
         for (i = 0; i < 4; i++) {
-            if (0.0f != table[i].values[route->count_180 / 2]) {
-                route->value_E4 = ((Fn800C6890Entry *)HOST(((GuestPtr *)HOST(((Fn800C6890Group *)HOST(route->group_1C8))
-                                                                   ->list_14))[(route->index_168 * 4) + i + 1]))
+            if (0.0f != table[i].values[route->timer / 2]) {
+                route->model_E4 = ((FieldObjectFlashSequenceEntry *)HOST(((GuestPtr *)HOST(((FieldObjectFlashSequenceGroup *)HOST(route->input))
+                                                                   ->list_14))[(route->phase * 4) + i + 1]))
                                      ->value_00;
-                route->value_1C = (table[i].values[route->count_180 / 2] / 100.0f) - lbl_8034915C;
+                route->fade = (table[i].values[route->timer / 2] / 100.0f) - lbl_8034915C;
                 route_object_draw_plain_wrapped(route);
             }
         }
-        if (++route->count_180 >= 24) {
+        if (++route->timer >= 24) {
             task->state_19 = 0xFF;
         }
         break;
@@ -757,10 +655,10 @@ void field_object_flash_sequence(void *arg0)
  * State 0xFF releases the list (texture_cache_release_list) and ends the task (route_task_release).
  */
 
-void field_object_spawn_flashes(Fn800C69CCObject *object)
+void field_object_spawn_flashes(FieldObjectSpawnFlashesObject *object)
 {
-    Fn800C69CCObject *task;
-    Fn800C69CCRoute *route;
+    FieldObjectSpawnFlashesObject *task;
+    FieldObjectSpawnFlashesRoute *route;
 
     switch (object->status_19) {
     case 0:
@@ -772,7 +670,7 @@ void field_object_spawn_flashes(Fn800C69CCObject *object)
             task = route_actor_task_spawn(object, field_object_flash_sequence);
             route = task->route_24;
             route->state_16E = 3;
-            words_copy_block(&route->block_38, &(*(Fn800C69CCGlobal * *)&player_actor)->block_38, 0x24);
+            words_copy_block(&route->block_38, &(*(FieldObjectSpawnFlashesGlobal * *)&player_actor)->block_38, 0x24);
             {
                 const f32 *second = &lbl_8034915C;
                 const f32 *first = &lbl_80349160;
@@ -821,7 +719,7 @@ void field_object_spawn_flashes(Fn800C69CCObject *object)
 
 void map_cell_follower_task(Task *task)
 {
-    Route *route = task->route;
+    FieldActor *route = task->route;
     Grid grid;
     float x, z;
 
@@ -843,24 +741,24 @@ void map_cell_follower_task(Task *task)
     view_set_near_far(view_near, -1200.0f);
     switch (task->state) {
     case 0:
-        if (*(int *)HOST(route->status) != 1) {
-            if (route->resource) {
-                route->acquired = 1;
-                texture_cache_register_list(HOST(route->resource));
+        if (*(int *)HOST(route->parent_payload_260) != 1) {
+            if (route->resource_100) {
+                route->enabled_1EC_u8 = 1;
+                texture_cache_register_list(HOST(route->resource_100));
             } else
-                route->acquired = 0;
+                route->enabled_1EC_u8 = 0;
             route->speed = -1100.0f;
             route->weight = -1200.0f;
-            route->flags8 = 1;
-            route->flags2C = 1;
+            route->enabled = 1;
+            route->render_value_2C_s32 = 1;
             route->position.x -= x;
             route->position.z -= z;
-            route->saved.x = route->position.x;
-            route->saved.y = route->position.y;
-            route->saved.z = route->position.z;
-            route->mode = 1;
+            route->target.x = route->position.x;
+            route->target.y = route->position.y;
+            route->target.z = route->position.z;
+            route->phase_16E_u16 = 1;
             task->timer = -60000.0f;
-            route->flags176 &= 0xFF;
+            route->draw &= 0xFF;
             task->state = 1;
         } else {
             task->state = 0xFF;
@@ -868,7 +766,7 @@ void map_cell_follower_task(Task *task)
         }
         break;
     case 1:
-        if (*(int *)HOST(route->status) != 1) {
+        if (*(int *)HOST(route->parent_payload_260) != 1) {
             float dx = (8400.0f +
                         (-(2400.0f * (float)(int)((8400.0f - player_actor->position.x) /
                                                   2400.0f)) -
@@ -878,9 +776,9 @@ void map_cell_follower_task(Task *task)
                                                   2400.0f)) -
                          1200.0f));
 
-            route->position.x = route->saved.x + dx - 2400.0f * (float)grid.x;
-            route->position.y = route->saved.y;
-            route->position.z = route->saved.z + dz - 2400.0f * (float)grid.z;
+            route->position.x = route->target.x + dx - 2400.0f * (float)grid.x;
+            route->position.y = route->target.y;
+            route->position.z = route->target.z + dz - 2400.0f * (float)grid.z;
             material_set_draw_parameters(6, 0x80, 0, 6, 0x80, 1);
             actor_draw_node_tree(route);
             material_set_draw_parameters(4, 0, 0, 7, 0, 1);
@@ -890,8 +788,8 @@ void map_cell_follower_task(Task *task)
         task->timer = 0.0f;
         /* Finish immediately when the status changes during active tracking. */
     case 0xFF:
-        if (route->resource && (int)route->acquired == 1)
-            texture_cache_release_list(HOST(route->resource), 0);
+        if (route->resource_100 && (int)route->enabled_1EC_u8 == 1)
+            texture_cache_release_list(HOST(route->resource_100), 0);
         route_task_release(task);
         break;
     case 0xFE:
@@ -912,13 +810,13 @@ void map_cell_follower_task(Task *task)
  * Side effects: writes the task and its object; draws; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void sphere_riding_object_task(Fn800C6E68Task *task)
+void sphere_riding_object_task(SphereRidingObjectTaskTask *task)
 {
-    Fn800C6E68Route *route;
-    Fn800C6E68Vec3 delta;
+    SphereRidingObjectTaskRoute *route;
+    Vec3f delta;
     f32 distance;
 
-    ((void (*)(Fn800C6E68Task *))clip_planes_push)(task);
+    ((void (*)(SphereRidingObjectTaskTask *))clip_planes_push)(task);
     clip_planes_set(-1.1f, -5000.0f);
 
     route = task->route_24;
@@ -942,13 +840,13 @@ void sphere_riding_object_task(Fn800C6E68Task *task)
         break;
 
     case 10:
-        if ((*(Fn800C6E68Global * *)&player_actor) == 0) {
+        if ((*(FieldActor * *)&player_actor) == 0) {
             return;
         }
 
-        delta.x = (*(Fn800C6E68Global * *)&player_actor)->field_038 - route->field_038;
+        delta.x = (*(FieldActor * *)&player_actor)->position.x - route->field_038;
         delta.y = 0.0f;
-        delta.z = (*(Fn800C6E68Global * *)&player_actor)->field_040 - route->field_040;
+        delta.z = (*(FieldActor * *)&player_actor)->position.z - route->field_040;
         distance = vector_squared_length(&delta);
         if (distance <= 4000000.0f) {
             route->field_03C = math_signed_sqrt(4064256.0f - distance);
@@ -1046,14 +944,14 @@ void scrolling_floor_follower_task_b(void* object) {
  * Side effects: writes the task and its object; draws; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void scrolling_floor_follower_task(Fn800C7058Task *task)
+void scrolling_floor_follower_task(ScrollingFloorFollowerTaskTask *task)
 {
-    Fn800C7058Route *route;
+    ScrollingFloorFollowerTaskRoute *route;
     f32 first;
     f32 second;
     int direction;
 
-    ((void (*)(Fn800C7058Task *))clip_planes_push)(task);
+    ((void (*)(ScrollingFloorFollowerTaskTask *))clip_planes_push)(task);
     fog_near = view_near;
     fog_far = -1200.0f;
     view_set_near_far(view_near, -1200.0f);
@@ -1072,10 +970,10 @@ void scrolling_floor_follower_task(Fn800C7058Task *task)
         task->state_19 = 1;
         break;
     case 1:
-        route->field_038 = (*(Fn800C7058Global * *)&player_actor)->field_038;
-        route->field_040 = (*(Fn800C7058Global * *)&player_actor)->field_040;
-        route->field_24C += (*(Fn800C7058Global * *)&player_actor)->field_038 - (*(Fn800C7058Global * *)&player_actor)->field_104;
-        route->field_250 -= (*(Fn800C7058Global * *)&player_actor)->field_040 - (*(Fn800C7058Global * *)&player_actor)->field_10C;
+        route->field_038 = (*(FieldActor * *)&player_actor)->position.x;
+        route->field_040 = (*(FieldActor * *)&player_actor)->position.z;
+        route->field_24C += (*(FieldActor * *)&player_actor)->position.x - (*(FieldActor * *)&player_actor)->target.x;
+        route->field_250 -= (*(FieldActor * *)&player_actor)->position.z - (*(FieldActor * *)&player_actor)->target.z;
 
         first = math_round_toward_zero(route->field_24C);
         route->field_24C -= first;
@@ -1120,11 +1018,11 @@ void scrolling_floor_follower_task(Fn800C7058Task *task)
  * Side effects: writes the task and its object; draws; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void player_centred_object_task(Fn800C7230Task *task)
+void player_centred_object_task(PlayerCentredObjectTaskTask *task)
 {
-    Fn800C7230Route *route;
+    PlayerCentredObjectTaskRoute *route;
 
-    ((void (*)(Fn800C7230Task *))clip_planes_push)(task);
+    ((void (*)(PlayerCentredObjectTaskTask *))clip_planes_push)(task);
     fog_near = -1.0f;
     fog_far = -60000.0f;
     view_set_near_far(-1.0f, -60000.0f);
@@ -1145,10 +1043,10 @@ void player_centred_object_task(Fn800C7230Task *task)
         task->state_19 = 1;
         break;
     case 1:
-        if ((*(Fn800C6E68Global * *)&player_actor) != 0) {
-            route->field_038 = (*(Fn800C6E68Global * *)&player_actor)->field_038;
-            route->field_03C = (*(Fn800C6E68Global * *)&player_actor)->field_03C;
-            route->field_040 = (*(Fn800C6E68Global * *)&player_actor)->field_040;
+        if ((*(FieldActor * *)&player_actor) != 0) {
+            route->field_038 = (*(FieldActor * *)&player_actor)->position.x;
+            route->field_03C = (*(FieldActor * *)&player_actor)->position.y;
+            route->field_040 = (*(FieldActor * *)&player_actor)->position.z;
         }
         scene_light_save_set();
         scene_light_set_ambient(
@@ -1215,9 +1113,9 @@ void route_task_release_forward(void *task) {
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
 
-void map_cell_scenery_task(Task_800C7398 *task)
+void map_cell_scenery_task(MapCellSceneryTaskTask *task)
 {
-    Route_800C7398 *route = task->route;
+    MapCellSceneryTaskRoute *route = task->route;
     Grid grid;
     float x, z;
 
@@ -1319,9 +1217,9 @@ void map_cell_scenery_task(Task_800C7398 *task)
  * Side effects: writes the task and its object; draws; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void map_cell_relative_object_task(Task_800C7744 *task)
+void map_cell_relative_object_task(MapCellRelativeObjectTaskTask *task)
 {
-    Route_800C7744 *route = task->route;
+    MapCellRelativeObjectTaskRoute *route = task->route;
     Grid grid;
     float x, z;
 
@@ -1397,9 +1295,9 @@ void map_cell_relative_object_task(Task_800C7744 *task)
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
 
-void map_cell_follower_delayed(Task_800C79C4 *task)
+void map_cell_follower_delayed(MapCellFollowerDelayedTask *task)
 {
-    Route_800C79C4 *route = task->route;
+    MapCellFollowerDelayedRoute *route = task->route;
     Grid grid;
     float x, z;
 
@@ -1579,7 +1477,7 @@ static inline void select_variant(char *name)
 {
     s32 rule;
     const char *key;
-    Fn800C7F64Rule *entry;
+    WorldCellFilesRequestRule *entry;
 
     key = name + 4;
     for (rule = 0, entry = world_cell_variant_rules; entry->key_00; entry++, rule++) {
@@ -1605,7 +1503,7 @@ void world_cell_files_request(void)
 {
     char first_path[64];
     char tile_path[64];
-    Fn800C7F64Step step;
+    WorldCellFilesRequestStep step;
     s32 column;
     s32 row;
     void *origin;
@@ -1635,7 +1533,7 @@ void world_cell_files_request(void)
                 step.x_00 = column;
                 step.y_04 = 0;
                 step.z_08 = row;
-                if (((s8 (*)(void *, Fn800C7F64Step *))map_cell_offset_classify)(origin, &step) != 'N') {
+                if (((s8 (*)(void *, WorldCellFilesRequestStep *))map_cell_offset_classify)(origin, &step) != 'N') {
                     fn_8025CB24(tile_path, lbl_803491AC, field_directory, name);
                     world_cell_file_requests[row][column] = file_request_queue_read_with_callback(tile_path, board_tile_load_callback, 0);
                 } else {
@@ -1670,7 +1568,7 @@ void board_tile_load_callback(void *unused, RequestResult *object) {
 
 /* --- 0x800C81F0: map-cell loader task --- */
 
-#define RESOURCE(payload) ((Fn800C81F0Resource *)HOST((payload)->resource_10))
+#define RESOURCE(payload) ((MapCellLoaderTaskResource *)HOST((payload)->resource_10))
 
 /*
  * Departure from the decomp: the cell's
@@ -1716,12 +1614,12 @@ void board_tile_load_callback(void *unused, RequestResult *object) {
  * Confirmed: read from code; docs/game/tasks-and-actors.md "Actors" (the cells' 0x2C0-byte
  *   actor tasks).
  */
-void map_cell_loader_task(Fn800C81F0Task *task)
+void map_cell_loader_task(MapCellLoaderTaskTask *task)
 {
-    Fn800C81F0Payload *payload;
+    MapCellLoaderTaskPayload *payload;
     s8 result;
     u8 flag;
-    Fn800C7F64Step position;
+    WorldCellFilesRequestStep position;
     char name[0x4C];
 
     if ((*(u8 * *)&player_actor) == 0) {
@@ -1735,15 +1633,15 @@ void map_cell_loader_task(Fn800C81F0Task *task)
     position.x_00 = task->payload_24->x_04;
     position.y_04 = task->payload_24->y_08;
     position.z_08 = task->payload_24->z_0C;
-    result = ((s8 (*)(void *, Fn800C7F64Step *))map_cell_offset_classify)((*(u8 * *)&player_actor) + 0x38, &position);
+    result = ((s8 (*)(void *, WorldCellFilesRequestStep *))map_cell_offset_classify)((*(u8 * *)&player_actor) + 0x38, &position);
 
     switch (task->state_19) {
     case 0:
     case 0xFE:
         flag = '1';
         if (world_cell_preload_active == 1) {
-            if (((Fn800C81F0Resource * (*)[7])&world_cell_file_requests)[payload->z_0C][payload->x_04] != 0) {
-                payload->resource_10 = GUEST(((Fn800C81F0Resource * (*)[7])&world_cell_file_requests)[payload->z_0C][payload->x_04]);
+            if (((MapCellLoaderTaskResource * (*)[7])&world_cell_file_requests)[payload->z_0C][payload->x_04] != 0) {
+                payload->resource_10 = GUEST(((MapCellLoaderTaskResource * (*)[7])&world_cell_file_requests)[payload->z_0C][payload->x_04]);
                 payload->word_20 = 0;
                 payload->tasks_18 = GUEST(arena_allocate_counted_flagged_list0(RESOURCE(payload)->count_00, SKIES_CELL_TASK_SIZE));
                 payload->stopping_1C = 0;
@@ -1892,15 +1790,15 @@ void map_cell_loader_task(Fn800C81F0Task *task)
  * still alive.
  */
 
-s32 map_cell_run_objects(Fn800C86ECState* state, s32 expire_negative) {
-    Fn800C86ECTask* task;
+s32 map_cell_run_objects(MapCellRunObjectsState* state, s32 expire_negative) {
+    MapCellRunObjectsTask* task;
     u32 index;
     s32 active;
 
     active = 0;
     index = 0;
-    task = (Fn800C86ECTask*)HOST(state->tasks_18);
-    while (index < ((Fn800C86ECCount*)HOST(state->count_10))->count_00) {
+    task = (MapCellRunObjectsTask*)HOST(state->tasks_18);
+    while (index < ((MapCellRunObjectsCount*)HOST(state->count_10))->count_00) {
         if (task->header.callback != 0 && (task->header.flags & 0x40) == 0) {
             if (expire_negative != 0 && task->header.priority < 0.0f) {
                 task_queue_by_priority(task);
@@ -1913,7 +1811,7 @@ s32 map_cell_run_objects(Fn800C86ECState* state, s32 expire_negative) {
             }
         }
 
-        task = (Fn800C86ECTask*)((u8*)task + SKIES_CELL_TASK_SIZE);
+        task = (MapCellRunObjectsTask*)((u8*)task + SKIES_CELL_TASK_SIZE);
         index++;
     }
 
@@ -1922,7 +1820,7 @@ s32 map_cell_run_objects(Fn800C86ECState* state, s32 expire_negative) {
 
 /* --- 0x800C879C: spawn a batch of a map cell's objects --- */
 
-#define COUNT(mode) ((Fn800C86ECCount *)HOST((mode)->count_10))
+#define COUNT(mode) ((MapCellRunObjectsCount *)HOST((mode)->count_10))
 
 /*
  * Departure from the decomp: the cell's tasks have the host header (task.h), so the array is stepped at the
@@ -1943,10 +1841,10 @@ s32 map_cell_run_objects(Fn800C86ECState* state, s32 expire_negative) {
  * when the cell's records are exhausted, else 0.
  */
 
-s32 map_cell_spawn_batch(Fn800C879CManager *manager, u32 selector) {
+s32 map_cell_spawn_batch(MapCellSpawnBatchManager *manager, u32 selector) {
     u32 index;
-    Fn800C879CMode *mode;
-    Fn800C879CTask *task;
+    MapCellSpawnBatchMode *mode;
+    MapCellSpawnBatchTask *task;
     void *table;
     s32 value_04;
     s32 value_0C;
@@ -1958,10 +1856,10 @@ s32 map_cell_spawn_batch(Fn800C879CManager *manager, u32 selector) {
     callback_1 = field_route_default_handler;
     mode = manager->mode_24;
     index = mode->next_20;
-    task = (Fn800C879CTask *)((u8 *)HOST(mode->tasks_18) + index * SKIES_CELL_TASK_SIZE);
+    task = (MapCellSpawnBatchTask *)((u8 *)HOST(mode->tasks_18) + index * SKIES_CELL_TASK_SIZE);
     mode->next_20 = index + selector;
     while (index < COUNT(mode)->count_00 && index < mode->next_20) {
-        task->route_24 = (Fn800C879CRoute *)SKIES_TASK_PAYLOAD(task);
+        task->route_24 = (RouteInitObject *)SKIES_TASK_PAYLOAD(task);
         route_motion_record_init(task->route_24);
         table = COUNT(mode);
         value_0C = mode->value_0C;
@@ -1978,7 +1876,7 @@ s32 map_cell_spawn_batch(Fn800C879CManager *manager, u32 selector) {
         task->route_24->value_260 = GUEST(&mode->pad_1C);
         world_cell_object_count++;
         index++;
-        task = (Fn800C879CTask *)((u8 *)task + SKIES_CELL_TASK_SIZE);
+        task = (MapCellSpawnBatchTask *)((u8 *)task + SKIES_CELL_TASK_SIZE);
     }
 
     if (index >= COUNT(mode)->count_00) {
@@ -2059,9 +1957,9 @@ void map_cell_clear_last_row(void)
 /* Matching-only emission-order aids: the retail unit lays the tables out in
  * this order because earlier functions of the unit touch them first; the
  * selector drops these helpers' text. */
-Fn800C81F0Resource *(*fn_800C8998_resources(void))[7]
+MapCellLoaderTaskResource *(*fn_800C8998_resources(void))[7]
 {
-    return ((Fn800C81F0Resource * (*)[7])&world_cell_file_requests);
+    return ((MapCellLoaderTaskResource * (*)[7])&world_cell_file_requests);
 }
 
 char (*fn_800C8998_names(void))[7][0x10]
@@ -2084,27 +1982,27 @@ char (*fn_800C8998_status(void))[7]
  * Side effects: writes the task and its object; draws; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void map_cell_grid_task(Fn800C8998Task *task)
+void map_cell_grid_task(MapCellGridTaskTask *task)
 {
     s32 column;
     s32 row;
     s32 k;
     s32 clear;
-    Fn800C8998Task *child;
+    MapCellGridTaskTask *child;
 
     switch (task->state_19) {
     case 0:
         for (row = 0; row < 6; row++) {
             for (column = 0; column < 7; column++) {
                 fn_8025CB24(world_cell_file_names[row][column], lbl_802B141C, 5 - row, column);
-                for (k = 0; ((Fn800C8998Entry *)&world_cell_variant_rules)[k].name_00 != 0; k++) {
-                    if (fn_8025EF48(world_cell_file_names[row][column] + 4, ((Fn800C8998Entry *)&world_cell_variant_rules)[k].name_00, 2) == 0) {
-                        world_cell_file_names[row][column][6] = script_byte_variables[((Fn800C8998Entry *)&world_cell_variant_rules)[k].index_04] + 'a';
+                for (k = 0; ((MapCellGridTaskEntry *)&world_cell_variant_rules)[k].name_00 != 0; k++) {
+                    if (fn_8025EF48(world_cell_file_names[row][column] + 4, ((MapCellGridTaskEntry *)&world_cell_variant_rules)[k].name_00, 2) == 0) {
+                        world_cell_file_names[row][column][6] = script_byte_variables[((MapCellGridTaskEntry *)&world_cell_variant_rules)[k].index_04] + 'a';
                         break;
                     }
                 }
                 child = task_create_after_parent(task, map_cell_loader_task);
-                ((Fn800C8998Task * (*)[7])&map_cell_tasks)[row][column] = child;
+                ((MapCellGridTaskTask * (*)[7])&map_cell_tasks)[row][column] = child;
                 if (child == 0) {
                     debug_print_compiled_out(lbl_802B142C);
                 }
@@ -2141,7 +2039,7 @@ void map_cell_grid_task(Fn800C8998Task *task)
     case 0xFF:
         for (row = 0; row < 6; row++) {
             for (column = 0; column < 7; column++) {
-                task_release(((Fn800C8998Task * (*)[7])&map_cell_tasks)[row][column]);
+                task_release(((MapCellGridTaskTask * (*)[7])&map_cell_tasks)[row][column]);
             }
         }
         route_task_release(task);
@@ -2162,7 +2060,7 @@ void map_cell_grid_task(Fn800C8998Task *task)
  * Side effects: writes the cell.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 map_cell_offset_classify(Fn800C8C54Position *position, Fn800C8C54State *state)
+s32 map_cell_offset_classify(MapCellOffsetClassifyPosition *position, MapCellOffsetClassifyState *state)
 {
     s32 x;
     s32 z;
@@ -2247,10 +2145,10 @@ s32 stage_is_open_sky(void)
 void world_map_warp_to_position(float x, float y, float z)
 {
     warp_request_stage_unparsed(lbl_802B1448);
-    (*(Vec *)&world_map_warp_position).x = x;
+    (*(Vec3f *)&world_map_warp_position).x = x;
     lbl_8030A2DC[0] = 0;
-    (*(Vec *)&world_map_warp_position).y = y;
-    (*(Vec *)&world_map_warp_position).z = z;
+    (*(Vec3f *)&world_map_warp_position).y = y;
+    (*(Vec3f *)&world_map_warp_position).z = z;
     lbl_8030A2DC[1] = 0;
     lbl_8030A2DC[2] = 0;
     world_map_warp_pending = 1;
@@ -2412,18 +2310,18 @@ void route_manager_request_end(void) {
 void route_manager_create(void) {
     int offset;
 
-    (*(Fn800C9070State * *)&route_manager) = task_set_task(task_layer4, route_manager_task);
-    (*(Fn800C9070State * *)&route_manager)->slots = arena_allocate_tracked(0x80);
+    (*(RouteManagerCreateState * *)&route_manager) = task_set_task(task_layer4, route_manager_task);
+    (*(RouteManagerCreateState * *)&route_manager)->slots = arena_allocate_tracked(0x80);
 
     for (offset = 0; offset < 0x80; offset += 0x20) {
-        *(u32 *)((*(Fn800C9070State * *)&route_manager)->slots + offset) = 0;
-        *(u32 *)((*(Fn800C9070State * *)&route_manager)->slots + offset + 4) = 0;
-        *(u32 *)((*(Fn800C9070State * *)&route_manager)->slots + offset + 8) = 0;
-        *(u32 *)((*(Fn800C9070State * *)&route_manager)->slots + offset + 0xC) = 0;
-        *(u32 *)((*(Fn800C9070State * *)&route_manager)->slots + offset + 0x10) = 0;
-        *(u32 *)((*(Fn800C9070State * *)&route_manager)->slots + offset + 0x14) = 0;
-        *(u32 *)((*(Fn800C9070State * *)&route_manager)->slots + offset + 0x18) = 0;
-        *(u32 *)((*(Fn800C9070State * *)&route_manager)->slots + offset + 0x1C) = 0;
+        *(u32 *)((*(RouteManagerCreateState * *)&route_manager)->slots + offset) = 0;
+        *(u32 *)((*(RouteManagerCreateState * *)&route_manager)->slots + offset + 4) = 0;
+        *(u32 *)((*(RouteManagerCreateState * *)&route_manager)->slots + offset + 8) = 0;
+        *(u32 *)((*(RouteManagerCreateState * *)&route_manager)->slots + offset + 0xC) = 0;
+        *(u32 *)((*(RouteManagerCreateState * *)&route_manager)->slots + offset + 0x10) = 0;
+        *(u32 *)((*(RouteManagerCreateState * *)&route_manager)->slots + offset + 0x14) = 0;
+        *(u32 *)((*(RouteManagerCreateState * *)&route_manager)->slots + offset + 0x18) = 0;
+        *(u32 *)((*(RouteManagerCreateState * *)&route_manager)->slots + offset + 0x1C) = 0;
     }
 }
 
@@ -2478,7 +2376,7 @@ static inline void fn_800C9144_release_all(void)
     }
 }
 
-void route_manager_task(Fn800C9144Task *task)
+void route_manager_task(RouteManagerTaskTask *task)
 {
     s32 result;
 

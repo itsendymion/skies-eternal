@@ -11,32 +11,32 @@ typedef int s32;
 typedef float f32;
 typedef unsigned short u16;
 
-typedef struct Fn802138A0State {
+typedef struct ScriptOpShipPartyMenuDropListState {
     u8 pad_00[0x1C];
     GuestPtr cursor_1C;
-} Fn802138A0State;
+} ScriptOpShipPartyMenuDropListState;
 
 typedef struct DecodedValues {
     s32 integers[5];
     f32 scalars[20];
 } DecodedValues;
 
-typedef struct DecodedValues_80215444 {
+typedef struct ScriptOpShipCopyBytePairsDecodedValues {
     s32 value;
     u8 first[8];
     u8 second[8];
-} DecodedValues_80215444;
+} ScriptOpShipCopyBytePairsDecodedValues;
 
-typedef struct DecodedValues_80215590 {
+typedef struct ScriptOpShipParameterRecordDecodedValues {
     u32 first;
     s32 integers[7];
     u32 second;
     u16 shorts[4];
     f32 scalars[4];
     u16 trailing[2];
-} DecodedValues_80215590;
+} ScriptOpShipParameterRecordDecodedValues;
 
-_Static_assert(sizeof(Fn802138A0State) == 0x20, "the task record cursor is at +0x1C");
+_Static_assert(sizeof(ScriptOpShipPartyMenuDropListState) == 0x20, "the task record cursor is at +0x1C");
 
 extern f32 lbl_8034C388;
 
@@ -74,31 +74,31 @@ extern void ship_script_float_command_dispatch(u8 *values);
 extern f32 script_eval_expression(u8 **cursor);
 
 s32 script_op_ship_float_command(u32 message, u8 *state);
-int script_op_ship_party_menu_drop_list(u32 message, Fn802138A0State* state);
-int script_op_refresh_party_row(u32 message, Fn802138A0State* state);
+int script_op_ship_party_menu_drop_list(u32 message, ScriptOpShipPartyMenuDropListState* state);
+int script_op_refresh_party_row(u32 message, ScriptOpShipPartyMenuDropListState* state);
 s32 script_op_ship_state_pair(u32 message, u8 *state);
 s32 script_op_ship_auto_camera(u32 flags, u8 *state);
 s32 script_op_ship_association(u32 flags, u8 *state);
 s32 script_op_ship_basic_camera(u32 flags, u8 *state);
 s32 script_op_ship_camera_table(u32 flags, u8 *state);
 s32 script_op_ship_route_warp_to_name(u32 flags, u8 *state);
-int script_op_warp_me099a(u32 message, Fn802138A0State* state);
-int script_op_ship_route_warp_start(u32 message, Fn802138A0State *state);
-int script_op_ship_scene_controller_clear_flag(u32 message, Fn802138A0State* state);
-int script_op_ship_scene_controller_set_flag(u32 message, Fn802138A0State* state);
-int script_op_ship_store_float_as_int(u32 message, Fn802138A0State* state);
+int script_op_warp_me099a(u32 message, ScriptOpShipPartyMenuDropListState* state);
+int script_op_ship_route_warp_start(u32 message, ScriptOpShipPartyMenuDropListState *state);
+int script_op_ship_scene_controller_clear_flag(u32 message, ScriptOpShipPartyMenuDropListState* state);
+int script_op_ship_scene_controller_set_flag(u32 message, ScriptOpShipPartyMenuDropListState* state);
+int script_op_ship_store_float_as_int(u32 message, ScriptOpShipPartyMenuDropListState* state);
 s32 script_op_ship_empty_c(u32 flags, u8 *state);
 s32 script_op_ship_empty_pair(u32 flags, u8 *state);
 s32 script_op_ship_empty_two_args(u32 flags, u8 *state);
-s32 script_op_ship_empty_a(u32 flags, Fn802138A0State* state);
-s32 script_op_ship_empty_b(u32 flags, Fn802138A0State* state);
-s32 script_op_ship_view_figures(u32 flags, Fn802138A0State* state);
-s32 script_op_ship_route_selection_begin(u32 flags, Fn802138A0State* state);
-s32 script_op_ship_route_entries_allocate(u32 flags, Fn802138A0State* state);
-s32 script_op_ship_route_entry_init_state(u32 flags, Fn802138A0State* state);
-int script_op_ship_clock_pause(u32 message, Fn802138A0State* state);
-int script_op_ship_clock_resume(u32 message, Fn802138A0State* state);
-int script_op_ship_party_menu_enter(u32 message, Fn802138A0State* state);
+s32 script_op_ship_empty_a(u32 flags, ScriptOpShipPartyMenuDropListState* state);
+s32 script_op_ship_empty_b(u32 flags, ScriptOpShipPartyMenuDropListState* state);
+s32 script_op_ship_view_figures(u32 flags, ScriptOpShipPartyMenuDropListState* state);
+s32 script_op_ship_route_selection_begin(u32 flags, ScriptOpShipPartyMenuDropListState* state);
+s32 script_op_ship_route_entries_allocate(u32 flags, ScriptOpShipPartyMenuDropListState* state);
+s32 script_op_ship_route_entry_init_state(u32 flags, ScriptOpShipPartyMenuDropListState* state);
+int script_op_ship_clock_pause(u32 message, ScriptOpShipPartyMenuDropListState* state);
+int script_op_ship_clock_resume(u32 message, ScriptOpShipPartyMenuDropListState* state);
+int script_op_ship_party_menu_enter(u32 message, ScriptOpShipPartyMenuDropListState* state);
 s32 script_op_ship_place_enemy_action(u32 flags, u8 *state);
 s32 script_op_ship_bind_camera_path_ships(u32 flags, u8 *state);
 s32 script_op_ship_link_to_route(u32 flags, u8 *state);
@@ -186,7 +186,7 @@ s32 script_op_ship_float_command(u32 message, u8 *state)
  * Side effects: advances the cursor; as the callee.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int script_op_ship_party_menu_drop_list(u32 message, Fn802138A0State* state) {
+int script_op_ship_party_menu_drop_list(u32 message, ScriptOpShipPartyMenuDropListState* state) {
     u8* cursor;
 
     /* Bit 0 of the message word is the parse message; returning 0 inserts no record. */
@@ -215,7 +215,7 @@ int script_op_ship_party_menu_drop_list(u32 message, Fn802138A0State* state) {
 
 /* Script opcode 0xFE (script_opcode_table handler): consume the opcode word and run
  * ship_party_menu_rows (party row panel refresh) once; the old cursor it receives is ignored. */
-int script_op_refresh_party_row(u32 message, Fn802138A0State* state) {
+int script_op_refresh_party_row(u32 message, ScriptOpShipPartyMenuDropListState* state) {
     u8* cursor;
 
     /* Bit 0 of the message word is the parse message; returning 0 inserts no record. */
@@ -583,7 +583,7 @@ s32 script_op_ship_route_warp_to_name(u32 flags, u8 *state) {
 
 /* Script opcode 0xD3 (script_opcode_table handler): consume the opcode word and run
  * ship_route_warp_me099a (warp to me099a.sct) once; the old cursor it receives is ignored. */
-int script_op_warp_me099a(u32 message, Fn802138A0State* state) {
+int script_op_warp_me099a(u32 message, ScriptOpShipPartyMenuDropListState* state) {
     u8* cursor;
 
     /* Bit 0 of the message word is the parse message; returning 0 inserts no record. */
@@ -622,7 +622,7 @@ int script_op_warp_me099a(u32 message, Fn802138A0State* state) {
  * Side effects: advances the cursor; as the callee.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int script_op_ship_route_warp_start(u32 message, Fn802138A0State *state) {
+int script_op_ship_route_warp_start(u32 message, ScriptOpShipPartyMenuDropListState *state) {
     u8 *cursor;
     u8 *payload;
     u32 offset;
@@ -665,7 +665,7 @@ int script_op_ship_route_warp_start(u32 message, Fn802138A0State *state) {
  * Side effects: advances the cursor; as the callee.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int script_op_ship_scene_controller_clear_flag(u32 message, Fn802138A0State* state) {
+int script_op_ship_scene_controller_clear_flag(u32 message, ScriptOpShipPartyMenuDropListState* state) {
     u8* cursor;
 
     /* Bit 0 of the message word is the parse message; returning 0 inserts no record. */
@@ -704,7 +704,7 @@ int script_op_ship_scene_controller_clear_flag(u32 message, Fn802138A0State* sta
  * Side effects: advances the cursor; as the callee.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int script_op_ship_scene_controller_set_flag(u32 message, Fn802138A0State* state) {
+int script_op_ship_scene_controller_set_flag(u32 message, ScriptOpShipPartyMenuDropListState* state) {
     u8* cursor;
 
     /* Bit 0 of the message word is the parse message; returning 0 inserts no record. */
@@ -743,7 +743,7 @@ int script_op_ship_scene_controller_set_flag(u32 message, Fn802138A0State* state
  * Side effects: advances the cursor; as the callee.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int script_op_ship_store_float_as_int(u32 message, Fn802138A0State* state) {
+int script_op_ship_store_float_as_int(u32 message, ScriptOpShipPartyMenuDropListState* state) {
     u8* cursor;
 
     /* Bit 0 of the message word is the parse message; returning 0 inserts no record. */
@@ -937,7 +937,7 @@ s32 script_op_ship_empty_two_args(u32 flags, u8 *state) {
  * Side effects: advances the cursor; as the callee.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_op_ship_empty_a(u32 flags, Fn802138A0State* state) {
+s32 script_op_ship_empty_a(u32 flags, ScriptOpShipPartyMenuDropListState* state) {
     u8* cursor;
     s32 value;
 
@@ -986,7 +986,7 @@ s32 script_op_ship_empty_a(u32 flags, Fn802138A0State* state) {
  * Side effects: advances the cursor; as the callee.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_op_ship_empty_b(u32 flags, Fn802138A0State* state) {
+s32 script_op_ship_empty_b(u32 flags, ScriptOpShipPartyMenuDropListState* state) {
     u8* cursor;
     s32 value;
 
@@ -1035,7 +1035,7 @@ s32 script_op_ship_empty_b(u32 flags, Fn802138A0State* state) {
  * Side effects: advances the cursor; as the callee.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_op_ship_view_figures(u32 flags, Fn802138A0State* state) {
+s32 script_op_ship_view_figures(u32 flags, ScriptOpShipPartyMenuDropListState* state) {
     u8* cursor;
     s32 value;
 
@@ -1084,7 +1084,7 @@ s32 script_op_ship_view_figures(u32 flags, Fn802138A0State* state) {
  * Side effects: advances the cursor; as the callee.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_op_ship_route_selection_begin(u32 flags, Fn802138A0State* state) {
+s32 script_op_ship_route_selection_begin(u32 flags, ScriptOpShipPartyMenuDropListState* state) {
     u8* cursor;
     s32 value;
 
@@ -1134,7 +1134,7 @@ s32 script_op_ship_route_selection_begin(u32 flags, Fn802138A0State* state) {
  * Side effects: advances the cursor; as the callee.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_op_ship_route_entries_allocate(u32 flags, Fn802138A0State* state) {
+s32 script_op_ship_route_entries_allocate(u32 flags, ScriptOpShipPartyMenuDropListState* state) {
     u8* cursor;
     s32 value;
 
@@ -1183,7 +1183,7 @@ s32 script_op_ship_route_entries_allocate(u32 flags, Fn802138A0State* state) {
  * Side effects: advances the cursor; as the callee.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 script_op_ship_route_entry_init_state(u32 flags, Fn802138A0State* state) {
+s32 script_op_ship_route_entry_init_state(u32 flags, ScriptOpShipPartyMenuDropListState* state) {
     u8* cursor;
     s32 value;
 
@@ -1231,7 +1231,7 @@ s32 script_op_ship_route_entry_init_state(u32 flags, Fn802138A0State* state) {
  * Side effects: advances the cursor; as the callee.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int script_op_ship_clock_pause(u32 message, Fn802138A0State* state) {
+int script_op_ship_clock_pause(u32 message, ScriptOpShipPartyMenuDropListState* state) {
     u8* cursor;
 
     /* Bit 0 of the message word is the parse message; returning 0 inserts no record. */
@@ -1270,7 +1270,7 @@ int script_op_ship_clock_pause(u32 message, Fn802138A0State* state) {
  * Side effects: advances the cursor; as the callee.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int script_op_ship_clock_resume(u32 message, Fn802138A0State* state) {
+int script_op_ship_clock_resume(u32 message, ScriptOpShipPartyMenuDropListState* state) {
     u8* cursor;
 
     /* Bit 0 of the message word is the parse message; returning 0 inserts no record. */
@@ -1309,7 +1309,7 @@ int script_op_ship_clock_resume(u32 message, Fn802138A0State* state) {
  * Side effects: advances the cursor; as the callee.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int script_op_ship_party_menu_enter(u32 message, Fn802138A0State* state) {
+int script_op_ship_party_menu_enter(u32 message, ScriptOpShipPartyMenuDropListState* state) {
     u8* cursor;
 
     /* Bit 0 of the message word is the parse message; returning 0 inserts no record. */
@@ -1487,7 +1487,7 @@ s32 script_op_ship_copy_byte_pairs(u32 flags, u8 *state)
 
     if ((flags & 1) != 0) {
         u8 *cursor = HOST(*state_cursor);
-        DecodedValues_80215444 values;
+        ScriptOpShipCopyBytePairsDecodedValues values;
         s32 i;
 
         cursor += 4;
@@ -1536,7 +1536,7 @@ s32 script_op_ship_parameter_record(u32 message, u8 *state)
     /* Bit 0 of the message word is the parse message. */
     if ((message & 1) != 0) {
         u8 *cursor = HOST(*state_cursor);
-        DecodedValues_80215590 values;
+        ScriptOpShipParameterRecordDecodedValues values;
 
         cursor += 4;
         values.first = (u16)ReadInteger(&cursor);

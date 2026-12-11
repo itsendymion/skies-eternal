@@ -31,7 +31,7 @@ typedef struct RouteInitObject {
 typedef struct {
     char pad[0x18];
     u8 flags;
-} Unk801C6170;
+} TaskFlagFinishedSetUnk;
 
 typedef struct RouteTask {
     char pad_00[0x18];
@@ -45,7 +45,7 @@ typedef struct RouteTask {
 extern RouteTask* task_create_payload_after_parent(void* allocator, void* kind, s32 size);
 
 void route_motion_record_init(RouteInitObject *obj);
-void task_flag_finished_set(Unk801C6170 *arg0);
+void task_flag_finished_set(TaskFlagFinishedSetUnk *arg0);
 RouteTask* route_actor_task_spawn(void* allocator, void* kind);
 
 /* --- 0x801C610C: initialises a route-motion record to its defaults (also inlined in route_actor_task_spawn) --- */
@@ -104,7 +104,7 @@ void route_motion_record_init(RouteInitObject *obj) {
  * Side effects: writes the flag.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void task_flag_finished_set(Unk801C6170 *arg0) {
+void task_flag_finished_set(TaskFlagFinishedSetUnk *arg0) {
     arg0->flags |= 0x40;
 }
 

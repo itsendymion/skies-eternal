@@ -20,6 +20,7 @@
  */
 
 #include "guest.h"
+#include "vec3f.h"
 
 typedef signed short s16;
 
@@ -30,26 +31,20 @@ typedef unsigned int u32;
 typedef unsigned char u8;
 typedef f32 Matrix4x4[4][4];
 
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-
 typedef struct MatrixNode {
     GuestPtr value_00;
     s16 field_04;
     s16 selector_06;
-    Vec3 position_08;
+    Vec3f position_08;
     s32 rotation_14[3];
-    Vec3 scale_20;
+    Vec3f scale_20;
     GuestPtr child_2C;
     GuestPtr next_30;
 } MatrixNode;
 
 typedef struct Plane {
-    Vec3 point;
-    Vec3 normal;
+    Vec3f point;
+    Vec3f normal;
 } Plane;
 
 typedef struct MeshIndex {
@@ -58,7 +53,7 @@ typedef struct MeshIndex {
 } MeshIndex;
 
 typedef struct MeshNode {
-    Vec3 centre_00;
+    Vec3f centre_00;
     f32 radius2_0C;
     GuestPtr vertices_10;
     s32 strips_14;
@@ -70,17 +65,17 @@ typedef struct SceneNode {
     GuestPtr mesh_00;
     u16 pad_04;
     s16 id_06;
-    Vec3 translation_08;
-    Vec3 rotation_14;
-    Vec3 scale_20;
+    Vec3f translation_08;
+    Vec3f rotation_14;
+    Vec3f scale_20;
     GuestPtr child_2C;
     GuestPtr next_30;
 } SceneNode;
 
 typedef struct HitRecord {
-    Vec3 v0_00;
-    Vec3 v1_0C;
-    Vec3 v2_18;
+    Vec3f v0_00;
+    Vec3f v1_0C;
+    Vec3f v2_18;
     u16 flags_24;
     char pad_26[0xC];
     u16 id_32;
@@ -108,9 +103,9 @@ typedef struct CollisionMesh {
 } CollisionMesh;
 
 typedef struct TriangleHit {
-    Vec3 first_00;
-    Vec3 second_0C;
-    Vec3 third_18;
+    Vec3f first_00;
+    Vec3f second_0C;
+    Vec3f third_18;
     u16 flag_24;
     u8 pad_26[0xC];
     s16 selector_32;
@@ -120,9 +115,9 @@ typedef struct CollisionNode {
     GuestPtr mesh_00;
     s16 field_04;
     s16 selector_06;
-    Vec3 position_08;
+    Vec3f position_08;
     s32 rotation_14[3];
-    Vec3 scale_20;
+    Vec3f scale_20;
     GuestPtr child_2C;
     GuestPtr next_30;
 } CollisionNode;
@@ -133,7 +128,7 @@ typedef struct GridCorner {
 } GridCorner;
 
 typedef struct GridMesh {
-    Vec3 origin_00;
+    Vec3f origin_00;
     GuestPtr vertices_0C;
     GuestPtr corners_10;
     u8 pad_14[4];
@@ -161,7 +156,7 @@ typedef struct GroundGrid {
 } GroundGrid;
 
 typedef struct GroundHit {
-    Vec3 corners_00[3];
+    Vec3f corners_00[3];
     u16 flags_24;
 } GroundHit;
 
@@ -175,7 +170,7 @@ typedef struct GridFace {
 } GridFace;
 
 typedef struct GridFaceMesh {
-    Vec3 origin_00;
+    Vec3f origin_00;
     GuestPtr vertices_0C;
     GuestPtr faces_10;
     u8 pad_14[4];
@@ -187,11 +182,11 @@ typedef struct GridFaceReference {
 } GridFaceReference;
 
 typedef struct Segment {
-    Vec3 start;
-    Vec3 end;
+    Vec3f start;
+    Vec3f end;
 } Segment;
 
-typedef struct Line { Vec3 start, delta; } Line;
+typedef struct Line { Vec3f start, delta; } Line;
 
 _Static_assert(sizeof(MatrixNode) == 0x34, "nodes keep their retail 0x34 bytes");
 _Static_assert(__builtin_offsetof(MeshNode, strip_58) == 0x58, "meshes keep their retail layout");
@@ -208,13 +203,13 @@ extern const f32 lbl_8034BDB0;
 extern double __fabs(double value);
 extern void light_bank1_to_view_space(void);
 extern void light_bank2_to_view_space(void);
-extern f32 geometry_closest_points_of_lines(Line *line, Line *edge, Vec3 *point, Vec3 *unused);
-extern f32 geometry_parallel_planes_distance(const Plane *first, const Plane *second, Vec3 *out);
-extern void geometry_three_point_normal(const Vec3 *a, const Vec3 *b, const Vec3 *c, Vec3 *normal);
-extern void render_matrix_transform_point(void *matrix, const Vec3 *source, Vec3 *destination);
-extern void render_matrix_transform_direction(void *matrix, Vec3 *input, Vec3 *output);
+extern f32 geometry_closest_points_of_lines(Line *line, Line *edge, Vec3f *point, Vec3f *unused);
+extern f32 geometry_parallel_planes_distance(const Plane *first, const Plane *second, Vec3f *out);
+extern void geometry_three_point_normal(const Vec3f *a, const Vec3f *b, const Vec3f *c, Vec3f *normal);
+extern void render_matrix_transform_point(void *matrix, const Vec3f *source, Vec3f *destination);
+extern void render_matrix_transform_direction(void *matrix, Vec3f *input, Vec3f *output);
 extern void render_matrix_copy_current_out(Matrix4x4 matrix);
-extern f32 vector_dot_product(const Vec3 *first, const Vec3 *second);
+extern f32 vector_dot_product(const Vec3f *first, const Vec3f *second);
 extern s32 render_matrix_invert(void *matrix);
 extern s32 render_matrix_push_copy(void *source);
 extern void render_matrix_rotate_y(void *matrix, s32 angle);
@@ -222,24 +217,24 @@ extern void render_matrix_set_identity(void *matrix);
 extern s32 render_matrix_pop(void);
 extern s32 render_matrix_push(void);
 extern void render_matrix_current_rotate_euler(s32 *rotation, s32 repeat_z);
-extern void render_matrix_current_scale(Vec3 *scale);
-extern void render_matrix_current_translate(Vec3 *position);
+extern void render_matrix_current_scale(Vec3f *scale);
+extern void render_matrix_current_translate(Vec3f *position);
 
-s32 model_probe_map_point(Vec3 *output, Vec3 *input, MatrixNode *node, s16 *selector);
+s32 model_probe_map_point(Vec3f *output, Vec3f *input, MatrixNode *node, s16 *selector);
 void model_probe_store_matrices(MatrixNode *node);
-s32 triangle_contains_point_along_x(const Vec3 *query, const Vec3 *a, const Vec3 *b, const Vec3 *c);
-s32 triangle_contains_point_along_z(const Vec3 *query, const Vec3 *a, const Vec3 *b, const Vec3 *c);
-s32 triangle_contains_point_from_above(const Vec3 *query, const Vec3 *a, const Vec3 *b, const Vec3 *c);
-s32 model_probe_segment(Vec3 *point_out, const Vec3 *segment, SceneNode *node, HitRecord *hit_out);
-s32 model_probe_triangle_at_or_below(Vec3 *input, CollisionNode *node, TriangleHit *hit);
-s32 model_probe_triangle_under(Vec3 *input, CollisionNode *node, TriangleHit *hit);
-s32 ground_grid_nearest_triangle(Vec3 *position, GroundGrid *grid, GroundHit *hit);
-s32 ground_grid_triangle_at_or_below(Vec3 *position, GroundGrid *grid, GroundHit *hit);
-s32 ground_grid_triangle_under(Vec3 *position, GroundGrid *grid, GroundHit *hit);
-void triangle_edge_segment( Segment* segment, s32 index, Vec3* points);
-s32 triangle_move_crossing_with_slide(Vec3 *result, Vec3 *start, Vec3 *end, Vec3 points[3]);
-int triangle_move_crossed_edge(Vec3 *result, Vec3 *start, Vec3 *end, Vec3 points[3]);
-s32 triangle_contains_xz(PointXZ *query, Vec3 *a, Vec3 *b, Vec3 *c);
+s32 triangle_contains_point_along_x(const Vec3f *query, const Vec3f *a, const Vec3f *b, const Vec3f *c);
+s32 triangle_contains_point_along_z(const Vec3f *query, const Vec3f *a, const Vec3f *b, const Vec3f *c);
+s32 triangle_contains_point_from_above(const Vec3f *query, const Vec3f *a, const Vec3f *b, const Vec3f *c);
+s32 model_probe_segment(Vec3f *point_out, const Vec3f *segment, SceneNode *node, HitRecord *hit_out);
+s32 model_probe_triangle_at_or_below(Vec3f *input, CollisionNode *node, TriangleHit *hit);
+s32 model_probe_triangle_under(Vec3f *input, CollisionNode *node, TriangleHit *hit);
+s32 ground_grid_nearest_triangle(Vec3f *position, GroundGrid *grid, GroundHit *hit);
+s32 ground_grid_triangle_at_or_below(Vec3f *position, GroundGrid *grid, GroundHit *hit);
+s32 ground_grid_triangle_under(Vec3f *position, GroundGrid *grid, GroundHit *hit);
+void triangle_edge_segment( Segment* segment, s32 index, Vec3f* points);
+s32 triangle_move_crossing_with_slide(Vec3f *result, Vec3f *start, Vec3f *end, Vec3f points[3]);
+int triangle_move_crossed_edge(Vec3f *result, Vec3f *start, Vec3f *end, Vec3f points[3]);
+s32 triangle_contains_xz(PointXZ *query, Vec3f *a, Vec3f *b, Vec3f *c);
 
 /* --- 0x801D24D0: map a point through a node tree's matrix for a selector --- */
 
@@ -257,9 +252,9 @@ s32 triangle_contains_xz(PointXZ *query, Vec3 *a, Vec3 *b, Vec3 *c);
  * the sibling, until found.
  */
 
-s32 model_probe_map_point(Vec3 *output, Vec3 *input,
+s32 model_probe_map_point(Vec3f *output, Vec3f *input,
                 MatrixNode *node, s16 *selector) {
-    Vec3 transformed;
+    Vec3f transformed;
     s32 found;
 
     found = 0;
@@ -343,7 +338,7 @@ void model_probe_store_matrices(MatrixNode *node) {
  * (a,b), (b,c) or (c,a) falls below the negative tolerance. Each edge
  * u->v forms `uv = u.y * v.z` and `vu = v.y * u.z` and tests `vu - uv`.
  */
-s32 triangle_contains_point_along_x(const Vec3 *query, const Vec3 *a, const Vec3 *b, const Vec3 *c)
+s32 triangle_contains_point_along_x(const Vec3f *query, const Vec3f *a, const Vec3f *b, const Vec3f *c)
 {
     f32 by;
     f32 bz;
@@ -397,7 +392,7 @@ s32 triangle_contains_point_along_x(const Vec3 *query, const Vec3 *a, const Vec3
  * (a,b), (b,c) or (c,a) falls below the negative tolerance. Each edge
  * u->v forms `uv = u.x * v.y` and `vu = v.x * u.y` and tests `vu - uv`.
  */
-s32 triangle_contains_point_along_z(const Vec3 *query, const Vec3 *a, const Vec3 *b, const Vec3 *c)
+s32 triangle_contains_point_along_z(const Vec3f *query, const Vec3f *a, const Vec3f *b, const Vec3f *c)
 {
     f32 bx;
     f32 by;
@@ -451,7 +446,7 @@ s32 triangle_contains_point_along_z(const Vec3 *query, const Vec3 *a, const Vec3
  * (a,b), (b,c) or (c,a) falls below the negative tolerance. Each edge
  * u->v forms `uv = u.x * v.z` and `vu = v.x * u.z` and tests `vu - uv`.
  */
-s32 triangle_contains_point_from_above(const Vec3 *query, const Vec3 *a, const Vec3 *b, const Vec3 *c)
+s32 triangle_contains_point_from_above(const Vec3f *query, const Vec3f *a, const Vec3f *b, const Vec3f *c)
 {
     f32 bx;
     f32 bz;
@@ -512,18 +507,18 @@ s32 triangle_contains_point_from_above(const Vec3 *query, const Vec3 *a, const V
  * restoring the matrix, the sibling, until a hit.
  */
 
-s32 model_probe_segment(Vec3 *point_out, const Vec3 *segment, SceneNode *node,
+s32 model_probe_segment(Vec3f *point_out, const Vec3f *segment, SceneNode *node,
                 HitRecord *hit_out) {
     Plane seg;
     Plane tri;
-    Vec3 start;
-    Vec3 point;
+    Vec3f start;
+    Vec3f point;
     s32 count;
     const MeshIndex *entry;
     f32 *verts;
-    const Vec3 *a;
-    const Vec3 *b;
-    const Vec3 *c;
+    const Vec3f *a;
+    const Vec3f *b;
+    const Vec3f *c;
     MeshNode *mesh;
     s32 strips;
     s32 inside;
@@ -631,13 +626,13 @@ s32 model_probe_segment(Vec3 *point_out, const Vec3 *segment, SceneNode *node,
                         ib = entry[1].vertex;
                         ic = entry[2].vertex;
                         flag = entry[2].flags;
-                        b = (const Vec3 *)(verts + ib);
+                        b = (const Vec3f *)(verts + ib);
                         if (flag < 0) {
-                            a = (const Vec3 *)(verts + ic);
-                            c = (const Vec3 *)(verts + ia);
+                            a = (const Vec3f *)(verts + ic);
+                            c = (const Vec3f *)(verts + ia);
                         } else {
-                            a = (const Vec3 *)(verts + ia);
-                            c = (const Vec3 *)(verts + ic);
+                            a = (const Vec3f *)(verts + ia);
+                            c = (const Vec3f *)(verts + ic);
                         }
                         tri.point.x = a->x;
                         tri.point.y = a->y;
@@ -725,18 +720,18 @@ s32 model_probe_segment(Vec3 *point_out, const Vec3 *segment, SceneNode *node,
  * first such triangle.
  */
 
-s32 model_probe_triangle_at_or_below(Vec3 *input, CollisionNode *node, TriangleHit *hit)
+s32 model_probe_triangle_at_or_below(Vec3f *input, CollisionNode *node, TriangleHit *hit)
 {
-    Vec3 transformed;
-    Vec3 normal;
+    Vec3f transformed;
+    Vec3f normal;
     PointXZ point;
     CollisionMesh *mesh;
     s32 strips;
     s32 triangles;
     u16 *p;
-    Vec3 *first;
-    Vec3 *second;
-    Vec3 *third;
+    Vec3f *first;
+    Vec3f *second;
+    Vec3f *third;
     f32 *vertices;
     s32 found;
     s32 a;
@@ -776,13 +771,13 @@ s32 model_probe_triangle_at_or_below(Vec3 *input, CollisionNode *node, TriangleH
                         b = p[2];
                         c = p[4];
                         flag = *(s16 *)(p + 5);
-                        second = (Vec3 *)&vertices[b];
+                        second = (Vec3f *)&vertices[b];
                         if (flag < 0) {
-                            first = (Vec3 *)&vertices[c];
-                            third = (Vec3 *)&vertices[a];
+                            first = (Vec3f *)&vertices[c];
+                            third = (Vec3f *)&vertices[a];
                         } else {
-                            first = (Vec3 *)&vertices[a];
-                            third = (Vec3 *)&vertices[c];
+                            first = (Vec3f *)&vertices[a];
+                            third = (Vec3f *)&vertices[c];
                         }
                         found = triangle_contains_xz(&point, first, second, third);
                         if (found != 0) {
@@ -839,18 +834,18 @@ s32 model_probe_triangle_at_or_below(Vec3 *input, CollisionNode *node, TriangleH
  * whether one hit.
  */
 
-s32 model_probe_triangle_under(Vec3 *input, CollisionNode *node, TriangleHit *hit)
+s32 model_probe_triangle_under(Vec3f *input, CollisionNode *node, TriangleHit *hit)
 {
-    Vec3 transformed;
+    Vec3f transformed;
     PointXZ point;
     s32 strips;
     u16 *p;
     CollisionMesh *mesh;
     f32 *vertices;
     s32 triangles;
-    Vec3 *first;
-    Vec3 *second;
-    Vec3 *third;
+    Vec3f *first;
+    Vec3f *second;
+    Vec3f *third;
     s32 found;
     s32 a;
     s32 b;
@@ -889,13 +884,13 @@ s32 model_probe_triangle_under(Vec3 *input, CollisionNode *node, TriangleHit *hi
                         b = p[2];
                         c = p[4];
                         flag = *(s16 *)(p + 5);
-                        second = (Vec3 *)&vertices[b];
+                        second = (Vec3f *)&vertices[b];
                         if (flag < 0) {
-                            first = (Vec3 *)&vertices[c];
-                            third = (Vec3 *)&vertices[a];
+                            first = (Vec3f *)&vertices[c];
+                            third = (Vec3f *)&vertices[a];
                         } else {
-                            first = (Vec3 *)&vertices[a];
-                            third = (Vec3 *)&vertices[c];
+                            first = (Vec3f *)&vertices[a];
+                            third = (Vec3f *)&vertices[c];
                         }
                         found = triangle_contains_xz(&point, first, second, third);
                         if (found != 0) {
@@ -942,18 +937,18 @@ s32 model_probe_triangle_under(Vec3 *input, CollisionNode *node, TriangleHit *hi
  * triangles but none contains the point, else 1.
  */
 
-s32 ground_grid_nearest_triangle(Vec3 *position, GroundGrid *grid, GroundHit *hit)
+s32 ground_grid_nearest_triangle(Vec3f *position, GroundGrid *grid, GroundHit *hit)
 {
-    Vec3 first;
-    Vec3 second;
-    Vec3 third;
-    Vec3 world;
-    Vec3 normal;
+    Vec3f first;
+    Vec3f second;
+    Vec3f third;
+    Vec3f world;
+    Vec3f normal;
     PointXZ local;
     Matrix4x4 matrix;
-    Vec3 *saved_first;
-    Vec3 *saved_second;
-    Vec3 *saved_third;
+    Vec3f *saved_first;
+    Vec3f *saved_second;
+    Vec3f *saved_third;
     s32 count;
     GridReference *ref;
     u32 v0;
@@ -1017,8 +1012,8 @@ s32 ground_grid_nearest_triangle(Vec3 *position, GroundGrid *grid, GroundHit *hi
             b = c + v1;
             c += v2;
         }
-        if (triangle_contains_xz(&local, (Vec3 *)a, (Vec3 *)b, (Vec3 *)c) != 0) {
-            geometry_three_point_normal((Vec3 *)a, (Vec3 *)b, (Vec3 *)c, &normal);
+        if (triangle_contains_xz(&local, (Vec3f *)a, (Vec3f *)b, (Vec3f *)c) != 0) {
+            geometry_three_point_normal((Vec3f *)a, (Vec3f *)b, (Vec3f *)c, &normal);
             if (0.0f != normal.y) {
                 f32 height = world.x - a[0];
                 f32 distance;
@@ -1049,7 +1044,7 @@ s32 ground_grid_nearest_triangle(Vec3 *position, GroundGrid *grid, GroundHit *hi
         return 0;
     }
     if (hit != 0) {
-        Vec3 *point = &world;
+        Vec3f *point = &world;
 
         world.x = first.x + best_mesh->origin_00.x;
         world.y = first.y + best_mesh->origin_00.y;
@@ -1086,15 +1081,15 @@ done:
  * Returns whether one hit.
  */
 
-s32 ground_grid_triangle_at_or_below(Vec3 *position, GroundGrid *grid, GroundHit *hit)
+s32 ground_grid_triangle_at_or_below(Vec3f *position, GroundGrid *grid, GroundHit *hit)
 {
     s32 column;
     s16 columns;
     s32 row;
     Matrix4x4 matrix;
-    Vec3 world;
+    Vec3f world;
     PointXZ local;
-    Vec3 normal;
+    Vec3f normal;
     s32 count;
     GridFaceReference *ref;
     GridFaceMesh *mesh;
@@ -1148,9 +1143,9 @@ s32 ground_grid_triangle_at_or_below(Vec3 *position, GroundGrid *grid, GroundHit
                     b = c + v1;
                     c += v2;
                 }
-                found = triangle_contains_xz(&local, (Vec3 *)a, (Vec3 *)b, (Vec3 *)c);
+                found = triangle_contains_xz(&local, (Vec3f *)a, (Vec3f *)b, (Vec3f *)c);
                 if (found != 0) {
-                    geometry_three_point_normal((Vec3 *)a, (Vec3 *)b, (Vec3 *)c, &normal);
+                    geometry_three_point_normal((Vec3f *)a, (Vec3f *)b, (Vec3f *)c, &normal);
                     if (-0.0001f > normal.x * (local.x - a[0]) + normal.y * (world.y - mesh->origin_00.y - a[1]) + normal.z * (local.y - a[2])) {
                         found = 0;
                     } else {
@@ -1161,7 +1156,7 @@ s32 ground_grid_triangle_at_or_below(Vec3 *position, GroundGrid *grid, GroundHit
                 ref++;
             } while (count > 0);
             if (found != 0 && hit != 0) {
-                Vec3 *point = &world;
+                Vec3f *point = &world;
 
                 world.x = a[0] + mesh->origin_00.x;
                 world.y = a[1] + mesh->origin_00.y;
@@ -1197,13 +1192,13 @@ s32 ground_grid_triangle_at_or_below(Vec3 *position, GroundGrid *grid, GroundHit
  * Returns whether one hit.
  */
 
-s32 ground_grid_triangle_under(Vec3 *position, GroundGrid *grid, GroundHit *hit)
+s32 ground_grid_triangle_under(Vec3f *position, GroundGrid *grid, GroundHit *hit)
 {
     s32 column;
     s16 columns;
     s32 row;
     Matrix4x4 matrix;
-    Vec3 world;
+    Vec3f world;
     PointXZ local;
     s32 count;
     GridFaceReference *ref;
@@ -1258,12 +1253,12 @@ s32 ground_grid_triangle_under(Vec3 *position, GroundGrid *grid, GroundHit *hit)
                     b = c + v1;
                     c += v2;
                 }
-                found = triangle_contains_xz(&local, (Vec3 *)a, (Vec3 *)b, (Vec3 *)c);
+                found = triangle_contains_xz(&local, (Vec3f *)a, (Vec3f *)b, (Vec3f *)c);
                 count--;
                 ref++;
             } while (count > 0 && found == 0);
             if (found != 0 && hit != 0) {
-                Vec3 *point = &world;
+                Vec3f *point = &world;
 
                 world.x = a[0] + mesh->origin_00.x;
                 world.y = a[1] + mesh->origin_00.y;
@@ -1289,7 +1284,7 @@ s32 ground_grid_triangle_under(Vec3 *position, GroundGrid *grid, GroundHit *hit)
 void triangle_edge_segment(
     Segment* segment,
     s32 index,
-    Vec3* points) {
+    Vec3f* points) {
     s32 next_index;
 
     if (index < 0) {
@@ -1309,14 +1304,14 @@ void triangle_edge_segment(
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 
-s32 triangle_move_crossing_with_slide(Vec3 *result, Vec3 *start, Vec3 *end, Vec3 points[3])
+s32 triangle_move_crossing_with_slide(Vec3f *result, Vec3f *start, Vec3f *end, Vec3f points[3])
 {
     f32 matrix[16];
     Line line;
     Plane plane;
-    Vec3 candidate;
-    Vec3 fallback;
-    Vec3 direction;
+    Vec3f candidate;
+    Vec3f fallback;
+    Vec3f direction;
     f32 min_x, min_z, max_x, max_z;
     f32 current_x, current_z, candidate_x, candidate_z;
     f32 best_distance, distance, other_distance;
@@ -1512,12 +1507,12 @@ s32 triangle_move_crossing_with_slide(Vec3 *result, Vec3 *start, Vec3 *end, Vec3
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 
-int triangle_move_crossed_edge(Vec3 *result, Vec3 *start, Vec3 *end, Vec3 points[3])
+int triangle_move_crossed_edge(Vec3f *result, Vec3f *start, Vec3f *end, Vec3f points[3])
 {
     Line line;
     Line edge;
-    Vec3 candidate;
-    Vec3 unused;
+    Vec3f candidate;
+    Vec3f unused;
     f32 min_x;
     f32 min_z;
     f32 max_x;
@@ -1654,7 +1649,7 @@ int triangle_move_crossed_edge(Vec3 *result, Vec3 *start, Vec3 *end, Vec3 points
  * (a,b), (b,c) or (c,a) falls below the negative tolerance. Each edge
  * u->v forms `uv = u.x * v.z` and `vu = v.x * u.z` and tests `vu - uv`.
  */
-s32 triangle_contains_xz(PointXZ *query, Vec3 *a, Vec3 *b, Vec3 *c)
+s32 triangle_contains_xz(PointXZ *query, Vec3f *a, Vec3f *b, Vec3f *c)
 {
     f32 bx;
     f32 bz;

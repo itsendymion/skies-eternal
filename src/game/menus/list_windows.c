@@ -24,24 +24,24 @@ typedef struct {
     char pad_0C[0x10];
     f32 add_y;
     f32 sub_z;
-} Fn801A6A88Coords;
+} ListWindowDrawQuantityLabelCoords;
 
 typedef struct {
     char pad_00[0x30];
-    Fn801A6A88Coords *coords;
-} Fn801A6A88Node;
+    ListWindowDrawQuantityLabelCoords *coords;
+} ListWindowDrawQuantityLabelNode;
 
 typedef struct {
     char pad_000[4];
     s16 field_004;
     char pad_006[0x1F2];
-    GuestPtr nodes[]; /* Fn801A6A88Node */
-} Fn801A6A88State;
+    GuestPtr nodes[]; /* ListWindowDrawQuantityLabelNode */
+} ListWindowDrawQuantityLabelState;
 
 typedef struct {
     char pad_00[0x24];
-    Fn801A6A88State *state;
-} Fn801A6A88Obj;
+    ListWindowDrawQuantityLabelState *state;
+} ListWindowDrawQuantityLabelObj;
 
 typedef struct ShopFrame {
     f32 scale_00;
@@ -158,31 +158,31 @@ typedef struct ShopSave {
     u8 unknown_1592[0x10E];
 } ShopSave;
 
-typedef struct Fn801AACB0Target {
+typedef struct ShopCheckFourMembersTarget {
     char pad_00[0x34];
     f32 scale_34;
-} Fn801AACB0Target;
+} ShopCheckFourMembersTarget;
 
-typedef struct Fn801AACB0Member {
+typedef struct ShopCheckFourMembersMember {
     char pad_00[0x30];
-    Fn801AACB0Target *target_28;
-} Fn801AACB0Member;
+    ShopCheckFourMembersTarget *target_28;
+} ShopCheckFourMembersMember;
 
-typedef struct Fn801AACB0Party {
+typedef struct ShopCheckFourMembersParty {
     char pad_00[0x06];
     u16 id_06;
     char pad_08[0x01];
     u8 forced_09;
     char pad_0A[0x226];
-    GuestPtr members_230[4]; /* Fn801AACB0Member */
-} Fn801AACB0Party;
+    GuestPtr members_230[4]; /* ShopCheckFourMembersMember */
+} ShopCheckFourMembersParty;
 
-typedef struct Fn801AACB0Object {
+typedef struct ShopCheckFourMembersObject {
     char pad_00[0x24];
-    Fn801AACB0Party *party_24;
-} Fn801AACB0Object;
+    ShopCheckFourMembersParty *party_24;
+} ShopCheckFourMembersObject;
 
-typedef struct Fn801AAFACParty {
+typedef struct ShopCheckPartyMembersParty {
     char pad_00[0x06];
     u16 id_06;
     char pad_08[0x01];
@@ -191,103 +191,103 @@ typedef struct Fn801AAFACParty {
     u8 count_0B;
     char pad_0C[0x04];
     u8 flags_10[0x220];
-    GuestPtr members_230[1]; /* Fn801AACB0Member */
-} Fn801AAFACParty;
+    GuestPtr members_230[1]; /* ShopCheckFourMembersMember */
+} ShopCheckPartyMembersParty;
 
-typedef struct Fn801AAFACObject {
+typedef struct ShopCheckPartyMembersObject {
     char pad_00[0x24];
-    Fn801AAFACParty *party_24;
-} Fn801AAFACObject;
+    ShopCheckPartyMembersParty *party_24;
+} ShopCheckPartyMembersObject;
 
-typedef struct Fn801AB094Record {
+typedef struct ShopMoveFiveWaySelectorRecord {
     char pad_00[0x30];
     void *value_28;
-} Fn801AB094Record;
+} ShopMoveFiveWaySelectorRecord;
 
-typedef struct Fn801AB094Payload {
+typedef struct ShopMoveFiveWaySelectorPayload {
     char pad_00[0x0A];
     u8 index_0A;
     char pad_0B[0x225];
-    GuestPtr records[6]; /* Fn801AB094Record */
-} Fn801AB094Payload;
+    GuestPtr records[6]; /* ShopMoveFiveWaySelectorRecord */
+} ShopMoveFiveWaySelectorPayload;
 
-typedef struct Fn801AB094Object {
+typedef struct ShopMoveFiveWaySelectorObject {
     char pad_00[0x24];
-    Fn801AB094Payload *payload_24;
-} Fn801AB094Object;
+    ShopMoveFiveWaySelectorPayload *payload_24;
+} ShopMoveFiveWaySelectorObject;
 
-typedef struct Fn801AB328State {
+typedef struct ShopResetPartySelectChildrenState {
     unsigned char value_00;
     char pad_01[0x7];
     int value_08;
-} Fn801AB328State;
+} ShopResetPartySelectChildrenState;
 
-typedef struct Fn801AB328Data {
+typedef struct ShopResetPartySelectChildrenData {
     char pad_00[0x1E];
     unsigned char value_1E;
-} Fn801AB328Data;
+} ShopResetPartySelectChildrenData;
 
-typedef struct Fn801AB328Component {
+typedef struct ShopResetPartySelectChildrenComponent {
     char pad_00[0x24];
-    Fn801AB328State *state_24;
+    ShopResetPartySelectChildrenState *state_24;
     void *record_28;
     char pad_2C[0x4];
-    Fn801AB328Data *data_30;
-} Fn801AB328Component;
+    ShopResetPartySelectChildrenData *data_30;
+} ShopResetPartySelectChildrenComponent;
 
-typedef struct Fn801AB328Context {
+typedef struct ShopResetPartySelectChildrenContext {
     char pad_00[0x1F8];
-    GuestPtr component_1F8; /* Fn801AB328Component */
-    GuestPtr component_1FC; /* Fn801AB328Component */
-    GuestPtr component_200; /* Fn801AB328Component */
-    GuestPtr component_204; /* Fn801AB328Component */
+    GuestPtr component_1F8; /* ShopResetPartySelectChildrenComponent */
+    GuestPtr component_1FC; /* ShopResetPartySelectChildrenComponent */
+    GuestPtr component_200; /* ShopResetPartySelectChildrenComponent */
+    GuestPtr component_204; /* ShopResetPartySelectChildrenComponent */
     char pad_208[0xC];
-    GuestPtr component_214; /* Fn801AB328Component */
-    GuestPtr component_218; /* Fn801AB328Component */
-    GuestPtr component_21C; /* Fn801AB328Component */
-} Fn801AB328Context;
+    GuestPtr component_214; /* ShopResetPartySelectChildrenComponent */
+    GuestPtr component_218; /* ShopResetPartySelectChildrenComponent */
+    GuestPtr component_21C; /* ShopResetPartySelectChildrenComponent */
+} ShopResetPartySelectChildrenContext;
 
-typedef struct Fn801AB328Object {
+typedef struct ShopResetPartySelectChildrenObject {
     char pad_00[0x24];
-    Fn801AB328Context *context_24;
-} Fn801AB328Object;
+    ShopResetPartySelectChildrenContext *context_24;
+} ShopResetPartySelectChildrenObject;
 
-typedef struct Fn801AB580TableEntry {
+typedef struct ShopBuildBuyListTableEntry {
     u8 head_00[0x4];
     void *resource_04;
     s16 items_08[0x30];
-} Fn801AB580TableEntry;
+} ShopBuildBuyListTableEntry;
 
-typedef struct Fn801AB98CChild {
+typedef struct ListCursorResetDisplayPositionChild {
   char pad_00[0x08];
   float field_08;
   float field_0C;
   char pad_10[0x0A];
   u16 field_1A;
-} Fn801AB98CChild;
+} ListCursorResetDisplayPositionChild;
 
-_Static_assert(__builtin_offsetof(Fn801A6A88Node, coords) == __builtin_offsetof(SkiesTask, slots[1]), "a child's visual is task slot 1 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801A6A88State, nodes) == 0x1F8, "the state's task words start at +0x1F8");
+_Static_assert(__builtin_offsetof(ListWindowDrawQuantityLabelNode, coords) == __builtin_offsetof(SkiesTask, slots[1]), "a child's visual is task slot 1 (task.h)");
+_Static_assert(__builtin_offsetof(ListWindowDrawQuantityLabelState, nodes) == 0x1F8, "the state's task words start at +0x1F8");
 _Static_assert(__builtin_offsetof(ShopData, widgets_1F8) == 0x1F8, "the state's task words start at +0x1F8");
 _Static_assert(__builtin_offsetof(ShopData, step_124) == 0x124, "the state keeps retail layout (shop_screen_create_task)");
 _Static_assert(__builtin_offsetof(ShopWidget, frame_28) == 0x30, "a child's visual is task slot 1 (task.h)");
 _Static_assert(__builtin_offsetof(ShopWidget, scroll_38) == 0x50, "a child's +0x38 is task slot 5 (task.h)");
 _Static_assert(__builtin_offsetof(ShopTask, list_2C) == 0x38, "the shop list is task slot 2 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801AACB0Member, target_28) == __builtin_offsetof(SkiesTask, slots[1]), "a child's visual is task slot 1 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801AACB0Party, members_230) == 0x230, "task words 14.. are +0x230");
-_Static_assert(__builtin_offsetof(Fn801AAFACParty, members_230) == 0x230, "task words 14.. are +0x230");
-_Static_assert(__builtin_offsetof(Fn801AB094Record, value_28) == __builtin_offsetof(SkiesTask, slots[1]), "a child's visual is task slot 1 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801AB094Payload, records) == 0x230, "task words 14.. are +0x230");
-_Static_assert(__builtin_offsetof(Fn801AB328Context, component_1F8) == 0x1F8, "the state's task words start at +0x1F8");
-_Static_assert(__builtin_offsetof(Fn801AB328Context, component_21C) == 0x21C, "task word 9 is +0x21C");
-_Static_assert(__builtin_offsetof(Fn801AB328Component, record_28) == 0x30, "a child's visual is task slot 1 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801AB328Component, data_30) == 0x40, "a child's +0x30 is task slot 3 (task.h)");
-_Static_assert(sizeof(Fn801AB580TableEntry) == 0x70, "shop_records's host records are 0x70 bytes");
-_Static_assert(__builtin_offsetof(Fn801AB580TableEntry, items_08) == 0x10, "the items follow the host pointer");
-_Static_assert(__builtin_offsetof(Fn801AB98CChild, field_1A) == 0x1A, "the cursor's row is +0x1A");
+_Static_assert(__builtin_offsetof(ShopCheckFourMembersMember, target_28) == __builtin_offsetof(SkiesTask, slots[1]), "a child's visual is task slot 1 (task.h)");
+_Static_assert(__builtin_offsetof(ShopCheckFourMembersParty, members_230) == 0x230, "task words 14.. are +0x230");
+_Static_assert(__builtin_offsetof(ShopCheckPartyMembersParty, members_230) == 0x230, "task words 14.. are +0x230");
+_Static_assert(__builtin_offsetof(ShopMoveFiveWaySelectorRecord, value_28) == __builtin_offsetof(SkiesTask, slots[1]), "a child's visual is task slot 1 (task.h)");
+_Static_assert(__builtin_offsetof(ShopMoveFiveWaySelectorPayload, records) == 0x230, "task words 14.. are +0x230");
+_Static_assert(__builtin_offsetof(ShopResetPartySelectChildrenContext, component_1F8) == 0x1F8, "the state's task words start at +0x1F8");
+_Static_assert(__builtin_offsetof(ShopResetPartySelectChildrenContext, component_21C) == 0x21C, "task word 9 is +0x21C");
+_Static_assert(__builtin_offsetof(ShopResetPartySelectChildrenComponent, record_28) == 0x30, "a child's visual is task slot 1 (task.h)");
+_Static_assert(__builtin_offsetof(ShopResetPartySelectChildrenComponent, data_30) == 0x40, "a child's +0x30 is task slot 3 (task.h)");
+_Static_assert(sizeof(ShopBuildBuyListTableEntry) == 0x70, "shop_records's host records are 0x70 bytes");
+_Static_assert(__builtin_offsetof(ShopBuildBuyListTableEntry, items_08) == 0x10, "the items follow the host pointer");
+_Static_assert(__builtin_offsetof(ListCursorResetDisplayPositionChild, field_1A) == 0x1A, "the cursor's row is +0x1A");
 
 extern const ShopSlot lbl_802B69E8[];
-extern Fn801AB580TableEntry shop_records[];
+extern ShopBuildBuyListTableEntry shop_records[];
 extern u8 party_derived_stats[];
 extern ShopConfig script_byte_variables;
 extern SkiesTask *shop_screen_task;
@@ -331,11 +331,11 @@ extern s32 panel_record_is_animating(ShopFrame *frame);
 extern void panel_record_start_two_axis(ShopFrame *frame, s32 duration, s32 mode, f32 x, f32 y);
 extern void panel_record_start_transition(ShopFrame *frame, s32 duration, s32 mode, f32 value);
 extern void shop_release_child_task_slot(ShopTask *task, u16 index);
-extern void text_queue_number(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void text_queue_number(s32 arg0, s32 arg1, s32 arg2, s32 packed);
 extern void text_queue_at_position(s32 arg0, s32 arg1, void *arg2);
-extern void text_style_set_depth(f32 arg0);
+extern void text_style_set_depth(f32 saved);
 extern f32 text_style_get_depth(void);
-extern void text_style_set_colour(s32 arg0);
+extern void text_style_set_colour(s32 color);
 extern void text_colour_stack_pop(s32 arg0);
 extern void text_colour_stack_push(void);
 extern s32 equipment_check_usable(s32 member, s16 item);
@@ -348,12 +348,12 @@ extern void party_member_set_accessory(s32 member, s16 item);
 extern void party_member_set_armor(s32 member, s16 item);
 extern void ship_stats_selectors_apply_to(void *configuration, void *state);
 
-void list_window_draw_quantity_label(Fn801A6A88Obj *arg0, u32 arg1, f32 arg2);
+void list_window_draw_quantity_label(ListWindowDrawQuantityLabelObj *arg0, u32 arg1, f32 arg2);
 void shop_buy_and_equip_menu(ShopTask *task);
-s32 shop_check_four_members(Fn801AACB0Object *object);
-s32 shop_check_party_members(Fn801AAFACObject *object);
-int shop_move_five_way_selector(Fn801AB094Object *self);
-void shop_reset_party_select_children(Fn801AB328Object *self);
+s32 shop_check_four_members(ShopCheckFourMembersObject *object);
+s32 shop_check_party_members(ShopCheckPartyMembersObject *object);
+int shop_move_five_way_selector(ShopMoveFiveWaySelectorObject *self);
+void shop_reset_party_select_children(ShopResetPartySelectChildrenObject *self);
 void shop_build_buy_list(SkiesTask *self);
 u8 shop_moon_stone_step(int arg0_wide, int arg1_wide);
 u8 shop_buy_count_step(s32 mode, int current_wide, int key_wide);
@@ -361,7 +361,7 @@ void list_cursor_reset_display_position(SkiesTask *obj);
 
 /* --- 0x801A6A88: draw the quantity label beside a list child --- */
 
-#define NODE(word) ((Fn801A6A88Node *)HOST(word))
+#define NODE(word) ((ListWindowDrawQuantityLabelNode *)HOST(word))
 
 /*
  * Departure from the decomp: the shop screen state (slot 0 of the screen task shop_screen_create_task creates, 0x2C0
@@ -385,9 +385,9 @@ void list_cursor_reset_display_position(SkiesTask *obj);
 /* Draws the "x quantity" label (Shift-JIS multiplication sign plus a
  * 2-wide number) beside list node arg1 of the item transaction menu.
  */
-void list_window_draw_quantity_label(Fn801A6A88Obj *arg0, u32 arg1, f32 arg2) {
+void list_window_draw_quantity_label(ListWindowDrawQuantityLabelObj *arg0, u32 arg1, f32 arg2) {
     f32 saved = text_style_get_depth();
-    Fn801A6A88Coords *coords;
+    ListWindowDrawQuantityLabelCoords *coords;
 
     text_colour_stack_push();
     /* text colour */
@@ -1536,7 +1536,7 @@ void shop_buy_and_equip_menu(ShopTask *task)
 
 /* --- 0x801AACB0: check the four party members and mark their visuals --- */
 
-#define MEMBER_801AACB0(word) ((Fn801AACB0Member *)HOST(word))
+#define MEMBER_801AACB0(word) ((ShopCheckFourMembersMember *)HOST(word))
 
 /*
  * Departure from the decomp: the shop screen state (slot 0 of the screen task shop_screen_create_task creates, 0x2C0
@@ -1558,7 +1558,7 @@ void shop_buy_and_equip_menu(ShopTask *task)
 
 /* A child task named by a state word. */
 
-s32 shop_check_four_members(Fn801AACB0Object *object)
+s32 shop_check_four_members(ShopCheckFourMembersObject *object)
 {
     s32 result = 0;
     u32 hits;
@@ -1635,7 +1635,7 @@ s32 shop_check_four_members(Fn801AACB0Object *object)
 
 /* --- 0x801AAFAC: check the party's members and mark their visuals --- */
 
-#define MEMBER_801AAFAC(word) ((Fn801AACB0Member *)HOST(word))
+#define MEMBER_801AAFAC(word) ((ShopCheckFourMembersMember *)HOST(word))
 
 /*
  * Departure from the decomp: the shop screen state (slot 0 of the screen task shop_screen_create_task creates, 0x2C0
@@ -1657,14 +1657,14 @@ s32 shop_check_four_members(Fn801AACB0Object *object)
 
 /* A child task named by a state word. */
 
-s32 shop_check_party_members(Fn801AAFACObject *object)
+s32 shop_check_party_members(ShopCheckPartyMembersObject *object)
 {
     u32 i;
     u32 hits;
     s32 result = 0;
 
     for (i = hits = 0; i < object->party_24->count_0B; i++) {
-        Fn801AAFACParty *party = object->party_24;
+        ShopCheckPartyMembersParty *party = object->party_24;
         s16 id = party->id_06;
         if (shop_row_has_equipped(id, party->flags_10[i]) != 0) {
             MEMBER_801AAFAC(object->party_24->members_230[i])->target_28->scale_34 = 0.7f;
@@ -1684,7 +1684,7 @@ s32 shop_check_party_members(Fn801AAFACObject *object)
 
 /* --- 0x801AB094: move the shop's five-way selector --- */
 
-#define RECORD(word) ((Fn801AB094Record *)HOST(word))
+#define RECORD(word) ((ShopMoveFiveWaySelectorRecord *)HOST(word))
 
 /*
  * Departure from the decomp: the shop
@@ -1706,7 +1706,7 @@ s32 shop_check_party_members(Fn801AAFACObject *object)
 
 /* A child task named by a state word. */
 
-int shop_move_five_way_selector(Fn801AB094Object *self) {
+int shop_move_five_way_selector(ShopMoveFiveWaySelectorObject *self) {
     int changed = 0;
     u8 old_index = self->payload_24->index_0A;
     int i;
@@ -1762,7 +1762,7 @@ int shop_move_five_way_selector(Fn801AB094Object *self) {
     }
     panel_record_set_animation_state(RECORD(self->payload_24->records[0])->value_28, mode, 0);
     {
-        Fn801AB094Record *record = RECORD(self->payload_24->records[1]);
+        ShopMoveFiveWaySelectorRecord *record = RECORD(self->payload_24->records[1]);
         void *value;
         if (record != 0) {
             mode = 0x14;
@@ -1774,7 +1774,7 @@ int shop_move_five_way_selector(Fn801AB094Object *self) {
         }
     }
     {
-        Fn801AB094Record *record = RECORD(self->payload_24->records[2]);
+        ShopMoveFiveWaySelectorRecord *record = RECORD(self->payload_24->records[2]);
         void *value;
         if (record != 0) {
             mode = 0x14;
@@ -1786,7 +1786,7 @@ int shop_move_five_way_selector(Fn801AB094Object *self) {
         }
     }
     {
-        Fn801AB094Record *record = RECORD(self->payload_24->records[3]);
+        ShopMoveFiveWaySelectorRecord *record = RECORD(self->payload_24->records[3]);
         void *value;
         if (record != 0) {
             mode = 0x14;
@@ -1808,7 +1808,7 @@ int shop_move_five_way_selector(Fn801AB094Object *self) {
 
 /* --- 0x801AB328: reset the shop's party-select children --- */
 
-#define COMPONENT(word) ((Fn801AB328Component *)HOST(word))
+#define COMPONENT(word) ((ShopResetPartySelectChildrenComponent *)HOST(word))
 
 /*
  * Departure from the decomp: the
@@ -1827,7 +1827,7 @@ int shop_move_five_way_selector(Fn801AB094Object *self) {
 
 /* A child task named by a state word. */
 
-void shop_reset_party_select_children(Fn801AB328Object *self) {
+void shop_reset_party_select_children(ShopResetPartySelectChildrenObject *self) {
     COMPONENT(self->context_24->component_1F8)->state_24->value_00 = 0;
     COMPONENT(self->context_24->component_204)->state_24->value_00 = 0;
     COMPONENT(self->context_24->component_1FC)->state_24->value_00 = 0;
@@ -2074,7 +2074,7 @@ u8 shop_buy_count_step(s32 mode, int current_wide, int key_wide) { u8 current = 
 
 /* --- 0x801AB98C: reset a list cursor's display position --- */
 
-#define CURSOR(obj) ((Fn801AB98CChild *)(obj)->slots[3])
+#define CURSOR(obj) ((ListCursorResetDisplayPositionChild *)(obj)->slots[3])
 
 /*
  * Departure from the decomp: its callers pass a widget task with the host header (task.h) (src/game/menus/fn_801B9B48.c,

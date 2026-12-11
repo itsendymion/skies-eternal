@@ -48,19 +48,19 @@ typedef union ColorWord {
     u8 bytes[4];
 } ColorWord;
 
-typedef struct Fn800D7D60Pair {
+typedef struct ShipMenuEntriesAnimatePair {
     f32 first;
     f32 second;
-} Fn800D7D60Pair;
+} ShipMenuEntriesAnimatePair;
 
-typedef struct Fn800D7D60State {
+typedef struct ShipMenuEntriesAnimateState {
     s16 remaining_00;
     char pad_02[0x06];
     f32 level_08;
     s16 enabled_0C[3];
     char pad_12[0x02];
-    Fn800D7D60Pair pairs_14[6];
-} Fn800D7D60State;
+    ShipMenuEntriesAnimatePair pairs_14[6];
+} ShipMenuEntriesAnimateState;
 
 typedef struct InputRow {
     char pad_00[0x02];
@@ -69,47 +69,47 @@ typedef struct InputRow {
     char pad_04[8];
 } InputRow;
 
-typedef struct Fn800D8014State {
+typedef struct ShipMenuResetForModeState {
     s16 remaining_00;
     s16 mode_02;
     s32 selected_04;
     f32 level_08;
     s16 enabled_0C[3];
     char pad_12[0x02];
-    Fn800D7D60Pair pairs_14[6];
-} Fn800D8014State;
+    ShipMenuEntriesAnimatePair pairs_14[6];
+} ShipMenuResetForModeState;
 
-typedef struct Fn800D8214State {
+typedef struct WorldmapShipMenuTaskState {
     char pad_00[0x04];
     s32 field_04;
     f32 field_08;
-} Fn800D8214State;
+} WorldmapShipMenuTaskState;
 
-typedef struct Fn800D8214Obj {
+typedef struct WorldmapShipMenuTaskObj {
     char pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     char pad_1A[0x0E];
-    Fn800D8214State *field_24;
+    WorldmapShipMenuTaskState *field_24;
     char pad_30[0x34];
     s32 field_14;
-} Fn800D8214Obj;
+} WorldmapShipMenuTaskObj;
 
-typedef struct Fn800D84ACRuntimeState {
+typedef struct EncounterSceneTaskStartRuntimeState {
     u8 pad_00[0x84];
     u32 flags_84;
-} Fn800D84ACRuntimeState;
+} EncounterSceneTaskStartRuntimeState;
 
-typedef struct Fn800D84ACTask {
+typedef struct EncounterSceneTaskStartTask {
     u8 pad_00[0x24];
     u8 *payload_24;
-} Fn800D84ACTask;
+} EncounterSceneTaskStartTask;
 
-_Static_assert(__builtin_offsetof(Fn800D8214Obj, flags_18) == 0x18, "task flags are +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D8214Obj, state_19) == 0x19, "task state is +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D8214Obj, field_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D8214Obj, field_14) == 0x64, "task index (retail +0x14) is host +0x64 (task.h)");
-_Static_assert(__builtin_offsetof(Fn800D84ACTask, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(WorldmapShipMenuTaskObj, flags_18) == 0x18, "task flags are +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(WorldmapShipMenuTaskObj, state_19) == 0x19, "task state is +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(WorldmapShipMenuTaskObj, field_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(WorldmapShipMenuTaskObj, field_14) == 0x64, "task index (retail +0x14) is host +0x64 (task.h)");
+_Static_assert(__builtin_offsetof(EncounterSceneTaskStartTask, payload_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
 
 extern char lbl_802B15BC[];
 extern char lbl_802B15CC[];
@@ -127,7 +127,7 @@ extern SpriteGroup ship_menu_save_panel;
 extern SpriteEntry ship_menu_save_caption_entries[];
 extern SpriteGroup ship_menu_save_button;
 extern s8 script_byte_variables[];
-extern Fn800D84ACRuntimeState event_flag_bits;
+extern EncounterSceneTaskStartRuntimeState event_flag_bits;
 extern u32 button_action_masks[];
 extern InputRow pad_button_hold_frames[];
 extern s32 ship_menu_open_to_map;
@@ -160,7 +160,7 @@ extern void text_style_set_colour(u32 color);
 extern void sound_sequences_apply_levels(void);
 extern void sound_sequences_scale_master(s32 arg0);
 extern void sound_effect_play(s32 arg0, s32 arg1, s32 arg2);
-extern Fn800D84ACTask *task_create_payload_after_parent(void *parent, void *callback, s32 size);
+extern EncounterSceneTaskStartTask *task_create_payload_after_parent(void *parent, void *callback, s32 size);
 extern void task_set_index_limit(s32 arg0);
 extern void capture_draw_overlay(float first, float second);
 extern void capture_copy_frame(void);
@@ -168,11 +168,11 @@ extern void *texture_cache_find_record(s32 arg0);
 extern void camera_capture_target(void);
 
 void worldmap_ship_menu_draw(State *state);
-void ship_menu_entries_animate(Fn800D7D60State *state);
+void ship_menu_entries_animate(ShipMenuEntriesAnimateState *state);
 s32 ship_menu_navigate(s16 *state);
-void ship_menu_reset_for_mode(Fn800D8014State *state);
+void ship_menu_reset_for_mode(ShipMenuResetForModeState *state);
 void encounter_scene_frame_hook(void);
-void worldmap_ship_menu_task(Fn800D8214Obj *arg0);
+void worldmap_ship_menu_task(WorldmapShipMenuTaskObj *arg0);
 s32 encounter_scene_task_start(s32 arg0);
 
 /* --- 0x800D7B28: world map Map / To Bridge / Save panel draw --- */
@@ -285,7 +285,7 @@ void worldmap_ship_menu_draw(State *state)
  * Side effects: writes it.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void ship_menu_entries_animate(Fn800D7D60State *state)
+void ship_menu_entries_animate(ShipMenuEntriesAnimateState *state)
 {
     f32 limit = 1.0f;
     s32 i;
@@ -425,7 +425,7 @@ s32 ship_menu_navigate(s16 *state) {
  * Side effects: writes it.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void ship_menu_reset_for_mode(Fn800D8014State *state)
+void ship_menu_reset_for_mode(ShipMenuResetForModeState *state)
 {
     s8 mode = script_byte_variables[0x11];
     s32 i;
@@ -523,8 +523,8 @@ void encounter_scene_frame_hook(void) {
  * Confirmed: read from code; the save path is the one --save-anywhere mirrors (decision
  *   0017, docs/decisions/0017-save-anywhere.md).
  */
-void worldmap_ship_menu_task(Fn800D8214Obj *arg0) {
-    Fn800D8214State *state;
+void worldmap_ship_menu_task(WorldmapShipMenuTaskObj *arg0) {
+    WorldmapShipMenuTaskState *state;
     s32 do_camera;
     s32 do_draw;
     s32 result;
@@ -651,7 +651,7 @@ void worldmap_ship_menu_task(Fn800D8214Obj *arg0) {
 
 s32 encounter_scene_task_start(s32 arg0) {
     s32 result = 0;
-    Fn800D84ACTask *task;
+    EncounterSceneTaskStartTask *task;
 
     if (encounter_scheduler_state == 0 &&
         (event_flag_bits.flags_84 & 0x80000000U) == 0 &&

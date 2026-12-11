@@ -175,13 +175,13 @@ extern void *memset(void *destination, int value, u32 size);
 
 void spring_value_disable(void *arg0);
 void spring_value_disable_copy(void *arg0);
-void spring_value_set_numbers(float *arg0, float arg1, float arg2, float arg3, float arg4, float arg5, float arg6);
+void spring_value_set_numbers(float *arg0, float arg1, float arg2, float arg3, float arg4, float interp_speed, float interp_damping);
 void spring_value_set_target(float *arg0, float arg1);
 void spring_value_enable(int *arg0);
 f32 spring_value_step(SpringValue *state);
 void interp_set_free(void* allocation);
 InterpSetHeader *interp_set_create(s32 count);
-float interp_track_value(int *arg0, int arg1);
+float interp_track_value(int *interpolation, int arg1);
 s32 interp_set_step(InterpSet *set);
 void interp_track_step(InterpTrack *track, f32 progress);
 void interp_track_setup(InterpSetTracks *object, int index, u32 value4, f32 value8, u32 valueC, u32 value10, f32 value14, f32 value18, f32 value1C, f32 value20);
@@ -211,13 +211,13 @@ void spring_value_disable_copy(void *arg0) {
  * Sets the SpringValue floats: value, velocity, +0x0C, target, duration,
  * damping. The enabled word (+0x00) is left unchanged.
  */
-void spring_value_set_numbers(float *arg0, float arg1, float arg2, float arg3, float arg4, float arg5, float arg6) {
+void spring_value_set_numbers(float *arg0, float arg1, float arg2, float arg3, float arg4, float interp_speed, float interp_damping) {
     arg0[1] = arg1;
     arg0[2] = arg2;
     arg0[3] = arg3;
     arg0[4] = arg4;
-    arg0[5] = arg5;
-    arg0[6] = arg6;
+    arg0[5] = interp_speed;
+    arg0[6] = interp_damping;
 }
 
 /* --- 0x802282A8: set a spring value's target --- */
@@ -324,9 +324,9 @@ InterpSetHeader *interp_set_create(s32 count) {
  * Returns the current value (+0x08) of track arg1 of an interpolation set
  * (tracks pointer at +0x18, 0x5C-byte tracks). No bounds check.
  */
-float interp_track_value(int *arg0, int arg1) {
+float interp_track_value(int *interpolation, int arg1) {
     int offset = arg1 * 0x5c;
-    char *base = (char *)HOST((GuestPtr)arg0[6]);
+    char *base = (char *)HOST((GuestPtr)interpolation[6]);
 
     return *(float *)(base + offset + 8);
 }

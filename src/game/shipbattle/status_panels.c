@@ -7,6 +7,7 @@
 #include "task.h"
 #include "sprite.h"
 #include "widescreen_pin.h" /* skies: --widescreen edge pins */
+#include "coloured_vertex.h"
 
 typedef signed char s8;
 typedef unsigned char u8;
@@ -15,7 +16,7 @@ typedef unsigned int u32;
 typedef float f32;
 typedef signed short s16;
 
-typedef struct Fn80132458Slot {
+typedef struct ShipThirdPanelTaskSlot {
     s32 value_00;
     s32 max_04;
     u8 pad_08[4];
@@ -24,9 +25,9 @@ typedef struct Fn80132458Slot {
     s32 marked_14;
     s8 marker_18;
     u8 pad_19[3];
-} Fn80132458Slot;
+} ShipThirdPanelTaskSlot;
 
-typedef struct Fn80132458Record {
+typedef struct ShipThirdPanelTaskRecord {
     s8 phase_00;
     s8 pad_01;
     s8 field_02;
@@ -34,30 +35,30 @@ typedef struct Fn80132458Record {
     s8 field_04;
     u8 pad_05[3];
     f32 field_08;
-    Fn80132458Slot slots_0C[4];
-} Fn80132458Record;
+    ShipThirdPanelTaskSlot slots_0C[4];
+} ShipThirdPanelTaskRecord;
 
-typedef struct Fn80132458Root {
+typedef struct ShipThirdPanelTaskRoot {
     u8 pad_00[0x24];
-    Fn80132458Record *record_24;
+    ShipThirdPanelTaskRecord *record_24;
     void **handles_28;
-} Fn80132458Root;
+} ShipThirdPanelTaskRoot;
 
-typedef struct Fn80132458Source {
+typedef struct ShipThirdPanelTaskSource {
     u8 pad_00[0x20];
     GuestPtr value_20;
-} Fn80132458Source;
+} ShipThirdPanelTaskSource;
 
-typedef struct Fn80132458Owner {
+typedef struct ShipThirdPanelTaskOwner {
     u8 pad_00[4];
-    GuestPtr source_04; /* Fn80132458Source[] */
-} Fn80132458Owner;
+    GuestPtr source_04; /* ShipThirdPanelTaskSource[] */
+} ShipThirdPanelTaskOwner;
 
-typedef struct Fn80132458Task {
+typedef struct ShipThirdPanelTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
-} Fn80132458Task;
+} ShipThirdPanelTaskTask;
 
 typedef struct TexCoord { s16 u; s16 v; } TexCoord;
 
@@ -87,7 +88,7 @@ typedef struct MenuRecord {
     s8 direction_04;
     u8 pad_05[3];
     f32 blink_08;
-    Fn80132458Slot slots_0C[4];
+    ShipThirdPanelTaskSlot slots_0C[4];
 } MenuRecord;
 
 typedef struct MenuRoot {
@@ -115,20 +116,13 @@ typedef struct Vertex {
     u32 color_14;
 } Vertex;
 
-typedef struct TriangleVertex {
-    f32 x_00;
-    f32 y_04;
-    f32 z_08;
-    u32 color_0C;
-} TriangleVertex;
-
-typedef struct Fn80133030Vec {
+typedef struct ShipMenuPanelStoreItemCodesVec {
     u32 x;
     u32 y;
     u32 z;
-} Fn80133030Vec;
+} ShipMenuPanelStoreItemCodesVec;
 
-typedef struct Fn801331ACState {
+typedef struct ShipResultsPanelTaskState {
     s8 phase_00;
     s8 step_01;
     s8 field_02;
@@ -141,34 +135,34 @@ typedef struct Fn801331ACState {
     s32 field_14;
     s32 field_18;
     s32 values_1C[3];
-} Fn801331ACState;
+} ShipResultsPanelTaskState;
 
-typedef struct Fn801331ACRoot {
+typedef struct ShipResultsPanelTaskRoot {
     u8 pad_00[0x24];
-    Fn801331ACState *state_24;
+    ShipResultsPanelTaskState *state_24;
     GuestPtr *handles_28;
-} Fn801331ACRoot;
+} ShipResultsPanelTaskRoot;
 
-typedef struct Fn80133478State {
+typedef struct ShipResultsPanelSwapHeadersState {
     s8 pad00[0x24];
     s8 *field24;
     GuestPtr *field28; /* SpriteGroup[11] */
-} Fn80133478State;
+} ShipResultsPanelSwapHeadersState;
 
-_Static_assert(sizeof(Fn80132458Record) == 0xB0, "the record is ship_third_panel_draw's 0xB0-byte host view");
-_Static_assert(__builtin_offsetof(Fn80132458Record, slots_0C[1].texture_0C) == 0x48, "slot textures where ship_third_panel_draw reads them");
-_Static_assert(__builtin_offsetof(Fn80132458Owner, source_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
-_Static_assert(__builtin_offsetof(Fn80132458Source, value_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
+_Static_assert(sizeof(ShipThirdPanelTaskRecord) == 0xB0, "the record is ship_third_panel_draw's 0xB0-byte host view");
+_Static_assert(__builtin_offsetof(ShipThirdPanelTaskRecord, slots_0C[1].texture_0C) == 0x48, "slot textures where ship_third_panel_draw reads them");
+_Static_assert(__builtin_offsetof(ShipThirdPanelTaskOwner, source_04) == 0x04, "the model file's records word is +0x04 (model_data.h)");
+_Static_assert(__builtin_offsetof(ShipThirdPanelTaskSource, value_20) == 0x20, "a record's texture list is +0x20 (model_data.h)");
 _Static_assert(__builtin_offsetof(Sprite, child_04) == 0x04, "a sprite group's entries word is retail +0x04 (sprite.h)");
 _Static_assert(__builtin_offsetof(Sprite, x_14) == 0x14, "a sprite group's origin is retail +0x14 (sprite.h)");
-_Static_assert(__builtin_offsetof(Fn801331ACRoot, handles_28) == 0x30, "retail +0x28 is task slot 1, host +0x30 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80133478State, field28) == 0x30, "retail +0x28 is task slot 1, host +0x30 (task.h)");
+_Static_assert(__builtin_offsetof(ShipResultsPanelTaskRoot, handles_28) == 0x30, "retail +0x28 is task slot 1, host +0x30 (task.h)");
+_Static_assert(__builtin_offsetof(ShipResultsPanelSwapHeadersState, field28) == 0x30, "retail +0x28 is task slot 1, host +0x30 (task.h)");
 _Static_assert(__builtin_offsetof(SpriteEntry, color_14) == 0x14, "an entry's colour is retail +0x14 (sprite.h)");
 
-extern Fn80132458Owner *ship_hud_model6;
+extern ShipThirdPanelTaskOwner *ship_hud_model6;
 extern void *ship_hud_sprites0;
 extern void *ship_hud_sprites1;
-extern Fn80132458Root *ship_third_panel;
+extern ShipThirdPanelTaskRoot *ship_third_panel;
 extern unsigned char *ship_menu_panel;
 extern void *task_layer4;
 
@@ -183,13 +177,13 @@ extern SkiesTask *task_set_task(void *arg0, void (*arg1)(void *));
 extern void primitive_draw_textured_strip_2d(Vertex *vertices, s32 count);
 extern void primitive_end_textured_strip_2d(void);
 extern void primitive_begin_textured_strip_2d(s32 mode);
-extern void primitive_coloured_strip_2d(TriangleVertex *vertices, s32 count, s32 mode);
+extern void primitive_coloured_strip_2d(ColouredVertex *vertices, s32 count, s32 mode);
 extern void render_texture_bind_current_list(s32 tlut);
 extern void render_texture_select_list(void *texture);
 
-void ship_third_panel_task(Fn80132458Task *task);
+void ship_third_panel_task(ShipThirdPanelTaskTask *task);
 void ship_third_panel_draw(void);
-void ship_menu_panel_store_item_codes(Fn80133030Vec *src);
+void ship_menu_panel_store_item_codes(ShipMenuPanelStoreItemCodesVec *src);
 void ship_menu_panel_set_stats_record(const void *stats);
 void ship_menu_panel_set_word5(int value);
 void ship_menu_panel_set_word4(int value);
@@ -201,12 +195,12 @@ void ship_menu_panel_set_step(int value_wide);
 void ship_menu_panel_set_hidden(int value_wide);
 void ship_menu_panel_request_finish(void);
 void ship_menu_panel_create_task(void);
-void ship_results_panel_task(Fn80132458Task *task);
+void ship_results_panel_task(ShipThirdPanelTaskTask *task);
 void ship_results_panel_swap_headers(void);
 
 /* --- 0x80132458: third status panel task callback --- */
 
-#define MODEL_TEXTURES(model) HOST(((Fn80132458Source *)HOST((model)->source_04))->value_20)
+#define MODEL_TEXTURES(model) HOST(((ShipThirdPanelTaskSource *)HOST((model)->source_04))->value_20)
 
 /*
  * Departure from the decomp: the panel
@@ -238,7 +232,7 @@ void ship_results_panel_swap_headers(void);
 
 /* The texture list of a model file's first record. */
 
-void ship_third_panel_task(Fn80132458Task *task)
+void ship_third_panel_task(ShipThirdPanelTaskTask *task)
 {
     switch (task->state_19) {
     case 0:
@@ -308,7 +302,7 @@ void ship_third_panel_task(Fn80132458Task *task)
 void ship_third_panel_draw(void)
 {
     Vertex quad[4];
-    TriangleVertex triangle[3];
+    ColouredVertex triangle[3];
     DrawArg arg;
     s32 member;
     s32 part;
@@ -580,18 +574,18 @@ void ship_third_panel_draw(void)
                     s32 k;
                     f32 depth;
 
-                    triangle[0].x_00 = 344.0f;
-                    triangle[0].y_04 = 120.0f + (f32)(marker * 25);
-                    triangle[1].x_00 = 500.0f;
-                    triangle[1].y_04 = (f32)(member * 0x30 + 0x48);
-                    triangle[2].x_00 = 500.0f;
-                    triangle[2].y_04 = (f32)(member * 0x30 + 0x5A);
+                    triangle[0].position.x = 344.0f;
+                    triangle[0].position.y = 120.0f + (f32)(marker * 25);
+                    triangle[1].position.x = 500.0f;
+                    triangle[1].position.y = (f32)(member * 0x30 + 0x48);
+                    triangle[2].position.x = 500.0f;
+                    triangle[2].position.y = (f32)(member * 0x30 + 0x5A);
                     depth = screen_depth_map_range(depth_in);
                     /* Retail writes vertex 0 three times; vertices 1 and 2
                      * keep uninitialized depth/colour. */
                     for (k = 0; k < 3; k++) {
-                        triangle[0].color_0C = cursor_color;
-                        triangle[0].z_08 = depth;
+                        triangle[0].color = cursor_color;
+                        triangle[0].position.z = depth;
                     }
                     primitive_coloured_strip_2d(triangle, 3, 1);
                 }
@@ -605,7 +599,7 @@ void ship_third_panel_draw(void)
 
 /* Store three item-slot codes in the menu-panel payload words 7..9
    (+0x1C..+0x24). */
-void ship_menu_panel_store_item_codes(Fn80133030Vec *src) {
+void ship_menu_panel_store_item_codes(ShipMenuPanelStoreItemCodesVec *src) {
     SkiesTask *state = (*(SkiesTask * *)&ship_menu_panel);
 
     if (state == 0) {
@@ -869,7 +863,7 @@ void ship_menu_panel_create_task(void) {
  *   docs/widescreen.md "Edge pinning".
  */
 
-void ship_results_panel_task(Fn80132458Task *task)
+void ship_results_panel_task(ShipThirdPanelTaskTask *task)
 {
     s32 defaults[3];
     s32 i;
@@ -877,48 +871,48 @@ void ship_results_panel_task(Fn80132458Task *task)
     switch (task->state_19) {
     case 0:
     case 254:
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->handles_28 = arena_allocate_tracked(0x2C);
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->handles_28[0] = GUEST(sprite_file_find_group(ship_hud_sprites0, 0));
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->handles_28[1] = GUEST(sprite_file_find_group(ship_hud_sprites0, 8));
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->handles_28[2] = GUEST(sprite_file_find_group(ship_hud_sprites0, 2));
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->handles_28[3] = GUEST(sprite_file_find_group(ship_hud_sprites0, 0xE));
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->handles_28[4] = GUEST(sprite_file_find_group(ship_hud_sprites0, 0x10));
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->handles_28[5] = GUEST(sprite_file_find_group(ship_hud_sprites0, 0xF));
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->handles_28[6] = GUEST(sprite_file_find_group(ship_hud_sprites0, 0x14));
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->handles_28[7] = GUEST(sprite_file_find_group(ship_hud_sprites0, 1));
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->handles_28[8] = GUEST(sprite_file_find_group(ship_hud_sprites0, 0x13));
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->handles_28[9] = GUEST(sprite_file_find_group(ship_hud_sprites0, 0x11));
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->handles_28[10] = GUEST(sprite_file_find_group(ship_hud_sprites0, 0x12));
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->state_24->field_02 = 0;
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->state_24->field_03 = 0;
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->state_24->field_04 = 10;
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->state_24->field_08 = 7;
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->state_24->field_0C = 7;
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->state_24->field_10 = 60000;
-        (*(Fn801331ACRoot * *)&ship_menu_panel)->state_24->field_14 = 100000;
-        if ((*(Fn801331ACRoot * *)&ship_menu_panel) != 0) {
-            (*(Fn801331ACRoot * *)&ship_menu_panel)->state_24->field_18 = 0;
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->handles_28 = arena_allocate_tracked(0x2C);
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->handles_28[0] = GUEST(sprite_file_find_group(ship_hud_sprites0, 0));
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->handles_28[1] = GUEST(sprite_file_find_group(ship_hud_sprites0, 8));
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->handles_28[2] = GUEST(sprite_file_find_group(ship_hud_sprites0, 2));
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->handles_28[3] = GUEST(sprite_file_find_group(ship_hud_sprites0, 0xE));
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->handles_28[4] = GUEST(sprite_file_find_group(ship_hud_sprites0, 0x10));
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->handles_28[5] = GUEST(sprite_file_find_group(ship_hud_sprites0, 0xF));
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->handles_28[6] = GUEST(sprite_file_find_group(ship_hud_sprites0, 0x14));
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->handles_28[7] = GUEST(sprite_file_find_group(ship_hud_sprites0, 1));
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->handles_28[8] = GUEST(sprite_file_find_group(ship_hud_sprites0, 0x13));
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->handles_28[9] = GUEST(sprite_file_find_group(ship_hud_sprites0, 0x11));
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->handles_28[10] = GUEST(sprite_file_find_group(ship_hud_sprites0, 0x12));
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->state_24->field_02 = 0;
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->state_24->field_03 = 0;
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->state_24->field_04 = 10;
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->state_24->field_08 = 7;
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->state_24->field_0C = 7;
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->state_24->field_10 = 60000;
+        (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->state_24->field_14 = 100000;
+        if ((*(ShipResultsPanelTaskRoot * *)&ship_menu_panel) != 0) {
+            (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->state_24->field_18 = 0;
         }
         defaults[0] = 0;
         defaults[1] = 2;
         defaults[2] = 3;
-        if ((*(Fn801331ACRoot * *)&ship_menu_panel) != 0) {
+        if ((*(ShipResultsPanelTaskRoot * *)&ship_menu_panel) != 0) {
             for (i = 0; i < 3; i++) {
-                (*(Fn801331ACRoot * *)&ship_menu_panel)->state_24->values_1C[i] = defaults[i];
+                (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->state_24->values_1C[i] = defaults[i];
             }
         }
         task->state_19 = 1;
         break;
     case 1:
-        switch ((*(Fn801331ACRoot * *)&ship_menu_panel)->state_24->step_01) {
+        switch ((*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->state_24->step_01) {
         case 0x11:
             ship_results_panel_swap_headers();
-            if ((*(Fn801331ACRoot * *)&ship_menu_panel) != 0) {
-                (*(Fn801331ACRoot * *)&ship_menu_panel)->state_24->step_01 = 0;
+            if ((*(ShipResultsPanelTaskRoot * *)&ship_menu_panel) != 0) {
+                (*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->state_24->step_01 = 0;
             }
         case 0:
         default:
-            if ((*(Fn801331ACRoot * *)&ship_menu_panel)->state_24->phase_00 == 0) {
+            if ((*(ShipResultsPanelTaskRoot * *)&ship_menu_panel)->state_24->phase_00 == 0) {
                 const int skies_pin = skies_widescreen_pin(SKIES_PIN_LEFT); /* skies: --widescreen edge pin */
                 ship_results_panel_draw();
                 ship_menu_panel_draw_numbers();
@@ -958,7 +952,7 @@ void ship_results_panel_swap_headers(void) {
     void *first;
     void *second;
 
-    switch ((*(Fn80133478State * *)&ship_menu_panel)->field24[2]) {
+    switch ((*(ShipResultsPanelSwapHeadersState * *)&ship_menu_panel)->field24[2]) {
     case 0:
         first = sprite_file_find_group(ship_hud_sprites0, 8);
         second = sprite_file_find_group(ship_hud_sprites0, 2);
@@ -989,7 +983,7 @@ void ship_results_panel_swap_headers(void) {
         break;
     }
 
-    (*(Fn80133478State * *)&ship_menu_panel)->field28[1] = GUEST(first);
-    (*(Fn80133478State * *)&ship_menu_panel)->field28[2] = GUEST(second);
-    ((SpriteEntry *)HOST(((SpriteGroup *)HOST((*(Fn80133478State * *)&ship_menu_panel)->field28[3]))->entries_04))->color_14 = 0xFF808080;
+    (*(ShipResultsPanelSwapHeadersState * *)&ship_menu_panel)->field28[1] = GUEST(first);
+    (*(ShipResultsPanelSwapHeadersState * *)&ship_menu_panel)->field28[2] = GUEST(second);
+    ((SpriteEntry *)HOST(((SpriteGroup *)HOST((*(ShipResultsPanelSwapHeadersState * *)&ship_menu_panel)->field28[3]))->entries_04))->color_14 = 0xFF808080;
 }

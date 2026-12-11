@@ -6,6 +6,8 @@
 #include "guest.h"
 #include "task.h"
 #include "look_hooks.h"
+#include "vec3f.h"
+#include "field_actor.h"
 
 typedef signed char s8;
 typedef signed int s32;
@@ -23,78 +25,67 @@ typedef struct State {
     float x, y, z, radius;
 } State;
 
-typedef struct Position {
-    u8 pad00[0x38];
-    float x, y, z;
-} Position;
-
-typedef struct Fn801680B4Manager {
+typedef struct PositionalSfxTaskRunManager {
     struct {
         SkiesTask *task;
         u32 state;
     } entries[3];
-} Fn801680B4Manager;
+} PositionalSfxTaskRunManager;
 
-typedef struct Fn80168908Data {
+typedef struct BoundSfxSlotsServiceData {
     u32 handle_00;
     char pad_04[0x08];
     u8 kind_0C;
     u8 variant_0D;
     char pad_0E[0x01];
     u8 mode_0F;
-} Fn80168908Data;
+} BoundSfxSlotsServiceData;
 
-typedef struct Fn80168908Object {
+typedef struct BoundSfxSlotsServiceObject {
     char pad_00[0x18];
     u8 flags_18;
     u8 timer_19;
     char pad_1A[0x0A];
-    Fn80168908Data *data_24;
-} Fn80168908Object;
+    BoundSfxSlotsServiceData *data_24;
+} BoundSfxSlotsServiceObject;
 
-typedef struct Fn80168908Slot {
-    Fn80168908Object *object_00;
+typedef struct BoundSfxSlotsServiceSlot {
+    BoundSfxSlotsServiceObject *object_00;
     s32 state_04;
-} Fn80168908Slot;
+} BoundSfxSlotsServiceSlot;
 
-typedef struct Fn80168A04Entry {
+typedef struct SfxTaskGiveSlotEntry {
     SkiesTask *task;
     s32 state;
-} Fn80168A04Entry;
+} SfxTaskGiveSlotEntry;
 
-typedef struct Fn80168E54ManagerEntry {
+typedef struct PannedSfxTaskRunManagerEntry {
     SkiesTask *task;
     u32 state;
-} Fn80168E54ManagerEntry;
+} PannedSfxTaskRunManagerEntry;
 
-typedef struct Fn80168E54Manager {
-    Fn80168E54ManagerEntry entries[3];
-} Fn80168E54Manager;
+typedef struct PannedSfxTaskRunManager {
+    PannedSfxTaskRunManagerEntry entries[3];
+} PannedSfxTaskRunManager;
 
-typedef struct Fn801692F8Manager {
+typedef struct PositionalSfxListResetManager {
     struct {
         void *task;
         u32 state;
     } entries[3];
-} Fn801692F8Manager;
+} PositionalSfxListResetManager;
 
-typedef struct Fn80169608Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn80169608Vec3;
-
-typedef struct Fn80169608Vertex {
+typedef struct FldSfilterTaskVertex {
     f32 x;
     f32 y;
     f32 z;
     f32 u;
     f32 v;
     u32 color;
-} Fn80169608Vertex;
+} FldSfilterTaskVertex;
 
-typedef struct Fn80169608Buffer {
-    Fn80169608Vertex vertices[0x1E2];
+typedef struct FldSfilterTaskBuffer {
+    FldSfilterTaskVertex vertices[0x1E2];
     u32 state_2D30;
     u32 frames_2D34;
     u32 alpha_2D38;
@@ -103,9 +94,9 @@ typedef struct Fn80169608Buffer {
     u32 target_2D44;
     s32 hidden_2D48;
     s32 locked_2D4C;
-} Fn80169608Buffer;
+} FldSfilterTaskBuffer;
 
-typedef struct Fn80169608Params {
+typedef struct FldSfilterTaskParams {
     f32 max_00;
     f32 min_04;
     s32 wave_scale_08;
@@ -124,35 +115,35 @@ typedef struct Fn80169608Params {
     f32 upper_3C;
     f32 range_40[4];
     f32 lower_50;
-} Fn80169608Params;
+} FldSfilterTaskParams;
 
-typedef struct Fn80169608Config {
+typedef struct FldSfilterTaskConfig {
     u32 field_00;
-    Fn80169608Params params;
-} Fn80169608Config;
+    FldSfilterTaskParams params;
+} FldSfilterTaskConfig;
 
-typedef struct Fn80169608Entry {
+typedef struct FldSfilterTaskEntry {
     u8 pad_00[0x0C];
     GuestPtr textures_0C;
-} Fn80169608Entry;
+} FldSfilterTaskEntry;
 
-typedef struct Fn80169608Model {
+typedef struct FldSfilterTaskModel {
     u8 pad_00[0x08];
     GuestPtr entry_08;
-} Fn80169608Model;
+} FldSfilterTaskModel;
 
-typedef struct Fn80169608Resource {
+typedef struct FldSfilterTaskResource {
     GuestPtr model_00;
-} Fn80169608Resource;
+} FldSfilterTaskResource;
 
-typedef struct Fn80169608Controller {
+typedef struct FldSfilterTaskController {
     u8 pad_00[0x10];
     GuestPtr config_10;
     u8 pad_14[0x0C];
     GuestPtr resource_20;
-} Fn80169608Controller;
+} FldSfilterTaskController;
 
-typedef struct Fn80169608Route {
+typedef struct FldSfilterTaskRoute {
     u8 pad_00[0x1C8];
     GuestPtr controller_1C8;
     u8 pad_1CC[0x20];
@@ -167,32 +158,32 @@ typedef struct Fn80169608Route {
     f32 scroll_v_250;
     u8 pad_254[0x08];
     GuestPtr buffer_25C;
-} Fn80169608Route;
+} FldSfilterTaskRoute;
 
-typedef struct Fn80169608Task {
+typedef struct FldSfilterTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0x06];
     f32 depth_20;
-    Fn80169608Route *route_24;
-} Fn80169608Task;
+    FldSfilterTaskRoute *route_24;
+} FldSfilterTaskTask;
 
-typedef struct Fn80169608Zone {
+typedef struct FldSfilterTaskZone {
     u8 pad_00[0x24];
     u16 area_24;
     u8 pad_26[0x0E];
-} Fn80169608Zone;
+} FldSfilterTaskZone;
 
-typedef struct Fn80169608Camera {
+typedef struct FldSfilterTaskCamera {
     u8 pad_00[0x38];
-    Fn80169608Vec3 position_38;
+    Vec3f position_38;
     u8 pad_44[0x04];
     s32 angle_48;
     u8 pad_4C[0x16C];
     GuestPtr zone_1B8;
-} Fn80169608Camera;
+} FldSfilterTaskCamera;
 
-typedef struct Fn80169608Context {
+typedef struct FldSfilterTaskContext {
     u32 a;
     u32 b;
     u32 flags;
@@ -200,22 +191,17 @@ typedef struct Fn80169608Context {
     u32 mode;
     u32 operation;
     u32 other;
-} Fn80169608Context;
+} FldSfilterTaskContext;
 
-typedef struct Fn8016A914Global {
-    u8 pad_00[0x3c];
-    f32 value_3c;
-} Fn8016A914Global;
-
-typedef struct Fn8016A914Range {
+typedef struct PanelValueFadeByTimeRange {
     u8 pad_00[0x40];
     f32 field_40;
     f32 field_44;
     f32 field_48;
     f32 field_4c;
-} Fn8016A914Range;
+} PanelValueFadeByTimeRange;
 
-typedef struct Fn8016AA0CInterpolation {
+typedef struct InterpolationStepTwoAxisInterpolation {
     f32 currentX;
     f32 currentY;
     f32 targetX;
@@ -223,24 +209,24 @@ typedef struct Fn8016AA0CInterpolation {
     f32 stepX;
     f32 stepY;
     s32 remainingSteps;
-} Fn8016AA0CInterpolation;
+} InterpolationStepTwoAxisInterpolation;
 
-_Static_assert(__builtin_offsetof(Fn80169608Entry, textures_0C) == 0x0C, "cache record slot word is retail +0x0C (texture_cache_register_list)");
-_Static_assert(sizeof(Fn80169608Model) == 0x0C, "texture name records are 12 bytes (texture_cache_register_list)");
-_Static_assert(__builtin_offsetof(Fn80169608Controller, config_10) == 0x10, "record parameter list is retail +0x10");
-_Static_assert(__builtin_offsetof(Fn80169608Controller, resource_20) == 0x20, "record texture list is retail +0x20");
-_Static_assert(__builtin_offsetof(Fn80169608Route, controller_1C8) == 0x1C8, "actor field record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn80169608Route, loaded_1EC) == 0x1EC, "actor +0x1EC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80169608Route, texture_23C) == 0x23C, "actor +0x23C keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80169608Route, scroll_v_250) == 0x250, "actor +0x250 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn80169608Route, buffer_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
-_Static_assert(sizeof(Fn80169608Route) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn80169608Task, depth_20) == __builtin_offsetof(SkiesTask, priority), "task priority is +0x20");
-_Static_assert(__builtin_offsetof(Fn80169608Task, route_24) == __builtin_offsetof(SkiesTask, slots), "task slot 0 is host +0x28 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80169608Camera, zone_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
-_Static_assert(sizeof(Fn80169608Camera) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(FldSfilterTaskEntry, textures_0C) == 0x0C, "cache record slot word is retail +0x0C (texture_cache_register_list)");
+_Static_assert(sizeof(FldSfilterTaskModel) == 0x0C, "texture name records are 12 bytes (texture_cache_register_list)");
+_Static_assert(__builtin_offsetof(FldSfilterTaskController, config_10) == 0x10, "record parameter list is retail +0x10");
+_Static_assert(__builtin_offsetof(FldSfilterTaskController, resource_20) == 0x20, "record texture list is retail +0x20");
+_Static_assert(__builtin_offsetof(FldSfilterTaskRoute, controller_1C8) == 0x1C8, "actor field record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(FldSfilterTaskRoute, loaded_1EC) == 0x1EC, "actor +0x1EC keeps its retail offset");
+_Static_assert(__builtin_offsetof(FldSfilterTaskRoute, texture_23C) == 0x23C, "actor +0x23C keeps its retail offset");
+_Static_assert(__builtin_offsetof(FldSfilterTaskRoute, scroll_v_250) == 0x250, "actor +0x250 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FldSfilterTaskRoute, buffer_25C) == 0x25C, "actor per-kind slot is retail +0x25C");
+_Static_assert(sizeof(FldSfilterTaskRoute) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(FldSfilterTaskTask, depth_20) == __builtin_offsetof(SkiesTask, priority), "task priority is +0x20");
+_Static_assert(__builtin_offsetof(FldSfilterTaskTask, route_24) == __builtin_offsetof(SkiesTask, slots), "task slot 0 is host +0x28 (task.h)");
+_Static_assert(__builtin_offsetof(FldSfilterTaskCamera, zone_1B8) == 0x1B8, "actor collision slot is retail +0x1B8");
+_Static_assert(sizeof(FldSfilterTaskCamera) <= 0x270, "the actor payload is 0x270 bytes");
 
-extern Fn801680B4Manager sfx_slot_table;
+extern PositionalSfxTaskRunManager sfx_slot_table;
 extern u32 field_script_state[];
 extern f32 camera_view[];
 extern u32 upper_mist_colour;
@@ -249,7 +235,7 @@ extern u64 sound_emitter_previous_pans;
 extern u64 sound_emitter_pans;
 extern s32 sfx_sequence_serial;
 extern SkiesTask *sound_emitter_list;
-extern Position *player_actor;
+extern FieldActor *player_actor;
 extern f32 fade_level;
 extern SkiesTask *task_layer1;
 extern f32 lbl_8034ABA0;
@@ -257,15 +243,15 @@ extern f32 lbl_8034ABA0;
 extern f64 __fabs(f64 value);
 extern void actor_node_pose_sample_at(void *object, s32 mode, f32 *first, s32 first_mode, f32 *second, s32 second_mode, s32 final_mode);
 extern s32 stage_is_open_sky(void);
-extern void route_task_release(Fn80169608Task *task);
-extern void actor_script_state_free(Fn80169608Route *route);
-extern void actor_script_state_create(Fn80169608Task *task);
+extern void route_task_release(FldSfilterTaskTask *task);
+extern void actor_script_state_free(FldSfilterTaskRoute *route);
+extern void actor_script_state_create(FldSfilterTaskTask *task);
 extern void *actor_script_target(void *object);
 extern void *actor_find_by_id(u32 id);
-extern s32 actor_poll_sync_record(Fn80169608Route *route);
+extern s32 actor_poll_sync_record(FldSfilterTaskRoute *route);
 extern void draw_context_pop(s32 value);
-extern void draw_context_push(Fn80169608Context *context);
-extern void draw_context_init_default(Fn80169608Context *context);
+extern void draw_context_push(FldSfilterTaskContext *context);
+extern void draw_context_init_default(FldSfilterTaskContext *context);
 extern f32 screen_depth_map_range(f32 depth);
 extern void arena_free_list0(void *resource);
 extern void *arena_allocate_counted_list0(s32 heap, u32 size);
@@ -276,7 +262,7 @@ extern void sound_handle_set_volume(void *object, s32 value);
 extern void sound_request_stop_by_id(u32);
 extern void *sound_effect_play(s32 first, int second, int third);
 extern s32 ship_stats_table_update_stub(void *object);
-extern s32 ground_floor_position(Fn80169608Vec3 *position, Fn80169608Zone *zone);
+extern s32 ground_floor_position(Vec3f *position, FldSfilterTaskZone *zone);
 extern int task_release(SkiesTask *entry);
 extern SkiesTask *task_create_after_parent(void *parent, void (*callback)(void));
 extern void texture_cache_release_list(void *resource, s32 mode);
@@ -315,10 +301,10 @@ void sfx_tasks_stop_all(void);
 void positional_sfx_list_reset(void);
 void plain_sfx_task_run(SkiesTask *task);
 void plain_sfx_start(s32 value_08, int value_0c_wide, int value_0d_wide, s32 value_18, f32 value_1c, f32 value_20, f32 value_24);
-void fld_sfilter_task(Fn80169608Task *task);
-s32 panel_value_fade_by_time(s32 value, u32 target, Fn8016A914Range *range);
-s32 interpolation_step_two_axis(Fn8016AA0CInterpolation *interpolation);
-void interpolation_target_set_six(Fn8016AA0CInterpolation *state, f32 targetX, f32 targetY);
+void fld_sfilter_task(FldSfilterTaskTask *task);
+s32 panel_value_fade_by_time(s32 value, u32 target, PanelValueFadeByTimeRange *range);
+s32 interpolation_step_two_axis(InterpolationStepTwoAxisInterpolation *interpolation);
+void interpolation_target_set_six(InterpolationStepTwoAxisInterpolation *state, f32 targetX, f32 targetY);
 
 /* --- 0x801677D0: start a positional sound emitter task --- */
 
@@ -573,9 +559,9 @@ s8 positional_sfx_distance_level(State *state) {
         input[1] = state->y;
         input[2] = state->z;
         actor_node_pose_sample_at(view, 3, output, 0, input, 0, 1);
-        horizontal = (float)fn_802629F0(player_actor->y - output[1], 2.0);
-        vertical = (float)fn_802629F0(player_actor->x - output[0], 2.0);
-        distance = (float)fn_802629F0(player_actor->z - output[2], 2.0);
+        horizontal = (float)fn_802629F0(player_actor->position.y - output[1], 2.0);
+        vertical = (float)fn_802629F0(player_actor->position.x - output[0], 2.0);
+        distance = (float)fn_802629F0(player_actor->position.z - output[2], 2.0);
         total = vertical + horizontal;
         total = distance + total;
     } else {
@@ -967,28 +953,28 @@ void bound_sfx_start(s32 value_08, int value_0c_wide, int value_0d_wide, int val
 s32 bound_sfx_slots_service(void)
 {
     s32 i;
-    Fn80168908Object *object;
-    Fn80168908Data *data;
+    BoundSfxSlotsServiceObject *object;
+    BoundSfxSlotsServiceData *data;
 
     for (i = 0; i < 3; i++) {
-        object = ((Fn80168908Slot *)&sfx_slot_table)[i].object_00;
+        object = ((BoundSfxSlotsServiceSlot *)&sfx_slot_table)[i].object_00;
         if (object == 0) {
             continue;
         }
         if (object->flags_18 & 0x40) {
-            ((Fn80168908Slot *)&sfx_slot_table)[i].object_00 = 0;
-            ((Fn80168908Slot *)&sfx_slot_table)[i].state_04 = 0;
+            ((BoundSfxSlotsServiceSlot *)&sfx_slot_table)[i].object_00 = 0;
+            ((BoundSfxSlotsServiceSlot *)&sfx_slot_table)[i].state_04 = 0;
             continue;
         }
         data = object->data_24;
-        switch (((Fn80168908Slot *)&sfx_slot_table)[i].state_04) {
+        switch (((BoundSfxSlotsServiceSlot *)&sfx_slot_table)[i].state_04) {
         case 1:
             if (sound_handle_is_playing(data->handle_00) == 0 || data->handle_00 <= 2) {
                 data->handle_00 = ((u32 (*)(s32, s32, s32))sound_effect_play)(-1, data->kind_0C, data->variant_0D);
-                ((Fn80168908Slot *)&sfx_slot_table)[i].object_00->timer_19 = 10;
+                ((BoundSfxSlotsServiceSlot *)&sfx_slot_table)[i].object_00->timer_19 = 10;
             }
             ((void (*)(u32, s32))sound_handle_set_volume)(data->handle_00, data->mode_0F);
-            ((Fn80168908Slot *)&sfx_slot_table)[i].state_04 = 2;
+            ((BoundSfxSlotsServiceSlot *)&sfx_slot_table)[i].state_04 = 2;
             break;
         case 2:
             ((void (*)(u32, s32))sound_handle_set_volume)(data->handle_00, data->mode_0F);
@@ -1022,23 +1008,23 @@ s32 sfx_task_give_slot(SkiesTask *task, s32 state)
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        if (((Fn80168A04Entry *)&sfx_slot_table)[i].task == 0) {
-            ((Fn80168A04Entry *)&sfx_slot_table)[i].task = task;
-            ((Fn80168A04Entry *)&sfx_slot_table)[i].state = state;
+        if (((SfxTaskGiveSlotEntry *)&sfx_slot_table)[i].task == 0) {
+            ((SfxTaskGiveSlotEntry *)&sfx_slot_table)[i].task = task;
+            ((SfxTaskGiveSlotEntry *)&sfx_slot_table)[i].state = state;
             return 1;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (SOUND_EMITTER(((Fn80168A04Entry *)&sfx_slot_table)[i].task)->volume_0f < SOUND_EMITTER(task)->volume_0f) {
-            if (((Fn80168A04Entry *)&sfx_slot_table)[i].state == 2 || ((Fn80168A04Entry *)&sfx_slot_table)[i].state == 3) {
-                if (sound_handle_is_playing(SOUND_EMITTER(((Fn80168A04Entry *)&sfx_slot_table)[i].task)->handle_00) != 0) {
-                    sound_request_stop_by_id(SOUND_EMITTER(((Fn80168A04Entry *)&sfx_slot_table)[i].task)->handle_00);
+        if (SOUND_EMITTER(((SfxTaskGiveSlotEntry *)&sfx_slot_table)[i].task)->volume_0f < SOUND_EMITTER(task)->volume_0f) {
+            if (((SfxTaskGiveSlotEntry *)&sfx_slot_table)[i].state == 2 || ((SfxTaskGiveSlotEntry *)&sfx_slot_table)[i].state == 3) {
+                if (sound_handle_is_playing(SOUND_EMITTER(((SfxTaskGiveSlotEntry *)&sfx_slot_table)[i].task)->handle_00) != 0) {
+                    sound_request_stop_by_id(SOUND_EMITTER(((SfxTaskGiveSlotEntry *)&sfx_slot_table)[i].task)->handle_00);
                 }
-                ((Fn80168A04Entry *)&sfx_slot_table)[i].task->state = 5;
-                SOUND_EMITTER(((Fn80168A04Entry *)&sfx_slot_table)[i].task)->handle_00 = 0;
+                ((SfxTaskGiveSlotEntry *)&sfx_slot_table)[i].task->state = 5;
+                SOUND_EMITTER(((SfxTaskGiveSlotEntry *)&sfx_slot_table)[i].task)->handle_00 = 0;
             }
-            ((Fn80168A04Entry *)&sfx_slot_table)[i].task = task;
-            ((Fn80168A04Entry *)&sfx_slot_table)[i].state = state;
+            ((SfxTaskGiveSlotEntry *)&sfx_slot_table)[i].task = task;
+            ((SfxTaskGiveSlotEntry *)&sfx_slot_table)[i].state = state;
             return 1;
         }
     }
@@ -1216,12 +1202,12 @@ void panned_sfx_task_run(SkiesTask *task)
 
     payload = SOUND_EMITTER(task);
     if (payload->previous_30 == 0) {
-        (*(Fn80168E54Manager *)&sfx_slot_table).entries[0].task = 0;
-        (*(Fn80168E54Manager *)&sfx_slot_table).entries[0].state = 0;
-        (*(Fn80168E54Manager *)&sfx_slot_table).entries[1].task = 0;
-        (*(Fn80168E54Manager *)&sfx_slot_table).entries[1].state = 0;
-        (*(Fn80168E54Manager *)&sfx_slot_table).entries[2].task = 0;
-        (*(Fn80168E54Manager *)&sfx_slot_table).entries[2].state = 0;
+        (*(PannedSfxTaskRunManager *)&sfx_slot_table).entries[0].task = 0;
+        (*(PannedSfxTaskRunManager *)&sfx_slot_table).entries[0].state = 0;
+        (*(PannedSfxTaskRunManager *)&sfx_slot_table).entries[1].task = 0;
+        (*(PannedSfxTaskRunManager *)&sfx_slot_table).entries[1].state = 0;
+        (*(PannedSfxTaskRunManager *)&sfx_slot_table).entries[2].task = 0;
+        (*(PannedSfxTaskRunManager *)&sfx_slot_table).entries[2].state = 0;
     }
     if (payload->next_34 == 0) {
         last = 1;
@@ -1275,9 +1261,9 @@ void panned_sfx_task_run(SkiesTask *task)
             sound_request_stop_by_id(payload->handle_00);
         }
         for (index = 0; index < 3; index++) {
-            if ((*(Fn80168E54Manager *)&sfx_slot_table).entries[index].task == task) {
-                (*(Fn80168E54Manager *)&sfx_slot_table).entries[index].task = 0;
-                (*(Fn80168E54Manager *)&sfx_slot_table).entries[index].state = 0;
+            if ((*(PannedSfxTaskRunManager *)&sfx_slot_table).entries[index].task == task) {
+                (*(PannedSfxTaskRunManager *)&sfx_slot_table).entries[index].task = 0;
+                (*(PannedSfxTaskRunManager *)&sfx_slot_table).entries[index].state = 0;
                 break;
             }
         }
@@ -1301,12 +1287,12 @@ void panned_sfx_task_run(SkiesTask *task)
 
     if (last != 0) {
         bound_sfx_slots_service();
-        (*(Fn80168E54Manager *)&sfx_slot_table).entries[0].task = 0;
-        (*(Fn80168E54Manager *)&sfx_slot_table).entries[0].state = 0;
-        (*(Fn80168E54Manager *)&sfx_slot_table).entries[1].task = 0;
-        (*(Fn80168E54Manager *)&sfx_slot_table).entries[1].state = 0;
-        (*(Fn80168E54Manager *)&sfx_slot_table).entries[2].task = 0;
-        (*(Fn80168E54Manager *)&sfx_slot_table).entries[2].state = 0;
+        (*(PannedSfxTaskRunManager *)&sfx_slot_table).entries[0].task = 0;
+        (*(PannedSfxTaskRunManager *)&sfx_slot_table).entries[0].state = 0;
+        (*(PannedSfxTaskRunManager *)&sfx_slot_table).entries[1].task = 0;
+        (*(PannedSfxTaskRunManager *)&sfx_slot_table).entries[1].state = 0;
+        (*(PannedSfxTaskRunManager *)&sfx_slot_table).entries[2].task = 0;
+        (*(PannedSfxTaskRunManager *)&sfx_slot_table).entries[2].state = 0;
     }
 }
 
@@ -1408,12 +1394,12 @@ void *memset(void *destination, int value, u32 length);
 void positional_sfx_list_reset(void) {
     (*(void * *)&sound_emitter_list) = 0;
     sfx_sequence_serial = 0;
-    (*(Fn801692F8Manager *)&sfx_slot_table).entries[0].task = 0;
-    (*(Fn801692F8Manager *)&sfx_slot_table).entries[0].state = 0;
-    (*(Fn801692F8Manager *)&sfx_slot_table).entries[1].task = 0;
-    (*(Fn801692F8Manager *)&sfx_slot_table).entries[1].state = 0;
-    (*(Fn801692F8Manager *)&sfx_slot_table).entries[2].task = 0;
-    (*(Fn801692F8Manager *)&sfx_slot_table).entries[2].state = 0;
+    (*(PositionalSfxListResetManager *)&sfx_slot_table).entries[0].task = 0;
+    (*(PositionalSfxListResetManager *)&sfx_slot_table).entries[0].state = 0;
+    (*(PositionalSfxListResetManager *)&sfx_slot_table).entries[1].task = 0;
+    (*(PositionalSfxListResetManager *)&sfx_slot_table).entries[1].state = 0;
+    (*(PositionalSfxListResetManager *)&sfx_slot_table).entries[2].task = 0;
+    (*(PositionalSfxListResetManager *)&sfx_slot_table).entries[2].state = 0;
     memset(&sound_emitter_pans, 0x40, sizeof(sound_emitter_pans));
     memset(&sound_emitter_previous_pans, 0x40, sizeof(sound_emitter_previous_pans));
 }
@@ -1543,13 +1529,13 @@ void plain_sfx_start(s32 value_08, int value_0c_wide, int value_0d_wide, s32 val
 
 /* --- 0x80169608: fldSfilter: a mist strip along the screen's edge (the lower one fixed white, its alpha from its list) --- */
 
-#define CONTROLLER(route) ((Fn80169608Controller *)HOST((route)->controller_1C8))
+#define CONTROLLER(route) ((FldSfilterTaskController *)HOST((route)->controller_1C8))
 
-#define CONFIG(route) ((Fn80169608Config *)HOST(CONTROLLER(route)->config_10))
+#define CONFIG(route) ((FldSfilterTaskConfig *)HOST(CONTROLLER(route)->config_10))
 
-#define BUFFER(route) ((Fn80169608Buffer *)HOST((route)->buffer_25C))
+#define BUFFER(route) ((FldSfilterTaskBuffer *)HOST((route)->buffer_25C))
 
-#define ZONE(actor) ((Fn80169608Zone *)HOST((actor)->zone_1B8))
+#define ZONE(actor) ((FldSfilterTaskZone *)HOST((actor)->zone_1B8))
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 /*
@@ -1579,34 +1565,34 @@ void plain_sfx_start(s32 value_08, int value_0c_wide, int value_0d_wide, s32 val
  * height range, collision area or script (actor_poll_sync_record) and locks it on script request.
  */
 
-static inline s32 fn_80169608_InHeightRange(Fn80169608Route *route)
+static inline s32 fn_80169608_InHeightRange(FldSfilterTaskRoute *route)
 {
-    Fn80169608Config *config = CONFIG(route);
+    FldSfilterTaskConfig *config = CONFIG(route);
 
-    if ((*(Fn80169608Camera * *)&player_actor) == 0) {
+    if ((*(FldSfilterTaskCamera * *)&player_actor) == 0) {
         return 0;
     }
-    if ((*(Fn80169608Camera * *)&player_actor)->position_38.y > config->params.lower_50 &&
-        (*(Fn80169608Camera * *)&player_actor)->position_38.y < config->params.upper_3C) {
+    if ((*(FldSfilterTaskCamera * *)&player_actor)->position_38.y > config->params.lower_50 &&
+        (*(FldSfilterTaskCamera * *)&player_actor)->position_38.y < config->params.upper_3C) {
         return 1;
     }
     return 0;
 }
 
-static inline s32 fn_80169608_InArea(Fn80169608Route *route, s32 area)
+static inline s32 fn_80169608_InArea(FldSfilterTaskRoute *route, s32 area)
 {
-    Fn80169608Config *config = CONFIG(route);
+    FldSfilterTaskConfig *config = CONFIG(route);
     u16 flags;
     s32 id;
 
-    if ((*(Fn80169608Camera * *)&player_actor) == 0) {
+    if ((*(FldSfilterTaskCamera * *)&player_actor) == 0) {
         return 0;
     }
-    if ((*(Fn80169608Camera * *)&player_actor)->position_38.y < config->params.min_04 ||
-        (*(Fn80169608Camera * *)&player_actor)->position_38.y > config->params.max_00) {
+    if ((*(FldSfilterTaskCamera * *)&player_actor)->position_38.y < config->params.min_04 ||
+        (*(FldSfilterTaskCamera * *)&player_actor)->position_38.y > config->params.max_00) {
         return 0;
     }
-    flags = ZONE((*(Fn80169608Camera * *)&player_actor))->area_24;
+    flags = ZONE((*(FldSfilterTaskCamera * *)&player_actor))->area_24;
     id = (flags & 0x7F00) >> 8;
     if ((flags >> 8 & 0xFF) == 0) {
         return 0;
@@ -1644,16 +1630,16 @@ unsigned int skies_lower_mist_colour = 0xFFFFFF;
  *   alpha with --day-night thinned the band at dusk and night ("Step 1 results"), and
  *   setting skies_lower_mist_colour coloured it ("Step 2 results").
  */
-void fld_sfilter_task(Fn80169608Task *task)
+void fld_sfilter_task(FldSfilterTaskTask *task)
 {
-    Fn80169608Route *route = task->route_24;
-    Fn80169608Params *params;
-    Fn80169608Buffer *buffer;
-    Fn80169608Zone zone;
-    Fn80169608Context context;
-    Fn80169608Vec3 position;
+    FldSfilterTaskRoute *route = task->route_24;
+    FldSfilterTaskParams *params;
+    FldSfilterTaskBuffer *buffer;
+    FldSfilterTaskZone zone;
+    FldSfilterTaskContext context;
+    Vec3f position;
     s32 i;
-    Fn80169608Vertex *vertex;
+    FldSfilterTaskVertex *vertex;
     s32 delta;
     u32 color;
     u32 alpha;
@@ -1663,7 +1649,7 @@ void fld_sfilter_task(Fn80169608Task *task)
 
     buffer = BUFFER(route);
     params = &CONFIG(route)->params;
-    if ((*(Fn80169608Camera * *)&player_actor) == 0) {
+    if ((*(FldSfilterTaskCamera * *)&player_actor) == 0) {
         return;
     }
 
@@ -1672,9 +1658,9 @@ void fld_sfilter_task(Fn80169608Task *task)
         route->loaded_1EC = 1;
         actor_script_state_create(task);
         texture_cache_register_list(HOST(CONTROLLER(route)->resource_20));
-        route->texture_23C = ((u32 *)HOST(((Fn80169608Entry *)HOST(((Fn80169608Model *)HOST(
-            ((Fn80169608Resource *)HOST(CONTROLLER(route)->resource_20))->model_00))->entry_08))->textures_0C))[0];
-        route->buffer_25C = GUEST(arena_allocate_counted_list0(1, sizeof(Fn80169608Buffer)));
+        route->texture_23C = ((u32 *)HOST(((FldSfilterTaskEntry *)HOST(((FldSfilterTaskModel *)HOST(
+            ((FldSfilterTaskResource *)HOST(CONTROLLER(route)->resource_20))->model_00))->entry_08))->textures_0C))[0];
+        route->buffer_25C = GUEST(arena_allocate_counted_list0(1, sizeof(FldSfilterTaskBuffer)));
         buffer = BUFFER(route);
         if (params->vertical_34 != 0) {
             for (i = 0, vertex = buffer->vertices; i < 0x1E2; i += 2, vertex += 2) {
@@ -1709,7 +1695,7 @@ void fld_sfilter_task(Fn80169608Task *task)
                 vertex[1].color = 0;
             }
         }
-        route->angle_210 = (*(Fn80169608Camera * *)&player_actor)->angle_48;
+        route->angle_210 = (*(FldSfilterTaskCamera * *)&player_actor)->angle_48;
         buffer->hidden_2D48 = 1;
         task->depth_20 = -0.00083333254f * (f32)params->type_30 + -18.34f;
         task->state_19 = 2;
@@ -1725,7 +1711,7 @@ void fld_sfilter_task(Fn80169608Task *task)
                 color = upper_mist_colour;
             }
             for (i = 0, vertex = buffer->vertices; i < 0x1E2; i++, vertex++) {
-                alpha = ((u32 (*)(s32, u32, Fn80169608Params *))panel_value_fade_by_time)(i / 4, params->alpha_1C, params);
+                alpha = ((u32 (*)(s32, u32, FldSfilterTaskParams *))panel_value_fade_by_time)(i / 4, params->alpha_1C, params);
                 current = vertex->color >> 24;
                 vertex->color =
                     color | (fn_8025A1A4((f32)current + ((f32)alpha - (f32)current) / 3.0f) << 24);
@@ -1806,7 +1792,7 @@ void fld_sfilter_task(Fn80169608Task *task)
         /* fall through */
 
     case 2:
-        delta = (*(Fn80169608Camera * *)&player_actor)->angle_48 - route->angle_210;
+        delta = (*(FldSfilterTaskCamera * *)&player_actor)->angle_48 - route->angle_210;
         if (delta > 0) {
             while (delta >= 0x8000) {
                 delta -= 0x10000;
@@ -1826,10 +1812,10 @@ void fld_sfilter_task(Fn80169608Task *task)
             case 2:
             case 3:
                 if (params->vertical_34 == 0) {
-                    memcpy(&zone, ZONE((*(Fn80169608Camera * *)&player_actor)), sizeof(zone));
-                    memcpy(&position, &(*(Fn80169608Camera * *)&player_actor)->position_38, sizeof(position));
-                    position.x += 80.0f * angle_cosine_16bit((*(Fn80169608Camera * *)&player_actor)->angle_48);
-                    position.z -= 80.0f * angle_sine_16bit((*(Fn80169608Camera * *)&player_actor)->angle_48);
+                    memcpy(&zone, ZONE((*(FldSfilterTaskCamera * *)&player_actor)), sizeof(zone));
+                    memcpy(&position, &(*(FldSfilterTaskCamera * *)&player_actor)->position_38, sizeof(position));
+                    position.x += 80.0f * angle_cosine_16bit((*(FldSfilterTaskCamera * *)&player_actor)->angle_48);
+                    position.z -= 80.0f * angle_sine_16bit((*(FldSfilterTaskCamera * *)&player_actor)->angle_48);
                     ground_floor_position(&position, &zone);
                     area = ((u32)zone.area_24 & 0x7F00) >> 8;
                     if ((zone.area_24 >> 8 & 0xFF) != 0 && area < 4) {
@@ -1847,10 +1833,10 @@ void fld_sfilter_task(Fn80169608Task *task)
                         }
                         buffer->target_2D40 = 0;
                     }
-                    memcpy(&zone, ZONE((*(Fn80169608Camera * *)&player_actor)), sizeof(zone));
-                    memcpy(&position, &(*(Fn80169608Camera * *)&player_actor)->position_38, sizeof(position));
-                    position.x -= 80.0f * angle_cosine_16bit((*(Fn80169608Camera * *)&player_actor)->angle_48);
-                    position.z += 80.0f * angle_sine_16bit((*(Fn80169608Camera * *)&player_actor)->angle_48);
+                    memcpy(&zone, ZONE((*(FldSfilterTaskCamera * *)&player_actor)), sizeof(zone));
+                    memcpy(&position, &(*(FldSfilterTaskCamera * *)&player_actor)->position_38, sizeof(position));
+                    position.x -= 80.0f * angle_cosine_16bit((*(FldSfilterTaskCamera * *)&player_actor)->angle_48);
+                    position.z += 80.0f * angle_sine_16bit((*(FldSfilterTaskCamera * *)&player_actor)->angle_48);
                     ground_floor_position(&position, &zone);
                     area = ((u32)zone.area_24 & 0x7F00) >> 8;
                     if ((zone.area_24 >> 8 & 0xFF) != 0 && area < 4) {
@@ -1924,7 +1910,7 @@ void fld_sfilter_task(Fn80169608Task *task)
             primitive_textured_strip_2d(buffer, 0x1E2, 1);
             render_set_depth_test(1, 3, 1);
             draw_context_pop(0);
-            route->angle_210 = (*(Fn80169608Camera * *)&player_actor)->angle_48;
+            route->angle_210 = (*(FldSfilterTaskCamera * *)&player_actor)->angle_48;
         }
         break;
 
@@ -2035,15 +2021,15 @@ void fld_sfilter_task(Fn80169608Task *task)
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 panel_value_fade_by_time(s32 value, u32 target, Fn8016A914Range *range) {
+s32 panel_value_fade_by_time(s32 value, u32 target, PanelValueFadeByTimeRange *range) {
     f32 current;
 
-    if ((*(Fn8016A914Global * *)&player_actor) == 0) {
+    if ((*(FieldActor * *)&player_actor) == 0) {
         return 0;
     }
 
     current = lbl_8034ABA0 +
-              ((*(Fn8016A914Global * *)&player_actor)->value_3c - (f32)value);
+              ((*(FieldActor * *)&player_actor)->position.y - (f32)value);
     if (current < range->field_4c) {
         return 0;
     }
@@ -2076,7 +2062,7 @@ s32 panel_value_fade_by_time(s32 value, u32 target, Fn8016A914Range *range) {
  * Side effects: writes it.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s32 interpolation_step_two_axis(Fn8016AA0CInterpolation *interpolation) {
+s32 interpolation_step_two_axis(InterpolationStepTwoAxisInterpolation *interpolation) {
     if (interpolation->remainingSteps <= 0) {
         interpolation->currentX = interpolation->targetX;
         interpolation->currentY = interpolation->targetY;
@@ -2092,7 +2078,7 @@ s32 interpolation_step_two_axis(Fn8016AA0CInterpolation *interpolation) {
 /* --- 0x8016AA64: set a new interpolation target reached in six equal steps --- */
 
 /* Set a new interpolation target reached in six equal steps. */
-void interpolation_target_set_six(Fn8016AA0CInterpolation *state, f32 targetX, f32 targetY)
+void interpolation_target_set_six(InterpolationStepTwoAxisInterpolation *state, f32 targetX, f32 targetY)
 {
     f32 dx;
     f32 dy;

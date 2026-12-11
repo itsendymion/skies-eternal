@@ -87,7 +87,10 @@ The first pass (2026-10-11) went back over the fixes merged up to then, using
 | `fn_80010CE4` | Battle, the remaining small files | sort comparator on the second word | [src/game/battle/status_rolls.c](../../src/game/battle/status_rolls.c) |
 | `fn_80010CF4` | Battle | roll the battle start mode (first strike or ambush) | [battle.md](battle.md#fn_80010cf4-roll-the-battle-start-mode-first-strike-or-ambush) |
 | `fn_80010E68` | Battle, the remaining small files | roll a scaled success check | [src/game/battle/status_rolls.c](../../src/game/battle/status_rolls.c) |
-| `fn_80011208` | Battle slots, camera and resources | limit a speed by the nearest actor | [src/game/battle/battle_camera.c](../../src/game/battle/battle_camera.c) |
+| `fn_80011160` | Battle slots, camera and resources | draw in full the characters not in a list | [src/game/battle/battle_camera.c](../../src/game/battle/battle_camera.c) |
+| `fn_80011208` | Battle slots, camera and resources | fade the characters near the camera's eye | [src/game/battle/battle_camera.c](../../src/game/battle/battle_camera.c) |
+| `fn_80011394` | Battle slots, camera and resources | draw every character in full | [src/game/battle/battle_camera.c](../../src/game/battle/battle_camera.c) |
+| `fn_80011400` | Battle slots, camera and resources | draw one character in full | [src/game/battle/battle_camera.c](../../src/game/battle/battle_camera.c) |
 | `fn_80011694` | Battle slots, camera and resources | find the nearest actor through the angular test | [src/game/battle/battle_camera.c](../../src/game/battle/battle_camera.c) |
 | `fn_800117EC` | Battle slots, camera and resources | project a point on the reference ray and test its angle | [src/game/battle/battle_camera.c](../../src/game/battle/battle_camera.c) |
 | `fn_80011E50` | Battle slots, camera and resources | adjust a distance at the reference axis boundary | [src/game/battle/battle_camera.c](../../src/game/battle/battle_camera.c) |

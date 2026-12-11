@@ -22,28 +22,22 @@ typedef struct {
     u32 flags_04;
     u32 flags_08;
     f32 value_0C;
-} Fn80040044State;
+} BattleEffectRenderContextInitState;
 
 typedef struct {
     char pad0[0x154];
     GuestPtr field_154;
-} Fn800400D8Inner;
+} BattleEffectAttachmentMatrixFreeInner;
 
 typedef struct {
     char pad0[0x4C];
-    Fn800400D8Inner *field_4C;
-} Fn800400D8Mid;
+    BattleEffectAttachmentMatrixFreeInner *field_4C;
+} BattleEffectAttachmentMatrixFreeMid;
 
 typedef struct {
     char pad0[0x24];
-    Fn800400D8Mid *field_24;
-} Fn800400D8Obj;
-
-typedef struct Vec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
+    BattleEffectAttachmentMatrixFreeMid *field_24;
+} BattleEffectAttachmentMatrixFreeObj;
 
 typedef struct {
     char pad0[0x1C];
@@ -53,20 +47,20 @@ typedef struct {
     char pad28[0x4];
     int field_2C;
     char pad30[0x1C];
-    Fn800400D8Inner *field_4C;
-} Fn80040150Mid;
+    BattleEffectAttachmentMatrixFreeInner *field_4C;
+} BattleEffectAttachmentMatrixCreateMid;
 
 typedef struct {
     char pad0[0x24];
-    Fn80040150Mid *field_24;
-} Fn80040150Obj;
+    BattleEffectAttachmentMatrixCreateMid *field_24;
+} BattleEffectAttachmentMatrixCreateObj;
 
-typedef struct Fn800403ACEntry {
+typedef struct BattleEffectKeyframeValueEntry {
     s16 value;
     s16 duration;
-} Fn800403ACEntry;
+} BattleEffectKeyframeValueEntry;
 
-typedef struct Fn80040508Inner {
+typedef struct BattleParticleSpawnTrailingCopyInner {
     s16 field_00;
     s16 field_02;
     s16 field_04;
@@ -82,17 +76,17 @@ typedef struct Fn80040508Inner {
     char pad_44[0x05];
     u8 byte_49;
     char pad_4A[0x1A6];
-} Fn80040508Inner;
+} BattleParticleSpawnTrailingCopyInner;
 
-typedef struct Fn80040508Payload {
+typedef struct BattleParticleSpawnTrailingCopyPayload {
     char pad_00[0x4C];
-    Fn80040508Inner *inner_4C;
-} Fn80040508Payload;
+    BattleParticleSpawnTrailingCopyInner *inner_4C;
+} BattleParticleSpawnTrailingCopyPayload;
 
-typedef struct Fn80040508Node {
+typedef struct BattleParticleSpawnTrailingCopyNode {
     char pad_00[0x24];
-    Fn80040508Payload *payload_24;
-} Fn80040508Node;
+    BattleParticleSpawnTrailingCopyPayload *payload_24;
+} BattleParticleSpawnTrailingCopyNode;
 
 typedef struct Owner { u32 pad0; u32 count; } Owner;
 
@@ -144,27 +138,25 @@ typedef struct Resource {
     Vec3f degrees; u8 transforms[0x100]; s16 transform_start, transform_end;
 } Resource;
 
-typedef struct Vec3 { float x, y, z; } Vec3;
-
 typedef struct Config {
     u8 pad00[8]; u32 model; u8 pad0C[4]; u32 flags;
     s16 activation, start, duration, initial_flag, fade_duration, selector;
-    Vec3 position; float speed; u8 pad30[0x14]; s16 interval;
+    Vec3f position; float speed; u8 pad30[0x14]; s16 interval;
 } Config;
 
 typedef struct State {
     s16 current, tick; GuestPtr handle; GuestPtr owner; float intensity;
-    s16 angle; u8 pad12[2]; float value14; Vec3 position, velocity;
+    s16 angle; u8 pad12[2]; float value14; Vec3f position, velocity;
     s16 remaining; u8 pad32[2]; GuestPtr config;
 } State;
 
 typedef struct Snapshot { u8 bytes[0x4C]; } Snapshot;
 
-typedef struct Payload_80040AA0 { Snapshot snapshot; State *state; u32 model; int marker; } Payload_80040AA0;
+typedef struct BattleHomingProjectileEmitterTaskPayload { Snapshot snapshot; State *state; u32 model; int marker; } BattleHomingProjectileEmitterTaskPayload;
 
-typedef struct Task_80040AA0 { u8 pad00[0x18]; u8 flags, phase; u8 pad1A[0xA]; Payload_80040AA0 *payload; } Task_80040AA0;
+typedef struct BattleHomingProjectileEmitterTaskTask { u8 pad00[0x18]; u8 flags, phase; u8 pad1A[0xA]; BattleHomingProjectileEmitterTaskPayload *payload; } BattleHomingProjectileEmitterTaskTask;
 
-typedef struct Fn80040DC4Config {
+typedef struct BattleHomingProjectileSpriteTaskConfig {
     char pad0[8];
     u32 resource;
     char pad0C[4];
@@ -189,9 +181,9 @@ typedef struct Fn80040DC4Config {
     char pad48[0xFE];
     s16 angleX;
     s16 angleY;
-} Fn80040DC4Config;
+} BattleHomingProjectileSpriteTaskConfig;
 
-typedef struct Fn80040DC4Payload {
+typedef struct BattleHomingProjectileSpriteTaskPayload {
     u32 field0;
     u32 field4;
     GuestPtr field8;
@@ -213,9 +205,9 @@ typedef struct Fn80040DC4Payload {
     u32 field50;
     s32 field54;
     f32 field58;
-} Fn80040DC4Payload;
+} BattleHomingProjectileSpriteTaskPayload;
 
-typedef struct Fn80040DC4Resource {
+typedef struct BattleHomingProjectileSpriteTaskResource {
     s16 current;
     s16 tick;
     GuestPtr handle;
@@ -228,33 +220,33 @@ typedef struct Fn80040DC4Resource {
     Vec3f velocity;
     s16 value30;
     GuestPtr config;
-} Fn80040DC4Resource;
+} BattleHomingProjectileSpriteTaskResource;
 
-typedef struct Fn80040DC4Task {
+typedef struct BattleHomingProjectileSpriteTaskTask {
     char pad0[0x18];
     u8 flags;
     u8 state;
     char pad1A[0x0A];
-    Fn80040DC4Payload *payload;
-} Fn80040DC4Task;
+    BattleHomingProjectileSpriteTaskPayload *payload;
+} BattleHomingProjectileSpriteTaskTask;
 
-typedef struct Fn80041238Angles {
+typedef struct BattleProjectileSpawnerTaskAngles {
     u32 x;
     u32 y;
     u32 z;
-} Fn80041238Angles;
+} BattleProjectileSpawnerTaskAngles;
 
-typedef struct Fn80041238Record {
+typedef struct BattleProjectileSpawnerTaskRecord {
     u32 words[4];
-} Fn80041238Record;
+} BattleProjectileSpawnerTaskRecord;
 
-typedef struct Fn80041238Resource {
+typedef struct BattleProjectileSpawnerTaskResource {
     s16 current;
     s16 tick;
     char pad4[4];
     GuestPtr handle;
     GuestPtr source;
-    Fn80041238Record record;
+    BattleProjectileSpawnerTaskRecord record;
     u32 flags;
     s16 start;
     s16 end;
@@ -262,14 +254,14 @@ typedef struct Fn80041238Resource {
     s16 step;
     s16 value2;
     s16 index;
-    Vec3 position;
-    Vec3 angles;
+    Vec3f position;
+    Vec3f angles;
     float scale;
-    Vec3 vector4C;
-    Vec3 source58;
+    Vec3f vector4C;
+    Vec3f source58;
     s16 value64;
     s16 value66;
-    Vec3 source68;
+    Vec3f source68;
     s16 value74;
     s16 value76;
     float scale78;
@@ -280,13 +272,13 @@ typedef struct Fn80041238Resource {
     s16 divisor84;
     s16 value86;
     s16 value88;
-} Fn80041238Resource;
+} BattleProjectileSpawnerTaskResource;
 
-typedef struct Fn80041238Child {
+typedef struct BattleProjectileSpawnerTaskChild {
     char pad0[4];
     GuestPtr handle;
     char pad8[0x14];
-    Fn80041238Record record;
+    BattleProjectileSpawnerTaskRecord record;
     u32 flags2C;
     char pad30[2];
     s16 value32;
@@ -294,18 +286,18 @@ typedef struct Fn80041238Child {
     s16 value36;
     s16 value38;
     s16 value3A;
-    Vec3 vector3C;
+    Vec3f vector3C;
     float value48;
     float value4C;
     float value50;
     float value54;
     float value58;
     float value5C;
-    Vec3 vector60;
-    Vec3 vector6C;
+    Vec3f vector60;
+    Vec3f vector6C;
     s16 value78;
     s16 value7A;
-    Vec3 vector7C;
+    Vec3f vector7C;
     char pad88[0x10];
     s16 value98;
     s16 value9A;
@@ -316,43 +308,43 @@ typedef struct Fn80041238Child {
     s16 valueA6;
     s16 valueA8;
     s16 valueAA;
-} Fn80041238Child;
+} BattleProjectileSpawnerTaskChild;
 
-typedef struct Fn80041238Snapshot {
+typedef struct BattleProjectileSpawnerTaskSnapshot {
     char bytes[0x4C];
-} Fn80041238Snapshot;
+} BattleProjectileSpawnerTaskSnapshot;
 
-typedef struct Fn80041238Payload {
-    Fn80041238Snapshot snapshot;
-    Fn80041238Resource *resource;
+typedef struct BattleProjectileSpawnerTaskPayload {
+    BattleProjectileSpawnerTaskSnapshot snapshot;
+    BattleProjectileSpawnerTaskResource *resource;
     u32 handle;
     int handleStatus;
-} Fn80041238Payload;
+} BattleProjectileSpawnerTaskPayload;
 
-typedef struct Fn80041238OutputPayload {
-    Fn80041238Snapshot snapshot;
-    Fn80041238Child *child;
-} Fn80041238OutputPayload;
+typedef struct BattleProjectileSpawnerTaskOutputPayload {
+    BattleProjectileSpawnerTaskSnapshot snapshot;
+    BattleProjectileSpawnerTaskChild *child;
+} BattleProjectileSpawnerTaskOutputPayload;
 
-typedef struct Fn80041238Task {
+typedef struct BattleProjectileSpawnerTaskTask {
     char pad0[0x18];
     u8 flags;
     u8 state;
     char pad1A[0x0A];
-    Fn80041238Payload *payload;
-} Fn80041238Task;
+    BattleProjectileSpawnerTaskPayload *payload;
+} BattleProjectileSpawnerTaskTask;
 
-typedef struct Fn80041238Node {
+typedef struct BattleProjectileSpawnerTaskNode {
     char pad0[0x24];
-    Fn80041238OutputPayload *payload;
-} Fn80041238Node;
+    BattleProjectileSpawnerTaskOutputPayload *payload;
+} BattleProjectileSpawnerTaskNode;
 
 typedef struct {
     u32 pad_00;
     u32 count_04;
-} Fn80041664Auxiliary;
+} BattleModelProjectileTaskAuxiliary;
 
-typedef struct Fn80041664State Fn80041664State;
+typedef struct BattleModelProjectileTaskState BattleModelProjectileTaskState;
 typedef struct {
     GuestPtr object_00;
     GuestPtr context_04;
@@ -362,26 +354,26 @@ typedef struct {
     u8 pad_14[2];
     s16 value_16;
     u8 pad_18[4];
-    Vec3 vector_1C;
+    Vec3f vector_1C;
     u32 words_28[3];
-    Vec3 vector_34;
+    Vec3f vector_34;
     u8 pad_40[4];
     u8 output_44;
     u8 pad_45[7];
-    Fn80041664State *state_4C;
+    BattleModelProjectileTaskState *state_4C;
     u32 resource_50;
     int marker_54;
-} Fn80041664Payload;
+} BattleModelProjectileTaskPayload;
 
 typedef struct {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn80041664Payload *payload_24;
-} Fn80041664Task;
+    BattleModelProjectileTaskPayload *payload_24;
+} BattleModelProjectileTaskTask;
 
-typedef struct Fn80041664State {
+typedef struct BattleModelProjectileTaskState {
     s16 frame_00;
     s16 count_02;
     GuestPtr context_04;
@@ -400,11 +392,11 @@ typedef struct Fn80041664State {
     s16 fade_in_36;
     s16 fade_out_38;
     s16 parameter_3A;
-    Vec3 vector_3C;
-    Vec3 initial_48;
-    Vec3 velocity_54;
-    Vec3 word_delta_60;
-    Vec3 vector_delta_6C;
+    Vec3f vector_3C;
+    Vec3f initial_48;
+    Vec3f velocity_54;
+    Vec3f word_delta_60;
+    Vec3f vector_delta_6C;
     s16 vector_start_78;
     s16 vector_count_7A;
     u8 callback_7C[0x18];
@@ -418,7 +410,7 @@ typedef struct Fn80041664State {
     s16 active_reset_A6;
     s16 interval_A8;
     u8 pad_AA[2];
-} Fn80041664State;
+} BattleModelProjectileTaskState;
 
 typedef struct {
     u32 words[10];
@@ -432,9 +424,9 @@ typedef struct {
     GuestPtr owner_04;
     char pad08[0x84];
     GuestPtr table_8C;
-} Fn80041E64Resource;
+} BattleParticleGroupSpawnTwoLevelResource;
 
-typedef struct Fn80041E64Table {
+typedef struct BattleParticleGroupSpawnTwoLevelTable {
     char pad00[6];
     s16 flags_06;
     u32 magic_08;
@@ -461,12 +453,12 @@ typedef struct Fn80041E64Table {
     f32 scale_150;
     f32 lower_154;
     f32 upper_158;
-} Fn80041E64Table;
+} BattleParticleGroupSpawnTwoLevelTable;
 
 typedef struct {
-    Fn80041238Snapshot copy;
-    Fn80041E64Resource *resource_4C;
-} Fn80041E64Object;
+    BattleProjectileSpawnerTaskSnapshot copy;
+    BattleParticleGroupSpawnTwoLevelResource *resource_4C;
+} BattleParticleGroupSpawnTwoLevelObject;
 
 typedef struct {
     char pad00[0x4];
@@ -484,23 +476,23 @@ typedef struct {
     f32 z_34;
     f32 scale_38;
     f32 scale_3C;
-} Fn80041E64Child;
+} BattleParticleGroupSpawnTwoLevelChild;
 
 typedef struct {
-    Fn80041238Snapshot copy;
-    Fn80041E64Child *child_4C;
-} Fn80041E64Payload;
+    BattleProjectileSpawnerTaskSnapshot copy;
+    BattleParticleGroupSpawnTwoLevelChild *child_4C;
+} BattleParticleGroupSpawnTwoLevelPayload;
 
 typedef struct {
     char pad00[0x24];
-    Fn80041E64Payload *payload_24;
-} Fn80041E64Node;
+    BattleParticleGroupSpawnTwoLevelPayload *payload_24;
+} BattleParticleGroupSpawnTwoLevelNode;
 
-typedef enum Fn800422D0Resource {
+typedef enum BattleDriftingSpriteTaskResource {
     FN800422D0_RESOURCE_19729 = 0x19729
-} Fn800422D0Resource;
+} BattleDriftingSpriteTaskResource;
 
-typedef struct Fn800422D0Object {
+typedef struct BattleDriftingSpriteTaskObject {
     char pad0[0x1C];
     f32 value1C;
     f32 value20;
@@ -508,12 +500,12 @@ typedef struct Fn800422D0Object {
     char pad28[0xC];
     f32 value34;
     char pad38[0x2C];
-} Fn800422D0Object;
+} BattleDriftingSpriteTaskObject;
 
-typedef struct Fn800422D0Config {
+typedef struct BattleDriftingSpriteTaskConfig {
     char pad0[0x6];
     s16 resourceFlags06;
-    Fn800422D0Resource resource;
+    BattleDriftingSpriteTaskResource resource;
     char padC[4];
     u32 flags;
     char pad14[6];
@@ -531,9 +523,9 @@ typedef struct Fn800422D0Config {
     s16 value15C;
     char pad15E[2];
     Vec3f vector160;
-} Fn800422D0Config;
+} BattleDriftingSpriteTaskConfig;
 
-typedef struct Fn800422D0State {
+typedef struct BattleDriftingSpriteTaskState {
     s16 current;
     s16 tick;
     GuestPtr angleContext;
@@ -558,9 +550,9 @@ typedef struct Fn800422D0State {
     s16 value40;
     char pad42[2];
     f32 value44;
-} Fn800422D0State;
+} BattleDriftingSpriteTaskState;
 
-typedef struct Fn800422D0Payload {
+typedef struct BattleDriftingSpriteTaskPayload {
     char pad0[0x1C];
     f32 value1C;
     f32 value20;
@@ -568,18 +560,18 @@ typedef struct Fn800422D0Payload {
     char pad28[0xC];
     f32 value34;
     char pad38[0x14];
-    Fn800422D0State *state4C;
+    BattleDriftingSpriteTaskState *state4C;
     u32 resource50;
     s32 resource54;
-} Fn800422D0Payload;
+} BattleDriftingSpriteTaskPayload;
 
-typedef struct Fn800422D0Task {
+typedef struct BattleDriftingSpriteTaskTask {
     char pad0[0x18];
     u8 flags;
     u8 state;
     char pad1A[0xA];
-    Fn800422D0Payload *payload24;
-} Fn800422D0Task;
+    BattleDriftingSpriteTaskPayload *payload24;
+} BattleDriftingSpriteTaskTask;
 
 typedef struct ControlledObject {
     u8 pad_00[0x04];
@@ -599,7 +591,7 @@ typedef struct NestedPayload {
     ControlledObject *object_4C;
 } NestedPayload;
 
-typedef struct Payload_8004281C {
+typedef struct BattleCommandSetCommandTaskPayload {
     u8 pad_00[2];
     s16 argument_02;
     s16 argument_04;
@@ -613,23 +605,23 @@ typedef struct Payload_8004281C {
     s16 countdown_24;
     s16 value_26;
     u8 pad_28[0x04];
-} Payload_8004281C;
+} BattleCommandSetCommandTaskPayload;
 
-typedef struct Task_8004281C {
+typedef struct BattleCommandSetCommandTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Payload_8004281C *payload_24;
-} Task_8004281C;
+    BattleCommandSetCommandTaskPayload *payload_24;
+} BattleCommandSetCommandTaskTask;
 
-typedef struct Snapshot_80042B10 {
+typedef struct BattleParticleBurstEmitterTaskSnapshot {
     u8 pad_00[0x08];
     u32 field_08;
     u8 pad_0C[0x10];
     Vec3f position_1C;
     u8 pad_28[0x24];
-} Snapshot_80042B10;
+} BattleParticleBurstEmitterTaskSnapshot;
 
 typedef struct Emitter {
     s16 current_00;
@@ -640,7 +632,7 @@ typedef struct Emitter {
     Vec3f direction_18;
     u8 mode_24;
     u8 pad_25[3];
-    Fn80041238Record callback_28;
+    BattleProjectileSpawnerTaskRecord callback_28;
     u32 flags_38;
     s16 end_3C;
     s16 child_value_3E;
@@ -662,20 +654,20 @@ typedef struct Emitter {
     s16 blob_tail_18A;
 } Emitter;
 
-typedef struct Payload_80042B10 {
-    Snapshot_80042B10 snapshot_00;
+typedef struct BattleParticleBurstEmitterTaskPayload {
+    BattleParticleBurstEmitterTaskSnapshot snapshot_00;
     Emitter *emitter_4C;
     u32 registered_50;
     s32 status_54;
-} Payload_80042B10;
+} BattleParticleBurstEmitterTaskPayload;
 
-typedef struct Task_80042B10 {
+typedef struct BattleParticleBurstEmitterTaskTask {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Payload_80042B10 *payload_24;
-} Task_80042B10;
+    BattleParticleBurstEmitterTaskPayload *payload_24;
+} BattleParticleBurstEmitterTaskTask;
 
 typedef struct ChildState {
     s16 current_00;
@@ -708,11 +700,11 @@ typedef struct ChildState {
     s16 blob_tail_1D6;
     u8 pad_1D8[4];
     u32 helper_1DC;
-    Fn80041238Record callback_1E0;
+    BattleProjectileSpawnerTaskRecord callback_1E0;
 } ChildState;
 
 typedef struct ChildPayload {
-    Snapshot_80042B10 snapshot_00;
+    BattleParticleBurstEmitterTaskSnapshot snapshot_00;
     ChildState *state_4C;
     u32 resource_50;
     s32 status_54;
@@ -726,7 +718,7 @@ typedef struct ChildTask {
 typedef struct {
     char pad0[0x6];
     s16 flags;
-} Fn8004335CCallback;
+} BattleFallingModelPieceTaskCallback;
 
 typedef struct {
     s16 current;
@@ -760,26 +752,26 @@ typedef struct {
     char padCE[2];
     s32 resourceD0;
     s32 enabledD4;
-    Fn8004335CCallback callbackD8;
-} Fn8004335CState;
+    BattleFallingModelPieceTaskCallback callbackD8;
+} BattleFallingModelPieceTaskState;
 
-typedef struct Fn8004335CPayload Fn8004335CPayload;
+typedef struct BattleFallingModelPieceTaskPayload BattleFallingModelPieceTaskPayload;
 typedef struct {
     char pad0[0x18];
     u8 flags;
     u8 state;
     char pad1A[0xA];
-    struct Fn8004335CPayload *payload;
-} Fn8004335CTask;
+    struct BattleFallingModelPieceTaskPayload *payload;
+} BattleFallingModelPieceTaskTask;
 
-typedef struct Fn8004335CPayload {
+typedef struct BattleFallingModelPieceTaskPayload {
     char pad0[0x20];
     Vec3f vector20;
     char pad2C[0x20];
-    Fn8004335CState *state4C;
+    BattleFallingModelPieceTaskState *state4C;
     s32 resource50;
     s32 resource54;
-} Fn8004335CPayload;
+} BattleFallingModelPieceTaskPayload;
 
 typedef struct {
     char pad0[0x18];
@@ -788,7 +780,7 @@ typedef struct {
     f32 output30;
     f32 output34;
     f32 output38;
-} Fn8004335CObject;
+} BattleFallingModelPieceTaskObject;
 
 typedef struct Particle {
     s16 current;
@@ -822,7 +814,7 @@ typedef struct Particle {
     Callback callback1E0;
 } Particle;
 
-typedef struct Payload_80043730 {
+typedef struct BattleFallingParticleTaskPayload {
     char pad0[8];
     GuestPtr resource8;
     char padC[0x14];
@@ -831,22 +823,22 @@ typedef struct Payload_80043730 {
     Particle *particle;
     s32 handle;
     s32 value;
-} Payload_80043730;
+} BattleFallingParticleTaskPayload;
 
-typedef struct Task_80043730 {
+typedef struct BattleFallingParticleTaskTask {
     char pad0[0x18];
     u8 flags;
     u8 state;
     char pad1A[0xA];
-    Payload_80043730 *payload;
-} Task_80043730;
+    BattleFallingParticleTaskPayload *payload;
+} BattleFallingParticleTaskTask;
 
 typedef struct Object {
     char pad0[0x18];
     Vec3f position18;
 } Object;
 
-typedef struct Resource_80043C24 {
+typedef struct BattleAnimatedSpriteRingTaskResource {
     s16 current;
     u16 pad02;
     GuestPtr context;
@@ -878,28 +870,28 @@ typedef struct Resource_80043C24 {
     f32 variation;
     f32 variation_step;
     Vec3f degrees;
-} Resource_80043C24;
+} BattleAnimatedSpriteRingTaskResource;
 
-typedef struct Payload_80043C24 {
+typedef struct BattleAnimatedSpriteRingTaskPayload {
     char pad0[8];
     GuestPtr owner;
     char pad0c[0x10];
     Vec3f position;
     char pad28[0x24];
-    struct Resource_80043C24 *resource;
+    struct BattleAnimatedSpriteRingTaskResource *resource;
     s32 handle;
     s32 value;
-} Payload_80043C24;
+} BattleAnimatedSpriteRingTaskPayload;
 
-typedef struct Task_80043C24 {
+typedef struct BattleAnimatedSpriteRingTaskTask {
     char pad0[0x18];
     u8 flags;
     u8 state;
     char pad1a[0xA];
-    struct Payload_80043C24 *payload;
-} Task_80043C24;
+    struct BattleAnimatedSpriteRingTaskPayload *payload;
+} BattleAnimatedSpriteRingTaskTask;
 
-typedef struct Resource_80044178 {
+typedef struct BattleRisingSpriteRingTaskResource {
     s16 current;
     char pad2[2];
     GuestPtr transform;
@@ -923,33 +915,33 @@ typedef struct Resource_80044178 {
     f32 y_accel;
     f32 scale;
     f32 variation;
-} Resource_80044178;
+} BattleRisingSpriteRingTaskResource;
 
-typedef struct Payload_80044178 {
+typedef struct BattleRisingSpriteRingTaskPayload {
     char pad0[8];
     GuestPtr owner;
     char pad0c[0x10];
     Vec3f position;
     char pad28[0x24];
-    struct Resource_80044178 *resource;
+    struct BattleRisingSpriteRingTaskResource *resource;
     s32 handle;
     s32 value;
-} Payload_80044178;
+} BattleRisingSpriteRingTaskPayload;
 
-typedef struct Task_80044178 {
+typedef struct BattleRisingSpriteRingTaskTask {
     char pad0[0x18];
     u8 flags;
     u8 state;
     char pad1a[0xA];
-    struct Payload_80044178 *payload;
-} Task_80044178;
+    struct BattleRisingSpriteRingTaskPayload *payload;
+} BattleRisingSpriteRingTaskTask;
 
 typedef struct PayloadObject {
     char pad_00[4];
     u32 limit;
 } PayloadObject;
 
-typedef struct Payload_800445D4 {
+typedef struct BattleDriftingAnimatedSpriteTaskPayload {
     u32 field_00;
     u32 field_04;
     GuestPtr field_08;
@@ -968,15 +960,15 @@ typedef struct Payload_800445D4 {
     void *state;
     u32 handle;
     s32 handle_status;
-} Payload_800445D4;
+} BattleDriftingAnimatedSpriteTaskPayload;
 
-typedef struct Task_800445D4 {
+typedef struct BattleDriftingAnimatedSpriteTaskTask {
     char pad_00[0x18];
     u8 flags;
     u8 state;
     char pad_1a[0xa];
-    Payload_800445D4 *payload;
-} Task_800445D4;
+    BattleDriftingAnimatedSpriteTaskPayload *payload;
+} BattleDriftingAnimatedSpriteTaskTask;
 
 typedef struct ObjectLeaf {
     char pad_00[0x154];
@@ -988,12 +980,12 @@ typedef struct ObjectMid {
     ObjectLeaf *field_4c;
 } ObjectMid;
 
-typedef struct Object_800445D4 {
+typedef struct BattleDriftingAnimatedSpriteTaskObject {
     char pad_00[0x24];
     ObjectMid *field_24;
-} Object_800445D4;
+} BattleDriftingAnimatedSpriteTaskObject;
 
-typedef struct State_800445D4 {
+typedef struct BattleDriftingAnimatedSpriteTaskState {
     s16 current;
     char pad_02[2];
     GuestPtr object;
@@ -1022,9 +1014,9 @@ typedef struct State_800445D4 {
     f32 step;
     s16 frame;
     s16 frame_limit;
-} State_800445D4;
+} BattleDriftingAnimatedSpriteTaskState;
 
-typedef struct Fn80044B24State Fn80044B24State;
+typedef struct BattleAttachedEffectModelTaskState BattleAttachedEffectModelTaskState;
 typedef struct {
     GuestPtr object_00;
     GuestPtr context_04;
@@ -1034,26 +1026,26 @@ typedef struct {
     u8 pad_14[2];
     s16 value_16;
     u8 pad_18[4];
-    Vec3 vector_1C;
+    Vec3f vector_1C;
     u32 words_28[3];
-    Vec3 vector_34;
+    Vec3f vector_34;
     u8 pad_40[4];
     u8 output_44;
     u8 pad_45[7];
-    Fn80044B24State *state_4C;
+    BattleAttachedEffectModelTaskState *state_4C;
     u32 resource_50;
     int marker_54;
-} Fn80044B24Payload;
+} BattleAttachedEffectModelTaskPayload;
 
 typedef struct {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn80044B24Payload *payload_24;
-} Fn80044B24Task;
+    BattleAttachedEffectModelTaskPayload *payload_24;
+} BattleAttachedEffectModelTaskTask;
 
-typedef struct Fn80044B24State {
+typedef struct BattleAttachedEffectModelTaskState {
     s16 frame_00;
     s16 count_02;
     GuestPtr context_04;
@@ -1075,14 +1067,14 @@ typedef struct Fn80044B24State {
     s16 fade_out_3A;
     s16 parameter_3C;
     u8 pad_3E[2];
-    Vec3 vector_40;
-    Vec3 initial_4C;
+    Vec3f vector_40;
+    Vec3f initial_4C;
     u8 transform_58[0x100];
     s16 transform_start_158;
     s16 transform_end_15A;
-    Vec3 velocity_15C;
-    Vec3 word_delta_168;
-    Vec3 vector_delta_174;
+    Vec3f velocity_15C;
+    Vec3f word_delta_168;
+    Vec3f vector_delta_174;
     s16 vector_start_180;
     s16 vector_count_182;
     u8 callback_184[0x0C];
@@ -1101,9 +1093,9 @@ typedef struct Fn80044B24State {
     s16 periodic_1B8;
     u8 pad_1BA[2];
     int lazy_handle_1BC;
-} Fn80044B24State;
+} BattleAttachedEffectModelTaskState;
 
-typedef struct Fn800454A0State Fn800454A0State;
+typedef struct BattleCommandEffectModelTaskState BattleCommandEffectModelTaskState;
 typedef struct {
     GuestPtr object_00;
     GuestPtr context_04;
@@ -1113,26 +1105,26 @@ typedef struct {
     u8 pad_14[2];
     s16 value_16;
     u8 pad_18[4];
-    Vec3 vector_1C;
+    Vec3f vector_1C;
     u32 words_28[3];
-    Vec3 vector_34;
+    Vec3f vector_34;
     u8 pad_40[4];
     u8 output_44;
     u8 pad_45[7];
-    Fn800454A0State *state_4C;
+    BattleCommandEffectModelTaskState *state_4C;
     u32 resource_50;
     int marker_54;
-} Fn800454A0Payload;
+} BattleCommandEffectModelTaskPayload;
 
 typedef struct {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Fn800454A0Payload *payload_24;
-} Fn800454A0Task;
+    BattleCommandEffectModelTaskPayload *payload_24;
+} BattleCommandEffectModelTaskTask;
 
-typedef struct Fn800454A0State {
+typedef struct BattleCommandEffectModelTaskState {
     s16 frame_00;
     s16 count_02;
     GuestPtr context_04;
@@ -1152,18 +1144,18 @@ typedef struct Fn800454A0State {
     s16 fade_in_36;
     s16 fade_out_38;
     s16 parameter_3A;
-    Vec3 vector_3C;
-    Vec3 initial_48;
+    Vec3f vector_3C;
+    Vec3f initial_48;
     u8 transform_54[0x100];
     s16 transform_start_154;
     s16 transform_end_156;
-    Vec3 velocity_158;
-    Vec3 word_delta_164;
-    Vec3 vector_delta_170;
+    Vec3f velocity_158;
+    Vec3f word_delta_164;
+    Vec3f vector_delta_170;
     s16 vector_start_17C;
     s16 vector_count_17E;
     u8 callback_180[0x0C];
-    Vec3 second_delta_18C;
+    Vec3f second_delta_18C;
     s16 second_start_198;
     s16 second_count_19A;
     s16 pair_19C[2];
@@ -1178,7 +1170,7 @@ typedef struct Fn800454A0State {
     s16 special_value_1BE;
     s16 active_end_1C0;
     s16 active_reset_1C2;
-} Fn800454A0State;
+} BattleCommandEffectModelTaskState;
 
 typedef struct {
     u8 pad_000[0x154];
@@ -1195,9 +1187,9 @@ typedef struct {
     void *nested_10;
     u8 pad_14[0x10];
     OwnerPayload *payload_24;
-} Owner_80045CD8;
+} BattleConfiguredEffectModelTaskOwner;
 
-typedef struct Fn80059D6CState Fn80059D6CState;
+typedef struct BattleAttachedEffectTaskState BattleAttachedEffectTaskState;
 typedef struct {
     GuestPtr object_00;
     GuestPtr context_04;
@@ -1207,26 +1199,26 @@ typedef struct {
     u8 pad_14[2];
     s16 value_16;
     u8 pad_18[4];
-    Vec3 vector_1C;
+    Vec3f vector_1C;
     u32 words_28[3];
-    Vec3 vector_34;
+    Vec3f vector_34;
     u8 pad_40[4];
     u8 output_44;
     u8 pad_45[7];
-    Fn80059D6CState *state_4C;
+    BattleAttachedEffectTaskState *state_4C;
     u32 resource_50;
     int marker_54;
-} Payload_80045CD8;
+} BattleConfiguredEffectModelTaskPayload;
 
 typedef struct {
     u8 pad_00[0x18];
     u8 flags_18;
     u8 state_19;
     u8 pad_1A[0x0A];
-    Payload_80045CD8 *payload_24;
-} Task_80045CD8;
+    BattleConfiguredEffectModelTaskPayload *payload_24;
+} BattleConfiguredEffectModelTaskTask;
 
-typedef struct Fn80059D6CState {
+typedef struct BattleAttachedEffectTaskState {
     s16 frame_00;
     s16 gate_count_02;
     GuestPtr owner_04;
@@ -1237,21 +1229,21 @@ typedef struct Fn80059D6CState {
     float phase_14;
     s16 vector_count_18;
     s16 second_count_1A;
-    Vec3 current_1C;
+    Vec3f current_1C;
     GuestPtr handle_28;
     u8 auxiliary_snapshot_2C[0x0C];
     u32 reset_38;
     u8 pad_3C[4];
     float phase_step_40;
     float reset_value_44;
-    Vec3 previous_48;
-    Vec3 working_54;
+    Vec3f previous_48;
+    Vec3f working_54;
     u8 pad_60[4];
     int latch_64;
     GuestPtr config_68;
-} Fn80059D6CState;
+} BattleAttachedEffectTaskState;
 
-typedef struct Fn80059D6CConfig {
+typedef struct BattleAttachedEffectTaskConfig {
     u8 pad_000[0x10];
     u32 flags_010;
     s16 start_014;
@@ -1260,18 +1252,18 @@ typedef struct Fn80059D6CConfig {
     s16 fade_in_01A;
     s16 fade_out_01C;
     s16 parameter_01E;
-    Vec3 base_020;
-    Vec3 initial_02C;
+    Vec3f base_020;
+    Vec3f initial_02C;
     u8 transform_038[0x100];
     s16 transform_start_138;
     s16 transform_end_13A;
-    Vec3 velocity_13C;
-    Vec3 word_delta_148;
-    Vec3 vector_delta_154;
+    Vec3f velocity_13C;
+    Vec3f word_delta_148;
+    Vec3f vector_delta_154;
     s16 vector_start_160;
     s16 vector_count_162;
-    Vec3 initial_vector_164;
-    Vec3 second_delta_170;
+    Vec3f initial_vector_164;
+    Vec3f second_delta_170;
     s16 second_start_17C;
     s16 second_count_17E;
     s16 pair_180[2];
@@ -1281,17 +1273,17 @@ typedef struct Fn80059D6CConfig {
     s16 render_value_18C;
     s16 active_end_18E;
     s16 active_reset_190;
-} Fn80059D6CConfig;
+} BattleAttachedEffectTaskConfig;
 
-_Static_assert(__builtin_offsetof(Fn800400D8Inner, field_154) == 0x154, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn800400D8Mid, field_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn800400D8Obj, field_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(Fn80040150Mid, field_2C) == 0x2C, "the rotation word is retail +0x2C");
-_Static_assert(__builtin_offsetof(Fn80040150Mid, field_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn80040150Obj, field_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(sizeof(Fn80040508Inner) == 0x1F0, "the particle keeps its retail 0x1F0 bytes");
-_Static_assert(__builtin_offsetof(Fn80040508Payload, inner_4C) == 0x50, "the particle is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn80040508Node, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleEffectAttachmentMatrixFreeInner, field_154) == 0x154, "the battle state keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleEffectAttachmentMatrixFreeMid, field_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleEffectAttachmentMatrixFreeObj, field_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleEffectAttachmentMatrixCreateMid, field_2C) == 0x2C, "the rotation word is retail +0x2C");
+_Static_assert(__builtin_offsetof(BattleEffectAttachmentMatrixCreateMid, field_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleEffectAttachmentMatrixCreateObj, field_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(sizeof(BattleParticleSpawnTrailingCopyInner) == 0x1F0, "the particle keeps its retail 0x1F0 bytes");
+_Static_assert(__builtin_offsetof(BattleParticleSpawnTrailingCopyPayload, inner_4C) == 0x50, "the particle is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleParticleSpawnTrailingCopyNode, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
 _Static_assert(__builtin_offsetof(EffectPacket, count) == 0x34, "battle_draw_camera_facing_quad's packet: count at +0x34");
 _Static_assert(__builtin_offsetof(Payload, position) == 0x1C, "retail +0x1C of the model reference");
 _Static_assert(__builtin_offsetof(Payload, resource) == 0x50, "the work record is the battle object's host pointer at +0x50");
@@ -1302,122 +1294,122 @@ _Static_assert(sizeof(Resource) == 0x184, "the work record is 0x184 retail bytes
 _Static_assert(__builtin_offsetof(Task, payload) == 0x28, "slot 0 of the host task header (task.h)");
 _Static_assert(sizeof(State) == 0x38, "the work record is 0x38 retail bytes");
 _Static_assert(__builtin_offsetof(State, config) == 0x34, "the work record keeps retail offsets");
-_Static_assert(__builtin_offsetof(Payload_80040AA0, state) == 0x50, "the work record is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Payload_80040AA0, model) == 0x58, "the retail tail is at host +0x58");
-_Static_assert(__builtin_offsetof(struct Task_80040AA0, payload) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(Fn80040DC4Payload, position) == 0x1C, "the model reference keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn80040DC4Payload, scale) == 0x34, "retail +0x34");
-_Static_assert(__builtin_offsetof(Fn80040DC4Payload, resource) == 0x50, "the work record is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn80040DC4Payload, field50) == 0x58, "the retail tail is at host +0x58");
-_Static_assert(sizeof(Fn80040DC4Resource) == 0x38, "the work record is 0x38 retail bytes (battle_homing_projectile_emitter_task)");
-_Static_assert(__builtin_offsetof(Fn80040DC4Resource, position) == 0x18, "the work record keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn80040DC4Task, payload) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(sizeof(Fn80041238Resource) == 0x8C, "the work record is 0x8C retail bytes");
-_Static_assert(__builtin_offsetof(Fn80041238Resource, record) == 0x10, "the work record keeps retail offsets");
-_Static_assert(sizeof(Fn80041238Child) == 0xAC, "the projectile record is 0xAC retail bytes");
-_Static_assert(__builtin_offsetof(Fn80041238Child, record) == 0x1C, "the projectile record keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn80041238Payload, resource) == 0x50, "the work record is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn80041238Payload, handle) == 0x58, "the retail tail is at host +0x58");
-_Static_assert(__builtin_offsetof(Fn80041238OutputPayload, child) == 0x50, "the projectile record is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn80041238Task, payload) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(Fn80041238Node, payload) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(Fn80041664Payload, vector_1C) == 0x1C, "the model reference keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn80041664Payload, output_44) == 0x44, "retail +0x44");
-_Static_assert(__builtin_offsetof(Fn80041664Payload, state_4C) == 0x50, "the record is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn80041664Payload, resource_50) == 0x58, "the retail tail is at host +0x58");
-_Static_assert(__builtin_offsetof(Fn80041664Task, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(struct Fn80041664State, resource_24) == 0x24, "the record keeps retail offsets");
-_Static_assert(__builtin_offsetof(struct Fn80041664State, callback_7C) == 0x7C, "retail +0x7C");
-_Static_assert(sizeof(struct Fn80041664State) == 0xAC, "the record is 0xAC retail bytes");
-_Static_assert(__builtin_offsetof(Fn80041E64Child, scale_3C) == 0x3C && sizeof(Fn80041E64Child) <= 0x48,
+_Static_assert(__builtin_offsetof(BattleHomingProjectileEmitterTaskPayload, state) == 0x50, "the work record is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleHomingProjectileEmitterTaskPayload, model) == 0x58, "the retail tail is at host +0x58");
+_Static_assert(__builtin_offsetof(struct BattleHomingProjectileEmitterTaskTask, payload) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleHomingProjectileSpriteTaskPayload, position) == 0x1C, "the model reference keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleHomingProjectileSpriteTaskPayload, scale) == 0x34, "retail +0x34");
+_Static_assert(__builtin_offsetof(BattleHomingProjectileSpriteTaskPayload, resource) == 0x50, "the work record is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleHomingProjectileSpriteTaskPayload, field50) == 0x58, "the retail tail is at host +0x58");
+_Static_assert(sizeof(BattleHomingProjectileSpriteTaskResource) == 0x38, "the work record is 0x38 retail bytes (battle_homing_projectile_emitter_task)");
+_Static_assert(__builtin_offsetof(BattleHomingProjectileSpriteTaskResource, position) == 0x18, "the work record keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleHomingProjectileSpriteTaskTask, payload) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(sizeof(BattleProjectileSpawnerTaskResource) == 0x8C, "the work record is 0x8C retail bytes");
+_Static_assert(__builtin_offsetof(BattleProjectileSpawnerTaskResource, record) == 0x10, "the work record keeps retail offsets");
+_Static_assert(sizeof(BattleProjectileSpawnerTaskChild) == 0xAC, "the projectile record is 0xAC retail bytes");
+_Static_assert(__builtin_offsetof(BattleProjectileSpawnerTaskChild, record) == 0x1C, "the projectile record keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleProjectileSpawnerTaskPayload, resource) == 0x50, "the work record is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleProjectileSpawnerTaskPayload, handle) == 0x58, "the retail tail is at host +0x58");
+_Static_assert(__builtin_offsetof(BattleProjectileSpawnerTaskOutputPayload, child) == 0x50, "the projectile record is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleProjectileSpawnerTaskTask, payload) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleProjectileSpawnerTaskNode, payload) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleModelProjectileTaskPayload, vector_1C) == 0x1C, "the model reference keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleModelProjectileTaskPayload, output_44) == 0x44, "retail +0x44");
+_Static_assert(__builtin_offsetof(BattleModelProjectileTaskPayload, state_4C) == 0x50, "the record is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleModelProjectileTaskPayload, resource_50) == 0x58, "the retail tail is at host +0x58");
+_Static_assert(__builtin_offsetof(BattleModelProjectileTaskTask, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(struct BattleModelProjectileTaskState, resource_24) == 0x24, "the record keeps retail offsets");
+_Static_assert(__builtin_offsetof(struct BattleModelProjectileTaskState, callback_7C) == 0x7C, "retail +0x7C");
+_Static_assert(sizeof(struct BattleModelProjectileTaskState) == 0xAC, "the record is 0xAC retail bytes");
+_Static_assert(__builtin_offsetof(BattleParticleGroupSpawnTwoLevelChild, scale_3C) == 0x3C && sizeof(BattleParticleGroupSpawnTwoLevelChild) <= 0x48,
                "the child keeps its retail offsets within its 0x48 bytes");
-_Static_assert(__builtin_offsetof(Fn80041E64Resource, table_8C) == 0x8C, "the table is retail +0x8C");
-_Static_assert(__builtin_offsetof(Fn80041E64Payload, child_4C) == __builtin_offsetof(BattleObject, state_50),
+_Static_assert(__builtin_offsetof(BattleParticleGroupSpawnTwoLevelResource, table_8C) == 0x8C, "the table is retail +0x8C");
+_Static_assert(__builtin_offsetof(BattleParticleGroupSpawnTwoLevelPayload, child_4C) == __builtin_offsetof(BattleObject, state),
                "the child pointer is where a battle object's state is");
-_Static_assert(__builtin_offsetof(Fn80041E64Node, payload_24) == __builtin_offsetof(SkiesTask, slots),
+_Static_assert(__builtin_offsetof(BattleParticleGroupSpawnTwoLevelNode, payload_24) == __builtin_offsetof(SkiesTask, slots),
                "a child task's slot 0 is at host +0x28");
-_Static_assert(sizeof(Fn800422D0State) == 0x48, "the work record is 0x48 retail bytes");
-_Static_assert(__builtin_offsetof(Fn800422D0State, config20) == 0x20, "the work record keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn800422D0Payload, state4C) == 0x50, "the work record is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn800422D0Payload, resource50) == 0x58, "the retail tail is at host +0x58");
-_Static_assert(__builtin_offsetof(Fn800422D0Task, payload24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(sizeof(Payload_8004281C) == 0x2C, "battle_command_set_command_start allocates the payload at 0x2C retail bytes");
+_Static_assert(sizeof(BattleDriftingSpriteTaskState) == 0x48, "the work record is 0x48 retail bytes");
+_Static_assert(__builtin_offsetof(BattleDriftingSpriteTaskState, config20) == 0x20, "the work record keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleDriftingSpriteTaskPayload, state4C) == 0x50, "the work record is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleDriftingSpriteTaskPayload, resource50) == 0x58, "the retail tail is at host +0x58");
+_Static_assert(__builtin_offsetof(BattleDriftingSpriteTaskTask, payload24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(sizeof(BattleCommandSetCommandTaskPayload) == 0x2C, "battle_command_set_command_start allocates the payload at 0x2C retail bytes");
 _Static_assert(__builtin_offsetof(ControlledObject, flags_EC) == 0xEC, "the battle state keeps retail layout");
 _Static_assert(__builtin_offsetof(NestedPayload, object_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Task_8004281C, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(sizeof(Snapshot_80042B10) == 0x4C, "the model snapshot keeps retail layout");
-_Static_assert(__builtin_offsetof(Payload_80042B10, emitter_4C) == 0x50, "the emitter is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Payload_80042B10, registered_50) == 0x58, "the retail tail is at host +0x58");
+_Static_assert(__builtin_offsetof(BattleCommandSetCommandTaskTask, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(sizeof(BattleParticleBurstEmitterTaskSnapshot) == 0x4C, "the model snapshot keeps retail layout");
+_Static_assert(__builtin_offsetof(BattleParticleBurstEmitterTaskPayload, emitter_4C) == 0x50, "the emitter is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleParticleBurstEmitterTaskPayload, registered_50) == 0x58, "the retail tail is at host +0x58");
 _Static_assert(__builtin_offsetof(ChildPayload, resource_50) == 0x58, "the retail tail is at host +0x58");
 _Static_assert(__builtin_offsetof(Emitter, position_0C) == 0x0C, "the emitter keeps retail offsets");
 _Static_assert(sizeof(Emitter) == 0x18C, "the emitter is 0x18C retail bytes");
 _Static_assert(sizeof(ChildState) == 0x1F0, "the particle is allocated at 0x1F0 retail bytes");
-_Static_assert(__builtin_offsetof(Task_80042B10, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleParticleBurstEmitterTaskTask, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
 _Static_assert(__builtin_offsetof(ChildTask, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(sizeof(Fn8004335CState) == 0xE0, "the work record is 0xE0 retail bytes");
-_Static_assert(__builtin_offsetof(Fn8004335CState, object50) == 0x50, "the work record keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn8004335CState, resourceD0) == 0xD0, "retail +0xD0");
-_Static_assert(__builtin_offsetof(Fn8004335CPayload, state4C) == 0x50, "the work record is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn8004335CPayload, resource50) == 0x58, "the retail tail is at host +0x58");
-_Static_assert(__builtin_offsetof(Fn8004335CTask, payload) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(sizeof(BattleFallingModelPieceTaskState) == 0xE0, "the work record is 0xE0 retail bytes");
+_Static_assert(__builtin_offsetof(BattleFallingModelPieceTaskState, object50) == 0x50, "the work record keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleFallingModelPieceTaskState, resourceD0) == 0xD0, "retail +0xD0");
+_Static_assert(__builtin_offsetof(BattleFallingModelPieceTaskPayload, state4C) == 0x50, "the work record is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleFallingModelPieceTaskPayload, resource50) == 0x58, "the retail tail is at host +0x58");
+_Static_assert(__builtin_offsetof(BattleFallingModelPieceTaskTask, payload) == 0x28, "slot 0 of the host task header (task.h)");
 _Static_assert(__builtin_offsetof(Particle, object58) == 0x58, "the particle keeps retail offsets");
 _Static_assert(__builtin_offsetof(Particle, first1D4) == 0x1D4, "retail +0x1D4");
 _Static_assert(sizeof(Particle) == 0x1E8, "the particle is 0x1E8 retail bytes");
-_Static_assert(__builtin_offsetof(Payload_80043730, vector20) == 0x20, "retail +0x20 of the model reference");
-_Static_assert(__builtin_offsetof(Payload_80043730, particle) == 0x50, "the particle is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Payload_80043730, handle) == 0x58, "the retail tail is at host +0x58");
-_Static_assert(__builtin_offsetof(Task_80043730, payload) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(Payload_80043C24, position) == 0x1C, "retail +0x1C of the model reference");
-_Static_assert(__builtin_offsetof(Payload_80043C24, resource) == 0x50, "the work record is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Payload_80043C24, handle) == 0x58, "the retail tail is at host +0x58");
-_Static_assert(__builtin_offsetof(Resource_80043C24, handle) == 0x2C, "the work record keeps retail offsets");
-_Static_assert(__builtin_offsetof(Resource_80043C24, position) == 0x40, "retail +0x40");
-_Static_assert(sizeof(Resource_80043C24) == 0x7C, "the work record is 0x7C retail bytes");
-_Static_assert(__builtin_offsetof(Task_80043C24, payload) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(Payload_80044178, position) == 0x1C, "retail +0x1C of the model reference");
-_Static_assert(__builtin_offsetof(Payload_80044178, resource) == 0x50, "the work record is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Payload_80044178, handle) == 0x58, "the retail tail is at host +0x58");
-_Static_assert(__builtin_offsetof(Resource_80044178, handle) == 0x18, "the work record keeps retail offsets");
-_Static_assert(__builtin_offsetof(Resource_80044178, position) == 0x2C, "retail +0x2C");
-_Static_assert(sizeof(Resource_80044178) == 0x54, "the work record is 0x54 retail bytes");
-_Static_assert(__builtin_offsetof(Task_80044178, payload) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(Payload_800445D4, position) == 0x1C, "the model reference keeps retail offsets");
-_Static_assert(__builtin_offsetof(Payload_800445D4, scale) == 0x34, "retail +0x34");
-_Static_assert(__builtin_offsetof(Payload_800445D4, state) == 0x50, "the work record is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Payload_800445D4, handle) == 0x58, "the retail tail is at host +0x58");
-_Static_assert(__builtin_offsetof(Task_800445D4, payload) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleFallingParticleTaskPayload, vector20) == 0x20, "retail +0x20 of the model reference");
+_Static_assert(__builtin_offsetof(BattleFallingParticleTaskPayload, particle) == 0x50, "the particle is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleFallingParticleTaskPayload, handle) == 0x58, "the retail tail is at host +0x58");
+_Static_assert(__builtin_offsetof(BattleFallingParticleTaskTask, payload) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleAnimatedSpriteRingTaskPayload, position) == 0x1C, "retail +0x1C of the model reference");
+_Static_assert(__builtin_offsetof(BattleAnimatedSpriteRingTaskPayload, resource) == 0x50, "the work record is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleAnimatedSpriteRingTaskPayload, handle) == 0x58, "the retail tail is at host +0x58");
+_Static_assert(__builtin_offsetof(BattleAnimatedSpriteRingTaskResource, handle) == 0x2C, "the work record keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleAnimatedSpriteRingTaskResource, position) == 0x40, "retail +0x40");
+_Static_assert(sizeof(BattleAnimatedSpriteRingTaskResource) == 0x7C, "the work record is 0x7C retail bytes");
+_Static_assert(__builtin_offsetof(BattleAnimatedSpriteRingTaskTask, payload) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleRisingSpriteRingTaskPayload, position) == 0x1C, "retail +0x1C of the model reference");
+_Static_assert(__builtin_offsetof(BattleRisingSpriteRingTaskPayload, resource) == 0x50, "the work record is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleRisingSpriteRingTaskPayload, handle) == 0x58, "the retail tail is at host +0x58");
+_Static_assert(__builtin_offsetof(BattleRisingSpriteRingTaskResource, handle) == 0x18, "the work record keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleRisingSpriteRingTaskResource, position) == 0x2C, "retail +0x2C");
+_Static_assert(sizeof(BattleRisingSpriteRingTaskResource) == 0x54, "the work record is 0x54 retail bytes");
+_Static_assert(__builtin_offsetof(BattleRisingSpriteRingTaskTask, payload) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleDriftingAnimatedSpriteTaskPayload, position) == 0x1C, "the model reference keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleDriftingAnimatedSpriteTaskPayload, scale) == 0x34, "retail +0x34");
+_Static_assert(__builtin_offsetof(BattleDriftingAnimatedSpriteTaskPayload, state) == 0x50, "the work record is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleDriftingAnimatedSpriteTaskPayload, handle) == 0x58, "the retail tail is at host +0x58");
+_Static_assert(__builtin_offsetof(BattleDriftingAnimatedSpriteTaskTask, payload) == 0x28, "slot 0 of the host task header (task.h)");
 _Static_assert(__builtin_offsetof(ObjectMid, field_4c) == 0x50, "the state is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(State_800445D4, resource) == 0x28, "the work record keeps retail offsets");
-_Static_assert(__builtin_offsetof(State_800445D4, position) == 0x3C, "retail +0x3C");
-_Static_assert(sizeof(State_800445D4) == 0x6C, "the work record is 0x6C retail bytes");
-_Static_assert(__builtin_offsetof(Fn80044B24Payload, vector_1C) == 0x1C, "the model reference keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn80044B24Payload, output_44) == 0x44, "retail +0x44");
-_Static_assert(__builtin_offsetof(Fn80044B24Payload, state_4C) == 0x50, "the record is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn80044B24Payload, resource_50) == 0x58, "the retail tail is at host +0x58");
-_Static_assert(__builtin_offsetof(Fn80044B24Task, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(struct Fn80044B24State, resource_24) == 0x24, "the record keeps retail offsets");
-_Static_assert(__builtin_offsetof(struct Fn80044B24State, transform_58) == 0x58, "retail +0x58");
-_Static_assert(__builtin_offsetof(struct Fn80044B24State, special_parameters_1A0) == 0x1A0, "retail +0x1A0");
-_Static_assert(sizeof(struct Fn80044B24State) == 0x1C0, "the record is 0x1C0 retail bytes");
-_Static_assert(__builtin_offsetof(Fn800454A0Payload, vector_1C) == 0x1C, "the model reference keeps retail offsets");
-_Static_assert(__builtin_offsetof(Fn800454A0Payload, output_44) == 0x44, "retail +0x44");
-_Static_assert(__builtin_offsetof(Fn800454A0Payload, state_4C) == 0x50, "the record is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Fn800454A0Payload, resource_50) == 0x58, "the retail tail is at host +0x58");
-_Static_assert(__builtin_offsetof(Fn800454A0Task, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(struct Fn800454A0State, callback_1C) == 0x1C, "the record keeps retail offsets (battle_command_start_effect_task copies the params here)");
-_Static_assert(__builtin_offsetof(struct Fn800454A0State, transform_54) == 0x54, "retail +0x54");
-_Static_assert(__builtin_offsetof(struct Fn800454A0State, special_parameters_1AC) == 0x1AC, "retail +0x1AC");
-_Static_assert(sizeof(struct Fn800454A0State) == 0x1C4, "the record is 0x1C4 retail bytes (battle_command_start_effect_task)");
-_Static_assert(__builtin_offsetof(Payload_80045CD8, vector_1C) == 0x1C, "the model reference keeps retail offsets");
-_Static_assert(__builtin_offsetof(Payload_80045CD8, state_4C) == 0x50, "the record is the battle object's host pointer at +0x50");
-_Static_assert(__builtin_offsetof(Payload_80045CD8, resource_50) == 0x58, "the retail tail is at host +0x58");
-_Static_assert(__builtin_offsetof(Task_80045CD8, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
-_Static_assert(__builtin_offsetof(Owner_80045CD8, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleDriftingAnimatedSpriteTaskState, resource) == 0x28, "the work record keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleDriftingAnimatedSpriteTaskState, position) == 0x3C, "retail +0x3C");
+_Static_assert(sizeof(BattleDriftingAnimatedSpriteTaskState) == 0x6C, "the work record is 0x6C retail bytes");
+_Static_assert(__builtin_offsetof(BattleAttachedEffectModelTaskPayload, vector_1C) == 0x1C, "the model reference keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleAttachedEffectModelTaskPayload, output_44) == 0x44, "retail +0x44");
+_Static_assert(__builtin_offsetof(BattleAttachedEffectModelTaskPayload, state_4C) == 0x50, "the record is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleAttachedEffectModelTaskPayload, resource_50) == 0x58, "the retail tail is at host +0x58");
+_Static_assert(__builtin_offsetof(BattleAttachedEffectModelTaskTask, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(struct BattleAttachedEffectModelTaskState, resource_24) == 0x24, "the record keeps retail offsets");
+_Static_assert(__builtin_offsetof(struct BattleAttachedEffectModelTaskState, transform_58) == 0x58, "retail +0x58");
+_Static_assert(__builtin_offsetof(struct BattleAttachedEffectModelTaskState, special_parameters_1A0) == 0x1A0, "retail +0x1A0");
+_Static_assert(sizeof(struct BattleAttachedEffectModelTaskState) == 0x1C0, "the record is 0x1C0 retail bytes");
+_Static_assert(__builtin_offsetof(BattleCommandEffectModelTaskPayload, vector_1C) == 0x1C, "the model reference keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleCommandEffectModelTaskPayload, output_44) == 0x44, "retail +0x44");
+_Static_assert(__builtin_offsetof(BattleCommandEffectModelTaskPayload, state_4C) == 0x50, "the record is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleCommandEffectModelTaskPayload, resource_50) == 0x58, "the retail tail is at host +0x58");
+_Static_assert(__builtin_offsetof(BattleCommandEffectModelTaskTask, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(struct BattleCommandEffectModelTaskState, callback_1C) == 0x1C, "the record keeps retail offsets (battle_command_start_effect_task copies the params here)");
+_Static_assert(__builtin_offsetof(struct BattleCommandEffectModelTaskState, transform_54) == 0x54, "retail +0x54");
+_Static_assert(__builtin_offsetof(struct BattleCommandEffectModelTaskState, special_parameters_1AC) == 0x1AC, "retail +0x1AC");
+_Static_assert(sizeof(struct BattleCommandEffectModelTaskState) == 0x1C4, "the record is 0x1C4 retail bytes (battle_command_start_effect_task)");
+_Static_assert(__builtin_offsetof(BattleConfiguredEffectModelTaskPayload, vector_1C) == 0x1C, "the model reference keeps retail offsets");
+_Static_assert(__builtin_offsetof(BattleConfiguredEffectModelTaskPayload, state_4C) == 0x50, "the record is the battle object's host pointer at +0x50");
+_Static_assert(__builtin_offsetof(BattleConfiguredEffectModelTaskPayload, resource_50) == 0x58, "the retail tail is at host +0x58");
+_Static_assert(__builtin_offsetof(BattleConfiguredEffectModelTaskTask, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
+_Static_assert(__builtin_offsetof(BattleConfiguredEffectModelTaskOwner, payload_24) == 0x28, "slot 0 of the host task header (task.h)");
 _Static_assert(__builtin_offsetof(OwnerPayload, state_4C) == 0x50, "the state is the battle object's host pointer at +0x50");
 _Static_assert(__builtin_offsetof(OwnerState, resource_154) == 0x154, "the battle state keeps retail offsets");
-_Static_assert(__builtin_offsetof(struct Fn80059D6CState, auxiliary_snapshot_2C) == 0x2C, "the record keeps retail offsets");
-_Static_assert(__builtin_offsetof(struct Fn80059D6CState, previous_48) == 0x48, "retail +0x48");
-_Static_assert(sizeof(struct Fn80059D6CState) == 0x6C, "the record is 0x6C retail bytes");
+_Static_assert(__builtin_offsetof(struct BattleAttachedEffectTaskState, auxiliary_snapshot_2C) == 0x2C, "the record keeps retail offsets");
+_Static_assert(__builtin_offsetof(struct BattleAttachedEffectTaskState, previous_48) == 0x48, "retail +0x48");
+_Static_assert(sizeof(struct BattleAttachedEffectTaskState) == 0x6C, "the record is 0x6C retail bytes");
 
 extern BattleGlobals battle_state;
 extern int battle_projectile_saved_mode;
@@ -1427,9 +1419,9 @@ extern void battle_camera_copy_eye(Vec3f *);
 extern int battle_point_xz_within_67_5(void *vector);
 extern void battle_character_pop_draw_context(void);
 extern void battle_character_finish_history_entry(ControlledObject *object);
-extern void battle_character_last_node_position(Fn80040150Obj *obj, Vec3f *out);
+extern void battle_character_last_node_position(BattleEffectAttachmentMatrixCreateObj *obj, Vec3f *out);
 extern int battle_character_partner_property(void *context, int mode);
-extern void battle_object_copy_registry_position(Task_80040AA0 *, Vec3 *);
+extern void battle_object_copy_registry_position(BattleHomingProjectileEmitterTaskTask *, Vec3f *);
 extern SkiesTask *battle_character_resolve_partner(SkiesTask *owner);
 extern void battle_character_aim_at_last_node(void *source, void *destination, void *context);
 extern void battle_character_transform_point(Vec3f *source, Vec3f *destination, void *context);
@@ -1437,24 +1429,24 @@ extern void battle_actor_transform_point_by_record(Vec3f *source, Vec3f *destina
 extern void battle_object_local_to_world(Vec3f *, Vec3f *, void *);
 extern void battle_actor_effective_mode(SkiesTask *owner, s16 *argument_02, s16 *argument_04);
 extern void battle_object_prepare_update(SkiesTask *owner, s16 argument_02, s16 argument_04, s32 helper_flag);
-extern void battle_effect_set_draw_mask(int enabled, Fn80044B24Task *task);
+extern void battle_effect_set_draw_mask(int enabled, BattleAttachedEffectModelTaskTask *task);
 extern void battle_object_bind_texture_list(void *);
-extern void battle_effect_draw_quad(int special, Fn80044B24Payload *payload, s16 computed, float progress, void *value, s16 render_value, int mode);
+extern void battle_effect_draw_quad(int special, BattleAttachedEffectModelTaskPayload *payload, s16 computed, float progress, void *value, s16 render_value, int mode);
 extern void battle_draw_record_init_constants(u32 *);
 extern void battle_draw_camera_facing_quad(EffectPacket *, s16, void *, int);
-extern void battle_model_reference_draw_blended(Fn80041664Payload *, int, void *, void *, void *, float);
-extern void battle_model_reference_draw_attached(Payload_80045CD8 *, int, void *, void *, void *, int, float);
-extern void battle_model_reference_draw_with_motion(Fn80041664Payload *, int, void *, void *, void *, float);
+extern void battle_model_reference_draw_blended(BattleModelProjectileTaskPayload *, int, void *, void *, void *, float);
+extern void battle_model_reference_draw_attached(BattleConfiguredEffectModelTaskPayload *, int, void *, void *, void *, int, float);
+extern void battle_model_reference_draw_with_motion(BattleModelProjectileTaskPayload *, int, void *, void *, void *, float);
 extern int battle_render_get_secondary_mode(void);
 extern void battle_render_set_secondary_mode(int value);
 extern int battle_command_task_abort_check(void *object, u8 *state);
-extern Fn80040508Node *battle_task_node_create_counted(void (*callback)(void));
+extern BattleParticleSpawnTrailingCopyNode *battle_task_node_create_counted(void (*callback)(void));
 extern void battle_fragments_draw(f32 amount, f32 *value);
-extern void battle_shatter_spawn_task(Fn80044B24Payload *payload, void *value, float amount, s16 frame, void *parameters, s16 value_a, s16 value_b, int special, void *callback, float progress);
-extern void battle_trail_task_spawn_from_record(Fn80041664Task *task);
-extern void battle_trail_task_spawn_from_record_fields(Fn80044B24Task *task);
+extern void battle_shatter_spawn_task(BattleAttachedEffectModelTaskPayload *payload, void *value, float amount, s16 frame, void *parameters, s16 value_a, s16 value_b, int special, void *callback, float progress);
+extern void battle_trail_task_spawn_from_record(BattleModelProjectileTaskTask *task);
+extern void battle_trail_task_spawn_from_record_fields(BattleAttachedEffectModelTaskTask *task);
 extern void battle_bouncing_debris_task(void *task);
-extern void battle_vector_subtract(Vec3 *, Vec3 *, Vec3 *);
+extern void battle_vector_subtract(Vec3f *, Vec3f *, Vec3f *);
 extern void battle_point_transform_optional(Vec3f *, Vec3f *, void *);
 extern void battle_camera_offset_from_two_points(void *object, Vec3f *first, Vec3f *second, f32 value10, f32 value14);
 extern void vector_z_rotate_by_mode(Vec3f *, s8, f32, f32, f32);
@@ -1465,10 +1457,10 @@ extern int battle_mld_file_id_release(int value);
 extern int battle_mld_add_reference(int value);
 extern void battle_vector_add(void *, void *);
 extern void battle_vector_copy(Vec3f *, Vec3f *);
-extern void direction_angles_from_a_to_b(void *context, Vec3 *previous, Vec3 *current);
-extern void battle_vector_normalise(Vec3 *);
+extern void direction_angles_from_a_to_b(void *context, Vec3f *previous, Vec3f *current);
+extern void battle_vector_normalise(Vec3f *);
 extern void battle_object_operation_return_one(void *object, void *destination);
-extern void battle_motion_matrix_remove_by_node(void *arg0, void *arg1, u16 arg2);
+extern void battle_motion_matrix_remove_by_node(void *transform, void *arg1, u16 arg2);
 extern int battle_motion_matrix_push(void *payload, void *arg1, u16 arg2, u8 state);
 extern int float_store_zero_return_one(f32 *vector, f32 x, f32 z);
 extern int draw_context_pop(int);
@@ -1481,35 +1473,35 @@ extern void chunk_edit_first_drawable_chunk(void *handle, s16 *values, int mode)
 extern int game_rand(void);
 extern void render_matrix_rotate_y(void *arg0, int arg1);
 extern void render_matrix_translate_by_vector(void *arg0, Vec3f *position);
-extern void render_matrix_set_identity(void *arg0);
+extern void render_matrix_set_identity(void *matrix);
 extern void render_texture_select_list(void *value);
 extern void *memcpy(void *destination, const void *source, u32 size);
 extern void *memset(void *, int, u32);
 
-void battle_effect_render_context_init(Fn80040044State *state, f32 value, u32 flags, u8 *out);
-void battle_effect_attachment_matrix_free(u32 flags, Fn800400D8Obj *obj, u32 arg2, void **handle);
-void battle_effect_attachment_matrix_create(u32 flags, Fn80040150Obj *obj, u32 arg2, void **handle);
+void battle_effect_render_context_init(BattleEffectRenderContextInitState *state, f32 value, u32 flags, u8 *out);
+void battle_effect_attachment_matrix_free(u32 flags, BattleEffectAttachmentMatrixFreeObj *obj, u32 arg2, void **handle);
+void battle_effect_attachment_matrix_create(u32 flags, BattleEffectAttachmentMatrixCreateObj *obj, u32 arg2, void **handle);
 void battle_effect_joint_matrix_free(void *arg0, u32 arg1, void **handle);
 void battle_effect_joint_matrix_create(void *arg0, u32 arg1, void **handle);
-s16 battle_effect_keyframe_value(int tick_wide, Fn800403ACEntry *table, int first_wide, int last_wide);
-void battle_particle_spawn_trailing_copy(Fn80040508Inner *record, int value_wide);
+s16 battle_effect_keyframe_value(int tick_wide, BattleEffectKeyframeValueEntry *table, int first_wide, int last_wide);
+void battle_particle_spawn_trailing_copy(BattleParticleSpawnTrailingCopyInner *record, int value_wide);
 void battle_sprite_ring_rotating_task(Task *task);
-void battle_homing_projectile_emitter_task(Task_80040AA0 *task);
-void battle_homing_projectile_sprite_task(Fn80040DC4Task *task);
-void battle_projectile_spawner_task(Fn80041238Task *task);
-void battle_model_projectile_task(Fn80041664Task *task);
+void battle_homing_projectile_emitter_task(BattleHomingProjectileEmitterTaskTask *task);
+void battle_homing_projectile_sprite_task(BattleHomingProjectileSpriteTaskTask *task);
+void battle_projectile_spawner_task(BattleProjectileSpawnerTaskTask *task);
+void battle_model_projectile_task(BattleModelProjectileTaskTask *task);
 void battle_particle_group_spawn_two_level(Fn80041E64Task *task);
-void battle_drifting_sprite_task(Fn800422D0Task *task);
-void battle_command_set_command_task(Task_8004281C *task);
-void battle_particle_burst_emitter_task(Task_80042B10 *task);
-void battle_falling_model_piece_task(Fn8004335CTask *task);
-void battle_falling_particle_task(Task_80043730 *task);
-void battle_animated_sprite_ring_task(Task_80043C24 *task);
-void battle_rising_sprite_ring_task(Task_80044178 *task);
-void battle_drifting_animated_sprite_task(Task_800445D4 *task);
-void battle_attached_effect_model_task(Fn80044B24Task *task);
-void battle_command_effect_model_task(Fn800454A0Task *task);
-void battle_configured_effect_model_task(Task_80045CD8 *task);
+void battle_drifting_sprite_task(BattleDriftingSpriteTaskTask *task);
+void battle_command_set_command_task(BattleCommandSetCommandTaskTask *task);
+void battle_particle_burst_emitter_task(BattleParticleBurstEmitterTaskTask *task);
+void battle_falling_model_piece_task(BattleFallingModelPieceTaskTask *task);
+void battle_falling_particle_task(BattleFallingParticleTaskTask *task);
+void battle_animated_sprite_ring_task(BattleAnimatedSpriteRingTaskTask *task);
+void battle_rising_sprite_ring_task(BattleRisingSpriteRingTaskTask *task);
+void battle_drifting_animated_sprite_task(BattleDriftingAnimatedSpriteTaskTask *task);
+void battle_attached_effect_model_task(BattleAttachedEffectModelTaskTask *task);
+void battle_command_effect_model_task(BattleCommandEffectModelTaskTask *task);
+void battle_configured_effect_model_task(BattleConfiguredEffectModelTaskTask *task);
 
 /* --- 0x80040044: initialise an effect render context from the fade value and the effect header flags --- */
 
@@ -1518,7 +1510,7 @@ void battle_configured_effect_model_task(Task_80045CD8 *task);
  * effect header flags; *out receives 2 for the 0x00800000 and
  * 0x01000000 header bits.
  */
-void battle_effect_render_context_init(Fn80040044State *state, f32 value, u32 flags, u8 *out) {
+void battle_effect_render_context_init(BattleEffectRenderContextInitState *state, f32 value, u32 flags, u8 *out) {
     u32 flags_00 = state->flags_00;
     f32 zero = 0.0f;
 
@@ -1570,7 +1562,7 @@ void battle_effect_render_context_init(Fn80040044State *state, f32 value, u32 fl
  * matrix (modes other than 0/4/5) and free the buffer. *handle is
  * not cleared.
  */
-void battle_effect_attachment_matrix_free(u32 flags, Fn800400D8Obj *obj, u32 arg2, void **handle) {
+void battle_effect_attachment_matrix_free(u32 flags, BattleEffectAttachmentMatrixFreeObj *obj, u32 arg2, void **handle) {
     void *value = *handle;
 
     if (value != 0) {
@@ -1614,10 +1606,10 @@ void battle_effect_attachment_matrix_free(u32 flags, Fn800400D8Obj *obj, u32 arg
  * flags & 0xF: 0/4/5 build translate + Y-rotate world matrices, 2
  * registers the buffer on model joint `index`; other modes do nothing.
  */
-void battle_effect_attachment_matrix_create(u32 flags, Fn80040150Obj *obj, u32 arg2, void **handle) {
+void battle_effect_attachment_matrix_create(u32 flags, BattleEffectAttachmentMatrixCreateObj *obj, u32 arg2, void **handle) {
     void **out = handle;
     u32 index = arg2;
-    Fn80040150Obj *object = obj;
+    BattleEffectAttachmentMatrixCreateObj *object = obj;
 
     switch (flags & 0xF) {
     case 0:
@@ -1728,11 +1720,11 @@ void battle_effect_joint_matrix_create(void *arg0, u32 arg1, void **handle) {
 
 /* --- 0x800403AC: value of a looping keyframe table at a tick --- */
 
-static inline s16 find_loop_entry(Fn800403ACEntry *table, int first_wide, int last_wide, int loop_tick_wide)
+static inline s16 find_loop_entry(BattleEffectKeyframeValueEntry *table, int first_wide, int last_wide, int loop_tick_wide)
 { s16 first = (s16)first_wide; s16 last = (s16)last_wide; s16 loop_tick = (s16)loop_tick_wide; /* skies: narrowed on entry, as on PowerPC */
     s16 duration;
     s16 sum;
-    Fn800403ACEntry *entry;
+    BattleEffectKeyframeValueEntry *entry;
 
     sum = 0;
     entry = &table[first];
@@ -1758,9 +1750,9 @@ static inline s16 find_loop_entry(Fn800403ACEntry *table, int first_wide, int la
  * Side effects: none.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-s16 battle_effect_keyframe_value(int tick_wide, Fn800403ACEntry *table, int first_wide, int last_wide)
+s16 battle_effect_keyframe_value(int tick_wide, BattleEffectKeyframeValueEntry *table, int first_wide, int last_wide)
 { s16 tick = (s16)tick_wide; s16 first = (s16)first_wide; s16 last = (s16)last_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn800403ACEntry *entry;
+    BattleEffectKeyframeValueEntry *entry;
     s16 duration;
     s16 i;
     s16 total;
@@ -1810,10 +1802,10 @@ s16 battle_effect_keyframe_value(int tick_wide, Fn800403ACEntry *table, int firs
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-void battle_particle_spawn_trailing_copy(Fn80040508Inner *record, int value_wide) {
+void battle_particle_spawn_trailing_copy(BattleParticleSpawnTrailingCopyInner *record, int value_wide) {
     s16 value = (s16)value_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn80040508Node *node = battle_task_node_create_counted(battle_falling_particle_task);
-    Fn80040508Inner *inner;
+    BattleParticleSpawnTrailingCopyNode *node = battle_task_node_create_counted(battle_falling_particle_task);
+    BattleParticleSpawnTrailingCopyInner *inner;
 
     arena_allocate_filled(&node->payload_24, sizeof(BattleObject), 0);
     arena_allocate_filled(&node->payload_24->inner_4C, 0x1F0, 0);
@@ -2026,7 +2018,7 @@ void battle_sprite_ring_rotating_task(Task *task)
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline void release_transform_80040AA0(u32 flags, Task_80040AA0 *owner, int selector_wide, void **handle)
+static inline void release_transform_80040AA0(u32 flags, BattleHomingProjectileEmitterTaskTask *owner, int selector_wide, void **handle)
 {
     s16 selector = (s16)selector_wide; /* skies: narrowed on entry, as on PowerPC */
     void *transform = *handle;
@@ -2040,9 +2032,9 @@ static inline void release_transform_80040AA0(u32 flags, Task_80040AA0 *owner, i
         arena_free_list0_clone(*handle);
     }
 }
-void battle_homing_projectile_emitter_task(Task_80040AA0 *task)
+void battle_homing_projectile_emitter_task(BattleHomingProjectileEmitterTaskTask *task)
 {
-    Payload_80040AA0 *payload = task->payload;
+    BattleHomingProjectileEmitterTaskPayload *payload = task->payload;
     State *state = payload->state;
     void *transform;
     switch (task->phase) {
@@ -2055,7 +2047,7 @@ void battle_homing_projectile_emitter_task(Task_80040AA0 *task)
         if (state->current < STATE_CONFIG_80040AA0(state)->activation) break;
         task->phase = 3;
         transform = HOST(state->handle);
-        battle_effect_attachment_matrix_create(STATE_CONFIG_80040AA0(state)->flags, (Task_80040AA0 *)HOST(state->owner), STATE_CONFIG_80040AA0(state)->selector, &transform);
+        battle_effect_attachment_matrix_create(STATE_CONFIG_80040AA0(state)->flags, (BattleHomingProjectileEmitterTaskTask *)HOST(state->owner), STATE_CONFIG_80040AA0(state)->selector, &transform);
         state->handle = GUEST(transform);
         state->remaining = STATE_CONFIG_80040AA0(state)->duration;
         break;
@@ -2063,12 +2055,12 @@ void battle_homing_projectile_emitter_task(Task_80040AA0 *task)
         if (state->current >= STATE_CONFIG_80040AA0(state)->start + STATE_CONFIG_80040AA0(state)->duration) {
             task->phase = 250;
         } else if (state->tick % STATE_CONFIG_80040AA0(state)->interval == 0) {
-            Vec3 origin, target, direction;
-            Task_80040AA0 *child;
-            Payload_80040AA0 *child_payload;
+            Vec3f origin, target, direction;
+            BattleHomingProjectileEmitterTaskTask *child;
+            BattleHomingProjectileEmitterTaskPayload *child_payload;
             State *child_state;
             battle_point_transform_optional(&STATE_CONFIG_80040AA0(state)->position, &origin, HOST(state->handle));
-            battle_object_copy_registry_position((Task_80040AA0 *)HOST(state->owner), &target);
+            battle_object_copy_registry_position((BattleHomingProjectileEmitterTaskTask *)HOST(state->owner), &target);
             battle_vector_subtract(&origin, &target, &direction);
             battle_vector_normalise(&direction);
             child = battle_task_node_create_counted(battle_homing_projectile_sprite_task);
@@ -2095,7 +2087,7 @@ void battle_homing_projectile_emitter_task(Task_80040AA0 *task)
     case 250:
         battle_mld_file_id_release(STATE_CONFIG_80040AA0(state)->model);
         transform = HOST(state->handle);
-        release_transform_80040AA0(STATE_CONFIG_80040AA0(state)->flags, (Task_80040AA0 *)HOST(state->owner), STATE_CONFIG_80040AA0(state)->selector, &transform);
+        release_transform_80040AA0(STATE_CONFIG_80040AA0(state)->flags, (BattleHomingProjectileEmitterTaskTask *)HOST(state->owner), STATE_CONFIG_80040AA0(state)->selector, &transform);
         arena_free_list0_clone(state);
         task->flags |= 0x40;
         battle_state.pending_command_tasks--;
@@ -2107,7 +2099,7 @@ void battle_homing_projectile_emitter_task(Task_80040AA0 *task)
 
 /* --- 0x80040DC4: per-frame handler of a homing projectile sprite (battle_homing_projectile_emitter_task's projectiles --- */
 
-#define CONFIG_80040DC4(resource) ((Fn80040DC4Config *)HOST((resource)->config))
+#define CONFIG_80040DC4(resource) ((BattleHomingProjectileSpriteTaskConfig *)HOST((resource)->config))
 
 /*
  * Departure from the decomp: the payload is a host battle object
@@ -2132,9 +2124,9 @@ void battle_homing_projectile_emitter_task(Task_80040AA0 *task)
  * pending count.
  */
 
-void battle_homing_projectile_sprite_task(Fn80040DC4Task *task) {
-    Fn80040DC4Payload *payload = task->payload;
-    Fn80040DC4Resource *resource = (Fn80040DC4Resource *)payload->resource;
+void battle_homing_projectile_sprite_task(BattleHomingProjectileSpriteTaskTask *task) {
+    BattleHomingProjectileSpriteTaskPayload *payload = task->payload;
+    BattleHomingProjectileSpriteTaskResource *resource = (BattleHomingProjectileSpriteTaskResource *)payload->resource;
     f32 result;
 
     switch (task->state) {
@@ -2209,7 +2201,7 @@ void battle_homing_projectile_sprite_task(Fn80040DC4Task *task) {
                 } else {
                     effectType = 0;
                 }
-                ((void (*)(int, Fn80040DC4Payload *, s16, void *, void *, int, f32))battle_effect_draw_quad)(variant, payload, resource->angle, 0, 0, effectType,
+                ((void (*)(int, BattleHomingProjectileSpriteTaskPayload *, s16, void *, void *, int, f32))battle_effect_draw_quad)(variant, payload, resource->angle, 0, 0, effectType,
                             resource->intensity);
             }
         }
@@ -2292,9 +2284,9 @@ advance:
  * free the matrix, free the work, kill the task and lower the pending count.
  */
 
-void battle_projectile_spawner_task(Fn80041238Task *task) {
-    Fn80041238Payload *payload = task->payload;
-    Fn80041238Resource *resource = payload->resource;
+void battle_projectile_spawner_task(BattleProjectileSpawnerTaskTask *task) {
+    BattleProjectileSpawnerTaskPayload *payload = task->payload;
+    BattleProjectileSpawnerTaskResource *resource = payload->resource;
     void *source;
 
     switch (task->state) {
@@ -2319,13 +2311,13 @@ void battle_projectile_spawner_task(Fn80041238Task *task) {
         if (resource->current >= resource->end) {
             task->state = 0xFA;
         } else if ((resource->tick % resource->divisor84) == 0) {
-            Vec3 third;
-            Vec3 second;
-            Vec3 fourth;
-            Fn80041238Angles first;
-            Fn80041238Node *node;
-            Fn80041238OutputPayload *output;
-            Fn80041238Child *child;
+            Vec3f third;
+            Vec3f second;
+            Vec3f fourth;
+            BattleProjectileSpawnerTaskAngles first;
+            BattleProjectileSpawnerTaskNode *node;
+            BattleProjectileSpawnerTaskOutputPayload *output;
+            BattleProjectileSpawnerTaskChild *child;
 
             battle_point_transform_optional(&resource->position, &third, HOST(resource->source));
             battle_object_copy_registry_position(HOST(resource->handle), &second);
@@ -2394,7 +2386,7 @@ void battle_projectile_spawner_task(Fn80041238Task *task) {
                     break;
                 default:
                     battle_motion_matrix_remove_by_node(HOST(resource->source),
-                        HOST(BATTLE_OBJECT_STATE(((SkiesTask *)handle)->slots[0])->model_154),
+                        HOST(BATTLE_OBJECT_STATE(((SkiesTask *)handle)->slots[0])->model),
                         (u16)index);
                     break;
                 }
@@ -2448,10 +2440,10 @@ void battle_projectile_spawner_task(Fn80041238Task *task) {
  * lower the pending count.
  */
 
-void battle_model_projectile_task(Fn80041664Task *task)
+void battle_model_projectile_task(BattleModelProjectileTaskTask *task)
 {
-    Fn80041664Payload *payload = task->payload_24;
-    Fn80041664State *state = payload->state_4C;
+    BattleModelProjectileTaskPayload *payload = task->payload_24;
+    BattleModelProjectileTaskState *state = payload->state_4C;
     void *pointer;
 
     switch (task->state_19) {
@@ -2594,10 +2586,10 @@ void battle_model_projectile_task(Fn80041664Task *task)
                 state->phase_14 = phase;
             }
             if (state->phase_14 >=
-                (float)((Fn80041664Auxiliary *)HOST(payload->auxiliary_0C))->count_04 - 1.0f) {
+                (float)((BattleModelProjectileTaskAuxiliary *)HOST(payload->auxiliary_0C))->count_04 - 1.0f) {
                 if ((state->flags_2C & 0x08000000) != 0) {
                     state->phase_14 =
-                        (float)((Fn80041664Auxiliary *)HOST(payload->auxiliary_0C))->count_04 - 1.0f;
+                        (float)((BattleModelProjectileTaskAuxiliary *)HOST(payload->auxiliary_0C))->count_04 - 1.0f;
                 } else {
                     state->phase_14 = 0.0f;
                 }
@@ -2671,7 +2663,7 @@ void battle_model_projectile_task(Fn80041664Task *task)
                     break;
                 default:
                 battle_motion_matrix_remove_by_node(HOST(state->value_08),
-                    HOST(BATTLE_OBJECT_STATE(((SkiesTask *)handle)->slots[0])->model_154),
+                    HOST(BATTLE_OBJECT_STATE(((SkiesTask *)handle)->slots[0])->model),
                     (u16)index);
                     break;
                 }
@@ -2696,7 +2688,7 @@ void battle_model_projectile_task(Fn80041664Task *task)
 
 /* --- 0x80041E64: spawn a two-level particle group after its start tick --- */
 
-#define TABLE(resource) ((Fn80041E64Table *)HOST((resource)->table_8C))
+#define TABLE(resource) ((BattleParticleGroupSpawnTwoLevelTable *)HOST((resource)->table_8C))
 
 /*
  * Departure from the decomp: the decomp's task view follows the 8-byte callback pointer with a
@@ -2722,8 +2714,8 @@ void battle_model_projectile_task(Fn80041664Task *task)
 /* The resource's table, a guest address at +0x8C. */
 
 void battle_particle_group_spawn_two_level(Fn80041E64Task *task) {
-    Fn80041E64Object *object = task->slots[0];
-    Fn80041E64Resource *resource = object->resource_4C;
+    BattleParticleGroupSpawnTwoLevelObject *object = task->slots[0];
+    BattleParticleGroupSpawnTwoLevelResource *resource = object->resource_4C;
     switch (task->state) {
     case 0:
         if (resource->count_00 >= TABLE(resource)->start_14) {
@@ -2755,9 +2747,9 @@ void battle_particle_group_spawn_two_level(Fn80041E64Task *task) {
                     index = TABLE(resource)->value_3C;
                 angle = 360.0f * angle;
                 for (inner = 0; inner < TABLE(resource)->stride_1C; inner++) {
-                    Fn80041E64Node *node = battle_task_node_create_counted(battle_drifting_sprite_task);
-                    Fn80041E64Payload *payload;
-                    Fn80041E64Child *child;
+                    BattleParticleGroupSpawnTwoLevelNode *node = battle_task_node_create_counted(battle_drifting_sprite_task);
+                    BattleParticleGroupSpawnTwoLevelPayload *payload;
+                    BattleParticleGroupSpawnTwoLevelChild *child;
                     arena_allocate_filled(&node->payload_24, sizeof(BattleObject), 0);
                     payload = node->payload_24;
                     payload->copy = object->copy;
@@ -2811,7 +2803,7 @@ void battle_particle_group_spawn_two_level(Fn80041E64Task *task) {
 
 /* --- 0x800422D0: per-frame handler of a drifting sprite effect --- */
 
-#define config_800422D0 ((Fn800422D0Config *)HOST(state->config20))
+#define config_800422D0 ((BattleDriftingSpriteTaskConfig *)HOST(state->config20))
 
 /*
  * Departure from the decomp: the payload is the host battle object (battle_object.h): its retail
@@ -2835,9 +2827,9 @@ void battle_particle_group_spawn_two_level(Fn80041E64Task *task) {
 
 #pragma STDC FP_CONTRACT ON /* retail: #pragma fp_contract on (decision 0013) */
 
-void battle_drifting_sprite_task(Fn800422D0Task *task) {
-    Fn800422D0Payload *payload = task->payload24;
-    Fn800422D0State *state = payload->state4C;
+void battle_drifting_sprite_task(BattleDriftingSpriteTaskTask *task) {
+    BattleDriftingSpriteTaskPayload *payload = task->payload24;
+    BattleDriftingSpriteTaskState *state = payload->state4C;
     int variant;
 
     switch (task->state) {
@@ -2998,9 +2990,9 @@ void battle_drifting_sprite_task(Fn800422D0Task *task) {
  * synchronises with the field save transition (battle_state +0x1CC).
  */
 
-void battle_command_set_command_task(Task_8004281C *task)
+void battle_command_set_command_task(BattleCommandSetCommandTaskTask *task)
 {
-    Payload_8004281C *payload = task->payload_24;
+    BattleCommandSetCommandTaskPayload *payload = task->payload_24;
     ControlledObject *controlled =
         ((NestedPayload *)TASK_SLOT0((SkiesTask *)HOST(payload->owner_08)))->object_4C;
     s32 helper_flag = 0;
@@ -3143,9 +3135,9 @@ begin_synchronized_state:
  * pending count.
  */
 
-void battle_particle_burst_emitter_task(Task_80042B10 *task)
+void battle_particle_burst_emitter_task(BattleParticleBurstEmitterTaskTask *task)
 {
-    Payload_80042B10 *payload = task->payload_24;
+    BattleParticleBurstEmitterTaskPayload *payload = task->payload_24;
     Emitter *emitter = payload->emitter_4C;
     Vec3f candidate_1;
     Vec3f candidate_0;
@@ -3370,7 +3362,7 @@ void battle_particle_burst_emitter_task(Task_80042B10 *task)
                 break;
             default:
                 battle_motion_matrix_remove_by_node(HOST(emitter->transform_08),
-                    HOST(BATTLE_OBJECT_STATE(((SkiesTask *)cleanup_owner)->slots[0])->model_154),
+                    HOST(BATTLE_OBJECT_STATE(((SkiesTask *)cleanup_owner)->slots[0])->model),
                     (u16)cleanup_child_index);
                 break;
             }
@@ -3411,9 +3403,9 @@ void battle_particle_burst_emitter_task(Task_80042B10 *task)
  * pending count.
  */
 
-void battle_falling_model_piece_task(Fn8004335CTask *task) {
-    Fn8004335CPayload *payload = task->payload;
-    Fn8004335CState *state = payload->state4C;
+void battle_falling_model_piece_task(BattleFallingModelPieceTaskTask *task) {
+    BattleFallingModelPieceTaskPayload *payload = task->payload;
+    BattleFallingModelPieceTaskState *state = payload->state4C;
 
     switch (task->state) {
     case 0:
@@ -3465,15 +3457,15 @@ void battle_falling_model_piece_task(Fn8004335CTask *task) {
                     state->bounce46++;
                 }
             }
-            battle_vector_copy(&state->value8, &((Fn8004335CObject *)HOST(state->object50))->position18.x);
+            battle_vector_copy(&state->value8, &((BattleFallingModelPieceTaskObject *)HOST(state->object50))->position18.x);
             if (state->enabledD4 != 0) {
                 f32 scale = 10.0f;
                 f32 factor = 182.04445f;
-                ((Fn8004335CObject *)HOST(state->object50))->output30 +=
+                ((BattleFallingModelPieceTaskObject *)HOST(state->object50))->output30 +=
                     (f32)(s32)(factor * (scale * state->value20));
-                ((Fn8004335CObject *)HOST(state->object50))->output34 +=
+                ((BattleFallingModelPieceTaskObject *)HOST(state->object50))->output34 +=
                     (f32)(s32)(factor * (scale * state->value24));
-                ((Fn8004335CObject *)HOST(state->object50))->output38 +=
+                ((BattleFallingModelPieceTaskObject *)HOST(state->object50))->output38 +=
                     (f32)(s32)(factor * (scale * state->value28));
             }
             {
@@ -3543,8 +3535,8 @@ static inline int EffectType_80043730(u32 flags) {
     return 0;
 }
 
-void battle_falling_particle_task(Task_80043730 *task) {
-    Payload_80043730 *payload = task->payload;
+void battle_falling_particle_task(BattleFallingParticleTaskTask *task) {
+    BattleFallingParticleTaskPayload *payload = task->payload;
     Particle *particle = payload->particle;
     RenderState record;
     EffectPacket packet;
@@ -3712,7 +3704,7 @@ void battle_falling_particle_task(Task_80043730 *task) {
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
  */
 
-static inline void release_transform_80043C24(u32 flags, Task_80043C24 *owner, int selector_wide, void **handle)
+static inline void release_transform_80043C24(u32 flags, BattleAnimatedSpriteRingTaskTask *owner, int selector_wide, void **handle)
 {
     s16 selector = (s16)selector_wide; /* skies: narrowed on entry, as on PowerPC */
     void *transform = *handle;
@@ -3726,9 +3718,9 @@ static inline void release_transform_80043C24(u32 flags, Task_80043C24 *owner, i
         arena_free_list0_clone(*handle);
     }
 }
-void battle_animated_sprite_ring_task(Task_80043C24 *task) {
-    Payload_80043C24 *payload = task->payload;
-    Resource_80043C24 *resource = payload->resource;
+void battle_animated_sprite_ring_task(BattleAnimatedSpriteRingTaskTask *task) {
+    BattleAnimatedSpriteRingTaskPayload *payload = task->payload;
+    BattleAnimatedSpriteRingTaskResource *resource = payload->resource;
     int mode;
     void *transform;
 
@@ -3847,7 +3839,7 @@ void battle_animated_sprite_ring_task(Task_80043C24 *task) {
     case 0xfa:
         battle_mld_file_id_release(resource->handle);
         transform = HOST(resource->transform);
-        release_transform_80043C24(resource->flags, (Task_80043C24 *)HOST(resource->context), resource->transform_index, &transform);
+        release_transform_80043C24(resource->flags, (BattleAnimatedSpriteRingTaskTask *)HOST(resource->context), resource->transform_index, &transform);
         arena_free_list0_clone(resource);
         task->flags |= 0x40;
         battle_state.pending_command_tasks--;
@@ -3886,9 +3878,9 @@ void battle_animated_sprite_ring_task(Task_80043C24 *task) {
  * the work, kill the task and lower the pending count.
  */
 
-void battle_rising_sprite_ring_task(Task_80044178 *task) {
-    Payload_80044178 *payload = task->payload;
-    Resource_80044178 *resource = payload->resource;
+void battle_rising_sprite_ring_task(BattleRisingSpriteRingTaskTask *task) {
+    BattleRisingSpriteRingTaskPayload *payload = task->payload;
+    BattleRisingSpriteRingTaskResource *resource = payload->resource;
     int mode;
 
     switch (task->state) {
@@ -4015,7 +4007,7 @@ void battle_rising_sprite_ring_task(Task_80044178 *task) {
 
 /* --- 0x800445D4: per-frame handler of a drifting animated sprite --- */
 
-#define STATE_OBJECT(state) ((Object_800445D4 *)HOST((state)->object))
+#define STATE_OBJECT(state) ((BattleDriftingAnimatedSpriteTaskObject *)HOST((state)->object))
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 /*
@@ -4030,20 +4022,20 @@ void battle_rising_sprite_ring_task(Task_80044178 *task) {
  * Port rule: preserve retail ABI and data assumptions (see
  * docs/override-changes.md); Decision 0008; Decision 0010.
  *
- * State_800445D4 0 references the work's resource and records it in the payload tail. At the
+ * BattleDriftingAnimatedSpriteTaskState 0 references the work's resource and records it in the payload tail. At the
  * start frame state 1 builds a joint matrix on the owner's model for attach mode 2
- * (battle_motion_matrix_push) and sets the opacity and fade step. State_800445D4 2 places the sprite once,
+ * (battle_motion_matrix_push) and sets the opacity and fade step. BattleDriftingAnimatedSpriteTaskState 2 places the sprite once,
  * through the joint matrix (then released) or relative to the owner by attach mode,
- * or in world space, and picks a random first texture frame. State_800445D4 3 runs until the
+ * or in world space, and picks a random first texture frame. BattleDriftingAnimatedSpriteTaskState 3 runs until the
  * end frame: fades out over the last `divisor` frames, grows the scale to its
  * limit, jitters the sprite sideways at random and lifts it with growing speed,
  * advances the texture frame and draws it (battle_effect_draw_quad). States 0xF9/0xFA release
  * the resource, free the work, kill the task and lower the pending count.
  */
 
-void battle_drifting_animated_sprite_task(Task_800445D4 *task) {
-    Payload_800445D4 *payload = task->payload;
-    State_800445D4 *state = (State_800445D4 *)payload->state;
+void battle_drifting_animated_sprite_task(BattleDriftingAnimatedSpriteTaskTask *task) {
+    BattleDriftingAnimatedSpriteTaskPayload *payload = task->payload;
+    BattleDriftingAnimatedSpriteTaskState *state = (BattleDriftingAnimatedSpriteTaskState *)payload->state;
 
     switch (task->state) {
     case 0:
@@ -4158,7 +4150,7 @@ void battle_drifting_animated_sprite_task(Task_800445D4 *task) {
                     } else {
                         selector = 0;
                     }
-                    ((void (*)(int, Payload_800445D4 *, s16, void *, s16, int, f32))battle_effect_draw_quad)(variant, payload, state->count, 0, state->frame, selector,
+                    ((void (*)(int, BattleDriftingAnimatedSpriteTaskPayload *, s16, void *, s16, int, f32))battle_effect_draw_quad)(variant, payload, state->count, 0, state->frame, selector,
                                 ((f32)(u32)state->alpha / 255.0f) + (-1.0f));
                 }
             }
@@ -4222,10 +4214,10 @@ void battle_drifting_animated_sprite_task(Task_800445D4 *task) {
  * (the live battles' light hits end such effects: docs/lessons/live-battle-stalls.md).
  */
 
-void battle_attached_effect_model_task(Fn80044B24Task *task)
+void battle_attached_effect_model_task(BattleAttachedEffectModelTaskTask *task)
 {
-    Fn80044B24Payload *payload;
-    Fn80044B24State *state;
+    BattleAttachedEffectModelTaskPayload *payload;
+    BattleAttachedEffectModelTaskState *state;
     int event;
     int special;
     void *pointer;
@@ -4358,7 +4350,7 @@ void battle_attached_effect_model_task(Fn80044B24Task *task)
                 task->state_19 = 0xFA;
             }
         } else {
-            Vec3 transformed;
+            Vec3f transformed;
 
             battle_vector_copy(&state->vector_40, &payload->vector_1C);
             battle_point_transform_optional(&payload->vector_1C, &transformed, HOST(state->value_08));
@@ -4416,10 +4408,10 @@ void battle_attached_effect_model_task(Fn80044B24Task *task)
             float phase = state->phase_14 + state->phase_step_194;
             state->phase_14 = phase;
             if (state->phase_14 >=
-                (float)((Fn80041664Auxiliary *)HOST(payload->auxiliary_0C))->count_04 - 1.0f) {
+                (float)((BattleModelProjectileTaskAuxiliary *)HOST(payload->auxiliary_0C))->count_04 - 1.0f) {
                 if ((state->flags_2C & 0x08000000) != 0) {
                     state->phase_14 =
-                        (float)((Fn80041664Auxiliary *)HOST(payload->auxiliary_0C))->count_04 - 1.0f;
+                        (float)((BattleModelProjectileTaskAuxiliary *)HOST(payload->auxiliary_0C))->count_04 - 1.0f;
                 } else {
                     state->phase_14 = 0.0f;
                 }
@@ -4522,7 +4514,7 @@ void battle_attached_effect_model_task(Fn80044B24Task *task)
                     break;
                 default:
                     battle_motion_matrix_remove_by_node(HOST(state->value_08),
-                        HOST(BATTLE_OBJECT_STATE(((SkiesTask *)handle)->slots[0])->model_154),
+                        HOST(BATTLE_OBJECT_STATE(((SkiesTask *)handle)->slots[0])->model),
                         (u16)index);
                     break;
                 }
@@ -4575,10 +4567,10 @@ void battle_attached_effect_model_task(Fn80044B24Task *task)
  * the pending count.
  */
 
-void battle_command_effect_model_task(Fn800454A0Task *task)
+void battle_command_effect_model_task(BattleCommandEffectModelTaskTask *task)
 {
-    Fn800454A0Payload *payload;
-    Fn800454A0State *state;
+    BattleCommandEffectModelTaskPayload *payload;
+    BattleCommandEffectModelTaskState *state;
     int special;
     void *pointer;
 
@@ -4724,10 +4716,10 @@ void battle_command_effect_model_task(Fn800454A0Task *task)
             float phase = state->phase_14 + state->phase_step_1A0;
             state->phase_14 = phase;
             if (state->phase_14 >=
-                (float)((Fn80041664Auxiliary *)HOST(payload->auxiliary_0C))->count_04 - 1.0f) {
+                (float)((BattleModelProjectileTaskAuxiliary *)HOST(payload->auxiliary_0C))->count_04 - 1.0f) {
                 if ((state->flags_2C & 0x08000000) != 0) {
                     state->phase_14 =
-                        (float)((Fn80041664Auxiliary *)HOST(payload->auxiliary_0C))->count_04 - 1.0f;
+                        (float)((BattleModelProjectileTaskAuxiliary *)HOST(payload->auxiliary_0C))->count_04 - 1.0f;
                 } else {
                     state->phase_14 = 0.0f;
                 }
@@ -4825,7 +4817,7 @@ void battle_command_effect_model_task(Fn800454A0Task *task)
                     break;
                 default:
                     battle_motion_matrix_remove_by_node(HOST(state->value_08),
-                        HOST(BATTLE_OBJECT_STATE(((SkiesTask *)handle)->slots[0])->model_154),
+                        HOST(BATTLE_OBJECT_STATE(((SkiesTask *)handle)->slots[0])->model),
                         (u16)index);
                     break;
                 }
@@ -4846,7 +4838,7 @@ void battle_command_effect_model_task(Fn800454A0Task *task)
 
 /* --- 0x80045CD8: per-frame handler of a configured effect model or sprite --- */
 
-#define config_80045CD8 ((Fn80059D6CConfig *)HOST(state->config_68))
+#define config_80045CD8 ((BattleAttachedEffectTaskConfig *)HOST(state->config_68))
 
 #define NODE_FLAGS(payload) (((BattleResourceNode *)HOST((payload)->nested_10))->flags_50)
 
@@ -4883,10 +4875,10 @@ void battle_command_effect_model_task(Fn800454A0Task *task)
  * the matrix, free the record, kill the task and lower the pending count.
  */
 
-void battle_configured_effect_model_task(Task_80045CD8 *task)
+void battle_configured_effect_model_task(BattleConfiguredEffectModelTaskTask *task)
 {
-    Payload_80045CD8 *payload = task->payload_24;
-    Fn80059D6CState *state = payload->state_4C;
+    BattleConfiguredEffectModelTaskPayload *payload = task->payload_24;
+    BattleAttachedEffectTaskState *state = payload->state_4C;
     void *pointer;
 
     switch (task->state_19) {
@@ -5037,10 +5029,10 @@ void battle_configured_effect_model_task(Task_80045CD8 *task)
             float phase = state->phase_14 + config_80045CD8->phase_step_184;
             state->phase_14 = phase;
             if (state->phase_14 >=
-                (float)((Fn80041664Auxiliary *)HOST(payload->auxiliary_0C))->count_04 - 1.0f) {
+                (float)((BattleModelProjectileTaskAuxiliary *)HOST(payload->auxiliary_0C))->count_04 - 1.0f) {
                 if ((config_80045CD8->flags_010 & 0x08000000) != 0) {
                     state->phase_14 =
-                        (float)((Fn80041664Auxiliary *)HOST(payload->auxiliary_0C))->count_04 - 1.0f;
+                        (float)((BattleModelProjectileTaskAuxiliary *)HOST(payload->auxiliary_0C))->count_04 - 1.0f;
                 } else {
                     state->phase_14 = 0.0f;
                 }
@@ -5127,13 +5119,13 @@ void battle_configured_effect_model_task(Task_80045CD8 *task)
         battle_mld_file_id_release(*(u32 *)((u8 *)config_80045CD8 + 8));
         {
             s16 index;
-            Owner_80045CD8 *handle;
+            BattleConfiguredEffectModelTaskOwner *handle;
             u32 flags;
-            Fn80059D6CConfig *cleanup_config;
+            BattleAttachedEffectTaskConfig *cleanup_config;
 
             cleanup_config = config_80045CD8;
             index = cleanup_config->parameter_01E;
-            handle = (Owner_80045CD8 *)HOST(state->owner_04);
+            handle = (BattleConfiguredEffectModelTaskOwner *)HOST(state->owner_04);
             flags = cleanup_config->flags_010;
 
             if (state->value_08 != 0) {

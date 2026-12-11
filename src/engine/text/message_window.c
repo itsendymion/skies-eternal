@@ -18,6 +18,7 @@
 #include "task.h"
 #include "text.h"
 #include "pad_record.h"
+#include "coloured_vertex.h"
 
 typedef signed short s16;
 typedef signed int s32;
@@ -118,13 +119,6 @@ typedef struct MessageCursor {
     u8 *cursor_00;
 } MessageCursor;
 
-typedef struct MessageVertex {
-    f32 x;
-    f32 y;
-    f32 z;
-    u32 color;
-} MessageVertex;
-
 /* The render-state record draw_context_copy_current fills and draw_context_push applies. */
 typedef struct RenderState {
     u32 words[10];
@@ -170,7 +164,7 @@ extern void sound_effect_play(s32 arg0, s32 arg1, s32 arg2);
 extern void task_call_callback(SkiesTask *task);
 extern SkiesTask *task_create_after_parent(SkiesTask *parent, void *callback);
 extern u32 fn_8025A1A4(f32 value);
-extern void primitive_coloured_strip_2d(MessageVertex *vertices, s32 count, s32 mode);
+extern void primitive_coloured_strip_2d(ColouredVertex *vertices, s32 count, s32 mode);
 extern f32 angle_sine_16bit(s32 angle);
 extern void render_set_blend_side(s32 arg0, s32 arg1);
 extern void *memcpy(void *destination, const void *source, u32 length);
@@ -1027,7 +1021,7 @@ void message_window_highlight_line(MessageNode *node, s32 slots, int amount_wide
  * appears when the body is inlined into the exported function. */
 static inline void fn_8010C404_body(f32 alpha, MessageWindow *object)
 {
-    MessageVertex vertices[4];
+    ColouredVertex vertices[4];
     u32 color;
     u32 red;
     u32 white;
@@ -1053,23 +1047,23 @@ static inline void fn_8010C404_body(f32 alpha, MessageWindow *object)
         color = (r << 24) | (g << 16) | (b << 8) | a;
     }
     depth = screen_depth_map_range(-1.021f);
-    vertices[0].x = (f32)object->x_10;
+    vertices[0].position.x = (f32)object->x_10;
     y = (f32)(object->y_12 + object->y_offset_32 + object->selection_1C * 0x18);
-    vertices[0].y = y;
-    vertices[0].z = depth;
+    vertices[0].position.y = y;
+    vertices[0].position.z = depth;
     vertices[0].color = color;
-    vertices[1].x = (f32)object->x_10;
-    vertices[1].y = 24.0f + y;
-    vertices[1].z = depth;
+    vertices[1].position.x = (f32)object->x_10;
+    vertices[1].position.y = 24.0f + y;
+    vertices[1].position.z = depth;
     vertices[1].color = color;
     x1 = (f32)(object->x_10 + 0x240);
-    vertices[2].x = x1;
-    vertices[2].y = y;
-    vertices[2].z = depth;
+    vertices[2].position.x = x1;
+    vertices[2].position.y = y;
+    vertices[2].position.z = depth;
     vertices[2].color = color;
-    vertices[3].x = x1;
-    vertices[3].y = 24.0f + y;
-    vertices[3].z = depth;
+    vertices[3].position.x = x1;
+    vertices[3].position.y = 24.0f + y;
+    vertices[3].position.z = depth;
     vertices[3].color = color;
     primitive_coloured_strip_2d(vertices, 4, 1);
 }
@@ -1167,7 +1161,7 @@ void message_window_draw_text(f32 alpha, s32 x, s32 y, MessageNode *text, int li
 /* --- 0x8010C7A0: draw a rectangle fading to clear at its top --- */
 
 void message_window_draw_fading_rect(u32 color, f32 x, f32 y, f32 width, f32 height, f32 depth) {
-    MessageVertex vertices[4];
+    ColouredVertex vertices[4];
     f32 z;
     f32 x1;
     f32 y1;
@@ -1178,24 +1172,24 @@ void message_window_draw_fading_rect(u32 color, f32 x, f32 y, f32 width, f32 hei
     color_a = color & 0x00FFFFFF;
     x1 = x + width;
 
-    vertices[0].x = x;
-    vertices[0].y = y;
-    vertices[0].z = z;
+    vertices[0].position.x = x;
+    vertices[0].position.y = y;
+    vertices[0].position.z = z;
     vertices[0].color = color_a;
 
-    vertices[1].x = x;
-    vertices[1].y = y1;
-    vertices[1].z = z;
+    vertices[1].position.x = x;
+    vertices[1].position.y = y1;
+    vertices[1].position.z = z;
     vertices[1].color = color;
 
-    vertices[2].x = x1;
-    vertices[2].y = y;
-    vertices[2].z = z;
+    vertices[2].position.x = x1;
+    vertices[2].position.y = y;
+    vertices[2].position.z = z;
     vertices[2].color = color_a;
 
-    vertices[3].x = x1;
-    vertices[3].y = y1;
-    vertices[3].z = z;
+    vertices[3].position.x = x1;
+    vertices[3].position.y = y1;
+    vertices[3].position.z = z;
     vertices[3].color = color;
 
     primitive_coloured_strip_2d(vertices, 4, 1);
@@ -1204,7 +1198,7 @@ void message_window_draw_fading_rect(u32 color, f32 x, f32 y, f32 width, f32 hei
 /* --- 0x8010C87C: draw a filled rectangle --- */
 
 void message_window_draw_filled_rect(u32 color, f32 x, f32 y, f32 width, f32 height, f32 depth) {
-    MessageVertex vertices[4];
+    ColouredVertex vertices[4];
     f32 z;
     f32 x1;
     f32 y1;
@@ -1227,24 +1221,24 @@ void message_window_draw_filled_rect(u32 color, f32 x, f32 y, f32 width, f32 hei
     y1 = y + height;
     x1 = x + width;
 
-    vertices[0].x = x;
-    vertices[0].y = y;
-    vertices[0].z = z;
+    vertices[0].position.x = x;
+    vertices[0].position.y = y;
+    vertices[0].position.z = z;
     vertices[0].color = fill_color;
 
-    vertices[1].x = x;
-    vertices[1].y = y1;
-    vertices[1].z = z;
+    vertices[1].position.x = x;
+    vertices[1].position.y = y1;
+    vertices[1].position.z = z;
     vertices[1].color = fill_color;
 
-    vertices[2].x = x1;
-    vertices[2].y = y;
-    vertices[2].z = z;
+    vertices[2].position.x = x1;
+    vertices[2].position.y = y;
+    vertices[2].position.z = z;
     vertices[2].color = fill_color;
 
-    vertices[3].x = x1;
-    vertices[3].y = y1;
-    vertices[3].z = z;
+    vertices[3].position.x = x1;
+    vertices[3].position.y = y1;
+    vertices[3].position.z = z;
     vertices[3].color = fill_color;
 
     primitive_coloured_strip_2d(vertices, 4, mode);
@@ -1256,7 +1250,7 @@ void message_window_draw_filled_rect(u32 color, f32 x, f32 y, f32 width, f32 hei
 
 void message_window_draw_continue_marker(MessageWindow *marker, f32 fade)
 {
-    MessageVertex vertices[3];
+    ColouredVertex vertices[3];
     s32 mode;
     f32 z;
     f32 pulse;
@@ -1285,17 +1279,17 @@ void message_window_draw_continue_marker(MessageWindow *marker, f32 fade)
     y = 60.0f + (f32)marker->y_12;
     dim = (s32)(93.0f * pulse + 157.0f);
     bottom = (alpha << 24) | ((dim & 0xFF) << 16) | ((dim & 0xFF) << 8) | (dim & 0xFF);
-    vertices[0].x = x;
-    vertices[0].y = y;
-    vertices[0].z = z;
+    vertices[0].position.x = x;
+    vertices[0].position.y = y;
+    vertices[0].position.z = z;
     vertices[0].color = top;
-    vertices[1].x = 12.0f + x;
-    vertices[1].y = y;
-    vertices[1].z = z;
+    vertices[1].position.x = 12.0f + x;
+    vertices[1].position.y = y;
+    vertices[1].position.z = z;
     vertices[1].color = top;
-    vertices[2].x = 6.0f + x;
-    vertices[2].y = 12.0f + y;
-    vertices[2].z = z;
+    vertices[2].position.x = 6.0f + x;
+    vertices[2].position.y = 12.0f + y;
+    vertices[2].position.z = z;
     vertices[2].color = bottom;
     render_set_blend_side(0, 8);
     render_set_blend_side(1, 6);

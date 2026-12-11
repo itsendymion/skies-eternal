@@ -89,6 +89,18 @@ def _scalar(kind_name: str) -> tuple[str, int, int] | None:
     return None
 
 
+def _is_cursor(found, cursor) -> bool:
+    return found is not None and found == cursor
+
+
+def _declared_record(t):
+    """The record declaration a field's type names (through arrays), or None."""
+    t = t.get_canonical()
+    while t.kind.name in ("CONSTANTARRAY", "INCOMPLETEARRAY"):
+        t = t.element_type.get_canonical()
+    return t.get_declaration() if t.kind.name == "RECORD" else None
+
+
 class Walker:
     """Flattens a C type into ops, computing the retail (PowerPC EABI) layout alongside
     the host layout libclang reports."""
@@ -122,7 +134,35 @@ class Walker:
         offset = 0
         size = 0
         align = 1
-        for field in decl.get_children():
+        children = list(decl.get_children())
+        for position, field in enumerate(children):
+            if field.kind in (self.ci.CursorKind.UNION_DECL, self.ci.CursorKind.STRUCT_DECL):
+                # An anonymous struct or union member (no declarator: its members are the
+                # record's own) takes its place in the layout; libclang gives it no field.
+                if not field.is_definition() or any(
+                        other.kind == self.ci.CursorKind.FIELD_DECL
+                        and _is_cursor(_declared_record(other.type), field) for other in children[position + 1:]):
+                    continue
+                inner, inner_size, inner_align = self.record_layout(field.type.get_canonical())
+                if not inner:
+                    continue
+                first = inner[0]
+                while first[0].kind != self.ci.CursorKind.FIELD_DECL:
+                    first = self.record_layout(first[0].type.get_canonical())[0][0]
+                host = t.get_offset(first[0].spelling)
+                if host < 0:
+                    raise Unsupported(f"anonymous member of {t.spelling}")
+                host = host // 8 - inner[0][2] if inner[0][0].kind == self.ci.CursorKind.FIELD_DECL else host // 8
+                align = max(align, inner_align)
+                if is_union:
+                    fields.append((field, 0, host))
+                    size = max(size, inner_size)
+                else:
+                    offset = (offset + inner_align - 1) // inner_align * inner_align
+                    fields.append((field, offset, host))
+                    offset += inner_size
+                    size = offset
+                continue
             if field.kind != self.ci.CursorKind.FIELD_DECL:
                 continue
             if field.is_bitfield():

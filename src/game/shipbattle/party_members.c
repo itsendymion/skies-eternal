@@ -7,6 +7,9 @@
 #include "ship_route.h"
 #include "crew_entry.h"
 #include "task.h"
+#include "field_script_state.h"
+#include "field_actor.h"
+#include "resource_data.h"
 
 typedef unsigned char u8;
 typedef signed int s32;
@@ -17,28 +20,22 @@ typedef unsigned short u16;
 typedef double f64;
 typedef signed char s8;
 
-typedef struct Fn801295ECOwner Fn801295ECOwner;
-typedef struct Fn801295ECState {
+typedef struct ShipRouteStateTaskState {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn801295ECOwner *owner_24;
-} Fn801295ECState;
-
-typedef struct Fn801295ECOwner {
-    u8 pad_00[0x20C];
-    s32 field_20C;
-} Fn801295ECOwner;
+    FieldActor *owner_24;
+} ShipRouteStateTaskState;
 
 typedef struct {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
     void *handle_24;
-} Fn801296C4State;
+} ShipObjectLifecycleStepTwinState;
 
-typedef struct Fn80129750Owner Fn80129750Owner;
-typedef struct Fn80129750Owner {
+typedef struct ShipOwnerApplyTransformAndActionOwner ShipOwnerApplyTransformAndActionOwner;
+typedef struct ShipOwnerApplyTransformAndActionOwner {
     unsigned char pad_00[0x38];
     f32 value_38;
     f32 value_3C;
@@ -56,86 +53,74 @@ typedef struct Fn80129750Owner {
     unsigned char pad_C0[0xAC];
     s16 value_16C;
     s16 value_16E;
-} Fn80129750Owner;
+} ShipOwnerApplyTransformAndActionOwner;
 
-typedef struct Fn80129814Record {
+typedef struct ShipCrewEntryRegisterRecord {
     char pad_00[0x24];
     char name_24[1];
-} Fn80129814Record;
+} ShipCrewEntryRegisterRecord;
 
-typedef struct Fn80129814Values {
+typedef struct ShipCrewEntryRegisterValues {
     s32 value_00;
     s32 value_04;
     s32 value_08;
     s32 value_0C;
-} Fn80129814Values;
+} ShipCrewEntryRegisterValues;
 
 /* A CrewEntry seen as the task and four values, as ship_crew_entry_register writes it
  * (through a pointer to the values): CrewEntry's own fields would compile to other code. */
-typedef struct Fn80129814Entry {
+typedef struct ShipCrewEntryRegisterEntry {
     CrewTask *object_00;
-    Fn80129814Values values_04;
-} Fn80129814Entry;
+    ShipCrewEntryRegisterValues values_04;
+} ShipCrewEntryRegisterEntry;
 
-typedef struct Fn80129CA8NameBlock {
+typedef struct ShipResourceNamePrefixClassNameBlock {
     u8 pad_00[0x24];
     char name_24[1];
-} Fn80129CA8NameBlock;
+} ShipResourceNamePrefixClassNameBlock;
 
-typedef struct Fn80129CA8Data {
-    u8 pad_00[0x17A];
-    u16 field_17A;
-    u8 pad_17C[0x4C];
-    unsigned int name_block_1C8 /* guest address: Fn80129CA8NameBlock * */;
-} Fn80129CA8Data;
-
-typedef struct Fn80129DD0Slot {
+typedef struct ShipRouteTimelineFrameSlot {
     u8 pad_00[0x18];
     s32 flag_18;
     u8 pad_1C[0xF0];
-} Fn80129DD0Slot;
+} ShipRouteTimelineFrameSlot;
 
-typedef struct Fn8012A26CScreen {
-    char pad_00[0xC5C];
-    s32 pending_C5C;
-} Fn8012A26CScreen;
-
-typedef struct Fn8012A39CGroupData {
+typedef struct ShipRouteEntriesRegisterGroupData {
     s32 count_00;
     u8 pad_04[0x38];
     s32 value_3C;
-} Fn8012A39CGroupData;
+} ShipRouteEntriesRegisterGroupData;
 
-typedef struct Fn8012A39CGroup {
+typedef struct ShipRouteEntriesRegisterGroup {
     u8 pad_00[0x10];
-    unsigned int data_10 /* guest address: Fn8012A39CGroupData * */;
-} Fn8012A39CGroup;
+    unsigned int data_10 /* guest address: ShipRouteEntriesRegisterGroupData * */;
+} ShipRouteEntriesRegisterGroup;
 
-typedef struct Fn8012A39CRecord {
+typedef struct ShipRouteEntriesRegisterRecord {
     s32 value_00;
     u32 key_04;
-} Fn8012A39CRecord;
+} ShipRouteEntriesRegisterRecord;
 
-typedef struct Fn8012A39CInput {
+typedef struct ShipRouteEntriesRegisterInput {
     s32 field_00;
     s32 field_04;
     s16 slot;
     s32 field_0C;
     s32 field_10;
-} Fn8012A39CInput;
+} ShipRouteEntriesRegisterInput;
 
-typedef struct Fn8012A39CShipRecord {
+typedef struct ShipRouteEntriesRegisterShipRecord {
     u8 pad_00[0x14];
     s32 field_14;
     s32 field_18;
     u8 pad_1C[0xF0];
-} Fn8012A39CShipRecord;
+} ShipRouteEntriesRegisterShipRecord;
 
-typedef struct Fn8012A39CShipState {
+typedef struct ShipRouteEntriesRegisterShipState {
     u8 pad_000[0x24C];
     s32 field_24C;
     s32 field_250;
-} Fn8012A39CShipState;
+} ShipRouteEntriesRegisterShipState;
 
 typedef struct RouteState {
     s32 field_00;
@@ -150,10 +135,10 @@ extern char ship_crew_prefix[];
 extern char ship_search_error[];
 extern char ship_route_entries_file[];
 extern s32 ship_route_auxiliary_values[];
-extern Fn8012A39CRecord ship_route_records[];
+extern ShipRouteEntriesRegisterRecord ship_route_records[];
 extern CrewEntry ship_crew_entries[];
 extern ShipRoute ship_route_table[];
-extern Fn8012A26CScreen field_script_state;
+extern FieldScriptState field_script_state;
 extern s8 script_byte_variables[];
 extern u32 event_flag_bits[];
 extern RouteState party_route;
@@ -194,14 +179,14 @@ extern char lbl_8034A39C[8];
 
 extern void camera_view_request_start(int value);
 extern void field_camera_task_create(void);
-extern void route_task_release(Fn801295ECState *state);
+extern void route_task_release(ShipRouteStateTaskState *state);
 extern CrewTask *field_record_spawned_object(s32 identifier);
 extern void field_data_load_sync(char *path, s32 flags);
 extern void ship_scripted_camera(void);
 extern void ship_hud_tasks_shutdown(void);
 extern void ship_hud_tasks_create(void);
 extern void ship_summary_refresh_with_values(s32 count, s32 *values);
-extern Fn80129DD0Slot *ship_side_records(void);
+extern ShipRouteTimelineFrameSlot *ship_side_records(void);
 extern u8 *ship_party_record(void);
 extern void ship_command_entry_menu(void);
 extern void ship_party_menu_close(void);
@@ -218,7 +203,7 @@ extern void ship_route_refresh_frame(void);
 extern void ship_owners_reset_work_blocks(void);
 extern void ship_owner_update_frame(s32 flag);
 extern void ship_diagnostic_format(const char *message, s32 index);
-extern void ship_gauge_window_create(Fn8012A39CInput *input);
+extern void ship_gauge_window_create(ShipRouteEntriesRegisterInput *input);
 extern void ship_gauge_windows_shutdown(void);
 extern void ship_shared_model_load(void);
 extern void ship_cut_in_update_dispatch(void);
@@ -227,17 +212,17 @@ extern void ship_route_file_free(void);
 extern void ship_route_file_load(void);
 extern void ship_battle_distribute_results(void);
 extern void ship_battle_allocate_state(void);
-extern s32 script_actor_step(Fn801295ECOwner *owner);
-extern void actor_script_state_free(Fn801295ECOwner *owner);
-extern void actor_script_state_create(Fn801295ECState *state);
+extern s32 script_actor_step(FieldActor *owner);
+extern void actor_script_state_free(FieldActor *owner);
+extern void actor_script_state_create(ShipRouteStateTaskState *state);
 extern void pad_rows_reset(void);
 extern void fade_restart(void);
 extern void debug_print_compiled_out(char *format, ...);
 extern void arena_free_list0_clone(void *payload);
 extern void *arena_allocate_counted_flagged_list0(s32 count, s32 size);
-extern void matrix_rotate_by_object_mode(void *object, Fn80129750Owner *owner);
+extern void matrix_rotate_by_object_mode(void *object, ShipOwnerApplyTransformAndActionOwner *owner);
 extern void matrix_rotate_by_mode_masked(void *object, int value, s32 value0, s32 value1, s32 value2);
-extern void actor_switch_motion(s32 index, Fn801295ECOwner *owner, f32 value);
+extern void actor_switch_motion(s32 index, FieldActor *owner, f32 value);
 extern void audio_manager_stream_shutdown(void);
 extern void task_release(void *context);
 extern void task_run_scheduler_pass(void);
@@ -249,8 +234,8 @@ extern void render_matrix_rotate_yxz(void *object, s32 value0, s32 value1, s32 v
 extern void render_matrix_scale(void *object, f32 value0, f32 value1, f32 value2);
 extern void render_matrix_translate(void *object, f32 value0, f32 value1, f32 value2);
 
-void ship_route_state_task(Fn801295ECState *state);
-void ship_object_lifecycle_step_twin(Fn801296C4State *state);
+void ship_route_state_task(ShipRouteStateTaskState *state);
+void ship_object_lifecycle_step_twin(ShipObjectLifecycleStepTwinState *state);
 void ship_owner_apply_transform_and_action(void *object, SkiesTask *state);
 void ship_crew_entry_register(CrewTask *object);
 void *ship_weighted_record_slot_base(void);
@@ -261,7 +246,7 @@ void ship_weighted_clock_reset(void);
 void ship_battle_clock_step(void);
 void ship_route_mode_select_and_update(void);
 void ship_clock_route_entry(void);
-s32 ship_resource_name_prefix_class(Fn80129CA8Data *data);
+s32 ship_resource_name_prefix_class(ResourceData *data);
 CrewEntry *ship_crew_entry_find(int id);
 void ship_route_timeline_frame(void);
 void ship_route_segment_end(void);
@@ -280,21 +265,21 @@ int ship_route_id_is_500_or_more(void);
  * Side effects: writes the task.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_route_state_task(Fn801295ECState *state)
+void ship_route_state_task(ShipRouteStateTaskState *state)
 {
-    Fn801295ECOwner *owner = state->owner_24;
+    FieldActor *owner = state->owner_24;
 
     switch (state->state_19) {
     case 0:
     case 0xFE:
         actor_script_state_create(state);
-        owner->field_20C = -1;
+        owner->angle_20C = -1;
         state->state_19 = 1;
         break;
     case 1:
         if (script_actor_step(state->owner_24) == 0) {
-            if (owner->field_20C != ship_round_counter) {
-                owner->field_20C = ship_round_counter;
+            if (owner->angle_20C != ship_round_counter) {
+                owner->angle_20C = ship_round_counter;
                 actor_switch_motion(ship_round_counter % ship_rounds_per_turn,
                             owner,
                             1.0f);
@@ -319,7 +304,7 @@ void ship_route_state_task(Fn801295ECState *state)
  * Side effects: writes the object.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-void ship_object_lifecycle_step_twin(Fn801296C4State *state)
+void ship_object_lifecycle_step_twin(ShipObjectLifecycleStepTwinState *state)
 {
     switch (state->state_19) {
     case 0:
@@ -351,7 +336,7 @@ void ship_object_lifecycle_step_twin(Fn801296C4State *state)
  */
 void ship_owner_apply_transform_and_action(void *object, SkiesTask *state)
 {
-    Fn80129750Owner *owner = ((Fn80129750Owner *)TASK_SLOT0(state));
+    ShipOwnerApplyTransformAndActionOwner *owner = ((ShipOwnerApplyTransformAndActionOwner *)TASK_SLOT0(state));
 
     if (owner->value_16C == 0) {
         render_matrix_translate(object, owner->value_38, owner->value_3C, owner->value_40);
@@ -404,17 +389,17 @@ void ship_owner_apply_transform_and_action(void *object, SkiesTask *state)
  */
 void ship_crew_entry_register(CrewTask *object)
 {
-    Fn80129814Entry *entry;
-    Fn80129814Values *values;
-    Fn80129814Record *record;
+    ShipCrewEntryRegisterEntry *entry;
+    ShipCrewEntryRegisterValues *values;
+    ShipCrewEntryRegisterRecord *record;
 
     if (ship_crew_entry_count >= 8) {
         debug_print_compiled_out(ship_crew_entries_full_message);
     }
-    record = (Fn80129814Record *)HOST(object->actor_24->record_1C8);
+    record = (ShipCrewEntryRegisterRecord *)HOST(object->actor_24->record_1C8);
     if (fn_8025EF48(record->name_24, lbl_8034A39C, 7) == 0
         || fn_8025EF48(record->name_24, ship_crew_prefix, 7) == 0) {
-        entry = &((Fn80129814Entry *)&ship_crew_entries)[ship_crew_entry_count];
+        entry = &((ShipCrewEntryRegisterEntry *)&ship_crew_entries)[ship_crew_entry_count];
         entry->object_00 = object;
         values = &entry->values_04;
         values->value_04 = 1000;
@@ -646,11 +631,11 @@ void ship_clock_route_entry(void) {
  * Side effects: none.
  * Confirmed: read from the decompiled source; not traced in a run
  */
-s32 ship_resource_name_prefix_class(Fn80129CA8Data *data) {
+s32 ship_resource_name_prefix_class(ResourceData *data) {
     char name[0x38];
     const char *const messages = ship_warp_sound_bank;
 
-    fn_8025F120(name, ((Fn80129CA8NameBlock *)skies_host_address(data->name_block_1C8))->name_24);
+    fn_8025F120(name, ((ShipResourceNamePrefixClassNameBlock *)skies_host_address(data->name_block))->name_24);
     name[8] = 0;
 
     if (fn_8025EF88(name, messages + 0x7C) == 0) {
@@ -731,7 +716,7 @@ void ship_route_timeline_frame(void)
     u8 *status;
     s8 ratio;
     s8 ratio2;
-    Fn80129DD0Slot *slots;
+    ShipRouteTimelineFrameSlot *slots;
 
     ready = *(s32 *)(((u8 *)&party_route) + 4) >= 500;
     if (ready == 0) {
@@ -873,7 +858,7 @@ void ship_route_segment_end(void)
     field_menu_allowed = 1;
     audio_manager_stream_shutdown();
     fade_restart();
-    field_script_state.pending_C5C = 0;
+    field_script_state.pending = 0;
     if (ship_battle_table->rows[ship_route_entry_index].status != 2) {
         field_after_ship_battle = 1;
     }
@@ -882,7 +867,7 @@ void ship_route_segment_end(void)
 /* --- 0x8012A39C: register the ship route entries --- */
 
 static inline s32 route_auxiliary(CrewShipActor *route) {
-    Fn8012A39CGroupData *data = ((Fn8012A39CGroupData *)skies_host_address(((Fn8012A39CGroup *)skies_host_address(route->record_1C8))->data_10));
+    ShipRouteEntriesRegisterGroupData *data = ((ShipRouteEntriesRegisterGroupData *)skies_host_address(((ShipRouteEntriesRegisterGroup *)skies_host_address(route->record_1C8))->data_10));
 
     if (data->count_00 > 0xE) {
         return data->value_3C;
@@ -933,9 +918,9 @@ void ship_route_entries_register(void) {
     u32 ready;
     s32 count;
     s32 i;
-    Fn8012A39CShipRecord *records;
-    Fn8012A39CShipState *state;
-    Fn8012A39CInput input;
+    ShipRouteEntriesRegisterShipRecord *records;
+    ShipRouteEntriesRegisterShipState *state;
+    ShipRouteEntriesRegisterInput input;
 
     ready = *(s32 *)(((u8 *)&party_route) + 4) >= 500;
     if (ready == 0) {

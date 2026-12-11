@@ -17,10 +17,10 @@ typedef unsigned int skies_size_t;
 struct Fn801C6BC8Entry;
 struct Fn801C63ECOwner;
 
-typedef struct Fn801CC608Owner {
+typedef struct FileLoadIntoBufferWaitingOwner {
     char pad_00[0x48];
     void *field_48;
-} Fn801CC608Owner;
+} FileLoadIntoBufferWaitingOwner;
 
 typedef struct Fn801C6384Owner Fn801C6384Owner;
 
@@ -64,7 +64,7 @@ int disc_change_directory(const char *path);
 int disc_change_to_saved_directory(void);
 int stepped_loader_state(struct Fn801C6BC8Entry *entry);
 void stepped_loader_set_result(SkiesLoader *loader, void **slot);
-int file_load_into_buffer_waiting(Fn801CC608Owner *owner, void *buffer, int size);
+int file_load_into_buffer_waiting(FileLoadIntoBufferWaitingOwner *owner, void *buffer, int size);
 int file_exists_on_disc(const char *path);
 void stepped_loader_release_forward(Fn801C6384Owner *arg0);
 struct Fn801C63ECOwner *stepped_loader_open_forward(const char *path);
@@ -631,7 +631,7 @@ void stepped_loader_set_result(SkiesLoader *loader, void **slot)
 
 /* --- 0x801CC608: load a file into a buffer, waiting --- */
 
-int file_load_into_buffer_waiting(Fn801CC608Owner *owner, void *buffer, int size) {
+int file_load_into_buffer_waiting(FileLoadIntoBufferWaitingOwner *owner, void *buffer, int size) {
     owner->field_48 = buffer;
     return loader_load_sync(owner);
 }

@@ -34,13 +34,13 @@ extern int model_draw_current_handle;
 extern void sprite_draw_polygon(RectanglePacket *packet, int count, int flags, f32 arg3);
 extern void frame_callbacks_run_2_and_5(void *arg0);
 extern void frame_callbacks_run_0_and_3(void *arg0);
-extern int model_chunk_skip_ninja_header(GuestPtr *arg0);
+extern int model_chunk_skip_ninja_header(GuestPtr *handle);
 extern void render_command_run_00000080(void *arg0, int arg1);
 extern void render_command_run_00000040(void *arg0, int arg1);
 extern void render_command_run_00000020(void *arg0, int arg1);
 extern void render_command_run_00000010(void *arg0, int arg1);
-extern void deferred_record_model(int arg0, void *arg1);
-extern f32 screen_depth_map_range(f32 arg0);
+extern void deferred_record_model(int handle, void *vector);
+extern f32 screen_depth_map_range(f32 depth);
 extern void render_set_lod_controls(f32 arg0, int arg1, int arg2, int arg3);
 extern void material_set_lod_hook(void (*callback)(int));
 

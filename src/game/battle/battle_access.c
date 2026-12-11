@@ -103,7 +103,7 @@ extern void battle_command_weapon_attack(void *object);
 extern void battle_slot_task_targeted_interaction(void *object);
 extern void battle_slot_apply_command_to_target(int index_wide);
 extern void battle_slot_apply_pending_effect(int index_wide, int arg1_wide);
-extern void battle_effect_apply_to_slot(int index, int arg1, int arg2);
+extern void battle_effect_apply_to_slot(int index, int arg1, int target_value);
 extern s32 battle_board_restore_footprint(s32 slot);
 
 /* Piece task callbacks, for traces. */
@@ -207,7 +207,7 @@ static BattleObject *character(int slot) {
             continue;
         }
         object = (BattleObject *)battle_character_tasks[i]->slots[0];
-        if (object != 0 && object->state_50 != 0 && object->state_50->slot_00 == slot) {
+        if (object != 0 && object->state != 0 && object->state->slot == slot) {
             return object;
         }
     }
@@ -216,11 +216,11 @@ static BattleObject *character(int slot) {
 
 /* The model's position, retail +0x1C (x, y, z), and its turn about y, +0x2C. */
 static f32 *character_position(BattleObject *object) {
-    return (f32 *)&object->ref_00.bytes_18[4];
+    return &object->ref.position.x;
 }
 
 static s32 *character_yaw(BattleObject *object) {
-    return (s32 *)&object->ref_00.bytes_18[0x14];
+    return &object->ref.rotation[1];
 }
 
 /* --- slots --- */
@@ -748,10 +748,10 @@ const char *battle_task_callback_name(void *callback) {
 long battle_slot_owner_task(int slot) {
     BattleObject *object = character(slot);
 
-    if (object == 0 || object->state_50 == 0) {
+    if (object == 0 || object->state == 0) {
         return -1;
     }
-    return (long)object->state_50->owner_1DC;
+    return (long)object->state->owner_1DC;
 }
 
 /* The slot's motion record's ready byte (+0x09, which battle_slot_readiness_filter reads),
@@ -769,7 +769,7 @@ void battle_slot_motion_trace(int slot, int *motion, int *ready, int *character_
 
     *motion = valid(slot) ? battle_slots[slot].state : -1;
     *ready = valid(slot) ? battle_slots[slot].ready : -1;
-    *character_state = object != 0 && object->state_50 != 0 ? object->state_50->selector_06 : -1;
+    *character_state = object != 0 && object->state != 0 ? object->state->event : -1;
 }
 
 /* For traces: the slot's character's +0xEC and +0xF0 flags, its +0x134 (set when its
@@ -778,13 +778,13 @@ void battle_slot_motion_trace(int slot, int *motion, int *ready, int *character_
  * character. */
 void battle_slot_character_trace(int slot, int *flags_ec, int *flags_f0, int *progress, int *step, int *waits_for) {
     BattleObject *object = valid(slot) ? character(slot) : 0;
-    BattleState *state = object != 0 ? object->state_50 : 0;
+    BattleState *state = object != 0 ? object->state : 0;
 
     *flags_ec = state != 0 ? (int)state->flags_EC : -1;
     *flags_f0 = state != 0 ? (int)state->flags_F0 : -1;
-    *progress = state != 0 ? *(int *)&state->bytes_130[4] : -1;
-    *step = state != 0 ? *(short *)&state->bytes_0A[8] : -1;
-    *waits_for = state != 0 ? ((signed char *)state)[0x48] : -1;
+    *progress = state != 0 ? (int)state->action_ended : -1;
+    *step = state != 0 ? state->event_step : -1;
+    *waits_for = state != 0 ? state->reaction_waits_for : -1;
 }
 
 int battle_character_switch_event_by_id(int value_wide, int event_wide, s32 argument);
@@ -802,10 +802,10 @@ int battle_character_switch_event_by_id(int value_wide, int event_wide, s32 argu
 int battle_slot_cut_motion(int slot) {
     BattleObject *object = valid(slot) ? character(slot) : 0;
 
-    if (object == 0 || object->state_50 == 0) {
+    if (object == 0 || object->state == 0) {
         return 0;
     }
-    object->state_50->flags_EC |= 1;
+    object->state->flags_EC |= 1;
     return battle_character_switch_event_by_id(slot, 2, slot);
 }
 
@@ -827,12 +827,12 @@ void battle_slot_clear_motion_ready(int slot) {
 int battle_slot_enable_actions(int slot) {
     BattleObject *object = valid(slot) ? character(slot) : 0;
 
-    if (object == 0 || object->state_50 == 0 ||
-        (object->state_50->selector_06 != 2 && object->state_50->selector_06 != 6) ||
-        (object->state_50->flags_EC & 1) != 0) {
+    if (object == 0 || object->state == 0 ||
+        (object->state->event != 2 && object->state->event != 6) ||
+        (object->state->flags_EC & 1) != 0) {
         return 0;
     }
-    object->state_50->flags_EC |= 1;
+    object->state->flags_EC |= 1;
     return 1;
 }
 
@@ -853,7 +853,7 @@ static int idle_event(int selector) {
 int battle_slot_settle_idle(int slot) {
     BattleObject *object = valid(slot) ? character(slot) : 0;
 
-    if (object == 0 || object->state_50 == 0 || !idle_event(object->state_50->selector_06) ||
+    if (object == 0 || object->state == 0 || !idle_event(object->state->event) ||
         battle_slots[slot].state < 0 || battle_slots[slot].state > 3 || battle_slots[slot].ready != 0) {
         return 0;
     }
@@ -866,7 +866,7 @@ int battle_slot_settle_idle(int slot) {
 int battle_slot_idle_unready(int slot) {
     BattleObject *object = valid(slot) ? character(slot) : 0;
 
-    return object != 0 && object->state_50 != 0 && idle_event(object->state_50->selector_06) &&
+    return object != 0 && object->state != 0 && idle_event(object->state->event) &&
            battle_slots[slot].state >= 0 && battle_slots[slot].state <= 3 && battle_slots[slot].ready == 0;
 }
 
@@ -892,16 +892,16 @@ void battle_slot_cancel_request(int slot) {
  * sets when it ends. */
 int battle_slot_reaction_waits_for(int slot) {
     BattleObject *object = valid(slot) ? character(slot) : 0;
-    BattleState *state = object != 0 ? object->state_50 : 0;
+    BattleState *state = object != 0 ? object->state : 0;
     s16 step;
     s8 other;
 
-    if (state == 0 || state->selector_06 != 0x0B || state->callback_E0 != 0x8001A4F0u) {
+    if (state == 0 || state->event != 0x0B || state->event_handler != 0x8001A4F0u) {
         return -1;
     }
-    step = *(s16 *)&state->bytes_0A[8]; /* +0x12 */
-    other = ((s8 *)state)[0x48];
-    if ((step != 2 && step != 8 && step != 11) || other == state->slot_00) {
+    step = state->event_step; /* +0x12 */
+    other = state->reaction_waits_for;
+    if ((step != 2 && step != 8 && step != 11) || other == state->slot) {
         return -1;
     }
     return other;
@@ -922,7 +922,7 @@ int battle_slot_release_hold(int slot) {
         return 0;
     }
     object = character(slot);
-    ((s8 *)object->state_50)[0x48] = object->state_50->slot_00;
+    ((s8 *)object->state)[0x48] = object->state->slot;
     return 1;
 }
 
@@ -982,7 +982,7 @@ int battle_slot_end_swing_effects(int slot, int landed) {
             continue;
         }
         payload = (BattleObject *)task->slots[0];
-        effect = payload != 0 ? (AccessAttachedEffect *)payload->state_50 : 0;
+        effect = payload != 0 ? (AccessAttachedEffect *)payload->state : 0;
         if (effect == 0 || HOST(effect->context_04) != (void *)owner || effect->partner_1BC != 0) {
             continue;
         }

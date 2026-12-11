@@ -4,6 +4,7 @@
 
 #include "guest.h"
 #include "panel_task.h"
+#include "sprite.h"
 
 typedef signed char s8;
 typedef signed int s32;
@@ -12,7 +13,7 @@ typedef unsigned int u32;
 typedef float f32;
 typedef signed short s16;
 
-typedef struct Fn801305E4State {
+typedef struct ShipRankPanelRunState {
     s8 done_00;
     s8 mode_01;
     u8 pad_02[2];
@@ -31,56 +32,56 @@ typedef struct Fn801305E4State {
     u8 pad_A4[4];
     u32 current_A8[8];
     u32 target_C8[8];
-} Fn801305E4State;
+} ShipRankPanelRunState;
 
-typedef struct Fn801305E4Object {
+typedef struct ShipRankPanelRunObject {
     void *resources_00[7];
-} Fn801305E4Object;
+} ShipRankPanelRunObject;
 
-typedef struct Fn801305E4Global {
+typedef struct ShipRankPanelRunGlobal {
     u8 pad_00[0x24];
-    Fn801305E4State *state_24;
-    Fn801305E4Object *object_28;
-} Fn801305E4Global;
+    ShipRankPanelRunState *state_24;
+    ShipRankPanelRunObject *object_28;
+} ShipRankPanelRunGlobal;
 
-typedef struct Destination80130B64 {
+typedef struct ShipRankPanelColoursFromValuesDestination {
     unsigned char pad_00[0x0C];
     u32 values_0C[8];
     u32 colors_2C[8];
     unsigned char pad_4C[0x48];
     s8 start_94;
-} Destination80130B64;
+} ShipRankPanelColoursFromValuesDestination;
 
-typedef struct Destination80130C6C {
+typedef struct ShipRankPanelColoursAllDestination {
     u8 pad_00[0x0C];
     u32 values_0C[8];
     u32 colors_2C[8];
-} Destination80130C6C;
+} ShipRankPanelColoursAllDestination;
 
-typedef union Fn80130D30StateByte {
+typedef union ShipRankPanelDrawEntriesStateByte {
     u8 raw;
     s8 signed_value;
-} Fn80130D30StateByte;
+} ShipRankPanelDrawEntriesStateByte;
 
-typedef struct Fn80130D30Payload {
+typedef struct ShipRankPanelDrawEntriesPayload {
     u8 pad_00;
-    Fn80130D30StateByte state_01;
+    ShipRankPanelDrawEntriesStateByte state_01;
     u8 pad_02[0xA2];
     s16 selection_A4;
-} Fn80130D30Payload;
+} ShipRankPanelDrawEntriesPayload;
 
-typedef struct Fn80130D30State {
+typedef struct ShipRankPanelDrawEntriesState {
     u8 pad_00[0x24];
-    Fn80130D30Payload *payload_24;
+    ShipRankPanelDrawEntriesPayload *payload_24;
     void **resources_28;
-} Fn80130D30State;
+} ShipRankPanelDrawEntriesState;
 
-typedef struct Fn80130D30Resource {
+typedef struct ShipRankPanelDrawEntriesResource {
     u8 pad_00[0x14];
     f32 field_14;
-} Fn80130D30Resource;
+} ShipRankPanelDrawEntriesResource;
 
-typedef struct Fn80130D30DrawArg {
+typedef struct ShipRankPanelDrawEntriesDrawArg {
     void *list;
     f32 field_04;
     f32 field_08;
@@ -88,24 +89,16 @@ typedef struct Fn80130D30DrawArg {
     u32 mode;
     f32 field_14;
     f32 field_18;
-} Fn80130D30DrawArg;
+} ShipRankPanelDrawEntriesDrawArg;
 
-typedef struct Fn80130FB4Child {
+typedef struct ShipRankPanelDrawRowMarkersChild {
     u8 pad_00[0x14];
     u32 color_14;
-} Fn80130FB4Child;
+} ShipRankPanelDrawRowMarkersChild;
 
-typedef struct Fn80130FB4Resource {
-    u8 pad_00[4];
-    GuestPtr child_04; /* Fn80130FB4Child[] */
-    u8 pad_08[0xC];
-    f32 x_14;
-    f32 y_18;
-} Fn80130FB4Resource;
-
-typedef struct Fn80130FB4Payload {
+typedef struct ShipRankPanelDrawRowMarkersPayload {
     u8 pad_00;
-    Fn80130D30StateByte state_01;
+    ShipRankPanelDrawEntriesStateByte state_01;
     u8 pad_02[6];
     s8 mask_08;
     u8 pad_09[0x23];
@@ -117,25 +110,25 @@ typedef struct Fn80130FB4Payload {
     s8 count_94;
     u8 pad_95[0x13];
     s32 kinds_A8[8];
-} Fn80130FB4Payload;
+} ShipRankPanelDrawRowMarkersPayload;
 
-typedef struct Fn80130FB4State {
+typedef struct ShipRankPanelDrawRowMarkersState {
     u8 pad_00[0x24];
-    Fn80130FB4Payload *payload_24;
-    Fn80130FB4Resource **resources_28;
-} Fn80130FB4State;
+    ShipRankPanelDrawRowMarkersPayload *payload_24;
+    SpriteGroup **resources_28;
+} ShipRankPanelDrawRowMarkersState;
 
-typedef struct Fn80130FB4DrawArg {
-    Fn80130FB4Resource *resource_00;
+typedef struct ShipRankPanelDrawRowMarkersDrawArg {
+    SpriteGroup *resource_00;
     f32 x_04;
     f32 y_08;
     u32 flags_0C;
     u32 mode_10;
     f32 scale_x_14;
     f32 scale_y_18;
-} Fn80130FB4DrawArg;
+} ShipRankPanelDrawRowMarkersDrawArg;
 
-typedef struct Fn80131254Payload {
+typedef struct ShipRankPanelPayloadInitPayload {
     u8 pad_00;
     u8 mode_01;
     u8 pad_02[2];
@@ -173,13 +166,13 @@ typedef struct Fn80131254Payload {
     f32 value_9C;
     f32 value_A0;
     s16 selection_A4;
-} Fn80131254Payload;
+} ShipRankPanelPayloadInitPayload;
 
-typedef struct Fn80131254State {
+typedef struct ShipRankPanelPayloadInitState {
     u8 pad_00[0x24];
-    Fn80131254Payload *payload_24;
+    ShipRankPanelPayloadInitPayload *payload_24;
     void **resources_28;
-} Fn80131254State;
+} ShipRankPanelPayloadInitState;
 
 typedef struct Payload {
     char pad_00[0xAE];
@@ -197,64 +190,62 @@ typedef struct Task {
     ResourcePair *resources_28;
 } Task;
 
-typedef struct Fn8013160CEntryTable {
+typedef struct ShipChoiceGridSetCellValueEntryTable {
     unsigned char pad0[0x89];
     unsigned char values[1][4];
-} Fn8013160CEntryTable;
+} ShipChoiceGridSetCellValueEntryTable;
 
-typedef struct Fn80131658Command {
+typedef struct ShipChoiceGridSetSlotAndRowCommand {
     s8 row;
     s8 column;
     s8 slot;
     u8 value;
     u8 row_value;
-} Fn80131658Command;
+} ShipChoiceGridSetSlotAndRowCommand;
 
-typedef struct Fn80131658Table {
+typedef struct ShipChoiceGridSetSlotAndRowTable {
     u8 pad_00[9];
     u8 slot_values[8][4][4];
     u8 row_values[1][4];
-} Fn80131658Table;
+} ShipChoiceGridSetSlotAndRowTable;
 
-typedef struct Fn80131734AssetPair {
+typedef struct ShipGridPanelTaskAssetPair {
     void *field_0;
     void *field_4;
-} Fn80131734AssetPair;
+} ShipGridPanelTaskAssetPair;
 
-typedef struct Fn80131734State {
+typedef struct ShipGridPanelTaskState {
     unsigned char pad[0x24];
     signed char *field_24;
-    Fn80131734AssetPair *field_28;
-} Fn80131734State;
+    ShipGridPanelTaskAssetPair *field_28;
+} ShipGridPanelTaskState;
 
-typedef struct Fn80131734Object {
+typedef struct ShipGridPanelTaskObject {
     unsigned char pad[0x18];
     u8 flags;
     u8 state;
-} Fn80131734Object;
+} ShipGridPanelTaskObject;
 
-_Static_assert(__builtin_offsetof(Fn801305E4Global, object_28) == 0x30, "retail +0x28 is task slot 1, host +0x30 (task.h)");
-_Static_assert(__builtin_offsetof(Fn80130FB4Resource, child_04) == 0x04, "a sprite group's entries word is retail +0x04 (sprite.h)");
-_Static_assert(__builtin_offsetof(Fn80130FB4Resource, x_14) == 0x14, "a sprite group's origin is retail +0x14 (sprite.h)");
-_Static_assert(__builtin_offsetof(Fn8013160CEntryTable, values) == 0x89, "the row table is record +0x89");
-_Static_assert(__builtin_offsetof(Fn80131658Table, slot_values) == 0x09, "the slot table is record +0x09");
-_Static_assert(__builtin_offsetof(Fn80131658Table, row_values) == 0x89, "the row table is record +0x89");
-_Static_assert(__builtin_offsetof(Fn80131734State, field_28) == 0x30, "retail +0x28 is task slot 1, host +0x30 (task.h)");
+_Static_assert(__builtin_offsetof(ShipRankPanelRunGlobal, object_28) == 0x30, "retail +0x28 is task slot 1, host +0x30 (task.h)");
+_Static_assert(__builtin_offsetof(ShipChoiceGridSetCellValueEntryTable, values) == 0x89, "the row table is record +0x89");
+_Static_assert(__builtin_offsetof(ShipChoiceGridSetSlotAndRowTable, slot_values) == 0x09, "the slot table is record +0x09");
+_Static_assert(__builtin_offsetof(ShipChoiceGridSetSlotAndRowTable, row_values) == 0x89, "the row table is record +0x89");
+_Static_assert(__builtin_offsetof(ShipGridPanelTaskState, field_28) == 0x30, "retail +0x28 is task slot 1, host +0x30 (task.h)");
 
 extern void *ship_rank_icons[][4];
 extern u8 party_derived_stats[];
 extern void *ship_hud_sprites2;
 extern void *ship_hud_sprites3;
-extern Fn801305E4Global *ship_rank_panel;
+extern ShipRankPanelRunGlobal *ship_rank_panel;
 extern unsigned char *ship_choice_grid;
 extern void *task_layer4;
 
-extern void ship_draw_sprite_group_context_f0(Fn80130D30DrawArg *arg);
+extern void ship_draw_sprite_group_context_f0(ShipRankPanelDrawEntriesDrawArg *arg);
 extern void ship_grid_panel_draw_choice_icons(void);
 extern void ship_grid_panel_draw_cells(void);
 extern void ship_grid_panel_draw_two_entries(void);
 extern void ship_grid_panel_reset_slots(void);
-extern Fn80130FB4Resource *sprite_file_find_group(void *table, s32 index);
+extern SpriteGroup *sprite_file_find_group(void *table, s32 index);
 extern void *arena_allocate_tracked(int size);
 extern SkiesTask *task_set_task(void *arg0, void (*arg1)(void *));
 
@@ -271,11 +262,11 @@ void ship_grid_panel_set_byte_03(int arg0);
 void ship_grid_panel_set_byte_02(int arg0);
 void ship_choice_grid_set_cell_value(int row_wide, int column_wide, int value_wide);
 void ship_choice_grid_set_slot(int row_wide, int column_wide, int value_wide);
-void ship_choice_grid_set_slot_and_row(Fn80131658Command *command);
+void ship_choice_grid_set_slot_and_row(ShipChoiceGridSetSlotAndRowCommand *command);
 void ship_choice_grid_show_or_hide(int arg0);
 void ship_grid_panel_request_finish(void);
 void ship_grid_panel_create_task(void);
-void ship_grid_panel_task(Fn80131734Object *arg0);
+void ship_grid_panel_task(ShipGridPanelTaskObject *arg0);
 
 /* --- 0x801305E4: run the rank panel --- */
 
@@ -318,8 +309,8 @@ static inline void advance_bars(void)
 
 s32 ship_rank_panel_run(void)
 {
-    Fn801305E4Global *global = ship_rank_panel;
-    Fn801305E4State *state = global->state_24;
+    ShipRankPanelRunGlobal *global = ship_rank_panel;
+    ShipRankPanelRunState *state = global->state_24;
     s32 count = state->count_94;
     s32 row = count - 3;
     s32 i;
@@ -423,29 +414,29 @@ void ship_rank_panel_colours_from_values(void)
     s32 start;
     s32 i;
 
-    start = ((Destination80130B64 *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->start_94;
+    start = ((ShipRankPanelColoursFromValuesDestination *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->start_94;
     for (i = start; i < 8; i++) {
-        switch (((Destination80130B64 *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->values_0C[i - start]) {
+        switch (((ShipRankPanelColoursFromValuesDestination *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->values_0C[i - start]) {
         case 0:
-            ((Destination80130B64 *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFF40DC40;
+            ((ShipRankPanelColoursFromValuesDestination *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFF40DC40;
             break;
         case 4:
-            ((Destination80130B64 *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFF40DCDC;
+            ((ShipRankPanelColoursFromValuesDestination *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFF40DCDC;
             break;
         case 1:
-            ((Destination80130B64 *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFFDCDC40;
+            ((ShipRankPanelColoursFromValuesDestination *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFFDCDC40;
             break;
         case 5:
-            ((Destination80130B64 *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFFDC7040;
+            ((ShipRankPanelColoursFromValuesDestination *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFFDC7040;
             break;
         case 2:
-            ((Destination80130B64 *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFFDC4040;
+            ((ShipRankPanelColoursFromValuesDestination *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFFDC4040;
             break;
         case 3:
-            ((Destination80130B64 *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0;
+            ((ShipRankPanelColoursFromValuesDestination *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0;
             break;
         default:
-            ((Destination80130B64 *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFF40DC40;
+            ((ShipRankPanelColoursFromValuesDestination *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFF40DC40;
             break;
         }
     }
@@ -467,27 +458,27 @@ void ship_rank_panel_colours_all(void)
     u32 i;
 
     for (i = 0; i < 8; i++) {
-        switch (((Destination80130C6C *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->values_0C[i]) {
+        switch (((ShipRankPanelColoursAllDestination *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->values_0C[i]) {
         case 0:
-            ((Destination80130C6C *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFF40DC40;
+            ((ShipRankPanelColoursAllDestination *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFF40DC40;
             break;
         case 4:
-            ((Destination80130C6C *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFF40DCDC;
+            ((ShipRankPanelColoursAllDestination *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFF40DCDC;
             break;
         case 1:
-            ((Destination80130C6C *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFFDCDC40;
+            ((ShipRankPanelColoursAllDestination *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFFDCDC40;
             break;
         case 5:
-            ((Destination80130C6C *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFFDC7040;
+            ((ShipRankPanelColoursAllDestination *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFFDC7040;
             break;
         case 2:
-            ((Destination80130C6C *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFFDC4040;
+            ((ShipRankPanelColoursAllDestination *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFFDC4040;
             break;
         case 3:
-            ((Destination80130C6C *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0;
+            ((ShipRankPanelColoursAllDestination *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0;
             break;
         default:
-            ((Destination80130C6C *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFF40DC40;
+            ((ShipRankPanelColoursAllDestination *)TASK_SLOT0(*(SkiesTask * *)&ship_rank_panel))->colors_2C[i] = 0xFF40DC40;
             break;
         }
     }
@@ -507,7 +498,7 @@ void ship_rank_panel_colours_all(void)
  * Confirmed: read from the decompiled source; not traced in a run
  */
 void ship_rank_panel_draw_entries(void) {
-    Fn80130D30DrawArg arg;
+    ShipRankPanelDrawEntriesDrawArg arg;
     s32 i;
 
     for (i = 0; i < 7; i++) {
@@ -516,10 +507,10 @@ void ship_rank_panel_draw_entries(void) {
             ship_rank_panel_draw_row_markers();
             break;
         case 5:
-            if ((*(Fn80130D30State * *)&ship_rank_panel)->payload_24->selection_A4 != -1) {
-                arg.list = (*(Fn80130D30State * *)&ship_rank_panel)->resources_28[i];
-                ((Fn80130D30Resource *)arg.list)->field_14 =
-                    (*(Fn80130D30State * *)&ship_rank_panel)->payload_24->selection_A4 * 25 + 251;
+            if ((*(ShipRankPanelDrawEntriesState * *)&ship_rank_panel)->payload_24->selection_A4 != -1) {
+                arg.list = (*(ShipRankPanelDrawEntriesState * *)&ship_rank_panel)->resources_28[i];
+                ((ShipRankPanelDrawEntriesResource *)arg.list)->field_14 =
+                    (*(ShipRankPanelDrawEntriesState * *)&ship_rank_panel)->payload_24->selection_A4 * 25 + 251;
                 arg.field_04 = 0.001f * (f32)i + (-1.2f);
                 arg.field_08 = 1.0f;
                 arg.flags = 0;
@@ -531,8 +522,8 @@ void ship_rank_panel_draw_entries(void) {
             break;
         case 1:
             {
-                u8 raw_state = (*(Fn80130D30State * *)&ship_rank_panel)->payload_24->state_01.raw;
-                s8 state = (*(Fn80130D30State * *)&ship_rank_panel)->payload_24->state_01.signed_value;
+                u8 raw_state = (*(ShipRankPanelDrawEntriesState * *)&ship_rank_panel)->payload_24->state_01.raw;
+                s8 state = (*(ShipRankPanelDrawEntriesState * *)&ship_rank_panel)->payload_24->state_01.signed_value;
                 s32 disabled;
 
                 if (state == 13 || (u8)(raw_state - 14) <= 1 || state == 16) {
@@ -542,7 +533,7 @@ void ship_rank_panel_draw_entries(void) {
                 }
 
                 if (disabled == 0) {
-                    arg.list = (*(Fn80130D30State * *)&ship_rank_panel)->resources_28[i];
+                    arg.list = (*(ShipRankPanelDrawEntriesState * *)&ship_rank_panel)->resources_28[i];
                     arg.field_04 = 0.001f * (f32)i + (-1.2f);
                     arg.field_08 = 1.0f;
                     arg.flags = 0;
@@ -554,7 +545,7 @@ void ship_rank_panel_draw_entries(void) {
             }
             break;
         case 6:
-            arg.list = (*(Fn80130D30State * *)&ship_rank_panel)->resources_28[i];
+            arg.list = (*(ShipRankPanelDrawEntriesState * *)&ship_rank_panel)->resources_28[i];
             arg.field_04 = 0.001f * (f32)i + (-1.2f);
             arg.field_08 = 1.0f;
             arg.flags = 0;
@@ -567,7 +558,7 @@ void ship_rank_panel_draw_entries(void) {
         case 0:
         case 4:
         default:
-            arg.list = (*(Fn80130D30State * *)&ship_rank_panel)->resources_28[i];
+            arg.list = (*(ShipRankPanelDrawEntriesState * *)&ship_rank_panel)->resources_28[i];
             arg.field_04 = 0.001f * (f32)i + (-1.2f);
             arg.field_08 = 1.0f;
             arg.flags = 0;
@@ -604,20 +595,20 @@ void ship_rank_panel_draw_entries(void) {
 
 void ship_rank_panel_draw_row_markers(void)
 {
-    Fn80130FB4DrawArg arg;
+    ShipRankPanelDrawRowMarkersDrawArg arg;
     s32 i;
     s32 base_y;
     s32 x;
-    Fn80130FB4Payload *payload;
+    ShipRankPanelDrawRowMarkersPayload *payload;
     f32 scale_y;
     f32 scale_x;
 
-    base_y = (s16)(s32)(*(Fn80130FB4State * *)&ship_rank_panel)->payload_24->x_8C;
-    x = (s32)(*(Fn80130FB4State * *)&ship_rank_panel)->payload_24->y_90;
-    for (i = 0; i < (*(Fn80130FB4State * *)&ship_rank_panel)->payload_24->count_94 * 2; i++) {
-        if (i >= (*(Fn80130FB4State * *)&ship_rank_panel)->payload_24->count_94) {
-            u8 raw_state = (*(Fn80130FB4State * *)&ship_rank_panel)->payload_24->state_01.raw;
-            s8 state = (*(Fn80130FB4State * *)&ship_rank_panel)->payload_24->state_01.signed_value;
+    base_y = (s16)(s32)(*(ShipRankPanelDrawRowMarkersState * *)&ship_rank_panel)->payload_24->x_8C;
+    x = (s32)(*(ShipRankPanelDrawRowMarkersState * *)&ship_rank_panel)->payload_24->y_90;
+    for (i = 0; i < (*(ShipRankPanelDrawRowMarkersState * *)&ship_rank_panel)->payload_24->count_94 * 2; i++) {
+        if (i >= (*(ShipRankPanelDrawRowMarkersState * *)&ship_rank_panel)->payload_24->count_94) {
+            u8 raw_state = (*(ShipRankPanelDrawRowMarkersState * *)&ship_rank_panel)->payload_24->state_01.raw;
+            s8 state = (*(ShipRankPanelDrawRowMarkersState * *)&ship_rank_panel)->payload_24->state_01.signed_value;
             s32 disabled;
 
             if (state == 13 || (u8)(raw_state - 14) <= 1 || state == 16) {
@@ -629,16 +620,16 @@ void ship_rank_panel_draw_row_markers(void)
                 continue;
             }
         }
-        if (((*(Fn80130FB4State * *)&ship_rank_panel)->payload_24->mask_08 & (1 << i)) == 0) {
+        if (((*(ShipRankPanelDrawRowMarkersState * *)&ship_rank_panel)->payload_24->mask_08 & (1 << i)) == 0) {
             continue;
         }
-        arg.resource_00 = (*(Fn80130FB4State * *)&ship_rank_panel)->resources_28[2];
-        arg.resource_00->x_14 = (f32)(base_y + i * 25);
-        arg.resource_00->y_18 = (f32)(s16)x;
-        payload = (*(Fn80130FB4State * *)&ship_rank_panel)->payload_24;
+        arg.resource_00 = (*(ShipRankPanelDrawRowMarkersState * *)&ship_rank_panel)->resources_28[2];
+        arg.resource_00->origin_x_14 = (f32)(base_y + i * 25);
+        arg.resource_00->origin_y_18 = (f32)(s16)x;
+        payload = (*(ShipRankPanelDrawRowMarkersState * *)&ship_rank_panel)->payload_24;
         scale_x = payload->scale_x_4C[i];
         scale_y = payload->scale_y_6C[i];
-        ((Fn80130FB4Child *)HOST(arg.resource_00->child_04))->color_14 = payload->colors_2C[i];
+        ((ShipRankPanelDrawRowMarkersChild *)HOST(arg.resource_00->entries_04))->color_14 = payload->colors_2C[i];
         arg.x_04 = -1.1980001f;
         arg.y_08 = 1.0f;
         arg.flags_0C = 0;
@@ -647,10 +638,10 @@ void ship_rank_panel_draw_row_markers(void)
         arg.scale_y_18 = scale_y;
         ship_draw_sprite_group_context_f0(&arg);
 
-        if ((*(Fn80130FB4State * *)&ship_rank_panel)->payload_24->kinds_A8[i] == 0) {
+        if ((*(ShipRankPanelDrawRowMarkersState * *)&ship_rank_panel)->payload_24->kinds_A8[i] == 0) {
             continue;
         }
-        switch ((*(Fn80130FB4State * *)&ship_rank_panel)->payload_24->kinds_A8[i]) {
+        switch ((*(ShipRankPanelDrawRowMarkersState * *)&ship_rank_panel)->payload_24->kinds_A8[i]) {
         case 1:
             arg.resource_00 = sprite_file_find_group(ship_hud_sprites2, 0x7C);
             break;
@@ -664,9 +655,9 @@ void ship_rank_panel_draw_row_markers(void)
             arg.resource_00 = sprite_file_find_group(ship_hud_sprites2, 0x7C);
             break;
         }
-        arg.resource_00->x_14 = (f32)(base_y + i * 25);
-        arg.resource_00->y_18 = (f32)(s16)x;
-        payload = (*(Fn80130FB4State * *)&ship_rank_panel)->payload_24;
+        arg.resource_00->origin_x_14 = (f32)(base_y + i * 25);
+        arg.resource_00->origin_y_18 = (f32)(s16)x;
+        payload = (*(ShipRankPanelDrawRowMarkersState * *)&ship_rank_panel)->payload_24;
         scale_x = payload->scale_x_4C[i];
         scale_y = payload->scale_y_6C[i];
         arg.x_04 = -1.1960001f;
@@ -695,50 +686,50 @@ void ship_rank_panel_draw_row_markers(void)
 void ship_rank_panel_payload_init(void *unused)
 {
     (void)unused;
-    if (((*(Fn80131254State * *)&ship_rank_panel)->payload_24->setting_94 = party_derived_stats[0x2D4]) == 3) {
-        (*(Fn80131254State * *)&ship_rank_panel)->resources_28[0] = sprite_file_find_group(ship_hud_sprites2, 0x64);
-        (*(Fn80131254State * *)&ship_rank_panel)->resources_28[4] = sprite_file_find_group(ship_hud_sprites2, 0x68);
-        (*(Fn80131254State * *)&ship_rank_panel)->resources_28[6] = sprite_file_find_group(ship_hud_sprites2, 0x84);
-        (*(Fn80131254State * *)&ship_rank_panel)->resources_28[1] = sprite_file_find_group(ship_hud_sprites2, 0x83);
+    if (((*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->setting_94 = party_derived_stats[0x2D4]) == 3) {
+        (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->resources_28[0] = sprite_file_find_group(ship_hud_sprites2, 0x64);
+        (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->resources_28[4] = sprite_file_find_group(ship_hud_sprites2, 0x68);
+        (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->resources_28[6] = sprite_file_find_group(ship_hud_sprites2, 0x84);
+        (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->resources_28[1] = sprite_file_find_group(ship_hud_sprites2, 0x83);
     } else {
-        (*(Fn80131254State * *)&ship_rank_panel)->resources_28[0] = sprite_file_find_group(ship_hud_sprites3, 0x64);
-        (*(Fn80131254State * *)&ship_rank_panel)->resources_28[4] = sprite_file_find_group(ship_hud_sprites3, 0x68);
-        (*(Fn80131254State * *)&ship_rank_panel)->resources_28[6] = sprite_file_find_group(ship_hud_sprites3, 0x84);
-        (*(Fn80131254State * *)&ship_rank_panel)->resources_28[1] = sprite_file_find_group(ship_hud_sprites3, 0x83);
+        (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->resources_28[0] = sprite_file_find_group(ship_hud_sprites3, 0x64);
+        (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->resources_28[4] = sprite_file_find_group(ship_hud_sprites3, 0x68);
+        (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->resources_28[6] = sprite_file_find_group(ship_hud_sprites3, 0x84);
+        (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->resources_28[1] = sprite_file_find_group(ship_hud_sprites3, 0x83);
     }
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->color_2C = 0xFF40DC40;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_4C = 1.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_6C = 1.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->color_30 = 0xFF40DC40;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_50 = 1.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_70 = 1.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->color_34 = 0xFF40DC40;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_54 = 1.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_74 = 1.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->color_38 = 0xFF40DC40;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_58 = 1.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_78 = 1.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->color_3C = 0xFF40DC40;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_5C = 1.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_7C = 1.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->color_40 = 0xFF40DC40;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_60 = 1.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_80 = 1.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->color_44 = 0xFF40DC40;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_64 = 1.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_84 = 1.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->color_48 = 0xFF40DC40;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_68 = 1.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_88 = 1.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->state_08 = -1;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_8C = 250.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_90 = 77.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->selection_A4 = 0;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->mode_01 = 0;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->field_04 = 0;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_98 = 0.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_9C = 0.0f;
-    (*(Fn80131254State * *)&ship_rank_panel)->payload_24->value_A0 = 0.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->color_2C = 0xFF40DC40;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_4C = 1.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_6C = 1.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->color_30 = 0xFF40DC40;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_50 = 1.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_70 = 1.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->color_34 = 0xFF40DC40;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_54 = 1.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_74 = 1.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->color_38 = 0xFF40DC40;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_58 = 1.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_78 = 1.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->color_3C = 0xFF40DC40;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_5C = 1.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_7C = 1.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->color_40 = 0xFF40DC40;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_60 = 1.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_80 = 1.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->color_44 = 0xFF40DC40;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_64 = 1.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_84 = 1.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->color_48 = 0xFF40DC40;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_68 = 1.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_88 = 1.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->state_08 = -1;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_8C = 250.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_90 = 77.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->selection_A4 = 0;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->mode_01 = 0;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->field_04 = 0;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_98 = 0.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_9C = 0.0f;
+    (*(ShipRankPanelPayloadInitState * *)&ship_rank_panel)->payload_24->value_A0 = 0.0f;
 }
 
 /* --- 0x80131500: record the grid panel's mode and install its resource pair --- */
@@ -889,7 +880,7 @@ void ship_choice_grid_set_cell_value(int row_wide, int column_wide, int value_wi
     signed char row = (signed char)row_wide;
     signed char column = (signed char)column_wide;
     unsigned char value = (unsigned char)value_wide;
-    Fn8013160CEntryTable *table = (Fn8013160CEntryTable *)PANEL_RECORD((*(void * *)&ship_choice_grid));
+    ShipChoiceGridSetCellValueEntryTable *table = (ShipChoiceGridSetCellValueEntryTable *)PANEL_RECORD((*(void * *)&ship_choice_grid));
     table->values[(int)row][(int)column] = value;
 }
 
@@ -945,14 +936,14 @@ void ship_choice_grid_set_slot(int row_wide, int column_wide, int value_wide) {
  * [row][column][slot], then its row value in the row table at +0x89, at [row][column].
  */
 
-void ship_choice_grid_set_slot_and_row(Fn80131658Command *command) {
+void ship_choice_grid_set_slot_and_row(ShipChoiceGridSetSlotAndRowCommand *command) {
     s8 row = command->row;
     s8 column = command->column;
     s8 slot = command->slot;
-    Fn80131658Table *table = (Fn80131658Table *)PANEL_RECORD((*(void * *)&ship_choice_grid));
+    ShipChoiceGridSetSlotAndRowTable *table = (ShipChoiceGridSetSlotAndRowTable *)PANEL_RECORD((*(void * *)&ship_choice_grid));
 
     table->slot_values[row][column][slot] = command->value;
-    table = (Fn80131658Table *)PANEL_RECORD((*(void * *)&ship_choice_grid));
+    table = (ShipChoiceGridSetSlotAndRowTable *)PANEL_RECORD((*(void * *)&ship_choice_grid));
     table->row_values[row][column] = command->row_value;
 }
 
@@ -1032,18 +1023,18 @@ void ship_grid_panel_create_task(void) {
 /* Grid-panel task callback: states 0/0xFE load the resource pair and reset
    the grid (ship_grid_panel_reset_slots); state 1 draws while payload byte 0 is 0;
    state 2 -> 0xFF; 0xFF sets the task end flag. */
-void ship_grid_panel_task(Fn80131734Object *arg0) {
+void ship_grid_panel_task(ShipGridPanelTaskObject *arg0) {
     switch (arg0->state) {
         case 0:
         case 0xFE:
-            (*(Fn80131734State * *)&ship_choice_grid)->field_28 = arena_allocate_tracked(sizeof(Fn80131734AssetPair));
-            (*(Fn80131734State * *)&ship_choice_grid)->field_28->field_0 = sprite_file_find_group(ship_hud_sprites2, 0x52);
-            (*(Fn80131734State * *)&ship_choice_grid)->field_28->field_4 = sprite_file_find_group(ship_hud_sprites2, 0x53);
+            (*(ShipGridPanelTaskState * *)&ship_choice_grid)->field_28 = arena_allocate_tracked(sizeof(ShipGridPanelTaskAssetPair));
+            (*(ShipGridPanelTaskState * *)&ship_choice_grid)->field_28->field_0 = sprite_file_find_group(ship_hud_sprites2, 0x52);
+            (*(ShipGridPanelTaskState * *)&ship_choice_grid)->field_28->field_4 = sprite_file_find_group(ship_hud_sprites2, 0x53);
             ship_grid_panel_reset_slots();
             arg0->state = 1;
             break;
         case 1:
-            if ((*(Fn80131734State * *)&ship_choice_grid)->field_24[0] == 0) {
+            if ((*(ShipGridPanelTaskState * *)&ship_choice_grid)->field_24[0] == 0) {
                 ship_grid_panel_draw_two_entries();
                 ship_grid_panel_draw_cells();
                 ship_grid_panel_draw_choice_icons();

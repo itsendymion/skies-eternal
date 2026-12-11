@@ -3,6 +3,7 @@
  */
 
 #include "effect_quad.h"
+#include "vec3f.h"
 
 typedef unsigned int u32;
 
@@ -11,16 +12,16 @@ typedef unsigned char u8;
 typedef float f32;
 typedef signed short s16;
 
-typedef struct Fn80090404Vertex {
+typedef struct TexturedRectDraw2dVertex {
     f32 x;
     f32 y;
     f32 z;
     f32 u;
     f32 v;
     u32 color;
-} Fn80090404Vertex;
+} TexturedRectDraw2dVertex;
 
-typedef struct Fn80090664Args {
+typedef struct ModelDrawPosedPlainArgs {
     void *field_00;
     void *field_04;
     float field_08;
@@ -32,18 +33,12 @@ typedef struct Fn80090664Args {
     float field_20;
     float field_24;
     float field_28;
-} Fn80090664Args;
+} ModelDrawPosedPlainArgs;
 
-typedef struct Fn8009076CPosition {
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn8009076CPosition;
-
-typedef struct Fn8009076CRender {
+typedef struct EffectQuadDrawRender {
     void *texture_00;
     u8 pad_04[0x50];
-    Fn8009076CPosition *positions_54;
+    Vec3f *positions_54;
     u32 *colors_58;
     s16 *coords_5C;
     s32 count_60;
@@ -56,16 +51,16 @@ typedef struct Fn8009076CRender {
     f32 scale_x_7C;
     f32 scale_y_80;
     f32 scale_z_84;
-} Fn8009076CRender;
+} EffectQuadDrawRender;
 
-typedef struct Fn8009076CVertex {
+typedef struct EffectQuadDrawVertex {
     f32 x;
     f32 y;
     f32 z;
     f32 s;
     f32 t;
     u32 color;
-} Fn8009076CVertex;
+} EffectQuadDrawVertex;
 
 typedef struct Vec3i {
     s32 x;
@@ -73,17 +68,17 @@ typedef struct Vec3i {
     s32 z;
 } Vec3i;
 
-typedef struct Fn80090BE4Position {
+typedef struct GridCellStepsPosition {
     f32 x_00;
     u8 pad_04[4];
     f32 z_08;
-} Fn80090BE4Position;
+} GridCellStepsPosition;
 
-typedef struct Fn80090BE4State {
+typedef struct GridCellStepsState {
     s32 x_00;
     u8 pad_04[4];
     s32 z_08;
-} Fn80090BE4State;
+} GridCellStepsState;
 
 extern int battle_results_done;
 
@@ -99,7 +94,7 @@ extern void chunk_cpu_draw_tree_lit_bank1(void *value);
 extern void chunk_cpu_draw_tree_plain(void *value);
 extern void primitive_textured_strip_3d(void *vertices, s32 count, s32 matrix_id);
 extern void light_bank2_to_view_space(void);
-extern void primitive_textured_strip_2d(Fn80090404Vertex *vertices, int count, int mode);
+extern void primitive_textured_strip_2d(TexturedRectDraw2dVertex *vertices, int count, int mode);
 extern float math_signed_sqrt(double value);
 extern void render_matrix_rotate_zyx(int index, int x, int y, int z);
 extern void render_matrix_scale(int index, float x, float y, float z);
@@ -117,15 +112,15 @@ s32 decimal_digit_at(s32 value, s32 digits);
 void textured_rect_draw_2d(void *resource, u32 color, f32 x, f32 y, f32 depth, f32 width, f32 height, f32 u, f32 v, f32 du, f32 dv);
 void bytes_clear(u8 *destination, u32 size);
 f32 world_wrapped_distance_falloff(s32 column, s32 row, f32 x, f32 y);
-void model_draw_posed_plain(Fn80090664Args *args);
-void model_draw_posed_lit(Fn80090664Args *args);
-void effect_quad_draw(s32 mode, Fn8009076CRender *render);
+void model_draw_posed_plain(ModelDrawPosedPlainArgs *args);
+void model_draw_posed_lit(ModelDrawPosedPlainArgs *args);
+void effect_quad_draw(s32 mode, EffectQuadDrawRender *render);
 void effect_quad_init(EffectQuad *quad);
 void texcoord_scroll_tree(void *object, int first_wide, int second_wide);
-void grid_cell_centre(const Fn8009076CPosition *input, Fn8009076CPosition *output);
-void world_cell_centre_position(const Vec3i* input, Fn8009076CPosition* output);
-s32 grid_cell_steps(Fn80090BE4Position *position, Fn80090BE4State *state);
-void world_position_to_cell(const Fn8009076CPosition *input, Vec3i *output);
+void grid_cell_centre(const Vec3f *input, Vec3f *output);
+void world_cell_centre_position(const Vec3i* input, Vec3f* output);
+s32 grid_cell_steps(GridCellStepsPosition *position, GridCellStepsState *state);
+void world_position_to_cell(const Vec3f *input, Vec3i *output);
 int battle_results_run_and_poll(void);
 void battle_results_begin(void);
 
@@ -281,7 +276,7 @@ s32 decimal_digit_at(s32 value, s32 digits)
 void textured_rect_draw_2d(void *resource, u32 color, f32 x, f32 y, f32 depth,
                  f32 width, f32 height, f32 u, f32 v, f32 du, f32 dv)
 {
-    Fn80090404Vertex vertices[4];
+    TexturedRectDraw2dVertex vertices[4];
 
     vertices[0].x = x;
     vertices[0].y = y;
@@ -397,7 +392,7 @@ f32 world_wrapped_distance_falloff(s32 column, s32 row, f32 x, f32 y)
  * Side effects: draws.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void model_draw_posed_plain(Fn80090664Args *args)
+void model_draw_posed_plain(ModelDrawPosedPlainArgs *args)
 {
     render_texture_select_list(args->field_00);
     render_matrix_push();
@@ -421,7 +416,7 @@ void model_draw_posed_plain(Fn80090664Args *args)
  * Side effects: draws.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void model_draw_posed_lit(Fn80090664Args *args)
+void model_draw_posed_lit(ModelDrawPosedPlainArgs *args)
 {
     render_texture_select_list(args->field_00);
     render_matrix_push();
@@ -444,12 +439,12 @@ void model_draw_posed_lit(Fn80090664Args *args)
    camera_face_matrix_all(0, 0, 0, 0) (mode 0) or render_matrix_rotate_zyx with the render's two
    words, and the scale, then
    draws the four vertices. */
-void effect_quad_draw(s32 mode, Fn8009076CRender *render)
+void effect_quad_draw(s32 mode, EffectQuadDrawRender *render)
 {
     u32 order[4] = {0, 3, 1, 2};
-    Fn8009076CVertex vertices[4];
+    EffectQuadDrawVertex vertices[4];
     s32 i;
-    Fn8009076CVertex *vertex;
+    EffectQuadDrawVertex *vertex;
 
     vertex = vertices;
     for (i = 0; i < 4; i++) {
@@ -561,7 +556,7 @@ void texcoord_scroll_tree(void *object, int first_wide, int second_wide)
 
 /* --- 0x80090A7C: centre of a 2400-unit grid cell --- */
 
-void grid_cell_centre(const Fn8009076CPosition *input, Fn8009076CPosition *output)
+void grid_cell_centre(const Vec3f *input, Vec3f *output)
 {
     s32 column;
     s32 row;
@@ -587,7 +582,7 @@ void grid_cell_centre(const Fn8009076CPosition *input, Fn8009076CPosition *outpu
  * Side effects: writes the output.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void world_cell_centre_position(const Vec3i* input, Fn8009076CPosition* output)
+void world_cell_centre_position(const Vec3i* input, Vec3f* output)
 {
     output->x =
         8400.0f + 2400.0f * -(f32)input->x - 1200.0f;
@@ -599,7 +594,7 @@ void world_cell_centre_position(const Vec3i* input, Fn8009076CPosition* output)
 
 /* --- 0x80090BE4: grid cell steps of a position --- */
 
-s32 grid_cell_steps(Fn80090BE4Position *position, Fn80090BE4State *state)
+s32 grid_cell_steps(GridCellStepsPosition *position, GridCellStepsState *state)
 {
     s32 x;
     s32 z;
@@ -648,7 +643,7 @@ s32 grid_cell_steps(Fn80090BE4Position *position, Fn80090BE4State *state)
  * Side effects: writes the output.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void world_position_to_cell(const Fn8009076CPosition *input, Vec3i *output)
+void world_position_to_cell(const Vec3f *input, Vec3i *output)
 {
     output->x = (s32)((8400.0f - input->x) / 2400.0f);
     output->y = 0;

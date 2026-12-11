@@ -4,6 +4,11 @@
 
 #include "guest.h"
 #include "pad_record.h"
+#include "vec3f.h"
+#include "field_actor.h"
+#include "field_script_state.h"
+#include "camera_view.h"
+#include "field_puzzle_message_block.h"
 
 typedef signed char s8;
 typedef signed short s16;
@@ -14,24 +19,18 @@ typedef unsigned int u32;
 typedef float f32;
 typedef double f64;
 
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-
 typedef struct Vec2 {
     f32 x;
     f32 y;
 } Vec2;
 
-typedef struct Fn801E8CA4Rect {
+typedef struct FieldPuzzleControllerTaskRect {
     s16 values[8];
     s16 visible_10;
     s16 pad_12;
-} Fn801E8CA4Rect;
+} FieldPuzzleControllerTaskRect;
 
-typedef struct Fn801E8CA4Sprite {
+typedef struct FieldPuzzleControllerTaskSprite {
     f32 x;
     f32 y;
     u8 pad_08[4];
@@ -39,10 +38,10 @@ typedef struct Fn801E8CA4Sprite {
     f32 scale_y;
     s32 index;
     void *owner;
-    Fn801E8CA4Rect *rect;
-} Fn801E8CA4Sprite;
+    FieldPuzzleControllerTaskRect *rect;
+} FieldPuzzleControllerTaskSprite;
 
-typedef struct Fn801E8CA4Record {
+typedef struct FieldPuzzleControllerTaskRecord {
     u8 pad_00[0x24];
     u32 near_24;
     u32 far_28;
@@ -51,34 +50,34 @@ typedef struct Fn801E8CA4Record {
     u8 pad_34[0x4];
     s32 mode_38;
     s32 flag_3C;
-} Fn801E8CA4Record;
+} FieldPuzzleControllerTaskRecord;
 
-typedef struct Fn801E8CA4Resource {
+typedef struct FieldPuzzleControllerTaskResource {
     GuestPtr header_00;
     u8 pad_04[0x4];
     u8 data_08[1];
-} Fn801E8CA4Resource;
+} FieldPuzzleControllerTaskResource;
 
-typedef struct Fn801E8CA4Config {
+typedef struct FieldPuzzleControllerTaskConfig {
     u8 pad_00[0x10];
     GuestPtr record_10;
     GuestPtr resources_14;
     u8 pad_18[0x4];
     GuestPtr params_1C;
     GuestPtr owner_20;
-} Fn801E8CA4Config;
+} FieldPuzzleControllerTaskConfig;
 
-typedef struct Fn801E8CA4Model {
+typedef struct FieldPuzzleControllerTaskModel {
     u8 pad_00[0x4];
     u32 data_04;
-} Fn801E8CA4Model;
+} FieldPuzzleControllerTaskModel;
 
-typedef struct Fn801E8CA4Link {
+typedef struct FieldPuzzleControllerTaskLink {
     u8 pad_00[0x4];
     s32 value_04;
-} Fn801E8CA4Link;
+} FieldPuzzleControllerTaskLink;
 
-typedef struct Fn801E8CA4State {
+typedef struct FieldPuzzleControllerTaskState {
     u8 pad_00[0x4];
     s32 field_04;
     u8 pad_08[0x30];
@@ -141,45 +140,45 @@ typedef struct Fn801E8CA4State {
     s32 sound_a_23C;
     s32 sound_b_240;
     u8 pad_244[0x8];
-    Vec3 home_24C;
-} Fn801E8CA4State;
+    Vec3f home_24C;
+} FieldPuzzleControllerTaskState;
 
-typedef struct Fn801E8CA4Task {
+typedef struct FieldPuzzleControllerTaskTask {
     u8 pad_00[0x19];
     u8 state_19;
     u8 pad_1A[0xA];
-    Fn801E8CA4State *state_24;
-} Fn801E8CA4Task;
+    FieldPuzzleControllerTaskState *state_24;
+} FieldPuzzleControllerTaskTask;
 
-typedef struct Fn801E8CA4System {
+typedef struct FieldPuzzleControllerTaskSystem {
     u8 pad_00[0x48];
     u32 flags_48;
     u8 pad_4C[0x34];
     u32 flags_80;
     u8 pad_84[0xDC];
     u32 flags_160;
-} Fn801E8CA4System;
+} FieldPuzzleControllerTaskSystem;
 
-typedef struct Fn801E8CA4Statics {
-    Vec3 tint_00;
-    Vec3 camera_previous_0C;
-    Vec3 camera_current_18;
-    Vec3 step_24;
-    Vec3 facing_30;
-} Fn801E8CA4Statics;
+typedef struct FieldPuzzleControllerTaskStatics {
+    Vec3f tint_00;
+    Vec3f camera_previous_0C;
+    Vec3f camera_current_18;
+    Vec3f step_24;
+    Vec3f facing_30;
+} FieldPuzzleControllerTaskStatics;
 
-typedef struct Fn801E9AE0Control {
+typedef struct FieldPuzzlePartFaceAndPulseControl {
     u8 pad_00[0x10];
     unsigned int data_10 /* guest address: void * */;
-} Fn801E9AE0Control;
+} FieldPuzzlePartFaceAndPulseControl;
 
-typedef struct Fn801E9AE0Data {
+typedef struct FieldPuzzlePartFaceAndPulseData {
     u8 pad_00[0x24];
     unsigned int field_24;
     unsigned int field_28;
-} Fn801E9AE0Data;
+} FieldPuzzlePartFaceAndPulseData;
 
-typedef struct Fn801E9AE0Child {
+typedef struct FieldPuzzlePartFaceAndPulseChild {
     u8 pad_000[0x38];
     f32 field_038;
     f32 field_03c;
@@ -193,30 +192,23 @@ typedef struct Fn801E9AE0Child {
     u8 pad_16a[0x1a];
     s32 field_184;
     u8 pad_188[0x40];
-    unsigned int control_1c8 /* guest address: Fn801E9AE0Control * */;
+    unsigned int control_1c8 /* guest address: FieldPuzzlePartFaceAndPulseControl * */;
     u8 pad_1cc[0x66];
     u16 index_232;
     u8 pad_234[0x18];
-    Vec3 position_24c;
-} Fn801E9AE0Child;
+    Vec3f position_24c;
+} FieldPuzzlePartFaceAndPulseChild;
 
-typedef struct Fn801E9AE0Object {
+typedef struct FieldPuzzlePartFaceAndPulseObject {
     u8 pad_00[0x08];
     void *resource_08;
     u8 pad_0c[0x8];
     u8 flags_18;
     u8 pad_19[0x0b];
-    Fn801E9AE0Child *child_24;
-} Fn801E9AE0Object;
+    FieldPuzzlePartFaceAndPulseChild *child_24;
+} FieldPuzzlePartFaceAndPulseObject;
 
-typedef struct Fn801E9AE0Global {
-    u8 pad_00[0x38];
-    f32 x;
-    f32 y;
-    f32 z;
-} Fn801E9AE0Global;
-
-typedef struct Fn801E9EA8Child {
+typedef struct FieldPuzzleFallingParticleStepChild {
     u8 pad_000[0x1C];
     f32 life_01c;
     u8 pad_020[0x18];
@@ -236,16 +228,16 @@ typedef struct Fn801E9EA8Child {
     u16 phase_172;
     u8 pad_174[0xBE];
     u16 index_232;
-} Fn801E9EA8Child;
+} FieldPuzzleFallingParticleStepChild;
 
-typedef struct Fn801E9EA8Object {
+typedef struct FieldPuzzleFallingParticleStepObject {
     u8 pad_00[0x08];
     u8 *resource_08;
     u8 pad_0c[0x8];
     u8 flags_18;
     u8 pad_19[0x0B];
-    Fn801E9EA8Child *child_24;
-} Fn801E9EA8Object;
+    FieldPuzzleFallingParticleStepChild *child_24;
+} FieldPuzzleFallingParticleStepObject;
 
 typedef struct AngleVec {
     s32 x;
@@ -268,14 +260,9 @@ typedef struct TimerRecord {
     u32 limit_04;
 } TimerRecord;
 
-typedef struct Anchor {
-    u8 pad_00[0x38];
-    Vec3 position_38;
-} Anchor;
-
 typedef struct Actor {
     u8 pad_000[0x38];
-    Vec3 position_38;
+    Vec3f position_38;
     AngleVec rotation_44;
     f32 scale_50[3];
     u8 pad_05C[0x8C];
@@ -295,7 +282,7 @@ typedef struct Actor {
     u8 pad_208[0x2A];
     u16 slot_232;
     u8 pad_234[0x18];
-    Vec3 target_24C;
+    Vec3f target_24C;
     u8 pad_258[0x18];
 } Actor;
 
@@ -315,37 +302,31 @@ typedef struct TaskOwner {
 } TaskOwner;
 
 typedef struct Cage {
-    Vec3 centre;
-    Vec3 extent;
+    Vec3f centre;
+    Vec3f extent;
     f32 pad_18[2];
 } Cage;
 
-typedef struct Fn801EA2DCDescriptor {
+typedef struct FieldPuzzleMarkerTaskDescriptor {
     u32 field_00;
     s32 field_04;
     u32 field_08;
-} Fn801EA2DCDescriptor;
+} FieldPuzzleMarkerTaskDescriptor;
 
-typedef struct Fn801EA2DCStatics {
+typedef struct FieldPuzzleMarkerTaskStatics {
     f32 tint_00[3];
-    Vec3 camera_previous_0C;
-    Vec3 camera_current_18;
-    Vec3 step_24;
-    Vec3 facing_30;
-} Fn801EA2DCStatics;
+    Vec3f camera_previous_0C;
+    Vec3f camera_current_18;
+    Vec3f step_24;
+    Vec3f facing_30;
+} FieldPuzzleMarkerTaskStatics;
 
-typedef struct Fn801EA974Vec3 {
-    float x;
-    float y;
-    float z;
-} Fn801EA974Vec3;
-
-typedef struct Fn801EA974Packet {
-    Fn801EA974Vec3 *positions;
+typedef struct DrawFixedColourLinePacket {
+    Vec3f *positions;
     u32 *colors; /* packed ARGB words */
     void *extra;
     u32 count;
-} Fn801EA974Packet;
+} DrawFixedColourLinePacket;
 
 typedef struct RouteRecord {
     u8 pad_00[0x24];
@@ -386,7 +367,7 @@ typedef struct RouteObject {
     s16 field_208;
     s16 field_20a;
     u8 pad_20c[0x40];
-    Vec3 field_24c;
+    Vec3f field_24c;
 } RouteObject;
 
 typedef struct RouteTask {
@@ -394,34 +375,23 @@ typedef struct RouteTask {
     RouteObject *route_24;
 } RouteTask;
 
-typedef struct Fn801EAF00Object {
+typedef struct RouteObjectMessageTransitionObject {
     u8 pad_0000[0x1EC];
     s8 state_01EC;
     u8 pad_01ED[0x1B];
     s16 field_0208;
-} Fn801EAF00Object;
+} RouteObjectMessageTransitionObject;
 
-typedef struct Fn801EAF00Block {
-    u32 field_00;
-    u8 pad_04[4];
-    GuestPtr field_08;
-} Fn801EAF00Block;
-
-typedef struct Fn801EAF00Global {
-    u8 pad_0000[0x15C8];
-    s32 field_15C8;
-} Fn801EAF00Global;
-
-typedef struct RouteRecord801EB01C {
+typedef struct FieldPuzzlePointerTaskRouteRecord {
     u8 pad_00[0x24];
     u32 count_24;
     u8 pad_28[8];
     u32 value_30;
-} RouteRecord801EB01C;
+} FieldPuzzlePointerTaskRouteRecord;
 
-typedef struct RouteState801EB01C {
+typedef struct FieldPuzzlePointerTaskRouteState {
     u8 pad_000[0x50];
-    Vec3 position_050;
+    Vec3f position_050;
     u8 pad_05c[0x108];
     f32 value_164;
     u8 pad_168[0xA];
@@ -433,55 +403,50 @@ typedef struct RouteState801EB01C {
     u8 pad_1cc[0x66];
     u16 index_232;
     u8 pad_234[0x18];
-    Vec3 target_24c;
-} RouteState801EB01C;
+    Vec3f target_24c;
+} FieldPuzzlePointerTaskRouteState;
 
-typedef struct CallbackTask801EB01C {
+typedef struct FieldPuzzlePointerTaskCallbackTask {
     u8 pad_00[8];
     TaskOwner *source_08;
     u8 pad_10[0x8];
     u8 flags_18;
     u8 pad_19[0xB];
-    RouteState801EB01C *route_24;
-} CallbackTask801EB01C;
+    FieldPuzzlePointerTaskRouteState *route_24;
+} FieldPuzzlePointerTaskCallbackTask;
 
-typedef struct Statics801EB01C {
+typedef struct FieldPuzzlePointerTaskStatics {
     f32 tint_00[3];
-    Vec3 camera_previous_0C;
-    Vec3 camera_current_18;
-    Vec3 color_24;
-    Vec3 color_30;
-} Statics801EB01C;
+    Vec3f camera_previous_0C;
+    Vec3f camera_current_18;
+    Vec3f color_24;
+    Vec3f color_30;
+} FieldPuzzlePointerTaskStatics;
 
 typedef struct Matrix34 {
     f32 value[3][4];
 } Matrix34;
 
-typedef struct RouteRecord_801EB330 {
+typedef struct FieldPuzzleCursorSteerRouteRecord {
     u8 pad_00[0x24];
     u32 distance_limit;
-} RouteRecord_801EB330;
+} FieldPuzzleCursorSteerRouteRecord;
 
-typedef struct RouteController_801EB330 {
+typedef struct FieldPuzzleCursorSteerRouteController {
     u8 pad_00[0x10];
-    unsigned int record /* guest address: RouteRecord_801EB330 * */;
-} RouteController_801EB330;
+    unsigned int record /* guest address: FieldPuzzleCursorSteerRouteRecord * */;
+} FieldPuzzleCursorSteerRouteController;
 
 typedef struct RouteState {
     u8 pad_000[0x1C8];
-    unsigned int controller /* guest address: RouteController_801EB330 * */;
+    unsigned int controller /* guest address: FieldPuzzleCursorSteerRouteController * */;
     u8 pad_1CC[0x30];
     s16 phase;
     u8 pad_1FE[0x34];
     u16 route_index;
 } RouteState;
 
-typedef struct VectorPair {
-    Vec3 transform_input;
-    Vec3 angle_input;
-} VectorPair;
-
-typedef struct Fn801EBA94Object {
+typedef struct FieldPuzzleTargetPathStepObject {
     u8 pad_000[0x20];
     f32 x_020;
     f32 y_024;
@@ -489,24 +454,24 @@ typedef struct Fn801EBA94Object {
     u8 pad_02C[0x200];
     u16 frame_22C;
     u16 point_22E;
-} Fn801EBA94Object;
+} FieldPuzzleTargetPathStepObject;
 
-typedef struct Vec3u801EBC5C {
+typedef struct FieldPuzzleLeadMotionMachineVec3u {
     u32 x;
     u32 y;
     u32 z;
-} Vec3u801EBC5C;
+} FieldPuzzleLeadMotionMachineVec3u;
 
-typedef struct Route801EBC5C {
+typedef struct FieldPuzzleLeadMotionMachineRoute {
     u8 pad_000[0x38];
-    Vec3 position;
-    Vec3u801EBC5C rotation;
+    Vec3f position;
+    FieldPuzzleLeadMotionMachineVec3u rotation;
     u8 pad_050[0x0C];
-    Vec3 velocity;
-    Vec3u801EBC5C angular_velocity;
+    Vec3f velocity;
+    FieldPuzzleLeadMotionMachineVec3u angular_velocity;
     u8 pad_074[0x90];
-    Vec3 saved_position;
-    Vec3u801EBC5C saved_rotation;
+    Vec3f saved_position;
+    FieldPuzzleLeadMotionMachineVec3u saved_rotation;
     u8 pad_11C[0x48];
     f32 motion_scale;
     s16 state;
@@ -536,15 +501,15 @@ typedef struct Route801EBC5C {
     u8 pad_21E[0x12];
     u16 bob_angle;
     u16 history_index;
-} Route801EBC5C;
+} FieldPuzzleLeadMotionMachineRoute;
 
-typedef struct Fn801EC854Record {
+typedef struct FieldPuzzleProximitySoundsRecord {
     u8 pad_00[0x24];
     u32 near_24;
     u32 far_28;
-} Fn801EC854Record;
+} FieldPuzzleProximitySoundsRecord;
 
-typedef struct Fn801EC854State {
+typedef struct FieldPuzzleProximitySoundsState {
     u8 pad_000[0x1C8];
     GuestPtr config_1C8;
     u8 pad_1CC[0x52];
@@ -553,69 +518,46 @@ typedef struct Fn801EC854State {
     u8 pad_220[0x1C];
     u32 sound_a_23C;
     u32 sound_b_240;
-} Fn801EC854State;
+} FieldPuzzleProximitySoundsState;
 
-typedef struct Fn801ECA2CProfile {
+typedef struct FieldPuzzleLeadPlanWanderProfile {
     u8 pad_00[0x2C];
     u32 range_2C;
-} Fn801ECA2CProfile;
+} FieldPuzzleLeadPlanWanderProfile;
 
-typedef struct Fn801ECA2CInner {
+typedef struct FieldPuzzleLeadPlanWanderInner {
     u8 pad_00[0x10];
-    unsigned int profile_10 /* guest address: Fn801ECA2CProfile * */;
+    unsigned int profile_10 /* guest address: FieldPuzzleLeadPlanWanderProfile * */;
     u8 pad_14[0x30];
-    Vec3 position_44;
-} Fn801ECA2CInner;
-
-typedef struct Fn801ECA2CObject {
-    u8 pad_000[0x38];
-    Vec3 position_38;
-    u8 pad_044[0x18];
-    Vec3 velocity_5C;
-    u8 pad_068[0x9C];
-    Vec3 target_104;
-    u8 pad_110[0x58];
-    s16 state_168;
-    u8 pad_16A[0x6];
-    u16 route_170;
-    u8 pad_172[0x56];
-    unsigned int inner_1C8 /* guest address: Fn801ECA2CInner * */;
-    u8 pad_1CC[0x30];
-    s16 timer_1FC;
-    s16 timer_1FE;
-    u8 pad_200[0xC];
-    s32 yaw_20C;
-    u8 pad_210[0xC];
-    u8 route_21C;
-    u8 mode_21D;
-} Fn801ECA2CObject;
+    Vec3f position_44;
+} FieldPuzzleLeadPlanWanderInner;
 
 typedef struct CountRecord {
     u8 pad_00[0x2C];
     u32 count_2C;
 } CountRecord;
 
-typedef struct Fn801ED69CController {
+typedef struct FieldPuzzleLeadPlanApproachController {
     u8 pad_00[0x10];
     unsigned int record_10 /* guest address: CountRecord * */;
     u8 pad_14[0x30];
-    Vec3 position_44;
-} Fn801ED69CController;
+    Vec3f position_44;
+} FieldPuzzleLeadPlanApproachController;
 
-typedef struct Fn801ED69CObject {
+typedef struct FieldPuzzleLeadPlanApproachObject {
     u8 pad_0000[0x38];
-    Vec3 position_38;
+    Vec3f position_38;
     u8 pad_0044[0x18];
-    Vec3 position_5C;
+    Vec3f position_5C;
     u8 pad_0068[0x9C];
-    Vec3 position_104;
+    Vec3f position_104;
     u8 pad_0110[0x54];
     f32 field_164;
     s16 field_168;
     u8 pad_016A[6];
     u16 field_170;
     u8 pad_0172[0x56];
-    unsigned int controller_1C8 /* guest address: Fn801ED69CController * */;
+    unsigned int controller_1C8 /* guest address: FieldPuzzleLeadPlanApproachController * */;
     u8 pad_01CC[0x30];
     s16 field_1FC;
     u8 pad_01FE[0xE];
@@ -623,21 +565,21 @@ typedef struct Fn801ED69CObject {
     u8 pad_0210[0xC];
     u8 field_21C;
     u8 state_21D;
-} Fn801ED69CObject;
+} FieldPuzzleLeadPlanApproachObject;
 
-typedef struct Fn801EDAC0Object {
+typedef struct FieldPuzzleLeadPlanChaseObject {
     u8 pad_000[0x38];
-    Vec3 position_38;
+    Vec3f position_38;
     u8 pad_044[0x18];
-    Vec3 velocity_5C;
+    Vec3f velocity_5C;
     u8 pad_068[0x9C];
-    Vec3 target_104;
+    Vec3f target_104;
     u8 pad_110[0x58];
     s16 state_168;
     u8 pad_16A[0x6];
     u16 route_170;
     u8 pad_172[0x56];
-    unsigned int inner_1C8 /* guest address: Fn801ECA2CInner * */;
+    unsigned int inner_1C8 /* guest address: FieldPuzzleLeadPlanWanderInner * */;
     u8 pad_1CC[0x30];
     s16 timer_1FC;
     u8 pad_1FE[0xE];
@@ -645,29 +587,29 @@ typedef struct Fn801EDAC0Object {
     u8 pad_210[0xC];
     u8 route_21C;
     u8 mode_21D;
-} Fn801EDAC0Object;
+} FieldPuzzleLeadPlanChaseObject;
 
-typedef struct Fn801EDF24Entity {
+typedef struct ActorPickDirectionAdjacentEntity {
     u8 pad_000[0x1C8];
     unsigned int inner_1C8 /* guest address: void * */;
-} Fn801EDF24Entity;
+} ActorPickDirectionAdjacentEntity;
 
-_Static_assert(sizeof(Fn801E8CA4Resource) == 0xC, "a model list item's header is retail");
-_Static_assert(__builtin_offsetof(Fn801E8CA4Config, owner_20) == 0x20, "the field record keeps its retail offsets");
-_Static_assert(sizeof(Fn801E8CA4Model) == 8, "texture lists are 8 bytes");
-_Static_assert(__builtin_offsetof(Fn801E8CA4State, data_E4) == 0x0E4, "actor model slot is retail +0xE4");
-_Static_assert(__builtin_offsetof(Fn801E8CA4State, link_E8) == 0x0E8, "actor animation slot is retail +0xE8");
-_Static_assert(__builtin_offsetof(Fn801E8CA4State, param_EC) == 0x0EC, "actor +0xEC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801E8CA4State, model_100) == 0x100, "actor texture list slot is retail +0x100");
-_Static_assert(__builtin_offsetof(Fn801E8CA4State, height_164) == 0x164, "actor +0x164 keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801E8CA4State, config_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn801E8CA4State, stage_1EC) == 0x1EC, "actor +0x1EC keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801E8CA4State, sound_a_23C) == 0x23C, "actor sound handles are retail +0x23C");
-_Static_assert(__builtin_offsetof(Fn801E8CA4State, home_24C) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(sizeof(Fn801E8CA4State) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(Fn801E8CA4Task, state_19) == 0x19, "task state is at retail +0x19 (task.h)");
-_Static_assert(__builtin_offsetof(Fn801E8CA4Task, state_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(sizeof(Fn801E8CA4Statics) == 0x3C, "field_puzzle_statics is 0x3C bytes");
+_Static_assert(sizeof(FieldPuzzleControllerTaskResource) == 0xC, "a model list item's header is retail");
+_Static_assert(__builtin_offsetof(FieldPuzzleControllerTaskConfig, owner_20) == 0x20, "the field record keeps its retail offsets");
+_Static_assert(sizeof(FieldPuzzleControllerTaskModel) == 8, "texture lists are 8 bytes");
+_Static_assert(__builtin_offsetof(FieldPuzzleControllerTaskState, data_E4) == 0x0E4, "actor model slot is retail +0xE4");
+_Static_assert(__builtin_offsetof(FieldPuzzleControllerTaskState, link_E8) == 0x0E8, "actor animation slot is retail +0xE8");
+_Static_assert(__builtin_offsetof(FieldPuzzleControllerTaskState, param_EC) == 0x0EC, "actor +0xEC keeps its retail offset");
+_Static_assert(__builtin_offsetof(FieldPuzzleControllerTaskState, model_100) == 0x100, "actor texture list slot is retail +0x100");
+_Static_assert(__builtin_offsetof(FieldPuzzleControllerTaskState, height_164) == 0x164, "actor +0x164 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FieldPuzzleControllerTaskState, config_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(FieldPuzzleControllerTaskState, stage_1EC) == 0x1EC, "actor +0x1EC keeps its retail offset");
+_Static_assert(__builtin_offsetof(FieldPuzzleControllerTaskState, sound_a_23C) == 0x23C, "actor sound handles are retail +0x23C");
+_Static_assert(__builtin_offsetof(FieldPuzzleControllerTaskState, home_24C) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(sizeof(FieldPuzzleControllerTaskState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(FieldPuzzleControllerTaskTask, state_19) == 0x19, "task state is at retail +0x19 (task.h)");
+_Static_assert(__builtin_offsetof(FieldPuzzleControllerTaskTask, state_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(FieldPuzzleControllerTaskStatics) == 0x3C, "field_puzzle_statics is 0x3C bytes");
 _Static_assert(__builtin_offsetof(SpawnController, record_10) == 0x10, "record parameter list is retail +0x10");
 _Static_assert(__builtin_offsetof(Actor, timer_E8) == 0x0E8, "actor animation slot is retail +0xE8");
 _Static_assert(__builtin_offsetof(Actor, pose_170) == 0x170, "actor +0x170 keeps its retail offset");
@@ -680,42 +622,41 @@ _Static_assert(sizeof(Actor) == 0x270, "the actor payload is 0x270 bytes");
 _Static_assert(__builtin_offsetof(ActorTask, owner_08) == 0x08, "task parent is at host +0x08 (task.h)");
 _Static_assert(__builtin_offsetof(ActorTask, flags_18) == 0x18, "task flags are at retail +0x18 (task.h)");
 _Static_assert(__builtin_offsetof(ActorTask, actor_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(sizeof(Fn801EA2DCStatics) == 0x3C, "field_puzzle_statics is 0x3C bytes");
-_Static_assert(sizeof(Fn801EAF00Block) == 0x0C, "the message block is 0x0C bytes");
-_Static_assert(__builtin_offsetof(RouteState801EB01C, enabled_184) == 0x184, "actor +0x184 keeps its retail offset");
-_Static_assert(__builtin_offsetof(RouteState801EB01C, controller_1c8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(RouteState801EB01C, index_232) == 0x232, "actor +0x232 keeps its retail offset");
-_Static_assert(__builtin_offsetof(RouteState801EB01C, target_24c) == 0x24C, "actor +0x24C keeps its retail offset");
-_Static_assert(sizeof(RouteState801EB01C) <= 0x270, "the actor payload is 0x270 bytes");
-_Static_assert(__builtin_offsetof(CallbackTask801EB01C, source_08) == 0x08, "task parent is at host +0x08 (task.h)");
-_Static_assert(__builtin_offsetof(CallbackTask801EB01C, flags_18) == 0x18, "task flags are at retail +0x18 (task.h)");
-_Static_assert(__builtin_offsetof(CallbackTask801EB01C, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
-_Static_assert(sizeof(Statics801EB01C) == 0x3C, "field_puzzle_statics is 0x3C bytes");
-_Static_assert(__builtin_offsetof(Fn801EC854State, config_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
-_Static_assert(__builtin_offsetof(Fn801EC854State, sound_a_21E) == 0x21E, "actor +0x21E keeps its retail offset");
-_Static_assert(__builtin_offsetof(Fn801EC854State, sound_a_23C) == 0x23C, "actor sound handle is retail +0x23C");
-_Static_assert(__builtin_offsetof(Fn801EC854State, sound_b_240) == 0x240, "actor sound handle is retail +0x240");
-_Static_assert(sizeof(Fn801EC854State) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(sizeof(FieldPuzzleMarkerTaskStatics) == 0x3C, "field_puzzle_statics is 0x3C bytes");
+_Static_assert(__builtin_offsetof(FieldPuzzlePointerTaskRouteState, enabled_184) == 0x184, "actor +0x184 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FieldPuzzlePointerTaskRouteState, controller_1c8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(FieldPuzzlePointerTaskRouteState, index_232) == 0x232, "actor +0x232 keeps its retail offset");
+_Static_assert(__builtin_offsetof(FieldPuzzlePointerTaskRouteState, target_24c) == 0x24C, "actor +0x24C keeps its retail offset");
+_Static_assert(sizeof(FieldPuzzlePointerTaskRouteState) <= 0x270, "the actor payload is 0x270 bytes");
+_Static_assert(__builtin_offsetof(FieldPuzzlePointerTaskCallbackTask, source_08) == 0x08, "task parent is at host +0x08 (task.h)");
+_Static_assert(__builtin_offsetof(FieldPuzzlePointerTaskCallbackTask, flags_18) == 0x18, "task flags are at retail +0x18 (task.h)");
+_Static_assert(__builtin_offsetof(FieldPuzzlePointerTaskCallbackTask, route_24) == 0x28, "task slot 0 is at host +0x28 (task.h)");
+_Static_assert(sizeof(FieldPuzzlePointerTaskStatics) == 0x3C, "field_puzzle_statics is 0x3C bytes");
+_Static_assert(__builtin_offsetof(FieldPuzzleProximitySoundsState, config_1C8) == 0x1C8, "actor record slot is retail +0x1C8");
+_Static_assert(__builtin_offsetof(FieldPuzzleProximitySoundsState, sound_a_21E) == 0x21E, "actor +0x21E keeps its retail offset");
+_Static_assert(__builtin_offsetof(FieldPuzzleProximitySoundsState, sound_a_23C) == 0x23C, "actor sound handle is retail +0x23C");
+_Static_assert(__builtin_offsetof(FieldPuzzleProximitySoundsState, sound_b_240) == 0x240, "actor sound handle is retail +0x240");
+_Static_assert(sizeof(FieldPuzzleProximitySoundsState) <= 0x270, "the actor payload is 0x270 bytes");
 
-extern Fn801E8CA4Rect lbl_802C47A0;
+extern FieldPuzzleControllerTaskRect lbl_802C47A0;
 extern const char lbl_802C4824[];
 extern f32 cube_path_point[3];
-extern Vec3u801EBC5C lead_motion_rotation;
+extern FieldPuzzleLeadMotionMachineVec3u lead_motion_rotation;
 extern f32 puzzle_lead_approach_step[3];
-extern Fn801EAF00Global field_script_state;
-extern Fn801E8CA4System event_flag_bits;
-extern Vec3 camera_view[2];
-extern Fn801EA2DCDescriptor field_puzzle_descriptors[];
-extern Vec3 field_puzzle_positions[];
-extern Vec3 field_puzzle_slots[];
+extern FieldScriptState field_script_state;
+extern FieldPuzzleControllerTaskSystem event_flag_bits;
+extern Vec3f camera_view[2];
+extern FieldPuzzleMarkerTaskDescriptor field_puzzle_descriptors[];
+extern Vec3f field_puzzle_positions[];
+extern Vec3f field_puzzle_slots[];
 extern s32 player_script_held;
 extern s32 encounter_gate;
-extern Anchor *player_actor;
+extern FieldActor *player_actor;
 extern s32 field_puzzle_mode;
 extern s32 field_puzzle_steer_speed;
-extern Fn801E8CA4Task *field_puzzle_pointer;
+extern FieldPuzzleControllerTaskTask *field_puzzle_pointer;
 extern s16 field_puzzle_a_presses;
-extern Fn801EAF00Block *field_puzzle_message_block;
+extern FieldPuzzleMessageBlock *field_puzzle_message_block;
 extern s32 lbl_8034778C;
 extern s32 field_puzzle_search_held;
 extern s32 field_puzzle_alert_state;
@@ -727,80 +668,80 @@ extern void sprite_draw_record(void *sprite, s32 frame, s32 mode, f32 depth);
 extern void camera_free_look_publish(Vec2 *value, s32 arg);
 extern void field_record_remove_by_kind(s32 value);
 extern s32 field_message_post(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
-extern s32 directions_within_35_degrees(VectorPair *vectors, RouteState *route);
-extern void route_task_release(Fn801E8CA4Task *task);
+extern s32 directions_within_35_degrees(CameraView *vectors, RouteState *route);
+extern void route_task_release(FieldPuzzleControllerTaskTask *task);
 extern void player_action_gate_set(s32 value);
 extern s32 player_variant_index(void);
-extern void object_param_block_set_defaults(s32 value, Fn801E8CA4State *state);
-extern void script_actor_step(Fn801E8CA4State *state);
-extern void actor_script_state_free(Fn801E8CA4State *state);
-extern void actor_script_state_create(Fn801E8CA4Task *task);
-extern void menu_rotate_length_vector(Vec3u801EBC5C *target, Vec3 *velocity, f32 scale);
-extern s32 points_within_xz_distance(Vec3 *left, Vec3 *right, f32 distance);
-extern void record_rotation_between_points(Vec3 *from, Vec3 *to, AngleVec *output);
-extern f32 points_distance(const Vec3 *left, const Vec3 *right);
-extern void actor_record_rotation_angles(Fn801ECA2CObject *object, AngleVec *output);
+extern void object_param_block_set_defaults(s32 value, FieldPuzzleControllerTaskState *state);
+extern void script_actor_step(FieldPuzzleControllerTaskState *state);
+extern void actor_script_state_free(FieldPuzzleControllerTaskState *state);
+extern void actor_script_state_create(FieldPuzzleControllerTaskTask *task);
+extern void menu_rotate_length_vector(FieldPuzzleLeadMotionMachineVec3u *target, Vec3f *velocity, f32 scale);
+extern s32 points_within_xz_distance(Vec3f *left, Vec3f *right, f32 distance);
+extern void record_rotation_between_points(Vec3f *from, Vec3f *to, AngleVec *output);
+extern f32 points_distance(const Vec3f *left, const Vec3f *right);
+extern void actor_record_rotation_angles(FieldActor *object, AngleVec *output);
 extern void actor_record_motion_restart(Actor *actor, u32 pose);
-extern f32 route_table_value_fraction_twin(Fn801E8CA4State *state, s32 kind);
+extern f32 route_table_value_fraction_twin(FieldPuzzleControllerTaskState *state, s32 kind);
 extern void actor_publish_collision_transform(RouteObject *route);
-extern s32 controller_table_nonempty(Route801EBC5C *route);
-extern s32 route_parameter_count_at_least(Fn801E8CA4State *state, s32 kind);
-extern Fn801E8CA4Task *route_actor_task_spawn(Fn801E8CA4Task *task, void (*callback)(Fn801E8CA4Task *));
+extern s32 controller_table_nonempty(FieldPuzzleLeadMotionMachineRoute *route);
+extern s32 route_parameter_count_at_least(FieldPuzzleControllerTaskState *state, s32 kind);
+extern FieldPuzzleControllerTaskTask *route_actor_task_spawn(FieldPuzzleControllerTaskTask *task, void (*callback)(FieldPuzzleControllerTaskTask *));
 extern f32 screen_depth_map_range(f32 value);
-extern void angle_pitch_and_yaw_of_vector(s32 rotation[3], const Vec3 *vector);
-extern Fn801EAF00Block *arena_allocate_counted_list0(s32 heap, u32 size);
-extern void actor_model_draw(RouteState801EB01C *route, Vec3 *position, s32 descriptor);
-extern void route_object_draw_with_textures(Fn801E9AE0Child *child);
+extern void angle_pitch_and_yaw_of_vector(s32 rotation[3], const Vec3f *vector);
+extern FieldPuzzleMessageBlock *arena_allocate_counted_list0(s32 heap, u32 size);
+extern void actor_model_draw(FieldPuzzlePointerTaskRouteState *route, Vec3f *position, s32 descriptor);
+extern void route_object_draw_with_textures(FieldPuzzlePartFaceAndPulseChild *child);
 extern void inventory_add_item(s16 value);
 extern void sound_handle_set_volume(void *handle, s32 volume);
 extern void sound_request_stop_by_id(s32 handle);
 extern void *sound_effect_play(s32 first, s32 enabled, s32 second);
 extern void collision_list_update_world(void *publisher);
 extern void *collision_list_find_touching(s32 size, void *publisher);
-extern void texture_cache_release_list(Fn801E8CA4Model *model, s32 arg);
+extern void texture_cache_release_list(FieldPuzzleControllerTaskModel *model, s32 arg);
 extern void texture_cache_register_list(void *data);
 extern u32 fn_8025A1A4(f32 value);
 extern s32 game_rand(void);
 extern f64 fn_802622D8(double value);
 extern f64 fn_80262840(double value);
-extern f32 geometry_points_distance(const Vec3 *first, const Vec3 *second);
+extern f32 geometry_points_distance(const Vec3f *first, const Vec3f *second);
 extern s32 render_matrix_pop_several(s32 count);
-extern void render_matrix_project_to_screen(Matrix34 *matrix, const Vec3 *input, Vec2 *output);
+extern void render_matrix_project_to_screen(Matrix34 *matrix, const Vec3f *input, Vec2 *output);
 extern s32 render_matrix_push_copy(void *source);
-extern void line_mesh_draw(Fn801EA974Packet *packet, u32 vertex_count, u32 mode);
+extern void line_mesh_draw(DrawFixedColourLinePacket *packet, u32 vertex_count, u32 mode);
 
-void field_puzzle_controller_task(Fn801E8CA4Task *task);
-void field_puzzle_part_face_and_pulse(Fn801E9AE0Object *object);
-void field_puzzle_falling_particle_step(Fn801E9EA8Object *object);
+void field_puzzle_controller_task(FieldPuzzleControllerTaskTask *task);
+void field_puzzle_part_face_and_pulse(FieldPuzzlePartFaceAndPulseObject *object);
+void field_puzzle_falling_particle_step(FieldPuzzleFallingParticleStepObject *object);
 void field_puzzle_marker_task(ActorTask *task);
-void draw_fixed_colour_line(const Fn801EA974Vec3 *first, const Fn801EA974Vec3 *second);
+void draw_fixed_colour_line(const Vec3f *first, const Vec3f *second);
 void field_puzzle_part_bob_and_fade(RouteTask *task);
-void route_object_message_transition(Fn801EAF00Object *object);
-void field_puzzle_pointer_task(CallbackTask801EB01C *task);
+void route_object_message_transition(RouteObjectMessageTransitionObject *object);
+void field_puzzle_pointer_task(FieldPuzzlePointerTaskCallbackTask *task);
 s32 field_puzzle_cursor_steer(RouteState *route, f32 distance);
-void field_puzzle_target_path_step(Fn801EBA94Object *object, s32 steps);
-void field_puzzle_lead_motion_machine(Route801EBC5C *route);
-void field_puzzle_proximity_sounds(Fn801EC854State *state, s32 distance);
-u16 field_puzzle_lead_plan_wander(Fn801ECA2CObject *object, s32 force);
-u16 field_puzzle_lead_plan_wander_fixed(Fn801ECA2CObject *object, s32 force);
-u16 field_puzzle_lead_plan_approach(Fn801ED69CObject *object, s32 force);
-u16 field_puzzle_lead_plan_chase(Fn801EDAC0Object *object, s32 force);
-u8 actor_pick_direction_adjacent(Fn801EDF24Entity *entity, int index_wide);
-u8 actor_pick_direction_near(Fn801EDF24Entity *entity, int index_wide, int tolerance_wide);
+void field_puzzle_target_path_step(FieldPuzzleTargetPathStepObject *object, s32 steps);
+void field_puzzle_lead_motion_machine(FieldPuzzleLeadMotionMachineRoute *route);
+void field_puzzle_proximity_sounds(FieldPuzzleProximitySoundsState *state, s32 distance);
+u16 field_puzzle_lead_plan_wander(FieldActor *object, s32 force);
+u16 field_puzzle_lead_plan_wander_fixed(FieldActor *object, s32 force);
+u16 field_puzzle_lead_plan_approach(FieldPuzzleLeadPlanApproachObject *object, s32 force);
+u16 field_puzzle_lead_plan_chase(FieldPuzzleLeadPlanChaseObject *object, s32 force);
+u8 actor_pick_direction_adjacent(ActorPickDirectionAdjacentEntity *entity, int index_wide);
+u8 actor_pick_direction_near(ActorPickDirectionAdjacentEntity *entity, int index_wide, int tolerance_wide);
 
 /* --- 0x801E8CA4: field puzzle controller task --- */
 
-#define CONFIG(state) ((Fn801E8CA4Config *)HOST((state)->config_1C8))
+#define CONFIG(state) ((FieldPuzzleControllerTaskConfig *)HOST((state)->config_1C8))
 
-#define RECORD_801E8CA4(state) ((Fn801E8CA4Record *)HOST(CONFIG(state)->record_10))
+#define RECORD_801E8CA4(state) ((FieldPuzzleControllerTaskRecord *)HOST(CONFIG(state)->record_10))
 
 #define PARAMS(state) ((s32 *)HOST(CONFIG(state)->params_1C))
 
-#define RESOURCE(state, i) ((Fn801E8CA4Resource *)HOST(((GuestPtr *)HOST(CONFIG(state)->resources_14))[i]))
+#define RESOURCE(state, i) ((FieldPuzzleControllerTaskResource *)HOST(((GuestPtr *)HOST(CONFIG(state)->resources_14))[i]))
 
-#define MODEL(state) ((Fn801E8CA4Model *)HOST((state)->model_100))
+#define MODEL(state) ((FieldPuzzleControllerTaskModel *)HOST((state)->model_100))
 
-#define STATICS_801E8CA4 (*(Fn801E8CA4Statics *)(((u8 *)&field_puzzle_descriptors) - sizeof(Fn801E8CA4Statics)))
+#define STATICS_801E8CA4 (*(FieldPuzzleControllerTaskStatics *)(((u8 *)&field_puzzle_descriptors) - sizeof(FieldPuzzleControllerTaskStatics)))
 
 #define s_tint_801E8CA4 STATICS_801E8CA4.tint_00
 
@@ -848,16 +789,16 @@ u8 actor_pick_direction_near(Fn801EDF24Entity *entity, int index_wide, int toler
  * begins in the retail image.
  */
 
-static inline void fn_801E8CA4_apply_level(Fn801E8CA4State *state, int level_wide)
+static inline void fn_801E8CA4_apply_level(FieldPuzzleControllerTaskState *state, int level_wide)
 {
     u16 level = (u16)level_wide; /* skies: narrowed on entry, as on PowerPC */
     if (state != 0) {
         state->level_170 = level;
-        ((void (*)(Fn801E8CA4State *, u16))actor_record_motion_restart)(state, state->level_170);
+        ((void (*)(FieldPuzzleControllerTaskState *, u16))actor_record_motion_restart)(state, state->level_170);
     }
 }
 
-static inline void fn_801E8CA4_stop_sounds(Fn801E8CA4State *state)
+static inline void fn_801E8CA4_stop_sounds(FieldPuzzleControllerTaskState *state)
 {
     if (state->sound_a_21E != 0) {
         sound_request_stop_by_id(state->sound_a_23C);
@@ -869,11 +810,11 @@ static inline void fn_801E8CA4_stop_sounds(Fn801E8CA4State *state)
     }
 }
 
-static inline void fn_801E8CA4_draw_gauge(Fn801E8CA4State *state, int matched_wide, u32 limit)
+static inline void fn_801E8CA4_draw_gauge(FieldPuzzleControllerTaskState *state, int matched_wide, u32 limit)
 {
     s16 matched = (s16)matched_wide; /* skies: narrowed on entry, as on PowerPC */
-    Fn801E8CA4Sprite sprite;
-    Fn801E8CA4Rect rect;
+    FieldPuzzleControllerTaskSprite sprite;
+    FieldPuzzleControllerTaskRect rect;
     f32 depth;
     s32 hidden;
 
@@ -894,11 +835,11 @@ static inline void fn_801E8CA4_draw_gauge(Fn801E8CA4State *state, int matched_wi
     sprite_draw_record(&sprite, 0, 0x21, screen_depth_map_range(-1.0799999f + depth));
 }
 
-void field_puzzle_controller_task(Fn801E8CA4Task *task)
+void field_puzzle_controller_task(FieldPuzzleControllerTaskTask *task)
 {
-    Fn801E8CA4State *state;
-    Fn801E8CA4Task *child;
-    Fn801E8CA4State *route;
+    FieldPuzzleControllerTaskState *state;
+    FieldPuzzleControllerTaskTask *child;
+    FieldPuzzleControllerTaskState *route;
     s32 blocked;
     f32 distance;
     s16 matched;
@@ -1019,7 +960,7 @@ void field_puzzle_controller_task(Fn801E8CA4Task *task)
             route->home_24C.y = state->y_3C;
             route->home_24C.z = state->z_40;
             child->state_24->field_202 = 0;
-            state->field_20A = ((Fn801E8CA4Link *)HOST(child->state_24->link_E8))->value_04;
+            state->field_20A = ((FieldPuzzleControllerTaskLink *)HOST(child->state_24->link_E8))->value_04;
             child->state_24->id_232 = RECORD_801E8CA4(state)->flag_3C - 0xAF0;
         }
         state->frame_210 = 0;
@@ -1073,12 +1014,12 @@ void field_puzzle_controller_task(Fn801E8CA4Task *task)
     default:
         script_actor_step(state);
         {
-            Vec3 leader;
-            Vec3 home;
+            Vec3f leader;
+            Vec3f home;
 
-            leader.x = (*(Fn801E8CA4State * *)&player_actor)->x_38;
-            leader.y = (*(Fn801E8CA4State * *)&player_actor)->y_3C;
-            leader.z = (*(Fn801E8CA4State * *)&player_actor)->z_40;
+            leader.x = (*(FieldPuzzleControllerTaskState * *)&player_actor)->x_38;
+            leader.y = (*(FieldPuzzleControllerTaskState * *)&player_actor)->y_3C;
+            leader.z = (*(FieldPuzzleControllerTaskState * *)&player_actor)->z_40;
             home.x = state->home_24C.x;
             home.y = state->home_24C.y;
             home.z = state->home_24C.z;
@@ -1194,14 +1135,14 @@ void field_puzzle_controller_task(Fn801E8CA4Task *task)
 
 /* --- 0x801E9AE0: turn a puzzle part to the reference and pulse it --- */
 
-static inline f32 DistanceToReference(Fn801E9AE0Child *first_child)
+static inline f32 DistanceToReference(FieldPuzzlePartFaceAndPulseChild *first_child)
 {
-    Vec3 child_position;
-    Vec3 global_position;
-    Fn801E9AE0Global *global = (*(Fn801E9AE0Global * *)&player_actor);
-    global_position.x = global->x;
-    global_position.y = global->y;
-    global_position.z = global->z;
+    Vec3f child_position;
+    Vec3f global_position;
+    FieldActor *global = (*(FieldActor * *)&player_actor);
+    global_position.x = global->position.x;
+    global_position.y = global->position.y;
+    global_position.z = global->position.z;
     child_position.x = first_child->position_24c.x;
     child_position.y = first_child->position_24c.y;
     child_position.z = first_child->position_24c.z;
@@ -1219,9 +1160,9 @@ static inline f32 DistanceToReference(Fn801E9AE0Child *first_child)
  * Side effects: writes the part.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void field_puzzle_part_face_and_pulse(Fn801E9AE0Object *object)
+void field_puzzle_part_face_and_pulse(FieldPuzzlePartFaceAndPulseObject *object)
 {
-    Fn801E9AE0Child *child;
+    FieldPuzzlePartFaceAndPulseChild *child;
     s32 rotation[3];
     f32 distance;
     int axis;
@@ -1234,7 +1175,7 @@ void field_puzzle_part_face_and_pulse(Fn801E9AE0Object *object)
     distance = DistanceToReference(object->child_24);
 
     child = object->child_24;
-    angle_pitch_and_yaw_of_vector(rotation, (const Vec3 *)((u8 *)((f32 *)&camera_view) + 0xc));
+    angle_pitch_and_yaw_of_vector(rotation, (const Vec3f *)((u8 *)((f32 *)&camera_view) + 0xc));
     child->field_044 = rotation[0] - 0x4000;
     child->field_048 = rotation[1];
     child->field_04c = rotation[2];
@@ -1269,7 +1210,7 @@ void field_puzzle_part_face_and_pulse(Fn801E9AE0Object *object)
 
     if (field_puzzle_marker_grown == 1) {
         child->field_184 = 1;
-        if (distance < (f32)((Fn801E9AE0Data *)((void *)skies_host_address(((Fn801E9AE0Control *)skies_host_address(child->control_1c8))->data_10)))->field_28) {
+        if (distance < (f32)((FieldPuzzlePartFaceAndPulseData *)((void *)skies_host_address(((FieldPuzzlePartFaceAndPulseControl *)skies_host_address(child->control_1c8))->data_10)))->field_28) {
             object->flags_18 |= 0x40;
             return;
         }
@@ -1281,7 +1222,7 @@ void field_puzzle_part_face_and_pulse(Fn801E9AE0Object *object)
             route_object_draw_with_textures(child);
         } else {
             if (DistanceToReference(child) <
-                    (f32)((Fn801E9AE0Data *)((void *)skies_host_address(((Fn801E9AE0Control *)skies_host_address(child->control_1c8))->data_10)))->field_24 ||
+                    (f32)((FieldPuzzlePartFaceAndPulseData *)((void *)skies_host_address(((FieldPuzzlePartFaceAndPulseControl *)skies_host_address(child->control_1c8))->data_10)))->field_24 ||
                 field_puzzle_mode != 0) {
                 route_object_draw_with_textures(child);
             }
@@ -1303,9 +1244,9 @@ void field_puzzle_part_face_and_pulse(Fn801E9AE0Object *object)
  * Side effects: writes the particle; draws random numbers.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void field_puzzle_falling_particle_step(Fn801E9EA8Object *object)
+void field_puzzle_falling_particle_step(FieldPuzzleFallingParticleStepObject *object)
 {
-    Fn801E9EA8Child *child;
+    FieldPuzzleFallingParticleStepChild *child;
     s32 rotation[3];
     f32 size;
     f32 radius;
@@ -1351,7 +1292,7 @@ void field_puzzle_falling_particle_step(Fn801E9EA8Object *object)
                 child->state_168 = 2;
             }
         }
-        angle_pitch_and_yaw_of_vector(rotation, (const Vec3 *)((u8 *)((f32 *)&camera_view) + 0xC));
+        angle_pitch_and_yaw_of_vector(rotation, (const Vec3f *)((u8 *)((f32 *)&camera_view) + 0xC));
         child->rotation_044 = rotation[0] - 0x4000;
         child->rotation_048 = rotation[1];
         child->rotation_04c = rotation[2];
@@ -1380,7 +1321,7 @@ void field_puzzle_falling_particle_step(Fn801E9EA8Object *object)
 
 /* --- 0x801EA2DC: field puzzle marker task --- */
 
-#define STATICS_801EA2DC (*(Fn801EA2DCStatics *)((u8 *)field_puzzle_descriptors - sizeof(Fn801EA2DCStatics)))
+#define STATICS_801EA2DC (*(FieldPuzzleMarkerTaskStatics *)((u8 *)field_puzzle_descriptors - sizeof(FieldPuzzleMarkerTaskStatics)))
 
 #define s_step_801EA2DC STATICS_801EA2DC.step_24
 
@@ -1423,8 +1364,8 @@ void field_puzzle_falling_particle_step(Fn801E9EA8Object *object)
 void field_puzzle_marker_task(ActorTask *task) {
     Actor *actor;
     AngleVec angles;
-    Vec3 anchor;
-    Vec3 target;
+    Vec3f anchor;
+    Vec3f target;
     f32 distance;
     s32 i;
     s16 ticks;
@@ -1435,9 +1376,9 @@ void field_puzzle_marker_task(ActorTask *task) {
     }
 
     actor = task->actor_24;
-    anchor.x = player_actor->position_38.x;
-    anchor.y = player_actor->position_38.y;
-    anchor.z = player_actor->position_38.z;
+    anchor.x = player_actor->position.x;
+    anchor.y = player_actor->position.y;
+    anchor.z = player_actor->position.z;
     target.x = actor->target_24C.x;
     target.y = actor->target_24C.y;
     target.z = actor->target_24C.z;
@@ -1608,9 +1549,9 @@ void field_puzzle_marker_task(ActorTask *task) {
  * Confirmed: read from code; found by the caller sweep of the line emitter line_mesh_draw in the
  *   fourth round of the colour hunt; docs/lessons/argb-colour-producers.md.
  */
-void draw_fixed_colour_line(const Fn801EA974Vec3 *first, const Fn801EA974Vec3 *second) {
-    Fn801EA974Vec3 positions[2];
-    Fn801EA974Packet packet;
+void draw_fixed_colour_line(const Vec3f *first, const Vec3f *second) {
+    Vec3f positions[2];
+    DrawFixedColourLinePacket packet;
     u32 colors[2];
     double extra;
 
@@ -1662,8 +1603,8 @@ static const f32 lbl_8034C020_801EAA08 = 0.0f;
  */
 void field_puzzle_part_bob_and_fade(RouteTask *task) {
     s32 rotation[3];
-    Vec3 direction;
-    Vec3 position;
+    Vec3f direction;
+    Vec3f position;
     RouteObject *route = task->route_24;
     f32 distance;
 
@@ -1807,7 +1748,7 @@ void field_puzzle_part_bob_and_fade(RouteTask *task) {
  * once.
  */
 
-void route_object_message_transition(Fn801EAF00Object *object)
+void route_object_message_transition(RouteObjectMessageTransitionObject *object)
 {
     switch (object->state_01EC) {
     case 3:
@@ -1816,7 +1757,7 @@ void route_object_message_transition(Fn801EAF00Object *object)
             field_puzzle_message_block = arena_allocate_counted_list0(1, 12);
             field_puzzle_message_block->field_00 = 0;
             field_puzzle_message_block->field_08 = GUEST(lbl_802C4824);
-            field_script_state.field_15C8 = 1;
+            field_script_state.paused = 1;
             field_message_post(5, 0, 0, GUEST(field_puzzle_message_block));
         }
         object->state_01EC = 4;
@@ -1829,7 +1770,7 @@ void route_object_message_transition(Fn801EAF00Object *object)
             field_record_remove_by_kind(5);
             inventory_add_item(360);
             object->state_01EC = 5;
-            field_script_state.field_15C8 = 0;
+            field_script_state.paused = 0;
             object->field_0208 = 1;
         } else {
             object->state_01EC = 5;
@@ -1843,9 +1784,9 @@ void route_object_message_transition(Fn801EAF00Object *object)
 
 /* --- 0x801EB01C: field puzzle pointer task --- */
 
-#define RECORD_801EB01C(route) ((RouteRecord801EB01C *)HOST(((SpawnController *)HOST((route)->controller_1c8))->record_10))
+#define RECORD_801EB01C(route) ((FieldPuzzlePointerTaskRouteRecord *)HOST(((SpawnController *)HOST((route)->controller_1c8))->record_10))
 
-#define STATICS_801EB01C (*(Statics801EB01C *)((u8 *)field_puzzle_descriptors - sizeof(Statics801EB01C)))
+#define STATICS_801EB01C (*(FieldPuzzlePointerTaskStatics *)((u8 *)field_puzzle_descriptors - sizeof(FieldPuzzlePointerTaskStatics)))
 
 #define s_tint_801EB01C STATICS_801EB01C.tint_00
 
@@ -1882,11 +1823,11 @@ void route_object_message_transition(Fn801EAF00Object *object)
  * begins in the retail image.
  */
 
-void field_puzzle_pointer_task(CallbackTask801EB01C *task)
+void field_puzzle_pointer_task(FieldPuzzlePointerTaskCallbackTask *task)
 {
-    RouteState801EB01C *route;
-    Vec3 global_position;
-    Vec3 route_position;
+    FieldPuzzlePointerTaskRouteState *route;
+    Vec3f global_position;
+    Vec3f route_position;
     f32 distance;
     s32 reached;
 
@@ -1896,9 +1837,9 @@ void field_puzzle_pointer_task(CallbackTask801EB01C *task)
     }
 
     route = task->route_24;
-    global_position.x = player_actor->position_38.x;
-    global_position.y = player_actor->position_38.y;
-    global_position.z = player_actor->position_38.z;
+    global_position.x = player_actor->position.x;
+    global_position.y = player_actor->position.y;
+    global_position.z = player_actor->position.z;
     route_position.x = route->target_24c.x;
     route_position.y = route->target_24c.y;
     route_position.z = route->target_24c.z;
@@ -1993,10 +1934,10 @@ s32 field_puzzle_cursor_steer(RouteState *route, f32 distance) {
     Vec2 screen;
     Vec2 movement;
     s32 publish_value;
-    VectorPair *vectors;
+    CameraView *vectors;
     Vec2 *move;
 
-    vectors = &(*(VectorPair *)&camera_view);
+    vectors = &(*(CameraView *)&camera_view);
 
     render_matrix_push_copy(0);
     render_matrix_project_to_screen(0, &field_puzzle_slots[route->route_index], &screen);
@@ -2159,7 +2100,7 @@ s32 field_puzzle_cursor_steer(RouteState *route, f32 distance) {
     if (field_puzzle_part_touching != 0) {
         return 0;
     }
-    if (distance > (f32)((RouteRecord_801EB330 *)skies_host_address(((RouteController_801EB330 *)skies_host_address(route->controller))->record))->distance_limit) {
+    if (distance > (f32)((FieldPuzzleCursorSteerRouteRecord *)skies_host_address(((FieldPuzzleCursorSteerRouteController *)skies_host_address(route->controller))->record))->distance_limit) {
         return 0;
     }
     if (encounter_gate == 0 && field_puzzle_mode != 2) {
@@ -2184,7 +2125,7 @@ s32 field_puzzle_cursor_steer(RouteState *route, f32 distance) {
  * Side effects: writes the object and cube_path_point.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void field_puzzle_target_path_step(Fn801EBA94Object *object, s32 steps)
+void field_puzzle_target_path_step(FieldPuzzleTargetPathStepObject *object, s32 steps)
 {
     f32 points[7][3] = {
         {1.0f, -1.0f, -1.0f}, {1.0f, 0.0f, -1.0f}, {1.0f, 1.0f, -1.0f},
@@ -2228,17 +2169,17 @@ void field_puzzle_target_path_step(Fn801EBA94Object *object, s32 steps)
 
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 
-static inline void set_animation(Route801EBC5C *route, int animation_wide)
+static inline void set_animation(FieldPuzzleLeadMotionMachineRoute *route, int animation_wide)
 { u16 animation = (u16)animation_wide; /* skies: narrowed on entry, as on PowerPC */
     if (route != 0 && animation != route->animation) {
         if (route != 0) {
             route->animation = animation;
-            ((void (*)(Route801EBC5C *, u16))actor_record_motion_restart)(route, route->animation);
+            ((void (*)(FieldPuzzleLeadMotionMachineRoute *, u16))actor_record_motion_restart)(route, route->animation);
         }
     }
 }
 
-static inline void sync_animation(Route801EBC5C *route)
+static inline void sync_animation(FieldPuzzleLeadMotionMachineRoute *route)
 {
     u16 animation;
 
@@ -2246,26 +2187,26 @@ static inline void sync_animation(Route801EBC5C *route)
     if (route != 0) {
         if (animation != route->animation && route != 0) {
             route->animation = animation;
-            ((void (*)(Route801EBC5C *, u16))actor_record_motion_restart)(route, route->animation);
+            ((void (*)(FieldPuzzleLeadMotionMachineRoute *, u16))actor_record_motion_restart)(route, route->animation);
         }
     }
 }
 
-static inline void service_route_inner(Route801EBC5C *route)
+static inline void service_route_inner(FieldPuzzleLeadMotionMachineRoute *route)
 {
     if (route != 0) {
         route_object_draw_with_textures(route);
     }
 }
 
-static inline void service_route(Route801EBC5C *route)
+static inline void service_route(FieldPuzzleLeadMotionMachineRoute *route)
 {
     if (route != 0) {
         service_route_inner(route);
     }
 }
 
-static inline void decrement_timers(Route801EBC5C *route)
+static inline void decrement_timers(FieldPuzzleLeadMotionMachineRoute *route)
 {
     s16 value;
 
@@ -2282,7 +2223,7 @@ static inline void decrement_timers(Route801EBC5C *route)
     route->long_timer = value;
 }
 
-static inline void decrement_short_timer(Route801EBC5C *route)
+static inline void decrement_short_timer(FieldPuzzleLeadMotionMachineRoute *route)
 {
     s16 value;
 
@@ -2293,7 +2234,7 @@ static inline void decrement_short_timer(Route801EBC5C *route)
     route->short_timer = value;
 }
 
-static inline s32 integrate_position(Route801EBC5C *route)
+static inline s32 integrate_position(FieldPuzzleLeadMotionMachineRoute *route)
 {
     s32 result;
 
@@ -2308,9 +2249,9 @@ static inline s32 integrate_position(Route801EBC5C *route)
     return result;
 }
 
-static inline void setup_target_velocity(Route801EBC5C *route)
+static inline void setup_target_velocity(FieldPuzzleLeadMotionMachineRoute *route)
 {
-    Vec3u801EBC5C *target;
+    FieldPuzzleLeadMotionMachineVec3u *target;
     u32 target_rotation;
 
     target_rotation = route->target_rotation;
@@ -2325,7 +2266,7 @@ static inline void setup_target_velocity(Route801EBC5C *route)
     sync_animation(route);
 }
 
-static inline void begin_turn(Route801EBC5C *route, u32 target_rotation)
+static inline void begin_turn(FieldPuzzleLeadMotionMachineRoute *route, u32 target_rotation)
 {
     s32 turn;
 
@@ -2355,7 +2296,7 @@ static inline void begin_turn(Route801EBC5C *route, u32 target_rotation)
     }
 }
 
-static inline void turn_toward(Route801EBC5C *route, u32 target_rotation)
+static inline void turn_toward(FieldPuzzleLeadMotionMachineRoute *route, u32 target_rotation)
 {
     if (route != 0) {
         begin_turn(route, target_rotation);
@@ -2363,7 +2304,7 @@ static inline void turn_toward(Route801EBC5C *route, u32 target_rotation)
     }
 }
 
-static inline void damp_turn(Route801EBC5C *route)
+static inline void damp_turn(FieldPuzzleLeadMotionMachineRoute *route)
 {
     s32 speed;
     s32 reduced;
@@ -2380,7 +2321,7 @@ static inline void damp_turn(Route801EBC5C *route)
     }
 }
 
-static inline void stop_for_counter(Route801EBC5C *route, int next_state_wide)
+static inline void stop_for_counter(FieldPuzzleLeadMotionMachineRoute *route, int next_state_wide)
 { s16 next_state = (s16)next_state_wide; /* skies: narrowed on entry, as on PowerPC */
     f32 zero;
 
@@ -2397,7 +2338,7 @@ static inline void stop_for_counter(Route801EBC5C *route, int next_state_wide)
     route->state = next_state;
 }
 
-static inline void service_counter_short(Route801EBC5C *route)
+static inline void service_counter_short(FieldPuzzleLeadMotionMachineRoute *route)
 {
     s32 counter;
 
@@ -2416,8 +2357,8 @@ static inline void service_counter_short(Route801EBC5C *route)
     }
 }
 
-static inline void service_wait_both(Route801EBC5C *route,
-                              s32 (*update)(Route801EBC5C *, s32),
+static inline void service_wait_both(FieldPuzzleLeadMotionMachineRoute *route,
+                              s32 (*update)(FieldPuzzleLeadMotionMachineRoute *, s32),
                               int stop_state_wide)
 { s16 stop_state = (s16)stop_state_wide; /* skies: narrowed on entry, as on PowerPC */
     s32 timer;
@@ -2440,8 +2381,8 @@ static inline void service_wait_both(Route801EBC5C *route,
     }
 }
 
-static inline void service_wait_short(Route801EBC5C *route,
-                               s32 (*update)(Route801EBC5C *, s32),
+static inline void service_wait_short(FieldPuzzleLeadMotionMachineRoute *route,
+                               s32 (*update)(FieldPuzzleLeadMotionMachineRoute *, s32),
                                int stop_state_wide)
 { s16 stop_state = (s16)stop_state_wide; /* skies: narrowed on entry, as on PowerPC */
     decrement_short_timer(route);
@@ -2465,7 +2406,7 @@ static inline void service_wait_short(Route801EBC5C *route,
  * Side effects: writes the object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void field_puzzle_lead_motion_machine(Route801EBC5C *route)
+void field_puzzle_lead_motion_machine(FieldPuzzleLeadMotionMachineRoute *route)
 {
     s16 state;
     s32 ready;
@@ -2640,7 +2581,7 @@ void field_puzzle_lead_motion_machine(Route801EBC5C *route)
             if (route != 0 && selected_animation != route->animation &&
                 route != 0) {
                 route->animation = raw_animation;
-                ((void (*)(Route801EBC5C *, u16))actor_record_motion_restart)(route, route->animation);
+                ((void (*)(FieldPuzzleLeadMotionMachineRoute *, u16))actor_record_motion_restart)(route, route->animation);
             }
             route->state = 20;
             /* fall through */
@@ -2681,15 +2622,15 @@ void field_puzzle_lead_motion_machine(Route801EBC5C *route)
     field_puzzle_slots[route->history_index].x = route->position.x;
     field_puzzle_slots[route->history_index].y = route->position.y;
     field_puzzle_slots[route->history_index].z = route->position.z;
-    ((Vec3u801EBC5C *)&field_puzzle_descriptors)[route->history_index].x = route->rotation.x;
-    ((Vec3u801EBC5C *)&field_puzzle_descriptors)[route->history_index].y = route->rotation.y;
-    ((Vec3u801EBC5C *)&field_puzzle_descriptors)[route->history_index].z = route->rotation.z;
+    ((FieldPuzzleLeadMotionMachineVec3u *)&field_puzzle_descriptors)[route->history_index].x = route->rotation.x;
+    ((FieldPuzzleLeadMotionMachineVec3u *)&field_puzzle_descriptors)[route->history_index].y = route->rotation.y;
+    ((FieldPuzzleLeadMotionMachineVec3u *)&field_puzzle_descriptors)[route->history_index].z = route->rotation.z;
 }
 #pragma STDC FP_CONTRACT OFF
 
 /* --- 0x801EC854: field puzzle proximity sounds --- */
 
-#define RECORD_801EC854(state) ((Fn801EC854Record *)HOST(((SpawnController *)HOST((state)->config_1C8))->record_10))
+#define RECORD_801EC854(state) ((FieldPuzzleProximitySoundsRecord *)HOST(((SpawnController *)HOST((state)->config_1C8))->record_10))
 
 #define HANDLE(value) ((void *)(__UINTPTR_TYPE__)(value))
 
@@ -2709,7 +2650,7 @@ void field_puzzle_lead_motion_machine(Route801EBC5C *route)
  * by distance between the near and far (word 9) ranges, in steps of ten.
  */
 
-void field_puzzle_proximity_sounds(Fn801EC854State *state, s32 distance)
+void field_puzzle_proximity_sounds(FieldPuzzleProximitySoundsState *state, s32 distance)
 {
     if ((f32)distance < (f32)RECORD_801EC854(state)->near_24) {
         if (state->sound_a_21E != 0) {
@@ -2742,44 +2683,44 @@ void field_puzzle_proximity_sounds(Fn801EC854State *state, s32 distance)
 
 /* --- 0x801ECA2C: choose the lead object's next state while wandering --- */
 
-static inline void fn_801ECA2C_set_route(Fn801ECA2CObject *object, int index_wide) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline void fn_801ECA2C_set_route(FieldActor *object, int index_wide) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object == 0) {
         return;
     }
-    object->route_170 = index;
-    actor_record_motion_restart(object, object->route_170);
+    object->field_170 = index;
+    actor_record_motion_restart(object, object->field_170);
 }
 
-static inline void fn_801ECA2C_change_route(Fn801ECA2CObject *object, int index_wide) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline void fn_801ECA2C_change_route(FieldActor *object, int index_wide) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object == 0) {
         return;
     }
-    if (index != object->route_170) {
+    if (index != object->field_170) {
         fn_801ECA2C_set_route(object, index);
     }
 }
 
-static inline void fn_801ECA2C_restart(Fn801ECA2CObject *object, int index_wide) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline void fn_801ECA2C_restart(FieldActor *object, int index_wide) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object == 0) {
         return;
     }
-    object->velocity_5C.x = 0.0f;
-    object->velocity_5C.y = 0.0f;
-    object->velocity_5C.z = 0.0f;
-    object->target_104.x = object->position_38.x;
-    object->target_104.y = object->position_38.y;
-    object->target_104.z = object->position_38.z;
+    object->velocity.x = 0.0f;
+    object->velocity.y = 0.0f;
+    object->velocity.z = 0.0f;
+    object->target.x = object->position.x;
+    object->target.y = object->position.y;
+    object->target.z = object->position.z;
     fn_801ECA2C_change_route(object, index);
 }
 
-static inline void fn_801ECA2C_look(Fn801ECA2CObject *object, Fn801ECA2CInner *inner,
+static inline void fn_801ECA2C_look(FieldActor *object, FieldPuzzleLeadPlanWanderInner *inner,
                                     AngleVec *output) {
     if (object != 0 && inner != 0 && output != 0) {
-        record_rotation_between_points(&object->position_38, &inner->position_44, output);
+        record_rotation_between_points(&object->position, &inner->position_44, output);
     }
 }
 
-static inline u8 fn_801ECA2C_octant(Fn801ECA2CObject *object, s32 target) {
+static inline u8 fn_801ECA2C_octant(FieldActor *object, s32 target) {
     AngleVec rotation;
     s8 sector;
     s32 octant;
@@ -2798,7 +2739,7 @@ static inline u8 fn_801ECA2C_octant(Fn801ECA2CObject *object, s32 target) {
     return result;
 }
 
-static inline u8 fn_801ECA2C_octant_toward(Fn801ECA2CObject *object, Fn801ECA2CInner *inner) {
+static inline u8 fn_801ECA2C_octant_toward(FieldActor *object, FieldPuzzleLeadPlanWanderInner *inner) {
     AngleVec look;
     u8 result;
 
@@ -2810,7 +2751,7 @@ static inline u8 fn_801ECA2C_octant_toward(Fn801ECA2CObject *object, Fn801ECA2CI
     return result;
 }
 
-static inline s32 fn_801ECA2C_yaw(Fn801ECA2CObject *object, int octant_wide) { u8 octant = (u8)octant_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline s32 fn_801ECA2C_yaw(FieldActor *object, int octant_wide) { u8 octant = (u8)octant_wide; /* skies: narrowed on entry, as on PowerPC */
     AngleVec rotation;
     s32 result;
 
@@ -2823,7 +2764,7 @@ static inline s32 fn_801ECA2C_yaw(Fn801ECA2CObject *object, int octant_wide) { u
     return result;
 }
 
-static inline u16 fn_801ECA2C_turn(Fn801ECA2CObject *object, s32 result, int mode_wide) { u8 mode = (u8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline u16 fn_801ECA2C_turn(FieldActor *object, s32 result, int mode_wide) { u8 mode = (u8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
     struct TurnState {
         u16 state;
         u8 octant;
@@ -2834,9 +2775,9 @@ static inline u16 fn_801ECA2C_turn(Fn801ECA2CObject *object, s32 result, int mod
         turn.octant = result;
         if (turn.octant == 8) {
             turn.state = mode + 2;
-        } else if (object->yaw_20C != fn_801ECA2C_yaw(object, turn.octant)) {
-            object->yaw_20C = fn_801ECA2C_yaw(object, turn.octant);
-            object->mode_21D = mode;
+        } else if (object->angle_20C != fn_801ECA2C_yaw(object, turn.octant)) {
+            object->angle_20C = fn_801ECA2C_yaw(object, turn.octant);
+            object->play_21D = mode;
             turn.state = 7;
         } else {
             turn.state = mode;
@@ -2845,17 +2786,17 @@ static inline u16 fn_801ECA2C_turn(Fn801ECA2CObject *object, s32 result, int mod
     return turn.state;
 }
 
-static inline u8 fn_801ECA2C_pick(Fn801ECA2CObject *object) {
+static inline u8 fn_801ECA2C_pick(FieldActor *object) {
     u8 index;
 
     index = 0;
     if (3.0517578e-5f * (f32)game_rand() < 0.5f) {
-        index = object->route_21C;
+        index = object->alpha_21C;
     }
     return index;
 }
 
-static inline s32 fn_801ECA2C_should_chase(Fn801ECA2CObject *object) {
+static inline s32 fn_801ECA2C_should_chase(FieldActor *object) {
     struct RouteLimitQuery {
         s32 ready;
         s32 chase;
@@ -2866,13 +2807,13 @@ static inline s32 fn_801ECA2C_should_chase(Fn801ECA2CObject *object) {
         query.chase = 0;
         query.ready = 0;
         if (route_parameter_count_at_least(object, 0xF) != 0) {
-            if ((f32)((Fn801ECA2CProfile *)skies_host_address(((Fn801ECA2CInner *)skies_host_address(object->inner_1C8))->profile_10))->range_2C != 0.0f) {
+            if ((f32)((FieldPuzzleLeadPlanWanderProfile *)skies_host_address(((FieldPuzzleLeadPlanWanderInner *)skies_host_address(object->input))->profile_10))->range_2C != 0.0f) {
                 query.ready = 1;
             }
         }
         if (query.ready != 0) {
-            if (points_distance(&object->position_38, &((Fn801ECA2CInner *)skies_host_address(object->inner_1C8))->position_44) >=
-                (f32)((Fn801ECA2CProfile *)skies_host_address(((Fn801ECA2CInner *)skies_host_address(object->inner_1C8))->profile_10))->range_2C) {
+            if (points_distance(&object->position, &((FieldPuzzleLeadPlanWanderInner *)skies_host_address(object->input))->position_44) >=
+                (f32)((FieldPuzzleLeadPlanWanderProfile *)skies_host_address(((FieldPuzzleLeadPlanWanderInner *)skies_host_address(object->input))->profile_10))->range_2C) {
                 query.chase = 1;
             }
         }
@@ -2880,25 +2821,25 @@ static inline s32 fn_801ECA2C_should_chase(Fn801ECA2CObject *object) {
     return query.chase;
 }
 
-static inline s32 fn_801ECA2C_chase_target(Fn801ECA2CObject *object) {
+static inline s32 fn_801ECA2C_chase_target(FieldActor *object) {
     s32 result;
 
     result = 8;
-    if (object != 0 && object->inner_1C8 != 0) {
-        result = actor_pick_direction_near(object, fn_801ECA2C_octant_toward(object, ((Fn801ECA2CInner *)skies_host_address(object->inner_1C8))), 1);
+    if (object != 0 && object->input != 0) {
+        result = actor_pick_direction_near(object, fn_801ECA2C_octant_toward(object, ((FieldPuzzleLeadPlanWanderInner *)skies_host_address(object->input))), 1);
     }
     return result;
 }
 
-static inline s32 fn_801ECA2C_wander_target(Fn801ECA2CObject *object) {
+static inline s32 fn_801ECA2C_wander_target(FieldActor *object) {
     /* No prototype is in scope for this call: the octant is promoted to int
        (zero-extended after the object argument), unlike the call in the caller. */
     /* skies: unprototyped actor_pick_direction_adjacent() dropped */
     s32 result;
 
     result = 8;
-    if (object != 0 && object->inner_1C8 != 0) {
-        result = actor_pick_direction_adjacent(object, fn_801ECA2C_octant_toward(object, ((Fn801ECA2CInner *)skies_host_address(object->inner_1C8))));
+    if (object != 0 && object->input != 0) {
+        result = actor_pick_direction_adjacent(object, fn_801ECA2C_octant_toward(object, ((FieldPuzzleLeadPlanWanderInner *)skies_host_address(object->input))));
     }
     return result;
 }
@@ -2914,7 +2855,7 @@ static inline s32 fn_801ECA2C_wander_target(Fn801ECA2CObject *object) {
  * Side effects: writes the object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-u16 field_puzzle_lead_plan_wander(Fn801ECA2CObject *object, s32 force) {
+u16 field_puzzle_lead_plan_wander(FieldActor *object, s32 force) {
     f32 distance;
     u8 index;
     s32 chase;
@@ -2922,15 +2863,15 @@ u16 field_puzzle_lead_plan_wander(Fn801ECA2CObject *object, s32 force) {
 
     state = 0x16;
     if (object != 0) {
-        distance = points_distance(&object->position_38, &object->target_104);
-        if (object->timer_1FC <= 0) {
+        distance = points_distance(&object->position, &object->target);
+        if (object->delay <= 0) {
             index = fn_801ECA2C_pick(object);
             if (index != 0) {
                 fn_801ECA2C_restart(object, index);
                 return 6;
             }
         }
-        if (distance >= (f32)((Fn801ECA2CProfile *)skies_host_address(((Fn801ECA2CInner *)skies_host_address(object->inner_1C8))->profile_10))->range_2C) {
+        if (distance >= (f32)((FieldPuzzleLeadPlanWanderProfile *)skies_host_address(((FieldPuzzleLeadPlanWanderInner *)skies_host_address(object->input))->profile_10))->range_2C) {
             chase = fn_801ECA2C_should_chase(object);
             if (chase != 0) {
                 state = fn_801ECA2C_turn(object, fn_801ECA2C_chase_target(object), 9);
@@ -2945,9 +2886,9 @@ u16 field_puzzle_lead_plan_wander(Fn801ECA2CObject *object, s32 force) {
             }
         }
         if (force != 0 || distance >= 16.0f) {
-            state = fn_801ECA2C_turn(object, actor_pick_direction_adjacent(object, fn_801ECA2C_octant(object, object->yaw_20C)), 2);
+            state = fn_801ECA2C_turn(object, actor_pick_direction_adjacent(object, fn_801ECA2C_octant(object, object->angle_20C)), 2);
         } else {
-            state = object->state_168;
+            state = object->phase;
         }
     }
     return state;
@@ -2955,44 +2896,44 @@ u16 field_puzzle_lead_plan_wander(Fn801ECA2CObject *object, s32 force) {
 
 /* --- 0x801ED074: the wander planner with a fixed range --- */
 
-static inline void fn_801ED074_set_route(Fn801ECA2CObject *object, int index_wide) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline void fn_801ED074_set_route(FieldActor *object, int index_wide) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object == 0) {
         return;
     }
-    object->route_170 = index;
-    actor_record_motion_restart(object, object->route_170);
+    object->field_170 = index;
+    actor_record_motion_restart(object, object->field_170);
 }
 
-static inline void fn_801ED074_change_route(Fn801ECA2CObject *object, int index_wide) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline void fn_801ED074_change_route(FieldActor *object, int index_wide) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object == 0) {
         return;
     }
-    if (index != object->route_170) {
+    if (index != object->field_170) {
         fn_801ED074_set_route(object, index);
     }
 }
 
-static inline void fn_801ED074_restart(Fn801ECA2CObject *object, int index_wide) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline void fn_801ED074_restart(FieldActor *object, int index_wide) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object == 0) {
         return;
     }
-    object->velocity_5C.x = 0.0f;
-    object->velocity_5C.y = 0.0f;
-    object->velocity_5C.z = 0.0f;
-    object->target_104.x = object->position_38.x;
-    object->target_104.y = object->position_38.y;
-    object->target_104.z = object->position_38.z;
+    object->velocity.x = 0.0f;
+    object->velocity.y = 0.0f;
+    object->velocity.z = 0.0f;
+    object->target.x = object->position.x;
+    object->target.y = object->position.y;
+    object->target.z = object->position.z;
     fn_801ED074_change_route(object, index);
 }
 
-static inline void fn_801ED074_look(Fn801ECA2CObject *object, Fn801ECA2CInner *inner,
+static inline void fn_801ED074_look(FieldActor *object, FieldPuzzleLeadPlanWanderInner *inner,
                                     AngleVec *output) {
     if (object != 0 && inner != 0 && output != 0) {
-        record_rotation_between_points(&object->position_38, &inner->position_44, output);
+        record_rotation_between_points(&object->position, &inner->position_44, output);
     }
 }
 
-static inline u8 fn_801ED074_octant(Fn801ECA2CObject *object, s32 target) {
+static inline u8 fn_801ED074_octant(FieldActor *object, s32 target) {
     AngleVec rotation;
     s8 sector;
     s32 octant;
@@ -3011,7 +2952,7 @@ static inline u8 fn_801ED074_octant(Fn801ECA2CObject *object, s32 target) {
     return result;
 }
 
-static inline u8 fn_801ED074_octant_toward(Fn801ECA2CObject *object, Fn801ECA2CInner *inner) {
+static inline u8 fn_801ED074_octant_toward(FieldActor *object, FieldPuzzleLeadPlanWanderInner *inner) {
     AngleVec look;
     u8 result;
 
@@ -3023,7 +2964,7 @@ static inline u8 fn_801ED074_octant_toward(Fn801ECA2CObject *object, Fn801ECA2CI
     return result;
 }
 
-static inline s32 fn_801ED074_yaw(Fn801ECA2CObject *object, int octant_wide) { u8 octant = (u8)octant_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline s32 fn_801ED074_yaw(FieldActor *object, int octant_wide) { u8 octant = (u8)octant_wide; /* skies: narrowed on entry, as on PowerPC */
     AngleVec rotation;
     s32 result;
 
@@ -3036,7 +2977,7 @@ static inline s32 fn_801ED074_yaw(Fn801ECA2CObject *object, int octant_wide) { u
     return result;
 }
 
-static inline u16 fn_801ED074_turn(Fn801ECA2CObject *object, s32 result, int mode_wide) { u8 mode = (u8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline u16 fn_801ED074_turn(FieldActor *object, s32 result, int mode_wide) { u8 mode = (u8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
     struct TurnState {
         u16 state;
         u8 octant;
@@ -3047,9 +2988,9 @@ static inline u16 fn_801ED074_turn(Fn801ECA2CObject *object, s32 result, int mod
         turn.octant = result;
         if (turn.octant == 8) {
             turn.state = mode + 2;
-        } else if (object->yaw_20C != fn_801ED074_yaw(object, turn.octant)) {
-            object->yaw_20C = fn_801ED074_yaw(object, turn.octant);
-            object->mode_21D = mode;
+        } else if (object->angle_20C != fn_801ED074_yaw(object, turn.octant)) {
+            object->angle_20C = fn_801ED074_yaw(object, turn.octant);
+            object->play_21D = mode;
             turn.state = 7;
         } else {
             turn.state = mode;
@@ -3058,17 +2999,17 @@ static inline u16 fn_801ED074_turn(Fn801ECA2CObject *object, s32 result, int mod
     return turn.state;
 }
 
-static inline u8 fn_801ED074_pick(Fn801ECA2CObject *object) {
+static inline u8 fn_801ED074_pick(FieldActor *object) {
     u8 index;
 
     index = 0;
     if (3.0517578e-5f * (f32)game_rand() < 0.5f) {
-        index = object->route_21C;
+        index = object->alpha_21C;
     }
     return index;
 }
 
-static inline s32 fn_801ED074_should_chase(Fn801ECA2CObject *object) {
+static inline s32 fn_801ED074_should_chase(FieldActor *object) {
     struct RouteLimitQuery {
         s32 ready;
         s32 chase;
@@ -3079,13 +3020,13 @@ static inline s32 fn_801ED074_should_chase(Fn801ECA2CObject *object) {
         query.chase = 0;
         query.ready = 0;
         if (route_parameter_count_at_least(object, 0xF) != 0) {
-            if ((f32)((Fn801ECA2CProfile *)skies_host_address(((Fn801ECA2CInner *)skies_host_address(object->inner_1C8))->profile_10))->range_2C != 0.0f) {
+            if ((f32)((FieldPuzzleLeadPlanWanderProfile *)skies_host_address(((FieldPuzzleLeadPlanWanderInner *)skies_host_address(object->input))->profile_10))->range_2C != 0.0f) {
                 query.ready = 1;
             }
         }
         if (query.ready != 0) {
-            if (points_distance(&object->position_38, &((Fn801ECA2CInner *)skies_host_address(object->inner_1C8))->position_44) >=
-                (f32)((Fn801ECA2CProfile *)skies_host_address(((Fn801ECA2CInner *)skies_host_address(object->inner_1C8))->profile_10))->range_2C) {
+            if (points_distance(&object->position, &((FieldPuzzleLeadPlanWanderInner *)skies_host_address(object->input))->position_44) >=
+                (f32)((FieldPuzzleLeadPlanWanderProfile *)skies_host_address(((FieldPuzzleLeadPlanWanderInner *)skies_host_address(object->input))->profile_10))->range_2C) {
                 query.chase = 1;
             }
         }
@@ -3093,25 +3034,25 @@ static inline s32 fn_801ED074_should_chase(Fn801ECA2CObject *object) {
     return query.chase;
 }
 
-static inline s32 fn_801ED074_chase_target(Fn801ECA2CObject *object) {
+static inline s32 fn_801ED074_chase_target(FieldActor *object) {
     s32 result;
 
     result = 8;
-    if (object != 0 && object->inner_1C8 != 0) {
-        result = actor_pick_direction_near(object, fn_801ED074_octant_toward(object, ((Fn801ECA2CInner *)skies_host_address(object->inner_1C8))), 1);
+    if (object != 0 && object->input != 0) {
+        result = actor_pick_direction_near(object, fn_801ED074_octant_toward(object, ((FieldPuzzleLeadPlanWanderInner *)skies_host_address(object->input))), 1);
     }
     return result;
 }
 
-static inline s32 fn_801ED074_wander_target(Fn801ECA2CObject *object) {
+static inline s32 fn_801ED074_wander_target(FieldActor *object) {
     /* No prototype is in scope for this call: the octant is promoted to int
        (zero-extended after the object argument), unlike the call in the caller. */
     /* skies: unprototyped actor_pick_direction_adjacent() dropped */
     s32 result;
 
     result = 8;
-    if (object != 0 && object->inner_1C8 != 0) {
-        result = actor_pick_direction_adjacent(object, fn_801ED074_octant_toward(object, ((Fn801ECA2CInner *)skies_host_address(object->inner_1C8))));
+    if (object != 0 && object->input != 0) {
+        result = actor_pick_direction_adjacent(object, fn_801ED074_octant_toward(object, ((FieldPuzzleLeadPlanWanderInner *)skies_host_address(object->input))));
     }
     return result;
 }
@@ -3125,7 +3066,7 @@ static inline s32 fn_801ED074_wander_target(Fn801ECA2CObject *object) {
  * Side effects: writes the object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-u16 field_puzzle_lead_plan_wander_fixed(Fn801ECA2CObject *object, s32 force) {
+u16 field_puzzle_lead_plan_wander_fixed(FieldActor *object, s32 force) {
     f32 distance;
     u8 index;
     s32 chase;
@@ -3133,8 +3074,8 @@ u16 field_puzzle_lead_plan_wander_fixed(Fn801ECA2CObject *object, s32 force) {
 
     state = 0x16;
     if (object != 0) {
-        distance = points_distance(&object->position_38, &object->target_104);
-        if (object->timer_1FC <= 0) {
+        distance = points_distance(&object->position, &object->target);
+        if (object->delay <= 0) {
             index = fn_801ED074_pick(object);
             if (index != 0) {
                 fn_801ED074_restart(object, index);
@@ -3156,9 +3097,9 @@ u16 field_puzzle_lead_plan_wander_fixed(Fn801ECA2CObject *object, s32 force) {
             }
         }
         if (force != 0 || distance >= 4.0f) {
-            state = fn_801ED074_turn(object, actor_pick_direction_adjacent(object, fn_801ED074_octant(object, object->yaw_20C)), 2);
+            state = fn_801ED074_turn(object, actor_pick_direction_adjacent(object, fn_801ED074_octant(object, object->angle_20C)), 2);
         } else {
-            state = object->state_168;
+            state = object->phase;
         }
     }
     return state;
@@ -3166,7 +3107,7 @@ u16 field_puzzle_lead_plan_wander_fixed(Fn801ECA2CObject *object, s32 force) {
 
 /* --- 0x801ED69C: choose the lead object's next state while approaching home --- */
 
-static inline void set_action(Fn801ED69CObject *object, int action_wide)
+static inline void set_action(FieldPuzzleLeadPlanApproachObject *object, int action_wide)
 { u16 action = (u16)action_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object) {
         object->field_170 = action;
@@ -3174,14 +3115,14 @@ static inline void set_action(Fn801ED69CObject *object, int action_wide)
     }
 }
 
-static inline void change_action(Fn801ED69CObject *object, int action_wide)
+static inline void change_action(FieldPuzzleLeadPlanApproachObject *object, int action_wide)
 { u16 action = (u16)action_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object && action != object->field_170) {
         set_action(object, action);
     }
 }
 
-static inline void stop_for_action(Fn801ED69CObject *object, int action_wide)
+static inline void stop_for_action(FieldPuzzleLeadPlanApproachObject *object, int action_wide)
 { u8 action = (u8)action_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object) {
         object->position_5C.x = 0.0f;
@@ -3194,7 +3135,7 @@ static inline void stop_for_action(Fn801ED69CObject *object, int action_wide)
     }
 }
 
-static inline s32 beyond_route_limit(Fn801ED69CObject *object)
+static inline s32 beyond_route_limit(FieldPuzzleLeadPlanApproachObject *object)
 {
     struct RouteLimitQuery {
         s32 ready;
@@ -3206,13 +3147,13 @@ static inline s32 beyond_route_limit(Fn801ED69CObject *object)
         query.chase = 0;
         query.ready = 0;
         if (route_parameter_count_at_least(object, 15) != 0) {
-            if (0.0f != (f32)((CountRecord *)skies_host_address(((Fn801ED69CController *)skies_host_address(object->controller_1C8))->record_10))->count_2C) {
+            if (0.0f != (f32)((CountRecord *)skies_host_address(((FieldPuzzleLeadPlanApproachController *)skies_host_address(object->controller_1C8))->record_10))->count_2C) {
                 query.ready = 1;
             }
         }
         if (query.ready != 0) {
-            if (points_distance(&object->position_38, &((Fn801ED69CController *)skies_host_address(object->controller_1C8))->position_44) >=
-                (f32)((CountRecord *)skies_host_address(((Fn801ED69CController *)skies_host_address(object->controller_1C8))->record_10))->count_2C) {
+            if (points_distance(&object->position_38, &((FieldPuzzleLeadPlanApproachController *)skies_host_address(object->controller_1C8))->position_44) >=
+                (f32)((CountRecord *)skies_host_address(((FieldPuzzleLeadPlanApproachController *)skies_host_address(object->controller_1C8))->record_10))->count_2C) {
                 query.chase = 1;
             }
         }
@@ -3220,7 +3161,7 @@ static inline s32 beyond_route_limit(Fn801ED69CObject *object)
     return query.chase;
 }
 
-static inline u8 pick_action(Fn801ED69CObject *object)
+static inline u8 pick_action(FieldPuzzleLeadPlanApproachObject *object)
 {
     u8 action;
 
@@ -3231,7 +3172,7 @@ static inline u8 pick_action(Fn801ED69CObject *object)
     return action;
 }
 
-static inline void look_toward(Fn801ED69CObject *object, Fn801ED69CController *controller,
+static inline void look_toward(FieldPuzzleLeadPlanApproachObject *object, FieldPuzzleLeadPlanApproachController *controller,
                                AngleVec *output)
 {
     if (object != 0 && controller != 0 && output != 0) {
@@ -3239,7 +3180,7 @@ static inline void look_toward(Fn801ED69CObject *object, Fn801ED69CController *c
     }
 }
 
-static inline u8 relative_sector(Fn801ED69CObject *object, s32 heading)
+static inline u8 relative_sector(FieldPuzzleLeadPlanApproachObject *object, s32 heading)
 {
     AngleVec current;
     s8 sector;
@@ -3259,14 +3200,14 @@ static inline u8 relative_sector(Fn801ED69CObject *object, s32 heading)
     return result;
 }
 
-static inline void face_controller(Fn801ED69CObject *object, AngleVec *output)
+static inline void face_controller(FieldPuzzleLeadPlanApproachObject *object, AngleVec *output)
 {
     if (object != 0 && object->controller_1C8 != 0 && output != 0) {
-        record_rotation_between_points(&object->position_38, &((Fn801ED69CController *)skies_host_address(object->controller_1C8))->position_44, output);
+        record_rotation_between_points(&object->position_38, &((FieldPuzzleLeadPlanApproachController *)skies_host_address(object->controller_1C8))->position_44, output);
     }
 }
 
-static inline u8 target_sector(Fn801ED69CObject *object, Fn801ED69CController *controller)
+static inline u8 target_sector(FieldPuzzleLeadPlanApproachObject *object, FieldPuzzleLeadPlanApproachController *controller)
 {
     AngleVec look;
     u8 result;
@@ -3279,7 +3220,7 @@ static inline u8 target_sector(Fn801ED69CObject *object, Fn801ED69CController *c
     return result;
 }
 
-static inline s32 sector_heading(Fn801ED69CObject *object, int sector_wide)
+static inline s32 sector_heading(FieldPuzzleLeadPlanApproachObject *object, int sector_wide)
 { u8 sector = (u8)sector_wide; /* skies: narrowed on entry, as on PowerPC */
     AngleVec current;
     s32 result;
@@ -3293,7 +3234,7 @@ static inline s32 sector_heading(Fn801ED69CObject *object, int sector_wide)
     return result;
 }
 
-static inline u16 turn(Fn801ED69CObject *object, s32 result, int mode_wide)
+static inline u16 turn(FieldPuzzleLeadPlanApproachObject *object, s32 result, int mode_wide)
 { u8 mode = (u8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
     struct TurnState {
         u16 state;
@@ -3316,13 +3257,13 @@ static inline u16 turn(Fn801ED69CObject *object, s32 result, int mode_wide)
     return turn.state;
 }
 
-static inline s32 chase_target(Fn801ED69CObject *object)
+static inline s32 chase_target(FieldPuzzleLeadPlanApproachObject *object)
 {
     s32 result;
 
     result = 8;
     if (object != 0 && object->controller_1C8 != 0) {
-        result = actor_pick_direction_near(object, target_sector(object, ((Fn801ED69CController *)skies_host_address(object->controller_1C8))), 1);
+        result = actor_pick_direction_near(object, target_sector(object, ((FieldPuzzleLeadPlanApproachController *)skies_host_address(object->controller_1C8))), 1);
     }
     return result;
 }
@@ -3337,7 +3278,7 @@ static inline s32 chase_target(Fn801ED69CObject *object)
  * Side effects: writes the object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-u16 field_puzzle_lead_plan_approach(Fn801ED69CObject *object, s32 force)
+u16 field_puzzle_lead_plan_approach(FieldPuzzleLeadPlanApproachObject *object, s32 force)
 {
     AngleVec direction;
     f32 distance;
@@ -3347,11 +3288,11 @@ u16 field_puzzle_lead_plan_approach(Fn801ED69CObject *object, s32 force)
         goto done;
     }
     distance = points_distance(&object->position_38, &object->position_104);
-    if (points_within_xz_distance(&object->position_38, &((Fn801ED69CController *)skies_host_address(object->controller_1C8))->position_44,
+    if (points_within_xz_distance(&object->position_38, &((FieldPuzzleLeadPlanApproachController *)skies_host_address(object->controller_1C8))->position_44,
                    object->field_164 * 0.5f)) {
-        object->position_38.x = ((Fn801ED69CController *)skies_host_address(object->controller_1C8))->position_44.x;
-        object->position_38.y = ((Fn801ED69CController *)skies_host_address(object->controller_1C8))->position_44.y;
-        object->position_38.z = ((Fn801ED69CController *)skies_host_address(object->controller_1C8))->position_44.z;
+        object->position_38.x = ((FieldPuzzleLeadPlanApproachController *)skies_host_address(object->controller_1C8))->position_44.x;
+        object->position_38.y = ((FieldPuzzleLeadPlanApproachController *)skies_host_address(object->controller_1C8))->position_44.y;
+        object->position_38.z = ((FieldPuzzleLeadPlanApproachController *)skies_host_address(object->controller_1C8))->position_44.z;
         actor_record_rotation_angles(object, &direction);
         object->field_20C = direction.y;
         object->state_21D = 0x13;
@@ -3385,7 +3326,7 @@ done:
 
 /* --- 0x801EDAC0: choose the lead object's next state while chasing --- */
 
-static inline void fn_801EDAC0_set_route(Fn801EDAC0Object *object, int index_wide) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline void fn_801EDAC0_set_route(FieldPuzzleLeadPlanChaseObject *object, int index_wide) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object == 0) {
         return;
     }
@@ -3393,7 +3334,7 @@ static inline void fn_801EDAC0_set_route(Fn801EDAC0Object *object, int index_wid
     actor_record_motion_restart(object, object->route_170);
 }
 
-static inline void fn_801EDAC0_change_route(Fn801EDAC0Object *object, int index_wide) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline void fn_801EDAC0_change_route(FieldPuzzleLeadPlanChaseObject *object, int index_wide) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object == 0) {
         return;
     }
@@ -3402,7 +3343,7 @@ static inline void fn_801EDAC0_change_route(Fn801EDAC0Object *object, int index_
     }
 }
 
-static inline void fn_801EDAC0_restart(Fn801EDAC0Object *object, int index_wide) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline void fn_801EDAC0_restart(FieldPuzzleLeadPlanChaseObject *object, int index_wide) { u16 index = (u16)index_wide; /* skies: narrowed on entry, as on PowerPC */
     if (object == 0) {
         return;
     }
@@ -3415,14 +3356,14 @@ static inline void fn_801EDAC0_restart(Fn801EDAC0Object *object, int index_wide)
     fn_801EDAC0_change_route(object, index);
 }
 
-static inline void fn_801EDAC0_look(Fn801EDAC0Object *object, Fn801ECA2CInner *inner,
+static inline void fn_801EDAC0_look(FieldPuzzleLeadPlanChaseObject *object, FieldPuzzleLeadPlanWanderInner *inner,
                                     AngleVec *output) {
     if (object != 0 && inner != 0 && output != 0) {
         record_rotation_between_points(&object->position_38, &inner->position_44, output);
     }
 }
 
-static inline u8 fn_801EDAC0_octant(Fn801EDAC0Object *object, s32 target) {
+static inline u8 fn_801EDAC0_octant(FieldPuzzleLeadPlanChaseObject *object, s32 target) {
     AngleVec rotation;
     s8 sector;
     s32 octant;
@@ -3441,7 +3382,7 @@ static inline u8 fn_801EDAC0_octant(Fn801EDAC0Object *object, s32 target) {
     return result;
 }
 
-static inline u8 fn_801EDAC0_octant_toward(Fn801EDAC0Object *object, Fn801ECA2CInner *inner) {
+static inline u8 fn_801EDAC0_octant_toward(FieldPuzzleLeadPlanChaseObject *object, FieldPuzzleLeadPlanWanderInner *inner) {
     AngleVec look;
     u8 result;
 
@@ -3453,7 +3394,7 @@ static inline u8 fn_801EDAC0_octant_toward(Fn801EDAC0Object *object, Fn801ECA2CI
     return result;
 }
 
-static inline s32 fn_801EDAC0_yaw(Fn801EDAC0Object *object, int octant_wide) { u8 octant = (u8)octant_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline s32 fn_801EDAC0_yaw(FieldPuzzleLeadPlanChaseObject *object, int octant_wide) { u8 octant = (u8)octant_wide; /* skies: narrowed on entry, as on PowerPC */
     AngleVec rotation;
     s32 result;
 
@@ -3466,7 +3407,7 @@ static inline s32 fn_801EDAC0_yaw(Fn801EDAC0Object *object, int octant_wide) { u
     return result;
 }
 
-static inline u16 fn_801EDAC0_turn(Fn801EDAC0Object *object, s32 result, int mode_wide) { u8 mode = (u8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
+static inline u16 fn_801EDAC0_turn(FieldPuzzleLeadPlanChaseObject *object, s32 result, int mode_wide) { u8 mode = (u8)mode_wide; /* skies: narrowed on entry, as on PowerPC */
     struct TurnState {
         u16 state;
         u8 octant;
@@ -3488,7 +3429,7 @@ static inline u16 fn_801EDAC0_turn(Fn801EDAC0Object *object, s32 result, int mod
     return turn.state;
 }
 
-static inline u8 fn_801EDAC0_pick(Fn801EDAC0Object *object) {
+static inline u8 fn_801EDAC0_pick(FieldPuzzleLeadPlanChaseObject *object) {
     u8 index;
 
     index = 0;
@@ -3498,7 +3439,7 @@ static inline u8 fn_801EDAC0_pick(Fn801EDAC0Object *object) {
     return index;
 }
 
-static inline s32 fn_801EDAC0_should_chase(Fn801EDAC0Object *object) {
+static inline s32 fn_801EDAC0_should_chase(FieldPuzzleLeadPlanChaseObject *object) {
     struct RouteLimitQuery {
         s32 ready;
         s32 chase;
@@ -3509,13 +3450,13 @@ static inline s32 fn_801EDAC0_should_chase(Fn801EDAC0Object *object) {
         query.chase = 0;
         query.ready = 0;
         if (route_parameter_count_at_least(object, 0xF) != 0) {
-            if ((f32)((Fn801ECA2CProfile *)skies_host_address(((Fn801ECA2CInner *)skies_host_address(object->inner_1C8))->profile_10))->range_2C != 0.0f) {
+            if ((f32)((FieldPuzzleLeadPlanWanderProfile *)skies_host_address(((FieldPuzzleLeadPlanWanderInner *)skies_host_address(object->inner_1C8))->profile_10))->range_2C != 0.0f) {
                 query.ready = 1;
             }
         }
         if (query.ready != 0) {
-            if (points_distance(&object->position_38, &((Fn801ECA2CInner *)skies_host_address(object->inner_1C8))->position_44) >=
-                (f32)((Fn801ECA2CProfile *)skies_host_address(((Fn801ECA2CInner *)skies_host_address(object->inner_1C8))->profile_10))->range_2C) {
+            if (points_distance(&object->position_38, &((FieldPuzzleLeadPlanWanderInner *)skies_host_address(object->inner_1C8))->position_44) >=
+                (f32)((FieldPuzzleLeadPlanWanderProfile *)skies_host_address(((FieldPuzzleLeadPlanWanderInner *)skies_host_address(object->inner_1C8))->profile_10))->range_2C) {
                 query.chase = 1;
             }
         }
@@ -3523,12 +3464,12 @@ static inline s32 fn_801EDAC0_should_chase(Fn801EDAC0Object *object) {
     return query.chase;
 }
 
-static inline s32 fn_801EDAC0_chase_target(Fn801EDAC0Object *object) {
+static inline s32 fn_801EDAC0_chase_target(FieldPuzzleLeadPlanChaseObject *object) {
     s32 result;
 
     result = 8;
     if (object != 0 && object->inner_1C8 != 0) {
-        result = actor_pick_direction_near(object, fn_801EDAC0_octant_toward(object, ((Fn801ECA2CInner *)skies_host_address(object->inner_1C8))), 1);
+        result = actor_pick_direction_near(object, fn_801EDAC0_octant_toward(object, ((FieldPuzzleLeadPlanWanderInner *)skies_host_address(object->inner_1C8))), 1);
     }
     return result;
 }
@@ -3543,7 +3484,7 @@ static inline s32 fn_801EDAC0_chase_target(Fn801EDAC0Object *object) {
  * Side effects: writes the object.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-u16 field_puzzle_lead_plan_chase(Fn801EDAC0Object *object, s32 force) {
+u16 field_puzzle_lead_plan_chase(FieldPuzzleLeadPlanChaseObject *object, s32 force) {
     f32 distance;
     u8 index;
     s32 chase;
@@ -3605,7 +3546,7 @@ static inline void fn_801EDF24_collect(u8 *slots, u8 *candidates, int index_wide
     }
 }
 
-static inline s32 fn_801EDF24_face(Fn801EDF24Entity *entity, int octant_wide)
+static inline s32 fn_801EDF24_face(ActorPickDirectionAdjacentEntity *entity, int octant_wide)
 { u8 octant = (u8)octant_wide; /* skies: narrowed on entry, as on PowerPC */
     s32 ok = 0;
     AngleVec angles;
@@ -3628,7 +3569,7 @@ static inline s32 fn_801EDF24_face(Fn801EDF24Entity *entity, int octant_wide)
  * Side effects: turns the actor; draws random numbers.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-u8 actor_pick_direction_adjacent(Fn801EDF24Entity *entity, int index_wide)
+u8 actor_pick_direction_adjacent(ActorPickDirectionAdjacentEntity *entity, int index_wide)
 { u8 index = (u8)index_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 slots[8];
     u8 candidates[8];
@@ -3722,7 +3663,7 @@ static inline u8 fn_801EE140_choose(int index_wide, int tolerance_wide)
     return picked;
 }
 
-static inline s32 fn_801EE140_face(Fn801EDF24Entity *entity, int octant_wide)
+static inline s32 fn_801EE140_face(ActorPickDirectionAdjacentEntity *entity, int octant_wide)
 { u8 octant = (u8)octant_wide; /* skies: narrowed on entry, as on PowerPC */
     s32 ok = 0;
     AngleVec angles;
@@ -3745,7 +3686,7 @@ static inline s32 fn_801EE140_face(Fn801EDF24Entity *entity, int octant_wide)
  * Side effects: turns the actor; draws random numbers.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-u8 actor_pick_direction_near(Fn801EDF24Entity *entity, int index_wide, int tolerance_wide)
+u8 actor_pick_direction_near(ActorPickDirectionAdjacentEntity *entity, int index_wide, int tolerance_wide)
 { u8 index = (u8)index_wide; u8 tolerance = (u8)tolerance_wide; /* skies: narrowed on entry, as on PowerPC */
     u8 picked;
     u8 result = 8;

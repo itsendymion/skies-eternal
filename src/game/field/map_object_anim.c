@@ -4,6 +4,7 @@
 
 #include "anim_texture.h"
 #include "pad_record.h"
+#include "field_actor.h"
 
 typedef signed short s16;
 
@@ -13,88 +14,74 @@ typedef unsigned char u8;
 typedef unsigned int u32;
 typedef unsigned short u16;
 
-typedef struct Fn800C6310Object {
+typedef struct ModlightObjectTaskObject {
     u8 pad_00[0x19];
     u8 status_19;
     u8 pad_1A[0xA];
     void *route_24;
-} Fn800C6310Object;
+} ModlightObjectTaskObject;
 
-typedef struct Fn800C63A4Record {
+typedef struct FloorFlagTriggerSetupRecord {
     u32 kind_00;
     char pad_04[0x20];
     u32 value_24;
-} Fn800C63A4Record;
+} FloorFlagTriggerSetupRecord;
 
-typedef struct Fn800C63A4Item {
+typedef struct FloorFlagTriggerSetupItem {
     char pad_00[0x04];
     u32 id_04;
     char pad_08[0x08];
-    unsigned int record_10 /* guest address: Fn800C63A4Record * */;
-} Fn800C63A4Item;
+    unsigned int record_10 /* guest address: FloorFlagTriggerSetupRecord * */;
+} FloorFlagTriggerSetupItem;
 
-typedef struct Fn800C63A4Object {
+typedef struct FloorFlagTriggerSetupObject {
     char pad_00[0x1B8];
     unsigned int handle_1B8 /* guest address: void * */;
     char pad_1BC[0x0C];
-    unsigned int item_1C8 /* guest address: Fn800C63A4Item * */;
+    unsigned int item_1C8 /* guest address: FloorFlagTriggerSetupItem * */;
     char pad_1CC[0x70];
     u32 value_23C;
-} Fn800C63A4Object;
+} FloorFlagTriggerSetupObject;
 
-typedef struct Fn800C6474Global {
-    u8 pad_00[0x38];
-    f32 value_38;
-    f32 value_3C;
-    f32 value_40;
-} Fn800C6474Global;
-
-typedef struct Fn800C6474Route {
-    u8 pad_00[0x1B8];
-    unsigned int resource_1B8 /* guest address: void * */;
-    u8 pad_1BC[0x80];
-    u32 flags_23C;
-} Fn800C6474Route;
-
-typedef struct Fn800C6474Object {
+typedef struct FloorFlagTriggerTaskObject {
     u8 pad_00[0x19];
     u8 status_19;
     u8 pad_1A[0xA];
-    Fn800C6474Route *route_24;
-} Fn800C6474Object;
+    FieldActor *route_24;
+} FloorFlagTriggerTaskObject;
 
-typedef struct Fn800C6724Route {
+typedef struct ToggleObjectTaskWhenOffRoute {
     u8 pad_00[0x100];
     unsigned int resource_100 /* guest address: void * */;
-} Fn800C6724Route;
+} ToggleObjectTaskWhenOffRoute;
 
-typedef struct Fn800C6724Object {
+typedef struct ToggleObjectTaskWhenOffObject {
     u8 pad_00[0x19];
     u8 status_19;
     u8 pad_1A[0xA];
-    Fn800C6724Route *route_24;
-} Fn800C6724Object;
+    ToggleObjectTaskWhenOffRoute *route_24;
+} ToggleObjectTaskWhenOffObject;
 
-typedef struct Fn800C682CObject {
+typedef struct ToggleButtonTaskObject {
     u8 reserved_00[0x19];
     u8 status_19;
-} Fn800C682CObject;
+} ToggleButtonTaskObject;
 
 extern char lbl_802B13E0[];
 extern char lbl_802B13F8[];
 extern u32 event_flag_bits[];
 extern void *map_object_draw_toggle;
 extern int player_ship_placed;
-extern Fn800C6474Global *player_actor;
+extern FieldActor *player_actor;
 extern u8 uv_manager;
 extern const float lbl_803490E0;
 
-extern void route_task_release_models(Fn800C6310Object *object);
+extern void route_task_release_models(ModlightObjectTaskObject *object);
 extern int object_textures_register(void *object);
 extern void map_object_take_textures(void *object, AnimTextureRange *record);
 extern int fade_layer_object_shown(void *route);
-extern void route_task_release(Fn800C6474Object *object);
-extern u32 actor_poll_sync_record(Fn800C6474Route *route);
+extern void route_task_release(FloorFlagTriggerTaskObject *object);
+extern u32 actor_poll_sync_record(FieldActor *route);
 extern void debug_print_compiled_out(const char *format, ...);
 extern void keyframe_animation_advance(void *state);
 extern void keyframe_animation_start(void *animation, const void *table, s32 count, s32 mode);
@@ -114,12 +101,12 @@ extern s32 texture_cache_register_list(void *resource);
 s32 map_object_step_colour_keys(AnimTextureActor *object);
 int map_object_step_texture(AnimTextureActor *object);
 void map_object_texture_setup(AnimTextureActor *object);
-void modlight_object_task(Fn800C6310Object *object);
-int floor_flag_trigger_setup(Fn800C63A4Object *object);
-void floor_flag_trigger_task(Fn800C6474Object *object);
-void toggle_object_task_when_off(Fn800C6724Object *object);
-void toggle_object_task_when_on(Fn800C6724Object *object);
-void toggle_button_task(Fn800C682CObject *object);
+void modlight_object_task(ModlightObjectTaskObject *object);
+int floor_flag_trigger_setup(FloorFlagTriggerSetupObject *object);
+void floor_flag_trigger_task(FloorFlagTriggerTaskObject *object);
+void toggle_object_task_when_off(ToggleObjectTaskWhenOffObject *object);
+void toggle_object_task_when_on(ToggleObjectTaskWhenOffObject *object);
+void toggle_button_task(ToggleButtonTaskObject *object);
 
 /* --- 0x800C5C14: step a map object's colour keys --- */
 
@@ -462,7 +449,7 @@ void map_object_texture_setup(AnimTextureActor *object)
 
 /* --- 0x800C6310: the modlight task (map object animated texture) --- */
 
-void modlight_object_task(Fn800C6310Object *object)
+void modlight_object_task(ModlightObjectTaskObject *object)
 {
     void *route = object->route_24;
 
@@ -495,15 +482,15 @@ void modlight_object_task(Fn800C6310Object *object)
  * Side effects: allocates.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-int floor_flag_trigger_setup(Fn800C63A4Object *object)
+int floor_flag_trigger_setup(FloorFlagTriggerSetupObject *object)
 {
     int result = 0;
-    Fn800C63A4Item *item = ((Fn800C63A4Item *)skies_host_address(object->item_1C8));
-    Fn800C63A4Record *record;
+    FloorFlagTriggerSetupItem *item = ((FloorFlagTriggerSetupItem *)skies_host_address(object->item_1C8));
+    FloorFlagTriggerSetupRecord *record;
     u32 value;
 
     if (item != 0) {
-        record = ((Fn800C63A4Record *)skies_host_address(item->record_10));
+        record = ((FloorFlagTriggerSetupRecord *)skies_host_address(item->record_10));
         if (record != 0) {
             if (record->kind_00 == 9) {
                 value = record->value_24;
@@ -536,9 +523,9 @@ int floor_flag_trigger_setup(Fn800C63A4Object *object)
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void floor_flag_trigger_task(Fn800C6474Object *object)
+void floor_flag_trigger_task(FloorFlagTriggerTaskObject *object)
 {
-    Fn800C6474Route *route = object->route_24;
+    FieldActor *route = object->route_24;
     u32 route_state = actor_poll_sync_record(route);
 
     switch (object->status_19) {
@@ -567,15 +554,15 @@ void floor_flag_trigger_task(Fn800C6474Object *object)
             f32 vector[3];
             route_state = 0;
 
-            vector[0] = player_actor->value_38;
-            vector[1] = player_actor->value_3C;
-            vector[2] = player_actor->value_40;
-            if (ground_floor_position(vector, ((void *)skies_host_address(route->resource_1B8))) != 0) {
+            vector[0] = player_actor->position.x;
+            vector[1] = player_actor->position.y;
+            vector[2] = player_actor->position.z;
+            if (ground_floor_position(vector, ((void *)skies_host_address(route->collision))) != 0) {
                 u32 *table = event_flag_bits;
 
                 route_state = 1;
-                table[route->flags_23C >> 5] |=
-                    1 << (route->flags_23C & 0x1F);
+                table[route->work >> 5] |=
+                    1 << (route->work & 0x1F);
             }
             if ((int)route_state != 0) {
                 object->status_19 = 4;
@@ -588,11 +575,11 @@ void floor_flag_trigger_task(Fn800C6474Object *object)
         } else {
             f32 vector[3];
 
-            vector[0] = player_actor->value_38;
-            vector[1] = player_actor->value_3C;
-            vector[2] = player_actor->value_40;
+            vector[0] = player_actor->position.x;
+            vector[1] = player_actor->position.y;
+            vector[2] = player_actor->position.z;
             route_state = 0;
-            if (ground_floor_position(vector, ((void *)skies_host_address(route->resource_1B8))) == 0) {
+            if (ground_floor_position(vector, ((void *)skies_host_address(route->collision))) == 0) {
                 route_state = 1;
             }
             if ((int)route_state != 0) {
@@ -602,23 +589,23 @@ void floor_flag_trigger_task(Fn800C6474Object *object)
         break;
     case 5:
         {
-            int active = event_flag_bits[route->flags_23C >> 5] &
-                         (1 << (route->flags_23C & 0x1F));
+            int active = event_flag_bits[route->work >> 5] &
+                         (1 << (route->work & 0x1F));
             active = (u32)(-active | active) >> 31;
 
             if (active == 0 && route_state == 1) {
                 f32 vector[3];
                 route_state = 0;
 
-                vector[0] = player_actor->value_38;
-                vector[1] = player_actor->value_3C;
-                vector[2] = player_actor->value_40;
-                if (ground_floor_position(vector, ((void *)skies_host_address(route->resource_1B8))) != 0) {
+                vector[0] = player_actor->position.x;
+                vector[1] = player_actor->position.y;
+                vector[2] = player_actor->position.z;
+                if (ground_floor_position(vector, ((void *)skies_host_address(route->collision))) != 0) {
                     u32 *table = event_flag_bits;
 
                     route_state = 1;
-                    table[route->flags_23C >> 5] |=
-                        1 << (route->flags_23C & 0x1F);
+                    table[route->work >> 5] |=
+                        1 << (route->work & 0x1F);
                 }
                 if ((int)route_state != 0) {
                     object->status_19 = 4;
@@ -631,9 +618,9 @@ void floor_flag_trigger_task(Fn800C6474Object *object)
     case 6:
         break;
     default:
-        if (route->resource_1B8 != 0) {
-            arena_free_list0_clone(((void *)skies_host_address(route->resource_1B8)));
-            route->resource_1B8 = 0;
+        if (route->collision != 0) {
+            arena_free_list0_clone(((void *)skies_host_address(route->collision)));
+            route->collision = 0;
         }
         route_task_release(object);
         break;
@@ -651,9 +638,9 @@ void floor_flag_trigger_task(Fn800C6474Object *object)
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void toggle_object_task_when_off(Fn800C6724Object *object)
+void toggle_object_task_when_off(ToggleObjectTaskWhenOffObject *object)
 {
-    Fn800C6724Route *route = object->route_24;
+    ToggleObjectTaskWhenOffRoute *route = object->route_24;
 
     switch (object->status_19) {
     case 0:
@@ -684,9 +671,9 @@ void toggle_object_task_when_off(Fn800C6724Object *object)
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void toggle_object_task_when_on(Fn800C6724Object *object)
+void toggle_object_task_when_on(ToggleObjectTaskWhenOffObject *object)
 {
-    Fn800C6724Route *route = object->route_24;
+    ToggleObjectTaskWhenOffRoute *route = object->route_24;
 
     switch (object->status_19) {
     case 0:
@@ -717,7 +704,7 @@ void toggle_object_task_when_on(Fn800C6724Object *object)
  * Side effects: writes the task and its object; releases them at the end.
  * Confirmed: read from the code and the decompiled source; not traced in a run
  */
-void toggle_button_task(Fn800C682CObject *object) {
+void toggle_button_task(ToggleButtonTaskObject *object) {
     switch (object->status_19) {
     case 0:
         (*(u32 *)&map_object_draw_toggle) = 0;

@@ -10,6 +10,7 @@
  */
 
 #include "vertex_set.h"
+#include "vec3f.h"
 
 typedef signed int s32;
 
@@ -71,37 +72,31 @@ typedef struct WaveSet {
     GuestPtr records_4C;
 } WaveSet;
 
-typedef struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-
 typedef struct Box {
-    Vec3 min;
-    Vec3 max;
+    Vec3f min;
+    Vec3f max;
     f32 radius;
 } Box;
 
 typedef struct Plane {
-    Vec3 point;
-    Vec3 normal;
+    Vec3f point;
+    Vec3f normal;
 } Plane;
 
 typedef struct ProjectedVertex {
     f32 distance;
-    Vec3 position;
-    Vec3 direction;
+    Vec3f position;
+    Vec3f direction;
 } ProjectedVertex;
 
 typedef struct ProjectionPoint {
-    Vec3 position;
-    Vec3 direction;
+    Vec3f position;
+    Vec3f direction;
 } ProjectionPoint;
 
 typedef struct ProjectionBounds {
-    Vec3 minimum;
-    Vec3 maximum;
+    Vec3f minimum;
+    Vec3f maximum;
     f32 radius;
 } ProjectionBounds;
 
@@ -114,8 +109,8 @@ typedef struct ProjectionSet {
 } ProjectionSet;
 
 typedef struct PlaneBounds {
-    Vec3 min;
-    Vec3 max;
+    Vec3f min;
+    Vec3f max;
     f32 scale;
 } PlaneBounds;
 
@@ -136,13 +131,13 @@ extern void arena_free_list0_clone(void *object);
 extern void *arena_allocate_tracked(s32 size);
 extern void light_bank1_to_view_space(void);
 extern void light_bank2_to_view_space(void);
-extern f32 geometry_parallel_planes_distance(const Plane *ray, const Plane *plane, Vec3 *out);
-extern f32 geometry_point_line_distance(Vec3 *point, Plane *plane, Vec3 *intersection);
-extern void geometry_point_plane_distance(Vec3 *input, Vec3 *matrix, Vec3 *output);
+extern f32 geometry_parallel_planes_distance(const Plane *ray, const Plane *plane, Vec3f *out);
+extern f32 geometry_point_line_distance(Vec3f *point, Plane *plane, Vec3f *intersection);
+extern void geometry_point_plane_distance(Vec3f *input, Vec3f *matrix, Vec3f *output);
 extern f32 angle_sine_16bit(s32 angle);
 extern f32 math_signed_sqrt(double value);
-extern void render_matrix_transform_point(const void *matrix, Vec3 *input, Vec3 *output);
-extern void render_matrix_transform_direction(void *matrix, f32 *source, Vec3 *destination);
+extern void render_matrix_transform_point(const void *matrix, Vec3f *input, Vec3f *output);
+extern void render_matrix_transform_direction(void *matrix, f32 *source, Vec3f *destination);
 extern void render_matrix_copy_current_out(f32 matrix[4][4]);
 extern s32 render_matrix_invert(f32 matrix[4][4]);
 extern void render_matrix_rotate_zyx(s32 matrix, s32 x, s32 y, s32 z);
@@ -161,7 +156,7 @@ s32 vertex_set_write_back(VertexSetRecord *records, s32 count);
 s32 vertex_set_copy_positions(VertexSetRecord *records, s32 count);
 void vertex_set_move_along_waves(WaveScale *scale, VertexSetRecord *records, s32 count, f32 offset);
 void vertex_set_advance_wave(WaveSet *state);
-f32 vertex_set_box_attenuation(const Vec3 *point, const Box *box);
+f32 vertex_set_box_attenuation(const Vec3f *point, const Box *box);
 void vertex_set_move_toward_point(ProjectedVertex *output, ProjectionPoint *point, void *matrix, ProjectionBounds *bounds);
 VertexSetRecord *vertex_set_second_projection_walk(Plane *plane, VertexSetNode *node, VertexSetRecord *output, void *bounds);
 void vertex_set_run_second_projection(ProjectionSet *state);
@@ -602,7 +597,7 @@ void vertex_set_advance_wave(WaveSet *state) {
  */
 
 /* Linear falloff of the distance between point and the face hit over radius. */
-static inline f32 attenuation(const Vec3 *point, f32 x, f32 y, f32 z, const Box *box)
+static inline f32 attenuation(const Vec3f *point, f32 x, f32 y, f32 z, const Box *box)
 {
     f32 dy;
     f32 dz;
@@ -620,7 +615,7 @@ static inline f32 attenuation(const Vec3 *point, f32 x, f32 y, f32 z, const Box 
 }
 
 /* Same falloff for a y-face hit; the vertical difference is written inline. */
-static inline f32 attenuation_y(const Vec3 *point, f32 x, f32 y, f32 z, const Box *box)
+static inline f32 attenuation_y(const Vec3f *point, f32 x, f32 y, f32 z, const Box *box)
 {
     f32 dz;
     f32 dx;
@@ -640,12 +635,12 @@ static inline f32 attenuation_y(const Vec3 *point, f32 x, f32 y, f32 z, const Bo
  * factor for the first box face it crosses, or 0 when point is not in front of
  * any face within bounds.
  */
-f32 vertex_set_box_attenuation(const Vec3 *point, const Box *box)
+f32 vertex_set_box_attenuation(const Vec3f *point, const Box *box)
 {
     Plane ray;
-    Vec3 hit;
+    Vec3f hit;
     Plane *plane;
-    const Vec3 *corner;
+    const Vec3f *corner;
     s32 count;
 
     ray.point.x = point->x;
@@ -711,8 +706,8 @@ f32 vertex_set_box_attenuation(const Vec3 *point, const Box *box)
 void vertex_set_move_toward_point(ProjectedVertex *output, ProjectionPoint *point, void *matrix,
                  ProjectionBounds *bounds)
 {
-    Vec3 transformed;
-    Vec3 intersection;
+    Vec3f transformed;
+    Vec3f intersection;
     f32 delta[3];
     f32 scale;
 
@@ -890,9 +885,9 @@ void vertex_set_run_second_projection(ProjectionSet *state)
 void vertex_set_move_toward_plane(ProjectedVertex *result, Plane *plane,
                  void *matrix, PlaneBounds *bounds)
 {
-    Vec3 transformed;
-    Vec3 intersection;
-    Vec3 delta;
+    Vec3f transformed;
+    Vec3f intersection;
+    Vec3f delta;
     f32 scale;
 
     render_matrix_transform_point(0, &result->position, &transformed);

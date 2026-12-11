@@ -1,6 +1,6 @@
 # Quick moves
 
-Three options that cut the waiting out of getting around, each off by default: with none
+Four options that cut the waiting out, each off by default: with none
 of them the game plays exactly as the console does, so recorded sessions replay as they
 were played. `src/features/quickmove/quick_move.c` holds them; the game calls them from
 the places it would otherwise run at retail speed, each call marked `skies: --quick-...`.
@@ -10,6 +10,7 @@ the places it would otherwise run at retail speed, each call marked `skies: --qu
 | `--quick-ladders` | Climbs ladders and ropes twice as fast. Every rung ends where the console's does. |
 | `--quick-doors` | Fast-forwards a door or an exit the player starts, sound and all, to twice real time. Needs `--fast --pace`. |
 | `--quick-diving` | Walks twice as fast in the diving suit (Mt. Kazai's flooded halls). |
+| `--quick-moonfish` | Feeds Maria's bird every Moonfish you carry in one round at Doc's, up to its next change or story scene. Every fish's gift still comes. |
 
 How the game climbs, dives and goes through doors is in
 [game/moving-around.md](game/moving-around.md).
@@ -43,6 +44,46 @@ the movement globals from that row (`player_change_execute`, `player_route_objec
 `skies_quick_diving_variant` doubles all five together. The result is Vyse's own values
 on dry land, so the suit walks as fast as he does anywhere else, his feet keep pace with
 the floor, and the collision code sees no speed it does not already handle.
+
+## --quick-moonfish
+
+Doc's Moonfish feeding is a scene of its own, `field/me260a.sct`, reached from the world
+map. Each round feeds the bird one fish: "Feed the bird a Moonfish?", the fish is taken and
+the count (script byte 110) goes up by one, the bird grows (0.46 on its size, float 80)
+with a line from Aika and Vyse, coughs up a hairball, Aika and Doc talk about it, and the
+gift for that count comes (one of 23, by the exact count). After 6, 12, 18 and 24 fish the
+bird changes form instead of growing, and after 2, 14, 19, 22 and 24 a story scene plays
+(14 and 22 only once the story has set flags 0x13C and 0x250; until then Doc stops at 13
+and 21). Then Doc asks whether to feed another. Two dozen fish is two dozen rounds.
+
+With the option, one round feeds as many fish as the bird can take before the next thing
+that must have a round of its own: a change of form, a story scene or one of Doc's stops,
+whichever comes first, or the last fish you carry. From none fed, the rounds end at 2, 6,
+12, 13 or 14, 18, 19, 21 or 22, and 24. "You gave 6 "Moonfish" to Maria's bird." says how
+many the round fed. The bird grows once, to the size the separate
+rounds would have left it (each fish adds its own 0.46, in order), or changes form when
+the round ends on a change, and then every fish's gift comes, the round's last fish's
+first and the others' after it in count order. Flags, counts, items and the size are the
+ones the separate rounds would have left, so a save made with the option plays the same
+without it.
+
+The change is made to the scene as it loads (`skies_field_script_patched`, in
+`src/features/scripting/field_hook.c`): its bytes, from the disc or from `--scripts`, are
+decompiled to Lua, `src/features/scripting/moonfish.c` adds two functions and reroutes two
+lines of `doc00_main01` to them, and the Lua is compiled back (decision 0024's compiler).
+`qmf_feed` runs after the round's first fish and feeds more while the count needs no round
+of its own, using the scene's own tests; `qmf_gifts` takes the place of the call to
+`event_chk`, runs the gift switch `hama_iget` for each extra fish's count and then
+`event_chk`. The line that tells of the fish given moves from before the feeding to after
+`qmf_feed` (nothing happens on screen between the two), into `qmf_say`, which says "You
+gave 2 "Moonfish" to Maria's bird." and so on up to 6, the most a round can feed, and the
+disc's own line for one. Those five lines are added to the scene's text table, made from
+the disc's line with "the " replaced by the count, so the box's codes and quotation marks
+are the disc's; where the line has other words, it keeps them and only the count goes
+unsaid. The extra fish are counted in script byte 250, a slot byte the game clears on
+leaving an area and the scene never uses. Where the scene's lines are not as the USA disc
+has them (another disc, or a mod that changed them), the log says so and the scene plays
+as it is. `field_script_tests` tests the change on a made-up scene.
 
 ## --quick-doors
 
