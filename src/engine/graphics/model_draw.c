@@ -41,7 +41,7 @@ extern void render_command_run_00000020(void *arg0, int arg1);
 extern void render_command_run_00000010(void *arg0, int arg1);
 extern void deferred_record_model(int handle, void *vector);
 extern f32 screen_depth_map_range(f32 depth);
-extern void render_set_lod_controls(f32 arg0, int arg1, int arg2, int arg3);
+extern void render_set_lod_controls(int arg1, int arg2, int arg3, f32 arg0);
 extern void material_set_lod_hook(void (*callback)(int));
 
 void model_draw_pass_level_to_renderer(int index);
@@ -58,10 +58,10 @@ void model_draw_pass_level_to_renderer(int index) {
     f32 value = texture_lod_bias_levels[index];
 
     render_set_lod_controls(
-        value,
         args[0],
         args[1],
-        args[2]
+        args[2],
+        value
     );
 }
 
@@ -85,7 +85,7 @@ void model_draw_install_default_config(void) {
  * model_chunk_skip_ninja_header steps it in place as one, and the registry hooks (frame_callbacks_run_0_and_3,
  * frame_callbacks_run_2_and_5) and the renderer stages (render_command_run_00000020 .. render_command_run_00000040, whose overrides
  * take `void *`) get the host pointer. deferred_record_model takes the guest address too.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Records the handle in model_draw_current_handle, steps it over a Ninja chunk header, shifts kinds

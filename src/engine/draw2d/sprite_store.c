@@ -7,7 +7,7 @@
  *
  * The functions are in retail address order (0x801D665C to 0x801D6B58) and still
  * carry their address names. A comment that begins "Override for" says what the port
- * changed from the decomp's source (docs/override-changes.md).
+ * changed from the decomp's source.
  */
 
 #include "guest.h"
@@ -72,7 +72,7 @@ void* sprite_ring_next_record(void) {
  * addresses (model_data.h), so its records word (+0x04) and the first record's texture
  * list (+0x20) are read through HOST(), as src/game/battle/fn_8000AA58.c reads them; the
  * decomp's 8-byte pointers read the records word at host +0x08 and the list as 8 bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * When loaded, shuts the model's textures down (texture_cache_release_list), frees it and clears
@@ -98,7 +98,7 @@ void menu_sprite_model_release(void) {
  * lbl_802C4478 is declared as the path it is ("/field/Sprite00.mld", 0x14 bytes copied
  * as one record): the decomp's five u32 words made the retail data loader swap it as
  * words, so the path read "eif/S/dl..." and the load failed, leaving menu_sprite_model null.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Loads the model file lbl_802C4478 names (model_load_with_textures) into menu_sprite_model and
@@ -137,7 +137,7 @@ void menu_sprite_model_load(void) {
  * sprite files): the model files keep their retail layout with guest addresses
  * (model_data.h), so their records word (+0x04) and the first record's texture list
  * (+0x20) are read through HOST(), as in battle_portrait_release_model.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Undoes battle_sprites_load: for each of battle_menu_sprite_model and party_window_sprite_model that is loaded,
@@ -176,7 +176,7 @@ void battle_sprites_release(void) {
  * (model_data.h), so their records word (+0x04) and the first record's texture list
  * (+0x20) are read through HOST(), as in battle_portrait_load_model; the two sprite resources keep
  * their retail 0x14 bytes (sprite.h, SpriteResource).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Loads model file 0 (/battle/command.mld) from the ARAM cache (model_load_from_aram_cache) into
@@ -210,7 +210,7 @@ void battle_sprites_load(void) {
  * record is 0x28 bytes (sprite.h: its texture and frame-table pointers are 8 bytes),
  * so writing one runs into the next slot, which is harmless because each record is
  * drawn as soon as it is written, but the last slot would run past the block.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Allocates the ring once from the tracked arena and resets its cursor.
  */
@@ -239,7 +239,7 @@ void sprite_ring_free(void) {
  * Override for src/matching/fn_801D68C4.c (look a sprite group up in a sprite
  * resource): the resource keeps its retail layout with guest addresses (sprite.h,
  * SpriteResource), so its data and offset-table words are read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Returns data + offsets[index], the group's address; `index` is not range-checked.
@@ -257,7 +257,7 @@ void *sprite_file_find_group(SpriteResource *table, u32 index)
  * file): the resource keeps its retail layout with guest addresses (sprite.h,
  * SpriteResource), so its table (+0x0C) and file (+0x10) words are freed through HOST().
  * The decomp's view put them at host +0x10 and +0x18.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * For a non-null resource: clears the offset-table word (+0x08), frees and clears the
@@ -286,7 +286,7 @@ void sprite_file_release(SpriteResource *state)
  * Override for src/matching/fn_801D6944.c (release a sprite resource's table): the
  * resource keeps its retail layout with guest addresses (sprite.h, SpriteResource), so
  * its table word (+0x0C) is freed through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Clears the offset-table word (+0x08) and frees and clears the per-group table; the
@@ -311,7 +311,7 @@ void sprite_file_release_table(SpriteResource *state)
  * is put into host byte order first (sprite_files.h; plan section 5.3), and the
  * resource and the relocated group words keep their retail 32-bit slots, holding guest
  * addresses (sprite.h, SpriteResource and SpriteGroup).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Recovered 2026-09-27 (batch 11)" (sprite_file_index / sprite_file_index_from_aram: the relocation adds a
  * 32-bit file address); Decision 0008.
  *
@@ -364,7 +364,7 @@ void sprite_file_index(SpriteResource *resource, u8 *file)
  * (sprite_files.h; plan section 5.3), and the resource and the relocated group words
  * keep their retail 32-bit slots, holding guest addresses (sprite.h, SpriteResource
  * and SpriteGroup).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Recovered 2026-09-27 (batch 11)" (sprite_file_index / sprite_file_index_from_aram: the relocation adds a
  * 32-bit file address); Decision 0008.
  *
@@ -412,7 +412,7 @@ void sprite_file_index_from_aram(SpriteResource *resource, s32 index)
  * file is put into host byte order first (sprite_files.h; plan section 5.3), and the
  * resource and the relocated group words keep their retail 32-bit slots, holding guest
  * addresses (sprite.h, SpriteResource and SpriteGroup).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Recovered 2026-09-27 (batch 11)" (sprite_file_index / sprite_file_index_from_aram: the relocation adds a
  * 32-bit file address); Decision 0008.
  *

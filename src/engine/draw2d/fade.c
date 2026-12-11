@@ -179,7 +179,7 @@ void idle_dimmer_task(void) {
 /*
  * Whole-function asm in the decomp, written from its C reference.
  * porting rules: "Assembly-owned replacement boundaries" (fade_flush_quads) (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * When fade records are queued (fade_quads, {opacity, colour, depth}, count
  * fade_quad_count), pushes a copy of the current render state with bits 0x1400 of its

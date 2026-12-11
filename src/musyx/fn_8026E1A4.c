@@ -39,7 +39,7 @@ extern MusyxU32 fn_802836C8(MusyxU32 voice);
 extern void fn_80283F74(MusyxU32 voice);
 extern void fn_80285544(void);
 extern void fn_8028550C(void);
-extern void fn_80283FE8(MusyxU8 studio);
+extern void fn_80283FE8(int studio);
 
 void fn_8026E1A4(int studio_wide)
 { MusyxU8 studio = (MusyxU8)studio_wide; /* skies: narrowed on entry, as on PowerPC */

@@ -56,7 +56,9 @@
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
 
+#include <SDL3/SDL_events.h>
 #include <SDL3/SDL_timer.h>
+#include <SDL3/SDL_video.h>
 
 #include <stdlib.h>
 
@@ -188,6 +190,14 @@ static void pump_events(void) {
                 break;
             case AURORA_UNPAUSED:
                 paused = FALSE;
+                break;
+            case AURORA_SDL_EVENT:
+                /* F11 swaps between a window and borderless full screen. */
+                if (event->sdl.type == SDL_EVENT_KEY_DOWN && !event->sdl.key.repeat &&
+                    event->sdl.key.scancode == SDL_SCANCODE_F11) {
+                    SDL_Window *window = aurora_get_window();
+                    SDL_SetWindowFullscreen(window, (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN) == 0);
+                }
                 break;
             default:
                 break;
@@ -679,6 +689,7 @@ static void show_picture(float motion, float looks) {
     skies_cheat_menu_draw();
     skies_live_battle_draw();
     skies_shader_notice_draw();
+    skies_fast_forward_draw(); /* the battle toggle's notice: at speed 1 every picture shown is one of these */
     made = SDL_GetTicksNS();
     aurora_end_frame_present(shown);
     skies_frame_rate_picture(shown, made - start);
@@ -805,13 +816,58 @@ static void frame_rate_poll(void) {
 }
 
 /*
+ * skies_window_fit_display (port).
+ * Game: none.
+ * In: none. Reads the game's window and the usable area of the display it is on.
+ * Out: nothing.
+ * Side effects: when the window (not full screen) is larger than that area less its
+ *   borders, shrinks it to fit at the same shape and centres it, and logs the size. Aurora
+ *   opens a 1280x960 window; Windows scales a window by the display's scaling, so at 150% it
+ *   is 1920x1440 and taller than a 1080p screen, and a remote desktop at a lower
+ *   resolution cut it off too (Endymion's Plex PC over Remote Desktop, 2026-12-11).
+ * Confirmed: not yet run on Windows; reasoned from SDL3's window and display bounds.
+ */
+void skies_window_fit_display(void) {
+    SDL_Window *window = aurora_get_window();
+    SDL_DisplayID display;
+    SDL_Rect usable;
+    int top = 0, left = 0, bottom = 0, right = 0;
+    int width, height, room_width, room_height;
+    double scale;
+    if (window == NULL || (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN) != 0) {
+        return;
+    }
+    display = SDL_GetDisplayForWindow(window);
+    if (display == 0 || !SDL_GetDisplayUsableBounds(display, &usable) || !SDL_GetWindowSize(window, &width, &height) ||
+        width <= 0 || height <= 0) {
+        return;
+    }
+    if (!SDL_GetWindowBordersSize(window, &top, &left, &bottom, &right) || top == 0) {
+        top = 40; /* a hidden window has no borders yet: allow for a title bar */
+    }
+    room_width = usable.w - left - right;
+    room_height = usable.h - top - bottom;
+    if (width <= room_width && height <= room_height) {
+        return;
+    }
+    scale = (double)room_width / width < (double)room_height / height ? (double)room_width / width
+                                                                        : (double)room_height / height;
+    width = (int)(width * scale) < 640 ? 640 : (int)(width * scale);
+    height = (int)(height * scale) < 480 ? 480 : (int)(height * scale);
+    SDL_SetWindowSize(window, width, height);
+    SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED_DISPLAY(display), SDL_WINDOWPOS_CENTERED_DISPLAY(display));
+    skies_log(SKIES_LOG_INFO, "skies::vi", "window shrunk to %dx%d to fit the display's %dx%d", width, height,
+              usable.w, usable.h);
+}
+
+/*
  * fn_8023E460: VIWaitForRetrace: the end of the game's frame and the wait for the next field.
  *
  * Game: called once per frame by the game's main loop after it has drawn; on the console it
  *   blocks until the next vertical retrace, which paces the game at the field rate.
  * In: none. Reads frame_open, the retrace count, --frames' limit and --fast.
  * Out: nothing.
- * Side effects: on the host, when a frame is open: ends GX, presents the frame
+ * Side effects: on the host, counts the call for the Windows stall watchdog (crash_report.c); when a frame is open: ends GX, presents the frame
  *   (aurora_end_frame) with the cheats menu and the shader notice over it, counts
  *   frames_presented (logging when the first one is presented), and runs the per-frame
  *   port hooks (captures,
@@ -835,6 +891,7 @@ static void frame_rate_poll(void) {
 void fn_8023E460(void) {
     u32 target;
 
+    skies_crash_heartbeat(); /* the Windows stall watchdog (crash_report.c) */
     if (frame_open) {
         end_tick_frame();
     }

@@ -226,7 +226,7 @@ void camera_angle_panel_task(u8 *self) {
  * over the record pointer's high half.
  * The group array holds five host pointers, so it is allocated at 5 * sizeof(void *)
  * instead of 0x14.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Allocates the group array and fills it, by the record's variant byte (0..3), with the
@@ -302,7 +302,7 @@ void camera_angle_panel_request_close(void) {
  * camera-angle panel task camera_angle_panel_node has the host header (panel_task.h), so its
  * record is slot 0 at host +0x28, where the decomp stored and read it as eight bytes at
  * raw +0x24, the record pointer's low half and the slot before it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Its 8-bit parameter is taken as int and narrowed on entry, as the PowerPC callee did
@@ -397,7 +397,7 @@ void camera_angle_panel_create_task(int value_wide) {
  * camera-angle panel task camera_angle_panel_node has the host header (panel_task.h), so its
  * record is slot 0 at host +0x28, where the decomp read it as eight bytes at raw +0x24,
  * the record pointer's low half and the slot before it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Zeroes the record's +0x04/+0x08 and both approach channels (+0x20..+0x4C), then sets
@@ -489,7 +489,7 @@ void camera_angle_panel_reset_record(void) {
  * Departure from the decomp: the camera-angle panel task camera_angle_panel_node has the host header
  * (panel_task.h), so its record is slot 0 at host +0x28, where the decomp read it as
  * eight bytes at raw +0x24, the record pointer's low half and the slot before it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Stores x and y in the record's words 15 and 14 while the panel exists.
@@ -517,7 +517,7 @@ void camera_angle_panel_set_second_channel(unsigned int x, unsigned int y) {
  * Departure from the decomp: the camera-angle panel task camera_angle_panel_node has the host header (panel_task.h), so its
  * record is slot 0 at host +0x28, where the decomp read it as eight bytes at raw +0x24,
  * the record pointer's low half and the slot before it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Stores x and y in the record's words 9 and 8 while the panel exists.
@@ -545,7 +545,7 @@ void camera_angle_panel_set_first_channel(unsigned int x, unsigned int y) {
  * Departure from the decomp: the camera-angle panel task camera_angle_panel_node has the host header (panel_task.h), so its
  * record is slot 0 at host +0x28, where the decomp read it as eight bytes at raw +0x24,
  * the record pointer's low half and the slot before it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Stores the value in the record's word 14 while the panel exists.
@@ -567,7 +567,7 @@ void camera_angle_panel_set_second_target(unsigned int value) {
  * Departure from the decomp: the camera-angle panel task camera_angle_panel_node has the host header (panel_task.h), so its
  * record is slot 0 at host +0x28, where the decomp read it as eight bytes at raw +0x24,
  * the record pointer's low half and the slot before it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Stores the value in the record's word 8 while the panel exists.
@@ -590,7 +590,7 @@ void camera_angle_panel_set_first_target(unsigned int value) {
  * camera-angle panel task camera_angle_panel_node has the host header (panel_task.h), so its
  * record is slot 0 at host +0x28, where the decomp read it as eight bytes at raw +0x24,
  * the record pointer's low half and the slot before it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Its 8-bit parameter is taken as int and narrowed on entry, as the PowerPC callee did
@@ -648,7 +648,7 @@ void camera_angle_panel_set_step_kind(int value_wide) {
  * camera-angle panel task camera_angle_panel_node has the host header (panel_task.h), so its
  * record is slot 0 at host +0x28, where the decomp read it as eight bytes at raw +0x24,
  * the record pointer's low half and the slot before it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Its 8-bit parameter is taken as int and narrowed on entry, as the PowerPC callee did

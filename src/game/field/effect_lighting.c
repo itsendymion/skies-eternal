@@ -553,7 +553,7 @@ int light_effect_set_anim_range(void *unused, u8 *object, LightEffectSetAnimRang
  * to host +0xBB14..+0xBB20. The table entries of `effect_transition_patterns`/`random_battle_transition_patterns` are
  * {command list, strip length} words; the list is a retail address, read through
  * HOST() into the host pointer `effect_transition_command_cursor`.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * `s32 effect_transition_driver(s32 selection)`, keyed on `effect_transition_stage`. Stage 0 sets up the
@@ -689,7 +689,7 @@ s32 effect_transition_driver(s32 selection)
  * units, so a material colour is stored as two units, high one first, as material_apply_material_chunk
  * reads it. effect_vertex_records_build takes the kind-4 value as an s32 (it is the mode effect_transition_driver
  * reads at +0xBB10).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Per frame: returns when there is no list (`effect_transition_command_cursor`) or the countdown
@@ -986,7 +986,7 @@ void effect_command_stream_run(void)
  * each instance's object word (+0x04, the batch's NJS_OBJECT at +0x04, which
  * effect_model_draw_pieces draws through the Ninja walkers) hold guest addresses (guest.h)
  * instead of host pointers, which would overrun the 4-byte slots.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Marks the record active, stores the count at +0xBB08 and the next free instance of
@@ -1037,7 +1037,7 @@ void effect_instances_attach(u8 *context,
  * the high half of word 1 (retail's halfword at +4). The second argument is the
  * s32 mode word effect_transition_driver switches on at +0xBB10 (effect_command_stream_run passes the command's
  * s16 value), not a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Stores the mode at +0xBB10, then for each vertex (six floats, 0x18 bytes) of the
@@ -1276,7 +1276,7 @@ void effect_springs_randomise(EffectSpringsRandomiseRecord *records, s32 count, 
  * Ninja walkers draw (chunk_cpu_draw_tree_effect, chunk_cpu_walk_tree_without_motion). The viewport `projection_state` keeps
  * its retail layout.
  * porting rules: "Assembly-owned replacement boundaries" (effect_model_draw_pieces); "ABI and data
- * assumptions to preserve now" (see docs/override-changes.md); Decision 0008.
+ * assumptions to preserve now"; Decision 0008.
  *
  * Sets up the camera (camera_reset_view_from_eye(effect_transition_camera)), pushes an identity matrix,
  * translates by (x, y, z - viewport[6]) of `self` (+0x8C..+0x94) and rotates by its
@@ -1514,7 +1514,7 @@ void magnitude_with_sign(MagnitudeWithSignRecord *record, s32 count)
  * units are in host order apart from the two texture coordinate units of each strip
  * vertex, which are copied as they are. The padding test reads the cursor's guest
  * address, which has retail's alignment.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * The model's polygon list holds a strip count at +0x14 and strips from +0x16: a count
@@ -1663,7 +1663,7 @@ int effect_strips_split(EffectStripsSplitContext *out, EffectStripsSplitOwner *o
  * Departure from the decomp: the 0x180-byte batch keeps its retail layout (effect_command_stream_run,
  * effect_strips_split), so the strip's first vertex at +0x15C is a guest address (guest.h),
  * read through HOST(); the decomp's pointer moved the means at +0x178/+0x17C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Sums the x and y of the strip's `strip_chunk_length` 24-byte vertices, divides by the
@@ -1775,7 +1775,7 @@ void effect_transition_buffers_allocate(void) {
  * natively. texcoord_translate_tree takes the handle as a host pointer (as light_effect_task passes it).
  * The blend resource is taken where state 1 uses it rather than on entry, so a
  * missing record is not followed in the other states (retail read low memory there).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Without the player returns; outside state 255 also when player_ship_placed is 0. Brackets
@@ -1972,7 +1972,7 @@ void fld_cloud2_layer(SkiesTask *task) {
  * the POF0 relocation stores them as guest addresses. The parameter list and the
  * vertex list are in host order by words, so their words, floats and the vertex
  * colour word are read and written natively, as retail did.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 binds the record's colour tables (+0x2C samples, +0x80 ambient base,
@@ -2172,7 +2172,7 @@ void fld_colorsky2_dome(SkiesTask *task) {
  * and the chunk model's vertex list (+0x00). The parameter list and vertex list are
  * in host order by words, so their words, floats and the vertex colour word are read
  * and written natively, as retail did.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Without the player returns; outside state 255 also when player_ship_placed is 0. State 0
@@ -2440,7 +2440,7 @@ void fld_colorsky_dome(SkiesTask *task) {
  * view, apart from the table's header halfwords: the table is a command payload in
  * the record's parameter list (light_effect_attach_first_keys/light_effect_attach_second_keys), in host order by words
  * (model_data.c), so they are declared where the word's conversion puts them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Eases the work's value at +0x24 toward the target (+0x24C) over the remaining frames
@@ -2499,7 +2499,7 @@ int effect_value_track_step(u8 *object)
  * view, apart from the table's header halfwords: the table is a command payload in
  * the record's parameter list (light_effect_attach_first_keys/light_effect_attach_second_keys), in host order by words
  * (model_data.c), so they are declared where the word's conversion puts them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Eases the work's value at +0x28 toward the target (+0x250) over the remaining frames
@@ -2559,7 +2559,7 @@ int effect_value_track_step_twin(u8 *object)
  * effect_value_track_step read it. The decomp's 8-byte pointer store would overwrite +0x264. The
  * payload is in host order by words (model_data.c), so its header halfwords are
  * declared where the word's conversion puts them (each retail halfword at offset ^ 2).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * When the command length matches a two-word header plus `count` two-word keys, ORs
@@ -2598,7 +2598,7 @@ int light_effect_attach_first_keys(void *unused, u8 *object, EffectValueTrackSte
  * effect_value_track_step_twin read it. The decomp's 8-byte pointer store would overwrite +0x268. The
  * payload is in host order by words (model_data.c), so its header halfwords are
  * declared where the word's conversion puts them (each retail halfword at offset ^ 2).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * When the command length matches a two-word header plus `count` two-word keys, ORs
@@ -2637,7 +2637,7 @@ int light_effect_attach_second_keys(void *unused, u8 *object, EffectValueTrackSt
  * (model_data.c), so its halfwords are declared where the word's conversion puts them
  * (each retail halfword at offset ^ 2). The handler takes object_commands_dispatch's four arguments
  * (owner, object, payload, length).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Resets the model's animation (texcoord_clear_tree_flags), copies the payload's second and first

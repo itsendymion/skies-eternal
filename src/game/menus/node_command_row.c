@@ -142,8 +142,8 @@ extern void node_panel_record_step(PanelRecord *record);
 extern void menu_node_free_record(MenuPayload *payload);
 extern void menu_draw_state_allocate_layers(MenuDraw*,int,int,int);
 extern void panel_record_update_corners(PanelRecord *record);
-extern void sprite_group_draw_quads_state2_default(Resource *resource, f32 depth, f32 scale, f32 rgb, f32 alpha, u32 arg0, u32 arg1, int flag);
-extern void sprite_group_emit_menu_fourth(SpriteGroup *,float,float,float,float,u32,u32);
+extern void sprite_group_draw_quads_state2_default(Resource *resource, u32 arg0, u32 arg1, int flag, f32 depth, f32 scale, f32 rgb, f32 alpha);
+extern void sprite_group_emit_menu_fourth(SpriteGroup *,u32,u32,float,float,float,float);
 extern Resource *sprite_file_find_group(void *table, int index);
 extern void text_style_set_depth(f32 depth);
 extern f32 text_style_get_depth(void);
@@ -178,7 +178,7 @@ void command_row_list_cursor_callback(SkiesTask *arg0);
  * lbl_803072E8) is a guest address too. The decomp's 8-byte pointers put the record
  * word at host +0xC8, past the block. The icons are sprite groups (sprite.h): the
  * entries word +0x04 is a guest address and the origin is +0x14/+0x18.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Draws the six party member icons enabled by bits 0x402..0x407 of event_flag_bits at
@@ -273,14 +273,14 @@ void command_row_draw_member_icons(MenuPayload *state) {
 
             icon->x = (s16)origin_x + 0x16 + i * 0x30;
             icon->y = (s16)origin_y + 0x0C;
-            sprite_group_draw_quads_state2_default(icon, 10.0f + state->draw.depth, state->draw.auxiliary_04, rgb,
-                        1.0f, state->draw.render_flags, state->draw.mode, 1);
+            sprite_group_draw_quads_state2_default(icon, state->draw.render_flags, state->draw.mode, 1,
+                        10.0f + state->draw.depth, state->draw.auxiliary_04, rgb, 1.0f);
 
             overlay->x = (s16)origin_x + 0x16 + i * 0x30;
             overlay->y = (s16)origin_y + 0x0C;
-            sprite_group_draw_quads_state2_default(overlay, 0.05f + (10.0f + state->draw.depth),
-                        state->draw.auxiliary_04, rgb, 1.0f, state->draw.render_flags,
-                        state->draw.mode, 1);
+            sprite_group_draw_quads_state2_default(overlay, state->draw.render_flags,
+                        state->draw.mode, 1, 0.05f + (10.0f + state->draw.depth), state->draw.auxiliary_04,
+                        rgb, 1.0f);
         }
     }
 
@@ -304,7 +304,7 @@ void command_row_draw_member_icons(MenuPayload *state) {
  * hold the guest address of the sprite group sprite_file_find_group returns (a host pointer the
  * decomp truncated to u32). The decomp's 8-byte pointers had moved +0x44 to host
  * +0x64.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Stores the leading scalar at +0x10 and the family defaults, clears the mode and
@@ -331,7 +331,7 @@ void command_row_setup_three_layer_state(MenuDraw* s,float value) {
  * through HOST(), and the layer words and +0x44 hold the guest address of the sprite
  * group sprite_file_find_group returns (a host pointer the decomp truncated to u32). The decomp's
  * 8-byte pointers had moved +0x44 to host +0x58.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Installs the family defaults, clears the mode and flags, allocates the first and
@@ -369,7 +369,7 @@ void command_row_setup_two_layer_state(CommandRowSetupTwoLayerStateState* state)
  * menu_page_records, retail data, from the menu root's holder) is a guest address and the
  * mask byte stays at +0x04. The decomp's 8-byte pointer put the mask at host +0x08, past
  * the block; src/game/menus/fn_80188098.c reads the record at retail layout.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Stores moon_stones_owned_mask's signed byte mask at +0x04 and the object at +0x00, then writes the
@@ -453,7 +453,7 @@ void command_row_marker_node_task(SkiesTask *arg0) {
  * record field_menu_create_node_5f allocates and command_row_bind_selection_record fills (retail layout), whose word +0x00
  * (a row of menu_page_records from the menu root's holder) is a guest address too. The
  * decomp's 8-byte pointers put the record word at host +0xC8, past the block.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * For slots 0..5 whose bit is set in the record's +0x04 mask it draws the slot marker
@@ -500,12 +500,12 @@ void command_row_slot_markers(Object *object)
     resource = sprite_file_find_group(field_menu_sprites2, 0x44);
     resource->origin_x_14 = x + SELECTION(menu)->selected_14 * 48 + 14;
     resource->origin_y_18 = y + 17;
-    sprite_group_draw_quads_state2_default(resource, -4000.0f, state->scale, 1.0f, 1.0f, state->argC, state->arg8, 1);
+    sprite_group_draw_quads_state2_default(resource, state->argC, state->arg8, 1, -4000.0f, state->scale, 1.0f, 1.0f);
 
     resource = sprite_file_find_group(field_menu_sprites2, 0x43);
     resource->origin_x_14 = x + SELECTION(menu)->selected_14 * 48 + 54;
     resource->origin_y_18 = y + 17;
-    sprite_group_draw_quads_state2_default(resource, -4000.0f, state->scale, 1.0f, 1.0f, state->argC, state->arg8, 1);
+    sprite_group_draw_quads_state2_default(resource, state->argC, state->arg8, 1, -4000.0f, state->scale, 1.0f, 1.0f);
 }
 
 /* --- 0x80188274: draw one slot marker of the command row --- */
@@ -515,7 +515,7 @@ void command_row_slot_markers(Object *object)
  * MenuDraw), so its +0x08/+0x0C are the u32 draw mode and render-state flags handed to
  * sprite_group_draw_quads_state2_default and sprite_group_emit_menu_fourth (the decomp declared them `void *`, which moved +0x18/+0x1C
  * to host +0x20/+0x24).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0012.
  *
  * Picks the back (field_menu_sprites3) and front (field_menu_sprites2) sprite groups of slot kind
@@ -560,10 +560,10 @@ void command_row_draw_slot_marker(Item *item, CommandRowSlotMarkersState *state)
     }
     front->origin_x_14=x+28;
     front->origin_y_18=y+6;
-    sprite_group_draw_quads_state2_default(front,depth,state->scale,scale,state->offset+state->amount,state->argC,state->arg8,1);
+    sprite_group_draw_quads_state2_default(front,state->argC,state->arg8,1,depth,state->scale,scale,state->offset+state->amount);
     back->origin_x_14=x+30;
     back->origin_y_18=y+30;
-    sprite_group_emit_menu_fourth(back,depth,state->scale,scale,state->offset+state->amount,state->argC,state->arg8);
+    sprite_group_emit_menu_fourth(back,state->argC,state->arg8,depth,state->scale,scale,state->offset+state->amount);
 }
 
 /* --- 0x801884C4: set up a two-layer menu draw state --- */
@@ -577,7 +577,7 @@ void command_row_draw_slot_marker(Item *item, CommandRowSlotMarkersState *state)
  * through HOST(), and the layer words and +0x44 hold the guest address of the sprite
  * group sprite_file_find_group returns (a host pointer the decomp truncated to u32). The decomp's
  * 8-byte pointers had moved +0x44 to host +0x58.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Installs the family defaults, clears the mode and flags, allocates the first and
@@ -604,7 +604,7 @@ void command_row_setup_marker_state(CommandRowSetupTwoLayerStateState* state) {
  * Departure from the decomp: the menu root field_menu_root is a host task (task.h, SkiesTask), so its
  * slot 0, the holder of the current 0x78-byte menu_page_records record, is read at host
  * +0x28 rather than retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header) and Decision 0012.
  *
  * Picks the row index for node 0x61..0x65 from menu_page_records, moves the payload's box

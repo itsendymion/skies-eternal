@@ -356,7 +356,7 @@ void event_flag_motion_task(EventFlagMotionTaskTask *task);
  * payload, which on the host is inside the 0x80-byte header (its next link and size):
  * it goes in the child's payload (SKIES_TASK_PAYLOAD), with the host view
  * swinging_sprite_step and model_draw_posed_plain read.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 registers the texture list. While the player walks a surface of the
@@ -508,7 +508,7 @@ void player_wake_sprites(PlayerWakeSpritesTask *task)
  * The sprite record (slot 0) is the host view its creator player_wake_sprites writes and
  * model_draw_posed_plain draws: its texture list and model are host pointers, so the fields after
  * them sit 8 bytes later than the decomp's `u8 pad_00[0x08]` put them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * Dies with its parent. States 0/1 swing the sprite on a sine of its remaining life,
@@ -581,7 +581,7 @@ void swinging_sprite_step(SwingingSpriteStepTask *task) {
  * texture list as a host pointer. The decomp's view wrote the translation at host
  * +0x68, the rotation word at +0x78, the scale at +0x80 and the lifetime at +0x8C,
  * where neither effect_quad_draw nor field_ripple_child read them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Returns without the player. State 0 registers the record's textures, reports an
@@ -681,7 +681,7 @@ void field_ripple_task(FieldRippleTaskTask *task)
  * view read the scale and the lifetime at their retail offsets (+0x7C, +0x88), which
  * on the host are the rotation words and the scale's z. Here the child is the host
  * quad with the lifetime after it, as its creator field_ripple_task fills it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * Ends with its parent (parent flag 0x40). State 0 grows the quad's scale by
@@ -932,7 +932,7 @@ void ship_wake_trail_build(ShipWakeTrailBuildObject *object, float *first, float
  * (+0x1C8) slots and the record's parameter list (+0x10) hold guest addresses
  * (guest.h), read through HOST(), and the frame (+0x18C) and speed (+0x190) keep their
  * retail offsets; the decomp's pointers moved them 4 bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Toggles between states 1 and 3 with the event flag 0x800 + the parameter list's id

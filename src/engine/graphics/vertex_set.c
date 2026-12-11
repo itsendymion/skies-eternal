@@ -170,7 +170,7 @@ void vertex_set_run_projection(ProjectionSet *state);
  * Departure from the decomp: the tree and the set keep their retail layouts (vertex_set.h), so the
  * records are 0xC bytes with guest addresses, where the decomp's 24-byte host records
  * at a 0xC stride overlapped one another and the vertex entries.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * For each object with a vertex list (in tree order: the object, its children unless
  * flag 0x10, its siblings), points the next record at the list's first vertex chunk
@@ -229,7 +229,7 @@ void *vertex_set_fill_from_tree(VertexSetNode *node, VertexSetRecord **cursor, v
  * the object's slots guest addresses but read the model's vertex list as an 8-byte
  * pointer, two words of the model at once; Shrine Island's approach (A beside the
  * island, from a save next to it) faulted on it in ninja_count_vertices.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  */
 
 /*
@@ -270,7 +270,7 @@ void vertex_set_count(VertexSetNode *node, s32 *index, s32 *count) {
  * Departure from the decomp: the set's header keeps
  * its retail 0x50-byte layout (vertex_set.h), its records at +0x4C a guest address,
  * where the decomp's pointer view put the slot at +0x50, the first record.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Writes the set's positions back into its vertex lists (vertex_set_write_back), so the model is
  * left as loaded, then frees the set.
@@ -300,7 +300,7 @@ static const f32 wave_zero = 0.0f;
  * whose tree and records slots (+0x48, +0x4C) hold guest addresses, then the 0xC-byte
  * records, then the 0x1C-byte entries. The decomp's 8-byte pointers made the header
  * 0x58 bytes on the host, so the records it placed at +0x50 overwrote its records slot.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Counts the tree's vertex lists and vertices (vertex_set_count); with none, returns 0.
  * Otherwise allocates the set, fills the records and entries (vertex_set_fill_from_tree) and sets
@@ -376,7 +376,7 @@ void *vertex_set_build(VertexSetNode *tree) {
  * Departure from the decomp: the records are the set's 0xC-byte retail records with guest
  * addresses, and the vertex lists are in host order as 32-bit words (vertex_set.h), so
  * the chunk headers come from their words. The positions are floats, written in place.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * For each of `count` records with a chunk, walks the chunks to the end chunk (0xFF);
  * for each chunk whose type has an element stride (ninja_vertex_stride_words), writes the next
@@ -434,7 +434,7 @@ s32 vertex_set_write_back(VertexSetRecord *records, s32 count) {
  * Departure from the decomp: the records are the set's 0xC-byte retail records with guest addresses,
  * and the vertex lists are in host order as 32-bit words (vertex_set.h), so the chunk
  * headers come from their words. The positions are floats, read in place.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * For each of `count` records with a chunk, walks the chunks to the end chunk (0xFF);
  * for each chunk whose type has an element stride (ninja_vertex_stride_words), copies each vertex's
@@ -493,7 +493,7 @@ s32 vertex_set_copy_positions(VertexSetRecord *records, s32 count) {
  * Departure from the decomp: the records are the set's 0xC-byte retail records with guest addresses, and
  * the vertex lists are in host order as 32-bit words (vertex_set.h), so the chunk
  * headers come from their words. The positions are floats, written in place.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * For each of `count` records whose count is nonzero, walks its chunks to the end
  * chunk (0xFF); each vertex of a chunk with an element stride (ninja_vertex_stride_words) is set to
@@ -560,7 +560,7 @@ void vertex_set_move_along_waves(WaveScale *scale, VertexSetRecord *records, s32
  * Departure from the decomp: the set's header keeps its retail 0x50-byte layout (vertex_set.h), its
  * records at +0x4C a guest address, where the decomp's pointer view put the slot at
  * +0x50, the first record.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Adds the step (+0x20) to the phase (+0x1C), wraps the phase by lbl_8034BF44 / the
  * frequency (+0x24), and moves the vertices (vertex_set_move_along_waves) with the frequency and
@@ -784,7 +784,7 @@ void vertex_set_move_toward_point(ProjectedVertex *output, ProjectionPoint *poin
  * tree is a relocated model file's and the records the set's, both retail layout with
  * guest addresses, and the vertex lists are in host order as 32-bit words
  * (vertex_set.h), so the chunk headers come from their words.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Pushes the object's transform (translation, rotation, scale unless flags 1, 2, 4).
  * When the object has a vertex list whose first vertex chunk is the next record's,
@@ -863,7 +863,7 @@ VertexSetRecord *vertex_set_second_projection_walk(Plane *plane, VertexSetNode *
  * header keeps its retail 0x50-byte layout (vertex_set.h), its tree and records at
  * +0x48/+0x4C guest addresses, which the decomp passed on as 32-bit values to a walk
  * that takes pointers.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Resets the matrix stack, loads the camera matrix (render_matrix_set_identity(0)) and walks the set's
  * tree (vertex_set_second_projection_walk) with its plane (+0x04) and bounds (+0x2C).
@@ -978,7 +978,7 @@ void vertex_set_move_toward_plane(ProjectedVertex *result, Plane *plane,
  * tree is a relocated model file's and the records the set's, both retail layout with
  * guest addresses, and the vertex lists are in host order as 32-bit words
  * (vertex_set.h), so the chunk headers come from their words.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Pushes the object's transform (translation, rotation, scale unless flags 1, 2, 4).
  * When the object has a vertex list whose first vertex chunk is the next record's,
@@ -1057,7 +1057,7 @@ VertexSetRecord *vertex_set_projection_walk(Plane *plane, VertexSetNode *node, V
  * header keeps its retail 0x50-byte layout (vertex_set.h), its tree and records at
  * +0x48/+0x4C guest addresses, which the decomp passed on as 32-bit values to a walk
  * that takes pointers.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Resets the matrix stack, loads the camera matrix (render_matrix_set_identity(0)) and walks the set's
  * tree (vertex_set_projection_walk) with its plane (+0x04) and bounds (+0x2C).

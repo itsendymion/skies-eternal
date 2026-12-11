@@ -419,7 +419,7 @@ void number_popup_draw(void *resource, u32 alpha, s32 value, u32 shadow_alpha, f
  * host view the decomp declares, with that key as a u32; it holds host pointers.
  * The SDK's atan2 is declared with the double parameters the bridge defines
  * (decision 0013).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Each frame finds the player's cell; a closed gate ends the school. State 0 registers
@@ -838,7 +838,7 @@ void sky_fish_school_task(Task *task)
  * (texture_cache_register_list) too; the cache record's first word, the fish-point texture key
  * fish_point_popup_register takes, is a u32. The fish payload (0x88 retail, sky_fish_single_task) keeps the
  * host view the decomp declares, with that key as a u32; it holds host pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Each frame finds the player's cell; a closed gate ends the shoal. State 0 registers
@@ -1043,7 +1043,7 @@ void sky_fish_shoal_task(Task *task)
  * question Q2: the creators leave twice the retail size), with host pointers; its
  * fish-point texture key (+0x60), which the decomp declares `void *`, is a u32, as
  * fish_point_popup_register takes it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Dies with its parent or owner; waits while the school is out of sight (timer -30).

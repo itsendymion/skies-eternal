@@ -1063,16 +1063,16 @@ extern s32 fade_toward_black;
 
 extern double __frsqrte(double);
 extern void camera_look_mode_leave(void);
-extern void *actor_node_pose_sample_at(void *object, s32 mode, f32 *first, s32 first_mode, f32 *second, s32 second_mode, s32 flag);
+extern void *actor_node_pose_sample_at(void *object, s32 mode, f32 *first, s32 first_mode, f32 *second, s32 *second_mode, s32 flag);
 extern void attached_actor_pose(FieldActor *actor);
 extern ScriptActorStepRecord *field_record_find_lowest_from(u32 kind, u32 id, u32 minimum);
 extern ActorPollSyncRecordRecord* field_record_find_lowest(s32 kind, u32 id);
 extern ActorTargetResolvePlacementFound *field_record_find_matching_below(void *match, ActorTargetResolvePlacementQuery *query, s32 cursor);
-extern s32 gate_id_block(u16 id);
-extern u16 route_id_tens_digit(u16 id);
-extern u16 gate_id_hundreds(u16 id);
+extern s32 gate_id_block(int id);
+extern u16 route_id_tens_digit(int id);
+extern u16 gate_id_hundreds(int id);
 extern s32 route_threshold_compare(s32 mode, s32 value, s32 threshold);
-extern s32 route_gate_id_valid(u16 id);
+extern s32 route_gate_id_valid(int id);
 extern ActorFindByIdObj* field_index_spawned_object(u32 id);
 extern void player_object_draw(FieldActor* target);
 extern void follower_place_beside_ship(FieldActor* target);
@@ -1103,10 +1103,10 @@ extern void words_copy_block(void *destination, const void *source, s32 size);
 extern void *words_clear_block(void *destination, s32 size);
 extern void arena_free_list0(void *resource);
 extern void *arena_allocate_counted_list0(s32 heap, u32 size);
-extern void model_draw_with_staged_command(u16 id, u32 payload);
+extern void model_draw_with_staged_command(int id, u32 payload);
 extern void route_object_push_draw_context(FieldActor* target);
 extern void actor_switch_motion(s32 motion, ScriptTargetFacePlayerInner *inner, f32 rate);
-extern s16 script_slot_find_by_id(u16 id);
+extern s16 script_slot_find_by_id(int id);
 extern s32 script_object_queue_tag22(u32 identifier, s32 field_1C, s32 field_38, s32 field_3C, f32 first, f32 second, f32 third);
 extern void script_task_destruct_detach(s32 index, FieldActor *actor);
 extern void script_task_destruct(s32 index);
@@ -1174,7 +1174,7 @@ void pose_link_end(PoseLinkEndRoot* root);
  * hold guest addresses (guest.h); the record (model_data.h) keeps its parameter list
  * (+0x10) as a guest address too, read through HOST(). player_actor stays a host
  * pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -1255,7 +1255,7 @@ s32 script_target_face_player(FieldActor *self)
  * (actor_node_pose_sample_at) is a Ninja object of the model file, which keeps its retail layout
  * (ninja_tree_find_material_key, collision_list_build_attach): its child link (+0x2C) is a guest address, read through
  * HOST(). The command's object keeps the host view the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Without a node it returns 0 (modes below 1000 use the node's child). State 0 sets
@@ -1557,7 +1557,7 @@ int actor_fade_progress_down(ActorFadeProgressDownSelf *self, ActorFadeProgressD
  * slot, the state's target (+0x08, another actor) and both actors' volume list slots
  * (+0x1BC) hold guest addresses (guest.h); the list is inserted into the sorted node list
  * (collision_sorted_node_insert) through its host pointer and copied to the target as the guest address it is.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * A zero-duration request snaps the value to zero and clears state flags 0x8 and
@@ -1614,7 +1614,7 @@ int script_cmd_fade_value_up(ScriptCmdFadeValueUpSelf *self, ScriptCmdFadeValueU
  * slot, the state's target (+0x08, another actor) and the target's volume list slot
  * (+0x1BC) hold guest addresses (guest.h), read through HOST(); the list is removed from
  * the sorted node list (collision_list_unlink) through its host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Marks the state with flag 0x100; a zero-frame request snaps the value to minus
@@ -1794,7 +1794,7 @@ int script_cmd_turn_by_degrees(ScriptCmdTurnByDegreesSelf *self, ScriptCmdTurnBy
  * The ground query (ground_heights_below) is a 0x18-byte result that ground_floor_in_pool fills up to
  * +0x16 (selectors at +0x12, +0x14, +0x16); the decomp's local stopped at 0x14 bytes,
  * so the host stored selectors past it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -1877,7 +1877,7 @@ int script_cmd_place_facing(ScriptCmdPlaceFacingSelf *self, ScriptCmdPlaceFacing
  * The ground query (ground_heights_below) is a 0x18-byte result that ground_floor_in_pool fills up to
  * +0x16 (selectors at +0x12, +0x14, +0x16); the decomp's local stopped at 0x14 bytes,
  * so the host stored selectors past it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -1958,7 +1958,7 @@ int script_cmd_place_rotation(ScriptCmdPlaceFacingSelf *self, ScriptCmdPlaceRota
  * {entries, count} list of 12-byte records). Entries come back from actor_chain_find_entry and
  * actor_chain_find_texture_name as host pointers and are stored as guest addresses; actor_chain_find_texture_name reads the
  * name word of the first entry it is given.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -2048,7 +2048,7 @@ int script_cmd_copy_model_vector(ScriptCmdCopyModelVectorSelf *self, ScriptCmdCo
  * the actor's field record slot (+0x1C8), the record's texture list (+0x20) and the
  * list's entries word (texture_cache_register_list's retail {entries, count} list) hold guest
  * addresses (guest.h), read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -2138,7 +2138,7 @@ int script_cmd_set_flag80_value(struct ScriptCmdClearFlag80Struct *self, struct 
  * Retail clears the object's +0x1D4 after it frees the target; the port clears it
  * just before, because the object can be the target itself (below).
  * Port rule: preserve retail ABI and data assumptions and "Retail bugs the port
- * must handle" (see docs/override-changes.md); Decision 0008 and Decision 0009 (actor
+ * must handle"; Decision 0008 and Decision 0009 (actor
  * layout).
  *
  * actor_morph_step: finishes an actor's script morph and hands the target's pose back.
@@ -2234,7 +2234,7 @@ s32 actor_morph_step(ActorMorphStepObject *object)
                 morph->state_1C = 1;
             case 1:
                 if (fade_toward_black == 0) {
-                    if (((s32 (*)(f32, ActorMorphStepObject *))actor_step_angles_publish)(morph->speed_20, target) != 0) {
+                    if (((s32 (*)(ActorMorphStepObject *, f32))actor_step_angles_publish)(target, morph->speed_20) != 0) {
                         morph->state_1C = 2;
                     }
                 } else {
@@ -2446,7 +2446,7 @@ int script_cmd_nop(void) {
  * retail layout, so the raw reads of the state slot (+0x1D8) and of the state's
  * target (+0x08) read 4-byte guest addresses (guest.h) and go through HOST(), where
  * the decomp read 8-byte pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * For a state with fade flag 0x10, steps the fade of the target's (or, without one,
@@ -2543,7 +2543,7 @@ void actor_fade_step(u8* owner) {
  * state (actor +0x1D8, 0x320 bytes) keep their retail layout, so the state slot
  * holds a guest address, read through HOST(), and the state's +0x10 mode is the s32
  * word route_threshold_compare takes (`int mode`), not a `void *` that moved +0x14/+0x16.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Builds three kind-7 queries for the target's id with flag words 0x40000, 0 and
@@ -2646,7 +2646,7 @@ void actor_target_resolve_placement(ActorTargetResolvePlacementOwner *owner)
  * hold guest addresses; the callbacks are retail functions, called through HOST().
  * actor_message_table holds retail words (config/data_layouts.json), read here as {value,
  * chain} pairs at the retail 8-byte stride.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Returns 0 without an actor or script state. It refreshes the state's target
@@ -2725,6 +2725,8 @@ static inline u32 fn_8015E600_install(ScriptActorStepState *state, FieldActor *a
     }
     return index;
 }
+
+extern int skies_load_where_saved_skip_move(const void *actor, int kind, const u8 *message);
 
 /*
  * script_actor_step: a script-driven actor's step and message dispatch.
@@ -2830,7 +2832,10 @@ s32 script_actor_step(FieldActor *object)
                             state->value_1A = message->value_0C;
                             state->value_1C = message->value_10;
                             if (state->callbacks_260[kind] != 0) {
-                                if (((Fn8015E600Handler)HOST(state->callbacks_260[kind]))(actor, message) == 0) {
+                                /* skies: --load-where-saved (src/features/saves/load_where_saved.c, decision
+                                 * 0033): a loaded scene's walk-in is taken as done. */
+                                if (skies_load_where_saved_skip_move(actor, kind, (const u8 *)message) ||
+                                    ((Fn8015E600Handler)HOST(state->callbacks_260[kind]))(actor, message) == 0) {
                                     if (state->target_08 != 0) {
                                         TARGET(state)->value_168 = 0;
                                     }
@@ -2903,7 +2908,7 @@ s32 script_actor_step(FieldActor *object)
  * its retail address (it must be a retail function); a reset copies the default from
  * actor_message_table, whose words are already the defaults' retail addresses
  * (config/data_layouts.json).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * A null callback resets slot `route` to its default (without a null check of the
@@ -2954,7 +2959,7 @@ void script_handler_install(FieldActor *owner, s32 route, Callback callback)
  * collision_list_build_attach): its child link (+0x2C) is a guest address, and the child's angles
  * are its retail +0x14..+0x1C words. The decomp's actor view runs past the payload
  * (to +0x3D4); its tail padding stops at 0x270.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * With a state: finishes a pending morph (actor_script_reset_finish), writes the morph angles back
@@ -3043,7 +3048,7 @@ void actor_script_state_free(FieldActor *owner)
  * model file (ninja_tree_find_material_key finds them), which keep their retail layout (collision_list_from_tree,
  * collision_list_build_attach): the child link at +0x2C is a guest address, read through HOST().
  * Task slot 0 is at host +0x28, as the host header (task.h) has it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Reports a second call. Allocates the 800-byte state when missing (0 on failure),
@@ -3221,7 +3226,7 @@ u32 actor_has_script_target(FieldActor* root) {
  * an s32; the decomp's `void *` would read +0x08 on the host. The actor (a 0x270-byte
  * payload) keeps its retail layout, so its field record slot (+0x1C8) holds a guest
  * address, read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Returns 0 without an actor, context or record. Otherwise it marks the record's
@@ -3351,7 +3356,7 @@ void attachment_node_draw_hook(void* value) {
  * of the model file, which keep their retail layout (collision_list_from_tree, collision_list_build_attach): the
  * child link at +0x2C is a guest address, read through HOST() to reach the child's
  * evaluation flags. attachment_draw_root keeps the state as a host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * See the comment above the function.

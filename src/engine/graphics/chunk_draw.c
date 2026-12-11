@@ -81,7 +81,7 @@ extern void fn_8024D294(u32 format, u32 attribute, u32 count, u32 type, u32 frac
 extern void fn_8024DA00(u32 attribute, void *base, u8 stride);
 extern void fn_8024DA9C(u32 stage, u32 color_operation, u32 alpha_operation, u32 color_input, u32 alpha_input, u32 constant);
 extern void fn_8024DD6C(u32 value);
-extern void fn_8024E478(u8 primitive, u8 format, u16 count);
+extern void fn_8024E478(int primitive, int format, u16 count);
 extern void fn_8024E6DC(u32 mode);
 extern void fn_8024F4C0(u32 *light, f32 x, f32 y, f32 z);
 extern void fn_8024F4D0(const u32 *light, f32 *out_x, f32 *out_y, f32 *out_z);
@@ -115,7 +115,7 @@ extern void render_forget_loaded_state(void);
 extern void view_load_projection_lit(void);
 extern void material_apply_blend_chunk(u32 command);
 extern void material_bind_list_texture(u32 flags, s32 value);
-extern void material_apply_material_chunk(u32 flags, s16 *values, u32 *first, u32 *second, s32 mode);
+extern void material_apply_material_chunk(u32 flags, s16 *values, u32 *first, u32 *second, void *third);
 extern void vertex_transform_position_normal_records_copy(u32, void *, void *);
 extern int display_list_current_pass(void);
 extern void display_list_note_drawn(s32 value);
@@ -174,7 +174,7 @@ void chunk_draw_model_two_sided(void *arg) {
  * polygon list words at +0x0 and +0x4 hold guest addresses (the POF0 relocation
  * model_chunk_apply_pof0 stores them so), read through HOST(); the decomp's pointers read the two
  * words as one and moved the radius the visibility test reads to host +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * With a positive radius returns -1 when cull_test_bounding_sphere culls the model. Otherwise walks
@@ -227,7 +227,7 @@ int chunk_draw_model_callback(CallbackRecord *arg) {
  * pointer} with host pointers (config/data_layouts.json; chunk_draw_model_callback reads the data
  * pointer as element 1 of a `void *[]`), so the pointers are stored whole at their
  * host places (+0x08, +0x10), where the decomp cast them to u32 into 4-byte slots.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Walks the command stream until the 0xFF terminator, adds each command's size (high
  * half of its second word) to frame_loaded_vertex_count and frame_cpu_vertex_count, publishes the size and
@@ -486,7 +486,7 @@ void chunk_draw_send_strips(s16 *stream, ChunkDrawSendStripsVertex *vertices, s3
  * as values. Both arguments are byte arrays (r, g, b, a), as material_apply_material_chunk writes
  * them; the lighting block `scene_lights` keeps its retail layout.
  * porting rules: "Assembly-owned replacement boundaries" (chunk_draw_lighting_colours) (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Sets the material colour of channels GX_COLOR0A0 (4) and GX_COLOR1A1 (5) to
  * `*material`. When the block's enable word (+0x54) is 1, each ambient byte r, g, b

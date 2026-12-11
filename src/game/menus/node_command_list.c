@@ -184,7 +184,7 @@ void option_row_setup_two_layer_state(State* state, int variant_wide);
  * guest addresses read through HOST(), and the layer word holds the guest address of
  * the sprite group sprite_file_find_group returns (a host pointer the decomp truncated to u32).
  * The decomp's 8-byte pointers had moved +0x44 to host +0x4C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Installs the family defaults with draw mode 1, fetches sprite group 0x4D, allocates
@@ -222,7 +222,7 @@ void command_list_setup_one_layer_state(MenuDraw* state) {
  * block. The screen table menu_screen_table keeps its retail layout (menu_payload.h), so
  * node `slot` is the guest address in word 4 + slot (MENU_WORD) rather than an 8-byte
  * pointer at host +8 (4 + slot).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * States zero and 0xFE enter one; state one updates the payload body and, for payload
@@ -327,7 +327,7 @@ void command_list_node_callback(SkiesTask *arg0) {
  *   holder block of one host pointer, the current menu_page_records record (field_menu_select_screen_record).
  * porting rules: "Assembly-owned replacement boundaries" (command_list_draw_items) and the
  * command_list_draw_items entry of "Retail bugs the port must handle"; "ABI and data assumptions
- * to preserve now" (see docs/override-changes.md); Decision 0008, Decision 0009 (task
+ * to preserve now"; Decision 0008, Decision 0009 (task
  * header) and Decision 0012.
  *
  * The party count is (s16) menu_page_records word +0x38C for list mode 0 and (s16) the
@@ -589,7 +589,7 @@ void command_list_draw_items(void *payload)
  * addresses read through HOST(), and the layer words hold the guest address of the
  * sprite group sprite_file_find_group returns (a host pointer the decomp truncated to u32). The
  * decomp's 8-byte pointers had moved +0x44 to host +0x58.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Installs the defaults and the input scalar at +0x14; kind 1 or 0 picks the pair of
@@ -705,7 +705,7 @@ void command_list_setup_two_entry_state_by_kind(Kind* kind, State* state, int sl
  * read through HOST(), and the layer words hold the guest address of the sprite group
  * sprite_file_find_group returns (a host pointer the decomp truncated to u32). The decomp's 8-byte
  * pointers had moved +0x44 to host +0x4C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Installs the defaults and the input scalar at +0x14, allocates two first-layer
@@ -738,7 +738,7 @@ void command_list_setup_two_entry_state(void* unused, CommandListSetupTwoEntrySt
  * guest addresses read through HOST(), and the layer words hold the guest address of
  * the sprite group sprite_file_find_group returns (a host pointer the decomp truncated to u32). The
  * decomp's 8-byte pointers had moved +0x44 to host +0x4C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Installs the defaults and the input scalar at +0x14, allocates two first-layer
@@ -782,7 +782,7 @@ void command_list_setup_two_entry_state_variant(void* context, CommandListSetupT
  * read through HOST(), and the layer word holds the guest address of the sprite group
  * sprite_file_find_group returns. The decomp's 8-byte pointers had moved +0x44 to host +0x4C and
  * stored the 8-byte group pointer into the 4-byte word.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Installs the defaults and the input scalar at +0x14, fetches sprite group 0x20,
@@ -823,7 +823,7 @@ void command_list_setup_one_entry_state(void *unused, CommandListSetupOneEntrySt
  * through HOST(), and the layer words and +0x44 hold the guest address of the sprite
  * group sprite_file_find_group returns (a host pointer the decomp truncated to u32). The decomp's
  * 8-byte pointers had moved +0x44 to host +0x58.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Installs the defaults and the input scalar at +0x14, allocates the first and third
@@ -997,7 +997,7 @@ int weapon_wielder_element_colour(int selector, u32 *out)
  * put it at host +0xC0, past the block. The record is the 0x08-byte block field_menu_create_node_60
  * allocates (retail layout), whose word +0x04, the help text field_menu_set_help_text stores, is a
  * guest address too.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * States zero and 0xFE enter one; state one updates the payload body and, for payload
@@ -1065,7 +1065,7 @@ void help_text_node_callback(SkiesTask *arg0) {
  * through HOST(), and the layer words hold the guest address of the sprite group
  * sprite_file_find_group returns (a host pointer the decomp truncated to u32). The decomp's 8-byte
  * pointers had moved +0x44 to host +0x58.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Installs the family defaults, allocates the first and third layers
@@ -1155,7 +1155,7 @@ void option_row_node_task(SkiesTask *arg0) {
  * (config/data_layouts.json), four 0x14-byte entries {s32 index; label, two choice texts
  * and a help text as guest addresses}, so the texts at +0x04/+0x08/+0x0C are read through
  * HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Saves the text depth and sets lbl_8034B398 + +0x74, draws the row's label (entry
@@ -1213,7 +1213,7 @@ void option_row_draw(MenuPayload *arg0) {
  * addresses read through HOST(), and the layer words and +0x44 hold the guest address
  * of the sprite group sprite_file_find_group returns (a host pointer the decomp truncated to u32).
  * The decomp's 8-byte pointers had moved +0x44 to host +0x58.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Derives the leading scalar from the signed variant, installs the family defaults,

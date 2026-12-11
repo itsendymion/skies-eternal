@@ -337,7 +337,7 @@ void ship_battle_list_task(unsigned char *arg0);
  * Departure from the decomp: the wheel
  * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
  * where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Unless the wheel is already in mode 1, resets its +0x54/+0x58 floats; then stores
@@ -366,7 +366,7 @@ void ship_command_wheel_set_mode(int value_wide) {
  * Departure from the decomp: the
  * wheel task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
  * it, where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -387,7 +387,7 @@ int ship_command_wheel_get_entry6_variant(void) {
  * retail +0x28) at host +0x30, as the host header (task.h) has them. The resource
  * table holds host pointers, as ship_command_wheel_load_resources, ship_command_wheel_init_resources and ship_command_wheel_highlight_step fill it and
  * ship_command_wheel_resource_step reads it (`resources[i]`), so retail byte +0x18 is entry 6.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -415,7 +415,7 @@ void ship_command_wheel_set_entry6_variant(int arg0) {
  * Departure from the decomp: the wheel
  * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
  * where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -434,7 +434,7 @@ void ship_command_wheel_set_entry6_enable(int arg0) {
  * Departure from the decomp: the wheel
  * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
  * where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -486,7 +486,7 @@ void ship_command_wheel_set_mask(int mask_wide)
  * ship_command_wheel_resource_step and ship_command_wheel_select_pair index as `resources[offset / 4]`; the decomp's raw
  * `*(void **)(table + 0x30)` stores at retail byte offsets, which on the host overlap
  * one another, so they are written as that array's elements 0x30 / 4 .. 0x3C / 4.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Resets the wheel (ship_command_wheel_layout), clears entry 6's variant (-1), restores the payload's
@@ -539,7 +539,7 @@ void ship_command_wheel_reset(void) {
  * Departure from the decomp: the wheel
  * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
  * where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Returns whether the wheel's mode byte (payload +1) is non-zero.
@@ -555,7 +555,7 @@ int ship_command_wheel_is_in_mode(void) {
  * Departure from the decomp: the wheel
  * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
  * where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -578,7 +578,7 @@ void ship_command_wheel_set_rotation_step(int arg0) {
  * Departure from the decomp: the wheel
  * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
  * where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Sets the wheel mode (inner +1) dispatched by ship_command_wheel_resource_step. Mode 9 (restore) is
@@ -606,7 +606,7 @@ void ship_command_wheel_set_mode_second(int arg0) {
  * Departure from the decomp: the
  * wheel task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
  * it, where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Sets the wheel's hidden flag (inner +0); ship_command_wheel_resource_step draws the wheel only while it
@@ -803,7 +803,7 @@ int ship_command_wheel_resource_step(void *unused) {
  * the u32 at +0x14 of it; the decomp read the word as an 8-byte pointer at host +0x08
  * (the group's count and padding) and wrote the colour through it. ship_status_gauge_draw fixed
  * the same view.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws the wheel's eighteen groups through ship_draw_sprite_group_context_f0: the eight entries with the
@@ -1347,7 +1347,7 @@ void ship_command_wheel_layout(void)
  * its readers ship_command_wheel_reset, ship_command_wheel_resource_step and ship_command_wheel_select_pair index, 0x90 host bytes, so it
  * is allocated at sizeof instead of retail's 0x48, which the host stores overran.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header).
+ * the development notes); Decision 0009 (task header).
  *
  * Fills the table with eighteen sprite groups of ship_hud_sprites2 (entry 6 by the wheel's
  * variant: 0x8C or 0x8D) and resets the wheel's eight entry scales and values.
@@ -1439,7 +1439,7 @@ void ship_command_wheel_load_resources(void) {
  * Departure from the decomp: the list
  * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
  * where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -1457,7 +1457,7 @@ void ship_battle_list_set_flag_31(int arg0) {
 /*
  * Departure from the decomp: the list task's slot 0 (its payload) is at host +0x28, as the host header (task.h)
  * has it, where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -1476,7 +1476,7 @@ void ship_battle_list_set_header_cursor(int arg0) {
  * Departure from the decomp: the
  * list task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
  * it, where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -1495,7 +1495,7 @@ void ship_battle_list_set_row_mask(int mask) {
  * Departure from the decomp: the
  * list task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
  * it, where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -1517,7 +1517,7 @@ void ship_battle_list_copy_row_icons(unsigned char *types) {
  * Departure from the decomp: the
  * list task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
  * it, where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -1544,7 +1544,7 @@ void ship_battle_list_copy_row_values(unsigned char *arg0) {
  * layout and its six row entries (+0x0C..+0x20) are guest addresses (guest.h). The
  * callers (ship_option_page_publish, ship_skill_menu_build_rows) pass an array of six host entry pointers (into
  * retail tables), which the decomp read as int words; it is read as pointers here.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -1567,7 +1567,7 @@ void ship_battle_list_copy_row_entries(void **entries) {
  * Departure from the decomp: the
  * list task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
  * it, where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -1585,7 +1585,7 @@ void ship_battle_list_set_highlighted_row(int arg0) {
  * Departure from the decomp: the
  * list task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
  * it, where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -1612,7 +1612,7 @@ void ship_battle_list_set_byte_08(int page) {
  * Departure from the decomp: the list
  * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
  * where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -1630,7 +1630,7 @@ void ship_battle_list_set_flag_07(int arg0) {
  * Departure from the decomp: the
  * list task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
  * it, where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -1649,7 +1649,7 @@ void ship_battle_list_set_selected_tab(int arg0) {
  * Departure from the decomp: the
  * list task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
  * it, where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -1667,7 +1667,7 @@ void ship_battle_list_set_sprite_mask(int arg0) {
  * Departure from the decomp: the list
  * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
  * where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -1685,7 +1685,7 @@ void ship_battle_list_set_kind(int arg0) {
  * Departure from the decomp: the
  * list task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
  * it, where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Sets the battle list's hidden flag (payload +0x00) when the task exists.
@@ -1727,7 +1727,7 @@ void ship_battle_list_create_task(void) {
  * slot 0 (its payload) is at host +0x28, as the host header (task.h) has it, where the
  * decomp reads retail +0x24; the state (+0x19) and flags (+0x18) stay at their retail
  * offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.

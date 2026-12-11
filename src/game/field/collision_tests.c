@@ -518,7 +518,7 @@ extern GroundResourceSetLinksCollisionPoolEntry *collision_pool_table;
 extern f32 lbl_8034C5B0;
 
 extern CollisionListBuildAttachResource *collision_list_from_tree(CollisionListBuildAttachNode *root);
-extern s32 triangle_plane_height_at(f32 x, f32 z, GroundPoolScanHeightsState *state, f32 *value);
+extern s32 triangle_plane_height_at(GroundPoolScanHeightsState *state, f32 *value, f32 x, f32 z);
 extern u32 model_chunk_find_name(s8 *name);
 extern s32 model_probe_map_point(Vec3f *output, Vec3f *input, void *node, s16 *selector);
 extern void model_probe_store_matrices(void *value);
@@ -534,7 +534,7 @@ extern s32 model_file_chunk_kind(GroundPoolRegisterCollisionObject *object);
 extern void debug_print_compiled_out(char *format, ...);
 extern void arena_free_list0_clone(void *memory);
 extern void *arena_allocate_tracked(u32 size);
-extern void motion_drive_targets_from_path(void *path, f32 frame, Vec3f *current, PathObjectApplyFrameVec3i *next);
+extern void motion_drive_targets_from_path(void *path, Vec3f *current, f32 frame, PathObjectApplyFrameVec3i *next);
 extern void collision_list_update_world(CollisionListBuildAttachResource *resource);
 extern void collision_sorted_list_empty(void);
 extern void collision_sorted_node_insert(CollisionListBuildAttachResource *resource);
@@ -614,7 +614,7 @@ void collision_pool_table_reset(void);
  * ship_stop_find_ahead the id). A host u32 store would put the id at +0x10, so no list built
  * here matched a mask: the field's solid objects (mask 0x4800) never pushed an actor
  * out, and the player walked through closed doors. The halves are stored separately.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Clears the owner's volume list slot, looks the record's name up (model_chunk_find_name) and
@@ -721,7 +721,7 @@ CollisionListBuildAttachResource *collision_list_build_attach(CollisionListBuild
  * the header's owner, transform pointers and list links are guest addresses
  * (guest.h): the callback at +0 is a retail function address and the next link at
  * +0x30 a guest address, read with HOST(); the head stays a host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Walks the list from the head for the first node that is not `source`, has a
@@ -814,7 +814,7 @@ void *collision_list_find_touching(int mask_wide, void *source)
  * the header's owner, transform pointers and list links are guest addresses
  * (guest.h): the callback at +0 is a retail function address and the next link at
  * +0x30 a guest address, read with HOST(); the head stays a host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * As collision_list_find_touching without the mask, starting after `after`.
@@ -1011,7 +1011,7 @@ void path_object_apply_frame(PathObjectApplyFrameObject *object)
     if (object->path_0C != 0) {
         f32 frame = object->frame_10;
 
-        motion_drive_targets_from_path(((void *)skies_host_address(object->path_0C)), frame, ((Vec3f *)skies_host_address(object->position_28)),
+        motion_drive_targets_from_path(((void *)skies_host_address(object->path_0C)), ((Vec3f *)skies_host_address(object->position_28)), frame,
                     ((PathObjectApplyFrameVec3i *)skies_host_address(object->rotation_2C)));
 
         if (((Vec3f *)skies_host_address(object->position_28))->x != object->cached_position_54.x ||
@@ -1033,7 +1033,7 @@ void path_object_apply_frame(PathObjectApplyFrameObject *object)
  * other units index it by retail stride and offsets), so its entry and transform
  * pointers are guest addresses (guest.h), read with HOST(); the entry it selects is
  * 8 bytes {body; s16 kind; s16 index} with the chunk body as a guest address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * With a node tree entry it applies the resource's transforms and stores each node
@@ -1088,7 +1088,7 @@ void pool_resource_set_matrices(PoolResourceSetMatricesObject *object)
  * it by retail stride and offsets), so its entry and transform pointers are guest
  * addresses (guest.h), read with HOST(); the entry it selects is 8 bytes {body; s16
  * kind; s16 index} with the chunk body as a guest address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Does nothing without update flags. With flag 4 and a node tree entry it applies
@@ -1154,7 +1154,7 @@ void pool_resource_moved(PoolResourceMovedObject *object)
  * Departure from the decomp: the 0x90-byte pool resource keeps its retail layout (ground_pool_register;
  * other units index it by retail stride and offsets), so its entry and transform
  * pointers are guest addresses (guest.h), read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Builds a matrix from the cached transforms (+0x30..+0x6C) and maps the source
@@ -1209,7 +1209,7 @@ void resource_carry_point_two(Vec3f *destination,
  * addresses (guest.h), read with HOST(); the entry it selects is 8 bytes {body; s16
  * kind; s16 index} with the chunk body as a guest address. `value` is the caller's
  * collision reference, whose +0x32 selector this struct reaches at the same offset.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Copies the source to the destination, then for a resource with update flags: with
@@ -1311,7 +1311,7 @@ void pool_resource_snapshot_pose(Object *o)
  * 0x90-byte pool resource keeps its retail layout (ground_pool_register; other units index
  * it by retail stride and offsets), so its entry and transform pointers are guest
  * addresses (guest.h), read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Copies the five transform components the resource points at (+0x1C..+0x2C) into
@@ -1336,7 +1336,7 @@ void resource_cache_transforms(ResourceCacheTransformsObject *o)
  * specials, 0x90-byte resources) keep their retail layout, which the pool units
  * index by retail strides and offsets, so their pointer slots hold guest addresses
  * (guest.h): the pool entry's resources slot is read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Finds the pool by selector (collision_pool_find) and in it the resource whose key is the
@@ -1417,7 +1417,7 @@ GroundResourceSetLinksCollisionResource *ground_resource_set_links(u32 pool_sele
  * entry and transform pointers and the pool entry's two pointers are stored with
  * GUEST(). model_file_chunk_word4 returns the chunk's +4 word as a u32, compared with
  * 0xFFFFFFFF. collision_chunk_listed_earlier takes the chunk's guest address, as the lists hold it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Counts the unique non-null chunks of the records' +0x18 lists (collision_chunk_listed_earlier),
@@ -1626,7 +1626,7 @@ s16 ground_pool_register(u32 selector, GroundPoolRegisterInput *input)
  * (model_load_relocate_mld relocates it so), read as 4 bytes and converted (guest.h) instead of
  * through a u32 ** load of 8 bytes. `value` is the chunk's guest address, as the
  * lists hold it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Scans the +0x18 lists of the first record_count - 1 records whole and the first
@@ -1675,7 +1675,7 @@ s32 collision_chunk_listed_earlier(u8 *record, u32 value,
  * Departure from the decomp: the file's header and 0x68-byte records keep their retail layout, so the
  * record list, each record's +0x08 id list and its +0x18 chunk list are guest
  * addresses (model_load_relocate_mld), read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Registers the file's collision pool (ground_pool_register). When that succeeds, every
@@ -1775,7 +1775,7 @@ s16 ground_links_wire(s32 pool, GroundLinksWireGroundBlock *block)
  * (guest.h): the entry's resources slot is read with HOST(). The query state also
  * gets the halfword at +0x32 that the node tree tests store (model_probe_triangle_under,
  * model_probe_triangle_at_or_below); retail's 0x32-byte state has stack padding there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For each result (0x24 bytes) every resource of the pool (stride 0x90) is tried
@@ -1816,7 +1816,7 @@ void ground_pool_scan_heights(GroundPoolScanHeightsRecord *record, GroundPoolSca
             f32 value;
 
             if (ground_test_position(resource, current, &state) != 0 &&
-                triangle_plane_height_at(current->x_00, current->z_08, &state, &value) != 0) {
+                triangle_plane_height_at(&state, &value, current->x_00, current->z_08) != 0) {
                 f32 distance;
 
                 distance = current->y_04 - value;
@@ -1872,7 +1872,7 @@ void ground_pool_scan_heights(GroundPoolScanHeightsRecord *record, GroundPoolSca
  * units index by retail strides and offsets, so their pointer slots hold guest
  * addresses (guest.h): the entry's first slot is 4 bytes, compared with 0 as retail
  * does.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Clears the results' two valid flags, then runs ground_pool_scan_heights over every used pool
@@ -1940,7 +1940,7 @@ s32 ground_heights_above_below(u32 selector, GroundHeightsAboveBelowResult *resu
  * addresses (guest.h): the entry's resources slot is read with HOST(). The query
  * state also gets the halfword at +0x32 that the node tree tests store
  * (model_probe_triangle_under, model_probe_triangle_at_or_below); retail's 0x32-byte state has stack padding there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For each result (0x18 bytes) every resource of the pool (stride 0x90) is tried
@@ -1990,7 +1990,7 @@ void ground_floor_in_pool(GroundPoolScanHeightsRecord *record, GroundFloorInPool
         resource_count = record->resource_count_0A;
         while (resource_count > 0) {
             if (ground_test_position(resource, current, &state) != 0 &&
-                triangle_plane_height_at(current->x_00, current->z_08, &state, &value) != 0 &&
+                triangle_plane_height_at(&state, &value, current->x_00, current->z_08) != 0 &&
                 current->y_04 > value) {
                 f32 distance;
 
@@ -2027,7 +2027,7 @@ void ground_floor_in_pool(GroundPoolScanHeightsRecord *record, GroundFloorInPool
  * specials, 0x90-byte resources) keep their retail layout, which the pool units
  * index by retail strides and offsets, so their pointer slots hold guest addresses
  * (guest.h): the entry's first slot is 4 bytes, compared with 0 as retail does.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Clears the results' valid flags, then runs ground_floor_in_pool over every used pool
@@ -2092,7 +2092,7 @@ s32 ground_heights_below(u32 selector, GroundHeightsBelowResult *result, s32 cou
  * entries, 0x1C-byte specials, 0x90-byte resources) keep their retail layout, which
  * the pool units index by retail strides and offsets, so their pointer slots hold
  * guest addresses (guest.h): the entry's resources slot is read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Tries every resource of the pool (ground_probe_node_tree) and keeps the hit nearest the
@@ -2143,7 +2143,7 @@ s32 ground_probe_pool_segment(Vec3f *out, GroundProbePoolSegmentCollisionRef *re
  * other units index it by retail stride and offsets), so its entry and transform
  * pointers are guest addresses (guest.h), read with HOST(); the entry it selects is
  * 8 bytes {body; s16 kind; s16 index} with the chunk body as a guest address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * A resource whose entry is a node tree (kind 2) applies its two transforms to the
@@ -2197,7 +2197,7 @@ s32 ground_probe_node_tree(void *arg0, GroundProbeNodeTreeState *state, void *ar
  * entries, 0x1C-byte specials, 0x90-byte resources) keep their retail layout, which
  * the pool units index by retail strides and offsets, so their pointer slots hold
  * guest addresses (guest.h): the entry's resources slot is read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Without a resource key every resource is probed (ground_probe_pool_segment). Otherwise the
@@ -2274,7 +2274,7 @@ s32 ground_probe_pool_state(void *context, GroundProbePoolStateState *state, voi
  * the pool units index by retail strides and offsets, so their pointer slots hold
  * guest addresses (guest.h): the entry's resources slot is read with HOST(); and
  * the result retail leaves unset on one path is defined (below).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Works on a copy of the caller's collision state and needs both selectors. The
@@ -2390,7 +2390,7 @@ s32 ground_probe_linked(void *context, Vec3f *first,
  * units index by retail strides and offsets, so their pointer slots hold guest
  * addresses (guest.h): the entry's first slot is 4 bytes, compared with 0 as retail
  * does.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Works on a copy of the caller's collision state. With pool selector 0xFFFF every
@@ -2474,7 +2474,7 @@ s32 ground_probe_segment(void *context, Vec3f *first,
  * it by retail stride and offsets), so its entry and transform pointers are guest
  * addresses (guest.h), read with HOST(); the entry it selects is 8 bytes {body; s16
  * kind; s16 index} with the chunk body as a guest address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Applies the resource's two transforms to the matrix stack and tests its entry by
@@ -2547,7 +2547,7 @@ s32 ground_test_position(PoolResourceSetMatricesObject *resource, void *arg1,
  * specials, 0x90-byte resources) keep their retail layout, which the pool units
  * index by retail strides and offsets, so their pointer slots hold guest addresses
  * (guest.h): the entry's resources slot is read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * With state flag 1 every resource is tried (ground_test_position) on a working state and
@@ -2574,7 +2574,7 @@ s32 ground_probe_nearest(GroundProbePoolSegmentCollisionPoolEntry *entry, Vec3f 
         probe.z = point->z;
         for (slot = 0; slot < entry->count_0A; slot++) {
             if (ground_test_position(resource, &probe, &work) != 0) {
-                triangle_plane_height_at(probe.x, probe.z, &work, &height);
+                triangle_plane_height_at(&work, &height, probe.x, probe.z);
                 if (result != 0) {
                     if (0.0f <= (delta = probe.y - height) && best > delta) {
                         best = delta;
@@ -2607,7 +2607,7 @@ s32 ground_probe_nearest(GroundProbePoolSegmentCollisionPoolEntry *entry, Vec3f 
         for (slot = 0; slot < entry->count_0A; slot++) {
             result = ground_test_position(resource, point, state);
             if (result == 1) {
-                triangle_plane_height_at(point->x, point->z, state, &point->y);
+                triangle_plane_height_at(state, &point->y, point->x, point->z);
                 state->slot_2E = slot;
                 state->resource_selector_2A = resource->selector_8E;
                 break;
@@ -2626,7 +2626,7 @@ s32 ground_probe_nearest(GroundProbePoolSegmentCollisionPoolEntry *entry, Vec3f 
  * 0x1C-byte specials, 0x90-byte resources) keep their retail layout, which the pool
  * units index by retail strides and offsets, so their pointer slots hold guest
  * addresses (guest.h): the entry's resources slot is read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Without a resource key every resource is tried (ground_probe_nearest). Otherwise the key's
@@ -2738,7 +2738,7 @@ s32 ground_floor_pool_position(GroundProbePoolStatePoolEntry *entry, void *posit
  * the pool units index by retail strides and offsets, so their pointer slots hold
  * guest addresses (guest.h): the entry's first slot is 4 bytes, compared with 0 as
  * retail does.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Works on a copy of the caller's collision state. With pool selector 0xFFFF every
@@ -2832,7 +2832,7 @@ int ground_floor_position(void *position, GroundProbeLinkedCollisionState *state
  * entries, 0x1C-byte specials, 0x90-byte resources) keep their retail layout, which
  * the pool units index by retail strides and offsets, so their pointer slots hold
  * guest addresses (guest.h): the entry's resources slot is read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Searches every used pool (selector 0xFFFF) or the first used pool with the
@@ -3006,7 +3006,7 @@ void ground_probe_state_init(int first_wide, int second_wide, GroundProbeStateNe
  * 0x1C-byte specials, 0x90-byte resources) keep their retail layout, which the pool
  * units index by retail strides and offsets, so their pointer slots hold guest
  * addresses (guest.h): the entry's resources slot is read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * With a pool index: the pool must still be used with the same selector (else the
@@ -3104,7 +3104,7 @@ GroundPoolScanHeightsResource *collision_reference_resolve(CollisionReferenceRes
  * 0x1C-byte specials, 0x90-byte resources) keep their retail layout, which the pool
  * units index by retail strides and offsets, so their pointer slots hold guest
  * addresses (guest.h): the entry's resources slot is read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * An explicit pool selector is found (collision_pool_find) and searched for the key;
@@ -3168,7 +3168,7 @@ GroundPoolScanHeightsResource *collision_resource_find(u32 pool_selector, int re
  * index by retail strides and offsets, so their pointer slots hold guest addresses
  * (guest.h): the entry's resources and entries slots are read with HOST(), and the
  * resource's entry slot is stored with GUEST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Finds the resource as collision_resource_find does. A non-negative offset from the resource's
@@ -3253,7 +3253,7 @@ CollisionResourceSelectEntryCollisionResource *collision_resource_select_entry(u
  * specials, 0x90-byte resources) keep their retail layout, which the pool units
  * index by retail strides and offsets, so their pointer slots hold guest addresses
  * (guest.h): the entry's first slot is 4 bytes, compared with 0 as retail does.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Returns the index of the first used entry (non-zero first slot) whose selector
@@ -3296,7 +3296,7 @@ s16 collision_pool_find(GroundHeightsAboveBelowRecord* records, int count_wide, 
  * specials, 0x90-byte resources) keep their retail layout, which the pool units
  * index by retail strides and offsets, so their pointer slots hold guest addresses
  * (guest.h): the block to free is read from the entry's +4 slot with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Frees the block of every used entry, clears its first slot and sets its selector
@@ -3329,7 +3329,7 @@ void collision_pools_release(void)
  * specials, 0x90-byte resources) keep their retail layout, which the pool units
  * index by retail strides and offsets, so their pointer slots hold guest addresses
  * (guest.h): the block to free is read from the entry's +4 slot with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Finds the pool by selector (collision_pool_find); when found, frees its block, clears the

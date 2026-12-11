@@ -41,6 +41,24 @@ void skies_console_flush(void);
  * in the port's own folder (log.c). Called first thing in main. */
 void skies_log_to_file_without_console(void);
 
+/* Windows crash and stall reports (crash_report.c; nothing elsewhere): an unhandled
+ * exception or abort() logs its stack and writes a minidump beside the log;
+ * skies_crash_log_handles points the process's standard handles at the log file;
+ * skies_crash_watch_game starts a watchdog that logs the game thread's stack when no
+ * frame ends (skies_crash_heartbeat, each VIWaitForRetrace) for 10 seconds. */
+void skies_crash_reports_install(void);
+void skies_crash_log_handles(const char *path);
+/*
+ * skies_divide_by_zero_install makes an integer division by zero (or MIN / -1) in the
+ * game's code on x86-64 give the GameCube's result instead of faulting
+ * (src/host/divide.c, decision 0043); skies_divide_by_zero_installed says whether it is
+ * in place (arm64 needs nothing: it does not fault).
+ */
+void skies_divide_by_zero_install(void);
+int skies_divide_by_zero_installed(void);
+void skies_crash_watch_game(void);
+void skies_crash_heartbeat(void);
+
 /* Shows `message` in a dialog as well as the log, for a player without a console. */
 void skies_show_error(const char *message);
 
@@ -177,6 +195,11 @@ long skies_retail_dol_offset(unsigned int address, unsigned int size);
 /* Decodes the console's ROM font from a dump (font_western.bin). Returns 0, having
  * logged why, when the file is missing or not a font. */
 int skies_font_load(const char *path);
+/* Loads the free stand-in for that font built into the port (Dolphin's, from Droid Sans:
+ * assets/font), for a player who has no dump. Returns 0 only if the build's copy is broken. */
+int skies_font_load_builtin(void);
+/* Whether `path` reads as a font skies_font_load would take (for the launcher). */
+int skies_font_check(const char *path);
 
 /*
  * The --background run mode (src/host/log.c), for unattended runs: on macOS the
@@ -583,7 +606,15 @@ int skies_cel_shade_configure(const char *mode);
 void skies_cel_shade_before_copy(void);
 int skies_cel_shade_perspective(void);
 void skies_cel_shade_draw(void); /* a draw starts (GXBegin's and GXCallDisplayList's adapters) */
-int skies_cel_shade_outlines(void); /* --cel-shade's outlines are on */
+int skies_cel_shade_outlines(void); /* --cel-shade's outlines (or --valkyria's pencil) are on */
+
+/* Painterly mode (--valkyria, src/features/graphics/painterly.cpp, docs/valkyria.md): the 3D
+ * scene repainted as a coloured sketch on paper, after Valkyria Chronicles' look, at the
+ * cel-shading pass's point. Off by default; a prototype. Configure (mode NULL or "sketch")
+ * before aurora starts; returns 0, having logged why, for an unknown mode. */
+int skies_painterly_configure(const char *mode);
+int skies_painterly_enabled(void);
+void skies_painterly_scene(const float *projection); /* the perspective projection, 4x4 rows */
 
 /* God rays (--god-rays, src/features/graphics/god_rays.cpp, docs/god-rays.md): light shafts
  * from a sun over the 3D scene, drawn at the cel-shading pass's point. Off by default; a
@@ -626,6 +657,16 @@ int skies_bloom_configure(const char *mode);
 int skies_bloom_enabled(void);
 void skies_bloom_scene(float m22, float m23);
 void skies_bloom_note_blend(int mode, int source, int destination, int perspective);
+
+/* The PlayStation look (--psx, src/features/graphics/psx.cpp, docs/psx.md): snapped
+ * vertices, affine textures and nearest sampling (aurora::gfx::set_psx_mode), then the 3D
+ * scene at 240 lines in dithered 15-bit colour, drawn last at the cel-shading pass's
+ * point. Off by default. mode NULL for both halves, "steady" for the look without the
+ * wobble, "geometry" or "screen" for one half; returns 0, having logged why, for another. Before aurora starts. */
+int skies_psx_configure(const char *mode);
+int skies_psx_enabled(void);
+void skies_psx_scene(void);
+void skies_psx_frame(void); /* GXCopyDisp's adapter: a frame ends */
 
 /* Day and night on the world map (--day-night, src/features/worldmap/day_night.c,
  * the development notes): the sky, fog, clouds and light follow a clock run from
@@ -702,6 +743,8 @@ int skies_bump_map_configure(const char *mode);
 int skies_frame_rate_configure(const char *value, int fast, int ahead);
 int skies_frame_rate_pictures(void);
 void skies_frame_rate_fit_display(void);
+/* Shrinks a window larger than its display's usable area to fit (src/host/vi.c). */
+void skies_window_fit_display(void);
 float skies_frame_rate_lead(void);
 int skies_frame_rate_fixed(void);
 void skies_frame_rate_note_free(const void *block, unsigned int size);

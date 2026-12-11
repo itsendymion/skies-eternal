@@ -49,7 +49,7 @@ static inline f32 row_normal(const f32 *row, f32 x, f32 y, f32 z)
  * current 3x4 matrix), whole-function asm, written from its C reference in
  * the decompiled source and the paired-single arithmetic of the asm.
  * porting rules: "Assembly-owned replacement boundaries" (vertex_transform_position_normal_records / vertex_transform_position_normal_records_copy
- * and vertex_transform_position_normal_pairs) (see docs/override-changes.md).
+ * and vertex_transform_position_normal_pairs).
  *
  * For `count` 24-byte records: the position (words 0-2) becomes M·(x, y, z, 1) and
  * the normal (words 3-5) the 3x3 part M·(nx, ny, nz), not renormalised; there is no
@@ -96,7 +96,7 @@ void vertex_transform_position_normal_pairs(u32 count, f32 *dst, const f32 *src)
  * matrix), whole-function asm, written from its C reference
  * and the paired-single arithmetic of the asm.
  * porting rules: "Assembly-owned replacement boundaries" (vertex_transform_points / vertex_transform_points_copy)
- * (see docs/override-changes.md).
+ * (see the development notes).
  *
  * For `count` 16-byte records, the xyz of each becomes M·(x, y, z, 1) with M the
  * row-major 3x4 matrix at matrix_stack_top, and the fourth word is copied unchanged.
@@ -149,7 +149,7 @@ void vertex_transform_points(u32 count, f32 *dst, const f32 *src)
  * the decompiled source (byte-identical to vertex_transform_points) and the paired-single
  * arithmetic of the asm.
  * porting rules: "Assembly-owned replacement boundaries" (vertex_transform_points / vertex_transform_points_copy)
- * (see docs/override-changes.md).
+ * (see the development notes).
  *
  * For `count` 16-byte records, the xyz of each becomes M·(x, y, z, 1) with M the
  * row-major 3x4 matrix at matrix_stack_top, and the fourth word is copied unchanged.
@@ -189,7 +189,7 @@ void vertex_transform_points_copy(u32 count, f32 *dst, const f32 *src)
  * current 3x4 matrix), whole-function asm, written from its C reference in
  * the decompiled source and the paired-single arithmetic of the asm.
  * porting rules: "Assembly-owned replacement boundaries" (vertex_transform_position_normal_records / vertex_transform_position_normal_records_copy
- * and vertex_transform_position_normal_pairs) (see docs/override-changes.md).
+ * and vertex_transform_position_normal_pairs).
  *
  * For `count` 28-byte records: the position (words 0-2) becomes M·(x, y, z, 1) and
  * the normal (words 3-5) the 3x3 part M·(nx, ny, nz), not renormalised; word 6 is
@@ -238,7 +238,7 @@ void vertex_transform_position_normal_records(u32 count, f32 *dst, const f32 *sr
  * (byte-identical to vertex_transform_position_normal_records) and the paired-single
  * arithmetic of the asm.
  * porting rules: "Assembly-owned replacement boundaries" (vertex_transform_position_normal_records / vertex_transform_position_normal_records_copy
- * and vertex_transform_position_normal_pairs) (see docs/override-changes.md).
+ * and vertex_transform_position_normal_pairs).
  *
  * For `count` 28-byte records: the position (words 0-2) becomes M·(x, y, z, 1) and
  * the normal (words 3-5) the 3x3 part M·(nx, ny, nz), not renormalised; word 6 is
@@ -293,7 +293,7 @@ void vertex_transform_packed_points(u32 count, void *output, const void *input)
  * indexed table), whole-function asm, written from its C reference in
  * the decompiled source and the paired-single arithmetic of the asm.
  * porting rules: "Assembly-owned replacement boundaries" (vertex_transform_weighted) (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * For `count` 28-byte source records: the position (words 0-2) is transformed by the
  * full 3x4 matrix at matrix_stack_top and the normal (words 3-5) by its 3x3 part, as

@@ -69,7 +69,7 @@ void motion_first_node_difference(Vec3f *out, f32 first_frame, void *anim, f32 s
  * count, channels and flags by four bytes (motion_sample_first_node had the same view). Retail
  * leaves the track cursors unset for a kind outside 1..5; the port skips the
  * stepped lookups (channels 6..8) then, leaving their outputs as they were.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Kind (flags & 0xF) 1..5 puts the key counts after `kind` key array words. Publishes
@@ -177,7 +177,7 @@ u16 motion_sample_camera(CameraMotion *anim, f32 frame, void *arg2, Vec3f *arg3,
  * attached_actor_pose poses Fina on the escape pod's root node through actor_node_pose_sample (mode 3);
  * with no sample she took the pod's bare position and no rotation, and lay turned
  * against the pod's wall.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * kind = flags & 0xF. Kind 1 has one track: returns 0 when it is missing, else
@@ -251,7 +251,7 @@ u32 motion_sample_first_node(Animation *anim, void *position, void *rotation, vo
  * model_chunk_apply_pof0 resolved them). The decomp declares the node data `void **`, which on
  * the host moved the channels and flags by four bytes, so the flags came from the
  * node data and no mode matched (motion_sample_first_node had the same view).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Mode (flags & 0xF) 1: returns 0 without the first track; otherwise publishes the

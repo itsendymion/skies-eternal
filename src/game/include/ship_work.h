@@ -10,7 +10,7 @@
  * bytes where retail allocates 0xC14. Fields before +0x0C (the name, +0x04, the route
  * at +0x08) keep their offsets. Readers declare retail offsets plus SHIP_WORK_SHIFT.
  * The ship block holds retail words: its +0x08 is a guest address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  */
 
 #ifndef SKIES_OVERRIDE_SHIP_WORK_H

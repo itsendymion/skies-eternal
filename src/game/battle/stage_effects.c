@@ -658,7 +658,7 @@ s32 battle_stage_edge_approach_factor(Vec3f *position, f32 *out, int direction_w
  * (+0x14, +0x20) are guest addresses (host pointers would move the axis at +0x25
  * and the band at +0x2C), read through HOST(). chunk_edit_test_vertex_bands reads the same record.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Finds the model's vertex chunk (chunk_edit_describe_vertex_chunk; none returns 2). For each vertex
  * with a distance: a vertex that passes chunk_edit_test_vertex_bands is set on the axis (default y,
@@ -770,7 +770,7 @@ s32 battle_stage_wave_vertices(void *input, BattleStageWaveVerticesObject *objec
  * battle_resource.h) whose model is at host +0x08. battle_model_record_read_chunk_value stores a 32-bit
  * guest word, read through a u32 local.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Places the model at the object's position, rotation and scale, looks up the
  * record's blend motion (value 1 of model record `record_index`, battle_model_record_read_chunk_value) and
@@ -811,7 +811,7 @@ void battle_stage_object_draw_animated(RenderCommand *command, f32 value) {
  * model word (+0x00) is a guest address (a host pointer would move the position,
  * rotation, scale and mode), passed to battle_model_dispatch_op1 through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the object has a model, places it at the object's position, rotation and
  * scale and draws it in the object's mode (battle_model_dispatch_op1).
@@ -842,7 +842,7 @@ void battle_stage_object_draw(BattleStageObjectDrawRenderCommand *command) {
  * its first word. The alpha tree is the host view its builder battle_model_tree_build_alpha_table declares:
  * three host pointers (base bytes, child, sibling).
  * porting rules: "Assembly-owned replacement boundaries" (battle_model_tree_fade_vertex_alpha); "ABI and data
- * assumptions to preserve now" (see docs/override-changes.md); Decision 0008.
+ * assumptions to preserve now"; Decision 0008.
  *
  * When the node has a model and the alpha node has base bytes: format and size are
  * the chunk header's halves, stride = battle_stage_vertex_strides[(s16)(format - 0x20)] words and
@@ -914,7 +914,7 @@ void battle_model_tree_fade_vertex_alpha(void *alphas, void *node, f32 fade)
  * is allocated at sizeof(BattleModelTreeBuildAlphaTableOut) instead of retail 0xC. A zero stride (a
  * divw by zero, undefined in retail) is taken as no vertices, as in battle_model_tree_fade_vertex_alpha.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * For a node with a model: count = chunk size / stride (stride =
  * battle_stage_vertex_strides[format - 0x20] words), allocates count bytes and stores the top byte
@@ -1020,7 +1020,7 @@ void battle_model_tree_build_alpha_table(BattleModelTreeBuildAlphaTableOut *out,
  * allocated as the three host pointers battle_model_tree_build_alpha_table and battle_model_tree_fade_vertex_alpha use. battle_model_record_read_chunk_value
  * stores a 32-bit word and texture_cache_register_list returns an s32 status, so both go through
  * 32-bit locals.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Looks up the record's model resource (battle_model_record_first_chunk_item) and, for the auxiliary types,
@@ -1152,7 +1152,7 @@ void battle_stage_object_create(int index_wide) {
  * object is a host battle object (battle_object.h), allocated at sizeof instead of
  * retail 0x58, with its 0x50-byte payload as the host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the command's index is below the selected entry's count and its +0x20 value
  * is nonzero, creates a kind 0xC task (battle_stage_task_kind_callback) with an object and a 0x50-byte
@@ -1195,7 +1195,7 @@ void battle_stage_effect_create_kind_c(BattleStageEffectCreateKindCOuter *arg0) 
  * (battle_object.h), allocated at sizeof instead of retail 0x58, with its 0x38-byte
  * payload as the host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the command's index is below the selected entry's count and its count is
  * nonzero, creates a kind 0xB task (battle_stage_task_kind_callback) with an object and a 0x38-byte
@@ -1237,7 +1237,7 @@ void battle_stage_effect_create_kind_b(BattleStageEffectCreateKindCOuter* arg0) 
  * (battle_object.h), allocated at sizeof instead of retail 0x58, with its 0x20-byte
  * payload as the host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the command's index is below the selected entry's count, creates a kind 6
  * task (battle_stage_task_kind_callback) with an object and a 0x20-byte payload: the command's value
@@ -1292,7 +1292,7 @@ void battle_stage_rotation_create(BattleStageEffectCreateKindCOuter *arg0) {
  * sizeof instead of retail 0x58, with the command payload as the host pointer at
  * +0x50 and the model word a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Walks the command records until a negative kind, dispatching on (group << 16) |
  * kind: 0 loads the selected entry's records (the count is the node model's first
@@ -1487,7 +1487,7 @@ void battle_stage_run_command_list(BattleStageRunCommandListCommand *command) {
  * record. The end of the payloads goes to battle_stage_state +0x24 as a guest address: that
  * word is 4 bytes on the host as well, and an 8-byte pointer would overwrite the stage
  * slot pointer behind it (battle_board_build_collision_grid reads the end).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * The payloads follow the count + 1 records back to back; each record gets the address
@@ -1568,7 +1568,7 @@ void battle_stage_layout_command_buffer(int mode, CommandBuffer *buffer) {
  * allocated and cleared at sizeof(BattleResourceNode) instead of 0x44, and the archive
  * entry keeps its retail layout: its data word is the guest address battle_stage_load_models_and_buffers
  * relocated it to.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Names the model "s%02d%02d"-style from the stage number (battle_stage_state +0x00) and the
@@ -1684,7 +1684,7 @@ void battle_shared_buffers_load(void **output_0, void **output_1) {
  * layout as their readers do (battle_stage_object_create's override), so the resource node battle_resource_node_from_memory
  * finds is stored as a guest address through a local instead of straight into the
  * slot.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Clears the stage (battle_shared_model_load), takes the stage number, gets both archives, allocates

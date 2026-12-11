@@ -57,7 +57,7 @@ extern void *task_layer4;
 
 extern f64 __fabs(f64 value);
 extern s32 interpolation_step_two_axis(f32 *interpolation);
-extern void interpolation_target_set_six(f32 x, f32 y, f32 *interpolation);
+extern void interpolation_target_set_six(f32 *interpolation, f32 x, f32 y);
 extern void altitude_panel_task_step(void);
 extern void camera_angle_panel_display(void);
 extern void *arena_allocate_tracked(u32 size);
@@ -80,7 +80,7 @@ s32 camera_angle_panel_step(void);
  * stored the array at raw +0x28, over the record pointer's high half, and then read the
  * record through eight bytes at +0x24 (a crash when the world map opens). The array
  * holds three host pointers, so it is allocated at 3 * sizeof(void *) instead of 0x0C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Allocates the array and fills it, by the record's variant byte (0..3), with the
@@ -152,7 +152,7 @@ void altitude_panel_request_close(void) {
  * task has the host header (panel_task.h), so its record is slot 0 at host +0x28,
  * where the decomp stored and read it as eight bytes at raw +0x24, the record pointer's
  * low half and the slot before it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Its 8-bit parameter is taken as int and narrowed on entry, as the PowerPC callee did
@@ -357,7 +357,7 @@ void altitude_panel_snap_spring(float field_30, float field_20) {
  * task has the host header (panel_task.h), so its record is slot 0 at host +0x28,
  * where the decomp read eight bytes at raw +0x24, the record pointer's low half and the
  * slot before it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Sets the record's target (+0x20) while the panel exists; variant 3 subtracts 75.0.
@@ -389,7 +389,7 @@ void altitude_panel_set_target(float value) {
  * panel task has the host header (panel_task.h), so its record is slot 0 at host
  * +0x28, where the decomp read eight bytes at raw +0x24, the record pointer's low half
  * and the slot before it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Its 8-bit parameter is taken as int and narrowed on entry, as the PowerPC callee did
@@ -416,7 +416,7 @@ void altitude_panel_set_step_kind(int value_wide) {
  * panel task has the host header (panel_task.h), so its record is slot 0 at host
  * +0x28, where the decomp read eight bytes at raw +0x24, the record pointer's low half
  * and the slot before it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Its 8-bit parameter is taken as int and narrowed on entry, as the PowerPC callee did
@@ -484,7 +484,7 @@ s32 camera_angle_panel_step(void)
             camera_angle_panel_node->state_24->values_04[1] = 0.0f;
         }
         if (camera_angle_panel_node != 0) {
-            interpolation_target_set_six(0.0f, 0.0f, camera_angle_panel_node->state_24->values_04);
+            interpolation_target_set_six(camera_angle_panel_node->state_24->values_04, 0.0f, 0.0f);
         }
         if (camera_angle_panel_node != 0) {
             camera_angle_panel_node->state_24->kind_02 = 6;
@@ -499,7 +499,7 @@ s32 camera_angle_panel_step(void)
             camera_angle_panel_node->state_24->values_04[1] = 0.0f;
         }
         if (camera_angle_panel_node != 0) {
-            interpolation_target_set_six(250.0f, 0.0f, camera_angle_panel_node->state_24->values_04);
+            interpolation_target_set_six(camera_angle_panel_node->state_24->values_04, 250.0f, 0.0f);
         }
         if (camera_angle_panel_node != 0) {
             camera_angle_panel_node->state_24->kind_02 = 6;

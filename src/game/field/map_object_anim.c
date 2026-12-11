@@ -119,7 +119,7 @@ void toggle_button_task(ToggleButtonTaskObject *object);
  * are read where each word's conversion puts them (halfwords at offset ^ 2, bytes at
  * offset ^ 3); each key's duration is a whole word: anim_texture.h.
  * Port rule: preserve retail ABI and data assumptions (Endianness and
- * serialized data; see docs/override-changes.md); Decision 0008 and Decision 0009 (actor
+ * serialized data; see the development notes); Decision 0008 and Decision 0009 (actor
  * layout).
  *
  * At the end of a key takes its target colour as the current one, moves to the next
@@ -185,7 +185,7 @@ s32 map_object_step_colour_keys(AnimTextureActor *object)
  * each word's conversion puts them (bytes at offset ^ 3, halfwords at offset ^ 2):
  * anim_texture.h.
  * Port rule: preserve retail ABI and data assumptions (Endianness and
- * serialized data; see docs/override-changes.md); Decision 0008 and Decision 0009 (actor
+ * serialized data; see the development notes); Decision 0008 and Decision 0009 (actor
  * layout).
  *
  * Flag 1: draws through the motion (route_update_detailed_draw_and_animate) or without one (route_update_simple_draw_and_animate) and
@@ -267,7 +267,7 @@ int map_object_step_texture(AnimTextureActor *object)
  * lookup walks the headers in that order (command_record_find_key reads them in retail order,
  * so it took the key as the length): anim_texture.h.
  * Port rule: preserve retail ABI and data assumptions (Endianness and
- * serialized data; see docs/override-changes.md); Decision 0008 and Decision 0009 (actor
+ * serialized data; see the development notes); Decision 0008 and Decision 0009 (actor
  * layout).
  *
  * With more than ten parameters and a texture size (parameter words +0x28/+0x2C,

@@ -313,7 +313,7 @@ void matrix_transform_point_checked(void *object, const Vec3f *value, void *cont
  * field record keep their retail layout (decision 0009, model_data.h), so the record
  * slot (+0x1C8) is a guest address read with HOST();
  * the decomp read 8 bytes there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009.
  *
  * Writes the record's +0x50..+0x58 floats, scaled by lbl_8034BBE4, as three s32
@@ -342,7 +342,7 @@ void actor_record_rotation_angles(void *object, ActorRecordRotationAnglesVector 
  * field record keep their retail layout (decision 0009, model_data.h), so the record
  * slot (+0x1C8) is a guest address read with HOST();
  * the decomp read 8 bytes there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009.
  *
  * Copies the record's +0x44..+0x4C floats; nothing without an actor, record or
@@ -423,7 +423,7 @@ void route_object_clear_draw_state(FieldActor *state) {
  * and the record's +0x1C chunk list are guest addresses read with HOST(); the decomp
  * read 8 bytes at each. The list's entries are the chunks' guest addresses, which go
  * to the actor's motion word (+0xE8) as they are.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009.
  *
  * Saves the frame (+0x18C to +0x1A0) and motion (+0xE8 to +0xF0), resets the frame,
@@ -564,7 +564,7 @@ f32 route_table_value_fraction_twin(FieldActor *route, u32 index) {
  * field record keep their retail layout (decision 0009, model_data.h), so the record
  * slot (+0x1C8) and the record's +0x1C chunk list are guest addresses read with HOST();
  * the decomp read 8 bytes there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009.
  *
  * Returns entry `index` of the record's count-prefixed +0x1C list, or 0 when it is
@@ -622,7 +622,7 @@ u32 actor_record_motion_entry(void *route, u32 index) {
  * HOST(); the list (collision_list_from_tree) keeps its retail layout too (collision_list_update_world,
  * collision_list_new_box), so its position and rotation words (+0x18, +0x20) are guest
  * addresses, read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Unless the actor or its list is null, copies the actor's position (+0x38..+0x40)

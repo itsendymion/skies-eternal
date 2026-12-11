@@ -23,7 +23,7 @@
  * +0x4C pointees (command child records, the stage objects' 0x54-byte extra record)
  * also keep retail layout with guest addresses, so their creators' retail sizes hold.
  *
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  */
 
 #ifndef SKIES_OVERRIDE_BATTLE_OBJECT_H

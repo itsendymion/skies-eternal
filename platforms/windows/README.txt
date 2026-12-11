@@ -2,7 +2,7 @@ Skies Eternal @VERSION@ for Windows (testing)
 =============================================
 
 A PC port of Skies of Arcadia Legends (GameCube). Nothing from the game is in this
-download: you need your own copy of the disc, and the GameCube's system font.
+download: you need your own copy of the disc.
 
 This is the first Windows build, and it has had little testing on real Windows PCs.
 If you try it, please report what you find, and attach the log (see "If something goes
@@ -13,16 +13,17 @@ You need
 - Windows 10 (version 1903 or later) or Windows 11, 64-bit, with a graphics card that
   runs Direct3D 12 or Vulkan.
 - Your disc image of Skies of Arcadia Legends (USA): .iso, .gcm, .rvz or .ciso.
-- font_western.bin, the GameCube's Western system font. It lives in the console's IPL
-  ROM, not on the disc; Dolphin keeps the copy you dump in its GC folder, and the game
-  finds it there by itself.
+- Optional: font_western.bin, the GameCube's Western system font. It lives in the
+  console's IPL ROM, not on the disc; Dolphin keeps the copy you dump in its GC folder,
+  and the game finds it there by itself. Without it, the game uses a free look-alike
+  built in.
 
 Install
 -------
 1. Unzip this archive somewhere that stays put, for example your Documents or
    C:\Games. Keep everything in the SkiesEternal folder together: the game needs the
    DLLs beside it.
-2. Put the disc and the font where the game finds them by itself, either:
+2. Put the disc (and the font, if you have it) where the game finds them by itself, either:
      beside skies-eternal.exe, in the SkiesEternal folder, or
      in the game's own folder, %APPDATA%\Skies Eternal (see "Where things are").
    Or skip this and pick them with the launcher's file buttons.
@@ -32,7 +33,7 @@ The first time, Windows SmartScreen may say "Windows protected your PC", because
 game is not signed (a signing certificate needs a real name, and the release goes out
 under a pseudonym). Click "More info", then "Run anyway". You only do this once.
 
-The launcher opens: check the disc and font are found, choose your options and press
+The launcher opens: check the disc is found, choose your options and press
 Set Sail!. It remembers everything for next time. The first start also builds the
 game's shaders, which takes a moment ("The crew is caulking the hull").
 

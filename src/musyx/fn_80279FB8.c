@@ -5,7 +5,7 @@
  * 0x480 bytes, allocated by synthInit as voice count * sizeof(SYNTH_VOICE)), so every
  * voice after the first was accessed at the wrong address. The members it uses
  * all lie in MusyxSynthVoicePrefix, which already has the host layout.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Kills every configured voice (voiceKill fn_80279CC0), or with `musicOnly` only the
  * active voices that are not effects voices; inactive slots are always cleaned.

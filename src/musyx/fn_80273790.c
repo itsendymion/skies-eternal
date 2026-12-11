@@ -5,7 +5,7 @@
  * lbl_80347CF8 and the elements of lbl_80334630, which have the host layout of
  * MAC_SUBTAB (data pointer, id at +0x8, 16 bytes; dataGetMacro fn_802737A0 searches them
  * with that stride).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Returns the first entry's macro id minus the second's.
  */

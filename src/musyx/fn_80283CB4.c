@@ -8,8 +8,8 @@ extern void fn_8027F374(int volume_table, SalVolumeInfo *volume_info, float volu
                         u32 pan, u32 surround_pan, float aux_a, float aux_b,
                         u32 use_itd, u32 use_dolby_pro_logic_2);
 
-void fn_80283CB4(u32 voice_index, int volume_table_wide, u32 pan, u32 surround_pan,
-                 float volume, float aux_a, float aux_b)
+void fn_80283CB4(u32 voice_index, int volume_table_wide, float volume, u32 pan,
+                 u32 surround_pan, float aux_a, float aux_b)
 { u8 volume_table = (u8)volume_table_wide; /* skies: narrowed on entry, as on PowerPC */
     SalVolumeInfo volume_info;
     u16 left;

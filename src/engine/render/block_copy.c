@@ -3,7 +3,7 @@
  *
  * The functions are in retail address order (0x802AC694 to 0x802AC730) and still
  * carry their address names. A comment that begins "Override for" says what the port
- * changed from the decomp's source (docs/override-changes.md).
+ * changed from the decomp's source.
  */
 
 typedef signed int s32;
@@ -19,7 +19,7 @@ extern void *memset(void *dst, int value, u32 count);
  * Override for src/matching/fn_802AC694.c (32-byte cache-block copy), whole-function
  * asm, written from its C reference and replacement boundary in
  * the decompiled source.
- * porting rules: "Assembly-owned replacement boundaries" (see docs/override-changes.md).
+ * porting rules: "Assembly-owned replacement boundaries".
  *
  * Copies `blocks` 32-byte blocks from `source` to `destination`, unless the count is
  * not positive as a signed value (retail tests it signed, though callers pass a u32)

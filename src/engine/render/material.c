@@ -12,7 +12,7 @@
  *
  * The functions are in retail address order (0x8029CE6C to 0x8029DA24) and still
  * carry their address names. A comment that begins "Override for" says what the port
- * changed from the decomp's source (docs/override-changes.md).
+ * changed from the decomp's source.
  */
 
 #include "guest.h"
@@ -73,7 +73,7 @@ extern void fn_8025008C(void *, u32, u32, float, float, float, u8, u8, u32);
 extern void fn_802504A4(void *, u32);
 extern void fn_802504F8(void *, void *, u32, u16);
 extern void fn_80250540(void *, u32);
-extern void fn_80251A58(u16 blend_type, u16 arg1, u16 arg2, u16 logic_op);
+extern void fn_80251A58(int blend_type, int arg1, int arg2, int logic_op);
 extern void render_set_texture_filter(int value_wide);
 extern s32 render_texture_format_and_size(TextureImage *state, u32 width, u32 height, u32 flags);
 extern void render_texture_init_gx_object(TextureImage *texture, u32 unit);
@@ -151,7 +151,7 @@ void material_bind_default_texture(void) {
  * render_texture_init_gx_object reads it as the 0x40-byte texture of a cache slot, so its image word at
  * +0x1C holds a guest address (guest.h); a host pointer would sit at +0x20, over the
  * GX object.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * With no image it sets up a 128x128 format-14 texture over the built-in image
@@ -187,7 +187,7 @@ void material_set_uses_default_texture(int value) {
  * its slot texture_lod_hook are a function pointer, as its caller model_draw_install_default_config and its
  * reader material_bind_list_texture declare them; the decomp declares both int, which stored only
  * the low 32 bits of the host address into the slot.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Stores the hook material_bind_list_texture calls with a texture's LOD bits.
  */
@@ -219,7 +219,7 @@ void material_apply_blend_chunk(u32 value) {
 
     render_state_current.source_factor = selected0;
     render_state_current.destination_factor = selected1;
-    fn_80251A58(render_state_current.blend_type, selected0, selected1,
+    fn_80251A58(render_state_current.blend_type, (u16)selected0, (u16)selected1,
                 render_state_current.logic_op);
 }
 
@@ -234,7 +234,7 @@ void material_apply_blend_chunk(u32 value) {
  * indexed at retail sizes), so their pointer words and the texture's image word hold
  * guest addresses (guest.h). The render state render_state_current keeps its retail 0x50
  * bytes (config/data_layouts.json).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Resolves list entry `index & 0x1FFF` to its cache record and slot. Flags 0x2000 /
@@ -466,7 +466,7 @@ void material_apply_material_chunk(u32 flags, s16 *values, u8 *out0, u8 *out1, u
     selected1 = *(u32 *)((char *)table + __rlwinm(selector, 26, 27, 29));
     render_state_current.source_factor = selected0;
     render_state_current.destination_factor = selected1;
-    fn_80251A58(render_state_current.blend_type, selected0, selected1,
+    fn_80251A58(render_state_current.blend_type, (u16)selected0, (u16)selected1,
                 render_state_current.logic_op);
 }
 

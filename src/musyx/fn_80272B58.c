@@ -4,7 +4,7 @@
  * order at load, src/formats/musyx_data.c). Retail declares the entry's address
  * field `void *`, which makes an entry 0x28 bytes on a 64-bit host; the field holds
  * the sample's ARAM address, so it is a u32 here and entries keep their disc size.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  */
 
 #include "musyx_synth_voice_types.h"

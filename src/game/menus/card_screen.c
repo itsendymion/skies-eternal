@@ -141,7 +141,7 @@ void card_screen_place_shared_windows(void);
  * task.h) whose payload is slot 0 at host +0x28, and the menu root field_menu_root's slot 0
  * (its holder block of one host pointer) is there too, not at the raw +0x24 the decomp
  * reads.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Steps state word +0x32C: state 0 activates the screen's nodes (payload mode 1; node 0x1B
@@ -291,7 +291,7 @@ int card_screen_state_step(void)
  * layout, so the kind's record at +0xBC is a guest address (the decomp's 8-byte load read
  * past the block's retail +0xBC word). The node and menu root views already read slot 0 at
  * host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Shows the selected card's text (crew_member_description of the card id at +0x10 of node
@@ -389,7 +389,7 @@ int card_screen_input_step(void)
  * a guest address read through HOST() (the pointer-array view read 8-byte words); the
  * 0xC0-byte node payload keeps its retail layout, so the kind's record at +0xBC is a
  * guest address read through HOST() (an 8-byte pointer there reads past the block).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * A five-step task on the menu state's +0x70: opens the member window page (member_window_page_animate
@@ -492,7 +492,7 @@ void member_window_page_task(void)
  * 8-byte words); the 0xC0-byte node payload keeps its retail layout, so the panel record
  * at +0xBC is a guest address read through HOST() (the view's 8-byte pointer landed at
  * host +0xC0, past the block).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Mode 0 resets and opens the four member windows (nodes 0x85/0x83 always, 0x86/0x84
@@ -609,7 +609,7 @@ void member_window_page_animate(int member_wide, int mode_wide)
  * guest address read through HOST() (an 8-byte pointer there reads past the block). The
  * member index at state +0x44 is read as the s32 that crew_role_shown_member and crew_role_off_duty_member take
  * (the decomp read an 8-byte pointer there).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Resets the list state from node 0x82's record (mode 1 or 3 from its mask and the
@@ -672,7 +672,7 @@ void card_screen_open_list_page(void)
  * +0x28, not raw +0x24; the 0xC0-byte node payload keeps its retail layout, so the
  * kind's record at +0xBC is a guest address read through HOST() (an 8-byte pointer there
  * reads past the block).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Clears an 11 x 2 table of selectors to -1, fills each row from flag_40f_test and
@@ -722,7 +722,7 @@ void card_screen_fill_skill_table(void)
  * so the node word at each retail offset is a guest address read through HOST() (the raw
  * view read 8-byte pointers there); a node is a host task (task.h), whose payload is
  * slot 0 at host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Starts the transitions (panel_record_start_two_axis, panel_record_set_animation_state) of the box records (payload +0x08)
@@ -782,7 +782,7 @@ void card_screen_start_resource_transitions(void)
  * +0x28, not raw +0x24; the 0xC0-byte node payload keeps its retail layout, so the
  * kind's record at +0xBC is a guest address read through HOST() (an 8-byte pointer there
  * reads past the block).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Resets and starts the transitions of the box records (payload +0x08) of the screen's
@@ -850,7 +850,7 @@ void card_screen_start_sibling_transitions(void)
  * at each retail offset is a guest address read through HOST() (the raw view read 8-byte
  * pointers there); a node is a host task (task.h), whose payload is slot 0 at host
  * +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Publishes paired start/end positions (panel_record_set_target, panel_record_set_position) to the box records

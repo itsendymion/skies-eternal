@@ -152,7 +152,7 @@ void box_corners_sort_twin(Vec3f *records)
  * Departure from the decomp: the model file keeps its retail layout: an object's model,
  * child and sibling and a model's vertex and polygon lists are guest addresses
  * (model_chunk_apply_pof0), read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Counts the parent's children whose model has eight positions (eight vertices, or

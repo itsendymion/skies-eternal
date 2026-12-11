@@ -4,7 +4,7 @@
  * Retail takes a byte pointer and reads them at +0x122 and +0x123; the voice comes from
  * the synth voice array lbl_80347CB0, which has the host layout (midiSet +0x19E,
  * section +0x19F).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Returns the tick rate for the voice's section from the per-MIDI-set tick table
  * lbl_8032B148 (9 sets of 16 sections), using row 8 when the voice has no MIDI set

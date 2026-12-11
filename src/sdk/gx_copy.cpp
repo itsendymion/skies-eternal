@@ -36,11 +36,13 @@
 
 #include "../../extern/aurora/lib/dolphin/vi/vi_internal.hpp"
 #include "../../extern/aurora/lib/gfx/texture.hpp"
+#include "../../extern/aurora/lib/gx/fifo.hpp"
 #include "../../extern/aurora/lib/gx/gx.hpp"
 
 extern "C" {
 #include "platform.h"
 void skies_gx_end(void); /* src/sdk/gx_draw.c */
+int skies_gx_copy_drawn(const void *dest); /* src/sdk/gx_objects.c */
 }
 
 #define MODULE "skies::gx"
@@ -63,7 +65,7 @@ struct Blit {
     float width, height; /* the area drawn, in target pixels, from the top-left corner */
 };
 
-constexpr uint32_t Slots = 8;
+constexpr uint32_t Slots = 32; /* --fps draws each copy again for every picture */
 std::mutex slot_mutex;
 /* The destination's RAM texels as a texture, kept while they are unchanged. */
 struct Backdrop {
@@ -252,6 +254,81 @@ wgpu::TextureView backdrop_view(const void *dest) {
     return backdrop.handle ? backdrop.handle->sampleTextureView : nullptr;
 }
 
+/* A padded copy, as a replay needs it to draw it again (aurora_replay_mark). */
+struct Pad {
+    float rect[8];  /* the Rect uniform: the copied rectangle, and whether its alpha is opaque */
+    float width, height; /* the area it covers, in target pixels */
+    uint32_t target_width, target_height;
+    uint32_t back; /* kept_backs: the destination's own texels */
+};
+static_assert(sizeof(Pad) <= 256, "aurora_replay_mark copies at most 256 bytes");
+
+/* The backdrops of the tick's copies, for its replays. Game thread. */
+constexpr uint32_t KeptBacks = 8;
+wgpu::TextureView kept_backs[KeptBacks];
+uint32_t next_back;
+wgpu::TextureView snapshot_again_view; /* the EFB before the copy, of the replay being drawn */
+
+/* Opens the offscreen target and draws the destination's texels and the copied rectangle
+ * over their corner; the caller (or, in a replay, the stream) copies it out and ends the pass. */
+bool draw_pad(const Pad &pad, const wgpu::TextureView &snapshot, const wgpu::TextureView &back_view) {
+    Blit blit{
+        .uniforms = aurora::gfx::push_uniform(reinterpret_cast<const uint8_t *>(pad.rect), sizeof(pad.rect)),
+        .width = pad.width,
+        .height = pad.height,
+    };
+    /* The rest of the destination keeps the alpha its texels have in RAM. */
+    static const float whole[8] = {0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+    Blit back{
+        .uniforms = aurora::gfx::push_uniform(reinterpret_cast<const uint8_t *>(whole), sizeof(whole)),
+        .width = float(pad.target_width),
+        .height = float(pad.target_height),
+    };
+    {
+        std::lock_guard lock(slot_mutex);
+        back.slot = next_slot++ % Slots;
+        slot_views[back.slot] = back_view;
+        blit.slot = next_slot++ % Slots;
+        slot_views[blit.slot] = snapshot;
+    }
+    if (!aurora::gfx::create_pass(pad.target_width, pad.target_height)) {
+        return false;
+    }
+    if (back_view) {
+        aurora::gfx::push_custom_draw(draw_type, &back, sizeof(back));
+    }
+    aurora::gfx::push_custom_draw(draw_type, &blit, sizeof(blit));
+    return true;
+}
+
+/*
+ * snapshot_again, pad_again (port; aurora_replay_mark callbacks, src/features/graphics/frame_rate.c).
+ * Game: none; a padded copy in a picture replayed between ticks under --fps.
+ * In: pad_again: the tick's Pad.
+ * Out: none.
+ * Side effects: run inside aurora_replay_draw_at (game thread) where the tick's copy ran:
+ *   the first snapshots the replay's own EFB before the stream's copy clears it, the second
+ *   opens the offscreen pass and draws into it. The GX commands around them (aurora's copy
+ *   and clear, the copy out of the pass and its end) are in the stream.
+ * Confirmed: Mac runs of the diving suit in Mt. Kazai (session 36, ticks 1960 to 2420).
+ */
+void snapshot_again(const void *, size_t) {
+    aurora::gfx::ResolvedTargets snapshot;
+    snapshot_again_view = nullptr;
+    if (aurora::gfx::resolve_pass({.color = true}, snapshot)) {
+        snapshot_again_view = snapshot.color;
+    }
+}
+
+void pad_again(const void *data, size_t) {
+    Pad pad;
+    memcpy(&pad, data, sizeof(pad));
+    if (snapshot_again_view) { /* else the stream's end of the pass stops the replay */
+        draw_pad(pad, snapshot_again_view, kept_backs[pad.back]);
+        snapshot_again_view = nullptr;
+    }
+}
+
 /* The copy's size in destination texels: the source cut at the EFB's edge. */
 void copied_size(uint32_t fb_width, uint32_t fb_height, uint32_t *width, uint32_t *height) {
     const uint32_t right = std::min<uint32_t>(uint32_t(state.left) + state.width, fb_width);
@@ -284,8 +361,16 @@ extern "C" void fn_8024EA04(int width, int height, GXTexFmt format, int mipmap) 
 
 /* GXCopyTex for the adapter in gx_objects.c: copies as the console does when the
  * copied pixels do not fill the destination; otherwise returns 0 and leaves the copy
- * to aurora. It draws through the renderer directly, outside the GX stream, so under
- * --fps the tick it copies in is shown as it is, not replayed (aurora_replay_skip_tick). */
+ * to aurora. It draws through the renderer directly, outside the GX stream, so it marks
+ * its two places in the stream (aurora_replay_mark) and --fps's replays draw it again.
+ * The underwater ripple of the diving suit's halls (screen_transition_wave_draw) copies the
+ * frame so every tick, the battle-start swirl (screen_transition_swirl) once. A copy onto a
+ * texture the tick has already drawn from feeds each picture into the next (the swirl without
+ * its second texture): every replay would feed it once more, so that tick is shown as it is
+ * (aurora_replay_skip_tick). So is the tick that makes aurora's texture for the copy: after a
+ * tick's replays aurora goes back to the state its hidden frame ended in, whose new texture
+ * only that frame, never drawn, copied into. The swirl copies once and draws the copy for
+ * the ticks after, and all of them were black. */
 extern "C" int skies_gx_copy_short(void *dest, GXBool clear) {
     const auto [fb_width, fb_height] = aurora::vi::configured_fb_size();
     uint32_t width, height;
@@ -300,10 +385,9 @@ extern "C" int skies_gx_copy_short(void *dest, GXBool clear) {
         return 0;
     }
 
-    /* The snapshot, the offscreen pass and its draws are made here, outside the GX
-     * stream: under --fps a replay of this tick would decode the copies and the pass's
-     * end without them, so the tick is shown as it is. */
-    aurora_replay_skip_tick();
+    const auto &gx_state = aurora::gx::g_gxState;
+    aurora_replay_mark(snapshot_again, nullptr, 0); /* decodes what came before, so the count is current */
+    const size_t copies_before = gx_state.copyTextureCache.size();
     aurora::gfx::ResolvedTargets snapshot;
     if (!aurora::gfx::resolve_pass({.color = true}, snapshot) || !snapshot.color) {
         skies_log(SKIES_LOG_ERROR, MODULE, "GXCopyTex(%p): could not snapshot the EFB", dest);
@@ -320,7 +404,6 @@ extern "C" int skies_gx_copy_short(void *dest, GXBool clear) {
     const uint32_t target_height = std::max<uint32_t>(uint32_t(std::lround(state.dst_height * scale_y)), 1);
     /* The copied rectangle, and whether its alpha is opaque: a copy from an EFB without
      * alpha (RGB8, as the game sets it) gives every copied texel full alpha. */
-    const auto &gx_state = aurora::gx::g_gxState;
     const float rect[8] = {
         float(state.left) / float(fb_width),
         float(state.top) / float(fb_height),
@@ -328,35 +411,19 @@ extern "C" int skies_gx_copy_short(void *dest, GXBool clear) {
         float(state.top + height) / float(fb_height),
         aurora::gx::efb_has_alpha(gx_state.pixelFmt) ? 0.0f : 1.0f, 0.0f, 0.0f, 0.0f,
     };
-    Blit blit{
-        .uniforms = aurora::gfx::push_uniform(reinterpret_cast<const uint8_t *>(rect), sizeof(rect)),
+    Pad pad{
         .width = float(width) * scale_x,
         .height = float(height) * scale_y,
+        .target_width = target_width,
+        .target_height = target_height,
+        .back = next_back++ % KeptBacks,
     };
-
-    /* The rest of the destination keeps the alpha its texels have in RAM. */
-    static const float whole[8] = {0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f};
-    Blit back{
-        .uniforms = aurora::gfx::push_uniform(reinterpret_cast<const uint8_t *>(whole), sizeof(whole)),
-        .width = float(target_width),
-        .height = float(target_height),
-    };
-    wgpu::TextureView back_view = backdrop_view(dest);
-    {
-        std::lock_guard lock(slot_mutex);
-        back.slot = next_slot++ % Slots;
-        slot_views[back.slot] = back_view;
-        blit.slot = next_slot++ % Slots;
-        slot_views[blit.slot] = snapshot.color;
-    }
-
-    if (!aurora::gfx::create_pass(target_width, target_height)) {
+    memcpy(pad.rect, rect, sizeof(rect));
+    kept_backs[pad.back] = backdrop_view(dest);
+    aurora_replay_mark(pad_again, &pad, sizeof(pad));
+    if (!draw_pad(pad, snapshot.color, kept_backs[pad.back])) {
         return 1;
     }
-    if (back_view) {
-        aurora::gfx::push_custom_draw(draw_type, &back, sizeof(back));
-    }
-    aurora::gfx::push_custom_draw(draw_type, &blit, sizeof(blit));
     /* In the offscreen pass GX's logical size is the target's own. */
     GXSetTexCopySrc(0, 0, u16(target_width), u16(target_height));
     GXSetTexCopyDst(u16(target_width), u16(target_height), state.format, GX_FALSE);
@@ -372,5 +439,9 @@ extern "C" int skies_gx_copy_short(void *dest, GXBool clear) {
     GXRestoreFrameBuffer();
     GXSetTexCopySrc(state.left, state.top, state.width, state.height);
     GXSetTexCopyDst(state.dst_width, state.dst_height, state.format, state.mipmap);
+    aurora::gx::fifo::drain(); /* so a texture either copy made is counted */
+    if (skies_gx_copy_drawn(dest) || gx_state.copyTextureCache.size() != copies_before) {
+        aurora_replay_skip_tick();
+    }
     return 1;
 }

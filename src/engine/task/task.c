@@ -8,7 +8,7 @@
  * The functions are in retail address order (0x80226060 to 0x80226AE8) and still carry
  * their address names and the types each was recovered with; the header comments that
  * begin "Override for" say what the port changed from the decomp's source
- * (docs/override-changes.md).
+ * (the development notes).
  */
 
 #include "task.h"
@@ -111,7 +111,7 @@ void task_call_callback(TaskCallCallbackObject *object) {
  * the scheduler root task_scheduler_root is SkiesTaskRoot (task.h): the decomp's words at
  * retail +0x08/+0x0C/+0x23 are the sentinel task's callback, next link and depth
  * byte, which the host header keeps at other offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * Clears the sentinel, lifts the index limit, creates the root tasks of the
@@ -138,7 +138,7 @@ void task_reset_scheduler(void)
  * root task_scheduler_root is SkiesTaskRoot: retail word 4 (current) is current_08, and the
  * root's retail +0x08/+0x0C/+0x23 are the sentinel's callback, next link and depth.
  * The task is allocated at the host header size.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * Clears the sentinel, lifts the index limit, creates the root tasks of the
@@ -365,7 +365,7 @@ void task_alternate_root_layers_2_to_4(void* value) {
  * Override for src/matching/fn_80226354.c (is a task still linked?): the scheduler
  * root task_scheduler_root is SkiesTaskRoot (task.h) and tasks link through the host
  * header's next_58, not a {value, next} pair at the sentinel's retail +0x08.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * Returns target if it is still linked in the scheduler task list (walked from the
@@ -391,7 +391,7 @@ void *task_is_linked(void *target) {
  * Override for src/matching/fn_8022638C.c (create the root tasks of a callback
  * table): the task header is the host SkiesTask (task.h), allocated at its host size,
  * and the sentinel is task_scheduler_root.sentinel_10 (SkiesTaskRoot), not retail +0x08.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * Creates one root task per entry of a null-terminated callback table, linked after
@@ -433,7 +433,7 @@ void task_create_roots(void** callbacks) {
  * size word (retail +0x10), index (+0x14) and the six owned allocations (+0x24) are
  * size, index and slots.
  * Port rule: preserve retail ABI and data assumptions; "Recovered 2026-09-27
- * (batch 11)" (task_run_scheduler_pass's children of a killed task) (see docs/override-changes.md);
+ * (batch 11)" (task_run_scheduler_pass's children of a killed task);
  * Decision 0008 and Decision 0009 (task header).
  *
  * Killing a task neither kills nor detaches its children, so retail's later visit to
@@ -584,7 +584,7 @@ void task_run_scheduler_pass(void) {
  * Override for src/matching/fn_80226670.c (create a payload-less task after the
  * scheduler anchor): the task header is the host SkiesTask (task.h), allocated at its
  * host size, and the anchor is task_scheduler_root.anchor_00 (SkiesTaskRoot).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * Creates a child of parent linked after the scheduler anchor, which then points at
@@ -636,7 +636,7 @@ SkiesTask *task_create_at_head(SkiesTask *parent, void *callback) {
  * task_scheduler_root.current_08 (SkiesTaskRoot). The task is allocated as the host header
  * plus twice the payload size: the payload starts at host +0x80 and some small payload
  * kinds have host views larger than their retail size. size_60 keeps the retail size.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * Creates a child task with `size` payload bytes, linked right after parent; if
@@ -685,7 +685,7 @@ SkiesTask *task_create_payload_after_parent(SkiesTask *parent, void *callback, s
  * Override for src/matching/fn_802267AC.c (create a payload-less task after its
  * parent): the task header is the host SkiesTask (task.h), allocated at its host
  * size, and the current-task word is task_scheduler_root.current_08 (SkiesTaskRoot).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * Creates a child task linked right after parent; if parent is the current task,
@@ -735,7 +735,7 @@ SkiesTask *task_create_after_parent(SkiesTask *parent, void *callback) {
  * task_scheduler_root.current_08 (SkiesTaskRoot). The task is allocated as the host header
  * plus twice the payload size: the payload starts at host +0x80 and some small payload
  * kinds have host views larger than their retail size. size_60 keeps the retail size.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * Creates a child task with `size` payload bytes, linked after the current task
@@ -787,7 +787,7 @@ SkiesTask *task_create_payload_after_current(SkiesTask *parent, void *callback, 
  * Override for src/matching/fn_802268E8.c (create a payload-less task after the
  * current task): the task header is the host SkiesTask (task.h), allocated at its
  * host size, and the current-task word is task_scheduler_root.current_08 (SkiesTaskRoot).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * Creates a child task linked after the current task and makes it current.
@@ -934,7 +934,7 @@ void task_run_deferred_queue(void) {
  * Override for src/matching/fn_80226AE8.c (queue a task by priority): the task header
  * is the host SkiesTask (task.h): the decomp's `u8 pad_08[0x18]` after two 8-byte
  * pointers put the priority at host +0x28, past its retail +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * Inserts a task into the deferred queue task_deferred_queue in ascending order of priority

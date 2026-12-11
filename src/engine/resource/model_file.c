@@ -134,7 +134,7 @@ void* model_file_load_and_relocate(void* source);
  * returned as one. The decomp's void * member would read the 8 bytes at +8 on the
  * host, and a pointer return would not compare equal to (void *)-1 for the 32-bit
  * -1. Prototype change: ground_pool_register (overridden) declares it u32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Looks the chunk's tag up in model_chunk_kinds and returns the word at +4 whether the
@@ -198,7 +198,7 @@ s32 model_file_chunk_kind_and_word4(ChunkTag* object) {
  * Offsets are signed, as retail's 32-bit address arithmetic treats them. The "resolved"
  * mark rewrites the tag's first character, which is the host word's high byte. The
  * relocation callees take the addresses as pointers instead of u32s.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; plan section 5.3.
  *
  * Looks the tag up in model_chunk_kinds (eight tags with their kinds). Kind 4 ("GOBJ")
@@ -304,7 +304,7 @@ s32 model_file_chunk_kind(ChunkTag* object) {
  * address (guest.h) instead of `x + (u32)base`; model_data.h has put the words read
  * here into host byte order. Field-relative offsets are signed, as retail's 32-bit
  * address arithmetic treats them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; plan section 5.3.
  *
  * A non-zero primary offset (+0x00, from the tables) becomes the address of the
@@ -360,7 +360,7 @@ void model_file_relocate_packed_tables(PackedTables *tables) {
  * (guest.h) instead of `x + (u32)&x`; model_data.h has put the words read here into
  * host byte order. Offsets are signed, as retail's 32-bit address arithmetic treats
  * them, and the recursion follows host pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; plan section 5.3.
  *
  * A non-zero `data` word at +0x00 becomes the address block + data, and a non-zero
@@ -399,7 +399,7 @@ void model_file_relocate_block_tree(RelocationBlock *block)
  * address (guest.h) instead of `x + (u32)&x`; model_data.h has put the words read
  * here into host byte order. Offsets are signed, as retail's 32-bit address
  * arithmetic treats them, and the recursion follows host pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; plan section 5.3.
  *
  * The data word at +4 is relative to the block; its target's second word becomes
@@ -450,7 +450,7 @@ void model_file_relocate_linked_tree(LinkedBlock *block)
  * (guest.h). The base arrives as the model file's host address instead of a u32; the
  * model relocation model_load_relocate_mld passes it so, and has already put the record's +0x20
  * offset that locates this list into host order.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; plan section 5.3.
  *
  * A list without entries is left as it is (its count still converted). Otherwise the

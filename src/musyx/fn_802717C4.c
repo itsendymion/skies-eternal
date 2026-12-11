@@ -3,7 +3,7 @@
  * stream table as host StreamInfo entries (src/game/include/musyx_stream.h). Retail views
  * streamInfo (lbl_8032C730) as 0x64-byte entries with the voice at +0x4C; the table
  * has the host layout (0x70-byte entries, voice at +0x54).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Under the audio lock, stops stream `key` and each stream chained after it
  * (nextStreamHandle): a starting or playing stream has its voice stopped

@@ -63,7 +63,7 @@ extern u32 sprite_rect_second_colour;
 extern u32 sprite_rect_colour;
 extern void *sprite_rect_blend;
 
-extern void fn_8024E478(u8 primitive, u8 format, u16 count);
+extern void fn_8024E478(int primitive, int format, u16 count);
 extern void fn_8024E5F0(int width, int tex_offsets);
 extern void fn_8024F9A8(int channel, GXColor color);
 extern void primitive_apply_pipeline_preset(s32 preset, s32 enabled);

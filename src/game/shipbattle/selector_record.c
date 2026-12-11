@@ -109,7 +109,9 @@ extern u32 lbl_80346EC8;
 extern s32 ship_route_entry_index;
 
 extern void route_task_release(Task *);
-extern void ship_spec_value_match_flag(FieldActor *, Object *, Task *);
+/* skies: the definition takes an unused float first and no task, so this passes 0.0f and drops the task: Windows x64
+   numbers argument registers by position, and the route and object must arrive second and third */
+extern void ship_spec_value_match_flag(f32 unused, FieldActor *, Object *);
 extern void ship_selector_event_probe_and_toggle(FieldActor *, Object *);
 extern void ship_selector_event_apply_mode(FieldActor *, Object *);
 extern void ship_selector_draw_actor(FieldActor *, Slot *);
@@ -152,7 +154,7 @@ void ship_route_slot_task(Task *task);
  * builds (object, transform, motion, effect: host pointers), so the motion the decomp
  * reads at +0x08 is its third host pointer.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md); Decision 0009 (actor layout).
+ * the development notes); Decision 0009 (actor layout).
  *
  * Caches the first non-zero sample (ship_path_sample_forward) in the record, clears the motion's
  * first word, then applies the record's mode 0x18/0x19/0x1B/0x1D to its base selection
@@ -334,7 +336,7 @@ void ship_route_slot_task(Task *task)
         ship_path_sample_forward(&route->position, 1, 0.0f);
         ship_selector_dispatch_updates(route, destination, object);
         ship_selector_update(route, slot);
-        ship_spec_value_match_flag(route, object, task);
+        ship_spec_value_match_flag(0.0f, route, object);
         matrix_transform_copy_to_object(route, destination, object->kind04);
         object->field34 = 0;
         if (transform->countdownA70 != 0)

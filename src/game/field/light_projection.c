@@ -348,7 +348,7 @@ void ambience_handler_none(void);
  * key table slot +0x260. The command payload (16 words in the record's parameter list,
  * model_data.c) is words only, which the conversion leaves where the decomp reads them.
  * The handlers take object_commands_dispatch's four arguments (owner, object, payload, length).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Both reuse the record at +0x25C or build one from the object's normalized model
@@ -453,7 +453,7 @@ int effect_cmd_vertex_second_projection(void *unused, u8 *object, EffectCmdVerte
  * retail layout, so its model root (+0xE4) and per-kind work (+0x25C) slots hold guest
  * addresses (guest.h): the model is read through HOST(), the new record (a heap block
  * from vertex_set_build) is stored with GUEST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Builds the record from the object's normalized model (model_chunk_skip_known_header, vertex_set_build);
@@ -529,7 +529,7 @@ void light_effect_record_create(u8 *object)
  * per-kind record (+0x25C) and key tables (+0x260, +0x264) hold guest addresses
  * (guest.h), read through HOST(); the record and tables keep the decomp's view. The
  * task has the host header (task.h): state at +0x19, slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Creates the record on the first pass (light_effect_record_create) unless object_commands_dispatch handles the
@@ -650,7 +650,7 @@ void light_effect_task(LightEffectTaskTask *task)
  * attachment is the collision volume list collision_list_build_attach attaches, whose header keeps its
  * retail layout, so its position pointer (+0x18) is a guest address too. The task has
  * the host header (task.h): state at +0x19, slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * With a parameter count of at least 0xD follows the switch record named by word 8
@@ -784,7 +784,7 @@ void sliding_object_task(SlidingObjectTaskTask *task)
  * volume list header keeps its retail layout (collision_list_build_attach), so the callback word at
  * +0x00 gets route_callback_bit14's guest address (its retail address) where the decomp cast
  * the host pointer to u32. The task has the host header (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Advances through states 0 to 3: installs route_callback_bit14 when the route data is ready
@@ -874,7 +874,7 @@ int route_callback_bit14(void *arg0, u8 *arg1) {
  * ambient map byte that retail read at byte (index ^ 3) of its big-endian word is now
  * taken from the word's bits (index & 3) * 8. The four sound tables are extern (the
  * shared-state transform); the matching-only table accessor is dropped.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * On the first pass allocates the state, silences the nine channels, resets the tables

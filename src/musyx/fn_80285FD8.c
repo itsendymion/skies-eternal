@@ -2,7 +2,7 @@
  * Override for src/matching/fn_80285FD8.c (MusyX high-quality reverb, one channel),
  * whole-function asm, written from its C reference. The
  * work area is the host ReverbHiWork (musyx_aux.h). porting rules: "Assembly-owned
- * replacement boundaries"; the reverb pre-delay defect entry (see docs/override-changes.md).
+ * replacement boundaries"; the reverb pre-delay defect entry.
  *
  * Processes the 160 signed 32-bit samples of `channel` (0..2) in place through three
  * comb filters and three all-pass filters (lines 3 * channel .. + 2) with a low-pass

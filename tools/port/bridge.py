@@ -76,6 +76,10 @@ def clang_functions(source: str, args: list[str], clang: str) -> dict[str, dict]
             "params": params,
             "narrow": [p["type"].get("desugaredQualType", p["type"]["qualType"]).replace("const ", "").strip()
                        in NARROW_INTEGERS for p in parameters],
+            # A bool parameter: converting an int to bool tests all 32 bits, so the wrapper
+            # narrows to the byte the SDK's GXBool (u8) kept first.
+            "boolean": [p["type"].get("desugaredQualType", p["type"]["qualType"]).replace("const ", "").strip()
+                        in ("_Bool", "bool") for p in parameters],
             "variadic": qual.rstrip().endswith("...)"),
         }
     return functions
@@ -173,7 +177,9 @@ def render(wrappers: list[dict], adapters: list[dict]) -> str:
             continue
         widened = entry.get("narrow") or [False] * len(params)
         decl = ", ".join(declarator("int" if wide else q, n) for q, n, wide in zip(params, names, widened)) or "void"
-        arguments = [f"({q}){n}" if wide else n for q, n, wide in zip(params, names, widened)]
+        boolean = entry.get("boolean") or [False] * len(params)
+        arguments = [(f"({q})(u8){n}" if flag else f"({q}){n}") if wide else n
+                     for q, n, wide, flag in zip(params, names, widened, boolean)]
         close = (["    GXEnd();"] if entry["name"].startswith("GX") and not VERTEX_CALLS.match(entry["name"])
                  else [])
         lines += [f"/* {entry['name']} */",

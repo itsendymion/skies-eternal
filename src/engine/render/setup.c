@@ -17,7 +17,7 @@
  *
  * The functions are in retail address order (0x8029681C to 0x80297504) and still carry
  * their address names. A comment that begins "Override for" says what the port changed
- * from the decomp's source (docs/override-changes.md).
+ * from the decomp's source.
  */
 
 #include "guest.h"
@@ -90,7 +90,7 @@ extern void fn_80238FE8(Mtx, float, float, float);
 extern void fn_80239270(Mtx44, float, float, float, float, float, float);
 extern void fn_8023930C(Mtx44, float, float, float, float, float, float);
 extern s32 fn_8023F704(void);
-extern void fn_8024E478(u8 primitive, u8 format, u16 count);
+extern void fn_8024E478(int primitive, int format, u16 count);
 extern void fn_8024E638(u32 pointSize, u32 texOffset);
 extern void fn_8024E680(s32 a, s32 b, s32 c);
 extern void fn_8024EEE8(GXColor clear_color, u32 clear_depth);
@@ -156,7 +156,7 @@ void primitive_end_points(void) {
  * passed the pointer, so the colour came from the pointer's low bits. The colour is
  * passed by value.
  * Port rule: preserve retail ABI and data assumptions; "Packed color conversion
- * and equality contracts" (see docs/override-changes.md).
+ * and equality contracts".
  */
 
 /*
@@ -243,7 +243,7 @@ void primitive_end_textured_points(void) {
  * value; material_colour keeps them in memory order, as retail.
  * Port rule: preserve retail ABI and data assumptions; "Packed renderer color:
  * primitive_begin_textured_points"; "Packed color conversion and equality contracts" (see
- * docs/override-changes.md).
+ * the development notes).
  */
 
 /*
@@ -434,7 +434,7 @@ void render_note_frame_start(void) {
  * at +0x44 is 4 bytes; a host pointer there would move the bound key and palette
  * words past the object. The current list itself lives beside it as a host pointer
  * (texture_data.h), which is cleared with the word.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Resets the projection scales and clip distances, the draw counters and the render

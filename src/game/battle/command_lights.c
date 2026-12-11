@@ -525,7 +525,7 @@ extern void battle_match_dispatch_list_nodes(void *object, s32 arg1, s32 arg2, v
 extern void battle_match_dispatch_temporary_selectors(void *object, s32 arg1, s32 arg2, void *arg3);
 extern void battle_actors_clear_hidden_flag(s8 *indices, s8 mode, s32 count);
 extern void battle_characters_unfade_not_listed(s8 *indices);
-extern void battle_characters_set_fade_near_eye(s8 id, s32 value);
+extern void battle_characters_set_fade_near_eye(int id, s32 value);
 extern void battle_character_unfade(s16 id, s32 value);
 extern s32 battle_key_animation_step_two_stream(Animation *animation);
 extern void battle_camera_release_body(u8 kind, void *work);
@@ -552,7 +552,7 @@ extern s32 battle_model_reference_draw_with_motion(void *, s32, void *, void *, 
 extern int battle_command_task_abort_check(BattleCommandPointLightTaskEffectConfig *config, u8 *state);
 extern s32 battle_effect_render_context_init(void *, f32, s32, void *);
 extern s32 battle_effect_attachment_matrix_free(s32, void *, s16, void *);
-extern s32 battle_effect_attachment_matrix_create(s32, void *, s16, void *);
+extern s32 battle_effect_attachment_matrix_create(s32, void *, int, void *);
 extern s32 battle_trail_task_spawn_from_payload(void *);
 extern s32 battle_point_transform_optional(void *, void *, void *);
 extern int battle_descriptor_registry_release(void *task);
@@ -618,7 +618,7 @@ void battle_field_bootstrap_state_reset(void);
  * prototypes (battle_distance_3d takes two points; the decomp passes a third, ignored
  * argument once).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * Attaches a matrix to the actor (battle_effect_attachment_matrix_create). From the params' start frame copies
  * it, sets the hand's rotation, scale and position from the params and fetches its
@@ -911,7 +911,7 @@ finish:
  * addresses, and the same view of the actors' battle objects keeps their position
  * (+0x1C) and their state as the host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 marks the owner busy (flags 0x80000, 0x40000), fetches its action pair
  * (battle_actor_effective_mode) and clears the list of reached kinds. From the params' start frame
@@ -1038,7 +1038,7 @@ void battle_expanding_ring_task(BattleExpandingRingTaskNode *node)
  * battle_model_record_read_chunk_value stores as 32-bit words (+0x88, +0x8C) and the params (+0xC0) are
  * guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Unless the stage's flag 0x80 or lbl_803472F4 bit 30 is set (then it frees the
  * work), takes a reference on the params' resource (battle_mld_add_reference) and records it in
@@ -1097,15 +1097,15 @@ void battle_camera_path_effect_task(Node *task) {
             variant = 0;
         }
         streamIndex = variant * 2;
-        if (((s32 (*)(void *, void *, s16, s32))battle_model_record_read_chunk_value)(((BattleCameraPathEffectTaskOwner *)HOST(payload->owner))->resource, &work->animation.first, streamIndex, 0) == 0) {
+        if (((s32 (*)(void *, void *, int, s32))battle_model_record_read_chunk_value)(((BattleCameraPathEffectTaskOwner *)HOST(payload->owner))->resource, &work->animation.first, (s16)streamIndex, 0) == 0) {
             task->state = 250;
             return;
         }
         {
             /* skies: unprototyped battle_model_record_read_chunk_value() dropped */
 
-            if (((s32 (*)(void *, void *, s16, s32))battle_model_record_read_chunk_value)(((BattleCameraPathEffectTaskOwner *)HOST(payload->owner))->resource, &work->animation.second,
-                            (s16)streamIndex + 1, 0) == 0) {
+            if (((s32 (*)(void *, void *, int, s32))battle_model_record_read_chunk_value)(((BattleCameraPathEffectTaskOwner *)HOST(payload->owner))->resource, &work->animation.second,
+                            (s16)((s16)streamIndex + 1), 0) == 0) {
                 task->state = 250;
                 return;
             }
@@ -1260,7 +1260,7 @@ void battle_camera_path_effect_task(Node *task) {
  * (+0xEC, the resource entry's payload) are guest addresses, where the decomp's
  * view put a host pointer at +0xF0, past the allocation.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Takes MLD 1 and, from the params' start frame, drives stage light `index`
  * (+0x1C): light 0 is saved and claimed (flag 0x02000000 of battle_stage_state), a light
@@ -1568,7 +1568,7 @@ void battle_command_light_default_vector(Vec3f* vector) {
  * and battle_effect_attachment_matrix_free take a host `void **` for the matrix, so it passes through a host
  * local.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * From the params' start frame attaches a matrix to the owner (battle_effect_attachment_matrix_create), takes
  * point light `index` (+0x2C) over from its holder (battle_descriptor_registry_slot_init; it ends at once
@@ -1790,7 +1790,7 @@ prepare_control:
  * that moved every field after +0x04. The actors' battle object states are their
  * host pointers at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Takes MLD 1 and selects actors by the params' selector (the owner's partner, its
  * allies or enemies (battle_characters_on_opposite_sides), actors inside or outside the params' area
@@ -2041,7 +2041,7 @@ void battle_command_chara_fade_task(BattleCommandCharaFadeTaskTask *task)
  * view put host pointers that moved every field after +0x04. The actors' battle
  * objects keep retail offsets below +0x4C and their states at host +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * From the params' start frame places the owner (mode 1), its partner (battle_character_resolve_partner,
  * mode 2, params flag 0x4000) or both (mode 0) at the params' positions and
@@ -2194,7 +2194,7 @@ advance:
  * the resource entry's payload) are guest addresses, where the decomp's view put a
  * host pointer at +0x10, past the allocation.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * From the params' first start frame turns on the stage tint (flag 0x08000000 of
  * battle_stage_state +0x08, colour word 0xFF) and ramps its level (+0x1C) from the
@@ -2283,7 +2283,7 @@ void battle_command_stage_color_task(BattleCommandStageColorTaskTask *task)
  * they are followed or passed to the match calls, which take host pointers. The model
  * node is the host BattleResourceNode (battle_resource.h): its name (retail +0x0C) is
  * at host +0x10 and its resource table (retail +0x30) at host +0x38.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * State 0 claims the effect lock (battle_mld_add_reference) and flags the owner; state 1 waits for

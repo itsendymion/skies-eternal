@@ -39,7 +39,7 @@ extern void skies_god_rays_light_transformed(const void *matrix, const void *wor
  * Override for light_bank1_to_view_space (update the scene lights before a draw), which the decomp
  * has no source or C reference for; written from the retail instructions. 111 units
  * call it between a matrix push and light_bank2_to_view_space (plan section 5.1).
- * porting rules: "Assembly-owned replacement boundaries" (see docs/override-changes.md).
+ * porting rules: "Assembly-owned replacement boundaries".
  *
  * The light bank light_bank1 keeps its retail layout (it lives in the retail image):
  * LightBank above, the same record light_bank2_to_view_space has decomp source for, and this is that

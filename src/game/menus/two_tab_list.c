@@ -66,7 +66,7 @@ void two_tab_list_place_state0_records(void);
  * state's holder.
  * item_description_text returns the description text's guest address as a u32, as defined
  * (the decomp declared `void *`), passed to field_menu_set_help_text through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Dispatches the state word +0x320: states 0/1 run the setup and transition helpers, then
@@ -208,7 +208,7 @@ int two_tab_list_run(void)
  * at host +0x28 (SkiesTask, task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES(); the
  * menu root field_menu_root is a SkiesTask whose slot 0 (host +0x28) holds the page state's
  * holder.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Picks the tab's record (node 0x7A or 0x7F, by the page state's +0x24), places sprite
@@ -266,7 +266,7 @@ void two_tab_list_draw_arrows(void)
  * the page state's holder.
  * item_description_text returns the description text's guest address as a u32, as defined
  * (the decomp declared `void *`), passed to field_menu_set_help_text through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md) and
+ * Port rule: preserve retail ABI and data assumptions and
  * the two_tab_list_input entry of "Retail bugs the port must handle"; Decision 0008, Decision 0009
  * (task header) and Decision 0012.
  *
@@ -433,7 +433,7 @@ done:
  * at host +0x28 (SkiesTask, task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES(); the
  * menu root field_menu_root is a SkiesTask whose slot 0 (host +0x28) holds the page state's
  * holder.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Sets the state's row mask (+0x0C: 0x1F for tab 0, 7 for tab 1) and clears the cursor,
@@ -485,7 +485,7 @@ void two_tab_list_reset_state(void)
  * HOST(MENU_WORD()); a node's payload is its task's slot 0, at host +0x28 (SkiesTask,
  * task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES(); the menu root field_menu_root is
  * a SkiesTask whose slot 0 (host +0x28) holds the page state's holder.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Picks the tab's rows (nodes 0x7A..0x7E or 0x7F..0x81), configures each with mode -1 and y
@@ -548,7 +548,7 @@ void two_tab_list_slide_rows_out(void)
  * HOST(MENU_WORD()); a node's payload is its task's slot 0, at host +0x28 (SkiesTask,
  * task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES(); the menu root field_menu_root is
  * a SkiesTask whose slot 0 (host +0x28) holds the page state's holder.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Configures node 4, the configured slot's node 0x78 + slot, and nodes 0x6E/0x6F, then the
@@ -624,7 +624,7 @@ void two_tab_list_slide_rows_in(void)
  * HOST(MENU_WORD()); a node's payload is its task's slot 0, at host +0x28 (SkiesTask,
  * task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES(); the menu root field_menu_root is
  * a SkiesTask whose slot 0 (host +0x28) holds the page state's holder.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Configures node 4, the configured slot's node 0x78 + slot and nodes 0x6E/0x6F with their
@@ -697,7 +697,7 @@ void two_tab_list_slide_page_out(void)
  * HOST(MENU_WORD()); a node's payload is its task's slot 0, at host +0x28 (SkiesTask,
  * task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES(); the menu root field_menu_root is
  * a SkiesTask whose slot 0 (host +0x28) holds the page state's holder.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Configures node 4, the configured slot's node 0x78 + slot and nodes 0x6E/0x6F (selector
@@ -772,7 +772,7 @@ void two_tab_list_slide_page_in(void)
  * pointer-array view indexes by retail word (node id + 4) are guest addresses, read through
  * HOST(MENU_WORD()); a node's payload is its task's slot 0, at host +0x28 (SkiesTask,
  * task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Sends each record's coordinate pair through panel_record_set_target and panel_record_set_position: the node of
@@ -834,7 +834,7 @@ void two_tab_list_place_records(void)
  * - 4) is the node's guest address, read through HOST() where the decomp read an 8-byte
  * pointer at host +8k; a node's payload is its task's slot 0, at host +0x28 (SkiesTask,
  * task.h), where the decomp read raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Moves and anchors (panel_record_set_target then panel_record_set_position) the record of the selected member

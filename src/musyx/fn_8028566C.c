@@ -2,7 +2,7 @@
  * Override for src/matching/fn_8028566C.c (MusyX sndAuxCallbackUpdateSettingsReverbHI):
  * the reverb's work area is host storage keyed by the retail struct (musyx_aux.h),
  * since on a 64-bit host ReverbHiWork outgrows its 0x1C4 bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Sets tempDisableFX so the aux callback skips the reverb, rebuilds it from the six
  * parameters at +0x1C8, clears tempDisableFX and returns 1.

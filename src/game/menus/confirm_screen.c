@@ -53,7 +53,7 @@ void confirm_screen_setup_skill_table(void);
  * view read 8-byte pointers there); a node is a host task (task.h), whose payload is
  * slot 0 at host +0x28, not raw +0x24. The state words (+0x2FC, +0x328, +0x32C) are
  * scalars read in place.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Steps the state word at table +0x328: opens the screen (shows the nodes at +0x7C and
@@ -180,7 +180,7 @@ int confirm_screen_step(void)
  * Departure from the decomp: the screen table menu_screen_table keeps its retail layout (menu_payload.h), so node `id`
  * is the guest address at retail +0x10 + 4 * id, read through HOST() (the struct view
  * read 8-byte node words); node 0x66 is the struct's task_1A8 (retail +0x1A8).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Shows node 0x66's payload, then moves the record's selection (+0x04, previous in
@@ -237,7 +237,7 @@ done:
  * kind's record at +0xBC is a guest address read through HOST() (an 8-byte pointer there
  * reads past the block); the menu root field_menu_root is a host task (task.h), whose
  * holder is slot 0 at host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Fills the 11 x 2 selector table as card_screen_fill_skill_table does and hands it to skill_table_copy_pairs with

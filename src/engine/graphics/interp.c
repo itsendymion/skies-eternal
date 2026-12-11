@@ -287,7 +287,7 @@ void interp_set_free(void* allocation) {
  * 8 bytes at +0x18 and writes its high half over track 0's flags word. The readers
  * (interp_set_step, interp_track_value, interp_track_setup, interp_set_start) take the tracks at retail
  * +0x18 and the 0x5C stride, so the word holds a guest address here (guest.h).
- * Port rule: preserve retail ABI and data assumptions; Decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; Decision 0008.
  *
  * Allocates the set with arena_allocate_tracked, clears the header and the first count * 0x5C
  * bytes (from the header, as retail does), marks it active, points the tracks word at
@@ -314,7 +314,7 @@ InterpSetHeader *interp_set_create(s32 count) {
  * the word to a pointer, which on the host is not an address. It holds a guest
  * address (guest.h; the constructor interp_set_create's override stores it), so it is
  * read through HOST().
- * Port rule: preserve retail ABI and data assumptions; Decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; Decision 0008.
  *
  * Returns the current value (+0x08) of track `arg1` (0x5C-byte tracks) of the set,
  * with no bounds check.
@@ -343,7 +343,7 @@ float interp_track_value(int *interpolation, int arg1) {
  * run past the block. interp_track_setup stores the output word as a u32 and interp_set_start
  * and interp_track_value read the tracks at the 0x5C stride. Both words hold guest
  * addresses here (guest.h), read through HOST().
- * Port rule: preserve retail ABI and data assumptions; Decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; Decision 0008.
  *
  * Advances the set's progress by its step and steps each active track
  * (interp_track_step). Returns -1 when the set is already past its duration, 0 on the step
@@ -412,7 +412,7 @@ s32 interp_set_step(InterpSet *set) {
  * host moves every later field by 4 (delay, wave, angle) and grows the record to
  * 0x68 bytes, so the step would read and write the next track's fields. The word
  * holds a guest address here (guest.h), written through HOST().
- * Port rule: preserve retail ABI and data assumptions; Decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; Decision 0008.
  *
  * Advances the track's wave (angle, decay, amplitude, value), then, for a running
  * track, its base and, in mode 2, its two control points, interpolating the new
@@ -509,7 +509,7 @@ void interp_track_step(InterpTrack *track, f32 progress) {
  * upper half from track 0's flags word. It holds a guest address here (guest.h; the
  * constructor's override stores it), read through HOST(). The track's output word
  * (+0x0C) is already a u32 here.
- * Port rule: preserve retail ABI and data assumptions; Decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; Decision 0008.
  *
  * Fills track `index`: marks it active and stores its mode, value, output, delay
  * and the four parameters at +0x14..+0x20.
@@ -542,7 +542,7 @@ void interp_track_setup(InterpSetTracks *object, int index, u32 value4, f32 valu
  * upper half from track 0's flags word, and grows the header to 0x20 bytes. It holds
  * a guest address here (guest.h; the constructor's override stores it), read through
  * HOST().
- * Port rule: preserve retail ABI and data assumptions; Decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; Decision 0008.
  *
  * Starts the set: marks it playing, sets its frame count, time 0 and scale, and for
  * each active track sets the per-frame step toward the target, resets base and value

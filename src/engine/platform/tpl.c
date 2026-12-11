@@ -41,7 +41,7 @@ void tpl_release_palette(void **palette);
  * the table a guest address, where the decomp's view read an 8-byte owner pointer and
  * took the table from host +0x10. Each entry is 8 bytes, two guest addresses (the image
  * and palette records).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 (guest addresses) and Decision 0016 (memory card saves).
  *
  * Returns the address of entry `index`. Its only caller is the save writer memory_card_write_save.
@@ -74,7 +74,7 @@ EightByteEntry *tpl_get_image(EntryTable *table, u32 index) {
  * truncated value to the heap. The SDK's TEX helpers are not in aurora, so the port
  * compiles this one and tpl_get_image (TEXGet) from decomp source
  * (config/platform_symbols.json).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0016 (memory card saves).
  *
  * With the display cache on (display_cache_initialized) it releases the cache's reference

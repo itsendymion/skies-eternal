@@ -3,7 +3,7 @@
  * voice's message user value from its host DspVoice member. Retail reads the word at
  * +0x18 of the voice; DSP voices have the host layout of DSPvoice (pointers are 8
  * bytes), where that is the middle of the `next` link.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Returns zero when no message callback is installed (lbl_80347D90, set by
  * hwSetMesgCallback fn_802836E8); otherwise calls it with the message and the

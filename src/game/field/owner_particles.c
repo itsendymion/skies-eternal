@@ -400,7 +400,7 @@ void sb_tama00_route_task(SbTama00RouteTaskTask *task);
  * keeps its retail 0x88-byte layout too: its arrays, key table and owner are guest
  * addresses. The decomp's host view put them at other offsets than the rest of the
  * family's, and the Pirate's Grave discovery crashed in discovery_particles_spawn.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Mode 0 sets up the state block from the work buffer and falls into mode 1, which
@@ -536,7 +536,7 @@ s32 discovery_particle_task(DiscoveryParticleTaskTask *task, DiscoveryParticleTa
  * across the family, and the first discovery on the world map (the Pirate's Grave)
  * crashed in discovery_particles_spawn reading its input through a null pointer.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Otherwise the decomp unit through its transforms, unchanged.
  */
@@ -579,7 +579,7 @@ void discovery_step_position(State *state) {
  * across the family, and the first discovery on the world map (the Pirate's Grave)
  * crashed in discovery_particles_spawn reading its input through a null pointer.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Otherwise the decomp unit through its transforms, unchanged.
  */
@@ -629,7 +629,7 @@ void discovery_step_child_scale(DiscoveryStepChildScaleState *state)
  * across the family, and the first discovery on the world map (the Pirate's Grave)
  * crashed in discovery_particles_spawn reading its input through a null pointer.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Otherwise the decomp unit through its transforms, unchanged.
  */
@@ -733,7 +733,7 @@ void discovery_particles_angle_walk(DiscoveryParticlesAngleWalkOwner *owner)
  * across the family, and the first discovery on the world map (the Pirate's Grave)
  * crashed in discovery_particles_spawn reading its input through a null pointer.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Otherwise the decomp unit through its transforms, unchanged.
  */
@@ -860,7 +860,7 @@ static const f32 lbl_8034A038_8011FC10 = 0.0f;
  * addresses (guest.h), read through HOST(); the host pointers moved them and the
  * Pirate's Grave discovery crashed in the family (discovery_particles_spawn).
  * Port rule: preserve retail ABI and data assumptions (Endianness and serialized
- * data; see docs/override-changes.md).
+ * data; see the development notes).
  *
  * For each of the state's particles: with flag 0x01000000 draws a colour (alpha, red,
  * green, blue) into the input's +0x54; places the quad's four corners at the input's
@@ -984,7 +984,7 @@ void discovery_particles_seed(DiscoveryParticlesSeedState *state)
  * pointers read the two words as one (a fault at the retail address 0x802B322C after
  * the Pirate's Grave discovery).
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Otherwise the decomp unit, unchanged.
  */
@@ -1163,7 +1163,7 @@ void beam_quad_build(f32 alpha, const Vec3f *start, const Vec3f *end, BeamQuadBu
  * across the family, and the first discovery on the world map (the Pirate's Grave)
  * crashed in discovery_particles_spawn reading its input through a null pointer.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Otherwise the decomp unit through its transforms, unchanged.
  */
@@ -1247,7 +1247,7 @@ void discovery_particles_move_fade(DiscoveryParticlesMoveFadeState *state)
  * across the family, and the first discovery on the world map (the Pirate's Grave)
  * crashed in discovery_particles_spawn reading its input through a null pointer.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Otherwise the decomp unit through its transforms, unchanged.
  */
@@ -1339,7 +1339,7 @@ void discovery_particles_segments(DiscoveryParticlesSegmentsState *state)
  * across the family, and the first discovery on the world map (the Pirate's Grave)
  * crashed in discovery_particles_spawn reading its input through a null pointer.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Otherwise the decomp unit through its transforms, unchanged.
  */
@@ -1443,7 +1443,7 @@ void discovery_particles_spawn(DiscoveryParticlesSpawnState *state)
  * effect_state.h), so its vertex and particle arrays at +0x1C and +0x20 are guest
  * addresses (guest.h), read through HOST(); the host pointers moved them and the
  * Pirate's Grave discovery crashed in the family (discovery_particles_spawn).
- * porting rules: "Retail bugs the port must handle" (see docs/override-changes.md).
+ * porting rules: "Retail bugs the port must handle".
  *
  * Otherwise the decomp unit unchanged.
  */
@@ -1542,7 +1542,7 @@ void vec3_lerp_points(Vec3f *out, f32 t, Vec3f *start, Vec3f *end) {
  * So it is allocated and cleared at sizeof instead of 0x7C, and its owner is stored
  * at host +0x88 where ship_shot_transition_task reads it (the decomp's +0x70 would land on
  * ship_cannon_effect_route_setup's target pointer).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header and actor layout) and Decision 0010
  * (private payloads).
  *

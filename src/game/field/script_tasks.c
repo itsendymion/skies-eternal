@@ -430,7 +430,7 @@ void script_fade_quad_draw(u32 *flags, f32 value, f32 first0, f32 first1,
  * retail offsets (config/data_layouts.json), so the script image at +0x00, the
  * current cursor at +0x04 and the entry table at +0x820 hold guest addresses
  * (guest.h) instead of pointers that would move every later field on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Once per scene (the guard word at +0x1874) it looks the name up in the entry
  * table by exact name and length and, when found, makes the entry's code the current
@@ -495,7 +495,7 @@ void *script_entry_select_name(const char *name)
  * retail offsets (config/data_layouts.json), so the script image at +0x00, the
  * current cursor at +0x04 and the entry table at +0x820 hold guest addresses
  * (guest.h) instead of pointers that would move every later field on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Once per scene (the guard word at +0x1874) it formats the value with
  * lbl_8034C2D4, looks that name up in the entry table by exact name and length and,
@@ -549,7 +549,7 @@ void *script_entry_select_number(u32 value)
  * retail offsets (config/data_layouts.json), so the script image at +0x00, the
  * current cursor at +0x04 and the entry table at +0x820 hold guest addresses
  * (guest.h) instead of pointers that would move every later field on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Formats the value with lbl_8034C2D4 and looks that name up in the entry table
  * by exact name and length. It returns 0 when there is none, otherwise it decodes the
@@ -592,7 +592,7 @@ s32 script_entry_test_number(u32 value)
  * its retail 0x10-byte records, so the object is posted as its guest address in the
  * u32 word +0x0C that field_message_post declares. The object itself has no pointer members
  * and keeps its 0x44-byte layout; the function still returns it as a host pointer.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Allocates the 0x44-byte object and returns null, leaving the record alone, when
  * that fails. Otherwise it links the object at +0x30, stores the identifier and
@@ -647,7 +647,7 @@ ScriptObjectPostTag0dObject *script_object_post_tag0d(ScriptObjectPostTag0dDesti
  * in the u32 word +0x0C that field_message_post declares. The object itself has no pointer
  * members and keeps its 0x44-byte layout; the function still returns it as a host
  * pointer.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Allocates the 0x44-byte object (null on failure), links it at +0x30, stores the
  * identifier and clears its state, then resolves its entry slot with script_slot_reserve
@@ -725,7 +725,7 @@ ScriptSlotObjectPostObject *script_slot_object_post(ScriptObjectPostTag0dDestina
  * actor payload) and its script state (owner +0x1D8, 0x320 bytes) keep their retail
  * layout, so the state slot and the state's target (+0x08) are guest addresses too,
  * read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Sends message 8 to the record's callback (script_opcode_table[callbackIndex].handler)
@@ -789,7 +789,7 @@ void script_task_destruct_detach(s32 index, ScptEntity *owner)
  * The entity is an actor (0x270-byte payload, retail layout), so its script state
  * slot (+0x1D8) and the state's target actor (+0x08) are guest addresses; the
  * lookup is the actor's task, whose slot 0 is a host pointer at +0x28 (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Sends message 8 to the record's callback (script_opcode_table[callbackIndex].handler)
@@ -847,7 +847,7 @@ void script_task_destruct(s32 index)
  * stride. The callback table script_opcode_table has its host layout (16-byte entries
  * with a host handler pointer, config/retail_data.json), so its entry is declared
  * with the handler instead of the 12-byte retail shape.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Scans the 0x180 records and, for each active one whose callback descriptor kind is
  * 0xFFFE, destroys it with script_task_destruct.
@@ -881,7 +881,7 @@ void script_tasks_destroy_bulk(void *unused)
  * (guest.h). The records keep their retail 0x34-byte layout too, since field_script_runtime_init
  * allocates 0x180 of them in 0x4E00 bytes and every unit indexes them at that
  * stride; their object at +0x30 is a guest address as well.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * When the record array exists and actor_find_by_id((u16)identifier) is non-zero, scans
  * the 0x180 records and releases each one of type 6 or 9 whose u16 identifier
@@ -950,7 +950,7 @@ void script_task_destruct_by_id(u32 identifier)
  * stride. The callback table script_opcode_table has its host layout (16-byte entries
  * with a host handler pointer, config/retail_data.json), so its entry is declared
  * with the handler instead of the 12-byte retail shape.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Resolves the entity (player_actor for identifier 0xFFFF, else the field_index_spawned_object
  * lookup) and, when there is one, destroys with script_task_destruct every record of type 6
@@ -1002,7 +1002,7 @@ void script_tasks_destroy_kind(u32 identifier, s32 kind)
  * (guest.h). The records keep their retail 0x34-byte layout too, since field_script_runtime_init
  * allocates 0x180 of them in 0x4E00 bytes and every unit indexes them at that
  * stride; their linked object at +0x0C is a guest address as well.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Copies the 0x34-byte source record into the first inactive slot of the 0x180,
  * stores the slot index at +0x14 and in the linked object's +0x04, counts the record
@@ -1049,7 +1049,7 @@ int script_task_record_insert(ScriptTaskRecordInsertRecord *source)
  * 0; the decomp's `void *` return would read undefined upper bits. The message queue
  * keeps its retail 0x10-byte records, so the object is posted as its guest address
  * in the u32 word +0x0C that field_message_post declares.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Packs the tag into the high half of the instance value, clears the object's
  * transient fields (+0x08 halfword, +0x0C and +0x10 words), posts (type,
@@ -1088,7 +1088,7 @@ void script_command_post_object(ScriptCommandPostObjectDestination *destination,
  * read undefined upper bits. The message queue keeps its retail 0x10-byte records,
  * so the object is posted as its guest address in the u32 word +0x0C that
  * field_message_post declares.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Clears the link at +0x0C, packs the tag into the high half of the instance value,
  * posts (type, identifier, packed instance, object) through field_message_post, stores the
@@ -1119,7 +1119,7 @@ void script_command_post_object_unlinked(ScriptCommandPostObjectDestination *des
  * (guest.h). The records keep their retail 0x34-byte layout too, since field_script_runtime_init
  * allocates 0x180 of them in 0x4E00 bytes and every unit indexes them at that
  * stride.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Returns 1 at the first active record of the 0x180 whose callback index equals the
  * argument, else 0.
@@ -1148,7 +1148,7 @@ int script_task_uses_callback(u32 callbackIndex)
  * at +0x1C are guest addresses too. The cursor argument is the address of a 4-byte
  * cursor slot (field_script_state+0x04 from field_script_runtime_tick and field_script_runtime_reset, a lazy-buffer
  * entry from field_script_runtime_tick), so it is a GuestPtr * and the slot holds a guest address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Returns 1 at once when more than 0x180 records are active. Otherwise it starts a
  * record at the cursor; a leading 0xD word marks a continued command (skipped, flags
@@ -1237,7 +1237,7 @@ s32 script_command_parse(GuestPtr *cursor, s32 continueParsing)
  * (guest.h). Its 0x180 entries keep their retail 8-byte layout, since field_script_runtime_init
  * allocates them in 0xC00 bytes and field_script_runtime_tick walks them at that stride, so the
  * script cursor each one holds is a guest address too.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Stores the delay and the script cursor in the first entry without a cursor and
  * returns 1, or returns 0 when all 0x180 are in use.
@@ -1456,7 +1456,7 @@ void script_light_tracks_step(void)
  * rumble_apply_packet / rumble_stop_and_clear prototypes, as their other callers declare them, instead
  * of a pointer that would move every later field on a 64-bit host (field_script_state
  * keeps its retail layout, config/data_layouts.json).
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Copies the current key's two bytes (4-byte keys at +0x848: u8, s8, u16 duration)
  * into the target at +0xC48 and counts the frame. While the frame is not a multiple

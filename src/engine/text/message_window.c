@@ -11,7 +11,7 @@
  *
  * The functions are in retail address order (0x8010B258 to 0x8010D4F4) and still carry
  * their address names. A comment that begins "Override for" says what the port changed
- * from the decomp's source (docs/override-changes.md).
+ * from the decomp's source.
  */
 
 #include "guest.h"
@@ -212,7 +212,7 @@ void message_window_task_step(SkiesTask *object);
  * diagnostics (debug_print_compiled_out does nothing) get the raw word. The window state keeps the
  * selection object at +0x24 as a guest address too: an 8-byte pointer there moved the
  * cursor onto the node list head at +0x40, where the window's other units have it.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Status 0 queues a text node and an end node for the object's text (message_window_append_text_node,
  * message_window_parse_message), raises flag 2, moves the cursor to the first stop and returns 3.
@@ -488,7 +488,7 @@ void message_window_free_nodes(MessageWindow *state) {
  * text, rounded to 4; the host header is 8 bytes longer, so the size grows by the
  * difference and the text keeps its room. The window state's list tail is read where
  * the window's other units put it on the host (head +0x40, tail +0x48, colour +0x50).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Allocates a node for `length` text bytes, copies the window's colour, scale and
  * line settings into it, clears its flags, span and links and appends it to the
@@ -850,7 +850,7 @@ void message_window_parse_message(MessageWindow *state, u8 *text)
  * text from retail +0x54/+0x56 to host +0x5C/+0x5E. The decomp's padding left them at
  * the retail offsets, where message_window_draw does not look: the speaker's name lost its
  * first four bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  */
 
 /*
@@ -977,7 +977,7 @@ u16 message_window_show_up_to(MessageWindow *state, int count_wide) { s16 count 
  * 8-byte links before the colour (message_window_append_text_node, message_window_parse_message); the decomp's 4-byte pad
  * for the second link put the colour over its upper half, and message_window_free_nodes then read
  * the colour as that link.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Skips `amount` lines of active nodes, then colours the next plain-text nodes: the
  * `slots`-th yellow (0xFFC0C021), the others grey (0xFFC0C0C0).
@@ -1082,7 +1082,7 @@ void message_window_draw_selection_bar(f32 alpha, MessageWindow *object)
  * host. The decomp declares it u32, which put every later field 4 bytes early: the
  * node's text was read from its fifth byte (a speaker's name lost its first
  * characters) and its length as the skip flag (the body text vanished).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Its 8- and 16-bit parameters are taken as int and narrowed on entry, as the PowerPC
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
@@ -1306,7 +1306,7 @@ void message_window_draw_continue_marker(MessageWindow *marker, f32 fade)
  * little-endian host byte 0 is blue, so a fading backdrop kept its alpha and lost its
  * blue; this version scales the word's most significant byte.
  * Port rule: preserve retail ABI and data assumptions (endianness); "Packed
- * color conversion and equality contracts" (see docs/override-changes.md).
+ * color conversion and equality contracts".
  */
 
 /*
@@ -1363,7 +1363,7 @@ void message_window_draw_backdrop(MessageWindow *state, f32 alpha) {
  * writes them; the decomp's padding read them 4 bytes early. The name's fade alpha
  * goes into the most significant byte of the record's packed 0xAARRGGBB colour,
  * which retail writes as byte 0 and a little-endian host would put in blue.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Packed color conversion and equality contracts".
  */
 
@@ -1517,7 +1517,7 @@ SkiesTask* message_window_create_task(void) {
  * window state keeps its selection object at +0x24 as a 4-byte guest address
  * (message_window_take_posted stores it), so the cursor (+0x38) and the node list (+0x40) stay where
  * the window's other units have them; the decomp's 8-byte pointer moved both by 8.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  */
 
@@ -1717,7 +1717,7 @@ done:
  * message_window_task_step, ...) keep the text node list's head and tail at +0x40 as host
  * pointers, so the colour and scale words follow at host +0x50; the decomp's u32 view
  * cleared only half of the head, left the tail and wrote the colour into it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Clears the node list and counters, sets the default colours (0xFFC0C0C0 text,
  * 0xA00A0A0A box), scales, margins and line spacing, and returns 1.

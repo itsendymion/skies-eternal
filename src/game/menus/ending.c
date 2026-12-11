@@ -222,7 +222,7 @@ void ending_draw_rect_quad(void *resource, f32 x_offset, f32 y_offset,
  * guest addresses (guest.h), read through HOST(), as in sprite_draw_textured_quad; the decomp's views
  * read 8-byte pointers at host +0x00, +0x08 and +0x10 with 16-byte records. The
  * texture's first word is its cache key, a u32 that render_texture_bind_by_key takes as such.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Selects the list (render_texture_select_list), binds the indexed record's texture by its key
@@ -356,7 +356,7 @@ static const EndingDrawRectQuadRect lbl_802C3C20[18] = {
  * (+0x04) and the first record's texture list (+0x20) are read through HOST(); the
  * decomp's view read 8 bytes at host +0x08 and +0x20. The table lbl_80308530 keeps its
  * host layout (two host pointers per slot, as ending_credits reads it).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Phase 0 sets up the scene, the view and the render record, opens /ending/sr.mll and

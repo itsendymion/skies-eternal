@@ -423,3 +423,31 @@ jobs:
         with:
           name: skies-eternal-windows-x64-pdb
           path: dist/*-pdb.zip
+      # The crash and stall reports (src/host/crash_report.c): the packed .exe, started
+      # as a double-click starts it, logs each with a stack (docs/windows.md). After the
+      # uploads, so a failed check still leaves the download to try.
+      - name: Check the crash reports
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem dist\*-windows-x64.zip | Where-Object { $_.Name -notlike '*-pdb.zip' } | Select-Object -First 1
+          Expand-Archive $zip.FullName -DestinationPath smoke
+          $exe = Resolve-Path smoke\SkiesEternal\skies-eternal.exe
+          $log = Join-Path $env:APPDATA 'Skies Eternal\skies-eternal.log'
+          $expect = @{
+            crash = @('access violation', 'writing address 0x0000000000000010', '#00 skies-eternal.exe+0x', ' run_test+0x', 'minidump written');
+            abort = @('abort() on the game thread', '#00 ');
+            stall = @('has not finished a frame for 1', '#00 ', 'access violation')
+          }
+          $failed = $false
+          foreach ($mode in 'crash', 'abort', 'stall') {
+            $env:SKIES_CRASH_TEST = $mode
+            $process = Start-Process $exe -PassThru
+            if (-not $process.WaitForExit(60000)) { $process.Kill(); Write-Host "${mode}: still running after 60 s"; $failed = $true }
+            Write-Host "== SKIES_CRASH_TEST=$mode (exit code $($process.ExitCode))"
+            $text = Get-Content $log -Raw
+            Write-Host $text
+            foreach ($line in $expect[$mode]) {
+              if (-not $text.Contains($line)) { Write-Host "${mode}: the log lacks '$line'"; $failed = $true }
+            }
+          }
+          if ($failed) { exit 1 }

@@ -44,6 +44,7 @@ for the release (2026-12-08) found three graphics sources that included `dlfcn.h
 ```
 SkiesEternal/
   skies-eternal.exe       the game; with no --disc it opens the launcher
+  skies-eternal.sym       its function names, for the crash report ("When it crashes")
   SDL3.dll, webgpu_dawn.dll, nod.dll
   dxcompiler.dll, dxil.dll  the shader compiler Dawn's Direct3D 12 backend loads by name
   vcruntime140*.dll, msvcp140*.dll   the Visual C++ runtime, app-local
@@ -89,6 +90,48 @@ from its v1.8.2505.1 release on 2026-12-08.
   SDL and the launcher hand them (a user folder such as `C:\Users\José` otherwise fails
   to open under a Western code page); `longPathAware`; PerMonitorV2 DPI awareness, which
   SDL 3 sets anyway; Common Controls 6 for SDL's message boxes.
+
+## When it crashes
+
+A hard crash ends a GUI program without a word in its log: the first player report
+(1.0.0, 2026-12-11, an RTX 3050 laptop on Direct3D 12) was a black window, a crash about
+30 seconds later and a log that simply stopped after the title's second model file. So
+the Windows build reports for itself (`src/host/crash_report.c`):
+
+- **An unhandled exception** (an access violation, a stack overflow, a fail-fast) logs a
+  `[FATAL: skies::crash]` line with the exception, where it happened as module+offset,
+  which thread and how many frames in, the address an access violation touched, and the
+  thread's stack, one module+offset a line. It then writes `skies-eternal.dmp`, a small
+  minidump (threads, stacks, modules), beside the log, and lets Windows Error Reporting
+  have the exception as before.
+- **abort()** (an assert, a FATAL line, `std::terminate`) logs the stack it came from.
+- **A stall**: once the game starts, a watchdog thread logs the game thread's stack when
+  no frame has ended (VIWaitForRetrace) for 10 seconds, again at 30 and 60, and for the
+  first two minutes a line every 10 seconds with the frames so far, so a black window
+  says whether the game is running behind it.
+- The process's standard handles point at the log too (append-only), so what writes to
+  them rather than to the C library's streams (a Rust panic in `nod.dll`) lands there.
+
+Frames in the game's .exe carry the function's name: the link writes a map
+(`/MAP`), and `package.py` turns it into `skies-eternal.sym` in the zip, one "RVA name"
+line per function, which the report reads. The offsets are from each module's image
+base. For file and line, with the build's
+`skies-eternal-<version>-windows-x64-pdb.zip` unpacked beside its `skies-eternal.exe`:
+
+```
+llvm-symbolizer --relative-address --obj=skies-eternal.exe 0x1234AB 0x56CD10
+```
+
+or open the .dmp in Visual Studio or WinDbg with the .pdb on the symbol path. The Build
+workflow's Windows job runs the packed .exe with `SKIES_CRASH_TEST=crash`, `abort` and
+`stall` and checks each report reaches the log.
+
+A player can also find a crash in Windows' own log, which names the faulting module and
+offset even for builds without these reports:
+
+```
+Get-WinEvent -FilterHashtable @{LogName='Application'; Id=1000} -MaxEvents 5 | ? Message -like '*skies-eternal*' | fl TimeCreated, Message
+```
 
 ## The icon
 

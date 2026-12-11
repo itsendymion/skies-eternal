@@ -7,7 +7,7 @@
  * the two selection tables as the u16[4] they are, where the decomp's u16 scalars
  * left their entries past the first in retail byte order on the host (coefSelect 1
  * read as 0x100).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * fn_80283C00 sets DSP voice `index`'s sample-rate converter type from the table at
  * lbl_803469E0 and marks it changed (0x100); fn_80283C2C sets its polyphase filter

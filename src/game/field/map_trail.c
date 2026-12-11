@@ -359,7 +359,7 @@ void battle_results_layout(void);
  * and called in its definition's parameter order (the decomp's put the floats before
  * the actor, which only matched on ABIs that pass floats and integers in separate
  * registers).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0/0xFE binds the textures, allocates the three-point ring and sets the blink
@@ -617,7 +617,7 @@ void minimap_point_from_world(s32 mode, MinimapPointFromWorldState *state, f32 *
  * The marker's frame table minimap_marker_frame is declared as the frame record it is, so the
  * retail data puts its halfwords in host order; the decomp's `u8[]` left them
  * big-endian, and the key 2 read as 0x200 bound a texture far past the 3-entry list.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Projects the player's position (player_actor) onto the map with minimap_point_from_world, takes
@@ -832,7 +832,7 @@ void minimap_clear_dirty_flags(void) {
  * holds ten host pointers (config/retail_data.json lays it out at host size); the
  * decomp declares it `int[]`, so the stores would clear only its first half. It is
  * declared as pointers here.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * See the comment above the function.

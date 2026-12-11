@@ -3,10 +3,11 @@
  *
  * Boot loads the IPL ROM font with OSLoadFont (text_setup_console_font), and the glyph drawer
  * text_draw_queued_character renders characters with OSGetFontTexel until the game's own font
- * (FontData.US) is loaded. The ROM is not on the disc, so the player supplies the
+ * (FontData.US) is loaded. The ROM is not on the disc, so the player may supply the
  * Western font region as Dolphin dumps it (font_western.bin: the Yay0-compressed
  * font the SDK reads from ROM offset 0x1FCF00). It is decoded once at startup into
- * host memory.
+ * host memory. A player who has none gets Dolphin's free stand-in, built into the
+ * port (assets/font: Droid Sans in the IPL font's layout, Apache License 2.0).
  *
  * This SDK keeps the decoded sheets at two bits per pixel (the game allocates
  * 0x10120 bytes for the ANSI font) and expands each glyph to I4 when it renders it.
@@ -183,39 +184,88 @@ static u32 capacity(const FontHeader *h, u32 size) {
 
 static u32 glyph_capacity(void) { return capacity(&header, font_size); }
 
-int skies_font_load(const char *path) {
-    size_t size = 0;
-    void *file = SDL_LoadFile(path, &size);
+/* Decodes and checks a font file's bytes; on success the decoded font is stored in
+ * *out_font, its size in *out_size and its header in *out_header. `name` is for the log. */
+static int decode_font(const void *file, size_t size, const char *name, u8 **out_font, u32 *out_size,
+                       FontHeader *out_header) {
     u8 *decoded;
     u32 decoded_size = 0;
     FontHeader h = {0};
 
-    if (file == NULL) {
-        skies_log(SKIES_LOG_ERROR, MODULE, "could not read %s: %s", path, SDL_GetError());
-        return 0;
-    }
     decoded = decode(file, size, &decoded_size);
-    SDL_free(file);
     if (decoded == NULL) {
-        skies_log(SKIES_LOG_ERROR, MODULE, "%s is not a Yay0-compressed IPL font", path);
+        skies_log(SKIES_LOG_ERROR, MODULE, "%s is not a Yay0-compressed IPL font", name);
         return 0;
     }
     if (!read_header(decoded, decoded_size, &h) || capacity(&h, decoded_size) <= font_code(0xFF)) {
         skies_log(SKIES_LOG_ERROR, MODULE,
                   "%s does not decode to a font the port can read (%u bytes; cells %ux%u, sheets %ux%u with "
                   "%ux%u cells, image at 0x%X, widths at 0x%X)",
-                  path, decoded_size, h.cell_width, h.cell_height, h.sheet_width, h.sheet_height, h.sheet_column,
+                  name, decoded_size, h.cell_width, h.cell_height, h.sheet_width, h.sheet_height, h.sheet_column,
                   h.sheet_row, h.sheet_image, h.width_table);
         free(decoded);
+        return 0;
+    }
+    *out_font = decoded;
+    *out_size = decoded_size;
+    *out_header = h;
+    return 1;
+}
+
+static int load_bytes(const void *file, size_t size, const char *name) {
+    u8 *decoded = NULL;
+    u32 decoded_size = 0;
+    FontHeader h = {0};
+
+    if (!decode_font(file, size, name, &decoded, &decoded_size, &h)) {
         return 0;
     }
     free(font);
     font = decoded;
     font_size = decoded_size;
     header = h;
-    skies_log(SKIES_LOG_INFO, MODULE, "loaded %s: %u bytes, %ux%u cells, %u glyphs", path, decoded_size,
+    skies_log(SKIES_LOG_INFO, MODULE, "loaded %s: %u bytes, %ux%u cells, %u glyphs", name, decoded_size,
               h.cell_width, h.cell_height, glyph_capacity());
     return 1;
+}
+
+int skies_font_load(const char *path) {
+    size_t size = 0;
+    void *file = SDL_LoadFile(path, &size);
+    int loaded;
+
+    if (file == NULL) {
+        skies_log(SKIES_LOG_ERROR, MODULE, "could not read %s: %s", path, SDL_GetError());
+        return 0;
+    }
+    loaded = load_bytes(file, size, path);
+    SDL_free(file);
+    return loaded;
+}
+
+/* Dolphin's free font_western.bin (assets/font), compiled in by cmake/EmbedFile.cmake. */
+extern const unsigned char skies_free_font_bin[];
+extern const unsigned long skies_free_font_bin_size;
+
+int skies_font_load_builtin(void) {
+    return load_bytes(skies_free_font_bin, skies_free_font_bin_size, "the built-in font (Droid Sans, from Dolphin)");
+}
+
+int skies_font_check(const char *path) {
+    size_t size = 0;
+    void *file = SDL_LoadFile(path, &size);
+    u8 *decoded = NULL;
+    u32 decoded_size = 0;
+    FontHeader h = {0};
+    int good;
+
+    if (file == NULL) {
+        return 0;
+    }
+    good = decode_font(file, size, path, &decoded, &decoded_size, &h);
+    SDL_free(file);
+    free(decoded);
+    return good;
 }
 
 /* OSGetFontEncode: the USA console's encoding. */

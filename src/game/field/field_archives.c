@@ -147,9 +147,10 @@ extern void route_task_release(void *object);
 extern s32 actor_has_script_target(void *object);
 extern void sprite_group_draw_quads_state_default(void *arg0, void *arg1, void *arg2, void *arg3, f32 value0, f32 value1, f32 value2, f32 value3);
 extern void sprite_group_draw_quads_state2_default(void *resource, void *arg1, void *arg2, void *arg3, f32 value0, f32 value1, f32 value2, f32 value3);
-extern void sprite_group_emit_menu_second(void *arg0, void *arg1, void *arg2, f32 value0, f32 value1, f32 value2, f32 value3);
+/* skies: the definition's unused fourth pointer is passed (0), so the floats reach the registers Windows x64 reads them from (the development notes, "Windows x64 numbers argument registers by position") */
+extern void sprite_group_emit_menu_second(void *arg0, void *arg1, void *arg2, void *unused, f32 value0, f32 value1, f32 value2, f32 value3);
 extern void sprite_group_emit_menu_fourth(void *resource, void *depth, void *arg2, f32 value0, f32 value1, f32 value2, f32 value3);
-extern void sprite_group_emit_to_ring_state2(Resource *, int, int, void *, float, float, float, float, float, float);
+extern void sprite_group_emit_to_ring_state2(Resource *, int, int, float, float, float, float, float, float, void *);
 extern u8 *sprite_file_find_group(void *table, u32 index);
 extern void sprite_file_release_table(void *object);
 extern void sprite_file_index(void *arg0, void *arg1);
@@ -391,7 +392,7 @@ f32 discovery_banner_frame_draw(MarkerFrameDrawSmallObject *object)
     resource = sprite_file_find_group(discovery_sprites_1, 1);
     *(f32 *)(resource + 0x14) = (f32)object->value_04;
     *(f32 *)(resource + 0x18) = (f32)object->value_06;
-    sprite_group_emit_menu_second(resource, (void *)0, (void *)0,
+    sprite_group_emit_menu_second(resource, (void *)0, (void *)0, (void *)0,
                 value, 0.0f, object->value_0C, object->value_08);
 
     value += 0.002f;
@@ -406,7 +407,7 @@ f32 discovery_banner_frame_draw(MarkerFrameDrawSmallObject *object)
  * addresses (model_data.h), so its records word (+0x04) and the first record's texture
  * list (+0x20) are read through HOST(), as src/game/battle/fn_8000AA58.c reads them; the
  * decomp's 8-byte pointers read the records word at host +0x08 and the list as 8 bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Releases the two sprite resources (sprite_file_release_table), shuts the model's textures down
@@ -450,7 +451,7 @@ void discovery_resources_start_load(void* object) {
  * them; the decomp's 8-byte pointers read the records word at host +0x08 and the list as
  * 8 bytes. The first entry's address is kept as a pointer for sprite_file_index, where the
  * decomp passed it through an s32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Opens /field/HrsBin_Hakken.mll, copies entry 2 and truncates the archive past it,
@@ -508,7 +509,7 @@ DiscoveryArchive *discovery_archive_load(void) {
  * route_archive_model (model_load_register_textures) keeps its retail layout with guest addresses (model_data.h),
  * so its records word (+0x04) and the first record's texture list (+0x20) are read
  * through HOST(); the decomp's view read 8 bytes at host +0x08 and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws groups 0 and 1 of route_archive_sprites plainly (sprite_group_draw_quads_state_default) and groups 2-9 with the
@@ -540,8 +541,8 @@ float resource_strip_draw_shifted(float offset, float scale)
     for (i = 2; i < 10; i++) {
         resource = sprite_file_find_group(route_archive_sprites, i);
         resource->x = (float)((int)resource->x + (int)offset);
-        sprite_group_emit_to_ring_state2(resource, 0, 0, MODEL_TEXTURES_800C3054(route_archive_model), 1.0f, 1.0f, position,
-                    0.0f, 1.0f, scale);
+        sprite_group_emit_to_ring_state2(resource, 0, 0, 1.0f, 1.0f, position, 0.0f,
+                    1.0f, scale, MODEL_TEXTURES_800C3054(route_archive_model));
         resource->x = (float)((int)resource->x - (int)offset);
         position += 0.010000001f;
     }
@@ -557,7 +558,7 @@ float resource_strip_draw_shifted(float offset, float scale)
  * route_archive_model (model_load_register_textures) keeps its retail layout with guest addresses (model_data.h),
  * so its records word (+0x04) and the first record's texture list (+0x20) are read
  * through HOST(); the decomp's view read 8 bytes at host +0x08 and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Releases and frees the sprite resource route_archive_sprites when set, releases the model
@@ -596,7 +597,7 @@ void route_archive_release(void) {
  * so its records word (+0x04) and the first record's texture list (+0x20) are read
  * through HOST(); the decomp's raw reads took 8 bytes at +0x04 and +0x20. Archive entry 0
  * is kept as a pointer, where the decomp passed it through an s32, truncating it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Opens the archive route_archive_path (route_archive), copies its entry 1 into a new block,
@@ -647,7 +648,7 @@ void route_archive_load(void) {
  * (+0x100), resource (+0x1AC) and animation (+0x1B0) slots hold guest addresses
  * (guest.h), read through HOST(). The texture list keeps its retail layout (as
  * texture_cache_register_list and texture_cache_release_list read it): its count at +0x04 is a u32, not a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Releases the object's texture list when it has images (texture_cache_release_list), its resource
@@ -691,7 +692,7 @@ void route_task_release_models(void *object) {
  * its texture list at +0x20 as a guest address too; both are read through HOST(). The
  * list keeps its retail layout (as texture_cache_register_list reads it): its count at +0x04 is a u32,
  * where the decomp's `void *` after four bytes of padding read eight bytes at +0x08.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Registers the record's texture list (texture_cache_register_list) when the object has a record with
@@ -737,7 +738,7 @@ int object_textures_register(FieldActor *outer) {
  * +0x14 model list and its items are guest addresses (guest.h), and so is the
  * resolved model reference's mesh word; the texture list's count is a 32-bit word,
  * not a pointer. The model and the texture list go back as host pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For a non-negative index within the record's +0x14 list, a non-null item is a
@@ -789,7 +790,7 @@ void *field_record_model_textures(void **out, FieldRecordModelTexturesBackref *b
  * it). The mesh's guest address is copied into +0xE4 as it is; the texture list (item +
  * 0x08) is stored with GUEST(). Replaces the `long` transform: u32 is 32 bits, and the
  * decomp's `(u32)state + 0x100 != 0` test (always true) no longer truncates a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Without a record clears both slots. Otherwise, for a non-negative index within the

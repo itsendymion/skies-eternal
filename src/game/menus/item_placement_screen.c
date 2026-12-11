@@ -88,7 +88,7 @@ s32 item_placement_run_selection(void);
  * Departure from the decomp: the screen table menu_screen_table keeps its retail layout (menu_payload.h), so word k is a
  * node's guest address, read through HOST() (the pointer-array view read 8-byte words),
  * and the phase word +0x338 and the result words from +0x2F4 are read in place.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Dispatches phases 0, 2, 3, 12, 18, 19 and 24 of table word +0x338: opens the panel
@@ -193,7 +193,7 @@ int confirmation_panel_run_phases(void) {
  * is the guest address at retail +0x10 + 4 * id, read through HOST() (the decomp's view
  * read 8-byte pointers from +0x10), and the alpha word +0x350 is read in place. The name
  * buffer starts empty, the fallback for field_menu_format_model_name's unwritten modes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * the field_menu_format_model_name entry of "Retail bugs the port must handle"; Decision 0008 and
  * Decision 0012.
  *

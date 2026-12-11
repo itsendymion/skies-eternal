@@ -378,7 +378,7 @@ void ship_list_cursor_pair_draw(void) {
  * resource ids follow at +0x24/+0x2A. The decomp's host view, with 8-byte entries,
  * put them at +0x10..+0x3F and the ids past the block.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (task header).
+ * the development notes); Decision 0008 and Decision 0009 (task header).
  *
  * For each row with an entry, picks the row's icon by its resource id into resource
  * slot 0x0B, draws it, then draws the entry text and, for a text id, its value; rows
@@ -505,7 +505,7 @@ void ship_battle_list_draw_rows(void) {
  * decomp's views declared both pointers, which put the group's origin y at host +0x20 and
  * the entry colour at host +0x18. The list's task slots and resource table were already
  * read as the host header (task.h) and ship_battle_list_load_resources have them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws groups 9 and 10 (9 tinted by the selected command, or group 0x2B/0x20 by the
@@ -651,7 +651,7 @@ void ship_battle_list_draw_commands(void)
  * +0x30 (the decomp's `pad[0x28]` put it on slot 0, the list payload). The table holds
  * 16 host pointers, as ship_battle_list_draw_rows, ship_battle_list_draw_commands and ship_list_cursor_pair_draw index it, so it is
  * allocated 16 pointers wide instead of retail's 0x40 bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Allocates the list's resource table, loads its 16 resources (sprite_file_find_group) and resets
@@ -685,7 +685,7 @@ void ship_battle_list_load_resources(void) {
  * Departure from the decomp: the list
  * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
  * where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Writes the battle list payload's defaults: kind 0, sprite mask 0x3F, tab 0, flag_07
@@ -732,7 +732,7 @@ void ship_battle_list_reset_payload(void) {
  * Departure from the decomp: the
  * caption task's slot 0 (its payload) is at host +0x28, as the host header (task.h)
  * has it, where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Sets the name caption's side byte (payload +2), which picks the caption's y position
@@ -753,7 +753,7 @@ void ship_name_caption_set_side(int arg0) {
  * (name_caption.h): the text is a host pointer at host +0x08, which ship_name_caption_task reads.
  * The decomp took it as an int and stored 32 bits at +4, truncating it; its six callers
  * all pass a char pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010 (private payloads).
  *
  * Sets the name caption's text pointer.
@@ -770,7 +770,7 @@ void ship_name_caption_set_text(const char *text) {
  * Departure from the decomp: the
  * caption task's slot 0 (its payload) is at host +0x28, as the host header (task.h)
  * has it, where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Sets the name caption's hidden flag (payload +0) when the task exists.
@@ -797,7 +797,7 @@ void ship_name_caption_request_shutdown(void) {
  * Departure from the decomp: the payload
  * is the host NameCaption (name_caption.h), allocated at its sizeof (0x10) where the
  * decomp allocated retail's 8 bytes, which the host text pointer at +0x08 overran.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010 (private payloads).
  *
  * Creates the name caption task (callback ship_name_caption_task) under task_layer4 with its
@@ -822,7 +822,7 @@ void ship_name_caption_create_task(void) {
  * overran, so the block is one pointer wide. The payload (task slot 0) is the host
  * NameCaption (name_caption.h), with the text pointer at host +0x08 where ship_name_caption_set_text
  * stores it; ship_name_caption_create_task allocates it at that size.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010 (private payloads).
  *
  * States 0/0xFE allocate the record, load the caption frame (group 0x35) and clear the
@@ -873,7 +873,7 @@ static const f32 lbl_8034A518 = 16.0f;
  * sprite group (ship_name_caption_task stores sprite_file_find_group's result in the caption's record) at retail
  * layout (src/game/include/sprite.h), so its texture word (+0x00) is 4 bytes; the decomp's view
  * declared it a pointer, which put the origin at host +0x18/+0x1C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Places the frame at x 16 and y 0x182, or 100 higher when the side byte is 1, and draws
@@ -908,7 +908,7 @@ void ship_name_caption_draw_frame(void) {
  * (ship_party_slot_marker_draw draws `value_14[8]`); the decomp stores the `void *` parameter, which
  * carries the number, as a pointer, so on the host it would write 8 bytes over the
  * next slot's value. It stores the low 32 bits.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -933,7 +933,7 @@ void ship_party_slot_set_value(int index_wide, void *value) {
  * Departure from the decomp: the party
  * panel task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
  * it, where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -958,7 +958,7 @@ void ship_party_slot_set_category(int index_wide, int value_wide) {
  * Departure from the decomp: the party
  * panel task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
  * it, where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -986,7 +986,7 @@ void ship_party_slot_set_hidden(int index_wide, int value_wide) {
  * at retail offsets, so the label slots at +0x34 + 4 * index are 4 bytes wide and
  * hold the label's guest address (guest.h); ship_list_refresh_name_rows passes its name buffers in
  * ship_list_name_rows (retail data). ship_party_panel_task reads them back.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -1035,7 +1035,7 @@ void ship_party_panel_request_shutdown(void) {
  * `s32 value_14[8]`, ship_party_panel_task the label words at a 4-byte stride): the decomp's
  * 8-byte `void *` stores of 0 into the 4-byte label (+0x34 + 4i) and value (+0x14 + 4i)
  * words are 32-bit stores here, so the last one no longer writes past the payload.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Creates the party slot panel task (callback ship_party_panel_task) and initialises its
@@ -1100,7 +1100,7 @@ void ship_party_panel_create(void) {
  * overran, so the block is one pointer wide. The payload's label words (+0x34 + 4i) hold
  * guest addresses (ship_party_slot_set_label stores them), read through HOST(); the decomp read them as
  * 8-byte pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * States 0/0xFE allocate the cursor record and load the cursor (group 0x23); state 1,
@@ -1381,7 +1381,7 @@ failed:
  * `*(void **)(table + 0x10)` stores at retail byte offsets, which on the host overlap
  * one another, so they are written as that array's elements 0x00 / 4 .. 0x18 / 4.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header).
+ * the development notes); Decision 0009 (task header).
  *
  * Stores the panel's row count (payload +0x94) and loads its four resources, from
  * ship_hud_sprites2 for three rows, else from ship_hud_sprites3.
@@ -1589,7 +1589,7 @@ void ship_rank_panel_create_task(void) {
  * pointers, as ship_rank_panel_payload_init and ship_rank_panel_draw_row_markers index it, so it is allocated at seven host
  * pointers instead of retail's 0x1C bytes, which the stores overran.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header).
+ * the development notes); Decision 0009 (task header).
  *
  * States 0/0xFE load the seven panel resources and the 2x4 rank icon table
  * ship_rank_icons; state 1 runs ship_rank_panel_run each frame; state 2 goes to 0xFF, which

@@ -117,7 +117,7 @@ void render_matrix_get_translation(Matrix34* source, float* output) {
  * Override for src/matching/fn_80291C90.c (matrix stack setup): the stack base is
  * a host pointer. Retail takes it as a u32 and stores u32s in matrix_stack_top (top)
  * and matrix_stack_base (base), which 40-odd units then read as pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Aligns `base` to 32 bytes, makes it both the base and the top of the matrix
  * stack, records the capacity, and copies the identity matrix (identity_matrix) into

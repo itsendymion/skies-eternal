@@ -1741,7 +1741,7 @@ extern void menu_draw_number_sprites(f32 rgb, f32 *origin, u32 flags, int count_
 extern void menu_draw_sprite_with_texture_table(f32 arg0, f32 arg1, f32 arg2);
 extern void menu_sprites_draw_list_at_origin(Draw *);
 extern void menu_sprites_draw_placed_list(void *renderer, void *arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5, void *arg6, int arg7);
-extern void menu_sprites_draw_run( void *renderer, void *arg1, void *arg2, f32 arg3, f32 arg4, f32 arg5, void *arg6);
+extern void menu_sprites_draw_run( void *renderer, void *arg1, void *arg2, void *arg6, f32 arg3, f32 arg4, f32 arg5);
 extern void menu_sprites_draw_list_state(void *,void *,int,float,float,float,float,float);
 extern void menu_sprites_draw_list_at_state(Draw *, float *);
 extern SpriteGroup *sprite_file_find_group(void *, int);
@@ -1765,7 +1765,7 @@ extern ShopLabelWindowCreateTask *task_create_after_parent( void *owner, void (*
 extern char *fn_8025F120(char *dst, const char *src);
 extern void primitive_coloured_strip_2d(const MenuDrawCursorTriangleVertex *vertices, s32 count, s32 enabled);
 extern f32 angle_cosine_16bit(s32 angle);
-extern f32 angle_sine_16bit(u16 value);
+extern f32 angle_sine_16bit(int value);
 
 SkiesTask *shop_create_backdrop_task(void *arg0);
 void shop_backdrop_task(Object *object);
@@ -1859,7 +1859,7 @@ SkiesTask *shop_create_backdrop_task(void *arg0) {
  * view declared them pointers, which moved the entry count it reads to host +0x10. The
  * task's flags and state are read at host +0x18/+0x19 (SkiesTask, task.h), where the
  * decomp's `u8 padc[12]` after the 8-byte parent pointer put them at +0x1C/+0x1D.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009.
  *
  * See the comment above the function.
@@ -1988,10 +1988,10 @@ void shop_label_window_task(ShopLabelWindowTaskRecord *self) {
             ((char *)&lbl_803082D0) + 8,
             lbl_802B6B0C,
             (void *)4,
+            &self->payload28->field_04,
             self->payload28->field_00,
             1.0f,
-            1.0f,
-            &self->payload28->field_04);
+            1.0f);
 
         saved = text_style_get_depth();
         text_style_set_depth(-4027.5f);
@@ -2075,10 +2075,10 @@ void shop_icon_window_task(ShopIconWindowTaskTask *self) {
             ((char *)&lbl_803082D0) + 8,
             lbl_802B7C14,
             (void *)4,
+            &self->payload_28->field_04,
             self->payload_28->field_00,
             1.0f,
-            1.0f,
-            &self->payload_28->field_04);
+            1.0f);
 
         menu_draw_sprite_with_texture_table(
             19.0f + self->payload_28->field_04,
@@ -2169,20 +2169,20 @@ void discovery_detail_window_task(DiscoveryDetailWindowTaskTask *self) {
             ((char *)&lbl_803082D0) + 8,
             lbl_802B7BC4,
             (void *)3,
+            &payload->field_24,
             payload->field_00,
             1.0f,
-            1.0f,
-            &payload->field_24);
+            1.0f);
 
         payload = self->payload_28;
         menu_sprites_draw_run(
             ((char *)&lbl_803082D0) + 8,
             lbl_802B7C00,
             (void *)1,
+            &payload->field_2c,
             payload->field_00,
             1.0f,
-            1.0f,
-            &payload->field_2c);
+            1.0f);
 
         saved = text_style_get_depth();
         text_colour_stack_push();
@@ -2213,7 +2213,7 @@ void discovery_detail_window_task(DiscoveryDetailWindowTaskTask *self) {
  * HOST(); the decomp's 8-byte pointers read the table at a 0x30 stride. The window keeps
  * the host pointer in its own record (+0x4C of the 0x6C-byte block, as this unit's view
  * lays it out).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Creates the task under `owner` with a 1-byte mode block and a 0x6C-byte window record,
@@ -2303,10 +2303,10 @@ void shop_wanted_list_window_task(ShopWantedListWindowTaskTask *self) {
             renderer,
             lbl_802B6EE8,
             (void *)4,
+            &self->payload_28->field_04,
             self->payload_28->field_00,
             1.0f,
-            1.0f,
-            &self->payload_28->field_04);
+            1.0f);
 
         lbl_80347198 = self->payload_30->field_1a;
         self->payload_30->field_0c = (f32)(self->payload_30->field_1a * 0x18);
@@ -2374,10 +2374,10 @@ void discovery_list_window_task(DiscoveryListWindowTaskTask *self) {
             renderer,
             lbl_802B6E48,
             (void *)4,
+            &self->payload_28->field_04,
             self->payload_28->field_00,
             1.0f,
-            1.0f,
-            &self->payload_28->field_04);
+            1.0f);
 
         if (((DiscoveryListWindowTaskState *)shop_screen_task->slots[2])->field_06 != 0) {
             state = self->payload_30;
@@ -2440,7 +2440,7 @@ void discovery_list_window_task(DiscoveryListWindowTaskTask *self) {
  * +0x2C) is host +0x38, where the decomp's `u8 pad_00[0x2c]` view read host +0x30 (slot
  * 1); this unit's own task view already puts slots 0, 1 and 3 at host +0x28, +0x30 and
  * +0x40.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * Prints the empty-list message (lbl_802EC04C[12]) when the list is empty; otherwise the
@@ -2645,20 +2645,20 @@ void shop_equipment_comparison_task(ShopEquipmentComparisonTaskObject *self) {
             ((char *)&lbl_803082D0) + 8,
             lbl_802B7B64[payload->field_54].field_00,
             lbl_802B7B64[payload->field_54].field_04,
+            &payload->field_24,
             payload->field_00,
             payload->field_34,
-            1.0f,
-            &payload->field_24);
+            1.0f);
 
         payload = self->payload_2c;
         menu_sprites_draw_run(
             ((char *)&lbl_803082D0) + 8,
             lbl_802B7B94[payload->field_54].field_00,
             lbl_802B7B94[payload->field_54].field_04,
+            &payload->field_24,
             payload->field_00,
             payload->field_34,
-            1.0f,
-            &payload->field_24);
+            1.0f);
 
         saved = text_style_get_depth();
         text_colour_stack_push();
@@ -2788,7 +2788,7 @@ ShopEquipmentComparisonCreateTask *shop_equipment_comparison_create(void *owner,
  * text_queue_at_position and text_queue_number are declared with their definitions' s32 positions and
  * narrowed to s16 at the call, as the decomp's prototypes did; menu_draw_mode_number is declared
  * in its definition's parameter order; item_data_row_or_blank takes its id as int.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012; Decision 0013.
  */
 
@@ -3165,7 +3165,7 @@ void shop_draw_equipment_comparison(ShopDrawEquipmentComparisonTask *self)
  * as 8-byte host pointers. They are read as GuestPtr and u32 and converted with
  * HOST(). menu_sprites_draw_run is declared with its definition's parameter list, in its order
  * (entries, items, count, origin, z, scales), as porting rules asks of a host build.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * States 0/0xFE (unless the menu's mode is 1) refresh the box's layout (panel_record_step,
@@ -3295,7 +3295,7 @@ ShopTitledModeBoxCreateRecord *shop_titled_mode_box_create(void *owner, int inde
  * payload28. The decomp declared `u8 pad[0x28]; Payload28 *`, which on the host is
  * slot 0 (+0x28), the panel's 0x58-byte mode block: the position, alpha and member
  * index were read from it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * Takes the item id from the ship's item slots (game_progress + 0x158A, indexed by the
@@ -3356,7 +3356,7 @@ void shop_draw_ship_item_stats(SkiesTask *self) {
  * payload28. The decomp declared `u8 pad[0x28]; Payload28 *`, which on the host is
  * slot 0 (+0x28), the panel's 0x58-byte mode block: the position, alpha and member
  * index were read from it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * Takes the part id from the ship's part slots (game_progress + 0x1580, indexed by the
@@ -3417,7 +3417,7 @@ void shop_draw_ship_part_stats(SkiesTask *self) {
  * 16-byte stride. They are read as GuestPtr and u32 and converted with HOST().
  * menu_sprites_draw_run is declared with its definition's parameter list, in its order (entries,
  * items, count, origin, z, scales), as porting rules asks of a host build.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * States 0/0xFE (unless the menu's mode is 1) refresh the panel's layout (panel_record_step,
@@ -3556,7 +3556,7 @@ ShopSelectionPanelCreateTask *shop_selection_panel_create(void *owner) {
  * name as 8 bytes and the member index at host +8. The slot's first word is the guest
  * address of the member's record in game_progress, its name first (guest.h), read
  * through HOST(); the panel keeps the name as a host pointer for shop_draw_member_level_hp_mp.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * Creates a panel task under `owner` drawn by shop_draw_selection_panel with the member text callback
@@ -3605,7 +3605,7 @@ ShopCreateMemberStatusPanelTask *shop_create_member_status_panel(void *owner, in
  * first (guest.h), read through HOST(); the panel keeps the name as a host pointer for
  * shop_draw_member_level_hp_mp. The new task's retail +0x2C is its slot 2 (task.h), cleared as a whole
  * host slot where the decomp's `s32` cleared half of it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * As shop_create_member_status_panel, but the panel's alpha (+0x34) is `value` and the task's slot 2 is
@@ -3655,7 +3655,7 @@ ShopCreateMemberStatusPanelAlphaTask *shop_create_member_status_panel_alpha(void
  * payload28 and the creators shop_create_member_status_panel and shop_create_member_status_panel_alpha store it. The decomp declared
  * `u8 pad[0x28]; Payload28 *`, which on the host is slot 0 (+0x28), the panel's 0x58-byte
  * mode block: the position, name, kind and member index were read from it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * Draws the member's name (record +0x4C) and the three labels, then, unless the panel's
@@ -3708,7 +3708,7 @@ void shop_draw_member_level_hp_mp(SkiesTask *self) {
  * and shop_selection_panel_create stores it. The decomp declared `u8 pad[0x28]; Payload *`, which on
  * the host is slot 0 (+0x28), the panel's 0x58-byte mode block: the position and the
  * text pointer were read from it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * Draws the record's text (+0x4C, which shop_selection_panel_create sets from lbl_802EBF60) at the
@@ -3745,7 +3745,7 @@ void shop_draw_panel_caption(SkiesTask *self) {
  * option lists at +0x1108 hold guest addresses (HOST()), the header and closing items
  * (+0xFDC, +0x1138) and the items the lists name are swapped as their declared types.
  * panel_record_empty_stub is declared as defined, taking nothing.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  */
 
@@ -3913,19 +3913,19 @@ void shop_item_count_line_task(ShopItemCountLineTaskTask *self) {
             ((char *)&lbl_803082D0) + 8,
             lbl_802B7720,
             (void *)4,
+            &self->payload_28->field_04,
             self->payload_28->field_00,
             1.0f,
-            1.0f,
-            &self->payload_28->field_04);
+            1.0f);
 
-        ((void (*)(void *, f32 *, s16, f32, s16, s16, s16))menu_draw_item_icon)(
+        ((void (*)(void *, f32 *, s16, int, s16, s16, f32))menu_draw_item_icon)(
             self->payload_28,
             &self->payload_28->field_04,
             (s16)SHOP_STATE(shop_screen_task)->item_06,
-            1.0f,
             -1,
             0x18,
-            0x14);
+            0x14,
+            1.0f);
 
         text_style_set_depth(-27.5f + self->payload_28->field_00);
         text_queue_at_position(
@@ -4007,7 +4007,7 @@ ShopItemCountLineCreateTask *shop_item_count_line_create(ShopItemCountLineCreate
  * x to s16 at the call as the decomp's prototype did (the header's call, unprototyped
  * in the decomp, passes the int as it is); panel_record_empty_stub is declared as defined, taking
  * nothing; item_category, item_data_row and shop_fill_ship_part_stats take their ids as int.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012; Decision 0013.
  */
 
@@ -4238,7 +4238,7 @@ static const f32 lbl_8034B878_801B1B3C = 1.0f;
  * at a 16-byte stride. They are read as GuestPtr and u32 and converted with HOST().
  * menu_sprites_draw_run is declared with its definition's parameter list, in its order (entries,
  * items, count, origin, z, scales), as porting rules asks of a host build.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * States 0/1/0xFE (unless the menu's mode is 1) refresh the panel's layout
@@ -4421,7 +4421,7 @@ void shop_draw_five_row_panel(ShopDrawFiveRowPanelTask *self) {
  * address of an item record in game_progress (guest.h), stored by shop_list_sellable_items and
  * shop_list_buy_back_items with GUEST() and read through HOST(). menu_draw_item_icon is declared with its
  * definition's int parameters (Decision 0013).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * When shop_has_items says any list has items, draws up to six entries of the cursor's page
@@ -4559,7 +4559,7 @@ void shop_draw_item_list_page(ShopDrawItemListPageTask *task)
  * size +0x10, index +0x14 as words) put the flags at host +0x28 and slots 0..5 at
  * +0x38..+0x60, the last over the scheduler's size and index words, while shop_draw_five_row_panel
  * reads slot k at host +0x28 + 8k; here they are there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * Creates an shop_draw_five_row_panel task under the parent with its mode (0x58), window (0x6C),
@@ -4646,7 +4646,7 @@ static const f32 lbl_8034B878_801B2430 = 1.0f;
  * retail offsets. menu_draw_number_sprites (draw a number) and menu_sprites_draw_run are declared with their
  * definitions' parameter lists, in their order (menu_draw_number_sprites: alpha, origin, flags,
  * count, value), as porting rules asks of a host build.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * States 0/0xFE (unless the menu's mode is 1) refresh the panel's layout (panel_record_step),
@@ -4856,7 +4856,7 @@ void shop_stat_comparison_task(ShopStatComparisonTaskRecord *self) {
  * slot is 0x24 bytes with the member's name as a guest address, where the decomp's
  * `char *name_00` made it 0x28 with the id 4 bytes late.
  * item_data_row_or_blank, text_queue_at_position and text_queue_number take their 16-bit parameters as int.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012; Decision 0013.
  */
 
@@ -5184,7 +5184,7 @@ void shop_stat_comparison_page(MenuTask *task)
  * the host is slot 0 (+0x28), the menu's data block: the position, alpha and selected
  * id were read from it. Its siblings shop_draw_ship_accessory_rows, shop_draw_ship_cannon_stat_rows and shop_draw_ship_cannon_rows declare
  * `pad 0x24; data; payload` and already read slot 1.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * Updates the three slots' stats for the selected id (shop_preview_ship_part), then for each of
@@ -5321,10 +5321,10 @@ static inline s16 get_id_801B49B0(int index)
 
 static inline void draw_stats_801B49B0(ShopDrawShipCannonStatRowsStats *stats, int x_wide, int y)
 { s16 x = (s16)x_wide; /* skies: narrowed on entry, as on PowerPC */
-    ((void (*)(s16, int, int, int))text_queue_number)(x + lbl_802B8EBC[0][0], y, stats->values[0], 0xC004);
-    ((void (*)(s16, int, int, int))text_queue_number)(x + lbl_802B8EBC[0][1], y, stats->values[3], 0xC004);
-    ((void (*)(s16, int, int, int))text_queue_number)(x + lbl_802B8EBC[0][2], y, stats->values[5], 0xC004);
-    ((void (*)(s16, int, int, int))text_queue_number)(x + lbl_802B8EBC[0][3], y, stats->values[6], 0xC001);
+    ((void (*)(int, int, int, int))text_queue_number)((s16)(x + lbl_802B8EBC[0][0]), y, stats->values[0], 0xC004);
+    ((void (*)(int, int, int, int))text_queue_number)((s16)(x + lbl_802B8EBC[0][1]), y, stats->values[3], 0xC004);
+    ((void (*)(int, int, int, int))text_queue_number)((s16)(x + lbl_802B8EBC[0][2]), y, stats->values[5], 0xC004);
+    ((void (*)(int, int, int, int))text_queue_number)((s16)(x + lbl_802B8EBC[0][3]), y, stats->values[6], 0xC001);
 }
 
 /*
@@ -5455,11 +5455,11 @@ static inline void draw_delta(int x_wide, s32 offset, s32 y, int delta_wide, s32
         if (delta < 0) {
             text_style_set_colour(0xFFA00000);
             ((void (*)(s16, s32, const char *))text_queue_at_position)(x + offset, y, lbl_8034B914);
-            ((void (*)(s16, s32, s32, s32))text_queue_number)(x + offset, y, (u16)-delta, format);
+            ((void (*)(int, s32, s32, s32))text_queue_number)((s16)(x + offset), y, (u16)-delta, format);
         } else {
             text_style_set_colour(0xFF00A000);
             ((void (*)(s16, s32, const char *))text_queue_at_position)(x + offset, y, lbl_8034B918);
-            ((void (*)(s16, s32, s32, s32))text_queue_number)(x + offset, y, delta, format);
+            ((void (*)(int, s32, s32, s32))text_queue_number)((s16)(x + offset), y, delta, format);
         }
     }
 }
@@ -5581,7 +5581,7 @@ ShopStatComparisonCreateTask *shop_stat_comparison_create(ShopStatComparisonCrea
  * (src/game/menus/fn_801A6BDC.c, ShopWidget frame_28) reads it. The decomp declared
  * `char pad[0x28]; Payload *`, which on the host is slot 0 (+0x28), the widget's mode
  * block: the transition and the category and item went there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * Starts the window's two transitions (panel_record_start_transition, panel_record_set_animation_state), resets its scale, and
@@ -5857,7 +5857,7 @@ void shop_paged_item_list_task(ShopPagedItemListTaskTask *self)
  * +0x10, index +0x14 as words) put the flags at host +0x28 and slots 0..5 at
  * +0x38..+0x60, the last over the scheduler's size and index words, while shop_paged_item_list_task
  * reads slot k at host +0x28 + 8k; here they are there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * Creates an shop_paged_item_list_task task under the parent with its mode (0x58), window (0x6C),
@@ -5941,10 +5941,10 @@ void menu_panel_draw_anchor_marker(MenuPanelDrawAnchorMarkerTask *self) {
             ((char *)&lbl_803082D0) + 8,
             lbl_802B73A4[self->payload38->field_08].field_00,
             (void *)2,
+            self->payload38,
             -32.5f + self->payload28->field_00,
             1.0f,
-            self->payload38->field_14,
-            self->payload38);
+            self->payload38->field_14);
     default:
         return;
     }
@@ -5980,10 +5980,10 @@ void shop_equipment_detail_window_task(ShopEquipmentDetailWindowTaskTask *self) 
             ((char *)&lbl_803082D0) + 8,
             lbl_802B6DD0,
             (void *)2,
+            &self->payload28->field_04,
             self->payload28->field_00,
             1.0f,
-            1.0f,
-            &self->payload28->field_04);
+            1.0f);
 
         saved = text_style_get_depth();
         text_colour_stack_push();
@@ -6044,10 +6044,10 @@ void shop_text_window_task(ShopTextWindowTaskTask *self) {
             ((char *)&lbl_803082D0) + 8,
             lbl_802B6DD0,
             (void *)2,
+            &self->payload28->field_04,
             self->payload28->field_00,
             1.0f,
-            1.0f,
-            &self->payload28->field_04);
+            1.0f);
         skies_widescreen_pin_ride(self->payload28->field_04); /* skies: the text rides the box's left end */
 
         if (self->payload28->field_4c != 0) {
@@ -6077,7 +6077,7 @@ void shop_text_window_task(ShopTextWindowTaskTask *self) {
  * (retail +0x28, host +0x30; shop_item_exchange_menu's Widget visual, statically asserted at +0x30).
  * The decomp declared `u8 pad[0x28]; Position *`, which on the host is slot 0 (+0x28),
  * the widget's visible flag block: the triangle was placed from its bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * Builds the triangle (0,0), (24,0), (12,20) in 0xFF201008, moves it by (282, 64) plus
@@ -6212,7 +6212,7 @@ ShopTextWindowCreateTask *shop_text_window_create(void *parent, f32 value) {
  * visual is slot 1 (retail +0x28, host +0x30); the decomp's view read host +0x28, slot
  * 0. The text slot keeps the decomp's declaration, which the window's creator
  * shop_text_window_create and its draw shop_text_window_task share (host +0x50).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * When the description window (state word +0x214) exists, sets the text pointer its
@@ -6242,7 +6242,7 @@ void shop_set_description_text(void *value) {
  * text pointer and an f32 offset, 16 host bytes each), so the offset is read through
  * that layout. The decomp's view of two f32 read it at +0x04 with an 8-byte stride,
  * which on the host is the text pointer's high half or the next entry.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Unless the window is hidden (mode 1), animates its panel record, draws its two frame
  * items and its text at the entry's x offset; state 0xFF finishes the task.
@@ -6295,20 +6295,20 @@ void shop_description_window_task(ShopDescriptionWindowTaskRecord *self) {
             ((char *)&lbl_803082D0) + 8,
             lbl_802B6DA0[payload->field_54].data,
             lbl_802B6DA0[payload->field_54].extra,
+            &payload->field_24,
             payload->field_00,
             payload->field_34,
-            1.0f,
-            &payload->field_24);
+            1.0f);
 
         payload = self->payload28;
         menu_sprites_draw_run(
             ((char *)&lbl_803082D0) + 8,
             lbl_802B6D8C,
             (void *)1,
+            &payload->field_2c,
             payload->field_00,
             1.0f,
-            1.0f,
-            &payload->field_2c);
+            1.0f);
 
         saved = text_style_get_depth();
         text_colour_stack_push();
@@ -6409,10 +6409,10 @@ void shop_detail_window_task(ShopTextWindowTaskTask *self) {
             ((char *)&lbl_803082D0) + 8,
             lbl_802B6B0C,
             (void *)4,
+            &self->payload28->field_04,
             self->payload28->field_00,
             1.0f,
-            1.0f,
-            &self->payload28->field_04);
+            1.0f);
 
         saved = text_style_get_depth();
         text_style_set_depth(-4027.5f);
@@ -6445,7 +6445,7 @@ void shop_detail_window_task(ShopTextWindowTaskTask *self) {
  * left words 1-3 as disc bytes, which shop_item_exchange_menu reads as pointers at a 32-byte stride.
  * The record is declared here as shop_item_exchange_menu declares it, four pointers (0x20 host
  * bytes), so the two views agree and the loader converts every word.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * Creates the window task (task_create_after_parent, callback shop_detail_window_task) with a 0x58-byte mode
@@ -6526,10 +6526,10 @@ void shop_gold_window_task(ShopGoldWindowTaskRecord *self) {
             ((char *)&lbl_803082D0) + 8,
             lbl_802B6B5C,
             (void *)4,
+            &self->payload28->field_04,
             self->payload28->field_00,
             1.0f,
-            1.0f,
-            &self->payload28->field_04);
+            1.0f);
 
         saved = text_style_get_depth();
         text_style_set_depth(-4427.5f);
@@ -6545,8 +6545,8 @@ void shop_gold_window_task(ShopGoldWindowTaskRecord *self) {
         vector.x = 182.0f + self->payload28->field_04;
         vector.y = 14.0f + self->payload28->field_08;
         vector.z = -4432.5f;
-        ((void (*)(Vec3f *, s32, s32, void *, f32))menu_draw_number_sprites)(&vector, 0, 8, *(void **)(((u8 *)&game_progress) + 0x34c),
-                    self->payload28->field_34);
+        ((void (*)(f32, Vec3f *, s32, s32, void *))menu_draw_number_sprites)(self->payload28->field_34, &vector, 0, 8,
+                    *(void **)(((u8 *)&game_progress) + 0x34c));
         break;
     case 0xff:
         panel_record_empty_stub(self);
@@ -6597,7 +6597,7 @@ ShopGoldWindowTaskRecord *shop_gold_window_create(void *arg0) {
  * lbl_803082D0 is ten host pointers (resource_root.h), so the texture list is root
  * word 3 and the sprite resource root word 5, where the decomp's padded view read host
  * +0x0C and +0x14 (inside words 1 and 2).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * A -1 id draws nothing. Categories 0 and 5 (item_category) draw the icon group of the
@@ -6657,7 +6657,7 @@ void menu_draw_item_icon(Context *context, float *xy, int id, int mode, int dx, 
  * is 0x20 host bytes, lbl_802EBF7C sixteen host pointers, lbl_802EBFBC eight), so the
  * view read past the end of lbl_802EBF60. The tables are read from the symbols that
  * hold them, as wanted_list_draw_poster_text and menu_draw_eight_entry_column read them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * Stores the selected item (lbl_80347198) at the panel's +0x56 and switches on its
@@ -6833,7 +6833,7 @@ void shop_panel_draw_indexed_variant(int x_wide, int y_wide, int index_wide)
  * and the game aborts as a poster opens. The buffer is 0x20
  * bytes here, as in its siblings shop_draw_equipment_detail_text and menu_draw_eight_entry_column, which copy the same
  * names. What is drawn is unchanged: text_queue_at_position copies the whole string either way.
- * porting rules: "Retail bugs the port must handle" (see docs/override-changes.md);
+ * porting rules: "Retail bugs the port must handle";
  * the development notes.
  */
 

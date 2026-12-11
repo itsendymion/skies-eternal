@@ -147,7 +147,7 @@ u16 shop_equipped_count(s32 id);
  * item_description_text returns is a guest address (its override); it goes to the description
  * window (shop_set_description_text) as a host pointer, through HOST(), where the decomp cast the
  * word to a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * An 18-state machine on the state's mode (+0x03): it builds the five item lists,
@@ -750,7 +750,7 @@ u32 item_sell_price(int value)
  * the decomp read them at their retail offsets +0x24, +0x30, +0x38 and host +0x30. The
  * state keeps its retail layout (shop_screen_create_task), so the list child's word (+0x218) is a
  * guest address, read through HOST(); the decomp read 8 bytes there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * Direction 0 resets the category to 0, 2 advances it (wrapping at 5) and 3 steps it
@@ -887,7 +887,7 @@ backward_setup:
  * address, read through HOST(); the decomp read 8 bytes there. The item lists hold
  * guest addresses in 32-bit words (shop_state.h); the decomp read them as 8-byte
  * pointers at an 8-byte stride.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * Returns the id of the item at the cursor's page * 6 + row in the list of its
@@ -995,7 +995,7 @@ u16 shop_item_count_by_category(u32 arg0) {
  * from group 4's words, past the end of the 0x6CC-byte block (shop_screen_create_task); retail's
  * 110 words end exactly at it. A word holds the guest address of the item record
  * (guest.h; the records are retail data in game_progress), stored with GUEST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * Clears the 110-word list and appends every occupied item of the 0xA0C and 0xAAC
@@ -1088,7 +1088,7 @@ s32 shop_list_buy_back_items(GuestPtr *out)
  * group into the next one. A word holds the guest address of the item record (guest.h;
  * the tables are retail data in game_progress), stored with GUEST(). Its callees are
  * declared with their definitions' s32 parameters (Decision 0013).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * Clears `count` words of the list, then appends every occupied item of the table that

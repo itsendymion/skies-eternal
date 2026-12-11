@@ -6,7 +6,7 @@
  * sizeof(SYNTH_VOICE)), so every voice after the first was accessed at the wrong
  * address. The members it uses all lie in MusyxSynthVoicePrefix, which already
  * has the host layout.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * First kills the inactive, unblocked voices, then walks the 0xFFFF-terminated
  * reference list (an entry with bit 0x8000 starts an inclusive macro id range ended by

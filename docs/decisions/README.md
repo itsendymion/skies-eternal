@@ -3,7 +3,6 @@
 | Record | Decision |
 | --- | --- |
 | [0001](0001-decomp-as-pinned-submodule.md) | Consume the decomp as a pinned, read-only submodule |
-| [0002](0002-local-first-hosting.md) | Private hosting first, publish later |
 | [0003](0003-native-lp64-execution-model.md) | Run the decomp's C natively as 64-bit code |
 | [0004](0004-build-time-transforms.md) | Mechanical build-time transforms alongside hand overrides |
 | [0005](0005-runtime-retail-data.md) | Load retail data from the user's disc at startup |
@@ -41,3 +40,5 @@
 | [0037](0037-flatpak.md) | Ship a Flatpak of the Linux download beside the tarball: it repacks the tarball, opens only where the launcher looks, and shares the game folder |
 | [0039](0039-windows-zip.md) | Ship Windows as a zip of `SkiesEternal/`, no installer: built in CI with clang-cl, the Visual C++ runtime app-local, a GUI program logging to a file in `%APPDATA%\Skies Eternal`, the ship icon and Endymion's version information in the .exe, unsigned |
 | [0040](0040-float-constants-as-literals.md) | The compiler's `.sdata2` float and double constants are written as literals with the DOL's bits (`tools/port/floatlits.py`), proven by a bit check and the replay suite; the one exception to keeping retail data out of git |
+| [0042](0042-built-in-system-font.md) | Build in Dolphin's free stand-in for the console's IPL font (Droid Sans, Apache 2.0, `assets/font`): the player's own `--font` still wins, the launcher's font row is optional, and a font that won't load falls back to it |
+| [0043](0043-integer-division-by-zero.md) | An integer division by zero gives the GameCube's result on x86-64, from a fault handler |

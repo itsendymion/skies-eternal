@@ -28,7 +28,7 @@ Without the launcher:
 | Flag | What it does |
 | --- | --- |
 | `--disc <path>` | Your disc image: `.iso`, `.gcm`, `.rvz` or `.ciso`. |
-| `--font <font_western.bin>` | The GameCube's Western system font (from the console's IPL ROM, as Dolphin dumps it). Without it, the game looks for `font_western.bin` in the folder it starts from. |
+| `--font <font_western.bin>` | The GameCube's Western system font (from the console's IPL ROM, as Dolphin dumps it). Without it, the game looks for `font_western.bin` in the folder it starts from, then uses the free stand-in built in (Dolphin's, from Droid Sans: `assets/font`). A file that won't load as a font is logged and the stand-in used. |
 
 ## Graphics
 
@@ -48,6 +48,8 @@ All of these are off by default; with none of them, the game draws as the consol
 | `--fps-lead <n>` | Prototype. `--fps` with the pictures ahead of the tick instead of behind it: each tick is shown as soon as it is drawn, then the camera and models carry on as they were moving, which removes `--fps`'s tick (33 ms) of delay. Something that stops or turns sharply overshoots for one tick; colours and fades keep `--fps`'s timing. `SKIES_FPS=lead=0..1` sets how far ahead (default 1). Not with `--fps`. | [fps.md](fps.md#--fps-lead-pictures-ahead-of-the-tick), the development notes |
 | `--widescreen` | Fills a wide window: the 3D scene shows more at the sides, the in-game HUD (battle, ship battle, the field minimap, the world map's gauges) and the menus' side panels (save and load, the shop, the battle results, the title's copyright line) move to the window's edges, and screen-wide fills, fades and parchment stretch across. Opens the window at 16:9; resize it to any shape wider than 4:3. | [widescreen.md](widescreen.md) |
 | `--hud-aspect <w:h>` | With `--widescreen`: the HUD and panels stop at the sides of a centred area of that shape (a number such as `2.33` works too) when the window is wider; default `21:9`, so 16:9 and 21:9 pin to the window's edges and 32:9 to its middle 21:9. `full` lets them reach any window's edges; `4:3` keeps them centred. | [widescreen.md](widescreen.md) |
+| `--fullscreen` | Starts full screen: SDL's borderless kind, at the display's own resolution. F11 swaps between a window and full screen during play. | |
+| `--windowed` | Starts in a window, on a handheld too (a Steam Deck otherwise starts full screen). | |
 | `--window-size <w>x<h>` | Opens the window at that size (for checking an aspect such as 21:9 unattended). | [widescreen.md](widescreen.md) |
 | `--lip-sync <dir>` | Mouths open and close while a line types out (the console never moves a mouth), from open-mouth face paintings in `<dir>` made by `tools/textures/mouths.py`. A face without one stays still. | [lip-sync.md](lip-sync.md) |
 | `--legacy-title-logo` | The original *Skies of Arcadia Legends* logo on the title screen instead of the *Eternal* one. | [title-logo.md](title-logo.md) |

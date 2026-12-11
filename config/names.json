@@ -10605,7 +10605,7 @@
   "803471B8": {
    "name": "shop_screen_task",
    "what": "The shop screen's task, which Buy and sell items opens",
-   "evidence": "docs/game/shops.md (\"a task the game keeps in lbl_803471B8\") and docs/override-changes.md (the shop state's task words)"
+   "evidence": "docs/game/shops.md (\"a task the game keeps in lbl_803471B8\") and the development notes (the shop state's task words)"
   },
   "803471C8": {
    "name": "loader_list",

@@ -6,7 +6,7 @@
  *
  * The functions are in retail address order (0x802AB23C to 0x802AB340) and still
  * carry their address names. A comment that begins "Override for" says what the port
- * changed from the decomp's source (docs/override-changes.md).
+ * changed from the decomp's source.
  */
 
 #include "guest.h"
@@ -54,7 +54,7 @@ void chunk_scan_note_tree_features(NjObject *object)
  * weighted chunks): the model (NJS_CNK_MODEL, model file data) keeps its retail
  * layout, so its vertex and polygon list words hold guest addresses (guest.h; the
  * model relocation model_chunk_apply_pof0 stores them so) and are read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Walks the vertex list (header word: kind in the low byte, size in words in the high

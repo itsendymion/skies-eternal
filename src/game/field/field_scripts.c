@@ -1460,7 +1460,7 @@ s32 point_sector_from_facing_origin(Vec3f *origin, s32 *angles, Vec3f *point)
  * retail layout, so its collision slot (+0x1B8, the ground_probe_state_new collision state) is a
  * guest address (guest.h), read through HOST(); the decomp read it as an 8-byte host
  * pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Rotates the three feet (left, right, rear, 4 units out) by the ship's heading
@@ -2005,7 +2005,7 @@ void scripted_collision_object_task(ScriptedCollisionObjectTaskOwner *owner)
  * The collision_resource_find pool node keeps its retail 0x90-byte layout (ground_pool.h), so
  * the pointers to the actor's position and rotation it is bound to (+0x1C, +0x24)
  * are guest addresses, stored with GUEST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Finds the ship named by parameter word 9 (reporting a missing one). State 0/0xFE
@@ -2145,7 +2145,7 @@ void carried_object_route_task(CarriedObjectRouteTaskOwner *owner)
  * (collision_list_from_tree), which keeps its retail layout (collision_list_update_world, collision_list_new_box), so its
  * +0x20 rotation word holds the guest address of the actor's +0x20C vector, stored
  * with GUEST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0/0xFE registers the texture list, takes a collision node (ground_probe_state_new), saves
@@ -2223,7 +2223,7 @@ void scripted_route_collision_task(ScriptedRouteCollisionTaskObject *object)
  * keeps its retail layout (collision_list_touch_notify): its position (+0x18) and rotation (+0x20)
  * words are guest addresses, read through HOST(); the decomp's pointers read eight
  * bytes at host +0x18 and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Ship/route follower state machine (states 0,1,3,4,5): partial retail layouts
@@ -2621,7 +2621,7 @@ s32 actor_floor_ahead_test(s32 angle, TargetObject *object) {
  * are collision volume lists, which keep their retail layout (collision_list_update_world,
  * collision_list_new_box), so their position and rotation words (+0x18, +0x20) are guest
  * addresses, read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Builds a probe object (collision_list_new_box) keyed by the actor's record, places it ahead of
@@ -3137,7 +3137,7 @@ void player_ground_stand_step(PlayerGroundStandStepState *state) {
  * volume list (collision_list_from_tree), which keeps its retail layout (collision_list_touch_notify): its +0x04
  * owner actor is a guest address, read through HOST(); the decomp's pointer read eight
  * bytes at host +0x08 (the list's id and flags).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Samples the motion's offset from the saved base pose (moving the ship meanwhile
@@ -3399,7 +3399,7 @@ void player_bars_back_step(PlayerBarsForwardStepState *state) {
  * scalars after +0xE8 keep their retail offsets. The record keeps its retail layout
  * (model_data.h): its +0x1C chunk list holds guest addresses, so chunk 42 compares
  * with the animation slot as a word.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Samples the motion's offset from the saved base pose (moving the ship meanwhile
@@ -3565,7 +3565,7 @@ void player_climb_motion_step(PlayerClimbMotionStepState *state) {
  * (collision_list_from_tree), which keeps its retail layout (collision_list_touch_notify): its owner (+0x04) is a
  * guest address, read through HOST(); the decomp's pointer read eight bytes at host
  * +0x08.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * From the actor's pose (moved to its attachment frame when +0x16C is 1), plays the
@@ -3654,7 +3654,7 @@ s32 ship_motion_ground_test(ShipMotionGroundTestState *state, ShipMotionGroundTe
  * list (collision_list_from_tree), which keeps its retail layout (collision_list_touch_notify): its owner (+0x04)
  * and rotation (+0x20) words are guest addresses, read through HOST(), and its type
  * (+0x12) keeps its retail offset; the decomp's pointers moved all three.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Samples the motion's offset from the base pose and applies it. State 0 stops the
@@ -3705,7 +3705,7 @@ void player_ship_turn_onto_dock(PlayerShipTurnOntoDockState *state) {
             sound_request_stop_by_id(state->handle_23C);
             state->flag_1EC = 0;
         }
-        if (((s32 (*)(u16, u16))angle_difference_wrapped)(((PlayerShipTurnOntoDockHeading *)HOST((*(ClimbEndVolume * *)&climb_end_volume)->heading_20))->angle_04 + 0x4000, state->rotation_48) < 0) {
+        if (((s32 (*)(int, u16))angle_difference_wrapped)((u16)(((PlayerShipTurnOntoDockHeading *)HOST((*(ClimbEndVolume * *)&climb_end_volume)->heading_20))->angle_04 + 0x4000), state->rotation_48) < 0) {
             state->direction_20C = 1;
         } else {
             state->direction_20C = -1;
@@ -4321,7 +4321,7 @@ void player_ladder_wait_step(void *state) {
  * decomp's view. The link is a collision volume list (collision_list_from_tree), which keeps its
  * retail layout (collision_list_touch_notify): its +0x04 owner actor is a guest address, read through
  * HOST(); the decomp's pointer read eight bytes at host +0x08 (the list's id and flags).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Samples the motion's offset from the base pose. State 0: when the motion ends,
@@ -4460,7 +4460,7 @@ void player_ship_take_off(void *state) {
  * 0x270-byte payload) keeps its retail layout, so its +0xE8 animation slot is a guest
  * address (guest.h), read through HOST(); the decomp's `void *` read eight bytes
  * there, the guest address and the slot after it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Samples the motion's offset from the saved base pose and adds it to the base. When
@@ -4541,7 +4541,7 @@ void player_ladder_climb(void *state) {
  * Departure from the decomp: the actor (a 0x270-byte payload) keeps its retail layout, so its +0xE8 animation slot
  * is a guest address (guest.h), read through HOST(); the decomp's `void *` read eight
  * bytes there, the guest address and the slot after it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Samples the motion's offset from the saved base pose and adds it to the base. State
@@ -4709,7 +4709,7 @@ done:
  * (+0x18, +0x20) are guest addresses (guest.h), read through HOST(). The actor (a
  * 0x270-byte payload) keeps its retail layout, so its +0xE8 animation and +0x1B8
  * collision slots are guest addresses too, read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Clears +0x190 and samples the ship's motion from the base pose (follower_sample_offset)

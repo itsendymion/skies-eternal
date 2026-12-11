@@ -363,7 +363,7 @@ void ship_owner_apply_transform_and_action(void *object, SkiesTask *state)
  * (+0x1C8) holds a guest address (guest.h) and is read through HOST(). The task's
  * slot 0 is at host +0x28, as the host header (task.h) has it; the ship_crew_entries
  * entries keep host task pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Reports (debug_print_compiled_out) when eight are already registered. A task whose record name
@@ -987,7 +987,7 @@ void ship_route_entries_register(void) {
  * as four 0x60-byte blocks of s32 words with a pointer at +0x08, which on the host
  * stored over the later entries' pointers in halves and left the table's tail as it
  * was.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Only when the route id (party_route +4) is at least 500: resets the field-scene
  * globals, counts the set flags 0x408 .. 0x40D, clears the eight entries ship_crew_entries

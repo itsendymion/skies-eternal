@@ -763,7 +763,7 @@ u8 actor_pick_direction_near(ActorPickDirectionAdjacentEntity *entity, int index
  * The chunk word copied into +0xEC stays the s32 the decomp copies. The unit's
  * statics are the retail .bss block field_puzzle_statics that field_puzzle_pointer_task also reads (tint)
  * instead of a private copy; the matching-only accessor is dropped.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * State 0 sets up the script state (actor_script_state_create) and the puzzle globals and goes to
@@ -794,7 +794,7 @@ static inline void fn_801E8CA4_apply_level(FieldPuzzleControllerTaskState *state
     u16 level = (u16)level_wide; /* skies: narrowed on entry, as on PowerPC */
     if (state != 0) {
         state->level_170 = level;
-        ((void (*)(FieldPuzzleControllerTaskState *, u16))actor_record_motion_restart)(state, state->level_170);
+        ((void (*)(FieldPuzzleControllerTaskState *, int))actor_record_motion_restart)(state, state->level_170);
     }
 }
 
@@ -1341,7 +1341,7 @@ void field_puzzle_falling_particle_step(FieldPuzzleFallingParticleStepObject *ob
  * field_puzzle_slots that field_puzzle_lead_motion_machine fills) instead of private copies; the matching-only
  * accessor is dropped. The decomp's trailing padding, which ran 0x14 bytes past the
  * payload, is cut to the payload's end.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Ends with its parent (flag 0x40). State 0 waits for the player within the record's
@@ -1535,7 +1535,7 @@ void field_puzzle_marker_task(ActorTask *task) {
  * it the same colour.
  * Port rule: preserve retail ABI and data assumptions (endianness); "Packed
  * color conversion and equality contracts"; "Retail bugs the port must handle" (see
- * docs/override-changes.md).
+ * the development notes).
  */
 
 /*
@@ -1738,7 +1738,7 @@ void field_puzzle_part_bob_and_fade(RouteTask *task) {
  * instead of a host pointer truncated to u32, and the block keeps its retail layout
  * with its text at +0x08 as a guest address (the retail address of lbl_802C4824), as
  * message_window_take_posted reads it; a host pointer there would overrun the 0x0C-byte allocation.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * State 3 (unless field_puzzle_mode is 2) starts the cue (sound_effect_play), allocates the
  * block, stores state 0 and the text, sets the script busy flag and posts it as a
@@ -1804,7 +1804,7 @@ void route_object_message_transition(RouteObjectMessageTransitionObject *object)
  * retail .bss objects (the tint in field_puzzle_statics, which field_puzzle_controller_task resets; the
  * descriptors field_puzzle_descriptors that field_puzzle_lead_motion_machine fills; the positions field_puzzle_positions)
  * instead of private copies; the matching-only accessor is dropped.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Ends with its parent (flag 0x40). Fades the tint once solved within the record's
@@ -2174,7 +2174,7 @@ static inline void set_animation(FieldPuzzleLeadMotionMachineRoute *route, int a
     if (route != 0 && animation != route->animation) {
         if (route != 0) {
             route->animation = animation;
-            ((void (*)(FieldPuzzleLeadMotionMachineRoute *, u16))actor_record_motion_restart)(route, route->animation);
+            ((void (*)(FieldPuzzleLeadMotionMachineRoute *, int))actor_record_motion_restart)(route, route->animation);
         }
     }
 }
@@ -2187,7 +2187,7 @@ static inline void sync_animation(FieldPuzzleLeadMotionMachineRoute *route)
     if (route != 0) {
         if (animation != route->animation && route != 0) {
             route->animation = animation;
-            ((void (*)(FieldPuzzleLeadMotionMachineRoute *, u16))actor_record_motion_restart)(route, route->animation);
+            ((void (*)(FieldPuzzleLeadMotionMachineRoute *, int))actor_record_motion_restart)(route, route->animation);
         }
     }
 }
@@ -2581,7 +2581,7 @@ void field_puzzle_lead_motion_machine(FieldPuzzleLeadMotionMachineRoute *route)
             if (route != 0 && selected_animation != route->animation &&
                 route != 0) {
                 route->animation = raw_animation;
-                ((void (*)(FieldPuzzleLeadMotionMachineRoute *, u16))actor_record_motion_restart)(route, route->animation);
+                ((void (*)(FieldPuzzleLeadMotionMachineRoute *, int))actor_record_motion_restart)(route, route->animation);
             }
             route->state = 20;
             /* fall through */
@@ -2642,7 +2642,7 @@ void field_puzzle_lead_motion_machine(FieldPuzzleLeadMotionMachineRoute *route)
  * sound_effect_play returns (id + 0x100, not addresses), so they are u32: the decomp's
  * `void *` would make them 8 bytes and move +0x240. sound_request_stop_by_id takes the handle as
  * the u32 it defines; sound_handle_set_volume takes it zero-extended in its `void *`.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Inside the record's near range (word 8) stops sound A and starts sound B (cue

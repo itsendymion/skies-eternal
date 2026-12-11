@@ -10,7 +10,7 @@
  * forget them.
  *
  * Departures from the decomp cite porting rules, "ABI and data assumptions to
- * preserve now" (see docs/override-changes.md).
+ * preserve now".
  */
 
 #include "deferred_draw.h"
@@ -154,7 +154,7 @@ void *deferred_arena_cursor(void) {
  * index it by retail stride and deferred_replay_sorted walks it at retail offsets. Their two
  * links and the list address therefore hold guest addresses (guest.h) instead of
  * pointers. The pool base, arena base and cursor stay host pointers.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  */
 
 static inline SortNode *find_slot(SortNode *head, f32 key)
@@ -376,7 +376,7 @@ void deferred_open_recording(void *arg0, s32 arg1, s32 arg2) {
  * a head, a node's links and its recorded list address hold guest addresses
  * (guest.h). display_list_play_block gets the NGDL header as a host pointer; retail passes the
  * word itself.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  */
 
 /* Calls (draws) each recorded display list of one category and clears it; display_list_play_block does not free. */
@@ -469,7 +469,7 @@ void deferred_frame_reset(void) {
  * (guest.h) instead of pointers. The used total deferred_arena_used is a 32-bit byte count,
  * as every other unit declares it; the decomp's `void *` would store 8 bytes. The pool
  * base, arena base and cursor stay host pointers.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Resets the cursor to the arena base and the used total to 0, clears the node pool
  * and builds, for each of the deferred_category_count (10) categories, three linked sentinel

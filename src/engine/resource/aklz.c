@@ -12,7 +12,7 @@
 extern void disc_error_show_until_recovered(void);
 extern s32 disc_error_message_for_status(void);
 extern void system_poll_reset_and_disc(s32 arg0);
-extern s32 fn_8023AB88(void *stream, void *buffer, s32 size, s32 offset, s32 arg4, s32 arg5);
+extern s32 fn_8023AB88(void *stream, void *buffer, s32 size, s32 offset, void (*callback)(void), s32 priority);
 extern s32 fn_8023CD10(void *stream);
 
 s32 aklz_next_byte_sync(SkiesLoader *state, u8 *out);
@@ -24,7 +24,7 @@ void aklz_decode_file_sync(SkiesLoader *loader);
 /*
  * Departure from the decomp: the record is the host layout in
  * loader.h.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  */
 
 s32 aklz_next_byte_sync(SkiesLoader *state, u8 *out) {
@@ -64,7 +64,7 @@ s32 aklz_next_byte_sync(SkiesLoader *state, u8 *out) {
 /*
  * Departure from the decomp: the
  * record is the host layout in loader.h. The decoding is retail's.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * LZSS with a 0x1000-byte window: a flag byte selects literals or (offset, length)
  * references, each output byte also goes to the window. It returns to the stepper
@@ -197,7 +197,7 @@ void aklz_decode_slice(SkiesLoader *loader)
 /*
  * Departure from the decomp: the record is the host layout in loader.h. The decoding is
  * retail's; aklz_next_byte_sync supplies the compressed bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  */
 
 void aklz_decode_file_sync(SkiesLoader *loader)

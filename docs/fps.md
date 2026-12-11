@@ -52,8 +52,10 @@ show something wrong:
   the tick of a cut is shown once. That is the right picture; nobody sees a cut move.
 - **When the game frees memory the tick drew from** (about 1 to 2% of ticks while sailing
   and fighting).
-- **The frame of a battle start's swirl**, which copies the screen in a way the redraw
-  cannot repeat.
+- **The first frame of a screen copy effect** (the battle-start swirl, the underwater
+  ripple in the diving suit's halls). The in-between pictures repeat the copy, but the
+  tick that starts the effect, and any tick that copies onto a picture it has just drawn
+  from, is shown once.
 - **When the game itself slows down.** A tick that takes longer than a thirtieth of a
   second holds its last picture until the next tick, as it would without `--fps`.
 

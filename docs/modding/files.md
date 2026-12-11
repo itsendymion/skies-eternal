@@ -23,7 +23,7 @@ and files together. `--no-scripts` turns the mods' files off with the rest of th
 For trying a file out, `--files <dir>` reads one folder laid out the same way, without
 making a mod:
 
-    skies-eternal --disc <disc> --font <font> --files build/mods --save-anywhere
+    skies-eternal --disc <disc> --files build/mods --save-anywhere
 
 **A later folder wins:** mods in load order, then `--files`. Names match the disc's
 whatever their case. Files and folders starting with `.` (`.DS_Store`) are left out.

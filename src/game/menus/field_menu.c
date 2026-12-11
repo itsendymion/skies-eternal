@@ -380,7 +380,7 @@ void field_menu_root_task(u8* task) {
  * T **holder`) dereference: it is allocated at the host pointer's size instead of 4
  * bytes. The close walk follows each task's next link, retail +0x04, which the host
  * header keeps at next_58.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header) and Decision 0012.
  *
  * A nonzero reset_in_progress selects state 0xFF. States 0/0xFE create the menu root under
@@ -468,7 +468,7 @@ void field_menu_screen_task(u8 *task) {
  * as pointers, not as 27 u32 words over the first 13.5 entries. The controller index
  * lbl_80347154 is a pointer-width slot (the 43 menu units that pass it to menu_input_fires
  * declare it `void *`), so it is cleared as one and read through its low int.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header) and Decision 0012.
  *
  * States 0/0xFE reset the menu task and controller and move to 1. State 1 waits for
@@ -655,7 +655,7 @@ void field_menu_opener_task(Fn801920ACTask *task)
  * (model_data.h), so its records word (+0x04) and the first record's texture list
  * (+0x20) are read through HOST(); the decomp's raw reads took 8 bytes at +0x04 and
  * +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Releases and frees the four sprite resources field_menu_sprites0 .. field_menu_sprites3
@@ -722,7 +722,7 @@ void field_menu_release_archive(void)
  * through archive_queue_read) arrives here from the file queue, so its header and directory
  * are put into host byte order here, bounded by its block's size, before the archive
  * module reads them (archive_data.h; plan section 5.3, "Byte order of disc data").
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Takes the archive lbl_80347100 names (file_request_take_result, lbl_803470F8), copies its entry 4
@@ -1208,7 +1208,7 @@ int vm_exploration_count_stub(void) {
  * lbl_8030741C + 8 there): both are read through HOST().
  * porting rules: "Retail bugs the port must handle" (sequence_panel_draw_item_page declares this unit
  * `s32`, definition `u16`, PPC-equal only); "ABI and data assumptions to preserve now"
- * (see docs/override-changes.md); Decision 0008, Decision 0009 (task header) and Decision
+ * (see the development notes); Decision 0008, Decision 0009 (task header) and Decision
  * 0012.
  *
  * Returns the u16 at +0x18 of the table the node's record points at; no pointer in the
@@ -1322,7 +1322,7 @@ void inventory_sort_flip_order(int arg0) {
  * callers (ship_status_draw_line, item_use_target_hp_below_max) though the source is `void`, and the selector
  * buffer is 0x16 bytes, which ship_stats_active_selectors always fills.
  * porting rules: "Recovered 2026-09-27 (batch 11)" (both field_menu_ship_max_hp entries); "ABI and
- * data assumptions to preserve now" (see docs/override-changes.md); Decision 0008 and
+ * data assumptions to preserve now"; Decision 0008 and
  * Decision 0012.
  *
  * Builds the active crew selector list (ship_stats_active_selectors) and evaluates ship_stats_maximum_hp on the
@@ -1944,7 +1944,7 @@ s32 field_menu_list_entry_found(s32 value, s32 base, s32 step)
  * and the index at +0x7CC, so the override reads both words at their retail offsets and
  * returns the row as an int (panel_label_draw declares it so). Retail leaves the stride
  * unassigned for a mode other than 0 or 1; the override uses 0 there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0012.
  *
  * Reads the mode at menu_page_records + 0x70C and returns the table's first word plus its

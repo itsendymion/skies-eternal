@@ -379,7 +379,7 @@ int script_cmd_release_transition(u32 flags, ParserState *state);
  * at other offsets than discovery_particle_task's family read them. Otherwise the decomp unit
  * through its transforms (the task record at retail layout).
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  */
 
 /*
@@ -509,7 +509,7 @@ s32 script_cmd_particle_request(u32 flags, ScriptCmdParticleRequestState *state)
  * 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest address
  * (guest.h), as in script_command_parse's override; the decomp casts the u32 cursor to a
  * pointer, which truncates a host address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it reads the sentinel-aware count after the command word into
  * script_wait_tick_count, clears the record flags word (+0x04, making the record blocking) and
@@ -573,7 +573,7 @@ s32 script_cmd_wait_ticks(u32 flags, ScriptCmdWaitTicksState *state) {
  * guest address (guest.h), as in script_command_parse's override; the decomp casts the u32
  * cursor to a pointer, which truncates a host address. The payload goes to
  * script_call_queue_deferred as a host pointer; its override stores the guest address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it reads a sentinel-aware value after the command word, then a
  * byte count and the payload, skips the payload padded to whole words (at least one
@@ -640,7 +640,7 @@ int script_cmd_16_stub(void) {
  * task record keeps its retail 0x34-byte layout, so its cursor (+0x1C) is a guest
  * address into the script body, read with HOST() and stored with GUEST(); the decomp
  * read and wrote 8 bytes there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Reads the operand after the opcode word (the sentinel lbl_8034C168 stands for
@@ -683,7 +683,7 @@ s32 script_cmd_take_item(s32 arg0, u8* arg1) {
  * task record keeps its retail 0x34-byte layout, so its cursor (+0x1C) is a guest
  * address into the script body, read with HOST() and stored with GUEST(); the decomp
  * read and wrote 8 bytes there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Reads the operand after the opcode word (the sentinel lbl_8034C168 stands for
@@ -726,7 +726,7 @@ s32 script_cmd_add_item(s32 arg0, u8* arg1) {
  * 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest address
  * (guest.h), as in script_command_parse's override; the decomp casts the u32 cursor to a
  * pointer, which truncates a host address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * It does not test the message. It skips the command word and reads one operand
  * (the FLT_MAX sentinel gives 0x7FFFFFFF, otherwise script_eval_expression), stores the cursor,
@@ -770,7 +770,7 @@ s32 script_cmd_flag_toggle(u32 unused, ParserState* state) {
  * 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest address
  * (guest.h), as in script_command_parse's override; the decomp casts the u32 cursor to a
  * pointer, which truncates a host address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * The same operand decode as script_cmd_flag_toggle (sentinel-aware, after the command word);
  * it stores the cursor, clears bit `bit` of event_flag_bits (not range-checked, as on
@@ -809,7 +809,7 @@ s32 script_cmd_flag_clear(u32 unused, ParserState* state) {
  * 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest address
  * (guest.h), as in script_command_parse's override; the decomp casts the u32 cursor to a
  * pointer, which truncates a host address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * The same operand decode as script_cmd_flag_toggle (sentinel-aware, after the command word);
  * it stores the cursor, sets bit `bit` of event_flag_bits (not range-checked, as on the
@@ -848,7 +848,7 @@ s32 script_cmd_flag_set(u32 unused, ParserState* state) {
  * allocates 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest
  * address (guest.h), as in script_command_parse's override; the decomp declares it u8 *,
  * which moves the field on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Clears the record flags word (+0x04), steps the cursor past the command word and
  * returns 0: script_command_parse then neither inserts a record nor parses the next command,
@@ -914,7 +914,7 @@ int script_cmd_return(void *unused, ScriptCmdReturnParserState *state)
  * cursor's guest address (guest.h). The task record's cursor at +0x1C is a guest
  * address for the same reason: the records keep their retail 0x34-byte layout
  * (field_script_runtime_init allocates 0x180 of them in 0x4E00 bytes).
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Warns through debug_print_compiled_out when the stack already holds 32 entries, pushes the
  * address after the command's two words and jumps the cursor past the inline block
@@ -948,7 +948,7 @@ int script_cmd_call(void* unused, ParserState* state)
  * the cursor 4 GiB on.
  * The task record keeps its retail 0x34-byte layout, so its cursor at +0x1C is a
  * guest address (guest.h), as in script_command_parse's override.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Reads the offset after the opcode word. An offset between 0x10000 and 0xFFFF0000
  * is taken for a little-endian one and swapped in place first (which also mangles a
@@ -980,7 +980,7 @@ int script_cmd_goto(void *unused, ScriptCmdGotoStream *stream) {
  * 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest address
  * (guest.h), as in script_command_parse's override; the decomp declares it u8 *, which moves
  * the field on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Steps past the command word, takes the next word minus tag base 0x40000000 as a
  * signed-halfword index, decodes one float through script_eval_expression into
@@ -1008,7 +1008,7 @@ s32 script_cmd_set_route_float(u32 unused, ParserState* state)
  * 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest address
  * (guest.h), as in script_command_parse's override; the decomp declares it u8 *, which moves
  * the field on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Steps past the command word, takes the next word minus tag base 0x50000000 as a
  * signed-halfword slot and stores the sentinel-aware value at field_script_state+0x1544 +
@@ -1064,7 +1064,7 @@ s32 script_cmd_set_battle_setting(u32 unused, ParserState* state)
  * them in 0x4E00 bytes), so its cursor at +0x1C is a guest address (guest.h), as in
  * script_command_parse's override; the decomp declares it u8 *, which moves the field on a
  * 64-bit host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Steps past the command word, takes the next word minus tag base 0x10000000 as a
  * signed-halfword index, reads the sentinel-aware value there (FLT_MAX gives
@@ -1106,7 +1106,7 @@ s32 script_cmd_set_indexed_byte(u32 unused, ParserState* state)
  * the cursor 4 GiB on.
  * The task record keeps its retail 0x34-byte layout, so its cursor at +0x1C is a
  * guest address (guest.h), as in script_command_parse's override.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Evaluates the key expression after the opcode word (script_eval_expression, converted to an
  * integer by fn_8025A1A4), then scans the count-prefixed {tag, offset} table: the
@@ -1164,7 +1164,7 @@ s32 script_cmd_switch(u32 unused, ParserState* state)
  * the cursor 4 GiB on.
  * The task record keeps its retail 0x34-byte layout, so its cursor at +0x1C is a
  * guest address (guest.h), as in script_command_parse's override.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Evaluates the expression after the opcode word (script_eval_expression). When it equals
  * lbl_8034C16C (0.0f) the cursor moves to the offset word's address plus the masked
@@ -1198,7 +1198,7 @@ s32 script_cmd_if(u32 unused, ParserState* state)
  * (field_script_runtime_init allocates 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a
  * guest address (guest.h), as in script_command_parse's override; the decomp declares it
  * unsigned int *, which moves the field on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * It does not test the message. Starting one word after the command, it scans the
  * (host-order) words until one equals 0x1D, with no bound, as on the console; the
@@ -1554,7 +1554,7 @@ s16 script_slot_reserve(s32 identifier)
  * the host does not: it copies what the block holds and zeroes that last word, which
  * nothing reads (it lies past the end of the file). arena_allocate_counted_list0's first argument is the
  * value it keeps in the block header (1 here), not a heap.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; plan section 5.3.
  *
  * With --scripts, a script that has Lua loads from it instead (decision 0024): the disc's
@@ -1678,7 +1678,7 @@ s32 field_script_load(const char *path)
  * units read it at retail offsets (config/data_layouts.json), so the script image at
  * +0x00, the task records at +0x10 and the entry table at +0x820 are guest addresses
  * (guest.h) instead of pointers that would move every later field on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Runs the scene resets screen_transition_release_and_clear, script_rumble_state_reset and script_camera_path_free and clears the
  * flag at +0x191C. It frees the three heap blocks at +0x00, +0x820 and +0x10
@@ -1752,7 +1752,7 @@ s32 field_script_scene_teardown(void)
  * script_camera_path_advance and bezier_handles_from_points read in place, so its word at +0x04 (the current
  * node, which script_cmd_camera_path_build and script_camera_path_advance declare as a u32) is a u32 here too
  * instead of a pointer that would move every later member.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * When a path is installed, frees each node's position, target and their control
  * points, the per-node value array, the four pointer arrays, the duration array and
@@ -1842,7 +1842,7 @@ void script_camera_path_free(void)
  * field_script_state keeps its retail 0x1920-byte layout (config/data_layouts.json) and a
  * pointer there would move the frame counter at +0x1918. The path is a heap block
  * script_cmd_camera_path_build builds at its host size, so its own members stay host pointers.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * With a path installed: when the frame counter reaches the current node's duration
  * it restarts the counter and moves to the next node, wrapping to node 1 before the
@@ -1913,7 +1913,7 @@ void script_camera_path_advance(void)
  * +0x818, whose guest address is its retail address. The two allocations keep their
  * retail sizes: 0x180 task records of 0x34 bytes and 0x180 lazy entries of 8 bytes,
  * which is why those records keep retail layout as well.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Stores the end-of-script word 0xC at +0x818 and points the cursor at it, clears the
  * return-stack depth and the word at +0x1874 and sets the stack limit 0x20, clears the
@@ -1991,7 +1991,7 @@ void script_set_variable15(s32 value) {
  * declares +0x30 char *, an 8-byte field on the host. The name offset is added to
  * the cursor as an s32, as in script_cmd_goto's override: a zero-extended u32 would move
  * a 64-bit pointer 4 GiB on. strlen takes the host size_t.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it reads the relative name offset at cursor+4, steps the cursor
  * by 8, clears +0x04 and keeps the name at +0x30. On update (flag 2) it builds the
@@ -2052,7 +2052,7 @@ s32 script_cmd_wait_resource(u32 flags, State *state)
  * to a pointer, which truncates a host address. The name offset is added to the
  * cursor as an s32, as in script_cmd_goto's override: a zero-extended u32 would move a
  * 64-bit pointer 4 GiB on. strlen takes the host size_t.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it reads the relative name offset at cursor+4 and steps the
  * cursor by 8, builds the path prefix sound_file_path_prefix + name + lbl_8034C198 in a heap
@@ -2097,7 +2097,7 @@ s32 script_cmd_dispatch_resource(u32 flags, ScriptCmdDispatchResourceState *stat
  * (field_script_runtime_init allocates 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a
  * guest address (guest.h), as in script_command_parse's override; the decomp declares it
  * u8 *, which moves the field on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it steps the cursor past the command word and calls screen_transition_release
  * (which ignores the cursor it is passed). It returns 1 for the destruct message

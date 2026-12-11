@@ -392,7 +392,7 @@ extern s32 streak_quad_count;
 extern double __fabs(double value);
 extern void heap_free(s32 heap_index, void *allocation);
 extern void *heap_allocate_zeroed(s32 heap_index, u32 size);
-extern void bspline_point_2d(f32 t, f32 *points, s32 count, s32 degree, StreakQuadUpdateVec2 *output);
+extern void bspline_point_2d(f32 *points, s32 count, s32 degree, StreakQuadUpdateVec2 *output, f32 t);
 extern void script_actor_step(FieldActor *);
 extern void script_handler_install(FieldActor *, s32, void (*)(void));
 extern void actor_script_state_free(FieldActor *);
@@ -521,7 +521,7 @@ void streak_quad_queue(void *source, void *owner) {
  * host.
  * The object is the actor (the 0x270-byte payload), which keeps its retail layout:
  * its record slot (+0x1C8) is a guest address and the route base stays at +0x1DC.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Mode 0 clears the flags, posts the configured value, owner, identifier (+0x17A
@@ -680,7 +680,7 @@ s32 lens_fx_record_refresh(LensFxRecordRefreshInner *inner, LensFxRecordRefreshD
  * model_data.h), whose item at +0x24 is the u32 data word script_object_queue_tag1a takes. The
  * effect record is the 0xD8-byte block allocated here; its element buffer at +0x88 is
  * a guest address, as lens_fx_record_refresh's override stores it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 allocates the shared 0x7D0-byte scratch block once, marks the actor busy
@@ -882,7 +882,7 @@ f32 streak_light_falloff(StreakLightFalloffLight *light, f32 x, f32 y)
  * streak_quad_update's override declares it: the quad array word (+0x88) holds a guest
  * address, read through HOST().
  * porting rules: "Assembly-owned replacement boundaries" (streak_strip_rebuild); "ABI and data
- * assumptions to preserve now" (see docs/override-changes.md); Decision 0008.
+ * assumptions to preserve now"; Decision 0008.
  *
  * With n = count_2C quads (0x60 bytes, four {x, y, z, u, v, colour} vertices), quad
  * i gets z = (far_40 - depth) * (i * (-1 / (f32)(s16)(n - 1))) + depth (one fmadds;
@@ -1001,7 +1001,7 @@ s32 streak_strip_rebuild(f32 depth, f32 x, f32 y, void *streak)
  * `owner` argument.
  * The SDK's atan2 is declared with the double parameters the bridge defines
  * (decision 0013).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * See decompiled source: projects the view position, places
@@ -1115,7 +1115,7 @@ s32 streak_quad_update(FieldActor *inner)
                 size = scale * (t * ((f32)data->size_10 - (f32)data->size_0C) + (f32)data->size_0C);
             }
             if (curve != 0) {
-                bspline_point_2d(t, data->curve_58, 4, 3, &data->curve_out_78);
+                bspline_point_2d(data->curve_58, 4, 3, &data->curve_out_78, t);
                 t = 0.01f * data->curve_out_78.y;
             }
             if ((data->flags & 0x800) != 0) {
@@ -1135,7 +1135,7 @@ s32 streak_quad_update(FieldActor *inner)
                 size = scale * (t * ((f32)data->size_14 - (f32)data->size_10) + (f32)data->size_10);
             }
             if (curve != 0) {
-                bspline_point_2d(1.0f - t, data->curve_58, 4, 3, &data->curve_out_78);
+                bspline_point_2d(data->curve_58, 4, 3, &data->curve_out_78, 1.0f - t);
                 t = 1.0f - 0.01f * data->curve_out_78.y;
                 if ((data->flags & 0x800) != 0) {
                     size = scale * (t * ((f32)data->size_14 - (f32)data->size_10) + (f32)data->size_10);

@@ -1123,7 +1123,7 @@ void warp_request_default_stage(u8* unused) {
  * (config/retail_data.json lays it out as a host pointer), where the decomp passed
  * 4 bytes as an s32. The route name table route_names keeps its retail layout, so
  * an entry's name (+0x04) is a guest address (guest.h), read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * On the confirm button, formats the route's two file names in the field directory;
@@ -1553,7 +1553,7 @@ void warp_head_name_parse(WarpHeadNameParseRecord *record, s8 *cursor)
  * Departure from the decomp: the file
  * keeps its retail layout, so its records word is a guest address (guest.h,
  * model_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Walks the 0x68-byte records for the first whose key word (+0x04) equals
@@ -1585,7 +1585,7 @@ void* field_record_find_key(FieldRecordFindKeyTable* table, u32 key) {
  * Departure from the decomp: the file
  * keeps its retail layout, so its records word is a guest address (guest.h,
  * model_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Only for `(u16)key` below the record count: returns record `key` when its id word
@@ -1646,7 +1646,7 @@ void* stage_block_find_or_allocate(u32 entry_id, u32 size) {
  * task slot (+0x38, model_data.h) holds the task's guest address, so the task is
  * compared as GUEST(task). The task's state and slot 0 (host +0x28) are where the
  * host header (task.h) has them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * route_object_shown .. route_object_fade_set_active forward to the field visibility and light helpers
@@ -1797,7 +1797,7 @@ void plain_route_object_task(RouteTask* task) {
  * through HOST(). The record's task slot (+0x38, model_data.h) holds the task's guest
  * address, so the task is compared as GUEST(task). The task's state and slot 0 (host
  * +0x28) are where the host header (task.h) has them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Draws the map overlay (route_object_draw_deferred_fog) each frame in state 1; at 0xFF detaches and
@@ -1849,7 +1849,7 @@ void map_draw_mod_handler(MapDrawModHandlerRouteTask* task) {
  * (collision_list_update_world, collision_list_build_attach): its second position and rotation words (+0x24/+0x28)
  * receive the guest addresses of the object's own vectors. The task's slot 0 is at
  * host +0x28, as the host header (task.h) has it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 sets the object's model up (object_textures_register); a record named lbl_802B2434 with
@@ -2025,7 +2025,7 @@ void route_task_release(RouteTaskReleaseRouteTask* task) {
  * field_record_model_textures as host pointers through a local; the first chunk's guest address is
  * copied as it is. The task's slot 0 is at host +0x28, as the host header (task.h)
  * has it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Binds the record to the object (+0x1C8) and, the first time, the task to the
@@ -2174,7 +2174,7 @@ RouteTask_80100E10* route_task_spawn_with_object(void* allocator, void* kind, in
  * actor payload) keeps its retail layout, so its owner slot (+0x1CC) gets the file's
  * guest address; the task's slot 0 is at host +0x28, as the host header (task.h) has
  * it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Record `selector` of the file: a record named "comm" spawns nothing (0). The
@@ -2331,7 +2331,7 @@ s32 field_pick_battle_bank(void) {
  * state party_route keeps its retail layout (config/data_layouts.json), so the
  * stage map and player files it holds (+0x0C, +0x10) are guest addresses (guest.h),
  * converted before they are torn down.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Shuts the field subsystems down in a fixed order, tears down the player model
@@ -2406,7 +2406,7 @@ void field_mode_teardown(void) {
  * player actor player_actor is a host pointer (8 bytes on the host); the decomp
  * declares it `s32`, so clearing it would clear only half of it. It is declared as
  * a pointer here.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (actor layout).
  *
  * Initialises the field systems (task tree, resource pools, script state, tables,
@@ -2479,7 +2479,7 @@ void field_mode_setup(void) {
  * here, and so is the deferred callback deferred_callback (the host function pointer
  * deferred_callback_register stores and deferred_callback_run and main read), which the decomp also cleared
  * as an s32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * See the comment above the function.
@@ -2537,7 +2537,7 @@ void field_mode_init(void) {
  * player actor player_actor is a host pointer (8 bytes on the host); the decomp
  * declares it `s32`, so clearing it would clear only half of it. It is declared as
  * a pointer here.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (actor layout).
  *
  * See the comment above the function.
@@ -2680,7 +2680,7 @@ s32 stage_handler_find(void)
  * player (a 0x270-byte actor payload) keeps its retail layout, so its collision slot
  * (+0x1B8) holds a guest address, read through HOST(); the collision node keeps the
  * view the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Steps the field mode: set up (field_mode_init), wait for the previous mode, start the

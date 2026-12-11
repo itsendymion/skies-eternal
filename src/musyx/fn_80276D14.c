@@ -6,7 +6,7 @@
  * +0x8; the voice comes from the synth voice array lbl_80347CB0 and the list entry
  * from lbl_80338688, both host layout (local_vars +0x120, vidList +0x16C, lastVID
  * +0x184; vid +0x10).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Stores the voice's public voice id (from its voice id list entry) or, when the
  * command's mode byte is set, the voice's last voice id, in the local or global

@@ -235,7 +235,7 @@ void boot_store_three_words(u32 value_00, u32 value_04, u32 value_08) {
  * Departure from the decomp: CodeWarrior varargs (__builtin_va_info)
  * replaced by <stdarg.h>, and the PPC back-chain walk dropped.
  * Port rule: preserve retail ABI and data assumptions and "Diagnostic
- * stack-frame boundary: fn_8023369C" (see docs/override-changes.md).
+ * stack-frame boundary: fn_8023369C".
  *
  * The game's fatal-error report: formats the message and its file and line into
  * fatal_error_text (0x800 bytes) and shows it white on blue through OSFatal
@@ -735,7 +735,7 @@ void game_shut_down(void) {
 /*
  * Whole-function asm in the decomp. Written from its C reference (the decompiled source, game_boot).
  * porting rules: "Assembly-owned replacement boundaries" (game_boot) and "ABI
- * and data assumptions to preserve now" (see docs/override-changes.md).
+ * and data assumptions to preserve now".
  *
  * Keeps what the game can see: the arena layout globals, the five heaps and
  * their handles, the five fixed buffers, the 24 MB flag, and the order of every

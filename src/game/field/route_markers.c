@@ -302,7 +302,7 @@ extern void text_style_set_colour(s32 color);
 extern void text_colour_stack_pop(s32 value);
 extern void text_colour_stack_push(void);
 extern void screen_rect_draw_flat(u32 arg0, s32 left, s32 top, s32 right, s32 bottom, f32 depth);
-extern void script_entry_select_number(u16 id);
+extern void script_entry_select_number(int id);
 extern s32 texture_cache_release_list(MinimapTaskTable *table, s32 force);
 extern s32 texture_cache_register_list(MinimapTaskTable *table);
 extern void light_bank1_to_view_space(void);
@@ -339,7 +339,7 @@ void map_display_switch_ship(u32 id);
  * flag and threshold are read at their host places (+0x10, +0x14, +0x18), where the
  * decomp's padded view read the id from the pointer's high half and the flag and
  * threshold 4 bytes early.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Unless bit 31 of flag word 33 (event_flag_bits) is set: for a route whose id (+0x17A)
  * has an entry, takes the entry's distance threshold, sets the display state (+0x00
@@ -684,7 +684,7 @@ void minimap_toggle_on_start(void) {
  * record's parameter list (+0x10, model_data.h). The image header is the texture
  * cache slot minimap_task points +0x23C into (all u32 words, retail layout); the
  * images are arena_allocate_tracked blocks.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Copies every enabled cell of the 16x16 map (flag bits in event_flag_bits from
@@ -750,7 +750,7 @@ void map_texture_copy_visited(MapTextureCopyVisitedState *state)
  * Departure from the decomp: the map actor (a 0x270-byte payload) keeps its retail layout, so its field record
  * slot (+0x1C8) holds a guest address (guest.h), read through HOST(), as does the
  * record's parameter list (+0x10, model_data.h). player_actor stays a host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Projects the player's position onto the map (minimap_point_from_world with parameter 14),
@@ -850,7 +850,7 @@ s32 map_cells_mark_visited(MapCellsMarkVisitedState *state)
  * at host +0x28 (task.h), and the kmap table minimap_slots and minimap_active_task keep host
  * pointers (config/retail_data.json). minimap_point_from_world is declared and called in its
  * definition's parameter order.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0/0xFE binds the record's textures and, for a list of more than two textures
@@ -1048,7 +1048,7 @@ void minimap_destination_set(const Vec3f *vector,
  * The record's texture list (+0x20) is a guest address (model_data.h); the list keeps
  * its retail {entries, count} layout. The task field_record_spawned_object returns keeps its actor in
  * slot 0, at host +0x28 (task.h), where the declaration puts it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Looks the ship up (field_record_spawned_object; reports a missing one and then dereferences it, as

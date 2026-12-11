@@ -446,8 +446,8 @@ extern void render_command_run_00000004(void *handle, u32 selector);
 extern void render_command_run_00000002(void *handle, u32 selector);
 extern void render_command_run_00000001(void *handle, u32 selector);
 extern void deferred_record_model(u32 handle, f32 *vector);
-extern void texture_slot_draw_model_with_motion(u16 field_176, void *field_1AC, s16 value, void *field_0E8, f32 frame);
-extern void texture_slot_draw_model(u16 field_176, void *field_1AC, int value);
+extern void texture_slot_draw_model_with_motion(int field_176, void *field_1AC, f32 frame, s16 value, void *field_0E8);
+extern void texture_slot_draw_model(int field_176, void *field_1AC, int value);
 extern void model_draw_with_staged_command(u32 kind, u32 model);
 extern void camera_rotate_matrix_with_angles(s32 matrix, s32 x, s32 y, s32 z);
 extern void camera_face_matrix_z(s32 matrix, s32 x, s32 y, s32 z);
@@ -564,7 +564,7 @@ void route_object_push_draw_context(RouteObjectPushDrawContextArg* arg0) {
  * them (motion words, then frames), so they carry the motions' guest addresses. The
  * model goes to model_chunk_skip_known_header as a host pointer, and to model_draw_with_staged_command and model_draw_blended_motions,
  * which define it as a 32-bit handle, as its guest address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Without a model does nothing; without a previous motion draws plainly
@@ -838,7 +838,7 @@ void route_object_draw_animated_model(RouteObjectDrawAnimatedModelObject* object
  * one-entry-offset list this unit builds on its stack for render_texture_select_list is
  * retail-shaped too: the entries' guest address and the count, which arrives in the
  * pointer-typed `value` parameter.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Without a model handle does nothing. While hidden (+0x1C above the threshold and
@@ -1027,7 +1027,7 @@ void route_object_draw_animated(RouteObjectDrawAnimatedState *state, s32 index, 
  * The list keeps its retail layout (as texture_cache_register_list reads it): the count at +0x04 is
  * a u32, which goes on to route_object_draw_animated_model in its pointer-typed parameter, as on the
  * console.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Draws the object (route_object_draw_animated_model, frame 0) with its list's count, or 0 without a list.
@@ -1150,7 +1150,7 @@ void route_object_set_animation_direction(FieldActor* route, int step_wide) { s1
  * (after Antonio's battle) crashed here. The animation state (texture_slot_allocate_placeholder) keeps the
  * host view the decomp declares, as keyframe_animation_advance's; the motion's frame count is the
  * retail word at +0x04.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * With update_float, draws the actor (route_object_draw_scroll_slot_motion) and, with a motion, steps the frame
@@ -1322,11 +1322,11 @@ void route_object_draw_scroll_slot_motion(RouteObjectDrawScrollSlotMotionRouteRe
     if (state->field_0E8 != 0) {
         RouteObjectDrawScrollSlotMotionRouteAnimState *anim = ((RouteObjectDrawScrollSlotMotionRouteAnimState *)skies_host_address(state->anim_1B0));
         if (anim != 0) {
-            texture_slot_draw_model_with_motion(state->field_176, ((void *)skies_host_address(state->field_1AC)), anim->value_00,
-                        ((void *)skies_host_address(state->field_0E8)), state->frame_18C);
+            texture_slot_draw_model_with_motion(state->field_176, ((void *)skies_host_address(state->field_1AC)), state->frame_18C,
+                        anim->value_00, ((void *)skies_host_address(state->field_0E8)));
         } else {
-            texture_slot_draw_model_with_motion(state->field_176, ((void *)skies_host_address(state->field_1AC)), 0,
-                        ((void *)skies_host_address(state->field_0E8)), state->frame_18C);
+            texture_slot_draw_model_with_motion(state->field_176, ((void *)skies_host_address(state->field_1AC)), state->frame_18C,
+                        0, ((void *)skies_host_address(state->field_0E8)));
         }
     } else {
         RouteObjectDrawScrollSlotMotionRouteAnimState *anim = ((RouteObjectDrawScrollSlotMotionRouteAnimState *)skies_host_address(state->anim_1B0));
@@ -1637,7 +1637,7 @@ void route_object_draw_three_ways(s32 mode, RouteObjectDrawThreeWaysState *state
  * model's root node (model + 8) to ninja_tree_draw_staged as a u32; ninja_tree_draw_staged defines that
  * parameter as a node pointer, so it is declared so here and given HOST(model) + 8.
  * The texture list goes to render_texture_select_list through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Without a model, while hidden (+0x1C at or below the threshold) or with +0x184
@@ -1690,7 +1690,7 @@ void actor_draw_node_tree(ActorDrawNodeTreeState *state) {
  * addresses (the POF0 relocation model_chunk_apply_pof0 stores them so), read through HOST(); the
  * stages (render_command_run_00000008 .. render_command_run_00000001, whose overrides take `void *`) get the model's
  * host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Pushes the matrix and translates by the object's position; with a model, rotates by
@@ -1840,7 +1840,7 @@ void matrix_rotate_by_mode_masked(s32 matrix, int selector_wide, s32 x, s32 y, s
  * take `void *`) as the host pointer; the blend records stay host pointers instead of
  * passing through u32 casts, and their motion words (route_object_draw_blended fills them from the
  * actor's retail-layout slots) are guest addresses, converted where a stage takes one.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Without blend records draws plainly (model_draw_with_staged_command). Otherwise records the handle in
@@ -1919,7 +1919,7 @@ void model_draw_blended_motions(u32 kind, u32 handle, f32 value, ModelDrawBlende
  * place by model_chunk_skip_ninja_header and handed to the hooks and renderer stages (whose overrides
  * take `void *`) as the host pointer; the motions, host pointers from the callers,
  * reach the stages without the u32 casts that truncated them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Without a first motion draws plainly (model_draw_with_staged_command). Otherwise records the handle in
@@ -1992,7 +1992,7 @@ void model_draw_with_motions(int kind, u32 handle, f32 amount, void *value0, voi
  * (guest.h); so do the record's +0x1C chunk list and its items (model_data.h, as the
  * model relocation model_load_relocate_mld leaves them), which are copied into the actor as they
  * are. The decomp's 8-byte pointers moved +0x18C..+0x1A4.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Saves the phase, resets the phase, speed, offset, mode and flag, and selects item
@@ -2090,7 +2090,7 @@ void actor_draw_set_state_word(int arg0) {
  * 0x70000-byte work buffer vertex_stream_buffer that boot allocates (game_boot) is a
  * pointer. Retail declares it s32 and passes it on as one, which on a 64-bit host
  * truncates it. Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Clears the three- and four-float records, hands the buffer to vertex_stream_set_work_area, primes
  * three state words to 0x80, registers actor_draw_empty_callback and clears the last state word.
@@ -2144,7 +2144,7 @@ s32 route_transition_is_active(void) {
  * Departure from the decomp: the nodes are the Ninja objects of model file data at their retail layout, so the
  * child and sibling links (+0x2C, +0x30) hold guest addresses (the POF0 relocation
  * model_chunk_apply_pof0 stores them so), read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Descends (s16)depth levels through child (+0x2C) from the display root (model + 8),
@@ -2178,7 +2178,7 @@ void hierarchy_level_set_rotation_y(u8* arg0, s32 arg1, s32 arg2) {
  * Departure from the decomp: the nodes are the Ninja objects of model file data at their retail layout, so the
  * child and sibling links (+0x2C, +0x30) hold guest addresses (the POF0 relocation
  * model_chunk_apply_pof0 stores them so), read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Descends (s16)depth levels through child (+0x2C) from the display root (model + 8),
@@ -2212,7 +2212,7 @@ void hierarchy_level_set_rotation_x(u8* arg0, s32 arg1, s32 arg2) {
  * Departure from the decomp: the nodes are the Ninja objects of model file data at their retail layout, so the
  * child and sibling links (+0x2C, +0x30) hold guest addresses (the POF0 relocation
  * model_chunk_apply_pof0 stores them so), read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Descends (s16)depth levels through child (+0x2C) from the display root (model + 8),

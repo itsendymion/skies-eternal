@@ -5,7 +5,7 @@
  * with the start offset at +0xD4; the array has the host layout of DSPvoice, so the
  * byte landed in another voice and the voice linked into the studio's list was not a
  * voice (salBuildCommandList then read a NULL parameter block).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Records the current time slot (lbl_80347DB8, salTimeOffset) as DSP voice `index`'s
  * start offset and activates it in studio `value`.

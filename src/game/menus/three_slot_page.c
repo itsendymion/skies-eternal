@@ -82,7 +82,7 @@ void three_slot_page_show_nodes(void);
  * past the block). The phase words and the party count are scalars read in place.
  * item_description_text returns the description text's guest address as a u32, as defined
  * (the decomp declared `void *`), passed to field_menu_set_help_text through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Retail bugs the port must handle" (three_slot_page_run_phases); Decision 0008, Decision 0009 (task
  * header) and Decision 0012.
  *
@@ -263,7 +263,7 @@ int three_slot_page_run_phases(void)
  * node words).
  * item_description_text returns the description text's guest address as a u32, as defined
  * (the decomp declared `void *`), passed to field_menu_set_help_text through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Refreshes the selected slot's help text, then in companion mode 6 runs three_slot_page_member_window_transition;
@@ -364,7 +364,7 @@ int three_slot_page_input(void)
  * Departure from the decomp: the
  * menu root field_menu_root is a host task (task.h), whose holder is slot 0 at host +0x28,
  * not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header) and Decision 0012.
  *
  * Opens the member window page (three_slot_page_slide_member_window mode 1), waits for the transition or a
@@ -440,7 +440,7 @@ void three_slot_page_member_window_transition(void) {
  * menu_screen_table keeps its retail layout (menu_payload.h), so node `id` is the guest
  * address at retail +0x10 + 4 * id, read through HOST() (the struct view read 8-byte
  * node words).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Stores the first party member's slot (+0x24) in settings +0x7C, places the member's
@@ -495,7 +495,7 @@ void three_slot_page_setup_stat_column(void)
  * table menu_screen_table keeps its retail layout (menu_payload.h), so node `id` is the guest
  * address at retail +0x10 + 4 * id, read through HOST() (the struct view read 8-byte
  * node words).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Mode 0 slides the window of the member at state +0x24 out (target 4), mode 1 the one
@@ -582,7 +582,7 @@ void three_slot_page_slide_member_window(int value_wide, int mode_wide)
  * screen table menu_screen_table keeps its retail layout (menu_payload.h), so table word k
  * (node k - 4) is a guest address read through HOST() (the pointer-array view read
  * 8-byte words).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Starts the closing transitions of the box records (payload +0x08) of nodes 0x22 and
@@ -624,7 +624,7 @@ void three_slot_page_close(void)
  * Departure from the decomp: the screen
  * table menu_screen_table keeps its retail layout (menu_payload.h), so table word k (node k -
  * 4) is a guest address read through HOST() (the pointer-array view read 8-byte words).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Starts the closing transitions of the three slot windows' box records (payload +0x08,
@@ -660,7 +660,7 @@ void three_slot_page_close_windows(void)
  * pointers there); a node is a host task (task.h), whose payload is slot 0 at host
  * +0x28, not raw +0x24; the menu root field_menu_root is a host task (task.h), whose holder
  * is slot 0 at host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Starts the transitions of the box records (payload +0x08) of node 0x68, the three slot
@@ -705,7 +705,7 @@ void three_slot_page_open_windows(void)
  * screen table menu_screen_table keeps its retail layout (menu_payload.h), so table word k
  * (node k - 4) is a guest address read through HOST() (the pointer-array view read
  * 8-byte words).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Resets (panel_record_reset_to_lower) and places (panel_record_set_target, panel_record_set_position) the box records (payload
@@ -751,7 +751,7 @@ void three_slot_page_place_windows(void)
  * table menu_screen_table keeps its retail layout (menu_payload.h), so table word k (node k -
  * 4) is a guest address read through HOST() (the pointer-array view read 8-byte words);
  * the party count (+0x0C) is a scalar read in place.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Hides the menu nodes (field_menu_release_node_boxes_and_modes), then shows (payload +0x00 = 1) the current

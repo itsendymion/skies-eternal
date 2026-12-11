@@ -3,7 +3,7 @@
  * the reverb's work area is host storage keyed by the retail struct (musyx_aux.h),
  * since on a 64-bit host ReverbHiWork outgrows its 0x1C4 bytes; after freeing its
  * delay lines the storage is released.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Frees the reverb's delay lines through fn_802865C4 and returns 1.
  */

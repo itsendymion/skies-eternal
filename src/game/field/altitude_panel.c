@@ -80,7 +80,7 @@ void altitude_panel_task_step(unsigned char *state);
  * address (guest.h), read through HOST(); the decomp's 8-byte pointer there moved the
  * origin it moves to host +0x1C. The task's record and group array stay where the decomp's
  * own declaration puts them (host +0x28 and +0x30, panel_task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * For each group shifts its origin by the record's position for the draw: group 1

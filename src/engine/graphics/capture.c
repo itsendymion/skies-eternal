@@ -87,7 +87,7 @@ s32 capture_find_or_setup_texture(s32 create_if_missing);
  * address, only tested against 0 here; the render-state record is the 0x28-byte
  * block of ten words the render-state helpers take.
  * porting rules: "Assembly-owned replacement boundaries" (capture_draw_overlay); "ABI and data
- * assumptions to preserve now" (see docs/override-changes.md); Decision 0008.
+ * assumptions to preserve now"; Decision 0008.
  *
  * Returns unless the capture texture word is set. Initialises a render-state record
  * (draw_context_init_default), sets its words +0x1C/+0x20 to 10/11, pushes it (draw_context_push) and
@@ -167,7 +167,7 @@ void capture_draw_overlay(f32 depth, f32 opacity)
  * -> cache record (+0x08) -> slot (+0x0C) and the slot's pixel word (+0x20) are guest
  * addresses (guest.h), read with HOST(). The decomp declared default_texture_list a pointer to
  * the name record and every link a host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Binds the capture texture (render_texture_select_list, render_texture_invalidate_entry), invalidates its pixels, and
@@ -244,7 +244,7 @@ void skies_capture_frame_kept(void)
  * 0x18-byte records keep their retail layout (the table is allocated with 0x18-byte
  * records and this unit steps through it at 0x18), so a record's slot word holds a
  * guest address (guest.h); a host pointer would be read 4 bytes too far on.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Finds the record whose slot holds the capture texture id 0x1869E (recording its
@@ -285,7 +285,7 @@ found:
  * retail layout (8 and 12 bytes, config/data_layouts.json), as do the cache's
  * 0x18-byte records this unit steps through at 0x18, so their pointer words hold
  * guest addresses (guest.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Makes default_texture_list a one-entry list of capture_texture and loads the capture file
@@ -343,7 +343,7 @@ s32 capture_reload_texture(void) {
  * records this unit steps through at 0x18, so their pointer words hold guest
  * addresses (guest.h). The descriptor capture_texture_descriptor and the empty image reach
  * render_texture_fill_descriptor and render_texture_fill_name as pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Makes default_texture_list a one-entry list of capture_texture and finds the cache record of

@@ -13,7 +13,7 @@
 # built in (also inside the app, so they travel with it) and dcaudio's source archive (it
 # is a GPLv3 program of its own). The game's debug information stays beside the image,
 # as skies-eternal-<version>-macos-arm64.dSYM.zip, for crash reports. Nothing from a disc
-# goes in: the player brings the disc and the font.
+# goes in: the player brings the disc (and, if they have it, the console's font).
 #
 # Stops when the game needs a library a Mac doesn't have (anything outside /usr/lib and
 # /System: a Homebrew SDL or abseil, which the macos-app preset builds in instead), when
@@ -85,6 +85,7 @@ strip -S "$app/Contents/MacOS/skies-eternal" "$app/Contents/MacOS/dcaudio"
 licenses="$app/Contents/Resources/Licenses"
 mkdir -p "$licenses"
 cp "$root/assets/launcher/OFL.txt" "$licenses/fonts-OFL.txt"
+cp "$root/assets/font/font-licenses.txt" "$licenses/system-font-Apache-2.0.txt"
 cp "$root/extern/aurora/LICENSE" "$licenses/aurora.txt"
 sed -n '/^\* Copyright (C) 1994/,/^\*\*\*\*\*\*/p' "$root/extern/lua/lua.h" > "$licenses/lua.txt" || true
 for source in "$build"/_deps/*-src "$build"/_deps/*-build; do

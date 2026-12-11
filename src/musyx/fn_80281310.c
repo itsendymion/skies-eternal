@@ -3,7 +3,7 @@
  * listener, room and door list roots (lbl_80347DB0, lbl_80347DAC, lbl_80347DA8,
  * lbl_80347DA4) as the pointers they are. Retail declares them u32; on the host each
  * holds an 8-byte pointer, so clearing a u32 left the upper half of the root.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Empties the four 3D sound lists, resets the studio allocation (none used, base 1,
  * at most 3) and the call counter, and takes the max-voices mode from flag bit 1.

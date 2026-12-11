@@ -302,7 +302,7 @@ extern ShopWantedListChoiceObject *shop_equipment_detail_window_create(ShopWante
 extern Widget *shop_text_window_create(Owner *, f32);
 extern void shop_set_description_text(void *);
 extern void shop_panel_draw_indexed_variant(s16 x, s16 y, s16 index);
-extern void wanted_list_draw_poster_text(s16 x, s16 y, s16 x1, s16 y1, s16 index);
+extern void wanted_list_draw_poster_text(s16 x, s16 y, int x1, int y1, s16 index);
 extern void shop_pay_out_pending_gold(Owner *);
 extern void wanted_list_release_resources(void);
 extern void wanted_list_load_archive(void);
@@ -318,7 +318,7 @@ extern void panel_record_set_animation_state(PanelRecord *record, s16, s16);
 extern s32 panel_record_is_animating(PanelRecord *record);
 extern void panel_record_start_two_axis(PanelRecord *record, u16, u16, f32, f32);
 extern void panel_record_start_transition(PanelRecord *record, s32 duration, s32 sound, f32 target);
-extern void panel_record_start_y_move(Fn801BC490Visual *visual, s16 arg1, f32 arg2, s32 arg3);
+extern void panel_record_start_y_move(Fn801BC490Visual *visual, s16 arg1, s32 arg3, f32 arg2);
 extern void shop_release_child_task_slot(ShopBuyMenuTaskRoot *root, s32 index);
 extern void sprite_group_draw_quads_state_default(SpriteGroup *resource, s32 arg1, s32 arg2, s32 arg3, f32 depth, f32 a, f32 b, f32 scale);
 extern void sprite_group_emit_to_ring_state2(SpriteGroup *resource, u32 state_flags, u32 state_mode, f32 scale_x, f32 scale_y, f32 depth, f32 angle, f32 rgb, f32 alpha, void *draw_arg);
@@ -360,7 +360,7 @@ void shop_wanted_list_choice(ShopWantedListChoiceRoot *root);
  * declared 8-byte pointers, putting the words at host +0x200 .. +0x268. The children
  * are tasks with the host header (task.h), whose slots the decomp's child view already
  * reads.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * An 11-mode state machine on the state's mode (+0x03); reset_in_progress forces mode 10. It
@@ -627,7 +627,7 @@ close:
  * pointers, putting the words from +0x200 at host +0x208 .. +0x268. The children are
  * tasks with the host header (task.h), whose slots the decomp's child view already
  * reads.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * State 0 creates the panel, selector, notice and detail children and opens them; state
@@ -1092,7 +1092,7 @@ void shop_buy_menu_task(ShopBuyMenuTaskRoot *root)
  * with guest addresses (model_data.h), so its records word (+0x04) and the first
  * record's texture list (+0x20) are read through HOST(); the decomp's view read 8 bytes
  * at host +0x08 and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * Slides the poster of the chosen entry in (modes 0, 1), shows it and marks it seen
@@ -1194,7 +1194,7 @@ void shop_wanted_poster_view(ShopWantedPosterViewRoot *root)
         root->state_24->mode_03 = 0;
         panel_record_start_transition(OBJECT_801BC490(root->state_24->object_1F8)->field_28, 6, 4, -8.0f);
         panel_record_set_animation_state(OBJECT_801BC490(root->state_24->object_1F8)->field_28, 15, 0);
-        panel_record_start_y_move(OBJECT_801BC490(root->state_24->object_20C)->field_28, 6, 100.0f, -1);
+        panel_record_start_y_move(OBJECT_801BC490(root->state_24->object_20C)->field_28, 6, -1, 100.0f);
         panel_record_set_animation_state(OBJECT_801BC490(root->state_24->object_20C)->field_28, 15, 1);
         texture_cache_release_list(MODEL_TEXTURES_801BC490(lbl_803471A0), 1);
         arena_free_list0_clone(lbl_803471A0);
@@ -1284,7 +1284,7 @@ void shop_wanted_poster_view(ShopWantedPosterViewRoot *root)
  * retail layout with guest addresses too (model_data.h), so the records word (+0x04)
  * and the first record's texture list (+0x20) are read through HOST(); the decomp's
  * `pad[4]; T *` and `pad[0x20]; void *` views read 8 bytes at host +0x08 and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * See the comment above the function.
@@ -1353,7 +1353,7 @@ void shop_draw_command_list_panel(int x_wide, int y_wide, f32 scale, s32 choice,
     }
     label_y = (s16)(s32)resource->origin_y_18 + 0xD;
     /* Same redundant (s16) as above: retail `extsh r3, r29` before `addi r3, r3, 0x10`. */
-    wanted_list_draw_poster_text((s16)y + 0x10, label_y, y + 0x15A, label_y, choice);
+    wanted_list_draw_poster_text((s16)y + 0x10, label_y, (s16)(y + 0x15A), (s16)label_y, choice);
     text_style_set_depth(-27.5f);
     text_colour_stack_pop(1);
     text_style_set_depth(saved);
@@ -1369,7 +1369,7 @@ void shop_draw_command_list_panel(int x_wide, int y_wide, f32 scale, s32 choice,
  * from the two words +0x00/+0x04 and the textures from +0x08 (the count) on. They are
  * read as GuestPtr and converted with HOST(). The 0x34-byte entry and 0x14-byte texture
  * record strides are sprite.h's.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Takes the texture index of entry `arg1` and sets float +0x0C of that texture record
@@ -1398,7 +1398,7 @@ void shop_set_entry_texture_record(SpriteGroup *arg0, s32 arg1) {
  * layout with guest addresses (model_data.h), so its records word (+0x04) and the first
  * record's texture list (+0x20) are read through HOST(); the decomp's raw reads took 8
  * bytes at +0x04 and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * Mode 0 hides three children, creates two (shop_equipment_detail_window_create, shop_wanted_list_window_create), starts their
@@ -1484,7 +1484,7 @@ void shop_wanted_list_choice(ShopWantedListChoiceRoot *root) {
                 panel_record_start_transition(OBJECT_801BCFD0(root->state_24->object_1F8)->field_28, 6, 5, -260.0f);
                 panel_record_set_animation_state(OBJECT_801BCFD0(root->state_24->object_1F8)->field_28, 15, 0);
                 panel_record_set_animation_state(OBJECT_801BCFD0(root->state_24->object_20C)->field_28, 21, 0);
-                panel_record_start_y_move(OBJECT_801BCFD0(root->state_24->object_20C)->field_28, 6, lbl_8034BB68, -1);
+                panel_record_start_y_move(OBJECT_801BCFD0(root->state_24->object_20C)->field_28, 6, -1, lbl_8034BB68);
                 panel_record_set_animation_state(OBJECT_801BCFD0(root->state_24->object_20C)->field_28, 15, 2);
             } else {
                 sound_effect_play(0, 1, 3);

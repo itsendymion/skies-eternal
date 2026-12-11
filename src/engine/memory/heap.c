@@ -3,7 +3,7 @@
  * (retail 0x80005600-0x80005D98), on host pointers. heap.h describes the layouts and
  * the red zones of AddressSanitizer builds; the decomp's porting rules entries are
  * "ABI and data assumptions to preserve now" and "Volatile current heap index —
- * heap_current_index". docs/override-changes.md lists what each function changed from its
+ * heap_current_index". The development notes list what each function changed from its
  * decomp unit.
  *
  * Up to N heap descriptors sit at the start of the arena. A heap is a list of free

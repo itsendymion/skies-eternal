@@ -422,8 +422,8 @@ extern void shop_wanted_list_choice(ShopScreenTaskStepRecord *owner);
 extern void panel_record_finish_animation(PanelRecord *record);
 extern void panel_record_set_animation_state(ShopScreenFourChoiceMenuResource *resource, s32 command, s32 subcode);
 extern s32 panel_record_is_animating(ShopScreenFourChoiceMenuResource *resource);
-extern void panel_record_start_transition(ShopScreenFourChoiceMenuResource *resource, s32 command, f32 value, s32 subcode);
-extern void panel_record_start_y_move(ShopScreenFourChoiceMenuResource *resource, s32 command, f32 value, s32 subcode);
+extern void panel_record_start_transition(ShopScreenFourChoiceMenuResource *resource, s32 command, s32 subcode, f32 value);
+extern void panel_record_start_y_move(ShopScreenFourChoiceMenuResource *resource, s32 command, s32 subcode, f32 value);
 extern void shop_release_child_task_slot(void *owner, u16 index);
 extern void menu_texture_table_set(void);
 extern void menu_texture_table_release(void);
@@ -519,7 +519,7 @@ void shop_release_child_visuals(SkiesTask *owner);
  * lbl_803471B4 (model_load_register_textures) keeps its retail layout with guest addresses (model_data.h),
  * so its records word (+0x04) and the first record's texture list (+0x20) are read
  * through HOST(); the decomp's view read 8 bytes at host +0x08 and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Releases and frees the two sprite resources (lbl_803471A8, lbl_803471AC), releases
@@ -571,7 +571,7 @@ void wanted_list_release_resources(void) {
  * so its records word (+0x04) and the first record's texture list (+0x20) are read
  * through HOST(); the decomp's view read 8 bytes at host +0x08 and +0x20. Archive entry 0
  * is kept as a pointer, where the decomp passed it through an s32, truncating it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Opens "/field/wanted.mll" (lbl_803471B0), copies its entry 2 into a new block,
@@ -879,7 +879,7 @@ s32 discovery_entry_text(int index_wide, int kind_wide)
  * 0x28-byte entries whose text words +0x00/+0x04/+0x08 are guest addresses, read through
  * HOST(), returned as host pointers; the decomp's 8-byte pointers read the table at a
  * 0x30 stride and moved the rank thresholds.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Returns the entry's +0x04 text when event flag 0xBAE + id or 0xC62 + id is set;
@@ -1157,7 +1157,7 @@ s32 discovery_rank_for_level(int index_wide)
  * keeps at +0x64; the decomp read retail +0x14, the high half of a link pointer on the
  * host. shop_screen_task, the screen task, is declared a pointer, where the decomp's `u32`
  * store of 0 cleared only its low half.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * States 0-3 fade out, wait for the loader, limit the scheduler to the task's index,
@@ -1361,7 +1361,7 @@ SkiesTask *shop_screen_create_task(void *owner, s32 first, s32 value, s32 third)
  * tasks live in MEM1), read through HOST(); the decomp's view declared 8-byte pointers
  * from host +0x1F8. A child is a task with the host header (task.h), whose visual is
  * slot 1 (retail +0x28, host +0x30); the decomp's view read host +0x28, slot 0.
- * porting rules: "ABI and data_801BECA8 assumptions to preserve now" (see docs/override-changes.md);
+ * porting rules: "ABI and data_801BECA8 assumptions to preserve now";
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * Opens the menu's children with their tweens, moves the selection over the four
@@ -1377,17 +1377,17 @@ void shop_screen_four_choice_menu(ShopScreenFourChoiceMenuOwner *owner)
 
     switch (data_801BECA8->state_02) {
     case 0:
-        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_1F8), 6, -8.0f, 4);
+        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_1F8), 6, 4, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_1F8), 15, 0);
-        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 6, -8.0f, 4);
+        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 6, 4, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 15, 2);
-        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_204), 6, -8.0f, 4);
+        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_204), 6, 4, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_204), 15, 4);
-        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_208), 6, -8.0f, 4);
+        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_208), 6, 4, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_208), 15, 6);
-        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_20C), 6, -8.0f, 4);
+        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_20C), 6, 4, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_20C), 15, 8);
-        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_210), 6, -8.0f, 4);
+        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_210), 6, 4, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_210), 15, 10);
         data_801BECA8->state_02 = 1;
         break;
@@ -1479,43 +1479,43 @@ confirm_selection:
         menu_sound_play_replacing(2);
         switch (data_801BECA8->selection_01) {
         case 0:
-            panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 6, 164.0f, 4);
+            panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 6, 4, 164.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 15, 0);
-            panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_204), 6, 100.0f, -1);
+            panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_204), 6, -1, 100.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_204), 15, 0);
-            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_208), 6, -260.0f, -1);
+            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_208), 6, -1, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_208), 15, 0);
-            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_20C), 6, -260.0f, 4);
+            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_20C), 6, 4, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_20C), 15, 1);
-            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_210), 6, -260.0f, 4);
+            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_210), 6, 4, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_210), 15, 2);
             data_801BECA8->field_03 = 0;
             data_801BECA8->state_02 = 4;
             break;
         case 1:
-            panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 6, 164.0f, 4);
+            panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 6, 4, 164.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 15, 0);
-            panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_208), 6, 100.0f, -1);
+            panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_208), 6, -1, 100.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_208), 15, 0);
-            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_204), 6, -260.0f, -1);
+            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_204), 6, -1, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_204), 15, 0);
-            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_20C), 6, -260.0f, 4);
+            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_20C), 6, 4, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_20C), 15, 1);
-            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_210), 6, -260.0f, 4);
+            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_210), 6, 4, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_210), 15, 2);
             data_801BECA8->field_03 = 0;
             data_801BECA8->state_02 = 6;
             break;
         case 2:
-            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 6, -260.0f, 4);
+            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 6, 4, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 15, 0);
-            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_204), 6, -260.0f, -1);
+            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_204), 6, -1, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_204), 15, 0);
-            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_208), 6, -260.0f, 4);
+            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_208), 6, 4, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_208), 15, 0);
-            panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_20C), 6, 100.0f, -1);
+            panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_20C), 6, -1, 100.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_20C), 15, 1);
-            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_210), 6, -260.0f, 4);
+            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_210), 6, 4, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_210), 15, 2);
             data_801BECA8->field_03 = 0;
             data_801BECA8->state_02 = 8;
@@ -1577,17 +1577,17 @@ confirm_selection:
 
     case 11:
         if (panel_record_is_animating(RESOURCE_801BECA8(data_801BECA8, resource_1F8)) == 0) {
-            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_1F8), 6, -260.0f, 5);
+            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_1F8), 6, 5, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_1F8), 15, 0);
-            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 6, -260.0f, 5);
+            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 6, 5, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 15, 2);
-            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_204), 6, -260.0f, 5);
+            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_204), 6, 5, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_204), 15, 4);
-            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_208), 6, -260.0f, 5);
+            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_208), 6, 5, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_208), 15, 6);
-            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_20C), 6, -260.0f, 5);
+            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_20C), 6, 5, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_20C), 15, 8);
-            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_210), 6, -260.0f, 5);
+            panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_210), 6, 5, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_210), 15, 10);
             data_801BECA8->state_02 = 12;
         } else if (menu_input_fires(0, 1) != 0) {
@@ -1611,15 +1611,15 @@ confirm_selection:
         if (panel_record_is_animating(RESOURCE_801BECA8(data_801BECA8, resource_20C)) != 0) {
             break;
         }
-        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 6, -8.0f, 5);
+        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 6, 5, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 15, 0);
-        panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_20C), 6, 276.0f, -1);
+        panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_20C), 6, -1, 276.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_20C), 15, 0);
-        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_208), 6, -8.0f, -1);
+        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_208), 6, -1, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_208), 15, 0);
-        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_204), 6, -8.0f, 5);
+        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_204), 6, 5, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_204), 15, 1);
-        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_210), 6, -8.0f, 5);
+        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_210), 6, 5, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_210), 15, 2);
         data_801BECA8->state_02 = 19;
         break;
@@ -1633,15 +1633,15 @@ confirm_selection:
         if (panel_record_is_animating(RESOURCE_801BECA8(data_801BECA8, resource_204)) != 0) {
             break;
         }
-        panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 6, 100.0f, 5);
+        panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 6, 5, 100.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 15, 0);
-        panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_204), 6, 148.0f, -1);
+        panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_204), 6, -1, 148.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_204), 15, 0);
-        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_208), 6, -8.0f, -1);
+        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_208), 6, -1, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_208), 15, 0);
-        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_20C), 6, -8.0f, 5);
+        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_20C), 6, 5, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_20C), 15, 1);
-        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_210), 6, -8.0f, 5);
+        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_210), 6, 5, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_210), 15, 2);
         data_801BECA8->state_02 = 19;
         break;
@@ -1655,15 +1655,15 @@ confirm_selection:
         if (panel_record_is_animating(RESOURCE_801BECA8(data_801BECA8, resource_208)) != 0) {
             break;
         }
-        panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 6, 100.0f, 5);
+        panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 6, 5, 100.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_1FC), 15, 0);
-        panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_208), 6, lbl_8034BBA0, -1);
+        panel_record_start_y_move(RESOURCE_801BECA8(data_801BECA8, resource_208), 6, -1, lbl_8034BBA0);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_208), 15, 0);
-        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_204), 6, -8.0f, -1);
+        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_204), 6, -1, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_204), 15, 0);
-        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_20C), 6, -8.0f, 5);
+        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_20C), 6, 5, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_20C), 15, 1);
-        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_210), 6, -8.0f, 5);
+        panel_record_start_transition(RESOURCE_801BECA8(data_801BECA8, resource_210), 6, 5, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BECA8(data_801BECA8, resource_210), 15, 2);
         data_801BECA8->state_02 = 19;
         break;
@@ -1694,7 +1694,7 @@ confirm_selection:
  * tasks live in MEM1), read through HOST(); the decomp's view declared 8-byte pointers
  * from host +0x1F8. A child is a task with the host header (task.h), whose visual is
  * slot 1 (retail +0x28, host +0x30); the decomp's view read host +0x28, slot 0.
- * porting rules: "ABI and data_801BFC84 assumptions to preserve now" (see docs/override-changes.md);
+ * porting rules: "ABI and data_801BFC84 assumptions to preserve now";
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * Opens the menu's children with their tweens, moves the selection over the three
@@ -1710,15 +1710,15 @@ void shop_screen_three_choice_menu(ShopScreenThreeChoiceMenuOwner *owner)
 
     switch (data_801BFC84->state_02) {
     case 0:
-        panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_1F8), 6, -8.0f, 4);
+        panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_1F8), 6, 4, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_1F8), 15, 0);
-        panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_1FC), 6, -8.0f, 4);
+        panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_1FC), 6, 4, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_1FC), 15, 2);
-        panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_204), 6, -8.0f, 4);
+        panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_204), 6, 4, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_204), 15, 4);
-        panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_208), 6, -8.0f, 4);
+        panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_208), 6, 4, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_208), 15, 6);
-        panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_20C), 6, -8.0f, 4);
+        panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_20C), 6, 4, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_20C), 15, 8);
         data_801BFC84->state_02 = 1;
         break;
@@ -1804,25 +1804,25 @@ confirm_selection:
         menu_sound_play_replacing(2);
         switch (data_801BFC84->selection_01) {
         case 0:
-            panel_record_start_y_move(RESOURCE_801BFC84(data_801BFC84, resource_1FC), 6, 164.0f, 4);
+            panel_record_start_y_move(RESOURCE_801BFC84(data_801BFC84, resource_1FC), 6, 4, 164.0f);
             panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_1FC), 15, 0);
-            panel_record_start_y_move(RESOURCE_801BFC84(data_801BFC84, resource_204), 6, 100.0f, -1);
+            panel_record_start_y_move(RESOURCE_801BFC84(data_801BFC84, resource_204), 6, -1, 100.0f);
             panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_204), 15, 0);
-            panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_208), 6, -260.0f, -1);
+            panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_208), 6, -1, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_208), 15, 0);
-            panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_20C), 6, -260.0f, 4);
+            panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_20C), 6, 4, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_20C), 15, 2);
             data_801BFC84->field_03 = 0;
             data_801BFC84->state_02 = 4;
             break;
         case 1:
-            panel_record_start_y_move(RESOURCE_801BFC84(data_801BFC84, resource_1FC), 6, 164.0f, 4);
+            panel_record_start_y_move(RESOURCE_801BFC84(data_801BFC84, resource_1FC), 6, 4, 164.0f);
             panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_1FC), 15, 0);
-            panel_record_start_y_move(RESOURCE_801BFC84(data_801BFC84, resource_208), 6, 100.0f, -1);
+            panel_record_start_y_move(RESOURCE_801BFC84(data_801BFC84, resource_208), 6, -1, 100.0f);
             panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_208), 15, 0);
-            panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_204), 6, -260.0f, -1);
+            panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_204), 6, -1, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_204), 15, 0);
-            panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_20C), 6, -260.0f, 4);
+            panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_20C), 6, 4, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_20C), 15, 2);
             data_801BFC84->field_03 = 0;
             data_801BFC84->state_02 = 6;
@@ -1882,15 +1882,15 @@ confirm_selection:
 
     case 11:
         if (panel_record_is_animating(RESOURCE_801BFC84(data_801BFC84, resource_1F8)) == 0) {
-            panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_1F8), 6, -260.0f, 5);
+            panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_1F8), 6, 5, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_1F8), 15, 0);
-            panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_1FC), 6, -260.0f, 5);
+            panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_1FC), 6, 5, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_1FC), 15, 2);
-            panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_204), 6, -260.0f, 5);
+            panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_204), 6, 5, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_204), 15, 4);
-            panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_208), 6, -260.0f, 5);
+            panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_208), 6, 5, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_208), 15, 6);
-            panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_20C), 6, -260.0f, 5);
+            panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_20C), 6, 5, -260.0f);
             panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_20C), 15, 8);
             data_801BFC84->state_02 = 12;
         } else if (menu_input_fires(0, 1) != 0) {
@@ -1914,13 +1914,13 @@ confirm_selection:
         if (panel_record_is_animating(RESOURCE_801BFC84(data_801BFC84, resource_204)) != 0) {
             break;
         }
-        panel_record_start_y_move(RESOURCE_801BFC84(data_801BFC84, resource_1FC), 6, 100.0f, 5);
+        panel_record_start_y_move(RESOURCE_801BFC84(data_801BFC84, resource_1FC), 6, 5, 100.0f);
         panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_1FC), 15, 0);
-        panel_record_start_y_move(RESOURCE_801BFC84(data_801BFC84, resource_204), 6, 148.0f, -1);
+        panel_record_start_y_move(RESOURCE_801BFC84(data_801BFC84, resource_204), 6, -1, 148.0f);
         panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_204), 15, 0);
-        panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_208), 6, -8.0f, -1);
+        panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_208), 6, -1, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_208), 15, 0);
-        panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_20C), 6, -8.0f, 5);
+        panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_20C), 6, 5, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_20C), 15, 2);
         data_801BFC84->state_02 = 19;
         break;
@@ -1934,13 +1934,13 @@ confirm_selection:
         if (panel_record_is_animating(RESOURCE_801BFC84(data_801BFC84, resource_208)) != 0) {
             break;
         }
-        panel_record_start_y_move(RESOURCE_801BFC84(data_801BFC84, resource_1FC), 6, 100.0f, 5);
+        panel_record_start_y_move(RESOURCE_801BFC84(data_801BFC84, resource_1FC), 6, 5, 100.0f);
         panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_1FC), 15, 0);
-        panel_record_start_y_move(RESOURCE_801BFC84(data_801BFC84, resource_208), 6, lbl_8034BBA0, -1);
+        panel_record_start_y_move(RESOURCE_801BFC84(data_801BFC84, resource_208), 6, -1, lbl_8034BBA0);
         panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_208), 15, 0);
-        panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_204), 6, -8.0f, -1);
+        panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_204), 6, -1, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_204), 15, 0);
-        panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_20C), 6, -8.0f, 5);
+        panel_record_start_transition(RESOURCE_801BFC84(data_801BFC84, resource_20C), 6, 5, -8.0f);
         panel_record_set_animation_state(RESOURCE_801BFC84(data_801BFC84, resource_20C), 15, 2);
         data_801BFC84->state_02 = 19;
         break;
@@ -2368,7 +2368,7 @@ u8 inventory_spare_count(s32 id)
  * on the host takes the header's unused word and half of the slot, and wrote through
  * that. The state keeps its retail layout (shop_state.h); its +0x09 is the byte
  * shop_buy_and_equip_menu reads as usable_09.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * Stores inventory_spare_count(id), the item's count less the copies in use, in the state's +0x09.
@@ -2555,7 +2555,7 @@ void shop_init_entry_table(void) {
  * 0x28 host bytes and moved every field after it by 4, so the member index and the stats
  * went where nobody reads them. The record word holds a guest address (guest.h; the
  * record is retail data in game_progress), stored with GUEST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * Takes the party member at position `index` (game_progress +0x328), and stores in its
@@ -2823,7 +2823,7 @@ void shop_preview_ship_part(s32 id, int slot_wide)
  * its parts at +0xD8 and its equipment at +0x10A. The decomp declared the name word at +0xC8 a `u8 *`,
  * which on the host moved every field after it by 4. The word holds a guest address
  * (guest.h; the name is retail data in game_progress), stored with GUEST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * Copies the ship from the save data (game_progress +0x1568: its index, name, a word,
@@ -3195,7 +3195,7 @@ int shop_fill_equipment_stats(ShopFillEquipmentStatsState *state, s32 id) {
  * through HOST(); the decomp read 8 bytes at each 4-byte step. Each child is a task with
  * the host header (task.h): retail +0x28 and +0x2C are slots 1 and 2, where the decomp
  * read 8 bytes at host +0x28 (slot 0) and +0x2C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * Returns 1 when a child task's slot 1 or slot 2 object has a non-zero +0x46 halfword,
@@ -3244,7 +3244,7 @@ int shop_any_child_visual_active(SkiesTask *owner) {
  * read through HOST(); the decomp read 8 bytes at each 4-byte step. Each child is a task
  * with the host header (task.h): retail +0x28 and +0x2C are slots 1 and 2, where the
  * decomp's view read host +0x28 (slot 0) and +0x30.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * For each of the 19 child tasks present, releases its slot 1 and slot 2 objects

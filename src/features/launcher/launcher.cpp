@@ -313,6 +313,9 @@ std::vector<std::pair<std::string, bool>> dreamcast_folders(const std::string &g
 /* The id a disc dialog's answer comes back under: the Dreamcast discs to import. */
 const char *const kDreamcastDiscs = "#dreamcast-discs";
 
+/* The font row's line when no font is chosen (or it is switched off). */
+const char *const kBuiltInFont = "Using the built-in font, a free look-alike from Dolphin. Nothing to do here.";
+
 class AuroraHost : public Host {
 public:
   /* A dialog's answer, set from SDL's callback (which may run on another thread). */
@@ -328,6 +331,7 @@ public:
   std::vector<std::string> dreamcast_discs; /* found, as of dreamcast_scanned */
   Uint64 dreamcast_scanned = 0;
   std::map<std::string, bool> disc_checked; /* path -> whether aurora opened it */
+  std::map<std::string, bool> font_checked; /* path -> whether it reads as the console's font */
   std::map<std::string, std::string> document_names; /* content:// address -> its name */
   std::map<std::string, std::string> notes; /* option id -> what its row says until the next pick */
 #ifdef __ANDROID__
@@ -429,11 +433,16 @@ public:
       *good = false;
       return note->second;
     }
+    /* The font is optional: without one, the game uses the free stand-in built into it. */
+    if (id == "font" && (path.empty() || settings.get("font.use") == "off")) {
+      *good = true;
+      return kBuiltInFont;
+    }
     if (path.empty()) {
       *good = false;
 #ifdef __ANDROID__
       /* The picker works; copying the file into the app's folder does too. */
-      if (id == "disc" || id == "font") {
+      if (id == "disc") {
         return "Choose it on this device, or copy it into " + pref_folder() + " (adb push, or a computer's "
                "USB file transfer) and open the game again.";
       }
@@ -441,9 +450,6 @@ public:
       /* On a Steam Deck the picker may not show in Game Mode: say where the game looks. */
       if (skies_steam_deck() && id == "disc") {
         return "Copy it into " + pref_folder() + " or Emulation/roms/gc (EmuDeck's), or pick it in Desktop Mode.";
-      }
-      if (skies_steam_deck() && id == "font") {
-        return "Copy font_western.bin into " + pref_folder() + ", or pick it in Desktop Mode.";
       }
 #endif
       return "";
@@ -470,9 +476,21 @@ public:
       }
       *good = readable(path);
       if (!*good) {
-        return "There's no file here any more.";
+        return id == "font" ? "There's no file here any more: the game will use its built-in font instead."
+                            : "There's no file here any more.";
       }
-      return id == "font" && path == found_font ? found_font_where : "Aboard.";
+      if (id == "font") {
+        auto it = font_checked.find(path);
+        if (it == font_checked.end()) {
+          it = font_checked.emplace(path, skies_font_check(path.c_str()) != 0).first;
+        }
+        *good = it->second;
+        if (!it->second) {
+          return "This isn't a GameCube font: the game will use its built-in one instead.";
+        }
+        return path == found_font ? found_font_where : "Aboard.";
+      }
+      return "Aboard.";
     }
     std::error_code error;
     if (!fs::is_directory(to_path(path), error)) {
@@ -1220,6 +1238,11 @@ extern "C" int skies_launcher_run(int argc, char *argv[], int *out_argc, char **
     if (h > 0 && !(SDL_GetWindowFlags(aurora_get_window()) & SDL_WINDOW_FULLSCREEN)) {
       SDL_SetWindowSize(aurora_get_window(), h * 4 / 3, h);
     }
+  }
+  /* "Window or full screen": SDL's full screen with no display mode chosen is the
+   * borderless kind at the desktop's resolution. */
+  if (chosen.has("--fullscreen") || chosen.has("--windowed")) {
+    SDL_SetWindowFullscreen(aurora_get_window(), chosen.has("--fullscreen"));
   }
   return 1;
 }

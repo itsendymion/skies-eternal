@@ -442,7 +442,7 @@ accept_done:
  * which cannot hold a host pointer. It is a `void *` here and in both prototypes;
  * callers pass host pointers (they convert the guest addresses kept in retail slots,
  * such as the battle globals' entry tables at battle_state + 0x0C/+0x10, with HOST()).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * A null list returns battle_match_dispatch_with_selectors(object, first, second, table, 0, 0). Otherwise tests
@@ -498,7 +498,7 @@ s16 battle_match_dispatch_resource_tables(void *object, int first, int second, v
  * here and in the battle_match_dispatch_with_selectors prototype; callers pass host pointers (they convert the
  * guest addresses kept in retail slots, such as the battle globals' entry tables at
  * battle_state + 0x0C/+0x10, with HOST()). The match list stays a host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * A null list returns battle_match_dispatch_with_selectors(object, first, second, table, 0, 0). Otherwise tests
@@ -531,7 +531,7 @@ s16 battle_match_dispatch_list_nodes(void *object, int first, int second, void *
  * in the decomp, which cannot hold a host pointer; it is a `void *` here and in the
  * battle_match_dispatch_with_selectors prototype, as the callers (battle_command_timed_actor_selection_task, battle_cut_partner_task) already declare it,
  * and the null node is a null pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010.
  *
  * Returns battle_match_dispatch_with_selectors(context, a, b, entries, NULL, 0).
@@ -620,7 +620,7 @@ s32 battle_match_dispatch_with_selectors(SkiesTask *context, int a_wide, int b_w
  * would read a pointer at +0x10 with a 0x18 stride); the tree's nodes are host records
  * private to the match functions (battle_match_dispatch_entries reads them), allocated at their sizeof
  * instead of 0x10.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Splits the table into runs of entries whose payload key pair (payload s16 [0] and
@@ -688,7 +688,7 @@ BattleMatchBuildTreeNode* battle_match_build_tree(BattleResourceEntry* entries) 
  * as battle_match_build_tree builds it and battle_match_dispatch_entries and battle_match_dispatch_with_selectors read it, 0x18 bytes on the
  * host; the decomp allocated the retail 0x10, which the host's links overrun. It is
  * allocated at its sizeof.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010.
  *
  * Finds the first run of entries matching (a, b) with battle_match_find_next_run from index 0. On a
@@ -733,7 +733,7 @@ void* battle_match_build_node(void* arg0, int arg1_wide, int arg2_wide) {
  * entries keep their retail layout (battle_resource.h, BattleResourceEntry), so they are
  * 0x10 bytes and the payload holding the key pair is the guest address at +0xC (the host
  * would read a pointer at +0x10 with a 0x18 stride).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * From `start`, finds the first run of entries whose payload key pair (s16 [0] and [2])
@@ -847,7 +847,7 @@ int battle_match_list_predicate(Entry *object, int first, int second, int third_
  * The battle object keeps its state as a host pointer at +0x50, where the decomp
  * reads retail +0x4C (battle_object.h). The entry table `arg5` is a host pointer,
  * which the decomp carries through an int (callers pass the node's resource table).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * See the comment above the function.
@@ -1213,7 +1213,7 @@ void battle_record_dispatch_unless_negative(s16* arg0) {
  * is at host +0x50. The registry entries keep the view the decomp declares. The model
  * node is the host BattleResourceNode (battle_resource.h): its name (retail +0x0C) is
  * at host +0x10 and its resource table (retail +0x30) at host +0x38.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Clears the list, flags the actor 0x800000 while battle_actor_route_result_flags fails, and collects the
@@ -1314,7 +1314,7 @@ int battle_action_collect_candidates(SkiesTask* owner, BattleActionCollectCandid
  * resource table keeps its retail layout (BattleResourceEntry), so each command's
  * payload is the guest address at +0xC (the host would read a pointer at +0x10 with a
  * 0x18 stride). The table comes from battle_action_collect_candidates as a host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Recovered 2026-09-27 (batch 11)" (battle_resource_register_id's terminator; the same scan);
  * Decision 0008; Decision 0010.
  *
@@ -1445,7 +1445,7 @@ scan_start:
  * battle_e99_resources_register an s32 cast to a pointer, battle_register_character_models -1), so it is an int. The terminator
  * after entry 0x7F lands in the registry's 0x81st entry (battle_resource_allocate_lists sizes it so).
  * porting rules: "Recovered 2026-09-27 (batch 11)" (battle_resource_register_id: the terminator at
- * index + 1); "ABI and data assumptions to preserve now" (see docs/override-changes.md);
+ * index + 1); "ABI and data assumptions to preserve now";
  * Decision 0010.
  *
  * Returns 0 when battle_resource_node_find_by_id already finds the id's model loaded, when an entry has this
@@ -1492,7 +1492,7 @@ int battle_resource_register_id(BattleRegistryEntry *entries, int key, int paylo
  * payload (battle_command_allocate_payload / battle_command_allocate_payload_second store it) in the copy, read with HOST().
  * porting rules: "Recovered 2026-09-27 (batch 11)" (battle_resource_unpack_table: record +0xC holds an
  * offset or a pointer in a u32); "ABI and data assumptions to preserve now" (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Releases the old table's payloads (battle_resource_release_payloads) and the old table. Counts the source
  * entries up to and including the terminator (records16_count_through_sentinel), allocates a table of that
@@ -1560,7 +1560,7 @@ BattleResourceEntry *battle_resource_unpack_table(BattleResourceEntry *old_entri
  * trees at +0x180/+0x184 are guest addresses (guest.h); declared as pointers they moved
  * the trees to host +0x190. They are converted at each use; the loaders and the tree
  * builder take host pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Reads ARAM resource 5, rebuilds the entry table at +0x0C from it (battle_resource_unpack_table, which
@@ -1633,7 +1633,7 @@ void battle_std_table_load(s8 *path_part, const char *suffix_src, void *arg2) {
  * their retail layout (battle_resource.h, BattleResourceEntry), so the payload is the
  * guest address at +0xC instead of a pointer, which the host would read at +0x10 with
  * a 0x18 stride.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Frees every entry's payload (+0xC, when set) up to the negative-id terminator, then
@@ -1664,7 +1664,7 @@ void battle_resource_free_table(BattleResourceEntry *record) {
  * instead of a pointer, which the host would store at +0x08 over the record count. The
  * callers pass a BattleStdCall they allocated in MEM1, where retail passes a stack
  * address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Stores `value` in the record unless the record's first halfword is negative.

@@ -59,11 +59,11 @@ extern AmbientLevelsSixSourcesFlags event_flag_bits;
 extern FieldActor *player_actor;
 
 extern s32 table_find_fixed_width(void *table, void *key, s32 count, s32 width);
-extern void number_popup_draw(f32 x, f32 width, f32 height, u32 texture, s32 size, s32 count, s32 alpha);
+extern void number_popup_draw(u32 texture, s32 size, s32 count, s32 alpha, f32 x, f32 width, f32 height);
 extern s32 ninja_chunk_length_words(s32 code);
 extern void debug_print_compiled_out(char *format, ...);
 extern void *arena_allocate_tracked(s32 size);
-extern void texcoord_translate_tree(void* object, short first, short second, void* context);
+extern void texcoord_translate_tree(void* object, int first, int second, void* context);
 extern u32 music_field_song_handle(void);
 extern void fn_8026DD4C(u32 handle, int track, s32 mode, s32 value);
 
@@ -331,7 +331,7 @@ void fish_point_popups_draw(void)
             case 2:
                 width = 0.5f * (f32)(*state + 1);
                 height = width;
-                number_popup_draw((f32)x, width, height, *texture, (*state + 1) * 0x32, *count, 0xFF);
+                number_popup_draw(*texture, (*state + 1) * 0x32, *count, 0xFF, (f32)x, width, height);
                 (*state)++;
                 break;
             case 3:
@@ -349,7 +349,7 @@ void fish_point_popups_draw(void)
                     height = 0.3f * (f32)*timer;
                     width = height;
                 }
-                number_popup_draw((f32)x, width, height, *texture, size, *count, alpha);
+                number_popup_draw(*texture, size, *count, alpha, (f32)x, width, height);
                 (*timer)--;
                 if (*timer == 0) {
                     *state = 0;
@@ -429,7 +429,7 @@ void texcoord_translate_tree_forward(void* object, int first_wide, int second_wi
  * file data at their retail layout, so the model word (+0x04), the model's polygon
  * list word (+0x04) and the child and sibling links (+0x2C, +0x30) hold guest
  * addresses (the POF0 relocation model_chunk_apply_pof0 stores them so), read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Walks each object with a model (and without flag 8), counting the textured strips
@@ -524,7 +524,7 @@ void ninja_tree_count_uvs(NinjaTreeCountUvsObject *object, s32 *recordCount, s32
  * file data at their retail layout, so the model word (+0x04), the model's polygon
  * list word (+0x04) and the child and sibling links (+0x2C, +0x30) hold guest
  * addresses (the POF0 relocation model_chunk_apply_pof0 stores them so), read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For each object ninja_tree_count_uvs counted, writes each strip's offset in the polygon
@@ -638,7 +638,7 @@ void ninja_tree_record_uvs(NinjaTreeCountUvsObject *object, Record **records, s1
  * 12 + 12 * records + 2 * units bytes, which the host layout outgrows, so the block
  * is sized from the host structs; the runs of s16 units follow the records as in
  * retail.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Counts the records and units of the owner's object tree (ninja_tree_count_uvs); with
  * neither returns 0. Otherwise allocates the table (arena_allocate_tracked), fills its header
@@ -679,7 +679,7 @@ ModelUvTableBuildBlock *model_uv_table_build(void *owner) {
  * context record (+0x1C8, the field record's shape) and its current resource (+0xEC)
  * slots hold guest addresses (guest.h); so do the record's +0x1C chunk list and its
  * items (model_data.h), which are copied as they are.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Publishes entry `index` of the owner's context table (+0x1C8 -> +0x1C, {count,

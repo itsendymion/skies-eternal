@@ -301,7 +301,7 @@ void script_rumble_state_reset(void)
  * records (0x180 x 0x34 bytes in field_script_runtime_init's 0x4E00) and lazy entries (0x180 x 8
  * in 0xC00) keep their retail layout, so their link, cursor and object words are
  * guest addresses too, and script_command_parse takes the address of a 4-byte cursor slot.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Skips the frame while any of the three pause flags is set. Otherwise it advances
  * the camera path (script_camera_path_advance); at the end-of-script word with an empty return
@@ -500,7 +500,7 @@ void field_script_runtime_tick(void)
  * a 64-bit host. The cursor falls back to the end-of-script word at +0x818, whose
  * guest address is its retail address, and script_command_parse takes the address of the
  * 4-byte cursor slot.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Runs the three subsystem resets (actor_pose_cache_clear, screen_transition_reset, event_flags_count_set), clears the
  * script counters and sets the pad channel handle (active_pad_index when rumble_channel_available

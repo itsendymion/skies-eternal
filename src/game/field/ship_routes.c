@@ -547,7 +547,7 @@ void sound_category_nearest_distance(s32 category, f32 arg1);
  * category, not the pointer the decomp declares, which moved the later words.
  * The task's state and slot 0 (host +0x28) are where the host header (task.h) has
  * them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Kills itself when the guard is set or the route's event flag is already used.
@@ -903,7 +903,7 @@ done:
  * category, not the pointer the decomp declares, which moved the later words.
  * The task's state, priority and slot 0 (host +0x28) are where the host header (task.h) has
  * them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * SignedCursorShipRouteTaskState 0 registers the texture list, creates the script state and restores the saved
@@ -1281,7 +1281,7 @@ done:
  * them.
  * The SDK's atan2 is declared with the double parameters the bridge defines
  * (decision 0013).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Stops when the route's event flag is set. Near the route's end it switches the
@@ -1784,7 +1784,7 @@ void pursuer_ship_task(PursuerShipTaskTask *task)
  * category, not the pointer the decomp declares, which moved the later words.
  * The task's state and slot 0 (host +0x28) are where the host header (task.h) has
  * them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * PursuerShipTaskState 0 registers the texture list, creates the script state and restores the saved
@@ -2154,7 +2154,7 @@ done:
  * category, not the pointer the decomp declares, which moved the later words.
  * The task's state and slot 0 (host +0x28) are where the host header (task.h) has
  * them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * SixStateShipRouteTaskState 0 registers the texture list, creates the script state and restores the saved
@@ -2520,7 +2520,7 @@ s32 route_counter_advance_in_group(FieldActor *state)
  * the slot stay at their retail offsets.
  * The SDK's acos and atan2 are declared with the double parameters the bridge
  * defines (decision 0013).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Unless bit 0x8000 of event_flag_bits + 0x88 is set, rotates the object's direction
@@ -2641,7 +2641,7 @@ void field_ship_aim_at_waypoint(FieldShipAimAtWaypointObj *obj) {
  * the slot stay at their retail offsets.
  * The SDK's acos and atan2 are declared with the double parameters the bridge
  * defines (decision 0013).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * The mover callback that follows the player (player_actor): turns the object's
@@ -2808,7 +2808,7 @@ void pursuer_steer_toward_ship(PursuerSteerTowardShipObj *obj) {
  * the slot stay at their retail offsets.
  * The SDK's acos and atan2 are declared with the double parameters the bridge
  * defines (decision 0013).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * The mover callback that follows the waypoints: turns the object's direction

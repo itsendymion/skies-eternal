@@ -592,7 +592,8 @@ void option_row(const Option &option, State &state, Host &host, const Fonts &fon
     }
     ImGui::PopFont();
   } else {
-    bool always = option.deck == kSetup; /* the disc and font are never optional */
+    /* The disc is never optional. The font is: without one the game uses its built-in stand-in. */
+    bool always = std::string(option.id) == "disc";
     row_text(option, state, fonts, always ? width : width - U(80.0f), true);
     float bottom = ImGui::GetCursorPosY();
     std::string path = shown_value(option, state);
@@ -622,7 +623,7 @@ void option_row(const Option &option, State &state, Host &host, const Fonts &fon
     ImGui::AlignTextToFramePadding();
     if (path.empty()) {
       ImGui::PushStyleColor(ImGuiCol_Text, always ? kBad : kDim);
-      ImGui::TextUnformatted(always ? "Not chosen yet" : "None");
+      ImGui::TextUnformatted(always ? "Not chosen yet" : std::string(option.id) == "font" ? "Built in" : "None");
       ImGui::PopStyleColor();
     } else {
       ImGui::PushStyleColor(ImGuiCol_Text, kCream);

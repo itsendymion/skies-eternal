@@ -66,7 +66,7 @@ typedef struct MusyxSynthVoiceInputView {
 } MusyxSynthVoiceInputView;
 
 extern MusyxS16 fn_802766FC(MusyxSynthVoiceInputView *voice,
-                            MusyxU8 variableScope,
+                            int variableScope,
                             int variableIndex);
 extern MusyxU16 fn_80281E38(int controller,
                             int channel,

@@ -185,7 +185,7 @@ int chunk_edit_test_vertex_bands(ChunkEditTestVertexBandsObject* object, int ind
  * with skies_material_word / skies_set_material_word (a native u32 access swaps the
  * halves material_apply_material_chunk reads as a pair). The caller's buffer is a
  * host block of native u32 words (battle_command_freeze_node_channels_task).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For kinds 0x10..0x1F, walks every chunk of the kind (chunk_edit_find_nth_chunk) and, for the words
@@ -330,7 +330,7 @@ int chunk_edit_material_words_count_save_restore(void *object, void *buffer, int
  * host-order 16-bit units (model_data.h), so they are read and written as retail words
  * with skies_material_word / skies_set_material_word (a native u32 access swaps the
  * halves material_apply_material_chunk reads as a pair).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For kinds 0x10..0x1F (modes 0-2) or the kind `hint` (modes 3-5), walks every chunk of
@@ -454,7 +454,7 @@ void chunk_edit_write_material_words(void *object, int value, u32 compare, int f
  * (index ^ 1); the polygon list is host-order 16-bit units and reads as retail
  * does. Cursors in and out stay host pointers.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Without a chunk model stores 0 in *out and returns 0. Starts at the head of the
  * vertex list (kinds 0x20..0x37) or of the polygon list when `restart` is set,
@@ -581,7 +581,7 @@ void chunk_edit_set_texture_flags_file(void *object, int mode) {
  * and sibling links (+0x2C, +0x30) are guest addresses, followed with HOST(); host
  * pointers put them at +0x30 and +0x38. The inline chunk_edit_set_texture_flags_list is `static inline` as the
  * build's transform makes it (overrides are compiled without the transforms).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For each object, sets bits 12-15 of every texture (kind 8) chunk header of its
@@ -649,7 +649,7 @@ void chunk_edit_write_material_file(void *object, int index, int enabled) {
  * Departure from the decomp: the objects keep their retail layout (model_data.h), so the child
  * and sibling links (+0x2C, +0x30) are guest addresses, followed with HOST(); host
  * pointers put them at +0x30 and +0x38.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Applies chunk_edit_write_material_list(node, value, mode) to the object, then recurses into the child
@@ -678,7 +678,7 @@ void chunk_edit_write_material_tree(NinjaNode *node, s32 value, int mode_wide) {
  * host-order 16-bit units (model_data.h), so they are read and written as retail words
  * with skies_material_word / skies_set_material_word (a native u32 access swaps the
  * halves material_apply_material_chunk reads as a pair).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For kinds 0x10..0x1F, walks every chunk of the kind (chunk_edit_find_nth_chunk) and writes `value`
@@ -770,7 +770,7 @@ void chunk_edit_write_material_list(void *object, int value, int mode_wide)
  * host pointers, which overran the decomp's u32 cursor locals and were truncated
  * before the store through them; they are pointers to the polygon list's 16-bit units
  * here (host order, model_data.h, so the header unit reads as retail does).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For every chunk of kinds 0x40..0x49 that chunk_edit_find_next_chunk finds, ORs (mode 0, 1 and
@@ -829,7 +829,7 @@ void chunk_edit_set_texture_flag_file(void *object, int size) {
  * pointers to the polygon list's 16-bit units (chunk_edit_find_next_chunk stores host pointers, which
  * overran the decomp's u32 locals), stepping one unit where retail adds 2 bytes, and is
  * `static inline` as the build's transform makes it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For each object, clears bit 12 of the unit after every texture (kind 8) chunk header
@@ -855,7 +855,7 @@ void chunk_edit_set_texture_flag_tree(NinjaNode *node, s32 value) {
  * the decomp's u32 cursor locals and were truncated before the store through them; they
  * are pointers to the polygon list's 16-bit units here (host order, model_data.h),
  * stepping one unit where retail adds 2 bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For every texture (kind 8) chunk of the object's polygon list, clears bit 12 of the
@@ -889,7 +889,7 @@ void chunk_edit_set_texture_flag_object(void *object, int value)
  * HOST(); the object's model word (+0x04) is a guest address (model_data.h), passed
  * on to chunk_edit_describe_vertex_chunk.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Finds the object's vertex chunk (chunk_edit_describe_vertex_chunk; none returns 2). For each vertex
  * with a distance: a vertex inside the distance band, height band and x/z limits
@@ -1073,7 +1073,7 @@ s32 chunk_edit_read_vertex_position(Vec3f *out, const ChunkEditReadVertexPositio
  * +0x02, +0x04) are the high and low halves of its first word and the high half of
  * its second.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Finds the model's first vertex chunk (kinds 0x20..0x37, chunk_edit_find_chunk) and fills
  * the descriptor with its size, kind, the high half of its second word (the count,
@@ -1119,7 +1119,7 @@ s32 chunk_edit_describe_vertex_chunk(const ChunkEditDescribeVertexChunkInput* in
  * cursor, kind and count unassigned when the points already exist; here the count
  * starts at 0, so nothing is copied then.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010; "Retail bugs the port must
+ * the development notes); Decision 0008; Decision 0010; "Retail bugs the port must
  * handle" (chunk_edit_copy_vertex_positions).
  *
  * Without a model returns 0. When the record has no points, finds the model's first
@@ -1192,7 +1192,7 @@ int chunk_edit_copy_vertex_positions(ChunkEditDescribeVertexChunkInput *input, C
  * when the distances already exist (as chunk_edit_copy_vertex_positions does); here the
  * count starts at 0, so nothing is measured then.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010; "Retail bugs the port must
+ * the development notes); Decision 0008; Decision 0010; "Retail bugs the port must
  * handle" (chunk_edit_copy_vertex_positions, the same pattern).
  *
  * Without a model returns 0. When the record has no distances, finds the model's
@@ -1332,7 +1332,7 @@ void *chunk_edit_first_drawable_chunk(u8 *target, u8 *payload, u8 *result) {
  * pair is the caller's host s16 pair (battle_attached_effect_tweaked_task copies it from the effect's config;
  * the stage objects battle_stage_delayed_motion_task and battle_stage_node_colour_animation_task pass their work record's +0x04, read
  * in host order like the record's counter and limit).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * The decomp's `p[1] += offset[0]` on the host added to the byte-swapped unit, so the
@@ -1493,7 +1493,7 @@ void chunk_edit_scroll_strip_texcoords(s16 *cursor, s16 *offset)
  * size (retail +0x00) the high half, halfword 1; the polygon list is host-order
  * 16-bit units and reads as retail does.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Without a chunk model stores 0 and returns 0. Kinds 0x20..0x37 are looked up in
  * the vertex list, where only the first chunk is tested; other kinds walk the
@@ -1586,7 +1586,7 @@ s32 chunk_edit_find_nth_chunk(int kind_wide, NinjaModel *input, u16 **out, int r
  * size (retail +0x00) the high half, halfword 1; the polygon list is host-order
  * 16-bit units and reads as retail does.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Without a chunk model stores 0 and returns 0. Kinds 0x20..0x37 are looked up in
  * the vertex list, where only the first chunk is tested; other kinds walk the
@@ -1672,7 +1672,7 @@ s32 chunk_edit_find_chunk(int kind_wide, NinjaModel *input, s16 **out) {
  * so its point array (+0x20) is a guest address (a host pointer would move the
  * bands and limits at +0x30..+0x3C), read through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Returns 1 when the distance lies in [lower, upper] and, with points, the vertex's
  * saved point lies in the height band (when it is not empty) and within the x and z

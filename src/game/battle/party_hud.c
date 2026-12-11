@@ -565,7 +565,7 @@ void battle_status_window_create_or_reset(int index_wide);
  * is an array of host pointers (sprite_copy_draw_context_head results) private to this task and
  * battle_status_draw_member_row, so it is allocated at 28 host pointers per member instead of retail's
  * 0x70 bytes (28 words), which the host table overran.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Counts the party members in game_progress+0x328 (up to four, ending at -1), copies 28
@@ -710,7 +710,7 @@ void battle_status_panel_task(BattleStatusPanelTaskTask *task) {
  * +0x14/+0x18 (the decomp's view put the pointer in 8 bytes and the origin at
  * +0x1C/+0x20).
  * Port rule: preserve retail ABI and data assumptions; "battle_status_draw_member_row party status
- * row views" (see docs/override-changes.md); Decision 0008.
+ * row views"; Decision 0008.
  *
  * Draws the row's seven frame sprites (sprites[row * 28 ..], shifted by the column),
  * the member's number, HP and MP values; sets the gauge group 0x21 of lbl_8034762C to
@@ -908,7 +908,7 @@ void battle_menu_display_request_release(void) {
  * The decomp takes it as an int and stores it in a 4-byte block, which cuts a host
  * pointer, so the parameter is a pointer and the block is sizeof(void *). Signature
  * change: `void battle_menu_display_create_task(void *value)`; every caller already passes a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Creates the menu display task (battle_menu_display_task) under task_layer4 in battle_menu_display_task_ptr with
@@ -1035,7 +1035,7 @@ void *battle_hud_digit_resource(int value) {
  * host. Slot 0 is the one-pointer payload of battle_menu_display_create_task (a host pointer to the menu
  * data).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header).
+ * the development notes); Decision 0009 (task header).
  *
  * Initialises the display for the menu's type (icon set, layout globals), then each
  * frame follows the menu's cursor and page scroll; on close it releases the icons and
@@ -1224,7 +1224,7 @@ done:
  * file by sprite_copy_draw_context_head, so their entries word (+0x04) is a guest address, read through
  * HOST(), and the origin stays at +0x14/+0x18.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Draws the battle menu window: frame and icons, the rows (battle_menu_draw_rows) and the help
  * line of the row under the cursor.
@@ -1502,7 +1502,7 @@ void battle_menu_draw_window(BattleMenuDrawWindowTask *task)
  * file by sprite_copy_draw_context_head, so their entries word (+0x04) is a guest address, read through
  * HOST(), and the origin stays at +0x14/+0x18.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Draws each row of the shown menu page: the row's text in the colour of its state,
  * its value or marker, and the cursor and selection icons.
@@ -1621,7 +1621,7 @@ void battle_menu_draw_rows(BattleMenuDrawRowsTask *task)
  * caller battle_menu_draw_rows reads it, so its entries word (+0x04) is a guest address and the
  * first entry's colour is at +0x14 of it. The decomp read the word as an 8-byte
  * pointer; the first random battle on Shrine Island faulted on it, on the item menu.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Picks the colour for the selected member's element (member +0x100: green, red,
  * purple, blue, yellow, silver; white otherwise) and sets it on the icon's first entry.
@@ -1688,7 +1688,7 @@ void battle_wheel_menu_request_release(void) {
  * one-pointer payload holds a host pointer (the menu record), so the block is
  * sizeof(void *) instead of retail's 4 bytes, which the 8-byte store overran.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header).
+ * the development notes); Decision 0009 (task header).
  *
  * Creates the seven-option wheel menu task (battle_wheel_menu_task) under task_layer4 in
  * battle_wheel_menu_task_ptr with a one-pointer payload at slot 0 holding arg0 (the menu).
@@ -1720,7 +1720,7 @@ void battle_wheel_menu_create_task(void* arg0) {
  * file by sprite_copy_draw_context_head, so their entries word (+0x04) is a guest address, read through
  * HOST(), and the origin stays at +0x14/+0x18.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header).
+ * the development notes); Decision 0008; Decision 0009 (task header).
  *
  * Loads the wheel's 22 texts, then each frame animates the seven options toward the
  * selection, updates the help text of the selected command (battle_wheel_menu_help_texts, sprite_copy_draw_context_head)
@@ -2135,7 +2135,7 @@ void battle_wheel_menu_task(Screen *screen)
  * mode from the count; with the selection read as 0 the next-option text was never
  * chosen and battle_wheel_menu_task copied a null sprite group.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header).
+ * the development notes); Decision 0009 (task header).
  *
  * Picks the selected command's help text (out0) and, while the wheel turns, the
  * caption (out1) and the help text of the option it turns to (out2).
@@ -2538,7 +2538,7 @@ void title_text_radial_layout(TitleTextRadialLayoutEntry **entries, s32 count, f
  * file by sprite_copy_draw_context_head, so their entries word (+0x04) is a guest address, read through
  * HOST(), and the origin stays at +0x14/+0x18.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header).
+ * the development notes); Decision 0008; Decision 0009 (task header).
  *
  * Loads the HUD sprites, then each frame draws every party member's portrait frame,
  * HP and MP gauges and numbers and the shared gauge; state 3 releases the sprites,
@@ -3158,7 +3158,7 @@ s16 battle_slot_activity_mode(int index_wide) { s16 index = (s16)index_wide; /* 
  * Departure from the decomp: battle_status_windows is an array of host pointers to the windows, so it is indexed
  * by element instead of by a retail 4-byte stride (`index * 4` bytes from the table
  * read the wrong slot, or half of one, for any index but 0).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Stores the sign of `value` as a mode in +0x1EE (0 zero, 1 negative, 2 positive) and
  * its magnitude in +0x14; states 3/4/6/8/10 also set flag 0x800000.
@@ -3273,7 +3273,7 @@ void battle_status_window_clear_or_latch_mask(int index_wide, int mask_wide, s32
  * stride (`index * 4` bytes from the table read the wrong slot, or half of one, for
  * any index but 0). The window view is battle_status_window_create_or_reset's host window: its owner task
  * compiles to host +0x1F8 here, as there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * battle_status_window_setters sets a mask in a window's blink words, battle_status_window_set_activity starts or ends its
@@ -3534,7 +3534,7 @@ s32 battle_status_window_exists(int index_wide) {
  * the retail tail +0x1FA..+0x203 at host +0x202..+0x20B: the window is allocated and
  * cleared at sizeof (0x210) instead of 0x204. Readers of +0x74 (battle_status_window_task, from its
  * C reference) read it with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * Allocates a status-window task (battle_status_window_task) and its window for an empty slot of

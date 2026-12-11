@@ -4,7 +4,7 @@ extern MusyxSynthVoice *lbl_80347CB0;
 extern MusyxU64 lbl_80347CC0;
 
 extern MusyxU32 fn_802836C8(MusyxU32 voiceIndex);
-extern MusyxS16 fn_802832E8(MusyxU16 angle);
+extern MusyxS16 fn_802832E8(int angle);
 extern MusyxU32 fn_8027AC98(MusyxAdsrStateFull *adsr,
                             MusyxU16 *start, MusyxU16 *delta);
 extern MusyxU16 fn_80282908(MusyxSynthVoice *voice);
@@ -116,8 +116,8 @@ void fn_8026B64C(MusyxU32 voiceIndex)
         }
         voice->lfo[index].time += deltaTime;
         voice->lfo[index].value =
-            fn_802832E8((voice->lfo[index].time % voice->lfo[index].period * 16) /
-                        (voice->lfo[index].period / 256));
+            fn_802832E8((MusyxU16)((voice->lfo[index].time % voice->lfo[index].period * 16) /
+                        (voice->lfo[index].period / 256)));
         if (voice->lfo[index].value != voice->lfo[index].lastValue) {
             voice->lfo[index].lastValue = voice->lfo[index].value;
             if (voice->lfoUsedByInput[index]) {
@@ -130,8 +130,8 @@ void fn_8026B64C(MusyxU32 voiceIndex)
     if ((voice->prefix.controlFlags & 0x2000) != 0) {
         voice->vibratoCurrentTime += deltaTime;
         voice->vibratoCurrentOffset =
-            fn_802832E8((voice->vibratoCurrentTime % voice->vibratoPeriod * 16) /
-                        (voice->vibratoPeriod / 256));
+            fn_802832E8((MusyxU16)((voice->vibratoCurrentTime % voice->vibratoPeriod * 16) /
+                        (voice->vibratoPeriod / 256)));
     }
 
     if (voice->sweepNumber[0] | voice->sweepNumber[1]) {

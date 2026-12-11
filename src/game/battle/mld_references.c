@@ -792,7 +792,7 @@ extern void ninja_tree_apply_mask_forward(u8 *arg0, u32 arg1, u8 arg2);
 extern s32 battle_party_any_flagged_for_target(void);
 extern void battle_id_table_add(int value);
 extern void battle_party_slot_load_record(s32 index);
-extern s16 battle_resource_class_byte(s16 index);
+extern s16 battle_resource_class_byte(int index);
 extern s32 battle_slot_is_able(int index);
 extern void battle_menu_tasks_finish(void);
 extern void battle_command_menu_open(void);
@@ -1018,7 +1018,7 @@ void battle_descriptor_task_type0_empty(void) {
  * where the decomp's view declared the value as a u32 and gave the slots a 0x18-byte
  * stride. The value slot is read as a host word and its low 32 bits compared, as
  * retail compares the 32-bit word.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * The control block is the task payload's +0x28 (0x64 bytes, scalars). State 0 clears
@@ -1142,7 +1142,7 @@ s32 battle_light_registry_slot_is_free(s32 index) {
  * (battle_light_registry, four 0x20-byte slots; config/data_layouts.json). Taking an int
  * argument as `void *` would leave the register's upper half unspecified on the host,
  * and battle_object_glide_task compares the whole slot with 0.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Stores `value` in slot `index` (+0x08); ignores an index of 4 or more.
  */
@@ -1205,7 +1205,7 @@ void *battle_descriptor_registry_entry(s32 index) {
  * unit compiles (four 0x20-byte slots {entry, task, value, in use};
  * config/data_layouts.json), so it is cleared by its host size, where the decomp's
  * `unsigned char[0x40]` view cleared only the first two host slots.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Zeroes the four registry slots, then resets the first effect-state bank
  * (light_bank1_set_second_word(4): word 1 = 4; light_bank1_switch(0, 0): every state to mode 0) and the
@@ -1244,7 +1244,7 @@ void battle_light_registry_reset(void) {
  * entry's +0x64 word is a guest address (the decomp's `void *` made the host stride
  * 0x70), and the task's payload is read from slot 0 at host +0x28 (SkiesTask) instead of
  * the raw retail word 9.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009 (task header).
  *
  * Walks up to 32 entries (a negative kind byte ends the list); for each entry whose
@@ -1491,7 +1491,7 @@ void battle_descriptor_registry_slot_init(s32 index, void *field_00, void *field
  * is allocated and cleared at its host size (the 0x64-byte light entry copy at +0x28 and
  * the pointer after it, which the host puts at +0x90) instead of 0x90, which the pointer
  * overran.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * For light types 0..3 creates a task with stage_light_task_callbacks[type] as its callback (other
  * types return 0), gives it a cleared payload holding a copy of the entry (and marks the
@@ -1575,7 +1575,7 @@ s32 battle_stage_light_start_task(s32 arg0, BattleStageLightStartTaskDescriptor 
  * (battle_files.h; plan section 5.3), before battle_resource_block_keys_unique reads its keys. The payload is
  * this task's host layout, which battle_start_character_archive_loader's override fills by these field names
  * (allocated at its sizeof); battle_archive_load_next_few's cursor is the host pointer at +0xA4's field.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010.
  *
  * State 1 names the next archive from the object's model (battle_character_action_archive_name) and the archive
@@ -1671,7 +1671,7 @@ void battle_loader_fetch_model_archives_task(BattleLoaderFetchModelArchivesTaskO
  * allocate: battle_archive_load_next_few's next-entry cursor at retail +0xA4 is a pointer there, so the
  * mode byte follows it at host +0xB8. The registry entries keep the view the decomp
  * declares, which is BattleRegistryEntry's shape.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * State 0 takes the claim slot at +0x68 when it is free; the following states walk the
@@ -1853,7 +1853,7 @@ void battle_resource_entries_clear(void) {
  * holds the host entries of battle_resource.h (the inlined battle_registry_register_name writes an int
  * owner), and the loader task's payload is the host BattleLoader, allocated at its
  * sizeof instead of 0xAC, with the registry and the mode stored in its fields.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * Empties the registry, registers "PCP%02d.MLK" for the crew id battle_party_mask_code returns
@@ -1922,7 +1922,7 @@ void battle_queue_crew_archive(void)
  * registry holds the host entries of battle_resource.h (the inlined battle_registry_register_name writes
  * an int owner), and the loader task's payload is the host BattleLoader, allocated at
  * its sizeof instead of 0xAC, with the registry and the mode stored in its fields.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * Empties the registry; in mode 0 registers "JOUCHU.MLK" (the inlined battle_registry_register_name,
@@ -2081,7 +2081,7 @@ void *ninja_tree_nth_node_preorder(void *arg0, int arg1_wide) { u16 arg1 = (u16)
  * +0x38. The node and the result stay host pointers, as ninja_tree_nth_node_preorder and its callers
  * pass them.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Counts nodes in preorder in *index (children before siblings) and records the
  * first node whose number equals `target` in *out.
@@ -2123,7 +2123,7 @@ void battle_ninja_tree_find_numbered_node(
  * decomp's view read host pointers at +0x08 and +0x20 with a 0x70 stride). The value,
  * itself a guest address, is stored into *out as the 32-bit word it is, as retail does.
  * porting rules: "battle_model_record_read_chunk_value" (record_index is not bounds-checked, as in retail); "ABI
- * and data assumptions to preserve now" (see docs/override-changes.md); Decision 0008.
+ * and data assumptions to preserve now"; Decision 0008.
  *
  * Reads values[value_index] of record `record_index`'s +0x1C list into *out; returns 0
  * when value_index is not below the list's count, else 1.
@@ -2154,7 +2154,7 @@ s32 battle_model_record_read_chunk_value(
  * into *out as a host pointer, since every caller (battle_model_reference_fill, battle_stage_object_create,
  * battle_stage_object_create_for_record) declares its output a pointer variable.
  * porting rules: "battle_model_record_first_chunk_item" (retail tests record 0's list, not record `index`'s);
- * "ABI and data assumptions to preserve now" (see docs/override-changes.md); Decision 0008.
+ * "ABI and data assumptions to preserve now"; Decision 0008.
  *
  * Unless record 0's chunk list is empty (count 0), stores the first item of record
  * `index`'s chunk list in *out.
@@ -2179,7 +2179,7 @@ void battle_model_record_first_chunk_item(BattleModelRecordFirstChunkItemRoot *r
  * chunk list (+0x14), the list's first item and the word that item names are guest
  * addresses; skipping the 8-byte header adds 8 to that guest address. The record
  * counter is a u32 instead of a u8, which never ended for more than 255 records.
- * porting rules: "battle_model_skip_chunk_headers" (see docs/override-changes.md); "ABI and data assumptions to
+ * porting rules: "battle_model_skip_chunk_headers"; "ABI and data assumptions to
  * preserve now"; Decision 0008; Decision 0010.
  *
  * For each record of the node's model whose chunk list has a first item: when the data
@@ -2249,7 +2249,7 @@ s32 battle_resource_node_drop_reference(BattleResourceNodeDropReferenceState *st
  * (model_data.h), so the records word, record 0's chunk list (+0x14) and texture list
  * (+0x20), and the list's first item are guest addresses. `child` starts null instead of
  * uninitialised.
- * porting rules: "battle_resource_node_destroy" (see docs/override-changes.md); "ABI and data assumptions to
+ * porting rules: "battle_resource_node_destroy"; "ABI and data assumptions to
  * preserve now"; Decision 0008; Decision 0010.
  *
  * Frees the node's records block (+0x2C) and resource table (+0x30, battle_resource_free_table). With
@@ -2684,7 +2684,7 @@ s32 battle_resources_finish_cleanup(void)
  * Departure from the decomp: the MLD
  * reference list holds the host records of battle_resource.h, whose previous link sits
  * behind the next link (the decomp's view puts it before).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010.
  *
  * Walks battle_mld_references; each record with no references and a positive id is unlinked and
@@ -2813,7 +2813,7 @@ void battle_mld_file_id_release(s32 count) {
  * reference list holds the host records of battle_resource.h, so a new record is
  * allocated and cleared at sizeof(BattleMldReference) instead of 0x14, with its previous
  * link behind the next link.
- * porting rules: "battle_mld_add_reference / battle_resource_allocate_lists" (see docs/override-changes.md); "ABI and data
+ * porting rules: "battle_mld_add_reference / battle_resource_allocate_lists"; "ABI and data
  * assumptions to preserve now"; Decision 0010.
  *
  * Id 0 returns 0. A listed id gets one more reference and returns the new count;
@@ -2941,7 +2941,7 @@ void *battle_record_table_find_named_payload(char *name) {
  * Departure from the decomp: the
  * registry holds the host entries of battle_resource.h, walked by sizeof instead of the
  * retail 0x1C stride, with the payload at its host offset.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010.
  *
  * Returns 0 at the first entry with a positive key and no payload; otherwise 1 when the
@@ -2969,7 +2969,7 @@ int battle_registry_resources_loaded(void) {
  * task's payload is the host BattleLoader (battle_resource.h), allocated at its sizeof
  * instead of 0xAC, with the registry stored in its field; the task's slot 0 is read at
  * host +0x28 (SkiesTask).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * Unless a loader holds the claim (bit 31 of battle_state +0x6C), takes it, starts a
@@ -3005,7 +3005,7 @@ int battle_start_resource_table_loader(void) {
  * task's payload is the host BattleLoader (battle_resource.h), allocated at its sizeof
  * instead of 0xAC, with the registry stored in its field; the task's slot 0 is read at
  * host +0x28 (SkiesTask).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * Unless a loader holds the claim (bit 31 of battle_state +0x6C), takes it, starts a
@@ -3041,7 +3041,7 @@ int battle_start_character_file_loader(void) {
  * loader's payload is battle_loader_fetch_model_archives_task's host layout, allocated at its sizeof instead of 0xAC
  * and filled by field (the object, retail +0x94, sits at host +0x98, and the two keys
  * after it) instead of at raw retail offsets, which disagreed with the reader's view.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010.
  *
  * Unless a loader holds the claim (bit 31 of battle_state +0x6C), takes it, starts a
@@ -3091,7 +3091,7 @@ int battle_start_character_archive_loader(void *arg0, int arg1_wide, int arg2_wi
  * declares, which are the host BattleLoader and BattleRegistryEntry (battle_resource.h);
  * the entry's owner (retail +0x18, host +0x20) is the s32 id the registry's writers store,
  * read as one instead of through a pointer-sized member.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * State 1 resolves the next entry's file name (battle_resource_id_format_name, else the entry's own name),
@@ -3188,7 +3188,7 @@ void battle_loader_read_registry_files_task(BattleLoaderReadRegistryFilesTaskTas
  * a .STD record table or resource table is converted, a model file is left to
  * model_load_relocate_mld. The files reach battle_character_attach_records, battle_character_load_records_from_registry and battle_resource_load_character_table through
  * battle_record_table_find_named_payload, which convert nothing.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * State 1: for the next entry with a positive key, names the file (battle_resource_id_format_name, or the
@@ -3294,7 +3294,7 @@ void battle_loader_fetch_character_files_task(SkiesTask *task) {
  * model file keeps its retail layout (model_data.h), so its records word, each record's
  * chunk list (+0x14) and texture list (+0x20), and the list's first item are guest
  * addresses. `texture` starts null instead of uninitialised.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "battle_archive_load_entry_model" (attach_model reads `texture` before assignment); Decision 0008;
  * Decision 0010.
  *
@@ -3428,7 +3428,7 @@ void battle_archive_load_entry_model(void *source, int mode_wide)
  * entry's data offset is relocated to a guest address instead of `offset + (u32)block`,
  * and the shrink size is taken from the host address it names. The loop computes the
  * entries and base once.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Loop re-derivation after relocation calls — battle_archive_load_next_run / battle_character_loader_task"; Decision 0008.
  *
  * Walks the entries backwards from the last one not yet loaded (count - *loaded - 1)
@@ -3510,7 +3510,7 @@ int battle_resource_block_keys_unique(BattleResourceBlockKeysUniqueBlock *block)
  * each entry's data offset is relocated to a guest address instead of
  * `offset + (u32)block`. The cursor is a host pointer in the loader's host payload
  * (BattleLoader.entry_B0), where retail keeps it in the 4-byte slot +0xA4.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Starts at entry 0 when *entry_count is 0, else at *cursor. For up to `remaining`
@@ -3559,7 +3559,7 @@ int battle_archive_load_next_few(BattleArchive *block, BattleArchiveEntry **curs
  * battle_state +0x104; it keeps its retail layout (battle_resource.h, BattleArchive), so
  * each entry's data offset is relocated to a guest address instead of
  * `offset + (u32)block`.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * For each entry in order: relocates its data and loads it (battle_archive_load_entry_model, mode 0).
@@ -3591,7 +3591,7 @@ int battle_archive_load_all_models(BattleArchive *block)
  * (battle_queue_character_models, battle_register_character_models and battle_cupil_models_register pass s32 keys, the others 0), not an
  * address, so it is an int, which keeps the entry at the shape the registry's other
  * views compile to. The terminator after entry 0x7F lands in the registry's 0x81st entry.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Recovered 2026-09-27 (batch 11)" (battle_resource_register_id's terminator); Decision 0010.
  *
  * Walks the entries with a positive key: an entry with this name returns, as does the
@@ -3696,7 +3696,7 @@ int battle_resource_node_name_exists(const char* name) {
  * loaded-resource list holds the host nodes of battle_resource.h, so a new node is
  * allocated and cleared at sizeof(BattleResourceNode) instead of 0x44, and the links,
  * name and model are read at the host node's offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010.
  *
  * With an empty list head, loads into the head: from `source`/`name` through
@@ -3764,7 +3764,7 @@ s16 battle_resource_node_find_or_load(void *source, const char *name,
  * Departure from the decomp: the model is passed on as a pointer; the decomp passes it through
  * an int (battle_stage_load_models_and_buffers hands it a relocated archive entry's data), which would cut a host
  * address to 32 bits. The reference count is returned, as battle_resource_node_find_or_load_empty does.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Calls battle_resource_node_find_or_load(source, name, out, payload).
  */
@@ -3778,7 +3778,7 @@ s16 battle_resource_node_from_memory(void *first, void *second, void *third, voi
 /*
  * Departure from the decomp: returns battle_resource_node_find_or_load's reference count, which battle_model_reference_fill reads; retail
  * leaves it in r3 from a function declared void.
- * porting rules: "battle_resource_node_find_or_load_empty" (see docs/override-changes.md).
+ * porting rules: "battle_resource_node_find_or_load_empty".
  *
  * Calls battle_resource_node_find_or_load(source, name, out, NULL), which finds the node named `name` in the
  * loaded-resource list (adding a reference) or loads it from `source`.
@@ -3827,7 +3827,7 @@ int battle_resource_has_single_reference(Node *arg0) {
  * and 0x14, and the registry holds 0x81 host entries instead of 0xE00 bytes (128 retail
  * entries of 0x1C), since battle_resource_register_id and battle_registry_register_name write the terminator after entry
  * 0x7F. The next resource id goes to the battle globals' +0x00 word as before.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Recovered 2026-09-27 (batch 11)" (battle_resource_register_id); Decision 0010.
  *
  * Allocates and clears the loaded-resource list head (battle_loaded_resources), sets the next
@@ -3863,7 +3863,7 @@ void battle_resource_allocate_lists(void) {
  * pointer for model_load_register_textures. The resource registry battle_resource_registry and the loader state keep
  * the views the decomp declares. The name key battle_parse_save_command_name stores is an s32, kept in an
  * s32 local instead of a pointer-sized one.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Builds the full path ("/BCHARA/" prefix unless the path is absolute). A crew model
@@ -4024,7 +4024,7 @@ s32 battle_command_goes_first_class(s32 index) {
         break;
 
     case 12:
-        switch ((u8)battle_resource_class_byte(battle_command_records[index].value)) {
+        switch ((u8)battle_resource_class_byte((s16)battle_command_records[index].value)) {
         case 0x25:
         case 0x26:
         case 0x27:
@@ -4093,7 +4093,7 @@ void battle_spirit_recover_end_of_round(void)
  * host +0x28. The decomp's view here declared it an s32 and put the members at +0x20,
  * and stored a cut pointer; the field and the global are pointers here.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Fills the battle result (shares, flags, the experience table and each party
  * member's results), then runs the end-of-battle steps and moves the battle to its
@@ -4528,7 +4528,7 @@ void battle_phase_victory_results(void)
  * battle_helper_task are the host SkiesTask (task.h), so their flags and state bytes, which
  * the decomp reaches through `void (*)(void); u8 pad[0x14]` (host +0x1C/+0x1D), are at
  * their retail +0x18/+0x19, and slot 0 stays at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * Waits for the loaders (battle_resources_ready). State 0: for each live slot clears its work
@@ -4978,7 +4978,7 @@ void battle_phase_wait(void)
  * function (GUEST() of the function), and the piece fields after it stay at their
  * retail offsets.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * Battle phase handler (battle_phase_handlers), the acting slot's turn: in step 0 it picks the
  * slot's fallback target, queues its command task as the piece's next callback

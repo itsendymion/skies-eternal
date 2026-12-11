@@ -400,7 +400,7 @@ int field_mode11_not_two(void);
  * so its +0x1B4, +0x1BC and +0x1C8 slots and the record's +0x10 word hold guest
  * addresses, read through HOST() and stored through GUEST(), as the transforms already
  * had them; the task's slot 0 is at host +0x28 (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0, for a record of nine or more parameters, takes its collision resource
@@ -559,7 +559,7 @@ void trigger_object_step(TriggerObjectStepTask *task)
  * at +0x0C is a guest address too, stored with GUEST().
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (actor layout).
+ * the development notes); Decision 0008 and Decision 0009 (actor layout).
  *
  * Plays the actor's door animation backwards or forwards: takes chunk entry 4 (or,
  * when missing, entry 3 at a negative speed) as the attached resource's animation,
@@ -653,7 +653,7 @@ void door_actor_motion_start(DoorActorMotionStartState *state)
  * at +0x0C is a guest address too, stored with GUEST().
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (actor layout).
+ * the development notes); Decision 0008 and Decision 0009 (actor layout).
  *
  * Plays the actor's door animation forwards: takes chunk entry 3 as the attached
  * resource's animation, the speed from parameter word 12, starts it at its start
@@ -746,7 +746,7 @@ void door_motion_start(DoorActorMotionStartState *state)
  * script_command_post_object posts it, instead of a pointer that would make the record 0x18 bytes
  * on a 64-bit host. The object (the task's 0x270-byte actor payload) keeps its
  * retail layout, so its record slot (+0x1C8) holds a guest address too.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Looks up the kind-8 record of the object's item. With an object, the level is its
@@ -851,7 +851,7 @@ s32 route_object_mode_setup(RouteObjectModeSetupObject *object)
  * +0x28, +0x2C) are guest addresses too, stored with GUEST().
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (actor layout).
+ * the development notes); Decision 0008 and Decision 0009 (actor layout).
  *
  * Without a record returns 1. Attaches the resource of the record's key, bound to
  * the actor's position and rotation; when the +0x1C list has a third entry also
@@ -935,7 +935,7 @@ s32 door_actor_attach(DoorActorAttachObject *object)
  * (ground_probe_state_new, 0x34 bytes of scalars) through the same view, for its key at +0x2A.
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (task header and actor
+ * the development notes); Decision 0008 and Decision 0009 (task header and actor
  * layout).
  *
  * Initialises the door (door_actor_attach picks its mode) with the priority from

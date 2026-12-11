@@ -536,7 +536,7 @@ int battle_character_placement_points(int index_wide, Vec3f *first_output, Vec3f
  * where the decomp reads retail +0x24, and the object keeps its state as a host
  * pointer at +0x50 (battle_object.h), where the decomp reads retail +0x4C.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  */
 void battle_characters_unfade_not_listed(u8 *slots) {
     s8 i;
@@ -673,7 +673,7 @@ void battle_characters_set_fade_near_eye(s32 first_slot, s32 second_slot) {
  * +0x24, and the object keeps its state as a host pointer at +0x50 (battle_object.h),
  * where the decomp reads retail +0x4C.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * Its 8- and 16-bit parameters are taken as int and narrowed on entry, as the PowerPC
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
@@ -752,7 +752,7 @@ int battle_character_unfade(int slot, int force) {
  * (BattleResourceNode, battle_resource.h) whose name (retail +0x0C) is at host
  * +0x10; the state is the host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Over the first 12 battle tasks (battle_character_tasks) whose state lacks flag 0x100 or
  * whose model name has an owner id (battle_name_classify_six_pairs), extends the x/z bounds by each
@@ -979,7 +979,7 @@ int battle_camera_projected_distance(Vec3f *point, Vec3f *other, float *output, 
  * relocated model data (model_data.c), so their table and keys words are guest
  * addresses too; each is read with HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Takes the stream's duration and advances the time by the step, returning 1 at the
  * end. Otherwise moves to the key at or after the time: copies an exact key's
@@ -1040,7 +1040,7 @@ int battle_key_animation_step_one_stream(BattleKeyAnimationStepOneStreamState *s
  * model data (model_data.c), so their table and keys words are guest addresses too;
  * each is read with HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Takes the first stream's duration and advances the time by the step, returning 1
  * at the end. Otherwise, for each stream, moves to the key at or after the time:
@@ -1264,7 +1264,7 @@ void battle_camera_copy_eye(float *arg0) {
  * Departure from the decomp: lbl_80347394 is a pointer global (about 60 units declare it as an object pointer
  * and config/retail_data.json lays it out as a host pointer), so it is declared as
  * one and tested whole instead of through its low 32 bits.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Returns -1 while lbl_80347394 is set; otherwise maps the battle mode current_battle_phase
  * to 1, 2, 5, 4, 7, 8 or 9 (modes 1, 4, 7, 8, 5, 3, 6) and -1 for modes 0, 2 and
@@ -1311,7 +1311,7 @@ s32 battle_mode_result_code(void) {
  * +0x110, +0x160, mode +0x19A) by 8 bytes. The camera body's work pointer stays the
  * host pointer at +0x70 that battle_camera_create_target_task (sized for it) and battle_camera_target_mode use.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Builds an overview around the actors like battle_camera_overview, then runs the
  * end-of-battle sequence: shows the result windows (battle_actor_mask_set_low, battle_status_window_reset_forward),
@@ -1443,7 +1443,7 @@ void battle_camera_overview_mode(BattleCameraOverviewModeObject *object) {
  * (config/retail_data.json); the pad records and the 0x24-byte input records
  * `lbl_8030A6D4` are read at their retail layout.
  * porting rules: "Assembly-owned replacement boundaries" (battle_camera_target_mode) (see
- * docs/override-changes.md); Decision 0009 (task header).
+ * the development notes); Decision 0009 (task header).
  *
  * Releases the old secondary target when battle_status_window_exists reports it, then
  * battle_selection_pair picks the target and the other actor. A target is valid when it is
@@ -1745,7 +1745,7 @@ void battle_camera_target_mode(void *object)
  * decomp reads retail +0x24, and the object keeps its state as a host pointer at
  * +0x50 (battle_object.h), where the decomp reads retail +0x4C.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * Returns bit 21 (0x00200000) of the state flags +0xEC of the object found by
  * battle_character_find_by_id_or_first(index); the lookup result is not null-checked.
@@ -1775,7 +1775,7 @@ int battle_object_test_state_bit21(int index_wide) {
  * +0x30) is at host +0x38 and is passed to the match call battle_match_table_count as a host
  * pointer; the state is the host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Picks the camera mode from the acting character's state type and subtype
  * (battle_selection_pair_resolved, battle_character_find_by_id_or_first), restarting the stage when the actor or mode changes.
@@ -2026,7 +2026,7 @@ f32 battle_camera_extent_selector_0(Vec3f *destination, f32 *magnitude) {
  * +0x110, +0x160, mode +0x19A) by 8 bytes. The camera body's work pointer stays the
  * host pointer at +0x70 that battle_camera_create_target_task (sized for it) and battle_camera_target_mode use.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Runs the battle target camera (the secondary camera body created by battle_camera_create_target_task):
  * reacts to the camera globals' flags (+0x48), dispatches the camera modes
@@ -2368,7 +2368,7 @@ void battle_mode_history_and_colours(int mode_wide, int update_wide)
  * 8-byte pointer, which on the host would also take in the first input word at +0x194.
  * It is only tested against 0. The camera data keeps the views the decomp declares (the
  * work block after `pad[0x6C]` at host +0x70, as battle_camera_create_target_task creates it).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Picks the motion (rotate or rise, by the selector or at random) with a step chosen by
@@ -2545,7 +2545,7 @@ void battle_camera_setup_sequence_step(SkiesTask *object) {
  * +0x160, mode +0x19A) by 8 bytes. The camera body's work pointer stays the host
  * pointer at +0x70 that battle_camera_create_target_task (sized for it) and battle_camera_target_mode use.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Builds an overview around the actors (battle_characters_bounding_square), restoring the saved height
  * for the same view (camera globals +0x19A modes 10/11), steps through its sequence
@@ -2657,7 +2657,7 @@ void battle_camera_overview(BattleCameraOverviewModeObject *object) {
  * bytes keep the retail camera-body layout (battle_camera_apply_body copies them from the
  * primary body).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * Without a main battle task, starts a battle_camera_target_task task whose payload is a zeroed
  * camera body with a zeroed 0x38-byte work record, and installs the body as the
@@ -2749,7 +2749,7 @@ void battle_camera_apply_view_with_shake(BattleCameraApplyViewWithShakeCamera *c
  * guest addresses, where the decomp's view put host pointers that moved every later
  * field by 8 bytes.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Applies the primary camera body (battle_camera_apply_view_with_shake), copying its first 0x6C bytes into
  * the secondary body when it has flag 0x04000000; without a primary applies the
@@ -2781,7 +2781,7 @@ void battle_camera_apply_body(void)
  * (+0x40, +0x44) are guest addresses, where the decomp's view put host pointers
  * that moved every later field by 8 bytes.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Clears the secondary (selector 0) or primary (selector 1) camera slot when it
  * holds `object` and returns 1; else returns 0.
@@ -2822,7 +2822,7 @@ int battle_camera_release_body(int selector_wide, void *object)
  * (+0x40, +0x44) are guest addresses, where the decomp's view put host pointers
  * that moved every later field by 8 bytes.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Prepares the body (render_camera_set_defaults). Selector 0 replaces the secondary body, 1 the
  * primary one (clearing the published body copy at +0x88), 2 only ends the current
@@ -2939,7 +2939,7 @@ unsigned int battle_slot_status_bits(int index_wide, unsigned int mask) { signed
  * +0x28, as the host header (task.h) has it, where the decomp reads retail +0x24. The
  * battle object keeps its state as a host pointer at +0x50, where the decomp reads
  * retail +0x4C (battle_object.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * See the comment above the function.
@@ -2988,7 +2988,7 @@ void battle_actor_mask_set_low(void) {
  * keeps retail layout, so its records (+0xDC) are a guest address; the state is the
  * host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * For a value below 12, unless the state is in mode 2 (battle_actor_classify_state_record), the secondary
  * texture list has more than one entry and the primary list has a "tk"/"tx" entry
@@ -3321,7 +3321,7 @@ void battle_slot_group_reconcile_capabilities(int group_wide)
  * with 0 (a host pointer there would be read at +0x1E0); the state is the battle
  * object's host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * For each of the 12 battle characters (battle_character_find_by_id) whose state lacks flag
  * 0x01000000 (+0x50) and has an owner task (+0x1DC), copies the member's +0x1C word
@@ -3356,7 +3356,7 @@ void battle_members_copy_colours(void)
  * there would be read at +0x1E0); the state is the battle object's host pointer at
  * +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the battle character (battle_character_find_by_id) exists and its state has an owner task
  * (+0x1DC), copies the member's +0x1C word into the state's +0x44.
@@ -3496,7 +3496,7 @@ int battle_item_mapped_value(int value_wide) { s16 value = (s16)value_wide; /* s
  * reference, a host registry node (BattleResourceNode, battle_resource.h) whose
  * name (retail +0x0C) is at host +0x10.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Returns 1 when the model name of the task's battle object matches [Mm][Aa]?[12];
  * 0 otherwise or for a null task.
@@ -3745,7 +3745,7 @@ s32 name_is_ma1_or_ma2(const s8 *data)
  * is, not bytes: as bytes it was never swapped to host order, so every placement
  * point was big-endian garbage and the command-input camera was NaN (a black scene).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Classifies the character's model name (battle_name_classify_six_pairs); a negative class returns 0.
  * Otherwise rotates the class's two point sets from battle_placement_points by the angle

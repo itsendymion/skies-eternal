@@ -59,7 +59,7 @@ void formation_screen_reset_rows(void);
  * (GuestPtr) from retail +0x78 (the decomp walked 8-byte pointers and read 8 bytes at
  * each); a node is a host task (task.h), whose payload is slot 0 at host +0x28, not raw
  * +0x24. The state words (+0x2F8, +0x2FC) stay scalars at their retail offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Dispatches the state word +0x2FC: 0 switches on the nodes of the four modes whose
@@ -220,7 +220,7 @@ void formation_screen_open_choice(void)
  * the guest address at retail +0x10 + 4 * id, read through HOST() (the struct view put
  * the nodes at host +0x10, 8 bytes each); a node is a host task (task.h) whose payload is
  * slot 0 at host +0x28, as the entry view already declares it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Lets formation_screen_follow_mode_change follow the mode, and while its transition runs (lbl_803470C8) waits
@@ -300,7 +300,7 @@ done:
  * indexes by retail word (0x1E, 0x20) are guest addresses, read through HOST() (the
  * pointer-array view read 8-byte words at host +8k); a node is a host task (task.h) whose
  * payload is slot 0 at host +0x28, as the entry view already declares it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * When flags_ac8_count_set differs from the last mode (lbl_80347124) it starts the transition
@@ -407,7 +407,7 @@ void formation_screen_refresh_options(void)
  * and walked as 4-byte words (the pointer-array view read 8-byte words at host +8k); a
  * node and the menu root field_menu_root are host tasks (task.h), whose slot 0 (the
  * payload; the root's state holder) is at host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Tests the four mode callbacks (lbl_802E97C0), updates each enabled mode node (word
@@ -459,7 +459,7 @@ void formation_screen_place_rows(void)
  * through HOST() and walked as 4-byte words (the pointer-array view read 8-byte words
  * at host +8k); a node and the menu root field_menu_root are host tasks (task.h), whose
  * slot 0 (the payload; the root's state holder) is at host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Tests the four mode callbacks (lbl_802E97C0), updates each enabled mode node (word
@@ -515,7 +515,7 @@ void formation_screen_place_rows_selected_apart(void)
  * through HOST() and walked as 4-byte words (the pointer-array view read 8-byte words
  * at host +8k); a node and the menu root field_menu_root are host tasks (task.h), whose
  * slot 0 (the payload; the root's state holder) is at host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Tests the four mode callbacks (lbl_802E97C0), updates each enabled mode node (word
@@ -567,7 +567,7 @@ void formation_screen_place_rows_alternate(void)
  * nodes it reads by retail byte offset (+0x78 + 4 i, +0x88) are guest addresses, read
  * through HOST() (the decomp read 8 bytes there); a node is a host task (task.h), whose
  * payload is slot 0 at host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Tests each mode callback (lbl_802E97C0), resets the enabled mode's payload record (+8)

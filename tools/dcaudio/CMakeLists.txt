@@ -118,5 +118,8 @@ if (ANDROID)
     COMMAND "${CMAKE_COMMAND}" -E copy "${DCAUDIO_SOURCE_ARCHIVE}" "${CMAKE_BINARY_DIR}/android/assets/licenses/"
     COMMAND "${CMAKE_COMMAND}" -E copy "${dcaudio_ht_SOURCE_DIR}/Core/COPYING.txt"
             "${CMAKE_BINARY_DIR}/android/assets/licenses/dcaudio-GPLv3.txt"
+    # The built-in system font's licence (assets/font), which the APK carries with these.
+    COMMAND "${CMAKE_COMMAND}" -E copy "${CMAKE_SOURCE_DIR}/assets/font/font-licenses.txt"
+            "${CMAKE_BINARY_DIR}/android/assets/licenses/system-font-Apache-2.0.txt"
     VERBATIM)
 endif ()

@@ -152,7 +152,7 @@ void command_column_reset_for_member(void);
  * and the phase words +0x300/+0x308/+0x30C are read in place; nodes and the menu root
  * field_menu_root are host tasks (task.h), whose slot 0 (payload, holder) is host +0x28,
  * not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Dispatches phases 0..3, 12, 18, 19 and 24 of table word +0x308: resets the page
@@ -294,7 +294,7 @@ int command_column_run_phases(void)
  * and the party count +0x0C and alpha words +0x34C/+0x354 are read in place; nodes and
  * the menu root field_menu_root are host tasks (task.h), whose slot 0 (payload, holder) is
  * host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * With more than one party member, queues markers 0x45 and 0x46 beside the payload
@@ -368,7 +368,7 @@ void command_column_queue_markers(void)
  * 0x14-byte layout, so a row's help word +0x10 is the text's guest address, passed to
  * field_menu_set_help_text through HOST(); the decomp's `void *` made the rows 0x18 bytes, past the
  * 0x88-byte query.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Builds the six-record query for the leading member, marks node 0x62 and publishes the
@@ -511,7 +511,7 @@ done:
 /*
  * Departure from the decomp: the menu root field_menu_root is a host task (task.h), whose holder is slot 0 at host
  * +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header) and Decision 0012.
  *
  * Dispatches the phase at state +0x70: 0 and 2 start the opening and closing animations
@@ -591,7 +591,7 @@ void command_column_run_page_switch(void) {
  * retail 0x14-byte layout, so a row's entry word +0x0C and help word +0x10 are guest
  * addresses, the help text passed to field_menu_set_help_text through HOST(); the decomp's pointers
  * made the rows 0x20 bytes, past the 0x88-byte query.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012; "Menu-query selector
  * width (inventory_query_run)".
  *
@@ -643,7 +643,7 @@ void command_column_rebuild_page(void)
  * node's guest address, read through HOST() (the pointer-array view read 8-byte words);
  * nodes and the menu root field_menu_root are host tasks (task.h), whose slot 0 (payload,
  * holder) is host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Mode 0 animates the record (payload +8) of the member in state +0x24 out, mode 1 the
@@ -721,7 +721,7 @@ void command_column_animate_page(int value_wide, int mode_wide)
  * node's guest address, read through HOST() (the pointer-array view read 8-byte words);
  * nodes and the menu root field_menu_root are host tasks (task.h), whose slot 0 (payload,
  * holder) is host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Animates the record (payload +8) of the node in word +0x16C + 0x23 of the
@@ -765,7 +765,7 @@ void command_column_setup_closing_records(void)
  * node's guest address, read through HOST() (the pointer-array view read 8-byte words);
  * nodes and the menu root field_menu_root are host tasks (task.h), whose slot 0 (payload,
  * holder) is host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Clears state +0x04/+0x08 and animates the record (payload +8) of the node in table
@@ -805,7 +805,7 @@ void command_column_setup_opening_records(void)
  * Departure from the decomp: the screen table menu_screen_table keeps its retail layout (menu_payload.h), so word k is a
  * node's guest address, read through HOST() (the pointer-array view read 8-byte words);
  * a node is a host task (task.h), whose payload is slot 0 at host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Resets the record (payload +8) of the nodes in table words +0x7C + 4 and +0x16C + 0x23
@@ -840,7 +840,7 @@ void command_column_reset_menu_records(void)
  * Departure from the decomp: the screen table menu_screen_table keeps its retail layout (menu_payload.h), so word k is a
  * node's guest address, read through HOST() (the pointer-array view read 8-byte words);
  * a node is a host task (task.h), whose payload is slot 0 at host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Applies the common float pair to the records (payload +8) of table words 0x3E..0x44
@@ -875,7 +875,7 @@ void command_column_set_option_records(void)
  * Departure from the decomp: the screen table menu_screen_table keeps its retail layout (menu_payload.h), so word k is a
  * node's guest address, read through HOST() (the pointer-array view read 8-byte words),
  * and the party count +0x0C is read in place.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Calls field_menu_release_node_boxes_and_modes and sets the payload mode word of the nodes in table word +0x7C + 4
@@ -926,7 +926,7 @@ void command_column_mark_nodes_ready(void)
  * +0x0C. The query rows keep their retail 0x14-byte layout, so a row's entry word +0x0C
  * is a guest address; the decomp's pointer made the rows 0x20 bytes, past the 0x88-byte
  * query the builders fill.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012; "Menu-query selector width (inventory_query_run)" (the state
  * word +0x44 is passed unmasked).
  *

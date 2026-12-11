@@ -11,7 +11,7 @@
  * manager's audio_manager_stream_shutdown) then left sequences playing that the game no longer tracks,
  * which read their songs from banks the game frees next (as fn_80267990).
  * Port rule: preserve retail ABI and data assumptions; "Retail bugs the port
- * must handle" (see docs/override-changes.md).
+ * must handle".
  *
  * Stops (seqStop fn_80267684) every instance on the active list (lbl_80347C7C), then
  * every instance on the paused list (lbl_80347C78).

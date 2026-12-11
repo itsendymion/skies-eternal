@@ -121,8 +121,8 @@ extern void menu_node_free_record(void *payload);
 extern void menu_draw_state_allocate_layers(MenuDraw* state, int first, int second, int third);
 extern void menu_draw_eight_digit_number(s32 value, u32 color, s8 style, f32 x, f32 y, f32 depth);
 extern void panel_record_update_corners(PanelRecord *payload);
-extern void sprite_group_draw_quads_state2_default(Resource *resource, f32 depth, f32 scale, f32 scale_x, f32 scale_y, u32 arg0, u32 arg1, s32 flag);
-extern void sprite_group_emit_menu_fourth(Resource *resource, f32 depth, f32 scale, f32 scale_x, f32 scale_y, u32 arg0, u32 amount);
+extern void sprite_group_draw_quads_state2_default(Resource *resource, u32 arg0, u32 arg1, s32 flag, f32 depth, f32 scale, f32 scale_x, f32 scale_y);
+extern void sprite_group_emit_menu_fourth(Resource *resource, u32 arg0, u32 amount, f32 depth, f32 scale, f32 scale_x, f32 scale_y);
 extern void* sprite_file_find_group(void* owner, u32 index);
 extern void *text_queue_at_position(s16 x, s16 y, const char *text);
 extern void text_style_set_depth(f32 value);
@@ -148,7 +148,7 @@ void item_panel_draw(MenuPayload *payload);
  * field_menu_root is a host task (task.h) whose slot 0, a holder block of one host
  * pointer, is at host +0x28, not raw +0x24. The node view already puts the payload at
  * host +0x28, and the payload view has scalars only.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header) and Decision 0012.
  *
  * For payload type 0x66 reads menu_page_records + 0x61C and sets both endpoint pairs of the
@@ -205,7 +205,7 @@ void item_panel_run_type_66_node(SkiesTask *arg0) {
  * are guest addresses, read through HOST(), and the word holds the guest address of the
  * sprite group that sprite_file_find_group returns as a host pointer (the decomp declared it u32,
  * truncating it, and its 8-byte pointers put +0x44 at host +0x4C).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Sets the leading floats and the draw mode/flags (1, 0), looks up group 0x4C of
@@ -278,7 +278,7 @@ void skill_table_copy_pairs(SkillTableCopyPairsState *state, SkillTableCopyPairs
  * record at +0xBC is a guest address, read through HOST() (the decomp's 8-byte pointer
  * put it at host +0xC0, past the 0xC0-byte block). The node view already puts the
  * payload at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * A nonzero reset_in_progress forces state 0xFF. States 0 and 0xFE become 1; state 1 advances
@@ -402,7 +402,7 @@ void item_panel_draw_crew_roles(int x_wide, int y_wide, s32 entries[][2]) { s16 
  * +0x44 hold the guest addresses of the sprite groups that sprite_file_find_group returns as host
  * pointers (the decomp declared it u32, truncating them, and its 8-byte pointers put
  * +0x44 at host +0x64).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Sets the leading floats and the draw mode/flags (0, 0), allocates the three layers
@@ -428,7 +428,7 @@ void item_panel_setup_grouped_state(MenuDraw* s) {
  * +0x08 (a row of lbl_803072E8, retail .bss) is a guest address. The decomp's 8-byte
  * pointer ran 4 bytes past the block; src/game/menus/fn_80186F58.c and fn_8018796C.c read the
  * word through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Initialises a 0xC-byte menu output record: three bytes, a float and
@@ -459,7 +459,7 @@ void menu_output_record_init(OutputRecord* output, int value_wide, int index_wid
  * (the 0x0C-byte record field_menu_create_nodes_5a_5c allocates) is a guest address, read through HOST()
  * (the decomp's 8-byte pointer, aligned, put it at host +0xC0, past the 0xC0-byte
  * block). The node view already puts the payload at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * A nonzero reset_in_progress forces state 0xFF. States 0 and 0xFE become 1; state 1 advances
@@ -528,7 +528,7 @@ void item_panel_run_node(SkiesTask *arg0) {
  *   (s32 value, u32 color, s8 style, f32 x, f32 y, f32 depth));
  * - the icons are sprite groups (sprite.h): the entries word +0x04 is a guest address
  *   and the origin is +0x14/+0x18.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md)
+ * Port rule: preserve retail ABI and data assumptions
  * and the item_panel_draw entry of "Retail bugs the port must handle"; Decision 0008 and
  * Decision 0012.
  *
@@ -633,8 +633,8 @@ void item_panel_draw(MenuPayload *payload)
     if (icon != 0) {
         icon->x_14 = x + 0x18;
         icon->y_18 = y + 6;
-        sprite_group_draw_quads_state2_default(icon, 10.0f + payload->draw.depth, payload->draw.auxiliary_04, 1.0f, 1.0f,
-                    payload->draw.render_flags, payload->draw.mode, 1);
+        sprite_group_draw_quads_state2_default(icon, payload->draw.render_flags, payload->draw.mode, 1, 10.0f + payload->draw.depth,
+                    payload->draw.auxiliary_04, 1.0f, 1.0f);
         SPRITE(icon)->frame_14 = -1;
     }
 
@@ -647,56 +647,56 @@ void item_panel_draw(MenuPayload *payload)
     frame = sprite_file_find_group(field_menu_sprites3, 0x10);
     frame->x_14 = x + 4;
     frame->y_18 = y + 0x1E;
-    sprite_group_emit_menu_fourth(frame, 10.0f + payload->draw.depth, payload->draw.auxiliary_04, 1.0f, 1.0f,
-                payload->draw.render_flags, payload->draw.mode);
+    sprite_group_emit_menu_fourth(frame, payload->draw.render_flags, payload->draw.mode, 10.0f + payload->draw.depth, payload->draw.auxiliary_04,
+                1.0f, 1.0f);
     menu_draw_eight_digit_number(ENTRY(state)->text_10[0], 0xFF201008, 0, x + 0x33, y + 0x22,
                 10.0f + payload->draw.depth);
 
     frame = sprite_file_find_group(field_menu_sprites3, 0x11);
     frame->x_14 = x + 0x4C;
     frame->y_18 = y + 0x1E;
-    sprite_group_emit_menu_fourth(frame, 10.0f + payload->draw.depth, payload->draw.auxiliary_04, 1.0f, 1.0f,
-                payload->draw.render_flags, payload->draw.mode);
+    sprite_group_emit_menu_fourth(frame, payload->draw.render_flags, payload->draw.mode, 10.0f + payload->draw.depth, payload->draw.auxiliary_04,
+                1.0f, 1.0f);
     menu_draw_eight_digit_number(ENTRY(state)->text_10[1], 0xFF201008, 0, x + 0x7B, y + 0x22,
                 10.0f + payload->draw.depth);
 
     frame = sprite_file_find_group(field_menu_sprites3, 0x12);
     frame->x_14 = x + 0x94;
     frame->y_18 = y + 0x1E;
-    sprite_group_emit_menu_fourth(frame, 10.0f + payload->draw.depth, payload->draw.auxiliary_04, 1.0f, 1.0f,
-                payload->draw.render_flags, payload->draw.mode);
+    sprite_group_emit_menu_fourth(frame, payload->draw.render_flags, payload->draw.mode, 10.0f + payload->draw.depth, payload->draw.auxiliary_04,
+                1.0f, 1.0f);
     menu_draw_eight_digit_number(ENTRY(state)->text_10[2], 0xFF201008, 0, x + 0xC3, y + 0x22,
                 10.0f + payload->draw.depth);
 
     frame = sprite_file_find_group(field_menu_sprites3, 0x13);
     frame->x_14 = x + 0xDC;
     frame->y_18 = y + 0x1E;
-    sprite_group_emit_menu_fourth(frame, 10.0f + payload->draw.depth, payload->draw.auxiliary_04, 1.0f, 1.0f,
-                payload->draw.render_flags, payload->draw.mode);
+    sprite_group_emit_menu_fourth(frame, payload->draw.render_flags, payload->draw.mode, 10.0f + payload->draw.depth, payload->draw.auxiliary_04,
+                1.0f, 1.0f);
     menu_draw_eight_digit_number(ENTRY(state)->text_10[3], 0xFF201008, 0, x + 0x10B, y + 0x22,
                 10.0f + payload->draw.depth);
 
     frame = sprite_file_find_group(field_menu_sprites3, 0x14);
     frame->x_14 = x + 4;
     frame->y_18 = y + 0x36;
-    sprite_group_emit_menu_fourth(frame, 10.0f + payload->draw.depth, payload->draw.auxiliary_04, 1.0f, 1.0f,
-                payload->draw.render_flags, payload->draw.mode);
+    sprite_group_emit_menu_fourth(frame, payload->draw.render_flags, payload->draw.mode, 10.0f + payload->draw.depth, payload->draw.auxiliary_04,
+                1.0f, 1.0f);
     menu_draw_eight_digit_number(ENTRY(state)->text_10[4], 0xFF201008, 0, x + 0x33, y + 0x3A,
                 10.0f + payload->draw.depth);
 
     frame = sprite_file_find_group(field_menu_sprites3, 0x15);
     frame->x_14 = x + 0x4C;
     frame->y_18 = y + 0x36;
-    sprite_group_emit_menu_fourth(frame, 10.0f + payload->draw.depth, payload->draw.auxiliary_04, 1.0f, 1.0f,
-                payload->draw.render_flags, payload->draw.mode);
+    sprite_group_emit_menu_fourth(frame, payload->draw.render_flags, payload->draw.mode, 10.0f + payload->draw.depth, payload->draw.auxiliary_04,
+                1.0f, 1.0f);
     menu_draw_eight_digit_number(ENTRY(state)->text_10[5], 0xFF201008, 0, x + 0x7B, y + 0x3A,
                 10.0f + payload->draw.depth);
 
     frame = sprite_file_find_group(field_menu_sprites3, 0x16);
     frame->x_14 = x + 0x94;
     frame->y_18 = y + 0x36;
-    sprite_group_emit_menu_fourth(frame, 10.0f + payload->draw.depth, payload->draw.auxiliary_04, 1.0f, 1.0f,
-                payload->draw.render_flags, payload->draw.mode);
+    sprite_group_emit_menu_fourth(frame, payload->draw.render_flags, payload->draw.mode, 10.0f + payload->draw.depth, payload->draw.auxiliary_04,
+                1.0f, 1.0f);
     menu_draw_eight_digit_number(ENTRY(state)->text_10[6], 0xFF201008, 0, x + 0xC3, y + 0x3A,
                 10.0f + payload->draw.depth);
 

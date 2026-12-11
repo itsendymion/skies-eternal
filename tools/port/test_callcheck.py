@@ -41,6 +41,59 @@ class CallCheck(unittest.TestCase):
         self.assertEqual(callcheck.verdict(["float", "i32", "i32"], ["i32", "float"]), "converted")
         self.assertIsNone(callcheck.verdict(["ptr", "i32"], ["ptr", "..."]))
 
+    def test_class_mismatch(self):
+        # Windows x64 numbers registers by position: only the interleaving matters.
+        self.assertFalse(callcheck.class_mismatch(["ptr", "i16", "float"], ["ptr", "i32", "double"]))
+        self.assertTrue(callcheck.class_mismatch(["ptr", "float", "i32"], ["ptr", "i32", "float"]))
+        self.assertFalse(callcheck.class_mismatch(["ptr", "i32", "float", "i32"], ["ptr", "i32", "float"]))
+        self.assertFalse(callcheck.class_mismatch(["float", "ptr"], ["ptr", "..."]))
+
+    def test_width_mismatch(self):
+        # Only from the fifth argument on, where Windows x64 uses the stack.
+        self.assertEqual(callcheck.width_mismatch(["i32", "i32", "i32", "i32", "i32", "i32"],
+                                                  ["ptr", "ptr", "ptr", "ptr", "ptr", "i32"]), [5])
+        self.assertEqual(callcheck.width_mismatch(["ptr", "i32", "ptr", "i32", "ptr", "i32"],
+                                                  ["ptr", "i32", "ptr", "i32", "ptr", "ptr"]), [6])
+
+    def test_narrow_mismatch(self):
+        # An 8-bit argument for a 32-bit parameter the callee narrows to 8 bits is fine; to 16
+        # bits or not at all, it is not.
+        self.assertEqual(callcheck.narrow_mismatch(["i8", "i8", "i8", "i32"], [(32, 8), (32, 16), (32, None), (32, None)]),
+                         [2, 3])
+        self.assertEqual(callcheck.narrow_mismatch(["i16"], [(16, None)]), [])
+
+    def test_narrowing_on_entry(self):
+        ir = ("define void @f(i32 noundef %value_wide, i32 noundef %count) {\n"
+              "entry:\n  %value_wide.addr = alloca i32, align 4\n"
+              "  %0 = load i32, ptr %value_wide.addr, align 4\n  %conv = trunc i32 %0 to i8\n"
+              "  ret void\n}\n")
+        definitions, _ = callcheck.linkage_of(ir)
+        self.assertEqual(definitions["f"][2], {1: 8})
+
+    def test_sdk_bool_is_not_narrowed(self):
+        # GXBool is bool on the host: converting an int to it tests all 32 bits, so only
+        # a byte cast before it narrows the parameter.
+        found = {}
+        callcheck.sdk_definitions_in("void fn_1(void *game, int clear_wide) {\n    GXBool clear = (GXBool)clear_wide;\n}\n"
+                                     "void fn_2(void *game, int clear_wide) {\n    GXBool clear = (GXBool)(u8)clear_wide;\n}\n",
+                                     found)
+        self.assertEqual(found["fn_1"], [(64, None), (32, None)])
+        self.assertEqual(found["fn_2"], [(64, None), (32, 8)])
+
+    def test_position_mismatches(self):
+        logo = "define void @logo(ptr %g, i32 %a, i32 %b, float %x, float %y, ptr %list) {\n  ret void\n}\n"
+        title = ("define void @title() {\n"
+                 "  call void @logo(ptr null, i32 0, i32 0, ptr null, float 1.0, float 1.0)\n"
+                 "  call void @logo(ptr null, i32 0, i32 0, float 1.0, float 1.0, ptr null)\n"
+                 "  call void @own(i32 1, float 1.0)\n"
+                 "  ret void\n}\n"
+                 "define internal void @own(float %x, i32 %y) {\n  ret void\n}\n")
+        other = "define internal void @own(i32 %y, float %x) {\n  ret void\n}\n"
+        found = callcheck.position_mismatches({"a.c": callcheck.linkage_of(logo), "b.c": callcheck.linkage_of(title),
+                                               "c.c": callcheck.linkage_of(other)}, sdk={})
+        self.assertEqual(found, ["b.c: title calls logo with integers and floats as iiiiff; it is defined iiiffi",
+                                 "b.c: title calls own with integers and floats as if; it is defined fi"])
+
 
 if __name__ == "__main__":
     unittest.main()

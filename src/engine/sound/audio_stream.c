@@ -77,7 +77,7 @@ extern u8 *fn_8025F120(u8 *dst, const u8 *src);
 extern void fn_8026EEB0(u32 stream_id, u32 first_offset, u32 first_length, u32 second_offset, u32 second_length);
 extern void fn_8026F7D8(u32 stream_id, void *values);
 extern void fn_8026FED4(u32 handle, u8 first, u8 second, s32 arg3, s32 arg4, s32 arg5);
-extern void fn_80270430(u32 stream_id, unsigned short value);
+extern void fn_80270430(u32 stream_id, int value);
 extern u32 fn_8027116C(u32 stream_id);
 extern void fn_802717C4(u32 handle);
 extern void *memcpy(void *dst, const void *src, u32 size);
@@ -121,7 +121,7 @@ void *sound_effect_play_kind15(int arg0, int arg1);
  * little-endian host, the rate came out 0 and the stream never advanced. The header
  * is put into host order in place as it arrives (plan section 5.3, "Byte order of
  * disc data"): u32 words at +0x00..+0x18 (two u16 at +0x0C), u16 words from +0x1C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Alternates between the two stream channels (audio_stream_channel_next). It first stops the
  * channel's previous stream and its partners under the pool's nested interrupt lock
@@ -325,7 +325,7 @@ u32 audio_stream_request(u32 mode, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 a
  * file path is a pointer. Retail takes every argument as a u32 and passes them on to
  * audio_stream_request, which reads the path as `char *`; on a 64-bit host the u32 truncates
  * it. Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Calls audio_stream_request with mode 1 and its own arguments. The last argument (the buffer
  * size its callers pass) goes past what audio_stream_request reads, on the console as here.
@@ -346,7 +346,7 @@ u32 audio_stream_request_mode1(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4,
  * cut stack address). The handle audio_stream_request returns is its channel + 0x10, a u32;
  * it is widened here explicitly, since ship_pcm_stream_prepare and ending_credits declare the
  * result `void *` and battle_voice_open_stream a u32. As audio_stream_request_mode1. porting rules: "ABI and data
- * assumptions to preserve now" (see docs/override-changes.md).
+ * assumptions to preserve now".
  *
  * Calls audio_stream_request with mode 1 and its own arguments. The last argument (0x8000, the
  * buffer size) goes past what audio_stream_request reads, on the console as here.
@@ -394,7 +394,7 @@ void audio_stream_start_by_handle(u32 state) {
  * of through 8-byte pointer loads, which on a 64-bit host would read the neighbouring
  * field too; the stream handle at +0x54 is passed to sndStreamDeactivate as the u32
  * it is, and sndStreamActivate's result is read as a u32, as both are defined.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Finds the pool slot whose file info at +0x18 is the callback's and clears its
  * pending flag at +0x78. A pending release (+0x7C) closes the file and frees the
@@ -553,7 +553,7 @@ found:
  * (config/data_layouts.json, audio_stream_pool). MusyX calls this with its u32 user word,
  * which audio_system_start sets to the stream slot: the parameter is that u32, a guest
  * address, where retail declares a pointer that a 64-bit host would truncate.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * MusyX's update callback for a stream slot. Once the slot's DVD transfer has ended
  * (status not 0, 1 or 2) it stops the slot and its partners under the pool's nested
@@ -644,7 +644,7 @@ u32 audio_stream_transfer_callback(u32 arg0, u32 position, u32 arg2, u32 length,
  * Departure from the decomp: the slot keeps its retail layout in the sound manager's block, so the owner
  * (+0x10) and buffer (+0x60) slots hold guest addresses (guest.h) and the MusyX
  * stream id (+0x54) is read as a u32. Retail reads them as 4-byte pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Picks the half buffer after the one playing, clears what the file no longer fills
  * (and tells MusyX where the data ends), then either reads the next part of the file
@@ -712,7 +712,7 @@ void audio_stream_refill_half(void *stream)
  * (guest.h) instead of pointers that would move every later field on a 64-bit host.
  * The sound manager's state is one retail block that other units read at retail
  * offsets (config/data_layouts.json, audio_stream_requests and audio_stream_pool).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Opens a stereo pair of streamed-audio slots. A drive status other than 0 or 1
  * returns -1 at once. Under the pool's nested interrupt lock it allocates two slots
@@ -793,7 +793,7 @@ u32 audio_stream_open_paired(void *owner_a, void *owner_b, int kind_wide) {
  * owner (+0x10) and buffer (+0x60) slots hold guest addresses (guest.h) and the
  * MusyX stream id (+0x54) is read as a u32. Retail reads and writes them as 4-byte
  * pointers. Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Records the owner and the two channel bytes, resets the transfer flags, sizes the
  * half buffers (0x6280 bytes, 0xE samples per 8 bytes), clears the tail of the first
@@ -881,7 +881,7 @@ s32 audio_stream_claim_slot(AudioStream **out)
  * track sound_track_loading is a host pointer (sound_track_load_stream stores one), so the whole
  * pointer is tested. Retail reads it as a u32, which on a 64-bit host sees only the
  * low half. Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Returns 1 when sound_track_loading is null, else 0 (retail: cntlzw >> 5).
  */

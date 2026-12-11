@@ -140,7 +140,7 @@ void equipment_page_reset_selection(void);
  * 0 (host +0x28) holds the page state's holder.
  * item_description_text returns the description text's guest address as a u32, as defined
  * (the decomp declared `void *`), passed to field_menu_set_help_text through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Rebuilds the state's available (+0x4C, from inventory_query_run's count) and selectable (+0x0C,
@@ -273,7 +273,7 @@ int equipment_page_run(void)
  * Departure from the decomp: the screen table menu_screen_table keeps its retail layout (menu_payload.h), so its
  * word 1 (retail +0x04, the record field_menu_fill_party_descriptor publishes) is a guest address, read through
  * HOST(MENU_WORD(1)) where the decomp's pointer-array view read 8 bytes at host +0x08.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0012.
  *
  * Resolves the s16 slot of the configured member (menu_page_records +0x52C) in that record: in
@@ -325,7 +325,7 @@ void equipment_page_store_selection(void)
  * MENU_AT(); its state words stay scalars at their retail offsets; a node's payload is its
  * task's slot 0, at host +0x28 (SkiesTask, task.h) rather than raw +0x24, read through
  * MENU_PAYLOAD_BYTES().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * When equipment_page_count_pages reports more than one item, places sprite groups 0x62 and 0x63 at node
@@ -372,7 +372,7 @@ void equipment_page_draw_arrows(void)
  * at the host task's slot 0 (task.h).
  * item_description_text returns the description text's guest address as a u32, as defined
  * (the decomp declared `void *`), passed to field_menu_set_help_text through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Shows node 0x65 when inventory_query_row_count reports entries for the configured member, category and
@@ -495,7 +495,7 @@ done:
  * pointer-array view indexes by retail word (node id + 4) are guest addresses, read through
  * HOST(MENU_WORD()); a node's payload is its task's slot 0, at host +0x28 (SkiesTask,
  * task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Picks the mode's pair of records (menu_page_records +0x54C: nodes 0x70/0x71 or 0x72/0x73) and
@@ -559,7 +559,7 @@ void equipment_page_slide_in(void)
  * pointer-array view indexes by retail word (node id + 4) are guest addresses, read through
  * HOST(MENU_WORD()); a node's payload is its task's slot 0, at host +0x28 (SkiesTask,
  * task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Configures the same mode-selected pair, companion, seven shared records and closing
@@ -622,7 +622,7 @@ void equipment_page_slide_back(void)
  * MENU_AT() and HOST(MENU_WORD()); its state words stay scalars at their retail offsets; a
  * node's payload is its task's slot 0, at host +0x28 (SkiesTask, task.h) rather than raw
  * +0x24, read through MENU_PAYLOAD_BYTES().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Sends each record's coordinate pair through panel_record_set_target and panel_record_set_position: nodes 0x70..0x73
@@ -681,7 +681,7 @@ void equipment_page_place_records(void)
  * pointer-array view indexes by retail word (node id + 4) are guest addresses, read through
  * HOST(MENU_WORD()); the node view's payload pointer after `u8 pad_00[0x24]` already sits
  * at the host task's slot 0 (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * After field_menu_release_node_boxes_and_modes it shows the page's nodes (4, the configured slot's 0x78 + slot,
@@ -749,7 +749,7 @@ void equipment_page_setup_compare(void)
  * HOST(MENU_WORD()); a node's payload is its task's slot 0, at host +0x28 (SkiesTask,
  * task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES(); the menu root field_menu_root is
  * a SkiesTask whose slot 0 (host +0x28) holds the page state's holder.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Sets the +0x74 offsets of nodes 0x50..0x55 (node 0x54's twice advanced), clears the

@@ -116,6 +116,10 @@ brightest things in the room.
   outlines) now mark those draws in the normal buffer (alpha 1/3), and the pass draws no
   depth edge between two cutout pixels: a canopy keeps its outline against the scene and
   the sky, and a cutout gets no crease lines.
+  A strand of a cutout with the scene showing through on both sides within about three
+  pixels at 480 lines (a bar of a lattice or filigree, a twig, a hanging root), gets no
+  silhouette either: with only the cutout rule, Nasrad's palace gate (session 30's replay,
+  frame 5480) was inked round every gap of its filigree into a black tangle.
 - The scene's backdrops (the sky and cloud layers a field draws round the camera, the
   world map's sky dome and sea of cloud) write depth like scenery, and a layer that
   covers only part of the view, or an alpha-tested cloud card on it, was inked against

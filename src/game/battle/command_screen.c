@@ -800,7 +800,8 @@ extern int battle_slot_status_bits(u8 index, unsigned int mask);
 extern void battle_character_swap_texture(void *value, int index);
 extern int battle_character_is_acting(s32 value, SkiesTask *link);
 extern void battle_object_copy_position_1c(SkiesTask *object, Vec3f *result);
-extern void battle_character_scaled_position(f32 angle, f32 distance, Vec3f *output, s32 kind);
+/* skies: the definition's unused `source` pointer is passed (0), so the floats reach the registers Windows x64 reads them from (the development notes, "Windows x64 numbers argument registers by position") */
+extern void battle_character_scaled_position(Vec3f *output, s32 kind, void *source, f32 angle, f32 distance);
 extern s32 battle_characters_on_opposite_sides(u8 index, BattleCommandGatherRingTaskObject *target);
 extern void *battle_character_resolve_partner(void *);
 extern void battle_character_aim_at_last_node(void *, void *, void *);
@@ -826,7 +827,7 @@ extern int battle_command_task_abort_check(BattleCommandExtCharaTaskConfig *conf
 extern int battle_effect_flags_to_render_mode(u32);
 extern void battle_effect_render_context_init(RenderContext *, float, u32, u8 *);
 extern void battle_effect_attachment_matrix_free(s32 kind, SkiesTask *target, s16 value, void **handle);
-extern void battle_effect_attachment_matrix_create(s32 kind, SkiesTask *target, s16 value, void **handle);
+extern void battle_effect_attachment_matrix_create(s32 kind, SkiesTask *target, int value, void **handle);
 extern s16 battle_effect_keyframe_value(s16, void *, s16, s16);
 extern void vec3_interpolation_deltas(BattleCommandStageLight2TaskObject *, BattleCommandStageLight2TaskVec3 *, BattleCommandStageLight2TaskVec3 *, const BattleCommandStageLight2TaskVec3 *, s16, signed char);
 extern void battle_command_light_default_vector(BattleCommandStageLight2TaskVec3 *);
@@ -841,7 +842,7 @@ extern void battle_light_registry_set_value(s16, int);
 extern int battle_light_registry_get_value(s16);
 extern BattleCommandStageLight2TaskObject *battle_descriptor_registry_entry(s16);
 extern void battle_effect_channels_apply(void *);
-extern void battle_model_record_read_chunk_value(void *, void *, int, s16);
+extern void battle_model_record_read_chunk_value(void *, void *, int, int);
 extern void battle_mld_file_id_release(s32 value);
 extern s32 battle_mld_add_reference(s32 count);
 extern void battle_vector_add(const Vec3f *source, Vec3f *destination);
@@ -907,7 +908,7 @@ void battle_command_freeze_node_channels_task(BattleCommandFreezeNodeChannelsTas
  * a guest address, where the decomp's view put a host pointer at +0x08 that overran
  * the allocation.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Counts frames: at the params' start frame (+0x14) fades the screen out
  * (fade_restart_with_idle_dimmer, fade_start_to_black) and, when a main battle task exists (lbl_80347394),
@@ -969,7 +970,7 @@ void battle_command_all_fade_out_task(BattleCommandAllFadeOutTaskTask *task) {
  * for the matrix, so it passes through a host local. The target's battle object
  * state is its host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Ends when the target's state has flag 0x400000 of +0xEC. State 0 (cancelled by
  * debug controls) takes the camera MLD (battle_mld_add_reference) for params flag 0x80000000
@@ -1096,7 +1097,7 @@ update:
  * view put host pointers that moved every field after +0x78. The target's battle
  * object state is its host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * From the params' start frame takes the primary camera (battle_camera_install_body) and sets up
  * an orbit: start and end distance from the params' origin and target, height and
@@ -1151,7 +1152,7 @@ void battle_camera_mode1_orbit_from_params(BattleCameraMode1OrbitFromParamsTask 
         task->state_72 = 1;
         /* fall through */
     case 1:
-        battle_character_scaled_position(task->angle_90, task->distance_88, &task->output_20, record->kind_00);
+        battle_character_scaled_position(&task->output_20, record->kind_00, 0, task->angle_90, task->distance_88);
         task->output_20.y = ((BattleCameraMode1OrbitFromParamsSettings *)HOST(task->settings_B4))->origin_1C.y;
         if (((BattleCameraMode1OrbitFromParamsSettings *)HOST(task->settings_B4))->flags_10 & 0x4000) {
             task->output_20.y = task->height_step_94 * (f32)(task->frame_70 - ((BattleCameraMode1OrbitFromParamsSettings *)HOST(task->settings_B4))->start_14) + task->output_20.y;
@@ -1190,7 +1191,7 @@ void battle_camera_mode1_orbit_from_params(BattleCameraMode1OrbitFromParamsTask 
  * matrix (+0x7C) and command params (+0xB4) are guest addresses, where the decomp's
  * view put host pointers that moved the params to +0xC0.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * From the params' start frame takes the primary camera (battle_camera_install_body), picking one
  * of three eye/target pairs at random for params flag 0x2000. Each frame places the
@@ -1271,7 +1272,7 @@ void battle_camera_mode0_place_from_params(BattleCameraMode0PlaceFromParamsObjec
  * entry's payload) are guest addresses. The owner's battle object state is its host
  * pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * See the comment above the function.
  */
@@ -1380,7 +1381,7 @@ void battle_command_ext_chara_task(BattleCommandExtCharaTaskTask *task) {
  * layout: its animation records (+0x5C, +0x60) and node table (+0x154) are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * For a non-negative subtype, loads the object's textures and draws its model again
  * with the block's alpha: with flag 0x8000 as a translucent colour (battle_ninja_tree_write_material_word_forward),
@@ -1465,7 +1466,7 @@ void battle_ext_chara_deferred_draw(BattleExtCharaDeferredDrawTask *task)
  * a guest address, where the decomp's view put a host pointer at +0x40, past the
  * allocation. The owner task word at +0x04 is not read here.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Sets up a screen overlay from the params (size, three colour values, alpha); from
  * the params' start frame claims the overlay (flag 0x40000000 of the battle flags,
@@ -1574,7 +1575,7 @@ void battle_command_screen_eff_task(BattleCommandScreenEffTaskTask *task) {
  * (+0x38, the resource entry's payload) are guest addresses, where the decomp's
  * view put host pointers that moved every field after +0x04.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Unless battle flag 0x10000 is set, starts rumble (battle_rumble_refresh_availability) and waits for the
  * params' delay or, with params flag 0x8000, for the owner to enter action 11, 32
@@ -1749,7 +1750,7 @@ void battle_command_pul_pack_task(Object *o) {
  * guest address and its state stays the host pointer at +0x50. The battle state
  * keeps retail layout: its pose records (+0x290) are a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Ends when the owner's state has flag 0x400000 without 0x80000. State 0 attaches
  * matrices to the config's two joints (modes 0, 1), sets the scale and base, builds
@@ -1962,7 +1963,7 @@ void battle_command_set_pose_task(Task *task)
  * with HOST(). The owner's battle state keeps retail layout (+0x154 a guest
  * address).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 references the config_8005E9D4's model, records its id in the payload and, for a
  * colour-held model (flag 0x8000), saves the resource's colour word. State 1, from
@@ -2309,7 +2310,7 @@ void battle_attached_effect_tweaked_task(BattleAttachedEffectTweakedTaskTask *ta
  * is a guest address, which the host view would move to +0x158. The config's +0x08
  * word is a 4-byte slot, so its +0x14 limit stays at retail +0x14.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * At the config's frame it saves the target's resource and draw mode, builds pose
  * records from the payload's model (ninja_records_allocate_from_object), maps them onto the target's node
@@ -2429,7 +2430,7 @@ void battle_command_copy_pose_and_texture_task(BattleCommandCopyPoseAndTextureTa
  * params word (+0xF0, the resource entry's payload) are guest addresses, where the
  * decomp's view put a host pointer at +0xF0 that overran the allocation.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * From the params' start frame takes stage light `resource` (+0x24; only light 0 is
  * driven, saving and claiming it on the first segment) and, per segment,
@@ -2640,7 +2641,7 @@ void battle_command_stage_light2_task(BattleCommandStageLight2TaskTask *task) {
  * The SDK's atan2 is declared with the double parameters the bridge defines
  * (decision 0013).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 picks up to eight members: those the target affects (config flag
  * 0x40000000), else those it does not affect whose current record lacks flag
@@ -2792,7 +2793,7 @@ void battle_command_gather_ring_task(BattleCommandGatherRingTaskTask *task) {
  * state keeps retail layout: its node table (+0x154) is a guest address, which the
  * host view would move to +0x158.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Works on the config's node (0x34-byte stride) of the owner's node table. State 0
  * saves the node's two animation channels into a buffer (chunk_edit_material_words_count_save_restore mode 0),

@@ -16,7 +16,7 @@
  *
  * The functions are in retail address order (0x8021BF80 to 0x802205C8) and still
  * carry their address names. A comment that begins "Override for" says what the port
- * changed from the decomp's source (docs/override-changes.md).
+ * changed from the decomp's source.
  */
 
 #include "guest.h"
@@ -134,7 +134,7 @@ void *window_effect_task_by_index(int index_wide);
  * 0x60; the decomp's view put the kind at host +0x66 of the 0x60-byte block. The
  * window's owner task is the host pointer at +0x1F8 (battle_status_window_create_or_reset), and the task's
  * payload is its slot 0 (host +0x28, task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010 (private payloads).
  *
  * Spawns one window_effect_digit_task task (effect_task_callbacks[3]) under the window's owner task per
@@ -190,7 +190,7 @@ void status_window_spawn_digit_tasks(StatusWindow *owner, void *resource, s32 va
  * render_texture_select_list read it), so its entries word is a guest address and the count is at
  * +0x04; the decomp's `void *` moved the count to host +0x08. This unit only reads the
  * count and hands the list on (render_texture_select_list, status_window_find_texture_by_prefix).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Its 8- and 16-bit parameters are taken as int and narrowed on entry, as the PowerPC
@@ -345,7 +345,7 @@ void status_window_draw_flat_rect(int arg0_wide, int arg1_wide, int arg2_wide, i
  * WindowEffect its callbacks (effect_task_callbacks) read (window_effect.h), allocated and
  * cleared at its sizeof. status_window_spawn_digit_tasks is declared with its definition's parameter
  * order (the depth last), which retail's registers make the same call.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0010 (private payloads).
  *
  * Draws the window's frame, text, icons and gauge for layouts 1..10 (status_window_draw_gauge for
@@ -715,7 +715,7 @@ void status_window_draw_layout(StatusWindow *window, void *resource, int layout_
  * render_texture_select_list read it), so its entries word is a guest address and the count is at
  * +0x04; the decomp's `void *` moved the count to host +0x08. This unit only reads the
  * count and hands the list on (render_texture_select_list, status_window_find_texture_by_prefix).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Its 8- and 16-bit parameters are taken as int and narrowed on entry, as the PowerPC
@@ -816,7 +816,7 @@ void status_window_draw_ui_quad(f32 depth, int x_wide, int y_wide, int alternate
  * and render_texture_select_list read it), so its entries word is a guest address and the count is at
  * +0x04; the decomp's `void *` moved the count to host +0x08. This unit only reads the
  * count and hands the list on (render_texture_select_list, status_window_find_texture_by_prefix).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Its 8- and 16-bit parameters are taken as int and narrowed on entry, as the PowerPC
@@ -932,7 +932,7 @@ void status_window_draw_number(TextureList *resource, f32 depth, int x_wide,
  * it), so its entries word is a guest address and the count is at +0x04; the decomp's
  * `void *` moved the count to host +0x08. This unit only reads the count and hands the
  * list on (render_texture_select_list, status_window_find_texture_by_prefix).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  */
 
@@ -1187,7 +1187,7 @@ void status_window_draw_gauge(WindowBox *box, TextureList *resource)
  * render_texture_select_list read it), so its entries word is a guest address and the count is at
  * +0x04; the decomp's `void *` moved the count to host +0x08. This unit only reads the
  * count and hands the list on (render_texture_select_list, status_window_find_texture_by_prefix).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Its 8- and 16-bit parameters are taken as int and narrowed on entry, as the PowerPC
@@ -1393,7 +1393,7 @@ void status_window_choose_blink_colours(u32 *colors, int index_wide, int value_w
  * on the host moves the count to +0x08, past the list, so the index would be clamped
  * to whatever follows it. The entries word is a guest address here (guest.h); this
  * unit reads only the count.
- * Port rule: preserve retail ABI and data assumptions; Decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; Decision 0008.
  *
  * Clamps the index (compared as an unsigned 16-bit value) to the list's last entry,
  * count - 1, and selects that entry with render_texture_bind_current_list.
@@ -1414,7 +1414,7 @@ void status_window_select_texture(TextureList* table, int index_wide) { s16 inde
  * entries {name, attributes, texture}, whose entries and name words are guest
  * addresses after the relocation; the decomp's pointers made the entries 0x10 bytes and
  * moved the count to host +0x08.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Returns -1 for a null list, entries or count; otherwise the index of the first entry
@@ -1490,7 +1490,7 @@ void status_window_set_alpha_and_tint(DrawContext *context, int mode_wide, float
  * frame record follows it at host +0x40. The record's texture list and frame table are
  * host pointers; retail stored the frame's address through a 32-bit word (+0x28),
  * which the decomp kept as `(u32)&state->value_2C`, cutting the host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * Copies the size to the frame, sets the pivot (half sizes) by mode: 0 and default
@@ -1573,7 +1573,7 @@ void window_effect_set_sprite_frame(WindowEffect *state, const EffectPair *pair,
  * view read them at retail offsets. The task is the host header (task.h): payload in
  * slot 0, the event in slot 1. status_window_set_alpha_and_tint is declared with its definition's
  * parameter order (mode, then value), which retail's registers make the same call.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010 (private payloads).
  *
  * Without lbl_8034702C, states below 2 go to 2. State 0 ends the effect without a
@@ -1672,7 +1672,7 @@ void window_effect_fading_copy_task(SkiesTask *self)
  * is the same and the child no longer reads the parent's payload after the parent is
  * freed. status_window_set_alpha_and_tint is declared with its definition's parameter order (mode, then
  * value), which retail's registers make the same call.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010 (private payloads).
  *
  * State 0 ends the effect (clearing window flag 0x10000000) without a texture list or
@@ -1867,7 +1867,7 @@ void window_effect_digit_task(SkiesTask *self)
  * offsets past the two host pointers. The window is the host status window, so its
  * effect timer (retail +0x1FC) is at host +0x204; the item anchors keep retail +0x9C.
  * The task is the host header (task.h), payload in slot 0.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010 (private payloads).
  *
  * State 0 ends the effect (clearing window flag 0x10000000) without a texture
@@ -2013,7 +2013,7 @@ void window_effect_pulsing_icon_task(SkiesTask *self)
  * fields at retail offsets past the two host pointers. The window is the host status
  * window, so its effect timer (retail +0x1FC) is at host +0x204; the item anchors keep
  * retail +0x9C. The task is the host header (task.h), payload in slot 0.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010 (private payloads).
  *
  * State 0 ends the effect (clearing window flag 0x10000000) without a texture list or
@@ -2172,7 +2172,7 @@ void window_effect_sweeping_icon_row_task(SkiesTask *self)
  * frame table pointed at its own copy of the frame record: retail leaves it on the
  * parent's, whose frame never changes after state 0, so the drawing is the same and
  * the child no longer reads the parent's payload after the parent is freed.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010 (private payloads).
  *
  * State 0 ends the effect (clearing window flag 0x10000000) without a texture list or

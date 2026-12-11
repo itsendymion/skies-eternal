@@ -11,6 +11,6 @@ gradle -p platforms/android assembleDebug -PskiesNativeBuildDir=$PWD/build/andro
 adb install platforms/android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Gradle 8.12 and JDK 17 are what CI uses. The app opens the launcher, where the disc and
-font_western.bin are chosen with Android's file picker (or found in the app's folder on
+Gradle 8.12 and JDK 17 are what CI uses. The app opens the launcher, where the disc (and,
+optionally, font_western.bin) are chosen with Android's file picker (or found in the app's folder on
 shared storage); see [docs/android.md](../../docs/android.md) for both ways and how to play.

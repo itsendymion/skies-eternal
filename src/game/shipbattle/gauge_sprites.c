@@ -69,7 +69,7 @@ extern void ship_third_panel_request_finish(void);
 extern void ship_third_panel_create_task(void);
 extern void ship_menu_panel_request_finish(void);
 extern void ship_menu_panel_create_task(void);
-extern void sprite_group_emit_to_ring_logo(void *, f32, f32, f32, f32, u32, u32, f32, f32, void *);
+extern void sprite_group_emit_to_ring_logo(void *, u32, u32, f32, f32, f32, f32, f32, f32, void *);
 extern void sprite_file_release_table(void *);
 extern void sprite_file_index(void *, void *);
 extern ShipGaugeGroupReleaseResourcesOwner *model_load_register_textures(void *);
@@ -110,7 +110,7 @@ void ship_status_gauge_create_task(void);
  * its retail layout with guest addresses (model_data.h), so its records word (+0x04)
  * and the first record's texture list (+0x20) are read through HOST(); the decomp's
  * views read 8 bytes at host +0x08 and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws the record's list through sprite_group_emit_to_ring_logo at scale 1.0 with the record's
@@ -134,8 +134,8 @@ void ship_draw_sprite_group_context_f8(ShipDrawSpriteGroupContextF8Arg *arg) {
     f32 zero = 1.0f;
     ShipDrawSpriteGroupContextF8Draw *draw = HOST((*(ShipDrawSpriteGroupContextF8Holder * *)&ship_hud_model6)->field04);
 
-    sprite_group_emit_to_ring_logo(arg->list, zero, zero, arg->field04, arg->field08, arg->flags,
-                arg->mode, arg->field14, arg->field18, HOST(draw->field20));
+    sprite_group_emit_to_ring_logo(arg->list, arg->flags, arg->mode, zero, zero, arg->field04,
+                arg->field08, arg->field14, arg->field18, HOST(draw->field20));
 }
 
 /* --- 0x8012A954: draw a sprite group with the ship_hud_model5 context --- */
@@ -145,7 +145,7 @@ void ship_draw_sprite_group_context_f8(ShipDrawSpriteGroupContextF8Arg *arg) {
  * its retail layout with guest addresses (model_data.h), so its records word (+0x04)
  * and the first record's texture list (+0x20) are read through HOST(); the decomp's
  * views read 8 bytes at host +0x08 and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws the record's list through sprite_group_emit_to_ring_logo at scale 1.0 with the record's
@@ -171,8 +171,8 @@ void ship_draw_sprite_group_context_f4(ShipDrawSpriteGroupContextF8Arg *arg) {
     f32 zero = 1.0f; /* 1.0f: both scales */
     ShipDrawSpriteGroupContextF8Draw *draw = HOST((*(ShipDrawSpriteGroupContextF8Holder * *)&ship_hud_model5)->field04);
 
-    sprite_group_emit_to_ring_logo(arg->list, zero, zero, arg->field04, arg->field08, arg->flags,
-                arg->mode, arg->field14, arg->field18, HOST(draw->field20));
+    sprite_group_emit_to_ring_logo(arg->list, arg->flags, arg->mode, zero, zero, arg->field04,
+                arg->field08, arg->field14, arg->field18, HOST(draw->field20));
 }
 
 /* --- 0x8012A9A8: draw a sprite group with the ship_hud_model4 context --- */
@@ -182,7 +182,7 @@ void ship_draw_sprite_group_context_f4(ShipDrawSpriteGroupContextF8Arg *arg) {
  * its retail layout with guest addresses (model_data.h), so its records word (+0x04)
  * and the first record's texture list (+0x20) are read through HOST(); the decomp's
  * views read 8 bytes at host +0x08 and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws the record's list through sprite_group_emit_to_ring_logo at scale 1.0 with the record's
@@ -206,8 +206,8 @@ void ship_draw_sprite_group_context_f0(ShipDrawSpriteGroupContextF8Arg *arg) {
     f32 zero = 1.0f; /* 1.0f: both scales */
     ShipDrawSpriteGroupContextF8Draw *draw = HOST((*(ShipDrawSpriteGroupContextF8Holder * *)&ship_hud_model4)->field04);
 
-    sprite_group_emit_to_ring_logo(arg->list, zero, zero, arg->field04, arg->field08, arg->flags,
-                arg->mode, arg->field14, arg->field18, HOST(draw->field20));
+    sprite_group_emit_to_ring_logo(arg->list, arg->flags, arg->mode, zero, zero, arg->field04,
+                arg->field08, arg->field14, arg->field18, HOST(draw->field20));
 }
 
 /* --- 0x8012A9FC: ask the ship battle HUD tasks to shut down --- */
@@ -269,7 +269,7 @@ void ship_hud_tasks_create(void) {
  * (ship_gauge_group_load_resources) keep their retail layout with guest addresses (model_data.h), so their
  * records word (+0x04) and the first record's texture list (+0x20) are read through
  * HOST(); the decomp's view read 8 bytes at host +0x08 and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Releases the four sprite resources (sprite_file_release_table); for each of the three model files
@@ -329,7 +329,7 @@ void ship_gauge_group_release_resources(void) {
  * read 8 bytes at host +0x08 and +0x20. The allocator arena_allocate_tracked returns a pointer,
  * where the decomp declared it `int`, and archive entries 0-3 are passed as pointers,
  * where the decomp cast them through an int, truncating both.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Opens the archive ship_hud_archive_name (ship_hud_archive) and, for entries 6, 5 and 4 in turn,
@@ -401,7 +401,7 @@ void ship_gauge_group_load_resources(void) {
  * where the decomp reads retail +0x24. The mode at payload +0x14 is an s32 word
  * (ship_status_gauge_start_animation, ship_status_gauge_animate_bar); the decomp reads it as `void *`, which on the host
  * would take the phase word at +0x18 with it, so it is read as an int and widened.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -420,7 +420,7 @@ void *ship_status_gauge_get_mode(void) {
  * Departure from the decomp: the
  * gauge task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
  * it, where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -438,7 +438,7 @@ void ship_status_gauge_start_animation(void) {
  * Departure from the decomp: the gauge
  * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
  * where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -458,7 +458,7 @@ void ship_status_gauge_set_target(int arg0) {
  * Departure from the decomp: the
  * gauge task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
  * it, where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -478,7 +478,7 @@ void ship_status_gauge_set_current(int arg0) {
  * Departure from the decomp: the gauge
  * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
  * where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.
@@ -502,7 +502,7 @@ void ship_status_gauge_set_maximum(int arg0) {
  * both. Its +0x10 is the s32 mode ship_status_gauge_init_payload sets to 3 and ship_status_gauge_draw switches on;
  * the decomp stored an 8-byte pointer there, over +0x14 too, so the value is stored as
  * an s32. Its one caller (ship_command_entry_menu) passes a menu command byte.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * Sets the gauge mode (+0x10) that picks element 0's resource in ship_status_gauge_draw.
@@ -519,7 +519,7 @@ void ship_status_gauge_set_mode(int mode) {
  * Departure from the decomp: the HUD
  * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
  * where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Sets the status HUD state byte (+0x01) run by ship_status_gauge_state_step; 1 resets the HUD.
@@ -540,7 +540,7 @@ void ship_status_hud_set_state(int arg0) {
  * Departure from the decomp: the HUD
  * task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has it,
  * where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Sets the status HUD hide byte (+0x00): ship_status_gauge_state_step draws only while it is 0.

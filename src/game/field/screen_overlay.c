@@ -385,7 +385,7 @@ void route_nodes_order_by_distance(RouteNodesOrderByDistanceNode *first, RouteNo
  * puts it.
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); "Packed color conversion and equality contracts"; Decision
+ * the development notes); "Packed color conversion and equality contracts"; Decision
  * 0008 and Decision 0009 (actor layout).
  *
  * Skips a fully transparent overlay. With flag 1 (textured), returns without a
@@ -514,7 +514,7 @@ void overlay_actor_draw_quad(OverlayActorDrawQuadState *state) {
  * conversion puts them (bytes at offset ^ 3, halfwords at offset ^ 2).
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (actor layout).
+ * the development notes); Decision 0008 and Decision 0009 (actor layout).
  *
  * On the last frame of an entry takes its target colour and moves to the next entry
  * (holding, wrapping or holding by the table's mode, which it returns at the end);
@@ -579,7 +579,7 @@ u8 overlay_step_colour_table(OverlayStepColourTableState* state) {
  * conversion puts them (bytes at offset ^ 3, halfwords at offset ^ 2).
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (actor layout).
+ * the development notes); Decision 0008 and Decision 0009 (actor layout).
  *
  * On the last frame of an entry takes its target alpha and moves to the next entry
  * (by the table's mode, which it returns at the end); otherwise eases the alpha
@@ -640,7 +640,7 @@ u8 overlay_step_alpha_table(OverlayStepAlphaTableState* state) {
  * where each word's conversion puts them (offset ^ 2).
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (actor layout).
+ * the development notes); Decision 0008 and Decision 0009 (actor layout).
  *
  * On the last frame of an entry moves to the next entry (by the table's mode, which
  * it returns at the end), takes its frame count and, for a texture index, the id of
@@ -707,7 +707,7 @@ u8 overlay_step_texture_table(OverlayStepTextureTableState *state)
  * members and the block is allocated at the view's size (0x60) instead of 0x50.
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (actor layout).
+ * the development notes); Decision 0008 and Decision 0009 (actor layout).
  *
  * Points the quad at its corner positions (the unit square from +-1), colours and
  * texture coordinates (0/255), four corners.
@@ -755,7 +755,7 @@ void overlay_allocate_quad(OverlayAllocateQuadOwner* owner) {
  * would overwrite the quad slot +0x268. The payload is in host order by words
  * (model_data.c), so its bytes and halfwords are declared where each word's conversion
  * puts them (bytes at offset ^ 3, halfwords at offset ^ 2).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * When the command length matches a two-word header plus `count` two-word entries,
@@ -807,7 +807,7 @@ int overlay_attach_colour_table(void* context, OverlayAttachColourTableState* st
  * overwrite the texture table slot +0x260. The payload is in host order by words
  * (model_data.c), so its bytes and halfwords are declared where each word's conversion
  * puts them (bytes at offset ^ 3, halfwords at offset ^ 2).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * When the command length matches a one-word header plus `count` one-word entries,
@@ -852,7 +852,7 @@ int overlay_attach_alpha_table(void *context, OverlayAttachAlphaTableState *stat
  * word, the record's resource word and the cache record's +0x0C word are guest
  * addresses too. The payload is in host order by words (model_data.c), so its
  * halfwords are declared where each word's conversion puts them (offset ^ 2).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * When the command length matches a one-word header plus `count` two-word entries,
@@ -915,7 +915,7 @@ int overlay_attach_texture_table(void* context, OverlayAttachTextureTableState* 
  * the record's +0x20 as it is.
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (task header and actor
+ * the development notes); Decision 0008 and Decision 0009 (task header and actor
  * layout).
  *
  * Takes the record's texture list (dropped unless object_textures_register accepts it), clears

@@ -7,7 +7,7 @@
  * every caller takes the result as a pointer. The search key is a local of the host
  * entry type instead of the 8-byte retail object lbl_80347CE4, which nothing else
  * reads.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Binary-searches the `lbl_80347D10` sorted curve entries for id `arg0` (fn_80283374),
  * remembers the entry found (lbl_80347CE0) and returns its curve data, or NULL.
@@ -37,7 +37,7 @@ extern s32 fn_80273964(DataTableEntry *arg0, DataTableEntry *arg1);
 extern DataTableEntry *fn_80283374(
     DataTableEntry *key,
     DataTableEntry *base,
-    u16 count,
+    int count,
     u32 size,
     SearchCompare compare);
 

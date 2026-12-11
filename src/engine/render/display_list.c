@@ -12,7 +12,7 @@
  *
  * The functions are in retail address order (0x802A8ADC to 0x802A8F40) and still
  * carry their address names. A comment that begins "Override for" says what the port
- * changed from the decomp's source (docs/override-changes.md).
+ * changed from the decomp's source.
  */
 
 #include "guest.h"
@@ -79,7 +79,7 @@ int display_list_current_pass(void) {
  * two 4-byte words (the same layout disc models use, which display_list_play_block also plays).
  * GXCallDisplayList (fn_80251F1C) gets the list as a host pointer from that guest
  * address; retail passes the word itself.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  */
 
 void display_list_play_block(DisplayListFile *header) {
@@ -167,7 +167,7 @@ s32 display_list_close_recording(void)
  * pointer, which on a 64-bit host fills both words.
  * The recorder is given the room left after the header, not retail's length, which
  * runs 0x20 bytes past it (harmless while console lists stay short of the end).
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  */
 
 void display_list_open_recording(DisplayListFile *header, s32 size, s32 mode)
@@ -223,7 +223,7 @@ void display_list_open_recording(DisplayListFile *header, s32 size, s32 mode)
  * pointer, which on a 64-bit host fills both words.
  * The recorder is given the room left after the header, not retail's length, which
  * runs 0x20 bytes past it (harmless while console lists stay short of the end).
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  */
 
 void display_list_open_first_recording(DisplayListFile *header, s32 size, s32 mode)

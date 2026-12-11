@@ -103,7 +103,7 @@ void *audio_system_allocate_hook(u32 size);
  * track table at +0x00 are 4-byte guest addresses (guest.h) read back as pointers,
  * and the stream handle at +0x54 is the u32 MusyX stream id, where retail reads
  * each slot as a pointer and a 64-bit host would read 8 bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * When the audio system is up (sound_initialised), it releases the reverb and chorus
  * work areas, clears the auxiliary effect callbacks, shuts down managed playback
@@ -158,7 +158,7 @@ void audio_system_shutdown(void)
  * The hook pair is typed as the host pair fn_802843E8 copies, and the heap index
  * heap_current_index is the 4-byte word it is (config/data_layouts.json). fn_8026F33C's
  * 8-bit parameters are declared int, as its widened definition takes them (Decision 0013).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Starts the audio hardware and MusyX, installs the allocation hooks, sets up the
  * reverb and chorus effects, allocates four 0x6280-byte stream buffers from the
@@ -250,7 +250,7 @@ void audio_system_start(void)
 /*
  * Departure from the decomp: the block is a pointer. Retail takes
  * it as an int, which loses the upper half on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Frees the block to the heap whose index is heap_current_index.
  */
@@ -266,7 +266,7 @@ void audio_system_free_hook(void *block)
  * Departure from the decomp: returns the block. Retail
  * declares it void and leaves the allocation in r3, which a host build cannot rely
  * on; the size stays a u32 and the result a full pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Allocates zero-filled from the heap whose index is heap_current_index.
  */

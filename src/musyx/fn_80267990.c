@@ -13,7 +13,7 @@
  * game has already let go of (a fade-to-stop from sound_request_stop_by_id that has not finished)
  * then kept playing from the freed bank (an ASan use-after-poison in seqHandle).
  * Port rule: preserve retail ABI and data assumptions; "Retail bugs the port
- * must handle" (see docs/override-changes.md).
+ * must handle".
  *
  * Stops (seqStop fn_80267684) every instance of group `value` (low 16 bits) on the
  * active list (lbl_80347C7C), then on the paused list (lbl_80347C78).

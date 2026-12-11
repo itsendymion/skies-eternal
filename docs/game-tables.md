@@ -27,13 +27,13 @@ a misspelt name stops the game at start with the file, line and closest names.
 ## Using it
 
     # Write the tables on your disc as Lua (once; again after the schema changes)
-    skies-eternal --disc <disc> --font <font> --extract-tables ~/skies-mods
+    skies-eternal --disc <disc> --extract-tables ~/skies-mods
 
     # Check files already there against the disc, without writing anything
-    skies-eternal --disc <disc> --font <font> --verify-tables ~/skies-mods
+    skies-eternal --disc <disc> --verify-tables ~/skies-mods
 
     # Play with the tables as the files say
-    skies-eternal --disc <disc> --font <font> --tables ~/skies-mods --save-anywhere
+    skies-eternal --disc <disc> --tables ~/skies-mods --save-anywhere
 
 `--extract-tables` and `--verify-tables` read the disc, write or check, log a summary and
 exit: 0 when every table came back byte for byte, 1 otherwise. They do not start the game.

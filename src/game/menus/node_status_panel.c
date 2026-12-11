@@ -214,9 +214,9 @@ extern void node_panel_record_step(PanelRecord *panel);
 extern void menu_node_free_record(MenuPayload *payload);
 extern void menu_draw_state_set_layer_entry(MenuDraw*, int, u32, int, int, int);
 extern void menu_draw_state_allocate_layers(MenuDraw*, int, int, int);
-extern void menu_draw_eight_digit_number(f32 x, f32 y, f32 depth, int value, u32 color, int mode);
+extern void menu_draw_eight_digit_number(int value, u32 color, int mode, f32 x, f32 y, f32 depth);
 extern void panel_record_update_corners(PanelRecord *arg0);
-extern void sprite_group_emit_menu_fourth(SpriteGroup *sprite, f32 depth, f32 left, u32 flags_a, u32 flags_b, f32 scale, f32 amount);
+extern void sprite_group_emit_menu_fourth(SpriteGroup *sprite, u32 flags_a, u32 flags_b, f32 depth, f32 left, f32 scale, f32 amount);
 extern void *sprite_file_find_group(void*, int);
 extern void *text_queue_at_position(s16, s16, const char *);
 extern void text_style_set_depth(f32);
@@ -251,7 +251,7 @@ void status_panel_list_cursor_callback(SkiesTask *arg0);
  * the 0xB4-byte status record its creators field_menu_create_nodes_68_69, field_menu_build_party_panel_grid and field_menu_create_member_status_panels
  * allocate, is a guest address read through HOST(); the decomp's 8-byte pointer put it
  * at host +0xC0, past the block.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * States zero and 0xFE enter one; state one closes on the global leave flag, updates
@@ -322,7 +322,7 @@ void status_panel_node_task(SkiesTask *arg0) {
 
 #define VALUE(offset) (*(int *)(detail + (offset)))
 
-#define NUMBER(offset, dx, dy) menu_draw_eight_digit_number((f32)(x + (dx)), (f32)(y + (dy)), 100.0f + *(f32 *)(payload + 0x74), VALUE(offset), 0xFF201008U, 0)
+#define NUMBER(offset, dx, dy) menu_draw_eight_digit_number(VALUE(offset), 0xFF201008U, 0, (f32)(x + (dx)), (f32)(y + (dy)), 100.0f + *(f32 *)(payload + 0x74))
 
 #define NAME(offset) ((char *)HOST(*(GuestPtr *)(detail + (offset))))
 
@@ -336,7 +336,7 @@ void status_panel_node_task(SkiesTask *arg0) {
  * past the block. The record is the 0xB4-byte status record status_panel_fill_member_record fills
  * (retail layout), whose equipment name words +0x4C/+0x50/+0x54 (rows of the retail
  * name tables) are guest addresses too.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Sets the depth +0x74 from the record's level byte (one step further when +0x28
@@ -512,7 +512,7 @@ void status_panel_detail(u8 *payload)
  * menu_draw_state_set_layer_entry stores (the decomp truncated the host pointer to u32); field_menu_tint_icon_by_member tints
  * the group itself and takes the host pointer. The decomp's 8-byte pointers had put
  * the record word at host +0xD8, past the block.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Derives the leading scalar from the record's level byte, installs the defaults and
@@ -708,7 +708,7 @@ void status_panel_setup_state_by_group(Owner *owner, int group_wide, int slot_wi
  * menu_draw_state_set_layer_entry stores (the decomp truncated the host pointer to u32); field_menu_tint_icon_by_member tints
  * the group itself and takes the host pointer. The decomp's 8-byte pointers had put
  * the record word at host +0xD8, past the block.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Derives the leading scalar from the record's level byte, installs the defaults and
@@ -812,7 +812,7 @@ void status_panel_setup_state_by_mode(Owner* owner, int unused, int mode_wide, f
  * through HOST(), and the layer words and +0x44 hold the guest address of the sprite
  * group sprite_file_find_group returns, which menu_draw_state_set_layer_entry stores (the decomp truncated the host
  * pointer to u32). The decomp's 8-byte pointers had moved +0x44 to host +0x58.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Installs the defaults and the input scalar at +0x14, allocates one first-layer,
@@ -860,7 +860,7 @@ void status_panel_setup_seven_slot_state(StatusPanelSetupSevenSlotStateOwner* ow
  * retail layout: its slots are pairs of s32 (the number and its change state, as
  * status_panel_fill_member_record and status_panel_preview_equipment write them, and menu_draw_eight_digit_number takes the number as s32), so
  * the decomp's `char *` number widened each slot to 0x10 host bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Refreshes the record (status_panel_fill_member_record); kind 3 recomputes the changes (status_panel_preview_equipment), as
@@ -925,7 +925,7 @@ void status_panel_seven_slot_values(MenuPayload *panel)
     sprite = sprite_file_find_group(field_menu_sprites3, 0x10);
     sprite->origin_x_14 = x + 0x10;
     sprite->origin_y_18 = y + 6;
-    sprite_group_emit_menu_fourth(sprite, 10.0f + panel->draw.depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode,
+    sprite_group_emit_menu_fourth(sprite, panel->draw.render_flags, panel->draw.mode, 10.0f + panel->draw.depth, panel->draw.auxiliary_04,
                 1.0f, 1.0f);
     if (record->slots_08[0].state_04 == 1) {
         text_queue_at_position(x + 0x3F, y + 10, lbl_8034B3F4);
@@ -941,12 +941,12 @@ void status_panel_seven_slot_values(MenuPayload *panel)
             color = 0xFF201008;
             break;
         }
-        menu_draw_eight_digit_number(x + 0x3F, y + 10, 10.0f + panel->draw.depth, record->slots_08[0].text_00, color, 0);
+        menu_draw_eight_digit_number(record->slots_08[0].text_00, color, 0, x + 0x3F, y + 10, 10.0f + panel->draw.depth);
     }
     sprite = sprite_file_find_group(field_menu_sprites3, 0x11);
     sprite->origin_x_14 = x + 0x58;
     sprite->origin_y_18 = y + 6;
-    sprite_group_emit_menu_fourth(sprite, 10.0f + panel->draw.depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode,
+    sprite_group_emit_menu_fourth(sprite, panel->draw.render_flags, panel->draw.mode, 10.0f + panel->draw.depth, panel->draw.auxiliary_04,
                 1.0f, 1.0f);
     if (record->slots_08[1].state_04 == 1) {
         text_queue_at_position(x + 0x87, y + 10, lbl_8034B3F4);
@@ -962,12 +962,12 @@ void status_panel_seven_slot_values(MenuPayload *panel)
             color = 0xFF201008;
             break;
         }
-        menu_draw_eight_digit_number(x + 0x87, y + 10, 10.0f + panel->draw.depth, record->slots_08[1].text_00, color, 0);
+        menu_draw_eight_digit_number(record->slots_08[1].text_00, color, 0, x + 0x87, y + 10, 10.0f + panel->draw.depth);
     }
     sprite = sprite_file_find_group(field_menu_sprites3, 0x12);
     sprite->origin_x_14 = x + 0xA0;
     sprite->origin_y_18 = y + 6;
-    sprite_group_emit_menu_fourth(sprite, 10.0f + panel->draw.depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode,
+    sprite_group_emit_menu_fourth(sprite, panel->draw.render_flags, panel->draw.mode, 10.0f + panel->draw.depth, panel->draw.auxiliary_04,
                 1.0f, 1.0f);
     if (record->slots_08[2].state_04 == 1) {
         text_queue_at_position(x + 0xCF, y + 10, lbl_8034B3F4);
@@ -983,12 +983,12 @@ void status_panel_seven_slot_values(MenuPayload *panel)
             color = 0xFF201008;
             break;
         }
-        menu_draw_eight_digit_number(x + 0xCF, y + 10, 10.0f + panel->draw.depth, record->slots_08[2].text_00, color, 0);
+        menu_draw_eight_digit_number(record->slots_08[2].text_00, color, 0, x + 0xCF, y + 10, 10.0f + panel->draw.depth);
     }
     sprite = sprite_file_find_group(field_menu_sprites3, 0x13);
     sprite->origin_x_14 = x + 0xE8;
     sprite->origin_y_18 = y + 6;
-    sprite_group_emit_menu_fourth(sprite, 10.0f + panel->draw.depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode,
+    sprite_group_emit_menu_fourth(sprite, panel->draw.render_flags, panel->draw.mode, 10.0f + panel->draw.depth, panel->draw.auxiliary_04,
                 1.0f, 1.0f);
     if (record->slots_08[3].state_04 == 1) {
         text_queue_at_position(x + 0x117, y + 10, lbl_8034B3F4);
@@ -1004,12 +1004,12 @@ void status_panel_seven_slot_values(MenuPayload *panel)
             color = 0xFF201008;
             break;
         }
-        menu_draw_eight_digit_number(x + 0x117, y + 10, 10.0f + panel->draw.depth, record->slots_08[3].text_00, color, 0);
+        menu_draw_eight_digit_number(record->slots_08[3].text_00, color, 0, x + 0x117, y + 10, 10.0f + panel->draw.depth);
     }
     sprite = sprite_file_find_group(field_menu_sprites3, 0x14);
     sprite->origin_x_14 = x + 0x10;
     sprite->origin_y_18 = y + 0x1E;
-    sprite_group_emit_menu_fourth(sprite, 10.0f + panel->draw.depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode,
+    sprite_group_emit_menu_fourth(sprite, panel->draw.render_flags, panel->draw.mode, 10.0f + panel->draw.depth, panel->draw.auxiliary_04,
                 1.0f, 1.0f);
     if (record->slots_08[4].state_04 == 1) {
         text_queue_at_position(x + 0x3F, y + 0x22, lbl_8034B3F4);
@@ -1025,12 +1025,12 @@ void status_panel_seven_slot_values(MenuPayload *panel)
             color = 0xFF201008;
             break;
         }
-        menu_draw_eight_digit_number(x + 0x3F, y + 0x22, 10.0f + panel->draw.depth, record->slots_08[4].text_00, color, 0);
+        menu_draw_eight_digit_number(record->slots_08[4].text_00, color, 0, x + 0x3F, y + 0x22, 10.0f + panel->draw.depth);
     }
     sprite = sprite_file_find_group(field_menu_sprites3, 0x15);
     sprite->origin_x_14 = x + 0x58;
     sprite->origin_y_18 = y + 0x1E;
-    sprite_group_emit_menu_fourth(sprite, 10.0f + panel->draw.depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode,
+    sprite_group_emit_menu_fourth(sprite, panel->draw.render_flags, panel->draw.mode, 10.0f + panel->draw.depth, panel->draw.auxiliary_04,
                 1.0f, 1.0f);
     if (record->slots_08[5].state_04 == 1) {
         text_queue_at_position(x + 0x87, y + 0x22, lbl_8034B3F4);
@@ -1046,12 +1046,12 @@ void status_panel_seven_slot_values(MenuPayload *panel)
             color = 0xFF201008;
             break;
         }
-        menu_draw_eight_digit_number(x + 0x87, y + 0x22, 10.0f + panel->draw.depth, record->slots_08[5].text_00, color, 0);
+        menu_draw_eight_digit_number(record->slots_08[5].text_00, color, 0, x + 0x87, y + 0x22, 10.0f + panel->draw.depth);
     }
     sprite = sprite_file_find_group(field_menu_sprites3, 0x16);
     sprite->origin_x_14 = x + 0xA0;
     sprite->origin_y_18 = y + 0x1E;
-    sprite_group_emit_menu_fourth(sprite, 10.0f + panel->draw.depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode,
+    sprite_group_emit_menu_fourth(sprite, panel->draw.render_flags, panel->draw.mode, 10.0f + panel->draw.depth, panel->draw.auxiliary_04,
                 1.0f, 1.0f);
     if (record->slots_08[6].state_04 == 1) {
         text_queue_at_position(x + 0xCF, y + 0x22, lbl_8034B3F4);
@@ -1067,7 +1067,7 @@ void status_panel_seven_slot_values(MenuPayload *panel)
             color = 0xFF201008;
             break;
         }
-        menu_draw_eight_digit_number(x + 0xCF, y + 0x22, 10.0f + panel->draw.depth, record->slots_08[6].text_00, color, 0);
+        menu_draw_eight_digit_number(record->slots_08[6].text_00, color, 0, x + 0xCF, y + 0x22, 10.0f + panel->draw.depth);
     }
     text_colour_stack_pop(1);
     text_style_set_depth(depth);
@@ -1085,7 +1085,7 @@ void status_panel_seven_slot_values(MenuPayload *panel)
  * numbers (menu_draw_eight_digit_number takes its number as s32), and only the equipment name words
  * +0x4C/+0x50/+0x54 are addresses, guest addresses read through HOST(). The decomp's
  * `char *` numbers had grown the record's page from 0x60 to 0xA8 host bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Refreshes the record (status_panel_fill_member_record), sets the depth +0x74 from its level byte (one
@@ -1117,15 +1117,15 @@ void status_panel_text_page(MenuPayload *panel) {
     text_style_set_depth(100.0f + panel->draw.depth);
     switch (record->mode_02) {
     case 0:
-        menu_draw_eight_digit_number(x + 139, y + 10, 10.0f + panel->draw.depth, record->text_08, 0xFF201008, 0);
-        menu_draw_eight_digit_number(x + 269, y + 10, 10.0f + panel->draw.depth, record->text_10, 0xFF201008, 0);
-        menu_draw_eight_digit_number(x + 139, y + 34, 10.0f + panel->draw.depth, record->text_18, 0xFF201008, 0);
-        menu_draw_eight_digit_number(x + 269, y + 34, 10.0f + panel->draw.depth, record->text_20, 0xFF201008, 0);
+        menu_draw_eight_digit_number(record->text_08, 0xFF201008, 0, x + 139, y + 10, 10.0f + panel->draw.depth);
+        menu_draw_eight_digit_number(record->text_10, 0xFF201008, 0, x + 269, y + 10, 10.0f + panel->draw.depth);
+        menu_draw_eight_digit_number(record->text_18, 0xFF201008, 0, x + 139, y + 34, 10.0f + panel->draw.depth);
+        menu_draw_eight_digit_number(record->text_20, 0xFF201008, 0, x + 269, y + 34, 10.0f + panel->draw.depth);
         break;
     case 1:
-        menu_draw_eight_digit_number(x + 139, y + 10, 10.0f + panel->draw.depth, record->text_28, 0xFF201008, 0);
-        menu_draw_eight_digit_number(x + 269, y + 10, 10.0f + panel->draw.depth, record->text_30, 0xFF201008, 0);
-        menu_draw_eight_digit_number(x + 139, y + 34, 10.0f + panel->draw.depth, record->text_38, 0xFF201008, 0);
+        menu_draw_eight_digit_number(record->text_28, 0xFF201008, 0, x + 139, y + 10, 10.0f + panel->draw.depth);
+        menu_draw_eight_digit_number(record->text_30, 0xFF201008, 0, x + 269, y + 10, 10.0f + panel->draw.depth);
+        menu_draw_eight_digit_number(record->text_38, 0xFF201008, 0, x + 139, y + 34, 10.0f + panel->draw.depth);
         break;
     case 2:
         if (record->name_4C != 0) {
@@ -1149,10 +1149,10 @@ void status_panel_text_page(MenuPayload *panel) {
     case 4:
         text_queue_at_position(x + 28, y + 6, lbl_803467C0[0]);
         text_queue_at_position(x + 28, y + 30, lbl_803467C0[1]);
-        menu_draw_eight_digit_number(x + 272, y + 10, 10.0f + panel->draw.depth, record->text_58, 0xFF201008, 0);
+        menu_draw_eight_digit_number(record->text_58, 0xFF201008, 0, x + 272, y + 10, 10.0f + panel->draw.depth);
         rank = record->rank_04;
         if (rank != 99) {
-            menu_draw_eight_digit_number(x + 272, y + 34, 10.0f + panel->draw.depth, record->text_5C, 0xFF201008, 0);
+            menu_draw_eight_digit_number(record->text_5C, 0xFF201008, 0, x + 272, y + 34, 10.0f + panel->draw.depth);
         } else {
             text_queue_at_position(x + 188, y + 34, "--------");
         }
@@ -1280,7 +1280,7 @@ void status_panel_preview_equipment(StatusPanelPreviewEquipmentState *state) {
  * vyse_titles, which the decomp kept in an s32) are guest addresses. The decomp's 8-byte
  * pointers moved every field from +0x50 by up to 12 bytes; src/game/menus/fn_8018A2D8.c,
  * fn_8018D250.c and fn_8018C8B4.c read the record at retail layout.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md) and
+ * Port rule: preserve retail ABI and data assumptions and
  * "Retail bugs the port must handle" (status_panel_fill_member_record's prototype, kept as defined here);
  * Decision 0008 and Decision 0012.
  *
@@ -1377,7 +1377,7 @@ void status_panel_fill_member_record(StatusPanelFillMemberRecordPanel *panel, in
  * Departure from the decomp: the menu root field_menu_root is a host task (task.h, SkiesTask), so its slot 0,
  * the holder of the current 0x78-byte menu_page_records record, is read at host +0x28
  * rather than retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header) and Decision 0012.
  *
  * For payload type 0x67 places the box record at the row and column the settings words

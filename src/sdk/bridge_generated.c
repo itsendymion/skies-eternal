@@ -471,7 +471,7 @@ void fn_8024DA8C(void) {
 /* GXSetTexCoordGen2 */
 void fn_8024DA9C(GXTexCoordID a0, GXTexGenType a1, GXTexGenSrc a2, u32 a3, int a4, u32 a5) {
     GXEnd();
-    GXSetTexCoordGen2(a0, a1, a2, a3, (GXBool)a4, a5);
+    GXSetTexCoordGen2(a0, a1, a2, a3, (GXBool)(u8)a4, a5);
 }
 
 /* GXSetNumTexGens */
@@ -519,7 +519,7 @@ void fn_8024E638(int a0, GXTexOffset a1) {
 /* GXEnableTexOffsets */
 void fn_8024E680(GXTexCoordID a0, int a1, int a2) {
     GXEnd();
-    GXEnableTexOffsets(a0, (GXBool)a1, (GXBool)a2);
+    GXEnableTexOffsets(a0, (GXBool)(u8)a1, (GXBool)(u8)a2);
 }
 
 /* GXSetCullMode */
@@ -555,7 +555,7 @@ u32 fn_8024EE20(f32 a0) {
 /* GXSetCopyFilter */
 void fn_8024EF50(int a0, u8 (*a1)[2], int a2, u8 * a3) {
     GXEnd();
-    GXSetCopyFilter((GXBool)a0, a1, (GXBool)a2, a3);
+    GXSetCopyFilter((GXBool)(u8)a0, a1, (GXBool)(u8)a2, a3);
 }
 
 /* GXSetDispCopyGamma */
@@ -627,13 +627,13 @@ void fn_8024FA9C(int a0) {
 /* GXSetChanCtrl */
 void fn_8024FAE0(GXChannelID a0, int a1, GXColorSrc a2, GXColorSrc a3, u32 a4, GXDiffuseFn a5, GXAttnFn a6) {
     GXEnd();
-    GXSetChanCtrl(a0, (GXBool)a1, a2, a3, a4, a5, a6);
+    GXSetChanCtrl(a0, (GXBool)(u8)a1, a2, a3, a4, a5, a6);
 }
 
 /* GXGetTexBufferSize */
 u32 fn_8024FBAC(int a0, int a1, u32 a2, int a3, int a4) {
     GXEnd();
-    return GXGetTexBufferSize((u16)a0, (u16)a1, a2, (GXBool)a3, (u8)a4);
+    return GXGetTexBufferSize((u16)a0, (u16)a1, a2, (GXBool)(u8)a3, (u8)a4);
 }
 
 /* GXInvalidateTexAll */
@@ -663,13 +663,13 @@ void fn_8025117C(GXTevStageID a0, GXTevAlphaArg a1, GXTevAlphaArg a2, GXTevAlpha
 /* GXSetTevColorOp */
 void fn_802511C0(GXTevStageID a0, GXTevOp a1, GXTevBias a2, GXTevScale a3, int a4, GXTevRegID a5) {
     GXEnd();
-    GXSetTevColorOp(a0, a1, a2, a3, (GXBool)a4, a5);
+    GXSetTevColorOp(a0, a1, a2, a3, (GXBool)(u8)a4, a5);
 }
 
 /* GXSetTevAlphaOp */
 void fn_80251228(GXTevStageID a0, GXTevOp a1, GXTevBias a2, GXTevScale a3, int a4, GXTevRegID a5) {
     GXEnd();
-    GXSetTevAlphaOp(a0, a1, a2, a3, (GXBool)a4, a5);
+    GXSetTevAlphaOp(a0, a1, a2, a3, (GXBool)(u8)a4, a5);
 }
 
 /* GXSetTevColor */
@@ -717,19 +717,19 @@ void fn_80251778(int a0) {
 /* GXSetColorUpdate */
 void fn_80251AAC(int a0) {
     GXEnd();
-    GXSetColorUpdate((GXBool)a0);
+    GXSetColorUpdate((GXBool)(u8)a0);
 }
 
 /* GXSetAlphaUpdate */
 void fn_80251AD8(int a0) {
     GXEnd();
-    GXSetAlphaUpdate((GXBool)a0);
+    GXSetAlphaUpdate((GXBool)(u8)a0);
 }
 
 /* GXSetZCompLoc */
 void fn_80251B38(int a0) {
     GXEnd();
-    GXSetZCompLoc((GXBool)a0);
+    GXSetZCompLoc((GXBool)(u8)a0);
 }
 
 /* GXSetPixelFmt */
@@ -741,7 +741,7 @@ void fn_80251B70(GXPixelFmt a0, GXZFmt16 a1) {
 /* GXSetFieldMode */
 void fn_80251D00(int a0, int a1) {
     GXEnd();
-    GXSetFieldMode((GXBool)a0, (GXBool)a1);
+    GXSetFieldMode((GXBool)(u8)a0, (GXBool)(u8)a1);
 }
 
 /* GXLoadNrmMtxImm */

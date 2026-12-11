@@ -124,7 +124,7 @@ void texcoord_translate_tree(void *object, int first, int second, int mode) {
  * owner}, records {count; polygon list; run} with host pointers), which the decomp's
  * structs already describe; each run's strip offsets and the polygon list units it
  * walks (opcode, strip header, strip counts) are host order.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Pass 1 adds delta to unit 1 of every vertex pair in every record's run and keeps
@@ -272,7 +272,7 @@ void texcoord_scroll_v_tree(TexcoordList *object, int delta_wide) {
  * owner}, records {count; polygon list; run} with host pointers), which the decomp's
  * structs already describe; each run's strip offsets and the polygon list units it
  * walks (opcode, strip header, strip counts) are host order.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Pass 1 adds delta to unit 0 of every vertex pair in every record's run and keeps
@@ -410,7 +410,7 @@ void texcoord_scroll_u_tree(TexcoordList *object, int delta_wide) {
  * of each vertex are copied as they are, still big-endian (the polygon list keeps
  * them so for GX, model_data.h), and texcoord_scroll_v_tree, texcoord_scroll_u_tree and texcoord_table_apply read
  * them so.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * The twin of ninja_tree_record_uvs for texcoord_table_build: for each object texcoord_count_ninja_tree counted,
@@ -526,7 +526,7 @@ void texcoord_record_ninja_tree(TexcoordNode *object, OffsetRecord **record, s16
  * child and sibling links (+0x2C, +0x30) hold guest addresses (the POF0 relocation
  * model_chunk_apply_pof0 stores them so), read through HOST(). The units it reads (opcodes,
  * lengths, strip headers and strip counts) are in host order (model_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * The twin of ninja_tree_count_uvs for texcoord_table_build: walks each object with a model (and
@@ -624,7 +624,7 @@ void texcoord_count_ninja_tree(TexcoordNode *object, s32 *recordCount, s32 *offs
  * bytes, which the host layout outgrows, so the block is sized from the host
  * structs, as model_uv_table_build's is; the runs of s16 units follow the records as in
  * retail.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Counts the records and units of the owner's object tree (texcoord_count_ninja_tree); with
  * neither returns 0. Otherwise allocates the table (arena_allocate_tracked), fills its header
@@ -689,7 +689,7 @@ void texcoord_table_free(void* handle) {
  * polygon list; run} with host pointers), which the decomp's structs already
  * describe; each run's strip offsets and the polygon list units it walks (opcode,
  * strip header, strip counts) are host order.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For every record, sets each vertex's two texture units to the run's pair plus x
@@ -785,7 +785,7 @@ void texcoord_table_apply(TexcoordList *object, int x_wide, int y_wide) {
  * so the model word (+0x04), the model's polygon list word (+0x04) and the child and
  * sibling links (+0x2C, +0x30) hold guest addresses (the POF0 relocation model_chunk_apply_pof0
  * stores them so), read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For each object with a model and without flag 8, clears bits 0x3000 of every
@@ -933,7 +933,7 @@ void texcoord_clear_ninja_tree_flags(TexcoordClearNinjaTreeFlagsNode *input) {
  * an array, model_data.h), so each is loaded and stored big-endian around the same
  * s16 arithmetic, overflow test and +-0x4000 correction; the opcodes, lengths,
  * strip headers and strip counts it walks are host order.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For each object with a model (and polygon list) and without flag 8, adds x and y

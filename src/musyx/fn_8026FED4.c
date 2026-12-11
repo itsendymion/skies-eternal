@@ -56,9 +56,9 @@ extern MusyxS32 fn_8026ED50(MusyxU32 streamId);
 extern void fn_8026F194(MusyxU8 *pan, MusyxU8 *surroundPan);
 extern void fn_80283CB4(MusyxU32 voice,
                         MusyxU32 mode,
+                        float volume,
                         MusyxU32 pan,
                         MusyxU32 surroundPan,
-                        float volume,
                         float auxiliaryA,
                         float auxiliaryB);
 
@@ -88,9 +88,9 @@ static inline void CheckOutputMode_local(MusyxU8 *pan,
 
 static inline void SetHWMix_local(const StreamInfo *stream)
 {
-    fn_80283CB4(stream->voice, 0, stream->pan << 16,
+    fn_80283CB4(stream->voice, 0, 0.007874016f * stream->volume,
+                stream->pan << 16,
                 stream->surroundPan << 16,
-                0.007874016f * stream->volume,
                 0.007874016f * stream->auxiliaryA,
                 0.007874016f * stream->auxiliaryB);
 }
@@ -174,9 +174,9 @@ void fn_8026FED4(MusyxU32 streamId,
                                          auxiliaryB);
                 if (lbl_8032C730[index].state == 2) {
                     fn_80283CB4(nestedStream->voice, 0,
+                                0.007874016f * nestedStream->volume,
                                 nestedStream->pan << 16,
                                 nestedStream->surroundPan << 16,
-                                0.007874016f * nestedStream->volume,
                                 0.007874016f * nestedStream->auxiliaryA,
                                 0.007874016f * nestedStream->auxiliaryB);
                 }

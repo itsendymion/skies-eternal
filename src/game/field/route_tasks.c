@@ -2008,7 +2008,7 @@ RouteSpawnerSpawnFallingChildTask *route_spawner_spawn_falling_child(RouteSpawne
  * the host array of task pointers menu_allocate_pointer_array allocates (`sizeof(void *)` entries,
  * which route_spawner_task fills and menu_release_route_tasks drains), so the child clears its entry as
  * a pointer; the decomp's u32 view cleared half of it, at the wrong index.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 registers the texture list; state 2 moves the child by its velocity and
@@ -3071,7 +3071,7 @@ void rising_particle_axis_velocity(RisingParticleAxisVelocityRouteObject *route,
  * record, the parameter list (+0x10) and texture list (+0x20) are guest addresses
  * (model_data.h), its scale stays at retail +0x5C, and texture lists keep their
  * retail {entries, count} shape.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Takes the particle's texture count, switches it to the record's texture list with a
@@ -3159,7 +3159,7 @@ void rising_particle_start(RisingParticleStartRoute *route)
  * (`sizeof(void *)` entries, which rising_particle_spawner_task fills and menu_release_route_tasks drains), so the
  * particle clears its entry as a pointer; the decomp's u32 view cleared half of it, at
  * the wrong index.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 starts the particle (rising_particle_start); state 2 moves and draws it
@@ -3535,7 +3535,7 @@ finish:
  * as host pointers; the parameter table handed to route_object_start_texture_animation is a host pointer into
  * the record's parameter list. The animation state keeps the view the decomp declares.
  * The task's slot 0 is at host +0x28 (task.h), where the declaration puts it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 picks the texture list, places the route at its start point (route_object_start_texture_animation;
@@ -3787,7 +3787,7 @@ void route_patrol_task(Route5800Task *task)
  * the record's parameter list, kept in a pointer local instead of the decomp's s32.
  * The animation state keeps the view the decomp declares. The task's slot 0 is at host
  * +0x28 (task.h), where the declaration puts it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 picks the texture list, places the route at its start point (route_object_start_texture_animation;
@@ -4091,7 +4091,7 @@ done:
  * list, kept in a pointer local instead of the decomp's s32. The animation state keeps
  * the view the decomp declares. The task's slot 0 is at host +0x28 (task.h), where the
  * declaration puts it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 picks the texture list, places the route at its start point (route_object_start_texture_animation;
@@ -4318,7 +4318,7 @@ done:
  * route_idle_wander_task_twin stores there (a u32, passed to sound_effect_play as its s32 priority), not an
  * address, so it is a u32 instead of the decomp's `void *`, which moved +0x210/+0x214.
  * The task's slot 0 is at host +0x28 (task.h), where the declaration puts it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * In state 0, counts +0x180 down; once it is spent, plays the sound (sound_effect_play with
@@ -4363,7 +4363,7 @@ void delayed_sound_task(DelayedSoundTaskObject *object) {
  * entry, stored as it comes back. The +0x4C parameter table handed to route_object_start_texture_animation
  * is a host pointer into the record's parameter list (the decomp built it as an s32).
  * The task's slot 0 is at host +0x28, as the host header (task.h) has it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 picks the texture list (the record's when route_controller_record20_active says so), installs the
@@ -4637,7 +4637,7 @@ done:
  * actor_record_motion_entry's u32 chunk entry, stored as it comes back. The +0x3C parameter table
  * handed to route_object_start_texture_animation is a host pointer into the record's parameter list (the
  * decomp built it as an s32). The task's slot 0 is at host +0x28 (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 picks the texture list, installs the first route point (route_object_start_texture_animation) and
@@ -4872,7 +4872,7 @@ done:
  * +0x38 keeps its retail offset. The task's state byte is a u8 at +0x19 (the decomp's
  * enum is one byte under MWCC, four on the host) and its slot 0 is at host +0x28
  * (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 picks the texture list, installs the first route point (route_object_start_texture_animation),

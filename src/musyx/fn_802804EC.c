@@ -5,7 +5,7 @@
  * id at +0x44; emitters are linked and filled by MusyX's host-compiled snd3d code,
  * where pointers are 8 bytes and those members sit at +0x8, +0x20, +0x4C and +0x54.
  * The effect table (10-byte FX_TAB records from the sound bank) keeps its layout.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * For each emitter whose effect id is among the `count` table entries' ids: with sound
  * active, unlinks it from the emitter list (lbl_80347DB0) under the audio lock if it

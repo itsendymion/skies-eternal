@@ -55,7 +55,7 @@ void *archive_load_whole(const char *path);
  * Departure from the decomp: a
  * directory record's address is computed on the archive pointer, where the decomp cast
  * the record array's address through a u32, truncating it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Returns the header and directory size (8 + 0x20 per record) plus every record's data
  * size (+0x18).
@@ -115,7 +115,7 @@ s32 archive_member_size(s32 *archive, s32 arg1) {
 /*
  * Departure from the decomp: the archive is passed and offset as a pointer, where the decomp took it as an s32 and
  * cast the sum back, truncating the host address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Returns the archive's address plus the data offset of directory record `arg1`
  * (0x20-byte records from +0x08, the offset at record +0x14).
@@ -151,7 +151,7 @@ struct Fn801CC1B4Owner *archive_queue_read(const char *path) {
  * (archive_data.h; plan section 5.3, "Byte order of disc data"), bounded by its block's
  * size. The archive module's readers archive_total_size, archive_member_size and archive_member_data read the
  * count, offsets and sizes natively; the members stay for their consumers to convert.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Loads `path` through file_load_whole and returns the block. Its callers load the .mll
  * archives: discovery_archive_load (HrsBin_Hakken), route_archive_load (ln_test), worldmap_screen_task

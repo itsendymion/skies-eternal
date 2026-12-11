@@ -118,7 +118,7 @@ void character_screen_set_member_icon(int selector_wide);
  * kind's record at +0xBC is a guest address; the menu root field_menu_root is a host task
  * (SkiesTask, task.h) whose slot 0 (host +0x28, not raw +0x24) is its holder block of one
  * host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Retail bugs the port must handle" (character_screen_controller, kept as the decomp has it); Decision
  * 0008, Decision 0009 (task header) and Decision 0012.
  *
@@ -320,7 +320,7 @@ int character_screen_controller(void)
  * count (+0x0C) and the state words (+0x34C, +0x350) stay in place; a node is a host task
  * (SkiesTask, task.h) whose payload is slot 0 at host +0x28, not the raw +0x24 the decomp
  * reads. The menu root's view already reads its slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Retail bugs the port must handle" (character_screen_place_cursors, kept as the decomp has it); Decision
  * 0008, Decision 0009 (task header) and Decision 0012.
  *
@@ -397,7 +397,7 @@ void character_screen_place_cursors(void)
  * host +0x10 + 8 * id), read through HOST(); the menu root field_menu_root is a host task
  * (SkiesTask, task.h) whose slot 0 (host +0x28, not raw +0x24) is its holder block of one
  * host pointer, the screen state.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * In phase 6 runs character_screen_switch_character. Otherwise the cursor inputs move the selection (re-animating
@@ -576,7 +576,7 @@ int character_screen_input_step(void)
  * Departure from the decomp: the menu root field_menu_root is a host task (SkiesTask, task.h), so its slot 0, the holder
  * block of one host pointer to the screen state, is at host +0x28, not the raw +0x24 the
  * decomp reads.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header) and Decision 0012.
  *
  * Phases 0 and 2 slide the page of the state's +0x44 selector in (character_screen_slide_in_page mode 1) and
@@ -612,7 +612,7 @@ void character_screen_switch_character(void) {
 
     switch (Fn80170450Phase(state)) {
     case 0:
-        ((void (*)(s8, int))character_screen_slide_in_page)((s8)Fn80170450Selector(state), 1);
+        ((void (*)(int, int))character_screen_slide_in_page)((s8)Fn80170450Selector(state), 1);
         Fn80170450SetPhase(state, Fn80170450Phase(state) + 1);
         break;
     case 1:
@@ -627,7 +627,7 @@ void character_screen_switch_character(void) {
         }
         break;
     case 2:
-        ((void (*)(s8, int))character_screen_slide_in_page)((s8)Fn80170450Selector(state), 0);
+        ((void (*)(int, int))character_screen_slide_in_page)((s8)Fn80170450Selector(state), 0);
         Fn80170450SetPhase(state, Fn80170450Phase(state) + 1);
         break;
     case 3:
@@ -655,7 +655,7 @@ void character_screen_switch_character(void) {
  * retail 0xC0-byte layout, so the kind's record at +0xBC is a guest address (the decomp's
  * 8-byte pointer put it past the block). The node and menu root views already read slot 0
  * at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Retail bugs the port must handle" (the status_panel_fill_member_record prototype, ABI-equal); Decision
  * 0008 and Decision 0012.
  *
@@ -715,7 +715,7 @@ void character_screen_show_member(void)
  * `id` is a guest address at retail +0x10 + 4 * id (the decomp's struct view put it at
  * host +0x10 + 8 * id), read through HOST(). The node and menu root views already read
  * slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Retail bugs the port must handle" (character_screen_slide_in_page, kept as the decomp has it); Decision
  * 0008 and Decision 0012.
  *
@@ -877,7 +877,7 @@ void character_screen_slide_in_page(int unused, int mode_wide)
  * the holder block of one host pointer to the screen state, is at host +0x28, not the raw
  * +0x24 the decomp reads. The screen table's party count (+0x0C) is a scalar read in place
  * (menu_payload.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header) and Decision 0012.
  *
  * Stores the selected member's class (character_screen_magic_row_state) at +0x0C, 7 at +0x4C and the selected
@@ -924,7 +924,7 @@ void character_screen_init_state(void)
  * screen table menu_screen_table keeps its retail 0x360-byte layout (menu_payload.h), so the
  * decomp's pointer-array view (retail word k, nodes at k = id + 4) holds guest addresses,
  * read through HOST(). The node and menu root views already read slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Re-places the enabled party rows (nodes 0x1F..0x22; the selected one at the selection
@@ -1036,7 +1036,7 @@ void character_screen_open_confirm_rows(void)
  * screen table menu_screen_table keeps its retail 0x360-byte layout (menu_payload.h), so the
  * decomp's pointer-array view (retail word k, nodes at k = id + 4) holds guest addresses,
  * read through HOST(). The node and menu root views already read slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Moves the selected slot's node (id = menu_page_records +0x7C) back to its panel position,
@@ -1134,7 +1134,7 @@ void character_screen_close_confirm_rows(void)
  * (menu_payload.h), so the decomp's pointer-array view (retail word k, nodes at k = id + 4)
  * holds guest addresses, read through HOST(). The node and menu root views already read
  * slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Places the selected slot's node (id = menu_page_records +0x7C), the enabled party rows (nodes
@@ -1218,7 +1218,7 @@ void character_screen_place_rows(void)
  * decomp's pointer-array view (retail word k, nodes at k = id + 4) holds guest addresses,
  * read through HOST(); a node is a host task (SkiesTask, task.h) whose payload is slot 0
  * at host +0x28, not the raw +0x24 the decomp reads.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Sets the start and end positions (panel_record_set_target/panel_record_set_position) of the box records (+8) of
@@ -1296,7 +1296,7 @@ void character_screen_place_node_boxes(void)
  * decomp's pointer-array view (retail word k, nodes at k = id + 4) holds guest addresses,
  * read through HOST(); the party count (+0x0C) is read in place. The node view already
  * reads slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * After field_menu_release_node_boxes_and_modes, sets the payload mode word to 1 for the selected slot's node, the
@@ -1337,7 +1337,7 @@ void character_screen_activate_nodes(void) {
  * reads; the payload's draw state keeps its retail layout, so its first layer's word array
  * (+0x94) is a guest address and its word 1 takes the guest address of the sprite group
  * sprite_file_find_group returns.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Retail bugs the port must handle" (character_screen_controller: the caller's extra slot argument, which
  * this function ignores); Decision 0008, Decision 0009 (task header) and Decision 0012.
  *

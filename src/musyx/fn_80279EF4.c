@@ -5,7 +5,7 @@
  * 0x480 bytes, allocated by synthInit as voice count * sizeof(SYNTH_VOICE)), so every
  * voice after the first was accessed at the wrong address. The members it uses
  * all lie in MusyxSynthVoicePrefix, which already has the host layout.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Resolves public voice id `publicId` to its root voice through the voice id list
  * (lbl_80347D3C), walks the child-voice chain, kills each voice whose generation-

@@ -19,7 +19,7 @@
  *          task (a host function pointer, through HOST()) and clears it; battle_piece_task_idle
  *          and battle_piece_task_start_command test it. battle_board_create_grid_piece clears it (`state_10 = 0`).
  *
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  */
 

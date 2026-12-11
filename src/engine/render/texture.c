@@ -19,7 +19,7 @@
  * The functions are in retail address order (0x80297558 to 0x802990BC, then 0x802994B0
  * to 0x8029976C) and still carry
  * their address names. A comment that begins "Override for" says what the port changed
- * from the decomp's source (docs/override-changes.md).
+ * from the decomp's source.
  */
 
 #include "guest.h"
@@ -114,7 +114,7 @@ typedef signed short s16;
  * the cache record's slot word hold guest addresses (guest.h). The cache key travels
  * as a u32 (0xFFFFFFFF for none) instead of a void *, which every handler that calls
  * this unit (texture_list_load_gvr, texture_list_load_from_memory, texture_list_load_descriptor, texture_list_load_by_key) now passes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * An entry flagged 0x10000 (other than the first) shares the previous entry's image:
@@ -246,7 +246,7 @@ s32 render_texture_format_and_size(TextureImage *state, u32 width, u32 height, u
  * indexed at 0x48 bytes), so its image word at +0x1C holds a guest address (guest.h);
  * a host pointer would sit at +0x20, over the GX texture object. The allocation is
  * received in a host local and stored converted.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Fills the texture's header from the size and flags (render_texture_format_and_size), then allocates
@@ -280,7 +280,7 @@ s32 render_texture_setup_and_allocate(TextureImage *texture, u32 width, u32 heig
  * render state (texture_data.h), since callers build lists on the stack; the list,
  * its 12-byte name records and the cache's 0x18-byte records keep their retail
  * layout, so their pointer words hold guest addresses (guest.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Copies entry `index`'s image to `arg` (render_texture_copy_out). Returns 1, or -1 with the
@@ -310,7 +310,7 @@ s32 render_texture_copy_image_out(s32 index, void *arg)
  * list): the 8-byte list and its 12-byte name records keep their retail layout
  * (lists live in model files and retail-layout records and are indexed at 0xC), so
  * the list's entry word and the names' record words hold guest addresses (guest.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Each entry with the bound flag 0x200000 has its cache record released
@@ -396,7 +396,7 @@ void render_texture_release_all_slots(void) {
  * indexed at 0x18 bytes), so a record's slot word holds a guest address (guest.h).
  * The render state render_state_current keeps its retail layout (config/data_layouts.json),
  * so the bound texture key at +0x48 is the word after the texture list slot.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Returns -1 for a record without a slot. Otherwise drops the record's references and
@@ -438,7 +438,7 @@ s32 render_texture_release_record(TextureRecord *record)
  * texture_cache_error keeps its retail layout (config/data_layouts.json), where the failing
  * key is the 4-byte word at +0x4 between the index and the error code that the other
  * units write as s32s.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Clears the error block (render_texture_clear_error), finds the key's record (render_texture_find_record_by_key) and
  * releases it (render_texture_release_record). Without a record it stores the key and error 1 and
@@ -472,7 +472,7 @@ s32 render_texture_release_by_key(u32 owner)
  * render state (texture_data.h), since callers build lists on the stack; the list,
  * its 12-byte name records and the cache's 0x18-byte records keep their retail
  * layout, so their pointer words hold guest addresses (guest.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Resolves entry `index` of the current list to its cache slot. A mipmapped texture
@@ -524,7 +524,7 @@ done:
  * its 12-byte name records and the cache's 0x18-byte records keep their retail
  * layout, so their pointer words hold guest addresses (guest.h). The destination
  * offset is a u32, which retail passes in a pointer parameter.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Resolves entry `index` of the current list to its cache slot and copies `arg3`
@@ -586,7 +586,7 @@ done:
  * the retail 12-byte texture name (texture lists index it with a 0xC stride and the
  * texture archive embeds it at entry +0x20), so its first word holds the descriptor
  * as a guest address (guest.h), which arrives as a pointer instead of an s32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Stores the descriptor at +0x0, the flags at +0x4 and the id at +0x8.
@@ -605,7 +605,7 @@ void render_texture_fill_name(TextureName *arg0, void *arg1, s32 arg2, s32 arg3)
  * keeps its retail layout (callers place it in retail-layout records, and the cache's
  * type-1 and type-2 handlers read it there), so its texel word holds a guest address
  * (guest.h), and the texel address arrives as a pointer instead of an s32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Stores the texels at +0x0, the format word at +0x4 and the width and height at
@@ -627,7 +627,7 @@ void render_texture_fill_descriptor(TextureDescriptor *arg0, void *arg1, s32 arg
  * indexed at 0x18 bytes), so a record's slot word holds a guest address (guest.h);
  * the key arrives as a u32 (a texture id) instead of a void *. The render state
  * render_state_current keeps its retail layout (config/data_layouts.json).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Returns -1 when no record holds the key. Otherwise, unless the slot's key is the
@@ -680,7 +680,7 @@ s32 render_texture_bind_by_key(u32 arg0) {
  * allocated and indexed at 0x18 bytes), so a record's slot word holds a guest address
  * (guest.h); the slot's image word at +0x20 is also a guest address, which the
  * control word packs (>> 3) as retail packs the console address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Packs the width and height size codes (8 .. 0x400 -> 0 .. 7) into the record's
@@ -838,7 +838,7 @@ char *render_texture_file_name(char *dst, const char *resource, const char *suff
  * its slot): the cache's 0x18-byte records keep their retail layout (the table is
  * allocated and indexed at 0x18 bytes), so a record's slot word holds a guest address
  * (guest.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * A slot with no references left is emptied (key -1, the texture's header words
@@ -879,7 +879,7 @@ void render_texture_clear_released_record(TextureRecord *state) {
  * allocated and indexed at 0x18 bytes), so a record's slot word holds a guest
  * address (guest.h); the key is the slot's u32 first word and arrives as a u32
  * instead of a void *.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Returns the index of the first record whose mode is `key` and whose slot holds
@@ -908,7 +908,7 @@ int render_texture_find_record_by_key_and_mode(u32 owner, u32 key)
  * slot): the cache's 0x18-byte records keep their retail layout (the table is
  * allocated and indexed at 0x18 bytes), so a record's slot word is a 4-byte guest
  * address (guest.h) that is only tested against zero here.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Returns the index of the first record without a slot (*out_record), and, when
@@ -965,7 +965,7 @@ int render_texture_take_free_record(TextureRecord **out_record, TextureSlot **ou
  * indexed at 0x18 bytes), so a record's slot word holds a guest address (guest.h);
  * the key is the slot's u32 first word and arrives as a u32 instead of a void *
  * (callers pass a texture id or an image's global index).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Returns the index of the first record with a slot holding `owner`, or -1.
@@ -1015,7 +1015,7 @@ void render_texture_install_slot_table(TextureSlot *slots, s32 count)
  * them in 0x6000 bytes, and capture_find_or_setup_texture, capture_reload_texture and capture_release_texture step through
  * them at 0x18), so the slot word at +0xC is a 4-byte guest address (guest.h); a host
  * pointer would make the records 0x20 bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Install the record table and reset every record (key -1, no object).
@@ -1045,7 +1045,7 @@ void render_texture_install_record_table(TextureRecord *records, s32 count)
  * the texture in the cache slot keeps its retail layout (slots are allocated and
  * indexed at 0x48 bytes), so its image word at +0x1C holds a guest address (guest.h)
  * and its buffer size at +0x14 is a u32, both of which retail reads as pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Copies the texture's buffer size of bytes from `arg1` to its image and flushes them
@@ -1065,7 +1065,7 @@ int render_texture_copy_whole_image(TextureImage *image, void *arg1) {
  * and indexed at 0x48 bytes), so its image word at +0x1C holds a guest address
  * (guest.h); retail adds that word, read as an int, to the offset it takes in a
  * pointer parameter. The offset is a u32 here.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Copies `arg3` bytes from `arg1` to the image plus `arg2` and flushes them
@@ -1101,7 +1101,7 @@ int render_texture_free_slot_image(TextureRecord *arg0) {
  * indexed at 0x18 bytes), so a record's slot word holds a guest address (guest.h);
  * the texture header's first word is the u32 format word (render_texture_walk_to_header's Header),
  * which retail declares as a pointer, moving the size past it on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Sets up the slot's texture with the header's width, height and format word and
@@ -1126,7 +1126,7 @@ int render_texture_build_new_record(TextureRecord *arg0, TextureHeader *arg1) {
  * stay as their disc bytes while its numeric fields are already in host order
  * (texture_data.h, converted at registration by texture_cache_register_gvr), so the length, index
  * and header reads below give the console's values unchanged.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * plan section 5.3.
  *
  * `*id` is preset to 0xFFFFFFFF. "PVRT" copies the 8-byte header (format, width,
@@ -1226,7 +1226,7 @@ u32 *render_texture_walk_to_header(TextureHeader *header, u32 *id, u32 *stream)
  * guest addresses (guest.h). The cache key `owner` is a u32 (0xFFFFFFFF for none)
  * and is the slot's first word. The callees render_texture_acquire_record and render_texture_format_is_palettised take the
  * format's low byte, which retail passed unnarrowed to unprototyped declarations.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Asks render_texture_acquire_record for an existing record for (owner, mode, format). On "none" it
@@ -1316,7 +1316,7 @@ void render_texture_release_record_by_index(s32 index) {
  * cache slot): the cache's 0x18-byte records keep their retail layout (the table is
  * allocated and indexed at 0x18 bytes), so a record's slot word holds a guest address
  * (guest.h); the copy's destination offset is passed as a u32 instead of a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * With no slot it sets error 1 and returns -1. Otherwise it copies the texture's
@@ -1346,7 +1346,7 @@ s32 render_texture_copy_texels_to_slot(s32 record_index, void *input) {
  * list entry): the 8-byte list and its 12-byte name records keep their retail layout
  * (lists live in model files and retail-layout records and are indexed at 0xC), so
  * the list's entry word and the name's record word hold guest addresses (guest.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Points entry `record_index` at cache record `resource_index` and sets its bound
@@ -1368,7 +1368,7 @@ void render_texture_bind_record_to_entry_wrapper(TextureList *object, int record
  * allocated and indexed at 0x18 bytes), so a record's slot word holds a guest
  * address (guest.h); the key `owner` is the slot's u32 first word and travels as a
  * u32 instead of a void *.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Kinds 8-10 use a per-mode record: with no base record for the key it returns 0
@@ -1471,7 +1471,7 @@ u32 render_texture_memory_figures(u32 arg0) {
  * layout (config/data_layouts.json). The search of texture_cache_regions compares each
  * region's +0x20 word, which retail declares as a pointer, with the slot's GX object
  * address (+0x24) as a guest address; its result is unused, as in retail.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Returns -1 for an index past the list's count. Otherwise invalidates all eight
@@ -1527,7 +1527,7 @@ s32 render_texture_invalidate_entry(u32 index)
  * name records and the cache's 0x18-byte records keep their retail layout, so their
  * pointer words hold guest addresses (guest.h). The render state render_state_current keeps
  * its retail layout (config/data_layouts.json).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Select resource entry index: publish its slot's key (+0x48) and its record's palette
@@ -1559,7 +1559,7 @@ s32 render_texture_bind_current_list(s32 index)
  * in its 4-byte word render_state_current + 0x44, since callers pass lists on their stack
  * (texture_slot_draw_model_with_motion, route_object_draw_animated, effect_object_draw_offset), which have no guest address. The units
  * that read the current list read that pointer; the retail word is left as it is.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Makes `resource` (an 8-byte texture list: entries, count) the list later texture
@@ -1636,7 +1636,7 @@ int render_texture_report_allocation_failure(void) {
  * Override for src/matching/fn_802994B8.c (copy into a texture image and flush it):
  * the length is a u32, which retail declares as a pointer and passes on to the copy
  * and the cache flush.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Copies `arg2` bytes from `arg1` to `arg0` (block_copy_bytes), flushes them from the data
  * cache and returns 0.
@@ -1656,7 +1656,7 @@ int render_texture_copy_and_flush(void *arg0, void *arg1, u32 arg2, int arg3) {
  * (config/retail_data.json; game_boot widens the index into the pointer), so it is
  * read as that pointer and narrowed back to the int index, where the decomp read the
  * slot's first 4 bytes as an int.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Allocates `size` bytes from the texture heap (heap_allocate_zeroed) into *out and returns 0,
  * or 3 when the heap has no room.
@@ -1680,7 +1680,7 @@ int render_texture_allocate_image(void *arg0, u32 size, void **out) {
  * in the cache slot keeps its retail layout (slots are allocated and indexed at 0x48
  * bytes), so its buffer size at +0x14 is a u32 and its image word at +0x1C a guest
  * address (guest.h), both of which retail declares as pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Copies the texture's buffer size of bytes from its image to `arg0`, flushes them
@@ -1704,7 +1704,7 @@ int render_texture_copy_out(void *arg0, TextureImage *arg1) {
  * texture_heap is laid out as the void * render_setup_for_screen_size stores it in
  * (config/retail_data.json; game_boot widens the index into the pointer), so it is
  * read as that pointer and narrowed back to the int index.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Frees the image to the texture heap texture_heap and returns 0.
@@ -1724,7 +1724,7 @@ int render_texture_free_image(TextureImage *arg0) {
  * image): the texture in the cache slot keeps its retail layout (slots are allocated
  * and indexed at 0x48 bytes), so its format at +0x0 is a u32, which retail declares
  * as a pointer, and its image word at +0x1C holds a guest address (guest.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * The level is log2(width / divisor) (1 -> 0 .. 1024 -> 10; other quotients are used
@@ -1796,7 +1796,7 @@ void *render_texture_record_of_5bc0(int index) {
  * (guest.h) and the GX object stays the 0x20 bytes at +0x20 that the GX object bridge
  * adapts. The render state render_state_current keeps its retail 0x50 bytes
  * (config/data_layouts.json), so its palette word is +0x4C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Bit 31 of the texture flags selects mipmaps. Bit 30 marks an embedded palette:

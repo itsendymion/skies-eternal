@@ -25,7 +25,8 @@ platforms/android/README.md has the toolchain details (NDK, Rust's
 ## The disc and the font
 
 Android has no command line, so the game always opens the launcher. There are two ways to
-give it the disc and the font.
+give it the disc and the font. The font is optional: without it the game uses the free
+stand-in built in (`assets/font`).
 
 ### Choosing the disc
 
@@ -103,14 +104,15 @@ in that test, so the row's "needs All files access" line is not yet seen working
 
 ### Copying them into the app's folder
 
-The older way still works, and needs no picking: put the disc and the font in the app's
-own folder on shared storage:
+The older way still works, and needs no picking: put the disc (and, if you have it, the
+font) in the app's own folder on shared storage:
 
     /storage/emulated/0/Android/data/io.github.itsendymion.skieseternal/files/
 
 (`/sdcard/Android/data/...` is the same place.) When no disc has been chosen, or the chosen
 one no longer opens, the launcher takes the first disc image there (.iso, .gcm, .rvz,
-.ciso and so on, by name) and `font_western.bin`. Copy them in with adb, or with a
+.ciso and so on, by name) and `font_western.bin` if it is there (without it the game uses
+its built-in font). Copy them in with adb, or with a
 computer's USB file transfer; the device's own file manager can't reach `Android/data` on
 Android 11 and later.
 

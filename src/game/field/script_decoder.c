@@ -113,7 +113,7 @@ s32 script_op_ship_parameter_record(u32 message, u8 *state);
  * so its cursor at +0x1C is a guest address (guest.h), as in script_command_parse's override;
  * the decomp reads the slot as a host pointer, which takes the cursor and the next
  * word as one address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On the parse message (bit 0) it reads the command's operands after the command
  * word, stores the cursor back and hands the operands to ship_script_float_command_dispatch.
@@ -167,7 +167,7 @@ s32 script_op_ship_float_command(u32 message, u8 *state)
  * 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest address
  * (guest.h), as in script_command_parse's override; the decomp's `u8 *` member would move to
  * +0x20 on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it steps the cursor past the opcode word, calls ship_party_menu_drop_list_task with
  * the old cursor (which it ignores) and returns 0, inserting no record. Otherwise it
@@ -206,7 +206,7 @@ int script_op_ship_party_menu_drop_list(u32 message, ScriptOpShipPartyMenuDropLi
  * allocates 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest
  * address (guest.h), as in script_command_parse's override; the decomp's `u8 *` member would
  * move to +0x20 on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it steps the cursor past the opcode word, calls ship_party_menu_rows with
  * the old cursor (which it ignores) and returns 0, inserting no record. Otherwise it
@@ -236,7 +236,7 @@ int script_op_refresh_party_row(u32 message, ScriptOpShipPartyMenuDropListState*
  * so its cursor at +0x1C is a guest address (guest.h), as in script_command_parse's override;
  * the decomp reads the slot as a host pointer, which takes the cursor and the next
  * word as one address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On the parse message (bit 0) it reads the command's operands after the command
  * word, stores the cursor back and hands the operands to ship_state_pair_publish_forward.
@@ -292,7 +292,7 @@ s32 script_op_ship_state_pair(u32 message, u8 *state)
  * so its cursor at +0x1C is a guest address (guest.h), as in script_command_parse's override;
  * the decomp reads the slot as a host pointer, which takes the cursor and the next
  * word as one address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On the parse message (bit 0) it reads the command's operands after the command
  * word, stores the cursor back and hands the operands to ship_script_register_auto_camera.
@@ -356,7 +356,7 @@ s32 script_op_ship_auto_camera(u32 flags, u8 *state)
  * so its cursor at +0x1C is a guest address (guest.h), as in script_command_parse's override;
  * the decomp reads the slot as a host pointer, which takes the cursor and the next
  * word as one address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On the parse message (bit 0) it reads the command's operands after the command
  * word, stores the cursor back and hands the operands to ship_script_store_association.
@@ -404,7 +404,7 @@ s32 script_op_ship_association(u32 flags, u8 *state)
  * so its cursor at +0x1C is a guest address (guest.h), as in script_command_parse's override;
  * the decomp reads the slot as a host pointer, which takes the cursor and the next
  * word as one address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On the parse message (bit 0) it reads the command's operands after the command
  * word, stores the cursor back and hands the operands to ship_script_configure_basic_camera.
@@ -470,7 +470,7 @@ s32 script_op_ship_basic_camera(u32 flags, u8 *state)
  * so its cursor at +0x1C is a guest address (guest.h), as in script_command_parse's override;
  * the decomp reads the slot as a host pointer, which takes the cursor and the next
  * word as one address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On the parse message (bit 0) it reads the command's operands after the command
  * word, stores the cursor back and hands the operands to ship_script_configure_camera_table.
@@ -536,7 +536,7 @@ s32 script_op_ship_camera_table(u32 flags, u8 *state)
  * so its cursor at +0x1C is a guest address (guest.h), as in script_command_parse's override;
  * the decomp reads the slot as a host pointer, which takes the cursor and the next
  * word as one address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On the parse message (bit 0) it reads the command's operands after the command
  * word, stores the cursor back and hands the operands to ship_route_warp_to_name.
@@ -574,7 +574,7 @@ s32 script_op_ship_route_warp_to_name(u32 flags, u8 *state) {
  * them in 0x4E00 bytes), so its cursor at +0x1C is a guest address (guest.h), as in
  * script_command_parse's override; the decomp's `u8 *` member would move to +0x20 on a 64-bit
  * host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it steps the cursor past the opcode word, calls ship_route_warp_me099a with
  * the old cursor (which it ignores) and returns 0, inserting no record. Otherwise it
@@ -605,7 +605,7 @@ int script_op_warp_me099a(u32 message, ScriptOpShipPartyMenuDropListState* state
  * would move to +0x20 on a 64-bit host. The relative offset is added as an s32:
  * retail adds the u32 to a 32-bit address, where a backward offset wraps; on a
  * 64-bit host the zero-extended u32 would move 4 GiB on.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it reads the offset word after the opcode, steps the cursor past
  * both words, passes the offset word's address plus the offset to ship_route_warp_start and
@@ -646,7 +646,7 @@ int script_op_ship_route_warp_start(u32 message, ScriptOpShipPartyMenuDropListSt
  * 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest address
  * (guest.h), as in script_command_parse's override; the decomp's `u8 *` member would move to
  * +0x20 on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it steps the cursor past the opcode word, calls ship_scene_controller_clear_flag with
  * the old cursor (which it ignores) and returns 0, inserting no record. Otherwise it
@@ -685,7 +685,7 @@ int script_op_ship_scene_controller_clear_flag(u32 message, ScriptOpShipPartyMen
  * 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest address
  * (guest.h), as in script_command_parse's override; the decomp's `u8 *` member would move to
  * +0x20 on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it steps the cursor past the opcode word, calls ship_scene_controller_set_flag_and_request with
  * the old cursor (which it ignores) and returns 0, inserting no record. Otherwise it
@@ -724,7 +724,7 @@ int script_op_ship_scene_controller_set_flag(u32 message, ScriptOpShipPartyMenuD
  * 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest address
  * (guest.h), as in script_command_parse's override; the decomp's `u8 *` member would move to
  * +0x20 on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it steps the cursor past the opcode word, calls ship_state_store_float_as_int with
  * the old cursor (which it ignores) and returns 0, inserting no record. Otherwise it
@@ -764,7 +764,7 @@ int script_op_ship_store_float_as_int(u32 message, ScriptOpShipPartyMenuDropList
  * so its cursor at +0x1C is a guest address (guest.h), as in script_command_parse's override;
  * the decomp reads the slot as a host pointer, which takes the cursor and the next
  * word as one address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On the parse message (bit 0) it reads the command's operands after the command
  * word, stores the cursor back and hands the operands to ship_script_command_empty_c.
@@ -808,7 +808,7 @@ s32 script_op_ship_empty_c(u32 flags, u8 *state) {
  * so its cursor at +0x1C is a guest address (guest.h), as in script_command_parse's override;
  * the decomp reads the slot as a host pointer, which takes the cursor and the next
  * word as one address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On the parse message (bit 0) it reads the command's operands after the command
  * word, stores the cursor back and hands the operands to ship_script_command_empty_pair.
@@ -864,7 +864,7 @@ s32 script_op_ship_empty_pair(u32 flags, u8 *state) {
  * so its cursor at +0x1C is a guest address (guest.h), as in script_command_parse's override;
  * the decomp reads the slot as a host pointer, which takes the cursor and the next
  * word as one address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On the parse message (bit 0) it reads the command's operands after the command
  * word, stores the cursor back and hands the operands to ship_script_command_empty_two_args.
@@ -917,7 +917,7 @@ s32 script_op_ship_empty_two_args(u32 flags, u8 *state) {
  * allocates 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest
  * address (guest.h), as in script_command_parse's override; the decomp casts the u32 to a
  * pointer, which truncates a host address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it reads an integer (the lbl_8034C388 sentinel float means
  * 0x7FFFFFFF, otherwise an expression, script_eval_expression) and stores the cursor, passes
@@ -966,7 +966,7 @@ s32 script_op_ship_empty_a(u32 flags, ScriptOpShipPartyMenuDropListState* state)
  * allocates 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest
  * address (guest.h), as in script_command_parse's override; the decomp casts the u32 to a
  * pointer, which truncates a host address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it reads an integer (the lbl_8034C388 sentinel float means
  * 0x7FFFFFFF, otherwise an expression, script_eval_expression) and stores the cursor, passes
@@ -1015,7 +1015,7 @@ s32 script_op_ship_empty_b(u32 flags, ScriptOpShipPartyMenuDropListState* state)
  * allocates 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest
  * address (guest.h), as in script_command_parse's override; the decomp casts the u32 to a
  * pointer, which truncates a host address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it reads an integer (the lbl_8034C388 sentinel float means
  * 0x7FFFFFFF, otherwise an expression, script_eval_expression) and stores the cursor, passes
@@ -1064,7 +1064,7 @@ s32 script_op_ship_view_figures(u32 flags, ScriptOpShipPartyMenuDropListState* s
  * allocates 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest
  * address (guest.h), as in script_command_parse's override; the decomp casts the u32 to a
  * pointer, which truncates a host address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it reads an integer (the lbl_8034C388 sentinel float means
  * 0x7FFFFFFF, otherwise an expression, script_eval_expression) and stores the cursor, passes
@@ -1113,7 +1113,7 @@ s32 script_op_ship_route_selection_begin(u32 flags, ScriptOpShipPartyMenuDropLis
  * allocates 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest
  * address (guest.h), as in script_command_parse's override; the decomp casts the u32 to a
  * pointer, which truncates a host address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it reads an integer (the lbl_8034C388 sentinel float means
  * 0x7FFFFFFF, otherwise an expression, script_eval_expression) and stores the cursor, passes
@@ -1163,7 +1163,7 @@ s32 script_op_ship_route_entries_allocate(u32 flags, ScriptOpShipPartyMenuDropLi
  * allocates 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest
  * address (guest.h), as in script_command_parse's override; the decomp casts the u32 to a
  * pointer, which truncates a host address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it reads an integer (the lbl_8034C388 sentinel float means
  * 0x7FFFFFFF, otherwise an expression, script_eval_expression) and stores the cursor, passes
@@ -1212,7 +1212,7 @@ s32 script_op_ship_route_entry_init_state(u32 flags, ScriptOpShipPartyMenuDropLi
  * 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest address
  * (guest.h), as in script_command_parse's override; the decomp's `u8 *` member would move to
  * +0x20 on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it steps the cursor past the opcode word, calls ship_clock_pause with
  * the old cursor (which it ignores) and returns 0, inserting no record. Otherwise it
@@ -1251,7 +1251,7 @@ int script_op_ship_clock_pause(u32 message, ScriptOpShipPartyMenuDropListState* 
  * 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest address
  * (guest.h), as in script_command_parse's override; the decomp's `u8 *` member would move to
  * +0x20 on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it steps the cursor past the opcode word, calls ship_clock_resume with
  * the old cursor (which it ignores) and returns 0, inserting no record. Otherwise it
@@ -1290,7 +1290,7 @@ int script_op_ship_clock_resume(u32 message, ScriptOpShipPartyMenuDropListState*
  * 0x180 of them in 0x4E00 bytes), so its cursor at +0x1C is a guest address
  * (guest.h), as in script_command_parse's override; the decomp's `u8 *` member would move to
  * +0x20 on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On parse (flag 1) it steps the cursor past the opcode word, calls ship_party_menu_enter_once with
  * the old cursor (which it ignores) and returns 0, inserting no record. Otherwise it
@@ -1330,7 +1330,7 @@ int script_op_ship_party_menu_enter(u32 message, ScriptOpShipPartyMenuDropListSt
  * so its cursor at +0x1C is a guest address (guest.h), as in script_command_parse's override;
  * the decomp reads the slot as a host pointer, which takes the cursor and the next
  * word as one address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On the parse message (bit 0) it reads the command's operands after the command
  * word, stores the cursor back and hands the operands to ship_script_place_enemy_action.
@@ -1379,7 +1379,7 @@ s32 script_op_ship_place_enemy_action(u32 flags, u8 *state)
  * so its cursor at +0x1C is a guest address (guest.h), as in script_command_parse's override;
  * the decomp reads the slot as a host pointer, which takes the cursor and the next
  * word as one address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On the parse message (bit 0) it reads the command's operands after the command
  * word, stores the cursor back and hands the operands to ship_scene_bind_camera_path_ships.
@@ -1422,7 +1422,7 @@ s32 script_op_ship_bind_camera_path_ships(u32 flags, u8 *state)
  * so its cursor at +0x1C is a guest address (guest.h), as in script_command_parse's override;
  * the decomp reads the slot as a host pointer, which takes the cursor and the next
  * word as one address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On the parse message (bit 0) it reads the command's operands after the command
  * word, stores the cursor back and hands the operands to ship_link_to_route.
@@ -1465,7 +1465,7 @@ s32 script_op_ship_link_to_route(u32 flags, u8 *state)
  * so its cursor at +0x1C is a guest address (guest.h), as in script_command_parse's override;
  * the decomp reads the slot as a host pointer, which takes the cursor and the next
  * word as one address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On the parse message (bit 0) it reads the command's operands after the command
  * word, stores the cursor back and hands the operands to ship_script_copy_byte_pairs.
@@ -1512,7 +1512,7 @@ s32 script_op_ship_copy_byte_pairs(u32 flags, u8 *state)
  * so its cursor at +0x1C is a guest address (guest.h), as in script_command_parse's override;
  * the decomp reads the slot as a host pointer, which takes the cursor and the next
  * word as one address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * On the parse message (bit 0) it reads the command's operands after the command
  * word, stores the cursor back and hands the operands to ship_script_publish_parameter_record.

@@ -4,7 +4,7 @@
  * the buffer arguments are host pointers. MusyX passes SND_AUX_INFO, whose buffer
  * update holds three s32 pointers (salHandleAuxProcessing, fn_8027F21C); the
  * decomp's u32 fields would truncate them on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * For reason 0 (a buffer update), runs the reverb over the left, right and surround
  * buffers unless tempDisableFX (+0x1C4) is set. Other reasons do nothing.

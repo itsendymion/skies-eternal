@@ -270,7 +270,7 @@ extern s32 battle_actor_choose_record_for_motion(BattleCharacterTurnStartTaskObj
 extern s16 battle_actor_find_record_with_callback(BattleObject *inner, int arg1, int arg2, int arg3);
 extern s32 battle_actor_id_is_current(s16 id);
 extern s8 battle_name_classify_six_pairs(const char *value);
-extern void battle_character_switch_event_by_id(s8 index, s16 event, s8 argument);
+extern void battle_character_switch_event_by_id(s8 index, s16 event, int argument);
 extern SkiesTask *battle_character_find_by_id(s32 index);
 extern void *battle_character_find_by_id_or_first(s8 index);
 extern void battle_status_window_set_pending_step(s16 index, s32 value);
@@ -388,7 +388,7 @@ void keyframe_ring_sample_by_angle(Vec3f *keys, int count_wide, Vec3f *out, f32 
  * the secondary texture list word (+0x48) is a guest address, read with HOST(). The
  * list is returned as a host pointer, as before.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * Looks up member `index` (member 0 when it is missing) and, when its battle object
  * has a secondary texture list, finds the first entry named by lbl_80348260, else
@@ -440,7 +440,7 @@ void *battle_member_find_secondary_texture(int index_wide, s16 *result_out)
  * The list stays a host pointer, as its callers (battle_member_find_secondary_texture, battle_draw_slot_panels,
  * battle_cut_copy_texture_entry) pass it.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Returns the index of the first entry whose name begins with `text`, or -1 for no
  * list, no entries or no match.
@@ -488,7 +488,7 @@ s16 battle_texture_find_by_prefix(BattleTextureFindByPrefixTable *table, signed 
  * read the count at +0x08 and step entries by 0x10. The list stays a host pointer,
  * as battle_texture_animation_effect_task passes it.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Returns the index of the first entry whose name starts with "tk" or "tx" (either
  * case), or -1.
@@ -790,7 +790,7 @@ s32 battle_grid_scan_for_tile_with_fallback(SkiesTask *object, int alternate_wid
  * (+0x1DC) is a guest address, compared with 0 (a host pointer there would be read
  * at +0x1E0); the state is the battle object's host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Holds the four input-lock bits of battle_slot_wait_bits while it runs. States 20..22 show
  * the two opening notices (battle_slots_any_state_above_reference, battle_slot_group_reconcile_capabilities) for 0x78 frames each; states
@@ -936,7 +936,7 @@ void battle_opening_status_task(BattleOpeningStatusTaskTask *task)
  * the side byte at host +0x10, which makes the host view 0x18 bytes, so it is allocated
  * at its host size instead of 0x0C. The actors' slot 0 (task.h) and the battle state at
  * host +0x50 (decision 0010) are where the decomp's views put them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010.
  *
  * Scans the side's slots (party 0..3 or enemies 4..11) for a live member whose record
@@ -1140,7 +1140,7 @@ s32 battle_slots_any_masked_state_set(int mode_wide)
  * are converted with HOST(), and battle_match_dispatch_list_nodes takes pointers (its override). The tasks'
  * slot 0 (task.h) and the battle state at host +0x50 (decision 0010) are where the
  * decomp's views put them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * For each live actor of the side (party 0..3 or enemies 4..11), members flagged 0x80 lose the HP battle_slot_payload_pointer reports, then match (0x1E, 0x14) runs on them.
@@ -1235,7 +1235,7 @@ void battle_end_of_turn_drain_task(BattleEndOfTurnDrainTaskTask *task) {
  * are converted with HOST(), and battle_match_dispatch_list_nodes takes pointers (its override). The tasks'
  * slot 0 (task.h) and the battle state at host +0x50 (decision 0010) are where the
  * decomp's views put them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * For each live actor of the side (party 0..3 or enemies 4..11), members flagged 0x40000 recover their record value, then match (0x1F, -1) runs on them; plays effect (3, 1, 0x14).
@@ -1328,7 +1328,7 @@ void battle_end_of_turn_regeneration_task(BattleEndOfTurnDrainTaskTask *task) {
  * its records (+0xDC) are a guest address; the state is the battle object's host
  * pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * For the battle character `id` (battle_character_find_by_id_or_first) with a usable record (battle_actor_find_record_with_callback
  * mode 1), sets the object's three scales to lbl_80348274 when its kind maps to
@@ -1387,7 +1387,7 @@ int battle_character_set_scale_from_record(int id_wide) {
  * records (+0xDC) are a guest address (a host pointer there would also move
  * +0x128..+0x15C); the state is the battle object's host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * For the battle character `index` (battle_character_find_by_id_or_first) with a usable record (battle_actor_find_record_with_callback
  * mode 0) whose +0x0E is nonzero, stores that value * 15 * 0.25 in *output and
@@ -1497,7 +1497,7 @@ void battle_frame_end_hook_empty(void) {
  * node (BattleResourceNode, battle_resource.h) whose name (retail +0x0C) is at host
  * +0x10; the state is the host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Cycles the model classes 0..5 until it finds one held by one of the first 12
  * battle characters (by model name, battle_name_classify_six_pairs) on a one-in-four draw
@@ -1566,7 +1566,7 @@ int battle_character_pick_random_by_class(int mode_arg)
  * (BattleResourceNode, battle_resource.h) whose name (retail +0x0C) is at host
  * +0x10; the state is the host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * For each model class 0..5 held by a battle character (by model name), saves the
  * character's state, marks it selected (flag 0x20) or not (0x8000), and starts its
@@ -1667,7 +1667,7 @@ void battle_party_start_turn_poses(int selected_wide) {
  * registry node (BattleResourceNode, battle_resource.h) whose name (retail +0x0C)
  * is at host +0x10; the state is the host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Returns the state index of the first of the 12 battle characters whose model name
  * has class `value` (battle_name_classify_six_pairs), or -1.
@@ -1732,7 +1732,7 @@ void battle_characters_clear_control_flag(void) {
  * (+0xDC) and node table (+0x154) are guest addresses; the state is the host
  * pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Uses the height cached in the character's registry node when it is not
  * lbl_80348248; otherwise takes it from the current record's +0x0E (scaled by
@@ -1891,7 +1891,7 @@ void battle_character_handler_origin_then_draw(BattleCharacterHandlerOriginThenD
  * table (retail +0x30) is at host +0x38, battle_resource.h) is a guest address and
  * the state stays the host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Waits (state 1) until the character is ready (battle_actor_id_is_current) and the globals are
  * not busy, retrying the loader (battle_wait_fallback_hook_empty) while battle_registry_resources_loaded reports it pending;

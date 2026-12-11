@@ -232,7 +232,7 @@ void ship_fade_overlay_request_shutdown(void);
  * Departure from the decomp: the
  * gauge task's slot 0 (its payload) is at host +0x28, as the host header (task.h) has
  * it, where the decomp reads retail +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Writes the gauge payload's defaults (ship_status_gauge slot 0): shown and enabled bytes,
@@ -279,7 +279,7 @@ void ship_status_gauge_init_payload(void) {
  * ship_status_gauge_state_step, ship_compass_dial_step and ship_status_gauge_draw index it; the decomp stored them as u32
  * words (truncating them on the host) in a 0x24-byte block, so the block is 9 pointers
  * wide.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * State 0/0xFE allocates the resource table and loads the nine gauge resources, then
@@ -419,7 +419,7 @@ void ship_compass_dial_step(int step_wide)
  * origin at host +0x1C/+0x20 and the colour at host +0x18. The gauge payload (task slot
  * 0) keeps its retail layout (ship_status_gauge_init_payload writes it by retail offset), so the colour
  * words at +0x30 and +0x38 are u32, not pointers that moved +0x34 .. +0x44.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws the gauge's nine groups (group 0 picked by the gauge mode, 4 and 5 with their
@@ -613,7 +613,7 @@ void ship_status_gauge_draw(void) {
  * HOST(), and an entry's colour (+0x14) is a u32; the decomp's views declared both
  * pointers, which put the origin at host +0x1C/+0x20 and stored the colour as 8 bytes over
  * +0x18. The request's colour (+0x10) is the u32 its only caller ship_status_gauge_draw fills.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws the tens digit (when not 0) and the units digit 16 units to its right, each

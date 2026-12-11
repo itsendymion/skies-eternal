@@ -276,7 +276,7 @@ void ship_grid_panel_task(ShipGridPanelTaskObject *arg0);
  * ship_rank_panel_payload_init and ship_rank_panel_draw_row_markers index it, so the rank icon the decomp stores at the
  * table's retail +0x18 goes to element 0x18 / 4 instead of host +0x18 (element 3).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header).
+ * the development notes); Decision 0009 (task header).
  *
  * Steps the panel's mode machine: the bars slide in and out, the targets are copied
  * to the current values, and modes 0xD..0x10 cycle the rank icon (ship_rank_icons, row by
@@ -585,7 +585,7 @@ void ship_rank_panel_draw_entries(void) {
  * address, read through HOST(); the decomp's view declared it a pointer, which put the
  * origin at host +0x1C/+0x20. The panel's task slots and resource table were already read
  * as the host header (task.h) and ship_rank_panel_set_row_count have them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For each row shown (the second half only outside states 13 .. 16), draws the row
@@ -761,7 +761,7 @@ void ship_grid_panel_set_mode(int mode_wide) { s8 mode = (s8)mode_wide; /* skies
  * choice grid task ship_choice_grid has the host header (panel_task.h), so its record is
  * slot 0 at host +0x28, where the decomp read it as eight bytes at raw +0x24, the
  * record pointer's low half and the slot before it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Stores the value in the grid record's byte +0xAD.
@@ -788,7 +788,7 @@ void ship_grid_panel_set_selected_choice(int arg0) {
  * Departure from the decomp: the choice grid task ship_choice_grid has the host header (panel_task.h), so its
  * record is slot 0 at host +0x28, where the decomp read it as eight bytes at raw +0x24,
  * the record pointer's low half and the slot before it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Copies the four choice kinds into the grid record's +0xA9..+0xAC (-1 = no choice).
@@ -810,7 +810,7 @@ void ship_choice_grid_copy_kinds(unsigned char *arg0) {
  * choice grid task ship_choice_grid has the host header (panel_task.h), so its record is
  * slot 0 at host +0x28, where the decomp read it as eight bytes at raw +0x24, the
  * record pointer's low half and the slot before it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Stores the value in the grid record's byte +0x03.
@@ -838,7 +838,7 @@ void ship_grid_panel_set_byte_03(int arg0) {
  * choice grid task ship_choice_grid has the host header (panel_task.h), so its record is
  * slot 0 at host +0x28, where the decomp read it as eight bytes at raw +0x24, the
  * record pointer's low half and the slot before it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Stores the value in the grid record's byte +0x02.
@@ -867,7 +867,7 @@ void ship_grid_panel_set_byte_02(int arg0) {
  * at host +0x28, where the decomp read it as eight bytes at raw +0x24, the record
  * pointer's low half and the slot before it (ship_grid_panel_set_byte_02 and ship_grid_panel_set_byte_03 read the same
  * record).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Stores the value in the record's 4-byte row table at +0x89, at [row][column].
@@ -892,7 +892,7 @@ void ship_choice_grid_set_cell_value(int row_wide, int column_wide, int value_wi
  * at host +0x28, where the decomp read it as eight bytes at raw +0x24, the record
  * pointer's low half and the slot before it (as ship_choice_grid_set_cell_value did). The first ship
  * battle crashed here clearing its empty columns (ship_command_window_clear_empty_cells).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Stores the value in slots[row][column][0] of the record's 8x4x4 slot grid at +0x09.
@@ -929,7 +929,7 @@ void ship_choice_grid_set_slot(int row_wide, int column_wide, int value_wide) {
  * record is slot 0 at host +0x28, where the decomp read it twice as eight bytes at raw
  * +0x24, the record pointer's low half and the slot before it (ship_grid_panel_set_byte_02 and
  * ship_grid_panel_set_byte_03 read the same record).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Stores the command's value in the record's slot table at +0x09, at
@@ -954,7 +954,7 @@ void ship_choice_grid_set_slot_and_row(ShipChoiceGridSetSlotAndRowCommand *comma
  * grid task ship_choice_grid has the host header (panel_task.h), so its record is slot 0
  * at host +0x28, where the decomp read it as eight bytes at raw +0x24 (as ship_choice_grid_set_cell_value
  * did).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Sets the record's byte 0: 1 hides the panel, 0 lets ship_grid_panel_task draw it.
@@ -1014,7 +1014,7 @@ void ship_grid_panel_create_task(void) {
  * readers ship_grid_panel_reset_slots, ship_grid_panel_set_mode, ship_grid_panel_draw_choice_icons and ship_grid_panel_draw_cells index it; the decomp
  * allocated retail's 8 bytes, which the two 8-byte host stores overran, so the block is
  * two pointers wide.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * See the comment above the function.

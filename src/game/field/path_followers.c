@@ -621,7 +621,7 @@ extern int field_object_register_textures(AnimatedTextureActorSetupState *state)
 extern int object_textures_register(PathFollowerSetupRouteObject *route);
 extern s32 stage_is_open_sky(void);
 extern s32 fade_layer_object_shown(AnimatedTextureActorTaskOwner* owner);
-extern void *stage_block_find_or_allocate(u16 entry_id, u32 size);
+extern void *stage_block_find_or_allocate(int entry_id, u32 size);
 extern void route_object_fade_set_floats(f32, f32);
 extern void route_object_fade_set_colour(u32);
 extern void route_task_release(RouteTask *task);
@@ -1219,7 +1219,7 @@ void path_follower_bobbing_task(RouteTask *task)
  * it binds to the actor (+0x1C, +0x24, +0x28, +0x2C) are guest addresses too.
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (task header and actor
+ * the development notes); Decision 0008 and Decision 0009 (task header and actor
  * layout).
  *
  * As path_follower_bobbing_task, but a special follower also hands its record and phase to the
@@ -1654,7 +1654,7 @@ void surface_trail_spawner_task(SurfaceTrailSpawnerTaskTask *task)
  * scalar offsets.
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (task header).
+ * the development notes); Decision 0008 and Decision 0009 (task header).
  *
  * Ends with its parent. Moves by its velocity, takes its draw priority from its
  * depth, drifts with the player's motion, draws the quad with fog off, fades it in
@@ -1971,7 +1971,7 @@ void fld_fogch_task(FldFogchTaskObject *object) {
  * length check rejected the table and the texture never animated.
  *
  * Port rule: preserve retail ABI and data assumptions (Endianness and
- * serialized data; see docs/override-changes.md); Decision 0008 and Decision 0009 (actor
+ * serialized data; see the development notes); Decision 0008 and Decision 0009 (actor
  * layout).
  *
  * For an actor with a model (field_object_register_textures) or a bare resource (object_textures_register), builds
@@ -2111,7 +2111,7 @@ void animated_texture_actor_setup(AnimatedTextureActorSetupState *state) {
  * mode and each entry's value and frames are declared at offset ^ 2.
  *
  * Port rule: preserve retail ABI and data assumptions (Endianness and
- * serialized data; see docs/override-changes.md); Decision 0008 and Decision 0009 (task
+ * serialized data; see the development notes); Decision 0008 and Decision 0009 (task
  * header and actor layout).
  *
  * Initialises the actor (animated_texture_actor_setup) and idles without a texture resource. While

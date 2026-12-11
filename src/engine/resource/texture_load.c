@@ -141,7 +141,7 @@ void texture_load_stream_buffer(s32* out_a4, s32* out_a0) {
  * address (guest.h); a host pointer would move the count, and lists live in model
  * files and retail-layout records. The entries are the retail 12-byte texture name
  * records.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * An empty list sets error 1 in texture_cache_error and returns -1. Otherwise each entry is
@@ -210,7 +210,7 @@ s32 texture_list_load_all(TextureListLoadAllUnk* arg0) {
  * 0x18-byte records and 0x48-byte slots (allocated and indexed at retail sizes), so
  * their pointer words hold guest addresses (guest.h); the key travels as a u32
  * (0xFFFFFFFF for none) instead of a void *.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Resolves a shared entry first (render_texture_resolve_shared_entry, which returns early when it handled
@@ -274,7 +274,7 @@ s32 texture_list_load_by_key(TextureListLoadAllUnk* arg0, u32 arg1) {
  * descriptor in retail-layout records), so their pointer words hold guest addresses
  * (guest.h); the cache key travels as a u32 (0xFFFFFFFF for none) instead of a
  * void *.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Resolves a shared entry first (render_texture_resolve_shared_entry, which returns early when it handled
@@ -337,7 +337,7 @@ s32 texture_list_load_descriptor(TextureListLoadAllUnk* arg0, u32 arg1) {
  * big-endian (the image's tags stay as their disc bytes, texture_data.h). Where
  * retail compares an unassigned `magic` (both parses failed), the host reads the
  * first word of the descriptor's image, the intent porting rules names.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Recovered 2026-09-27 (batch 11)" (texture_list_load_from_memory); Decision 0008.
  *
  * Resolves a shared entry first (render_texture_resolve_shared_entry, which returns early when it handled
@@ -433,7 +433,7 @@ success:
  * read straight into the image and stay big-endian. The image's global index and the
  * cache keys travel as u32s. The stream buffer's address comes back as the 4-byte
  * word retail keeps it in (texture_stream_buffer, texture_load_stream_buffer), so it is a guest address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; plan section 5.3.
  *
  * Resolves a shared entry first (render_texture_resolve_shared_entry, which returns early when it handled

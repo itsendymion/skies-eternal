@@ -103,7 +103,7 @@ extern int sound_effect_play(int,int,int);
 extern SkiesTask *task_set_task(void *owner, void (*callback)(void));
 extern void capture_release_texture(void);
 extern void capture_find_or_setup_texture(s32 value);
-extern f32 title_submit_sprite(void*, s32, s32, f32, f32, f32, f32);
+extern f32 title_submit_sprite(void*, f32, f32, f32, f32, s32, s32);
 extern void* memset(void* dest, s32 value, u32 size);
 
 void startup_task_make(void);
@@ -413,44 +413,44 @@ void title_menu_draw_entries(void) {
     state = lbl_8034765C;
     cursor = title_submit_sprite(
         lbl_802F8CF0,
-        0,
-        0,
         -1.001f,
         0.0f,
         state->records_b[0].current.x,
-        state->records_a[0].current.x);
+        state->records_a[0].current.x,
+        0,
+        0);
 
     state = lbl_8034765C;
     cursor = title_submit_sprite(
         lbl_802F8E80,
-        0,
-        0,
         cursor,
         0.0f,
         state->records_b[1].current.x,
-        state->records_a[1].current.x);
+        state->records_a[1].current.x,
+        0,
+        0);
 
     state = lbl_8034765C;
     switch (state->controls.selector) {
     case 0:
         title_submit_sprite(
             lbl_802F8D40,
-            0,
-            0,
             cursor,
             0.0f,
             1.0f,
-            state->primary.current.x);
+            state->primary.current.x,
+            0,
+            0);
         break;
     case 1:
         title_submit_sprite(
             lbl_802F8D90,
-            0,
-            0,
             cursor,
             0.0f,
             1.0f,
-            state->primary.current.x);
+            state->primary.current.x,
+            0,
+            0);
         break;
     }
 }

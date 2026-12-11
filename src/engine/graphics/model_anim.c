@@ -154,7 +154,7 @@ void model_anim_spline_f32_keys(FloatKey *keys, u32 index, u32 count, f32 *out);
  * (+0xE4) and animation descriptor (+0xE8) slots hold guest addresses (guest.h), read
  * through HOST(). render_matrix_rotate_y is declared as it is defined, (void *matrix, s32
  * angle): the decomp passed the int `flag` through a `void *` parameter.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * With a descriptor, publishes its kind and display list (anim_node_cursor_kind/58 and the
@@ -302,7 +302,7 @@ void model_walk_node_tree(ModelNode *node, void *descriptor, f32 value,
  * every table word they reach: retail derives them by integer arithmetic on the
  * descriptor's 32-bit base word. The interpolator table model_position_interpolators holds two
  * entries (0 linear model_anim_linear_f32_keys, 1 Catmull-Rom model_anim_spline_f32_keys) and is indexed as such.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Recovered 2026-09-27 (batch 11)", model_anim_sample_scale; Decision 0008.
  */
 
@@ -400,7 +400,7 @@ s32 model_anim_sample_scale(void *out, s32 callback_index) {
  * descriptor's 32-bit word and model_walk_node_tree advances by byte counts, are guest
  * addresses too; the decomp declares them u32 there and u32 * here. The interpolator
  * tables model_position_interpolators and model_rotation_interpolators hold two entries each and are indexed as such.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Recovered 2026-09-27 (batch 11)", model_anim_sample_scale; Decision 0008.
  */
 
@@ -716,7 +716,7 @@ void model_anim_spline_s32_keys(AngleKey *keys, u32 index, u32 count, s32 *out) 
  * Departure from the decomp: retail parks the next key's
  * address in the u32 `count` before loading it, which truncates a host pointer; the
  * address goes straight into `next`.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Linear interpolation between the key at `index` and the next one (wrapping at
  * `count`) by the current frame's position between their frames, into three s32 values.
@@ -757,7 +757,7 @@ void model_anim_linear_s32_keys(AngleKey *keys, u32 index, u32 count, s32 *out) 
  * Departure from the decomp: retail parks the next key's
  * address in the u32 `count` before loading it, which truncates a host pointer; the
  * address goes straight into `next`.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Linear interpolation between the key at `index` and the next one (wrapping at
  * `count`) by the current frame's position between their frames, into three floats.

@@ -143,7 +143,7 @@ void ship_third_panel_create_task(void);
  * 4-byte guest address; the decomp's view declared it a pointer, which moved the entry
  * count to host +0x10 and the origin to host +0x1C/+0x20. The panel's task slots and
  * resource pair were already read as the host header (task.h) and ship_grid_panel_reset_slots have them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Places the choice icons after the two header groups (their entry counts set the
@@ -222,7 +222,7 @@ void ship_grid_panel_draw_choice_icons(void)
  * moved the entry count to host +0x10 and the origin to host +0x1C/+0x20. The panel's
  * task slots and resource pair were already read as the host header (task.h) and
  * ship_grid_panel_reset_slots have them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Steps the marker pulse, then for each grid cell draws its layers' icons (groups 0x54
@@ -512,7 +512,7 @@ void ship_third_panel_request_finish(void) {
  * pointers, see ship_third_panel_task), 0xB0 host bytes, so it is allocated at that size instead
  * of retail's 0x7C, which the host slots overran.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header) and Decision 0010 (private
+ * the development notes); Decision 0009 (task header) and Decision 0010 (private
  * payloads).
  *
  * Creates the panel task (callback ship_third_panel_task) with its record, initially hidden

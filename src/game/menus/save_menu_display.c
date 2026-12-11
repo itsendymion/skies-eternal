@@ -591,7 +591,7 @@ extern const char lbl_8034680C[];
 extern int reset_in_progress;
 
 extern int worldmap_region_code_at_player(void *resource);
-extern int memory_card_probe_status(unsigned short selector);
+extern int memory_card_probe_status(int selector);
 extern Fn801A68C4Resource *save_build_image_from_game(void);
 extern void panel_record_finish_animation(PanelRecord *record);
 extern void panel_record_step(SaveDisplayFrameTaskPayload28 *payload);
@@ -660,7 +660,7 @@ u8 save_menu_help_message_index(s32 arg0, s32 arg1);
  * Departure from the decomp: the task's flags
  * and state are read at host +0x18/+0x19 (SkiesTask, task.h), where the decomp's `u8
  * padc[12]` after the 8-byte parent pointer put them at +0x1C/+0x1D.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * save_display_backdrop_task: the save menu's parchment backdrop task.
@@ -875,7 +875,7 @@ static const f32 lbl_8034B6B4_801A4FFC = 1.0f;
  * The task's flags and state are read at host +0x18/+0x19 (SkiesTask, task.h), where
  * the decomp's `u8 pad_0c[0x0c]` after the 8-byte parent pointer put them at
  * +0x1C/+0x1D.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009.
  *
  * States 0/1 set the frame's +0x1C to 30 x the parent's +0x1C (back to state 0 once
@@ -1027,14 +1027,14 @@ void save_display_text_window_task(SaveDisplayTextWindowTaskObject *self) {
         /* skies: --widescreen, the box spans the bottom (SAVE_BOX_SPAN_LEFT) */
         skies_pin = skies_widescreen_pin_span(SAVE_BOX_SPAN_LEFT, SAVE_BOX_SPAN_RIGHT);
         payload = self->payload_28;
-        ((void (*)(void *, void *, void *, f32, f32, f32, void *))menu_sprites_draw_run)(
+        ((void (*)(void *, void *, void *, void *, f32, f32, f32))menu_sprites_draw_run)(
             ((char *)&lbl_803082D0) + 8,
             lbl_802B4A00,
             (void *)2,
+            &payload->field_04,
             payload->field_00,
             payload->field_34,
-            1.0f,
-            &payload->field_04);
+            1.0f);
 
         saved = text_style_get_depth();
         payload = self->payload_28;
@@ -1092,7 +1092,7 @@ SaveDisplaySlotRowCreateTask *save_display_slot_row_create(void *owner, int valu
  * pad_0c[0x0c]` after the 8-byte parent pointer put them at +0x1C/+0x1D. menu_sprites_draw_run
  * is declared with its definition's parameter list, in its order (entries, items,
  * count, origin, z, scales), as porting rules asks of a host build.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * States 0/0xFE (unless the menu's mode is 1) refresh the row's layout (panel_record_step)
@@ -1287,7 +1287,7 @@ void save_display_draw_slot_row_text(SaveDisplayDrawSlotRowTextObject *self) {
  * (+0x20), its texture list word 2 (+0x08), the markers' texture list word 3 (+0x0C)
  * and their sprite resource word 5 (+0x14). On the host the raw offsets read inside
  * words 4, 1, 1 and 2.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws the entry's text icon, its frame (group 0x1E + bit 0 of the resource mode,
@@ -1434,7 +1434,7 @@ SaveDisplayCreateTitledBoxTaskObject *save_display_create_titled_box_task(void *
  * +0x1C/+0x1D. menu_sprites_draw_run is declared with its definition's parameter list, in its
  * order (entries, items, count, origin, z, scales), as porting rules asks of a host
  * build.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * save_display_draw_titled_box: the save menu's titled box task.
@@ -1571,7 +1571,7 @@ SaveDisplayCreateChoiceBoxTaskObject *save_display_create_choice_box_task(void *
  * the 8-byte parent pointer put them at +0x1C/+0x1D. menu_sprites_draw_run is declared with its
  * definition's parameter list, in its order (entries, items, count, origin, z,
  * scales), as porting rules asks of a host build.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * States 0/0xFE (unless the menu's mode is 1) refresh the box's layout (panel_record_step,
@@ -1727,7 +1727,7 @@ SaveDisplayCreateThreeItemTaskObject *save_display_create_three_item_task(void *
  * `u8 pad_0c[0x0C]` after the 8-byte parent pointer put them at +0x1C/+0x1D.
  * menu_sprites_draw_run is declared with its definition's parameter list, in its order (entries,
  * items, count, origin, z, scales), as porting rules asks of a host build.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * States 0/0xFE (unless the menu's mode is 1) refresh the box's layout (panel_record_step),
@@ -1805,7 +1805,7 @@ void save_display_draw_three_item_box(SaveDisplayDrawThreeItemBoxObject *self) {
  * layout, 32-bit words holding retail addresses, which are guest addresses
  * (config/retail_data.json swaps it as words), so the entry is converted with HOST()
  * and stored as that host pointer. Entry 0 is 0 and stays NULL.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 (guest addresses), Decision 0009 (task header) and Decision 0016
  * (card menu payload).
  *
@@ -1832,7 +1832,7 @@ void card_menu_set_help_text(void *object, int index_wide) {
  * pointer at each 4-byte step, two words at a time. A display's panel record is
  * its task's slot 1 (retail +0x28), at host +0x30 (task.h), where the decomp's
  * `char pad_00[0x28]` view read slot 0; the menu's payload is task slot 0.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 (guest addresses), Decision 0009 (task header) and Decision 0016
  * (card menu payload).
  *
@@ -1861,7 +1861,7 @@ void card_menu_finish_animations(CardMenuFinishAnimationsOwner *owner) {
  * each 4-byte step, two words at a time. A display's panel record is its task's
  * slot 1 (retail +0x28), at host +0x30 (task.h), where the decomp's `char pad_00[0x28]`
  * view read slot 0; the menu's payload is task slot 0.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 (guest addresses), Decision 0009 (task header) and Decision 0016
  * (card menu payload).
  *
@@ -1891,7 +1891,7 @@ int card_menu_any_display_animating(CardMenuFinishAnimationsOwner *owner) {
  * flags, the descriptor and the results and off the 0x270-byte block. The menu's
  * payload is task slot 0, at host +0x28 (task.h), where the decomp's `char
  * pad_00[0x24]` view already put it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 (guest addresses), Decision 0009 (task header) and Decision 0016
  * (card menu payload).
  *
@@ -1919,7 +1919,7 @@ void card_menu_close_displays(CardMenuFinishAnimationsOwner *owner) {
  * HOST() and cleared to 0; the decomp's view declared the displays 8-byte pointers at
  * an 8-byte stride from host +0x210. The menu's payload is task slot 0, at host +0x28
  * (task.h), where the decomp's `char pad_00[0x24]` view already put it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 (guest addresses), Decision 0009 (task header) and Decision 0016
  * (card menu payload); Decision 0013 (8- and 16-bit parameters).
  *
@@ -1988,7 +1988,7 @@ void save_display_draw_blinking_cursor(SaveDisplayDrawBlinkingCursorObject *obje
  * host pointer over +0x204..+0x20B, the file and backdrop words, and cleared both.
  * The payload is task slot 0, at host +0x28 (task.h), where the decomp's `char
  * pad_00[0x24]` view already put it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 (guest addresses), Decision 0009 (task header) and Decision 0016
  * (card menu payload).
  *
@@ -2013,7 +2013,7 @@ void card_menu_free_location_file(CardMenuFreeLocationFileOwner *owner) {
  * 8-byte host pointer over +0x204..+0x20B, the file and backdrop words. The payload
  * is task slot 0, at host +0x28 (task.h), where the decomp's `char pad_00[0x24]` view
  * already put it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 (guest addresses), Decision 0009 (task header) and Decision 0016
  * (card menu payload).
  *

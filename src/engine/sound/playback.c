@@ -397,7 +397,7 @@ void music_resume_set_aside_copy(void)
  * playback slots keep their retail 0x14-byte layout, so handle_00 is the u32 MusyX
  * sequence id it is (assigned and compared with -1, passed to MusyX as SND_SEQID),
  * not a pointer, which would move every later field on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Pauses the MusyX sequence of every playback slot whose handle is not the -1
  * sentinel (fn_8026DB9C) and sets the slot's +0x0C word to one.
@@ -432,7 +432,7 @@ void music_stop_if_track(int value) {
  * was, instead of pointers that would move every later field on a 64-bit host. The
  * sound manager's state is one retail block that other units read at retail offsets
  * (config/data_layouts.json, audio_stream_pool).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Id 1 fades the current sequence (music_sequence_handle) out and clears both request
  * counters. Ids 0x10/0x11 stop the channel's stream and its partners under the
@@ -551,7 +551,7 @@ void sound_request_stop_by_id(u32 id)
  * playback slots keep their retail 0x14-byte layout, so handle_00 is the u32 MusyX
  * sequence id it is (assigned and compared with -1, passed to MusyX as SND_SEQID),
  * not a pointer, which would move every later field on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Stops the MusyX sequence of every playback slot whose handle is not the -1
  * sentinel (fn_8026DBD4), unless it is the protected handle music_sequence_handle, then
@@ -581,7 +581,7 @@ void sound_slots_stop(void)
  * playback slots keep their retail 0x14-byte layout, so handle_00 is the u32 MusyX
  * sequence id it is (assigned and compared with -1, passed to MusyX as SND_SEQID),
  * not a pointer, which would move every later field on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Stops the MusyX sequence of every playback slot whose handle is not the -1
  * sentinel (fn_8026DBD4), unless it is the protected handle music_sequence_handle, then
@@ -614,7 +614,7 @@ void sound_slots_stop_copy(void)
  * was, instead of pointers that would move every later field on a 64-bit host. The
  * sound manager's state is one retail block that other units read at retail offsets
  * (config/data_layouts.json, audio_stream_pool).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Once the manager is up (sound_initialised), stops the current sequence and every
  * playing slot's sequence, clears both request counters and resets each slot's
@@ -733,7 +733,7 @@ void *sound_effect_play_wrapper(int first, int second, int third) {
  * other users declare them. The return stays a pointer-width value: the id + 0x100
  * zero-extended, which callers keep as an int or a pointer and pass back to
  * sound_request_stop_by_id / sound_handle_fade_volume as a u32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Maps the effect index through the bank mode, refuses a repeat of the last key,
  * waits for the effect's track to load, takes the oldest of the six playback slots
@@ -850,7 +850,7 @@ u8 *sound_effect_play(s32 priority, int index_wide, int variant_wide)
 /*
  * Departure from the decomp: CodeWarrior varargs (__builtin_va_info and
  * __va_arg) replaced by <stdarg.h>; behaviour otherwise as the decomp unit.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * The variadic arguments are (kind, mode) pairs, passed as int, the first pair
  * included. The decomp names the first pair (`s8 kind, s8 mode, ...`), but every
@@ -987,7 +987,7 @@ s32 music_queue_request(s32 owner, int kind_wide, int mode_wide) { u8 kind = (u8
  * stream id it always was, instead of pointers that would move every later field
  * on a 64-bit host. The sound manager's state is one retail block that other units
  * read at retail offsets (config/data_layouts.json, audio_stream_pool, sound_tracks).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Drops the current sequence (music_sequence_handle) once MusyX reports it finished. With
  * none playing, takes over a pending request list, loads the next entry's track

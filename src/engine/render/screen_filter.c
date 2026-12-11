@@ -45,7 +45,7 @@ extern void fn_8024DA9C(u32 stage, u32 color_operation, u32 alpha_operation, u32
 extern void fn_8024DD6C(u32 value);
 extern void fn_8024E0A0(void);
 extern void fn_8024E0C4(void);
-extern void fn_8024E478(u8 primitive, u8 format, u16 count);
+extern void fn_8024E478(int primitive, int format, u16 count);
 extern void fn_8024E6DC(u32 mode);
 extern void fn_8024E938(u16 left, u16 top, u16 width, u16 height);
 extern void fn_8024EA04(u16 width, u16 height, u32 format, u8 mipmap);

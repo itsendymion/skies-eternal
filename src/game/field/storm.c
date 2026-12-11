@@ -1190,7 +1190,7 @@ void wrapped_distance_fade_task(WrappedDistanceFadeTaskObject *object) {
  * word of the actor).
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (task header and actor
+ * the development notes); Decision 0008 and Decision 0009 (task header and actor
  * layout).
  *
  * Ends when its gate is set. Loads the texture list, sets the actor's colour, and
@@ -1574,7 +1574,7 @@ unsigned int skies_aster_wall_ambient = 0xFFFFFF;
  * player's collision node keeps the host view the decomp declares.
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (task header and actor
+ * the development notes); Decision 0008 and Decision 0009 (task header and actor
  * layout).
  *
  * Keeps the object at its offset inside the player's grid cell, fades it out near
@@ -1742,7 +1742,7 @@ done:
  * (model_data.h), whose entries are copied into +0xEC as the u32s they are.
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (task header and actor
+ * the development notes); Decision 0008 and Decision 0009 (task header and actor
  * layout).
  *
  * The grid-following sibling of fld_aster_wall_task without the fade: sets up the storm's
@@ -2033,7 +2033,7 @@ bit_set:
  * used only for its flags.
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (task header and actor
+ * the development notes); Decision 0008 and Decision 0009 (task header and actor
  * layout).
  *
  * As fld_hakken2_box_task, but the box follows the player's map cell, fades the actor
@@ -2239,7 +2239,7 @@ int object_take_entry_position(ObjectTakeEntryPositionObject *object) {
  * word, u32 count at +0x04), as render_texture_select_list and render_texture_bind_current_list read it; the render-state
  * record is the 0x28-byte block of ten words the render-state helpers take.
  * porting rules: "Assembly-owned replacement boundaries" (screen_rectangle_draw_textured) (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Returns for a null `texture`. Initialises a render-state record (draw_context_init_default),
  * binds the list (render_texture_select_list), clamps the frame to count - 1 when (u32)(s16)frame
@@ -2328,7 +2328,7 @@ void screen_rectangle_draw_textured(s32 x0, s32 y0, s32 x1, s32 y1, void *textur
  * +0x20 as it is.
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (task header and actor
+ * the development notes); Decision 0008 and Decision 0009 (task header and actor
  * layout).
  *
  * Places the picture, takes the record's texture list and allocates the script

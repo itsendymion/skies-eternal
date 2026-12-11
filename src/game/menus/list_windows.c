@@ -316,7 +316,7 @@ extern void shop_row_equip_item(u16 item, u8 member);
 extern s32 shop_row_has_equipped(s16 id, s32 flag);
 extern u8 shop_first_row_able_to_equip(s16 item);
 extern u8 shop_count_rows_able_to_equip(s16 item);
-extern void shop_store_item_free_count(s16 item);
+extern void shop_store_item_free_count(int item);
 extern void inventory_add_count(s16 item, u8 quantity);
 extern void shop_init_entry_table(void);
 extern int ship_cannon_slot_kind(int item);
@@ -370,7 +370,7 @@ void list_cursor_reset_display_position(SkiesTask *obj);
  * indexed 8-byte pointers. A child is a task with the host header (task.h), whose
  * visual is slot 1 (retail +0x28, host +0x30); the decomp's view read host +0x28, slot
  * 0.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * Draws the Shift-JIS multiplication sign and the state's two-digit quantity (+0x04) in
@@ -474,7 +474,7 @@ void list_window_draw_quantity_label(ListWindowDrawQuantityLabelObj *arg0, u32 a
  * slots the decomp's child view already reads. The description text item_description_text returns
  * is a guest address (its override); it goes to the description window (shop_set_description_text) as
  * a host pointer, through HOST(), where the decomp passed the word as a u32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * The per-frame driver of a shop screen: a switch of about 25 states on the state's
@@ -714,7 +714,7 @@ void shop_buy_and_equip_menu(ShopTask *task)
 
             if (entry->sold_out_00 == 0) {
                 task->data_24->item_06 = entry->item_02;
-                shop_store_item_free_count(task->data_24->item_06);
+                shop_store_item_free_count((s16)task->data_24->item_06);
                 task->data_24->quantity_04 = 1;
                 shop_update_price(task);
                 panel_record_start_transition(WIDGET(task->data_24->widgets_1F8[9])->frame_28, 6, -1, -624.0f);
@@ -790,7 +790,7 @@ void shop_buy_and_equip_menu(ShopTask *task)
         {
             ShopFrame *frame = WIDGET(task->data_24->widgets_1F8[8])->frame_28;
 
-            ((void (*)(s16, s32, s32, s32))text_queue_number)(360.0f + (frame->x_04 + frame->width_1C),
+            ((void (*)(int, s32, s32, s32))text_queue_number)((s16)(360.0f + (frame->x_04 + frame->width_1C)),
                         y + (frame->y_08 - frame->height_20), task->data_24->quantity_04,
                         0xC002);
         }
@@ -826,7 +826,7 @@ void shop_buy_and_equip_menu(ShopTask *task)
         task->data_24->member_count_0B = 0;
         task->data_24->widgets_1F8[14] = task->data_24->widgets_1F8[15] =
             task->data_24->widgets_1F8[16] = task->data_24->widgets_1F8[17] = 0;
-        shop_store_item_free_count(task->data_24->item_06);
+        shop_store_item_free_count((s16)task->data_24->item_06);
         task->data_24->stats_14[0][0] = task->data_24->stats_14[0][1] =
             task->data_24->stats_14[0][2] = task->data_24->stats_14[0][3] = 0;
         task->data_24->stats_14[1][0] = task->data_24->stats_14[1][1] =
@@ -1091,7 +1091,7 @@ void shop_buy_and_equip_menu(ShopTask *task)
                 shop_row_equip_item(task->data_24->stats_14[0][0], task->data_24->members_10[0]);
                 shop_row_set_weapon_element(task->data_24->members_10[0], task->data_24->accessory_34);
                 shop_init_entry_table();
-                shop_store_item_free_count(task->data_24->item_06);
+                shop_store_item_free_count((s16)task->data_24->item_06);
                 shop_check_party_members(task);
             }
         } else if ((pad_record_table[0]->pressed & 0x100) != 0) {
@@ -1116,7 +1116,7 @@ void shop_buy_and_equip_menu(ShopTask *task)
                         task->data_24->changed_0C[task->data_24->members_10[0]] = 1;
                     }
                     shop_init_entry_table();
-                    shop_store_item_free_count(task->data_24->item_06);
+                    shop_store_item_free_count((s16)task->data_24->item_06);
                     if (shop_check_party_members(task) != 0) {
                         task->data_24->member_0A = 4;
                     }
@@ -1233,7 +1233,7 @@ void shop_buy_and_equip_menu(ShopTask *task)
                             task->data_24->stats_14[task->data_24->members_10[task->data_24->member_0A]][2]);
             refresh_members:
                 shop_init_entry_table();
-                shop_store_item_free_count(task->data_24->item_06);
+                shop_store_item_free_count((s16)task->data_24->item_06);
                 if (shop_check_party_members(task) != 0) {
                     task->data_24->member_0A = 4;
                 }
@@ -1318,7 +1318,7 @@ void shop_buy_and_equip_menu(ShopTask *task)
         break;
 
     case 19:
-        shop_store_item_free_count(task->data_24->item_06);
+        shop_store_item_free_count((s16)task->data_24->item_06);
         if (panel_record_is_animating(WIDGET(task->data_24->widgets_1F8[18])->frame_28) == 0 &&
             panel_record_is_animating(WIDGET(task->data_24->widgets_1F8[11])->frame_2C) == 0) {
             task->data_24->state_03 = 0x14;
@@ -1350,7 +1350,7 @@ void shop_buy_and_equip_menu(ShopTask *task)
                 shop_mark_changed(task, 0);
                 ship_stats_selectors_apply_to(party_derived_stats + 0x2DC, &(*(ShopSave *)&game_progress).ship_1568);
                 shop_copy_ship();
-                shop_store_item_free_count(task->data_24->item_06);
+                shop_store_item_free_count((s16)task->data_24->item_06);
                 shop_check_four_members(task);
                 SHOP_HIGHLIGHT(task);
             }
@@ -1386,7 +1386,7 @@ void shop_buy_and_equip_menu(ShopTask *task)
                 menu_sound_play_replacing(2);
                 ship_stats_selectors_apply_to(party_derived_stats + 0x2DC, &(*(ShopSave *)&game_progress).ship_1568);
                 shop_copy_ship();
-                shop_store_item_free_count(task->data_24->item_06);
+                shop_store_item_free_count((s16)task->data_24->item_06);
                 if (shop_check_four_members(task) != 0) {
                     task->data_24->member_0A = 4;
                 }
@@ -1545,7 +1545,7 @@ void shop_buy_and_equip_menu(ShopTask *task)
  * declared 8-byte pointers at host +0x230 + 8 * i. A child is a task with the host
  * header (task.h), whose visual is slot 1 (retail +0x28, host +0x30); the decomp's view
  * read host +0x28, slot 0.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * The fixed-count party check: by the party level (item_category; 5 four members, 6
@@ -1644,7 +1644,7 @@ s32 shop_check_four_members(ShopCheckFourMembersObject *object)
  * declared 8-byte pointers at host +0x230 + 8 * i. A child is a task with the host
  * header (task.h), whose visual is slot 1 (retail +0x28, host +0x30); the decomp's view
  * read host +0x28, slot 0.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * Walks the party's count members, asks shop_row_has_equipped (party id, the member's flag byte)
@@ -1694,7 +1694,7 @@ s32 shop_check_party_members(ShopCheckPartyMembersObject *object)
  * pointers at host +0x230 + 8 * i. A child is a task with the host header (task.h),
  * whose visual is slot 1 (retail +0x28, host +0x30); the decomp's view read host +0x28,
  * slot 0.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * Moves the selector on inputs 4 and 5, wrapping and skipping the missing children with
@@ -1817,7 +1817,7 @@ int shop_move_five_way_selector(ShopMoveFiveWaySelectorObject *self) {
  * (guest.h; tasks live in MEM1), read through HOST(); the decomp's view declared 8-byte
  * pointers, putting the words at host +0x1F8 .. +0x238. The children are tasks with the
  * host header (task.h), whose slots the decomp's child view already reads.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * Clears the state byte of six children (words 0, 1, 3, 7, 8 and 9 of the state) and
@@ -1881,7 +1881,7 @@ void shop_reset_party_select_children(ShopResetPartySelectChildrenObject *self) 
  * - The list is the shop task's slot 2 (retail +0x2C, host +0x38, task.h), where the shop
  *   menu reads it (src/game/menus/fn_801A6BDC.c, ShopTask list_2C). The decomp's
  *   `char pad[0x2C]; s8 *` is slot 1 (host +0x30) on the host.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009; Decision 0012 (the shop screen's state).
  *
  * For the table's current shop (lbl_803473BC), writes 48 six-byte records at +0x08 of
@@ -2083,7 +2083,7 @@ u8 shop_buy_count_step(s32 mode, int current_wide, int key_wide) { u8 current = 
  * declared `char pad[0x30]; Child *`, which on the host is slot 1 (+0x30), the widget's
  * window record: the row was read from, and the position written into, the window.
  * src/game/menus/fn_801B5644.c fixed the same pattern.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0012.
  *
  * Sets the cursor's y (+0x0C) to its row (+0x1A) times 24 and its x (+0x08) to

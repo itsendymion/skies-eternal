@@ -2,7 +2,7 @@
  * Override for src/matching/fn_80284114.c (MusyX stream upload): computes the
  * main-memory address with pointer arithmetic. Retail adds the offset to the
  * buffer as a u32, which truncates a host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Aligns the range to 32 bytes, flushes it and uploads it to the stream's ARAM
  * buffer at the same offset, high priority, with the caller's callback.

@@ -2,7 +2,7 @@
  * Override for src/matching/fn_802836C8.c (MusyX hwIsActive): indexes the voice array
  * as host DspVoice records. Retail views dspVoice (lbl_80347D8C) as 0xF4-byte records
  * with the state byte at +0xEC; the array has the host layout of DSPvoice.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Returns 1 when DSP voice `index` is active (state not zero), else 0.
  */

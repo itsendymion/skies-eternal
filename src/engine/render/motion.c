@@ -39,7 +39,7 @@
  *
  * The functions are in retail address order (0x80292C74 to 0x80296680) and still
  * carry their address names. A comment that begins "Override for" says what the port
- * changed from the decomp's source (docs/override-changes.md).
+ * changed from the decomp's source.
  */
 
 #include "float_convert.h"
@@ -581,7 +581,7 @@ void motion_sample_vectors_and_angles(Values *__restrict source, void *value, f3
  * Override for src/matching/fn_802936E4.c (sample a two-vector, two-halfword record
  * from a motion): the dispatch record keeps its retail layout (njmotion.h); the
  * decomp's pointer members moved its flags and channel index on the host.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Selects dispatch record 0 and initialises it from the motion and frame
@@ -833,7 +833,7 @@ void motion_step_record(void) {
  * value, nearest key): the dispatch record keeps its retail layout (njmotion.h), so
  * the key and count cursors are guest addresses, as are the key array addresses
  * they lead to (the POF0 relocation resolved them).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Takes the next channel of the active dispatch record (motion_dispatch): with keys,
@@ -864,7 +864,7 @@ u32 motion_read_s16_nearest(void *arg) {
  * quaternion): the dispatch record keeps its retail layout (njmotion.h), so the key
  * and count cursors are guest addresses, as are the key array addresses they lead
  * to (the POF0 relocation resolved them).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Takes the next channel of the active dispatch record (motion_dispatch): with keys,
@@ -896,7 +896,7 @@ u32 motion_read_quaternion(void *arg) {
  * count cursors are guest addresses, as are the key array addresses they lead to
  * (the POF0 relocation resolved them); the interpolator slot +0x30 holds the
  * function's retail address and is called through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Takes the next channel of the active dispatch record (motion_dispatch): with keys,
@@ -929,7 +929,7 @@ u32 motion_read_s16_angles(void *arg) {
  * count cursors are guest addresses, as are the key array addresses they lead to
  * (the POF0 relocation resolved them); the interpolator slot +0x28 holds the
  * function's retail address and is called through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Takes the next channel of the active dispatch record (motion_dispatch): with keys,
@@ -961,7 +961,7 @@ u32 motion_read_s32_angles(void *arg) {
  * value, interpolated): the dispatch record keeps its retail layout (njmotion.h),
  * so the key and count cursors are guest addresses, as are the key array addresses
  * they lead to (the POF0 relocation resolved them).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Takes the next channel of the active dispatch record (motion_dispatch): with keys,
@@ -993,7 +993,7 @@ u32 motion_read_s16_interpolated(void *arg) {
  * count cursors are guest addresses, as are the key array addresses they lead to
  * (the POF0 relocation resolved them); the interpolator slot +0x24 holds the
  * function's retail address and is called through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Takes the next channel of the active dispatch record (motion_dispatch): with keys,
@@ -1304,7 +1304,7 @@ void motion_apply_node_linked(void *item) {
  * link of two motions): the link keeps its retail 0x10 bytes (SkiesNjMotionLink,
  * njmotion.h), so its two motion words are guest addresses, read through HOST();
  * model_draw_blended_motions passes the link route_object_draw_blended built.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Sets up dispatch record 1 from the second motion at the second frame and record 0
@@ -1500,7 +1500,7 @@ int motion_missing_vector_reader(void) {
  * (njmotion.h), so its five readers at +0x34..+0x44 are 32-bit slots holding the
  * functions' retail addresses (motion_setup_active_record stores them) and are called through
  * HOST(); the decomp's function pointers read them at host offsets, which held NULL.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * The result starts as node flag 0x20 >> 5. With flag 0x40 clear it tries the
@@ -1654,7 +1654,7 @@ void motion_apply_node(void *item) {
  * at +0x34..+0x44 hold the readers' retail addresses, stored with GUEST(); the
  * decomp's function pointers wrote them at host offsets, where motion_resolve_node does not
  * look.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Initialises the record from the motion and frame (motion_start_record), then chooses the
@@ -1878,7 +1878,7 @@ void motion_set_callback_and_walk(void *arg0, void *arg1, void (*callback)(void)
  * 8-byte record holds (file data), both read through HOST(); the model's vertex list
  * word is a guest address (model file data). The decomp declared the cursor as a
  * pointer, which moved +0x14 and +0x18.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * For each of the state's records (+0x0C of them): looks up the record's blend slot
@@ -1966,7 +1966,7 @@ void vertex_stream_select_state(u32 index) {
  * the state keeps its retail layout (njmotion.h) and the input record (file data)
  * its retail words, so the stream address is a guest address, read through HOST();
  * the decomp read through the u32 word as a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Stores input word 0 (the pair stream) at +0x00, input word 4 at +0x08 and the
@@ -1998,7 +1998,7 @@ void vertex_stream_start(InputRecord *input, float value) {
  * the state keeps its retail layout (njmotion.h), so the stream address is a guest
  * address, stepped as one (it walks file data) and read through HOST(); the decomp
  * read through the u32 word as a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Steps the stream to the next 8-byte pair and copies its second and first words
@@ -2045,7 +2045,7 @@ void vertex_stream_step(void) {
  * model, child and sibling words hold guest addresses read through HOST(), as in
  * motion_walk_tree; the vertex stream state keeps its retail layout (njmotion.h), and its
  * stream address is a guest address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * For each node along the sibling chain: pushes the matrix (render_matrix_push). With a
@@ -2154,7 +2154,7 @@ void vertex_stream_draw_tree(NjObject *node) {
  * (src/matching/fn_80292C74.c) passes it (the fourth argument, before the two
  * floats), and goes into the render dispatch's callback slot as the other units
  * declare it (motion_set_callback_and_walk, motion_walk_tree, vertex_stream_draw_tree).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Records the motion in motion_tree_motion and, when there is one, sets up dispatch record
  * 0 from it with the first float (motion_setup_first_record). Stores the model callback, then
@@ -2263,7 +2263,7 @@ void vertex_stream_blend_between_keys(u8 *dst, u8 *src0, u8 *src1, f32 weight, s
  * pointer moved +0x18, the blend slot index); the resource entries keep their
  * retail 8 bytes, so their stream table address and the stream addresses in it are
  * guest addresses too.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Takes the blend slot vertex_stream_work_area[state +0x18] and the stream number (the u16 at

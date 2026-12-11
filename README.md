@@ -24,10 +24,12 @@ experiments.
 - **Your own disc image** of *Skies of Arcadia Legends*, USA release (GEAE8P), as `.iso`,
   `.gcm`, `.rvz` or `.ciso`. Dump it from your own disc (Dolphin's guides cover how,
   with a Wii and CleanRip). Requests for game files are closed without reply.
-- **The GameCube's Western system font**, `font_western.bin`. The game draws some of its
-  text with the font built into the console itself, which is in the GameCube's boot ROM
-  rather than on the disc, so the port can't include it. If you dumped it for Dolphin, it
-  is in Dolphin's `GC` folder, and the game finds it there by itself on most systems.
+- **Optional: the GameCube's Western system font**, `font_western.bin`. The game draws a
+  little of its text with the font built into the console itself, which is in the
+  GameCube's boot ROM rather than on the disc. Without it, the port uses a free
+  look-alike built in (Dolphin's, from Droid Sans). If you dumped the real one for
+  Dolphin, it is in Dolphin's `GC` folder, and the game finds it there by itself on most
+  systems.
 - A computer or device with a modern GPU (Metal on macOS, Vulkan on Linux and Android).
 
 ## Getting it

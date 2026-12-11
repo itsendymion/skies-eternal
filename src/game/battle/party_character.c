@@ -189,7 +189,7 @@ void battle_status_text_create_task(void* arg0);
  * retail function address) and its two record tables (+0x154, +0x158) are guest
  * addresses. ninja_records_allocate_from_object returns each table through a host local.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 places the character: it takes its registry slot (or the first free one)
  * unless it has an owner, sets its grid position from the slot (three per row),
@@ -295,7 +295,7 @@ void battle_party_character_frame_task(BattlePartyCharacterFrameTaskTask *task)
  * at +0x1DC is a guest address, also only tested against 0; declared as a pointer it
  * moved the queued command at +0x20C on the host. The battle objects (slot 0, task.h)
  * and their state pointer at host +0x50 are where the decomp's views put them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Resolves the acting state and its command type; types 0x18/0x19/0x1D/0x1E choose a
@@ -589,7 +589,7 @@ s32 battle_actor_choose_and_queue_command(SkiesTask *object)
  * retail function address) and its two record tables (+0x154, +0x158) are guest
  * addresses. ninja_records_allocate_from_object returns each table through a host local.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 places the enemy: it takes its registry slot (or the first free one)
  * unless it has an owner, sets its grid position from the slot (three per row),
@@ -703,7 +703,7 @@ void battle_menu_icon_request_release(void) {
  * one-pointer payload holds a host pointer, so the block is sizeof(void *) instead of
  * retail's 4 bytes, which the 8-byte store overran.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header).
+ * the development notes); Decision 0009 (task header).
  *
  * Creates the menu icon task (battle_menu_icon_task) under task_layer4 in battle_menu_icon_task_ptr with a
  * one-pointer payload at slot 0 holding arg0 (the menu data).
@@ -725,7 +725,7 @@ void battle_menu_icon_create_task(void* arg0) {
  * allocated at 14 host pointers instead of retail's 0x38 bytes (14 words), which the
  * host table overran.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header).
+ * the development notes); Decision 0009 (task header).
  *
  * Loads the menu's 14 icon sprites, then each frame places and draws the category
  * icons of the shown menu data; on close releases them.
@@ -835,7 +835,7 @@ void battle_status_text_request_release(void) {
  * one-pointer payload holds a host pointer, so the block is sizeof(void *) instead of
  * retail's 4 bytes, which the 8-byte store overran.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header).
+ * the development notes); Decision 0009 (task header).
  *
  * Creates the party status text task (battle_status_panel_task) under task_layer4 in battle_status_text_task_ptr
  * with a one-pointer payload at slot 0 holding arg0 (the status panel).

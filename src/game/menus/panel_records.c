@@ -649,7 +649,7 @@ void panel_record_empty_stub(void) {
  * its retail layout, as shop_screen_create_task allocates it (0x2C0 bytes) and clears its 19 task
  * words at +0x1F8 + 4 * i; each word holds a task's guest address (guest.h; tasks live
  * in MEM1), read through HOST(). The decomp's view indexed 8-byte host pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0012.
  *
  * Releases the task in slot `index` (task_release) when there is one and clears the
@@ -719,7 +719,7 @@ void menu_draw_number_sprites_at(void *object, int first, int second,
     vector.x = x;
     vector.y = y;
     vector.z = z;
-    ((void (*)(Vec3f *, void *, int, int, float))menu_draw_number_sprites)(&vector, object, first, second, value);
+    ((void (*)(float, Vec3f *, void *, int, int))menu_draw_number_sprites)(value, &vector, object, first, second);
 }
 
 /* --- 0x801C3C40: draw a number in digit sprites --- */
@@ -731,7 +731,7 @@ void menu_draw_number_sprites_at(void *object, int first, int second,
  * root lbl_803082D0 is ten host pointers (resource_root.h), so the texture list is root
  * word 2 and a glyph's sprite resource root word 5 + its slot, where the decomp's padded
  * view read host +0x08 (word 1) and host +0x18 + 8 x slot (word 3 + slot).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Splits the value into ten decimal digits and draws the low `count` of them from the
@@ -810,7 +810,7 @@ void menu_draw_number_sprites(f32 rgb, f32 *origin, u32 flags, int count_wide, u
  * resource root lbl_803082D0 is ten host pointers (resource_root.h), so the texture
  * table menu_texture_table_set stores is root word 4 (retail +0x10), where the decomp's raw +0x10
  * read word 2. The record it builds is already the host sprite record (sprite.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * When the table is set, draws frame 0 of the template lbl_802C39D0 with it at the
@@ -849,7 +849,7 @@ void menu_draw_sprite_with_texture_table(float first, float second, float value)
  * Departure from the decomp: the resource
  * root lbl_803082D0 is ten host pointers (resource_root.h), so the table is stored in
  * root word 4 (retail +0x10), where the decomp's raw +0x10 wrote over word 2.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Stores the texture table menu_texture_list in root word 4 and registers its textures
@@ -869,7 +869,7 @@ void menu_texture_table_set(void) {
  * resource root lbl_803082D0 is ten host pointers (resource_root.h), so the table
  * menu_texture_table_set stores is root word 4 (retail +0x10), where the decomp's raw +0x10 read
  * word 2.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * When root word 4 is set, releases its textures (texture_cache_release_list, mode 1) and clears it.

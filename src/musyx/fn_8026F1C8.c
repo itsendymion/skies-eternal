@@ -5,7 +5,7 @@
  * span +0x5B, auxa +0x5C, auxb +0x5D, orgPan +0x5E, orgSPan +0x5F); its caller,
  * sndStreamMixParameterEx (fn_8026FED4), passes an entry of the stream table
  * lbl_8032C730, which has the host layout (vol +0x61 .. orgSPan +0x67).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Records the requested pan and surround pan as the stream's originals, adjusts them for
  * the output mode (synth flags lbl_80347CAC: mono, flag 1, forces pan 0x40 and no

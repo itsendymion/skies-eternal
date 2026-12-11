@@ -20,7 +20,7 @@ extern MusyxS32 lbl_80347D04;
 
 extern MusyxS32 fn_80273790(void *first, void *second);
 extern void *fn_80283374(void *key, void *base,
-                         MusyxU16 count, MusyxU32 size,
+                         int count, MusyxU32 size,
                          MusyxS32 (*compare)(void *, void *));
 
 void *fn_802737A0(int macroId_wide)

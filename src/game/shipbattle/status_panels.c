@@ -216,7 +216,7 @@ void ship_results_panel_swap_headers(void);
  * texture list (+0x20) are read through HOST(); the decomp's view read 8 bytes at host
  * +0x08 and +0x20.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header) and Decision 0010
+ * the development notes); Decision 0008; Decision 0009 (task header) and Decision 0010
  * (private payloads).
  *
  * States 0/0xFE allocate the three-entry resource table (sprite groups 0..2 of
@@ -291,7 +291,7 @@ void ship_third_panel_task(ShipThirdPanelTaskTask *task)
  * address, read through HOST(); the decomp's view declared it a pointer, which put the
  * origin at host +0x1C/+0x20. The panel record keeps this unit's host view, as
  * ship_third_panel_task and ship_third_panel_create_task build it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Steps the blink, then for each enabled member slot draws its portrait in three quads,
@@ -621,7 +621,7 @@ void ship_menu_panel_store_item_codes(ShipMenuPanelStoreItemCodesVec *src) {
  * name ship_menu_panel_draw_numbers draws, holds its guest address (guest.h). The decomp took the record
  * as an int, and its two callers (ship_party_column_open_page, ship_command_entry_menu) cast the pointer to s32,
  * truncating it; their overrides pass the pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009 (task header).
  *
  * Sets menu-panel payload word 6 to the stats record (party record +0x238) when the
@@ -644,7 +644,7 @@ void ship_menu_panel_set_stats_record(const void *stats) {
  * slot 0 (its payload) is at host +0x28, as the host header (task.h) has it, where the
  * decomp reads retail +0x24. The payload keeps its retail layout of ten 32-bit words
  * (ship_menu_panel_create_task allocates 0x28 bytes).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Sets menu-panel payload word 5 (+0x14) when the panel task exists.
@@ -666,7 +666,7 @@ void ship_menu_panel_set_word5(int value) {
  * slot 0 (its payload) is at host +0x28, as the host header (task.h) has it, where the
  * decomp reads retail +0x24. The payload keeps its retail layout of ten 32-bit words
  * (ship_menu_panel_create_task allocates 0x28 bytes).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Sets menu-panel payload word 4 (+0x10) when the panel task exists.
@@ -688,7 +688,7 @@ void ship_menu_panel_set_word4(int value) {
  * slot 0 (its payload) is at host +0x28, as the host header (task.h) has it, where the
  * decomp reads retail +0x24. The payload keeps its retail layout of ten 32-bit words
  * (ship_menu_panel_create_task allocates 0x28 bytes).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Sets menu-panel payload word 3 (+0x0C) when the panel task exists.
@@ -710,7 +710,7 @@ void ship_menu_panel_set_word3(int value) {
  * slot 0 (its payload) is at host +0x28, as the host header (task.h) has it, where the
  * decomp reads retail +0x24. The payload keeps its retail layout of ten 32-bit words
  * (ship_menu_panel_create_task allocates 0x28 bytes).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Sets menu-panel payload word 2 (+0x08) when the panel task exists.
@@ -842,7 +842,7 @@ void ship_menu_panel_create_task(void) {
  * ship_results_panel_draw reads it by retail offset, so each word holds the guest address of the
  * sprite group sprite_file_find_group returns (a host pointer the decomp declared u32, truncating
  * it), stored through GUEST(); ship_results_panel_swap_headers and ship_results_panel_draw read them through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * States 0/0xFE allocate the table, load its eleven groups of ship_hud_sprites0 and reset
@@ -941,7 +941,7 @@ void ship_results_panel_task(ShipThirdPanelTaskTask *task)
  * and of the group's entries word (+0x04, src/game/include/sprite.h); the decomp's `void ****`
  * view stored 8-byte pointers into the 4-byte words and read the group's count as its
  * entry list.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * Picks the header pair by the payload's rank byte (+2: groups 8/2 .. 0xD/7, else 8/2),

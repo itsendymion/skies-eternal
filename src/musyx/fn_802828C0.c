@@ -6,7 +6,7 @@
  * lbl_80347CB0 has the host layout (midi +0x19D, midiSet +0x19E, midiDirtyFlags
  * +0x290, inpSurroundPanning +0x2DC). fn_80282390 is declared with the u16 result it
  * defines.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Returns the input's cached value (oldValue) while dirty bit 0x4 is clear; otherwise
  * clears the bit and recomputes and caches the value from the input's controller

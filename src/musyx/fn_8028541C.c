@@ -7,7 +7,7 @@
  * stores (config/retail_data.json), a heap block in MEM1, so it has a guest address
  * (guest.h). The host DSP (src/host/dsp.c) runs the list when the address
  * arrives, placing the other (u32)pointer addresses in it within MEM1.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Builds the frame's DSP command list, then mails its first part's size (0xBABExxxx)
  * and its address to the DSP, waiting for each mail to be read.

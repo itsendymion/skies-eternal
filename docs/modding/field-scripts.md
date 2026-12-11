@@ -15,9 +15,9 @@ commit them or share them.
 
 ## Getting the scripts, and playing them
 
-    skies-eternal --disc <disc> --font <font> --extract-scripts ~/skies-scripts
-    skies-eternal --disc <disc> --font <font> --verify-scripts ~/skies-scripts
-    skies-eternal --disc <disc> --font <font> --scripts ~/skies-scripts
+    skies-eternal --disc <disc> --extract-scripts ~/skies-scripts
+    skies-eternal --disc <disc> --verify-scripts ~/skies-scripts
+    skies-eternal --disc <disc> --scripts ~/skies-scripts
 
 `--extract-scripts` writes, next to the enemy and ship scripts, under `<dir>/retail`:
 

@@ -4,7 +4,7 @@
  * Retail views the voice through a pad struct with local_vars at +0xAC; the voice
  * comes from the synth voice array lbl_80347CB0, which has the host layout (local_vars
  * at +0x120).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Reads the first operand variable, takes the second from a variable or, for operation
  * 4, from the command's immediate; adds (0 and 4), subtracts (1), multiplies (2) or

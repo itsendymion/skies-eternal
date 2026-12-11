@@ -180,6 +180,18 @@ static void follow_as_seen(uint8_t *request) {
     float limit;
 
     memcpy(&camera_kind, field_camera_state, 2);
+    if (request[0] == 3 && camera_kind == 3) {
+        /* Kind 3 keeps its eye and look-at point at fixed offsets from a base (+0xAC) that
+         * trails the player by up to its limits (camera_follower_ease_toward), and its setup
+         * puts the base on the player: ask for the base (option 2, the anchor at +0x04, which
+         * camera_kind3_setup copies to it) and the eye's offset (0x10, +0x28) as they are. */
+        memcpy(&options, request + 2, 2);
+        options = (int16_t)(options | 2 | 0x10);
+        memcpy(request + 2, &options, 2);
+        memcpy(request + 0x04, field_camera_state + 0xAC, 12);
+        memcpy(request + 0x28, field_camera_state + 0x58, 12);
+        return;
+    }
     if (request[0] != 1 || camera_kind != 1) {
         return;
     }
@@ -495,6 +507,61 @@ void skies_load_where_saved_camera_request(uint8_t *request) {
     memcpy(last_request, request, CAMERA_REQUEST_SIZE);
     memcpy(last_snapshot, field_script_state + CAMERA_SNAPSHOT, CAMERA_SNAPSHOT_SIZE);
     have_last_request = 1;
+}
+
+#define WALK_IN_REACH 48.0f /* the longest walk-in a scene scripts is 40 units */
+#define UNSET 3.4028235e38f /* a script value given as "none" */
+#define GROUND 1.1754944e-38f /* a script height given as "the floor's" */
+
+static int near_spot(const float goal[3], const float spot[3]) {
+    float x = goal[0] == UNSET ? 0.0f : goal[0] - spot[0];
+    float z = goal[2] == UNSET ? 0.0f : goal[2] - spot[2];
+    if (goal[1] != UNSET && goal[1] != GROUND && spot[1] != UNSET && spot[1] != GROUND) {
+        float y = goal[1] - spot[1]; /* a lift or a drop ends elsewhere, though straight below */
+        if (y > WALK_IN_REACH || y < -WALK_IN_REACH) {
+            return 0;
+        }
+    }
+    return x * x + z * z <= WALK_IN_REACH * WALK_IN_REACH;
+}
+
+/*
+ * Called by script_actor_step before it runs a message a script command posted to the player.
+ * Scenes with no load branch of their own (Nasrad's market, route 13c, and some forty others)
+ * run on a load the branch of whoever comes through the door: place him in the doorway, fade
+ * in, walk him a few steps into the room (route_path_tag6, parse_route_object, load_route_path)
+ * or set his pose there again (post_object_tag04). He is on the saved spot by then, so the walk
+ * turned him, and took him back to the door from anywhere else in the room. Until he has
+ * control, such a move that ends within WALK_IN_REACH of the scene's own placement, or of the
+ * saved spot (some walk him on from where he stands), is dropped: returns 1 and the caller
+ * takes the message as done. Moves that end elsewhere are a scene's own staging and run.
+ */
+int skies_load_where_saved_skip_move(const void *actor, int kind, const uint8_t *message) {
+    float goal[3];
+
+    if (state != PLACED || !checked || actor != player_actor) {
+        return 0;
+    }
+    if (kind == 4) { /* a pose: position at +0x1C */
+        memcpy(goal, message + 0x1C, sizeof(goal));
+    } else if (kind == 6 || kind == 7 || kind == 0x21) { /* a path: count +0x1C, 0x30-byte points +0x20 (host pointer) */
+        const uint8_t *points;
+        uint32_t count;
+        memcpy(&count, message + 0x1C, sizeof(count));
+        memcpy(&points, message + 0x20, sizeof(points));
+        if (count == 0 || points == NULL) {
+            return 0;
+        }
+        memcpy(goal, points + (count - 1) * 0x30, sizeof(goal));
+    } else {
+        return 0;
+    }
+    if (!near_spot(goal, scene_values) && !near_spot(goal, position)) {
+        return 0;
+    }
+    skies_log(SKIES_LOG_INFO, MODULE, "load where saved: left out the scene's walk-in to (%.1f, %.1f, %.1f) (message %d)",
+              goal[0], goal[1], goal[2], kind);
+    return 1;
 }
 
 /* Called by fade_layer_set_mode, the last step of the scene's colour commands: while the

@@ -59,7 +59,7 @@ void party_status_give_member_icons(void);
  * Departure from the decomp: the menu root field_menu_root is a host task (task.h) whose slot 0, the holder of the
  * selection state, is at host +0x28, not raw +0x24. The screen table's state words
  * (+0x2F4 .. +0x320) are scalars at their retail offsets and stay as they are.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header) and Decision 0012.
  *
  * Dispatches the state word +0x2F8: 0 sets up the five element helpers and goes to 2;
@@ -190,7 +190,7 @@ int party_status_run_transitions(void)
  * through HOST(); a node and the menu root field_menu_root are host tasks (task.h), whose
  * slot 0 (the payload; the root's state holder) is at host +0x28, not raw +0x24. The
  * depth state word +0x350 stays a scalar at its retail offset.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Picks the payload record (+8) of node 6 + the state's +0x44 (0..4), places sprite
@@ -249,7 +249,7 @@ void party_status_place_state_markers(void)
  * the guest address at retail +0x10 + 4 * id, read through HOST() (the struct view put
  * the nodes at host +0x10, 8 bytes each); a node is a host task (task.h) whose payload is
  * slot 0 at host +0x28, as the entry view already declares it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Inputs 5/4 step the selection (+0x04, through menu_mask_next_enabled over the mask +0x0C, 0..7)
@@ -382,7 +382,7 @@ done:
 /*
  * Departure from the decomp: the menu root field_menu_root is a host task (task.h) whose slot 0, the holder
  * of the selection state, is at host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header) and Decision 0012.
  *
  * Builds the state's mask (+0x0C) from one bit per party member (the table's s8 count
@@ -426,7 +426,7 @@ void party_status_set_targets(void)
  * (the decomp read 8 bytes there); a node and the menu root field_menu_root are host tasks
  * (task.h), whose slot 0 (the payload; the root's state holder) is at host +0x28, not
  * raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Places each payload record (+8) with panel_record_start_two_axis then panel_record_set_animation_state style 0x0F: the
@@ -484,7 +484,7 @@ void party_status_place_rows(void)
  * struct view put the nodes at host +0x10, 8 bytes each); a node and the menu root
  * field_menu_root are host tasks (task.h), whose slot 0 (the payload; the root's state
  * holder) is at host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Animates each member row's payload record (+8): the selected one (the state's +0x04)
@@ -541,7 +541,7 @@ void party_status_animate_rows(void) {
  * guest addresses, read through HOST() (the decomp read 8 bytes there); a node and the
  * menu root field_menu_root are host tasks (task.h), whose slot 0 (the payload; the root's
  * state holder) is at host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Cursor variant of party_status_place_rows: places the menu rows, selection and column markers at
@@ -611,7 +611,7 @@ void party_status_place_rows_cursor(void)
  * node `id` is the guest address at retail +0x10 + 4 * id, read through HOST() (the
  * struct view put the nodes at host +0x10, 8 bytes each); a node is a host task
  * (task.h), whose payload is slot 0 at host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Resets each member row's payload record (+8) (panel_record_reset_to_lower) and sets both its endpoint
@@ -677,7 +677,7 @@ void party_status_reset_rows(void)
  * the guest address at retail +0x10 + 4 * id, read through HOST() (the struct view put
  * the nodes at host +0x10, 8 bytes each); a node is a host task (task.h), whose payload
  * is slot 0 at host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * After field_menu_release_node_boxes_and_modes, sets the payload mode (+0x00) to 1 for each member row and its five
@@ -719,7 +719,7 @@ void party_status_switch_nodes_on(void)
  * payload is slot 0 at host +0x28, not raw +0x24. The payload keeps its retail layout:
  * its draw state's first layer word array (+0x94) is a guest address, and its words
  * hold the guest addresses of sprite groups (sprite_file_find_group returns a host pointer).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * For each of the table's s8 count +0x0C members, picks sprite group 0x2B .. 0x30 by the

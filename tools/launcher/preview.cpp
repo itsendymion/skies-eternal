@@ -148,9 +148,11 @@ public:
       *good = true;
       return "Aboard: Skies of Arcadia Legends (USA), GEAE8P.";
     }
-    if (id == "font" && !settings.get(option).empty()) {
+    if (id == "font") {
       *good = true;
-      return "Found in Dolphin's GC folder.";
+      return settings.get(option).empty() || settings.get("font.use") == "off"
+                 ? "Using the built-in font, a free look-alike from Dolphin. Nothing to do here."
+                 : "Found in Dolphin's GC folder.";
     }
     return "";
   }

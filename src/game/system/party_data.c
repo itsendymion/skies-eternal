@@ -451,7 +451,7 @@ void party_store_reset(PartyStoreResetState *state) {
  * growth_tables then points at, so its multi-byte entries arrive in disc byte order.
  * They are converted to host order once, right after the copy. Unconverted, the
  * battle results showed "Next" as 67108859 (0x04000000 - 5) and no level was reached.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * plan section 5.3 ("Byte order of disc data").
  *
  * Layout, from its readers:
@@ -1013,7 +1013,7 @@ void inventory_query_equipment(Result *result) {
  * the row's entry word +0x0C holds the guest address of item_data_row's item record
  * (retail data), which the decomp's u32 prototype cut from the host pointer, and +0x10
  * the guest address of the description text that item_description_text returns.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Walks `count` 4-byte inventory entries, keeps the ids the owner can equip
@@ -1188,7 +1188,7 @@ void inventory_query_items(Result *result) {
  * host +0x18 and the rows to a 0x20 stride. The item texts are entries of
  * item_descriptions, which the host lays out as 8-byte pointers (config/retail_data.json),
  * read by element; item_description_text returns the text's guest address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md)
+ * Port rule: preserve retail ABI and data assumptions
  * and "Recovered 2026-09-27 (batch 11)" (inventory_query_page_count: this builder writes the page
  * count); Decision 0008 and Decision 0012.
  *
@@ -1308,7 +1308,7 @@ void inventory_query_item_rows(ItemList *list, Holding *items, int count, int ca
  * 0x18 bytes, overflowing the buffers and sorting misaligned rows. The texts are
  * entries of magic_descriptions, which the host lays out as 8-byte pointers
  * (config/retail_data.json), read by element. The fill stops at six rows.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md)
+ * Port rule: preserve retail ABI and data assumptions
  * and "Retail bugs the port must handle" (inventory_query_arts fills results without a six-slot
  * bound); Decision 0008 and Decision 0012.
  *
@@ -1425,7 +1425,7 @@ s32 inventory_query_compare_priority(EffectTargetPriority *arg0, EffectTargetPri
  * pointer made the rows 0x18 bytes, overflowing the buffers. The texts are entries of
  * magic_descriptions, which the host lays out as 8-byte pointers (config/retail_data.json),
  * read by element.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Clears the six rows, then lists the member's special arts (0x24..0x3B for category 0,
@@ -2687,7 +2687,7 @@ s32 item_base_price(s32 arg0) {
  * and returns the text's guest address, the 32-bit word the menu query rows hold at
  * +0x10 (inventory_query_equipment_rows, inventory_query_item_rows) and that callers hand to field_menu_set_help_text through HOST().
  * item_category is declared with its definition's s16 parameter.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Returns 0 for id -1; otherwise selects the table by the id's category (item_category)

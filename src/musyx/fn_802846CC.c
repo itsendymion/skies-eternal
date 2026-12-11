@@ -2,7 +2,7 @@
  * Override for src/matching/fn_802846CC.c (MusyX aramSyncTransferQueue): waits for
  * the transfers' callbacks, delivering interrupts as it spins. Retail spins on the
  * low-priority queue's count at byte 0x281, a 32-bit layout. See musyx_aram.h.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * A poll delivers every queued callback, so a poll that runs none means interrupts
  * are disabled here. Retail would spin forever; the host stops with the reason.

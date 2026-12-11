@@ -361,7 +361,7 @@ extern void fade_set_black_now(void);
 extern void *file_load_whole(const char *path);
 extern void sprite_group_draw_quads_state2_default(TextObjectDrawObject *object, s32 arg1, u32 arg2, u32 flags, f32 value0, f32 value1, f32 value2, f32 value3);
 extern void sprite_group_emit_menu_fourth(TextObjectDrawObject *object, s32 depth, u32 arg2, f32 value0, f32 value1, f32 value2, f32 value3);
-extern void sprite_group_emit_to_ring_logo(TextObjectDrawObject *object, f32 value0, f32 value1, f32 value2, f32 value3, s32 arg1, u32 mode, f32 value4, f32 value5, void *resource);
+extern void sprite_group_emit_to_ring_logo(TextObjectDrawObject *object, s32 arg1, u32 mode, f32 value0, f32 value1, f32 value2, f32 value3, f32 value4, f32 value5, void *resource);
 extern void menu_sprite_model_release(void);
 extern void menu_sprite_model_load(void);
 extern void *sprite_file_find_group(void *table, s32 index);
@@ -372,7 +372,7 @@ extern void sprite_draw_flat_shape(SpriteLineRecord *quad);
 extern void sprite_group_draw_marker(SpriteGroup *object, f32 depth, f32 scale, f32 alpha);
 extern void sprite_forward_to_80291424(void);
 extern int sprite_select_loaded_texture_list(void *resource, int mode);
-extern void sprite_group_draw_temporary(f32 value_1, f32 value_2, f32 value_3, void *arg0, s16 field_04, s16 field_06, f32 value_4, s32 arg3, s32 arg4, void *arg5);
+extern void sprite_group_draw_temporary(void *arg0, s16 field_04, s16 field_06, s32 arg3, s32 arg4, void *arg5, f32 value_1, f32 value_2, f32 value_3, f32 value_4);
 extern void sprite_group_forward_marker_draw(TextObjectDrawObject *object, s32 arg1, u32 arg2, u32 arg3, void *resource, f32 value0, f32 value1, f32 value2, f32 value3);
 extern void stepped_values_advance_four(void *descriptor);
 extern void stepped_values_start_four(void *record, u32 duration, s32 delay, f32 start_x, f32 start_y, f32 start_z, f32 start_w, f32 end_x, f32 end_y, f32 end_z, f32 end_w);
@@ -567,7 +567,7 @@ s32 worldmap_cell_state_at(u8 *table, s32 route, f32 x, f32 y)
  * +0xDF8 past the block. The stage model file worldmap_screen_model (model_load_with_textures) keeps its
  * retail layout with guest addresses too (model_data.h), so its records word (+0x04)
  * and the first record's texture list (+0x20) are read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * States 0/0xFE initialise the screen (worldmap_screen_init), start the fades, open the stage
@@ -707,7 +707,7 @@ void worldmap_screen_task(void)
  * file pointer worldmap_screen_model (worldmap_screen_task, read by text_object_draw) is declared a pointer,
  * where the decomp declared it `int`: its store of 0 cleared only the low 4 of the
  * pointer's 8 host bytes, leaving a stale file's high half non-null.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Creates the task (task_create_after_parent, callback worldmap_screen_task) under task_layer0, gives it a
  * cleared 0xDFC-byte state in slot 0, clears its state byte, publishes the state in
@@ -742,7 +742,7 @@ void worldmap_screen_state_create(void) {
  * (+0x48), the archive (+0xDEC) and the three sprite resources (+0xDF0..+0xDF8), are
  * guest addresses (guest.h); the host views had moved them and the words after them,
  * and put +0xDF8 past the block.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Resolves the hovered route, steps the five fade tweens, draws the tile grid from
@@ -759,7 +759,7 @@ static inline f32 fn_800EDFA8_draw_tiles(f32 depth)
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 10; j++) {
             object = sprite_file_find_group(HOST((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->tile_data_DF0), 0);
-            depth = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0xA000, object, 0, -1, (f32)(j * 64), (f32)(i * 64), depth, 1.0f, 1.0f);
+            depth = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)((f32)(j * 64), (f32)(i * 64), depth, 1.0f, 1.0f, 0xA000, object, 0, -1);
         }
     }
     return depth;
@@ -784,17 +784,17 @@ void worldmap_screen_draw(void)
     }
     depth = fn_800EDFA8_draw_tiles(-10000.0f);
     object = sprite_file_find_group(HOST((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fade_data_DF8), 0);
-    ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x2003, object, 0, -1, 0.0f, 0.0f, -8000.0f, 1.0f, 1.0f);
+    ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(0.0f, 0.0f, -8000.0f, 1.0f, 1.0f, 0x2003, object, 0, -1);
     if (route_camera_marker_grid_draw() != 0) {
         object = sprite_file_find_group(HOST((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->icon_data_DF4), 0);
-        depth = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(1, object, 0, -1, 0.0f, 0.0f, -4000.0f, 1.0f, 1.0f);
+        depth = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(0.0f, 0.0f, -4000.0f, 1.0f, 1.0f, 1, object, 0, -1);
         object = sprite_file_find_group(HOST((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fade_data_DF8), 1);
-        ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(2, object, 0, -1, 0.0f, 0.0f, depth, 1.0f, 1.0f);
+        ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(0.0f, 0.0f, depth, 1.0f, 1.0f, 2, object, 0, -1);
         map_screen_icon_column_draw();
         object = sprite_file_find_group(HOST((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fade_data_DF8), 0x22);
-        depth = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(3, object, 2, -1, 0.0f, 0.0f, -2000.0f, 1.0f, 1.0f);
+        depth = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(0.0f, 0.0f, -2000.0f, 1.0f, 1.0f, 3, object, 2, -1);
         object = sprite_file_find_group(HOST((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->icon_data_DF4), 1);
-        ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(1, object, 0, -1, 0.0f, 0.0f, depth, 1.0f, 1.0f);
+        ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(0.0f, 0.0f, depth, 1.0f, 1.0f, 1, object, 0, -1);
         route_marker_draw_coordinator();
         selected = worldmap_hotspot_hit_test((f32)(*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->x_0C, (f32)(*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->y_10);
         if (selected != -1) {
@@ -806,12 +806,12 @@ void worldmap_screen_draw(void)
         x = (f32)((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->x_0C - 0x23);
         y = (f32)((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->y_10 - 0x1D);
         object = sprite_file_find_group(HOST((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fade_data_DF8), 0x26);
-        cursor_depth = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x8002, object, 0, -1, x, y, -100.0f, 1.0f, 1.0f);
+        cursor_depth = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(x, y, -100.0f, 1.0f, 1.0f, 0x8002, object, 0, -1);
         x += 15.0f;
         y += 9.0f;
         alpha = (*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fades_C5C[0].alpha_34;
         object = sprite_file_find_group(HOST((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fade_data_DF8), 0x25);
-        ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x8002, object, 0, -1, x, y, cursor_depth, 1.0f, alpha);
+        ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(x, y, cursor_depth, 1.0f, alpha, 0x8002, object, 0, -1);
         box_alpha = (*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fades_C5C[2].alpha_34;
         text_alpha = (*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->fades_C5C[3].alpha_34;
         switch ((*(WorldmapScreenDrawMap * *)&worldmap_screen_state)->mode_2C) {
@@ -876,7 +876,7 @@ s32 worldmap_cursor_move_by_stick(void) {
  * (+0x48), the archive (+0xDEC) and the three sprite resources (+0xDF0..+0xDF8), are
  * guest addresses (guest.h); the host views had moved them and the words after them,
  * and put +0xDF8 past the block.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Here the selected stage record (+0x44) is copied from the host table worldmap_screen_stage_records
@@ -1640,7 +1640,7 @@ void map_screen_location_label(s32 index)
  * and the first record's texture list (+0x20) are read through HOST(); the decomp's
  * view read 8 bytes at host +0x08 and 4 at +0x20. The group and that texture list go to
  * sprite_group_draw_temporary as pointers, not s32 words.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws the field route map overlay: route markers and their labels, the extra
@@ -1689,12 +1689,12 @@ void route_marker_draw_coordinator(void)
         if (state->active_314[i] == 1) {
             x = worldmap_screen_marker_positions[state->route_00 - 1][i].frame;
             y = worldmap_screen_marker_positions[state->route_00 - 1][i].value_04;
-            route_depth = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x8002, sprite_file_find_group(HOST(state->table_DF8), marker_ids[i]), 0, -1,
-                                      x, y, route_depth, 1.0f, 1.0f);
+            route_depth = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(x, y, route_depth, 1.0f,
+                                      1.0f, 0x8002, sprite_file_find_group(HOST(state->table_DF8), marker_ids[i]), 0, -1);
             x = (*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->marks_334[i].frame;
             y = (*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->marks_334[i].value_04 - 16.0f;
-            depth = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x8002, sprite_file_find_group(HOST((*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->table_DF8), 0x27), 0, -1, x, y,
-                                depth, 1.0f, 1.0f);
+            depth = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(x, y, depth, 1.0f, 1.0f, 0x8002,
+                                sprite_file_find_group(HOST((*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->table_DF8), 0x27), 0, -1);
         }
     }
 
@@ -1702,8 +1702,8 @@ void route_marker_draw_coordinator(void)
     /* x and y keep the last active marker's position; with no active marker
        they are unassigned. */
     for (i = 0; i < (*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->count_14; i++) {
-        total = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(2, sprite_file_find_group(HOST((*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->table_DF8), extra_ids[i]), 0, -1, x, y,
-                            total, 1.0f, 1.0f);
+        total = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(x, y, total, 1.0f, 1.0f, 2,
+                            sprite_file_find_group(HOST((*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->table_DF8), extra_ids[i]), 0, -1);
     }
 
     state = (*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state);
@@ -1714,17 +1714,17 @@ void route_marker_draw_coordinator(void)
         worldmap_sprite_rotation = (f32)(0xFFFF - (*(FieldActor * *)&player_actor)->angle_u32 % 0xFFFF);
         object->x_14 = px - 12.0f;
         object->y_18 = py - 32.0f;
-        sprite_group_draw_temporary(total, worldmap_sprite_rotation, 1.0f, object, (s16)(object->width_0C / 2),
-                    (s16)object->height_10, (*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->scale_CE0, 0, 0,
-                    MODEL_TEXTURES_800EFAF4((*(ResourceOwner * *)&worldmap_screen_model)));
+        sprite_group_draw_temporary(object, (s16)(object->width_0C / 2), (s16)object->height_10, 0, 0,
+                    MODEL_TEXTURES_800EFAF4((*(ResourceOwner * *)&worldmap_screen_model)), total, worldmap_sprite_rotation, 1.0f,
+                    (*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->scale_CE0);
         total += 0.05f * (f32)object->count_08;
-        z = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x8002, sprite_file_find_group(HOST((*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->table_DF8), 0x43), 0, -1, px, py, total,
-                        1.0f, 1.0f);
+        z = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(px, py, total, 1.0f, 1.0f, 0x8002, sprite_file_find_group(HOST((*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->table_DF8), 0x43),
+                        0, -1);
     } else {
-        total = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x8002, sprite_file_find_group(HOST(state->table_DF8), 0x43), 0, -1, 513.0f, 287.0f,
-                            total, 1.0f, 1.0f);
-        z = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(2, sprite_file_find_group(HOST((*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->table_DF8), 0x28), 0, -1, px, py, total, 1.0f,
-                        1.0f);
+        total = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(513.0f, 287.0f, total, 1.0f, 1.0f, 0x8002,
+                            sprite_file_find_group(HOST(state->table_DF8), 0x43), 0, -1);
+        z = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(px, py, total, 1.0f, 1.0f, 2, sprite_file_find_group(HOST((*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state)->table_DF8), 0x28), 0,
+                        -1);
     }
 
     state = (*(RouteMarkerDrawCoordinatorState * *)&worldmap_screen_state);
@@ -1759,8 +1759,8 @@ void route_marker_draw_coordinator(void)
         break;
     }
     if (draw == 1) {
-        z = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0xC002, sprite_file_find_group(HOST(state->table_DF8), 0x23), 0, -1, (f32)state->x_24,
-                        (f32)state->y_28, z, 1.0f, 1.0f);
+        z = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)((f32)state->x_24, (f32)state->y_28, z, 1.0f, 1.0f,
+                        0xC002, sprite_file_find_group(HOST(state->table_DF8), 0x23), 0, -1);
     }
 
     marker = ((u8 *)&lbl_802E725C);
@@ -1770,7 +1770,7 @@ void route_marker_draw_coordinator(void)
         cx += 8.0f;
         cy += 8.0f;
     }
-    z = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x8004, marker, 0, -1, cx, cy, z, 1.0f, 1.0f);
+    z = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(cx, cy, z, 1.0f, 1.0f, 0x8004, marker, 0, -1);
     marker = ((u8 *)&lbl_802E72AC);
     cx = 492.0f;
     cy = 324.0f;
@@ -1778,7 +1778,7 @@ void route_marker_draw_coordinator(void)
         cx += 8.0f;
         cy += 8.0f;
     }
-    z = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x8004, marker, 0, -1, cx, cy, z, 1.0f, 1.0f);
+    z = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(cx, cy, z, 1.0f, 1.0f, 0x8004, marker, 0, -1);
     worldmap_sprite_rotation = (f32)(0xFFFF - (s32)(*(FieldActor * *)&player_actor)->angle_u32 % 0xFFFF);
     marker = ((u8 *)&lbl_802E72FC);
     cx = 548.0f;
@@ -1787,7 +1787,7 @@ void route_marker_draw_coordinator(void)
         cx += 8.0f;
         cy += 8.0f;
     }
-    z = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0xC004, marker, 0, -1, cx, cy, z, 1.0f, 1.0f);
+    z = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(cx, cy, z, 1.0f, 1.0f, 0xC004, marker, 0, -1);
     marker = ((u8 *)&lbl_802E734C);
     cx = 543.0f;
     cy = 340.0f;
@@ -1795,7 +1795,7 @@ void route_marker_draw_coordinator(void)
         cx += 8.0f;
         cy += 8.0f;
     }
-    z = ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0xC004, marker, 0, -1, cx, cy, z, 1.0f, 1.0f);
+    z = ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(cx, cy, z, 1.0f, 1.0f, 0xC004, marker, 0, -1);
     marker = ((u8 *)&lbl_802E739C);
     cx = 547.0f;
     cy = 379.0f;
@@ -1803,7 +1803,7 @@ void route_marker_draw_coordinator(void)
         cx += 8.0f;
         cy += 8.0f;
     }
-    ((f32 (*)(u16, void *, u32, u32, f32, f32, f32, f32, f32))text_object_draw)(0x8004, marker, 0, -1, cx, cy, z, 1.0f, 1.0f);
+    ((f32 (*)(f32, f32, f32, f32, f32, u16, void *, u32, u32))text_object_draw)(cx, cy, z, 1.0f, 1.0f, 0x8004, marker, 0, -1);
 }
 
 /* --- 0x800F0200: map screen icon column draw --- */
@@ -1816,7 +1816,7 @@ void route_marker_draw_coordinator(void)
  * (+0x48), the archive (+0xDEC) and the three sprite resources (+0xDF0..+0xDF8), are
  * guest addresses (guest.h); the host views had moved them and the words after them,
  * and put +0xDF8 past the block.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws the icon column: three fixed icons, the selected row's icon with its slide
@@ -1871,7 +1871,7 @@ s32 map_screen_icon_column_draw(void)
  * them, and put +0xDF8 past the block. The stage model file worldmap_screen_model (worldmap_screen_task)
  * keeps its retail layout with guest addresses too (model_data.h), so its records word
  * (+0x04) and the first record's texture list (+0x20) are read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws the 21 route markers of lbl_802B1E2C from the sprite resource at +0xDF8, by
@@ -1957,7 +1957,7 @@ s32 route_camera_marker_grid_draw(void) {
  * sprite group in retail layout (sprite.h), so its entry list (+0x04) is a guest address
  * too, read through HOST(); the decomp's view read it as 8 bytes at host +0x08 and
  * moved the count and origin.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * With flag 0x8000 stores x, y as the group's origin; with a mode other than
@@ -2015,12 +2015,12 @@ f32 text_object_draw(f32 x, f32 y, f32 left, f32 width, f32 height, int flags_wi
         break;
     case 4:
         if ((*(ResourceOwner * *)&worldmap_screen_slot_model) != 0) {
-            sprite_group_emit_to_ring_logo(object, 1.0f, 1.0f, left, scale, 0, style, width, height,
+            sprite_group_emit_to_ring_logo(object, 0, style, 1.0f, 1.0f, left, scale, width, height,
                         MODEL_TEXTURES_800F0860((*(ResourceOwner * *)&worldmap_screen_slot_model)));
         }
         break;
     default:
-        sprite_group_emit_to_ring_logo(object, 1.0f, 1.0f, left, scale, 0, style, width, height,
+        sprite_group_emit_to_ring_logo(object, 0, style, 1.0f, 1.0f, left, scale, width, height,
                     MODEL_TEXTURES_800F0860((*(ResourceOwner * *)&worldmap_screen_model)));
         break;
     }

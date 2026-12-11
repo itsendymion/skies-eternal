@@ -201,7 +201,7 @@ extern s32 actor_poll_sync_record(FieldActor *route);
 extern RoutePathParticlesSpawnTask *route_actor_task_spawn(void *owner, void (*callback)(void *));
 extern void rotation_length_vector(Vec3f *dst, Vec3f *rotation, f32 scale);
 extern void rotation_turn_fixed_vector(void *arg0, void *arg1);
-extern void route_path_sample(Vec3f *, Vec3f *, Vec3f *, RouteData *, f32);
+extern void route_path_sample(Vec3f *, Vec3f *, Vec3f *, f32, RouteData *);
 extern void route_path_place_objects(void *arg0, void *arg1);
 extern void route_path_set_steps(void *arg0, f32 arg1);
 extern void route_path_fill_rotations(void *path, void *points, s32 count);
@@ -282,7 +282,7 @@ void route_path_particles_spawn(void *owner, RoutePathParticlesSpawnObject *obje
  * so the override puts +0x268's first word (a guest address) into the old list's
  * first word for the call and restores it after: +0x100 keeps naming a list whose
  * two words are the pair retail builds. The game thread is the only reader.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Does nothing with flag 1. Otherwise flag 4 derives the keyframe deltas
@@ -350,7 +350,7 @@ void route_path_update(RouteOwner *route) {
  * The packet comes from the object's parameter commands, which are in host order by
  * words (model_data.c), so its bytes and halfwords are declared where a word's
  * conversion puts them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Its 8- and 16-bit parameters are taken as int and narrowed on entry, as the PowerPC
@@ -418,7 +418,7 @@ s32 route_actor_setup_route(RouteActorSetupRouteRouteOwner *owner, RoutePacket *
  * model_data.h) does too. The decomp read the slots as 8-byte pointers and stored
  * the entry's address truncated to a u32; the override stores its guest address.
  * The task's state byte stays at +0x19 (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Looks up packet 3 in the record's parameters (command_record_find_key, with more than eight
@@ -487,7 +487,7 @@ void route_sequence_match_packet(void *arg0, void *arg1) {
  * model_data.h) does too. The decomp read the slots as 8-byte pointers and stored the
  * entries' addresses truncated to a u32; the override stores their guest addresses.
  * The task's state byte stays at +0x19 (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * With a kind-2 packet matching the current point list and a kind-5 packet, copies
@@ -577,7 +577,7 @@ void route_sequence_snap_points(void *arg0, void *arg1) {
  * The curve packet of kind 4 is in host order by words (model_data.c, the object's
  * parameter commands): its s16 point count is read at host +2, and route_path_build_from_curve_record gets
  * a copy with the first word's halfwords back in retail order.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Its 8- and 16-bit parameters are taken as int and narrowed on entry, as the PowerPC
@@ -687,7 +687,7 @@ s32 route_actor_message_handler(RouteActorMessageHandlerObject *object, int kind
  * actor (a 0x270-byte payload) keeps its retail layout, so its field record slot
  * (+0x1C8) is a guest address (guest.h), and so is the record's parameter list
  * (+0x10, model_data.h), read through HOST() instead of as 8-byte pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Walks the packets at +0x24 of the record's parameters (more than eight words) and
@@ -750,7 +750,7 @@ s32 route_setup_packets_dispatch(void *owner) {
  * Departure from the decomp: the actor (a 0x270-byte payload) keeps its retail layout, so its path slot
  * (+0x25C) holds a guest address (guest.h): the old path is freed through HOST() and
  * the new one stored with GUEST(), where the decomp wrote 8 bytes over +0x25C/+0x260.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Builds a three-point path along the actor's heading (rotation +0x44, ten units
@@ -819,7 +819,7 @@ void route_path_install_default(void *owner) {
  * the old list's first word for the call and restores it after: +0x100 keeps naming
  * a list whose two words are the pair retail builds. The task's parent (+0x08) and
  * slot 0 (host +0x28) are where the host header (task.h) has them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Ends when the parent is being killed. State 0 randomises the speed and spread,
@@ -893,7 +893,7 @@ void route_path_particle(RouteTask *task) {
             u32 *old;
             u32 saved;
             route_path_sample(&route->offset, (Vec3f *)((u8 *)route + 0x50),
-                        (Vec3f *)((u8 *)route + 0x1C), path, route->speed_24C);
+                        (Vec3f *)((u8 *)route + 0x1C), route->speed_24C, path);
             route->offset.x += route->velocity.x;
             route->offset.y += route->velocity.y;
             route->offset.z += route->velocity.z;

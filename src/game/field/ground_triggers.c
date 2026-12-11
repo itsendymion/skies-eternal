@@ -290,7 +290,7 @@ void field_spray_child(FieldSprayChildTask *task);
  * record (+0x1C8, read through HOST()) slots hold guest addresses (guest.h), as does
  * the record's parameter list (+0x10, model_data.h). The decomp's `void *` at +0x1B8
  * moved every later field by four bytes and its record reads took 8 bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Sets the task to state 5, takes a collision state for the record's key and, for a
@@ -377,7 +377,7 @@ void ground_trigger_setup(GroundTriggerSetupState *state, GroundTriggerSetupOwne
  * guest address (guest.h), read through HOST(). The decomp's `void *` there moved
  * every later field by four bytes. The unused task word the decomp declared past
  * slot 0 (+0x1C8) is dropped.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * States 0, 1 and 0xFE wait for the player and player_ship_placed, then set up the actor
@@ -521,7 +521,7 @@ static const f32 lbl_8034B5C8 = 3.0517578125e-05f;
  * model_data.h) and the player actor's (player_actor) collision slot (+0x1B8). The
  * child's payload (field_spray_child's, 0x5C retail bytes) keeps the host view the decomp
  * declares and holds the host pointers; the collision node keeps the decomp's view.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Does nothing without the player. State 0 registers the owner's textures and falls
@@ -679,7 +679,7 @@ void field_spray_task(Task *task)
  * pads to 0x38, so it read the velocity from +0x40 and the lifetime from +0x60, 4
  * bytes past what the creator wrote. Here the fields after the draw record sit where
  * the creator puts them; the draw record keeps model_draw_posed_lit's view (host +0x08).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * Ends with its parent (parent flag 0x40). State 0 adds the velocity and spin to the

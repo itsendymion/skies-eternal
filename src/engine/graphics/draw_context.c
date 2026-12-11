@@ -244,7 +244,7 @@ int draw_context_push(const DrawContext *source) {
  * Departure from the decomp: the record is a pointer. Retail declares the parameter int (its
  * only caller, field_mode_init, passes field_draw_context as a pointer), which truncates it on a
  * 64-bit host. Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md).
+ * the development notes).
  */
 
 void draw_context_init_mode1(void *record)

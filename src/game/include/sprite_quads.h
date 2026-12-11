@@ -3,7 +3,7 @@
  * sprite_group_draw_quads_default, sprite_group_draw_quads_state_default and sprite_group_draw_quads_state2_default pass the capture texture list default_texture_list).
  * Each draws every entry of a sprite group as one textured quad, straight to GX
  * (primitive_textured_strip_2d), with the texture bound through the list. porting rules: "ABI and data
- * assumptions to preserve now" (see docs/override-changes.md); Decision 0008.
+ * assumptions to preserve now"; Decision 0008.
  *
  * - The group is a sprite group in retail layout (sprite.h): its texture records
  *   (+0x00) and entries (+0x04) are guest addresses. The decomp's view declared them

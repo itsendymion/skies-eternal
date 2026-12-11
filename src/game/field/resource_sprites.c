@@ -89,7 +89,7 @@ extern SailingPanelSlideStepNode *altitude_panel_node;
 
 extern f64 __fabs(f64 value);
 extern s32 interpolation_step_two_axis(f32 *interpolation);
-extern void interpolation_target_set_six(f32 x, f32 y, f32 *interpolation);
+extern void interpolation_target_set_six(f32 *interpolation, f32 x, f32 y);
 extern void altitude_panel_draw(void);
 extern void altitude_panel_request_close(void);
 extern void altitude_panel_create_task(int value);
@@ -97,7 +97,7 @@ extern void camera_angle_panel_request_close(void);
 extern void camera_angle_panel_create_task(int value);
 extern void sailing_panel_request_close(void);
 extern void sailing_panel_create_task(int value);
-extern void sprite_group_emit_to_ring_logo(void*, f32, f32, f32, f32, u32, u32, f32, f32, void*);
+extern void sprite_group_emit_to_ring_logo(void*, u32, u32, f32, f32, f32, f32, f32, f32, void*);
 extern ResourceSlotLoadModelResource *model_load_with_textures(char *name);
 extern void arena_free_list0_clone(void *resource);
 extern void texture_cache_release_list(void *resource, int mode);
@@ -122,7 +122,7 @@ s32 sailing_panel_slide_step(s32 result);
  * with guest addresses (model_data.h), so its records word (+0x04) and the first
  * record's texture list (+0x20) are read through HOST(); the decomp's views read 8
  * bytes at host +0x08 and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws the record's list through sprite_group_emit_to_ring_logo at scale 1.0 with the record's
@@ -139,12 +139,12 @@ void sprite_group_draw_slot3(SpriteGroupDrawSlot3UnkArg* arg) {
 
     sprite_group_emit_to_ring_logo(
         arg->list,
+        arg->flags,
+        arg->mode,
         zero,
         zero,
         arg->field04,
         arg->field08,
-        arg->flags,
-        arg->mode,
         arg->field14,
         arg->field18,
         HOST(draw->field20));
@@ -157,7 +157,7 @@ void sprite_group_draw_slot3(SpriteGroupDrawSlot3UnkArg* arg) {
  * with guest addresses (model_data.h), so its records word (+0x04) and the first
  * record's texture list (+0x20) are read through HOST(); the decomp's views read 8
  * bytes at host +0x08 and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws the record's list through sprite_group_emit_to_ring_logo at scale 1.0 with the record's
@@ -174,12 +174,12 @@ void sprite_group_draw_slot2(SpriteGroupDrawSlot3UnkArg* arg) {
 
     sprite_group_emit_to_ring_logo(
         arg->list,
+        arg->flags,
+        arg->mode,
         zero,
         zero,
         arg->field04,
         arg->field08,
-        arg->flags,
-        arg->mode,
         arg->field14,
         arg->field18,
         HOST(draw->field20));
@@ -192,7 +192,7 @@ void sprite_group_draw_slot2(SpriteGroupDrawSlot3UnkArg* arg) {
  * with guest addresses (model_data.h), so its records word (+0x04) and the first
  * record's texture list (+0x20) are read through HOST(); the decomp's views read 8
  * bytes at host +0x08 and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws the record's list through sprite_group_emit_to_ring_logo at scale 1.0 with the record's
@@ -215,12 +215,12 @@ void sprite_group_draw_slot1(SpriteGroupDrawSlot3UnkArg* arg) {
 
     sprite_group_emit_to_ring_logo(
         arg->list,
+        arg->flags,
+        arg->mode,
         zero,
         zero,
         arg->field04,
         arg->field08,
-        arg->flags,
-        arg->mode,
         arg->field14,
         arg->field18,
         HOST(draw->field20));
@@ -233,7 +233,7 @@ void sprite_group_draw_slot1(SpriteGroupDrawSlot3UnkArg* arg) {
  * with guest addresses (model_data.h), so its records word (+0x04) and the first
  * record's texture list (+0x20) are read through HOST(); the decomp's views read 8
  * bytes at host +0x08 and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws the record's list through sprite_group_emit_to_ring_logo at scale 1.0 with the record's
@@ -255,12 +255,12 @@ void sprite_group_draw_slot0(SpriteGroupDrawSlot3UnkArg* arg) {
 
     sprite_group_emit_to_ring_logo(
         arg->list,
+        arg->flags,
+        arg->mode,
         zero,
         zero,
         arg->field04,
         arg->field08,
-        arg->flags,
-        arg->mode,
         arg->field14,
         arg->field18,
         HOST(draw->field20));
@@ -385,7 +385,7 @@ void sailing_panels_load_model_for_ship(void) {
  * with guest addresses (model_data.h), so their records word (+0x04) and the first
  * record's texture list (+0x20) are read through HOST(); the decomp's view read 8
  * bytes at host +0x08 and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For resource_slot0, resource_slot1, resource_slot2 and resource_slot3 in turn, a loaded file
@@ -431,7 +431,7 @@ void resource_slots_release_models(void) {
  * addresses (model_data.h), so its records word (+0x04) and the first record's texture
  * list (+0x20) are read through HOST(); the decomp's view read 8 bytes at host +0x08
  * and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Formats the name lbl_802B4360 with the mode (2 for mode 3); modes 0-3 load it into
@@ -504,7 +504,7 @@ s32 sailing_panel_slide_step(s32 result)
             altitude_panel_node->state_24->values_04[1] = 0.0f;
         }
         if (altitude_panel_node != 0) {
-            interpolation_target_set_six(0.0f, 0.0f, altitude_panel_node->state_24->values_04);
+            interpolation_target_set_six(altitude_panel_node->state_24->values_04, 0.0f, 0.0f);
         }
         if (altitude_panel_node != 0) {
             altitude_panel_node->state_24->kind_02 = 6;
@@ -519,7 +519,7 @@ s32 sailing_panel_slide_step(s32 result)
             altitude_panel_node->state_24->values_04[1] = 0.0f;
         }
         if (altitude_panel_node != 0) {
-            interpolation_target_set_six(-60.0f, 0.0f, altitude_panel_node->state_24->values_04);
+            interpolation_target_set_six(altitude_panel_node->state_24->values_04, -60.0f, 0.0f);
         }
         if (altitude_panel_node != 0) {
             altitude_panel_node->state_24->kind_02 = 6;

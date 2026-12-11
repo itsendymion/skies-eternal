@@ -5,7 +5,7 @@
  * field `void *`, which makes an entry 0x28 bytes on a 64-bit host; the field holds
  * the sample's ARAM address, so it is a u32 here and entries keep their disc size.
  * Passes the ARAM address on as the pointer-typed value fn_80284340 takes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Its 8- and 16-bit parameters are taken as int and narrowed on entry, as the PowerPC
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).

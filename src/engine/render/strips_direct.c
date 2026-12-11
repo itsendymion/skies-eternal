@@ -51,7 +51,7 @@ extern void fn_8024CD94(u32 attribute, u32 type);
 extern void fn_8024D25C(void);
 extern void fn_8024D294(u32 format, u32 attribute, int count, u32 type, u8 fraction);
 extern void fn_8024DA00(s32 attr, const void *base, u8 stride);
-extern void fn_8024E478(u8 primitive, u8 format, u16 count);
+extern void fn_8024E478(int primitive, int format, u16 count);
 extern void fn_8024E6DC(s32 mode);
 extern void vertex_desc_set_position(u32);
 extern void vertex_desc_set_position_colour(u32 first, u32 second);

@@ -165,9 +165,12 @@ A save made with the option on records, besides the pose retail records, the gro
 player stood on (the mesh his ground probe is on, which picks the light area and the
 objects drawn) and the camera, colour, lights and ship map, in image bytes retail never
 writes or reads (+0x1700 and +0x1720 on; decision 0033). A follow camera (the kind that
-turns behind the player as he walks, as on Crescent Isle) is saved at the angle it has, not
-the one its scene first gave it. The file stays a retail save:
-retail, Dolphin and the port without the option load it as an ordinary save.
+turns behind the player as he walks, as on Crescent Isle) is saved at the angle it has,
+not the one its scene first gave it. A camera that trails him (Nasrad's market) is saved
+where it trailed. A scene with no load branch of its own walks him in from its door as
+anyone arriving; that walk-in is left out, so he keeps the spot and the way he faced. The
+file stays a retail save: retail, Dolphin and the port without the option load it as an
+ordinary save.
 
 A save made without the option (retail's, Dolphin's, older saves) still loads on its
 spot: the ground is the floor found under the saved pose. The camera, colour and lights

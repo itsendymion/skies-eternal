@@ -248,7 +248,7 @@ int item_use_stat_value(int selector, int index);
  * their retail offsets. The node and root views already put slot 0 at host +0x28. The
  * query keeps its retail 0x14-byte rows, so a row's text word +0x10 is a guest address,
  * passed to field_menu_set_help_text through HOST() where the decomp read an 8-byte pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * For mode 1 (menu_page_records row 3) publishes the help text of the selected row. State word
@@ -478,7 +478,7 @@ s32 item_use_screen_run(void) {
  * pointer-array view walks from word 4 (node 0) are guest addresses, a GuestPtr walk read
  * through HOST() where the decomp walked 8-byte pointers. The node and root views already
  * put slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Drives the item cursor of the action menu: an entry whose flag
@@ -655,7 +655,7 @@ done:
  * Departure from the decomp: the screen table menu_screen_table keeps its retail layout (menu_payload.h), so its node
  * words are guest addresses (GuestPtr, read through HOST()) where the decomp's table view
  * declared 8-byte pointers. The node view already puts the payload at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Clears the selection state (menu_page_records +0x348: row +0x14, mask +0x1C, column +0x44),
@@ -732,7 +732,7 @@ void item_use_screen_reset_selection(void)
  * read through MENU_AT(); a node's payload is its task's slot 0, at host +0x28
  * (SkiesTask, task.h), where the decomp read raw +0x24. The party count +0x0C is a scalar
  * at its retail offset.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Classifies the selection like item_use_screen_setup_target_selection (menu_page_records +0x16C mode 1: 0; sub-mode
@@ -863,7 +863,7 @@ dispatch:
  * read through MENU_AT(); a node's payload is its task's slot 0, at host +0x28
  * (SkiesTask, task.h), where the decomp read raw +0x24. The party count +0x0C is a scalar
  * at its retail offset.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Classifies the selection like item_use_screen_place_targets and, by class, slides out (panel_record_start_two_axis, then
@@ -989,7 +989,7 @@ dispatch:
  * (SkiesTask, task.h), where the decomp read raw +0x24. The menu root field_menu_root is a
  * SkiesTask too: its slot 0 holds the holder of the selection state, read there. The
  * party count +0x0C is a scalar at its retail offset.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * The selection-aware counterpart of item_use_screen_slide_targets_out: classifies the selection the same way
@@ -1154,7 +1154,7 @@ dispatch:
  * (0x14-byte rows from +0x10, as the item view here and inventory_query_equipment_rows have them), so a
  * row's +0x10 word is the guest address of its help text, passed on to field_menu_set_help_text
  * through HOST() (the decomp's `void *` made those rows 0x18 bytes).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Classifies the selection (menu_page_records +0x16C mode, +0x35C sub-mode, and for an item the
@@ -1281,7 +1281,7 @@ dispatch:
  * (menu_payload.h), so the party member index list is the guest address at retail +0x00,
  * read through HOST(), and the s8 party count is retail +0x0C (the decomp's Party view,
  * with an 8-byte pointer, put the count at host +0x14).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Maps the configuration mode (+0x16C, sub-mode +0x35C) to a use kind, checks that the
@@ -1641,7 +1641,7 @@ void item_use_screen_apply_to_target(void)
  * Departure from the decomp: the screen table menu_screen_table keeps its retail layout (menu_payload.h),
  * so the party member index list (+0x00) and the ship record (+0x04) are guest
  * addresses, read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md)
+ * Port rule: preserve retail ABI and data assumptions
  * and the field_menu_ship_max_hp entry of "Retail bugs the port must handle" (its result is taken
  * as the int it leaves in r3, as the decomp declares it); Decision 0008 and
  * Decision 0012.

@@ -4,7 +4,7 @@
  * struct with the macro address at +0x34, the key group at +0x104 and cFlags at
  * +0x114; the voice and the synth voice array lbl_80347CB0 have the host layout
  * (0x480 bytes; address at +0x58, keyGroup at +0x180, cFlags at +0x190).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Clears the voice's key group; when the command names a group, scans the active
  * voices (macro address set) that are not releasing (cFlags bit 0x2 clear) in that

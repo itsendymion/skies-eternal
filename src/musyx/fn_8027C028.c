@@ -6,7 +6,7 @@
  * and ITD addresses written into the parameter blocks for the DSP keep their low 32
  * bits: only the DSP reads them, and the host DSP places such an address back in
  * MEM1, where salMalloc put the block (src/host/dsp.c).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Records the voice and studio counts, allocates the command list, surround buffer,
  * voice array (host DspVoice records), ITD buffers and each voice's parameter block

@@ -6,7 +6,7 @@
  * +0x13C); the voice comes from the synth voice array lbl_80347CB0, which has the host
  * layout (cFlags +0x190, lastNote +0x1AC, portType +0x1AD, portDuration +0x1B0,
  * portCurPitch +0x1B4, portTime +0x1B8).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Unless cFlags bit 0x20000 is set, resets the glide: the portamento time becomes the
  * full duration, or 0 for portamento type 1 while cFlags bit 0x1000 is clear, and the

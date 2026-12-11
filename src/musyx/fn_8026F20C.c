@@ -4,7 +4,7 @@
  * streamInfo (lbl_8032C730) as 0x64-byte entries with the voice at +0x4C and the
  * mix bytes at +0x59..+0x5F; the table has the host layout (0x70-byte entries, voice
  * at +0x54, mix bytes at +0x61..+0x67).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Under the audio lock, for each active stream among the synth's voices (synthInfo
  * byte +0x210), restores pan and surround pan from their originals, forces them for
@@ -22,7 +22,7 @@ extern u32 lbl_80347CAC;
 
 extern void fn_80285544(void);
 extern void fn_8028550C(void);
-extern void fn_80283CB4(u32 arg0, u32 arg1, u32 arg2, u32 arg3, f32 arg4, f32 arg5, f32 arg6);
+extern void fn_80283CB4(u32 arg0, u32 arg1, f32 arg4, u32 arg2, u32 arg3, f32 arg5, f32 arg6);
 
 void fn_8026F20C(void) {
     u32 flags;
@@ -51,8 +51,8 @@ void fn_8026F20C(void) {
                 }
 
                 if (entry->state != 3) {
-                    fn_80283CB4(entry->voice, 0, entry->pan << 16, entry->surroundPan << 16,
-                                 0.007874016f * (f32)entry->volume,
+                    fn_80283CB4(entry->voice, 0, 0.007874016f * (f32)entry->volume, entry->pan << 16,
+                                 entry->surroundPan << 16,
                                  0.007874016f * (f32)entry->auxiliaryA,
                                  0.007874016f * (f32)entry->auxiliaryB);
                 }

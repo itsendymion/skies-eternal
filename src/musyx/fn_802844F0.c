@@ -2,7 +2,7 @@
  * Override for src/matching/fn_802844F0.c (MusyX aramUploadData): copies into
  * aurora's ARAM at once with a host pointer, and queues the completion callback as
  * an interrupt. See musyx_aram.h.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Retail queues an ARQ request that stores `mram` as a u32 and spins while its
  * queue holds 16 requests. Every transfer MusyX makes is main memory to ARAM.

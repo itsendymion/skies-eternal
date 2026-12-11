@@ -3,7 +3,7 @@
  * the reverb's work area moves to host storage keyed by the retail struct
  * (musyx_aux.h), since on a 64-bit host ReverbHiWork outgrows its 0x1C4 bytes and
  * would overlap the parameters the sound manager writes after it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Clears tempDisableFX and builds the reverb from the six parameters at +0x1C8
  * (coloration, time at +0x1D0, mix at +0x1CC, damping, pre-delay, crosstalk).

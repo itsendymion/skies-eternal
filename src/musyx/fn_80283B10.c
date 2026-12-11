@@ -3,7 +3,7 @@
  * array as host DspVoice records. Retail stores the byte at dspVoice (lbl_80347D8C)
  * + index * 0xF4 + 0xA0; the array has the host layout of DSPvoice, so that wrote
  * into another voice's fields.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Sets the ADPCM loop predictor/scale DSP voice `index` uses for a streamed sample.
  *

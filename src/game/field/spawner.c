@@ -596,7 +596,7 @@ extern f32 angle_sine_16bit(s32 angle);
 extern f32 math_signed_sqrt(double value);
 extern void render_matrix_pop(void);
 extern void render_matrix_push(void);
-extern void primitive_draw_points(void *value, s16 state, f32 amount);
+extern void primitive_draw_points(void *value, int state, f32 amount);
 extern void primitive_end_points(void);
 extern void primitive_begin_points_or_lines(u32 value);
 
@@ -635,7 +635,7 @@ void field_message_queue_allocate(int capacity);
  * Departure from the decomp: the
  * actor (a 0x270-byte payload) keeps its retail layout, so its collision slot (+0x1B8)
  * holds a guest address (guest.h), read through HOST() and cleared with 0.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Moves the actor by its velocity plus its drift (+0x158/+0x160, weighted by +0x24C),
@@ -739,7 +739,7 @@ void falling_particle_move(FallingParticleMoveObject *object)
  * guest addresses (guest.h), read through HOST(). Its +0x23C, which the decomp declares
  * `void *`, is the points' packed colour (copied from the spawn spec, spawned_particle_grid_task;
  * primitive_begin_points_or_lines takes a u32): a u32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Moves and spins the actor. With a collision volume, an actor outside it is put back
@@ -876,7 +876,7 @@ void particle_grid_move_and_release(Owner *owner)
  * (model_data.c), so the key-6 count halfword (retail +0x00) is read at host +0x02,
  * where the word's conversion puts it. The handlers take object_commands_dispatch's four
  * arguments (owner, object, payload, length); the owner is a host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Key 6 accepts the spawn sequence when the command length matches a 4-byte header
@@ -993,7 +993,7 @@ s32 spawner_cmd_kind_particle(void *arg0, SpawnerCmdKindFallingParticleDest *des
  * its halfwords (+0x14..+0x1F) are declared where each word's conversion puts them
  * (each retail halfword at offset ^ 2). The handler takes object_commands_dispatch's four arguments
  * (owner, object, payload, length).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Stores the payload at +0x264, clears the active byte +0x1EC (particle_spawner_task presets
@@ -1129,7 +1129,7 @@ void particle_grid_allocate_sphere(ParticleGridAllocateSphereActor *actor)
  * copied into the actor's +0xE4 as it is. The spec is in host order by words
  * (model_data.c), so its halfwords (+0x10, +0x12) are declared where the word's
  * conversion puts them (offset ^ 2).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 sets up from the key-5 spec (fall speed, drift, frame count, an optional
@@ -1256,7 +1256,7 @@ void spawned_falling_particle_task(SpawnedFallingParticleTaskTask *task)
  * takes a u32): u32, which also puts the spec's later halfwords back at +0x18..+0x1E.
  * The spec is in host order by words (model_data.c), so those halfwords are declared
  * where each word's conversion puts them (offset ^ 2).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 sets up from the key-4 spec (rise, sizes, colour, point count, timers), lays
@@ -1386,7 +1386,7 @@ void spawned_particle_grid_task(SpawnedParticleGridTaskTask *task)
  * copied into the actor's +0xE4 as it is. The spec is in host order by words
  * (model_data.c), so its halfwords (+0x08, +0x0A) are declared where the word's
  * conversion puts them (offset ^ 2).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 sets up from the key-3 spec (speed, frame count, an optional collision volume
@@ -1538,7 +1538,7 @@ void spawned_particle_randomize(SpawnedParticleRandomizeObject *object, SpawnedP
  * its halfwords are declared where each word's conversion puts them (each retail
  * halfword at offset ^ 2). spawner_emit_particles passes it through HOST(). The spawner keeps
  * its retail layout (it has no pointer before +0x1FC).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (actor layout).
  *
  * Advances the index at +0x1FC; past the last entry holds it there (mode 0), wraps to
@@ -1598,7 +1598,7 @@ s32 spawner_burst_advance(SpawnerBurstAdvanceOwner *owner, SpawnerBurstAdvanceSe
  * sequence is in host order by words (model_data.c), so its entries' burst halfwords
  * are declared where each word's conversion puts them (offset ^ 2). Each
  * particle starts as a 0x270-byte copy of the spawner, guest addresses included.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * When the timer (+0x180) runs out and the spawner updates (fade_layer_object_shown): spawns a
@@ -1673,7 +1673,7 @@ void spawner_emit_particles(SpawnerEmitParticlesOwner *owner, SpawnerEmitParticl
  * (guest.h), read through HOST(). The sequence is in host order by words
  * (model_data.c), so its first entry's halfwords are declared where the word's
  * conversion puts them (retail +0x04 at host +0x06, +0x06 at +0x04).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 registers the textures (object_textures_register), runs the record's spawner commands
@@ -2107,7 +2107,7 @@ void field_record_table_free(void) {
  * at +0x04 is a guest address (guest.h) that field_message_queue_allocate stores, instead of a
  * pointer that would move the four indices on a 64-bit host. The records keep their
  * retail 0x10 bytes of four u32 words.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Returns at once when the signed pending count is zero. Otherwise it copies that
  * many records from the pending range to the active range at the write index, adds
@@ -2150,7 +2150,7 @@ void field_message_merge_pending(void) {
  * pending-range pointer at +0x04 is therefore a guest address (guest.h) in the u32
  * slot the other units see. The records keep their retail 0x10 bytes of four u32
  * words; word +0x0C carries a posted object's guest address.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Allocates twice the capacity (narrowed to s16) of 0x10-byte records through
  * arena_allocate_counted_list0 and stores the base. On success it stores the capacity and points the

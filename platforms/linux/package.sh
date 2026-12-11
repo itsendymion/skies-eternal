@@ -14,7 +14,7 @@
 # the player's README, the licences of what is built in, and dcaudio, the Dreamcast music
 # importer the launcher runs (a GPLv3 program of its own, with its source archive). Nothing
 # from a disc goes in:
-# the player brings the disc and the font.
+# the player brings the disc (and, if they have it, the console's font).
 #
 # Stops when the game needs a shared library a Steam Deck may not have (anything past the
 # C library, zlib and the libraries SDL and Dawn open as they start), and says how new a C
@@ -88,6 +88,7 @@ sed "s/@VERSION@/$version/" "$here/README.txt" > "$folder/README.txt"
 # The licences of what is built in: the launcher's typefaces, aurora, Lua, whatever the
 # build fetched (SDL, Dear ImGui and their own dependencies), and Dawn and nod.
 cp "$root/assets/launcher/OFL.txt" "$folder/licenses/fonts-OFL.txt"
+cp "$root/assets/font/font-licenses.txt" "$folder/licenses/system-font-Apache-2.0.txt"
 cp "$root/extern/aurora/LICENSE" "$folder/licenses/aurora.txt"
 sed -n '/^\* Copyright (C) 1994/,/^\*\*\*\*\*\*/p' "$root/extern/lua/lua.h" > "$folder/licenses/lua.txt" || true
 for source in "$build"/_deps/*-src "$build"/_deps/*-build; do

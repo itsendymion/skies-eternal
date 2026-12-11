@@ -330,7 +330,7 @@ extern void battle_status_window_reset_forward(void);
 extern void battle_stv_release_cached_bank(void);
 extern void battle_stv_load_task_create_default(void);
 extern void battle_stv_load_task_create_indexed(s32, s32);
-extern void battle_effect_broadcast_to_related(s32, s32, BattleCommandCrewWazaTaskActor *, s32, s32);
+extern void battle_effect_broadcast_to_related(s32, s32, BattleCommandCrewWazaTaskActor *, s32, void *);
 extern s16 bit_array_set_clear_test(s16 index, u32 *selection, int mode);
 extern s32 arena_allocate_filled(void **entries, s32 size, u8 mode);
 extern void battle_resource_directory_prefix(void *arg0, void *arg1);
@@ -344,7 +344,7 @@ extern void battle_archive_load_all_models(void *);
 extern void battle_registry_register_name(int *entries, const char *name, void *owner);
 extern s16 battle_resource_node_find_or_load_empty(void *, void *, Handle **);
 extern void arena_free_list0_clone(void *allocation);
-extern void *arena_allocate_counted_flagged_list0(s16 count, int stride);
+extern void *arena_allocate_counted_flagged_list0(int count, int stride);
 extern void sound_request_stop_by_id(int resource);
 extern int sound_effect_play(int first, int enabled, int second);
 extern void sound_track_load_and_wait(void *name, void *resource, int size);
@@ -693,7 +693,7 @@ void battle_vector_normalise(Vec3f *arg0) {
  * (battle_state_unwrap_rotation_keys, battle_animation_track_copy build it), and its 0x10- or 0x18-byte keys keep their
  * retail strides with a guest-address block word at +0x04.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When any key is selected in the state's selection mask (+0x94), frees the block
  * of every selected key (up to 480, the model's node count) of the rebuilt track at
@@ -768,7 +768,7 @@ void battle_state_free_rotation_track(SkiesTask *actor) {
  * allocated through a host local and stored with GUEST(). The decomp's pointer
  * member made the record 0x10 host bytes, so the record copy overwrote +0xDC.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Copies the record, then for formats 2 and 3 (flags & 0xF) allocates `count` keys
  * of 0x10 or 0x18 bytes (arena_allocate_filled) into the destination and copies the source's
@@ -827,7 +827,7 @@ void battle_animation_track_copy(BattleAnimationTrackCopySet *source, BattleAnim
  * the rebuilt track are stored as guest addresses where the decomp truncates host
  * pointers.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); "Caller-side parameter interleaving"; Decision 0008;
+ * the development notes); "Caller-side parameter interleaving"; Decision 0008;
  * Decision 0010.
  *
  * Frees any earlier rebuilt track (battle_state_free_rotation_track), then marks every node (up to 480)
@@ -962,7 +962,7 @@ void battle_state_unwrap_rotation_keys(SkiesTask *task) {
  * The record words are only compared with 0, and the "POF0" key compare reads the
  * record's bytes, which model_data.c leaves as they are in a chunk tag.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Kind 1 and unsupported kinds return 0. Kind 2 selects a 0x10-byte record and kind
  * 3 a 0x18-byte record; a record that starts with "POF0" returns 0. Otherwise
@@ -1146,7 +1146,7 @@ void battle_enemy_model_name_format(int kind_wide, int alternate_wide, int norma
  * addresses (guest.h); declared as pointers they moved the names at +0x84. The decomp
  * declares sixteen names, but only two exist before the callback lists at +0xC4; the
  * view declares those two. The buffers go back to the sound manager as host pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * For bank 0, when its buffer is set: stops the object's first effect, reloads the bank
@@ -1242,7 +1242,7 @@ void battle_crew_resources_register(int *entries, s8 *values, int mode_wide) { s
  * allocates. The model node is the host BattleResourceNode (battle_resource.h): its
  * name (retail +0x0C) is at host +0x10 and its resource table (retail +0x30) at host
  * +0x38.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Starts the crew effects, waits for the limit, builds the selection lists
@@ -1736,7 +1736,7 @@ void battle_ninja_trees_swap_models_with_scratch(void *left, void *right, int mo
  * through HOST(), and the model's words +0x00 (vertex list) and +0x04 (polygon list)
  * are 32-bit words that are copied and saved as they are (retail saves the pointer in
  * a u32 scratch slot, which is exact for a guest address).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Walks two node trees in parallel (children +0x2C, then +0x30). For each pair where
@@ -1918,7 +1918,7 @@ void ninja_records_copy_first_word(u8 *src, u8 *dst, s32 count, int selector_wid
  * Departure from the decomp: the objects are the model file's, which keep their retail layout
  * (src/formats/model_data.c), so the child (+0x2C) and sibling (+0x30) links are
  * guest addresses (guest.h), followed through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Adds one to *count for the object, then recurses into the child and the sibling.
@@ -1951,7 +1951,7 @@ void battle_tree_count_nodes(void* object, short* value) {
  * are guest addresses (guest.h): the source links are followed through HOST(), and
  * each copy's links are set to the guest address of the slot its subtree lands in
  * (the output array is a heap block, battle_tree_count_nodes).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Copies the tree rooted at node into output in preorder, advancing *count per node and
@@ -2006,7 +2006,7 @@ void ninja_records_allocate_from_object(void *source, void **records_out)
  * Departure from the decomp: the objects are a copied Ninja object array (battle_ninja_tree_copy_to_array), retail layout
  * and 0x34-byte stride, whose child link (+0x2C) is a guest address (guest.h), so the
  * link is compared with the guest address of the current object.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Starts at nodes[index] and walks back while the previous object's child is the
@@ -2045,7 +2045,7 @@ void battle_chain_sum_first_children(int index_wide, BattleChainSumFirstChildren
  * model at +0x08 and the links at +0x30 and +0x38. The node and the result stay
  * host pointers, as battle_object_operation_return_one's callers pass and read them.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Walks the tree in preorder (children before siblings) and stores each node with a
  * model (+0x04) it meets in *out, stopping the descent below such a node; the last
@@ -2127,7 +2127,7 @@ void battle_name_flag_ma0_or_cr(signed char *name, void *owner)
  * the model file, its records and the chunk item battle_model_record_first_chunk_item returns keep their retail
  * layout (model_data.h), so their model and texture-list words are guest addresses
  * copied as they are.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Clears the output, sets its id and a unit scale, and looks the path/name up in the
@@ -2224,7 +2224,7 @@ void ninja_tree_apply_mask_forward(u8 *node, u32 mask, int operation_wide) { u8 
  * Departure from the decomp: the objects are the model file's, which keep their retail layout
  * (src/formats/model_data.c, collision_list_build_attach), so the child (+0x2C) and sibling (+0x30)
  * links are guest addresses (guest.h), followed through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Operation 0 ORs the mask into each object's flags word, 1 ANDs it and 2 XORs it,
@@ -2280,7 +2280,7 @@ void ninja_tree_show_or_hide_forward(void* object, int enabled) {
  * (src/formats/model_data.c), so the model word (+0x04) and the child (+0x2C) and
  * sibling (+0x30) links are guest addresses (guest.h); the links are followed
  * through HOST() and the model word is only tested against 0.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Recursively shows (enabled != 0) or hides (enabled == 0) a node tree: clears or sets
@@ -2313,7 +2313,7 @@ void battle_ninja_tree_show_or_hide(BattleNinjaTreeShowOrHideNode *node, int ena
  * address, which the host view would move to +0xE0 along with the flags (+0xF0) and
  * the alternate record (+0x204).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * With state flag 2, finds the record for (mode, variant) (battle_actor_find_record), or the
  * alternate record for modes 2 and 7, and returns 1 when its motion (+0x06) is the

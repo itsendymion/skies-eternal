@@ -892,7 +892,7 @@ s32 selection_screen_dispatch(s32 value) {
  * addresses (model_data.h), so its records word (+0x04) and the first record's texture
  * list (+0x20) are read through HOST(); the decomp's view read 8 bytes at host +0x08
  * and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * State 0 sets the screen up (sonar_map_setup, sonar_map_sprites_setup); states 1 and 2 update it
@@ -1038,8 +1038,8 @@ s32 sonar_map_lock_mode(void)
                     (*(SonarMapLockModeSelection *)&sonar_map_grid).index_16++;
                     (*(SonarMapLockModeSelection *)&sonar_map_grid).count_14--;
                     script_byte_variables.count_2A = (*(SonarMapLockModeSelection *)&sonar_map_grid).count_14;
-                    ((void (*)(f32, f32, SonarMapLockModeObject *, s32, s32))stepped_values_start_one)(1.0f, 0.0f,
-                                &(*(SonarMapLockModeState * *)&sonar_map_data)->items_1D38[(*(SonarMapLockModeSelection *)&sonar_map_grid).count_14], 0xF, 0);
+                    ((void (*)(SonarMapLockModeObject *, s32, s32, f32, f32))stepped_values_start_one)(&(*(SonarMapLockModeState * *)&sonar_map_data)->items_1D38[(*(SonarMapLockModeSelection *)&sonar_map_grid).count_14], 0xF,
+                                0, 1.0f, 0.0f);
                     sonar_map_mark_around_cursor();
                     script_entry_select_name(lbl_80349834);
                 }
@@ -1102,7 +1102,7 @@ s32 sonar_map_lock_mode(void)
  * addresses (model_data.h), so its records word (+0x04) and the first record's texture
  * list (+0x20) are read through HOST(); the decomp's view read 8 bytes at host +0x08
  * and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Loads /field/sonar.mld (lbl_802B1CC0) into sonar_map_model and registers its first
@@ -1369,7 +1369,7 @@ s16 sonar_map_cursor_from_position(SonarMapCursorFromPositionInput *input)
  * guest addresses (model_data.h), so its records word (+0x04) and the first record's
  * texture list (+0x20) are read through HOST(); the decomp's view read 8 bytes at host
  * +0x08 and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Places the frame, the panel, the ten item labels, the collected-item markers, every

@@ -115,7 +115,7 @@ void party_panel_draw_mode_label(u8 *arg0);
  * arrays at +0x20/+0x24, +0x2C/+0x30 and +0x38/+0x3C are guest addresses read through
  * HOST(); the layer words and +0x44 hold the guest addresses of the sprite groups that
  * sprite_file_find_group returns as host pointers (the decomp declared u32, truncating them).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Derives +0x00 from the layout index, installs the input and the defaults, allocates two
@@ -191,7 +191,7 @@ void party_panel_setup_typed_state(MenuDraw* state, int type_wide, float value,
  * Departure from the decomp: the node is
  * a host task (SkiesTask, task.h), so its payload is slot 0 at host +0x28, not the raw
  * retail +0x24 the decomp's accessor reads.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header) and Decision 0012.
  *
  * States 0 and 0xFE become 1. In state 1 a set reset_in_progress forces state 0xFF; otherwise
@@ -260,7 +260,7 @@ void party_panel_node_callback(SkiesTask *node)
  * allocates and party_panel_init_member_record fills (retail layout), whose entry word +0x08 (a row of
  * game_progress, retail data) is a guest address too. The decomp's 8-byte pointers put
  * the record word at host +0xC0, past the block, and moved the record's later fields.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Refreshes the record from the member's 0x5C-byte entry (as party_panel_init_member_record does), then
@@ -326,7 +326,7 @@ void party_panel_draw_member(MenuPayload *arg0)
  * game_progress, retail data) is a guest address. The decomp's 8-byte pointer moved every
  * later field by 4 bytes and ran past the block; src/game/menus/fn_8016EF10.c reads the record
  * at retail layout.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Stores the float and the signed index, selects the member's 0x5C-byte entry, stores
@@ -425,7 +425,7 @@ void mode_label_node_task(SkiesTask *arg0) {
  * arrays at +0x20/+0x24, +0x2C/+0x30 and +0x38/+0x3C are guest addresses read through
  * HOST(); the layer words and +0x44 hold the guest addresses of the sprite groups that
  * sprite_file_find_group returns as host pointers (the decomp declared u32, truncating them).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Derives +0x00 from the variant, installs the input and the defaults, allocates two
@@ -518,7 +518,7 @@ void party_panel_setup_state_by_variant(MenuDraw* state, int variant_wide, float
  * payload keeps its retail 0xC0-byte layout (menu_payload.h), so the kind's record at
  * +0xBC (mode_label_node_task's 8-byte record) is a guest address, read through HOST(); the
  * decomp's 8-byte pointer load there read past the block's retail +0xBC word.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Draws the label lbl_802E8FD0[record mode] (the record's s8 at +1) at the payload

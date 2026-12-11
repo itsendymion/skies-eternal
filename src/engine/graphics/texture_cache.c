@@ -147,7 +147,7 @@ void texture_cache_clear_record(TextureRecord *state);
  * Departure from the decomp: the cache's 0x18-byte records keep their retail layout (the table is
  * allocated and indexed at 0x18 bytes), so a record's slot word holds a guest address
  * (guest.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Returns null for ids above 0xFFFFFFEF. A record whose slot already holds `id` gets
@@ -221,7 +221,7 @@ TextureRecord *texture_cache_create_empty(u32 id, int arg1_wide, int arg2_wide, 
  * (record address, count 1) instead of two pointers. Nodes are 0x38 bytes with the
  * host link at +0x30 (texture_cache_register_archive_texture), and the heap index text_heap is a 4-byte int.
  * Port rule: preserve retail ABI and data assumptions and "Retail bugs the port
- * must handle" (texture_cache_release_archive) (see docs/override-changes.md); Decision 0008.
+ * must handle" (texture_cache_release_archive); Decision 0008.
  *
  * Returns -1 for a null file. For each 0x2C-byte entry of the table at file + 0x10's
  * offset, the node of the loaded-resource list loaded_texture_list with the entry's name is
@@ -325,7 +325,7 @@ s32 texture_cache_release_archive(ArchiveHeader *list, s32 force) {
  * handed to render_texture_release_list is a retail-layout list (entry address, count 1) instead of
  * two pointers. Nodes are 0x38 bytes with the host link at +0x30 (texture_cache_register_archive_texture), and
  * the heap index text_heap is a 4-byte int.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Returns -1 for a null or empty list, or one whose first entry has no record. For
@@ -445,7 +445,7 @@ s32 texture_cache_release_list(TextureList *table, s32 force)
  * host link at +0x30, the host layout every unit of the node list uses
  * (texture_cache_register_archive_texture). The heap index text_heap is a 4-byte int. The images are put
  * into host byte order by the registration (texture_cache_register_gvr).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Returns -1 for a null or empty list. For each entry: a node of the loaded-resource
@@ -614,7 +614,7 @@ s32 texture_cache_register_list(TextureList *table)
  * with a host link at +0x30, the host layout every unit of the node list uses
  * (texture_cache_register_list, texture_cache_release_archive, texture_cache_release_list, texture_cache_reset_and_free_list, texture_cache_free_loaded_list, texture_cache_release_all_but_capture).
  * The heap index text_heap is a 4-byte int.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; plan section 5.3.
  *
  * The archive's table sits at archive + offset_10: a count, then 0x2C-byte entries
@@ -750,7 +750,7 @@ s32 texture_cache_register_archive_texture(s32 index, TextureArchive *archive)
  * stack buffer, the host's at a freed block, and nothing reads it afterwards. The
  * descriptor and image addresses reach render_texture_fill_descriptor and render_texture_fill_name as pointers
  * instead of s32s.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; plan section 5.3.
  *
  * Fills a texture descriptor from the image's texture header (texels at +0x10, format
@@ -835,7 +835,7 @@ s32 texture_cache_next_serial(void) {
 /*
  * Departure from the decomp: the cache's 0x18-byte records keep their retail layout (the table is allocated
  * and indexed at 0x18 bytes), so a record's slot word holds a guest address (guest.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Returns null for id 0xFFFEFFFF. Otherwise searches the 0x400 records for one whose
@@ -906,7 +906,7 @@ void texture_cache_free_loaded_list(void) {
  * pointers (0x38-byte nodes, link at +0x30, texture_cache_register_archive_texture), which retail carries
  * through the u32 it also uses as the key bound, so the walk keeps the link in a
  * pointer of its own.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For each of the 0x400 cache records with a slot: a key below 0xFFFFFFF0 other than
@@ -970,7 +970,7 @@ void texture_cache_reset(int unused) {
  * Departure from the decomp: the cache's 0x18-byte records keep their retail layout (the table is
  * allocated and indexed at 0x18 bytes), so a record's slot word holds a guest address
  * (guest.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Empties the record's slot, when it has one (key -1, texture header and references

@@ -4,7 +4,7 @@
  * the flags at +0x10 and the voice id at +0x3C; emitters are linked and filled by
  * MusyX's host-compiled snd3d code, where pointers are 8 bytes and those members sit
  * at +0x20 and +0x4C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * With sound active, unlinks every emitter flagged 0x10000 from the emitter list
  * (lbl_80347DB0) under the audio lock, clears its upper flags and keys off its voice

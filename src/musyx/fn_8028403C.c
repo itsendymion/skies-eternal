@@ -3,7 +3,7 @@
  * table as host DspStudio records. Retail selects dspStudio (lbl_8033A598) + index *
  * 0xBC; the table has the host layout of DSPstudioinfo (0x118 bytes), so
  * salRemoveStudioInput received a pointer into the middle of another studio.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Removes the input `value` (a studio input description) from studio `index` through
  * salRemoveStudioInput (fn_8027F198).

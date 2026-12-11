@@ -3,7 +3,7 @@
  * array as host DspVoice records. Retail views dspVoice (lbl_80347D8C) as 0xF4-byte
  * records with the ITD shifts at +0xD0/+0xD2 and the flags at +0xF0; the array has the
  * host layout of DSPvoice.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * `enable` zero turns interaural time delay on for DSP voice `index` (flag bit 31,
  * both shifts 16); otherwise clears the flag.

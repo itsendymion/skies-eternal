@@ -52,7 +52,7 @@ The camera and the colour are path state, so the save has to carry them.
 
 ## What it does
 
-`src/features/saves/load_where_saved.c`, hooked in five places:
+`src/features/saves/load_where_saved.c`, hooked in six places:
 
 - **Saving** (save_build_image_from_game): writes the ground at image +0x1700, marked "LW"
   at +0x1702, and at +0x1720 a block, "LWB2": the camera request the camera last took
@@ -66,7 +66,12 @@ The camera and the colour are path state, so the save has to carry them.
   (on Crescent Isle, route 17, it faced Vyse from the front after a load). The request gets
   options 0x20 (the rotation at +0x34, from the camera state lbl_80302F18 +0x70), 0x400 (the
   pitch at +0x5A) and 0x800 (the distance limit at +0x5C, from +0xD0), and loses 8 and 0x10,
-  which aim from a point and would win over 0x20.
+  which aim from a point and would win over 0x20. A kind-3 camera (it keeps the eye and the
+  look-at point at fixed offsets from a base that trails the player, as in Nasrad's market)
+  is saved with options 2 (the base, from the camera state +0xAC, as its anchor at +0x04)
+  and 0x10 (the eye's offset, from +0x58, at +0x28): its setup otherwise puts the base on
+  the player, and a load in the market came back framed 16 units off (eye x 210.0 against
+  226.2 at the save; 2026-12-11).
 - **Loading** (save_restore_game_from_image): reads them back and arms.
 - **The placement** (player_apply_route_command): each one the scene publishes while
   variable 15 is 20000, on the saved route and letter, before its fade-in, takes the saved
@@ -82,6 +87,17 @@ The camera and the colour are path state, so the save has to carry them.
 - **The camera** (camera_apply_view_request): between the placement and the fade-in each
   request becomes the saved one; if the scene asks for none, the saved one is asked for
   as the fade-in starts.
+- **The walk-in** (script_actor_step, before it hands a script's message to the player):
+  scenes with no load branch of their own (Nasrad's market, route 13c, and some forty
+  others) run on a load the branch of whoever comes through the door: place him in the
+  doorway, fade in, then walk him a few steps into the room (a path, messages 6, 7 and
+  0x21) or set his pose there (message 4). He already stands on the saved spot, so in the
+  market the walk had no length and its heading came out as 0: a save at 270° loaded
+  facing 0° (script_cmd_move_keyed_track, at the fade-in, 2026-12-11), and a save 50
+  units further in walked him back to the door. Until he has control, a move that ends
+  within 48 units (the longest walk-in found is 40) of the scene's placement or of the
+  saved spot is taken as done without running; a move that ends elsewhere is the scene's
+  own staging and runs.
 - **The colour and lights** (fade_layer_set_mode, the last step of a colour command, and
   the poll): until the fade-in, the saved fade layer is put back each time the scene sets
   one, with its tweens stopped, and the saved light records and the tracks of the point,

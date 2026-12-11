@@ -748,7 +748,7 @@ extern Node *battle_task_node_create(void (*callback)(void));
 extern BattleCommandFpFadeFpStartNode *battle_task_node_create_counted(void (*callback)(void));
 extern void battle_resource_id_format_name(int arg0, void* arg1);
 extern int battle_command_params_apply_to_actor(void *resource, void *value);
-extern void battle_effect_render_context_init(BattleDrawFullscreenFadeContext *context, u32 flags, void *config, float alpha);
+extern void battle_effect_render_context_init(BattleDrawFullscreenFadeContext *context, float alpha, u32 flags, void *config);
 extern u8 battle_parse_save_command_name(char *name, s32 *key);
 extern void battle_command_system_camera_task(void);
 extern void battle_vector_copy_words(const u32 *source, u32 *destination);
@@ -792,14 +792,14 @@ extern void effect_draw_depth_textured_strip(void *resource, int texture, Battle
 extern void effect_draw_depth_coloured_strip(BattleDrawScreenQuadAtDepthColorVertex *vertices, s32 count, s32 mode, s32 flags);
 extern void effect_draw_coloured_strip(BattleDrawScreenQuadAtDepthColorVertex *points, s32 count, s32 flag, s32 flags);
 extern void effect_draw_textured_strip(void *resource, int index, BattleDrawQuadRecordRecord *records, int count, int flag, int flags);
-extern void render_command_run_08000000(void *arg0, void *arg1, void *arg2, float value, void *global);
-extern void render_command_run_04000000(void *arg0, void *arg1, void *arg2, float value, void *global);
-extern void render_command_run_02000000(void *arg0, void *arg1, void *arg2, float value, void *global);
-extern void render_command_run_01000000(void *arg0, void *arg1, void *arg2, float value, void *global);
+extern void render_command_run_08000000(void *arg0, void *arg1, float value, void *arg2, void *global);
+extern void render_command_run_04000000(void *arg0, void *arg1, float value, void *arg2, void *global);
+extern void render_command_run_02000000(void *arg0, void *arg1, float value, void *arg2, void *global);
+extern void render_command_run_01000000(void *arg0, void *arg1, float value, void *arg2, void *global);
 extern void render_command_run_00800000(void *arg0, void *arg1, void *flags, float scale);
-extern void render_command_run_00400000(void *arg0, void *arg1, void *flags, float scale);
-extern void render_command_run_00200000(void *arg0, void *arg1, void *flags, float scale);
-extern void render_command_run_00100000(void *arg0, void *arg1, void *flags, float scale);
+extern void render_command_run_00400000(void *arg0, void *arg1, float scale, void *flags);
+extern void render_command_run_00200000(void *arg0, void *arg1, float scale, void *flags);
+extern void render_command_run_00100000(void *arg0, void *arg1, float scale, void *flags);
 extern void render_command_run_00080000(void *handle, void *value0, void *value1, f32 amount, void *global);
 extern void render_command_run_00040000(void *handle, void *value0, void *value1, f32 amount, void *global);
 extern void render_command_run_00020000(void *handle, void *value0, void *value1, f32 amount, void *global);
@@ -814,7 +814,7 @@ extern void render_command_run_00000020(void *resource, void *global);
 extern void render_command_run_00000010(void *resource, void *global);
 extern void boot_set_depth_state_and_quad(void);
 extern f32 screen_depth_map_range(f32 value);
-extern void viewport_unproject_point(f32 x, f32 y, f32 z, f32 *out);
+extern void viewport_unproject_point(f32 *out, f32 x, f32 y, f32 z);
 extern void arena_free_list0_clone(void *allocation);
 extern void *arena_allocate_counted_flagged_list0(u32 size, int kind);
 extern Fn8003598CEntry *arena_allocate_tracked(s32 size);
@@ -1069,7 +1069,7 @@ void battle_draw_quad_record(BattleDrawQuadRecordInput *input) {
  * as the packed ARGB words; read as bytes on a little-endian host, the alpha landed in
  * blue and the fading ribbon drew yellow.
  * Port rule: preserve retail ABI and data assumptions (endianness); "Packed
- * color conversion and equality contracts" (see docs/override-changes.md).
+ * color conversion and equality contracts".
  */
 
 /*
@@ -1146,7 +1146,7 @@ void battle_draw_screen_quad_at_depth(BattleDrawScreenQuadAtDepthQuad *quad, int
     if (mode == 2) {
         vertex = plain;
         for (i = 0; i < 4; i++) {
-            viewport_unproject_point(quad->xy[i][0], quad->xy[i][1], z, point);
+            viewport_unproject_point(point, quad->xy[i][0], quad->xy[i][1], z);
             vertex->x = point[0];
             vertex->y = point[1];
             vertex->z = point[2];
@@ -1161,7 +1161,7 @@ void battle_draw_screen_quad_at_depth(BattleDrawScreenQuadAtDepthQuad *quad, int
     } else {
         tex = textured;
         for (i = 0; i < 4; i++) {
-            viewport_unproject_point(quad->xy[i][0], quad->xy[i][1], z, point);
+            viewport_unproject_point(point, quad->xy[i][0], quad->xy[i][1], z);
             tex->x = point[0];
             tex->y = point[1];
             tex->z = point[2];
@@ -1457,7 +1457,7 @@ void battle_draw_camera_facing_quad(Packet *packet,int index_wide,void *transfor
  * a 32-bit guest address (u32 in battle_draw_wavy_line, fed from battle_beam_effect_task's model snapshot);
  * the decomp's `*(void **)` read 8 bytes past the end of the record on the host. It is
  * read as a u32, tested against 0 and passed to battle_draw_source_quad with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Allocates a four-point carrier (positions, colours, texture coordinates), halves the
@@ -1666,7 +1666,7 @@ void battle_draw_axis_marker(Vec3f *center, int source_index, int radius) {
  * battle_object.h), whose model word at +0x00 is a guest address; the decomp's host
  * pointer moved the position, rotation, scale and mode by 4 bytes.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Builds the model matrix from the position (+0x1C), the rotation in degrees
  * (+0x28) and the scale (+0x34), and when the model is set draws it in the mode
@@ -1720,7 +1720,7 @@ void battle_model_reference_draw(BattleModelReferenceDrawObject *object)
  * count} layout with a guest-address entries word; the decomp's host pointers put
  * the table at +0x10 and the position at +0x20.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Builds the model matrix (from `matrix` when given, then the position +0x1C,
  * rotation +0x28 and scale +0x34); when index >= 0 swaps texture entry `index` to
@@ -1897,7 +1897,7 @@ void battle_draw_fullscreen_fade(BattleDrawFullscreenFadeObject *object)
  * battle_draw_textured_packet_at_depth as u32 words, so each is stored as the packed ARGB word; as bytes on a
  * little-endian host the alpha landed in blue and the quad drew opaque yellow.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); "Packed color conversion and equality contracts"; Decision
+ * the development notes); "Packed color conversion and equality contracts"; Decision
  * 0008; Decision 0010.
  *
  * With a model reference: sets up the render context (battle_effect_render_context_init with the
@@ -1933,7 +1933,7 @@ void battle_command_screen_effect(Input *object)
 
     if (object->model) {
         draw_context_init_default(&context);
-        battle_effect_render_context_init(&context, 0x800000, ((Model *)HOST(object->model))->config, object->alpha);
+        battle_effect_render_context_init(&context, object->alpha, 0x800000, ((Model *)HOST(object->model))->config);
         if (draw_context_push(&context)) {
             render_matrix_push();
             light_bank1_to_view_space();
@@ -2004,7 +2004,7 @@ void battle_command_screen_effect(Input *object)
  * retail {entries, count} layout with a guest-address entries word; the decomp's
  * host pointers put the table at +0x10 and the position at +0x20.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Builds the model matrix from the position and rotation, transformed through
  * `matrix` when apply_matrix is set (battle_context_apply_vector_pair, battle_point_transform_optional) or else multiplied
@@ -2111,7 +2111,7 @@ void battle_model_reference_draw_attached(BattleModelReferenceDrawAttachedPacket
  * it). The decomp's view put host pointers there, which moved the position,
  * rotation, scale and mode.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Loads the matrix (or identity) and applies the reference's position, rotation and
  * scale; for `index` >= 0 swaps texture `index` into slot 0 for the draw and back
@@ -2213,7 +2213,7 @@ void battle_model_reference_draw_with_motion(BattleModelReferenceDrawBlendedObje
  * either way. The lists stay host pointers, as battle_character_swap_texture and battle_texture_animation_effect_task pass
  * them.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * When both indices are in range, copies entry `src_index` of `src` over entry
  * `dst_index` of `dst`.
@@ -2280,16 +2280,16 @@ void battle_model_dispatch_op1(void *arg0, int mode) {
 void battle_model_dispatch_op2(void *arg0, void *arg1, int mode, float scale) {
     switch ((u8)mode) {
     case 2:
-        render_command_run_00400000(arg0, arg1, battle_secondary_render_flags, scale);
+        render_command_run_00400000(arg0, arg1, scale, battle_secondary_render_flags);
         break;
     case 4:
         render_command_run_00800000(arg0, arg1, battle_secondary_render_flags, scale);
         break;
     case 1:
-        render_command_run_00100000(arg0, arg1, battle_secondary_render_flags, scale);
+        render_command_run_00100000(arg0, arg1, scale, battle_secondary_render_flags);
         break;
     case 0:
-        render_command_run_00200000(arg0, arg1, battle_secondary_render_flags, scale);
+        render_command_run_00200000(arg0, arg1, scale, battle_secondary_render_flags);
         break;
     }
 }
@@ -2312,7 +2312,7 @@ void battle_model_dispatch_op2_scalar(void *owner, void *arg1, float value, int 
         ((void (*)(void *, void *, float, void *))render_command_run_00400000)(owner, arg1, value, battle_secondary_render_flags);
         break;
     case 4:
-        ((void (*)(void *, void *, float, void *))render_command_run_00800000)(owner, arg1, value, battle_secondary_render_flags);
+        ((void (*)(void *, void *, void *, float))render_command_run_00800000)(owner, arg1, battle_secondary_render_flags, value);
         break;
     case 1:
         ((void (*)(void *, void *, float, void *))render_command_run_00100000)(owner, arg1, value, battle_secondary_render_flags);
@@ -2434,16 +2434,16 @@ void battle_model_dispatch_op3_scalar(void *owner, void *arg1, void *arg2, float
 void battle_model_dispatch_op3_scalar_alt(void *owner, void *arg1, void *arg2, float value, int mode) {
     switch ((u8)mode) {
     case 2:
-        render_command_run_04000000(owner, arg1, arg2, value, battle_secondary_render_flags);
+        render_command_run_04000000(owner, arg1, value, arg2, battle_secondary_render_flags);
         break;
     case 4:
-        render_command_run_08000000(owner, arg1, arg2, value, battle_secondary_render_flags);
+        render_command_run_08000000(owner, arg1, value, arg2, battle_secondary_render_flags);
         break;
     case 1:
-        render_command_run_01000000(owner, arg1, arg2, value, battle_secondary_render_flags);
+        render_command_run_01000000(owner, arg1, value, arg2, battle_secondary_render_flags);
         break;
     case 0:
-        render_command_run_02000000(owner, arg1, arg2, value, battle_secondary_render_flags);
+        render_command_run_02000000(owner, arg1, value, arg2, battle_secondary_render_flags);
         break;
     }
 }
@@ -2455,7 +2455,7 @@ void battle_model_dispatch_op3_scalar_alt(void *owner, void *arg1, void *arg2, f
  * list keeps its retail layout {entries, count} (model_data.h), as both callers hand
  * it over (battle_draw_slot_panels's status-window list, battle_command_particle_spr_task's effect texture), so the
  * count is read at +0x04; the decomp's `void *` entries word moved it to host +0x08.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Selects texture `index` of the current list (render_texture_bind_current_list), the last one when the
@@ -2604,7 +2604,7 @@ void battle_render_set_secondary_mode(int value) {
  * entries keep their retail layout (battle_resource.h, BattleResourceEntry), so the
  * payload is the guest address at +0xC instead of a pointer, which the host would read
  * at +0x10 with a 0x18 stride.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * For each entry before the negative-id terminator, frees the payload of every entry
@@ -2642,7 +2642,7 @@ void battle_resource_release_payloads(BattleResourceEntry *entries)
  * 0x10 bytes (the decomp's sizeof is 0x18 on the host) and the +0xC word is a
  * file-relative offset in the source and the guest address of the new payload in the
  * result. The source table is already in host order (battle_resource_load_table_file converts it).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Counts both tables up to and including their terminators, allocates room for the
@@ -2709,7 +2709,7 @@ Fn8003598CEntry *battle_resource_append_table(Fn8003598CEntry *first, Fn8003598C
  * the file is freed below), and the entries keep their retail layout (battle_resource.h,
  * BattleResourceEntry): the +0xC word is a file-relative offset in the source and the
  * guest address of the new payload in the copy.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Skips the 0x10-byte header, counts the entries up to and including the terminator,
@@ -2784,7 +2784,7 @@ Fn8003598CEntry* battle_resource_unpack_file(Fn8003598CEntry* input)
  * no old table (as battle_resource_load_table_file's override does) and the key starts at -1, which no cache
  * slot holds.
  * porting rules: "battle_resource_load_character_table"; "ABI and data assumptions to preserve now" (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * With the name's key cached, copies the cached table's header over the output's, frees
  * the output's loaded payloads (kind != 1) and the output, and returns the cached table.
@@ -2923,7 +2923,7 @@ void battle_resource_load_character_table(char *name, Entry **output)
  * the old table's first entry only when there is an old table (retail reads through a
  * null pointer otherwise); with none, entry 0 is cleared.
  * porting rules: "battle_resource_load_table_file" (the merge's null old table); "ABI and data assumptions
- * to preserve now" (see docs/override-changes.md); Decision 0008; Decision 0010.
+ * to preserve now"; Decision 0008; Decision 0010.
  *
  * Opens `path` (file_open_forward), reads the 0x10-byte header and then the table of the
  * header's +0xC size into a new block, and closes the file. In merge mode (flags bit 0)
@@ -3024,7 +3024,7 @@ void battle_resource_load_table_file(const char *path, Fn8003598CEntry **out, u3
  * allocated into a local and its guest address stored at +0xC; retail allocates
  * straight into the 4-byte slot, where a host pointer would overwrite the next entry's
  * id and kind.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Builds the key (kind << 16) | id from the entry's halfwords; for the keys
@@ -3366,7 +3366,7 @@ s16 records16_count_through_sentinel(Records16CountThroughSentinelEntry* entries
  * pointer; the callers (the group-3 command handlers and the effect units) already
  * pass one.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0010.
+ * the development notes); Decision 0010.
  *
  * Formats the model file name for id arg0 ("E%02d%03d%02d.MLD" or "M%c%03d.MLD",
  * battle_resource_id_format_name), picks "/BCHARA/" or "/BEFF/" from it (battle_resource_directory_prefix) and fills the
@@ -3404,7 +3404,7 @@ int battle_model_reference_load_by_id(int arg0, void* arg1) {
  * table word (+0x154) are guest addresses (battle_object.h). The handle is a host
  * registry node (BattleResourceNode, battle_resource.h), whose records pointer
  * (retail +0x2C) is at host +0x30.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * See the comment above the function.
@@ -4143,7 +4143,7 @@ Fn80036794Callback battle_command_table_find_handler(u32 key, BattleCommandTable
  * 32 bits; they are pointers here, as the callers battle_match_dispatch_entries and battle_match_dispatch_pair
  * declare them and as the handlers in effect_commands_group3 take them.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0010.
+ * the development notes); Decision 0010.
  *
  * Looks the key ((field_02 << 16) | field_00) up in effect_commands_group3 (ended by a
  * field_00 of 0x5B) and returns its handler's result for (entry, context), or 0
@@ -4201,7 +4201,7 @@ int battle_match_dispatch_group3_handler(u32 key, void *first, void *second)
  * as its callback battle_command_nomdamage_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_nomdamage_task
  * task through battle_task_node_create and gives it a zeroed 0x8-byte payload holding the actor
@@ -4236,7 +4236,7 @@ int battle_command_nomdamage_fp_start(Resource *resource, SkiesTask *context) {
  * size, as its callback battle_command_fp_fade_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_fp_fade_task
  * task through battle_task_node_create_counted and gives it a zeroed 0x10-byte payload holding the
@@ -4272,7 +4272,7 @@ int battle_command_fp_fade_fp_start(Resource *resource,
  * as its callback battle_command_task_shared_countdown reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_task_shared_countdown
  * task through battle_task_node_create and gives it a zeroed 0x8-byte payload holding the actor
@@ -4307,7 +4307,7 @@ int battle_command_init_dir_fp_start(Resource *resource, SkiesTask *context) {
  * size, as its callback battle_cut_publish_mode_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_cut_publish_mode_task
  * task through battle_task_node_create and gives it a zeroed 0x14-byte payload holding the
@@ -4362,7 +4362,7 @@ int battle_command_mot_play_fp_start(Resource *resource, SkiesTask *context) {
  * size, as its callback battle_command_fp_damage_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_fp_damage_task
  * task through battle_task_node_create and gives it a zeroed 0x14-byte payload holding the
@@ -4401,7 +4401,7 @@ int battle_command_fp_damage_fp_start(Resource *resource, SkiesTask *context) {
  * as its callback battle_command_fp_wait_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_fp_wait_task
  * task through battle_task_node_create and gives it a zeroed 0x8-byte payload holding the actor
@@ -4436,7 +4436,7 @@ int battle_command_fp_wait_fp_start(Resource *resource, SkiesTask *context) {
  * size, as its callback battle_command_fp_float_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_fp_float_task
  * task through battle_task_node_create and gives it a zeroed 0x0C-byte payload holding the
@@ -4471,7 +4471,7 @@ int battle_command_fp_float_fp_start(Resource *resource, SkiesTask *context) {
  * size, as its callback battle_cut_sweep_camera_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_cut_sweep_camera_task
  * task through battle_task_node_create and gives it a zeroed 0x18-byte payload holding the
@@ -4511,7 +4511,7 @@ int battle_command_fp_drop_fp_start(Resource *resource, SkiesTask *context) {
  * size, as its callback battle_cut_carry_actor_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_cut_carry_actor_task
  * task through battle_task_node_create and gives it a zeroed 0xA4-byte payload holding the
@@ -4553,7 +4553,7 @@ int battle_command_fp_attack_fp_start(Resource *resource, SkiesTask *context) {
  * size, as its callback battle_command_pub_ang_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_pub_ang_task
  * task through battle_task_node_create and gives it a zeroed 0x98-byte payload holding the
@@ -4593,7 +4593,7 @@ int battle_command_pub_ang_fp_start(Resource *resource, SkiesTask *context) {
  * size, as its callback battle_command_init_pos_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_init_pos_task
  * task through battle_task_node_create and gives it a zeroed 0x98-byte payload holding the
@@ -4633,7 +4633,7 @@ int battle_command_init_pos_fp_start(Resource *resource, SkiesTask *context) {
  * size, as its callback battle_command_set_ang2_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_set_ang2_task
  * task through battle_task_node_create and gives it a zeroed 0x98-byte payload holding the
@@ -4673,7 +4673,7 @@ int battle_command_set_ang2_fp_start(Resource *resource, SkiesTask *context) {
  * size, as its callback battle_command_set_ang1_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_set_ang1_task
  * task through battle_task_node_create and gives it a zeroed 0x98-byte payload holding the
@@ -4712,7 +4712,7 @@ int battle_command_set_ang1_fp_start(Resource *resource, SkiesTask *context) {
  * The task's 0x98-byte payload keeps its retail layout and size, as its callback
  * battle_command_bound_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_bound_task
  * task through battle_task_node_create and gives it a zeroed 0x98-byte payload holding the
@@ -4751,7 +4751,7 @@ int battle_command_bound_fp_start(Resource *resource, SkiesTask *context) {
  * size, as its callback battle_command_set_pos_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_set_pos_task
  * task through battle_task_node_create and gives it a zeroed 0x98-byte payload holding the
@@ -4797,7 +4797,7 @@ int battle_command_set_pos_fp_start(Resource *resource, SkiesTask *context) {
  * The task's 0x17C-byte payload keeps its retail layout and size, as its callback
  * battle_command_system_camera_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_system_camera_task
  * task through battle_task_node_create_counted and gives it a zeroed 0x17C-byte payload holding the
@@ -5021,7 +5021,7 @@ s32 battle_command_dispatch_group5(u32 key, void* arg1, void* arg2) {
  * allocated into a local and its guest address stored at +0xC; retail allocates
  * straight into the 4-byte slot, where a host pointer would overwrite the next entry's
  * id and kind.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Builds the key (kind << 16) | id from the entry's halfwords; for the keys
@@ -5112,7 +5112,7 @@ s32 battle_command_allocate_payload_second(BattleCommandAllocatePayloadRecord* s
  * object's state is its host pointer at +0x50 and the task's slot 0 is at host
  * +0x28, where the decomp's views put them.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * Clears the transition flags when the actor's member has flag 0x400000. Otherwise,
  * for an actor in mode 0x18 at phases 0x24..0x3B, clears the flags, starts a
@@ -5206,7 +5206,7 @@ void battle_field_transition_start(SkiesTask *object)
  * The task's 0xC-byte payload is private to this unit and its creator battle_field_transition_start
  * (decision 0010) and keeps the host view, its owner a host pointer at +0x08.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Steps a state machine once per frame. After five frames it starts the transition
  * when controller 0 has flag 0x1000 or the frame count equals battle_state +0x1CA

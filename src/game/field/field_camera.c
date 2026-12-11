@@ -1170,7 +1170,7 @@ void encounter_transition_set_render_state(void);
  * layout. The result is retail's s32 in r3 (camera_kind11_update declares s32; camera_follow_step
  * declares void *, see the report).
  * porting rules: "Assembly-owned replacement boundaries" (camera_input_step) (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * With pad 0: when its held word has both 0x40 and 0x20, sets the latch
  * `camera_both_triggers_latch` and the result 0x10000. While the latch is set, clears it once the
@@ -1450,7 +1450,7 @@ s32 angle_step_toward_scaled(s32 value, s32 current, s32 minimum, s32 maximum) {
  * collision_list_new_box), so its position word (+0x18) is a guest address (guest.h), read
  * through HOST(). The overlap test keeps collision_list_find_touching_mask's result as a truth value
  * instead of truncating the host pointer to 32 bits.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Samples the floor at four points around the position (two angles, both signs of a
@@ -1852,7 +1852,7 @@ void camera_probe_sample_heights(s32 count, Vec3f *position,
  * 8-byte pointer there moved the results at +0x1C8 to host +0x1CC.
  * The SDK's atan2 is declared with the double parameters the bridge defines
  * (decision 0013).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Builds the step direction from the rotation and yaw delta, walks the probe forward
@@ -2263,7 +2263,7 @@ f32 camera_probe_step_toward(s32 rotation[3], s32 yaw_delta, const Vec3f *target
  * there moved the results at +0x1C8 to host +0x1CC.
  * The SDK's atan2 is declared with the double parameters the bridge defines
  * (decision 0013).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Converts the pitch to angle units, builds the probe's forward and side vectors,
@@ -2701,7 +2701,7 @@ f32 camera_probe_resolve(s32 rotation[3], s32 yaw_delta, const Vec3f *target,
  * bits. The camera state field_camera_state keeps its retail layout (camera_state.h), so the
  * probe is its marker list at +0x128, a guest address read through HOST(); the decomp's
  * 8-byte pointer there moved the results at +0x1C8 to host +0x1CC.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Computes the horizontal direction from the object to the point (optionally rotated
@@ -2842,7 +2842,7 @@ s32 camera_steer_around_objects(s32 unused, s32 transform, const Vec3f *point, C
  * ground_pool_scan_heights fill in it (+0x1C8) and in the local probe. Their word +0x20 holds the
  * upper hit's pool and resource indices (two u16), not an address: the decomp's
  * 8-byte pointer there made the host stride 0x28 and moved every later result.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Builds forward and side vectors from the camera's focus toward the point (turned by
@@ -3097,7 +3097,7 @@ s32 camera_probe_resolve_pairs(s32 rotation, s32 angle, const Vec3f *point, Came
  * state field_camera_state keeps its retail layout (camera_state.h), so the probe is its
  * marker list at +0x128, a guest address read through HOST(); the decomp's 8-byte
  * pointer there moved the results at +0x1C8 to host +0x1CC.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Rotates the camera-to-target delta by the step when non-zero, quarters it for two
@@ -3489,7 +3489,7 @@ void camera_follow_turn_resolve(CameraFollowTurnResolveObject *object) {
  * so the host stored selectors past it.
  * The SDK's atan2 is declared with the double parameters the bridge defines
  * (decision 0013).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Without camera flag 2 it copies the input step +0x100 to the output +0x104.
@@ -3649,7 +3649,7 @@ void camera_follow_heading_resolve(CameraFollowHeadingStepCamera *camera)
  * Departure from the decomp: the camera
  * state field_camera_state keeps its retail layout (camera_state.h), so the main collision
  * volume list at +0x108 is a guest address (guest.h), read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Measures the distance from the raised camera position to the focus, refreshes the
@@ -3729,7 +3729,7 @@ done:
  * field_camera_state keeps its retail layout (camera_state.h), so it keeps the gaze task at
  * +0xEC as a guest address (a MEM1 block), stored with GUEST() and read through
  * HOST(); the setup handlers clear it as a 32-bit word.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Drops a gaze task that is being killed (flag 0x40) and re-resolves the gaze id when
@@ -3787,7 +3787,7 @@ void camera_gaze_point(Vec3f *out, CameraGazePointCamera *camera)
  * address (guest.h), read through HOST(); the ground pool node collision_resource_find returns
  * keeps its retail 0x90-byte layout (ground_pool.h), so its rotation pointers (+0x24,
  * +0x2C) are guest addresses too. The decomp read all three as host pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Returns -1 without a player, a collision state or a node for the state's pool and
@@ -3839,7 +3839,7 @@ s32 player_ground_yaw(void) {
  * layout, so the actor's script state slot (+0x1D8) and the state's +0x08 actor slot
  * are guest addresses (guest.h), read through HOST(); the decomp read eight bytes at
  * each.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Takes the player, or, while it rides another actor (actor_has_script_target, the script state's
@@ -4006,7 +4006,7 @@ void camera_free_look_publish(Vec3f *src, void *value) {
  * camera state field_camera_state keeps its retail layout (camera_state.h), so the main
  * resource at +0x108 is a guest address (guest.h), read through HOST(); the decomp's
  * 8-byte read also took the input step word +0x10C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Sets flag 0x8000 of the main resource when there is one, sets the default controls
@@ -4157,7 +4157,7 @@ s32 camera_look_mode_enter(void) {
  * The ground query (ground_heights_below) is a 0x18-byte result that ground_floor_in_pool fills up to
  * +0x16 (selectors at +0x12, +0x14, +0x16); the decomp's local stopped at 0x14 bytes,
  * so the host stored selectors past it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * While the player's collision has both flags 0x1800 set the camera only marks itself
@@ -4351,7 +4351,7 @@ void camera_follow_step(CameraFollowStepCamera *camera)
  * state field_camera_state keeps its retail layout (camera_state.h), so the main collision
  * volume list at +0x108 is a guest address (guest.h), read through HOST(); the
  * decomp's 8-byte pointer moved the input step word to host +0x110.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Clears flag 0x8000 of the main resource, samples the player's position
@@ -4526,7 +4526,7 @@ void camera_update_set_mode7(u8 *arg0) {
  * Departure from the decomp: the camera state field_camera_state keeps its retail layout (camera_state.h), so the main
  * resource at +0x108 is a guest address (guest.h), read through HOST(); the decomp's
  * 8-byte pointer moved the motion word to host +0x130.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Sets flag 0x8000 of the main resource when there is one and the motion word +0x12C
@@ -4699,7 +4699,7 @@ static CameraCapsuleTemplate camera_capsule_template = { { 0.0f, -20.0f, 0.0f },
  * addresses, which field_camera_task_create clears and field_camera_task releases there; the decomp's
  * 8-byte pointers moved every field after +0x108 (the marker, the defaults block,
  * +0x16C).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Creates the marker resource from the unit's sphere template (collision_list_new_sphere, mask
@@ -4925,7 +4925,7 @@ void camera_state_update(CameraStateUpdateCamera *camera) {
  * HOST(); the decomp's 8-byte pointers moved the marker and the motion word +0x12C to
  * host +0x130 and +0x138, where field_camera_task_create does not clear them. The task reaches the
  * state through its slot 0 (task.h), a host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * With the shutdown flag camera_task_stopped set the task enters state 0xFF. Otherwise, in
@@ -5947,7 +5947,7 @@ void encounter_transition_restart(void) {
  * reaches the template before this function's first step (effect_transition_driver and
  * effect_command_stream_run run only from its stage 2). The argument is the s32 selection
  * field_mode_machine passes through encounter_transition_step_cleared and effect_transition_driver takes, not a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * State `encounter_transition_state`: 0 loads the camera block encounter_transition_camera and the render state
@@ -6160,7 +6160,7 @@ s32 encounter_transition_step(s32 selection) {
  * The argument is the s32 selection field_mode_machine passes (`forced_battle_transition`) and
  * effect_transition_driver takes, not a pointer.
  * porting rules: "Recovered 2026-09-27 (batch 11)" (encounter_transition_step_cleared); "ABI and data
- * assumptions to preserve now" (see docs/override-changes.md).
+ * assumptions to preserve now".
  *
  * Clears fade_layer_request[1] (fade_layer_set_mode(0)) and steps encounter_transition_step.
  */

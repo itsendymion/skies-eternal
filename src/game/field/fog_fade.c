@@ -210,7 +210,7 @@ void fade_layer_reset(void);
  * pointer, so the colour came from the pointer's low bits. The colour is built from
  * the word and passed by value. fog_turn_off_twin is the same function.
  * Port rule: preserve retail ABI and data assumptions (endianness); "Packed
- * color conversion and equality contracts" (see docs/override-changes.md).
+ * color conversion and equality contracts".
  */
 
 /* GXSetFog(GX_FOG_NONE) with every parameter lbl_803493C8 and the colour lbl_8034D460,
@@ -237,7 +237,7 @@ void fog_turn_off(void) {
  * pointer, so the fog took its colour from the pointer's low bits. The colour is
  * passed by value.
  * Port rule: preserve retail ABI and data assumptions; "Packed color conversion
- * and equality contracts" (see docs/override-changes.md).
+ * and equality contracts".
  */
 
 /*
@@ -274,7 +274,7 @@ void fog_set_linear(u32 packed_color, f32 scale) {
  * pointer, so the colour came from the pointer's low bits. The colour is built from
  * the word and passed by value. fog_turn_off is the same function.
  * Port rule: preserve retail ABI and data assumptions (endianness); "Packed
- * color conversion and equality contracts" (see docs/override-changes.md).
+ * color conversion and equality contracts".
  */
 
 /* GXSetFog(GX_FOG_NONE) with every parameter lbl_803493C8 and the colour lbl_8034D460,
@@ -770,7 +770,7 @@ int fade_layer_object_shown(FieldActor *object)
  * (an 8-byte store would overwrite the record's object slot at +0x38); the registry
  * node has its host layout (field_lookup.h). field_record_find_id and field_record_find_key take and
  * return host pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/field_lookup.h).
  *
  * For each id in the count-prefixed list: a non-negative id is the index of a record
@@ -851,7 +851,7 @@ void light_area_mark_targets(s32 target, LightAreaMarkTargetsObject *self, s32 *
  * and a record's +0x0C target list are guest addresses (guest.h, model_data.h); the
  * light state fade_layer_current keeps its retail layout (config/data_layouts.json), so
  * its current record +0x30 is a guest address too.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Stamps every record's +0x34 with the light state's generation minus one. Then,
@@ -908,7 +908,7 @@ void light_area_mark_file(void *table)
  * Departure from the decomp: the light state fade_layer_current keeps its retail layout
  * (config/data_layouts.json), so the two files it holds (+0x34, +0x38) are guest
  * addresses (guest.h) next to their records (+0x2C, +0x30).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Clears the current file (+0x38) and record (+0x30) when that file is `owner`, and
@@ -1021,7 +1021,7 @@ void fade_layer_set_active(int arg0) {
  * files keep their retail layout: model_data.h). The file word field_record_find_from_file_twin and
  * field_record_find_from_file read and fill is such a 32-bit guest address; light_area_mark_targets takes the
  * file and the list as host pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Looks up the record whose key is the input's id (+0x28), trying the current file
@@ -1103,7 +1103,7 @@ void light_area_switch_record(void)
  * The player (a 0x270-byte actor payload) keeps its retail layout, so its collision
  * slot (+0x1B8) holds a guest address, read through HOST(); the collision node keeps
  * the view the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/field_lookup.h); Decision 0008 and Decision 0009 (actor layout).
  *
  * Steps the colour tweens (fade_layer_tween_step). When the input layer is active: refreshes

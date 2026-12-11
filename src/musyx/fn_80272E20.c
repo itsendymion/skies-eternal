@@ -7,7 +7,7 @@
  * The upload source is computed as a host pointer into the sample data (retail adds
  * the offset to the base as an s32); the ARAM address the upload returns is kept as
  * the entry's u32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Its 8- and 16-bit parameters are taken as int and narrowed on entry, as the PowerPC
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).

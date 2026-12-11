@@ -6,7 +6,7 @@ extern MusyxU64 lbl_80347D20;
 
 extern void fn_80276E70(MusyxSynthVoice *voice);
 extern void fn_80278260(MusyxSynthVoice *voice);
-extern MusyxU32 fn_802836C8(MusyxU8 voice);
+extern MusyxU32 fn_802836C8(int voice);
 
 static inline MusyxU32 has_hardware_event_trap(MusyxSynthVoice *voice)
 {

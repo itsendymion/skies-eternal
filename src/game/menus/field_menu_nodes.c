@@ -193,7 +193,7 @@ extern s32 player_control_locked;
 extern void field_sprite_group_queue(const void *source, s32 value, f32 first, f32 second, f32 third);
 extern void label_node_callback(void);
 extern void label_node_setup_style(void *draw, s32 arg1);
-extern void party_panel_setup_typed_state(void *arg0, u8 flag, s8 index, f32 value);
+extern void party_panel_setup_typed_state(void *arg0, u8 flag, f32 value, s8 index);
 extern void party_panel_node_callback(void);
 extern void party_panel_init_member_record(void *arg0, u8 flag, f32 value);
 extern void mode_label_node_init(void *inner, s32 arg1, s32 arg2, f32 arg3);
@@ -217,7 +217,7 @@ extern void command_list_node_callback(void);
 extern void command_list_setup_two_entry_state_by_kind(void *kind, void *state, s8 slot, f32 value);
 extern void command_list_setup_two_entry_state(void *context, void *state, f32 value, s8 layout_variant);
 extern void command_list_setup_two_entry_state_variant(void *context, void *state, f32 value, s8 source_variant, s8 layout_variant);
-extern void command_list_setup_one_entry_state(void *unused, void *state, s8 slot, f32 value);
+extern void command_list_setup_one_entry_state(void *unused, void *state, f32 value, s8 slot);
 extern void command_list_setup_two_layer_state(void *state, f32 value);
 extern void command_list_entry_init(void *descriptor, s32 byte02, s8 byte01, s8 byte00, s8 variant);
 extern void help_text_node_callback(void);
@@ -227,7 +227,7 @@ extern void option_row_node_task(void);
 extern void option_row_setup_two_layer_state(void *arg0, s8 arg1);
 extern void status_panel_node_task(void);
 extern void status_panel_setup_state_by_group(void *payload, s8 group, s8 slot, f32 value);
-extern void status_panel_setup_state_by_mode(void *arg0, s8 row, s8 column, f32 value);
+extern void status_panel_setup_state_by_mode(void *arg0, int row, s8 column, f32 value);
 extern void status_panel_setup_seven_slot_state(void *arg0, f32 arg1);
 extern void status_panel_fill_member_record(void *arg0, s8 member, s8 arg2, s8 arg3, s8 arg4);
 extern void status_panel_list_cursor_callback(void);
@@ -256,10 +256,10 @@ extern void draw_context_reapply_full(void);
 extern void draw_context_pop(int mode);
 extern int draw_context_push(const MenuNodeDrawSpriteLayersContext *context);
 extern void draw_context_init_default(MenuNodeDrawSpriteLayersContext *context);
-extern void sprite_group_draw_quads_default(void *text, f32 y, f32 x, f32 depth, f32 width, u32 render_flags, u32 mode, int arg3);
-extern void sprite_group_draw_quads_state2_default(FieldMenuDrawBackdropResource *resource, f32 depth, f32 z, f32 scale_x, f32 scale_y, u32 arg0, u32 arg1, s32 flag);
+extern void sprite_group_draw_quads_default(void *text, u32 render_flags, u32 mode, int arg3, f32 y, f32 x, f32 depth, f32 width);
+extern void sprite_group_draw_quads_state2_default(FieldMenuDrawBackdropResource *resource, u32 arg0, u32 arg1, s32 flag, f32 depth, f32 z, f32 scale_x, f32 scale_y);
 extern void sprite_group_emit_menu(void *group, u32 state_flags, u32 state_mode, f32 depth, f32 angle, f32 rgb, f32 alpha);
-extern void sprite_group_emit_menu_fourth(FieldMenuDrawBackdropResource *resource, f32 depth, f32 z, f32 scale_x, f32 scale_y, void *scale, void *amount);
+extern void sprite_group_emit_menu_fourth(FieldMenuDrawBackdropResource *resource, void *scale, void *amount, f32 depth, f32 z, f32 scale_x, f32 scale_y);
 extern void *sprite_file_find_group(FieldMenuSprites2 *table, u32 index);
 extern void rumble_stop_and_clear(s32 arg0);
 extern void rumble_apply_packet(s32 arg0, void *arg1);
@@ -533,7 +533,7 @@ int field_menu_classify_ship_item(int arg0) {
  * is a guest address read through HOST() and the tint is entry 0's colour (+0x14); the
  * decomp read +0x04 as an 8-byte host pointer. Callers pass the group's host pointer
  * (sprite_file_find_group's result, or HOST() of a stored group word).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md) and
+ * Port rule: preserve retail ABI and data assumptions and
  * "Recovered 2026-09-27 (batch 11)" (field_menu_tint_icon_by_member: the member index is unchecked, kept);
  * Decision 0008.
  *
@@ -662,7 +662,7 @@ void equipment_page_compare_hook_stub(void) {
  * Departure from the decomp: the request is sized for the six 0x14-byte rows inventory_query_equipment clears and
  * fills (0x88 bytes); the decomp's 0x84-byte request, which declares five rows, let the
  * builder write 4 bytes past it, into retail's frame padding but past the host local.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0012.
  *
  * Fills the request with the current member ((s8)game_progress[0x328 + slot]), the level
@@ -703,7 +703,7 @@ void field_menu_apply_query_row_to_stats(void)
  * +0x24. The payload keeps its retail 0xC0-byte layout, so the kind's record at +0xBC
  * (field_menu_create_node_60's 0x08-byte block, read by help_text_node_callback) is a guest address read through
  * HOST(), and its word +0x04, the text, holds the text's guest address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Stores `value` in word 1 of the node's record; callers pass 0 to clear it, or a
@@ -723,7 +723,7 @@ void field_menu_set_help_text(void *value) {
 /*
  * Departure from the decomp: the menu root field_menu_root is a task (task.h), so its slot 0, the holder of the
  * current member record, is read at host +0x28 instead of raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Recovered 2026-09-27 (batch 11)" (field_menu_refresh_query: the selected index is unchecked, kept);
  * Decision 0009 (task header) and Decision 0012.
  *
@@ -831,7 +831,7 @@ void *field_menu_build_current_query(FieldMenuBuildCurrentQueryOut *out) {
  * node's payload is its task's slot 0 at host +0x28 (task.h), not raw +0x24; and the
  * payload keeps its retail layout, so clearing its mode word +0x00 is a 32-bit store (the
  * decomp's 8-byte `void *` store also cleared the node id at +0x04).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * First releases the box record (payload +0x08, panel_record_finish_animation) of each of the 157 registered
@@ -938,7 +938,7 @@ int party_member_knows_any_spell(int recordIndex) {
  * read through HOST(); a node's payload is its task's slot 0 at host +0x28 (task.h), not
  * raw +0x24; and the payload keeps its retail 0xC0 bytes, so the kind's record at +0xBC is
  * a guest address, read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Writes value to byte +3 of the panel records of nodes 0x68 and 0x69.
@@ -972,7 +972,7 @@ void field_menu_set_status_panel_selection(int value_wide) {
  * through HOST(); a node's payload is its task's slot 0 at host +0x28 (task.h), not raw
  * +0x24; and the payload keeps its retail 0xC0 bytes, so the kind's record at +0xBC is a
  * guest address, read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Retail bugs the port must handle" (character_screen_controller passes an int for the u8 value); Decision
  * 0008, Decision 0009 (task header) and Decision 0012.
  *
@@ -1068,7 +1068,7 @@ void field_menu_set_party_panel_selection(int value_wide)
  * screen table menu_screen_table keeps its retail layout (menu_payload.h), so the nodes at retail
  * +0x10 + 4 * id are guest addresses of tasks, read through HOST(); a node's payload is its
  * task's slot 0 at host +0x28 (task.h), not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Releases the box record (payload +0x08, panel_record_finish_animation) of each of the 157 registered nodes.
@@ -1094,7 +1094,7 @@ void field_menu_release_node_boxes(void) {
  * Departure from the decomp: the screen table menu_screen_table keeps its retail layout (menu_payload.h), so the
  * nodes are its 32-bit words 4 .. 0xA0 (guest addresses of tasks), read through HOST(); a
  * node's payload is its task's slot 0 at host +0x28 (task.h), not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Returns 1 as soon as panel_record_is_animating reports 1 for the box record (payload +0x08) of one of
@@ -1245,7 +1245,7 @@ void selection_screen_commit_stub(void) {
  * the guest address of item_data_row's item record (retail data); the decomp declared
  * item_data_row as returning s32, which cut the host pointer. src/game/menus/fn_80186F58.c reads
  * the word through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Fills row `arg0`: the slot byte, the item's category (item_category), the item id, its
@@ -1544,7 +1544,7 @@ void field_menu_screen_handler0(void) {
  * render-state flags and mode are 32-bit scalars (menu_payload.h), passed as u32. The menu
  * root's view already reads its slot 0 at host +0x28, and the screen table is read only at
  * its retail scalar offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Field-menu clock and pulse semantics (field_menu_draw_backdrop)"; Decision 0008.
  *
  * Tiles sprite 0 of field_menu_sprites0 in a 10 x 8 grid, draws the backdrop and the fixed menu
@@ -1594,33 +1594,33 @@ void field_menu_draw_backdrop(void)
         for (j = 0; j < 8; j++) {
             ((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(field_menu_sprites0, 0)->x_14 = (f32)(i * 64);
             ((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(field_menu_sprites0, 0)->y_18 = (f32)(j * 64);
-            sprite_group_draw_quads_state2_default(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(field_menu_sprites0, 0), -10500.0f, 0.0f, 1.0f, 1.0f, 0, 0, 0);
+            sprite_group_draw_quads_state2_default(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(field_menu_sprites0, 0), 0, 0, 0, -10500.0f, 0.0f, 1.0f, 1.0f);
         }
     }
     skies_widescreen_backdrop(2);
-    sprite_group_draw_quads_state2_default(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)((*(void * *)&field_menu_sprites2), 0), -10399.95f, 0.0f, 1.0f, 1.0f, 0, 1, 1);
-    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0), -10399.9f, 0.0f, 1.0f, 1.0f, 0, 0);
-    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 1), -10399.9f, 0.0f, 1.0f, 1.0f, 0, 0);
-    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 2), -10399.9f, 0.0f, 1.0f, 1.0f, 0, 0);
-    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 3), -10300.0f, 0.0f, 1.0f, 1.0f, 0, 0);
-    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(field_menu_sprites3, 0xF), -10199.9f, 0.0f, 1.0f, 1.0f, 0, 0);
+    sprite_group_draw_quads_state2_default(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)((*(void * *)&field_menu_sprites2), 0), 0, 1, 1, -10399.95f, 0.0f, 1.0f, 1.0f);
+    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0), 0, 0, -10399.9f, 0.0f, 1.0f, 1.0f);
+    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 1), 0, 0, -10399.9f, 0.0f, 1.0f, 1.0f);
+    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 2), 0, 0, -10399.9f, 0.0f, 1.0f, 1.0f);
+    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 3), 0, 0, -10300.0f, 0.0f, 1.0f, 1.0f);
+    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(field_menu_sprites3, 0xF), 0, 0, -10199.9f, 0.0f, 1.0f, 1.0f);
     skies_widescreen_backdrop(0);
 
     COLORS(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xE))->color_14 = 0xFF201008;
-    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xE), -10199.85f, 0.0f, 1.0f, 1.0f, 0, 0);
+    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xE), 0, 0, -10199.85f, 0.0f, 1.0f, 1.0f);
     COLORS(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xE))->color_14 = 0xFFC8C8C8;
     ((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xE)->x_14 += 1.0f;
     ((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xE)->y_18 += 1.0f;
-    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xE), -10199.8f, 0.0f, 1.0f, 1.0f, 0, 0);
+    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xE), 0, 0, -10199.8f, 0.0f, 1.0f, 1.0f);
     ((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xE)->x_14 -= 1.0f;
     ((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xE)->y_18 -= 1.0f;
 
     COLORS(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x11))->color_14 = 0xFF201008;
-    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x11), -10199.85f, 0.0f, 1.0f, 1.0f, 0, 0);
+    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x11), 0, 0, -10199.85f, 0.0f, 1.0f, 1.0f);
     COLORS(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x11))->color_14 = 0xFFC8C8C8;
     ((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x11)->x_14 += 1.0f;
     ((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x11)->y_18 += 1.0f;
-    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x11), -10199.8f, 0.0f, 1.0f, 1.0f, 0, 0);
+    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x11), 0, 0, -10199.8f, 0.0f, 1.0f, 1.0f);
     ((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x11)->x_14 -= 1.0f;
     ((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x11)->y_18 -= 1.0f;
 
@@ -1631,22 +1631,22 @@ void field_menu_draw_backdrop(void)
     }
 
     COLORS(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x10))->color_14 = 0xFF201008;
-    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x10), -10199.85f, 0.0f, 1.0f, lbl_80347118, 0, 0);
+    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x10), 0, 0, -10199.85f, 0.0f, 1.0f, lbl_80347118);
     COLORS(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x10))->color_14 = 0xFFC8C8C8;
     ((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x10)->x_14 += 1.0f;
     ((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x10)->y_18 += 1.0f;
-    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x10), -10199.8f, 0.0f, 1.0f, lbl_80347118, 0, 0);
+    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x10), 0, 0, -10199.8f, 0.0f, 1.0f, lbl_80347118);
     ((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x10)->x_14 -= 1.0f;
     ((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0x10)->y_18 -= 1.0f;
 
     COLORS(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xF))->color_14 = 0xFF201008;
     COLORS(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xF))->color_48 = 0xFF201008;
-    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xF), -10199.85f, 0.0f, 1.0f, 1.0f, 0, 0);
+    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xF), 0, 0, -10199.85f, 0.0f, 1.0f, 1.0f);
     COLORS(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xF))->color_14 = 0xFFC8C8C8;
     COLORS(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xF))->color_48 = 0xFFC8C8C8;
     ((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xF)->x_14 += 1.0f;
     ((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xF)->y_18 += 1.0f;
-    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xF), -10199.8f, 0.0f, 1.0f, 1.0f, 0, 0);
+    sprite_group_emit_menu_fourth(((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xF), 0, 0, -10199.8f, 0.0f, 1.0f, 1.0f);
     ((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xF)->x_14 -= 1.0f;
     ((FieldMenuDrawBackdropResource * (*)(void *, u32))sprite_file_find_group)(lbl_803470EC, 0xF)->y_18 -= 1.0f;
 
@@ -1689,7 +1689,7 @@ void field_menu_draw_backdrop(void)
  * Departure from the decomp: the screen table menu_screen_table keeps its retail layout (menu_payload.h), so the
  * nodes at retail +0x10 + 4 * id are guest addresses of tasks, read through HOST(); the
  * state byte stays at +0x19 of the host task header (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Sets the task state of each of the 157 registered nodes to 0x64, which the node turns
@@ -1820,7 +1820,7 @@ void field_menu_build_node_set(void) {
  * payload keeps its retail 0xC0 bytes, so the kind's 0x1C-byte label record at payload
  * +0xBC is a guest address (the decomp's 8-byte pointer store there ran past the block); a
  * kind's record keeps its retail size and offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Creates the node under the menu root (task_set_task) with a 0xC0-byte payload (mode 0) and
@@ -1892,7 +1892,7 @@ void field_menu_create_node_32(void) {
  * addresses (the decomp's 8-byte pointer store there ran past the block); a kind's record
  * keeps its retail size and offsets. The decomp's pointer-array view of the table (8 host
  * bytes per word) becomes the table's 32-bit words (MENU_WORD).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Creates a label_node_callback label node 0x95 (a 0x1C-byte label record, mode 2, draw state
@@ -2005,7 +2005,7 @@ void field_menu_create_nodes_95_96(void) {
  * kind's 0x1C-byte label record at payload +0xBC is a guest address (the decomp's 8-byte
  * pointer store there ran past the block); a kind's record keeps its retail size and
  * offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Creates two nodes under the menu root, each with a 0xC0-byte payload and a 0x1C-byte
@@ -2072,7 +2072,7 @@ void field_menu_create_nodes_6a_6b(void) {
  * kind's 0xB4-byte panel record at payload +0xBC is a guest address (the decomp's 8-byte
  * pointer store there ran past the block); a kind's record keeps its retail size and
  * offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Creates two nodes under the menu root, each with a 0xC0-byte payload and a 0xB4-byte
@@ -2134,7 +2134,7 @@ void field_menu_create_nodes_68_69(s32 arg0) {
  * record keeps its retail size and offsets. The menu root field_menu_root is a task (task.h),
  * so its slot 0, the holder of the current member record, is read at host +0x28 instead of
  * raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Creates the node under the menu root with a 0xC0-byte payload and an 8-byte record that
@@ -2193,7 +2193,7 @@ void field_menu_create_node_5f(void) {
  * record keeps its retail size and offsets. The closing read-back takes the node from the
  * table word, its payload from task slot 0 (host +0x28, task.h) and the record from the
  * payload's guest address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Creates the node under the menu root with a 0xC0-byte payload and an 8-byte record, sets
@@ -2252,7 +2252,7 @@ void field_menu_create_node_60(void) {
  * 32-bit words. status_panel_fill_member_record takes its second argument as an s8 member index and the one
  * caller, field_menu_build_node_set, passes an s32 0, so `owner` (declared a pointer) is an s32 as that
  * caller declares it, narrowed to s8 at the call.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Builds three columns of status_panel_node_task panel nodes (4, 5 and 6 rows), each with a 0xC0-byte
@@ -2368,7 +2368,7 @@ void field_menu_build_party_panel_grid(s32 owner)
  * pointer store there ran past the block); a kind's record keeps its retail size and
  * offsets. The member descriptor is sized for the six 0x14-byte rows inventory_query_equipment fills
  * (0x88 bytes); the decomp's 0x80 bytes let the builder write past the host local.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Creates two nodes under the menu root, each with a 0xC0-byte payload and a 0x0C-byte
@@ -2447,7 +2447,7 @@ void field_menu_create_nodes_5d_5e(s32 arg0) {
  * kind's 0x0C-byte output record at payload +0xBC is a guest address (the decomp's 8-byte
  * pointer store there ran past the block); a kind's record keeps its retail size and
  * offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Creates three nodes under the menu root, each with a 0xC0-byte payload and a 0x0C-byte
@@ -2522,7 +2522,7 @@ void field_menu_create_nodes_5a_5c(s32 arg0) {
  * payload keeps its retail 0xC0 bytes, so its +0xBC word (no record for these kinds) is the
  * 32-bit 0 it stores (the decomp's 8-byte pointer store there ran past the block); a kind's
  * record keeps its retail size and offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Creates the node under the menu root with callback item_panel_run_type_66_node (kind 0x66), status_panel_list_cursor_callback
@@ -2600,7 +2600,7 @@ void field_menu_create_node_61_67(int kind_wide) {
  * kind's 0x64-byte list state record at payload +0xBC is a guest address (the decomp's
  * 8-byte pointer store there ran past the block); a kind's record keeps its retail size and
  * offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Creates seven nodes under the menu root, each with a 0xC0-byte payload and a 0x64-byte
@@ -2630,7 +2630,7 @@ void field_menu_create_nodes_41_47(s32 arg0) {
         if (i == 0) {
             command_list_setup_two_layer_state(state, 0.0f);
         } else {
-            command_list_setup_one_entry_state(inner, state, (s8)(i - 1), -0.5f);
+            command_list_setup_one_entry_state(inner, state, -0.5f, (s8)(i - 1));
         }
 
         payload->panel.target_x = 320.0f;
@@ -2670,7 +2670,7 @@ void field_menu_create_nodes_41_47(s32 arg0) {
  * kind's 0x64-byte list state record at payload +0xBC is a guest address (the decomp's
  * 8-byte pointer store there ran past the block); a kind's record keeps its retail size and
  * offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Creates seven nodes under the menu root, each with a 0xC0-byte payload and a 0x64-byte
@@ -2743,7 +2743,7 @@ void field_menu_create_nodes_48_4e(s32 arg0) {
  * kind's 0x64-byte list state record at payload +0xBC is a guest address (the decomp's
  * 8-byte pointer store there ran past the block); a kind's record keeps its retail size and
  * offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Creates seven nodes under the menu root, each with a 0xC0-byte payload and a 0x64-byte
@@ -2813,7 +2813,7 @@ void field_menu_create_nodes_3a_40(s32 arg0) {
  * kind's 0x64-byte list state record at payload +0xBC is a guest address (the decomp's
  * 8-byte pointer store there ran past the block); a kind's record keeps its retail size and
  * offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Creates seven nodes under the menu root, each with a 0xC0-byte payload and a 0x64-byte
@@ -2883,7 +2883,7 @@ void field_menu_create_nodes_33_39(s32 arg0) {
  * kind's 4-byte index record at payload +0xBC is a guest address (the decomp's 8-byte
  * pointer store there ran past the block); a kind's record keeps its retail size and
  * offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Creates four nodes under the menu root, each with a 0xC0-byte payload and a 4-byte record
@@ -2946,7 +2946,7 @@ void field_menu_create_nodes_91_94(void) {
  * +0xBC (8 bytes for mode_label_node_task and sequence_panel_gauge_node_task, 0x0C for sequence_panel_run_node) are guest addresses
  * (the decomp's 8-byte pointer store there ran past the block); a kind's record keeps its
  * retail size and offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Creates four mode_label_node_task nodes (variants 0x0E .. 0x11 as ids 0x89 .. 0x8C, record
@@ -3103,7 +3103,7 @@ void field_menu_create_nodes_89_8c_97_9a(void) {
  * records at payload +0xBC (8 bytes for mode_label_node_task, 0x0C for panel_label_node_run) are guest
  * addresses (the decomp's 8-byte pointer store there ran past the block); a kind's record
  * keeps its retail size and offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Creates two mode_label_node_task nodes (an 8-byte record from mode_label_node_init(inner, 1, variant
@@ -3219,7 +3219,7 @@ void field_menu_create_nodes_87_88_8d_90(void) {
  * (0x0C bytes for status_equipment_panel_run, 0x1C for label_node_callback) are guest addresses (the decomp's
  * 8-byte pointer store there ran past the block); a kind's record keeps its retail size and
  * offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Creates two status_equipment_panel_run nodes (0x83/0x84: a 0x0C-byte record from status_equipment_node_init(inner, i +
@@ -3326,7 +3326,7 @@ void field_menu_create_nodes_83_86(void) {
  * payload keeps its retail 0xC0 bytes, so the kind's 0x64-byte list state record at payload
  * +0xBC is a guest address (the decomp's 8-byte pointer store there ran past the block); a
  * kind's record keeps its retail size and offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Creates the node under the menu root with a 0xC0-byte payload and a 0x64-byte list state,
@@ -3395,7 +3395,7 @@ void field_menu_create_node_82(void) {
  * +0x280) as its task's guest address; the node payload keeps its retail 0xC0 bytes, so the
  * kind's 8-byte record at payload +0xBC is a guest address (the decomp's 8-byte pointer
  * store there ran past the block); a kind's record keeps its retail size and offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Creates two nodes under the menu root, each with a 0xC0-byte payload and an 8-byte record
@@ -3469,7 +3469,7 @@ void field_menu_create_nodes_9b_9c(void) {
  * payload +0xBC is stored as a guest address and the node word at retail +0x10 + 4 * id as
  * the node task's guest address (tasks live in MEM1); the table is addressed by its retail
  * byte offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Allocates two 0xC0 payloads, each with an 8-byte record at +0xBC set up by mode_label_node_init
@@ -3541,7 +3541,7 @@ void field_menu_create_counter_nodes(void) {
  * +0xBC is stored as a guest address and the node word at retail +0x10 + 4 * id as the
  * node task's guest address (tasks live in MEM1); the table is addressed by its retail
  * byte offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Builds four nodes with an 8-byte record at +0xBC (mode_label_node_init(inner, i + 1, i + 6)) and
@@ -3602,7 +3602,7 @@ void field_menu_create_nodes_1a_1d(void) {
  * +0xBC is stored as a guest address and the node word at retail +0x10 + 4 * id as the
  * node task's guest address (tasks live in MEM1); the table is addressed by its retail
  * byte offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Builds four nodes with an 8-byte record at +0xBC (mode_label_node_init(inner, i + 1, i)) and a
@@ -3662,7 +3662,7 @@ void field_menu_create_nodes_1f_22(void) {
  * payload +0xBC is stored as a guest address and the node word at retail +0x10 + 4 * id as
  * the node task's guest address (tasks live in MEM1); the table is addressed by its retail
  * byte offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * For each of the (s8) party count (table +0x0C) rows, reads the member's flag from
@@ -3725,7 +3725,7 @@ void field_menu_create_member_status_panels(void) {
  * +0xBC is stored as a guest address and the node word at retail +0x10 + 4 * id as the
  * node task's guest address (tasks live in MEM1); the table is addressed by its retail
  * byte offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Builds seven nodes with a 0x64-byte list state at +0xBC (command_list_entry_init(inner, i, i - 1, 4,
@@ -3752,7 +3752,7 @@ void field_menu_create_nodes_4f_55(s32 arg0) {
         if (i == 0) {
             command_list_setup_two_layer_state(state, 0.0f);
         } else {
-            command_list_setup_one_entry_state(inner, state, (s8)(i - 1), -0.5f);
+            command_list_setup_one_entry_state(inner, state, -0.5f, (s8)(i - 1));
         }
 
         payload->panel.target_x = 320.0f;
@@ -3791,7 +3791,7 @@ void field_menu_create_nodes_4f_55(s32 arg0) {
  * +0xBC is stored as a guest address and the node word at retail +0x10 + 4 * id as the
  * node task's guest address (tasks live in MEM1); the table is addressed by its retail
  * byte offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Builds two nodes with an 8-byte record at +0xBC (mode_label_node_init(inner, i + 1, i + 4)) and a
@@ -3851,7 +3851,7 @@ void field_menu_create_nodes_78_79(void) {
  * at payload +0xBC is stored as a guest address and the node word at retail +0x10 + 4 * id
  * as the node task's guest address (tasks live in MEM1); the table is addressed by its
  * retail byte offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Builds eight nodes with a 0x0C-byte record at +0xBC (status_equipment_node_init(inner, 5, i)) and a
@@ -3909,7 +3909,7 @@ void field_menu_create_nodes_7a_81(void) {
  * at payload +0xBC is stored as a guest address and the node word at retail +0x10 + 4 * id
  * as the node task's guest address (tasks live in MEM1); the table is addressed by its
  * retail byte offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Builds twelve nodes with a 0x0C-byte record at +0xBC (status_equipment_node_init) and a draw state
@@ -4005,7 +4005,7 @@ void field_menu_create_nodes_6c_77(void) {
  * its retail 0x360 bytes (menu_payload.h), so the kind's record at payload +0xBC is stored
  * as a guest address and the node word at retail +0x10 + 4 * id as the node task's guest
  * address (tasks live in MEM1); the table is addressed by its retail byte offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Builds one node with a 0x0C-byte record at +0xBC (status_equipment_node_init(inner, 0, -1)) and the
@@ -4059,7 +4059,7 @@ void field_menu_create_node_4(void) {
  * +0xBC is stored as a guest address and the node word at retail +0x10 + 4 * id as the
  * node task's guest address (tasks live in MEM1); the table is addressed by its retail
  * byte offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * For each of the (s8) party count (table +0x0C) slots, builds a node with a 0x20-byte
@@ -4088,7 +4088,7 @@ void field_menu_create_member_nodes(void) {
         inner = arena_allocate_tracked(0x20);
         MENU_PAYLOAD(node)->kind_data = GUEST(inner);
         party_panel_init_member_record(inner, flag, 1.0f);
-        party_panel_setup_typed_state(&MENU_PAYLOAD(node)->draw, flag, (s8)i, 1.0f);
+        party_panel_setup_typed_state(&MENU_PAYLOAD(node)->draw, flag, 1.0f, (s8)i);
         payload = MENU_PAYLOAD(node);
         payload->panel.target_x = 0.0f;
         payload->panel.target_y = (f32)(i * 0x40);
@@ -4124,7 +4124,7 @@ void field_menu_create_member_nodes(void) {
  * (game_progress + 0x328), ship record (game_progress + 0x1568) and party record
  * (party_derived_stats + 0x2DC), which keep their retail layouts; the decomp's 8-byte pointers put
  * the count at host +0x18, where the node words are.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Copies the party count byte party_derived_stats[0x2D4] to +0x0C and stores the three addresses
@@ -4225,7 +4225,7 @@ void panel_record_set_target(PanelRecord *record, float x, float y) {
  * group's guest address (sprite.h), and so is the title group at +0xB8; the decomp's 8-byte
  * pointers put the layers from host +0x98 and the title at host +0xE0, past the block. The
  * draw mode (+0x7C) and render-state flags (+0x80) are 32-bit scalars.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Sets up the render context with the flags (mode 1 also sets words 7/8 to 8/10), draws the
@@ -4253,17 +4253,17 @@ void menu_node_draw_sprite_layers(MenuPayload *menu)
     if (menu->draw.group != 0) {
         ((MenuNodeDrawSpriteLayersText *)HOST(menu->draw.group))->x_14 = menu->panel.bottom_right_x;
         ((MenuNodeDrawSpriteLayersText *)HOST(menu->draw.group))->y_18 = menu->panel.bottom_right_y;
-        sprite_group_draw_quads_default(HOST(menu->draw.group), menu->draw.depth - 0.05f, menu->draw.auxiliary_04, depth, menu->draw.field_18 + menu->draw.field_1C, menu->draw.render_flags, menu->draw.mode, 1);
+        sprite_group_draw_quads_default(HOST(menu->draw.group), menu->draw.render_flags, menu->draw.mode, 1, menu->draw.depth - 0.05f, menu->draw.auxiliary_04, depth, menu->draw.field_18 + menu->draw.field_1C);
     }
     for (i = 0; i < menu->draw.third.count; i++) {
         GROUP(menu->draw.third.groups, i)->x_14 = menu->panel.top_right_x + OFFSETS(menu->draw.third.offsets)[i * 2];
         GROUP(menu->draw.third.groups, i)->y_18 = menu->panel.top_right_y + OFFSETS(menu->draw.third.offsets)[i * 2 + 1];
-        sprite_group_draw_quads_default(GROUP(menu->draw.third.groups, i), 10.0f * (f32)i + menu->draw.depth, menu->draw.auxiliary_04, depth, menu->draw.field_18 + menu->draw.field_1C, menu->draw.render_flags, menu->draw.mode, 0);
+        sprite_group_draw_quads_default(GROUP(menu->draw.third.groups, i), menu->draw.render_flags, menu->draw.mode, 0, 10.0f * (f32)i + menu->draw.depth, menu->draw.auxiliary_04, depth, menu->draw.field_18 + menu->draw.field_1C);
     }
     for (i = 0; i < menu->draw.first.count; i++) {
         GROUP(menu->draw.first.groups, i)->x_14 = menu->panel.top_right_x + OFFSETS(menu->draw.first.offsets)[i * 2];
         GROUP(menu->draw.first.groups, i)->y_18 = menu->panel.top_right_y + OFFSETS(menu->draw.first.offsets)[i * 2 + 1];
-        sprite_group_draw_quads_default(GROUP(menu->draw.first.groups, i), 10.0f * (f32)i + (10.0f * (f32)menu->draw.third.count + menu->draw.depth), menu->draw.auxiliary_04, depth, menu->draw.field_18 + menu->draw.field_1C, menu->draw.render_flags, menu->draw.mode, 1);
+        sprite_group_draw_quads_default(GROUP(menu->draw.first.groups, i), menu->draw.render_flags, menu->draw.mode, 1, 10.0f * (f32)i + (10.0f * (f32)menu->draw.third.count + menu->draw.depth), menu->draw.auxiliary_04, depth, menu->draw.field_18 + menu->draw.field_1C);
     }
     for (i = 0; i < menu->draw.second.count; i++) {
         GROUP(menu->draw.second.groups, i)->x_14 = menu->panel.top_right_x + OFFSETS(menu->draw.second.offsets)[i * 2];
@@ -4299,7 +4299,7 @@ void node_panel_record_step(PanelRecord *record) {
  * +0xBC and the three layers' word and pair arrays (+0x94/+0x98, +0xA0/+0xA4, +0xAC/+0xB0,
  * draw state +0x20/+0x2C/+0x38) are guest addresses, freed through HOST(); the decomp's
  * 8-byte pointers put the record at host +0xC0, past the block.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Frees the record at +0xBC when it is non-null, then for each layer whose signed count
@@ -4340,7 +4340,7 @@ void menu_node_free_record(MenuPayload *state) {
  * addresses of heap blocks (menu_draw_state_allocate_layers), read through HOST(); the decomp's 8-byte pointers
  * put the third and second layers at host +0x38 and +0x50. The stored value is a sprite
  * group's guest address (callers pass GUEST(sprite_file_find_group(...))), kept as a u32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Mode 0 stores the value and the (first, second) pair at entry `index` of the first layer
@@ -4386,7 +4386,7 @@ u32 menu_draw_state_set_layer_entry(MenuDraw* state, int index_wide, u32 value, 
  * each layer's word and pair arrays are stored as the guest addresses of their heap blocks
  * (+0x20/+0x24, +0x2C/+0x30, +0x38/+0x3C) and the counts stay at +0x28/+0x34/+0x40; the
  * decomp's 8-byte pointers moved the counts to host +0x30/+0x48/+0x60, past the payload.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Stores the first, third and second counts at +0x28, +0x34 and +0x40; for each positive
@@ -4667,7 +4667,7 @@ void menu_draw_eight_digit_number(s32 value, u32 color, int style_wide, f32 x, f
  * word (+0x04) is a guest address, read through HOST(); the decomp's view declared it a
  * pointer, which put the origin at host +0x1C/+0x20. The two lookups return the group as a
  * pointer, which the decomp declared u32 and truncated.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * See the comment above the function.

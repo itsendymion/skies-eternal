@@ -785,7 +785,7 @@ int gate_id_hundreds(u32 arg0) {
  * payload) keeps its retail layout, so its record (+0x1C8), +0x260/+0x264 and
  * attached object (+0x268) slots hold guest addresses too, as does the record's
  * parameter list (+0x10, model_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Returns 1 for a null route, otherwise starts from the route's +0x168 state. When
@@ -921,7 +921,7 @@ u16 route_loader_next_state(FieldActor *root) {
  * the task's slot 0 is at host +0x28 (task.h). The entry list keeps its host view
  * (host task pointers, as route_loader_task frees it), so it is allocated with host
  * pointer-sized entries instead of retail's 4 bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Returns without a task or route. It marks the kind-7/category-4 record's object
@@ -1479,7 +1479,7 @@ done:
  * touch callback that collision_list_find_touching and collision_list_touch_notify call through HOST(), so it
  * receives collision_callback_id_is_one's retail function address (its guest address). The task's
  * slot 0 is at host +0x28 (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Returns unless the task, its route and the six callbacks are present. It refreshes

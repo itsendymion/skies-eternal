@@ -570,7 +570,7 @@ void proximity_event_object_task(ProximityEventObjectTaskTask *task) {
  * +0xEC as the u32 it is.
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (task header and actor
+ * the development notes); Decision 0008 and Decision 0009 (task header and actor
  * layout).
  *
  * Ends when its gate is set. As proximity_event_object_task, but the actor is placed relative to
@@ -745,7 +745,7 @@ void faded_scripted_actor_task(FadedScriptedActorTaskTask *task) {
  * copied into +0xEC as the u32 it is.
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (task header and actor
+ * the development notes); Decision 0008 and Decision 0009 (task header and actor
  * layout).
  *
  * Ends when its gate is set. As faded_scripted_actor_task (marking the record's parameter list
@@ -927,7 +927,7 @@ void faded_sorted_scripted_actor_task(FadedSortedScriptedActorTaskTask *task) {
  * bytes there). The list's entry 2 is copied into +0xEC as the u32 it is.
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (task header and actor
+ * the development notes); Decision 0008 and Decision 0009 (task header and actor
  * layout).
  *
  * Ends when its gate is set. Initialises like faded_scripted_actor_task and sets the draw
@@ -1135,7 +1135,7 @@ void cued_scripted_actor_task(CuedScriptedActorTaskTask *task) {
  * guest to guest when they are unbound.
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (task header and actor
+ * the development notes); Decision 0008 and Decision 0009 (task header and actor
  * layout).
  *
  * Attaches the resource of the record's key bound to the actor's position and

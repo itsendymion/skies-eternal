@@ -609,7 +609,7 @@ extern s32 panel_record_is_animating(BattleResultsStepWidget *widget);
 extern void panel_record_start_two_axis(BattleResultsStepWidget *widget, s32 duration, s32 mode, f32 first, f32 second);
 extern void sprite_group_draw_quads_state2_default(SpriteGroup *resource, s32 arg1, s32 arg2, s32 arg3, f32 value0, f32 value1, f32 value2, f32 value3);
 extern SpriteGroup *sprite_file_find_group(void *, int);
-extern void text_queue_number(s16 x, s16 y, s32 value, s32 format);
+extern void text_queue_number(int x, int y, s32 value, s32 format);
 extern void text_queue_at_position(s16 x, s16 y, const char *text);
 extern void text_style_set_depth(f32 value);
 extern f32 text_style_get_depth(void);
@@ -1298,7 +1298,7 @@ static inline void update_entry(f32 value, s32 i, s32 kind, s32 index, BattleRes
         battle_results_draw_stat_row((f32)(s16)whole, 4, i, member->param_10, -1, member->param_12, -1, index);
         break;
     case 5:
-        ((void (*)(f32, s32, void *, s32))battle_results_draw_bonus_row)((f32)(s16)whole, i, (*(BattleResultsDrawMemberRowsState * *)&battle_results_state)->targets_80[i], index);
+        ((void (*)(s32, void *, s32, f32))battle_results_draw_bonus_row)(i, (*(BattleResultsDrawMemberRowsState * *)&battle_results_state)->targets_80[i], index, (f32)(s16)whole);
         break;
     case 6:
         battle_results_draw_item_row(i, member->pair_1A[0], member->pair_1A[1], index, (f32)(s16)whole);
@@ -1844,7 +1844,7 @@ void battle_results_advance_level_up_queue(void)
  * Departure from the decomp: the sprite group sprite_file_find_group returns is game data at retail layout
  * (src/game/include/sprite.h), so its entries word (+0x04) is a guest address, read through
  * HOST(); the decomp's view declared it a host pointer, which reads 8 bytes at +0x08.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For each side of a gauge slot that is active, runs its phase: 0 starts the movement
@@ -1957,7 +1957,7 @@ void results_gauge_phases(int arg)
  * its entries word (+0x04) is a guest address, entry 0's colour is +0x14 and the
  * origin +0x14/+0x18.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Draws one row of the level-up queue: the frame, the two coloured bars (the primary
  * and secondary fade records' current colours swapped into the parts' tints) and,
@@ -2264,7 +2264,7 @@ void battle_results_draw_bonus_row(int row_wide, BattleResultsDrawBonusRowValues
                         text_style_set_colour(0xFF16FF00);
                     }
                     text_style_set_depth(highlight);
-                    text_queue_number(text_x - 1, text_y - 1, *value, 0xC004);
+                    text_queue_number((s16)(text_x - 1), (s16)(text_y - 1), *value, 0xC004);
                     highlight += 0.1f;
                 }
             }
@@ -2555,7 +2555,7 @@ void battle_results_draw_party_panel(void)
             text_style_set_depth(value);
             text_queue_at_position(x + 0xF0, row, item_data_row(member->id_00));
             text_queue_at_position(x + 0x1B0, row, "\x82\x77");
-            text_queue_number(x + 0x1C6, row, member->level_02, 0xC002);
+            text_queue_number((s16)(x + 0x1C6), (s16)row, member->level_02, 0xC002);
             value += 0.8f;
         }
     }
@@ -2625,10 +2625,10 @@ void battle_results_draw_level_rows(void)
         text_style_set_depth(value);
         text_queue_at_position(x + 0x4E, y + (i * 64 + 0x5E), (const char *)&((CharacterRecord *)&game_progress)[member]);
         text_queue_at_position(x + 0xD8, y + (i * 64 + 0x5E), "Lv");
-        text_queue_number(x + 0xF0, y + (i * 64 + 0x5E), (*(BattleResultsDrawLevelRowsScreen * *)&battle_results_state)->rows_050[i].level_01, 0xC002);
+        text_queue_number((s16)(x + 0xF0), (s16)(y + (i * 64 + 0x5E)), (*(BattleResultsDrawLevelRowsScreen * *)&battle_results_state)->rows_050[i].level_01, 0xC002);
         text_style_set_depth(value + 1.25f);
         text_style_set_colour(fade->colour_08);
-        text_queue_number(x + 0xEF, y + (i * 64 + 0x5D), (*(BattleResultsDrawLevelRowsScreen * *)&battle_results_state)->rows_050[i].level_01, 0xC002);
+        text_queue_number((s16)(x + 0xEF), (s16)(y + (i * 64 + 0x5D)), (*(BattleResultsDrawLevelRowsScreen * *)&battle_results_state)->rows_050[i].level_01, 0xC002);
         text_colour_stack_pop(1);
     }
     text_style_set_depth(saved);
@@ -2684,22 +2684,22 @@ void battle_results_draw_number_panel(s32 first, u32 second, s32 third)
     text_colour_stack_push();
     text_style_set_depth(value);
     text_style_set_colour(0xFF160800);
-    text_queue_number(x + 0x97, y + 0x24, first, 0xC008);
-    text_queue_number(x + 0x176, y + 0x24, second, 0xC004);
-    text_queue_number(x + 0x1AF, y + 0x24, third, 0xC008);
+    text_queue_number((s16)(x + 0x97), (s16)(y + 0x24), first, 0xC008);
+    text_queue_number((s16)(x + 0x176), (s16)(y + 0x24), second, 0xC004);
+    text_queue_number((s16)(x + 0x1AF), (s16)(y + 0x24), third, 0xC008);
     text_style_set_depth(value + 1.25f);
 
     if ((*(BattleResultsDrawNumberPanelScreen * *)&battle_results_state)->count_010 > 0 && (*(BattleResultsDrawNumberPanelScreen * *)&battle_results_state)->mode_004 > 2) {
         text_style_set_colour((*(BattleResultsDrawNumberPanelScreen * *)&battle_results_state)->highlight_558);
-        text_queue_number(x + 0x96, y + 0x23, first, 0xC008);
+        text_queue_number((s16)(x + 0x96), (s16)(y + 0x23), first, 0xC008);
     }
     if ((*(BattleResultsDrawNumberPanelScreen * *)&battle_results_state)->mode_004 == 9 && (*(BattleResultsDrawNumberPanelScreen * *)&battle_results_state)->count_014 > 0 && (*(BattleResultsDrawNumberPanelScreen * *)&battle_results_state)->flag_008 != 0) {
         text_style_set_colour((*(BattleResultsDrawNumberPanelScreen * *)&battle_results_state)->highlight_558);
-        text_queue_number(x + 0x175, y + 0x23, second, 0xC004);
+        text_queue_number((s16)(x + 0x175), (s16)(y + 0x23), second, 0xC004);
     }
     if ((*(BattleResultsDrawNumberPanelScreen * *)&battle_results_state)->mode_004 == 2) {
         text_style_set_colour((*(BattleResultsDrawNumberPanelScreen * *)&battle_results_state)->highlight_558);
-        text_queue_number(x + 0x1AE, y + 0x23, third, 0xC008);
+        text_queue_number((s16)(x + 0x1AE), (s16)(y + 0x23), third, 0xC008);
     }
     text_colour_stack_pop(1);
     text_style_set_depth(saved);

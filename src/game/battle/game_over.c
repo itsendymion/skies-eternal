@@ -200,7 +200,7 @@ extern void main_mode_enter(int value);
 extern void *texture_slot_acquire(void *manager, void *key, void *resource, void *other, void *point);
 extern void texture_slot_manager_destroy(void *manager);
 extern int texture_slot_manager_create(void *manager, int count);
-extern void texture_slot_draw_model_with_motion(u16 field_176, void *field_1AC, s16 value, void *field_0E8, f32 frame);
+extern void texture_slot_draw_model_with_motion(int field_176, void *field_1AC, f32 frame, s16 value, void *field_0E8);
 extern void arena_free_list2(void *object);
 extern void arena_free_list0_clone(void *resource);
 extern void* arena_allocate_tracked(unsigned int size);
@@ -263,7 +263,7 @@ int battle_position_reached_reference(int arg0_wide);
  * flags_18. The decomp's `u8 pad_00[0x4]; next_04; u8 pad_08[0x10]; flags_18` view
  * followed the parent pointer at host +0x08 instead and set 0x40 in the priority at
  * host +0x20, so no task after the battle task was killed.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * States 0/1 dim the screen for 60 frames, then play the game-over jingle and enter 2,
@@ -461,7 +461,7 @@ void battle_game_over_prompt(void)
  * Whole-function asm in the decomp, written from its C reference and the
  * arithmetic of the asm.
  * porting rules: "Assembly-owned replacement boundaries" (battle_draw_selection_bar) (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Sets both blend stages with render_set_blend_side(0, 8) and (1, 8). The colour is 0 when
  * `opacity` is 0.0, otherwise (a << 24) | (g << 16) | (g << 8) | g with
@@ -549,7 +549,7 @@ void battle_task_list_anchor_callback(BattleTaskListAnchorCallbackRecord* record
  * into flags_18. The decomp's `u8 pad0[0x4]; next; u8 pad8[0x10]; flags` view followed
  * the parent pointer at host +0x08 instead and set 0x40 in the priority at host +0x20,
  * so the battle's tasks were never killed here.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * Shuts down the HUD tasks and battle subsystems, sets the kill flag of every task
@@ -645,7 +645,7 @@ void battle_teardown(void) {
  * clearing the first and third would clear only half of each and the second would
  * keep a truncated task pointer from task_set_task. They are declared as pointers here
  * and the task is stored without the cast.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * See the comment above the function.
@@ -818,7 +818,7 @@ void battle_portrait_request_shutdown(void) {
  * battle_portrait_task, which declares it with two pointers (0x18 host bytes), so it is
  * allocated at that size instead of retail's 0xC.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header).
+ * the development notes); Decision 0009 (task header).
  *
  * Creates the party portrait model task (callback battle_portrait_task) in portrait_task and
  * its owner block, whose first word is `arg0` (the portrait model file).
@@ -850,7 +850,7 @@ void battle_portrait_create_task(void* arg0) {
  * pointer portrait_task is a pointer global (battle_portrait_create_task stores the task), so it is
  * declared as one and cleared whole.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header).
+ * the development notes); Decision 0008; Decision 0009 (task header).
  *
  * State 0 builds the portrait entry from the file's first record (first model and
  * motion, texture list) and its animation handle (texture_slot_acquire); states 1/2 draw the
@@ -908,7 +908,7 @@ static inline void fn_8000A3FC_draw_current(BattlePortraitTaskTask *task) {
     render_matrix_translate(0, entry->position_0C.x, entry->position_0C.y, entry->position_0C.z);
     render_matrix_rotate_zyx(0, x, y, z);
     render_matrix_scale(0, entry->scale_24.x, entry->scale_24.y, entry->scale_24.z);
-    texture_slot_draw_model_with_motion(0x5002, handle, 0, entry->animation_04, frame);
+    texture_slot_draw_model_with_motion(0x5002, handle, frame, 0, entry->animation_04);
     render_matrix_pop();
 }
 
@@ -933,7 +933,7 @@ static inline void fn_8000A3FC_draw_previous(BattlePortraitTaskTask *task, int m
     render_matrix_translate(0, entry->position_0C.x, entry->position_0C.y, entry->position_0C.z);
     render_matrix_rotate_zyx(0, x, y, z);
     render_matrix_scale(0, entry->scale_24.x, entry->scale_24.y, entry->scale_24.z);
-    texture_slot_draw_model_with_motion(0x5002, handle, mode, entry->animation_04, frame);
+    texture_slot_draw_model_with_motion(0x5002, handle, frame, mode, entry->animation_04);
     render_matrix_pop();
 }
 
@@ -1030,7 +1030,7 @@ void battle_portrait_task(BattlePortraitTaskTask *task) {
  * records word (+0x04) and the first record's texture list (+0x20) are read through
  * HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Destroys the portrait animation manager (texture_slot_manager_destroy) and, when portrait_model_file is
  * loaded, releases its first record's textures (texture_cache_release_list), frees the file and
@@ -1054,7 +1054,7 @@ void battle_portrait_release_model(void) {
  * file keeps its retail layout with guest addresses (model_data.h), so its records
  * word (+0x04) and the first record's texture list (+0x20) are read through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Loads model file 4 from the ARAM cache (model_load_from_aram_cache) into portrait_model_file, registers
  * the textures of its first record's texture list (texture_cache_register_list) and creates one

@@ -7,7 +7,7 @@
  * The extra (ADPCM) data is reached through a host pointer from the directory
  * (retail adds the offset to the entries' address as a u32); the ARAM address goes
  * out zero-extended in the info's pointer-typed field.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Its 8- and 16-bit parameters are taken as int and narrowed on entry, as the PowerPC
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
@@ -59,7 +59,7 @@ extern MusyxU16 lbl_80347D12;
 
 extern MusyxS32 fn_8027382C(void *first, void *second);
 extern void *fn_80283374(void *key, void *base,
-                         MusyxU16 count, MusyxU32 size,
+                         int count, MusyxU32 size,
                          MusyxS32 (*compare)(void *, void *));
 
 MusyxS32 fn_8027383C(int sampleId_wide,

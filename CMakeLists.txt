@@ -115,7 +115,7 @@ if (WIN32)
   # The version: git describe's (a tag v1.2.3, else the commit), and for the numeric one
   # Windows wants, the tag's numbers (0.0.0 untagged) and the commit count, which only
   # grows, as the Mac app's CFBundleVersion (platforms/macos/make-app.sh).
-  execute_process(COMMAND git describe --tags --always --dirty
+  execute_process(COMMAND git describe --tags --match "v[0-9]*" --always --dirty
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" OUTPUT_VARIABLE SKIES_VERSION
     OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
   execute_process(COMMAND git rev-list --count HEAD
@@ -141,6 +141,9 @@ if (WIN32)
     "${CMAKE_CURRENT_BINARY_DIR}/windows/skies-eternal.rc"
     platforms/windows/skies-eternal.manifest)
   set_target_properties(skies-eternal PROPERTIES WIN32_EXECUTABLE ON)
+  # A map of the link, which package.py turns into skies-eternal.sym: the function names
+  # a crash report gives its stack's frames (src/host/crash_report.c).
+  target_link_options(skies-eternal PRIVATE "/MAP:$<TARGET_FILE_DIR:skies-eternal>/skies-eternal.map")
   include(extern/aurora/cmake/AuroraCopyRuntimeDLLs.cmake)
   aurora_copy_runtime_dlls(skies-eternal)
 endif ()

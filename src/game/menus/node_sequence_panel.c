@@ -122,7 +122,7 @@ extern void menu_node_free_record(MenuPayload *payload);
 extern void menu_draw_state_set_layer_entry(MenuDraw*, int, u32, int, int, int);
 extern void menu_draw_state_allocate_layers(MenuDraw*, int, int, int);
 extern void panel_record_update_corners(PanelRecord *record);
-extern void sprite_group_draw_quads_state2_default(void *resource, f32 value0, f32 value1, u32 arg1, u32 arg2, f32 value2, f32 value3, s32 mode);
+extern void sprite_group_draw_quads_state2_default(void *resource, u32 arg1, u32 arg2, s32 mode, f32 value0, f32 value1, f32 value2, f32 value3);
 extern void sprite_group_emit_menu_fourth(void *resource, u32 depth, u32 arg2, f32 value0, f32 value1, f32 value2, f32 value3);
 extern void* sprite_file_find_group(void*, int);
 extern void arena_free_list0_clone(void*);
@@ -154,7 +154,7 @@ void sequence_panel_setup_state_by_mode(MenuDraw* state, int mode);
  * Departure from the decomp: sprite_file_find_group
  * returns a host pointer (src/engine/graphics/fn_801D68C4.c), which the decomp declared u32 and
  * truncated, so the group is returned as a pointer (its one caller, menu_draw_digit_glyph, draws it).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Returns group 4 .. 13 of lbl_803470EC for digits 0 .. 9, the first for any other.
@@ -200,7 +200,7 @@ void* sequence_panel_digit_group(int selection_wide)
  * Departure from the decomp: sprite_file_find_group
  * returns a host pointer (src/engine/graphics/fn_801D68C4.c), which the decomp declared u32 and
  * truncated, so the group is returned as a pointer (its one caller, menu_draw_digit_glyph, draws it).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Returns group 5 .. 14 of field_menu_sprites3 for digits 0 .. 9, the first for any other.
@@ -315,7 +315,7 @@ void sequence_panel_gauge_node_task(SkiesTask *arg0) {
  * to host +0x1C. A record with a zero total and a kind other than 9 leaves the ratio
  * unassigned and a panel state other than 0/1 leaves two sprites unset; the host uses a
  * ratio of 0 and draws nothing for other states, as the porting rules entry asks.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md) and
+ * Port rule: preserve retail ABI and data assumptions and
  * the sequence_panel_draw_gauge entry of "Recovered 2026-09-27 (batch 11)"; Decision 0008 and Decision
  * 0012.
  *
@@ -416,7 +416,7 @@ void sequence_panel_draw_gauge(MenuPayload *task)
     handles[3]->y_18 = sy;
     for (i = 0; i < 4; i++) {
         if (*state + 2 == i) {
-            sprite_group_draw_quads_state2_default(handles[i], 10.0f * (f32)(i + 1) + task->draw.depth, task->draw.auxiliary_04, task->draw.render_flags, task->draw.mode, 1.0f, task->draw.field_18 + task->draw.field_1C, 1);
+            sprite_group_draw_quads_state2_default(handles[i], task->draw.render_flags, task->draw.mode, 1, 10.0f * (f32)(i + 1) + task->draw.depth, task->draw.auxiliary_04, 1.0f, task->draw.field_18 + task->draw.field_1C);
         } else {
             sprite_group_emit_menu_fourth(handles[i], task->draw.render_flags, task->draw.mode, 10.0f * (f32)(i + 1) + task->draw.depth, task->draw.auxiliary_04, 1.0f, task->draw.field_18 + task->draw.field_1C);
         }
@@ -438,7 +438,7 @@ void sequence_panel_draw_gauge(MenuPayload *task)
  * sprite_file_find_group returns a host pointer (src/engine/graphics/fn_801D68C4.c), which the decomp declared
  * u32 and truncated, so it is declared as a pointer and stored through GUEST(); the
  * decomp's 8-byte pointers put the third layer at host +0x38.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Installs the transform defaults (lbl_8034B568/lbl_8034B53C/lbl_8034B550), clears the
@@ -470,7 +470,7 @@ void sequence_panel_setup_gauge_state(MenuDraw* state) {
  * passes as an s32 (the decomp's `void *` widened it to 8 bytes), +0x04 the guest address
  * of lbl_8030741C + 8 (retail .bss) and +0x08 a guest address, cleared here. sequence_panel_run_node,
  * sequence_panel_draw_item_page and field_menu_gold_found read it at retail layout.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Stores the caller's value at +0x0, the shared table lbl_8030741C + 8 at +0x4 and clears
@@ -493,7 +493,7 @@ void sequence_panel_init_header(SequencePanelInitHeaderObject *object, int value
  * at +0x04, read by field_menu_gold_found), so its handle word +0x08, which is freed here and read
  * as sequence_panel_draw_item_page's sequence, is a guest address freed through HOST(); the decomp's 8-byte
  * pointers put the record at host +0xC0, past the block.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Forces the close state when reset_in_progress is set. States 0/0xFE enter state 1 and clear
@@ -565,7 +565,7 @@ void sequence_panel_run_node(SkiesTask* state) {
  * definitions do (the decomp declared a pointer parameter and an s32 result). The menu
  * root's holder (field_menu_root slot 0, host +0x28) is a block of one host pointer, as the
  * view already reads it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md),
+ * Port rule: preserve retail ABI and data assumptions,
  * the vm_exploration_count_stub entry of "Recovered 2026-09-27 (batch 11)" and "Retail bugs the port
  * must handle" (sequence_panel_draw_item_page declares field_menu_gold_found s32); Decision 0008 and Decision 0012.
  *
@@ -745,7 +745,7 @@ void sequence_panel_draw_counters_alt(SequencePanelDrawCountersObject *self) {
  * u32 and truncated, so it is declared as a pointer and stored through GUEST(); the
  * decomp's 8-byte pointers put the third layer at host +0x38. The second layer's word
  * goes through menu_draw_state_set_layer_entry, which takes the guest address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Installs the transform defaults and clears the draw mode and flags. Modes 0/1 allocate

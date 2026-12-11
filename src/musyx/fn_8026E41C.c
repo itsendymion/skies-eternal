@@ -93,9 +93,9 @@ extern void fn_80283704(MusyxU32 voice,
 extern void fn_80283B88(MusyxU32 voice, MusyxU16 pitch);
 extern void fn_80283CB4(MusyxU32 voice,
                         MusyxU32 mode,
+                        float volume,
                         MusyxU32 pan,
                         MusyxU32 surroundPan,
-                        float volume,
                         float auxiliaryA,
                         float auxiliaryB);
 extern void fn_80283B24(MusyxU32 voice, MusyxU8 studio);
@@ -109,9 +109,9 @@ extern MusyxU32 fn_80284070(MusyxU32 voice);
 
 static inline void setHardwareMix(const StreamInfo *stream)
 {
-    fn_80283CB4(stream->voice, 0, stream->pan << 16,
+    fn_80283CB4(stream->voice, 0, 0.007874016f * stream->volume,
+                stream->pan << 16,
                 stream->surroundPan << 16,
-                0.007874016f * stream->volume,
                 0.007874016f * stream->auxiliaryA,
                 0.007874016f * stream->auxiliaryB);
 }

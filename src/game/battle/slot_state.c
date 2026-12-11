@@ -1016,7 +1016,7 @@ extern void *battle_task_kind_callback(int size);
 extern void arena_allocate_filled(void *out, int size, int value);
 extern s32 battle_stage_lights_start_list(void *player);
 extern void *ninja_tree_nth_node_preorder(void *arg0, u16 arg1);
-extern int battle_model_record_read_chunk_value(void *root, GuestPtr *out, u32 value_index, s16 record_index);
+extern int battle_model_record_read_chunk_value(void *root, GuestPtr *out, u32 value_index, int record_index);
 extern void battle_resource_node_destroy(void *state, int destroy_children);
 extern s32 battle_resources_ready(void);
 extern s32 battle_registry_resources_loaded(void);
@@ -1197,7 +1197,7 @@ u32 battle_actor_pending_bit31_done(BattleActorPendingBit31DoneRoot *root) {
  * through battle_enemy_model_resolve) has its model and handle words (+0x218, +0x228) as guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Does nothing (returns 1) when the motion is already current and neither the
  * record (flag 0x04000000) nor the state (flags 1, 0x80000) forces a restart. With
@@ -1275,7 +1275,7 @@ int battle_character_switch_motion(BattleCharacterSwitchMotionMiddle *middle, in
  * would move to +0xE0 along with the record index (+0xE4) and the alternate record
  * (+0x204).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the current record (+0xE4) is of type 1, starts its motion (or the alternate
  * record's for modes 2 and 7) from the start with the record's blend and flags
@@ -1320,7 +1320,7 @@ int battle_character_restart_looping_motion(SkiesTask *root) {
  * (battle_object.h): its records (+0xDC) are a guest address, which the host view
  * would move to +0xE0 along with the record index (+0xE4).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Returns bit 19 of the current record's flags (records at +0xDC, 0x18-byte stride,
  * index at +0xE4).
@@ -1342,7 +1342,7 @@ u32 battle_character_record_flag_80000(BattleCharacterRecordFlag80000Root *root)
  * records (+0xDC) are a guest address, which the host view would move to +0xE0
  * along with every later field.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Unless the state holds its motion (flags 0x80000, 0x800), finds the record for
  * (mode, value) (battle_actor_find_record) and starts its motion (or the alternate record's for
@@ -1392,7 +1392,7 @@ int battle_character_start_action_motion(SkiesTask* root, int mode_wide, int val
  * reads retail +0x4C. The 0x29C battle state keeps retail layout: its records word
  * (+0xDC) is a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * Finds the record for (mode, value) (battle_actor_find_record) and returns its motion id
  * (+0x06), or the alternate record's (+0x204) for modes 2 and 7.
@@ -1432,7 +1432,7 @@ int battle_character_action_motion_id(void* object, int mode_wide, int lookup_va
  * guest addresses, which the host view would move along with every later field; the
  * snapshot's second word is written as a 4-byte slot.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Saves the current motion and frame as the blend source (+0x74, +0x7C) and, for a
  * two-part motion, the secondary one in the snapshot (+0x84); starts the motion for
@@ -1531,7 +1531,7 @@ void battle_motion_matrix_apply_for_handle(void *mapped) {
  * where the host node has its 8-byte `mapped` pointer, so the state byte was read at
  * host +0x14 instead of +0x18 and the toggle flipped a byte of `mapped`.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Toggles bit 0x80 of `state` on every GetMotMat list node (motion_matrix_list) whose
  * payload matches; battle_motion_matrix_apply_for_handle only acts on states 0 and 1, so the bit suspends or
@@ -1609,7 +1609,7 @@ void battle_motion_matrix_delete(void *payload, void *mapped) {
  * (battle_motion_matrix_apply_for_handle, battle_motion_matrix_delete walk it with the same host view), 0x20 host bytes, so it
  * is allocated at sizeof instead of retail's 0x10, which the host node overran.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * bAddGetMotMat: allocates a node {next, payload, mapped, state} with mapped =
  * ninja_tree_nth_node_preorder(arg1, arg2) and pushes it at the head of the motion_matrix_list list. Always
@@ -1658,7 +1658,7 @@ int battle_motion_matrix_push(void *payload, void *arg1, int arg2_wide, int stat
  * leaves motion_matrix_list with one host layout (config/retail_data.json takes this
  * unit's).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Battle-start reset of the GetMotMat list (motion_matrix_list): empties it, installs
  * battle_motion_matrix_apply_for_handle as the render-node callback and allocates the 0x40-byte battle_motion_matrix.
@@ -1898,7 +1898,7 @@ void battle_party_member_recompute_stats(s32 member)
  * at +0x110 holds a guest address (guest.h) instead of a pointer, which on the host
  * would grow the member past its allocation (decision 0010). The config is in host
  * byte order (battle_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Clears the state, timer and flags, sets the visible and B9 flags, copies the
@@ -1975,7 +1975,7 @@ void battle_member_init_enemy(SkiesBattleMember *member, BattleMemberInitEnemyCo
  * address (guest.h) of the party member's record in the character base table
  * character_records instead of a pointer, which on the host would grow the member past
  * its allocation (decision 0010).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Initialises the member for party kind `kind` from the save record
@@ -2085,7 +2085,7 @@ void battle_member_init_party(int kind_wide, SkiesBattleMember *member)
  * (batch 11)"); and the event row's twelve 3-byte entries are copied into the
  * 0x26-byte formation buffer as 0x24 bytes, where retail copies 0x25 and writes the
  * next row's group byte one past the allocation (nothing reads it).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Recovered 2026-09-27 (batch 11); Decision 0010 (battle data).
  *
  * Allocates the battle setup (0x178, party_spirit) from the save state and the
@@ -2414,7 +2414,7 @@ void battle_setup_members_and_formation(void)
  * cuts a host pointer to 32 bits), and a config file it loads itself is put into host
  * byte order right after the load (battle_data.h; plan section 5.3), with its length
  * from the loader record (loader.h). The matching-only fn_80077B88_names is dropped.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (battle data).
  *
  * With an event battle (battle_setup.event != -1) the 0xC8-entry table of
@@ -2875,7 +2875,7 @@ int battle_weapon_class_byte(int index) {
  * slot at +0x110 holds a guest address (guest.h) instead of a pointer, which on the
  * host would grow the member past its allocation (decision 0010); the config is
  * read through HOST(), in host byte order (battle_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * For command kind 3, party slots map their item through weapon_records and
@@ -3213,7 +3213,7 @@ void battle_log_message_submit_for_category(s32 arg0, s32 target, s32 action) {
  * then none, as it is here. For the item, magic and skill names (battle_log_message_submit_for_category) the scan
  * stops where retail's does: the byte after an odd-length name is 0 in every record
  * of enemy_moves, magic_records and item_records.
- * porting rules: "Retail bugs the port must handle" (see docs/override-changes.md).
+ * porting rules: "Retail bugs the port must handle".
  *
  * Centres the message in the 16-character field at battle_log_message + 0x0B: the length
  * is counted in steps of two (at most 0x12), and spaces pad both sides.
@@ -3321,7 +3321,7 @@ s32 battle_slot_party_screen_index(s32 slot)
  * config/retail_data.json lays it out as a host pointer), so it is declared as one
  * and cleared whole; as an s32 the clear left the pointer's high half behind.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header).
+ * the development notes); Decision 0009 (task header).
  *
  * Builds the item menu (0x88-byte menu data, arena_allocate_tracked), moves the cursor on input
  * and applies or cancels the choice; on exit it records whether any later party slot
@@ -3811,7 +3811,7 @@ void battle_menu_task_choose_member(MenuTask *task) {
  * of weapon_descriptions, armor_descriptions, accessory_descriptions or item_descriptions, which point into the
  * retail image).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Works out which item categories the party has, keeps the current category if it is
  * available, counts its items and fills the current page (six entries) with their
@@ -4360,7 +4360,7 @@ void battle_menu_task_choose_category_entry(BattleMenuTaskChooseCategoryEntryMen
  * (magic_records, retail data) and of its text (an entry of magic_descriptions, which points
  * into the retail image).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Lists the member's usable skills of the menu's kinds with their cost, level and
  * text, marks the ones the member can afford, pads the rest of the eight entries and
@@ -4514,7 +4514,7 @@ void battle_slot_pending_item_reservation(s32 index, int value_wide, s32 type)
  * addresses (guest.h). This unit only indexes the entries; its view declared the
  * record word as a pointer, which made its entries 0x18 bytes on the host.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header).
+ * the development notes); Decision 0008; Decision 0009 (task header).
  *
  * Builds and shows the member's skill menu (battle_skill_menu_fill, battle_menu_display_create_task), moves the
  * cursor and the category on input, applies an active entry (battle_command_store_and_open_cursor) or cancels,
@@ -4818,7 +4818,7 @@ void battle_command_store_and_open_cursor(BattleCommandStoreAndOpenCursorObject 
  * data) and of its text (an entry of magic_descriptions, which points into the retail
  * image).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Lists the member's usable skills of the menu's kinds with their cost, level and
  * text, marks the ones the member can afford, pads the rest of the eight entries and
@@ -4881,7 +4881,7 @@ s32 battle_smove_list(s32 member, void *memberData, BattleSmoveListSkillMenu *me
  * host pointer), so it is declared as one and cleared whole; as an int the clear left
  * the pointer's high half behind.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header).
+ * the development notes); Decision 0009 (task header).
  *
  * Builds the skill menu (battle_smove_list into a 0x88-byte menu data) and shows it
  * (battle_menu_display_create_task); handles cursor, accept (battle_command_store_and_open_cursor), cancel and help input; on exit
@@ -4982,7 +4982,7 @@ void battle_skill_menu_task(Task *task)
  * that the host lays out as 8-byte pointers (config/retail_data.json), so they are
  * its entries 0x3D and 0x3C.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Adds the entries the battle offers (type 0x3D when battle_menu_readiness is 2 or 5, 0x3C
  * when it is 3 or 5) with the party level as value, and clears the other entries.
@@ -5039,7 +5039,7 @@ void battle_special_menu_fill(BattleSpecialMenuFillState *state) {
  * config/retail_data.json lays it out as a host pointer), so it is declared as one
  * and cleared whole; as an s32 the clear left the pointer's high half behind.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header).
+ * the development notes); Decision 0009 (task header).
  *
  * Builds the special-command menu (battle_special_menu_fill into a 0x88-byte menu data) and shows
  * it (battle_menu_display_create_task); handles cursor, accept (battle_command_store_and_open_cursor) and cancel input; on exit
@@ -5314,7 +5314,7 @@ s32 battle_menu_readiness_score(void) {
  * bytes, so it is allocated at sizeof(Menu) instead of retail's 12 bytes, which the
  * host record overran.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header).
+ * the development notes); Decision 0009 (task header).
  *
  * Creates the command menu (record, 58-byte panel and the 7-byte availability table
  * battle_wheel_flags) and shows it (battle_wheel_menu_create_task, battle_party_slot_character_id); handles rotation, accept
@@ -5850,7 +5850,7 @@ void battle_helper_task_small(BattleHelperTaskSmallTask *task)
  * its node word (+0x00) a guest address and its work record the host pointer at
  * +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the data's stage record index (+0x00) is below the selected stage entry's
  * count, creates a kind 5 stage task (battle_task_kind_callback) whose object names node +0x02 of
@@ -5896,7 +5896,7 @@ void battle_stage_node_create_kind5(BattleStageNodeCreateKind5Task *task) {
  * its node word (+0x00) a guest address and its work record the host pointer at
  * +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the data's stage record index (+0x00) is below the selected stage entry's
  * count, creates a kind 4 stage task (battle_task_kind_callback) whose object names node +0x02 of
@@ -5945,7 +5945,7 @@ void battle_stage_node_create_kind4(BattleStageNodeCreateKind5Task *task) {
  * battle_record_dispatch_packed_key and battle_record_dispatch_key_pair dispatch key 1 to it, as keys 0, 2 and 3 to battle_stage_load_entry_records,
  * battle_stage_node_create_kind4 and battle_stage_node_create_kind5), so its data word (+0x0C) is a guest address, read
  * through HOST(). The decomp's `void *` there read 8 bytes at host +0x10.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Starts the light tasks of the record's light list (battle_stage_lights_start_list).
@@ -5964,7 +5964,7 @@ void battle_stage_lights_start_from_record(PlayerTask *task) {
  * node words (+0x00, +0x04) are guest addresses and its count is at +0x0C; the stage
  * records keep their retail 0x4C stride, so the node word each gets (+0x10) is a guest
  * address. The node is the host BattleResourceNode, its model file at host +0x08.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Sets the selected entry's count from the first word of its node's model file,

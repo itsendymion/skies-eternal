@@ -140,7 +140,7 @@ s32 stream_file_read_step(void *destination, u32 size) {
  * Departure from the decomp: the destination cursor stream_read_destination is a pointer global (stream_file_read_step declares it
  * `u8 *`; host layout), so it is advanced as a pointer instead of through the low
  * half of an s32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * While a direct read is in flight (state 2) it polls the transfer; on completion it
  * advances the file position and the destination by the bytes read and moves to
@@ -275,7 +275,7 @@ void stream_file_close(void) {
  * Departure from the decomp: the cache buffer pointer stream_cache_buffer is a pointer global (stream_file_read_step
  * declares it `u8 *`; host layout), so it is stored as the 32-byte aligned host
  * address of stream_cache_storage instead of being cut to 32 bits through a u32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Points the cache at stream_cache_storage (aligned up to 32) and the file info at
  * stream_file_dvd_record, opens the file (error 2 when it fails), rounds its length up to 32,

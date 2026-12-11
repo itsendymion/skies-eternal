@@ -9,7 +9,7 @@
  * The functions are in retail address order (0x80005D98 to 0x8000610C) and still
  * carry their address names. Both were hand-written assembly in retail; a comment
  * that begins "Override for" says how the port's C was written
- * (docs/override-changes.md).
+ * (the development notes).
  */
 
 #include <math.h>
@@ -72,7 +72,7 @@ extern s32 render_texture_select_list(void *resource);
  * and the arithmetic of the asm. The record is the host layout its C callers build,
  * with the texture list at +0x18 and the frame table at +0x20 (sprite.h).
  * porting rules: "Assembly-owned replacement boundaries" (sprite_draw_record) (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * With f = &sprite->frames[frame], the corners are (-half_w, -half_h),
  * (w * scale_x - half_w, -half_h), (w * scale_x - half_w, h * scale_y - half_h) and
@@ -241,7 +241,7 @@ void sprite_draw_record(void *sprite, s32 frame, s32 mode, f32 depth)
  * descriptor its C callers build (effect_draw_polygon_2d from effect_quad_draw_fullscreen's stack descriptor):
  * three host pointers, to the {f32 x, y} positions, the u32 colours and the {s16 u,
  * v} texture coordinates, where retail has three 4-byte words.
- * porting rules: "Assembly-owned replacement boundaries" (see docs/override-changes.md).
+ * porting rules: "Assembly-owned replacement boundaries".
  *
  * Returns for more than four vertices. The edges p1 - p0 and p2 - p1 are normalised
  * (a zero length leaves an edge as it is); when the 2D cross product

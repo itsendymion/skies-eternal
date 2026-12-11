@@ -177,7 +177,7 @@ void video_give_render_mode(void) {
  * retail layout in the retail image) are 4-byte retail addresses, which are their guest
  * addresses (guest.h); the decomp's `const char *` view read 8 bytes per name. They are
  * read as GuestPtr and passed through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Reports the TV format's name when devkit_report_enabled is set, picks the render mode for

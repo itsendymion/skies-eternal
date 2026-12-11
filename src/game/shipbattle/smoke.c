@@ -554,7 +554,7 @@ extern void effect_callback0_empty(void);
 extern void effect_attach_apply_if_fixed(FieldActor *owner);
 extern s32 effect_input_missing(Owner *);
 extern void rotate_point_xz_about(Vec3f *point, Vec3f *center, s32 angle);
-extern void point_push_from_centre(f32 scale, Vec3f *out, const Vec3f *base, s32 mode);
+extern void point_push_from_centre(Vec3f *out, const Vec3f *base, s32 mode, f32 scale);
 extern void ship_particle_state_copy_jittered(ShipSmokeEmitterParticle *source, void *destination);
 extern void emitter_free_two_lists(FieldActor *owner);
 extern void ring_emitter_entries_init(FieldActor *owner);
@@ -618,7 +618,7 @@ static const Vec3f pool_zero_3918 = { 0.0f, 0.0f, 0.0f };
  * hook (+0x31C) receive the retail addresses of effect_callback0_empty and particle_emitter_callback13. +0xE4
  * travels between actors as a 32-bit word. The child list, slots and particle records
  * keep the views the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * See decompiled source: state 0 waits (state 4) for at least
@@ -880,7 +880,7 @@ void ship_smoke_emitter(ShipSmokeEmitterTask *task)
                         } else {
                             ((s32 *)fresh)[4] = -0x4000 - slot->angle_0C;
                         }
-                        point_push_from_centre(owner->scale_258 * (3.0517578e-5f * (f32)(s32)game_rand()), &found->owner_24->position, &zero_origin, 1);
+                        point_push_from_centre(&found->owner_24->position, &zero_origin, 1, owner->scale_258 * (3.0517578e-5f * (f32)(s32)game_rand()));
                     } else if (fixed == 0) {
                         ((s32 *)fresh)[4] = -0x4000 - slot->angle_0C;
                     }
@@ -944,7 +944,7 @@ void ship_smoke_emitter(ShipSmokeEmitterTask *task)
  * into the parameter list) is a guest address, and +0x5C holds the emitter's texture
  * list word as it is. The slot array and the child list keep the views their users
  * declare.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Frees the old slot array; sets the particle record's colour (effect_blend_mode_apply), the
@@ -1150,7 +1150,7 @@ void ship_particle_emitter_setup_record(Owner *owner, RuntimeData *data) {
  * particle's own 0x80-byte record has no pointers. The child list keeps the host view
  * ship_smoke_emitter declares. pair_table_second_word is declared returning u32: it returns the frame
  * table entry's delay word, which the decomp cast from `void *`.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Ends the particle when its own kill flag is set, or (state 3 to 5, else 0xFF) when
@@ -1295,10 +1295,10 @@ void ship_smoke_particle_task(ShipSmokeParticleTaskTask *task)
             step = a->speed * b->radial_factor;
             if (__fabs(step) >= (double)0.001f) {
                 if (d->mode == 0 || d->mode == 4) {
-                    result = ((int (*)(Vec3f *, Vec3f *, f32, s32))point_push_from_centre)(&a->position, &pivot, step, 0);
+                    result = ((int (*)(Vec3f *, Vec3f *, s32, f32))point_push_from_centre)(&a->position, &pivot, 0, step);
                 } else {
                     pivot.y = a->position.y;
-                    result = ((int (*)(Vec3f *, Vec3f *, f32, s32))point_push_from_centre)(&a->position, &pivot, step, 1);
+                    result = ((int (*)(Vec3f *, Vec3f *, s32, f32))point_push_from_centre)(&a->position, &pivot, 1, step);
                 }
             }
             a->speed += a->acceleration;
@@ -1410,7 +1410,7 @@ void ship_smoke_particle_task(ShipSmokeParticleTaskTask *task)
  * `void *` and only hands to pair_table_first_word as the entry index, is the particle's s32
  * frame (ship_smoke_particle_task), so it is an s32 here and in the pair_table_first_word prototype. The
  * texture list's +0x04 is its u32 count.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Shifts the particle's rotation word +0x4C by the emitter's scale times the tick,
@@ -1584,7 +1584,7 @@ done:
  * address, read with HOST(); the decomp's pointer sat at host +0x20. The quad colour
  * is built byte by byte in retail order (alpha, red, green, blue) and drawn as one
  * word, the packed ARGB value of those bytes (as in effect_quad_draw_input).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009.
  */
 

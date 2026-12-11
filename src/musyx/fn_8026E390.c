@@ -43,12 +43,12 @@ typedef struct StreamInfo {
     u8 studio;
 } StreamInfo;
 
-extern void fn_80283CB4(u32 voice, u32 mode, u32 pan, u32 surroundPan, float volume,
+extern void fn_80283CB4(u32 voice, u32 mode, float volume, u32 pan, u32 surroundPan,
                         float auxiliaryA, float auxiliaryB);
 
 void fn_8026E390(const StreamInfo *stream)
 {
-    fn_80283CB4(stream->voice, 0, stream->pan << 16, stream->surroundPan << 16,
-                0.007874016f * stream->volume, 0.007874016f * stream->auxiliaryA,
+    fn_80283CB4(stream->voice, 0, 0.007874016f * stream->volume, stream->pan << 16,
+                stream->surroundPan << 16, 0.007874016f * stream->auxiliaryA,
                 0.007874016f * stream->auxiliaryB);
 }

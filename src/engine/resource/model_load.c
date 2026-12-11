@@ -188,7 +188,7 @@ void model_load_reset_task_table(void);
  * (model_file_relocate_texture_list takes it so). A file already relocated is left alone (retail would add
  * the base twice). The block size for the conversion's bounds comes from the tracked
  * arena header, as texture_cache_register_archive_texture reads it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; plan section 5.3.
  *
  * A null record offset returns at once. For each 0x68-byte record: the three plain
@@ -368,7 +368,7 @@ void model_load_relocate_mld(Header *header)
  * end of the model file's texture table, which is reached by host pointer arithmetic
  * on the file base instead of through a u32 (texture_cache_register_archive_texture put the table into host
  * byte order).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Resets the GX texture caches (fn_80250850), registers the archive's entries from 0
  * until texture_cache_register_archive_texture returns 0, shrinks the block (arena_resize_any_list) to the table's end
@@ -404,7 +404,7 @@ void *model_load_register_textures(ModelLoadRegisterTexturesResource *resource) 
  * shrunk to the end of the model file's texture table, which is reached by host
  * pointer arithmetic on the file base instead of through a u32 (texture_cache_register_archive_texture put the
  * table into host byte order).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Returns null when cache entry `resourceIndex` is missing (aram_cache_has_resource). Otherwise
  * reads it back (aram_cache_read_back), resets the GX texture caches (fn_80250850), registers
@@ -445,7 +445,7 @@ void *model_load_from_aram_cache(s32 resourceIndex) {
  * Departure from the decomp: when its textures are registered, the block is shrunk to the end of the
  * model file's texture table, which is reached by host pointer arithmetic on the file
  * base instead of through a u32 (texture_cache_register_archive_texture put the table into host byte order).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Loads the file whole (file_load_whole), resets the GX texture caches (fn_80250850) and
  * registers the archive's entries from 0 until texture_cache_register_archive_texture returns 0. The block is
@@ -486,7 +486,7 @@ void *model_load_with_textures(void *value) {
  * texture table is reached by host pointer arithmetic on the file base instead of
  * through a u32 (texture_cache_register_archive_texture put it into host byte order). model_load_start_background and
  * model_load_take_background use the same layout.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * States 0/0xFE queue the read (file_request_queue_read) and go to 1; 1 takes the loaded block
@@ -607,7 +607,7 @@ void model_load_background_task(ModelLoadBackgroundTaskTask *task)
  * Departure from the decomp: the
  * load's work record keeps its retail 0x20 bytes (model_load_start_background), so its model word at
  * +0x8 holds a guest address (guest.h); a host pointer would move the status word.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Returns null for a task not in model_load_tasks or still loading. Once loaded (status
@@ -701,7 +701,7 @@ void model_load_cancel_background(ModelLoadCancelBackgroundTask *task)
  * model words hold guest addresses (guest.h) and its completion word is an s32; host
  * pointers would make the record 0x30 bytes and put the name over its fields.
  * model_load_background_task and model_load_take_background use the same layout.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Takes the first free slot of the 16-entry task table model_load_tasks (reporting when
@@ -763,7 +763,7 @@ void model_load_end_background_tasks(void)
  * bytes on the host (config/retail_data.json), so its slots are cleared as null
  * pointers, where the decomp's sixteen u32 stores cleared only the first 0x40 bytes
  * and left tasks 8..15 standing.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Clears all sixteen slots.
  */

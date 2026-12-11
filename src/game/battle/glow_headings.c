@@ -118,7 +118,7 @@ void battle_random_camera_angle(float* value) {
  * battle model references and stage extras, which keep their retail offsets
  * (battle_object.h).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0010.
+ * the development notes); Decision 0010.
  *
  * Submits the stored packed colour (+0x34) and scale (+0x38) through fog_set_linear.
  */

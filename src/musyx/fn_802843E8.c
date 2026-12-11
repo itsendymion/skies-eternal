@@ -4,7 +4,7 @@
  * ints into lbl_80347DBC and lbl_80347DC0, which fn_802855BC (malloc) and
  * fn_802855E4 (free) then call; the host keeps the pair whole in lbl_80347DBC,
  * laid out as two pointers (config/data_layouts.json).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  */
 
 typedef struct HookPair {

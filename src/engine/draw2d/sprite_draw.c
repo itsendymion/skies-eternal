@@ -312,7 +312,7 @@ extern void chunk_cpu_set_four_values(ColorScale *);
 extern void primitive_draw_coloured_strip_2d(FlatRecordVertex *vertices, s32 count);
 extern void primitive_end_coloured_strip_2d(void);
 extern void primitive_begin_coloured_strip_2d(s32 enabled);
-extern void sprite_rect_draw(f32 depth, MarkerQuad *quad);
+extern void sprite_rect_draw(MarkerQuad *quad, f32 depth);
 extern void sprite_rect_set_colour(u32 value);
 extern void sprite_rect_bind_texture_and_colour(u32 texture, u32 material);
 extern void sprite_rect_empty_stub(void);
@@ -397,7 +397,7 @@ void sprite_fill_box(SpriteLineRecord *record, int value, float first,
  * the colour and every coordinate 4 bytes on the host: the world map's island label
  * (map_screen_location_label) drew its pointer triangle from the wrong corners, in a colour made of a
  * coordinate's bits, where retail draws it transparent until a label fades in.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Kind 3 draws the triangle (x0,y0), (x1,y1), (x2,y2); any other kind the quad
  * (x0,y0), (x3,y3), (x1,y1), (x2,y2); both at depth screen_depth_map_range(depth), through GX
@@ -562,7 +562,7 @@ void plain_sprite_draw(void *owner, PlainSprite *record)
  * retail layout, so the list's entry word, the name record's resource word and the
  * slot's texture word hold guest addresses (guest.h) and are read through HOST();
  * the texture's first word is its cache key, a u32 that render_texture_bind_by_key takes as such.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Returns for a null list or a disabled sprite. Otherwise it opens a render record
@@ -670,7 +670,7 @@ void sprite_draw_textured_quad(QuadTextureList *resource, TexturedQuad *sprite)
  * and entries (+0x00, +0x04) are guest addresses and its origin is at +0x14/+0x18, as
  * the world map's markers pass it (src/game/field/fn_800F04C8.c). The decomp's view read the
  * two words as one 8-byte pointer and the origin 8 bytes late.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * With a drawable group (sprite_group_can_draw), clamps the depth and the colour scales, scales
  * the entry's colour (packed_colour_scale_bytes) for the draw and draws its rectangle at the group's
@@ -735,7 +735,7 @@ void sprite_group_draw_marker(SpriteGroup *group, f32 z, f32 scale_rgb, f32 scal
     quad.v1 = source->v1_10;
     sprite_rect_set_colour(model->color_14);
     sprite_rect_bind_texture_and_colour((u32)source->key_00, model->color_14);
-    sprite_rect_draw(depth, &quad);
+    sprite_rect_draw(&quad, depth);
     model->color_14 = old_material;
 }
 
@@ -759,7 +759,7 @@ void sprite_forward_to_80291424(void) {
  * names word, a record's cache-slot word (+0x08) and the slot's texture word (+0x0C)
  * hold guest addresses (guest.h), read through HOST(), as in sprite_draw_textured_quad; the decomp's
  * views read 8-byte pointers at host +0x00, +0x08 and +0x10.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Returns 0 unless the list, its first name record's cache slot, the slot's texture and
@@ -795,7 +795,7 @@ int sprite_select_loaded_texture_list(ListOwner *object)
  * Departure from the decomp: the sprite group (arg0) and the owner passed on to sprite_group_draw_through_ring
  * (arg5, a model file's first-record texture list from route_marker_draw_coordinator) are pointers, where
  * the decomp passed them as s32 words, truncating the host addresses.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Allocates a 0xC-byte record {0x23, field_04, field_06, value_2}, draws the group
  * through sprite_group_draw_through_ring with it, the two words, the owner and the other three values, and
@@ -828,7 +828,7 @@ void sprite_group_draw_temporary(void *arg0, int field_04_wide, int field_06_wid
  * decomp's view read the two words as one 8-byte pointer and the count and origin 8
  * bytes late. The sprite records it writes stay in the host layout sprite_draw_record reads
  * (sprite.h).
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * With a drawable group (sprite_group_can_draw), builds its frame table (sprite_frame_table_build), sets the
  * render context's flags (and the stretch blend), clamps the depth and colour scales,
@@ -918,7 +918,7 @@ void sprite_group_draw_through_ring(SpriteGroup *table, RingInput *input, u32 fl
  * (+0x08) -> slot (+0x0C), the slot's first word the texture key render_texture_bind_by_key binds. The
  * decomp's view read the group's two words as one 8-byte pointer; choosing Shrine Island
  * from the world map's island menu (text_object_draw, mode 3) faulted on it.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * With a drawable group (sprite_group_can_draw), sets the render context's flags and blend mode,
  * clamps the depth and colour scales and binds the list (render_texture_select_list); then for each
@@ -1076,7 +1076,7 @@ void sprite_group_draw_with_texture_list(SpriteGroup *table, u32 flags, s32 mode
  * sprite group (arg0) and the texture list (arg4, a model file's first-record list from
  * text_object_draw) are passed as pointers, where the decomp passed them as u32 words,
  * truncating the host addresses.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Calls sprite_group_draw_with_texture_list with the five words and four floats, inserting 0 as its fifth word
  * before the texture list.

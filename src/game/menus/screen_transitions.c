@@ -71,7 +71,7 @@ void transition_screen_show_records(void);
  * its pointer-array view is the node's guest address, read through HOST() where the
  * decomp read an 8-byte pointer at host +8k. The node view already puts the payload at
  * host +0x28 (task slot 0).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * After field_menu_release_node_boxes_and_modes, sets the mode word +0x00 of the payloads at words 8, +0x1E4 + 0x7C
@@ -111,7 +111,7 @@ void transition_screen_show_state0_records(void)
  * state, is at host +0x28, not raw +0x24 (as party_status_run_transitions and confirm_screen_setup_skill_table read it). The
  * screen table's state words (word 0xC1, words 0xBD + k) are scalars at their retail
  * offsets and stay as they are.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header) and Decision 0012.
  *
  * Dispatches the state word 0xC1: 0 sets up the four helpers and goes to 2; 2 waits for
@@ -238,7 +238,7 @@ int transition_screen_run(void)
  * decomp read raw +0x24. The menu root field_menu_root is a SkiesTask too: its slot 0 holds
  * the holder of the screen state (a menu_page_records record, field_menu_select_screen_record), read there. The
  * table's alpha word +0x350 is a scalar at its retail offset.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Takes the first row of the current page (state +0x24: node 0x7A for page 0, 0x7F for
@@ -299,7 +299,7 @@ void transition_screen_place_page_markers(void)
  * record (field_menu_select_screen_record), retail data at its retail layout: its words +0x0C and +0x2C are
  * the cursor and page masks menu_mask_next_enabled takes as u32 (the decomp declared them `void *`,
  * which moved every field after +0x0C), so they are u32 here.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Mode 6 (+0x6C) does nothing. Inputs 5/4 step the cursor +0x04 within mask +0x0C
@@ -455,7 +455,7 @@ done:
  * (SkiesTask, task.h), where the decomp read raw +0x24. The menu root field_menu_root is a
  * SkiesTask too: its slot 0 holds the holder of the screen state (a menu_page_records record,
  * field_menu_select_screen_record), read there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Clears the state's cursor (+0x04) and previous cursor (+0x08), sets its mask +0x0C to
@@ -497,7 +497,7 @@ void transition_screen_init_state(void)
  * task's slot 0, at host +0x28 (SkiesTask, task.h), where the decomp read raw +0x24. The
  * menu root field_menu_root is a SkiesTask too: its slot 0 holds the holder of the screen
  * state (a menu_page_records record, field_menu_select_screen_record), read there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Starts the slide (panel_record_start_two_axis, then panel_record_set_animation_state with 0xF) of word 8, of the two
@@ -576,7 +576,7 @@ void transition_screen_slide_out_confirm(void)
  * task's slot 0, at host +0x28 (SkiesTask, task.h), where the decomp read raw +0x24. The
  * menu root field_menu_root is a SkiesTask too: its slot 0 holds the holder of the screen
  * state (a menu_page_records record, field_menu_select_screen_record), read there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Like transition_screen_slide_out_confirm without the selection: starts the slide of word 8, of the two options
@@ -648,7 +648,7 @@ void transition_screen_slide_out_cancel(void)
  * (SkiesTask, task.h), where the decomp read raw +0x24. The menu root field_menu_root is a
  * SkiesTask too: its slot 0 holds the holder of the screen state (a menu_page_records record,
  * field_menu_select_screen_record), read there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Starts the slide (panel_record_start_two_axis, then panel_record_set_animation_state) of word 8, of the two options at
@@ -730,7 +730,7 @@ void transition_screen_slide_in(void)
  * task.h), where the decomp read raw +0x24. The menu root field_menu_root is a SkiesTask
  * too: its slot 0 holds the holder of the screen state (a menu_page_records record,
  * field_menu_select_screen_record), read there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Moves and anchors (panel_record_set_target then panel_record_set_position) the record of the selected member
@@ -792,7 +792,7 @@ void transition_screen_place_records(void)
  * task.h), where the decomp read raw +0x24. The menu root field_menu_root is a SkiesTask
  * too: its slot 0 holds the holder of the screen state (a menu_page_records record,
  * field_menu_select_screen_record), read there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * After field_menu_release_node_boxes_and_modes, sets the mode word +0x00 of word 8's payload, of the options at

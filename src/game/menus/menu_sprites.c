@@ -310,7 +310,7 @@ void menu_rotate_length_vector(u32 *arg0, Vec3f *arg1, f32 arg2);
  * records keep their retail layout too (sprite_quads.h), so the name records (+0x00),
  * cache record (+0x08) and slot (+0x0C) are guest addresses and the slot's first word is
  * the u32 key render_texture_bind_by_key binds.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * See the comment above the function.
@@ -347,7 +347,7 @@ void menu_sprites_draw_list_at_origin(Event *event) {
     original=model->color;
     /* Retail quirk: these scaled bytes are unused; the unscaled colour is drawn. */
     packed_colour_scale_bytes(original,bytes,event->rgb,event->alpha);
-    ((void (*)(void *, Source *, Model *, u32, f32, f32, f32))menu_sprite_quad_fill)(output,source,model,model->color,event->list->x,event->list->y,z);
+    ((void (*)(void *, f32, f32, f32, Source *, Model *, u32))menu_sprite_quad_fill)(output,event->list->x,event->list->y,z,source,model,model->color);
     render_texture_bind_by_key(TEXTURE_KEY(event->resource, source->texture));
     primitive_textured_strip_2d(output,4,event->flags&1);
     model->color=original;
@@ -367,7 +367,7 @@ void menu_sprites_draw_list_at_origin(Event *event) {
  * read host +0x18 (word 3); and the owner list every caller passes, the root's retail
  * address + 8, is mapped to root word 2 (resource_root_entries), where on the host it
  * fell inside word 1.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws entry `index` of the table: its kind's group `mode` (sprite_file_find_group) with its
@@ -441,7 +441,7 @@ void menu_sprites_draw_placed_glyph(void **owners, MenuSpritesDrawPlacedListEntr
  * view read host +0x18 (word 3); and the entry list every caller passes, the root's
  * retail address + 8, is mapped to root word 2 (resource_root_entries), where on the
  * host it fell inside word 1.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Pushes the render state, draws the items from last to first, each its table's group at
@@ -488,7 +488,7 @@ s32 menu_sprites_draw_run(void **entries, MenuSpritesDrawRunItem *items, s32 cou
         depth = items->z_0C + z;
         kind = items->kind_12;
         entry = entries[items->slot_10];
-        total += ((s32 (*)(void *, void *, u16, f32, f32, f32, f32, f32))menu_sprites_draw_models_at)(text, entry, kind, origin->x + items->x_04, origin->y + items->y_08, depth, scale_x, scale_y);
+        total += ((s32 (*)(void *, void *, int, f32, f32, f32, f32, f32))menu_sprites_draw_models_at)(text, entry, kind, origin->x + items->x_04, origin->y + items->y_08, depth, scale_x, scale_y);
     }
     draw_context_pop(0);
     draw_context_reapply_full();
@@ -506,7 +506,7 @@ s32 menu_sprites_draw_run(void **entries, MenuSpritesDrawRunItem *items, s32 cou
  * retail layout too (sprite_quads.h), so the name records (+0x00), cache record (+0x08)
  * and slot (+0x0C) are guest addresses and the slot's first word is the u32 key
  * render_texture_bind_by_key binds.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Binds the texture list, then draws every entry of the group at (x, y, z + 0.05 i)
@@ -555,7 +555,7 @@ int menu_sprites_draw_models_at(MenuSpritesDrawModelsAtList *list, Resource *res
  * too (sprite_quads.h), so the name records (+0x00), cache record (+0x08) and slot
  * (+0x0C) are guest addresses and the slot's first word is the u32 key render_texture_bind_by_key
  * binds.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * See the comment above the function.
@@ -595,7 +595,7 @@ s32 menu_sprites_draw_list_state(MenuSpritesDrawModelsAtList *list, Resource *re
     source=&SOURCES(list)[model->source];
     original=model->color;
     packed_colour_scale_bytes(original,bytes,rgb,alpha);
-    ((void (*)(void *, Source *, Model *, u32, f32, f32, f32))menu_sprite_quad_fill)(output,source,model,((u32)bytes[0]<<24)+((u32)bytes[1]<<16)+((u32)bytes[2]<<8)+bytes[3],x,y,lbl_8034BBD4*(f32)i+z);
+    ((void (*)(void *, f32, f32, f32, Source *, Model *, u32))menu_sprite_quad_fill)(output,x,y,lbl_8034BBD4*(f32)i+z,source,model,((u32)bytes[0]<<24)+((u32)bytes[1]<<16)+((u32)bytes[2]<<8)+bytes[3]);
     render_texture_bind_by_key(TEXTURE_KEY(resource, source->texture));
     primitive_textured_strip_2d(output,4,flags&1);
     model->color=original;
@@ -620,7 +620,7 @@ s32 menu_sprites_draw_list_state(MenuSpritesDrawModelsAtList *list, Resource *re
  * (+0x0C) are guest addresses and the slot's first word is the u32 key render_texture_bind_by_key
  * binds. The null-list path, which leaves the event's address in r3 on the console,
  * returns 0; no caller reads it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * See the comment above the function.
@@ -662,7 +662,7 @@ u32 menu_sprites_draw_list_scaled_rotated(MenuSpritesDrawListScaledRotatedEvent 
     } else {
     packet.color=packet.model->color;
     }
-    ((void (*)(Packet *, u8, f32, f32))menu_sprite_quad_fill_scaled)(&packet,(u8)event->kind,event->scale,event->angle);
+    ((void (*)(Packet *, f32, f32, int))menu_sprite_quad_fill_scaled)(&packet,event->scale,event->angle,(u8)event->kind);
     render_texture_bind_by_key(TEXTURE_KEY(event->resource, packet.source->texture));
     primitive_textured_strip_2d(packet.output,4,event->flags&1);
     }
@@ -730,7 +730,7 @@ void menu_sprite_quad_fill_scaled(MenuSpriteQuadFillScaledEvent *event, float x_
  * too (sprite_quads.h), so the name records (+0x00), cache record (+0x08) and slot
  * (+0x0C) are guest addresses and the slot's first word is the u32 key render_texture_bind_by_key
  * binds.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Binds the event's texture list, then draws every entry of the group at the position
@@ -757,7 +757,7 @@ void menu_sprites_draw_list_at(MenuSpritesDrawListAtEvent *event, const f32 *pos
     original=model->color;
     packed_colour_scale_bytes(original,bytes,event->rgb,event->alpha);
     color=pack(bytes);
-    ((void (*)(void *, Source *, Model *, u32, f32, f32, f32))menu_sprite_quad_fill)(output,source,model,color,position[0],position[1],z);
+    ((void (*)(void *, f32, f32, f32, Source *, Model *, u32))menu_sprite_quad_fill)(output,position[0],position[1],z,source,model,color);
     render_texture_bind_by_key(TEXTURE_KEY(event->resource, source->texture));
     primitive_textured_strip_2d(output,4,event->flags&1);
     model->color=original;
@@ -776,7 +776,7 @@ void menu_sprites_draw_list_at(MenuSpritesDrawListAtEvent *event, const f32 *pos
  * records keep their retail layout too (sprite_quads.h), so the name records (+0x00),
  * cache record (+0x08) and slot (+0x0C) are guest addresses and the slot's first word is
  * the u32 key render_texture_bind_by_key binds.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Like menu_sprites_draw_list_at, under a render state pushed for event flags 2/4; flag 8 tints
@@ -814,7 +814,7 @@ void menu_sprites_draw_list_at_state(MenuSpritesDrawListAtEvent *event, const f3
     packed_colour_scale_bytes(original,bytes,event->rgb,event->alpha);
     color=pack(bytes);
     }
-    ((void (*)(void *, Source *, Model *, u32, f32, f32, f32))menu_sprite_quad_fill)(output,source,model,color,position[0],position[1],z);
+    ((void (*)(void *, f32, f32, f32, Source *, Model *, u32))menu_sprite_quad_fill)(output,position[0],position[1],z,source,model,color);
     render_texture_bind_by_key(TEXTURE_KEY(event->resource, source->texture));
     primitive_textured_strip_2d(output,4,event->flags&1);
     model->color=original;
@@ -935,7 +935,7 @@ void menu_sprite_quad_set_uvs(MenuSpriteQuadFillScaledOutput *output, MenuSprite
  * (model_data.h), so its records word (+0x04) and the first record's texture list
  * (+0x20) are read through HOST(); the decomp's view declared them pointers, reading
  * host +0x08 and 8 bytes at +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Releases and frees each set sprite resource (words 5-8, sprite_file_release_table), releases the
@@ -977,7 +977,7 @@ void menu_resource_root_release(void *object) {
  * (model_data.h), so its records word (+0x04) and the first record's texture list
  * (+0x20) are read through HOST(); the decomp's view declared them pointers, reading
  * host +0x08 and 8 bytes at +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Opens the archive `descriptor` (word 9), copies its entry 4 into a new block, shrinks
@@ -1067,7 +1067,7 @@ void menu_restore_field_view(void) {
  * decomp declared 0x24 bytes and draw_context_fill_defaults's last store went past it (ASan
  * stack-buffer-overflow at fn_801CAD3C.c:31 when the save menu opened). On the console
  * the store landed in the caller's frame padding.
- * porting rules: "Retail bugs the port must handle" (see docs/override-changes.md).
+ * porting rules: "Retail bugs the port must handle".
  *
  * Saves the live view record camera_view into camera_saved_view (camera_save_view), captures
  * the camera target (camera_capture_target), and pushes a default render state (draw_context_init_default
@@ -1184,7 +1184,7 @@ void menu_release_route_task(RouteTask *task) {
  * and field record (+0x1C8) slots hold guest addresses (guest.h); so does the
  * record's task slot (+0x38, model_data.h), compared with the task through HOST().
  * The task's slot 0 is at host +0x28 (task.h), where the decomp's declaration puts it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Applies the menu_release_route_task release to every non-null task of an array; the array

@@ -14,7 +14,7 @@
  *
  * The functions are in retail address order (0x801D4954 to 0x801D65B4) and still
  * carry their address names. A comment that begins "Override for" says what the port
- * changed from the decomp's source (docs/override-changes.md).
+ * changed from the decomp's source.
  */
 
 #include <math.h>
@@ -128,7 +128,7 @@ void sprite_group_draw_quads_default(SpriteGroup *list, void *unused4, void *unu
  * group keeps its retail layout and the texture list, its name record and cache record
  * are retail records too, so their address words are guest addresses (sprite_quads.h,
  * sprite.h). The decomp's views declared them pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Returns at once in the route-warp transition (route_transition_is_active). Binds the list's texture
@@ -181,7 +181,7 @@ void sprite_group_draw_quads_state_default(SpriteGroup *list, u32 state_flags, u
  * render state): the group keeps its retail layout and the texture list, its name record
  * and cache record are retail records too, so their address words are guest addresses
  * (sprite_quads.h, sprite.h). The decomp's views declared them pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Returns at once in the route-warp transition (route_transition_is_active). Pushes the current
@@ -248,7 +248,7 @@ void sprite_group_draw_quads_state2_default(void *list, u32 state_flags, u32 mod
  * render state): the group keeps its retail layout and the texture list, its name record
  * and cache record are retail records too, so their address words are guest addresses
  * (sprite_quads.h, sprite.h). The decomp's views declared them pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Returns at once in the route-warp transition (route_transition_is_active). Pushes the current
@@ -311,7 +311,7 @@ void sprite_group_draw_quads_state2(SpriteGroup *list, u32 state_flags, u32 mode
  * guest addresses (model_data.h), so its records word (+0x04) and the first record's
  * texture list (+0x20) are read through HOST(); the decomp's view read 8 bytes at host
  * +0x08 and +0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Draws through sprite_group_emit_to_ring_state2 with the model file's texture list, both scales
@@ -333,7 +333,7 @@ void sprite_group_emit_shared_textures(void *group, u32 state_flags, u32 state_m
  * texture list (+0x20) are read through HOST(), as src/game/battle/fn_8000AA58.c reads them;
  * the decomp's 8-byte pointers read the records word at host +0x08 and the list as 8
  * bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Forwards to sprite_group_emit_to_ring with unit scales and the model's texture list as the draw
@@ -355,7 +355,7 @@ void sprite_group_emit_menu(void *group, u32 state_flags, u32 state_mode, f32 de
  * texture list (+0x20) are read through HOST(), as src/game/battle/fn_8000AA58.c reads them;
  * the decomp's 8-byte pointers read the records word at host +0x08 and the list as 8
  * bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Forwards to sprite_group_emit_to_ring_state with the model's texture list and unit scales.
@@ -380,7 +380,7 @@ void sprite_group_emit_menu_second(void *group, u32 state_flags, u32 state_mode,
  * (model_data.h), so its records word (+0x04) and the first record's texture list (+0x20)
  * are read through HOST(), as src/game/battle/fn_8000AA58.c reads them; the decomp's 8-byte
  * pointers read the records word at host +0x08 and the list as 8 bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md),
+ * Port rule: preserve retail ABI and data assumptions,
  * including the caller-side interleaving of sprite_group_emit_menu_fourth's prototype (defined words-first,
  * kept); Decision 0008 and Decision 0012.
  *
@@ -406,7 +406,7 @@ void sprite_group_emit_menu_fourth(void *resource, unsigned int depth, unsigned 
  * (src/engine/graphics/fn_801D5DD8.c): on PPC it only fills f8. The host call matches the
  * callee's prototype instead.
  * Port rule: preserve retail ABI and data assumptions ("Caller/callee prototype
- * width mismatches") (see docs/override-changes.md); Decision 0008.
+ * width mismatches"); Decision 0008.
  *
  * Emits `group` through sprite_group_emit_to_ring_logo with both scales 1 (lbl_8034BDC0), the four given
  * values as depth, angle, rgb and alpha, and the texture list of party_window_sprite_model
@@ -432,7 +432,7 @@ void sprite_group_emit_party_window(void *resource, u32 arg1, u32 arg2,
  * (src/engine/graphics/fn_801D5DD8.c): on PPC it only fills f8. The host call matches the
  * callee's prototype instead.
  * Port rule: preserve retail ABI and data assumptions ("Caller/callee prototype
- * width mismatches") (see docs/override-changes.md); Decision 0008.
+ * width mismatches"); Decision 0008.
  *
  * Emits `group` through sprite_group_emit_to_ring_logo with both scales 1 (lbl_8034BDC0), the four given
  * values as depth, angle, rgb and alpha, and the texture list of battle_menu_sprite_model
@@ -457,7 +457,7 @@ void sprite_group_emit_battle_menu(void *arg0, u32 arg1, u32 arg2,
  * addresses read through HOST()); the ring records are the host sprite records
  * sprite_draw_record draws (sprite.h).
  * porting rules: "Assembly-owned replacement boundaries" (sprite_group_emit_to_ring / sprite_group_emit_to_ring_state /
- * sprite_group_emit_to_ring_state2 / sprite_group_emit_to_ring_logo) (see docs/override-changes.md); Decision 0008.
+ * sprite_group_emit_to_ring_state2 / sprite_group_emit_to_ring_logo); Decision 0008.
  *
  * Returns at once in the route-warp transition (route_transition_is_active) or for a null group, a
  * group without texture records or entries, or an empty group. Clamps depth to at
@@ -583,7 +583,7 @@ void sprite_group_emit_to_ring(void *group, u32 state_flags, u32 state_mode, f32
  * addresses read through HOST()); the ring records are the host sprite records
  * sprite_draw_record draws (sprite.h).
  * porting rules: "Assembly-owned replacement boundaries" (sprite_group_emit_to_ring / sprite_group_emit_to_ring_state /
- * sprite_group_emit_to_ring_state2 / sprite_group_emit_to_ring_logo) (see docs/override-changes.md); Decision 0008.
+ * sprite_group_emit_to_ring_state2 / sprite_group_emit_to_ring_logo); Decision 0008.
  *
  * Returns at once in the route-warp transition (route_transition_is_active) or for a null group, a
  * group without texture records or entries, or an empty group. Clamps depth to at
@@ -706,7 +706,7 @@ void sprite_group_emit_to_ring_state(void *group, u32 state_flags, u32 state_mod
  * addresses read through HOST()); the ring records are the host sprite records
  * sprite_draw_record draws (sprite.h).
  * porting rules: "Assembly-owned replacement boundaries" (sprite_group_emit_to_ring / sprite_group_emit_to_ring_state /
- * sprite_group_emit_to_ring_state2 / sprite_group_emit_to_ring_logo) (see docs/override-changes.md); Decision 0008.
+ * sprite_group_emit_to_ring_state2 / sprite_group_emit_to_ring_logo); Decision 0008.
  *
  * Returns at once in the route-warp transition (route_transition_is_active) or for a null group, a
  * group without texture records or entries, or an empty group. Clamps depth to at
@@ -829,7 +829,7 @@ void sprite_group_emit_to_ring_state2(void *group, u32 state_flags, u32 state_mo
  * addresses read through HOST()); the ring records are the host sprite records
  * sprite_draw_record draws (sprite.h).
  * porting rules: "Assembly-owned replacement boundaries" (sprite_group_emit_to_ring / sprite_group_emit_to_ring_state /
- * sprite_group_emit_to_ring_state2 / sprite_group_emit_to_ring_logo) (see docs/override-changes.md); Decision 0008.
+ * sprite_group_emit_to_ring_state2 / sprite_group_emit_to_ring_logo); Decision 0008.
  *
  * Returns at once in the route-warp transition (route_transition_is_active) or for a null group, a
  * group without texture records or entries, or an empty group. Builds the frame table
@@ -963,7 +963,7 @@ void sprite_group_emit_to_ring_logo(void *group, u32 state_flags, u32 state_mode
  * its retail layout (sprite.h), its texture records and entries (+0x00, +0x04) guest
  * addresses and its count at +0x08. The decomp's view read the two words as one
  * 8-byte pointer, the count as the second and the pad at +0x10 as the count.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Returns 1 when the group, its texture records and its entries are there and it has
  * at least one entry; otherwise 0.
@@ -1012,7 +1012,7 @@ void sprite_frame_table_free(void* object) {
  * the decompiled source. The group keeps its retail layout, so its texture-record and
  * entry words hold guest addresses read through HOST() (sprite.h).
  * porting rules: "Assembly-owned replacement boundaries" (sprite_frame_table_build_small / sprite_frame_table_build)
- * (see docs/override-changes.md); Decision 0008.
+ * (see the development notes); Decision 0008.
  *
  * Returns a table of `count` 0x14-byte frame records: the static static_frame_table when
  * count <= 15, which sprite_frame_table_free and the emitters recognise and do not free, else a
@@ -1086,7 +1086,7 @@ void *sprite_frame_table_build_small(SpriteGroup *source)
  * group keeps its retail layout, so its texture-record and entry words hold guest
  * addresses read through HOST() (sprite.h).
  * porting rules: "Assembly-owned replacement boundaries" (sprite_frame_table_build_small / sprite_frame_table_build)
- * (see docs/override-changes.md); Decision 0008.
+ * (see the development notes); Decision 0008.
  *
  * Returns a fresh arena_allocate_list2 block of `count` 0x14-byte frame records (never
  * checked for null, as in retail; sprite_frame_table_build_small is the variant with a static buffer for
@@ -1143,7 +1143,7 @@ void *sprite_frame_table_build(SpriteGroup *source)
  * whole-function asm, written from its C reference and the
  * arithmetic of the asm.
  * porting rules: "Assembly-owned replacement boundaries" (packed_colour_to_scaled_floats) (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * The float form of packed_colour_scale_bytes: splits `color` into its bytes, top byte first, and
  * writes out[0] = alpha * (b0 / 255) and out[1..3] = rgb * (b1..b3 / 255), each a
@@ -1170,7 +1170,7 @@ void packed_colour_to_scaled_floats(u32 color, f32 *out, f32 rgb, f32 alpha)
  * Override for src/matching/fn_801D65B4.c (scale a packed colour's bytes),
  * whole-function asm, written from its C reference.
  * porting rules: "Assembly-owned replacement boundaries" (packed_colour_scale_bytes) (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Splits `color` into its bytes, top byte first, and writes exactly four bytes:
  * out[0] = u8sat(b0 * alpha), out[1..3] = u8sat(b1..b3 * rgb). Retail converts

@@ -11,6 +11,11 @@
  *
  * - init on storage already tagged by the same address reuses that entry, so the
  *   pool grows only with the number of distinct addresses the game uses;
+ * - storage whose tag was overwritten (a stack object between calls, the default
+ *   texture object that retail lays over a light object) reuses the entry its
+ *   address owned before, found by address, so the pool stays at the number of
+ *   addresses: without it, every textured draw added an entry (millions in an hour,
+ *   gigabytes of memory on the Windows PC);
  * - a byte copy carries the tag, so loading a copy loads the original's entry;
  *   changing a copy (its LOD) first gives it an entry of its own.
  *
@@ -93,6 +98,77 @@ static u32 pool_add(Pool *pool) {
     return pool->count++;
 }
 
+/*
+ * The entry each address of the game's storage last owned, so that init on storage
+ * whose tag was overwritten reuses it (open addressing on the address, doubling at
+ * half full). Without it, a stack object (material_bind_list_texture's GXTexObj, the
+ * TLUT its palette upload builds) added an entry for every textured draw, and the
+ * default texture object, which retail lays over simple_light1_gx_light0 (material.c),
+ * one each time the light was set up.
+ */
+typedef struct Owners {
+    const void **address;
+    u32 *index;
+    u32 capacity;
+    u32 used;
+} Owners;
+
+static Owners tex_owners;
+static Owners tlut_owners;
+
+static u32 owners_hash(const void *game, u32 capacity) {
+    return (u32)((((uintptr_t)game >> 2) * 0x9E3779B97F4A7C15ull) >> 32) & (capacity - 1);
+}
+
+static u32 *owners_slot(Owners *owners, const void *game) {
+    u32 at;
+    if (2 * (owners->used + 1) > owners->capacity) {
+        Owners grown = {NULL, NULL, owners->capacity ? owners->capacity * 2 : 1024, owners->used};
+        grown.address = calloc(grown.capacity, sizeof(*grown.address));
+        grown.index = calloc(grown.capacity, sizeof(*grown.index));
+        if (grown.address == NULL || grown.index == NULL) {
+            skies_log(SKIES_LOG_FATAL, "skies::gx", "out of memory for %u object addresses", grown.capacity);
+            skies_exit(1);
+        }
+        for (u32 k = 0; k < owners->capacity; k++) {
+            if (owners->address[k] != NULL) {
+                at = owners_hash(owners->address[k], grown.capacity);
+                while (grown.address[at] != NULL) {
+                    at = (at + 1) & (grown.capacity - 1);
+                }
+                grown.address[at] = owners->address[k];
+                grown.index[at] = owners->index[k];
+            }
+        }
+        free(owners->address);
+        free(owners->index);
+        *owners = grown;
+    }
+    at = owners_hash(game, owners->capacity);
+    while (owners->address[at] != NULL && owners->address[at] != game) {
+        at = (at + 1) & (owners->capacity - 1);
+    }
+    if (owners->address[at] == NULL) {
+        owners->address[at] = game;
+        owners->index[at] = UINT32_MAX;
+        owners->used++;
+    }
+    return &owners->index[at];
+}
+
+/* A new entry for `game`, or, cleared, the one its address owned before. Reusing it
+ * changes nothing a copy could still see that init with the tag intact would not:
+ * that has always reused the entry. */
+static u32 pool_entry_for(Pool *pool, Owners *owners, const void *game) {
+    u32 *slot = owners_slot(owners, game);
+    if (*slot < pool->count) {
+        memset(pool_at(pool, *slot), 0, pool->size);
+        return *slot;
+    }
+    *slot = pool_add(pool);
+    return *slot;
+}
+
 /* The pool index tagged in the game's storage, or -1. */
 static s64 tagged(const Pool *pool, const void *game, u32 tag) {
     u32 words[2];
@@ -113,9 +189,9 @@ static TexEntry *tex_own(void *game) {
         return pool_at(&tex_pool, (u32)index);
     }
     {
-        u32 fresh = pool_add(&tex_pool);
+        u32 fresh = pool_entry_for(&tex_pool, &tex_owners, game);
         entry = pool_at(&tex_pool, fresh);
-        if (index >= 0) {
+        if (index >= 0 && (u32)index != fresh) {
             *entry = *(TexEntry *)pool_at(&tex_pool, (u32)index); /* a copy diverging from its original */
         }
         entry->owner = game;
@@ -154,7 +230,7 @@ static void default_lod(TexEntry *entry, u16 width, u16 height, GXBool mipmap) {
 void fn_8024FDD0(void *game, void *image, int width_wide, int height_wide, GXTexFmt format, GXTexWrapMode wrap_s,
                  GXTexWrapMode wrap_t, int mipmap_wide) {
     /* skies: narrowed on entry, as on PowerPC (decision 0013) */
-    u16 width = (u16)width_wide; u16 height = (u16)height_wide; GXBool mipmap = (GXBool)mipmap_wide;
+    u16 width = (u16)width_wide; u16 height = (u16)height_wide; GXBool mipmap = (GXBool)(u8)mipmap_wide;
     TexEntry *entry = tex_own(game);
     GXInitTexObj(&entry->obj, image, width, height, format, wrap_s, wrap_t, mipmap);
     default_lod(entry, width, height, mipmap);
@@ -164,7 +240,7 @@ void fn_8024FDD0(void *game, void *image, int width_wide, int height_wide, GXTex
 void fn_80250044(void *game, void *image, int width_wide, int height_wide, GXCITexFmt format, GXTexWrapMode wrap_s,
                  GXTexWrapMode wrap_t, int mipmap_wide, u32 tlut) {
     /* skies: narrowed on entry, as on PowerPC (decision 0013) */
-    u16 width = (u16)width_wide; u16 height = (u16)height_wide; GXBool mipmap = (GXBool)mipmap_wide;
+    u16 width = (u16)width_wide; u16 height = (u16)height_wide; GXBool mipmap = (GXBool)(u8)mipmap_wide;
     TexEntry *entry = tex_own(game);
     GXInitTexObjCI(&entry->obj, image, width, height, format, wrap_s, wrap_t, mipmap, tlut);
     default_lod(entry, width, height, mipmap);
@@ -174,7 +250,7 @@ void fn_80250044(void *game, void *image, int width_wide, int height_wide, GXCIT
 void fn_8025008C(void *game, GXTexFilter min_filter, GXTexFilter mag_filter, f32 min_lod, f32 max_lod, f32 lod_bias,
                  int bias_clamp_wide, int edge_lod_wide, GXAnisotropy max_aniso) {
     /* skies: narrowed on entry, as on PowerPC (decision 0013) */
-    GXBool bias_clamp = (GXBool)bias_clamp_wide; GXBool edge_lod = (GXBool)edge_lod_wide;
+    GXBool bias_clamp = (GXBool)(u8)bias_clamp_wide; GXBool edge_lod = (GXBool)(u8)edge_lod_wide;
     TexEntry *entry;
     if (tagged(&tex_pool, game, TEX_TAG) < 0) {
         skies_log(SKIES_LOG_ERROR, "skies::gx", "GXInitTexObjLOD on uninitialized texture object %p", game);
@@ -215,6 +291,7 @@ void fn_80250228(const void *game, GXTexFilter *min_filter, GXTexFilter *mag_fil
 typedef struct CopyMark {
     void *dest;
     u32 serial;
+    u32 drawn; /* the frame count (skies_vi_frames) at its last GXLoadTexObj */
 } CopyMark;
 
 int skies_gx_copy_short(void *dest, GXBool clear);
@@ -224,7 +301,7 @@ static u32 copy_serial;
 
 /* GXCopyTex */
 void fn_8024F2F0(void *dest, int clear_wide) {
-    GXBool clear = (GXBool)clear_wide; /* skies: narrowed on entry, as on PowerPC (decision 0013) */
+    GXBool clear = (GXBool)(u8)clear_wide; /* skies: narrowed on entry, as on PowerPC (decision 0013) */
     u32 words[2];
     int slot = -1;
     GXEnd(); /* src/sdk/gx_draw.c */
@@ -244,6 +321,7 @@ void fn_8024F2F0(void *dest, int clear_wide) {
     }
     copies[slot].dest = dest;
     copies[slot].serial = ++copy_serial;
+    copies[slot].drawn = ~0u;
     words[0] = COPY_TAG;
     words[1] = copies[slot].serial;
     memcpy(dest, words, sizeof(words));
@@ -259,9 +337,21 @@ static void check_copy(const void *data) {
                 GXDestroyCopyTex(copies[i].dest);
                 copies[i].dest = NULL;
             }
+            copies[i].drawn = skies_vi_frames();
             return;
         }
     }
+}
+
+/* Whether this tick has loaded the copy at `dest` as a texture since it was last copied
+ * (src/sdk/gx_copy.cpp): a copy made there now feeds the picture back into itself. */
+int skies_gx_copy_drawn(const void *dest) {
+    for (int i = 0; i < MAX_COPIES; i++) {
+        if (copies[i].dest == dest && dest != NULL) {
+            return copies[i].drawn == skies_vi_frames();
+        }
+    }
+    return 0;
 }
 
 /* The texture objects last loaded into each map, for the wide-art check (gx_draw.c). */
@@ -292,7 +382,7 @@ void fn_802504F8(void *game, void *lut, GXTlutFmt format, int entries_wide) {
     s64 index = tagged(&tlut_pool, game, TLUT_TAG);
     TlutEntry *entry;
     if (index < 0 || ((TlutEntry *)pool_at(&tlut_pool, (u32)index))->owner != game) {
-        index = pool_add(&tlut_pool);
+        index = pool_entry_for(&tlut_pool, &tlut_owners, game);
         tag(game, TLUT_TAG, (u32)index);
     }
     entry = pool_at(&tlut_pool, (u32)index);

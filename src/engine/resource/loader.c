@@ -73,7 +73,7 @@ void loader_cache_drive_status(void) {
 /*
  * Departure from the decomp: the record is
  * the host layout in loader.h, with its list link a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  */
 
 /*
@@ -130,7 +130,7 @@ void disc_change_to_root(void) {
 /*
  * Departure from the decomp: the record is the host
  * layout in loader.h, with its list link a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  */
 
 /*
@@ -168,7 +168,7 @@ s32 loader_cancel(SkiesLoader *arg0) {
 /*
  * Departure from the decomp: the record is the host
  * layout in loader.h.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Closes the loader's DVD file, frees its chunk and window buffers, then the loader.
  */
@@ -200,7 +200,7 @@ void loader_release(SkiesLoader *loader) {
  * is the host layout in loader.h. Retail allocates 0xA0 bytes and clears the
  * buffer, result slot and list link as s32 words.
  * Port rule: preserve retail ABI and data assumptions; "Retail bugs the port
- * must handle" (loader_open_stepped) (see docs/override-changes.md).
+ * must handle" (loader_open_stepped).
  *
  * Opens `path` into a new loader in state 2, step 1, with a 0x1000-byte header and
  * window buffer; returns null if the path or the open fails. Unlike retail, a
@@ -249,7 +249,7 @@ SkiesLoader *loader_open_stepped(const char *path)
  * Departure from the decomp: the record is the host layout in loader.h, and the AKLZ header is read
  * big-endian. Retail allocates 0xA0 bytes and compares the header as native words.
  * Port rule: preserve retail ABI and data assumptions; "Retail bugs the port
- * must handle" (loader_open_sync) (see docs/override-changes.md).
+ * must handle" (loader_open_sync).
  *
  * Opens `path`, reads its 0x20-byte header while pumping the frame-level loaders,
  * and sets the record up for loader_load_sync: a plain file reads whole; an AKLZ file
@@ -334,7 +334,7 @@ SkiesLoader *loader_open_sync(char *path)
 /*
  * Departure from the decomp: the record is the host layout in loader.h, and the AKLZ header
  * is read big-endian. Retail compares the header as native words.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * States 4 (done) and 0 (failed) return at once; state 1 or a missing result slot
  * fails. Mode 1 cancels the read and finishes. Otherwise the loader is busy (3)
@@ -520,7 +520,7 @@ s32 loader_step_aklz(SkiesLoader *loader)
 
 /*
  * Departure from the decomp: the record is the host layout in loader.h, with its list link a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * A loader in state 2 becomes busy (3) and joins the end of the active list
  * loader_list, which loader_step_all steps every frame.
@@ -566,7 +566,7 @@ done:
 /*
  * Departure from the decomp: the record is the host
  * layout in loader.h.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * A plain file is read whole; an AKLZ file is decoded by aklz_decode_file_sync. Returns the
  * load length.

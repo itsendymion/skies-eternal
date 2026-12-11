@@ -54,13 +54,13 @@ the party kept alive so that enemies act (`--guard`), four of them sailing. No d
 ship play, stats or table differed from the disc's.
 
     # Convert the enemy programs on your disc (once; again after a converter change)
-    skies-eternal --disc <disc> --font <font> --extract-scripts ~/skies-scripts
+    skies-eternal --disc <disc> --extract-scripts ~/skies-scripts
 
     # Check scripts already there against the disc, without writing anything
-    skies-eternal --disc <disc> --font <font> --verify-scripts ~/skies-scripts
+    skies-eternal --disc <disc> --verify-scripts ~/skies-scripts
 
     # Play with on-foot enemies deciding through the scripts
-    skies-eternal --disc <disc> --font <font> --scripts ~/skies-scripts --save-anywhere
+    skies-eternal --disc <disc> --scripts ~/skies-scripts --save-anywhere
 
     # The same, with the disc's own program run beside each decision and compared
     skies-eternal ... --scripts ~/skies-scripts --check-scripts

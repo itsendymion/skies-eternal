@@ -6,7 +6,7 @@
  *
  * The functions are in retail address order (0x802AC2F4 to 0x802AC5E8) and still
  * carry their address names. A comment that begins "Override for" says what the port
- * changed from the decomp's source (docs/override-changes.md).
+ * changed from the decomp's source.
  */
 
 #include "guest.h"
@@ -37,7 +37,7 @@ extern u32 shadow_model_vertex_format;          /* the model's last vertex forma
 extern const void *shadow_model_positions;  /* the model's positions */
 
 extern void fn_8024DD6C(u32 value);
-extern void fn_8024E478(u8 primitive, u8 format, u16 count);
+extern void fn_8024E478(int primitive, int format, u16 count);
 extern void fn_8024E6DC(s32 mode);
 extern void fn_8024F9A8(int channel, GXColor color);
 extern void fn_80251A58(u32 type, u32 src, u32 dst, u32 op);
@@ -66,7 +66,7 @@ void shadow_volume_draw_tree(NjObject *object) {
  * model (NJS_CNK_MODEL, model file data) keeps its retail 0x18-byte layout, so its
  * vertex and polygon list words are guest addresses (the POF0 relocation model_chunk_apply_pof0
  * stores them so), read through HOST(); the decomp's pointers moved the radius.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Sets the shadow colour (0x33, 0, 0, 0xFF); with clipping on (chunk_draw_flags 0x100) and
@@ -203,7 +203,7 @@ s32 shadow_volume_draw_model(NjChunkModel *model)
  * entry point (skies_gx_set_host_array) rather than fn_8024DA00, which takes disc data
  * as big-endian. The indices go through the write-gather pipe as the wgpipe transform
  * would write them (skies_fifo_u16).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Sets the vertex descriptor for indexed positions (vertex_desc_set_position(3)), points GX_VA_POS
  * at the 12-byte positions, and submits `count` (14 bits) triangles' worth of three

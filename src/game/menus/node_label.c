@@ -92,7 +92,7 @@ void label_node_setup_style0(MenuDraw* s);
  * field_menu_create_nodes_95_96, field_menu_create_nodes_6a_6b, field_menu_create_nodes_83_86) allocate and fill by retail offset, so it keeps
  * retail layout: its +0x04 word is a 32-bit value (label_node_draw_two_line_entry reads it as a number) and
  * the draw mode is +0x18.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * A set reset_in_progress forces state 0xFF. States 0 and 0xFE become 1; state 1 updates the
@@ -197,7 +197,7 @@ void label_node_draw_cupil_entry(MenuPayload *object)
  * kind's record at +0xBC (label_node_callback's 0x1C-byte record, selection index at +0x10) is a
  * guest address, read through HOST(); the decomp's 8-byte pointer put it at host +0xC0,
  * past the block.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * With the text depth lbl_8034ACA0 + payload +0x74 and colour 0xFF201008, a selection
@@ -247,7 +247,7 @@ void label_node_draw_selection_row(MenuPayload *object)
  * +0x04 and +0x0C and the lock byte +0x14 stay. The menu root field_menu_root (SkiesTask,
  * task.h) is read through its slot 0 at host +0x28, which the decomp's view already
  * declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * With the text depth lbl_8034ACB8 + lbl_8034ACA0 + payload +0x74 and colour 0xFF201008,
@@ -336,7 +336,7 @@ void label_node_setup_style(void *object, int mode) {
  * so the layer arrays at +0x20/+0x24, +0x2C/+0x30 and +0x38/+0x3C are guest addresses read
  * through HOST(); the layer words and +0x44 hold the guest addresses of the sprite groups
  * that sprite_file_find_group returns as host pointers (the decomp declared u32, truncating them).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Installs the leading defaults, allocates one entry per layer (menu_draw_state_allocate_layers(1, 1, 1)),
@@ -361,7 +361,7 @@ void label_node_setup_style3(MenuDraw* s) {
  * so the layer arrays at +0x20/+0x24, +0x2C/+0x30 and +0x38/+0x3C are guest addresses read
  * through HOST(); the layer words and +0x44 hold the guest addresses of the sprite groups
  * that sprite_file_find_group returns as host pointers (the decomp declared u32, truncating them).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Installs the leading defaults, allocates one entry per layer (menu_draw_state_allocate_layers(1, 1, 1)),
@@ -386,7 +386,7 @@ void label_node_setup_style2(MenuDraw* s) {
  * so the layer arrays at +0x20/+0x24, +0x2C/+0x30 and +0x38/+0x3C are guest addresses read
  * through HOST(); the layer words hold the guest addresses of the sprite groups that
  * sprite_file_find_group returns as host pointers (the decomp declared u32, truncating them).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * As label_node_setup_style2: installs the leading defaults, allocates one entry per layer
@@ -412,7 +412,7 @@ void label_node_setup_style1(MenuDraw* s) {
  * HOST(); the layer words and +0x44 hold the guest addresses of the sprite groups that
  * sprite_file_find_group returns as host pointers (the decomp declared u32, truncating them), and so
  * does the word menu_draw_state_set_layer_entry stores into the second layer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Installs the leading defaults, allocates one entry per layer (menu_draw_state_allocate_layers(1, 1, 1)),

@@ -120,7 +120,7 @@ int music_field_song_handle(void) {
  * was, instead of pointers that would move every later field on a 64-bit host. The
  * sound manager's state is one retail block that other units read at retail offsets
  * (config/data_layouts.json, audio_stream_pool).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * With no requests counted, stops the current sequence (music_sequence_handle). While
  * sound_track_loaded_count is above 3, releases loaded tracks through sound_track_release(0) until it
@@ -241,7 +241,7 @@ void sound_bank_load_and_wait(char *path) {
  * 64-bit host. The sound manager's state is one retail block that other units read
  * at retail offsets (config/data_layouts.json, sound_tracks). The two file records
  * stay retail-sized DVDFileInfos (src/sdk/dvd.c mirrors their length at +0x34).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Copies the name up to its first '.', resolves its kind and bank mode, waits for
  * pending stream work and stops the protected handle when no request is counted.
@@ -402,7 +402,7 @@ void sound_track_load_stream(const char *name, void *buffer)
  * (guest.h) instead of a pointer, which would move every later field on a 64-bit
  * host. The sound manager's state is one retail block that other units read at
  * retail offsets (config/data_layouts.json, sound_tracks).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  */
 
 s32 sound_track_release(s32 mode)
@@ -554,7 +554,7 @@ void sound_track_load_callback_bit0(s32 enabled, void *value) {
  * in host order here, once, before the push (src/game/include/musyx_data.h; plan section
  * 5.3, "Byte order of disc data"); the reads of the group id and first song id then
  * read it natively.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * With no pending load it returns 0; while the bank or its samples are still being
  * read it returns 1. A failed read frees both and clears the pending load. Otherwise

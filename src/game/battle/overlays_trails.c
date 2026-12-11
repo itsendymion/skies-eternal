@@ -1643,10 +1643,10 @@ extern void battle_preset_copy_eight(s16 *destination, s16 preset_index);
 extern void battle_draw_record_quad(BattleDrawWavyLineRecord *);
 extern void battle_draw_axis_marker(void *destination, s32 value, s32 radius);
 extern void battle_model_reference_draw_blended(EffectPayload *payload, s16 computed, void *resource, EffectAnimation *animation, void *frame, f32 phase);
-extern void battle_model_reference_draw_with_motion(EffectPayload *payload, s16 computed, void *resource, EffectAnimation *animation, void *frame, f32 phase);
+extern void battle_model_reference_draw_with_motion(EffectPayload *payload, s16 computed, void *resource, EffectAnimation *animation, f32 phase, void *frame);
 extern void battle_texture_list_copy_entry(Table *destination, u16 destination_index, Table *source, u16 source_index);
-extern void battle_model_dispatch_animation(f32 value, void *resource, void *table, u8 state);
-extern void battle_model_dispatch_op2_scalar_alt(f32 value, void *resource, void *table, u8 state);
+extern void battle_model_dispatch_animation(void *resource, void *table, f32 value, int state);
+extern void battle_model_dispatch_op2_scalar_alt(void *resource, void *table, f32 value, u8 state);
 extern s32 battle_render_get_submit_flags(void);
 extern void battle_render_set_submit_flags(s32 mode);
 extern int battle_command_task_abort_check(void *config, u8 *state);
@@ -1664,7 +1664,7 @@ extern void battle_camera_offset_rotated_by_distance(Vec3f *output, Vec3f *posit
 extern void battle_point_transform_optional(void *source, void *destination, void *handle);
 extern void battle_camera_project_distance_signed(Vec3f *, BattleDrawWavyLineState *, f32 *, f32, f32);
 extern void arena_allocate_filled(void *arg0, int arg1, int arg2);
-extern void battle_model_record_read_chunk_value(void *object, void *destination, int mode, s16 value);
+extern void battle_model_record_read_chunk_value(void *object, void *destination, int mode, int value);
 extern void battle_mld_file_id_release(u32 model);
 extern void battle_mld_add_reference(u32 model);
 extern void vec3_pair_move_toward_each_other(Vec3f*,Vec3f*,float);
@@ -1771,7 +1771,7 @@ void battle_effect_broadcast_to_related(void *first, void *second, SkiesTask *no
  * at host +0x58. The 0x18-byte work record keeps retail layout, so its params word
  * (+0x14) is a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Phase 0 references the params' model and records it in the payload tail. At the
  * start frame phase 1 sets the starting opacity. Phase 2 fades in and out, picks
@@ -2007,7 +2007,7 @@ u8 battle_parse_save_command_name(s8 *name, s32 *output)
  * The render-state record on its stack is the 0x28 bytes draw_context_fill_defaults fills, where it
  * was declared 0x24 bytes, so draw_context_fill_defaults's last store went past it.
  * Port rule: preserve retail ABI and data assumptions and "Retail bugs the port
- * must handle" (see docs/override-changes.md); Decision 0008; Decision 0010.
+ * must handle"; Decision 0008; Decision 0010.
  *
  * Optionally selects model records (ninja_records_apply_selection_bitset with `source`), loads the texture,
  * builds the model matrix from `position`, the object's rotation and its scale
@@ -2089,9 +2089,9 @@ void battle_character_draw_with_effect_colour(SkiesTask *context, void *resource
         if (draw_context_push(&local) != 0) {
             if (((u32 *)((u8 *)HOST(data->mode_table) + 8))[data->index_ea * 6] & 0x00200000 ||
                 ((u32 *)((u8 *)HOST(data->mode_table) + 8))[data->index_e8 * 6] & 0x00200000) {
-                battle_model_dispatch_animation(value, HOST(data->resource), HOST(data->animation), object->state);
+                battle_model_dispatch_animation(HOST(data->resource), HOST(data->animation), value, (u8)object->state);
             } else {
-                battle_model_dispatch_op2_scalar_alt(value, HOST(data->resource), HOST(data->animation), object->state);
+                battle_model_dispatch_op2_scalar_alt(HOST(data->resource), HOST(data->animation), value, object->state);
             }
             battle_character_pop_draw_context();
         }
@@ -2210,7 +2210,7 @@ void battle_render_set_blend_from_flags(u32 flags) {
  * +0x50 and each buffer word guest addresses), as battle_falling_model_piece_task and the fragment
  * units read it.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When fragment `index` of the shatter emitter has values, creates a battle_falling_model_piece_task
  * task whose piece record takes the shatter's texture, the fragment's scale and
@@ -2414,7 +2414,7 @@ void battle_draw_wavy_line(BattleDrawWavyLineState *state)
  * packed ARGB words, so the alpha goes into each word's most significant byte, the
  * byte retail writes at offset 0 (on a little-endian host that byte is blue).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); "Packed color conversion and equality contracts"; Decision
+ * the development notes); "Packed color conversion and equality contracts"; Decision
  * 0008; Decision 0010.
  *
  * Sets every fragment's colour alpha from `alpha`, then draws each non-empty
@@ -2521,7 +2521,7 @@ void battle_fragments_draw(f32 alpha, BattleFragmentsDrawContainer *container)
  * retail effect records that hold it (battle_shatter_task emitter +0x20); the records keep
  * their 0x3C retail stride.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Takes the burst origin, through the matrix when there is one (render_matrix_transform_point), and
  * gives each fragment the unit direction from its centre away from the origin
@@ -2590,7 +2590,7 @@ void battle_fragments_set_scatter_directions(BattleFragmentsSetScatterDirections
  * buffer words (+0x00, +0x04, +0x08) are guest addresses and +0x10 is the texture
  * index, not a pointer.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the container has records, frees each record's three buffers and clears the
  * record, then frees the records and clears the container.
@@ -2629,7 +2629,7 @@ void battle_fragments_free(BattleFragmentsSetScatterDirectionsContainer *contain
  * Departure from the decomp: chunk_edit_find_next_chunk stores its chunk cursors as host pointers, which
  * overran the decomp's u32 cursor locals; they are pointers to the polygon list's
  * 16-bit units here.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Counts the kind-8 chunks chunk_edit_find_next_chunk finds from the head of the polygon list, each
@@ -2665,7 +2665,7 @@ int battle_ninja_count_texture_chunks(void *object)
  * with the records word a guest address (battle_fragments_build_from_model stores GUEST()); the records
  * keep their 0x3C retail stride.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Counts the object's polygon lists (chunk_edit_find_next_chunk, kind 8) and returns 0 when there
  * are none; finds the first strip kind (0x40..0xFE) and, for each list, takes its
@@ -2734,7 +2734,7 @@ s16 battle_fragments_fill_from_strips(Output *output, void *source, s32 *index)
  * decomp's host pointers would move the transform to host +0x10 and read the links
  * at +0x38 and +0x40. The first word is the object's flags.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Pushes the object's transform (position, rotation, scale) onto the matrix stack,
  * fills fragment records from its model (battle_fragments_fill_from_strips), recurses into the child
@@ -2775,7 +2775,7 @@ void battle_fragments_fill_from_tree(void *arg0, BattleFragmentsFillFromTreeNode
  * decomp's host pointer at +0x08 overwrote the emitter's matrix and resource id
  * words. The records keep their retail 0x3C stride.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Counts the model's fragments (battle_fragments_count_in_tree), allocates that many 0x3C-byte records
  * (spinning on failure, as retail does), sets up the matrix from the optional
@@ -2827,7 +2827,7 @@ s32 battle_fragments_build_from_model(BattleFragmentsBuildFromModelNode *node, v
  * decomp's host pointers would read +0x08 and +0x38; the fragment container keeps
  * its retail 8 bytes with the records word a guest address (battle_fragments_build_from_model).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * For an object with a model, counts the model's polygon lists (chunk_edit_find_next_chunk, kind
  * 8), finds the first strip kind (0x40..0xFE) and adds each strip list's triangle
@@ -2954,7 +2954,7 @@ s32 battle_fragments_count_strip_triangles(s16 *input)
  * battle_fragment_spawn_falling_piece, battle_shatter_task read them at retail offsets), so their point, colour and
  * texture-pair buffer words (+0x00, +0x04, +0x08) are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Walks the list's strips (kind and strip count from its header, extra units per
  * vertex from the header's top bits), copying each strip's vertex indices and, for
@@ -3065,7 +3065,7 @@ void battle_fragments_from_strip_list(s16 *input, Polygon *out, int *total, int 
  * chunk header (+0x02 kind, +0x04 count) are the low half of its first word and the
  * high half of its second, as chunk_edit_describe_vertex_chunk reads them.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Finds the model's first vertex chunk (kinds 0x20..0x37, chunk_edit_find_chunk) and walks
  * its vertices at the kind's stride in floats (battle_fragment_vertex_strides), copying each position
@@ -3131,7 +3131,7 @@ s32 battle_ninja_copy_first_chunk_vertex(const BattleNinjaCopyFirstChunkVertexIn
  * guest address. optional_matrix stays a host pointer (battle_attached_effect_model_task passes HOST() of
  * its attachment).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Creates a battle_shatter_task task (battle_task_node_create_counted) whose payload copies the model reference
  * and whose 0x44-byte emitter holds the frame values, the start vector, the amounts
@@ -3232,7 +3232,7 @@ void matrix_translate_then_rotate(void *matrix, Vec3f *translation, MatrixTransl
  * retail layout, so its attachment and model matrices (+0x08, +0x0C) are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Copies the projectile's callback header, position and scale into a 0x30-byte
  * block and spawns a battle_trail_copy_task task with the projectile's model reference, the
@@ -3313,7 +3313,7 @@ void battle_trail_task_spawn_from_record(BattleTrailTaskSpawnFromRecordTask *tas
  * (+0x10) is a guest address. The source record (battle_command_draqma_hand_task) keeps retail layout,
  * so its matrix (+0x08) and params (+0x1C) words are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Copies the effect's position and its params' header into a zeroed 0x30-byte block
  * and spawns a battle_trail_copy_task task with the effect's model reference, the block, the
@@ -3383,7 +3383,7 @@ void battle_trail_task_spawn_from_payload(BattleTrailTaskSpawnFromPayloadTask *t
  * matrix copy (+0x10) is a guest address. battle_attached_effect_model_task's 0x1C0-byte record keeps
  * retail layout, so its attachment matrix (+0x08) is a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Copies the effect's callback header, position, scale, frame count, rate and kind
  * into a 0x30-byte block and spawns a battle_trail_copy_task task with the effect's model
@@ -3457,7 +3457,7 @@ void battle_trail_task_spawn_from_record_fields(BattleTrailTaskSpawnFromRecordTa
  * carries the texture as the 32-bit word battle_draw_wavy_line declares at +0x1C, where the
  * decomp's `void *` would move every later field on the host.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 references the params' resource and records it in the payload tail. At
  * the start frame state 1 attaches the matrix to the owner (battle_effect_attachment_matrix_create), sets the
@@ -3613,7 +3613,7 @@ void battle_beam_effect_task(BattleBeamEffectTaskTask *task)
  * 0x1C-byte work record keeps retail layout, so its params (+0x14) and params copy
  * (+0x18) words are guest addresses; the copy is allocated through a host local.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Uses the params copy when there is one. Phase 0 references the params' model,
  * records it in the payload tail and, with params flag 0x8000, makes a private
@@ -3784,7 +3784,7 @@ void battle_texture_flash_task(BattleTextureFlashTaskTask *task)
  * state is the host pointer at +0x50. The 0x29C battle state keeps retail layout,
  * so its resource (+0x158) and alternate texture (+0x1F4) are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * At the start frame state 0 sets the flash strength from the params colour, takes
  * the character's scale value (flag 0x80000000), selects the params' model records
@@ -3953,7 +3953,7 @@ void battle_command_task_four_timed_actions(BattleCommandTaskFourTimedActionsTas
  * 0x124-byte work record keeps retail layout, so its owner task word (+0x04) is a
  * guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Waits out (state 1 clears) the owner's flag 8. Each frame picks a texture frame
  * from the params' frame table (battle_effect_keyframe_value) and copies it from this effect's
@@ -4031,7 +4031,7 @@ void battle_texture_animation_effect_task(BattleTextureAnimationEffectTaskTask *
  * with the owner word as a guest address. The owner's slot 0 and state are where
  * the decomp's views put them (host +0x28, +0x50).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 1 attaches the matrix to the owner (battle_effect_attachment_matrix_create). At the start frame state
  * 2 places the orbit centre relative to the owner by attach mode or through the
@@ -4104,8 +4104,8 @@ void battle_orbiting_effect_task(EffectTask *task)
         /* fall through */
     case 1:
         pointer = HOST(state->attachment_0C);
-        ((void (*)(u32, void *, s16, void *))battle_effect_attachment_matrix_create)(state->header_2C.flags_10, HOST(state->owner_08),
-                    state->parameter_4C, &pointer);
+        ((void (*)(u32, void *, int, void *))battle_effect_attachment_matrix_create)(state->header_2C.flags_10, HOST(state->owner_08),
+                    (s16)state->parameter_4C, &pointer);
         state->attachment_0C = GUEST(pointer);
         task->state_19 = 2;
         break;
@@ -4148,7 +4148,7 @@ void battle_orbiting_effect_task(EffectTask *task)
         payload->common_00.angle_28[2] = (s32)(182.04445f * state->initial_angle_5C.z);
         battle_vector_copy(&state->initial_scale_68, &payload->common_00.scale_34);
         battle_model_record_read_chunk_value(((BattleResourceNode *)HOST(payload->common_00.model_10))->model_08, &payload->common_00.animation_0C, 0,
-                    payload->common_00.model_index_16);
+                    (s16)payload->common_00.model_index_16);
         if (state->pair_18C[0] != 0 || state->pair_18C[1] != 0) {
             battle_object_operation_return_one(HOST(payload->common_00.object_00), &pointer);
             state->handle_28 = GUEST(pointer);
@@ -4274,14 +4274,14 @@ void battle_orbiting_effect_task(EffectTask *task)
                 render_texture_select_list(HOST(payload->common_00.resource_08));
                 found = 0;
                 battle_model_record_read_chunk_value(((BattleResourceNode *)HOST(payload->common_00.model_10))->model_08, &found, 1,
-                            payload->common_00.model_index_16);
+                            (s16)payload->common_00.model_index_16);
                 frame = HOST(found);
                 if (frame != 0) {
                     battle_model_reference_draw_blended(payload, state->computed_14, 0,
                                 HOST(payload->common_00.animation_0C), frame, state->phase_18);
                 } else {
                     battle_model_reference_draw_with_motion(payload, state->computed_14, 0,
-                                HOST(payload->common_00.animation_0C), frame, state->phase_18);
+                                HOST(payload->common_00.animation_0C), state->phase_18, frame);
                 }
                 draw_context_pop(0);
             }
@@ -4334,7 +4334,7 @@ void battle_orbiting_effect_task(EffectTask *task)
  * state 250 with an empty entry word; retail then writes through address 0 (low
  * memory on the console), the host skips that store.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Finds the first "MA?1"/"MA?2" battle model (battle_ma_model_find_first; ends when none), marks
  * it (flag 0x80000000 of its +0xF0) and fades its +0x164 value over the params' two
@@ -4448,7 +4448,7 @@ void battle_command_weapon_cont_task(BattleCommandWeaponContTaskNode *node) {
  * instead of 0x58 and a 0x48-byte retail record whose matrix words (+0x0C, +0x10)
  * are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 fetches the actor's attachment task (battle_character_attachment_task, slot arg_38), or ends,
  * and marks its record (flag 0x08000000). State 1 spawns trail copies (battle_trail_copy_task)
@@ -4622,7 +4622,7 @@ void battle_weapon_effect_controller_task(BattleWeaponEffectControllerTaskNode *
  * are guest addresses and the resource word (+0x14) is a 32-bit id. battle_model_record_read_chunk_value's
  * second record value comes back through a 32-bit local.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 references the record's resource and records it in the payload tail;
  * state 1 sets the fade rate. State 2 fades the copy out after its delay (ending at
@@ -4708,7 +4708,7 @@ void battle_trail_copy_task(BattleTrailCopyTaskNode *node) {
                     GuestPtr found = 0;
                     void *handle;
                     battle_model_record_read_chunk_value(((BattleResourceNode *)HOST(payload->resource_10))->model_08, &found, 1,
-                                payload->index_16);
+                                (s16)payload->index_16);
                     handle = HOST(found);
                     if (handle != 0) {
                         battle_model_reference_draw_blended(payload, state->index_3C, HOST(state->resource_10),
@@ -4760,7 +4760,7 @@ extern void skies_trace_area_probe(int owner, int found, int probes, float x, fl
  * the decomp's views put them (host +0x28, +0x50), and the 0x29C battle state keeps
  * retail layout, so its model table (+0x154) is a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 marks the owner busy (flags 0x80000, 0x40000) and fetches its action pair
  * (battle_actor_effective_mode). At the start frame state 1 builds a joint matrix on the owner's
@@ -5028,7 +5028,7 @@ void battle_character_enable_action_state(SkiesTask* source) {
  * and frames (+0x64..+0x6A). The owner's battle object state is its host pointer at
  * +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * From the params' start frame (+0x68) pauses the owner's motion (flag 0x20000000
  * of +0xEC) until the end frame (+0x6A), or, with params flag 0x8000, sets flag
@@ -5114,7 +5114,7 @@ void battle_command_motion_pause_task(BattleCommandMotionPauseTaskNode *node) {
  * task slot, the payload's child and the draw record (the decomp's checks assume
  * 4-byte pointers; units.json traps the unit for them).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 references the child's resource and records it in the payload tail. State
  * 1 registers a matrix on the actor model's joint (battle_motion_matrix_push) and allocates the
@@ -5322,7 +5322,7 @@ OFFSET(DrawRecord,resource,0x60); OFFSET(RenderState,value20,0x20);
  * fragment units read, the matrix (+0x28) is a guest address and the resource word
  * (+0x2C) a 32-bit id.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 references the emitter's resource and records it in the payload tail.
  * State 1 sets the fade step, breaks the model into fragments placed by the
@@ -5450,7 +5450,7 @@ void battle_shatter_task(BattleShatterTaskNode *node)
  * id the decomp declares as a pointer, which would move every later params field on
  * the host.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 references the params' resource and records it in the payload tail. At
  * the start frame state 1 sets the fade-in, loads the texture coordinates
@@ -5608,7 +5608,7 @@ advance:
  * at +0x08 and +0x10, past the allocation. The owner's battle object state is its
  * host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Takes MLD 1, marks the params (flag 0x2000 of +0x06) and, from the params' first
  * window start, tints the owner: publishes the params' colour to the battle
@@ -5741,7 +5741,7 @@ void battle_command_chara_color_task(BattleCommandCharaColorTaskNode *node)
  * addresses; the params' resource word (+0x08) is a 32-bit id, and the payload's
  * retail tail is at host +0x58.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 references the params' resource and records it in the payload tail. State
  * 1 ends at once when the target character's state already has an alternate texture

@@ -1436,7 +1436,7 @@ extern void battle_draw_record_init_constants(u32 *);
 extern void battle_draw_camera_facing_quad(EffectPacket *, s16, void *, int);
 extern void battle_model_reference_draw_blended(BattleModelProjectileTaskPayload *, int, void *, void *, void *, float);
 extern void battle_model_reference_draw_attached(BattleConfiguredEffectModelTaskPayload *, int, void *, void *, void *, int, float);
-extern void battle_model_reference_draw_with_motion(BattleModelProjectileTaskPayload *, int, void *, void *, void *, float);
+extern void battle_model_reference_draw_with_motion(BattleModelProjectileTaskPayload *, int, void *, void *, float, void *);
 extern int battle_render_get_secondary_mode(void);
 extern void battle_render_set_secondary_mode(int value);
 extern int battle_command_task_abort_check(void *object, u8 *state);
@@ -1452,7 +1452,7 @@ extern void battle_camera_offset_from_two_points(void *object, Vec3f *first, Vec
 extern void vector_z_rotate_by_mode(Vec3f *, s8, f32, f32, f32);
 extern void vector_yz_rotate_then_apply_rotation(Vec3f *, u32 *, f32, f32, f32);
 extern void arena_allocate_filled(void *out, int size, int value);
-extern void battle_model_record_read_chunk_value(void *object, void *destination, int mode, s16 value);
+extern void battle_model_record_read_chunk_value(void *object, void *destination, int mode, int value);
 extern int battle_mld_file_id_release(int value);
 extern int battle_mld_add_reference(int value);
 extern void battle_vector_add(void *, void *);
@@ -1549,7 +1549,7 @@ void battle_effect_render_context_init(BattleEffectRenderContextInitState *state
  * (+0x154) is a guest address; the decomp's `void *` view would read it at host
  * +0x158. The state stays the battle object's host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When *handle is set: for attach modes other than 0, 4 and 5 (flags & 0xF)
  * unregisters it from joint arg2 of the owner's model (battle_motion_matrix_remove_by_node), then frees it.
@@ -1591,7 +1591,7 @@ void battle_effect_attachment_matrix_free(u32 flags, BattleEffectAttachmentMatri
  * battle state (host pointer at +0x50) keeps retail layout, so its model table
  * (+0x154) is a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * By attach mode (flags & 0xF): 0 (unless flags bit 26) builds a 0x40-byte matrix
  * translated to the owner's position and rotated about Y by its heading; 4 does the
@@ -1792,7 +1792,7 @@ s16 battle_effect_keyframe_value(int tick_wide, BattleEffectKeyframeValueEntry *
  * sizeof(BattleObject) instead of retail 0x58; the 0x1F0-byte particle keeps retail
  * layout and is copied whole.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Creates a battle_falling_particle_task task (battle_task_node_create_counted) with a zeroed payload and a copy of the
  * particle, restarted: frame counters cleared, flag 0x08000000 cleared, fade step
@@ -1844,7 +1844,7 @@ void battle_particle_spawn_trailing_copy(BattleParticleSpawnTrailingCopyInner *r
  * local draw packet's +0x30 word is battle_draw_camera_facing_quad's 32-bit roll, so the packet lines
  * up with battle_draw_camera_facing_quad's host view.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 references the work's resource (battle_mld_add_reference) and records it in the
  * payload tail. At the start frame it sets full opacity and the fade step, attaches
@@ -2003,7 +2003,7 @@ void battle_sprite_ring_rotating_task(Task *task)
  * **`), and the owner's state model table (+0x154) is a guest address. The
  * projectiles' payloads are allocated at sizeof(BattleObject) instead of 0x58.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Phase 0 references the params' model and records it in the payload tail. At the
  * activation frame phase 1 attaches the matrix to the owner (battle_effect_attachment_matrix_create) and loads
@@ -2111,7 +2111,7 @@ void battle_homing_projectile_emitter_task(BattleHomingProjectileEmitterTaskTask
  * retail layout, so its matrix (+0x04), owner task (+0x08) and params (+0x34) are
  * guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 references the params' resource and records it in the payload tail. State
  * 1 sets the starting fade and size and fixes the params' move window. States 3 and
@@ -2201,8 +2201,8 @@ void battle_homing_projectile_sprite_task(BattleHomingProjectileSpriteTaskTask *
                 } else {
                     effectType = 0;
                 }
-                ((void (*)(int, BattleHomingProjectileSpriteTaskPayload *, s16, void *, void *, int, f32))battle_effect_draw_quad)(variant, payload, resource->angle, 0, 0, effectType,
-                            resource->intensity);
+                ((void (*)(int, BattleHomingProjectileSpriteTaskPayload *, s16, f32, void *, void *, int))battle_effect_draw_quad)(variant, payload, resource->angle, resource->intensity, 0, 0,
+                            effectType);
             }
         }
         if (resource->current >= CONFIG_80040DC4(resource)->lower &&
@@ -2272,7 +2272,7 @@ advance:
  * slot 0 at host +0x28 (task.h), its state at host +0x50 and the state's model
  * table (+0x154, a guest address), where the decomp reads raw retail offsets.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * State 0 references the work's resource and records it in the payload tail. At the
  * start frame state 1 attaches the matrix to the owner (battle_effect_attachment_matrix_create). State 3,
@@ -2423,7 +2423,7 @@ void battle_projectile_spawner_task(BattleProjectileSpawnerTaskTask *task) {
  * +0x28 (task.h), its state at host +0x50 and the state's model table (+0x154, a
  * guest address), where the decomp reads raw retail offsets.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * State 0 references the record's resource and records it in the payload tail. At
  * the start frame state 1 attaches the matrix to the owner (battle_effect_attachment_matrix_create),
@@ -2460,7 +2460,7 @@ void battle_model_projectile_task(BattleModelProjectileTaskTask *task)
 
         task->state_19 = 3;
         pointer = HOST(state->value_08);
-        ((void (*)(u32, void *, s16, void *))battle_effect_attachment_matrix_create)(state->flags_2C, HOST(state->context_04),
+        ((void (*)(u32, void *, int, void *))battle_effect_attachment_matrix_create)(state->flags_2C, HOST(state->context_04),
                     state->parameter_3A, &pointer);
         state->value_08 = GUEST(pointer);
         if ((state->flags_2C & 0x8000) != 0) {
@@ -2629,7 +2629,7 @@ void battle_model_projectile_task(BattleModelProjectileTaskTask *task)
                                 HOST(payload->auxiliary_0C), result, state->phase_14);
                 } else {
                     battle_model_reference_draw_with_motion(payload, -1, HOST(state->value_08),
-                                HOST(payload->auxiliary_0C), result, state->phase_14);
+                                HOST(payload->auxiliary_0C), state->phase_14, result);
                 }
                 draw_context_pop(0);
             }
@@ -2701,7 +2701,7 @@ void battle_model_projectile_task(BattleModelProjectileTaskTask *task)
  * converted where the table is read; as pointers they moved the child's fields past
  * its retail 0x48 bytes. The child payload is object-shaped and allocated at
  * sizeof(BattleObject) (battle_object.h), its child pointer at host +0x50.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * State 0 waits until the resource's tick reaches the table's start, then spawns
@@ -2812,7 +2812,7 @@ void battle_particle_group_spawn_two_level(Fn80041E64Task *task) {
  * retail layout, so its owner task (+0x04) and params (+0x20) words are guest
  * addresses, converted at each use.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 references the params' resource and records it in the payload tail. At
  * the start frame state 1 sets full opacity and the fade step and places the sprite
@@ -2944,10 +2944,10 @@ void battle_drifting_sprite_task(BattleDriftingSpriteTaskTask *task) {
                 } else {
                     mode = 0;
                 }
-                ((void (*)(int, void *, s16, void *, s16, int, f32))battle_effect_draw_quad)(variant, payload,
-                            state->result18, 0, state->frame24, mode,
-                            -1.0f + ((f32)state->count /
-                                            255.0f));
+                ((void (*)(int, void *, s16, f32, void *, s16, int))battle_effect_draw_quad)(variant, payload,
+                            state->result18, -1.0f + ((f32)state->count /
+                                            255.0f), 0, state->frame24,
+                            mode);
             }
         }
         state->tick++;
@@ -2979,7 +2979,7 @@ void battle_drifting_sprite_task(BattleDriftingSpriteTaskTask *task) {
  * (+0x10) and every later field. The actors' battle object states are their host
  * pointers at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Ends when the owner's state has flag 0x200000 of +0x50. State 0 records the
  * partner (battle_character_resolve_partner), sets the hold flags the params ask for and saves the
@@ -3121,7 +3121,7 @@ begin_synchronized_state:
  * +0x50 and the state's model table (+0x154, a guest address), where the decomp
  * reads raw retail offsets.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * State 0 references the emitter's resource and records it in the payload tail;
  * state 1 attaches the emitter's matrix to its owner (battle_effect_attachment_matrix_create; mode 3 becomes
@@ -3390,7 +3390,7 @@ void battle_particle_burst_emitter_task(BattleParticleBurstEmitterTaskTask *task
  * definition's order (amount first); the decomp's (f32 *, f32) order is the same
  * PowerPC registers only.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); "Caller-side parameter interleaving"; Decision 0008;
+ * the development notes); "Caller-side parameter interleaving"; Decision 0008;
  * Decision 0010.
  *
  * State 0 references the work's resource and records it in the payload tail. From
@@ -3514,7 +3514,7 @@ void battle_falling_model_piece_task(BattleFallingModelPieceTaskTask *task) {
  * view. battle_fragments_draw is declared and called in its definition's order (amount
  * first); the decomp's (f32 *, f32) order is the same PowerPC registers only.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); "Caller-side parameter interleaving"; Decision 0008;
+ * the development notes); "Caller-side parameter interleaving"; Decision 0008;
  * Decision 0010.
  *
  * State 0 references the particle's resource (battle_mld_add_reference) and records it in the
@@ -3687,7 +3687,7 @@ void battle_falling_particle_task(BattleFallingParticleTaskTask *task) {
  * model table (+0x154) is a guest address. The local draw packet's +0x30 word is
  * battle_draw_camera_facing_quad's 32-bit roll, so the packet lines up with battle_draw_camera_facing_quad's host view.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 references the work's resource and records it in the payload tail. At the
  * start frame it sets full opacity and the fade step, picks a random first texture
@@ -3866,7 +3866,7 @@ void battle_animated_sprite_ring_task(BattleAnimatedSpriteRingTaskTask *task) {
  * decomp declares as a pointer. The local draw packet's +0x30 word is battle_draw_camera_facing_quad's
  * 32-bit roll, so the packet lines up with battle_draw_camera_facing_quad's host view.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 references the work's resource and records it in the payload tail. At the
  * start frame it sets full opacity and the fade step, then picks a random first
@@ -4020,7 +4020,7 @@ void battle_rising_sprite_ring_task(BattleRisingSpriteRingTaskTask *task) {
  * decomp's views put them (host +0x28, +0x50), and the state's model table (+0x154)
  * is a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * BattleDriftingAnimatedSpriteTaskState 0 references the work's resource and records it in the payload tail. At the
  * start frame state 1 builds a joint matrix on the owner's model for attach mode 2
@@ -4150,8 +4150,8 @@ void battle_drifting_animated_sprite_task(BattleDriftingAnimatedSpriteTaskTask *
                     } else {
                         selector = 0;
                     }
-                    ((void (*)(int, BattleDriftingAnimatedSpriteTaskPayload *, s16, void *, s16, int, f32))battle_effect_draw_quad)(variant, payload, state->count, 0, state->frame, selector,
-                                ((f32)(u32)state->alpha / 255.0f) + (-1.0f));
+                    ((void (*)(int, BattleDriftingAnimatedSpriteTaskPayload *, s16, f32, void *, s16, int))battle_effect_draw_quad)(variant, payload, state->count, ((f32)(u32)state->alpha / 255.0f) + (-1.0f), 0, state->frame,
+                                selector);
                 }
             }
         }
@@ -4189,7 +4189,7 @@ void battle_drifting_animated_sprite_task(BattleDriftingAnimatedSpriteTaskTask *
  * and the state's model table (+0x154, a guest address), where the decomp reads raw
  * retail offsets.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * Each frame first latches the owner's condition (battle_character_partner_property, mode by control flag
  * 0x1000). State 0 references the record's resource and records it in the payload
@@ -4259,7 +4259,7 @@ void battle_attached_effect_model_task(BattleAttachedEffectModelTaskTask *task)
     case 2:
         if (state->frame_00 == 0) {
             pointer = HOST(state->value_08);
-            ((void (*)(u32, void *, s16, void *))battle_effect_attachment_matrix_create)(state->flags_2C, HOST(state->context_04),
+            ((void (*)(u32, void *, int, void *))battle_effect_attachment_matrix_create)(state->flags_2C, HOST(state->context_04),
                         state->parameter_3C, &pointer);
             state->value_08 = GUEST(pointer);
         }
@@ -4482,7 +4482,7 @@ void battle_attached_effect_model_task(BattleAttachedEffectModelTaskTask *task)
                     } else {
                         battle_model_reference_draw_with_motion(payload, state->computed_10,
                                     HOST(state->value_08), HOST(payload->auxiliary_0C),
-                                    result, state->phase_14);
+                                    state->phase_14, result);
                     }
                 }
                 draw_context_pop(0);
@@ -4552,7 +4552,7 @@ void battle_attached_effect_model_task(BattleAttachedEffectModelTaskTask *task)
  * state at host +0x50 and the state's model table (+0x154, a guest address), where
  * the decomp reads raw retail offsets.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * State 0 references the record's resource and records it in the payload tail. At
  * the start frame state 1 attaches the matrix to the owner (battle_effect_attachment_matrix_create), converts
@@ -4595,7 +4595,7 @@ void battle_command_effect_model_task(BattleCommandEffectModelTaskTask *task)
 
         task->state_19 = 3;
         pointer = HOST(state->value_08);
-        ((void (*)(u32, void *, s16, void *))battle_effect_attachment_matrix_create)(state->flags_2C, HOST(state->context_04),
+        ((void (*)(u32, void *, int, void *))battle_effect_attachment_matrix_create)(state->flags_2C, HOST(state->context_04),
                     state->parameter_3A, &pointer);
         state->value_08 = GUEST(pointer);
         {
@@ -4790,7 +4790,7 @@ void battle_command_effect_model_task(BattleCommandEffectModelTaskTask *task)
                     } else {
                         battle_model_reference_draw_with_motion(payload, state->computed_10,
                                     HOST(state->value_08), HOST(payload->auxiliary_0C),
-                                    result, state->phase_14);
+                                    state->phase_14, result);
                     }
                 }
                 draw_context_pop(0);
@@ -4858,7 +4858,7 @@ void battle_command_effect_model_task(BattleCommandEffectModelTaskTask *task)
  * decomp's views put them (host +0x28, +0x50), and the state's model table (+0x154)
  * is a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 references the params' resource and records it in the payload tail. At
  * the start frame state 1 attaches the matrix to the owner (battle_effect_attachment_matrix_create), converts
@@ -4895,7 +4895,7 @@ void battle_configured_effect_model_task(BattleConfiguredEffectModelTaskTask *ta
         }
 
         pointer = HOST(state->value_08);
-        ((void (*)(u32, void *, s16, void *))battle_effect_attachment_matrix_create)(config_80045CD8->flags_010, HOST(state->owner_04),
+        ((void (*)(u32, void *, int, void *))battle_effect_attachment_matrix_create)(config_80045CD8->flags_010, HOST(state->owner_04),
                     config_80045CD8->parameter_01E, &pointer);
         state->value_08 = GUEST(pointer);
         {

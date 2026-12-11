@@ -93,7 +93,7 @@ extern void field_menu_release_node_boxes(void);
 extern s32 field_menu_any_node_box_busy(void);
 extern void field_menu_select_screen_record(s32 value);
 extern void shop_panel_draw_indexed_variant(s16 x, s16 y, s16 index);
-extern void wanted_list_draw_poster_text(s16 x, s16 y, s16 x1, s16 y1, s16 index);
+extern void wanted_list_draw_poster_text(s16 x, s16 y, int x1, int y1, s16 index);
 extern void shop_set_entry_texture_record(void *record, s32 kind);
 extern s32 menu_input_fires(void *table, s32 value);
 extern void panel_record_set_animation_state(PanelRecord *record, int state, unsigned short delay);
@@ -142,7 +142,7 @@ void mural_screen_load_archive(void);
  * records word at host +0x08 and the list at +0x20 as 8 bytes. The screen table
  * menu_screen_table keeps its retail layout (menu_payload.h): this unit reads only its state
  * words +0x2FC/+0x340, in place.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Counts which of the eight story flags 0xAC8..0xACF are set, remembering the first, and
@@ -327,7 +327,7 @@ s32 mural_screen_run(void)
  * read through HOST() (the pointer-array view read 8-byte words at host +8k); a node
  * and the menu root field_menu_root are host tasks (task.h), whose slot 0 (the payload;
  * the root's state holder) is at host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Places the payload records (+8) of words 0x20, 0x8D..0x8E and 0x64 through
@@ -372,7 +372,7 @@ void mural_screen_place_rows(void)
  * (model_data.h), so its records word (+0x04) and the first record's texture list (+0x20)
  * are read through HOST(), as src/game/battle/fn_8000AA58.c reads them; the decomp's 8-byte
  * pointers read the records word at host +0x08 and the list as 8 bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Releases and frees the two sprite resources (sprite_file_release_table, arena_free_list0_clone), shuts the
@@ -416,7 +416,7 @@ void mural_screen_release_resources(void) {
  * first record's texture list (+0x20) are read through HOST(), as src/game/battle/fn_8000AA58.c
  * reads them; the decomp's 8-byte pointers read the records word at host +0x08 and the
  * list as 8 bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws the six header resources (lbl_802B447C ids in lbl_803470DC) shifted by x_offset,
@@ -501,7 +501,7 @@ void mural_screen_draw_header(int x_offset_wide, s32 member, s32 mode)
  * the decomp's 8-byte pointers read the records word at host +0x08 and the list as 8
  * bytes. The first entry's address is kept as a pointer for sprite_file_index, where the decomp
  * passed it through an s32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Opens lbl_802B44A8, copies its entry 2 and truncates the archive past it, parses the

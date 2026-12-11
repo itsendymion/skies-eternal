@@ -345,7 +345,7 @@ void *texture_slot_acquire(ScrollSlotsFields *manager, void *key, ScrollTextureL
  * and each entry's +0x08 word the guest address of its texture cache record
  * (render_texture_bind_record_to_entry). The decomp declared the entries and the record words as pointers, so
  * on the host it read the count at +0x08 and stepped 16-byte entries.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Returns 1 when both lists have the same count and every entry pair has an equal,
@@ -524,7 +524,7 @@ void texture_slot_init_buffers(ScrollSlotBuffers *slot, void *key, void *resourc
  * decomp declared the three links as pointers, so on the host it read the count at
  * +0x08, the list's two words as the entries pointer, and 16-byte entries; the scene
  * load after Antonio's battle (field effect setup, route_object_start_texture_animation) crashed on the first.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For every entry with an image, counts the grid points (one at the edge, then every
@@ -661,7 +661,7 @@ Point *texture_slot_sample_grid(u16 *count, Resource *resource, int step_x_wide,
  * address that unit takes (decision 0008); the decomp's u32 parameter truncated it.
  * With neither a frame table nor the inner count (slot +0x10 set), retail passes its
  * uninitialised selection on; here it is the handle and frame 0.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Clamps an out-of-range frame index to zero. With a frame table, selects the
@@ -736,7 +736,7 @@ void texture_slot_draw_model_with_motion(s32 kind, ScrollHandle *object, f32 amo
  * handed to model_draw_with_staged_command as the guest address that unit takes (decision 0008). With
  * neither a frame table nor the inner count (slot +0x10 set), retail passes its
  * uninitialised handle and record on; here they are the slot's handle and record 0.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For a non-negative index (clamped to zero past the frame count): with a frame

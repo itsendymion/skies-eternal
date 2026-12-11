@@ -2,7 +2,7 @@
  * Override for fn_80286818 (MusyX chorus resampler for a pitch from 1.0 to 2.0),
  * which the decomp has no source or C reference for; written from the retail
  * instructions (see musyx_chorus_src.h). porting rules: "Assembly-owned replacement
- * boundaries" (see docs/override-changes.md).
+ * boundaries".
  *
  * The integer position advances by one every sample, and by one more on a carry out
  * of the fraction, checking the wrap after each step; the window shifts by one or two

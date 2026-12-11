@@ -936,7 +936,7 @@ void route_actor_begin_height_move(RouteActorBeginHeightMoveObject *object, int 
  * words (+0x18, +0x20) are guest addresses, read through HOST().
  * collision_list_find_touching returns the touching list (a pointer; the decomp declared u32), so it
  * is tested as a pointer rather than truncated to 32 bits.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Saves the collision state and the descriptor's position and rotation, moves the
@@ -1145,7 +1145,7 @@ void route_actor_corner_point(FieldActor *owner, int index_wide, Vec3f *output)
  * addresses of chunk entries, compared and copied only). The record's parameter list
  * (+0x10) and chunk list (+0x1C, {count, guest-address entries}) are guest addresses
  * too (model_data.h), and its position stays at retail +0x44.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Idles, turns and walks the actor around its record's point by the +0x168 state:
@@ -2376,7 +2376,7 @@ u8 route_actor_pick_open_direction_adjacent(RouteActorPickOpenDirectionEntity *e
  * (+0x10) and chunk list (+0x1C, {count, guest-address entries}) are guest addresses
  * too (model_data.h), and its position stays at retail +0x44. The unprototyped
  * block-scope route_actor_pick_open_direction_adjacent declaration is dropped, as the build transform does.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Returns the actor's next movement state: back at its record's point it turns to
@@ -2439,7 +2439,7 @@ static inline void fn_800F5064_store_route(RoamingActorChooseMoveOwner *owner, i
     u16 route = (u16)route_wide; /* skies: narrowed on entry, as on PowerPC */
     if (owner != 0) {
         owner->route_170 = route;
-        ((void (*)(RoamingActorChooseMoveOwner *, u16))actor_record_motion_restart)(owner, owner->route_170);
+        ((void (*)(RoamingActorChooseMoveOwner *, int))actor_record_motion_restart)(owner, owner->route_170);
     }
 }
 
@@ -2678,7 +2678,7 @@ u16 roaming_actor_choose_move(RoamingActorChooseMoveOwner *owner, s32 force)
  * and bytes after it stay at their retail offsets. The record's parameter list
  * (+0x10) and chunk list (+0x1C, {count, guest-address entries}) are guest addresses
  * too (model_data.h), and its position stays at retail +0x44.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Returns the actor's next movement state: after the wait, half the time, a random
@@ -2740,7 +2740,7 @@ static inline void fn_800F5704_store_route(RouteActorChooseMoveOwner *owner, int
     u16 route = (u16)route_wide; /* skies: narrowed on entry, as on PowerPC */
     if (owner != 0) {
         owner->route_170 = route;
-        ((void (*)(RouteActorChooseMoveOwner *, u16))actor_record_motion_restart)(owner, owner->route_170);
+        ((void (*)(RouteActorChooseMoveOwner *, int))actor_record_motion_restart)(owner, owner->route_170);
     }
 }
 
@@ -2940,7 +2940,7 @@ u16 route_actor_choose_move(RouteActorChooseMoveOwner *owner, s32 force)
  * (+0x10) and chunk list (+0x1C, {count, guest-address entries}) are guest addresses
  * too (model_data.h), and its position stays at retail +0x44. The unprototyped
  * block-scope route_actor_pick_open_direction_adjacent declaration is dropped, as the build transform does.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Returns the actor's next movement state: after the wait, half the time, a random
@@ -3004,7 +3004,7 @@ static inline void fn_800F5C6C_store_route(RouteActorChooseMoveRetreatOwner *own
     u16 route = (u16)route_wide; /* skies: narrowed on entry, as on PowerPC */
     if (owner != 0) {
         owner->route_170 = route;
-        ((void (*)(RouteActorChooseMoveRetreatOwner *, u16))actor_record_motion_restart)(owner, owner->route_170);
+        ((void (*)(RouteActorChooseMoveRetreatOwner *, int))actor_record_motion_restart)(owner, owner->route_170);
     }
 }
 
@@ -3256,7 +3256,7 @@ u16 route_actor_choose_move_retreat(RouteActorChooseMoveRetreatOwner *owner, s32
  * through HOST(), and the timers, bytes and floats after them stay at their retail
  * offsets. The record's parameter list (+0x10) and chunk list (+0x1C, {count,
  * guest-address entries}) are guest addresses too (model_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Runs the actor by the +0x168 state: idles and plays random chunk-entry animations
@@ -3866,7 +3866,7 @@ void npc_walker_choose_next(NpcWalkerChooseNextRoute *route)
  * stays at retail +0x21C; the animation words at +0xE8/+0xF0 stay the u32s the decomp
  * declares. The record's parameter list (+0x10) and chunk list (+0x1C, {count,
  * guest-address entries}) are guest addresses too (model_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * States 0/1 set up (or resume) the idle animation and a 90-frame timer; state 3 plays
@@ -4364,7 +4364,7 @@ s32 route_pick_next_state(RoutePickNextStateRouteObject *route) {
  * keeps its retail layout (collision_list_update_world, collision_list_new_box), so its position and rotation
  * words (+0x18, +0x20) are guest addresses, read through HOST(). The task's state and slot 0 (host +0x28) are
  * where the host header (task.h) has them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Unless the script step (script_actor_step) holds the actor, it is hidden or its records
@@ -4443,7 +4443,7 @@ void field_npc_route_driver(RouteTask *task) {
                 record->index_170 = 1;
             }
 
-            ((void (*)(RouteRecord *, u16))actor_record_motion_restart)(record, record->index_170);
+            ((void (*)(RouteRecord *, int))actor_record_motion_restart)(record, record->index_170);
         }
 
         if (record != 0) {
@@ -4661,7 +4661,7 @@ void npc_walker_task(NpcWalkerTaskTask *task) {
  * an s32.
  * The SDK's atan2 is declared with the double parameters the bridge defines
  * (decision 0013).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Kills itself when the guard is set and stops when the route's event flag is set.

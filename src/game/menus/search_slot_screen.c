@@ -64,7 +64,7 @@ void search_slot_screen_place_windows(void);
  * raw +0x24; the menu root field_menu_root is a host task (task.h), whose holder is slot 0
  * at host +0x28, not raw +0x24. Phase 1 stores 0 to both record words for a mode other
  * than 0 or 1, which retail leaves unassigned.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Retail bugs the port must handle" (search_slot_screen_step); Decision 0008, Decision 0009 (task
  * header) and Decision 0012.
  *
@@ -235,7 +235,7 @@ s32 search_slot_screen_step(void)
  * so node `id` is the guest address at retail +0x10 + 4 * id, read through HOST() (the
  * struct view read 8-byte node words); node 0x67 is the struct's task_1AC (retail
  * +0x1AC).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Hides node 0x67's payload; in mode 3 and 4 it scrolls the slot page (+0x44, previous
@@ -419,7 +419,7 @@ void search_slot_screen_reset(void) {
  * Departure from the decomp: the screen
  * table menu_screen_table keeps its retail layout (menu_payload.h), so table word k (node k -
  * 4) is a guest address read through HOST() (the pointer-array view read 8-byte words).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Publishes start/end positions (panel_record_set_target, panel_record_set_position) to the box records (payload

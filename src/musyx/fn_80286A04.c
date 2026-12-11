@@ -2,7 +2,7 @@
  * Override for src/matching/fn_80286A04.c (MusyX sndAuxCallbackChorus): the chorus's
  * work area is host storage keyed by the retail struct MusyX passes as the user
  * pointer (musyx_aux.h), since on a 64-bit host ChorusWork outgrows its 0x90 bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * For reason 0 (a buffer update), copies the 160 new samples per channel into the
  * next history block, steps the pitch modulation (reversing it each half period),

@@ -453,7 +453,7 @@ extern void render_flags_clear_extra(void);
 extern void render_flags_set_extra(int value);
 extern void disc_error_clear_latch(void);
 extern s32 disc_error_read_latch(void);
-extern void sprite_group_emit_to_ring_logo(void *text, f32 value0, f32 value1, f32 value2, f32 value3, s32 arg1, u32 mode, f32 value4, f32 value5, void *resource);
+extern void sprite_group_emit_to_ring_logo(void *text, s32 arg1, u32 mode, f32 value0, f32 value1, f32 value2, f32 value3, f32 value4, f32 value5, void *resource);
 extern void controller_store_flag_word(s32 value);
 extern void stepped_values_advance_four(TitleMovieStateAdvanceOrLeaveSlot *slot);
 extern void stepped_values_start_four(TitleDrawCycleSceneVectorTween *, u32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
@@ -666,7 +666,7 @@ void title_front_state14_clear_for_new_game(void) {
  * +0x4 and the first record's texture list word at +0x20 hold guest addresses
  * (guest.h) and are read through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Draws the scene and the title panels; when the fade (title_front_fade_screen) ends,
  * stops the music (sound_request_stop_by_id), tears the title down (title_screen_teardown) and enters mode
@@ -691,13 +691,13 @@ static inline void draw_panels(void)
     title_draw_cycle_scene();
     slots = lbl_8034784C->slots_128;
     update_items();
-    sprite_group_emit_to_ring_logo(table + 0x138, 1.0f, 1.0f, 99.99f, 0.0f, 0, 0,
+    sprite_group_emit_to_ring_logo(table + 0x138, 0, 0, 1.0f, 1.0f, 99.99f, 0.0f,
                 1.0f, slots[0].value_34, HOST(((TitleMovieStateAdvanceOrLeaveHolder *)HOST(lbl_8034784C->owner_35C->holder_04))->resource_20));
     /* skies: --widescreen, the copyright line goes to the wide frame's bottom right. Retail
      * then draws a third list, +0x4F8 ("Licensed by Nintendo"); the port leaves it out
      * (docs/title-logo.md). */
     skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT);
-    sprite_group_emit_to_ring_logo(table + 0x228, 1.0f, 1.0f, 100.04f, 0.0f, 0, 0,
+    sprite_group_emit_to_ring_logo(table + 0x228, 0, 0, 1.0f, 1.0f, 100.04f, 0.0f,
                 1.0f, slots[4].value_34, HOST(((TitleMovieStateAdvanceOrLeaveHolder *)HOST(lbl_8034784C->owner_35C->holder_04))->resource_20));
     skies_widescreen_pin(skies_pin);
 }
@@ -749,7 +749,7 @@ void title_movie_state_advance_or_leave(void)
  * the first record's texture list word at +0x20 hold guest addresses (guest.h) and
  * are read through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * The music stream handle title_stream_handle is the 4-byte u32 the other title units
  * (title_screen_setup, title_movie_state_fade_list, title_movie_state_restart_music) declare, and the stream path reaches
@@ -772,15 +772,15 @@ static inline void draw_panels_80228E00(void) {
     slots = (*(TitleMovieStateRunMenuRoot * *)&lbl_8034784C)->slots_128;
     update_items();
 
-    sprite_group_emit_to_ring_logo(base + 0x138, 1.0f, 1.0f, 99.99f, 0.0f,
-                0, 0, 1.0f, slots[0].value_34,
+    sprite_group_emit_to_ring_logo(base + 0x138, 0, 0, 1.0f, 1.0f,
+                99.99f, 0.0f, 1.0f, slots[0].value_34,
                 HOST(((TitleMovieStateRunMenuResource *)HOST((*(TitleMovieStateRunMenuRoot * *)&lbl_8034784C)->holder->resource))->field_20));
     /* skies: --widescreen, the copyright line goes to the wide frame's bottom right. Retail
      * then draws a third list, +0x4F8 ("Licensed by Nintendo"); the port leaves it out
      * (docs/title-logo.md). */
     skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT);
-    sprite_group_emit_to_ring_logo(base + 0x228, 1.0f, 1.0f, 100.04f, 0.0f,
-                0, 0, 1.0f, slots[4].value_34,
+    sprite_group_emit_to_ring_logo(base + 0x228, 0, 0, 1.0f, 1.0f,
+                100.04f, 0.0f, 1.0f, slots[4].value_34,
                 HOST(((TitleMovieStateRunMenuResource *)HOST((*(TitleMovieStateRunMenuRoot * *)&lbl_8034784C)->holder->resource))->field_20));
     skies_widescreen_pin(skies_pin);
 
@@ -876,7 +876,7 @@ void title_movie_state_run_menu(void) {
  * first record's texture list word at +0x20 hold guest addresses (guest.h) and are
  * read through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Built from the busclock-transformed source (decision 0004).
  *
@@ -904,14 +904,14 @@ static inline void draw_panels_80229124(void)
     title_draw_cycle_scene();
     slots = (*(TitleMovieStateFadeListRoot * *)&lbl_8034784C)->slots_128;
     update_items();
-    sprite_group_emit_to_ring_logo(&screen->list_138, 1.0f, 1.0f, 99.99f, 0.0f, 0, 0,
+    sprite_group_emit_to_ring_logo(&screen->list_138, 0, 0, 1.0f, 1.0f, 99.99f, 0.0f,
                 1.0f, slots[0].value_34,
                 HOST(((TitleMovieStateRunMenuResource *)HOST((*(TitleMovieStateFadeListRoot * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
     /* skies: --widescreen, the copyright line goes to the wide frame's bottom right. Retail
      * then draws a third list, +0x4F8 ("Licensed by Nintendo"); the port leaves it out
      * (docs/title-logo.md). */
     skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT);
-    sprite_group_emit_to_ring_logo(&screen->list_228, 1.0f, 1.0f, 100.04f, 0.0f, 0, 0,
+    sprite_group_emit_to_ring_logo(&screen->list_228, 0, 0, 1.0f, 1.0f, 100.04f, 0.0f,
                 1.0f, slots[4].value_34,
                 HOST(((TitleMovieStateRunMenuResource *)HOST((*(TitleMovieStateFadeListRoot * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
     skies_widescreen_pin(skies_pin);
@@ -982,7 +982,7 @@ void title_movie_state_fade_list(void)
  * and the first record's texture list word at +0x20 hold guest addresses (guest.h)
  * and are read through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Built from the busclock-transformed source (decision 0004).
  *
@@ -1002,14 +1002,14 @@ static inline void draw_panels_802293E0(void)
     title_draw_cycle_scene();
     slots = (*(TitleMovieStateRestartMusicRoot * *)&lbl_8034784C)->slots_128;
     update_items();
-    sprite_group_emit_to_ring_logo(&screen->list_138, 1.0f, 1.0f, 99.99f, 0.0f, 0, 0,
+    sprite_group_emit_to_ring_logo(&screen->list_138, 0, 0, 1.0f, 1.0f, 99.99f, 0.0f,
                 1.0f, slots[0].value_34,
                 HOST(((TitleMovieStateRunMenuResource *)HOST((*(TitleMovieStateRestartMusicRoot * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
     /* skies: --widescreen, the copyright line goes to the wide frame's bottom right. Retail
      * then draws a third list, +0x4F8 ("Licensed by Nintendo"); the port leaves it out
      * (docs/title-logo.md). */
     skies_pin = skies_widescreen_pin(SKIES_PIN_RIGHT);
-    sprite_group_emit_to_ring_logo(&screen->list_228, 1.0f, 1.0f, 100.04f, 0.0f, 0, 0,
+    sprite_group_emit_to_ring_logo(&screen->list_228, 0, 0, 1.0f, 1.0f, 100.04f, 0.0f,
                 1.0f, slots[4].value_34,
                 HOST(((TitleMovieStateRunMenuResource *)HOST((*(TitleMovieStateRestartMusicRoot * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
     skies_widescreen_pin(skies_pin);
@@ -1064,7 +1064,7 @@ void title_movie_state_restart_music(void)
  * first record's texture list word at +0x20 hold guest addresses (guest.h) and are
  * read through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Starts the fade list lbl_802F8C50 (sprite_group_emit_to_ring_logo) with the title texture list,
  * marks the active slots when the first controller has flag 0x1000, and when no
@@ -1079,7 +1079,7 @@ s32 title_start_fade_list(void)
     s32 i;
 
     lbl_802F8C50.limit_14 = 172.0f;
-    sprite_group_emit_to_ring_logo(&lbl_802F8C50, 1.0f, 1.0f, 99.99f, 0.0f, 0, 0,
+    sprite_group_emit_to_ring_logo(&lbl_802F8C50, 0, 0, 1.0f, 1.0f, 99.99f, 0.0f,
                 1.0f, (*(TitleStartFadeListRoot * *)&lbl_8034784C)->slots_128[2].value_34,
                 HOST(((TitleMovieStateRunMenuResource *)HOST((*(TitleStartFadeListRoot * *)&lbl_8034784C)->holder_35C->resource_04))->field_20));
 
@@ -1116,7 +1116,7 @@ s32 title_start_fade_list(void)
  * record's texture list word at +0x20 hold guest addresses (guest.h) and are read
  * through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Submits the sprite list through sprite_group_emit_to_ring_logo with the title texture list and
  * returns `first` plus lbl_8034C65C.
@@ -1124,7 +1124,7 @@ s32 title_start_fade_list(void)
 
 f32 title_submit_sprite(void *list, f32 first, f32 second, f32 third, f32 fourth,
                  u32 flags, u32 mode) {
-    sprite_group_emit_to_ring_logo(list, 1.0f, 1.0f, first, second, flags, mode,
+    sprite_group_emit_to_ring_logo(list, flags, mode, 1.0f, 1.0f, first, second,
                 third, fourth,
                 HOST(((TitleSubmitSpriteResource *)HOST((*(TitleSubmitSpriteRoot * *)&lbl_8034784C)->holder->resource))->field_20));
     return 0.05f + first;
@@ -1139,7 +1139,7 @@ f32 title_submit_sprite(void *list, f32 first, f32 second, f32 third, f32 fourth
  * first item and the model's mesh word (its Ninja chunk) hold guest addresses
  * (guest.h) and are read through HOST(). The title state stays a host-layout heap
  * record.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Advances the cycle state (title_day_night_cycle), sets the first camera and draws the two
@@ -1316,7 +1316,7 @@ void title_day_night_cycle(CycleState *state)
  * list's first item (also at +0x4) and the record's texture list word (+0x20) hold
  * guest addresses (guest.h) and are read through HOST(). The title state stays a
  * host-layout heap record.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Flushes three frames (task_run_scheduler_pass). When ts900000.mld is loaded, releases its
@@ -1369,7 +1369,7 @@ void title_screen_teardown(void) {
  * header's record word (+0x4), a record's model list word (+0x14), the list's items
  * and the first record's texture list word (+0x20) hold guest addresses (guest.h) and
  * are read through HOST(). The title state stays a host-layout heap record.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Resets the frame state and fade, allocates the title state lbl_8034784C, loads
@@ -1521,7 +1521,7 @@ void title_leave_with_script_9730(void) {
  * first record's texture list word at +0x20 hold guest addresses (guest.h) and are
  * read through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * For lbl_80347854 and lbl_80347850 (ts900026.mld, warning.mld): releases the first
  * record's textures (texture_cache_release_list), frees the file (arena_free_list0_clone) and clears the
@@ -1566,7 +1566,7 @@ void title_enter_state6(void) {
  * record's texture list word at +0x20 hold guest addresses (guest.h) and are read
  * through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Sets up the render state, draws the boot screen sprite from ts900026.mld's first
  * record's texture list (sprite_group_emit_to_ring_logo), and enters title state 5 once the timer
@@ -1586,9 +1586,9 @@ void title_boot_screen_wait_load(void) {
     transform = &lbl_802F9038;
     value = 1.0f;
     transform->field_14 = 37.0f;
-    ((void (*)(TitleBootScreenWaitLoadTransform *, s32, s32, void *, f32, f32, f32, f32, f32, f32))sprite_group_emit_to_ring_logo)(transform, 0, 0, HOST(((TitleScreenTeardownModelOwner *)HOST(lbl_80347854->owner_04))->model_20),
-                1.1f, value, -1000.0f, 0.0f, value,
-                value);
+    ((void (*)(TitleBootScreenWaitLoadTransform *, s32, s32, f32, f32, f32, f32, f32, f32, void *))sprite_group_emit_to_ring_logo)(transform, 0, 0, 1.1f,
+                value, -1000.0f, 0.0f, value, value,
+                HOST(((TitleScreenTeardownModelOwner *)HOST(lbl_80347854->owner_04))->model_20));
 
     draw_context_pop(lbl_803165A0);
     ready = aram_cache_fill_step(&lbl_80347828);
@@ -1610,7 +1610,7 @@ void title_boot_screen_wait_load(void) {
  * record's texture list word at +0x20 hold guest addresses (guest.h) and are read
  * through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Sets up the render state, draws the boot screen sprite from ts900026.mld's first
  * record's texture list (sprite_group_emit_to_ring_logo), and enters title state 4 once the timer
@@ -1630,8 +1630,8 @@ void title_boot_screen_wait_timer(void) {
     transform = &lbl_802F8FE8;
     value = 1.0f;
     transform->field_14 = 140.0f;
-    ((void (*)(TitleBootScreenWaitLoadTransform *, s32, s32, void *, f32, f32, f32, f32, f32, f32))sprite_group_emit_to_ring_logo)(transform, 0, 0, HOST(((TitleScreenTeardownModelOwner *)HOST(lbl_80347854->owner_04))->model_20),
-                1.1f, value, -1000.0f, 0.0f, value, value);
+    ((void (*)(TitleBootScreenWaitLoadTransform *, s32, s32, f32, f32, f32, f32, f32, f32, void *))sprite_group_emit_to_ring_logo)(transform, 0, 0, 1.1f,
+                value, -1000.0f, 0.0f, value, value, HOST(((TitleScreenTeardownModelOwner *)HOST(lbl_80347854->owner_04))->model_20));
 
     draw_context_pop(lbl_803165A0);
     ready = font_loader_step();
@@ -1651,7 +1651,7 @@ void title_boot_screen_wait_timer(void) {
  * Departure from the decomp: the model file keeps its retail layout, as the model
  * relocation (model_load_relocate_mld) leaves it, so the header's record word at +0x4 and the
  * first record's texture list word at +0x20 hold guest addresses (guest.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Loads "/title/ts900026.mld" and "/title/warning.mld" (model_load_with_textures), keeps them in

@@ -866,7 +866,7 @@ f32 bspline_basis(f32 t, s32 index, s32 last, s32 order, s32 first);
  * position, scale and rotation words get the guest addresses of the actor's own
  * vectors, stored with GUEST(). player_change_take_motion, installed as script callback 13, is
  * a retail function.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Executes a pending player-change request (player_change_request, "plchg"): swaps the player
@@ -1483,7 +1483,7 @@ s32 pose_find_free_spot_on_arc(Vec3f *center, PoseFindFreeSpotAlongAxisPose *pos
  * through HOST(). The match context collision_match_context keeps its retail 0x24-byte layout
  * (config/data_layouts.json, collision_lists_touch): its two matched-volume words at +0x10 and
  * +0x1C are guest addresses, read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Moves the actor's model descriptor to the actor's position and, for every 0x4800
@@ -1591,7 +1591,7 @@ void object_param_block_set_defaults(s32 type, RouteObject *route) {
  * through HOST(). The match context collision_match_context keeps its retail 0x24-byte layout
  * (config/data_layouts.json, collision_lists_touch): its two matched-volume words at +0x10 and
  * +0x1C are guest addresses, read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Runs player_floor_test_dispatch, then moves the actor's model descriptor to the actor's position
@@ -1697,7 +1697,7 @@ s32 player_action_class(void)
  * Departure from the decomp: the task's slot 0 is at host +0x28, as the host header (task.h) has it, and the
  * object (a 0x270-byte actor payload) keeps its retail layout, so its descriptor slot
  * (+0x1BC) holds a guest address (guest.h), read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * When the object has a descriptor: releases it (collision_list_unlink), frees it (arena_free_list0)
@@ -1955,7 +1955,7 @@ void player_motion_offsets_clear(PlayerMotionOffsetsClearState *state) {
  * a guest address, read through HOST(). The selection holder (player_route_object_setup,
  * arena_allocate_tracked(0x18)) keeps the view the decomp declares; its layout is not decided
  * yet.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Walks the collision list (collision_list_touch_notify, collision_list_notify_next) for the nearest node of a
@@ -2063,7 +2063,7 @@ int field_ship_nearest_target(int mode, Route *route, void *list) {
  * +0x24, +0x28) are guest addresses (guest.h) of the actor's own vectors (a
  * 0x270-byte payload at retail layout), stored with GUEST(); the decomp's 8-byte
  * pointers moved them to host +0x18..+0x40.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Points the list's position and rotation at the actor's +0x38 and +0x44 and, unless
@@ -2394,7 +2394,7 @@ void player_footstep_sounds(PlayerFootstepSoundsObject *arg0) {
  * are; the texture list is the model entry's +0x08. The collision node keeps the view
  * the decomp declares. Task slot 0 is at host +0x28, as the host header (task.h) has
  * it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * For a ship whose collision mode (+0x24 bits 4..7) is 1 and outside the menu
@@ -2595,7 +2595,7 @@ void player_object_draw_with_follower(FieldActor *arg0) {
  * list's entries are guest addresses of model references whose first word (the
  * model) is copied into the follower's +0xE4 word as it is. player_actor stays a
  * host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * For a player ship with an id in 0xC3B4..0xC47C, outside battle and events: takes
@@ -2938,7 +2938,7 @@ void stage_class_from_table(void) {
  * Departure from the decomp: the motion keeps its retail layout in its NMDM chunk (model_data.c), so
  * its node data word and that node's two key array words are guest addresses (the
  * POF0 relocation resolved them); the decomp's `void *` moved the frame count.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Without a motion the offset is lbl_80349E18 and no rotation. Otherwise samples the
@@ -3311,7 +3311,7 @@ void player_change_take_motion(PlayerChangeTakeMotionTask *task, PlayerChangeTak
  * (guest.h). The record keeps its retail layout in the field data file, so its +0x14
  * model list and the list's items are guest addresses too. The task's slot 0 is at
  * host +0x28, where the decomp's view already puts it (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  */
 
@@ -3421,7 +3421,7 @@ void obj_player_act_task(ObjPlayerActTaskTask *task) {
  * Departure from the decomp: the decomp
  * defines it `void`, but its caller stage_handler_find stores the request owner's handle
  * that retail leaves in r3 (player_model_file_request); the host returns it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Retail bugs the port must handle" (player_model_request).
  *
  * Requests "/player.mld" (lbl_802B31A8) through field_data_request with id 0x7FFF (no

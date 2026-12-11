@@ -186,7 +186,7 @@ s32 encounter_scene_task_start(s32 arg0);
  * word's most significant byte in retail memory. On a little-endian host bytes[0] is
  * the low byte, so the caption kept full alpha and took the alpha as its blue; the
  * packed word is rebuilt with the alpha on top.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  */
 
 /* Menu state (layout shared with the accepted ship_menu_entries_animate). */
@@ -498,7 +498,7 @@ void encounter_scene_frame_hook(void) {
  * flags and state at their retail +0x18/+0x19 and slot 0 at host +0x28.
  *
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008 and Decision 0009 (task header).
+ * the development notes); Decision 0008 and Decision 0009 (task header).
  *
  * Limits the scheduler to the task's layer and runs the menu: opens it (or skips to
  * the chosen action when ship_menu_open_to_map is set), takes the choice, fades, then opens
@@ -640,7 +640,7 @@ void worldmap_ship_menu_task(WorldmapShipMenuTaskObj *arg0) {
  * at +0x58, where the scheduler link follows, so a payload at host +0x30 would
  * overwrite the link; the payload goes at SKIES_TASK_PAYLOAD (host +0x80), inside
  * the room task_create_payload_after_parent allocates. worldmap_ship_menu_task reaches it only through slot 0.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Unless an encounter, event or scene is already running: when the scene file is

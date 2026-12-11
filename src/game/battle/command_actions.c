@@ -962,7 +962,7 @@ extern s16 battle_match_dispatch_temporary_selectors(BattleCutPartnerTaskObject 
 extern void battle_match_set_group_filter(u16 mode);
 extern s32 battle_resource_register_id(void *entries, s32 key, s32 payload);
 extern void battle_resource_attach_dispatch_pair(void *value, BattleStdRecord *record);
-extern short battle_roll_scaled_amount(s32 angle, s8 mode, SkiesBattleMember *source, SkiesBattleMember *target);
+extern short battle_roll_scaled_amount(s32 angle, int mode, SkiesBattleMember *source, SkiesBattleMember *target);
 extern int battle_party_slot_record_value_1c(int value);
 extern s32 battle_roll_success_scaled(int attack, int defense, int skill, int element);
 extern s32 battle_randomised_threshold_check(int strength, int defense, int resistance, int threshold);
@@ -997,7 +997,7 @@ extern SkiesTask *battle_character_find_by_id_or_first(s8 index);
 extern s16 battle_slot_capability_code(BattleState *record);
 extern void battle_wait_fallback_hook_empty(void);
 extern void battle_model_dispatch_op1(void *resource, int mode);
-extern void battle_model_dispatch_op2(void *resource, void *primary, float position, int mode);
+extern void battle_model_dispatch_op2(void *resource, void *primary, int mode, float position);
 extern void battle_model_dispatch_op2_scalar(void *resource, void *primary, float position, int mode);
 extern void battle_model_dispatch_op2_scalar_alt(void *resource, void *primary, float position, int mode);
 extern void battle_model_dispatch_op3_scalar(void *resource, void *primary, void *secondary, float position, int mode);
@@ -1159,7 +1159,7 @@ void battle_action_handler_noop(void);
  * keeps retail layout, so its params word (+0x04, the resource entry's payload) is
  * a guest address and the step and timer follow at +0x08 and +0x0C.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Without a cut record (battle_cut_record) ends at once. State 0 flags the cut actor
  * (battle_character_find_by_id_or_first of the record's +0x94 index) with 0x80000000 for mode 0, sets the
@@ -1320,7 +1320,7 @@ void battle_command_task_shared_countdown(BattleCommandTaskSharedCountdownTask *
  * (+0x5C) is a guest address, which the host view would move to +0x60 along with
  * the frame value at +0x68.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 publishes the cut mode and its two values in the cut record battle_cut_record
  * (+0x88..+0x8C) and sets the owner's animation frame: the animation's last frame
@@ -1370,7 +1370,7 @@ void battle_cut_publish_mode_task(BattleCutPublishModeTaskTask *task)
  * keeps retail layout, so its owner task word (+0x00) is a guest address and the
  * action id follows at +0x04.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Ends the task (state 2) once the owner's action (+0x06 of its state) differs from
  * the payload's. State 0 starts action 0x20 on the owner (battle_character_start_action_motion) and sets cut
@@ -1408,7 +1408,7 @@ void battle_command_nomdamage_task(BattleCommandNomdamageTaskTask *task)
  * keeps retail layout, so its owner task word (+0x00) is a guest address and the
  * steps and frame counts follow at +0x04.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 computes a falling and a rising step from the cut record's span (+0x18 +
  * +0x0C) over the payload's frame counts. State 1 lowers the cut record's +0x20
@@ -1459,7 +1459,7 @@ void battle_command_fp_damage_task(BattleCommandFpDamageTaskTask *task)
  * keeps retail layout, so its owner task word (+0x00) is a guest address and the
  * two modes follow at +0x04 and +0x06.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Runs the cut camera's idle motion for the owner while the cut mode (battle_cut_record
  * +0x8E) holds: it starts the mode's owner action (battle_character_start_action_motion 0x1D or 2), sways or
@@ -1746,7 +1746,7 @@ void battle_command_fp_wait_task(Task *task)
  * keeps retail layout, so its owner task word (+0x00) is a guest address and the
  * step and frame count follow at +0x04 and +0x08.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 clears the cut mode of battle_cut_record and sets the step to (+0x18 - +0x20)
  * / frame count; state 1 raises the cut record's +0x20 by the step until it reaches
@@ -1788,7 +1788,7 @@ void battle_command_fp_float_task(BattleCommandFpFloatTaskTask *task)
  * is a guest address and the values follow at +0x04. The owner's 0x29C battle state
  * keeps retail layout: its animation record (+0x5C) is a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 starts cut mode 1 in the cut record battle_cut_record and computes the
  * per-frame steps that bring the camera angle (+0x28) to 0 or 180 and the distance
@@ -1873,7 +1873,7 @@ void battle_cut_sweep_camera_task(BattleCutSweepCameraTaskNode *node)
  * The SDK's acos is declared with the double parameters the bridge defines (decision
  * 0013).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Drives a two-character camera cut through the cut record battle_cut_record: it starts
  * the cut, publishes the frame count, and moves the actor along a path relative to
@@ -2472,7 +2472,7 @@ void battle_cut_carry_actor_task(BattleCutCarryActorTaskNode *node)
  * keeps retail layout, so its owner task word (+0x00) is a guest address and the
  * angle steps (+0x24) and action id (+0x80) stay at their retail offsets.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Ends the task once the owner's action (+0x06 of its state) differs from the
  * payload's. Unless the cut record battle_cut_record has flag 0x40000000, adds the
@@ -2531,7 +2531,7 @@ void battle_command_pub_ang_task(CallbackNode *node)
  * (0x98 retail bytes from battle_command_init_pos_fp_start) keeps retail layout, so the position it
  * copies stays at +0x14.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * In state 0 copies the payload's position (+0x14..+0x1C) into both position
  * triples of the cut record battle_cut_record (+0x08 and +0x14), sets its +0x0C to
@@ -2584,7 +2584,7 @@ done:
  * keeps retail layout, so its owner task word (+0x00) is a guest address and the
  * angle speeds (+0x3C) and action id (+0x80) stay at their retail offsets.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the owner's action (+0x06 of its state) leaves the payload's: for action 7
  * zeroes the cut record's angle speeds (+0x3C) and ends, else eases them back to
@@ -2661,7 +2661,7 @@ void battle_command_set_ang2_task(BattleCommandSetAng2TaskCallbackNode *node)
  * keeps retail layout, so its owner task word (+0x00) is a guest address and the
  * target angles (+0x3C) and action id (+0x80) stay at their retail offsets.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 moves each of the cut record's three angles (+0x3C) toward the payload's
  * by lbl_80348924 per frame and holds once all three arrive. When the owner's
@@ -2743,7 +2743,7 @@ void battle_command_set_ang1_task(BattleCommandSetAng2TaskCallbackNode *node)
  * bounce speed and height (+0x64, +0x68) and action id (+0x80) stay at their retail
  * offsets.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Bounces the cut record's +0x0C by the payload's height times the sine
  * (angle_sine_16bit) of a phase (+0x60) advanced by the payload's speed. When the
@@ -2811,7 +2811,7 @@ void battle_command_bound_task(BattleCommandBoundTaskCallbackNode *node)
  * which this unit also reads at raw retail offsets, stay where retail has them. The
  * store past values_20 (+0x2C) is spelled as a byte offset.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 copies the payload's camera positions into the cut record battle_cut_record
  * (+0x08, +0x20..+0x2C, +0x3C). When the owner's action leaves the payload's (or
@@ -3040,7 +3040,7 @@ void battle_target_classify_record_flags(void) {
  * +0x50 (the state). The texture lists they name are relocated model data, so their
  * entries word is a guest address too.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Looks up the "tw01000x" name selected by `arg0` in the secondary texture list
  * (battle_texture_find_by_prefix) and copies that entry's +0x08 word (the texture) into the first
@@ -3099,7 +3099,7 @@ void battle_cut_copy_texture_entry(int arg0_wide) {
  * (+0xDC) are guest addresses, which the host view would move along with the frame
  * (+0x68), the changed flag (+0x70) and the flags (+0xEC).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Steps the frame by record `index`'s step (scaled when the cut record has flag
  * 0x08000000), backwards in cut modes 2 and 3, unless the state holds it (flag
@@ -3206,7 +3206,7 @@ void battle_cut_advance_animation_frame(SkiesTask* arg0, int index_wide) {
  * node table (+0x154), model (+0x1F4) and matrix (+0x1FC) are guest addresses,
  * which the host view would move along with every later field.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Loads the textures of the partner's model (cut modes 1-3) or its own, takes the
  * visibility and position from the partner or the cut record, matches the partner's
@@ -3328,8 +3328,8 @@ void battle_cut_draw_character(SkiesTask *object, int index_wide)
             } else if ((((Entry *)HOST(payload->entries))[index].flags & 0x00200000) ||
                        (((Entry *)HOST(payload->entries))[payload->previous_index].flags & 0x00200000)) {
                 if (visibility > -1.0f) {
-                    battle_model_dispatch_op2(HOST(payload->resource), payload->inline_primary, payload->position,
-                                container->mode);
+                    battle_model_dispatch_op2(HOST(payload->resource), payload->inline_primary, container->mode,
+                                payload->position);
                 }
             } else {
                 if (visibility > -1.0f) {
@@ -3380,7 +3380,7 @@ void battle_cut_draw_character(SkiesTask *object, int index_wide)
  * so its state stays the host pointer at +0x50 where the decomp's pointer would
  * move it to +0x58.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Steps its states: after two idle frames it starts its motion (battle_character_restart_looping_motion) and
  * loads its match list from the model's resource table (battle_match_dispatch_entry_table), waits for
@@ -3446,7 +3446,7 @@ void battle_cut_object_task(const BattleCutObjectTaskArg* arg0) {
  * and its state stays the host pointer at +0x50; the 0x29C battle state keeps
  * retail layout, so the acting member's owner task (+0x1DC) is a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 places the character beside the acting member (battle_object_table_float_pair on its owner,
  * the grid word from battle_setup), starts its motion, loads its match list from
@@ -3542,7 +3542,7 @@ void battle_cut_partner_task(BattleCutPartnerTaskObject *object)
  * is at host +0x38 in battle_resource.h) is a guest address, so its state stays the
  * host pointer at +0x50 where the decomp's pointer would move it to +0x58.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Follows the acting member the cut names (battle_character_find_by_id_or_first): retries the loader until
  * the character is ready, takes the member's group and the cut's group flag, waits
@@ -4081,7 +4081,7 @@ void battle_cut_lead_task(BattleCutLeadTaskObject *object)
  * callback (+0xE0) is a retail function address, so the callback taken from the
  * host table effect_character_kind_callbacks is stored with GUEST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Walks the state's records (ended by kind 3) for the first one of `type` (types
  * 0x18, 0x19, 0x1D, 0x1E also match `alternate` at +0x0C) and, unless probing,
@@ -4144,7 +4144,7 @@ s32 battle_character_install_action_callback(BattleObject *outer, int type_wide,
  * (battle_object.h): its records (+0xDC) are a guest address, which the host view
  * would move to +0xE0 along with every later field.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Compares the character's action with its partner's (the cut record's +0x90
  * member): a partner in action 0x33 makes it take action 2 once; otherwise, when a
@@ -4451,7 +4451,7 @@ transition_type_selected:
  * (+0x1F4) are guest addresses. The cut record's task word (battle_cut_record +0x00, a
  * u32) holds the task's guest address where the decomp truncates the host pointer.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 loads both record tables from the model, records the height
  * (battle_character_height_above_position), starts mode 1 (battle_character_install_action_callback), allocates the 0x98-byte cut record
@@ -4603,7 +4603,7 @@ void battle_cut_character_task(Fn6782CArg *task) {
  * retail layout, so the records it stores are a guest address. The input is the retail .std
  * record (BattleStdRecord, battle_resource.h), whose call pair and records are guest
  * addresses.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * Finds the first usable record (battle_record_table_first_type0, spinning on none as retail does),
@@ -4706,7 +4706,7 @@ void battle_record_dispatch_key_pair(s16* arg0) {
  * BattleStdCall allocated in MEM1 for the call (retail passes a stack address, which has
  * no guest address); the resource node is the host node of battle_resource.h, whose
  * resource table (retail +0x30) is at host +0x38.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Finds or loads the model `suffix` (battle_model_reference_fill, mode 3); none returns. A node loaded
@@ -4823,7 +4823,7 @@ s16 battle_cupil_models_register(SkiesTask *owner, s32 index)
  * `void *` local (battle_parse_save_command_name filled only its low half, leaving the high half
  * undefined) and took the target as a pointer. Signature change:
  * `int battle_target_is_special_model(int target)`, as its caller declares it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Names the current model (battle_cupil_model_name); unless it is the special name lbl_803489B0,
  * parses it (battle_parse_save_command_name) and returns whether its value equals target; returns 0 for
@@ -5480,7 +5480,7 @@ void battle_action_hold_target(int slot_wide, int index_wide, int unused2, int v
  * with a pointer-sized move, which on the host would copy 8 bytes and overwrite
  * +0x40, so the word is copied as an s32.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * Runs battle_action_status_roll_then_damage_61d0, then clears the piece's result halfword +0x44 and copies the
  * member's +0x14 word into the piece's +0x3C.
@@ -5520,7 +5520,7 @@ void battle_action_roll_then_source_all_hp(s32 index, int other_index_wide, s32 
  * with a pointer-sized move, which on the host would copy 8 bytes and overwrite
  * +0x40, so the word is copied as an s32.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * Runs battle_action_damage, then clears the piece's result halfword +0x44 and copies the
  * member's +0x14 word into the piece's +0x3C.
@@ -5690,7 +5690,7 @@ void battle_action_publish_power(int source_wide, int target_wide, s32 kind, int
  * member keeps its retail 0x114-byte layout, so its config slot at +0x110 holds a
  * guest address (guest.h) instead of a pointer (decision 0010); the cost is read
  * through HOST(). battle_enemy_config_lookup returns a host pointer (its override).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Resolves the source slot's resource (battle_command_records[source].resource_06 + 0x24) to a
@@ -6067,7 +6067,7 @@ void battle_action_rolled_result_both(int source_wide, int target_wide, int unus
     resource = &enemy_moves[
         (s16)(battle_command_records[source].value + 0x24)];
     result = battle_roll_scaled_amount(
-        (s16)(battle_members[source]->stats[2] * 2), resource->element,
+        (s16)(battle_members[source]->stats[2] * 2), (s8)resource->element,
         battle_members[source], battle_members[target]);
     ((BattleActionRolledResultBothState *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[source]))->result = result;
     ((BattleActionRolledResultBothState *)TASK_SLOT0(((SkiesTask * *)&battle_piece_tasks)[target]))->result = result;
@@ -6579,7 +6579,7 @@ void battle_action_roll_three_status_effects(int source_wide, int target_wide, s
  * piece task keeps its grid piece at slot 0, host +0x28 (task.h), where the decomp
  * reads retail +0x24.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * When the member's flags (+0x1C) match the unit's mask, sets the piece's result
  * (+0x44 halfword, +0x3C word) to -1; otherwise runs battle_action_status_roll.
@@ -6627,7 +6627,7 @@ void battle_action_status_roll_unless_7150(void *context, int index_wide, void *
  * piece task keeps its grid piece at slot 0, host +0x28 (task.h), where the decomp
  * reads retail +0x24.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * When the member's flags (+0x1C) match the unit's mask, sets the piece's result
  * (+0x44 halfword, +0x3C word) to -1; otherwise runs battle_action_status_roll.
@@ -6810,7 +6810,7 @@ void battle_action_status_roll_then_damage_2150(s32 arg0, int index_wide, s32 ar
  * piece task keeps its grid piece at slot 0, host +0x28 (task.h), where the decomp
  * reads retail +0x24.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * When the member's flags (+0x1C) match the unit's mask, sets the piece's result
  * (+0x44 halfword, +0x3C word) to -1; otherwise runs battle_action_status_roll.
@@ -6888,7 +6888,7 @@ void battle_action_linked_effect_or_damage(s32 arg0, int index_wide, s32 arg2, i
  * task keeps its grid piece at slot 0, host +0x28 (task.h), where the decomp reads
  * retail +0x24.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * Runs battle_action_status_roll; when the piece's result (+0x44) is not -1, sets
  * battle_slots[index] byte 8 to 5.
@@ -6961,7 +6961,7 @@ void battle_action_status_roll_then_damage_61d0(s32 arg0, int index_wide, s32 ar
  * piece task keeps its grid piece at slot 0, host +0x28 (task.h), where the decomp
  * reads retail +0x24.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * When the member's flags (+0x1C) match the unit's mask, sets the piece's result
  * (+0x44 halfword, +0x3C word) to -1; otherwise runs battle_action_status_roll.
@@ -7096,7 +7096,7 @@ void battle_action_resolve_power(int source_wide, int target_wide, s32 kind, int
  * holds a guest address (guest.h) instead of a pointer, which on the host would
  * grow the member past its allocation (decision 0010); the config is read through
  * HOST(), in host byte order (battle_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Computes the power of an attack of the given kind (weapon, level-based, item or

@@ -3,7 +3,7 @@
  * host DspVoice records. Retail passes dspVoice (lbl_80347D8C) + index * 0xF4 to
  * salDeactivateVoice; the array has the host layout of DSPvoice, so that unlinked a
  * pointer into the middle of a voice.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Removes DSP voice `index` from its studio's voice list (fn_8027F090).
  */

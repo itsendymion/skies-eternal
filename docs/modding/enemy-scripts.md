@@ -30,7 +30,7 @@ Eternal/scripts` on the Mac; [../enemy-scripts.md](../enemy-scripts.md) has the 
 which the game fills from your disc on its first run and reads by default, so a mod in its
 `mods/` folder plays with no flag. `--scripts <dir>` uses another folder:
 
-    skies-eternal --disc <disc> --font <font> --scripts ~/skies-scripts --save-anywhere
+    skies-eternal --disc <disc> --scripts ~/skies-scripts --save-anywhere
 
 The log names each mod as it loads (`mod 1 of 2: drill_sergeant`) and ends with a count:
 `... and its mods: 183 enemy programs, 346 enemy stats, ...; 2 mods, 1 patches`.

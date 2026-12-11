@@ -427,7 +427,7 @@ extern void audio_stream_start_by_handle(void *);
 extern int sound_track_none_loading(void *);
 extern void sound_track_start_loading(ShipSoundBankSelectSoundPath *);
 extern void sound_handle_stop(unsigned int handle);
-extern void *sound_effect_play_kind15(s8, s8);
+extern void *sound_effect_play_kind15(int, int);
 extern void sound_request_stop_by_id(void *);
 extern u8 *sound_effect_play(int, int, int);
 extern Owner *task_create_payload_after_parent(void *owner, void (*callback)(Owner *), u32 size);
@@ -498,7 +498,7 @@ void ship_owner_bind_matrices(int index, void *arg1, void *arg2);
  * +0x5F4/+0x600) at +0x614/+0x620, where ship_aim_relative_angles and ship_motion_channel_retarget read +0x5F4; the
  * override uses owner->output[0..3].context and owner->offset/valid (host
  * +0x7D8/+0x7E4).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout); Decision 0010 (private payloads).
  *
  * When all four party actors exist, stores the mean of their record positions in the
@@ -550,7 +550,7 @@ void ship_party_average_position(s32 index) {
  * view walked `{object; pad[0x14]}` slots from retail +0x184 (the output records'
  * contexts), which the host compiled to 0x20-byte slots from +0x188; the override
  * reads owner->output[i].context (host +0x1E8 + 0x20 i).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout); Decision 0010 (private payloads).
  */
 
@@ -600,7 +600,7 @@ s32 ship_pick_slot_facing_farthest(s32 side, s32 target) {
  * records, which the host compiles to 0x20 bytes from +0x188; the pending word became
  * an 8-byte pointer store. The override walks owner->output and owner->input and clears
  * each record's u32 pending word.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * For both owners, clears the pending word of every output record (8) and input record
@@ -642,7 +642,7 @@ void ship_records_clear_pending_flags(void)
  * the record's context at raw `+ slot * 0x18 + 0x184` (retail stride and offset) and
  * its pending word through `{resource_00; pending_04; pad[0x10]}` records from host
  * +0x188; the override reads owner->output[slot].context and writes its pending word.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * When output record `slot` of owner `index` has a context, sets the record's pending
@@ -675,7 +675,7 @@ void ship_owner_mark_output_pending(s32 index, s32 slot)
  * +0x184/+0x19C/+0x1B4/+0x1CC) at host +0x188/+0x1A8/+0x1C8/+0x1E8 and the mean offset
  * and valid flag (retail +0x5F4/+0x600) at +0x614/+0x620; the override uses
  * owner->output[0..3].context and owner->offset/valid (host +0x7D8/+0x7E4).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout); Decision 0010 (private payloads).
  */
 
@@ -974,7 +974,7 @@ void ship_combination_queue_add(s32 value, s32 timer) {
  * leaves the byte maps alone. No pointers, so the pool keeps retail layout.
  * The queue state ship_combo_queue (ship_timed_queue_allocate's zeroed 0x1D8-byte heap block) holds no
  * pointers; this unit reads its +0x00 flag and +0x06 repeat count.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0005 (retail data loaded from the disc, laid out by declared type).
  *
  * Builds a four-step combination for `index`: three records s_records[input[k]] and
@@ -1178,7 +1178,7 @@ void ship_timed_queue_merge_track(Triplet *triplets, Pair *pairs)
  * On the host a stack address does not fit 32 bits, so they are taken and passed as
  * pointers here; the owner handle from rumble_default_channel stays an int, passed in
  * ship_timed_queue_task_create's pointer parameter as on retail.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  */
 
 /*
@@ -1322,7 +1322,7 @@ Owner *ship_timed_queue_task_create(void *owner, const InputTriplet *triplets,
  * The channel is a pad number (ship_timed_queue_task_create stores it as a u32; rumble_channel_available compares it
  * with 0), so it is a 32-bit word, converted to the callees' pointer parameter.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Per frame: publishes progress to the shared queue (ship_timed_queue_take_into_payload), takes the entry's
  * pair, flips the level's sign off the pair's first period and gates the packet by its
@@ -1993,7 +1993,7 @@ void ship_route_segment_release(void)
  * half of an int. The two route owners route_owners have one host layout
  * (route_owner.h), whose real pointers make it larger than retail's 0x62C bytes, so
  * each is allocated at sizeof(SkiesRouteOwner) (0x818) instead.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * Runs the subsystem initialisers, allocates the 0x200-byte block ship_channel_flags, the
@@ -2076,7 +2076,7 @@ void ship_route_owners_init(void) {
  * owners route_owners have one host layout (route_owner.h). The decomp passed each
  * owner's effect slot as the raw retail offset `+ 0x604`; the host keeps it at
  * &owner->effect (host +0x7E8), which the override passes instead.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * Advances the frame counter ship_route_frame, runs ship_roll_frame_effect_flags, starts each owner's
@@ -2100,7 +2100,7 @@ void ship_route_refresh_frame(void) {
  * (route_owner.h). The decomp passed the owner's effect slot as the raw retail offset
  * `+ 0x604`; the host keeps it at &owner->effect (host +0x7E8), which the override
  * passes instead.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * Truncates the five float arguments; the first selects the owner, and the other four
@@ -2123,7 +2123,7 @@ void ship_route_owner_forward_command(void *unused, float *values) {
  * owners route_owners have one host layout (route_owner.h). The decomp's view read the
  * secondary work block at +0x10, which the host keeps at owner->secondary (host +0x20);
  * the override reads that instead.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * Calls ship_record_reset_frame_fields on owner 0's work block, then owner 1's.
@@ -2145,7 +2145,7 @@ void ship_owners_reset_work_blocks(void) {
  * `void *` view read them 4 bytes late at a 0x68-byte stride, so every lane was built
  * with a frame count of 0 and the ships sat at twice their start position
  * (the development notes).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * For each channel with a pending source, installs it, rebuilds that channel's entries
@@ -2339,7 +2339,7 @@ void ship_owner_update_frame(void) {
  * pointers after a 0x14-byte pad, at host +0x18/+0x20, and the saved copies at
  * +0x28/+0x68; the override uses owner->matrix_a/matrix_b (host +0x28/+0x30) and
  * owner->saved_a/saved_b (host +0x38/+0x78), where ship_follow_side_transform reads the pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  */
 

@@ -4,7 +4,7 @@
  * fields. Retail takes them as u32 and stores them at retail offsets (+0xAC..+0xB8,
  * 0xBC stride); the studio table lbl_8033A598 has a host layout (DspStudio holds
  * pointers), so that wrote truncated values into other fields.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Records studio `index`'s aux A and aux B processing callbacks and user words, which
  * the DSP frame (fn_8027F21C) calls.

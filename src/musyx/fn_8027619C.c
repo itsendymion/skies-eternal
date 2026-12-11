@@ -5,7 +5,7 @@
  * cFlags and midiDirtyFlags at +0x114 and +0x214; the synth voice array lbl_80347CB0
  * has the host layout (inpTremolo at +0x444, cFlags at +0x190, midiDirtyFlags at
  * +0x290).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * On the voice's first select of this input (cFlags bit 0x10000000 clear) sets the bit
  * and combines with mode 0, otherwise takes the command's combine byte; scales the

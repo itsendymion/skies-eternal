@@ -727,7 +727,7 @@ extern void battle_motion_matrix_remove_by_node(void *transform, void *arg1, s32
 extern void battle_motion_matrix_push(void *arg0, void *arg1, s32 arg2, s32 arg3);
 extern unsigned char battle_move_targeting_code(s32 index);
 extern int battle_slot_is_able(int index);
-extern int battle_piece_touches_forward(s16 index, int target);
+extern int battle_piece_touches_forward(int index, int target);
 extern int battle_slot_release_untouched(s32 index);
 extern int battle_slot_readiness_filter(s16 index, int mode);
 extern s32 battle_piece_task_interrupt(BattlePieceTaskPickMoveCellTask *task);
@@ -742,10 +742,10 @@ extern void battle_slot_pick_idle_state(int index, int mode);
 extern void battle_piece_trace_path(BattlePiece *payload, int index);
 extern s32 battle_piece_try_move_footprint(Work *work, int x, int y, int slot);
 extern s32 battle_current_slot_command_resource_byte_discard(void);
-extern int battle_piece_moves_twice(s16 index);
+extern int battle_piece_moves_twice(int index);
 extern int battle_board_pick_neighbour_by_direction(s8 *position, int value, u8 *grid, u8 *direction);
 extern s32 battle_board_formation_fits(int x, int y, u8 *grid, s32 index);
-extern int battle_piece_touches(s16 index, int value);
+extern int battle_piece_touches(int index, int value);
 extern s32 battle_piece_validate_candidate(s32 index, s32 value);
 extern void battle_board_collect_candidates(s32 index, BoardCandidate *entries, s32 flags);
 extern int battle_board_pick_first_candidate(int index, int value);
@@ -754,7 +754,7 @@ extern void battle_slot_task_paired_interaction(BattleSlotTaskChooseActionObject
 extern void battle_piece_task_move(BattleSlotTaskChooseActionObject* object);
 extern void battle_command_guard_twin(BattleSlotTaskChooseActionObject* object);
 extern void battle_slot_task_flee(BattleSlotTaskChooseActionObject* object);
-extern int battle_enemy_slot_choose_target(s16 index);
+extern int battle_enemy_slot_choose_target(int index);
 extern void battle_enemy_slot_target_for_command(s16 index);
 extern s32 table_find_fixed_width(void *table, void *key, s32 count, s32 size);
 extern void fog_turn_off(void);
@@ -1141,7 +1141,7 @@ int battle_ai_hp_is_full(int unused, BattleAiHpAtMostTenthState *state) {
  * The grid piece at slot 0 keeps its retail layout (battle_piece.h): its member
  * (+0x08) is a guest address, read through HOST(), and the fields after it stay at
  * their retail offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header); Decision 0010.
  *
  * Waits for the slot to become ready, then installs the action handler that
@@ -1730,7 +1730,7 @@ void battle_piece_task_two_stage(BattlePieceTaskTwoStageObject* object) {
  * The grid piece at slot 0 keeps its retail layout (battle_piece.h): its member
  * (+0x08) is a guest address, read through HOST(), and the fields after it stay at
  * their retail offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * Waits for the slot's resource operation and, when the record's flag 0x400 is set,
@@ -1761,7 +1761,7 @@ void battle_slot_task_two_state_step(BattleSlotTaskTwoStateStepObject *object)
             signed char value;
 
             data->value_4C = 2;
-            value = ((int (*)(s16, int))battle_board_pick_first_candidate)(index, index < 4 ? 2 : 1);
+            value = ((int (*)(int, int))battle_board_pick_first_candidate)(index, index < 4 ? 2 : 1);
             battle_slots[index].value_0D = value;
             object->state = 1;
         }
@@ -1833,7 +1833,7 @@ void battle_piece_task_mode_gate(BattlePieceTaskModeGateObject* object) {
  * The grid piece at slot 0 keeps its retail layout (battle_piece.h): its member
  * (+0x08) is a guest address, read through HOST(), and the fields after it stay at
  * their retail offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * Waits for the slot's resource operation, then either plays the idle operation or,
@@ -2119,7 +2119,7 @@ void battle_slot_task_interaction(BattleSlotTaskInteractionObject *object)
  * The grid piece at slot 0 keeps its retail layout (battle_piece.h): its member
  * (+0x08) is a guest address, read through HOST(), and the fields after it stay at
  * their retail offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * Waits for the indexed resource operation, records the shared selector byte when the
@@ -2245,7 +2245,7 @@ void battle_slot_task_two_mode_operation(BattleSlotTaskTwoModeOperationObject* o
  * Departure from the decomp: the piece task keeps its grid piece at slot 0, host +0x28 (task.h),
  * where the decomp reads retail +0x24.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * State 0 starts the piece's idle motion (battle_slot_pick_idle_state) and moves to 1; state 1 waits
  * for battle_slot_readiness_filter and then switches the piece task to battle_piece_task_reapply_then_release in state 0.
@@ -2376,7 +2376,7 @@ void battle_slot_task_paired_action(BattleSlotTaskPairedActionObject *object) {
  * it. The decomp's pointer there read 8 bytes and moved the phase byte from +0x50 to
  * host +0x54. The task header is the host SkiesTask (task.h): the state byte stays at
  * retail +0x19 and slot 0 is at host +0x28, as the transforms already had them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * State 0 hands the slot back to battle_slot_task_two_state_step unless the member's flag 0x40 is set.
@@ -2601,7 +2601,7 @@ s32 battle_target_validity_for_actor(int target_wide)
  * The grid piece at slot 0 keeps its retail layout (battle_piece.h): its member
  * (+0x08) is a guest address, read through HOST(), and the fields after it stay at
  * their retail offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * Requires battle_slot_readiness_filter(index, 0x16), then routes nonzero battle_target_validity_for_actor results to
@@ -2734,7 +2734,7 @@ fn_done:
  * function (GUEST() of the function), and the piece fields after it stay at their
  * retail offsets.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * For every slot other than `excluded` that is alive (battle_slot_is_able), sets the piece's
  * next callback to battle_piece_task_idle.
@@ -2767,7 +2767,7 @@ void battle_pieces_idle_all_except(int excluded) {
  * function (GUEST() of the function), and the piece fields after it stay at their
  * retail offsets.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * For every slot other than `excluded` that is alive (battle_slot_is_able), sets the piece's
  * next callback to battle_slot_callback_routing and the slot's bit in battle_turn_wait_bits.
@@ -2805,7 +2805,7 @@ void battle_slots_route_all_except(int excluded) {
  * and node table (+0x154) words are guest addresses, passed on as host pointers
  * (battle_model_dispatch_op2_scalar_alt, battle_motion_matrix_push, battle_motion_matrix_remove_by_node take pointers).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 locks the loader (battle_mld_add_reference) and waits the params' delay (+0x12) in
  * state 1, then starts the owner's afterimage record (battle_motion_matrix_push). State 2
@@ -2920,7 +2920,7 @@ void battle_afterimage_command_task(BattleAfterimageCommandTaskObject *object) {
  * keeps retail layout: its node table (+0x154) is a guest address, which the host
  * view would move to +0x158.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 registers the piece (battle_keyed_node_insert; ends when it cannot), then waits the
  * config's delay and attaches a matrix to the piece's joint. State 2 places the
@@ -3087,7 +3087,7 @@ void battle_piece_knock_off_task(BattlePieceKnockOffTaskTask *task)
  * state stays the host pointer at +0x50. The 0x29C battle state keeps retail
  * layout: its matrix word (+0x1FC) is a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 saves the owner's position and its target's (battle_character_last_node_position), marks the
  * state (flags 0x80000000 in +0xF0, 0x200 in +0xEC) and allocates a matrix. Over
@@ -3245,7 +3245,7 @@ void battle_fade_and_hold_task(BattleFadeAndHoldTaskTask *task) {
  * resource word (a guest address in the retail model reference, battle_object.h).
  * The owner's state stays the battle object's host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the owner (battle_command_params_apply_to_actor), creates a battle_afterimage_command_task task with
  * a zeroed 0x100-byte payload holding the owner, the params, the node table, the
@@ -3292,7 +3292,7 @@ s32 battle_command_start_afterimage(BattleCommandStartAfterimageOwner* owner,
  * battle_object.h). The owner's state stays the battle object's host pointer at
  * +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the owner (battle_command_params_apply_to_actor), creates a battle_piece_knock_off_task task with
  * a zeroed 0x114-byte payload holding the owner, the params, the node, the owner's
@@ -3336,7 +3336,7 @@ s32 battle_command_start_piece_knock_off(BattleCommandStartAfterimageOwner* owne
  * keeps retail layout, so the owner task and params words (+0x00, +0x04) are stored
  * with GUEST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the owner (battle_command_params_apply_to_actor), creates a battle_fade_and_hold_task task with
  * a zeroed 0x28-byte payload holding the owner and the params, and returns 1;
@@ -3516,7 +3516,7 @@ s32 battle_keyed_node_remove(int index_wide, s32 key) { s16 index = (s16)index_w
  * battle_keyed_node_remove walk it with the same host view), 0x28 host bytes, so it is allocated
  * at sizeof instead of retail's 0x14, which the host node overran.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Inserts a unique keyed node at the tail of list `index` (creating the head and the
  * list's slot table of `slot_count_14` shorts on first use) and records the key in the
@@ -3604,7 +3604,7 @@ void debug_error_screen_stub(void) {
  * list (+0x20) (model_data.h). An item's texture list at +0x08 is {entries, count} in
  * retail words, so the word tested at +0x0C is the 32-bit count, not a pointer at host
  * +0x10. The owner from field_record_spawned_object is a task (host header, slot 0 at host +0x28).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Route task: links the route object into the chain of the object found by

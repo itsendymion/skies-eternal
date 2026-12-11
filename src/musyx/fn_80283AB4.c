@@ -5,7 +5,7 @@
  * 0xF4-byte records with the two words at +0x94/+0x98; the array has the host layout
  * of DSPvoice. The length is a u32, as its caller (fn_8027ADD8) and MusyX's
  * hardware.h declare it, not a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Records the ARAM loop buffer DSP voice `index` streams a virtual sample through.
  */

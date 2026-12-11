@@ -2,13 +2,14 @@ Skies Eternal @VERSION@ for Linux and the Steam Deck
 =====================================================
 
 A PC port of Skies of Arcadia Legends (GameCube). Nothing from the game is in this
-download: you need your own copy of the disc, and the GameCube's system font.
+download: you need your own copy of the disc.
 
 You need
 --------
 - Your disc image of Skies of Arcadia Legends (USA): .iso, .gcm, .rvz or .ciso.
-- font_western.bin, the GameCube's Western system font. It lives in the console's IPL
-  ROM, not on the disc; Dolphin keeps the copy you dump in its GC folder.
+- Optional: font_western.bin, the GameCube's Western system font. It lives in the
+  console's IPL ROM, not on the disc; Dolphin keeps the copy you dump in its GC folder.
+  Without it, the game uses a free look-alike built in.
 - A 64-bit PC from 2013 or later (the build uses AVX2 and FMA) with Vulkan, or a Steam
   Deck.
 
@@ -23,19 +24,19 @@ Install on a Steam Deck
      beside the game in this folder, or
      ~/Emulation/roms/gc/ (EmuDeck's), on the Deck or the microSD card, as long as the
      file name has "Arcadia" in it.
-   Put font_western.bin in ~/.local/share/Skies Eternal/ too. If Dolphin (EmuDeck's or
-   the Flatpak) already has it in its GC folder, the game finds it there.
+   If you have font_western.bin, put it in ~/.local/share/Skies Eternal/ too (or leave it
+   in Dolphin's GC folder, EmuDeck's or the Flatpak's, where the game finds it).
 4. In Steam: Games > Add a Non-Steam Game to My Library, tick Skies Eternal, then
    Add Selected Programs.
 5. Return to Game Mode and start Skies Eternal from your library.
 
-The first time, the launcher opens: check the disc and font are found, choose your
+The first time, the launcher opens: check the disc is found, choose your
 options and press Set Sail!. The first start also builds the game's shaders, which takes a
 moment ("The crew is caulking the hull").
 
 On a Steam Deck the game starts full screen, widescreen is on, and the launcher is drawn
-bigger for the 7-inch screen. You can also pick the disc and font with the launcher's
-file buttons in Desktop Mode, once; Game Mode then remembers them.
+bigger for the 7-inch screen. You can also pick the disc (and the font, if you have it)
+with the launcher's file buttons in Desktop Mode, once; Game Mode then remembers them.
 
 The Dreamcast soundtrack (optional)
 -----------------------------------

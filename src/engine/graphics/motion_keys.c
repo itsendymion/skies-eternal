@@ -183,7 +183,7 @@ void motion_keys_spline_f32(FloatKey *keys, u32 index, u32 count, f32 *out) {
  * Departure from the decomp: retail parks the next key's
  * address in the u32 `count` before loading it, which truncates a host pointer; the
  * address goes straight into `next`.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Linear interpolation between the key at `index` and the next one (wrapping at
  * `count`) by the current frame's position between their frames, into three s32 values.
@@ -224,7 +224,7 @@ void motion_keys_linear_s32(AngleKey *keys, u32 index, u32 count, s32 *out) {
  * Departure from the decomp: retail parks the next key's
  * address in the u32 `count` before loading it, which truncates a host pointer; the
  * address goes straight into `next`.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Linear interpolation between the key at `index` and the next one (wrapping at
  * `count`) by the current frame's position between their frames, into three floats.
@@ -264,7 +264,7 @@ void motion_keys_linear_f32(FloatKey *keys, u32 index, u32 count, f32 *out) {
  * Departure from the decomp: the sampler state keeps its retail layout (motion_state.h), so the payload
  * at +0x18 is a guest address read with HOST(); the decomp's 8-byte read covered
  * the next word too.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Advances the node cursor by one {keys[n]; counts[n]} record (8 bytes per channel,
@@ -302,7 +302,7 @@ void motion_sampler_next_node(void)
  * cursors are guest addresses, as are the key array addresses they lead to (the POF0
  * relocation resolved them); the interpolator table motion_f32_interpolators holds two host
  * function pointers (config/data_layouts.json).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Points the cursors at the node's record for its channel count, takes the scale keys
@@ -362,7 +362,7 @@ s32 motion_sampler_scale_channel(Vec3f *out, s32 callback_index) {
  * cursors are guest addresses, as are the key array addresses they lead to (the POF0
  * relocation resolved them); the interpolator table motion_s32_interpolators holds two host
  * function pointers (config/data_layouts.json).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Points the cursors at the node's record for its channel count, takes the rotation
@@ -416,7 +416,7 @@ s32 motion_sampler_rotation_channel(void *out, s32 callback_index) {
  * cursors are guest addresses, as are the key array addresses they lead to (the POF0
  * relocation resolved them); the interpolator table motion_f32_interpolators holds two host
  * function pointers (config/data_layouts.json).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Points the cursors at the node's record for its channel count, takes the first

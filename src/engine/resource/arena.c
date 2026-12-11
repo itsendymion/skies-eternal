@@ -161,7 +161,7 @@ void arena_reset(void);
  * instead of pointers, which would move the links past the header on a 64-bit host.
  * Callers across the game read the header words at retail offsets from the payload,
  * and the list heads are the retail words of arena_list_heads.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Rounds the size up to 32 bytes and returns the payload unchanged when it already has
  * that size. Otherwise it updates the arena byte total, tries to resize the node in
@@ -294,7 +294,7 @@ void *arena_resize_tracked(GuestPtr *head, void *value, u32 size, int mode) {
  * 32-byte hidden header keeps its retail layout, so the heads and the header's
  * value_00 and next_18 slots hold guest addresses (guest.h) instead of pointers, which
  * would double the heads and move the link past the header on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Searches list two, then zero, then one for a node whose value is the given payload
  * and whose recorded size is nonzero, reports a diagnostic when none does, and resizes
@@ -391,7 +391,7 @@ u32 *arena_allocate_or_move_list0(void *value, u32 size) {
  * (guest.h) instead of pointers, which would move the links past the header on a
  * 64-bit host. Callers across the game read the header words at retail offsets from
  * the payload, and the list heads are the retail words of arena_list_heads.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Records the payload in arena_last_freed_payload and decrements the live-operation counter; a
  * null payload stops there. Otherwise it checks the header marker, ignores a node
@@ -509,7 +509,7 @@ int arena_stage_block_was_allocated(void) {
  * (guest.h) instead of pointers, which would move the links past the header on a
  * 64-bit host. Callers across the game read the header words at retail offsets from
  * the payload, and the list heads are the retail words of arena_list_heads.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Counts the operation, multiplies the size by a nonzero count and rounds it up to
  * 32 bytes, then allocates the header plus payload, switching to or retrying through
@@ -643,7 +643,7 @@ void *arena_allocate_counted_flagged_list0(int value, u32 size) {
  * the 32-byte hidden header keeps its retail layout, so the heads and the header's
  * data_00 and next_18 slots hold guest addresses (guest.h) instead of pointers, which
  * would put list one at +0x08 and move the link past the header on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Builds a key from the kind, letter and index and searches list one for it. A found
  * block is returned (or 0 with a diagnostic when its recorded size differs from the
@@ -758,7 +758,7 @@ void *arena_allocate_tracked(u32 size) {
  * value_00 and next_18 slots hold guest addresses (guest.h). Retail reads them as
  * 4-byte pointers; on a 64-bit host the decomp's node struct would put the link past
  * the header, and the u32 head cannot be cast to a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Walks the list from the head word at arena_list_heads +0x04, saving each node's next
  * link before freeing its payload through arena_free_tracked, then clears the head.
@@ -785,7 +785,7 @@ void arena_free_all_list1(void) {
  * value_00 and next_18 slots hold guest addresses (guest.h). Retail reads them as
  * 4-byte pointers; on a 64-bit host the decomp's node struct would put the link past
  * the header, and the u32 head cannot be cast to a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Walks the list from the head word at arena_list_heads +0x00, saving each node's next
  * link before freeing its payload through arena_free_tracked, then clears the head.
@@ -810,7 +810,7 @@ void arena_free_all_list0(void) {
  * value_00 and next_18 slots hold guest addresses (guest.h). Retail reads them as
  * 4-byte pointers; on a 64-bit host the decomp's node struct would put the link past
  * the header, and the u32 head cannot be cast to a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Walks the list from the head word at arena_list_heads +0x00, saving each node's next
  * link before freeing its payload through arena_free_tracked, then clears the head.
@@ -834,7 +834,7 @@ void arena_free_all_list0_clone(void) {
  * header keeps its retail layout, so the heads and the header's item_00, previous_14
  * and next_18 slots hold guest addresses (guest.h) instead of pointers, which would
  * double the heads and move the links past the header on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Searches the lists other than the target for the node whose value is the given
  * payload. It counts a node taken from list two in arena_list2_live_count, unlinks the node,

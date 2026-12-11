@@ -5,7 +5,7 @@
 #
 #   platforms/linux/flatpak/build.sh dist/skies-eternal-<version>-linux-x86_64.tar.gz dist
 #
-# Nothing from a disc goes in: the player brings the disc and the font.
+# Nothing from a disc goes in: the player brings the disc (and, if they have it, the console's font).
 id: io.github.itsendymion.skieseternal
 runtime: org.freedesktop.Platform
 runtime-version: '26.08'

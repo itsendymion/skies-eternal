@@ -117,7 +117,7 @@ void battle_actors_clear_hidden_flag(s8 *encoded_list, int mode_wide, s32 overri
  * holds a guest address (guest.h) instead of a pointer, which on the host would
  * grow the member past its allocation (decision 0010); the config is read through
  * HOST(), in host byte order (battle_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Party attackers on enemies take the effect of their equipped item's effect entry
@@ -292,7 +292,7 @@ s16 battle_roll_scaled_amount(s32 angle, s32 mode, BattleRollScaledAmountData *u
  * holds a guest address (guest.h) instead of a pointer, which on the host would
  * grow the member past its allocation (decision 0010); the config is read through
  * HOST(), in host byte order (battle_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Kind 0 or 4 returns 0. Otherwise power is the attacker's +0x94 (plus the rank
@@ -574,7 +574,7 @@ int battle_randomised_threshold_check(int arg0_wide, int arg1_wide, int arg2_wid
  * (task.h), and the object its state at +0x50 (battle_object.h), where the view's
  * pads already put them.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * For each listed index (count override_count, or the low byte of the list address
  * when it is negative) clears bit 31 of the actor state's flags (+0xF0), skipping

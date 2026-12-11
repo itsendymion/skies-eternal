@@ -3,7 +3,7 @@
  * stream table as host StreamInfo entries (src/game/include/musyx_stream.h). Retail views
  * streamInfo (lbl_8032C730) as 0x64-byte entries; the table has the host layout
  * (0x70-byte entries), so every entry after the first was read at the wrong place.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Returns the index of the active stream whose id is `arg0`, or -1.
  */

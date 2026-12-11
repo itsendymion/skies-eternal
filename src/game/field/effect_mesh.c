@@ -2068,7 +2068,7 @@ extern s32 effect_callback0_empty(void);
 extern void effect_attach_update(QuadEffectStepObject *object, QuadEffectStepRelation *relation);
 extern void effect_attach_apply_if_fixed(FieldActor *owner);
 extern void attached_particle_place_draw(ChildParticleTaskCulledObject *self, ChildParticleTaskCulledObject *parent);
-extern int point_push_from_centre(Vec3f *point, Vec3f *center, f32 distance, s32 planar);
+extern int point_push_from_centre(Vec3f *point, Vec3f *center, s32 planar, f32 distance);
 extern void route_task_release(QuadEffectClockTaskTask *task);
 extern void *field_record_spawned_object(s32 identifier);
 extern s32 script_actor_step(QuadEffectStepObject *object);
@@ -2428,7 +2428,7 @@ void screen_transition_grid_draw(void) {
  * (texture_list_load_all, render_texture_bind_record_to_entry, render_texture_bind_by_key, render_texture_init_gx_object). Here the block is the
  * generated host layout and those words are followed as guest addresses
  * (screen_transition.h, guest.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Applies the module's render context. While the transition runs it draws the 640 x
@@ -2689,7 +2689,7 @@ void *screen_transition_start_grid(f32 depth, f32 steps, f32 scale, f32 limit, f
  * the generated host layout and the records in it keep their retail shape
  * (screen_transition.h): the list's entries word holds the name record's guest
  * address (guest.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Allocates a 1 MiB texel buffer; on success takes a texture id (texture_cache_next_serial), fills
@@ -3228,7 +3228,7 @@ void screen_transition_task(ScreenTransitionTaskTask *task)
  * low 32 bits are taken, and the frame word goes to render_texture_bind_current_list as the s32 index its
  * definition takes. Task slot 0 is the host pointer at host +0x28, where the decomp's
  * declaration already puts it (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout). The corner colours
  * are built byte by byte in retail order (alpha, red, green, blue) and drawn as
  * words, so each is packed into its ARGB word before the draw; retail's
@@ -3669,7 +3669,7 @@ void motion_light_effect_setup(MotionLightEffectSetupTask *task, FieldActor *own
  * decomp's 8-byte pointers moved every later actor member; they are back at their
  * retail offsets. Task slot 0 is the host pointer at host +0x28, where the decomp's
  * declaration already puts it (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Flag 0x20 forces state 0xFF. State 0 initialises (motion_light_effect_setup) and falls into state
@@ -3783,7 +3783,7 @@ done:
  * The clock colour goes to the +0x268 object's +0x78 as the packed 0xFFRRGGBB word
  * radial_ring_blend_colour blends toward (retail stored the bytes FF, r, g, b as that word).
  * Port rule: preserve retail ABI and data assumptions (Endianness and serialized
- * data; see docs/override-changes.md); Decision 0008 and Decision 0009 (task header and
+ * data; see the development notes); Decision 0008 and Decision 0009 (task header and
  * actor layout).
  *
  * As timeline_effect_task, plus state 2: runs the script, resolves the clock identifier's
@@ -3917,7 +3917,7 @@ void radial_ring_tint_task(RadialRingTintTaskTask *task) {
  * member; they are back at their retail offsets. The parameter list keeps its retail
  * layout: its +0x0C loop word is only tested against 0, so it is a u32, which keeps
  * the steps at retail +0x24 (an 8-byte pointer moved them to host +0x30).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Runs the script (script_actor_step). When +0x1FA is pending it looks up the target actor
@@ -4063,7 +4063,7 @@ void timeline_effect_task(TimelineEffectTaskTask *task) {
  * busy (+0x26C) bytes are back at their retail offsets. The output keeps the host view
  * radial_ring_mesh_build declares and is allocated at its host size, 0x120 bytes, where the
  * decomp allocated retail's 0x114 and radial_ring_mesh_build wrote 12 bytes past the block.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Waits (state 4) until the record's parameter count reaches 0x33; otherwise sets the
@@ -4107,7 +4107,7 @@ void radial_mesh_state0(RadialMeshState0Task *task, RadialMeshState0Owner *owner
  * keep the host views radial_ring_mesh_build builds them with: the decomp's `u8 pad_00[0x7c]`
  * put the node link at host +0x80 (radial_ring_mesh_build's child link), where that
  * view has it at host +0x88; the pad is 0x88 bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Flag 0x20 forces state 0xFF. State 0 initialises through radial_mesh_state0 and sets the
@@ -4229,7 +4229,7 @@ done:
  * bytes by radial_mesh_state0), where +0x78 is a 32-bit word; the value the only caller
  * passes (world_cell_dome_task, 0xFF40D060, a colour) arrives as a pointer and is stored as
  * that 32-bit word, where the decomp's 8-byte store ran over +0x7C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * When the actor has an output, stores `value` at its +0x78 and sets its flag 0x200.
@@ -4254,7 +4254,7 @@ void radial_mesh_set_output_value(RadialMeshSetOutputValueRoot* root, void* valu
  * HOST(). The output and its nodes keep the host views radial_ring_mesh_build declares: the list
  * head at +0x108 and, in the 0x90-byte host node, the next link (retail +0x7C) at
  * +0x88 behind the parent and child links; the decomp's view read it at +0x80.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Walks to node `index`; returns 0 when the list is empty or too short. A non-zero
@@ -4339,7 +4339,7 @@ int radial_mesh_node_start_change(RadialMeshNodeStartChangeActor *actor, int ind
  * its nodes keep the host views radial_ring_mesh_build declares: the list head at +0x108 and, in
  * the 0x90-byte host node, the next link (retail +0x7C) at +0x88 behind the parent and
  * child links; the decomp's view read it at +0x80.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Walks to node `index`; returns 0 when the list is empty or too short. Otherwise
@@ -4403,7 +4403,7 @@ int radial_mesh_node_reset(RadialMeshNodeStartChangeActor *actor, int index, int
  * console is alpha, red, green, blue; on the host the bytes run the other way, so
  * the channels are named by significance instead.
  * Port rule: preserve retail ABI and data assumptions (Endianness and serialized
- * data; see docs/override-changes.md).
+ * data; see the development notes).
  *
  * With flag 0x200 the base is the blend colour scaled by `amount`, else every channel
  * of it is lbl_80348E9C * amount. Blue, green and red become channel * (lbl_80348E70 -
@@ -4469,7 +4469,7 @@ u32 radial_ring_blend_colour(RadialRingBlendColourState *state, f32 amount, u32 
  * script state slot (+0x1D8) holds a guest address (guest.h), read through HOST().
  * The output (the actor's 0x114-byte +0x268 object, passed in) and its node list keep
  * the views the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Draws only when the script state is missing or idle (+0x1A0 == 0) and the actor's
@@ -4666,7 +4666,7 @@ void radial_mesh_draw_nodes(Record *record,Output *output) {
  * the current one. Here the links and the ring pointers sit where the builders put
  * them. The actor (first parameter, a 0x270-byte payload) is read only at its retail
  * scalar offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * While the output's current frame (+0x60) is not past its end frame (+0x5E) it only
@@ -4812,7 +4812,7 @@ void radial_mesh_pulse_step(RadialMeshPulseStepRecord *record, RadialMeshPulseSt
  * nodes' links are spelled at their host offsets (+0x78 for retail's +0x74 link,
  * +0x88 for next), where the decomp's view only reached them by alignment. The actor
  * (first parameter, a 0x270-byte payload) is read only at its retail scalar offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * After the actor's delay (+0x230, reset from +0x70, only counted at frame 0) it puts
@@ -5012,7 +5012,7 @@ void radial_mesh_reset_nodes(RadialMeshResetNodesRecord *record, RadialMeshReset
  * the decomp declares; the nodes' three 8-byte links end at host +0x90, so they are
  * allocated at that host size, where the decomp allocated retail's 0x80 bytes and
  * wrote 0x10 bytes past each block.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Marks the previous output (+0x268) finished, copies the record's parameters (height,
@@ -5378,7 +5378,7 @@ void radial_ring_mesh_build(Owner *owner, RadialRingMeshBuildOutput *output) {
  * declared `void *`, is only tested against 0: a u32. The output keeps the
  * view the decomp declares; the task (first parameter) is the host header, whose
  * slot 0 the decomp's view already puts at +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * With a pending change it applies it to the state (effect_attach_update); it runs the script
@@ -5455,7 +5455,7 @@ void radial_mesh_step(RadialMeshStepOwner *owner, RadialMeshStepRecord *record) 
  * link), where that view has it at host +0x88; the pad is 0x88 bytes. The output is
  * allocated at that view's host size, 0x120 bytes, where the decomp allocated
  * retail's 0x114 and radial_ring_mesh_build wrote 12 bytes past the block.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Flag 0x20 forces state 0xFF. State 0 sets the task timer, marks the actor busy,
@@ -5801,7 +5801,7 @@ void trail_effect_draw(FieldActor *owner)
  * at its host size). Retail tests and sets a node colour's red, green and blue as
  * `word & 0xffffff`; with the bytes in retail order those are c[1..3], so the test and
  * the fill name the bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Sets the actor's fade from its age against the record's ramp-in/out and lifetime,
@@ -6103,7 +6103,7 @@ void trail_push_node(TrailPushNodeTrailOwner *owner)
  * texture list keeps its retail layout (texture_cache_release_list: entry word, then 12-byte records
  * whose +0x08 resource word is a guest address). The trail nodes keep the view the
  * decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Flag 0x20, or route mode 15 (main_mode_states), forces state 0xFF. State 0 waits (state
@@ -6314,7 +6314,7 @@ done:
  * +0x9C and +0xC0 words, declared `void *` but only tested against 0, are u32. The
  * render state is a host stack object, so it gets the texture list's host pointer.
  * The ribbon nodes keep the view the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Projects each pair of linked nodes to the screen and draws a camera-facing quad of
@@ -6547,7 +6547,7 @@ void route_ribbon_draw(RouteRibbonDrawOwner *owner)
         render.color1_20.bytes[0] = (u8)alpha_value;
         render.color0_1c.bytes[0] = (u8)alpha_value;
         if (clipped == 0) {
-            ((void (*)(RouteRibbonDrawRenderState *, Vec2 *, f32, s32, s32))effect_quad_draw_projected)(render_ptr, inner_quad, depth, owner->flags_176, 0);
+            ((void (*)(f32, RouteRibbonDrawRenderState *, Vec2 *, s32, s32))effect_quad_draw_projected)(depth, render_ptr, inner_quad, owner->flags_176, 0);
         }
 
         {
@@ -6583,7 +6583,7 @@ void route_ribbon_draw(RouteRibbonDrawOwner *owner)
             outline_quad[2].x = prior_outer_minus_x;
             outline_quad[2].y = prior_outer_minus_y;
             if (clipped == 0) {
-                ((void (*)(RouteRibbonDrawRenderState *, Vec2 *, f32, s32, s32))effect_quad_draw_projected)(render_ptr, outline_quad, depth,
+                ((void (*)(f32, RouteRibbonDrawRenderState *, Vec2 *, s32, s32))effect_quad_draw_projected)(depth, render_ptr, outline_quad,
                             owner->flags_176, 1);
             }
 
@@ -6603,7 +6603,7 @@ void route_ribbon_draw(RouteRibbonDrawOwner *owner)
             outline_quad[2].x = prior_outer_plus_x;
             outline_quad[2].y = prior_outer_plus_y;
             if (clipped == 0) {
-                ((void (*)(RouteRibbonDrawRenderState *, Vec2 *, f32, s32, s32))effect_quad_draw_projected)(render_ptr, outline_quad, depth,
+                ((void (*)(f32, RouteRibbonDrawRenderState *, Vec2 *, s32, s32))effect_quad_draw_projected)(depth, render_ptr, outline_quad,
                             owner->flags_176, 1);
             }
         }
@@ -6638,7 +6638,7 @@ void route_ribbon_draw(RouteRibbonDrawOwner *owner)
  * (+0x22C), position (+0x24C) and scale (+0x258) are back at their retail offsets. The
  * parameter list is retail words: its +0xB8 word, declared `void *` but only tested
  * against 0, is a u32. The arc nodes keep the view the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Picks the arc's end: a point at the record's reach in front of the actor, or the
@@ -6968,7 +6968,7 @@ void arc_effect_nodes_rebuild(ArcEffectNodesRebuildSelf *self) {
  * pointer does not fit there. The texture list keeps its retail layout (texture_cache_release_list:
  * entry word, then 12-byte records whose +0x08 resource word is a guest address). The
  * nodes keep the view the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Flag 0x20, or route mode 15 (main_mode_states), forces state 0xFF. State 0 waits (state
@@ -7307,7 +7307,7 @@ void ribbon_segment_texture_index(RibbonSegmentTextureIndexTrail *trail)
  * nodes keep the view the decomp declares, whose 8-byte link ends at host +0x60: they
  * are allocated at that host size, where the decomp allocated retail's 0x5C bytes and
  * wrote 4 bytes past the block.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Pushes a node at the actor's position with its left and right edges rotated from
@@ -7445,7 +7445,7 @@ void ribbon_trail_advance(RibbonTrailAdvanceOwner *owner)
  * function pointer does not fit there. The texture list keeps its retail layout
  * (texture_cache_release_list: entry word, then 12-byte records whose +0x08 resource word is a guest
  * address). The trail nodes keep the view the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Flag 0x20, or route mode 15 (main_mode_states), forces state 0xFF. State 0 waits (state
@@ -7657,7 +7657,7 @@ done:
  * emitter_rebuild_state builds it: its frame table (+0x2C) is a guest address, which the
  * decomp's `void **` moved to host +0x30 along with the matrix. The particle payload
  * (0x80 bytes, scalars only) and the slot list keep the views the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * The child_particle_task particle state machine: state 0 inherits the parent's draw words
@@ -7829,10 +7829,10 @@ void child_particle_task_culled(ChildParticleTaskCulledTask *task)
             step = a->speed * b->radial_factor;
             if (__fabs(step) >= (double)0.001f) {
                 if (d->mode == 0 || d->mode == 4) {
-                    result = point_push_from_centre(&a->position, &pivot, step, 0);
+                    result = point_push_from_centre(&a->position, &pivot, 0, step);
                 } else {
                     pivot.y = a->position.y;
-                    result = point_push_from_centre(&a->position, &pivot, step, 1);
+                    result = point_push_from_centre(&a->position, &pivot, 1, step);
                 }
             }
             a->speed += a->acceleration;

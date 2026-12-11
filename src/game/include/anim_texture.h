@@ -21,7 +21,7 @@
  * payloads. The views below declare the fields where that puts them.
  *
  * Port rule: preserve retail ABI and data assumptions (Endianness and
- * serialized data; see docs/override-changes.md); Decision 0008; Decision 0009.
+ * serialized data; see the development notes); Decision 0008; Decision 0009.
  */
 
 #ifndef SKIES_OVERRIDE_ANIM_TEXTURE_H

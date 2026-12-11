@@ -769,7 +769,7 @@ static f32 lbl_802E1130_800CE2B4[9] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f
  * bridge_ship_records keep their retail 0x20-byte layout (config/data_layouts.json), so the
  * four route names (+0x10) are guest addresses (guest.h), read through HOST(); the
  * decomp's `void *[4]` made the records 0x30 host bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * With a second route name, picks the script: 3 on routes 0x7A a, 0x7D a/b/d and 0x7F
@@ -852,7 +852,7 @@ void field_ship_bridge_script_start(void)
  * Departure from the decomp: the ship records bridge_ship_records keep their retail 0x20-byte layout
  * (config/data_layouts.json), so the first route name (+0x10) is a guest address
  * (guest.h); the decomp's `void *` there made the records 0x28 host bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Returns 1 when the record of slot script_byte_variables[6] has a first route name; ship_menu_reset_for_mode
@@ -1820,7 +1820,7 @@ f32 ship_forward_speed_step(Vec3f *output,
  * the records keep their retail layout. controller_stick_angle's result is the full int its
  * override returns (-1, -2 or the angle).
  * porting rules: "Assembly-owned replacement boundaries" (field_ship_steering_step); "ABI and data
- * assumptions to preserve now" (see docs/override-changes.md); Decision 0008 and Decision
+ * assumptions to preserve now"; Decision 0008 and Decision
  * 0009 (actor layout).
  *
  * m = controller_stick_magnitude(5, 0) and a = controller_stick_angle(5, 0); the turn (+0x0C) and +0x14 are
@@ -1959,15 +1959,15 @@ void field_ship_steering_step(void *object)
             fn_800CFDF0_turn(ship, s);
             break;
         case 3:
-            ((f32 (*)(Vec3f *, void *, void *, f32))ship_reverse_speed_step)(&v, ship, s, -magnitude);
+            ((f32 (*)(Vec3f *, void *, f32, void *))ship_reverse_speed_step)(&v, ship, -magnitude, s);
             break;
         case 4:
-            ((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, magnitude);
+            ((f32 (*)(Vec3f *, void *, f32, void *))ship_vertical_speed_step)(&v, ship, magnitude, s);
             ship->bank_6C = fn_800CFDF0_ease(0, ship->bank_6C);
             break;
         case 5:
             fn_800CFDF0_turn(ship, s);
-            ((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, magnitude);
+            ((f32 (*)(Vec3f *, void *, f32, void *))ship_vertical_speed_step)(&v, ship, magnitude, s);
             break;
         default:
             ship->angle_44 = fn_800CFDF0_ease(0, ship->angle_44);
@@ -1978,12 +1978,12 @@ void field_ship_steering_step(void *object)
 
     case 3:
         if (desired == 3) {
-            ((f32 (*)(Vec3f *, void *, void *, f32))ship_reverse_speed_step)(&v, ship, s, -magnitude);
+            ((f32 (*)(Vec3f *, void *, f32, void *))ship_reverse_speed_step)(&v, ship, -magnitude, s);
         } else {
             if (desired == 0) {
                 magnitude = 0.0f;
             }
-            if (((f32 (*)(Vec3f *, void *, void *, f32))ship_reverse_speed_step)(&v, ship, s, magnitude) == 0.0f) {
+            if (((f32 (*)(Vec3f *, void *, f32, void *))ship_reverse_speed_step)(&v, ship, magnitude, s) == 0.0f) {
                 s->mode_00 = 0;
             }
         }
@@ -1992,25 +1992,25 @@ void field_ship_steering_step(void *object)
     case 4:
         if (desired == 4) {
             ship->bank_6C = fn_800CFDF0_ease(0, ship->bank_6C);
-            ((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, 0.0f);
+            ((f32 (*)(Vec3f *, void *, f32, void *))ship_vertical_speed_step)(&v, ship, 0.0f, s);
         } else if (desired == 1 || desired == 3) {
             s->climb_10 = 0.0f;
             ship->bank_6C = fn_800CFDF0_ease(0, ship->bank_6C);
-            if (((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, magnitude) == 0.0f) {
+            if (((f32 (*)(Vec3f *, void *, f32, void *))ship_vertical_speed_step)(&v, ship, magnitude, s) == 0.0f) {
                 s->mode_00 = 0;
             }
         } else if (desired == 2) {
             fn_800CFDF0_turn(ship, s);
-            if (((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, 0.0f) == 0.0f) {
+            if (((f32 (*)(Vec3f *, void *, f32, void *))ship_vertical_speed_step)(&v, ship, 0.0f, s) == 0.0f) {
                 s->mode_00 = 2;
             }
         } else if (desired == 5) {
             fn_800CFDF0_turn(ship, s);
-            ((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, magnitude);
+            ((f32 (*)(Vec3f *, void *, f32, void *))ship_vertical_speed_step)(&v, ship, magnitude, s);
             s->mode_00 = 5;
         } else {
             ship->bank_6C = fn_800CFDF0_ease(0, ship->bank_6C);
-            if (((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, 0.0f) == 0.0f) {
+            if (((f32 (*)(Vec3f *, void *, f32, void *))ship_vertical_speed_step)(&v, ship, 0.0f, s) == 0.0f) {
                 s->mode_00 = 0;
             }
         }
@@ -2019,26 +2019,26 @@ void field_ship_steering_step(void *object)
     case 5:
         if (desired == 5) {
             fn_800CFDF0_turn(ship, s);
-            ((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, magnitude);
+            ((f32 (*)(Vec3f *, void *, f32, void *))ship_vertical_speed_step)(&v, ship, magnitude, s);
         } else if (desired == 1 || desired == 3) {
             s->climb_10 = 0.0f;
             ship->bank_6C = fn_800CFDF0_ease(0, ship->bank_6C);
             fn_800CFDF0_turn(ship, s);
-            if (((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, magnitude) == 0.0f) {
+            if (((f32 (*)(Vec3f *, void *, f32, void *))ship_vertical_speed_step)(&v, ship, magnitude, s) == 0.0f) {
                 s->mode_00 = 0;
             }
         } else if (desired == 2) {
             fn_800CFDF0_turn(ship, s);
-            if (((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, 0.0f) == 0.0f) {
+            if (((f32 (*)(Vec3f *, void *, f32, void *))ship_vertical_speed_step)(&v, ship, 0.0f, s) == 0.0f) {
                 s->mode_00 = 2;
             }
         } else if (desired == 4) {
             ship->bank_6C = fn_800CFDF0_ease(0, ship->bank_6C);
-            ((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, 0.0f);
+            ((f32 (*)(Vec3f *, void *, f32, void *))ship_vertical_speed_step)(&v, ship, 0.0f, s);
             s->mode_00 = 4;
         } else {
             ship->bank_6C = fn_800CFDF0_ease(0, ship->bank_6C);
-            if (((f32 (*)(Vec3f *, void *, void *, f32))ship_vertical_speed_step)(&v, ship, s, 0.0f) == 0.0f) {
+            if (((f32 (*)(Vec3f *, void *, f32, void *))ship_vertical_speed_step)(&v, ship, 0.0f, s) == 0.0f) {
                 s->mode_00 = 0;
             }
         }
@@ -2080,7 +2080,7 @@ void field_ship_steering_step(void *object)
  * Departure from the decomp: the actor (a 0x270-byte payload) keeps its retail layout, so its collision (+0x1B8)
  * and motion vector (+0x25C) slots hold guest addresses (guest.h), read through HOST().
  * The collision node keeps the decomp's view.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * With a collision volume: probes the ground below the actor (ground_floor_named_mesh, the volume
@@ -2172,7 +2172,7 @@ static f32 lbl_802E1130_800D0970[9] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f
  * at +0x38). bridge_ship_records keeps its retail 0x20-byte layout (config/data_layouts.json:
  * the route names are guest addresses); only the sound and variant at +0x08/+0x0A are
  * read here.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Returns at once unless the element has its resource and animation state; advances the
@@ -2314,7 +2314,7 @@ void field_ship_wind_sound(FieldShipWindSoundState *state, FieldShipWindSoundSou
  * offsets. The entries' host pointers go into the actor's slots with GUEST(); their
  * value words (record +0x1C list items, actor_entry_table_build) are guest addresses already and are
  * copied as they are, and +0x10's frame count is read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * For each active entry: type 0 plays its motion on the actor (route_object_draw_with_textures) and keeps
@@ -2427,7 +2427,7 @@ void actor_entry_table_draw(FieldActor *object) {
  * state *, s32}, where the decomp's retail-stride (0x2C) view put its fields at retail
  * offsets. The model
  * (entry +0x10 on the host) goes to hierarchy_level_set_rotation_y/hierarchy_level_set_rotation_x as a host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Eases the actor's bank (+0x4C) toward the table's target, then per entry: type 0
@@ -2516,7 +2516,7 @@ void actor_entry_table_update(ActorEntryTableUpdateObj *obj) {
  * header (task.h), so the task's actor is slot 0 at host +0x28, where the decomp read
  * eight bytes at raw +0x24 (a crash as the Little Jack sails out). The actor (a
  * 0x270-byte payload) keeps its retail layout, so its +0xC0 word stays in place.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header and actor layout).
  *
  * Copies the word at the target actor's +0xC0 into the task's actor's +0xC0 and
@@ -3090,7 +3090,7 @@ static f32 ship_initial_floor_samples[9] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
  * rotation words (+0x18, +0x20) are guest addresses, read through HOST().
  * The ship records bridge_ship_records keep their retail 0x20-byte layout
  * (config/data_layouts.json), so their route names (+0x10) are guest addresses too.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Resets the ship's position (unless player_ship_placed is 1) and takes the saved one when
@@ -3209,7 +3209,7 @@ s32 field_ship_actor_setup(FieldShipActorSetupTask *task) {
  * retail layout, so its selection slot (+0x1C4) holds a guest address (guest.h), and
  * +0x248, the sound handle the decomp declares `void *` (sound_request_stop_by_id takes a u32 id), is
  * a u32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Publishes the task and actor as player_task/player_actor, then runs the ship's

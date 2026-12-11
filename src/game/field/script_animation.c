@@ -1518,7 +1518,7 @@ void route_object_refresh_chain_word(s32 index, FieldActor *owner) {
  * +0xF0) hold guest addresses (guest.h); the
  * animation the caller passes (a record chunk entry in MEM1) is stored as its guest
  * address and read back through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -1576,7 +1576,7 @@ int actor_switch_animation(ActorSwitchAnimationItem *item, ActorSwitchAnimationS
  * +0xF0) hold guest addresses (guest.h); route_chain_list_word
  * returns the record chunk entry's guest address as a u32 (as its definition does), which
  * is stored and compared as it is and read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -1635,7 +1635,7 @@ s32 actor_route_animation_rate(s32 index, FieldActor *state, f32 value, f32 divi
  * +0xF0) hold guest addresses (guest.h); route_chain_list_word
  * returns the record chunk entry's guest address as a u32 (as its definition does), which
  * is stored and compared as it is and read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -1689,7 +1689,7 @@ s32 actor_route_animation(s32 index, FieldActor *state, f32 value) {
  * +0xF0) hold guest addresses (guest.h); route_chain_list_word
  * returns the record chunk entry's guest address as a u32 (as its definition does), which
  * is stored and compared as it is and read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -1834,7 +1834,7 @@ void actor_script_reset_finish(ActorScriptResetFinishInner *inner) {
  * resource slots (+0xEC, +0xF4) hold guest addresses: route_chain_list_word returns the record
  * chunk entry's guest address as a u32 (as its definition does), stored as it is.
  * The state's +0x20 is only addressed (a vector), so it is a u32 word.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -1973,7 +1973,7 @@ s32 keyed_path_sample_eased(KeyedPathSampleEasedState *state,
  * The ground query (ground_heights_below) is a 0x18-byte result that ground_floor_in_pool fills up to
  * +0x16 (selectors at +0x12, +0x14, +0x16); the decomp's local stopped at 0x14 bytes,
  * so the host stored selectors past it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -2083,7 +2083,7 @@ active_selector:
  * with host pointers (count, values, points, outputs), so they are allocated at their
  * host sizes; retail's 0x1C-byte state and 4- and 8-byte-per-entry tables held half the
  * host pointers, and the writes ran past the blocks.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Allocates the state for count + 1 points: the initial point, then each node's
  * position with its +0x18 value as an s32, two control-point outputs per segment, and
@@ -2181,7 +2181,7 @@ int script_cmd_set_model_pose(ScriptCmdSetModelPoseSelf *self, ScriptCmdSetModel
  * target's collision slot (+0x1B8, a ground_probe_state_new pool node) hold guest addresses
  * (guest.h), read through HOST(). The command's object (a heap block the script
  * handler fills) keeps the host view the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -2443,7 +2443,7 @@ s32 script_cmd_move_timed_path(ScriptCmdMoveTimedPathRoot *root, ScriptCmdMoveTi
  * (+0xE8/+0xEC, previous +0xF0/+0xF4) hold guest addresses (guest.h). route_chain_list_word
  * returns the record chunk entry's guest address as a u32 (as its definition does),
  * which is stored and compared as it is; animations are read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -2569,7 +2569,7 @@ s32 script_cmd_animate_eased(ScriptCmdMoveTimedPathRoot *root, ScriptCmdAnimateE
  * target's collision slot (+0x1B8, a ground_probe_state_new pool node) hold guest addresses
  * (guest.h), read through HOST(). The command's object (a heap block the script
  * handler fills) keeps the host view the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -2623,7 +2623,7 @@ s32 script_cmd_move_keyed_path(ScriptCmdMoveTimedPathRoot *root, ScriptCmdMoveKe
         owner->prior_rotation_110[1] = owner->rotation_044[1];
         owner->prior_rotation_110[2] = owner->rotation_044[2];
 
-        sample_index = ((s32 (*)(void *, s16, Vec3f *))keyed_path_sample)(track->resource_24, child->frame_01A,
+        sample_index = ((s32 (*)(void *, int, Vec3f *))keyed_path_sample)(track->resource_24, child->frame_01A,
                                    &owner->position_038);
         if (sample_index == -1) {
             owner->position_038.x =
@@ -2835,7 +2835,7 @@ s32 script_cmd_move_keyed_path(ScriptCmdMoveTimedPathRoot *root, ScriptCmdMoveKe
  * (+0xE8/+0xEC, previous +0xF0/+0xF4) hold guest addresses (guest.h). route_chain_list_word
  * returns the record chunk entry's guest address as a u32 (as its definition does),
  * which is stored and compared as it is; animations are read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -2942,7 +2942,7 @@ s32 script_cmd_animate(ScriptCmdAnimateRoot *root, ScriptCmdAnimateEvent *event)
  * bytes) keep their retail layout, so the state slot and the state's target (+0x08,
  * another actor) are guest addresses read through HOST(), and the target's rotation
  * words +0xC0..+0xC8, which the decomp declares `void *` but only clears, are u32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -2993,7 +2993,7 @@ s32 script_cmd_pose_link_end(ScriptCmdPoseLinkEndRoot *root, ScriptCmdPoseLinkEn
  * actor (a 0x270-byte payload) and its script state (actor +0x1D8, 0x320 bytes) keep
  * their retail layout, so the state slot and the state's target (+0x08, another actor)
  * are guest addresses, read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -3081,7 +3081,7 @@ s32 script_cmd_pose_link_start(ScriptCmdPoseLinkStartRoot *root, ScriptCmdPoseLi
  * the destination and every later field on the host, so the jump read a height of 0
  * and a destination of (0, 0, FLT_MAX), its arc's pow() of a negative base gave NaN,
  * and Vyse's rope slide in the opening (actor 3000) drew at a NaN position.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -3577,7 +3577,7 @@ s32 script_cmd_jump_arc(ScriptCmdMoveTimedPathRoot *root, Event *event)
  * returns the record chunk entry's guest address as a u32 (as its definition does),
  * which is stored and compared as it is. The command's object and its path (heap
  * blocks the script handler fills) keep the host views the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -3671,7 +3671,7 @@ s32 script_cmd_move_path_animating(ScriptCmdMoveTimedPathRoot *root, ScriptCmdMo
         owner->prior_rotation_110[0] = owner->rotation_044[0];
         owner->prior_rotation_110[1] = owner->rotation_044[1];
         owner->prior_rotation_110[2] = owner->rotation_044[2];
-        index = ((s32 (*)(ScriptCmdMovePathAnimatingPath *, s16, Vec3f *))keyed_path_sample)(track->path_24, child->frame_01A, &owner->position_038);
+        index = ((s32 (*)(ScriptCmdMovePathAnimatingPath *, int, Vec3f *))keyed_path_sample)(track->path_24, child->frame_01A, &owner->position_038);
         if (index == -1) {
             owner->position_038.x = track->samples_20[track->sample_count_1C - 1].position_00.x;
             if (1.1754944e-38f != track->samples_20[track->sample_count_1C - 1].position_00.y) {
@@ -3828,7 +3828,7 @@ s32 script_cmd_move_path_animating(ScriptCmdMoveTimedPathRoot *root, ScriptCmdMo
  * returns the record chunk entry's guest address as a u32 (as its definition does),
  * which is stored and compared as it is. The command's object and its path (heap
  * blocks the script handler fills) keep the host views the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -3921,7 +3921,7 @@ s32 script_cmd_move_path_sampled(ScriptCmdMoveTimedPathRoot *root, ScriptCmdMove
         owner->prior_rotation_110[0] = owner->rotation_044[0];
         owner->prior_rotation_110[1] = owner->rotation_044[1];
         owner->prior_rotation_110[2] = owner->rotation_044[2];
-        index = ((s32 (*)(ScriptCmdMovePathAnimatingPath *, s16, Vec3f *))keyed_path_sample)(track->path_24, child->frame_01A, &owner->position_038);
+        index = ((s32 (*)(ScriptCmdMovePathAnimatingPath *, int, Vec3f *))keyed_path_sample)(track->path_24, child->frame_01A, &owner->position_038);
         if (index == -1) {
             owner->position_038.x = track->samples_20[track->sample_count_1C - 1].position_00.x;
             if (1.1754944e-38f != track->samples_20[track->sample_count_1C - 1].position_00.y) {
@@ -4049,7 +4049,7 @@ s32 script_cmd_move_path_sampled(ScriptCmdMoveTimedPathRoot *root, ScriptCmdMove
  * declares, except that the curve entries keep their retail 0x30-byte stride, which
  * the handlers allocate and fill: the gate word at +0x2C, which the decomp declared a
  * pointer, is a 4-byte word only tested against zero.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -4417,7 +4417,7 @@ s32 script_cmd_move_curve_animating(ScriptCmdMoveCurveAnimatingSelf *self, Scrip
  * animation and resource slots (+0xE8/+0xEC, previous +0xF0/+0xF4) hold guest addresses
  * (guest.h). route_chain_list_word returns the record chunk entry's guest address as a u32 (as
  * its definition does), which is stored and compared as it is.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -4555,7 +4555,7 @@ s32 script_cmd_move_toward_animating(ScriptCmdMoveTowardAnimatingObject *object_
  * animation and resource slots (+0xE8/+0xEC, previous +0xF0/+0xF4) hold guest addresses
  * (guest.h). route_chain_list_word returns the record chunk entry's guest address as a u32 (as
  * its definition does), which is stored and compared as it is.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -4679,7 +4679,7 @@ s32 script_cmd_turn_animating(ScriptCmdMoveCurveAnimatingSelf *root_arg, ScriptC
  * (collision_list_from_tree) keeps its retail 0x34-byte header (collision_list_update_world's override), so its
  * position (+0x18) and rotation (+0x20) pointers are guest addresses, read through
  * HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Its 8- and 16-bit parameters are taken as int and narrowed on entry, as the PowerPC
@@ -4772,7 +4772,7 @@ s32 script_cmd_animate_volumes(ScriptCmdPoseLinkStartRoot *root, ScriptCmdAnimat
             owner->value_198 = 1;
             return 0;
         }
-        if (((s32 (*)(u16, ScriptCmdAnimateVolumesOwner *, f32))actor_route_animation)(owner->value_170, owner, scale) == 0) {
+        if (((s32 (*)(int, ScriptCmdAnimateVolumesOwner *, f32))actor_route_animation)(owner->value_170, owner, scale) == 0) {
             return 0;
         }
 
@@ -4853,7 +4853,7 @@ s32 script_cmd_animate_volumes(ScriptCmdPoseLinkStartRoot *root, ScriptCmdAnimat
  * (+0xE8/+0xEC, previous +0xF0/+0xF4) hold guest addresses (guest.h). route_chain_list_word
  * returns the record chunk entry's guest address as a u32 (as its definition does),
  * which is stored and compared as it is; animations are read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -4885,7 +4885,7 @@ s32 script_cmd_animate_to_end(ScriptCmdPoseLinkStartRoot *root, ScriptCmdAnimate
             owner->value_198 = 1;
             return 0;
         }
-        if (((s32 (*)(u16, ScriptCmdAnimateToEndOwner *, f32))actor_route_animation)(owner->value_170, owner, scale) == 0) {
+        if (((s32 (*)(int, ScriptCmdAnimateToEndOwner *, f32))actor_route_animation)(owner->value_170, owner, scale) == 0) {
             return 0;
         }
 
@@ -4954,7 +4954,7 @@ s32 script_cmd_animate_to_end(ScriptCmdPoseLinkStartRoot *root, ScriptCmdAnimate
  * (+0xE8/+0xEC, previous +0xF0/+0xF4) hold guest addresses (guest.h). route_chain_list_word
  * returns the record chunk entry's guest address as a u32 (as its definition does),
  * which is stored and compared as it is; animations are read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -5142,7 +5142,7 @@ fallback:
  * definition does), which is stored and compared as it is. The command's object and
  * its path (heap blocks the script handler fills) keep the host views the decomp
  * declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -5458,7 +5458,7 @@ s32 script_cmd_move_keyed_track(ScriptCmdMoveTimedPathRoot *root, ScriptCmdMoveK
  * host object spline_path_build and spline_path_build_twin build, {u32 count; u32 +0x04; values;
  * points; outputs}; the decomp declared +0x04 a pointer, which on the host put the
  * three tables 8 bytes past where the builders store them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Frees every point and both outputs of each segment, then the point, output and
  * value tables and the state itself.
@@ -5566,7 +5566,7 @@ s32 keyed_path_sample(KeyedPathSampleEasedState *state, s32 time,
  * with host pointers (count, values, points, outputs), so they are allocated at their
  * host sizes; retail's 0x1C-byte state and 4- and 8-byte-per-entry tables held half the
  * host pointers, and the writes ran past the blocks.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Allocates the state for count + 1 points: the initial point, then each node's
  * position, two control-point outputs per segment, and fits the spline

@@ -176,7 +176,7 @@ s32 actor_path_move_goal_and_motion(ActorPathMoveGoalAndMotionSelf *self, ActorP
  * (collision_list_update_world's override), so its position (+0x18) and rotation (+0x20) pointers are
  * guest addresses, read through HOST(). The command's object (a heap block the script
  * handler fills) keeps the host view the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 

@@ -141,6 +141,9 @@ static int console_start(void) {
 #endif
             };
             for (size_t i = 0; i < sizeof(fatal_signals) / sizeof(fatal_signals[0]); i++) {
+                if (fatal_signals[i] == SIGFPE && skies_divide_by_zero_installed()) {
+                    continue; /* src/host/divide.c handles it, and restores the default to crash */
+                }
                 signal(fatal_signals[i], console_crash);
             }
             atexit(console_flush_at_exit);
@@ -250,6 +253,8 @@ void skies_log_to_file_without_console(void) {
     /* Both appending, so the two streams' lines interleave instead of overwriting. */
     if (freopen(path, "a", stderr) != NULL) {
         freopen(path, "a", stdout);
+        /* What writes to the process's standard handles instead (crash_report.c). */
+        skies_crash_log_handles(path);
     }
 #endif
 }

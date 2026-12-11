@@ -707,7 +707,7 @@ void battle_stage_set_flag_4000000(int enable) {
  * node) is a guest address and its 8-byte work record is the host pointer at +0x50,
  * where the decomp's host pointer at +0x00 would move it to +0x58.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Mode 0 counts up to the work record's limit, mode 1 plays the colour pair at
  * +0x04 on the node every frame (chunk_edit_first_drawable_forward), and mode 3 (forced when there is no
@@ -754,7 +754,7 @@ void battle_stage_node_colour_animation_task(BattleStageNodeColourAnimationTaskS
  * chunk_edit_copy_vertex_positions, chunk_edit_wave_vertices) holds its distance and point tables (+0x20, +0x2C) as
  * guest addresses, which the decomp's host pointers would move.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Mode 0 waits the work record's delay, then records the node's +0x04 word; mode 1
  * builds the path's distance and point tables (chunk_edit_measure_vertex_distances, chunk_edit_copy_vertex_positions); mode 2
@@ -846,7 +846,7 @@ void battle_state_set_bit_800(int unused, u32 *state) {
  * pointers that would move it to +0x58. The model node battle_object_operation_return_one finds keeps its
  * retail layout (flags, model word, position at +0x08).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * On the first frame sets the work scale to 0.0f. Then moves the motion
  * value by the stage state's step (battle_stage_state) while flag 0x80000000 (clamped at
@@ -944,7 +944,7 @@ void battle_stage_backdrop_motion(BattleStageBackdropMotionState *state) {
  * and its work record is the host pointer at +0x50, where the decomp declares host
  * pointers that would move it to +0x58.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * On the first frame zeroes the work scale. Then reads the pad (draw_context_init_default) and
  * moves the motion value by the stage state's second step (battle_stage_state) while flag
@@ -1015,7 +1015,7 @@ void battle_stage_foreground_motion(BattleStageBackdropMotionState *state) {
  * retail 0x58, with the 0x54-byte stage extra (retail layout) as the host pointer
  * at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Looks up the stage record's chunk item in the entry's model file (battle_model_record_first_chunk_item),
  * creates a task with the callback for the record's kind (battle_task_kind_callback) and an
@@ -1879,7 +1879,7 @@ int battle_slot_readiness_filter(int index, int mode) {
  * guest address of a retail function, so it is tested as a u32 and installed into the
  * task through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * State 0 waits for the piece's motion 0x16 (battle_slot_readiness_filter), restarts its idle motion
  * and moves to state 1; state 1 waits for motion 0 and, when the piece has a queued
@@ -1923,7 +1923,7 @@ void battle_piece_task_wait_then_callback(BattlePieceTaskWaitThenCallbackObject 
  * address of a retail function, so it is tested as a u32 and installed into the task
  * through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * When the piece has a queued callback (+0x10), switches the task to battle_piece_task_wait_then_callback in
  * state 0 and, once motion 0x16 is reached, picks the slot's target cell (battle_board_collect_candidates
@@ -1977,7 +1977,7 @@ int battle_piece_task_start_command(BattlePieceTaskStartCommandObject *object)
  * +0x24. The task's callback (+0x00, a host function pointer) and state (+0x19) are
  * where the decomp writes them.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * In battle modes 3, 5, 6 or with lbl_80347348 == 1: clears the piece's bit in
  * battle_turn_wait_bits, switches its task to battle_piece_task_start_command in state 0, clears the piece's +0x50
@@ -2014,7 +2014,7 @@ s32 battle_piece_task_interrupt(u8 *object) {
  * (battle_piece.h): its next-callback word +0x10 holds the guest address of a retail
  * function, so it is tested as a u32 and installed into the task through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * When the piece has a queued callback (+0x10), switches the task to battle_piece_task_wait_then_callback in
  * state 0 and, once motion 0x16 is reached, picks the slot's target cell
@@ -2866,7 +2866,7 @@ s16 battle_action_begin_on_target(int target_wide, int source_wide)
     state->result_3C = value;
     if (value != 0) {
         if (battle_members[target]->hp > value) {
-            return ((s16 (*)(int, int, s32))battle_roll_cross_side_status)(source, target, value);
+            return (s16)((s8 (*)(int, int, s32))battle_roll_cross_side_status)(source, target, value);
         } else if (!skies_easy_battles_holds(target)) {
             /* skies: --easy-battles holds the party up, so no hit knocks a party member
              * out (src/features/cheats/easy_battles.c). */
@@ -2980,7 +2980,7 @@ s32 battle_slot_command_resource_byte(int index_wide) { s16 index = (s16)index_w
  * enemy's new slot never reached the caller's slot record, CALL CHARA attached the new
  * enemy's character to slot 0, and the battle waited forever on the called enemy's first
  * action (the development notes, "A void function's r3").
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * battle_current_slot_command_resource_byte_discard: the acting slot's command resource byte.
  *
@@ -3059,7 +3059,7 @@ void battle_slot_apply_command_to_target(int index_wide) { s16 index = (s16)inde
  * piece until some later byte happens to be 0xFF. Every such step counts when the
  * first delta is not 0, so stopping at the piece's end gives retail's answer.
  * Port rule: preserve retail ABI and data assumptions; "Retail bugs the port
- * must handle" (see docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * must handle"; Decision 0009 (task header); Decision 0010.
  *
  * Counts the piece's path steps (+0x17/+0x18 pairs up to a -1 at +0x19) that differ
  * from its cell (+0x0C/+0x0D); returns count >= 2.
@@ -3474,7 +3474,7 @@ void battle_board_record_formation_cell(int x_wide, int y_wide, u8 *grid, s32 fi
  * guest address, read through HOST(), and the cell bytes after it stay at retail
  * +0x0C/+0x0D.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * Copies the board grid into the piece's work grid (+0x53), marks the piece's own
  * footprint (and, in mode 4, its home cells), then scores the cells around the other
@@ -3620,7 +3620,7 @@ s32 battle_piece_can_reach(s32 index, s32 otherIndex)
  * (+0x08) is a guest address, read through HOST(), and the cell bytes after it stay
  * at retail +0x0C/+0x0D.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * Checks whether the piece's ship footprint (width x height cells of the 11-wide
  * board grid) can be placed with its top-left corner at (column, row): every cell
@@ -3703,7 +3703,7 @@ s32 battle_board_ship_footprint_fits(BattleBoardShipFootprintFitsContext *contex
  * guest address, read through HOST(), and the cell bytes after it stay at retail
  * +0x0C/+0x0D.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * Tries the cells around the other piece (left, right, above, below) for one where
  * this piece's footprint fits (battle_board_ship_footprint_fits).
@@ -3779,7 +3779,7 @@ s32 battle_board_find_adjacent_cell(s32 index, s32 otherIndex)
  * guest address, read through HOST(), and the cell bytes after it stay at retail
  * +0x0C/+0x0D.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * Scans the ring of grid cells around the piece's footprint for the other piece's
  * marker (0x50 + other); returns 1 when found.

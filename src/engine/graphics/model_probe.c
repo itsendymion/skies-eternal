@@ -242,7 +242,7 @@ s32 triangle_contains_xz(PointXZ *query, Vec3f *a, Vec3f *b, Vec3f *c);
  * Departure from the decomp: the model file keeps its retail layout (model_load_relocate_mld,
  * model_data.h): a node's mesh, child and sibling are guest addresses
  * (model_file_relocate_block_tree), read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Applies the node's transform; when the node's selector is the caller's
@@ -295,7 +295,7 @@ s32 model_probe_map_point(Vec3f *output, Vec3f *input,
  * Departure from the decomp: the model file keeps its retail layout (model_load_relocate_mld, model_data.h): a
  * node's mesh, child and sibling are guest addresses (model_file_relocate_block_tree), read with
  * HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Applies the node's transform and stores the current matrix in its mesh at +0x18
@@ -495,7 +495,7 @@ s32 triangle_contains_point_from_above(const Vec3f *query, const Vec3f *a, const
  * Departure from the decomp: the model file keeps its retail layout (model_load_relocate_mld, model_data.h): a node's
  * mesh, child and sibling and a mesh's vertices are guest addresses (model_file_relocate_block_tree),
  * read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Applies the node's transform; when its mesh has strips and the segment comes
@@ -712,7 +712,7 @@ s32 model_probe_segment(Vec3f *point_out, const Vec3f *segment, SceneNode *node,
  * Departure from the decomp: the model file keeps its retail layout (model_load_relocate_mld,
  * model_data.h): a node's mesh, child and sibling and a mesh's vertices are guest
  * addresses (model_file_relocate_block_tree), read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * As model_probe_triangle_under, but a triangle only counts when the point is not below its plane
@@ -823,7 +823,7 @@ s32 model_probe_triangle_at_or_below(Vec3f *input, CollisionNode *node, Triangle
  * Departure from the decomp: the model file keeps its retail layout (model_load_relocate_mld,
  * model_data.h): a node's mesh, child and sibling and a mesh's vertices are guest
  * addresses (model_file_relocate_block_tree), read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Applies the node's transform; when its mesh has strips and the transformed point
@@ -928,7 +928,7 @@ s32 model_probe_triangle_under(Vec3f *input, CollisionNode *node, TriangleHit *h
  * Departure from the decomp: the model file keeps its retail layout (model_load_relocate_mld, model_data.h): a
  * grid's meshes and cells, a mesh's vertices and corners and a cell's references
  * are guest addresses (model_file_relocate_packed_tables), read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Finds the grid cell under the point and, of the referenced triangles containing
@@ -1072,7 +1072,7 @@ done:
  * Departure from the decomp: the model file keeps its retail layout (model_load_relocate_mld,
  * model_data.h): a grid's meshes and cells, a mesh's vertices and corners and a
  * cell's references are guest addresses (model_file_relocate_packed_tables), read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Finds the grid cell under the point (in the current matrix's space) and the first
@@ -1184,7 +1184,7 @@ s32 ground_grid_triangle_at_or_below(Vec3f *position, GroundGrid *grid, GroundHi
  * Departure from the decomp: the model file keeps its retail layout (model_load_relocate_mld, model_data.h): a
  * grid's meshes and cells, a mesh's vertices and corners and a cell's references
  * are guest addresses (model_file_relocate_packed_tables), read with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Finds the grid cell under the point and the first referenced triangle containing

@@ -28,8 +28,9 @@ std::vector<Option> make_options() {
                "Your own copy of Skies of Arcadia Legends (USA): .iso, .gcm, .rvz or .ciso. No disc, no voyage.",
                "--disc", {}, "", {"--disc"}, false, nullptr});
   o.push_back({"font", kSetup, Kind::File, "System font",
-               "The GameCube's Western font, font_western.bin, which Dolphin keeps in its GC folder. "
-               "It lives in the console, not on the disc.",
+               "The GameCube's own Western font, font_western.bin, which Dolphin keeps in its GC folder. "
+               "It lives in the console, not on the disc. Optional: without it the game uses a free "
+               "look-alike built in, and the game's own font draws almost everything anyway.",
                "--font", {}, "", {"--font"}, false, nullptr});
   o.push_back({kShowEveryTime, kSetup, Kind::Toggle, "Open this launcher every time",
                "Off: the game sails straight to the title with these settings. Hold Shift, or a "
@@ -42,6 +43,15 @@ std::vector<Option> make_options() {
                "Fills a wide window: more sky at the sides, and the gauges and menu panels out at the "
                "edges where the console had them. The sky was always wider than 4:3.",
                "--widescreen", {}, g_handheld ? "on" : "off", {"--widescreen"}, false, nullptr});
+#ifndef __ANDROID__
+  /* Full screen is SDL's borderless kind, the desktop's own resolution; F11 switches
+   * during play (src/host/vi.c). A handheld starts full screen. */
+  o.push_back({"display", kGraphics, Kind::Choice, "Window or full screen",
+               "Full screen covers the whole display without a border, at the display's own resolution, "
+               "so switching away is instant. F11 swaps between the two while you play.",
+               nullptr, {{"window", "Window", "--windowed"}, {"fullscreen", "Full screen (borderless)", "--fullscreen"}},
+               g_handheld ? "fullscreen" : "window", {"--fullscreen", "--windowed"}, false, nullptr});
+#endif
   o.push_back({"hud_aspect", kGraphics, Kind::Choice, "Gauges and panels reach",
                "How far out the gauges and menu panels go on a wide screen. On an ultrawide, 21:9 keeps "
                "them within sight of the middle; the sky still fills it all.",
@@ -77,6 +87,18 @@ std::vector<Option> make_options() {
                {{"off", "Off", ""}, {"on", "Storybook", "--cel-shade"}, {"lines", "Ink only", "--cel-shade=lines"},
                 {"bands", "Bands only", "--cel-shade=bands"}},
                "off", {"--cel-shade"}, true, nullptr});
+  o.push_back({"psx", kGraphics, Kind::Choice, "PlayStation look",
+               "Skies as a 1999 PlayStation game: 240 lines, dithered colour and crunchy textures. "
+               "Wobbly adds the console's jittering polygons and swimming textures. Menus and text "
+               "stay sharp.",
+               nullptr,
+               {{"off", "Off", ""}, {"on", "Wobbly", "--psx"}, {"steady", "Steady", "--psx=steady"}},
+               "off", {"--psx"}, true, nullptr});
+  o.push_back({"valkyria", kGraphics, Kind::Toggle, "Valkyria",
+               "The world as a coloured sketch on paper: soft painted colour, pencil lines, hatching in "
+               "the shadows and a paper border, after Valkyria Chronicles (where Vyse and Aika once "
+               "turned up).",
+               "--valkyria", {}, "off", {"--valkyria"}, true, nullptr});
   o.push_back({"bump_map", kGraphics, Kind::Choice, "Relief",
                "Panels, rivets and grooves painted into the textures catch the light as if they stood out.",
                nullptr,

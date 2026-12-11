@@ -93,7 +93,7 @@ void *model_chunk_vertex_data_offset(int token, u8 *base) {
  * becomes a guest address (guest.h) instead of `base + *target`; model_data.h has put
  * the chunk length, the stream length and every word the stream names into host
  * byte order.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; plan section 5.3.
  *
  * The body starts at chunk + 8; the "POF0" section follows it (body + the length at
@@ -195,7 +195,7 @@ void *model_chunk_skip_known_header(ModelChunkSkipKnownHeaderObject *object) {
  * address (decision 0009), so the handle is a u32 slot read with HOST(); the decomp's
  * `void **` read 8 bytes from it. A recognised chunk tag moves the handle to the
  * chunk's body (+8), still a guest address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * A null handle stays null and returns 0. A positive first word found in the

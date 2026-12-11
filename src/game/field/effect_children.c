@@ -2496,7 +2496,7 @@ void encounter_files_load(void);
  * child slot list keep the views the decomp's units declare; the slot list's count is
  * read where its allocator family (slot_list_allocate, slot_list_insert) keeps it on the host,
  * after the 8-byte slots pointer, not at retail +0x04.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Flag 0x20 forces state 0xFF. State 0 waits (state 4) until the record's parameter
@@ -2930,7 +2930,7 @@ void putmodel_ex_draw_afterimages(PutmodelExDrawAfterimagesOwner *owner, Putmode
             /* skies: names the afterimage being drawn, so --fps can tell the intro logo's copies apart
              * (src/features/logo/intro_logo.cpp). */
             skies_intro_logo_afterimage(current, &current->value_00.x, current->value_30);
-            ((void (*)(PutmodelExDrawAfterimagesOwner *, s16, u32))effect_object_draw_offset)(owner, current->value_2c,
+            ((void (*)(PutmodelExDrawAfterimagesOwner *, int, u32))effect_object_draw_offset)(owner, current->value_2c,
                         ((PutmodelExAdvanceClockResource *)skies_host_address(owner->resource_100))->value_04);
             skies_intro_logo_afterimage(0, 0, 0.0f);
             next = current->next_34;
@@ -3040,7 +3040,7 @@ void putmodel_ex_draw_sprite_afterimages(PutmodelExDrawSpriteAfterimagesOwner *o
  * putmodel_ex_draw_afterimages), whose host pointer `next_34` sits at host +0x38: a node is allocated
  * at that view's host size (0x40) instead of retail's 0x38, as putmodel_ex_draw_sprite already
  * does with sizeof.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Applies the context's billboard mode (camera_angles_copy_masked), builds the model matrix from
@@ -3139,7 +3139,7 @@ void putmodel_ex_draw_model(PutmodelExDrawModelOwner *owner, PutmodelExDrawModel
  * the decomp passed to pair_table_first_word as a u32, is a guest address, read through HOST().
  * The trail nodes keep the decomp's view (host pointer `next_34` at host +0x38,
  * allocated at the view's size).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Scrolls the sprite's texture offsets (wrapping at +-0xFF), applies the context's
@@ -3277,7 +3277,7 @@ void putmodel_ex_draw_sprite(PutmodelExDrawSpriteOwner *owner, PutmodelExDrawSpr
  * context keeps its retail layout (see putmodel_ex_fill_pose), so its frame table (+0x08) is a
  * guest address, read through HOST(), and the members after it are back at their
  * retail offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Refreshes the context's input and rotation from the actor on the first or looping
@@ -3457,7 +3457,7 @@ void putmodel_ex_step_pose(BAC_Owner *owner, BAC_Frame *frame)
  * pose context keeps its retail layout (see putmodel_ex_fill_pose), so its frame table (+0x08)
  * is a guest address, read through HOST(). The task header is the host SkiesTask
  * (task.h), which the decomp's view (object in slot 0, host +0x28) already matches.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Picks the draw state from context flag 0x800, clears the context's done/loop/trail
@@ -3529,7 +3529,7 @@ void putmodel_ex_restart_pose(PutmodelExRestartPoseOwner *owner, PutmodelExResta
  * putmodel_ex_draw_model/putmodel_ex_restart_pose): its frame table (+0x08) is a guest address. effect_parameter_address
  * returns the table's host address (the parameter list's word 0x3B onwards), which the
  * decomp stored through an s32; it is stored with GUEST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Clears the context flags, places the owner (effect_object_param_flags), marks an idle context
@@ -3849,7 +3849,7 @@ void putmodel_ex_setup(PutmodelExSetupTask *task, FieldActor *owner) {
  * the decomp's view (host pointer `next_34` at host +0x38). The task header is the
  * host SkiesTask (task.h), which the decomp's view (owner in slot 0, host +0x28)
  * already matches.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Entry 108 of the named handler table lbl_802E2888: states 0/1/2 delegate to
@@ -3968,7 +3968,7 @@ done:
  * (+0x10) are guest addresses read with HOST(); the decomp read 8 bytes at each. The
  * texture list word (+0x100) is copied to the input's +0x8C as the guest address it
  * is.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009.
  *
  * Copies the texture list word, the colour bytes (parameters +0x54..+0x5C, with a
@@ -4015,7 +4015,7 @@ void snapshot_fill_draw_input(SourceObject *source, DestinationState *destinatio
  * after +0xE4; they are back at their retail offsets. The 0x124-byte snapshot (the
  * child's +0x260, a copy of the parent's pose context, see putmodel_ex_fill_pose) keeps its
  * retail layout, so its frame table (+0x08) is a guest address, read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Takes the snapshot's input and rotation from the parent unless the input mode is
@@ -4230,7 +4230,7 @@ void snapshot_child_step_motion(SnapshotChildStepMotionBAC_Owner *owner, Snapsho
  * (task.h): the decomp's `u8 pad_0C[0xC]` after the 8-byte parent pointer put the
  * flags at host +0x1C; the pad is 8 bytes, keeping flags, state and kind at their
  * retail +0x18..+0x1B, the depth at +0x20 and the actor in slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 inherits the parent's texture list and draw flags, then (with 6 = restart)
@@ -4680,7 +4680,7 @@ void snapshot_effect_state_from_settings(SnapshotEffectStateFromSettingsSource *
  * (GUEST(effect_parameter_address(...))). pair_table_second_word returns the frame entry's word through a
  * `void *`; its low 32 bits plus one are the snapshot's +0x10 word, as in child_particle_task_culled.
  * The parameter word +0x6C is tested as the 4-byte word it is.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009.
  *
  * Without an actor or a snapshot does nothing. Otherwise sets snapshot flag 2 from
@@ -4745,7 +4745,7 @@ void snapshot_child_prime(SkiesTask *source, Fn800BD904State *state) {
  * (retail +0x0C) sits at host +0x10..+0x18, so the decomp's `u8 pad10[8]` after it put
  * the flags at host +0x20; without the pad the flags, state and kind stay at
  * +0x18..+0x1B and the actor in slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Publishes the actor id 0x4E17/0x7562 (else 0) to snapshot_special_actor_id; task flag 0x20 or
@@ -4926,7 +4926,7 @@ void snapshot_effect_task(SnapshotEffectTaskTask *task)
  * retail offsets. The particle's 0x80-byte state (burst_emitter_task, child_particle_task) has no
  * pointers: its +0x34, which the decomp declared `void *` and passed to pair_table_first_word as
  * the frame index, is the particle's s32 frame (child_particle_task `frame`).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Saves the object's raw z word (+0x4C), computes `offset = z + state->scale_38 *
@@ -5127,7 +5127,7 @@ done:
  * record's parameter list (+0x10, model_data.h), read through HOST(). The input word
  * (parameter list +0x4C) is a 32-bit word, which the decomp declared `void *` (it read
  * 8 bytes).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Returns 1 when the input word (+0x1C8 -> +0x10 -> +0x4C) or the model +0xE4 is 0,
@@ -5264,7 +5264,7 @@ s32 point_push_from_centre(Vec3f *point, Vec3f *center, s32 planar, f32 distance
  * 8-byte parent pointer put the flags at host +0x1C; the pad is 8 bytes, keeping
  * flags, state and kind at their retail +0x18..+0x1B and the object in slot 0 at host
  * +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Task flag 0x20 forces state 255; parent flag 0x40 turns state 3 into 5 and anything
@@ -5578,7 +5578,7 @@ void ship_particle_state_copy_jittered(ShipParticleStateCopyJitteredSource *sour
  * its frame table (+0x2C, an address inside the parameter list) and texture list
  * (+0x5C, the draw input's texture word, copied from the actor's +0x100 slot) are
  * guest addresses. The entry table and slot list keep the decomp's views.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Frees the old entry table, initialises the render state and colour (draw_context_init_default,
@@ -5871,7 +5871,7 @@ void ring_emitter_entries_init(FieldActor *object)
  * 8-byte link (retail +0x0C) sits at host +0x10..+0x18, so the decomp's `u8 pad_10[8]`
  * after it put the flags at host +0x20; without the pad the flags, state and kind stay
  * at +0x18..+0x1B, the depth at +0x20 and the owner in slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 waits in state 4 for input frame 0x37, then creates the script state and
@@ -6363,7 +6363,7 @@ void light_track_resource_build(LightTrackResourceBuildOwner *owner) {
  * read through HOST(); the context record's parameter list (+0x10) is a guest address
  * too. The list's words +0x38..+0x40 and the object's +0xC0/+0xC4/+0xC8, which the
  * decomp declares `void *` but only copies or clears, are u32 (the offset rotation).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Clears the track state (+0x1FA..+0x1FC), frees the old track, rebuilds it
@@ -7195,7 +7195,7 @@ s32 encounter_scheduler_step(void) {
  * than the converted file holds after encounter_data (battle_data.h): retail copies
  * 0x2000 bytes whatever the file's length, reading past the heap block (the .enp
  * files are 0x7A0..0x1C18 bytes).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (battle data).
  *
  * When the loader table is active (encounter_scheduler_state), releases each owned entry and
@@ -7265,7 +7265,7 @@ void encounter_files_release(void) {
  * matched, and encounter_pick_entry then read the missing table at address 0 when the world
  * map opened. The route is passed explicitly.
  * Port rule: preserve retail ABI and data assumptions and "Retail bugs the port
- * must handle" (see docs/override-changes.md); Decision 0010 (battle data).
+ * must handle"; Decision 0010 (battle data).
  *
  * Clears the four file globals and builds the two paths from the map's route number
  * and letter ("%sa%03d%c.ect", "%sa%03d%c_ep.enp"; on route 0x63 "%sa%03da.ect" and

@@ -1118,7 +1118,7 @@ extern void effect_draw_polygon_2d(EffectQuadDrawFullscreenInput *input, s32 cou
 extern void effect_draw_textured_strip(void *resource, s32 index, EffectQuadDrawInputRecord *records, s32 count, s32 flag, void *arg5);
 extern f32 screen_depth_map_range(f32 value);
 extern void debug_print_compiled_out(char *format, ...);
-extern void viewport_unproject_point(f32 x, f32 y, f32 z, f32 *out);
+extern void viewport_unproject_point(f32 *out, f32 x, f32 y, f32 z);
 extern void matrix_stack_pop(void *matrix);
 extern void matrix_stack_push(const void *);
 extern void *words_copy_block(u8 *destination, u8 *source, u32 count);
@@ -1126,8 +1126,8 @@ extern void arena_free_list0(void *);
 extern void arena_free_list0_clone(void *allocation);
 extern void *arena_allocate_counted_list0(unsigned int,unsigned int);
 extern void *arena_allocate_list0(u32 size);
-extern void model_draw_with_staged_command(u16 flags, u32 handle);
-extern void model_draw_with_motions(s32 flags, u32 handle, void *resource, void *value, f32 frame);
+extern void model_draw_with_staged_command(int flags, u32 handle);
+extern void model_draw_with_motions(s32 flags, u32 handle, f32 frame, void *resource, void *value);
 extern u32 motion_sample_first_node(Anim *, Vec3f *, Angles *, Vec3f *, float);
 extern void script_task_destruct(s32 index);
 extern void direction_to_rotation();
@@ -1242,7 +1242,7 @@ EffectManagerCopyTask *effect_manager_copy(int source_wide, int target_wide);
  * (+0xE8) slots hold guest addresses (guest.h); so do the record's +0x1C chunk list
  * and its items (model_data.h). The chosen item's guest address is stored as it is and
  * read back through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Selects entry `index` of the context's +0x1C list; when present clears the update
@@ -1310,7 +1310,7 @@ void effect_motion_start(Fn8009D6C0Owner *owner, s32 index, f32 value) {
  * its context record slot (+0x1C8) holds the context's guest address (guest.h), and
  * the context record (the field record's shape) gets the task's guest address in its
  * task slot (+0x38).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Allocates a 0x270-byte child task under `owner` (task_create_payload_after_parent), takes it out of the
@@ -1459,7 +1459,7 @@ void effect_object_draw_context_push(EffectObjectDrawContextPushArg* arg0) {
  * +0xEC word as a u32. The texture list keeps its retail layout {entries, count}, so
  * the one-entry-offset list built on the stack for render_texture_select_list holds the entries'
  * guest address plus the offset.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * While the script keeps the object busy or it is hidden (+0x1C above the threshold),
@@ -1551,8 +1551,8 @@ render:
 
     if (object->resource_0E8 != 0) {
         model_draw_with_motions(object->flags_176, object->handle_0E4,
-                    HOST(object->resource_0E8), HOST(object->value_0EC),
-                    object->frame_18C);
+                    object->frame_18C, HOST(object->resource_0E8),
+                    HOST(object->value_0EC));
         advance_frame(object);
     } else {
         model_draw_with_staged_command(object->flags_176, object->handle_0E4);
@@ -1571,7 +1571,7 @@ render:
  * the record's parameter list (+0x10, model_data.h). The two parameter words tested at
  * +0x44 and +0x48 are u32 words, not pointers: the decomp's `void *` made the stride
  * of its 0x48-byte view 0x50 on the host, so the second test read +0x50.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Clears +0x23A, then sets bit 1 when parameter word 16 (+0x44) is nonzero and bit 4
@@ -1653,7 +1653,7 @@ void effect_attach_record_apply(FieldActor *owner, EffectAttachRecordApplyRecord
  * its vertex list word (+0x00) is a guest address (the POF0 relocation model_chunk_apply_pof0
  * stores it so), read through HOST(); the vertex chunk itself is in host order
  * (src/formats/model_data.c).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Transforms each vertex of the first chunk, scaled per axis on the axes `axes`
@@ -1730,7 +1730,7 @@ float chunk_model_extent(s32 axes, void *matrix, Resource *resource, Vec3f *scal
  * Departure from the decomp: the objects are model file data at their retail 0x34-byte layout,
  * so the model word (+0x04) and the child and sibling links (+0x2C, +0x30) hold guest
  * addresses (the POF0 relocation model_chunk_apply_pof0 stores them so), read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * For each object, two levels unrolled as retail does, builds its local matrix from
@@ -1851,7 +1851,7 @@ f32 model_extent_scaled(void *owner, void *root, const Vec3f *scale) {
  * Whole-function asm in the decomp, written from its C reference: u8sat(v *
  * 255). Retail converts through the GQR2 u8 fast cast (psq_st/psq_l), which truncates
  * toward zero and saturates to 0..255 on a store and is exact on a load.
- * porting rules: "Assembly-owned replacement boundaries" (see docs/override-changes.md).
+ * porting rules: "Assembly-owned replacement boundaries".
  */
 
 static inline u8 u8sat(f32 value)
@@ -1876,7 +1876,7 @@ u8 unit_float_to_alpha(f32 value)
  * Whole-function asm in the decomp, written from its C reference: (f32)b *
  * (1 / 255). Retail loads the byte through the GQR2 u8 fast cast (psq_l), an exact
  * conversion. porting rules: "Assembly-owned replacement boundaries" (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Its 8- and 16-bit parameters are taken as int and narrowed on entry, as the PowerPC
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
@@ -1894,7 +1894,7 @@ f32 alpha_to_unit_float(int value_wide)
  * Whole-function asm in the decomp, written from its C reference: u8sat((1
  * + v) * 255). Retail converts through the GQR2 u8 fast cast (psq_st/psq_l), which
  * truncates toward zero and saturates to 0..255 on a store and is exact on a load.
- * porting rules: "Assembly-owned replacement boundaries" (see docs/override-changes.md).
+ * porting rules: "Assembly-owned replacement boundaries".
  */
 
 u8 negative_float_to_alpha(f32 value)
@@ -1963,7 +1963,7 @@ u8 *slot_list_find_finished(u8 ***root, int count) {
  * the link back to the previous particle or the parent (+0x0C, host link_10) are
  * host pointers at their host offsets; the kind byte (+0x1B) and the remaining-time
  * float (+0x20) keep their offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * For each particle with a callback: one whose remaining time is below lbl_80348D70
@@ -2010,7 +2010,7 @@ void effect_particles_run(SkiesTask *first) {
  * Departure from the decomp: the header is the
  * host SkiesTask (task.h), whose callback is a host pointer; the decomp cleared only
  * the first 4 of its 8 bytes, which left the scheduler a half pointer to call.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * The last step of the effect tasks' 0xFF cleanup.
@@ -2029,7 +2029,7 @@ void effect_task_clear_callback(SkiesTask *task) {
  * host link_10) are host pointers at their host offsets, and the state (+0x19) and
  * kind (+0x1B) bytes keep theirs. The decomp's retail-offset view read the links at
  * the wrong places.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * For each of the first `count` slots holding a child: sets its state to 0xFF and runs
@@ -2083,7 +2083,7 @@ void slot_list_release_children(SlotList* list, int count) {
  * host link_10) are host pointers at their host offsets, and the state (+0x19) and
  * kind (+0x1B) bytes keep theirs. The decomp's retail-offset view read the links at
  * the wrong places.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * For each of the first `count` slots holding a child: sets its state to 0xFF and runs
@@ -2200,7 +2200,7 @@ s32 slot_list_insert(SlotListInsertSlotList *list, SlotListInsertResource *resou
  * it (slot_list_find_finished, slot_list_release_children, slot_list_free, slot_list_clear_slot, slot_list_insert, countdown_child_emitter_task),
  * so its header and slots take their host sizes; retail's `count * 4 + 8` bytes held
  * half the host slots.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Allocates the list from arena 1 and points its slots after the header; logs
  * lbl_802B0F0C when the allocation fails. Returns an uninitialised value when
@@ -2292,7 +2292,7 @@ void effect_blend_mode_apply(EffectBlendModeApplyRecord *arg0, s32 arg1, u8 *arg
  * layout, so the child and sibling links (+0x2C, +0x30) hold guest addresses (the
  * POF0 relocation model_chunk_apply_pof0 stores them so), read through HOST(); the caller's
  * output record holds host pointers, which the decomp passed through u32 words.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Pre-order, accumulating each object's transform (sampled from the current motion
@@ -2416,7 +2416,7 @@ NinjaTreeFindNthNode *ninja_tree_find_nth(NinjaTreeFindNthNode *arg0, void *arg1
  * HOST(); the caller's output record holds host pointers, which the decomp passed
  * through u32 words; the material word is recovered from the converter's 16-bit host
  * order (see SWAP_U32), as in ninja_tree_find_material_key.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Walks the tree as ninja_tree_find_nth does; the object whose first material chunk (types
@@ -2606,7 +2606,7 @@ NinjaTreeFindMarkerColourNode *ninja_tree_find_marker_colour(NinjaTreeFindMarker
  * channels, u16 flags}, where the decomp's `void *` moved the counts by four bytes.
  * Tasks keep the host header (task.h): a task's object (slot 0) is the host pointer
  * at +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * See the comment below the includes.
@@ -3047,7 +3047,7 @@ void *actor_node_pose_sample_at(ActorNodePoseSampleAtObject *object, s32 mode, f
  * the next call even when the resource has been freed (the field's tasks, during
  * Antonio's battle; Dolphin read 0 there, from reused memory). The test is skipped
  * while the count is 0, which re-resolves the cache anyway.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Retail bugs the port must handle"; Decision 0008 and Decision 0009 (task header
  * and actor layout).
  *
@@ -3508,7 +3508,7 @@ void effect_emitter_pose_resolve(EffectEmitterPoseResolveRecord *state, void *ma
  * (+0x04) and target (+0x08), read through HOST(); the decomp's 8-byte state pointer
  * put the transformed/source vectors at host +0x210/+0x250. The state's task has the
  * host header (task.h), so its object (retail +0x24) is slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * With a script state that has a task, uses the script target while a script runs
@@ -4041,7 +4041,7 @@ void *effect_parameter_address(FieldActor *root, u32 index) {
  * layout, so its input record slot (+0x1C8, the field record's shape) holds a guest
  * address (guest.h), and so does the record's parameter list (+0x10, model_data.h);
  * both are read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Counts consecutive (value, nonzero) word pairs of the effect input's list, starting
@@ -4087,7 +4087,7 @@ u32 effect_param_pairs_count(u8 *owner, u32 index) {
  * field record (+0x1C8) slots hold guest addresses (guest.h), and so does the record's
  * texture list (+0x20, model_data.h). A texture list is {entries, count} in retail
  * words, so the word tested is its 32-bit count. The list goes back as a host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Returns the record's texture list when it has entries, else the object's own
@@ -4118,7 +4118,7 @@ void* object_texture_list(FieldActor* owner) {
  * most significant byte. Its one producer, fullscreen_quad_effect_task, writes the word's bytes by
  * their retail significance (src/game/field/fn_800A9D24.c).
  * Port rule: preserve retail ABI and data assumptions (endianness); "Packed
- * color conversion and equality contracts" (see docs/override-changes.md).
+ * color conversion and equality contracts".
  */
 
 /*
@@ -4248,7 +4248,7 @@ void effect_quad_draw_fullscreen(f32 depth, EffectQuadDrawFullscreenState *self,
  * effect_draw_strip_or_loop) as u32 words, so each is stored as the packed ARGB word; read as bytes
  * on a little-endian host, the alpha landed in blue and fading quads drew yellow.
  * Port rule: preserve retail ABI and data assumptions (endianness); "Packed
- * color conversion and equality contracts" (see docs/override-changes.md).
+ * color conversion and equality contracts".
  */
 
 /*
@@ -4371,7 +4371,7 @@ void effect_quad_draw_projected(f32 depth, EffectQuadDrawProjectedState *self, f
     geometry.count = 4;
 
     for (i = 0; i < 4; i++) {
-        viewport_unproject_point(positions[i * 2], positions[i * 2 + 1], depth, &vertices[i * 3]);
+        viewport_unproject_point(&vertices[i * 3], positions[i * 2], positions[i * 2 + 1], depth);
     }
 
     render_matrix_push();
@@ -4391,7 +4391,7 @@ void effect_quad_draw_projected(f32 depth, EffectQuadDrawProjectedState *self, f
  * on a little-endian host, the alpha landed in blue and fading trails drew yellow
  * (the pod launch's flak trail in the opening).
  * Port rule: preserve retail ABI and data assumptions (endianness); "Packed
- * color conversion and equality contracts" (see docs/override-changes.md).
+ * color conversion and equality contracts".
  */
 
 /*
@@ -4526,7 +4526,7 @@ void effect_quad_draw_world(EffectQuadDrawProjectedState *self, void *positions,
  * (alpha, red, green, blue) and read back as one word; that word is the packed ARGB
  * value, not the host's view of the bytes, or the alpha lands in blue on a
  * little-endian host and fading effects draw yellow.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009.
  */
 
@@ -4635,7 +4635,7 @@ void effect_quad_draw_input(EffectQuadDrawInputInput *input, void *arg1, void *a
  * pointer read 8 bytes there. The quad colour is built byte by byte in retail order
  * (alpha, red, green, blue) and drawn as one word, the packed ARGB value of those
  * bytes (as in effect_quad_draw_input).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009.
  */
 
@@ -4879,7 +4879,7 @@ void effect_quad_draw_offset(EffectQuadDrawOffsetInput *input, void *arg1, void 
  * retail order (alpha, red, green, blue) and read back by battle_effect_quad_build/battle_draw_source_quad as
  * u32 words, so each is stored as the packed ARGB word; read as bytes on a
  * little-endian host, the alpha landed in blue and fading effects drew yellow.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009.
  */
 
@@ -5083,7 +5083,7 @@ void effect_quad_draw_scrolling(DrawInput *self, f32 *position, u32 *angles, voi
  * stored as the packed ARGB word; read as bytes on a little-endian host, the alpha
  * landed in blue and fading sprites drew yellow.
  * Port rule: preserve retail ABI and data assumptions (endianness); "Packed
- * color conversion and equality contracts" (see docs/override-changes.md).
+ * color conversion and equality contracts".
  */
 
 /*
@@ -5256,7 +5256,7 @@ int attached_child_state_code(AttachedChildStateCodeObject *object) {
  * all-4-byte view put its twelve words at retail +0x00..+0x2C, which on the host
  * clears the pointers through ints and misses the object float and word that the
  * pointers moved to host +0x30 and +0x34.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Zeroes the cached resource, object, resource id and mode, the position (f32) and
  * rotation (s32) triples, the object float and word, and the update counter
@@ -5298,7 +5298,7 @@ void actor_pose_cache_clear(void) {
  * linked object's script state (+0x1D8) is a guest address too; the state's task
  * (+0x04) is the object's own task, whose callback (host +0x00) is a host function
  * pointer called with the task.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * For each (offset, route) pair of the parameter list resolves the task of route base
@@ -5355,7 +5355,7 @@ void switch_objects_kill_restart(SwitchObjectsKillRestartOwner *owner) {
  * The route base (+0x1DC) is a u32 id added to each entry's offset, which the decomp
  * routed through a `u8 *`; it is now added as a u32. The tasks from field_index_spawned_object have
  * the host header (task.h): state at +0x19, object in slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * For each (offset, route) pair of the parameter list resolves the task of route base
@@ -5406,7 +5406,7 @@ void switch_objects_restart(SwitchObjectsRestartOwner *owner) {
  * the decomp routed through a `u8 *`; it is now added as a u32. The tasks from
  * field_index_spawned_object have the host header (task.h): state at +0x19, object in slot 0 at host
  * +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * For each (offset, route) pair of the parameter list whose route is the owner's
@@ -5472,7 +5472,7 @@ s32 switch_objects_advance(SwitchObjectsAdvanceOwner *owner) {
  * the decomp routed through a `u8 *`; it is now added as a u32. The tasks from
  * field_index_spawned_object have the host header (task.h): state at +0x19, object in slot 0 at host
  * +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * For each (offset, route) pair of the parameter list whose route is the owner's
@@ -5543,7 +5543,7 @@ s32 switch_objects_advance_twin(SwitchObjectsAdvanceOwner *owner) {
  * record's parameter list (+0x10, model_data.h); the decomp's 8-byte pointers put the
  * step index and limit at host +0x200/+0x202. The task has the host header (task.h):
  * flags +0x18, state +0x19, object in slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Initializes the sequence bound and resource state and falls through to setup, which
@@ -5683,7 +5683,7 @@ void sync_sequence_task(SyncSequenceTaskObject *object) {
  * (+0x10, model_data.h); the decomp's 8-byte record pointer put the step index and
  * limit at host +0x200/+0x202. The task has the host header (task.h): flags +0x18,
  * state +0x19, object in slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Initializes the sequence bound and resource state and falls through to setup, which
@@ -5823,7 +5823,7 @@ int sync_sequence_destroy(unsigned int id) {
  * addresses read through HOST(), its task slot (+0x38) gets the task's guest address,
  * and the chunk list's first two entries are copied into +0xE8/+0xEC as they are. The
  * model and texture list come back from field_record_model_textures as host pointers through a local.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Creates a 0x270-byte effect task (callback `kind`) and initialises its inline
@@ -5960,7 +5960,7 @@ EffectActorTaskCreateTask *effect_actor_task_create(void *allocator, void *kind,
  * callback (a retail function), as retail stored the callback there; it goes back to a
  * host pointer through HOST() for effect_actor_task_create. The tasks have the host header
  * (task.h): the object is slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Resolves the source manager task, collects its live child effects (keyed by its

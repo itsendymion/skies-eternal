@@ -455,7 +455,7 @@ void actor_apply_animation_offset(ActorApplyAnimationOffsetObject *object);
  * collision_list_new_box), so its position (+0x18) and rotation (+0x20) words are guest
  * addresses, read through HOST(). The command's object keeps the host view the
  * decomp declares (as in script_cmd_turn_to_goal).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Returns 2 without a target. With the state's record index inside the command's
@@ -1008,7 +1008,7 @@ void angle_triple_set_steps(AngleTripleSetStepsState *state, int value) {
  * the list (collision_list_from_tree) keeps its retail layout too (collision_list_update_world, collision_list_new_box), so
  * its position (+0x18) and rotation (+0x20) words are guest addresses, read through
  * HOST() (as in actor_sync_collision_list).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Advances each of the three angles at +0x44 by its step at +0x68, snapping it to the
@@ -1151,7 +1151,7 @@ void angle_step_minimum(AngleStepMinimumState *state, int *target, int value, f3
  * (collision_list_from_tree) keeps its retail 0x34-byte header too (collision_list_update_world's override), so its
  * position (+0x18) and rotation (+0x20) pointers are guest addresses, read through
  * HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -1195,7 +1195,7 @@ void actor_sync_collision_list(ActorStepAnglesPublishOwner *owner)
  * child and sibling and a model's polygon list are guest addresses (model_chunk_apply_pof0),
  * read with HOST(); the material word is recovered from the converter's 16-bit
  * host order (see SWAP_U32).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Depth first, sibling before child: an object matches when the first material
@@ -1318,7 +1318,7 @@ int actor_snap_to_named_floor(ActorSnapToNamedFloorObject *object, unsigned int 
  * (guest.h); so do the record's +0x20 list and the list's items word, which the
  * model relocation (model_load_relocate_mld, model_file_relocate_texture_list) leaves as guest addresses in the
  * file's retail 8-byte {items, count} list.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Returns the index'th 12-byte element of the first actor along the +0x1D0 chain
@@ -1361,7 +1361,7 @@ ActorChainFindEntryVec *actor_chain_find_entry(ActorChainFindEntryNode *root, u3
  * record's name word are guest addresses. `key` points at such a name record (the
  * record list's first entry, or the one cached at script state +0x74), so its first
  * word is the guest address of the name too.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Returns the first record, in the root's list and then along the +0x1D0 chain,
@@ -1403,7 +1403,7 @@ ActorChainFindTextureNameEntry *actor_chain_find_texture_name(ActorChainFindText
  * (+0x1C8) and next actor (+0x1D0) slots hold guest addresses (guest.h); so do the
  * record's +0x14 table (a count and 4-byte items, as the model relocation model_load_relocate_mld
  * leaves it) and its items.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Returns the address eight bytes into the index'th non-null entry of the first actor
@@ -1453,7 +1453,7 @@ void *actor_chain_chunk_payload(ActorChainFindEntryNode *root, s32 index)
  * record's +0x14 table (a count and 4-byte items, as the model relocation model_load_relocate_mld
  * leaves it) and its items and the entry's first word, which model_file_resolve_chunk resolves
  * to the guest address of the chunk a model reference names.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Returns the first word (as an address) of the index'th non-null entry of the first
@@ -1500,7 +1500,7 @@ void *actor_chain_chunk_first_word(ActorChainFindEntryNode *root, s32 index)
  * (+0xE4) and animation (+0xE8) slots hold guest addresses (guest.h): the model's is
  * saved and restored as it is, the animation goes to follower_sample_offset through HOST(). The
  * decomp's 8-byte pointers moved +0x16C..+0x18C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Without an actor or model returns. Saves the transform block (+0x38), the offset

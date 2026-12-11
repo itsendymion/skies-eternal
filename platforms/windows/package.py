@@ -14,7 +14,7 @@ redistributable needs installing), the player's README, the licences of what is 
 and dcaudio, the Dreamcast music importer the launcher runs (a GPLv3 program of its own,
 with its source archive). The debug information stays beside the archive, as
 skies-eternal-<version>-windows-x64-pdb.zip, for crash reports. Nothing from a disc goes
-in: the player brings the disc and the font. Nothing is signed.
+in: the player brings the disc (and, if they have it, the console's font). Nothing is signed.
 
 Stops when the game or a DLL beside it needs a DLL that is neither in the folder nor part
 of Windows, and when a file names the build machine's user (its home folder, user name or
@@ -140,6 +140,8 @@ def copy_licences(build, licences):
     os.makedirs(licences, exist_ok=True)
     shutil.copy(os.path.join(ROOT, "LICENSE"), os.path.join(licences, "skies-eternal-MIT.txt"))
     shutil.copy(os.path.join(ROOT, "assets", "launcher", "OFL.txt"), os.path.join(licences, "fonts-OFL.txt"))
+    shutil.copy(os.path.join(ROOT, "assets", "font", "font-licenses.txt"),
+                os.path.join(licences, "system-font-Apache-2.0.txt"))
     shutil.copy(os.path.join(ROOT, "extern", "aurora", "LICENSE"), os.path.join(licences, "aurora.txt"))
     with open(os.path.join(ROOT, "extern", "lua", "lua.h"), encoding="utf-8", errors="replace") as f:
         lua = f.read()
@@ -165,6 +167,37 @@ def copy_licences(build, licences):
     for folder in (os.path.join(ROOT, "platforms", "linux", "licenses"), os.path.join(HERE, "licenses")):
         for licence in sorted(glob.glob(os.path.join(folder, "*.txt"))):
             shutil.copy(licence, licences)
+
+
+def write_symbols(map_path, out_path):
+    """skies-eternal.sym from the linker's map: one "RVA name" line per function, by RVA,
+    which the crash report (src/host/crash_report.c) reads to name a stack's frames. Names
+    only: the map's object paths stay behind."""
+    base = 0x140000000
+    code = set()
+    rows = {}
+    with open(map_path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            found = re.match(r"\s*Preferred load address is ([0-9A-Fa-f]+)", line)
+            if found:
+                base = int(found.group(1), 16)
+                continue
+            # The section table: " 0001:00000000 0012abcdH .text      CODE"
+            found = re.match(r"\s*([0-9A-Fa-f]{4}):[0-9A-Fa-f]{8} [0-9A-Fa-f]{8}H \S+\s+CODE\s*$", line)
+            if found:
+                code.add(found.group(1).lower())
+                continue
+            # A symbol: " 0001:00000000       name       0000000140001000 f   object.obj"; link.exe
+            # marks functions with f, lld-link leaves it out, so a symbol in a code section counts.
+            found = re.match(r"\s*([0-9A-Fa-f]{4}):[0-9A-Fa-f]{8}\s+(\S+)\s+([0-9A-Fa-f]{8,16})(\s+f\b)?", line)
+            if found and (found.group(1).lower() in code or found.group(4)):
+                rva = int(found.group(3), 16) - base
+                if 0 < rva < 1 << 32:
+                    rows.setdefault(rva, found.group(2))
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
+        for rva in sorted(rows):
+            f.write(f"{rva:08X} {rows[rva]}\n")
+    return len(rows)
 
 
 def private_patterns():
@@ -198,7 +231,8 @@ def main():
     args = ap.parse_args()
 
     build, out = os.path.abspath(args.build), os.path.abspath(args.out)
-    version = args.version or git("describe", "--tags", "--always", "--dirty") or "dev"
+    # Release tags are v1.2.3; the public export's tags (public/...) would put a slash in the name.
+    version = args.version or git("describe", "--tags", "--match", "v[0-9]*", "--always", "--dirty") or "dev"
     game = os.path.join(build, "skies-eternal.exe")
     importer = os.path.join(build, "dcaudio.exe")
     source = os.path.join(build, "dcaudio-source.tar.gz")
@@ -215,6 +249,12 @@ def main():
         os.makedirs(folder)
         shutil.copy(game, folder)
         shutil.copy(importer, folder)
+        # Function names for the crash report, from the map the link writes beside the game.
+        game_map = os.path.join(build, "skies-eternal.map")
+        if os.path.isfile(game_map):
+            print("Function names for crash reports:", write_symbols(game_map, os.path.join(folder, "skies-eternal.sym")))
+        else:
+            print(f"package.py: warning: no {game_map}; crash reports will give offsets without names", file=sys.stderr)
 
         # The DLLs: whatever the game, dcaudio and each DLL taken import, found beside the
         # game in the build (aurora_copy_runtime_dlls put them there) or, for the Visual C++

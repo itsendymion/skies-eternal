@@ -60,7 +60,7 @@ void route_page_place_records_state0(void);
  * 0, at host +0x28 (SkiesTask, task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES();
  * the menu root field_menu_root is a SkiesTask whose slot 0 (host +0x28) holds the page
  * state's holder.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Dispatches the state word +0x330: states 0/1 enable nodes 0x1A, 0x87 and 0x88, set the
@@ -223,7 +223,7 @@ int route_page_run(void)
  * nodes are the guest addresses at retail +0x10 + 4 * id (MENU_NODE()), where the decomp's
  * struct view had 8-byte pointers; the node view's payload pointer after `u8 pad_00[0x24]`
  * already sits at the host task's slot 0 (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Inputs 5/4 step the cursor (menu_mask_next_enabled over the record's mask, 0..7), mark the new entry
@@ -325,7 +325,7 @@ void route_page_refresh_options(void)
  * addresses, read through HOST(MENU_WORD()); a node's payload is its task's slot 0, at host
  * +0x28 (SkiesTask, task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES(); the menu
  * root field_menu_root is a SkiesTask whose slot 0 (host +0x28) holds the page state's holder.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Configures node 0x1A's record (duration 6, mode -1, lbl_8034B040/lbl_8034B050, selector
@@ -366,7 +366,7 @@ void route_page_setup_records(void)
  * read through HOST(MENU_WORD()); a node's payload is its task's slot 0, at host +0x28
  * (SkiesTask, task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES(); the menu root
  * field_menu_root is a SkiesTask whose slot 0 (host +0x28) holds the page state's holder.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Configures node 0x1A's record (duration 6, mode -1), then nodes 0x87/0x88 with mode 5 and
@@ -406,7 +406,7 @@ void route_page_slide_records_out(void)
  * through HOST(MENU_WORD()); a node's payload is its task's slot 0, at host +0x28
  * (SkiesTask, task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES(); the menu root
  * field_menu_root is a SkiesTask whose slot 0 (host +0x28) holds the page state's holder.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Configures node 0x1A's record (mode -1, lbl_8034B054/lbl_8034B050), then nodes 0x87/0x88:
@@ -447,7 +447,7 @@ void route_page_slide_unselected_out(void)
  * the node words its pointer-array view indexes by retail word (node id + 4) are guest
  * addresses, read through HOST(MENU_WORD()); a node's payload is its task's slot 0, at host
  * +0x28 (SkiesTask, task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Applies the lbl_8034B054/lbl_8034B050 pair to node 0x1A's record, then resets the records
@@ -484,7 +484,7 @@ void route_page_place_records_state1(void)
  * the node words its pointer-array view indexes by retail word (node id + 4) are guest
  * addresses, read through HOST(MENU_WORD()); a node's payload is its task's slot 0, at host
  * +0x28 (SkiesTask, task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Applies the lbl_8034B040/lbl_8034B050 pair to node 0x1A's record, then resets the records

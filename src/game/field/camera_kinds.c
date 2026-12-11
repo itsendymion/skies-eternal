@@ -240,7 +240,7 @@ void map_object_take_textures(AnimTextureActor *object, AnimTextureRange *record
  * camera state field_camera_state keeps its retail layout (camera_state.h), so the main
  * resource at +0x108 is a guest address (guest.h), read through HOST(); the decomp read
  * it as an 8-byte pointer, which took the input step word +0x10C with it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Sets flag 0x8000 of the main resource when there is one, clears the input step
@@ -406,7 +406,7 @@ void camera_kind10_update(u8 *object) {
  * camera state field_camera_state keeps its retail layout (camera_state.h), so the main
  * resource at +0x108 is a guest address (guest.h), read through HOST(); the decomp read
  * it as an 8-byte pointer, which took the input step word +0x10C with it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Sets flag 0x8000 of the main resource when there is one. Unless the camera keeps its
@@ -544,7 +544,7 @@ void camera_kind9_update(CameraKind9UpdateCamera *camera)
  * Departure from the decomp: the camera state field_camera_state keeps its retail layout (camera_state.h), so
  * the main resource at +0x108 is a guest address (guest.h), read through HOST(); the
  * decomp's 8-byte read also took the input step word +0x10C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Sets flag 0x8000 of the main resource when there is one, takes the base from the
@@ -665,7 +665,7 @@ void camera_kind8_update(u8 *object) {
  * state field_camera_state keeps its retail layout (camera_state.h), so the main resource at
  * +0x108 is a guest address (guest.h), read through HOST(); the decomp read it as an
  * 8-byte pointer, which took the input step word +0x10C with it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Sets flag 0x8000 of the main resource when there is one and snapshots the base
@@ -764,7 +764,7 @@ void camera_kind8_setup(u8 *object, u8 *config) {
  * are entries of a field record's chunk list, which camera_kind7_setup copies as stored in
  * the file. The decomp's 8-byte pointers moved the frames and the second path. The
  * path chunk keeps the view the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For each present path it samples the point at the current frame (motion_drive_targets_from_path),
@@ -842,7 +842,7 @@ void camera_kind7_update_paths(Object *object) {
  * list at +0x1C is a guest address, read through HOST(); its entries are guest
  * addresses already and go to the state's path slots +0x110/+0x11C unchanged.
  * field_record_find_from_file_twin's second parameter is its file pointer: the null goes in as a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Sets flag 0x8000 of the main resource when there is one, clears the offsets
@@ -1010,7 +1010,7 @@ void camera_kind6_update(CameraKind6UpdateObject *object)
  * state field_camera_state keeps its retail layout (camera_state.h), so the main resource at
  * +0x108 is a guest address (guest.h), read through HOST(); the decomp read it as an
  * 8-byte pointer, which took the input step word +0x10C with it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Sets flag 0x8000 of the main resource when there is one and takes the base +0xAC
@@ -1145,7 +1145,7 @@ void camera_kind5_update(CameraKind5UpdateObject *object)
  * state field_camera_state keeps its retail layout (camera_state.h), so the main resource at
  * +0x108 is a guest address (guest.h), read through HOST(); the decomp read it as an
  * 8-byte pointer, which took the input step word +0x10C with it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Sets flag 0x8000 of the main resource when there is one, resets the offset unless
@@ -1192,7 +1192,7 @@ void camera_kind5_setup(u8 *object, u8 *config) {
  * the marker collision volume list at +0x128 is a guest address (guest.h), read
  * through HOST() for each camera_node_can_stand test; the decomp read it as an 8-byte pointer,
  * which took the motion word +0x12C with it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Publishes position plus offset at +0x24 and position plus eye offset at +0x64. The
@@ -1330,7 +1330,7 @@ void camera_kind4_update(u8 *object)
  * state field_camera_state keeps its retail layout (camera_state.h), so the main resource at
  * +0x108 is a guest address (guest.h), read through HOST(); the decomp read it as an
  * 8-byte pointer, which took the input step word +0x10C with it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Sets flag 0x8000 of the main resource when there is one. Unless the camera keeps its
@@ -1422,7 +1422,7 @@ void camera_kind3_update(CameraKind3UpdateObject *object)
  * state field_camera_state keeps its retail layout (camera_state.h), so the main resource at
  * +0x108 is a guest address (guest.h), read through HOST(); the decomp read it as an
  * 8-byte pointer, which took the input step word +0x10C with it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Sets flag 0x8000 of the main resource when there is one. Unless the camera keeps its
@@ -1550,7 +1550,7 @@ void camera_kind2_update(u8 *object)
  * state field_camera_state keeps its retail layout (camera_state.h), so the main resource at
  * +0x108 is a guest address (guest.h), read through HOST(); the decomp read it as an
  * 8-byte pointer, which took the input step word +0x10C with it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Sets flag 0x8000 of the main resource when there is one. Unless the camera keeps its
@@ -1606,7 +1606,7 @@ void camera_kind2_setup(u8 *object, u8 *config)
  * Departure from the decomp: the player actor player_actor (a host pointer to a 0x270-byte actor payload) keeps
  * its retail layout, so its collision slot (+0x1B8) holds a guest address (guest.h),
  * read through HOST(). The collision node keeps the decomp's view.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Returns 4 (blocked) while the player stands low on a 0x8B/0x8C surface or below the
@@ -1702,7 +1702,7 @@ s32 worldmap_camera_view_by_dpad(s32 index, s32 flags)
  * is element 5, where the decomp read the pointer at raw byte offset 0x14 (retail
  * element 5), the high half of element 2 and the low half of element 3 on the host.
  * The records keep their retail layout.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Advances the signed route index (+0xE6) through worldmap_camera_view_by_dpad, samples the global
  * position and rotation, rotates the prior displacement by the wrapped Y-angle delta
@@ -1807,7 +1807,7 @@ void worldmap_flying_camera(u8 *object)
  * camera state field_camera_state keeps its retail layout (camera_state.h), so the main
  * resource at +0x108 is a guest address (guest.h), read through HOST(); the decomp read
  * it as an 8-byte pointer, which took the input step word +0x10C with it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Sets flag 0x8000 of the main resource when there is one. Unless the camera keeps its
@@ -1919,7 +1919,7 @@ void camera_kind13_setup(u8 *object, u8 *config) {
  * command-5 payload, in host order by words (model_data.c), so its retail halfwords
  * first (+0x00) and second (+0x02) sit at offset ^ 2: anim_texture.h.
  * Port rule: preserve retail ABI and data assumptions (Endianness and
- * serialized data; see docs/override-changes.md); Decision 0008 and Decision 0009 (actor
+ * serialized data; see the development notes); Decision 0008 and Decision 0009 (actor
  * layout).
  *
  * Unless the actor has an animation state or the range is empty, prepares the model

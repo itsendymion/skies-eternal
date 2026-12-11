@@ -224,7 +224,7 @@ int field_menu_selected_member_query_byte(void);
  * state words +0x31C and +0x300 are scalars at their retail offsets. field_menu_set_help_text takes a
  * pointer (its override stores GUEST(value)), so the clearing call passes a null pointer
  * where the decomp passed an int.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Calls party_member_learn_super_moves with the selected member (game_progress +0x328). State word +0x31C: 0
@@ -317,7 +317,7 @@ int moonberry_screen_run(void)
  * field_menu_root is a SkiesTask too: its slot 0 holds the holder of the screen state (a
  * menu_page_records record, field_menu_select_screen_record), read there. The table's count +0x0C and alpha words
  * +0x34C/+0x354 are scalars at their retail offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * With more than one party member, places sprite groups 0x45 and 0x46 of field_menu_sprites2
@@ -406,7 +406,7 @@ void moonberry_screen_place_markers(void)
  * literals. The help text is the query row's word +0x10, a retail text address, passed to
  * field_menu_set_help_text as a host pointer through HOST() where the decomp passed the word as an
  * int.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Counts the selected member's Moonberry rows (inventory_query_run), shows node 0x64 and the help
@@ -657,7 +657,7 @@ done:
  * Departure from the decomp: the menu root
  * field_menu_root is a host task (SkiesTask, task.h) whose slot 0, the holder of the screen
  * state (a menu_page_records record, field_menu_select_screen_record), is at host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header) and Decision 0012.
  *
  * On the state's phase +0x70: 0 starts the count slide (moonberry_screen_slide_count_records with the selector
@@ -706,7 +706,7 @@ void moonberry_screen_step_count_slide(int mode_wide)
  * - 4) is the node's guest address, read through HOST() where the decomp read an 8-byte
  * pointer at host +8k; a node's payload is its task's slot 0, at host +0x28 (SkiesTask,
  * task.h), where the decomp read raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * For selector 0 or 1 picks the start position, the panel_record_set_animation_state fields and the slide
@@ -765,7 +765,7 @@ void moonberry_screen_slide_count_records(int unused_wide, int selector_wide)
  * Departure from the decomp: the menu
  * root field_menu_root is a host task (SkiesTask, task.h) whose slot 0, the holder of the
  * screen state (a menu_page_records record, field_menu_select_screen_record), is at host +0x28, not raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header) and Decision 0012.
  *
  * On the state's phase +0x70: 0 slides the list in (moonberry_screen_slide_list with the selector +0x44,
@@ -853,7 +853,7 @@ void moonberry_screen_run_exchange_slide(void) {
  * where the decomp stored host literals. The help text is the query row's word +0x10, a
  * retail text address, passed to field_menu_set_help_text as a host pointer through HOST() where the
  * decomp passed the word as an int.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Makes the state's member +0x24 the selected one (menu_page_records +0x7C), places its record
@@ -952,7 +952,7 @@ void moonberry_screen_refresh_for_member(void)
  * (SkiesTask, task.h), where the decomp read raw +0x24. The menu root field_menu_root is a
  * SkiesTask too: its slot 0 holds the holder of the screen state (a menu_page_records record,
  * field_menu_select_screen_record), read there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Mode 0 slides out from the member at the state's +0x24, mode 1 in from the one at
@@ -1031,7 +1031,7 @@ void moonberry_screen_slide_list(void *unused, int mode_wide)
  * (node k - 4) is the node's guest address, read through HOST() where the decomp read an
  * 8-byte pointer at host +8k; a node's payload is its task's slot 0, at host +0x28
  * (SkiesTask, task.h), where the decomp read raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Starts the slide (panel_record_start_two_axis, then panel_record_set_animation_state with 0xF) of words 0x25, 0x6E, 0x9F
@@ -1080,7 +1080,7 @@ void moonberry_screen_slide_records_out(void)
  * - 4) is the node's guest address, read through HOST() where the decomp read an 8-byte
  * pointer at host +8k; a node's payload is its task's slot 0, at host +0x28 (SkiesTask,
  * task.h), where the decomp read raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Starts the slide (panel_record_start_two_axis, then panel_record_set_animation_state) of word 0x6E (field 0xA), of the
@@ -1117,7 +1117,7 @@ void moonberry_screen_slide_records_in(void)
  * - 4) is the node's guest address, read through HOST() where the decomp read an 8-byte
  * pointer at host +8k; a node's payload is its task's slot 0, at host +0x28 (SkiesTask,
  * task.h), where the decomp read raw +0x24.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Moves and anchors (panel_record_set_target then panel_record_set_position) the records of words 0x6E, 0x9F and
@@ -1163,7 +1163,7 @@ void moonberry_screen_place_records(void)
  * k - 4) of its pointer-array view is the node's guest address, read through HOST() where
  * the decomp read an 8-byte pointer at host +8k; the party count +0x0C is read as the
  * table's s8 count. The node and root views already put slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * After field_menu_release_node_boxes_and_modes, sets the mode word +0x00 of the payloads of the selected member
@@ -1219,7 +1219,7 @@ void moonberry_screen_show_nodes(void)
  * whose text words +0x00/+0x08 are guest addresses. The texts are the unit's retail .data
  * pool lbl_802E9640 (offsets 0/0xC/0x20), stored through GUEST()
  * where the decomp stored private host copies.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Refreshes the six rows' list records (nodes 0x49..0x4E, command_list_entry_init) with the selected
@@ -1346,7 +1346,7 @@ void moonberry_screen_fill_list(void)
  * caller label_node_draw_two_line_entry compares as an s32; the decomp's `void *` read 8 bytes at host
  * +0x10 instead, the start of the first row. The entry is sized for the six 0x14-byte
  * rows inventory_query_special_arts clears (0x88 bytes), which ran past retail's 0x80-byte local.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md)
+ * Port rule: preserve retail ABI and data assumptions
  * and "Menu-query selector width (inventory_query_run)" (the fourth argument is a full word;
  * this caller passes 0); Decision 0012.
  *

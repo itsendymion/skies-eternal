@@ -288,7 +288,7 @@ extern s32 field_menu_crew_member_value(s32 table, s32 index);
 extern s32 crew_role_shown_member(s32 member);
 extern s16 equipment_page_selected_id(void);
 extern void field_menu_recompute_ship_stats(void);
-extern u32 field_menu_stat_comparison_colour(s16 value, s16 base);
+extern u32 field_menu_stat_comparison_colour(int value, int base);
 extern void field_menu_draw_selection_marker(Data *data);
 extern s32 status_column_value_kind6(s32 index);
 extern s32 status_column_value_kind4(s32 index);
@@ -299,10 +299,10 @@ extern void node_panel_record_step(PanelRecord *record);
 extern void menu_node_free_record(MenuPayload *payload);
 extern void menu_draw_state_set_layer_entry(MenuDraw*, int, u32, int, int, int);
 extern void menu_draw_state_allocate_layers(MenuDraw* state, int first, int second, int third);
-extern void menu_draw_eight_digit_number(f32 x, f32 y, f32 depth, s32 value, u32 color, s32 mode);
+extern void menu_draw_eight_digit_number(s32 value, u32 color, s32 mode, f32 x, f32 y, f32 depth);
 extern void panel_record_update_corners(PanelRecord *record);
-extern void sprite_group_draw_quads_state2_default(f32 depth, f32 left, void *resource, u32 flags_a, u32 flags_b, f32 scale, f32 amount, s32 mode);
-extern void sprite_group_emit_menu_fourth(void *text, f32 depth, f32 left, u32 flags_a, u32 flags_b, f32 scale, f32 amount);
+extern void sprite_group_draw_quads_state2_default(void *resource, u32 flags_a, u32 flags_b, s32 mode, f32 depth, f32 left, f32 scale, f32 amount);
+extern void sprite_group_emit_menu_fourth(void *text, u32 flags_a, u32 flags_b, f32 depth, f32 left, f32 scale, f32 amount);
 extern void *sprite_file_find_group(void *table, u32 index);
 extern void *text_queue_at_position(s16 x, s16 y, const char *text);
 extern void text_add_debug_line(s16 x, s16 y, const char *format, ...);
@@ -352,7 +352,7 @@ void ship_status_setup_line_state(MenuDraw* state);
  * where the decomp's 8-byte pointers put them at host +0x38/+0x40 and +0x44 at host
  * +0x4C. sprite_file_find_group returns a host pointer (src/engine/graphics/fn_801D68C4.c), which the decomp
  * truncated to u32: the layer word holds its guest address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Writes the leading floats and the mode/flags (1, 0), allocates one entry in the
@@ -438,7 +438,7 @@ void panel_label_node_set_word1(int *arg0, int arg1) {
  * does through f1. The node is a SkiesTask (task.h) whose view `pad[0x24]; void *`
  * already reads slot 0 at host +0x28.
  * porting rules: "Retail bugs the port must handle" (panel_label_draw and menu_node_draw_object_marker
- * entries); "ABI and data assumptions to preserve now" (see docs/override-changes.md);
+ * entries); "ABI and data assumptions to preserve now";
  * Decision 0009 (task header).
  *
  * A nonzero reset_in_progress selects state 0xFF. States 0/0xFE move to 1 and fall
@@ -500,7 +500,7 @@ void panel_label_node_run(SkiesTask *arg0) {
  * address read through HOST().
  * porting rules: "Retail bugs the port must handle" (panel_label_draw entry: the caller
  * panel_label_node_run passes the scale; a table mode other than 0/1 prints unassigned label
- * strings, kept); "ABI and data assumptions to preserve now" (see docs/override-changes.md);
+ * strings, kept); "ABI and data assumptions to preserve now";
  * Decision 0008, Decision 0009 (actor layout) and Decision 0012.
  *
  * Converts the panel position (+0x2C/+0x30) to shorts, saves the text scale, applies
@@ -613,7 +613,7 @@ void panel_label_draw(MenuPayload *panel, f32 scale)
  * discovery table discovery_entries keeps its retail layout (config/data_layouts.json): 89
  * 0x28-byte entries whose text words +0x00/+0x04/+0x08 are guest addresses, read through
  * HOST(); the decomp's 8-byte pointer read the table at a 0x30 stride.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Prints two columns of field_menu_list_columns() rows for the page (the menu root record's +0x44 / 2):
@@ -767,7 +767,7 @@ void panel_label_draw_list_page(int x_wide, int y_wide, f32 scale)
  * draws nothing and returns the draw record's starting depth. The caller panel_label_node_run
  * passes the result to panel_label_draw as its text scale.
  * porting rules: "Retail bugs the port must handle" (menu_node_draw_object_marker and panel_label_draw
- * entries); "ABI and data assumptions to preserve now" (see docs/override-changes.md);
+ * entries); "ABI and data assumptions to preserve now";
  * Decision 0008 and Decision 0012.
  *
  * Truncates the object's x/y (+0x2C/+0x30) into the s16 fields of a stack draw record
@@ -844,7 +844,7 @@ void status_equipment_node_init(StatusEquipmentNodeInitUnk *inner, int arg1, int
  * decomp's 8-byte pointer put it at host +0xC0, past the block. The screen table
  * menu_screen_table keeps its retail layout (menu_payload.h), so its ship word +0x04 is a
  * guest address (MENU_AT). equipment_page_selected_id is declared with its defined s16 result.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * A nonzero reset_in_progress selects state 0xFF. States 0/0xFE move to 1 and fall
@@ -993,7 +993,7 @@ void status_equipment_panel_run(SkiesTask *object)
  * table menu_screen_table keeps its retail layout (menu_payload.h), so the ship word +0x04
  * and the party record word +0x08 (field_menu_fill_party_descriptor) are guest addresses read through
  * HOST(); the decomp's struct view put them at host +0x08/+0x10.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md;
+ * Port rule: preserve retail ABI and data assumptions (see the development notes;
  * its caller-side interleaving item keeps this unit's sprite_group_emit_menu_fourth and menu_draw_eight_digit_number
  * declarations); Decision 0008 and Decision 0012.
  *
@@ -1033,14 +1033,14 @@ void ship_status_draw_panel(ShipStatusDrawPanelMenu *menu)
     text->y_18 = (f32)text_y;
     scale = menu->depth_3C;
     amount = menu->width_8C + menu->extra_90;
-    sprite_group_emit_menu_fourth(text, depth, menu->left_78, menu->flags_80, menu->flags_7C, scale, amount);
+    sprite_group_emit_menu_fourth(text, menu->flags_80, menu->flags_7C, depth, menu->left_78, scale, amount);
 
     text = sprite_file_find_group(field_menu_sprites3, 0x55);
     text->x_14 = (f32)(x + 0xA0);
     text->y_18 = (f32)text_y;
     scale = menu->depth_3C;
     amount = menu->width_8C + menu->extra_90;
-    sprite_group_emit_menu_fourth(text, depth, menu->left_78, menu->flags_80, menu->flags_7C, scale, amount);
+    sprite_group_emit_menu_fourth(text, menu->flags_80, menu->flags_7C, depth, menu->left_78, scale, amount);
 
     text = sprite_file_find_group(field_menu_sprites3, 0x26);
     text_y = y + 0x22;
@@ -1048,24 +1048,24 @@ void ship_status_draw_panel(ShipStatusDrawPanelMenu *menu)
     text->y_18 = (f32)text_y;
     scale = menu->depth_3C;
     amount = menu->width_8C + menu->extra_90;
-    sprite_group_emit_menu_fourth(text, depth, menu->left_78, menu->flags_80, menu->flags_7C, scale, amount);
+    sprite_group_emit_menu_fourth(text, menu->flags_80, menu->flags_7C, depth, menu->left_78, scale, amount);
 
-    menu_draw_eight_digit_number((f32)(x + 0x8B), (f32)text_y, depth, ship_stats_value_1a_capped_99(party, selection), 0xFF201008, 0);
-    menu_draw_eight_digit_number((f32)(x + 0x10D), (f32)text_y, depth, ship_stats_value_18_capped_99(party, selection), 0xFF201008, 0);
+    menu_draw_eight_digit_number(ship_stats_value_1a_capped_99(party, selection), 0xFF201008, 0, (f32)(x + 0x8B), (f32)text_y, depth);
+    menu_draw_eight_digit_number(ship_stats_value_18_capped_99(party, selection), 0xFF201008, 0, (f32)(x + 0x10D), (f32)text_y, depth);
 
     saved = text_style_get_depth();
     text_style_set_depth(depth);
     text_colour_stack_push();
     text_style_set_colour(0xFF201008);
     text_queue_at_position((s16)text_x, (s16)(y + 6), lbl_8034B42C);
-    menu_draw_eight_digit_number((f32)(x + 0xE3), (f32)(y + 0xB), depth, record->value_20, 0xFF201008, 0);
+    menu_draw_eight_digit_number(record->value_20, 0xFF201008, 0, (f32)(x + 0xE3), (f32)(y + 0xB), depth);
 
     text = sprite_file_find_group(field_menu_sprites3, 0x56);
     text->x_14 = (f32)(x + 0xFB);
     text->y_18 = (f32)(y + 0xA);
     scale = menu->depth_3C;
     amount = menu->width_8C + menu->extra_90;
-    sprite_group_emit_menu_fourth(text, depth, menu->left_78, menu->flags_80, menu->flags_7C, scale, amount);
+    sprite_group_emit_menu_fourth(text, menu->flags_80, menu->flags_7C, depth, menu->left_78, scale, amount);
 
     text_colour_stack_pop(1);
     text_style_set_depth(saved);
@@ -1083,7 +1083,7 @@ void ship_status_draw_panel(ShipStatusDrawPanelMenu *menu)
  * ship_stats_option_value as an int (0..0x15), a scalar, not the pointer the decomp declares.
  * porting rules: "Additional numeric and dispatch contracts" (field_menu_crew_member_value returns the
  * looked-up value that this unit draws); "ABI and data assumptions to preserve now"
- * (see docs/override-changes.md); Decision 0008 and Decision 0012.
+ * (see the development notes); Decision 0008 and Decision 0012.
  *
  * Draws eight labels (sprite groups 0x11 .. 0x23 of field_menu_sprites3) in two columns and
  * four rows at depth lbl_8034B440 + lbl_8034B444 + payload +0x74, then the values of
@@ -1110,58 +1110,58 @@ void crew_stat_panel_draw(MenuPayload *panel) {
     resource->y_18 = y + 6;
     scale = panel->panel.brightness;
     amount = panel->draw.field_18 + panel->draw.field_1C;
-    sprite_group_emit_menu_fourth(resource, depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->draw.render_flags, panel->draw.mode, depth, panel->draw.auxiliary_04, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x13);
     resource->x_14 = x + 160;
     resource->y_18 = y + 6;
     scale = panel->panel.brightness;
     amount = panel->draw.field_18 + panel->draw.field_1C;
-    sprite_group_emit_menu_fourth(resource, depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->draw.render_flags, panel->draw.mode, depth, panel->draw.auxiliary_04, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x15);
     resource->x_14 = x + 28;
     resource->y_18 = y + 30;
     scale = panel->panel.brightness;
     amount = panel->draw.field_18 + panel->draw.field_1C;
-    sprite_group_emit_menu_fourth(resource, depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->draw.render_flags, panel->draw.mode, depth, panel->draw.auxiliary_04, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x16);
     resource->x_14 = x + 160;
     resource->y_18 = y + 30;
     scale = panel->panel.brightness;
     amount = panel->draw.field_18 + panel->draw.field_1C;
-    sprite_group_emit_menu_fourth(resource, depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->draw.render_flags, panel->draw.mode, depth, panel->draw.auxiliary_04, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x1E);
     resource->x_14 = x + 52;
     resource->y_18 = y + 10;
     scale = panel->panel.brightness;
     amount = panel->draw.field_18 + panel->draw.field_1C;
-    sprite_group_emit_menu_fourth(resource, depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->draw.render_flags, panel->draw.mode, depth, panel->draw.auxiliary_04, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x20);
     resource->x_14 = x + 184;
     resource->y_18 = y + 10;
     scale = panel->panel.brightness;
     amount = panel->draw.field_18 + panel->draw.field_1C;
-    sprite_group_emit_menu_fourth(resource, depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->draw.render_flags, panel->draw.mode, depth, panel->draw.auxiliary_04, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x22);
     resource->x_14 = x + 52;
     resource->y_18 = y + 34;
     scale = panel->panel.brightness;
     amount = panel->draw.field_18 + panel->draw.field_1C;
-    sprite_group_emit_menu_fourth(resource, depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->draw.render_flags, panel->draw.mode, depth, panel->draw.auxiliary_04, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x23);
     resource->x_14 = x + 184;
     resource->y_18 = y + 34;
     scale = panel->panel.brightness;
     amount = panel->draw.field_18 + panel->draw.field_1C;
-    sprite_group_emit_menu_fourth(resource, depth, panel->draw.auxiliary_04, panel->draw.render_flags, panel->draw.mode, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->draw.render_flags, panel->draw.mode, depth, panel->draw.auxiliary_04, scale, amount);
 
     saved = text_style_get_depth();
     text_style_set_depth(depth);
     text_colour_stack_push();
     text_style_set_colour(0xFF201008);
-    menu_draw_eight_digit_number(x + 139, y + 10, depth, field_menu_crew_member_value(table, 2), 0xFF201008, 0);
-    menu_draw_eight_digit_number(x + 269, y + 10, depth, field_menu_crew_member_value(table, 3), 0xFF201008, 0);
-    menu_draw_eight_digit_number(x + 139, y + 34, depth, field_menu_crew_member_value(table, 6), 0xFF201008, 0);
-    menu_draw_eight_digit_number(x + 269, y + 34, depth, field_menu_crew_member_value(table, 4), 0xFF201008, 0);
+    menu_draw_eight_digit_number(field_menu_crew_member_value(table, 2), 0xFF201008, 0, x + 139, y + 10, depth);
+    menu_draw_eight_digit_number(field_menu_crew_member_value(table, 3), 0xFF201008, 0, x + 269, y + 10, depth);
+    menu_draw_eight_digit_number(field_menu_crew_member_value(table, 6), 0xFF201008, 0, x + 139, y + 34, depth);
+    menu_draw_eight_digit_number(field_menu_crew_member_value(table, 4), 0xFF201008, 0, x + 269, y + 34, depth);
     text_colour_stack_pop(1);
     text_style_set_depth(saved);
 }
@@ -1179,7 +1179,7 @@ void crew_stat_panel_draw(MenuPayload *panel) {
  * 0xC0-byte layout, so the kind's record at +0xBC (field_menu_create_nodes_83_86's 0x1C-byte block, the
  * slot at +0x10) is a guest address read through HOST(); payload +0x7C and +0x80 are
  * the draw mode and render-state flags, 32-bit scalars passed to sprite_group_emit_menu_fourth as u32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Previews the selected window's slot: equips it over the member's active slot
@@ -1204,7 +1204,7 @@ static inline void draw_value(s16 *value, int base_wide, f32 x, f32 y, f32 depth
     u32 color = field_menu_stat_comparison_colour(*value, base);
 
     if (color != 0xFF201008) {
-        menu_draw_eight_digit_number(x, y, depth, *value, color, 0);
+        menu_draw_eight_digit_number(*value, color, 0, x, y, depth);
     } else {
         ((void (*)(s32, s32, char *))text_queue_at_position)((s32)x, (s32)y, lbl_8034B448);
     }
@@ -1241,49 +1241,49 @@ void crew_stat_panel_draw_part_preview(CrewStatPanelDrawPartPreviewPanel *panel)
     resource->y_18 = y + 6;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x13);
     resource->x_14 = x + 160;
     resource->y_18 = y + 6;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x15);
     resource->x_14 = x + 28;
     resource->y_18 = y + 30;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x16);
     resource->x_14 = x + 160;
     resource->y_18 = y + 30;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x1E);
     resource->x_14 = x + 52;
     resource->y_18 = y + 10;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x20);
     resource->x_14 = x + 184;
     resource->y_18 = y + 10;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x22);
     resource->x_14 = x + 52;
     resource->y_18 = y + 34;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x23);
     resource->x_14 = x + 184;
     resource->y_18 = y + 34;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     saved = text_style_get_depth();
     text_style_set_depth(depth);
     text_colour_stack_push();
@@ -1320,13 +1320,13 @@ void status_draw_four_value_row(StatusDrawFourValueRowPanel *panel, s32 index)
     x = (s16)panel->x_2C;
     y = (s16)panel->y_30;
     value = (index == -1) ? 0 : status_column_value_kind2(index);
-    menu_draw_eight_digit_number((f32)(x + 0x33), (f32)(y + 0x22), 10.0f + panel->depth_74, value, 0xFF201008, 0);
+    menu_draw_eight_digit_number(value, 0xFF201008, 0, (f32)(x + 0x33), (f32)(y + 0x22), 10.0f + panel->depth_74);
     value = (index == -1) ? 0 : status_column_value_kind3(index);
-    menu_draw_eight_digit_number((f32)(x + 0x7B), (f32)(y + 0x22), 10.0f + panel->depth_74, value, 0xFF201008, 0);
+    menu_draw_eight_digit_number(value, 0xFF201008, 0, (f32)(x + 0x7B), (f32)(y + 0x22), 10.0f + panel->depth_74);
     value = (index == -1) ? 0 : status_column_value_kind6(index);
-    menu_draw_eight_digit_number((f32)(x + 0xC3), (f32)(y + 0x22), 10.0f + panel->depth_74, value, 0xFF201008, 0);
+    menu_draw_eight_digit_number(value, 0xFF201008, 0, (f32)(x + 0xC3), (f32)(y + 0x22), 10.0f + panel->depth_74);
     value = (index == -1) ? 0 : status_column_value_kind4(index);
-    menu_draw_eight_digit_number((f32)(x + 0x10B), (f32)(y + 0x22), 10.0f + panel->depth_74, value, 0xFF201008, 0);
+    menu_draw_eight_digit_number(value, 0xFF201008, 0, (f32)(x + 0x10B), (f32)(y + 0x22), 10.0f + panel->depth_74);
 }
 
 /* --- 0x8018FDAC: draw a ship accessory row --- */
@@ -1356,7 +1356,7 @@ void ship_accessory_draw_row(ShipAccessoryDrawRowPayload *self, s32 arg1)
 
         resource->x_14 = (f32)(x + 0x10);
         resource->y_18 = (f32)(y + 6);
-        sprite_group_draw_quads_state2_default(10.0f + self->scale_74, self->z_78, resource, self->data_80, self->data_7C, self->depth_3C, self->width_8C + self->height_90, 1);
+        sprite_group_draw_quads_state2_default(resource, self->data_80, self->data_7C, 1, 10.0f + self->scale_74, self->z_78, self->depth_3C, self->width_8C + self->height_90);
 
         text = ship_accessory_records + (arg1 - 0x1B8) * 0x28;
     } else {
@@ -1382,27 +1382,27 @@ void ship_accessory_draw_row(ShipAccessoryDrawRowPayload *self, s32 arg1)
         resource->x_14 = (f32)(x + 4);
         resource->y_18 = (f32)(y + 0x1E);
         scale = self->depth_3C;
-        sprite_group_emit_menu_fourth(resource, 10.0f + self->scale_74, self->z_78, self->data_80, self->data_7C, scale, self->width_8C + self->height_90);
+        sprite_group_emit_menu_fourth(resource, self->data_80, self->data_7C, 10.0f + self->scale_74, self->z_78, scale, self->width_8C + self->height_90);
     }
     {
         ShipStatusDrawPanelText *resource = sprite_file_find_group(field_menu_sprites3, 0x13);
         resource->x_14 = (f32)(x + 0x4C);
         resource->y_18 = (f32)(y + 0x1E);
         scale = self->depth_3C;
-        sprite_group_emit_menu_fourth(resource, 10.0f + self->scale_74, self->z_78, self->data_80, self->data_7C, scale, self->width_8C + self->height_90);
+        sprite_group_emit_menu_fourth(resource, self->data_80, self->data_7C, 10.0f + self->scale_74, self->z_78, scale, self->width_8C + self->height_90);
     }
     {
         ShipStatusDrawPanelText *resource = sprite_file_find_group(field_menu_sprites3, 0x15);
         resource->x_14 = (f32)(x + 0x94);
         resource->y_18 = (f32)(y + 0x1E);
         scale = self->depth_3C;
-        sprite_group_emit_menu_fourth(resource, 10.0f + self->scale_74, self->z_78, self->data_80, self->data_7C, scale, self->width_8C + self->height_90);
+        sprite_group_emit_menu_fourth(resource, self->data_80, self->data_7C, 10.0f + self->scale_74, self->z_78, scale, self->width_8C + self->height_90);
     }
     {
         ShipStatusDrawPanelText *resource = sprite_file_find_group(field_menu_sprites3, 0x16);
         resource->x_14 = (f32)(x + 0xDC);
         resource->y_18 = (f32)(y + 0x1E);
-        sprite_group_emit_menu_fourth(resource, 10.0f + self->scale_74, self->z_78, self->data_80, self->data_7C, self->depth_3C, self->width_8C + self->height_90);
+        sprite_group_emit_menu_fourth(resource, self->data_80, self->data_7C, 10.0f + self->scale_74, self->z_78, self->depth_3C, self->width_8C + self->height_90);
     }
 }
 
@@ -1414,7 +1414,7 @@ void ship_accessory_draw_row(ShipAccessoryDrawRowPayload *self, s32 arg1)
  * +0x04 (field_menu_fill_party_descriptor, the ship record game_progress + 0x1568 with its fitted parts at
  * +0x18) is a guest address read through HOST(); the decomp's struct view read an
  * 8-byte pointer at host +0x08.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Panel kinds 0x70/0x71 shift x by 12 and 0x71 enables comparison colouring. For each
@@ -1459,7 +1459,7 @@ static inline void fn_801900F8_number(ShipPartDrawStatColumnsPanel *panel, f32 x
     if (color == 0xFF201008) {
         ((void (*)(s32, s32, char *))text_queue_at_position)((s32)x, (s32)y, lbl_8034B448);
     } else {
-        menu_draw_eight_digit_number(x, y, 10.0f + panel->layer_74, value, color, 0);
+        menu_draw_eight_digit_number(value, color, 0, x, y, 10.0f + panel->layer_74);
     }
 }
 
@@ -1503,7 +1503,7 @@ void ship_part_draw_stat_columns(ShipPartDrawStatColumnsPanel *panel, s32 id)
     if (highlight == 1) {
         fn_801900F8_number(panel, x + 0x33, y + 0x22, value, color);
     } else {
-        menu_draw_eight_digit_number(x + 0x33, y + 0x22, 10.0f + panel->layer_74, value, 0xFF201008, 0);
+        menu_draw_eight_digit_number(value, 0xFF201008, 0, x + 0x33, y + 0x22, 10.0f + panel->layer_74);
     }
 
     value = id == -1 ? 0 : ship_cannon_records[id - 0x190].stat_16;
@@ -1514,7 +1514,7 @@ void ship_part_draw_stat_columns(ShipPartDrawStatColumnsPanel *panel, s32 id)
         if (value == -1) {
             value = 999;
         }
-        menu_draw_eight_digit_number(x + 0x7B, y + 0x22, 10.0f + panel->layer_74, value, 0xFF201008, 0);
+        menu_draw_eight_digit_number(value, 0xFF201008, 0, x + 0x7B, y + 0x22, 10.0f + panel->layer_74);
     }
 
     value = id == -1 ? 0 : ship_cannon_records[id - 0x190].stat_19;
@@ -1522,7 +1522,7 @@ void ship_part_draw_stat_columns(ShipPartDrawStatColumnsPanel *panel, s32 id)
     if (highlight == 1) {
         fn_801900F8_number(panel, x + 0xC3, y + 0x22, value, color);
     } else {
-        menu_draw_eight_digit_number(x + 0xC3, y + 0x22, 10.0f + panel->layer_74, value, 0xFF201008, 0);
+        menu_draw_eight_digit_number(value, 0xFF201008, 0, x + 0xC3, y + 0x22, 10.0f + panel->layer_74);
     }
 
     value = id == -1 ? 0 : ship_cannon_records[id - 0x190].stat_18;
@@ -1530,7 +1530,7 @@ void ship_part_draw_stat_columns(ShipPartDrawStatColumnsPanel *panel, s32 id)
     if (highlight == 1) {
         fn_801900F8_number(panel, x + 0x10B, y + 0x22, value, color);
     } else {
-        menu_draw_eight_digit_number(x + 0x10B, y + 0x22, 10.0f + panel->layer_74, value, 0xFF201008, 0);
+        menu_draw_eight_digit_number(value, 0xFF201008, 0, x + 0x10B, y + 0x22, 10.0f + panel->layer_74);
     }
 
     text_colour_stack_pop(1);
@@ -1546,7 +1546,7 @@ void ship_part_draw_stat_columns(ShipPartDrawStatColumnsPanel *panel, s32 id)
  * parameters declared u32 (src/game/menus/fn_80188A18.c).
  * porting rules: "Retail bugs the port must handle" (ship_accessory_draw_row entry: this unit
  * declares sprite_group_emit_menu_fourth and sprite_group_draw_quads_state2_default in sibling orders, ABI-equal); "ABI and data
- * assumptions to preserve now" (see docs/override-changes.md); Decision 0012.
+ * assumptions to preserve now"; Decision 0012.
  *
  * Kinds 0x70/0x71 shift x by 12. A part `index` other than -1 draws its type icon (0x3D
  * .. 0x40, 0x64 for part 0x1AF, of field_menu_sprites2) at (x + 0x10, y + 6) and its name, and
@@ -1611,7 +1611,7 @@ void ship_part_draw_row(ShipPartDrawRowObject *self, s32 index)
         resource->x = (f32)(x + 0x10);
         resource->y = (f32)(y + 6);
         scale = self->field_3C;
-        ((void (*)(void *, f32, f32, u32, u32, f32, f32, s32))sprite_group_draw_quads_state2_default)(resource, 10.0f + self->field_74, self->field_78, self->field_80, self->field_7C, scale, self->field_8C + self->field_90, 1);
+        ((void (*)(void *, u32, u32, s32, f32, f32, f32, f32))sprite_group_draw_quads_state2_default)(resource, self->field_80, self->field_7C, 1, 10.0f + self->field_74, self->field_78, scale, self->field_8C + self->field_90);
 
         name_index = index - 0x190;
         if (name_index < 0 || name_index >= 0x28) {
@@ -1632,25 +1632,25 @@ void ship_part_draw_row(ShipPartDrawRowObject *self, s32 index)
     resource->x = (f32)(x + 4);
     resource->y = (f32)(y + 0x1E);
     scale = self->field_3C;
-    sprite_group_emit_menu_fourth(resource, 10.0f + self->field_74, self->field_78, self->field_80, self->field_7C, scale, self->field_8C + self->field_90);
+    sprite_group_emit_menu_fourth(resource, self->field_80, self->field_7C, 10.0f + self->field_74, self->field_78, scale, self->field_8C + self->field_90);
 
     resource = sprite_file_find_group(field_menu_sprites3, 0x14);
     resource->x = (f32)(x + 0x4C);
     resource->y = (f32)(y + 0x1E);
     scale = self->field_3C;
-    sprite_group_emit_menu_fourth(resource, 10.0f + self->field_74, self->field_78, self->field_80, self->field_7C, scale, self->field_8C + self->field_90);
+    sprite_group_emit_menu_fourth(resource, self->field_80, self->field_7C, 10.0f + self->field_74, self->field_78, scale, self->field_8C + self->field_90);
 
     resource = sprite_file_find_group(field_menu_sprites3, 0x19);
     resource->x = (f32)(x + 0x94);
     resource->y = (f32)(y + 0x1E);
     scale = self->field_3C;
-    sprite_group_emit_menu_fourth(resource, 10.0f + self->field_74, self->field_78, self->field_80, self->field_7C, scale, self->field_8C + self->field_90);
+    sprite_group_emit_menu_fourth(resource, self->field_80, self->field_7C, 10.0f + self->field_74, self->field_78, scale, self->field_8C + self->field_90);
 
     resource = sprite_file_find_group(field_menu_sprites3, 0x3C);
     resource->x = (f32)(x + 0xDC);
     resource->y = (f32)(y + 0x1E);
     scale = self->field_3C;
-    sprite_group_emit_menu_fourth(resource, 10.0f + self->field_74, self->field_78, self->field_80, self->field_7C, scale, self->field_8C + self->field_90);
+    sprite_group_emit_menu_fourth(resource, self->field_80, self->field_7C, 10.0f + self->field_74, self->field_78, scale, self->field_8C + self->field_90);
 }
 
 /* --- 0x80190C58: draw a crew stat panel with a ship part preview --- */
@@ -1662,7 +1662,7 @@ void ship_part_draw_row(ShipPartDrawRowObject *self, s32 index)
  * 8-byte pointers at host +0x08/+0x10. Payload +0x7C and +0x80 are the draw mode and
  * render-state flags of the retail 0xC0-byte payload, 32-bit scalars passed to
  * sprite_group_emit_menu_fourth as u32. equipment_page_selected_id is declared with its defined s16 result.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Fits the selected part (equipment_page_selected_id) in the current slot (menu_page_records + 0x52C), or
@@ -1713,49 +1713,49 @@ void crew_stat_panel_draw_ship_part_preview(CrewStatPanelDrawPartPreviewPanel *p
     resource->y_18 = y + 6;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x13);
     resource->x_14 = x + 160;
     resource->y_18 = y + 6;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x15);
     resource->x_14 = x + 28;
     resource->y_18 = y + 30;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x16);
     resource->x_14 = x + 160;
     resource->y_18 = y + 30;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x1E);
     resource->x_14 = x + 52;
     resource->y_18 = y + 10;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x20);
     resource->x_14 = x + 184;
     resource->y_18 = y + 10;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x22);
     resource->x_14 = x + 52;
     resource->y_18 = y + 34;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x23);
     resource->x_14 = x + 184;
     resource->y_18 = y + 34;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
 
     saved = text_style_get_depth();
     text_style_set_depth(depth);
@@ -1763,25 +1763,25 @@ void crew_stat_panel_draw_ship_part_preview(CrewStatPanelDrawPartPreviewPanel *p
     text_style_set_colour(0xFF201008);
     color = ((u32 (*)(s32, s32))field_menu_stat_comparison_colour)(values->first_04, old.first);
     if (color != 0xFF201008) {
-        menu_draw_eight_digit_number(x + 139, y + 10, depth, values->first_04, color, 0);
+        menu_draw_eight_digit_number(values->first_04, color, 0, x + 139, y + 10, depth);
     } else {
         ((void (*)(s32, s32, void *))text_queue_at_position)((f32)(x + 139), (f32)(y + 10), lbl_8034B448);
     }
     color = ((u32 (*)(s32, s32))field_menu_stat_comparison_colour)(values->second_06, old.second);
     if (color != 0xFF201008) {
-        menu_draw_eight_digit_number(x + 269, y + 10, depth, values->second_06, color, 0);
+        menu_draw_eight_digit_number(values->second_06, color, 0, x + 269, y + 10, depth);
     } else {
         ((void (*)(s32, s32, void *))text_queue_at_position)((f32)(x + 269), (f32)(y + 10), lbl_8034B448);
     }
     color = ((u32 (*)(s32, s32))field_menu_stat_comparison_colour)(values->third_1A, old.third);
     if (color != 0xFF201008) {
-        menu_draw_eight_digit_number(x + 139, y + 34, depth, values->third_1A, color, 0);
+        menu_draw_eight_digit_number(values->third_1A, color, 0, x + 139, y + 34, depth);
     } else {
         ((void (*)(s32, s32, void *))text_queue_at_position)((f32)(x + 139), (f32)(y + 34), lbl_8034B448);
     }
     color = ((u32 (*)(s32, s32))field_menu_stat_comparison_colour)(values->fourth_08, old.fourth);
     if (color != 0xFF201008) {
-        menu_draw_eight_digit_number(x + 269, y + 34, depth, values->fourth_08, color, 0);
+        menu_draw_eight_digit_number(values->fourth_08, color, 0, x + 269, y + 34, depth);
     } else {
         ((void (*)(s32, s32, void *))text_queue_at_position)((f32)(x + 269), (f32)(y + 34), lbl_8034B448);
     }
@@ -1799,7 +1799,7 @@ void crew_stat_panel_draw_ship_part_preview(CrewStatPanelDrawPartPreviewPanel *p
  * (field_menu_fill_party_descriptor) is a guest address read through HOST(); the decomp's struct view read
  * an 8-byte pointer there. Payload +0x7C and +0x80 are the draw mode and render-state
  * flags of the retail 0xC0-byte payload, 32-bit scalars passed to sprite_group_emit_menu_fourth as u32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md;
+ * Port rule: preserve retail ABI and data assumptions (see the development notes;
  * its caller-side interleaving item keeps this unit's sprite_group_emit_menu_fourth declaration);
  * Decision 0008 and Decision 0012.
  *
@@ -1827,54 +1827,54 @@ void crew_stat_panel_draw_second(CrewStatPanelDrawPartPreviewPanel *panel) {
     resource->y_18 = y + 6;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x13);
     resource->x_14 = x + 160;
     resource->y_18 = y + 6;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x15);
     resource->x_14 = x + 28;
     resource->y_18 = y + 30;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x16);
     resource->x_14 = x + 160;
     resource->y_18 = y + 30;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x1E);
     resource->x_14 = x + 52;
     resource->y_18 = y + 10;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x20);
     resource->x_14 = x + 184;
     resource->y_18 = y + 10;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x22);
     resource->x_14 = x + 52;
     resource->y_18 = y + 34;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
     resource = sprite_file_find_group(field_menu_sprites3, 0x23);
     resource->x_14 = x + 184;
     resource->y_18 = y + 34;
     scale = panel->scale_3C;
     amount = panel->offset_8C + panel->amount_90;
-    sprite_group_emit_menu_fourth(resource, depth, panel->depth_78, panel->arg_80, panel->arg_7C, scale, amount);
+    sprite_group_emit_menu_fourth(resource, panel->arg_80, panel->arg_7C, depth, panel->depth_78, scale, amount);
 
-    menu_draw_eight_digit_number(x + 139, y + 10, depth, values->first_04, 0xFF201008, 0);
-    menu_draw_eight_digit_number(x + 269, y + 10, depth, values->second_06, 0xFF201008, 0);
-    menu_draw_eight_digit_number(x + 139, y + 34, depth, values->third_1A, 0xFF201008, 0);
-    menu_draw_eight_digit_number(x + 269, y + 34, depth, values->fourth_08, 0xFF201008, 0);
+    menu_draw_eight_digit_number(values->first_04, 0xFF201008, 0, x + 139, y + 10, depth);
+    menu_draw_eight_digit_number(values->second_06, 0xFF201008, 0, x + 269, y + 10, depth);
+    menu_draw_eight_digit_number(values->third_1A, 0xFF201008, 0, x + 139, y + 34, depth);
+    menu_draw_eight_digit_number(values->fourth_08, 0xFF201008, 0, x + 269, y + 34, depth);
 }
 
 /* --- 0x801918C4: draw the ship status line --- */
@@ -1887,7 +1887,7 @@ void crew_stat_panel_draw_second(CrewStatPanelDrawPartPreviewPanel *panel) {
  * declared `void *` and passed to a "%d" format.
  * porting rules: "Recovered 2026-09-27 (batch 11)" (field_menu_ship_max_hp returns ship_stats_maximum_hp's
  * result; fix the caller prototypes); "ABI and data assumptions to preserve now" (see
- * docs/override-changes.md); Decision 0008 and Decision 0012.
+ * the development notes); Decision 0008 and Decision 0012.
  *
  * Saves the text scale, applies lbl_8034B444 + payload +0x74 and colour 0xFF201008, and
  * prints the ship's name (+0x02) at (x + 0x56, y + 6), then "Hp", its HP (+0x14), "/"
@@ -1934,7 +1934,7 @@ void ship_status_draw_line(ShipStatusDrawLinePayload *arg0)
  * decomp's 8-byte pointers put +0x44 at host +0x58. sprite_file_find_group returns a host pointer
  * (src/engine/graphics/fn_801D68C4.c), which the decomp truncated to u32: the layer words, +0x44
  * and the value handed to menu_draw_state_set_layer_entry hold its guest address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Writes the leading floats and mode/flags (0, 0), allocates one entry in each layer
@@ -2025,7 +2025,7 @@ void ship_status_setup_state_by_mode(MenuDraw* state, u32 mode)
  * decomp's 8-byte pointers put +0x44 at host +0x58. sprite_file_find_group returns a host pointer
  * (src/engine/graphics/fn_801D68C4.c), which the decomp truncated to u32: the layer words, +0x44
  * and the value handed to menu_draw_state_set_layer_entry hold its guest address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Writes the leading floats and mode/flags (0, 0), allocates two first-layer entries

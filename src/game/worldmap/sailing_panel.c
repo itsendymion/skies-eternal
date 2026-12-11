@@ -137,7 +137,7 @@ extern u8 *sailing_panel_node;
 extern void *task_layer4;
 
 extern s32 interpolation_step_two_axis(f32 *interpolation);
-extern void interpolation_target_set_six(f32 x, f32 y, f32 *interpolation);
+extern void interpolation_target_set_six(f32 *interpolation, f32 x, f32 y);
 extern void sprite_group_draw_slot1(SailingPanelDrawArg *arg);
 extern void debug_print_compiled_out(char *format, ...);
 extern void *arena_allocate_tracked(unsigned int size);
@@ -186,7 +186,7 @@ s32 sailing_panel_step(void) {
             (*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->current_y_08 = 80.0f;
         }
         if ((*(SailingPanelStepOwner * *)&sailing_panel_node) != 0) {
-            interpolation_target_set_six(0.0f, 0.0f, &(*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->current_x_04);
+            interpolation_target_set_six(&(*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->current_x_04, 0.0f, 0.0f);
         }
         if ((*(SailingPanelStepOwner * *)&sailing_panel_node) != 0) {
             (*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->state_02 = 6;
@@ -201,7 +201,7 @@ s32 sailing_panel_step(void) {
             (*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->current_y_08 = 0.0f;
         }
         if ((*(SailingPanelStepOwner * *)&sailing_panel_node) != 0) {
-            interpolation_target_set_six(0.0f, 80.0f, &(*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->current_x_04);
+            interpolation_target_set_six(&(*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->current_x_04, 0.0f, 80.0f);
         }
         if ((*(SailingPanelStepOwner * *)&sailing_panel_node) != 0) {
             (*(SailingPanelStepOwner * *)&sailing_panel_node)->record_24->state_02 = 6;
@@ -255,7 +255,7 @@ s32 sailing_panel_step(void) {
  * address (guest.h), read through HOST(); the decomp's 8-byte pointer there moved the
  * origin it moves to host +0x1C. The task's record and group array stay where the
  * decomp's own declaration puts them (host +0x28 and +0x30, panel_task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * For each group shifts its origin by the record's position for the draw (group 3 also
@@ -407,7 +407,7 @@ int sailing_panel_step_gauge(int mode) {
  * +0x30, where the decomp stored it at raw +0x28, over the record pointer's high half.
  * The group array holds five host pointers, so it is allocated at 5 * sizeof(void *)
  * instead of 0x14.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * State 0 (and 0xFE) allocates the group array and, for variant 1, fills it with the
@@ -476,7 +476,7 @@ void sailing_panel_request_close(void) {
  * panel task sailing_panel_node has the host header (panel_task.h), so its record is slot 0
  * at host +0x28, where the decomp stored and read it as eight bytes at raw +0x24, the
  * record pointer's low half and the slot before it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Its 8-bit parameter is taken as int and narrowed on entry, as the PowerPC callee did
@@ -533,7 +533,7 @@ void sailing_panel_create_task(int value_wide) {
  * sailing panel task sailing_panel_node has the host header (panel_task.h), so its record is
  * slot 0 at host +0x28, where the decomp read it as eight bytes at raw +0x24, the
  * record pointer's low half and the slot before it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Its 8-bit parameter is taken as int and narrowed on entry, as the PowerPC callee did
@@ -837,7 +837,7 @@ void world_map_mark_cells_explored(WorldMapMarkCellsExploredCell *cell, Vec3f *p
  * It is taken and passed as a pointer. world_map_mark_cells_explored also writes an 8-byte cell {x, y}
  * into its output, where the decomp's local is one u32 (on the console the y lands in
  * the next stack word); the local is the cell.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * When the map flag (event_flag_bits +0x88, bit 2) is set, marks the cells under the
  * position explored (world_map_mark_cells_explored) and returns 1; otherwise returns 0.

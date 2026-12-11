@@ -29,7 +29,7 @@ step "The function names table and the tree agree"
 python3 tools/port/names.py check
 step "Declarations agree with definitions on float and double"
 python3 tools/port/prototypes.py check
-step "No call through a cast is converted in place by the optimiser"
+step "No call through a cast is converted in place by the optimiser, and every call passes its arguments in the registers, classes and widths Windows x64 reads them in"
 python3 tools/port/callcheck.py check
 step "No call uses the result of a function defined void"
 python3 tools/port/voidresult.py check

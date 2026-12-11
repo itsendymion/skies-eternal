@@ -106,7 +106,7 @@ void aram_cache_save_directory(void) {
  * directory keeps its retail 0x20-byte entries, and each transfer completes at
  * once.
  * Port rule: preserve retail ABI and data assumptions; "Recovered 2026-09-27
- * (batch 11)" (aram_cache_transfer_callback) (see docs/override-changes.md).
+ * (batch 11)" (aram_cache_transfer_callback).
  *
  * The directory aram_cache_directory is 0x204 bytes the game checksums (aram_cache_checksum) and
  * saves across a soft reset, and aram_cache_read_back and aram_cache_has_resource index it in 0x20-byte
@@ -250,7 +250,7 @@ s32 aram_cache_find_path(const char *path) {
 /*
  * Departure from the decomp: the transfer completes at once, and the destination is a host pointer.
  * Port rule: preserve retail ABI and data assumptions; "Recovered 2026-09-27
- * (batch 11)" (aram_cache_transfer_callback) (see docs/override-changes.md).
+ * (batch 11)" (aram_cache_transfer_callback).
  *
  * When the cache directory's checksum holds and entry `index` is valid, allocates
  * the entry's length, copies it out of ARAM and returns the buffer; otherwise (or

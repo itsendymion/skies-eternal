@@ -4,7 +4,7 @@
  * entries with the ARAM address at +0x4 and the length at +0x8; each entry starts
  * with a `next` pointer (fn_80284DC8, fn_80284E8C), so on the host the entries are
  * 0x18 bytes and those words sit at +0x8 and +0xC.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Returns stream buffer `index`'s ARAM address and, when `value_out` is not NULL,
  * stores its length there.

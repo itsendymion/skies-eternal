@@ -4,7 +4,7 @@
  * window_effect_popping_icon_task, window_effect_sweeping_icon_row_task, window_effect_pulsing_icon_task, window_effect_digit_task, then 0; window_effect_task_by_index indexes it)
  * and by window_effect_fading_copy_task, the child that window_effect_digit_task and window_effect_popping_icon_task spawn with a copy of
  * their payload. Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010 (private payloads).
+ * the development notes); Decision 0009 (task header); Decision 0010 (private payloads).
  *
  * - The payload (retail 0x60 bytes, task slot 0) is private to these units: the two
  *   creators, the five callbacks and window_effect_set_sprite_frame, which fills its frame. No other unit

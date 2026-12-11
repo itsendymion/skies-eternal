@@ -241,7 +241,7 @@ extern SkiesTask *task_layer1;
 extern f32 lbl_8034ABA0;
 
 extern f64 __fabs(f64 value);
-extern void actor_node_pose_sample_at(void *object, s32 mode, f32 *first, s32 first_mode, f32 *second, s32 second_mode, s32 final_mode);
+extern void actor_node_pose_sample_at(void *object, s32 mode, f32 *first, s32 first_mode, f32 *second, s32 *second_mode, s32 final_mode);
 extern s32 stage_is_open_sky(void);
 extern void route_task_release(FldSfilterTaskTask *task);
 extern void actor_script_state_free(FldSfilterTaskRoute *route);
@@ -319,7 +319,7 @@ void interpolation_target_set_six(InterpolationStepTwoAxisInterpolation *state, 
  * size instead of 0x4C. The decomp declares +0x00 and +0x18 `void *`; callers pass a
  * stream id and a packed position through those pointer parameters (ship_effect_slot_start_deferred,
  * ship_numbered_effect_spawn), so they are stored as u32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header); Decision 0010.
  *
  * Creates an positional_emitter_task task under task_layer1 with the stream, position word,
@@ -379,7 +379,7 @@ void positional_emitter_start(void *owner, void *context, int kind_wide, void *c
  * and the list links as host pointers and positional_emitter_start's fade tail. The stream id at
  * +0x00 is a u32 (sound_handle_is_playing and sound_request_stop_by_id take a u32 id; sound_handle_set_volume takes it
  * zero-extended in a `void *`).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header); Decision 0010.
  *
  * Closes when its own stop bit or the owner task's kill bit is set. States 0/0xFE
@@ -454,7 +454,7 @@ void positional_emitter_task(SkiesTask *task)
  * SkiesSoundEmitter (sound_emitter.h), which this unit already declared with the same
  * host layout. The SDK's atan2 is declared with the double parameters the bridge
  * defines (decision 0013).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header); Decision 0010.
  *
  * Takes the source object from the owner task's payload (or actor_find_by_id of the
@@ -590,7 +590,7 @@ s8 positional_sfx_distance_level(State *state) {
  * and slot 0 at +0x38. The payload is SkiesSoundEmitter (sound_emitter.h). The slot
  * table sfx_slot_table keeps the host layout this unit declares (three {task pointer,
  * u32 state} entries).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009; Decision 0010.
  *
  * The first task of the list clears the slot table. States 0/0xFE give the task a
@@ -725,7 +725,7 @@ void positional_sfx_task_run(SkiesTask *task)
  * retail header (next +0x04, size +0x10, index +0x14 as words) put slot 0 at host +0x38
  * and the flags at +0x28. The payload is SkiesSoundEmitter (sound_emitter.h), allocated
  * at its host size instead of 0x4C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009; Decision 0010.
  *
  * Creates an positional_sfx_task_run task under task_layer1 with the effect's index and variant,
@@ -779,7 +779,7 @@ void positional_sfx_start(s32 value_08, int value_0c_wide, int value_0d_wide, in
  * bytes), so the first task of the list clears its entries through that layout instead
  * of as six u32 words at retail offsets, which on the host cleared the first two task
  * pointers' halves and left the third. sound_effect_play's widened prototype is kept.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009; Decision 0010.
  *
  * Gives the task a sequence number, starts its sound (sound_effect_play) when the
@@ -894,7 +894,7 @@ void bound_sfx_task_run(SkiesTask *task)
  * +0x28. The payload is SkiesSoundEmitter (sound_emitter.h), allocated at its host size
  * instead of 0x4C; the owner task at +0x2C is a host pointer, as bound_sfx_task_run and
  * sfx_listener_volume_pan read it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009; Decision 0010.
  *
  * Creates an bound_sfx_task_run task under task_layer1 with the effect's index and variant,
@@ -994,7 +994,7 @@ s32 bound_sfx_slots_service(void)
  * +0x38. The payload is SkiesSoundEmitter (sound_emitter.h). The slot table
  * sfx_slot_table keeps the host layout this unit declares (three {task pointer, s32
  * state} entries).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009; Decision 0010.
  *
  * Takes a free slot of the three, or else the first held by a quieter task (stopping
@@ -1046,7 +1046,7 @@ s32 sfx_task_give_slot(SkiesTask *task, s32 state)
  * compared the script's value with the 8 host bytes at payload +0x08 instead of the
  * sequence number at +0x04, so no task ever matched. The value is the s32 its one
  * caller (script_cmd_remove_linked_entry, script command 0xCB) passes, compared with the u32 sequence.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009; Decision 0010.
  *
  * Walks the list from its head and releases (task_release) the first task whose
@@ -1082,7 +1082,7 @@ void sfx_task_stop_sequence(s32 owner) {
  * Departure from the decomp: the payload is SkiesSoundEmitter (sound_emitter.h), and the owner task's
  * header is the host SkiesTask (task.h), whose slot 0 (the source object) is at host
  * +0x28; the decomp's retail header put it at +0x38.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009; Decision 0010.
  *
  * Takes the source object from the owner task's slot 0 (or actor_find_by_id of the packed
@@ -1173,7 +1173,7 @@ s32 sfx_listener_volume_pan(SkiesSoundEmitter *state)
  * the decomp declared its owner word +0x2C `u32`, which put the list links at host
  * +0x30/+0x38 instead of +0x38/+0x40. The slot table sfx_slot_table keeps the host layout
  * this unit declares (three {task pointer, u32 state} entries).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009; Decision 0010.
  *
  * The first task of the list clears the slot table. States 0/0xFE give the task a
@@ -1303,7 +1303,7 @@ void panned_sfx_task_run(SkiesTask *task)
  * (next +0x04, size +0x10, index +0x14 as words) put slot 0 at host +0x38 and the flags
  * at +0x28. The payload is SkiesSoundEmitter (sound_emitter.h), allocated at its host
  * size instead of 0x4C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009; Decision 0010.
  *
  * Creates an panned_sfx_task_run task under task_layer1 with the effect's index and variant,
@@ -1352,7 +1352,7 @@ void panned_sfx_start(s32 value_08, int value_0c_wide, int value_0d_wide, int va
  * SkiesSoundEmitter payloads (sound_emitter.h). The decomp's views (nine u32 words then
  * the payload pointer, and a payload of u32 words with a `void *` at +0x04) reached the
  * link at host +0x40 only because their padding happened to line up.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009; Decision 0010.
  *
  * Releases (task_release) every task of the list, reading each one's successor first,
@@ -1381,7 +1381,7 @@ void sfx_tasks_stop_all(void) {
  * Departure from the decomp: the slot table sfx_slot_table has host layout (positional_sfx_task_run declares three
  * {task pointer, u32 state} entries, 0x30 host bytes), so its entries are cleared
  * through that layout instead of as six u32 words at retail offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Empties the task list sound_emitter_list, its sequence counter and the slot table, and
  * fills the two 8-byte masks sound_emitter_pans and sound_emitter_previous_pans with 0x40.
@@ -1414,7 +1414,7 @@ void positional_sfx_list_reset(void) {
  * sfx_slot_table has host layout (positional_sfx_task_run declares three {task pointer, u32 state}
  * entries, 0x30 host bytes), so its entries are cleared through that layout instead of
  * as six u32 words at retail offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009; Decision 0010.
  *
  * Starts the task's sound (sound_effect_play) and waits for it to end; state 0xFF stops
@@ -1492,7 +1492,7 @@ void plain_sfx_task_run(SkiesTask *task) {
  * +0x10, index +0x14 as words) put slot 0 at host +0x38 and the flags at +0x28. The
  * payload is SkiesSoundEmitter (sound_emitter.h), allocated at its host size instead of
  * 0x4C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009; Decision 0010.
  *
  * Creates an plain_sfx_task_run task under task_layer1 with the effect's index and variant,
@@ -1550,7 +1550,7 @@ void plain_sfx_start(s32 value_08, int value_0c_wide, int value_0d_wide, s32 val
  * decomp's 8-byte pointers moved every actor member after +0x1C8 by 4 host bytes. The
  * buffer (arena_allocate_counted_list0, 0x2D50 bytes, scalars only) and the collision node keep the
  * views the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 marks the actor loaded, creates the script state (actor_script_state_create), registers the

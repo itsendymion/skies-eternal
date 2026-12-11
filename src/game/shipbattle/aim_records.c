@@ -367,11 +367,11 @@ extern void draw_context_pop(int destination);
 extern int debug_print_compiled_out(const char *format, ...);
 extern void arena_free_list0_clone(void* handle);
 extern void *arena_allocate_counted_flagged_list0(int heap, int size);
-extern void model_draw_with_staged_command(u16 identifier, u32 resource);
+extern void model_draw_with_staged_command(int identifier, u32 resource);
 extern void route_object_push_draw_context(void *context);
-extern void model_draw_with_motions(u16 kind, u32 resource, void *value0, void *value1, f32 amount);
+extern void model_draw_with_motions(int kind, u32 resource, f32 amount, void *value0, void *value1);
 extern void actor_switch_motion(s32 target, FieldActor *route, f32 phase);
-extern u32 motion_sample_first_node(void *animation, f32 frame, Vec3f *position, Vec3i *rotation, Vec3f *extra);
+extern u32 motion_sample_first_node(void *animation, Vec3f *position, Vec3i *rotation, Vec3f *extra, f32 frame);
 extern int fn_8025CB24(char *destination, const char *format, ...);
 extern double fn_802629B0(double y, double x);
 extern void light_bank1_to_view_space(void);
@@ -440,7 +440,7 @@ void ship_display_slot_show(int slot);
  * decomp's view read the mean ship offset at +0x5F4 (its retail offset), where
  * ship_party_average_position's host view wrote +0x614; the host keeps it at owner->offset (host
  * +0x7D8), which the override reads instead.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * Offsets owner `index`'s sample by its mean offset rotated into the sample's frame,
@@ -539,7 +539,7 @@ float ship_direction_negated_submit(void *first, void *second, float first_angle
  * callback converted to the function pointer ship_owner_update_frame calls. It passes the effect
  * slot as &owner->effect (host +0x7E8) instead of the raw retail offset `+ 0x604`, and
  * declares ship_route_owner_effect_slot with its override's parameter types.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * Resolves the primary's id (+0x17A) to its task (field_index_spawned_object), stores the task, the
@@ -694,7 +694,7 @@ void ship_context_apply_position_rotation(void *context, ShipContextApplyPositio
  * Departure from the decomp: the actor (a 0x270-byte payload) keeps its retail
  * layout, so its animation slot (+0xE8) holds a guest address (guest.h), read as a u32
  * and passed through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -705,8 +705,8 @@ void ship_actor_sample_animation_into(void *object, void *transform)
     Vec3i rotation = ship_animation_sample_defaults.rotation;
 
     motion_sample_first_node(HOST(*(GuestPtr *)((u8 *)object + 0xE8)),
-                *(f32 *)((u8 *)object + 0x18C), &position, &rotation,
-                &extra);
+                &position, &rotation, &extra,
+                *(f32 *)((u8 *)object + 0x18C));
 
     *(f32 *)((u8 *)transform + 0x38) = position.x;
     *(f32 *)((u8 *)transform + 0x3C) = position.y;
@@ -727,7 +727,7 @@ void ship_actor_sample_animation_into(void *object, void *transform)
  * goes to render_texture_select_list through HOST(). The decomp read both slots as 8-byte pointers,
  * the model with the animation slot after it, so an actor without a model but with an
  * animation was drawn.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * With a model and the actor's +0x1C above lbl_8034A900, and mode (+0x184) 0: binds
@@ -791,7 +791,7 @@ void ship_actor_draw_static(FieldActor *context, void *nested)
  * handle their definitions take (as route_object_draw_animated's override passes it); the animations
  * go through HOST(). The texture list keeps its retail {entries, count} layout
  * (texture_cache_register_list), so the stack copy handed to render_texture_select_list is its two retail words.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -843,8 +843,8 @@ void ship_actor_draw_animated(ShipActorDrawAnimatedContext *context, void *neste
         render_matrix_multiply(0, nested);
         if (context->float_state_0E8 != 0) {
             model_draw_with_motions(context->id_176, context->resource_0E4,
-                        HOST(context->float_state_0E8), HOST(context->value_0EC),
-                        context->frame_18C);
+                        context->frame_18C, HOST(context->float_state_0E8),
+                        HOST(context->value_0EC));
             context->frame_18C += context->step_190;
             if (0.0f > context->step_190) {
                 if (0.0f > context->frame_18C) {
@@ -945,7 +945,7 @@ void ship_combine_channel_flags(int channel) {
  * Departure from the decomp: the route owners route_owners have one host layout (route_owner.h). The
  * decomp's view read the board (the secondary work block) at +0x10, which the host
  * keeps at owner->secondary (host +0x20); the override reads that instead.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * For each motion entry of channel `index`, clears its four flags and sets each one
@@ -1032,7 +1032,7 @@ void ship_camera_forward_pose_history(void* destination, void* source, void* con
  * sprintf reads it from a register. PowerPC passes both in registers alike. The
  * override takes the callers' prototype and calls sprintf as its sibling ship_diagnostic_format
  * does.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * The first time (while ship_first_diagnostic is null), points ship_first_diagnostic at the 0x100-byte
  * buffer ship_diagnostic_buffer and formats `format` with the two values into it; later calls
@@ -1163,7 +1163,7 @@ void ship_lane_table_sample(ShipLaneTableSampleOutput *out, s32 index, f32 value
  * mean ship offset at +0x5F4 (its retail offset), where ship_party_average_position's host view wrote
  * +0x614; the host keeps it at owner->offset (host +0x7D8), which the override reads
  * instead.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * For each of the 0x3AD frames, rotates the reference owner's mean offset into the
@@ -1404,7 +1404,7 @@ void ship_table_record_copy_to_live(int table_index, int record_index) {
  * animation (+0xE8) and field record (+0x1C8) slots hold guest addresses (guest.h),
  * read through HOST(); the record (model_data.h) keeps its retail position and rotation
  * at +0x44..+0x58.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -1569,7 +1569,7 @@ void ship_state_header_clear(ShipStateHeaderClearState *state) {
  * actor (slot 0) is at host +0x28 (task.h), and the actor (a 0x270-byte payload)
  * keeps its retail layout. The output is the ship-battle record's +0x18 word block and
  * the records are an aux block's 0x1C-byte rows from +0x14, both scalar words.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md); decision 0009 (task header and actor layout).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008; decision 0009 (task header and actor layout).
  *
  * Clears the fired flag; while armed, when the current record is enabled, the
  * owner's actor has its +0x1EF hit byte set and the state has not latched, latches
@@ -1637,7 +1637,7 @@ void ship_display_control_run_emitter(SkiesEmitterState *state) {
  * passes as host pointers were cut to their low halves; the override takes them as
  * pointers and stores their guest addresses. The record block arrives as the guest
  * address it already is (an aux block from a ship actor's +0x1E4 slot).
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Stores the output (+0x10), the record index (+0x08), the record block (+0x0C), the
  * two values (+0x3C/+0x40) and the owner task (+0x44).

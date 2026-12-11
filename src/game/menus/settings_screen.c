@@ -76,7 +76,7 @@ void settings_screen_place_records(void);
  * option table settings_options keeps its retail layout (config/data_layouts.json), four
  * 0x14-byte entries {s32 index; label, two choice texts and a help text as guest
  * addresses}, so the help word +0x10 is passed to field_menu_set_help_text through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Publishes the selected entry's help word (settings_options), then dispatches phases 0, 2,
@@ -262,7 +262,7 @@ int settings_screen_run_phases(void)
  * addresses}, so the selected entry's help word +0x10 is passed to field_menu_set_help_text through
  * HOST(); the decomp's `void *` read 8 bytes at a 0x18 stride. The menu root
  * field_menu_root's view already reads its slot 0 at host +0x28 (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0012.
  *
  * Inputs 5/4 move the record's cursor (+0x04, previous in +0x08) one step within the mask
@@ -373,7 +373,7 @@ void settings_screen_refresh_options(void)
  * so the node words its pointer-array view indexes by retail word (node id + 4) are guest
  * addresses, read through HOST(MENU_WORD()); a node's payload is its task's slot 0, at host
  * +0x28 (SkiesTask, task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Initializes node 0x1D's record (duration 6, mode -1), the three option records of nodes
@@ -414,7 +414,7 @@ void settings_screen_publish_endpoints(void)
  * node words its pointer-array view indexes by retail word (node id + 4) are guest
  * addresses, read through HOST(MENU_WORD()); a node's payload is its task's slot 0, at host
  * +0x28 (SkiesTask, task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Initializes node 0x91's record (mode 4), updates the option records of nodes 0x91..0x93
@@ -455,7 +455,7 @@ void settings_screen_publish_reverse_endpoints(void)
  * its pointer-array view indexes by retail word (node id + 4) are guest addresses, read
  * through HOST(MENU_WORD()); a node's payload is its task's slot 0, at host +0x28
  * (SkiesTask, task.h) rather than raw +0x24, read through MENU_PAYLOAD_BYTES().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header) and Decision 0012.
  *
  * Applies the opening pair to node 0x1D's record, resets the option records of nodes

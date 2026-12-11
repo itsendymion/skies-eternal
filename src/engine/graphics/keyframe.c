@@ -54,7 +54,7 @@ void keyframe_animation_start(KeyframeStart *state, const KeyframeEntry *entries
  * delay as the value on the host, and its -2 stop and negative endpoint tests looked
  * at the value.
  * Port rule: preserve retail ABI and data assumptions (Endianness and
- * serialized data; see docs/override-changes.md).
+ * serialized data; see the development notes).
  *
  * When the cached delay runs out, steps the index (wrapping at both ends and setting
  * the change word) and caches the entry's value and delay. A negative delay is an
@@ -139,7 +139,7 @@ void keyframe_animation_advance(AnimState *state)
  * the decomp stored the direction at its raw retail offset, inside the change word
  * on the host, so the step stayed 0 and the animation never advanced.
  * Port rule: preserve retail ABI and data assumptions (Endianness and
- * serialized data; pointer width and alignment; see docs/override-changes.md).
+ * serialized data; pointer width and alignment; see the development notes).
  *
  * With a table and a positive count, records the table, count and direction, clears
  * the change word, starts at entry 0 (or the last entry for a negative direction)

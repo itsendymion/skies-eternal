@@ -17,10 +17,10 @@
     </p>
     <p>
       This port contains nothing from the game. You need your own disc image of Skies of
-      Arcadia Legends (USA) and the GameCube's Western system font, font_western.bin. Copy
-      them into ~/.local/share/Skies Eternal, or pick them in the launcher the first time.
-      The launcher also finds a disc in EmuDeck's Emulation folder and the font in
-      Dolphin's GC folder.
+      Arcadia Legends (USA). Copy it into ~/.local/share/Skies Eternal, or pick it in the
+      launcher the first time. The launcher also finds a disc in EmuDeck's Emulation
+      folder. The GameCube's own system font, font_western.bin, is optional (a free
+      look-alike is built in); the launcher finds it in Dolphin's GC folder.
     </p>
     <p>
       An unofficial fan project, not affiliated with or endorsed by SEGA or Nintendo.

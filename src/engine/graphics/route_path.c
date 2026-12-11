@@ -109,7 +109,7 @@ typedef struct EffectResource {
 extern void arena_free_list0_clone(void *block);
 extern void *arena_allocate_tracked(s32 size);
 extern void route_object_draw_plain_wrapped(PlacedObject *route);
-extern void curve_bezier_any_degree(f32 t, Vec3f *control, Vec3f *out, RouteBezier *curve);
+extern void curve_bezier_any_degree(Vec3f *control, Vec3f *out, RouteBezier *curve, f32 t);
 extern f32 math_signed_sqrt(double value);
 
 s32 route_path_sample(Vec3f *out0, Vec3f *out1, RouteVec4 *out2, f32 position, PathSamples *table);
@@ -501,7 +501,7 @@ s32 route_path_build_from_curve(RoutePath *path, RouteCurveSource *source, s32 s
     curve.count = &control_count;
     t = step;
     do {
-        curve_bezier_any_degree(t, control, &record->position, &curve);
+        curve_bezier_any_degree(control, &record->position, &curve, t);
         record->position_step.z = progress;
         record->position_step.y = progress;
         record->position_step.x = progress;
@@ -569,7 +569,7 @@ s32 route_path_build_from_curve(RoutePath *path, RouteCurveSource *source, s32 s
  * count is spent (both sums are exactly 1.0 in single precision for the opening's
  * four-point curves), then stores the end values one keyframe further. The block
  * gets a spare keyframe, which takes that store and is never read.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Retail bugs the port must handle".
  *
  * For a curve of at least three points and keyframes, allocates the path and builds

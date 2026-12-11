@@ -28,7 +28,7 @@ typedef struct LineMesh {
     TexCoord *texcoords;
 } LineMesh;
 
-extern void fn_8024E478(u8 type, u8 format, u16 count);
+extern void fn_8024E478(int type, int format, u16 count);
 extern void fn_8024E5F0(u8 width, u32 offsets);
 extern void primitive_apply_pipeline_preset(s32 preset, s32 enabled);
 extern void view_load_projection(void);

@@ -23,7 +23,7 @@ extern MusyxU16 lbl_80347D08;
 
 extern MusyxS32 fn_80273AB8(void *first, void *second);
 extern void *fn_80283374(void *key, void *base,
-                         MusyxU16 count, MusyxU32 size,
+                         int count, MusyxU32 size,
                          MusyxS32 (*compare)(void *, void *));
 
 MusyxFxEntry *fn_80273AC8(int effectId_wide)

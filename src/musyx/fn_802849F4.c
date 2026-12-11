@@ -2,7 +2,7 @@
  * Override for src/matching/fn_802849F4.c (MusyX aramStoreData): uploads `src`
  * to the ARAM cursor and returns the ARAM address it went to, as retail does
  * (an ARAM offset in a pointer-typed return). See musyx_aram.h.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Retail can route the upload through a callback (lbl_80347DD8) that takes the
  * source as a u32. Only aramInit writes that callback, and it writes 0, so the

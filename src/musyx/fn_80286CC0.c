@@ -4,7 +4,7 @@
  * (musyx_aux.h), since on a 64-bit host ChorusWork outgrows its 0x90 bytes and would
  * overlap the parameters the sound manager writes after it. The host Chorus takes a
  * copy of base_delay, variation and period (+0x90..+0x98).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Allocates the 0x1680-byte history (three 0x1E0-sample rings, left, right and
  * surround, each seen as three 0xA0-sample blocks), clears its first 0x140 samples

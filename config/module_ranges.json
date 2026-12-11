@@ -14,7 +14,7 @@
   {
    "from": "0x80006618",
    "module": "engine/graphics",
-   "evidence": "80006618-80007398: the motion sampler (key interpolators, node step, scale, rotation and position channels, fn_800071D8 selects the motion; docs/override-changes.md) and the eight renderer command helpers the dispatcher fn_801D075C (draw_command.c) calls"
+   "evidence": "80006618-80007398: the motion sampler (key interpolators, node step, scale, rotation and position channels, fn_800071D8 selects the motion; the development notes) and the eight renderer command helpers the dispatcher fn_801D075C (draw_command.c) calls"
   },
   {
    "from": "0x800073C0",
@@ -24,7 +24,7 @@
   {
    "from": "0x80007514",
    "module": "engine/resource",
-   "evidence": "80007514-80008258: loading the entries of a texture list (by key, descriptor, memory image or .gvr file) through the sector-cached DVD stream reader (docs/functions, docs/override-changes.md)"
+   "evidence": "80007514-80008258: loading the entries of a texture list (by key, descriptor, memory image or .gvr file) through the sector-cached DVD stream reader (docs/functions, the development notes)"
   },
   {
    "from": "0x80008274",
@@ -34,12 +34,12 @@
   {
    "from": "0x80008530",
    "module": "game/battle",
-   "evidence": "docs/functions: 29 battle functions from 80008530 to 8008C7B0; docs/override-changes.md battle notes through 0x8007xxxx"
+   "evidence": "docs/functions: 29 battle functions from 80008530 to 8008C7B0; the development notes battle notes through 0x8007xxxx"
   },
   {
    "from": "0x8009009C",
    "module": "game/field",
-   "evidence": "weak: docs/functions has field, world map and graphics functions interleaved from 8009009C to 80120000 (the world map is a field map); docs/override-changes.md field and task notes"
+   "evidence": "weak: docs/functions has field, world map and graphics functions interleaved from 8009009C to 80120000 (the world map is a field map); the development notes field and task notes"
   },
   {
    "from": "0x8010B258",
@@ -64,7 +64,7 @@
   {
    "from": "0x8015C95C",
    "module": "game/field",
-   "evidence": "weak: docs/functions has one task and one field function here; docs/override-changes.md field and task notes"
+   "evidence": "weak: docs/functions has one task and one field function here; the development notes field and task notes"
   },
   {
    "from": "0x8016B4F0",
@@ -274,7 +274,7 @@
   {
    "from": "0x801F5468",
    "module": "game/field",
-   "evidence": "docs/functions: field functions 801F5468-80212130 (world map 8020DA2C-8020DD1C among them); docs/override-changes.md task-handler notes; holds the 147-function constants file 801FCFF0-8020A734"
+   "evidence": "docs/functions: field functions 801F5468-80212130 (world map 8020DA2C-8020DD1C among them); the development notes task-handler notes; holds the 147-function constants file 801FCFF0-8020A734"
   },
   {
    "from": "0x802159E0",

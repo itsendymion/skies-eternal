@@ -2,15 +2,16 @@ Skies Eternal @VERSION@ for the Mac
 ====================================
 
 A PC port of Skies of Arcadia Legends (GameCube). Nothing from the game is in this
-download: you need your own copy of the disc, and the GameCube's system font.
+download: you need your own copy of the disc.
 
 You need
 --------
 - A Mac with Apple silicon (M1 or later) and macOS 13 Ventura or later.
 - Your disc image of Skies of Arcadia Legends (USA): .iso, .gcm, .rvz or .ciso.
-- font_western.bin, the GameCube's Western system font. It lives in the console's IPL
-  ROM, not on the disc; Dolphin keeps the copy you dump in its GC folder, and the game
-  finds it there by itself.
+- Optional: font_western.bin, the GameCube's Western system font. It lives in the
+  console's IPL ROM, not on the disc; Dolphin keeps the copy you dump in its GC folder,
+  and the game finds it there by itself. Without it, the game uses a free look-alike
+  built in.
 
 Install
 -------
@@ -25,12 +26,12 @@ Install
    You only do this once. Or, in Terminal:
      xattr -dr com.apple.quarantine "/Applications/Skies Eternal.app"
 
-The first time, the launcher opens: point it at your disc and font with its file
-buttons, choose your options and press Set Sail!. It remembers everything for next time.
+The first time, the launcher opens: point it at your disc (and the font, if you have
+it) with its file buttons, choose your options and press Set Sail!. It remembers everything for next time.
 The first start also builds the game's shaders, which takes a moment ("The crew is
 caulking the hull").
 
-The launcher also finds the disc and the font by itself if you put them in the game's
+The launcher also finds the disc (and the font) by itself if you put them in the game's
 own folder (see "Where things are").
 
 The Dreamcast soundtrack (optional)

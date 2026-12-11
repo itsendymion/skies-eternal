@@ -43,7 +43,10 @@ add_library(skies_runtime OBJECT
   ${CMAKE_CURRENT_BINARY_DIR}/generated/launcher_fredoka_medium_ttf.c
   ${CMAKE_CURRENT_BINARY_DIR}/generated/launcher_fredoka_semibold_ttf.c
   ${CMAKE_CURRENT_BINARY_DIR}/generated/launcher_fell_ttf.c
+  ${CMAKE_CURRENT_BINARY_DIR}/generated/free_font_bin.c
   src/features/graphics/bloom.cpp
+  src/features/graphics/psx.cpp
+  src/features/graphics/painterly.cpp
   src/features/graphics/god_rays.cpp
   src/features/graphics/real_clouds.cpp
   src/features/graphics/bump_map.cpp
@@ -67,6 +70,8 @@ add_library(skies_runtime OBJECT
   src/host/interrupts.c
   src/host/libc.c
   src/host/log.c
+  src/host/crash_report.c
+  src/host/divide.c
   src/formats/model_data.c
   src/host/os.c
   src/host/user_folder.c
@@ -123,6 +128,14 @@ foreach(art pieces flight silhouettes edges outline mask)
     DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/assets/title/intro/${art}.png ${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedFile.cmake
     VERBATIM)
 endforeach()
+# The free stand-in for the console's font, used when the player chooses none (assets/font).
+add_custom_command(
+  OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/generated/free_font_bin.c
+  COMMAND ${CMAKE_COMMAND} -DINPUT=${CMAKE_CURRENT_SOURCE_DIR}/assets/font/font_western_free.bin
+          -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/generated/free_font_bin.c -DSYMBOL=skies_free_font_bin
+          -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedFile.cmake
+  DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/assets/font/font_western_free.bin ${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedFile.cmake
+  VERBATIM)
 # The launcher's typefaces (assets/launcher, docs/launcher.md).
 foreach(font "fredoka_medium:Fredoka-Medium" "fredoka_semibold:Fredoka-SemiBold" "fell:IMFellEnglishSC-Regular")
   string(REPLACE ":" ";" font_parts "${font}")

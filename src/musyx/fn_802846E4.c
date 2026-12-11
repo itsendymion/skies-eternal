@@ -1,7 +1,7 @@
 /*
  * Override for src/matching/fn_802846E4.c (MusyX aramInit): the same steps
  * through the host ARAM layer. See musyx_aram.h.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Uploads 640 zeroed samples to the start of the usable ARAM (the zero buffer
  * voices play from), sets the upload cursor after it and the limit to `length`

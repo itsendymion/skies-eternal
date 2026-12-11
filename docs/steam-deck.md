@@ -94,7 +94,7 @@ desktop's on a docked Deck). A handheld:
 | Widescreen starts on | The screen is wide and is the whole window. |
 | The launcher at 1.33x, compact | The Deck reports no display scale (1), but its 7-inch 1280x800 screen is held close; a handheld asks for at least 2, so the fit's cap decides: 1.33x, about the size the Odin 2's 2x is held at. `tools/launcher/preview.py --size 1280x800 --scale 1 "deck:deck=1,ui=1.3333,handheld=1"` draws it. |
 | An 18-point scrollbar | The Deck has a touch screen; the launcher's touch handling (docs/android.md) is the same code. |
-| The disc and font status say where to copy them | The file picker is a desktop portal, which Game Mode may not show; Desktop Mode's works, and launcher.ini keeps the choice. |
+| The disc status says where to copy it (the font, optional, says it is built in) | The file picker is a desktop portal, which Game Mode may not show; Desktop Mode's works, and launcher.ini keeps the choice. |
 
 On every Linux system the launcher also finds the disc beside the game (an unpacked
 download) and, named with "arcadia", in EmuDeck's `~/Emulation/roms/gc` on the Deck or a

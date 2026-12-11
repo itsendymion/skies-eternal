@@ -431,8 +431,8 @@ extern void route_object_draw_deferred_fog(PathLoopingObjectTaskRouteObject* rou
 extern void actor_switch_motion(s32 kind, FieldActor *object, f32 rate);
 extern void motion_drive_targets_from_path(RoutePath* path, Vec3f* current, f32 frame, Vec3f* next);
 extern void texcoord_clear_tree_flags(void* field);
-extern void texcoord_translate_tree(void *object, s16 first, s16 second, s32 mode);
-extern void script_entry_select_number(u16 id);
+extern void texcoord_translate_tree(void *object, int first, int second, s32 mode);
+extern void script_entry_select_number(int id);
 extern void collision_list_unlink(void *resource);
 extern s32 collision_lists_touch(void *left, void *right);
 extern RouteNode* collision_list_notify_next(void* list, RouteNode* node);
@@ -1010,7 +1010,7 @@ void salexit_handler_task(SalexitHandlerTaskRouteTask* task) {
  * parameter list +0x10) and the file header its {count, records} words. The task's
  * slot 0 is at host +0x28 (task.h). The collision node's own fields (+0x2A..+0x2E)
  * keep the decomp's view.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0/0xFE looks up the exit record whose key is parameter word 9 (reporting a
@@ -1153,7 +1153,7 @@ void player_present_flag_task(void *object)
  * detached here first (uv_slots.h), as field_data_teardown does for field files: retail resets
  * them later into the freed file, whose memory the port may have handed out again.
  * Port rule: preserve retail ABI and data assumptions and "Retail bugs the port
- * must handle" (see docs/override-changes.md and src/game/include/field_lookup.h); Decision 0008;
+ * must handle" (see the development notes and src/game/include/field_lookup.h); Decision 0008;
  * the development notes.
  *
  * Unlinks and frees the first node holding `target` or with id `id` (without
@@ -1238,7 +1238,7 @@ void route_file_drop_node(int id, RouteFileDropNodeBlock *target) {
  * caller's file word is a 32-bit slot, so it holds the file's guest address
  * (guest.h) instead of a truncated pointer: it is converted when read and when the
  * found file is stored back. field_data_find_record takes and returns host pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/field_lookup.h); Decision 0008.
  *
  * With a file in `*value`, searches it for the record whose key is `(u16)key` and
@@ -1278,7 +1278,7 @@ lookup_done:
  * caller's file word is a 32-bit slot, so it holds the file's guest address
  * (guest.h) instead of a truncated pointer: it is converted when read and when the
  * found file is stored back. field_data_find_record takes and returns host pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/field_lookup.h); Decision 0008.
  *
  * With a file in `*value`, searches it for the record whose key is `(u16)key` and
@@ -1342,7 +1342,7 @@ int light_area_file_register(int id, void *value)
 /*
  * Departure from the decomp: the node has the registry's host layout (field_lookup.h), whose name
  * follows two pointers instead of retail's +0x0C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/field_lookup.h).
  *
  * Reduces the path to its basename (file_path_join_or_split) and returns the first node whose
@@ -1370,7 +1370,7 @@ LookupNode *field_data_find_node(char *path) {
  * Departure from the decomp: the file keeps its retail layout, so its records word and each record's
  * object slot (+0x38) are guest addresses (guest.h, model_data.h); the result keeps
  * host pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For a null file returns 0. Otherwise walks the 0x68-byte records (retail's
@@ -1412,7 +1412,7 @@ int field_data_find_record(u32 key, FieldDataFindRecordLookupBlock *block, Field
  * Departure from the decomp: the registry node has its host layout (field_lookup.h), whose link follows
  * the name at the host offset. field_data_find_record returns the record's object as a host
  * pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/field_lookup.h).
  *
  * Searches every registered file in list order for the record with this key and
@@ -1444,7 +1444,7 @@ void *field_record_spawned_object(u32 key)
  * (field_lookup.h); the file keeps its retail layout, so its records word is a guest
  * address (guest.h, model_data.h), and the index's slots hold the records' guest
  * addresses.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/field_lookup.h); Decision 0008.
  *
  * Unlinks and frees the node holding `target` and counts it down in field_data_registry_count.
@@ -1507,7 +1507,7 @@ void field_data_drop_node(FieldDataFindRecordLookupBlock *target)
  * (field_lookup.h); the file keeps its retail layout, so its records word is a guest
  * address (guest.h, model_data.h), and the index's slots hold the records' guest
  * addresses.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/field_lookup.h); Decision 0008.
  *
  * Unlinks and frees the node holding `target` and counts it down in field_data_registry_count.
@@ -1569,7 +1569,7 @@ void field_data_drop_node_twin(FieldDataFindRecordLookupBlock *target)
  * Departure from the decomp: the node gets the registry's one host layout (field_lookup.h) and is
  * allocated at host size; retail allocates 0x34 bytes and this unit declares the
  * request word +0x08 as an int, while other units keep a pointer there.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/field_lookup.h).
  *
  * Returns 0 when a node already has this id (other than 0x7FFF), this non-null file,
@@ -1637,7 +1637,7 @@ void field_data_register_mode0(void* first, void* second, void* third) {
  * reads the new head without a null check after removing the last node (low memory
  * on the console), and writes the owner search result unchecked: the head is
  * re-checked and a missing owner skipped.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/field_lookup.h); "Retail bugs the port must handle" (field_data_registry_drain);
  * Decision 0008.
  *
@@ -1853,7 +1853,7 @@ void field_data_release_path(char *path) {
  * into it are freed and detached (detach_uv_slots: retail resets them later, into the
  * freed file).
  * Port rule: preserve retail ABI and data assumptions and "Retail bugs the port
- * must handle" (see docs/override-changes.md and src/game/include/field_lookup.h); Decision 0008.
+ * must handle" (see the development notes and src/game/include/field_lookup.h); Decision 0008.
  *
  * For a non-null file: releases the light state's hold on it (light_area_release_file); frees
  * ground pool `id` unless the node's id is -1 or 0x7FFF (collision_pool_release); for every
@@ -1996,7 +1996,7 @@ void field_data_teardown(FieldDataRegistryDrainLookupBlock *block) {
  * Departure from the decomp: the registry node has its host layout (field_lookup.h): the request word this
  * unit clears as an int at +0x08 is the pending pointer, and the link follows the
  * name at the host offset.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/field_lookup.h).
  *
  * Takes the request owner's result (file_request_take_result, which frees a finished owner);
@@ -2021,7 +2021,7 @@ void *field_data_take_result(void *owner) {
  * (request_queue.h) and the context is the id as a pointer-sized word; the registry
  * node has its host layout (field_lookup.h), whose name follows two pointers
  * instead of retail's +0x0C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md,
+ * Port rule: preserve retail ABI and data assumptions (see the development notes,
  * src/game/include/request_queue.h and src/game/include/field_lookup.h).
  *
  * Registers the model file's textures and relocates it (model_load_register_textures, which puts the
@@ -2078,7 +2078,7 @@ void field_data_publish_read(void *context, RequestResult *request) {
  * Departure from the decomp: the node has the registry's host layout (field_lookup.h), so the request
  * owner goes into its pending word, which retail's padding puts at +0x08 and the
  * host layout at the second pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/field_lookup.h).
  *
  * Narrows the id to 16 bits, registers a mode-0 node for the path with no file
@@ -2100,7 +2100,7 @@ void *field_data_request(char *path, int value) {
 /*
  * Departure from the decomp: the registry node has its host layout (field_lookup.h), whose name
  * follows two pointers instead of retail's +0x0C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/field_lookup.h).
  *
  * Unless the id's low 16 bits are 0x7FFF it wires the file's ground links into
@@ -2146,7 +2146,7 @@ void *field_data_publish_memory(void *block, char *path, int value) {
 /*
  * Departure from the decomp: the registry node has its host layout (field_lookup.h), whose
  * name follows two pointers instead of retail's +0x0C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/field_lookup.h).
  *
  * Registers a mode-0 node for the path (field_data_register), resolves the path (prefixing
@@ -2217,7 +2217,7 @@ void field_index_free(void) {
  * guest address (guest.h; field_lookup.h); the registry node has its host layout;
  * the files keep their retail layout, so their records word is a guest address
  * (model_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/field_lookup.h); Decision 0008.
  *
  * Allocates the 0x40000-byte index (arena_allocate_counted_flagged_list0(1, ...)) into field_record_index; when
@@ -2271,7 +2271,7 @@ void field_index_allocate(void) {
  * (guest.h; field_lookup.h), converted when read; the registry node has its host
  * layout. field_data_find_record's result is three host pointers, so the object follows two
  * pointers rather than retail's 8 bytes of padding.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/field_lookup.h); Decision 0008.
  *
  * Fast path: with the index and a key below 0x10000, the indexed record's object, if
@@ -2316,7 +2316,7 @@ void *field_index_spawned_object(u32 key) {
 /*
  * Departure from the decomp: the index slots hold the records' guest addresses (guest.h; field_lookup.h),
  * converted to the record's host address when read.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/field_lookup.h); Decision 0008.
  *
  * Returns the record in slot `key`, or 0 when there is no index or the key is 0x10000
@@ -2339,7 +2339,7 @@ void *field_index_get(u32 key) {
 /*
  * Departure from the decomp: the
  * index slots hold the records' guest addresses (guest.h; field_lookup.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/field_lookup.h); Decision 0008.
  *
  * With the index present and the record's key (+0x04, signed) in 0..0xFFFF, stores
@@ -2392,7 +2392,7 @@ int warp_menu_entry_count(void) {
  * are pointers (the decomp declares them u32), and so are the spawned tasks this
  * unit keeps in its scratch list, which is allocated at host size (retail: 12 bytes
  * per record, two of them task words).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Pass 1, per record: clears its object slot, narrows its key to 16 bits, indexes it

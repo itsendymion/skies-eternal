@@ -13,13 +13,13 @@ edit of these lists.
 ## Using it
 
     # Write every map's objects as Lua (once; again after a converter change)
-    skies-eternal --disc <disc> --font <font> --extract-maps ~/skies-maps
+    skies-eternal --disc <disc> --extract-maps ~/skies-maps
 
     # Check the files there against the disc, without writing anything
-    skies-eternal --disc <disc> --font <font> --verify-maps ~/skies-maps
+    skies-eternal --disc <disc> --verify-maps ~/skies-maps
 
     # Play with the fields' objects coming from the files, as edited
-    skies-eternal --disc <disc> --font <font> --map-objects ~/skies-maps --save-anywhere
+    skies-eternal --disc <disc> --map-objects ~/skies-maps --save-anywhere
 
 `--extract-maps` and `--verify-maps` read the disc, write or check, print a summary and
 exit: 0 when every file passed, 1 otherwise. They do not start the game.

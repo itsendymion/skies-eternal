@@ -1658,7 +1658,7 @@ extern void battle_effect_draw_quad(int, BattleCommandRisingParticlesTaskPayload
 extern void battle_draw_coloured_line(const Vec3f *first, const Vec3f *second, const BattleCommandSweepingHitAreaTaskColor *color_a, const BattleCommandSweepingHitAreaTaskColor *color_b);
 extern void battle_draw_camera_facing_quad(EffectPacket *,s16,void *,int);
 extern void battle_command_screen_effect(void *);
-extern void battle_model_reference_draw_attached(void *value, int arg1, int arg2, void *arg3, int arg4, int render_flag, f32 amount);
+extern void battle_model_reference_draw_attached(void *value, int arg1, void *matrix, void *arg3, void *arg4, int render_flag, f32 amount);
 extern void battle_texture_list_select_clamped(Texture *, s16);
 extern int battle_render_get_submit_flags(void);
 extern void battle_render_set_submit_flags(int);
@@ -1671,7 +1671,7 @@ extern s16 battle_id_lookup_802de630(s32 sound);
 extern int battle_effect_flags_to_render_mode(u32);
 extern void battle_effect_render_context_init(Context *, float, u32, u8 *);
 extern void battle_effect_attachment_matrix_free(u32, void *, s16, void *);
-extern void battle_effect_attachment_matrix_create(u32, void *, s16, void *);
+extern void battle_effect_attachment_matrix_create(u32, void *, int, void *);
 extern void battle_effect_joint_matrix_free(void *source, u32 value, void **handle);
 extern void battle_effect_joint_matrix_create(void *source, u32 value, void **handle);
 extern s16 battle_effect_keyframe_value(s16, void *, s16, s16);
@@ -1687,7 +1687,7 @@ extern void battle_camera_offset_from_two_points(Vec3f *, Vec3f *, Vec3f *, floa
 extern void vector_z_rotate_by_mode(Vec3f *, int, float, float, float);
 extern void arena_allocate_filled(void *, int, int);
 extern void battle_resource_directory_prefix(char *out, BattleCharacterReadFilesAheadPayload *payload);
-extern void battle_model_record_read_chunk_value(void *, void *, int, s16);
+extern void battle_model_record_read_chunk_value(void *, void *, int, int);
 extern s16 battle_resources_pending_total(s32);
 extern int battle_mld_file_id_release(int);
 extern int battle_mld_add_reference(int);
@@ -1726,7 +1726,7 @@ extern BattleCharacterStartReadAheadNode *task_set_task(void *, void (*)(void));
 extern void capture_release_texture(void);
 extern int capture_find_or_setup_texture(int);
 extern int oscillation_count_settle_steps(void *curve);
-extern s32 oscillation_after_steps(const BattleCommandCameraEffectTaskCurve *curve, s16 index, f32 *value);
+extern s32 oscillation_after_steps(const BattleCommandCameraEffectTaskCurve *curve, int index, f32 *value);
 extern void chunk_edit_set_texture_flags_file(void *, int);
 extern void chunk_edit_set_texture_flags_list(void *target, int mode);
 extern void chunk_edit_first_drawable_chunk(void *, s16 *, int);
@@ -1734,9 +1734,9 @@ extern int fn_8025CB24(char *out, const char *format, ...);
 extern s32 game_rand(void);
 extern char *fn_8025F120(char *, const char *);
 extern float angle_sine_16bit(int);
-extern void primitive_draw_textured_points(Vec3f *, s16, float, float);
+extern void primitive_draw_textured_points(Vec3f *, int, float, float);
 extern void primitive_end_textured_points(void);
-extern void primitive_begin_textured_points(s16, u32, int);
+extern void primitive_begin_textured_points(int, u32, int);
 extern void render_set_depth_test(int, int, int);
 extern void render_texture_select_list(Texture *);
 extern void display_list_note_drawn(int);
@@ -1790,7 +1790,7 @@ void battle_command_revive_stop_task(BattleCommandReviveStopTaskTask *task);
  * that moved every field after +0x04. The actors' battle object states are their
  * host pointers at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Selects the other live actors in range of the owner (battle_area_query_dispatch by the params'
  * mode, inverted by flag 0x10000000, filtered by side with battle_characters_on_opposite_sides and flags
@@ -1926,7 +1926,7 @@ void battle_command_range_fade_task(BattleCommandRangeFadeTaskTask *task)
  * +0x0C) is at host +0x10 (battle_resource.h), and its state stays the host pointer
  * at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Unless the command is kind 1, waits for its start frame, then starts the sound
  * (sound_effect_play) with the command's priority and channel (the globals' +0x70 when
@@ -2099,7 +2099,7 @@ void battle_command_debug_frame_task(u8 *arg0) {
  * decomp reads retail +0x24. The payload's block pointer follows `pad[0x4C]` in its
  * creator battle_command_zoom_screen_start's view, which puts it at host +0x50 (as the battle object's state,
  * decision 0010); it is read there instead of at raw +0x4C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * See the comment above the function.
@@ -2130,7 +2130,7 @@ void battle_command_zoom_screen_task(u8 *arg0) {
  * the attachment matrix (battle_effect_attachment_matrix_create, battle_effect_attachment_matrix_free take a host `void **`) pass
  * through host locals.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Phase 0 allocates the particle positions (and angles when the config oscillates),
  * references the config's model and attaches to the owner (battle_effect_attachment_matrix_create). Phase 1
@@ -2298,7 +2298,7 @@ void battle_command_particle_spr_task(Task *task) {
  * object's host pointer at +0x50) keeps retail layout: its model table (+0x154) is
  * a guest address, which the host view would move to +0x158.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 marks the owner busy and records its grid cell. State 1 waits for the
  * start frame, attaches a matrix to the owner's model joint in mode 2 and sets the
@@ -2495,7 +2495,7 @@ void battle_command_sweeping_hit_area_task(BattleCommandSweepingHitAreaTaskTask 
  * the resource entry's payload) is one too. The registry node keeps its host layout
  * (battle_resource.h), its MLD file the host pointer at +0x08.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Takes the params' MLD (battle_mld_add_reference) and sets the model record's rotation from the
  * params. At the start frame claims the screen overlay (flag 0x40000000) and
@@ -2681,7 +2681,7 @@ int fade_value_step_toward_minus_one(f32 *value, int steps_wide) { s16 steps = (
  * retail layout, so its owner task and config words (+0x24, +0x40) are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Phase 0 references the config's model and records its id in the payload. Phase 1
  * waits for the start frame, sets the opacity fades, places the particle between
@@ -2833,7 +2833,7 @@ void battle_command_rising_particles_task(BattleCommandRisingParticlesTaskTask *
  * at +0x08 and +0x10, past the allocation. The actors' battle object states are
  * their host pointers at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Ends when the main battle task lacks flag 0x10. Drives the members' status icons
  * by the params' flags: 0x20000000 shows the owner's icon (battle_status_window_dispatch_gated) from the
@@ -3022,7 +3022,7 @@ void battle_command_icon_controll_task(BattleCommandIconControllTaskTask *task) 
  * layout: its matrix word (+0x1FC) is a guest address, which the host view would
  * move to +0x200.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 attaches a matrix to the owner (battle_effect_attachment_matrix_create). At the first frame it saves
  * the actor's position and rotation (unless another holder has, state flag
@@ -3113,7 +3113,7 @@ common:
  * that moved every field after +0x04. The owner's battle object keeps its scale at
  * +0x34 and its state at host +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Squashes the owner (or its partner, battle_character_resolve_partner; ends when none): from the
  * params' start frame steps its scale (+0x34) toward the params' scale over their
@@ -3232,7 +3232,7 @@ void battle_command_chara_press_task(BattleCommandCharaPressTaskTask *task) {
  * that moved every field after +0x04. The actors' battle object states are their
  * host pointers at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Collects the members in the params' range around the owner (battle_grid_collect_rectangle) and
  * gives each a random frame from the params' base plus a random offset; at each
@@ -3316,7 +3316,7 @@ void battle_command_pause_range_task(BattleCommandPauseRangeTaskTask *task) {
  * and the list as host pointers (F1's match-call convention), so its fourth
  * parameter is a pointer here.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 records up to four members the owner may affect (battle_characters_on_opposite_sides returns 0).
  * At the first threshold frame it saves each one's position and rotation, moves it
@@ -3431,7 +3431,7 @@ void battle_command_park_members_task(BattleCommandParkMembersTaskTask *task) {
  * packet's +0x30 word is battle_draw_camera_facing_quad's 32-bit roll, not a pointer, so the packet's
  * later fields line up with battle_draw_camera_facing_quad's host view.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Phase 0 references the config's model and records its id in the payload. Phase 1
  * waits for the start frame, sets the opacity fades, places the particle between
@@ -3627,7 +3627,7 @@ void battle_rising_rotated_particle_task(BattleRisingRotatedParticleTaskTask *ta
  * record in retail layout (owner +0x34 and config +0x54 guest addresses, as
  * battle_rising_rotated_particle_task reads them).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * State 0 references the config's model, attaches a matrix to the owner
  * (battle_effect_attachment_matrix_create) and gives each of the config's bursts a random start frame. State
@@ -3773,7 +3773,7 @@ void battle_command_particle_burst_task(BattleCommandParticleBurstTaskTask *task
  * 0 is host +0x28 (task.h). The model node is the host BattleResourceNode
  * (battle_resource.h): its name (retail +0x0C) is at host +0x10 and its resource table
  * (retail +0x30) at host +0x38.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * When the state's record matches a 0x49 command (battle_match_table_find), names the model of the
@@ -3824,7 +3824,7 @@ int battle_character_start_read_ahead(BattleCharacterStartReadAheadObject *objec
  * they moved to host +0xF8..+0x110. The payload's host view (operation at host +0x18,
  * 0x20 bytes) is what its creator battle_character_start_read_ahead allocates. The tasks' slot 0 is host +0x28
  * (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * The read-ahead .std record table (+0xFC) and resource table (+0x100) arrive
@@ -3935,7 +3935,7 @@ void battle_character_read_files_ahead(BattleCharacterReadFilesAheadTask *task) 
  * against 0 here. The 0x24-byte payload is private to this unit and its creator
  * battle_command_call_chara_start, which allocates this host view at its size; the tasks' slot 0 is where
  * the decomp's views put it (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * The read-ahead .std record table (+0xFC) and resource table (+0x100) arrive
@@ -4141,7 +4141,7 @@ void battle_command_call_chara_task(BattleCharacterReadFilesAheadTask *task) {
  * keep their retail layouts (the handle and the state's +0x10 word are guest
  * addresses).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Ends (state 4, fading out) when the owner's model is gone. State 1 waits for the
  * start frame, attaches a matrix to the owner (battle_effect_attachment_matrix_create), sets the rotation,
@@ -4435,7 +4435,7 @@ void battle_attached_effect_task(BattleAttachedEffectTaskTask *task) {
  * state (the battle object's host pointer at +0x50) keeps retail layout: its node
  * table (+0x154) is a guest address, which the host view would move to +0x158.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 picks the command's node (0x34-byte stride) from the owner's node table,
  * resets its colour animation (chunk_edit_set_texture_flags_list) and records the owner's index. State 1
@@ -4491,7 +4491,7 @@ void battle_command_node_colour_animation_task(BattleCommandNodeColourAnimationT
  * marker) is at host +0x58: the decomp's `void *` model id there would move the
  * marker to +0x60, so it is the 32-bit id it holds.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 references the model, sets the scale and spin and records the model id in
  * the payload. From the start frame it moves the debris by its velocity, applies
@@ -4669,7 +4669,7 @@ void battle_bouncing_debris_task(BattleBouncingDebrisTaskTask *task) {
  * The member's battle state keeps retail layout: its matrix word (+0x1FC) is a
  * guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Follows the member named by the config (battle_character_find_by_id), ending when it is gone.
  * State 0 references the model, attaches a matrix to the model (battle_effect_joint_matrix_create), loads
@@ -4813,7 +4813,7 @@ void battle_effect_hold_member_task(BattleEffectHoldMemberTaskTask *task) {
  * keeps its model reference in retail layout (battle_object.h): its model word
  * (+0x00) is a guest address and its state stays the host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 waits for the start frame, then raises the model's alpha toward the
  * target by target/divisor per frame (at once with no divisor), capped at 0xFE,
@@ -4909,7 +4909,7 @@ void battle_command_fade_model_task(BattleCommandFadeModelTaskNode *node)
  * entries) is relocated model data with a guest-address entries word; arena_allocate_filled's
  * results are stored through a host local.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Ends (state 4) when the owner's model is gone. State 0 references the config's
  * model. At the start frame it gives the owner's state a private copy of the
@@ -5026,7 +5026,7 @@ void battle_command_copy_texture_task(BattleCommandCopyTextureTaskTask *task)
  * the params (+0xB4, the resource entry's payload) are guest addresses, where the
  * decomp's view put host pointers that moved every field after +0x00.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Takes the params' MLD (battle_mld_add_reference, id 1 by default) and sets the model's
  * rotation from the params. At the params' start frame claims the screen overlay
@@ -5177,7 +5177,7 @@ advance:
  * keeps its host layout (battle_resource.h), so its flags (retail +0x3C) are at
  * host +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Takes the params' MLD (battle_mld_add_reference), sets flag 0x40000000 on the model's registry
  * node from the params' start frame (+0x14) to their end frame (+0x16), then
@@ -5238,7 +5238,7 @@ void battle_command_motion_pause2_task(BattleCommandMotionPause2TaskTask *task) 
  * +0x50 (where the decomp reads retail +0x4C) and keeps retail layout: its matrix
  * word (+0x1FC) is a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Follows the source actor (battle_character_resolve_partner), ending when it is gone. State 0
  * references the model, attaches a matrix to the model (battle_effect_joint_matrix_create), loads its
@@ -5374,7 +5374,7 @@ void battle_effect_hold_source_actor_task(BattleEffectHoldSourceActorTaskTask *t
  * params word (+0x24, the resource entry's payload) are guest addresses, where the
  * decomp's view put a host pointer at +0x28, past the allocation.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Builds a curve from the params' three values (oscillation_count_settle_steps, at most 300 samples).
  * From the params' first frame applies one sample per frame to the camera shake
@@ -5461,7 +5461,7 @@ void battle_command_camera_effect_task(BattleCommandCameraEffectTaskTask *task) 
  * entry's payload) are guest addresses, where the decomp's view put host pointers
  * at +0x08 and +0x18. The owner's battle object state is its host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Looks up the owner's record for the params' id pair (battle_actor_find_record); when found,
  * stores it as the alternate record (+0x204) and sets the stance flags of +0xF0 the
@@ -5546,7 +5546,7 @@ void battle_command_tokushutaiki_task(BattleCommandTokushutaikiTaskTask *task) {
  * at +0x08 and +0x10, past the allocation. The owner's battle object keeps retail
  * offsets below +0x4C and its state at host +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Mode 0 sets flag 0x40000000 of the owner's +0xF0 and moves the owner to one of
  * the params' positions at random, with its heading; mode 1 clears the flag and
@@ -5604,7 +5604,7 @@ void battle_command_dragonmove_task(BattleCommandDragonmoveTaskTask *task) {
  * host pointer at +0x50; the battle globals' stream slots (+0xCC) hold
  * sound-manager handles, not addresses (battle_globals.h).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Finds the cached stream (battle_state +0xCC) that belongs to the owner's member
  * and action type (else ends); takes MLD 1, starts the stream at the params' end
@@ -5707,7 +5707,7 @@ void battle_command_stream_set_task(BattleCommandStreamSetTaskNode *node)
  * that moved every field after +0x04. The actors' battle objects keep retail
  * offsets below +0x4C and their states at host +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Collects up to eight other actors that battle_characters_on_opposite_sides relates to the owner (the
  * params' flag 0x40000000 picks the relation). From the params' start frame saves
@@ -5855,7 +5855,7 @@ void battle_command_magic_haichi_task(BattleCommandMagicHaichiTaskTask *task) {
  * +0x50. The 0x29C battle state keeps retail layout: its node table (+0x154) is a
  * guest address, which the host view would move to +0x158.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Looks up the member (battle_character_find_by_id_or_first) and the mode its model name gives
  * (battle_name_classify_six_pairs). In mode 0, once (state flag 0x8000) and when the input allows it
@@ -5902,7 +5902,7 @@ void battle_member_apply_model_records(int index_wide) {
  * a guest address, where the decomp's view put a host pointer at +0x08 that overran
  * the allocation.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Counts frames: from the params' start frame (+0x14) sets flag 0x100 of the battle
  * flags (battle_state +0x6C) until their end frame (+0x16), advancing the command

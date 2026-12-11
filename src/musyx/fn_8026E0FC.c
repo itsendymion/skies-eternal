@@ -15,7 +15,7 @@ extern MusyxU8 lbl_80347C8C[8];
 
 extern void fn_80285544(void);
 extern void fn_8028550C(void);
-extern void fn_80283FC8(MusyxU8 studio,
+extern void fn_80283FC8(int studio,
                         MusyxU32 isMaster,
                         MusyxU32 studioType);
 

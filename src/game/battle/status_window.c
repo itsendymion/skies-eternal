@@ -964,15 +964,15 @@ extern s32 battle_actor_route_state_eligible(SkiesTask *object);
 extern void battle_actor_commit_pending_mode(BattleState *);
 extern void battle_actor_effective_mode(SkiesTask *object, s16 *type, s16 *subtype);
 extern s8 battle_name_classify_six_pairs(char *arg0);
-extern int battle_character_apply_mode_by_id(u8, u8, s16);
-extern int battle_character_switch_event_by_id(u8, s16, u8);
+extern int battle_character_apply_mode_by_id(u8, int, s16);
+extern int battle_character_switch_event_by_id(u8, s16, int);
 extern void *battle_character_find_by_id(u8);
 extern SkiesTask *battle_character_find_by_id_or_first(int index);
 extern void battle_character_attach_records(char *path, char *name);
 extern s16 battle_slot_activity_mode(s32 arg0);
 extern void battle_status_window_set_pending_step(s16 index, s32 value);
 extern void battle_status_window_clear_or_latch_mask(s16 index, unsigned short mask, s32 mode);
-extern void battle_status_window_setters(s8 value, u16 other);
+extern void battle_status_window_setters(int value, u16 other);
 extern void battle_status_window_set_activity(s32 arg0, int arg1, s32 arg2, s32 arg3);
 extern void battle_status_window_set_state(int value, int state);
 extern void battle_status_window_clear_all_activity(void);
@@ -1012,11 +1012,11 @@ extern void battle_vector_copy(Vec3f *source, Vec3f *destination);
 extern int battle_character_restart_looping_motion(SkiesTask *root);
 extern int battle_character_record_flag_80000(SkiesTask *root);
 extern void battle_motion_matrix_reset_list(void);
-extern s16 battle_resource_class_byte(s16 subtype);
-extern s16 battle_weapon_class_byte(s16 subtype);
+extern s16 battle_resource_class_byte(int subtype);
+extern s16 battle_weapon_class_byte(int subtype);
 extern s16 battle_slot_command_class(s32 index);
 extern s32 battle_slot_payload_pointer(s32 index);
-extern void battle_slot_apply_pending_effect(s8 index, s8 action);
+extern void battle_slot_apply_pending_effect(int index, int action);
 extern s32 draw_context_pop(void *state);
 extern s32 draw_context_push(const void *state);
 extern void draw_context_init_default(BattleDrawConnectorContext *context);
@@ -1586,7 +1586,7 @@ u8 battle_status_window_build_entries(BattleStatusWindowBuildEntriesObject *obje
  * PowerPC divw leaves undefined (0 on the console for a positive dividend), is 0. The
  * fused multiply-adds retail uses (fnmsubs, fmadds) are kept fused.
  * porting rules: "Assembly-owned replacement boundaries" (battle_status_window_task); "ABI and data
- * assumptions to preserve now" (see docs/override-changes.md); Decision 0008; Decision 0009;
+ * assumptions to preserve now"; Decision 0008; Decision 0009;
  * Decision 0010.
  *
  * State 2 ends the task, state 1 clears flag 0x40000000. Otherwise the task priority
@@ -1994,7 +1994,7 @@ void battle_status_window_task(SkiesTask *task)
  * records word and record 0's texture list (+0x20) are guest addresses; the decomp's
  * view read host pointers at +0x08 and +0x20 of 8-byte slots. The read-ahead copy is
  * passed to battle_resource_node_from_memory as a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Finds or loads the model battle_shared_model_name under battle_shared_model_directory: by name (battle_resource_node_find_or_load_empty), or,
@@ -2100,7 +2100,7 @@ void battle_draw_connector(int x1_wide, int y1_wide, int x2_wide, int y2_wide, i
  * arithmetic of the asm. The render-state record is the 0x28-byte block of ten words
  * the render-state helpers take.
  * porting rules: "Assembly-owned replacement boundaries" (battle_target_box_pulsing) (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Initialises a render-state record (draw_context_init_default) with words +0x1C/+0x20 = 8/10 and
  * returns when its push (draw_context_push) fails. Otherwise the shared alpha
@@ -2177,7 +2177,7 @@ void battle_target_box_pulsing(s32 left, s32 top, s32 right, s32 bottom, s32 hig
  * status windows (battle_status_windows) are battle_status_window_create_or_reset's host windows: the texture list at
  * +0x74 is a guest address, and the kind (retail +0x1F8) is at host +0x200 behind
  * the host owner pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * For the party (slots 0..3) or the enemies (4..11), draws each occupied slot's
@@ -2417,7 +2417,7 @@ void battle_draw_textured_quad(float *draw, float *vertices, u32 color, float de
  * guest address (guest.h) instead of a pointer, which on the host would grow the
  * member past its allocation (decision 0010); the config is read through HOST(), in
  * host byte order (battle_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Walks the four 6-byte rows at the enemy config's +0x72: a row whose chance byte
@@ -2514,7 +2514,7 @@ int battle_drop_chance_101(void) {
  * holds a guest address (guest.h) instead of a pointer, which on the host would
  * grow the member past its allocation (decision 0010); the config is read through
  * HOST(), in host byte order (battle_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * When the member's +0x14 is at most 0, keeps only flag 8 and sets 0x100, clears
@@ -2731,7 +2731,7 @@ void battle_effect_apply(Effect *effect)
  * host pointer arrays (config/retail_data.json), so they are indexed by element
  * instead of at retail byte offset index * 4, which on the host lands inside the
  * previous 8-byte pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010.
  *
  * Sets the member's flag 0x200 / 0x00040000 and both +0x00/+0x02 halfwords from the
@@ -2897,7 +2897,7 @@ void battle_effect_set_status_400000(void* arg0, int index_wide) { short index =
  * battle_members and the slot-task table battle_piece_tasks are host pointer arrays
  * (config/retail_data.json), so they are indexed by element instead of at retail
  * byte offset index * 4, which on the host lands inside the previous 8-byte pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010.
  *
  * Effect handler for kind 72 of battle_effect_handlers, called by battle_effect_apply as
@@ -2941,7 +2941,7 @@ void battle_effect_handler_kind_72(void* unused, int index_wide) {
  * battle_piece_tasks are host pointer arrays (config/retail_data.json), so they are
  * indexed by element instead of at retail byte offset index * 4, which on the host
  * lands inside the previous 8-byte pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010.
  *
  * Applies the kind-0 effect (battle_effect_damage_member), then, when the slot gate is open (the slot
@@ -3165,7 +3165,7 @@ void battle_effect_damage_forward_b(void* arg0, int index_wide) { short index = 
  * Departure from the decomp: the member table battle_members is a host pointer
  * array (config/retail_data.json), so it is indexed by element instead of at retail
  * byte offset index * 4, which on the host lands inside the previous 8-byte pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010.
  *
  * Marks flag 0x02000000 when 0x800 is set, clears the status bits of the member's
@@ -4406,7 +4406,7 @@ done:
  * view declared a host pointer that the host put at +0x1E0. battle_slot_set_activity_mode_guarded is declared
  * with its prototype (the decomp declares it without one).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Reports the action to the actor's member (battle_slot_set_activity_mode_guarded, or battle_status_window_show_or_hide_gated when it is
  * 0). With an owner (+0x1DC) applies the result kind (+0x42): HP changes by the
@@ -4630,7 +4630,7 @@ void battle_actor_apply_action_value(SkiesTask *context, int action_wide) { s8 a
  * its owner word (+0x1DC, tested only against 0) is a guest address, where the
  * decomp's view declared a host pointer that the host put at +0x1E0.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Unless the state has flag 0x100000 of +0xEC: with an owner (+0x1DC) and flag
  * 0x08000000 of +0xF0, picks the result kind from the first decisive queued action
@@ -4741,7 +4741,7 @@ void battle_actor_resolve_queued_actions_second(SkiesTask *context) {
  * (+0x1DC, tested only against 0) is a guest address, where the decomp's view
  * declared a host pointer that the host put at +0x1E0.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Runs one action step for the actor and its partner (battle_character_resolve_partner) by the action
  * mode (+0x06): mode 24 collects the target's response flags (battle_actor_collect_flags) and
@@ -4939,7 +4939,7 @@ int battle_actor_run_action_step(SkiesTask *object) {
  * attack on Alfonso's ship). The table is declared as the two halfwords it is, so
  * the loader swaps each one and they are read in retail order.
  * Port rule: preserve retail ABI and data assumptions (Endianness and
- * serialized data; see docs/override-changes.md); "Retail bugs the port must handle".
+ * serialized data; see the development notes); "Retail bugs the port must handle".
  *
  * Saves the actor's mode (+0x06) as its previous mode (+0x0A), probes the two modes
  * (battle_actor_find_record_with_callback); when either is available, picks one at random until battle_actor_find_record_with_callback
@@ -5005,7 +5005,7 @@ void battle_reaction_mode_pick(int index_wide, int action_wide)
         }
     }
 
-    ((s16 (*)(int, int, u8))battle_character_switch_event_by_id)(index, selected, action);
+    ((s16 (*)(int, int, int))battle_character_switch_event_by_id)(index, selected, action);
     state->flags_EC |= 8;
     if (state->fade > -1.0f) {
         battle_route_event_create_for_state(owner, action);
@@ -5031,7 +5031,7 @@ void battle_reaction_mode_pick(int index_wide, int action_wide)
  * (+0x1DC, tested only against 0) is a guest address, where the decomp's view
  * declared a host pointer that the host put at +0x1E0.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * For the piece at `index` with an owner (+0x1DC): notifies it (battle_slot_apply_pending_effect), sets
  * flag 0x08000000 of +0xF0, records the damage value (battle_slot_payload_pointer), the piece's
@@ -5159,7 +5159,7 @@ void battle_actor_apply_action_event(BattleState *input, s32 index) {
  * (+0x1DC, tested only against 0) is a guest address, where the decomp's view
  * declared a host pointer that the host put at +0x1E0.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Returns battle_id_in_listed_groups of the state's +0x32 action when the actor has an owner
  * (+0x1DC), else flag 0x400 of the main battle task's +0x3C word.
@@ -5312,7 +5312,7 @@ void battle_object_response_flags(void* object, void* value) {
  * (+0x1DC, tested only against 0) is a guest address, where the decomp's view
  * declared a host pointer that the host put at +0x1E0.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * See the comment above the function.
  */
@@ -5477,7 +5477,7 @@ void battle_two_pass_model_draw(void *arg0, void *arg1, float value) {
  * config/data_layouts.json), so the flag is read as an s32, where the decomp's
  * `void *[]` view read 8 host bytes that took in the pass counter at element 1. It
  * returns s32, as its callers (battle_draw_fullscreen_fade, battle_ext_chara_deferred_draw) declare it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Returns battle_two_pass_state[0], set by battle_two_pass_enable and cleared by battle_two_pass_reset.
  */
@@ -5610,7 +5610,7 @@ s32 battle_mode_is_not_7(void) {
  * u32 here. The battle state behind each slot's task (slot 0, task.h; the state at host
  * +0x50 of the battle object, decision 0010) keeps retail layout, so its held resource
  * at +0x228 is a guest address (guest.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Runs battle_frame_end_hook_empty; in battle state 3 releases every slot's held resource
@@ -5942,7 +5942,7 @@ int battle_register_character_models(int group_wide, int register_default, Skies
  * piece task keeps its grid piece at slot 0, host +0x28 (task.h), where the decomp
  * reads retail +0x24.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * For each of the four party pieces in state 2 with value < 4, formats the model name
  * of battle_cupil_model_index(index) (15..25) and registers it (battle_registry_register_name).
@@ -6005,7 +6005,7 @@ void battle_register_enemy_model_links(void) {
  * write an 8-byte host pointer there; the node is allocated into a local and its guest
  * address stored. The nodes are host heap records private to this unit and
  * battle_deferred_queue_run, allocated at their host size.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Allocates and zeroes a node (arena_allocate_filled); with an empty queue the node becomes the
@@ -6052,7 +6052,7 @@ void battle_deferred_queue_append(void *callback, void *argument, int flags) {
  * so the queue head at +0xC4 is a guest address (guest.h); declared as a pointer it
  * moved past +0xC8 on the host. The nodes are host heap records private to this unit
  * and battle_deferred_queue_append.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Runs the queued callbacks flagged bit 31 first; runs capture_copy_frame under battle flag
@@ -6156,7 +6156,7 @@ void battle_resource_tables_reset(void) {
  * size. The stage state battle_stage_state (retail 0x2C) ends in the host pointer to its
  * stage entries at +0x28 (0x30 host bytes, battle_stage_load_models_and_buffers), so it is cleared at its host
  * size too; retail's 0x2C would leave the pointer's upper half.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009; Decision 0010.
  *
  * Clears the battle work blocks and field globals, sets the default flags, scale,
@@ -6217,7 +6217,7 @@ void battle_field_state_reset(void)
  * (src/game/include/battle_globals.h), so the character task published at +0x08 is a guest
  * address (guest.h) in its 32-bit slot. The piece tasks' payload is slot 0 of the host
  * header (task.h), where the decomp's `pad[0x24]; State *` view puts it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * When the key is not the special model (battle_target_is_special_model), walks the twelve piece tasks,
@@ -6336,7 +6336,7 @@ s32 battle_resources_count_pending(s32 *keys, s32 create_missing)
  * retail layout (src/game/include/battle_globals.h). The decomp declares the task at +0x68 as a
  * pointer, which on the host moved the flags word to +0x70; the slot is a guest address
  * (guest.h), only ever cleared here, and the flags stay at retail +0x6C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * States 0..17 wait for the loader claim (flag bit 31) to clear between each step: the
@@ -6517,7 +6517,7 @@ void battle_intro_task(BattleIntroTaskTask *task) {
  * task published at +0x68 is stored as a guest address (guest.h) in its 32-bit slot.
  * The task's payload is slot 0 of the host header (task.h), where the decomp's
  * `pad[0x24]; void *` view already puts it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Allocates a task from task_layer4 with callback battle_intro_task, zero-initializes its
@@ -6584,7 +6584,7 @@ void battle_stage_load_and_init_states(void) {
  * (src/game/include/battle_globals.h), so the per-frame callback list at +0xC8 is a guest
  * address (guest.h); declared as a pointer it moved to host +0xD0. No decomp unit adds
  * to this list; its nodes would be host heap records.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Clears battle flags 0x800 and 0x200, runs battle_actors_collect_flags_all in battle state 3 or
@@ -6672,7 +6672,7 @@ s8 battle_slot_status_code(u32 flags, const BattleSlotStatusCodeArg *arg) {
  * cannot carry a host pointer; they are converted with HOST() and battle_match_dispatch_list_nodes takes
  * pointers (its override). The task's slot 0 (task.h) and the battle state at host +0x50
  * of the battle object (decision 0010) are where the decomp's views put them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * State 0 sets the left state's flag 0x40000; state 1 waits for the right actor's subtype
@@ -6734,7 +6734,7 @@ void battle_pair_task_launch_left(BattlePairTaskLaunchLeftObj *obj) {
  * cannot carry a host pointer; they are converted with HOST() and battle_match_dispatch_list_nodes takes
  * pointers (its override). The task's slot 0 (task.h) and the battle state at host +0x50
  * of the battle object (decision 0010) are where the decomp's views put them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * State 0 sets two flags on the right actor's state; state 1 waits 90 frames, syncs the
@@ -6806,7 +6806,7 @@ ready:
  * HOST() and battle_match_dispatch_list_nodes takes pointers (its override). The battle object (slot 0,
  * task.h) and its state at host +0x50 (decision 0010) are where the decomp's views put
  * them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Resolves the partner, clears its flag 0x20000000 when it is not ready, and by the
@@ -6932,13 +6932,13 @@ first_no_action:
                 if ((flags & 0x08000000u) != 0) {
                     partner_state->flags_F4 |= 0x00800000u;
                 }
-                ((void (*)(u8, u8, s32))battle_character_apply_mode_by_id)(state->secondary_04_unsigned, state->slot_unsigned,
+                ((void (*)(u8, int, s32))battle_character_apply_mode_by_id)(state->secondary_04_unsigned, state->slot_unsigned,
                             0x18);
                 if (ready == 0) {
                     partner_state->flags_EC |= 0x20;
                 }
             } else {
-                ((void (*)(u8, u8, s32))battle_character_apply_mode_by_id)(state->secondary_04_unsigned, state->slot_unsigned,
+                ((void (*)(u8, int, s32))battle_character_apply_mode_by_id)(state->secondary_04_unsigned, state->slot_unsigned,
                             0x18);
             }
         }
@@ -6997,7 +6997,7 @@ second_done:
  * the view the decomp declares, whose two host pointers make it 0x18 bytes, so it is
  * allocated at its host size instead of retail 0x10 (its callback reads the same
  * host view).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * Obtains two s16 values through battle_actor_effective_mode, resolves the source through
@@ -7032,7 +7032,7 @@ void battle_work_task_create_derived(void *source)
  * 0 (the payload) is at host +0x28. The payload keeps the view the decomp declares, whose
  * two host pointers make it 0x18 bytes, so it is allocated at its host size instead
  * of retail 0x10 (its callback reads the same host view).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * Resolves the source through battle_character_resolve_partner, registers battle_pair_task_launch_both under task_layer4,
@@ -7075,7 +7075,7 @@ void battle_work_task_create(void *source, int value_a_wide, int value_c_wide)
  * +0x50 (battle_object.h), where the decomp reads retail +0x4C. The state's +0x1DC
  * word is a guest address (battle_object.h), tested against 0 as a u32.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * Reads the source's type and subtype (battle_actor_effective_mode); with a resource at state +0x1DC
  * it sets the state halfword +0x32 from battle_weapon_class_byte (type 0x18), battle_resource_class_byte (0x1D)
@@ -7283,7 +7283,7 @@ void battle_slot_set_activity_mode_guarded(s32 slot, int arg1_wide, s32 action, 
  * so its handle (+0x10) is a guest address naming a host registry node, whose name
  * (retail +0x0C) is at host +0x10 (battle_resource.h).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When battle_side_with_characters_left reports a mode, walks the twelve actors in battle_character_tasks and, for
  * those whose model name battle_name_classify_six_pairs does not classify (mode 2) or does classify
@@ -7330,7 +7330,7 @@ void battle_actors_mark_by_model_kind(void) {
  * the payload is allocated at its host size instead of 0x10. The context's slot 0
  * (task.h) and the battle state at host +0x50 (decision 0010) are where the decomp's
  * views put them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010.
  *
  * Creates a battle_actor_action_work_item work item (battle_task_node_create_counted) with a zeroed payload holding the
@@ -7408,7 +7408,7 @@ void battle_slots_refresh_unless_suppressed(void) {
  * The payload's host view (context at host +0x10) is what battle_actor_start_action_work allocates. The
  * model node is the host BattleResourceNode (battle_resource.h): its name (retail
  * +0x0C) is at host +0x10 and its resource table (retail +0x30) at host +0x38.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Abandons the item (state 6) when the actor is gone or its state's +0x1DC is clear.
@@ -7435,7 +7435,7 @@ static inline void set_actor_state(int value_wide, int state)
 
     if ((owner != 0 && (((BattleActorActionWorkItemOwnerInner *)TASK_SLOT0(owner))->flags_3C & 0x10) != 0) ||
         (owner == 0 && (s8)value >= 0)) {
-        ((void (*)(s8, int))battle_status_window_set_state)((s8)value, state);
+        ((void (*)(int, int))battle_status_window_set_state)((s8)value, state);
     }
 }
 
@@ -7770,7 +7770,7 @@ void battle_status_window_dispatch_gated(int value, int state_wide)
  * pointer at +0x1F8; the table is the retail 8-byte {entries, count} record
  * battle_command_copy_texture_task builds, so its entries word is a guest address too.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Clears flag 0x400 of +0xEC and 0x800 of +0xF0, frees the state's vertex table
  * (+0x1F4) and its entries (arena_free_list0_clone) and clears the slot, then, unless the
@@ -7815,7 +7815,7 @@ done:
  * Departure from the decomp: the objects keep their retail layout (model_data.h), so the child
  * and sibling links (+0x2C, +0x30) are guest addresses, followed with HOST(); host
  * pointers put them at +0x30 and +0x38.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Applies chunk_edit_write_material_words(object, flags, first, second, 3, 0x11) to a non-null object (the
@@ -7971,7 +7971,7 @@ void battle_wait_fallback_hook_empty(void) {
  * at +0x50; the decomp's view read the two halves of that pointer. Its callers
  * (battle_attached_effect_model_task, battle_configured_effect_model_task, battle_command_effect_model_task, battle_attached_effect_tweaked_task) store the tail there.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0010.
+ * the development notes); Decision 0010.
  *
  * When enabling, saves the draw mask battle_secondary_render_flags and picks one for the object's
  * resource id: 0 for the id ranges and ids that suppress it, 0x20000000 for
@@ -8061,7 +8061,7 @@ void battle_object_bind_texture_list(void* object) {
  * the callers (battle_configured_effect_model_task, battle_command_rising_particles_task, battle_attached_effect_tweaked_task, ...) declare them: the decomp's
  * `void *` would read an s16 or int argument as a whole host pointer register.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * See the comment above the function.
  *
@@ -8130,7 +8130,7 @@ void battle_effect_draw_quad(int variant, EffectSource *source, int count_wide,
  * a little-endian host the alpha landed in blue, and the Draqma hand's opaque black
  * line (FF,00,00,00) drew as a transparent blue one.
  * Port rule: preserve retail ABI and data assumptions (endianness); "Packed
- * color conversion and equality contracts" (see docs/override-changes.md).
+ * color conversion and equality contracts".
  */
 
 /* skies: the word retail reads from the colour's four bytes. */

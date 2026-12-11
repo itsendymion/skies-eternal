@@ -217,7 +217,7 @@ void storage_screen_send_script_payload(s32 mode, s32 payload);
  * leaves it, so the header's record word at +0x4 and the first record's texture
  * list word at +0x20 hold guest addresses (guest.h) and are read through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Draws the background quad with the storage model's texture list (sprite_draw_textured_quad)
  * unless the state is 0 or 7, runs the state and fade-phase handlers, and returns 2
@@ -315,7 +315,7 @@ void storage_fade_phase0_idle(void) {
  * first record's texture list word at +0x20 hold guest addresses (guest.h) and are
  * read through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Releases the storage model's textures (texture_cache_release_list) and file (arena_free_list0_clone) when
  * loaded, retires the fade task, and applies the result override at +0x04.
@@ -569,7 +569,7 @@ void storage_state1_no_space_or_card(StorageState *state) {
  * first record's texture list word at +0x20 hold guest addresses (guest.h) and are
  * read through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * Polls the memory card; when there is input state, loads the storage model
  * (model_load_with_textures), registers its first record's texture list (texture_cache_register_list), sets up

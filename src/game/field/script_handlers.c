@@ -653,7 +653,7 @@ s32 motscpt_callback13(MotscptCallback13Obj *obj, MotscptCallback13Record *src) 
  * descriptor is a collision volume list (collision_list_from_tree), which keeps its retail layout
  * (collision_list_update_world, collision_list_new_box), so its position and rotation words (+0x18/+0x20) are
  * guest addresses, read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Computes the attached model's position and rotation, either from the parent actor's
@@ -763,7 +763,7 @@ void attached_model_place(Owner *owner)
  * pointers there overwrote +0x28..+0x2F and crashed collision_list_update_world in Upper Valua
  * (the development notes). The task's slot 0 is at host +0x28 (task.h);
  * attached_model_copy_route_state, installed as script callback 13, is a retail function.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0/0xFE resets the script state, installs callback 13, registers the texture
@@ -865,7 +865,7 @@ void attached_model_route_task(AttachedModelRouteTaskTask *task) {
  * addresses, and the count is what route_object_draw_animated_model receives in its pointer-typed
  * argument (as route_object_draw_animated reads it). The task's slot 0 is at host +0x28 (task.h);
  * motscpt_callback13, installed as script callback 13, is a retail function.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Around the whole step (clip_planes_push/clip_planes_pop) sets the fog range when parameter

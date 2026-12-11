@@ -1842,7 +1842,7 @@ extern s32 script_actor_step(ShipTwoCannonAttackTaskContext *context);
 extern void script_handler_install(Actor *owner, s32 route, void (*callback)(void *));
 extern void actor_script_state_free(ShipTwoCannonAttackTaskContext *context);
 extern s32 actor_script_state_create(ShipShpTaskSelf *self);
-extern void positional_emitter_start(s32 handle, s32 position, f32 a, f32 b, f32 c, f32 depth, s8 kind, void *owner);
+extern void positional_emitter_start(s32 handle, s32 position, s8 kind, void *owner, f32 a, f32 b, f32 c, f32 depth);
 extern void debug_print_compiled_out(char *format, ...);
 extern void words_copy_block(void *destination, const void *source, unsigned int length);
 extern void arena_free_list0_clone(void *resource);
@@ -2016,7 +2016,7 @@ void ship_route_owner_register_motion(s32 index, s32 mode, s32 slot, void *conte
  * definition's parameters). The work view is 0x128 host bytes, so it is allocated and
  * cleared at sizeof instead of retail's 0x110, which the host stores to the second
  * cannon and the projectile overran.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  */
 
@@ -2263,7 +2263,7 @@ void ship_two_cannon_attack_task(ShipTwoCannonAttackTaskSelf *self) {
  * it narrows (Decision 0013); ship_cannon_display_pose takes two arguments, so the third the decomp
  * passed (which PowerPC ignored) is dropped; ship_cannon_display_fire's third word is a value it
  * never reads, passed as ship_two_cannon_attack_task passes it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header and actor layout), Decision 0010 (private
  * payloads) and Decision 0013.
  *
@@ -2739,7 +2739,7 @@ void ship_gun_turret_task(Self *self)
  * (+0x23C). The task's slot 0 is at host +0x28 (task.h), for this task and the leader's.
  * The work object (arena_allocate_counted_flagged_list0) is not decided by the actor layout and keeps the host
  * view the decomp declares, so it holds the leader's work as a host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  */
 
@@ -2824,7 +2824,7 @@ void ship_actor_follow_leader_task(ShipActorFollowLeaderTaskSelf *self) {
  * actor), and the actor's animation slot (+0xE8) is read through HOST().
  * The leader's work is the ship task's (ship_shp_task), whose fields from retail +0x2C on
  * sit 0xC later on the host (ship_work.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  */
 
@@ -2955,7 +2955,7 @@ void ship_actor_follow_leader_animated_task(ShipActorFollowLeaderAnimatedTaskSel
  * actor's model slot (+0xE4) is read through HOST() for texcoord_clear_tree_flags/texcoord_translate_tree.
  * The leader's work is the ship task's (ship_shp_task), whose fields from retail +0x2C on
  * sit 0xC later on the host (ship_work.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  */
 
@@ -3094,7 +3094,7 @@ void ship_actor_follow_leader_swing_task(ShipActorFollowLeaderSwingTaskSelf *sel
  * actor), and the actor's animation slot (+0xE8) is read through HOST().
  * The leader's work is the ship task's (ship_shp_task), whose fields from retail +0x2C on
  * sit 0xC later on the host (ship_work.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  */
 
@@ -3241,7 +3241,7 @@ void ship_actor_follow_slot_animated_task(ShipActorFollowLeaderAnimatedTaskSelf 
  * cleared at sizeof instead of retail's 0x1C, which the host stores overran.
  * The leader's work is the ship task's (ship_shp_task), whose fields from retail +0x2C on
  * sit 0xC later on the host (ship_work.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  */
 
@@ -3328,7 +3328,7 @@ void ship_actor_follow_slot_rotated_task(ShipActorFollowSlotRotatedTaskSelf *sel
  * and the script state keeps its retail layout too, so the actor at its +0x08 is one
  * (config/object_layouts.json, "script state"). The decomp read both as 8-byte
  * pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (actor layout).
  *
  * Copies the 0x24-byte transform at +0x38 from the script state's actor into this one.
@@ -3372,7 +3372,7 @@ void ship_route_callback(void *object) {
  * (ship_work.h). The aux block (actor +0x1E4, 0x88 bytes) keeps its retail words, so
  * its +0x84 ready word is read as the 4-byte word it is, where the decomp's `void *`
  * read four bytes past the block.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  */
 
@@ -3671,7 +3671,7 @@ void ship_shp_task(ShipShpTaskSelf *self) {
  * where the decomp read it as an 8-byte pointer. The work block is the ship task's,
  * whose fields from retail +0x2C on sit 0xC later on the host (ship_work.h): the
  * cleared word (retail +0x7C, the started flag) and the ship block (+0x214).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (actor layout).
  *
  * Clears the work block's started flag and resets its ship block (ship_record_reset).
@@ -3703,7 +3703,7 @@ void ship_route_reset_callback(void *object) {
  * actor_switch_motion read it. The decomp's 8-byte pointer there moved the phase, rate and
  * state words from +0x18C/+0x190/+0x198 to +0x190/+0x194/+0x19C on the host. The
  * battle object keeps the host view ship_object_start_route_playback declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Takes the given rate while the playback is at its target entry, or the fallback
@@ -3747,7 +3747,7 @@ void ship_object_step_route_playback(ShipObjectStepRoutePlaybackStruct *arg0, f3
  * hold guest addresses (guest.h); the record (model_data.h) keeps its +0x1C chunk list
  * retail-shaped ({count, guest addresses}), so the next entry is copied as its guest
  * address. The battle object keeps the host view the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -3811,7 +3811,7 @@ void ship_object_start_route_playback(ShipObjectStartRoutePlaybackSelf *self, s3
  * bytes. The input (the aux block) is scalar words; its rows are 0x1C bytes from
  * +0x14. ship_smode_enabled_effect_number and ship_smode_effect_number return the effect number as an int (their
  * overrides), and ship_aim_relative_angles writes the two s32 yaw words at +0x9D4/+0x9D8.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md); decision 0010 (battle records).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008; decision 0010 (battle records).
  *
  * Shifts the eight-frame row history, latches the input's kind and index and their
  * changes, starts the smode and impact-spell effects and voices on a change, derives
@@ -4332,7 +4332,7 @@ void ship_record_release_on_mode_change(void* object) {
  * view read the route owner's actor after a 0xAC-byte pad, which the host aligned to
  * +0xB0. It is the mode 0 record's context (retail +0xAC), which the host keeps at
  * owner->mode0.context (host +0xC8); the override reads that instead.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout); Decision 0010 (private payloads).
  */
 
@@ -4362,7 +4362,7 @@ void ship_record_build_transform(ShipRecordBuildTransformObject *object, float m
  * slot (+0x1E4: the actor is a 0x270-byte payload at retail layout); the decomp read
  * both as 8-byte pointers, the second at host +0x1E8. The partner task's slot 0 is at
  * host +0x28 (task.h), where the decomp's pointer after a 0x24 pad already lands.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md); decision 0009 (task header and actor layout); decision 0010 (battle records).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008; decision 0009 (task header and actor layout); decision 0010 (battle records).
  *
  * Clears the record's per-frame words, the four aim rows (angle words reset to
  * ship_round_counter) and the eight-frame row history, stores each cannon row's fire flags
@@ -4527,7 +4527,7 @@ void ship_record_set_value_48(char *records, int index, int value_wide) { u16 va
  * +0x9B0. The task (+0x00), the actor (+0x04) and the aux block (+0x08, the actor's
  * slot copied as it is) are guest addresses here. The task's slot 0 is at host +0x28,
  * as the host header (task.h) has it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  */
 
@@ -4591,7 +4591,7 @@ void ship_camera_blocks_free(void) {
  * pool as a host pointer at +0x00, so it is cleared at its host size (0x1A18) as well;
  * ship_camera_state_register indexes its records at their retail word offsets from +0x04.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0010 (private payloads).
+ * the development notes); Decision 0010 (private payloads).
  *
  * Allocates and zero-fills the camera-system blocks: the 0x80-entry basic-camera pool
  * (0x214-byte entries, ship_camera_slots), the auto-camera table (ship_auto_camera_table), a
@@ -4664,7 +4664,7 @@ void ship_camera_blocks_allocate(void)
  * pointers from +0x18, so the pose output ship_blend_three_angles writes at retail +0x214 is at
  * host +0x418, where the decomp's `pad_14[0x200]` put it at +0x218.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0010 (private payloads).
+ * the development notes); Decision 0010 (private payloads).
  *
  * Shifts the pose history in ship_camera_pose_history, selects the current and previous camera
  * entries from the basic and auto camera tables, runs the camera animation
@@ -4751,7 +4751,7 @@ void ship_camera_push_pose_history(ShipCameraPushPoseHistoryInput *input, f32 *o
  * owners route_owners have one host layout (route_owner.h). The decomp's view read the
  * secondary work block at +0x10, which the host keeps at owner->secondary (host +0x20);
  * the override reads that instead.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * Clears the 0x1616-byte block ship_camera_block, resets ship_camera_selection (ship_route_reset_progress) and runs
@@ -4871,7 +4871,7 @@ void ship_blend_three_angles(ShipBlendThreeAnglesAnim *anim)
  * selected value, mode and index), so they are s32 here and the view matches the
  * other units' host layout.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0010 (private payloads).
+ * the development notes); Decision 0010 (private payloads).
  *
  * Looks up the current entry's command in the selection table (by scenario, map,
  * area, the entry's +0x04 and the state's +0x00; -1 keeps the previous one), records
@@ -4913,7 +4913,7 @@ void ship_camera_init_current_entry(ShipCameraInitCurrentEntryState *state, void
  * route owners route_owners have one host layout (route_owner.h). The decomp's view read
  * the secondary work block at +0x10, which the host keeps at owner->secondary (host
  * +0x20); the override reads that instead.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * Reads the step code for the current frame from ship_camera_step_codes; on a change to 10 or 20
@@ -5033,7 +5033,7 @@ s32 ship_route_advance_progress(ShipRouteAdvanceProgressState *state)
  * owners route_owners have one host layout (route_owner.h). The decomp's view read the
  * secondary work block at +0x10, which the host keeps at owner->secondary (host +0x20);
  * the override reads that instead.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * Clears 0x6C bytes of the state, points its two entries at each owner's work block +
@@ -5236,7 +5236,7 @@ void ship_level_lookup_table_build(void)
  * battle's first turn, the first command whose value names a pool entry, crashed on
  * it. The pool is read as the pointer it is; the records still start at word 1, past
  * the pointer, since command 0 has none.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Otherwise the transformed decomp source.
  */
@@ -5420,7 +5420,7 @@ void ship_camera_slot_dispatch_checked(unsigned char *slots, ShipCameraSlotDispa
  * route_owners have one host layout (route_owner.h): the decomp's view put the primary
  * (retail +0x04) at host +0x08 and the mode 0 record's actor (retail +0xAC) at +0xB8;
  * the override reads owner->primary (host +0x08) and owner->mode0.context (host +0xC8).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout); Decision 0010
  * (private payloads).
  */
@@ -5566,7 +5566,7 @@ void ship_camera_state_clear_word_168(u8 *arg0) {
  * +0x38/+0x44, two field records' +0x44 position) where the decomp took `s32`, so the
  * words held the pointers' low halves. The override takes them as pointers, as
  * porting rules asks, and stores their guest addresses (NULL stays 0).
- * Port rule: preserve retail ABI and data assumptions; "Recovered 2026-09-27 (batch 11)" (ship_camera_track_store_references); decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; "Recovered 2026-09-27 (batch 11)" (ship_camera_track_store_references); decision 0008.
  *
  * Stores the five words; the a1/a2 and a3/a4 pairs land in swapped address order
  * (+0x158/+0x154, +0x160/+0x15C), then a5 at +0x164.
@@ -5679,7 +5679,7 @@ void ship_camera_restore_working_block(void* object) {
  * which moved `initialized` and every later field 0x18 bytes, past the 0x214 entry
  * into the next one, and off the frame slot. They are 32-bit words that ship_camera_track_store_references
  * stores as guest addresses (its override), read through HOST() here.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Builds the track's look-at point from the position and rotated offsets, blends it
  * toward the target and with the last frame, tracks the rotation and aim deltas,
@@ -6017,8 +6017,8 @@ static inline s32 start_effect(s32 kind, s32 position, s32 depth, void *owner, s
     s32 handle;
 
     handle = ship_sound_event_post(7, kind, limit, 0);
-    positional_emitter_start(handle, (ship_actor_effect_rows[kind].offset_00 + 0x1C) + position, 0.0f, 0.0f, 0.0f,
-                (f32)depth * (f32)ship_actor_effect_rows[kind].scale_02 / 1000.0f, ship_actor_effect_rows[kind].kind_04, owner);
+    positional_emitter_start(handle, (ship_actor_effect_rows[kind].offset_00 + 0x1C) + position, ship_actor_effect_rows[kind].kind_04, owner, 0.0f,
+                0.0f, 0.0f, (f32)depth * (f32)ship_actor_effect_rows[kind].scale_02 / 1000.0f);
     ship_combination_queue_add(ship_actor_effect_rows[kind].first_06, ship_actor_effect_rows[kind].second_08);
     return handle;
 }
@@ -6111,7 +6111,7 @@ s32 ship_effect_slot_enable(EffectSlot *slot, s32 enable, s32 kind, s32 position
  * and owner task in the shared slot. Its only caller, ship_route_owner_register, passes an index, the
  * u32 from ship_resource_name_prefix_class and the owner's resource task, so the parameters take those
  * types instead of three pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * Clears the slot and stores the index, the mode and the owner task.
@@ -6145,7 +6145,7 @@ void ship_route_owner_effect_slot(SkiesRouteEffect *state, s32 index, u32 value,
  * behind retail padding, so the host put them at +0x38/+0x48/+0x60/+0x70/+0x88, past
  * the 0x70 bytes it clears and the caller allocated. The four id ranges are ints
  * (ship_id_range_reserve_30 returns `int`) and the emitter state is stored as its guest address.
- * Port rule: preserve retail ABI and data assumptions; "Recovered 2026-09-27 (batch 11)" (ship_cannon_display_init); decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; "Recovered 2026-09-27 (batch 11)" (ship_cannon_display_init); decision 0008.
  *
  * Clears the control, reserves four 30-id ranges (+0x3C, +0x34, +0x50, +0x58, in
  * that order) and attaches a fresh 0x54-byte emitter state at +0x6C.
@@ -6171,7 +6171,7 @@ void ship_gun_display_init(SkiesDisplayControl *self) {
  * block, where ship_cannon_display_fire read +0x50/+0x58; the two words are guest addresses here.
  * The bound object is a task: its actor (slot 0) is at host +0x28 (task.h), and the
  * actor (a 0x270-byte payload) keeps its retail layout.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md); decision 0009 (task header and actor layout).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008; decision 0009 (task header and actor layout).
  *
  * When the control is active, stores the position, the row index, the enable bytes,
  * the +0x48 and +0x00 values and the +0x34/+0x50 ids in the bound actor's sound
@@ -6231,7 +6231,7 @@ void ship_display_worker_preset(s32 object, s32 first, s32 second)
  * its `void *handle_6C` behind a 0x6C-byte pad, which the host aligned to +0x70, past
  * the 0x70 block, where ship_gun_display_init kept nothing and ship_cannon_display_fire kept its counters;
  * the state is the guest address at retail +0x6C here.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Frees the emitter state (ship_emitter_free) if there is one and clears the slot.
  */
@@ -6254,7 +6254,7 @@ void ship_display_control_release_emitter(SkiesDisplayControl *owner) {
  * past the 0x70 block; both are guest addresses here. The effect is a task: its actor
  * (slot 0) is at host +0x28 (task.h), and the actor (a 0x270-byte payload) keeps its
  * retail layout.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md); decision 0009 (task header and actor layout).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008; decision 0009 (task header and actor layout).
  *
  * Transforms the control's source position by `matrix` into +0x18; with an effect,
  * moves its actor there and turns it along the matrix's negated forward axis
@@ -6305,7 +6305,7 @@ void ship_cannon_display_pose(SkiesDisplayControl *self, void *matrix) {
  * its actor (slot 0) is at host +0x28 (task.h), and the actor (a 0x270-byte payload)
  * keeps its retail layout. ship_emitter_arm is declared with its definition's three
  * parameters; the decomp passed `value` as a fourth that the callee never reads.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md); decision 0009 (task header and actor layout).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008; decision 0009 (task header and actor layout).
  *
  * With an effect, raises the +0x3C sound (script_request_queue_tag1) and sets the timer to 0xB4.
  * Transforms the source position by `matrix`; when active, moves and turns the bound
@@ -6379,7 +6379,7 @@ void ship_cannon_display_fire(SkiesDisplayControl *self, void *matrix, s32 value
  * where the host views of ship_effect_slot_bind and ship_cannon_display_init kept other words. The bound
  * object is a task: its actor (slot 0) is at host +0x28 (task.h), not the raw +0x24
  * the decomp read (unused_24 and half of slot 0); the actor keeps its retail layout.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md); decision 0009 (task header and actor layout).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008; decision 0009 (task header and actor layout).
  *
  * Clears the emitter state (ship_state_header_clear) if there is one; with a bound task, clears
  * its actor's bytes +0x1EC and +0x1EF.
@@ -6420,7 +6420,7 @@ void ship_cannon_display_reset(SkiesDisplayControl *owner)
  * (its override). The route owners route_owners have one host layout
  * (route_owner.h): the decomp's view read the secondary work block at +0x10, which the
  * host keeps at owner->secondary (host +0x20); the override reads that instead.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout); Decision 0010
  * (private payloads).
  */
@@ -6569,7 +6569,7 @@ void ship_cannon_display_set_enabled(int *arg0, int enabled) {
  * at +0x38/+0x48/+0x60/+0x70/+0x88, past the 0x70 bytes it clears, into the next
  * control. The four id ranges are ints (ship_id_range_reserve_30 returns `int`) and the emitter
  * state is stored as its guest address.
- * Port rule: preserve retail ABI and data assumptions; "Recovered 2026-09-27 (batch 11)" (ship_cannon_display_init); decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; "Recovered 2026-09-27 (batch 11)" (ship_cannon_display_init); decision 0008.
  *
  * Clears the control, reserves four 30-id ranges (+0x3C, +0x34, +0x50, +0x58, in
  * that order) and attaches a fresh 0x54-byte emitter state at +0x6C.
@@ -6593,7 +6593,7 @@ void ship_cannon_display_init(SkiesDisplayControl *self) {
  * next word) and passed it to ship_numbered_effect_spawn, which takes `s32 number`; the override
  * reads the int, and takes and passes the context and quiet flag as ship_numbered_effect_spawn's
  * definition does.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Spawns entry `index`'s effect (ship_numbered_effect_spawn); -1 is no effect, and an index above
  * 0x18 is reported and falls back to entry 0.
@@ -6774,7 +6774,7 @@ void ship_smode_effect_spawn(int index, void* second, void* third) {
  * its 0x14-byte records stay retail .data, whose word 0 is an effect number
  *. The decomp declared word 0 `void *`, so the host read the
  * bytes +5, +6 and +0x0A at +9, +0xA and +0xE; the override declares it an int.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Stores the signed bytes +5, +6 and +0x0A of entry `index` in the three outputs. An
  * index above 0x1A is reported ("smode over") but still used.
@@ -6799,7 +6799,7 @@ void ship_smode_read_bytes(int index, int *out5, int *out6, int *outA) {
  *. The decomp declared word 0 `void *`, so the host read the
  * enable byte (+4) at +8 and the number as 8 bytes; the override reads the int and
  * returns it as one, as its caller ship_record_update_from_input declares.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Returns entry `index`'s effect number when its byte +4 is set, else 0. An index
  * above 0x1A is reported ("smode over") and returns 0.
@@ -6830,7 +6830,7 @@ int ship_smode_enabled_effect_number(int index) {
  * .data, whose word 0 is an effect number. The decomp read it
  * as an 8-byte `void *`, whose upper half is the next word; the override reads the int
  * and returns it as one, as its caller ship_record_update_from_input declares.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Returns word 0 of entry `index`, or of sub-table entry `tableIndex` for smode 4. An
  * index above 0x1A is reported ("smode over") and returns 0.
@@ -7220,7 +7220,7 @@ void ship_script_set_hit_cell_kinds(void *unused, float *values) {
  * records (+0x174); a host record holds an 8-byte context pointer and is 0x20 bytes, so
  * the override copies whole SkiesRouteRecords between owner->input and owner->output,
  * as retail's struct copy of the 0x18-byte record did.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * Returns 0 when the cell record ship_hit_cells is absent or its cached coordinates match
@@ -7291,7 +7291,7 @@ void ship_hit_cells_set_selector(int arg0, int arg1) {
  * matrix pointers (retail +0x14/+0x18) at +0x20/+0x28; the override reads
  * owner->primary (host +0x08) and owner->matrix_a/matrix_b (host +0x28/+0x30), where
  * ship_owner_bind_matrices stores them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout); Decision 0010
  * (private payloads).
  */
@@ -7339,7 +7339,7 @@ void ship_follow_side_transform(ShipFollowSideTransformSelf *self) {
         context->work = GUEST(work);
         memset(work, 0, sizeof(ShipFollowSideTransformWork));
 
-        table_index = ((u32 (*)(u16))ship_entry_index_by_id)(((ShipFollowSideTransformResourceData *)TASK_SLOT0(LEADER_80153DC8(context)))->id);
+        table_index = ((u32 (*)(int))ship_entry_index_by_id)(((ShipFollowSideTransformResourceData *)TASK_SLOT0(LEADER_80153DC8(context)))->id);
         table = route_owners;
         if (table[table_index]->primary == 0) {
             debug_print_compiled_out(ship_follow_side_leader_error, context->id, ((ShipFollowSideTransformResourceData *)TASK_SLOT0(LEADER_80153DC8(context)))->id);
@@ -7399,7 +7399,7 @@ void ship_follow_side_transform(ShipFollowSideTransformSelf *self) {
  * where no other user looked, and ran the mode 3 bank to +0x7C0, past the retail-sized
  * 0x62C block. The override uses the shared SkiesRouteRecord banks (mode0 at host
  * +0xB8, output +0x1D8, input +0x2D8, mode 3 +0x6D8).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * Picks the record by mode (0: the single record, 1 and 3: one of eight, 2: one of 32

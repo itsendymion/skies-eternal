@@ -294,7 +294,7 @@ extern BattleParty *party_spirit;
 extern void *task_layer4;
 extern f32 lbl_80348AD8;
 
-extern int battle_slot_random_progress_test(s16 index);
+extern int battle_slot_random_progress_test(int index);
 extern void battle_slot_update_low_value_flag(int index);
 extern int battle_party_slot_record_value_1c(int index);
 extern void battle_roll_start_mode(void);
@@ -319,7 +319,7 @@ extern s32 battle_current_slot_command_resource_byte_discard(void);
 extern int battle_piece_moves_twice(int index);
 extern s8 battle_piece_path_walk_and_mark(BattleCommandWeaponAttackWork *work);
 extern s32 battle_board_formation_fits(int first, int second, u8 *grid, unsigned int index);
-extern int battle_piece_touches(s16 index, int value);
+extern int battle_piece_touches(int index, int value);
 extern int battle_piece_validate_candidate(int index, int value);
 extern int battle_board_pick_last_candidate(int index, int flags);
 extern s32 battle_board_pick_first_candidate(s32 index, s32 flags);
@@ -522,7 +522,7 @@ f32 battle_board_cell_position(s32 value, s32 mode)
  * reached through battle_stage_state +0x24, which battle_stage_layout_command_buffer's override stores as a guest
  * address: the word is 4 bytes on the host too (the stage slot pointer follows at host
  * +0x28), where the decomp's view read an 8-byte pointer at +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Allocates the 11x11 grid board_grid once, maps the 9x9 cell bytes into its interior
@@ -593,7 +593,7 @@ void battle_board_build_collision_grid(void)
  * +0x10, which the decomp names state_10, is a 32-bit guest-address slot cleared to
  * 0. The piece task (task_set_task) keeps the piece at slot 0, host +0x28 (task.h).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * Clears battle_piece_tasks[index]; for a slot with a kind (battle_slot_characters), creates the
  * piece task (battle_piece_task_idle) under task_layer4 and its 0xD4-byte piece, fills index,
@@ -854,7 +854,7 @@ restart:
  * halves behind, and the next battle's battle_board_build_collision_grid took the stale pointers for live
  * buffers.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Clears the two grid buffers, builds the board grid (battle_board_build_collision_grid), the slot layout
  * (battle_roll_start_mode, battle_board_place_all_pieces) and the twelve slot pieces (battle_board_create_grid_piece), and marks the
@@ -983,7 +983,7 @@ void battle_command_vyse_special_first(BattleCommandVyseSpecialFirstObject* obje
         s16 previous;
 
         if (battle_slot_readiness_filter(0, 0) != 0 &&
-            ((int (*)(s16, s8))battle_slot_resolve_command_against_target)(index, value) != 0) {
+            ((int (*)(int, int))battle_slot_resolve_command_against_target)(index, (s8)value) != 0) {
             previous = data->value_3C;
             data->value_3C = (*(BattleParty* *)&party_spirit)->current;
             battle_command_records[index].field_0D = 0;
@@ -1044,7 +1044,7 @@ void battle_command_vyse_special_second(BattleCommandVyseSpecialFirstObject* obj
             battle_slot_readiness_filter(1, 0) != 0 &&
             battle_slot_readiness_filter(2, 0) != 0 &&
             battle_slot_readiness_filter(3, 0) != 0 &&
-            ((int (*)(s16, s8))battle_slot_resolve_command_against_target)(index, value) != 0) {
+            ((int (*)(int, int))battle_slot_resolve_command_against_target)(index, (s8)value) != 0) {
             s16 previous;
 
             previous = data->value_3C;
@@ -1590,7 +1590,7 @@ void battle_slot_task_targeted_interaction(Object *object)
         break;
 
     case 1:
-        if (((int (*)(s16, s8))battle_slot_resolve_command_against_target)(index, value) != 0) {
+        if (((int (*)(int, int))battle_slot_resolve_command_against_target)(index, (s8)value) != 0) {
             s8 target_value = battle_command_records[value].reaction_09;
 
             if (target_value != -1) {
@@ -1806,7 +1806,7 @@ void battle_command_weapon_attack(BattleCommandWeaponAttackObject *object)
             battle_piece_trace_path(work, index);
             work->cursor_15++;
             if (work->cursor_15 == work->count_14) {
-                if (((int (*)(int, s8))battle_slot_resolve_command_against_target)(source, value) != 0) {
+                if (((int (*)(int, int))battle_slot_resolve_command_against_target)(source, (s8)value) != 0) {
                     s8 target_value = battle_command_records[value].reaction_09;
 
                     if (target_value != -1) {
@@ -1846,7 +1846,7 @@ void battle_command_weapon_attack(BattleCommandWeaponAttackObject *object)
         if (battle_slot_readiness_filter(index, 22) == 0) {
             break;
         }
-        if (((int (*)(int, s8))battle_slot_resolve_command_against_target)(source, value) == 0) {
+        if (((int (*)(int, int))battle_slot_resolve_command_against_target)(source, (s8)value) == 0) {
             break;
         }
         {
@@ -2011,7 +2011,7 @@ void battle_piece_task_idle_forward(struct Fn800804B8Object *object) {
  * retail layout (battle_piece.h): its member (+0x08) is a guest address, read through
  * HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * Party turn start callback (installed by battle_phase_start_acting_slot for slots < 4): it resolves the
  * slot's command, then hands battle_piece_tasks[index] to the phase handler for the command
@@ -2043,7 +2043,7 @@ void battle_party_command_dispatch(BattlePartyCommandDispatchObject* object) {
         if ((record->status & 0x800) != 0 || battle_command_records[index].target == -1) {
             battle_command_records[index].kind = 3;
             battle_command_records[index].value = 0;
-            ((void (*)(s16))battle_party_slot_choose_target)(index);
+            ((void (*)(int))battle_party_slot_choose_target)(index);
         } else if (battle_command_records[index].kind == 11) {
             data->flags |= 2;
         }
@@ -2068,7 +2068,7 @@ void battle_party_command_dispatch(BattlePartyCommandDispatchObject* object) {
         state = battle_command_records[index].kind;
         if (state != 4 && state != 6 && state != 0) {
             if (state == 3 && battle_command_records[index].value == 0) {
-                ((void (*)(s16))battle_party_slot_choose_target)(index);
+                ((void (*)(int))battle_party_slot_choose_target)(index);
             }
 
             state = battle_command_records[index].kind;
@@ -2493,7 +2493,7 @@ void battle_slot_task_paired_interaction(BattleSlotTaskPairedInteractionObject *
         break;
 
     case 1:
-        if (((int (*)(s16, s8))battle_slot_resolve_command_against_target)(index, value) != 0) {
+        if (((int (*)(int, int))battle_slot_resolve_command_against_target)(index, (s8)value) != 0) {
             s8 target_value = battle_command_records[value].reaction_09;
 
             if (target_value != -1) {
@@ -4073,7 +4073,7 @@ int battle_enemy_slot_target_for_command(int index)
  * slot at +0x110 holds a guest address (guest.h) instead of a pointer, which on the
  * host would grow the member past its allocation (decision 0010); the config is
  * read through HOST(), in host byte order (battle_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * A member with flag 0x800 takes command 0x226 (handler 12). Otherwise it walks the
@@ -4209,7 +4209,7 @@ s32 battle_ai_assign_enemy_command(s32 slot)
  * at +0x110 holds a guest address (guest.h) instead of a pointer, which on the host
  * would grow the member past its allocation (decision 0010); the config is read
  * through HOST(), in host byte order (battle_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Scans enemy slots 4..11 while the summed cost (config +0x56 of each slot with an

@@ -201,7 +201,7 @@ int script_message_show_text(const char *source);
  * its script state slot (+0x1D8) and the state's active object (+0x08) hold guest
  * addresses, read through HOST(); the task field_index_spawned_object returns keeps its actor in
  * slot 0, at host +0x28 (task.h), where the declaration puts it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Resolves the entity (player_actor for identifier 0xFFFF, else the field_index_spawned_object
@@ -282,7 +282,7 @@ create_object:
  * The entity is an actor (0x270-byte payload, retail layout), so its script state
  * slot (+0x1D8) and the state's target actor (+0x08) are guest addresses too; the
  * lookup is the actor's task, whose slot 0 is a host pointer at +0x28 (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Resolves the entity (player_actor for identifier 0xFFFF, else the field_index_spawned_object
@@ -360,7 +360,7 @@ create_object:
  * The entity is an actor (0x270-byte payload, retail layout), so its script state
  * slot (+0x1D8) and the state's target actor (+0x08) are guest addresses too; the
  * lookup is the actor's task, whose slot 0 is a host pointer at +0x28 (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Resolves the entity (player_actor for identifier 0xFFFF, else the field_index_spawned_object
@@ -434,7 +434,7 @@ create_object:
  * The entity is an actor (0x270-byte payload, retail layout), so its script state
  * slot (+0x1D8) and the state's target actor (+0x08) are guest addresses too; the
  * lookup is the actor's task, whose slot 0 is a host pointer at +0x28 (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Resolves the entity (player_actor for identifier 0xFFFF, else the field_index_spawned_object
@@ -508,7 +508,7 @@ create_object:
  * The entity is an actor (0x270-byte payload, retail layout), so its script state
  * slot (+0x1D8) and the state's target actor (+0x08) are guest addresses too; the
  * lookup is the actor's task, whose slot 0 is a host pointer at +0x28 (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Resolves the entity (player_actor for identifier 0xFFFF, else the field_index_spawned_object
@@ -577,7 +577,7 @@ create_object:
  * address (guest.h), as in script_slot_object_post's override; the decomp's `void *` makes the
  * record 0x38 bytes and moves every later field, so the copy would read the queue
  * tag, cursor and post words 4 bytes off.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Creates the slot-resolved type-6 object and posts it into the record (script_slot_object_post,
  * identifier truncated to 16 bits); returns 0 when that fails. Otherwise it sets the
@@ -614,7 +614,7 @@ s32 script_prerequisite_queue(u32 identifier) {
  * The entity is an actor (0x270-byte payload, retail layout), so its script state
  * slot (+0x1D8) and the state's target actor (+0x08) are guest addresses too; the
  * lookup is the actor's task, whose slot 0 is a host pointer at +0x28 (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Resolves the entity (player_actor for identifier 0xFFFF, else the field_index_spawned_object
@@ -702,7 +702,7 @@ create_object:
  * +0x08 is a guest address as well (script_message_text_copy is retail .bss, so it reads as its
  * retail address), as in script_cmd_sennin's override; a host pointer would not fit in the
  * block.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008.
  *
  * Returns 0 for a null text. Otherwise it copies the text into script_message_text_copy
  * (fn_8025F120), allocates the 0xC-byte block (0 on failure), links it at record

@@ -86,7 +86,7 @@ extern double __fabs(double value);
 extern void battle_results_run_frame(void);
 extern void battle_results_allocate(void);
 extern f32 screen_depth_map_range(f32 value);
-extern void texcoord_translate_tree(void *object, s16 first, s16 second, int mode);
+extern void texcoord_translate_tree(void *object, int first, int second, int mode);
 extern void camera_face_matrix_all(s32 matrix, s32 x, s32 y, s32 z);
 extern s32 fn_8025C6C4(const void *left, const void *right, u32 count);
 extern void light_bank1_to_view_space(void);
@@ -485,7 +485,7 @@ void effect_quad_draw(s32 mode, EffectQuadDrawRender *render)
  * pointer there: the creator's 8-byte texture store then overwrote vertex 0's x with
  * the pointer's high half, which effect_quad_draw drew. Here the inline arrays start at
  * host +0x08, past the pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Clears the rotation words, sets a unit scale, points the vertex, colour and

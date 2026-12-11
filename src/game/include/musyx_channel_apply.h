@@ -39,7 +39,7 @@ _Static_assert(sizeof(MusyxControlDestinationFull) == 0x24, "CTRL_DEST");
 /* inpAddCtrl */
 extern void fn_8028216C(void *channel, ChannelApplyU8 input_kind,
                         ChannelApplyS32 position, ChannelApplyU32 selector,
-                        ChannelApplyU8 enabled);
+                        ChannelApplyU32 enabled);
 
 static inline void apply_channel(MusyxSynthVoice *state,
                                  ChannelApplyCommand *command,
@@ -71,7 +71,7 @@ static inline void apply_channel(MusyxSynthVoice *state,
 
     enabled = ((ChannelApplyU8)(command->word_04 >> 8) != 0);
     fn_8028216C(channel, (ChannelApplyU8)(word >> 8), position, selector,
-                enabled);
+                (ChannelApplyU8)enabled);
     state->midiDirtyFlags |= dirty;
 }
 

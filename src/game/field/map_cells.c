@@ -596,7 +596,7 @@ void route_manager_task(RouteManagerTaskTask *task);
  * guest address, and the list's words (count, then items) are guest addresses too.
  * Each item's first word (the model's guest address) is copied into the object's model
  * slot (+0xE4) as it is.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * For 24 frames, runs the object (route_object_draw_plain_wrapped) once per lit channel of flash_sequence_fades
@@ -646,7 +646,7 @@ void field_object_flash_sequence(void *arg0)
  * spawned one (0x270-byte actor payloads) keep their retail layout, so their texture
  * list (+0x100) and field record (+0x1C8) slots hold guest addresses (guest.h): copied
  * from object to object as they are, read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 registers the texture list (texture_cache_register_list). In state 1, while controller 0 has
@@ -705,7 +705,7 @@ void field_object_spawn_flashes(FieldObjectSpawnFlashesObject *object)
  * (+0xE4), motion (+0xE8), texture list (+0x100), field record (+0x1C8) and status
  * (+0x260, the map-cell payload's +0x1C word, map_cell_spawn_batch) slots hold guest addresses
  * (guest.h), read through HOST(); the record's +0x10/+0x1C lists are guest addresses too.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Each frame finds the player's cell (map_cell_offset_classify) with the field fog set. State 0,
@@ -1100,7 +1100,7 @@ void route_task_release_forward(void *task) {
  * hold guest addresses (guest.h), read through HOST(). The record's +0x1C chunk list is
  * a guest address too; its entries are guest addresses, copied into the object's +0xEC
  * as they are.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Each frame finds the player's cell (map_cell_offset_classify) with the field fog set. State 0,
@@ -1280,7 +1280,7 @@ void map_cell_relative_object_task(MapCellRelativeObjectTaskTask *task)
  * (guest.h), read through HOST(). The record's +0x10 parameter list and +0x1C chunk list
  * are guest addresses too; the chunk entries are guest addresses, copied into the
  * object's +0xEC as they are.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Each frame finds the player's cell (map_cell_offset_classify) with the field fog set. State 0,
@@ -1552,7 +1552,7 @@ void world_cell_files_request(void)
  * Departure from the decomp: the request
  * result has the file request queue's host layout (request_queue.h), whose buffer
  * follows the pointer-sized path word instead of retail's +0x04.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/request_queue.h).
  *
  * Registers the loaded tile model's textures and relocates it (model_load_register_textures) and
@@ -1581,7 +1581,7 @@ void board_tile_load_callback(void *unused, RequestResult *object) {
  * The loader's private tables are the shared retail objects (decision 0008),
  * declared extern; the matching-only accessors are dropped. The task's slot 0 is at
  * host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Marks the cell's status byte. While a player exists and loading is on: starts the
@@ -1782,7 +1782,7 @@ void map_cell_loader_task(MapCellLoaderTaskTask *task)
  * 8-byte callback put them at +0x1C/+0x24. The map-cell payload keeps its retail
  * layout (map_cell_loader_task), so its cell file (+0x10) and task array (+0x18) words are
  * guest addresses (guest.h), read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * Calls each live task (callback set, kill flag clear), or with `expire_negative`
@@ -1831,7 +1831,7 @@ s32 map_cell_run_objects(MapCellRunObjectsState* state, s32 expire_negative) {
  * retail layout: its +0x25C and +0x260 slots receive the guest addresses of the cell
  * file and of the payload's +0x1C word, where the decomp truncated the file pointer
  * to a u32 and stored an 8-byte pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Sets up to `selector` tasks from the payload's cursor (+0x20): binds the payload,
@@ -1896,7 +1896,7 @@ incomplete:
  * Departure from the decomp: map_cell_tasks is a table of host task pointers (config/retail_data.json
  * lays it out at host size); the decomp declares it `s32[42]`, so the stores would
  * clear the wrong halves. It is declared as pointers here.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Clears entries 40 and 41.
@@ -2167,7 +2167,7 @@ void world_map_warp_to_position(float x, float y, float z)
  * bytes in a 0x80-byte block). The actor_find_by_id(0x752F) actor keeps its retail layout: its +0x1CC owner
  * (the field file header) holds a guest address, as do the header's records (+0x04)
  * and the first record's texture list (+0x20, model_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * For a named entry, loads the route (named_file_take_if_loaded); on success registers the textures
@@ -2213,7 +2213,7 @@ s32 named_route_load(s32 index)
  * bytes in a 0x80-byte block). The actor_find_by_id(0x752F) actor keeps its retail layout: its +0x1CC owner
  * (the field file header) holds a guest address, as do the header's records (+0x04)
  * and the first record's texture list (+0x20, model_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * For a named entry: releases the 0x752F actor's first record textures (texture_cache_release_list),
@@ -2250,7 +2250,7 @@ void named_route_unload(s32 index)
  * layout, so each entry holds the guest address (guest.h) of a heap copy of a route
  * name, read through HOST() and stored with GUEST() (as `void **` it was 0x100 host
  * bytes in a 0x80-byte block).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * For an empty entry: copies the name into a new block of strlen(name) bytes (retail
@@ -2336,7 +2336,7 @@ void route_manager_create(void) {
  * bytes in a 0x80-byte block). The actor_find_by_id(0x752F) actor keeps its retail layout: its +0x1CC owner
  * (the field file header) holds a guest address, as do the header's records (+0x04)
  * and the first record's texture list (+0x20, model_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Idles in state 1 (on an uninitialised `result`, as retail); state 2 unloads every

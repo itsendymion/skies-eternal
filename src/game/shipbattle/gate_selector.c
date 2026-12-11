@@ -827,7 +827,7 @@ extern void *arena_allocate_tracked(u32 size);
 extern void route_object_draw_blended(FieldActor *context, ShipSelectorDrawActorObject *object);
 extern void route_object_draw_with_textures(FieldActor *context, ShipSelectorDrawActorObject *object);
 extern void route_object_draw_deferred_fog(void *);
-extern void script_request_queue(u16 identifier);
+extern void script_request_queue(int identifier);
 extern void script_request_queue_tag1(int value);
 extern void texture_cache_release_list(void *resource, s32 mode);
 extern void texture_cache_register_list(void *resource);
@@ -990,7 +990,7 @@ void ship_selector_event_apply_mode(void *context, EventState *event) {
  * +0x14 model list with its items (model_data.h, as field_record_model_textures's override reads
  * them). The probe model is item 1's mesh word, a guest address copied into +0xE4 as
  * it is; the motion goes to follower_sample_offset as a host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * With a second model in the record's list, draws the actor once with that model at
@@ -1181,7 +1181,7 @@ void ship_selector_event_bob_step(ShipSelectorEventBobStepState *state, ShipSele
  * writer ship_selector_follower_task declares (host pointers), so its buffer is read where that view
  * stores it, after the s32 at +0x134 and four pad bytes (host +0x140); the decomp read
  * the pointer at the raw retail +0x13C.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * With the event's flag 0x2000 (+0x24) and a nonzero state (+0x00), draws the actor
@@ -1238,7 +1238,7 @@ void ship_selector_draw_actor(FieldActor *context, ShipSelectorDrawActorObject *
  * decomp declared it `void *`, whose upper half the host leaves undefined. The
  * leader's actor holds its work object at +0x23C as a guest address; the work object,
  * the event and the bundle keep the views the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * See decompiled source: updates the event's input and
@@ -1857,7 +1857,7 @@ void ship_selector_resources_free(ShipSelectorResourcesFreeRecord *record) {
  * it as the control's counter block and in the bound actor's +0x1E4 slot, both guest
  * addresses, so the model slot's guest address is passed as it is instead of the host
  * pointer HOST() made of it, which the s32 parameter cut to its low half.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Allocates the 0x10-byte work slot. The event kind comes from parameter word 14: a
@@ -2032,7 +2032,7 @@ void ship_selector_dispatch_updates(void *object,
  * are copied into +0xE8 as they are; the decomp's `(u32)` and `(Animation *)` casts
  * between them would truncate on the host. The motion's frame count is read through
  * HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Starts the next motion of the event's sequence (blending through route_chain_list_word in mode
@@ -2114,7 +2114,7 @@ void ship_selector_step_motion_sequence(ShipSelectorStepMotionSequenceObject *ob
  * actor (a 0x270-byte payload) keeps its retail layout, so its +0xE8 motion slot is a
  * 4-byte guest address (guest.h); the decomp tested eight bytes there, the slot and
  * the one after it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Builds both of the context's matrices (+0x40, then +0) from the actor's transform
@@ -2175,7 +2175,7 @@ void matrix_transform_copy_to_object(void *transform, void *destination) {
  * which on a 64-bit host reads 8 bytes from +0x240. The work slot itself is the host
  * object ship_selector_create_work_slot builds, so its transform is the second host pointer.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md); Decision 0009 (actor layout).
+ * the development notes); Decision 0009 (actor layout).
  *
  * When the actor has a work slot, re-initialises the route sub-state at +0x80 of its
  * transform (ship_record_reset) and updates the slot's record (ship_selector_update_work_record).
@@ -2817,7 +2817,7 @@ void ship_animation_transition_step(ShipAnimationTransitionHandoffObject *object
  * which moved the two hit counters from +0x3C/+0x3E to host +0x40/+0x42 (into aim
  * row 0) and the row-history flags from +0x2E4/+0x2F0 to +0x2E8/+0x2F4; they keep
  * their retail offsets here.
- * Port rule: preserve retail ABI and data assumptions; decision 0008 (see docs/override-changes.md); decision 0010 (battle records).
+ * Port rule: preserve retail ABI and data assumptions; decision 0008; decision 0010 (battle records).
  *
  * For each of the newest frame's first two row flags (+0x2E4, +0x2F0) that is set,
  * counts it (+0x3C, +0x3E) and, unless ship_route_entry's +0x4C word is set, puts the
@@ -2862,7 +2862,7 @@ void ship_selector_raise_hit_cues(ShipSelectorRaiseHitCuesState *state, ShipSele
  * of the leader's +0x23C) slots are guest addresses, and so is the record's parameter
  * list (+0x10, model_data.h). The work slot, its event and transform keep the views
  * the decomp declares (host pointers); see the report on their layout.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0/0xFE loads the texture list and creates the script state. State 1 creates
@@ -2962,7 +2962,7 @@ void ship_selector_follower_task(ShipSelectorFollowerTaskTask *task) {
  * keeps its retail layout too, so the actor at its +0x08 is one
  * (config/object_layouts.json, "script state"). The decomp read both as 8-byte
  * pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (actor layout).
  *
  * Copies the 0x24-byte transform at +0x38 from the script state's actor into this one.

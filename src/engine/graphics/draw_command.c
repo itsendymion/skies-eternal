@@ -14,7 +14,7 @@
  * stagers' parameters and the slots staged_chunk_model to staged_link_shape_motion are `void *`. The
  * decomp declares them unsigned int, which on a 64-bit host keeps the low half of a
  * pointer. Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md).
+ * the development notes).
  */
 
 #include "deferred_draw.h"

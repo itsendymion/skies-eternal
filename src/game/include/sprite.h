@@ -3,7 +3,7 @@
  * units: the frame-table builders sprite_frame_table_build_small and sprite_frame_table_build, the group emitters
  * sprite_group_emit_to_ring, sprite_group_emit_to_ring_state, sprite_group_emit_to_ring_state2 and sprite_group_emit_to_ring_logo, and the sprite draw
  * sprite_draw_record. porting rules: "Assembly-owned replacement boundaries" (see
- * docs/override-changes.md); Decision 0008.
+ * the development notes); Decision 0008.
  *
  * - A sprite group (0x1C bytes) and its tables are game data in retail layout: the
  *   title's groups are .data objects in the retail image (lbl_802F8C50 and its

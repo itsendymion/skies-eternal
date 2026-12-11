@@ -470,7 +470,7 @@ extern const f32 text_draw_depth;
 extern const char lbl_80349F30[];
 
 extern void effect_blend_mode_apply(FadeWipeDrawContext *context, s32 mode, u8 *value);
-extern f32 bspline_basis(s32 index, s32 degree, void *knots, void *weights, f32 position);
+extern f32 bspline_basis(f32 position, s32 index, s32 degree, void *knots, void *weights);
 extern s32 script_actor_step(FieldActor *owner);
 extern void script_handler_install(FieldActor *owner, s32 id, void (*callback)(void));
 extern void actor_script_state_free(FieldActor *owner);
@@ -483,7 +483,7 @@ extern s32 draw_context_pop(s32 mode);
 extern void draw_context_push(FadeWipeDrawContext *context);
 extern void draw_context_init_default(FadeWipeDrawContext *context);
 extern f32 screen_depth_map_range(f32 depth);
-extern void viewport_unproject_point(f32 x, f32 y, f32 z, Vec3f *out);
+extern void viewport_unproject_point(Vec3f *out, f32 x, f32 y, f32 z);
 extern void arena_free_list0(void *resource);
 extern FieldPuzzleMessageBlock *arena_allocate_counted_list0(s32 heap, s32 size);
 extern FadeWipeTaskNode *task_create_payload_after_parent(void *allocator, void *callback, s32 size);
@@ -591,7 +591,7 @@ void bspline_point_2d(BsplinePoint2dVec2f *points, s32 count, void *knots, Bspli
             sum_y = 0.0f;
             last = count - 1;
             for (i = 0; i <= last; i++, cursor++) {
-                f32 weight = bspline_basis(i, count - 1, table, table, position);
+                f32 weight = bspline_basis(position, i, count - 1, table, table);
                 sum_x += cursor->x * weight;
                 sum_y += cursor->y * weight;
             }
@@ -651,7 +651,7 @@ void bspline_value_1d(f32 *points, s32 count, s32 order, f32 *out, f32 t)
 /*
  * Departure from the decomp: CodeWarrior varargs (__builtin_va_info)
  * replaced by <stdarg.h>; behaviour otherwise as the decomp unit.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Formats a debug line, then splits it on lbl_80349F30 with strtok, cutting each line
  * at its carriage return. The split text is not used; retail returns the length.
@@ -802,7 +802,7 @@ s32 fade_wipe_build_params(FieldActor *object, FadeWipeBuildParamsParams *params
  * actor keeps its retail layout (decision 0009), so its script state (+0x1D8) and
  * data block (+0x25C) slots hold guest addresses (guest.h); the task header is the
  * host one, which the decomp's view (owner at slot 0, +0x28) already matches.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009.
  */
 
@@ -1125,7 +1125,7 @@ void fade_wipe_draw_step(FadeWipeDrawStepObj *obj) {
  * active fade-wipe task fade_wipe_node is a pointer global (fade_wipe_draw, fade_wipe_draw_step and
  * src/game/field/fade_wipe_task declare it a pointer; host layout), so it is cleared as a
  * pointer instead of through the low half of an int.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Boot-time clear of the fade-wipe renderer state (active task pointer and active
  * flag); called from game_boot.
@@ -1465,7 +1465,7 @@ s32 light_locus_draw_trail(FieldActor *owner, s32 unused)
  * +0x30 and ends at 0x40, so the store at +0x30 and light_locus_draw_trail's world points and
  * previous length ran past the 0x30-byte block. So it is allocated at sizeof (0x40).
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md); Decision 0009 (task header and actor layout) and Decision
+ * the development notes); Decision 0009 (task header and actor layout) and Decision
  * 0010 (private payloads).
  *
  * State 0 marks the actor busy and, once the record's clock has reached frame 0x1F
@@ -1593,7 +1593,7 @@ done:
  * retail layout in the field data file), read here as the clock. The 0x90-byte render
  * record keeps its retail layout (screen_fx.h): the decomp's 8-byte buffer words moved
  * the draw mode and value to +0x94 and +0x98, past the block.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  */
 
@@ -1764,7 +1764,7 @@ int screen_fx1_callback0_stub(void) {
  * read the buffers as 8-byte pointers at +0x28 and +0x30. The owner is the overlay
  * task, whose slots 0 and 2 the decomp's view already puts at host +0x28 and +0x38
  * (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Unless the task is flagged for removal: while the effect's script task is in state
@@ -1846,7 +1846,7 @@ void screen_fx1_overlay_step(ScreenFx1OverlayStepOwner *owner) {
  * decomp's view read an 8-byte pointer at +0x28. Its grey path (flag 8) built each
  * texel from a colour retail never assigns; it samples the framebuffer as the colour
  * path does (porting rules: "Retail bugs the port must handle", screen_fx1_capture).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Samples the 640 x 480 framebuffer at the centre of each texel (GXPeekARGB) into the
@@ -1943,7 +1943,7 @@ void screen_fx1_capture(Fn8011CA68Data *texture)
  * Antonio's battle, in render_texture_invalidate_entry), and truncated the cache record texture_cache_create_empty
  * returns into the name record. Here the texel buffers, the list's entries word and
  * the name record's +0x08 word hold guest addresses (guest.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * First call: allocates the texels (and, with flag 1, the previous frame's), creates
@@ -2045,7 +2045,7 @@ void field_quads_sort_and_draw(void)
     entry = streak_quads;
     for (i = 0; i < streak_quad_count; i++) {
         for (j = 0; j < 4; j++) {
-            viewport_unproject_point(entry->vertices[j].position.x, entry->vertices[j].position.y, entry->vertices[j].position.z, &out);
+            viewport_unproject_point(&out, entry->vertices[j].position.x, entry->vertices[j].position.y, entry->vertices[j].position.z);
             entry->vertices[j].position.x = out.x;
             entry->vertices[j].position.y = out.y;
             entry->vertices[j].position.z = out.z;

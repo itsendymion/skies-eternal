@@ -5,7 +5,7 @@ extern MusyxU64 lbl_80347D20;
 extern MusyxU16 fn_802832CC(void);
 extern void fn_80283418(MusyxU32 *time);
 extern void fn_80283428(MusyxU32 *time, MusyxSynthVoice *voice);
-extern MusyxU32 fn_802836C8(MusyxU8 voice);
+extern MusyxU32 fn_802836C8(int voice);
 extern void fn_802781BC(MusyxSynthVoice *voice);
 extern void fn_80278368(MusyxSynthVoice *voice, MusyxS32 state);
 

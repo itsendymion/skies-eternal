@@ -24,7 +24,7 @@
  * The functions are in retail address order (0x802A1160 to 0x802A210C, then
  * 0x802A6184 to 0x802A88C0) and still carry their address names. A comment that
  * begins "Override for" says what the port changed from the decomp's source
- * (docs/override-changes.md).
+ * (the development notes).
  */
 
 #include "guest.h"
@@ -172,7 +172,7 @@ static inline f32 negate_narrowed(double value)
  * 0x18-byte layout, so its vertex and polygon list words at +0x0 and +0x4 hold guest
  * addresses (the POF0 relocation model_chunk_apply_pof0 stores them so), read through HOST();
  * the decomp's pointers moved the radius the visibility test reads.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * With clipping on (chunk_draw_flags 0x100) and a positive radius, returns -1 when
@@ -657,7 +657,7 @@ void simple_light1_set_direction(f32 x, f32 y, f32 z)
  * vertex arrays): the model (NJS_CNK_MODEL, model file data) keeps its retail layout,
  * so its vertex and polygon list words hold guest addresses (guest.h; the model
  * relocation model_chunk_apply_pof0 stores them so) and are read through HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Retail reaches this only for objects whose flags carry 0x4000, which chunk_scan_note_tree_features
@@ -1217,7 +1217,7 @@ void simple_light2_set_direction(f32 x, f32 y, f32 z)
  * 0x18-byte layout, so its vertex and polygon list words at +0x0 and +0x4 hold guest
  * addresses (the POF0 relocation model_chunk_apply_pof0 stores them so), read through HOST();
  * the decomp's pointers moved the radius the visibility test reads.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * With clipping on (chunk_draw_flags 0x100) and a positive radius, returns -1 when
@@ -1543,7 +1543,7 @@ void chunk_gpu_load_material_bank1(u32 flags, s32 unused1, const GXColor *ambien
  * 0x18-byte layout, so its vertex and polygon list words at +0x0 and +0x4 hold guest
  * addresses (the POF0 relocation model_chunk_apply_pof0 stores them so), read through HOST();
  * the decomp's pointers moved the radius the visibility test reads.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * With clipping on (chunk_draw_flags 0x100) and a positive radius, returns -1 when

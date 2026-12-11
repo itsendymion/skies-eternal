@@ -4,7 +4,7 @@
  * Retail reads them at retail offsets (lfo[i].value at +0x1C4 + i * 0xC, midi +0x121,
  * midiSet +0x122); the voice comes from the synth voice array lbl_80347CB0, which has
  * the host layout (lfo[i].value at +0x240 + i * 0xC, midi +0x19D, midiSet +0x19E).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Translates the extended controller code; for the two LFO controllers returns the
  * LFO's signed value doubled and centred on 0x2000, otherwise reads the MIDI

@@ -257,7 +257,7 @@ void camera_reset_module(void);
  * pointers (render_matrix_stack_setup sets both; about 40 units read the top as a matrix pointer),
  * so the base is copied to the top whole, where the decomp's u32 copy kept only the
  * low half of the pointer and the top's high half.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Copies the stack base to the top, stores 1 to render_matrix_depth, loads the top matrix
  * (render_matrix_set_identity(0)) and updates the view from the object (render_camera_look_through).
@@ -562,7 +562,7 @@ void camera_keep_outside_radius(Vec3f *out, Vec3f *position, f32 radius) {
  * bytes at +0x40, past the end of the block: the test, both reads and the clearing
  * store would miss the slot retail uses. It is a guest address here (guest.h), read through
  * HOST().
- * Port rule: preserve retail ABI and data assumptions; Decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; Decision 0008.
  *
  * Builds the orbit eye from the rig (zoom, pitch minus the requested x rotation, the yaw
  * toward the reference position live_camera+0x10, roll plus the requested z rotation,
@@ -668,7 +668,7 @@ u32 camera_orbit_toward_reference(Vec3f *position, Vec3f *target, Angles *rotati
  * bytes at +0x40, past the end of the block: the test, both reads and the clearing
  * store would miss the slot retail uses. It is a guest address here (guest.h), read through
  * HOST().
- * Port rule: preserve retail ABI and data assumptions; Decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; Decision 0008.
  *
  * The twin of camera_orbit_toward_reference for rigs that carry their own yaw: the orbit matrix uses the
  * requested y rotation plus the rig's yaw (+0x14); the eye point, the two clip/collision
@@ -772,7 +772,7 @@ u32 camera_orbit_with_rig_yaw(Vec3f *position, Vec3f *target, Angles *rotation, 
  * bytes at +0x40, past the end of the block: the test, both reads and the clearing
  * store would miss the slot retail uses. It is a guest address here (guest.h), read through
  * HOST().
- * Port rule: preserve retail ABI and data assumptions; Decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; Decision 0008.
  *
  * Places the eye at the reference position live_camera+0x10 shifted by the ship's
  * position minus its target (player_actor), runs the collision pass camera_turn_rotation_limited, then
@@ -948,7 +948,7 @@ void camera_ease_field_of_view(s32 count, f32 value) {
  * (render_matrix_stack_setup), so the base is copied to the top whole, not as a u32.
  * The SDK's atan2 is declared with the double parameters the bridge defines
  * (decision 0013).
- * Port rule: preserve retail ABI and data assumptions; Decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; Decision 0008.
  *
  * Dispatches on the camera mode: 0 sets the view matrix from the eye, 1 looks from
  * the eye along the rotation, 2 copies the rotation and eye, 3 aims from the stored
@@ -1119,7 +1119,7 @@ u32 camera_dispatch_and_update(void) {
  * (guest.h); the decomp declares them pointers, which on the host would move the
  * camera's field of view (+0x38) and the request's value (+0x10). The words are copied
  * guest to guest, and the defaults stored are retail data (camera_request_zero_position, camera_request_zero_rotation).
- * Port rule: preserve retail ABI and data assumptions; Decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; Decision 0008.
  *
  * Copies the current request's type, id, position, context and value into the camera,
  * runs the camera update (camera_dispatch_and_update) and keeps its result in camera_update_result, then
@@ -1157,7 +1157,7 @@ void camera_start_transition(void) {
  * callers pass fields of the field camera state field_camera_state (field_camera_task,
  * camera_state_update), of field_script_state (field_script_runtime_tick) or of a MEM1 camera block
  * (ship_scripted_camera), all of which have guest addresses.
- * Port rule: preserve retail ABI and data assumptions; Decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; Decision 0008.
  *
  * Returns 1 unless the request is taken. A request whose 16-bit id is below the
  * current one becomes current (id, type, position, context, the default value); for
@@ -1224,7 +1224,7 @@ s32 camera_submit_request(Vec3f* position, void* context,
  * would move the request's value (+0x10). The statics stored there (camera_captured_position,
  * camera_captured_angles) are retail data. The camera module's statics are the shared retail
  * objects (decision 0008), declared extern; the matching-only accessor is dropped.
- * Port rule: preserve retail ABI and data assumptions; Decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; Decision 0008.
  *
  * Copies the camera's position (+0x10) and context (+0x1C) into the module's statics,
  * and its +0x34 word and the field of view into the pending input camera_capture_template. If the
@@ -1277,7 +1277,7 @@ void camera_capture_target(void)
  * The camera live_camera keeps its retail layout too, and this unit's view of it
  * already matches. The camera module's statics are the shared retail objects
  * (decision 0008), declared extern; the matching-only accessor is dropped.
- * Port rule: preserve retail ABI and data assumptions; Decision 0008 (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions; Decision 0008.
  *
  * Clears the output block, resets the projection and forces a 60-degree field of
  * view, zeroes the default position and context and makes them the current request

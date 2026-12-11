@@ -4,7 +4,7 @@
  * with the changed words at +0x24, the pitch words at +0x38 and the last pitch slot
  * at +0xE4; the array has the host layout of DSPvoice, so those accesses landed in
  * other voices' fields.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Clamps the pitch to 0x3FFF and, unless it equals the value last set, stores it
  * (shifted left 4) in the current time slot (lbl_80347DB8, salTimeOffset), marks the

@@ -832,7 +832,7 @@ extern s32 ship_hit_cells_get_selector(s32 side);
 extern void ship_side_gather_bounds(s32 side, Bounds *bounds);
 extern void ship_owner_bind_matrices(int, void *, void *);
 extern void ship_route_owner_register(int, FieldActor *, void *, void (*)(void));
-extern s32 ship_entry_index_by_id(u16 id);
+extern s32 ship_entry_index_by_id(int id);
 extern void ship_context_build_matrix(void *destination, FieldActor *context, void *position_offset, void *rotation_offset, void *callback);
 extern void ship_context_apply_position_rotation(void *, FieldActor *);
 extern void ship_actor_sample_animation_into(FieldActor *, FieldActor *);
@@ -863,8 +863,8 @@ extern void *arena_allocate_counted_list0(s32 heap, u32 size);
 extern void *arena_allocate_counted_flagged_list0(u32 count, u32 size);
 extern void* arena_allocate_tracked(int size);
 extern void actor_switch_motion(s32 target, FieldActor *context, f32 phase);
-extern void script_request_queue(u16 identifier);
-extern void script_request_queue_tag1(u16 id);
+extern void script_request_queue(int identifier);
+extern void script_request_queue_tag1(int id);
 extern void sound_sequences_apply_levels(void);
 extern void sound_sequences_scale_master(s32 value);
 extern void task_release(void* ptr);
@@ -940,7 +940,7 @@ void ship_spec_value_match_flag(f32 value, ShipSpecValueMatchFlagObject *object,
  * them, so on the host they take free words of the host record instead (+0x58 and
  * +0x40); the target (`identifier`) stays at host +0x70.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md); Decision 0010 (private payloads).
+ * the development notes); Decision 0010 (private payloads).
  *
  * Reads the side's bounds (ship_side_gather_bounds) and picks the face from the side's selector
  * (ship_hit_cells_get_selector), or face 2 for a classed target (ship_effect_identifier_classify). With flag 0x100 it
@@ -1224,7 +1224,7 @@ int ship_shot_tama00_callback_true(void) {
  * records start at +0x14, where the decomp's host pointer put them at +0x18 and read
  * the partner with the first record's word as one pointer (the first ship battle's
  * cannon fire crashed on it). The effect state keeps the view the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * See decompiled source: resolves the two resources
@@ -1469,7 +1469,7 @@ s32 ship_shot_transition_task(FieldActor *owner) {
  * reads it. So the state is allocated and cleared at sizeof, the resource is at host
  * +0x38 and the owner at host +0x98.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md); Decision 0009 (task header and actor layout) and Decision
+ * the development notes); Decision 0009 (task header and actor layout) and Decision
  * 0010 (private payloads).
  *
  * State 0 marks the actor busy, allocates and clears the effect state, stores the
@@ -1588,7 +1588,7 @@ int ship_shot_tama01_callback_true(void) {
  * range and bounds (retail +0x5C/+0x60, read only here) in the free words at host
  * +0x58/+0x60, and the target's frame at host +0x90.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md); Decision 0010 (private payloads).
+ * the development notes); Decision 0010 (private payloads).
  *
  * Reads the side's bounds (ship_side_gather_bounds) and picks the face from the side's selector
  * (ship_hit_cells_get_selector), or face 2 for a classed target (ship_effect_identifier_classify). With flag 1 it places
@@ -1892,7 +1892,7 @@ void ship_object_screen_extent(ShipObjectScreenExtentOutput *output, ShipObjectS
  * retail words (ship_gun_turret_task): its partner task at +0x10 is a guest address and the
  * anchor stays at +0x68, where the decomp's host pointer moved it to +0x6C. The effect
  * state keeps the view the decomp declares.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Resolves the two models (actor_find_by_id) from +0x22E and +0x22C, returning on null,
@@ -1994,7 +1994,7 @@ void ship_cannon_effect_anchor_setup(ShipCannonEffectAnchorSetupObject *object, 
  * (host +0x90) was read past the allocation. This view follows ship_cannon_effect_anchor_setup's host
  * layout, with the owner at host +0x98 where ship_shot_tama01_route_task stores it.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md); Decision 0009 (actor layout) and Decision 0010 (private
+ * the development notes); Decision 0009 (actor layout) and Decision 0010 (private
  * payloads).
  *
  * Once the script state is 2: sets the effect up (ship_cannon_effect_anchor_setup) until flag 0x40000000
@@ -2136,7 +2136,7 @@ int ship_pad_vibration_callback_0_true(void) {
  * block. The channel is a pad number (rumble_channel_available compares it with 0), so it is a
  * 32-bit word, converted to the callees' pointer parameter.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Per frame of a pattern task created by ship_handle_sequence_task_create: re-sends the rumble packet,
  * advances to the next entry on its duration boundary, loops up to the loop limit,
@@ -2258,7 +2258,7 @@ ShipHandleSequenceTaskCreateObject *ship_handle_sequence_task_create(s32 handle,
  * finished at once. The channel is a pad number (rumble_channel_available compares it with 0), so
  * it is a 32-bit word.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * For the PadVibration handler (ship_pad_vibration_script_task): when the channel has rumble
  * (rumble_channel_available), creates a task stepped by ship_pad_vibration_task_step holding the caller's data and
@@ -2337,7 +2337,7 @@ ShipPadVibrationPatternStartObj *ship_pad_vibration_pattern_start(void *unused, 
  * share), so it is allocated and cleared at its host size (0x20) instead of retail's
  * 0x10, which the task pointer at host +0x18 overran. The 0x98-byte pattern state keeps
  * its retail layout (ship_handle_sequence_task_create), with the entry count at +0x0A.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008, Decision 0009 (task header and actor layout) and Decision 0010
  * (private payloads).
  *
@@ -2462,7 +2462,7 @@ done:
  * finished at once. The channel is a pad number (rumble_channel_available compares it with 0), so
  * it is a 32-bit word.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Per frame of a task ship_pad_vibration_pattern_start created: without a state or data it reports the
  * error and ends; when the task is killed or the owner task leaves state 2 it clears
@@ -2531,7 +2531,7 @@ void ship_pad_vibration_task_step(ShipPadVibrationTaskStepObject *object)
  * run past the block. They hold actors (actor_script_target's result), so each is a guest
  * address and the trail keeps its retail 0x744 bytes.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md); Decision 0009 (actor layout).
+ * the development notes); Decision 0009 (actor layout).
  *
  * Places the start and end on their objects (actor_node_pose_sample_at) with the record's modes and
  * offsets, then lays the 50 points and their copies evenly on the line between them
@@ -2677,7 +2677,7 @@ void ship_draw_ribbon(Vec3f *points, s32 count, f32 u0, f32 v0, f32 u1, f32 v1)
  * run past the block. They hold actors (actor_script_target's result), so each is a guest
  * address and the trail keeps its retail 0x744 bytes.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md); Decision 0009 (task header and actor layout).
+ * the development notes); Decision 0009 (task header and actor layout).
  *
  * Takes the spacing from the actor's +0x54, resolves the start and end objects from
  * the record's keys (field_record_spawned_object, actor_script_target) and places the ends on them
@@ -2851,7 +2851,7 @@ void ship_rope_trail_step(ShipRopeTrailStepData *data)
  * run past the block. They hold actors (actor_script_target's result), so each is a guest
  * address and the trail keeps its retail 0x744 bytes.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md); Decision 0009 (actor layout).
+ * the development notes); Decision 0009 (actor layout).
  *
  * Clears the two end objects and the actor's end ids (+0x20C, +0x210), sets the
  * origin (5, 15, 10) as the start, lays the 50 points on a circle of radius 5 below
@@ -3012,7 +3012,7 @@ void ship_route_resource_task(ShipRouteResourceTaskTask *task)
  * Departure from the decomp: the
  * task header is the host SkiesTask (task.h), where the root layer index (retail
  * +0x14) is index_64; the flag and state bytes keep their retail +0x18/+0x19.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * The sequenced route transition task (registered by ship_route_transition_task_create). Past state 1 it
@@ -3171,7 +3171,7 @@ void ship_route_transition_task_create(void) {
  * work slot (+0x23C; the decomp's pointer there moved to host +0x240). The 8-byte work
  * object keeps the view the decomp declares; see the report on its layout. memset
  * takes the 32-bit size (the build's transform for this unit).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0/0xFE loads the texture list (texture_cache_register_list) and creates the script state.
@@ -3331,7 +3331,7 @@ void ship_actor_task_work_block(Task *task)
  * keeps its retail layout too, so the actor at its +0x08 is one
  * (config/object_layouts.json, "script state"). The decomp read both as 8-byte
  * pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (actor layout).
  *
  * Copies the 0x24-byte transform at +0x38 from the script state's actor into this one.
@@ -3374,7 +3374,7 @@ void ship_route_callback_copy_transform(void *object) {
  * (ship_actor_task_work_block stores the 0xAF0-byte work block with skies_guest_address). The decomp
  * declares a `u8 *` there, which on a 64-bit host reads 8 bytes from +0x240.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md); Decision 0009 (actor layout).
+ * the development notes); Decision 0009 (actor layout).
  *
  * Re-initialises the route sub-state at +0xF0 of the actor's work block (ship_record_reset).
  */
@@ -3407,7 +3407,7 @@ int ship_effect_identifier_classify(int value) {
  * +0x61C, the effect slot's retail +0x18 pending word, which the host keeps at
  * owner->effect.pending (host +0x7E8 + 0x1C, where ship_effect_slot_start_deferred reads it); the override
  * writes that instead.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010 (private payloads).
  *
  * For spec kinds 0x18, 0x19, 0x23 and 0x1A (by sub-kind), compares the object's +0x18C

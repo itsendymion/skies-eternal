@@ -164,6 +164,7 @@ static unsigned long long picture_ns_max;
 static int copied;
 static int tick_live; /* from the tick's frame opening until its last picture */
 static int tick_open; /* from the tick's frame opening until its stream is closed */
+static unsigned int skipped_before; /* aurora's count of ticks it can't replay, as this one opened */
 
 /* Blocks freed while tick_live, with a copy of their bytes as freed. A tick that frees
  * more than this many blocks or bytes is shown as it is (a scene change). */
@@ -612,6 +613,7 @@ void skies_frame_rate_tick_begin(void) {
     copied = 0;
     tick_live = 1;
     tick_open = 1;
+    skipped_before = aurora_replay_stats()->ticksSkipped;
     freed_count = 0;
     freed_overflow = 0;
     freed_used = 0;
@@ -643,6 +645,9 @@ int skies_frame_rate_tick_close(void) {
         ticks_freed++;
     } else if (freed_count != 0) {
         ticks_freed_unchanged++;
+    }
+    if (aurora_replay_stats()->ticksSkipped != skipped_before) {
+        replay = 0; /* aurora_replay_skip_tick: no picture of it can be made, so its own frame is shown */
     }
     if (pictures < 2 || fast_forward) {
         replay = 0; /* govern_tick is down to one picture, or fast-forward: the tick as it is */

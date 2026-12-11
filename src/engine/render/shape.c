@@ -13,7 +13,7 @@
  *
  * The functions are in retail address order (0x802A8F48 to 0x802AA110) and still
  * carry their address names. A comment that begins "Override for" says what the port
- * changed from the decomp's source (docs/override-changes.md).
+ * changed from the decomp's source.
  */
 
 #include "guest.h"
@@ -104,7 +104,7 @@ void shape_morph_and_step(NjChunkModel *model, GuestPtr *output) {
  * Override for src/matching/fn_802A8FA0.c: the stream buffer is a host pointer.
  * Retail takes it as an int and stores it in shape_morph_output, which shape_morph_between_keys and
  * shape_morph_between_blended read as a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  */
 
 void shape_set_output_buffer(StreamWord *buffer)
@@ -235,7 +235,7 @@ void shape_draw_tree_with_motion(NjObject *object, void *motion, void *shape,
  * word is a guest address read through HOST(), and the morphed list's address goes
  * out as a guest address, because the caller stores it in the model's vertex list
  * word (shape_walk_tree).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Brackets the frame in the vertex and normal tracks that are present (motion_find_keys_32bit,
@@ -342,7 +342,7 @@ void shape_morph_between_keys(void *positionTrack, u32 positionTime, void *norma
  * key and count cursors are guest addresses, as are the key array addresses they
  * lead to; the vertex list word is a guest address (model file data), passed to
  * shape_morph_between_keys as the host pointer, and the result is a guest address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * A model without a vertex list gives 0. With shape type flag 0x10 the next channel
@@ -420,7 +420,7 @@ void shape_step_both_past_node(void) {
  * link of two shape motions): the link keeps its retail 0x10 bytes
  * (SkiesNjMotionLink, njmotion.h), so its two shape motion words are guest
  * addresses, read through HOST(); model_draw_blended_motions passes the link route_object_draw_blended built.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Sets up shape record 1 from the second shape motion at the second frame and
@@ -498,7 +498,7 @@ void shape_draw_tree_blended(NjObject *object, void *motion, void *shape,
  * value array word is a guest address read through HOST(), and the morphed list's
  * address goes out as a guest address, because the caller stores it in the model's
  * vertex list word (shape_walk_tree_blended).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Brackets each motion's frame in its vertex and normal tracks that are present
@@ -639,7 +639,7 @@ void shape_morph_between_blended(void *position0,u32 timeP0,void *normal0,u32 ti
  * their key and count cursors are guest addresses, as are the key array addresses
  * they lead to; the vertex list word is a guest address (model file data), passed to
  * shape_morph_between_blended as the host pointer, and the result is a guest address.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * A model without a vertex list gives 0. From record 1, then record 0, takes the

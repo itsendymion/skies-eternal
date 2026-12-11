@@ -90,7 +90,7 @@ bool virtual_sun; /* the "sun" and "storm" presets; "light" places light 0 itsel
 
 /* Whether light 0 and the view are followed: for the god rays or the real clouds. */
 bool tracking(void) {
-    return enabled || skies_real_clouds_enabled();
+    return enabled || skies_real_clouds_enabled() || skies_painterly_enabled();
 }
 
 /* Game thread. The sun: light 0 of the scene's light table, in view space, with the

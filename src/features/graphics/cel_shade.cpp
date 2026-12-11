@@ -85,6 +85,8 @@ bool starred;         /* the stars (--day-night, src/features/worldmap/stars.cpp
 bool drew_3d;         /* the frame drew something under a perspective projection */
 bool clouded;         /* the real clouds ran this frame */
 bool rayed;           /* the god rays ran this frame */
+bool psxed;           /* the PlayStation look's post pass (--psx) ran this frame */
+bool painted;         /* the painterly pass (--valkyria, painterly.cpp) ran this frame */
 float persp_loaded[16]; /* the last perspective projection as aurora got it (for the stars) */
 unsigned big_copies;  /* colour copies of the whole frame made before the bloom ran */
 float persp_m22 = 0.0f, persp_m23 = 0.0f; /* the last perspective projection's depth row */
@@ -227,6 +229,28 @@ fn neighbour(c: vec2i, level: f32, cut: bool) -> f32 {
     return inv_dist(c);
 }
 
+// Seen through a cutout: a pixel that isn't one, farther than the cutout pixel at ic.
+fn hole(c: vec2i, ic: f32) -> bool {
+    return !is_cutout(textureLoad(normal_tex, clamp_px(c), 0).w) && inv_dist(c) < ic * 0.97;
+}
+
+// Whether the scene shows through within w pixels of c along dir.
+fn hole_within(c: vec2i, dir: vec2i, ic: f32, w: i32) -> bool {
+    for (var k = 1; k <= w; k++) {
+        if (hole(c + dir * k, ic)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// A cutout strand with the scene showing through within w pixels on both sides: a bar of
+// a lattice or filigree (Nasrad's palace gate), a twig, a frond or a hanging root.
+fn thin_cutout(c: vec2i, ic: f32, w: i32) -> bool {
+    return (hole_within(c, vec2i(-1, 0), ic, w) && hole_within(c, vec2i(1, 0), ic, w)) ||
+           (hole_within(c, vec2i(0, -1), ic, w) && hole_within(c, vec2i(0, 1), ic, w));
+}
+
 @fragment
 fn fs(@builtin(position) pos: vec4f) -> @location(0) vec4f {
     let c = vec2i(pos.xy);
@@ -249,6 +273,11 @@ fn fs(@builtin(position) pos: vec4f) -> @location(0) vec4f {
     let id = neighbour(c + vec2i(0, s), ic, cut);
     let fold = max(2.0 * ic - il - ir, 2.0 * ic - iu - id) / ic;
     var edge = smoothstep(0.04, 0.12, fold);
+    // A thin strand of a cutout gets no silhouette: inking both sides of every bar of
+    // the palace gate's filigree turned it into a black tangle (Nasrad, docs/cel-shading.md).
+    if (cut && edge > 0.0 && thin_cutout(c, ic, 3 * s)) {
+        edge = 0.0;
+    }
 
     if (has_normal(nc.w)) {
         let nr = normal_at(c + vec2i(s, 0));
@@ -401,10 +430,11 @@ void draw(const aurora::gfx::DrawContext &ctx, const wgpu::RenderPassEncoder &pa
     pass.Draw(3);
 }
 
-/* Whether the post pass runs: for the ink, the bloom, the stars, the clouds or the rays. */
+/* Whether the post pass runs: for the ink, the bloom, the stars, the clouds, the rays,
+ * the PlayStation look or the Valkyria sketch. */
 bool post_pass(void) {
     return enabled || skies_bloom_enabled() || skies_day_night_enabled() || skies_real_clouds_enabled() ||
-           skies_god_rays_enabled();
+           skies_god_rays_enabled() || skies_psx_enabled() || skies_painterly_enabled();
 }
 
 /* Lays the real clouds over the 3D scene drawn so far (--real-clouds). Game thread. */
@@ -467,6 +497,30 @@ void ink_again(const void *data, size_t) {
     }
 }
 
+void paint_again(const void *data, size_t) {
+    float projection[16];
+    memcpy(projection, data, sizeof(projection));
+    if (!aurora::gfx::is_offscreen()) {
+        skies_painterly_scene(projection);
+    }
+}
+
+/* Repaints the 3D scene drawn so far as a sketch (--valkyria). Game thread. */
+void paint_scene(void) {
+    painted = true;
+    if (persp_m23 == 0.0f || aurora::gfx::is_offscreen()) {
+        return;
+    }
+    skies_gx_end();
+    aurora_replay_mark(paint_again, persp_loaded, sizeof(persp_loaded));
+    skies_painterly_scene(persp_loaded);
+}
+
+/* Whether the ink is drawn: --valkyria's pencil replaces it. */
+bool inking(void) {
+    return enabled && !skies_painterly_enabled();
+}
+
 /* Blooms the 3D scene drawn so far. Game thread. */
 void bloom_scene(void) {
     bloomed = true;
@@ -479,7 +533,31 @@ void bloom_scene(void) {
     skies_bloom_scene(persp_m22, persp_m23);
 }
 
-/* Whether the bloom waits: the field's display-list pass has copied the frame and not ended. */
+/* The PlayStation look's post pass of a picture replayed between ticks under --fps. */
+void psx_again(const void *, size_t) {
+    if (!aurora::gfx::is_offscreen()) {
+        skies_psx_scene();
+    }
+}
+
+/* Brings the 3D scene drawn so far down to the PlayStation's 240 lines and 15-bit colour
+ * (--psx). Last of the passes, so it takes in the bloom and the ink. It waits for the
+ * frame's first 3D draw, as the clouds and rays do: a frame that ends in perspective
+ * starts the next one in it, and a switch to 2D before anything is drawn ran the pass
+ * over an empty frame and left the scene unpixelated (Crescent Isle, 42 of 121 frames).
+ * Game thread. */
+void psx_scene(void) {
+    psxed = true;
+    if (persp_m23 == 0.0f || aurora::gfx::is_offscreen()) {
+        return;
+    }
+    skies_gx_end();
+    aurora_replay_mark(psx_again, nullptr, 0);
+    skies_psx_scene();
+}
+
+/* Whether the bloom (and the PlayStation look) waits: the field's display-list pass has
+ * copied the frame and not ended. */
 bool in_list_pass(void) {
     return big_copies > 0 && deferred_field_list_count != 0;
 }
@@ -623,8 +701,14 @@ extern "C" void fn_80251F8C(const void *mtx, GXProjectionType type) {
             if (skies_bloom_enabled() && scene_3d && !bloomed && !in_list_pass()) {
                 bloom_scene();
             }
-            if (enabled && drew_3d && !inked) {
+            if (skies_painterly_enabled() && drew_3d && !painted) {
+                paint_scene();
+            }
+            if (inking() && drew_3d && !inked) {
                 ink_scene();
+            }
+            if (skies_psx_enabled() && drew_3d && !psxed && !in_list_pass()) {
+                psx_scene();
             }
         }
     }
@@ -654,7 +738,7 @@ extern "C" void skies_cel_shade_draw(void) {
         const char *value = getenv("SKIES_CEL_BACKDROP");
         return value == nullptr || strcmp(value, "0") != 0;
     }();
-    if (enabled && backdrops) {
+    if ((enabled || skies_painterly_enabled()) && backdrops) {
         /* Every draw says whether it is a backdrop: the field records its draws into
          * display lists and replays them sorted, so the hint must travel with each. */
         GXSetBackdropHint(perspective && skies_real_clouds_backdrop() ? 1 : 0);
@@ -671,7 +755,7 @@ extern "C" void skies_cel_shade_draw(void) {
  * Confirmed: Crescent Isle walk to the cliff (2026-12-07, docs/cel-shading.md).
  */
 extern "C" int skies_cel_shade_outlines(void) {
-    return enabled;
+    return enabled || skies_painterly_enabled();
 }
 
 /*
@@ -696,10 +780,13 @@ extern "C" void skies_cel_shade_before_copy(void) {
     if (skies_god_rays_enabled() && drew_3d && !rayed) {
         ray_scene();
     }
-    if (enabled && drew_3d && !inked) {
+    if (skies_painterly_enabled() && drew_3d && !painted) {
+        paint_scene();
+    }
+    if (inking() && drew_3d && !inked) {
         ink_scene();
     }
-    if (skies_bloom_enabled() && scene_3d && !bloomed) {
+    if ((skies_bloom_enabled() && scene_3d && !bloomed) || (skies_psx_enabled() && drew_3d && !psxed)) {
         big_copies++;
     }
 }
@@ -737,8 +824,14 @@ extern "C" void fn_8024F194(void *dest, int clear) {
         if (skies_bloom_enabled() && scene_3d && !bloomed) {
             bloom_scene();
         }
-        if (enabled && drew_3d && !inked) {
+        if (skies_painterly_enabled() && drew_3d && !painted) {
+            paint_scene();
+        }
+        if (inking() && drew_3d && !inked) {
             ink_scene();
+        }
+        if (skies_psx_enabled() && drew_3d && !psxed) {
+            psx_scene();
         }
         /* The presets load a projection only when it changes, so a frame starts in
          * the projection the last one ended with. */
@@ -756,10 +849,13 @@ extern "C" void fn_8024F194(void *dest, int clear) {
         drew_3d = false;
         clouded = false;
         rayed = false;
+        psxed = false;
+        painted = false;
         big_copies = 0;
     }
     if (skies_real_clouds_enabled()) {
         skies_real_clouds_frame_end();
     }
+    skies_psx_frame();
     GXCopyDisp(dest, GXBool(clear));
 }

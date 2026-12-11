@@ -232,7 +232,7 @@ s32 player_variant_index(void);
  * Departure from the decomp: the actor (a 0x270-byte payload) keeps its retail layout, so its
  * collision slot (+0x1B8, the ground_probe_state_new collision state) is a guest address
  * (guest.h), read through HOST(); the decomp read it as an 8-byte host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Probes the forward and reverse offset segments (the angle - 0x4000 rotation) and
@@ -466,7 +466,7 @@ s32 actor_surface_move(u8 *object, s32 angle_offset, f32 scale)
  * a guest address (guest.h).
  * collision_list_find_touching returns the touching list (a pointer; the decomp declared u32), so it
  * is tested as a pointer rather than truncated to 32 bits.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Returns nonzero when the ground below the actor (sky_surface_probe) is found, no obstacle
@@ -1023,7 +1023,7 @@ s32 field_ship_push_axes(Vec3f *position, FieldShipPushAxesObject *object)
  * candidate.
  * collision_list_find_touching returns the touching list (a pointer; the decomp declared u32), so it
  * is tested as a pointer rather than truncated to 32 bits.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Unless disabled (angle_undefined_flags[1]), samples up to 15 pairs of points on an arc
@@ -1129,7 +1129,7 @@ s32 landing_spot_find(Vec3f *position, Vec3f *current, Vec3f *direction,
  * 0x32 bytes (up to +0x30). On the console the copy's last halfword lands in the next
  * stack word; on the host ASan stopped it (stack-buffer-overflow, world map, frame
  * ~34500). The candidate is declared at its full 0x34 bytes.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Queries the first resource (floor_mesh_id_pair[0]) into `candidate` and the second
  * (floor_mesh_id_pair[1]) into a local; with both hits keeps the nearer height, and raises
@@ -1352,7 +1352,7 @@ s32 field_ship_retry_position(Vec3f *position, Vec3f *direction, CollisionState_
  * candidate.
  * collision_list_find_touching returns the touching list (a pointer; the decomp declared u32), so it
  * is tested as a pointer rather than truncated to 32 bits.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Takes `current` when it has ground and the model there overlaps no 0x4800 object,

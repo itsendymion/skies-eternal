@@ -2331,8 +2331,8 @@ extern s32 object_draw_cull_off;
 
 extern double __fabs(double value);
 extern void *route_chain_list_word(TrailParticleChildTaskObject *object, s32 index);
-extern void camera_request_set_opt2000_values_scalar(u16 identifier, f32 rate, s8 enabled);
-extern void camera_request_set_opt1000_values_scalar(u16 identifier, f32 rate, s8 value);
+extern void camera_request_set_opt2000_values_scalar(u16 identifier, int enabled, f32 rate);
+extern void camera_request_set_opt1000_values_scalar(u16 identifier, int value, f32 rate);
 extern void camera_view_request_start(u8 value);
 extern void camera_request_set_kind15(void);
 extern void texcoord_translate_tree_forward(void *handle, s16 x, s16 y, s32 mode);
@@ -2347,13 +2347,13 @@ extern f32 byte_offset_from_255_scaled(u8 value);
 extern SparkTrailChildAcquireObject *slot_list_find_finished(void *children, s32 count);
 extern void effect_particles_run(void *field);
 extern void effect_task_clear_callback(TrailParticleChildTaskTask *task);
-extern void slot_list_free(void *slots, u16 count);
-extern void slot_list_clear_slot(void *particles, u16 value);
-extern s32 slot_list_insert(void *slots, TrailBurstEmitterTaskObject *child, u16 count);
+extern void slot_list_free(void *slots, int count);
+extern void slot_list_clear_slot(void *particles, int value);
+extern s32 slot_list_insert(void *slots, TrailBurstEmitterTaskObject *child, int count);
 extern void *slot_list_allocate(s32 count);
 extern void effect_blend_mode_apply(void *params, s32 mode, u8 *value);
 extern void attached_actor_pose(TrailBurstEmitterTaskOwner *owner);
-extern f32 effect_progress_curve(f32 scale, s32 numerator, s32 denominator, u32 packed);
+extern f32 effect_progress_curve(s32 numerator, s32 denominator, u32 packed, f32 scale);
 extern void effect_object_resolve_placement(TrailBurstEmitterTaskOwner *owner);
 extern s32 pair_table_second_word(void *frames, s32 frame, s32 count);
 extern void *pair_table_first_word(void *table, s32 index, s32 count);
@@ -2378,7 +2378,7 @@ extern ParticleEffectTaskObject *actor_script_target(ParticleEffectTaskObject *o
 extern void matrix_to_rotation_angles(void *, Angles *);
 extern s8 ground_snap_point_surface_id(Vec3f *position);
 extern void route_object_refresh_chain_word(s32 mode, TrailParticleChildTaskObject *object);
-extern void actor_route_animation(f32 value, s32 mode, TrailParticleChildTaskObject *object);
+extern void actor_route_animation(s32 mode, TrailParticleChildTaskObject *object, f32 value);
 extern void *model_chunk_skip_known_header(void *handle);
 extern void draw_context_pop(s32 mode);
 extern s32 draw_context_push(void *);
@@ -2461,7 +2461,7 @@ void sound_fade_effect_task(SoundFadeEffectTaskObject *self);
  * host pointer where effect_sprite_draw_facing reads it (`void *` at host +0x20); the decomp stored
  * the address as an s32 at +0x1C. pair_table_first_word returns the entry's first word through a
  * `void *`; its low 32 bits are taken as the value.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * For a flat (sprite) particle builds the sprite parameters from the particle record
@@ -2674,7 +2674,7 @@ done:
  * context it builds on this function's stack to effect_particle_draw through the object's
  * +0x25C slot; a host stack address has no guest address, so the context lives in a
  * game-heap block for the frame's drawing, freed when it is done.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Leaves when the parent is being killed or the task is told to stop. State 0
@@ -2834,7 +2834,7 @@ void trail_particle_child_task(TrailParticleChildTaskTask *task)
         object->value_100 = source->value_100;
         spin = config->value_58;
         if (route_chain_list_word(object, 0) != 0) {
-            actor_route_animation(spin, 0, object);
+            actor_route_animation(0, object, spin);
         }
         if (route_chain_list_word(object, 1) != 0) {
             route_object_refresh_chain_word(1, object);
@@ -3015,7 +3015,7 @@ void trail_particle_child_task(TrailParticleChildTaskTask *task)
                         particles[base + j] = particles[base + j - 1];
                     }
                     j = strand->life_0c + object->segments_234 - 1;
-                    decay = effect_progress_curve(0.0f, strand->age_14, j, 0x20101);
+                    decay = effect_progress_curve(strand->age_14, j, 0x20101, 0.0f);
                     offset.x = strand->velocity_20.x * decay;
                     offset.y = strand->velocity_20.y * decay;
                     offset.z = strand->velocity_20.z * decay;
@@ -3153,7 +3153,7 @@ void trail_particle_child_task(TrailParticleChildTaskTask *task)
  * 8-byte parent pointer put the flags at host +0x1C; the pad is 0x8 bytes, keeping
  * flags, state, kind and depth at their retail +0x18..+0x20 and the object in slot 0
  * at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Packed color conversion and equality contracts"; Decision 0008 and Decision 0009
  * (task header and actor layout).
  *
@@ -3433,7 +3433,7 @@ void spark_trail_child_task(Task *task)
 
                         points[j].position = points[prev].position;
                     }
-                    decay = effect_progress_curve(0.0f, trail->frame_10, trail->limit_0C, 0x30101);
+                    decay = effect_progress_curve(trail->frame_10, trail->limit_0C, 0x30101, 0.0f);
                     offset.x = trail->velocity_1C.x * decay;
                     offset.y = trail->velocity_1C.y * decay;
                     offset.z = trail->velocity_1C.z * decay;
@@ -3563,7 +3563,7 @@ void spark_trail_child_task(Task *task)
  * record's parameter list (+0x10, model_data.h). The work object (the source effect's
  * per-particle record) keeps the decomp's host view; its source task has the host
  * header (task.h), object in slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Places the particle on the source's position pushed back by the parameter distance
@@ -3801,7 +3801,7 @@ void model_effect_place_particle(ModelEffectPlaceParticleObject *object, Work *w
  * parameter list (+0x10, model_data.h). The state (the source effect's per-particle
  * record) keeps the decomp's host view; its source task has the host header (task.h),
  * object in slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Per-frame update of a geometry effect object that follows its source task's owner:
@@ -4004,7 +4004,7 @@ void geometry_effect_place_particle(GeometryEffectPlaceParticleObject *object, S
  * pad_0C[0x0C]` after the 8-byte parent pointer put the flags at host +0x1C; the pad
  * is 0x8 bytes, keeping flags, state, timer and depth at their retail +0x18..+0x20 and
  * the object in slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Leaves when the parent is being killed or the task is told to stop. State 0 takes
@@ -4143,10 +4143,10 @@ void particle_effect_task(ParticleEffectTaskTask *task)
                     draw_context_push(&context);
                     render_set_clamped_wrap(0);
                     if ((ENTRY_800A816C(object)->flags_18 & 0x80000) != 0) {
-                        ((void (*)(ParticleEffectTaskRenderParams *, Vec3f *, u32, Vec3f *, u16, s32))effect_sprite_draw_facing)(render, &object->vector_038, (u32)object->vector_044.z,
+                        ((void (*)(ParticleEffectTaskRenderParams *, Vec3f *, u32, Vec3f *, int, s32))effect_sprite_draw_facing)(render, &object->vector_038, (u32)object->vector_044.z,
                                     &object->vector_050, object->flags_176, 1);
                     } else {
-                        ((void (*)(ParticleEffectTaskRenderParams *, Vec3f *, u32, Vec3f *, u16, s32))effect_sprite_draw_facing)(render, &object->vector_038, (u32)object->vector_044.z,
+                        ((void (*)(ParticleEffectTaskRenderParams *, Vec3f *, u32, Vec3f *, int, s32))effect_sprite_draw_facing)(render, &object->vector_038, (u32)object->vector_044.z,
                                     &object->vector_050, object->flags_176, 0);
                     }
 
@@ -4298,7 +4298,7 @@ void particle_effect_task(ParticleEffectTaskTask *task)
  * the host SkiesTask (task.h): the decomp's `u8 gap_C[12]` after the 8-byte parent
  * pointer put the flags at host +0x1C; the gap is 8 bytes, keeping flags, state and
  * type at their retail +0x18..+0x1B and the object in slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Leaves when the parent is being killed or the task is told to stop. State 0 takes
@@ -4491,7 +4491,7 @@ void geometry_particle_child_task(GeometryParticleChildTaskTask *self)
  * pad_0C[0x0C]` after the 8-byte parent pointer put the flags at host +0x1C; the pad
  * is 8 bytes, keeping flags, state and kind at their retail +0x18..+0x1B, the depth at
  * +0x20 and the object in slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Per-frame step of one eff_smoke2 child particle: follows the parent transform,
@@ -4718,7 +4718,7 @@ void smoke2_child_particle_task(Smoke2ChildParticleTaskTask *task)
  * the 8-byte parent pointer put the flags at host +0x1C; the pad is 8 bytes, keeping
  * flags, state and kind at their retail +0x18..+0x1B and the object in slot 0 at host
  * +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Leaves when the parent is being killed or the task is told to stop. State 0 takes
@@ -4904,7 +4904,7 @@ void particle_burst_child_task(ParticleBurstChildTaskTask *task)
  * through a `void *`; its low 32 bits are taken. The task header is the host SkiesTask
  * (task.h): flags/state/kind at +0x18..+0x1B, depth at +0x20 and the owner in slot 0
  * at host +0x28, where the decomp's declaration already puts them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 waits (state 4) for 0x42 parameters, resets the cycle, allocates the draw
@@ -5357,7 +5357,7 @@ void fullscreen_quad_effect_task(FullscreenQuadEffectTaskTask *task)
  * host SkiesTask (task.h): the 8-byte link (retail +0x0C) sits at host +0x10..+0x18, so
  * the decomp's `u8 pad_10[8]` after it put the flags at host +0x20; without the pad the
  * flags, state and kind stay at +0x18..+0x1B and the owner in slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 waits for input frame 50, sizes the slot table, registers the script state
@@ -5832,7 +5832,7 @@ void effect_owner_reset_spawn(EffectOwnerResetSpawnSelf *self) {
  * `u8 pad_10[8]` after it put the flags at host +0x20; without the pad the flags,
  * state and kind stay at +0x18..+0x1B, the priority at +0x20 and the owner in slot 0
  * at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Clears +0x170/+0x172; flag 0x20 or route mode 0xF force state 0xFF. State 0 resets
@@ -6031,7 +6031,7 @@ void emitter_inner_start(EmitterInnerStartOwner *owner) {
  * +0x0C) sits at host +0x10..+0x18, so the decomp's `u8 pad_10[8]` after it put the
  * flags at host +0x20; without the pad the flags, state and kind stay at
  * +0x18..+0x1B and the owner in slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Clears +0x170/+0x172; flag 0x20 or route mode 0xF force state 0xFF. State 0 marks the
@@ -6162,7 +6162,7 @@ void geometry_particle_emitter_task(GeometryParticleEmitterTaskObject *self) {
  * (+0x64, inside the parameter list) are guest addresses, and its frame count (+0x60,
  * effect_param_pairs_count's u32 answer) is a word. The spawn slots (0x18 bytes each) have no
  * pointers; the particle list keeps the decomp's host view (slot_list_allocate).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Allocates count_22C spawn slots, copies the radius, child delay, spread and repeat
@@ -6287,7 +6287,7 @@ void smoke_emitter_setup(SmokeEmitterSetupOwner *owner, SmokeEmitterSetupRecord 
  * decomp's `u8 pad_10[8]` after it put the flags at host +0x20; without the pad the
  * flags, state and kind stay at +0x18..+0x1B, the priority at +0x20 and the owner in
  * slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 waits (state 4) for settings frame 0x25, creates the script state with
@@ -6560,7 +6560,7 @@ void particle_burst_callback13(ParticleBurstCallback13Obj *obj) {
  * back at their retail offsets. The emitter task has the host SkiesTask header
  * (task.h): state at +0x19, its object in slot 0 at host +0x28, where the decomp's
  * declaration already puts them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Takes the emitter task from the owner's script state; unless the emitter is in
@@ -6688,7 +6688,7 @@ void particle_burst_state_copy_jittered(ParticleBurstStateCopyJitteredState *src
  * its texture list (+0x5C) and its frame table (+0x64, inside the parameter list)
  * are guest addresses, and its frame count (+0x60, effect_param_pairs_count's u32 answer) is a
  * word. The spawn slots (0x18 bytes each) have no pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (actor layout).
  *
  * Allocates count_22C spawn slots, copies the emitter's radius, child delay, spread
@@ -6784,7 +6784,7 @@ void particle_burst_emitter_setup(ParticleBurstEmitterSetupOwner *owner, Particl
  * host SkiesTask (task.h): the 8-byte link (retail +0x0C) sits at host +0x10..+0x18,
  * so the decomp's `u8 pad_10[8]` after it put the flags at host +0x20; without the pad
  * the flags/state/kind stay at +0x18..+0x1B and the owner in slot 0 at host +0x28.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Clears +0x170/+0x172; flag 0x20 or route mode 0xF force state 0xFF. State 0 waits
@@ -7013,7 +7013,7 @@ void effect_attach_apply_if_fixed(FieldActor *owner) {
  * are back at their retail offsets. The task header is the host SkiesTask (task.h):
  * state at +0x19, the owner in slot 0 at host +0x28, where the decomp's declaration
  * already puts them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0 marks the owner busy and creates its script state (waiting in state 4 for
@@ -7073,8 +7073,8 @@ void sound_fade_effect_task(SoundFadeEffectTaskObject *self)
             route = actor_script_target(owner);
             rate = ROUTE_INPUT(route)->rate_24;
             camera_view_request_start(7);
-            camera_request_set_opt1000_values_scalar(owner->identifier_17A, rate, 0);
-            camera_request_set_opt2000_values_scalar(owner->identifier_17A, rate, 1);
+            camera_request_set_opt1000_values_scalar(owner->identifier_17A, 0, rate);
+            camera_request_set_opt2000_values_scalar(owner->identifier_17A, 1, rate);
             list = LIST_800AE000(owner);
             first = list->count_00 > 0 ? (SoundFadeEffectTaskEntry *)HOST(list->first_04) : 0;
             first_length = first->length_04;

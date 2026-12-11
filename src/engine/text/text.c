@@ -9,7 +9,7 @@
  *
  * The functions are in retail address order (0x801E1F3C to 0x801E3718) and still carry
  * their address names. A comment that begins "Override for" says what the port changed
- * from the decomp's source (docs/override-changes.md).
+ * from the decomp's source.
  */
 
 #include "guest.h"
@@ -154,7 +154,7 @@ extern void fn_8024D25C(void);
 extern void fn_8024D294(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern void fn_8024DA9C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 extern void fn_8024DD6C(s32 arg0);
-extern void fn_8024E478(u8 arg0, u8 format, u16 count);
+extern void fn_8024E478(int arg0, int format, u16 count);
 extern void fn_8024FA9C(s32 arg0);
 extern void fn_8024FAE0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 extern void fn_8024FDD0(void *object, void *image, u16 width, u16 height, s32 format, s32 wrap_s, s32 wrap_t,
@@ -194,7 +194,7 @@ void font_read_callback(void);
  * the record keeps its retail layout, so its next link at +0x2C is a 4-byte guest
  * address (guest.h); a host pointer would sit at +0x30, over the record's character
  * count. The heap index text_heap is a 4-byte int, not a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  */
 
@@ -269,7 +269,7 @@ void text_draw_queued_records(void) {
  * the PPC EABI form of a small struct argument, which the host bridge would read as
  * the colour. The write-gather pipe stores call skies_fifo_f32, as the `wgpipe`
  * transform does for decomp units.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "GX FIFO render boundaries".
  *
  * Once FontData.US is loaded (font_loader_state >= 3) the glyph comes from the font
@@ -306,7 +306,7 @@ static inline TextColor rgba(u32 value) {
  *
  * Game: every glyph of on-screen text: from FontData.US once it is loaded (font_loader_state >=
  *   3), before that from the console's IPL font (OSGetFontTexel), which the port reads from
- *   the user's font_western.bin.
+ *   the user's font_western.bin or, without one, its built-in stand-in (assets/font).
  * In: the character code (two bytes for a double-byte code); the text node (position, the
  *   colours text_tev_colour1 and text_tev_colour2 as 0xRRGGBBAA words); two float pointers.
  * Out: nothing.
@@ -418,7 +418,7 @@ void text_draw_queued_character(s32 code, const TextPen *input, f32 *arg2, f32 *
  * text_tev_colour1 as the word 0xRRGGBBAA, which is what retail's byte copy (bytes 1, 2,
  * 3, 0) leaves on the console; on a little-endian host the byte copy would scramble
  * it. text_draw_queued_character builds the GXColor from that word.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Takes the record's colour when it changed, starts the pen at the record's position
@@ -570,7 +570,7 @@ void text_expand_glyph(u8 *dst, const u8 *src) {
  * FontData.US): the font's table, glyph-table and bitmap slots are 4-byte guest
  * addresses (guest.h), as the relocation font_relocate leaves them; the decomp's
  * pointer members would read 8 bytes and move every later field on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Recovered 2026-09-27 (batch 11)", font_relocate.
  *
  * ASCII 0x20..0x7F comes from table 0, two characters per glyph; other codes from the
@@ -646,7 +646,7 @@ void *text_find_glyph(int code_wide, s32 *packed)
  * characters): the heap index text_heap is a 4-byte int, which the decomp declares
  * as a pointer and a 64-bit host would read as 8 bytes. The record is addressed at its
  * retail offsets and needs no change.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Decodes `text` (ASCII bytes, and two-byte Shift-JIS codes with lead bytes
  * 0x81..0x98; other bytes become 0x8197) up to its end or `limit` printable
@@ -730,7 +730,7 @@ TextRecord *text_allocate_record(u8 *text, int limit_wide)
  * the heap index text_heap is a 4-byte int, which the decomp declares as a pointer
  * and a 64-bit host would read as 8 bytes. The record is addressed at its retail
  * offsets and needs no change.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Counts the characters of `text` (two bytes for each byte from 0x80), allocates a
  * record with room for their codes from the heap in text_heap, and stores the count
@@ -831,7 +831,7 @@ TextRecord *text_allocate_record_for_string(u8 *text)
  * guest address (guest.h); a host pointer would sit at +0x30, where text_allocate_record and
  * text_allocate_record_for_string store the character count. The list's head and tail (text_queue_head,
  * text_queue_tail) stay host pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Copies up to `limit` characters of `text` into a new record (text_allocate_record), stamps it
@@ -881,7 +881,7 @@ TextRecord *text_queue_at_pen(const char *text, s32 limit) {
  * host pointer would sit at +0x30, where text_allocate_record and text_allocate_record_for_string store the
  * character count. The list's head and tail (text_queue_head, text_queue_tail) stay host
  * pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Formats `value` as decimal digits, cut to the width in the low bits of `packed` and
@@ -979,7 +979,7 @@ TextRecord *text_queue_number(s32 x, s32 y, u32 value, u32 packed) {
  * guest address (guest.h); a host pointer would sit at +0x30, where text_allocate_record and
  * text_allocate_record_for_string store the character count. The list's head and tail (text_queue_head,
  * text_queue_tail) stay host pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Copies up to `limit` characters of `text` into a new record (text_allocate_record), stamps it
@@ -1023,7 +1023,7 @@ TextRecord *text_queue_limited(s32 x, s32 y, const char *text, s32 limit) {
  * host pointer would sit at +0x30, where text_allocate_record and text_allocate_record_for_string store the
  * character count. The list's head and tail (text_queue_head, text_queue_tail) stay host
  * pointers.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Copies `text` into a new record (text_allocate_record_for_string), stamps it with the template
@@ -1066,7 +1066,7 @@ TextRecord *text_queue_at_position(s32 x, s32 y, const char *text) {
  * replaced by <stdarg.h>; the record keeps its retail layout, so its next link at
  * +0x2C is a 4-byte guest address (guest.h), where a host pointer would sit at +0x30
  * over the character count text_allocate_record_for_string stores. Behaviour otherwise as the decomp unit.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * Formats a debug text line, allocates a node for it (text_allocate_record_for_string), stamps it with
@@ -1129,7 +1129,7 @@ TextRecord *text_add_debug_line(int x_wide, int y_wide, const char *format, ...)
  * The decomp's `void` left the host caller a stale register: it wrote the
  * terminator over the first byte, and the message window lost the speaker's name.
  * Port rule: preserve retail ABI and data assumptions (caller/callee prototype
- * mismatches; see docs/override-changes.md).
+ * mismatches; see the development notes).
  *
  * Its 8- and 16-bit parameters are taken as int and narrowed on entry, as the PowerPC
  * callee did (Port rule: preserve retail ABI and data assumptions; Decision 0013).
@@ -1290,7 +1290,7 @@ void text_colour_stack_push(void) {
  * hold a host pointer. The magic's bytes come from the value of lbl_8034BF80, which
  * the retail image keeps in host order, most significant byte first as the console
  * reads them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "Recovered 2026-09-27 (batch 11)", font_relocate; plan section 5.3.
  *
  * Checks the "AFNT" magic, then turns the header's table offset, each table's glyph
@@ -1363,7 +1363,7 @@ int font_is_loaded(void) {
  * text_queue_at_pen .. text_add_debug_line and the drain text_draw_queued_records store and follow them), so they
  * are cleared whole; the decomp declares them s32, which on a 64-bit host clears half
  * of each. memset takes the console's 32-bit length (the prelude's skies_memset).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Restores the text template text_style (colour 0xFFC0C0C0, scales 1, the default
  * depth, and the dimensions screen_width_pixels/screen_height_pixels), empties the text list and
@@ -1499,7 +1499,7 @@ void font_read_callback(void) {
  * OSLoadFont decompresses through stays a pointer. Retail keeps it in the u32 local
  * that held its size, so on a 64-bit host the free gets a truncated address. The text
  * list's tail text_queue_tail is a pointer like its head, and is cleared whole.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Allocates the FontData.US buffer (0x13020, font_loader_open's read length) and the
  * glyph buffer from the heap in text_heap, then the IPL font and its scratch
@@ -1511,7 +1511,7 @@ void font_read_callback(void) {
  * text_setup_console_font: sets up the console font and the text buffers at boot.
  *
  * Game: makes text drawable from the first screen: loads the IPL font (the port's
- *   --font file) for the text shown before FontData.US is read.
+ *   --font file, or the built-in stand-in) for the text shown before FontData.US is read.
  * In: none (the heaps in text_heap and main_heap).
  * Out: nothing.
  * Side effects: allocates the FontData.US buffer (0x13020 bytes) and the glyph buffer; loads

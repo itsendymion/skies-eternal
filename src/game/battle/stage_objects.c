@@ -891,7 +891,7 @@ extern s16 battle_ninja_count_texture_chunks(BattleNinjaHasChunkTag2aObject *obj
 extern void battle_object_submit_glow(void *work);
 extern void *battle_light_registry_get_value(s32 index);
 extern PositionObject *battle_descriptor_registry_entry(s32 index);
-extern void battle_model_record_read_chunk_value(void *, GuestPtr *, int, s16);
+extern void battle_model_record_read_chunk_value(void *, GuestPtr *, int, int);
 extern void battle_resource_node_drop_reference(Resource *, int);
 extern void battle_vector_copy(Vec3f *dst, Vec3f *src);
 extern int battle_object_operation_return_one(void *object, BattleStageDrawFadedSubObject **output);
@@ -960,7 +960,7 @@ void battle_slot_advance_accumulator(int index_wide);
  * +0x04) are guest addresses; the payload itself is the stage object's host pointer
  * at +0x50 (battle_object.h).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Counts the segment; past the limit (unless it is -1) the task goes to state 3.
  * Otherwise it clears the wait, sets the fade mode (0 with the extra's value at
@@ -998,7 +998,7 @@ void battle_stage_path_start_next_segment(TaskObject *task) {
  * host-order 32-bit words, so retail's halfword load of the chunk header (+0x00) is the
  * high half of its first word, as battle_model_tree_build_alpha_table and battle_model_tree_fade_vertex_alpha read it. battle_stage_object_create
  * passes the object as a host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Returns 1 when the object has a model, battle_ninja_count_texture_chunks counts at least one chunk and the
@@ -1025,7 +1025,7 @@ s32 battle_ninja_has_chunk_tag_2a(BattleNinjaHasChunkTag2aObject *object)
  * +0x04) are guest addresses; the payload itself is the stage object's host pointer
  * at +0x50 (battle_object.h).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Sets extra flag 0x80000000. State 0 derives the per-step vector from the
  * segment's start and target (normalised, vector_normalise, times the step count), the
@@ -1278,7 +1278,7 @@ void vec3_advance_with_endpoint_mode(Vec3AdvanceWithEndpointModeRecord *state, V
  * at +0x28 of it), so its +0x24 word is declared 32 bits instead of a host pointer
  * that would move +0x30 and +0x64.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Does nothing while battle_stage_state flag 0x02000000 is set. State 0 takes registry
  * slot 0's object (battle_descriptor_registry_entry), saves its position (+0x3C), sets the per-frame
@@ -1351,7 +1351,7 @@ void battle_object_glide_task(BattleObjectGlideTaskTaskObject *task)
  * words, +0x04 and +0x2C, and the model's vertex list word, +0x00) keep retail
  * layout (model_data.h), so they are guest addresses read through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 (on a model with a root node) folds the positions of the model's first
  * three nodes, the object's offset and the third node's model centre x and z into
@@ -1445,7 +1445,7 @@ void battle_stage_heading_task(BattleStageHeadingTaskTask *task)
  * of 0x3F read as 0x3F00: the Daccat's Island battle fire drew stretched, flickering
  * rectangles of the whole atlas.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * A missing model sends the task to state 3, which sets task flag 0x40. State 0
  * holds the last cell for the delay, then steps the frame (wrapping at the count),
@@ -1568,7 +1568,7 @@ void battle_effect_quad_step_atlas(BattleEffectQuadStepAtlasTask *task)
  * +0x50 (battle_object.h). The target is read at its retail model-reference
  * offsets, its model word (+0x00) a guest address compared with 0.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * A target without a model sends the task to state 3, which sets task flag 0x40.
  * State 0 advances the angle by the step (wrapping at 360) and sets the target's
@@ -1614,7 +1614,7 @@ void battle_stage_sine_bob_task(BattleStageSineBobTaskTaskObject *task)
  * (battle_object.h). The target is read at its retail model-reference offsets, its
  * model word (+0x00) a guest address compared with 0.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * A target without a model sends the task to state 3, which sets task flag 0x40. In
  * state 0 with mode 1, the target's +0x20 (its position y) moves by the step: up
@@ -1656,7 +1656,7 @@ void battle_stage_step_task(BattleStageStepTaskTaskObject *task) {
  * (battle_object.h). The target is read at its retail model-reference offsets, its
  * model word (+0x00) a guest address compared with 0.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * A target without a model sends the task to state 3, which sets task flag 0x40.
  * State 0 adds (or, with the reverse word set, subtracts) the per-axis steps to the
@@ -1706,7 +1706,7 @@ void battle_stage_rotation_task(BattleStageRotationTaskTaskObject *task) {
  * guest address in the retail model reference, passed to chunk_edit_first_drawable_forward as a host
  * pointer, and its payload is the host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * An object without a model sends the task to state 3, which sets task flag 0x40.
  * State 0 counts up to the payload's limit, then state 1 runs chunk_edit_first_drawable_forward on the
@@ -1747,7 +1747,7 @@ void battle_stage_delayed_motion_task(BattleStageDelayedMotionTaskTaskObject *ta
  * (+0x0C, filled by chunk_edit_measure_vertex_distances and chunk_edit_copy_vertex_positions) holds its distance and point
  * arrays (work +0x20, +0x2C) as guest addresses, freed through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * An object without a model goes to state 3. State 0 counts to the limit, then
  * saves the model's +0x04 word and goes to state 1, which builds the path's
@@ -1814,7 +1814,7 @@ void battle_stage_vector_stream_task(BattleStageVectorStreamTaskState *state) {
  * is a guest address and its flags stay at +0x50. The model keeps retail layout
  * (model_data.h), so the Ninja object's child word (+0x2C) is a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * States 0 and 1 reset the fade and advance. Later frames set up the draw context,
  * mirror the stage flag 0x08000000 and its colour values into the extra, and unless
@@ -1956,7 +1956,7 @@ void battle_stage_draw_faded(BattleStageDrawFadedState *state)
  * instead of a host pointer that would move +0x48..+0x50) and the alpha tree word
  * (+0x4C) is a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * States 0 and 1 reset the fade and advance. Later frames set up the draw context
  * with the extra's colour, mirror the stage flag 0x08000000 and its colour values
@@ -2078,7 +2078,7 @@ done:
  * host pointer there would move +0x1C). The model keeps retail layout
  * (model_data.h), so the Ninja object's child word (+0x2C) is a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * States 0 and 1 reset the fade and advance. Later frames set up the draw context
  * (blended when the object's mode is 2, cleared for the draw and restored after
@@ -2266,7 +2266,7 @@ void battle_stage_draw_collision_faded(E968Task *task)
  * bits instead of a host pointer that would move +0x48..+0x50) and the alpha tree
  * word (+0x4C) is a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * States 0 and 1 reset the fade and advance. Later frames set up the draw context
  * (blended when the object's mode is 2, which is cleared for the draw and restored
@@ -2414,7 +2414,7 @@ void battle_render_mode_from_scene(void) {
  * +0x10. The texture lists (the object's and the caller's) keep retail layout, so
  * their entry words are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Scans the 14 battle tasks (battle_character_tasks) for the first whose model name passes
  * name_is_ma1_or_ma2 ("MA?1"/"MA?2", either case) and copies its texture list's first
@@ -2454,7 +2454,7 @@ done:
  * node (BattleResourceNode, battle_resource.h) whose name (retail +0x0C) is at host
  * +0x10.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Scans the 14 battle tasks (battle_character_tasks) for the first whose model name passes
  * name_is_ma1_or_ma2 ("MA?1"/"MA?2", either case), stores it in *out and returns 1;
@@ -2482,7 +2482,7 @@ int battle_ma_model_find_first(Entry **out) {
  * and sibling links (+0x2C, +0x30) are guest addresses, followed with HOST(); host
  * pointers put them at +0x30 and +0x38. The colour is a packed 32-bit word that
  * battle_model_apply_palette_colour carries in the pointer-typed `value`; its low 32 bits are passed on.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * For an object whose polygon list has a chunk of the mask's kind (chunk_edit_find_next_chunk), writes
@@ -2735,7 +2735,7 @@ s8 battle_active_byte_value_normalised(int index_wide) { s8 index = (s8)index_wi
  * task slots (+0x1E0, +0x1E4) are guest addresses, returned through *out as host
  * pointers; the state is the battle object's host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * For mode 1 or 2 stores the state's first or second child task (+0x1E0, +0x1E4) in
  * *out and returns 1 when it is set; otherwise returns 0.
@@ -2776,7 +2776,7 @@ int battle_character_attachment_task(Outer *obj, void **out, int mode) {
  * child task slots (+0x1E0..+0x1E8) are guest addresses; each child's record is its
  * object's host pointer at +0x50, as is the state.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Sets flag 0x00400000 (+0x28) in the record of each of the state's three child
  * tasks (+0x1E0, +0x1E4, +0x1E8) that is set.
@@ -2826,7 +2826,7 @@ void battle_character_flag_attachment_tasks(SkiesTask *obj) {
  * motion slot, and battle_parse_save_command_name returns the model id battle_model_reference_load_by_id takes as a 32-bit
  * value, which the decomp passes through a pointer.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 takes the owner's variant and colour (applying the colour to the model,
  * battle_model_apply_palette_colour), allocates the 0x40-byte controller and binds it to the owner's
@@ -3011,7 +3011,7 @@ void battle_attachment_model_task(Task *task) {
  * keeps retail layout, so its attachment task slots (+0x1E0, +0x1E4) are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * For selector 1 or 2 stores the slot-0 payload of the owner state's first or
  * second attachment task (+0x1E0, +0x1E4) in *output and returns 1 when that task

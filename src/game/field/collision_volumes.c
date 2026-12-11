@@ -1044,7 +1044,7 @@ void volume_push_out(Vec3 *out, void *left, void *right)
  * with HOST(). The input's and the capsule's words, which the decomp declares
  * `void *` but only copies, are the capsule's end points and radius (collision_shape_to_world
  * reads them as floats; camera_state_init's template is seven floats), so they are u32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Allocates the 0x94-byte object, points its transform words at its vectors
@@ -1102,7 +1102,7 @@ CollisionListNewCapsuleObject *collision_list_new_capsule(CollisionListNewCapsul
  * layout, so the header's position, scale and rotation words (+0x18/+0x1C/+0x20) are
  * guest addresses of the object's own vectors (guest.h), stored with GUEST() and read
  * with HOST().
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Allocates the 0x7C-byte object, points its transform words at its vectors
@@ -1160,7 +1160,7 @@ CollisionListNewSphereObject *collision_list_new_sphere(CollisionListNewSphereIn
  * guest addresses of the object's own vectors (guest.h), stored with GUEST() and read
  * with HOST(). The decomp's 8-byte pointers there moved every later field and wrote
  * past the block on the host.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Allocates and clears the 0x11C-byte object, points its transform words at its
@@ -1480,7 +1480,7 @@ void collision_list_update_world(CollisionListUpdateWorldResource *resource)
  * Departure from the decomp: the head and tail (collision_volume_list, collision_volume_list_tail) are pointers, 8 bytes on the host
  * (config/retail_data.json); the decomp declares them u32 here, which would clear
  * only their low halves.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Clears the tail, the head and the count.
@@ -1673,7 +1673,7 @@ void collision_sorted_node_insert(CollisionSortedNodeInsertRouteResourceNode* no
  * field_ship_push_out_volumes and field_player_volume_push read the matched volumes at +0x10 and +0x1C, so those
  * two words hold the volumes' guest addresses (guest.h), stored with GUEST(), and
  * the copied +0x10 words are u32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Publishes both lists' +0x10 words and the current volume pair in the match

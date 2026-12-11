@@ -571,10 +571,10 @@ extern u8 lbl_8030A6D4[];
 extern u32 lbl_803472F4;
 extern void *lbl_80347394;
 
-extern void battle_match_dispatch_list_nodes(SkiesTask *object, s16 x, s16 y, void *field_0C, void *field_180);
+extern void battle_match_dispatch_list_nodes(SkiesTask *object, int x, int y, void *field_0C, void *field_180);
 extern int battle_match_list_predicate(void *, int, int, int, int, int, void *);
 extern void battle_match_dispatch_entries_temporary(BattleCommandSetPauseExTaskObject *object, s16 action, s16 slot, s32 kind, s32 mode, void *arg);
-extern void battle_characters_set_fade_near_eye(u8, int);
+extern void battle_characters_set_fade_near_eye(int, int);
 extern void battle_characters_unfade_all(int);
 extern void battle_character_unfade(int, int);
 extern f32 battle_camera_nearest_candidate_radius(Fn8005174CVec3 *position, s16 index, Fn8005174CVec3 *object_position, s8 *result);
@@ -592,9 +592,10 @@ extern int battle_character_exists(int value);
 extern void battle_grid9_clear_value(u8 index);
 extern void battle_character_finish_history_entry(BattleCommandAreaEffectTaskState *state);
 extern void battle_character_last_node_position(void *, Fn8005174CVec3 *);
-extern void battle_character_scaled_position(Fn8005174CVec3 *, int, f32, f32);
+/* skies: the definition's unused `source` pointer is passed (0), so the floats reach the registers Windows x64 reads them from (the development notes, "Windows x64 numbers argument registers by position") */
+extern void battle_character_scaled_position(Fn8005174CVec3 *, int, void *, f32, f32);
 extern s16 battle_selection_pair_resolved(s16 *, s16 *);
-extern u8 battle_grid_collect_rectangle(SkiesTask *object, s16 *values, s8 x, s8 y, s32 zero, s8 enabled);
+extern u8 battle_grid_collect_rectangle(SkiesTask *object, s16 *values, s8 x, s8 y, void *origin, s8 enabled);
 extern void *battle_character_record_history_value(void *arg0);
 extern BattleCameraChooseOrbitSpeedOwner *battle_character_resolve_partner(BattleCameraChooseOrbitSpeedOwner *owner);
 extern void battle_object_local_to_world(void *arg0, void *arg1, void *arg2);
@@ -642,7 +643,7 @@ extern void arena_free_list0_clone(void *);
 extern void *arena_allocate_tracked(s32 size);
 extern int capture_find_or_setup_texture(int value);
 extern int game_rand(void);
-extern void curve_cubic_bezier(Fn8005174CVec3 *, Fn8005174CVec3 *, int, f32);
+extern void curve_cubic_bezier(f32, Fn8005174CVec3 *, Fn8005174CVec3 *, int);
 extern float angle_sine_16bit(int);
 extern void render_matrix_invert(Matrix *);
 extern void render_texture_select_list(void *resource);
@@ -681,7 +682,7 @@ void battle_command_offset_move_task(u8 *arg0);
  * (+0x178, the resource entry's payload or a copy) are guest addresses. The owner's
  * battle object state is its host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * See the comment above the function.
  */
@@ -867,7 +868,7 @@ void battle_command_system_camera_task(Task *task) {
  * The actors' battle objects keep retail offsets below +0x4C and their states at
  * host +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Tries twelve orbit speeds from the body's current one in lbl_80348760 steps,
  * placing the camera for each (orbit around the two points, bob by the angle, floor
@@ -935,7 +936,7 @@ void battle_camera_choose_orbit_speed(BattleCameraChooseOrbitSpeedBody *body)
  * decomp's view put host pointers that moved the params past the body. The actors'
  * battle object states are their host pointers at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * By the action's mode (+0x22 of the params): collects the actor (modes 0, 1) or
  * its targets (battle_area_query_lanes, modes 4, 5) and their bounds (battle_camera_farthest_pair_of_candidates,
@@ -1166,7 +1167,7 @@ f32 battle_camera_farthest_pair_of_candidates(SkiesTask *object, s8 *indices,
  * that grew the body to 0x188; it is published whole into the camera globals at
  * +0x88, which keep the retail 0x17C body there.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Refreshes the owner's partner (battle_character_resolve_partner). From the action's start frame takes
  * the primary camera (battle_camera_install_body), sets the swing centre and radius (battle_camera_extent_selector_1
@@ -1230,7 +1231,7 @@ void battle_camera_action_swing_around_point(BattleCameraBody *object) {
  * object's state is the host pointer at +0x50 (battle_object.h), where the decomp
  * reads raw retail +0x24 and +0x4C.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * Phase 0, from the action's start frame, takes the primary camera (battle_camera_install_body),
  * reads the current view and the actor's camera point (battle_character_scaled_position, battle_character_last_node_position).
@@ -1260,7 +1261,7 @@ void battle_camera_action_swing_to_actor_point(u8 *object) {
         battle_vector_copy((Fn8005174CVec3 *)(object + 0x20), (Fn8005174CVec3 *)(object + 0x8C));
         battle_vector_copy((Fn8005174CVec3 *)(object + 0x20), (Fn8005174CVec3 *)(object + 0x114));
         battle_character_scaled_position((Fn8005174CVec3 *)(object + 0x98),
-                    *(signed char *)BATTLE_OBJECT_STATE(((SkiesTask *)context)->slots[0]),
+                    *(signed char *)BATTLE_OBJECT_STATE(((SkiesTask *)context)->slots[0]), 0,
                     0.0f, 0.0f);
         battle_character_last_node_position(context, (Fn8005174CVec3 *)(object + 0x100));
 
@@ -1312,10 +1313,10 @@ void battle_camera_action_swing_to_actor_point(u8 *object) {
 
     case 1:
         if (*(s16 *)(object + 0x10C) != 0) {
-            curve_cubic_bezier((Fn8005174CVec3 *)(object + 0x144), (Fn8005174CVec3 *)(object + 0x38), 0,
-                        *(f32 *)(object + 0xD8));
-            curve_cubic_bezier((Fn8005174CVec3 *)(object + 0x114), (Fn8005174CVec3 *)(object + 0x20), 0,
-                        *(f32 *)(object + 0xD8));
+            curve_cubic_bezier(*(f32 *)(object + 0xD8), (Fn8005174CVec3 *)(object + 0x144), (Fn8005174CVec3 *)(object + 0x38),
+                        0);
+            curve_cubic_bezier(*(f32 *)(object + 0xD8), (Fn8005174CVec3 *)(object + 0x114), (Fn8005174CVec3 *)(object + 0x20),
+                        0);
             *(f32 *)(object + 0xD8) += 0.06666667f;
             *(s16 *)(object + 0x10C) -= 1;
             goto state_one_finish;
@@ -1352,7 +1353,7 @@ void battle_camera_action_swing_to_actor_point(u8 *object) {
         battle_status_window_reset_forward();
         if (*(s16 *)(object + 0x10C) != 0) {
             battle_character_scaled_position((Fn8005174CVec3 *)(object + 0x20),
-                        *(signed char *)BATTLE_OBJECT_STATE(((SkiesTask *)context)->slots[0]),
+                        *(signed char *)BATTLE_OBJECT_STATE(((SkiesTask *)context)->slots[0]), 0,
                         *(f32 *)(object + 0xD8), 0.0f);
             battle_character_last_node_position(context, (Fn8005174CVec3 *)(object + 0x38));
             direction_angles_from_a_to_b((Fn8005174CVec3 *)(object + 0x2C), (Fn8005174CVec3 *)(object + 0x38),
@@ -1365,7 +1366,7 @@ void battle_camera_action_swing_to_actor_point(u8 *object) {
 
     case 3:
         battle_character_scaled_position((Fn8005174CVec3 *)(object + 0x20),
-                    *(signed char *)BATTLE_OBJECT_STATE(((SkiesTask *)context)->slots[0]),
+                    *(signed char *)BATTLE_OBJECT_STATE(((SkiesTask *)context)->slots[0]), 0,
                     *(f32 *)(object + 0xD8), 0.0f);
         battle_character_last_node_position(context, (Fn8005174CVec3 *)(object + 0x38));
         direction_angles_from_a_to_b((Fn8005174CVec3 *)(object + 0x2C), (Fn8005174CVec3 *)(object + 0x38),
@@ -1394,7 +1395,7 @@ dispatch_end:
  * to the match call battle_match_list_predicate as a host pointer (its last parameter is a pointer
  * on the host).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Treats a type-4 actor whose match list has entry 42/3 (battle_match_list_predicate) as special.
  * Phase 0, from the action's start frame, takes the primary camera (battle_camera_install_body,
@@ -1445,7 +1446,7 @@ void battle_camera_action_glide_to_target(BattleCameraBody *body) {
         battle_camera_choose_orbit_speed(body);
         battle_vector_copy(&body->vector_38, &body->vector_100);
         object = OWNER(body);
-        battle_character_scaled_position(&body->vector_20, object->inner->actor->id, 0.0f,
+        battle_character_scaled_position(&body->vector_20, object->inner->actor->id, 0, 0.0f,
                     0.0f);
         battle_character_last_node_position(object, &body->vector_38);
         if (ACTION(body)->duration) {
@@ -1463,17 +1464,17 @@ void battle_camera_action_glide_to_target(BattleCameraBody *body) {
         }
         direction_angles_from_a_to_b(&body->vector_2C, &body->vector_38, &body->vector_20);
         body->countdown_10C = ACTION(body)->wait;
-        ((void (*)(s8, int))battle_characters_set_fade_near_eye)(actor->id, -1);
+        ((void (*)(int, int))battle_characters_set_fade_near_eye)(actor->id, -1);
         body->phase = 1;
     case 1:
         if (body->countdown_10C) {
             body->countdown_10C--;
-            ((void (*)(s8, int))battle_characters_set_fade_near_eye)(actor->id, -1);
+            ((void (*)(int, int))battle_characters_set_fade_near_eye)(actor->id, -1);
             battle_character_unfade(actor->id, 0);
             battle_status_window_show_or_hide_gated(actor->id, 0);
         } else {
             body->countdown_10C = ACTION(body)->duration;
-            ((void (*)(s8, int))battle_characters_set_fade_near_eye)(actor->id, actor->other.raw);
+            ((void (*)(int, int))battle_characters_set_fade_near_eye)(actor->id, actor->other.raw);
             battle_character_unfade(actor->id, 0);
             battle_character_unfade(actor->other.kind, 0);
             body->phase = 2;
@@ -1484,7 +1485,7 @@ void battle_camera_action_glide_to_target(BattleCameraBody *body) {
         break;
     case 2:
         if (body->countdown_10C) {
-            ((void (*)(s8, int))battle_characters_set_fade_near_eye)(actor->id, actor->other.raw);
+            ((void (*)(int, int))battle_characters_set_fade_near_eye)(actor->id, actor->other.raw);
             battle_character_unfade(actor->id, 0);
             battle_character_unfade(actor->other.kind, 1);
             battle_vector_add(&body->vector_A4, &body->vector_20);
@@ -1492,7 +1493,7 @@ void battle_camera_action_glide_to_target(BattleCameraBody *body) {
             direction_angles_from_a_to_b(&body->vector_2C, &body->vector_38, &body->vector_20);
             body->countdown_10C--;
         } else {
-            ((void (*)(s8, int))battle_characters_set_fade_near_eye)(actor->id, actor->other.raw);
+            ((void (*)(int, int))battle_characters_set_fade_near_eye)(actor->id, actor->other.raw);
             battle_character_unfade(actor->id, 0);
             battle_character_unfade(actor->other.kind, 1);
             if (!(ACTION(body)->flags & 0x10000000) && special_type(actor->type))
@@ -1517,7 +1518,7 @@ void battle_camera_action_glide_to_target(BattleCameraBody *body) {
  * that moved every later field. The actors' battle objects keep retail offsets
  * below +0x4C and their states at host +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Ends (state 3) when either actor of the pair leaves (battle_character_exists). From the
  * action's start frame records the pair, takes the primary camera with a random
@@ -1554,7 +1555,7 @@ void battle_camera_action_frame_pair_side(BattleCameraActionFramePairSideObject 
             object->second_175.raw = data->secondary_04_unsigned;
             battle_camera_install_body(1, object);
             object->random_D8 = 90.0f * (f32)(game_rand() % 4) + 45.0f;
-            ((void (*)(u8, u8))battle_characters_set_fade_near_eye)(data->slot_unsigned, data->secondary_04_unsigned);
+            ((void (*)(int, int))battle_characters_set_fade_near_eye)(data->slot_unsigned, data->secondary_04_unsigned);
             if ((((BattleCameraActionFramePairSideOtherState *)HOST(object->state_178))->flags_10 & 0x10000000U) == 0) {
                 ((void (*)(u8, int))battle_status_window_set_step_gated)((u8)object->first_174.raw, 1);
                 ((void (*)(u8, int))battle_status_window_show_or_hide_gated)((u8)object->first_174.raw, 1);
@@ -1632,7 +1633,7 @@ void battle_camera_action_frame_pair_side(BattleCameraActionFramePairSideObject 
 
     case 3:
         battle_characters_unfade_all(0);
-        ((void (*)(u8, u8))battle_characters_set_fade_near_eye)(data->slot_unsigned, data->secondary_04_unsigned);
+        ((void (*)(int, int))battle_characters_set_fade_near_eye)(data->slot_unsigned, data->secondary_04_unsigned);
         break;
     }
 }
@@ -1647,7 +1648,7 @@ void battle_camera_action_frame_pair_side(BattleCameraActionFramePairSideObject 
  * that moved every later field. The actors' battle object states are their host
  * pointers at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Ends (state 3) when either actor of the pair leaves (battle_character_exists). From the
  * action's start frame records the pair, takes the primary camera and computes the
@@ -1715,7 +1716,7 @@ void battle_camera_action_orbit_then_cut(BattleCameraBody *object) {
             goto state1_setup;
         } else {
             SkiesTask *source = ((SkiesTask *)HOST(object->owner));
-            battle_character_scaled_position(&object->vector_20, ((BattleCameraActionOrbitThenCutSourceOwner *)TASK_SLOT0(source))->state_4C->first_00,
+            battle_character_scaled_position(&object->vector_20, ((BattleCameraActionOrbitThenCutSourceOwner *)TASK_SLOT0(source))->state_4C->first_00, 0,
                         0.0f, 0.0f);
             battle_character_last_node_position(source, &object->vector_38);
             if (((BattleCameraActionOrbitThenCutState *)HOST(object->action))->field_20 != 0) {
@@ -1736,18 +1737,18 @@ void battle_camera_action_orbit_then_cut(BattleCameraBody *object) {
         }
 
     state1_setup:
-        ((void (*)(s8, s8))battle_characters_set_fade_near_eye)(source_state->first_00, -1);
+        ((void (*)(int, int))battle_characters_set_fade_near_eye)(source_state->first_00, -1);
         object->phase = 1;
     case 1:
         if (object->countdown_10C != 0) {
             object->countdown_10C--;
-            ((void (*)(s8, s8))battle_characters_set_fade_near_eye)(source_state->first_00, -1);
+            ((void (*)(int, int))battle_characters_set_fade_near_eye)(source_state->first_00, -1);
             battle_character_unfade(source_state->first_00, 0);
             battle_status_window_show_or_hide_gated(source_state->first_00, 0);
             goto function_end;
         }
         object->countdown_10C = ((BattleCameraActionOrbitThenCutState *)HOST(object->action))->field_20;
-        ((void (*)(s8, s8))battle_characters_set_fade_near_eye)(source_state->first_00, source_state->second_04);
+        ((void (*)(int, int))battle_characters_set_fade_near_eye)(source_state->first_00, source_state->second_04);
         battle_character_unfade(source_state->first_00, 0);
         battle_character_unfade(source_state->second_04, 0);
         object->phase = 2;
@@ -1756,13 +1757,13 @@ void battle_camera_action_orbit_then_cut(BattleCameraBody *object) {
         goto function_end;
     case 2:
         if (object->countdown_10C != 0) {
-            ((void (*)(s8, s8))battle_characters_set_fade_near_eye)(source_state->first_00, source_state->second_04);
+            ((void (*)(int, int))battle_characters_set_fade_near_eye)(source_state->first_00, source_state->second_04);
             battle_vector_add(&object->vector_A4.x, &object->vector_20);
             battle_vector_add(&object->vector_B0.x, &object->vector_38);
             direction_angles_from_a_to_b(&object->vector_2C, &object->vector_38, &object->vector_20);
             object->countdown_10C--;
         } else {
-            ((void (*)(s8, s8))battle_characters_set_fade_near_eye)(source_state->first_00, source_state->second_04);
+            ((void (*)(int, int))battle_characters_set_fade_near_eye)(source_state->first_00, source_state->second_04);
             battle_status_window_show_or_hide_gated(source_state->second_04, 1);
         }
         goto state2_done;
@@ -1791,7 +1792,7 @@ function_end:;
  * u16_scale_to_float_wrapped is declared with the u16 its definition takes, so the angle is
  * truncated as retail's callee did (the host callee does not narrow it).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Without a distinct partner picks mode 10 or 15 at random. Mode 0, from the
  * action's start frame, takes the primary camera and moves its target from the
@@ -1841,7 +1842,7 @@ void battle_camera_action_track_to_partner(BattleCameraBody *work)
         value += 180.0f;
         work->value_E4 = u16_scale_to_float_wrapped(((BattleCameraActionTrackToPartnerRoot *)HOST(work->owner))->inner_24->angle_2C);
         work->value_D8 = value - work->value_E4;
-        battle_character_scaled_position(&work->vector_20, resource->kind_00,
+        battle_character_scaled_position(&work->vector_20, resource->kind_00, 0,
                     work->value_D8, 0.0f);
         work->vector_20.y += battle_camera_height_offset(work);
         work->phase = 1;
@@ -1860,7 +1861,7 @@ void battle_camera_action_track_to_partner(BattleCameraBody *work)
                                (Fn8005174CVec3 *)&work->vector_B0.x)) {
             work->phase = 2;
         }
-        battle_character_scaled_position(&work->vector_20, resource->kind_00,
+        battle_character_scaled_position(&work->vector_20, resource->kind_00, 0,
                     work->value_D8, 0.0f);
         work->vector_20.y += battle_camera_height_offset(work);
         direction_angles_from_a_to_b((s32 *)&work->vector_2C, &work->vector_38,
@@ -1883,7 +1884,7 @@ void battle_camera_action_track_to_partner(BattleCameraBody *work)
         value += 180.0f;
         work->value_E4 = u16_scale_to_float_wrapped(((BattleCameraActionTrackToPartnerRoot *)HOST(work->owner))->inner_24->angle_2C);
         work->value_D8 = value - work->value_E4;
-        battle_character_scaled_position(&work->vector_20, resource->kind_00,
+        battle_character_scaled_position(&work->vector_20, resource->kind_00, 0,
                     work->value_D8, 0.0f);
         work->vector_20.y += battle_camera_height_offset(work);
         direction_angles_from_a_to_b((s32 *)&work->vector_2C, &work->vector_38,
@@ -1897,7 +1898,7 @@ void battle_camera_action_track_to_partner(BattleCameraBody *work)
         work->phase = 11;
     case 11:
         battle_character_scaled_position(&work->vector_20,
-                    root->inner_24->resource_4C->kind_00,
+                    root->inner_24->resource_4C->kind_00, 0,
                     0.0f, 0.0f);
         battle_character_last_node_position(root, &work->vector_38);
         direction_angles_from_a_to_b((s32 *)&work->vector_2C, &work->vector_38,
@@ -1918,7 +1919,7 @@ void battle_camera_action_track_to_partner(BattleCameraBody *work)
  * that moved every later field. The actors' battle objects keep retail offsets
  * below +0x4C and their states at host +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Picks the owner or its partner (battle_character_resolve_partner) by the action's kind and flag
  * 0x40000000. From the action's start frame takes the primary camera (battle_camera_install_body),
@@ -1967,7 +1968,7 @@ void battle_camera_action_look_at(BattleCameraBody *object) {
 
         battle_camera_install_body(1, object);
         object->value_D8 = 0.0f;
-        battle_character_scaled_position(&object->vector_20, source_state->slot,
+        battle_character_scaled_position(&object->vector_20, source_state->slot, 0,
                     object->value_D8, scale);
         object->vector_20.y += ((State *)HOST(object->action))->value_14;
 
@@ -1982,16 +1983,16 @@ void battle_camera_action_look_at(BattleCameraBody *object) {
 
         direction_angles_from_a_to_b(&object->vector_2C, &object->vector_38,
                     &object->vector_20);
-        ((void (*)(s8, s32))battle_characters_set_fade_near_eye)(source_state->slot, -1);
+        ((void (*)(int, s32))battle_characters_set_fade_near_eye)(source_state->slot, -1);
         if (!(((State *)HOST(object->action))->flags_10 & 0x10000000)) {
             battle_status_window_reset_forward();
         }
         object->phase = 1;
         /* fall through */
     case 1:
-        ((void (*)(s8, s32))battle_characters_set_fade_near_eye)(source_state->slot, -1);
+        ((void (*)(int, s32))battle_characters_set_fade_near_eye)(source_state->slot, -1);
         if (((State *)HOST(object->action))->flags_10 & 0x20000000) {
-            battle_character_scaled_position(&object->vector_20, source_state->slot,
+            battle_character_scaled_position(&object->vector_20, source_state->slot, 0,
                         object->value_D8, scale);
             object->vector_20.y += ((State *)HOST(object->action))->value_14;
             if (((State *)HOST(object->action))->flags_10 & 0x08000000) {
@@ -2030,7 +2031,7 @@ void battle_camera_action_look_at(BattleCameraBody *object) {
  * retail bytes) keep the retail body at +0x88 and their tail at +0x204. The actors'
  * battle object states are their host pointers at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Picks the owner or its partner (flag 0x40000000, battle_character_resolve_partner). From the action's
  * start frame resumes the orbit angle of the body saved in the camera globals when
@@ -2089,19 +2090,19 @@ void battle_camera_action_orbit_resume(BattleCameraBody *object)
         }
         battle_camera_install_body(1, object);
         object->kind_174 = source_state->slot;
-        battle_character_scaled_position(&object->vector_20, ((BattleObject *)TASK_SLOT0(source))->state->slot, object->value_D8, 0.0f);
+        battle_character_scaled_position(&object->vector_20, ((BattleObject *)TASK_SLOT0(source))->state->slot, 0, object->value_D8, 0.0f);
         battle_character_last_node_position(source, &object->vector_38);
         direction_angles_from_a_to_b(&object->vector_2C, &object->vector_38, &object->vector_20);
-        ((void (*)(s8, s32))battle_characters_set_fade_near_eye)(source_state->slot, -1);
+        ((void (*)(int, s32))battle_characters_set_fade_near_eye)(source_state->slot, -1);
         if (!(((BattleCameraActionOrbitResumeState *)HOST(object->action))->flags_10 & 0x10000000)) {
             battle_status_window_reset_forward();
         }
         object->phase = 1;
         /* fall through */
     case 1:
-        ((void (*)(s8, s32))battle_characters_set_fade_near_eye)(source_state->slot, -1);
+        ((void (*)(int, s32))battle_characters_set_fade_near_eye)(source_state->slot, -1);
         if (((BattleCameraActionOrbitResumeState *)HOST(object->action))->flags_10 & 0x20000000) {
-            battle_character_scaled_position(&object->vector_20, ((BattleObject *)TASK_SLOT0(source))->state->slot, object->value_D8, 0.0f);
+            battle_character_scaled_position(&object->vector_20, ((BattleObject *)TASK_SLOT0(source))->state->slot, 0, object->value_D8, 0.0f);
             battle_character_last_node_position(source, &object->vector_38);
             if (((BattleCameraActionOrbitResumeState *)HOST(object->action))->flags_10 & 0x02000000) {
                 object->value_D8 += ((BattleCameraActionOrbitResumeState *)HOST(object->action))->value_14;
@@ -2143,7 +2144,7 @@ void battle_camera_action_orbit_resume(BattleCameraBody *object)
  * pointers at +0x78 and +0x180, past the allocation. The actor's battle object
  * state is its host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Unless the actor's state has flag 0x100000 of +0xEC, picks the camera mode from
  * its type (2 with a frame count from the distance to its target over its speed,
@@ -2269,7 +2270,7 @@ void battle_camera_action_start_task(s32 index, int force_wide)
  * decomp's view put a host pointer at host +0x78. The actors' battle objects keep
  * retail offsets below +0x4C and their states at host +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Takes the owner's pair (+0x00/+0x04 of its state) and their positions at their
  * heights (+0x15C; the origin when the pair is one actor); when the first stands
@@ -2330,7 +2331,7 @@ f32 battle_camera_height_offset(BattleCameraHeightOffsetTask *task)
  * converted with HOST() for battle_match_dispatch_list_nodes. The payload's host view (actor +0x18, params
  * +0x28) is what its creator battle_command_rangehit_start allocates; the tasks' slot 0 (task.h) and the
  * battle state at host +0x50 (decision 0010) are where the decomp's views put them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * State 0 holds the actor (flags 0x80000/0x40000) and collects the actors in the
@@ -2457,7 +2458,7 @@ advance_done:
  * +0x28 (task.h), its state is the host pointer at +0x50, and its handle (+0x10) is a
  * host registry node whose name is at host +0x10 (battle_resource.h).
  * porting rules: "Assembly-owned replacement boundaries" (battle_command_charashadow_task); "ABI and data
- * assumptions to preserve now" (see docs/override-changes.md); Decision 0008; Decision
+ * assumptions to preserve now"; Decision 0008; Decision
  * 0009 (task header); Decision 0010.
  *
  * When the actor's state has flag 0x400000 at +0xEC but not 0x80000 at +0x50, the
@@ -2697,7 +2698,7 @@ void battle_command_charashadow_task(BattleCommandCharashadowTaskTask *task)
  * registry node whose resource entry table (retail +0x30) is at host +0x38, and its
  * state is the host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 ends at once when the params list no frames; otherwise it takes the last
  * listed frame as the end, resolves the actor (battle_character_resolve_partner on the source) and its
@@ -2782,7 +2783,7 @@ void battle_command_set_pause_ex_task(BattleCommandSetPauseExTaskTask *task) {
  * registry node, whose resource entry table (retail +0x30) is at host +0x38
  * (battle_resource.h), and its state stays the host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * State 0 finds the last scheduled frame in the config (killing the task when there
  * is none), resolves the actor task (battle_character_resolve_partner) and its battle state. State 1
@@ -2867,7 +2868,7 @@ void battle_command_set_pause_task(BattleCommandSetPauseExTaskTask *task) {
  * decomp's view put host pointers at +0x08 and +0x18, past the allocation. The
  * target's battle object state is its host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Holds the target (flag 0x40000 of its +0xEC) while its slot stays live
  * (battle_character_id_exists). At the params' start frame starts breaking it apart (flags
@@ -3033,7 +3034,7 @@ int capture_texture_setup_retry(void) {
  * to this unit and its creator battle_command_offset_move_start, which allocates its 0x28-byte host view:
  * frame +0x00, target actor +0x08, saved position +0x10, params +0x20 (retail +0x00,
  * +0x04, +0x08, +0x14). The params and the state keep their retail offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * See the comment above the function.

@@ -1,7 +1,7 @@
 /*
  * Override for src/matching/fn_80285E48.c (MusyX reverb stereo crosstalk), whole-
  * function asm, written from its C reference.
- * porting rules: "Assembly-owned replacement boundaries" (see docs/override-changes.md).
+ * porting rules: "Assembly-owned replacement boundaries".
  *
  * Mixes the 160 left and right samples in place: left = L * direct + R * cross, and
  * right = L * (cross * 0.6) + R * (direct * 0.6), the right-only 0.6 being retail's.

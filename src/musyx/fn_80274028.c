@@ -1,7 +1,7 @@
 #include "musyx_synth_voice_full_types.h"
 
 extern MusyxU16 fn_802832CC(void);
-extern MusyxU32 fn_802836C8(MusyxU8 voice);
+extern MusyxU32 fn_802836C8(int voice);
 
 void fn_80274028(MusyxSynthVoice *voice, MusyxStep *step)
 {

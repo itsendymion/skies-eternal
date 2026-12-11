@@ -37,9 +37,9 @@ static const char usage[] =
     "                  [--easy-battles | --invincible | --invincible-from <frame> | --easy-until <frame> | --sparring-from <frame> | --sturdy-from <frame>] [--retail-card-pacing] [--trace-seeds <file>] [--trace-area <file>]\n"
     "                  [--trace-coverage <file>] [--trace-fn <names> [--trace-fn-log <file>] [--trace-fn-frames <a-b>]\n"
     "                  [--trace-fn-bytes <n>] [--trace-fn-max <n>]] [--knock-out <name[=value],...>]\n"
-    "                  [--trace-2d <file>] [--trace-2d-callers <file>] [--legacy-title-logo] [--title-logo-scale <f>] [--cel-shade[=lines|bands]] [--bloom[=subtle|dreamy]]\n"
+    "                  [--trace-2d <file>] [--trace-2d-callers <file>] [--legacy-title-logo] [--title-logo-scale <f>] [--cel-shade[=lines|bands]] [--bloom[=subtle|dreamy]] [--psx[=steady|geometry|screen]] [--valkyria]\n"
     "                  [--real-clouds] [--god-rays[=sun|storm|light]]\n"
-    "                  [--bump-map[=subtle|strong|shiny,...]] [--textures <dir> [--no-texture-mips]] [--day-night[=<minutes>]] [--fps <n> | --fps-lead <n>] [--merge-draws] [--widescreen [--hud-aspect <w:h>]] [--window-size <w>x<h>]\n"
+    "                  [--bump-map[=subtle|strong|shiny,...]] [--textures <dir> [--no-texture-mips]] [--day-night[=<minutes>]] [--fps <n> | --fps-lead <n>] [--merge-draws] [--widescreen [--hud-aspect <w:h>]] [--window-size <w>x<h>] [--fullscreen | --windowed]\n"
     "                  [--lip-sync <dir>] [--live-battles] [--scripts <dir> | --no-scripts] [--check-scripts]\n"
     "                  [--extract-scripts <dir>] [--verify-scripts <dir>]\n"
     "                  [--tables <dir>] [--extract-tables <dir>] [--verify-tables <dir>]\n"
@@ -154,6 +154,9 @@ static const char usage[] =
     "--bloom adds a glow the console never had round the 3D scene's bright, colourful\n"
     "parts: Moon Stones, spells, lamps, fire (=dreamy: a lower threshold and a wider,\n"
     "stronger glow). Menus and text never glow (docs/bloom.md).\n\n"
+    "--valkyria repaints the 3D scene as a coloured sketch on paper, after Valkyria\n"
+    "Chronicles: soft painted colour, pencil outlines, hatching in the shadows and a\n"
+    "border of bare paper (a prototype painterly mode; docs/valkyria.md).\n\n"
     "--real-clouds draws raymarched 3D clouds in place of the painted sky and the world\n"
     "map's sea of cloud, fixed in the world and lit by the god rays' sun (a prototype;\n"
     "docs/real-clouds.md).\n\n"
@@ -190,6 +193,8 @@ static const char usage[] =
     "panels at the sides of a centred area of that shape in a wider window (default 21:9,\n"
     "so a 32:9 screen keeps them in its middle 21:9; full: any window's edges; 4:3 keeps\n"
     "them all centred).\n\n"
+    "--fullscreen starts full screen, borderless at the display's resolution; --windowed\n"
+    "starts in a window, on a Steam Deck too. F11 swaps between them during play.\n\n"
     "--lip-sync <dir> moves a speaker's mouth while their line types out in the dialog\n"
     "box, which the console never did, using the open-mouth faces painted into <dir> by\n"
     "tools/textures/mouths.py. A face with no art there stays still (docs/lip-sync.md).\n\n"
@@ -239,9 +244,8 @@ static const char usage[] =
     "--files comes last, so it wins (docs/modding/files.md).";
 
 static const char font_missing[] =
-    "Skies Eternal needs the GameCube's Western system font, which is in the console's "
-    "IPL ROM rather than on the disc. Dump it as Dolphin does (font_western.bin) and "
-    "pass it with --font <path>, or put it in the folder you start the game from.";
+    "Skies Eternal could not load the GameCube system font, not even the one built into "
+    "the game. This build looks damaged: download it again. The log has details.";
 
 static void log_callback(AuroraLogLevel level, const char *module, const char *message, unsigned int len) {
     const char *name = "INFO";
@@ -328,6 +332,9 @@ static const char *argument(int argc, char *argv[], const char *name) {
 int main(int argc, char *argv[]) {
     /* Windows, started with a double-click: the log goes to a file (docs/windows.md). */
     skies_log_to_file_without_console();
+    /* Windows: a hard crash or abort logs its stack (src/host/crash_report.c). */
+    skies_crash_reports_install();
+    skies_divide_by_zero_install(); /* x86-64: a division by zero gives the GameCube's result */
     skies_restart_configure(argc, argv);
     /* No --disc (a double-click, or Android, which has no command line) or --launcher:
      * the launcher opens in the game's window and makes the command line the rest of main
@@ -373,9 +380,16 @@ int main(int argc, char *argv[]) {
          * navigation bars (SDL's immersive mode): a window leaves them showing and is
          * 1920x970 on the Odin 2 (docs/android.md). On a Steam Deck the window is the
          * screen's 1280x800 instead of 1280x720 scaled into it (docs/steam-deck.md). */
-        .startFullscreen = skies_handheld() != 0,
+        /* --fullscreen and --windowed decide it otherwise (the launcher's "Window or full
+         * screen"); F11 switches during play (src/host/vi.c). */
+        .startFullscreen = flag(argc, argv, "--fullscreen") || (skies_handheld() != 0 && !flag(argc, argv, "--windowed")),
         .windowWidth = window_width,
         .windowHeight = window_height,
+        /* The system places the window (aurora takes a negative position as SDL's
+         * "undefined"). Left at 0,0, the window's client area started at the screen's
+         * corner and Windows put its title bar above the screen. */
+        .windowPosX = -1,
+        .windowPosY = -1,
         /* The launcher's typefaces join ImGui's default font (launcher.cpp). */
         .imGuiInitCallback = launcher ? &skies_launcher_imgui_init : NULL,
     };
@@ -383,6 +397,9 @@ int main(int argc, char *argv[]) {
         int chosen_argc = 0;
         char **chosen_argv = NULL;
         aurora_initialize(argc, argv, &config);
+        if (window_size == NULL) {
+            skies_window_fit_display();
+        }
         if (!skies_launcher_run(argc, argv, &chosen_argc, &chosen_argv)) {
             aurora_shutdown();
             return 0; /* Stay ashore */
@@ -619,6 +636,17 @@ int main(int argc, char *argv[]) {
                !skies_bloom_configure(argument(argc, argv, "--bloom"))) {
         return fail(usage);
     }
+    if (flag(argc, argv, "--psx")) {
+        skies_psx_configure(NULL);
+    } else if (argument(argc, argv, "--psx") != NULL && !skies_psx_configure(argument(argc, argv, "--psx"))) {
+        return fail(usage);
+    }
+    if (flag(argc, argv, "--valkyria")) {
+        skies_painterly_configure(NULL);
+    } else if (argument(argc, argv, "--valkyria") != NULL &&
+               !skies_painterly_configure(argument(argc, argv, "--valkyria"))) {
+        return fail(usage);
+    }
     if (flag(argc, argv, "--real-clouds")) {
         skies_real_clouds_configure(NULL);
     } else if (argument(argc, argv, "--real-clouds") != NULL &&
@@ -689,6 +717,9 @@ int main(int argc, char *argv[]) {
     }
     if (!launcher) {
         aurora_initialize(argc, argv, &config);
+        if (window_size == NULL) {
+            skies_window_fit_display(); /* a scaled 1280x960 can be taller than the screen */
+        }
     }
     skies_frame_rate_fit_display(); /* now that the window is on a display */
     if (flag(argc, argv, "--no-texture-mips")) {
@@ -709,10 +740,30 @@ int main(int argc, char *argv[]) {
     }
     skies_dvd_load_layout(disc);
 
-    if (!skies_font_load(font != NULL ? font : "font_western.bin")) {
-        aurora_dvd_close();
-        aurora_shutdown();
-        return fail(font_missing);
+    /* The console's font: the player's dump (--font, or font_western.bin in the folder the
+     * game starts from), else the free stand-in built into the port. It draws only the text
+     * shown before the game's own font is read, so a dump that won't load is no reason to
+     * stop: say so in the log and use the stand-in. */
+    {
+        int loaded = 0;
+        if (font != NULL) {
+            loaded = skies_font_load(font);
+            if (!loaded) {
+                skies_log(SKIES_LOG_WARNING, "skies::font", "--font %s could not be used: using the built-in font",
+                          font);
+            }
+        } else {
+            FILE *here = fopen("font_western.bin", "rb");
+            if (here != NULL) {
+                fclose(here);
+                loaded = skies_font_load("font_western.bin");
+            }
+        }
+        if (!loaded && !skies_font_load_builtin()) {
+            aurora_dvd_close();
+            aurora_shutdown();
+            return fail(font_missing);
+        }
     }
 
     if (!skies_retail_data_load()) {
@@ -782,6 +833,10 @@ int main(int argc, char *argv[]) {
      * the port provides every function the game reaches, it stops at the first one
      * missing (src/host/trap.c, docs/inventory/BOOT.md). */
     skies_vi_start(frames != NULL ? (unsigned int)strtoul(frames, NULL, 10) : 0);
+    /* Windows: again, in case a library aurora started replaced the crash handler, and
+     * a watchdog that logs where the game thread is when frames stop. */
+    skies_crash_reports_install();
+    skies_crash_watch_game();
     skies_game_main();
     skies_coverage_write();
 

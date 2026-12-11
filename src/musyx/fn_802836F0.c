@@ -4,7 +4,7 @@
  * dspVoice (lbl_80347D8C) as 0xF4-byte records with the priority at +0x1C; the array
  * has the host layout of DSPvoice (pointers are 8 bytes), so that wrote into another
  * voice's fields.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Sets DSP voice `index`'s allocation priority.
  */

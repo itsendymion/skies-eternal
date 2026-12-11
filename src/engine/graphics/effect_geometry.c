@@ -88,7 +88,7 @@ extern void primitive_coloured_strip_3d(void *buffer, s32 count, s32 mode);
 extern void primitive_textured_strip_3d(void *entries, s32 count, s32 mode);
 extern void primitive_coloured_strip_2d(void *vertices, s32 count, s32 resource);
 extern void primitive_textured_strip_2d(void *entries, s32 count, s32 mode);
-extern void render_texture_bind_current_list(s16 index);
+extern void render_texture_bind_current_list(int index);
 extern void render_texture_select_list(TextureSet *resource);
 extern void material_set_uses_default_texture(s32 value);
 extern void line_mesh_draw(LinePacket *packet, s32 count, s32 resource);

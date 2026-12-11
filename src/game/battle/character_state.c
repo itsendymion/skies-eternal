@@ -765,7 +765,7 @@ extern void battle_state_unwrap_rotation_keys(SkiesTask *root);
 extern BattleCharacterAttachRecordsNode *battle_model_reference_fill(void *path, const char *suffix, BattleModelRef *buffer, int arg3, int arg4);
 extern s32 battle_actor_pending_bit31_done(SkiesTask *object);
 extern int battle_character_action_motion_id(void* object, int mode, int value);
-extern int battle_character_blend_into_motion(f32 first, f32 speed, BattleActorStartMotionMiddle *middle, s16 value, s16 entry, s16 variant);
+extern int battle_character_blend_into_motion(BattleActorStartMotionMiddle *middle, s16 value, int entry, int variant, f32 first, f32 speed);
 extern u8 battle_move_targeting_code(s32 id);
 extern f32 float_store_zero_return_one(f32 *value, f32 x, f32 z);
 extern int file_load_into_buffer_waiting(void *object, void *buffer, int size);
@@ -1127,7 +1127,7 @@ s8 battle_grid_collect_rectangle(BattleGridCollectRectangleActor *actor, s16 *id
  * battle_resource.h) whose name (retail +0x0C) is at host +0x10; the state is the
  * host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Returns 0 for the character itself. Without an owner task (+0x1DC), compares
  * whether the two characters' model names have a class (battle_name_classify_six_pairs; the other is
@@ -1275,7 +1275,7 @@ int battle_actor_state_byte_equals(int value_wide, SkiesTask *obj) { s8 value = 
  * (battle_object.h), so its owner task word (+0x1DC) is a guest address, tested
  * against 0 at its retail offset; the decomp's host pointer read it at +0x1E0.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the character has an owner task (+0x1DC), pushes its value (+0x20) into the
  * recent-entry history (battle_character_history_push) and sets byte +0x09 of its slot record in
@@ -1434,7 +1434,7 @@ void battle_record_apply_entry_30007(SkiesTask *object, int mode_wide, MatchEntr
  * +0x28, as the host header (task.h) has it, where the decomp reads retail +0x24. The
  * battle object keeps its state as a host pointer at +0x50, where the decomp reads
  * retail +0x4C (battle_object.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * Scans the fourteen-entry registry for the object's secondary id (state +0x04),
@@ -1579,7 +1579,7 @@ void battle_character_angle_and_scaled_vector(Vec3f *transform, Vec3f *arg1, Bat
  * table (+0x154) is a guest address; the state is the battle object's host pointer
  * at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Takes the object's last node position as battle_character_last_node_position does, raised by arg0's y,
  * computes the angles from the camera position (battle_camera_copy_eye, direction_angles_from_a_to_b) to it and
@@ -1612,7 +1612,7 @@ void battle_character_aim_at_last_node(Vec3f *arg0, Vec3f *arg1, SkiesTask *arg2
  * so its node table (+0x154) is a guest address; the state is the battle object's
  * host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Rotates the input by the object's rotation (battle_point_rotate_degrees) and adds the rotated
  * last node position plus the object's position in x and z, and the object's
@@ -1649,7 +1649,7 @@ void battle_character_transform_point(Vec3f *input, Vec3f *output, SkiesTask *ob
  * itself is the object's host pointer at +0x50 and the object is the task's slot 0
  * at host +0x28 (task.h), where the decomp's views put them.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * Rotates `input` into `output` by the object's rotation (battle_point_rotate_degrees), then adds
  * the position of the object's current record (1-based index at +0x14 into the
@@ -1872,7 +1872,7 @@ void battle_character_local_position_to_world(Vec3f *output, int index_wide)
  * as a pointer it moved the index and every later field on the host. The battle object
  * (slot 0, task.h) and its state pointer at host +0x50 are where the decomp's views put
  * them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Modes 0x15/0x16 count 100 frames and then, for a flagged actor, run match (30, 43) on
@@ -1987,7 +1987,7 @@ int battle_object_state_in_set_4_5_8_15_24(BattleObjectStateInSet4581524Object *
  * record table (+0xDC) is a guest address, where the decomp's view put a host
  * pointer at +0xE0 and moved the flags after it.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Returns 0 when the state's current record (+0x64) is already `mode`. Else takes
  * the motion value of record `mode` (or of the alternate record +0x204 for kinds 2
@@ -2025,8 +2025,8 @@ int battle_actor_start_motion(SkiesTask *root, int mode_wide) {
     if (scale < 1.0f && (state->flags_F0 & 0x40000)) {
         scale = 5.0f;
     }
-    if (battle_character_blend_into_motion(0.0f, 1.0f / scale, middle, value,
-                    records[mode].field_00, records[mode].field_0C) != 0) {
+    if (battle_character_blend_into_motion(middle, value, records[mode].field_00, records[mode].field_0C,
+                    0.0f, 1.0f / scale) != 0) {
         state->flags_EC |= 0x80000000;
         battle_state_unwrap_rotation_keys(root);
     }
@@ -2041,7 +2041,7 @@ int battle_actor_start_motion(SkiesTask *root, int mode_wide) {
  * its +0x5C record and its record table (+0xDC) are guest addresses, where the
  * decomp's view put host pointers that moved every later field.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Finds the first record (up to the type-3 terminator) of `kind` (0x16 counts as
  * 0x15) and, when `value` is not negative, that value. Returns 0 when there is
@@ -2119,7 +2119,7 @@ s32 battle_actor_choose_record_for_motion(SkiesTask *object, int kind_wide, s16 
  * (+0xDC) is a guest address, where the decomp's view put a host pointer that moved
  * the route index (+0xE4) and the owner word (+0x1DC).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Without an owner (+0x1DC) defers to battle_actor_find_or_free_entry. In battle phase 8 aims at the
  * target actor's position (lifted by lbl_803482D0) scaled from the actor by
@@ -2184,7 +2184,7 @@ s32 battle_actor_find_target_position(BattleActorFindTargetPositionObject *objec
         target.y += 0.0f;
         battle_vector_copy(position, &from);
         direction_angles_from_a_to_b(&delta, position, &target);
-        ((void (*)(f32, Vec3f *, Vec3f *, Vec3f *))position_offset_along_angles)(8.0f, &result, &target, &delta);
+        ((void (*)(Vec3f *, Vec3f *, f32, Vec3f *))position_offset_along_angles)(&result, &target, 8.0f, &delta);
         battle_vector_copy(&result, &saved);
         battle_vector_copy(&result, out);
         return 1;
@@ -2401,7 +2401,7 @@ void battle_character_face_character(int first_id_wide, int second_id_wide)
  * battle object) is at host +0x28, as the host header (task.h) has it, where the
  * decomp reads retail +0x24. The battle object keeps its state as a host pointer at
  * +0x50, where the decomp reads retail +0x4C (battle_object.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * Copies the current state's vectors at +0x110, +0x104 and +0x11C to the target's;
@@ -2448,7 +2448,7 @@ int battle_scene_node_transfer_to_target(SceneNode *current, SceneNode *target)
  * u16_scale_to_float_wrapped is declared with the u16 its definition takes, so the angle is
  * truncated as retail's callee did (the host callee does not narrow it).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Gets the actor's target position (battle_actor_find_target_position; 0 when none) and stores it in the
  * state (+0x110). Returns 0 when the current record (+0xE4) has flag 0x10000000,
@@ -2567,7 +2567,7 @@ s32 battle_actor_turn_toward_target(SkiesTask *task)
  * so its record table (+0xDC) is a guest address, where the decomp's view put a
  * host pointer that moved the record index (+0xE4).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the actor's current record (+0xE4) has flag 0x10000, sets the actor's
  * heading (+0x2C) to face the origin (battle_heading_to_point).
@@ -2589,7 +2589,7 @@ void battle_actor_face_origin(SkiesTask *object) {
  * Departure from the decomp: the 0x29C battle state keeps retail layout (battle_object.h), so its
  * record table (+0xDC) is a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Walks the state's 0x18-byte records up to the kind-3 terminator and returns the
  * index of the first with id `id` (and, when `sub` is not negative, sub value `sub`
@@ -2644,7 +2644,7 @@ s32 battle_actor_find_record(BattleActorFindRecordObject *object, int id_wide, i
  * addresses; the model reference's handle is a host registry node
  * (BattleResourceNode), whose name (retail +0x0C) is at host +0x10, so the decomp's
  * name bytes at retail +13..+16 are name_10[1..4].
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * Finds the first record of type 0 (spinning on none, as retail does), creates a task
@@ -2781,7 +2781,7 @@ int battle_record_table_first_type0(Entry *entry) {
  * are guest addresses, where the decomp's view put host pointers that moved the
  * flags (+0xEC).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Finds the first record (up to the type-3 terminator) of `kind` (0x16 counts as
  * 0x15; kinds 0x18, 0x1D, 0x1E also match `value` at +0x0C) and returns its index;
@@ -2868,7 +2868,7 @@ s16 battle_actor_find_record_with_callback(BattleActorFindRecordWithCallbackMidd
  * +0x50 (battle_object.h), where the decomp reads retail +0x4C. The state's event
  * records (+0xDC) are a guest address (battle_object.h), read through HOST().
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * When the state takes the event (battle_actor_find_record_with_callback), records the previous and new event
  * and index, takes the event source's halfwords and, in battle mode 7, refreshes the
@@ -2942,7 +2942,7 @@ int battle_object_switch_to_event(SkiesTask *object, int event_wide, int value_w
  * as a pointer it moved the flags word to host +0x70. The battle object (slot 0,
  * task.h) and its state pointer at host +0x50 (decision 0010) are where the decomp's
  * views put them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Refuses while the actor is busy (battle_actor_pending_bit31_done), mode 0x0E under battle flag 0x20000,
@@ -3032,7 +3032,7 @@ resource_allowed:
  * its host pointer at +0x50 (battle_object.h), where the decomp's offset macros
  * read retail +0x24 and +0x4C.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * In battle phase 7 finds the actor with this id in battle_character_tasks (else the one with
  * id 0) and returns 1 when its state lacks flag 0x8000 of +0xF0. Otherwise returns
@@ -3197,7 +3197,7 @@ int battle_actor_route_state_eligible(SkiesTask* owner) {
  * (+0x1DC) is a guest address, where the decomp's view put a host pointer that
  * moved the selector (+0x20C) and its value.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Unless the state already has flag 0x8000 of +0xEC: action 0x18 aimed at the
  * actor's own target (or the state's 0x1D selector applies) becomes 0x15 (0x16 with
@@ -3923,7 +3923,7 @@ int battle_slot_capability_code(BattleState *object)
  * node is the host BattleResourceNode; the decomp's view puts the table (retail +0x30)
  * at its host +0x38. The read-ahead file is converted to host order when it is read
  * (battle_character_read_files_ahead, battle_command_call_chara_task); the registry path delivers converted files.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Resolves the model node (battle_model_reference_fill). When it needs its records (battle_resource_has_single_reference), takes
@@ -4008,7 +4008,7 @@ void battle_character_attach_records(s8 *path, const char *suffix)
  * BattleStdCall allocated in MEM1 for the call (retail passes a stack address, which has
  * no guest address); the resource node is the host node of battle_resource.h, whose
  * resource table (retail +0x30) is at host +0x38.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * Finds or loads the model `suffix` (battle_model_reference_fill, mode 3); none returns. A node loaded
@@ -4094,7 +4094,7 @@ void battle_character_load_records(s8 *path, const char *suffix)
  * (BattleResourceNode, battle_resource.h) with its model file at +0x08. battle_model_record_read_chunk_value
  * returns the animation record as a 32-bit guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0008; Decision 0009 (task header); Decision 0010.
  *
  * State 0 advances to 1. State 1 loads the resource's textures, builds the model
  * matrix from the object's position (+0x1C), rotation in degrees (+0x28) and scale

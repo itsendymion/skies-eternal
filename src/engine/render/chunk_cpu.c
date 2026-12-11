@@ -24,7 +24,7 @@
  * The functions are in retail address order (0x802872D4 to 0x80289390, then
  * 0x8028AA60 to 0x8028AD9C) and still carry their address names. A comment that
  * begins "Override for" says what the port changed from the decomp's source
- * (docs/override-changes.md).
+ * (the development notes).
  */
 
 #include "guest.h"
@@ -247,7 +247,7 @@ done:
  * 0x18-byte layout, so its vertex and polygon list words at +0x0 and +0x4 hold guest
  * addresses (the POF0 relocation model_chunk_apply_pof0 stores them so), read through HOST();
  * the decomp's pointers moved the radius the visibility test reads.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * With clipping on (chunk_draw_flags 0x100) and a positive radius, returns -1 when
@@ -556,7 +556,7 @@ done:
  * HOST(). Retail falls through without a return value on the normal path, which
  * chunk_cpu_walk_tree_without_motion reads only for objects with flag 0x100; the host returns 0 there
  * (draw the children).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * When flag 0x100 of chunk_draw_flags is set and the model's radius exceeds the
@@ -1208,7 +1208,7 @@ void chunk_cpu_set_control_flags(s32 arg0) {
  * Override for src/matching/fn_80288F90.c (effect system reset): the effect
  * buffer is a host pointer. Retail takes it as an s32 and stores it in
  * transformed_vertices, which every other unit reads as a pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Records the buffer, clears the effect counters and resets the effect color
  * vector scene_diffuse_offset to (255, 0, 0, 0).
@@ -1280,7 +1280,7 @@ done:
  * retail 0x18-byte layout, so its vertex and polygon list words at +0x0 and +0x4 hold
  * guest addresses (the POF0 relocation model_chunk_apply_pof0 stores them so), read through
  * HOST(); the decomp's pointers moved the radius the visibility test reads.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * With clipping on (chunk_draw_flags 0x100) and a radius above lbl_8034CF3C, returns -1
@@ -1680,7 +1680,7 @@ done:
  * 0x18-byte layout, so its vertex and polygon list words at +0x0 and +0x4 hold guest
  * addresses (the POF0 relocation model_chunk_apply_pof0 stores them so), read through HOST();
  * the decomp's pointers moved the radius the visibility test reads.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008.
  *
  * With clipping on (chunk_draw_flags 0x100) and a positive radius, returns -1 when

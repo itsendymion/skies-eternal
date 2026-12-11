@@ -3,7 +3,7 @@
  * slot (lbl_80347D90) as the function pointer it holds on the host, and passes the
  * flags to the AI setup (fn_802851E0) as the u32 it takes. Retail declares the slot
  * as a u32, which on the host cleared only half of the 8-byte pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Resets the frame counters and message callback, starts the audio DMA with the
  * frame callback fn_80283478, initializes DSP control (fn_8027C028) for the voice and
@@ -23,7 +23,7 @@ extern Fn8027EFACCallback lbl_80347D90;
 extern void fn_80283478(void);
 extern void fn_802854DC(void);
 extern u32 fn_802851E0(void (*arg0)(void), u32 arg1, u32 *arg2);
-extern u32 fn_8027C028(u8 arg0, u8 arg1, u8 arg2);
+extern u32 fn_8027C028(u8 arg0, u8 arg1, int arg2);
 extern u32 fn_8028532C(u32 arg0);
 extern void fn_8028550C(void);
 extern void fn_802852A8(void);

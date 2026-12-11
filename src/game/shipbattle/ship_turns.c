@@ -1593,10 +1593,10 @@ extern int __cntlzw(u32 value);
 extern void camera_view_request_start(int);
 extern int attached_child_state_code(ShipSequenceStartShipsResource *resource);
 extern ShipSequenceTaskRecord *field_record_find_lowest(s32 kind, u32 id);
-extern s32 gate_id_block(u16 id);
-extern u16 route_id_tens_digit(u16 id);
-extern u16 gate_id_hundreds(u16 id);
-extern s32 route_gate_id_valid(u16 id);
+extern s32 gate_id_block(int id);
+extern u16 route_id_tens_digit(int id);
+extern u16 gate_id_hundreds(int id);
+extern s32 route_gate_id_valid(int id);
 extern void warp_save_player_pose(void);
 extern void warp_request_by_name(const char *route_name);
 extern void warp_request_stage_unparsed(char *route_name);
@@ -1996,7 +1996,7 @@ void ship_menu_panel_draw_state_icons(void) {
  * bytes), so word 6 (+0x18), the stats record ship_menu_panel_set_stats_record stores, is a guest address
  * read through HOST(); the decomp's view declared it a pointer and read 8 bytes there,
  * over word 7.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Draws payload byte +4 and words 2, 3 and 4 as numbers (ship_draw_right_aligned_number) at their fixed
@@ -2062,7 +2062,7 @@ void ship_menu_panel_draw_numbers(void) {
  * guest addresses (ship_results_panel_task), read by retail offset through HOST(); the decomp read
  * 8-byte pointers at a 4-byte stride. The groups are at retail layout (src/game/include/sprite.h),
  * so the gauge group's entries word (+0x04) is a guest address too.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header).
  *
  * Draws table groups 0 .. 10 at depth -1.3 + 0.0001 i (ship_draw_sprite_group_context_f4); group 10, the gauge,
@@ -2140,7 +2140,7 @@ void ship_results_panel_draw(void)
  * (src/game/include/sprite.h), so a group's entries word (+0x04) is a guest address, read through
  * HOST(); the decomp's view declared it a pointer, which put the origin at host
  * +0x1C/+0x20.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * See the comment above the function.
@@ -9810,7 +9810,7 @@ void ship_command_records_decode(void *arg0, s32 arg1, u32 *arg2, u32 *arg3)
  * record (party record +0x238) is passed to ship_menu_panel_set_stats_record as a pointer, which stores its
  * guest address in the menu panel's payload; the decomp cast it to s32, truncating the
  * host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * Configures the shared menu widgets from the menu record and the party record, then
@@ -10252,7 +10252,7 @@ void ship_command_column_countdown_step(ShipCommandColumnCountdownStepState *sta
  * address in the menu panel's payload; the port source cast it to s32, truncating the
  * host pointer. ship_status_gauge_set_mode is declared with its parameter (int mode), which the port
  * source left unprototyped.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * decision 0008.
  *
  * The menu state ship_battle_menu keeps its retail layout (config/data_layouts.json), as
@@ -11080,7 +11080,7 @@ void ship_command_entry_menu(void)
  * (task.h), where ship_command_entry_menu binds the list and the entry as pointers in slots 0 and 1
  * at host +0x28 and +0x30 and clears them there; the decomp's u32 at +0x24 and +0x28
  * cleared the header's unused word and half of slot 0, and left slot 1.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Turns the list's cursor on (ship_rank_panel_set_byte0), then clears the task's two slots, marks it
@@ -11116,7 +11116,7 @@ void ship_party_menu_drop_list_task(void) {
  * state ship_battle_menu keeps its retail layout (config/data_layouts.json), which the
  * command handlers read at retail offsets, so its task at +0x0C is a guest address
  * (guest.h), where the decomp declared an 8-byte pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Otherwise the transformed decomp source.
  */
@@ -11273,7 +11273,7 @@ void ship_menu_record_reset(void) {
  * ship_command_entry_menu binds the list and the entry as pointers in slots 0 and 1 at host +0x28
  * and +0x30 and clears them there; the decomp's u32 at +0x24 and +0x28 cleared the
  * header's unused word and half of slot 0, and left slot 1.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * If a caller handle is set (ship_party_menu_caller), sets it to -1 and drops it, restores the
@@ -11331,7 +11331,7 @@ void ship_party_menu_close(void) {
  * header (task.h), where ship_command_entry_menu binds the list and the entry as pointers in slots
  * 0 and 1 at host +0x28 and +0x30 and clears them there; the decomp's u32 at +0x24 and
  * +0x28 cleared the header's unused word and half of slot 0, and left slot 1.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header).
  *
  * Closes a pending caller first as ship_party_menu_close does, then takes the handle as the
@@ -11394,7 +11394,7 @@ void ship_party_menu_open(ShipPartyMenuCloseHandle *handle) {
  * the low half of an int. The state ship_battle_menu keeps its retail layout
  * (config/data_layouts.json), so its task at +0x0C, a guest address, is cleared as the
  * word it is.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Drops the handle and the menu's task, sets the four globals
  * ship_menu_published_second .. ship_menu_selection_first to -1 and resets the state (ship_menu_record_reset).
@@ -11451,7 +11451,7 @@ int ship_bonus_condition_flag_42e(void) {
  * (ship_table.h), so its side pointer at +0x20 is a guest address, read through HOST().
  * The decomp loads `*(u8 **)(table + 0x20)`, eight bytes over both side words.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Returns 1 when the party ship's +0x18 value is at least lbl_8034A698 times its +0x14
  * maximum, else 0.
@@ -11690,7 +11690,7 @@ void ship_enemy_cannon_shot(ShipTableCard *input, s32 outer, s32 inner)
  * this function's `slot` at the call (`mr r27, r4` before `bl ship_ai_evaluate_rule`), so the
  * target passed is `slot`.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Maps the rule result's kind 0/1/2/3 to card kind 4/5/6/3 (else -1), copies its owner,
  * skill and target, takes byte +0x11 of the enemy's record and its owner unit's +0x74
@@ -11782,7 +11782,7 @@ void ship_enemy_fill_play_record(s8 *card, s32 slot)
  * view declares the sides as host pointers, which put the flags at host +0x31/+0x32,
  * while its raw status view at +0x2C read inside ship_battle_create_table's host pointer at +0x28.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Charges the party's +0x08 value to the card, then by card kind: kind 6 charges the
  * slot's cost plus the class bonus, 3 marks the card, 4 records unit attacks through
@@ -11964,7 +11964,7 @@ void ship_party_play_card(s32 slot)
  * `*(u8 **)(state + 0x20)`, eight bytes over both side words, and its row status at raw
  * +0x2C sat inside ship_battle_create_table's host pointer at +0x28.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Copies the input card into the 0x10-byte score entry `inner` of outer's 0x90-byte
  * record at +0x5A4, subtracts byte +0x7F of the party ship's 0x22-byte unit entry from
@@ -12040,7 +12040,7 @@ void ship_record_party_attack(ShipTableCard *input, s32 outer, s32 inner)
  * after it by eight bytes, and `rows[0].status_2E = 2` wrote into the second host
  * pointer.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Moves the slot's gain and loss between the two ships' +0x18 hull values (and the
  * party's +0x08 value) by side and clamps them to their +0x14 maxima. A party ship at 0
@@ -12139,7 +12139,7 @@ s32 ship_apply_slot_score(s32 slot, s32 side)
  * declares +0x20 as a host pointer, which covers +0x20..+0x27, so its `count_28` read the
  * low byte of ship_battle_create_table's host pointer at +0x28.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Fills the card from the slot's seed in ship_command_window (kind, slot, index, id, last),
  * takes its type from the party ship's +0x74 unit list, compacts the slot's score blocks
@@ -12252,7 +12252,7 @@ void ship_round_pull_pending_records(void)
  * others) set. The decomp declares the sides as host pointers, which moved the flags to
  * host +0x31/+0x32.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Adds the party's +0x0C gain to its +0x08 value (twice under flag 0x40), capped at
  * +0x06; undoes ship_card_effect_boost_gauge's boost on each side whose flag bit 0 is set (dividing the
@@ -12683,7 +12683,7 @@ void ship_battle_apply_result(void)
  * read the low byte of the second pointer. They are guest addresses here, and the
  * setting is stored at +0x28.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Allocates the table, copies byte +0x2D4 of party_derived_stats into +0x28, clears the
  * phase, the two words at +0x18/+0x1C and the four bonus pairs, points the sides at
@@ -12895,7 +12895,7 @@ void ship_record_select_binary_mode(int index, int reverse) {
  * agreed with ship_battle_create_table's host view; its first view already has the count at +0x28 and
  * the 0x3E-byte card rows at +0x2C.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Selects rules[slot][target] from the loaded AI rule blob ship_ai_rules (row 0 when the
  * blob starts with the -2 marker), tests the rule by kind (a side's hull percentage, the
@@ -13191,7 +13191,7 @@ int ship_roll_run_away(ShipTablePlay *result, Value *first, Value *second) {
  * card rows start at retail +0x2C, where ship_resolve_slot_after_play and the other row readers find them.
  * The decomp declares the sides as host pointers, which moved `slots_2C` to host +0x34.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Side 0 takes the party ship's skill rate (+0x7A of its 0x22-byte entry) against the
  * enemy's +0x40 defense and the row's +0x08 power; side 1 takes the enemy art's rate
@@ -13594,7 +13594,7 @@ void ship_card_effect_side_flag_02(s8* arg0) {
  * word into the count and flag bytes at +0x28, a torn pointer, and under the host view
  * the flag bytes sat inside the second side pointer.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Card effect handler 8 (card_effect_handlers): once per round (flag bit 0), multiplies 13
  * gauge halfwords of the card's side by 1.5; ship_battle_end_round divides them back at round
@@ -13667,7 +13667,7 @@ void ship_card_effect_boost_gauge(s8* arg0) {
  * retail +0x2C. The decomp declares the sides as host pointers, which moved the flags to
  * host +0x31/+0x32 and `slots_2C` to host +0x34.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Picks the acting and the other side's stats by the selector's side, then by card kind
  * derives the power, the defense and the damage category (skills, spells, items and
@@ -13810,7 +13810,7 @@ void ship_card_effect_accumulate_damage(s8 *selector, s32 index)
  * `*(CategoryStats **)(table + 0x24)`, eight bytes from the second side word into the
  * count and flag bytes at +0x28, a torn pointer.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Rolls a card's damage from 2 * first - second (at least 0), the slot's factor
  * (+0x38 or +0x36 of its 0x3E-byte row) and two random draws, scales it by the other
@@ -13951,7 +13951,7 @@ void ship_selector_table_destination(s8 *selector, s32 index) {
  * decomp loads `*(u8 **)(base + 0x24)`, eight bytes from the second side word into the
  * count and flag bytes at +0x28, a torn pointer.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Card effect handler 1 (card_effect_handlers): stores the side's +0x14 - +0x18 difference into
  * word +8 of its indexed 0x90-byte record.
@@ -13992,7 +13992,7 @@ void ship_card_effect_store_deficit(s8* selector, s32 index) {
  * its side pointers at +0x20/+0x24 are guest addresses, read through HOST(). The decomp
  * declares them host pointers at +0x20/+0x28.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Target 0 picks the +0x24 side and the +0x02 flags, any other the +0x20 side and the
  * +0x00 flags; kinds 5 and 1 raise the side's +0x56 stat to the card's level (rejecting
@@ -14059,7 +14059,7 @@ void ship_card_apply_stat(ShipCardApplyStatAction *action)
  * pointers at +0x20/+0x24 are guest addresses, read through HOST(). The decomp declares
  * them host pointers at +0x20/+0x28.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * The card's +0x01 side selects the +0x20/+0x24 player and the +0x00/+0x02 side flags;
  * kinds 5, 1 and 7 check the player's lock and spirit against the card's cost, boost the
@@ -14163,7 +14163,7 @@ void ship_card_apply_spirit_cost(s8 *card)
  * pointers at +0x20/+0x24 are guest addresses, read through HOST(). The decomp declares
  * them host pointers at +0x20/+0x28.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * The card's +0x01 side selects the +0x20/+0x24 player and the +0x00/+0x02 side flags;
  * kinds 5 and 1 check the player's block and last cost against the card's cost, double
@@ -14244,7 +14244,7 @@ void ship_card_apply_pool_doubling(ShipCardApplyPoolDoublingCard *card)
  * pointers at +0x20/+0x24 are guest addresses, read through HOST(). The decomp declares
  * them host pointers at +0x20/+0x28.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Card kinds 5 and 1 check the opposing side's +0x54 timer against the card's cost; when
  * the timer is 0 they cut thirteen stat values by a quarter into their delta halfwords,
@@ -14364,7 +14364,7 @@ void ship_card_effect_15_empty(void) {
  * +0x29, the byte ship_card_effect_side_flag_08 sets. The decomp declares the sides as host pointers,
  * which put `flags_29` at host +0x31.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Kind 1 and 2 objects return their own result; otherwise flag bit 8 of +0x29 wins
  * outright, else the two sides' +0x24 strengths plus random draws decide (1 or 2).
@@ -14555,7 +14555,7 @@ void ship_script_command_empty_b(void) {
  * Departure from the decomp: the
  * looked-up crew entry's value is retail +0x08, host +0x0C after its 8-byte task
  * pointer (crew_entry.h); the decomp's 8-byte pad read the flags halfwords instead.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Otherwise the transformed decomp source.
  */
@@ -14846,7 +14846,7 @@ void ship_party_menu_enter_once(void) {
  * controller's inner block) is at host +0x28, as the host header (task.h) has it.
  * The inner block (the camera task's 0x70-byte block, ship_scripted_camera) keeps its retail
  * layout, so its two ship slots at +0x00 and +0x04 hold guest addresses.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  */
 
@@ -14912,7 +14912,7 @@ void ship_scene_bind_camera_path_ships(unsigned int ship_id_a, unsigned int ship
  * camera task's 0x70-byte block, ship_scripted_camera) keeps its retail layout, so its two ship
  * slots at +0x00 and +0x04 hold guest addresses. ship_entry_register_value is declared with its
  * definition's (int id, void *value).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout); Decision 0013.
  *
  * Retail dereferences a missing ship after logging it (the logger is empty); this
@@ -14979,7 +14979,7 @@ void ship_script_copy_byte_pairs(ShipScriptCopyBytePairsValues *values)
  * bytes; ship_route_segment_end, ship_route_selection_begin), so the selected entry is indexed at that stride
  * instead of the decomp's 12-byte byte record, which on the host pointed
  * ship_selected_route into the middle of an earlier entry.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * When an index is pending (ship_route_pending) and ship_weighted_state_boundary_test allows it, copies it to
  * ship_rule_turn, points ship_selected_route at its entry, resets the selection (ship_weighted_clock_reset),
@@ -15245,7 +15245,7 @@ void ship_route_entries_free(void) {
  * current route ship_selected_route is a pointer global (ship_weighted_record_slot_base, ship_clock_route_entry,
  * ship_route_selection_begin and the others declare it a pointer to a route table entry; host
  * layout), so it is cleared as a pointer instead of through the low half of an s32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Drops the pending index and the current route, clears lbl_80347290 and allocates the
  * 0xF00-word buffer ship_scene_buffer.
@@ -15403,7 +15403,7 @@ void ship_node_destroy_chain(CleanupNode *obj) {
  * Retail references the table only from ship_shared_table_allocate, ship_shared_table_release and ship_shared_table_release_finished, so
  * no code stores an entry and every slot stays 0.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Releases every non-null entry through ship_node_destroy_chain and clears it, frees the table and
  * clears the table pointer.
@@ -15460,7 +15460,7 @@ void ship_shared_table_allocate(void) {
  * went to ship_node_destroy_chain as a node. Retail references the table only from ship_shared_table_allocate,
  * ship_shared_table_release and ship_shared_table_release_finished, so no code stores an entry and every slot stays 0.
  * Port rule: preserve retail ABI and data assumptions; decision 0008 (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Walks the 500 slots; for every non-null slot whose field_index_get(i * 100) query
  * returns null, re-checks the table and the slot, releases the entry through
@@ -15501,7 +15501,7 @@ void ship_shared_table_release_finished(void)
  * (its 0x270-byte payload, task slot 0 at host +0x28 as task.h has it), which keeps
  * its retail layout: its field record (+0x1C8) and owner (+0x1CC) slots are guest
  * addresses, and so is the record's parameter list (+0x10, model_data.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Initializes the route and the maximum sequence bound, creates the sequence
@@ -15617,7 +15617,7 @@ void ship_sequence_task(ShipSequenceTaskObject *object) {
  * them), which keep their retail layout (collision_list_from_tree, collision_list_build_attach): the child link
  * at +0x2C is a guest address, read through HOST(). Task slot 0 is at host +0x28, as
  * the host header (task.h) has it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * The same steps as actor_script_state_create (with its own "sb_geff" error text), except that
@@ -15724,7 +15724,7 @@ s32 ship_actor_create_script_state(SkiesTask *task)
  * list (+0x10, model_data.h). The route base (+0x1DC) is a u32 id that the decomp adds
  * through a `u8 *`; it is added as a u32. A ship's task keeps slot 0 at host +0x28
  * (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * Clears the current step and, for each (resource, route) entry of the record's
@@ -15773,7 +15773,7 @@ void ship_sequence_start_ships(ShipSequenceStartShipsOwner *owner)
  * record's parameter list (+0x10, model_data.h). The route base (+0x1DC) is a u32 id
  * that the decomp adds through a `u8 *`; it is added as a u32. A ship's task keeps
  * slot 0 at host +0x28 (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * For each (resource, route) entry of the record's parameter list on the current step,

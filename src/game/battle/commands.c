@@ -1690,7 +1690,7 @@ extern const char lbl_80348628[];
 extern const char lbl_80348630[];
 
 extern s16 battle_action_id_range_group(s16 value);
-extern int battle_match_list_predicate(void *value, s16 first, s16 second, int arg3, int arg4, int arg5, void *arg6);
+extern int battle_match_list_predicate(void *value, int first, int second, int arg3, int arg4, int arg5, void *arg6);
 extern int battle_match_table_find(BattleSoundIdFromCommandTableRecord *, int, int, s16, s16, s8, BattleSoundIdFromCommandTableRecord **);
 extern int battle_ma_model_find_first(BattleSoundIdForMemberActionObject **out);
 extern signed char battle_active_byte_value_normalised(u8 arg0);
@@ -1951,7 +1951,7 @@ int battle_effect_flags_to_render_mode(unsigned int flags);
  * +0x50 (decision 0010), where the decomp reads raw +0x4C; the object's scalars below
  * it and the state keep their retail offsets. The battle flags word is retail +0x6C of
  * battle_state (src/game/include/battle_globals.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header); Decision 0010.
  *
  * Copies the 0x64-byte base record into battle_descriptor_registry_entry(0); for each live slot clears
@@ -2043,7 +2043,7 @@ void battle_stage_fades_reset(void) {
  * The task's 0xC-byte payload keeps its retail layout and size, as its callback
  * battle_command_revive_stop_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_revive_stop_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -2083,7 +2083,7 @@ int battle_command_revive_stop_start(BattleCommandReviveStopStartSource *source,
  * size, as its callback battle_command_all_fade_out_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_all_fade_out_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -2122,7 +2122,7 @@ int battle_command_all_fade_out_start(BattleCommandReviveStopStartSource *source
  * The task's 0xB8-byte payload keeps its retail layout and size, as its callback
  * battle_command_sys_camera2_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_sys_camera2_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -2161,7 +2161,7 @@ int battle_command_sys_camera2_start(BattleCommandReviveStopStartSource *source,
  * The task's 0x24-byte payload keeps its retail layout and size, as its callback
  * battle_command_ext_chara_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_ext_chara_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -2200,7 +2200,7 @@ int battle_command_ext_chara_start(BattleCommandReviveStopStartSource *source, B
  * The task's 0x40-byte payload keeps its retail layout and size, as its callback
  * battle_command_screen_eff_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_screen_eff_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -2239,7 +2239,7 @@ int battle_command_screen_eff_start(BattleCommandReviveStopStartSource *source, 
  * The task's 0x3C-byte payload keeps its retail layout and size, as its callback
  * battle_command_set_pose_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_set_pose_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -2284,7 +2284,7 @@ int battle_command_high_shd_start(BattleCommandHighShdStartSource *source, Skies
  * sizeof(BattleObject) instead of 0x58. The child record keeps its retail layout
  * and size, so the context actor task and the params it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_attached_effect_tweaked_task task, counts it in the
@@ -2342,7 +2342,7 @@ int battle_command_putmodel_minus_start(BattleCommandPutmodelMinusStartArg0 *arg
  * sizeof(BattleObject) instead of 0x58. The child record keeps its retail layout
  * and size, so the context actor task and the params it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_command_copy_pose_and_texture_task task, counts it in the
@@ -2407,7 +2407,7 @@ int battle_command_duplimotion_start(BattleCommandPutmodelMinusStartArg0 *arg0, 
  * size, as its callback battle_command_stage_light2_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_stage_light2_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -2460,7 +2460,7 @@ int battle_command_stage_light2_start(BattleCommandPutmodelMinusStartArg0 *arg0,
  * size, as its callback battle_command_gather_ring_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_gather_ring_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -2516,7 +2516,7 @@ int battle_command_magic_haichi2_start(BattleCommandPutmodelMinusStartArg0 *arg0
  * entry (battle_resource.h), so its params word (+0x0C) is a guest address, read with
  * HOST() (a pointer would read host +0x10, in the next entry); the params' +0x08 word
  * is a model id.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0010.
  *
  * When the command's params (entry +0x0C) apply to the context actor (battle_command_params_apply_to_actor),
@@ -2570,7 +2570,7 @@ int battle_command_crew_waza_start(BattleCommandPutmodelMinusStartArg0 *arg0, Ba
  * size, as its callback battle_command_freeze_node_channels_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_freeze_node_channels_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -2625,7 +2625,7 @@ int battle_command_parts_switch_start(BattleCommandPutmodelMinusStartArg0 *arg0,
  * where the decomp's view put them at +0x58; it is allocated at
  * sizeof(BattleObject) instead of 0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_park_members_task
  * task, counts it in the pending count at battle_state + 0x1C4, gives it a zeroed
@@ -2680,7 +2680,7 @@ int battle_command_gattai_haichi_start(BattleCommandPutmodelMinusStartArg0 *arg0
  * sizeof(BattleObject) instead of 0x58. The child record keeps its retail layout
  * and size, so the context actor task and the params it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_command_particle_burst_task task, counts it in the
@@ -2749,7 +2749,7 @@ int battle_command_upsmoke_dx_start(BattleCommandPutmodelMinusStartArg0 *arg0, B
  * The match entry is a retail 0x10-byte resource entry (battle_resource.h), so its
  * params word (+0x0C) is a guest address, read with HOST() (a pointer would read host
  * +0x10, in the next entry); the params' +0x08 word is a model id.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0010.
  *
  * When the command's params (entry +0x0C) apply to the context actor (battle_command_params_apply_to_actor),
@@ -2807,7 +2807,7 @@ int battle_command_call_chara_start(BattleCommandPutmodelMinusStartArg0 *arg0, B
  * sizeof(BattleObject) instead of 0x58. The child record keeps its retail layout
  * and size, so the context actor task and the params it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_attached_effect_task task, counts it in the
@@ -2871,7 +2871,7 @@ int battle_command_putmodel_sp_start(BattleCommandPutmodelMinusStartArg0 *arg0, 
  * The task's 0x10-byte payload keeps its retail layout and size, as its callback
  * battle_command_node_colour_animation_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_node_colour_animation_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -2927,7 +2927,7 @@ int battle_command_chara_uv_start(BattleCommandPutmodelMinusStartArg0 *arg0, Bat
  * retail layout and size, so the context actor task and the params it holds are
  * guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_effect_hold_member_task task, counts it in the
@@ -2993,7 +2993,7 @@ int battle_command_motion_bind_plus_start(BattleCommandPutmodelMinusStartArg0 *a
  * actor task) and +0x54 (the params) are guest addresses, where the decomp's view put
  * two host pointers at +0x50/+0x58, past the allocation.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_fade_model_task
  * task, counts it in the pending count at battle_state + 0x1C4, gives it a zeroed
@@ -3046,7 +3046,7 @@ int battle_command_envtexfade_start(BattleCommandPutmodelMinusStartArg0 *arg0, B
  * size, as its callback battle_command_copy_texture_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_command_copy_texture_task task, counts it in the
@@ -3106,7 +3106,7 @@ int battle_command_texcopymodel_start(BattleCommandPutmodelMinusStartArg0 *arg0,
  * size, as its callback battle_command_screen_buller_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id) when the id is nonzero, creates a battle_command_screen_buller_task
@@ -3174,7 +3174,7 @@ int battle_command_screen_buller_start(BattleCommandPutmodelMinusStartArg0 *arg0
  * size, as its callback battle_command_motion_pause2_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_command_motion_pause2_task task, counts it in the
@@ -3237,7 +3237,7 @@ int battle_command_motion_pause2_start(BattleCommandPutmodelMinusStartArg0 *arg0
  * sizeof(BattleObject) instead of 0x58. The child record keeps its retail layout
  * and size, so the context actor task and the params it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_effect_hold_source_actor_task task, counts it in the
@@ -3302,7 +3302,7 @@ int battle_command_motion_bind_start(BattleCommandPutmodelMinusStartArg0 *arg0, 
  * size, as its callback battle_command_camera_effect_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_camera_effect_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -3354,7 +3354,7 @@ int battle_command_camera_effect_start(BattleCommandPutmodelMinusStartArg0 *arg0
  * The task's 0x3C-byte payload keeps its retail layout and size, as its callback
  * battle_command_pul_pack_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_pul_pack_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -3407,7 +3407,7 @@ int battle_command_pul_pack_start(BattleCommandPutmodelMinusStartArg0 *arg0, Bat
  * size, as its callback battle_command_tokushutaiki_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_tokushutaiki_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -3459,7 +3459,7 @@ int battle_command_tokushutaiki_start(BattleCommandPutmodelMinusStartArg0 *arg0,
  * The task's 0xC-byte payload keeps its retail layout and size, as its callback
  * battle_command_dragonmove_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_dragonmove_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -3511,7 +3511,7 @@ int battle_command_dragonmove_start(BattleCommandPutmodelMinusStartArg0 *arg0, B
  * The task's 0xC-byte payload keeps its retail layout and size, as its callback
  * battle_command_stream_set_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_stream_set_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -3564,7 +3564,7 @@ int battle_command_stream_set_start(BattleCommandPutmodelMinusStartArg0 *arg0, B
  * size, as its callback battle_command_magic_haichi_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_magic_haichi_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -3619,7 +3619,7 @@ int battle_command_magic_haichi_start(BattleCommandPutmodelMinusStartArg0 *arg0,
  * sizeof(BattleObject) instead of 0x58. The child record keeps its retail layout
  * and size, so the context actor task and the params it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_scrolling_overlay_task task, counts it in the
@@ -3692,7 +3692,7 @@ int battle_command_texscreenex_start(BattleCommandPutmodelMinusStartArg0 *arg0, 
  * The match entry is a retail 0x10-byte resource entry (battle_resource.h), so its
  * params word (+0x0C) is a guest address, read with HOST() (a pointer would read host
  * +0x10, in the next entry); the params' +0x08 word is a model id.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0010.
  *
  * When the command's params (entry +0x0C) apply to the context actor (battle_command_params_apply_to_actor),
@@ -3747,7 +3747,7 @@ int battle_command_offset_move_start(BattleCommandPutmodelMinusStartArg0 *arg0, 
  * The task's 0x24-byte payload keeps its retail layout and size, as its callback
  * battle_command_range_fade_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_range_fade_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -3799,7 +3799,7 @@ int battle_command_range_fade_start(BattleCommandPutmodelMinusStartArg0 *arg0, B
  * The task's 0x10-byte payload keeps its retail layout and size, as its callback
  * battle_command_se_request_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_se_request_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -3851,7 +3851,7 @@ int battle_command_se_request_start(BattleCommandPutmodelMinusStartArg0 *arg0, B
  * The task's 0xC-byte payload keeps its retail layout and size, as its callback
  * battle_command_debug_frame_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_debug_frame_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -3905,7 +3905,7 @@ int battle_command_debug_frame_start(BattleCommandPutmodelMinusStartArg0 *arg0, 
  * record keeps its retail layout and size, so the context actor task and the params
  * it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_zoom_screen_task
  * task, counts it in the pending count at battle_state + 0x1C4, gives it a zeroed
@@ -3966,7 +3966,7 @@ int battle_command_zoom_screen_start(BattleCommandPutmodelMinusStartArg0 *arg0, 
  * retail layout and size, so the context actor task and the params it holds are
  * guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_command_particle_spr_task task, counts it in the
@@ -4030,7 +4030,7 @@ int battle_command_particle_spr_start(BattleCommandPutmodelMinusStartArg0 *arg0,
  * size, as its callback battle_command_sweeping_hit_area_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_sweeping_hit_area_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -4082,7 +4082,7 @@ int battle_command_cone_colision_start(BattleCommandPutmodelMinusStartArg0 *arg0
  * The task's 0x90-byte payload keeps its retail layout and size, as its callback
  * battle_command_screenshot_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_command_screenshot_task task, counts it in the
@@ -4146,7 +4146,7 @@ int battle_command_screenshot_start(BattleCommandPutmodelMinusStartArg0 *arg0, B
  * instance state keeps its retail layout and size, so the owner task and the config
  * it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the config applies to the owner (battle_command_params_apply_to_actor), loads the model snapshot for
  * the config's id (battle_model_reference_load_by_id) and, for each of the config's groups, draws a start
@@ -4234,7 +4234,7 @@ int battle_command_upsmoke_sp_start(Request *request, Task *owner)
  * size, as its callback battle_command_icon_controll_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_icon_controll_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -4283,7 +4283,7 @@ int battle_command_icon_controll_start(BattleCommandPutmodelMinusStartArg0 *arg0
  * The task's 0x2C-byte payload keeps its retail layout and size, as its callback
  * battle_command_hold_at_attachment_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_hold_at_attachment_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -4323,7 +4323,7 @@ int battle_command_model_bind_start(BattleCommandReviveStopStartSource *source, 
  * The task's 0x4C-byte payload keeps its retail layout and size, as its callback
  * battle_command_chara_press_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_chara_press_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -4363,7 +4363,7 @@ int battle_command_chara_press_start(BattleCommandReviveStopStartSource *source,
  * The task's 0x38-byte payload keeps its retail layout and size, as its callback
  * battle_command_pause_range_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_pause_range_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -4406,7 +4406,7 @@ int battle_command_pause_range_start(BattleCommandReviveStopStartSource *source,
  * sizeof(BattleObject) instead of 0x58. The child record keeps its retail layout
  * and size, so the context actor task and the params it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_beam_effect_task task, counts it in the
@@ -4464,7 +4464,7 @@ int battle_command_thunder_start(BattleCommandPutmodelMinusStartArg0 *arg0, Batt
  * its retail layout and size, so the context actor task it holds is a guest address
  * and the params copy stays at its retail offset.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (+0x08, battle_model_reference_load_by_id), creates a battle_projectile_spawner_task task, counts it in
@@ -4520,7 +4520,7 @@ int battle_command_target_model_start(BattleCommandPutmodelMinusStartArg0 *arg0,
  * and size, so the context actor task it holds is a guest address and the params
  * copy stays at its retail offset.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (+0x08, battle_model_reference_load_by_id), creates a battle_model_projectile_task task, counts it in
@@ -4576,7 +4576,7 @@ int battle_command_fade_model_start(BattleCommandPutmodelMinusStartArg0 *arg0, B
  * sizeof(BattleObject) instead of 0x58. The child record keeps its retail layout
  * and size, so the context actor task and the params it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_command_charashadow_task task, counts it in the
@@ -4635,7 +4635,7 @@ int battle_command_charashadow_start(BattleCommandPutmodelMinusStartArg0 *arg0, 
  * sizeof(BattleObject) instead of 0x58. The child record keeps its retail layout
  * and size, so the context actor task and the params it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_configured_effect_model_task task, counts it in the
@@ -4693,7 +4693,7 @@ int battle_command_putmodel_start(BattleCommandPutmodelMinusStartArg0 *arg0, Bat
  * sizeof(BattleObject) instead of 0x58. The child record keeps its retail layout
  * and size, so the context actor task and the params it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_texture_flash_task task, counts it in the
@@ -4753,7 +4753,7 @@ int battle_command_texscreen_start(BattleCommandPutmodelMinusStartArg0 *arg0, Ba
  * The task's 0x2C-byte payload keeps its retail layout and size, as its callback
  * battle_command_set_command_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_set_command_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -4799,7 +4799,7 @@ int battle_command_set_command_start(BattleCommandPutmodelMinusStartArg0 *arg0, 
  * The child records keep their retail layout and size, so the context actor task
  * they hold is a guest address and the params copy stays at its retail offset.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (+0x08, battle_model_reference_load_by_id) and, for each of the params' count
@@ -4864,7 +4864,7 @@ int battle_command_upsmoke_start(BattleCommandPutmodelMinusStartArg0 *arg0, Batt
  * sizeof(BattleObject) instead of 0x58. The child record keeps its retail layout
  * and size, so the context actor task and the params it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_particle_group_spawn_two_level task, counts it in the
@@ -4924,7 +4924,7 @@ int battle_command_upsmoke_ex_start(BattleCommandPutmodelMinusStartArg0 *arg0, B
  * context actor task they hold is a guest address and the params copy stays at its
  * retail offset.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (+0x08, battle_model_reference_load_by_id) and, for each of the params' count
@@ -4991,7 +4991,7 @@ int battle_command_upcircle_start(BattleCommandPutmodelMinusStartArg0 *arg0, Bat
  * context actor task they hold is a guest address and the params copy stays at its
  * retail offset.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (+0x08, battle_model_reference_load_by_id) and, for each of the params' count
@@ -5057,7 +5057,7 @@ int battle_command_upcircleex_start(BattleCommandPutmodelMinusStartArg0 *arg0, B
  * The child records keep their retail layout and size, so the context actor task
  * they hold is a guest address and the params copy stays at its retail offset.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (+0x08, battle_model_reference_load_by_id) and, for each of the params' count
@@ -5122,7 +5122,7 @@ int battle_command_smoke_start(BattleCommandPutmodelMinusStartArg0 *arg0, Battle
  * and size, so the context actor task it holds is a guest address and the params
  * copy stays at its retail offset.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (+0x08, battle_model_reference_load_by_id), creates a battle_particle_burst_emitter_task task, counts it in
@@ -5176,7 +5176,7 @@ int battle_command_sparc_model_start(BattleCommandPutmodelMinusStartArg0 *arg0, 
  * size, as its callback battle_character_colour_flash_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), then for each index
  * from the params' start (+0x14) up to their end (+0x16) that is a multiple of
@@ -5229,7 +5229,7 @@ int battle_command_putcopymodel_start(BattleCommandPutmodelMinusStartArg0 *arg0,
  * sizeof(BattleObject) instead of 0x58. The child record keeps its retail layout
  * and size, so the context actor task and the params it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_effect_copy_texture_to_character task, counts it in the
@@ -5287,7 +5287,7 @@ int battle_command_texchange_start(BattleCommandPutmodelMinusStartArg0 *arg0, Ba
  * sizeof(BattleObject) instead of 0x58. The child record keeps its retail layout
  * and size, so the context actor task and the params it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_four_point_quad_task task, counts it in the
@@ -5342,7 +5342,7 @@ int battle_command_polywall_start(BattleCommandPutmodelMinusStartArg0 *arg0, Bat
  * The task's 0x10-byte payload keeps its retail layout and size, as its callback
  * battle_command_chara_color_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_chara_color_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -5401,7 +5401,7 @@ int battle_command_flairewing_handler(void) {
  * sizeof(BattleObject) instead of 0x58. The child record keeps its retail layout
  * and size, so the context actor task and the params it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (battle_model_reference_load_by_id), creates a battle_homing_projectile_emitter_task task, counts it in the
@@ -5467,7 +5467,7 @@ int battle_command_target_spr_start(BattleCommandPutmodelMinusStartArg0 *arg0, B
  * and size, so the context actor task it holds is a guest address and the params
  * copy stays at its retail offset.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (+0x08, battle_model_reference_load_by_id) when it is nonzero, creates a battle_texture_animation_effect_task
@@ -5539,7 +5539,7 @@ int battle_command_facechange_start(BattleCommandPutmodelMinusStartArg0 *arg0, B
  * record keeps its retail layout and size, so the context actor task and the params
  * it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_chara_break_task
  * task, counts it in the pending count at battle_state + 0x1C4, gives it a zeroed
@@ -5598,7 +5598,7 @@ int battle_command_chara_break_start(BattleCommandPutmodelMinusStartArg0 *arg0, 
  * sizeof(BattleObject) instead of 0x58. The child record keeps its retail layout
  * and size, so the context actor task and the params it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), takes the payload of
  * the actor's first child task (battle_character_attachment_object selector 1; left unset when there is
@@ -5664,7 +5664,7 @@ int battle_command_draqma_hand_start(BattleCommandPutmodelMinusStartArg0 *arg0, 
  * and size, so the context actor task it holds is a guest address and the params
  * copy stays at its retail offset.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), takes the payload of
  * the actor's first child task (battle_character_attachment_object selector 1; left unset when there is
@@ -5733,7 +5733,7 @@ int battle_command_hit_weapon_start(BattleCommandPutmodelMinusStartArg0 *arg0, B
  * and size, so the context actor task it holds is a guest address and the params
  * copy stays at its retail offset.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), loads the model record
  * for the params' id (+0x08, battle_model_reference_load_by_id), creates a battle_attached_effect_model_task task, counts it in
@@ -5798,7 +5798,7 @@ int battle_command_move_model_start(BattleCommandPutmodelMinusStartArg0 *arg0, B
  * size, as its callback battle_command_system_camera_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_system_camera_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -5857,7 +5857,7 @@ int battle_command_system_camera_start(BattleCommandPutmodelMinusStartArg0 *arg0
  * The match entry is a retail 0x10-byte resource entry (battle_resource.h), so its
  * params word (+0x0C) is a guest address, read with HOST() (a pointer would read host
  * +0x10, in the next entry); the params' +0x08 word is a model id.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0010.
  *
  * When the command's params (entry +0x0C) apply to the context actor (battle_command_params_apply_to_actor),
@@ -5916,7 +5916,7 @@ int battle_command_rangehit_start(BattleCommandPutmodelMinusStartArg0 *arg0, Bat
  * The match entry is a retail 0x10-byte resource entry (battle_resource.h), so its
  * params word (+0x0C) is a guest address, read with HOST() (a pointer would read host
  * +0x10, in the next entry); the params' +0x08 word is a model id.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0009; Decision 0010.
  *
  * When the command's params (entry +0x0C) apply to the context actor (battle_command_params_apply_to_actor),
@@ -5971,7 +5971,7 @@ int battle_command_call_effect_start(BattleCommandPutmodelMinusStartArg0 *arg0, 
  * task's 0x30-byte payload keeps its retail layout and size, as its callback
  * battle_expanding_ring_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_expanding_ring_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -6026,7 +6026,7 @@ int battle_command_allhit_start(BattleCommandPutmodelMinusStartArg0 *arg0, Battl
  * size, as its callback battle_target_sweep_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_target_sweep_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -6071,7 +6071,7 @@ int battle_command_colision_box_start(BattleCommandPutmodelMinusStartArg0 *arg0,
  * The task's 0x2C-byte payload keeps its retail layout and size, as its callback
  * battle_command_task_four_timed_actions reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_task_four_timed_actions
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -6115,7 +6115,7 @@ int battle_command_stage_fade_start(BattleCommandPutmodelMinusStartArg0 *arg0, B
  * size, as its callback battle_command_ranbu_haichi_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_ranbu_haichi_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -6159,7 +6159,7 @@ int battle_command_ranbu_haichi_start(BattleCommandPutmodelMinusStartArg0 *arg0,
  * The task's 0x24-byte payload keeps its retail layout and size, as its callback
  * battle_command_chara_fade_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_chara_fade_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -6203,7 +6203,7 @@ int battle_command_chara_fade_start(BattleCommandPutmodelMinusStartArg0 *arg0, B
  * The task's 0x10-byte payload keeps its retail layout and size, as its callback
  * battle_command_stage_color_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_stage_color_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -6251,7 +6251,7 @@ int battle_command_stage_color_start(BattleCommandPutmodelMinusStartArg0 *arg0, 
  * battle_weapon_effect_controller_task read it: the context actor task at +0x04 is a guest address and the
  * params copy stays at +0x14.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_weapon_cont_task
  * task when battle_name_classify_six_pairs classifies the name of the actor's registry node as kind 2,
@@ -6315,7 +6315,7 @@ int battle_command_weapon_cont_start(BattleCommandPutmodelMinusStartArg0 *arg0, 
  * size, as its callback battle_command_motion_pause_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_motion_pause_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -6363,7 +6363,7 @@ int battle_command_motion_pause_start(BattleCommandPutmodelMinusStartArg0 *arg0,
  * retail 0x58. The 0x70-byte child record keeps retail layout, so its actor task
  * word (+0x04) is a guest address, as battle_trail_ribbon_task reads it.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the command's params (entry +0x0C) apply to the context actor (battle_command_params_apply_to_actor)
  * and, with params flag 0x8000, the params' kind byte (+0x45) is 0xFF or the
@@ -6431,7 +6431,7 @@ int battle_command_start_trail_effect(BattleCommandPutmodelMinusStartArg0 *arg0,
  * allocated at sizeof(BattleObject) instead of retail 0x58. The 0x50-byte child
  * keeps retail layout, so its actor task word (+0x08) is a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the command's params (entry +0x0C) apply to the context actor (battle_command_params_apply_to_actor),
  * loads a model into a copy: for an id that is a multiple of 10, or for actor kinds
@@ -6528,7 +6528,7 @@ int battle_command_start_model_task(BattleCommandPutmodelMinusStartArg0 *arg0, B
  * retail 0x58. The 0xC4-byte work record keeps retail layout, so its actor task
  * (+0x70) and params (+0xC0) words are guest addresses, as battle_camera_path_effect_task reads them.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the command's params (entry +0x0C) apply to the context actor (battle_command_params_apply_to_actor),
  * loads the params' model (+0x08, battle_model_reference_load_by_id), creates a battle_camera_path_effect_task task, counts
@@ -6585,7 +6585,7 @@ int battle_command_start_camera_path_effect(BattleCommandPutmodelMinusStartArg0 
  * layout, so its actor task word (+0x04) is a guest address, as battle_command_effect_model_task reads
  * it, and the params copy stays at +0x1C.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the command's params (entry +0x0C) apply to the context actor (battle_command_params_apply_to_actor),
  * loads the params' model (+0x08, battle_model_reference_load_by_id), creates a battle_command_effect_model_task task, counts
@@ -6638,7 +6638,7 @@ int battle_command_start_effect_task(BattleCommandPutmodelMinusStartArg0 *arg0, 
  * The task's 0xF0-byte payload keeps its retail layout and size, as its callback
  * battle_command_stage_light_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_stage_light_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -6680,7 +6680,7 @@ int battle_command_stage_light_start(BattleCommandPutmodelMinusStartArg0 *arg0, 
  * size, as its callback battle_command_set_pause_ex_task reads it, so the pointers it holds are guest
  * addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_set_pause_ex_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -6731,7 +6731,7 @@ int battle_command_set_pause_ex_start(BattleCommandPutmodelMinusStartArg0 *arg0,
  * The task's 0x14-byte payload keeps its retail layout and size, as its callback
  * battle_command_set_pause_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_set_pause_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -6782,7 +6782,7 @@ int battle_command_set_pause_start(BattleCommandPutmodelMinusStartArg0 *arg0, Ba
  * The task's 0xAC-byte payload keeps its retail layout and size, as its callback
  * battle_command_point_light_task reads it, so the pointers it holds are guest addresses.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * When the params apply to the context actor (battle_command_params_apply_to_actor), creates a battle_command_point_light_task
  * task, counts it in the pending count at battle_state + 0x1C4, and gives it a
@@ -7017,7 +7017,7 @@ fail:
  * declares `void *`, which on the host moved the second slot; it is a u32 here. The
  * 0xAC-byte payload keeps its retail layout (its callback battle_stv_load_task reads the name at
  * +0x6C), and the task's slot 0 is where the decomp's view puts it (task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010.
  *
  * Takes the bank index from battle_music_pick_category; flag 0x1000 alternates between two banks
@@ -7063,7 +7063,7 @@ void battle_stv_start_next_load(void)
  * the two sample-bank buffers at +0x7C hold guest addresses (guest.h); declared as
  * pointers they would move the names at +0x84. The buffer goes back to the sound
  * manager as a host pointer.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * For slot 0 only, when its buffer is set, reloads the named bank through sound_track_load_and_wait
@@ -7197,7 +7197,7 @@ void battle_stv_load_task_create_for_crew(void) {
  * offsets (the names at +0x6C/+0x7C): its loaded buffer (+0x9C) is a guest address too,
  * and its read operation (+0x08) is the request handle file_request_queue_read returns, already a
  * 32-bit value (request_queue.h), kept as it is; pointers would have moved the names.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * State 1 formats the path from the payload's current name and starts the read; state 2
@@ -7374,7 +7374,7 @@ s16 battle_stv_family_base(void)
  * task keeps its grid piece at slot 0, host +0x28 (task.h), where the decomp reads
  * retail +0x24.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0009 (task header); Decision 0010.
+ * the development notes); Decision 0009 (task header); Decision 0010.
  *
  * Walks the twelve pieces, names each piece's model (battle_character_model_name_format), classifies it and
  * maps battle_action_id_range_group of its value to a result; returns category + result.
@@ -7870,7 +7870,7 @@ s16 battle_selector_mode_code(int value_wide) { s16 value = (s16)value_wide; /* 
  * (battle_voice_open_stream stores audio_stream_request_mode1_large's index + 0x10; sound_handle_is_playing takes a u32), which the
  * decomp declares `void *`; on the host that grew the slots to 0x18 bytes. It is a u32
  * here, and the slots keep their retail stride.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010.
  *
  * Reads the payload's slot index; when the slot's stream has stopped (sound_handle_is_playing returns
@@ -7906,7 +7906,7 @@ void battle_stream_wait_cached(BattleStreamWaitCachedTask *task) {
  * the slots to 0x18 bytes and moved selector, variant and ids. It is a u32 here. The
  * task's payload (slot 0, task.h) and the battle object's state pointer at host +0x50
  * (decision 0010) are where the decomp's views put them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010.
  *
  * When the actor's state allows it (battle_actor_route_available, values 0x15/0x16, modes 0x17/0x10),
@@ -7951,7 +7951,7 @@ void battle_stream_stop_actor(SkiesTask *task) {
  * layout, so its match list (+0x298) is a guest address, passed to the match call
  * battle_match_list_predicate as a host pointer (its last parameter is a pointer on the host).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Writes the sound file name for request (first, second) of the actor's battle task
  * into dst, by variant: 0 the plain id; 1 and 2..5, 9 only when the actor's match
@@ -8187,7 +8187,7 @@ int battle_sound_format_file_name(char *dst, int first_wide, int second_wide,
  * layout (battle_object.h): the handle (+0x10) is a guest address of a host
  * registry node (battle_resource.h), whose name is at host +0x10 (retail +0x0C).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Reads the level from the actor's model name (battle_name_classify_six_pairs) and returns the
  * matching id of the first series (levels 0..5), or -1.
@@ -8221,7 +8221,7 @@ int battle_sound_series1_for_level(Context *context) {
  * layout (battle_object.h): the handle (+0x10) is a guest address of a host
  * registry node (battle_resource.h), whose name is at host +0x10 (retail +0x0C).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Reads the level from the actor's model name (battle_name_classify_six_pairs) and returns the
  * matching id of the second series (levels 0..5), or -1.
@@ -8255,7 +8255,7 @@ int battle_sound_series2_for_level(Context *context) {
  * layout (battle_object.h): the handle (+0x10) is a guest address of a host
  * registry node (battle_resource.h), whose name is at host +0x10 (retail +0x0C).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Reads the level from the actor's model name (battle_name_classify_six_pairs) and returns the
  * matching id of the third series (levels 0..5), or -1.
@@ -8289,7 +8289,7 @@ int battle_sound_series3_for_level(Context *context) {
  * layout (battle_object.h): the handle (+0x10) is a guest address of a host
  * registry node (battle_resource.h), whose name is at host +0x10 (retail +0x0C).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Reads the level from the actor's model name (battle_name_classify_six_pairs) and returns the
  * matching id of the fourth series (levels 0..5), or -1.
@@ -8334,7 +8334,7 @@ int battle_sound_series4_for_level(Context *context) {
  * registry node (battle_resource.h), whose name is at host +0x10 (retail +0x0C);
  * the state stays the host pointer at +0x50.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * For a model without a level (battle_name_classify_six_pairs returns -1) returns 5700 or 5701 for the
  * state's ids 132/151 and 140/152, else -1. Otherwise takes the level's base id
@@ -8511,7 +8511,7 @@ s8 battle_actor_request_voice_for_mode(SkiesTask *object, int mode_wide, int val
  * bytes and moved selector, variant and ids. It is a u32 here. The task's slot 0
  * (task.h) and the battle state pointer at host +0x50 (decision 0010) are where the
  * decomp's views put them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0010.
  *
  * Returns 1 when a slot already holds the state's selector with the same ids and
@@ -8610,7 +8610,7 @@ void battle_member_action_sound_publish(const s8 *value) {
  * handle (u32); declared as pointers they moved every later field on the host. The
  * task's slot 0 (task.h) and the battle state pointer at host +0x50 (decision 0010) are
  * where the decomp's views put them.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; Decision 0010.
  *
  * When the marker byte +0x72 equals the state's entry, returns 1 (resetting the marker)
@@ -8760,7 +8760,7 @@ void battle_active_state_event_publish(SkiesTask *object) {
  * (battle_object.h): the handle (+0x10) is a guest address of a host registry node
  * (battle_resource.h), whose name is at host +0x10 (retail +0x0C).
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Looks up member `value`'s battle task (battle_character_find_by_id_or_first) and the level in its model
  * name (battle_name_classify_six_pairs). Without a level, or for level 2 when battle_ma_model_find_first finds a
@@ -8821,7 +8821,7 @@ int battle_sound_id_for_member_action(int value, int mode) {
  * (retail +0x30) is at host +0x38. The table's 0x10-byte entries keep retail
  * layout, so an entry's payload (+0x0C) is a guest address.
  * Port rule: preserve retail ABI and data assumptions (see
- * docs/override-changes.md); Decision 0008; Decision 0010.
+ * the development notes); Decision 0008; Decision 0010.
  *
  * Takes a default index by mode (0x21, 0x27, 0x39, 0x28, 0x19). Unless mode is 2,
  * finds the model's command 0x36/3 entry (battle_match_table_find) and takes the index from its

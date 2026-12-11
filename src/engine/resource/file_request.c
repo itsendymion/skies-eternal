@@ -77,7 +77,7 @@ void *file_open_forward(const char *path);
  * the queue's host layout and the open file is the loader's host record (loader.h),
  * so the request's output slot goes into the loader's result field and the request
  * priority (retail +0x88) is SkiesLoader.priority.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/request_queue.h).
  *
  * A cancelled request finishes. State 0 points the loader's output at the request
@@ -131,7 +131,7 @@ s32 file_request_step(Request *request) {
  * record (loader.h): its output length (retail +0x54) is SkiesLoader.aligned and its
  * priorities (retail +0x88/+0x8C) SkiesLoader.priority and base_priority. The value
  * retail passed through a pointer-typed local is the length, kept as an s32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/request_queue.h).
  *
  * Until the queue is empty: picks the request with the highest file priority, opens
@@ -251,7 +251,7 @@ s32 file_request_pump_queue(void) {
 /*
  * Departure from the decomp: the owner
  * comes as its handle (request_queue.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/request_queue.h).
  *
  * While the request is pending (path word set) returns 0; otherwise frees the owner
@@ -278,7 +278,7 @@ void *file_request_take_result(void *handle)
  * Departure from the decomp: requests and owners have the queue's host layout and the owner comes as its
  * handle (request_queue.h); retail's struct for them
  * has padding at retail offsets.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/request_queue.h).
  */
 
@@ -328,7 +328,7 @@ void file_request_cancel_owner(void *handle) {
  * Departure from the decomp: the owner
  * comes as its handle (request_queue.h), and its path word is a whole pointer that
  * file_request_pump_queue clears when it retires the request; retail tests it as a u32.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/request_queue.h).
  */
 
@@ -344,7 +344,7 @@ int file_request_is_complete(void *handle)
  * queue's one host layout and are allocated at host size; retail allocates 8 bytes
  * plus the path and 0x34 bytes, which the unit's own pointer struct overruns on a
  * 64-bit host. The owner goes back as its handle (request_queue.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/request_queue.h).
  */
 
@@ -417,7 +417,7 @@ void *file_request_queue_read(const char *path) {
  * queue's one host layout and are allocated at host size; retail allocates 8 bytes
  * plus the path and 0x34 bytes, which the unit's own pointer struct overruns on a
  * 64-bit host. The owner goes back as its handle (request_queue.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md and
+ * Port rule: preserve retail ABI and data assumptions (see the development notes and
  * src/game/include/request_queue.h).
  */
 
@@ -487,7 +487,7 @@ void file_request_pump_once(void) {
 /*
  * Departure from the decomp: the
  * record is the host layout in loader.h.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Opens `path` (loader_open_sync), allocates its load length, loads into it
  * (loader_load_sync), releases the loader and returns the buffer; null when the open or
@@ -619,7 +619,7 @@ int stepped_loader_state(struct Fn801C6BC8Entry *entry) {
  * Departure from the decomp: the slot is a
  * pointer in the host record (loader.h). Retail stores it as an int at +0x4C.
  * Port rule: preserve retail ABI and data assumptions; "Retail bugs the port
- * must handle" (flags_hook_return_one / stepped_loader_set_result) (see docs/override-changes.md).
+ * must handle" (flags_hook_return_one / stepped_loader_set_result).
  *
  * Callers pass a third argument that retail ignores; so does the host.
  */

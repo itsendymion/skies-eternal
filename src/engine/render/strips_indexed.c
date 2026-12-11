@@ -49,7 +49,7 @@ extern void fn_8024CD94(u32 attribute, u32 type);
 extern void fn_8024D25C(void);
 extern void fn_8024D294(u32 format, u32 attribute, int count, u32 type, u8 fraction);
 extern void fn_8024DA00(int attribute, const void *base, u8 stride);
-extern void fn_8024E478(u8 primitive, u8 format, u16 count);
+extern void fn_8024E478(int primitive, int format, u16 count);
 extern void fn_8024E6DC(s32 mode);
 extern void vertex_desc_set_position(s32);
 extern void vertex_desc_set_position_colour(u32 first, u32 second);
@@ -764,7 +764,7 @@ void strips_indexed_normal_stream_uv_28(float code, s16 *stream, const void *ver
  * Override for src/matching/fn_8029EE28.c (pack an ARGB float colour into RGBA
  * bytes), whole-function asm, written from its C reference.
  * porting rules: "Assembly-owned replacement boundaries" (colour_pack_argb_to_rgba / colour_unpack_rgba_to_argb)
- * (see docs/override-changes.md).
+ * (see the development notes).
  *
  * bytes[3] = q(color[0]), bytes[0] = q(color[1]), bytes[1] = q(color[2]),
  * bytes[2] = q(color[3]). Retail programs GQR1 for u8 with scale 8 and stores
@@ -800,7 +800,7 @@ void colour_pack_argb_to_rgba(const f32 *color, u8 *bytes)
  * Override for src/matching/fn_8029EE50.c (unpack RGBA bytes into an ARGB float
  * colour), whole-function asm, written from its C reference.
  * porting rules: "Assembly-owned replacement boundaries" (colour_pack_argb_to_rgba / colour_unpack_rgba_to_argb)
- * (see docs/override-changes.md).
+ * (see the development notes).
  *
  * color[0] = bytes[3] / 256, color[1] = bytes[0] / 256, color[2] = bytes[1] / 256,
  * color[3] = bytes[2] / 256 (so 255 gives 0.996). Retail programs GQR1 for u8 with

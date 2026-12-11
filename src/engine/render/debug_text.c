@@ -8,7 +8,7 @@
  *
  * The functions are in retail address order (0x80290A60 to 0x80290EA8) and still carry
  * their address names. A comment that begins "Override for" says what the port changed
- * from the decomp's source (docs/override-changes.md).
+ * from the decomp's source.
  */
 
 #include <stdarg.h>
@@ -36,7 +36,7 @@ extern u32 debug_text_colour;           /* the text colour */
 extern f32 text_draw_depth;           /* the depth text is drawn at */
 
 extern s32 strlen(const char *text);
-extern void fn_8024E478(u8 type, u8 format, u16 count);
+extern void fn_8024E478(int type, int format, u16 count);
 extern void render_set_blend_mode(u16 first, u16 second, u16 third, u16 fourth);
 extern void render_set_texture_filter(u16 value);
 extern void render_texture_init_gx_object(TextureImage *texture, u32 unit);
@@ -50,7 +50,7 @@ extern void view_load_screen_projection(void);
  * replaced by <stdarg.h>, and the write-gather pipe stores routed to aurora's FIFO
  * as the `wgpipe` transform does for decomp units (skies_fifo_*, src/sdk/gx_draw.c).
  * Port rule: preserve retail ABI and data assumptions and "GX FIFO render
- * boundaries" (see docs/override-changes.md).
+ * boundaries".
  */
 
 static inline void GXPosition3f32(f32 x, f32 y, f32 z)

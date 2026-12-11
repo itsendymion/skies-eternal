@@ -19,14 +19,17 @@ flags; with every option at its first value, the game plays as the console did.
 | Deck | Option | Flags |
 | --- | --- | --- |
 | Disc & Setup (silver) | Disc image | `--disc` |
-| | System font | `--font` (found by itself in the start folder, beside the game or in Dolphin's `GC` folder) |
+| | System font (optional: without one, the built-in free stand-in) | `--font` (found by itself in the start folder, beside the game or in Dolphin's `GC` folder) |
 | | Open this launcher every time | none: off sails straight on with the saved settings |
 | Graphics (blue) | Widescreen | `--widescreen` |
+| | Window or full screen: Window, Full screen (borderless); not on Android | `--windowed`, `--fullscreen` |
 | | Gauges and panels reach: 21:9, 16:9, the whole screen (with Widescreen) | `--hud-aspect <w:h>` (`--hud-aspect full` for the whole screen) |
 | | Smooth motion: 30, 60, 90, 120, 144 | `--fps <n>` |
 | | Run ahead of the tick | `--fps-lead <n>` in place of `--fps` |
 | | Bloom: Off, Subtle, Glowing, Dreamy | `--bloom[=subtle\|dreamy]` |
 | | Cel shading: Off, Storybook, Ink only, Bands only | `--cel-shade[=lines\|bands]` |
+| | PlayStation look: Off, Wobbly, Steady | `--psx[=steady]` (`=geometry` or `=screen` for one half, for comparing) |
+| | Valkyria (prototype) | `--valkyria` |
 | | Relief: Off, Subtle, Carved, Deep, Polished | `--bump-map[=subtle\|strong\|strong,shiny]` |
 | | Texture pack | `--textures <dir>` |
 | | Title logo: Eternal, Legends | `--legacy-title-logo` |

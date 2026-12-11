@@ -107,7 +107,7 @@ void controller_reset_module(void);
 /*
  * Whole-function asm in the decomp, written from its C reference.
  * porting rules: "Assembly-owned replacement boundaries" (controller_read_pads, the input
- * boundary) (see docs/override-changes.md).
+ * boundary).
  *
  * Swaps the current and previous PADStatus buffers, reads and clamps the pads, then
  * fills the four 0x1C-byte game records: held, not-held, pressed and released masks
@@ -314,7 +314,7 @@ void controller_clear_state(void)
  * its C readers declare (config/retail_data.json); the records keep the retail
  * 0x1C-byte layout, stick s16 x/y at +0x14/+0x16.
  * porting rules: "Assembly-owned replacement boundaries" (controller_stick_magnitude) (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * With a positive `dead_zone` and both |x| and |y| below it, returns 0.0. Otherwise
  * returns math_signed_sqrt(x * x + y * y), where retail stores the 32-bit sum as a halfword
@@ -362,7 +362,7 @@ f32 controller_stick_magnitude(s32 index, s32 dead_zone)
  * short, its one caller (field_ship_steering_step, also asm-owned) compares the word with -1 and
  * -2.
  * porting rules: "Assembly-owned replacement boundaries" (controller_stick_angle) (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Returns -1 when the stick is at rest (x and y both 0) or the input lock
  * `stick_input_locked` is set, -2 when |x| and |y| are both below `dead_zone`, otherwise
@@ -405,7 +405,7 @@ s32 controller_stick_angle(s32 index, s32 dead_zone)
  * its C readers declare (config/retail_data.json); the records keep the retail
  * 0x1C-byte layout, stick s16 x/y at +0x14/+0x16.
  * porting rules: "Assembly-owned replacement boundaries" (controller_stick_degrees) (see
- * docs/override-changes.md).
+ * the development notes).
  *
  * Classifies the stick as controller_stick_angle does: -1.0 at rest or under the input lock
  * `stick_input_locked`, -2.0 inside the dead zone, otherwise the u16 angle

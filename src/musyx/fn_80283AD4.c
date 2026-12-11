@@ -3,7 +3,7 @@
  * voice array as host DspVoice records. Retail views dspVoice (lbl_80347D8C) as
  * 0xF4-byte records with the in-loop-buffer byte at +0x9C; the array has the host
  * layout of DSPvoice.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Returns whether DSP voice `index` is playing from its virtual sample loop buffer.
  */

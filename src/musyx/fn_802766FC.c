@@ -3,7 +3,7 @@
  * variables by member on the host SYNTH_VOICE (MusyxSynthVoice). Retail views the
  * voice through a pad struct with local_vars at +0xAC; the voice comes from the synth
  * voice array lbl_80347CB0, which has the host layout (local_vars at +0x120).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Reads an extended controller (inpGetExCtrl fn_80282FEC) when `controller` is set;
  * otherwise masks `index` to five bits and reads one of the voice's sixteen local

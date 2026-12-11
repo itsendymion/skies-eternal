@@ -5,7 +5,7 @@
  * curAddr at +0x38 and local_vars at +0xAC; the voice comes from the synth voice array
  * lbl_80347CB0, which has the host layout (addr +0x58, curAddr +0x60, local_vars
  * +0x120).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Reads both selected 32-bit variables (local, global lbl_8032BDEC or extended
  * controller fn_80282FEC), tests equality (0) or signed less-than (1), inverts the

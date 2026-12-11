@@ -926,7 +926,7 @@ void save_object_set_progress(SaveObjectSetProgressObject* object, u32 numerator
  * Departure from the decomp: the
  * task's flags and state are read at host +0x18/+0x19 (SkiesTask, task.h), where the
  * decomp's `u8 padc[12]` after the 8-byte owner pointer put them at +0x1C/+0x1D.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009.
  *
  * Mounts the card (memory_card_mount_and_check), counts free slots from the free space, then for each
@@ -1158,7 +1158,7 @@ void memory_card_scan_slot(Task *task) {
  * cleared eight bytes, over +0x250..+0x257. The owner's payload and the new task's
  * record are task slot 0, at host +0x28 (task.h), where the decomp's `u8 pad_00[0x24]`
  * views already put them; the new task's slot 1 is host +0x30.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0009 (task header) and Decision 0016 (card menu payload).
  *
  * Creates the scan task (task_create_after_parent with callback memory_card_scan_slot) under the menu, gives
@@ -1555,7 +1555,7 @@ s32 memory_card_private_state(s32 channel, SkiesTask *object)
  * layout (save_menu_relocate_tpl): their image table and their image and palette records hold
  * guest addresses, and their pixel and palette bytes stay in disc order, which is what
  * retail writes to the card. The payload is task slot 0 (host +0x28, task.h).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * "The memory-card scan callback memory_card_scan_slot ..." (the save format); Decision 0008
  * (guest addresses), Decision 0009 (task header) and Decision 0016 (memory card saves).
  *
@@ -1833,7 +1833,7 @@ void memory_card_clear_save_phase(MemoryCardClearSavePhaseUnk *arg0) {
  * +0x268. The payload is task slot 0 (host +0x28, task.h). The module's objects are the
  * shared ones the memory_card_private_state unit owns (the decomp declared them local to the unit for
  * matching), and the read's callback is declared a pointer, as CARDReadAsync takes it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 (guest addresses), Decision 0009 (task header) and Decision 0016
  * (memory card saves).
  *
@@ -1862,16 +1862,16 @@ s32 memory_card_start_read(Fn801A3B30Object *object)
     fn_8025F120((*(MemoryCardStartReadDescriptor *)&card_transfer_descriptor).name_04, lbl_80308178);
     (*(MemoryCardStartReadDescriptor *)&card_transfer_descriptor).buffer_00 = arena_allocate_tracked(0x6000);
     STATE(object)->descriptor_258 = GUEST(&(*(MemoryCardStartReadDescriptor *)&card_transfer_descriptor));
-    if (((s32 (*)(u8, s32 *))memory_card_mount_and_check)(STATE(object)->channel_04, &status) == 0) {
+    if (((s32 (*)(int, s32 *))memory_card_mount_and_check)(STATE(object)->channel_04, &status) == 0) {
         return 0;
     }
     do {
-        status = ((s32 (*)(u8, char *, MemoryCardPrivateStateFileInfo *))fn_80249B18)(STATE(object)->channel_04, lbl_80308178, &lbl_80308164);
+        status = ((s32 (*)(int, char *, MemoryCardPrivateStateFileInfo *))fn_80249B18)(STATE(object)->channel_04, lbl_80308178, &lbl_80308164);
     } while (status == -1);
     if (status != 0) {
         return 0;
     }
-    STATE(object)->transferred_264 = ((s32 (*)(u8))fn_802470A8)(STATE(object)->channel_04);
+    STATE(object)->transferred_264 = ((s32 (*)(int))fn_802470A8)(STATE(object)->channel_04);
     status = fn_8024A324(&lbl_80308164, (*(MemoryCardStartReadDescriptor *)&card_transfer_descriptor).buffer_00, 0x6000, 0, (void *)0);
     if (status != -1 && status != 0) {
         return 0;
@@ -2199,7 +2199,7 @@ void save_menu_load_resident_files(void *menu)
 /*
  * Departure from the decomp: the block is a pointer. Retail takes it as an int,
  * which loses the upper half on a 64-bit host.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md).
+ * Port rule: preserve retail ABI and data assumptions.
  *
  * Frees the block to the heap whose index is heap_current_index.
  */
@@ -2220,7 +2220,7 @@ void save_menu_release_resident_callback(void *block)
  * words it relocates are read big-endian and become guest addresses in host order: the
  * header's count and image table, each table entry's image and palette records, and
  * each record's data word (+0x08).
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 (guest addresses) and Decision 0016 (memory card saves).
  *
  * Reports a file whose magic is not 0x0020AF30 (boot_report_fatal_error) and relocates it anyway.

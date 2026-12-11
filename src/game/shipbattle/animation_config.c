@@ -1208,7 +1208,7 @@ void ship_route_warp_load(void) {
  * the retail 8-byte stride): the record's +0x20 word (a guest address, copied as it
  * is) and parameter word 14 (a u32 key); the decomp's `void *` members would make the
  * stride 16.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * State 0/0xFE appends {record +0x20, parameter word 14 (0 when the list is shorter)}
@@ -1257,7 +1257,7 @@ void ship_party_register_record_value(RouteTask *task) {
  * write it. The decomp's 8-byte pointers put the actor at host +0x08, over the mode
  * word, so setting the mode to 1 made the actor 1 and the first ship battle crashed
  * reading it.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008 and Decision 0009 (task header and actor layout).
  *
  * See the comment above the function.

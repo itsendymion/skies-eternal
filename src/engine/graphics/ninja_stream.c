@@ -113,7 +113,7 @@ ret0:
  * come from its words: the size in words from the first word's high half, the type
  * from its low byte, the vertex count from the second word's high half, where
  * retail reads them as big-endian halfwords.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; plan section 5.3.
  *
  * Skips header-only chunks (types without an element stride, ninja_vertex_stride_words) and
@@ -163,7 +163,7 @@ nonnull:
  * words: the size in words from the first word's high half, the type from its low
  * byte, the vertex count from the second word's high half, where retail reads them
  * as big-endian halfwords.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; plan section 5.3.
  *
  * Walks the vertex chunks to the end chunk (0xFF), adding each chunk's vertex count
@@ -230,7 +230,7 @@ int ninja_count_vertices(u16 *node)
  * come from its words: the size in words from the first word's high half, the type
  * from its low byte, the vertex count from the second word's high half, where
  * retail reads them as big-endian halfwords.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; plan section 5.3.
  *
  * Copies the positions of the list's vertices into `output`, skipping any equal
@@ -302,7 +302,7 @@ s32 ninja_gather_distinct_positions(Scalar *output, u8 *data, s32 limit) {
  * words: the size in words from the first word's high half, the type from its low
  * byte, the vertex count from the second word's high half, where retail reads them
  * as big-endian halfwords.
- * Port rule: preserve retail ABI and data assumptions (see docs/override-changes.md);
+ * Port rule: preserve retail ABI and data assumptions;
  * Decision 0008; plan section 5.3.
  *
  * Copies the positions of the list's vertices into `output` until `limit` positions
