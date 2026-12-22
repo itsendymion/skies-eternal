@@ -1519,6 +1519,7 @@ void chunk_gpu_load_material_bank1(u32 flags, s32 unused1, const GXColor *ambien
         break;
     }
     fn_8024F8B4(4,ambientColor);
+    lights_settle(&light_bank1);
     if (light_bank1.lit != 0) {
         light_bank1.lit = 0;
         for (i = 0; i < 8; i++) {
@@ -1872,6 +1873,7 @@ void chunk_gpu_load_material_bank2(u32 flags, s32 unused1, const GXColor *ambien
         break;
     case 4: default: break;
     }
+    lights_settle(&light_bank2);
     if (light_bank2.lit != 0) {
         light_bank2.lit = 0;
         for (i = 0; i < 8; i++) {

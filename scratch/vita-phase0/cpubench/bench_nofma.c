@@ -1,0 +1,14 @@
+/* bench.c again, with fmaf as a plain multiply-add and its globals renamed. */
+#define NO_FMA
+#define cpubench_run cpubench_run_nofma
+#define fn_80239108 fn_80239108_nofma
+#define matrix_stack_top matrix_stack_top_nofma
+#define vertex_transform_packed_points vertex_transform_packed_points_nofma
+#define vertex_transform_points vertex_transform_points_nofma
+#define vertex_transform_points_copy vertex_transform_points_copy_nofma
+#define vertex_transform_position_normal_pairs vertex_transform_position_normal_pairs_nofma
+#define vertex_transform_position_normal_records vertex_transform_position_normal_records_nofma
+#define vertex_transform_position_normal_records_copy vertex_transform_position_normal_records_copy_nofma
+#define vertex_transform_weighted vertex_transform_weighted_nofma
+#define vertex_weight_scale vertex_weight_scale_nofma
+#include "bench.c"

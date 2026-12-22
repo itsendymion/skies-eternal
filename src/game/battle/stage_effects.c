@@ -651,6 +651,10 @@ s32 battle_stage_edge_approach_factor(Vec3f *position, f32 *out, int direction_w
 
 /* --- 0x8000B320: wave a stage model's vertices along its path record --- */
 
+#if defined(__vita__) || defined(SKIES_LAYER_SKIP)
+void skies_scenery_moves(const void *node); /* src/engine/render/chunk_scan.c */
+#endif
+
 #pragma STDC FP_CONTRACT ON /* retail built this function's file with -fp_contract on (decision 0013) */
 /*
  * Departure from the decomp: the path record keeps its retail layout (it lives in the stage
@@ -686,6 +690,9 @@ s32 battle_stage_wave_vertices(void *input, BattleStageWaveVerticesObject *objec
     if (chunk_edit_describe_vertex_chunk(input, &descriptor) == 0) {
         return 2;
     }
+#if defined(__vita__) || defined(SKIES_LAYER_SKIP)
+    skies_scenery_moves(input);
+#endif
     descriptor.owner = input;
     for (i = 0; (slot = i) < descriptor.count; i++) {
         if (object->values_14 == 0) {

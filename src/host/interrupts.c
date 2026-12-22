@@ -29,11 +29,29 @@ static unsigned int queue_head;
 static unsigned int queue_tail;
 static SDL_SpinLock queue_lock;
 
+#if defined(__vita__)
+/* scratch/vita-game/platform/sound_thread.c: MusyX's ticks run on a thread of their own, where
+ * interrupts mean nothing and what they post runs after them. */
+int vita_on_sound_thread(void);
+void vita_sound_post(void (*handler)(void *), void *context);
+void vita_sound_join(void);
+void skies_audio_deliver_ai(void *context); /* audio.c */
+#define ON_SOUND_THREAD vita_on_sound_thread()
+#else
+#define ON_SOUND_THREAD 0
+#endif
+
 /* Game thread only. */
 static BOOL enabled = TRUE;
 static BOOL delivering;
 
 void skies_interrupt_post(SkiesInterruptHandler handler, void *context) {
+#if defined(__vita__)
+    if (ON_SOUND_THREAD) {
+        vita_sound_post(handler, context);
+        return;
+    }
+#endif
     SDL_LockSpinlock(&queue_lock);
     if (queue_tail - queue_head == QUEUE_SIZE) {
         SDL_UnlockSpinlock(&queue_lock);
@@ -216,7 +234,7 @@ static void deliver(void) {
     Pending pending;
     OSTime now;
 
-    if (!enabled || delivering) {
+    if (ON_SOUND_THREAD || !enabled || delivering) {
         return;
     }
     delivering = TRUE;
@@ -232,6 +250,11 @@ static void deliver(void) {
     }
     while (pop(&pending)) {
         enabled = FALSE; /* a handler may have re-enabled them */
+#if defined(__vita__)
+        if (pending.handler != skies_audio_deliver_ai) {
+            vita_sound_join(); /* it may be MusyX's own */
+        }
+#endif
         pending.handler(pending.context);
     }
     enabled = TRUE;
@@ -242,14 +265,35 @@ void skies_interrupt_poll(void) { deliver(); }
 
 int skies_interrupt_delivering(void) { return delivering; }
 
+#if defined(__vita__)
+int skies_interrupt_set_delivering(int value) {
+    const int before = delivering;
+    delivering = value;
+    return before;
+}
+
+void skies_interrupt_run_posted(void) {
+    Pending pending;
+    while (pop(&pending)) {
+        pending.handler(pending.context);
+    }
+}
+#endif
+
 BOOL OSDisableInterrupts(void) {
     BOOL previous = enabled;
+    if (ON_SOUND_THREAD) {
+        return TRUE;
+    }
     enabled = FALSE;
     return previous;
 }
 
 BOOL OSEnableInterrupts(void) {
     BOOL previous = enabled;
+    if (ON_SOUND_THREAD) {
+        return TRUE;
+    }
     enabled = TRUE;
     deliver();
     return previous;
@@ -257,6 +301,9 @@ BOOL OSEnableInterrupts(void) {
 
 BOOL OSRestoreInterrupts(BOOL level) {
     BOOL previous = enabled;
+    if (ON_SOUND_THREAD) {
+        return TRUE;
+    }
     enabled = level ? TRUE : FALSE;
     if (enabled) {
         deliver();

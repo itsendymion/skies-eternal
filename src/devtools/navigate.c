@@ -649,13 +649,17 @@ void skies_nav_probe(float x, float z, float y) {
             unsigned short flags;
             memcpy(&flags, candidate + 0x10, sizeof(flags));
             solid += (flags & 0x4800) == 0x4800;
-            if ((flags & 0x4800) == 0x4800) {
+            { /* every volume: a trigger's word at +0x10 holds its id with the flags */
                 float *at;
+                unsigned short id;
+                short status;
+                memcpy(&id, candidate + 0x12, sizeof(id));
+                memcpy(&status, candidate + 0x14, sizeof(status));
                 memcpy(&guest, candidate + 0x18, sizeof(guest));
                 at = guest != 0 ? skies_host_address(guest) : NULL;
                 if (at != NULL) {
-                    skies_log(SKIES_LOG_INFO, MODULE, "  solid volume at %.1f %.1f %.1f: solid there %d", at[0], at[1],
-                              at[2], solid_at(at[0], at[1], at[2]));
+                    skies_log(SKIES_LOG_INFO, MODULE, "  volume flags %04x id %u status %d at %.1f %.1f %.1f: solid there %d",
+                              flags, id, status, at[0], at[1], at[2], solid_at(at[0], at[1], at[2]));
                 }
             }
             memcpy(&guest, candidate + 0x30, sizeof(guest));

@@ -105,6 +105,8 @@ void *model_chunk_vertex_data_offset(int token, u8 *base) {
  * added, and the cursor moves to the target.
  */
 
+u32 skies_model_chunks_relocated; /* counts the chunks of model files loaded: skies_model_reach (motion.c) */
+
 void model_chunk_apply_pof0(u8 *chunk)
 {
     u8 *base;
@@ -116,6 +118,7 @@ void model_chunk_apply_pof0(u8 *chunk)
     GuestPtr *target;
     u8 *section;
 
+    skies_model_chunks_relocated++; /* skies */
     current = chunk + 8;
     base = current;
     section = base + *(u32 *)(chunk + 4);

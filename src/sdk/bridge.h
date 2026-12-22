@@ -30,7 +30,12 @@ void skies_gx_array(GXAttr attr, const void *base, u32 bound, u8 stride, bool li
 /* The texture object last loaded into a texture map (gx_objects.c), or NULL. */
 const GXTexObj *skies_gx_texture(GXTexMapID id);
 
+#if defined(__vita__) /* some 20,000 calls a frame, nearly all with none open */
+extern int skies_primitive_open;
+#define GXEnd() (__builtin_expect(skies_primitive_open, 0) ? skies_gx_end() : (void)0)
+#else
 #define GXEnd skies_gx_end
+#endif
 #define GXSetVtxDesc skies_gx_set_vtx_desc
 #define GXClearVtxDesc skies_gx_clear_vtx_desc
 #define GXSetVtxAttrFmt skies_gx_set_vtx_attr_fmt

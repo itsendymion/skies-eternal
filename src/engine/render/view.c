@@ -191,6 +191,30 @@ void view_load_projection_lit_no_model(void) {
     }
 }
 
+#if defined(__vita__)
+/*
+ * view_settle_model_projection (the port's, for the Vita): the 3D projection a model is about to be drawn under, loaded
+ *   now, so that vita_model_begin can say whether the model is off screen before it is animated.
+ * In: loaded_projection, model_projection.
+ * Side effects: what the model's first draw (view_load_projection_lit_no_model) would do to the projection. When the
+ *   game holds it as loaded already, only the test is told so: a display list called since had made it unknown, and the
+ *   characters of the Great Silver Shrine's scene were animated out of view for that. Nothing while a list is recorded.
+ */
+void view_settle_model_projection(void) {
+    int skies_gx_recording(void);   /* src/sdk/gx_draw.c */
+    void vita_projection_set(void); /* scratch/vita-game/platform/gx_texture_vita.cpp */
+    if (skies_gx_recording()) {
+        return;
+    }
+    if (loaded_projection != 1) {
+        fn_80251F8C(model_projection, 0);
+        loaded_projection = 1;
+    } else {
+        vita_projection_set();
+    }
+}
+#endif
+
 /* --- 0x8029C93C: load the 3D projection with no model matrix --- */
 
 void view_load_projection_no_model(void) {

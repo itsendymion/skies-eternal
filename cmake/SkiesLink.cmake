@@ -16,6 +16,8 @@ add_library(skies_runtime OBJECT
   src/sdk/gx_draw.c
   src/sdk/gx_objects.c
   src/sdk/gx_sync.cpp
+  src/sdk/msl_math.c
+  src/sdk/mtx_trig.c
   src/devtools/autopilot.c
   src/devtools/navigate.c
   src/sdk/pad.c
@@ -130,6 +132,7 @@ add_library(skies_runtime OBJECT
   src/devtools/trace.c
   src/devtools/events.c
   src/devtools/pilot.c
+  src/devtools/follow.c
   src/host/trap.c
   src/host/vi.c)
 # The Eternal title logo (docs/title-logo.md), compiled in as its PNG bytes.

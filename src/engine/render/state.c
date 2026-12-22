@@ -63,6 +63,37 @@ extern void fn_802515A0(u32 stage, u32 coordinate, u32 texture_map, u32 color_ch
 extern void fn_80251778(u32 value);
 extern void fn_80251B38(u32 value);
 
+/* TEV_HELD(setup, stages) leaves a setup that is asked for again before anything else has changed the
+ * combiner: a character's every part does, and the calls below are 30 to 40 register writes. `setup`
+ * tells the setups apart. TEV_HELD_WITH_TEST is for those that set the alpha test as well.
+ * TEV_DONE ends the function. */
+#ifdef __vita__
+extern int skies_tev_held(u32 setup, u32 stages); /* scratch/vita-game/platform/gx_texture_vita.cpp */
+extern void skies_tev_done(u32 setup);
+
+static u32 alpha_test_inputs(int alpha)
+{
+    if (alpha) {
+        return (alpha_compare_0 & 7) | (alpha_compare_1 & 7) << 3 | (alpha_compare_op & 3) << 6 | (u32)alpha_ref_0 << 8 |
+               (u32)alpha_ref_1 << 16 | (u32)((z_compare_before_texture & 0xFF) != 0) << 24 | 1u << 25;
+    }
+    return (alpha_compare_0_no_alpha & 7) | (alpha_compare_1_no_alpha & 7) << 3 | (alpha_compare_op_no_alpha & 3) << 6 |
+           (u32)alpha_ref_0_no_alpha << 8 | (u32)alpha_ref_1_no_alpha << 16 |
+           (u32)((z_compare_before_texture_no_alpha & 0xFF) != 0) << 24;
+}
+#define TEV_HELD(setup, stages, alpha)                             \
+    const u32 tev_asked = (u32)(setup) << 26 | (u32)((alpha) != 0); \
+    if (skies_tev_held(tev_asked, stages)) return
+#define TEV_HELD_WITH_TEST(setup, stages, alpha)                             \
+    const u32 tev_asked = (u32)(setup) << 26 | alpha_test_inputs(alpha);      \
+    if (skies_tev_held(tev_asked, stages)) return
+#define TEV_DONE() skies_tev_done(tev_asked)
+#else
+#define TEV_HELD(setup, stages, alpha) ((void)0)
+#define TEV_HELD_WITH_TEST(setup, stages, alpha) ((void)0)
+#define TEV_DONE() ((void)0)
+#endif
+
 /* --- 0x80299BD8: set the combiner for lit textured strips, five stages --- */
 
 /*
@@ -84,6 +115,7 @@ void tev_setup_lit_textured_five_stage(int arg0) {
     if (render_state_current.mode2A == 1) {
         arg0 = 0;
     }
+    TEV_HELD_WITH_TEST(1, 5, arg0);
 
     fn_80251778(5);
     fn_802515A0(0, 0, 0, 4);
@@ -132,6 +164,7 @@ void tev_setup_lit_textured_five_stage(int arg0) {
     fn_80251228(3, 0, 0, 0, 1, 0);
     fn_8025117C(4, 7, 7, 7, 0);
     fn_80251228(4, 0, 0, 0, 1, 0);
+    TEV_DONE();
 }
 
 /* --- 0x80299FC8: set the combiner for two samples of texture 1 times vertex colour --- */
@@ -186,6 +219,7 @@ void tev_setup_dual_sample_lit(void) {
  *   calls are identified by their arguments; not compared on screen pass by pass
  */
 void tev_setup_untextured_doubled(int arg0) {
+    TEV_HELD(2, 1, arg0);
     fn_802515A0(0, 0xff, 0xff, 4);
     fn_80251778(1);
     fn_80251138(0, 10, 15, 15, 15);
@@ -196,6 +230,7 @@ void tev_setup_untextured_doubled(int arg0) {
         fn_8025117C(0, 6, 7, 7, 7);
     }
     fn_80251228(0, 0, 0, 0, 1, 0);
+    TEV_DONE();
 }
 
 /* --- 0x8029A298: set the combiner for two samples of texture 1 --- */
@@ -245,6 +280,7 @@ void tev_setup_dual_sample(void) {
  *   calls are identified by their arguments; not compared on screen pass by pass
  */
 void tev_setup_untextured(int arg0) {
+    TEV_HELD(3, 1, arg0);
     fn_802515A0(0, 0xff, 0xff, 4);
     fn_80251778(1);
     fn_80251138(0, 10, 15, 15, 15);
@@ -255,6 +291,7 @@ void tev_setup_untextured(int arg0) {
         fn_8025117C(0, 6, 7, 7, 7);
     }
     fn_80251228(0, 0, 0, 0, 1, 0);
+    TEV_DONE();
 }
 
 /* --- 0x8029A4EC: set the combiner for textured strips with a second colour added --- */
@@ -277,6 +314,7 @@ void tev_setup_textured_plus_second_colour(int arg0) {
     if (render_state_current.mode2A == 1) {
         arg0 = 0;
     }
+    TEV_HELD_WITH_TEST(4, 2, arg0);
 
     fn_80251778(2);
     fn_802515A0(0, 0, 0, 4);
@@ -299,6 +337,7 @@ void tev_setup_textured_plus_second_colour(int arg0) {
     fn_80251228(0, 0, 0, 0, 1, 0);
     fn_8025117C(1, 7, 7, 7, 0);
     fn_80251228(1, 0, 0, 0, 1, 0);
+    TEV_DONE();
 }
 
 /* --- 0x8029A698: set the combiner for two samples of texture 1, vertex colour and texture 0 --- */
@@ -392,6 +431,7 @@ void tev_setup_textured_doubled(int arg0) {
     if (render_state_current.mode2A == 1) {
         arg0 = 0;
     }
+    TEV_HELD_WITH_TEST(5, 1, arg0);
 
     fn_80251778(1);
     fn_802515A0(0, 0, 0, 4);
@@ -409,6 +449,7 @@ void tev_setup_textured_doubled(int arg0) {
                     alpha_compare_1_no_alpha, alpha_ref_1_no_alpha);
     }
     fn_80251228(0, 0, 0, 0, 1, 0);
+    TEV_DONE();
 }
 
 /* --- 0x8029AB44: set the combiner for two samples of texture 1 times texture 0 --- */
@@ -443,6 +484,7 @@ void tev_setup_dual_sample_textured(int arg0, int arg1) {
     }
 
     fn_8024DD6C(3);
+    TEV_HELD_WITH_TEST(7, 3, arg0);
     fn_80251778(3);
     fn_802515A0(0, 0, 1, 255);
     fn_802515A0(1, 1, 1, 255);
@@ -472,6 +514,7 @@ void tev_setup_dual_sample_textured(int arg0, int arg1) {
     fn_80251228(1, 0, 0, 0, 1, 0);
     fn_8025117C(2, 7, 4, 0, 7);
     fn_80251228(2, 0, 0, 0, 1, 0);
+    TEV_DONE();
 }
 
 /* --- 0x8029AE38: set the combiner for textured strips --- */
@@ -493,6 +536,7 @@ void tev_setup_textured(int arg0) {
     if (render_state_current.mode2A == 1) {
         arg0 = 0;
     }
+    TEV_HELD_WITH_TEST(6, 1, arg0);
 
     fn_80251778(1);
     fn_802515A0(0, 0, 0, 4);
@@ -510,6 +554,7 @@ void tev_setup_textured(int arg0) {
                     alpha_compare_1_no_alpha, alpha_ref_1_no_alpha);
     }
     fn_80251228(0, 0, 0, 0, 1, 0);
+    TEV_DONE();
 }
 
 /* --- 0x8029AF68: declare a vertex of position --- */

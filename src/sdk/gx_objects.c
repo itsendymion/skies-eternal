@@ -203,7 +203,15 @@ void skies_gx_memory_written(const void *data, size_t size) {
     }
 }
 
-static void cache_range_written(const void *data, u32 size) { skies_gx_memory_written(data, size); }
+static void cache_range_written(const void *data, u32 size) {
+#if defined(__vita__)
+    extern int vita_on_sound_thread(void);
+    if (vita_on_sound_thread()) {
+        return; /* MusyX's voice blocks, which are no texture */
+    }
+#endif
+    skies_gx_memory_written(data, size);
+}
 
 /* Whether no page of [data, data + size) was written after clock value `since`. */
 static int unwritten_since(const void *data, size_t size, unsigned long long since) {
@@ -452,6 +460,16 @@ static int identity_enabled(void) {
 
 static u64 key_hash(const void *key, size_t size) {
     const unsigned char *bytes = key;
+#if defined(__arm__)
+    u32 small = 0x9E3779B9u; /* 64-bit products take several instructions there */
+    for (size_t i = 0; i < size; i += 4) {
+        u32 word;
+        memcpy(&word, bytes + i, sizeof(word));
+        small = (small ^ word) * 0x9E3779B1u;
+        small ^= small >> 15;
+    }
+    return small;
+#endif
     u64 hash = 0x9E3779B97F4A7C15ull;
     for (size_t i = 0; i < size; i += 4) {
         u32 word;
@@ -787,6 +805,17 @@ static void check_copy(const void *data) {
     }
 }
 
+#ifdef __vita__
+static bool is_copy(const void *data) {
+    for (int i = 0; i < MAX_COPIES; i++) {
+        if (copies[i].dest == data) {
+            return true;
+        }
+    }
+    return false;
+}
+#endif
+
 /* Whether this tick has loaded the copy at `dest` as a texture since it was last copied
  * (src/sdk/gx_copy.cpp): a copy made there now feeds the picture back into itself. */
 int skies_gx_copy_drawn(const void *dest) {
@@ -809,6 +838,57 @@ const GXTexObj *skies_gx_texture(GXTexMapID id) {
 /* The TLUTs last loaded into each slot (aurora has 20; the SDK's IDs go to 19). */
 static TlutKey loaded_tluts[32];
 
+#ifdef __vita__
+/*
+ * Over half the loads put the texture a map already has into it again (a model's strips each
+ * load theirs): those are skipped while nothing was written to its memory and no display list,
+ * which may load textures, was recorded or called since. Not on the other hosts, whose GX
+ * streams are compared between builds (--trace-gx).
+ */
+static struct {
+    TexKey key;
+    u32 size;
+    unsigned long long since;
+    bool valid;
+} kept[GX_MAX_TEXMAP];
+
+/* The same for the palettes: what each slot was last loaded with, and when. */
+static struct {
+    GXTlutObj obj;
+    unsigned long long since;
+    bool valid;
+} kept_tluts[32];
+
+/*
+ * In front of skies_gx_bind_again: a texture it has bound before, by all it was asked with, good as it is while nothing at
+ * all was written (write_clock) or drained since. Small, for the memory's sake: nearly every strip of a place asks.
+ */
+typedef struct {
+    const void *image, *palette;
+    u32 shape, look, lods[3], palette_look;
+    unsigned long long clock;
+    u32 drain;
+    struct Bound *bound;
+} Quick;
+static Quick quick[128];
+static const Quick *quick_held; /* what map 0 holds, when it came from here */
+static struct {
+    const void *palette;
+    u32 look;
+} quick_palettes[32]; /* what each palette slot holds, when it came from skies_gx_bind_again */
+
+void skies_gx_textures_unknown(void) {
+    quick_held = NULL;
+    memset(quick_palettes, 0, sizeof(quick_palettes));
+    for (int i = 0; i < GX_MAX_TEXMAP; i++) {
+        kept[i].valid = false;
+    }
+    for (int i = 0; i < 32; i++) {
+        kept_tluts[i].valid = false;
+    }
+}
+#endif
+
 static void hand_bound_textures(void) {
     for (int i = 0; i < GX_MAX_TEXMAP; i++) {
         if (loaded_valid[i]) {
@@ -826,12 +906,18 @@ void fn_802504A4(const void *game, GXTexMapID id) {
     GXEnd(); /* src/sdk/gx_draw.c */
     if (entry != NULL) {
         const void *data = GXGetTexObjData(&entry->obj);
+#ifdef __vita__
+        if (id < GX_MAX_TEXMAP && kept[id].valid && memcmp(&kept[id].key, &entry->key, sizeof(TexKey)) == 0 &&
+            unwritten_since(data, kept[id].size, kept[id].since)) {
+            return;
+        }
+#endif
+        const u32 size = data != NULL ? GXGetTexObjSourceSize(&entry->obj) : 0;
         check_copy(data);
         if (data != NULL) {
-            skies_gx_hand(data, GXGetTexObjSourceSize(&entry->obj));
+            skies_gx_hand(data, size);
         }
         if (data != NULL && entry->key.kind != 0 && identity_enabled()) {
-            u32 size = GXGetTexObjSourceSize(&entry->obj);
             if (size != 0) {
                 Identity *identity = identity_for(&tex_identities, &entry->key, data, size, GXNewTexObjId, "texture");
                 GXSetTexObjIdentity(&entry->obj, identity->id, identity->version);
@@ -839,11 +925,186 @@ void fn_802504A4(const void *game, GXTexMapID id) {
         }
         GXLoadTexObj(&entry->obj, id);
         if (id < GX_MAX_TEXMAP) {
+#ifdef __vita__
+            quick_held = id == 0 ? NULL : quick_held;
+#endif
             loaded[id] = entry->obj; /* a copy: the pool may move */
             loaded_valid[id] = true;
+#ifdef __vita__
+            kept[id].valid = size != 0 && entry->key.kind != 0;
+            kept[id].key = entry->key;
+            kept[id].size = size;
+            kept[id].since = atomic_load_explicit(&write_clock, memory_order_relaxed);
+#endif
         }
     }
 }
+
+#ifdef __vita__
+/*
+ * GXInitTexObj, GXInitTexObjLOD and GXLoadTexObj at once, for a model's texture (src/engine/render/material.c):
+ * some 900 a frame on a busy deck, of a few dozen textures. The object made the last time for the same
+ * arguments is loaded again while nothing was written to its memory. With a palette of its own
+ * (`palette` not NULL) GXInitTlutObj and GXLoadTlut come before; the slot is left as it is when it holds that
+ * palette already. 0 when there is none: the caller makes one the long way, which notes it here.
+ */
+typedef struct Bound {
+    GXTexObj obj;
+    TexKey key;
+    u32 size, handed;
+    unsigned long long since;
+    GXTlutObj palette;
+    TlutKey palette_key;
+    unsigned long long palette_since;
+    bool valid;
+} Bound;
+static Bound bounds[256];
+
+/* unwritten_since, which moves `since` up to now when it holds: until the next write anywhere it then takes no look at
+ * the pages (this and the next few of a model's textures are asked about for every one of its strips). */
+static int still_unwritten(const void *data, size_t size, unsigned long long *since) {
+    const unsigned long long now = atomic_load_explicit(&write_clock, memory_order_relaxed);
+    if (*since == now) {
+        return 1;
+    }
+    if (!unwritten_since(data, size, *since)) {
+        return 0;
+    }
+    *since = now;
+    return 1;
+}
+static Bound *bound_wanted;
+static TexKey bound_key;
+static TlutKey bound_palette;
+
+int skies_gx_bind_again(const void *image, u32 width, u32 height, u32 format, u32 wrap_s, u32 wrap_t, u32 mipmap,
+                        u32 min_filter, u32 mag_filter, f32 min_lod, f32 max_lod, f32 lod_bias, u32 bias_clamp,
+                        u32 edge_lod, u32 anisotropy, const void *palette, u32 palette_format, u32 entries, u32 slot) {
+    const u32 where = (u32)(uintptr_t)image >> 5;
+    Bound *bound = &bounds[(where ^ where >> 8 ^ wrap_s << 6 ^ wrap_t << 4 ^ min_filter << 3) & 255];
+    Quick *q = &quick[(where ^ where >> 7 ^ wrap_s << 6 ^ wrap_t << 4 ^ min_filter << 3) & 127];
+    const unsigned long long now = atomic_load_explicit(&write_clock, memory_order_relaxed);
+    const u32 shape = width << 16 | height, palette_look = palette != NULL ? palette_format << 24 | slot << 16 | entries : 0;
+    const u32 look = format << 24 | wrap_s << 20 | wrap_t << 16 | mipmap << 15 | min_filter << 12 | mag_filter << 11 |
+                     (bias_clamp & 255) << 3 | (edge_lod & 1) << 2 | (anisotropy & 3);
+    u32 lods[3];
+    memcpy(&lods[0], &min_lod, sizeof(u32));
+    memcpy(&lods[1], &max_lod, sizeof(u32));
+    memcpy(&lods[2], &lod_bias, sizeof(u32));
+    GXEnd();
+    if (q->image == image && q->palette == palette && q->shape == shape && q->look == look && q->clock == now &&
+        q->drain == drain_count && q->palette_look == palette_look && q->lods[0] == lods[0] && q->lods[1] == lods[1] &&
+        q->lods[2] == lods[2] &&
+        (palette == NULL || (slot < 32 && quick_palettes[slot].palette == palette && quick_palettes[slot].look == palette_look))) {
+        if (quick_held != q) {
+            GXLoadTexObj(&q->bound->obj, 0);
+            loaded[0] = q->bound->obj;
+            loaded_valid[0] = true;
+            kept[0].valid = false; /* its key is not written out */
+            quick_held = q;
+        }
+        return 1;
+    }
+    memset(&bound_key, 0, sizeof(bound_key));
+    bound_key.data = image;
+    bound_key.format = format;
+    bound_key.width = (u16)width;
+    bound_key.height = (u16)height;
+    bound_key.wrap_s = (u8)wrap_s;
+    bound_key.wrap_t = (u8)wrap_t;
+    bound_key.mipmap = (u8)mipmap;
+    bound_key.kind = palette != NULL ? 2 : 1;
+    bound_key.tlut = palette != NULL ? slot : 0;
+    bound_palette.data = palette;
+    bound_palette.format = palette_format;
+    bound_palette.entries = entries;
+    bound_key.lod_set = 1;
+    bound_key.min_filter = min_filter;
+    bound_key.mag_filter = mag_filter;
+    memcpy(&bound_key.min_lod_bits, &min_lod, sizeof(u32));
+    memcpy(&bound_key.max_lod_bits, &max_lod, sizeof(u32));
+    memcpy(&bound_key.lod_bias_bits, &lod_bias, sizeof(u32));
+    bound_key.bias_clamp = (u8)bias_clamp;
+    bound_key.edge_lod = (u8)edge_lod;
+    bound_key.max_aniso = anisotropy;
+    bound_wanted = bound;
+    if (palette != NULL && !(slot < 32 && kept_tluts[slot].valid && memcmp(&loaded_tluts[slot], &bound_palette, sizeof(TlutKey)) == 0 &&
+                             still_unwritten(palette, entries * 2u, &kept_tluts[slot].since))) {
+        if (slot >= 32 || !bound->valid || memcmp(&bound->key, &bound_key, sizeof(TexKey)) != 0 ||
+            memcmp(&bound->palette_key, &bound_palette, sizeof(TlutKey)) != 0 ||
+            !still_unwritten(palette, entries * 2u, &bound->palette_since) || !still_unwritten(image, bound->size, &bound->since)) {
+            return 0;
+        }
+        skies_gx_hand(palette, entries * 2u);
+        loaded_tluts[slot] = bound_palette;
+        kept_tluts[slot].obj = bound->palette;
+        kept_tluts[slot].since = bound->palette_since;
+        kept_tluts[slot].valid = true;
+        GXLoadTlut(&bound->palette, slot);
+    }
+    if (palette != NULL && slot < 32) {
+        quick_palettes[slot].palette = palette;
+        quick_palettes[slot].look = palette_look;
+    }
+    if (kept[0].valid && memcmp(&kept[0].key, &bound_key, sizeof(TexKey)) == 0 &&
+        still_unwritten(image, kept[0].size, &kept[0].since)) {
+        return 1;
+    }
+    if (!bound->valid || memcmp(&bound->key, &bound_key, sizeof(TexKey)) != 0 ||
+        !still_unwritten(image, bound->size, &bound->since)) {
+        return 0;
+    }
+    check_copy(image);
+    if (bound->handed != drain_count) {
+        skies_gx_hand(image, bound->size);
+        bound->handed = drain_count;
+    }
+    GXLoadTexObj(&bound->obj, 0);
+    loaded[0] = bound->obj;
+    loaded_valid[0] = true;
+    kept[0].valid = true;
+    kept[0].key = bound_key;
+    kept[0].size = bound->size;
+    kept[0].since = bound->since;
+    quick_held = NULL;
+    if ((palette == NULL || (slot < 32 && quick_palettes[slot].palette == palette && quick_palettes[slot].look == palette_look)) &&
+        width < 0x10000 && height < 0x10000 && entries < 0x10000 && !is_copy(image)) {
+        *q = (Quick){.image = image, .palette = palette, .shape = shape, .look = look, .lods = {lods[0], lods[1], lods[2]},
+                     .palette_look = palette_look, .clock = now, .drain = drain_count, .bound = bound};
+        quick_held = q;
+    }
+    return 1;
+}
+
+/* After the long way: what map 0 now holds is kept for the next time. */
+void skies_gx_bound(void) {
+    if (bound_wanted != NULL && kept[0].valid && memcmp(&kept[0].key, &bound_key, sizeof(TexKey)) == 0 &&
+        identity_enabled()) {
+        for (int i = 0; i < 128; i++) { /* those that went by what is replaced */
+            if (quick[i].bound == bound_wanted) {
+                quick[i].image = NULL;
+            }
+        }
+        quick_held = NULL;
+        bound_wanted->obj = loaded[0];
+        bound_wanted->key = bound_key;
+        bound_wanted->size = kept[0].size;
+        bound_wanted->since = kept[0].since;
+        bound_wanted->handed = 0;
+        bound_wanted->valid = true;
+        if (bound_palette.data != NULL) {
+            const u32 slot = bound_key.tlut;
+            bound_wanted->valid = slot < 32 && kept_tluts[slot].valid && memcmp(&loaded_tluts[slot], &bound_palette, sizeof(TlutKey)) == 0;
+            if (bound_wanted->valid) {
+                bound_wanted->palette = kept_tluts[slot].obj;
+                bound_wanted->palette_key = bound_palette;
+                bound_wanted->palette_since = kept_tluts[slot].since;
+            }
+        }
+    }
+    bound_wanted = NULL;
+}
+#endif
 
 /* GXInitTlutObj */
 void fn_802504F8(void *game, void *lut, GXTlutFmt format, int entries_wide) {
@@ -882,6 +1143,14 @@ void fn_80250540(const void *game, u32 tlut) {
             GXSetTlutObjIdentity(&entry->obj, identity->id, identity->version);
         }
         GXLoadTlut(&entry->obj, tlut);
+#ifdef __vita__
+        if (tlut < 32) {
+            quick_palettes[tlut].palette = NULL;
+            kept_tluts[tlut].obj = entry->obj;
+            kept_tluts[tlut].since = atomic_load_explicit(&write_clock, memory_order_relaxed);
+            kept_tluts[tlut].valid = entry->key.data != NULL && entry->key.entries != 0;
+        }
+#endif
     }
 }
 

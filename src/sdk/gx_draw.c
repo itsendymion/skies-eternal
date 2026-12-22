@@ -59,6 +59,7 @@ static struct {
 typedef struct {
     const void *base;
     u32 bound; /* what the base's memory allows (gx_objects.c) */
+    bool wide; /* set to more than any index reaches (setting_bounds) */
     u32 set;   /* the size aurora has, 0 while the array is pending */
     u8 stride;
     bool little_endian;
@@ -185,8 +186,66 @@ unsigned char *skies_fifo_end;
 
 static GXAttr slot(GXAttr attr) { return attr == GX_VA_NBT ? GX_VA_NRM : attr; }
 
+#if defined(__vita__)
+/*
+ * A model's strips each set the whole vertex descriptor (twice) and every attribute's format,
+ * mostly to what they were. There the descriptor waits for the next primitive or display list and
+ * is sent when it changed, and a format is sent when it changed. After a display list is begun,
+ * ended or called what the FIFO holds is not known, so whatever the game sets next is sent. Not on
+ * the other hosts, whose GX streams are compared between builds (--trace-gx).
+ */
+static u8 descriptor_sent[GX_VA_MAX_ATTR], descriptor_laid_out[GX_VA_MAX_ATTR];
+static bool descriptor_touched, layouts_touched = true, descriptor_unknown = true;
+static u32 formats_known[GX_MAX_VTXFMT]; /* a bit for each attribute */
+static u32 vertices_as;                  /* the setup that left them as they are, or 0 (skies_gx_vertices_held) */
+
+static void vertex_state_unknown(void) {
+    void vita_registers_unknown(void); /* scratch/vita-game/platform/gx_texture_vita.cpp */
+    vita_registers_unknown();
+    descriptor_unknown = true;
+    vertices_as = 0;
+    memset(formats_known, 0, sizeof(formats_known));
+}
+
+static void send_descriptor(void) {
+    if (!descriptor_touched) {
+        return;
+    }
+    descriptor_touched = false;
+    if (!descriptor_unknown && memcmp(descriptor_sent, descriptor, sizeof(descriptor)) == 0) {
+        return;
+    }
+    descriptor_unknown = false;
+    memcpy(descriptor_sent, descriptor, sizeof(descriptor));
+    GXClearVtxDesc();
+    for (int attr = 0; attr < GX_VA_MAX_ATTR; attr++) {
+        if (descriptor[attr] != 0) {
+            GXSetVtxDesc((GXAttr)attr, (GXAttrType)descriptor[attr]);
+        }
+    }
+}
+#else
+static void vertex_state_unknown(void) {}
+static void send_descriptor(void) {}
+#endif
+
+#if defined(__vita__)
+/* Whether the vertex description and formats still are as the setup `which` (src/engine/render/strips_direct.c) left them. */
+int skies_gx_recording(void) { return recording; }
+int skies_gx_vertices_held(u32 which) { return vertices_as == which; }
+void skies_gx_vertices_done(u32 which) { vertices_as = which; }
+#endif
+
 void skies_gx_set_vtx_desc(GXAttr attr, GXAttrType type) {
     skies_gx_end();
+#if defined(__vita__)
+    vertices_as = 0;
+    if (attr < GX_VA_MAX_ATTR && attr != GX_VA_NBT) { /* the game sets no NBT */
+        descriptor[attr] = (u8)type;
+        descriptor_touched = layouts_touched = true;
+        return;
+    }
+#endif
     forget_layouts();
     if ((u32)slot(attr) < GX_VA_MAX_ATTR) {
         descriptor[slot(attr)] = (u8)type;
@@ -196,6 +255,12 @@ void skies_gx_set_vtx_desc(GXAttr attr, GXAttrType type) {
 
 void skies_gx_clear_vtx_desc(void) {
     skies_gx_end();
+#if defined(__vita__)
+    vertices_as = 0;
+    memset(descriptor, 0, sizeof(descriptor));
+    descriptor_touched = layouts_touched = true;
+    return;
+#endif
     forget_layouts();
     memset(descriptor, 0, sizeof(descriptor));
     GXClearVtxDesc();
@@ -203,6 +268,17 @@ void skies_gx_clear_vtx_desc(void) {
 
 void skies_gx_set_vtx_attr_fmt(GXVtxFmt format, GXAttr attr, GXCompCnt count, GXCompType type, u8 frac) {
     skies_gx_end();
+#if defined(__vita__)
+    if ((u32)format < GX_MAX_VTXFMT && (u32)slot(attr) < GX_VA_MAX_ATTR) {
+        const u32 bit = 1u << slot(attr);
+        if ((formats_known[format] & bit) && attr != GX_VA_NBT && formats[format][attr].count == (u8)count &&
+            formats[format][attr].type == (u8)type && formats[format][attr].frac == frac) {
+            return;
+        }
+        formats_known[format] |= bit;
+    }
+    vertices_as = 0;
+#endif
     if ((u32)format < GX_MAX_VTXFMT) {
         layouts[format].valid = false;
     }
@@ -410,6 +486,7 @@ static void arrays_draining(void) {
 typedef struct {
     const u8 *base; /* NULL once its block is freed */
     u32 size;
+    int attr;
 } ListArray;
 typedef struct {
     const void *list;
@@ -470,7 +547,7 @@ static RecordedList *find_recorded(const void *list, bool add) {
 }
 
 /* An array set while a list is being recorded. */
-static void note_recorded_array(const u8 *base, u32 size) {
+static void note_recorded_array(int attr, const u8 *base, u32 size) {
     RecordedList *entry = recording_list;
     if (entry->count == entry->capacity) {
         u32 capacity = entry->capacity ? entry->capacity * 2 : 8;
@@ -482,7 +559,7 @@ static void note_recorded_array(const u8 *base, u32 size) {
         entry->arrays = grown;
         entry->capacity = capacity;
     }
-    entry->arrays[entry->count++] = (ListArray){.base = base, .size = size};
+    entry->arrays[entry->count++] = (ListArray){.base = base, .size = size, .attr = attr};
     if ((uintptr_t)base < recorded_lo) {
         recorded_lo = (uintptr_t)base;
     }
@@ -525,7 +602,9 @@ static void call_recorded_arrays(const void *list) {
         if (array->base == NULL) {
             continue;
         }
+        skies_barrier_kind = array->attr;
         skies_gx_hand(array->base, array->size); /* src/sdk/gx_objects.c */
+        skies_barrier_kind = 0;
         if (!late && array->size <= LATE_COPY_MAX) {
             window_add(array->base, NULL, array->size, false, XXH3_64bits(array->base, array->size));
         }
@@ -599,6 +678,10 @@ static void hold_draws(void) {
     }
 }
 
+/* SKIES_OVERLAP_CHANGES: 100 while arrays are set to their bounds for a list the game recorded
+ * (which sets its own arrays), 200 for any other reason. */
+static int setting_bounds;
+
 /* Sets an array to at least `size` bytes, growing it ahead of later primitives. */
 static void set_array(int attr, u32 size) {
     Array *array = &arrays[attr];
@@ -616,6 +699,11 @@ static void set_array(int attr, u32 size) {
         array->snapshot = NULL;
     }
     if (!array->valid || array->set >= size) {
+        if (array->valid && array->wide && setting_bounds == 0) { /* what is really read */
+            skies_barrier_kind = attr;
+            skies_barrier_note(array->base, size);
+            skies_barrier_kind = 0;
+        }
         return;
     }
     if (size < array->set * 2) {
@@ -642,9 +730,12 @@ static void set_array(int attr, u32 size) {
         }
         window_add(array->base, NULL, size, false, XXH3_64bits(array->base, size));
     }
+    array->wide = setting_bounds != 0;
+    skies_barrier_kind = attr + setting_bounds;
     skies_gx_hand(array->base, size); /* src/sdk/gx_objects.c */
+    skies_barrier_kind = 0;
     if (recording && recording_list != NULL) {
-        note_recorded_array(array->base, size);
+        note_recorded_array(attr, array->base, size);
     }
     GXSetArray((GXAttr)attr, array->base, size, array->stride, array->little_endian);
 }
@@ -654,7 +745,9 @@ static void set_array(int attr, u32 size) {
 void skies_gx_hand_bound_arrays(void) {
     for (int attr = 0; attr < GX_VA_MAX_ATTR; attr++) {
         if (arrays[attr].valid && arrays[attr].set != 0) {
+            skies_barrier_kind = attr + (arrays[attr].wide ? 100 : 0);
             skies_gx_hand(arrays[attr].base, arrays[attr].set);
+            skies_barrier_kind = 0;
         }
     }
 }
@@ -667,6 +760,10 @@ static void set_all_arrays(void) {
 }
 
 static void forget_arrays(void) {
+#ifdef __vita__
+    skies_gx_textures_unknown();
+#endif
+    vertex_state_unknown();
     for (int attr = 0; attr < GX_VA_MAX_ATTR; attr++) {
         arrays[attr].set = 0;
         arrays[attr].snapshot = NULL;
@@ -767,6 +864,15 @@ static u32 attribute_size(GXVtxFmt format, int attr, u32 *indices) {
 static const Layout *layout_of(GXVtxFmt format) {
     Layout *layout = &layouts[format];
 
+#if defined(__vita__)
+    if (layouts_touched) {
+        layouts_touched = false;
+        if (memcmp(descriptor_laid_out, descriptor, sizeof(descriptor)) != 0) {
+            memcpy(descriptor_laid_out, descriptor, sizeof(descriptor));
+            forget_layouts();
+        }
+    }
+#endif
     if (!layout->valid) {
         layout->size = 0;
         for (int attr = 0; attr <= GX_VA_TEX7; attr++) {
@@ -790,12 +896,18 @@ static void scan_indices(const Layout *layout, const u8 *data, u32 vertices, u32
         if (count == 0) {
             continue;
         }
-        for (u32 v = 0; v < vertices; v++) {
-            const u8 *index = data + v * layout->size + layout->offsets[attr];
-            for (u32 i = 0; i < count; i++) {
-                u32 value = wide ? (u32)index[2 * i] << 8 | index[2 * i + 1] : index[i];
-                if (value > top) {
-                    top = value;
+        const u8 *index = data + layout->offsets[attr];
+        const u32 step = layout->size;
+        if (wide && count == 1) { /* nearly every indexed attribute */
+            for (u32 v = 0; v < vertices; v++, index += step) {
+                const u32 value = (u32)index[0] << 8 | index[1];
+                top = value > top ? value : top;
+            }
+        } else {
+            for (u32 v = 0; v < vertices; v++, index += step) {
+                for (u32 i = 0; i < count; i++) {
+                    const u32 value = wide ? (u32)index[2 * i] << 8 | index[2 * i + 1] : index[i];
+                    top = value > top ? value : top;
                 }
             }
         }
@@ -883,6 +995,12 @@ static bool list_reach(const u8 *list, u32 length, u32 highest[GX_VA_MAX_ATTR], 
             scan_indices(layout, list + at + 3, vertices, highest);
             formats_used[0] |= 1u << format;
             at += 3 + vertices * layout->size;
+#ifdef __vita__
+        } else if (op == 0x50 && length - at >= 7 && list[at + 1] == 0x20 && list[at + 2] == 0x01) {
+            u32 size; /* strips_direct.c's draw_strips: every vertex is in it */
+            memcpy(&size, list + at + 3, 4);
+            at += size;
+#endif
         } else {
             return false;
         }
@@ -904,7 +1022,9 @@ static void set_list_arrays(const void *list, u32 length) {
         list_reach_setting = !(setting != NULL && strcmp(setting, "0") == 0);
     }
     if (!list_reach_setting || recording || list == NULL || !list_reach(list, length, highest, &formats_used)) {
+        setting_bounds = find_recorded(list, false) != NULL ? 100 : 200;
         set_all_arrays();
+        setting_bounds = 0;
         return;
     }
     /* What the list's formats index, to the highest index any of its primitives reads. */
@@ -993,8 +1113,11 @@ static int widen_2d(void) {
     if (!skies_widescreen_2d() || descriptor[GX_VA_POS] != GX_DIRECT) {
         return 0;
     }
-    offsets = layout_of(pending.format)->offsets;
-    size = layout_of(pending.format)->size;
+    {
+        const Layout *layout = layout_of(pending.format);
+        offsets = layout->offsets;
+        size = layout->size;
+    }
     if (size == 0 || pending.vertices == 0 || pending.length != size * pending.vertices) {
         return 0;
     }
@@ -1021,6 +1144,12 @@ static int widen_2d(void) {
     frac = formats[pending.format][GX_VA_POS].frac;
     xyz = formats[pending.format][GX_VA_POS].count == GX_POS_XYZ;
     width = component_size(type);
+#if defined(__vita__)
+    if (type == GX_F32 && xyz && pending.vertices <= 8 && descriptor[GX_VA_PNMTXIDX] != GX_DIRECT &&
+        skies_widescreen_narrow(pending.data + offsets[GX_VA_POS], size, pending.vertices)) {
+        return 0; /* the menus' 1,800 small pictures a frame */
+    }
+#endif
     for (u32 first = 0; first + group <= pending.vertices; first += group) {
         static float x[SKIES_WIDESCREEN_VERTICES], y[SKIES_WIDESCREEN_VERTICES], z[SKIES_WIDESCREEN_VERTICES];
         static u8 ids[SKIES_WIDESCREEN_VERTICES];
@@ -1227,13 +1356,16 @@ static bool widen_art(void) {
 }
 
 /* Closes the open primitive: sets its arrays, then hands it to aurora. */
-void skies_gx_end(void) {
+#if defined(__vita__)
+int skies_primitive_open; /* pending.open, for the other sources (bridge.h) */
+#endif
+
+static __attribute__((noinline)) void end_open_primitive(void) {
     int widened;
 
-    if (!pending.open) {
-        GXEnd();
-        return;
-    }
+#if defined(__vita__)
+    skies_primitive_open = 0;
+#endif
     pending.open = false;
     pending.length = pending.data != NULL ? (u32)(skies_fifo_next - pending.data) : 0;
     skies_fifo_next = NULL;
@@ -1245,10 +1377,30 @@ void skies_gx_end(void) {
         skies_widescreen_clip(!skies_widescreen_2d() ? 0 : widened == 0 ? 1 : widened == 2 ? 2 : 0);
     }
     set_used_arrays();
+    send_descriptor();
     GXBegin(pending.primitive, pending.format, pending.vertices);
+#if defined(__vita__)
+    {
+        void vita_param_data(const void *data, u32 size); /* scratch/vita-game/platform/gx_texture_vita.cpp */
+        vita_param_data(pending.data, pending.length);
+    }
+#else
     GXParamData(pending.data, pending.length); /* already in the FIFO's byte order */
+#endif
     pending.length = 0;
     GXEnd();
+}
+
+/* Every GX call of the game's comes here first, some 20,000 a frame of which a tenth find a
+ * primitive open, so the rest is kept out of this function and its register saves with it. */
+void skies_gx_end(void) {
+    if (pending.open) {
+        end_open_primitive();
+        return;
+    }
+#if !defined(__vita__) /* nothing else calls GXBegin, so there is never one to end */
+    GXEnd();
+#endif
 }
 
 /* The open primitive's buffer, grown to hold `count` more bytes. */
@@ -1270,6 +1422,21 @@ static void reserve(u32 count) {
         skies_fifo_end = pending.data + capacity;
     }
 }
+
+#if defined(__vita__)
+/* Where the open primitive's next `bytes` bytes go; the caller moves skies_fifo_next past them. */
+unsigned char *skies_fifo_room(unsigned int bytes) {
+    reserve(bytes);
+    return skies_fifo_next;
+}
+
+int skies_in_retail_image(const void *p) {
+    extern unsigned char skies_retail_image[];
+    extern const u32 skies_retail_image_size;
+    return (const unsigned char *)p >= skies_retail_image &&
+           (const unsigned char *)p < skies_retail_image + skies_retail_image_size;
+}
+#endif
 
 /* The write-gather pipe. Retail units store vertex data straight to 0xCC008000; the
  * `wgpipe` transform (tools/port/transforms.py, decision 0004) turns each store into
@@ -1310,8 +1477,14 @@ void skies_fifo_u32_slow(unsigned int value) {
 }
 
 /* GXBegin */
+#if defined(__vita__)
+unsigned vita_draws_sent; /* every draw sent: VITA_MODEL_STATS (src/engine/graphics/actor_draw.c) */
+#endif
 void fn_8024E478(GXPrimitive primitive, GXVtxFmt format, int vertices_wide) {
     u16 vertices = (u16)vertices_wide; /* skies: narrowed on entry, as on PowerPC (decision 0013) */
+#if defined(__vita__)
+    vita_draws_sent++;
+#endif
     skies_gx_end();
     skies_trace_2d_callers_begin(); /* the drawer's stack, for --trace-2d-callers */
     skies_cel_shade_draw();         /* the frame drew 3D, if under a perspective projection */
@@ -1319,6 +1492,9 @@ void fn_8024E478(GXPrimitive primitive, GXVtxFmt format, int vertices_wide) {
         skies_real_clouds_begin(vertices, (int)format); /* a backdrop draws at the far plane */
     }
     pending.open = true;
+#if defined(__vita__)
+    skies_primitive_open = 1;
+#endif
     pending.primitive = primitive;
     pending.format = format;
     pending.vertices = vertices;
@@ -1327,9 +1503,72 @@ void fn_8024E478(GXPrimitive primitive, GXVtxFmt format, int vertices_wide) {
     skies_fifo_end = pending.data + pending.capacity;
 }
 
+#if defined(__vita__)
+/*
+ * GXBegin for a primitive whose `bytes` bytes of vertices are all direct and known in number:
+ * where to put them, in the FIFO or the display list itself, or NULL when they must go through
+ * the open primitive's buffer. skies_gx_end_direct() follows when they are written.
+ */
+unsigned char *skies_gx_begin_direct(int primitive, int format, u32 vertices, u32 bytes) {
+    unsigned char *vita_fifo_room(u32 size, int take); /* scratch/vita-game/platform/gx_texture_vita.cpp */
+    skies_gx_end();
+    if (skies_widescreen_2d() || vita_fifo_room(bytes + 1024, 0) == NULL) {
+        return NULL;
+    }
+    skies_cel_shade_draw();
+    if (skies_real_clouds_enabled()) {
+        skies_real_clouds_begin(vertices, format);
+    }
+    if (!recording) {
+        skies_widescreen_clip(0);
+    }
+    hold_draws();
+    send_descriptor();
+    GXBegin((GXPrimitive)primitive, (GXVtxFmt)format, (u16)vertices);
+    vita_draws_sent++;
+    return vita_fifo_room(bytes, 1);
+}
+
+void skies_gx_end_direct(void) { GXEnd(); }
+
+/* Tells the stream's reader that the primitive begun, whose vertices start here, need not be looked at for being off
+ * screen: the bit 0x40 of its command (gxr_stream), which no command of the GameCube's has. Not in a display list, which
+ * may be called under another matrix. */
+void skies_gx_seen(unsigned char *vertices) {
+    if (!recording) {
+        vertices[-3] |= 0x40;
+    }
+}
+
+/*
+ * As skies_gx_begin_direct, for a draw the stream's reader takes as a command of its own
+ * (GXR_STRIPS, scratch/vita-gles/stream.c) in place of a primitive: the primitive's own three
+ * bytes are taken back. NULL, with nothing written, when there is no room.
+ */
+unsigned char *skies_gx_begin_command(int format, u32 bytes) {
+    unsigned char *vita_fifo_room(u32 size, int take);
+    void vita_fifo_back(u32 size); /* both scratch/vita-game/platform/gx_texture_vita.cpp */
+    skies_gx_end();
+    if (skies_widescreen_2d() || skies_real_clouds_enabled() || vita_fifo_room(bytes + 1024, 0) == NULL) {
+        return NULL;
+    }
+    skies_cel_shade_draw();
+    if (!recording) {
+        skies_widescreen_clip(0);
+    }
+    hold_draws();
+    send_descriptor();
+    GXBegin(GX_TRIANGLESTRIP, (GXVtxFmt)format, 0);
+    vita_fifo_back(3);
+    vita_draws_sent++;
+    return vita_fifo_room(bytes, 1);
+}
+#endif
+
 /* GXBeginDisplayList */
 void fn_80251D80(void *list, u32 size) {
     skies_gx_end();
+    send_descriptor();
     forget_arrays();
     recording_size = size;
     recording = true;
@@ -1351,6 +1590,7 @@ u32 fn_80251E48(void) {
     u32 length;
 
     skies_gx_end();
+    send_descriptor();
     recording = false;
     recording_list = NULL;
     skies_widescreen_record(0);
@@ -1365,7 +1605,11 @@ u32 fn_80251E48(void) {
 
 /* GXCallDisplayList */
 void fn_80251F1C(const void *list, u32 length) {
+#if defined(__vita__)
+    vita_draws_sent++;
+#endif
     skies_gx_end();
+    send_descriptor();
     if (!recording) {
         /* A list may load its own projection (disc models do), so whether it is 2D is
          * not known here: it is drawn under the game's scissor. */
@@ -1382,7 +1626,7 @@ void fn_80251F1C(const void *list, u32 length) {
         if (inner != NULL && inner != recording_list) {
             for (u32 i = 0; i < inner->count; i++) {
                 if (inner->arrays[i].base != NULL) {
-                    note_recorded_array(inner->arrays[i].base, inner->arrays[i].size);
+                    note_recorded_array(inner->arrays[i].attr, inner->arrays[i].base, inner->arrays[i].size);
                 }
             }
         }
@@ -1394,6 +1638,10 @@ void fn_80251F1C(const void *list, u32 length) {
          * called after the task pass). */
         void *outer = skies_frame_rate_list_call(list);
         GXCallDisplayList(list, length);
+#ifdef __vita__
+        skies_gx_textures_unknown();
+#endif
+        vertex_state_unknown();
         skies_frame_rate_task(outer);
     }
 }
@@ -1410,6 +1658,12 @@ void fn_802521A0(u32 id) {
     skies_gx_end();
     skies_widescreen_current(id);
     GXSetCurrentMtx(id);
+#if defined(__vita__)
+    {
+        void vita_current_matrix_set(u32 id); /* scratch/vita-game/platform/gx_texture_vita.cpp */
+        vita_current_matrix_set(id);
+    }
+#endif
 }
 
 /* GXSetScissor: widescreen sets the scissor again before the next draw (src/features/graphics/widescreen.c). */

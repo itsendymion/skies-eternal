@@ -1,0 +1,14 @@
+# After tools/routes/opening-pirate-isle.txt (the opening, to the world map with the Little Jack at ~34520):
+# sail to the place session 3 starts from (pad3.txt, card-start3: 1657.4 7.8 -794.6, heading 47919), close
+# enough that its first A (pad3 frame 924) takes Vyse into Pirate Isle. The ship coasts some 20 units after
+# sailto lets go of the stick, so it parks 18 units south, turns north, nudges 13 frames and turns back.
+at 35050
+skyto 1806.4 -776.6 10 7.8
+sailto 1657.4 -794.6 1.5 7.8
+wait 60
+hold - -127 0 53
+wait 20
+hold - 0 127 13
+wait 120
+hold - 127 0 54
+wait 60

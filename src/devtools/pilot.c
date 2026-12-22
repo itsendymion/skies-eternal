@@ -394,6 +394,8 @@ static int has_free_control(void) {
            player_xz(&x, &z);
 }
 
+int skies_pilot_free_control(void) { return has_free_control(); } /* for follow.c */
+
 /* --- the log --- */
 
 /* Log lines waiting for their digest: the goal's end, and the free-frame count then. */

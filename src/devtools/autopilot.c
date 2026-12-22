@@ -6,6 +6,8 @@
  *
  *   at FRAME            leave the controller (or --replay-pad) in charge until this
  *                       presented frame
+ *   at end              leave --replay-pad in charge until its file is played out (with
+ *                       --replay-places, the frame that is varies)
  *   goto X Z [RADIUS]   walk until within RADIUS (default 8) of X, Z on the ground plane
  *   face HEADING        turn the player to this heading (65536 to a turn, as --trace-pos
  *                       writes it), for a door or a person that A only reaches head-on
@@ -14,6 +16,9 @@
  *                       release them for as long; with walk, push the stick the way the
  *                       player faces while they are held (a ladder takes A only so)
  *   mash BUTTONS N      press BUTTONS every 20 frames for N frames (dialogue)
+ *   mash BUTTONS free   the same until the player has had free control for 30 frames
+ *   choose N            press A every 20 frames until a message offers a choice, then
+ *                       take its Nth answer (0 the first): the stick down N times, then A
  *   wait N              release everything for N frames
  *   roam N              for N frames, wander with free control (the stick turns an
  *                       eighth every 90 frames, no buttons); without it, press A every
@@ -89,6 +94,7 @@
 #include "bridge.h"
 #include "platform.h"
 
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -102,7 +108,7 @@
 #define LOOKAHEAD 8
 #define PI_F 3.14159265f /* M_PI needs _USE_MATH_DEFINES under MSVC */
 
-typedef enum { STEP_AT, STEP_GOTO, STEP_FACE, STEP_PRESS, STEP_MASH, STEP_WAIT, STEP_HOLD, STEP_ROAM, STEP_SAILTO, STEP_WALKTO, STEP_NAVMAP, STEP_NAVPROBE, STEP_SKYMAP, STEP_SKYTO, STEP_TURN, STEP_CAST } StepKind;
+typedef enum { STEP_AT, STEP_GOTO, STEP_FACE, STEP_PRESS, STEP_MASH, STEP_WAIT, STEP_HOLD, STEP_ROAM, STEP_SAILTO, STEP_WALKTO, STEP_NAVMAP, STEP_NAVPROBE, STEP_SKYMAP, STEP_SKYTO, STEP_TURN, STEP_CAST, STEP_CHOOSE } StepKind;
 
 typedef struct {
     StepKind kind;
@@ -122,6 +128,7 @@ typedef struct {
 extern unsigned char *player_actor; /* the player actor (a host pointer to its payload) */
 extern int main_mode;            /* main mode: 6 field, 7 battle */
 extern int player_control_locked;            /* 1 while the player has no free control */
+extern int task_index_limit;                 /* the scheduler's limit; 0x7FFFFFFF when free (events.c) */
 extern unsigned char *command_ring_task; /* the battle command ring's task (battle_command_menu_task), state at +0x19 */
 extern int battle_turn_slot;            /* the party slot whose turn it is */
 
@@ -216,6 +223,12 @@ static int parse_buttons(const char *text, u16 *out) {
     return *out != 0;
 }
 
+/* Whether an --autopilot script still has steps to take: a --replay-places run that hands
+ * on to one plays on past its recording (pad.c). */
+int skies_autopilot_on(void) { return active; }
+int skies_pad_replay_done(void); /* pad.c */
+int skies_events_choice_open(void); /* events.c */
+
 int skies_autopilot_open(const char *path) {
     FILE *file = fopen(path, "r");
     char line[512];
@@ -226,7 +239,7 @@ int skies_autopilot_open(const char *path) {
         return 0;
     }
     while (fgets(line, sizeof(line), file) != NULL) {
-        char command[16], first[256];
+        char command[16], first[256], word[16];
         float a, b, c, d;
         unsigned int n;
         int fields;
@@ -244,6 +257,9 @@ int skies_autopilot_open(const char *path) {
         if (strcmp(command, "at") == 0 && sscanf(line, "%*s %u", &n) == 1) {
             step.kind = STEP_AT;
             step.frames = n;
+        } else if (strcmp(command, "at") == 0 && sscanf(line, "%*s %15s", word) == 1 && strcmp(word, "end") == 0) {
+            step.kind = STEP_AT;
+            step.frames = UINT_MAX; /* until the replay hands back */
         } else if (strcmp(command, "sailto") == 0 && (fields = sscanf(line, "%*s %f %f %f %f", &a, &b, &c, &d)) >= 2) {
             step.kind = STEP_SAILTO;
             step.x = a;
@@ -298,10 +314,17 @@ int skies_autopilot_open(const char *path) {
             step.kind = STEP_PRESS;
             step.frames = fields == 2 ? n : 4;
             step.walk = strstr(line, " walk") != NULL;
+        } else if (strcmp(command, "choose") == 0 && sscanf(line, "%*s %u", &n) == 1) {
+            step.kind = STEP_CHOOSE;
+            step.frames = n;
         } else if (strcmp(command, "mash") == 0 && sscanf(line, "%*s %63s %u", first, &n) == 2 &&
                    parse_buttons(first, &step.buttons)) {
             step.kind = STEP_MASH;
             step.frames = n;
+        } else if (strcmp(command, "mash") == 0 && sscanf(line, "%*s %63s %15s", first, word) == 2 &&
+                   strcmp(word, "free") == 0 && parse_buttons(first, &step.buttons)) {
+            step.kind = STEP_MASH;
+            step.frames = UINT_MAX; /* until free control */
         } else if (strcmp(command, "hold") == 0 && sscanf(line, "%*s %63s %f %f %u", first, &a, &b, &n) == 4 &&
                    (strcmp(first, "-") == 0 || parse_buttons(first, &step.buttons))) {
             step.kind = STEP_HOLD;
@@ -622,7 +645,7 @@ int skies_autopilot_pad(PADStatus *pad) {
         }
         switch (step->kind) {
         case STEP_AT: /* until then, the controller (or --replay-pad) plays */
-            if (frame >= step->frames) {
+            if (step->frames == UINT_MAX ? skies_pad_replay_done() : frame >= step->frames) {
                 next_step(frame);
                 continue;
             }
@@ -773,8 +796,56 @@ int skies_autopilot_pad(PADStatus *pad) {
             pad->stickX = step->stick_x;
             pad->stickY = step->stick_y;
             return 1;
+        case STEP_CHOOSE: {
+            static unsigned int chosen_from; /* elapsed frame the answers are taken from */
+            unsigned int t;
+            if (elapsed == 0) {
+                chosen_from = UINT_MAX;
+            }
+            if (chosen_from == UINT_MAX) {
+                if (skies_events_choice_open()) {
+                    /* The window takes no answer while it settles: an A 9 frames in did nothing
+                     * in session 3 (Dyne's office, pad3.txt 12837); 40 frames is safe. */
+                    chosen_from = elapsed + 40;
+                } else {
+                    if (elapsed % MASH_EVERY < 4) {
+                        pad->button = PAD_BUTTON_A;
+                    }
+                    return 1;
+                }
+            }
+            if (elapsed < chosen_from) {
+                return 1;
+            }
+            t = elapsed - chosen_from;
+            if (t / 12 < step->frames) {
+                if (t % 12 < 4) { /* the stick, as session 3 moved it (DOWN alone was not taken) */
+                    pad->stickY = -127;
+                }
+                return 1;
+            }
+            if (t / 12 == step->frames) {
+                if (t % 12 < 4) {
+                    pad->button = PAD_BUTTON_A;
+                }
+                return 1;
+            }
+            skies_log(SKIES_LOG_INFO, MODULE, "frame %u: line %u took answer %u", frame, step->line, step->frames);
+            next_step(frame);
+            continue;
+        }
         case STEP_MASH:
-            if (elapsed >= step->frames) {
+            if (step->frames == UINT_MAX) {
+                static unsigned int free_for;
+                if (elapsed == 0) {
+                    free_for = 0;
+                }
+                free_for = task_index_limit == 0x7FFFFFFF && player_control_locked == 0 ? free_for + 1 : 0;
+                if (free_for >= 30) {
+                    next_step(frame);
+                    continue;
+                }
+            } else if (elapsed >= step->frames) {
                 next_step(frame);
                 continue;
             }

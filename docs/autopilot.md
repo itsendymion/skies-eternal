@@ -30,6 +30,9 @@ One per line; `#` starts a comment.
 | Command | Does |
 | --- | --- |
 | `at FRAME` | Leaves the controller in charge until this presented frame. |
+| `at end` | Leaves `--replay-pad` in charge until its file is played out: with `--replay-places`, a recording that hands on to a script ends at another frame each time. |
+| `mash BUTTONS free` | As `mash`, until the player has had free control for 30 frames. |
+| `choose N` | Presses A every 20 frames until a message offers answers, then takes answer N (0 the first) 40 frames after it opens: the stick down N times, then A. |
 | `goto X Z [RADIUS]` | Walks until within RADIUS (default 8) of X, Z on the ground plane (the x and z that `--trace-pos` writes). |
 | `face HEADING` | Turns the player to a heading (65536 to a turn, as `--trace-pos` writes it) with one-frame taps of the stick, so the player barely moves. |
 | `press BUTTONS [N] [walk]` | Holds BUTTONS (`A`, `B+X`, `START`, ...) for N frames (default 4), then releases them for as long. With `walk`, it also pushes the stick the way the player faces while they're held. |

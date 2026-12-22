@@ -110,6 +110,10 @@ unsigned char *skies_events_window(void) {
 }
 
 /* Whether the player is the ship (flown: sail, land) rather than on foot (walk). */
+/* Whether a message window offers answers (window state 6, as "message choice" logs):
+ * the autopilot's choose. */
+int skies_events_choice_open(void) { return dialog_window_state == 6; }
+
 int skies_events_on_ship(void) {
     return player_actor != NULL && (void *)player_actor == skies_events_ship;
 }

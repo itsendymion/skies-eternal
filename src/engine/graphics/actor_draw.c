@@ -1932,6 +1932,45 @@ void model_draw_blended_motions(u32 kind, u32 handle, f32 value, ModelDrawBlende
  * 0x00020000, 0x00010000 or 0x00040000. Runs the enter hooks.
  */
 
+#if defined(__vita__)
+/* A character wholly off screen, however far its motion takes it, is not animated; or, when something goes by where its
+ * nodes are, animated as ever, but its vertices not transformed nor its strips drawn (chunk_cpu_draw_model_lit_bank1).
+ * Only the model's own motion walk is under the test: the frame callbacks around it draw other characters. VITA_MODEL_STATS=FROM:TO
+ * (debug) says, for each frame in the range, the models drawn, their vertices, and those left out, to stderr. */
+extern f32 (*matrix_stack_top)[4];                   /* src/engine/render/matrix.c */
+extern int vita_model_skip;                          /* src/engine/render/chunk_cpu.c */
+extern u32 frame_cpu_vertex_count;                   /* the same */
+int vita_model_begin(u32 key, const float *m, float reach); /* scratch/vita-game/platform/gx_texture_vita.cpp */
+f32 skies_model_reach(const void *root, const void *motion, const void *shape, f32 frame); /* src/engine/render/motion.c */
+int skies_nodes_unwatched(void);                     /* the same */
+void view_settle_model_projection(void);             /* src/engine/render/view.c */
+extern int vita_reach_depth;                         /* gx_texture_vita.cpp: VITA_MODEL_SKIP=3 */
+extern const void *vita_reach_tree, *vita_reach_motion; /* the same */
+extern f32 vita_reach_frame;
+unsigned vita_model_stats[4];                        /* models, vertices, models left out, their vertices */
+#define MODEL_BEGIN(key, root, motion, shape, frame)                                                        \
+    const int skip_before = vita_model_skip;                                                               \
+    const u32 vertices_before = frame_cpu_vertex_count;                                                    \
+    vita_reach_tree = (root), vita_reach_motion = (motion), vita_reach_frame = (frame);                    \
+    view_settle_model_projection();                                                                        \
+    vita_model_skip = vita_model_begin(key, &matrix_stack_top[0][0], skies_model_reach(root, motion, shape, frame)); \
+    if (vita_model_skip == 2 && !skies_nodes_unwatched()) vita_model_skip = 1
+#define MODEL_END()                                                                                         \
+    vita_model_stats[0]++;                                                                                 \
+    vita_model_stats[1] += frame_cpu_vertex_count - vertices_before;                                       \
+    if (vita_model_skip) {                                                                                 \
+        vita_model_stats[2]++;                                                                             \
+        vita_model_stats[3] += frame_cpu_vertex_count - vertices_before;                                   \
+    }                                                                                                      \
+    vita_reach_depth -= vita_reach_depth > 0;                                                              \
+    vita_model_skip = skip_before
+#define MODEL_WALKED() (vita_model_skip != 2) /* wholly off screen: not animated either (gx_texture_vita.cpp) */
+#else
+#define MODEL_BEGIN(key, root, motion, shape, frame)
+#define MODEL_END()
+#define MODEL_WALKED() 1
+#endif
+
 void model_draw_with_motions(int kind, u32 handle, f32 amount, void *value0, void *value1) {
     if (value0 == 0) {
         model_draw_with_staged_command(kind, handle);
@@ -1949,6 +1988,9 @@ void model_draw_with_motions(int kind, u32 handle, f32 amount, void *value0, voi
     frame_callbacks_run_0_and_3(HOST(handle));
     value1 = model_chunk_skip_known_header(value1);
 
+    {
+    MODEL_BEGIN(model_draw_current_handle, HOST(handle), value0, value1, amount);
+    if (MODEL_WALKED()) {
     if (value1 == 0) {
         switch (kind & 0x7F) {
         case 0:
@@ -1981,6 +2023,9 @@ void model_draw_with_motions(int kind, u32 handle, f32 amount, void *value0, voi
             render_command_run_00040000(HOST(handle), value0, value1, amount, adjusted);
             break;
         }
+    }
+    }
+    MODEL_END();
     }
 
     frame_callbacks_run_2_and_5(HOST(handle));

@@ -588,6 +588,14 @@ s32 fn_8023CD10(void *block) {
     return slot->state;
 }
 
+#if defined(__vita__)
+/* The same state with nothing delivered and no waiting (src/engine/sound/audio_stream.c). */
+s32 skies_dvd_peek_status(void *block) {
+    const FileSlot *slot = find_slot(block);
+    return slot != NULL ? slot->state : DVD_STATE_END;
+}
+#endif
+
 /* A canceled read whose bytes already arrived ends now, reported canceled, as the
  * console reports a read it stops. */
 static void cancel_booked(FileSlot *slot) {

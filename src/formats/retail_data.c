@@ -22,6 +22,9 @@
 #include "region_dol.h"
 #include "retail_data.h"
 
+#if defined(__arm__)
+#include <stdatomic.h>
+#endif
 #include <dolphin/types.h>
 #include <dolphin/dvd.h>
 #include <dolphin/os.h>
@@ -336,6 +339,13 @@ static void (*find_function(uint32_t address))(void) {
     return NULL;
 }
 
+#if defined(__arm__)
+static void *remember(_Atomic uint64_t *entry, uint32_t address, void *host) {
+    atomic_store_explicit(entry, (uint64_t)address << 32 | (uint32_t)(uintptr_t)host, memory_order_relaxed);
+    return host;
+}
+#endif
+
 static void *resolve(uint32_t address) {
     const SkiesRetailSymbol *symbol;
     void (*function)(void);
@@ -343,16 +353,30 @@ static void *resolve(uint32_t address) {
     if (address == 0) {
         return NULL;
     }
+#if defined(__arm__)
+    /* The Vita: the draw code asks for the same few hundred addresses thousands of times a
+     * frame, and the two searches below cost it a millisecond or two. An entry is an address and
+     * its host pointer in one 64-bit word, so a reader on another thread sees both or neither. */
+    static _Atomic uint64_t recent[1024];
+    _Atomic uint64_t *const entry = &recent[(address >> 2 ^ address >> 12) & 1023];
+    const uint64_t known = atomic_load_explicit(entry, memory_order_relaxed);
+    if ((uint32_t)(known >> 32) == address) {
+        return (void *)(uintptr_t)(uint32_t)known;
+    }
+#define REMEMBER(host) remember(entry, address, host)
+#else
+#define REMEMBER(host) (host)
+#endif
     symbol = find_symbol(address);
     if (symbol != NULL && address - symbol->address < symbol->size) {
-        return map_offset(symbol, address - symbol->address);
+        return REMEMBER(map_offset(symbol, address - symbol->address));
     }
     if (symbol != NULL && address - symbol->address == symbol->size && !(symbol->flags & SKIES_RETAIL_END_OBJECT) &&
         (symbol + 1 == skies_retail_symbols + skies_retail_symbol_count || symbol[1].address != address)) {
-        return (uint8_t *)symbol->host + symbol->host_size; /* one past the end */
+        return REMEMBER((uint8_t *)symbol->host + symbol->host_size); /* one past the end */
     }
     if (address >= skies_retail_image_start && address - skies_retail_image_start <= skies_retail_image_size) {
-        return skies_retail_image + (address - skies_retail_image_start);
+        return REMEMBER(skies_retail_image + (address - skies_retail_image_start));
     }
     /* skies: language. The text too long for its US object (decisions 0048 and 0049). */
     if (skies_text_extension != NULL && address >= skies_text_extension_base &&
@@ -361,7 +385,7 @@ static void *resolve(uint32_t address) {
     }
     function = find_function(address);
     if (function != NULL) {
-        return (void *)function;
+        return REMEMBER((void *)function);
     }
     if (unresolved++ < 16) {
         skies_log(SKIES_LOG_DEBUG, MODULE, "retail pointer 0x%08X points at nothing the port defines", address);

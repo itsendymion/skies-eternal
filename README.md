@@ -1,229 +1,101 @@
 <p align="center"><img src="assets/title/eternal-logo.png" alt="Skies of Arcadia Eternal" width="560"></p>
 
-# Skies of Arcadia Eternal
+# Skies of Arcadia Eternal for the PS Vita
 
-A native port of *Skies of Arcadia Legends* (GameCube) to macOS, Linux and the Steam
-Deck, and Android, with Windows in testing.
+*Skies of Arcadia Legends* (GameCube) running natively on the PS Vita, at the original's 30 frames a second and with the
+picture filling the Vita's screen.
 
-It is built from a matching decompilation of the original game
-([skies-decompiled](https://github.com/itsendymion/skies-decompiled), published alongside it), so it runs the game's
-own logic as a native program rather than emulating a GameCube. The whole game plays
-from New Game to the credits, checked against the Dolphin emulator frame by frame along
-the way. With every option off, it plays and looks as it does on the console; switch
-options on and you get quality-of-life fixes, a game you can mod, and a few early graphics
-experiments.
+This branch holds the source of the Vita version, which has its own releases (`vita-1.0`). The versions for Windows,
+macOS, Linux, the Steam Deck and Android are on the [main branch](../../tree/main), and what they add in graphics
+options isn't in this one.
 
-**This port contains nothing from the game.** You need your own disc. See
-[What you need](#what-you-need).
+**It contains nothing from the game.** You need your own disc.
 
-> An unofficial fan project, not affiliated with or endorsed by SEGA or Nintendo.
+> An unofficial fan project, not affiliated with or endorsed by SEGA, Nintendo or Sony.
 > *Skies of Arcadia* is a trademark of SEGA.
 
 ## What you need
 
-- **Your own disc image** of *Skies of Arcadia Legends*, USA release (GEAE8P), as `.iso`,
-  `.gcm`, `.rvz` or `.ciso`. Dump it from your own disc (Dolphin's guides cover how,
-  with a Wii and CleanRip). Requests for game files are closed without reply.
-- **Optional: the GameCube's Western system font**, `font_western.bin`. The game draws a
-  little of its text with the font built into the console itself, which is in the
-  GameCube's boot ROM rather than on the disc. Without it, the port uses a free
-  look-alike built in (Dolphin's, from Droid Sans). If you dumped the real one for
-  Dolphin, it is in Dolphin's `GC` folder, and the game finds it there by itself on most
-  systems.
-- A computer or device with a modern GPU (Metal on macOS, Vulkan on Linux and Android).
+- **A PS Vita that runs homebrew** (HENkaku or h-encore, with "Enable Unsafe Homebrew" on in HENkaku's settings) and
+  [VitaShell](https://github.com/TheOfficialFloW/VitaShell).
+- **Your own disc image** of *Skies of Arcadia Legends*, the USA release (GEAE8P), as a plain `.iso`, and 1.5 GB of
+  room on the memory card for it. (The European one, GEAP8P, has only been tried in an emulator.) If yours is an `.rvz` or `.ciso`, Dolphin turns it into an `.iso` (right-click the
+  game, Convert File).
+- **Recommended: `libshacccg.suprx`**, Sony's shader compiler, in `ur0:data`. Many Vita homebrew programs need it, so
+  you may have it already; the ShaRKF00D app installs it. The game brings the shaders it needs and plays without the
+  compiler, but if it meets one we missed, that thing isn't drawn.
 
-## Getting it
+## Installing it
 
-Download the build for your system from [Releases](../../releases).
+1. Download `skies-eternal-vita-1.0.vpk` from the [Releases](../../releases) page, copy it to the Vita and install it
+   with VitaShell.
+2. Copy your `.iso` into `ux0:data/skies-game` (make the folder if it isn't there). Any file name works.
+3. Start **Skies Eternal** from the home screen.
 
-| System | State | Notes |
-| --- | --- | --- |
-| macOS (Apple silicon, macOS 13+) | Played start to finish | The app is not notarized: the first time, macOS stops it. On macOS 15 and later, allow it under System Settings > Privacy & Security > Open Anyway; on 13 and 14, Control-click it and choose Open. The download's `README.txt` walks through it. |
-| Steam Deck and Linux | Built and packaged | Add it to Steam as a non-Steam game. The download's `README.txt` walks through it. |
-| Steam Deck and Linux (Flatpak) | Built and packaged | The same game as a Flatpak: `flatpak install --user skies-eternal-<version>-linux-x86_64.flatpak` (or open it in Discover). It keeps its disc, font and saves in `~/.local/share/Skies Eternal/`, as the tarball does, and finds a disc in EmuDeck's folders and the font in Dolphin's. |
-| Android (arm64) | Plays on handhelds (tested on AYN's Odin 2 and Odin 3 Portals) | Press **Choose file...** in the launcher and pick the disc and font wherever they are (Downloads, a microSD card); the game reads them in place and remembers them. Texture packs and the other folders are picked the same way once you allow All files access, which the launcher asks for. Copying everything into the app's folder under `Android/data` over USB works too. |
-| Windows (64-bit, 10 and 11) | Built and packaged; needs testers | Needs a processor with AVX2 and FMA (most PCs from 2013 on). Unzip and run `skies-eternal.exe`; it is unsigned, so SmartScreen asks once (More info > Run anyway). If you can test it, please open an issue with what you find and the log the README points to. |
+Saves are in `ux0:data/skies-game/saves`, in Dolphin's own format (`.gci`), so they copy either way between the Vita,
+Dolphin and the other versions of this port.
 
-The first time, a launcher opens. Point it at your disc and font, choose your options and
-press **Set Sail!**. It remembers everything for next time.
+## Controls
 
-## Features
+| Vita | GameCube |
+| --- | --- |
+| Cross, circle, square, triangle | A, B, X, Y |
+| Left stick, right stick, D-pad | the stick, the C-stick, the D-pad |
+| L, R | L, R |
+| Select | Z |
+| Start | Start |
 
-### Playing
+## Options
 
-- **A launcher** with six plain sections: Disc & Setup, Graphics, Gameplay, Sound,
-  Prototypes and Mods.
-- **Controllers** through SDL, mapped as a GameCube pad by position. Without one, the
-  keyboard follows Dolphin's default layout (arrows move; X, Z, C and S are A, B, X and Y;
-  D is Z; Q and W are L and R; Return is Start).
-- **Saves** are memory card files in Dolphin's own format, so they copy either way.
+The first start writes `ux0:data/skies-game/options.txt`. Open it in VitaShell's text editor and take away the `#` in
+front of an option to turn it on: saving anywhere, loading where you saved, fewer or more random battles, quicker
+ladders, and the original 4:3 picture instead of the full screen.
 
-### Looks (experimental)
+## Good to know
 
-The graphics options were made in the downtime between story sessions, as breaks from
-playing through the game. They work, but they're early and haven't had the polish the game
-itself got; with the first release close to done, they'll get more attention. All are off
-by default.
+- The cheats menu (L + R + Start), the launcher, photo mode and the graphics options of the other versions aren't in this
+  one.
+- If something goes wrong, `ux0:data/skies-game/errors.txt` says what the game was doing. Please attach it to an issue
+  and say that it's the Vita version.
 
-- **Widescreen:** the 3D scene shows more at the sides, the battle and world map HUD moves
-  to the screen edges, and menus keep their 4:3 shape in the middle. Any shape wider than
-  4:3 works, 21:9 included.
-- **Bloom** (Subtle, Glowing, Dreamy): a glow around Moon Stones, spells, lamps and fire.
-  Menus and text never glow.
-- **Cel shading** (Storybook, Ink only, Bands only): ink outlines and light in flat bands.
-- **Relief** (Subtle to Polished): panels, rivets and grooves painted into textures catch
-  the light.
-- **Texture packs** in Dolphin's naming scheme, PNG or DDS, so Dolphin packs load as they
-  are.
-- **A new title logo** for *Eternal*, or the original *Legends* logo if you prefer.
+## How it works
 
-### Quality of life
+The game's own code, from the [decompilation](https://github.com/itsendymion/skies-decompiled), is compiled for the
+Vita's processor, and three of its cores share the work: one runs the game, one turns the GameCube's graphics commands
+into the Vita's, and one mixes the sound. `scratch/vita-gles` is that graphics half, written for this version, and
+`scratch/vita-game` the rest of what the Vita needs.
 
-- **Save anywhere** with L + R + Z, wherever the field menu could open.
-- **Load where you saved:** back on the exact spot, facing and camera, not at the scene's
-  save point.
-- **Save files instead of card slots:** 98 saves in pages of seven, and saves brought over
-  from a Dolphin memory card.
-- **Quick ladders, doors and diving:** ladders climb twice as fast, and the diving suit
-  walks at normal speed.
-- **Battle options:** start with random battles off and toggle them in game (L + R +
-  Start), or make battles easier.
+## Building it
 
-### Sound
-
-- The game's own music and sound effects, played through a reimplementation of the
-  console's audio chip.
-- **The Dreamcast soundtrack**, optionally: the launcher renders the songs from your own
-  Dreamcast discs (.chd or .gdi) in one click, and they play in place of the GameCube
-  versions. The importer, dcaudio, is a separate GPLv3 program shipped with its source.
-
-### Modding
-
-- **Enemies as Lua:** AI, stats, drops, formations and encounter rates, extracted from
-  your disc on first run, with mods, a load order and patches by name.
-- **Game tables as Lua:** items, weapons, spells, moves, shops, crew, ships and growth
-  curves, 25 tables with every field named.
-- **Map objects as Lua:** move or add NPCs, chests and doors on any of 1,480 maps.
-- **Models, animations and cameras** export to glTF and import back, and a mod can replace
-  any file the game reads from the disc.
-
-The guides are in [docs/modding](docs/modding), with an example mod.
-
-## Experimental features
-
-Prototypes, each off by default, in the launcher's Prototypes section or behind a flag.
-They may change between releases.
-
-| Feature | What it does | Where it stands |
-| --- | --- | --- |
-| Live battles | Battles in real time: move the leader, strike in light, light, heavy chains, guard and counter, and open the command ring while battle time slows to a crawl. | Plays whole fights using the classic battle's own code for every action. **No balance work has been done yet**, so expect some fights and enemies to be far too easy or too hard. The HUD is first pass. |
-| Day and night | The world map runs through dawn, day, dusk and night: sky, fog, clouds, island light, the sun's arc, moonlight and stars. 12, 24 or 48-minute days. | Looks only, world map only. |
-| Real clouds | Clouds with depth in place of the painted sky: a sea of cloud below the ship and towers of cumulus above, lit by the sun, that islands stand in front of and behind. | World map and fields with open sky. Not yet tuned area by area; at night they stay sunlit. |
-| Sun shafts | A low sun behind the clouds, its light falling through the gaps in shafts. Sunlit or stormy. | Where the sky shows. Not yet tied to day and night's clock. |
-| Smooth motion (60, 90, 120, 144) | Each game tick is drawn again in between with the camera and models moved part of the way. | Smoother, not faster: the game still reads controls 30 times a second. Fire and similar flipbook effects still change at 30. |
-| Run ahead of the tick | Smooth motion ahead of the tick instead of behind it: measured input to screen goes from 34.6 ms to 12.4 ms. | Something that stops or turns sharply overshoots for one tick. |
-| Fewer draws | Merges the game's thousands of tiny draws into a few hundred (a busy village: about 3,000 to 440), which makes 120 fps reachable on a handheld. | Texture detail can differ by a shade along a few edges. |
-| Lip sync | Mouths move while a line types out, which the console never did. | Needs open-mouth face paintings made from your own disc; none ship. |
-| Field scripts as Lua | All 258 cutscene and dialogue scripts decompile to Lua and compile back at load, so dialogue and cutscenes can be edited. | Edited scripts are save-safe. Per-language text is still to come. |
-
-## What's to come
-
-Everything stays optional: with it off, the game plays as it did on the GameCube. No
-dates; this is rough order.
-
-**Next**
-
-- **Windows**, once it has testers.
-- **Faster ship battles under the same rules:** fast-forward a turn, shorter shot
-  animations, repeat last turn's orders.
-- **Roaming enemies** you can see, dodge or sneak up on for a first strike, instead of
-  random encounters. A prototype already works in one dungeon.
-- **A dialogue log** with who said each line.
-- **More looks:** sun shafts and real clouds that follow day and night's clock, and
-  shafts that break through the real clouds.
-
-**Later**
-
-- **A ship combat redesign,** from brisk broadsides within today's rules toward a
-  real-time duel between ships.
-- **A world map that feels vast again:** a smaller, slower ship, more traffic in the sky,
-  and better replicas of the towns on the map.
-- **The game itself at 60 and 120:** the ship, Vyse on foot and the camera stepped at the
-  display's rate from a fresh controller read.
-- **A map editor,** its own program built from the game's code, for placing NPCs, chests
-  and doors and seeing them in the scene. The long-term goal is room for new towns,
-  expansion-sized content and fan sequels.
-
-**Someday:** Skies Online: other players in the sky and co-op dungeons. A plan only.
-
-## Questions
-
-**Why is the Dreamcast soundtrack recorded from your discs instead of played live?**
-The Dreamcast makes its music on its own sound chip (the AICA, with an ARM7 processor
-running Sega's sound driver). Playing it live inside the game would mean building an
-emulator of that chip into the port. The one we use, Neill Corlett's Highly Theoretical, is
-GPLv3, and linking it into the game would put the whole port under the GPL. The port is MIT.
-So the chip emulator lives in a separate program, dcaudio. The launcher runs it once on
-your Dreamcast discs: it plays each song through the game's real sound driver and saves it
-as a lossless FLAC file, and the game plays those files in place of the GameCube songs. The
-game never contains GPL code, and dcaudio ships with its license and its full source.
-
-Little is lost that way. The game only ever starts, stops, loops and fades whole pieces of
-music, so it does that to the recordings just as it would to the songs. The world map's
-layered music, the one place the game changes part of a playing song, comes as separate
-layers that the game mixes as it goes. The port is open source, so anyone can build an
-AICA emulator into it, as long as their build is released under the GPL.
-
-## Community
-
-Come and talk about the port, share your mods, ask for help or report a bug on the
-[Skies Eternal Discord](https://discord.gg/zcEmHNqPjn). The launcher's **Join us on Discord** button opens the
-same invite.
-
-## The dev log
-
-How the game works under the hood, and the bugs the port found on the way:
-[skieseternal.com](https://www.skieseternal.com).
-
-## Building from source
-
-Requires CMake 3.25+, Ninja, a C11/C++20 compiler and Python 3.10+. aurora fetches
-prebuilt Dawn, SDL3 and nod while configuring.
+It is built on a Mac, with [VitaSDK](https://vitasdk.org/) in `~/vitasdk` (with its `vitaGL`, `vitashark`,
+`SceShaccCgExt`, `mathneon` and `taihen` packages), Homebrew's `llvm`, `llvm@21`, `lld` and `sdl3`, and Python with
+`Pillow`.
 
 ```sh
-git clone --recursive https://github.com/itsendymion/skies-eternal
+git clone --recursive -b vita https://github.com/itsendymion/skies-eternal
 cd skies-eternal
-cmake --preset macos-release        # or linux-x64-release
-cmake --build --preset macos-release
-./build/macos-release/skies-eternal
+cmake --preset macos-release                 # fetches the libraries whose headers it uses
+cmake --build build/macos-release --target generated/free_font_bin.c generated/region_maps.c generated/bundled_mods.c
+zsh scratch/vita-game/build.sh               # build/vita-game/app
+python3 scratch/vita-game/bubble.py          # build/vita-game/skies-eternal.vpk
 ```
-
-Started with no arguments it opens the launcher. Every command-line flag is listed in
-[docs/flags.md](docs/flags.md); Android and the Steam Deck have their own pages,
-[docs/android.md](docs/android.md) and [docs/steam-deck.md](docs/steam-deck.md).
-
-Never commit anything from your disc: dumped textures, captures, extracted scripts and
-tables live under `build/`.
 
 ## Credits
 
-- [aurora](https://github.com/encounter/aurora) by Luke Street and contributors, which
-  reimplements the GameCube's graphics and SDK over WebGPU and SDL3. The port uses a fork
-  with additions for its graphics options.
-- [Dolphin](https://dolphin-emu.org/), the reference every part of the port was checked
-  against.
-- [Lua](https://www.lua.org/), [SDL](https://www.libsdl.org/),
-  [Dawn](https://dawn.googlesource.com/dawn), nod,
-  [Dear ImGui](https://github.com/ocornut/imgui) and
-  [dr_flac](https://github.com/mackron/dr_libs).
-- The launcher's typefaces, Fredoka and IM FELL English SC, and the dialogue log's Japanese
-  typeface, M PLUS Rounded 1c, under the SIL Open Font License.
-- Much of the porting work was done with Claude, Anthropic's AI model, which also writes
-  the dev log.
+- [vitaGL](https://github.com/Rinnegatamante/vitaGL) and [vitaShaRK](https://github.com/Rinnegatamante/vitaShaRK) by
+  Rinnegatamante, which the drawing stands on (LGPL-3.0), with
+  [SceShaccCgExt](https://github.com/bythos14/SceShaccCgExt) by bythos14 (LGPL-2.1) and math-neon by Lachlan
+  Tychsen-Smith (MIT).
+- [VitaSDK](https://vitasdk.org/) and everyone who keeps the Vita's homebrew scene going, and
+  [Vita3K](https://vita3k.org/), the emulator much of the testing ran in.
+- [aurora](https://github.com/encounter/aurora) by Luke Street and contributors,
+  [Dolphin](https://dolphin-emu.org/) and [Lua](https://www.lua.org/), as for the other versions.
+- Much of the porting work was done with Claude, Anthropic's AI model.
+
+The installer holds these libraries' licences, in `licenses`.
 
 ## License
 
-MIT for the port's own code; see [LICENSE](LICENSE). The game code under
-`src/game`, `src/engine` and `src/musyx` is reverse-engineered from SEGA's game, and this
-project claims no rights over it. `tools/dcaudio` is a separate tool whose renderer builds against Highly Theoretical, so
-it is GPLv3.
+MIT for the port's own code; see [LICENSE](LICENSE). The game code under `src/game`, `src/engine` and `src/musyx` is
+reverse-engineered from SEGA's game, and this project claims no rights over it. `tools/dcaudio` is a separate tool
+whose renderer builds against Highly Theoretical, so it is GPLv3.

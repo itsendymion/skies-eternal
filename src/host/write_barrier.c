@@ -305,9 +305,97 @@ int skies_barrier_active(void) { return mode != 0; }
 
 void skies_barrier_set_wait_hook(void (*hook)(void)) { wait_hook = hook; }
 
+/*
+ * SKIES_OVERLAP_CHANGES=<file> (.<process> is added), with SKIES_DECODE_OVERLAP=0: copies every range a frame hands
+ * aurora and, at the next frame's end, writes a line for each the game changed meanwhile:
+ * frame, GX attribute (0 for a texture or palette), address (an offset into MEM1, or into the retail image after an i), size, the first and
+ * last changed byte's offsets and how many changed. That is what a reader running beside the
+ * next frame would get wrong without the barrier.
+ */
+int skies_barrier_kind; /* the GX attribute of an array being handed (src/sdk/gx_draw.c), 0 for a texture or palette */
+static struct Handed { const unsigned char *data; size_t size, at; int kind; } *handed[2];
+static uint32_t handed_count[2];
+static unsigned char *handed_copy;
+static size_t handed_copy_capacity;
+static FILE *changes_file;
+static int changes = -1;
+
+static void changes_note(const void *data, size_t size) {
+    if (handed_count[0] < MAX_RANGES) {
+        handed[0][handed_count[0]++] = (struct Handed){data, size, 0, skies_barrier_kind};
+    }
+}
+
+static int handed_order(const void *a, const void *b) {
+    const struct Handed *x = a, *y = b;
+    if ((x->kind >= 100) != (y->kind >= 100)) { /* arrays set wider than they are read, apart */
+        return (x->kind >= 100) - (y->kind >= 100);
+    }
+    return x->data != y->data ? (x->data < y->data ? -1 : 1) : (x->size > y->size) - (x->size < y->size);
+}
+
+static void changes_frame_end(void) {
+    static unsigned int frame;
+    struct Handed *ended;
+    size_t total = 0;
+    uint32_t count = 0;
+    for (uint32_t i = 0; i < handed_count[1]; i++) {
+        const struct Handed *h = &handed[1][i];
+        const unsigned char *copy = handed_copy + h->at;
+        size_t first = 0, last = 0, differ = 0;
+        if (memcmp(copy, h->data, h->size) == 0) {
+            continue;
+        }
+        for (size_t k = 0; k < h->size; k++) {
+            if (copy[k] != h->data[k]) {
+                first = differ++ == 0 ? k : first;
+                last = k;
+            }
+        }
+        const int image = (uintptr_t)h->data - (uintptr_t)skies_retail_image < (uintptr_t)skies_retail_image_size;
+        fprintf(changes_file, "%u %d %s%llx %zu %zu %zu %zu\n", frame, h->kind, image ? "i" : "",
+                (unsigned long long)(h->data - (image ? skies_retail_image : skies_mem1_host)), h->size, first, last, differ);
+    }
+    frame++;
+    qsort(handed[0], handed_count[0], sizeof(*handed[0]), handed_order);
+    for (uint32_t i = 0; i < handed_count[0]; i++) {
+        struct Handed h = handed[0][i];
+        if (i + 1 < handed_count[0] && handed[0][i + 1].data == h.data && (handed[0][i + 1].kind >= 100) == (h.kind >= 100)) {
+            continue; /* the longest of one address */
+        }
+        h.at = total;
+        total += h.size;
+        handed[0][count++] = h;
+    }
+    if (total > handed_copy_capacity) {
+        handed_copy_capacity = total * 2;
+        handed_copy = realloc(handed_copy, handed_copy_capacity);
+    }
+    for (uint32_t i = 0; i < count; i++) {
+        memcpy(handed_copy + handed[0][i].at, handed[0][i].data, handed[0][i].size);
+    }
+    fprintf(changes_file, "# %u: %u ranges, %zu bytes\n", frame, count, total);
+    ended = handed[0], handed[0] = handed[1], handed[1] = ended;
+    handed_count[0] = 0, handed_count[1] = count;
+}
+
 /* skies_gx_hand: a range aurora will read. */
 void skies_barrier_note(const void *data, size_t size) {
     uintptr_t begin, end;
+    if (changes < 0) {
+        const char *path = getenv("SKIES_OVERLAP_CHANGES");
+        char name[1024];
+        snprintf(name, sizeof(name), "%s.%d", path != NULL ? path : "", (int)getpid());
+        changes_file = path != NULL && *path != '\0' ? fopen(name, "w") : NULL;
+        changes = changes_file != NULL;
+        if (changes) {
+            handed[0] = malloc(MAX_RANGES * sizeof(*handed[0]));
+            handed[1] = malloc(MAX_RANGES * sizeof(*handed[1]));
+        }
+    }
+    if (changes > 0 && data != NULL && size != 0) {
+        changes_note(data, size);
+    }
     if (mode == 0 || data == NULL || size == 0) {
         return;
     }
@@ -487,6 +575,9 @@ int skies_barrier_can_defer(void) {
 /* The frame's end: protects what it handed aurora when aurora reads it during the next frame
  * (deferred), else forgets it (aurora has read it). */
 void skies_barrier_frame_end(int deferred) {
+    if (changes > 0) {
+        changes_frame_end();
+    }
     if (mode != 2) {
         return;
     }

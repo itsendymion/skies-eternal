@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.16)
+if (NOT DEFINED CMAKE_TOOLCHAIN_FILE)
+  set(CMAKE_TOOLCHAIN_FILE "$ENV{VITASDK}/share/vita.toolchain.cmake" CACHE PATH "toolchain file")
+endif ()
+project(skies_vita_frames C)
+include("$ENV{VITASDK}/share/vita.cmake" REQUIRED)
+set(VITA_APP_NAME "Skies Vita Frames")
+set(VITA_TITLEID "SKYP00005")
+set(VITA_VERSION "01.00")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=gnu11 -O3 -mcpu=cortex-a9 -mfpu=neon -ffast-math -Wall")
+add_executable(frames main.c ../recording.c ../stream.c ../draw.c ../texture.c ../shader.c)
+target_link_libraries(frames -Wl,--wrap=sceGxmSetFragmentTexture vitaGL vitashark SceShaccCgExt mathneon taihen_stub SceShaccCg_stub
+  SceKernelDmacMgr_stub SceIme_stub SceAppMgr_stub SceCommonDialog_stub SceGxm_stub SceDisplay_stub
+  SceCtrl_stub ScePower_stub SceSysmem_stub stdc++ m c)
+vita_create_self(eboot.bin frames UNSAFE)
+vita_create_vpk(frames.vpk ${VITA_TITLEID} eboot.bin VERSION ${VITA_VERSION} NAME ${VITA_APP_NAME})

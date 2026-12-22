@@ -325,13 +325,41 @@ static inline void write_uv(f32 s, f32 t) {
  *   English (2026-12-15); both match main's pictures with it, and not without it
  *   (the development notes, "A ring the game reuses within a frame").
  */
+#if defined(__vita__)
+/* The party menu draws 339 characters a frame, and with the reader's frame behind that is more than 512 slots hold: the
+ * game waited 7 ms a frame there. A ring of the port's own has room for two frames of any menu. */
+#define GLYPH_SLOTS 1536
+static TextGlyph vita_glyph_ring[GLYPH_SLOTS] __attribute__((aligned(32)));
+static u32 vita_glyph_slot;
+#else
 #define GLYPH_SLOTS 512
+#endif
 extern unsigned int skies_gx_drains(void);    /* src/sdk/gx_objects.c */
 extern void skies_gx_drain_for_reuse(void);   /* src/sdk/gx_sync.cpp */
 static u32 glyph_slots_filled;
 static u32 glyph_slots_drain;
 
 static void glyph_ring_wait(void) {
+#if defined(__vita__)
+    /* The reader is always one frame behind there and no drain ends a frame, so the slots in use
+     * are this frame's and the last one's, which is read by this one's end (src/host/vi.c). */
+    extern unsigned int skies_vi_frames(void);
+    static u32 frame, filled_last;
+    const u32 now = skies_vi_frames();
+    if (now != frame) {
+        filled_last = now == frame + 1 ? glyph_slots_filled : 0;
+        glyph_slots_filled = 0;
+        frame = now;
+    }
+    if (glyph_slots_drain != skies_gx_drains()) {
+        glyph_slots_filled = filled_last = 0;
+    } else if (glyph_slots_filled + filled_last >= GLYPH_SLOTS) {
+        skies_gx_drain_for_reuse();
+        glyph_slots_filled = filled_last = 0;
+    }
+    glyph_slots_drain = skies_gx_drains();
+    return;
+#endif
     if (glyph_slots_drain != skies_gx_drains()) {
         glyph_slots_filled = 0;
     } else if (glyph_slots_filled >= GLYPH_SLOTS) {
@@ -379,6 +407,9 @@ void text_draw_queued_character(s32 code, const TextPen *input, f32 *arg2, f32 *
     z = screen_depth_map_range(input->depth);
     glyph_ring_wait(); /* skies */
     destination = glyph_ring + text_glyph_ring_slot;
+#if defined(__vita__)
+    destination = vita_glyph_ring + vita_glyph_slot;
+#endif
 
     if (font_loader_state >= 3) {
         f32 one = 24.0f;
@@ -457,6 +488,9 @@ void text_draw_queued_character(s32 code, const TextPen *input, f32 *arg2, f32 *
     }
 
     glyph_slots_filled++; /* skies */
+#if defined(__vita__)
+    vita_glyph_slot = (vita_glyph_slot + 1) % GLYPH_SLOTS;
+#endif
     text_glyph_ring_slot++;
     text_glyph_ring_slot &= 0x1FF;
 }

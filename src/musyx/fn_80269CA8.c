@@ -207,3 +207,97 @@ void fn_80269CA8(u32 deltaTime)
         }
     }
 }
+
+#ifdef __vita__
+/*
+ * For the sound thread (scratch/vita-game/platform/sound_thread.c), called while no tick runs: how
+ * many of the next ticks sequence `key` is certain to still be there after, if the game makes no
+ * call into MusyX. 0 when it can't be told, -1 when it is gone already. A paused one stays for good. A playing one ends when
+ * no section has an event left and no note sounds (above): with an event waiting in a section's
+ * list, which is in order of time, it can't end before that section's clock reaches it. A change
+ * of tempo within that time ends the certainty there, and so does a fade that stops it
+ * (fn_8026CF58), whose time runs from 1 to 0 by its step, at most five times a tick. With no event
+ * left, it stays until the clock reaches the end of its last note.
+ */
+typedef struct {
+    float volume, target, start, time, step;
+    float pause[5];
+    u32 sequenceId;
+    u8 sequenceMode, type;
+} VitaFader;
+extern VitaFader lbl_8032B59C[32];
+extern u32 lbl_80347CA8;
+
+/* The ticks before a section's clock, `index` of its two, can reach `until`, or its tempo can change. */
+static int ticks_before(const SequenceSection *s, int index, u32 until)
+{
+    /* a tick runs the sequencer five times with 0x100, and each adds at most this much */
+    u32 step = (u32)((float)s->beatsPerMinute * 256.0f * (1.0f / 40960000.0f) * s->speed * (1.0f / 256.0f)) + 2;
+    const u32 now = (u32)s->time[index].high;
+
+    if (index != s->timeIndex && (u32)s->tickDelta[index].high + 2 > step) {
+        step = (u32)s->tickDelta[index].high + 2; /* the other clock keeps the step it had */
+    }
+    if (s->masterTrack.base != 0 && s->masterTrack.address->time < until) {
+        until = s->masterTrack.address->time;
+    }
+    if (until <= now || until - now >= 0x7FFFFFFF) {
+        return 0;
+    }
+    until = (until - now - 1) / (5 * step);
+    return until > 1000 ? 1000 : (int)until;
+}
+
+int vita_sequence_certain(u32 key)
+{
+    const SequenceInstance *sequence;
+    int section, ticks, events = 0, most = 0, limit = 1000;
+    u32 i;
+
+    key &= 0x7FFFFFFF;
+    for (i = 0; i < 32; ++i) {
+        const VitaFader *fader = &lbl_8032B59C[i];
+        if ((lbl_80347CA8 >> i & 1) != 0 && fader->sequenceMode != 0 && (fader->sequenceId & 0x7FFFFFFF) == key) {
+            const float ticks = fader->time / (fader->step * 5.0f) - 2.0f;
+            if (!(ticks >= 1.0f)) {
+                return 0;
+            }
+            if (ticks < (float)limit) {
+                limit = (int)ticks;
+            }
+        }
+    }
+    for (sequence = lbl_80347C78; sequence != 0; sequence = sequence->next) {
+        if (sequence->publicId == key) {
+            return limit;
+        }
+    }
+    for (sequence = lbl_80347C7C; sequence != 0 && sequence->publicId != key; sequence = sequence->next) {
+    }
+    if (sequence == 0) {
+        return -1;
+    }
+    for (section = 0; section < (sequence->trackSectionTable == 0 ? 1 : 16); ++section) {
+        const SequenceSection *s = &sequence->sections[section];
+        const SequenceEvent *event = s->globalEventRoot;
+
+        if (event == 0) {
+            continue;
+        }
+        events = 1;
+        while (event->next != 0) {
+            event = event->next;
+        }
+        ticks = ticks_before(s, s->timeIndex, event->time);
+        most = ticks > most ? ticks : most;
+    }
+    for (section = 0; section < 2 && !events; ++section) {
+        const Note *note;
+        for (note = sequence->notesInUse[section]; note != 0; note = note->next) {
+            ticks = ticks_before(&sequence->sections[note->section], section, note->endTime);
+            most = ticks > most ? ticks : most;
+        }
+    }
+    return most < limit ? most : limit;
+}
+#endif

@@ -692,6 +692,12 @@ void render_matrix_current_rotate_axis_angle(f32 *src, f32 angle) {
 
 /* --- 0x80292A60: Euler rotation into the current matrix --- */
 
+#if defined(__vita__) && !defined(VITA_EXACT)
+extern void vita_matrix_turns(void *matrix, const s32 *angles, s32 z_last);
+extern void vita_matrix_size(void *matrix, const f32 *scale);
+extern void vita_matrix_move(void *matrix, const f32 *by);
+#endif
+
 void render_matrix_current_rotate_euler(s32 *angles, s32 repeat_z) {
     u8 scratch[0x30];
     f32 x;
@@ -700,6 +706,10 @@ void render_matrix_current_rotate_euler(s32 *angles, s32 repeat_z) {
     void *dst;
 
     loaded_position_matrix = 5;
+#if defined(__vita__) && !defined(VITA_EXACT) /* the same numbers in one pass: scratch/vita-game/platform/mtx_neon.c */
+    vita_matrix_turns(matrix_stack_top, angles, repeat_z);
+    return;
+#endif
     x = (f32)angles[0];
     y = (f32)angles[1];
     z = (f32)angles[2];
@@ -735,6 +745,11 @@ void render_matrix_current_scale(f32 *src) {
     u8 scratch[0x30];
     void *dst;
 
+#if defined(__vita__) && !defined(VITA_EXACT)
+    loaded_position_matrix = 5;
+    vita_matrix_size(matrix_stack_top, src);
+    return;
+#endif
     fn_80238FE8(scratch, src[0], src[1], src[2]);
     dst = matrix_stack_top;
     fn_80238B60(dst, scratch, dst);
@@ -747,6 +762,11 @@ void render_matrix_current_translate(f32 *src) {
     u8 scratch[0x30];
     void *dst;
 
+#if defined(__vita__) && !defined(VITA_EXACT)
+    loaded_position_matrix = 5;
+    vita_matrix_move(matrix_stack_top, src);
+    return;
+#endif
     fn_80238FB4(scratch, src[0], src[1], src[2]);
     dst = matrix_stack_top;
     fn_80238B60(dst, scratch, dst);

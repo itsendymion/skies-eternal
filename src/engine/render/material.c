@@ -312,6 +312,14 @@ void material_bind_list_texture(u32 flags,u32 index)
     GXTexObj object;
     float max_lod;
     float min_lod;
+#if defined(__vita__)
+    extern int skies_gx_bind_again(const void *image, u32 width, u32 height, u32 format, u32 wrap_s, u32 wrap_t,
+                                   u32 mipmap, u32 min_filter, u32 mag_filter, float min_lod, float max_lod,
+                                   float lod_bias, u32 bias_clamp, u32 edge_lod, u32 anisotropy, const void *palette,
+                                   u32 palette_format, u32 entries, u32 slot);
+    extern void skies_gx_bound(void); /* both src/sdk/gx_objects.c */
+    int plain = 0;
+#endif
     wrap_t = 1;
     wrap_s = 1;
     name=&((TextureName *)HOST(((TextureList *)skies_texture_list)->names_00))[index & 0x1FFF];
@@ -338,6 +346,11 @@ void material_bind_list_texture(u32 flags,u32 index)
     if (skies_lip_sync_enabled && skies_lip_sync_bind(name,&texture->image_04,&object,wrap_s,wrap_t)) {
         render_state_current.current_48=-1;
     } else {
+#if defined(__vita__)
+        /* without a palette or with its own, it waits until everything it takes is known (below) */
+        plain = (texture->image_04.flags_18 & 0x40000000) != 0 ? texture_palette_upload_on != 0 : (texture->image_04.flags_18 & 0x8000) == 0;
+        if (!plain)
+#endif
         initialize_texture(texture,&object,mipmap,wrap_s,wrap_t);
     }
     if (mipmap) {
@@ -382,10 +395,36 @@ void material_bind_list_texture(u32 flags,u32 index)
         case 0x6000: render_state_current.min_filter = 0; render_state_current.mag_filter = 0; break;
         }
     }
+#if defined(__vita__)
+    if (plain) {
+        const u8 *image = (const u8 *)HOST(texture->image_04.data_1C), *palette = 0;
+        u32 entries = 0, slot = 0;
+        if (texture->image_04.flags_18 & 0x40000000) { /* as in initialize_texture: the palette comes first */
+            const int large = (u8)texture->image_04.format_00 == 9;
+            palette = image;
+            entries = large ? 256 : 16;
+            slot = large ? tlut_embedded_256_slot : tlut_embedded_16_slot;
+            image += entries * 2;
+        }
+        if (skies_gx_bind_again(image, texture->image_04.width_0C, texture->image_04.height_10,
+                                texture->image_04.format_00 & 255, wrap_s, wrap_t, mipmap, render_state_current.min_filter,
+                                render_state_current.mag_filter, min_lod, max_lod, render_state_current.lod_bias,
+                                render_state_current.bias_clamp, render_state_current.edge_lod,
+                                render_state_current.anisotropy, palette, texture->image_04.palette_format_08, entries, slot)) {
+            return;
+        }
+        initialize_texture(texture,&object,mipmap,wrap_s,wrap_t);
+    }
+#endif
     fn_8025008C(&object, render_state_current.min_filter, render_state_current.mag_filter,
         min_lod, max_lod, render_state_current.lod_bias, render_state_current.bias_clamp,
         render_state_current.edge_lod, render_state_current.anisotropy);
     fn_802504A4(&object, 0);
+#if defined(__vita__)
+    if (plain) {
+        skies_gx_bound();
+    }
+#endif
 }
 
 /* --- 0x8029D698: a material chunk: read its colours and set the blend factors --- */
@@ -396,7 +435,7 @@ void material_apply_material_chunk(u32 flags, s16 *values, u8 *out0, u8 *out1, u
     s16 first;
     s16 second;
     float scratch[4];
-    u32 table[12];
+    const u32 *const table = lbl_802DAD78.values;
     u32 selected0;
     u32 selected1;
     u32 selector;
@@ -446,18 +485,6 @@ void material_apply_material_chunk(u32 flags, s16 *values, u8 *out0, u8 *out1, u
         }
     }
 
-    table[0] = lbl_802DAD78.values[0];
-    table[1] = lbl_802DAD78.values[1];
-    table[2] = lbl_802DAD78.values[2];
-    table[3] = lbl_802DAD78.values[3];
-    table[4] = lbl_802DAD78.values[4];
-    table[5] = lbl_802DAD78.values[5];
-    table[6] = lbl_802DAD78.values[6];
-    table[7] = lbl_802DAD78.values[7];
-    table[8] = lbl_802DAD78.values[8];
-    table[9] = lbl_802DAD78.values[9];
-    table[10] = lbl_802DAD78.values[10];
-    table[11] = lbl_802DAD78.values[11];
     selector = flags;
     if (chunk_draw_flags & 0x8000) {
         selector = material_blend_override;
@@ -470,9 +497,25 @@ void material_apply_material_chunk(u32 flags, s16 *values, u8 *out0, u8 *out1, u
                 render_state_current.logic_op);
 }
 
+#if defined(__vita__)
+/* Whether the lighting channels still are as the setup `asked` left them: nearly every strip of a model asks for the same
+ * (scratch/vita-game/platform/gx_texture_vita.cpp). */
+extern int skies_channels_held(unsigned long long asked);
+extern void skies_channels_done(unsigned long long asked);
+#endif
+
 /* --- 0x8029D8B0: set the lighting channels for a lit model from a light bank --- */
 
 void material_set_lit_channels(LightBank *bank, int unused, int selector_wide, int value_wide) { u8 selector = (u8)selector_wide; u8 value = (u8)value_wide; /* skies: narrowed on entry, as on PowerPC */
+    lights_settle(bank);
+#if defined(__vita__)
+    const unsigned long long asked = 1ull << 63 | (unsigned long long)(bank->active & 255) << 40 | (unsigned long long)(bank->pending & 255) << 32 |
+                                     (bank->word310 & 7) << 28 | (bank->word314 & 7) << 24 | (bank->word31C & 7) << 20 |
+                                     (bank->word320 & 7) << 16 | value << 8 | selector;
+    if (skies_channels_held(asked)) {
+        return;
+    }
+#endif
     fn_8024FA9C(1);
 
     switch (selector) {
@@ -498,6 +541,9 @@ void material_set_lit_channels(LightBank *bank, int unused, int selector_wide, i
         fn_8024FAE0(3, 0, 0, 0, 0, 0, 2);
         break;
     }
+#if defined(__vita__)
+    skies_channels_done(asked);
+#endif
 }
 
 /* --- 0x8029DA24: set the lighting channels for an unlit model --- */
@@ -506,6 +552,12 @@ void material_set_unlit_channels(u32 unused, u32 selector, s32 mode) {
     u32 value0;
     s32 value1;
     s32 value2;
+#if defined(__vita__)
+    const unsigned long long asked = (unsigned long long)1 << 62 | (u32)mode << 8 | (u8)selector;
+    if ((u32)mode < 3 && skies_channels_held(asked)) {
+        return;
+    }
+#endif
 
     switch (mode) {
     case 0:
@@ -560,4 +612,7 @@ void material_set_unlit_channels(u32 unused, u32 selector, s32 mode) {
         fn_8024FAE0(3, 0, 0, 0, value2, 0, 2);
         break;
     }
+#if defined(__vita__)
+    skies_channels_done(asked);
+#endif
 }

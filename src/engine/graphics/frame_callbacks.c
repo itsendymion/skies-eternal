@@ -170,6 +170,23 @@ void frame_callbacks_run_0_and_3(void *context)
 
 /* --- 0x801C86D8: clear the registry and hook it into the renderer --- */
 
+#if defined(__vita__)
+/* Whether a node callback is this file's, with none set that it would call (skies_nodes_unwatched, motion.c). */
+int skies_node_callback_idle(void *callback) {
+    int i;
+
+    if (callback != (void *)frame_callbacks_run_1_and_4) {
+        return 0;
+    }
+    for (i = 0; i < 8; i++) {
+        if (frame_callback_registry[i].callbacks[1] != 0 || frame_callback_registry[i].callbacks[4] != 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+#endif
+
 void frame_callbacks_clear_and_hook(void) {
     int index;
 

@@ -44,7 +44,11 @@
 #define MODULE "skies::audio"
 #define AI_PERIOD_NS 5000000ull /* 0x280 bytes = 160 stereo samples at 32 kHz */
 #define AI_PERIOD_TICKS 202500ull /* the same 5 ms in timer ticks: 40.5 MHz / 200 */
+#if defined(__vita__)
+#define AI_MAX_CATCH_UP 40 /* the sound's own core works off 200 ms in a frame or two, and the speakers hold 250 */
+#else
 #define AI_MAX_CATCH_UP 4
+#endif
 
 /* --------------------------------------------------------------------------- */
 /* AI */
@@ -77,6 +81,26 @@ static unsigned long long ai_fast_next;
  * interrupt that finds the DSP busy; it only marks one as owed, which the resume
  * (fn_8028517C) then does. Interrupts run back to back would lose all but one of
  * their frames. */
+#if defined(__vita__)
+void vita_sound_ticks(void (*callback)(void), int count); /* scratch/vita-game/platform/sound_thread.c */
+
+/* The Vita: the ticks that are due go to the sound's own thread, which runs each and what it
+ * posts before the next, the order described above. */
+void skies_audio_deliver_ai(void *context) {
+    int due;
+    const int catch_up = AI_MAX_CATCH_UP * SDL_GetAtomicInt(&ai_host_speed);
+    (void)context;
+    SDL_SetAtomicInt(&ai_posted, 0);
+    due = SDL_SetAtomicInt(&ai_due, 0);
+    if (due > catch_up && !skies_fast()) {
+        due = catch_up;
+    }
+    if (due > 0 && ai_callback != NULL) {
+        vita_sound_ticks(ai_callback, due);
+    }
+}
+#define deliver_ai skies_audio_deliver_ai
+#else
 static void deliver_ai(void *context) {
     int due = SDL_GetAtomicInt(&ai_due);
     (void)context;
@@ -96,6 +120,7 @@ static void deliver_ai(void *context) {
         skies_interrupt_post(deliver_ai, NULL);
     }
 }
+#endif
 
 static void queue_ai(int count) {
     SDL_AddAtomicInt(&ai_due, count);

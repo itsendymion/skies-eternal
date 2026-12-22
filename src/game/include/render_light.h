@@ -56,4 +56,13 @@ _Static_assert(__builtin_offsetof(LightBank, lights) == 0x0C && __builtin_offset
 extern LightBank light_bank1;
 extern LightBank light_bank2;
 
+/* The lights are worked out when they are read (src/engine/render/light.c). */
+#if defined(__vita__) || defined(SKIES_LAYER_SKIP)
+#define LIGHTS_LATE 1
+void lights_settle(LightBank *bank);
+#else
+#define LIGHTS_LATE 0
+#define lights_settle(bank) ((void)0)
+#endif
+
 #endif

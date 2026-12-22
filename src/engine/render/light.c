@@ -33,6 +33,62 @@ extern void *matrix_stack_top; /* the current matrix (matrix.c) */
 extern void fn_802390B4(const void *matrix, const void *input, void *output);
 extern void skies_god_rays_light_transformed(const void *matrix, const void *world, const void *view);
 
+#if LIGHTS_LATE
+/*
+ * The port's own. Every matrix push of the game brings both banks' lights into view space, each node of a collision
+ * search too, and few of them draw anything lit. On the Vita a push only notes the matrix, and the lights are worked
+ * out from it when something reads them (lights_settle): what loads them (chunk_gpu_load_material_bank1 and its twin),
+ * what takes the mask (material_set_lit_channels), and what is about to change them (the setters below).
+ */
+static struct {
+    f32 matrix[3][4];
+    int waiting;
+} late[2];
+static void bank_to_view_space(LightBank *bank, const void *matrix);
+
+void lights_settle(LightBank *bank) {
+    const int which = bank == &light_bank2;
+    if (late[which].waiting) {
+        late[which].waiting = 0;
+        bank_to_view_space(bank, late[which].matrix);
+    }
+}
+
+static void lights_note(LightBank *bank) {
+    const int which = bank == &light_bank2;
+    __builtin_memcpy(late[which].matrix, matrix_stack_top, sizeof(late[which].matrix));
+    late[which].waiting = 1;
+    bank->word08 = 1;
+    bank->lit = 1;
+}
+
+/* What light_bank1_to_view_space and light_bank2_to_view_space do but for their last two words. */
+static void bank_to_view_space(LightBank *bank, const void *matrix) {
+    s32 i;
+    bank->active = 0;
+    bank->pending = 0;
+    for (i = 0; i < 8; i++) {
+        Light *light = &bank->lights[i];
+        if (light->on == 1) {
+            fn_802390B4(matrix, &light->position, &light->view_position);
+            if (i == 0 && bank == &light_bank1) {
+                skies_god_rays_light_transformed(matrix, &light->position, &light->view_position);
+            }
+            if (light->kind == 0 || light->kind == 3) {
+                bank->active |= light->id;
+                bank->pending |= light->id;
+            }
+        }
+    }
+    if (bank->active != 0) {
+        bank->word310 = 2;
+        bank->word314 = 1;
+        bank->word31C = 2;
+        bank->word320 = 1;
+    }
+}
+#endif
+
 /* --- 0x80286EE8: bring the first bank's lights into view space before a draw --- */
 
 /*
@@ -70,6 +126,9 @@ extern void skies_god_rays_light_transformed(const void *matrix, const void *wor
  */
 void light_bank1_to_view_space(void)
 {
+#if LIGHTS_LATE
+    lights_note(&light_bank1);
+#else
     Light *light;
     s32 i;
 
@@ -100,6 +159,7 @@ void light_bank1_to_view_space(void)
     }
     light_bank1.word08 = 1;
     light_bank1.lit = 1;
+#endif
 }
 
 /* --- 0x80286FEC: set a light's range (first bank) --- */
@@ -129,6 +189,7 @@ void light_bank1_set_point(s32 index, f32 x, f32 y, f32 z)
     if (index == 0) {
         return;
     }
+    lights_settle(&light_bank1);
 
     index--;
     light_bank1.lights[index].id =
@@ -147,6 +208,7 @@ void light_bank1_set_directional(s32 index, f32 x, f32 y, f32 z)
     if (index == 0) {
         return;
     }
+    lights_settle(&light_bank1);
 
     index--;
     light_bank1.lights[index].id =
@@ -228,6 +290,7 @@ void light_bank1_switch(s32 index, s32 mode)
 {
     s32 state_index;
 
+    lights_settle(&light_bank1);
     if (index != 0) {
         light_bank1.lights[index - 1].on = mode;
         return;
@@ -248,6 +311,9 @@ void light_bank1_set_second_word(s32 arg0) {
 
 void light_bank2_to_view_space(void)
 {
+#if LIGHTS_LATE
+    lights_note(&light_bank2);
+#else
     Light *light;
     s32 *active;
     s32 i;
@@ -276,6 +342,7 @@ void light_bank2_to_view_space(void)
     }
     light_bank2.word08 = 1;
     light_bank2.lit = 1;
+#endif
 }
 
 /* --- 0x8028B59C: set a light's range (second bank) --- */
@@ -305,6 +372,7 @@ void light_bank2_set_point(s32 index, f32 x, f32 y, f32 z)
     if (index == 0) {
         return;
     }
+    lights_settle(&light_bank2);
 
     --index;
     light_bank2.lights[index].id =
@@ -324,6 +392,7 @@ void light_bank2_set_directional(s32 index, f32 x, f32 y, f32 z)
     if (index == 0) {
         return;
     }
+    lights_settle(&light_bank2);
 
     index--;
     light_bank2.lights[index].id =
@@ -404,6 +473,7 @@ void light_bank2_switch(s32 index, s32 mode)
 {
     s32 state_index;
 
+    lights_settle(&light_bank2);
     if (index != 0) {
         light_bank2.lights[index - 1].on = mode;
         return;

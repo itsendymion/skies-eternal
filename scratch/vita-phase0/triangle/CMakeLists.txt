@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.16)
+if (NOT DEFINED CMAKE_TOOLCHAIN_FILE)
+  set(CMAKE_TOOLCHAIN_FILE "$ENV{VITASDK}/share/vita.toolchain.cmake" CACHE PATH "toolchain file")
+endif ()
+project(skies_phase0_triangle C)
+include("$ENV{VITASDK}/share/vita.cmake" REQUIRED)
+set(VITA_APP_NAME "Skies Phase 0 Triangle")
+set(VITA_TITLEID "SKYP00003")
+set(VITA_VERSION "01.00")
+add_executable(triangle main.c)
+target_link_libraries(triangle vitaGL vitashark SceShaccCgExt mathneon taihen_stub SceShaccCg_stub
+  SceKernelDmacMgr_stub SceIme_stub SceAppMgr_stub SceCommonDialog_stub SceGxm_stub SceDisplay_stub
+  SceCtrl_stub SceSysmem_stub stdc++ m c)
+vita_create_self(eboot.bin triangle UNSAFE)
+vita_create_vpk(triangle.vpk ${VITA_TITLEID} eboot.bin VERSION ${VITA_VERSION} NAME ${VITA_APP_NAME})

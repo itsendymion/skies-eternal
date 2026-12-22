@@ -59,6 +59,10 @@ typedef struct {
 
 int skies_autopilot_pad(PADStatus *pad); /* autopilot.c */
 int skies_pilot_pad(PADStatus *pad);     /* pilot.c */
+int skies_follow_pad(PADStatus *pad, unsigned int frame); /* follow.c */
+int skies_follow_ends(void);
+int skies_autopilot_on(void); /* autopilot.c */
+static u32 follow_exit_at; /* --replay-places: the frame a played-out run ends at */
 /* fopen(path, "w") that first renames a non-empty file there to path.N (trace.c). */
 FILE *skies_open_session_file(const char *path);
 
@@ -68,6 +72,8 @@ static int recorded_any;
 static PadRecord *replay;
 static size_t replay_count, replay_next;
 static int replay_handed_back;
+/* Whether no --replay-pad file plays (none given, or played out): the autopilot's `at end`. */
+int skies_pad_replay_done(void) { return replay == NULL || replay_handed_back; }
 static int replay_then_pace;
 
 void skies_pad_pace_after_replay(void) { replay_then_pace = 1; }
@@ -367,10 +373,17 @@ u32 fn_8024084C(GamePADStatus *game) {
     }
     if (replay != NULL) {
         unsigned int frame = skies_vi_frames();
-        while (replay_next < replay_count && replay[replay_next].frame <= frame) {
+        int recorded_frame = skies_follow_pad(&host[0], frame); /* the same frame without --replay-places */
+        while (recorded_frame >= 0 && replay_next < replay_count && replay[replay_next].frame <= (unsigned int)recorded_frame) {
             replay_pad = replay[replay_next++].pad;
         }
-        if (replay_next < replay_count || replay_pad.button != 0 || replay_pad.stickX != 0 ||
+        if (follow_exit_at != 0 && frame >= follow_exit_at) {
+            skies_exit(0);
+        }
+        if (recorded_frame < 0) { /* lost: follow.c presses */
+            replay_pad = (PADStatus){0};
+            result |= PAD_CHAN0_BIT;
+        } else if (replay_next < replay_count || replay_pad.button != 0 || replay_pad.stickX != 0 ||
             replay_pad.stickY != 0 || replay_pad.substickX != 0 || replay_pad.substickY != 0) {
             host[0] = replay_pad;
             host[0].err = PAD_ERR_NONE;
@@ -379,6 +392,13 @@ u32 fn_8024084C(GamePADStatus *game) {
             /* The file is played out and its last line released everything: the host's
              * controller takes over, so a replay can bring someone to a scene to play on. */
             replay_handed_back = 1;
+            if (skies_follow_ends() && !skies_autopilot_on()) {
+                /* Played on for 300 frames: a recording can end on the press that starts a
+                 * save (session 9's does), and the next session loads that save. An
+                 * autopilot script that takes over from the recording plays on instead. */
+                skies_log(SKIES_LOG_INFO, "skies::pad", "--replay-places: the recording ends at frame %u", frame);
+                follow_exit_at = frame + 300;
+            }
             if (replay_then_pace) {
                 skies_pace_enable();
             }

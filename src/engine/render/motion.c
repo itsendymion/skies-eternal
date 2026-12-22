@@ -217,6 +217,23 @@ void motion_draw_tree_optionally_streamed(NjObject *node, void *arg1, InputRecor
 void vertex_stream_blend_between_keys(u8 *dst, u8 *src0, u8 *src1, f32 weight, s32 format_count);
 void vertex_stream_blend_attribute_chunk(void *destination, int format_wide);
 
+/* HOST() of a slot that holds a function: each place nearly always finds the one it found last. */
+#ifdef __vita__
+#define HOST_FUNCTION(address)          \
+    ({                                  \
+        static u32 known;               \
+        static void *host;              \
+        const u32 asked = (address);    \
+        if (asked != known) {           \
+            host = HOST(asked);         \
+            known = asked;              \
+        }                               \
+        host;                           \
+    })
+#else
+#define HOST_FUNCTION(address) HOST(address)
+#endif
+
 static inline void copy_vec3(Vec3f *dst, const Vec3f *src) {
     dst->x = src->x;
     dst->y = src->y;
@@ -911,7 +928,7 @@ u32 motion_read_s16_angles(void *arg) {
     void *item = HOST(((GuestPtr *)HOST(state->keys_0C))[index]);
 
     if (item != 0) {
-        ((SkiesNjInterpolator)HOST(state->interpolate_30))(item, ((u32 *)HOST(state->counts_10))[index],
+        ((SkiesNjInterpolator)HOST_FUNCTION(state->interpolate_30))(item, ((u32 *)HOST(state->counts_10))[index],
             arg, state->frame_14);
         motion_dispatch->index_1C++;
         return 1;
@@ -944,7 +961,7 @@ u32 motion_read_s32_angles(void *arg) {
     void *item = HOST(((GuestPtr *)HOST(state->keys_0C))[index]);
 
     if (item != 0) {
-        ((SkiesNjInterpolator)HOST(state->interpolate_28))(item, ((u32 *)HOST(state->counts_10))[index],
+        ((SkiesNjInterpolator)HOST_FUNCTION(state->interpolate_28))(item, ((u32 *)HOST(state->counts_10))[index],
             arg, state->frame_14);
         motion_dispatch->index_1C++;
         return 1;
@@ -1008,7 +1025,7 @@ u32 motion_read_f32_vector(void *arg) {
     void *item = HOST(((GuestPtr *)HOST(state->keys_0C))[index]);
 
     if (item != 0) {
-        ((SkiesNjInterpolator)HOST(state->interpolate_24))(item, ((u32 *)HOST(state->counts_10))[index],
+        ((SkiesNjInterpolator)HOST_FUNCTION(state->interpolate_24))(item, ((u32 *)HOST(state->counts_10))[index],
             arg, state->frame_14);
         motion_dispatch->index_1C++;
         return 1;
@@ -1523,14 +1540,14 @@ s32 motion_resolve_node(NjObject *node, f32 *pos, s32 *angles, f32 *scale, f32 *
     result = (s32)((node->flags & 0x20) >> 5);
 
     if ((node->flags & 0x40) == 0) {
-        if (((s32 (*)(f32 *))HOST(motion_dispatch->read_pos_34))(pos) == 0) {
+        if (((s32 (*)(f32 *))HOST_FUNCTION(motion_dispatch->read_pos_34))(pos) == 0) {
             pos[0] = node->pos[0];
             pos[1] = node->pos[1];
             pos[2] = node->pos[2];
         }
 
         state = motion_dispatch;
-        read_angles = (s32 (*)(s32 *))HOST(state->read_angles_38);
+        read_angles = (s32 (*)(s32 *))HOST_FUNCTION(state->read_angles_38);
         if (read_angles != 0) {
             if (read_angles(angles) != 0) {
                 result = (s32)((node->flags & 0x20) >> 5);
@@ -1546,7 +1563,7 @@ s32 motion_resolve_node(NjObject *node, f32 *pos, s32 *angles, f32 *scale, f32 *
                 angles[2] = node->rot.angles[2];
                 result = (s32)((node->flags & 0x20) >> 5);
             }
-        } else if ((read_short_angles = (s32 (*)(s16 *))HOST(state->read_short_angles_44)) != 0) {
+        } else if ((read_short_angles = (s32 (*)(s16 *))HOST_FUNCTION(state->read_short_angles_44)) != 0) {
             if (read_short_angles(short_angles) != 0) {
                 angles[0] = short_angles[0];
                 angles[1] = short_angles[1];
@@ -1564,7 +1581,7 @@ s32 motion_resolve_node(NjObject *node, f32 *pos, s32 *angles, f32 *scale, f32 *
                 angles[2] = node->rot.angles[2];
                 result = (s32)((node->flags & 0x20) >> 5);
             }
-        } else if ((read_rot = (s32 (*)(f32 *))HOST(state->read_rot_40))(rot) != 0) {
+        } else if ((read_rot = (s32 (*)(f32 *))HOST_FUNCTION(state->read_rot_40))(rot) != 0) {
             result = 2;
         } else if ((node->flags & 0x400) != 0) {
             result = 2;
@@ -1579,7 +1596,7 @@ s32 motion_resolve_node(NjObject *node, f32 *pos, s32 *angles, f32 *scale, f32 *
             result = (s32)((node->flags & 0x20) >> 5);
         }
 
-        if (((s32 (*)(f32 *))HOST(motion_dispatch->read_scale_3C))(scale) == 0) {
+        if (((s32 (*)(f32 *))HOST_FUNCTION(motion_dispatch->read_scale_3C))(scale) == 0) {
             scale[0] = node->scale[0];
             scale[1] = node->scale[1];
             scale[2] = node->scale[2];
@@ -1623,6 +1640,56 @@ s32 motion_resolve_node(NjObject *node, f32 *pos, s32 *angles, f32 *scale, f32 *
 
 /* --- 0x802954EC: apply a node's transform from the active motion --- */
 
+#if defined(__vita__) || defined(SKIES_LAYER_SKIP)
+/*
+ * A character with see-through strips is drawn twice by scene_render_layered_pass
+ * (src/engine/graphics/draw_command.c), from the same tree, motion, frame and matrix: the second
+ * walk takes each node's matrix and visibility as the first left them instead of reading the
+ * motion and multiplying again. Only between the two draws of one call, where nothing moves.
+ */
+int skies_layered_call; /* not 0 inside scene_render_layered_pass, another number each time */
+enum { POSES_MAX = 128 };
+typedef struct {
+    f32 matrix[3][4];
+    u32 visibility;
+} Pose;
+static struct {
+    Pose poses[POSES_MAX];
+    f32 root[3][4];
+    void *tree, *motion;
+    f32 frame;
+    int call, count, at, mode; /* mode: 0 neither, 1 keeping, 2 taking */
+} kept_poses;
+extern f32 (*matrix_stack_top)[4];
+extern s32 loaded_position_matrix;
+
+static void poses_begin(void *tree, void *motion, f32 frame) {
+    kept_poses.at = 0;
+    if (skies_layered_call == 0) {
+        kept_poses.mode = 0;
+        return;
+    }
+    if (kept_poses.call == skies_layered_call && kept_poses.tree == tree && kept_poses.motion == motion &&
+        kept_poses.frame == frame && __builtin_memcmp(kept_poses.root, matrix_stack_top, sizeof(kept_poses.root)) == 0) {
+        kept_poses.mode = 2;
+        return;
+    }
+    kept_poses.mode = 1;
+    kept_poses.call = 0;
+    kept_poses.tree = tree;
+    kept_poses.motion = motion;
+    kept_poses.frame = frame;
+    __builtin_memcpy(kept_poses.root, matrix_stack_top, sizeof(kept_poses.root));
+}
+
+static void poses_end(void) {
+    if (kept_poses.mode == 1 && kept_poses.at <= POSES_MAX) {
+        kept_poses.call = skies_layered_call;
+    }
+    kept_poses.mode = 0;
+}
+#endif
+
 void motion_apply_node(void *item) {
     f32 pos[3];
     f32 scale[3];
@@ -1630,7 +1697,24 @@ void motion_apply_node(void *item) {
     f32 rot[4];
     s32 kind;
 
+#if defined(__vita__) || defined(SKIES_LAYER_SKIP)
+    if (kept_poses.mode == 2) {
+        const Pose *pose = &kept_poses.poses[kept_poses.at++];
+        __builtin_memcpy(matrix_stack_top, pose->matrix, sizeof(pose->matrix));
+        motion_node_visibility = pose->visibility;
+        loaded_position_matrix = 5; /* as the calls below leave it */
+        return;
+    }
+#endif
     kind = motion_resolve_node(item, pos, angles, scale, rot);
+#if defined(__vita__) && !defined(VITA_EXACT) /* the calls below in one pass, the same numbers: scratch/vita-game/platform/mtx_neon.c */
+    if (kind == 0 || kind == 1) {
+        extern void vita_matrix_node(void *matrix, const f32 *by, const s32 *turns, s32 z_last, const f32 *size);
+        vita_matrix_node(matrix_stack_top, pos, angles, kind, scale);
+        loaded_position_matrix = 5;
+    } else
+#endif
+    {
     render_matrix_current_translate(pos);
     switch (kind) {
     case 0:
@@ -1644,6 +1728,17 @@ void motion_apply_node(void *item) {
         break;
     }
     render_matrix_current_scale(scale);
+    }
+#if defined(__vita__) || defined(SKIES_LAYER_SKIP)
+    if (kept_poses.mode == 1) {
+        if (kept_poses.at < POSES_MAX) {
+            Pose *pose = &kept_poses.poses[kept_poses.at];
+            __builtin_memcpy(pose->matrix, matrix_stack_top, sizeof(pose->matrix));
+            pose->visibility = motion_node_visibility;
+        }
+        kept_poses.at++;
+    }
+#endif
 }
 
 /* --- 0x8029557C: set up the active dispatch record for a motion --- */
@@ -1866,6 +1961,12 @@ void motion_walk_tree(NjObject *node) {
 void motion_set_callback_and_walk(void *arg0, void *arg1, void (*callback)(void), f32 value) {
     motion_setup_first_record(arg1, value);
     node_render_dispatch->callback = (void (*)(void *))callback;
+#if defined(__vita__) || defined(SKIES_LAYER_SKIP)
+    poses_begin(arg0, arg1, value);
+    motion_walk_tree(arg0);
+    poses_end();
+    return;
+#endif
     motion_walk_tree(arg0);
 }
 
@@ -2319,3 +2420,294 @@ void vertex_stream_blend_attribute_chunk(void *destination, int format_wide)
     packed |= flags << 16;
     vertex_stream_blend_between_keys(destination, (u8 *)first, (u8 *)(second + 2), blend->weight, packed);
 }
+
+#if defined(__vita__)
+#include <stdio.h>
+/* --- the port's own: how far a posed character can go --- */
+
+extern u32 skies_model_chunks_relocated; /* src/engine/resource/model_chunk.c */
+
+typedef struct ReachMotion {
+    const u32 *at; /* the current node's {keys[n]; counts[n]} */
+    u32 channels, type, spline;
+    f32 frames; /* its length */
+} ReachMotion;
+
+typedef struct KnownReach {
+    const NjObject *root;
+    const MotionHeader *motion, *shape;
+    u32 loaded, holds;
+    f32 reach, loose;
+} KnownReach;
+
+/* What the weights of a character's shared vertices come to, by the vertex's place in the table: vertex_transform_weighted
+ * adds up its parts in view space, so where they come to a little less or more than 1 the vertex is that part of the way
+ * from the eye off its place: a unit and a half at the fingers of a character 400 away. */
+enum { WEIGHTED = 4096 };
+static f32 weight_sums[WEIGHTED];
+static u32 weight_seen[WEIGHTED], weight_round; /* sums of another tree than this round's are not looked at */
+static u32 weight_places[WEIGHTED], weight_count;
+f32 skies_model_loose; /* of the model last asked for: the most any of them is off 1 */
+extern f32 vertex_weight_scale;
+
+static f32 longest(const f32 *v) { return __builtin_sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); }
+
+static f32 greatest(const f32 *v) {
+    const f32 x = __builtin_fabsf(v[0]), y = __builtin_fabsf(v[1]), z = __builtin_fabsf(v[2]);
+    return x > y ? (x > z ? x : z) : (y > z ? y : z);
+}
+
+/* How far past the key after key i a blend of the two goes, in steps from one to the other; 0 when it stays between them.
+ * Where the next key is no later, motion_find_keys_32bit gives the frames gone by since key i as the part of the way: after
+ * the last key, whose next is the first, when a channel's keys end early, and before a key out of order, had
+ * a motion one. And before a first key later than 0 it runs back from it. `stride`: a key's words. */
+static f32 blend_past(const u32 *keys, u32 i, u32 count, u32 stride, f32 frames) {
+    const u32 now = keys[i * stride], next = keys[(i + 1 < count ? i + 1 : 0) * stride];
+    f32 past = 0.0f;
+    if ((s32)(next - now) <= 0) {
+        past = frames + 1.0f - (f32)now;
+        return past > 1.0f ? past : 0.0f;
+    }
+    return i == 0 && now != 0 ? (f32)now / (f32)(next - now) : 0.0f;
+}
+
+/* The most `of` comes to over a node's vector channel, or for the node's own value where the motion has no keys. A spline
+ * through its keys can pass them by an eighth of the way between two, a quarter of the greatest at most. */
+static f32 channel_most(const ReachMotion *motion, u32 bit, const f32 *own, f32 (*of)(const f32 *)) {
+    const u32 channel = bit == 1 ? 0 : (motion->type & 1) + ((motion->type & 0x2022) != 0);
+    const VectorKey *keys;
+    f32 most = 0.0f, past;
+    u32 i, count;
+    if ((motion->type & bit) == 0 || motion->at[channel] == 0) {
+        return of(own);
+    }
+    keys = (const VectorKey *)HOST(motion->at[channel]);
+    count = motion->at[motion->channels + channel];
+    for (i = 0; i < count; i++) {
+        const f32 value = of(keys[i].value);
+        most = value > most ? value : most;
+        past = count > 1 ? blend_past(&keys->frame, i, count, sizeof(*keys) / 4, motion->frames) : 0.0f;
+        if (past > 0.0f) {
+            const f32 *from = keys[i].value, *to = keys[i + 1 < count ? i + 1 : 0].value;
+            const f32 way[3] = {to[0] - from[0], to[1] - from[1], to[2] - from[2]};
+            const f32 reached = value + past * of(way);
+            if (motion->spline) { /* a cubic: not followed past its keys */
+                return 1e30f;
+            }
+            most = reached > most ? reached : most;
+        }
+    }
+    return motion->spline ? most * 1.25f : most;
+}
+
+/* The farthest vertex of a model from its node, in its own list or in any key of the shape motion's current node; -1 for a
+ * list of another kind. */
+static f32 model_farthest(const NjChunkModel *model, const ReachMotion *shape) {
+    const u32 *at = (const u32 *)HOST(model->vlist);
+    f32 most = 0.0f;
+    u32 k, key, place_index, all = 0;
+    if (at == 0) {
+        return 0.0f;
+    }
+    for (; (at[0] & 0xFF) != 0xFF; at += (at[0] >> 16) + 1) {
+        const u32 kind = at[0] & 0xFF, words = (at[0] >> 16) - 1, count = at[1] >> 16, step = count != 0 ? words / count : 0;
+        const f32 *v = (const f32 *)(at + 2);
+        if (kind < 0x20 || kind > 0x2F || (count != 0 && (step < 3 || words % count != 0))) {
+            return -1.0f;
+        }
+        for (k = 0; k < count; k++, v += step) {
+            const f32 far = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+            most = far > most ? far : most;
+            if (kind == 0x2C) {
+                const u32 word = ((const u32 *)v)[6], place = word & 0xFFFF;
+                const f32 weight = (f32)(word >> 16) * vertex_weight_scale;
+                if (step != 7 || place >= WEIGHTED) {
+                    return -1.0f;
+                }
+                place_index = (at[1] & 0xFFFF) + place;
+                if (place_index >= WEIGHTED) {
+                    return -1.0f;
+                }
+                if (weight_seen[place_index] != weight_round) {
+                    weight_seen[place_index] = weight_round;
+                    weight_places[weight_count++] = place_index;
+                    weight_sums[place_index] = 0.0f;
+                }
+                weight_sums[place_index] = (at[0] & 0x7F00) != 0 ? weight_sums[place_index] + weight : weight;
+            }
+        }
+        all += count;
+    }
+    if (shape->at != 0 && (shape->type & 0x10) != 0 && shape->at[0] != 0) { /* its positions: shape_morph_between_keys (shape.c) */
+        const SkiesNjShapeKey *keys = (const SkiesNjShapeKey *)HOST(shape->at[0]);
+        for (key = 0; key < shape->at[shape->channels]; key++) {
+            const f32 *v = (const f32 *)HOST(keys[key].values_04);
+            if (shape->at[shape->channels] > 1 &&
+                blend_past(&keys->frame_00, key, shape->at[shape->channels], sizeof(*keys) / 4, shape->frames) > 0.0f) {
+                return -1.0f;
+            }
+            for (k = 0; k < all; k++, v += 3) {
+                const f32 far = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+                most = far > most ? far : most;
+            }
+        }
+    }
+    return __builtin_sqrtf(most);
+}
+
+static f32 nodes_farthest(const NjObject *node, ReachMotion *motion, ReachMotion *shape, u32 depth) {
+    f32 most = 0.0f;
+    if (depth > 60) {
+        return -1.0f;
+    }
+    for (; node != 0; node = (const NjObject *)HOST(node->next)) {
+        const NjChunkModel *model = (const NjChunkModel *)HOST(node->model);
+        f32 place = longest(node->pos), size = greatest(node->scale), own, children;
+        if ((node->flags & 0x40) == 0) {
+            place = channel_most(motion, 1, node->pos, longest);
+            size = channel_most(motion, 4, node->scale, greatest);
+            motion->at += 2 * motion->channels;
+        }
+        own = model != 0 ? model_farthest(model, shape) : 0.0f;
+        if (shape->at != 0 && (node->flags & 0x80) == 0) {
+            shape->at += 2 * shape->channels;
+        }
+        children = node->child != 0 ? nodes_farthest((const NjObject *)HOST(node->child), motion, shape, depth + 1) : 0.0f;
+        if (own < 0.0f || children < 0.0f) {
+            return -1.0f;
+        }
+        place += size * (own > children ? own : children);
+        if (!(place < 1e9f)) {
+            return -1.0f;
+        }
+        most = place > most ? place : most;
+    }
+    return most;
+}
+
+/* A number that changes when a tree's places, sizes or vertices do: of eight vertices of each list, or all of a small one.
+ * Effects change their models as they play (the streaks of one in session 40 grow to five times their length). */
+static u32 tree_holds(const NjObject *node, u32 sum, u32 depth) {
+    const u32 *at;
+    u32 k;
+    for (; node != 0 && depth < 60; node = (const NjObject *)HOST(node->next)) {
+        const NjChunkModel *model = (const NjChunkModel *)HOST(node->model);
+        const u32 *place = (const u32 *)node->pos, *size = (const u32 *)node->scale;
+        sum = sum * 31 + (node->flags & 0xC0);
+        for (k = 0; k < 3; k++) {
+            sum = (sum * 31 + place[k]) * 31 + size[k];
+        }
+        at = model != 0 ? (const u32 *)HOST(model->vlist) : 0;
+        for (; at != 0 && (at[0] & 0xFF) >= 0x20 && (at[0] & 0xFF) <= 0x2F; at += (at[0] >> 16) + 1) {
+            const u32 count = at[1] >> 16, step = count != 0 ? ((at[0] >> 16) - 1) / count : 0, by = count > 8 ? count / 8 : 1;
+            for (k = 0; k < count; k += by) {
+                const u32 *v = at + 2 + k * step;
+                sum = ((sum * 31 + v[0]) * 31 + v[1]) * 31 + v[2];
+            }
+        }
+        sum = tree_holds((const NjObject *)HOST(node->child), sum * 31, depth + 1);
+    }
+    return sum;
+}
+
+static KnownReach *last_asked;
+
+/* Whether the model skies_model_reach was last asked for is still as it was measured, for one that is to be left out. One
+ * that is not is changed as it plays: its reach is not known from then on. */
+int skies_model_as_measured(void) {
+    if (last_asked->reach >= 0.0f && tree_holds(last_asked->root, 0, 0) != last_asked->holds) {
+        last_asked->reach = -1.0f;
+    }
+    return last_asked->reach >= 0.0f;
+}
+
+/*
+ * skies_model_reach (the port's, for the Vita): how far from its root a character can go in a motion, in its own units.
+ * In: root: its tree; motion: what it is posed by; shape: the shape motion that moves its vertices (0 for none); frame: the time.
+ * Out: a distance no vertex passes at any frame of the motion: each node as far as its keys ever put it, and its parts at their full
+ *   length in one line. -1 when the motion or a model is of a kind not followed here.
+ *   With skies_model_loose, how far off 1 the weights of a shared vertex are.
+ * Side effects: keeps the answer by the three addresses until any model file is loaded (its data may be at one of them).
+ */
+f32 skies_model_reach(const NjObject *root, const void *motion_header, const void *shape_header, f32 frame) {
+    static KnownReach known[256];
+    const MotionHeader *const motion = (const MotionHeader *)motion_header, *const shape = (const MotionHeader *)shape_header;
+    KnownReach *place = last_asked = &known[((unsigned long)root >> 3 ^ (unsigned long)motion >> 5 ^ (unsigned long)shape >> 7) & 255];
+    ReachMotion by, shaped = {0, 0, 0, 0, 0.0f};
+    u32 channels, i;
+    if (motion == 0 || !(frame >= 0.0f && frame <= (f32)motion->frame_count + 1.0f) ||
+        (shape != 0 && !(frame <= (f32)shape->frame_count + 1.0f))) {
+        return -1.0f; /* a time its keys were not looked at for */
+    }
+    if (place->root == root && place->motion == motion && place->shape == shape && place->loaded == skies_model_chunks_relocated) {
+        skies_model_loose = place->loose;
+        return place->reach;
+    }
+    *place = (KnownReach){root, motion, shape, skies_model_chunks_relocated, 0, -1.0f, 0.0f};
+    if (root == 0 || motion->nodes == 0) {
+        return -1.0f;
+    }
+    channels = motion->interpolation & ~0xC0u;
+    if ((motion->type & (8 | 0x40)) != 0 || channels == 0 || channels > 8) {
+        return -1.0f;
+    }
+    by = (ReachMotion){(const u32 *)HOST(motion->nodes), channels, motion->type, (motion->interpolation & 0xC0) != 0, (f32)motion->frame_count};
+    if (shape != 0) {
+        channels = shape->interpolation & ~0xC0u;
+        if (shape->nodes == 0 || channels == 0 || channels > 8) {
+            return -1.0f;
+        }
+        shaped = (ReachMotion){(const u32 *)HOST(shape->nodes), channels, shape->type, 0, (f32)shape->frame_count};
+    }
+    weight_round++, weight_count = 0;
+    place->reach = nodes_farthest(root, &by, &shaped, 0);
+    place->holds = tree_holds(root, 0, 0);
+    for (i = 0; i < weight_count; i++) {
+        const f32 off = __builtin_fabsf(weight_sums[weight_places[i]] - 1.0f);
+        place->loose = off > place->loose ? off : place->loose;
+    }
+    skies_model_loose = place->loose;
+    return place->reach;
+}
+
+/* A tree node by node, for a vertex farther than its reach (VITA_MODEL_SKIP=3, gx_texture_vita.cpp). */
+static ReachMotion saying;
+void skies_model_reach_say_motion(const void *header, f32 frame) {
+    const MotionHeader *motion = (const MotionHeader *)header;
+    saying = (ReachMotion){(const u32 *)HOST(motion->nodes), motion->interpolation & ~0xC0u, motion->type, (motion->interpolation & 0xC0) != 0, (f32)motion->frame_count};
+    fprintf(stderr, "  motion type %x, %x, %u frames, at %g\n", motion->type, motion->interpolation, motion->frame_count, frame);
+}
+void skies_model_reach_say(const NjObject *node, u32 depth) {
+    static u32 said;
+    for (; node != 0 && said < 6000; node = (const NjObject *)HOST(node->next), said++) {
+        const NjChunkModel *model = (const NjChunkModel *)HOST(node->model);
+        const ReachMotion none = {0, 0, 0, 0, 0.0f};
+        const u32 *list = model != 0 ? (const u32 *)HOST(model->vlist) : 0;
+        fprintf(stderr, "%*sflags %x pos %g %g %g scale %g %g %g model %d list %x from %x plist %d reach %g sphere %g\n", (int)depth * 2, "", node->flags,
+                node->pos[0], node->pos[1], node->pos[2], node->scale[0], node->scale[1], node->scale[2], model != 0, list != 0 ? list[0] : 0, list != 0 ? list[1] : 0,
+                model != 0 && model->plist != 0, model != 0 ? model_farthest(model, &none) : 0.0f, model != 0 ? model->radius : 0.0f);
+        if ((node->flags & 0x40) == 0) {
+            fprintf(stderr, "%*s  keys: place %g, size %g\n", (int)depth * 2, "", channel_most(&saying, 1, node->pos, longest), channel_most(&saying, 4, node->scale, greatest));
+            for (u32 c = 0; c < saying.channels; c++) {
+                const u32 *key = saying.at[c] != 0 ? (const u32 *)HOST(saying.at[c]) : 0, count = saying.at[saying.channels + c];
+                fprintf(stderr, "%*s  channel %u: %u keys", (int)depth * 2, "", c, key != 0 ? count : 0);
+                for (u32 k = 0; key != 0 && k < count && k < 12; k++) {
+                    fprintf(stderr, " %u:%g,%g,%g", key[4 * k], ((const f32 *)key)[4 * k + 1], ((const f32 *)key)[4 * k + 2], ((const f32 *)key)[4 * k + 3]);
+                }
+                fprintf(stderr, "\n");
+            }
+            saying.at += 2 * saying.channels;
+        }
+        if (node->child != 0) {
+            skies_model_reach_say((const NjObject *)HOST(node->child), depth + 1);
+        }
+    }
+}
+
+/* Whether what is called at each node of the walk only passes it on to callbacks nobody has set: an attachment (a weapon in
+ * the hand) is drawn where the walk of its bearer last put it, and battles place their effects by one. */
+int skies_nodes_unwatched(void) {
+    int skies_node_callback_idle(void *callback); /* src/engine/graphics/frame_callbacks.c */
+    return node_draw_hook == 0 || skies_node_callback_idle((void *)node_draw_hook);
+}
+#endif

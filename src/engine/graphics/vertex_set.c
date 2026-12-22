@@ -194,6 +194,9 @@ void vertex_set_run_projection(ProjectionSet *state);
  *   never ran on the host can hide behind one fault";
  *   the development notes).
  */
+#if defined(__vita__) || defined(SKIES_LAYER_SKIP)
+void skies_scenery_moves(const void *node); /* src/engine/render/chunk_scan.c */
+#endif
 void *vertex_set_fill_from_tree(VertexSetNode *node, VertexSetRecord **cursor, void *destination) {
     if ((node->flags_00 & 8) == 0 && node->model_04 != 0) {
         s32 count = ninja_count_vertices(vertex_set_list(node));
@@ -201,6 +204,9 @@ void *vertex_set_fill_from_tree(VertexSetNode *node, VertexSetRecord **cursor, v
         if (count != 0) {
             VertexSetRecord *record = *cursor;
 
+#if defined(__vita__) || defined(SKIES_LAYER_SKIP)
+            skies_scenery_moves(node);
+#endif
             record->chunk_00 = GUEST(ninja_find_first_vertex_chunk(vertex_set_list(node)));
             record->entries_04 = GUEST(destination);
             vertex_set_copy_positions(record, 1);

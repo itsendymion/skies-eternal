@@ -429,3 +429,50 @@ void fn_8026E41C(void)
         }
     }
 }
+
+#if defined(__vita__)
+/*
+ * The Vita runs the ticks on a thread of their own (scratch/vita-game/platform/sound_thread.c).
+ * Whether none of the next `ticks` can make a stream's update function do anything: each stream
+ * playing is asked (audio_stream.c) whether it has nothing to do before `reach` more samples.
+ */
+extern int vita_audio_stream_idle(MusyxU32 user, MusyxU32 reach);
+
+int vita_streams_idle(int ticks)
+{
+    MusyxU32 index;
+
+    for (index = 0; index < lbl_8032B388.voiceCount; ++index) {
+        const StreamInfo *stream = &lbl_8032C730[index];
+        MusyxU32 moved = 0;
+
+        if (stream->state != 1 && stream->state != 2) {
+            continue;
+        }
+        if (stream->state == 2) {
+            const MusyxU32 position = fn_80284070(stream->voice);
+            moved = position >= stream->last ? position - stream->last : stream->size - stream->last + position;
+        }
+        if (!vita_audio_stream_idle(stream->user, moved + ticks * (stream->frequency / 200 + 1) + 64)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* Of ticks vita_streams_idle already answered for, with some of them perhaps running now: whether
+ * the game's side of each stream (a read started, the stream stopped) has left that answer true. */
+int vita_streams_still_idle(void)
+{
+    MusyxU32 index;
+
+    for (index = 0; index < lbl_8032B388.voiceCount; ++index) {
+        const StreamInfo *stream = &lbl_8032C730[index];
+
+        if ((stream->state == 1 || stream->state == 2) && !vita_audio_stream_idle(stream->user, 0)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+#endif

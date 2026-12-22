@@ -587,6 +587,12 @@ void scene_render_layered_pass(void)
     s32 high;
     s32 pending;
 
+#if defined(__vita__) || defined(SKIES_LAYER_SKIP)
+    extern int skies_layered_call; /* src/engine/render/motion.c */
+    static int calls;
+    calls = (calls + 1) & 0x7FFFFFFF;
+    skies_layered_call = calls | (calls == 0);
+#endif
     flags = render_flags_for_request(staged_render_flags);
     scene_set_area_exceptions();
     if ((flags & 0xFF000000) != 0) {
@@ -812,6 +818,9 @@ void scene_render_layered_pass(void)
             }
         }
     }
+#if defined(__vita__) || defined(SKIES_LAYER_SKIP)
+    skies_layered_call = 0;
+#endif
     if ((flags & 0x2000) != 0) {
         material_set_uses_default_texture(0);
     }
@@ -869,7 +878,24 @@ void scene_set_area_exceptions(void) {
 
 /* --- 0x801D075C: draw the staged command --- */
 
+#if defined(__vita__) || defined(SKIES_LAYER_SKIP)
+static void draw_staged(void);
+#endif
 void render_command_draw_staged(void) {
+#if defined(__vita__) || defined(SKIES_LAYER_SKIP)
+    int skies_tree_draws(void *root); /* these three in src/engine/render/chunk_scan.c */
+    void skies_tree_begin(const void *root, int plain);
+    void skies_tree_end(void);
+    if ((scene_render_flags & 0x400000) == 0 && (staged_command & 0xF) == 0 && !skies_tree_draws(staged_object_tree)) {
+        return;
+    }
+    skies_tree_begin((staged_command & 0xF) == 0 ? staged_object_tree : 0, (staged_command & 0x0F0F0000) == 0);
+    draw_staged();
+    skies_tree_end();
+}
+
+static void draw_staged(void) {
+#endif
     if ((scene_render_flags & 0x400000) != 0 && (s32)staged_command == 0x10) {
         chunk_draw_model_two_sided(staged_object_tree);
     } else {

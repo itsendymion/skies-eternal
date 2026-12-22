@@ -638,6 +638,20 @@ u32 audio_stream_transfer_callback(u32 arg0, u32 position, u32 arg2, u32 length,
     return stream->buffer_samples >> 1;
 }
 
+#if defined(__vita__)
+/* Whether the callback above would return 0 and do nothing, the stream having moved at most
+ * `reach` samples since its last refill (src/musyx/fn_8026E41C.c). While a read is in flight its
+ * look at the status is not nothing: it delivers interrupts and, under --fast, moves the clock. */
+extern s32 skies_dvd_peek_status(void *file_info); /* src/sdk/dvd.c */
+int vita_audio_stream_idle(u32 user, u32 reach)
+{
+    AudioStream *stream = (AudioStream *)HOST(user);
+    const s32 status = skies_dvd_peek_status(stream->file_info);
+
+    return (status == 0 || status == 2) && stream->stopped == 0 && reach < stream->buffer_samples >> 1;
+}
+#endif
+
 /* --- 0x80216744: refill the next half buffer of a stream slot --- */
 
 /*

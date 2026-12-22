@@ -11,6 +11,35 @@
 #include <system_error>
 #include <vector>
 
+#ifdef __vita__
+#include <psp2/io/dirent.h>
+#include <psp2/io/stat.h>
+/* std::filesystem asks the card about each file by its path, 9 ms each on the Vita: 40 s of a start with the disc's
+ * 1,500 scripts. The folder's own entries say what they are. */
+static void list_files(const std::string &root, const std::string &under, const std::string &ending,
+                       std::vector<std::pair<std::string, std::string>> &files) {
+    const SceUID folder = sceIoDopen((root + "/" + under).c_str());
+    if (folder < 0) {
+        return;
+    }
+    std::vector<std::string> folders;
+    for (SceIoDirent entry = {}; sceIoDread(folder, &entry) > 0; entry = {}) {
+        const std::string name = entry.d_name;
+        if (SCE_S_ISDIR(entry.d_stat.st_mode)) {
+            if (name != "." && name != "..") {
+                folders.push_back(under + name + "/");
+            }
+        } else if (name.size() >= ending.size() && name.compare(name.size() - ending.size(), ending.size(), ending) == 0) {
+            files.emplace_back(root + "/" + under + name, under + name);
+        }
+    }
+    sceIoDclose(folder);
+    for (const auto &one : folders) {
+        list_files(root, one, ending, files);
+    }
+}
+#endif
+
 extern "C" int skies_script_list_files(const char *folder, const char *suffix,
                                        void (*visit)(void *context, const char *path, const char *relative),
                                        void *context) {
@@ -22,6 +51,9 @@ extern "C" int skies_script_list_files(const char *folder, const char *suffix,
     }
     std::vector<std::pair<std::string, std::string>> files;
     const std::string ending = suffix;
+#ifdef __vita__
+    list_files(root.string(), "", ending, files);
+#else
     for (fs::recursive_directory_iterator it(root, fs::directory_options::skip_permission_denied, error), end;
          !error && it != end; it.increment(error)) {
         if (!it->is_regular_file(error)) {
@@ -33,6 +65,7 @@ extern "C" int skies_script_list_files(const char *folder, const char *suffix,
             files.emplace_back(it->path().string(), relative);
         }
     }
+#endif
     std::sort(files.begin(), files.end(), [](const auto &a, const auto &b) { return a.second < b.second; });
     for (const auto &file : files) {
         visit(context, file.first.c_str(), file.second.c_str());

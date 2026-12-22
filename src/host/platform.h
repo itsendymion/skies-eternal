@@ -493,6 +493,7 @@ int skies_trace_gx_open(const char *path);
 void skies_trace_gx_frame(unsigned int frame);
 /* --trace-pos <file> (src/devtools/trace.c): the player actor's position and heading. */
 int skies_trace_pos_open(const char *path);
+int skies_trace_actor_open(const char *path);
 /* --trace-action <file> (src/devtools/trace.c): the player actor's action state, motion,
  * motion frame and position whenever one changes. */
 int skies_trace_action_open(const char *path);
@@ -509,6 +510,10 @@ void skies_coverage_write(void);
 void skies_coverage_frame(unsigned int frame);
 void skies_trace_seed(unsigned int value);
 void skies_trace_pos_frame(unsigned int frame);
+/* --replay-places <file> (src/devtools/follow.c): with --replay-pad and --trace-pos, keeps the
+ * recorded session on its path when something takes another number of frames than it did. */
+int skies_follow_open(const char *path);
+void skies_follow_place(unsigned int frame, const float *at, int heading);
 /* --trace-area <file> (src/devtools/trace.c): who a battle move with an area reaches. */
 int skies_trace_area_open(const char *path);
 int skies_trace_area_on(void);
@@ -559,7 +564,8 @@ int skies_save_files_import(void);
  * --quick-doors, --quick-diving and --quick-moonfish, each off by default. Enable before the game starts;
  * the game's hooks ask the getters and the helpers there. */
 void skies_quick_ladders_enable(void);
-void skies_quick_doors_enable(void);
+/* --quick-doors[=N]: a door runs N times as fast (2 to 4; returns 0 for another N). */
+int skies_quick_doors_enable(unsigned int speed);
 void skies_quick_diving_enable(void);
 void skies_quick_moonfish_enable(void);
 int skies_quick_ladders(void);
@@ -583,6 +589,9 @@ void skies_quick_door_entry(unsigned int number);
 void skies_quick_door_command(int command);
 /* --quick-doors: once per presented frame (vi.c), ends a fast-forward when its door is done. */
 void skies_quick_doors_frame(void);
+/* --quick-doors: the game's speed a door asks for now, 1 when none (skies_fast_forward_frame
+ * sets it, the sound at real time). */
+unsigned int skies_quick_doors_speed(void);
 /* Camera control (--camera-control[=inverted], src/features/camera/camera_control.c,
  * docs/camera-control.md): on foot the right stick's up and down tilts the follow camera
  * and the D-pad's up and down zooms it, and the D-pad no longer walks Vyse (_dpad, from
@@ -593,7 +602,7 @@ void skies_camera_control_enable(int invert_tilt);
 int skies_camera_control(void);
 int skies_camera_control_apply(float *distance, int *angle, int input_allowed);
 int skies_camera_control_dpad(unsigned int held);
-/* --pace: fields of virtual time per field of real time (vi.c; --quick-doors). */
+/* --pace: fields of virtual time per field of real time (vi.c; the spell skip). */
 void skies_pace_speed(unsigned int speed);
 /* The audio output's playback speed, matching skies_pace_speed (audio_output.c). */
 void skies_audio_output_speed(unsigned int speed);
@@ -779,6 +788,7 @@ int skies_widescreen_2d(void);
 #define SKIES_WIDESCREEN_VERTICES 1024
 int skies_widescreen_stretch(int count, float *x, float *y, float *z, const unsigned char *ids);
 int skies_widescreen_stretched(void);
+int skies_widescreen_narrow(const unsigned char *vertex, unsigned size, unsigned count); /* the Vita's */
 void skies_widescreen_clip(int mode);
 int skies_widescreen_hud_aspect(const char *text);
 void skies_widescreen_scissor_set(void);
@@ -838,6 +848,7 @@ int skies_barrier_probe_open(const char *path);
 int skies_barrier_active(void);
 void skies_barrier_set_wait_hook(void (*hook)(void));
 void skies_barrier_note(const void *data, size_t size);
+extern int skies_barrier_kind; /* what is being handed, for SKIES_OVERLAP_CHANGES */
 void skies_barrier_before_write(const void *data, size_t size);
 void skies_barrier_probe_end_begin(void);
 void skies_barrier_probe_end_done(unsigned int frame);
@@ -848,6 +859,9 @@ void skies_barrier_lift(void);
 void skies_barrier_write_done(const void *data);
 void skies_barrier_stats(unsigned long long *frames, unsigned long long *waits, unsigned int *elsewhere);
 void skies_gx_drained(void);
+#ifdef __vita__
+void skies_gx_textures_unknown(void); /* gx_objects.c: the maps' textures may have changed */
+#endif
 /* How many drains there have been; and a drain before memory aurora may still read is used again
  * (src/engine/text/text.c). */
 unsigned int skies_gx_drains(void);

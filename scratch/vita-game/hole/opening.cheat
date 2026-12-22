@@ -1,0 +1,4 @@
+# opening-antonio-battle.cheat's write (Antonio's HP), then no random encounters once the Little Jack is on the
+# world map (no-encounters.cheat's write, from 34600: the opening's own battles are not random).
+28500 32 [0x80309DF4]+0x14 0x14
+34600+ 32 0x80310BBC |2

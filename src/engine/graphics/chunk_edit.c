@@ -962,6 +962,9 @@ static inline s32 degrees_to_angle(f32 degrees) {
     return (s32)degrees;
 }
 
+#if defined(__vita__) || defined(SKIES_LAYER_SKIP)
+void skies_scenery_moves(const void *node); /* src/engine/render/chunk_scan.c */
+#endif
 int chunk_edit_wave_vertices(ChunkEditWaveVerticesInput *target,
                 ChunkEditWaveVerticesPayload *payload,
                 f32 value)
@@ -974,6 +977,9 @@ int chunk_edit_wave_vertices(ChunkEditWaveVerticesInput *target,
         return 2;
     }
 
+#if defined(__vita__) || defined(SKIES_LAYER_SKIP)
+    skies_scenery_moves(target);
+#endif
     descriptor.owner = target;
     for (index = 0; index < descriptor.count; index++) {
         if (payload->samples_14 != 0) {

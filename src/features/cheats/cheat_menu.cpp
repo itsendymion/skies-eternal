@@ -26,7 +26,9 @@
  * that never uses the menu plays as retail does, and a --cheat file's write still works.
  */
 
+#ifndef __vita__ /* the Vita build has no ImGui: the menu takes the controller as here, and draws nothing yet */
 #include <aurora/imgui.h>
+#endif
 #include <dolphin/pad.h>
 
 #include <cstdint>
@@ -37,6 +39,7 @@ extern "C" {
 #include "platform.h"
 extern uint8_t event_flag_bits[]; /* the event flag words */
 extern uint8_t party_route[]; /* +0x04: the route */
+int skies_pad_replay_done(void); /* pad.c */
 }
 
 namespace {
@@ -157,6 +160,13 @@ extern "C" int skies_cheat_menu_pad(const struct PADStatus *pad) {
     pressed = buttons & ~previous;
     previous = buttons;
     held = (pad->button & kCombo) == kCombo;
+#ifdef __vita__
+    /* The Vita build draws no menu yet: only a replay (a session recorded on the Mac) opens it, so a
+     * player's L + R + Start never leaves the game waiting on a menu nobody can see. */
+    if (!open && skies_pad_replay_done()) {
+        held = false;
+    }
+#endif
     if (held && !combo_was_held) {
         combo_was_held = true;
         open = !open;
@@ -222,6 +232,7 @@ extern "C" void skies_cheat_menu_draw(void) {
     if (!open) {
         return;
     }
+#ifndef __vita__
     ImGuiIO &io = ImGui::GetIO();
     ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.35f), ImGuiCond_Always,
                             ImVec2(0.5f, 0.5f));
@@ -251,4 +262,5 @@ extern "C" void skies_cheat_menu_draw(void) {
         ImGui::TextDisabled("Up/Down choose   Left/Right change   X battles   B close");
     }
     ImGui::End();
+#endif
 }

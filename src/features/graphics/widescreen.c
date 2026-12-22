@@ -667,6 +667,44 @@ int skies_widescreen_stretch(int count, float *x, float *y, float *z, const unsi
     return 1;
 }
 
+#if defined(__vita__)
+#include <arm_neon.h>
+/*
+ * skies_widescreen_narrow (Vita; called by gx_draw.c for a short 2D primitive, before its vertices are taken apart).
+ * In: count vertices of `size` bytes from `vertex`, each starting its big-endian float position (x, y, z) there, under the
+ *   current matrix.
+ * Out: 1 when skies_widescreen_stretch would leave it untouched: nothing is pinned, no backdrop or sliding box is being
+ *   drawn, and it plainly does not span the screen. 0 when that is for skies_widescreen_stretch to say.
+ */
+int skies_widescreen_narrow(const unsigned char *vertex, unsigned size, unsigned count) {
+    const float *m = positions[current / 3 % MATRICES];
+    float32x4_t row, low = vdupq_n_f32(1e9f), high = vdupq_n_f32(-1e9f);
+    float32x2_t ends;
+
+    if (backdrop != 0 || pin_side != 0 || offside || fabsf(ortho_x[0]) < 1e-9f) {
+        return 0;
+    }
+    /* x on the screen, -1 to 1, as one row for (x, y, z, 1) */
+    row = vmulq_n_f32(vld1q_f32(m), ortho_x[0]);
+    row = vmlaq_n_f32(row, vld1q_f32(m + 4), ortho_x[1]);
+    row = vmlaq_n_f32(row, vld1q_f32(m + 8), ortho_x[2]);
+    row = vsetq_lane_f32(vgetq_lane_f32(row, 3) + ortho_x[3], row, 3);
+    for (unsigned v = 0; v < count; v++, vertex += size) {
+        const uint8x16_t bytes = vcombine_u8(vld1_u8(vertex), vreinterpret_u8_u32(vld1_lane_u32((const unsigned int *)(const void *)(vertex + 8), vdup_n_u32(0), 0)));
+        const float32x4_t p = vsetq_lane_f32(1.0f, vreinterpretq_f32_u8(vrev32q_u8(bytes)), 3);
+        const float32x4_t t = vmulq_f32(p, row);
+        const float32x2_t half = vadd_f32(vget_low_f32(t), vget_high_f32(t));
+        const float32x4_t x = vdupq_lane_f32(vpadd_f32(half, half), 0);
+        low = vminq_f32(low, x);
+        high = vmaxq_f32(high, x);
+    }
+    ends = vzip_f32(vget_low_f32(low), vget_low_f32(high)).val[0];
+    /* a pixel of room for the rounding */
+    return vget_lane_f32(ends, 0) > (FILL_MARGIN + 1.0f) / (SCREEN_WIDTH / 2.0f) - 1.0f ||
+           vget_lane_f32(ends, 1) < (SCREEN_WIDTH - FILL_MARGIN - 1.0f) / (SCREEN_WIDTH / 2.0f) - 1.0f;
+}
+#endif
+
 /* Whether the last primitive skies_widescreen_stretch rewrote was stretched (for
  * --trace-2d-stretched, gx_draw.c). */
 int skies_widescreen_stretched(void) {

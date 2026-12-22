@@ -2017,6 +2017,7 @@ lessons learned, the development notes and
 | `fn_801CAE90` | System and world map | an empty hook of the disc error screen and the shutdown | [src/game/system/flags.c](../../src/game/system/flags.c) |
 | `fn_801CAE94` | System and world map | an empty hook of the boot | [src/game/system/flags.c](../../src/game/system/flags.c) |
 | `fn_801CB1AC` | Graphics | count a Ninja vertex list's vertices | [src/engine/graphics/ninja_stream.c](../../src/engine/graphics/ninja_stream.c) |
+| `fn_801CB5F4` | Graphics | find the first entry of a kind in a model's polygon list | [src/engine/graphics/ninja_stream.c](../../src/engine/graphics/ninja_stream.c) |
 | `fn_801CB744` | Graphics | idle screen dimmer (darkens after a time with no input) | [src/engine/draw2d/fade.c](../../src/engine/draw2d/fade.c) |
 | `fn_801CB8E0` | Graphics | fade quads flush | [src/engine/draw2d/fade.c](../../src/engine/draw2d/fade.c) |
 | `fn_801CBE38` | Memory and loading | file request queue pump | [src/engine/resource/file_request.c](../../src/engine/resource/file_request.c) |
@@ -2582,3 +2583,15 @@ lessons learned, the development notes and
 | `field_menu_list_step_to_found` | Menus | moves a list's cursor to the next entry already found (journal, discoveries) | [src/game/menus/field_menu.c](../../src/game/menus/field_menu.c) |
 | `field_menu_list_entry_found` | Menus | whether a list's entry has been found (journal, discoveries) | [src/game/menus/field_menu.c](../../src/game/menus/field_menu.c) |
 | `shop_stat_comparison_page` | Menus | the shop's page comparing an item with what is worn, and how many are owned | [src/game/menus/shop_panels.c](../../src/game/menus/shop_panels.c) |
+| `fn_802622D8` | System | MSL cos: the game's own fdlibm, so every host gets retail's numbers | [src/sdk/msl_math.c](../../src/sdk/msl_math.c) |
+| `fn_80262840` | System | MSL sin: the game's own fdlibm | [src/sdk/msl_math.c](../../src/sdk/msl_math.c) |
+| `fn_80262918` | System | MSL tan: the game's own fdlibm | [src/sdk/msl_math.c](../../src/sdk/msl_math.c) |
+| `fn_80262990` | System | MSL acos: the game's own fdlibm | [src/sdk/msl_math.c](../../src/sdk/msl_math.c) |
+| `fn_802629B0` | System | MSL atan2: the game's own fdlibm | [src/sdk/msl_math.c](../../src/sdk/msl_math.c) |
+| `fn_802629F0` | System | MSL pow: the game's own fdlibm | [src/sdk/msl_math.c](../../src/sdk/msl_math.c) |
+| `fn_80262A10` | System | MSL sinf: sin of a float, through the game's own sin | [src/sdk/msl_math.c](../../src/sdk/msl_math.c) |
+| `fn_80262A34` | System | MSL cosf: cos of a float, through the game's own cos | [src/sdk/msl_math.c](../../src/sdk/msl_math.c) |
+| `fn_80262A58` | System | MSL acosf: acos of a float, through the game's own acos | [src/sdk/msl_math.c](../../src/sdk/msl_math.c) |
+| `fn_80238D74` | Graphics | PSMTXRotRad: a rotation about x, y or z, its sine and cosine from the game's own fdlibm | [src/sdk/mtx_trig.c](../../src/sdk/mtx_trig.c) |
+| `fn_80238F44` | Graphics | PSMTXRotAxisRad: a rotation about an axis, its sine and cosine from the game's own fdlibm | [src/sdk/mtx_trig.c](../../src/sdk/mtx_trig.c) |
+| `fn_802394C4` | Graphics | C_QUATSlerp: blend two rotations, its angle from the game's own acos and sin | [src/sdk/mtx_trig.c](../../src/sdk/mtx_trig.c) |

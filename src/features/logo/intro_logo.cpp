@@ -262,6 +262,15 @@ bool s_haveRel = false;
 int s_shapes = 0;               // card strips given a vertex count of their own so far
 uint64_t s_copy = 0;            // the afterimage being drawn (putmodel_ex_draw_afterimages), or 0
 
+// Loads our art into map 0, over what the game bound there: its next model has to load its own again (the Vita passes over
+// a load of what the map already has, src/sdk/gx_objects.c).
+void load_art(const GXTexObj* obj) {
+  GXLoadTexObj(const_cast<GXTexObj*>(obj), GX_TEXMAP0);
+#ifdef __vita__
+  skies_gx_textures_unknown();
+#endif
+}
+
 uint16_t swap16(uint16_t v) { return static_cast<uint16_t>(v << 8 | v >> 8); }
 
 // Takes the pixels (freed by skies_rgba_texture, which keeps a mip chain of them).
@@ -932,7 +941,7 @@ void draw_banner() {
   const int kind = transformed_vertex_kind;
   transformed_vertex_kind = static_cast<int>(chunk_cpu_transform_vertices_effect(b.verts.data(), transformed_vertices));
   view_load_projection_lit_no_model();
-  GXLoadTexObj(&s_piece[kBanner].obj, GX_TEXMAP0);
+  load_art(&s_piece[kBanner].obj);
   const int layer = chunk_draw_layer;
   for (int l = draw_pass == 4 ? 3 : layer; l <= layer; ++l) {
     chunk_draw_layer = l;
@@ -1172,7 +1181,7 @@ extern "C" int skies_intro_logo_model(void* model, void** vlist, void** plist) {
     }
     s_offsetSaved = true;
   }
-  GXLoadTexObj(const_cast<GXTexObj*>(&art.obj), GX_TEXMAP0);
+  load_art(&art.obj);
   std::vector<int16_t>& polys_drawn = copy_polys(m, frame);
   *vlist = m.verts.data();
   *plist = polys_drawn.data();
@@ -1246,7 +1255,7 @@ extern "C" int skies_intro_logo_quad(void* list, int index, float* corners) {
  * after skies_intro_logo_quad, so the Eternal art is loaded here, over it. */
 extern "C" void skies_intro_logo_rebind(void) {
   if (s_quadTexture != nullptr) {
-    GXLoadTexObj(&s_quadTexture->obj, GX_TEXMAP0);
+    load_art(&s_quadTexture->obj);
   }
 }
 

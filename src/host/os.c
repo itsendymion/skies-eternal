@@ -112,4 +112,14 @@ void skies_fast_advance(unsigned long long ticks) { fast_time += (OSTime)ticks; 
 
 OSTime skies_os_get_time(void) { return fast ? fast_time : OSGetTime(); }
 
-OSTick skies_os_get_tick(void) { return (OSTick)skies_os_get_time(); }
+OSTick skies_os_get_tick(void) {
+#if defined(__vita__)
+    /* MusyX times itself against its interrupt, to drop voices when it runs late; on a thread of
+     * its own it has the time, and the clock would make what it drops depend on the moment. */
+    extern int vita_on_sound_thread(void);
+    if (vita_on_sound_thread()) {
+        return 0;
+    }
+#endif
+    return (OSTick)skies_os_get_time();
+}

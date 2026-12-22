@@ -61,6 +61,102 @@ extern s32 draw_pass;
 extern s32 cull_sphere_own_range;   /* nonzero: cull_test_bounding_sphere culls by its own near and far distances */
 extern s32 forced_strip_set_mask;
 extern s32 forced_strip_keep_mask;
+/* Whether the pass draws any of a model's strips (chunk_scan.c). */
+#if defined(__vita__) || defined(SKIES_LAYER_SKIP)
+int skies_strips_draw(const s16 *strips);
+int skies_part_idle(const s16 *strips);
+#define LAYERED_PASS_DRAWS(strips) skies_strips_draw(strips)
+#define PART_IDLE(strips) skies_part_idle(strips)
+/* Scenery off screen (chunk_scan.c): its vertices not transformed, its strips not drawn. */
+void skies_scenery_begin(NjObject *root, s32 (*drawer)(NjChunkModel *model), int lit);
+void skies_scenery_end(void);
+int skies_scenery_off_screen(const NjChunkModel *model);
+u32 skies_vertex_kind(const u32 *cursor, u32 kind);
+static int strips_left_out;
+#define SCENERY_WALK(root, drawer)                                                                          \
+    (skies_scenery_begin(root, drawer, drawer == chunk_cpu_draw_model_plain ? 2 : drawer != chunk_cpu_draw_model_effect), \
+     chunk_cpu_walk_tree_without_motion(root, drawer), skies_scenery_end())
+#define MODEL_LEFT_OUT(model) (strips_left_out = skies_scenery_off_screen(model))
+#define STRIPS_LEFT_OUT (strips_left_out == 1)
+#define STRIPS_DONE() (strips_left_out = 0)
+/* 2: the settings of a model left out, for what is drawn next goes by them (chunk_scan.c). They go out with one strip
+ * of no size in place of the model's own. */
+s16 strip_of_no_size[64] = {3}; /* strips_direct.c sends nothing for it on the Vita */
+static s16 *strips_after;
+#define STRIPS_SETTINGS_ALONE(stream, length, header) \
+    (strips_left_out == 2 ? (void)(strips_after = (stream) + (length) - 1, (stream) = strip_of_no_size, (header) = 1) : (void)0)
+/* The plain walker's own: the colours and lights a strip left out would have loaded, for a strip that does not load its own. */
+static struct {
+    u32 flags, second, first;
+} colours_due;
+/* The flags of the load the walker makes for a strip, 0 when it makes none. */
+#define COLOURS_LOAD(code, kind)                                                                                 \
+    ((kind) == 0x29 || (kind) == 0x2B ? ((code) == 0x40 ? 0x3001 : 0x1002)                                       \
+     : ((kind) == 0x22 || (kind) == 0x24) && (code) != 0x40 ? 0x3412 : 0)
+#define COLOURS_LEFT_OUT(code, kind, second_, first_)                                                            \
+    if (COLOURS_LOAD(code, kind) != 0) {                                                                         \
+        colours_due.flags = COLOURS_LOAD(code, kind);                                                            \
+        colours_due.second = (second_), colours_due.first = (first_);                                            \
+    }
+#define COLOURS_DUE(code, kind)                                                                                  \
+    if (colours_due.flags != 0) {                                                                                \
+        if (COLOURS_LOAD(code, kind) == 0) {                                                                     \
+            chunk_gpu_load_material_simple_light1(colours_due.flags, 0, 0, &colours_due.second, &colours_due.first); \
+        }                                                                                                        \
+        colours_due.flags = 0;                                                                                   \
+    }
+#define STRIPS_NEXT(stream, length) (strips_after != 0 ? (void)((stream) = strips_after, strips_after = 0) : (void)((stream) += (length) - 1))
+/* The plain walker binds a texture when a strip is drawn with it, or at its end. */
+#define TEXTURE_LATER(word, index) (texture_flags = (word), texture_index = (index), texture_due = 1)
+#define TEXTURE_NOW() (texture_due ? (void)(texture_due = 0, material_bind_list_texture(texture_flags, texture_index)) : (void)0)
+/* A strip list of scenery that is wholly off screen is passed over before anything is set for it. When it was the walk's
+ * last, its settings are made at the end, from its place on, as skies_scenery_end does for a whole model. */
+#if defined(__vita__)
+int skies_strips_passed_over(const s16 *stream, const void *records, u32 record_size, s32 header); /* strips_direct.c */
+#define STRIPS_PASSED_OVER(code, kind, stream, records, header)                                                  \
+    (strips_left_out == 0 && (code) != 0x40 && ((kind) == 0x29 || (kind) == 0x2A) && \
+     skies_strips_passed_over(stream, records, (kind) == 0x29 ? 24 : 28, header))
+#else
+#define STRIPS_PASSED_OVER(code, kind, stream, records, header) 0
+#endif
+#define WALK_AGAIN()                                                                                             \
+    if (passed_over != 0) {                                                                                      \
+        stream = passed_over, passed_over = 0;                                                                   \
+        strips_left_out = 2, again = 1;                                                                          \
+        goto walk;                                                                                               \
+    }                                                                                                            \
+    if (again) {                                                                                                 \
+        strips_left_out = 0;                                                                                     \
+    }
+#define WALK_LOCALS s32 texture_flags = 0, texture_index = 0, texture_due = 0, again = 0; s16 *passed_over = 0;
+#define WALK_LABEL walk:
+#else
+#define SCENERY_WALK(root, drawer) chunk_cpu_walk_tree_without_motion(root, drawer)
+#define MODEL_LEFT_OUT(model) 0
+#define STRIPS_LEFT_OUT 0
+#define STRIPS_SETTINGS_ALONE(stream, length, header) ((void)0)
+#define STRIPS_NEXT(stream, length) ((stream) += (length) - 1)
+#define COLOURS_LEFT_OUT(code, kind, second_, first_)
+#define TEXTURE_LATER(word, index) material_bind_list_texture(word, index)
+#define TEXTURE_NOW() ((void)0)
+#define STRIPS_PASSED_OVER(code, kind, stream, records, header) 0
+#define WALK_AGAIN()
+#define WALK_LOCALS s16 *passed_over;
+#define WALK_LABEL
+#define COLOURS_DUE(code, kind)
+#define STRIPS_DONE() ((void)0)
+#define skies_vertex_kind(cursor, kind) (kind)
+#define LAYERED_PASS_DRAWS(strips) 1
+#define PART_IDLE(strips) 0
+#endif
+
+#if defined(__vita__)
+/* A character wholly off screen: its vertex work and strips left out (src/engine/graphics/actor_draw.c). */
+int vita_model_skip;
+#define VITA_MODEL_SKIPPED vita_model_skip
+#else
+#define VITA_MODEL_SKIPPED 0
+#endif
 extern s32 chunk_draw_flags;   /* 0x100 cull models outside the view; 0x800 force strip flags */
 extern u8 *transformed_vertices;   /* the vertex buffer the CPU transforms fill */
 extern DrawerState simple_light1_drawer;
@@ -230,10 +326,10 @@ call_802A7680:
             goto done;
         }
 call_802873BC:
-        chunk_cpu_walk_tree_without_motion(arg0, chunk_cpu_draw_model_lit_bank1);
+        SCENERY_WALK(arg0, chunk_cpu_draw_model_lit_bank1);
         goto done;
     } else {
-        chunk_cpu_walk_tree_without_motion(arg0, chunk_cpu_draw_model_lit_bank1);
+        SCENERY_WALK(arg0, chunk_cpu_draw_model_lit_bank1);
     }
 done:
     return;
@@ -273,8 +369,13 @@ s32 chunk_cpu_draw_model_lit_bank1(NjChunkModel *stream)
         }
     }
 
+    if (PART_IDLE((const s16 *)HOST(stream->plist))) {
+        return 0;
+    }
     base = transformed_vertices;
-    if (stream->vlist != 0) {
+    if (MODEL_LEFT_OUT(stream)) {
+        chunk_lit_bank1_vertex_type = skies_vertex_kind((const u32 *)HOST(stream->vlist), chunk_lit_bank1_vertex_type);
+    } else if (stream->vlist != 0) {
         cursor = (u32 *)HOST(stream->vlist);
         while (((command = *cursor) & 0xFF) != 0xFF) {
             words = command >> 16;
@@ -286,7 +387,10 @@ s32 chunk_cpu_draw_model_lit_bank1(NjChunkModel *stream)
             bank1_drawer.source = (const f32 *)cursor;
             frame_loaded_vertex_count += count;
             frame_cpu_vertex_count += count;
-            switch (command & 0xFF) {
+            switch (VITA_MODEL_SKIPPED ? (command & 0xFF) == 0x2C ? 0x12C : 0 : command & 0xFF) {
+            case 0x12C:
+                result = 0x29; /* as below, its vertices left as they are */
+                break;
             case 0x29:
                 bank1_drawer.destination = (f32 *)(base + index * 24);
                 vertex_transform_position_normal_pairs(count, bank1_drawer.destination, (const f32 *)cursor);
@@ -309,7 +413,7 @@ s32 chunk_cpu_draw_model_lit_bank1(NjChunkModel *stream)
     }
 
     entries = (s16 *)HOST(stream->plist);
-    if (entries != 0) {
+    if (entries != 0 && LAYERED_PASS_DRAWS(entries)) {
         view_load_projection_lit_no_model();
         switch (draw_pass) {
         case 1:
@@ -340,6 +444,7 @@ s32 chunk_cpu_draw_model_lit_bank1(NjChunkModel *stream)
             break;
         }
     }
+    STRIPS_DONE();
     return 0;
 }
 
@@ -440,18 +545,30 @@ void chunk_cpu_walk_strips_lit_bank1(s16 *stream, u32 kind, void *context)
                 extra = 0x300;
             }
             display_list_note_drawn(1);
+            if (STRIPS_LEFT_OUT) {
+                stream += length - 1;
+                continue;
+            }
+            STRIPS_SETTINGS_ALONE(stream, length, value);
             switch ((s16)code) {
             case 0x41:
             case 0x42:
-                fn_8024DA9C(0, 1, 4, 0x3C, 0, 0x7D);
-                fn_8024DD6C(1);
+#if defined(__vita__)
+                if ((selector == 0x2A || selector == 0x23) && material_uses_default_texture()) {
+                    /* tev_setup_dual_sample_textured sets these again, otherwise */
+                } else
+#endif
+                {
+                    fn_8024DA9C(0, 1, 4, 0x3C, 0, 0x7D);
+                    fn_8024DD6C(1);
+                }
                 switch (selector) {
                 case 0x29:
                     material_set_lit_channels(&light_bank1, code, kind, update);
                     if (alternate) tev_setup_textured_doubled(flag);
                     else tev_setup_lit_textured_five_stage(flag);
                     chunk_gpu_load_material_bank1(extra | 2, 0, &third, 0, &first);
-                    strips_direct_normal_stream_uv_24((f32)(s16)code, stream, context, value, 1);
+                    if (!VITA_MODEL_SKIPPED) strips_direct_normal_stream_uv_24((f32)(s16)code, stream, context, value, 1);
                     break;
                 case 0x2A:
                     if (material_uses_default_texture() != 0) {
@@ -459,13 +576,13 @@ void chunk_cpu_walk_strips_lit_bank1(s16 *stream, u32 kind, void *context)
                         material_set_lit_channels(&light_bank1, code, 0x29, update);
                         material_bind_default_texture();
                         tev_setup_dual_sample_lit_textured(flag, 0);
-                        strips_direct_normal_stream_uv_colour_28((f32)(s16)code, stream, context, value, 1);
+                        if (!VITA_MODEL_SKIPPED) strips_direct_normal_stream_uv_colour_28((f32)(s16)code, stream, context, value, 1);
                     } else {
                         material_set_lit_channels(&light_bank1, code, kind, update);
                         if (alternate) tev_setup_textured_doubled(flag);
                         else tev_setup_lit_textured_five_stage(flag);
                         chunk_gpu_load_material_bank1(extra | 4, 0, &third, 0, 0);
-                        strips_direct_normal_counted_uv_colour_28((f32)(s16)code, stream, context, value, 1);
+                        if (!VITA_MODEL_SKIPPED) strips_direct_normal_counted_uv_colour_28((f32)(s16)code, stream, context, value, 1);
                     }
                     break;
                 }
@@ -477,7 +594,7 @@ void chunk_cpu_walk_strips_lit_bank1(s16 *stream, u32 kind, void *context)
                     material_set_lit_channels(&light_bank1, code, kind, update);
                     tev_setup_untextured_doubled(flag);
                     chunk_gpu_load_material_bank1(extra | 1, 0, &third, 0, &first);
-                    strips_direct_normal_24(stream, context, value, 1);
+                    if (!VITA_MODEL_SKIPPED) strips_direct_normal_24(stream, context, value, 1);
                     break;
                 case 0x2A:
                     if (material_uses_default_texture() != 0) {
@@ -485,19 +602,19 @@ void chunk_cpu_walk_strips_lit_bank1(s16 *stream, u32 kind, void *context)
                         material_set_lit_channels(&light_bank1, code, 0x29, update);
                         material_bind_default_texture();
                         tev_setup_dual_sample_lit(flag);
-                        strips_direct_normal_packed_uv_28(stream, context, value, 1);
+                        if (!VITA_MODEL_SKIPPED) strips_direct_normal_packed_uv_28(stream, context, value, 1);
                     } else {
                         fn_8024DD6C(0);
                         material_set_lit_channels(&light_bank1, code, kind, update);
                         tev_setup_untextured_doubled(flag);
                         chunk_gpu_load_material_bank1(extra | 4, 0, &third, 0, &first);
-                        strips_direct_normal_colour_28(stream, context, value, 1);
+                        if (!VITA_MODEL_SKIPPED) strips_direct_normal_colour_28(stream, context, value, 1);
                     }
                     break;
                 }
                 break;
             }
-            stream += length - 1;
+            STRIPS_NEXT(stream, length);
         }
     }
 }
@@ -537,10 +654,10 @@ call_802A6184:
             goto done;
         }
 call_80287C14:
-        chunk_cpu_walk_tree_without_motion(arg0, chunk_cpu_draw_model_effect);
+        SCENERY_WALK(arg0, chunk_cpu_draw_model_effect);
         goto done;
     } else {
-        chunk_cpu_walk_tree_without_motion(arg0, chunk_cpu_draw_model_effect);
+        SCENERY_WALK(arg0, chunk_cpu_draw_model_effect);
     }
 done:
     return;
@@ -600,11 +717,17 @@ s32 chunk_cpu_draw_model_effect(NjChunkModel* state)
     /* skies: the boot intro's logo models draw the Eternal logo's cards instead
      * (src/features/logo/intro_logo.cpp). */
     skies_intro_logo_model(state, &stream, &entries);
-    if (stream != 0) {
+    if (PART_IDLE((const s16 *)entries)) {
+        skies_intro_logo_drawn();
+        return 0;
+    }
+    if (entries == HOST(state->plist) && MODEL_LEFT_OUT(state)) {
+        transformed_vertex_kind = skies_vertex_kind(stream, transformed_vertex_kind);
+    } else if (stream != 0) {
         transformed_vertex_kind = chunk_cpu_transform_vertices_effect(stream, base);
     }
 
-    if (entries != 0) {
+    if (entries != 0 && LAYERED_PASS_DRAWS(entries)) {
         view_load_projection_lit_no_model();
         switch (draw_pass) {
         case 1:
@@ -635,6 +758,7 @@ s32 chunk_cpu_draw_model_effect(NjChunkModel* state)
             break;
         }
     }
+    STRIPS_DONE();
     skies_intro_logo_drawn();
     return 0;
 }
@@ -797,6 +921,11 @@ void chunk_cpu_walk_strips_effect(s16 *stream, u32 kind, void *context)
                 extra = 0x300;
             }
             display_list_note_drawn(1);
+            if (STRIPS_LEFT_OUT) {
+                stream += length - 1;
+                continue;
+            }
+            STRIPS_SETTINGS_ALONE(stream, length, value);
             switch ((s16)code) {
             case 0x41:
             case 0x42:
@@ -1044,7 +1173,7 @@ void chunk_cpu_walk_strips_effect(s16 *stream, u32 kind, void *context)
                 }
                 break;
             }
-            stream += length - 1;
+            STRIPS_NEXT(stream, length);
         }
     }
 }
@@ -1263,10 +1392,10 @@ call_802A1160:
             goto done;
         }
 call_802890A4:
-        chunk_cpu_walk_tree_without_motion(arg0, chunk_cpu_draw_model_plain);
+        SCENERY_WALK(arg0, chunk_cpu_draw_model_plain);
         goto done;
     } else {
-        chunk_cpu_walk_tree_without_motion(arg0, chunk_cpu_draw_model_plain);
+        SCENERY_WALK(arg0, chunk_cpu_draw_model_plain);
     }
 done:
     return;
@@ -1306,13 +1435,18 @@ s32 chunk_cpu_draw_model_plain(NjChunkModel* arg0) {
         }
     }
 
+    if (PART_IDLE((const s16 *)HOST(arg0->plist))) {
+        return 0;
+    }
     base = transformed_vertices;
-    if (arg0->vlist != 0) {
+    if (MODEL_LEFT_OUT(arg0)) {
+        chunk_plain_vertex_type = skies_vertex_kind((const u32 *)HOST(arg0->vlist), chunk_plain_vertex_type);
+    } else if (arg0->vlist != 0) {
         chunk_plain_vertex_type = chunk_cpu_transform_vertices_plain(HOST(arg0->vlist), base);
     }
 
     entries = HOST(arg0->plist);
-    if (entries != 0) {
+    if (entries != 0 && LAYERED_PASS_DRAWS(entries)) {
         if (skies_real_clouds_enabled() || skies_cel_shade_outlines()) {
             skies_real_clouds_sky_model(1, arg0->center, arg0->radius); /* skies: backdrops (--real-clouds, --cel-shade) */
         }
@@ -1349,6 +1483,7 @@ s32 chunk_cpu_draw_model_plain(NjChunkModel* arg0) {
             skies_real_clouds_sky_model(0, 0, 0.0f);
         }
     }
+    STRIPS_DONE();
 
     return 0;
 }
@@ -1433,10 +1568,12 @@ void chunk_cpu_walk_strips_plain(s16 *stream, u32 kind, void *context)
     s32 word;
     u32 first;
     u32 second;
+    WALK_LOCALS
 
     selector = kind;
     first = lbl_8034CF38;
     second = lbl_8034D498;
+    WALK_LABEL
     while ((word = *stream++) != 0xFF) {
         op = word & 0xFF;
         code = op;
@@ -1448,14 +1585,16 @@ void chunk_cpu_walk_strips_plain(s16 *stream, u32 kind, void *context)
             case 4:
                 define_chunk_strips[(s16)((word >> 8) & 0xFF)] = stream;
                 lbl_80347F24++;
+                TEXTURE_NOW();
                 return;
             case 5:
+                TEXTURE_NOW();
                 chunk_cpu_walk_strips_plain(define_chunk_strips[(s16)((word >> 8) & 0xFF)], kind, context);
                 lbl_80347F24--;
                 break;
             }
         } else if ((s16)code < 0x10) {
-            material_bind_list_texture(word, *stream++);
+            TEXTURE_LATER(word, *stream++);
             if ((*stream & 0x18) != 0) {
                 stream += 8;
             }
@@ -1500,6 +1639,21 @@ void chunk_cpu_walk_strips_plain(s16 *stream, u32 kind, void *context)
                 }
             }
             display_list_note_drawn(1);
+            if (STRIPS_LEFT_OUT) {
+                COLOURS_LEFT_OUT((s16)code, selector, second, first);
+                stream += length - 1;
+                continue;
+            }
+            if (STRIPS_PASSED_OVER((s16)code, selector, stream, context, value)) {
+                COLOURS_LEFT_OUT((s16)code, selector, second, first);
+                passed_over = stream - 3;
+                stream += length - 1;
+                continue;
+            }
+            passed_over = 0;
+            TEXTURE_NOW();
+            COLOURS_DUE((s16)code, selector);
+            STRIPS_SETTINGS_ALONE(stream, length, value);
             switch ((s16)code) {
             case 0x41:
             case 0x42:
@@ -1621,9 +1775,11 @@ void chunk_cpu_walk_strips_plain(s16 *stream, u32 kind, void *context)
                 }
                 break;
             }
-            stream += length - 1;
+            STRIPS_NEXT(stream, length);
         }
     }
+    TEXTURE_NOW();
+    WALK_AGAIN();
 }
 
 /* --- 0x8028AA60: draw a tree lit by the second bank of lights --- */
@@ -1663,10 +1819,10 @@ call_802A7FA0:
             goto done;
         }
 call_8028AB48:
-        chunk_cpu_walk_tree_without_motion(arg0, chunk_cpu_draw_model_lit_bank2);
+        SCENERY_WALK(arg0, chunk_cpu_draw_model_lit_bank2);
         goto done;
     } else {
-        chunk_cpu_walk_tree_without_motion(arg0, chunk_cpu_draw_model_lit_bank2);
+        SCENERY_WALK(arg0, chunk_cpu_draw_model_lit_bank2);
     }
 done:
     return;
@@ -1706,8 +1862,13 @@ s32 chunk_cpu_draw_model_lit_bank2(NjChunkModel *stream)
         }
     }
 
+    if (PART_IDLE((const s16 *)HOST(stream->plist))) {
+        return 0;
+    }
     base = transformed_vertices;
-    if (stream->vlist != 0) {
+    if (MODEL_LEFT_OUT(stream)) {
+        chunk_lit_bank2_vertex_type = skies_vertex_kind((const u32 *)HOST(stream->vlist), chunk_lit_bank2_vertex_type);
+    } else if (stream->vlist != 0) {
         cursor = (u32 *)HOST(stream->vlist);
         while (((command = *cursor) & 0xFF) != 0xFF) {
             words = command >> 16;
@@ -1742,7 +1903,7 @@ s32 chunk_cpu_draw_model_lit_bank2(NjChunkModel *stream)
     }
 
     entries = (s16 *)HOST(stream->plist);
-    if (entries != 0) {
+    if (entries != 0 && LAYERED_PASS_DRAWS(entries)) {
         view_load_projection_lit_no_model();
         switch (draw_pass) {
         case 1:
@@ -1773,6 +1934,7 @@ s32 chunk_cpu_draw_model_lit_bank2(NjChunkModel *stream)
             break;
         }
     }
+    STRIPS_DONE();
     return 0;
 }
 
@@ -1858,6 +2020,11 @@ void chunk_cpu_walk_strips_lit_bank2(s16 *stream, u32 kind, void *context)
                 extra = 0x300;
             }
             display_list_note_drawn(1);
+            if (STRIPS_LEFT_OUT) {
+                stream += length - 1;
+                continue;
+            }
+            STRIPS_SETTINGS_ALONE(stream, length, value);
             material_set_lit_channels(&light_bank2, code, kind, 1);
             switch (selector) {
             case 0x29:
@@ -1987,7 +2154,7 @@ void chunk_cpu_walk_strips_lit_bank2(s16 *stream, u32 kind, void *context)
                 }
                 break;
             }
-            stream += length - 1;
+            STRIPS_NEXT(stream, length);
         }
     }
 }

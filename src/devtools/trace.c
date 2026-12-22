@@ -160,12 +160,52 @@ int skies_trace_pos_open(const char *path) {
     return 1;
 }
 
+/* --trace-actor <file>: each 32-bit word of the player actor's payload (0x270 bytes) that
+ * changed since the frame before, as "frame +offset value" in hex, and "frame actor" when the
+ * player is another actor. Written to find the first field two builds part on (the Vita's
+ * whole-session comparison, scratch/vita-game/whole.py): --trace-pos rounds to a tenth. */
+static FILE *actor_file;
+
+int skies_trace_actor_open(const char *path) {
+    actor_file = skies_open_session_file(path);
+    if (actor_file == NULL) {
+        skies_log(SKIES_LOG_ERROR, "skies::trace", "cannot write %s", path);
+        return 0;
+    }
+    return 1;
+}
+
+static void trace_actor_frame(unsigned int frame) {
+    static const unsigned char *last_actor;
+    static unsigned int last[0x270 / 4];
+    unsigned int now[0x270 / 4];
+
+    memcpy(now, player_actor, sizeof(now));
+    if (player_actor != last_actor) {
+        last_actor = player_actor;
+        fprintf(actor_file, "%u actor\n", frame);
+        memset(last, 0, sizeof(last));
+    }
+    for (unsigned int i = 0; i < 0x270 / 4; i++) {
+        if (now[i] != last[i]) {
+            fprintf(actor_file, "%u +%03X %08X\n", frame, i * 4, now[i]);
+        }
+    }
+    memcpy(last, now, sizeof(last));
+    if ((frame & 0x3F) == 0) {
+        fflush(actor_file);
+    }
+}
+
 void skies_trace_pos_frame(unsigned int frame) {
     static float last[3];
     static int last_heading = -1;
     float position[3];
     int heading;
 
+    if (actor_file != NULL && player_actor != NULL) {
+        trace_actor_frame(frame);
+    }
     if (pos_file == NULL || player_actor == NULL) {
         return;
     }
@@ -176,6 +216,7 @@ void skies_trace_pos_frame(unsigned int frame) {
         memcpy(last, position, sizeof(last));
         last_heading = heading;
         fprintf(pos_file, "%u %.1f %.1f %.1f %d\n", frame, position[0], position[1], position[2], heading);
+        skies_follow_place(frame, position, heading); /* --replay-places (follow.c) */
         if ((frame & 0x3F) == 0) {
             fflush(pos_file);
         }
