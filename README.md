@@ -139,6 +139,9 @@ title logo, and widescreen on handhelds.
 ### Quality of life
 
 - **Save anywhere** with L + R + Z, wherever the field menu could open.
+- **[Treasure tracker](docs/treasure-tracker.md)** shows how many chests you've opened in the
+  current field, including side rooms. See it in the field menu, briefly on arrival and
+  after a pickup, or as you explore. Off by default.
 - **Automatic saves:** every few minutes the game saves by itself, in places of its own: the last
   three save states, and three real saves on a page of their own under Continue. Your own saves
   are never touched. On from the start.

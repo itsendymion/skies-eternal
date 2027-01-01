@@ -144,6 +144,9 @@ file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/save_import_tests_out")
 add_executable(auto_save_tests tests/host/auto_save_tests.c)
 target_include_directories(auto_save_tests PRIVATE src/features/saves)
 
+add_executable(treasure_tracker_tests tests/host/treasure_tracker_tests.c src/features/treasure/treasure.c)
+target_include_directories(treasure_tracker_tests PRIVATE src/features/treasure src/formats)
+
 # Which command each button picks on the battle's wheel (src/features/controls/battle_buttons.c).
 add_executable(battle_buttons_tests tests/host/battle_buttons_tests.c)
 target_include_directories(battle_buttons_tests PRIVATE src/host src/features/controls extern/aurora/include)

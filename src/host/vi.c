@@ -49,6 +49,7 @@
  */
 
 #include "../features/controls/mouse.h"
+#include "../features/treasure/treasure.h"
 #include "../features/options/options.h"
 #include "../features/savestate/save_state.h"
 #include "platform.h"
@@ -1254,7 +1255,7 @@ static void end_tick_frame(void) {
     skies_live_battle_draw();
     skies_shader_notice_draw();
     skies_fps_counter_draw();
-    skies_fast_forward_draw();
+    skies_treasure_draw(skies_fast_forward_draw());
     skies_spell_skip_draw();
     skies_save_state_draw();
     skies_photo_draw();
@@ -1394,7 +1395,7 @@ static Uint64 show_picture(float motion, float looks) {
     skies_live_battle_draw();
     skies_shader_notice_draw();
     skies_fps_counter_draw();
-    skies_fast_forward_draw(); /* the battle toggle's notice: at speed 1 every picture shown is one of these */
+    skies_treasure_draw(skies_fast_forward_draw());
     skies_spell_skip_draw();
     skies_save_state_draw();
     skies_photo_draw();
@@ -1770,6 +1771,7 @@ void fn_8023E460(void) {
         skies_save_anywhere_poll(frames_presented);
         skies_load_where_saved_poll(frames_presented);
         skies_unplaced_load_poll(frames_presented);
+        skies_treasure_poll();
         skies_day_night_frame(); /* the world map's sky for the next frame */
         skies_ship_traffic_frame();
         skies_far_land_frame();

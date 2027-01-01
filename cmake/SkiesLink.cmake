@@ -145,6 +145,9 @@ add_library(skies_runtime OBJECT
   src/features/options/options.c
   src/features/options/options_screen.cpp
   src/features/quickmove/quick_move.c
+  src/features/treasure/treasure.c
+  src/features/treasure/tracker.c
+  src/features/treasure/treasure_draw.cpp
   src/features/startscene/start_scene.c
   src/features/fastforward/fast_forward.cpp
   src/features/fastforward/spell_skip.cpp

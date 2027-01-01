@@ -438,6 +438,7 @@ void skies_dialogue_log_prepare(void);
  * _restore, and a New Game (title_front_state14_clear_for_new_game) _clear. */
 int skies_dialogue_log_pad(const struct PADStatus *pad);
 void skies_dialogue_log_draw(void);
+int skies_dialogue_log_open(void);
 /* The game's text (a name: an item's, a character's) as UTF-8 for an overlay, converted as the
  * log converts it, whatever the language and its encoding (the cheats menu's Items and Party
  * pages). */
@@ -456,6 +457,7 @@ int skies_photo_pad(const struct PADStatus *pad);
 void skies_photo_event(const union SDL_Event *event);
 int skies_photo_frame_opens(void);
 int skies_photo_capturing(void);
+int skies_photo_active(void);
 void skies_photo_hold(int kept);
 void skies_photo_screenshot_point(void);
 void skies_photo_draw(void);
@@ -909,7 +911,7 @@ int skies_battle_speed_set(unsigned int speed);
 /* The speed --fast-forward holds to (2 to 4), or 0 when it is off. */
 unsigned int skies_fast_forward_hold_speed(void);
 void skies_fast_forward_frame(void);
-void skies_fast_forward_draw(void);
+float skies_fast_forward_draw(void); /* bottom of the notice, or zero */
 /* The spell skip (src/features/fastforward/spell_skip.cpp, docs/fast-forward.md):
  * --skip-spells lets Start skip a party member's spell by running its ticks fast behind a
  * black screen, so the battle is left as watching it would. Off by default. PADRead calls

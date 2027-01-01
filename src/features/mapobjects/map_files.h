@@ -32,6 +32,9 @@ typedef struct SkiesMapFolder {
     int errors; /* files that did not read; each is reported */
 } SkiesMapFolder;
 
+/* The same validated replacement the field will play, or NULL for the disc list. */
+SkiesMapFile *skies_map_objects_edit(uint64_t source, const SkiesMapObjects *disc, int report);
+
 /*
  * Reads every .lua under `root` (sorted, so every machine reads them in one order) in `L`,
  * a state with skies_map_lua_install's constants. A file that does not read is reported

@@ -1083,6 +1083,24 @@ pub(crate) fn make(platform: Platform, android: bool, handheld: bool) -> Vec<Opt
         ..OPT
     });
     o.push(Opt {
+        id: "treasure_tracker",
+        deck: Deck::Gameplay,
+        kind: Kind::Choice,
+        label: "Treasure tracker",
+        help: "Shows how many chests you've opened here, including side rooms. Brief shows the count \
+               for four seconds on arrival and after a pickup. Always keeps it up as you explore. \
+               All three show it in the field menu.",
+        choices: vec![
+            choice("off", "Off", ""),
+            choice("menu", "Menu only", "--treasure-tracker menu"),
+            choice("brief", "Brief", "--treasure-tracker brief"),
+            choice("always", "Always", "--treasure-tracker always"),
+        ],
+        initial: "off",
+        owners: &["--treasure-tracker"],
+        ..OPT
+    });
+    o.push(Opt {
         id: "quick_ladders",
         deck: Deck::Gameplay,
         kind: Kind::Toggle,

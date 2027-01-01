@@ -105,6 +105,10 @@ step "Automatic saves: when one is made (docs/saves.md)"
 cmake --build --preset units-only --target auto_save_tests >/dev/null
 build/units-only/auto_save_tests
 
+step "Treasure tracker: field and room counts, collection flags and visibility"
+cmake --build --preset units-only --target treasure_tracker_tests >/dev/null
+build/units-only/treasure_tracker_tests
+
 step "Battle buttons: which command each button picks, and when it does nothing (docs/controls.md)"
 cmake --build --preset units-only --target battle_buttons_tests >/dev/null
 build/units-only/battle_buttons_tests
