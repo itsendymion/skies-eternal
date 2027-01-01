@@ -26,6 +26,10 @@ fn command_line_says(option: &Opt, base: &BaseArgs) -> String {
 /// choice naming the flag (2x) whatever the value. A flag no choice stands for, such as
 /// --sparring-from, lights none.
 fn command_line_choice<'a>(option: &'a Opt, base: &BaseArgs) -> Option<&'a Choice> {
+    // The saved Off choice emits no flag. An explicit override must still light Off.
+    if option.id == "auto_dialogue" && base.value("--auto-dialogue") == b"off" {
+        return option.choices.iter().find(|choice| choice.value == "off");
+    }
     let by_value = |choice: &&Choice| match choice.args.split_once(' ') {
         Some((flag, value)) => {
             !value.starts_with("--") && !value.contains(' ') && base.has(flag) && base.value(flag) == value.as_bytes()

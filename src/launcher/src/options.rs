@@ -1135,6 +1135,25 @@ pub(crate) fn make(platform: Platform, android: bool, handheld: bool) -> Vec<Opt
         owners: &["--quick-moonfish"],
         ..OPT
     });
+    o.push(Opt {
+        id: "auto_dialogue",
+        deck: Deck::Gameplay,
+        kind: Kind::Choice,
+        label: "Auto-advance dialogue",
+        help: "Turns the page after the text finishes. Longer pages get more time, or pick a fixed \
+               three seconds. A still advances immediately. Choices always wait for you. Click the \
+               left stick or press F7 to pause and resume.",
+        choices: vec![
+            choice("off", "Off", ""),
+            choice("slow", "Slow", "--auto-dialogue slow"),
+            choice("normal", "Normal", "--auto-dialogue normal"),
+            choice("fast", "Fast", "--auto-dialogue fast"),
+            choice("fixed", "3 seconds", "--auto-dialogue fixed"),
+        ],
+        initial: "off",
+        owners: &["--auto-dialogue"],
+        ..OPT
+    });
     // Fast-forward (src/features/fastforward, docs/fast-forward.md): the ticks faster, the sound
     // at real time. Off by default.
     o.push(Opt {

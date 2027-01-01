@@ -78,13 +78,14 @@ controller's row waits for the button that chose it to be let go before it takes
 | Tab | fast-forward while held (Gameplay: Fast-forward while held) | left shoulder |
 | ` (backtick) | battle speed on or off, in a battle (Gameplay: Battle speed) | right stick's click |
 | Backspace | the dialogue log | Back |
+| F7 | pause or resume [Auto-advance dialogue](auto-dialogue.md) during dialogue | left stick's click |
 | P | photo mode | L + R + Y |
 | F5, F8 | save and load the quick save state ([save-states.md](save-states.md)) | |
 | F6 | the save states' slots | L + R + X |
 | F12 | save a screenshot | |
 | F11 | full screen or a window | |
 
-Tab, the backtick, Backspace, P, F5, F6 and F8 step aside when the player puts a GameCube control on them
+Tab, the backtick, Backspace, P, F5, F6, F7 and F8 step aside when the player puts a GameCube control on them
 (`skies_controls_key_bound`, which counts the stick directions as well as the buttons); the
 controller buttons step aside when the controller's mapping uses them
 ([fast-forward.md](fast-forward.md#buttons), [dialogue-log.md](dialogue-log.md)).

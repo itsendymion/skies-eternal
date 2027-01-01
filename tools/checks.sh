@@ -105,6 +105,10 @@ step "Automatic saves: when one is made (docs/saves.md)"
 cmake --build --preset units-only --target auto_save_tests >/dev/null
 build/units-only/auto_save_tests
 
+step "Auto-advance dialogue: page timing, pauses and player choices"
+cmake --build --preset units-only --target auto_dialogue_tests >/dev/null
+build/units-only/auto_dialogue_tests
+
 step "Battle buttons: which command each button picks, and when it does nothing (docs/controls.md)"
 cmake --build --preset units-only --target battle_buttons_tests >/dev/null
 build/units-only/battle_buttons_tests

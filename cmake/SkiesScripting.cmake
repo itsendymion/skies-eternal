@@ -144,6 +144,10 @@ file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/save_import_tests_out")
 add_executable(auto_save_tests tests/host/auto_save_tests.c)
 target_include_directories(auto_save_tests PRIVATE src/features/saves)
 
+# Page timing, shortcuts and scripted waits, with no disc or display.
+add_executable(auto_dialogue_tests tests/host/auto_dialogue_tests.c src/features/dialogue/auto_advance.c)
+target_include_directories(auto_dialogue_tests PRIVATE src/features/dialogue)
+
 # Which command each button picks on the battle's wheel (src/features/controls/battle_buttons.c).
 add_executable(battle_buttons_tests tests/host/battle_buttons_tests.c)
 target_include_directories(battle_buttons_tests PRIVATE src/host src/features/controls extern/aurora/include)

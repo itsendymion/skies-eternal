@@ -165,6 +165,9 @@ title logo, and widescreen on handhelds.
   guard, items, magic and the S-move or special cannon are one press each, with Focus and Run
   on the D-pad, and every command shows its name and the button that picks it. In a ship battle
   the D-pad also puts a command straight in its spot on the timing grid. Off by default.
+- **Auto-advance dialogue** turns the page once you've had time to read it. Choose a reading
+  speed or give every page three seconds. Click the left stick or press F7 during dialogue
+  to pause or resume. Choices always wait for you.
 - **Fast-forward** while L1 (LB) or Tab is held, and **battle speed** up to 4x, with the
   music at its own tempo.
 - **Skip spells with Start:** a spell, item or enemy special plays out fast behind a dark

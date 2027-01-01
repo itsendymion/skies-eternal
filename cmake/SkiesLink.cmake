@@ -150,6 +150,7 @@ add_library(skies_runtime OBJECT
   src/features/fastforward/spell_skip.cpp
   src/features/camera/camera_control.c
   src/features/camera/mouse_camera.c
+  src/features/dialogue/auto_advance.c
   src/features/dialogue/lip_sync.c
   src/features/dialogue/dialogue_log.cpp
   src/features/scripting/enemy_hook.c

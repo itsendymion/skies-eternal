@@ -57,6 +57,7 @@
 
 #include "../features/controls/controls.h"
 #include "../features/controls/mouse.h"
+#include "../features/dialogue/auto_advance.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -81,6 +82,7 @@ typedef struct {
 
 int skies_autopilot_pad(PADStatus *pad); /* autopilot.c */
 int skies_pilot_pad(PADStatus *pad);     /* pilot.c */
+extern short dialog_window_state; /* 3 revealing a message, 4 waiting for the reader or a timer */
 /* fopen(path, "w") that first renames a non-empty file there to path.N (trace.c). */
 FILE *skies_open_session_file(const char *path);
 
@@ -105,6 +107,11 @@ typedef struct {
 static FastForwardRecord *replay_ff;
 static size_t replay_ff_count, replay_ff_next;
 static unsigned int replay_ff_speed = 1;
+
+/* An automatic page turn has no pad press. Record only the actual confirmation,
+ * so the replay needs neither the reading speed nor the reader's pauses. */
+static unsigned int *replay_dialogue;
+static size_t replay_dialogue_count, replay_dialogue_next;
 
 /* "# option FRAME ..." lines of the replay. */
 typedef struct {
@@ -264,6 +271,7 @@ int skies_pad_replay(const char *path) {
     size_t capacity = 0;
     size_t live_capacity = 0;
     size_t mouse_capacity = 0;
+    size_t dialogue_capacity = 0;
 
     if (in == NULL) {
         skies_log(SKIES_LOG_ERROR, "skies::pad", "--replay-pad: cannot read %s", path);
@@ -281,6 +289,21 @@ int skies_pad_replay(const char *path) {
                 replay_ff[replay_ff_count++] = ff;
                 continue;
             }
+        }
+        unsigned int dialogue_frame;
+        if (sscanf(line, "# dialogue %u", &dialogue_frame) == 1) {
+            if (replay_dialogue_count == dialogue_capacity) {
+                dialogue_capacity = dialogue_capacity ? dialogue_capacity * 2 : 128;
+                unsigned int *frames = realloc(replay_dialogue, dialogue_capacity * sizeof(*frames));
+                if (frames == NULL) {
+                    skies_log(SKIES_LOG_ERROR, "skies::pad", "--replay-pad: out of memory reading dialogue turns");
+                    fclose(in);
+                    return 0;
+                }
+                replay_dialogue = frames;
+            }
+            replay_dialogue[replay_dialogue_count++] = dialogue_frame;
+            continue;
         }
         if (strncmp(line, "# cheats-menu quit", 18) == 0) {
             replay_menu_quit = 1;
@@ -438,6 +461,21 @@ const char *skies_pad_replay_option(void) {
 }
 
 int skies_pad_replaying(void) { return replay != NULL && !replay_handed_back; }
+
+int skies_pad_dialogue_confirm(int due) {
+    if (skies_pad_replaying()) {
+        if (replay_dialogue_next >= replay_dialogue_count || replay_dialogue[replay_dialogue_next] != skies_vi_frames()) {
+            return 0;
+        }
+        ++replay_dialogue_next;
+        due = 1;
+    }
+    if (due && record_file != NULL) {
+        fprintf(record_file, "# dialogue %u\n", skies_vi_frames());
+        fflush(record_file);
+    }
+    return due;
+}
 
 static int same_pad(const PADStatus *a, const PADStatus *b) {
     return a->button == b->button && a->stickX == b->stickX && a->stickY == b->stickY &&
@@ -634,7 +672,11 @@ u32 fn_8024084C(GamePADStatus *game) {
         while (replay_next < replay_count && replay[replay_next].frame <= frame) {
             replay_pad = replay[replay_next++].pad;
         }
-        if (replay_next < replay_count || replay_mouse_next < replay_mouse_count || replay_pad.button != 0 || replay_pad.stickX != 0 ||
+        while (replay_dialogue_next < replay_dialogue_count && replay_dialogue[replay_dialogue_next] < frame) {
+            ++replay_dialogue_next; /* never apply a missed page turn to a later page */
+        }
+        if (replay_next < replay_count || replay_mouse_next < replay_mouse_count ||
+            replay_dialogue_next < replay_dialogue_count || replay_pad.button != 0 || replay_pad.stickX != 0 ||
             replay_pad.stickY != 0 || replay_pad.substickX != 0 || replay_pad.substickY != 0) {
             host[0] = replay_pad;
             host[0].err = PAD_ERR_NONE;
@@ -710,6 +752,10 @@ u32 fn_8024084C(GamePADStatus *game) {
         host[0].button = 0;
         host[0].stickX = host[0].stickY = host[0].substickX = host[0].substickY = 0;
         host[0].triggerLeft = host[0].triggerRight = host[0].analogA = host[0].analogB = 0;
+    }
+    if (skies_auto_dialogue_enabled()) {
+        const int reading = dialog_window_state == 3 || dialog_window_state == 4;
+        skies_auto_dialogue_input(!reading || taken || skies_pad_replaying(), skies_auto_dialogue_shortcut());
     }
     pad_as_held = !taken && press_count == 0 && !skies_pad_replaying() && same_pad(&held, &host[0]);
     read_mouse(!taken);

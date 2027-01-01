@@ -74,6 +74,7 @@
 
 extern "C" {
 #include "platform.h"
+#include "auto_advance.h"
 
 #include "../controls/controls.h"
 #include "../language/language.h"
@@ -673,6 +674,11 @@ extern "C" {
 
 void skies_dialogue_log_enable(int on) { enabled = on != 0; }
 
+/* Reuse the log's checks for keys and buttons already bound to the GameCube pad. */
+int skies_auto_dialogue_shortcut(void) {
+  return key_down(SDL_SCANCODE_F7) || button_down(SDL_GAMEPAD_BUTTON_LEFT_STICK);
+}
+
 /*
  * skies_dialogue_log_prepare (port; --dialogue-log).
  * Game: none. Called by main once the language is open, before the first frame.
@@ -914,6 +920,24 @@ int skies_dialogue_log_pad(const struct PADStatus *pad) {
 /* Before the frame ends (vi.c): the log, while it is open. */
 void skies_dialogue_log_draw(void) {
   if (!open) {
+    const float left = skies_auto_dialogue_progress();
+    if (left != 0.0f && !skies_background_mode()) {
+      ImGuiIO &io = ImGui::GetIO();
+      const float size = std::max(14.0f, io.DisplaySize.y / 40.0f);
+      ImFont *font = ImGui::GetFont();
+      const char *label = left < 0.0f ? "Auto paused" : "Auto";
+      const float width = font->CalcTextSizeA(size, 1000.0f, 0.0f, label).x + size;
+      const float x = (io.DisplaySize.x - width) * 0.5f;
+      const float y = size * 0.6f;
+      ImDrawList *draw = ImGui::GetForegroundDrawList();
+      draw->AddRectFilled({x, y}, {x + width, y + 1.7f * size}, IM_COL32(8, 16, 33, 215), size * 0.35f);
+      draw->AddText(font, size, {x + size * 0.5f, y + size * 0.25f}, IM_COL32(255, 240, 200, 255), label);
+      if (left > 0.0f) {
+        const float bar = y + size * 1.42f;
+        draw->AddLine({x + size * 0.4f, bar}, {x + size * 0.4f + (width - size * 0.8f) * left, bar},
+                      IM_COL32(240, 196, 100, 255), size * 0.1f);
+      }
+    }
     return;
   }
   ImGuiIO &io = ImGui::GetIO();

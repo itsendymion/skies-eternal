@@ -15,6 +15,7 @@
 
 #include "../../game/include/scene_hooks.h"
 #include "../../host/platform.h"
+#include "../dialogue/auto_advance.h"
 #include "../savestate/save_state.h"
 
 #include <aurora/aurora.h>
@@ -269,6 +270,15 @@ static int field_of_view(const Line *line) {
     return skies_field_of_view_set(percent != NULL ? atoi(percent) : 100);
 }
 
+static int auto_dialogue(const Line *line) {
+    const char *speed = value(line, "--auto-dialogue");
+    if ((speed == NULL && has(line, "--auto-dialogue")) || !skies_auto_dialogue_set(speed)) {
+        skies_log(SKIES_LOG_ERROR, MODULE, "--auto-dialogue needs slow, normal, fast, fixed or off");
+        return 0;
+    }
+    return 1;
+}
+
 static int lip_sync(const Line *line) {
     skies_lip_sync_enable(value(line, "--lip-sync"));
     return 1;
@@ -435,6 +445,7 @@ static const Option options[] = {
     {{"--fast-forward"}, fast_forward, ANY_TIME, 0},
     {{"--battle-speed"}, battle_speed, ANY_TIME, 0},
     {{"--skip-spells"}, skip_spells, ANY_TIME, 0},
+    {{"--auto-dialogue"}, auto_dialogue, ANY_TIME, 0},
     {{"--dialogue-log"}, dialogue_log, ANY_TIME, 0},
     {{"--touch-controls", "--touch-size", "--touch-opacity", "--touch-style"}, touch, ANY_TIME, 0},
     {{"--battle-buttons"}, battle_buttons, ANY_TIME, 0},
