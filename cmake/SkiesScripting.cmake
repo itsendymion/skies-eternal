@@ -162,6 +162,10 @@ target_compile_definitions(save_import_tests PRIVATE TARGET_PC
   SKIES_SAVE_TEST_OUT="${CMAKE_CURRENT_BINARY_DIR}/save_import_tests_out")
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/save_import_tests_out")
 
+# Quick Heal preview and resource allocation.
+add_executable(quick_heal_tests tests/host/quick_heal_tests.c src/features/quickheal/plan.c)
+target_include_directories(quick_heal_tests PRIVATE src/features/quickheal)
+
 # When an automatic save is made (src/features/saves/auto_save_when.h).
 add_executable(auto_save_tests tests/host/auto_save_tests.c)
 target_include_directories(auto_save_tests PRIVATE src/features/saves)

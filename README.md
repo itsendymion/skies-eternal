@@ -153,6 +153,8 @@ title logo, and widescreen on handhelds.
   save point.
 - **Save files instead of card slots:** 98 saves in pages of seven, and saves brought over
   from a Dolphin memory card, the US or the European game's.
+- **[Quick Heal](docs/quick-heal.md)** lets you press Y in the field menu to preview
+  a party heal and check the MP and crystals it would cost before you confirm.
 - **Quick ladders, doors and diving:** ladders climb twice as fast, doors and exits go by
   at 2x, 3x or 4x with the music at its own tempo, and the diving suit walks at normal
   speed.

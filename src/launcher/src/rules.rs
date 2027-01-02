@@ -421,6 +421,30 @@ mod tests {
     }
 
     #[test]
+    fn quick_heal_is_opt_in_and_independent_of_auto_dialogue() {
+        let (launcher, base) = (launcher(), BaseArgs::default());
+        let mut settings = Settings::default();
+        let defaults = launcher.settings_args(&settings, &base);
+        let flag = b"--quick-heal";
+        assert!(!defaults.iter().any(|arg| arg == flag));
+
+        settings.read(b"auto_dialogue = normal\n");
+        let dialogue = launcher.settings_args(&settings, &base);
+        assert!(!dialogue.iter().any(|arg| arg == flag));
+        settings.read(b"quick_heal = on\n");
+        let both = launcher.settings_args(&settings, &base);
+        assert_eq!(both.iter().filter(|arg| arg.as_slice() == flag).count(), 1);
+        assert!(both.windows(2).any(|args| args[0] == b"--auto-dialogue" && args[1] == b"normal"));
+
+        let forced = BaseArgs { args: vec![flag.to_vec()] };
+        assert_eq!(launcher.settings_args(&settings, &forced), dialogue);
+        settings.set("auto_dialogue", "off");
+        assert!(launcher.settings_args(&settings, &base).iter().any(|arg| arg == flag));
+        settings.read(b"quick_heal = off\n");
+        assert_eq!(launcher.settings_args(&settings, &base), defaults);
+    }
+
+    #[test]
     fn a_language_mod_is_a_text_language() {
         let mut launcher = launcher();
         let language = |code: &str, name: &str| Language { code: code.into(), name: name.into() };

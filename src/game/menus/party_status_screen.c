@@ -3,6 +3,7 @@
  */
 
 #include "task.h"
+#include "pad_record.h"
 #include "menu_payload.h"
 #include "menu_page.h"
 #include "game_progress.h"
@@ -41,6 +42,8 @@ extern void panel_record_start_two_axis(PanelRecord *record, int duration, int s
 extern void panel_record_reset_to_lower(PanelRecord *record);
 extern void panel_record_reset_to_upper(PanelRecord *record);
 extern void *sprite_file_find_group(FieldMenuSprites2 *table, unsigned int index);
+
+extern int skies_quick_heal_input(unsigned int held, unsigned int pressed);
 
 int party_status_run_transitions(void);
 void party_status_place_state_markers(void);
@@ -268,6 +271,12 @@ int party_status_input(void)
     u8 *ui_record;
 
     record = MENU_PAGE();
+
+    /* A modal preview handles fresh button edges, never menu auto-repeat. */
+    const PadRecord *pad = pad_record_table[(int)(__INTPTR_TYPE__)menu_pad_index];
+    if (skies_quick_heal_input(pad->held, pad->pressed)) {
+        return 0;
+    }
 
     if (menu_input_fires(menu_pad_index, 5) != 0) {
         record->lists[0].previous = record->lists[0].selected;

@@ -119,6 +119,7 @@ int skies_vsync_wanted(int argc, char *const argv[]) {
 
 SWITCH(load_where_saved, "--load-where-saved", skies_load_where_saved_enable)
 SWITCH(save_files, "--save-files", skies_save_files_enable)
+SWITCH(quick_heal, "--quick-heal", skies_quick_heal_enable)
 SWITCH(quick_ladders, "--quick-ladders", skies_quick_ladders_enable)
 SWITCH(quick_diving, "--quick-diving", skies_quick_diving_enable)
 SWITCH(quick_moonfish, "--quick-moonfish", skies_quick_moonfish_enable)
@@ -447,6 +448,7 @@ static const Option options[] = {
     {{"--quick-doors"}, quick_doors, ANY_TIME, 0},
     {{"--quick-diving"}, quick_diving, ANY_TIME, 0},
     {{"--quick-moonfish"}, quick_moonfish, ANY_TIME, 0},
+    {{"--quick-heal"}, quick_heal, ANY_TIME, 0},
     {{"--cigar"}, cigar, ANY_TIME, 0},
     {{"--dreamcast-scenes"}, dreamcast_scenes, ANY_TIME, 0},
     {{"--dreamcast-dancer"}, dreamcast_dancer, ANY_TIME, 0},
