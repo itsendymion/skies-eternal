@@ -1138,6 +1138,18 @@ pub(crate) fn make(platform: Platform, android: bool, handheld: bool) -> Vec<Opt
     // Fast-forward (src/features/fastforward, docs/fast-forward.md): the ticks faster, the sound
     // at real time. Off by default.
     o.push(Opt {
+        id: "quick_heal",
+        deck: Deck::Gameplay,
+        kind: Kind::Toggle,
+        label: "Quick Heal",
+        help: "Press Y on the first page of the field menu to heal your party. Choose magic, \
+               healing crystals or both and check the cost before you confirm.",
+        flag: Some("--quick-heal"),
+        initial: "off",
+        owners: &["--quick-heal"],
+        ..OPT
+    });
+    o.push(Opt {
         id: "fast_forward",
         deck: Deck::Gameplay,
         kind: Kind::Choice,

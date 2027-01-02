@@ -108,6 +108,12 @@ build/units-only/auto_save_tests
 step "Battle buttons: which command each button picks, and when it does nothing (docs/controls.md)"
 cmake --build --preset units-only --target battle_buttons_tests >/dev/null
 build/units-only/battle_buttons_tests
+
+step "Quick Heal: field healing and resource costs"
+cmake --build --preset units-only --target quick_heal_tests >/dev/null
+build/units-only/quick_heal_tests
+
+step "Battle bars"
 cmake --build --preset units-only --target battle_bar_tests >/dev/null
 build/units-only/battle_bar_tests
 cmake --build --preset units-only --target ship_bar_tests >/dev/null

@@ -690,6 +690,10 @@ int skies_start_scene_configure(const char *name);
 int skies_start_scene_pending(void);
 char *skies_start_scene_take(void);
 
+/* Field menu shortcut and cost preview (--quick-heal). */
+void skies_quick_heal_enable(int on);
+void skies_quick_heal_draw(void);
+
 /* Quick moves (src/features/quickmove/quick_move.c, docs/quick-move.md): --quick-ladders,
  * --quick-doors, --quick-diving and --quick-moonfish, each off by default;
  * the game's hooks ask the getters and the helpers there. */

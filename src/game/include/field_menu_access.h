@@ -88,6 +88,7 @@ typedef struct FieldMenuFeed {
 } FieldMenuFeed;
 
 int field_menu_view(FieldMenuView *view);   /* 0 when the field has no menu task */
+int field_menu_knows_spell(int slot, int spell); /* learned and usable in the field, before the MP check */
 int field_menu_can_open(void);              /* the game would take the menu button now */
 int field_menu_lowest_hp(void);             /* the worst-off member's HP, percent of full */
 int field_menu_party_digest(void);          /* changes with anybody's HP and MP, the ship's HP and the items held */

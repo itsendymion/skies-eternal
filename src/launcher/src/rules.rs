@@ -425,6 +425,21 @@ mod tests {
     }
 
     #[test]
+    fn quick_heal_is_opt_in() {
+        let (launcher, base) = (launcher(), BaseArgs::default());
+        let mut settings = Settings::default();
+        let enabled = |s: &Settings| launcher.settings_args(s, &base).iter().any(|arg| arg == b"--quick-heal");
+        assert!(!enabled(&settings));
+        settings.read(b"quick_heal = on\n");
+        assert!(enabled(&settings));
+        settings.read(b"quick_heal = off\n");
+        assert!(!enabled(&settings));
+        let forced = BaseArgs { args: vec![b"--quick-heal".to_vec()] };
+        settings.set("quick_heal", "on");
+        assert_eq!(launcher.settings_args(&settings, &forced), launcher.settings_args(&Settings::default(), &base));
+    }
+
+    #[test]
     fn a_demanding_look_warns_while_it_is_on() {
         let launcher = launcher();
         let strains = |id: &str, saved: &str, given: &[&str]| {

@@ -194,6 +194,14 @@ static int knows(const CharacterRecord *member, int spell) {
     return (member->learned[spell / 8] >> (spell % 8)) & 1;
 }
 
+int field_menu_knows_spell(int slot, int spell) {
+    if (slot < 0 || slot >= 4 || spell < 0 || spell >= SPELLS) {
+        return 0;
+    }
+    const CharacterRecord *member = member_in(slot);
+    return member && knows(member, spell) && (magic_records[spell].usable & USABLE_IN_MENU);
+}
+
 /* Every spell costs its caster 1 MP (party_use_from_menu), so the one that gives back the
  * most is the best, from the caster with the most MP left. `spare` keeps half of it. */
 static void best_spell(FieldMenuCure *best, int spare) {
@@ -206,7 +214,7 @@ static void best_spell(FieldMenuCure *best, int spare) {
         for (spell = 0; spell < SPELLS; spell++) {
             const MagicRecord *magic = &magic_records[spell];
             FieldMenuCure cure = {0};
-            if (!knows(member, spell) || !(magic->usable & USABLE_IN_MENU) ||
+            if (!field_menu_knows_spell(slot, spell) ||
                 (magic->effect != EFFECT_HP && magic->effect != EFFECT_HP_FULL)) {
                 continue;
             }

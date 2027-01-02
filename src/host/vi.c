@@ -1245,6 +1245,7 @@ static void end_tick_frame(void) {
         skies_photo_screenshot_point(); /* F12: the frame about to be shown */
         skies_hold_picture_point();
     }
+    skies_quick_heal_draw();
     skies_battle_buttons_draw();
     if (!skies_battle_bar_hides_pad()) {
         skies_touch_draw(); /* its pad would lie over the bar's buttons, and the turn it plays */
@@ -1385,6 +1386,7 @@ static Uint64 show_picture(float motion, float looks) {
         skies_photo_screenshot_point(); /* F12 */
         skies_hold_picture_point();
     }
+    skies_quick_heal_draw();
     skies_battle_buttons_draw();
     if (!skies_battle_bar_hides_pad()) {
         skies_touch_draw(); /* its pad would lie over the bar's buttons, and the turn it plays */

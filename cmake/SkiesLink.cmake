@@ -144,6 +144,9 @@ add_library(skies_runtime OBJECT
   src/features/saves/save_files.c
   src/features/options/options.c
   src/features/options/options_screen.cpp
+  src/features/quickheal/plan.c
+  src/features/quickheal/quick_heal.c
+  src/features/quickheal/panel.cpp
   src/features/quickmove/quick_move.c
   src/features/startscene/start_scene.c
   src/features/fastforward/fast_forward.cpp
