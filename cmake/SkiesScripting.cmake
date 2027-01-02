@@ -174,6 +174,9 @@ target_include_directories(sequence_gone_tests PRIVATE src/game/include)
 add_executable(auto_dialogue_tests tests/host/auto_dialogue_tests.c src/features/dialogue/auto_advance.c)
 target_include_directories(auto_dialogue_tests PRIVATE src/features/dialogue)
 
+add_executable(treasure_tracker_tests tests/host/treasure_tracker_tests.c src/features/treasure/treasure.c)
+target_include_directories(treasure_tracker_tests PRIVATE src/features/treasure src/formats)
+
 # Which command each button picks on the battle's wheel (src/features/controls/battle_buttons.c).
 add_executable(battle_buttons_tests tests/host/battle_buttons_tests.c)
 target_include_directories(battle_buttons_tests PRIVATE src/host src/features/controls extern/aurora/include)

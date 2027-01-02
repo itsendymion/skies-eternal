@@ -17,6 +17,7 @@
 #include "../../host/platform.h"
 #include "../dialogue/auto_advance.h"
 #include "../savestate/save_state.h"
+#include "../treasure/treasure.h"
 
 #include <aurora/aurora.h>
 #include <aurora/gfx.h>
@@ -196,6 +197,11 @@ static int battles(const Line *line) {
         skies_invincible_enable();
     }
     return 1;
+}
+
+static int treasure_tracker(const Line *line) {
+    const char *mode = value(line, "--treasure-tracker");
+    return (mode || !has(line, "--treasure-tracker")) && skies_treasure_configure(mode);
 }
 
 static int quick_doors(const Line *line) {
@@ -443,6 +449,7 @@ static const Option options[] = {
     {{"--load-where-saved"}, load_where_saved, ANY_TIME, 0},
     {{"--save-files"}, save_files, ANY_TIME, 0},
     {{"--auto-save"}, auto_save, ANY_TIME, 0},
+    {{"--treasure-tracker"}, treasure_tracker, ANY_TIME, 0},
     {{"--quick-ladders"}, quick_ladders, ANY_TIME, 0},
     {{"--quick-doors"}, quick_doors, ANY_TIME, 0},
     {{"--quick-diving"}, quick_diving, ANY_TIME, 0},

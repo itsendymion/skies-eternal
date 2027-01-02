@@ -388,6 +388,26 @@ mod tests {
         locked_value(launcher.find("bloom").unwrap(), &base).to_vec()
     }
 
+    #[test]
+    fn treasure_tracker_is_optional_and_remembers_its_display_mode() {
+        let (launcher, base) = (launcher(), BaseArgs::default());
+        let mut settings = Settings::default();
+        let defaults = launcher.settings_args(&settings, &base);
+        assert_eq!(launcher.get(&settings, "treasure_tracker"), b"off");
+        assert!(!defaults.iter().any(|a| a.starts_with(b"--treasure-tracker")));
+        for mode in ["menu", "brief", "always"] {
+            settings.set("treasure_tracker", mode);
+            let mut saved = Settings::default();
+            saved.read(&settings.text());
+            let args = launcher.settings_args(&saved, &base);
+            assert!(args.windows(2).any(|pair| pair[0] == b"--treasure-tracker" && pair[1] == mode.as_bytes()));
+            let explicit = BaseArgs { args: vec!["--treasure-tracker".into(), "menu".into()] };
+            assert_eq!(launcher.settings_args(&saved, &explicit), defaults);
+        }
+        settings.set("treasure_tracker", "off");
+        assert_eq!(launcher.settings_args(&settings, &base), defaults);
+    }
+
     /// Live battles left the launcher after 2.0.3 (docs/live-battles.md).
     #[test]
     fn a_saved_live_battles_does_nothing() {

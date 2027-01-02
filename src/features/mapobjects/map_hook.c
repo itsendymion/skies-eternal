@@ -107,6 +107,26 @@ static void drop_capture(Capture *capture) {
     memset(capture, 0, sizeof(*capture));
 }
 
+SkiesMapFile *skies_map_objects_edit(uint64_t source, const SkiesMapObjects *disc, int report_errors) {
+    char error[256];
+    int edited, others;
+    SkiesMapFile *edit = skies_map_folder_pick(&folder, source, disc, &edited, &others);
+    if (!edited) {
+        return NULL;
+    }
+    if (!skies_map_objects_check_edit(disc, &edit->objects, error, sizeof(error))) {
+        if (report_errors) {
+            skies_log(SKIES_LOG_ERROR, MODULE, "%s: not played: %s", edit->relative, error);
+        }
+        return NULL;
+    }
+    if (report_errors && others > 0) {
+        skies_log(SKIES_LOG_WARNING, MODULE, "%d other edited map files come from the same section; %s plays", others,
+                  edit->relative);
+    }
+    return edit;
+}
+
 /*
  * skies_map_objects_capture: notes a model file whose object list a map file edits.
  *
@@ -126,7 +146,6 @@ void skies_map_objects_capture(void *file, unsigned int length) {
     SkiesMapObjects disc;
     SkiesMapFile *edit;
     char error[256];
-    int edited, others;
     uint64_t source;
 
     if (folder.count == 0 || file == NULL) {
@@ -160,19 +179,10 @@ void skies_map_objects_capture(void *file, unsigned int length) {
     if (!skies_map_objects_read(data, length, &disc, error, sizeof(error))) {
         return;
     }
-    edit = skies_map_folder_pick(&folder, source, &disc, &edited, &others);
-    if (!edited) {
+    edit = skies_map_objects_edit(source, &disc, 1);
+    if (!edit) {
         skies_map_objects_free(&disc);
         return;
-    }
-    if (!skies_map_objects_check_edit(&disc, &edit->objects, error, sizeof(error))) {
-        skies_log(SKIES_LOG_ERROR, MODULE, "%s: not played: %s", edit->relative, error);
-        skies_map_objects_free(&disc);
-        return;
-    }
-    if (others > 0) {
-        skies_log(SKIES_LOG_WARNING, MODULE, "%d other edited map files come from the same section; %s plays", others,
-                  edit->relative);
     }
     drop_capture(&captures[capture_next]);
     captures[capture_next] = (Capture){file, edit, disc};

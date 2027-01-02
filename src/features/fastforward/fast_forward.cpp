@@ -278,18 +278,18 @@ void skies_fast_forward_frame(void) {
 
 /* Before the frame ends (vi.c): a small ">> 3x" in the top-right corner while the game runs
  * fast, and the battle toggle's notice for two seconds after it is pressed. */
-void skies_fast_forward_draw(void) {
+float skies_fast_forward_draw(void) {
   char text[48];
   const Uint64 now = SDL_GetTicksNS();
   if (skies_background_mode()) {
-    return;
+    return 0;
   }
   if (now < notice_until_ns) {
     snprintf(text, sizeof(text), notice_battle_on ? "Battle speed %ux" : "Battle speed off", battle_speed);
   } else if (speed_now > 1 && !door_now) {
     snprintf(text, sizeof(text), ">> %ux", speed_now);
   } else {
-    return;
+    return 0;
   }
   ImGuiIO &io = ImGui::GetIO();
   ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 16.0f, 16.0f), ImGuiCond_Always, ImVec2(1.0f, 0.0f));
@@ -300,7 +300,9 @@ void skies_fast_forward_draw(void) {
                    ImGuiWindowFlags_NoFocusOnAppearing);
   ImGui::SetWindowFontScale(1.3f);
   ImGui::TextUnformatted(text);
+  float bottom = ImGui::GetWindowPos().y + ImGui::GetWindowHeight();
   ImGui::End();
+  return bottom;
 }
 
 } // extern "C"

@@ -996,6 +996,8 @@ int skies_dialogue_log_pad(const struct PADStatus *pad) {
   return 1;
 }
 
+int skies_dialogue_log_open(void) { return open; }
+
 /* Before the frame ends (vi.c): the log, while it is open. */
 void skies_dialogue_log_draw(void) {
   auto_button = {};

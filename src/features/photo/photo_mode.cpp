@@ -1033,6 +1033,7 @@ extern "C" int skies_photo_frame_opens(void) {
 }
 
 extern "C" int skies_photo_capturing(void) { return state == kCapturing; }
+extern "C" int skies_photo_active(void) { return state != kOff; }
 
 /* Whether a task with this callback draws the HUD: hide level 1's (stretch.cpp). */
 extern "C" int skies_photo_hud_task(void *callback) { return listed(callback, kHudTasks, std::size(kHudTasks)); }
